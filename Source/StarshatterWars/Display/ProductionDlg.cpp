@@ -22,6 +22,7 @@
 #include "GameStructs_products.h"
 #include "MissionUIStyle.h"
 #include "Sim.h"
+#include "Ship.h"
 #include "SimRegion.h"
 #include "StarSystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
@@ -38,7 +39,48 @@
 
 namespace
 {
-using FFreightRow = TSharedPtr<TArray<FText>>;
+struct FFreightCell
+{
+    FText Primary;
+    FText Secondary;
+    FText Detail;
+    TArray<FName> Hops;
+    int32 CurrentHop = INDEX_NONE;
+};
+using FFreightRow = TSharedPtr<TArray<FFreightCell>>;
+
+FFreightCell FreightLocation(FName Name)
+{
+    if (Name.IsNone()) return {INVTEXT("Unavailable"), {}, {}};
+    const FString Full = Name.ToString();
+    FString System, Location;
+    if (!Full.Split(TEXT("/"), &System, &Location)) return {FText::FromName(Name), {}, {}};
+    FString Site, Compartment;
+    if (Location.Split(TEXT("/"), &Site, &Compartment, ESearchCase::CaseSensitive, ESearchDir::FromEnd))
+        Location = MoveTemp(Site);
+    return {FText::FromString(MoveTemp(Location)), FText::FromString(MoveTemp(System)), FText::FromName(Name)};
+}
+
+FFreightCell FreightCurrentLocation(const FGalaxyTrafficJourney& Trip, Sim* Simulation)
+{
+    if (Trip.Phase == EGalaxyTrafficPhase::Completed)
+        return FreightLocation(Trip.bTradeSettled ? Trip.DestinationInventory : Trip.SourceInventory);
+    if (Trip.Phase == EGalaxyTrafficPhase::Waiting || Trip.Phase == EGalaxyTrafficPhase::Loading)
+        return FreightLocation(Trip.SourceInventory);
+    if (Trip.Phase == EGalaxyTrafficPhase::Unloading)
+        return FreightLocation(Trip.DestinationInventory);
+    if (Trip.Phase == EGalaxyTrafficPhase::Lost) return {INVTEXT("Unavailable"), {}, {}};
+    const auto* Craft = Simulation && Trip.HullId.IsValid() ? Simulation->FindShipByHullId(Trip.HullId) : nullptr;
+    auto* Region = Craft ? Craft->GetRegion() : nullptr;
+    const auto* System = Region ? Region->GetSystem() : nullptr;
+    if (System)
+    {
+        const auto Area=FText::FromString(UTF8_TO_TCHAR(Region->GetName()));
+        const auto SystemName=FText::FromString(UTF8_TO_TCHAR(System->GetName()));
+        return {Area, SystemName, FText::Format(INVTEXT("{0} / {1}"), SystemName, Area)};
+    }
+    return {INVTEXT("En route"), INVTEXT("Location unreported"), {}};
+}
 
 TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
 {
@@ -49,9 +91,10 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
     FString NameError;
     Names->Load(FPaths::ProjectContentDir()/TEXT("GameData/Ships/generated_ship_names.json"),NameError);
     auto Header = SNew(SHeaderRow);
-    const FText Columns[] = {INVTEXT("FREIGHTER"), INVTEXT("CARGO"), INVTEXT("AMOUNT"), INVTEXT("ORIGIN"), INVTEXT("DESTINATION"), INVTEXT("ROUTE"), INVTEXT("STATUS")};
+    const FText Columns[] = {INVTEXT("FREIGHTER"), INVTEXT("CARGO"), INVTEXT("AMOUNT"), INVTEXT("SOURCE"), INVTEXT("CURRENT"), INVTEXT("DESTINATION"), INVTEXT("ROUTE"), INVTEXT("STATUS")};
+    constexpr float Widths[] = {1.3f, 1.15f, .85f, 1.5f, 1.25f, 1.5f, 1.25f, .9f};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Columns); ++Index)
-        Header->AddColumn(SHeaderRow::Column(FName(*FString::FromInt(Index))).DefaultLabel(Columns[Index]).FillWidth(Index >= 3 && Index <= 5 ? 2.f : 1.f));
+        Header->AddColumn(SHeaderRow::Column(FName(*FString::FromInt(Index))).DefaultLabel(Columns[Index]).FillWidth(Widths[Index]));
     class SFreightRow : public SMultiColumnTableRow<FFreightRow>
     {
     public:
@@ -65,8 +108,40 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         }
         TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
         {
-            const FText Cell = (*Cells)[FCString::Atoi(*Column.ToString())];
-            return SNew(STextBlock).Margin(FMargin(6, 4)).Text(Cell).ToolTip(MissionUIStyle::MakeToolTip(Cell)).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
+            const auto& Cell = (*Cells)[FCString::Atoi(*Column.ToString())];
+            const FText Tooltip = !Cell.Detail.IsEmpty() ? Cell.Detail : Cell.Secondary.IsEmpty() ? Cell.Primary
+                : FText::Format(INVTEXT("{0}\n{1}"), Cell.Primary, Cell.Secondary);
+            if (!Cell.Hops.IsEmpty())
+            {
+                auto Path = SNew(SHorizontalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip));
+                const int32 First = FMath::Clamp(Cell.CurrentHop - 1, 0, FMath::Max(0, Cell.Hops.Num() - 2));
+                const int32 Last = FMath::Min(First + 2, Cell.Hops.Num());
+                for (int32 Index = First; Index < Last; ++Index)
+                {
+                    if (Index > First)
+                        Path->AddSlot().AutoWidth().VAlign(VAlign_Center)
+                        [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)];
+                    FString System, Location;
+                    const FString Key = Cell.Hops[Index].ToString();
+                    const FString Label = Key.Split(TEXT("/"), &System, &Location) ? Location : Key;
+                    Path->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).Padding(4, 0)
+                    [SNew(STextBlock).Text(FText::FromString(Label)).Font(MissionUIStyle::GetRowFont(12))
+                        .ColorAndOpacity(Index == Cell.CurrentHop
+                            ? FLinearColor(.35f, .92f, 1.f) : MissionUIStyle::InfoValueText)
+                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
+                }
+                if (First > 0 || Last < Cell.Hops.Num())
+                    Path->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(2, 0, 4, 0)
+                    [SNew(STextBlock).Text(INVTEXT("…")).Font(MissionUIStyle::GetRowFont(12))];
+                return Path;
+            }
+            return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
+                + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, Cell.Secondary.IsEmpty() ? 4 : 0)
+                [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(13)).Text(Cell.Primary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
+                + SVerticalBox::Slot().AutoHeight().Padding(5, 0, 5, 4)
+                [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Text(Cell.Secondary)
+                    .ColorAndOpacity(MissionUIStyle::InfoLabelText).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                    .Visibility(Cell.Secondary.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)];
         }
     private:
         FFreightRow Cells;
@@ -123,17 +198,35 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 const auto* Commodity = Cargo ? Cargo->FindCargoByKey(Trip.Item) : nullptr;
                 const FText CargoName = Commodity && !Commodity->DisplayName.IsEmpty()
                     ? FText::FromString(Commodity->DisplayName) : FText::FromName(Trip.Item);
-                const auto& Hops = Trip.ServerRoute.IsEmpty() ? Trip.Route : Trip.ServerRoute;
+                const auto Current = FreightCurrentLocation(Trip, Simulation);
+                const bool bSystemRoute = !Trip.ServerRoute.IsEmpty();
+                const auto& Hops = bSystemRoute ? Trip.ServerRoute : Trip.Route;
                 TArray<FText> RouteLabels;
                 for (FName Hop : Hops)
                     RouteLabels.Add(FText::FromName(Hop));
                 const FText RouteText = RouteLabels.IsEmpty()
                     ? INVTEXT("ROUTE UNAVAILABLE") : FText::Join(INVTEXT(" → "), RouteLabels);
-                Rows->Add(MakeShared<TArray<FText>>(TArray<FText>{
-                    Name.IsEmpty() ? INVTEXT("Freighter") : FText::FromString(Name), CargoName,
-                    FText::Format(INVTEXT("{0} ({1} t)"), FText::AsNumber(Trip.Quantity), FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)),
-                    FText::FromName(Trip.SourceInventory), FText::FromName(Trip.DestinationInventory), RouteText,
-                    Phase >= 0 && Phase < UE_ARRAY_COUNT(Phases) ? Phases[Phase] : INVTEXT("UNKNOWN")
+                FFreightCell RouteCell{RouteText, {}, RouteText};
+                if (!Hops.IsEmpty())
+                {
+                    RouteCell.Hops = Hops;
+                    if (!Current.Secondary.IsEmpty() && !Current.Detail.IsEmpty())
+                    {
+                        const FString SystemName = Current.Secondary.ToString();
+                        const FString CurrentStop = bSystemRoute ? SystemName : SystemName + TEXT("/") + Current.Primary.ToString();
+                        RouteCell.CurrentHop = Hops.Find(FName(*CurrentStop));
+                    }
+                    if (RouteCell.CurrentHop != INDEX_NONE)
+                        RouteCell.Detail = FText::Format(INVTEXT("{0}\nCurrent: {1}"), RouteText,
+                            FText::FromName(Hops[RouteCell.CurrentHop]));
+                }
+                Rows->Add(MakeShared<TArray<FFreightCell>>(TArray<FFreightCell>{
+                    {Name.IsEmpty() ? INVTEXT("Freighter") : FText::FromString(Name), {}, {}},
+                    {CargoName, {}, {}},
+                    {FText::AsNumber(Trip.Quantity), FText::Format(INVTEXT("{0} t"), FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)), {}},
+                    FreightLocation(Trip.SourceInventory), Current,
+                    FreightLocation(Trip.DestinationInventory), MoveTemp(RouteCell),
+                    {Phase >= 0 && Phase < UE_ARRAY_COUNT(Phases) ? Phases[Phase] : INVTEXT("UNKNOWN"), {}, {}}
                 }));
             }
             Text->SetText(Rows->IsEmpty() ? INVTEXT("NO NPC TRANSPORT REPORTED") : INVTEXT("GALAXY-WIDE NPC TRANSPORT · READ ONLY"));
