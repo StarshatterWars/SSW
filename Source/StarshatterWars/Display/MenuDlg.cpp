@@ -33,7 +33,6 @@
 #include "MediaTexture.h"
 #include "HAL/FileManager.h"
 #include "RHI.h"
-#include "Brushes/SlateRoundedBoxBrush.h"
 #include "FactionInsignia.h"
 #include "HAL/PlatformProcess.h"
 #include "Misc/FileHelper.h"
@@ -153,40 +152,42 @@ void UMenuDlg::BuildModernMenu()
     if(auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/UI/Materials/M_UISSWCircularLogo.M_UISSWCircularLogo")))Logo->SetBrushFromMaterial(Material);
     else if(auto* Texture=LoadObject<UTexture2D>(nullptr,TEXT("/Game/UI/SSW_Circular.SSW_Circular")))Logo->SetBrushFromTexture(Texture);
     Logo->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Logo,104,144,126,126);
-    Label(TEXT("MAIN MENU"),12,Cyan,1100,174,500,26);
-    Label(TEXT("OPERATIONS"),28,White,1100,211,664,48,true);
+    Label(TEXT("OPERATIONS"),28,White,1100,205,664,48,true);
     auto NewButton=[this](const TCHAR* Name){return WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(),Name);};
     BtnStart=Start?Start:NewButton(TEXT("BtnStart"));BtnCampaign=nullptr;BtnMission=NewButton(TEXT("BtnMission"));
     if (BtnPlayer) BtnPlayer->SetVisibility(ESlateVisibility::Collapsed);
     BtnPlayer=nullptr;BtnMulti=NewButton(TEXT("BtnMulti"));BtnOptions=nullptr;
     if (Tactical) Tactical->SetVisibility(ESlateVisibility::Collapsed);
     BtnTac=nullptr;BtnQuit=Exit?Exit:NewButton(TEXT("BtnQuit"));
-    auto Card=[&](UButton* Button,const TCHAR* Heading,const TCHAR* Subtitle,float X,float Y,float W,float H,bool Primary=false){
-        Button->ClearChildren();MissionUIStyle::SetToolTip(Button, FText::FromString(Subtitle));Place(Button,X,Y,W,H);
-        // Separate hit-test-transparent labels protect against stale BP content.
-        const float LabelInset=Button==BtnQuit?54.f:86.f;
-        Label(Heading,Primary?24:18,Button==BtnQuit?Muted:White,X+LabelInset,Y+(Primary?27:20),W-LabelInset-28,36,true);
-        if(Subtitle[0])Label(Subtitle,12,Muted,X+LabelInset,Y+(Primary?76:61),W-LabelInset-28,26);
-    };
-    Card(BtnStart,TEXT("START GAME"),TEXT("Enter Janek orbit and receive missions from your agent"),1100,302,664,136,true);
-    Card(BtnMission,TEXT("MOD EDITOR"),TEXT("Custom missions and single-player mod packs"),1100,592,664,112);
-    Card(BtnMulti,TEXT("MULTIPLAYER"),TEXT("Create or join a session"),1100,460,664,112);
     BtnFreeMode = nullptr;
     BtnTestMission = nullptr;
-    Card(BtnQuit,TEXT("EXIT TO WINDOWS"),TEXT(""),1100,750,326,66);
-    const auto AddActionIcon=[this](UButton* Button,EShipSystemIcon Icon)
+    const auto PlaceAction=[this,&Place](UButton* Button,EShipSystemIcon Icon,const FText& Tooltip,float X,float Y,float Width)
     {
+        Button->ClearChildren();
+        MissionUIStyle::SetToolTip(Button,Tooltip);
+        Place(Button,X,Y,Width,Width*(134.f/334.f));
         auto* Host=WidgetTree->ConstructWidget<UNativeWidgetHost>();
         Host->SetContent(SNew(SShipSystemIcon).Icon(Icon));
         Host->SetVisibility(ESlateVisibility::HitTestInvisible);
-        auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetWidthOverride(30);Size->SetHeightOverride(30);Size->SetContent(Host);
+        Host->SetRenderTransformPivot(FVector2D(.5,.5));
+        Host->SetRenderScale(FVector2D(Button==BtnStart?4.6:2.35));
+        auto* Size=WidgetTree->ConstructWidget<USizeBox>();
+        Size->SetWidthOverride(32);
+        Size->SetHeightOverride(32);
+        Size->SetContent(Host);
+        Size->SetVisibility(ESlateVisibility::HitTestInvisible);
         Button->SetContent(Size);
-        if(auto* Slot=Cast<UButtonSlot>(Size->Slot)){Slot->SetPadding(FMargin(Button==BtnQuit?14:28,0,0,0));Slot->SetHorizontalAlignment(HAlign_Left);Slot->SetVerticalAlignment(VAlign_Center);}
+        if(auto* Slot=Cast<UButtonSlot>(Size->Slot))
+        {
+            Slot->SetPadding(FMargin(0));
+            Slot->SetHorizontalAlignment(HAlign_Center);
+            Slot->SetVerticalAlignment(VAlign_Center);
+        }
     };
-    AddActionIcon(BtnStart,EShipSystemIcon::Play);
-    AddActionIcon(BtnMission,EShipSystemIcon::SettingsGear);
-    AddActionIcon(BtnMulti,EShipSystemIcon::Ship);
-    AddActionIcon(BtnQuit,EShipSystemIcon::Exit);
+    PlaceAction(BtnStart,EShipSystemIcon::Play,INVTEXT("Play"),1197,285,470);
+    PlaceAction(BtnMulti,EShipSystemIcon::Guilds,INVTEXT("Multiplayer"),1100,520,208);
+    PlaceAction(BtnMission,EShipSystemIcon::SettingsGear,INVTEXT("Mods"),1328,520,208);
+    PlaceAction(BtnQuit,EShipSystemIcon::Exit,INVTEXT("Exit to Windows"),1556,520,208);
     // Compact, persistent campaign/pilot context; no opaque full-width slab.
     Label(TEXT("ACTIVE CAMPAIGN"),12,Cyan,104,930,560,25);
     CampaignIdentityText=Label(TEXT("NO ACTIVE CAMPAIGN"),19,White,104,960,580,32);
@@ -197,9 +198,11 @@ void UMenuDlg::BuildModernMenu()
     PlayerIdentityText=Label(TEXT("PLAYER NOT LOADED"),19,White,1330,960,434,32);PlayerIdentityText->SetJustification(ETextJustify::Right);
     auto* UniverseStatus=WidgetTree->ConstructWidget<UNativeWidgetHost>();
     UniverseStatus->SetContent(SNew(SFractalVerseIndicator).GameInstance(GetGameInstance()));
-    Place(UniverseStatus,104,930,520,44);
+    Place(UniverseStatus,700,1004,520,40);
     UnitText=Label(TEXT("UNASSIGNED"),12,Muted,1330,1000,434,25);UnitText->SetJustification(ETextJustify::Right);
-    DescriptionText=Label(TEXT(""),13,Muted,1100,846,664,42);
+    DescriptionText=Label(TEXT(""),14,Muted,1100,666,664,54);
+    DescriptionText->SetAutoWrapText(true);
+    DescriptionText->SetJustification(ETextJustify::Center);
     const auto Release=SSWReleasePresentation::Read();
     const FString AlphaNotice=Release.Stage.ToUpper()+TEXT(" — ")+Release.Warning;
     auto* Warning=Label(*AlphaNotice,12,FLinearColor(.95f,.73f,.37f),104,854,880,42);
@@ -212,15 +215,12 @@ void UMenuDlg::ApplyModernActionStyles()
     for(UButton* Button:{BtnStart.Get(),BtnMulti.Get(),BtnMission.Get(),BtnQuit.Get()})
     {
         if(!Button)continue;
-        const bool Primary=Button==BtnStart,Exit=Button==BtnQuit;
-        const FLinearColor Fill=Exit?FLinearColor(.018f,.032f,.045f,.38f):Primary?FLinearColor(.035f,.20f,.25f,.95f):FLinearColor(.025f,.07f,.10f,.92f);
-        const FLinearColor Edge=Exit?FLinearColor(.16f,.24f,.28f,.4f):Primary?FLinearColor(.28f,.72f,.82f,.9f):FLinearColor(.16f,.34f,.42f,.7f);
+        const TCHAR* Color=Button==BtnStart?TEXT("Green"):Button==BtnQuit?TEXT("Red"):
+            Button==BtnMulti?TEXT("Blue"):TEXT("Cyan");
+        MissionUIStyle::ApplyActionButtonStyle(Button,Color);
         FButtonStyle Style=Button->GetStyle();
-        Style.Normal=FSlateRoundedBoxBrush(Fill,5.f,Edge,1.f);
-        Style.Hovered=FSlateRoundedBoxBrush(Exit?FLinearColor(.14f,.035f,.04f,.85f):FLinearColor(.055f,.24f,.30f,.98f),5.f,Exit?FLinearColor(.6f,.2f,.2f,.85f):FLinearColor(.42f,.88f,.98f,1),1.f);
-        Style.Pressed=FSlateRoundedBoxBrush(FLinearColor(.025f,.12f,.17f,1),5.f,Edge,1.f);
-        Style.Disabled=FSlateRoundedBoxBrush(FLinearColor(.025f,.035f,.045f,.65f),5.f,FLinearColor(.1f,.14f,.17f,.5f),1.f);
-        Style.NormalPadding=Style.PressedPadding=FMargin(0);Button->SetStyle(Style);
+        Style.NormalPadding=Style.PressedPadding=FMargin(0);
+        Button->SetStyle(Style);
     }
 }
 void UMenuDlg::StartAttractVideo()

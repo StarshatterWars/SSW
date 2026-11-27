@@ -13,7 +13,9 @@
 #include "Components/ComboBoxString.h"
 #include "Components/Image.h"
 #include "Components/Button.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Engine/Texture2D.h"
+#include "Components/NativeWidgetHost.h"
 #include "Slate/WidgetRenderer.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Misc/Paths.h"
@@ -75,6 +77,33 @@ bool FFirstRunPresentationTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Circular asset is actually assigned"),Logo->GetBrush().GetResourceObject() && Logo->GetBrush().GetResourceObject()->GetPathName()==TEXT("/Game/UI/Materials/M_UISSWCircularLogo.M_UISSWCircularLogo"));
     auto* Options=Cast<UButton>(Menu->WidgetTree->FindWidget(TEXT("BtnOptions")));
     TestTrue(TEXT("Options is absent from main menu"),!Options || Options->GetVisibility()==ESlateVisibility::Collapsed || !Options->GetParent());
+    const TCHAR* Actions[]={TEXT("BtnStart"),TEXT("BtnMulti"),TEXT("BtnMission"),TEXT("BtnQuit")};
+    TArray<const UCanvasPanelSlot*> ActionSlots;
+    for(const TCHAR* Name:Actions)
+    {
+        auto* Button=Cast<UButton>(Menu->WidgetTree->FindWidget(Name));
+        if(!TestNotNull(FString::Printf(TEXT("%s button exists"),Name),Button))return false;
+        const auto* IconBox=Cast<USizeBox>(Button->GetContent());
+        TestTrue(TEXT("Menu actions contain a native icon"),IconBox&&Cast<UNativeWidgetHost>(IconBox->GetContent()));
+        const auto* Background=Button->GetStyle().Normal.GetResourceObject();
+        TestTrue(TEXT("Menu action uses the Sci-Fi UI pack"),Background&&
+            Background->GetPathName().StartsWith(TEXT("/Game/SciFiUIComponents/Textures/Button/")));
+        TestFalse(TEXT("Icon action has a tooltip label"),Button->GetToolTipText().IsEmpty());
+        TestTrue(TEXT("Icon action keeps its existing click route"),Button->OnClicked.IsBound());
+        const auto* Slot=Cast<UCanvasPanelSlot>(Button->Slot);
+        if(!TestNotNull(TEXT("Icon action has a menu layout slot"),Slot))return false;
+        ActionSlots.Add(Slot);
+    }
+    for(int32 Index=1;Index<ActionSlots.Num();++Index)
+    {
+        TestTrue(TEXT("Play is larger and above the secondary actions"),
+            ActionSlots[0]->GetSize().X>ActionSlots[Index]->GetSize().X &&
+            ActionSlots[0]->GetPosition().Y+ActionSlots[0]->GetSize().Y<ActionSlots[Index]->GetPosition().Y);
+        TestEqual(TEXT("Secondary actions are aligned in a single row"),ActionSlots[Index]->GetPosition().Y,ActionSlots[1]->GetPosition().Y);
+        if(Index>1)
+            TestTrue(TEXT("Secondary actions have separate hit areas"),
+                ActionSlots[Index]->GetPosition().X>ActionSlots[Index-1]->GetPosition().X+ActionSlots[Index-1]->GetSize().X);
+    }
     if (GUsingNullRHI) {
         auto VerifyAsset=[&](UButton* Button,const TCHAR* Path){
             auto* Size=Button?Cast<USizeBox>(Button->GetContent()):nullptr;
