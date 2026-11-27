@@ -112,6 +112,36 @@ After each sortie, check the debrief, wallet awards where applicable, and the pi
 
 For a type-specific flight envelope, use the current equipment and live instruments. This edition omits numerical limits where a certified figure has not yet been recorded.
 
+## 9. Quantum and farcaster operating procedures
+
+### Before quantum departure
+
+1. Identify the vessel making the jump. A fighter secured aboard a carrier travels with the carrier. Review the carrier's route and the assigned destination before changing views or requesting launch.
+2. Confirm the destination on the navigation display. An installed drive and an authorized departure are separate conditions. When the craft has no drive, use the authorized farcaster, carrier, or crew transfer.
+3. Review departure and arrival references before initiating the transfer. Keep the intended destination available for comparison with the live sector after transition.
+4. Keep the craft stable during countdown. Confirm the route and readiness indicators if the countdown stalls. Do not issue another command while the first is still active.
+
+### Farcaster approach and crossing
+
+1. Identify the gate and its route. Verify the intended exit system rather than inferring the destination from the nearest visible structure.
+2. Align with the opening and its approach axis. Allow room to discontinue the approach while turning. Keep the gate centered as the corridor narrows.
+3. Allow the active transfer to complete before reissuing a command. The orange and yellow departure envelope and blue arrival envelope with green accents are presentation cues. Verify the sector and nav record for arrival confirmation.
+4. Check view and controls after arrival. Reacquire the next route leg and nearby contacts before accelerating or transferring control to Autonav.
+
+## 10. Departure and recovery criteria
+
+### Carrier release and missed recovery
+
+Verify deck status, launch readiness and clearance before leaving the carrier. Confirm the outbound axis from the live view. Maintain the cleared heading until the craft and camera clear the bay. Delay the route turn until the bay structure and surrounding traffic are visibly clear.
+
+On recovery, establish the approach on the designated axis and compare the guidance rings with the actual bay opening. If the approach is unstable or the next cue conflicts with geometry, discontinue. Move clear of the carrier on manual control, reacquire the correct approach, and confirm clearance again.
+
+### Surface release and missed approach
+
+Verify the runway heading, gear indication and first departure cue before moving. Hold runway alignment during the departure roll. Establish a safe climb visually before following later route guidance. If a marker appears beneath terrain, treat it as unusable for local steering and maintain terrain clearance.
+
+If the runway alignment deteriorates or the descent cannot be completed clear of terrain, discontinue the approach. Establish a controlled climb and confirm the next usable reference before turning back toward the field.
+
 ## Appendix A. Aircraft data and mission planning
 
 The baseline figures below come from the fleet catalog. Cargo capacity is stated in tonnes. The nominal velocity limit is the flight-control design value. It is not an approach target or a minimum safe speed.

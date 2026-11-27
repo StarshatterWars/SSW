@@ -1,5 +1,6 @@
 #include "FarcasterEffectActor.h"
 #include "TravelVortexActor.h"
+#include "TravelEffectScale.h"
 #include "Engine/World.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
@@ -120,9 +121,14 @@ void AFarcasterEffectActor::SetPortalScale(float Fraction)
         ProceduralTunnel=GetWorld()->SpawnActor<ATravelVortexActor>(Spawn);
         if (auto* Tunnel=ProceduralTunnel.Get())
         {
-            float Radius=1000.f;
+            float Radius=SSWTravelEffects::GateFallbackRadius;
             if (const auto* Gate=Cast<AShipActor>(GetParentActor()); Gate && Gate->HullMesh)
-                Radius=FMath::Clamp(float(Gate->HullMesh->Bounds.BoxExtent.Y*.65),50.f,50000.f);
+            {
+                // Mesh bounds are already in presentation units.
+                const double GateWidth=Gate->HullMesh->Bounds.BoxExtent.Y;
+                if(FMath::IsFinite(GateWidth)&&GateWidth>0)
+                    Radius=FMath::Clamp(float(GateWidth*.65),SSWTravelEffects::GateFallbackRadius,50000.f);
+            }
             Tunnel->Configure(Radius,Radius*4.f);
             Tunnel->AttachToActor(this,FAttachmentTransformRules::KeepWorldTransform);
             Tunnel->GetRootComponent()->SetAbsolute(false,false,true);
@@ -202,9 +208,9 @@ void AFarcasterEffectActor::Tick(float DeltaSeconds)
         auto* Ring=VortexRings[Index].Get();
         const float Depth=float(Index)/FMath::Max(1,VortexRings.Num()-1);
         const float Radius=(1.f-.62f*Depth)*OpeningFraction;
-        Ring->SetRelativeLocation(FVector((bArrivalEffect?-1.f:1.f)*Depth*2400.f,0,0));
+        Ring->SetRelativeLocation(FVector((bArrivalEffect?-1.f:1.f)*Depth*SSWTravelEffects::GateRingLength,0,0));
         Ring->SetRelativeRotation(FRotator(0,90,EffectAge*(18.f+Index*7.f)));
-        Ring->SetRelativeScale3D(FVector(Radius*5.f));
+        Ring->SetRelativeScale3D(FVector(Radius*SSWTravelEffects::GateRingScale));
         if (EffectAge>.5f && !Ring->IsActive()) Ring->Activate(true);
     }
 }

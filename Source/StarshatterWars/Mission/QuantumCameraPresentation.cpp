@@ -1,5 +1,6 @@
 #include "QuantumCameraPresentation.h"
 #include "TravelVortexActor.h"
+#include "TravelEffectScale.h"
 #include "Engine/World.h"
 #include "Ship.h"
 #include "Camera/CameraTypes.h"
@@ -72,12 +73,13 @@ void FQuantumCameraPresentation::Update(APlayerController* Controller, float Sec
     {
         FActorSpawnParameters Spawn; Spawn.Owner=Controller; Spawn.ObjectFlags|=RF_Transient;
         Vortex=Controller->GetWorld()->SpawnActor<ATravelVortexActor>(Spawn);
-        if (auto* Tunnel=Vortex.Get()) Tunnel->Configure(1200.f,16000.f);
+        if (auto* Tunnel=Vortex.Get())
+            Tunnel->Configure(SSWTravelEffects::CameraTunnelRadius,SSWTravelEffects::CameraTunnelLength);
     }
     if (auto* Tunnel=Vortex.Get())
     {
         const FVector Forward=Camera->GetCameraRotation().Vector();
-        Tunnel->SetActorLocationAndRotation(Camera->GetCameraLocation()-Forward*2000.f,
+        Tunnel->SetActorLocationAndRotation(Camera->GetCameraLocation()-Forward*SSWTravelEffects::CameraTunnelBackOffset,
             FQuat::FindBetweenNormals(FVector::UpVector,Forward));
         Tunnel->SetEnvelope(Phase==EQuantumPresentationPhase::Arrival,Envelope.Strength);
     }

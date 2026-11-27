@@ -29,3 +29,39 @@ The economy server advances NPC production and transport in unloaded systems. Tr
 An order can remain pending after a connection loss. Keep the original order visible and reconcile its status against the wallet and inventory before placing another. Check where the hull or cargo was delivered as well as the final amount. If a cancellation is confirmed, verify the original reservations were released.
 
 For player-supplied manufacturing, stage every required material at the facility’s Player Input store. Review the source and installation fee in the quote. Check Player Output for the completed batch. Compare any reversal against the material quantities, blueprint runs and credits reserved for the original job.
+
+## Prices, taxes and fees
+
+The published tariff schedule sets GST at 2%, the service fee at 1%, and the brokerage fee at 1%. Which charges apply depends on the transaction. Use the Base, Fees and Total fields on the live quote. A fee shown in the breakdown is already accounted for in the quoted total. Use net sale proceeds when comparing routes.
+
+Prices respond to stock and local demand. A system with low stock can quote more than a well-supplied system. Delivered freight can change both availability and price. A posted price is a planning estimate until the transaction is confirmed. Requote if the stock, route, or available service changes.
+
+### Worked cargo margin
+
+A pilot buys 20 t of goods for a quoted total of 12,000 cr. The trip costs 800 cr. If the sale quotes net proceeds of 14,200 cr, the trip earns 1,400 cr. Break-even is 12,800 cr total or 640 cr per tonne. If only part of the cargo can be sold, include the cost and risk of holding or diverting the remainder.
+
+## Market orders and stock
+
+An immediate trade uses the current quote and checks stock, funds, and storage at settlement. A queued limit order waits for its terms. A buy limit is the highest acceptable unit price. A sell limit is the lowest acceptable unit price. A priced listing can remain unfilled if the seller lacks goods, the buyer lacks funds, or the destination lacks capacity.
+
+A pending purchase ties up credits and can reserve cargo space. A pending sale can tie up stock. Treat these balances as unavailable for new orders until the receipt settles or releases them. Use the original receipt to reconcile after reconnect. A confirmed completion should produce one wallet movement and one delivery. A confirmed cancellation should release the applicable reservations.
+
+## Freight and deliveries
+
+Transport shows the freighter, commodity, quantity, origin, destination, route and status. A leg can carry cargo between warehouses even when the sector is unloaded. Estimate deliveries from the full route and its stops. A freighter at pickup has different availability from one unloading at the destination. Check current Warehouse or Marketplace stock before committing to a purchase based on an expected shipment.
+
+For your own delivery, verify the cargo unit, the goods' mass per unit, the destination's transfer service, and the ship's available hold. Review illicit markings before carrying restricted goods. Move only the quantity the destination can accept.
+
+## Manufacturing costs and capacity
+
+The blueprint governs the recipe and the permitted run count. The facility controls eligible activities, lanes and timing. Queued jobs wait when compatible lanes are occupied. Review inputs in catalog units and output mass separately. A multi-product batch can fill its output warehouse even when its primary product alone would fit.
+
+The installation quote can include a base facility fee and a per-run fee. For NPC-supplied production it also includes materials. For player-supplied production use the opportunity cost of the materials already held when estimating profit. A zero purchase charge on the installation receipt does not mean the materials have no value.
+
+A 3,000 cr batch that produces 12 units has a pre-freight break-even cost of 250 cr per unit. Include any secondary product sales and additional freight or sale expenses. Check the displayed fee and storage reservation before installing more runs. Follow the receipt through queueing, running and delivery before committing the resulting goods to another sale.
+
+## Hull value, servicing and rentals
+
+A buyback starts from the current appraised hull and fitted equipment value. The standard buyback rate is 70% of that appraisal, with the payable amount shown on the quote. Check the hull serial, condition and location before accepting. The carrier store offers specific available squadron hulls. Your acquired hull remains where it was delivered until it moves with its assigned carrier or is flown elsewhere.
+
+Standard rental terms are one, three or seven real days. Rent is based on a daily rate of 2% of the listed design value, plus the required Basic hull coverage. Compare the total quote and expiry against expected mission earnings. Check the vessel's custody and outstanding settlement before closing a rental.
