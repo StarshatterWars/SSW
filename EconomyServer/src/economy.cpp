@@ -56,6 +56,17 @@ Catalog Catalog::load(const std::filesystem::path& root){
         Facility facility;facility.id=row.at("Name");facility.name=row.at("Facility");facility.system=row.at("System");facility.region=row.at("Region");facility.recipe=row.at("Recipe");facility.capacity=positive(row.at("CapacityTonnes"),"Facility capacity");facility.lanes=row.value("ProductionLanes",1);
         require(facility.lanes>=1&&facility.lanes<=16,"Invalid production lane count");
         facility.kind=row.value("FacilityType",std::string("Factory"));facility.surface=row.value("bSurface",false);facility.activities=row.value("AllowedActivities",std::vector<std::string>{"Refining","Manufacturing"});facility.recipes=row.value("AutomatedRecipes",std::vector<std::string>{});facility.recipes.push_back(facility.recipe);
+        facility.player_manufacturing=row.value("bPlayerManufacturing",false);
+        facility.player_recipes=row.value("AdditionalRecipes",std::vector<std::string>{});
+        facility.player_recipes.push_back(facility.recipe);
+        facility.maximum_player_runs=row.value("MaximumPlayerRuns",1);
+        facility.player_material_multiplier=row.value("PlayerMaterialMultiplier",1.0);
+        facility.player_time_multiplier=row.value("PlayerTimeMultiplier",1.0);
+        facility.installation_fee=row.value("InstallationFeeCredits",std::int64_t{0});
+        facility.per_run_fee=row.value("PerRunFeeCredits",std::int64_t{0});
+        require(facility.maximum_player_runs>0&&facility.player_material_multiplier>=.5&&facility.player_material_multiplier<=2&&
+            facility.player_time_multiplier>=.25&&facility.player_time_multiplier<=4&&facility.installation_fee>=0&&facility.per_run_fee>=0,
+            "Invalid player manufacturing terms");
         require(result.recipes.contains(facility.recipe),"Facility references unknown recipe");require(result.facilities.emplace(facility.id,facility).second,"Duplicate facility");
     }
     for(const auto& row:read_json(root/"Cargo/background_mining.json")){
@@ -63,6 +74,13 @@ Catalog Catalog::load(const std::filesystem::path& root){
     }
     const auto galaxy=read_json(root/"Galaxy/galaxy.json");
     for(const auto& system:galaxy.at("systems"))result.links[system.at("name")]=system.value("link",std::vector<std::string>{});
+    for (const auto& ship : read_json(root/"Ships/ships.json")) {
+        const auto design=ship.at("ShipName").get<std::string>();
+        const auto price=ship.value("BaseCost",std::int64_t{0});
+        if (price>0) result.hull_prices.emplace(design,price);
+    }
+    result.hull_buyback_percent=read_json(root/"Ships/commerce.json").at("buyback_percent");
+    require(result.hull_buyback_percent>=1 && result.hull_buyback_percent<=100,"Invalid hull buyback policy");
     result.markets=read_json(root/"Cargo/economy.json");const auto fees=read_json(root/"Cargo/transaction_fees.json");result.gst_basis_points=fees.value("GstBasisPoints",200);result.service_basis_points=fees.value("ServiceFeeBasisPoints",100);
     require(result.gst_basis_points>=0&&result.gst_basis_points<=10000&&result.service_basis_points>=0&&result.service_basis_points<=10000,"Invalid transaction fees");
     return result;
@@ -154,7 +172,13 @@ void World::production(double now){
         const auto& f=catalog_.facilities.at(job.at("facility").get<std::string>());const auto output=job.value("output",warehouse(f,true));auto& inv=state_["inventories"][output];
         if(job["status"]!="Running"||job["due"].get<double>()>now+epsilon)continue;
         inv["reservedOutput"]=std::max(0.0,inv["reservedOutput"].get<double>()-job["reservedMass"].get<double>());
-        for(const auto& product:job["products"])deposit(output,product.at("item"),product.at("quantity"));
+        if (job.contains("playerEscrowId")) {
+            state_["playerJobDeliveries"][job.at("id").get<std::string>()]={
+                {"state","Completed"},{"owner",job.at("owner")},{"products",job.at("products")},{"facility",f.id},
+                {"playerEscrowId",job.at("playerEscrowId")},{"totalCredits",job.at("totalCredits")}};
+        } else {
+            for(const auto& product:job["products"])deposit(output,product.at("item"),product.at("quantity"));
+        }
         if(job.contains("hull")&&job["hull"]!="None"&&job["hull"]!="")state_["hullStock"].push_back({{"id",id("Hull/")},{"design",job["hull"]},{"facility",f.id},{"inventory",output}});
         job["status"]="Completed";state_["completedBatches"]=state_["completedBatches"].get<std::size_t>()+1;state_["events"].push_back({{"type","ProductionCompleted"},{"job",job["id"]},{"facility",f.id},{"at",now}});
     }
@@ -162,9 +186,18 @@ void World::production(double now){
     const auto start=[&](json& job){
         const auto& f=catalog_.facilities.at(job.at("facility").get<std::string>());const auto& r=catalog_.recipes.at(job.at("recipe").get<std::string>());
         const auto input=job.value("input",warehouse(f,false)),output=job.value("output",warehouse(f,true));auto& in=state_["inventories"][input];auto& out=state_["inventories"][output];
-        if(!in["active"].get<bool>()||!out["active"].get<bool>()||lanes[f.id]>=f.lanes||!contains(f.activities,r.activity))return false;
+        if(!in["active"].get<bool>()||!out["active"].get<bool>()||
+            !state_["inventories"].at(warehouse(f,false)).at("active").get<bool>()||
+            !state_["inventories"].at(warehouse(f,true)).at("active").get<bool>()||lanes[f.id]>=f.lanes||!contains(f.activities,r.activity))return false;
         for(const auto& m:job["materials"])if(available(input,m.at("item"))+epsilon<m.at("quantity").get<double>())return false;
         const double mass=job.at("reservedMass");if(used(output)+out["reservedOutput"].get<double>()+mass>out["capacity"].get<double>()+epsilon)return false;
+        if (job.contains("playerEscrowId")) {
+            const auto owner=in.at("owner").get<std::string>();
+            const auto balance=state_["wallets"].at(owner).get<std::int64_t>();
+            const auto payment=job.at("totalCredits").get<std::int64_t>();
+            if (balance>std::numeric_limits<std::int64_t>::max()-payment) return false;
+            state_["wallets"][owner]=balance+payment;
+        }
         for(const auto& m:job["materials"])require(take(input,m.at("item"),m.at("quantity")),"Atomic job material debit failed");
         int lane=0;while(occupied[f.id].contains(lane))++lane;job["lane"]=lane;occupied[f.id].insert(lane);out["reservedOutput"]=out["reservedOutput"].get<double>()+mass;job["status"]="Running";job["due"]=now+job.value("duration",r.seconds);++lanes[f.id];return true;
     };
@@ -269,6 +302,21 @@ json World::execute(const json& command){
         require(trade.at("actor")==command.at("actor"),"Trade belongs to another player");
         auto current=trade;current["ok"]=true;return current;
     }
+    if (action=="player_job_status") {
+        const auto key=command.at("jobId").get<std::string>();
+        const auto owner=command.at("actor").get<std::string>();
+        const auto deliveries=state_.find("playerJobDeliveries");
+        if (deliveries!=state_.end()&&deliveries->contains(key)) {
+            auto record=deliveries->at(key);
+            require(record.at("owner")==owner,"Job belongs to another player");
+            record["ok"]=true;record["jobId"]=key;record["worldId"]=state_.at("worldId");
+            return record;
+        }
+        const auto& jobs=state_.at("jobs");
+        const auto job=std::find_if(jobs.begin(),jobs.end(),[&](const auto& row){return row.at("id")==key;});
+        require(job!=jobs.end()&&job->value("owner",std::string())==owner&&job->contains("playerEscrowId"),"Unknown player job");
+        return {{"ok",true},{"worldId",state_.at("worldId")},{"jobId",key},{"state",job->at("status")}};
+    }
     const std::string receipt=command.at("id");require(!receipt.empty()&&receipt.size()<=128,"Invalid command id");
     if(state_["receipts"].contains(receipt)){
         require(state_.contains("commandRequests")&&state_["commandRequests"].contains(receipt)&&state_["commandRequests"][receipt]==command,"Request id belongs to an older or different command");
@@ -277,8 +325,58 @@ json World::execute(const json& command){
     if(command.contains("expectedRevision"))require(command.at("expectedRevision")==state_["revision"],"Stale economy revision");
     const auto before=state_;const auto before_catalog=catalog_;try{
         json reply={{"ok",true},{"id",receipt},{"action",action},{"worldId",state_.value("worldId",std::string())}};
-        if(action=="queue_external_order"||action=="arm_external_order"||action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
+        if(action=="prepare_hull_trade"||action=="queue_external_order"||action=="arm_external_order"||action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
             const auto result=external_trade(state_,catalog_,command);for(const auto& [key,value]:result.items())reply[key]=value;
+        }else if(action=="queue_player_job"){
+            require(state_.value("npcAuthorityActive",false),"Live NPC authority is required");
+            const auto actor=command.at("actor").get<std::string>();
+            require(actor.starts_with("Pilot/")&&actor.size()<=128,"Trusted player principal required");
+            require(command.at("playerEscrowId")==receipt,"Durable player funds and blueprint escrow required");
+            const auto& facility=catalog_.facilities.at(command.at("facility").get<std::string>());
+            const auto& recipe=catalog_.recipes.at(command.at("recipe").get<std::string>());
+            require(facility.player_manufacturing&&contains(facility.activities,recipe.activity)&&contains(facility.player_recipes,recipe.id),"Facility does not offer this player recipe");
+            require(!recipe.inputs.empty()&&(recipe.hull.empty()||recipe.hull=="None"),"This recipe requires a specialized material or hull workflow");
+            const auto runs=command.at("runs");
+            require(runs.is_number_integer()&&runs>0&&runs<=facility.maximum_player_runs&&runs<=1000000,"Invalid run count");
+            const auto count=runs.get<int>();
+            const auto duration=positive(recipe.seconds*count*facility.player_time_multiplier,"Batch duration");
+            const auto input=warehouse(facility,false),output=warehouse(facility,true);
+            require(state_.at("inventories").at(input).at("active").get<bool>()&&state_.at("inventories").at(output).at("active").get<bool>(),
+                "Facility is offline");
+            auto materials=json::array(),products=json::array();
+            double cost=double(facility.installation_fee)+double(facility.per_run_fee)*count,mass=0;
+            for (const auto& material:recipe.inputs) {
+                const auto& good=catalog_.goods.at(material.item);
+                const auto scaled=material.quantity*count*facility.player_material_multiplier;
+                const auto quantity=good.whole?std::ceil(scaled):scaled;
+                materials.push_back({{"item",material.item},{"quantity",quantity}});
+                cost+=quantity*double(catalog_.goods.at(material.item).credits);
+            }
+            for (const auto& product:recipe.outputs) {
+                const auto quantity=product.quantity*count;
+                products.push_back({{"item",product.item},{"quantity",quantity}});
+                mass+=quantity*catalog_.goods.at(product.item).tonnes;
+            }
+            const auto total=credits(cost);
+            require(command.at("expectedTotal").is_number_integer()&&command.at("expectedTotal")==total,"Manufacturing material quote changed");
+            require(mass<=state_.at("inventories").at(output).at("capacity").get<double>(),"Output exceeds facility capacity");
+            const auto key=id("PlayerJob/");
+            state_["jobs"].push_back({{"id",key},{"owner",actor},{"facility",facility.id},{"recipe",recipe.id},
+                {"input",input},{"output",output},{"duration",duration},{"status","Queued"},{"due",0},
+                {"materials",materials},{"products",products},{"reservedMass",mass},{"hull","None"},
+                {"playerEscrowId",receipt},{"totalCredits",total}});
+            reply["jobId"]=key;reply["state"]="Queued";reply["totalCredits"]=total;
+        }else if(action=="cancel_player_job"){
+            const auto key=command.at("jobId").get<std::string>();
+            const auto actor=command.at("actor").get<std::string>();
+            auto& jobs=state_.at("jobs");
+            const auto job=std::find_if(jobs.begin(),jobs.end(),[&](const auto& row){return row.at("id")==key;});
+            require(job!=jobs.end()&&job->contains("playerEscrowId")&&job->at("owner")==actor,"Unknown player job");
+            require(job->at("status")=="Queued"||job->at("status")=="Blocked","Only a job that has not started can be cancelled");
+            (*job)["status"]="Cancelled";
+            state_["playerJobDeliveries"][key]={{"state","Cancelled"},{"owner",actor},{"products",json::array()},
+                {"playerEscrowId",job->at("playerEscrowId")},{"totalCredits",job->at("totalCredits")}};
+            reply["jobId"]=key;reply["state"]="Cancelled";
         }else if(action=="register_sites"){
             register_game_sites(catalog_,state_,command);
             update_production_availability(state_.at("clock"));

@@ -75,7 +75,7 @@ internal static class Program
                 string client=Path.Combine(liveFixture,"StarshatterWars.exe");File.WriteAllText(client,"test placeholder, never executed");
                 string nativeDir=Path.Combine(liveFixture,"EconomyServer");Directory.CreateDirectory(nativeDir);
                 string nativeExe=Path.Combine(nativeDir,"FractalEconomy.exe");File.Copy(nativeSource,nativeExe);
-                foreach(string relative in new[]{"Cargo/cargo.json","Cargo/recipes.json","Cargo/background_mining.json","Cargo/economy.json","Cargo/transaction_fees.json","Production/facilities.json","Galaxy/galaxy.json"}){
+                foreach(string relative in new[]{"Cargo/cargo.json","Cargo/recipes.json","Cargo/background_mining.json","Cargo/economy.json","Cargo/transaction_fees.json","Production/facilities.json","Galaxy/galaxy.json","Ships/ships.json","Ships/commerce.json"}){
                     string target=Path.Combine(nativeDir,"GameData",relative);Directory.CreateDirectory(Path.GetDirectoryName(target)!);File.Copy(Path.Combine(Environment.CurrentDirectory,"Content","GameData",relative),target);
                 }
                 var files=Directory.GetFiles(nativeDir,"*",SearchOption.AllDirectories).Select(file=>new{path=Path.GetRelativePath(nativeDir,file).Replace('\\','/'),sha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))),length=new FileInfo(file).Length}).ToArray();

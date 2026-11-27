@@ -16,10 +16,18 @@ struct Recipe {
     std::vector<std::string> minerals;
     double input_tonnes=0,seconds=0;
 };
-struct Facility {std::string id,name,system,region,recipe,kind="Factory";double capacity=0;int lanes=1;bool surface=false;std::vector<std::string> activities,recipes;};
+struct Facility {std::string id,name,system,region,recipe,kind="Factory";double capacity=0;int lanes=1;bool surface=false;std::vector<std::string> activities,recipes;
+    bool player_manufacturing=false;
+    int maximum_player_runs=1;
+    double player_material_multiplier=1,player_time_multiplier=1;
+    std::int64_t installation_fee=0,per_run_fee=0;
+    std::vector<std::string> player_recipes;
+};
 struct Mine {std::string id,system,region,item;double reserve=0,rate=0,capacity=0;};
 struct Catalog {
     std::map<std::string,Good> goods;
+    std::map<std::string,std::int64_t> hull_prices;
+    int hull_buyback_percent=70;
     std::map<std::string,Recipe> recipes;
     std::map<std::string,Facility> facilities;
     std::vector<Mine> mines;

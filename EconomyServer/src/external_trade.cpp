@@ -1,6 +1,8 @@
 #include "ssw/external_trade.hpp"
+#include "ssw/game_bridge.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cctype>
 #include <limits>
 #include <stdexcept>
 namespace ssw {
@@ -9,7 +11,11 @@ constexpr double epsilon=1.e-7;
 void require(bool value,const char* reason){if(!value)throw std::runtime_error(reason);}
 std::int64_t amount(double value){require(std::isfinite(value)&&value>=0&&value<9.e15,"Trade credit amount outside its safe range");return static_cast<std::int64_t>(std::ceil(value));}
 void credit(json& wallets,const std::string& owner,std::int64_t value){const auto old=wallets.value(owner,std::int64_t{0});require(value>=0&&old>=0&&old<=std::numeric_limits<std::int64_t>::max()-value,"Wallet credit overflow");wallets[owner]=old+value;}
-double used(const json& inv,const Catalog& catalog){double mass=0;for(const auto& [item,count]:inv.at("stock").items())mass+=count.get<double>()*catalog.goods.at(item).tonnes;return mass;}
+double used(const json& inv,const Catalog& catalog){double mass=0;for(const auto& [item,count]:inv.at("stock").items()){
+        const auto masses=inv.find("unitMass");
+        const auto authored=catalog.goods.at(item).tonnes;
+        mass+=count.get<double>()*(masses==inv.end()?authored:masses->value(item,authored));
+    }return mass;}
 json reply(const json& trade){auto result=trade;result["ok"]=true;return result;}
 }
 std::int64_t external_unit_price(const json& world,const Catalog& catalog,const std::string& market,const std::string& item){
@@ -22,6 +28,7 @@ std::int64_t external_unit_price(const json& world,const Catalog& catalog,const 
 json quote_external_trade(const json& world,const Catalog& catalog,const json& command){
     const std::string market=command.at("market"),side=command.at("side"),item=catalog.item(command.at("item"));
     require(side=="Buy"||side=="Sell","Trade side must be Buy or Sell");
+    require(!item.ends_with(" assembled hull"),"Assembled hulls require a serial-specific transaction");
     require(world.at("inventories").contains(market),"Unknown NPC inventory");const auto& inv=world.at("inventories").at(market);
     const std::string owner=inv.at("owner");require(owner.starts_with("NPC/")&&inv.at("active").get<bool>(),"An operational NPC market is required");
     const auto& good=catalog.goods.at(item);const double count=command.at("quantity");
@@ -59,6 +66,64 @@ bool reserve_trade(json& world, const Catalog& catalog, json& trade)
     return true;
 }
 
+std::string normalized_hull(std::string value)
+{
+    require(value.size()==32 && std::all_of(value.begin(),value.end(),[](unsigned char c){return std::isxdigit(c)!=0;}),
+        "A specific hull identifier is required");
+    for (auto& c:value) c=static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return value;
+}
+
+auto find_hull(json& world, const std::string& serial)
+{
+    auto& stock=world.at("hullStock");
+    return std::find_if(stock.begin(),stock.end(),[&](const auto& row) {
+        return normalized_hull(projected_hull_id(world,row))==serial;
+    });
+}
+
+json hull_terms(json& world,const Catalog& catalog,const json& command)
+{
+    require(world.value("npcAuthorityActive",false),"Live NPC authority is required");
+    const auto serial=normalized_hull(command.at("hullId"));
+    const auto design=command.at("design").get<std::string>();
+    const auto market=command.at("market").get<std::string>();
+    const auto side=command.at("side").get<std::string>();
+    require(side=="Buy"||side=="Sell","Invalid hull trade side");
+    const auto& inventory=world.at("inventories").at(market);
+    const bool authoredYard=std::any_of(catalog.facilities.begin(),catalog.facilities.end(),[&](const auto& entry){
+        const auto& facility=entry.second;
+        return facility.kind=="Shipyard" && market==facility.system+"/"+facility.name+"/Output";
+    });
+    const auto oldProjection=inventory.value("ue",json::object());
+    const bool hullStorage=inventory.value("hullStorage",false)||oldProjection.value("bHullStorage",false)||authoredYard;
+    require(hullStorage&&inventory.at("active").get<bool>(),"An operational shipyard is required");
+    const auto owner=inventory.at("owner").get<std::string>();
+    require(owner.starts_with("NPC/"),"NPC dealer required");
+    const auto item=catalog.item(design+" assembled hull");
+    const auto base=catalog.hull_prices.at(design);
+    auto price=base;
+    const auto hull=find_hull(world,serial);
+    if (side=="Buy") {
+        require(hull!=world.at("hullStock").end() && hull->at("inventory")==market && hull->at("design")==design &&
+            !hull->contains("escrow"),"Specific hull is not available from this dealer");
+    } else {
+        require(hull==world.at("hullStock").end(),"Hull is already held by a dealer");
+        // The local gameplay authority supplies condition from its saved pilot record.
+        const double condition=command.at("condition");
+        require(std::isfinite(condition)&&condition>0&&condition<=1,"Invalid hull condition");
+        price=static_cast<std::int64_t>(std::floor(double(base)*condition*catalog.hull_buyback_percent/100.0));
+    }
+    require(price>0&&command.at("expectedTotal").is_number_integer()&&command.at("expectedTotal")==price,"Hull quote changed");
+    const auto masses=inventory.find("unitMass");
+    const auto authored=catalog.goods.at(item).tonnes;
+    const auto mass=masses==inventory.end()?authored:masses->value(item,authored);
+    json trade={{"market",market},{"owner",owner},{"side",side},{"item",item},{"quantity",1},{"unitTonnes",mass},
+        {"hullId",serial},{"design",design}};
+    if(side=="Sell")trade["condition"]=command.at("condition");
+    return trade;
+}
+
 void set_trade_price(json& trade, std::int64_t unit, int gst)
 {
     const auto total = amount(double(unit) * trade.at("quantity").get<double>());
@@ -74,16 +139,25 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
     const std::string action=command.at("action"),actor=command.at("actor");
     require(actor.starts_with("Pilot/")&&actor.size()<=128,"Trusted player principal required");
     if(!world.contains("externalTrades"))world["externalTrades"]=json::object();auto& trades=world["externalTrades"];
-    if(action=="prepare_external_trade" || action=="queue_external_order"){
+    if(action=="prepare_external_trade" || action=="queue_external_order" || action=="prepare_hull_trade"){
         const std::string id=command.at("tradeId");
         require(!id.empty()&&id.size()<=128&&!trades.contains(id)&&trades.size()<100000,"Invalid, reused or exhausted trade identifier");
-        const auto quote=quote_external_trade(world,catalog,command);
-        auto trade=quote;
+        const bool hull=action=="prepare_hull_trade";
+        auto trade=hull?hull_terms(world,catalog,command):quote_external_trade(world,catalog,command);
+        const auto quote=trade;
         trade.erase("ok");trade.erase("revision");trade.erase("availableQuantity");
         trade["worldId"]=world.value("worldId",std::string());
         trade["tradeId"]=id;
         trade["actor"]=actor;
-        if (action=="queue_external_order") {
+        if(hull) {
+            set_trade_price(trade,command.at("expectedTotal").get<std::int64_t>(),catalog.gst_basis_points);
+            require(reserve_trade(world,catalog,trade),"NPC hull, budget or storage unavailable");
+            auto& stock=world.at("hullStock");
+            if(trade.at("side")=="Buy") (*find_hull(world,trade.at("hullId")))["escrow"]=id;
+            else stock.push_back({{"id",trade.at("hullId")},{"design",trade.at("design")},{"inventory",trade.at("market")},
+                {"escrow",id},{"pendingSale",true},{"ue",{{"hullId",trade.at("hullId")}}}});
+            trade["expiresAt"]=world.at("clock").get<double>()+300;
+        } else if (action=="queue_external_order") {
             const auto& limit=command.at("limitPrice");
             std::int64_t unit=0;
             if (limit.is_number_integer()) unit=limit.get<std::int64_t>();
@@ -133,7 +207,16 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
     if(trade.at("state")!="Prepared")return reply(trade); // Terminal receipts never exchange twice.
     auto& inv=world["inventories"][trade.at("market").get<std::string>()];const std::string item=trade.at("item"),owner=trade.at("owner");
     const double count=trade.at("quantity"),mass=count*trade.at("unitTonnes").get<double>();const bool buy=trade.at("side")=="Buy";
+    const bool hullTrade=trade.contains("hullId");
+    if(hullTrade) {
+        const auto row=find_hull(world,trade.at("hullId"));
+        require(row!=world.at("hullStock").end() && row->value("escrow",std::string())==id,"Hull reservation changed");
+    }
     if(action=="cancel_external_trade"){
+        if(hullTrade) {
+            auto row=find_hull(world,trade.at("hullId"));
+            if(buy) row->erase("escrow"); else world["hullStock"].erase(row);
+        }
         if(buy)inv["reservedPickup"][item]=std::max(0.0,inv["reservedPickup"].value(item,0.0)-count);
         else{inv["reservedOutput"]=std::max(0.0,inv["reservedOutput"].get<double>()-mass);credit(world["wallets"],owner,trade.at("totalCredits"));}
         trade["state"]="Cancelled";trade["cancellationReason"]=trade.value("expiresAt",std::numeric_limits<double>::max())<=world.at("clock").get<double>()?"Expired":"Cancelled by player";return reply(trade);
@@ -147,6 +230,14 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
     }else{
         require(used(inv,catalog)+count*trade.at("unitTonnes").get<double>()<=inv["capacity"].get<double>()+epsilon,"NPC output capacity changed");
         inv["reservedOutput"]=std::max(0.0,inv["reservedOutput"].get<double>()-mass);inv["stock"][item]=inv["stock"].value(item,0.0)+count;
+    }
+    if(hullTrade) {
+        auto row=find_hull(world,trade.at("hullId"));
+        if(buy) world["hullStock"].erase(row);
+        else {
+            row->erase("escrow");row->erase("pendingSale");
+            (*row)["condition"]=trade.at("condition");
+        }
     }
     credit(world["wallets"],"Treasury",trade.at("taxCredits"));trade["state"]="Committed";
     world["events"].push_back({{"type","ExternalTradeCommitted"},{"tradeId",id},{"actor",actor},{"at",world.at("clock")}});

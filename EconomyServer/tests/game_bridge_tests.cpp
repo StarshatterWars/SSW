@@ -1,6 +1,8 @@
 #include "ssw/economy.hpp"
 #include "ssw/game_bridge.hpp"
 #include <iostream>
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <fstream>
 namespace {int checks=0;void check(bool v,const char* why){if(!v)throw std::runtime_error(why);++checks;}}
@@ -81,6 +83,85 @@ int main(int argc,char** argv){try{
     check(settlement["state"]=="Committed"&&orderRestart.execute(settle)==settlement,"Retry after reconnect returns the same settlement");
     check(orderRestart.state()["inventories"][marketId]["stock"][commodity]==stock-1,"Stock transfers only once");
     for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(marketCheckpoint.string()+suffix));
+    ssw::World commerce(catalog);
+    auto commerceSeed=commerce.state();
+    commerceSeed["worldId"]="hull-industry-test";
+    commerceSeed["npcAuthorityActive"]=true;
+    commerce.restore(commerceSeed);
+    const auto yard=std::find_if(catalog.facilities.begin(),catalog.facilities.end(),[](const auto& row){return row.second.kind=="Shipyard";});
+    check(yard!=catalog.facilities.end(),"Authored shipyard available");
+    const auto yardStock=yard->second.system+"/"+yard->second.name+"/Output";
+    const auto hullPrice=catalog.hull_prices.at("Falcon");
+    const auto serial="f123456789abcdef0123456789abcdef";
+    const ssw::json sale={{"action","prepare_hull_trade"},{"id","sell-prep"},{"tradeId","sell-falcon"},{"actor","Pilot/Fixture"},
+        {"hullId",serial},{"design","Falcon"},{"market",yardStock},{"side","Sell"},{"condition",1.0},
+        {"expectedTotal",hullPrice*catalog.hull_buyback_percent/100}};
+    const auto soldPrepared=commerce.execute(sale);
+    check(soldPrepared["state"]=="Prepared"&&commerce.state()["hullStock"][0].contains("escrow"),"An incoming hull stays reserved until escrow settles");
+    auto settleHull=[](const char* id,const char* trade){return ssw::json{{"action","settle_external_trade"},{"id",id},{"tradeId",trade},{"actor","Pilot/Fixture"},{"playerEscrowId",trade}};};
+    const auto sellCommand=settleHull("sell-settle","sell-falcon");
+    const auto sold=commerce.execute(sellCommand);
+    check(sold["state"]=="Committed"&&commerce.execute(sellCommand)==sold&&commerce.state()["hullStock"].size()==1,
+        "Selling the same receipt twice adds only one hull");
+    auto purchase=sale;purchase["id"]="buy-prep";purchase["tradeId"]="buy-falcon";purchase["side"]="Buy";purchase["expectedTotal"]=hullPrice;
+    check(commerce.execute(purchase)["state"]=="Prepared","Purchase reserves the offered hull serial");
+    auto competing=purchase;competing["id"]="other-buy";competing["tradeId"]="other-falcon";
+    bool blocked=false;try{commerce.execute(competing);}catch(const std::exception&){blocked=true;}
+    check(blocked,"Another receipt cannot reserve the same hull");
+    const auto commerceCheckpoint=root/"EconomyWireCommerceCheckpoint.json";
+    commerce.checkpoint(commerceCheckpoint);
+    ssw::World commerceRestart(catalog);
+    check(commerceRestart.load_checkpoint(commerceCheckpoint),"Restart retains hull escrow");
+    const auto buyCommand=settleHull("buy-settle","buy-falcon");
+    const auto bought=commerceRestart.execute(buyCommand);
+    check(bought["state"]=="Committed"&&commerceRestart.execute(buyCommand)==bought&&commerceRestart.state()["hullStock"].empty(),
+        "Reconnected purchase delivers the same serial once");
+    for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(commerceCheckpoint.string()+suffix));
+    const auto shop=std::find_if(catalog.facilities.begin(),catalog.facilities.end(),[&](const auto& row){
+        const auto& f=row.second;const auto& r=catalog.recipes.at(f.recipe);
+        return f.player_manufacturing&&f.lanes==1&&!r.inputs.empty()&&(r.hull=="None"||r.hull.empty())&&r.seconds>2&&r.seconds<3600;
+    });
+    check(shop!=catalog.facilities.end(),"Authored one-lane manufacturing facility available");
+    const auto& worksite=shop->second;
+    const auto& recipe=catalog.recipes.at(worksite.recipe);
+    const auto source=worksite.system+"/"+worksite.name+"/Input";
+    const auto outputHold=worksite.system+"/"+worksite.name+"/Output";
+    ssw::World factory(catalog);
+    auto factorySeed=factory.state();
+    factorySeed["worldId"]="shared-industry-test";
+    factorySeed["npcAuthorityActive"]=true;
+    factorySeed["nextMarket"]=10000.0;factorySeed["nextDispatch"]=10000.0;
+    double cost=double(worksite.installation_fee)+double(worksite.per_run_fee);
+    for(const auto& material:recipe.inputs){
+        const auto& good=catalog.goods.at(material.item);
+        const auto scaled=material.quantity*worksite.player_material_multiplier;
+        const auto amount=good.whole?std::ceil(scaled):scaled;
+        cost+=amount*double(good.credits);
+        factorySeed["inventories"][source]["stock"][material.item]=material.quantity+amount;
+    }
+    factory.restore(std::move(factorySeed));
+    factory.advance(60);
+    check(factory.status()["activeJobs"]==1,"NPC starts first in the shared lane");
+    const ssw::json jobRequest={{"action","queue_player_job"},{"id","pilot-build-1"},{"actor","Pilot/Fixture"},{"playerEscrowId","pilot-build-1"},
+        {"recipe",recipe.id},{"facility",worksite.id},{"runs",1},{"expectedTotal",static_cast<std::int64_t>(std::ceil(cost))}};
+    const auto jobAccepted=factory.execute(jobRequest);
+    check(jobAccepted["state"]=="Queued"&&factory.execute(jobRequest)==jobAccepted,"Duplicate player install returns the same queued job");
+    const ssw::json jobStatus={{"action","player_job_status"},{"jobId",jobAccepted.at("jobId")},{"actor","Pilot/Fixture"}};
+    check(factory.execute(jobStatus)["state"]=="Queued","Player uses the same occupied lane as the NPC");
+    const auto factoryCheckpoint=root/"EconomyWirePlayerJobCheckpoint.json";
+    factory.checkpoint(factoryCheckpoint);
+    ssw::World factoryRestart(catalog);
+    check(factoryRestart.load_checkpoint(factoryCheckpoint)&&factoryRestart.execute(jobRequest)==jobAccepted,"Queued job and escrow survive restart");
+    factoryRestart.advance(recipe.seconds);
+    check(factoryRestart.execute(jobStatus)["state"]=="Running","Player job starts when the NPC frees the lane");
+    const auto npcUnits=factoryRestart.state()["inventories"][outputHold]["stock"][recipe.outputs.front().item];
+    factoryRestart.advance(recipe.seconds*worksite.player_time_multiplier+1);
+    const auto delivery=factoryRestart.execute(jobStatus);
+    check(delivery["state"]=="Completed"&&delivery["products"].size()==recipe.outputs.size()&&factoryRestart.execute(jobStatus)==delivery,
+        "Completed player output has one durable receipt");
+    check(factoryRestart.state()["inventories"][outputHold]["stock"][recipe.outputs.front().item]==npcUnits,
+        "Player output is not credited to NPC stock");
+    for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(factoryCheckpoint.string()+suffix));
     const auto final=recovered.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
     check(final.at("traffic").at("journeys").size()>0,"Server publishes transport view data");
     auto output=root/"EconomyWireProjection.json";{std::ofstream file(output);file<<final.dump();}
