@@ -374,12 +374,12 @@ void UGalaxyTrafficSubsystem::UpdateLive(Sim& Simulation,FGalaxyTrafficState& Tr
     {
         const auto* Name=LiveShips.Find(Job.Id);if(!Name)continue;
         auto* Craft=Simulation.FindShip(TCHAR_TO_UTF8(**Name));
-        if(!Craft || Craft->IsDead() || Craft->IsDying()) {if(SSWEconomyAuthority::MayAdvanceLocally()){TrafficAI::Lose(Job,Economy);LiveShips.Remove(Job.Id);}LiveGoals.Remove(Job.Id);continue;}
+        if(!Craft || Craft->IsDead() || Craft->IsDying()) {if(Job.bPatrol){Job.Phase=EGalaxyTrafficPhase::Lost;LiveShips.Remove(Job.Id);}else if(SSWEconomyAuthority::MayAdvanceLocally()){TrafficAI::Lose(Job,Economy);LiveShips.Remove(Job.Id);}LiveGoals.Remove(Job.Id);continue;}
         Job.CurrentSector=SectorKey(Craft->GetRegion());const int32 Actual=Job.Route.IndexOfByKey(Job.CurrentSector);if(Actual!=INDEX_NONE)Job.RouteIndex=Actual;
 
         if(!Observed(Simulation,*Craft))
         {
-            if(SSWEconomyAuthority::MayAdvanceLocally())Despawn(Simulation,Job.Id);
+            if(Job.bPatrol || SSWEconomyAuthority::MayAdvanceLocally())Despawn(Simulation,Job.Id);
             else{Craft->SetAutoNav(false);Craft->StopScriptedMotion();}
             continue;
         }
@@ -572,7 +572,6 @@ void UGalaxyTrafficSubsystem::GroundBuildingRetired(const Ship& Building,const S
 
 void UGalaxyTrafficSubsystem::ScheduleManagement(double Delay)
 {
-    if(SSWEconomyAuthority::RequiresService()){if(GetWorld())GetWorld()->GetTimerManager().ClearTimer(ManagementTimer);return;}
     if(bManagementRunning){bManagementWake=true;return;}
     auto* World=GetWorld();if(!World || IsRunningCommandlet() || UFractalVerseSubsystem::ProcessRole()!=EFractalVerseRole::Disabled)return;
     World->GetTimerManager().ClearTimer(ManagementTimer);
@@ -580,7 +579,49 @@ void UGalaxyTrafficSubsystem::ScheduleManagement(double Delay)
 }
 void UGalaxyTrafficSubsystem::RunManagement()
 {
-    if(SSWEconomyAuthority::RequiresService())return;
+    if (SSWEconomyAuthority::RequiresService())
+    {
+        // Patrols belong to gameplay. This branch never dispatches freight or advances NPC stock.
+        const double Now = FPlatformTime::Seconds();
+        const double Elapsed = LastManagementTime > 0 ? FMath::Clamp(Now - LastManagementTime, 0.0, 2.0) : 0.0;
+        LastManagementTime = Now;
+        auto* Simulation = Sim::GetSim();
+        auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        const auto* Instance = Cast<USSWGameInstance>(GetGameInstance());
+        const auto* Director = Starshatter::GetInstance();
+        auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>();
+        if (Simulation && Simulation->GetMission() && Simulation->HasSimulationAuthority() &&
+            Players && Players->HasLoaded() && Instance && Runtime && Runtime->GetGameMode() == EGameMode::PLAY &&
+            !OfflineCutsceneExport::IsRequested() && GetWorld() && !GetWorld()->IsPaused() &&
+            TrafficAI::PatrolAllowed(Simulation->GetMission()->IsFreeFlight(), Instance->IsTrainingTestSession(),
+                Simulation->IsNetworked(), Director && Director->InCutscene()))
+        {
+            if (Sectors.IsEmpty() || LastMission != Simulation->GetMission()) BuildGraph(*Simulation);
+            auto& Traffic = Players->GetMutablePlayerInfo().Traffic;
+            for (auto& Journey : Traffic.Journeys)
+            {
+                if (!Journey.bPatrol || Journey.IsFinished()) continue;
+                Journey.Remaining -= Elapsed;
+                if (Journey.Remaining <= 0)
+                {
+                    Journey.Phase = EGalaxyTrafficPhase::Completed;
+                    Despawn(*Simulation, Journey.Id);
+                }
+                else Realize(*Simulation, Journey, Players->GetEconomy());
+            }
+            Traffic.Journeys.RemoveAll([](const auto& Journey) { return Journey.bPatrol && Journey.IsFinished(); });
+            ScheduleElapsed += Elapsed;
+            if (ScheduleElapsed >= ScheduleSeconds)
+            {
+                ScheduleElapsed = 0;
+                if (const auto* Active = Sectors.Find(SectorKey(Simulation->GetActiveRegion())))
+                    TrafficAI::SchedulePatrol(Traffic, *Active, PatrolHulls, MaximumPatrols);
+            }
+        }
+        bManagementWake = false;
+        ScheduleManagement(2.0);
+        return;
+    }
     const double Wall=FPlatformTime::Seconds();const double Elapsed=LastManagementTime>0?FMath::Max(UE_SMALL_NUMBER,Wall-LastManagementTime):UE_SMALL_NUMBER;LastManagementTime=Wall;
     bManagementRunning=true;bManagementWake=false;AdvanceManagement(float(Elapsed));bManagementRunning=false;
     double Delay=60;
@@ -878,6 +919,9 @@ void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incomin
         if(const auto* From=Endpoint(J.SourceInventory))if(const auto* To=Endpoint(J.DestinationInventory))
         {J.Origin=From->Id;J.Destination=To->Id;if(J.Route.IsEmpty())J.Route=TrafficAI::Route(Sectors,From->Sector,To->Sector);if(J.CurrentSector.IsNone())J.CurrentSector=From->Sector;}
     }
+    Incoming.Sequence = FMath::Max(Incoming.Sequence, Current.Sequence);
+    for (const auto& Journey : Current.Journeys)
+        if (Journey.bPatrol) Incoming.Journeys.Add(Journey);
     TSet<FGuid> Alive;for(const auto& J:Incoming.Journeys)if(!J.IsFinished())Alive.Add(J.Id);
     if(Simulation){TArray<FGuid> Old;LiveShips.GetKeys(Old);for(FGuid Id:Old)if(!Alive.Contains(Id))Despawn(*Simulation,Id);}
     Current=MoveTemp(Incoming);
@@ -891,6 +935,6 @@ void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incomin
 void UGalaxyTrafficSubsystem::ReportExternalTraffic(TFunctionRef<void(FGuid,bool,bool,EGalaxyTrafficPhase)> Report)
 {
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();auto* Simulation=Sim::GetSim();if(!Players||!Simulation)return;
-    for(const auto& J:Players->GetPlayerInfo().Traffic.Journeys)if(!J.IsFinished())if(const auto* Name=LiveShips.Find(J.Id))
+    for(const auto& J:Players->GetPlayerInfo().Traffic.Journeys)if(!J.bPatrol && !J.IsFinished())if(const auto* Name=LiveShips.Find(J.Id))
     {auto* Craft=Simulation->FindShip(TCHAR_TO_UTF8(**Name));Report(J.Id,!Craft||Craft->IsDead()||Craft->IsDying(),LiveArrivals.Contains(J.Id),J.Phase);}
 }

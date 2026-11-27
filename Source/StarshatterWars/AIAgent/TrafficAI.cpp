@@ -25,7 +25,7 @@ FGuid TrafficAI::SchedulePatrol(FGalaxyTrafficState& State,const FGalaxyTrafficS
 {
  if(Sector.bSurface || Hulls.IsEmpty() || Maximum<=0)return {};
  int32 Count=0;for(const auto& Job:State.Journeys)if(Job.bPatrol && !Job.IsFinished()){++Count;if(Job.CurrentSector==Sector.Id)return {};}
- if(Count>=Maximum || State.Journeys.Num()>=512)return {};
+ if(Count>=Maximum)return {};
  FRandomStream Random(HashCombine(GetTypeHash(Sector.Id),uint32(++State.Sequence)));
  const int32 Roll=Random.RandRange(0,99);const int32 IFF=Roll<15?0:Roll<30?3:Sector.Affiliation;
  TArray<FPatrolHull> Eligible;for(const auto& Hull:Hulls)if(Hull.IFF==IFF || (IFF==0 && Hull.IFF!=3))Eligible.Add(Hull);

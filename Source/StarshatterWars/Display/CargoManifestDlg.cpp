@@ -240,7 +240,7 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
             .Text_Lambda([]()
             {
                 const Ship* Pilot = CargoShip();
-                return Pilot ? FText::FromString(Pilot->GetContactLabel()).ToUpper() : INVTEXT("NO CRAFT AVAILABLE");
+                return Pilot ? FText::FromString(UTF8_TO_TCHAR(Pilot->GetName())).ToUpper() : INVTEXT("NO CRAFT AVAILABLE");
             })
         ]
         + SVerticalBox::Slot().AutoHeight().Padding(20, 0, 20, 18)

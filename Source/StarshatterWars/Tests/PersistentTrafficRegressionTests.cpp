@@ -41,6 +41,15 @@ bool FPatrolPolicyTest::RunTest(const FString&)
  FGalaxyTrafficState T;TArray<FPatrolHull> Hulls{{TEXT("Falcon"),1},{TEXT("Raptor"),2},{TEXT("Cutlass"),3}};TSet<int32> Seen;
  for(int32 I=0;I<180;++I){FGalaxyTrafficSector S;S.Id=FName(*FString::Printf(TEXT("System/Sector%d"),I));S.Affiliation=I%2+1;auto Id=TrafficAI::SchedulePatrol(T,S,Hulls,200);if(!TestTrue(TEXT("Native patrol record scheduled without UE actor"),Id.IsValid()))return false;Seen.Add(T.Journeys.Last().PatrolIFF);TestFalse(TEXT("Same sector cannot duplicate active patrol"),TrafficAI::SchedulePatrol(T,S,Hulls,200).IsValid());}
  for(int32 IFF:{0,1,2,3})TestTrue(TEXT("Regional pool includes neutral, Alliance, Marakan and pirate contacts"),Seen.Contains(IFF));
+ FGalaxyTrafficState BusyWorld;
+ BusyWorld.Journeys.SetNum(600);
+ FGalaxyTrafficSector BusySector;
+ BusySector.Id=TEXT("Janus/Janek");
+ BusySector.Affiliation=1;
+ TestTrue(TEXT("Projected freight history does not suppress gameplay patrols"),
+     TrafficAI::SchedulePatrol(BusyWorld,BusySector,Hulls,1).IsValid());
+ TestFalse(TEXT("Gameplay patrols still respect their own cap"),
+     TrafficAI::SchedulePatrol(BusyWorld,BusySector,Hulls,1).IsValid());
  auto& P=T.Journeys[0];P.HullFraction=.4;P.PatrolAmmo={7,2};auto* Save=NewObject<ULocalPilotState>();Save->Pilot.Traffic=T;TArray<uint8> Bytes;TestTrue(TEXT("Patrol state serializes"),UGameplayStatics::SaveGameToMemory(Save,Bytes));auto* Reload=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Bytes));if(!TestNotNull(TEXT("Patrol reload"),Reload))return false;
  const auto& R=Reload->Pilot.Traffic.Journeys[0];TestEqual(TEXT("Identity retained"),R.Id,P.Id);TestEqual(TEXT("Damage retained"),R.HullFraction,.4);TestEqual(TEXT("Ammunition retained"),R.PatrolAmmo[0],7);return true;
 }
