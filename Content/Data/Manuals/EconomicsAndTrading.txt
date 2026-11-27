@@ -1,0 +1,31 @@
+# Economics and Trading Manual
+
+Pilot and logistics operator reference · Alpha 5K working edition
+
+## Planning a trade
+
+1. Use Marketplace to locate supply by item and system. Check posted stock, price, distance and jumps. Open Logistics → Transport to review freight routes and Logistics → Production to find facilities.
+2. Check the destination's availability, applicable service rules and expected sale price. A displayed quote can change before settlement.
+3. Confirm storage at pickup and destination. Check the active hull’s cargo capacity, the cargo unit and quantity, and whether the carrier or station provides transfer services.
+4. Use the final charged price for the budget. Review the base price and fee breakdown when shown. For example, a 12,000 cr purchase and 800 cr in trip expenses require a sale above 12,800 cr to turn a profit.
+5. After settlement, reconcile quantity and credits in Cargo Manifest and the Wallet transaction view. After a connection loss, check the original transaction before submitting another order.
+
+## Hulls and stores
+
+Ship Store lists hulls, skins, components, missiles and drones. Check rank and faction eligibility, the hull’s location, condition and fittings. A hull can remain at its dock while the pilot travels elsewhere. Use Hangar to see each available craft’s location and to select a docked craft. For a used hull, compare the final purchase price with any repair or refit expense. Carrier squadron sales reserve the selected hull and settle through the economy service.
+
+## Industrial production
+
+Choose a recipe, obtain its blueprint, and select an eligible docked facility with the right production lane. Confirm runs, materials, output, time, fees and available storage. A blueprint copy has a finite run count. Queued and running jobs can hold credits, blueprint runs and output space until settlement. Check the output inventory once the job completes. Cancellation or rejection should restore applicable reservations through the original receipt.
+
+For supported recipes, the facility uses Player Input if it holds the entire batch. Otherwise the quote includes NPC-supplied materials. When evaluating a manufacturing run, compare revenue from all outputs against material cost, installation fees, transport and any sale charges. Treat an empty market or blocked route as a cost risk even when the production quote is favorable.
+
+## Background freight
+
+The economy server advances NPC production and transport in unloaded systems. Transport tracks the full ordered route. Stock at the destination increases after unloading. A freighter in transit is expected supply. Its cargo remains unavailable at the buyer until delivery. Use this distinction when planning a sale against reported demand.
+
+## Settlement and recovery
+
+An order can remain pending after a connection loss. Keep the original order visible and reconcile its status against the wallet and inventory before placing another. Check where the hull or cargo was delivered as well as the final amount. If a cancellation is confirmed, verify the original reservations were released.
+
+For player-supplied manufacturing, stage every required material at the facility’s Player Input store. Review the source and installation fee in the quote. Check Player Output for the completed batch. Compare any reversal against the material quantities, blueprint runs and credits reserved for the original job.

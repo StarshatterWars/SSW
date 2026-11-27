@@ -1,0 +1,143 @@
+# Terrelian Space Command Manual
+
+TSC Flight Operations 1 · Alpha 5J working edition
+Applicability · Terrelian flight operations, training and fleet service
+
+This publication standardizes pilot procedures across Terrelian carriers, orbital facilities and surface stations. Mission orders establish the task, callsign, authorized craft and destination. Facility instructions establish where and when to launch, recover or berth.
+
+## 1. Responsibilities and release
+
+The pilot verifies mission assignment, craft and stores before requesting launch. The agent issues and tracks assignments. Flight Ops manages squadron readiness, deck scheduling and recovery. A pilot aboard a carrier may inspect Flight Ops. Command of that carrier is required to issue flight-deck orders.
+
+WARNING · Treat a launch marker or a route on the navigation map as guidance. Use the launch control when the craft is ready and clearance is available. During training, obtain the mission through the agent first. After training, eligible pilots can choose the Free Flight assignment through an agent.
+
+### Before requesting launch
+
+1. Open Mission or Agents and confirm the assignment, callsign, craft and starting facility. Review the briefing and objectives. Use the rehearsal when provided.
+2. Check Hangar for the required hull and its physical location. Training and story assignments can require ownership of a specific design and use the mission-assigned craft and callsign.
+3. Inspect the loadout and available stores. A training carrier issues missiles from its magazine. Free Flight uses the pilot’s missile inventory.
+4. Check engines, flight controls and navigation. Use the repair service while docked if offered. In flight, use Engineering for supported repair actions.
+5. Confirm the first departure waypoint. Close any panels that obscure the outside view and wait for launch readiness.
+
+## 2. Departure, transit and recovery
+
+On carrier departure, maintain the deck heading while clearing the bay and nearby craft. On a surface departure, use the assigned runway and establish a positive climb before turning toward the first waypoint. Check clearance against the visible terrain and flight instruments when flying near the surface.
+
+For traffic identification, use Contacts and the target display. Verify the selected contact before enabling Auto Track. Use Autonav to track the planned route. A track or route cue provides no assurance of obstacle clearance. Take manual control when steering becomes unstable or the indicated route conflicts with terrain or nearby traffic.
+
+Verify destination and selected craft’s capability before initiating quantum or farcaster travel. During transit, wait for the destination view before attempting local maneuvering. Surface duty transfers can be assigned separately through an agent. The quantum-equipped Crew Shuttle is the personnel transport used for this role.
+
+### Recovery checklist
+
+1. Select the intended carrier or base and confirm its identity and service type. Some facilities offer external berthing only.
+2. Use Call Inbound and verify the responding facility. Follow the designated approach and its guidance markers.
+3. Establish the correct alignment early. Check gear for a runway or deck recovery. Monitor closure and confirm the opening or landing surface remains clear.
+4. If guidance disagrees with the bay or runway, or the approach becomes unstable, discontinue the approach and reposition at a safe distance before retrying.
+5. After recovery, confirm docked status before opening services. Verify the new location of the active craft in Hangar.
+
+## 3. Terrelian aircraft supplements
+
+### F-32 Falcon
+
+Intercept, patrol, escort, carrier qualification. Single-seat fighter with twin Delta particle cannons and four hardpoints. A light airframe favors maneuverability. Check the assignment's specific loadout before departure.
+
+### F-34D Eagle
+
+Multirole patrol, escort and surface support. Twin Delta particle cannons and four hardpoints. The stronger airframe supports surface and antiship stores. Expect less agility than the Falcon.
+
+### F-36C Stormhawk
+
+Space and atmospheric multirole operations, Janek surface training. Twin Delta particle cannons and four hardpoints. Confirm ownership and assignment before accepting the surface sortie. Verify runway, gear and first climb waypoint during the preflight.
+
+### F/A-38D Thunderbolt
+
+Purpose-built close support, secondary antiship service. Four engines, two forward heavy energy cannons, six hardpoints and an autonomous rear turret. Review the fitted attack stores and confirm the recovery facility supports the craft.
+
+
+The Zodiac is an armored service shuttle. The Crew Shuttle is its quantum-equipped transport derivative. The Prospector is a civilian mining conversion. Check each design separately when selecting a transfer, repair or loadout service.
+
+## 4. Operation Live Fire and report of discrepancies
+
+The agent provides the four training assignments in sequence. Surface temporary duty at Janek follows the initial carrier work. After completing the surface syllabus, obtain the separate Return to Orion assignment. Once aboard Orion, check the agent’s next campaign offer and deployment orders. The transfer, campaign acceptance and Meridian deployment are distinct events.
+
+When recording a discrepancy, include the build number, pilot rank, mission, craft, facility, waypoint or bay and the last action that worked. For a missing craft or bad resume, include the last known location in Hangar. For an approach issue, note whether it occurred before launch, on departure or on final. Capture the view and route display if possible.
+
+## 5. Qualifications and standard calls
+
+Record the mission, craft type and operating location before each qualification sortie. Where an assignment specifies its own callsign, use that callsign throughout the sortie. A clearance belongs to the assigned craft and sortie. Recheck it after accepting a replacement mission or changing aircraft.
+
+Before taxi or deck movement, confirm the departure corridor and the first departure waypoint. Report an obstruction or an unavailable deck through the appropriate operations channel. Hold position until the route clears. At a surface station, verify that the runway marker and physical runway agree before increasing thrust.
+
+Before reporting inbound, identify the intended facility by name. Verify that its response is addressed to your craft and check whether it offers a landing bay, a runway or an external berth. State the facility, callsign, intended recovery and any degraded systems. After touchdown or capture, verify the docked indication before opening station services.
+
+## 6. Abnormal procedures
+
+### Launch clearance absent
+
+Hold position. Check the active assignment, required hull, facility, readiness and pending mission transitions. During training, review the agent’s current offer and the reason for any gate. On the carrier, check Flight Ops for the status of the deck and squadron. After a transfer, verify the new station before requesting launch again.
+
+### Navigation or visibility degraded
+
+Return to manual flight. Reduce closure toward obstacles and use the visible horizon, runway or bay as the primary reference during local maneuvering. Compare the navigation map, HUD and target display. If indications disagree, discontinue the approach and request a new route or recovery sequence after establishing clearance.
+
+### Engine or control damage
+
+Check Caution and Engineering for the affected system. Review power allocation before changing it. Avoid further maneuvers that depend on the affected system until response is verified. Select a suitable recovery facility and request assistance or repair where available. Log the damaged component and the observed flight effect after recovery.
+
+### Transit destination unavailable
+
+Wait for the arrival display and verify the destination before applying local flight controls. If the transition stalls, record the origin, intended destination, travel type and the last visible prompt. After reentry, verify the live sector and assigned craft before attempting the same transfer again.
+
+## 7. Aircraft conversion checkout
+
+### Falcon
+
+Confirm the interceptor loadout and available missile stock. In carrier qualification, check the assigned deck, launch heading and first waypoint. During recovery, practice identifying the correct carrier before using inbound calls or guidance. Record handling and control response during the first manual turn.
+
+### Eagle
+
+Review the role-specific stores before accepting a multirole sortie. Expect a different response from the Falcon after changing aircraft. Establish controlled turns on initial climb and check both visual references and the route cue before descending toward a surface station.
+
+### Stormhawk
+
+For Janek surface duty, verify that the assignment has selected the Stormhawk and the assigned callsign. Inspect the landing gear while parked and confirm runway alignment, terrain clearance and positive climb on departure. Confirm the first usable waypoint before committing to route automation. Check recovery clearance at the surface station and record the runway used.
+
+### Thunderbolt
+
+Verify the attack configuration, including its six hardpoints, forward guns and rear turret. Review the assigned task and abort conditions at the briefing. Before takeoff, review the location of all four engine indications and check for thrust asymmetry during initial acceleration. Verify the assigned recovery point before departure.
+
+## 8. Maintenance and sortie records
+
+After each sortie, check the debrief, wallet awards where applicable, and the pilot’s hangar record. Confirm that the expected hull remains at the assigned carrier or station. Record expended stores, repair requirements and any mismatch between the expected or observed configuration. Report simulator discrepancies separately from tactical outcomes.
+
+For a type-specific flight envelope, use the current equipment and live instruments. This edition omits numerical limits where a certified figure has not yet been recorded.
+
+## Appendix A. Aircraft data and mission planning
+
+The baseline figures below come from the fleet catalog. Cargo capacity is stated in tonnes. The nominal velocity limit is the flight-control design value. It is not an approach target or a minimum safe speed.
+
+### Falcon · Type data
+
+Nominal velocity limit 290. Cargo capacity 0.29 t. No quantum drive is fitted. Plan carrier recovery or a separately assigned transfer for relocation beyond the local route.
+
+### Eagle · Type data
+
+Nominal velocity limit 300. Cargo capacity 0.35 t. No quantum drive is fitted. Verify stores compatibility before reassigning a hull between escort and surface duty.
+
+### Stormhawk · Type data
+
+Nominal velocity limit 290. Cargo capacity 0.30 t. No quantum drive is fitted. Confirm local station support on surface assignments before departing. A separately assigned shuttle transfer can move the pilot between the carrier and the station.
+
+### Thunderbolt · Type data
+
+Nominal velocity limit 230. Cargo capacity 0.74 t. No quantum drive is fitted. Confirm an appropriate launch and recovery facility, the loadout, and the departure corridor before release.
+
+## Appendix B. Instructor review
+
+Use a consistent sortie profile when evaluating a trainee or checking a replacement craft. Include a launch release, initial manual turn, waypoint identification, manual takeover from route guidance, inbound identification, and recovery. For surface sorties include runway identification and climb clearance. For carrier sorties include deck alignment and identification of the assigned bay. Document which elements were completed, discontinued, or repeated and why.
+
+Assess a discontinued approach on the pilot’s recognition and correction of the conflict. Record separate observations for incorrect clearance, late manual takeover, incorrect facility identification, poor alignment, and system discrepancies. Rebrief the relevant checklist before another attempt.
+
+## Publication basis
+
+The chapter structure follows Naval Air Training and Operating Procedures Standardization general flight instructions. The procedures and type notes in this publication apply to the Terrelian fleet and its simulator.
