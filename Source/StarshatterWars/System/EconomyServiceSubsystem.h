@@ -6,7 +6,9 @@
 #include "EconomyServiceSubsystem.generated.h"
 class FJsonObject;
 struct FNativeMarketCommand;
+struct FNativeOwnedCommand;
 struct FNpcTradeReceipt;
+struct FIndustryJob;
 struct FEconomyServiceStatus
 {
     bool bConnected=false,bCheckpointReady=false,bNpcAuthorityActive=false;
@@ -32,13 +34,17 @@ public:
     using FReply=TFunction<void(bool,TSharedPtr<FJsonObject>,const FString&)>;
     bool Command(TSharedRef<FJsonObject>,FReply,FString& Reason);
     bool Trade(const FNativeMarketCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
+    bool TradeHull(const FNativeOwnedCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
+    bool InstallIndustry(FIndustryJob,FName System,double Capacity,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
+    bool CancelIndustry(FGuid,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
     FSimpleMulticastDelegate OnStatusChanged;
 private:
     FEconomyServiceEndpoint Address;
     FEconomyServiceStatus Cached;
     bool bStopping=false,bPolling=false,bExternalRequired=false,bTradePending=false,bSyncPending=false,bProjectionReady=false;
     int64 ProjectedRevision=-1;
-    int32 PendingTradeCursor=0;
+    int32 PendingTradeCursor=0, PendingIndustryCursor=0;
+    bool bIndustryPending=false;
     FString ProjectionProfile,SiteSignature;
     TMap<FGuid,FString> JourneyIds;
     TSet<FName> ProjectedOffline;
@@ -49,6 +55,7 @@ private:
     void Poll();
     void Disconnected(const FString&);
     void RecoverPendingTrades();
+    void RecoverIndustry();
     void SettleTrade(FNpcTradeReceipt,const FString& Profile,TFunction<void(bool,const FText&,FGuid)>&&);
     void ApplyTradeReply(const FNpcTradeReceipt&,const FString& Profile,bool,TSharedPtr<FJsonObject>,const FString&,TFunction<void(bool,const FText&,FGuid)>&&);
 };

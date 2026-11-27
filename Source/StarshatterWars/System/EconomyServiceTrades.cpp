@@ -1,12 +1,16 @@
 #include "EconomyServiceSubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "MarketCommandAI.h"
+#include "OwnedCommandAI.h"
 #include "NpcTradeAI.h"
+#include "SimDataEvents.h"
+#include "StationServices.h"
 #include "Sim.h"
 #include "Ship.h"
 #include "Engine/GameInstance.h"
 #include "Misc/SecureHash.h"
 #include "Dom/JsonObject.h"
+#include "JsonObjectConverter.h"
 namespace
 {
 using FDone=TFunction<void(bool,const FText&,FGuid)>;
@@ -95,6 +99,73 @@ bool UEconomyServiceSubsystem::Trade(const FNativeMarketCommand& CommandIn,TFunc
     if(!Sent){bTradePending=false;Reason=FText::FromString(Error);return false;}
     Reason=INVTEXT("Trade submitted. Waiting for saved settlement.");return true;
 }
+bool UEconomyServiceSubsystem::TradeHull(const FNativeOwnedCommand& In,TFunction<bool(FText&)>&& Validate,FDone&& Completed,FText& Reason)
+{
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    if (!IsReady()||bTradePending||!Players||!Players->HasLoaded()||
+        Players->GetEconomy().NpcAuthorityWorldId!=Cached.WorldId||ProjectionProfile!=TradeProfileKey(Players))
+    {Reason=INVTEXT("The shipyard economy is unavailable or settling another receipt.");return false;}
+    if (!Validate||!Validate(Reason)) return false;
+    auto* Simulation=Sim::GetSim();
+    const auto* Craft=Simulation?Simulation->GetPlayerShip():nullptr;
+    const auto* Station=Craft?Craft->GetCarrier():nullptr;
+    if(!Craft||!Station){Reason=INVTEXT("Dock before trading hulls.");return false;}
+    const auto CraftId=Craft->GetHullId(),StationId=Station->GetHullId();
+    const FString StationName(UTF8_TO_TCHAR(Station->GetName()));
+    FNpcTradeReceipt Trade;
+    Trade.Id=In.Receipt;Trade.HullPayload=In.PreparedHull;Trade.WorldId=Cached.WorldId;
+    Trade.HullPayload.Location=In.Dock.Location;
+    Trade.Market=In.Dock.Inventory;Trade.TotalCredits=In.Cost;Trade.bBuying=In.Action==EOwnedCommand::Purchase;
+    const FString Bound=TradeProfileKey(Players);
+    Trade.Principal=TEXT("Pilot/")+FMD5::HashAnsiString(*Bound);
+    auto Body=Request(Trade,TEXT("prepare_hull_trade"),TEXT("/prepare"));
+    Body->SetStringField(TEXT("market"),Trade.Market.ToString());
+    Body->SetStringField(TEXT("hullId"),Trade.HullPayload.HullId.ToString(EGuidFormats::Digits));
+    Body->SetStringField(TEXT("design"),Trade.HullPayload.Design.ToString());
+    Body->SetStringField(TEXT("side"),Trade.bBuying?TEXT("Buy"):TEXT("Sell"));
+    Body->SetNumberField(TEXT("expectedTotal"),double(Trade.TotalCredits));
+    if(!Trade.bBuying)
+    {
+        Body->SetNumberField(TEXT("condition"),Trade.HullPayload.bHasCondition?Trade.HullPayload.HullCondition:1.f);
+        const auto Payload=MakeShared<FJsonObject>();
+        if(!FJsonObjectConverter::UStructToJsonObject(FPlayerHangarShip::StaticStruct(),&Trade.HullPayload,Payload,0,0))
+        {Reason=INVTEXT("Could not encode the hull appraisal.");return false;}
+        Body->SetObjectField(TEXT("hullData"),Payload);
+    }
+    const auto Done=MakeShared<FDone>(MoveTemp(Completed));
+    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
+    FString Error;bTradePending=true;
+    if(!Command(Body,[Weak,Trade,Bound,Done,CraftId,StationId,StationName,Check=MoveTemp(Validate)](bool Ok,TSharedPtr<FJsonObject> Reply,const FString& Failure)mutable
+    {
+        auto* Self=Weak.Get();if(!Self)return;
+        auto* Current=Self->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        FString World,Serial;
+        FText Why;
+        auto* ActiveSimulation=Sim::GetSim();
+        const auto* ActiveCraft=ActiveSimulation?ActiveSimulation->GetPlayerShip():nullptr;
+        const auto* ActiveStation=ActiveCraft?ActiveCraft->GetCarrier():nullptr;
+        const bool SameDock=ActiveCraft&&ActiveStation&&FStationServices::IsDocked()&&
+            ActiveCraft->GetHullId()==CraftId&&ActiveStation->GetHullId()==StationId&&
+            StationName.Equals(UTF8_TO_TCHAR(ActiveStation->GetName()),ESearchCase::IgnoreCase);
+        int64 Total=0;
+        const bool bPrepared=Ok&&SameDock&&Reply&&Current&&Current->HasLoaded()&&TradeProfileKey(Current)==Bound&&
+            Reply->TryGetStringField(TEXT("worldId"),World)&&World==Trade.WorldId&&
+            Reply->TryGetStringField(TEXT("hullId"),Serial)&&Serial.Equals(Trade.HullPayload.HullId.ToString(EGuidFormats::Digits),ESearchCase::IgnoreCase)&&
+            Credits(Reply,TEXT("totalCredits"),Total)&&Total==Trade.TotalCredits&&Credits(Reply,TEXT("baseCredits"),Trade.BaseCredits)&&
+            Credits(Reply,TEXT("taxCredits"),Trade.TaxCredits)&&(Trade.bBuying||Check(Why));
+        if(!bPrepared||!NpcTradeAI::StageHull(Current->GetMutablePlayerInfo(),Trade,[Current](){return Current->SaveActivePlayerProgress();},Why))
+        {
+            Self->bTradePending=false;
+            if(Ok){FString Ignored;Self->Command(Request(Trade,TEXT("cancel_external_trade"),TEXT("/cancel")),{},Ignored);}
+            Finish(Done,false,!Why.IsEmpty()?Why.ToString():!Failure.IsEmpty()?Failure:TEXT("Hull preparation changed."));
+            return;
+        }
+        Self->SettleTrade(Trade,Bound,[Done](bool Good,const FText& Note,FGuid Id){Finish(Done,Good,Note.ToString(),Id);});
+    },Error))
+    {bTradePending=false;Reason=FText::FromString(Error);return false;}
+    Reason=INVTEXT("Hull transaction submitted.");
+    return true;
+}
 void UEconomyServiceSubsystem::SettleTrade(FNpcTradeReceipt T,const FString& Bound,FDone&& Completed)
 {
     const auto Done=MakeShared<FDone>(MoveTemp(Completed));const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
@@ -111,7 +182,11 @@ void UEconomyServiceSubsystem::ApplyTradeReply(const FNpcTradeReceipt& T,const F
     {Finish(Done,false,Failure.IsEmpty()?TEXT("Settlement is pending verification. Saved escrow is retained."):Failure);return;}
     if(State!=TEXT("Committed")&&State!=TEXT("Cancelled")){Finish(Done,false,TEXT("Trade is pending. Saved escrow is retained."));return;}
     const bool Committed=State==TEXT("Committed");
-    if(!NpcTradeAI::Resolve(Players->GetEconomy(),T.Id,Committed,[Players](){return Players->SaveActivePlayerProgress();},Why))
+    const auto Persist=[Players](){return Players->SaveActivePlayerProgress();};
+    const bool Applied=T.HullPayload.HullId.IsValid()
+        ? NpcTradeAI::ResolveHull(Players->GetMutablePlayerInfo(),T.Id,Committed,Persist,Why)
+        : NpcTradeAI::Resolve(Players->GetEconomy(),T.Id,Committed,Persist,Why);
+    if(!Applied)
     {Finish(Done,false,Why.ToString());return;}
     if (auto* Simulation=Sim::GetSim())
         if (auto* Craft=Simulation->GetPlayerShip(); Craft && Craft->GetCargoInventoryKey()==T.Inventory)
@@ -153,4 +228,147 @@ void UEconomyServiceSubsystem::RecoverPendingTrades()
         }
         Self->ApplyTradeReply(T,Bound,Ok,MoveTemp(Reply),Failure,{});
     },Error)){bTradePending=false;Cached.Error=Error;}
+}
+
+bool UEconomyServiceSubsystem::InstallIndustry(FIndustryJob Job,FName System,double Capacity,FDone&& Completed,FText& Why)
+{
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    if (!IsReady()||!Players||!Players->HasLoaded()||ProjectionProfile!=TradeProfileKey(Players))
+    {Why=INVTEXT("The economy service is unavailable.");return false;}
+    Job.AuthorityWorld=Cached.WorldId;
+    if(!NpcTradeAI::StageIndustry(Players->GetEconomy(),Job,System,Capacity,[Players](){return Players->SaveActivePlayerProgress();},Why))
+        return false;
+    Why=INVTEXT("Industry job and escrow saved. Waiting for the server queue.");
+    if(Completed)Completed(true,Why,Job.Id);
+    RecoverIndustry();
+    return true;
+}
+
+bool UEconomyServiceSubsystem::CancelIndustry(FGuid Id,FDone&& Completed,FText& Why)
+{
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    const auto* Job=Players?Players->GetEconomy().Jobs.FindByPredicate([Id](const auto& Row){return Row.Id==Id;}):nullptr;
+    if(!IsReady()||!Players||!Players->HasLoaded()||!Job||Job->AuthorityWorld!=Cached.WorldId||Job->AuthorityJobId.IsEmpty()||bIndustryPending)
+    {Why=INVTEXT("Wait for the server to confirm this job before cancelling.");return false;}
+    const FString Bound=TradeProfileKey(Players),World=Cached.WorldId,RemoteId=Job->AuthorityJobId;
+    auto Request=MakeShared<FJsonObject>();
+    Request->SetStringField(TEXT("action"),TEXT("cancel_player_job"));
+    Request->SetStringField(TEXT("worldId"),World);
+    Request->SetStringField(TEXT("id"),Id.ToString(EGuidFormats::Digits)+TEXT("/cancel"));
+    Request->SetStringField(TEXT("jobId"),RemoteId);
+    Request->SetStringField(TEXT("actor"),TEXT("Pilot/")+FMD5::HashAnsiString(*Bound));
+    const auto Done=MakeShared<FDone>(MoveTemp(Completed));
+    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
+    FString Error;bIndustryPending=true;
+    if(!Command(Request,[Weak,Id,Bound,World,RemoteId,Done](bool Ok,TSharedPtr<FJsonObject> Reply,const FString& Failure)
+    {
+        auto* Self=Weak.Get();if(!Self)return;
+        Self->bIndustryPending=false;
+        auto* Current=Self->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        FString ReplyState,ReplyWorld,ReplyId;
+        FText Reason;
+        const bool bCancelled=Ok&&Reply&&Current&&Current->HasLoaded()&&TradeProfileKey(Current)==Bound&&Self->Cached.WorldId==World&&
+            Reply->TryGetStringField(TEXT("worldId"),ReplyWorld)&&ReplyWorld==World&&Reply->TryGetStringField(TEXT("jobId"),ReplyId)&&ReplyId==RemoteId&&
+            Reply->TryGetStringField(TEXT("state"),ReplyState)&&ReplyState==TEXT("Cancelled")&&
+            NpcTradeAI::ResolveIndustry(Current->GetEconomy(),Id,false,[Current](){return Current->SaveActivePlayerProgress();},Reason);
+        Finish(Done,bCancelled,bCancelled?TEXT("Job cancelled and escrow refunded."):Reason.IsEmpty()?Failure:Reason.ToString(),Id);
+    },Error))
+    {bIndustryPending=false;Why=FText::FromString(Error);return false;}
+    Why=INVTEXT("Cancellation submitted.");
+    return true;
+}
+
+void UEconomyServiceSubsystem::RecoverIndustry()
+{
+    if(!RequiresExternal()||!IsReady()||bIndustryPending)return;
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    if(!Players||!Players->HasLoaded()||ProjectionProfile!=TradeProfileKey(Players))return;
+    TArray<const FIndustryJob*> Pending;
+    for(const auto& Job:Players->GetEconomy().Jobs)
+        if(Job.AuthorityWorld==Cached.WorldId&&Job.State!=EIndustryJobState::Completed&&Job.State!=EIndustryJobState::Cancelled)
+            Pending.Add(&Job);
+    if(Pending.IsEmpty()){PendingIndustryCursor=0;return;}
+    const FIndustryJob Job=*Pending[PendingIndustryCursor%Pending.Num()];
+    PendingIndustryCursor=(PendingIndustryCursor+1)%Pending.Num();
+    const FString Key=Job.Id.ToString(EGuidFormats::Digits),Bound=TradeProfileKey(Players);
+    const bool bSubmit=Job.AuthorityJobId.IsEmpty();
+    auto Request=MakeShared<FJsonObject>();
+    Request->SetStringField(TEXT("actor"),TEXT("Pilot/")+FMD5::HashAnsiString(*Bound));
+    Request->SetStringField(TEXT("worldId"),Job.AuthorityWorld);
+    if(bSubmit)
+    {
+        Request->SetStringField(TEXT("action"),TEXT("queue_player_job"));
+        Request->SetStringField(TEXT("id"),Key);
+        Request->SetStringField(TEXT("playerEscrowId"),Key);
+        Request->SetStringField(TEXT("facility"),Job.AuthorityFacility);
+        Request->SetStringField(TEXT("recipe"),Job.Recipe.ToString());
+        Request->SetNumberField(TEXT("runs"),Job.Runs);
+        Request->SetNumberField(TEXT("expectedTotal"),double(Job.AuthorityCredits));
+    }
+    else
+    {
+        Request->SetStringField(TEXT("action"),TEXT("player_job_status"));
+        Request->SetStringField(TEXT("jobId"),Job.AuthorityJobId);
+    }
+    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
+    FString Error;bIndustryPending=true;
+    if(!Command(Request,[Weak,Job,Bound,Key,bSubmit](bool Ok,TSharedPtr<FJsonObject> Reply,const FString& Failure)
+    {
+        auto* Self=Weak.Get();if(!Self)return;
+        Self->bIndustryPending=false;
+        auto* Current=Self->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        FString World,Id,Status;
+        if(!Ok||!Reply||!Current||!Current->HasLoaded()||TradeProfileKey(Current)!=Bound||
+            Self->Cached.WorldId!=Job.AuthorityWorld||!Reply->TryGetStringField(TEXT("worldId"),World)||World!=Job.AuthorityWorld||
+            !Reply->TryGetStringField(TEXT("jobId"),Id)||Id.IsEmpty()||!Reply->TryGetStringField(TEXT("state"),Status))
+        {if(!Failure.IsEmpty())Self->Cached.Error=Failure;return;}
+        auto& State=Current->GetEconomy();
+        auto* Live=State.Jobs.FindByPredicate([&](const auto& Row){return Row.Id==Job.Id&&Row.AuthorityWorld==World;});
+        if(!Live)return;
+        if(bSubmit)
+        {
+            if(Status==TEXT("Rejected")&&Id==Key)
+            {
+                FText Reason;
+                if(NpcTradeAI::ResolveIndustry(State,Job.Id,false,[Current](){return Current->SaveActivePlayerProgress();},Reason))
+                    Reply->TryGetStringField(TEXT("reason"),Self->Cached.Error);
+                else Self->Cached.Error=Reason.ToString();
+                return;
+            }
+            if(Status!=TEXT("Queued"))return;
+            Live->AuthorityJobId=Id;
+            FSimDataEvents::Job(State,Job.Id,Job.Facility);
+            return;
+        }
+        if(Id!=Job.AuthorityJobId)return;
+        if(Status==TEXT("Completed")||Status==TEXT("Cancelled"))
+        {
+            FString Escrow;
+            int64 Total=0;
+            if(!Reply->TryGetStringField(TEXT("playerEscrowId"),Escrow)||Escrow!=Key||
+                !Credits(Reply,TEXT("totalCredits"),Total)||Total!=Job.AuthorityCredits)return;
+            if(Status==TEXT("Completed"))
+            {
+                const TArray<TSharedPtr<FJsonValue>>* Products=nullptr;
+                if(!Reply->TryGetArrayField(TEXT("products"),Products)||Products->Num()!=Job.Products.Num())return;
+                for(int32 Index=0;Index<Products->Num();++Index)
+                {
+                    const auto Row=(*Products)[Index]->AsObject();
+                    FString Item;double Quantity=0;
+                    if(!Row||!Row->TryGetStringField(TEXT("item"),Item)||!Row->TryGetNumberField(TEXT("quantity"),Quantity)||
+                        DataTableUtils::MakeValidName(Item)!=DataTableUtils::MakeValidName(Job.Products[Index].Item.ToString())||
+                        !FMath::IsNearlyEqual(Quantity,Job.Products[Index].Quantity))return;
+                }
+            }
+            FText Reason;
+            if(!NpcTradeAI::ResolveIndustry(State,Job.Id,Status==TEXT("Completed"),[Current](){return Current->SaveActivePlayerProgress();},Reason))
+                Self->Cached.Error=Reason.ToString();
+        }
+        else
+        {
+            const auto Next=(Status==TEXT("Running")||Status==TEXT("Paused"))?EIndustryJobState::Running:
+                Status==TEXT("Blocked")?EIndustryJobState::Blocked:EIndustryJobState::Queued;
+            if(Live->State!=Next){Live->State=Next;FSimDataEvents::Job(State,Job.Id,Job.Facility);}
+        }
+    },Error)){bIndustryPending=false;Cached.Error=Error;}
 }

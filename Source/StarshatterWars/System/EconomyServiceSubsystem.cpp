@@ -73,7 +73,7 @@ void UEconomyServiceSubsystem::Poll()
         Root->TryGetStringField(TEXT("worldId"),Next.WorldId);Root->TryGetBoolField(TEXT("npcAuthorityActive"),Next.bNpcAuthorityActive);
         Next.bNpcAuthorityActive&=!Next.WorldId.IsEmpty();
         if(!Checkpoint)Next.Error=TEXT("Economy persistence is unavailable. Mutating requests are suspended.");
-        Self->Cached=MoveTemp(Next);Self->OnStatusChanged.Broadcast();Self->SynchronizeNpc();Self->RecoverPendingTrades();
+        Self->Cached=MoveTemp(Next);Self->OnStatusChanged.Broadcast();Self->SynchronizeNpc();Self->RecoverPendingTrades();Self->RecoverIndustry();
     });
     if(!Request->ProcessRequest()){Requests.Remove(Request);bPolling=false;Disconnected(TEXT("The economy heartbeat could not start."));}
 }

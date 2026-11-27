@@ -82,6 +82,27 @@ auto find_hull(json& world, const std::string& serial)
     });
 }
 
+double appraised_hull(const json& payload)
+{
+    const auto condition=payload.value("bHasCondition",false)?payload.at("hullCondition").get<double>():1.0;
+    require(std::isfinite(condition)&&condition>=0&&condition<=1,"Invalid hull condition");
+    const auto hullValue=payload.at("hullValue").get<std::int64_t>();
+    require(hullValue>=0&&hullValue<=1000000000000000LL,"Invalid hull value");
+    double parts=0;
+    const auto components=payload.value("components",json::array());
+    require(components.is_array()&&components.size()<=256,"Invalid hull components");
+    for(const auto& part:components) {
+        const double conditionPercent=part.value("bHasCondition",false)?part.at("conditionPercent").get<double>():100.0;
+        require(std::isfinite(conditionPercent)&&conditionPercent>=0&&conditionPercent<=100,"Invalid component condition");
+        const auto value=std::clamp(part.at("installedValue").get<std::int64_t>(),std::int64_t{0},std::int64_t{1000000000000000});
+        parts=std::min(1.e15,parts+double(value)*(conditionPercent/100.0));
+    }
+    if(components.empty())parts=double(std::max(std::int64_t{0},payload.value("installedComponentValue",std::int64_t{0})))*condition;
+    const auto total=double(hullValue)*condition+parts;
+    require(std::isfinite(total)&&total<=2.e15,"Invalid hull appraisal");
+    return total;
+}
+
 json hull_terms(json& world,const Catalog& catalog,const json& command)
 {
     require(world.value("npcAuthorityActive",false),"Live NPC authority is required");
@@ -103,16 +124,26 @@ json hull_terms(json& world,const Catalog& catalog,const json& command)
     const auto item=catalog.item(design+" assembled hull");
     const auto base=catalog.hull_prices.at(design);
     auto price=base;
+    json payload;
     const auto hull=find_hull(world,serial);
     if (side=="Buy") {
         require(hull!=world.at("hullStock").end() && hull->at("inventory")==market && hull->at("design")==design &&
             !hull->contains("escrow"),"Specific hull is not available from this dealer");
+        const auto used=hull->find("used");
+        if(used!=hull->end())price=std::max(std::int64_t{1},static_cast<std::int64_t>(std::floor(appraised_hull(*used))));
     } else {
         require(hull==world.at("hullStock").end(),"Hull is already held by a dealer");
         // The local gameplay authority supplies condition from its saved pilot record.
         const double condition=command.at("condition");
         require(std::isfinite(condition)&&condition>0&&condition<=1,"Invalid hull condition");
-        price=static_cast<std::int64_t>(std::floor(double(base)*condition*catalog.hull_buyback_percent/100.0));
+        double appraisal=double(base)*condition;
+        if (command.contains("hullData")) {
+            payload=command.at("hullData");
+            require(payload.is_object()&&payload.dump().size()<=65536&&payload.at("design")==design&&
+                normalized_hull(payload.at("hullId"))==serial,"Hull appraisal does not match the offered serial");
+            appraisal=appraised_hull(payload);
+        }
+        price=static_cast<std::int64_t>(std::floor(appraisal*catalog.hull_buyback_percent/100.0));
     }
     require(price>0&&command.at("expectedTotal").is_number_integer()&&command.at("expectedTotal")==price,"Hull quote changed");
     const auto masses=inventory.find("unitMass");
@@ -120,7 +151,7 @@ json hull_terms(json& world,const Catalog& catalog,const json& command)
     const auto mass=masses==inventory.end()?authored:masses->value(item,authored);
     json trade={{"market",market},{"owner",owner},{"side",side},{"item",item},{"quantity",1},{"unitTonnes",mass},
         {"hullId",serial},{"design",design}};
-    if(side=="Sell")trade["condition"]=command.at("condition");
+    if(side=="Sell") {trade["condition"]=command.at("condition");if(!payload.is_null())trade["hullData"]=std::move(payload);}
     return trade;
 }
 
@@ -237,6 +268,7 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
         else {
             row->erase("escrow");row->erase("pendingSale");
             (*row)["condition"]=trade.at("condition");
+            if(trade.contains("hullData"))(*row)["used"]=trade.at("hullData");
         }
     }
     credit(world["wallets"],"Treasury",trade.at("taxCredits"));trade["state"]="Committed";

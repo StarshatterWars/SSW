@@ -87,7 +87,12 @@ json import_game(Catalog& c,const json& seed,const json& payload){
         const bool pickup=phase=="Waiting"||phase=="Loading";const auto& src=out["inventories"][source];const auto& dst=out["inventories"][destination];
         out["journeys"].push_back({{"id",id},{"source",source},{"destination",destination},{"hold",hold},{"buyer",price>0?buyer:dst.at("owner").get<std::string>()},{"seller",price>0?seller:src.at("owner").get<std::string>()},{"item",item},{"quantity",count},{"credits",price},{"status",pickup?"Pickup":phase=="Blocked"?"Stranded":"Transit"},{"route",route},{"due",clock+std::max(.01,number(row,"remaining"))},{"ue",row}});
     }
-    for(const auto& [id,row]:field(e,"serializedHulls",json::object()).items())out["hullStock"].push_back({{"id",id},{"design",text(row,"design")},{"inventory",text(row,"inventory")},{"ue",row}});
+    const auto used=field(e,"usedHullStock",json::object());
+    for(const auto& [id,row]:field(e,"serializedHulls",json::object()).items()){
+        json hull={{"id",id},{"design",text(row,"design")},{"inventory",text(row,"inventory")},{"ue",row}};
+        if(used.contains(id))hull["used"]=used.at(id);
+        out["hullStock"].push_back(std::move(hull));
+    }
     register_game_sites(c,out,{{"offline",field(e,"offlineFacilities",json::array())}});
     return out;
 }
@@ -107,7 +112,8 @@ json project_game(const Catalog& c,const json& s){
     for(const auto& [key,value]:s.at("wallets").items())if(key.starts_with("NPC/")||key.starts_with("Residents/"))wallets[key]=std::to_string(value.get<std::int64_t>());
     for(const auto& job:s.at("jobs")){if(job.contains("playerEscrowId"))continue;auto row=job.value("ue",json::object());const auto& f=c.facilities.at(job.at("facility").get<std::string>());put(row,"id",field(row,"id",uid(s,job.at("id"))));put(row,"owner",job.value("owner",std::string("Civilian industry")));put(row,"facility",f.surface?f.id:f.name);put(row,"recipe",job.at("recipe"));put(row,"input",job.value("input",f.system+"/"+f.name+"/Input"));put(row,"output",job.value("output",f.system+"/"+f.name+"/Output"));put(row,"state",job.at("status")=="Paused"?json("Running"):job.at("status"));put(row,"lane",job.value("lane",0));put(row,"materials",ue_amounts(c,job.at("materials")));put(row,"products",ue_amounts(c,job.at("products")));put(row,"duration",job.value("duration",c.recipes.at(job.at("recipe").get<std::string>()).seconds));put(row,"remaining",job.at("status")=="Running"?std::max(0.0,job.at("due").get<double>()-s.at("clock").get<double>()):job.value("remaining",0.0));put(row,"completionAt",job.at("status")=="Paused"?json(0):job.at("due"));jobs.push_back(row);}
     for(const auto& trip:s.at("journeys")){auto row=trip.value("ue",json::object());const auto state=trip.at("status").get<std::string>();put(row,"id",field(row,"id",uid(s,trip.at("id"))));put(row,"nativeId",trip.at("id"));put(row,"serverRoute",trip.at("route"));put(row,"phase",state=="Pickup"?"Loading":state=="Transit"?"Traveling":state=="Stranded"?"Blocked":state=="Delivered"||state=="Returned"?"Completed":"Lost");put(row,"sourceInventory",trip.at("source"));put(row,"destinationInventory",trip.at("destination"));put(row,"hold",trip.value("hold",std::string()));put(row,"item",trip.at("item"));put(row,"quantity",trip.at("quantity"));put(row,"unitTonnes",c.goods.at(trip.at("item").get<std::string>()).tonnes);put(row,"remaining",std::max(0.0,trip.at("due").get<double>()-s.at("clock").get<double>()));put(row,"tradeCredits",trip.at("credits"));put(row,"bTradeSettled",state=="Delivered");trips.push_back(row);}
-    for(const auto& hull:s.at("hullStock")){if(hull.contains("escrow"))continue;auto row=hull.value("ue",json::object());const auto id=projected_hull_id(s,hull);put(row,"hullId",id);put(row,"design",hull.at("design"));auto hold=hull.value("inventory",std::string());if(hold.empty()&&hull.contains("facility")){const auto& f=c.facilities.at(hull.at("facility").get<std::string>());hold=f.system+"/"+f.name+"/Output";}put(row,"inventory",hold);serial[id]=row;}
+    auto used=json::object();
+    for(const auto& hull:s.at("hullStock")){if(hull.contains("escrow"))continue;auto row=hull.value("ue",json::object());const auto id=projected_hull_id(s,hull);put(row,"hullId",id);put(row,"design",hull.at("design"));auto hold=hull.value("inventory",std::string());if(hold.empty()&&hull.contains("facility")){const auto& f=c.facilities.at(hull.at("facility").get<std::string>());hold=f.system+"/"+f.name+"/Output";}put(row,"inventory",hold);serial[id]=row;if(hull.contains("used"))used[id]=hull.at("used");}
     for(const auto& [id,m]:s.at("mines").items())remaining[id]=m.at("remaining");
     auto offline=json::array(),policies=json::object();for(const auto& [key,f]:c.facilities){
         const auto hold=f.system+"/"+f.name+(f.kind=="Storage"?"/Stock":"/Input");if(s.at("inventories").contains(hold)&&!s.at("inventories").at(hold).at("active").get<bool>())offline.push_back(key);
@@ -118,7 +124,7 @@ json project_game(const Catalog& c,const json& s){
         for(std::size_t i=series.size()>12?series.size()-12:0;i<series.size();++i){const auto& sample=series[i];samples.push_back({{"timestampUtc",static_cast<std::int64_t>(s.value("epochUtc",0.0)+sample.at("at").get<double>())},{"price",sample.at("price")},{"supply",sample.at("supply")},{"demand",sample.value("demand",0.0)}});}
         markets[key]={{"system",key.substr(0,slash)},{"item",key.substr(slash+1)},{"samples",samples}};
     }put(e,"regionalMarkets",markets);
-    put(e,"inventories",inventories);put(e,"wallets",wallets);put(e,"jobs",jobs);put(e,"serializedHulls",serial);put(e,"reservations",reservations);put(e,"backgroundOreRemaining",remaining);put(e,"economyClockSeconds",s.at("clock"));
+    put(e,"inventories",inventories);put(e,"wallets",wallets);put(e,"jobs",jobs);put(e,"serializedHulls",serial);put(e,"usedHullStock",used);put(e,"reservations",reservations);put(e,"backgroundOreRemaining",remaining);put(e,"economyClockSeconds",s.at("clock"));
     return {{"ok",true},{"worldId",s.at("worldId")},{"revision",s.at("revision")},{"economy",e},{"traffic",{{"journeys",trips},{"clock",s.at("clock")}}}};
 }
 }

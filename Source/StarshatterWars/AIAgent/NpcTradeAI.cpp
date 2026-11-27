@@ -1,4 +1,5 @@
 #include "NpcTradeAI.h"
+#include "GameStructs.h"
 #include "TransactionAI.h"
 #include "SimDataEvents.h"
 namespace NpcTradeAI
@@ -94,6 +95,146 @@ bool Resolve(FEconomyState& State,FGuid Id,bool Committed,TFunctionRef<bool()> S
         }
         Trade.Phase=Committed?ENpcTradePhase::Applied:ENpcTradePhase::Refunded;
         return true;
+    },Save,Reason);
+}
+bool StageHull(FS_PlayerGameInfo& PilotInfo,const FNpcTradeReceipt& Trade,TFunctionRef<bool()> Save,FText& Reason)
+{
+    auto& State=PilotInfo.Economy;
+    const auto Id=Trade.HullPayload.HullId;
+    if (!Trade.Id.IsValid() || !Id.IsValid() || Trade.HullPayload.Design.IsNone() || Trade.WorldId.IsEmpty() ||
+        Trade.TotalCredits<=0 || Trade.BaseCredits<0 || Trade.TaxCredits!=Trade.TotalCredits-Trade.BaseCredits)
+        return Fail(Reason,TEXT("Invalid hull receipt."));
+    if (const auto* Old=State.NpcTradeOutbox.Find(Trade.Id))
+        return Same(*Old,Trade)&&Old->HullPayload.HullId==Id;
+    auto* Existing=PilotInfo.HangarShips.FindByPredicate([Id](const auto& Hull){return Hull.HullId==Id;});
+    if (Trade.bBuying)
+    {
+        if ((Existing&&!Existing->bSold&&!Existing->bLost) || State.Wallets.FindRef(Trade.Owner)<Trade.TotalCredits)
+            return Fail(Reason,TEXT("The hull or purchase funds are unavailable."));
+    }
+    else if (!Existing || Existing->bSold || Existing->bLost || PilotInfo.AssignedHangarHull==Id)
+        return Fail(Reason,TEXT("The hull cannot enter sale escrow."));
+    for (const auto& Pair:State.NpcTradeOutbox)
+        if (Pair.Value.HullPayload.HullId==Id && Pair.Value.Phase==ENpcTradePhase::Escrowed)
+            return Fail(Reason,TEXT("This hull already has a pending transaction."));
+    auto Before=PilotInfo;
+    {
+        FSilence Quiet;
+        if (Trade.bBuying && !FEconomyLedger::Pay(State,Trade.Owner,Escrow(Trade.Id),Trade.TotalCredits,FGuid::NewGuid(),TEXT("Pending hull purchase")))
+            return false;
+        if (!Trade.bBuying) Existing->bSold=true;
+        State.NpcTradeOutbox.Add(Trade.Id,Trade);
+    }
+    if (!Save()){PilotInfo=MoveTemp(Before);return Fail(Reason,TEXT("Could not save hull escrow."));}
+    FSimDataEvents::Publish(State);return true;
+}
+
+bool ResolveHull(FS_PlayerGameInfo& PilotInfo,FGuid Receipt,bool Committed,TFunctionRef<bool()> Save,FText& Reason)
+{
+    auto& State=PilotInfo.Economy;
+    auto* Trade=State.NpcTradeOutbox.Find(Receipt);
+    if (!Trade || !Trade->HullPayload.HullId.IsValid()) return Fail(Reason,TEXT("Missing saved hull escrow."));
+    const auto Target=Committed?ENpcTradePhase::Applied:ENpcTradePhase::Refunded;
+    if(Trade->Phase!=ENpcTradePhase::Escrowed)return Trade->Phase==Target;
+    if(Trade->bBuying && State.Wallets.FindRef(Escrow(Receipt))!=Trade->TotalCredits)
+        return Fail(Reason,TEXT("Hull purchase escrow is incomplete."));
+    const auto Id=Trade->HullPayload.HullId;
+    auto* Existing=PilotInfo.HangarShips.FindByPredicate([Id](const auto& Hull){return Hull.HullId==Id;});
+    if ((!Trade->bBuying && (!Existing || !Existing->bSold)) || (Trade->bBuying && Existing && !Existing->bSold && !Existing->bLost))
+        return Fail(Reason,TEXT("Hull ownership changed while escrow was pending."));
+    auto Before=PilotInfo;
+    bool Applied=true;
+    {
+        FSilence Quiet;
+        if(Trade->bBuying)
+        {
+            if(Committed)
+            {
+                Applied=TransactionAI::ReconcileExternalBalance(State,Escrow(Receipt),0,TEXT("Hull purchase settled"),Trade->Market,EWalletTransactionCategory::Shipyard,Receipt);
+                if(Applied)
+                {
+                    auto Acquired=Trade->HullPayload;
+                    Acquired.bSold=false;Acquired.bLost=false;Acquired.bAssigned=false;Acquired.bCashPurchased=false;
+                    Acquired.RentalId.Invalidate();Acquired.Insurance={};
+                    if(Existing)*Existing=MoveTemp(Acquired);else PilotInfo.HangarShips.Add(MoveTemp(Acquired));
+                }
+            }
+            else Applied=FEconomyLedger::Pay(State,Escrow(Receipt),Trade->Owner,Trade->TotalCredits,FGuid::NewGuid(),TEXT("Hull purchase refunded"));
+        }
+        else if(Committed)
+        {
+            const auto Balance=State.Wallets.FindRef(Trade->Owner);
+            Applied=Balance<=MAX_int64-Trade->BaseCredits&&TransactionAI::ReconcileExternalBalance(State,Trade->Owner,
+                Balance+Trade->BaseCredits,TEXT("Hull sale settled"),Trade->Market,EWalletTransactionCategory::Shipyard,Receipt);
+            if(Applied){Existing->Insurance.bSettled=true;if(PilotInfo.SelectedHangarHull==Id)PilotInfo.SelectedHangarHull.Invalidate();}
+        }
+        else Existing->bSold=false;
+        if(Applied) State.NpcTradeOutbox.FindChecked(Receipt).Phase=Target;
+    }
+    if(!Applied||!Save()){PilotInfo=MoveTemp(Before);return Fail(Reason,TEXT("Hull settlement will retry from saved escrow."));}
+    FSimDataEvents::Publish(State);return true;
+}
+bool StageIndustry(FEconomyState& State,const FIndustryJob& Job,FName System,double Capacity,TFunctionRef<bool()> Save,FText& Reason)
+{
+    if(!Job.Id.IsValid()||Job.AuthorityWorld.IsEmpty()||Job.AuthorityFacility.IsEmpty()||Job.Owner!=FEconomyLedger::Pilot()||
+        Job.Runs<=0||Job.AuthorityCredits<0||Job.Products.IsEmpty()||State.Jobs.ContainsByPredicate([&](const auto& Row){return Row.Id==Job.Id;}))
+        return Fail(Reason,TEXT("Invalid or repeated industry installation."));
+    return Commit(State,[&](FEconomyState& Work)
+    {
+        auto* Blueprint=Work.Blueprints.Find(Job.Blueprint);
+        if(!Blueprint||Blueprint->Owner!=Job.Owner||Blueprint->Recipe!=Job.Recipe||
+            (!Blueprint->bOriginal&&Blueprint->RunsRemaining<Job.Runs))
+            return Fail(Reason,TEXT("The blueprint is unavailable."));
+        if(Work.Jobs.ContainsByPredicate([&](const auto& Row){return Row.Blueprint==Job.Blueprint&&
+            Row.State!=EIndustryJobState::Completed&&Row.State!=EIndustryJobState::Cancelled;}))
+            return Fail(Reason,TEXT("The blueprint already has an active job."));
+        auto* Output=FEconomyLedger::CreateInventory(Work,Job.Output,Job.Owner,System,Capacity);
+        double Mass=0;
+        for(const auto& Product:Job.Products)Mass+=Product.Quantity*Product.UnitTonnes;
+        if(!Output||Output->Owner!=Job.Owner||!Output->bOperational||!FMath::IsFinite(Mass)||Mass<0||
+            FEconomyLedger::Used(*Output)+Output->ReservedOutputTonnes+Mass>Output->CapacityTonnes+UE_SMALL_NUMBER)
+            return Fail(Reason,TEXT("The industry output store has insufficient space."));
+        if(Job.AuthorityCredits>0&&!FEconomyLedger::Pay(Work,Job.Owner,Escrow(Job.Id),Job.AuthorityCredits,FGuid::NewGuid(),TEXT("Pending industry installation")))
+            return Fail(Reason,TEXT("Insufficient credits for materials and installation."));
+        if(!Blueprint->bOriginal)Blueprint->RunsRemaining-=Job.Runs;
+        Output->ReservedOutputTonnes+=Mass;
+        Work.Jobs.Add(Job);
+        return true;
+    },Save,Reason);
+}
+
+bool ResolveIndustry(FEconomyState& State,FGuid Id,bool Completed,TFunctionRef<bool()> Save,FText& Reason)
+{
+    const auto* Existing=State.Jobs.FindByPredicate([Id](const auto& Row){return Row.Id==Id;});
+    if(!Existing||Existing->AuthorityWorld.IsEmpty())return Fail(Reason,TEXT("Missing saved industry receipt."));
+    const auto Target=Completed?EIndustryJobState::Completed:EIndustryJobState::Cancelled;
+    if(Existing->State==EIndustryJobState::Completed||Existing->State==EIndustryJobState::Cancelled)return Existing->State==Target;
+    return Commit(State,[&](FEconomyState& Work)
+    {
+        auto& Job=*Work.Jobs.FindByPredicate([Id](const auto& Row){return Row.Id==Id;});
+        auto* Output=Work.Inventories.Find(Job.Output);
+        if(!Output||Output->Owner!=Job.Owner)return Fail(Reason,TEXT("The delivery store is unavailable."));
+        double Mass=0;
+        for(const auto& Product:Job.Products)Mass+=Product.Quantity*Product.UnitTonnes;
+        if(Output->ReservedOutputTonnes+UE_SMALL_NUMBER<Mass||Work.Wallets.FindRef(Escrow(Id))!=Job.AuthorityCredits)
+            return Fail(Reason,TEXT("Industry escrow is incomplete."));
+        Output->ReservedOutputTonnes=FMath::Max(0.0,Output->ReservedOutputTonnes-Mass);
+        if(Completed)
+        {
+            for(const auto& Product:Job.Products)
+                if(!FEconomyLedger::Deposit(Work,Job.Output,Product.Item,Product.Quantity,Product.UnitTonnes))
+                    return Fail(Reason,TEXT("The completed delivery is waiting for storage."));
+            if(Job.AuthorityCredits>0&&!TransactionAI::ReconcileExternalBalance(Work,Escrow(Id),0,
+                TEXT("Industry installation settled"),Job.Facility,EWalletTransactionCategory::Manufacturing,Id))return false;
+        }
+        else
+        {
+            auto* Blueprint=Work.Blueprints.Find(Job.Blueprint);
+            if(!Blueprint||Blueprint->Owner!=Job.Owner)return Fail(Reason,TEXT("Blueprint refund is waiting for the original license."));
+            if(!Blueprint->bOriginal)Blueprint->RunsRemaining+=Job.Runs;
+            if(Job.AuthorityCredits>0&&!FEconomyLedger::Pay(Work,Escrow(Id),Job.Owner,Job.AuthorityCredits,FGuid::NewGuid(),TEXT("Industry escrow refunded")))return false;
+        }
+        Job.State=Target;Job.Remaining=0;Job.CompletionAt=0;return true;
     },Save,Reason);
 }
 bool HasPending(const FEconomyState& State)

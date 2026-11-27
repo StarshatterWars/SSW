@@ -328,44 +328,48 @@ json World::execute(const json& command){
         if(action=="prepare_hull_trade"||action=="queue_external_order"||action=="arm_external_order"||action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
             const auto result=external_trade(state_,catalog_,command);for(const auto& [key,value]:result.items())reply[key]=value;
         }else if(action=="queue_player_job"){
-            require(state_.value("npcAuthorityActive",false),"Live NPC authority is required");
-            const auto actor=command.at("actor").get<std::string>();
-            require(actor.starts_with("Pilot/")&&actor.size()<=128,"Trusted player principal required");
-            require(command.at("playerEscrowId")==receipt,"Durable player funds and blueprint escrow required");
-            const auto& facility=catalog_.facilities.at(command.at("facility").get<std::string>());
-            const auto& recipe=catalog_.recipes.at(command.at("recipe").get<std::string>());
-            require(facility.player_manufacturing&&contains(facility.activities,recipe.activity)&&contains(facility.player_recipes,recipe.id),"Facility does not offer this player recipe");
-            require(!recipe.inputs.empty()&&(recipe.hull.empty()||recipe.hull=="None"),"This recipe requires a specialized material or hull workflow");
-            const auto runs=command.at("runs");
-            require(runs.is_number_integer()&&runs>0&&runs<=facility.maximum_player_runs&&runs<=1000000,"Invalid run count");
-            const auto count=runs.get<int>();
-            const auto duration=positive(recipe.seconds*count*facility.player_time_multiplier,"Batch duration");
-            const auto input=warehouse(facility,false),output=warehouse(facility,true);
-            require(state_.at("inventories").at(input).at("active").get<bool>()&&state_.at("inventories").at(output).at("active").get<bool>(),
-                "Facility is offline");
-            auto materials=json::array(),products=json::array();
-            double cost=double(facility.installation_fee)+double(facility.per_run_fee)*count,mass=0;
-            for (const auto& material:recipe.inputs) {
-                const auto& good=catalog_.goods.at(material.item);
-                const auto scaled=material.quantity*count*facility.player_material_multiplier;
-                const auto quantity=good.whole?std::ceil(scaled):scaled;
-                materials.push_back({{"item",material.item},{"quantity",quantity}});
-                cost+=quantity*double(catalog_.goods.at(material.item).credits);
+            try {
+                require(state_.value("npcAuthorityActive",false),"Live NPC authority is required");
+                const auto actor=command.at("actor").get<std::string>();
+                require(actor.starts_with("Pilot/")&&actor.size()<=128,"Trusted player principal required");
+                require(command.at("playerEscrowId")==receipt,"Durable player funds and blueprint escrow required");
+                const auto& facility=catalog_.facilities.at(command.at("facility").get<std::string>());
+                const auto& recipe=catalog_.recipes.at(command.at("recipe").get<std::string>());
+                require(facility.player_manufacturing&&contains(facility.activities,recipe.activity)&&contains(facility.player_recipes,recipe.id),"Facility does not offer this player recipe");
+                require(!recipe.inputs.empty()&&(recipe.hull.empty()||recipe.hull=="None"),"This recipe requires a specialized material or hull workflow");
+                const auto runs=command.at("runs");
+                require(runs.is_number_integer()&&runs>0&&runs<=facility.maximum_player_runs&&runs<=1000000,"Invalid run count");
+                const auto count=runs.get<int>();
+                const auto duration=positive(recipe.seconds*count*facility.player_time_multiplier,"Batch duration");
+                const auto input=warehouse(facility,false),output=warehouse(facility,true);
+                require(state_.at("inventories").at(input).at("active").get<bool>()&&state_.at("inventories").at(output).at("active").get<bool>(),
+                    "Facility is offline");
+                auto materials=json::array(),products=json::array();
+                double cost=double(facility.installation_fee)+double(facility.per_run_fee)*count,mass=0;
+                for (const auto& material:recipe.inputs) {
+                    const auto& good=catalog_.goods.at(material.item);
+                    const auto scaled=material.quantity*count*facility.player_material_multiplier;
+                    const auto quantity=good.whole?std::ceil(scaled):scaled;
+                    materials.push_back({{"item",material.item},{"quantity",quantity}});
+                    cost+=quantity*double(catalog_.goods.at(material.item).credits);
+                }
+                for (const auto& product:recipe.outputs) {
+                    const auto quantity=product.quantity*count;
+                    products.push_back({{"item",product.item},{"quantity",quantity}});
+                    mass+=quantity*catalog_.goods.at(product.item).tonnes;
+                }
+                const auto total=credits(cost);
+                require(command.at("expectedTotal").is_number_integer()&&command.at("expectedTotal")==total,"Manufacturing material quote changed");
+                require(mass<=state_.at("inventories").at(output).at("capacity").get<double>(),"Output exceeds facility capacity");
+                const auto key=id("PlayerJob/");
+                state_["jobs"].push_back({{"id",key},{"owner",actor},{"facility",facility.id},{"recipe",recipe.id},
+                    {"input",input},{"output",output},{"duration",duration},{"status","Queued"},{"due",0},
+                    {"materials",materials},{"products",products},{"reservedMass",mass},{"hull","None"},
+                    {"playerEscrowId",receipt},{"totalCredits",total}});
+                reply["jobId"]=key;reply["state"]="Queued";reply["totalCredits"]=total;
+            } catch (const std::exception& rejection) {
+                reply["jobId"]=receipt;reply["state"]="Rejected";reply["reason"]=rejection.what();
             }
-            for (const auto& product:recipe.outputs) {
-                const auto quantity=product.quantity*count;
-                products.push_back({{"item",product.item},{"quantity",quantity}});
-                mass+=quantity*catalog_.goods.at(product.item).tonnes;
-            }
-            const auto total=credits(cost);
-            require(command.at("expectedTotal").is_number_integer()&&command.at("expectedTotal")==total,"Manufacturing material quote changed");
-            require(mass<=state_.at("inventories").at(output).at("capacity").get<double>(),"Output exceeds facility capacity");
-            const auto key=id("PlayerJob/");
-            state_["jobs"].push_back({{"id",key},{"owner",actor},{"facility",facility.id},{"recipe",recipe.id},
-                {"input",input},{"output",output},{"duration",duration},{"status","Queued"},{"due",0},
-                {"materials",materials},{"products",products},{"reservedMass",mass},{"hull","None"},
-                {"playerEscrowId",receipt},{"totalCredits",total}});
-            reply["jobId"]=key;reply["state"]="Queued";reply["totalCredits"]=total;
         }else if(action=="cancel_player_job"){
             const auto key=command.at("jobId").get<std::string>();
             const auto actor=command.at("actor").get<std::string>();

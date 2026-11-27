@@ -93,9 +93,12 @@ int main(int argc,char** argv){try{
     const auto yardStock=yard->second.system+"/"+yard->second.name+"/Output";
     const auto hullPrice=catalog.hull_prices.at("Falcon");
     const auto serial="f123456789abcdef0123456789abcdef";
+    const auto appraisal=hullPrice/2+50;
+    const ssw::json fittedHull={{"hullId",serial},{"design","Falcon"},{"hullValue",hullPrice},{"bHasCondition",true},
+        {"hullCondition",0.5},{"components",ssw::json::array({{{"installedValue",100},{"bHasCondition",true},{"conditionPercent",50}}})}};
     const ssw::json sale={{"action","prepare_hull_trade"},{"id","sell-prep"},{"tradeId","sell-falcon"},{"actor","Pilot/Fixture"},
-        {"hullId",serial},{"design","Falcon"},{"market",yardStock},{"side","Sell"},{"condition",1.0},
-        {"expectedTotal",hullPrice*catalog.hull_buyback_percent/100}};
+        {"hullId",serial},{"design","Falcon"},{"market",yardStock},{"side","Sell"},{"condition",0.5},{"hullData",fittedHull},
+        {"expectedTotal",appraisal*catalog.hull_buyback_percent/100}};
     const auto soldPrepared=commerce.execute(sale);
     check(soldPrepared["state"]=="Prepared"&&commerce.state()["hullStock"][0].contains("escrow"),"An incoming hull stays reserved until escrow settles");
     auto settleHull=[](const char* id,const char* trade){return ssw::json{{"action","settle_external_trade"},{"id",id},{"tradeId",trade},{"actor","Pilot/Fixture"},{"playerEscrowId",trade}};};
@@ -103,7 +106,9 @@ int main(int argc,char** argv){try{
     const auto sold=commerce.execute(sellCommand);
     check(sold["state"]=="Committed"&&commerce.execute(sellCommand)==sold&&commerce.state()["hullStock"].size()==1,
         "Selling the same receipt twice adds only one hull");
-    auto purchase=sale;purchase["id"]="buy-prep";purchase["tradeId"]="buy-falcon";purchase["side"]="Buy";purchase["expectedTotal"]=hullPrice;
+    const auto usedStock=commerce.execute({{"action","npc_projection"}})["economy"]["usedHullStock"];
+    check(usedStock.at(serial)==fittedHull,"Sold hull retains its exact fitting and condition in projection");
+    auto purchase=sale;purchase["id"]="buy-prep";purchase["tradeId"]="buy-falcon";purchase["side"]="Buy";purchase["expectedTotal"]=appraisal;
     check(commerce.execute(purchase)["state"]=="Prepared","Purchase reserves the offered hull serial");
     auto competing=purchase;competing["id"]="other-buy";competing["tradeId"]="other-falcon";
     bool blocked=false;try{commerce.execute(competing);}catch(const std::exception&){blocked=true;}

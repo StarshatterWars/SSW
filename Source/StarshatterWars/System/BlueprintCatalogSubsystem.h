@@ -45,7 +45,7 @@ public:
     static bool MeetsRecipeSkills(const FSSWProductionRecipe&, const TMap<FName, FSkillProgress>* PilotSkills, FText& Reason,
         const TMap<FName, FSkillDefinition>* SkillCatalog = nullptr);
     static bool QuotePlayerJob(const FEconomyState&, const FSSWProductionFacility&, const FSSWProductionRecipe&, FGuid Blueprint, int32 Runs, FPlayerIndustryQuote&, FText& Reason,
-        const TMap<FName, FSkillProgress>* PilotSkills = nullptr, const TMap<FName, FSkillDefinition>* SkillCatalog = nullptr);
+        const TMap<FName, FSkillProgress>* PilotSkills = nullptr, const TMap<FName, FSkillDefinition>* SkillCatalog = nullptr, bool bNpcSupplies = false);
     bool CancelPlayerJob(FGuid Job, FText& Reason);
     FGuid BeginPlayerJob(const FSSWProductionFacility&, FGuid Blueprint, int32 Runs, FText& Reason);
     static FGuid PurchaseLicense(FEconomyState&, const FBlueprintOffer&, bool bOriginal);

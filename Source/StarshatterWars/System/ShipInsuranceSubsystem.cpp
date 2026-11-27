@@ -1,4 +1,6 @@
 #include "ShipInsuranceSubsystem.h"
+#include "EconomyServiceSubsystem.h"
+#include "EconomyAuthority.h"
 #include "OwnedCommandAI.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "ShipCommerceAI.h"
@@ -679,6 +681,12 @@ FShipCommerceDock CommerceDock(const FS_PlayerGameInfo& P,FName Design,FGuid Sto
     FName Source=DockedHullStock(Design,DockedCarrierOffer(P,Design).IsSet());
     if(StockHull.IsValid())if(const auto* Serial=P.Economy.SerializedHulls.Find(StockHull)){Source=Serial->Inventory;D.Inventory=Source;}
     const auto* Store=P.Economy.Inventories.Find(Source);
+    if(SSWEconomyAuthority::RequiresService() && !StockHull.IsValid() && !DockedCarrierOffer(P,Design).IsSet())
+    {
+        // The server owns the authored shipyard output inventory. Dealer placeholders are local only.
+        D.Inventory=Source;
+        D.bAuthorized=D.bAuthorized&&Store&&Store->bHullStorage&&Store->bOperational;
+    }
     D.Dealer=Store && !Store->TradingOwner.IsNone()?Store->TradingOwner:EconomyAI::NPCAccount(Source);
     return D;
 }
@@ -719,6 +727,8 @@ bool UShipInsuranceSubsystem::PrepareHullOffers(const TArray<FName>& Designs,FTe
     for(const FName Design:Designs)
     {
         if(HullStock(Design)<1)continue;
+        const auto* Server=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+        if(Server&&Server->RequiresExternal()&&!DockedCarrierOffer(Pilot,Design).IsSet())continue;
         const FName Inventory=DockedHullStock(Design,DockedCarrierOffer(Pilot,Design).IsSet());
         const FName Item=DataTableUtils::MakeValidName(Design.ToString().ToLower()+TEXT(" assembled hull"));
         TArray<FGuid> Preferred;
@@ -978,6 +988,9 @@ bool UShipInsuranceSubsystem::RequestOwnedAction(const FOwnedActionSelection& Se
         if(W.Action==EOwnedCommand::Loadout){TMap<FName,int32> Loaded=OrdnanceMagazine::Loaded(*V),Wanted;return Loaded.OrderIndependentCompareEqual(C.Loaded) && OrdnanceMagazine::Required(*V,W.Stations,Wanted,Reason) && Wanted.OrderIndependentCompareEqual(C.Wanted);}
         return W.Action==EOwnedCommand::Repair && FStationServices::FullRepairCost()==C.Cost && C.Cost>0 && Service->GetBalance()>=C.Cost;
     };
+    if (auto* Economy=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>(); Economy&&Economy->RequiresExternal()&&
+        (W.Action==EOwnedCommand::Sell||(W.Action==EOwnedCommand::Purchase&&ReserveSquadron==INDEX_NONE)))
+        return Economy->TradeHull(C,TFunction<bool(FText&)>(Validate),MoveTemp(Completed),Why);
     if(Loss)bLossPending=true;
     const bool Queued=Domain->QueueOwnedCommand(MoveTemp(C),Loss?INVTEXT("INSURANCE LOSS SETTLEMENT"):INVTEXT("HANGAR / EQUIPMENT TRANSACTION"),TFunction<bool(FText&)>(Validate),
         [Weak,W,CurrentCraft,BeforeLive,BeforeStations,Calibration,ReserveSquadron,ReserveSlot,RuntimeChange,Loss]()

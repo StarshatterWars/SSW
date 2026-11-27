@@ -1,4 +1,6 @@
 #include "BlueprintCatalogSubsystem.h"
+#include "EconomyServiceSubsystem.h"
+#include "CargoCatalogSubsystem.h"
 #include "LedgerCommandAI.h"
 #include "ProductionCatalog.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -119,7 +121,7 @@ bool UBlueprintCatalogSubsystem::MeetsRecipeSkills(const FSSWProductionRecipe& R
 }
 bool UBlueprintCatalogSubsystem::QuotePlayerJob(const FEconomyState& State, const FSSWProductionFacility& Site,
     const FSSWProductionRecipe& Recipe, FGuid Blueprint, int32 Runs, FPlayerIndustryQuote& Quote, FText& Reason,
-    const TMap<FName, FSkillProgress>* PilotSkills, const TMap<FName, FSkillDefinition>* SkillCatalog)
+    const TMap<FName, FSkillProgress>* PilotSkills, const TMap<FName, FSkillDefinition>* SkillCatalog, bool bNpcSupplies)
 {
     Quote = {};
     if(!Site.IndustryPolicy().Allows(Recipe.Activity)){Reason=INVTEXT("This facility has no lane for this activity.");return false;}
@@ -148,6 +150,21 @@ bool UBlueprintCatalogSubsystem::QuotePlayerJob(const FEconomyState& State, cons
     if (!ReprocessingAI::Calculate(Recipe).bValid) { Reason = INVTEXT("The facility recipe is invalid."); return false; }
     Quote.Input = FEconomyRuntime::Warehouse(Site.System, Site.Facility, TEXT("Player Input"));
     Quote.Output = FEconomyRuntime::Warehouse(Site.System, Site.Facility, TEXT("Player Output"));
+    if (bNpcSupplies)
+    {
+        if(Recipe.Inputs.IsEmpty()||!Recipe.ShipDesign.IsNone()||BP->MaterialEfficiency!=0||BP->TimeEfficiency!=0)
+        {Reason=INVTEXT("Server supply currently requires a fixed-input goods recipe and an unmodified blueprint.");return false;}
+        if(!Recipe.ResolveOutputs(Quote.Products)){Reason=INVTEXT("Invalid recipe outputs.");return false;}
+        Quote.Materials=Recipe.Inputs;
+        for(auto& Material:Quote.Materials)
+        {
+            Material.Quantity*=Runs*Site.PlayerMaterialMultiplier;
+
+        }
+        for(auto& Product:Quote.Products) Product.Quantity*=Runs;
+        Quote.Duration=Runs*Recipe.SecondsPerBatch*Site.PlayerTimeMultiplier;
+        return true;
+    }
     // A preflight needs this facility's inventories/license, not a copy of the entire galaxy economy.
     FEconomyState Candidate;
     if (const auto* Inventory = State.Inventories.Find(Quote.Input)) Candidate.Inventories.Add(Quote.Input, *Inventory);
@@ -210,11 +227,33 @@ bool UBlueprintCatalogSubsystem::CanBeginPlayerJob(const FSSWProductionFacility&
     const auto* Skills = GetGameInstance()->GetSubsystem<USkillsSubsystem>();
     if (!Recipe->RequiredSkillLevels.IsEmpty() && (!Skills || Skills->GetCatalog().IsEmpty()))
     { Reason = INVTEXT("The skill catalog is unavailable; manufacturing cannot be authorized."); return false; }
-    return QuotePlayerJob(Players->GetPlayerInfo().Economy, *Local, *Recipe, Blueprint, Runs, Quote, Reason,
-        &Players->GetPlayerInfo().Skills, Skills ? &Skills->GetCatalog() : nullptr);
+    const auto* Service=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+    const bool bNpcSupplies=Service&&Service->RequiresExternal();
+    if (bNpcSupplies && !Service->IsReady()){Reason=INVTEXT("Waiting for the economy server.");return false;}
+    const auto& State=Players->GetPlayerInfo().Economy;
+    if(!QuotePlayerJob(State,*Local,*Recipe,Blueprint,Runs,Quote,Reason,
+        &Players->GetPlayerInfo().Skills,Skills?&Skills->GetCatalog():nullptr,bNpcSupplies))return false;
+    if(!bNpcSupplies)return true;
+    const auto* Cargo=GetGameInstance()->GetSubsystem<UCargoCatalogSubsystem>();
+    double Cost=double(Quote.InstallationFee);
+    for(auto& Material:Quote.Materials)
+    {
+        const auto* Definition=Cargo?Cargo->FindCargoByKey(DataTableUtils::MakeValidName(Material.Item.ToString())):nullptr;
+        if(!Definition){Reason=INVTEXT("The server material catalogue is unavailable.");return false;}
+        if(!Definition->Unit.Equals(TEXT("t"),ESearchCase::CaseSensitive))Material.Quantity=FMath::CeilToDouble(Material.Quantity);
+        Cost+=Material.Quantity*double(Definition->Value);
+    }
+    if(!FMath::IsFinite(Cost)||Cost>=9.e15||FMath::CeilToInt64(Cost)>State.Wallets.FindRef(FEconomyLedger::Pilot()))
+    {Reason=INVTEXT("Insufficient credits for NPC materials and installation.");return false;}
+    Quote.InstallationFee=FMath::CeilToInt64(Cost);
+    Reason=INVTEXT("The facility supplies materials. The quote includes materials and installation.");
+    return true;
 }
 FGuid UBlueprintCatalogSubsystem::BeginPlayerJob(const FSSWProductionFacility& Site, FGuid Blueprint, int32 Runs, FText& Reason)
 {
+    if(const auto* Server=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();Server&&Server->RequiresExternal())
+    {Reason=INVTEXT("Use the server industry job request to install this batch.");return {};}
+
     FPlayerIndustryQuote Quote;
     if (!CanBeginPlayerJob(Site, Blueprint, Runs, Quote, Reason)) return {};
     auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
@@ -262,6 +301,17 @@ bool UBlueprintCatalogSubsystem::RequestBeginPlayerJob(const FSSWProductionFacil
     C.Facility=FName(*Site.Facility);C.System=FName(*Site.System);C.Capacity=Site.CapacityTonnes;C.Materials=Quote.NominalMaterials;C.Products=Quote.NominalProducts;C.Duration=Quote.NominalDuration;C.Credits=Quote.InstallationFee;C.Policy=Site.IndustryPolicy();
     const auto* P=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();const auto* BP=P?P->GetPlayerInfo().Economy.Blueprints.Find(Blueprint):nullptr;
     if(!BP)return false;C.Activity=SSWProductionCatalog::Recipes().FindChecked(BP->Recipe).Activity;
+    if (auto* Service=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>(); Service&&Service->RequiresExternal())
+    {
+        FIndustryJob Job;
+        Job.Id=C.Receipt;Job.Owner=FEconomyLedger::Pilot();Job.Blueprint=Blueprint;Job.Recipe=BP->Recipe;
+        Job.Facility=C.Facility;Job.Output=Quote.Output;Job.Input=Quote.Input;Job.Runs=Runs;Job.Activity=C.Activity;
+        Job.Duration=Job.Remaining=Quote.Duration;Job.Materials=Quote.Materials;Job.Products=Quote.Products;
+        Job.AuthorityCredits=Quote.InstallationFee;
+        for(const auto& Pair:SSWProductionCatalog::Facilities())
+            if(Pair.Value.Facility==Site.Facility&&Pair.Value.System==Site.System){Job.AuthorityFacility=Pair.Key.ToString();break;}
+        return Service->InstallIndustry(MoveTemp(Job),C.System,C.Capacity,MoveTemp(Completed),Reason);
+    }
     const TWeakObjectPtr<UBlueprintCatalogSubsystem> Weak(this);
     return FStationServices::RequestLedgerAction(GetGameInstance(),C,INVTEXT("INSTALL MANUFACTURING JOB"),[Weak,Site,Blueprint,Runs,C](FText& Why)
     {
@@ -275,6 +325,18 @@ bool UBlueprintCatalogSubsystem::RequestBeginPlayerJob(const FSSWProductionFacil
 }
 bool UBlueprintCatalogSubsystem::RequestCancelPlayerJob(FGuid Id,TFunction<void(bool,const FText&,FGuid)>&& Completed,FText& Reason)
 {
+    if(auto* Service=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();Service&&Service->RequiresExternal())
+    {
+        const auto* Site=FStationServices::Facility();
+        const auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        const auto* Job=Players?Players->GetPlayerInfo().Economy.Jobs.FindByPredicate([Id](const auto& Row){return Row.Id==Id;}):nullptr;
+        if(Job&&!Job->AuthorityWorld.IsEmpty())
+        {
+            if(!DockedNPC()||!Site||Job->Facility!=FName(*Site->Facility)){Reason=INVTEXT("Dock at this facility to cancel the job.");return false;}
+            return Service->CancelIndustry(Id,MoveTemp(Completed),Reason);
+        }
+    }
+
     FNativeLedgerCommand C;C.Action=ELedgerCommand::IndustryCancel;C.Receipt=FGuid::NewGuid();C.Object=Id;const TWeakObjectPtr<UBlueprintCatalogSubsystem> Weak(this);
     return FStationServices::RequestLedgerAction(GetGameInstance(),C,INVTEXT("CANCEL MANUFACTURING JOB"),[Weak,Id](FText& Why)
     {

@@ -116,6 +116,10 @@ struct FIndustryJob
     UPROPERTY(SaveGame) double Remaining = 0;
     UPROPERTY(SaveGame) double CompletionAt = 0;
     UPROPERTY(SaveGame) double LastProgressAt = 0;
+    UPROPERTY(SaveGame) FString AuthorityWorld;
+    UPROPERTY(SaveGame) FString AuthorityJobId;
+    UPROPERTY(SaveGame) FString AuthorityFacility;
+    UPROPERTY(SaveGame) int64 AuthorityCredits = 0;
     UPROPERTY(SaveGame) EIndustryJobState State = EIndustryJobState::Queued;
 };
 UENUM()
@@ -234,6 +238,7 @@ struct FNpcTradeReceipt
     UPROPERTY(SaveGame) int64 TotalCredits=0;
     UPROPERTY(SaveGame) int64 BaseCredits=0;
     UPROPERTY(SaveGame) int64 TaxCredits=0;
+    UPROPERTY(SaveGame) FPlayerHangarShip HullPayload;
     UPROPERTY(SaveGame) bool bBuying=true;
     UPROPERTY(SaveGame) ENpcTradePhase Phase=ENpcTradePhase::Escrowed;
 };

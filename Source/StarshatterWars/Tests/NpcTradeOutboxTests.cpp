@@ -50,4 +50,42 @@ bool FNpcTradeOutboxTest::RunTest(const FString&)
     TestEqual(TEXT("Order is refunded exactly once"),State.Wallets.FindRef(TEXT("Pilot")),4998LL);
     TestFalse(TEXT("Terminal receipts leave no pending player exchange"),NpcTradeAI::HasPending(State));return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNpcOwnedCommerceOutboxTest,"Starshatter.Economy.Trades.HullAndIndustryReceipts",EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
+bool FNpcOwnedCommerceOutboxTest::RunTest(const FString&)
+{
+    FS_PlayerGameInfo PilotInfo;
+    auto& State=PilotInfo.Economy;
+    const FName Owner=FEconomyLedger::Pilot();
+    State.Wallets.Add(Owner,5000);
+    FNpcTradeReceipt Hull;Hull.Id=FGuid::NewGuid();Hull.WorldId=TEXT("FixtureWorld");Hull.Owner=Owner;
+    Hull.HullPayload.HullId=FGuid::NewGuid();Hull.HullPayload.Design=TEXT("Falcon");Hull.HullPayload.Location=TEXT("Janek");
+    Hull.TotalCredits=1000;Hull.BaseCredits=980;Hull.TaxCredits=20;
+    FText Why;
+    if(!TestTrue(TEXT("Save purchase escrow"),NpcTradeAI::StageHull(PilotInfo,Hull,[]{return true;},Why)))return false;
+    TestTrue(TEXT("No hull before server commit"),PilotInfo.HangarShips.IsEmpty());
+    TestTrue(TEXT("Settlement delivers one hull"),NpcTradeAI::ResolveHull(PilotInfo,Hull.Id,true,[]{return true;},Why));
+    TestTrue(TEXT("Duplicate settlement is safe"),NpcTradeAI::ResolveHull(PilotInfo,Hull.Id,true,[]{return true;},Why));
+    TestEqual(TEXT("One purchased hull"),PilotInfo.HangarShips.Num(),1);
+    TestEqual(TEXT("One purchase debit"),State.Wallets.FindRef(Owner),4000LL);
+    Hull.Id=FGuid::NewGuid();Hull.bBuying=false;
+    TestTrue(TEXT("Sale quarantines hull"),NpcTradeAI::StageHull(PilotInfo,Hull,[]{return true;},Why));
+    TestTrue(TEXT("Pending sale cannot use hull"),PilotInfo.HangarShips[0].bSold);
+    TestTrue(TEXT("Refund restores hull custody"),NpcTradeAI::ResolveHull(PilotInfo,Hull.Id,false,[]{return true;},Why));
+    TestFalse(TEXT("Cancelled sale returns hull"),PilotInfo.HangarShips[0].bSold);
+    FIndustryJob Job;Job.Id=FGuid::NewGuid();Job.Owner=Owner;Job.AuthorityWorld=TEXT("FixtureWorld");
+    Job.AuthorityFacility=TEXT("FixtureRefinery");Job.Facility=TEXT("Fixture Refinery");
+    Job.Recipe=TEXT("concentrate");Job.Blueprint=FEconomyLedger::GrantBlueprint(State,Owner,Job.Recipe,false,3);
+    Job.Runs=2;Job.AuthorityCredits=100;Job.Output=TEXT("Janek/Player Output");
+    FCommodityAmount Product;Product.Item=TEXT("Concentrate");Product.Quantity=2;Product.UnitTonnes=1;Job.Products.Add(Product);
+    if(!TestTrue(TEXT("Stage industry funds, blueprint runs and capacity"),NpcTradeAI::StageIndustry(State,Job,TEXT("Janus"),20,[]{return true;},Why)))return false;
+    TestEqual(TEXT("Copy runs escrowed"),State.Blueprints.FindChecked(Job.Blueprint).RunsRemaining,1);
+    TestFalse(TEXT("Unpersisted delivery is retryable"),NpcTradeAI::ResolveIndustry(State,Job.Id,true,[]{return false;},Why));
+    TestEqual(TEXT("Failed save grants no finished stock"),FEconomyLedger::Quantity(State,Job.Output,Product.Item),0.0);
+    TestTrue(TEXT("Issued receipt delivers finished stock"),NpcTradeAI::ResolveIndustry(State,Job.Id,true,[]{return true;},Why));
+    TestTrue(TEXT("Duplicate receipt is idempotent"),NpcTradeAI::ResolveIndustry(State,Job.Id,true,[]{return true;},Why));
+    TestEqual(TEXT("Finished stock only deposited once"),FEconomyLedger::Quantity(State,Job.Output,Product.Item),2.0);
+    TestEqual(TEXT("One installation debit"),State.Wallets.FindRef(Owner),3900LL);
+    return true;
+}
+
 #endif
