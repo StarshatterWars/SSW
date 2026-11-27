@@ -126,7 +126,9 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         }
         else
         {
-            Text->SetText(INVTEXT("WAITING FOR ECONOMY SERVER DATA"));
+            const FString Detail = Service ? Service->Status().Error : FString();
+            Text->SetText(Detail.IsEmpty() ? INVTEXT("WAITING FOR ECONOMY SERVER DATA")
+                : FText::Format(INVTEXT("TRANSPORT DATA UNAVAILABLE · {0}"), FText::FromString(Detail)));
         }
         View->RequestListRefresh();
     };
@@ -139,11 +141,14 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         [SNew(SButton).ToolTipText(FilterLabels[Index]).OnClicked_Lambda([Range, Refresh, Index]()
             { *Range = Index; Refresh(); return FReply::Handled(); })
             [SNew(SShipSystemIcon).Icon(FilterIcons[Index])]];
-    return SNew(SChangeDrivenPanel).OnChanged(FSimpleDelegate::CreateLambda(Refresh))
+    auto Panel = SNew(SChangeDrivenPanel).OnChanged(FSimpleDelegate::CreateLambda(Refresh))
         [SNew(SVerticalBox)
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(8)[Filters]
             + SVerticalBox::Slot().AutoHeight().Padding(8)[Status]
             + SVerticalBox::Slot().FillHeight(1)[List]];
+    if(auto* Service=Instance ? Instance->GetSubsystem<UEconomyServiceSubsystem>() : nullptr)
+        Service->OnStatusChanged.AddSP(Panel,&SChangeDrivenPanel::InvalidateData);
+    return Panel;
 }
 
 using FFacilityPtr = TSharedPtr<FSSWProductionFacility>;

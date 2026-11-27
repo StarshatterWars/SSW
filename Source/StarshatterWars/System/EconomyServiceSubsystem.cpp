@@ -72,7 +72,10 @@ void UEconomyServiceSubsystem::Poll()
         {Self->Disconnected(TEXT("The economy heartbeat contains invalid counters."));return;}
         Root->TryGetStringField(TEXT("worldId"),Next.WorldId);Root->TryGetBoolField(TEXT("npcAuthorityActive"),Next.bNpcAuthorityActive);
         Next.bNpcAuthorityActive&=!Next.WorldId.IsEmpty();
+        if(Self->Cached.bConnected&&Self->Cached.WorldId==Next.WorldId)
+            Next.Error=Self->Cached.Error;
         if(!Checkpoint)Next.Error=TEXT("Economy persistence is unavailable. Mutating requests are suspended.");
+        else if(!Self->Cached.bCheckpointReady)Next.Error.Reset();
         Self->Cached=MoveTemp(Next);Self->OnStatusChanged.Broadcast();Self->SynchronizeNpc();Self->RecoverPendingTrades();Self->RecoverIndustry();
     });
     if(!Request->ProcessRequest()){Requests.Remove(Request);bPolling=false;Disconnected(TEXT("The economy heartbeat could not start."));}
@@ -96,7 +99,8 @@ bool UEconomyServiceSubsystem::Command(TSharedRef<FJsonObject> Body,FReply Compl
     if(!FFileHelper::LoadFileToString(Key,*KeyPath)){Reason=TEXT("Local economy authorization is unavailable.");return false;}Key.TrimStartAndEndInline();
     if(Key.Len()!=64){Reason=TEXT("Invalid local economy authorization.");return false;}for(TCHAR C:Key)if(!FChar::IsHexDigit(C)){Reason=TEXT("Invalid local economy authorization.");return false;}
     FString Payload;if(!FJsonSerializer::Serialize(Body,TJsonWriterFactory<>::Create(&Payload))){Reason=TEXT("The economy request could not be encoded.");return false;}
-    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/v1/commands"));Request->SetVerb(TEXT("POST"));Request->SetTimeout(5);
+    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/v1/commands"));Request->SetVerb(TEXT("POST"));
+    Request->SetTimeout(Action==TEXT("npc_projection")?20.f:5.f);
     Request->SetHeader(TEXT("Authorization"),TEXT("Bearer ")+Key);Request->SetHeader(TEXT("Content-Type"),TEXT("application/json"));Request->SetContentAsString(Payload);Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);Requests.Add(Request);
     Request->OnProcessRequestComplete().BindLambda([Weak,Reply=MoveTemp(Completed)](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success)mutable{
         auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);auto Root=Decode(Response);bool Accepted=false;
