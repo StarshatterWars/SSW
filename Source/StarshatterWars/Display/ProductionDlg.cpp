@@ -122,7 +122,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
     Names->Load(FPaths::ProjectContentDir()/TEXT("GameData/Ships/generated_ship_names.json"),NameError);
     auto Header = SNew(SHeaderRow);
     const FText Columns[] = {INVTEXT("FREIGHTER"), INVTEXT("CARGO"), INVTEXT("AMOUNT"), INVTEXT("SOURCE"), INVTEXT("DESTINATION"), INVTEXT("ROUTE")};
-    constexpr float Widths[] = {1.4f, 1.2f, .85f, 1.55f, 1.55f, 2.4f};
+    constexpr float Widths[] = {1.4f, 1.2f, 1.25f, 1.55f, 1.55f, 2.4f};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Columns); ++Index)
         Header->AddColumn(SHeaderRow::Column(FName(*FString::FromInt(Index))).DefaultLabel(Columns[Index]).FillWidth(Widths[Index]));
     class SFreightRow : public SMultiColumnTableRow<FFreightRow>
@@ -143,6 +143,8 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 : FText::Format(INVTEXT("{0}\n{1}"), Cell.Primary, Cell.Secondary);
             if (!Cell.Hops.IsEmpty())
             {
+                // Slate places the ellipsis opposite the justification, keeping that end of the route visible.
+                const bool bNearDestination = Cell.Hops.Num() > 1 && Cell.CurrentHop >= Cell.Hops.Num() / 2;
                 FString Path;
                 for (int32 Index = 0; Index < Cell.Hops.Num(); ++Index)
                 {
@@ -166,6 +168,8 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                     [SNew(SRichTextBlock).Text(FText::FromString(Path))
                         .TextStyle(&FreightRouteStyles().GetWidgetStyle<FTextBlockStyle>(TEXT("Route")))
                         .DecoratorStyleSet(&FreightRouteStyles())
+                        .Justification(bNearDestination ? ETextJustify::Right : ETextJustify::Left)
+                        .TextFlowDirection(ETextFlowDirection::LeftToRight)
                         .OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
             }
             return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
@@ -261,8 +265,8 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 DestinationRows.Add(MakeShared<TArray<FFreightCell>>(TArray<FFreightCell>{
                     {Name.IsEmpty() ? INVTEXT("Freighter") : FText::FromString(Name), {}, {}},
                     {CargoName, {}, {}},
-                    {FText::Format(INVTEXT("{0} t"), FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)), {},
-                        FText::Format(INVTEXT("Quantity: {0}"), FText::AsNumber(Trip.Quantity))},
+                    {FText::Format(INVTEXT("{0} {0}|plural(one=unit,other=units) · {1} t"),
+                        Trip.Quantity, FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)), {}, {}},
                     FreightLocation(Trip.SourceInventory),
                     FreightLocation(Trip.DestinationInventory), MoveTemp(RouteCell),
                     {Phase >= 0 && Phase < UE_ARRAY_COUNT(Phases) ? Phases[Phase] : INVTEXT("UNKNOWN"), {}, {}}
