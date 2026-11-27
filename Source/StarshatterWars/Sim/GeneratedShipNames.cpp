@@ -20,5 +20,13 @@ bool FGeneratedShipNames::Load(const FString& JsonFile,FString& Error)
 FString FGeneratedShipNames::ForHull(FGuid Id)const
 {
  if(!Id.IsValid() || Prefixes.IsEmpty() || Suffixes.IsEmpty())return {};
- return Prefixes[(Id.A^Id.C)%uint32(Prefixes.Num())]+TEXT(" ")+Suffixes[(Id.B^Id.D)%uint32(Suffixes.Num())];
+ // Mix all four words before selecting both parts so sequential freight IDs use the full catalog.
+ uint64 Hash=(uint64(Id.A)<<32)|Id.B;
+ const uint64 Tail=(uint64(Id.C)<<32)|Id.D;
+ Hash^=Tail+0x9e3779b97f4a7c15ULL+(Hash<<6)+(Hash>>2);
+ Hash=(Hash^(Hash>>30))*0xbf58476d1ce4e5b9ULL;
+ Hash=(Hash^(Hash>>27))*0x94d049bb133111ebULL;
+ Hash^=Hash>>31;
+ const uint64 PrefixCount=uint64(Prefixes.Num());
+ return Prefixes[Hash%PrefixCount]+TEXT(" ")+Suffixes[(Hash/PrefixCount)%uint64(Suffixes.Num())];
 }

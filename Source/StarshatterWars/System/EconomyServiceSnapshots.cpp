@@ -117,6 +117,7 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
         // Cached projections can be rebuilt, but the pilot/world pin must be durable before trading.
         if(Before.NpcAuthorityWorldId!=World&&!P->SaveActivePlayerProgress()){Local=Before;Self->Cached.Error=TEXT("Could not save the pilot economy link. No trades enabled.");return;}
         Self->ProjectedRevision=int64(Revision);Self->ProjectionProfile=Bound;Self->JourneyIds=MoveTemp(Ids);Self->bProjectionReady=true;Self->Cached.Error.Reset();
+        Self->LastProjectionUtc=FDateTime::UtcNow();
         T->ApplyExternalTraffic(MoveTemp(Trips));FSimDataEvents::Publish(Local);Self->OnStatusChanged.Broadcast();Self->RecoverPendingTrades();Self->ObserveTraffic();
     },Reason)){bSyncPending=false;Cached.Error=Reason;}
 }

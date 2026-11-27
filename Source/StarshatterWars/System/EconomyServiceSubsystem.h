@@ -28,6 +28,7 @@ public:
     void Deinitialize()override;
     const FEconomyServiceEndpoint& Endpoint()const{return Address;}
     const FEconomyServiceStatus& Status()const{return Cached;}
+    FDateTime ProjectionReceivedUtc()const{return LastProjectionUtc;}
     bool RequiresExternal()const{return bExternalRequired;}
     bool IsReady()const{return Cached.bConnected&&Cached.bCheckpointReady&&Cached.bNpcAuthorityActive&&bProjectionReady;}
     FString Summary()const;
@@ -43,6 +44,7 @@ private:
     FEconomyServiceStatus Cached;
     bool bStopping=false,bPolling=false,bExternalRequired=false,bTradePending=false,bSyncPending=false,bProjectionReady=false;
     int64 ProjectedRevision=-1;
+    FDateTime LastProjectionUtc;
     int32 PendingTradeCursor=0, PendingIndustryCursor=0;
     bool bIndustryPending=false;
     FString ProjectionProfile,SiteSignature;
