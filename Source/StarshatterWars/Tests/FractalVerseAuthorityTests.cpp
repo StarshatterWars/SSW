@@ -12,6 +12,7 @@
 #include "StarshatterInputBindings.h"
 #include "InputMappingContext.h"
 #include "GalaxyTrafficSubsystem.h"
+#include "EconomyAuthority.h"
 #include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -203,12 +204,15 @@ bool FFractalVerseUnloadedTest::RunTest(const FString&)
     auto* Traffic=NewObject<UGalaxyTrafficSubsystem>(Instance);
     if(!TestTrue(TEXT("Server catalogs load without a mission"),Traffic->LoadEconomyCatalogs()))return false;
     FFractalVerseAuthority Server;
-    TestTrue(TEXT("Dedicated native step"),Server.Advance(2,[Traffic](FFractalVerseWorld& State,double Seconds){Traffic->AdvanceServerWorld(State,Seconds);}));
-    TestEqual(TEXT("World clock advances without any player"),Server.Read().Economy.EconomyClockSeconds,2.0);
-    TestTrue(TEXT("Unloaded mines create real inventories"),Server.Read().Economy.Inventories.Num()>0);
+    const bool bLocalWriter=SSWEconomyAuthority::MayAdvanceLocally();
+    const auto Step=[Traffic](FFractalVerseWorld& State,double Seconds){Traffic->AdvanceServerWorld(State,Seconds);};
+    TestTrue(TEXT("Dedicated native step"),Server.Advance(2,Step));
+    TestEqual(TEXT("Only the local writer advances the economy clock"),Server.Read().Economy.EconomyClockSeconds,bLocalWriter?2.0:0.0);
+    TestEqual(TEXT("Only the local writer creates unloaded mine inventories"),Server.Read().Economy.Inventories.Num()>0,bLocalWriter);
     TestEqual(TEXT("Mining grants no ore before its scheduled cycle"),Server.Read().Economy.BackgroundOreRemaining.Num(),0);
-    TestTrue(TEXT("Scheduled mining cycle advances without a level"),Server.Advance(60,[Traffic](FFractalVerseWorld& State,double Seconds){Traffic->AdvanceServerWorld(State,Seconds);}));
-    TestTrue(TEXT("Finite deposit depletion is server-owned"),Server.Read().Economy.BackgroundOreRemaining.Num()>0);
+    TestTrue(TEXT("Dedicated simulation continues without a level"),Server.Advance(60,Step));
+    TestEqual(TEXT("Only the local writer depletes finite deposits"),Server.Read().Economy.BackgroundOreRemaining.Num()>0,bLocalWriter);
+    TestEqual(TEXT("The economy clock stays fenced across later steps"),Server.Read().Economy.EconomyClockSeconds,bLocalWriter?62.0:0.0);
     const auto ClientCopy=Server.Status(true);
     TestEqual(TEXT("Read model contains confirmed revision"),ClientCopy.Revision,int64(2));
     TestFalse(TEXT("Invalid time cannot advance authority"),Server.Advance(-1,[](auto&,double){}));
