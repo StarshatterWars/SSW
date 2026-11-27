@@ -80,6 +80,9 @@ Catalog Catalog::load(const std::filesystem::path& root){
         if (price>0) result.hull_prices.emplace(design,price);
     }
     result.hull_buyback_percent=read_json(root/"Ships/commerce.json").at("buyback_percent");
+    const auto carrier_sales=read_json(root/"Production/carrier_fighter_sales.json");
+    require(carrier_sales.at("schemaVersion")==1,"Invalid carrier sales policy");
+    result.carrier_training_prices=carrier_sales.at("trainingPrices").get<decltype(result.carrier_training_prices)>();
     require(result.hull_buyback_percent>=1 && result.hull_buyback_percent<=100,"Invalid hull buyback policy");
     result.markets=read_json(root/"Cargo/economy.json");const auto fees=read_json(root/"Cargo/transaction_fees.json");result.gst_basis_points=fees.value("GstBasisPoints",200);result.service_basis_points=fees.value("ServiceFeeBasisPoints",100);
     require(result.gst_basis_points>=0&&result.gst_basis_points<=10000&&result.service_basis_points>=0&&result.service_basis_points<=10000,"Invalid transaction fees");
@@ -189,7 +192,9 @@ void World::production(double now){
         if(!in["active"].get<bool>()||!out["active"].get<bool>()||
             !state_["inventories"].at(warehouse(f,false)).at("active").get<bool>()||
             !state_["inventories"].at(warehouse(f,true)).at("active").get<bool>()||lanes[f.id]>=f.lanes||!contains(f.activities,r.activity))return false;
-        for(const auto& m:job["materials"])if(available(input,m.at("item"))+epsilon<m.at("quantity").get<double>())return false;
+        const bool player_supplied=job.value("playerSuppliesMaterials",false);
+        if(!player_supplied)
+            for(const auto& m:job["materials"])if(available(input,m.at("item"))+epsilon<m.at("quantity").get<double>())return false;
         const double mass=job.at("reservedMass");if(used(output)+out["reservedOutput"].get<double>()+mass>out["capacity"].get<double>()+epsilon)return false;
         if (job.contains("playerEscrowId")) {
             const auto owner=in.at("owner").get<std::string>();
@@ -198,7 +203,8 @@ void World::production(double now){
             if (balance>std::numeric_limits<std::int64_t>::max()-payment) return false;
             state_["wallets"][owner]=balance+payment;
         }
-        for(const auto& m:job["materials"])require(take(input,m.at("item"),m.at("quantity")),"Atomic job material debit failed");
+        if(!player_supplied)
+            for(const auto& m:job["materials"])require(take(input,m.at("item"),m.at("quantity")),"Atomic job material debit failed");
         int lane=0;while(occupied[f.id].contains(lane))++lane;job["lane"]=lane;occupied[f.id].insert(lane);out["reservedOutput"]=out["reservedOutput"].get<double>()+mass;job["status"]="Running";job["due"]=now+job.value("duration",r.seconds);++lanes[f.id];return true;
     };
     for(auto& j:state_["jobs"])if(j["status"]=="Queued"||j["status"]=="Blocked")start(j);
@@ -345,18 +351,28 @@ json World::execute(const json& command){
                 require(state_.at("inventories").at(input).at("active").get<bool>()&&state_.at("inventories").at(output).at("active").get<bool>(),
                     "Facility is offline");
                 auto materials=json::array(),products=json::array();
+                const bool player_supplied=command.contains("playerMaterials");
                 double cost=double(facility.installation_fee)+double(facility.per_run_fee)*count,mass=0;
                 for (const auto& material:recipe.inputs) {
                     const auto& good=catalog_.goods.at(material.item);
                     const auto scaled=material.quantity*count*facility.player_material_multiplier;
                     const auto quantity=good.whole?std::ceil(scaled):scaled;
                     materials.push_back({{"item",material.item},{"quantity",quantity}});
-                    cost+=quantity*double(catalog_.goods.at(material.item).credits);
+                    if(!player_supplied)cost+=quantity*double(good.credits);
                 }
                 for (const auto& product:recipe.outputs) {
                     const auto quantity=product.quantity*count;
                     products.push_back({{"item",product.item},{"quantity",quantity}});
                     mass+=quantity*catalog_.goods.at(product.item).tonnes;
+                }
+                if(player_supplied) {
+                    const auto& escrow=command.at("playerMaterials");
+                    require(escrow.is_array()&&escrow.size()==materials.size(),"Player material quote changed");
+                    for(std::size_t index=0;index<materials.size();++index) {
+                        const auto quantity=escrow[index].at("quantity").get<double>();
+                        require(catalog_.item(escrow[index].at("item"))==materials[index].at("item").get<std::string>()&&std::isfinite(quantity)&&
+                            std::abs(quantity-materials[index].at("quantity").get<double>())<=epsilon,"Player material quote changed");
+                    }
                 }
                 const auto total=credits(cost);
                 require(command.at("expectedTotal").is_number_integer()&&command.at("expectedTotal")==total,"Manufacturing material quote changed");
@@ -365,7 +381,7 @@ json World::execute(const json& command){
                 state_["jobs"].push_back({{"id",key},{"owner",actor},{"facility",facility.id},{"recipe",recipe.id},
                     {"input",input},{"output",output},{"duration",duration},{"status","Queued"},{"due",0},
                     {"materials",materials},{"products",products},{"reservedMass",mass},{"hull","None"},
-                    {"playerEscrowId",receipt},{"totalCredits",total}});
+                    {"playerEscrowId",receipt},{"playerSuppliesMaterials",player_supplied},{"totalCredits",total}});
                 reply["jobId"]=key;reply["state"]="Queued";reply["totalCredits"]=total;
             } catch (const std::exception& rejection) {
                 reply["jobId"]=receipt;reply["state"]="Rejected";reply["reason"]=rejection.what();

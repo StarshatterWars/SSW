@@ -27,6 +27,7 @@ struct Mine {std::string id,system,region,item;double reserve=0,rate=0,capacity=
 struct Catalog {
     std::map<std::string,Good> goods;
     std::map<std::string,std::int64_t> hull_prices;
+    std::map<std::string,std::int64_t> carrier_training_prices;
     int hull_buyback_percent=70;
     std::map<std::string,Recipe> recipes;
     std::map<std::string,Facility> facilities;

@@ -111,6 +111,21 @@ json hull_terms(json& world,const Catalog& catalog,const json& command)
     const auto market=command.at("market").get<std::string>();
     const auto side=command.at("side").get<std::string>();
     require(side=="Buy"||side=="Sell","Invalid hull trade side");
+    if(command.contains("carrierId")) {
+        const auto carrier=normalized_hull(command.at("carrierId"));
+        require(side=="Buy" && market=="Fleet/"+carrier+"/Squadron Sales/"+design,"Invalid carrier purchase source");
+        auto price=catalog.hull_prices.at(design);
+        const auto training_price=catalog.carrier_training_prices.find(design);
+        if(command.value("trainingPilot",false)&&training_price!=catalog.carrier_training_prices.end())
+            price=std::min(price,training_price->second);
+        require(price>0&&command.at("expectedTotal").is_number_integer()&&command.at("expectedTotal")==price,"Carrier hull quote changed");
+        for(const auto& previous:world.at("externalTrades")) {
+            if(previous.contains("carrierId")&&previous.at("hullId")==serial)
+                require(previous.at("state")=="Cancelled","Carrier hull is already reserved or sold");
+        }
+        return {{"market",market},{"owner","NPC/Carrier/"+carrier},{"side",side},{"quantity",1},
+            {"hullId",serial},{"design",design},{"carrierId",carrier}};
+    }
     const auto& inventory=world.at("inventories").at(market);
     const bool authoredYard=std::any_of(catalog.facilities.begin(),catalog.facilities.end(),[&](const auto& entry){
         const auto& facility=entry.second;
@@ -182,11 +197,14 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
         trade["actor"]=actor;
         if(hull) {
             set_trade_price(trade,command.at("expectedTotal").get<std::int64_t>(),catalog.gst_basis_points);
-            require(reserve_trade(world,catalog,trade),"NPC hull, budget or storage unavailable");
-            auto& stock=world.at("hullStock");
-            if(trade.at("side")=="Buy") (*find_hull(world,trade.at("hullId")))["escrow"]=id;
-            else stock.push_back({{"id",trade.at("hullId")},{"design",trade.at("design")},{"inventory",trade.at("market")},
-                {"escrow",id},{"pendingSale",true},{"ue",{{"hullId",trade.at("hullId")}}}});
+            if(trade.contains("carrierId")) trade["state"]="Prepared";
+            else {
+                require(reserve_trade(world,catalog,trade),"NPC hull, budget or storage unavailable");
+                auto& stock=world.at("hullStock");
+                if(trade.at("side")=="Buy") (*find_hull(world,trade.at("hullId")))["escrow"]=id;
+                else stock.push_back({{"id",trade.at("hullId")},{"design",trade.at("design")},{"inventory",trade.at("market")},
+                    {"escrow",id},{"pendingSale",true},{"ue",{{"hullId",trade.at("hullId")}}}});
+            }
             trade["expiresAt"]=world.at("clock").get<double>()+300;
         } else if (action=="queue_external_order") {
             const auto& limit=command.at("limitPrice");
@@ -236,6 +254,18 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
         return reply(trade);
     }
     if(trade.at("state")!="Prepared")return reply(trade); // Terminal receipts never exchange twice.
+    if(trade.contains("carrierId")) {
+        if(action=="cancel_external_trade") {
+            trade["state"]="Cancelled";
+            return reply(trade);
+        }
+        require(command.at("playerEscrowId")==id,"Durable carrier purchase escrow required");
+        credit(world["wallets"],trade.at("owner"),trade.at("baseCredits"));
+        credit(world["wallets"],"Treasury",trade.at("taxCredits"));
+        trade["state"]="Committed";
+        world["events"].push_back({{"type","ExternalTradeCommitted"},{"tradeId",id},{"actor",actor},{"at",world.at("clock")}});
+        return reply(trade);
+    }
     auto& inv=world["inventories"][trade.at("market").get<std::string>()];const std::string item=trade.at("item"),owner=trade.at("owner");
     const double count=trade.at("quantity"),mass=count*trade.at("unitTonnes").get<double>();const bool buy=trade.at("side")=="Buy";
     const bool hullTrade=trade.contains("hullId");

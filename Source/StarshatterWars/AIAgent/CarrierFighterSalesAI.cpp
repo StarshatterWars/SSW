@@ -228,7 +228,13 @@ bool CarrierFighterSalesAI::Prepare(FS_PlayerGameInfo& P,Ship& Base,FName System
         TArray<FGuid> Physical;bool FleetDesign=false;
         if(UseFleet)for(const auto& Pair:Story->GetPersistentFleet().Hulls)
             if(Pair.Value.Design==O.Fighter && Pair.Value.Faction==Base.GetIFF() && RosterSquadron(O,Pair.Value.Assignment))
-            {FleetDesign=true;if(!Pair.Value.bDestroyed && !Pair.Value.bTransferred)Physical.Add(Pair.Key);}
+            {
+                FleetDesign=true;
+                const auto* Record=P.Economy.SerializedHulls.Find(Pair.Key);
+                if((Record&&Record->Inventory==Key&&Record->ReservedBy.IsValid())||
+                    (!Pair.Value.bDestroyed&&!Pair.Value.bTransferred&&!(Record&&Record->SoldReceipt.IsValid())))
+                    Physical.Add(Pair.Key);
+            }
         if(auto* Existing=P.Economy.Inventories.Find(Key))
         {
             if(Existing->System!=System){Existing->System=System;Changed=true;}
@@ -272,7 +278,8 @@ bool CarrierFighterSalesAI::Prepare(FS_PlayerGameInfo& P,Ship& Base,FName System
         TSet<FString> SoldSlots;
         for(const auto& Pair:P.Economy.SerializedHulls)
         {
-            const auto& Record=Pair.Value;if(Record.Inventory!=StockKey || !Record.SoldReceipt.IsValid() || Record.Squadron.IsEmpty())continue;
+            const auto& Record=Pair.Value;
+            if(Record.Inventory!=StockKey || (!Record.SoldReceipt.IsValid()&&!Record.ReservedBy.IsValid()) || Record.Squadron.IsEmpty())continue;
             SoldSlots.Add(Record.Squadron.ToUpper()+TEXT("/")+FString::FromInt(Record.Slot));
             for(int32 S=0;S<H->NumSquadrons();++S)if(Record.Squadron.Equals(UTF8_TO_TCHAR(H->SquadronName(S).data()),ESearchCase::IgnoreCase) && Record.Slot>=0 && Record.Slot<H->SquadronSize(S))H->TransferStoredReserve(S,Record.Slot);
         }

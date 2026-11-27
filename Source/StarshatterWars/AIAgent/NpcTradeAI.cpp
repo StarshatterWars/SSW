@@ -2,6 +2,8 @@
 #include "GameStructs.h"
 #include "TransactionAI.h"
 #include "SimDataEvents.h"
+#include "SerializedHullStockAI.h"
+#include "Engine/DataTable.h"
 namespace NpcTradeAI
 {
 FName Escrow(FGuid Id){return FName(*(TEXT("Player trade escrow/")+Id.ToString(EGuidFormats::Digits)));}
@@ -120,8 +122,17 @@ bool StageHull(FS_PlayerGameInfo& PilotInfo,const FNpcTradeReceipt& Trade,TFunct
     auto Before=PilotInfo;
     {
         FSilence Quiet;
-        if (Trade.bBuying && !FEconomyLedger::Pay(State,Trade.Owner,Escrow(Trade.Id),Trade.TotalCredits,FGuid::NewGuid(),TEXT("Pending hull purchase")))
-            return false;
+        if(Trade.bBuying)
+        {
+            if(Trade.Market.ToString().StartsWith(TEXT("Fleet/")) &&
+                !SerializedHullStockAI::Reserve(State,Id,Trade.Id,Trade.Market,Trade.HullPayload.Design))
+                return Fail(Reason,TEXT("The squadron hull is no longer available."));
+            if(!FEconomyLedger::Pay(State,Trade.Owner,Escrow(Trade.Id),Trade.TotalCredits,FGuid::NewGuid(),TEXT("Pending hull purchase")))
+            {
+                PilotInfo=MoveTemp(Before);
+                return false;
+            }
+        }
         if (!Trade.bBuying) Existing->bSold=true;
         State.NpcTradeOutbox.Add(Trade.Id,Trade);
     }
@@ -148,6 +159,23 @@ bool ResolveHull(FS_PlayerGameInfo& PilotInfo,FGuid Receipt,bool Committed,TFunc
         FSilence Quiet;
         if(Trade->bBuying)
         {
+            if(Trade->Market.ToString().StartsWith(TEXT("Fleet/")))
+            {
+                auto* Reserve=State.SerializedHulls.Find(Id);
+                if(!Reserve||Reserve->ReservedBy!=Receipt)return Fail(Reason,TEXT("The squadron hull reservation is missing."));
+                if(Committed)
+                {
+                    const auto* Store=State.Inventories.Find(Trade->Market);
+                    const auto Item=DataTableUtils::MakeValidName(Trade->HullPayload.Design.ToString().ToLower()+TEXT(" assembled hull"));
+                    if(!Store||!FEconomyLedger::Withdraw(State,Store->Owner,Trade->Market,Item,1)||
+                        !SerializedHullStockAI::Deliver(State,Id,Receipt,Trade->HullPayload.Location))
+                    {
+                        PilotInfo=MoveTemp(Before);
+                        return Fail(Reason,TEXT("Squadron delivery is waiting for its saved reserve."));
+                    }
+                }
+                else Reserve->ReservedBy.Invalidate();
+            }
             if(Committed)
             {
                 Applied=TransactionAI::ReconcileExternalBalance(State,Escrow(Receipt),0,TEXT("Hull purchase settled"),Trade->Market,EWalletTransactionCategory::Shipyard,Receipt);
@@ -196,6 +224,18 @@ bool StageIndustry(FEconomyState& State,const FIndustryJob& Job,FName System,dou
             return Fail(Reason,TEXT("The industry output store has insufficient space."));
         if(Job.AuthorityCredits>0&&!FEconomyLedger::Pay(Work,Job.Owner,Escrow(Job.Id),Job.AuthorityCredits,FGuid::NewGuid(),TEXT("Pending industry installation")))
             return Fail(Reason,TEXT("Insufficient credits for materials and installation."));
+        if(Job.bPlayerSuppliesMaterials)
+        {
+            auto* Input=Work.Inventories.Find(Job.Input);
+            if(!Input||Input->Owner!=Job.Owner||!Input->bOperational||Job.Input==Job.Output)
+                return Fail(Reason,TEXT("The player input store is unavailable."));
+            for(const auto& Material:Job.Materials)
+            {
+                if(!FEconomyLedger::Withdraw(Work,Job.Owner,Job.Input,Material.Item,Material.Quantity))
+                    return Fail(Reason,TEXT("Player Input no longer has enough materials."));
+                Input->ReservedOutputTonnes+=Material.Quantity*Material.UnitTonnes;
+            }
+        }
         if(!Blueprint->bOriginal)Blueprint->RunsRemaining-=Job.Runs;
         Output->ReservedOutputTonnes+=Mass;
         Work.Jobs.Add(Job);
@@ -219,6 +259,20 @@ bool ResolveIndustry(FEconomyState& State,FGuid Id,bool Completed,TFunctionRef<b
         if(Output->ReservedOutputTonnes+UE_SMALL_NUMBER<Mass||Work.Wallets.FindRef(Escrow(Id))!=Job.AuthorityCredits)
             return Fail(Reason,TEXT("Industry escrow is incomplete."));
         Output->ReservedOutputTonnes=FMath::Max(0.0,Output->ReservedOutputTonnes-Mass);
+        if(Job.bPlayerSuppliesMaterials)
+        {
+            auto* Input=Work.Inventories.Find(Job.Input);
+            if(!Input||Input->Owner!=Job.Owner)return Fail(Reason,TEXT("The player input store is unavailable."));
+            double InputMass=0;
+            for(const auto& Material:Job.Materials)InputMass+=Material.Quantity*Material.UnitTonnes;
+            if(Input->ReservedOutputTonnes+UE_SMALL_NUMBER<InputMass)
+                return Fail(Reason,TEXT("The material return reservation is unavailable."));
+            Input->ReservedOutputTonnes=FMath::Max(0.0,Input->ReservedOutputTonnes-InputMass);
+            if(!Completed)
+                for(const auto& Material:Job.Materials)
+                    if(!FEconomyLedger::Deposit(Work,Job.Input,Material.Item,Material.Quantity,Material.UnitTonnes))
+                        return Fail(Reason,TEXT("The material refund is waiting for its original input store."));
+        }
         if(Completed)
         {
             for(const auto& Product:Job.Products)

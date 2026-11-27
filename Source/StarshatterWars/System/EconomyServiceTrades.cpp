@@ -7,6 +7,8 @@
 #include "StationServices.h"
 #include "Sim.h"
 #include "Ship.h"
+#include "Hangar.h"
+#include "CarrierFighterSalesAI.h"
 #include "Engine/GameInstance.h"
 #include "Misc/SecureHash.h"
 #include "Dom/JsonObject.h"
@@ -15,6 +17,19 @@ namespace
 {
 using FDone=TFunction<void(bool,const FText&,FGuid)>;
 using FSharedDone=TSharedRef<FDone>;
+bool IsSquadronSale(const FNpcTradeReceipt& Trade)
+{
+    return Trade.bBuying && Trade.Market.ToString().StartsWith(TEXT("Fleet/"));
+}
+bool UpdateSquadronSlot(Ship& Carrier,const FSerializedHullStock& Reserve,bool bRestore)
+{
+    auto* Bay=Carrier.GetHangar();
+    if(!Bay)return false;
+    for(int32 Squadron=0;Squadron<Bay->NumSquadrons();++Squadron)
+        if(Reserve.Squadron.Equals(UTF8_TO_TCHAR(Bay->SquadronName(Squadron).data()),ESearchCase::IgnoreCase))
+            return Bay->TransferStoredReserve(Squadron,Reserve.Slot,bRestore);
+    return false;
+}
 FString TradeProfileKey(UStarshatterPlayerSubsystem* P){return P?P->GetSlotName()+TEXT("/")+P->GetActiveSavedPlayerSlot()+FString::Printf(TEXT("/%d/%lld"),P->GetUserIndex(),P->GetPlayerInfo().CreateTime):FString();}
 void Finish(const FSharedDone& Done,bool Success,const FString& Text,FGuid Id={}){if(*Done){auto Callback=MoveTemp(*Done);Callback(Success,FText::FromString(Text),Id);}}
 TSharedRef<FJsonObject> Request(const FNpcTradeReceipt& T,const TCHAR* Action,const TCHAR* Suffix)
@@ -124,6 +139,12 @@ bool UEconomyServiceSubsystem::TradeHull(const FNativeOwnedCommand& In,TFunction
     Body->SetStringField(TEXT("design"),Trade.HullPayload.Design.ToString());
     Body->SetStringField(TEXT("side"),Trade.bBuying?TEXT("Buy"):TEXT("Sell"));
     Body->SetNumberField(TEXT("expectedTotal"),double(Trade.TotalCredits));
+    if(IsSquadronSale(Trade))
+    {
+        Body->SetStringField(TEXT("carrierId"),StationId.ToString(EGuidFormats::Digits).ToLower());
+        Body->SetStringField(TEXT("market"),TEXT("Fleet/")+StationId.ToString(EGuidFormats::Digits).ToLower()+TEXT("/Squadron Sales/")+Trade.HullPayload.Design.ToString());
+        Body->SetBoolField(TEXT("trainingPilot"),CarrierFighterSalesAI::IsTrainingPilot(Players->GetPlayerInfo()));
+    }
     if(!Trade.bBuying)
     {
         Body->SetNumberField(TEXT("condition"),Trade.HullPayload.bHasCondition?Trade.HullPayload.HullCondition:1.f);
@@ -142,8 +163,8 @@ bool UEconomyServiceSubsystem::TradeHull(const FNativeOwnedCommand& In,TFunction
         FString World,Serial;
         FText Why;
         auto* ActiveSimulation=Sim::GetSim();
-        const auto* ActiveCraft=ActiveSimulation?ActiveSimulation->GetPlayerShip():nullptr;
-        const auto* ActiveStation=ActiveCraft?ActiveCraft->GetCarrier():nullptr;
+        auto* ActiveCraft=ActiveSimulation?ActiveSimulation->GetPlayerShip():nullptr;
+        auto* ActiveStation=ActiveCraft?ActiveCraft->GetCarrier():nullptr;
         const bool SameDock=ActiveCraft&&ActiveStation&&FStationServices::IsDocked()&&
             ActiveCraft->GetHullId()==CraftId&&ActiveStation->GetHullId()==StationId&&
             StationName.Equals(UTF8_TO_TCHAR(ActiveStation->GetName()),ESearchCase::IgnoreCase);
@@ -152,8 +173,19 @@ bool UEconomyServiceSubsystem::TradeHull(const FNativeOwnedCommand& In,TFunction
             Reply->TryGetStringField(TEXT("worldId"),World)&&World==Trade.WorldId&&
             Reply->TryGetStringField(TEXT("hullId"),Serial)&&Serial.Equals(Trade.HullPayload.HullId.ToString(EGuidFormats::Digits),ESearchCase::IgnoreCase)&&
             Credits(Reply,TEXT("totalCredits"),Total)&&Total==Trade.TotalCredits&&Credits(Reply,TEXT("baseCredits"),Trade.BaseCredits)&&
-            Credits(Reply,TEXT("taxCredits"),Trade.TaxCredits)&&(Trade.bBuying||Check(Why));
-        if(!bPrepared||!NpcTradeAI::StageHull(Current->GetMutablePlayerInfo(),Trade,[Current](){return Current->SaveActivePlayerProgress();},Why))
+            Credits(Reply,TEXT("taxCredits"),Trade.TaxCredits)&&((Trade.bBuying&&!IsSquadronSale(Trade))||Check(Why));
+        const auto Persist=[Current,ActiveStation,&Trade]()
+        {
+            if(!IsSquadronSale(Trade))return Current->SaveActivePlayerProgress();
+            const auto* SavedReserve=Current->GetEconomy().SerializedHulls.Find(Trade.HullPayload.HullId);
+            if(!SavedReserve||!ActiveStation)return false;
+            const auto Reserve=*SavedReserve;
+            if(!UpdateSquadronSlot(*ActiveStation,Reserve,false))return false;
+            if(Current->SaveActivePlayerProgress())return true;
+            UpdateSquadronSlot(*ActiveStation,Reserve,true);
+            return false;
+        };
+        if(!bPrepared||!NpcTradeAI::StageHull(Current->GetMutablePlayerInfo(),Trade,Persist,Why))
         {
             Self->bTradePending=false;
             if(Ok){FString Ignored;Self->Command(Request(Trade,TEXT("cancel_external_trade"),TEXT("/cancel")),{},Ignored);}
@@ -188,6 +220,15 @@ void UEconomyServiceSubsystem::ApplyTradeReply(const FNpcTradeReceipt& T,const F
         : NpcTradeAI::Resolve(Players->GetEconomy(),T.Id,Committed,Persist,Why);
     if(!Applied)
     {Finish(Done,false,Why.ToString());return;}
+    if(!Committed&&IsSquadronSale(T))
+    {
+        auto* Simulation=Sim::GetSim();
+        auto* Craft=Simulation?Simulation->GetPlayerShip():nullptr;
+        auto* Carrier=Craft?Craft->GetCarrier():nullptr;
+        const auto* Reserve=Players->GetEconomy().SerializedHulls.Find(T.HullPayload.HullId);
+        if(Carrier&&Reserve&&Reserve->Inventory.ToString().StartsWith(TEXT("Fleet/")+Carrier->GetHullId().ToString(EGuidFormats::Digits)+TEXT("/")))
+            UpdateSquadronSlot(*Carrier,*Reserve,true);
+    }
     if (auto* Simulation=Sim::GetSim())
         if (auto* Craft=Simulation->GetPlayerShip(); Craft && Craft->GetCargoInventoryKey()==T.Inventory)
             Craft->ApplyCargoInventoryToManifest();
@@ -304,6 +345,18 @@ void UEconomyServiceSubsystem::RecoverIndustry()
         Request->SetStringField(TEXT("recipe"),Job.Recipe.ToString());
         Request->SetNumberField(TEXT("runs"),Job.Runs);
         Request->SetNumberField(TEXT("expectedTotal"),double(Job.AuthorityCredits));
+        if(Job.bPlayerSuppliesMaterials)
+        {
+            TArray<TSharedPtr<FJsonValue>> Materials;
+            for(const auto& Material:Job.Materials)
+            {
+                auto Line=MakeShared<FJsonObject>();
+                Line->SetStringField(TEXT("item"),Material.Item.ToString());
+                Line->SetNumberField(TEXT("quantity"),Material.Quantity);
+                Materials.Add(MakeShared<FJsonValueObject>(Line));
+            }
+            Request->SetArrayField(TEXT("playerMaterials"),MoveTemp(Materials));
+        }
     }
     else
     {

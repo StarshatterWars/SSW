@@ -120,6 +120,7 @@ struct FIndustryJob
     UPROPERTY(SaveGame) FString AuthorityJobId;
     UPROPERTY(SaveGame) FString AuthorityFacility;
     UPROPERTY(SaveGame) int64 AuthorityCredits = 0;
+    UPROPERTY(SaveGame) bool bPlayerSuppliesMaterials = false;
     UPROPERTY(SaveGame) EIndustryJobState State = EIndustryJobState::Queued;
 };
 UENUM()

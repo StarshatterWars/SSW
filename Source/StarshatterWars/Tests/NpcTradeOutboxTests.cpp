@@ -3,6 +3,9 @@
 #include "NpcTradeAI.h"
 #include "PlayerSaveGame.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/DataTable.h"
+#include "EconomyOwnership.h"
+#include "EconomyRuntime.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNpcTradeOutboxTest,"Starshatter.Economy.Trades.PlayerEscrowRestartAndRetries",EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
 bool FNpcTradeOutboxTest::RunTest(const FString&)
 {
@@ -85,6 +88,39 @@ bool FNpcOwnedCommerceOutboxTest::RunTest(const FString&)
     TestTrue(TEXT("Duplicate receipt is idempotent"),NpcTradeAI::ResolveIndustry(State,Job.Id,true,[]{return true;},Why));
     TestEqual(TEXT("Finished stock only deposited once"),FEconomyLedger::Quantity(State,Job.Output,Product.Item),2.0);
     TestEqual(TEXT("One installation debit"),State.Wallets.FindRef(Owner),3900LL);
+    Job.Id=FGuid::NewGuid();
+    Job.Runs=1;
+    Job.bPlayerSuppliesMaterials=true;
+    Job.Input=TEXT("Janek/Player Input");
+    FCommodityAmount Material;
+    Material.Item=TEXT("Ore");Material.Quantity=3;Material.UnitTonnes=1;
+    Job.Materials.Add(Material);
+    FEconomyLedger::CreateInventory(State,Job.Input,Owner,TEXT("Janus"),20);
+    FEconomyLedger::Deposit(State,Job.Input,Material.Item,3,1);
+    TestFalse(TEXT("Failed installation save keeps materials available"),NpcTradeAI::StageIndustry(State,Job,TEXT("Janus"),20,[]{return false;},Why));
+    TestEqual(TEXT("Materials still in input"),FEconomyLedger::Quantity(State,Job.Input,Material.Item),3.0);
+    if(!TestTrue(TEXT("Player input moves into escrow"),NpcTradeAI::StageIndustry(State,Job,TEXT("Janus"),20,[]{return true;},Why)))return false;
+    TestEqual(TEXT("Escrow stock cannot be spent again"),FEconomyLedger::Quantity(State,Job.Input,Material.Item),0.0);
+    auto Restarted=State;
+    TestTrue(TEXT("Cancellation restores player materials after reload"),NpcTradeAI::ResolveIndustry(Restarted,Job.Id,false,[]{return true;},Why));
+    TestTrue(TEXT("Repeated cancellation is safe"),NpcTradeAI::ResolveIndustry(Restarted,Job.Id,false,[]{return true;},Why));
+    TestEqual(TEXT("One material refund"),FEconomyLedger::Quantity(Restarted,Job.Input,Material.Item),3.0);
+    TestEqual(TEXT("One installation refund"),Restarted.Wallets.FindRef(Owner),3900LL);
+    Hull.Id=FGuid::NewGuid();Hull.bBuying=true;Hull.Market=TEXT("Fleet/TestCarrier/Squadron Sales/Falcon");
+    Hull.HullPayload.HullId=FGuid::NewGuid();Hull.HullPayload.Location=TEXT("Carrier / Orion");
+    FSerializedHullStock Reserve;
+    Reserve.HullId=Hull.HullPayload.HullId;Reserve.Inventory=Hull.Market;Reserve.Design=Hull.HullPayload.Design;
+    Reserve.Squadron=TEXT("Stallions");Reserve.Slot=2;
+    PilotInfo.Economy.SerializedHulls.Add(Reserve.HullId,Reserve);
+    FEconomyLedger::CreateInventory(State,Hull.Market,FEconomyRuntime::IndustryOwner(),TEXT("Janus"),10);
+    FEconomyLedger::Deposit(State,Hull.Market,DataTableUtils::MakeValidName(TEXT("falcon assembled hull")),1,1);
+    if(!TestTrue(TEXT("Save exact squadron serial in escrow"),NpcTradeAI::StageHull(PilotInfo,Hull,[]{return true;},Why)))return false;
+    auto ReconnectedPilot=PilotInfo;
+    SSWEconomyOwnership::ApplyNpcProjection(ReconnectedPilot.Economy,FEconomyState{});
+    TestTrue(TEXT("Reconnect grants the bought carrier fighter"),NpcTradeAI::ResolveHull(ReconnectedPilot,Hull.Id,true,[]{return true;},Why));
+    TestTrue(TEXT("Repeated carrier receipt is safe"),NpcTradeAI::ResolveHull(ReconnectedPilot,Hull.Id,true,[]{return true;},Why));
+    TestEqual(TEXT("Carrier purchase retains its exact serial"),ReconnectedPilot.Economy.HullPurchaseReceipts.FindRef(Hull.Id),Reserve.HullId);
+    TestEqual(TEXT("Pilot paid once for the squadron fighter"),ReconnectedPilot.Economy.Wallets.FindRef(Owner),2800LL);
     return true;
 }
 

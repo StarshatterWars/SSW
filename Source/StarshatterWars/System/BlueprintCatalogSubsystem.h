@@ -24,6 +24,7 @@ struct FPlayerIndustryQuote
     double NominalDuration = 0;
     double Duration = 0;
     int64 InstallationFee = 0;
+    bool bPlayerSuppliesMaterials = false;
     FName ServiceProfile;
 };
 UCLASS()

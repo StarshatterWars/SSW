@@ -121,6 +121,22 @@ int main(int argc,char** argv){try{
     const auto bought=commerceRestart.execute(buyCommand);
     check(bought["state"]=="Committed"&&commerceRestart.execute(buyCommand)==bought&&commerceRestart.state()["hullStock"].empty(),
         "Reconnected purchase delivers the same serial once");
+    const std::string carrier="ca000000000000000000000000000001";
+    const auto carrierPrice=std::min(catalog.hull_prices.at("Stormhawk"),catalog.carrier_training_prices.at("Stormhawk"));
+    const ssw::json carrierPurchase={{"action","prepare_hull_trade"},{"id","carrier-prep"},{"tradeId","carrier-hull"},
+        {"actor","Pilot/Fixture"},{"hullId","ca000000000000000000000000000002"},{"design","Stormhawk"},{"side","Buy"},
+        {"market","Fleet/"+carrier+"/Squadron Sales/Stormhawk"},{"carrierId",carrier},{"trainingPilot",true},{"expectedTotal",carrierPrice}};
+    check(commerceRestart.execute(carrierPurchase)["state"]=="Prepared","Carrier serial reserved at the authored training price");
+    commerceRestart.checkpoint(commerceCheckpoint);
+    ssw::World carrierRestart(catalog);
+    check(carrierRestart.load_checkpoint(commerceCheckpoint),"Carrier reservation survives reconnect");
+    const auto carrierSettlement=settleHull("carrier-settle","carrier-hull");
+    const auto delivered=carrierRestart.execute(carrierSettlement);
+    check(delivered["state"]=="Committed"&&carrierRestart.execute(carrierSettlement)==delivered&&
+        carrierRestart.state()["wallets"]["NPC/Carrier/"+carrier]==delivered["baseCredits"],"Carrier is paid once across retries");
+    auto repeatCarrier=carrierPurchase;repeatCarrier["id"]="carrier-other";repeatCarrier["tradeId"]="carrier-repeat";
+    blocked=false;try{carrierRestart.execute(repeatCarrier);}catch(const std::exception&){blocked=true;}
+    check(blocked,"Settled carrier serial cannot be bought again");
     for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(commerceCheckpoint.string()+suffix));
     const auto shop=std::find_if(catalog.facilities.begin(),catalog.facilities.end(),[&](const auto& row){
         const auto& f=row.second;const auto& r=catalog.recipes.at(f.recipe);
@@ -166,6 +182,34 @@ int main(int argc,char** argv){try{
         "Completed player output has one durable receipt");
     check(factoryRestart.state()["inventories"][outputHold]["stock"][recipe.outputs.front().item]==npcUnits,
         "Player output is not credited to NPC stock");
+    auto suppliedRequest=jobRequest;
+    suppliedRequest["id"]="pilot-supplied-1";
+    suppliedRequest["playerEscrowId"]="pilot-supplied-1";
+    suppliedRequest["expectedTotal"]=worksite.installation_fee+worksite.per_run_fee;
+    suppliedRequest["playerMaterials"]=ssw::json::array();
+    auto suppliedSeed=factoryRestart.state();
+    for(const auto& material:recipe.inputs) {
+        const auto scaled=material.quantity*worksite.player_material_multiplier;
+        suppliedRequest["playerMaterials"].push_back({{"item",material.item},{"quantity",catalog.goods.at(material.item).whole?std::ceil(scaled):scaled}});
+        suppliedSeed["inventories"][source]["stock"][material.item]=0;
+    }
+    ssw::World supplied(catalog);
+    supplied.restore(std::move(suppliedSeed));
+    auto badMaterials=suppliedRequest;
+    badMaterials["id"]="pilot-supplied-invalid";
+    badMaterials["playerEscrowId"]="pilot-supplied-invalid";
+    badMaterials["playerMaterials"][0]["quantity"]=0;
+    check(supplied.execute(badMaterials)["state"]=="Rejected","Server validates the exact player material quantities");
+    const auto suppliedAccepted=supplied.execute(suppliedRequest);
+    supplied.checkpoint(factoryCheckpoint);
+    ssw::World suppliedRestart(catalog);
+    check(suppliedRestart.load_checkpoint(factoryCheckpoint)&&suppliedAccepted["state"]=="Queued"&&
+        suppliedRestart.execute(suppliedRequest)==suppliedAccepted,"Player-supplied installation is idempotent across restart");
+    auto suppliedStatus=jobStatus;
+    suppliedStatus["jobId"]=suppliedAccepted.at("jobId");
+    suppliedRestart.advance(60);
+    suppliedRestart.advance(recipe.seconds*worksite.player_time_multiplier+1);
+    check(suppliedRestart.execute(suppliedStatus)["state"]=="Completed","Player-supplied job completes without facility material stock");
     for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(factoryCheckpoint.string()+suffix));
     const auto final=recovered.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
     check(final.at("traffic").at("journeys").size()>0,"Server publishes transport view data");

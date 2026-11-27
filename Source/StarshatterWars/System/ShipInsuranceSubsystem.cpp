@@ -775,6 +775,8 @@ bool UShipInsuranceSubsystem::CanPurchaseHull(FName Design,FText& Reason,FGuid O
 }
 bool UShipInsuranceSubsystem::PurchaseHull(FName Design,FText& Reason,FGuid OfferedHullId)
 {
+    if(SSWEconomyAuthority::RequiresService())
+    {Reason=INVTEXT("Submit this purchase through the economy server.");return false;}
     if(!CanPurchaseHull(Design,Reason,OfferedHullId))return false;
     auto* P=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();const auto* Hull=ShipDesignRegistry::Find(Design);const auto Before=P->GetPlayerInfo();
     auto& Pilot=P->GetMutablePlayerInfo();auto* Craft=Sim::GetSim()->GetPlayerShip();auto* Base=Craft->GetCarrier();
@@ -989,7 +991,7 @@ bool UShipInsuranceSubsystem::RequestOwnedAction(const FOwnedActionSelection& Se
         return W.Action==EOwnedCommand::Repair && FStationServices::FullRepairCost()==C.Cost && C.Cost>0 && Service->GetBalance()>=C.Cost;
     };
     if (auto* Economy=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>(); Economy&&Economy->RequiresExternal()&&
-        (W.Action==EOwnedCommand::Sell||(W.Action==EOwnedCommand::Purchase&&ReserveSquadron==INDEX_NONE)))
+        (W.Action==EOwnedCommand::Sell||W.Action==EOwnedCommand::Purchase))
         return Economy->TradeHull(C,TFunction<bool(FText&)>(Validate),MoveTemp(Completed),Why);
     if(Loss)bLossPending=true;
     const bool Queued=Domain->QueueOwnedCommand(MoveTemp(C),Loss?INVTEXT("INSURANCE LOSS SETTLEMENT"):INVTEXT("HANGAR / EQUIPMENT TRANSACTION"),TFunction<bool(FText&)>(Validate),

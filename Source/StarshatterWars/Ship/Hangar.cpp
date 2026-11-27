@@ -1110,8 +1110,9 @@ void Hangar::RefreshCampaignFleet()
   const FString Key=FString(UTF8_TO_TCHAR(Slot.squadron.data())).ToUpper()+TEXT("/")+FString(UTF8_TO_TCHAR(Slot.design->name)).ToUpper()+TEXT("/")+FString::FromInt(Index);
   if(Ambiguous.Contains(Key))continue;const auto* Found=Slots.Find(Key);if(!Found)continue;const auto& Hull=**Found;
   Slot.fleet_hull=Hull.HullId;if(Slot.ship)continue;
-  if(Hull.bTransferred)Slot.state=TRANSFERRED;
-  else if(Hull.bDestroyed)Slot.state=UNAVAIL;
+  const auto* Stock=Simulation->ReadEconomy().SerializedHulls.Find(Hull.HullId);
+  if(Hull.bDestroyed)Slot.state=UNAVAIL;
+  else if(Hull.bTransferred||(Stock&&(Stock->ReservedBy.IsValid()||Stock->SoldReceipt.IsValid())))Slot.state=TRANSFERRED;
   else if(!FCampaignFleet::CanMove(Hull)){Slot.state=MAINT;Slot.time=0;}
   else if(Slot.state==UNAVAIL || Slot.state==TRANSFERRED)Slot.state=STORAGE;
  }

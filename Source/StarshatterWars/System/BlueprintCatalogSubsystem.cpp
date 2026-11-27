@@ -243,6 +243,15 @@ bool UBlueprintCatalogSubsystem::CanBeginPlayerJob(const FSSWProductionFacility&
         if(!Definition->Unit.Equals(TEXT("t"),ESearchCase::CaseSensitive))Material.Quantity=FMath::CeilToDouble(Material.Quantity);
         Cost+=Material.Quantity*double(Definition->Value);
     }
+    const auto* Input=State.Inventories.Find(Quote.Input);
+    if(Input && Input->Owner==FEconomyLedger::Pilot() && Input->bOperational &&
+        !Quote.Materials.ContainsByPredicate([&](const auto& Material)
+        {return FEconomyLedger::Available(State,Quote.Input,Material.Item)+UE_SMALL_NUMBER<Material.Quantity;}))
+    {
+        Quote.bPlayerSuppliesMaterials=true;
+        Reason=INVTEXT("This batch uses your Player Input stock. The quote covers installation.");
+        return true;
+    }
     if(!FMath::IsFinite(Cost)||Cost>=9.e15||FMath::CeilToInt64(Cost)>State.Wallets.FindRef(FEconomyLedger::Pilot()))
     {Reason=INVTEXT("Insufficient credits for NPC materials and installation.");return false;}
     Quote.InstallationFee=FMath::CeilToInt64(Cost);
@@ -308,6 +317,7 @@ bool UBlueprintCatalogSubsystem::RequestBeginPlayerJob(const FSSWProductionFacil
         Job.Facility=C.Facility;Job.Output=Quote.Output;Job.Input=Quote.Input;Job.Runs=Runs;Job.Activity=C.Activity;
         Job.Duration=Job.Remaining=Quote.Duration;Job.Materials=Quote.Materials;Job.Products=Quote.Products;
         Job.AuthorityCredits=Quote.InstallationFee;
+        Job.bPlayerSuppliesMaterials=Quote.bPlayerSuppliesMaterials;
         for(const auto& Pair:SSWProductionCatalog::Facilities())
             if(Pair.Value.Facility==Site.Facility&&Pair.Value.System==Site.System){Job.AuthorityFacility=Pair.Key.ToString();break;}
         return Service->InstallIndustry(MoveTemp(Job),C.System,C.Capacity,MoveTemp(Completed),Reason);
