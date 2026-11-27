@@ -15,6 +15,7 @@ struct FGalaxyTrafficJourney
     UPROPERTY(SaveGame) FName Destination;
     UPROPERTY(SaveGame) FName CurrentSector;
     UPROPERTY(SaveGame) TArray<FName> Route;
+    UPROPERTY(SaveGame) TArray<FName> ServerRoute;
     UPROPERTY(SaveGame) int32 RouteIndex=0;
     UPROPERTY(SaveGame) EGalaxyTrafficPhase Phase=EGalaxyTrafficPhase::Waiting;
     UPROPERTY(SaveGame) FName SourceInventory;
