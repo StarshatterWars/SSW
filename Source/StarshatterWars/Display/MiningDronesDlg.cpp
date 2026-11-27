@@ -50,12 +50,12 @@ public:
         const EShipSystemIcon Icons[]={EShipSystemIcon::Play,EShipSystemIcon::Mineral,EShipSystemIcon::Abort,EShipSystemIcon::Navigation,EShipSystemIcon::Station,EShipSystemIcon::Refresh};
         const FText Tips[]={INVTEXT("Launch selected drone; control bandwidth applies"),INVTEXT("Mine the selected assayed asteroid within control range"),INVTEXT("Stop mining and hold position"),INVTEXT("Return to owner and unload ore"),INVTEXT("Dock within 30 m; ore stays aboard if your hold is full"),INVTEXT("Repeat mining the selected deposit: return, unload, then resume until depleted or your hold is full")};
         for(int32 Action=0;Action<6;++Action)
-            Actions->AddSlot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTipText(Tips[Action])
+            Actions->AddSlot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Tips[Action]))
                 .IsEnabled_Lambda([this](){return Service.IsValid() && Service->HasBay();}).OnClicked_Lambda([this,Action](){Run(Action);return FReply::Handled();})
                 [SNew(SShipSystemIcon).Icon(Icons[Action])]];
         Actions->AddSlot().AutoWidth().Padding(0,0,8,0)
-            [SNew(SButton).ToolTipText_Lambda([this]()
-                { FText Reason; if (Service.IsValid()) Service->CanLoadSpare(Reason); return Reason; })
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([this]()
+                { FText Reason; if (Service.IsValid()) Service->CanLoadSpare(Reason); return Reason; })))
                 .IsEnabled_Lambda([this]() { FText Reason; return Service.IsValid() && Service->CanLoadSpare(Reason); })
                 .OnClicked_Lambda([this]() { if (Service.IsValid()) Service->LoadSpare(Feedback); Refresh(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Replace)]];

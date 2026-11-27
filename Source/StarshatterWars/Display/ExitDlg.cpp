@@ -258,7 +258,7 @@ void UExitDlg::BuildModernExitScreen()
                 Style->ApplyMenuButtonStyle(OutButton);
         }
         MissionUIStyle::ApplyActionButtonStyle(OutButton, bCancel ? TEXT("Blue") : TEXT("Red"));
-        OutButton->SetToolTipText(FText::FromString(Label));
+        MissionUIStyle::SetToolTip(OutButton, FText::FromString(Label));
         SizeWrapper->SetContent(OutButton);
         Footer->AddChildToHorizontalBox(SizeWrapper)->SetPadding(FMargin(7.f, 0.f, 0.f, 0.f));
     };

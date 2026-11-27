@@ -41,7 +41,7 @@ public:
         auto AddAction = [&](const FText& Label, const FText& Tip, TFunction<void()> Action)
         {
             Actions->AddSlot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(Tip).OnClicked_Lambda([this,Action]() { PageIndex=0; Action(); return FReply::Handled(); })
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Tip)).OnClicked_Lambda([this,Action]() { PageIndex=0; Action(); return FReply::Handled(); })
                 [SNew(STextBlock).Text(Label).Font(MissionUIStyle::GetRowFont(12))]];
         };
         AddAction(INVTEXT("JOURNAL"), INVTEXT("All personal credit movements, including purchases, fees, escrow and payouts."),
@@ -61,7 +61,7 @@ public:
         const TCHAR* Captions[] = { TEXT("DATE (GMT)"), TEXT("TYPE / ITEM"), TEXT("COUNTERPARTY"), TEXT("QUANTITY"), TEXT("UNIT PRICE"), TEXT("AMOUNT (CR)"), TEXT("BALANCE (CR)") };
         for (int32 Index=0; Index<7; ++Index)
             Headers->AddSlot().FillWidth(Index<3 ? 1.4f : 1.f).Padding(2)
-            [SNew(SButton).ToolTipText(INVTEXT("Sort this column; click again to reverse."))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Sort this column; click again to reverse.")))
                 .OnClicked_Lambda([this,Index]() { if (SortColumn==Index) bDescending=!bDescending; else { SortColumn=Index; bDescending=Index==0; } Refresh(); return FReply::Handled(); })
                 [SNew(STextBlock).Text(FText::FromString(Captions[Index])).Font(MissionUIStyle::GetRowFont(11))]];
         SAssignNew(Rows,SVerticalBox);
@@ -69,7 +69,7 @@ public:
         const auto AddService=[&](EShipSystemIcon Icon,const FText& Tip,FSimpleDelegate Action)
         {
             Services->AddSlot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(Tip).IsEnabled(Action.IsBound())
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Tip)).IsEnabled(Action.IsBound())
                 .OnClicked_Lambda([Action]() { Action.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(Icon)]];
         };
@@ -130,7 +130,7 @@ public:
             + SVerticalBox::Slot().AutoHeight().Padding(10,6)
             [SNew(SHorizontalBox)
                 + SHorizontalBox::Slot().AutoWidth()
-                [SNew(SButton).ToolTipText(INVTEXT("Previous page"))
+                [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Previous page")))
                     .IsEnabled_Lambda([this]() { return PageIndex>0; })
                     .OnClicked_Lambda([this]() { --PageIndex; Refresh(); return FReply::Handled(); })
                     [SNew(STextBlock).Text(INVTEXT("‹")).Font(MissionUIStyle::GetRowFont(15))]]
@@ -138,7 +138,7 @@ public:
                 [SNew(STextBlock).Justification(ETextJustify::Center).Font(MissionUIStyle::GetRowFont(11))
                     .Text_Lambda([this]() { return FText::FromString(FString::Printf(TEXT("PAGE %d / %d  •  %d MATCHING RECEIPTS"),PageIndex+1,PageCount,MatchCount)); })]
                 + SHorizontalBox::Slot().AutoWidth()
-                [SNew(SButton).ToolTipText(INVTEXT("Next page"))
+                [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Next page")))
                     .IsEnabled_Lambda([this]() { return PageIndex+1<PageCount; })
                     .OnClicked_Lambda([this]() { ++PageIndex; Refresh(); return FReply::Handled(); })
                     [SNew(STextBlock).Text(INVTEXT("›")).Font(MissionUIStyle::GetRowFont(15))]]]
@@ -259,7 +259,7 @@ private:
             for (int32 Index=0;Index<7;++Index)
                 Line->AddSlot().FillWidth(Index<3 ? 1.4f : 1.f).VAlign(VAlign_Center).Padding(6,3)
                 [SNew(STextBlock).Text(Cells[Index]).Font(MissionUIStyle::GetRowFont(11))
-                    .ToolTipText(Cells[Index]).Clipping(EWidgetClipping::ClipToBounds).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                    .ToolTip(MissionUIStyle::MakeToolTip(Cells[Index])).Clipping(EWidgetClipping::ClipToBounds).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
                     .ColorAndOpacity(Index==5 ? (DisplayAmount>=0 ? FLinearColor(.4f,.9f,.65f) : FLinearColor(1,.55f,.45f)) : FLinearColor(.85f,.93f,.97f))
                     .Justification(Index>=3 ? ETextJustify::Right : ETextJustify::Left)];
             Rows->AddSlot().AutoHeight().Padding(0,1)

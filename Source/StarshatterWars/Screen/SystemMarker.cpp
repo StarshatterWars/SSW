@@ -12,6 +12,7 @@
 */
 
 #include "SystemMarker.h"
+#include "MissionUIStyle.h"
 
 #include "Components/Border.h"
 #include "Components/Image.h"
@@ -73,7 +74,7 @@ void USystemMarker::Init(const FS_Galaxy& System, UTexture2D* InStarTexture)
     SystemName = System.Name;
     Tint = GetIffTint(System.Iff);
 
-    SetToolTipText(FText::FromString(System.Name));
+    MissionUIStyle::SetToolTip(this, FText::FromString(System.Name));
 
     const FLinearColor EmpireColor = GetEmpireColor(System.Empire);
 

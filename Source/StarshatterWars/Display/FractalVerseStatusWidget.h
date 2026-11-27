@@ -88,7 +88,7 @@ public:
         Instance=Args._GameInstance;
         ChildSlot[SAssignNew(Anchor,SMenuAnchor).Placement(MenuPlacement_BelowAnchor)
             .OnGetMenuContent_Lambda([this](){return SNew(SFractalVerseStatusPanel).GameInstance(Instance.Get());})
-            [SNew(SButton).ToolTipText(INVTEXT("Universe connection, players, ping and server status"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Universe connection, players, ping and server status")))
                 .ContentPadding(FMargin(12,6)).ButtonColorAndOpacity(MissionUIStyle::RowBG)
                 .OnClicked_Lambda([this](){Anchor->SetIsOpen(!Anchor->IsOpen());return FReply::Handled();})
                 [SAssignNew(Label,STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12))]]];

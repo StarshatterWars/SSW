@@ -719,9 +719,9 @@ void UMissionBriefingDlg::ApplyBriefingPresentation()
     StyleText(MissionTimeTargetLabelText, 16, BriefingAccentColor);
 
     if (MissionButton)
-        MissionButton->SetToolTipText(NSLOCTEXT("MissionBriefing", "AcceptTip", "Accept the mission using the current briefing and loadout."));
+        MissionUIStyle::SetToolTip(MissionButton, NSLOCTEXT("MissionBriefing", "AcceptTip", "Accept the mission using the current briefing and loadout."));
     if (ReturnButton)
-        ReturnButton->SetToolTipText(NSLOCTEXT("MissionBriefing", "CancelTip", "Return without launching the mission."));
+        MissionUIStyle::SetToolTip(ReturnButton, NSLOCTEXT("MissionBriefing", "CancelTip", "Return without launching the mission."));
 }
 
 
@@ -875,7 +875,7 @@ void UMissionBriefingDlg::BuildBriefingChrome()
         if (!Button) Button = WidgetTree->ConstructWidget<UButton>();
         Button->RemoveFromParent();
         Button->SetVisibility(ESlateVisibility::Visible);
-        Button->SetToolTipText(Tip);
+        MissionUIStyle::SetToolTip(Button, Tip);
         USizeBox* IconBox = WidgetTree->ConstructWidget<USizeBox>();
         IconBox->SetWidthOverride(40.f);
         IconBox->SetHeightOverride(40.f);
@@ -1050,7 +1050,7 @@ void UMissionBriefingDlg::BuildMenuButtons()
             // SetButtonText also changes MenuOption. Update only the visual label
             // here so the legacy SIT/PKG/NAV/WEP routing and selection still work.
             if (NewButton->Label) NewButton->Label->SetText(Label);
-            NewButton->SetToolTipText(Label);
+            MissionUIStyle::SetToolTip(NewButton, Label);
             NewButton->SelectedColor = FLinearColor(BriefingAccentColor.R * 0.25f,
                 BriefingAccentColor.G * 0.25f, BriefingAccentColor.B * 0.25f, 1.f);
             NewButton->HoveredColor = FLinearColor(0.12f, 0.19f, 0.26f, 1.f);
@@ -1928,7 +1928,7 @@ public:
                 SNew(SBox).WidthOverride(36).HeightOverride(36)
                 [SNew(SButton).ButtonStyle(&Buttons.Red).ContentPadding(0)
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
-                    .IsFocusable(false).ToolTipText(INVTEXT("Close panel"))
+                    .IsFocusable(false).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel")))
                     .OnClicked_Lambda([Close = Args._OnClose]() { Close.ExecuteIfBound(); return FReply::Handled(); })
                     [SNew(SPanelCloseIcon)]]
             ]]
@@ -2012,7 +2012,7 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
                 Scale = FMath::FInterpConstantTo(Scale, Target, Alpha, .3f);
                 return FSlateRenderTransform(Scale);
             })
-            .ToolTipText_Lambda([this, Label, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()
+            .ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([this, Label, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()
             {
                 if (Toggle == &UMissionBriefingDlg::ToggleMarketplace && !CanOpenMarketplace()) return INVTEXT("Marketplace (available when docked)");
                 if (Toggle == &UMissionBriefingDlg::ToggleStationServices)
@@ -2030,7 +2030,7 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
                 return bRequiresLaunch && !CanOpenCameraAndRadio()
                     ? FText::Format(INVTEXT("{0} (available after launch)"), FText::FromString(Label))
                     : FText::FromString(Label);
-            })
+            })))
             [
                 SAssignNew(Button, SButton).IsFocusable(false).ContentPadding(0).HAlign(HAlign_Center).VAlign(VAlign_Center)
                 .IsEnabled_Lambda([this, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()

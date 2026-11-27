@@ -1,5 +1,6 @@
 #pragma once
 #include "Styling/CoreStyle.h"
+#include "MissionUIStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Text/STextBlock.h"
@@ -17,8 +18,8 @@ struct FInMissionButtonStyle {
   if(Key==TEXT("CLOSE"))Icon=TEXT("Check");
   if(!Icon.IsEmpty()){
    if(!Icons.Contains(Icon)){const FString N=TEXT("T_")+Icon+TEXT("_256x256"),P=TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/")+N+TEXT(".")+N;auto Brush=MakeShared<FSlateBrush>();if(auto* T=LoadObject<UTexture2D>(nullptr,*P)){Textures.Emplace(T);Brush->SetResourceObject(T);Brush->DrawAs=ESlateBrushDrawType::Image;}Icons.Add(Icon,Brush);}
-   return SNew(SBox).WidthOverride(28).HeightOverride(28).ToolTipText(FText::FromString(Caption))[SNew(SImage).Image(Icons[Icon].Get()).ColorAndOpacity(FLinearColor::White)];
+   return SNew(SBox).WidthOverride(28).HeightOverride(28).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Caption)))[SNew(SImage).Image(Icons[Icon].Get()).ColorAndOpacity(FLinearColor::White)];
   }
-  return SNew(STextBlock).Text(FText::FromString(Caption)).ToolTipText(FText::FromString(Caption)).ColorAndOpacity(FLinearColor::White).Font(FCoreStyle::GetDefaultFontStyle("Bold",Size)).AutoWrapText(true);
+  return SNew(STextBlock).Text(FText::FromString(Caption)).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Caption))).ColorAndOpacity(FLinearColor::White).Font(FCoreStyle::GetDefaultFontStyle("Bold",Size)).AutoWrapText(true);
  }
 };

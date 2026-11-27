@@ -38,7 +38,7 @@ TSharedRef<SWidget> UObjectivesDlg::CreatePanelContent()
                 auto Controls=SNew(SHorizontalBox);
                 auto AddControl=[&](const TCHAR* Symbol,const TCHAR* Tip,void(UShipBriefingPreview::*Action)())
                 {
-                    Controls->AddSlot().AutoWidth().Padding(3,0)[SNew(SButton).ToolTipText(FText::FromString(Tip))
+                    Controls->AddSlot().AutoWidth().Padding(3,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Tip)))
                         .Text(FText::FromString(Symbol)).OnClicked_Lambda([Owner,Action](){if(Owner.IsValid() && Owner->Rehearsal)(Owner->Rehearsal.Get()->*Action)();return FReply::Handled();})];
                 };
                 AddControl(TEXT("|\u25C0"),TEXT("Rewind rehearsal"),&UShipBriefingPreview::RewindRehearsal);
@@ -68,9 +68,9 @@ TSharedRef<SWidget> UObjectivesDlg::CreatePanelContent()
     auto Pages=SNew(SWidgetSwitcher)+SWidgetSwitcher::Slot()[BriefingView]+SWidgetSwitcher::Slot()[PackageContent];
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[SNew(SHorizontalBox)
-            + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTipText(INVTEXT("Mission briefing, situation, objectives and current instructions"))
+            + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Mission briefing, situation, objectives and current instructions")))
                 .OnClicked_Lambda([Owner,Pages](){Pages->SetActiveWidgetIndex(0);if(Owner.IsValid() && Owner->Rehearsal)Owner->Rehearsal->SetPreviewActive(true);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Computer)]]
-            + SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Friendly mission package, selected flight route and known threats"))
+            + SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Friendly mission package, selected flight route and known threats")))
                 .OnClicked_Lambda([Owner,Pages](){if(Owner.IsValid() && Owner->PackagePanel)Owner->PackagePanel->RefreshFromMission();if(Owner.IsValid() && Owner->Rehearsal)Owner->Rehearsal->SetPreviewActive(false);Pages->SetActiveWidgetIndex(1);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::MissionPackage)]]]
         + SVerticalBox::Slot().FillHeight(1)[Pages];
 }

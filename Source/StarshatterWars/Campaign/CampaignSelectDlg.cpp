@@ -499,7 +499,7 @@ void UCampaignSelectDlg::RebuildCampaignDropdownOptions()
 
         const bool bUnlocked = IsCampaignUnlocked(CampaignIndexByOptionIndex[i]);
         RowButton->SetIsEnabled(bUnlocked);
-        RowButton->SetToolTipText(FText::FromString(bUnlocked ? FString() : FString::Printf(
+        MissionUIStyle::SetToolTip(RowButton, FText::FromString(bUnlocked ? FString() : FString::Printf(
             TEXT("Complete Campaign %d to unlock"), CampaignIndexByOptionIndex[i] - 1)));
 
         // Keep button visually transparent so the border drives the row color.
@@ -838,9 +838,9 @@ void UCampaignSelectDlg::UpdateCampaignButtons()
     MissionUIStyle::ApplyActionButtonStyle(CancelButton, TEXT("Red"));
     MissionUIStyle::ApplyActionButtonStyle(RestartButton, TEXT("Blue"));
     MissionUIStyle::ApplyActionButtonStyle(PlayButton, TEXT("Green"));
-    if (CancelButton) CancelButton->SetToolTipText(NSLOCTEXT("CampaignSelect","BackTip","Back to the main menu"));
-    if (RestartButton) RestartButton->SetToolTipText(NSLOCTEXT("CampaignSelect","RestartTip","Restart the selected campaign"));
-    if (PlayButton) PlayButton->SetToolTipText(bHasSave
+    if (CancelButton) MissionUIStyle::SetToolTip(CancelButton, NSLOCTEXT("CampaignSelect","BackTip","Back to the main menu"));
+    if (RestartButton) MissionUIStyle::SetToolTip(RestartButton, NSLOCTEXT("CampaignSelect","RestartTip","Restart the selected campaign"));
+    if (PlayButton) MissionUIStyle::SetToolTip(PlayButton, bHasSave
         ? NSLOCTEXT("CampaignSelect","ContinueTip","Continue the selected campaign")
         : NSLOCTEXT("CampaignSelect","StartTip","Start the selected campaign"));
     const bool bUnlocked = CampaignIndexByOptionIndex.IsValidIndex(Selected) &&
@@ -1284,7 +1284,7 @@ UWidget* UCampaignSelectDlg::CreateMenuButton(
     IconSize->SetWidthOverride(26.f); IconSize->SetHeightOverride(26.f); IconSize->SetContent(Icon);
     Contents->AddChildToHorizontalBox(IconSize)->SetVerticalAlignment(VAlign_Center);
     OutText->SetVisibility(ESlateVisibility::Collapsed);
-    OutButton->SetToolTipText(FText::FromString(Label));
+    MissionUIStyle::SetToolTip(OutButton, FText::FromString(Label));
     if (UButtonSlot* ButtonSlot = Cast<UButtonSlot>(OutButton->AddChild(Contents)))
     {
         ButtonSlot->SetHorizontalAlignment(HAlign_Center);

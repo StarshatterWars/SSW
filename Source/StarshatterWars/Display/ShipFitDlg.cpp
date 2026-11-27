@@ -82,7 +82,7 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
         [SNew(STextBlock).Text(FText::FromString(HullEntry->Name).ToUpper()).Font(MissionUIStyle::GetHeaderFont(18))]
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true)
-            .ToolTipText(INVTEXT("Nominal unmitigated damage at minimum range, before ammunition depletion. Sustained output assumes rated power requests. Actual output depends on aim, range, capacitor charge and power allocation. Values use SSW firing and reactor data."))
+            .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Nominal unmitigated damage at minimum range, before ammunition depletion. Sustained output assumes rated power requests. Actual output depends on aim, range, capacitor charge and power allocation. Values use SSW firing and reactor data.")))
             .Text_Lambda([]() { auto* Simulation = Sim::GetSim(); auto* Craft = Simulation ? Simulation->GetPlayerShip() : nullptr;
                 return Craft ? FFittingMetrics::Describe(*Craft) : FText::GetEmpty(); })]
         + SVerticalBox::Slot().FillHeight(1)
@@ -121,7 +121,7 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
             + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text_Lambda([Feedback]() { return *Feedback; })]
             + SHorizontalBox::Slot().AutoWidth()
             [
-                SNew(SButton).ToolTipText_Lambda([Weak, Selected, Grade, Id = Hull]()
+                SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Weak, Selected, Grade, Id = Hull]()
                 {
                     if (!Weak.IsValid()) return INVTEXT("Fitting services are unavailable.");
                     FText Reason;
@@ -135,7 +135,7 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
                     if (!Weak->ValidateFitting(Id, *Selected, *Grade, Reason))
                         return Reason.IsEmpty() ? INVTEXT("This component cannot be fitted in the selected slot.") : Reason;
                     return INVTEXT("Refit selected component. Shipyard service and reactor power budget verified; uses a component purchased in Ship Store; no second purchase charge.");
-                })
+                })))
                 .IsEnabled_Lambda([Weak, Selected, Grade, Id = Hull]()
                 {
                     if (!Weak.IsValid() || !Weak->CanRefitHull(Id)) return false;

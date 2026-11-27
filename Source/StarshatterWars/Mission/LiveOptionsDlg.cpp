@@ -235,7 +235,7 @@ TSharedRef<SWidget> ULiveOptionsDlg::RebuildWidget()
             return FMargin(X * Unit + 2, Y * Unit + 2, W * Unit - 4, H * Unit - 4);
         }))
         [
-            SNew(SBorder).Padding(FMargin(3, 2)).ToolTipText(Tooltip)
+            SNew(SBorder).Padding(FMargin(3, 2)).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
             .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
             .BorderBackgroundColor(Functions ? FLinearColor(.12f, .28f, .38f) : FLinearColor(.09f, .11f, .14f))
             [
@@ -282,7 +282,7 @@ TSharedRef<SWidget> ULiveOptionsDlg::RebuildWidget()
     [
         SNew(SKeyboardScrollBox).Orientation(Orient_Horizontal)
             .Clipping(EWidgetClipping::ClipToBounds)
-            .ToolTipText(INVTEXT("Drag to scroll the keyboard"))
+            .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Drag to scroll the keyboard")))
         + SScrollBox::Slot()
         [
             SNew(SBox)
@@ -367,7 +367,7 @@ TSharedRef<SWidget> ULiveOptionsDlg::RebuildWidget()
     const TArray<FText> Labels = {INVTEXT("Audio"), INVTEXT("Video and HUD"), INVTEXT("Keyboard and flight controls"), INVTEXT("Gameplay"), INVTEXT("Joystick")};
     for (int32 Index = 0; Index < Icons.Num(); ++Index)
         Tabs->AddSlot().AutoWidth().Padding(0,0,8,0)
-        [SNew(SButton).ContentPadding(FMargin(14,8)).ToolTipText(Labels[Index])
+        [SNew(SButton).ContentPadding(FMargin(14,8)).ToolTip(MissionUIStyle::MakeToolTip(Labels[Index]))
             .ButtonColorAndOpacity_Lambda([Pages,Index]() { return Pages->GetActiveWidgetIndex() == Index ? FLinearColor(.12f,.42f,.55f) : FLinearColor(.12f,.18f,.23f); })
             .OnClicked_Lambda([this,Pages,Index,StylePage]()
             {

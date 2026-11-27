@@ -16,6 +16,7 @@
 */
 
 #include "CmdMissionsDlg.h"
+#include "MissionUIStyle.h"
 
 #include "Components/Button.h"
 #include "Components/ButtonSlot.h"
@@ -957,7 +958,7 @@ void UCmdMissionsDlg::RefreshModernMissionRows()
         if (!Item) continue;
         UButton* Button = WidgetTree->ConstructWidget<UButton>();
         if (CampaignPtr && !CampaignPtr->IsMissionRankUnlocked(Item->MissionId))
-            Button->SetToolTipText(FText::FromString(CampaignPtr->MissionRankRequirement(Item->MissionId)));
+            MissionUIStyle::SetToolTip(Button, FText::FromString(CampaignPtr->MissionRankRequirement(Item->MissionId)));
         Button->SetBackgroundColor(FLinearColor(0.16f, 0.23f, 0.31f, 1.f));
         if (Item->MissionStatus == TEXT("Completed"))
         {

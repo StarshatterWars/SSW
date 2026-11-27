@@ -339,7 +339,7 @@ void UFirstTimeDlg::BuildModernDialog()
     auto* Actions=WidgetTree->ConstructWidget<UHorizontalBox>();
     auto Action=[&](TObjectPtr<UButton>& Button,const TCHAR* Color,const TCHAR* Icon,const TCHAR* Tooltip){
         auto* Box=WidgetTree->ConstructWidget<USizeBox>();Box->SetWidthOverride(72);Box->SetHeightOverride(48);
-        Button=WidgetTree->ConstructWidget<UButton>();MissionUIStyle::ApplyActionButtonStyle(Button,Color);Button->SetToolTipText(FText::FromString(Tooltip));
+        Button=WidgetTree->ConstructWidget<UButton>();MissionUIStyle::ApplyActionButtonStyle(Button,Color);MissionUIStyle::SetToolTip(Button, FText::FromString(Tooltip));
         auto* Image=WidgetTree->ConstructWidget<UImage>();
         if (auto* Texture=LoadObject<UTexture2D>(nullptr,Icon)) Image->SetBrushFromTexture(Texture,true);
         Image->SetColorAndOpacity(FLinearColor::White);

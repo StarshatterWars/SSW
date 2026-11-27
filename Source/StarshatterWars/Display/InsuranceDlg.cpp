@@ -68,7 +68,7 @@ TSharedRef<SWidget> UInsuranceDlg::RebuildWidget()
                     *Entry->Design.ToString(),Entry->Location.IsEmpty()?TEXT("LOCATION UNKNOWN"):*Entry->Location)).ToUpper()
                     : INVTEXT("HULL UNAVAILABLE");
             })
-            .ToolTipText(FText::FromString(FString::Printf(TEXT("HULL ID: %s"),*Hull.ToString())))]
+            .ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(FString::Printf(TEXT("HULL ID: %s"),*Hull.ToString()))))]
         + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
         [MissionUIStyle::MakeDataPane(SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true)
             .Text_Lambda([Weak,Id=Hull]()
@@ -110,7 +110,7 @@ TSharedRef<SWidget> UInsuranceDlg::RebuildWidget()
             ]
             + SHorizontalBox::Slot().AutoWidth()
             [
-                SNew(SButton).ToolTipText(INVTEXT("Buy insurance - docked service"))
+                SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Buy insurance - docked service")))
                 .IsEnabled_Lambda([Weak, Selected, Id = Hull]()
                 {
                     auto* Insurance = Weak.Get();

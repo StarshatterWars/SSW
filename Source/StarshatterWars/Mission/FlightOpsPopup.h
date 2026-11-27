@@ -1,5 +1,6 @@
 #pragma once
 #include "Widgets/SCompoundWidget.h"
+#include "MissionUIStyle.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Input/SButton.h"
@@ -194,8 +195,8 @@ private:
                     [SNew(STextBlock).ColorAndOpacity(FLinearColor::White).Clipping(EWidgetClipping::ClipToBounds)
                         .OverflowPolicy(ETextOverflowPolicy::Ellipsis).Text_Lambda([this](){return FText::FromString(LoadName.IsEmpty()?TEXT("LOADOUT: STORED"):TEXT("LOADOUT: ")+LoadName);})]]];
         Root->AddSlot().AutoHeight()[SNew(SHorizontalBox)
-            +SHorizontalBox::Slot().Padding(4)[SNew(SButton).ButtonStyle(&ControlStyle()).ToolTipText(INVTEXT("Apply the selected loadout and launch up to four fighters from one squadron.")).IsEnabled_Lambda([this](){return CanPrepare(true);}).OnClicked_Lambda([this](){return Prepare(true);})[Label(TEXT("PACKAGE"),true)]]
-            +SHorizontalBox::Slot().Padding(4)[SNew(SButton).ButtonStyle(&ControlStyle()).ToolTipText(INVTEXT("Ready up to four fighters from one squadron with their stored loadouts.")).IsEnabled_Lambda([this](){return CanPrepare(false);}).OnClicked_Lambda([this](){return Prepare(false);})[Label(TEXT("ALERT"),true)]]];
+            +SHorizontalBox::Slot().Padding(4)[SNew(SButton).ButtonStyle(&ControlStyle()).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Apply the selected loadout and launch up to four fighters from one squadron."))).IsEnabled_Lambda([this](){return CanPrepare(true);}).OnClicked_Lambda([this](){return Prepare(true);})[Label(TEXT("PACKAGE"),true)]]
+            +SHorizontalBox::Slot().Padding(4)[SNew(SButton).ButtonStyle(&ControlStyle()).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Ready up to four fighters from one squadron with their stored loadouts."))).IsEnabled_Lambda([this](){return CanPrepare(false);}).OnClicked_Lambda([this](){return Prepare(false);})[Label(TEXT("ALERT"),true)]]];
         Root->AddSlot().AutoHeight()[SNew(STextBlock).AutoWrapText(true).ColorAndOpacity(FLinearColor(0.25f,0.7f,1))
             .Text_Lambda([this](){return CanIssueOrders()?FText::FromString(StatusMessage):INVTEXT("READ ONLY — PILOT THIS CARRIER TO ISSUE FLIGHT ORDERS.");})];
         Refresh();

@@ -54,7 +54,7 @@ TSharedRef<SWidget> UCutsceneReplayDlg::RebuildWidget()
             Button->SetContent(Image);
             if(auto* Slot=Cast<UButtonSlot>(Image->Slot))
             { Slot->SetHorizontalAlignment(HAlign_Center);Slot->SetVerticalAlignment(VAlign_Center);Slot->SetPadding(FMargin(6)); }
-            Button->SetToolTipText(FText::FromString(Tip));MissionUIStyle::ApplyActionButtonStyle(Button,Color);
+            MissionUIStyle::SetToolTip(Button, FText::FromString(Tip));MissionUIStyle::ApplyActionButtonStyle(Button,Color);
             auto* Size=WidgetTree->ConstructWidget<USizeBox>();Size->SetWidthOverride(48);Size->SetHeightOverride(38);Size->SetContent(Button);
             Controls->AddChildToHorizontalBox(Size)->SetPadding(FMargin(4,4));return Button;
         };

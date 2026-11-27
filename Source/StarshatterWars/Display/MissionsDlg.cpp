@@ -28,7 +28,7 @@ TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
             + SHorizontalBox::Slot().FillWidth(1)
             [SNew(STextBlock).Text(Title).Font(MissionUIStyle::GetHeaderFont(16)).AutoWrapText(true)]
             + SHorizontalBox::Slot().AutoWidth()
-            [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTipText(INVTEXT("Close panel")).ButtonColorAndOpacity(FLinearColor(.55f, .09f, .07f))
+            [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel"))).ButtonColorAndOpacity(FLinearColor(.55f, .09f, .07f))
                 .OnClicked_Lambda([Action = Close]() { Action.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SPanelCloseIcon)]]
         ]
@@ -58,12 +58,12 @@ TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
         [
             SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
-            [SNew(SButton).ToolTipText(INVTEXT("Decline mission"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Decline mission")))
                 .Visibility(Decline.IsBound() ? EVisibility::Visible : EVisibility::Collapsed)
                 .OnClicked_Lambda([Action = Decline]() { Action.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]
             + SHorizontalBox::Slot().AutoWidth()
-            [SNew(SButton).ToolTipText(INVTEXT("Accept mission and add it to the queue"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Accept mission and add it to the queue")))
                 .Visibility(Accept.IsBound() ? EVisibility::Visible : EVisibility::Collapsed)
                 .OnClicked_Lambda([Action = Accept]() { Action.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Accept)]]
@@ -71,7 +71,7 @@ TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
             [SNew(SButton).ContentPadding(FMargin(16,8)).ButtonColorAndOpacity(FLinearColor(.05f,.28f,.38f))
                 .Visibility(StartMission.IsBound() ? EVisibility::Visible : EVisibility::Collapsed)
                 .IsEnabled_Lambda([this](){ return CanStartMission.IsBound() && CanStartMission.Execute(); })
-                .ToolTipText(INVTEXT("Start this mission"))
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Start this mission")))
                 .OnClicked_Lambda([Action=StartMission](){ Action.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)] + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6,0)[SNew(STextBlock).Text(INVTEXT("MISSION")).Font(MissionUIStyle::GetRowFont(14))]]]
         ]);

@@ -315,7 +315,7 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
         auto* Icon = WidgetTree->ConstructWidget<UNativeWidgetHost>();
         Icon->SetContent(SNew(SShipSystemIcon).Icon(EShipSystemIcon::Audio));
         AudioButton->SetContent(Icon);
-        AudioButton->SetToolTipText(INVTEXT("Play report audio"));
+        MissionUIStyle::SetToolTip(AudioButton, INVTEXT("Play report audio"));
         AudioButton->SetVisibility(ESlateVisibility::Collapsed);
     }
     if (AudioButton)
@@ -331,7 +331,7 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
         auto PlaySymbol=SNew(SIntelActionIcon); PlaySymbol->Symbol=EShipSystemIcon::Play;
         ReplayIcon->SetContent(PlaySymbol);
         StyleIntelAction(ReplayButton);
-        ReplayButton->SetContent(ReplayIcon);ReplayButton->SetToolTipText(INVTEXT("Replay this cutscene in a window"));
+        ReplayButton->SetContent(ReplayIcon);MissionUIStyle::SetToolTip(ReplayButton, INVTEXT("Replay this cutscene in a window"));
         ReplayButton->OnClicked.AddUniqueDynamic(this,&UCmdIntelDlg::OnReplayClicked);
         ReplayButton->SetVisibility(ESlateVisibility::Collapsed);
         RightContents->AddChildToVerticalBox(ReplayButton);
@@ -350,7 +350,7 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
         auto* BackIcon = WidgetTree->ConstructWidget<UNativeWidgetHost>();
         BackIcon->SetContent(SNew(SIntelActionIcon));
         StyleIntelAction(Back);
-        Back->SetContent(BackIcon); Back->SetToolTipText(INVTEXT("Back to intel reports"));
+        Back->SetContent(BackIcon); MissionUIStyle::SetToolTip(Back, INVTEXT("Back to intel reports"));
         Back->OnClicked.AddUniqueDynamic(this,&UCmdIntelDlg::BackToIntelList);
         DetailHeader->AddChildToHorizontalBox(Back)->SetPadding(FMargin(0,0,10,0));
         DetailHeader->AddChildToHorizontalBox(MakeText(TEXT("INTEL DETAILS"),16,FLinearColor(.88f,.96f,1.f)));
@@ -360,7 +360,7 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
         ReplayPage=WidgetTree->ConstructWidget<UVerticalBox>();
         auto* Close=WidgetTree->ConstructWidget<UButton>();auto* CloseLabel=WidgetTree->ConstructWidget<UTextBlock>();
         CloseLabel->SetText(INVTEXT("\u00D7"));CloseLabel->SetFont(MissionUIStyle::GetHeaderFont(18));Close->SetContent(CloseLabel);
-        MissionUIStyle::ApplyActionButtonStyle(Close,TEXT("Red"));Close->SetToolTipText(INVTEXT("Close cutscene replay"));
+        MissionUIStyle::ApplyActionButtonStyle(Close,TEXT("Red"));MissionUIStyle::SetToolTip(Close, INVTEXT("Close cutscene replay"));
         Close->OnClicked.AddUniqueDynamic(this,&UCmdIntelDlg::CloseReplay);
         ReplayPage->AddChildToVerticalBox(Close)->SetHorizontalAlignment(HAlign_Right);
         ReportPages->AddChild(ReplayPage);
@@ -728,7 +728,7 @@ void UCmdIntelDlg::SetSelectedIntelData(UIntelListObject* Item)
         }
         ReplayButton->SetVisibility(Entry && Entry->SceneFile() && *Entry->SceneFile()?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
         ReplayButton->SetIsEnabled(bSeen);
-        ReplayButton->SetToolTipText(bSeen?INVTEXT("Replay this cutscene in a window"):INVTEXT("Available after the first viewing"));
+        MissionUIStyle::SetToolTip(ReplayButton, bSeen?INVTEXT("Replay this cutscene in a window"):INVTEXT("Available after the first viewing"));
     }
 
 	if (!Item)

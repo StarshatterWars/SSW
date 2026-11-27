@@ -108,7 +108,7 @@ bool FMissionDebriefUiTest::RunTest(const FString&)
         Screen->UnitListWidget->GetEntryWidgetClass() && Screen->UnitListWidget->GetEntryWidgetClass()->ClassGeneratedBy!=nullptr);
     if (!TestNotNull(TEXT("Result label exists"),Screen->OutcomeWidget.Get())) return false;
     Screen->EnsureUi(); Screen->EnsureUi();
-    TestEqual(TEXT("One modern accept button after repeated setup"),Screen->CloseButtonWidget->GetToolTipText().ToString(),FString(TEXT("Accept debrief and return")));
+    TestEqual(TEXT("One modern accept button after repeated setup"),Screen->CloseButtonWidget->GetToolTipText().ToString(),FString(TEXT("ACCEPT DEBRIEF AND RETURN")));
     Mission Fixture; Fixture.SetName("Basic Space Flight"); Fixture.SetIdentity(101); Fixture.SetTeam(1); Fixture.SetRegion("Janek");
     Screen->MissionPtr=&Fixture;
     Screen->DebriefResult={true,TEXT("SUCCESS"),TEXT("Training route: 5/5 waypoints complete. Recovery: docked safely.")};

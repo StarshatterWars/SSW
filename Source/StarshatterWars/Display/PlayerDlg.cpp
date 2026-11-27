@@ -919,7 +919,7 @@ void UPlayerDlg::BuildSavedPlayerControls()
     {
         auto* Button = ModernMenuLayout::AddButton(WidgetTree, Row, Existing, Caption);
         MissionUIStyle::ApplyActionButtonStyle(Button, Color);
-        Button->SetToolTipText(FText::FromString(Caption));
+        MissionUIStyle::SetToolTip(Button, FText::FromString(Caption));
         if (auto* Texture = LoadObject<UTexture2D>(nullptr, IconPath))
         {
             auto* Icon = WidgetTree->ConstructWidget<UImage>();
@@ -1226,7 +1226,7 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
     const auto AddTab=[&](int32 Index,EShipSystemIcon Icon,FText Caption)
     {
         Tabs->AddSlot().AutoWidth().Padding(0,0,8,0)
-        [SNew(SButton).ToolTipText(Caption).ContentPadding(FMargin(12,6))
+        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Caption)).ContentPadding(FMargin(12,6))
             .ButtonColorAndOpacity_Lambda([Pages,Index](){return Pages->GetActiveWidgetIndex()==Index?MissionUIStyle::RowSelectedBG:MissionUIStyle::RowBG;})
             .OnClicked_Lambda([Pages,Index](){Pages->SetActiveWidgetIndex(Index);return FReply::Handled();})
             [SNew(SHorizontalBox)

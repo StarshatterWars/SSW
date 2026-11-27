@@ -65,10 +65,10 @@ struct FSkinView : TSharedFromThis<FSkinView>
                 .ButtonColorAndOpacity_Lambda([Weak,Id](){const auto State=Weak.Pin();return State && State->Selected==Id?MissionUIStyle::RowSelectedBG:MissionUIStyle::RowBG;})
                 .OnClicked_Lambda([Weak,Id](){if(auto State=Weak.Pin()){State->Selected=Id;State->UpdatePreview();}return FReply::Handled();})
                 [SNew(SHorizontalBox)
-                    +SHorizontalBox::Slot().FillWidth(1.2f)[SNew(STextBlock).Text(FText::FromString(Entry.Name).ToUpper()).Font(MissionUIStyle::GetRowFont(11)).OverflowPolicy(ETextOverflowPolicy::Ellipsis).ToolTipText(FText::FromString(Entry.Name))]
+                    +SHorizontalBox::Slot().FillWidth(1.2f)[SNew(STextBlock).Text(FText::FromString(Entry.Name).ToUpper()).Font(MissionUIStyle::GetRowFont(11)).OverflowPolicy(ETextOverflowPolicy::Ellipsis).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Entry.Name)))]
                     +SHorizontalBox::Slot().FillWidth(.9f)[SNew(STextBlock).Text(FText::FromName(Entry.Hull).ToUpper()).Font(MissionUIStyle::GetRowFont(11)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
                     +SHorizontalBox::Slot().FillWidth(.8f)[SNew(STextBlock).Text(StaticEnum<EShipSkinCategory>()->GetDisplayNameTextByValue(int64(Entry.Category)).ToUpper()).Font(MissionUIStyle::GetRowFont(11))
-                        .ToolTipText(StaticEnum<ESSWAsteroidRarity>()->GetDisplayNameTextByValue(int64(Entry.Rarity)))]
+                        .ToolTip(MissionUIStyle::MakeToolTip(StaticEnum<ESSWAsteroidRarity>()->GetDisplayNameTextByValue(int64(Entry.Rarity))))]
                     +SHorizontalBox::Slot().AutoWidth()[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11))
                         .Text_Lambda([Weak,Id](){const auto State=Weak.Pin();const auto* Craft=State?State->Craft():nullptr;const auto* Entry=State?State->Entries.FindByPredicate([Id](const auto& Row){return Row.Id==Id;}):nullptr;return Craft && Craft->SelectedSkin==Id?INVTEXT("APPLIED"):State && Entry && State->Players.IsValid() && ShipSkinCatalog::IsOwned(State->Players->GetPlayerInfo(),*Entry)?INVTEXT("OWNED"):INVTEXT("AVAILABLE");})]]];
         }
@@ -148,8 +148,8 @@ TSharedRef<SWidget> UShipSkinDlg::RebuildWidget()
         +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
         [SNew(SHorizontalBox)
             +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true).Text_Lambda([State](){return State->Feedback;})]
-            +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTipText(INVTEXT("Apply selected skin — docked owned craft only"))
+            +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Apply selected skin — docked owned craft only")))
                 .IsEnabled_Lambda([State](){return State->CanChange() && State->Selection();}).OnClicked_Lambda([State](){State->Apply(false);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Accept)]]
-            +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Restore original hull materials"))
+            +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Restore original hull materials")))
                 .IsEnabled_Lambda([State](){return State->CanChange();}).OnClicked_Lambda([State](){State->Apply(true);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Refresh)]]];
 }

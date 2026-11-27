@@ -72,12 +72,12 @@ private:
                     .Text_Lambda([E,Title](){const int64 Left=E.FinishesUtc-FDateTime::UtcNow().ToUnixTimestamp();return FText::Format(INVTEXT("{0} / LEVEL {1}  •  {2}\nSTART {3} GMT  /  FINISH {4} GMT"),Title,FText::AsNumber(E.TargetLevel),Left>0?FText::FromString(FTimespan::FromSeconds(Left).ToString()):INVTEXT("VERIFYING PREREQUISITES"),FText::FromString(FDateTime::FromUnixTimestamp(E.StartedUtc).ToString(TEXT("%d %b %H:%M"))),FText::FromString(FDateTime::FromUnixTimestamp(E.FinishesUtc).ToString(TEXT("%d %b %H:%M"))));})]
                 +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8,0)
                 [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Text_Lambda([E](){return FText::Format(INVTEXT("{0} CR"),FText::AsNumber(FSkillTrainingRules::InstantCost(E,FDateTime::UtcNow().ToUnixTimestamp())));})]
-                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Instant-train this level for credits. Click once to request, then confirm."))
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Instant-train this level for credits. Click once to request, then confirm.")))
                     .OnClicked_Lambda([this,Id=E.Id](){if(PendingInstant==Id){if(Service.IsValid())Service->InstantTrain(Id,Feedback,Completion());PendingInstant.Invalidate();}else{PendingInstant=Id;Feedback=INVTEXT("Click the check mark beside this entry to confirm instant training for the displayed credits.");}Refresh();return FReply::Handled();})
                     [SNew(SWidgetSwitcher).WidgetIndex_Lambda([this,Id=E.Id](){return PendingInstant==Id?1:0;})
                         +SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)]
                         +SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Accept)]]]
-                +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTipText(INVTEXT("Cancel this queued level. Active progress is retained."))
+                +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Cancel this queued level. Active progress is retained.")))
                     .OnClicked_Lambda([this,Id=E.Id](){if(Service.IsValid())Service->CancelTraining(Id,Feedback,Completion());Refresh();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]];
         }
     }
@@ -105,24 +105,24 @@ public:
     { Item = Args._Item; Service = Args._Service;RequestTraining=Args._OnRequestTraining; SMultiColumnTableRow<FSkillItem>::Construct(FSuperRowType::FArguments().Style(&MissionUIStyle::FlightTableRowStyle()), Owner); }
     TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
     {
-        if (Column==TEXT("Group")) return SNew(SBox).Padding(6).ToolTipText(FText::FromName(Item->Group))[SNew(SShipSystemIcon).Icon(CategoryIcon(Item->Group))];
+        if (Column==TEXT("Group")) return SNew(SBox).Padding(6).ToolTip(MissionUIStyle::MakeToolTip(FText::FromName(Item->Group)))[SNew(SShipSystemIcon).Icon(CategoryIcon(Item->Group))];
         if(Column==TEXT("Levels"))
         {
             auto Marks=SNew(SHorizontalBox);
             for(int32 I=1;I<=10;++I)Marks->AddSlot().AutoWidth().Padding(1,0)[SNew(SButton).ContentPadding(FMargin(1))
                 .Visibility_Lambda([Weak=Service,Skill=Item->Name,I](){return I<6 || (Weak.IsValid() && Weak->TrainingCap(Skill)==10)?EVisibility::Visible:EVisibility::Collapsed;})
-                .ToolTipText_Lambda([Weak=Service,Skill=Item->Name,I](){return FText::Format(INVTEXT("LEVEL {0} / {1}\n{2}"),FText::AsNumber(I),FText::FromString(FTimespan::FromSeconds(FSkillTrainingRules::Duration(I)).ToString()),Weak.IsValid() && Weak->GetLevel(Skill)>=I?INVTEXT("TRAINED"):INVTEXT("CLICK TO REQUEST TRAINING THROUGH THIS LEVEL"));})
+                .ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Weak=Service,Skill=Item->Name,I](){return FText::Format(INVTEXT("LEVEL {0} / {1}\n{2}"),FText::AsNumber(I),FText::FromString(FTimespan::FromSeconds(FSkillTrainingRules::Duration(I)).ToString()),Weak.IsValid() && Weak->GetLevel(Skill)>=I?INVTEXT("TRAINED"):INVTEXT("CLICK TO REQUEST TRAINING THROUGH THIS LEVEL"));})))
                 .OnClicked_Lambda([Request=RequestTraining,Skill=Item->Name,I](){Request.ExecuteIfBound(Skill,I);return FReply::Handled();})
                 [SNew(SSkillLevelMark).Trained_Lambda([Weak=Service,Skill=Item->Name,I](){return Weak.IsValid() && Weak->GetLevel(Skill)>=I;})]];
             return Marks;
         }
         if (Column==TEXT("Status")) return SNew(SBox).Padding(6)
-            .ToolTipText_Lambda([Item=Item,Weak=Service]() { if (Weak.IsValid() && Weak->HasSkill(Item->Name)) return INVTEXT("Skill complete"); FText Reason; if (Weak.IsValid()) Weak->CanLearn(Item->Name,Reason); return Reason; })
+            .ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Item=Item,Weak=Service]() { if (Weak.IsValid() && Weak->HasSkill(Item->Name)) return INVTEXT("Skill complete"); FText Reason; if (Weak.IsValid()) Weak->CanLearn(Item->Name,Reason); return Reason; })))
             [SNew(SWidgetSwitcher).WidgetIndex_Lambda([Item=Item,Weak=Service]() { if (Weak.IsValid() && Weak->HasSkill(Item->Name)) return 0; FText Reason; return Weak.IsValid() && Weak->CanLearn(Item->Name,Reason) ? 1 : 2; })
                 + SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Accept)]
                 + SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Reference)]
                 + SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]];
-        return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Margin(FMargin(6,4)).OverflowPolicy(ETextOverflowPolicy::Ellipsis).ToolTipText(FText::FromString(Item->DisplayName))
+        return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Margin(FMargin(6,4)).OverflowPolicy(ETextOverflowPolicy::Ellipsis).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Item->DisplayName)))
             .Text_Lambda([Item = Item, Weak = Service, Column]()
             {
                 if (Column == TEXT("Group")) return FText::FromName(Item->Group).ToUpper();
@@ -224,9 +224,9 @@ TSharedRef<SWidget> USkillsDlg::RebuildWidget()
         [SNew(SBorder).Visibility_Lambda([Table](){return Table->PendingLevel>0?EVisibility::Visible:EVisibility::Collapsed;})
             [SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true).Text_Lambda([Table](){return FText::Format(INVTEXT("TRAIN {0} TO LEVEL {1}? Each missing level will be queued separately."),Table->Selected?FText::FromString(Table->Selected->DisplayName):FText::GetEmpty(),FText::AsNumber(Table->PendingLevel));})]
-                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Confirm training"))
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Confirm training")))
                     .OnClicked_Lambda([Table,Weak](){if(Table->Selected && Weak.IsValid() && Weak->QueueToLevel(Table->Selected->Name,Table->PendingLevel,Table->Feedback,[Table](bool,const FText& Why){Table->Feedback=Why;Table->Refresh();}))Table->PendingLevel=0;Table->Refresh();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Accept)]]
-                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Cancel request")).OnClicked_Lambda([Table](){Table->PendingLevel=0;return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]]]
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Cancel request"))).OnClicked_Lambda([Table](){Table->PendingLevel=0;return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]]]
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(SSearchBox).HintText(INVTEXT("Search skills"))
             .OnTextChanged_Lambda([Table](const FText& Text) { Table->Search = Text.ToString().TrimStartAndEnd(); Table->Refresh(); })]
@@ -251,12 +251,12 @@ TSharedRef<SWidget> USkillsDlg::RebuildWidget()
         [SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).AutoWrapText(true).Text_Lambda([Table]() { return Table->Feedback; })]
             + SHorizontalBox::Slot().AutoWidth()
-            [SNew(SButton).ToolTipText(INVTEXT("Purchase the standard skill book to unlock training for Levels I-V"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Purchase the standard skill book to unlock training for Levels I-V")))
                 .IsEnabled_Lambda([Table,Weak]() { FText Reason; return Table->Selected && Weak.IsValid() && Weak->CanPurchaseBook(Table->Selected->Name,Reason); })
                 .OnClicked_Lambda([Table,Weak]() { if (Table->Selected && Weak.IsValid()) Weak->PurchaseBook(Table->Selected->Name,Table->Feedback,[Table](bool,const FText& Why){Table->Feedback=Why;Table->Refresh();}); Table->Refresh(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Skills)]]
             +SHorizontalBox::Slot().AutoWidth().Padding(8,0)
-            [SNew(SButton).ToolTipText_Lambda([Table,Weak](){FText R;if(Table->Selected && Weak.IsValid())Weak->CanPurchaseAdvancedBook(Table->Selected->Name,R);return R;})
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Table,Weak](){FText R;if(Table->Selected && Weak.IsValid())Weak->CanPurchaseAdvancedBook(Table->Selected->Name,R);return R;})))
                 .IsEnabled_Lambda([Table,Weak](){FText R;return Table->Selected && Weak.IsValid() && Weak->CanPurchaseAdvancedBook(Table->Selected->Name,R);})
                 .OnClicked_Lambda([Table,Weak](){if(Table->Selected && Weak.IsValid())Weak->PurchaseAdvancedBook(Table->Selected->Name,Table->Feedback,[Table](bool,const FText& Why){Table->Feedback=Why;Table->Refresh();});Table->Refresh();return FReply::Handled();})
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Reference)]]];

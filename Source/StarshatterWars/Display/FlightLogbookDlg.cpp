@@ -1,4 +1,5 @@
 #include "FlightLogbookDlg.h"
+#include "MissionUIStyle.h"
 #include "AgentAI.h"
 #include "Widgets/Layout/SBox.h"
 #include "PlayerDlg.h"
@@ -18,27 +19,27 @@ TSharedRef<SWidget> UFlightLogbookDlg::BuildPanelContent(UGameInstance* Instance
         [
             SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Guilds — careers and player organizations"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Guilds — careers and player organizations")))
                 .OnClicked_Lambda([Open = OnOpenGuilds]() { Open.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Guilds)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Wallet — balance and transactions"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Wallet — balance and transactions")))
                 .OnClicked_Lambda([Open = OnOpenWallet]() { Open.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Wallet)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Awards"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Awards")))
                 .OnClicked_Lambda([Open = OnOpenAwards]() { Open.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Awards)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Skills"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Skills")))
                 .OnClicked_Lambda([Open = OnOpenSkills]() { Open.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Skills)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Player-owned ship and fighter skins"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Player-owned ship and fighter skins")))
                 .OnClicked_Lambda([Open=OnOpenShipSkins](){Open.ExecuteIfBound();return FReply::Handled();})
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Appearance)]]
             + SHorizontalBox::Slot().AutoWidth()
-            [SNew(SButton).ToolTipText(INVTEXT("Hangar"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Hangar")))
             .OnClicked_Lambda([Open = OnOpenHangar]() { Open.ExecuteIfBound(); return FReply::Handled(); })
             [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Hangar)]]
         ]

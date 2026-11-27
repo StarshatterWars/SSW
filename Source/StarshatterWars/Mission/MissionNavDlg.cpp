@@ -1451,7 +1451,7 @@ void UMissionNavDlg::ApplyBriefingPanelPresentation()
     {
         if (!Button) return;
         MissionUIStyle::ApplyActionButtonStyle(Button, TEXT("Blue"));
-        Button->SetToolTipText(Tooltip);
+        MissionUIStyle::SetToolTip(Button, Tooltip);
         if (Label) Label->SetColorAndOpacity(FLinearColor::White);
     };
     StyleZoom(ZoomOutButton, ZoomOutText, NSLOCTEXT("MissionBriefing", "ZoomOut", "Zoom out"));

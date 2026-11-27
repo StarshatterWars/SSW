@@ -30,7 +30,7 @@ namespace AwardPresentation
         auto* Header=Tree->ConstructWidget<UHorizontalBox>();
         Header->AddChildToHorizontalBox(Label(TEXT("AWARDS AND PROMOTION"),16,true))->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
         Close=Tree->ConstructWidget<UButton>(); MissionUIStyle::ApplyActionButtonStyle(Close,TEXT("Red"));
-        Close->SetToolTipText(INVTEXT("Close and return to the live session"));
+        MissionUIStyle::SetToolTip(Close, INVTEXT("Close and return to the live session"));
         auto* Icon=Tree->ConstructWidget<UPanelCloseGlyph>();
         Icon->SetContent(SNew(SPanelCloseIcon));
         auto* IconBox=Tree->ConstructWidget<USizeBox>(); IconBox->SetWidthOverride(28); IconBox->SetHeightOverride(28);

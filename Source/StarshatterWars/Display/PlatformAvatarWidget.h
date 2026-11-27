@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "MissionUIStyle.h"
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SBorder.h"
@@ -21,7 +22,7 @@ public:
         ChildSlot[SNew(SBox).WidthOverride(64).HeightOverride(64)
             [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
             .BorderBackgroundColor(FLinearColor(.08f,.16f,.2f)).Padding(2)
-            .ToolTipText_Lambda([this] { return Cache.IsValid() ? Cache->GetStatus() : INVTEXT("Pilot"); })
+            .ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([this] { return Cache.IsValid() ? Cache->GetStatus() : INVTEXT("Pilot"); })))
             [SNew(SOverlay)
                 + SOverlay::Slot()[SNew(SImage).Image_Lambda([this] { return Cache.IsValid() ? Cache->GetBrush() : nullptr; })]
                 + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)

@@ -154,7 +154,7 @@ TSharedRef<SWidget> UModEditorDlg::RebuildWidget()
             return SNew(STableRow<FModRowPtr>,Owner).Style(&MissionUIStyle::FlightTableRowStyle())
                 [SNew(SHorizontalBox)
                     + SHorizontalBox::Slot().AutoWidth().Padding(6,3)
-                    [SNew(SCheckBox).ToolTipText(INVTEXT("Enable this mod pack for the next game start. Single-player and campaigns only."))
+                    [SNew(SCheckBox).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Enable this mod pack for the next game start. Single-player and campaigns only.")))
                         .IsEnabled_Lambda([](){return UModEditorDlg::CanUseDockedEditor();})
                         .IsChecked_Lambda([Row](){return Row->Enabled?ECheckBoxState::Checked:ECheckBoxState::Unchecked;})
                         .OnCheckStateChanged_Lambda([State,Row](ECheckBoxState Value)
@@ -172,7 +172,7 @@ TSharedRef<SWidget> UModEditorDlg::RebuildWidget()
     State->List=List;State->Refresh();
     const auto Action=[State](EShipSystemIcon Icon,const FText& Tooltip,TFunction<void()> Callback,TFunction<bool()> Enabled)->TSharedRef<SWidget>
     {
-        return SNew(SButton).ToolTipText(Tooltip).IsEnabled_Lambda(MoveTemp(Enabled))
+        return SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Tooltip)).IsEnabled_Lambda(MoveTemp(Enabled))
             .OnClicked_Lambda([Callback=MoveTemp(Callback)](){Callback();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(Icon)];
     };
     auto Body=SNew(SVerticalBox)
@@ -201,7 +201,7 @@ TSharedRef<SWidget> UModEditorDlg::RebuildWidget()
                         + SHorizontalBox::Slot().FillWidth(1).Padding(20,10)
                         [SNew(STextBlock).Font(MissionUIStyle::GetHeaderFont(22)).Text(INVTEXT("MOD EDITOR"))]
                         + SHorizontalBox::Slot().AutoWidth().Padding(10)
-                        [SNew(SButton).ToolTipText(INVTEXT("Return to main menu")).OnClicked_Lambda([this](){HandleCancel();return FReply::Handled();})
+                        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Return to main menu"))).OnClicked_Lambda([this](){HandleCancel();return FReply::Handled();})
                             [SNew(STextBlock).Text(INVTEXT("\u2630")).Font(FCoreStyle::GetDefaultFontStyle("Regular",22))]]]
                     + SVerticalBox::Slot().FillHeight(1)[Body]]]];
 }

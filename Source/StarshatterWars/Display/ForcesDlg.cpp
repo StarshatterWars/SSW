@@ -39,7 +39,7 @@ public:
     {
         FString Value=Column==TEXT("Status") ? (Item->bAlliedOperationalAccess && Item->IFF==Item->ObserverIFF && Item->IFF>0?Item->Status:TEXT("—")) : Column==TEXT("HullId") ? (Item->bAlliedOperationalAccess && Item->IFF==Item->ObserverIFF && Item->IFF>0 && Item->HullId.IsValid()?Item->HullId.ToString(EGuidFormats::DigitsWithHyphens):TEXT("—")) : Column==TEXT("Design") ? Item->Design : Column==TEXT("System") ? Item->System : Column==TEXT("Sector") ? Item->Sector :
             Column==TEXT("Group") ? Item->Group : Column==TEXT("IFF") ? (Item->IFF==Item->ObserverIFF ? TEXT("FRIENDLY") : Item->IFF==0 ? TEXT("NEUTRAL") : TEXT("IFF: KNOWN")) : Column==TEXT("Hull") ? (Item->bAlliedOperationalAccess && Item->IFF==Item->ObserverIFF && Item->IFF>0?FString::Printf(TEXT("%.0f%%"),Item->Integrity*100):TEXT("—")) : Item->Name;
-        return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).OverflowPolicy(ETextOverflowPolicy::Ellipsis).Margin(FMargin(6,4)).Text(FText::FromString(Value).ToUpper()).ColorAndOpacity(SFighterHUDDetails::IdentificationColor(Item->IFF,Item->ObserverIFF)).ToolTipText(FText::FromString(Value));
+        return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).OverflowPolicy(ETextOverflowPolicy::Ellipsis).Margin(FMargin(6,4)).Text(FText::FromString(Value).ToUpper()).ColorAndOpacity(SFighterHUDDetails::IdentificationColor(Item->IFF,Item->ObserverIFF)).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Value)));
     }
 private:FReport Item;
 };
@@ -149,7 +149,7 @@ TSharedRef<SWidget> UForcesDlg::RebuildWidget()
     const TCHAR* Labels[]={TEXT("Sector forces â€” sensor level I"),TEXT("Current system forces â€” Sensor Networking III"),TEXT("Neighboring systems â€” Sensor Networking V")};
     for (int32 Index=0;Index<3;++Index)
         Buttons->AddSlot().AutoWidth().Padding(0,0,6,0)
-        [SNew(SButton).ToolTipText(FText::FromString(Labels[Index]))
+        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Labels[Index])))
             .IsEnabled_Lambda([Model,Index](){return Model->SkillLevel>=(Index==0?1:Index==1?3:5);})
             .ButtonColorAndOpacity_Lambda([Model,Index](){return static_cast<int32>(Model->Requested)==Index ? MissionUIStyle::RowSelectedBG : MissionUIStyle::RowBG;})
             .OnClicked_Lambda([Model,Index](){Model->Requested=static_cast<EForcesScope>(Index);Model->Refresh();return FReply::Handled();})

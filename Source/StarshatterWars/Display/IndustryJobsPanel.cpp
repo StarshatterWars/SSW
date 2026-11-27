@@ -57,7 +57,7 @@ public:
         else if(Column==TEXT("Runs"))Text=FText::AsNumber(Item->Runs);
         else if(Column==TEXT("State"))Text=JobState(*Item);
         else if(Column==TEXT("Time"))Text=FText::Format(INVTEXT("{0} S"),FText::AsNumber(FMath::CeilToInt(Item->Remaining)));
-        return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Margin(FMargin(6,4)).Text(Text.ToUpper()).ToolTipText(Text).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
+        return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Margin(FMargin(6,4)).Text(Text.ToUpper()).ToolTip(MissionUIStyle::MakeToolTip(Text)).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
     }
 private:FJobRow Item;
 };
@@ -83,7 +83,7 @@ public:
             +SVerticalBox::Slot().AutoHeight().Padding(8)[SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true).Text_Lambda([this](){return Feedback;})]
                 +SHorizontalBox::Slot().AutoWidth()[SNew(SButton)
-                    .ToolTipText(INVTEXT("Cancel your selected job while docked at its facility. Consumed inputs and licensed runs are not refunded."))
+                    .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Cancel your selected job while docked at its facility. Consumed inputs and licensed runs are not refunded.")))
                     .IsEnabled_Lambda([this](){const auto* Job=FindSelected();const auto* Site=FStationServices::Facility();return Catalog.IsValid() && Job && Site && Job->Facility==FName(*Site->Facility) && Job->State!=EIndustryJobState::Completed && Job->State!=EIndustryJobState::Cancelled;})
                     .OnClicked_Lambda([this](){if(Catalog.IsValid())Catalog->RequestCancelPlayerJob(Selected,[Weak=TWeakPtr<SPlayerIndustryJobs>(StaticCastSharedRef<SPlayerIndustryJobs>(AsShared()))](bool,const FText& Why,FGuid){if(auto W=Weak.Pin()){W->Feedback=Why;W->Refresh(0,0);}},Feedback);Refresh(0,0);return FReply::Handled();})
                     [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]]];

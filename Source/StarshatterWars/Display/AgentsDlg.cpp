@@ -84,8 +84,8 @@ void UAgentsDlg::RefreshBoard()
     if(TransferStage)
         Board->AddSlot().AutoHeight().Padding(0,4,0,12)
             [SNew(SButton).Text(TransferStage==1?INVTEXT("TDY TO JANEK STATION"):INVTEXT("RETURN TO ORION"))
-                .ToolTipText(TransferStage==1?INVTEXT("Begin temporary duty at Janek Station for T3 and T4. This does not accept a new campaign."):
-                    INVTEXT("End your TDY and return aboard Orion. Campaign 2 orders and fleet deployment are separate steps."))
+                .ToolTip(MissionUIStyle::MakeToolTip(TransferStage==1?INVTEXT("Begin temporary duty at Janek Station for T3 and T4. This does not accept a new campaign."):
+                    INVTEXT("End your TDY and return aboard Orion. Campaign 2 orders and fleet deployment are separate steps.")))
                 .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
                 {Catalog->TransferTrainingPilot(Feedback);RefreshBoard();return FReply::Handled();}))];
     if(Catalog->NeedsCampaignDeployment(2) && Catalog->IsAboardTrainingCarrier())
@@ -95,7 +95,7 @@ void UAgentsDlg::RefreshBoard()
                     .Text(INVTEXT("CAMPAIGN 2 ORDERS ACCEPTED. Deploy Orion and its group to Meridian when ready."))]
                 +SVerticalBox::Slot().AutoHeight().Padding(0,6)
                     [SNew(SButton).Text(INVTEXT("DEPLOY ORION GROUP TO MERIDIAN"))
-                        .ToolTipText(INVTEXT("Begin fleet deployment while aboard Orion. This does not perform a training shuttle transfer."))
+                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Begin fleet deployment while aboard Orion. This does not perform a training shuttle transfer.")))
                         .IsEnabled(FStationServices::IsDocked())
                         .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
                         {Catalog->DeployCampaignFleet(2,Feedback);RefreshBoard();return FReply::Handled();}))])];
@@ -135,7 +135,7 @@ void UAgentsDlg::RefreshBoard()
         if(!Officer->IntroductionId.IsNone())
             Board->AddSlot().AutoHeight().Padding(0,0,0,10)
             [SNew(SButton).ContentPadding(FMargin(12,8))
-                .ToolTipText(INVTEXT("Read your faction's training or campaign introduction"))
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Read your faction's training or campaign introduction")))
                 .OnClicked_Lambda([this,Id=Officer->IntroductionId](){OpenIntroduction(Id);return FReply::Handled();})
                 [SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Intel)]
                     +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(STextBlock).Text(INVTEXT("CAMPAIGN BRIEFING")).Font(MissionUIStyle::GetRowFont(12))]]];
@@ -147,7 +147,7 @@ void UAgentsDlg::RefreshBoard()
                 [SNew(SButton).ContentPadding(FMargin(12,8))
                     .Text(FText::Format(bOperationAccepted?INVTEXT("{0} - ACCEPTED"):INVTEXT("ACCEPT {0}"),FText::FromString(FactionTrainingCatalog::Title(Officer->Empire)).ToUpper()))
                     .IsEnabled(!bOperationAccepted && PlayerState && PlayerState->GetPlayerInfo().Campaign==0 && CanLaunch.IsBound() && CanLaunch.Execute())
-                    .ToolTipText(INVTEXT("Accept the training campaign. This assignment is saved to your pilot; individual lessons remain gated by progression."))
+                    .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Accept the training campaign. This assignment is saved to your pilot; individual lessons remain gated by progression.")))
                     .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
                     {
                         Feedback=Catalog->AssignTrainingOperation(SelectedAgent,false)?INVTEXT("Training operation accepted. Select T1 to review and accept your first lesson."):INVTEXT("The campaign assignment could not be saved.");
@@ -168,7 +168,7 @@ void UAgentsDlg::RefreshBoard()
                 Board->AddSlot().AutoHeight().Padding(0,3)
                     [SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().FillWidth(.44f).Padding(0,0,12,0)
-                        [SNew(SButton).IsEnabled(bSelectable).ToolTipText(Reason)
+                        [SNew(SButton).IsEnabled(bSelectable).ToolTip(MissionUIStyle::MakeToolTip(Reason))
                             .ButtonColorAndOpacity(bCompleted?FLinearColor(.08f,.28f,.12f):FLinearColor::White)
                             .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Id](){OpenDetails(Id,true);return FReply::Handled();}))
                             [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(13)).ColorAndOpacity(RowColor)
@@ -185,7 +185,7 @@ void UAgentsDlg::RefreshBoard()
                 [SNew(STextBlock).Text(Orders).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(13))];
             Board->AddSlot().AutoHeight().Padding(0,4,0,12)
                 [SNew(SButton).Text(INVTEXT("REQUEST CAMPAIGN ASSIGNMENT"))
-                    .ToolTipText(INVTEXT("Request the next mission authorized by current campaign orders"))
+                    .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Request the next mission authorized by current campaign orders")))
                     .OnClicked(FOnClicked::CreateWeakLambda(this,[this](){RequestMission(true);return FReply::Handled();}))];
         }
         for (int32 CampaignId : Officer->CampaignIds)
@@ -193,7 +193,7 @@ void UAgentsDlg::RefreshBoard()
             if (CampaignId < 2 || Catalog->GetCampaignTitle(CampaignId).IsEmpty()) continue;
             Board->AddSlot().AutoHeight().Padding(0,3)
                 [SNew(SButton).Text(FText::Format(INVTEXT("ACCEPT CAMPAIGN ORDERS: {0}"), Catalog->GetCampaignTitle(CampaignId)))
-                    .ToolTipText(INVTEXT("Begin or resume these orders while docked. Previous campaign sections and flight training must be completed. Finish queued assignments first."))
+                    .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Begin or resume these orders while docked. Previous campaign sections and flight training must be completed. Finish queued assignments first.")))
                     .IsEnabled(CanLaunch.IsBound() && CanLaunch.Execute() && Catalog->CanActivateCampaign(SelectedAgent, CampaignId))
                     .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog,CampaignId]()
                     {
@@ -232,19 +232,19 @@ void UAgentsDlg::RefreshBoard()
                     return FReply::Handled();
                 }))[SNew(STextBlock).Text(Title).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(12))]]
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Mission briefing and objectives"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Mission briefing and objectives")))
                 .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Id,bOffer](){OpenDetails(Id,bOffer);return FReply::Handled();}))
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Computer)]]
             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
             [SNew(STextBlock).Text(Status).Font(MissionUIStyle::GetRowFont(11)).ColorAndOpacity(FLinearColor(.4f,.8f,.9f))]
             + SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)
-            [SNew(SButton).ToolTipText_Lambda([this]()
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([this]()
                 {
                     const auto* Game = Cast<USSWGameInstance>(GetGameInstance());
                     if (Game && Game->IsTrainingTestSession() && CanLaunch.IsBound() && CanLaunch.Execute()) return INVTEXT("Start the next Operation Live Fire lesson");
                     return CanLaunch.IsBound() && CanLaunch.Execute() ? INVTEXT("Open briefing for the next queued mission")
                         : INVTEXT("Dock before starting the next queued mission");
-                })
+                })))
                 .Visibility(bHead ? EVisibility::Visible : EVisibility::Collapsed)
                 .IsEnabled_Lambda([this, Id]() { return CanStartMission(Id); })
                 .ContentPadding(FMargin(12,6))
@@ -268,7 +268,7 @@ void UAgentsDlg::RefreshBoard()
             const auto& Next=Progress.Arc->Steps[Index];const FName Target=Next.AgentId;
             Board->AddSlot().AutoHeight().Padding(0,8)[SNew(SButton)
                 .IsEnabled(Catalog->FindAgent(Target)!=nullptr)
-                .ToolTipText(FText::FromString(Next.Title))
+                .ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Next.Title)))
                 .OnClicked_Lambda([this,Target](){DirectoryScope=EAgentDirectoryScope::EmpireWide;SelectedAgent=Target;if(const auto* C=GetGameInstance()->GetSubsystem<UAgentCatalogSubsystem>())if(const auto* A=C->FindAgent(Target))SelectedSystem=FName(*A->System);RefreshDirectory();return FReply::Handled();})
                 [SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(12))
                     .Text(FText::FromString(FString::Printf(TEXT("NEXT AGENT: %s  /  %s - %s"),*Next.Issuer,*Next.System,*Next.Region)))]];
@@ -434,7 +434,7 @@ void UAgentsDlg::OpenIntroduction(FName Id)
         [SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,14)
             [SNew(SHorizontalBox)+SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(FText::FromString(Brief->Title.ToUpper())).Font(MissionUIStyle::GetHeaderFont(16))]
-                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Close briefing")).OnClicked_Lambda([this](){CloseDetails();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Back)]]]
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close briefing"))).OnClicked_Lambda([this](){CloseDetails();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Back)]]]
             +SVerticalBox::Slot().FillHeight(1)[SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(14)).Text(FText::FromString(Brief->Body))]]]);
     DetailLayer->SetVisibility(EVisibility::Visible);
     auto& Info=Players->GetMutablePlayerInfo();if(!Info.ViewedFactionBriefings.Contains(Id)){Info.ViewedFactionBriefings.Add(Id);Players->MarkDirty();}
@@ -574,17 +574,17 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                     SNew(SHorizontalBox)
                     + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)
                     [SNew(SButton).Text(INVTEXT("SAME SYSTEM"))
-                        .ToolTipText(INVTEXT("Show neutral and own-empire agents in your current system"))
+                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Show neutral and own-empire agents in your current system")))
                         .ButtonColorAndOpacity_Lambda([this]() { return DirectoryScope == EAgentDirectoryScope::SameSystem ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f); })
                         .OnClicked_Lambda([this]() { DirectoryScope=EAgentDirectoryScope::SameSystem; RefreshDirectory(); return FReply::Handled(); })]
                     + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)
                     [SNew(SButton).Text(INVTEXT("ONE JUMP"))
-                        .ToolTipText(INVTEXT("Show neutral and own-empire agents here and one farcaster link away"))
+                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Show neutral and own-empire agents here and one farcaster link away")))
                         .ButtonColorAndOpacity_Lambda([this]() { return DirectoryScope == EAgentDirectoryScope::OneJump ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f); })
                         .OnClicked_Lambda([this]() { DirectoryScope=EAgentDirectoryScope::OneJump; RefreshDirectory(); return FReply::Handled(); })]
                     + SHorizontalBox::Slot().FillWidth(1)
                     [SNew(SButton).Text(INVTEXT("EMPIRE-WIDE"))
-                        .ToolTipText(INVTEXT("Show neutral and own-empire agents throughout the galaxy"))
+                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Show neutral and own-empire agents throughout the galaxy")))
                         .ButtonColorAndOpacity_Lambda([this]() { return DirectoryScope == EAgentDirectoryScope::EmpireWide ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f); })
                         .OnClicked_Lambda([this]() { DirectoryScope=EAgentDirectoryScope::EmpireWide; RefreshDirectory(); return FReply::Handled(); })]
                 ]
@@ -627,7 +627,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 8)
                 [SNew(STextBlock).Text_Lambda([this]() { return Feedback; }).AutoWrapText(true)]
                 + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
-                [SNew(SButton).ToolTipText(INVTEXT("Request an assignment"))
+                [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Request an assignment")))
                     .IsEnabled_Lambda([this, Catalog]() { return Catalog && Catalog->CanContact(SelectedAgent); })
                     .OnClicked(FOnClicked::CreateWeakLambda(this, [this]()
                     {
@@ -656,7 +656,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                     + SHorizontalBox::Slot().FillWidth(1)
                     [SNew(STextBlock).Text(INVTEXT("AGENTS")).Font(MissionUIStyle::GetHeaderFont(17))]
                     + SHorizontalBox::Slot().AutoWidth()
-                    [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTipText(INVTEXT("Close panel")).ButtonColorAndOpacity(FLinearColor(.55f, .09f, .07f))
+                    [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel"))).ButtonColorAndOpacity(FLinearColor(.55f, .09f, .07f))
                         .OnClicked(FOnClicked::CreateWeakLambda(this, [this]()
                         {
                             CloseDetails();

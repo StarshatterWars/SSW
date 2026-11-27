@@ -24,7 +24,7 @@ public:
         for (const FMedalInfo& Medal : Earned)
         {
             Rows->AddSlot().AutoHeight().Padding(0,2)
-                [SNew(SButton).ToolTipText(FText::FromString(Medal.Desc))
+                [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Medal.Desc)))
                     .ButtonColorAndOpacity_Lambda([this, Id=Medal.MedalId]() { return Selected==Id ? FLinearColor(.08f,.3f,.42f) : FLinearColor(.03f,.09f,.13f); })
                     .OnClicked_Lambda([this, Medal, Details]() { Selected=Medal.MedalId; Details->SetText(FText::FromString(Medal.Name+TEXT("\n\n")+Medal.Desc+TEXT("\n\n")+Medal.AwardText)); return FReply::Handled(); })
                     [SNew(SHorizontalBox)

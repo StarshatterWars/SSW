@@ -21,6 +21,7 @@ class UButton;
 class UImage;
 class UGameInstance;
 class UTexture2D;
+class UWidget;
 
 namespace MissionUIStyle
 {
@@ -38,6 +39,7 @@ namespace MissionUIStyle
     TSharedRef<SWidget> MakeDataPane(TSharedRef<SWidget> Content, FMargin Padding = FMargin(12));
 
     TSharedRef<IToolTip> MakeToolTip(TAttribute<FText> Text);
+    void SetToolTip(UWidget* Widget, const FText& Text);
 
     // Colors
     // -----------------------------------------------------------------

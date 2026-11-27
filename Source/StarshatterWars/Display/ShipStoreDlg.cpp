@@ -149,7 +149,7 @@ public:
         else if(Column=="Owned")Label=FText::AsNumber(Entry->Owned);
         else if(Column=="Access")Label=FText::FromString(Entry->Offer.Access);
         return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Margin(FMargin(8,5)).Text(Label.ToUpper())
-            .ToolTipText(Column=="Charges"?CommerceCharges::Quote(Entry->Offer.Price,ECommercePurpose::Purchase).Breakdown():Label).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+            .ToolTip(MissionUIStyle::MakeToolTip(Column=="Charges"?CommerceCharges::Quote(Entry->Offer.Price,ECommercePurpose::Purchase).Breakdown():Label)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Justification(Column=="Price" || Column=="Owned"?ETextJustify::Right:ETextJustify::Left);
     }
 private:FStoreRow Entry;
@@ -196,9 +196,9 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
         }
     }
     FString SkinError;ShipSkinCatalog::Load(FPaths::ProjectContentDir()/TEXT("GameData/Ships/skins.json"),View->Skins,SkinError);
-    Preview=NewObject<UShipBriefingPreview>(this);Preview->SetPurchasePreview();Preview->SetVisibility(ESlateVisibility::Visible);Preview->SetToolTipText(INVTEXT("Drag to orbit / mouse wheel to zoom / double-click to reset"));View->Preview=Preview;
+    Preview=NewObject<UShipBriefingPreview>(this);Preview->SetPurchasePreview();Preview->SetVisibility(ESlateVisibility::Visible);MissionUIStyle::SetToolTip(Preview, INVTEXT("Drag to orbit / mouse wheel to zoom / double-click to reset"));View->Preview=Preview;
     ExpandedPreview.Reset(NewObject<UShipBriefingPreview>(this)); ExpandedPreview->SetPurchasePreview();
-    ExpandedPreview->SetToolTipText(INVTEXT("Drag to rotate / wheel to zoom / double-click to reset"));
+    MissionUIStyle::SetToolTip(ExpandedPreview.Get(), INVTEXT("Drag to rotate / wheel to zoom / double-click to reset"));
     View->ExpandedPreview=ExpandedPreview.Get();
     const auto Weak=TWeakPtr<FStoreView>(View);
     auto Header=SNew(SHeaderRow);
@@ -225,7 +225,7 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
     const TCHAR* Names[]={TEXT("HULLS"),TEXT("SKINS"),TEXT("COMPONENTS"),TEXT("MISSILES"),TEXT("DRONES")};
     const EShipSystemIcon Icons[]={EShipSystemIcon::Ship,EShipSystemIcon::Appearance,EShipSystemIcon::Reactor,EShipSystemIcon::MediumRangeMissile,EShipSystemIcon::MiningDrone};
     for(int32 Index=0;Index<5;++Index)
-        Tabs->AddSlot().FillWidth(1).Padding(2,0)[SNew(SButton).ToolTipText(FText::FromString(Names[Index]))
+        Tabs->AddSlot().FillWidth(1).Padding(2,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Names[Index])))
             .ButtonColorAndOpacity_Lambda([View,Index](){return int32(View->Tab)==Index?MissionUIStyle::RowSelectedBG:MissionUIStyle::RowBG;})
             .OnClicked_Lambda([View,Index](){View->Tab=EShipStoreCategory(Index);View->Selected.Reset();View->Refresh();View->UpdatePreview();return FReply::Handled();})
             [SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth()[SNew(SShipSystemIcon).Icon(Icons[Index])]
@@ -250,7 +250,7 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
                 })])]
                 +SHorizontalBox::Slot().FillWidth(1.4f).Padding(8,0,0,0)[MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
                     +SVerticalBox::Slot().FillHeight(1)[Preview->TakeWidget()]
-                    +SVerticalBox::Slot().AutoHeight()[SNew(SButton).ToolTipText(INVTEXT("Open large ship and skin viewer"))
+                    +SVerticalBox::Slot().AutoHeight()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Open large ship and skin viewer")))
                         .IsEnabled_Lambda([View](){return View->Selected && (View->Tab==EShipStoreCategory::Hulls || View->Tab==EShipStoreCategory::Skins);})
                         .OnClicked_Lambda([View](){View->bExpanded=true;View->UpdatePreview();return FReply::Handled();})
                         [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Camera)]])]]]
@@ -264,13 +264,13 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
                     return View->Selected?FText::Format(INVTEXT("{0}\n{1}"),Reason,CommerceCharges::Quote(View->Selected->Offer.Price*View->BuyQuantity(),ECommercePurpose::Purchase).Breakdown()):Reason;})]
             +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton)
                 .Visibility_Lambda([View](){return View->Selected && View->Selected->Offer.Id==FName(TEXT("Drone/MiningDrone"))?EVisibility::Visible:EVisibility::Collapsed;})
-                .ToolTipText(INVTEXT("Transfer purchased mining drones from this dock to cargo; then use Mining Drone Controls to load a bay"))
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transfer purchased mining drones from this dock to cargo; then use Mining Drone Controls to load a bay")))
                 .IsEnabled_Lambda([View](){FText Reason;return View->Store.IsValid() && View->Store->CanTransferMiningDrone(View->BuyQuantity(),Reason);})
                 .OnClicked_Lambda([View](){if(View->Sales.IsValid()){FOwnedActionSelection W;W.Action=EOwnedCommand::TransferDrone;W.Quantity=View->BuyQuantity();View->Sales->RequestOwnedAction(W,[Weak=TWeakPtr<FStoreView>(View)](bool,const FText& Why,FGuid){if(auto V=Weak.Pin()){V->Feedback=Why;V->Refresh();}},View->Feedback);}View->Refresh();return FReply::Handled();})
                 [SNew(STextBlock).Text(INVTEXT("TO CARGO")).Font(MissionUIStyle::GetRowFont(11))]]
             +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton)
                 .IsEnabled_Lambda([View](){FText Reason;return View->CanBuy(Reason);})
-                .ToolTipText(INVTEXT("Purchase the quoted item and quantity with credits"))
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Purchase the quoted item and quantity with credits")))
                 .OnClicked_Lambda([View](){View->Buy();return FReply::Handled();})
                 [SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Marketplace)]
                     +SHorizontalBox::Slot().AutoWidth().Padding(6,0)[SNew(STextBlock).Text(INVTEXT("PURCHASE")).Font(MissionUIStyle::GetRowFont(12))]]]]
@@ -278,7 +278,7 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
             +SHorizontalBox::Slot().AutoWidth()[SNew(STextBlock).Text(INVTEXT("RENTAL TERM")).Font(MissionUIStyle::GetRowFont(11))]
             +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SBox).WidthOverride(180)[RentalTerms]]
             +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(11)).Text_Lambda([View](){FText Why;View->CanRent(Why);return Why;})]
-            +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTipText(INVTEXT("Rent this specific hull; confirm the term, mandatory insurance and liability before charging"))
+            +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Rent this specific hull; confirm the term, mandatory insurance and liability before charging")))
                 .IsEnabled_Lambda([View](){FText Why;return View->CanRent(Why);}).OnClicked_Lambda([View](){View->Rent();return FReply::Handled();})
                 [SNew(STextBlock).Text_Lambda([View](){return View->PendingRental.IsValid()?INVTEXT("CONFIRM RENTAL"):INVTEXT("RENT");}).Font(MissionUIStyle::GetRowFont(12))]]]
         +SVerticalBox::Slot().AutoHeight().Padding(8,4)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).AutoWrapText(true).Text_Lambda([View](){return View->Feedback;})];
@@ -289,10 +289,10 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
         [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(INVTEXT("SHIP VIEWER")).Font(MissionUIStyle::GetHeaderFont(16))]
-                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Reset view"))
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Reset view")))
                     .OnClicked_Lambda([View](){if(auto* P=View->ExpandedPreview.Get())P->ResetView();return FReply::Handled();})
                     [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Refresh)]]
-                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Close ship viewer"))
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close ship viewer")))
                     .OnClicked_Lambda([View](){View->bExpanded=false;return FReply::Handled();})
                     [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]]
             +SVerticalBox::Slot().FillHeight(1)[ExpandedPreview->TakeWidget()])

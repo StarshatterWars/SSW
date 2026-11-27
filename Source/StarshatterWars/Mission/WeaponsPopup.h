@@ -1,5 +1,6 @@
 #pragma once
 #include "Sensor.h"
+#include "MissionUIStyle.h"
 #include "FittingMetrics.h"
 
 #include "Widgets/SCompoundWidget.h"
@@ -161,7 +162,7 @@ private:
     TSharedRef<SWidget> ButtonLabel(const FString& S,int32 Size=16) { return ModernButtons.Content(S,Size); }
     TSharedRef<SWidget> OrderButton(int32 I,WeaponsOrders Order,const TCHAR* Caption) {
         return SNew(SButton).ButtonStyle(&ModernButtons.Cyan).IsFocusable(false)
-            .ToolTipText(Text(Caption))
+            .ToolTip(MissionUIStyle::MakeToolTip(Text(Caption)))
             .ButtonColorAndOpacity_Lambda([this,I,Order](){auto* G=Group(I);return G && G->GetFiringOrders()==Order ? FLinearColor(0.45f,0.8f,1.0f) : FLinearColor::White;})
             .IsEnabled_Lambda([this,I](){return Operable() && Group(I);})
             .OnClicked_Lambda([this,I,Order](){if (Operable()) if (auto* G=Group(I)) G->SetFiringOrders(Order); return FReply::Handled();})
@@ -308,7 +309,7 @@ private:
             Root->AddSlot().AutoHeight().Padding(8,0,8,8)
             [SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,8,0)
-                    [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Weapon).ToolTipText(Text(TEXT("Capital ship armament, defensive systems and probe stores")))]
+                    [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Weapon).ToolTip(MissionUIStyle::MakeToolTip(Text(TEXT("Capital ship armament, defensive systems and probe stores"))))]
                 +SHorizontalBox::Slot().FillWidth(1)
                     [SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12)).AutoWrapText(true).ColorAndOpacity(Blue()).Text_Lambda([this](){return CapitalReadout;})]];
         TSharedPtr<SVerticalBox> Rows;
@@ -369,11 +370,11 @@ private:
             Rows->AddSlot().FillHeight(1).Padding(0,3)
             [SNew(SHorizontalBox)
              +SHorizontalBox::Slot().FillWidth(1.5f)
-              [SNew(SButton).ButtonStyle(&ModernButtons.Cyan).IsFocusable(false).ToolTipText(Text(TEXT("Hold to request group fire")))
+              [SNew(SButton).ButtonStyle(&ModernButtons.Cyan).IsFocusable(false).ToolTip(MissionUIStyle::MakeToolTip(Text(TEXT("Hold to request group fire"))))
                .IsEnabled_Lambda([this,I](){auto* W=Group(I);return Operable() && W && W->NumWeapons()>0 && W->GetFiringOrders()==WeaponsOrders::MANUAL;})
                .OnPressed_Lambda([this,I](){if(Operable())HeldGroup=I;})
                .OnReleased_Lambda([this](){StopFire();})
-               .HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTipText(GroupTooltip)
+               .HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTip(MissionUIStyle::MakeToolTip(GroupTooltip))
                [SNew(SShipSystemIcon).Icon(GroupIcon)]]
              +SHorizontalBox::Slot().AutoWidth().Padding(3)[SNew(SBox).WidthOverride(12)
               [SNew(SProgressBar).BarFillType(EProgressBarFillType::BottomToTop)

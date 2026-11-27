@@ -43,19 +43,19 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
             Line->AddSlot().FillWidth(1).Padding(8, 6)
                 [SNew(STextBlock).Text(FText::FromString(Label).ToUpper())
                     .Font(MissionUIStyle::GetRowFont(12)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
-                    .ToolTipText(FText::FromString(Label))];
+                    .ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Label)))];
         Line->AddSlot().FillWidth(1).Padding(8,6)
             [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11))
                 .Text(FText::FromString(Hull.HullId.ToString(EGuidFormats::DigitsWithHyphens).ToUpper()))
                 .OverflowPolicy(ETextOverflowPolicy::Ellipsis)
-                .ToolTipText(FText::FromString(TEXT("HULL ID: ")+Hull.HullId.ToString(EGuidFormats::DigitsWithHyphens).ToUpper()))];
+                .ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(TEXT("HULL ID: ")+Hull.HullId.ToString(EGuidFormats::DigitsWithHyphens).ToUpper())))];
         const auto LocationText = [Weak = TWeakObjectPtr<UShipInsuranceSubsystem>(Insurance), Id = Hull.HullId]()
         {
             const auto* Entry = Weak.IsValid() ? Weak->FindShip(Id) : nullptr;
             return Entry && !Entry->Location.IsEmpty() ? FText::FromString(Entry->Location).ToUpper() : INVTEXT("LOCATION UNKNOWN");
         };
         Line->AddSlot().FillWidth(1).Padding(8, 6)
-            [SNew(STextBlock).Text_Lambda(LocationText).ToolTipText_Lambda(LocationText)
+            [SNew(STextBlock).Text_Lambda(LocationText).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda(LocationText)))
                 .Font(MissionUIStyle::GetRowFont(12)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
         Line->AddSlot().FillWidth(1).Padding(8, 6)
             [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12))
@@ -89,7 +89,7 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
                     if (Profile.SelectedHangarHull == Id) return INVTEXT("SELECTED");
                     return INVTEXT("STORED");
                 })
-                .ToolTipText(INVTEXT("Active: craft currently assigned to you. Selected: saved choice for your next Free Verse entry. Stored: available in your hangar."))];
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Active: craft currently assigned to you. Selected: saved choice for your next Free Verse entry. Stored: available in your hangar.")))];
         const auto* Design = ShipDesignRegistry::Find(Hull.Design);
         const bool bFighter = Design && Design->Category == EShipCategory::Fighter;
         const auto Weak = TWeakObjectPtr<UShipInsuranceSubsystem>(Insurance);
@@ -103,7 +103,7 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
         Line->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(220)[Actions]];
         Actions->AddSlot().AutoWidth().Padding(4)
             [
-                SNew(SButton).ToolTipText(INVTEXT("Select hull for your next Free Verse entry — docked service. Training missions board their required fighter automatically.")).IsEnabled_Lambda(Docked)
+                SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Select hull for your next Free Verse entry — docked service. Training missions board their required fighter automatically."))).IsEnabled_Lambda(Docked)
                 .OnClicked_Lambda([Weak, Id = Hull.HullId, Feedback, Selected]()
                 {
                     if (auto* Service = Weak.Get())
@@ -130,7 +130,7 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
         const FOpenShipInsurance Open = OnInsurance;
         Actions->AddSlot().AutoWidth().Padding(4)
             [
-                SNew(SButton).ToolTipText(INVTEXT("Insurance")).IsEnabled_Lambda(Docked)
+                SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Insurance"))).IsEnabled_Lambda(Docked)
                 .OnClicked_Lambda([Open, Id = Hull.HullId, Selected]()
                 {
                     *Selected = Id;
@@ -145,8 +145,8 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
             return Players && Players->GetPlayerInfo().AssignedHangarHull == Id && FStationServices::IsDocked();
         };
         Actions->AddSlot().AutoWidth().Padding(4)
-            [SNew(SButton).ToolTipText_Lambda([Repairable]()
-                { return Repairable() ? FText::Format(INVTEXT("Full repair — {0} credits"), FText::AsNumber(FStationServices::FullRepairCost())) : INVTEXT("Repair — dock the assigned fighter or ship first"); })
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Repairable]()
+                { return Repairable() ? FText::Format(INVTEXT("Full repair — {0} credits"), FText::AsNumber(FStationServices::FullRepairCost())) : INVTEXT("Repair — dock the assigned fighter or ship first"); })))
                 .IsEnabled_Lambda([Repairable]() { return Repairable() && FStationServices::FullRepairCost() > 0; })
                 .OnClicked_Lambda([Instance = TWeakObjectPtr<UGameInstance>(GetGameInstance()), Feedback, Repairable]()
                 { if (Repairable()) FStationServices::RequestRepair(Instance.Get(),[Feedback](bool,const FText& Why,FGuid){*Feedback=Why;},*Feedback); return FReply::Handled(); })
@@ -178,7 +178,7 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
                         *R->HullId.ToString(EGuidFormats::Short),R->State==EShipRentalState::Active?(FDateTime::UtcNow().ToUnixTimestamp()>=R->DueUtc?TEXT("OVERDUE - RETURN REQUIRED"):TEXT("ACTIVE")):TEXT("CLOSED"),
                         *FDateTime::FromUnixTimestamp(R->DueUtc).ToString(TEXT("%Y-%m-%d %H:%M")),*R->ReturnDock.ToUpper(),*R->Lessor.ToString().ToUpper(),R->Fee,R->Premium,R->UnpaidLiability));
                 })]
-            +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Pay outstanding rental loss liability from your wallet; docked service"))
+            +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Pay outstanding rental loss liability from your wallet; docked service")))
                 .IsEnabled_Lambda([Game=TWeakObjectPtr<UGameInstance>(Instance),Id=C.Id,Weak](){const auto* P=Game.IsValid()?Game->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;return P && Weak.IsValid() && Weak->CanInsure() && P->GetPlayerInfo().ShipRentals.ContainsByPredicate([Id](const auto& R){return R.Id==Id && R.UnpaidLiability>0;});})
                 .OnClicked_Lambda([Weak,Id=C.Id,Feedback](){if(Weak.IsValid()){FOwnedActionSelection W;W.Action=EOwnedCommand::Debt;W.Hull=Id;Weak->RequestOwnedAction(W,[Feedback](bool,const FText& Why,FGuid){*Feedback=Why;},*Feedback);}return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Marketplace)]]];
     }
@@ -189,7 +189,7 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
             +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(11))
                 .Text_Lambda([Weak,Selected](){FText Why;if(Weak.IsValid()){const auto* H=Weak->FindShip(*Selected);if(H && H->RentalId.IsValid())Weak->CanReturnRental(*Selected,Why);else Weak->CanSellHull(*Selected,Why);}return Why;})]
             +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton)
-                .ToolTipText(INVTEXT("Sell an owned hull or return a rental. Select a row, review the quote and click twice to confirm. Active, last owned fighter, loaned and cargo-bearing hulls are protected."))
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Sell an owned hull or return a rental. Select a row, review the quote and click twice to confirm. Active, last owned fighter, loaned and cargo-bearing hulls are protected.")))
                 .IsEnabled_Lambda([Weak,Selected](){FText Why;if(!Weak.IsValid())return false;const auto* H=Weak->FindShip(*Selected);return H && (H->RentalId.IsValid()?Weak->CanReturnRental(*Selected,Why):Weak->CanSellHull(*Selected,Why));})
                 .OnClicked_Lambda([Weak,Selected,Confirm,Feedback](){if(!Weak.IsValid())return FReply::Handled();if(*Confirm!=*Selected){*Confirm=*Selected;*Feedback=INVTEXT("Review the quote above. Click CONFIRM again to hand over this hull.");return FReply::Handled();}const auto* H=Weak->FindShip(*Selected);FOwnedActionSelection W;W.Action=H && H->RentalId.IsValid()?EOwnedCommand::Return:EOwnedCommand::Sell;W.Hull=*Selected;Weak->RequestOwnedAction(W,[Feedback](bool,const FText& Why,FGuid){*Feedback=Why;},*Feedback);Confirm->Invalidate();return FReply::Handled();})
                 [SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Marketplace)]

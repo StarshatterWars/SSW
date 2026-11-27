@@ -120,7 +120,7 @@ void UInMissionPanelBase::NativeConstruct()
                 [SNew(SButton).ButtonStyle(&FooterButtonStyle)
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
                     .OnClicked_Lambda([this](){RequestPanelClose();return FReply::Handled();})
-                    .ToolTipText(FText::FromString(TEXT("Close")))
+                    .ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(TEXT("Close"))))
                     [CloseContent]]]);
     }
     else if (ShowsFooter())

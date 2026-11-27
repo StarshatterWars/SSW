@@ -193,7 +193,7 @@ void UMissionsPanelDriver::BuildDriverLayout()
     SummarySlot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
     SummarySlot->SetVerticalAlignment(VAlign_Center);
     SummarySlot->SetPadding(FMargin(0.f));
-    SummaryButton->SetToolTipText(NSLOCTEXT("Missions", "CampaignSummaryTooltip", "Show active campaign summary"));
+    MissionUIStyle::SetToolTip(SummaryButton, NSLOCTEXT("Missions", "CampaignSummaryTooltip", "Show active campaign summary"));
     SummaryButton->OnClicked.AddUniqueDynamic(this, &UMissionsPanelDriver::OpenCampaignSummary);
     BriefingTab = MakeIconTab(TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Briefing_256x256.T_Briefing_256x256"));
     BriefingTab->SetIsEnabled(false);
@@ -246,7 +246,7 @@ void UMissionsPanelDriver::BuildDriverLayout()
     SummaryDetails->SetAutoWrapText(true);
     SummaryScroll->AddChild(SummaryDetails);
     SummaryClose = MakeIconTab(TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Check_256x256.T_Check_256x256"));
-    SummaryClose->SetToolTipText(NSLOCTEXT("Missions", "CloseCampaignSummary", "Close campaign summary"));
+    MissionUIStyle::SetToolTip(SummaryClose, NSLOCTEXT("Missions", "CloseCampaignSummary", "Close campaign summary"));
     SummaryClose->OnClicked.AddUniqueDynamic(this, &UMissionsPanelDriver::CloseCampaignSummary);
     UVerticalBoxSlot* CloseSlot = SummaryColumn->AddChildToVerticalBox(SummaryClose);
     CloseSlot->SetHorizontalAlignment(HAlign_Right);
@@ -402,13 +402,13 @@ void UMissionsPanelDriver::RefreshTabAccess()
     CampaignTab->SetIsEnabled(bCampaignUnlocked);
     StoryTab->SetIsEnabled(bCampaignUnlocked);
     SummaryButton->SetIsEnabled(Campaign::GetCampaign() != nullptr);
-    CampaignTab->SetToolTipText(FText::FromString(bCampaignUnlocked
+    MissionUIStyle::SetToolTip(CampaignTab, FText::FromString(bCampaignUnlocked
         ? TEXT("View active campaign missions") : TEXT("Deploy a campaign after Flight School or as a first-run Ensign")));
     const bool bStandaloneUnlocked = AreStandaloneTabsUnlocked();
     for (UButton* Tab : {SingleTab.Get()})
     {
         Tab->SetIsEnabled(bStandaloneUnlocked);
-        Tab->SetToolTipText(bStandaloneUnlocked ? FText::GetEmpty()
+        MissionUIStyle::SetToolTip(Tab, bStandaloneUnlocked ? FText::GetEmpty()
             : FText::FromString(TEXT("Complete Flight School or start as an Ensign to unlock")));
     }
 }

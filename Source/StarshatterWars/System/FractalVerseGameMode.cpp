@@ -1,4 +1,5 @@
 #include "FractalVerseGameMode.h"
+#include "MissionUIStyle.h"
 #include "PanelCloseIcon.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -54,7 +55,7 @@ void AFractalVerseController::BeginPlay()
                         +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,0)
                             [SNew(STextBlock).Text(INVTEXT("Connection check only. Local career saves are not loaded or written.")).Font(MissionUIStyle::GetRowFont(11))]
                         +SVerticalBox::Slot().AutoHeight().Padding(0,12,0,0)
-                            [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ButtonColorAndOpacity(FLinearColor(.55f,.09f,.07f)).ToolTipText(INVTEXT("Close this connection check"))
+                            [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ButtonColorAndOpacity(FLinearColor(.55f,.09f,.07f)).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close this connection check")))
                                 .OnClicked_Lambda([](){FPlatformMisc::RequestExit(false);return FReply::Handled();})
                                 [SNew(SPanelCloseIcon)]])];
                 Viewport->AddViewportWidgetContent(ConnectionReview.ToSharedRef(),100);

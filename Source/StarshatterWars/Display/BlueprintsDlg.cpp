@@ -145,7 +145,7 @@ TSharedRef<SWidget> UBlueprintsDlg::RebuildWidget()
     auto Buttons=SNew(SHorizontalBox);
     for (bool Original : {true,false})
         Buttons->AddSlot().AutoWidth().Padding(6,0)
-        [SNew(SButton).ToolTipText(Original ? INVTEXT("Buy blueprint original from NPC publisher — unlimited runs") : INVTEXT("Buy limited-run blueprint copy from NPC publisher"))
+        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Original ? INVTEXT("Buy blueprint original from NPC publisher — unlimited runs") : INVTEXT("Buy limited-run blueprint copy from NPC publisher")))
             .IsEnabled_Lambda([Weak,Model,Original]() { FText Reason; return Weak.IsValid() && Model->Selected && Weak->CanPurchase(Model->Selected->Recipe,Original,Reason); })
             .OnClicked_Lambda([Weak,Model,Original]() { if (Weak.IsValid() && Model->Selected) Weak->RequestPurchase(Model->Selected->Recipe,Original,[WeakModel=TWeakPtr<FBlueprintTable>(Model)](bool,const FText& Why,FGuid){if(auto M=WeakModel.Pin()){M->Feedback=Why;M->Refresh();}},Model->Feedback); Model->Refresh(); return FReply::Handled(); })
             [SNew(SShipSystemIcon).Icon(Original ? EShipSystemIcon::Reference : EShipSystemIcon::Replace)]];
@@ -155,7 +155,7 @@ TSharedRef<SWidget> UBlueprintsDlg::RebuildWidget()
             .Value_Lambda([Model]() { return Model->Runs; })
             .OnValueChanged_Lambda([Model](int32 Value) { Model->Runs=Value; Model->LastPreflight=0; })];
     Buttons->AddSlot().AutoWidth().Padding(6,0)
-    [SNew(SButton).ToolTipText_Lambda([Weak,Model]() { RefreshPreflight(Weak,Model); return Model->Preflight; })
+    [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Weak,Model]() { RefreshPreflight(Weak,Model); return Model->Preflight; })))
         .IsEnabled_Lambda([Weak,Model]() { RefreshPreflight(Weak,Model); return Model->CanInstall; })
         .OnClicked_Lambda([Weak,Model]()
         {
@@ -169,7 +169,7 @@ TSharedRef<SWidget> UBlueprintsDlg::RebuildWidget()
         const auto Terms=[Weak,Model,Activity](FText& Reason)->bool
         {RefreshPreflight(Weak,Model);const auto* Site=FStationServices::Facility();double Seconds=0;int64 Price=0;return Weak.IsValid() && Site && Weak->CanBlueprintService(*Site,Model->License,Activity,Model->Runs,Seconds,Price,Reason);};
         Buttons->AddSlot().AutoWidth().Padding(6,0)[SNew(SButton)
-            .ToolTipText_Lambda([Terms,Activity](){FText Why;Terms(Why);return FText::Format(INVTEXT("{0}\n{1}"),Activity==TEXT("ResearchMaterial")?INVTEXT("RESEARCH MATERIAL EFFICIENCY +1 PERCENTAGE POINT"):Activity==TEXT("ResearchTime")?INVTEXT("RESEARCH TIME EFFICIENCY +2 PERCENTAGE POINTS"):INVTEXT("MAKE A LICENSED COPY USING THE RUNS VALUE"),Why);})
+            .ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Terms,Activity](){FText Why;Terms(Why);return FText::Format(INVTEXT("{0}\n{1}"),Activity==TEXT("ResearchMaterial")?INVTEXT("RESEARCH MATERIAL EFFICIENCY +1 PERCENTAGE POINT"):Activity==TEXT("ResearchTime")?INVTEXT("RESEARCH TIME EFFICIENCY +2 PERCENTAGE POINTS"):INVTEXT("MAKE A LICENSED COPY USING THE RUNS VALUE"),Why);})))
             .IsEnabled_Lambda([Terms](){FText Why;return Terms(Why);})
             .OnClicked_Lambda([Weak,Model,Activity](){RefreshPreflight(Weak,Model);const auto* Site=FStationServices::Facility();if(Weak.IsValid() && Site)Weak->RequestBlueprintService(*Site,Model->License,Activity,Model->Runs,[W=TWeakPtr<FBlueprintTable>(Model)](bool,const FText& Why,FGuid){if(auto M=W.Pin()){M->Feedback=Why;M->LastPreflight=0;M->Refresh();}},Model->Feedback);return FReply::Handled();})
             [SNew(SShipSystemIcon).Icon(Activity==TEXT("Copying")?EShipSystemIcon::Replace:Activity==TEXT("ResearchMaterial")?EShipSystemIcon::Skills:EShipSystemIcon::Reactor)]];

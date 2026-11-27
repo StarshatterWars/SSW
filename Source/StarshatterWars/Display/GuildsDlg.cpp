@@ -41,7 +41,7 @@ public:
     TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
     {
         const FString Text=Column==TEXT("Name")?Item->Name:Column==TEXT("Kind")?Item->Kind:Column==TEXT("Empire")?Item->Empire:Item->Status;
-        return SNew(STextBlock).Text(FText::FromString(Text.ToUpper())).ToolTipText(FText::FromString(Text)).Font(MissionUIStyle::GetRowFont(12)).Margin(FMargin(6,4)).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
+        return SNew(STextBlock).Text(FText::FromString(Text.ToUpper())).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Text))).Font(MissionUIStyle::GetRowFont(12)).Margin(FMargin(6,4)).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
     }
 private:FRow Item;
 };
@@ -122,7 +122,7 @@ public:
     }
 private:
     TSharedRef<SWidget> Button(EShipSystemIcon Icon,FText Tip,TFunction<void()> Action,TFunction<bool()> Enabled={})
-    {return SNew(SButton).ToolTipText(Tip).IsEnabled_Lambda([this,Enabled](){return Service.IsValid() && (!Enabled || Enabled());})
+    {return SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Tip)).IsEnabled_Lambda([this,Enabled](){return Service.IsValid() && (!Enabled || Enabled());})
         .OnClicked_Lambda([this,Action](){Action();Refresh(0,0);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(Icon)];}
     void Invoke(TFunction<bool(UGuildCatalogSubsystem&)> Action)
     {if(Service.IsValid())Action(*Service.Get());else Feedback=INVTEXT("Guild services are unavailable.");}

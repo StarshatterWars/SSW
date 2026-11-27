@@ -25,6 +25,7 @@
 #include "Engine/GameInstance.h"
 #include "StarshatterUIStyleSubsystem.h"
 #include "Components/Button.h"
+#include "Components/Border.h"
 #include "Components/Image.h"
 #include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
@@ -34,7 +35,34 @@
 namespace MissionUIStyle
 {
     TSharedRef<IToolTip> MakeToolTip(TAttribute<FText> Text)
-    {return SNew(SToolTip).Font(GetRowFont(13)).Text(Text).TextMargin(FMargin(10,7));}
+    {
+        return SNew(SToolTip).Font(GetLimerickFont(12)).TextMargin(FMargin(10,7))
+            .Text_Lambda([Text=MoveTemp(Text)](){return Text.Get(FText::GetEmpty()).ToUpper();});
+    }
+
+    void SetToolTip(UWidget* Widget, const FText& Text)
+    {
+        if (!Widget) return;
+        if (Text.IsEmpty())
+        {
+            Widget->SetToolTip(nullptr);
+            Widget->SetToolTipText(FText::GetEmpty());
+            return;
+        }
+
+        const FText Uppercase = Text.ToUpper();
+        Widget->SetToolTipText(Uppercase);
+        auto* Content = NewObject<UTextBlock>(Widget);
+        Content->SetText(Uppercase);
+        Content->SetFont(GetLimerickFont(12));
+        Content->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+        Content->SetWrapTextAt(420.f);
+        auto* Border = NewObject<UBorder>(Widget);
+        Border->SetBrushColor(PanelBG.CopyWithNewOpacity(1.f));
+        Border->SetPadding(FMargin(10,7));
+        Border->SetContent(Content);
+        Widget->SetToolTip(Border);
+    }
 
     const FTableRowStyle& FlightTableRowStyle()
     {

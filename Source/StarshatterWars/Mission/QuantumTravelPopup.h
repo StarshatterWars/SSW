@@ -44,12 +44,12 @@ public:
              [SNew(SHorizontalBox)
               +SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)
               [SNew(SButton).ButtonStyle(&Blue).HAlign(HAlign_Center).VAlign(VAlign_Center)
-                .ContentPadding(FMargin(14,6)).ToolTipText(INVTEXT("Refresh destinations"))
+                .ContentPadding(FMargin(14,6)).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Refresh destinations")))
                 .OnClicked_Lambda([this](){Rebuild();return FReply::Handled();})
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Refresh)]]
               +SHorizontalBox::Slot().AutoWidth()
               [SNew(SButton).ButtonStyle(&Red).HAlign(HAlign_Center).VAlign(VAlign_Center)
-                .ContentPadding(FMargin(14,6)).ToolTipText(INVTEXT("Abort jump countdown"))
+                .ContentPadding(FMargin(14,6)).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Abort jump countdown")))
                 .IsEnabled_Lambda([this](){Ship* P=Player();auto* D=P?P->GetQuantumDrive():nullptr;return Operate() && D && (D->ActiveState()==QuantumDrive::ACTIVE_COUNTDOWN || D->ActiveState()==QuantumDrive::ACTIVE_PREWARP);})
                 .OnClicked_Lambda([this](){Ship* P=Player();if(Operate() && P && P->GetQuantumDrive())P->GetQuantumDrive()->CancelJump();Message=TEXT("Quantum countdown aborted; drive discharged.");return FReply::Handled();})
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]];

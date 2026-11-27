@@ -1,4 +1,5 @@
 #include "CockpitMiniControls.h"
+#include "MissionUIStyle.h"
 #include "Engine/World.h"
 #include "Styling/CoreStyle.h"
 #include "FighterHUDDetails.h"
@@ -39,7 +40,7 @@ void SCockpitMiniControls::Construct(const FArguments&,TWeakPtr<SFighterHUDDetai
     auto Row=SNew(SHorizontalBox);
     for (const auto& Item : Shortcuts())
         Row->AddSlot().FillWidth(1).Padding(3)
-        [SNew(SButton).ButtonStyle(&Button).ToolTipText(FText::FromString(Item.Tooltip))
+        [SNew(SButton).ButtonStyle(&Button).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Item.Tooltip)))
             .IsEnabled_Lambda([Weak=HUD,Action=Item.Action]() { auto View=Weak.Pin(); return View && View->CanUseCockpitShortcut(Action); })
             .OnClicked_Lambda([Weak=HUD,Action=Item.Action]() { if (auto View=Weak.Pin()) View->ExecuteCockpitShortcut(Action); return FReply::Handled(); })
             [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SShipSystemIcon).Icon(Item.Icon)]]];

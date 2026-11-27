@@ -84,7 +84,7 @@ UTextBlock* UMultiplayerDlg::Label(const FString& Text,int32 Size)
 UButton* UMultiplayerDlg::Button(const FString& Text,UVerticalBox* Parent)
 {
     auto* B=WidgetTree->ConstructWidget<UButton>();B->AddChild(Label(Text,16));
-    B->SetToolTipText(FText::FromString(Text));MissionUIStyle::ApplyActionButtonStyle(B,TEXT("Cyan"));
+    MissionUIStyle::SetToolTip(B, FText::FromString(Text));MissionUIStyle::ApplyActionButtonStyle(B,TEXT("Cyan"));
     CastChecked<UTextBlock>(B->GetContent())->SetFont(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 13));
     auto* Height=WidgetTree->ConstructWidget<USizeBox>();Height->SetHeightOverride(48);Height->SetContent(B);
     Parent->AddChildToVerticalBox(Height)->SetPadding(FMargin(0,6));return B;
@@ -124,7 +124,7 @@ void UMultiplayerDlg::BuildSessionScreen()
         Width->SetContent(Container);
         Modes->AddChildToHorizontalBox(Width)->SetPadding(FMargin(0, 0, 8, 0));
         auto* Tab = Button(Caption, Container);
-        Tab->SetToolTipText(FText::GetEmpty());
+        MissionUIStyle::SetToolTip(Tab, FText::GetEmpty());
         return Tab;
     };
     HostTab = AddTab(TEXT("CREATE SESSION"));
@@ -191,7 +191,7 @@ void UMultiplayerDlg::BuildSessionScreen()
             CardSlot->SetHorizontalAlignment(HAlign_Fill);
             CardSlot->SetVerticalAlignment(VAlign_Fill);
             CardSlot->SetPadding(FMargin(SessionRowInset, 0));
-            if (!Mission.Desc.IsEmpty()) Row->SetToolTipText(FText::FromString(Mission.Desc));
+            if (!Mission.Desc.IsEmpty()) MissionUIStyle::SetToolTip(Row, FText::FromString(Mission.Desc));
             StyleSessionRow(*Row);
             Row->SetClickMethod(EButtonClickMethod::MouseDown);
             auto* Height = WidgetTree->ConstructWidget<USizeBox>();
@@ -366,7 +366,7 @@ void UMultiplayerDlg::RefreshRoster()
             auto* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
             auto* PilotName = Label(Name, 13);
             PilotName->SetTextOverflowPolicy(ETextOverflowPolicy::Ellipsis);
-            PilotName->SetToolTipText(FText::FromString(Name));
+            MissionUIStyle::SetToolTip(PilotName, FText::FromString(Name));
             auto* NameSlot = Row->AddChildToHorizontalBox(PilotName);
             NameSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
             NameSlot->SetPadding(FMargin(0, 0, 8, 0));
@@ -470,7 +470,7 @@ void UMultiplayerDlg::BuildLobbyScreen(UVerticalBox* Main, UOverlay* PlayField)
     ActionSlot->SetVerticalAlignment(VAlign_Center);
     ActionSlot->SetPadding(FMargin(0, 0, 12, 0));
     auto* Ready = Button(TEXT("\u2713  SET READY"), Actions);
-    Ready->SetToolTipText(FText::GetEmpty());
+    MissionUIStyle::SetToolTip(Ready, FText::GetEmpty());
     Ready->SetClickMethod(EButtonClickMethod::MouseDown);
     ReadyLabel = Cast<UTextBlock>(Ready->GetChildAt(0));
     Ready->OnClicked.AddDynamic(this, &ThisClass::ToggleReady);

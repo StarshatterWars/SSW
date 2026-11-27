@@ -183,7 +183,7 @@ private:
     TSharedRef<SWidget> Button(const FString& S, TFunction<void()> Action,
         TFunction<bool()> Enabled=[](){return true;}, TSharedPtr<SWidget> Icon = nullptr) {
         return SNew(SButton).ButtonStyle(&ModernButtons.Cyan).ContentPadding(FMargin(8,6)).IsEnabled_Lambda([Enabled](){return Enabled();})
-            .ToolTipText(Text(S)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .ToolTip(MissionUIStyle::MakeToolTip(Text(S))).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .OnClicked_Lambda([Action](){Action();return FReply::Handled();})[Icon ? Icon.ToSharedRef() : ButtonLabel(S)];
     }
     static FString RepairETR(Ship* P, SimSystem* S)
@@ -284,7 +284,7 @@ private:
                 .Percent_Lambda([this,SourceIndex](){auto* S=SystemAt(SourceIndex);
                     return TOptional<float>(S ? float(FMath::Clamp(S->GetPowerLevel()/100.0,0.0,1.0)) : 0.0f);})];
             Sources->AddSlot().AutoHeight().Padding(0,10,0,3)
-                [SNew(SButton).ButtonStyle(&ModernButtons.Cyan).ToolTipText(Text(Name(Source)))
+                [SNew(SButton).ButtonStyle(&ModernButtons.Cyan).ToolTip(MissionUIStyle::MakeToolTip(Text(Name(Source))))
                     .OnClicked_Lambda([this,SourceIndex](){Select(SourceIndex);return FReply::Handled();})
                     [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Reactor)]];
             Sources->AddSlot().AutoHeight()[SNew(STextBlock).AutoWrapText(true).Font(FCoreStyle::GetDefaultFontStyle("Regular",14)).ColorAndOpacity(FLinearColor(0.25f,0.7f,1)).Text_Lambda([this,SourceIndex](){
@@ -293,7 +293,7 @@ private:
             for (int c=0;c<Source->Clients().size();++c) {
                 const int Index=SystemIndex(Source->Clients()[c]); if (Index<0) continue;
                 Sources->AddSlot().AutoHeight().Padding(12,2)
-                [SNew(SButton).ButtonStyle(&ModernButtons.Cyan).ToolTipText(Text(Name(Source->Clients()[c])))
+                [SNew(SButton).ButtonStyle(&ModernButtons.Cyan).ToolTip(MissionUIStyle::MakeToolTip(Text(Name(Source->Clients()[c]))))
                     .OnClicked_Lambda([this,Index](){Select(Index);return FReply::Handled();})
                     [SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,8,0)

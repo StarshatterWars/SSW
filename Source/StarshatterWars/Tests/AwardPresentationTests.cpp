@@ -36,7 +36,7 @@ bool FAwardPresentationTest::RunTest(const FString&)
     auto* Logbook=NewObject<UAwardShowDlg>(World);Logbook->Initialize();Logbook->TakeWidget();Logbook->EnsureUi();Logbook->EnsureUi();
     for(auto* Button:{Mission->btn_close,Logbook->btn_close}){
         if(!TestNotNull(TEXT("Standard red close button"),Button))continue;
-        TestEqual(TEXT("Award close uses standard tooltip"),Button->GetToolTipText().ToString(),FString(TEXT("Close and return to the live session")));
+        TestEqual(TEXT("Award close uses uppercase tooltip"),Button->GetToolTipText().ToString(),FString(TEXT("CLOSE AND RETURN TO THE LIVE SESSION")));
         auto* Box=Cast<USizeBox>(Button->GetContent());TestNotNull(TEXT("No text on accept button"),Box);
         auto* Icon=Box?Cast<UNativeWidgetHost>(Box->GetContent()):nullptr;
         if(TestNotNull(TEXT("Font-independent close icon"),Icon)){Icon->TakeWidget();TestTrue(TEXT("Close glyph is mounted"),Icon->GetContent().IsValid());}

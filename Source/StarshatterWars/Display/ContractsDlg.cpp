@@ -286,7 +286,7 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
     Actions->AddSlot().AutoWidth().Padding(0,0,6,0)
     [SNew(SButton)
         .Text_Lambda([AbandonArmed](){return *AbandonArmed ? INVTEXT("CONFIRM ABANDON") : INVTEXT("ABANDON");})
-        .ToolTipText(INVTEXT("Abandon your active courier contract. The sealed package is removed and collateral is forfeited. Click twice to confirm."))
+        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Abandon your active courier contract. The sealed package is removed and collateral is forfeited. Click twice to confirm.")))
         .Visibility_Lambda([GetSelectedOffer](){const auto* Offer=GetSelectedOffer();return Offer && Offer->Terms.Type==ESSWContractType::Courier &&
             Offer->State==EContractState::InProgress && Offer->Acceptor==Sim::TrainingContractPilot ? EVisibility::Visible : EVisibility::Collapsed;})
         .OnClicked_Lambda([AbandonArmed,GetSelectedOffer,Feedback,Execute]()

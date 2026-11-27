@@ -162,7 +162,7 @@ void UMenuDlg::BuildModernMenu()
     if (Tactical) Tactical->SetVisibility(ESlateVisibility::Collapsed);
     BtnTac=nullptr;BtnQuit=Exit?Exit:NewButton(TEXT("BtnQuit"));
     auto Card=[&](UButton* Button,const TCHAR* Heading,const TCHAR* Subtitle,float X,float Y,float W,float H,bool Primary=false){
-        Button->ClearChildren();Button->SetToolTipText(FText::FromString(Subtitle));Place(Button,X,Y,W,H);
+        Button->ClearChildren();MissionUIStyle::SetToolTip(Button, FText::FromString(Subtitle));Place(Button,X,Y,W,H);
         // Separate hit-test-transparent labels protect against stale BP content.
         const float LabelInset=Button==BtnQuit?54.f:86.f;
         Label(Heading,Primary?24:18,Button==BtnQuit?Muted:White,X+LabelInset,Y+(Primary?27:20),W-LabelInset-28,36,true);
@@ -792,7 +792,7 @@ void UMenuDlg::ApplyMenuGating()
     // Default: enable everything (except multiplayer rule inside EnableMenuButtons)
     EnableMenuButtons(true);
 
-    if(BtnMulti){BtnMulti->SetIsEnabled(false);BtnMulti->SetToolTipText(INVTEXT("Multiplayer temporarily disabled during universe integration"));}
+    if(BtnMulti){BtnMulti->SetIsEnabled(false);MissionUIStyle::SetToolTip(BtnMulti, INVTEXT("Multiplayer temporarily disabled during universe integration"));}
     // New pilots can enter Janek before accepting a campaign from an agent.
     if (!bHasCampaignSelected)
     {
@@ -815,7 +815,7 @@ void UMenuDlg::ApplyMenuGating()
     if(BtnMission)
     {
         BtnMission->SetIsEnabled(false);
-        BtnMission->SetToolTipText(INVTEXT("Mod Editor temporarily disabled during universe integration"));
+        MissionUIStyle::SetToolTip(BtnMission, INVTEXT("Mod Editor temporarily disabled during universe integration"));
     }
 
 }

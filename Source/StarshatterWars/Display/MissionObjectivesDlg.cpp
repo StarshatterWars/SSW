@@ -25,7 +25,7 @@ void UMissionObjectivesDlg::SetMissionBriefing(const Mission& Mission,FText InTi
             auto Controls=SNew(SHorizontalBox);
             auto Add=[&](const TCHAR* Icon,const TCHAR* Tip,void(UShipBriefingPreview::*Action)())
             {
-                Controls->AddSlot().AutoWidth().Padding(3)[SNew(SButton).Text(FText::FromString(Icon)).ToolTipText(FText::FromString(Tip))
+                Controls->AddSlot().AutoWidth().Padding(3)[SNew(SButton).Text(FText::FromString(Icon)).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Tip)))
                     .OnClicked_Lambda([Preview,Action](){if(Preview.IsValid())(Preview.Get()->*Action)();return FReply::Handled();})];
             };
             Add(TEXT("|\u25C0"),TEXT("Restart rehearsal"),&UShipBriefingPreview::RewindRehearsal);

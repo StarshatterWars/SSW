@@ -52,7 +52,7 @@ namespace
                     + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Text(FText::FromString(Item->DisplayName).ToUpper())];
             if (Column == "Illicit")
                 return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
-                    .ToolTipText(Item->bIllicit ? INVTEXT("Illicit cargo") : INVTEXT("Legal cargo"))
+                    .ToolTip(MissionUIStyle::MakeToolTip(Item->bIllicit ? INVTEXT("Illicit cargo") : INVTEXT("Legal cargo")))
                     [SNew(SCheckBox).IsFocusable(false).Visibility(EVisibility::HitTestInvisible)
                         .IsChecked(Item->bIllicit ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)];
 
@@ -288,9 +288,9 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
                 .MinFractionalDigits(0).MaxFractionalDigits(3).Delta(.1)
                 .Value_Lambda([Table](){return Table->Quantity;})
                 .OnValueChanged_Lambda([Table](double Value){Table->Quantity=Value;})
-                .ToolTipText(INVTEXT("Quantity to transfer. Finished goods require whole units; tonnes may be fractional."))]]
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Quantity to transfer. Finished goods require whole units; tonnes may be fractional.")))]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Use the maximum transferable quantity"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Use the maximum transferable quantity")))
                 .IsEnabled_Lambda([Table](){return Table->Maximum>UE_SMALL_NUMBER;})
                 .OnClicked_Lambda([Table](){Table->Quantity=Table->Maximum;return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Up)]]
             + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
@@ -300,25 +300,25 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
         + SVerticalBox::Slot().AutoHeight().Padding(20)
         [SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().Padding(2)
-            [SNew(SButton).ToolTipText(INVTEXT("Ship cargo"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Ship cargo")))
                 .OnClicked_Lambda([Table]() { Table->Compartment.Empty(); Table->Refresh(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Cargo)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(2)
-            [SNew(SButton).ToolTipText(INVTEXT("Local station storage")) .IsEnabled_Lambda([](){return FStationServices::IsDocked();})
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Local station storage"))) .IsEnabled_Lambda([](){return FStationServices::IsDocked();})
                 .OnClicked_Lambda([Table]() { Table->Compartment = TEXT("Player Storage"); Table->Refresh(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Hangar)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(2)
-            [SNew(SButton).ToolTipText(INVTEXT("Facility input inventory")) .IsEnabled_Lambda([](){return FStationServices::HasIndustry();})
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Facility input inventory"))) .IsEnabled_Lambda([](){return FStationServices::HasIndustry();})
                 .OnClicked_Lambda([Table]() { Table->Compartment = TEXT("Player Input"); Table->Refresh(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Production)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(2)
-            [SNew(SButton).ToolTipText(INVTEXT("Collect completed facility output")) .IsEnabled_Lambda([](){return FStationServices::HasIndustry();})
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Collect completed facility output"))) .IsEnabled_Lambda([](){return FStationServices::HasIndustry();})
                 .OnClicked_Lambda([Table]() { Table->Compartment = TEXT("Player Output"); Table->Refresh(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Accept)]]
             + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(8,0)
             [SNew(STextBlock).Font(Font).Text_Lambda([Table]() { return FText::FromString(Table->Compartment.IsEmpty() ? TEXT("SHIP CARGO") : Table->Compartment.ToUpper()); })]
             + SHorizontalBox::Slot().AutoWidth().Padding(2)
-            [SNew(SButton).ToolTipText(INVTEXT("Transfer selected cargo: ship to local storage, or selected station inventory to ship"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transfer selected cargo: ship to local storage, or selected station inventory to ship")))
                 .IsEnabled_Lambda([Table](){return FStationServices::IsDocked() && Table->Quantity>0 && Table->Quantity<=Table->Maximum+1.e-9;})
                 .OnClicked_Lambda([Table, WeakInstance = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
                 {
@@ -329,7 +329,7 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
                     Table->Refresh(); return FReply::Handled();
                 })[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Replace)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(2)
-            [SNew(SButton).ToolTipText(INVTEXT("Supply selected ship cargo to this facility input inventory"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Supply selected ship cargo to this facility input inventory")))
                 .IsEnabled_Lambda([Table](){return Table->Compartment.IsEmpty() && FStationServices::HasIndustry() && Table->Quantity>0 && Table->Quantity<=Table->InputMaximum+1.e-9;})
                 .OnClicked_Lambda([Table, WeakInstance = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
                 {
@@ -339,7 +339,7 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
                     Table->Refresh(); return FReply::Handled();
                 })[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Production)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(2)
-            [SNew(SButton).ToolTipText_Lambda([](){return FText::Format(INVTEXT("Full repair: {0} credits. Restores hull and installed components while docked."), FText::AsNumber(FStationServices::FullRepairCost()));})
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([](){return FText::Format(INVTEXT("Full repair: {0} credits. Restores hull and installed components while docked."), FText::AsNumber(FStationServices::FullRepairCost()));})))
                 .IsEnabled_Lambda([](){return FStationServices::FullRepairCost() > 0;})
                 .OnClicked_Lambda([Table, WeakInstance = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
                 { FStationServices::RequestRepair(WeakInstance.Get(),[WeakTable=TWeakPtr<FCargoTable>(Table)](bool,const FText& Why,FGuid){if(auto T=WeakTable.Pin()){T->ServiceMessage=Why;T->Refresh();}},Table->ServiceMessage); return FReply::Handled(); })

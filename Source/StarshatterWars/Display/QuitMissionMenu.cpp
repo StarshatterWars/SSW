@@ -118,14 +118,14 @@ void UQuitMissionMenu::BuildGeneratedContent()
         auto* ContentSlot = CastChecked<UButtonSlot>(Button->AddChild(IconFrame));
         ContentSlot->SetHorizontalAlignment(HAlign_Center);
         ContentSlot->SetVerticalAlignment(VAlign_Center);
-        Button->SetToolTipText(Tooltip);
+        MissionUIStyle::SetToolTip(Button, Tooltip);
         MissionUIStyle::ApplyActionButtonStyle(Button, TEXT("Red"));
     };
     MakeIconButton(MainMenuBtn, TEXT("MainMenuBtn"),
         TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_ICON_Menu.T_ICON_Menu"),
         NSLOCTEXT("QuitMissionMenu", "MainMenuTooltip", "Return to Main Menu and discard mission results"));
     MainMenuBtn->SetIsEnabled(UMenuScreen::CanOpenMainMenu());
-    if (!UMenuScreen::CanOpenMainMenu()) MainMenuBtn->SetToolTipText(INVTEXT("Dock before returning to the main menu."));
+    if (!UMenuScreen::CanOpenMainMenu()) MissionUIStyle::SetToolTip(MainMenuBtn, INVTEXT("Dock before returning to the main menu."));
     MakeIconButton(ExitWindowsBtn, TEXT("ExitWindowsBtn"),
         TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_Icon_Exit1.T_Icon_Exit1"),
         NSLOCTEXT("QuitMissionMenu", "ExitTooltip", "Exit to Windows"));

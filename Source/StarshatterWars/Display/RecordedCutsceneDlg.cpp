@@ -42,7 +42,7 @@ TSharedRef<SWidget> URecordedCutsceneDlg::RebuildWidget()
         Image->SetVisibility(ESlateVisibility::HitTestInvisible);
         Controls->AddSlot().AutoWidth().Padding(4)
             [SNew(SBox).WidthOverride(44).HeightOverride(36)
-                [SNew(SButton).ToolTipText(FText::FromString(Tip))
+                [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Tip)))
                     .OnClicked_Lambda([Action](){Action();return FReply::Handled();})[Image->TakeWidget()]]];
     };
     Add(TEXT("T_Play_Rev_256x256"),TEXT("Restart cutscene"),[this](){Player->Seek(FTimespan::Zero());Player->Play();});
@@ -53,7 +53,7 @@ TSharedRef<SWidget> URecordedCutsceneDlg::RebuildWidget()
         + SVerticalBox::Slot().FillHeight(1)
         [SNew(SBox).MinAspectRatio(16.f/9.f).MaxAspectRatio(16.f/9.f)[Picture->TakeWidget()]]
         + SVerticalBox::Slot().AutoHeight()
-        [SNew(SSlider).Style(&MissionUIStyle::StandaloneSliderStyle()).IndentHandle(false).SliderBarColor(FLinearColor(.14f,.8f,.95f)).ToolTipText(INVTEXT("Cutscene position"))
+        [SNew(SSlider).Style(&MissionUIStyle::StandaloneSliderStyle()).IndentHandle(false).SliderBarColor(FLinearColor(.14f,.8f,.95f)).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Cutscene position")))
             .Value_Lambda([this](){const double Duration=Player->GetDuration().GetTotalSeconds();return Duration>0?float(Player->GetTime().GetTotalSeconds()/Duration):0.f;})
             .OnValueChanged_Lambda([this](float Value){Player->Seek(FTimespan::FromSeconds(Player->GetDuration().GetTotalSeconds()*Value));})]
         + SVerticalBox::Slot().AutoHeight()[Controls]

@@ -46,7 +46,7 @@ UButton* ModernMenuLayout::AddArrow(UWidgetTree* Tree,UHorizontalBox* Strip,UBut
     auto* Icon=Tree->ConstructWidget<UImage>();
     MissionUIStyle::SetActionIcon(Icon,bAccept?TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Arrow_R_256x256.T_Arrow_R_256x256"):TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Arrow_L_256x256.T_Arrow_L_256x256"),bAccept?FLinearColor(0.1f,1,0.2f,1):FLinearColor(1,0.12f,0.08f,1));
     auto* Size=Tree->ConstructWidget<USizeBox>();Size->SetWidthOverride(40);Size->SetHeightOverride(40);Size->SetContent(Icon);Button->SetContent(Size);
-    Button->SetToolTipText(FText::FromString(bAccept?TEXT("Save profile and return"):TEXT("Back")));
+    MissionUIStyle::SetToolTip(Button, FText::FromString(bAccept?TEXT("Save profile and return"):TEXT("Back")));
     Strip->AddChildToHorizontalBox(Button)->SetPadding(FMargin(6,0));return Button;
 }
 

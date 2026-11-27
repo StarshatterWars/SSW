@@ -735,11 +735,12 @@ FReply SFighterHUDDetails::OnMouseMove(const FGeometry& Geometry,const FPointerE
         Player->GetFlightPhase() < EOPSMode::ACTIVE && Sim::GetSim() && Sim::GetSim()->NeedsTrainingLaunchClearance();
     const bool Hovered = !NetworkController.IsValid() && GetReadyCarrierLaunchSim() &&
         CarrierLaunchButtonRect(Size, Scale).ContainsPoint(Cursor);
-    SetToolTipText(Hovered ? FText::FromString(Denied ? TEXT("Launch — mission clearance required") : TEXT("Launch")) : FText::GetEmpty());
+    SetToolTip(Hovered ? TSharedPtr<IToolTip>(MissionUIStyle::MakeToolTip(Denied
+        ? INVTEXT("Launch — mission clearance required") : INVTEXT("Launch"))) : nullptr);
     return SCompoundWidget::OnMouseMove(Geometry,Event);
 }
 void SFighterHUDDetails::OnMouseLeave(const FPointerEvent& Event)
-{SetToolTipText(FText::GetEmpty()); SCompoundWidget::OnMouseLeave(Event);}
+{SetToolTip(nullptr); SCompoundWidget::OnMouseLeave(Event);}
 FReply SFighterHUDDetails::OnMouseWheel(const FGeometry& Geometry, const FPointerEvent& Event)
 {
     const FVector2D Size=Geometry.GetLocalSize();const float Scale=FMath::Min(Size.X/1280.f,Size.Y/720.f);

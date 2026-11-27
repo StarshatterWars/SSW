@@ -21,6 +21,7 @@
 =============================================================================*/
 
 #include "VideoDlg.h"
+#include "MissionUIStyle.h"
 #include "GraphicsProfiles.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
@@ -577,14 +578,14 @@ void UVideoDlg::BuildVideoRows()
     auto* LightLabel = WidgetTree->ConstructWidget<UTextBlock>();
     LightLabel->SetText(NSLOCTEXT("VideoOptions", "LightPreset", "LIGHT"));
     LightButton->AddChild(LightLabel);
-    LightButton->SetToolTipText(NSLOCTEXT("VideoOptions", "LightPresetTip",
+    MissionUIStyle::SetToolTip(LightButton, NSLOCTEXT("VideoOptions", "LightPresetTip",
         "Integrated GPU preset. Keeps hull textures, native-resolution UI and visible effects; uses TAA at 75% with cheaper lighting. Select Apply to save."));
     LightButton->OnClicked.AddUniqueDynamic(this, &UVideoDlg::OnLightPresetClicked);
     auto* Preset=WidgetTree->ConstructWidget<UComboBoxString>(); GraphicsPresetCombo=Preset;
     for(int32 Index=0;Index<SSWGraphicsProfiles::Count;++Index)Preset->AddOption(SSWGraphicsProfiles::Get(Index).Label);
     Preset->AddOption(TEXT("CUSTOM"));
     Preset->OnSelectionChanged.AddUniqueDynamic(this,&UVideoDlg::OnGraphicsPresetChanged);
-    Preset->SetToolTipText(INVTEXT("Full HD or higher output; presets reduce only 3D rendering costs, never simulated ships or economy."));
+    MissionUIStyle::SetToolTip(Preset, INVTEXT("Full HD or higher output; presets reduce only 3D rendering costs, never simulated ships or economy."));
     AddLabeledRow(TEXT("GRAPHICS PRESET"),Preset,520.f);
     AddLabeledRow(TEXT("QUICK INTEGRATED PRESET"), LightButton, 520.f);
 
@@ -611,7 +612,7 @@ void UVideoDlg::BuildVideoRows()
 
     AntiAliasingMethodCombo=AddCombo(TEXT("ANTI-ALIASING METHOD"));
     for(const TCHAR* Method:{TEXT("OFF"),TEXT("FXAA — FAST"),TEXT("TAA — LIGHT"),TEXT("TSR — QUALITY")})AntiAliasingMethodCombo->AddOption(Method);
-    AntiAliasingMethodCombo->SetToolTipText(INVTEXT("TAA is the lighter temporal reconstruction path. TSR favors image stability at a higher GPU cost. UI stays at native resolution."));
+    MissionUIStyle::SetToolTip(AntiAliasingMethodCombo, INVTEXT("TAA is the lighter temporal reconstruction path. TSR favors image stability at a higher GPU cost. UI stays at native resolution."));
     for (const auto& Quality : QualityControls)
     {
         auto* Combo = AddCombo(Quality.Label);

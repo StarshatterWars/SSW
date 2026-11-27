@@ -117,7 +117,7 @@ void UMissionObjectiveDlg::BuildSituationLayout()
         PreviewSlot->SetHorizontalAlignment(HAlign_Fill);
         PreviewSlot->SetVerticalAlignment(VAlign_Fill);
         ShipPreview->SetVisibility(ESlateVisibility::Collapsed);
-        ShipPreview->SetToolTipText(NSLOCTEXT("MissionBriefing", "ShipPreviewControls", "Drag to rotate. Mouse wheel to zoom. Double-click to reset."));
+        MissionUIStyle::SetToolTip(ShipPreview, NSLOCTEXT("MissionBriefing", "ShipPreviewControls", "Drag to rotate. Mouse wheel to zoom. Double-click to reset."));
     }
     UBorder* PreviewFrame = WidgetTree->ConstructWidget<UBorder>();
     PreviewFrame->SetBrushColor(FLinearColor(0.012f, 0.014f, 0.018f, 1.f));

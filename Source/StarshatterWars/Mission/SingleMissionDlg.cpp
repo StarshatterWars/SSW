@@ -274,7 +274,7 @@ void USingleMissionDlg::BuildSingleMissionScreen()
         CaptionSlot->SetVerticalAlignment(VAlign_Center);
         CaptionSlot->SetPadding(FMargin(14.f, 4.f));
         MissionUIStyle::ApplyActionButtonStyle(OverviewButton, TEXT("Cyan"));
-        OverviewButton->SetToolTipText(NSLOCTEXT("Missions", "TrainingOverviewTooltip", "Show or hide the Operation Live Fire overview"));
+        MissionUIStyle::SetToolTip(OverviewButton, NSLOCTEXT("Missions", "TrainingOverviewTooltip", "Show or hide the Operation Live Fire overview"));
         OverviewButton->OnClicked.AddDynamic(this, &USingleMissionDlg::ToggleTrainingOverview);
 
         USizeBox* OverviewSize = WidgetTree->ConstructWidget<USizeBox>();
@@ -542,9 +542,9 @@ void USingleMissionDlg::RefreshMissionRoster()
             : Scenario->MissionName;
         UButton* RowButton = MakeActionButton(MissionLabel, true, true);
         const FString StoryLock = IsStoryMissionView() ? StoryUnavailableReason(*Scenario, GetGameInstance()) : FString();
-        if (!StoryLock.IsEmpty()) RowButton->SetToolTipText(FText::FromString(StoryLock));
+        if (!StoryLock.IsEmpty()) MissionUIStyle::SetToolTip(RowButton, FText::FromString(StoryLock));
         const int32 RequiredRank=MissionRankRules::Required(*Scenario);
-        if (!MissionRankRules::Unlocked(RequiredRank)) RowButton->SetToolTipText(FText::FromString(MissionRankRules::Requirement(RequiredRank)));
+        if (!MissionRankRules::Unlocked(RequiredRank)) MissionUIStyle::SetToolTip(RowButton, FText::FromString(MissionRankRules::Requirement(RequiredRank)));
         if (IsStoryMissionView())
         {
             auto* Proxy = NewObject<USingleMissionRowProxy>(this);

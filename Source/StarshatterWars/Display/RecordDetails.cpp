@@ -59,7 +59,7 @@ void SRecordDetails::Refresh(int32 Columns) {
         for(int32 I=0;I<Data.Fields.Num();++I) {
             const auto& Field=Data.Fields[I];
             Grid->AddSlot(I%Columns,I/Columns).Padding(FMargin(0,0,I%Columns<Columns-1?8:0,8))
-                [SNew(SBorder).BorderImage(&Card()).Padding(FMargin(10,8)).ToolTip(Field.Source.IsEmpty()?TSharedPtr<IToolTip>():SNew(SToolTip)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Text(Field.Source).WrapTextAt(360)])
+                [SNew(SBorder).BorderImage(&Card()).Padding(FMargin(10,8)).ToolTip(MissionUIStyle::MakeToolTip(Field.Source))
                     [SNew(SVerticalBox)
                         + SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Field.Label.ToUpper()).Font(MissionUIStyle::GetRowFont(10)).ColorAndOpacity(Muted)]
                         + SVerticalBox::Slot().AutoHeight().Padding(0,3,0,0)[SNew(STextBlock).Text(Field.Value.IsEmpty()?INVTEXT("—"):Field.Value.ToUpper()).Font(MissionUIStyle::GetRowFont(12)).ColorAndOpacity(White).AutoWrapText(true).WrappingPolicy(ETextWrappingPolicy::AllowPerCharacterWrapping)]]];

@@ -60,7 +60,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
         {
             const FText Cell = (*Cells)[FCString::Atoi(*Column.ToString())];
-            return SNew(STextBlock).Margin(FMargin(6, 4)).Text(Cell).ToolTipText(Cell).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
+            return SNew(STextBlock).Margin(FMargin(6, 4)).Text(Cell).ToolTip(MissionUIStyle::MakeToolTip(Cell)).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
         }
     private:
         FFreightRow Cells;
@@ -138,7 +138,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
     const EShipSystemIcon FilterIcons[] = {EShipSystemIcon::Gazetteer, EShipSystemIcon::Navigation, EShipSystemIcon::Jump};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(FilterLabels); ++Index)
         Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)
-        [SNew(SButton).ToolTipText(FilterLabels[Index]).OnClicked_Lambda([Range, Refresh, Index]()
+        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FilterLabels[Index])).OnClicked_Lambda([Range, Refresh, Index]()
             { *Range = Index; Refresh(); return FReply::Handled(); })
             [SNew(SShipSystemIcon).Icon(FilterIcons[Index])]];
     auto Panel = SNew(SChangeDrivenPanel).OnChanged(FSimpleDelegate::CreateLambda(Refresh))
@@ -242,7 +242,7 @@ public:
         else if (Column == "Capacity")
             Label = FText::Format(INVTEXT("{0} t"), FText::AsNumber(Facility->CapacityTonnes));
         return SNew(STextBlock).Margin(FMargin(5, 4)).Font(MissionUIStyle::GetRowFont(12))
-            .Text(Label.ToUpper()).ToolTipText(Label).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
+            .Text(Label.ToUpper()).ToolTip(MissionUIStyle::MakeToolTip(Label)).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
     }
 
 private:
@@ -403,7 +403,7 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(FilterLabels); ++Index)
         Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)
         [
-            SNew(SButton).ToolTipText(FilterLabels[Index])
+            SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FilterLabels[Index]))
             .OnClicked_Lambda([ApplyRange, Index]() { return ApplyRange(Index); })
             [SNew(SShipSystemIcon).Icon(FilterIcons[Index])]
         ];
@@ -413,7 +413,7 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
     const int32 Values[]={-1,1,0,2,3};
     const EShipSystemIcon TypeIcons[]={EShipSystemIcon::Gazetteer,EShipSystemIcon::Building,EShipSystemIcon::Production,EShipSystemIcon::ShipStore,EShipSystemIcon::Cargo};
     for(int32 Index=0;Index<UE_ARRAY_COUNT(Types);++Index)
-        TypeButtons->AddSlot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTipText(Types[Index]).OnClicked_Lambda([TypeFilter,RangeFilter,ApplyRange,Value=Values[Index]](){*TypeFilter=Value;return ApplyRange(*RangeFilter);})[SNew(SShipSystemIcon).Icon(TypeIcons[Index])]];
+        TypeButtons->AddSlot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Types[Index])).OnClicked_Lambda([TypeFilter,RangeFilter,ApplyRange,Value=Values[Index]](){*TypeFilter=Value;return ApplyRange(*RangeFilter);})[SNew(SShipSystemIcon).Icon(TypeIcons[Index])]];
     auto Browser = SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(12, 8)
         [Filters]
@@ -559,21 +559,21 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Production — Production facilities"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Production — Production facilities")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if (auto View=Weak.Pin()) View->SetActiveWidgetIndex(0); return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Production)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Cargo — Cargo manifest"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Cargo — Cargo manifest")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if (auto View=Weak.Pin()) View->SetActiveWidgetIndex(5); return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Cargo)]]
             + SHorizontalBox::Slot().AutoWidth()
-            [SNew(SButton).ToolTipText(INVTEXT("NPC blueprint catalogue and your blueprint library"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("NPC blueprint catalogue and your blueprint library")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if (auto View=Weak.Pin(); View && View->GetNumWidgets()>2) View->SetActiveWidgetIndex(2); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Reference)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Your manufacturing jobs, progress and cancellation"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Your manufacturing jobs, progress and cancellation")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(3);return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::MissionPackage)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Transport — Read-only NPC transport across all systems"))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transport — Read-only NPC transport across all systems")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(4);return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Transport)]]]
         + SVerticalBox::Slot().FillHeight(1)[Screens];
 }

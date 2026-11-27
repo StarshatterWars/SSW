@@ -155,7 +155,7 @@ namespace
                     + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Text(FText::FromString(Offer->DisplayName()).ToUpper())];
             if (Column == "Illicit")
                 return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
-                    .ToolTipText(Offer->Goods.bIllicit ? INVTEXT("Illicit cargo") : INVTEXT("Legal cargo"))
+                    .ToolTip(MissionUIStyle::MakeToolTip(Offer->Goods.bIllicit ? INVTEXT("Illicit cargo") : INVTEXT("Legal cargo")))
                     [SNew(SCheckBox).IsFocusable(false).Visibility(EVisibility::HitTestInvisible)
                         .IsChecked(Offer->Goods.bIllicit ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)];
 
@@ -183,7 +183,7 @@ namespace
                     : INVTEXT("—");
 
             return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Margin(FMargin(8, 5))
-                .Text(Text.ToUpper()).ToolTipText(Text).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                .Text(Text.ToUpper()).ToolTip(MissionUIStyle::MakeToolTip(Text)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
                 .Justification(bNumeric ? ETextJustify::Right : ETextJustify::Left);
         }
 
@@ -211,7 +211,7 @@ namespace
             else if(Column=="Price")Text=FText::AsNumber(Record->Price);
             else if(Column=="Credits")Text=FText::AsNumber(Record->Credits);
             else if(Column=="Status")Text=FText::FromString(Record->Status);
-            return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Text(Text.ToUpper()).ToolTipText(Text)
+            return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Text(Text.ToUpper()).ToolTip(MissionUIStyle::MakeToolTip(Text))
                 .Margin(FMargin(8,5)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
                 .Justification(Column=="Quantity" || Column=="Price" || Column=="Credits"?ETextJustify::Right:ETextJustify::Left);
         }
@@ -587,15 +587,15 @@ TSharedRef<SWidget> UMarketplaceDlg::RebuildWidget()
         ]
         + SVerticalBox::Slot().AutoHeight().Padding(20,0,20,8)
         [SNew(SHorizontalBox)
-            + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTipText(INVTEXT("Local NPC goods"))
+            + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Local NPC goods")))
                 .OnClicked_Lambda([Table](){Table->View=0;return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Marketplace)]]
-            + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTipText(INVTEXT("My local limit orders"))
+            + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("My local limit orders")))
                 .OnClicked_Lambda([Table](){Table->View=1;Table->RefreshRecords();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Contracts)]]
-            + SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Recent saved transactions"))
+            + SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Recent saved transactions")))
                 .OnClicked_Lambda([Table](){Table->View=2;Table->RefreshRecords();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Intel)]]
-            + SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTipText(INVTEXT("Transaction queue: up to 16 requests, saved in order. Unstarted requests can be cancelled. Pending requests are not resumed after exit."))
+            + SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transaction queue: up to 16 requests, saved in order. Unstarted requests can be cancelled. Pending requests are not resumed after exit.")))
                 .OnClicked_Lambda([Table](){Table->View=3;Table->RefreshQueue();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Production)]]
-            + SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTipText(INVTEXT("Cancel selected queued request; processing and saved transactions cannot be cancelled here."))
+            + SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Cancel selected queued request; processing and saved transactions cannot be cancelled here.")))
                 .IsEnabled_Lambda([Table](){return Table->View==3 && Table->CanCancelRequest();})
                 .OnClicked_Lambda([Table](){if(auto* G=Table->Instance.IsValid()?Table->Instance->GetSubsystem<UGalaxyTrafficSubsystem>():nullptr)G->CancelQueuedTransaction(Table->SelectedRequest);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]
             + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(10,0)
@@ -649,13 +649,13 @@ TSharedRef<SWidget> UMarketplaceDlg::RebuildWidget()
                         .MinFractionalDigits(0).MaxFractionalDigits(3).Delta(.1)
                         .Value_Lambda([Table](){return Table->Quantity;})
                         .OnValueChanged_Lambda([Table](double Value){Table->Quantity=Value;Table->ChangeOrder();})
-                        .ToolTipText(INVTEXT("Quantity to buy or sell. Goods use whole units; tonnes may be fractional."))]]
+                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Quantity to buy or sell. Goods use whole units; tonnes may be fractional.")))]]
                     + SHorizontalBox::Slot().AutoWidth().Padding(6,0)
-                    [SNew(SButton).ToolTipText(INVTEXT("Buy the quoted quantity into ship cargo"))
+                    [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Buy the quoted quantity into ship cargo")))
                         .IsEnabled_Lambda([Table](){return Table->CanTrade(true);})
                         .OnClicked_Lambda([Table](){Table->Trade(true);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Down)]]
                     + SHorizontalBox::Slot().AutoWidth().Padding(6,0)
-                    [SNew(SButton).ToolTipText(INVTEXT("Sell the quoted quantity from ship cargo"))
+                    [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Sell the quoted quantity from ship cargo")))
                         .IsEnabled_Lambda([Table](){return Table->CanTrade(false);})
                         .OnClicked_Lambda([Table](){Table->Trade(false);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Up)]]
                     + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(8,0)
@@ -668,27 +668,27 @@ TSharedRef<SWidget> UMarketplaceDlg::RebuildWidget()
                     + SHorizontalBox::Slot().AutoWidth()
                     [SNew(SBox).WidthOverride(140)[SNew(SSpinBox<int64>).MinValue(1).MaxValue(1000000000000LL).Delta(1)
                         .Value_Lambda([Table](){return Table->LimitPrice;}).OnValueChanged_Lambda([Table](int64 Value){Table->LimitPrice=Value;})
-                        .ToolTipText(INVTEXT("Queued orders use whole units/tonnes and whole-credit unit prices. Orders expire after 24 hours; immediate NPC trades still accept fractional tonnes."))]]
+                        .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Queued orders use whole units/tonnes and whole-credit unit prices. Orders expire after 24 hours; immediate NPC trades still accept fractional tonnes.")))]]
                     + SHorizontalBox::Slot().AutoWidth().Padding(6,0)
-                    [SNew(SButton).ToolTipText(INVTEXT("Place a 24-hour buy limit order; reserves real credits and cargo space"))
+                    [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Place a 24-hour buy limit order; reserves real credits and cargo space")))
                         .IsEnabled_Lambda([Table](){return FStationServices::CanQueueMarketAction(Table->Instance.Get()) && Table->Selected && !Table->Selected->bRestricted && FStationServices::IsDocked() && FPlatformTime::Seconds()>=Table->NextTradeAt;})
                         .OnClicked_Lambda([Table](){Table->OrderAction(0);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Down)]]
                     + SHorizontalBox::Slot().AutoWidth().Padding(6,0)
-                    [SNew(SButton).ToolTipText(INVTEXT("Place a 24-hour sell limit order; reserves actual ship cargo"))
+                    [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Place a 24-hour sell limit order; reserves actual ship cargo")))
                         .IsEnabled_Lambda([Table](){return FStationServices::CanQueueMarketAction(Table->Instance.Get()) && Table->Selected && !Table->Selected->bRestricted && FStationServices::IsDocked() && FPlatformTime::Seconds()>=Table->NextTradeAt;})
                         .OnClicked_Lambda([Table](){Table->OrderAction(1);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Up)]]
                     + SHorizontalBox::Slot().AutoWidth().Padding(6,0)
-                    [SNew(SButton).ToolTipText(INVTEXT("Reprice the selected open order; changes escrow and resets time priority"))
+                    [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Reprice the selected open order; changes escrow and resets time priority")))
                         .IsEnabled_Lambda([Table](){return Table->CanManageOrder();})
                         .OnClicked_Lambda([Table](){Table->OrderAction(2);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Refresh)]]
                     + SHorizontalBox::Slot().AutoWidth().Padding(6,0)
-                    [SNew(SButton).ToolTipText(INVTEXT("Cancel the selected open order and release unspent escrow or unsold cargo"))
+                    [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Cancel the selected open order and release unspent escrow or unsold cargo")))
                         .IsEnabled_Lambda([Table](){return Table->CanManageOrder();})
                         .OnClicked_Lambda([Table](){Table->OrderAction(3);return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]]
                 + SVerticalBox::Slot().AutoHeight().Padding(0,3)
                 [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11))
                     .Text_Lambda([Table](){const double Value=Table->Quantity*double(Table->LimitPrice);if(!FMath::IsFinite(Value) || Value<0 || Value>9.e15)return INVTEXT("INVALID ORDER VALUE");const int64 Total=FMath::RoundToInt64(Value);return FText::Format(INVTEXT("ORDER VALUE {0} CR  |  BROKER {1} CR (GST INCLUDED)  |  BUY ESCROW + FEE {2} CR"),FText::AsNumber(Total),FText::AsNumber(CommerceCharges::BrokerFee(Total)),FText::AsNumber(Total+CommerceCharges::BrokerFee(Total)));})
-                    .ToolTipText(INVTEXT("The broker fee is charged on placement and repricing, separately from reserved funds. Cancellation returns unused escrow; broker fees are not refunded. Executed sales include GST, with the net proceeds credited to the seller."))]
+                    .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("The broker fee is charged on placement and repricing, separately from reserved funds. Cancellation returns unused escrow; broker fees are not refunded. Executed sales include GST, with the net proceeds credited to the seller.")))]
                 + SVerticalBox::Slot().AutoHeight()
                 [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true).Text_Lambda([Table]()
                 {return Table->Selected?FText::Format(INVTEXT("{0}  |  MAX {1}\n{2}  |  MAX {3}"),Table->BuyQuote.Reason,FText::AsNumber(Table->BuyQuote.Maximum),Table->SellQuote.Reason,FText::AsNumber(Table->SellQuote.Maximum)):FText::GetEmpty();})]

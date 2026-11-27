@@ -184,7 +184,7 @@ void UMissionDebriefDlg::EnsureUi()
     auto Tab=[this,Tabs](EShipSystemIcon Icon,const FText& Tooltip)
     {
         auto* Button=WidgetTree->ConstructWidget<UButton>(); auto* Host=WidgetTree->ConstructWidget<UNativeWidgetHost>();
-        Host->SetContent(SNew(SShipSystemIcon).Icon(Icon)); Button->SetContent(Host); Button->SetToolTipText(Tooltip);
+        Host->SetContent(SNew(SShipSystemIcon).Icon(Icon)); Button->SetContent(Host); MissionUIStyle::SetToolTip(Button, Tooltip);
         Tabs->AddChildToHorizontalBox(Button)->SetPadding(FMargin(0,0,8,0)); return Button;
     };
     Tab(EShipSystemIcon::Ship,INVTEXT("Summary and unit statistics"))->OnClicked.AddUniqueDynamic(this,&UMissionDebriefDlg::ShowSummaryPage);
@@ -317,7 +317,7 @@ void UMissionDebriefDlg::BindFormWidgets()
     {
         BindButton(1, CloseButtonWidget);
         MissionUIStyle::ApplyActionButtonStyle(CloseButtonWidget,TEXT("Red"));
-        CloseButtonWidget->SetToolTipText(INVTEXT("Accept debrief and return"));
+        MissionUIStyle::SetToolTip(CloseButtonWidget, INVTEXT("Accept debrief and return"));
         if(WidgetTree && !CloseButtonWidget->GetContent())
         {
             auto* Icon=WidgetTree->ConstructWidget<UTextBlock>(); Icon->SetText(INVTEXT("\u00D7")); Icon->SetFont(MissionUIStyle::GetHeaderFont(18)); Icon->SetColorAndOpacity(FSlateColor(FLinearColor::White)); CloseButtonWidget->SetContent(Icon);

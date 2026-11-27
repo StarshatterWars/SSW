@@ -615,7 +615,7 @@ void UOptionsScreen::BuildModernShell()
         auto* Icon=WidgetTree->ConstructWidget<UImage>(); MissionUIStyle::SetActionIcon(Icon,Path,Color);
         auto* Box=WidgetTree->ConstructWidget<USizeBox>(); Box->SetWidthOverride(40);Box->SetHeightOverride(40);Box->SetContent(Icon);Button->SetContent(Box);
         if (auto* IconSlot=Cast<UButtonSlot>(Box->Slot)) { IconSlot->SetHorizontalAlignment(HAlign_Center);IconSlot->SetVerticalAlignment(VAlign_Center);IconSlot->SetPadding(FMargin(4)); }
-        Button->SetToolTipText(FText::FromString(Tip));
+        MissionUIStyle::SetToolTip(Button, FText::FromString(Tip));
         auto* Cell=Strip->AddChildToHorizontalBox(Button);Cell->SetPadding(FMargin(6,0));Cell->SetVerticalAlignment(VAlign_Fill);
     };
     Arrow(BtnCancel,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Arrow_L_256x256.T_Arrow_L_256x256"),TEXT("Back - discard unapplied changes"),FLinearColor(1,0.12f,0.08f,1));

@@ -187,7 +187,7 @@ void QuitView::ShowMenu()
             .ButtonColorAndOpacity(FLinearColor::White)
             .ContentPadding(FMargin(4, 8))
             .IsEnabled_Lambda([Action]() { return Action!=MainMenu || UMenuScreen::CanOpenMainMenu(); })
-            .ToolTipText(Action == MainMenu && !UMenuScreen::CanOpenMainMenu() ? INVTEXT("Dock before returning to the main menu.") : Action == MainMenu ? NSLOCTEXT("QuitMissionMenu", "MainMenuTooltip", "Return to Main Menu and discard mission results") : Action == ExitWindows ? NSLOCTEXT("QuitMissionMenu", "ExitTooltip", "Exit to Windows") : FText::GetEmpty())
+            .ToolTip(MissionUIStyle::MakeToolTip(Action == MainMenu && !UMenuScreen::CanOpenMainMenu() ? INVTEXT("Dock before returning to the main menu.") : Action == MainMenu ? NSLOCTEXT("QuitMissionMenu", "MainMenuTooltip", "Return to Main Menu and discard mission results") : Action == ExitWindows ? NSLOCTEXT("QuitMissionMenu", "ExitTooltip", "Exit to Windows") : FText::GetEmpty()))
             .HAlign(bIcon ? HAlign_Center : HAlign_Left)
             .OnClicked_Lambda([this, Action]() { ExecuteAction(Action); return FReply::Handled(); })
             [Label];

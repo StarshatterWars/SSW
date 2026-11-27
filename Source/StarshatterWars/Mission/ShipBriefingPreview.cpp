@@ -399,7 +399,7 @@ TSharedRef<SWidget> UShipBriefingPreview::RebuildWidget()
             MissionUIStyle::SetActionIcon(Icon, *Path, FLinearColor::White);
             Icon->SetDesiredSizeOverride(FVector2D(24.f, 24.f));
             Button->SetContent(Icon);
-            Button->SetToolTipText(Label);
+            MissionUIStyle::SetToolTip(Button, Label);
             MissionUIStyle::ApplyMenuButtonStyle(Button, GetGameInstance());
             MissionUIStyle::ApplyActionButtonStyle(Button, Color);
             if (auto* IconSlot = Cast<UButtonSlot>(Icon->Slot))
