@@ -43,14 +43,21 @@ int run(int argc,char** argv){
         if(data.empty()||state_directory.empty()||port<1024||port>65535)throw std::runtime_error("A data directory, separate state directory and valid loopback port are required");
         data=std::filesystem::absolute(data);state_directory=std::filesystem::absolute(state_directory);std::filesystem::create_directories(state_directory);
 #ifdef _WIN32
-        const std::wstring mutex_name=L"Local\\SSW-FractalEconomy-Authority-v1";
-        HANDLE instance=CreateMutexW(nullptr,FALSE,mutex_name.c_str());if(!instance||GetLastError()==ERROR_ALREADY_EXISTS)throw std::runtime_error("An economy authority is already running in this Windows session");
+        // The fixture executable exercises the same exclusivity rules alongside an installed server.
+#ifdef SSW_ECONOMY_TEST_SERVICE
+        const wchar_t* mutex_name=L"Local\\SSW-FractalEconomy-TestAuthority-v1";
+        const wchar_t* writer_name=L"Local\\SSW-NPCEconomy-TestWriter-v1";
+#else
+        const wchar_t* mutex_name=L"Local\\SSW-FractalEconomy-Authority-v1";
+        const wchar_t* writer_name=L"Local\\SSW-NPCEconomy-Writer-v1";
+#endif
+        HANDLE instance=CreateMutexW(nullptr,FALSE,mutex_name);if(!instance||GetLastError()==ERROR_ALREADY_EXISTS)throw std::runtime_error("An economy authority is already running in this Windows session");
 #endif
         const auto checkpoint=state_directory/"economy.json";
         ssw::World world(ssw::Catalog::load(data));const bool restored=world.load_checkpoint(checkpoint);if(world.state().value("worldId",std::string()).empty()){auto identified=world.state();identified["worldId"]=token();world.restore(identified);world.checkpoint(checkpoint);}if(!restored){if(await_bootstrap){auto standby=world.state();standby["npcAuthorityActive"]=false;world.restore(standby);}world.checkpoint(checkpoint);}
         #ifdef _WIN32
         HANDLE writer=nullptr;
-        const auto claim_writer=[&]{if(writer)return;SetLastError(ERROR_SUCCESS);HANDLE candidate=CreateMutexW(nullptr,FALSE,L"Local\\SSW-NPCEconomy-Writer-v1");if(!candidate||GetLastError()==ERROR_ALREADY_EXISTS){if(candidate)CloseHandle(candidate);throw std::runtime_error("Another game or service owns NPC advancement; handoff must quiesce it first");}writer=candidate;};
+        const auto claim_writer=[&]{if(writer)return;SetLastError(ERROR_SUCCESS);HANDLE candidate=CreateMutexW(nullptr,FALSE,writer_name);if(!candidate||GetLastError()==ERROR_ALREADY_EXISTS){if(candidate)CloseHandle(candidate);throw std::runtime_error("Another game or service owns NPC advancement; handoff must quiesce it first");}writer=candidate;};
         if(!await_bootstrap||world.state().value("npcAuthorityActive",false))claim_writer();
 #endif
         const auto key=token();{std::ofstream secret(state_directory/"authority.key",std::ios::trunc);if(!(secret<<key))throw std::runtime_error("Could not write local authority key");}

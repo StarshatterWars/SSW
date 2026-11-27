@@ -22,17 +22,17 @@ $build=Join-Path $root 'Saved/EconomyServerBuild'
 if($LASTEXITCODE -ne 0){throw 'Native economy configuration failed.'}
 & $CMake --build $build --config Release
 if($LASTEXITCODE -ne 0){throw 'Native economy build failed.'}
-& $ctest --test-dir $build -C Release --output-on-failure
+& $ctest --test-dir $build -C Release --output-on-failure | Out-Host
 if($LASTEXITCODE -ne 0){throw 'Native economy tests failed. No package was staged.'}
 if(!(Test-Path -LiteralPath $WireFixture -PathType Leaf)){throw 'Run the Unreal economy snapshot tests before staging the service.'}
 & (Join-Path $build 'Release/EconomyBridgeTests.exe') (Join-Path $root 'Content/GameData') $WireFixture
 if($LASTEXITCODE -ne 0){throw 'Unreal/native snapshot regression failed. No package was staged.'}
-& python (Join-Path $PSScriptRoot 'tests/ue_service_tests.py') (Join-Path $build 'Release/FractalEconomy.exe') (Join-Path $root 'Content/GameData') $WireFixture
+& python (Join-Path $PSScriptRoot 'tests/ue_service_tests.py') (Join-Path $build 'Release/FractalEconomyTestService.exe') (Join-Path $root 'Content/GameData') $WireFixture
 if($LASTEXITCODE -ne 0){throw 'Unreal/native HTTP lifecycle regression failed. No package was staged.'}
 $destination=Join-Path $root ('Build/EconomyServerStaging/'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($destination)
 Copy-Item -LiteralPath (Join-Path $build 'Release/FractalEconomy.exe') -Destination $destination
-foreach($relative in @('Cargo/cargo.json','Cargo/recipes.json','Cargo/background_mining.json','Cargo/economy.json','Cargo/transaction_fees.json','Production/facilities.json','Galaxy/galaxy.json','Ships/ships.json','Ships/commerce.json')){
+foreach($relative in @('Cargo/cargo.json','Cargo/recipes.json','Cargo/background_mining.json','Cargo/economy.json','Cargo/transaction_fees.json','Production/facilities.json','Production/carrier_fighter_sales.json','Galaxy/galaxy.json','Ships/ships.json','Ships/commerce.json')){
  $target=Join-Path $destination ('GameData/'+$relative)
  [void][IO.Directory]::CreateDirectory((Split-Path $target))
  Copy-Item -LiteralPath (Join-Path $root ('Content/GameData/'+$relative)) -Destination $target
