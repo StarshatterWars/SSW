@@ -10,9 +10,12 @@ class STARSHATTERWARS_API UProductionDlg : public UBaseScreen
 
 public:
     void ShowBlueprints();
+    void ShowCargo();
+    bool IsShowingCargo() const;
 private:
     TWeakPtr<class SWidgetSwitcher> ProductionPages;
     UPROPERTY(Transient) TObjectPtr<class UBlueprintsDlg> BlueprintBrowser;
+    UPROPERTY(Transient) TObjectPtr<class UCargoManifestDlg> CargoBrowser;
 protected:
     TSharedRef<SWidget> RebuildWidget() override;
 };

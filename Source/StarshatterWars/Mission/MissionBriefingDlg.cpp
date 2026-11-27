@@ -1993,9 +1993,25 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
         const TSharedPtr<SWidget> UMissionBriefingDlg::* Panel, bool bRequiresLaunch = false)
     {
         const bool bQuantum = Toggle == &UMissionBriefingDlg::ToggleQuantumTravel;
+        TSharedPtr<SButton> Button;
+        const auto HoverTarget = MakeShared<TWeakPtr<SButton>>();
         Toolbar->AddSlot().AutoHeight().Padding(0, 0, 0, 5)
         [
             SNew(SBox).WidthOverride(38).HeightOverride(38)
+            .RenderTransformPivot(FVector2D(0.f, .5f))
+            .RenderTransform_Lambda([this, Panel, Toggle, HoverTarget, Scale=1.f, LastTime=FPlatformTime::Seconds()]() mutable -> TOptional<FSlateRenderTransform>
+            {
+                const auto Widget = HoverTarget->Pin();
+                const bool bOpen = Panel ? (this->*Panel).IsValid() : FighterHUDDetails &&
+                    ((Toggle == &UMissionBriefingDlg::ToggleFlightCameraPanel && FighterHUDDetails->IsCameraPanelOpen()) ||
+                     (Toggle == &UMissionBriefingDlg::ToggleFighterRadio && FighterHUDDetails->IsRadioOpen()));
+                const double Now = FPlatformTime::Seconds();
+                const float Alpha = FMath::Clamp(float((Now - LastTime) / .12), 0.f, 1.f);
+                LastTime = Now;
+                const float Target = bOpen || (Widget && Widget->IsHovered()) ? 1.3f : 1.f;
+                Scale = FMath::FInterpConstantTo(Scale, Target, Alpha, .3f);
+                return FSlateRenderTransform(Scale);
+            })
             .ToolTipText_Lambda([this, Label, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()
             {
                 if (Toggle == &UMissionBriefingDlg::ToggleMarketplace && !CanOpenMarketplace()) return INVTEXT("Marketplace (available when docked)");
@@ -2016,7 +2032,7 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
                     : FText::FromString(Label);
             })
             [
-                SNew(SButton).IsFocusable(false).ContentPadding(0).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                SAssignNew(Button, SButton).IsFocusable(false).ContentPadding(0).HAlign(HAlign_Center).VAlign(VAlign_Center)
                 .IsEnabled_Lambda([this, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()
                 {
                     if (bQuantum)
@@ -2050,10 +2066,10 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
                 ]
             ]
         ];
+        *HoverTarget = Button;
     };
     AddButton(TEXT("Agents"), EShipSystemIcon::Agent, &UMissionBriefingDlg::ToggleAgents, &UMissionBriefingDlg::AgentsPopup);
     AddButton(TEXT("Camera"), EShipSystemIcon::Camera, &UMissionBriefingDlg::ToggleFlightCameraPanel, nullptr, true);
-    AddButton(TEXT("Cargo Manifest"), EShipSystemIcon::Cargo, &UMissionBriefingDlg::ToggleCargoManifest, &UMissionBriefingDlg::CargoManifestPopup);
     AddButton(TEXT("Contacts"), EShipSystemIcon::Sensor, &UMissionBriefingDlg::ToggleContactsPanel, &UMissionBriefingDlg::ContactsPopup);
     AddButton(TEXT("Contracts"), EShipSystemIcon::Contracts, &UMissionBriefingDlg::ToggleContracts, &UMissionBriefingDlg::ContractsPopup);
     AddButton(TEXT("Engineering"), EShipSystemIcon::Reactor, &UMissionBriefingDlg::ToggleEngineering, &UMissionBriefingDlg::EngineeringPopup);
@@ -2066,7 +2082,7 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
     AddButton(TEXT("Objectives"), EShipSystemIcon::Computer, &UMissionBriefingDlg::ToggleObjectivesPopup, &UMissionBriefingDlg::ObjectivesPopup);
     AddButton(TEXT("Options"), EShipSystemIcon::Options, &UMissionBriefingDlg::ToggleLiveOptions, &UMissionBriefingDlg::LiveOptionsPopup);
     AddButton(TEXT("Player Logbook"), EShipSystemIcon::Gazetteer, &UMissionBriefingDlg::TogglePlayers, &UMissionBriefingDlg::PlayersPopup);
-    AddButton(TEXT("Production Facilities"), EShipSystemIcon::Production, &UMissionBriefingDlg::ToggleProduction, &UMissionBriefingDlg::ProductionPopup);
+    AddButton(TEXT("Logistics"), EShipSystemIcon::Production, &UMissionBriefingDlg::ToggleProduction, &UMissionBriefingDlg::ProductionPopup);
     AddButton(TEXT("Quantum"), EShipSystemIcon::Jump, &UMissionBriefingDlg::ToggleQuantumTravel, &UMissionBriefingDlg::QuantumPopup);
     AddButton(TEXT("Radio"), EShipSystemIcon::Radio, &UMissionBriefingDlg::ToggleFighterRadio, nullptr, true);
     AddButton(TEXT("Ship Store"), EShipSystemIcon::ShipStore, &UMissionBriefingDlg::ToggleShipStore, &UMissionBriefingDlg::ShipStorePopup);
@@ -4202,15 +4218,14 @@ void UMissionBriefingDlg::CloseFlightReference()
 
 void UMissionBriefingDlg::ToggleCargoManifest()
 {
-    if (CargoManifestPopup) { CloseCargoManifest(); return; }
-    if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
-
-    ClearMissionRotationInput();
-    CargoManifestWidget = CreateWidget<UCargoManifestDlg>(GetOwningPlayer(),
-        ResolveFlightPopupClass<UCargoManifestDlg>(GetGameInstance(), TEXT("UI.CargoManifestPopupClass")));
-    if (!CargoManifestWidget) return;
-    AddFloatingPanel(CargoManifestPopup, CargoManifestWidget->TakeWidget(), TEXT("Cargo Manifest"), 1,
-        FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseCargoManifest));
+    if (ProductionPopup && ProductionWidget && ProductionWidget->IsShowingCargo())
+    {
+        CloseProduction();
+        return;
+    }
+    if (!ProductionPopup) ToggleProduction();
+    if (ProductionWidget) ProductionWidget->ShowCargo();
+    if (ProductionPopup) UpdateFlightPanelInput(ProductionPopup);
 }
 
 void UMissionBriefingDlg::CloseCargoManifest()
@@ -4328,7 +4343,9 @@ void UMissionBriefingDlg::OpenStationService(ESSWStationService Service)
     switch (Service)
     {
     case ESSWStationService::Cargo:
-        if (!CargoManifestPopup) ToggleCargoManifest(); else UpdateFlightPanelInput(CargoManifestPopup);
+        if (!ProductionPopup) ToggleProduction();
+        if (ProductionWidget) ProductionWidget->ShowCargo();
+        if (ProductionPopup) UpdateFlightPanelInput(ProductionPopup);
         break;
     case ESSWStationService::Market:
         if (!MarketplacePopup) ToggleMarketplace(); else UpdateFlightPanelInput(MarketplacePopup);
@@ -4369,7 +4386,7 @@ void UMissionBriefingDlg::ToggleProduction()
     ProductionWidget = CreateWidget<UProductionDlg>(GetOwningPlayer(),
         ResolveFlightPopupClass<UProductionDlg>(GetGameInstance(), TEXT("UI.ProductionPopupClass")));
     if (!ProductionWidget) return;
-    AddFloatingPanel(ProductionPopup, ProductionWidget->TakeWidget(), TEXT("Production Facilities"), 1,
+    AddFloatingPanel(ProductionPopup, ProductionWidget->TakeWidget(), TEXT("Logistics"), 1,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseProduction), true);
 }
 

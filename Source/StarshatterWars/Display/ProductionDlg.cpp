@@ -1,11 +1,16 @@
 #include "ProductionDlg.h"
 #include "ChangeDrivenPanel.h"
+#include "EconomyServiceSubsystem.h"
+#include "StarshatterPlayerSubsystem.h"
+#include "GameStructs_traffic.h"
+#include "Engine/GameInstance.h"
 
 #include "ProductionCatalog.h"
 #include "EconomyRuntime.h"
 #include "RecordDetails.h"
 #include "ModifierProvenance.h"
 #include "BlueprintsDlg.h"
+#include "CargoManifestDlg.h"
 #include "IndustryJobsPanel.h"
 #include "Widgets/SNullWidget.h"
 #include "ShipSystemIcon.h"
@@ -30,6 +35,109 @@
 
 namespace
 {
+using FFreightRow = TSharedPtr<TArray<FText>>;
+
+TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
+{
+    const TWeakObjectPtr<UGameInstance> Game(Instance);
+    const auto Rows = MakeShared<TArray<FFreightRow>>();
+    const auto Range = MakeShared<int32>(0);
+    auto Header = SNew(SHeaderRow);
+    const FText Columns[] = {INVTEXT("FREIGHTER"), INVTEXT("CARGO"), INVTEXT("AMOUNT"), INVTEXT("ORIGIN"), INVTEXT("DESTINATION"), INVTEXT("STATUS")};
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(Columns); ++Index)
+        Header->AddColumn(SHeaderRow::Column(FName(*FString::FromInt(Index))).DefaultLabel(Columns[Index]).FillWidth(Index == 3 || Index == 4 ? 2.f : 1.f));
+    class SFreightRow : public SMultiColumnTableRow<FFreightRow>
+    {
+    public:
+        SLATE_BEGIN_ARGS(SFreightRow) {}
+            SLATE_ARGUMENT(FFreightRow, Cells)
+        SLATE_END_ARGS()
+        void Construct(const FArguments& Args, const TSharedRef<STableViewBase>& Owner)
+        {
+            Cells = Args._Cells;
+            SMultiColumnTableRow<FFreightRow>::Construct(FSuperRowType::FArguments().Style(&MissionUIStyle::FlightTableRowStyle()), Owner);
+        }
+        TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
+        {
+            const FText Cell = (*Cells)[FCString::Atoi(*Column.ToString())];
+            return SNew(STextBlock).Margin(FMargin(6, 4)).Text(Cell).ToolTipText(Cell).OverflowPolicy(ETextOverflowPolicy::Ellipsis);
+        }
+    private:
+        FFreightRow Cells;
+    };
+    auto List = SNew(SListView<FFreightRow>).ListItemsSource(&Rows.Get()).SelectionMode(ESelectionMode::None)
+        .HeaderRow(Header)
+        .OnGenerateRow_Lambda([](FFreightRow Row, const TSharedRef<STableViewBase>& Owner)
+        { return SNew(SFreightRow, Owner).Cells(Row); });
+    auto Status = SNew(STextBlock);
+    const auto Refresh = [Game, Rows, Range, WeakList=TWeakPtr<SListView<FFreightRow>>(List), WeakStatus=TWeakPtr<STextBlock>(Status)]()
+    {
+        const auto View = WeakList.Pin();
+        const auto Text = WeakStatus.Pin();
+        if (!View || !Text) return;
+        const auto* GI = Game.Get();
+        const auto* Service = GI ? GI->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
+        const auto* Players = GI ? GI->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+        Rows->Reset();
+        if (Service && Service->IsReady() && Players && Players->HasLoaded())
+        {
+            auto* Simulation = Sim::GetSim();
+            auto* Region = Simulation ? Simulation->GetActiveRegion() : nullptr;
+            auto* System = Region ? Region->GetSystem() : nullptr;
+            const FString LocalSystem = System ? UTF8_TO_TCHAR(System->GetName()) : TEXT("");
+            const FName Sector = Region && System
+                ? FName(*(LocalSystem + TEXT("/") + UTF8_TO_TCHAR(Region->GetName()))) : NAME_None;
+            TSet<FName> Nearby;
+            if (*Range == 2 && System)
+            {
+                Nearby.Add(FName(*LocalSystem));
+                if (const auto* Environment = UStarshatterEnvironmentSubsystem::Get())
+                    for (auto* Other : Environment->GetRuntimeStarSystems())
+                        if (Other && Other != System && System->HasLinkTo(Other))
+                            Nearby.Add(FName(UTF8_TO_TCHAR(Other->GetName())));
+            }
+            const auto InNearbySystem = [&Nearby](FName Inventory)
+            {
+                FString SystemName, Rest;
+                return Inventory.ToString().Split(TEXT("/"), &SystemName, &Rest) && Nearby.Contains(FName(*SystemName));
+            };
+            for (const auto& Trip : Players->GetPlayerInfo().Traffic.Journeys)
+            {
+                if (!Trip.IsCargo() || Trip.bPatrol) continue;
+                if (*Range == 1 && (Sector.IsNone() || (Trip.CurrentSector != Sector && !Trip.Route.Contains(Sector)))) continue;
+                if (*Range == 2 && !InNearbySystem(Trip.SourceInventory) && !InNearbySystem(Trip.DestinationInventory)) continue;
+                const FText Phases[] = {INVTEXT("WAITING"), INVTEXT("LOADING"), INVTEXT("IN TRANSIT"), INVTEXT("UNLOADING"), INVTEXT("COMPLETE"), INVTEXT("LOST"), INVTEXT("BLOCKED")};
+                const int32 Phase = static_cast<int32>(Trip.Phase);
+                const FString Name = Trip.ShipName.IsEmpty() ? TEXT("Traffic ") + Trip.Id.ToString(EGuidFormats::Digits).Left(12) : Trip.ShipName;
+                Rows->Add(MakeShared<TArray<FText>>(TArray<FText>{
+                    FText::FromString(Name), FText::FromName(Trip.Item),
+                    FText::Format(INVTEXT("{0} ({1} t)"), FText::AsNumber(Trip.Quantity), FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)),
+                    FText::FromName(Trip.SourceInventory), FText::FromName(Trip.DestinationInventory),
+                    Phase >= 0 && Phase < UE_ARRAY_COUNT(Phases) ? Phases[Phase] : INVTEXT("UNKNOWN")
+                }));
+            }
+            Text->SetText(Rows->IsEmpty() ? INVTEXT("NO NPC FREIGHT REPORTED") : INVTEXT("GALAXY-WIDE NPC FREIGHT · READ ONLY"));
+        }
+        else
+        {
+            Text->SetText(INVTEXT("WAITING FOR ECONOMY SERVER DATA"));
+        }
+        View->RequestListRefresh();
+    };
+    Refresh();
+    auto Filters = SNew(SHorizontalBox);
+    const FText FilterLabels[] = {INVTEXT("SHOW ALL"), INVTEXT("CURRENT REGION"), INVTEXT("WITHIN 1 JUMP")};
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(FilterLabels); ++Index)
+        Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)
+        [SNew(SButton).Text(FilterLabels[Index]).OnClicked_Lambda([Range, Refresh, Index]()
+            { *Range = Index; Refresh(); return FReply::Handled(); })];
+    return SNew(SChangeDrivenPanel).OnChanged(FSimpleDelegate::CreateLambda(Refresh))
+        [SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight().Padding(8)[Filters]
+            + SVerticalBox::Slot().AutoHeight().Padding(8)[Status]
+            + SVerticalBox::Slot().FillHeight(1)[List]];
+}
+
 using FFacilityPtr = TSharedPtr<FSSWProductionFacility>;
 
 struct FRecipeLabels
@@ -428,13 +536,18 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
     BlueprintBrowser = CreateWidget<UBlueprintsDlg>(GetOwningPlayer());
     Screens->AddSlot()[BlueprintBrowser ? BlueprintBrowser->TakeWidget() : SNullWidget::NullWidget];
     Screens->AddSlot()[MakePlayerIndustryJobsPanel(GetGameInstance())];
+    Screens->AddSlot()[MakeNpcFreightPanel(GetGameInstance())];
+    CargoBrowser = CreateWidget<UCargoManifestDlg>(GetOwningPlayer());
+    Screens->AddSlot()[CargoBrowser ? CargoBrowser->TakeWidget() : SNullWidget::NullWidget];
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
-            [SNew(SButton).ToolTipText(INVTEXT("Production facilities"))
-                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if (auto View=Weak.Pin()) View->SetActiveWidgetIndex(0); return FReply::Handled(); })
-                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Production)]]
+            [SNew(SButton).Text(INVTEXT("PRODUCTION")).ToolTipText(INVTEXT("Production facilities"))
+                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if (auto View=Weak.Pin()) View->SetActiveWidgetIndex(0); return FReply::Handled(); })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(0,0,6,0)
+            [SNew(SButton).Text(INVTEXT("CARGO")).ToolTipText(INVTEXT("Cargo manifest"))
+                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if (auto View=Weak.Pin()) View->SetActiveWidgetIndex(5); return FReply::Handled(); })]
             + SHorizontalBox::Slot().AutoWidth()
             [SNew(SButton).ToolTipText(INVTEXT("NPC blueprint catalogue and your blueprint library"))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if (auto View=Weak.Pin(); View && View->GetNumWidgets()>2) View->SetActiveWidgetIndex(2); return FReply::Handled(); })
@@ -442,7 +555,10 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
             [SNew(SButton).ToolTipText(INVTEXT("Your manufacturing jobs, progress and cancellation"))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(3);return FReply::Handled(); })
-                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::MissionPackage)]]]
+                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::MissionPackage)]]
+            + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
+            [SNew(SButton).Text(INVTEXT("NPC FREIGHT")).ToolTipText(INVTEXT("Read-only economy server freight across all systems"))
+                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(4);return FReply::Handled(); })]]
         + SVerticalBox::Slot().FillHeight(1)[Screens];
 }
 
@@ -450,4 +566,16 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
 void UProductionDlg::ShowBlueprints()
 {
     if(auto Pages=ProductionPages.Pin();Pages && Pages->GetNumWidgets()>2)Pages->SetActiveWidgetIndex(2);
+}
+
+void UProductionDlg::ShowCargo()
+{
+    if (const auto Pages = ProductionPages.Pin(); Pages && Pages->GetNumWidgets() > 5)
+        Pages->SetActiveWidgetIndex(5);
+}
+
+bool UProductionDlg::IsShowingCargo() const
+{
+    const auto Pages = ProductionPages.Pin();
+    return Pages && Pages->GetActiveWidgetIndex() == 5;
 }
