@@ -13,6 +13,7 @@ int main(int argc,char** argv){try{
     check(!projection["economy"]["inventories"].contains("Pilot/Cargo"),"Player cargo never enters service projection");
     bool exact=false;for(const auto& [owner,balance]:projection["economy"]["wallets"].items()){(void)owner;if(balance=="9007199254740993")exact=true;}check(exact,"Real UE serialization retains int64 credits above double precision");
     check(world.state()["jobs"].size()==1&&world.state()["jobs"][0]["status"]=="Running","Running NPC job migrated without consuming inputs again");
+    check(world.state()["jobs"][0]["owner"]=="Civilian industry"&&projection["economy"]["jobs"][0]["owner"]=="Civilian industry","Job ownership survives import and projection");
     check(world.state()["journeys"].size()==1&&world.state()["journeys"][0]["status"]=="Transit","Loaded freight remains in transit");
     const auto trip=world.state()["journeys"][0];const auto dest=trip.at("destination").get<std::string>(),hold=trip.at("hold").get<std::string>(),item=trip.at("item").get<std::string>();
     const double initial=world.state()["inventories"][dest]["stock"].value(item,0.0);

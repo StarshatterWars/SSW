@@ -157,7 +157,7 @@ void World::production(double now){
                 auto materials=r.inputs;double needed=r.input_tonnes;if(materials.empty())for(const auto& mineral:r.minerals){const double n=std::min(available(input,mineral),needed/catalog_.goods.at(mineral).tonnes);if(n>epsilon){materials.push_back({mineral,n});needed-=n*catalog_.goods.at(mineral).tonnes;}}
                 if(r.inputs.empty()&&needed>epsilon)continue;
                 json consumed=json::array(),products=json::array();double mass=0;for(const auto& m:materials)consumed.push_back({{"item",m.item},{"quantity",m.quantity}});for(const auto& p:r.outputs){products.push_back({{"item",p.item},{"quantity",p.quantity}});mass+=p.quantity*catalog_.goods.at(p.item).tonnes;}
-                json job={{"facility",key},{"recipe",r.id},{"status","Queued"},{"duration",r.seconds},{"products",products},{"materials",consumed},{"reservedMass",mass},{"hull",r.hull}};
+                json job={{"owner","Civilian industry"},{"facility",key},{"recipe",r.id},{"status","Queued"},{"duration",r.seconds},{"products",products},{"materials",consumed},{"reservedMass",mass},{"hull",r.hull}};
                 if(start(job)){job["id"]=id("Job/");state_["jobs"].push_back(job);started=true;break;}
             }if(!started)break;
         }
