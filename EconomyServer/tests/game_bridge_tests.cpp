@@ -57,7 +57,7 @@ int main(int argc,char** argv){try{
     const std::string marketId="Janus/NPC Market/Stock", commodity=catalog.item("industrial concentrate");
     const auto stock=market.state().at("inventories").at(marketId).at("stock").at(commodity).get<double>();
     const ssw::json order={{"id","queued-buy"},{"action","queue_external_order"},{"tradeId","order-1"},{"actor","Pilot/QueuedFixture"},
-        {"market",marketId},{"item",commodity},{"quantity",1},{"side","Buy"},{"limitPrice",100000}};
+        {"market",marketId},{"item",commodity},{"quantity",1},{"side","Buy"},{"limitPrice","100000"}};
     const auto orderReceipt=market.execute(order);
     check(orderReceipt["state"]=="Queued","Server records limit order without moving stock");
     check(market.execute(order)==orderReceipt,"Duplicate placement returns original receipt");

@@ -85,8 +85,14 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
         trade["actor"]=actor;
         if (action=="queue_external_order") {
             const auto& limit=command.at("limitPrice");
-            require(limit.is_number_integer(),"Order limit must be whole credits");
-            const auto unit=limit.get<std::int64_t>();
+            std::int64_t unit=0;
+            if (limit.is_number_integer()) unit=limit.get<std::int64_t>();
+            else if (limit.is_string()) {
+                const auto digits=limit.get<std::string>();
+                require(!digits.empty()&&digits.size()<=16&&std::all_of(digits.begin(),digits.end(),
+                    [](char digit){return digit>='0'&&digit<='9';}),"Order limit must be whole credits");
+                unit=std::stoll(digits);
+            } else require(false,"Order limit must be whole credits");
             require(unit>0&&unit<9000000000000000LL,"Invalid order limit");
             set_trade_price(trade,unit,catalog.gst_basis_points);
             trade["state"]="Queued";

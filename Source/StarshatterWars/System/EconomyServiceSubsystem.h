@@ -38,6 +38,7 @@ private:
     FEconomyServiceStatus Cached;
     bool bStopping=false,bPolling=false,bExternalRequired=false,bTradePending=false,bSyncPending=false,bProjectionReady=false;
     int64 ProjectedRevision=-1;
+    int32 PendingTradeCursor=0;
     FString ProjectionProfile,SiteSignature;
     TMap<FGuid,FString> JourneyIds;
     TSet<FName> ProjectedOffline;

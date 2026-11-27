@@ -28,7 +28,7 @@ void Describe(FEconomyState& State,const FNpcTradeReceipt& Trade)
     Entry.BaseCredits=Trade.BaseCredits;Entry.TaxCredits=Trade.TaxCredits;
 }
 }
-bool Stage(FEconomyState& State,const FNpcTradeReceipt& Trade,TFunctionRef<bool()> Save,FText& Reason)
+bool Stage(FEconomyState& State,const FNpcTradeReceipt& Trade,TFunctionRef<bool()> Save,FText& Reason,int64 OrderLimit)
 {
     Reason=FText::GetEmpty();
     if(const auto* Prior=State.NpcTradeOutbox.Find(Trade.Id))
@@ -49,6 +49,16 @@ bool Stage(FEconomyState& State,const FNpcTradeReceipt& Trade,TFunctionRef<bool(
             const auto System=Hold->System;
             if(!FEconomyLedger::CreateInventory(Work,Pending,Trade.Owner,System,Mass)||!FEconomyLedger::Transfer(Work,Trade.Owner,Trade.Inventory,Pending,Trade.Item,Trade.Quantity))return Fail(Reason,TEXT("Sale cargo is unavailable or reserved by another operation."));
             Work.Inventories.FindChecked(Trade.Inventory).ReservedOutputTonnes+=Mass;
+        }
+        if (OrderLimit>0)
+        {
+            if (Work.MarketOrders.Contains(Trade.Id)) return false;
+            auto& Order=Work.MarketOrders.Add(Trade.Id);
+            Order.Id=Trade.Id;Order.Owner=Trade.Owner;Order.Market=Trade.Market;Order.Inventory=Trade.Inventory;
+            Order.Item=Trade.Item;Order.Quantity=Order.Remaining=Trade.Quantity;Order.UnitTonnes=Trade.UnitTonnes;
+            Order.UnitPrice=OrderLimit;Order.Side=Trade.bBuying?EMarketOrderSide::Buy:EMarketOrderSide::Sell;
+            Order.CreatedUtc=FDateTime::UtcNow().ToUnixTimestamp();Order.ExpiresUtc=Order.CreatedUtc+86400;
+            Order.EscrowCredits=Trade.bBuying?Trade.TotalCredits:0;
         }
         auto Stored=Trade;Stored.Phase=ENpcTradePhase::Escrowed;Work.NpcTradeOutbox.Add(Trade.Id,MoveTemp(Stored));return true;
     },Save,Reason);
@@ -76,6 +86,12 @@ bool Resolve(FEconomyState& State,FGuid Id,bool Committed,TFunctionRef<bool()> S
             if(Trade.BaseCredits>0&&!TransactionAI::ReconcileExternalBalance(Work,Trade.Owner,Balance+Trade.BaseCredits,TEXT("NPC sale settled"),Trade.Market,EWalletTransactionCategory::Market,Id))return false;
             Describe(Work,Trade);
         }else if(!FEconomyLedger::Transfer(Work,Trade.Owner,Pending,Trade.Inventory,Trade.Item,Trade.Quantity))return Fail(Reason,TEXT("Sale refund is waiting for cargo space. Its escrow is retained."));
+        if (auto* Order=Work.MarketOrders.Find(Id))
+        {
+            Order->State=Committed?EMarketOrderState::Filled:EMarketOrderState::Cancelled;
+            if (Committed) Order->Remaining=0;
+            Order->EscrowCredits=0;
+        }
         Trade.Phase=Committed?ENpcTradePhase::Applied:ENpcTradePhase::Refunded;
         return true;
     },Save,Reason);

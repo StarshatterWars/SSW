@@ -38,6 +38,16 @@ bool FNpcTradeOutboxTest::RunTest(const FString&)
     Sale.Id=FGuid::NewGuid();TestTrue(TEXT("Another sale can be prepared"),NpcTradeAI::Stage(State,Sale,Persist,Reason));TestTrue(TEXT("Committed sale credits proceeds"),NpcTradeAI::Resolve(State,Sale.Id,true,Persist,Reason));TestEqual(TEXT("Included tax is not paid to seller"),State.Wallets.FindRef(TEXT("Pilot")),4998LL);
     const auto Sold=State;TestTrue(TEXT("Sale settlement retries remain safe"),NpcTradeAI::Resolve(State,Sale.Id,true,Persist,Reason));TestTrue(TEXT("Sale completion cannot repeat credit or cargo removal"),FEconomyState::StaticStruct()->CompareScriptStruct(&State,&Sold,0));
     auto CancelledBuy=Trade;CancelledBuy.Id=FGuid::NewGuid();TestTrue(TEXT("Purchase reservation can be staged"),NpcTradeAI::Stage(State,CancelledBuy,Persist,Reason));TestTrue(TEXT("Expired/cancelled purchase refunds escrow"),NpcTradeAI::Resolve(State,CancelledBuy.Id,false,Persist,Reason));TestEqual(TEXT("Cancelled purchase returns full payment"),State.Wallets.FindRef(TEXT("Pilot")),4998LL);
+    auto Order=Trade;Order.Id=FGuid::NewGuid();
+    const auto BeforeOrder=State;
+    TestFalse(TEXT("Failed order save leaves no visible order or escrow"),NpcTradeAI::Stage(State,Order,[]{return false;},Reason,51));
+    TestTrue(TEXT("Order rollback is atomic"),FEconomyState::StaticStruct()->CompareScriptStruct(&State,&BeforeOrder,0));
+    if(!TestTrue(TEXT("Place order with durable escrow"),NpcTradeAI::Stage(State,Order,Persist,Reason,51)))return false;
+    TestEqual(TEXT("Saved order retains its limit"),State.MarketOrders.FindChecked(Order.Id).UnitPrice,51LL);
+    TestTrue(TEXT("Order cancellation refunds escrow"),NpcTradeAI::Resolve(State,Order.Id,false,Persist,Reason));
+    TestEqual(TEXT("Order cancellation appears in Marketplace"),State.MarketOrders.FindChecked(Order.Id).State,EMarketOrderState::Cancelled);
+    TestTrue(TEXT("Cancellation retry is idempotent"),NpcTradeAI::Resolve(State,Order.Id,false,Persist,Reason));
+    TestEqual(TEXT("Order is refunded exactly once"),State.Wallets.FindRef(TEXT("Pilot")),4998LL);
     TestFalse(TEXT("Terminal receipts leave no pending player exchange"),NpcTradeAI::HasPending(State));return true;
 }
 #endif
