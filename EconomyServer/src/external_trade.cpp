@@ -32,30 +32,76 @@ json quote_external_trade(const json& world,const Catalog& catalog,const json& c
     const auto tax=(total/denominator)*catalog.gst_basis_points+((total%denominator)*catalog.gst_basis_points)/denominator;
     return {{"ok",true},{"market",market},{"owner",owner},{"side",side},{"item",item},{"quantity",count},{"unitTonnes",good.tonnes},{"unitPrice",unit},{"totalCredits",total},{"baseCredits",total-tax},{"taxCredits",tax},{"availableQuantity",std::max(0.0,stock-reserved)},{"revision",world.at("revision")}};
 }
+namespace {
+bool reserve_trade(json& world, const Catalog& catalog, json& trade)
+{
+    const auto market = trade.at("market").get<std::string>();
+    const auto owner = trade.at("owner").get<std::string>();
+    const auto item = trade.at("item").get<std::string>();
+    auto& inventory = world.at("inventories").at(market);
+    if (!inventory.at("active").get<bool>() || inventory.at("owner") != owner) return false;
+    const double quantity = trade.at("quantity");
+    const double mass = quantity * trade.at("unitTonnes").get<double>();
+    if (trade.at("side") == "Buy") {
+        const double reserved = inventory.at("reservedPickup").value(item, 0.0);
+        if (inventory.at("stock").value(item, 0.0) - reserved + epsilon < quantity) return false;
+        inventory["reservedPickup"][item] = reserved + quantity;
+    } else {
+        const double reserved = inventory.at("reservedOutput");
+        const auto total = trade.at("totalCredits").get<std::int64_t>();
+        const auto balance = world.at("wallets").at(owner).get<std::int64_t>();
+        if (balance < total || used(inventory, catalog) + reserved + mass > inventory.at("capacity").get<double>() + epsilon)
+            return false;
+        world["wallets"][owner] = balance - total;
+        inventory["reservedOutput"] = reserved + mass;
+    }
+    trade["state"] = "Prepared";
+    return true;
+}
+
+void set_trade_price(json& trade, std::int64_t unit, int gst)
+{
+    const auto total = amount(double(unit) * trade.at("quantity").get<double>());
+    const std::int64_t denominator = 10000 + gst;
+    const auto tax = (total / denominator) * gst + ((total % denominator) * gst) / denominator;
+    trade["unitPrice"] = unit;
+    trade["totalCredits"] = total;
+    trade["baseCredits"] = total - tax;
+    trade["taxCredits"] = tax;
+}
+}
 json external_trade(json& world,const Catalog& catalog,const json& command){
     const std::string action=command.at("action"),actor=command.at("actor");
     require(actor.starts_with("Pilot/")&&actor.size()<=128,"Trusted player principal required");
     if(!world.contains("externalTrades"))world["externalTrades"]=json::object();auto& trades=world["externalTrades"];
-    if(action=="prepare_external_trade"){
+    if(action=="prepare_external_trade" || action=="queue_external_order"){
         const std::string id=command.at("tradeId");
         require(!id.empty()&&id.size()<=128&&!trades.contains(id)&&trades.size()<100000,"Invalid, reused or exhausted trade identifier");
         const auto quote=quote_external_trade(world,catalog,command);
-        const std::string market=quote.at("market"),side=quote.at("side"),item=quote.at("item"),owner=quote.at("owner");
-        auto& inv=world["inventories"][market];const auto& good=catalog.goods.at(item);const double count=quote.at("quantity"),mass=count*good.tonnes;
-        const double stock=inv["stock"].value(item,0.0),reserved=inv["reservedPickup"].value(item,0.0);
-        const auto unit=quote.at("unitPrice").get<std::int64_t>(),total=quote.at("totalCredits").get<std::int64_t>(),tax=quote.at("taxCredits").get<std::int64_t>();
-        const auto& expected=command.at("expectedTotal");std::int64_t expected_total=-1;
-        if(expected.is_number_integer())expected_total=expected.get<std::int64_t>();
-        else if(expected.is_string()){const auto text=expected.get<std::string>();require(!text.empty()&&text.size()<=16&&std::all_of(text.begin(),text.end(),[](char c){return c>='0'&&c<='9';}),"Invalid whole-credit quote");expected_total=std::stoll(text);}
-        require(expected_total==total,"Price changed; refresh the quote before paying");
-        if(side=="Buy"){
-            require(stock-reserved+epsilon>=count,"NPC stock is unavailable");inv["reservedPickup"][item]=reserved+count;
-        }else{
-            require(used(inv,catalog)+inv["reservedOutput"].get<double>()+mass<=inv["capacity"].get<double>()+epsilon,"NPC storage is full");
-            const auto balance=world["wallets"].at(owner).get<std::int64_t>();require(balance>=total,"NPC buyer has insufficient budget");
-            world["wallets"][owner]=balance-total;inv["reservedOutput"]=inv["reservedOutput"].get<double>()+mass;
+        auto trade=quote;
+        trade.erase("ok");trade.erase("revision");trade.erase("availableQuantity");
+        trade["worldId"]=world.value("worldId",std::string());
+        trade["tradeId"]=id;
+        trade["actor"]=actor;
+        if (action=="queue_external_order") {
+            const auto& limit=command.at("limitPrice");
+            require(limit.is_number_integer(),"Order limit must be whole credits");
+            const auto unit=limit.get<std::int64_t>();
+            require(unit>0&&unit<9000000000000000LL,"Invalid order limit");
+            set_trade_price(trade,unit,catalog.gst_basis_points);
+            trade["state"]="Queued";
+            trade["escrowConfirmed"]=false;
+            trade["expiresAt"]=world.at("clock").get<double>()+86400;
+        } else {
+            const auto& expected=command.at("expectedTotal");
+            std::int64_t expected_total=-1;
+            if(expected.is_number_integer())expected_total=expected.get<std::int64_t>();
+            else if(expected.is_string()){const auto text=expected.get<std::string>();require(!text.empty()&&text.size()<=16&&std::all_of(text.begin(),text.end(),[](char c){return c>='0'&&c<='9';}),"Invalid whole-credit quote");expected_total=std::stoll(text);}
+            require(expected_total==quote.at("totalCredits"),"Price changed; refresh the quote before paying");
+            require(reserve_trade(world,catalog,trade),"NPC stock, budget or storage unavailable");
+            trade["expiresAt"]=world.at("clock").get<double>()+300;
         }
-        trades[id]={{"worldId",world.value("worldId",std::string())},{"tradeId",id},{"actor",actor},{"market",market},{"owner",owner},{"side",side},{"item",item},{"quantity",count},{"unitTonnes",good.tonnes},{"unitPrice",unit},{"totalCredits",total},{"baseCredits",total-tax},{"taxCredits",tax},{"state","Prepared"},{"expiresAt",world.at("clock").get<double>()+300}};
+        trades[id]=std::move(trade);
         return reply(trades[id]);
     }
     const std::string id=command.at("tradeId");require(trades.contains(id),"Unknown trade receipt");auto& trade=trades[id];
@@ -65,7 +111,19 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
         return external_trade(world,catalog,cancel);
     }
     if(action=="external_trade_status")return reply(trade);
+    if (action=="arm_external_order") {
+        require(trade.at("state")=="Queued","Order is no longer waiting for confirmation");
+        require(command.at("playerEscrowId")==id,"Durable player escrow reference required before matching");
+        trade["escrowConfirmed"]=true;
+        return reply(trade);
+    }
     require(action=="settle_external_trade"||action=="cancel_external_trade","Unsupported external trade action");
+    if (trade.at("state")=="Queued") {
+        require(action=="cancel_external_trade","Queued order has not matched yet");
+        trade["state"]="Cancelled";
+        trade["cancellationReason"]="Queued order cancelled";
+        return reply(trade);
+    }
     if(trade.at("state")!="Prepared")return reply(trade); // Terminal receipts never exchange twice.
     auto& inv=world["inventories"][trade.at("market").get<std::string>()];const std::string item=trade.at("item"),owner=trade.at("owner");
     const double count=trade.at("quantity"),mass=count*trade.at("unitTonnes").get<double>();const bool buy=trade.at("side")=="Buy";
@@ -90,8 +148,20 @@ json external_trade(json& world,const Catalog& catalog,const json& command){
 }
 void expire_external_trades(json& world,const Catalog& catalog){
     if(!world.contains("externalTrades"))return;
-    for(auto& [id,trade]:world["externalTrades"].items())if(trade.at("state")=="Prepared"&&trade.value("expiresAt",std::numeric_limits<double>::max())<=world.at("clock").get<double>()){
-        external_trade(world,catalog,{{"action","cancel_external_trade"},{"tradeId",id},{"actor",trade.at("actor")}});
+    const double now=world.at("clock");
+    for (auto& [id,trade] : world["externalTrades"].items()) {
+        const auto state=trade.at("state");
+        if (state!="Prepared" && state!="Queued") continue;
+        if (trade.value("expiresAt",std::numeric_limits<double>::max())<=now) {
+            external_trade(world,catalog,{{"action","cancel_external_trade"},{"tradeId",id},{"actor",trade.at("actor")}});
+            continue;
+        }
+        if (state!="Queued" || !trade.value("escrowConfirmed",false)) continue;
+        const auto market=trade.at("market").get<std::string>(), item=trade.at("item").get<std::string>();
+        const auto price=external_unit_price(world,catalog,market,item);
+        const auto limit=trade.at("unitPrice").get<std::int64_t>();
+        const bool crosses=trade.at("side")=="Buy" ? price<=limit : price>=limit;
+        if (crosses) reserve_trade(world,catalog,trade);
     }
 }
 }

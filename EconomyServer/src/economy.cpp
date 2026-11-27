@@ -277,7 +277,7 @@ json World::execute(const json& command){
     if(command.contains("expectedRevision"))require(command.at("expectedRevision")==state_["revision"],"Stale economy revision");
     const auto before=state_;const auto before_catalog=catalog_;try{
         json reply={{"ok",true},{"id",receipt},{"action",action},{"worldId",state_.value("worldId",std::string())}};
-        if(action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
+        if(action=="queue_external_order"||action=="arm_external_order"||action=="prepare_external_trade"||action=="settle_external_trade"||action=="cancel_external_trade"||action=="external_trade_status"){
             const auto result=external_trade(state_,catalog_,command);for(const auto& [key,value]:result.items())reply[key]=value;
         }else if(action=="register_sites"){
             register_game_sites(catalog_,state_,command);

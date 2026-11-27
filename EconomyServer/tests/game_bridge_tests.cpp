@@ -47,6 +47,40 @@ int main(int argc,char** argv){try{
     check(restarted.state()["jobs"][0]["status"]=="Running","Resumed batch waits for its remaining duration");
     restarted.advance(1);
     check(restarted.state()["jobs"][0]["status"]=="Completed","Resumed batch completes at the persisted deadline");
+    ssw::World market(catalog);
+    auto marketSeed=market.state();
+    marketSeed["worldId"]="queued-order-test";
+    marketSeed["npcAuthorityActive"]=true;
+    marketSeed["nextMarket"]=180.0;
+    marketSeed["nextDispatch"]=180.0;
+    market.restore(std::move(marketSeed));
+    const std::string marketId="Janus/NPC Market/Stock", commodity=catalog.item("industrial concentrate");
+    const auto stock=market.state().at("inventories").at(marketId).at("stock").at(commodity).get<double>();
+    const ssw::json order={{"id","queued-buy"},{"action","queue_external_order"},{"tradeId","order-1"},{"actor","Pilot/QueuedFixture"},
+        {"market",marketId},{"item",commodity},{"quantity",1},{"side","Buy"},{"limitPrice",100000}};
+    const auto orderReceipt=market.execute(order);
+    check(orderReceipt["state"]=="Queued","Server records limit order without moving stock");
+    check(market.execute(order)==orderReceipt,"Duplicate placement returns original receipt");
+    market.advance(60);
+    const ssw::json status={{"action","external_trade_status"},{"tradeId","order-1"},{"actor","Pilot/QueuedFixture"}};
+    check(market.execute(status)["state"]=="Queued","An unconfirmed order cannot reserve stock");
+    const ssw::json arm={{"id","arm-order-1"},{"action","arm_external_order"},{"tradeId","order-1"},
+        {"actor","Pilot/QueuedFixture"},{"playerEscrowId","order-1"}};
+    const auto armed=market.execute(arm);
+    check(armed["escrowConfirmed"]==true&&market.execute(arm)==armed,"Saved player escrow confirmation is idempotent");
+    market.advance(60);
+    check(market.execute(status)["state"]=="Prepared","Eligible queued order reserves stock");
+    check(market.state()["inventories"][marketId]["stock"][commodity]==stock,"Matching does not deliver before player escrow confirmation");
+    const auto marketCheckpoint=root/"EconomyWireOrderCheckpoint.json";
+    market.checkpoint(marketCheckpoint);
+    ssw::World orderRestart(catalog);
+    check(orderRestart.load_checkpoint(marketCheckpoint),"Restart recovers queued-order reservation");
+    const ssw::json settle={{"id","settled-order-1"},{"action","settle_external_trade"},{"actor","Pilot/QueuedFixture"},
+        {"tradeId","order-1"},{"playerEscrowId","order-1"}};
+    const auto settlement=orderRestart.execute(settle);
+    check(settlement["state"]=="Committed"&&orderRestart.execute(settle)==settlement,"Retry after reconnect returns the same settlement");
+    check(orderRestart.state()["inventories"][marketId]["stock"][commodity]==stock-1,"Stock transfers only once");
+    for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(marketCheckpoint.string()+suffix));
     const auto final=recovered.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
     check(final.at("traffic").at("journeys").size()>0,"Server publishes transport view data");
     auto output=root/"EconomyWireProjection.json";{std::ofstream file(output);file<<final.dump();}
