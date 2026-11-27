@@ -15,6 +15,9 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonWriter.h"
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#endif
 namespace
 {
 FString SnapshotProfileKey(UStarshatterPlayerSubsystem* P){return P->GetSlotName()+TEXT("/")+P->GetActiveSavedPlayerSlot()+FString::Printf(TEXT("/%d/%lld"),P->GetUserIndex(),P->GetPlayerInfo().CreateTime);}
@@ -25,9 +28,37 @@ bool Durable(const FString& File,const TSharedRef<FJsonObject>& Object)
     IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);const auto Temp=File+TEXT(".pending");FTCHARToUTF8 Bytes(*Text);
     TUniquePtr<IFileHandle> Handle(FPlatformFileManager::Get().GetPlatformFile().OpenWrite(*Temp));
     if(!Handle||!Handle->Write(reinterpret_cast<const uint8*>(Bytes.Get()),Bytes.Length())||!Handle->Flush(true))return false;Handle.Reset();
-    return IFileManager::Get().Move(*File,*Temp,true,true)==COPY_OK;
+    return IFileManager::Get().Move(*File,*Temp,true,true);
+}
+bool PinWorld(const FString& File,const FString& World)
+{
+    if(const auto Existing=Read(File))
+    {
+        FString Pinned;
+        return Existing->TryGetStringField(TEXT("worldId"),Pinned)&&Pinned==World;
+    }
+    if(IFileManager::Get().FileExists(*File))return false;
+    const auto Pin=MakeShared<FJsonObject>();
+    Pin->SetStringField(TEXT("worldId"),World);
+    return Durable(File,Pin);
 }
 }
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEconomyWorldLinkTest,"Starshatter.Economy.Service.WorldLinkPersistence",
+    EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
+bool FEconomyWorldLinkTest::RunTest(const FString&)
+{
+    const auto Directory=FPaths::ProjectSavedDir()/TEXT("Automation/EconomyWorldLink")/FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    const auto File=Directory/TEXT("client-world.json");
+    if(!TestTrue(TEXT("A successful move persists the world link"),PinWorld(File,TEXT("fixture-world"))))return false;
+    TestTrue(TEXT("The same link is accepted on reconnect"),PinWorld(File,TEXT("fixture-world")));
+    TestFalse(TEXT("A foreign world cannot replace the existing link"),PinWorld(File,TEXT("foreign-world")));
+    const auto Link=Read(File);
+    TestTrue(TEXT("The original world link survives"),Link&&Link->GetStringField(TEXT("worldId"))==TEXT("fixture-world"));
+    TestFalse(TEXT("The temporary file is moved into place"),IFileManager::Get().FileExists(*(File+TEXT(".pending"))));
+    return true;
+}
+#endif
 void UEconomyServiceSubsystem::SynchronizeNpc()
 {
     if(!bExternalRequired||bSyncPending||bStopping||!Cached.bConnected||!Cached.bCheckpointReady)return;
@@ -78,8 +109,7 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
         {Self->bProjectionReady=false;Self->Cached.Error=TEXT("Rejected a stale or foreign NPC projection.");return;}
         FEconomyState Npc;FGalaxyTrafficState Trips;TMap<FGuid,FString> Ids;FString Why;
         if(!SSWEconomySnapshot::Decode(Reply,Npc,Trips,Ids,Why)){Self->bProjectionReady=false;Self->Cached.Error=Why;return;}
-        auto Pin=MakeShared<FJsonObject>();Pin->SetStringField(TEXT("worldId"),World);
-        if(!Durable(LinkPath,Pin)){Self->Cached.Error=TEXT("Could not persist the economy world link.");return;}
+        if(!PinWorld(LinkPath,World)){Self->Cached.Error=TEXT("Could not persist the economy world link.");return;}
         const auto Before=P->GetEconomy();auto& Local=P->GetEconomy();const auto RemoteSites=SSWEconomySnapshot::SitesSignature(Npc);SSWEconomyOwnership::ApplyNpcProjection(Local,Npc);
         for(const auto& Pair:Before.GroundFactories)if(!Local.GroundFactories.Contains(Pair.Key))Local.GroundFactories.Add(Pair.Key,Pair.Value);
         if(!Before.NpcAuthorityWorldId.IsEmpty())for(FName Id:Before.OfflineFacilities)if(!Self->ProjectedOffline.Contains(Id))Local.OfflineFacilities.Add(Id);
