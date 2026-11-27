@@ -15,7 +15,6 @@
 #include "Components/Button.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Engine/Texture2D.h"
-#include "Components/NativeWidgetHost.h"
 #include "Slate/WidgetRenderer.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Misc/Paths.h"
@@ -84,7 +83,8 @@ bool FFirstRunPresentationTest::RunTest(const FString& Parameters)
         auto* Button=Cast<UButton>(Menu->WidgetTree->FindWidget(Name));
         if(!TestNotNull(FString::Printf(TEXT("%s button exists"),Name),Button))return false;
         const auto* IconBox=Cast<USizeBox>(Button->GetContent());
-        TestTrue(TEXT("Menu actions contain a native icon"),IconBox&&Cast<UNativeWidgetHost>(IconBox->GetContent()));
+        const auto* Icon=IconBox?Cast<UImage>(IconBox->GetContent()):nullptr;
+        TestTrue(TEXT("Menu actions contain a packaged image resource"),Icon&&Icon->GetBrush().GetResourceObject());
         const auto* Background=Button->GetStyle().Normal.GetResourceObject();
         TestTrue(TEXT("Menu action uses the Sci-Fi UI pack"),Background&&
             Background->GetPathName().StartsWith(TEXT("/Game/SciFiUIComponents/Textures/Button/")));

@@ -57,7 +57,6 @@
 #include "Components/ScaleBox.h"
 #include "Brushes/SlateColorBrush.h"
 #include "MissionUIStyle.h"
-#include "ShipSystemIcon.h"
 #include "Components/NativeWidgetHost.h"
 #include "Styling/CoreStyle.h"
 #include "Engine/Texture2D.h"
@@ -161,20 +160,18 @@ void UMenuDlg::BuildModernMenu()
     BtnTac=nullptr;BtnQuit=Exit?Exit:NewButton(TEXT("BtnQuit"));
     BtnFreeMode = nullptr;
     BtnTestMission = nullptr;
-    const auto PlaceAction=[this,&Place](UButton* Button,EShipSystemIcon Icon,const FText& Tooltip,float X,float Y,float Width)
+    const auto PlaceAction=[this,&Place](UButton* Button,const TCHAR* Icon,const FText& Tooltip,float X,float Y,float Width)
     {
         Button->ClearChildren();
         MissionUIStyle::SetToolTip(Button,Tooltip);
         Place(Button,X,Y,Width,Width*(134.f/334.f));
-        auto* Host=WidgetTree->ConstructWidget<UNativeWidgetHost>();
-        Host->SetContent(SNew(SShipSystemIcon).Icon(Icon));
-        Host->SetVisibility(ESlateVisibility::HitTestInvisible);
-        Host->SetRenderTransformPivot(FVector2D(.5,.5));
-        Host->SetRenderScale(FVector2D(Button==BtnStart?4.6:2.35));
+        auto* Image=WidgetTree->ConstructWidget<UImage>();
+        MissionUIStyle::SetActionIcon(Image,Icon,FLinearColor(.95f,.96f,1.f));
         auto* Size=WidgetTree->ConstructWidget<USizeBox>();
-        Size->SetWidthOverride(32);
-        Size->SetHeightOverride(32);
-        Size->SetContent(Host);
+        const float IconSize=Button==BtnStart?84.f:44.f;
+        Size->SetWidthOverride(IconSize);
+        Size->SetHeightOverride(IconSize);
+        Size->SetContent(Image);
         Size->SetVisibility(ESlateVisibility::HitTestInvisible);
         Button->SetContent(Size);
         if(auto* Slot=Cast<UButtonSlot>(Size->Slot))
@@ -184,10 +181,10 @@ void UMenuDlg::BuildModernMenu()
             Slot->SetVerticalAlignment(VAlign_Center);
         }
     };
-    PlaceAction(BtnStart,EShipSystemIcon::Play,INVTEXT("Play"),1197,285,470);
-    PlaceAction(BtnMulti,EShipSystemIcon::Guilds,INVTEXT("Multiplayer"),1100,520,208);
-    PlaceAction(BtnMission,EShipSystemIcon::SettingsGear,INVTEXT("Mods"),1328,520,208);
-    PlaceAction(BtnQuit,EShipSystemIcon::Exit,INVTEXT("Exit to Windows"),1556,520,208);
+    PlaceAction(BtnStart,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Play_256x256.T_Play_256x256"),INVTEXT("Play"),1197,285,470);
+    PlaceAction(BtnMulti,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Friends_256x256.T_Friends_256x256"),INVTEXT("Multiplayer"),1100,520,208);
+    PlaceAction(BtnMission,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Gear_256x256.T_Gear_256x256"),INVTEXT("Mods"),1328,520,208);
+    PlaceAction(BtnQuit,TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_Icon_Exit1.T_Icon_Exit1"),INVTEXT("Exit to Windows"),1556,520,208);
     // Compact, persistent campaign/pilot context; no opaque full-width slab.
     Label(TEXT("ACTIVE CAMPAIGN"),12,Cyan,104,930,560,25);
     CampaignIdentityText=Label(TEXT("NO ACTIVE CAMPAIGN"),19,White,104,960,580,32);

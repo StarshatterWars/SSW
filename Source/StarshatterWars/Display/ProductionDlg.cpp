@@ -2,6 +2,9 @@
 #include "ChangeDrivenPanel.h"
 #include "EconomyServiceSubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
+#include "CargoCatalogSubsystem.h"
+#include "GeneratedShipNames.h"
+#include "Misc/Paths.h"
 #include "GameStructs_traffic.h"
 #include "Engine/GameInstance.h"
 
@@ -42,6 +45,9 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
     const TWeakObjectPtr<UGameInstance> Game(Instance);
     const auto Rows = MakeShared<TArray<FFreightRow>>();
     const auto Range = MakeShared<int32>(0);
+    const auto Names = MakeShared<FGeneratedShipNames>();
+    FString NameError;
+    Names->Load(FPaths::ProjectContentDir()/TEXT("GameData/Ships/generated_ship_names.json"),NameError);
     auto Header = SNew(SHeaderRow);
     const FText Columns[] = {INVTEXT("FREIGHTER"), INVTEXT("CARGO"), INVTEXT("AMOUNT"), INVTEXT("ORIGIN"), INVTEXT("DESTINATION"), INVTEXT("ROUTE"), INVTEXT("STATUS")};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Columns); ++Index)
@@ -70,7 +76,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         .OnGenerateRow_Lambda([](FFreightRow Row, const TSharedRef<STableViewBase>& Owner)
         { return SNew(SFreightRow, Owner).Cells(Row); });
     auto Status = SNew(STextBlock);
-    const auto Refresh = [Game, Rows, Range, WeakList=TWeakPtr<SListView<FFreightRow>>(List), WeakStatus=TWeakPtr<STextBlock>(Status)]()
+    const auto Refresh = [Game, Rows, Range, Names, WeakList=TWeakPtr<SListView<FFreightRow>>(List), WeakStatus=TWeakPtr<STextBlock>(Status)]()
     {
         const auto View = WeakList.Pin();
         const auto Text = WeakStatus.Pin();
@@ -78,6 +84,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         const auto* GI = Game.Get();
         const auto* Service = GI ? GI->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
         const auto* Players = GI ? GI->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+        const auto* Cargo = GI ? GI->GetSubsystem<UCargoCatalogSubsystem>() : nullptr;
         Rows->Reset();
         if (Service && Service->IsReady() && Players && Players->HasLoaded())
         {
@@ -108,7 +115,14 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 if (*Range == 2 && !InNearbySystem(Trip.SourceInventory) && !InNearbySystem(Trip.DestinationInventory)) continue;
                 const FText Phases[] = {INVTEXT("WAITING"), INVTEXT("LOADING"), INVTEXT("IN TRANSIT"), INVTEXT("UNLOADING"), INVTEXT("COMPLETE"), INVTEXT("LOST"), INVTEXT("BLOCKED")};
                 const int32 Phase = static_cast<int32>(Trip.Phase);
-                const FString Name = Trip.ShipName.IsEmpty() ? TEXT("Traffic ") + Trip.Id.ToString(EGuidFormats::Digits).Left(12) : Trip.ShipName;
+                FGuid DisplayedId;
+                const bool bNeedsName = Trip.ShipName.IsEmpty() || Trip.ShipName.StartsWith(TEXT("Traffic ")) ||
+                    FGuid::Parse(Trip.ShipName, DisplayedId);
+                const FString Name = bNeedsName
+                    ? Names->ForHull(Trip.HullId.IsValid() ? Trip.HullId : Trip.Id) : Trip.ShipName;
+                const auto* Commodity = Cargo ? Cargo->FindCargoByKey(Trip.Item) : nullptr;
+                const FText CargoName = Commodity && !Commodity->DisplayName.IsEmpty()
+                    ? FText::FromString(Commodity->DisplayName) : FText::FromName(Trip.Item);
                 const auto& Hops = Trip.ServerRoute.IsEmpty() ? Trip.Route : Trip.ServerRoute;
                 TArray<FText> RouteLabels;
                 for (FName Hop : Hops)
@@ -116,7 +130,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 const FText RouteText = RouteLabels.IsEmpty()
                     ? INVTEXT("ROUTE UNAVAILABLE") : FText::Join(INVTEXT(" → "), RouteLabels);
                 Rows->Add(MakeShared<TArray<FText>>(TArray<FText>{
-                    FText::FromString(Name), FText::FromName(Trip.Item),
+                    Name.IsEmpty() ? INVTEXT("Freighter") : FText::FromString(Name), CargoName,
                     FText::Format(INVTEXT("{0} ({1} t)"), FText::AsNumber(Trip.Quantity), FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)),
                     FText::FromName(Trip.SourceInventory), FText::FromName(Trip.DestinationInventory), RouteText,
                     Phase >= 0 && Phase < UE_ARRAY_COUNT(Phases) ? Phases[Phase] : INVTEXT("UNKNOWN")
