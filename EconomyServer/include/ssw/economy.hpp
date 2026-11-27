@@ -50,6 +50,7 @@ private:
     void initialize();
     void step(double now);
     void production(double now);
+    void update_production_availability(double now);
     void freight(double now);
     void sample_market(double now);
     void inventory(const std::string& id,const std::string& owner,const std::string& system,double capacity);

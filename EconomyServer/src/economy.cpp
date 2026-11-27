@@ -124,13 +124,34 @@ void World::step(double now){
     }
     state_["revision"]=state_["revision"].get<std::uint64_t>()+1;
 }
+void World::update_production_availability(double now){
+    const auto& inventories = state_.at("inventories");
+    for (auto& job : state_.at("jobs")) {
+        const bool running = job.at("status") == "Running";
+        if (!running && job.at("status") != "Paused") continue;
+        const auto& facility = catalog_.facilities.at(job.at("facility").get<std::string>());
+        const auto input = job.value("input", warehouse(facility, false));
+        const auto output = job.value("output", warehouse(facility, true));
+        const auto operational = [&](const auto& key) {
+            const auto found = inventories.find(key);
+            return found != inventories.end() && found->at("active").template get<bool>();
+        };
+        const bool active = operational(input) && operational(output)
+                         && operational(warehouse(facility, false)) && operational(warehouse(facility, true));
+        if (running && !active) {
+            job["remaining"] = std::max(0.0, job.at("due").get<double>() - now);
+            job["status"] = "Paused";
+        } else if (!running && active) {
+            job["due"] = now + job.at("remaining").get<double>();
+            job["status"] = "Running";
+        }
+    }
+}
 void World::production(double now){
+    update_production_availability(now);
     for(auto& job:state_["jobs"]){
         if(job["status"]!="Running"&&job["status"]!="Paused")continue;
         const auto& f=catalog_.facilities.at(job.at("facility").get<std::string>());const auto output=job.value("output",warehouse(f,true));auto& inv=state_["inventories"][output];
-        const bool active=inv["active"].get<bool>()&&state_["inventories"][job.value("input",warehouse(f,false))]["active"].get<bool>();
-        if(job["status"]=="Running"&&!active){job["remaining"]=std::max(0.0,job["due"].get<double>()-now);job["status"]="Paused";continue;}
-        if(job["status"]=="Paused"&&active){job["status"]="Running";job["due"]=now+job.at("remaining").get<double>();}
         if(job["status"]!="Running"||job["due"].get<double>()>now+epsilon)continue;
         inv["reservedOutput"]=std::max(0.0,inv["reservedOutput"].get<double>()-job["reservedMass"].get<double>());
         for(const auto& product:job["products"])deposit(output,product.at("item"),product.at("quantity"));
@@ -260,6 +281,7 @@ json World::execute(const json& command){
             const auto result=external_trade(state_,catalog_,command);for(const auto& [key,value]:result.items())reply[key]=value;
         }else if(action=="register_sites"){
             register_game_sites(catalog_,state_,command);
+            update_production_availability(state_.at("clock"));
         }else if(action=="observe_freight"){
             auto& rows=state_["journeys"];auto found=std::find_if(rows.begin(),rows.end(),[&](const json& t){return t.at("id")==command.at("journey");});require(found!=rows.end(),"Unknown freight journey");auto& t=*found;
             if(t["status"]=="Pickup"||t["status"]=="Transit"||t["status"]=="Stranded"){
@@ -277,6 +299,7 @@ json World::execute(const json& command){
             require(state_["wallets"].contains(actor)&&state_["wallets"][actor].get<std::int64_t>()>=total,"Insufficient credits");require(used(destination)+dst["reservedOutput"].get<double>()+count*good.tonnes<=dst["capacity"].get<double>()+epsilon,"Cargo hold full");require(take(source,item,count),"Market stock unavailable");deposit(destination,item,count);state_["wallets"][actor]=state_["wallets"][actor].get<std::int64_t>()-total;const std::string seller=src["owner"];state_["wallets"][seller]=state_["wallets"][seller].get<std::int64_t>()+base;state_["wallets"]["Treasury"]=state_["wallets"].value("Treasury",std::int64_t{0})+fees;reply["baseCredits"]=base;reply["feesCredits"]=fees;reply["totalCredits"]=total;
         }else if(action=="set_facility_operational"){
             const auto& facility=catalog_.facilities.at(command.at("facility").get<std::string>());const bool active=command.at("operational");state_["inventories"][warehouse(facility,false)]["active"]=active;state_["inventories"][warehouse(facility,true)]["active"]=active;
+            update_production_availability(state_.at("clock"));
         }else throw std::runtime_error("Unsupported economy command");
         state_["revision"]=state_["revision"].get<std::uint64_t>()+1;reply["revision"]=state_["revision"];state_["receipts"][receipt]=reply;state_["commandRequests"][receipt]=command;validate();return reply;
     }catch(...){state_=before;catalog_=before_catalog;throw;}

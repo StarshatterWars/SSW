@@ -25,6 +25,28 @@ int main(int argc,char** argv){try{
     const auto root=std::filesystem::path(argv[2]).parent_path();const auto checkpoint=root/"EconomyWireIntegrationCheckpoint.json";
     world.checkpoint(checkpoint);ssw::World recovered(catalog);check(recovered.load_checkpoint(checkpoint),"Live UE-derived checkpoint restored");check(recovered.state()==world.state(),"All NPC records retain identity across restart");
     recovered.advance(3600);check(recovered.state()["completedBatches"].get<int>()>1,"Unloaded server keeps processing the Janus loop");recovered.validate();
+    // Stop a running batch between deadlines and resume it from the saved checkpoint.
+    ssw::World maintenance(catalog);
+    maintenance.restore(seed);
+    maintenance.execute(request);
+    const auto facility=maintenance.state()["jobs"][0]["facility"];
+    maintenance.advance(5);
+    ssw::json offline={{"id","maintenance-start"},{"action","set_facility_operational"},{"facility",facility},{"operational",false}};
+    const auto pauseReceipt=maintenance.execute(offline);
+    check(maintenance.state()["jobs"][0]["status"]=="Paused"&&maintenance.state()["jobs"][0]["remaining"]==25,
+        "Facility outage immediately freezes remaining work");
+    maintenance.checkpoint(checkpoint);
+    ssw::World restarted(catalog);
+    check(restarted.load_checkpoint(checkpoint),"Restart recovers paused job");
+    check(restarted.execute(offline)==pauseReceipt,"Outage retry returns the same durable receipt");
+    restarted.advance(40);
+    check(restarted.state()["jobs"][0]["status"]=="Paused"&&restarted.state()["jobs"][0]["remaining"]==25,
+        "Outage time does not consume paused work");
+    restarted.execute({{"id","maintenance-end"},{"action","set_facility_operational"},{"facility",facility},{"operational",true}});
+    restarted.advance(24);
+    check(restarted.state()["jobs"][0]["status"]=="Running","Resumed batch waits for its remaining duration");
+    restarted.advance(1);
+    check(restarted.state()["jobs"][0]["status"]=="Completed","Resumed batch completes at the persisted deadline");
     const auto final=recovered.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
     check(final.at("traffic").at("journeys").size()>0,"Server publishes transport view data");
     auto output=root/"EconomyWireProjection.json";{std::ofstream file(output);file<<final.dump();}
