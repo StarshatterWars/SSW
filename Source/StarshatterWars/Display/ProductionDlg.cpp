@@ -28,6 +28,7 @@
 #include "StarshatterEnvironmentSubsystem.h"
 #include "Widgets/Input/SButton.h"
 #include "Styling/CoreStyle.h"
+#include "Styling/SlateStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -36,6 +37,7 @@
 #include "Widgets/Views/SListView.h"
 #include "Widgets/Views/STableRow.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Widgets/Text/SRichTextBlock.h"
 
 namespace
 {
@@ -48,6 +50,22 @@ struct FFreightCell
     int32 CurrentHop = INDEX_NONE;
 };
 using FFreightRow = TSharedPtr<TArray<FFreightCell>>;
+
+constexpr FLinearColor FreightCurrentColor(.35f, .92f, 1.f);
+
+const FSlateStyleSet& FreightRouteStyles()
+{
+    static const auto Styles = []()
+    {
+        auto Result = MakeUnique<FSlateStyleSet>(TEXT("Transport.Route"));
+        FTextBlockStyle Route;
+        Route.SetFont(MissionUIStyle::GetRowFont(10)).SetColorAndOpacity(MissionUIStyle::InfoValueText);
+        Result->Set(TEXT("Route"), Route);
+        Result->Set(TEXT("Current"), Route.SetColorAndOpacity(FreightCurrentColor));
+        return Result;
+    }();
+    return *Styles;
+}
 
 FText FreightPlaceName(FString Text)
 {
@@ -125,32 +143,30 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 : FText::Format(INVTEXT("{0}\n{1}"), Cell.Primary, Cell.Secondary);
             if (!Cell.Hops.IsEmpty())
             {
-                auto Path = SNew(SHorizontalBox);
-                constexpr int32 VisibleHops = 3;
-                const int32 First = FMath::Clamp(Cell.CurrentHop - 1, 0, FMath::Max(0, Cell.Hops.Num() - VisibleHops));
-                const int32 Last = FMath::Min(First + VisibleHops, Cell.Hops.Num());
-                for (int32 Index = First; Index < Last; ++Index)
+                FString Path;
+                for (int32 Index = 0; Index < Cell.Hops.Num(); ++Index)
                 {
-                    if (Index > First)
-                        Path->AddSlot().AutoWidth().VAlign(VAlign_Center)
-                        [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)];
                     FString System, Location;
                     const FString Key = Cell.Hops[Index].ToString();
                     const FString Label = Key.Split(TEXT("/"), &System, &Location) ? Location : Key;
-                    Path->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).Padding(4, 0)
-                    [SNew(STextBlock).Text(FreightPlaceName(Label)).Font(MissionUIStyle::GetRowFont(12))
-                        .ColorAndOpacity(Index == Cell.CurrentHop
-                            ? FLinearColor(.35f, .92f, 1.f) : MissionUIStyle::InfoValueText)
-                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
+                    FString Stop = FreightPlaceName(Label).ToString();
+                    Stop.ReplaceInline(TEXT("&"), TEXT("&amp;"));
+                    Stop.ReplaceInline(TEXT("<"), TEXT("&lt;"));
+                    Stop.ReplaceInline(TEXT(">"), TEXT("&gt;"));
+                    if (Index > 0) Path += TEXT("▸");
+                    if (Index == Cell.CurrentHop) Path += TEXT("<Current>") + Stop + TEXT("</>");
+                    else Path += Stop;
                 }
-                if (First > 0 || Last < Cell.Hops.Num())
-                    Path->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(2, 0, 4, 0)
-                    [SNew(STextBlock).Text(INVTEXT("…")).Font(MissionUIStyle::GetRowFont(12))];
                 return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
                     + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, 0)
                     [SNew(STextBlock).Text(Cell.Primary).Font(MissionUIStyle::GetRowFont(13))
+                        .ColorAndOpacity(FreightCurrentColor)
                         .OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
-                    + SVerticalBox::Slot().AutoHeight().Padding(1, 0, 3, 4)[Path];
+                    + SVerticalBox::Slot().AutoHeight().Padding(5, 0, 5, 4)
+                    [SNew(SRichTextBlock).Text(FText::FromString(Path))
+                        .TextStyle(&FreightRouteStyles().GetWidgetStyle<FTextBlockStyle>(TEXT("Route")))
+                        .DecoratorStyleSet(&FreightRouteStyles())
+                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
             }
             return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
                 + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, Cell.Secondary.IsEmpty() ? 4 : 0)
@@ -245,7 +261,8 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 DestinationRows.Add(MakeShared<TArray<FFreightCell>>(TArray<FFreightCell>{
                     {Name.IsEmpty() ? INVTEXT("Freighter") : FText::FromString(Name), {}, {}},
                     {CargoName, {}, {}},
-                    {FText::AsNumber(Trip.Quantity), FText::Format(INVTEXT("{0} t"), FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)), {}},
+                    {FText::Format(INVTEXT("{0} t"), FText::AsNumber(Trip.Quantity * Trip.UnitTonnes)), {},
+                        FText::Format(INVTEXT("Quantity: {0}"), FText::AsNumber(Trip.Quantity))},
                     FreightLocation(Trip.SourceInventory),
                     FreightLocation(Trip.DestinationInventory), MoveTemp(RouteCell),
                     {Phase >= 0 && Phase < UE_ARRAY_COUNT(Phases) ? Phases[Phase] : INVTEXT("UNKNOWN"), {}, {}}
