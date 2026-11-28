@@ -16,7 +16,9 @@
 */
 
 #include "FlightDeck.h"
+#include "Algo/AnyOf.h"
 #include "OrdnanceMagazine.h"
+#include "OrionShipActor.h"
 
 #include "Math/Vector.h"
 #include "Logging/LogMacros.h"
@@ -56,6 +58,8 @@ static USound* catapult_sound = 0;
 
 namespace
 {
+    constexpr double OrionTransferSeconds = 10.0;
+
     // Simulation spot coordinates come from the legacy definition. Visual bay
     // alignment belongs to carrier presentation, never an invented physics offset.
     FVector GetLaunchDeckPresentationOffset(const FlightDeck*, const Ship*)
@@ -80,6 +84,7 @@ public:
 	int               state;
 	int               sequence;
 	double            time;
+    double            transfer_elapsed = 0.0;
 	double            clearance;
 	DWORD             filter;
 };
@@ -359,6 +364,44 @@ FlightDeck::ExecFrame(double Seconds)
 	if (Volume > MaxVol)
 		Volume = MaxVol;
 
+    AOrionShipActor* Orion = IsLaunchDeck() && !carrier->IsGroundUnit()
+        ? Cast<AOrionShipActor>(carrier->GetNativePresentation()) : nullptr;
+    // Each Orion launch deck owns one lift. Only its head-of-line fighter can ride it.
+    const bool bLaunchRailOccupied = Orion && Algo::AnyOf(MakeArrayView(slots, num_slots),
+        [](const FlightDeckSlot& Candidate) { return Candidate.state == LOCKED; });
+    auto PlaceOrionTransfer = [&](FlightDeckSlot& InSlot, double Elapsed)
+    {
+        if (!Orion || !InSlot.ship)
+            return false;
+        FVector LiftPoint, DoorPoint;
+        if (!Orion->UpdateLaunchTransfer(InSlot.spot_rel.X < 0, Elapsed, LiftPoint, DoorPoint))
+            return false;
+
+        const Camera& CarrierFrame = carrier->GetCam();
+        const auto ToWorld = [&](const FVector& Local)
+        {
+            return carrier->GetLocation() + CarrierFrame.vpn() * Local.X +
+                CarrierFrame.vrt() * Local.Y + CarrierFrame.vup() * Local.Z;
+        };
+        const FVector GearOffset = CarrierFrame.vup() * InSlot.clearance;
+        const FVector Threshold = ToWorld(DoorPoint) + GearOffset;
+        FVector Position = ToWorld(LiftPoint) + GearOffset;
+        if (Elapsed > 6.0)
+            // Match Physical::TranslateBy at the original launch spot.
+            Position = FMath::Lerp(Threshold, InSlot.spot_loc - GearOffset,
+                FMath::Clamp((Elapsed - 6.0) / (OrionTransferSeconds - 6.0), 0.0, 1.0));
+        else if (Elapsed > 3.0)
+            Position = FMath::Lerp(Position, Threshold, (Elapsed - 3.0) / 3.0);
+
+        Camera FighterFrame;
+        FighterFrame.Clone(CarrierFrame);
+        FighterFrame.Yaw(azimuth);
+        InSlot.ship->CloneCam(FighterFrame);
+        InSlot.ship->MoveTo(Position);
+        InSlot.ship->SetVelocity(carrier->GetVelocity());
+        return true;
+    };
+
 	// update ship status:
 	for (int SlotIndex = 0; SlotIndex < num_slots; SlotIndex++)
 	{
@@ -394,7 +437,7 @@ FlightDeck::ExecFrame(double Seconds)
 			C.Clone(carrier->GetCam());
 			C.Yaw(azimuth);
 
-			if (SlotShip)
+			if (SlotShip && !(SimInst && SimInst->GetPlayerShip() == SlotShip && PlaceOrionTransfer(*Slot, 0.0)))
 			{
 				const FVector PresentationOffset = GetLaunchDeckPresentationOffset(this, carrier);
 				SlotShip->CloneCam(C);
@@ -408,6 +451,18 @@ FlightDeck::ExecFrame(double Seconds)
 		break;
 
 		case QUEUED:
+            if (Orion && Slot->sequence == 1 && Slot->time <= 0.0 &&
+                Slot->transfer_elapsed < OrionTransferSeconds)
+            {
+                if (bLaunchRailOccupied) break;
+                const double Next = FMath::Min(Slot->transfer_elapsed + Seconds, OrionTransferSeconds);
+                if (PlaceOrionTransfer(*Slot, Next))
+                {
+                    Slot->transfer_elapsed = Next;
+                    if (Next < OrionTransferSeconds)
+                        break;
+                }
+            }
 			if (Slot->time > 0)
 			{
 				Camera C;
@@ -1116,6 +1171,7 @@ FlightDeck::Launch(int slotIndex)
 
 	// Queue the slot for launch:
 	slot->state = QUEUED;
+    slot->transfer_elapsed = 0.0;
 	slot->sequence = lastSeq + 1;
 	slot->time = 0;
 

@@ -33,6 +33,7 @@
 #include "ShipDesignRegistry.h"
 #include "ShipVisualCatalog.h"
 #include "Sim.h"
+#include "SimRegion.h"
 #include "StarSystem.h"
 #include "StarshatterShipDesignSubsystem.h"
 #include "StarshatterWeaponDesignSubsystem.h"
@@ -229,6 +230,35 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
         StarSystem System("Falcon scale trial", FVector::ZeroVector);
         FScaleTrialCamera FlightCamera(CameraManager::GetInstance());
         FScaleTrialSimulation FlightSimulation(System);
+        {
+            SimRegion LaunchRegion(&FlightSimulation, "Orion launch trial", SimRegion::REAL_SPACE);
+            Carrier.SetRegion(&LaunchRegion);
+            ON_SCOPE_EXIT { Carrier.SetRegion(nullptr); };
+            Ship Wingman("Falcon wingman", "", Design, 1, 0, nullptr, false);
+            FlightDeck* LaunchDeck = Carrier.GetFlightDeck(0);
+            if (!TestNotNull(TEXT("Orion authored launch deck"), LaunchDeck))
+                return false;
+            int32 FalconSlot = -1, WingmanSlot = -1;
+            if (!TestTrue(TEXT("Falcon and wingman fit Orion's deck queue"),
+                LaunchDeck->Spot(&Fighter, FalconSlot) && LaunchDeck->Spot(&Wingman, WingmanSlot)))
+                return false;
+            ON_SCOPE_EXIT { LaunchDeck->Clear(FalconSlot); LaunchDeck->Clear(WingmanSlot); };
+            const FVector FalconDeckSpot = Fighter.GetLocation();
+            const FVector WingmanDeckSpot = Wingman.GetLocation();
+            if (!TestTrue(TEXT("Launch requests enter the normal deck queue"),
+                LaunchDeck->Launch(FalconSlot) && LaunchDeck->Launch(WingmanSlot)))
+                return false;
+            LaunchDeck->ExecFrame(1.0);
+            const FVector LiftStart = Fighter.GetLocation();
+            TestTrue(TEXT("Falcon rises first while the wingman waits"),
+                !LiftStart.Equals(FalconDeckSpot) && Wingman.GetLocation().Equals(WingmanDeckSpot));
+            LaunchDeck->ExecFrame(2.0);
+            TestTrue(TEXT("Falcon rises with the lift"),
+                FVector::DotProduct(Fighter.GetLocation() - LiftStart, Carrier.GetCam().vup()) > 0);
+            LaunchDeck->ExecFrame(7.0);
+            TestTrue(TEXT("Falcon hands off at the authored deck spot"),
+                Fighter.GetFlightPhase() == EOPSMode::LOCKED && Fighter.GetLocation().Equals(FalconDeckSpot, 0.1));
+        }
         FlightDeck Deck;
         Deck.SetLaunchDeck();
         Deck.SetCarrier(&Carrier);

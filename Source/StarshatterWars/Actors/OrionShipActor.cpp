@@ -136,6 +136,23 @@ void AOrionShipActor::SetFighterElevatorHeight(bool bPositiveX, float Fraction)
     Platform->SetRelativeLocation(Center);
 }
 
+bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint)
+{
+    if (!FighterReadyingRoom->IsVisible())
+        return false;
+
+    const float LiftFraction = static_cast<float>(FMath::Clamp(Elapsed / 3.0, 0.0, 1.0));
+    const float DoorFraction = static_cast<float>(FMath::Clamp((Elapsed - 1.5) / 1.5, 0.0, 1.0));
+    SetFighterElevatorHeight(bPositiveX, LiftFraction);
+    SetBulkheadDoorOpening(bPositiveX, DoorFraction);
+
+    const FTransform HullFrame = GetSimulationPartTransform(*HullMesh);
+    const FVector Platform = (bPositiveX ? PositiveFighterElevator : NegativeFighterElevator)->GetRelativeLocation();
+    LiftPoint = HullFrame.TransformPosition(Platform + FVector(0, 0, 1));
+    DoorPoint = HullFrame.TransformPosition(FVector(Platform.X, BulkheadWallY + 4.0, BulkheadThresholdZ));
+    return true;
+}
+
 void AOrionShipActor::CreateReadyingRoom()
 {
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));

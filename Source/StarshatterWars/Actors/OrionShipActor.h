@@ -29,6 +29,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Carrier|Interior")
     void SetFighterElevatorHeight(bool bPositiveX, float Fraction);
 
+    bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
+
 protected:
     virtual void BeginPlay() override;
     void ApplyOrionDefaults();
