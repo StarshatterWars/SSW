@@ -383,11 +383,12 @@ FlightDeck::ExecFrame(double Seconds)
             return carrier->GetLocation() + CarrierFrame.vpn() * Local.X +
                 CarrierFrame.vrt() * Local.Y + CarrierFrame.vup() * Local.Z;
         };
+        // LandingGear stores the lowest extended gear point as a signed
+        // offset from the fighter origin. Subtract it at every floor point.
         const FVector GearOffset = CarrierFrame.vup() * InSlot.clearance;
-        const FVector Threshold = ToWorld(DoorPoint) + GearOffset;
-        FVector Position = ToWorld(LiftPoint) + GearOffset;
+        const FVector Threshold = ToWorld(DoorPoint) - GearOffset;
+        FVector Position = ToWorld(LiftPoint) - GearOffset;
         if (Elapsed > 6.0)
-            // Match Physical::TranslateBy at the original launch spot.
             Position = FMath::Lerp(Threshold, InSlot.spot_loc - GearOffset,
                 FMath::Clamp((Elapsed - 6.0) / (OrionTransferSeconds - 6.0), 0.0, 1.0));
         else if (Elapsed > 3.0)

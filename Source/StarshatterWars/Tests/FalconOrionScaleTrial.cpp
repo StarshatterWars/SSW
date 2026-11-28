@@ -17,6 +17,8 @@
 #include "GameStructs_System.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
+#include "LandingGear.h"
+#include "OrionShipActor.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -255,6 +257,17 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
             LaunchDeck->ExecFrame(2.0);
             TestTrue(TEXT("Falcon rises with the lift"),
                 FVector::DotProduct(Fighter.GetLocation() - LiftStart, Carrier.GetCam().vup()) > 0);
+            FVector LiftFloor, Threshold;
+            auto* OrionActor = Cast<AOrionShipActor>(Orion);
+            if (!TestNotNull(TEXT("Orion lift controller"), OrionActor) ||
+                !TestNotNull(TEXT("Falcon has landing gear"), Fighter.GetGear()) ||
+                !TestTrue(TEXT("Orion provides the raised lift plane"),
+                    OrionActor->UpdateLaunchTransfer(false, 3.0, LiftFloor, Threshold)))
+                return false;
+            const double FighterOriginHeight = FVector::DotProduct(
+                Fighter.GetLocation() - Carrier.GetLocation(), Carrier.GetCam().vup());
+            TestTrue(TEXT("Falcon gear contact sits on the raised platform"),
+                FMath::IsNearlyEqual(FighterOriginHeight + Fighter.GetGear()->GetClearance(), LiftFloor.Z, 0.1));
             LaunchDeck->ExecFrame(7.0);
             TestTrue(TEXT("Falcon hands off at the authored deck spot"),
                 Fighter.GetFlightPhase() == EOPSMode::LOCKED && Fighter.GetLocation().Equals(FalconDeckSpot, 0.1));
