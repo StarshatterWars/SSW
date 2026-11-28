@@ -59,6 +59,15 @@ bool FBeamWeaponPresentationTest::RunTest(const FString&)
   Shot.SetBeamPoints(FVector::ZeroVector,FVector(0,0,5000));Shot.ExecFrame(.1);const double D=Shot.Damage();TestTrue(TEXT("Beam damage is nonzero despite Game::FrameTime stub"),D>0);TestTrue(TEXT("Legacy damage equation uses actual step"),FMath::IsNearlyEqual(D,Damages[I]*Charges[I]*.5*.1,.001));
   Shot.ExecFrame(.05);TestTrue(TEXT("Damage scales with simulation step"),FMath::IsNearlyEqual(Shot.Damage(),D*.5,.001));
   const double Life=Shot.GetLife();Beam->SetBeamPoints(Start,Impact);TestEqual(TEXT("FX updates do not drain energy or shorten life"),Shot.GetLife(),Life);TestNull(TEXT("No raw-coordinate fallback actor created"),Shot.GetBeamActor());
+  auto* SpaceBeam=ABeamWeaponActor::SpawnBeam(World,Class,Start*100.0,Impact*100.0,nullptr,100.0f);
+  if(TestNotNull(TEXT("Full scale beam"),SpaceBeam))
+  {
+   auto* SpaceFX=SpaceBeam->FindComponentByClass<UNiagaraComponent>();
+   const auto Endpoint=SpaceFX->GetOverrideParameters().GetParameterData(FNiagaraVariable(FNiagaraTypeDefinition::GetVec3Def(),TEXT("User.beamEnd")));
+   if(TestNotNull(TEXT("Full scale pack endpoint"),Endpoint))
+    TestTrue(TEXT("Scaled endpoint reconstructs the impact"),SpaceFX->GetComponentTransform().TransformPosition(FVector(*reinterpret_cast<const FVector3f*>(Endpoint))).Equals(Impact*100.0,.1));
+   SpaceBeam->Destroy();
+  }
   Beam->SetBeamActive(false);TestTrue(TEXT("Beam cleanup"),Beam->IsActorBeingDestroyed());
  }
  return true;

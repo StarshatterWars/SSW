@@ -1816,6 +1816,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
     SimRegion* Region=SimInstance?SimInstance->GetActiveRegion():nullptr;
     if(!World || !Region || !MissionPresentationBuilder.IsValid()){ClearProjectileVisuals();return;}
     TSet<SimShot*> Alive;
+    const double UnitsPerMeter = GetPresentationUnitsPerMeter(Region);
     const auto Shots=ProjectilePresentationList::Collect(*Region);
     for(SimShot* Shot:Shots){
         if(!Shot || Shot->GetLife()<=0)continue;
@@ -1859,7 +1860,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
                     const TSubclassOf<ABeamWeaponActor> BeamClass = Override && Override->IsChildOf(ABeamWeaponActor::StaticClass())
                         ? TSubclassOf<ABeamWeaponActor>(Override)
                         : ABeamWeaponActor::BlueprintClassForWeapon(ANSI_TO_TCHAR(Shot->GetDesign()->name.data()));
-                    Beam=ABeamWeaponActor::SpawnBeam(World,BeamClass,Start,Position,nullptr);
+                    Beam=ABeamWeaponActor::SpawnBeam(World,BeamClass,Start,Position,nullptr,UnitsPerMeter);
                     if(Beam){
                         Beam->BeginSimulationBeam(ANSI_TO_TCHAR(Shot->GetDesign()->name.data()));
                         ProjectileVisuals.Add(Shot,Beam);
@@ -1867,7 +1868,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
                 }
                 if(Beam){Beam->SetPresentationClock(bPaused,TimeCompression);Beam->SetBeamPoints(Start,Position);
                     Beam->SetMiningContact(Shot->HasMiningContact(),Shot->GetMiningContactMineral(),Shot->GetMiningCrystal());}
-                else DrawDebugLine(World,Start,Position,FColor::Cyan,false,0.0f,0,2.0f);
+                else DrawDebugLine(World,Start,Position,FColor::Cyan,false,0.0f,0,2.0f*UnitsPerMeter);
             }
             else if (Shot->GetDesign() && Shot->GetDesign()->graphic_type == Graphic::BOLT)
             {
@@ -1891,14 +1892,14 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
                     {
                         const bool bDeltaBolt =
                             FCStringAnsi::Stricmp(Shot->GetDesign()->name.data(), "Delta Cannon") == 0;
-                        Bolt->BeginSimulationFlight(bDeltaBolt);
+                        Bolt->BeginSimulationFlight(bDeltaBolt,UnitsPerMeter);
                         ProjectileVisuals.Add(Shot, Bolt);
                     }
                 }
                 if (Bolt) Bolt->SetActorLocationAndRotation(Position, Direction.Rotation());
             }
             else{
-                DrawDebugLine(World,VisualPoint(Shot->GetOrigin()),Position,FColor::Yellow,false,0.0f,0,2.0f);
+                DrawDebugLine(World,VisualPoint(Shot->GetOrigin()),Position,FColor::Yellow,false,0.0f,0,2.0f*UnitsPerMeter);
             }
             continue;
         }
@@ -1924,6 +1925,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
                 if (ExistingVisual)
                 {
                     // Visual only: legacy SimShot controls flight, impacts and lifetime.
+                    ExistingVisual->SetActorScale3D(ExistingVisual->GetActorScale3D() * UnitsPerMeter);
                     if (auto* Missile = Cast<AMissileActor>(ExistingVisual))
                         Missile->BeginSimulationFlight(!Shot->IsReleasingFromRack());
                     else
@@ -1958,7 +1960,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
             auto* Component=Visual->GetStaticMeshComponent();Component->SetMobility(EComponentMobility::Movable);
             Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);Component->SetCastShadow(false);
             Component->SetStaticMesh(Mesh);
-            if(Mesh==ProjectileFallbackMesh)Visual->SetActorScale3D(FVector(0.1f));
+            Visual->SetActorScale3D(FVector((Mesh==ProjectileFallbackMesh ? 0.1 : 1.0) * UnitsPerMeter));
             ProjectileVisuals.Add(Shot,Visual);
         }
         if (Visual) Visual->SetActorLocationAndRotation(Position, MissileRotation);

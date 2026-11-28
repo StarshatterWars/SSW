@@ -71,7 +71,8 @@ void AMissileActor::PositionTrail()
             const FVector Extent=Bounds.GetExtent();
             const double Radius=FMath::Min(FMath::Max(Extent.Y,Extent.Z)*.5,Extent.X*.08)*GetActorScale3D().GetAbsMax();
             TrailComponent->SetAbsolute(false,false,true);
-            TrailComponent->SetRelativeScale3D(FVector(FMath::Max(.015,Radius)));
+            const double NozzleRadius = FMath::Max(.015, Radius);
+            TrailComponent->SetRelativeScale3D(FVector(2.0 * NozzleRadius, 1.35 * NozzleRadius, 1.35 * NozzleRadius));
             TrailComponent->SetSystemFixedBounds(FBox(FVector(-4,-4,-4),FVector(32,4,4)));
         }
     }
@@ -119,7 +120,7 @@ void AMissileActor::SetSimulationExhaust(bool bBurning,bool bPaused,float TimeDi
         TrailComponent->SetFloatParameter(TEXT("EnginePower"),1.f);
         TrailComponent->SetFloatParameter(TEXT("Throttle"),100.f);
         TrailComponent->SetFloatParameter(TEXT("ThrottleRequest"),100.f);
-        TrailComponent->SetFloatParameter(TEXT("User.Emissive_Boost"),3.2f);
+        TrailComponent->SetFloatParameter(TEXT("User.Emissive_Boost"),5.0f);
         TrailComponent->SetFloatParameter(TEXT("User.Thrusters_SpawnRate"),650.f);
         TrailComponent->SetFloatParameter(TEXT("User.EnergyCore_SpawnRate"),250.f);
         TrailComponent->Activate(true);

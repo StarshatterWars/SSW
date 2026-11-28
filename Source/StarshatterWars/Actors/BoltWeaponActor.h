@@ -37,7 +37,7 @@ public:
     static TSubclassOf<ABoltWeaponActor> BlueprintClassForWeapon(const FString& WeaponName);
 
     /** Activate a world-space visual whose movement and lifetime belong to SimShot. */
-    void BeginSimulationFlight(bool bDeltaBolt = false);
+    void BeginSimulationFlight(bool bDeltaBolt = false, double UnitsPerMeter = 1.0);
 
     /** Spawn a bolt projectile. Speed is cm/s. Life is seconds. */
     UFUNCTION(BlueprintCallable, Category = "Bolt", meta = (WorldContext = "WorldContextObject"))
@@ -127,4 +127,5 @@ protected:
 
     bool bLaunched = false;
     bool bFlightVisualsActive = false;
+    double PresentationUnitsPerMeter = 1.0;
 };

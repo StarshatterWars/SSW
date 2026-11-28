@@ -136,29 +136,23 @@ void ABoltWeaponActor::ApplyPresentationDefaults()
         TArray<FMaterialSpriteElement> Elements;
         FMaterialSpriteElement WorldHalo;
         WorldHalo.Material = PhotonGlowMID;
-        WorldHalo.BaseSizeX = GlowWorldRadius * 0.42f;
-        WorldHalo.BaseSizeY = GlowWorldRadius * 0.42f;
+        WorldHalo.BaseSizeX = GlowWorldRadius * 0.42f * PresentationUnitsPerMeter;
+        WorldHalo.BaseSizeY = WorldHalo.BaseSizeX;
         Elements.Add(WorldHalo);
         FMaterialSpriteElement ScreenHalo = WorldHalo;
         ScreenHalo.bSizeIsInScreenSpace = true;
         ScreenHalo.BaseSizeX = ScreenHalo.BaseSizeY = FMath::Max(0.006f, GlowScreenRadius * 0.75f);
         Elements.Add(ScreenHalo);
         PhotonGlow->SetElements(Elements);
-        if (BoltWake->GetNumMaterials() == 0 || !BoltWake->GetMaterial(0) ||
-            !BoltWake->GetMaterial(0)->IsA<UMaterialInstanceDynamic>())
-        {
-            auto* WakeMaterial = UMaterialInstanceDynamic::Create(PhotonGlowMaterial, BoltWake);
-            FMaterialSpriteElement Wake;
-            Wake.Material = WakeMaterial;
-            Wake.BaseSizeX = GlowWorldRadius * 0.3f;
-            Wake.BaseSizeY = GlowWorldRadius * 0.3f;
-            BoltWake->SetElements({Wake});
-        }
-        if (auto* WakeMaterial = Cast<UMaterialInstanceDynamic>(BoltWake->GetMaterial(0)))
-        {
-            WakeMaterial->SetVectorParameterValue(TEXT("BoltColor"), BoltColor);
-            WakeMaterial->SetScalarParameterValue(TEXT("GlowIntensity"), GlowIntensity * 0.24f);
-        }
+        auto* WakeMaterial = Cast<UMaterialInstanceDynamic>(BoltWake->GetMaterial(0));
+        if (!WakeMaterial) WakeMaterial = UMaterialInstanceDynamic::Create(PhotonGlowMaterial, BoltWake);
+        FMaterialSpriteElement Wake;
+        Wake.Material = WakeMaterial;
+        Wake.BaseSizeX = GlowWorldRadius * 0.3f * PresentationUnitsPerMeter;
+        Wake.BaseSizeY = Wake.BaseSizeX;
+        BoltWake->SetElements({Wake});
+        WakeMaterial->SetVectorParameterValue(TEXT("BoltColor"), BoltColor);
+        WakeMaterial->SetScalarParameterValue(TEXT("GlowIntensity"), GlowIntensity * 0.24f);
         BoltWake->SetRelativeLocation(FVector(-GlowWorldRadius * 0.9f, 0, 0));
     }
 
@@ -199,12 +193,14 @@ void ABoltWeaponActor::Launch(FVector Origin, FVector Direction, float Speed, fl
     ActivateVisuals();
 }
 
-void ABoltWeaponActor::BeginSimulationFlight(bool bDeltaBolt)
+void ABoltWeaponActor::BeginSimulationFlight(bool bDeltaBolt, double UnitsPerMeter)
 {
     bLaunched = false;
     SetActorTickEnabled(false);
     SetLifeSpan(0.f);
     DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+    SetActorScale3D(GetActorScale3D() * (UnitsPerMeter / PresentationUnitsPerMeter));
+    PresentationUnitsPerMeter = UnitsPerMeter;
     if (bDeltaBolt)
     {
         if (!PhotonGlowMaterial)

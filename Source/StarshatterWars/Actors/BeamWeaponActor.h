@@ -37,7 +37,7 @@ public:
     /** Spawn a beam actor in the active game world. Returns null if no world. */
     UFUNCTION(BlueprintCallable, Category = "Beam", meta = (WorldContext = "WorldContextObject"))
     static ABeamWeaponActor* SpawnBeam(UObject* WorldContextObject, TSubclassOf<ABeamWeaponActor> BeamClass,
-        FVector Start, FVector End, AActor* OwnerActor = nullptr);
+        FVector Start, FVector End, AActor* OwnerActor = nullptr, float UnitsPerMeter = 1.0f);
 
     /** Update the beam endpoints. Called every frame by the weapon sim for continuous beams. */
     UFUNCTION(BlueprintCallable, Category = "Beam")
@@ -68,6 +68,7 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
     void ApplyVisual();
+    float PresentationUnitsPerMeter = 1.0f;
 #if WITH_DEV_AUTOMATION_TESTS
 public:
     uint64 GetVisualUpdateCount() const { return VisualUpdateCount; }

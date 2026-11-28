@@ -30,7 +30,7 @@ ABeamWeaponActor::ABeamWeaponActor()
 }
 
 ABeamWeaponActor* ABeamWeaponActor::SpawnBeam(UObject* WorldContextObject, TSubclassOf<ABeamWeaponActor> BeamClass,
-    FVector Start, FVector End, AActor* OwnerActor)
+    FVector Start, FVector End, AActor* OwnerActor, float UnitsPerMeter)
 {
     UWorld* World = WorldContextObject ? WorldContextObject->GetWorld() : nullptr;
     if (!World && GEngine)
@@ -57,6 +57,8 @@ ABeamWeaponActor* ABeamWeaponActor::SpawnBeam(UObject* WorldContextObject, TSubc
     ABeamWeaponActor* Beam = World->SpawnActor<ABeamWeaponActor>(ClassToSpawn, Start, FRotator::ZeroRotator, Params);
     if (Beam)
     {
+        Beam->PresentationUnitsPerMeter = FMath::IsFinite(UnitsPerMeter) && UnitsPerMeter > 0.0f ? UnitsPerMeter : 1.0f;
+        Beam->SetActorScale3D(Beam->GetActorScale3D() * Beam->PresentationUnitsPerMeter);
         Beam->SetBeamPoints(Start, End);
         Beam->SetBeamActive(true);
     }
@@ -160,7 +162,7 @@ void ABeamWeaponActor::ApplyVisual()
     {
         if(PackVectorParameters & 1) BeamFX->SetVariableVec3(TEXT("User.beamEnd"),LocalEnd);
         BeamFX->SetVariableVec3(TEXT("User.BeamEnd"),LocalEnd);
-        BeamFX->SetVariableFloat(TEXT("User.BeamLength"),FVector::Distance(BeamStart,BeamEnd));
+        BeamFX->SetVariableFloat(TEXT("User.BeamLength"),FVector::Distance(BeamStart,BeamEnd) / PresentationUnitsPerMeter);
     }
     if(bColorChanged)
     {

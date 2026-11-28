@@ -94,9 +94,11 @@ void AMiningBeamActor::UpdateMiningVisual()
     if(Contact)
     {
         const FVector Outward=(BeamStart-BeamEnd).GetSafeNormal();
-        const FVector Surface=BeamEnd+Outward*2;
+        const FVector Surface=BeamEnd+Outward*(2 * PresentationUnitsPerMeter);
         OreContactFX->SetWorldLocationAndRotation(Surface,Outward.Rotation());
-        OreContactGlow->SetWorldLocation(Surface+Outward*6);
+        OreContactGlow->SetWorldLocation(Surface+Outward*(6 * PresentationUnitsPerMeter));
+        OreContactGlow->SetAttenuationRadius(140 * PresentationUnitsPerMeter);
+        OreContactGlow->SetSourceRadius(8 * PresentationUnitsPerMeter);
         OreContactGlow->SetLightColor(BeamColor.GetClamped(0,1));OreContactGlow->SetIntensity(1800*Pulse);
         OreContactFX->SetVariableLinearColor(TEXT("User.Color"),BeamColor);
         OreContactFX->SetVariableVec3(TEXT("User.color"),FVector(BeamColor.R,BeamColor.G,BeamColor.B));

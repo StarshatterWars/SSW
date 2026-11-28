@@ -140,12 +140,14 @@ void UAgentsDlg::RefreshBoard()
                 [SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Intel)]
                     +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(STextBlock).Text(INVTEXT("CAMPAIGN BRIEFING")).Font(MissionUIStyle::GetRowFont(12))]]];
         const auto* PlayerState=Game->GetSubsystem<UStarshatterPlayerSubsystem>();
-        const bool bOperationAccepted=PlayerState && PlayerState->GetPlayerInfo().Campaign==Campaign::TRAINING_CAMPAIGN;
+        const int32 ActiveCampaign=PlayerState ? PlayerState->GetPlayerInfo().Campaign : 0;
+        const bool bOperationAccepted=ActiveCampaign==Campaign::TRAINING_CAMPAIGN;
+        const bool bLaterCampaign=ActiveCampaign>Campaign::TRAINING_CAMPAIGN;
         if (Officer->Class == EAgentClass::Training)
         {
             Board->AddSlot().AutoHeight().Padding(0,0,0,12)
                 [SNew(SButton).ContentPadding(FMargin(12,8))
-                    .Text(FText::Format(bOperationAccepted?INVTEXT("{0} - ACCEPTED"):INVTEXT("ACCEPT {0}"),FText::FromString(FactionTrainingCatalog::Title(Officer->Empire)).ToUpper()))
+                    .Text(FText::Format(bLaterCampaign ? INVTEXT("{0} - REFRESHER LESSONS") : bOperationAccepted ? INVTEXT("{0} - ACCEPTED") : INVTEXT("ACCEPT {0}"),FText::FromString(FactionTrainingCatalog::Title(Officer->Empire)).ToUpper()))
                     .IsEnabled(!bOperationAccepted && PlayerState && PlayerState->GetPlayerInfo().Campaign==0 && CanLaunch.IsBound() && CanLaunch.Execute())
                     .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Accept the training campaign. This assignment is saved to your pilot; individual lessons remain gated by progression.")))
                     .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
@@ -163,8 +165,10 @@ void UAgentsDlg::RefreshBoard()
                 const auto* Players=Game->GetSubsystem<UStarshatterPlayerSubsystem>();
                 const bool bCompleted=Agent.IsCompleted(PilotId(),Id) || (!Game->IsTrainingTestSession() && Players && Players->GetPlayerInfo().HasCompletedMission(Campaign::TRAINING_CAMPAIGN,Id));
                 const FLinearColor RowColor=bCompleted?FLinearColor(.35f,.9f,.45f):FLinearColor::White;
-                const bool bSelectable = bOperationAccepted && (bReplay || (bOffered && Catalog->CanAccept(Id,SelectedAgent)));
-                const FText Reason = !bOperationAccepted ? INVTEXT("Accept your training operation first") : bReplay ? INVTEXT("COMPLETE - REPLAY (NO REWARDS)") : bCompleted ? INVTEXT("COMPLETE") : Catalog->GetTrainingRequirement(Id);
+                const bool bSelectable = bReplay || (bOperationAccepted && bOffered && Catalog->CanAccept(Id,SelectedAgent));
+                const FText Reason = bReplay ? INVTEXT("COMPLETE - REPLAY (NO REWARDS)") : bCompleted ? INVTEXT("COMPLETE") :
+                    bLaterCampaign ? INVTEXT("Available through the active training operation") :
+                    !bOperationAccepted ? INVTEXT("Accept your training operation first") : Catalog->GetTrainingRequirement(Id);
                 Board->AddSlot().AutoHeight().Padding(0,3)
                     [SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().FillWidth(.44f).Padding(0,0,12,0)
@@ -361,12 +365,12 @@ void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
             if (!Catalog) return;
             const auto* Players=Instance->GetSubsystem<UStarshatterPlayerSubsystem>();
             const bool bLesson=MissionId>=101 && MissionId<=107;
-            if (bLesson && !Instance->IsTrainingTestSession() && (!Players || Players->GetPlayerInfo().Campaign==0))
+            const bool bReplay=Catalog->CanReplayTrainingTest(MissionId,Issuer);
+            if (bLesson && !bReplay && !Instance->IsTrainingTestSession() && (!Players || Players->GetPlayerInfo().Campaign==0))
             {
                 Feedback=INVTEXT("Accept Operation Live Fire before accepting a training lesson.");
                 CloseDetails(); RefreshBoard(); return;
             }
-            const bool bReplay=Catalog->CanReplayTrainingTest(MissionId,Issuer);
             Feedback=INVTEXT("This offer expired or is no longer available. Request a new assignment.");
             const bool bAccepted=CommitAgentCommand(Instance,[&]()
             {

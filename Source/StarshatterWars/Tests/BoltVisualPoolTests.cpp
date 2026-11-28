@@ -16,7 +16,10 @@ bool FBoltVisualPoolTest::RunTest(const FString&)
     auto* Pool=World->GetSubsystem<UBoltVisualPoolSubsystem>();if(!TestNotNull(TEXT("World owns presentation pool"),Pool))return false;
     auto* First=Pool->Acquire(ABoltWeaponActor::StaticClass(),FVector(1,2,3),FRotator::ZeroRotator);
     if(!TestNotNull(TEXT("First bolt allocated"),First))return false;
-    First->BeginSimulationFlight(false);Pool->Release(First);Pool->Release(First);
+    const FVector AuthoredScale = First->GetActorScale3D();
+    First->BeginSimulationFlight(false, 100.0);
+    TestTrue(TEXT("Space bolt uses full presentation scale"), First->GetActorScale3D().Equals(AuthoredScale * 100.0));
+    Pool->Release(First);Pool->Release(First);
     TestEqual(TEXT("Double release cannot duplicate idle entries"),Pool->GetIdleCount(),1);
     TestTrue(TEXT("Dormant bolt is hidden and noncolliding"),First->IsHidden() && !First->GetActorEnableCollision());
     auto* Second=Pool->Acquire(ABoltWeaponActor::StaticClass(),FVector(4,5,6),FRotator(0,90,0));
@@ -26,6 +29,7 @@ bool FBoltVisualPoolTest::RunTest(const FString&)
     TestEqual(TEXT("Only one spawn required"),Pool->GetSpawnCount(),uint64(1));
     TestEqual(TEXT("Reuse recorded"),Pool->GetReuseCount(),uint64(1));
     Second->BeginSimulationFlight(false);TestFalse(TEXT("Activation restores visibility"),Second->IsHidden());
+    TestTrue(TEXT("Pooled bolt restores legacy scale in a ground region"), Second->GetActorScale3D().Equals(AuthoredScale));
     Pool->Release(Second);return true;
 }
 #endif
