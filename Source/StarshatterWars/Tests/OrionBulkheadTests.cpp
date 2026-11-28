@@ -1,6 +1,7 @@
 #include "OrionShipActor.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -8,6 +9,7 @@
 #include "Misc/ScopeExit.h"
 #include "ScopedTestWorldContext.h"
 #include "ShipVisualCatalog.h"
+#include "GameFramework/Character.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionBulkheadTest, "Starshatter.Presentation.Orion.Bulkhead",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -60,6 +62,68 @@ bool FOrionBulkheadTest::RunTest(const FString&)
     TestTrue(TEXT("Lift moves below the readying deck"), LocalTop(Lift) < DeckZ);
     Orion->SetFighterElevatorHeight(true, 1.0f);
     TestTrue(TEXT("Raised lift is flush with the deck"), FMath::IsNearlyEqual(LocalTop(Lift), DeckZ, 0.001));
+    // Exercise the real Blueprint capsule in a physics world. The ship game mode
+    // does not need to spawn or possess a default pawn for this isolated test.
+    Orion->SetPresentationUnitsPerMeter(100.0);
+    const FTransform HullFrame = Orion->HullMesh->GetComponentTransform();
+    UClass* MannyClass = LoadClass<ACharacter>(nullptr,
+        TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
+    if (!TestNotNull(TEXT("Third-person character Blueprint"), MannyClass))
+        return false;
+
+    ACharacter* Manny = World->SpawnActor<ACharacter>(MannyClass);
+    if (!TestNotNull(TEXT("Manny"), Manny))
+        return false;
+    const double CapsuleHalfHeight = Manny->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    const auto WalkPosition = [&](double Y)
+    {
+        return HullFrame.TransformPosition(FVector(47, Y, DeckZ)) + FVector(0, 0, CapsuleHalfHeight + 2);
+    };
+    const FVector Inside = WalkPosition(733.0);
+    const FVector Outside = WalkPosition(742.0);
+    Manny->SetActorLocation(Outside);
+    FHitResult Hit;
+    Manny->SetActorLocation(Inside, true, &Hit);
+    TestTrue(TEXT("Closed door blocks Manny's capsule"), Hit.bBlockingHit);
+
+    Orion->SetBulkheadDoorOpening(true, 1.0f);
+    Manny->SetActorLocation(Outside);
+    Manny->SetActorLocation(Inside, true, &Hit);
+    TestTrue(TEXT("Manny clears the open bulkhead"), !Hit.bBlockingHit && Manny->GetActorLocation().Equals(Inside, 1.0));
+
+    UClass* FalconClass = ShipVisualCatalog::Resolve(TEXT("Falcon"), TEXT("Falcon"));
+    if (!TestNotNull(TEXT("Registered Falcon class"), FalconClass))
+        return false;
+    AShipActor* Falcon = World->SpawnActor<AShipActor>(FalconClass);
+    if (!TestNotNull(TEXT("Falcon visual actor"), Falcon) || !Falcon->HullMesh->GetStaticMesh())
+        return false;
+    Falcon->SetPresentationUnitsPerMeter(100.0);
+    Falcon->SetActorRotation(HullFrame.TransformVectorNoScale(FVector(0, 1, 0)).Rotation());
+
+    const FTransform FalconFrame = Falcon->HullMesh->GetComponentTransform().GetRelativeTransform(HullFrame);
+    const FVector LiftCenter = Lift->GetRelativeLocation();
+    const FBox LiftBounds = Lift->GetStaticMesh()->GetBoundingBox().TransformBy(Lift->GetRelativeTransform());
+    const FBox FalconBounds = Falcon->HullMesh->GetStaticMesh()->GetBoundingBox().TransformBy(FalconFrame);
+    const FVector FalconSize = FalconBounds.GetSize();
+    TestTrue(FString::Printf(TEXT("Falcon fits platform footprint, Falcon %s vs lift %s"),
+        *FalconSize.ToString(), *LiftBounds.GetSize().ToString()),
+        FalconSize.X < LiftBounds.GetSize().X && FalconSize.Y < LiftBounds.GetSize().Y);
+    const UStaticMeshComponent* Ceiling = FindMesh(TEXT("ReadyingCeiling"));
+    if (!TestNotNull(TEXT("Readying room ceiling"), Ceiling))
+        return false;
+    const double CeilingZ = Ceiling->GetRelativeTransform().TransformPosition(Ceiling->GetStaticMesh()->GetBoundingBox().Min).Z;
+    TestTrue(TEXT("Falcon clears the ceiling at the upper stop"), DeckZ + FalconSize.Z < CeilingZ);
+
+    Orion->SetFighterElevatorHeight(true, 0.0f);
+    const FVector FighterToPlatform(LiftCenter.X - FalconBounds.GetCenter().X,
+        LiftCenter.Y - FalconBounds.GetCenter().Y, LocalTop(Lift) - FalconBounds.Min.Z);
+    Falcon->SetActorLocation(Falcon->GetActorLocation() + HullFrame.TransformVector(FighterToPlatform));
+    Falcon->AttachToComponent(Lift, FAttachmentTransformRules::KeepWorldTransform);
+    const FVector Before = Falcon->GetActorLocation();
+    for (int32 Step = 1; Step <= 10; ++Step)
+        Orion->SetFighterElevatorHeight(true, Step / 10.0f);
+    TestTrue(TEXT("The platform carries its Falcon to the upper stop"),
+        FMath::IsNearlyEqual(Falcon->GetActorLocation().Z - Before.Z, HullFrame.GetScale3D().Z * 44.0, 1.0));
     return true;
 }
 #endif
