@@ -27,9 +27,11 @@
 #include "StarSystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "Widgets/Input/SButton.h"
+#include "Framework/Text/TextDecorators.h"
 #include "Styling/CoreStyle.h"
 #include "Styling/SlateStyle.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -155,10 +157,17 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                     Stop.ReplaceInline(TEXT("&"), TEXT("&amp;"));
                     Stop.ReplaceInline(TEXT("<"), TEXT("&lt;"));
                     Stop.ReplaceInline(TEXT(">"), TEXT("&gt;"));
-                    if (Index > 0) Path += TEXT("▸");
+                    if (Index > 0) Path += TEXT("<RouteLink/>");
                     if (Index == Cell.CurrentHop) Path += TEXT("<Current>") + Stop + TEXT("</>");
                     else Path += Stop;
                 }
+                static const auto RouteLink = FWidgetDecorator::Create(TEXT("RouteLink"),
+                    FWidgetDecorator::FCreateWidget::CreateLambda([](const FTextRunInfo&, const ISlateStyle*)
+                    {
+                        return FSlateWidgetRun::FWidgetRunInfo(
+                            SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                            [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)], -2, FVector2D(10, 10));
+                    }));
                 return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
                     + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, 0)
                     [SNew(STextBlock).Text(Cell.Primary).Font(MissionUIStyle::GetRowFont(13))
@@ -168,6 +177,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                     [SNew(SRichTextBlock).Text(FText::FromString(Path))
                         .TextStyle(&FreightRouteStyles().GetWidgetStyle<FTextBlockStyle>(TEXT("Route")))
                         .DecoratorStyleSet(&FreightRouteStyles())
+                        .Decorators({RouteLink})
                         .Justification(bNearDestination ? ETextJustify::Right : ETextJustify::Left)
                         .TextFlowDirection(ETextFlowDirection::LeftToRight)
                         .OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
