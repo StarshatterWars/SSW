@@ -177,6 +177,17 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         }
         auto* Actor=World->SpawnActor<AShipActor>(Class);if(!TestNotNull(FString(Entry.Definition)+TEXT(" actor"),Actor))continue;
         Actor->BindRuntimeShip(&Runtime);
+        if (Actor->HullMesh)
+        {
+            const FVector OriginalScale = Actor->GetActorScale3D();
+            const FTransform SimulationHull = Actor->GetSimulationPartTransform(*Actor->HullMesh);
+            Actor->SetPresentationUnitsPerMeter(100.0);
+            TestTrue(FString(Entry.Definition) + TEXT(" uses a 100x presentation scale"),
+                Actor->GetActorScale3D().Equals(OriginalScale * 100.0));
+            TestTrue(FString(Entry.Definition) + TEXT(" retains its simulation hull transform"),
+                Actor->GetSimulationPartTransform(*Actor->HullMesh).Equals(SimulationHull, 1.e-4));
+            Actor->SetPresentationUnitsPerMeter(1.0);
+        }
 
         // Export actual rendered hull vertices and propulsion components for geometry review.
         if (FParse::Param(FCommandLine::Get(),TEXT("AuditPropulsionGeometry")) && Actor->HullMesh && Actor->HullMesh->GetStaticMesh())

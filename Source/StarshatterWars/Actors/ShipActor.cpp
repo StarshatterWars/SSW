@@ -71,6 +71,7 @@
 #include "GameFramework/PlayerController.h"
 
 #include "NiagaraComponent.h"
+#include "Misc/LargeWorldRenderPosition.h"
 #include "NiagaraSystem.h"
 #include "NiagaraFunctionLibrary.h"
 #include "GameStructs_System.h"
@@ -2047,7 +2048,27 @@ AShipActor::UpdateFromRuntimeShip(float DeltaTime)
     else if (bSnap || !CurrentLocation.Equals(DisplayLocation,0.001) ||
         !GetActorQuat().Equals(DisplayRotation,0.000001))
     {
+        TInlineComponentArray<UNiagaraComponent*, 16> RelocatedEffects;
+        if (FLargeWorldRenderScalar::GetTileFor(CurrentLocation) != FLargeWorldRenderScalar::GetTileFor(DisplayLocation))
+        {
+            // Move active attached effects with their hull. World-space particles
+            // from the departure sector must be discarded before Niagara ticks the arrival tile.
+            GetComponents(RelocatedEffects, true);
+            const FTransform Before = GetActorTransform();
+            const FTransform After(DisplayRotation, DisplayLocation, Before.GetScale3D());
+            RelocatedEffects.RemoveAllSwap([&](UNiagaraComponent* Effect)
+            {
+                if (!Effect->IsActive() || Effect->IsUsingAbsoluteLocation()) return true;
+                const FVector Position = Effect->GetComponentLocation();
+                return FLargeWorldRenderScalar::GetTileFor(Position) ==
+                    FLargeWorldRenderScalar::GetTileFor(After.TransformPosition(Before.InverseTransformPosition(Position)));
+            });
+            for (UNiagaraComponent* Effect : RelocatedEffects)
+                Effect->DeactivateImmediate();
+        }
         SetActorLocationAndRotation(DisplayLocation,DisplayRotation,false,nullptr,ETeleportType::TeleportPhysics);
+        for (UNiagaraComponent* Effect : RelocatedEffects)
+            Effect->Activate(true);
     }
     bRuntimeVisualInitialized = true;
 

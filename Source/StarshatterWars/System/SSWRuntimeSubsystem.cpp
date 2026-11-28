@@ -1977,8 +1977,8 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
 
 double USSWRuntimeSubsystem::GetPresentationUnitsPerMeter(SimRegion* Region) const
 {
-    static const bool bTrial = FParse::Param(FCommandLine::Get(), TEXT("SSWFullScaleFlight"));
-    return bTrial && SimInstance && !SimInstance->IsNetworked() && Region && !Region->GetTerrain()
+    static const bool bLegacySpaceScale = FParse::Param(FCommandLine::Get(), TEXT("SSWLegacySpaceScale"));
+    return !bLegacySpaceScale && SimInstance && !SimInstance->IsNetworked() && Region && !Region->GetTerrain()
         ? SSWWorldPresentation::FullSizeUnitsPerMeter
         : SSWWorldPresentation::LegacyUnitsPerMeter;
 }
