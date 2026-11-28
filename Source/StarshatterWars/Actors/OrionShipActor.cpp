@@ -1,11 +1,64 @@
 // Model defaults derived from Orion.def.
 #include "OrionShipActor.h"
+#include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CarrierInteriorBuilderComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
+
+namespace
+{
+    // Orion mesh-local coordinates before the visual scale and hull rotation.
+    constexpr double BulkheadThresholdZ = -10.0043;
+    constexpr double BulkheadWallY = 736.5906;
+    constexpr double ElevatorPlatformCenterZ = BulkheadThresholdZ - 1.0;
+    constexpr double ElevatorTravel = 44.0;
+}
+
 
 AOrionShipActor::AOrionShipActor()
 {
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> OriginalHull(TEXT("/Game/Models/Orion/orion.orion"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CutHull(
+        TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_Hull_DoorCut.SM_Orion_Hull_DoorCut"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> PositiveDoor(
+        TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_BayDoor_PositiveX.SM_Orion_BayDoor_PositiveX"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> NegativeDoor(
+        TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_BayDoor_NegativeX.SM_Orion_BayDoor_NegativeX"));
+    OriginalOrionHull = OriginalHull.Object;
+    CutOrionHull = CutHull.Object;
+
+    BulkheadDoorActor = CreateDefaultSubobject<USceneComponent>(TEXT("BulkheadDoorActor"));
+    BulkheadDoorActor->SetupAttachment(HullMesh);
+    auto CreateDoor = [this](FName Name, FName CollisionName, UStaticMesh* Mesh)
+    {
+        UStaticMeshComponent* Door = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Door->SetupAttachment(BulkheadDoorActor);
+        Door->SetMobility(EComponentMobility::Movable);
+        Door->SetStaticMesh(Mesh);
+        Door->SetCollisionProfileName(TEXT("NoCollision"));
+        Door->SetGenerateOverlapEvents(false);
+        UBoxComponent* WalkCollision = CreateDefaultSubobject<UBoxComponent>(CollisionName);
+        WalkCollision->SetupAttachment(Door);
+        WalkCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        WalkCollision->SetCollisionObjectType(ECC_WorldStatic);
+        WalkCollision->SetCollisionResponseToAllChannels(ECR_Ignore);
+        WalkCollision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        WalkCollision->SetGenerateOverlapEvents(false);
+        if (Mesh)
+        {
+            const FBox MeshBounds = Mesh->GetBoundingBox();
+            WalkCollision->SetBoxExtent(MeshBounds.GetExtent());
+            WalkCollision->SetRelativeLocation(MeshBounds.GetCenter());
+        }
+        return Door;
+    };
+    PositiveBulkheadDoor = CreateDoor(TEXT("PositiveBulkheadDoor"), TEXT("PositiveBulkheadWalkCollision"), PositiveDoor.Object);
+    NegativeBulkheadDoor = CreateDoor(TEXT("NegativeBulkheadDoor"), TEXT("NegativeBulkheadWalkCollision"), NegativeDoor.Object);
+    CreateReadyingRoom();
+
     InteriorBuilder = CreateDefaultSubobject<UCarrierInteriorBuilderComponent>(TEXT("OrionInteriorBuilder"));
     InteriorBuilder->SetupAttachment(PointRoot);
     InteriorBuilder->LoadOrionFullInteriorLayout();
@@ -26,11 +79,110 @@ AOrionShipActor::AOrionShipActor()
 void AOrionShipActor::OnConstruction(const FTransform& Transform)
 {
     ApplyOrionDefaults();
+    ConfigureBulkhead();
     Super::OnConstruction(Transform);
     ApplyOrionFixedPoints();
     SynchronizeNativeDeckLocations();
     SyncNativeAuthoredPoints();
     if (InteriorBuilder && InteriorBuilder->bAutoRebuild) InteriorBuilder->RebuildInterior();
+}
+
+void AOrionShipActor::BeginPlay()
+{
+    ConfigureBulkhead();
+    Super::BeginPlay();
+}
+
+void AOrionShipActor::ConfigureBulkhead()
+{
+    UStaticMesh* CurrentHull = HullMesh->GetStaticMesh();
+    const bool bUseBulkhead = CutOrionHull && PositiveBulkheadDoor->GetStaticMesh() &&
+        NegativeBulkheadDoor->GetStaticMesh() &&
+        (!CurrentHull || CurrentHull == OriginalOrionHull || CurrentHull == CutOrionHull);
+    if (bUseBulkhead && CurrentHull != CutOrionHull)
+        SetHullMesh(CutOrionHull);
+
+    BulkheadDoorActor->SetVisibility(bUseBulkhead, true);
+    FighterReadyingRoom->SetVisibility(bUseBulkhead, true);
+    const ECollisionEnabled::Type WalkingCollision = bUseBulkhead ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision;
+    TArray<USceneComponent*> DoorPieces;
+    BulkheadDoorActor->GetChildrenComponents(true, DoorPieces);
+    for (USceneComponent* Piece : DoorPieces)
+        if (UBoxComponent* Box = Cast<UBoxComponent>(Piece))
+            Box->SetCollisionEnabled(WalkingCollision);
+
+    TArray<USceneComponent*> RoomPieces;
+    FighterReadyingRoom->GetChildrenComponents(false, RoomPieces);
+    for (USceneComponent* Piece : RoomPieces)
+        if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Piece))
+            Mesh->SetCollisionEnabled(WalkingCollision);
+}
+
+void AOrionShipActor::SetBulkheadDoorOpening(bool bPositiveX, float Fraction)
+{
+    UStaticMeshComponent* Door = bPositiveX ? PositiveBulkheadDoor : NegativeBulkheadDoor;
+    if (const UStaticMesh* Mesh = Door->GetStaticMesh())
+    {
+        const double Travel = BulkheadThresholdZ - Mesh->GetBoundingBox().Max.Z;
+        Door->SetRelativeLocation(FVector(0, 0, Travel * FMath::Clamp(Fraction, 0.0f, 1.0f)));
+    }
+}
+
+void AOrionShipActor::SetFighterElevatorHeight(bool bPositiveX, float Fraction)
+{
+    UStaticMeshComponent* Platform = bPositiveX ? PositiveFighterElevator : NegativeFighterElevator;
+    FVector Center = Platform->GetRelativeLocation();
+    Center.Z = ElevatorPlatformCenterZ - ElevatorTravel * (1.0f - FMath::Clamp(Fraction, 0.0f, 1.0f));
+    Platform->SetRelativeLocation(Center);
+}
+
+void AOrionShipActor::CreateReadyingRoom()
+{
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> DeckMaterial(TEXT("/Game/Models/Orion/Hangar.Hangar"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> WallMaterial(TEXT("/Game/Models/Orion/Hull.Hull"));
+
+    FighterReadyingRoom = CreateDefaultSubobject<USceneComponent>(TEXT("FighterReadyingRoom"));
+    FighterReadyingRoom->SetupAttachment(HullMesh);
+
+    // Query collision serves walking pawns. Flight collision continues to use the native simulation.
+    auto AddPiece = [this](FName Name, const FVector& Center, const FVector& Size, UMaterialInterface* Material)
+    {
+        UStaticMeshComponent* Piece = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Piece->SetupAttachment(FighterReadyingRoom);
+        Piece->SetMobility(EComponentMobility::Movable);
+        Piece->SetStaticMesh(Cube.Object);
+        Piece->SetMaterial(0, Material);
+        Piece->SetRelativeLocation(FVector(Center.X, BulkheadWallY - Center.Y, Center.Z));
+        Piece->SetRelativeScale3D(Size / 100.0);
+        Piece->SetCollisionObjectType(ECC_WorldStatic);
+        Piece->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Piece->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        Piece->SetGenerateOverlapEvents(false);
+        return Piece;
+    };
+
+    // Room pieces are placed by depth behind the bulkhead, away from the existing flight bay.
+    // Floor surrounds two real openings, each 66 x 46 mesh-local units.
+    AddPiece(TEXT("ReadyingThresholdDeck"), FVector(0, 5.7, ElevatorPlatformCenterZ), FVector(180, 11.4, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingRearDeck"), FVector(0, 62.9, ElevatorPlatformCenterZ), FVector(180, 11, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingCenterDeck"), FVector(0, 34.4, ElevatorPlatformCenterZ), FVector(28, 46, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingPortDeck"), FVector(-85, 34.4, ElevatorPlatformCenterZ), FVector(10, 46, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingStarboardDeck"), FVector(85, 34.4, ElevatorPlatformCenterZ), FVector(10, 46, 2), DeckMaterial.Object);
+    AddPiece(TEXT("LowerStagingDeck"), FVector(0, 34.4, ElevatorPlatformCenterZ - ElevatorTravel - 2), FVector(180, 46, 2), DeckMaterial.Object);
+    AddPiece(TEXT("StagingFrontWall"), FVector(0, 10.9, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(180, 1, ElevatorTravel), WallMaterial.Object);
+    AddPiece(TEXT("StagingRearWall"), FVector(0, 57.9, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(180, 1, ElevatorTravel), WallMaterial.Object);
+    AddPiece(TEXT("StagingPortWall"), FVector(-80.5, 34.4, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(1, 46, ElevatorTravel), WallMaterial.Object);
+    AddPiece(TEXT("StagingStarboardWall"), FVector(80.5, 34.4, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(1, 46, ElevatorTravel), WallMaterial.Object);
+    NegativeFighterElevator = AddPiece(TEXT("PortFighterElevator"), FVector(-47, 34.4, ElevatorPlatformCenterZ), FVector(65.8, 45.8, 2), DeckMaterial.Object);
+    PositiveFighterElevator = AddPiece(TEXT("StarboardFighterElevator"), FVector(47, 34.4, ElevatorPlatformCenterZ), FVector(65.8, 45.8, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingCeiling"), FVector(0, 34.4, 17), FVector(180, 69, 2), WallMaterial.Object);
+    AddPiece(TEXT("ReadyingAftWall"), FVector(0, 68.4, 3), FVector(180, 2, 26), WallMaterial.Object);
+    AddPiece(TEXT("ReadyingPortWall"), FVector(-90, 34.4, 3), FVector(2, 69, 26), WallMaterial.Object);
+    AddPiece(TEXT("ReadyingStarboardWall"), FVector(90, 34.4, 3), FVector(2, 69, 26), WallMaterial.Object);
+    AddPiece(TEXT("PortMunitionsLocker"), FVector(-84, 48.4, -2), FVector(9, 29, 16), WallMaterial.Object);
+    AddPiece(TEXT("StarboardMunitionsLocker"), FVector(84, 48.4, -2), FVector(9, 29, 16), WallMaterial.Object);
+    AddPiece(TEXT("LoadoutBench"), FVector(0, 63.4, -6), FVector(32, 6, 8), DeckMaterial.Object);
 }
 
 void AOrionShipActor::ApplyOrionDefaults()
