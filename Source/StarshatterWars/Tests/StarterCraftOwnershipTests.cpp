@@ -17,6 +17,10 @@ bool FStarterCraftOwnershipTest::RunTest(const FString&)
  TestFalse(TEXT("Included starter is not a cash purchase with lifetime insurance"),Pilot.HangarShips[0].bCashPurchased);
  TestEqual(TEXT("Starting credits preserved"),Pilot.Economy.Wallets.FindRef(FEconomyLedger::Pilot()),5000LL);
  TestFalse(TEXT("Repeated startup cannot grant another Falcon"),StarterCraftOwnership::Normalize(Pilot));
+ Pilot.HangarShips[0].Name=TEXT("DELTA 1");
+ TestTrue(TEXT("Owned starter loses its old mission callsign"),StarterCraftOwnership::Normalize(Pilot));
+ TestEqual(TEXT("Owned starter displays Falcon"),Pilot.HangarShips[0].Name,FString(TEXT("Falcon")));
+ TestEqual(TEXT("Renaming preserves the owned hull ID"),Pilot.HangarShips[0].HullId,Starter);
  FS_PlayerGameInfo Existing;Existing.Name=TEXT("Existing fixture");
  FPlayerHangarShip Loan;Loan.HullId=FGuid::NewGuid();Loan.Design=TEXT("Falcon");Loan.bAssigned=true;Loan.Name=TEXT("Delta 1");Loan.Location=TEXT("Carrier / Archon");Loan.LoadoutStations={1,2,3};Loan.HullCondition=.75f;
  Existing.HangarShips.Add(Loan);Existing.AssignedHangarHull=Loan.HullId;Existing.SelectedHangarHull=Loan.HullId;

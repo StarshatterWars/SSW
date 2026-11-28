@@ -17,6 +17,7 @@
 #include "StarshatterKeyboardSettings.h"
 #include "StarshatterSettingsSaveSubsystem.h"
 #include "NativeTerrainActor.h"
+#include "WorldPresentationScale.h"
 
 #include "SimShot.h"
 #include "ProjectilePresentationList.h"
@@ -1503,10 +1504,7 @@ FVector
 USSWRuntimeSubsystem::ConvertLegacyShipLocationToUE(
     const FVector& LegacyLoc) const
 {
-    return FVector(
-        LegacyLoc.Z,
-        LegacyLoc.X,
-        LegacyLoc.Y);
+    return SSWWorldPresentation::ToUnrealAxes(LegacyLoc);
 }
 
 AActor*
@@ -1973,13 +1971,13 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
 
 FVector USSWRuntimeSubsystem::GetVisualLocationForRegion(SimRegion* Region, const FVector& SimPoint) const
 {
-    const FVector Local = ConvertLegacyShipLocationToUE(SimPoint);
     ASystemSceneBuilder* Builder = MissionPresentationBuilder.Get();
     Sim* LiveSim = Sim::GetSim();
     SimRegion* Active = LiveSim ? LiveSim->GetActiveRegion() : nullptr;
+    FVector Origin = FVector::ZeroVector;
     if (Builder && Active && Region)
-        return Builder->GetActorLocation() + ConvertLegacyShipLocationToUE(OtherHand(Region->GetLocation() - Active->GetLocation())) + Local;
-    return Local;
+        Origin = Builder->GetActorLocation() + ConvertLegacyShipLocationToUE(OtherHand(Region->GetLocation() - Active->GetLocation()));
+    return SSWWorldPresentation::ProjectRegionPoint(Origin, SimPoint, SSWWorldPresentation::LegacyUnitsPerMeter);
 }
 
 void USSWRuntimeSubsystem::PrepareSurfaceFlightPlan(SimRegion* Region)

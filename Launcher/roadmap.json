@@ -9,13 +9,28 @@
     },
     {
       "title": "Alpha 5 · FractalVerse local server",
-      "status": "CURRENT · IN DEVELOPMENT",
-      "description": "Finish direct JSON ingestion and regression tests, then separate SSW into a client and local authoritative universe server. Server-owned economy, ships, inventory, progression and persistence; simulation continues in unloaded systems. Planned custom 256x256 pilot avatar uploads with server-side image validation and a choice of custom or platform avatar. Verified Phase F increment: native economy transaction adapters and an initial simulation collision worker. Full flight/AI threading and server migration remain in development."
+      "status": "CLOSED",
+      "description": "Finish direct JSON ingestion and regression tests, then separate SSW into a client and local authoritative universe server. Server-owned economy, ships, inventory, progression and persistence; simulation continues in unloaded systems. Planned custom 256x256 pilot avatar uploads with server-side image validation and a choice of custom or platform avatar. Verified Phase F increment: native economy transaction adapters and an initial simulation collision worker. Remaining flight and AI threading and wider gameplay authority carry forward."
+    },
+    {
+      "title": "Alpha 5J · Terrelian Space Command Manual",
+      "status": "AVAILABLE IN TACTICAL REFERENCE",
+      "description": "NATOPS-inspired player flight manual covering pilot duties, qualifications, carrier and surface operations, and Terrelian fighter supplements. Packaged display verified."
+    },
+    {
+      "title": "Alpha 5K · Economics and Trading Manual",
+      "status": "AVAILABLE IN TACTICAL REFERENCE",
+      "description": "Player reference for markets, pricing and fees, hull and equipment stores, freight, blueprints, production, cargo custody and wallet settlement. Packaged display verified."
+    },
+    {
+      "title": "Alpha 5L · Interface consistency",
+      "status": "PLANNED",
+      "description": "Review every game screen and bring colors, dropdowns, buttons, tables, sliders, icons, tooltips and interaction states into the shared interface style. Verify layouts and readability in the packaged game."
     },
     {
       "title": "Alpha 6 · Scale normalization",
-      "status": "PLANNED",
-      "description": "First milestone of Alpha 6. Normalize Unreal assets and environments while preserving simulation distances and timing. Begin with Falcon and Orion, then verify cockpits, cameras, nozzles, collision, landing bays and launch and recovery alignment across the fleet."
+      "status": "CURRENT · IN DEVELOPMENT",
+      "description": "Migrate ships, scene objects and world-space effects to 100× Unreal scale while preserving simulation units and on-screen framing. Audit celestial scaling separately. Verify cameras, attachments, collision, landing bays, and Quantum and Farcaster on integrated graphics."
     },
     {
       "title": "Alpha 6 · Arena multiplayer",
