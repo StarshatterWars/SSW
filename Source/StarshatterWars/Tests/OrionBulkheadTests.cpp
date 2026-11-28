@@ -66,12 +66,14 @@ bool FOrionBulkheadTest::RunTest(const FString&)
     // does not need to spawn or possess a default pawn for this isolated test.
     Orion->SetPresentationUnitsPerMeter(100.0);
     const FTransform HullFrame = Orion->HullMesh->GetComponentTransform();
-    const FVector StagedTarget(47.0, 702.0, -45.0);
+    const double HullLengthCm = Orion->HullMesh->GetStaticMesh()->GetBoundingBox().GetSize().Y * HullFrame.GetScale3D().Y;
+    TestTrue(TEXT("Orion is 2.23 km long at UE scale"), FMath::IsNearlyEqual(HullLengthCm, 223000.0, 2.0));
+    const FVector StagedTarget(47.0, 664.0, -45.0);
     const FVector UnconstrainedEye(47.0, 640.0, -30.0);
     const FVector StagedEye = HullFrame.InverseTransformPosition(Orion->FitLaunchCameraToReadyingRoom(
         HullFrame.TransformPosition(StagedTarget), HullFrame.TransformPosition(UnconstrainedEye)));
     TestTrue(TEXT("Staged camera stays inside the lift lane"),
-        StagedEye.Y > 678.0 && StagedEye.Y < StagedTarget.Y && StagedEye.Z > StagedTarget.Z);
+        StagedEye.Y > 580.0 && StagedEye.Y < StagedTarget.Y && StagedEye.Z > StagedTarget.Z);
     const FVector DeckTarget = HullFrame.TransformPosition(FVector(47, 800, 0));
     const FVector DeckEye = HullFrame.TransformPosition(FVector(47, 780, 10));
     TestTrue(TEXT("Deck camera retains its original framing"), Orion->FitLaunchCameraToReadyingRoom(DeckTarget, DeckEye).Equals(DeckEye));

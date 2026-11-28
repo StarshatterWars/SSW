@@ -15,6 +15,11 @@ namespace
     constexpr double BulkheadWallY = 736.5906;
     constexpr double ElevatorPlatformCenterZ = BulkheadThresholdZ - 1.0;
     constexpr double ElevatorTravel = 44.0;
+    // The imported cut hull is 2381.7743 mesh units bow to stern.
+    constexpr double OrionHullScale = 2230.0 / 2381.7743;
+    constexpr double LiftDepth = 72.4;
+    constexpr double LiftLength = 122.0;
+    constexpr double RoomDepth = 156.0;
 }
 
 
@@ -64,7 +69,7 @@ AOrionShipActor::AOrionShipActor()
     InteriorBuilder->LoadOrionFullInteriorLayout();
     ConfigureTurretsFromShipDef(TEXT("Orion"));
     // Native default only: preserve BP and placed-instance scale during construction.
-    SetActorScale3D(FVector(4.0f));
+    SetActorScale3D(FVector(OrionHullScale));
     ApplyOrionDefaults();
     for (int32 DeckIndex = 0; DeckIndex < 4; ++DeckIndex)
     {
@@ -78,6 +83,9 @@ AOrionShipActor::AOrionShipActor()
 
 void AOrionShipActor::OnConstruction(const FTransform& Transform)
 {
+    // Older instances and BP_Orion carry the former native 4x default.
+    if (GetActorScale3D().Equals(FVector(4.0)))
+        SetActorScale3D(FVector(OrionHullScale));
     ApplyOrionDefaults();
     ConfigureBulkhead();
     Super::OnConstruction(Transform);
@@ -89,6 +97,8 @@ void AOrionShipActor::OnConstruction(const FTransform& Transform)
 
 void AOrionShipActor::BeginPlay()
 {
+    if (GetActorScale3D().Equals(FVector(4.0)))
+        SetActorScale3D(FVector(OrionHullScale));
     ConfigureBulkhead();
     Super::BeginPlay();
 }
@@ -142,7 +152,7 @@ FVector AOrionShipActor::FitLaunchCameraToReadyingRoom(const FVector& Target, co
         return ChaseEye;
     const FTransform Frame = HullMesh->GetComponentTransform();
     const FVector LocalTarget = Frame.InverseTransformPosition(Target);
-    if (LocalTarget.Y < BulkheadWallY - 68.0 || LocalTarget.Y > BulkheadWallY + 38.0 ||
+    if (LocalTarget.Y < BulkheadWallY - RoomDepth || LocalTarget.Y > BulkheadWallY + 38.0 ||
         FMath::Abs(LocalTarget.X) > 89.0)
         return ChaseEye;
 
@@ -150,8 +160,8 @@ FVector AOrionShipActor::FitLaunchCameraToReadyingRoom(const FVector& Target, co
     // sit beyond the staging room's back wall or outside the hull at lift level.
     const double Side = LocalTarget.X < 0.0 ? -1.0 : 1.0;
     const FVector RoomEye(FMath::Clamp(LocalTarget.X + Side * 8.0, -74.0, 74.0),
-        FMath::Max(BulkheadWallY - 65.0, LocalTarget.Y - 17.0),
-        FMath::Min(13.0, LocalTarget.Z + 6.0));
+        FMath::Max(BulkheadWallY - RoomDepth + 6.0, LocalTarget.Y - 72.0),
+        FMath::Min(23.0, LocalTarget.Z + 15.0));
     const double DeckBlend = FMath::SmoothStep(BulkheadWallY, BulkheadWallY + 38.0, LocalTarget.Y);
     return FMath::Lerp(Frame.TransformPosition(RoomEye), ChaseEye, DeckBlend);
 }
@@ -199,27 +209,30 @@ void AOrionShipActor::CreateReadyingRoom()
         return Piece;
     };
 
-    // Room pieces are placed by depth behind the bulkhead, away from the existing flight bay.
-    // Floor surrounds two real openings, each 66 x 46 mesh-local units.
-    AddPiece(TEXT("ReadyingThresholdDeck"), FVector(0, 5.7, ElevatorPlatformCenterZ), FVector(180, 11.4, 2), DeckMaterial.Object);
-    AddPiece(TEXT("ReadyingRearDeck"), FVector(0, 62.9, ElevatorPlatformCenterZ), FVector(180, 11, 2), DeckMaterial.Object);
-    AddPiece(TEXT("ReadyingCenterDeck"), FVector(0, 34.4, ElevatorPlatformCenterZ), FVector(28, 46, 2), DeckMaterial.Object);
-    AddPiece(TEXT("ReadyingPortDeck"), FVector(-85, 34.4, ElevatorPlatformCenterZ), FVector(10, 46, 2), DeckMaterial.Object);
-    AddPiece(TEXT("ReadyingStarboardDeck"), FVector(85, 34.4, ElevatorPlatformCenterZ), FVector(10, 46, 2), DeckMaterial.Object);
-    AddPiece(TEXT("LowerStagingDeck"), FVector(0, 34.4, ElevatorPlatformCenterZ - ElevatorTravel - 2), FVector(180, 46, 2), DeckMaterial.Object);
-    AddPiece(TEXT("StagingFrontWall"), FVector(0, 10.9, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(180, 1, ElevatorTravel), WallMaterial.Object);
-    AddPiece(TEXT("StagingRearWall"), FVector(0, 57.9, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(180, 1, ElevatorTravel), WallMaterial.Object);
-    AddPiece(TEXT("StagingPortWall"), FVector(-80.5, 34.4, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(1, 46, ElevatorTravel), WallMaterial.Object);
-    AddPiece(TEXT("StagingStarboardWall"), FVector(80.5, 34.4, ElevatorPlatformCenterZ - ElevatorTravel * 0.5), FVector(1, 46, ElevatorTravel), WallMaterial.Object);
-    NegativeFighterElevator = AddPiece(TEXT("PortFighterElevator"), FVector(-47, 34.4, ElevatorPlatformCenterZ), FVector(65.8, 45.8, 2), DeckMaterial.Object);
-    PositiveFighterElevator = AddPiece(TEXT("StarboardFighterElevator"), FVector(47, 34.4, ElevatorPlatformCenterZ), FVector(65.8, 45.8, 2), DeckMaterial.Object);
-    AddPiece(TEXT("ReadyingCeiling"), FVector(0, 34.4, 17), FVector(180, 69, 2), WallMaterial.Object);
-    AddPiece(TEXT("ReadyingAftWall"), FVector(0, 68.4, 3), FVector(180, 2, 26), WallMaterial.Object);
-    AddPiece(TEXT("ReadyingPortWall"), FVector(-90, 34.4, 3), FVector(2, 69, 26), WallMaterial.Object);
-    AddPiece(TEXT("ReadyingStarboardWall"), FVector(90, 34.4, 3), FVector(2, 69, 26), WallMaterial.Object);
-    AddPiece(TEXT("PortMunitionsLocker"), FVector(-84, 48.4, -2), FVector(9, 29, 16), WallMaterial.Object);
-    AddPiece(TEXT("StarboardMunitionsLocker"), FVector(84, 48.4, -2), FVector(9, 29, 16), WallMaterial.Object);
-    AddPiece(TEXT("LoadoutBench"), FVector(0, 63.4, -6), FVector(32, 6, 8), DeckMaterial.Object);
+    // Room depth is measured inward from the bulkhead. Keep the Falcon's
+    // full aircraft envelope inside each shaft when the platform travels.
+    const double RearEdge = LiftDepth + LiftLength * 0.5;
+    const double LowerCenter = ElevatorPlatformCenterZ - ElevatorTravel * 0.5;
+    AddPiece(TEXT("ReadyingThresholdDeck"), FVector(0, 5.7, ElevatorPlatformCenterZ), FVector(188, 11.4, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingRearDeck"), FVector(0, (RearEdge + RoomDepth) * 0.5, ElevatorPlatformCenterZ),
+        FVector(188, RoomDepth - RearEdge, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingCenterDeck"), FVector(0, LiftDepth, ElevatorPlatformCenterZ), FVector(14, LiftLength, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingPortDeck"), FVector(-90.5, LiftDepth, ElevatorPlatformCenterZ), FVector(7, LiftLength, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingStarboardDeck"), FVector(90.5, LiftDepth, ElevatorPlatformCenterZ), FVector(7, LiftLength, 2), DeckMaterial.Object);
+    AddPiece(TEXT("LowerStagingDeck"), FVector(0, LiftDepth, ElevatorPlatformCenterZ - ElevatorTravel - 2), FVector(188, LiftLength, 2), DeckMaterial.Object);
+    AddPiece(TEXT("StagingFrontWall"), FVector(0, 10.9, LowerCenter), FVector(188, 1, ElevatorTravel), WallMaterial.Object);
+    AddPiece(TEXT("StagingRearWall"), FVector(0, RearEdge + 0.5, LowerCenter), FVector(188, 1, ElevatorTravel), WallMaterial.Object);
+    AddPiece(TEXT("StagingPortWall"), FVector(-87.5, LiftDepth, LowerCenter), FVector(1, LiftLength, ElevatorTravel), WallMaterial.Object);
+    AddPiece(TEXT("StagingStarboardWall"), FVector(87.5, LiftDepth, LowerCenter), FVector(1, LiftLength, ElevatorTravel), WallMaterial.Object);
+    NegativeFighterElevator = AddPiece(TEXT("PortFighterElevator"), FVector(-47, LiftDepth, ElevatorPlatformCenterZ), FVector(79.8, LiftLength - 0.2, 2), DeckMaterial.Object);
+    PositiveFighterElevator = AddPiece(TEXT("StarboardFighterElevator"), FVector(47, LiftDepth, ElevatorPlatformCenterZ), FVector(79.8, LiftLength - 0.2, 2), DeckMaterial.Object);
+    AddPiece(TEXT("ReadyingCeiling"), FVector(0, RoomDepth * 0.5, 27), FVector(188, RoomDepth, 2), WallMaterial.Object);
+    AddPiece(TEXT("ReadyingAftWall"), FVector(0, RoomDepth, 8), FVector(188, 2, 36), WallMaterial.Object);
+    AddPiece(TEXT("ReadyingPortWall"), FVector(-94, RoomDepth * 0.5, 8), FVector(2, RoomDepth, 36), WallMaterial.Object);
+    AddPiece(TEXT("ReadyingStarboardWall"), FVector(94, RoomDepth * 0.5, 8), FVector(2, RoomDepth, 36), WallMaterial.Object);
+    AddPiece(TEXT("PortMunitionsLocker"), FVector(-83, 144, -2), FVector(9, 15, 16), WallMaterial.Object);
+    AddPiece(TEXT("StarboardMunitionsLocker"), FVector(83, 144, -2), FVector(9, 15, 16), WallMaterial.Object);
+    AddPiece(TEXT("LoadoutBench"), FVector(0, 148, -6), FVector(14, 6, 8), DeckMaterial.Object);
 }
 
 void AOrionShipActor::ApplyOrionDefaults()
@@ -406,42 +419,42 @@ void AOrionShipActor::ApplyOrionDefaults()
     {
         FShipPointDef Point;
         Point.PointName = TEXT("Deck 1_Spot_1");
-        Point.LocalOffset = FVector(825.0f, 45.0f, -20.0f);
+        Point.LocalOffset = FVector(775.0f, 45.0f, -20.0f);
         Point.LocalRotation = FRotator(0.0f, 0.0f, 0.0f);
         DockPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("Deck 1_Spot_2");
-        Point.LocalOffset = FVector(825.0f, 75.0f, -20.0f);
+        Point.LocalOffset = FVector(775.0f, 75.0f, -20.0f);
         Point.LocalRotation = FRotator(0.0f, 0.0f, 0.0f);
         DockPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("Deck 1_Spot_3");
-        Point.LocalOffset = FVector(825.0f, 60.0f, -20.0f);
+        Point.LocalOffset = FVector(775.0f, 60.0f, -20.0f);
         Point.LocalRotation = FRotator(0.0f, 0.0f, 0.0f);
         DockPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("Deck 2_Spot_1");
-        Point.LocalOffset = FVector(825.0f, -45.0f, -20.0f);
+        Point.LocalOffset = FVector(775.0f, -45.0f, -20.0f);
         Point.LocalRotation = FRotator(0.0f, 0.0f, 0.0f);
         DockPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("Deck 2_Spot_2");
-        Point.LocalOffset = FVector(825.0f, -75.0f, -20.0f);
+        Point.LocalOffset = FVector(775.0f, -75.0f, -20.0f);
         Point.LocalRotation = FRotator(0.0f, 0.0f, 0.0f);
         DockPointDefs.Add(Point);
     }
     {
         FShipPointDef Point;
         Point.PointName = TEXT("Deck 2_Spot_3");
-        Point.LocalOffset = FVector(825.0f, -60.0f, -20.0f);
+        Point.LocalOffset = FVector(775.0f, -60.0f, -20.0f);
         Point.LocalRotation = FRotator(0.0f, 0.0f, 0.0f);
         DockPointDefs.Add(Point);
     }

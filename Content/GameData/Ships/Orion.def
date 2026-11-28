@@ -20,7 +20,7 @@ agility:    1
 vlimit:     220
 roll_rate:  7
 integrity:  75e3
-scale:      4
+scale:      0.9362768173
 acs:        1.5
 
 trans_x:    3e6
