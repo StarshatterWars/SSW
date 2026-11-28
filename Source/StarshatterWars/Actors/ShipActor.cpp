@@ -945,7 +945,8 @@ void AShipActor::RebuildNavLights()
 
     for (int32 Index = 0; Index < NavLightDefs.Num(); ++Index)
     {
-        const FShipNavLightDef& Def = NavLightDefs[Index];
+        FShipNavLightDef Def = NavLightDefs[Index];
+        Def.LocalOffset = FitNavLightToHull(Def.LocalOffset, *LightRoot, NavLightBulbMesh);
 
         const FString Name = FString::Printf(TEXT("NavLight_%d"), Index);
 
@@ -1885,14 +1886,11 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
     // world heading and include the actual BP actor/component scale hierarchy.
     if (InShip && HullMesh && HullMesh->GetStaticMesh())
     {
-        const FTransform FlightFrame(GetActorQuat(), GetActorLocation(), FVector::OneVector);
-        const FTransform HullInFlightFrame = HullMesh->GetComponentTransform().GetRelativeTransform(FlightFrame);
+        const FTransform HullInFlightFrame = GetSimulationPartTransform(*HullMesh);
         const FBoxSphereBounds NavigationBounds = HullMesh->CalcBounds(HullInFlightFrame);
         const FVector Size = NavigationBounds.GetBox().GetSize();
-        // SSW's presentation conversion is an axis permutation with unit scale:
-        // one rendered coordinate unit equals one simulation metre. Do not /100.
-        // Include BP/component/actor scale exactly once, and measure from the
-        // actor origin used by simulation, excluding Niagara and light bounds.
+        // Retain authored asset and component scale. The presentation-only
+        // conversion has already been removed from this flight frame.
         const double NavigationRadius = NavigationBounds.Origin.Size() + NavigationBounds.SphereRadius;
         InShip->SetNavigationHullRadius(NavigationRadius);
         InShip->ExpandNativeCollisionRadius(NavigationRadius);
@@ -1900,7 +1898,7 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
             InShip->GetName(), InShip->GetRadius(), InShip->GetNavigationHullRadius(),
             LegacyWaypointArrival::Radius(InShip->GetNavigationHullRadius()));
         UE_LOG(LogTemp, Display,
-            TEXT("[ShipVisualSizing] BP=%s Ship='%hs' Mesh=%s ActorScale=%s VisualScale=%s HullScale=%s VisualRotation=%s LengthX=%.2f BeamY=%.2f HeightZ=%.2f UEcm"),
+            TEXT("[ShipVisualSizing] BP=%s Ship='%hs' Mesh=%s ActorScale=%s VisualScale=%s HullScale=%s VisualRotation=%s LengthX=%.2f BeamY=%.2f HeightZ=%.2f sim metres"),
             *GetClass()->GetPathName(), InShip->GetName(), *HullMesh->GetStaticMesh()->GetPathName(),
             *GetActorScale3D().ToString(),
             VisualRoot ? *VisualRoot->GetRelativeScale3D().ToString() : TEXT("none"),
@@ -1983,7 +1981,16 @@ AShipActor::UpdateFromRuntimeShip(float DeltaTime)
     FVector RuntimeLocation = RuntimeShip->GetLocation();
     if (UGameInstance* GI = GetGameInstance())
         if (USSWRuntimeSubsystem* Runtime = GI->GetSubsystem<USSWRuntimeSubsystem>())
+        {
+            const double UnitsPerMeter = Runtime->GetPresentationUnitsPerMeter(RuntimeShip->GetRegion());
+            if (UnitsPerMeter != GetPresentationUnitsPerMeter())
+            {
+                SetPresentationUnitsPerMeter(UnitsPerMeter);
+                for (UNavLightComponent* Light : NavLights)
+                    if (IsValid(Light)) Light->SetGlobalMultipliers(1.f, static_cast<float>(UnitsPerMeter));
+            }
             RuntimeLocation = Runtime->GetVisualSpawnLocationForRuntimeShip(RuntimeShip);
+        }
 
     if (RuntimeLocation.ContainsNaN())
     {
@@ -2027,7 +2034,7 @@ AShipActor::UpdateFromRuntimeShip(float DeltaTime)
     // Presentation only: never feed smoothed transforms back into simulation.
     // Spawn/explicit zero-delta placement and teleports must not interpolate.
     constexpr double BlendSeconds = 0.08;
-    constexpr double TeleportDistance = 100000.0;
+    const double TeleportDistance = 100000.0 * GetPresentationUnitsPerMeter();
     const bool bSnap = !bRuntimeVisualInitialized || DeltaTime <= 0.0f ||
         FVector::DistSquared(CurrentLocation, RuntimeLocation) > FMath::Square(TeleportDistance);
     const double Alpha = bSnap ? 1.0 : 1.0-FMath::Exp(-double(DeltaTime)/BlendSeconds);
@@ -2256,11 +2263,7 @@ void AShipActor::BuildNavLightsFromRuntime()
 
             const FVector AuthoredOffset =
                 RuntimeEmitterLocalPosition(RuntimeNavLight->GetBeaconLocalLocation(BeaconIndex));
-            // Nav-light rotations control the lamp, not the surface it sits on.
-            const FVector HullCenter = HullMesh && VFXRoot
-                ? VFXRoot->GetComponentTransform().InverseTransformPosition(HullMesh->Bounds.Origin)
-                : FVector::ZeroVector;
-            Def.LocalOffset = FitEmitterToHull(AuthoredOffset, AuthoredOffset - HullCenter);
+            Def.LocalOffset = AuthoredOffset;
 
             Def.LocalRotation =
                 bLegacyEmitterCoordinates ? ConvertLegacyPortRotation(RuntimeNavLight->GetBeaconLocalRotation(BeaconIndex))
@@ -2315,6 +2318,35 @@ FVector AShipActor::FitEmitterToHull(const FVector& LocalPosition, const FVector
     FVector Hit;
     if(!NativeGeometry->ProjectHullPort(*this,Position,Outward,Radius*.30,Hit))return LocalPosition;
     return Frame.InverseTransformPosition(Hit+Outward*FMath::Max(.01,Radius*.0001));
+}
+
+FVector AShipActor::FitNavLightToHull(const FVector& LocalPosition, const USceneComponent& Parent, const UStaticMesh* BulbMesh)
+{
+    if(!NativeGeometry)NativeGeometry=MakeShared<FNativeShipGeometry>();
+    const FTransform& Frame=Parent.GetComponentTransform();
+    const FVector AuthoredPosition = Frame.TransformPosition(LocalPosition);
+    FVector Surface, Normal;
+    if (!NativeGeometry->FindHullSurface(*this, AuthoredPosition, Surface, Normal))
+        return LocalPosition;
+    // Keep the bulb partially seated in the skin, with most of its emissive surface exposed.
+    const double BulbRadius=BulbMesh?BulbMesh->GetBounds().BoxExtent.GetMin()*.02:0.0;
+    const FVector Radial = (Surface - HullMesh->Bounds.Origin).GetSafeNormal();
+    const FVector AuthoredDirection = (AuthoredPosition - Surface).GetSafeNormal();
+    // At an edge, lifting along the first triangle's normal can put the bulb
+    // behind its neighbour. Verify the final centre against the actual skin.
+    for (const FVector& Direction : {Normal, Radial, (Normal + Radial).GetSafeNormal(), AuthoredDirection})
+    {
+        const double LocalUnitsPerWorldUnit = Frame.InverseTransformVector(Direction).Size();
+        if (LocalUnitsPerWorldUnit <= UE_SMALL_NUMBER) continue;
+        const FVector Centre = Surface + Direction * (BulbRadius * .8 / LocalUnitsPerWorldUnit);
+        FVector Nearest, Outward;
+        if (NativeGeometry->FindHullSurface(*this, Centre, Nearest, Outward) &&
+            FVector::DotProduct(Centre - Nearest, Outward) > 0 &&
+            Frame.InverseTransformVector(Centre - Nearest).Size() <= BulbRadius)
+            return Frame.InverseTransformPosition(Centre);
+    }
+    return Frame.InverseTransformPosition(Surface + Normal * BulbRadius * .8 /
+        FMath::Max(Frame.InverseTransformVector(Normal).Size(), UE_SMALL_NUMBER));
 }
 
 FVector AShipActor::RuntimeEmitterLocalPosition(const FVector& ImportedPosition, bool bInModelUnits) const
@@ -2705,8 +2737,13 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
     PresentedEngineThrottle = Throttle;
 }
 
-void AShipActor::AddRuntimeNavLightComponent(const FShipNavLightDef& Def, int32 SystemIndex)
+void AShipActor::AddRuntimeNavLightComponent(const FShipNavLightDef& AuthoredDef, int32 SystemIndex)
 {
+    UStaticMesh* BulbAsset = NavLightBulbMesh;
+    if (!BulbAsset)
+        BulbAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    FShipNavLightDef Def=AuthoredDef;
+    if(VFXRoot)Def.LocalOffset=FitNavLightToHull(Def.LocalOffset,*VFXRoot,BulbAsset);
     UNavLightComponent* NavComp =
         NewObject<UNavLightComponent>(this);
 
@@ -2721,15 +2758,14 @@ void AShipActor::AddRuntimeNavLightComponent(const FShipNavLightDef& Def, int32 
         FAttachmentTransformRules::KeepRelativeTransform);
 
     NavComp->ApplyDefinition(Def);
+    if (GetPresentationUnitsPerMeter() != 1.0)
+        NavComp->SetGlobalMultipliers(1.f, static_cast<float>(GetPresentationUnitsPerMeter()));
     NavComp->SetRelativeLocation(Def.LocalOffset);
     NavComp->SetRelativeRotation(Def.LocalRotation);
 
     NavLights.Add(NavComp);
     RuntimeNavLightSystemIndices.Add(SystemIndex);
 
-    UStaticMesh* BulbAsset = NavLightBulbMesh;
-    if (!BulbAsset)
-        BulbAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     UMaterialInterface* BulbMaterial = NavLightBulbMaterial;
     if (!BulbMaterial)
         BulbMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive"));

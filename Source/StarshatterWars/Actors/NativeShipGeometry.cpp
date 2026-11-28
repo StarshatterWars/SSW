@@ -20,8 +20,7 @@ FTransform SimPose(const Camera& Frame)
 }
 FTransform PartPose(const AShipActor& Actor,const UStaticMeshComponent& Part,const Camera& Frame)
 {
-    const FTransform ActorFrame(Actor.GetActorQuat(),Actor.GetActorLocation(),FVector::OneVector);
-    const FTransform Relative=Part.GetComponentTransform().GetRelativeTransform(ActorFrame);
+    const FTransform Relative=Actor.GetSimulationPartTransform(Part);
     const FTransform Permute(FMatrix(FPlane(0,0,1,0),FPlane(1,0,0,0),FPlane(0,1,0,0),FPlane(0,0,0,1)));
     return Relative*Permute*SimPose(Frame);
 }
@@ -141,6 +140,42 @@ bool FNativeShipGeometry::ProjectHullPort(const AShipActor& Actor,const FVector&
         Pose.InverseTransformVector(-Outward),Distance*2,true,LocalHit,Polygon))return false;
     Hit=Pose.TransformPosition(LocalHit);
     return FVector::Distance(Hit,Position)<=Distance+.01;
+}
+
+bool FNativeShipGeometry::FindHullSurface(const AShipActor& Actor,const FVector& Position,FVector& Hit,FVector& Normal)
+{
+    if(!Actor.HullMesh)return false;
+    UStaticMesh* Mesh=Actor.HullMesh->GetStaticMesh();
+    auto Data=PortModel(Mesh);
+    if(!Data)Data=Model(Mesh);
+    if(!Data)return false;
+    const FTransform Pose=Actor.HullMesh->GetComponentTransform();
+    double Best=TNumericLimits<double>::Max();
+    for(ListIter<Surface> Surfaces=Data->GetSurfaces();++Surfaces;)
+    {
+        const auto* Vertices=Surfaces->GetVertexSet();
+        const auto* Polygons=Surfaces->GetPolys();
+        if(!Vertices||!Polygons)continue;
+        for(int32 Index=0;Index<Surfaces->GetNumPolys();++Index)
+        {
+            const auto& Triangle=Polygons[Index];
+            if(Triangle.nverts!=3)continue;
+            const FVector A=Pose.TransformPosition(Vertices->loc[Triangle.verts[0]]);
+            const FVector B=Pose.TransformPosition(Vertices->loc[Triangle.verts[1]]);
+            const FVector C=Pose.TransformPosition(Vertices->loc[Triangle.verts[2]]);
+            const FVector CandidateNormal=FVector::CrossProduct(B-A,C-A).GetSafeNormal();
+            if(CandidateNormal.IsNearlyZero())continue;
+            const FVector Point=FMath::ClosestPointOnTriangleToPoint(Position,A,B,C);
+            const double Distance=FVector::DistSquared(Position,Point);
+            if(Distance>=Best)continue;
+            Best=Distance;
+            Hit=Point;
+            Normal=CandidateNormal;
+        }
+    }
+    if(Best==TNumericLimits<double>::Max())return false;
+    if(FVector::DotProduct(Normal,Hit-Actor.HullMesh->Bounds.Origin)<0)Normal=-Normal;
+    return true;
 }
 
 double FNativeShipGeometry::NozzleRadius(const AShipActor& Actor,const FVector& Position,const FVector& Outward,double MaximumRadius)

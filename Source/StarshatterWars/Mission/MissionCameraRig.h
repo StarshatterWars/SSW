@@ -437,7 +437,7 @@ struct FMissionCameraRig
                     const FVector Delta = Player->GetTransitionLocation() - Player->GetLocation();
                     const FVector Local(FVector::DotProduct(Delta, Frame.vpn()), FVector::DotProduct(Delta, Frame.vrt()),
                         FVector::DotProduct(Delta, Frame.vup()));
-                    DropPosition = Pose.TransformPositionNoScale(Local);
+                    DropPosition = Pose.TransformPositionNoScale(Local * Visual->GetPresentationUnitsPerMeter());
                 }
                 bDropCaptured = true;
             }

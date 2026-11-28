@@ -36,6 +36,7 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds)
    FActorSpawnParameters Params;Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
    Actor=GetWorld()->SpawnActor<AExplosionActor>(Class,GetVisualLocationForRegion(Region,State.Location),FRotator::ZeroRotator,Params);
    if(!Actor)continue;
+   Actor->SetActorScale3D(Actor->GetActorScale3D()*GetPresentationUnitsPerMeter(Region));
    const float DisplayScale=State.ExplosionScale*(State.bMuzzleFlash?AMuzzleFlashExplosionActor::PresentationSize:1.f);
    if(auto* M=Cast<AMuzzleFlashExplosionActor>(Actor))M->SetFlashAppearance(State.FlashId,DisplayScale);
    ExplosionVisuals.Add(P.Key,Actor);Actor->PlayExplosion(DisplayScale,State.ParticleScale,State.Lifetime);

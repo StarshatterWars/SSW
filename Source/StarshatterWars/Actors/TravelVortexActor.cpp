@@ -39,7 +39,7 @@ bool ATravelVortexActor::Configure(float Radius,float Length)
     return false;
 #endif
 }
-void ATravelVortexActor::SetEnvelope(bool bArrival,float Strength)
+void ATravelVortexActor::SetEnvelope(bool bArrival,float Strength,float EmissiveMultiplier)
 {
     const float Amount=FMath::IsFinite(Strength)?FMath::Clamp(Strength,0.f,1.f):0.f;
     SetActorHiddenInGame(!bBuilt || Amount<.01f);
@@ -50,5 +50,5 @@ void ATravelVortexActor::SetEnvelope(bool bArrival,float Strength)
     Material->SetVectorParameterValue(TEXT("NoiseColor1"),Main);
     Material->SetVectorParameterValue(TEXT("NoiseColor2"),Accent);
     Material->SetVectorParameterValue(TEXT("NoiseColor3"),Main*.35f);
-    Material->SetScalarParameterValue(TEXT("EmissiveStrength"),Amount*2.f);
+    Material->SetScalarParameterValue(TEXT("EmissiveStrength"),Amount*2.f*EmissiveMultiplier);
 }

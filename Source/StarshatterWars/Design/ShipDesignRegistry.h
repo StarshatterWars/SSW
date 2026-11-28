@@ -76,6 +76,7 @@ public:
 private:
 
     friend class FNativeHullSkinTest;
+    friend class FUnnamedFarcasterDesignTest;
     static ShipDesign* ConvertToLegacyDesign(const FName& RowName, const FShipDesign& Row, bool bRecoverLegacySkins = true);
     static void CopyStringToAnsi(char* Dest, int32 DestSize, const FString& Source);
     static void ResetShipComponents(ShipDesign* Legacy);

@@ -137,7 +137,8 @@ void AFarcasterEffectActor::SetPortalScale(float Fraction)
             Tunnel->SetActorScale3D(FVector::OneVector);
         }
     }
-    if (auto* Tunnel=ProceduralTunnel.Get()) Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction);
+    if (auto* Tunnel=ProceduralTunnel.Get())
+        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier);
     SetActorTickEnabled(OpeningFraction>0.f);
     if (OpeningFraction>0.f && !bWasOpen)
     {
@@ -179,7 +180,8 @@ void AFarcasterEffectActor::ClosePortal()
 void AFarcasterEffectActor::SetArrivalAppearance(bool bArrival)
 {
     bArrivalEffect=bArrival;
-    if (auto* Tunnel=ProceduralTunnel.Get()) Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction);
+    if (auto* Tunnel=ProceduralTunnel.Get())
+        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier);
     const TCHAR* Blue=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleBlue.MI_WarpEffect_CircleBlue");
     const TCHAR* Green=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleGreen.MI_WarpEffect_CircleGreen");
     const TCHAR* Red=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleRed.MI_WarpEffect_CircleRed");
@@ -188,7 +190,8 @@ void AFarcasterEffectActor::SetArrivalAppearance(bool bArrival)
     for (const auto& Ring : VortexRings)
     {
         Ring->SetAsset(bArrival?ArrivalSystem:DepartureSystem);
-        Ring->SetVariableLinearColor(TEXT("User.Color"), bArrival?FLinearColor(.05f,.65f,1.f):FLinearColor(1.f,.45f,.03f));
+        const FLinearColor Tint = bArrival ? FLinearColor(.05f,.65f,1.f) : FLinearColor(1.f,.45f,.03f);
+        Ring->SetVariableLinearColor(TEXT("User.Color"), Tint * SSWTravelEffects::GateEmissiveMultiplier);
     }
 }
 

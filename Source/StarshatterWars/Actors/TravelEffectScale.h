@@ -11,4 +11,5 @@ namespace SSWTravelEffects
     inline constexpr float GateRingLength = 2400.f * ArtScale;
     inline constexpr float GateRingScale = 5.f * ArtScale;
     inline constexpr float GateFallbackRadius = 1000.f * ArtScale;
+    inline constexpr float GateEmissiveMultiplier = 0.25f;
 }

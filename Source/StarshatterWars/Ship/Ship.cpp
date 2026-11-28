@@ -5048,7 +5048,8 @@ Ship::StatFrame(double Seconds)
 
 	SelectDetail(Seconds);
 
-	if (rep) {
+	// An Unreal Farcaster has no legacy graphic, but still needs simulation power and approach geometry.
+	if (rep || farcaster) {
 		ListIter<SimSystem> Iter = systems;
 		while (++Iter)
 			Iter->Orient(this);
@@ -5079,7 +5080,9 @@ Ship::StatFrame(double Seconds)
 
 		if (shield)
 			shield->ExecFrame(Seconds);
+	}
 
+	if (rep) {
 		if (hangar)
 			hangar->ExecFrame(Seconds);
 

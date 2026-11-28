@@ -24,6 +24,7 @@
 #include "EnginePlumeTuning.h"
 #include "Thruster.h"
 #include "NavLight.h"
+#include "NativeShipGeometry.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "TacticalReferenceActor.h"
@@ -341,9 +342,20 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
             }
         }
         int32 VisibleBulbs = 0;
+        FNativeShipGeometry BeaconGeometry;
         for (const auto& Bulb : Actor->NavLightBulbMeshes)
         {
-            if (Bulb && Bulb->GetStaticMesh() && Bulb->GetMaterial(0)) ++VisibleBulbs;
+            if (!Bulb || !Bulb->GetStaticMesh() || !Bulb->GetMaterial(0)) continue;
+            ++VisibleBulbs;
+            FVector Surface, Outward;
+            const FString Label = FString(Entry.Definition) + TEXT(" ") + Bulb->GetName();
+            if (!TestTrue(Label + TEXT(" has a measurable hull surface"),
+                BeaconGeometry.FindHullSurface(*Actor, Bulb->GetComponentLocation(), Surface, Outward))) continue;
+            const FVector Offset = Bulb->GetComponentLocation() - Surface;
+            const double BulbRadius = Bulb->GetStaticMesh()->GetBounds().BoxExtent.GetMin();
+            TestTrue(Label + TEXT(" touches the hull"),
+                Bulb->GetComponentTransform().InverseTransformVector(Offset).Size() <= BulbRadius * 1.001);
+            TestTrue(Label + TEXT(" stays above the hull skin"), FVector::DotProduct(Offset, Outward) > 0);
         }
         TestEqual(FString(Entry.Definition) + TEXT(" emissive nav-light bulbs"), VisibleBulbs, ExpectedLights);
         if(RCS && Actor->bEnableThrusterEmitters)TestTrue(FString(Entry.Definition)+TEXT(" Niagara thruster ports provisioned"),Thrusters>=RCS->GetNumThrusters());

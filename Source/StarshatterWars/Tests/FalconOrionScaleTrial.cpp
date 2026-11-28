@@ -1,0 +1,342 @@
+#include "WorldPresentationScale.h"
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "AssetCompilingManager.h"
+#include "CameraManager.h"
+#include "Components/LightComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Components/StaticMeshComponent.h"
+#include "DataLoader.h"
+#include "Engine/DataTable.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/SceneCapture2D.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "FarcasterEffectActor.h"
+#include "FlightDeck.h"
+#include "GameStructs_System.h"
+#include "HAL/FileManager.h"
+#include "ImageUtils.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Misc/ScopeExit.h"
+#include "NativeShipGeometry.h"
+#include "NavLightComponent.h"
+#include "NiagaraComponent.h"
+#include "QuantumEffectsActor.h"
+#include "RenderingThread.h"
+#include "ScopedTestWorldContext.h"
+#include "ShaderCompiler.h"
+#include "Ship.h"
+#include "ShipActor.h"
+#include "ShipDesignRegistry.h"
+#include "ShipVisualCatalog.h"
+#include "Sim.h"
+#include "StarSystem.h"
+#include "StarshatterShipDesignSubsystem.h"
+#include "StarshatterWeaponDesignSubsystem.h"
+#include "TravelEffectScale.h"
+#include "TravelVortexActor.h"
+#include "WeaponDesignRegistry.h"
+
+namespace
+{
+class FScaleTrialSimulation : public Sim
+{
+public:
+    explicit FScaleTrialSimulation(StarSystem& System) : Sim(nullptr) { star_system = &System; }
+};
+class FScaleTrialCamera : public CameraManager
+{
+public:
+    explicit FScaleTrialCamera(CameraManager* PreviousCamera) : Previous(PreviousCamera) {}
+    ~FScaleTrialCamera() override { instance = Previous; }
+private:
+    CameraManager* Previous;
+};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFalconOrionScaleTrial, "Starshatter.Presentation.WorldScale.FalconOnOrion",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FFalconOrionScaleTrial::RunTest(const FString&)
+{
+    using namespace SSWWorldPresentation;
+    UDataTable* Table = NewObject<UDataTable>();
+    if (!TestTrue(TEXT("Live ship catalog imported"), UStarshatterShipDesignSubsystem::ImportJsonCatalog(
+        *Table, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))) return false;
+
+    const FShipDesign* FalconRow = Table->FindRow<FShipDesign>(TEXT("Falcon"), TEXT("Scale trial"));
+    const FShipDesign* OrionRow = Table->FindRow<FShipDesign>(TEXT("Orion"), TEXT("Scale trial"));
+    if (!TestNotNull(TEXT("Falcon design"), FalconRow) || !TestNotNull(TEXT("Orion design"), OrionRow) ||
+        !TestTrue(TEXT("Orion has an authored launch slot"), !OrionRow->FlightDeck.IsEmpty() &&
+            !OrionRow->FlightDeck[0].Slots.IsEmpty())) return false;
+
+    const auto PreviousDesigns = ShipDesignRegistry::GetAll();
+    const auto PreviousWeapons = WeaponDesignRegistry::GetAll();
+    ON_SCOPE_EXIT
+    {
+        ShipDesignRegistry::Clear();
+        WeaponDesignRegistry::Clear();
+        for (const auto& Entry : PreviousWeapons)
+            WeaponDesignRegistry::RegisterDesign(Entry.Key, Entry.Value);
+        for (const auto& Entry : PreviousDesigns)
+            ShipDesignRegistry::RegisterDesign(Entry.Key, Entry.Value);
+    };
+    UDataTable* Weapons = NewObject<UDataTable>();
+    if (!TestTrue(TEXT("Live weapon dependencies imported"),
+        UStarshatterWeaponDesignSubsystem::ImportJsonCatalog(*Weapons,
+            FPaths::ProjectContentDir() / TEXT("GameData/Weapons/wep.json")))) return false;
+    for (const auto& Entry : Weapons->GetRowMap())
+        WeaponDesignRegistry::RegisterDesign(Entry.Key, *reinterpret_cast<const FWeaponDesign*>(Entry.Value));
+    const FName TestDesign(TEXT("ScaleTrialFalcon"));
+    const FName CarrierDesign(TEXT("ScaleTrialOrion"));
+    ShipDesignRegistry::RegisterDesign(TestDesign, *FalconRow);
+    ShipDesignRegistry::RegisterDesign(CarrierDesign, *OrionRow);
+    auto* Design = ShipDesignRegistry::FindLegacy(TestDesign);
+    auto* NativeCarrier = ShipDesignRegistry::FindLegacy(CarrierDesign);
+    if (!TestNotNull(TEXT("Native Falcon design"), Design) ||
+        !TestNotNull(TEXT("Native Orion design"), NativeCarrier)) return false;
+    Ship Fighter("Falcon", "", Design, 1, 0, nullptr, false);
+    Ship Carrier("Orion", "", NativeCarrier, 1, 0, nullptr, false);
+
+    UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
+    FScopedSSWTestWorldContext Context(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); };
+    UClass* FalconClass = ShipVisualCatalog::Resolve(TEXT("Falcon"), FalconRow->Model);
+    UClass* OrionClass = ShipVisualCatalog::Resolve(TEXT("Orion"), OrionRow->Model);
+    if (!TestNotNull(TEXT("Falcon visual class"), FalconClass) || !TestNotNull(TEXT("Orion visual class"), OrionClass))
+        return false;
+    auto* Falcon = World->SpawnActor<AShipActor>(FalconClass);
+    auto* Orion = World->SpawnActor<AShipActor>(OrionClass);
+    if (!TestNotNull(TEXT("Falcon visual"), Falcon) || !TestNotNull(TEXT("Orion visual"), Orion) ||
+        !TestNotNull(TEXT("Falcon hull"), Falcon->HullMesh) || !TestNotNull(TEXT("Orion hull"), Orion->HullMesh))
+        return false;
+    Falcon->BindRuntimeShip(&Fighter);
+    Orion->BindRuntimeShip(&Carrier);
+    ON_SCOPE_EXIT { Falcon->BindRuntimeShip(nullptr); Orion->BindRuntimeShip(nullptr); };
+
+    const FVector Slot = ToUnrealAxes(OrionRow->FlightDeck[0].Slots[0].Location);
+    Falcon->SetActorLocation(Slot);
+    const FTransform FalconSimulationHull = Falcon->GetSimulationPartTransform(*Falcon->HullMesh);
+    const FTransform OrionSimulationHull = Orion->GetSimulationPartTransform(*Orion->HullMesh);
+    const FQuat HullHeading = Falcon->HullMesh->GetComponentQuat();
+    const FVector Chase = Fighter.GetChaseLocation();
+    const double Radius = FMath::Max(double(Fighter.GetRadius()), 1.0);
+    const FVector CameraOffset(-FMath::Max(FMath::Abs(Chase.Y), Radius * 3.0), 0,
+        FMath::Max(FMath::Abs(Chase.Z), Radius * 1.25));
+    const FVector LegacyAim = Slot;
+    const FVector LegacyCamera = LegacyAim + CameraOffset;
+    const FRotator ViewRotation = (LegacyAim - LegacyCamera).Rotation();
+
+    auto* CaptureCamera = World->SpawnActor<ASceneCapture2D>();
+    auto* Light = World->SpawnActor<ADirectionalLight>();
+    Light->SetActorRotation(FRotator(-35, -25, 0));
+    Light->GetLightComponent()->SetCastShadows(false);
+    auto* Capture = CaptureCamera->GetCaptureComponent2D();
+    Capture->bCaptureEveryFrame = false;
+    Capture->bCaptureOnMovement = false;
+    Capture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
+    Capture->ShowOnlyActorComponents(Falcon, true);
+    Capture->ShowOnlyActorComponents(Orion, true);
+    Capture->CaptureSource = SCS_FinalColorLDR;
+    Capture->FOVAngle = 75.f;
+    auto* Target = NewObject<UTextureRenderTarget2D>(Capture);
+    constexpr int32 Width = 960;
+    constexpr int32 Height = 540;
+    Target->InitCustomFormat(Width, Height, PF_B8G8R8A8, false);
+    Target->UpdateResourceImmediate();
+    Capture->TextureTarget = Target;
+    const FString OutputDir = FPaths::ProjectSavedDir() / TEXT("Automation/Phase6FalconOrion");
+    IFileManager::Get().MakeDirectory(*OutputDir, true);
+
+    const auto SaveView = [&](const TCHAR* Name, const FVector& Position, const FRotator& Rotation,
+        TArray<FColor>* CapturedPixels = nullptr)
+    {
+        CaptureCamera->SetActorLocationAndRotation(Position, Rotation);
+        World->SendAllEndOfFrameUpdates();
+        Capture->CaptureScene();
+        FlushRenderingCommands();
+        FAssetCompilingManager::Get().FinishAllCompilation();
+        if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+        Capture->CaptureScene();
+        FlushRenderingCommands();
+        TArray<FColor> Pixels;
+        if (!Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels)) return false;
+        const bool bHasGeometry = Pixels.ContainsByPredicate([](const FColor& Pixel)
+            { return Pixel.R > 10 || Pixel.G > 10 || Pixel.B > 10; });
+        TArray64<uint8> PNG;
+        FImageUtils::PNGCompressImageArray(Width, Height, Pixels, PNG);
+        if (CapturedPixels) *CapturedPixels = MoveTemp(Pixels);
+        return bHasGeometry && FFileHelper::SaveArrayToFile(PNG, *(OutputDir / Name));
+    };
+
+    TestTrue(TEXT("Baseline is visible on the integrated renderer"), SaveView(TEXT("Legacy.png"), LegacyCamera, ViewRotation));
+    const FVector LegacyExtent = Falcon->HullMesh->Bounds.BoxExtent;
+    Orion->SetPresentationUnitsPerMeter(FullSizeUnitsPerMeter);
+    Falcon->SetPresentationUnitsPerMeter(FullSizeUnitsPerMeter);
+    Falcon->SetActorLocation(Slot * FullSizeUnitsPerMeter);
+    TestTrue(TEXT("Falcon collision part retains the same simulation transform"),
+        Falcon->GetSimulationPartTransform(*Falcon->HullMesh).Equals(FalconSimulationHull, 0.0001));
+    TestTrue(TEXT("Orion collision part retains the same simulation transform"),
+        Orion->GetSimulationPartTransform(*Orion->HullMesh).Equals(OrionSimulationHull, 0.0001));
+    TestTrue(TEXT("Falcon world bounds grow by exactly 100"), Falcon->HullMesh->Bounds.BoxExtent.Equals(
+        LegacyExtent * FullSizeUnitsPerMeter, 0.25));
+    TestTrue(TEXT("Scale preserves the cooked Falcon hull orientation"), Falcon->HullMesh->GetComponentQuat().Equals(
+        HullHeading, UE_KINDA_SMALL_NUMBER));
+    AddInfo(FString::Printf(TEXT("Falcon cooked hull relative rotation: %s"), *Falcon->HullMesh->GetRelativeRotation().ToString()));
+    const FVector ScaledCamera = LegacyCamera * FullSizeUnitsPerMeter;
+    TestTrue(TEXT("Camera-to-Falcon distance grows by exactly 100"),
+        (Falcon->GetActorLocation() - ScaledCamera).Equals((LegacyAim - LegacyCamera) * FullSizeUnitsPerMeter));
+    TestTrue(TEXT("Full-scale scene is visible"), SaveView(TEXT("FullScale.png"), ScaledCamera, ViewRotation));
+    const TInlineComponentArray<UNavLightComponent*> Lights(Falcon);
+    TestTrue(TEXT("Falcon has functional point lights"), !Lights.IsEmpty());
+    // Treat the rescaled light as newly installed, as it will be at mission spawn.
+    // Updating a registered preview light between same-frame captures can leave stale GPU Scene data.
+    for (UNavLightComponent* NavLight : Lights) NavLight->UnregisterComponent();
+    FlushRenderingCommands();
+    for (UNavLightComponent* NavLight : Lights)
+    {
+        const float LegacyRadius = NavLight->AttenuationRadius;
+        NavLight->SetGlobalMultipliers(1.f, static_cast<float>(FullSizeUnitsPerMeter));
+        TestTrue(TEXT("Point-light range follows the visual scale"),
+            FMath::IsNearlyEqual(double(NavLight->AttenuationRadius), LegacyRadius * FullSizeUnitsPerMeter, 0.1));
+        NavLight->RegisterComponent();
+    }
+    TArray<FColor> DeckPixels;
+    TestTrue(TEXT("Scale-adjusted nav-light scene is visible"),
+        SaveView(TEXT("FullScaleNavLights.png"), ScaledCamera, ViewRotation, &DeckPixels));
+    const FVector BayDirection = ToUnrealAxes(OrionRow->FlightDeck[0].EndPoint - OrionRow->FlightDeck[0].StartPoint);
+    TestTrue(TEXT("The cooked Falcon faces toward the launch exit"),
+        FVector::DotProduct(Falcon->GetActorForwardVector(), BayDirection) > 0);
+    Falcon->SetActorRotation(FRotator(0, 180, 0));
+    TestTrue(TEXT("The extra 180-degree yaw faces away from the launch exit"),
+        FVector::DotProduct(Falcon->GetActorForwardVector(), BayDirection) < 0);
+    TestTrue(TEXT("180-degree candidate is visible for heading comparison"),
+        SaveView(TEXT("FullScaleYaw180.png"), ScaledCamera, ViewRotation));
+    Falcon->SetActorRotation(FRotator::ZeroRotator);
+    const FVector ExteriorOffset = FVector(9000, -7000, 3500) * FullSizeUnitsPerMeter;
+    TestTrue(TEXT("Full-scale Orion exterior is visible with the Falcon at the bay"),
+        SaveView(TEXT("FullScaleExterior.png"), Falcon->GetActorLocation() + ExteriorOffset,
+            (-ExteriorOffset).Rotation()));
+
+    if (!TestNull(TEXT("Camera handoff requires an idle legacy simulation"), Sim::GetSim())) return false;
+    {
+        const bool bOwnLoader = DataLoader::GetLoader() == nullptr;
+        if (bOwnLoader) DataLoader::Initialize();
+        ON_SCOPE_EXIT { if (bOwnLoader) DataLoader::Close(); };
+        StarSystem System("Falcon scale trial", FVector::ZeroVector);
+        FScaleTrialCamera FlightCamera(CameraManager::GetInstance());
+        FScaleTrialSimulation FlightSimulation(System);
+        FlightDeck Deck;
+        Deck.SetLaunchDeck();
+        Deck.SetCarrier(&Carrier);
+        FVector SimSlot = OrionRow->FlightDeck[0].Slots[0].Location;
+        Fighter.MoveTo(SimSlot);
+        Fighter.SetCarrier(&Carrier, &Deck);
+        ON_SCOPE_EXIT { FlightCamera.SetShip(nullptr); Fighter.SetCarrier(nullptr, nullptr); };
+        Fighter.SetFlightPhase(EOPSMode::ALERT);
+        FlightCamera.SetShip(&Fighter);
+        TestTrue(TEXT("Native launch camera holds while staged"), FlightCamera.IsCarrierLaunchCameraHeld());
+        const FVector BayCameraPosition = FlightCamera.GetCamera()->Pos();
+        Fighter.SetFlightPhase(EOPSMode::LAUNCH);
+        Fighter.MoveTo(SimSlot + Fighter.GetCam().vpn() * 100);
+        FlightCamera.ExecFrame(1.0 / 60.0);
+        TestTrue(TEXT("Native launch camera stays anchored while the Falcon moves down the tube"),
+            FlightCamera.IsCarrierLaunchCameraHeld() && FlightCamera.GetCamera()->Pos().Equals(BayCameraPosition));
+
+        Fighter.MoveTo(SimSlot + Fighter.GetCam().vpn() * 8000);
+        Fighter.SetFlightPhase(EOPSMode::ACTIVE);
+        FlightCamera.ExecFrame(1.0 / 60.0);
+        TestFalse(TEXT("Native camera hands off once flight is active"), FlightCamera.IsCarrierLaunchCameraHeld());
+        const Camera& ChaseView = *FlightCamera.GetCamera();
+        const FVector ChasePosition = ProjectRegionPoint(FVector::ZeroVector, ChaseView.Pos(), FullSizeUnitsPerMeter);
+        Falcon->SetActorLocation(ProjectRegionPoint(FVector::ZeroVector, Fighter.GetLocation(), FullSizeUnitsPerMeter));
+        const FVector Separation = Falcon->GetActorLocation() - ChasePosition;
+        TestTrue(TEXT("Full-scale chase camera trails the Falcon after handoff"),
+            FVector::DotProduct(Separation, ToUnrealAxes(Fighter.GetCam().vpn())) > 0);
+        TestTrue(TEXT("Full-scale chase view renders after the native camera handoff"),
+            SaveView(TEXT("FullScaleChase.png"), ChasePosition, ToUnrealAxes(ChaseView.vpn()).Rotation()));
+        Fighter.MoveTo(SimSlot);
+        Falcon->SetActorLocation(Slot * FullSizeUnitsPerMeter);
+    }
+
+    FNativeShipGeometry Geometry;
+    TestTrue(TEXT("Falcon has nav-light bulbs"), !Falcon->NavLightBulbMeshes.IsEmpty());
+    for (const auto& Bulb : Falcon->NavLightBulbMeshes)
+    {
+        FVector Surface, Normal;
+        if (!Bulb || !Bulb->GetStaticMesh() ||
+            !TestTrue(TEXT("Falcon bulb can be measured against the scaled hull"),
+                Geometry.FindHullSurface(*Falcon, Bulb->GetComponentLocation(), Surface, Normal))) continue;
+        const FVector Offset = Bulb->GetComponentLocation() - Surface;
+        const double RadiusLocal = Bulb->GetStaticMesh()->GetBounds().BoxExtent.GetMin();
+        TestTrue(TEXT("Falcon bulb touches the hull"), Bulb->GetComponentTransform().InverseTransformVector(Offset).Size()
+            <= RadiusLocal * 1.001);
+        TestTrue(TEXT("Falcon bulb is above the hull"), FVector::DotProduct(Offset, Normal) > 0);
+    }
+
+    auto* Quantum = World->SpawnActor<AQuantumEffectsActor>();
+    if (!TestNotNull(TEXT("Quantum flash actor"), Quantum)) return false;
+    // Show the jump ahead of the fighter so the cockpit/hull cannot occlude the flash.
+    Quantum->SetActorLocation(Falcon->GetActorLocation() + FVector(120, 0, 35) * FullSizeUnitsPerMeter);
+    Quantum->SetActorScale3D(FVector(FullSizeUnitsPerMeter));
+    Quantum->PlayExplosion();
+    Quantum->NiagaraEffect->AdvanceSimulation(8, 1.f / 60.f);
+    Capture->ShowOnlyActorComponents(Quantum);
+    TestTrue(TEXT("Quantum Niagara system receives the restored full-size scale"),
+        Quantum->NiagaraSystem && FMath::IsNearlyEqual(Quantum->NiagaraEffect->GetComponentScale().X, 2.0, 0.0001));
+    TArray<FColor> QuantumPixels;
+    TestTrue(TEXT("Quantum flash scene is visible"),
+        SaveView(TEXT("Quantum.png"), ScaledCamera, ViewRotation, &QuantumPixels));
+    int32 ChangedPixels = 0;
+    for (int32 Index = 0; Index < FMath::Min(DeckPixels.Num(), QuantumPixels.Num()); ++Index)
+    {
+        const FColor Before = DeckPixels[Index];
+        const FColor After = QuantumPixels[Index];
+        if (FMath::Abs(int32(Before.B) - int32(After.B)) > 30) ++ChangedPixels;
+    }
+    TestTrue(TEXT("Quantum flash changes the rendered frame"), ChangedPixels > 200);
+
+    const FShipDesign* GateRow = Table->FindRow<FShipDesign>(TEXT("Farcaster"), TEXT("Scale trial"));
+    if (!TestNotNull(TEXT("Farcaster design"), GateRow)) return false;
+    UClass* GateClass = ShipVisualCatalog::Resolve(TEXT("Farcaster"), GateRow->Model);
+    if (!TestNotNull(TEXT("Farcaster model"), GateClass)) return false;
+    auto* Gate = World->SpawnActor<AShipActor>(GateClass);
+    if (!TestNotNull(TEXT("Farcaster actor"), Gate) || !TestNotNull(TEXT("Farcaster hull"), Gate->HullMesh)) return false;
+    Gate->SetActorLocation(FVector(6000000, 0, 0));
+    Gate->SetActorScale3D(Gate->GetActorScale3D() * FullSizeUnitsPerMeter);
+    AFarcasterEffectActor::InstallOn(*Gate, false);
+    TArray<AActor*> Children;
+    Gate->GetAllChildActors(Children);
+    AFarcasterEffectActor* Effect = nullptr;
+    for (AActor* Child : Children)
+        if ((Effect = Cast<AFarcasterEffectActor>(Child))) break;
+    if (!TestNotNull(TEXT("Installed Farcaster effect"), Effect)) return false;
+    Effect->SetOpening(1.f);
+    TArray<AActor*> Attached;
+    Effect->GetAttachedActors(Attached);
+    ATravelVortexActor* Portal = nullptr;
+    for (AActor* Child : Attached)
+        if ((Portal = Cast<ATravelVortexActor>(Child))) break;
+    if (!TestNotNull(TEXT("Scaled gate opens its procedural portal"), Portal)) return false;
+    TestTrue(TEXT("Gate portal is independent of the parent scale"),
+        Portal->GetActorScale3D().Equals(FVector::OneVector));
+    Capture->ClearShowOnlyComponents();
+    Capture->ShowOnlyActorComponents(Gate);
+    Capture->ShowOnlyActorComponents(Effect);
+    Capture->ShowOnlyActorComponents(Portal);
+    const FVector GateOffset = FVector(-1.0, -0.35, 0.15) * FMath::Max(
+        Gate->HullMesh->Bounds.BoxExtent.Y * 2.5, 1000.0);
+    const FVector GateCamera = Effect->GetActorLocation() + GateOffset;
+    const FRotator GateView = (-GateOffset).Rotation();
+    TestTrue(TEXT("Farcaster departure scene is visible"), SaveView(TEXT("FarcasterDeparture.png"), GateCamera, GateView));
+    Effect->FlashArrival();
+    TestTrue(TEXT("Farcaster changes to arrival presentation"), Effect->IsArrivalEffect());
+    TestTrue(TEXT("Farcaster arrival scene is visible"), SaveView(TEXT("FarcasterArrival.png"), GateCamera, GateView));
+    Effect->ClosePortal();
+    TestTrue(TEXT("Farcaster closes cleanly"), Portal->IsHidden());
+    return true;
+}
+#endif

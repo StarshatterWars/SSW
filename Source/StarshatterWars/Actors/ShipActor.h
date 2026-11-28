@@ -106,7 +106,11 @@ public:
     int32 QueryNativeHullRay(const Camera& Frame,const FVector& Origin,const FVector& Direction,double Length,FVector& Hit,Weapon*& HitWeapon);
     int32 QueryNativeHullOverlap(const Camera& Frame,AShipActor& Other,const Camera& OtherFrame);
     bool GetSimulationWeaponMuzzle(const Camera& Frame,const Weapon* InWeapon,int32 Index,FVector& Position,Camera& MuzzleFrame);
+    void SetPresentationUnitsPerMeter(double UnitsPerMeter);
+    double GetPresentationUnitsPerMeter() const { return PresentationUnitsPerMeter; }
+    FTransform GetSimulationPartTransform(const USceneComponent& Part) const;
 private:
+    double PresentationUnitsPerMeter = 1.0;
     TSharedPtr<FNativeShipGeometry> NativeGeometry;
 public:
     void UpdateFromRuntimeShip(float DeltaTime);
@@ -555,6 +559,7 @@ public:
     FName ThrusterPortHullName;
     TArray<FVector> HullThrusterPortPositions;
     FVector FitEmitterToHull(const FVector& LocalPosition, const FVector& LocalOutward);
+    FVector FitNavLightToHull(const FVector& LocalPosition, const USceneComponent& Parent, const UStaticMesh* BulbMesh);
     FVector RuntimeEmitterLocalPosition(const FVector& ImportedPosition, bool bInModelUnits = false) const;
     void BuildMainEnginesFromRuntime();
     void BuildMainEngineEffects(const Drive* MainDrive);

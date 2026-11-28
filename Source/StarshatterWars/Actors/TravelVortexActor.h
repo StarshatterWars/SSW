@@ -11,7 +11,7 @@ class STARSHATTERWARS_API ATravelVortexActor : public AActor
 public:
     ATravelVortexActor();
     bool Configure(float Radius, float Length);
-    void SetEnvelope(bool bArrival, float Strength);
+    void SetEnvelope(bool bArrival, float Strength, float EmissiveMultiplier = 1.f);
     UPROPERTY(VisibleAnywhere) TObjectPtr<UProceduralMeshComponent> TunnelMesh;
 private:
     UPROPERTY() TObjectPtr<class UMaterialInterface> PackMaterial;

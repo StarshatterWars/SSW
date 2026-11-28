@@ -18,6 +18,8 @@
 #include "StarshatterSettingsSaveSubsystem.h"
 #include "NativeTerrainActor.h"
 #include "WorldPresentationScale.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 #include "SimShot.h"
 #include "ProjectilePresentationList.h"
@@ -1460,7 +1462,8 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
         DesignName.Equals(TEXT("Processing Facility"), ESearchCase::IgnoreCase) ||
         DesignName.Equals(TEXT("Shipyard"), ESearchCase::IgnoreCase))
         ShipActor->SetActorScale3D(FVector(Row->Scale));
-    // Bind measures navigation/collision bounds; use the final scale first.
+    ShipActor->SetPresentationUnitsPerMeter(GetPresentationUnitsPerMeter(RuntimeShip->GetRegion()));
+    // Bind measures navigation/collision bounds in simulation metres.
     ShipActor->BindRuntimeShip(RuntimeShip);
     if (bJanekAirbase && ShipActor->HullMesh)
     {
@@ -1680,8 +1683,9 @@ bool USSWRuntimeSubsystem::GetCarrierVisualPoint(const Ship* Carrier, const FVec
             const Camera& Frame=Carrier->GetCam();
             const FVector Local(FVector::DotProduct(Delta,Frame.vpn()),
                 FVector::DotProduct(Delta,Frame.vrt()),FVector::DotProduct(Delta,Frame.vup()));
-            // Recovery points already include the native carrier scale in FlightDeck::Orient.
-            OutPoint=Visual->GetActorTransform().TransformPositionNoScale(Local);
+            // FlightDeck::Orient already applies authored hull scale in metres.
+            // Apply only the presentation units here, not the actor's asset scale.
+            OutPoint=Visual->GetActorTransform().TransformPositionNoScale(Local * Visual->GetPresentationUnitsPerMeter());
             return true;
         }
     OutPoint = GetVisualLocationForRegion(Carrier->GetRegion(), SimPoint);
@@ -1824,7 +1828,9 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
         const FVector Offset=Owner ? GetVisualSpawnLocationForRuntimeShip(Owner)-ConvertLegacyShipLocationToUE(Owner->GetLocation()) : FVector::ZeroVector;
         Ship* TargetShip=dynamic_cast<Ship*>(Shot->GetTarget());
         if(TargetShip && !Region->GetShips().contains(TargetShip))TargetShip=nullptr;
-        auto VisualPoint=[this,Owner,TargetShip,Offset](const FVector& Point){
+        auto VisualPoint=[this,Region,Owner,TargetShip,Offset](const FVector& Point){
+            if (GetPresentationUnitsPerMeter(Region) != SSWWorldPresentation::LegacyUnitsPerMeter)
+                return GetVisualLocationForRegion(Region, Point);
             FVector Result=ConvertLegacyShipLocationToUE(Point)+Offset;
             if(TargetShip && Owner){
                 const FVector Leg=TargetShip->GetLocation()-Owner->GetLocation();
@@ -1969,6 +1975,14 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
     }
 }
 
+double USSWRuntimeSubsystem::GetPresentationUnitsPerMeter(SimRegion* Region) const
+{
+    static const bool bTrial = FParse::Param(FCommandLine::Get(), TEXT("SSWFullScaleFlight"));
+    return bTrial && SimInstance && !SimInstance->IsNetworked() && Region && !Region->GetTerrain()
+        ? SSWWorldPresentation::FullSizeUnitsPerMeter
+        : SSWWorldPresentation::LegacyUnitsPerMeter;
+}
+
 FVector USSWRuntimeSubsystem::GetVisualLocationForRegion(SimRegion* Region, const FVector& SimPoint) const
 {
     ASystemSceneBuilder* Builder = MissionPresentationBuilder.Get();
@@ -1976,8 +1990,9 @@ FVector USSWRuntimeSubsystem::GetVisualLocationForRegion(SimRegion* Region, cons
     SimRegion* Active = LiveSim ? LiveSim->GetActiveRegion() : nullptr;
     FVector Origin = FVector::ZeroVector;
     if (Builder && Active && Region)
-        Origin = Builder->GetActorLocation() + ConvertLegacyShipLocationToUE(OtherHand(Region->GetLocation() - Active->GetLocation()));
-    return SSWWorldPresentation::ProjectRegionPoint(Origin, SimPoint, SSWWorldPresentation::LegacyUnitsPerMeter);
+        Origin = Builder->GetActorLocation() + ConvertLegacyShipLocationToUE(OtherHand(Region->GetLocation() - Active->GetLocation()))
+            * GetPresentationUnitsPerMeter(Region);
+    return SSWWorldPresentation::ProjectRegionPoint(Origin, SimPoint, GetPresentationUnitsPerMeter(Region));
 }
 
 void USSWRuntimeSubsystem::PrepareSurfaceFlightPlan(SimRegion* Region)
@@ -2075,7 +2090,7 @@ void USSWRuntimeSubsystem::UpdateMissionWaypoints()
             const Ship* Player=LiveSim->GetPlayerShip();
             const bool OwnRoute=Player && Player->GetElement()==Element;
             const bool InSector=Point->GetRegion()==LiveSim->GetActiveRegion();
-            Actor->SetActorScale3D(FVector::OneVector);
+            Actor->SetActorScale3D(FVector(GetPresentationUnitsPerMeter(Point->GetRegion())));
             Actor->RefreshAppearance(OwnRoute && InSector && Point->GetStatus()<=INSTRUCTION_STATUS::ACTIVE);
             Actor->SetActorEnableCollision(false);
 #if WITH_EDITOR

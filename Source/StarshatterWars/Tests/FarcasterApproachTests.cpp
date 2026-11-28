@@ -1,6 +1,29 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #include "Farcaster.h"
+#include "ShipDesignRegistry.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnnamedFarcasterDesignTest, "Starshatter.Travel.GateApproach.UnnamedAuthoredDrive",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FUnnamedFarcasterDesignTest::RunTest(const FString&)
+{
+    FShipDesign Row;
+    Row.ShipName = TEXT("Farcaster");
+    FShipFarcaster& Gate = Row.Farcaster.AddDefaulted_GetRef();
+    Gate.Capacity = 300000;
+    Gate.Consumption = 15000;
+    Gate.EndPoint = FVector(0, 0, 1000);
+    Gate.ApproachPoints.Add(FVector(0, 0, -2000));
+
+    TUniquePtr<ShipDesign> Design(ShipDesignRegistry::ConvertToLegacyDesign(TEXT("Farcaster"), Row, false));
+    if (!TestNotNull(TEXT("Converted gate"), Design.Get()) ||
+        !TestNotNull(TEXT("Unnamed drive is provisioned"), Design->farcaster))
+        return false;
+
+    TestEqual(TEXT("One authored gate produces one drive"), Design->farcasters.size(), 1);
+    TestEqual(TEXT("Authored capacity survives conversion"), Design->farcaster->GetCapacity(), 300000.0);
+    return true;
+}
 
 namespace
 {

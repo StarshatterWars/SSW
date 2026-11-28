@@ -745,17 +745,13 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
 
     for (const FShipFarcaster& Src : Row.Farcaster)
     {
-        if (Src.DesignName.IsEmpty())
-        {
-            continue;
-        }
-
         Farcaster* NewFarcaster = new Farcaster(
             Src.Capacity,
             Src.Consumption
         );
 
-        NewFarcaster->SetName(TCHAR_TO_ANSI(*Src.DesignName));
+        if (!Src.DesignName.IsEmpty())
+            NewFarcaster->SetName(TCHAR_TO_ANSI(*Src.DesignName));
         NewFarcaster->SetSourceIndex(Src.SourceIndex);
         NewFarcaster->SetHullFactor(Src.HullFactor);
 

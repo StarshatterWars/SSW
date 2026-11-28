@@ -23,6 +23,8 @@
 =============================================================================*/
 
 #include "MenuDlg.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "FractalVerseStatusWidget.h"
 #include "ReleasePresentation.h"
 #include "RuntimeFeaturePolicy.h"
@@ -569,7 +571,18 @@ void UMenuDlg::OnStart()
 {
     ClearDescription();
     UE_LOG(LogMenuDlg, Log, TEXT("[MainMenu] Start Game: entering pilot starting location in Janek"));
-    if (auto* Menu = GetMenuManager()) Menu->StartFreeFlight();
+    if (auto* Menu = GetMenuManager())
+    {
+#if !UE_BUILD_SHIPPING
+        if (FParse::Param(FCommandLine::Get(), TEXT("SSWFullScaleFlight")) &&
+            FParse::Param(FCommandLine::Get(), TEXT("SSWTrainingFlightFixture")))
+        {
+            Menu->StartTestMission();
+            return;
+        }
+#endif
+        Menu->StartFreeFlight();
+    }
     else UE_LOG(LogMenuDlg, Error, TEXT("[MainMenu] Start Game: MenuScreen manager unavailable"));
 }
 

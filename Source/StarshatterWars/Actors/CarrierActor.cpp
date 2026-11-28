@@ -124,7 +124,7 @@ FVector ACarrierActor::ConvertDeckWorldToUE(const FVector& LegacyWorld) const
         FVector::DotProduct(Delta, Carrier->GetCam().vpn().GetSafeNormal()),
         FVector::DotProduct(Delta, Carrier->GetCam().vrt().GetSafeNormal()),
         FVector::DotProduct(Delta, Carrier->GetCam().vup().GetSafeNormal()));
-    return GetActorTransform().TransformPositionNoScale(Local);
+    return GetActorTransform().TransformPositionNoScale(Local * GetPresentationUnitsPerMeter());
 }
 
 FVector ACarrierActor::ConvertDeckFighterToUE(Ship* Fighter)
@@ -160,7 +160,8 @@ FVector ACarrierActor::ConvertDeckWorldToLegacyCamera(const FVector& LegacyWorld
 
     // The legacy camera renderer consumes simulation axes, whereas the hull
     // and fighter components use UE axes. Preserve the carrier's sim origin.
-    const FVector UEOffset = ConvertDeckWorldToUE(LegacyWorld) - GetActorLocation();
+    const FVector UEOffset = (ConvertDeckWorldToUE(LegacyWorld) - GetActorLocation()) /
+        GetPresentationUnitsPerMeter();
     return Carrier->GetLocation() + FVector(UEOffset.Y, UEOffset.Z, UEOffset.X);
 }
 
@@ -168,7 +169,8 @@ FVector ACarrierActor::ConvertDeckFighterToLegacyCamera(Ship* Fighter)
 {
     Ship* Carrier = GetCarrierSimulation();
     if (!Carrier || !Fighter) return Fighter ? Fighter->GetLocation() : FVector::ZeroVector;
-    const FVector UEOffset = ConvertDeckFighterToUE(Fighter) - GetActorLocation();
+    const FVector UEOffset = (ConvertDeckFighterToUE(Fighter) - GetActorLocation()) /
+        GetPresentationUnitsPerMeter();
     return Carrier->GetLocation() + FVector(UEOffset.Y, UEOffset.Z, UEOffset.X);
 }
 
