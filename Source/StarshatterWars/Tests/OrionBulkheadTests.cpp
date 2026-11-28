@@ -66,6 +66,16 @@ bool FOrionBulkheadTest::RunTest(const FString&)
     // does not need to spawn or possess a default pawn for this isolated test.
     Orion->SetPresentationUnitsPerMeter(100.0);
     const FTransform HullFrame = Orion->HullMesh->GetComponentTransform();
+    const FVector StagedTarget(47.0, 702.0, -45.0);
+    const FVector UnconstrainedEye(47.0, 640.0, -30.0);
+    const FVector StagedEye = HullFrame.InverseTransformPosition(Orion->FitLaunchCameraToReadyingRoom(
+        HullFrame.TransformPosition(StagedTarget), HullFrame.TransformPosition(UnconstrainedEye)));
+    TestTrue(TEXT("Staged camera stays inside the lift lane"),
+        StagedEye.Y > 678.0 && StagedEye.Y < StagedTarget.Y && StagedEye.Z > StagedTarget.Z);
+    const FVector DeckTarget = HullFrame.TransformPosition(FVector(47, 800, 0));
+    const FVector DeckEye = HullFrame.TransformPosition(FVector(47, 780, 10));
+    TestTrue(TEXT("Deck camera retains its original framing"), Orion->FitLaunchCameraToReadyingRoom(DeckTarget, DeckEye).Equals(DeckEye));
+
     UClass* MannyClass = LoadClass<ACharacter>(nullptr,
         TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
     if (!TestNotNull(TEXT("Third-person character Blueprint"), MannyClass))

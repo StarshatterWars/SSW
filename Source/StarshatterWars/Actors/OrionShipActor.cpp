@@ -136,6 +136,26 @@ void AOrionShipActor::SetFighterElevatorHeight(bool bPositiveX, float Fraction)
     Platform->SetRelativeLocation(Center);
 }
 
+FVector AOrionShipActor::FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye) const
+{
+    if (!FighterReadyingRoom->IsVisible())
+        return ChaseEye;
+    const FTransform Frame = HullMesh->GetComponentTransform();
+    const FVector LocalTarget = Frame.InverseTransformPosition(Target);
+    if (LocalTarget.Y < BulkheadWallY - 68.0 || LocalTarget.Y > BulkheadWallY + 38.0 ||
+        FMath::Abs(LocalTarget.X) > 89.0)
+        return ChaseEye;
+
+    // Keep the eye in the fighter's lane. The normal aft chase position can
+    // sit beyond the staging room's back wall or outside the hull at lift level.
+    const double Side = LocalTarget.X < 0.0 ? -1.0 : 1.0;
+    const FVector RoomEye(FMath::Clamp(LocalTarget.X + Side * 8.0, -74.0, 74.0),
+        FMath::Max(BulkheadWallY - 65.0, LocalTarget.Y - 17.0),
+        FMath::Min(13.0, LocalTarget.Z + 6.0));
+    const double DeckBlend = FMath::SmoothStep(BulkheadWallY, BulkheadWallY + 38.0, LocalTarget.Y);
+    return FMath::Lerp(Frame.TransformPosition(RoomEye), ChaseEye, DeckBlend);
+}
+
 bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint)
 {
     if (!FighterReadyingRoom->IsVisible())

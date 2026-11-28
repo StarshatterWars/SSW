@@ -29,6 +29,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Carrier|Interior")
     void SetFighterElevatorHeight(bool bPositiveX, float Fraction);
 
+    FVector FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye) const;
     bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
 
 protected:
