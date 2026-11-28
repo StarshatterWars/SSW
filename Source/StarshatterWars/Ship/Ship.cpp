@@ -1625,7 +1625,7 @@ void Ship::InitializeRuntimeDeathSpiralFromDesign()
 
 Ship::~Ship()
 {
-    if(sim && sim==Sim::GetSim() && (IsDead() || IsDying()))
+    if(sim && sim==Sim::GetSim() && !sim->IsUnloadingMission() && (IsDead() || IsDying()))
         {sim->HullRegistry.SetStatus(PermanentHullId,EHullOperationalState::Destroyed);
         if(sim->HasSimulationAuthority())if(auto* Story=Campaign::GetCampaign())FCampaignFleet::Destroy(*Story,PermanentHullId);}
     if(auto* Actor=GetNativePresentation()) Actor->BindRuntimeShip(nullptr);
@@ -1644,6 +1644,7 @@ Ship::~Ship()
 void
 Ship::Destroy()
 {
+    const bool bSceneRetirement = sim && sim == Sim::GetSim() && sim->IsUnloadingMission();
     bool bFleetRetirement=false;
     if(sim && sim==Sim::GetSim() && sim->HasSimulationAuthority())if(auto* Story=Campaign::GetCampaign())
     {
@@ -1658,7 +1659,7 @@ Ship::Destroy()
 			Ship* s = deck->GetShip(i);
 
 			if (s && s!=this && !s->IsDying() && !s->IsDead()) {
-                if(bFleetRetirement){s->Destroy();continue;}
+                if(bSceneRetirement || bFleetRetirement){s->Destroy();continue;}
 				if (sim && sim->IsActive()) {
 					s->DeathSpiral();
 				}

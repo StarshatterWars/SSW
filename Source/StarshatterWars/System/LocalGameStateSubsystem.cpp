@@ -170,5 +170,8 @@ FGuid ULocalGameStateSubsystem::ResolveHullIdentity(const FString& Name,FName De
 bool ULocalGameStateSubsystem::PrepareHullRegistry(FHullRegistry& Registry) const
 {
  if(!CachedWorld)return true;
- FString Error;return Registry.Import(CachedWorld->HullRegistry,Error);
+ FString Error;
+ if(Registry.Import(CachedWorld->HullRegistry,Error))return true;
+ UE_LOG(LogTemp,Error,TEXT("[HullRegistry] Mission checkpoint rejected: %s"),*Error);
+ return false;
 }

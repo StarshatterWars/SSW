@@ -109,6 +109,7 @@ public:
     void SetNetworkWorld(UWorld* World);
     int32 CountPendingArenaRespawns(int32 Iff);
     bool HasSimulationAuthority() const;
+    bool IsUnloadingMission() const { return bUnloadingMission; }
     bool IsNetworked() const;
     FEconomyState& GetEconomy();
     const FEconomyState& ReadEconomy() const;

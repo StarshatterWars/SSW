@@ -19,10 +19,10 @@ bool FHullRegistry::Import(const FHullRegistryState& Imported,FString& Error)
  {
   const auto& Record=Pair.Value;
   if(!Pair.Key.IsValid() || Record.HullId!=Pair.Key || Record.Design.IsNone() || Record.HullNumber!=Number(Pair.Key) || Numbers.Contains(Record.HullNumber))
-  {Error=TEXT("Invalid or duplicate hull registration.");return false;}
+  {Error=FString::Printf(TEXT("Invalid or duplicate hull registration for %s (%s), saved number %s."),*Pair.Key.ToString(),*Record.Design.ToString(),*Record.HullNumber);return false;}
   if(const auto* Existing=Find(Pair.Key);Existing && (Existing->Design!=Record.Design || Existing->HullNumber!=Record.HullNumber ||
       (Existing->Status==EHullOperationalState::Destroyed && Record.Status!=EHullOperationalState::Destroyed)))
-  {Error=TEXT("Hull identity collision or attempted resurrection.");return false;}
+  {Error=FString::Printf(TEXT("Hull %s conflicts with active registry: saved %s (status %d), active %s (status %d)."),*Pair.Key.ToString(),*Record.Design.ToString(),int32(Record.Status),*Existing->Design.ToString(),int32(Existing->Status));return false;}
   Numbers.Add(Record.HullNumber);
  }
  for(const auto& Pair:Imported.Hulls)
