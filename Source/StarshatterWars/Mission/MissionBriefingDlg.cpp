@@ -2751,6 +2751,19 @@ bool UMissionBriefingDlg::EnableMissionMenuInput()
             .CameraMode_Lambda([Owner]() -> FString {
                 return Owner.IsValid() && Owner->MissionCameraRig ? Owner->MissionCameraRig->ModeLabel() : TEXT("");
             })
+            .ExternalOverlay_Lambda([Owner]() {
+                using Overlay = SFighterHUDDetails::EExternalOverlay;
+                if (!Owner.IsValid() || !Owner->MissionCameraRig) return Overlay::None;
+                const auto& Camera = *Owner->MissionCameraRig;
+                switch (Camera.Mode)
+                {
+                case FMissionCameraRig::Chase: return Overlay::Leader;
+                case FMissionCameraRig::Drop: return Overlay::Tactical;
+                case FMissionCameraRig::Orbit: return Camera.ViewObject.IsValid() ? Overlay::None : Overlay::Tactical;
+                case FMissionCameraRig::Overview: return Overlay::Grid;
+                default: return Overlay::None;
+                }
+            })
             .ShowHUD_Lambda([Owner]() { return Owner.IsValid() && Owner->bFighterHUDVisible && Owner->CanShowFighterHUD(); })
             .SelectedTarget_Lambda([Owner]() { return Owner.IsValid() ? Owner->SelectedMissionTarget : TWeakObjectPtr<AActor>(); })
             .SelectedName_Lambda([Owner]() { return Owner.IsValid() ? Owner->SelectedMissionTargetName : FText::GetEmpty(); })

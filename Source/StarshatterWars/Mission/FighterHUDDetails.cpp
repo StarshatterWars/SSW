@@ -195,6 +195,7 @@ void SFighterHUDDetails::Construct(const FArguments& A)
 {
     Symbology=MakeUnique<FNativeHUDSymbology>();
     ThirdPerson = A._ThirdPerson;
+    ExternalOverlay = A._ExternalOverlay;
     NetworkController = A._NetworkController;
     OnOverviewWheel = A._OnOverviewWheel;
     OnCockpitShortcut = A._OnCockpitShortcut;

@@ -23,10 +23,12 @@ class SCockpitInstrument;
 class SFighterHUDDetails : public SCompoundWidget
 {
 public:
+    enum class EExternalOverlay { None, Leader, Tactical, Grid };
     SLATE_BEGIN_ARGS(SFighterHUDDetails) : _ThirdPerson(false) {}
         SLATE_ATTRIBUTE(bool, ShowHUD)
         SLATE_ATTRIBUTE(bool, ThirdPerson)
         SLATE_ATTRIBUTE(FString, CameraMode)
+        SLATE_ATTRIBUTE(EExternalOverlay, ExternalOverlay)
         SLATE_ATTRIBUTE(TWeakObjectPtr<AActor>, SelectedTarget)
         SLATE_ATTRIBUTE(FText, SelectedName)
         SLATE_ARGUMENT(TWeakObjectPtr<ASSWSessionLobbyController>, NetworkController)
@@ -108,6 +110,7 @@ private:
     enum class EFlightHUDMode { Tactical, Navigation, ILS };
     EFlightHUDMode FlightHUDMode = EFlightHUDMode::Tactical;
     TAttribute<FString> CameraMode;
+    TAttribute<EExternalOverlay> ExternalOverlay;
     void Refresh();
     void PaintRadarVolume(const FGeometry& Geometry, FSlateWindowElementList& Elements, int32 Layer,
         const FVector2D& Center, double Radius, const FLinearColor& GridColor) const;

@@ -20,7 +20,10 @@ void SFighterHUDDetails::DrawFlightNavigation(Ship& Player, const FGeometry& Geo
 {
     const bool bNavigation = FlightHUDMode == EFlightHUDMode::Navigation;
     const bool bFlightPath = !ThirdPerson.Get() && Player.GetVelocity().SizeSquared() > FMath::Square(50.0);
-    if (!bNavigation && !bFlightPath && !JumpReadout.bHasEntryPoint) return;
+    const auto Overlay = ExternalOverlay.Get(EExternalOverlay::None);
+    const bool bExternal = ThirdPerson.Get() && Overlay != EExternalOverlay::None &&
+        Player.GetFlightPhase() >= EOPSMode::ACTIVE && !Player.GetDock();
+    if (!bNavigation && !bFlightPath && !JumpReadout.bHasEntryPoint && !bExternal) return;
 
     const AShipActor* Presentation = Player.GetNativePresentation();
     UWorld* World = IsValid(Presentation) ? Presentation->GetWorld() : nullptr;
@@ -58,6 +61,102 @@ void SFighterHUDDetails::DrawFlightNavigation(Ship& Player, const FGeometry& Geo
         FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), Points,
             ESlateDrawEffect::None, Color, true, 1.25f);
     };
+    if (bExternal)
+    {
+        const auto ScreenPoint = [&](const FVector4& Clip)
+        {
+            return Center + FVector2D(Clip.X, -Clip.Y) / Clip.W * HalfView;
+        };
+        const auto DrawSegment = [&](const FVector& From, const FVector& To, const FLinearColor& Color)
+        {
+            const FVector4 A = Project(From), B = Project(To);
+            double Start = 0, End = 1;
+            // Clip in homogeneous coordinates before dividing by depth.
+            const double Distances[][2] = {{A.W - 1, B.W - 1}, {A.W + A.X, B.W + B.X},
+                {A.W - A.X, B.W - B.X}, {A.W + A.Y, B.W + B.Y}, {A.W - A.Y, B.W - B.Y}};
+            for (const auto& Plane : Distances)
+            {
+                if (Plane[0] < 0 && Plane[1] < 0) return;
+                if (Plane[0] < 0) Start = FMath::Max(Start, Plane[0] / (Plane[0] - Plane[1]));
+                else if (Plane[1] < 0) End = FMath::Min(End, Plane[0] / (Plane[0] - Plane[1]));
+            }
+            if (Start <= End)
+                DrawLine({ScreenPoint(A + (B - A) * Start), ScreenPoint(A + (B - A) * End)}, Color);
+        };
+        const FVector Origin = Player.GetLocation();
+        const double Radius = FMath::Max(25.0, Player.GetNavigationHullRadius() * 1.45);
+        const FLinearColor HeadingTint(.4f, .85f, 1.f, .8f);
+        const FLinearColor TurnTint(1.f, .72f, .25f, .95f);
+        const auto Direction = [](double Azimuth, double Elevation)
+        {
+            const double Horizontal = FMath::Cos(Elevation);
+            return FVector(-FMath::Sin(Azimuth) * Horizontal, FMath::Sin(Elevation),
+                -FMath::Cos(Azimuth) * Horizontal);
+        };
+        if (!Player.IsAirborne() && (Overlay == EExternalOverlay::Tactical || Overlay == EExternalOverlay::Grid))
+        {
+            const double CameraDistance = FVector::Distance(Projection.ViewOrigin, Presentation->GetActorLocation());
+            const double Step = FMath::Max(250.0, FMath::Pow(2.0, FMath::CeilToDouble(FMath::Log2(FMath::Max(Radius, CameraDistance / 6.0)))));
+            const FVector GridCenter(FMath::GridSnap(Origin.X, Step), FMath::FloorToDouble((Origin.Y - Radius) / Step) * Step,
+                FMath::GridSnap(Origin.Z, Step));
+            const double Extent = Step * 8;
+            for (int32 Index = -8; Index <= 8; ++Index)
+            {
+                const double Offset = Step * Index;
+                const FLinearColor Tint(.43f, .67f, .82f, Index % 4 == 0 ? .24f : .11f);
+                DrawSegment(GridCenter + FVector(Offset, 0, -Extent), GridCenter + FVector(Offset, 0, Extent), Tint);
+                DrawSegment(GridCenter + FVector(-Extent, 0, Offset), GridCenter + FVector(Extent, 0, Offset), Tint);
+            }
+        }
+        if (Overlay != EExternalOverlay::Grid)
+        {
+            const FVector Heading = Player.GetHeading().GetSafeNormal();
+            const FVector Course = Player.GetVelocity().SizeSquared() > FMath::Square(50.0)
+                ? Player.GetVelocity().GetSafeNormal() : Heading;
+            const FVector Tip = Origin + Course * Radius * 2.2;
+            DrawSegment(Origin + Course * Radius * .65, Tip, HeadingTint);
+            const FVector4 TipClip = Project(Tip);
+            if (IsOnScreen(TipClip))
+            {
+                const FVector2D At = ScreenPoint(TipClip);
+                DrawLine({At + FVector2D(0,-4), At + FVector2D(4,0), At + FVector2D(0,4),
+                    At + FVector2D(-4,0), At + FVector2D(0,-4)}, HeadingTint);
+            }
+            if (Overlay == EExternalOverlay::Tactical && Player.GetFLCSMode() == EFLCSMode::HELM)
+            {
+                const double Azimuth = Player.GetCompassHeading(), Elevation = Player.GetCompassPitch();
+                const double HeadingDelta = FMath::FindDeltaAngleRadians(Azimuth, Player.GetHelmHeading());
+                const double PitchDelta = Player.GetHelmPitch() - Elevation;
+                const auto RingPoint = [&](double Angle, bool bPitchRing)
+                {
+                    return Origin + Radius * (bPitchRing ? Direction(Azimuth, Angle) : Direction(Angle, 0));
+                };
+                for (bool bPitchRing : {false, true})
+                {
+                    constexpr int32 Segments = 48;
+                    for (int32 Index = 0; Index < Segments; ++Index)
+                    {
+                        const double Angle = 2 * PI * Index / Segments;
+                        const FVector Point = RingPoint(Angle, bPitchRing);
+                        DrawSegment(Point, RingPoint(Angle + 2 * PI / Segments, bPitchRing), HeadingTint.CopyWithNewOpacity(.38f));
+                        DrawSegment(Point, Origin + (Point - Origin) * (Index % 6 == 0 ? .9 : .96), HeadingTint);
+                    }
+                    const double Start = bPitchRing ? Elevation : Azimuth;
+                    const double Delta = bPitchRing ? PitchDelta : HeadingDelta;
+                    if (FMath::Abs(Delta) <= FMath::DegreesToRadians(5.0)) continue;
+                    for (int32 Index = 0; Index < 16; ++Index)
+                        DrawSegment(RingPoint(Start + Delta * Index / 16, bPitchRing),
+                            RingPoint(Start + Delta * (Index + 1) / 16, bPitchRing), TurnTint);
+                    const FVector End = RingPoint(Start + Delta, bPitchRing);
+                    const FVector Tail = RingPoint(Start + Delta - FMath::Sign(Delta) * .09, bPitchRing);
+                    DrawSegment(End, Origin + (Tail - Origin) * .94, TurnTint);
+                    DrawSegment(End, Origin + (Tail - Origin) * 1.06, TurnTint);
+                }
+                const FVector Ordered = Direction(Player.GetHelmHeading(), Player.GetHelmPitch());
+                DrawSegment(Origin + Ordered * Radius * .64, Origin + Ordered * Radius * 1.55, TurnTint);
+            }
+        }
+    }
     if (JumpReadout.bHasEntryPoint)
     {
         const FVector4 Clip = Project(JumpReadout.EntryPoint);
