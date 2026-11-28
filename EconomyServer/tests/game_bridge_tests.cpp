@@ -213,6 +213,21 @@ int main(int argc,char** argv){try{
     for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(factoryCheckpoint.string()+suffix));
     const auto final=recovered.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
     check(final.at("traffic").at("journeys").size()>0,"Server publishes transport view data");
+    auto historyFixture=world.state();
+    historyFixture["clock"]=7200;
+    historyFixture["journeys"]=ssw::json::array({trip});
+    for(int index=0;index<110;++index) {
+        auto archivedTrip=trip;
+        archivedTrip["id"]="History/"+std::to_string(index);
+        archivedTrip["status"]="Delivered";
+        archivedTrip["due"]=index==109?3000:4000+index;
+        historyFixture["journeys"].push_back(std::move(archivedTrip));
+    }
+    const auto filtered=ssw::project_game(catalog,historyFixture).at("traffic").at("journeys");
+    check(filtered.size()==101&&filtered.front().at("phase")=="Traveling"&&
+          filtered[1].at("nativeId")=="History/108"&&filtered.back().at("nativeId")=="History/9",
+          "Transport projection retains active trips and only the latest 100 recent completions");
+    check(historyFixture["journeys"].size()==111,"Cleaning the transport view preserves settlement records");
     auto output=root/"EconomyWireProjection.json";{std::ofstream file(output);file<<final.dump();}
     for(auto suffix:{"",".bak",".live"})std::filesystem::remove(std::filesystem::path(checkpoint.string()+suffix));
     std::cout<<checks<<" actual UE/native bridge checks passed\n";return 0;

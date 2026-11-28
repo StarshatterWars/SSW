@@ -107,11 +107,36 @@ json project_game(const Catalog& c,const json& s){
         put(row,"bMarket",inv.value("market",key.ends_with("/Output")||key.ends_with("/NPC Market/Stock")));put(row,"bSupplyOnly",inv.value("supplyOnly",!key.ends_with("/NPC Market/Stock")));put(row,"bHullStorage",inv.value("hullStorage",flag(row,"bHullStorage",false)));
         auto items=json::array();for(const auto& [item,count]:inv.at("stock").items())if(count.get<double>()>1.e-9){auto identity=uid(s,key+"/"+item);for(const auto& old:field(row,"items",json::array()))if(c.item(text(old,"type"))==item){identity=text(old,"id",identity);break;}items.push_back({{"id",identity},{"type",item},{"quantity",count},{"unitTonnes",inv.value("unitMass",json::object()).value(item,c.goods.at(item).tonnes)}});}put(row,"items",items);
         for(const auto& [item,count]:inv.at("reservedPickup").items())if(count.get<double>()>1.e-9){const auto id=uid(s,"Reservation/"+key+"/"+item);reservations[id]={{"id",id},{"inventory",key},{"owner","Civilian industry"},{"item",item},{"quantity",count}};}
-        auto asks=json::object(),bids=json::object();for(const auto& [item,good]:c.goods){const double stock=inv.at("stock").value(item,0.0)-inv.at("reservedPickup").value(item,0.0);const double target=inv.value("desired",json::object()).value(item,0.0);if(stock<=0&&target<=0)continue;const auto price=external_unit_price(s,c,key,item);asks[item]=price;bids[item]=price;}put(row,"askPrices",asks);put(row,"bidPrices",bids);inventories[key]=std::move(row);
+        auto asks=json::object(),bids=json::object();
+        const auto addPrice=[&](const std::string& item){
+            if(!c.goods.contains(item)||asks.contains(item))return;
+            const auto price=external_unit_price(s,c,key,item);
+            asks[item]=price;bids[item]=price;
+        };
+        const auto& reserved=inv.at("reservedPickup");
+        for(const auto& [item,count]:inv.at("stock").items())
+            if(count.get<double>()>reserved.value(item,0.0))addPrice(item);
+        if(const auto desired=inv.find("desired");desired!=inv.end())
+            for(const auto& [item,target]:desired->items())if(target.get<double>()>0)addPrice(item);
+        put(row,"askPrices",asks);put(row,"bidPrices",bids);inventories[key]=std::move(row);
     }
     for(const auto& [key,value]:s.at("wallets").items())if(key.starts_with("NPC/")||key.starts_with("Residents/"))wallets[key]=std::to_string(value.get<std::int64_t>());
     for(const auto& job:s.at("jobs")){if(job.contains("playerEscrowId"))continue;auto row=job.value("ue",json::object());const auto& f=c.facilities.at(job.at("facility").get<std::string>());put(row,"id",field(row,"id",uid(s,job.at("id"))));put(row,"owner",job.value("owner",std::string("Civilian industry")));put(row,"facility",f.surface?f.id:f.name);put(row,"recipe",job.at("recipe"));put(row,"input",job.value("input",f.system+"/"+f.name+"/Input"));put(row,"output",job.value("output",f.system+"/"+f.name+"/Output"));put(row,"state",job.at("status")=="Paused"?json("Running"):job.at("status"));put(row,"lane",job.value("lane",0));put(row,"materials",ue_amounts(c,job.at("materials")));put(row,"products",ue_amounts(c,job.at("products")));put(row,"duration",job.value("duration",c.recipes.at(job.at("recipe").get<std::string>()).seconds));put(row,"remaining",job.at("status")=="Running"?std::max(0.0,job.at("due").get<double>()-s.at("clock").get<double>()):job.value("remaining",0.0));put(row,"completionAt",job.at("status")=="Paused"?json(0):job.at("due"));jobs.push_back(row);}
-    for(const auto& trip:s.at("journeys")){auto row=trip.value("ue",json::object());const auto state=trip.at("status").get<std::string>();put(row,"id",field(row,"id",uid(s,trip.at("id"))));put(row,"nativeId",trip.at("id"));put(row,"serverRoute",trip.at("route"));put(row,"phase",state=="Pickup"?"Loading":state=="Transit"?"Traveling":state=="Stranded"?"Blocked":state=="Delivered"||state=="Returned"?"Completed":"Lost");put(row,"sourceInventory",trip.at("source"));put(row,"destinationInventory",trip.at("destination"));put(row,"hold",trip.value("hold",std::string()));put(row,"item",trip.at("item"));put(row,"quantity",trip.at("quantity"));put(row,"unitTonnes",c.goods.at(trip.at("item").get<std::string>()).tonnes);put(row,"remaining",std::max(0.0,trip.at("due").get<double>()-s.at("clock").get<double>()));put(row,"tradeCredits",trip.at("credits"));put(row,"bTradeSettled",state=="Delivered");trips.push_back(row);}
+    const double clock=s.at("clock").get<double>();
+    const auto projectTrip = [&](const json& trip) {
+        auto row=trip.value("ue",json::object());const auto state=trip.at("status").get<std::string>();put(row,"id",field(row,"id",uid(s,trip.at("id"))));put(row,"nativeId",trip.at("id"));put(row,"serverRoute",trip.at("route"));put(row,"phase",state=="Pickup"?"Loading":state=="Transit"?"Traveling":state=="Stranded"?"Blocked":state=="Delivered"||state=="Returned"?"Completed":"Lost");put(row,"sourceInventory",trip.at("source"));put(row,"destinationInventory",trip.at("destination"));put(row,"hold",trip.value("hold",std::string()));put(row,"item",trip.at("item"));put(row,"quantity",trip.at("quantity"));put(row,"unitTonnes",c.goods.at(trip.at("item").get<std::string>()).tonnes);put(row,"remaining",std::max(0.0,trip.at("due").get<double>()-clock));put(row,"tradeCredits",trip.at("credits"));put(row,"bTradeSettled",state=="Delivered");trips.push_back(std::move(row));
+    };
+    constexpr double freightHistorySeconds=3600;
+    constexpr std::size_t freightHistoryLimit=100;
+    std::vector<std::pair<double,const json*>> recentFreight;
+    for(const auto& trip:s.at("journeys")) {
+        const auto& status=trip.at("status");
+        if(status=="Pickup"||status=="Transit"||status=="Stranded") { projectTrip(trip); continue; }
+        const double finished=trip.value("finishedAt",trip.at("due").get<double>());
+        if(finished>=clock-freightHistorySeconds) recentFreight.emplace_back(finished,&trip);
+    }
+    std::stable_sort(recentFreight.begin(),recentFreight.end(),[](const auto& a,const auto& b){return a.first>b.first;});
+    for(std::size_t i=0;i<std::min(recentFreight.size(),freightHistoryLimit);++i) projectTrip(*recentFreight[i].second);
     auto used=json::object();
     for(const auto& hull:s.at("hullStock")){if(hull.contains("escrow"))continue;auto row=hull.value("ue",json::object());const auto id=projected_hull_id(s,hull);put(row,"hullId",id);put(row,"design",hull.at("design"));auto hold=hull.value("inventory",std::string());if(hold.empty()&&hull.contains("facility")){const auto& f=c.facilities.at(hull.at("facility").get<std::string>());hold=f.system+"/"+f.name+"/Output";}put(row,"inventory",hold);serial[id]=row;if(hull.contains("used"))used[id]=hull.at("used");}
     for(const auto& [id,m]:s.at("mines").items())remaining[id]=m.at("remaining");

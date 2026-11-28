@@ -126,7 +126,7 @@ double World::used(const std::string& hold) const {double total=0;const auto& in
 void World::deposit(const std::string& hold,const std::string& item,double amount){positive(amount,"Deposit");require(state_["inventories"].contains(hold),"Unknown destination");require(used(hold)+amount*catalog_.goods.at(item).tonnes<=state_["inventories"][hold]["capacity"].get<double>()+epsilon,"Storage capacity exceeded");state_["inventories"][hold]["stock"][item]=quantity(hold,item)+amount;}
 bool World::take(const std::string& hold,const std::string& item,double amount){if(!std::isfinite(amount)||amount<=0||available(hold,item)+epsilon<amount)return false;state_["inventories"][hold]["stock"][item]=std::max(0.0,quantity(hold,item)-amount);return true;}
 double World::next_deadline() const {double next=std::min({state_["nextPulse"].get<double>(),state_["nextMarket"].get<double>(),state_["nextDispatch"].get<double>()});for(const auto& job:state_["jobs"])if(job["status"]=="Running")next=std::min(next,job["due"].get<double>());for(const auto& trip:state_["journeys"])if(trip["status"]=="Pickup"||trip["status"]=="Transit"||trip["status"]=="Stranded")next=std::min(next,trip["due"].get<double>());return next;}
-void World::advance(double seconds){require(std::isfinite(seconds)&&seconds>=0&&seconds<=86400,"Advance is outside the one-day catch-up budget");const double target=state_["clock"].get<double>()+seconds;std::size_t events=0;while(next_deadline()<=target){require(++events<=200000,"Event catch-up budget exceeded");const double at=next_deadline();state_["clock"]=at;step(at);}state_["clock"]=target;validate();}
+void World::advance(double seconds){require(std::isfinite(seconds)&&seconds>=0&&seconds<=86400,"Advance is outside the one-day catch-up budget");const double target=state_["clock"].get<double>()+seconds;std::size_t events=0;for(double at=next_deadline();at<=target;at=next_deadline()){require(++events<=200000,"Event catch-up budget exceeded");state_["clock"]=at;step(at);}state_["clock"]=target;validate();}
 void World::step(double now){
     if(now+epsilon>=state_["nextPulse"].get<double>()){
         double next=now+60;
@@ -211,9 +211,14 @@ void World::production(double now){
     std::set<std::pair<std::string,std::string>> pending;for(const auto& j:state_["jobs"])if(j["status"]=="Queued"||j["status"]=="Blocked")pending.emplace(j["facility"].get<std::string>(),j["recipe"].get<std::string>());
     for(const auto& [key,f]:catalog_.facilities){
         if(f.kind=="Storage")continue;const auto input=warehouse(f,false),output=warehouse(f,true);
+        if(!state_["inventories"].at(input).at("active").get<bool>()||
+           !state_["inventories"].at(output).at("active").get<bool>())continue;
         while(lanes[key]<f.lanes){bool started=false;
             for(const auto& recipe_id:f.recipes){const auto& r=catalog_.recipes.at(recipe_id);if(!contains(f.activities,r.activity))continue;
                 if(pending.contains({key,recipe_id}))continue;
+                if(std::any_of(r.inputs.begin(),r.inputs.end(),[&](const auto& material){
+                    return available(input,material.item)+epsilon<material.quantity;
+                }))continue;
                 auto materials=r.inputs;double needed=r.input_tonnes;if(materials.empty())for(const auto& mineral:r.minerals){const double n=std::min(available(input,mineral),needed/catalog_.goods.at(mineral).tonnes);if(n>epsilon){materials.push_back({mineral,n});needed-=n*catalog_.goods.at(mineral).tonnes;}}
                 if(r.inputs.empty()&&needed>epsilon)continue;
                 json consumed=json::array(),products=json::array();double mass=0;for(const auto& m:materials)consumed.push_back({{"item",m.item},{"quantity",m.quantity}});for(const auto& p:r.outputs){products.push_back({{"item",p.item},{"quantity",p.quantity}});mass+=p.quantity*catalog_.goods.at(p.item).tonnes;}
@@ -234,29 +239,38 @@ void World::freight(double now){
         if(!state_["inventories"].contains(hold))state_["inventories"][hold]={{"owner",seller},{"system",src["system"]},{"capacity",std::max(1000.0,mass)},{"active",true},{"reservedOutput",0.0},{"reservedPickup",json::object()},{"stock",json::object()}};
         if(phase=="Pickup"){
             src["reservedPickup"][item]=std::max(0.0,src["reservedPickup"].value(item,0.0)-n);
-            if(!src["active"].get<bool>()||!take(source,item,n)){dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+price;t["status"]="Cancelled";continue;}
+            if(!src["active"].get<bool>()||!take(source,item,n)){dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+price;t["status"]="Cancelled";t["finishedAt"]=now;continue;}
             deposit(hold,item,n);t["status"]="Transit";t["arrived"]=false;t["due"]=now+t.value("travelSeconds",90.0*std::max<std::size_t>(1,t["route"].size()-1)+n);continue;
         }
         if(!dst["active"].get<bool>()){
             if(src["active"].get<bool>()&&used(source)+mass<=src["capacity"].get<double>()+epsilon&&take(hold,item,n)){
-                deposit(source,item,n);dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+price;t["status"]="Returned";
+                deposit(source,item,n);dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+price;t["status"]="Returned";t["finishedAt"]=now;
             }else {t["status"]="Stranded";t["due"]=now+60;}continue;
         }
         if(quantity(hold,item)+epsilon<n){t["status"]="Stranded";t["due"]=now+60;continue;}
         dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);require(take(hold,item,n),"Freight cargo missing at unloading");deposit(destination,item,n);
-        state_["wallets"][seller]=state_["wallets"][seller].get<std::int64_t>()+price;t["status"]="Delivered";state_["deliveredFreight"]=state_["deliveredFreight"].get<std::size_t>()+1;
+        state_["wallets"][seller]=state_["wallets"][seller].get<std::int64_t>()+price;t["status"]="Delivered";t["finishedAt"]=now;state_["deliveredFreight"]=state_["deliveredFreight"].get<std::size_t>()+1;
         state_["events"].push_back({{"type","FreightUnloaded"},{"journey",t["id"]},{"destination",destination},{"item",item},{"quantity",n},{"at",now}});
     }
     if(now+epsilon<state_["nextDispatch"].get<double>())return;state_["nextDispatch"]=now+60;
     std::vector<std::string> sources;for(const auto& [key,inv]:state_["inventories"].items())if(inv["active"].get<bool>()&&!inv["stock"].empty()&&(key.ends_with("/Ore")||key.ends_with("/Output")))sources.push_back(key);
     if(sources.empty())return;const auto cursor=state_["dispatchCursor"].get<std::size_t>(),budget=std::min<std::size_t>(32,sources.size());
+    std::map<std::pair<std::string,std::string>,std::vector<std::string>> routes;
+    const auto routeFor = [&](const std::string& from, const std::string& to) -> const std::vector<std::string>& {
+        auto [entry, inserted] = routes.try_emplace({from, to});
+        if (inserted) entry->second = catalog_.route(from, to);
+        return entry->second;
+    };
     for(std::size_t scan=0;scan<budget;++scan){const auto source=sources[(cursor+scan)%sources.size()];const auto& src=state_["inventories"][source];bool done=false;
+        const auto& sourceSystem = src["system"].get_ref<const std::string&>();
         for(const auto& [item,value]:src["stock"].items()){
             (void)value;const auto& good=catalog_.goods.at(item);if(good.tonnes<=0||available(source,item)<=epsilon||item.ends_with(" assembled hull"))continue;
             std::vector<std::pair<std::size_t,std::pair<std::string,double>>> targets;
             for(const auto& [key,f]:catalog_.facilities){(void)key;if(f.kind=="Storage")continue;const auto dest=warehouse(f,false);double desired=0;
                 for(const auto& r_id:f.recipes){const auto& r=catalog_.recipes.at(r_id);if(!contains(f.activities,r.activity))continue;for(const auto& m:r.inputs)if(m.item==item)desired=std::max(desired,m.quantity*20);if(contains(r.minerals,item))desired=std::max(desired,r.input_tonnes*5/good.tonnes);}
-                const auto path=catalog_.route(src["system"],f.system);if(desired>0&&!path.empty()&&dest!=source&&state_["inventories"][dest]["active"].get<bool>())targets.push_back({path.size(),{dest,desired}});
+                if(desired<=0||dest==source||!state_["inventories"][dest]["active"].get<bool>())continue;
+                const auto& path=routeFor(sourceSystem,f.system);
+                if(!path.empty())targets.push_back({path.size(),{dest,desired}});
             }
             if(source.ends_with("/Output")){const auto market=src["system"].get<std::string>()+"/NPC Market/Stock";if(state_["inventories"].contains(market))targets.push_back({1,{market,std::max(1.0,std::min(good.preview_quantity,40.0))}});}
             std::sort(targets.begin(),targets.end());
@@ -264,7 +278,7 @@ void World::freight(double now){
                 double n=std::min({available(source,item),room,std::max(0.0,desired-quantity(destination,item)-dst["reservedOutput"].get<double>()/good.tonnes),48.0/good.tonnes});if(good.whole)n=std::floor(n);if(n<=epsilon)continue;
                 const auto ask=credits(double(good.credits)*factor(available(source,item),1)),bid=credits(double(good.credits)*factor(quantity(destination,item),desired));if(ask>bid)continue;const auto total=credits(n*double(ask));const std::string buyer=dst["owner"],seller=src["owner"];if(state_["wallets"][buyer].get<std::int64_t>()<total)continue;
                 state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()-total;state_["inventories"][source]["reservedPickup"][item]=state_["inventories"][source]["reservedPickup"].value(item,0.0)+n;dst["reservedOutput"]=dst["reservedOutput"].get<double>()+n*good.tonnes;
-                state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},{"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",total},{"status","Pickup"},{"route",catalog_.route(src["system"],dst["system"])},{"due",now+n*good.tonnes}});done=true;(void)hops;break;
+                state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},{"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",total},{"status","Pickup"},{"route",routeFor(sourceSystem,dst["system"].get_ref<const std::string&>())},{"due",now+n*good.tonnes}});done=true;(void)hops;break;
             }if(done)break;
         }
     }state_["dispatchCursor"]=(cursor+budget)%sources.size();
@@ -407,7 +421,7 @@ json World::execute(const json& command){
                     const std::string source=t["source"],destination=t["destination"],item=t["item"],buyer=t["buyer"];
                     if(t["status"]=="Pickup")state_["inventories"][source]["reservedPickup"][item]=std::max(0.0,state_["inventories"][source]["reservedPickup"].value(item,0.0)-t["quantity"].get<double>());
                     const double mass=t["quantity"].get<double>()*catalog_.goods.at(item).tonnes;auto& dst=state_["inventories"][destination];dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);
-                    if(t.contains("hold"))state_["inventories"][t.at("hold").get<std::string>()]["stock"]=json::object();state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+t["credits"].get<std::int64_t>();t["status"]="Lost";
+                    if(t.contains("hold"))state_["inventories"][t.at("hold").get<std::string>()]["stock"]=json::object();state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+t["credits"].get<std::int64_t>();t["status"]="Lost";t["finishedAt"]=state_.at("clock");
                 }else if(command.value("phase",std::string())==t["status"].get<std::string>()){t["observedUntil"]=state_["clock"].get<double>()+5;t["arrived"]=command.value("arrived",false);if(t["arrived"].get<bool>())t["due"]=std::min(t["due"].get<double>(),state_["clock"].get<double>()+1);}
             }
         }else if(action=="create_account"){
