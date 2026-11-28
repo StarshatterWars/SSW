@@ -1,0 +1,73 @@
+#include "PersonnelSlidingDoor.h"
+
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/Pawn.h"
+
+APersonnelSlidingDoor::APersonnelSlidingDoor()
+{
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.bStartWithTickEnabled = false;
+
+    Approach = CreateDefaultSubobject<UBoxComponent>(TEXT("Approach"));
+    SetRootComponent(Approach);
+    Approach->InitBoxExtent(FVector(140.0, 320.0, 125.0));
+    Approach->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    Approach->SetCollisionObjectType(ECC_WorldDynamic);
+    Approach->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Approach->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    Approach->SetGenerateOverlapEvents(true);
+
+    LeafCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("LeafCollision"));
+    LeafCollision->SetupAttachment(Approach);
+    LeafCollision->SetMobility(EComponentMobility::Movable);
+    LeafCollision->InitBoxExtent(FVector(87.0, 10.0, 105.0));
+    LeafCollision->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    LeafCollision->SetGenerateOverlapEvents(false);
+
+    LeafMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeafMesh"));
+    LeafMesh->SetupAttachment(LeafCollision);
+    LeafMesh->SetMobility(EComponentMobility::Movable);
+    LeafMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void APersonnelSlidingDoor::BeginPlay()
+{
+    Super::BeginPlay();
+    ClosedPosition = LeafCollision->GetRelativeLocation();
+    Approach->OnComponentBeginOverlap.AddDynamic(this, &APersonnelSlidingDoor::OnApproachBegin);
+    Approach->OnComponentEndOverlap.AddDynamic(this, &APersonnelSlidingDoor::OnApproachEnd);
+    UpdateTarget();
+}
+
+void APersonnelSlidingDoor::OnApproachBegin(UPrimitiveComponent*, AActor* OtherActor,
+    UPrimitiveComponent*, int32, bool, const FHitResult&)
+{
+    if (OtherActor && OtherActor->IsA<APawn>())
+        UpdateTarget();
+}
+
+void APersonnelSlidingDoor::OnApproachEnd(UPrimitiveComponent*, AActor* OtherActor,
+    UPrimitiveComponent*, int32)
+{
+    if (OtherActor && OtherActor->IsA<APawn>())
+        UpdateTarget();
+}
+
+void APersonnelSlidingDoor::UpdateTarget()
+{
+    TArray<AActor*> Pawns;
+    Approach->GetOverlappingActors(Pawns, APawn::StaticClass());
+    TargetPosition = ClosedPosition + FVector(Pawns.IsEmpty() ? 0.0 : 205.0, 0.0, 0.0);
+    SetActorTickEnabled(!LeafCollision->GetRelativeLocation().Equals(TargetPosition, 0.1));
+}
+
+void APersonnelSlidingDoor::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    const FVector Position = FMath::VInterpConstantTo(
+        LeafCollision->GetRelativeLocation(), TargetPosition, DeltaSeconds, 580.0);
+    LeafCollision->SetRelativeLocation(Position);
+    if (Position.Equals(TargetPosition, 0.1))
+        SetActorTickEnabled(false);
+}
