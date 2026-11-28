@@ -44,6 +44,8 @@ private:
     FEconomyServiceStatus Cached;
     bool bStopping=false,bPolling=false,bExternalRequired=false,bTradePending=false,bSyncPending=false,bProjectionReady=false;
     int64 ProjectedRevision=-1;
+    double NextHeartbeatAt=0, NextProjectionAt=0;
+    int32 HeartbeatFailures=0, ProjectionFailures=0;
     FDateTime LastProjectionUtc;
     int32 PendingTradeCursor=0, PendingIndustryCursor=0;
     bool bIndustryPending=false;
@@ -55,6 +57,8 @@ private:
     FTSTicker::FDelegateHandle PollHandle;
     TArray<FHttpRequestPtr> Requests;
     void Poll();
+    void RetryHeartbeat(const FString&);
+    void RetryProjection(const FString&);
     void Disconnected(const FString&);
     void RecoverPendingTrades();
     void RecoverIndustry();

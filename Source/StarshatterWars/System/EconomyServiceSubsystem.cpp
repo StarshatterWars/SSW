@@ -50,35 +50,45 @@ void UEconomyServiceSubsystem::Disconnected(const FString& Reason)
 {
     bProjectionReady=false;Cached.bConnected=false;Cached.bNpcAuthorityActive=false;Cached.PingMs=-1;Cached.Error=Reason;OnStatusChanged.Broadcast();
 }
+void UEconomyServiceSubsystem::RetryHeartbeat(const FString& Reason)
+{
+    HeartbeatFailures=FMath::Min(HeartbeatFailures+1,4);
+    NextHeartbeatAt=FPlatformTime::Seconds()+double(1 << HeartbeatFailures);
+    Disconnected(Reason);
+}
 void UEconomyServiceSubsystem::Poll()
 {
-    if(bStopping||bPolling||!Address.bValid)return;bPolling=true;
-    const double Began=FPlatformTime::Seconds();const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
-    auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/status"));Request->SetVerb(TEXT("GET"));Request->SetTimeout(3);Request->SetHeader(TEXT("Cache-Control"),TEXT("no-store"));
+    const double Began=FPlatformTime::Seconds();
+    if(bStopping||bPolling||!Address.bValid||Began<NextHeartbeatAt)return;bPolling=true;
+    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
+    auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/status"));Request->SetVerb(TEXT("GET"));Request->SetTimeout(5.f+2.f*HeartbeatFailures);Request->SetHeader(TEXT("Cache-Control"),TEXT("no-store"));
     Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);Requests.Add(Request);
     Request->OnProcessRequestComplete().BindLambda([Weak,Began](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success){
         auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);Self->bPolling=false;
+        const double RoundTrip=FPlatformTime::Seconds()-Began;
+        const double LocalUtc=double(FDateTime::UtcNow().ToUnixTimestamp());
         const auto Root=Decode(Response);FString Server;double Protocol=0,Uptime=0,Clock=0,Revision=0,NowUtc=0;bool Online=false,Checkpoint=false;
         if(!Success||!Response||Response->GetResponseCode()!=200||!Root||!Root->TryGetStringField(TEXT("server"),Server)||Server!=TEXT("FractalEconomy")||
            !Root->TryGetNumberField(TEXT("protocol"),Protocol)||Protocol!=1||!Root->TryGetBoolField(TEXT("online"),Online)||!Online||
-           !Root->TryGetNumberField(TEXT("serverUtc"),NowUtc)||!FMath::IsFinite(NowUtc)||FMath::Abs(NowUtc-double(FDateTime::UtcNow().ToUnixTimestamp()))>10||
+           !Root->TryGetNumberField(TEXT("serverUtc"),NowUtc)||!FMath::IsFinite(NowUtc)||NowUtc>LocalUtc+10||NowUtc<LocalUtc-10-RoundTrip||
            !Root->TryGetNumberField(TEXT("revision"),Revision)||!FMath::IsFinite(Revision)||Revision<0||Revision>9007199254740991.0||
            !Root->TryGetNumberField(TEXT("uptimeSeconds"),Uptime)||!FMath::IsFinite(Uptime)||Uptime<0||
            !Root->TryGetNumberField(TEXT("economySeconds"),Clock)||!FMath::IsFinite(Clock)||Clock<0||!Root->TryGetBoolField(TEXT("checkpointReady"),Checkpoint))
-        {Self->Disconnected(TEXT("No verified economy heartbeat. Pending trades remain in the player outbox."));return;}
+        {Self->RetryHeartbeat(TEXT("Economy heartbeat unavailable. Retrying automatically; pending trades remain in the player outbox."));return;}
         FEconomyServiceStatus Next;Next.bConnected=true;Next.bCheckpointReady=Checkpoint;Next.Revision=int64(Revision);Next.EconomySeconds=Clock;Next.UptimeSeconds=Uptime;
-        Next.PingMs=(FPlatformTime::Seconds()-Began)*1000;Next.LastUpdateUtc=FDateTime::UtcNow();
+        Next.PingMs=RoundTrip*1000;Next.LastUpdateUtc=FDateTime::UtcNow();
         if(!Count(Root,TEXT("inventories"),Next.Inventories)||!Count(Root,TEXT("activeJobs"),Next.Jobs)||!Count(Root,TEXT("deliveredFreight"),Next.Freight))
-        {Self->Disconnected(TEXT("The economy heartbeat contains invalid counters."));return;}
+        {Self->RetryHeartbeat(TEXT("The economy heartbeat contains invalid counters. Retrying automatically."));return;}
         Root->TryGetStringField(TEXT("worldId"),Next.WorldId);Root->TryGetBoolField(TEXT("npcAuthorityActive"),Next.bNpcAuthorityActive);
         Next.bNpcAuthorityActive&=!Next.WorldId.IsEmpty();
         if(Self->Cached.bConnected&&Self->Cached.WorldId==Next.WorldId)
             Next.Error=Self->Cached.Error;
         if(!Checkpoint)Next.Error=TEXT("Economy persistence is unavailable. Mutating requests are suspended.");
         else if(!Self->Cached.bCheckpointReady)Next.Error.Reset();
+        Self->HeartbeatFailures=0;Self->NextHeartbeatAt=0;
         Self->Cached=MoveTemp(Next);Self->OnStatusChanged.Broadcast();Self->SynchronizeNpc();Self->RecoverPendingTrades();Self->RecoverIndustry();
     });
-    if(!Request->ProcessRequest()){Requests.Remove(Request);bPolling=false;Disconnected(TEXT("The economy heartbeat could not start."));}
+    if(!Request->ProcessRequest()){Requests.Remove(Request);bPolling=false;RetryHeartbeat(TEXT("The economy heartbeat could not start. Retrying automatically."));}
 }
 FString UEconomyServiceSubsystem::Summary()const
 {
@@ -100,13 +110,14 @@ bool UEconomyServiceSubsystem::Command(TSharedRef<FJsonObject> Body,FReply Compl
     if(Key.Len()!=64){Reason=TEXT("Invalid local economy authorization.");return false;}for(TCHAR C:Key)if(!FChar::IsHexDigit(C)){Reason=TEXT("Invalid local economy authorization.");return false;}
     FString Payload;if(!FJsonSerializer::Serialize(Body,TJsonWriterFactory<>::Create(&Payload))){Reason=TEXT("The economy request could not be encoded.");return false;}
     const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/v1/commands"));Request->SetVerb(TEXT("POST"));
-    Request->SetTimeout(Action==TEXT("npc_projection")?20.f:5.f);
+    const bool bProjection=Action==TEXT("npc_projection");
+    Request->SetTimeout(bProjection?20.f+5.f*ProjectionFailures:5.f);
     Request->SetHeader(TEXT("Authorization"),TEXT("Bearer ")+Key);Request->SetHeader(TEXT("Content-Type"),TEXT("application/json"));Request->SetContentAsString(Payload);Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);Requests.Add(Request);
-    Request->OnProcessRequestComplete().BindLambda([Weak,Reply=MoveTemp(Completed)](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success)mutable{
+    Request->OnProcessRequestComplete().BindLambda([Weak,bProjection,Reply=MoveTemp(Completed)](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success)mutable{
         auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);auto Root=Decode(Response);bool Accepted=false;
         const bool Good=Success&&Response&&Response->GetResponseCode()==200&&Root&&Root->TryGetBoolField(TEXT("ok"),Accepted)&&Accepted;
         FString Error;if(!Good){if(Root)Root->TryGetStringField(TEXT("error"),Error);if(Error.IsEmpty())Error=TEXT("Economy response unavailable; reconcile the receipt before retrying an exchange.");}
-        if(!Success)Self->Disconnected(Error);if(Reply)Reply(Good,MoveTemp(Root),Error);
+        if(!Success&&!bProjection)Self->Disconnected(Error);if(Reply)Reply(Good,MoveTemp(Root),Error);
     });
     if(!Request->ProcessRequest()){Requests.Remove(Request);Reason=TEXT("The economy request could not start.");return false;}return true;
 }

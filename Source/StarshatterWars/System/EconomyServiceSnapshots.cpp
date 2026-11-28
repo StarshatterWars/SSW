@@ -59,6 +59,13 @@ bool FEconomyWorldLinkTest::RunTest(const FString&)
     return true;
 }
 #endif
+void UEconomyServiceSubsystem::RetryProjection(const FString& Reason)
+{
+    ProjectionFailures=FMath::Min(ProjectionFailures+1,4);
+    NextProjectionAt=FPlatformTime::Seconds()+double(1 << ProjectionFailures);
+    Cached.Error=Reason;
+    OnStatusChanged.Broadcast();
+}
 void UEconomyServiceSubsystem::SynchronizeNpc()
 {
     if(!bExternalRequired||bSyncPending||bStopping||!Cached.bConnected||!Cached.bCheckpointReady)return;
@@ -99,17 +106,19 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
     }
     if(bProjectionReady&&ProjectionProfile==Bound&&ProjectedRevision==Cached.Revision)
     {State.EconomyClockSeconds=Cached.EconomySeconds;ObserveTraffic();return;}
+    if(FPlatformTime::Seconds()<NextProjectionAt)return;
     auto Request=MakeShared<FJsonObject>();Request->SetStringField(TEXT("action"),TEXT("npc_projection"));Request->SetStringField(TEXT("worldId"),Cached.WorldId);const FString World=Cached.WorldId;
     bSyncPending=true;FString Reason;
     if(!Command(Request,[Weak,Bound,World,LinkPath](bool Ok,TSharedPtr<FJsonObject> Reply,const FString& Error){
         auto* Self=Weak.Get();if(!Self)return;Self->bSyncPending=false;
         auto* P=Self->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();auto* T=Self->GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>();
-        if(!Ok||!Reply||!P||!P->HasLoaded()||!T||SnapshotProfileKey(P)!=Bound||Self->Cached.WorldId!=World){if(!Ok)Self->Cached.Error=Error;return;}
+        if(!P||!P->HasLoaded()||!T||SnapshotProfileKey(P)!=Bound||Self->Cached.WorldId!=World)return;
+        if(!Ok||!Reply){Self->RetryProjection(Error);return;}
         FString Returned;double Revision=0;if(!Reply->TryGetStringField(TEXT("worldId"),Returned)||Returned!=World||!Reply->TryGetNumberField(TEXT("revision"),Revision)||Revision<0||Revision>9007199254740991.0||!FMath::IsFinite(Revision)||(Self->ProjectedRevision>=0&&Revision<Self->ProjectedRevision))
-        {Self->bProjectionReady=false;Self->Cached.Error=TEXT("Rejected a stale or foreign NPC projection.");return;}
+        {Self->bProjectionReady=false;Self->RetryProjection(TEXT("Rejected a stale or foreign NPC projection."));return;}
         FEconomyState Npc;FGalaxyTrafficState Trips;TMap<FGuid,FString> Ids;FString Why;
-        if(!SSWEconomySnapshot::Decode(Reply,Npc,Trips,Ids,Why)){Self->bProjectionReady=false;Self->Cached.Error=Why;return;}
-        if(!PinWorld(LinkPath,World)){Self->Cached.Error=TEXT("Could not persist the economy world link.");return;}
+        if(!SSWEconomySnapshot::Decode(Reply,Npc,Trips,Ids,Why)){Self->bProjectionReady=false;Self->RetryProjection(Why);return;}
+        if(!PinWorld(LinkPath,World)){Self->RetryProjection(TEXT("Could not persist the economy world link."));return;}
         const auto Before=P->GetEconomy();auto& Local=P->GetEconomy();const auto RemoteSites=SSWEconomySnapshot::SitesSignature(Npc);SSWEconomyOwnership::ApplyNpcProjection(Local,Npc);
         for(const auto& Pair:Before.GroundFactories)if(!Local.GroundFactories.Contains(Pair.Key))Local.GroundFactories.Add(Pair.Key,Pair.Value);
         if(!Before.NpcAuthorityWorldId.IsEmpty())for(FName Id:Before.OfflineFacilities)if(!Self->ProjectedOffline.Contains(Id))Local.OfflineFacilities.Add(Id);
@@ -117,9 +126,10 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
         // Cached projections can be rebuilt, but the pilot/world pin must be durable before trading.
         if(Before.NpcAuthorityWorldId!=World&&!P->SaveActivePlayerProgress()){Local=Before;Self->Cached.Error=TEXT("Could not save the pilot economy link. No trades enabled.");return;}
         Self->ProjectedRevision=int64(Revision);Self->ProjectionProfile=Bound;Self->JourneyIds=MoveTemp(Ids);Self->bProjectionReady=true;Self->Cached.Error.Reset();
+        Self->ProjectionFailures=0;Self->NextProjectionAt=0;
         Self->LastProjectionUtc=FDateTime::UtcNow();
         T->ApplyExternalTraffic(MoveTemp(Trips));FSimDataEvents::Publish(Local);Self->OnStatusChanged.Broadcast();Self->RecoverPendingTrades();Self->ObserveTraffic();
-    },Reason)){bSyncPending=false;Cached.Error=Reason;}
+    },Reason)){bSyncPending=false;RetryProjection(Reason);}
 }
 void UEconomyServiceSubsystem::ObserveTraffic()
 {
