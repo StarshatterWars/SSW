@@ -163,10 +163,14 @@ bool FNativeDebrisTest::RunTest(const FString&)
 
     auto* Actor = World->SpawnActor<ADebrisActor>(VisualClass);
     if (!TestNotNull(TEXT("Debris actor spawns"), Actor)) return false;
-    Actor->UpdateFromSimulation(*First, FVector(500, 100, 200));
+    Actor->UpdateFromSimulation(*First, FVector(500, 100, 200), 1.0);
     TestTrue(TEXT("Actor follows mapped simulation location"), Actor->GetActorLocation().Equals(FVector(500, 100, 200)));
     TestTrue(TEXT("Actor follows source ship scale"), Actor->GetActorScale3D().Equals(FVector(Row.Scale)));
     TestFalse(TEXT("Unreal visual does not add a second collider"), Actor->GetActorEnableCollision());
+    const double CollisionRadius = First->GetRadius();
+    Actor->UpdateFromSimulation(*First, FVector(50000, 10000, 20000), 100.0);
+    TestTrue(TEXT("Space debris scales with its source hull"), Actor->GetActorScale3D().Equals(FVector(Row.Scale * 100.0)));
+    TestEqual(TEXT("Debris simulation radius is unaffected"), double(First->GetRadius()), CollisionRadius);
 
     for (const EShipEmpire Empire : {EShipEmpire::Marakan, EShipEmpire::Terellian})
     {

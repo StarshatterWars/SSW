@@ -34,9 +34,9 @@ double ADebrisActor::GetVisualRadius() const
     return Bounds.Origin.Size() + Bounds.SphereRadius;
 }
 
-void ADebrisActor::UpdateFromSimulation(const Debris& Piece, const FVector& Position)
+void ADebrisActor::UpdateFromSimulation(const Debris& Piece, const FVector& Position, double UnitsPerMeter)
 {
     SetActorLocationAndRotation(Position, WeaponPresentationFrame::Rotation(Piece.GetCam()));
-    const FVector Scale(Piece.GetVisualScale());
+    const FVector Scale(Piece.GetVisualScale() * UnitsPerMeter);
     if (!GetActorScale3D().Equals(Scale)) SetActorScale3D(Scale);
 }

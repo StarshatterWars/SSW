@@ -21,8 +21,16 @@ AMiningDroneActor::AMiningDroneActor()
     Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);Arms->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Body->SetCastShadow(false);Arms->SetCastShadow(false);
 }
-void AMiningDroneActor::UpdateVisual(FVector Position,FVector Heading,bool Mining,FVector BeamEnd)
+void AMiningDroneActor::UpdateVisual(FVector Position,FVector Heading,bool Mining,FVector BeamEnd,double UnitsPerMeter)
 {
+    if(PresentationUnitsPerMeter!=UnitsPerMeter)
+    {
+        SetActorScale3D(GetActorScale3D() * (UnitsPerMeter / PresentationUnitsPerMeter));
+        PresentationUnitsPerMeter=UnitsPerMeter;
+        if(IsValid(ActiveBeam))ActiveBeam->Destroy();
+        ActiveBeam=nullptr;
+        bFirstPosition=true;
+    }
     Destination=Position;BeamTarget=BeamEnd;bMining=Mining;
     if(bFirstPosition){SetActorLocation(Position);bFirstPosition=false;}
     if(!Heading.IsNearlyZero())SetActorRotation(Heading.Rotation());
@@ -30,17 +38,18 @@ void AMiningDroneActor::UpdateVisual(FVector Position,FVector Heading,bool Minin
 void AMiningDroneActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);SetActorLocation(FMath::VInterpTo(GetActorLocation(),Destination,DeltaSeconds,6));
+    const FVector Muzzle=GetActorTransform().TransformPosition(FVector(1.58,0,.02));
     if(bMining && !IsValid(ActiveBeam) && GetWorld())
     {
-        ActiveBeam=GetWorld()->SpawnActor<AMiningBeamActor>();
-        if(ActiveBeam){ActiveBeam->SetOwner(this);ActiveBeam->BeginSimulationBeam(TEXT("Mining Laser"));}
+        ActiveBeam=Cast<AMiningBeamActor>(ABeamWeaponActor::SpawnBeam(this,AMiningBeamActor::StaticClass(),
+            Muzzle,BeamTarget,this,PresentationUnitsPerMeter));
+        if(ActiveBeam)ActiveBeam->BeginSimulationBeam(TEXT("Mining Laser"));
     }
     if(IsValid(ActiveBeam))
     {
         if(!bMining){ActiveBeam->Destroy();ActiveBeam=nullptr;}
         else
         {
-            const FVector Muzzle=GetActorTransform().TransformPosition(FVector(1.58,0,.02));
             ActiveBeam->SetBeamPoints(Muzzle,BeamTarget);ActiveBeam->SetBeamActive(true);
             ActiveBeam->SetBeamWidth(.12f);
         }

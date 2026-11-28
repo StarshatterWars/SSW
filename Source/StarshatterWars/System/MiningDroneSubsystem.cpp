@@ -1,4 +1,5 @@
 #include "MiningDroneSubsystem.h"
+#include "WorldPresentationScale.h"
 #include "MiningDroneActor.h"
 #include "ShipActor.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -196,15 +197,20 @@ void UMiningDroneSubsystem::UpdateVisuals(Ship& Owner,const FMiningDroneFleetSta
     auto* World=GetWorld();if(!World)return;AShipActor* OwnerActor=nullptr;
     for(TActorIterator<AShipActor> Actors(World);Actors;++Actors)if(Actors->GetRuntimeShip()==&Owner){OwnerActor=*Actors;break;}
     if(!OwnerActor)return;
-    TSet<FGuid> Active;const auto Convert=[](FVector Delta){return FVector(Delta.Z,Delta.X,Delta.Y);};
+    TSet<FGuid> Active;
+    const double UnitsPerMeter=OwnerActor->GetPresentationUnitsPerMeter();
+    const auto Project=[&](const FVector& Point)
+    {
+        return SSWWorldPresentation::ProjectRegionPoint(OwnerActor->GetActorLocation(),Point-Owner.GetLocation(),UnitsPerMeter);
+    };
     for(const auto& Drone:Fleet.Drones)
     {
         if(Drone.State==EMiningDroneState::Docked || Drone.State==EMiningDroneState::Lost)continue;Active.Add(Drone.Id);
         auto& Visual=Visuals.FindOrAdd(Drone.Id);if(!Visual.IsValid())Visual=World->SpawnActor<AMiningDroneActor>();if(!Visual.IsValid())continue;
         Asteroid* Rock=nullptr;const auto* Bay=GetBay(&Owner);const auto Context=Frame(Owner,Drone.TargetContact,*Bay,Rock);
-        const FVector Position=OwnerActor->GetActorLocation()+Convert(Drone.Position-Owner.GetLocation());
-        const FVector Target=OwnerActor->GetActorLocation()+Convert(Context.TargetPosition-Owner.GetLocation());
-        Visual->UpdateVisual(Position,Context.bTargetValid?Target-Position:OwnerActor->GetActorLocation()-Position,Drone.State==EMiningDroneState::Mining && Context.bTargetValid,Target);
+        const FVector Position=Project(Drone.Position);
+        const FVector Target=Project(Context.TargetPosition);
+        Visual->UpdateVisual(Position,Context.bTargetValid?Target-Position:OwnerActor->GetActorLocation()-Position,Drone.State==EMiningDroneState::Mining && Context.bTargetValid,Target,UnitsPerMeter);
     }
     for(auto It=Visuals.CreateIterator();It;++It)if(!Active.Contains(It.Key())){if(It.Value().IsValid())It.Value()->Destroy();It.RemoveCurrent();}
 }

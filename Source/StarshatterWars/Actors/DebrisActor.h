@@ -20,7 +20,7 @@ public:
 
     static TSubclassOf<ADebrisActor> ResolveVisualClass(FName Model);
     double GetVisualRadius() const;
-    void UpdateFromSimulation(const Debris& Piece, const FVector& Position);
+    void UpdateFromSimulation(const Debris& Piece, const FVector& Position, double UnitsPerMeter);
     void SetVisualModel(FName Model) { VisualModel = Model; }
     FName GetVisualModel() const { return VisualModel; }
 

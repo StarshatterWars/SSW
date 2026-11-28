@@ -1742,7 +1742,7 @@ void USSWRuntimeSubsystem::UpdateDebrisVisuals()
                 Actor->SetVisualModel(Piece->GetVisualModel());
                 DebrisVisuals.Add(Piece, Actor);
             }
-            Actor->UpdateFromSimulation(*Piece, GetVisualLocationForRegion(Region, Piece->GetLocation()));
+            Actor->UpdateFromSimulation(*Piece, GetVisualLocationForRegion(Region, Piece->GetLocation()), GetPresentationUnitsPerMeter(Region));
         }
     }
 
@@ -1774,6 +1774,7 @@ void USSWRuntimeSubsystem::UpdateAsteroidVisuals()
                 Marker->NamedLocationType = TEXT("Asteroid Field");
                 Marker->bAsteroidFieldContact = true;
                 Marker->LegacyLocation = OtherHand(Center);
+                Marker->SetActorScale3D(FVector(GetPresentationUnitsPerMeter(Region)));
                 Marker->RefreshAppearance(false);
                 Marker->SetActorTickEnabled(false);
                 AsteroidFieldContact = Marker;
@@ -1802,7 +1803,7 @@ void USSWRuntimeSubsystem::UpdateAsteroidVisuals()
             UStaticMesh* Mesh = Cached ? Cached->Get() : Library->Meshes[Variant].LoadSynchronous();
             if (!Cached) AsteroidVariantMeshes.Add(Variant, Mesh);
             Actor->SetContactIdentity(Region, Rock->GetContactId());
-            Actor->UpdateFromSimulation(*Rock, GetVisualLocationForRegion(Region, Rock->GetLocation()), Mesh);
+            Actor->UpdateFromSimulation(*Rock, GetVisualLocationForRegion(Region, Rock->GetLocation()), Mesh, GetPresentationUnitsPerMeter(Region));
         }
     }
     for(auto It=AsteroidVisuals.CreateIterator();It;++It)if(!Alive.Contains(It.Key())){
@@ -2145,7 +2146,10 @@ void USSWRuntimeSubsystem::UpdateMissionWaypoints()
                         Actor->AttachToActor(PlanetActor, FAttachmentTransformRules::KeepWorldTransform);
                 }
                 else
+                {
                     Actor->SetActorLocation(GetVisualLocationForRegion(Sector, OtherHand(Actor->LegacyLocation)));
+                    Actor->SetActorScale3D(FVector(GetPresentationUnitsPerMeter(Sector)));
+                }
             }
     }
     for (auto It = MissionWaypoints.CreateIterator(); It; ++It)

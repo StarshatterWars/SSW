@@ -1,7 +1,9 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
+#include "ScopedTestWorldContext.h"
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "Game.h"
 #include "Intel.h"
 #include "TimerSubsystem.h"
@@ -90,6 +92,14 @@ bool FParityIntelNamesTest::RunTest(const FString&){
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNativeAsteroidScaleTest,"Starshatter.Parity.P03.AsteroidLibraryScale",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FNativeAsteroidScaleTest::RunTest(const FString&){
  Asteroid::Initialize(); // Must work without parsing any legacy MAG geometry.
+ const auto Options=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false)
+     .CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false);
+ auto* World=UWorld::CreateWorld(EWorldType::EditorPreview,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);
+ if(!TestNotNull(TEXT("Asteroid presentation world"),World))return false;
+ FScopedSSWTestWorldContext Context(World);
+ ON_SCOPE_EXIT{World->DestroyWorld(false);};
+ auto* Visual=World->SpawnActor<ANativeAsteroidActor>();
+ if(!TestNotNull(TEXT("Asteroid presentation actor"),Visual))return false;
  const auto* Library=GetDefault<UAsteroidLibrarySettings>();TestEqual(TEXT("Six library variants configured"),Library->Meshes.Num(),6);
  for(const auto& Ref:Library->Meshes){auto* Mesh=Ref.LoadSynchronous();if(TestNotNull(TEXT("Imported asteroid library mesh"),Mesh)){
  const double Radius=Mesh->GetBounds().SphereRadius;TestTrue(TEXT("Nonzero imported bounds"),Radius>0);TestEqual(TEXT("Raw radius preserved"),ANativeAsteroidActor::RawRadius(Radius),Radius);
@@ -99,6 +109,10 @@ bool FNativeAsteroidScaleTest::RunTest(const FString&){
  Asteroid Rock(Index,FVector::ZeroVector,100);
  TestEqual(TEXT("Simulation keeps the selected pack mesh raw radius"),double(Rock.GetRadius()),double(float(Mesh->GetBounds().SphereRadius)));
  TestEqual(TEXT("Stable pack variant"),Rock.GetMeshVariant(),Index);
+ Visual->UpdateFromSimulation(Rock,FVector::ZeroVector,Mesh,100.0);
+ TestTrue(TEXT("Orbital mesh uses 100x presentation scale"),Visual->GetActorScale3D().Equals(FVector(100)));
+ TestEqual(TEXT("Displayed radius follows the current realm scale"),Visual->RenderedRadius,Mesh->GetBounds().SphereRadius*100.0);
+ TestEqual(TEXT("Scaling the visual does not change the simulation radius"),double(Rock.GetRadius()),double(float(Mesh->GetBounds().SphereRadius)));
  }}
  TestEqual(TEXT("Invalid radius rejected"),ANativeAsteroidActor::RawRadius(0),0.0);return true;
 }

@@ -97,7 +97,7 @@ struct FMissionCameraRig
         const auto* Runtime = Instance ? Instance->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
         if (!Runtime) return;
         const FVector Origin = Runtime->GetVisualLocationForRegion(Region, FVector::ZeroVector);
-        double Spacing = OrbitalRegion->GetGridSpace();
+        double Spacing = OrbitalRegion->GetGridSpace() * Runtime->GetPresentationUnitsPerMeter(Region);
         if (!FMath::IsFinite(Spacing) || Spacing <= 0.0) return;
         const double ViewScale = FMath::Max(Distance, FMath::Abs(Focus.Z - Origin.Z));
         while (Spacing > FMath::Max(10.0, ViewScale * 0.4)) Spacing *= 0.25;
@@ -507,8 +507,6 @@ struct FMissionCameraRig
             CameraActor->AddInstanceComponent(Fill);
             Fill->SetupAttachment(CameraActor->GetRootComponent());
             Fill->SetMobility(EComponentMobility::Movable);
-            Fill->SetRelativeLocation(FVector(90, 35, 45));
-            Fill->SetAttenuationRadius(1200.0f);
             Fill->SetUseInverseSquaredFalloff(false);
             Fill->SetLightFalloffExponent(2.0f);
             Fill->SetIntensity(4.0f);
@@ -517,7 +515,16 @@ struct FMissionCameraRig
             Fill->RegisterComponent();
             LaunchFill = Fill;
         }
-        if (auto* Fill = LaunchFill.Get()) Fill->SetVisibility(bLightDeck);
+        if (auto* Fill = LaunchFill.Get())
+        {
+            Fill->SetVisibility(bLightDeck);
+            if (bLightDeck)
+            {
+                const double UnitsPerMeter = Visual->GetPresentationUnitsPerMeter();
+                Fill->SetRelativeLocation(FVector(90, 35, 45) * UnitsPerMeter);
+                Fill->SetAttenuationRadius(1200.0f * UnitsPerMeter);
+            }
+        }
 
         // The actor updates every rendered frame; the old 60 Hz timer left the camera
         // behind on intervening frames (a large offset at fighter speeds).

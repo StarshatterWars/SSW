@@ -29,6 +29,7 @@
 #include "Sim.h"
 #include "Ship.h"
 #include "ShipActor.h"
+#include "WorldPresentationScale.h"
 #include "Trail.h"
 #include "AudioConfig.h"
 #include "TerrainRegion.h"
@@ -711,9 +712,8 @@ SimShot::Update(SimObject* obj)
 
 FVector SimShot::GetSoundWorldLocation(const FVector& Point) const
 {
- FVector Out(Point.Z,Point.X,Point.Y);
- if(owner)if(auto* A=owner->GetNativePresentation()){
-  const FVector P=owner->GetLocation();Out+=A->GetActorLocation()-FVector(P.Z,P.X,P.Y);
- }
- return Out;
+ if(owner)if(auto* Actor=owner->GetNativePresentation())
+  return SSWWorldPresentation::ProjectRegionPoint(Actor->GetActorLocation(),
+      Point-owner->GetLocation(),Actor->GetPresentationUnitsPerMeter());
+ return SSWWorldPresentation::ToUnrealAxes(Point);
 }

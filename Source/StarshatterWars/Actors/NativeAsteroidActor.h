@@ -27,7 +27,7 @@ public:
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly) TObjectPtr<UStaticMeshComponent> AsteroidMesh;
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Asteroid") double RenderedRadius=0;
     // The mesh is cosmetic; legacy simulation remains the only collision authority.
-    void UpdateFromSimulation(const Asteroid& Rock,const FVector& VisualPosition,UStaticMesh* Mesh);
+    void UpdateFromSimulation(const Asteroid& Rock,const FVector& VisualPosition,UStaticMesh* Mesh,double UnitsPerMeter);
     static double RawRadius(double MeshRadius);
     void SetContactIdentity(const SimRegion* Region, int32 Index);
     const Asteroid* ResolveContact(SimRegion* Region) const;

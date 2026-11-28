@@ -60,7 +60,7 @@ try {
 } finally { $zip.Dispose() }
 Copy-Item -LiteralPath ([IO.Path]::GetFullPath($Output)) -Destination (Join-Path $stage 'StarshatterWars.zip')
 $news=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'feed.json') -Raw | ConvertFrom-Json
-$entry=[pscustomobject]@{category='Latest install build';title="Alpha 5 - Build $version ready to install";date=[DateTime]::UtcNow.ToString('yyyy-MM-dd');body=$About}
+$entry=[pscustomobject]@{category='Latest install build';title="$($validated.Channel) - Build $version ready to install";date=[DateTime]::UtcNow.ToString('yyyy-MM-dd');body=$About}
 $news.entries=@($entry)+@($news.entries | Where-Object {$_.category -ne 'Latest install build'})
 [IO.File]::WriteAllText((Join-Path $stage 'feed.json'),($news | ConvertTo-Json -Depth 12))
 
