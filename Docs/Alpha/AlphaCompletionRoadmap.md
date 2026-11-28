@@ -83,11 +83,15 @@ Distribute patches from a signed release manifest over HTTPS. Download only chan
 - Shipyards exist only at selected capital/strategic worlds, accept material deliveries and build stocked hulls. Purchase and hangar fulfillment must consume actual stock and preserve rank, empire, skill and docking gates.
 - Multiplayer and Mod Editor access are temporarily disabled while the authoritative universe work is verified.
 
-Acceptance requires local FractalVerse/client operation, rejection of client-side state changes, unloaded-system mining-to-manufacturing-to-delivery, ship purchase fulfillment, failure/retry and restart recovery, and passing compilation and automated regression checks. Initial native model tests alone do not complete this phase. Arena multiplayer follows in Phase 6; full scale remains Phase 7. Future unnumbered Free Verse work remains deferred.
+Acceptance requires local FractalVerse/client operation, rejection of client-side state changes, unloaded-system mining-to-manufacturing-to-delivery, ship purchase fulfillment, failure/retry and restart recovery, and passing compilation and automated regression checks. Initial native model tests alone do not complete this phase. Phase 6 starts with scale normalization, followed by arena multiplayer. Future unnumbered Free Verse work remains deferred.
+
+## Alpha 6 — scale normalization
+
+Start the asset and presentation conversion with Falcon and Orion. Preserve legacy simulation distances and timing. Verify camera framing, launch and recovery, terrain contact, attachment points, and collision alignment before extending full scale to the fleet and mission environments.
 
 ## Alpha 6 — arena multiplayer
 
-**Deferred until after the local dedicated server phase. Renumbered 2026-11-20.** Existing multiplayer work is retained; its outstanding acceptance checks are not waived. StarServer remains the arena match server, separate from FractalVerse.
+**Planned after scale normalization.** Existing multiplayer work is retained; its outstanding acceptance checks are not waived. StarServer remains the arena match server, separate from FractalVerse.
 
 Integrate Unreal Engine multiplayer across gameplay, building on the native session and lobby work. Use the legacy simulation on the authoritative host or server, with UE handling player ownership, input, and replication. Cover the galaxy and orbital state, flight controls, ships, weapons, damage, AI, objectives, mission flow, HUD, debrief, chat, and results. Verify standalone play as each system moves to the multiplayer architecture.
 
@@ -97,11 +101,6 @@ StarServer built as a Windows dedicated server on the UE 5.7.4 source engine. SS
 
 Remaining arena multiplayer verification includes a supported match with matching combat state and results on both clients, EOS and Steam create/join, reconnects, mission travel, and match-end server and EOS session cleanup.
 
-## Alpha 7 — full-scale conversion
-
-Start the asset and presentation conversion with Falcon and Orion. Preserve legacy simulation distances and timing. Verify camera framing, launch and recovery, terrain contact, attachment points, and collision alignment before extending full scale to the fleet and mission environments.
-
-
 ## Alpha 8 — Free Verse ownership and corporations
 
 **Planned; added at the owner’s request on 2026-11-20.** Player-owned stations and production facilities need acquisition, persistent ownership, upkeep, inventories, docking and service permissions, and logistics endpoints. Player corporations need membership, roles, shared wallets, hangars and station assets, transaction history and access controls. Corporations are separate from career guilds. All mutations must be server-authoritative. Expand docked production and market management here.
@@ -110,7 +109,7 @@ Acceptance includes permission rejection, ownership and inventory persistence, s
 
 ## Alpha 9 — walkable hangars and station spaces
 
-**Planned after Alpha 7 full-scale resizing.** Begin with one hangar and fighter. Add walking, boarding/disembarking and station service access; verify human/ship scale, collision, cameras, spawn and exit safety before extending to carriers and stations. Walking must not bypass docking, ownership or service permissions.
+**Planned after Alpha 6 scale normalization.** Begin with one hangar and fighter. Add walking, boarding/disembarking and station service access; verify human/ship scale, collision, cameras, spawn and exit safety before extending to carriers and stations. Walking must not bypass docking, ownership or service permissions.
 
 ## Faction content and cinematic scheduling
 
