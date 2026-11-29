@@ -1,4 +1,4 @@
-﻿#include "NavigationDlg.h"
+#include "NavigationDlg.h"
 #include "MissionNavDlg.h"
 #include "NavigationPopup.h"
 #include "Engine/World.h"
@@ -60,6 +60,7 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
         ]
         + SVerticalBox::Slot().FillHeight(1.f)[NavigationMap->TakeWidget()];
     NavigationMap->RefreshFromMission();
+    if (TerminalRegionView.IsSet()) NavigationMap->SelectTerminalView(TerminalRegionView.GetValue());
     const TWeakObjectPtr<UNavigationDlg> Owner(this);
     return SNew(SNavigationPopup).Embedded(true).MapWidget(MapBody)
         .FooterHost(FooterContent)

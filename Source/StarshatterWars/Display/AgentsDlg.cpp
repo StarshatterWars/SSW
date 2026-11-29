@@ -1,5 +1,6 @@
 
 #include "AgentsDlg.h"
+#include "MissionElement.h"
 #include "StationServices.h"
 #include "FreeFlightAssignment.h"
 #include "FactionTrainingCatalog.h"
@@ -159,6 +160,7 @@ void UAgentsDlg::RefreshBoard()
         if (Officer->Class == EAgentClass::Training)
             for (int32 Id : Officer->MissionIds)
             {
+                if (!IsMissionInScope(Id)) continue;
                 const auto* Offer = Agent.FindOffer(PilotId(), SelectedAgent);
                 const bool bOffered = Offer && Offer->MissionId == Id;
                 const bool bReplay = Catalog->CanReplayTrainingTest(Id,SelectedAgent);
@@ -235,6 +237,7 @@ void UAgentsDlg::RefreshBoard()
                     OpenDetails(Id, bOffer);
                     return FReply::Handled();
                 }))[SNew(STextBlock).Text(Title).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(12))]]
+        if (!IsMissionInScope(Id)) return;
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)
             [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Mission briefing and objectives")))
                 .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Id,bOffer](){OpenDetails(Id,bOffer);return FReply::Handled();}))
@@ -264,7 +267,7 @@ void UAgentsDlg::RefreshBoard()
 
     if (const auto* Offer = Agent.FindOffer(PilotId(), SelectedAgent); Offer && Catalog->FindAgent(SelectedAgent) && Catalog->FindAgent(SelectedAgent)->Class != EAgentClass::Training)
         AddMission(Offer->MissionId, INVTEXT("OFFERED"), true, false);
-    if(const auto* Outcome=Agent.LatestOutcome(PilotId());Outcome && Outcome->State==State::Completed)
+    if(const auto* Outcome=Agent.LatestOutcome(PilotId());Outcome && !bOrionOnly && Outcome->State==State::Completed)
     {
         const auto Progress=FMissionArcCatalog::Get().Evaluate(Outcome->MissionId,[&](int32 Id){return Agent.IsCompleted(PilotId(),Id) || RegionalHistory(Game)(Id);},[&](int32 Id){return Agent.HasChosen(PilotId(),Id);});
         if(Progress.Arc)for(int32 Index:Progress.Available)
@@ -281,7 +284,7 @@ void UAgentsDlg::RefreshBoard()
     const auto Journal=Agent.GetHistory(PilotId());int32 Shown=0;
     for(int32 Index=Journal.Num()-1;Index>=0 && Shown<3;--Index)
     {
-        const auto& Item=Journal[Index];if(Item.Issuer!=SelectedAgent)continue;++Shown;
+        const auto& Item=Journal[Index];if(Item.Issuer!=SelectedAgent || !IsMissionInScope(Item.MissionId))continue;++Shown;
         const TCHAR* Label=Item.State==State::Completed?TEXT("COMPLETED"):Item.State==State::Failed?TEXT("FAILED"):TEXT("ABANDONED");
         const int64 Date=Item.AbandonedUtc>0?Item.AbandonedUtc:Item.CompletedUtc;
         const FString When=Date>0?FDateTime::FromUnixTimestamp(Date).ToString(TEXT("%d %b %H:%M GMT")):TEXT("DATE NOT RECORDED");
@@ -315,6 +318,7 @@ bool UAgentsDlg::CanStartMission(int32 MissionId) const
 void UAgentsDlg::StartMission(int32 MissionId)
 {
     if (!CanStartMission(MissionId)) return;
+    if (!IsMissionInScope(MissionId)) return false;
     auto* Menu = GetMenuManager();
     auto* World = GetWorld();
     if (!Menu || !World) return;
@@ -359,6 +363,7 @@ void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
     FSimpleDelegate Accept;
     if (bOffer)
         Accept = FSimpleDelegate::CreateWeakLambda(this, [this, MissionId, Issuer = SelectedAgent]()
+    if (!IsMissionInScope(MissionId)) return;
         {
             auto* Instance = Cast<USSWGameInstance>(GetGameInstance());
             auto* Catalog = Instance ? Instance->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
@@ -475,6 +480,35 @@ void UAgentsDlg::RequestMission(bool bCampaign)
         const auto* Offer=Game->GetTrainingAgent().Request(PilotId(),Eligible,SelectedAgent,true,RegionalHistory(Game));
         if (Offer) OfferId=Offer->MissionId;
         return Offer!=nullptr;
+bool UAgentsDlg::IsMissionInScope(int32 Id) const
+{
+    if (!bOrionOnly)
+        return true;
+
+    auto* Game = GetGameInstance();
+    auto* Catalog = Game ? Game->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
+    Mission* Scenario = Catalog ? Catalog->GetMission(Id) : nullptr;
+    const MissionElement* Element = Scenario ? Scenario->GetPlayer() : nullptr;
+    if (!Element)
+        return false;
+
+    const auto IsOrion = [](const Text& Name)
+    {
+        FString LaunchHost = UTF8_TO_TCHAR(static_cast<const char*>(Name));
+        LaunchHost.ReplaceInline(TEXT(" "), TEXT(""));
+        LaunchHost.ReplaceInline(TEXT("-"), TEXT(""));
+        return LaunchHost.Equals(TEXT("Orion"), ESearchCase::IgnoreCase) ||
+               LaunchHost.Equals(TEXT("CV6Orion"), ESearchCase::IgnoreCase) ||
+               LaunchHost.Equals(TEXT("Archon"), ESearchCase::IgnoreCase);
+    };
+    if (Element->GetSquadron().length())
+        if (const MissionElement* Squadron = Scenario->FindElement(Element->GetSquadron());
+            Squadron && Squadron->GetCarrier().length())
+            return IsOrion(Squadron->GetCarrier());
+
+    return Element->GetCarrier().length() ? IsOrion(Element->GetCarrier()) : IsOrion(Element->GetName());
+}
+
     },Feedback);
     if (Saved) Feedback=FText::GetEmpty();
     RefreshBoard();
@@ -493,8 +527,9 @@ void UAgentsDlg::NativeConstruct()
 void UAgentsDlg::SelectDirectoryAgent()
 {
     Feedback = FText::GetEmpty();
+        Eligible.RemoveAll([this](int32 Id) { return !IsMissionInScope(Id); });
     CloseDetails();
-    if (auto* Game = Cast<USSWGameInstance>(GetGameInstance()); Game && SelectedAgent == TEXT("JanekFlightTraining"))
+    if (auto* Game = Cast<USSWGameInstance>(GetGameInstance()); Game && !bOrionOnly && SelectedAgent == TEXT("JanekFlightTraining"))
         if (auto* Catalog = Game->GetSubsystem<UAgentCatalogSubsystem>())
             CommitAgentCommand(Game,[&]() { return Game->GetTrainingAgent().Request(PilotId(),Catalog->GetEligibleMissions(SelectedAgent),SelectedAgent,true,RegionalHistory(Game))!=nullptr; },Feedback);
     RefreshBoard();
@@ -641,7 +676,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
         ]
         + SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
         [SAssignNew(DetailLayer, SBox).Visibility(EVisibility::Collapsed)];
-    if (auto* Game = Cast<USSWGameInstance>(GetGameInstance()); Game && Catalog && SelectedAgent == TEXT("JanekFlightTraining"))
+    if (auto* Game = Cast<USSWGameInstance>(GetGameInstance()); Game && Catalog && !bOrionOnly && SelectedAgent == TEXT("JanekFlightTraining"))
     {
         const auto Eligible = Catalog->GetEligibleMissions(SelectedAgent);
         CommitAgentCommand(Game,[&]() { return Game->GetTrainingAgent().Request(PilotId(),Eligible,SelectedAgent,true,RegionalHistory(Game))!=nullptr; },Feedback);

@@ -19,6 +19,7 @@ public:
     void SetCanLaunch(TDelegate<bool()> InCanLaunch) { CanLaunch = MoveTemp(InCanLaunch); }
     void SetOnTransitStarted(FSimpleDelegate Action) { OnTransitStarted = MoveTemp(Action); }
     void RefreshBoard();
+    void SetOrionOnly() { bOrionOnly = true; }
 
 protected:
     void NativeConstruct() override;
@@ -29,6 +30,8 @@ protected:
     void ReleaseSlateResources(bool bReleaseChildren) override;
 
 private:
+    bool IsMissionInScope(int32 Id) const;
+    bool bOrionOnly = false;
     void RequestMission(bool bCampaign = false);
     void StartMission(int32 MissionId);
     bool CanStartMission(int32 MissionId) const;

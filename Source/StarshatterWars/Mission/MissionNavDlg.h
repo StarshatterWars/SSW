@@ -1,4 +1,4 @@
-﻿/*  Project Starshatter Wars
+/*  Project Starshatter Wars
     Fractal Dev Studios LLC
     Copyright (c) 2025-2026. All Rights Reserved.
 
@@ -87,6 +87,7 @@ public:
     void SetParentDlg(UMissionBriefingDlg* InParentDlg);
 
     void RefreshFromMission();
+    void SelectTerminalView(bool bRegion) { SetNavMode(bRegion ? EMissionNavMode::SECTOR : EMissionNavMode::SYSTEM); }
     void SetInMissionNavigation(bool Enabled) { bInMissionNavigation=Enabled; }
 
     UFUNCTION()

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "CoreMinimal.h"
 #include "InMissionPanelBase.h"
 #include "NavigationDlg.generated.h"
@@ -11,6 +11,11 @@ UCLASS(Blueprintable)
 class STARSHATTERWARS_API UNavigationDlg : public UInMissionPanelBase
 {
     GENERATED_BODY()
+public:
+    void SetTerminalView(bool bRegion) { TerminalRegionView = bRegion; }
+
+private:
+    TOptional<bool> TerminalRegionView;
 protected:
     // Retained for old Blueprint serialization; live content is always enabled.
     UPROPERTY(EditDefaultsOnly, Category="Navigation")

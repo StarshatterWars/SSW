@@ -2,6 +2,9 @@
 
 #include "StarshatterWarsCharacter.h"
 #include "StarshatterInputBindings.h"
+#include "OrionReadyRoomTerminal.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "Engine/LocalPlayer.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -66,6 +69,7 @@ void AStarshatterWarsCharacter::BeginPlay()
 
 void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
+	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AStarshatterWarsCharacter::UseReadyRoomTerminal);
 	// Add Input Mapping Context
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
@@ -128,4 +132,21 @@ void AStarshatterWarsCharacter::Look(const FInputActionValue& Value)
 		AddControllerYawInput(LookAxisVector.X);
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
+}
+
+void AStarshatterWarsCharacter::UseReadyRoomTerminal()
+{
+    auto* PC = Cast<APlayerController>(GetController());
+    if (!PC || !PC->IsLocalController())
+        return;
+
+    FVector Eye;
+    FRotator View;
+    PC->GetPlayerViewPoint(Eye, View);
+    FHitResult Hit;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionTerminal), false, this);
+    if (GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye + View.Vector() * 650.0, ECC_Visibility, Query))
+        if (auto* Terminal = Cast<AOrionReadyRoomTerminal>(Hit.GetActor());
+            Terminal && FVector::DistSquared(GetActorLocation(), Hit.ImpactPoint) <= FMath::Square(300.0))
+            Terminal->Activate(*PC);
 }

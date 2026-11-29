@@ -109,6 +109,8 @@
 #include "CmdIntelDlg.h"
 #include "StarshatterAssetRegistrySubsystem.h"
 #include "LiveOptionsDlg.h"
+#include "OrionReadyRoomTerminal.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "CargoManifestDlg.h"
 #include "MarketplaceDlg.h"
 #include "ProductionDlg.h"
@@ -2229,7 +2231,7 @@ void UMissionBriefingDlg::UpdateFlightPanelInput(TSharedPtr<SWidget> Focus)
 {
     APlayerController* PC = GetOwningPlayer();
     if (!PC) return;
-    const bool bHasPanels = EngineeringPopup || WeaponsPopup || NavigationPopup || QuantumPopup ||
+    const bool bHasPanels = OrionSortiePopup || EngineeringPopup || WeaponsPopup || NavigationPopup || QuantumPopup ||
         IntelPopup || MissionPopup || ObjectivesPopup || FlightOpsPopup || ContactsPopup || ReferencePopup || LiveOptionsPopup || CargoManifestPopup || MarketplacePopup || ProductionPopup || StationServicesPopup || ShipStorePopup || AgentsPopup || PlayersPopup || AwardsPopup || WalletPopup || GuildsPopup || MiningDronesPopup || SkillsPopup || HangarPopup || InsurancePopup || LoadoutsPopup || FittingPopup || ContractsPopup;
     if (!bHasPanels && !bFlightPanelInput) return;
 
@@ -2878,6 +2880,7 @@ void UMissionBriefingDlg::DisableMissionMenuInput()
     CloseFlightReference();
     CloseCargoManifest();
     CloseMarketplace();
+    CloseOrionSortieBoard();
     CloseProduction();
     CloseStationServices();
     CloseMiningDrones();
@@ -3276,6 +3279,7 @@ void UMissionBriefingDlg::ToggleMissionMenu()
     CloseStationServices();
     CloseMiningDrones();
     CloseShipStore();
+    CloseOrionSortieBoard();
     CloseAgents();
     ClosePlayers();
     CloseInsurance();
@@ -4664,7 +4668,7 @@ void UMissionBriefingDlg::ToggleAgents()
         return MissionPtr && MissionPtr->IsFreeFlight() &&
             (CanOpenMarketplace() || (Simulation && FStationServices::IsDocked() && CanOpenFlightPanel()));
     }));
-    AddFloatingPanel(AgentsPopup, AgentsWidget->TakeWidget(), TEXT("Agents"), 1,
+    AddFloatingPanel(AgentsPopup, AgentsWidget->TakeWidget(), bOrionOnly ? TEXT("Orion Assignments") : TEXT("Agents"), 1,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseAgents));
 }
 
@@ -4769,6 +4773,12 @@ void UMissionBriefingDlg::ToggleMissionPopup()
     ClearMissionRotationInput();
     if (MissionCameraRig) MissionCameraRig->LookX=MissionCameraRig->LookY=MissionCameraRig->RangeInput=0;
     UClass* PanelClass = LoadClass<UObjectivesDlg>(nullptr,
+    OpenAgentsPanel(false);
+}
+
+void UMissionBriefingDlg::OpenAgentsPanel(bool bOrionOnly)
+{
+    CloseAgents();
         TEXT("/Game/Screens/inGame/WBP_Objectives.WBP_Objectives_C"));
     MissionPanelWidget = CreateWidget<UObjectivesDlg>(PC, PanelClass ? PanelClass : UObjectivesDlg::StaticClass());
     if (!MissionPanelWidget) return;
@@ -4776,6 +4786,7 @@ void UMissionBriefingDlg::ToggleMissionPopup()
     MissionPanelWidget->OnPanelClosed = FSimpleDelegate::CreateWeakLambda(this, [this]() { CloseMissionPopup(); });
     MissionPanelWidget->OnExitMenuRequested = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleMissionMenu);
     MissionPanelWidget->SetVisibility(ESlateVisibility::Visible);
+    if (bOrionOnly) AgentsWidget->SetOrionOnly();
     AddFloatingPanel(MissionPopup, MissionPanelWidget->TakeWidget(), TEXT("Mission"), 5, FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseMissionPopup));
 }
 
@@ -4860,7 +4871,116 @@ void UMissionBriefingDlg::ToggleNavigationPopup()
     NavigationPanelWidget->OnPanelClosed=FSimpleDelegate::CreateWeakLambda(this,[this](){CloseNavigationPopup();});
     NavigationPanelWidget->OnExitMenuRequested = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleMissionMenu);
     NavigationPanelWidget->SetVisibility(ESlateVisibility::Visible);
-    AddFloatingPanel(NavigationPopup, NavigationPanelWidget->TakeWidget(), TEXT("Navigation"), 2, FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseNavigationPopup));
+    if (RegionView.IsSet()) NavigationPanelWidget->SetTerminalView(RegionView.GetValue());
+    const TCHAR* NavigationTitle = RegionView.IsSet()
+        ? (RegionView.GetValue() ? TEXT("Region View") : TEXT("System View"))
+        : TEXT("Navigation");
+    AddFloatingPanel(NavigationPopup, NavigationPanelWidget->TakeWidget(), NavigationTitle, 2,
+        FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseNavigationPopup), RegionView.IsSet());
+}
+
+bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen)
+{
+    Sim* Simulation = Sim::GetSim();
+    const Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    const Ship* Carrier = Player ? Player->GetCarrier() : nullptr;
+    if (!CanOpenFlightPanel() || !FlightPanelCanvas || !Player || !Player->GetDock() ||
+        Player->GetFlightPhase() >= EOPSMode::LOCKED || !Carrier ||
+        !Cast<AOrionShipActor>(Carrier->GetNativePresentation()))
+        return false;
+
+    switch (Screen)
+    {
+    case EOrionReadyRoomScreen::Loadout:
+        if (auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>())
+        {
+            const FGuid Hull = Players->GetPlayerInfo().AssignedHangarHull;
+            if (Hull.IsValid()) OpenHangarLoadout(Hull);
+        }
+        if (!LoadoutsPopup && !HangarPopup) ToggleHangar();
+        return LoadoutsPopup.IsValid() || HangarPopup.IsValid();
+    case EOrionReadyRoomScreen::Agents:
+        OpenAgentsPanel(true);
+        return AgentsPopup.IsValid();
+    case EOrionReadyRoomScreen::System:
+    case EOrionReadyRoomScreen::Region:
+        OpenNavigationPanel(Screen == EOrionReadyRoomScreen::Region);
+        return NavigationPopup.IsValid();
+    case EOrionReadyRoomScreen::Sorties:
+        OpenOrionSortieBoard();
+        return OrionSortiePopup.IsValid();
+    }
+    return false;
+}
+
+void UMissionBriefingDlg::OpenOrionSortieBoard()
+{
+    CloseOrionSortieBoard();
+    Sim* Simulation = Sim::GetSim();
+    const Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    if (!Player) return;
+
+    struct FSortieRow
+    {
+        FString Pilot;
+        int32 Kills;
+        int32 Sorties;
+    };
+
+    TArray<FSortieRow> Rows;
+    for (int32 Index = 0; Index < ShipStats::NumStats(); ++Index)
+    {
+        ShipStats* Stats = ShipStats::GetStats(Index);
+        if (!Stats || Stats->GetIFF() != Player->GetIFF())
+            continue;
+        const auto Class = static_cast<CLASSIFICATION>(Stats->GetShipClass());
+        if (!Stats->IsPlayer() && Class != CLASSIFICATION::FIGHTER && Class != CLASSIFICATION::LCA)
+            continue;
+        int32 Kills = 0;
+        int32 Sorties = 0;
+        for (int32 EventIndex = 0; EventIndex < Stats->GetEvents().size(); ++EventIndex)
+        {
+            const SimEvent* Event = Stats->GetEvents().at(EventIndex);
+            if (!Event) continue;
+            if (Event->GetEvent() == ESimEvent::LAUNCH) ++Sorties;
+            if (Event->GetEvent() == ESimEvent::GUNS_KILL || Event->GetEvent() == ESimEvent::MISSILE_KILL) ++Kills;
+        }
+        FString Name = UTF8_TO_TCHAR(Stats->GetName());
+        if (Stats->IsPlayer())
+            if (const auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>())
+                Name = Players->GetPlayerInfo().GetRankedDisplayName();
+        Rows.Add({MoveTemp(Name), Kills, Sorties});
+    }
+
+    Rows.Sort([](const FSortieRow& A, const FSortieRow& B)
+    {
+        if (A.Kills != B.Kills) return A.Kills > B.Kills;
+        if (A.Sorties != B.Sorties) return A.Sorties > B.Sorties;
+        return A.Pilot < B.Pilot;
+    });
+
+    const auto MakeRow = [](const FText& Name, const FText& Kills, const FText& Sorties)
+    {
+        return SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().FillWidth(2)[SNew(STextBlock).Text(Name)]
+            + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(Kills)]
+            + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(Sorties)];
+    };
+    auto Table = SNew(SVerticalBox);
+    Table->AddSlot().AutoHeight().Padding(8)[MakeRow(INVTEXT("Pilot / AI callsign"), INVTEXT("Kills"), INVTEXT("Sorties flown"))];
+    auto Body = SNew(SScrollBox);
+    for (const FSortieRow& Row : Rows)
+        Body->AddSlot().Padding(8, 4)[MakeRow(FText::FromString(Row.Pilot), FText::AsNumber(Row.Kills), FText::AsNumber(Row.Sorties))];
+    if (Rows.IsEmpty())
+        Body->AddSlot().Padding(8)[SNew(STextBlock).Text(INVTEXT("No pilot sortie records for the current mission."))];
+    Table->AddSlot().FillHeight(1)[Body];
+    AddFloatingPanel(OrionSortiePopup, Table, TEXT("Sortie Board - Current Mission"), 2,
+        FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseOrionSortieBoard), true);
+}
+
+void UMissionBriefingDlg::CloseOrionSortieBoard()
+{
+    RemoveFloatingPanel(OrionSortiePopup);
 }
 
 void UMissionBriefingDlg::CloseNavigationPopup()
@@ -4965,6 +5085,12 @@ namespace
 
     FVector2D ContactsPanelSize(const FVector2D Viewport)
     {
+    OpenNavigationPanel({});
+}
+
+void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
+{
+    CloseNavigationPopup();
         const double Scale = FMath::Clamp(FMath::Min(
             (Viewport.X - 2 * FlightPanelStyle::RightPanelInset) / ContactsDesignSize.X,
             (Viewport.Y * FlightPanelStyle::RightPanelBottom - FlightPanelStyle::RightPanelTop) /

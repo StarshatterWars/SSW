@@ -46,6 +46,7 @@ class AStarshatterWarsCharacter : public ACharacter
 
 public:
 	AStarshatterWarsCharacter();
+	void UseReadyRoomTerminal();
 	
 
 protected:

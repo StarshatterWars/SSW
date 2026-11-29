@@ -57,12 +57,15 @@ enum class EMissionBriefingMode : uint8
     WEP
 };
 
+enum class EOrionReadyRoomScreen : uint8;
+
 UCLASS()
 class STARSHATTERWARS_API UMissionBriefingDlg : public UBaseScreen
 {
     GENERATED_BODY()
 
 public:
+    bool OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen);
     bool HandleContactsRadioKey(const FKey& Key);
     void MoveContactsPanel(FVector2D PreviousCursor, FVector2D Cursor);
     UMissionBriefingDlg(const FObjectInitializer& ObjectInitializer);
@@ -223,6 +226,7 @@ protected:
     TSharedPtr<SWidget> AgentsPopup;
     UPROPERTY(Transient) TObjectPtr<class UAgentsDlg> AgentsWidget;
     void ToggleAgents();
+    void OpenAgentsPanel(bool bOrionOnly);
     void CloseAgents();
     TSharedPtr<SWidget> ContractsPopup;
     UPROPERTY(Transient) TObjectPtr<class UContractsDlg> ContractsWidget;
@@ -277,6 +281,10 @@ protected:
     UPROPERTY(Transient) TObjectPtr<UNavigationDlg> NavigationPanelWidget;
     TSharedPtr<SWidget> NavigationPopup;
     void ToggleNavigationPopup();
+    void OpenNavigationPanel(TOptional<bool> RegionView);
+    void OpenOrionSortieBoard();
+    void CloseOrionSortieBoard();
+    TSharedPtr<SWidget> OrionSortiePopup;
     void CloseNavigationPopup();
     void ToggleQuantumTravel();
     void CloseQuantumTravel();

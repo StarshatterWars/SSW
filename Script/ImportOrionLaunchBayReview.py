@@ -1160,14 +1160,22 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         fit_bulkhead_part(prefix + " pilot cubicle tablet", tablet, position(709, y, floor+18.99),
                           (.33, .25, .08), yaw)
 
-    for index, (label, y) in enumerate((("Loadout", -73), ("Orion Agents", -54),
-                                      ("System View", -30), ("Region View", 30),
-                                      ("Sortie Board", 54), ("Flight Footage", 73)), 1):
+    screen_type = unreal.OrionReadyRoomScreen
+    for label, y, action in (("Loadout", -73, screen_type.LOADOUT),
+                             ("Orion Agents", -54, screen_type.AGENTS),
+                             ("System View", -30, screen_type.SYSTEM),
+                             ("Region View", 30, screen_type.REGION),
+                             ("Sortie Board", 54, screen_type.SORTIES),
+                             ("Flight Footage", 73, None)):
         # Screen locations stay against the bulkhead and clear of the lower fighter routes.
         box(label + " display frame", 713.5, y, 19.5, (.25, 3.4, 1.95), collision=True)
-        if label in ("Loadout", "Orion Agents", "System View", "Region View", "Sortie Board"):
+        if action is not None:
             fit_bulkhead_part(prefix + label + " Orion pack console", console,
                               position(712.65, y, floor+18.55), (2.65, .75, 1.10), yaw)
+            terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
+                position(713.0, y, floor+19.5), unreal.Rotator(yaw=yaw))
+            terminal.set_actor_label(prefix + label + " interaction")
+            terminal.set_editor_property("screen", action)
         if label == "Flight Footage":
             source_path = DEST + "/FMS_OrionReadyRoomFootage"
             source = assets.load_asset(source_path) if assets.does_asset_exist(source_path) else None
@@ -1222,7 +1230,9 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     start.set_actor_location(position(711, 95, floor+1.15), False, True)
     start.set_actor_rotation(unreal.Rotator(yaw=yaw+180), True)
     start.set_actor_label("Manny - ready-room side of launch bulkhead")
-    assert len(lanes) == 4 and levels.save_current_level()
+    console_actions = {str(actor.get_editor_property("screen")) for actor in actors.get_all_level_actors()
+                       if isinstance(actor, unreal.OrionReadyRoomTerminal)}
+    assert len(lanes) == 4 and len(console_actions) == 5 and levels.save_current_level()
     unreal.log("ORION_READY_ROOM_REVIEW four fighter lifts, two workshops, six displays and one pilot lift")
 
 
