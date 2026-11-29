@@ -1,9 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "StarshatterWarsCharacter.h"
-#include "StarshatterInputBindings.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/LocalPlayer.h"
 #include "Camera/CameraComponent.h"
@@ -13,6 +13,7 @@
 #include "GameFramework/Controller.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "InputMappingContext.h"
 #include "InputActionValue.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
@@ -75,7 +76,12 @@ void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
-			Subsystem->AddMappingContext(StarshatterInputBindings::RuntimeContext(DefaultMappingContext,this), 0);
+			ActiveMappingContext = DefaultMappingContext;
+			if (!ActiveMappingContext)
+				ActiveMappingContext = LoadObject<UInputMappingContext>(nullptr,
+					TEXT("/Game/ThirdPerson/Input/IMC_Default.IMC_Default"));
+			if (ActiveMappingContext)
+				Subsystem->AddMappingContext(ActiveMappingContext, 1200);
 		}
 	}
 	
@@ -96,6 +102,20 @@ void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 	{
 		UE_LOG(LogTemplateCharacter, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
 	}
+}
+
+void AStarshatterWarsCharacter::RemoveGroundInputMapping()
+{
+	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+			if (ActiveMappingContext) Input->RemoveMappingContext(ActiveMappingContext);
+	ActiveMappingContext = nullptr;
+}
+
+void AStarshatterWarsCharacter::UnPossessed()
+{
+	RemoveGroundInputMapping();
+	Super::UnPossessed();
 }
 
 void AStarshatterWarsCharacter::Move(const FInputActionValue& Value)
@@ -140,13 +160,20 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
     if (!PC || !PC->IsLocalController())
         return;
 
-    FVector Eye;
-    FRotator View;
-    PC->GetPlayerViewPoint(Eye, View);
-    FHitResult Hit;
-    FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionTerminal), false, this);
-    if (GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye + View.Vector() * 650.0, ECC_Visibility, Query))
-        if (auto* Terminal = Cast<AOrionReadyRoomTerminal>(Hit.GetActor());
-            Terminal && FVector::DistSquared(GetActorLocation(), Hit.ImpactPoint) <= FMath::Square(300.0))
-            Terminal->Activate(*PC);
+    AOrionReadyRoomTerminal* Nearest = nullptr;
+    double BestDistance = TNumericLimits<double>::Max();
+    for (TActorIterator<AOrionReadyRoomTerminal> It(GetWorld()); It; ++It)
+    {
+        if (!It->IsInRange(*this))
+            continue;
+
+        const double Distance = FVector::DistSquared(GetActorLocation(), It->GetActorLocation());
+        if (Distance < BestDistance)
+        {
+            Nearest = *It;
+            BestDistance = Distance;
+        }
+    }
+    if (Nearest)
+        Nearest->Activate(*PC);
 }

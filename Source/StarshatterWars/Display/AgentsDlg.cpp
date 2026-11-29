@@ -222,6 +222,7 @@ void UAgentsDlg::RefreshBoard()
 
     const auto AddMission = [this, Catalog, Game](int32 Id, FText Status, bool bOffer, bool bHead)
     {
+        if (!IsMissionInScope(Id)) return;
         FText Expiry=INVTEXT("NO DEADLINE");
         if(bOffer)if(const auto* Offer=Game->GetTrainingAgent().FindOffer(PilotId(),SelectedAgent);Offer && Offer->ExpiresUtc>0)
             Expiry=FText::FromString(FDateTime::FromUnixTimestamp(Offer->ExpiresUtc).ToString(TEXT("%d %b %H:%M")));
@@ -237,7 +238,6 @@ void UAgentsDlg::RefreshBoard()
                     OpenDetails(Id, bOffer);
                     return FReply::Handled();
                 }))[SNew(STextBlock).Text(Title).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(12))]]
-        if (!IsMissionInScope(Id)) return;
             + SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)
             [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Mission briefing and objectives")))
                 .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Id,bOffer](){OpenDetails(Id,bOffer);return FReply::Handled();}))
@@ -303,6 +303,7 @@ void UAgentsDlg::RefreshBoard()
 
 bool UAgentsDlg::CanStartMission(int32 MissionId) const
 {
+    if (!IsMissionInScope(MissionId)) return false;
     if(MissionId==FreeFlightAssignment::Id)return FStationServices::IsDocked();
     if((MissionId==103 || MissionId==104) && PlayerCharacter::GetCurrentPlayer() && PlayerCharacter::GetCurrentPlayer()->GetEmpire()==EEMPIRE_NAME::Terellian)
         if(auto* S=Sim::GetSim()) if(S->GetMission() && S->GetMission()->IsFreeFlight()) return true;
@@ -318,7 +319,6 @@ bool UAgentsDlg::CanStartMission(int32 MissionId) const
 void UAgentsDlg::StartMission(int32 MissionId)
 {
     if (!CanStartMission(MissionId)) return;
-    if (!IsMissionInScope(MissionId)) return false;
     auto* Menu = GetMenuManager();
     auto* World = GetWorld();
     if (!Menu || !World) return;
@@ -348,6 +348,7 @@ void UAgentsDlg::StartMission(int32 MissionId)
 
 void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
 {
+    if (!IsMissionInScope(MissionId)) return;
     auto* Game = Cast<USSWGameInstance>(GetGameInstance());
     auto* Catalog = Game ? Game->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
     if (!Catalog || !DetailLayer) return;
@@ -363,7 +364,6 @@ void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
     FSimpleDelegate Accept;
     if (bOffer)
         Accept = FSimpleDelegate::CreateWeakLambda(this, [this, MissionId, Issuer = SelectedAgent]()
-    if (!IsMissionInScope(MissionId)) return;
         {
             auto* Instance = Cast<USSWGameInstance>(GetGameInstance());
             auto* Catalog = Instance ? Instance->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
@@ -459,27 +459,6 @@ void UAgentsDlg::CloseDetails()
     Details = nullptr;
 }
 
-void UAgentsDlg::RequestMission(bool bCampaign)
-{
-    auto* Game = Cast<USSWGameInstance>(GetGameInstance());
-    auto* Catalog = Game ? Game->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
-    if (!Catalog || !Catalog->CanContact(SelectedAgent)) return;
-    auto Eligible = Catalog->GetEligibleMissions(SelectedAgent);
-    Eligible.RemoveAll([bCampaign](int32 Id){return (Id >= AgentMissionRules::CampaignBase) != bCampaign;});
-    int32 OfferId=INDEX_NONE;
-    Feedback=INVTEXT("No assignments are available for this agent and rank.");
-    const bool Saved=CommitAgentCommand(Game,[&]()
-    {
-        if(!bCampaign)
-        {
-            FText Why;Catalog->PrepareIndependentOffer(SelectedAgent,Why);Eligible=Catalog->GetEligibleMissions(SelectedAgent);
-            const bool HasDynamic=Eligible.ContainsByPredicate([](int32 Id){return DynamicMissionAI::IsDynamic(Id);});
-            Eligible.RemoveAll([HasDynamic](int32 Id){return Id>=AgentMissionRules::CampaignBase || (HasDynamic && !DynamicMissionAI::IsDynamic(Id));});
-            if(Eligible.IsEmpty() && !Why.IsEmpty())Feedback=Why;
-        }
-        const auto* Offer=Game->GetTrainingAgent().Request(PilotId(),Eligible,SelectedAgent,true,RegionalHistory(Game));
-        if (Offer) OfferId=Offer->MissionId;
-        return Offer!=nullptr;
 bool UAgentsDlg::IsMissionInScope(int32 Id) const
 {
     if (!bOrionOnly)
@@ -509,6 +488,28 @@ bool UAgentsDlg::IsMissionInScope(int32 Id) const
     return Element->GetCarrier().length() ? IsOrion(Element->GetCarrier()) : IsOrion(Element->GetName());
 }
 
+void UAgentsDlg::RequestMission(bool bCampaign)
+{
+    auto* Game = Cast<USSWGameInstance>(GetGameInstance());
+    auto* Catalog = Game ? Game->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
+    if (!Catalog || !Catalog->CanContact(SelectedAgent)) return;
+    auto Eligible = Catalog->GetEligibleMissions(SelectedAgent);
+    Eligible.RemoveAll([bCampaign](int32 Id){return (Id >= AgentMissionRules::CampaignBase) != bCampaign;});
+    int32 OfferId=INDEX_NONE;
+    Feedback=INVTEXT("No assignments are available for this agent and rank.");
+    const bool Saved=CommitAgentCommand(Game,[&]()
+    {
+        if(!bCampaign)
+        {
+            FText Why;Catalog->PrepareIndependentOffer(SelectedAgent,Why);Eligible=Catalog->GetEligibleMissions(SelectedAgent);
+            const bool HasDynamic=Eligible.ContainsByPredicate([](int32 Id){return DynamicMissionAI::IsDynamic(Id);});
+            Eligible.RemoveAll([HasDynamic](int32 Id){return Id>=AgentMissionRules::CampaignBase || (HasDynamic && !DynamicMissionAI::IsDynamic(Id));});
+            if(Eligible.IsEmpty() && !Why.IsEmpty())Feedback=Why;
+        }
+        Eligible.RemoveAll([this](int32 Id) { return !IsMissionInScope(Id); });
+        const auto* Offer=Game->GetTrainingAgent().Request(PilotId(),Eligible,SelectedAgent,true,RegionalHistory(Game));
+        if (Offer) OfferId=Offer->MissionId;
+        return Offer!=nullptr;
     },Feedback);
     if (Saved) Feedback=FText::GetEmpty();
     RefreshBoard();
@@ -527,7 +528,6 @@ void UAgentsDlg::NativeConstruct()
 void UAgentsDlg::SelectDirectoryAgent()
 {
     Feedback = FText::GetEmpty();
-        Eligible.RemoveAll([this](int32 Id) { return !IsMissionInScope(Id); });
     CloseDetails();
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance()); Game && !bOrionOnly && SelectedAgent == TEXT("JanekFlightTraining"))
         if (auto* Catalog = Game->GetSubsystem<UAgentCatalogSubsystem>())

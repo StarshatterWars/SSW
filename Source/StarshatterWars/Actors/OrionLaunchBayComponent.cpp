@@ -6,6 +6,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "FlightDeckShield.h"
+#include "Ship.h"
+#include "ShipActor.h"
+#include "Sim.h"
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 
@@ -35,7 +38,10 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         auto* Part = NewObject<UInstancedStaticMeshComponent>(GetOwner());
         Part->SetupAttachment(this);
         Part->SetMobility(EComponentMobility::Movable);
-        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetCollisionEnabled(Group.bWalkCollision ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+        Part->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Part->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        Part->SetVisibility(!Group.bHidden);
         Part->SetCanEverAffectNavigation(false);
         Part->SetStaticMesh(Group.Mesh);
         for (int32 Slot = 0; Slot < Group.Materials.Num(); ++Slot)
@@ -129,6 +135,23 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
     }
 
+    ActiveLayout = Layout;
+    for (const FOrionTerminalPlacement& Placement : Layout->Terminals)
+    {
+        FActorSpawnParameters Params;
+        Params.Owner = GetOwner();
+        auto* Terminal = GetWorld()->SpawnActor<AOrionReadyRoomTerminal>(Params);
+        if (!Terminal)
+            continue;
+        Terminal->Screen = Placement.Screen;
+        Terminal->AttachToComponent(this, FAttachmentTransformRules::KeepRelativeTransform);
+        Terminal->SetActorRelativeTransform(Placement.Transform);
+        Terminals.Add(Terminal);
+    }
+
+    if (!Terminals.IsEmpty())
+        GetWorld()->GetTimerManager().SetTimer(TerminalTimer, this, &UOrionLaunchBayComponent::RefreshTerminalDisplays, 1.f, true);
+
     SourceHull.SetVisibility(false);
     bInstalled = true;
     if (!ChaseRows.IsEmpty())
@@ -138,6 +161,45 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     }
     UE_LOG(LogTemp, Display, TEXT("[OrionLaunchBay] Loaded %d presentation groups and %d chase rows"),
         Layout->MeshGroups.Num(), ChaseRows.Num());
+    return true;
+}
+
+void UOrionLaunchBayComponent::RefreshTerminalDisplays()
+{
+    Sim* Simulation = Sim::GetSim();
+    Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
+    if (!Carrier || Carrier->GetNativePresentation() != GetOwner() || Pilot->GetFlightPhase() >= EOPSMode::LOCKED)
+        Pilot = nullptr;
+    for (AOrionReadyRoomTerminal* Terminal : Terminals)
+        if (IsValid(Terminal))
+            Terminal->UpdateLiveDisplay(Pilot);
+}
+
+bool UOrionLaunchBayComponent::ResolveReadyRoomSpawn(FTransform& Spawn) const
+{
+    if (!ActiveLayout || Terminals.IsEmpty() || GetComponentScale().GetAbsMax() < .9)
+        return false;
+    Spawn = ActiveLayout->ReadyRoomSpawn * GetComponentTransform();
+    return true;
+}
+
+bool UOrionLaunchBayComponent::ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const
+{
+    if (!ActiveLayout || ActiveLayout->FighterLiftPositions.Num() != 4)
+        return false;
+
+    const FVector LocalDeck = GetComponentTransform().InverseTransformPosition(DeckPosition);
+    double Best = TNumericLimits<double>::Max();
+    for (const FVector& Position : ActiveLayout->FighterLiftPositions)
+    {
+        const double Distance = FMath::Abs(Position.Y - LocalDeck.Y);
+        if (Distance < Best)
+        {
+            Best = Distance;
+            Lift = GetComponentTransform().TransformPosition(Position);
+        }
+    }
     return true;
 }
 
@@ -232,5 +294,9 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     for (AFlightDeckShield* Shield : LaunchShields)
         if (IsValid(Shield))
             Shield->Destroy();
+    GetWorld()->GetTimerManager().ClearTimer(TerminalTimer);
+    for (AOrionReadyRoomTerminal* Terminal : Terminals)
+        if (IsValid(Terminal))
+            Terminal->Destroy();
     Super::EndPlay(Reason);
 }

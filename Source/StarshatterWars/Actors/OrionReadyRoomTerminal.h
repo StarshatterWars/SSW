@@ -4,6 +4,14 @@
 #include "GameFramework/Actor.h"
 #include "OrionReadyRoomTerminal.generated.h"
 
+class UBoxComponent;
+class UWidgetComponent;
+class Ship;
+class UPrimitiveComponent;
+class ULocalPlayer;
+class SWidget;
+class STextBlock;
+
 UENUM(BlueprintType)
 enum class EOrionReadyRoomScreen : uint8
 {
@@ -21,8 +29,34 @@ class STARSHATTERWARS_API AOrionReadyRoomTerminal : public AActor
 
 public:
     AOrionReadyRoomTerminal();
-    bool Activate(APlayerController& Player) const;
+    bool Activate(APlayerController& Player);
+    void UpdateLiveDisplay(Ship* Pilot);
+    bool IsInRange(const APawn& Pawn) const;
 
     UPROPERTY(EditAnywhere, Category = "Terminal")
     EOrionReadyRoomScreen Screen = EOrionReadyRoomScreen::Loadout;
+
+protected:
+    void EndPlay(const EEndPlayReason::Type Reason) override;
+
+private:
+    void ClearPrompt();
+
+    UPROPERTY(VisibleAnywhere, Category = "Terminal")
+    TObjectPtr<UBoxComponent> InteractionZone;
+
+    UPROPERTY(VisibleAnywhere, Category = "Terminal")
+    TObjectPtr<UWidgetComponent> Display;
+
+    TSharedPtr<STextBlock> DisplayData;
+    TSharedPtr<SWidget> Prompt;
+    TSharedPtr<STextBlock> PromptText;
+    TWeakObjectPtr<ULocalPlayer> PromptPlayer;
+
+    UFUNCTION()
+    void HidePrompt(UPrimitiveComponent* Zone, AActor* Other, UPrimitiveComponent* OtherComponent, int32 BodyIndex);
+
+    UFUNCTION()
+    void ShowPrompt(UPrimitiveComponent* Zone, AActor* Other, UPrimitiveComponent* OtherComponent,
+                    int32 BodyIndex, bool bFromSweep, const FHitResult& Hit);
 };

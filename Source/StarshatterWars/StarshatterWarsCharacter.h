@@ -32,6 +32,9 @@ class AStarshatterWarsCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputMappingContext* DefaultMappingContext;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UInputMappingContext> ActiveMappingContext;
+
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* JumpAction;
@@ -46,6 +49,7 @@ class AStarshatterWarsCharacter : public ACharacter
 
 public:
 	AStarshatterWarsCharacter();
+	void RemoveGroundInputMapping();
 	void UseReadyRoomTerminal();
 	
 
@@ -61,6 +65,7 @@ protected:
 protected:
 	// APawn interface
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void UnPossessed() override;
 	
 	// To add mapping context
 	virtual void BeginPlay();

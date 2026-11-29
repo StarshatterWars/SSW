@@ -77,6 +77,10 @@
 #include "NavigationPopup.h"
 #include "NavigationDlg.h"
 #include "MissionCameraRig.h"
+#include "OrionShipActor.h"
+#include "../StarshatterWarsCharacter.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "HangarDlg.h"
 #include "ShipSkinDlg.h"
 #include "SkillsDlg.h"
@@ -105,12 +109,12 @@
 #include "Sim.h"
 #include "TimerSubsystem.h"
 #include "SimEvent.h"
+#include "OrionReadyRoomTerminal.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "FlightTacticalReferenceDlg.h"
 #include "CmdIntelDlg.h"
 #include "StarshatterAssetRegistrySubsystem.h"
 #include "LiveOptionsDlg.h"
-#include "OrionReadyRoomTerminal.h"
-#include "Widgets/Layout/SScrollBox.h"
 #include "CargoManifestDlg.h"
 #include "MarketplaceDlg.h"
 #include "ProductionDlg.h"
@@ -1558,6 +1562,7 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
 {
     if (bClosingMissionPreview) return;
     TGuardValue<bool> ClosingGuard(bClosingMissionPreview, true);
+    CloseOrionReadyingRoom();
     // Close callbacks/input before their Ship* and MissionEvent* sources die.
     ClearTravelPresentation();
     DisableMissionMenuInput();
@@ -1841,7 +1846,9 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
     if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid())
         UpdateMissionTargetCamera();
 
-    const bool bReady = PC && PC->PlayerCameraManager &&
+    const bool bReadyingViewReady = PC && PC->PlayerCameraManager && OrionReadyingPawn.IsValid() &&
+        PC->GetPawn() == OrionReadyingPawn.Get() && PC->GetViewTarget() == OrionReadyingPawn.Get();
+    const bool bFlightViewReady = PC && PC->PlayerCameraManager &&
         PC->GetViewTarget() == MissionPreviewCamera.Get() &&
         PC->PlayerCameraManager->GetCameraLocation().Equals(
             MissionPreviewCamera->GetActorLocation(), 1.0f) &&
@@ -1849,6 +1856,7 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
             MissionPreviewCamera->GetActorRotation(), 0.1f) &&
         FMath::IsNearlyEqual(PC->PlayerCameraManager->GetFOVAngle(),
             MissionPreviewCamera->GetCameraComponent()->FieldOfView, 0.1f);
+    const bool bReady = bReadyingViewReady || bFlightViewReady;
     MissionCameraReadyChecks = bReady ? MissionCameraReadyChecks + 1 : 0;
     // Allow 1.5 seconds of stable camera time for the fully rendered scene to settle.
     // Measure elapsed time, since timer callbacks can catch up within one frame.
@@ -1860,7 +1868,7 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
     const double Now = World->GetRealTimeSeconds();
     if (MissionCameraStableSince < 0.0) MissionCameraStableSince = Now;
     if (MissionCameraReadyChecks < 2 || Now - MissionCameraStableSince < 1.5) return;
-    if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid())
+    if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid() && !bReadyingViewReady)
     {
         // A missing presentation actor must not leave the loading cover up forever.
         if (Now - MissionCameraStableSince < 5.0) return;
@@ -2871,6 +2879,7 @@ void UMissionBriefingDlg::DisableMissionMenuInput()
     CloseQuantumTravel();
     QuantumMenuAction = nullptr;
     CloseNavigationPopup();
+    CloseOrionSortieBoard();
     NavMapAction=nullptr;
     CloseFlightOpsPopup();
     CloseIntelPopup();
@@ -2880,7 +2889,6 @@ void UMissionBriefingDlg::DisableMissionMenuInput()
     CloseFlightReference();
     CloseCargoManifest();
     CloseMarketplace();
-    CloseOrionSortieBoard();
     CloseProduction();
     CloseStationServices();
     CloseMiningDrones();
@@ -3270,6 +3278,7 @@ void UMissionBriefingDlg::OnTargetZoom(const FInputActionValue& Value)
 
 void UMissionBriefingDlg::ToggleMissionMenu()
 {
+    CloseOrionSortieBoard();
     CloseIntelPopup();
     CloseMissionPopup();
     CloseFlightReference();
@@ -3279,7 +3288,6 @@ void UMissionBriefingDlg::ToggleMissionMenu()
     CloseStationServices();
     CloseMiningDrones();
     CloseShipStore();
-    CloseOrionSortieBoard();
     CloseAgents();
     ClosePlayers();
     CloseInsurance();
@@ -3959,6 +3967,94 @@ void UMissionBriefingDlg::ToggleMissionCameraView()
     OnMissionCameraCommand(FInputActionValue(true), 7);
 }
 
+bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& Player)
+{
+    Ship* Carrier = Player.GetCarrier();
+    const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
+    FTransform Mezzanine;
+    const FlightDeck* LaunchDeck = Player.GetDock();
+    if (!MissionPtr || !MissionPtr->IsFreeFlight() || !LaunchDeck || !LaunchDeck->IsLaunchDeck() ||
+        Player.GetFlightPhase() >= EOPSMode::LOCKED || !Orion || !Orion->ResolveReadyRoomSpawn(Mezzanine))
+    {
+        CloseOrionReadyingRoom();
+        return false;
+    }
+
+    if (OrionReadyingPawn.IsValid())
+        return PC.GetPawn() == OrionReadyingPawn.Get();
+
+    static const TSoftClassPtr<AStarshatterWarsCharacter> CharacterAsset(
+        FSoftObjectPath(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C")));
+    UClass* CharacterClass = CharacterAsset.LoadSynchronous();
+    const auto* Defaults = CharacterClass ? CharacterClass->GetDefaultObject<AStarshatterWarsCharacter>() : nullptr;
+    if (!Defaults)
+        return false;
+
+    const FVector SpawnLocation = Mezzanine.GetLocation();
+    const FRotator SpawnRotation = Mezzanine.Rotator();
+    FActorSpawnParameters Spawn;
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+    auto* Character = GetWorld()->SpawnActor<AStarshatterWarsCharacter>(CharacterClass, SpawnLocation, SpawnRotation, Spawn);
+    if (!Character)
+        return false;
+
+    PreviousReadyingPawn = PC.GetPawn();
+    OrionReadyingPawn = Character;
+    PC.Possess(Character);
+    if (PC.GetPawn() != Character)
+    {
+        CloseOrionReadyingRoom();
+        return false;
+    }
+
+    PC.SetControlRotation(SpawnRotation);
+    PC.SetViewTarget(Character);
+    if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC.GetLocalPlayer()))
+    {
+        if (bAddedMissionMenuContext && MissionMenuContext) Input->RemoveMappingContext(MissionMenuContext.Get());
+        if (bAddedFighterInputContext && FighterInputContext) Input->RemoveMappingContext(FighterInputContext.Get());
+        bSuspendedReadyingFlightInput = true;
+    }
+    auto* GroundCamera = Character->GetFollowCamera();
+    GroundCamera->PostProcessSettings.bOverride_AutoExposureBias = true;
+    GroundCamera->PostProcessSettings.AutoExposureBias = -3.0f;
+    GroundCamera->PostProcessBlendWeight = 1.0f;
+    if (MissionCameraRig) MissionCameraRig->RestoreVisibility(&PC);
+    ClearMissionRotationInput();
+    FInputModeGameAndUI Input;
+    Input.SetHideCursorDuringCapture(false);
+    PC.SetInputMode(Input);
+    PC.bShowMouseCursor = true;
+    return true;
+}
+
+void UMissionBriefingDlg::CloseOrionReadyingRoom()
+{
+    APawn* Character = OrionReadyingPawn.Get();
+    OrionReadyingPawn.Reset();
+    if (IsValid(Character))
+    {
+        if (APlayerController* PC = GetOwningPlayer(); PC && PC->GetPawn() == Character)
+        {
+            PC->UnPossess();
+            if (APawn* Previous = PreviousReadyingPawn.Get()) PC->Possess(Previous);
+        }
+        Character->Destroy();
+        if (MissionCameraRig) MissionCameraRig->SetMode(FMissionCameraRig::Chase);
+    }
+    PreviousReadyingPawn.Reset();
+    if (bSuspendedReadyingFlightInput)
+    {
+        bSuspendedReadyingFlightInput = false;
+        if (APlayerController* PC = GetOwningPlayer())
+            if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+            {
+                if (bAddedMissionMenuContext && MissionMenuContext) Input->AddMappingContext(MissionMenuContext.Get(), 1000);
+                if (bAddedFighterInputContext && FighterInputContext) Input->AddMappingContext(FighterInputContext.Get(), 1000);
+            }
+    }
+}
+
 void UMissionBriefingDlg::UpdateMissionTargetCamera()
 {
     if (bLiveMissionStarted && MissionPtr && MissionPtr->IsTestFlight() && !bTestAgentIntroduced &&
@@ -3981,9 +4077,11 @@ void UMissionBriefingDlg::UpdateMissionTargetCamera()
     Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
     if (!Player || !Region || !Region->GetShips().contains(Player) || Player->IsDead())
     {
+        CloseOrionReadyingRoom();
         if (MissionCameraRig) MissionCameraRig->RestoreVisibility(PC);
         return;
     }
+    if (UpdateOrionReadyingRoom(*PC, *Player)) return;
     SyncMissionNavigationTarget();
     AShipActor* Visual = Cast<AShipActor>(MissionPlayerCameraActor.Get());
     const double Now = World->GetTimeSeconds();
@@ -4655,6 +4753,12 @@ void UMissionBriefingDlg::CloseFitting()
 void UMissionBriefingDlg::ToggleAgents()
 {
     if (AgentsPopup) { CloseAgents(); return; }
+    OpenAgentsPanel(false);
+}
+
+void UMissionBriefingDlg::OpenAgentsPanel(bool bOrionOnly)
+{
+    CloseAgents();
     if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
 
     ClearMissionRotationInput();
@@ -4662,6 +4766,7 @@ void UMissionBriefingDlg::ToggleAgents()
         ResolveFlightPopupClass<UAgentsDlg>(GetGameInstance(), TEXT("UI.AgentsPopupClass")));
     if (!AgentsWidget) return;
     AgentsWidget->SetMenuManager(manager);
+    if (bOrionOnly) AgentsWidget->SetOrionOnly();
     AgentsWidget->SetCanLaunch(TDelegate<bool()>::CreateWeakLambda(this, [this]()
     {
         const Sim* Simulation = Sim::GetSim();
@@ -4773,12 +4878,6 @@ void UMissionBriefingDlg::ToggleMissionPopup()
     ClearMissionRotationInput();
     if (MissionCameraRig) MissionCameraRig->LookX=MissionCameraRig->LookY=MissionCameraRig->RangeInput=0;
     UClass* PanelClass = LoadClass<UObjectivesDlg>(nullptr,
-    OpenAgentsPanel(false);
-}
-
-void UMissionBriefingDlg::OpenAgentsPanel(bool bOrionOnly)
-{
-    CloseAgents();
         TEXT("/Game/Screens/inGame/WBP_Objectives.WBP_Objectives_C"));
     MissionPanelWidget = CreateWidget<UObjectivesDlg>(PC, PanelClass ? PanelClass : UObjectivesDlg::StaticClass());
     if (!MissionPanelWidget) return;
@@ -4786,7 +4885,6 @@ void UMissionBriefingDlg::OpenAgentsPanel(bool bOrionOnly)
     MissionPanelWidget->OnPanelClosed = FSimpleDelegate::CreateWeakLambda(this, [this]() { CloseMissionPopup(); });
     MissionPanelWidget->OnExitMenuRequested = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleMissionMenu);
     MissionPanelWidget->SetVisibility(ESlateVisibility::Visible);
-    if (bOrionOnly) AgentsWidget->SetOrionOnly();
     AddFloatingPanel(MissionPopup, MissionPanelWidget->TakeWidget(), TEXT("Mission"), 5, FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseMissionPopup));
 }
 
@@ -4858,6 +4956,12 @@ void UMissionBriefingDlg::CloseFlightOpsPopup()
 void UMissionBriefingDlg::ToggleNavigationPopup()
 {
     if (NavigationPopup) { CloseNavigationPopup(); return; }
+    OpenNavigationPanel({});
+}
+
+void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
+{
+    CloseNavigationPopup();
     if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
     APlayerController* PC=GetOwningPlayer();
     if (!PC) return;
@@ -5085,12 +5189,6 @@ namespace
 
     FVector2D ContactsPanelSize(const FVector2D Viewport)
     {
-    OpenNavigationPanel({});
-}
-
-void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
-{
-    CloseNavigationPopup();
         const double Scale = FMath::Clamp(FMath::Min(
             (Viewport.X - 2 * FlightPanelStyle::RightPanelInset) / ContactsDesignSize.X,
             (Viewport.Y * FlightPanelStyle::RightPanelBottom - FlightPanelStyle::RightPanelTop) /

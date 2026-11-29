@@ -59,6 +59,8 @@ public:
 
     FVector FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye,
         bool bOverheadTaxi = false) const;
+    bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
+    bool ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const;
     UStaticMeshComponent* GetReadyingRoomWalkDeck() const { return ReadyingRearDeck; }
     bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
     void PlayLaunchBayKlaxon();

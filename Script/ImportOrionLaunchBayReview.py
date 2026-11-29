@@ -1126,7 +1126,6 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     shelf = asset(kit + "SM_Shelves_B")
     tablet = asset(kit + "SM_TabletComputer")
     partition = asset("/Game/OrionMarsOperations/Meshes/InnerOfficeWalls/SM_InterWall_Side_Full_Solid")
-    console = asset("/Game/OrionMarsOperations/Meshes/ControlDesk/SM_ControlDeskStriaght")
     glass = asset("/Game/ThirdPerson/OrionRecoveryLighting/M_OrionBoothTintedGlass")
     lens = asset("/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingWhiteLens")
     screen = asset("/Game/ThirdPerson/OrionRecoveryGuidance/M_RecoveryGuidancePulse")
@@ -1412,8 +1411,6 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
         box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 1.95), collision=True)
         if action is not None:
-            fit_bulkhead_part(prefix + label + " Orion pack console", console,
-                              position(712.95, y, floor+18.55), (2.65, .75, 1.10), yaw)
             terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
                 position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))
             terminal.set_actor_label(prefix + label + " interaction")

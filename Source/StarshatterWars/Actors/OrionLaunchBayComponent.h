@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
 #include "Engine/DataAsset.h"
+#include "OrionReadyRoomTerminal.h"
 #include "OrionLaunchBayComponent.generated.h"
 
 class AFlightDeckShield;
@@ -31,6 +32,12 @@ struct FOrionLaunchMeshGroup
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     bool bAlertLens = false;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    bool bWalkCollision = false;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    bool bHidden = false;
 };
 
 USTRUCT(BlueprintType)
@@ -66,6 +73,18 @@ struct FOrionLaunchDecal
     TObjectPtr<UMaterialInterface> Material;
 };
 
+USTRUCT(BlueprintType)
+struct FOrionTerminalPlacement
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    FTransform Transform;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    EOrionReadyRoomScreen Screen = EOrionReadyRoomScreen::Loadout;
+};
+
 UCLASS(BlueprintType)
 class STARSHATTERWARS_API UOrionLaunchBayLayout : public UDataAsset
 {
@@ -83,6 +102,15 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FTransform> ShieldOpenings;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    TArray<FOrionTerminalPlacement> Terminals;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    FTransform ReadyRoomSpawn;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    TArray<FVector> FighterLiftPositions;
 };
 
 UCLASS(ClassGroup = (Carrier), Blueprintable, meta = (BlueprintSpawnableComponent))
@@ -92,6 +120,8 @@ class STARSHATTERWARS_API UOrionLaunchBayComponent : public USceneComponent
 
 public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
+    bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
+    bool ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const;
     void SetLaunchAlert(bool bActive);
     void RefreshLightScale();
     uint8 GetPoweredDeflector(const FVector& FighterPosition) const;
@@ -103,6 +133,7 @@ protected:
 
 private:
     void AdvanceChase();
+    void RefreshTerminalDisplays();
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UInstancedStaticMeshComponent>> AlertLenses;
@@ -137,8 +168,15 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<USceneComponent>> BlastDeflectors;
 
+    UPROPERTY(Transient)
+    TObjectPtr<const UOrionLaunchBayLayout> ActiveLayout;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AOrionReadyRoomTerminal>> Terminals;
+
     FVector2D ShieldExtent = FVector2D::ZeroVector;
     FTimerHandle ChaseTimer;
+    FTimerHandle TerminalTimer;
     int32 ActiveRow = INDEX_NONE;
     bool bAlert = false;
     bool bInstalled = false;

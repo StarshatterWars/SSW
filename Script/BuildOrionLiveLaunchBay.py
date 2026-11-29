@@ -2,7 +2,7 @@
 from collections import defaultdict
 import unreal
 
-LEVEL = "/Game/ThirdPerson/Maps/OrionLaunchBayMakeoverReview"
+LEVEL = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
 DEST = "/Game/Models/Orion/LaunchBay"
 NAME = "DA_OrionLaunchBay"
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
@@ -22,12 +22,12 @@ def editor_hidden(actor):
 groups = defaultdict(list)
 materials_seen = set()
 
-def add(component, transforms, chase=-1, alert=False):
+def add(component, transforms, chase=-1, alert=False, walk=False, hidden=False):
     mesh = component.get_editor_property("static_mesh")
     if not mesh:
         return
     materials = tuple(component.get_material(i) for i in range(len(mesh.get_editor_property("static_materials"))))
-    key = (mesh.get_path_name(), tuple(m.get_path_name() if m else "" for m in materials), chase, alert)
+    key = (mesh.get_path_name(), tuple(m.get_path_name() if m else "" for m in materials), chase, alert, walk, hidden)
     groups[key].extend(transforms)
     materials_seen.update(material for material in key[1] if material)
 
@@ -35,17 +35,36 @@ lights = []
 decals = []
 shield_openings = []
 floor_count = 0
+terminal_placements = []
+fighter_lifts = []
+player_start = None
 for actor in scene:
-    if editor_hidden(actor):
-        continue
+    hidden = editor_hidden(actor)
     label = actor.get_actor_label()
+    if isinstance(actor, unreal.OrionReadyRoomTerminal):
+        terminal = unreal.OrionTerminalPlacement()
+        terminal.set_editor_property("transform", actor.get_actor_transform())
+        terminal.set_editor_property("screen", actor.get_editor_property("screen"))
+        terminal_placements.append(terminal)
+        continue
+    if isinstance(actor, unreal.PlayerStart):
+        player_start = actor.get_actor_transform()
+        continue
+    if label.startswith("Launch bulkhead / flight elevator ") and label.endswith(" platform"):
+        fighter_lifts.append(actor.get_actor_location())
+    if hidden and not isinstance(actor, unreal.StaticMeshActor):
+        continue
     if isinstance(actor, unreal.OrionLaunchFloorPanels):
         component = actor.get_editor_property("panels")
         floor_count = component.get_instance_count()
         add(component, [component.get_instance_transform(i, True) for i in range(floor_count)])
     elif isinstance(actor, unreal.StaticMeshActor):
-        add(actor.get_component_by_class(unreal.StaticMeshComponent), [actor.get_actor_transform()],
-            markers.get(actor.get_path_name(), -1), actor.get_path_name() in lenses)
+        component = actor.get_component_by_class(unreal.StaticMeshComponent)
+        walk = (actor.get_actor_enable_collision() and
+                component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION)
+        if not hidden or walk:
+            add(component, [actor.get_actor_transform()], markers.get(actor.get_path_name(), -1),
+                actor.get_path_name() in lenses, walk, hidden)
     elif isinstance(actor, unreal.FlightDeckShield):
         shield_openings.append(actor.get_actor_transform())
     elif isinstance(actor, unreal.PointLight):
@@ -96,13 +115,15 @@ for path in sorted(base_materials):
         unreal.MaterialEditingLibrary.recompile_material(material)
         assert assets.save_loaded_asset(material)
 entries = []
-for (mesh, materials, row, alert), transforms in sorted(groups.items()):
+for (mesh, materials, row, alert, walk, hidden), transforms in sorted(groups.items()):
     group = unreal.OrionLaunchMeshGroup()
     group.set_editor_property("mesh", assets.load_asset(mesh))
     group.set_editor_property("materials", [assets.load_asset(path) if path else None for path in materials])
     group.set_editor_property("transforms", transforms)
     group.set_editor_property("chase_row", row)
     group.set_editor_property("alert_lens", alert)
+    group.set_editor_property("walk_collision", walk)
+    group.set_editor_property("hidden", hidden)
     entries.append(group)
 path = DEST+"/"+NAME
 if assets.does_asset_exist(path):
@@ -113,9 +134,13 @@ else:
     layout = unreal.AssetToolsHelpers.get_asset_tools().create_asset(NAME, DEST, unreal.OrionLaunchBayLayout, factory)
 assert layout
 assert lights and decals and len(shield_openings) == 2
+assert len(terminal_placements) == 5 and len(fighter_lifts) == 4 and player_start
 layout.set_editor_property("mesh_groups", entries)
 layout.set_editor_property("lights", lights)
 layout.set_editor_property("decals", decals)
 layout.set_editor_property("shield_openings", shield_openings)
+layout.set_editor_property("terminals", terminal_placements)
+layout.set_editor_property("fighter_lift_positions", fighter_lifts)
+layout.set_editor_property("ready_room_spawn", player_start)
 assert assets.save_loaded_asset(layout)
 unreal.log(f"ORION_LIVE_LAYOUT_READY {len(entries)} groups, {sum(map(len,groups.values()))} transforms, {floor_count} floor panels")

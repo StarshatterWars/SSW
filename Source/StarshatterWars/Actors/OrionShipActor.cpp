@@ -460,6 +460,16 @@ bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVec
     return true;
 }
 
+bool AOrionShipActor::ResolveReadyRoomSpawn(FTransform& Spawn) const
+{
+    return LaunchBayPresentation->ResolveReadyRoomSpawn(Spawn);
+}
+
+bool AOrionShipActor::ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const
+{
+    return LaunchBayPresentation->ResolveFighterLift(DeckPosition, Lift);
+}
+
 void AOrionShipActor::CreateReadyingRoom()
 {
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));

@@ -1,5 +1,8 @@
 
 #include "SSWRuntimeSubsystem.h"
+#include "OrionShipActor.h"
+#include "FlightDeck.h"
+#include "Mission.h"
 #include "RuntimeShipVisualLifetime.h"
 #include "AgentCatalogSubsystem.h"
 #include "SurfaceFlightRoute.h"
@@ -1694,9 +1697,19 @@ bool USSWRuntimeSubsystem::GetCarrierVisualPoint(const Ship* Carrier, const FVec
 
 FVector USSWRuntimeSubsystem::GetVisualSpawnLocationForRuntimeShip(Ship* RuntimeShip) const
 {
-    // Ship positions already use simulation handedness. No extra deck interpolation,
-    // radius-dependent displacement, random depth or collision-based visual offsets.
-    return GetRegionVisualLocationForRuntimeShip(RuntimeShip);
+    const FVector DeckPosition = GetRegionVisualLocationForRuntimeShip(RuntimeShip);
+    if (RuntimeShip && SimInstance && RuntimeShip == SimInstance->GetPlayerShip() &&
+        SimInstance->GetMission() && SimInstance->GetMission()->IsFreeFlight() &&
+        RuntimeShip->GetFlightPhase() < EOPSMode::LOCKED && RuntimeShip->GetDock() &&
+        RuntimeShip->GetDock()->IsLaunchDeck() && RuntimeShip->GetCarrier() &&
+        RuntimeShip->GetClassification() == CLASSIFICATION::FIGHTER)
+    {
+        const auto* Orion = Cast<AOrionShipActor>(RuntimeShip->GetCarrier()->GetNativePresentation());
+        FVector Lift;
+        if (Orion && Orion->ResolveFighterLift(DeckPosition, Lift))
+            return FVector(Lift.X, Lift.Y, DeckPosition.Z);
+    }
+    return DeckPosition;
 }
 
 void USSWRuntimeSubsystem::ClearProjectileVisuals()

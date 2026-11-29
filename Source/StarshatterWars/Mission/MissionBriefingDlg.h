@@ -389,6 +389,8 @@ protected:
     void NextMissionTarget();
     void CycleMissionTarget(int32 Direction);
     void UpdateMissionTargetCamera();
+    bool UpdateOrionReadyingRoom(APlayerController& PC, Ship& Player);
+    void CloseOrionReadyingRoom();
     void BindMissionCameraInput();
     void OnMissionCameraCommand(const FInputActionValue& Value, int32 Command);
     void ExecuteMissionCameraCommand(int32 Command);
@@ -400,6 +402,9 @@ protected:
     void ToggleMissionCameraView();
     bool bMissionTargetInspection = false;
     TWeakObjectPtr<AActor> MissionPlayerCameraActor;
+    TWeakObjectPtr<APawn> OrionReadyingPawn;
+    TWeakObjectPtr<APawn> PreviousReadyingPawn;
+    bool bSuspendedReadyingFlightInput = false;
     FBox MissionPlayerLocalBounds = FBox(ForceInit);
     double MissionPlayerCameraSearchTime = 0;
     double MissionPlayerCameraDistance = 0;
