@@ -1297,10 +1297,18 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                 x = x0 + heading*(index+.5)*.30
                 top = z0 - (index+1)*.18
                 label = f"{side} flight {flight+1} tread {index+1}"
-                fit_bulkhead_part(prefix + label, stair_step, position(x, y, floor+top-.09),
-                                  (2.40, .30, .18), wall_yaw, ready_floor)
+                if index < 24:
+                    fit_bulkhead_part(prefix + label, stair_step, position(x, y, floor+top-.09),
+                                      (2.40, .30, .18), wall_yaw, ready_floor)
+                elif flight < 3:
+                    # The last step is part of the landing surface. A second
+                    # tread mesh at the same height leaves coplanar steel faces.
+                    box(label + " landing lip", x, y, top-.12,
+                        (.30, 2.40, .24), ready_floor)
+                # At deck level the existing floor supplies the visible surface.
                 collider = box(label + " collision", x, y, top-.10, (.30, 2.40, .20), collision=True)
                 collider.set_actor_hidden_in_game(True)
+                collider.get_component_by_class(unreal.StaticMeshComponent).set_visibility(False, True)
                 if index % 5 == 0 or index == 24:
                     for edge in (-1, 1):
                         box(label + " guard post", x, y+edge*1.19, top+.47, (.10, .10, .94), collision=True)
