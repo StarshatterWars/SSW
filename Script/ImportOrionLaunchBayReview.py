@@ -1140,7 +1140,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     settings.set_editor_property("override_auto_exposure_bias", True)
     settings.set_editor_property("auto_exposure_bias", -1.35)
     settings.set_editor_property("override_bloom_intensity", True)
-    settings.set_editor_property("bloom_intensity", .21)
+    settings.set_editor_property("bloom_intensity", .14)
     exposure.set_editor_property("settings", settings)
 
     def box(name, x, y, z, size, material=metal, collision=False):
@@ -1259,13 +1259,13 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     for x in (675, 692, 708):
         for y in (-75, -38, 0, 38, 75):
             box("overhead work strip", x, y, 22.33, (4.2, .36, .08), lens)
-            room_light("overhead work lighting", x, y, 21.7, 6500, 3200)
+            room_light("overhead work lighting", x, y, 21.7, 4900, 3200)
     for y in (-98, 97.5):
         for x in (673, 682, 691):
             box("workshop task fixture", x, y, 3.85, (1.8, .26, .08), lens)
             room_light("workshop task lighting", x, y, 3.65, 460, 620)
     for y in (-82, -60, -33, 0, 33, 60, 81, 95):
-        room_light("mezzanine and lift task lighting", 706.5, y, 21.75, 210, 730)
+        room_light("mezzanine and lift task lighting", 706.5, y, 21.75, 135, 730)
 
     # Continue the original bay-facing glass with a second glazed wall on the
     # ready-room side. Leave three access gaps for the lift and stairs.
@@ -1379,6 +1379,21 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
             mezz_prop(side + " mezzanine storage", shelf, 713.25, direction*offset,
                       1.55, .46, 1.8, yaw+180)
 
+    for side, direction in (("Port", -1), ("Starboard", 1)):
+        for index, offset in enumerate((19, 48, 68, 88), 1):
+            y = direction * offset
+            label = f"{side} mezzanine workstation {index}"
+            mezz_prop(label + " desk", desk, 712, y, 1.75, .80, .96, yaw+180)
+            mezz_prop(label + " chair", chair, 710.70, y, .60, .60, .93, yaw)
+            mezz_prop(label + " tablet", tablet, 711.93, y, .31, .23, .07, yaw, .96)
+        for index, offset in enumerate((33, 61, 81), 1):
+            y = direction * offset
+            label = f"{side} mezzanine planning table {index}"
+            mezz_prop(label, desk, 708.25, y, 1.80, .90, .96, yaw)
+            for x, rotation in ((707.15, yaw), (709.35, yaw+180)):
+                mezz_prop(label + " chair", chair, x, y, .59, .60, .92, rotation)
+            mezz_prop(label + " tablet", tablet, 708.25, y, .34, .24, .07, yaw, .96)
+
     screen_type = unreal.OrionReadyRoomScreen
     for label, y, action in (("Loadout", -11, screen_type.LOADOUT),
                              ("Orion Agents", -6.6, screen_type.AGENTS),
@@ -1420,7 +1435,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         place_sign(label + " label", label.upper() + ("  [E]" if action is not None else ""),
              713.90, y, 20.67, 20, yaw+180)
         box(label + " overhead light", 712.70, y, 21.65, (1.5, .55, .07), lens)
-        room_light(label + " console task lighting", 712.70, y, 21.47, 185, 550)
+        room_light(label + " console task lighting", 712.70, y, 21.47, 115, 550)
 
     # Split the center deck web around the lower station, so the character
     # lands on the moving platform instead of the original coplanar floor.
