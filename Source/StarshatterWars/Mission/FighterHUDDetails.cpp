@@ -43,6 +43,7 @@
 #include "WeaponGroup.h"
 #include "QuantumDrive.h"
 #include "Power.h"
+#include "ProceduralMeshComponent.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Framework/Application/SlateApplication.h"
@@ -603,7 +604,7 @@ void SFighterHUDDetails::Refresh()
     else
     {
         AActor* SelectedObject = SelectedTarget.Get().Get();
-        const bool bWaypoint = IsValid(SelectedObject) && SelectedObject->IsA<AWaypointActor>();
+        const auto* Waypoint = Cast<AWaypointActor>(SelectedObject);
         FMissionObjectData ObjectData;
         const bool bObjectAvailable = ReadMissionObject(SelectedObject, P, R, ObjectData);
         const auto* Asteroid = bObjectAvailable ? Cast<ANativeAsteroidActor>(SelectedObject) : nullptr;
@@ -619,10 +620,10 @@ void SFighterHUDDetails::Refresh()
             }
             ObjectData.ImagePath.Reset();
         }
-        else if (bWaypoint && bObjectAvailable)
+        else if (Waypoint && bObjectAvailable)
         {
             if (!TargetMFDPreview) TargetMFDPreview = MakeUnique<FShipMFDPreview>(true);
-            TargetMFDPreview->SetWaypoint();
+            TargetMFDPreview->SetWaypoint(Waypoint->WaypointMarker->GetRelativeRotation());
         }
         else if (TargetMFDPreview)
             TargetMFDPreview->SetDesign(nullptr);

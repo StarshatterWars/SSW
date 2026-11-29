@@ -131,7 +131,7 @@ bool FShipMFDPreview::SetAsteroid(const UStaticMeshComponent* Source)
     return BeginCapture(NextKey, BriefingShipPreview::CalculateBounds(Parts));
 }
 
-bool FShipMFDPreview::SetWaypoint()
+bool FShipMFDPreview::SetWaypoint(const FRotator& MarkerRotation)
 {
     const FString WaypointKey(TEXT("SSW_WaypointMarker"));
     if (Key == WaypointKey && IsReady())
@@ -141,7 +141,7 @@ bool FShipMFDPreview::SetWaypoint()
         {
             if (auto* Marker=Cast<AWaypointActor>(Visual.Get()); Marker && Marker->WaypointMarker)
             {
-                Marker->WaypointMarker->SetRelativeRotation(FRotator(0,FMath::Fmod(Now*10.0,360.0),0));
+                Marker->WaypointMarker->SetRelativeRotation(MarkerRotation);
                 Marker->RefreshAppearance(true);
             }
             StaticWarmupCaptures=1;
@@ -160,14 +160,18 @@ bool FShipMFDPreview::SetWaypoint()
     if (!Marker) { Clear(); return false; }
 
     Marker->SetActorTickEnabled(false);
+    Marker->WaypointMarker->SetRelativeRotation(MarkerRotation);
     Marker->bNextWaypoint = true;
     Marker->RefreshAppearance(true);
     Visual = Marker;
     const FVector Extent(Marker->MarkerWidth * 0.5, Marker->MarkerWidth * 0.5, Marker->MarkerHeight * 0.5);
-    return BeginCapture(WaypointKey, FBox(-Extent, Extent));
+    if (!BeginCapture(WaypointKey, FBox(-Extent, Extent), true))
+        return false;
+    NextStaticCaptureAt = 0.0;
+    return true;
 }
 
-bool FShipMFDPreview::BeginCapture(const FString& NextKey, const FBox& Bounds)
+bool FShipMFDPreview::BeginCapture(const FString& NextKey, const FBox& Bounds, bool bObliqueView)
 {
     UWorld* World = Scene->GetWorld();
     Target.Reset(NewObject<UTextureRenderTarget2D>(GetTransientPackage(),NAME_None,RF_Transient));
@@ -178,8 +182,9 @@ bool FShipMFDPreview::BeginCapture(const FString& NextKey, const FBox& Bounds)
     FActorSpawnParameters Params;Params.ObjectFlags|=RF_Transient;
     Capture=World->SpawnActor<ASceneCapture2D>(Params);
     if(!Capture.IsValid()){Clear();return false;}
-    const FVector CameraLocation=bPlayerPanel ? FVector(0.f,0.f,400.f) : FVector(-290.f,-290.f,170.f);
-    Capture->SetActorLocationAndRotation(CameraLocation,bPlayerPanel?FRotator(-90,90,0):(-CameraLocation).Rotation());
+    const bool bOverhead = bPlayerPanel && !bObliqueView;
+    const FVector CameraLocation = bOverhead ? FVector(0.f, 0.f, 400.f) : FVector(-290.f, -290.f, 170.f);
+    Capture->SetActorLocationAndRotation(CameraLocation, bOverhead ? FRotator(-90, 90, 0) : (-CameraLocation).Rotation());
     USceneCaptureComponent2D* Component=Capture->GetCaptureComponent2D();
     Component->TextureTarget=Target.Get();Component->FOVAngle=40.f;
     Component->CaptureSource=SCS_SceneColorHDR;

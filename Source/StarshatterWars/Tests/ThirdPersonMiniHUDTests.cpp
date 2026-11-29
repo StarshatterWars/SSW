@@ -111,7 +111,7 @@ bool FThirdPersonMiniHUDTest::RunTest(const FString&)
     Details->OnMouseWheel(Geometry,OutsideWheel);TestTrue(TEXT("Wheel outside the instrument still reaches the flight camera"),CameraScrolled);
 
     Details->bHasTarget=true;Details->TargetName=TEXT("NAV 04 - JANEK TRANSFER STATION");Details->TargetClass=TEXT("Waypoint (next)");Details->TargetHull=Details->TargetShield=-1;Details->TargetRange=26.11;Details->TargetSpeed=-1;
-    Details->TargetMFDPreview=MakeUnique<FShipMFDPreview>(true);Details->TargetMFDPreview->SetWaypoint();
+    Details->TargetMFDPreview=MakeUnique<FShipMFDPreview>(true);Details->TargetMFDPreview->SetWaypoint(FRotator::ZeroRotator);
     auto TargetFrame=TStrongObjectPtr<UTextureRenderTarget2D>(FWidgetRenderer::CreateTargetFor(FVector2D(1280,720),TF_Bilinear,true));
     Renderer->DrawWidget(TargetFrame.Get(),Root,FVector2D(1280,720),0);FlushRenderingCommands();TArray<FColor> TargetImage;
     TargetFrame->GameThread_GetRenderTargetResource()->ReadPixels(TargetImage);TArray64<uint8> TargetPNG;

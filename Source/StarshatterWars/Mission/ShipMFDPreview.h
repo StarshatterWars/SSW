@@ -16,7 +16,7 @@ public:
     explicit FShipMFDPreview(bool bInPlayerPanel = false);
     ~FShipMFDPreview();
     bool SetDesign(const FShipDesign* Design);
-    bool SetWaypoint();
+    bool SetWaypoint(const FRotator& MarkerRotation);
     bool SetStation(const AActor& Station);
     bool SetAsteroid(const UStaticMeshComponent* Source);
     void SetView(const FQuat& TargetRotation,const FVector& ToObserver,const FVector& ObserverUp);
@@ -35,7 +35,7 @@ private:
     int32 StaticWarmupCaptures = 0;
     void Clear();
     void RefreshStaticCapture();
-    bool BeginCapture(const FString& NextKey, const FBox& Bounds);
+    bool BeginCapture(const FString& NextKey, const FBox& Bounds, bool bObliqueView = false);
     FTransform ModelToPreview=FTransform::Identity;
     double DesignScale=1;
     FString Key;

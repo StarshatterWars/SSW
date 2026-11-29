@@ -56,11 +56,21 @@ bool FPlayerMFDRenderTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Component locations project into the model image"),Player.ProjectSystemLocation(Mount,Projected));
     TestTrue(TEXT("Component origin aligns with the centered model"),Projected.Equals(FVector2D(.5,.5),.001));
     TestFalse(TEXT("Out-of-frame component locations are rejected"),Player.ProjectSystemLocation(FVector(1e12,1e12,1e12),Projected));
-    FShipMFDPreview Nav(true);TestTrue(TEXT("Target MFD waypoint preview exists"),Nav.SetWaypoint());
-    Nav.NextStaticCaptureAt=0;Nav.SetWaypoint();
+    FShipMFDPreview Nav(true);
+    const FRotator InitialWaypointRotation(0, 25, 0);
+    TestTrue(TEXT("Target MFD waypoint preview exists"),Nav.SetWaypoint(InitialWaypointRotation));
     auto* Waypoint=Cast<AWaypointActor>(Nav.Visual.Get());
     if(TestNotNull(TEXT("MFD uses the native waypoint actor"),Waypoint))
     {
+        TestTrue(TEXT("MFD starts at the mission waypoint angle"),
+            Waypoint->WaypointMarker->GetRelativeRotation().Equals(InitialWaypointRotation));
+        const FRotator AdvancedWaypointRotation(0, 35, 0);
+        Nav.NextStaticCaptureAt = 0;
+        Nav.SetWaypoint(AdvancedWaypointRotation);
+        TestTrue(TEXT("MFD follows the mission waypoint rotation"),
+            Waypoint->WaypointMarker->GetRelativeRotation().Equals(AdvancedWaypointRotation));
+        TestTrue(TEXT("MFD waypoint capture uses an oblique view"),
+            FMath::Abs(Nav.Capture->GetActorForwardVector().Z) < .75);
         TestTrue(TEXT("MFD waypoint remains upright while rotating"),Waypoint->WaypointMarker->GetUpVector().Equals(FVector::UpVector,.001));
         float Intensity=0;auto* Glow=Cast<UMaterialInstanceDynamic>(Waypoint->WaypointMarker->GetMaterial(0));
         TestTrue(TEXT("MFD waypoint has pulsing material brightness"),Glow && Glow->GetScalarParameterValue(FMaterialParameterInfo(TEXT("Intensity")),Intensity));
