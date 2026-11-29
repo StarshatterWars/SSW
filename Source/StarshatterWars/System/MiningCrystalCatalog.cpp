@@ -21,6 +21,13 @@ ESSWMineral FMiningCrystalCatalog::MineralFromName(FName Name)
     const int64 Value=StaticEnum<ESSWMineral>()->GetValueByNameString(Name.ToString());
     return Value==INDEX_NONE?ESSWMineral::None:static_cast<ESSWMineral>(Value);
 }
+FName FMiningCrystalCatalog::OreCrystalId(ESSWMineral Mineral)
+{
+    if (Mineral == ESSWMineral::None)
+        return NAME_None;
+    const FString Name = StaticEnum<ESSWMineral>()->GetNameStringByValue(static_cast<int64>(Mineral));
+    return Name.IsEmpty() ? NAME_None : FName(*(Name + TEXT("Crystal")));
+}
 bool FMiningCrystalCatalog::LoadJson(const FString& Json,FText& Error)
 {
     TArray<TSharedPtr<FJsonValue>> Rows;
@@ -76,11 +83,9 @@ double FMiningCrystalCatalog::ExtractionMultiplier(FName Id,ESSWMineral Mineral)
 const FMiningCrystalDefinition* FMiningCrystalCatalog::Appearance(FName Id,ESSWMineral Mineral) const
 {
     if(const auto* Equipped=Find(Id);Equipped && Equipped->Supports(Mineral))return Equipped;
-    // Stable ID ordering keeps visual selection deterministic if definitions overlap.
-    const FMiningCrystalDefinition* Best=nullptr;
-    for(const auto& Pair:Crystals)
-        if(!Pair.Value.bUniversal && Pair.Value.Supports(Mineral) && (!Best || Pair.Key.LexicalLess(Best->Id)))Best=&Pair.Value;
-    return Best?Best:Find(TEXT("StandardFocus"));
+    if(const auto* OreCrystal = Find(OreCrystalId(Mineral)); OreCrystal && OreCrystal->Supports(Mineral))
+        return OreCrystal;
+    return Find(TEXT("StandardFocus"));
 }
 float FMiningCrystalCatalog::Pulse(float Elapsed,float Hz)
 {

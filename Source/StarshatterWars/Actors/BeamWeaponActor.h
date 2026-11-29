@@ -96,6 +96,7 @@ protected:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Beam")
     FLinearColor BeamColor = FLinearColor(0.2f, 0.6f, 1.0f, 1.0f);
+    bool bTintNiagaraLayers = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Beam", meta = (ClampMin = "0.1"))
     float BeamWidth = 8.0f;

@@ -17,6 +17,7 @@
 
 
 #include "FighterAI.h"
+#include "AutoSpeedControl.h"
 #include "LegacyAIParity.h"
 #include "CoreMinimal.h"
 #include "FighterTacticalAI.h"
@@ -922,13 +923,12 @@ FighterAI::ThrottleControl()
     // RUNWAY APPROACH
     else if (inbound && inbound->Cleared() && ship->IsAirborne()) {
         desired = distance > 25.0e3 ? 750.0 : 300.0;
-        const double error = desired - ship_speed;
-        constexpr double Deadband = 5.0;
-        const double correction = error - FMath::Clamp(error, -Deadband, Deadband);
-        const double rate = FMath::Clamp(correction * 0.5, -30.0, 30.0);
-        throttle = FMath::Clamp(old_throttle + rate * approach_frame_seconds, 20.0, 100.0);
-        if (throttle <= 20.0)
-            brakes = FMath::Clamp(-correction / 100.0, 0.0, 0.25);
+        if (Ship::GetFlightModel() == Ship::FM_ARCADE && ship->GetVLimit() > 0.0)
+            desired = FMath::Min(desired, ship->GetVLimit());
+        const auto Control = FAutoSpeedControl::Step(desired, ship_speed, old_throttle,
+            approach_frame_seconds, 20.0, 0.25);
+        throttle = Control.Throttle;
+        brakes = Control.Brake;
     }
 
     // STATION KEEPING
@@ -955,43 +955,21 @@ FighterAI::ThrottleControl()
 
     // INBOUND
     else if (inbound) {
-        const double carrier_speed = inbound->GetDeck()->GetCarrier()->GetVelocity().Size();
-        desired = 250.0 + carrier_speed;
-
-        if (distance > 25.0e3)
-            desired = 750.0 + carrier_speed;
-
-        else if (ship->IsAirborne())
-            desired = 300.0;
-
-        else if (inbound->Final())
-            desired = 75.0 + carrier_speed;
-
-        throttle = 0.0;
-
-        // holding short?
-        if (inbound->Approach() == 0 && !inbound->Cleared() &&
-            distance < 2000.0 && !ship->IsAirborne()) {
+        const auto* Deck = inbound->GetDeck();
+        const auto* Carrier = Deck ? Deck->GetCarrier() : nullptr;
+        const bool bAirborne = ship->IsAirborne();
+        desired = distance > 25.0e3 ? 750.0 : bAirborne ? 300.0 : inbound->Final() ? 75.0 : 250.0;
+        if (inbound->Approach() == 0 && !inbound->Cleared() && distance < 2000.0 && !bAirborne)
             desired = 0.0;
-        }
+        if (Ship::GetFlightModel() == Ship::FM_ARCADE && ship->GetVLimit() > 0.0)
+            desired = FMath::Min(desired, ship->GetVLimit());
 
-        if (ship_speed > desired + 5.0)
-            brakes = 0.25;
-
-        else if (ship->IsAirborne() || Ship::GetFlightModel() > 0) {
-            throttle = old_throttle + 1.0;
-        }
-
-        else if (ship_speed < 0.85 * desired) {
-            throttle = 100.0;
-
-            if (ship_speed < 0.0 && ship->GetFuelLevel() > 10.0)
-                augmenter = true;
-        }
-
-        else if (ship_speed < desired - 5.0) {
-            throttle = 30.0;
-        }
+        const FVector RelativeVelocity = ship->GetVelocity() -
+            (Carrier ? Carrier->GetVelocity() : FVector::ZeroVector);
+        const auto Control = FAutoSpeedControl::Step(desired, RelativeVelocity | ship->GetHeading(),
+            old_throttle, approach_frame_seconds, bAirborne ? 20.0 : 0.0, 0.25);
+        throttle = Control.Throttle;
+        brakes = Control.Brake;
     }
 
     // RTB / FARCASTER
@@ -1242,6 +1220,9 @@ FighterAI::ThrottleControl()
     if (accumulator.stop && ship->GetFLCS() != nullptr) {
         ship->GetFLCS()->FullStop();
     }
+
+    else if (inbound && brakes <= 0.0 && ship->GetEMCON() >= 2 && ship->GetFuelLevel() >= 10.0)
+        ship->SetTransY(0.0);
 
     else if (ship_speed > 1.0 && brakes > 0.0)
         ship->SetTransY(-brakes * ship->Design()->trans_y);

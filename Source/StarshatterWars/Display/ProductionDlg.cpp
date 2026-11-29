@@ -15,6 +15,7 @@
 #include "BlueprintsDlg.h"
 #include "CargoManifestDlg.h"
 #include "IndustryJobsPanel.h"
+#include "MiningDronesDlg.h"
 #include "Widgets/SNullWidget.h"
 #include "ShipSystemIcon.h"
 #include "ReprocessingAI.h"
@@ -27,6 +28,8 @@
 #include "StarSystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SComboBox.h"
+#include "Widgets/Layout/SBox.h"
 #include "Framework/Text/TextDecorators.h"
 #include "Styling/CoreStyle.h"
 #include "Styling/SlateStyle.h"
@@ -43,6 +46,123 @@
 
 namespace
 {
+class SWarehousePanel final : public SCompoundWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SWarehousePanel) {}
+        SLATE_ARGUMENT(UGameInstance*, Instance)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& Args)
+    {
+        Instance = Args._Instance;
+        ChildSlot[SNew(SChangeDrivenPanel).Domains(ESimDataDomain::Inventory)
+            .OnChanged(FSimpleDelegate::CreateSP(this, &SWarehousePanel::Refresh))
+            [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
+                [SNew(STextBlock).Text(INVTEXT("WAREHOUSE STOCK")).Font(MissionUIStyle::GetHeaderFont(14))]
+                + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
+                [SAssignNew(Locations, SComboBox<TSharedPtr<FName>>).OptionsSource(&Keys)
+                    .OnGenerateWidget_Lambda([](TSharedPtr<FName> Key)
+                        { return SNew(STextBlock).Text(LocationLabel(*Key)); })
+                    .OnSelectionChanged_Lambda([this](TSharedPtr<FName> Key, ESelectInfo::Type)
+                    {
+                        if (!Key) return;
+                        Selected = *Key;
+                        RefreshStock();
+                    })
+                    [SNew(STextBlock).Text_Lambda([this]() { return LocationLabel(Selected); })]]
+                + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
+                [SAssignNew(Status, STextBlock).Font(MissionUIStyle::GetRowFont(12))]
+                + SVerticalBox::Slot().FillHeight(1)
+                [SAssignNew(Stock, SScrollBox)])]];
+        Refresh();
+    }
+
+private:
+    static FText LocationLabel(FName Key)
+    {
+        return Key.IsNone() ? INVTEXT("SELECT A WAREHOUSE")
+            : FText::FromString(Key.ToString().Replace(TEXT("/"), TEXT("  /  ")));
+    }
+
+    void Refresh()
+    {
+        const auto* Simulation = Sim::GetSim();
+        TArray<FName> CurrentKeys;
+        if (Simulation)
+            for (const auto& Entry : Simulation->ReadEconomy().Inventories)
+            {
+                const auto& Inventory = Entry.Value;
+                const FString Prefix = Inventory.System.ToString() + TEXT("/");
+                if ((Inventory.Owner == FEconomyRuntime::IndustryOwner() || Inventory.Owner == FEconomyLedger::Pilot()) &&
+                    !Inventory.bMarket &&
+                    !Inventory.bHullStorage && Entry.Key.ToString().StartsWith(Prefix))
+                    CurrentKeys.Add(Entry.Key);
+            }
+        CurrentKeys.Sort(FNameLexicalLess());
+        if (CurrentKeys != LastKeys)
+        {
+            LastKeys = MoveTemp(CurrentKeys);
+            Keys.Reset(LastKeys.Num());
+            for (FName Key : LastKeys)
+                Keys.Add(MakeShared<FName>(Key));
+            const auto* Previous = Keys.FindByPredicate([this](const auto& Key) { return *Key == Selected; });
+            auto Choice = Previous ? *Previous : Keys.IsEmpty() ? nullptr : Keys[0];
+            Selected = Choice ? *Choice : NAME_None;
+            Locations->RefreshOptions();
+            Locations->SetSelectedItem(Choice);
+        }
+        RefreshStock();
+    }
+
+    void RefreshStock()
+    {
+        Stock->ClearChildren();
+        const auto* Simulation = Sim::GetSim();
+        const auto* Economy = Simulation ? &Simulation->ReadEconomy() : nullptr;
+        const auto* Inventory = Economy ? Economy->Inventories.Find(Selected) : nullptr;
+        if (!Inventory)
+        {
+            Status->SetText(INVTEXT("NO WAREHOUSE DATA AVAILABLE"));
+            return;
+        }
+        Status->SetText(FText::Format(INVTEXT("{0}   |   {1} / {2} T USED"),
+            Inventory->bOperational ? INVTEXT("OPERATIONAL") : INVTEXT("OFFLINE"),
+            FText::AsNumber(FEconomyLedger::Used(*Inventory)), FText::AsNumber(Inventory->CapacityTonnes)));
+        TMap<FName, double> Totals;
+        for (const auto& Item : Inventory->Items)
+            Totals.FindOrAdd(Item.Type) += Item.Quantity;
+        Totals.KeySort(FNameLexicalLess());
+        const auto* Catalog = Instance.IsValid() ? Instance->GetSubsystem<UCargoCatalogSubsystem>() : nullptr;
+        for (const auto& Item : Totals)
+        {
+            const auto* Definition = Catalog ? Catalog->FindCargoByKey(Item.Key) : nullptr;
+            const FText Name = Definition && !Definition->DisplayName.IsEmpty()
+                ? FText::FromString(Definition->DisplayName) : FText::FromName(Item.Key);
+            const double Available = FEconomyLedger::Available(*Economy, Selected, Item.Key);
+            Stock->AddSlot().Padding(0,3)
+            [SNew(SHorizontalBox)
+                + SHorizontalBox::Slot().FillWidth(1)
+                [SNew(STextBlock).Text(Name).Font(MissionUIStyle::GetRowFont(12))]
+                + SHorizontalBox::Slot().AutoWidth()
+                [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12))
+                    .Text(FText::Format(INVTEXT("{0} AVAILABLE / {1} ON HAND"),
+                        FText::AsNumber(Available), FText::AsNumber(Item.Value)))]];
+        }
+        if (Totals.IsEmpty())
+            Stock->AddSlot()[SNew(STextBlock).Text(INVTEXT("EMPTY"))];
+    }
+
+    TWeakObjectPtr<UGameInstance> Instance;
+    TArray<FName> LastKeys;
+    TArray<TSharedPtr<FName>> Keys;
+    FName Selected;
+    TSharedPtr<SComboBox<TSharedPtr<FName>>> Locations;
+    TSharedPtr<STextBlock> Status;
+    TSharedPtr<SScrollBox> Stock;
+};
+
 struct FFreightCell
 {
     FText Primary;
@@ -724,6 +844,12 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
     Screens->AddSlot()[MakeNpcFreightPanel(GetGameInstance())];
     CargoBrowser = CreateWidget<UCargoManifestDlg>(GetOwningPlayer());
     Screens->AddSlot()[CargoBrowser ? CargoBrowser->TakeWidget() : SNullWidget::NullWidget];
+    const auto MiningArea = SNew(SBox);
+    Screens->AddSlot()
+    [SNew(SHorizontalBox)
+        + SHorizontalBox::Slot().FillWidth(1.05f).Padding(0,0,8,0)[MiningArea]
+        + SHorizontalBox::Slot().FillWidth(1)
+        [SNew(SWarehousePanel).Instance(GetGameInstance())]];
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(SHorizontalBox)
@@ -743,7 +869,20 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::MissionPackage)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
             [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transport — Read-only NPC transport across all systems")))
-                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(4);return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Transport)]]]
+                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(4);return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Transport)]]
+            + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Mining drone control and warehouse stock")))
+                .OnClicked(FOnClicked::CreateWeakLambda(this, [this, MiningArea, Weak=TWeakPtr<SWidgetSwitcher>(Screens)]()
+                {
+                    if (!MiningBrowser)
+                        MiningBrowser = CreateWidget<UMiningDronesDlg>(GetOwningPlayer());
+                    if (MiningBrowser)
+                        MiningArea->SetContent(MiningBrowser->TakeWidget());
+                    if (auto View = Weak.Pin())
+                        View->SetActiveWidgetIndex(6);
+                    return FReply::Handled();
+                }))
+                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Mineral)]]]
         + SVerticalBox::Slot().FillHeight(1)[Screens];
 }
 

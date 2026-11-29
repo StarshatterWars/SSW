@@ -16,6 +16,7 @@
 */
 
 #include "NavAI.h"
+#include "AutoSpeedControl.h"
 #include "WaypointArrival.h"
 #include "SurfaceFlightRoute.h"
 #include "Terrain.h"
@@ -549,23 +550,16 @@ void NavAI::ThrottleControl()
             if (Limit > 0.0)
                 DesiredSpeed = FMath::Min(DesiredSpeed, Limit * (bCanBoost ? 1.5 : 1.0));
 
-            constexpr double SpeedDeadband = 10.0;
-            const double Error = DesiredSpeed - ship->GetVelocity().Size();
-            throttle = old_throttle;
-            if (FMath::Abs(Error) > SpeedDeadband)
-            {
-                const double Excess = Error - FMath::Sign(Error) * SpeedDeadband;
-                const double Rate = FMath::Clamp(Excess, -40.0, 40.0);
-                throttle += Rate * FMath::Max(0.0, seconds);
-            }
-
+            const double Speed = ship->GetVelocity().Size();
             const double IdleThrottle = ship->IsAirborne() ? 20.0 : 0.0;
-            if (Error < -2.0 * SpeedDeadband && throttle <= IdleThrottle)
-                brakes = FMath::Clamp((-Error - 2.0 * SpeedDeadband) / 50.0, 0.0, 1.0);
+            const auto Control = FAutoSpeedControl::Step(DesiredSpeed, Speed, old_throttle,
+                seconds, IdleThrottle, 1.0);
+            throttle = Control.Throttle;
+            brakes = Control.Brake;
 
-            // Keep boost through the cruise band when the leg calls for boosted speed.
-            bAugmenter = bCanBoost && Limit > 0.0 && DesiredSpeed > Limit && throttle > 50.0 &&
-                (Error > SpeedDeadband || (ship->GetAugmenter() && Error >= -SpeedDeadband));
+            // Keep the boosted speed limit active through the cruise band.
+            bAugmenter = bCanBoost && Limit > 0.0 && DesiredSpeed > Limit &&
+                (ship->GetAugmenter() ? Speed <= DesiredSpeed + 20.0 : DesiredSpeed - Speed > 15.0);
         }
         else if (Ship::GetFlightModel() > 0) {
             // Smooth throttle adjustments:
@@ -593,7 +587,7 @@ void NavAI::ThrottleControl()
 
     // Ensure fighter-class airborne craft don't stall:
     if (ship->IsAirborne() && ship->GetClassification() < CLASSIFICATION::LCA) {
-        if (terrain_warning || ShipSpeed < 250.0) {
+        if (terrain_warning || (bCruiseRoute ? ship->GetVelocity().Size() : ShipSpeed) < 250.0) {
             throttle = 100.0;
             brakes = 0.0;
 

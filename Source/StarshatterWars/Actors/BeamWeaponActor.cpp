@@ -152,9 +152,6 @@ void ABeamWeaponActor::ApplyVisual()
             for(uint8 Index=0;Index<UE_ARRAY_COUNT(Names);++Index)
                 if(BeamSystem->GetExposedParameters().GetParameterData(FNiagaraVariable(FNiagaraTypeDefinition::GetVec3Def(),FName(Names[Index]))))
                     PackVectorParameters|=uint8(1<<Index);
-            const TCHAR* Decorative[]={TEXT("User.colorDeco"),TEXT("User.colorDeco2"),TEXT("User.coreColor")};
-            for(uint8 Index=0;Index<UE_ARRAY_COUNT(Decorative);++Index)
-                if(PackVectorParameters & (1<<(Index+2))) BeamFX->SetVariableVec3(FName(Decorative[Index]),FVector(8,8,8));
         }
         BeamFX->SetVariableVec3(TEXT("User.BeamStart"),FVector::ZeroVector);
     }
@@ -166,8 +163,16 @@ void ABeamWeaponActor::ApplyVisual()
     }
     if(bColorChanged)
     {
-        if(PackVectorParameters & 2) BeamFX->SetVariableVec3(TEXT("User.color"),FVector(BeamColor.R,BeamColor.G,BeamColor.B));
+        const FVector Tint(BeamColor.R,BeamColor.G,BeamColor.B);
+        if(PackVectorParameters & 2) BeamFX->SetVariableVec3(TEXT("User.color"),Tint);
         BeamFX->SetVariableLinearColor(TEXT("User.BeamColor"),BeamColor);
+        if (bTintNiagaraLayers || bSystemChanged)
+        {
+            const TCHAR* Decorative[]={TEXT("User.colorDeco"),TEXT("User.colorDeco2"),TEXT("User.coreColor")};
+            for (uint8 Index=0; Index<UE_ARRAY_COUNT(Decorative); ++Index)
+                if (PackVectorParameters & (1<<(Index+2)))
+                    BeamFX->SetVariableVec3(FName(Decorative[Index]), bTintNiagaraLayers ? Tint : FVector(8,8,8));
+        }
     }
     if(bWidthChanged)
     {

@@ -17,6 +17,7 @@ struct FMiningDroneBayDefinition
     UPROPERTY() double ControlRange=25000;
     UPROPERTY() double MiningRange=150;
     UPROPERTY() double MiningRateScale=.25;
+    UPROPERTY() double CrystalServiceLifeTonnes=3000;
     UPROPERTY() FName MiningWeapon=TEXT("Mining Laser");
 };
 USTRUCT()
@@ -29,6 +30,8 @@ struct FMiningDroneState
     UPROPERTY(SaveGame) int32 TargetContact=INDEX_NONE;
     UPROPERTY(SaveGame) FName Ore;
     UPROPERTY(SaveGame) double OreTonnes=0;
+    UPROPERTY(SaveGame) FName Crystal;
+    UPROPERTY(SaveGame) TMap<FName,double> CrystalWearTonnes;
     // Repeating intent is local to this live deployment; explicit recall cancels it.
     UPROPERTY(SaveGame) bool bRepeatMining=false;
 };

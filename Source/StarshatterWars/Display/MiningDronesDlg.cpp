@@ -1,5 +1,6 @@
 #include "MiningDronesDlg.h"
 #include "MiningDroneSubsystem.h"
+#include "MiningCrystalCatalog.h"
 #include "MissionUIStyle.h"
 #include "ShipSystemIcon.h"
 #include "Engine/GameInstance.h"
@@ -26,6 +27,11 @@ public:
         if(Column==TEXT("Drone"))Text=FText::Format(INVTEXT("DRONE {0}"),FText::AsNumber(Entry->Number));
         else if(Column==TEXT("State"))Text=FText::FromString(StaticEnum<EMiningDroneState>()->GetNameStringByValue(static_cast<int64>(Entry->Drone.State)).ToUpper()+(Entry->Drone.bRepeatMining?TEXT(" / REPEAT"):TEXT("")));
         else if(Column==TEXT("Ore"))Text=FText::FromString(Entry->Drone.Ore.IsNone()?TEXT("EMPTY"):FString::Printf(TEXT("%s  %.4f T"),*Entry->Drone.Ore.ToString().ToUpper(),Entry->Drone.OreTonnes));
+        else if (Column == TEXT("Crystal"))
+        {
+            const auto* Crystal = FMiningCrystalCatalog::Get().Find(Entry->Drone.Crystal);
+            Text = Crystal ? FText::FromString(Crystal->DisplayName) : INVTEXT("EMPTY");
+        }
         else Text=Entry->Drone.TargetContact>=0?FText::AsNumber(Entry->Drone.TargetContact):INVTEXT("-");
         return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Text(Text);
     }
@@ -42,6 +48,7 @@ public:
         auto Header=SNew(SHeaderRow)+SHeaderRow::Column(TEXT("Drone")).DefaultLabel(INVTEXT("DRONE")).FillWidth(1)
             +SHeaderRow::Column(TEXT("State")).DefaultLabel(INVTEXT("STATE")).FillWidth(1.5)
             +SHeaderRow::Column(TEXT("Ore")).DefaultLabel(INVTEXT("ONBOARD ORE")).FillWidth(2)
+            +SHeaderRow::Column(TEXT("Crystal")).DefaultLabel(INVTEXT("CRYSTAL")).FillWidth(1.75)
             +SHeaderRow::Column(TEXT("Target")).DefaultLabel(INVTEXT("ASTEROID ID")).FillWidth(1);
         SAssignNew(DroneList,SListView<FDroneRowPtr>).ListItemsSource(&Rows).HeaderRow(Header).SelectionMode(ESelectionMode::Single)
             .OnGenerateRow_Lambda([](FDroneRowPtr Row,const TSharedRef<STableViewBase>& Owner){return SNew(SDroneRow,Owner).Entry(Row);})
@@ -63,7 +70,12 @@ public:
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true).Text(INVTEXT("MINING DRONE CONTROL | ORE ENTERS YOUR HOLD ONLY AFTER RETURN AND UNLOAD. LOST DRONE CARGO IS LOST."))]
             +SVerticalBox::Slot().FillHeight(1)[DroneList.ToSharedRef()]
             +SVerticalBox::Slot().AutoHeight().Padding(0,12)[Actions]
-            +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true).Text_Lambda([this](){return Feedback.IsEmpty() && Service.IsValid()?Service->GetStatusText():Feedback;})])];
+            +SVerticalBox::Slot().AutoHeight()
+            [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true)
+                .Text_Lambda([this]() { return LiveStatus; })]
+            +SVerticalBox::Slot().AutoHeight()
+            [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true)
+                .Text_Lambda([this]() { return Feedback; })])];
         Refresh();RegisterActiveTimer(.5f,FWidgetActiveTimerDelegate::CreateLambda([this](double,float){Refresh();return EActiveTimerReturnType::Continue;}));
     }
 private:
@@ -74,10 +86,11 @@ private:
     }
     void Refresh()
     {
+        LiveStatus = Service.IsValid() ? Service->GetStatusText() : FText::GetEmpty();
         bRefreshing=true;Rows.Reset();int32 Number=0;if(Service.IsValid())for(const auto& Drone:Service->GetDrones()){auto Row=MakeShared<FDroneRow>();Row->Drone=Drone;Row->Number=++Number;Rows.Add(Row);}
         DroneList->RequestListRefresh();for(const auto& Row:Rows)if(Row->Drone.Id==Selected){DroneList->SetSelection(Row);break;}bRefreshing=false;
     }
-    TWeakObjectPtr<UMiningDroneSubsystem> Service;TSharedPtr<SListView<FDroneRowPtr>> DroneList;TArray<FDroneRowPtr> Rows;FGuid Selected;FText Feedback;bool bRefreshing=false;
+    TWeakObjectPtr<UMiningDroneSubsystem> Service;TSharedPtr<SListView<FDroneRowPtr>> DroneList;TArray<FDroneRowPtr> Rows;FGuid Selected;FText Feedback, LiveStatus;bool bRefreshing=false;
 };
 }
 TSharedRef<SWidget> UMiningDronesDlg::RebuildWidget(){return SNew(SMiningDronePanel).Instance(GetGameInstance());}

@@ -51,14 +51,25 @@ FName FMiningCrystalService::FitConfigured(FEconomyState& State,FName Hull,FName
             (Crystal->YieldMultiplier==Best->YieldMultiplier && Crystal->Id.LexicalLess(Best->Id))))Best=Crystal;
     if(!Best)return NAME_None;
     const FName Key=EquipmentKey(Hull,Best->Id);
+    const FString Prefix=Hull.ToString()+TEXT("/Optics/");
     auto* Existing=State.MiningOptics.Find(Key);
     if(Existing && Existing->Crystal!=Best->Id)return NAME_None;
     if(!Existing)
     {
         FMiningCrystalEquipment Equipment;Equipment.Crystal=Best->Id;Equipment.FittedFamily=ShipDesign;Equipment.ServiceLifeTonnes=Magazine->ServiceLifeTonnes;
+        // Old shared crystals may already have wear on this hull. Preserve
+        // their remaining life when first fitting the matching ore variant.
+        for (const auto& Entry : State.MiningOptics)
+        {
+            const auto* Old = FMiningCrystalCatalog::Get().Find(Entry.Value.Crystal);
+            if (Old && !Old->bUniversal && Old->Id != FMiningCrystalCatalog::OreCrystalId(Mineral) &&
+                Old->Supports(Mineral) && Entry.Key.ToString().StartsWith(Prefix) &&
+                Entry.Value.ServiceLifeTonnes > 0 && FMath::IsFinite(Entry.Value.ExtractedTonnes))
+                Equipment.ExtractedTonnes = FMath::Max(Equipment.ExtractedTonnes, Equipment.ServiceLifeTonnes *
+                    FMath::Clamp(Entry.Value.ExtractedTonnes / Entry.Value.ServiceLifeTonnes, 0.0, 1.0));
+        }
         State.MiningOptics.Add(Key,Equipment);
     }
-    const FString Prefix=Hull.ToString()+TEXT("/Optics/");
     for(auto& Pair:State.MiningOptics)
         if(Pair.Key.ToString().StartsWith(Prefix))Pair.Value.bSelected=Pair.Key==Key;
     return Best->Id;
@@ -78,15 +89,20 @@ void FMiningCrystalService::RecordExtraction(FEconomyState& State,FName Hull,FNa
         !FMath::IsFinite(Equipment->ServiceLifeTonnes) || Equipment->ServiceLifeTonnes<=0)return;
     Equipment->ExtractedTonnes=FMath::Clamp(Equipment->ExtractedTonnes+AcceptedTonnes,0.0,Equipment->ServiceLifeTonnes);
 }
+const FMiningCrystalEquipment* FMiningCrystalService::GetEquipped(const FEconomyState& State, FName Hull)
+{
+    const FString Prefix=Hull.ToString()+TEXT("/Optics/");
+    for(const auto& Pair:State.MiningOptics)
+        if(Pair.Key.ToString().StartsWith(Prefix) && Pair.Value.bSelected) return &Pair.Value;
+    return nullptr;
+}
 FText FMiningCrystalService::Summary(const FEconomyState& State,FName Hull)
 {
-    const FString Prefix=Hull.ToString()+TEXT("/Optics/");const FMiningCrystalEquipment* Latest=nullptr;
-    for(const auto& Pair:State.MiningOptics)
-        if(Pair.Key.ToString().StartsWith(Prefix) && Pair.Value.bSelected) {Latest=&Pair.Value;break;}
+    const auto* Latest=GetEquipped(State,Hull);
     if(!Latest)return FText::GetEmpty();
     const auto* Definition=FMiningCrystalCatalog::Get().Find(Latest->Crystal);
     const double Condition=Latest->ServiceLifeTonnes>0 && FMath::IsFinite(Latest->ExtractedTonnes)?
         100*(1-FMath::Clamp(Latest->ExtractedTonnes/Latest->ServiceLifeTonnes,0.0,1.0)):0;
-    const FString ShortName=(Definition?Definition->Id.ToString():Latest->Crystal.ToString()).Replace(TEXT("Focus"),TEXT(""));
+    const FString ShortName=(Definition?Definition->DisplayName:Latest->Crystal.ToString()).Replace(TEXT(" Mining Crystal"),TEXT(""));
     return FText::Format(INVTEXT("FOCUS {0} {1}%"),FText::FromString(ShortName),FText::AsNumber(FMath::RoundToInt(Condition)));
 }

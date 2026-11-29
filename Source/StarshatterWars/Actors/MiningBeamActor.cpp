@@ -10,6 +10,7 @@
 AMiningBeamActor::AMiningBeamActor()
 {
     WeaponDefinitionName = TEXT("Mining Laser");
+    bTintNiagaraLayers = true;
     BeamColor = FLinearColor(0.35f, 3.2f, 2.4f, 1.0f);
     BeamWidth = 5.0f;
     if(!IsRunningDedicatedServer())

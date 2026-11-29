@@ -925,7 +925,9 @@ void SimRegion::DamageShips()
                     const auto& Resource = Deposit->GetResource();
                     Sim* Simulation=Sim::GetSim();
                     const FName Hull=Miner->GetCargoInventoryKey();
-                    if(Simulation && Simulation->HasSimulationAuthority() && Shot->GetMiningCrystal().IsNone())
+                    const auto* FittedCrystal = FMiningCrystalCatalog::Get().Find(Shot->GetMiningCrystal());
+                    if(Simulation && Simulation->HasSimulationAuthority() &&
+                        (!FittedCrystal || !FittedCrystal->Supports(Resource.Mineral)))
                     {
                         const FName Fitted=FMiningCrystalService::FitConfigured(Simulation->GetEconomy(),Hull,
                             FName(UTF8_TO_TCHAR(Miner->DesignName())),Resource.Mineral);

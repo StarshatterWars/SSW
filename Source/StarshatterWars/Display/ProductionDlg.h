@@ -16,6 +16,7 @@ private:
     TWeakPtr<class SWidgetSwitcher> ProductionPages;
     UPROPERTY(Transient) TObjectPtr<class UBlueprintsDlg> BlueprintBrowser;
     UPROPERTY(Transient) TObjectPtr<class UCargoManifestDlg> CargoBrowser;
+    UPROPERTY(Transient) TObjectPtr<class UMiningDronesDlg> MiningBrowser;
 protected:
     TSharedRef<SWidget> RebuildWidget() override;
 };

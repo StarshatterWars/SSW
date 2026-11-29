@@ -23,7 +23,20 @@ bool FMiningCrystalRulesTest::RunTest(const FString&)
     FString Json;FText Error;FMiningCrystalCatalog Catalog;
     if(!TestTrue(TEXT("Crystal JSON available"),FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("GameData/Cargo/mining_crystals.json")))))return false;
     if(!TestTrue(TEXT("Crystal definitions validate"),Catalog.LoadJson(Json,Error)))return false;
-    TestEqual(TEXT("Seven original SSW focusing lattices"),Catalog.GetDefinitions().Num(),7);
+    const int32 DefinitionCount = Catalog.GetDefinitions().Num();
+    TArray<FLinearColor> Tints;
+    const auto* Minerals = StaticEnum<ESSWMineral>();
+    for (int32 Index = 0; Index < Minerals->NumEnums(); ++Index)
+    {
+        const auto Ore = static_cast<ESSWMineral>(Minerals->GetValueByIndex(Index));
+        if (Ore == ESSWMineral::None || Minerals->GetNameStringByIndex(Index).EndsWith(TEXT("_MAX"))) continue;
+        const auto* Crystal = Catalog.Find(FMiningCrystalCatalog::OreCrystalId(Ore));
+        if (!TestNotNull(TEXT("Every ore has its own crystal"), Crystal)) continue;
+        TestTrue(TEXT("Ore crystal applies only to its ore"), Crystal->Minerals.Num() == 1 && Crystal->Supports(Ore));
+        TestTrue(TEXT("Every ore crystal grants a yield bonus"), Crystal->YieldMultiplier > 1.0);
+        TestFalse(TEXT("Every crystal has a distinct tint"), Tints.Contains(Crystal->Color));
+        Tints.Add(Crystal->Color);
+    }
     TestEqual(TEXT("No crystal leaves Wep.def rate unchanged"),Catalog.ExtractionMultiplier(NAME_None,ESSWMineral::Magnetite),1.0);
     TestEqual(TEXT("Standard optics leave rate unchanged"),Catalog.ExtractionMultiplier(TEXT("StandardFocus"),ESSWMineral::WaterIce),1.0);
     TestEqual(TEXT("Explicit compatible crystal applies its authored multiplier"),Catalog.ExtractionMultiplier(TEXT("FerriteFocus"),ESSWMineral::Magnetite),1.08);
@@ -31,7 +44,7 @@ bool FMiningCrystalRulesTest::RunTest(const FString&)
     TestEqual(TEXT("Unknown crystal fails neutral"),Catalog.ExtractionMultiplier(TEXT("Missing"),ESSWMineral::Magnetite),1.0);
     TestNotNull(TEXT("Ore has a deterministic visual profile without equipment"),Catalog.Appearance(NAME_None,ESSWMineral::WaterIce));
     const auto* Ice=Catalog.Appearance(NAME_None,ESSWMineral::WaterIce);
-    if(Ice)TestEqual(TEXT("Ice appearance resolves cold optics"),Ice->Id,FName(TEXT("CryogenicFocus")));
+    if(Ice)TestEqual(TEXT("Ice appearance resolves its own optics"),Ice->Id,FName(TEXT("WaterIceCrystal")));
     for(const int32 FPS:{30,60,120})
         for(int32 Frame=0;Frame<FPS*2;++Frame)
         {
@@ -40,11 +53,14 @@ bool FMiningCrystalRulesTest::RunTest(const FString&)
         }
     FString Bad=Json;Bad.ReplaceInline(TEXT("1.08"),TEXT("9.0"));
     TestFalse(TEXT("Excessive multipliers rejected"),Catalog.LoadJson(Bad,Error));
-    TestEqual(TEXT("Invalid update does not replace catalog"),Catalog.GetDefinitions().Num(),7);
+    TestEqual(TEXT("Invalid update does not replace catalog"),Catalog.GetDefinitions().Num(),DefinitionCount);
     FEconomyState Economy;const FName Hull(TEXT("Ship/MiningOpticsTest"));
     TestEqual(TEXT("Ordinary fighters receive no automatic crystal"),FMiningCrystalService::FitConfigured(Economy,Hull,TEXT("Falcon"),ESSWMineral::Magnetite),NAME_None);
     const FName Fitted=FMiningCrystalService::FitConfigured(Economy,Hull,TEXT("Prospector"),ESSWMineral::Magnetite);
-    TestEqual(TEXT("Explicit Prospector magazine fits a compatible lattice"),Fitted,FName(TEXT("FerriteFocus")));
+    TestEqual(TEXT("Prospector fits the exact ore crystal"),Fitted,FName(TEXT("MagnetiteCrystal")));
+    const auto* Equipped = FMiningCrystalService::GetEquipped(Economy, Hull);
+    if (TestNotNull(TEXT("Shuttle exposes its equipped crystal slot"), Equipped))
+        TestEqual(TEXT("Equipped slot points to the fitted ore"), Equipped->Crystal, Fitted);
     TestTrue(TEXT("Fresh fitted crystal applies rated coupling"),FMath::IsNearlyEqual(FMiningCrystalService::Multiplier(Economy,Hull,Fitted,ESSWMineral::Magnetite),1.08));
     FMiningCrystalService::RecordExtraction(Economy,Hull,Fitted,1500);
     TestTrue(TEXT("Condition reduces the bonus deterministically"),FMath::IsNearlyEqual(FMiningCrystalService::Multiplier(Economy,Hull,Fitted,ESSWMineral::Magnetite),1.04));
@@ -57,6 +73,16 @@ bool FMiningCrystalRulesTest::RunTest(const FString&)
     FMiningCrystalService::RecordExtraction(Restored,Hull,Fitted,1.e8);
     TestEqual(TEXT("Exhausted crystal falls back to baseline without disabling mining"),FMiningCrystalService::Multiplier(Restored,Hull,Fitted,ESSWMineral::Magnetite),1.0);
     TestFalse(TEXT("Equipped crystal condition has a HUD summary"),FMiningCrystalService::Summary(Restored,Hull).IsEmpty());
+    FMiningDroneState Drone;
+    Drone.Crystal = Fitted;
+    Drone.CrystalWearTonnes.Add(Fitted, 0.25);
+    FString SavedDrone;
+    FMiningDroneState RestoredDrone;
+    TestTrue(TEXT("Drone crystal slot and wear round trip"),
+        FJsonObjectConverter::UStructToJsonObjectString(Drone, SavedDrone) &&
+        FJsonObjectConverter::JsonObjectStringToUStruct(SavedDrone, &RestoredDrone));
+    TestEqual(TEXT("Drone holds one selected crystal"), RestoredDrone.Crystal, Fitted);
+    TestEqual(TEXT("Drone retains wear when recalled or reloaded"), RestoredDrone.CrystalWearTonnes.FindRef(Fitted), 0.25);
     WeaponDesign Mining;Mining.name="Mining Laser";Mining.primary=true;Mining.beam=true;Mining.life=5;Mining.damage=999999;
     SimShot MiningShot(FVector::ZeroVector,Camera(),&Mining);
     TestEqual(TEXT("Focusing does not turn industrial beam into combat damage"),MiningShot.Damage(),0.0);

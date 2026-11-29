@@ -27,6 +27,7 @@ public:
     const FMiningCrystalDefinition* Appearance(FName Id,ESSWMineral Mineral) const;
     static float Pulse(float Elapsed,float Hz);
     static ESSWMineral MineralFromName(FName Name);
+    static FName OreCrystalId(ESSWMineral Mineral);
 private:
     TMap<FName,FMiningCrystalDefinition> Crystals;
 };

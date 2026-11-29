@@ -17,6 +17,8 @@
 #include "MiningAI.h"
 #include "MiningDroneSaveTransaction.h"
 #include "MiningDroneBayService.h"
+#include "MiningCrystalCatalog.h"
+#include "MiningCrystalEquipment.h"
 #include "CargoCatalogSubsystem.h"
 #include "StationServices.h"
 #include "GameStructs_economy.h"
@@ -54,7 +56,8 @@ bool UMiningDroneSubsystem::LoadCatalog()
             Bay.BayCount<1 || Bay.BayCount>12 || Bay.Bandwidth<1 || Bay.Bandwidth>12 || Bay.DroneBandwidth<1 || Bay.DroneBandwidth>Bay.Bandwidth ||
             !FMath::IsFinite(Bay.CapacityTonnes) || Bay.CapacityTonnes<=0 || Bay.CapacityTonnes>100 || !FMath::IsFinite(Bay.Speed) || Bay.Speed<=0 || Bay.Speed>2000 ||
             !FMath::IsFinite(Bay.ControlRange) || Bay.ControlRange<100 || Bay.ControlRange>100000 || !FMath::IsFinite(Bay.MiningRange) || Bay.MiningRange<=0 || Bay.MiningRange>1000 ||
-            !FMath::IsFinite(Bay.MiningRateScale) || Bay.MiningRateScale<=0 || Bay.MiningRateScale>1 || Bay.MiningWeapon.IsNone())return false;
+            !FMath::IsFinite(Bay.MiningRateScale) || Bay.MiningRateScale<=0 || Bay.MiningRateScale>1 || Bay.MiningWeapon.IsNone() ||
+            !FMath::IsFinite(Bay.CrystalServiceLifeTonnes) || Bay.CrystalServiceLifeTonnes<=0 || Bay.CrystalServiceLifeTonnes>1.e9)return false;
         Candidate.Add(Bay.ShipDesign,Bay);
     }
     if(Candidate.IsEmpty())return false;Bays=MoveTemp(Candidate);return true;
@@ -180,6 +183,8 @@ bool UMiningDroneSubsystem::Command(FGuid Id,int32 Action,FText& Reason)
     case 3:Changed=MiningDroneAI::Return(*Drone,Context,Reason);break;
     case 4:Changed=MiningDroneAI::Dock(*Drone,Context,[&](FName Ore,double Tonnes){return Unload(*Owner,Ore,Tonnes);},Reason);break;
     }
+    if (Changed && Rock && (Action == 1 || Action == 5))
+        Drone->Crystal = FMiningCrystalCatalog::OreCrystalId(Rock->GetResource().Mineral);
     Changed|=PreviousOre!=Drone->OreTonnes;
     if(!Changed){State=Before;return false;}
     Owner->ApplyCargoInventoryToManifest();auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
@@ -210,7 +215,10 @@ void UMiningDroneSubsystem::UpdateVisuals(Ship& Owner,const FMiningDroneFleetSta
         Asteroid* Rock=nullptr;const auto* Bay=GetBay(&Owner);const auto Context=Frame(Owner,Drone.TargetContact,*Bay,Rock);
         const FVector Position=Project(Drone.Position);
         const FVector Target=Project(Context.TargetPosition);
-        Visual->UpdateVisual(Position,Context.bTargetValid?Target-Position:OwnerActor->GetActorLocation()-Position,Drone.State==EMiningDroneState::Mining && Context.bTargetValid,Target,UnitsPerMeter);
+        const FName Mineral = Rock ? FName(*StaticEnum<ESSWMineral>()->GetNameStringByValue(
+            static_cast<int64>(Rock->GetResource().Mineral))) : NAME_None;
+        Visual->UpdateVisual(Position, Context.bTargetValid ? Target-Position : OwnerActor->GetActorLocation()-Position,
+            Drone.State==EMiningDroneState::Mining && Context.bTargetValid, Target, UnitsPerMeter, Mineral, Drone.Crystal);
     }
     for(auto It=Visuals.CreateIterator();It;++It)if(!Active.Contains(It.Key())){if(It.Value().IsValid())It.Value()->Destroy();It.RemoveCurrent();}
 }
@@ -233,8 +241,22 @@ void UMiningDroneSubsystem::Tick(float DeltaTime)
         if(Drone.State==EMiningDroneState::Docked || Drone.State==EMiningDroneState::Lost)continue;
         if(Fleet->Region!=Region){MiningDroneAI::Lose(Drone);Changed=true;continue;}
         Asteroid* Rock=nullptr;const auto Context=Frame(*Owner,Drone.TargetContact,*Bay,Rock);
-        Changed|=MiningDroneAI::Tick(Drone,*Bay,Context,Seconds,Rate,[&](double Requested)
-        {const double Amount=Rock?Rock->ExtractOre(Requested):0;if(Amount>0)Extracted.Emplace(Rock,Amount);return Amount;},[&](FName Ore,double Tonnes){return Unload(*Owner,Ore,Tonnes);});
+        const auto Mineral = Rock ? Rock->GetResource().Mineral : ESSWMineral::None;
+        const double Bonus = FMiningCrystalCatalog::Get().ExtractionMultiplier(Drone.Crystal, Mineral) - 1.0;
+        const double Wear = Drone.CrystalWearTonnes.FindRef(Drone.Crystal);
+        const double Life = FMath::IsFinite(Wear) ? 1.0-FMath::Clamp(Wear/Bay->CrystalServiceLifeTonnes,0.0,1.0) : 0.0;
+        Changed |= MiningDroneAI::Tick(Drone,*Bay,Context,Seconds,Rate*(1.0+Bonus*Life),[&](double Requested)
+        {
+            const double Amount = Rock ? Rock->ExtractOre(Requested) : 0.0;
+            if (Amount > 0.0)
+            {
+                Extracted.Emplace(Rock, Amount);
+                if (Bonus > 0.0 && Life > 0.0)
+                    Drone.CrystalWearTonnes.FindOrAdd(Drone.Crystal) = FMath::Min(
+                        Bay->CrystalServiceLifeTonnes, FMath::Max(0.0, Wear) + Amount);
+            }
+            return Amount;
+        },[&](FName Ore,double Tonnes){return Unload(*Owner,Ore,Tonnes);});
     }
     if(!Changed)return;auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
     if(!MiningDroneSaveTransaction::Commit(State,Before,Extracted,[&](){return Players && Players->SaveActivePlayerProgress();},[&](){Owner->ApplyCargoInventoryToManifest();}))
@@ -247,8 +269,8 @@ FText UMiningDroneSubsystem::GetStatusText() const
     const auto& E=Simulation->ReadEconomy();const FName Key=Owner->GetCargoInventoryKey();const auto* Hold=E.Inventories.Find(Key);
     TArray<FText> Lines;if(Hold){const double Free=FMath::Max(0.0,Hold->CapacityTonnes-FEconomyLedger::Used(*Hold));
         Lines.Add(Free<=UE_SMALL_NUMBER?INVTEXT("HOLD FULL — UNLOAD BEFORE MINING"):FText::Format(INVTEXT("HOLD: {0} / {1} T"),FText::AsNumber(FEconomyLedger::Used(*Hold)),FText::AsNumber(Hold->CapacityTonnes)));}
-    if(const auto* Crystal=E.MiningOptics.Find(Key);Crystal && Crystal->bSelected)
-        Lines.Add(FText::Format(INVTEXT("CRYSTAL: {0} / {1}% LIFE REMAINING"),FText::FromName(Crystal->Crystal),FText::AsNumber(Crystal->ServiceLifeTonnes>0?100*FMath::Clamp(1-Crystal->ExtractedTonnes/Crystal->ServiceLifeTonnes,0.0,1.0):0)));
+    const FText ShipOptics = FMiningCrystalService::Summary(E, Key);
+    if (!ShipOptics.IsEmpty()) Lines.Add(ShipOptics);
     if(auto* Region=Owner->GetRegion())for(ListIter<Asteroid> Rocks=Region->GetRoids();++Rocks;)
         if(Rocks.value() && static_cast<SimObject*>(Rocks.value())==Owner->GetTarget())
         {const auto& R=Rocks.value()->GetResource();Lines.Add(R.AmountTonnes<=UE_SMALL_NUMBER?INVTEXT("SELECTED DEPOSIT DEPLETED"):FText::Format(INVTEXT("DEPOSIT: {0} / {1} T REMAINING"),R.GetMineralName(),FText::AsNumber(R.AmountTonnes)));break;}

@@ -146,5 +146,702 @@
     ],
     "PulseHz": 1.8,
     "WidthScale": 0.85
+  },
+  {
+    "Id": "OlivineCrystal",
+    "DisplayName": "Olivine Mining Crystal",
+    "Description": "Calibrated for Olivine. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Olivine"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      3.55,
+      1.571,
+      1.136
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "PyroxeneCrystal",
+    "DisplayName": "Pyroxene Mining Crystal",
+    "Description": "Calibrated for Pyroxene. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Pyroxene"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      0.992,
+      1.228,
+      3.1
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "PlagioclaseCrystal",
+    "DisplayName": "Plagioclase Mining Crystal",
+    "Description": "Calibrated for Plagioclase. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Plagioclase"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      1.635,
+      2.75,
+      0.88
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "MagnetiteCrystal",
+    "DisplayName": "Magnetite Mining Crystal",
+    "Description": "Calibrated for Magnetite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Magnetite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      3.55,
+      1.136,
+      2.815
+    ],
+    "PulseHz": 1.05,
+    "WidthScale": 1.08
+  },
+  {
+    "Id": "TroiliteCrystal",
+    "DisplayName": "Troilite Mining Crystal",
+    "Description": "Calibrated for Troilite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Troilite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      0.992,
+      3.073,
+      3.1
+    ],
+    "PulseHz": 1.05,
+    "WidthScale": 1.08
+  },
+  {
+    "Id": "KamaciteCrystal",
+    "DisplayName": "Kamacite Mining Crystal",
+    "Description": "Calibrated for Kamacite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Kamacite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      2.75,
+      2.228,
+      0.88
+    ],
+    "PulseHz": 1.05,
+    "WidthScale": 1.08
+  },
+  {
+    "Id": "TaeniteCrystal",
+    "DisplayName": "Taenite Mining Crystal",
+    "Description": "Calibrated for Taenite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Taenite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      2.172,
+      1.136,
+      3.55
+    ],
+    "PulseHz": 1.05,
+    "WidthScale": 1.08
+  },
+  {
+    "Id": "ChromiteCrystal",
+    "DisplayName": "Chromite Mining Crystal",
+    "Description": "Calibrated for Chromite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Chromite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      0.558,
+      3.1,
+      0.907
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "IlmeniteCrystal",
+    "DisplayName": "Ilmenite Mining Crystal",
+    "Description": "Calibrated for Ilmenite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Ilmenite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      2.75,
+      0.495,
+      0.843
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "SpinelCrystal",
+    "DisplayName": "Spinel Mining Crystal",
+    "Description": "Calibrated for Spinel. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Spinel"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      0.639,
+      1.938,
+      3.55
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "ApatiteCrystal",
+    "DisplayName": "Apatite Mining Crystal",
+    "Description": "Calibrated for Apatite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Apatite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      2.434,
+      3.1,
+      0.558
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "MerrilliteCrystal",
+    "DisplayName": "Merrillite Mining Crystal",
+    "Description": "Calibrated for Merrillite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Merrillite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      2.683,
+      0.495,
+      2.75
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "GraphiteCrystal",
+    "DisplayName": "Graphite Mining Crystal",
+    "Description": "Calibrated for Graphite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Graphite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.639,
+      3.55,
+      2.614
+    ],
+    "PulseHz": 0.85,
+    "WidthScale": 1.05
+  },
+  {
+    "Id": "DiamondCrystal",
+    "DisplayName": "Diamond Mining Crystal",
+    "Description": "Calibrated for Diamond. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Diamond"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      3.1,
+      1.541,
+      0.558
+    ],
+    "PulseHz": 0.85,
+    "WidthScale": 1.05
+  },
+  {
+    "Id": "SerpentineCrystal",
+    "DisplayName": "Serpentine Mining Crystal",
+    "Description": "Calibrated for Serpentine. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Serpentine"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.41,
+      0.165,
+      2.75
+    ],
+    "PulseHz": 0.85,
+    "WidthScale": 1.05
+  },
+  {
+    "Id": "SaponiteCrystal",
+    "DisplayName": "Saponite Mining Crystal",
+    "Description": "Calibrated for Saponite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Saponite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.87,
+      3.55,
+      0.213
+    ],
+    "PulseHz": 0.85,
+    "WidthScale": 1.05
+  },
+  {
+    "Id": "CalciteCrystal",
+    "DisplayName": "Calcite Mining Crystal",
+    "Description": "Calibrated for Calcite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Calcite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      3.1,
+      0.186,
+      1.61
+    ],
+    "PulseHz": 0.85,
+    "WidthScale": 1.05
+  },
+  {
+    "Id": "DolomiteCrystal",
+    "DisplayName": "Dolomite Mining Crystal",
+    "Description": "Calibrated for Dolomite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Dolomite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.165,
+      2.183,
+      2.75
+    ],
+    "PulseHz": 0.85,
+    "WidthScale": 1.05
+  },
+  {
+    "Id": "PyriteCrystal",
+    "DisplayName": "Pyrite Mining Crystal",
+    "Description": "Calibrated for Pyrite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Pyrite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      3.55,
+      3.309,
+      0.213
+    ],
+    "PulseHz": 1.05,
+    "WidthScale": 1.08
+  },
+  {
+    "Id": "PentlanditeCrystal",
+    "DisplayName": "Pentlandite Mining Crystal",
+    "Description": "Calibrated for Pentlandite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Pentlandite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      2.039,
+      0.186,
+      3.1
+    ],
+    "PulseHz": 1.05,
+    "WidthScale": 1.08
+  },
+  {
+    "Id": "SchreibersiteCrystal",
+    "DisplayName": "Schreibersite Mining Crystal",
+    "Description": "Calibrated for Schreibersite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Schreibersite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.165,
+      2.75,
+      1.054
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "HematiteCrystal",
+    "DisplayName": "Hematite Mining Crystal",
+    "Description": "Calibrated for Hematite. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Hematite"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      3.55,
+      1.262,
+      1.136
+    ],
+    "PulseHz": 1.05,
+    "WidthScale": 1.08
+  },
+  {
+    "Id": "QuartzCrystal",
+    "DisplayName": "Quartz Mining Crystal",
+    "Description": "Calibrated for Quartz. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Quartz"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      0.992,
+      1.497,
+      3.1
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "RutileCrystal",
+    "DisplayName": "Rutile Mining Crystal",
+    "Description": "Calibrated for Rutile. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Rutile"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      1.874,
+      2.75,
+      0.88
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "CassiteriteCrystal",
+    "DisplayName": "Cassiterite Mining Crystal",
+    "Description": "Calibrated for Cassiterite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Cassiterite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      3.55,
+      1.136,
+      3.123
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "ChalcopyriteCrystal",
+    "DisplayName": "Chalcopyrite Mining Crystal",
+    "Description": "Calibrated for Chalcopyrite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Chalcopyrite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.992,
+      3.1,
+      2.858
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "SphaleriteCrystal",
+    "DisplayName": "Sphalerite Mining Crystal",
+    "Description": "Calibrated for Sphalerite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Sphalerite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      2.75,
+      1.989,
+      0.88
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "GalenaCrystal",
+    "DisplayName": "Galena Mining Crystal",
+    "Description": "Calibrated for Galena. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Galena"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      1.864,
+      1.136,
+      3.55
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "CobaltiteCrystal",
+    "DisplayName": "Cobaltite Mining Crystal",
+    "Description": "Calibrated for Cobaltite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Cobaltite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.558,
+      3.1,
+      0.583
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "ScheeliteCrystal",
+    "DisplayName": "Scheelite Mining Crystal",
+    "Description": "Calibrated for Scheelite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Scheelite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      2.75,
+      0.495,
+      1.131
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "WolframiteCrystal",
+    "DisplayName": "Wolframite Mining Crystal",
+    "Description": "Calibrated for Wolframite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Wolframite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.639,
+      2.31,
+      3.55
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "MonaziteCrystal",
+    "DisplayName": "Monazite Mining Crystal",
+    "Description": "Calibrated for Monazite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Monazite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      2.759,
+      3.1,
+      0.558
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "ZirconCrystal",
+    "DisplayName": "Zircon Mining Crystal",
+    "Description": "Calibrated for Zircon. A fresh crystal increases extraction by 8% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Zircon"
+    ],
+    "YieldMultiplier": 1.08,
+    "Color": [
+      2.395,
+      0.495,
+      2.75
+    ],
+    "PulseHz": 1.4,
+    "WidthScale": 0.95
+  },
+  {
+    "Id": "UraniniteCrystal",
+    "DisplayName": "Uraninite Mining Crystal",
+    "Description": "Calibrated for Uraninite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Uraninite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.639,
+      3.55,
+      2.242
+    ],
+    "PulseHz": 1.6,
+    "WidthScale": 0.9
+  },
+  {
+    "Id": "WaterIceCrystal",
+    "DisplayName": "Water Ice Mining Crystal",
+    "Description": "Calibrated for Water Ice. A fresh crystal increases extraction by 5% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "WaterIce"
+    ],
+    "YieldMultiplier": 1.05,
+    "Color": [
+      3.1,
+      1.216,
+      0.558
+    ],
+    "PulseHz": 0.6,
+    "WidthScale": 1.15
+  },
+  {
+    "Id": "DilithiumCrystal",
+    "DisplayName": "Dilithium Mining Crystal",
+    "Description": "Calibrated for Dilithium. A fresh crystal increases extraction by 5% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Dilithium"
+    ],
+    "YieldMultiplier": 1.05,
+    "Color": [
+      0.165,
+      0.25,
+      2.75
+    ],
+    "PulseHz": 1.8,
+    "WidthScale": 0.85
+  },
+  {
+    "Id": "Quantium40Crystal",
+    "DisplayName": "Quantium-40 Mining Crystal",
+    "Description": "Calibrated for Quantium-40. A fresh crystal increases extraction by 5% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Quantium40"
+    ],
+    "YieldMultiplier": 1.05,
+    "Color": [
+      1.296,
+      3.55,
+      0.213
+    ],
+    "PulseHz": 1.8,
+    "WidthScale": 0.85
+  },
+  {
+    "Id": "BauxiteCrystal",
+    "DisplayName": "Bauxite Mining Crystal",
+    "Description": "Calibrated for Bauxite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Bauxite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      3.1,
+      0.186,
+      1.982
+    ],
+    "PulseHz": 1.2,
+    "WidthScale": 1
+  },
+  {
+    "Id": "SpodumeneCrystal",
+    "DisplayName": "Spodumene Mining Crystal",
+    "Description": "Calibrated for Spodumene. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Spodumene"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      0.165,
+      2.513,
+      2.75
+    ],
+    "PulseHz": 1.2,
+    "WidthScale": 1
+  },
+  {
+    "Id": "FluoriteCrystal",
+    "DisplayName": "Fluorite Mining Crystal",
+    "Description": "Calibrated for Fluorite. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "Fluorite"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      3.55,
+      2.882,
+      0.213
+    ],
+    "PulseHz": 1.2,
+    "WidthScale": 1
+  },
+  {
+    "Id": "KhyberOreCrystal",
+    "DisplayName": "Khyber Ore Mining Crystal",
+    "Description": "Calibrated for Khyber Ore. A fresh crystal increases extraction by 6% on this ore.",
+    "Universal": false,
+    "Minerals": [
+      "KhyberOre"
+    ],
+    "YieldMultiplier": 1.06,
+    "Color": [
+      1.667,
+      0.186,
+      3.1
+    ],
+    "PulseHz": 1.2,
+    "WidthScale": 1
   }
 ]

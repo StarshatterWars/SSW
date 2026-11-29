@@ -21,7 +21,8 @@ AMiningDroneActor::AMiningDroneActor()
     Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);Arms->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Body->SetCastShadow(false);Arms->SetCastShadow(false);
 }
-void AMiningDroneActor::UpdateVisual(FVector Position,FVector Heading,bool Mining,FVector BeamEnd,double UnitsPerMeter)
+void AMiningDroneActor::UpdateVisual(FVector Position,FVector Heading,bool Mining,FVector BeamEnd,double UnitsPerMeter,
+    FName Mineral,FName Crystal)
 {
     if(PresentationUnitsPerMeter!=UnitsPerMeter)
     {
@@ -32,6 +33,7 @@ void AMiningDroneActor::UpdateVisual(FVector Position,FVector Heading,bool Minin
         bFirstPosition=true;
     }
     Destination=Position;BeamTarget=BeamEnd;bMining=Mining;
+    BeamMineral=Mineral;BeamCrystal=Crystal;
     if(bFirstPosition){SetActorLocation(Position);bFirstPosition=false;}
     if(!Heading.IsNearlyZero())SetActorRotation(Heading.Rotation());
 }
@@ -50,6 +52,7 @@ void AMiningDroneActor::Tick(float DeltaSeconds)
         if(!bMining){ActiveBeam->Destroy();ActiveBeam=nullptr;}
         else
         {
+            ActiveBeam->SetMiningContact(false,BeamMineral,BeamCrystal);
             ActiveBeam->SetBeamPoints(Muzzle,BeamTarget);ActiveBeam->SetBeamActive(true);
             ActiveBeam->SetBeamWidth(.12f);
         }
