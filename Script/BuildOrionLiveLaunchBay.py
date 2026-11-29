@@ -1,5 +1,7 @@
 """Bake the normal launch review and its editable furnishings into Orion-local presentation data."""
 from collections import defaultdict
+import json
+from pathlib import Path
 import unreal
 
 LEVEL = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
@@ -22,12 +24,12 @@ def editor_hidden(actor):
 groups = defaultdict(list)
 materials_seen = set()
 
-def add(component, transforms, chase=-1, alert=False, walk=False, hidden=False):
+def add(component, transforms, chase=-1, alert=False, walk=False, hidden=False, door=False):
     mesh = component.get_editor_property("static_mesh")
     if not mesh:
         return
     materials = tuple(component.get_material(i) for i in range(len(mesh.get_editor_property("static_materials"))))
-    key = (mesh.get_path_name(), tuple(m.get_path_name() if m else "" for m in materials), chase, alert, walk, hidden)
+    key = (mesh.get_path_name(), tuple(m.get_path_name() if m else "" for m in materials), chase, alert, walk, hidden, door)
     groups[key].extend(transforms)
     materials_seen.update(material for material in key[1] if material)
 
@@ -37,6 +39,7 @@ shield_openings = []
 floor_count = 0
 terminal_placements = []
 fighter_lifts = []
+fighter_platforms = []
 player_start = None
 for actor in scene:
     hidden = editor_hidden(actor)
@@ -52,6 +55,7 @@ for actor in scene:
         continue
     if label.startswith("Launch bulkhead / flight elevator ") and label.endswith(" platform"):
         fighter_lifts.append(actor.get_actor_location())
+        fighter_platforms.append(actor.get_actor_bounds(False))
     if hidden and not isinstance(actor, unreal.StaticMeshActor):
         continue
     if isinstance(actor, unreal.OrionLaunchFloorPanels):
@@ -63,8 +67,10 @@ for actor in scene:
         walk = (actor.get_actor_enable_collision() and
                 component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION)
         if not hidden or walk:
+            door = ("recovery style transfer door " in label or
+                    "closed fighter door backing" in label)
             add(component, [actor.get_actor_transform()], markers.get(actor.get_path_name(), -1),
-                actor.get_path_name() in lenses, walk, hidden)
+                actor.get_path_name() in lenses, walk, hidden, door)
     elif isinstance(actor, unreal.FlightDeckShield):
         shield_openings.append(actor.get_actor_transform())
     elif isinstance(actor, unreal.PointLight):
@@ -98,6 +104,7 @@ for actor in actors.get_all_level_actors():
         add(actor.get_component_by_class(unreal.StaticMeshComponent), [actor.get_actor_transform()])
 
 assert floor_count == 7412
+assert sum(len(transforms) for key, transforms in groups.items() if key[-1]) == 10
 assert all(len(group) == 4 for key, group in groups.items() if key[2] >= 0)
 assert any("SM_OrionHullWithoutLaunchInterior" in key[0] for key in groups)
 assert any("/OrionMarsOperations/" in key[0] and "OfficeDesk" in key[0] for key in groups), "furnishings not loaded"
@@ -115,7 +122,7 @@ for path in sorted(base_materials):
         unreal.MaterialEditingLibrary.recompile_material(material)
         assert assets.save_loaded_asset(material)
 entries = []
-for (mesh, materials, row, alert, walk, hidden), transforms in sorted(groups.items()):
+for (mesh, materials, row, alert, walk, hidden, door), transforms in sorted(groups.items()):
     group = unreal.OrionLaunchMeshGroup()
     group.set_editor_property("mesh", assets.load_asset(mesh))
     group.set_editor_property("materials", [assets.load_asset(path) if path else None for path in materials])
@@ -124,6 +131,7 @@ for (mesh, materials, row, alert, walk, hidden), transforms in sorted(groups.ite
     group.set_editor_property("alert_lens", alert)
     group.set_editor_property("walk_collision", walk)
     group.set_editor_property("hidden", hidden)
+    group.set_editor_property("transfer_door", door)
     entries.append(group)
 path = DEST+"/"+NAME
 if assets.does_asset_exist(path):
@@ -135,6 +143,15 @@ else:
 assert layout
 assert lights and decals and len(shield_openings) == 2
 assert len(terminal_placements) == 5 and len(fighter_lifts) == 4 and player_start
+data_path = Path(unreal.Paths.project_content_dir()) / "GameData/FlightDecks/Orion.json"
+starts = json.loads(data_path.read_text(encoding="utf-8"))["fighter_starts"]
+assert {(point["deck_index"], point["slot_index"]) for point in starts} == {
+    (0, 0), (0, 1), (1, 0), (1, 1)}
+for center, extent in fighter_platforms:
+    assert sum(abs(point["x"] - center.x) < extent.x and
+               abs(point["y"] - center.y) < extent.y and
+               abs(point["z"] - center.z - extent.z) < 1
+               for point in starts) == 1, center
 layout.set_editor_property("mesh_groups", entries)
 layout.set_editor_property("lights", lights)
 layout.set_editor_property("decals", decals)

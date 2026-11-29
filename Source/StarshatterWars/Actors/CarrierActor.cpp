@@ -1,6 +1,11 @@
 #include "CarrierActor.h"
 
 #include "Components/SceneComponent.h"
+#include "Dom/JsonObject.h"
+#include "LandingGear.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
 #include "Ship.h"
 #include "Hangar.h"
 #include "FlightDeck.h"
@@ -127,8 +132,79 @@ FVector ACarrierActor::ConvertDeckWorldToUE(const FVector& LegacyWorld) const
     return GetActorTransform().TransformPositionNoScale(Local * GetPresentationUnitsPerMeter());
 }
 
+void ACarrierActor::LoadFighterStartPoints(const TCHAR* File, USceneComponent& Frame)
+{
+    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/FlightDecks") / File;
+    FString Json;
+    TSharedPtr<FJsonObject> Root;
+    const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+    if (!FFileHelper::LoadFileToString(Json, *Path) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) ||
+        !Root.IsValid() || !Root->TryGetArrayField(TEXT("fighter_starts"), Points))
+    {
+        UE_LOG(LogTemp, Error, TEXT("Could not load fighter starts from %s"), *Path);
+        return;
+    }
+
+    TMap<FIntPoint, FVector> Starts;
+    for (const auto& Value : *Points)
+    {
+        const TSharedPtr<FJsonObject>* Row = nullptr;
+        int32 Deck, Slot;
+        double X, Y, Z;
+        if (!Value->TryGetObject(Row) || !(*Row)->TryGetNumberField(TEXT("deck_index"), Deck) ||
+            !(*Row)->TryGetNumberField(TEXT("slot_index"), Slot) || Deck < 0 || Slot < 0 ||
+            !(*Row)->TryGetNumberField(TEXT("x"), X) || !(*Row)->TryGetNumberField(TEXT("y"), Y) ||
+            !(*Row)->TryGetNumberField(TEXT("z"), Z) ||
+            FVector(X, Y, Z).ContainsNaN() || Starts.Contains(FIntPoint(Deck, Slot)))
+        {
+            UE_LOG(LogTemp, Error, TEXT("Invalid fighter start in %s"), *Path);
+            return;
+        }
+        Starts.Add(FIntPoint(Deck, Slot), FVector(X, Y, Z));
+    }
+
+    FighterStartPoints = MoveTemp(Starts);
+    FighterStartFrame = &Frame;
+}
+
+bool ACarrierActor::ResolveFighterStart(Ship& Fighter, FVector& Position) const
+{
+    const auto* Frame = FighterStartFrame.Get();
+    const FlightDeck* Deck = Fighter.GetDock();
+    if (!Frame || !Deck || !Deck->IsLaunchDeck() || Deck->GetCarrier() != GetCarrierSimulation() ||
+        Fighter.GetClassification() != CLASSIFICATION::FIGHTER || Fighter.GetFlightPhase() >= EOPSMode::LOCKED)
+        return false;
+
+    for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
+    {
+        if (Deck->GetShip(Slot) != &Fighter || Deck->State(Slot) != FlightDeck::READY)
+            continue;
+        if (const FVector* Start = FighterStartPoints.Find(FIntPoint(Deck->GetIndex(), Slot)))
+        {
+            Position = Frame->GetComponentTransform().TransformPosition(*Start);
+            if (const LandingGear* Gear = Fighter.GetGear())
+                Position += Frame->GetUpVector() * Gear->GetClearance() * GetPresentationUnitsPerMeter();
+            return true;
+        }
+        break;
+    }
+    return false;
+}
+
+bool ACarrierActor::ResolveStagedFighterPosition(Ship& Fighter, const FVector& LaunchPosition, FVector& Position) const
+{
+    if (FighterTransferProgress >= 1.f || !ResolveFighterStart(Fighter, Position))
+        return false;
+    Position = FMath::Lerp(Position, LaunchPosition, FMath::SmoothStep(0.f, 1.f, FighterTransferProgress));
+    return true;
+}
+
 FVector ACarrierActor::ConvertDeckFighterToUE(Ship* Fighter)
 {
+    FVector Start;
+    if (Fighter && ResolveStagedFighterPosition(*Fighter, ConvertDeckWorldToUE(Fighter->GetLocation()), Start))
+        return Start;
     Ship* Carrier = GetCarrierSimulation();
     if (!Carrier || !Fighter || Fighter->GetCarrier() != Carrier)
         return Fighter ? ConvertDeckWorldToUE(Fighter->GetLocation()) : GetActorLocation();

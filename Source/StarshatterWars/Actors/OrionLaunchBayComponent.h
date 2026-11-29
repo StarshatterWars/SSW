@@ -38,6 +38,9 @@ struct FOrionLaunchMeshGroup
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     bool bHidden = false;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    bool bTransferDoor = false;
 };
 
 USTRUCT(BlueprintType)
@@ -121,8 +124,8 @@ class STARSHATTERWARS_API UOrionLaunchBayComponent : public USceneComponent
 public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
-    bool ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const;
     void SetLaunchAlert(bool bActive);
+    void SetTransferDoorOpening(float Opening);
     void RefreshLightScale();
     uint8 GetPoweredDeflector(const FVector& FighterPosition) const;
     void UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds);
@@ -137,6 +140,11 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UInstancedStaticMeshComponent>> AlertLenses;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UInstancedStaticMeshComponent>> TransferDoors;
+
+    float TransferDoorOpening = 0.f;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UPointLightComponent>> AlertLights;

@@ -1,5 +1,6 @@
 
 #include "FighterHUDDetails.h"
+#include "OrionShipActor.h"
 #include "MiniHUDLayout.h"
 #include "MiningCrystalEquipment.h"
 #include "HUDView.h"
@@ -163,7 +164,12 @@ namespace
     Sim* GetReadyCarrierLaunchSim()
     {
         Sim* LiveSim = Sim::GetSim();
-        return LiveSim && PlayerShip() && LiveSim->CanRequestPlayerCarrierLaunch() ? LiveSim : nullptr;
+        Ship* Fighter = PlayerShip();
+        const Ship* Carrier = Fighter ? Fighter->GetCarrier() : nullptr;
+        if (const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
+            Orion && Orion->IsFighterTransferInProgress())
+            return nullptr;
+        return LiveSim && Fighter && LiveSim->CanRequestPlayerCarrierLaunch() ? LiveSim : nullptr;
     }
 
 }

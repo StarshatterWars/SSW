@@ -1,6 +1,6 @@
 
 #include "SSWRuntimeSubsystem.h"
-#include "OrionShipActor.h"
+#include "CarrierActor.h"
 #include "FlightDeck.h"
 #include "Mission.h"
 #include "RuntimeShipVisualLifetime.h"
@@ -1697,19 +1697,15 @@ bool USSWRuntimeSubsystem::GetCarrierVisualPoint(const Ship* Carrier, const FVec
 
 FVector USSWRuntimeSubsystem::GetVisualSpawnLocationForRuntimeShip(Ship* RuntimeShip) const
 {
-    const FVector DeckPosition = GetRegionVisualLocationForRuntimeShip(RuntimeShip);
-    if (RuntimeShip && SimInstance && RuntimeShip == SimInstance->GetPlayerShip() &&
-        SimInstance->GetMission() && SimInstance->GetMission()->IsFreeFlight() &&
-        RuntimeShip->GetFlightPhase() < EOPSMode::LOCKED && RuntimeShip->GetDock() &&
-        RuntimeShip->GetDock()->IsLaunchDeck() && RuntimeShip->GetCarrier() &&
-        RuntimeShip->GetClassification() == CLASSIFICATION::FIGHTER)
-    {
-        const auto* Orion = Cast<AOrionShipActor>(RuntimeShip->GetCarrier()->GetNativePresentation());
-        FVector Lift;
-        if (Orion && Orion->ResolveFighterLift(DeckPosition, Lift))
-            return FVector(Lift.X, Lift.Y, DeckPosition.Z);
-    }
-    return DeckPosition;
+    const FVector LaunchPosition = GetRegionVisualLocationForRuntimeShip(RuntimeShip);
+    if (RuntimeShip && RuntimeShip->GetCarrier())
+        if (const auto* Visual = Cast<ACarrierActor>(RuntimeShip->GetCarrier()->GetNativePresentation()))
+        {
+            FVector Start;
+            if (Visual->ResolveStagedFighterPosition(*RuntimeShip, LaunchPosition, Start))
+                return Start;
+        }
+    return LaunchPosition;
 }
 
 void USSWRuntimeSubsystem::ClearProjectileVisuals()

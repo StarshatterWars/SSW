@@ -48,6 +48,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             Part->SetMaterial(Slot, Group.Materials[Slot]);
         Part->AddInstances(Group.Transforms, false, false, false);
         Part->RegisterComponent();
+        if (Group.bTransferDoor)
+            TransferDoors.Add(Part);
         if (Group.bAlertLens)
             AlertLenses.Add(Part);
         if (Group.ChaseRow != INDEX_NONE)
@@ -184,25 +186,6 @@ bool UOrionLaunchBayComponent::ResolveReadyRoomSpawn(FTransform& Spawn) const
     return true;
 }
 
-bool UOrionLaunchBayComponent::ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const
-{
-    if (!ActiveLayout || ActiveLayout->FighterLiftPositions.Num() != 4)
-        return false;
-
-    const FVector LocalDeck = GetComponentTransform().InverseTransformPosition(DeckPosition);
-    double Best = TNumericLimits<double>::Max();
-    for (const FVector& Position : ActiveLayout->FighterLiftPositions)
-    {
-        const double Distance = FMath::Abs(Position.Y - LocalDeck.Y);
-        if (Distance < Best)
-        {
-            Best = Distance;
-            Lift = GetComponentTransform().TransformPosition(Position);
-        }
-    }
-    return true;
-}
-
 AFlightDeckShield* UOrionLaunchBayComponent::FindLaunchShield(const FVector& LaunchStart)
 {
     const FVector2D OpeningExtent = FVector2D(4450.0, 1900.0) * GetComponentScale().GetAbsMax();
@@ -261,6 +244,16 @@ void UOrionLaunchBayComponent::RefreshLightScale()
     LastLightScale = Scale;
     for (int32 Index = 0; Index < BayLights.Num(); ++Index)
         BayLights[Index]->SetAttenuationRadius(AuthoredLightRadii[Index] * Scale);
+}
+
+void UOrionLaunchBayComponent::SetTransferDoorOpening(float Opening)
+{
+    if (TransferDoorOpening == Opening)
+        return;
+
+    TransferDoorOpening = Opening;
+    for (UInstancedStaticMeshComponent* Door : TransferDoors)
+        Door->SetRelativeLocation(FVector(0.0, 0.0, 1680.0 * Opening));
 }
 
 void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)

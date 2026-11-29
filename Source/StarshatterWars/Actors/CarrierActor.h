@@ -31,6 +31,9 @@ public:
     /** Converts a simulation world position via the carrier's rotated and scaled UE hull frame. */
     FVector ConvertDeckWorldToUE(const FVector& LegacyWorld) const;
 
+    bool ResolveFighterStart(Ship& Fighter, FVector& Position) const;
+    bool ResolveStagedFighterPosition(Ship& Fighter, const FVector& LaunchPosition, FVector& Position) const;
+
     /** Locked to the authored launch-slot lane while the flight-deck animation runs. */
     FVector ConvertDeckFighterToUE(Ship* Fighter);
 
@@ -119,6 +122,8 @@ protected:
     UCarrierFlightDeckComponent* AddNativeFlightDeck(int32 DeckIndex, bool bRecovery);
     UCarrierHangarComponent* AddNativeHangarBay(int32 DeckIndex);
     void SynchronizeNativeDeckLocations();
+    float FighterTransferProgress = 0.f;
+    void LoadFighterStartPoints(const TCHAR* File, USceneComponent& Frame);
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Carrier|Native Components")
     TArray<TObjectPtr<UCarrierFlightDeckComponent>> NativeFlightDecks;
@@ -132,6 +137,8 @@ protected:
 private:
     // Presentation state only. Pointers are not owned; entries are retired after launch.
     TMap<Ship*, double> CapturedLaunchLanes;
+    TMap<FIntPoint, FVector> FighterStartPoints;
+    TWeakObjectPtr<USceneComponent> FighterStartFrame;
     UPROPERTY(Transient)
     TArray<int32> LaunchMarkerDeckIndices;
     UPROPERTY(Transient)

@@ -6,6 +6,7 @@
 
 class UCarrierInteriorBuilderComponent;
 class UOrionLaunchBayComponent;
+class Mission;
 class UAudioComponent;
 class USoundCue;
 class UStaticMesh;
@@ -60,10 +61,10 @@ public:
     FVector FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye,
         bool bOverheadTaxi = false) const;
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
-    bool ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const;
     UStaticMeshComponent* GetReadyingRoomWalkDeck() const { return ReadyingRearDeck; }
     bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
     void PlayLaunchBayKlaxon();
+    bool IsFighterTransferInProgress() const { return bFighterTransferInProgress; }
     bool HasRecoveryBay(int32 DeckIndex) const;
     FVector GetRecoveryDoorStop(int32 DeckIndex) const;
     bool GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const;
@@ -76,6 +77,11 @@ protected:
 
 private:
     void ConfigureBulkhead();
+    void UpdateFighterTransfer(float DeltaTime);
+    const Mission* FighterTransferMission = nullptr;
+    bool bPreparingLaunch = false;
+    bool bFighterTransferInProgress = false;
+    float FighterTransferElapsed = 0.f;
     void CreateReadyingRoom();
 
     UPROPERTY(VisibleAnywhere, Category="Carrier|Launch")

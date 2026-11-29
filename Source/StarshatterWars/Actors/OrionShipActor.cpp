@@ -14,6 +14,11 @@
 #include "Materials/MaterialInterface.h"
 #include "OrionLaunchBayComponent.h"
 #include "Ship.h"
+#include "FreeFlightAssignment.h"
+#include "Mission.h"
+#include "PlayerCharacter.h"
+#include "SSWGameInstance.h"
+#include "Sim.h"
 #include "Sound/SoundCue.h"
 #include "UObject/ConstructorHelpers.h"
 #include "WorldPresentationScale.h"
@@ -185,10 +190,53 @@ void AOrionShipActor::OnConstruction(const FTransform& Transform)
     }
 }
 
+void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
+{
+    constexpr float DoorSeconds = 1.35f;
+    constexpr float TaxiSeconds = 4.75f;
+    Sim* Simulation = Sim::GetSim();
+    Mission* CurrentMission = Simulation ? Simulation->GetMission() : nullptr;
+    if (FighterTransferMission != CurrentMission)
+    {
+        FighterTransferMission = CurrentMission;
+        FighterTransferElapsed = 0.f;
+        bPreparingLaunch = false;
+    }
+    Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    FVector Start;
+    bool bStaging = CurrentMission && Pilot && ResolveFighterStart(*Pilot, Start);
+    if (bStaging && CurrentMission->IsFreeFlight())
+    {
+        const auto* Character = PlayerCharacter::GetCurrentPlayer();
+        auto* Instance = Cast<USSWGameInstance>(GetGameInstance());
+        bStaging = Character && Instance && FreeFlightAssignment::IsStarted(
+            Instance->GetTrainingAgent(), AgentAI::PilotKey(*Character));
+    }
+    if (bStaging)
+    {
+        if (!bPreparingLaunch)
+            PlayLaunchBayKlaxon();
+        bPreparingLaunch = true;
+        FighterTransferElapsed = FMath::Min(FighterTransferElapsed + DeltaTime, 2.f * DoorSeconds + TaxiSeconds);
+    }
+    else if (bPreparingLaunch)
+    {
+        // Wingmen already staged at the rail must stay there as the pilot launches.
+        FighterTransferElapsed = 2.f * DoorSeconds + TaxiSeconds;
+    }
+
+    FighterTransferProgress = FMath::Clamp((FighterTransferElapsed - DoorSeconds) / TaxiSeconds, 0.f, 1.f);
+    const float Opening = FMath::Clamp(FMath::Min(FighterTransferElapsed,
+        2.f * DoorSeconds + TaxiSeconds - FighterTransferElapsed) / DoorSeconds, 0.f, 1.f);
+    LaunchBayPresentation->SetTransferDoorOpening(FMath::SmoothStep(0.f, 1.f, Opening));
+    bFighterTransferInProgress = bStaging && FighterTransferElapsed < 2.f * DoorSeconds + TaxiSeconds;
+}
+
 void AOrionShipActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
-    bool bLaunching = false;
+    UpdateFighterTransfer(DeltaTime);
+    bool bLaunching = IsFighterTransferInProgress();
     uint8 PoweredLanes = 0;
     for (int32 DeckIndex = 0; DeckIndex < 2; ++DeckIndex)
     {
@@ -261,7 +309,8 @@ void AOrionShipActor::BeginPlay()
     Super::BeginPlay();
     if (GetNetMode() != NM_DedicatedServer && !bUseExperimentalLaunchLift &&
         RecoveryCutHull && HullMesh->GetStaticMesh() == RecoveryCutHull)
-        LaunchBayPresentation->LoadLayout(*HullMesh);
+        if (LaunchBayPresentation->LoadLayout(*HullMesh))
+            LoadFighterStartPoints(TEXT("Orion.json"), *LaunchBayPresentation);
     for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)
     {
         if (!HasRecoveryBay(BayIndex + 2))
@@ -463,11 +512,6 @@ bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVec
 bool AOrionShipActor::ResolveReadyRoomSpawn(FTransform& Spawn) const
 {
     return LaunchBayPresentation->ResolveReadyRoomSpawn(Spawn);
-}
-
-bool AOrionShipActor::ResolveFighterLift(const FVector& DeckPosition, FVector& Lift) const
-{
-    return LaunchBayPresentation->ResolveFighterLift(DeckPosition, Lift);
 }
 
 void AOrionShipActor::CreateReadyingRoom()

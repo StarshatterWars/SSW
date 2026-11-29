@@ -1,0 +1,9 @@
+{
+  "coordinate_space": "LaunchBayPresentation local Unreal centimeters, platform surface",
+  "fighter_starts": [
+    { "deck_index": 0, "slot_index": 0, "x": 69050, "y": 3183.341179, "z": -2038.174714 },
+    { "deck_index": 0, "slot_index": 1, "x": 69050, "y": 6366.682357, "z": -2038.174714 },
+    { "deck_index": 1, "slot_index": 0, "x": 69050, "y": -3183.341179, "z": -2038.174714 },
+    { "deck_index": 1, "slot_index": 1, "x": 69050, "y": -6366.682357, "z": -2038.174714 }
+  ]
+}
