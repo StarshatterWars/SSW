@@ -922,7 +922,7 @@ def build_bulkhead(level, position, dimensions, along_x, forward_sign, floor, me
                        position(opening - .30, sign * (fighter_inner + fighter_outer) / 2,
                                 floor + door_height / 2),
                        dimensions((.28, fighter_outer - fighter_inner + .24, door_height + .10)),
-                       metal)
+                       asset("/Game/Models/Orion/Bulkhead/M_Orion_BayDoor_PositiveX"))
         for edge, y in (("inner", fighter_inner - .19), ("outer", fighter_outer + .19)):
             place_mesh(prefix + side + " fighter " + edge + " jamb seal", cube,
                        position(opening, sign*y, floor + door_height / 2),
