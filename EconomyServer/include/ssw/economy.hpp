@@ -23,7 +23,7 @@ struct Facility {std::string id,name,system,region,recipe,kind="Factory";double 
     std::int64_t installation_fee=0,per_run_fee=0;
     std::vector<std::string> player_recipes;
 };
-struct Mine {std::string id,system,region,item;double reserve=0,rate=0,capacity=0;};
+struct Mine {std::string id,system,region,item;double reserve=0,rate=0,capacity=0;std::string surface,planet_warehouse;};
 struct Catalog {
     std::map<std::string,Good> goods;
     std::map<std::string,std::int64_t> hull_prices;

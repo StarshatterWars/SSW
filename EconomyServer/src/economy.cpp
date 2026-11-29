@@ -70,7 +70,12 @@ Catalog Catalog::load(const std::filesystem::path& root){
         require(result.recipes.contains(facility.recipe),"Facility references unknown recipe");require(result.facilities.emplace(facility.id,facility).second,"Duplicate facility");
     }
     for(const auto& row:read_json(root/"Cargo/background_mining.json")){
-        Mine mine;mine.id=row.at("Id");mine.system=row.at("System");mine.region=row.at("Region");mine.item=result.item(row.at("Item"));mine.reserve=positive(row.at("ReserveTonnes"),"Deposit reserve");mine.rate=positive(row.at("RateTonnesPerSecond"),"Mining rate");mine.capacity=positive(row.at("StorageTonnes"),"Mining storage");result.mines.push_back(mine);
+        Mine mine;mine.id=row.at("Id");mine.system=row.at("System");mine.region=row.at("Region");mine.item=result.item(row.at("Item"));mine.reserve=positive(row.at("ReserveTonnes"),"Deposit reserve");mine.rate=positive(row.at("RateTonnesPerSecond"),"Mining rate");mine.capacity=positive(row.at("StorageTonnes"),"Mining storage");mine.surface=row.value("SurfaceRegion",std::string());
+        mine.planet_warehouse=row.value("PlanetWarehouse",std::string());
+        require(mine.surface.empty()==mine.planet_warehouse.empty(),"Incomplete lunar freight chain");
+        require(mine.surface.empty() || (mine.surface!=mine.region && mine.planet_warehouse!=mine.region &&
+            mine.planet_warehouse!=mine.surface && result.goods.at(mine.item).tonnes>0),"Invalid lunar freight chain");
+        result.mines.push_back(std::move(mine));
     }
     const auto galaxy=read_json(root/"Galaxy/galaxy.json");
     for(const auto& system:galaxy.at("systems"))result.links[system.at("name")]=system.value("link",std::vector<std::string>{});
@@ -123,10 +128,19 @@ void World::add_catalog_mines() {
     const double now=state_.at("clock");
     auto& mines=state_.at("mines");
     for(const auto& mine:catalog_.mines) {
-        if(mines.contains(mine.id)) continue;
-        const auto hold=mine.system+"/"+mine.region+"/Ore";
-        inventory(hold,"NPC/"+hold,mine.system,mine.capacity);
-        mines[mine.id]={{"remaining",mine.reserve},{"inventory",hold},{"lastAt",now},{"due",now+60.0}};
+        const auto transfer=mine.system+"/"+mine.region+"/Ore";
+        auto hold=transfer;
+        inventory(transfer,"NPC/"+transfer,mine.system,mine.capacity);
+        if(!mine.surface.empty()){
+            hold=mine.system+"/"+mine.surface+"/Ore";
+            const auto planet=mine.system+"/"+mine.planet_warehouse+"/Ore";
+            inventory(hold,"NPC/"+hold,mine.system,mine.capacity);
+            inventory(planet,"NPC/"+planet,mine.system,10000.0);
+        }
+        if(!mines.contains(mine.id))
+            mines[mine.id]={{"remaining",mine.reserve},{"inventory",hold},{"lastAt",now},{"due",now+60.0}};
+        else if(!mine.surface.empty())
+            mines[mine.id]["inventory"]=hold; // Existing ore and in-flight shipments retain their original inventories.
     }
 }
 std::string World::id(const std::string& prefix){auto number=state_["sequence"].get<std::uint64_t>()+1;state_["sequence"]=number;return prefix+std::to_string(number);}
@@ -264,6 +278,18 @@ void World::freight(double now){
     }
     if(now+epsilon<state_["nextDispatch"].get<double>())return;state_["nextDispatch"]=now+60;
     std::vector<std::string> sources;for(const auto& [key,inv]:state_["inventories"].items())if(inv["active"].get<bool>()&&!inv["stock"].empty()&&(key.ends_with("/Ore")||key.ends_with("/Output")))sources.push_back(key);
+    // Lunar ore has a fixed destination for each local leg. Only the planetary warehouse
+    // participates as an ordinary upstream supplier for industry.
+    struct LocalLeg {std::string destination,from,to;double seconds;};
+    std::map<std::string,LocalLeg> lunar;
+    for(const auto& mine:catalog_.mines){
+        if(mine.surface.empty())continue;
+        const auto surface=mine.system+"/"+mine.surface;
+        const auto station=mine.system+"/"+mine.region;
+        const auto planet=mine.system+"/"+mine.planet_warehouse;
+        lunar.try_emplace(surface+"/Ore",LocalLeg{station+"/Ore",surface,station,120.0});
+        lunar.try_emplace(station+"/Ore",LocalLeg{planet+"/Ore",station,planet,180.0});
+    }
     if(sources.empty())return;const auto cursor=state_["dispatchCursor"].get<std::size_t>(),budget=std::min<std::size_t>(32,sources.size());
     std::map<std::pair<std::string,std::string>,std::vector<std::string>> routes;
     const auto routeFor = [&](const std::string& from, const std::string& to) -> const std::vector<std::string>& {
@@ -275,6 +301,24 @@ void World::freight(double now){
         const auto& sourceSystem = src["system"].get_ref<const std::string&>();
         for(const auto& [item,value]:src["stock"].items()){
             (void)value;const auto& good=catalog_.goods.at(item);if(good.tonnes<=0||available(source,item)<=epsilon||item.ends_with(" assembled hull"))continue;
+            if(const auto leg=lunar.find(source);leg!=lunar.end()){
+                const auto& [destination,from,to,seconds]=leg->second;
+                auto& dst=state_["inventories"].at(destination);
+                if(!dst.at("active").get<bool>())continue;
+                const double room=std::max(0.0,dst.at("capacity").get<double>()-used(destination)
+                    -dst.at("reservedOutput").get<double>());
+                double n=std::min({available(source,item),room/good.tonnes,48.0/good.tonnes});
+                if(good.whole)n=std::floor(n);
+                if(n<=epsilon)continue;
+                const std::string buyer=dst.at("owner"),seller=src.at("owner");
+                state_["inventories"][source]["reservedPickup"][item]=src["reservedPickup"].value(item,0.0)+n;
+                dst["reservedOutput"]=dst.at("reservedOutput").get<double>()+n*good.tonnes;
+                state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},
+                    {"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",0},{"status","Pickup"},
+                    {"route",{from,to}},{"due",now+n*good.tonnes},{"travelSeconds",seconds}});
+                done=true;
+                break;
+            }
             std::vector<std::pair<std::size_t,std::pair<std::string,double>>> targets;
             for(const auto& [key,f]:catalog_.facilities){(void)key;if(f.kind=="Storage")continue;const auto dest=warehouse(f,false);double desired=0;
                 for(const auto& r_id:f.recipes){const auto& r=catalog_.recipes.at(r_id);if(!contains(f.activities,r.activity))continue;for(const auto& m:r.inputs)if(m.item==item)desired=std::max(desired,m.quantity*20);if(contains(r.minerals,item))desired=std::max(desired,r.input_tonnes*5/good.tonnes);}

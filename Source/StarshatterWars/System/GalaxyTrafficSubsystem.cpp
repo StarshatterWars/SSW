@@ -72,7 +72,7 @@ bool UGalaxyTrafficSubsystem::LoadEconomyCatalogs()
         if(!O->TryGetStringField(TEXT("Id"),Id) || !O->TryGetStringField(TEXT("System"),System) || !O->TryGetStringField(TEXT("Region"),Region) || !O->TryGetStringField(TEXT("Item"),Item) ||
             !O->TryGetNumberField(TEXT("ReserveTonnes"),Mine.Reserve) || !O->TryGetNumberField(TEXT("RateTonnesPerSecond"),Mine.Rate) || !O->TryGetNumberField(TEXT("StorageTonnes"),Mine.Capacity))return false;
         if(Id.IsEmpty() || System.IsEmpty() || Region.IsEmpty() || Item.IsEmpty() || !FMath::IsFinite(Mine.Reserve) || Mine.Reserve<=0 || !FMath::IsFinite(Mine.Rate) || Mine.Rate<=0 || !FMath::IsFinite(Mine.Capacity) || Mine.Capacity<=0)return false;
-        Mine.Id=FName(*Id);Mine.System=FName(*System);Mine.Region=FName(*Region);Mine.Item=DataTableUtils::MakeValidName(Item);NewMines.Add(Mine);}
+        Mine.Id=FName(*Id);Mine.System=FName(*System);Mine.Region=FName(*Region);Mine.Item=DataTableUtils::MakeValidName(Item);FString SurfaceRegion;if(O->TryGetStringField(TEXT("SurfaceRegion"),SurfaceRegion))Mine.SurfaceRegion=FName(*SurfaceRegion);NewMines.Add(Mine);}
     for(const auto& Pair:NewFacilities)if(!NewRecipes.Contains(Pair.Value.Recipe))return false;
     Facilities=MoveTemp(NewFacilities);Recipes=MoveTemp(NewRecipes);Mines=MoveTemp(NewMines);bCatalogsLoaded=true;
     UE_LOG(LogTemp,Display,TEXT("[Economy] Native catalogs: %d facilities, %d recipes, %d background mining crews. No level actors required."),Facilities.Num(),Recipes.Num(),Mines.Num());return true;
@@ -288,6 +288,9 @@ void UGalaxyTrafficSubsystem::Despawn(Sim& Simulation,FGuid Id)
 }
 void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job,FEconomyState& Economy)
 {
+    // Server sector routes can include ground pickup and virtual warehouse endpoints.
+    // Only ordinary orbital freight currently has a live flight path.
+    if (!Job.ServerRoute.IsEmpty() && Job.ServerRoute[0].ToString().Contains(TEXT("/"))) return;
     auto* Players=GetGameInstance()?GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;if(!Players)return;
     int32 Existing=0;for(const auto& Pair:LiveShips)for(const auto& Row:Players->GetPlayerInfo().Traffic.Journeys)if(Row.Id==Pair.Key && Row.bPatrol==Job.bPatrol)++Existing;
     if(Existing>=(Job.bPatrol?PatrolBudget:ActiveBudget) || LiveShips.Contains(Job.Id) || Job.IsFinished())return;
@@ -919,6 +922,7 @@ void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incomin
     {
         if(const auto* Old=Current.Journeys.FindByPredicate([&](const auto& Row){return Row.Id==J.Id;}))
         {J.HullId=Old->HullId;J.ShipName=Old->ShipName;J.CurrentSector=Old->CurrentSector;J.RouteIndex=Old->RouteIndex;J.Route=Old->Route;J.Origin=Old->Origin;J.Destination=Old->Destination;}
+        if (!J.ServerRoute.IsEmpty() && J.ServerRoute[0].ToString().Contains(TEXT("/"))) continue;
         if(const auto* From=Endpoint(J.SourceInventory))if(const auto* To=Endpoint(J.DestinationInventory))
         {J.Origin=From->Id;J.Destination=To->Id;if(J.Route.IsEmpty())J.Route=TrafficAI::Route(Sectors,From->Sector,To->Sector);if(J.CurrentSector.IsNone())J.CurrentSector=From->Sector;}
     }

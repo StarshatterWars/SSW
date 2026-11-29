@@ -13,7 +13,7 @@
 #include "RepairAI.h"
 #include "HAL/CriticalSection.h"
 class FQueuedThreadPool;
-struct FNativeBackgroundMine {FName Id,System,Region,Item;double Reserve=0,Rate=0,Capacity=0;};
+struct FNativeBackgroundMine {FName Id,System,Region,Item;double Reserve=0,Rate=0,Capacity=0;FName SurfaceRegion=NAME_None;};
 struct FNativeStorePurchase
 {
     FShipStoreOffer Offer;

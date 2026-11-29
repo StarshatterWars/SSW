@@ -240,7 +240,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 if (!Trip.IsCargo() || Trip.bPatrol) continue;
                 const bool bHistorical = Trip.Phase == EGalaxyTrafficPhase::Completed || Trip.Phase == EGalaxyTrafficPhase::Lost;
                 if (bHistorical && !*ShowAllStatuses) continue;
-                if (*Range == 1 && (Sector.IsNone() || (Trip.CurrentSector != Sector && !Trip.Route.Contains(Sector)))) continue;
+                if (*Range == 1 && (Sector.IsNone() || (Trip.CurrentSector != Sector && !Trip.Route.Contains(Sector) && !Trip.ServerRoute.Contains(Sector)))) continue;
                 if (*Range == 2 && !InNearbySystem(Trip.SourceInventory) && !InNearbySystem(Trip.DestinationInventory)) continue;
                 const FText Phases[] = {INVTEXT("WAITING"), INVTEXT("LOADING"), INVTEXT("IN TRANSIT"), INVTEXT("UNLOADING"), INVTEXT("COMPLETE"), INVTEXT("LOST"), INVTEXT("BLOCKED")};
                 const int32 Phase = static_cast<int32>(Trip.Phase);
@@ -253,8 +253,8 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 const FText CargoName = Commodity && !Commodity->DisplayName.IsEmpty()
                     ? FText::FromString(Commodity->DisplayName) : FText::FromName(Trip.Item);
                 const auto Current = FreightCurrentLocation(Trip, Simulation);
-                const bool bSystemRoute = !Trip.ServerRoute.IsEmpty();
-                const auto& Hops = bSystemRoute ? Trip.ServerRoute : Trip.Route;
+                const bool bSystemRoute = !Trip.ServerRoute.IsEmpty() && !Trip.ServerRoute[0].ToString().Contains(TEXT("/"));
+                const auto& Hops = Trip.ServerRoute.IsEmpty() ? Trip.Route : Trip.ServerRoute;
                 TArray<FText> RouteLabels;
                 for (FName Hop : Hops)
                     RouteLabels.Add(FText::FromName(Hop));
@@ -390,7 +390,8 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                 {
                     const double* Remaining = Economy.BackgroundOreRemaining.Find(Mine.Id);
                     if (!Remaining || !Matches(Mine.System)) continue;
-                    const FName Hold = FEconomyRuntime::Warehouse(Mine.System.ToString(), Mine.Region.ToString(), TEXT("Ore"));
+                    const FName Site = Mine.SurfaceRegion.IsNone() ? Mine.Region : Mine.SurfaceRegion;
+                    const FName Hold = FEconomyRuntime::Warehouse(Mine.System.ToString(), Site.ToString(), TEXT("Ore"));
                     const auto* Output = Economy.Inventories.Find(Hold);
                     if (!Output) continue;
                     const double Extracted = FMath::Max(0.0, Mine.Reserve - *Remaining);
@@ -399,7 +400,7 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                     else if (*Remaining <= UE_SMALL_NUMBER) State = INVTEXT("DEPLETED");
                     else if (FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
                         State = INVTEXT("OUTPUT FULL");
-                    Add({{FreightPlaceName(Mine.System.ToString())}, {FreightPlaceName(Mine.Region.ToString())},
+                    Add({{FreightPlaceName(Mine.System.ToString())}, {FreightPlaceName(Site.ToString())},
                         {CargoName(Mine.Item)}, {Tonnes(Extracted)}, {Tonnes(*Remaining)}, {State}});
                 }
         }

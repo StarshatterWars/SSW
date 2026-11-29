@@ -26,9 +26,47 @@ int main(int argc,char** argv){try{
         migrated.restore(std::move(old));
         check(migrated.state()["mines"][existing.id]["remaining"] == 42.0, "Upgrade preserves depleted reserves");
         check(migrated.state()["mines"][moon->id]["remaining"] == moon->reserve, "Upgrade adds missing moon reserve");
-        migrated.advance(60.0);
-        check(migrated.state()["mines"][moon->id]["remaining"].get<double>() < moon->reserve,
-            "Mine produces into its orbital warehouse without a loaded sector");
+        check(moon->surface == "Hermes Mining Site" && moon->planet_warehouse == "Dante Orbital Warehouse",
+            "Hermes ore uses the parent planet's warehouse");
+        auto lunarCatalog = catalog;
+        lunarCatalog.mines = {*moon};
+        ssw::World lunar(lunarCatalog);
+        const auto surface = moon->system+"/"+moon->surface+"/Ore";
+        const auto transfer = moon->system+"/"+moon->region+"/Ore";
+        const auto planet = moon->system+"/"+moon->planet_warehouse+"/Ore";
+        const auto ore = [&](const ssw::World& current, const std::string& key) {
+            return current.state().at("inventories").at(key).at("stock").value(moon->item,0.0);
+        };
+        lunar.advance(60.0);
+        check(ore(lunar,surface)>0 && ore(lunar,transfer)==0 && ore(lunar,planet)==0,
+            "Extraction starts in surface stock");
+        lunar.advance(1.0);
+        check(ore(lunar,surface)==0 && ore(lunar,transfer)==0 && ore(lunar,planet)==0,
+            "Pickup moves stock into a freighter until it unloads");
+        ssw::World resumedLunar(lunarCatalog);
+        resumedLunar.restore(lunar.state());
+        lunar.advance(180.0);
+        resumedLunar.advance(180.0);
+        check(ore(lunar,planet)==0 && lunar.state()==resumedLunar.state(),
+            "First leg resumes deterministically, with no early planet credit");
+        lunar.advance(200.0);
+        check(ore(lunar,planet)>0,"Second leg delivers ore to the planetary warehouse");
+        bool firstDelivered=false, secondDelivered=false;
+        for(const auto& trip:lunar.state().at("journeys")){
+            if(trip.at("status")!="Delivered")continue;
+            firstDelivered |= trip.at("source")==surface && trip.at("destination")==transfer;
+            secondDelivered |= trip.at("source")==transfer && trip.at("destination")==planet;
+        }
+        check(firstDelivered && secondDelivered,"Both legs go through the freight ledger");
+        auto legacy=lunar.state();
+        legacy["mines"][moon->id]["inventory"]=transfer;
+        const auto stockBefore=legacy["inventories"][transfer]["stock"];
+        const auto remainingBefore=legacy["mines"][moon->id]["remaining"];
+        lunar.restore(std::move(legacy));
+        check(lunar.state()["mines"][moon->id]["inventory"]==surface &&
+              lunar.state()["mines"][moon->id]["remaining"]==remainingBefore &&
+              lunar.state()["inventories"][transfer]["stock"]==stockBefore,
+            "Migration keeps reserves and transfer stock while redirecting new extraction");
     }
     const auto root=std::filesystem::temp_directory_path()/("SSW economy tests "+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));std::filesystem::create_directories(root);const auto save=root/"economy.json";
     world.advance(10800);world.checkpoint(save);ssw::World restored(catalog);check(restored.load_checkpoint(save),"Checkpoint restored");check(restored.state()==world.state(),"Every inventory/job/journey/clock round trips");restored.advance(10800);restored.validate();const auto status=restored.status();std::cout<<status.dump(2)<<'\n';check(status.at("completedJobs").get<std::size_t>()>0,"Unloaded native economy produces goods");check(status.at("deliveredFreight").get<std::size_t>()>0,"Freight unloads before destination credit");

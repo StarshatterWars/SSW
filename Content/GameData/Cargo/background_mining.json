@@ -906,7 +906,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Synad Mining Site",
+    "PlanetWarehouse": "Adonis Orbital Warehouse"
   },
   {
     "Id": "Jarnell/Olan Mining Site/pyroxene",
@@ -915,7 +917,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Olan Mining Site",
+    "PlanetWarehouse": "Adonis Orbital Warehouse"
   },
   {
     "Id": "Jarnell/Amnia Mining Site/plagioclase",
@@ -924,7 +928,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Amnia Mining Site",
+    "PlanetWarehouse": "Adonis Orbital Warehouse"
   },
   {
     "Id": "Jarnell/Lanora Mining Site/magnetite",
@@ -933,7 +939,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Lanora Mining Site",
+    "PlanetWarehouse": "Jarnell Orbital Warehouse"
   },
   {
     "Id": "Jarnell/Kash Mining Site/ilmenite",
@@ -942,7 +950,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Kash Mining Site",
+    "PlanetWarehouse": "Dawn Orbital Warehouse"
   },
   {
     "Id": "Jarnell/Kara Mining Site/hematite",
@@ -951,7 +961,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Kara Mining Site",
+    "PlanetWarehouse": "Dawn Orbital Warehouse"
   },
   {
     "Id": "Jarnell/Soma Mining Site/graphite",
@@ -960,7 +972,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Soma Mining Site",
+    "PlanetWarehouse": "Dawn Orbital Warehouse"
   },
   {
     "Id": "Jarnell/Tarina Mining Site/quartz",
@@ -969,7 +983,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Tarina Mining Site",
+    "PlanetWarehouse": "Dawn Orbital Warehouse"
   },
   {
     "Id": "Borova/Bolus Mining Site/olivine",
@@ -978,7 +994,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Bolus Mining Site",
+    "PlanetWarehouse": "Borova Orbital Warehouse"
   },
   {
     "Id": "Borova/Dana I Mining Site/pyroxene",
@@ -987,7 +1005,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Dana I Mining Site",
+    "PlanetWarehouse": "Danova Orbital Warehouse"
   },
   {
     "Id": "Borova/Dana II Mining Site/plagioclase",
@@ -996,7 +1016,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Dana II Mining Site",
+    "PlanetWarehouse": "Danova Orbital Warehouse"
   },
   {
     "Id": "Borova/Vanna Mining Site/magnetite",
@@ -1005,7 +1027,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Vanna Mining Site",
+    "PlanetWarehouse": "Zhalisal Orbital Warehouse"
   },
   {
     "Id": "Borova/Mara Mining Site/ilmenite",
@@ -1014,7 +1038,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Mara Mining Site",
+    "PlanetWarehouse": "Zhalisal Orbital Warehouse"
   },
   {
     "Id": "Borova/Folla Mining Site/hematite",
@@ -1023,7 +1049,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Folla Mining Site",
+    "PlanetWarehouse": "Zhalisal Orbital Warehouse"
   },
   {
     "Id": "Borova/Amina Mining Site/graphite",
@@ -1032,7 +1060,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Amina Mining Site",
+    "PlanetWarehouse": "Zhalisal Orbital Warehouse"
   },
   {
     "Id": "Paragon/Porthos Mining Site/quartz",
@@ -1041,7 +1071,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Porthos Mining Site",
+    "PlanetWarehouse": "Paragon Orbital Warehouse"
   },
   {
     "Id": "Paragon/Aklan Mining Site/olivine",
@@ -1050,7 +1082,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Aklan Mining Site",
+    "PlanetWarehouse": "Atlan Orbital Warehouse"
   },
   {
     "Id": "Paragon/Azlan Mining Site/pyroxene",
@@ -1059,7 +1093,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Azlan Mining Site",
+    "PlanetWarehouse": "Atlan Orbital Warehouse"
   },
   {
     "Id": "Thralis/Penelope Mining Site/plagioclase",
@@ -1068,7 +1104,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Penelope Mining Site",
+    "PlanetWarehouse": "Zeus Orbital Warehouse"
   },
   {
     "Id": "Thralis/Persephone Mining Site/magnetite",
@@ -1077,7 +1115,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Persephone Mining Site",
+    "PlanetWarehouse": "Zeus Orbital Warehouse"
   },
   {
     "Id": "Thralis/Aenia Mining Site/ilmenite",
@@ -1086,7 +1126,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Aenia Mining Site",
+    "PlanetWarehouse": "Zeus Orbital Warehouse"
   },
   {
     "Id": "Janus/Hermes Mining Site/hematite",
@@ -1095,7 +1137,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Hermes Mining Site",
+    "PlanetWarehouse": "Dante Orbital Warehouse"
   },
   {
     "Id": "Janus/Lanos Mining Site/graphite",
@@ -1104,7 +1148,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Lanos Mining Site",
+    "PlanetWarehouse": "Janek Orbital Warehouse"
   },
   {
     "Id": "Janus/Fenris Mining Site/quartz",
@@ -1113,7 +1159,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Fenris Mining Site",
+    "PlanetWarehouse": "Alystra Orbital Warehouse"
   },
   {
     "Id": "Janus/Navara Mining Site/olivine",
@@ -1122,7 +1170,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Navara Mining Site",
+    "PlanetWarehouse": "Alystra Orbital Warehouse"
   },
   {
     "Id": "Solus/Kalon Mining Site/pyroxene",
@@ -1131,7 +1181,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Kalon Mining Site",
+    "PlanetWarehouse": "Solus Orbital Warehouse"
   },
   {
     "Id": "Solus/Ovid Mining Site/plagioclase",
@@ -1140,7 +1192,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Ovid Mining Site",
+    "PlanetWarehouse": "Trellis Orbital Warehouse"
   },
   {
     "Id": "Solus/Archimedes Mining Site/magnetite",
@@ -1149,7 +1203,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Archimedes Mining Site",
+    "PlanetWarehouse": "Trellis Orbital Warehouse"
   },
   {
     "Id": "Solus/Flor Mining Site/ilmenite",
@@ -1158,7 +1214,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Flor Mining Site",
+    "PlanetWarehouse": "Trellis Orbital Warehouse"
   },
   {
     "Id": "Silessia/Tannis Mining Site/hematite",
@@ -1167,7 +1225,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Tannis Mining Site",
+    "PlanetWarehouse": "Silessia Orbital Warehouse"
   },
   {
     "Id": "Silessia/Proson I Mining Site/graphite",
@@ -1176,7 +1236,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Proson I Mining Site",
+    "PlanetWarehouse": "Prosenar Orbital Warehouse"
   },
   {
     "Id": "Silessia/Proson II Mining Site/quartz",
@@ -1185,7 +1247,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Proson II Mining Site",
+    "PlanetWarehouse": "Prosenar Orbital Warehouse"
   },
   {
     "Id": "Silessia/Vesta I Mining Site/olivine",
@@ -1194,7 +1258,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Vesta I Mining Site",
+    "PlanetWarehouse": "Vesta Orbital Warehouse"
   },
   {
     "Id": "Silessia/Vesta II Mining Site/pyroxene",
@@ -1203,7 +1269,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Vesta II Mining Site",
+    "PlanetWarehouse": "Vesta Orbital Warehouse"
   },
   {
     "Id": "Silessia/Vesta III Mining Site/plagioclase",
@@ -1212,7 +1280,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Vesta III Mining Site",
+    "PlanetWarehouse": "Vesta Orbital Warehouse"
   },
   {
     "Id": "Haiche/Eiller Mining Site/magnetite",
@@ -1221,7 +1291,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Eiller Mining Site",
+    "PlanetWarehouse": "Haiche Orbital Warehouse"
   },
   {
     "Id": "Haiche/Corvus Mining Site/ilmenite",
@@ -1230,7 +1302,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Corvus Mining Site",
+    "PlanetWarehouse": "Cygnus Orbital Warehouse"
   },
   {
     "Id": "Haiche/Aquilae Mining Site/hematite",
@@ -1239,7 +1313,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Aquilae Mining Site",
+    "PlanetWarehouse": "Cygnus Orbital Warehouse"
   },
   {
     "Id": "Haiche/Benares Mining Site/graphite",
@@ -1248,7 +1324,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Benares Mining Site",
+    "PlanetWarehouse": "Tal Amin Orbital Warehouse"
   },
   {
     "Id": "Haiche/Kala Mining Site/quartz",
@@ -1257,7 +1335,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Kala Mining Site",
+    "PlanetWarehouse": "Tal Amin Orbital Warehouse"
   },
   {
     "Id": "Renser/Asur Mining Site/olivine",
@@ -1266,7 +1346,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Asur Mining Site",
+    "PlanetWarehouse": "Marisol Orbital Warehouse"
   },
   {
     "Id": "Renser/Malinus Mining Site/pyroxene",
@@ -1275,7 +1357,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Malinus Mining Site",
+    "PlanetWarehouse": "Marisol Orbital Warehouse"
   },
   {
     "Id": "Renser/Florina Mining Site/plagioclase",
@@ -1284,7 +1368,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Florina Mining Site",
+    "PlanetWarehouse": "Marisol Orbital Warehouse"
   },
   {
     "Id": "Loris/Ansel Mining Site/magnetite",
@@ -1293,7 +1379,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Ansel Mining Site",
+    "PlanetWarehouse": "Duna Orbital Warehouse"
   },
   {
     "Id": "Loris/Kaius Mining Site/ilmenite",
@@ -1302,7 +1390,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Kaius Mining Site",
+    "PlanetWarehouse": "Duna Orbital Warehouse"
   },
   {
     "Id": "Loris/Demeter Mining Site/hematite",
@@ -1311,7 +1401,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Demeter Mining Site",
+    "PlanetWarehouse": "Casalle Orbital Warehouse"
   },
   {
     "Id": "Loris/Thoraine Mining Site/graphite",
@@ -1320,7 +1412,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Thoraine Mining Site",
+    "PlanetWarehouse": "Casalle Orbital Warehouse"
   },
   {
     "Id": "Ostara/Ur Mining Site/quartz",
@@ -1329,7 +1423,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Ur Mining Site",
+    "PlanetWarehouse": "Aram Orbital Warehouse"
   },
   {
     "Id": "Kolchev/Odin Mining Site/olivine",
@@ -1338,7 +1434,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Odin Mining Site",
+    "PlanetWarehouse": "Kolchev Orbital Warehouse"
   },
   {
     "Id": "Kolchev/Anya Mining Site/pyroxene",
@@ -1347,7 +1445,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Anya Mining Site",
+    "PlanetWarehouse": "Volova Orbital Warehouse"
   },
   {
     "Id": "Kolchev/Vlad Mining Site/plagioclase",
@@ -1356,7 +1456,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Vlad Mining Site",
+    "PlanetWarehouse": "Volova Orbital Warehouse"
   },
   {
     "Id": "Kolchev/Dmitri Mining Site/magnetite",
@@ -1365,7 +1467,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Dmitri Mining Site",
+    "PlanetWarehouse": "Volova Orbital Warehouse"
   },
   {
     "Id": "Korius/Covana Mining Site/ilmenite",
@@ -1374,7 +1478,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Covana Mining Site",
+    "PlanetWarehouse": "Moneta Orbital Warehouse"
   },
   {
     "Id": "Korius/Korius Mining Site/hematite",
@@ -1383,7 +1489,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Korius Mining Site",
+    "PlanetWarehouse": "Rhomin Orbital Warehouse"
   },
   {
     "Id": "Korius/Adantar Mining Site/graphite",
@@ -1392,7 +1500,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Adantar Mining Site",
+    "PlanetWarehouse": "Rhomin Orbital Warehouse"
   },
   {
     "Id": "Radix/Trump Mining Site/quartz",
@@ -1401,7 +1511,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Trump Mining Site",
+    "PlanetWarehouse": "Senna Orbital Warehouse"
   },
   {
     "Id": "Radix/Ariadne Mining Site/olivine",
@@ -1410,7 +1522,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Ariadne Mining Site",
+    "PlanetWarehouse": "Radix Orbital Warehouse"
   },
   {
     "Id": "Radix/Oberon Mining Site/pyroxene",
@@ -1419,7 +1533,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Oberon Mining Site",
+    "PlanetWarehouse": "Cavenda Orbital Warehouse"
   },
   {
     "Id": "Radix/Titania Mining Site/plagioclase",
@@ -1428,7 +1544,9 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Titania Mining Site",
+    "PlanetWarehouse": "Cavenda Orbital Warehouse"
   },
   {
     "Id": "Isham/Tarawa Mining Site/magnetite",
@@ -1437,7 +1555,9 @@
     "Item": "magnetite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Tarawa Mining Site",
+    "PlanetWarehouse": "Senesca Orbital Warehouse"
   },
   {
     "Id": "Isham/Maia Mining Site/ilmenite",
@@ -1446,7 +1566,9 @@
     "Item": "ilmenite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Maia Mining Site",
+    "PlanetWarehouse": "Senesca Orbital Warehouse"
   },
   {
     "Id": "Isham/Alin Mining Site/hematite",
@@ -1455,7 +1577,9 @@
     "Item": "hematite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Alin Mining Site",
+    "PlanetWarehouse": "Ramek Orbital Warehouse"
   },
   {
     "Id": "Isham/Orpheus Mining Site/graphite",
@@ -1464,7 +1588,9 @@
     "Item": "graphite",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Orpheus Mining Site",
+    "PlanetWarehouse": "Ramek Orbital Warehouse"
   },
   {
     "Id": "Isham/Tenebrus Mining Site/quartz",
@@ -1473,7 +1599,9 @@
     "Item": "quartz",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Tenebrus Mining Site",
+    "PlanetWarehouse": "Ramek Orbital Warehouse"
   },
   {
     "Id": "Marak/Manarkan Mining Site/olivine",
@@ -1482,7 +1610,9 @@
     "Item": "olivine",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Manarkan Mining Site",
+    "PlanetWarehouse": "Marak Orbital Warehouse"
   },
   {
     "Id": "Trocanther/Liriope Mining Site/pyroxene",
@@ -1491,7 +1621,9 @@
     "Item": "pyroxene",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Liriope Mining Site",
+    "PlanetWarehouse": "Narcissus Orbital Warehouse"
   },
   {
     "Id": "Trocanther/Echo Mining Site/plagioclase",
@@ -1500,6 +1632,8 @@
     "Item": "plagioclase",
     "ReserveTonnes": 40000,
     "RateTonnesPerSecond": 0.005,
-    "StorageTonnes": 1500
+    "StorageTonnes": 1500,
+    "SurfaceRegion": "Echo Mining Site",
+    "PlanetWarehouse": "Narcissus Orbital Warehouse"
   }
 ]
