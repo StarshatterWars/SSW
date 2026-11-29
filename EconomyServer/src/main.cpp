@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <deque>
 #include <fstream>
 #include <iostream>
 #include <mutex>
@@ -17,6 +18,18 @@
 #endif
 namespace {
 using clock_type=std::chrono::steady_clock;
+ssw::json projection_patch(const ssw::json& before,const ssw::json& after)
+{
+    if(!before.is_object()||!after.is_object())return after;
+    auto patch=ssw::json::object();
+    for(const auto& [name,value]:before.items())if(!after.contains(name))patch[name]=nullptr;
+    for(const auto& [name,value]:after.items()){
+        const auto previous=before.find(name);
+        if(previous==before.end())patch[name]=value;
+        else if(*previous!=value)patch[name]=projection_patch(*previous,value);
+    }
+    return patch;
+}
 std::int64_t utc(){return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();}
 unsigned long process_id(){
 #ifdef _WIN32
@@ -62,7 +75,10 @@ int run(int argc,char** argv){
 #endif
         const auto key=token();{std::ofstream secret(state_directory/"authority.key",std::ios::trunc);if(!(secret<<key))throw std::runtime_error("Could not write local authority key");}
         const auto began=clock_type::now();std::mutex mutex;std::condition_variable wake;std::atomic<bool> stopping{false};std::string persistence_error;
-        httplib::Server http;http.new_task_queue=[] {return new httplib::ThreadPool(2);};http.set_payload_max_length(16*1024*1024);http.set_read_timeout(5,0);http.set_write_timeout(5,0);http.set_keep_alive_max_count(16);
+        std::deque<ssw::json> projections;
+        std::condition_variable projection_changed;
+        bool display_waiting=false;
+        httplib::Server http;http.new_task_queue=[] {return new httplib::ThreadPool(4);};http.set_payload_max_length(16*1024*1024);http.set_read_timeout(5,0);http.set_write_timeout(5,0);http.set_keep_alive_max_count(1);
 #ifdef _WIN32
         http.set_socket_options([](socket_t socket){int yes=1;setsockopt(socket,SOL_SOCKET,SO_EXCLUSIVEADDRUSE,reinterpret_cast<const char*>(&yes),sizeof(yes));});
 #endif
@@ -72,7 +88,43 @@ int run(int argc,char** argv){
         http.Post("/v1/commands",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;try{const auto command=ssw::json::parse(request.body);
             const auto action=command.value("action",std::string());
             if(action=="create_account"||action=="buy"){respond(response,{{"ok",false},{"error","Player wallets and cargo belong to the player domain; use prepared external trades"}},400);return;}
-            std::lock_guard lock(mutex);if(action=="npc_projection"||action=="player_job_status"||action=="external_trade_status"||action=="quote_external_trade"||(action=="observe_freight"&&!command.value("lost",false))){respond(response,world.execute(command));if(action=="observe_freight")wake.notify_all();return;}if(!persistence_error.empty()){respond(response,{{"ok",false},{"error","Economy persistence is unavailable; mutations suspended"}},503);return;}const auto before=world.state();try{
+            std::unique_lock lock(mutex);
+            if(action=="npc_projection"){
+                if(!display_waiting && command.value("waitForDisplayChange",false) && command.contains("sinceRevision") &&
+                    command.at("sinceRevision")==world.state().at("revision")){
+                    display_waiting=true;
+                    projection_changed.wait_for(lock,std::chrono::seconds(50),[&]{
+                        return stopping.load() || command.at("sinceRevision")!=world.state().at("revision");
+                    });
+                    display_waiting=false;
+                    if(stopping.load()){respond(response,{{"ok",false},{"error","Economy service is shutting down"}},503);return;}
+                }
+                const auto& state=world.state();
+                if(command.contains("worldId")&&command.at("worldId")!=state.at("worldId"))
+                    throw std::runtime_error("Projection belongs to another world");
+                if(projections.empty()||projections.back().at("revision")!=state.at("revision")){
+                    projections.push_back(world.execute(command));
+                    if(projections.size()>4)projections.pop_front();
+                }
+                auto latest=projections.back();
+                ssw::json baseline;
+                if(command.contains("sinceRevision"))
+                    for(const auto& entry:projections)if(entry.at("revision")==command.at("sinceRevision"))baseline=entry;
+                lock.unlock();
+                if(!baseline.is_null()){
+                    auto patch=projection_patch(baseline,latest);
+                    auto check=baseline;
+                    check.merge_patch(patch);
+                    if(check==latest){
+                        respond(response,{{"ok",true},{"worldId",latest.at("worldId")},{"revision",latest.at("revision")},
+                            {"baseRevision",baseline.at("revision")},{"projectionPatch",std::move(patch)}});
+                        return;
+                    }
+                }
+                respond(response,latest);
+                return;
+            }
+            if(action=="player_job_status"||action=="external_trade_status"||action=="quote_external_trade"||(action=="observe_freight"&&!command.value("lost",false))){respond(response,world.execute(command));if(action=="observe_freight")wake.notify_all();return;}if(!persistence_error.empty()){respond(response,{{"ok",false},{"error","Economy persistence is unavailable; mutations suspended"}},503);return;}const auto before=world.state();try{
 #ifdef _WIN32
             if(action=="bootstrap_npc")claim_writer();
 #endif
@@ -80,14 +132,14 @@ int run(int argc,char** argv){
 #ifdef _WIN32
             if(!before.value("npcAuthorityActive",false)&&writer&&action=="bootstrap_npc"){CloseHandle(writer);writer=nullptr;}
 #endif
-            throw;}wake.notify_all();}catch(const std::exception& error){respond(response,{{"ok",false},{"error",error.what()}},400);}});
-        http.Post("/shutdown",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);try{world.checkpoint(checkpoint);respond(response,{{"ok",true}});stopping=true;wake.notify_all();http.stop();}catch(const std::exception& error){respond(response,{{"ok",false},{"error",error.what()}},503);}});
+            throw;}wake.notify_all();projection_changed.notify_all();}catch(const std::exception& error){respond(response,{{"ok",false},{"error",error.what()}},400);}});
+        http.Post("/shutdown",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);try{world.checkpoint(checkpoint);respond(response,{{"ok",true}});stopping=true;wake.notify_all();projection_changed.notify_all();http.stop();}catch(const std::exception& error){respond(response,{{"ok",false},{"error",error.what()}},503);}});
         // Bind before starting the scheduler: a failed port bind must not advance a second universe.
         if(!http.bind_to_port("127.0.0.1",port))throw std::runtime_error("Could not bind the loopback economy port");
         std::thread scheduler([&]{auto last=clock_type::now(),saved=last;bool was_advancing=false;std::unique_lock lock(mutex);while(!stopping.load()){
             const auto now=clock_type::now();const double elapsed=std::chrono::duration<double>(now-last).count();last=now;
             const bool advancing=persistence_error.empty()&&(!await_bootstrap||world.state().value("npcAuthorityActive",false));
-            try{if(advancing){world.advance(was_advancing?std::min(elapsed,86400.0):0.0);if(now-saved>=std::chrono::minutes(5)){world.checkpoint(checkpoint);saved=now;}}}catch(const std::exception& error){persistence_error=error.what();std::cerr<<"Economy suspended: "<<persistence_error<<'\n';}
+            try{if(advancing){world.advance(was_advancing?std::min(elapsed,86400.0):0.0);projection_changed.notify_all();if(now-saved>=std::chrono::minutes(5)){world.checkpoint(checkpoint);saved=now;}}}catch(const std::exception& error){persistence_error=error.what();std::cerr<<"Economy suspended: "<<persistence_error<<'\n';}
             was_advancing=advancing;
             const double wait=std::clamp(world.next_deadline()-world.state().at("clock").get<double>(),.05,30.0);wake.wait_for(lock,std::chrono::duration<double>(wait));
         }});

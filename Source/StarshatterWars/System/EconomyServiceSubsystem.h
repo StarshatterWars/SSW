@@ -15,7 +15,7 @@ struct FEconomyServiceStatus
     FString WorldId,Error;
     int64 Revision=0;
     double EconomySeconds=0,UptimeSeconds=0,PingMs=-1;
-    int32 Inventories=0,Jobs=0,Freight=0;
+    int32 Inventories=0,Jobs=0,Freight=0,ProcessId=0;
     FDateTime LastUpdateUtc;
 };
 UCLASS()
@@ -29,6 +29,7 @@ public:
     const FEconomyServiceEndpoint& Endpoint()const{return Address;}
     const FEconomyServiceStatus& Status()const{return Cached;}
     FDateTime ProjectionReceivedUtc()const{return LastProjectionUtc;}
+    bool HasCachedProjection() const;
     bool RequiresExternal()const{return bExternalRequired;}
     bool IsReady()const{return Cached.bConnected&&Cached.bCheckpointReady&&Cached.bNpcAuthorityActive&&bProjectionReady;}
     FString Summary()const;
@@ -50,6 +51,7 @@ private:
     int32 PendingTradeCursor=0, PendingIndustryCursor=0;
     bool bIndustryPending=false;
     FString ProjectionProfile,SiteSignature;
+    TSharedPtr<FJsonObject> ProjectionDocument;
     TMap<FGuid,FString> JourneyIds;
     TSet<FName> ProjectedOffline;
     void SynchronizeNpc();

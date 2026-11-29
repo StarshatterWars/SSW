@@ -211,7 +211,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         const auto* Players = GI ? GI->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
         const auto* Cargo = GI ? GI->GetSubsystem<UCargoCatalogSubsystem>() : nullptr;
         Rows->Reset();
-        if (Service && Service->IsReady() && Players && Players->HasLoaded())
+        if (Service && Service->HasCachedProjection() && Players && Players->HasLoaded())
         {
             auto* Simulation = Sim::GetSim();
             auto* Region = Simulation ? Simulation->GetActiveRegion() : nullptr;
@@ -297,6 +297,8 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
             Text->SetText(Detail.IsEmpty() ? INVTEXT("WAITING FOR ECONOMY SERVER DATA")
                 : FText::Format(INVTEXT("TRANSPORT DATA UNAVAILABLE · {0}"), FText::FromString(Detail)));
         }
+        if (Service && Service->HasCachedProjection() && (!Service->IsReady() || !Service->Status().Error.IsEmpty()))
+            Text->SetText(FText::Format(INVTEXT("{0} | LAST KNOWN DATA"), Text->GetText()));
         View->RequestListRefresh();
     };
     Header->AddColumn(SHeaderRow::Column(TEXT("6")).FillWidth(1.2f)
@@ -350,7 +352,7 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
         const auto* GI = Game.Get();
         const auto* Service = GI ? GI->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
         const auto* Players = GI ? GI->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
-        if (!Service || !Service->IsReady() || !Players || !Players->HasLoaded())
+        if (!Service || !Service->HasCachedProjection() || !Players || !Players->HasLoaded())
         {
             const FString Error = Service ? Service->Status().Error : FString();
             Text->SetText(Error.IsEmpty() ? INVTEXT("WAITING FOR ECONOMY SERVER DATA") : FText::FromString(Error));
@@ -440,6 +442,8 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
         Text->SetText(Rows->IsEmpty() ? INVTEXT("NO RECORDS IN THIS VIEW")
             : FText::Format(INVTEXT("{0} ROWS � SNAPSHOT RECEIVED {1} GMT"), FText::AsNumber(Rows->Num()),
                 FText::FromString(Service->ProjectionReceivedUtc().ToString(TEXT("%Y-%m-%d %H:%M:%S")))));
+        if (Service && Service->HasCachedProjection() && (!Service->IsReady() || !Service->Status().Error.IsEmpty()))
+            Text->SetText(FText::Format(INVTEXT("{0} | LAST KNOWN DATA"), Text->GetText()));
         View->RequestListRefresh();
     };
     auto Filters = SNew(SHorizontalBox);

@@ -80,6 +80,13 @@ void UEconomyServiceSubsystem::Poll()
         if(!Count(Root,TEXT("inventories"),Next.Inventories)||!Count(Root,TEXT("activeJobs"),Next.Jobs)||!Count(Root,TEXT("deliveredFreight"),Next.Freight))
         {Self->RetryHeartbeat(TEXT("The economy heartbeat contains invalid counters. Retrying automatically."));return;}
         Root->TryGetStringField(TEXT("worldId"),Next.WorldId);Root->TryGetBoolField(TEXT("npcAuthorityActive"),Next.bNpcAuthorityActive);
+        Count(Root,TEXT("processId"),Next.ProcessId);
+        if(Next.WorldId!=Self->Cached.WorldId || Next.ProcessId!=Self->Cached.ProcessId || Next.UptimeSeconds<Self->Cached.UptimeSeconds)
+        {
+            Self->ProjectionDocument.Reset();
+            Self->ProjectedRevision=-1;
+            Self->bProjectionReady=false;
+        }
         Next.bNpcAuthorityActive&=!Next.WorldId.IsEmpty();
         if(Self->Cached.bConnected&&Self->Cached.WorldId==Next.WorldId)
             Next.Error=Self->Cached.Error;
@@ -111,7 +118,7 @@ bool UEconomyServiceSubsystem::Command(TSharedRef<FJsonObject> Body,FReply Compl
     FString Payload;if(!FJsonSerializer::Serialize(Body,TJsonWriterFactory<>::Create(&Payload))){Reason=TEXT("The economy request could not be encoded.");return false;}
     const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/v1/commands"));Request->SetVerb(TEXT("POST"));
     const bool bProjection=Action==TEXT("npc_projection");
-    Request->SetTimeout(bProjection?20.f+5.f*ProjectionFailures:5.f);
+    Request->SetTimeout(bProjection?65.f+5.f*ProjectionFailures:5.f);
     Request->SetHeader(TEXT("Authorization"),TEXT("Bearer ")+Key);Request->SetHeader(TEXT("Content-Type"),TEXT("application/json"));Request->SetContentAsString(Payload);Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);Requests.Add(Request);
     Request->OnProcessRequestComplete().BindLambda([Weak,bProjection,Reply=MoveTemp(Completed)](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success)mutable{
         auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);auto Root=Decode(Response);bool Accepted=false;

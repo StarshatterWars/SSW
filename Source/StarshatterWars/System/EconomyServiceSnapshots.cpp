@@ -21,6 +21,22 @@
 namespace
 {
 FString SnapshotProfileKey(UStarshatterPlayerSubsystem* P){return P->GetSlotName()+TEXT("/")+P->GetActiveSavedPlayerSlot()+FString::Printf(TEXT("/%d/%lld"),P->GetUserIndex(),P->GetPlayerInfo().CreateTime);}
+TSharedPtr<FJsonObject> MergeProjection(const TSharedPtr<FJsonObject>& Base,const FJsonObject& Patch)
+{
+    auto Result=Base?MakeShared<FJsonObject>(*Base):MakeShared<FJsonObject>();
+    for(const auto& Field:Patch.Values)
+    {
+        if(Field.Value->IsNull())Result->RemoveField(Field.Key);
+        else if(Field.Value->Type==EJson::Object)
+        {
+            const TSharedPtr<FJsonObject>* Prior=nullptr;
+            Result->TryGetObjectField(Field.Key,Prior);
+            Result->SetObjectField(Field.Key,MergeProjection(Prior?*Prior:nullptr,*Field.Value->AsObject()));
+        }
+        else Result->SetField(Field.Key,Field.Value);
+    }
+    return Result;
+}
 TSharedPtr<FJsonObject> Read(const FString& Path){FString Text;TSharedPtr<FJsonObject> O;if(FFileHelper::LoadFileToString(Text,*Path))FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),O);return O;}
 bool Durable(const FString& File,const TSharedRef<FJsonObject>& Object)
 {
@@ -44,6 +60,29 @@ bool PinWorld(const FString& File,const FString& World)
 }
 }
 #if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEconomyDisplayDeltaTest,"Starshatter.Economy.Service.DisplayDelta",
+    EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
+bool FEconomyDisplayDeltaTest::RunTest(const FString&)
+{
+    const auto Base=MakeShared<FJsonObject>();
+    const auto Inventories=MakeShared<FJsonObject>();
+    Inventories->SetNumberField(TEXT("retained"),12);
+    Inventories->SetNumberField(TEXT("removed"),20);
+    Base->SetObjectField(TEXT("inventories"),Inventories);
+    const auto Patch=MakeShared<FJsonObject>();
+    const auto InventoryPatch=MakeShared<FJsonObject>();
+    InventoryPatch->SetField(TEXT("removed"),MakeShared<FJsonValueNull>());
+    InventoryPatch->SetNumberField(TEXT("added"),42);
+    Patch->SetObjectField(TEXT("inventories"),InventoryPatch);
+    const auto Merged=MergeProjection(Base,*Patch);
+    const auto& Data=Merged->GetObjectField(TEXT("inventories"));
+    TestEqual(TEXT("Unchanged inventory is retained"),Data->GetNumberField(TEXT("retained")),12.0);
+    TestFalse(TEXT("Deleted records are removed"),Data->HasField(TEXT("removed")));
+    TestEqual(TEXT("New records are applied"),Data->GetNumberField(TEXT("added")),42.0);
+    TestTrue(TEXT("The verified base remains unchanged"),Inventories->HasField(TEXT("removed"))&&!Inventories->HasField(TEXT("added")));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEconomyWorldLinkTest,"Starshatter.Economy.Service.WorldLinkPersistence",
     EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
 bool FEconomyWorldLinkTest::RunTest(const FString&)
@@ -66,6 +105,14 @@ void UEconomyServiceSubsystem::RetryProjection(const FString& Reason)
     Cached.Error=Reason;
     OnStatusChanged.Broadcast();
 }
+bool UEconomyServiceSubsystem::HasCachedProjection() const
+{
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    return Players && Players->HasLoaded() && LastProjectionUtc.GetTicks()>0 &&
+        ProjectionProfile==SnapshotProfileKey(Players) && !Cached.WorldId.IsEmpty() &&
+        Players->GetPlayerInfo().Economy.NpcAuthorityWorldId==Cached.WorldId;
+}
+
 void UEconomyServiceSubsystem::SynchronizeNpc()
 {
     if(!bExternalRequired||bSyncPending||bStopping||!Cached.bConnected||!Cached.bCheckpointReady)return;
@@ -104,20 +151,58 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
         const FString Signature=SSWEconomySnapshot::SitesSignature(State);Sites->SetStringField(TEXT("action"),TEXT("register_sites"));Sites->SetStringField(TEXT("id"),TEXT("sites/")+Cached.WorldId+TEXT("/")+Signature);Sites->SetStringField(TEXT("worldId"),Cached.WorldId);bSyncPending=true;
         if(!Command(Sites.ToSharedRef(),[Weak,Signature](bool Ok,TSharedPtr<FJsonObject>,const FString& Error){if(auto* Self=Weak.Get()){Self->bSyncPending=false;if(Ok){Self->SiteSignature=Signature;Self->ProjectedRevision=-1;}else Self->Cached.Error=Error;}},Why)){bSyncPending=false;Cached.Error=Why;}return;
     }
-    if(bProjectionReady&&ProjectionProfile==Bound&&ProjectedRevision==Cached.Revision)
-    {State.EconomyClockSeconds=Cached.EconomySeconds;ObserveTraffic();return;}
+    if(bProjectionReady&&ProjectionProfile==Bound)
+    {State.EconomyClockSeconds=Cached.EconomySeconds;ObserveTraffic();}
     if(FPlatformTime::Seconds()<NextProjectionAt)return;
     auto Request=MakeShared<FJsonObject>();Request->SetStringField(TEXT("action"),TEXT("npc_projection"));Request->SetStringField(TEXT("worldId"),Cached.WorldId);const FString World=Cached.WorldId;
+    const int32 ProcessId=Cached.ProcessId;
+    const int64 BaseRevision=ProjectedRevision;
+    if(ProjectionDocument && BaseRevision>=0)
+    {
+        Request->SetNumberField(TEXT("sinceRevision"),double(BaseRevision));
+        Request->SetBoolField(TEXT("waitForDisplayChange"),true);
+    }
     bSyncPending=true;FString Reason;
-    if(!Command(Request,[Weak,Bound,World,LinkPath](bool Ok,TSharedPtr<FJsonObject> Reply,const FString& Error){
+    if(!Command(Request,[Weak,Bound,World,LinkPath,ProcessId,BaseRevision](bool Ok,TSharedPtr<FJsonObject> Reply,const FString& Error){
         auto* Self=Weak.Get();if(!Self)return;Self->bSyncPending=false;
         auto* P=Self->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();auto* T=Self->GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>();
-        if(!P||!P->HasLoaded()||!T||SnapshotProfileKey(P)!=Bound||Self->Cached.WorldId!=World)return;
+        if(!P||!P->HasLoaded()||!T||SnapshotProfileKey(P)!=Bound||Self->Cached.WorldId!=World||Self->Cached.ProcessId!=ProcessId)return;
         if(!Ok||!Reply){Self->RetryProjection(Error);return;}
         FString Returned;double Revision=0;if(!Reply->TryGetStringField(TEXT("worldId"),Returned)||Returned!=World||!Reply->TryGetNumberField(TEXT("revision"),Revision)||Revision<0||Revision>9007199254740991.0||!FMath::IsFinite(Revision)||(Self->ProjectedRevision>=0&&Revision<Self->ProjectedRevision))
         {Self->bProjectionReady=false;Self->RetryProjection(TEXT("Rejected a stale or foreign NPC projection."));return;}
+        const TSharedPtr<FJsonObject>* Patch=nullptr;
+        if(Reply->TryGetObjectField(TEXT("projectionPatch"),Patch))
+        {
+            double ReturnedBase=0;
+            if(!Self->ProjectionDocument || Self->ProjectedRevision!=BaseRevision ||
+                !Reply->TryGetNumberField(TEXT("baseRevision"),ReturnedBase) || ReturnedBase!=double(BaseRevision))
+            {
+                Self->ProjectionDocument.Reset();
+                Self->RetryProjection(TEXT("Economy delta base expired. Requesting a fresh snapshot."));
+                return;
+            }
+            if(Patch->Get()->Values.IsEmpty() && Revision==ReturnedBase)
+            {
+                Self->bProjectionReady=true;
+                Self->ProjectionFailures=0;
+                Self->NextProjectionAt=FPlatformTime::Seconds()+60.0;
+                Self->Cached.Error.Reset();
+                Self->OnStatusChanged.Broadcast();
+                return;
+            }
+            Reply=MergeProjection(Self->ProjectionDocument,**Patch);
+            double MergedRevision=0;
+            FString MergedWorld;
+            if(!Reply->TryGetNumberField(TEXT("revision"),MergedRevision)||MergedRevision!=Revision||
+               !Reply->TryGetStringField(TEXT("worldId"),MergedWorld)||MergedWorld!=World)
+            {
+                Self->ProjectionDocument.Reset();
+                Self->RetryProjection(TEXT("Economy delta could not be applied. Requesting a fresh snapshot."));
+                return;
+            }
+        }
         FEconomyState Npc;FGalaxyTrafficState Trips;TMap<FGuid,FString> Ids;FString Why;
-        if(!SSWEconomySnapshot::Decode(Reply,Npc,Trips,Ids,Why)){Self->bProjectionReady=false;Self->RetryProjection(Why);return;}
+        if(!SSWEconomySnapshot::Decode(Reply,Npc,Trips,Ids,Why)){Self->ProjectionDocument.Reset();Self->bProjectionReady=false;Self->RetryProjection(Why);return;}
         if(!PinWorld(LinkPath,World)){Self->RetryProjection(TEXT("Could not persist the economy world link."));return;}
         const auto Before=P->GetEconomy();auto& Local=P->GetEconomy();const auto RemoteSites=SSWEconomySnapshot::SitesSignature(Npc);SSWEconomyOwnership::ApplyNpcProjection(Local,Npc);
         for(const auto& Pair:Before.GroundFactories)if(!Local.GroundFactories.Contains(Pair.Key))Local.GroundFactories.Add(Pair.Key,Pair.Value);
@@ -126,7 +211,8 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
         // Cached projections can be rebuilt, but the pilot/world pin must be durable before trading.
         if(Before.NpcAuthorityWorldId!=World&&!P->SaveActivePlayerProgress()){Local=Before;Self->Cached.Error=TEXT("Could not save the pilot economy link. No trades enabled.");return;}
         Self->ProjectedRevision=int64(Revision);Self->ProjectionProfile=Bound;Self->JourneyIds=MoveTemp(Ids);Self->bProjectionReady=true;Self->Cached.Error.Reset();
-        Self->ProjectionFailures=0;Self->NextProjectionAt=0;
+        Self->ProjectionDocument=MoveTemp(Reply);
+        Self->ProjectionFailures=0;Self->NextProjectionAt=FPlatformTime::Seconds()+60.0;
         Self->LastProjectionUtc=FDateTime::UtcNow();
         T->ApplyExternalTraffic(MoveTemp(Trips));FSimDataEvents::Publish(Local);Self->OnStatusChanged.Broadcast();Self->RecoverPendingTrades();Self->ObserveTraffic();
     },Reason)){bSyncPending=false;RetryProjection(Reason);}
