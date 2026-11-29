@@ -242,17 +242,20 @@ def launch_panel_steel():
     if assets.does_asset_exist(path):
         material = asset(path)
         usage = "used_with_instanced_static_meshes"
-        if not material.get_editor_property(usage):
-            material.set_editor_property(usage, True)
-            unreal.MaterialEditingLibrary.recompile_material(material)
-            assert assets.save_loaded_asset(material)
+        edit = unreal.MaterialEditingLibrary
+        material.set_editor_property(usage, True)
+        for value, pin in ((.055, unreal.MaterialProperty.MP_BASE_COLOR),
+                           (.45, unreal.MaterialProperty.MP_METALLIC)):
+            edit.get_material_property_input_node(material, pin).set_editor_property("r", value)
+        edit.recompile_material(material)
+        assert assets.save_loaded_asset(material)
         return material
     material = tools.create_asset(name, DEST, unreal.Material, unreal.MaterialFactoryNew())
     assert material
     material.set_editor_property("used_with_instanced_static_meshes", True)
     edit = unreal.MaterialEditingLibrary
-    for value, pin in ((.007, unreal.MaterialProperty.MP_BASE_COLOR),
-                       (.93, unreal.MaterialProperty.MP_METALLIC),
+    for value, pin in ((.055, unreal.MaterialProperty.MP_BASE_COLOR),
+                       (.45, unreal.MaterialProperty.MP_METALLIC),
                        (.78, unreal.MaterialProperty.MP_ROUGHNESS)):
         node = edit.create_material_expression(material, unreal.MaterialExpressionConstant)
         node.set_editor_property("r", value)
@@ -1060,6 +1063,169 @@ def add_island_furnishings():
     assert streaming
 
 
+def blast_deflector_material():
+    name = "M_OrionBlastDeflector"
+    folder = "/Game/Models/Orion/LaunchBay"
+    path = f"{folder}/{name}"
+    if assets.does_asset_exist(path):
+        return asset(path)
+    material = tools.create_asset(name, folder, unreal.Material, unreal.MaterialFactoryNew())
+    assert material
+    edit = unreal.MaterialEditingLibrary
+    import struct
+    import zlib
+
+    def png_chunk(name, content):
+        return (struct.pack(">I", len(content)) + name + content
+                + struct.pack(">I", zlib.crc32(name + content)))
+
+    image = Path(unreal.Paths.project_saved_dir()) / "T_OrionBlastDeflectorStripes.png"
+    size = 256
+    raw = b"".join(b"\x00" + b"".join(bytes((235, 172, 24) if ((x + y) // 32) % 2 else (37, 37, 37))
+                                     for x in range(size)) for y in range(size))
+    image.write_bytes(b"\x89PNG\r\n\x1a\n"
+                      + png_chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+                      + png_chunk(b"IDAT", zlib.compress(raw))
+                      + png_chunk(b"IEND", b""))
+    if not assets.does_asset_exist(folder + "/T_OrionBlastDeflectorStripes"):
+        task = unreal.AssetImportTask()
+        task.filename = str(image)
+        task.destination_path = folder
+        task.factory = unreal.TextureFactory()
+        task.automated = True
+        task.save = True
+        tools.import_asset_tasks([task])
+    texture = asset(folder + "/T_OrionBlastDeflectorStripes")
+    sample = edit.create_material_expression(material, unreal.MaterialExpressionTextureSample)
+    sample.set_editor_property("texture", texture)
+    assert edit.connect_material_property(sample, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    for value, pin in ((.35, unreal.MaterialProperty.MP_METALLIC), (.63, unreal.MaterialProperty.MP_ROUGHNESS)):
+        constant = edit.create_material_expression(material, unreal.MaterialExpressionConstant)
+        constant.set_editor_property("r", value)
+        assert edit.connect_material_property(constant, "", pin)
+    edit.recompile_material(material)
+    assert assets.save_loaded_asset(material)
+    return material
+
+
+def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, metal, lanes):
+    review = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
+    if not assets.does_asset_exist(review):
+        assert assets.duplicate_asset(MAP, review)
+    assert levels.load_level(review)
+    prefix = "Ready room review / "
+    for actor in actors.get_all_level_actors():
+        if actor.get_actor_label().startswith(prefix):
+            assert actors.destroy_actor(actor)
+
+    cube = asset("/Engine/BasicShapes/Cube")
+    kit = "/Game/OrionMarsOperations/Meshes/Furniture/"
+    desk = asset(kit + "SM_OfficeDesk_V2")
+    chair = asset(kit + "SM_ChairV4")
+    shelf = asset(kit + "SM_Shelves_B")
+    tablet = asset(kit + "SM_TabletComputer")
+    partition = asset("/Game/OrionMarsOperations/Meshes/InnerOfficeWalls/SM_InterWall_Side_Full_Solid")
+    console = asset("/Game/OrionMarsOperations/Meshes/ControlDesk/SM_ControlDeskStriaght")
+    glass = asset("/Game/ThirdPerson/OrionRecoveryLighting/M_OrionBoothTintedGlass")
+    lens = asset("/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingWhiteLens")
+    screen = asset("/Game/ThirdPerson/OrionRecoveryGuidance/M_RecoveryGuidancePulse")
+    yaw = (0 if forward_sign > 0 else 180) if along_x else (90 if forward_sign > 0 else -90)
+
+    def box(name, x, y, z, size, material=metal, collision=False):
+        return place_mesh(prefix + name, cube, position(x, y, floor+z),
+                          dimensions(size), material, collision=collision)
+
+    # Keep workshops outboard of the four elevator lanes and their taxi routes.
+    for side, sign in (("Port", -1), ("Starboard", 1)):
+        box(side + " workshop side wall", 682, sign*101.4, 2.25, (35, .45, 4.5), collision=True)
+        box(side + " workshop partition", 682, sign*89.6, 2.25, (32, .30, 4.5), collision=True)
+        for index, x in enumerate((672, 681, 690), 1):
+            fit_bulkhead_part(prefix + f"{side} workshop workbench {index}", desk,
+                              position(x, sign*99, floor+.49), (2.4, .90, .98), yaw)
+            fit_bulkhead_part(prefix + f"{side} workshop chair {index}", chair,
+                              position(x, sign*97.8, floor+.48), (.58, .57, .96), yaw+180)
+
+        for x in (667.5, 695.5):
+            fit_bulkhead_part(prefix + side + " workshop parts shelves", shelf,
+                              position(x, sign*100.2, floor+1.05), (2.1, .58, 2.1), yaw)
+
+    for y in (-66, -43, 43, 66):
+        for offset in (-1.3, 1.3):
+            fit_bulkhead_part(prefix + " pilot cubicle partition", partition,
+                              position(708.3, y+offset, floor+18.66), (2.25, .12, 1.32), yaw)
+        fit_bulkhead_part(prefix + " pilot cubicle desk", desk, position(709, y, floor+18.47),
+                          (2.0, .84, .94), yaw)
+        fit_bulkhead_part(prefix + " pilot cubicle chair", chair, position(707.95, y, floor+18.46),
+                          (.57, .57, .92), yaw+180)
+        fit_bulkhead_part(prefix + " pilot cubicle tablet", tablet, position(709, y, floor+18.99),
+                          (.33, .25, .08), yaw)
+
+    for index, (label, y) in enumerate((("Loadout", -73), ("Orion Agents", -54),
+                                      ("System View", -30), ("Region View", 30),
+                                      ("Sortie Board", 54), ("Flight Footage", 73)), 1):
+        # Screen locations stay against the bulkhead and clear of the lower fighter routes.
+        box(label + " display frame", 713.5, y, 19.5, (.25, 3.4, 1.95), collision=True)
+        if label in ("Loadout", "Orion Agents", "System View", "Region View", "Sortie Board"):
+            fit_bulkhead_part(prefix + label + " Orion pack console", console,
+                              position(712.65, y, floor+18.55), (2.65, .75, 1.10), yaw)
+        if label == "Flight Footage":
+            source_path = DEST + "/FMS_OrionReadyRoomFootage"
+            source = assets.load_asset(source_path) if assets.does_asset_exist(source_path) else None
+            if not source:
+                source = tools.create_asset("FMS_OrionReadyRoomFootage", DEST,
+                                            unreal.FileMediaSource, unreal.FileMediaSourceFactoryNew())
+                assert source
+                source.set_file_path("./Movies/Menu/BattleAttract.mp4")
+                assert assets.save_loaded_asset(source)
+            plate = actors.spawn_actor_from_class(unreal.MediaPlate,
+                position(713.29, y, floor+19.5), unreal.Rotator(yaw=yaw+180))
+            plate.set_actor_label(prefix + " Flight Footage screen")
+            media = plate.get_editor_property("media_plate_component")
+            media.select_media_source_asset(source)
+            media.set_editor_property("auto_play", True)
+            media.set_editor_property("enable_audio", False)
+            assert media.get_selected_media_source() == source
+            mesh = plate.get_editor_property("static_mesh_component")
+            bounds = mesh.get_editor_property("static_mesh").get_bounds()
+            plate.set_actor_scale3d(unreal.Vector(1, 155 / bounds.box_extent.y, 84 / bounds.box_extent.z))
+        else:
+            box(label + " screen surface", 713.34, y, 19.5, (.04, 3.1, 1.68), screen)
+        box(label + " overhead light", 711.9, y, 22.15, (1.5, .55, .07), lens)
+
+    # Pilot lift stops flush at the ready-room mezzanine, beside its existing glass wall.
+    lift = actors.spawn_actor_from_class(unreal.OrionIslandElevator,
+                                         position(699.50, 95, floor-.10), unreal.Rotator(yaw=yaw))
+    lift.set_actor_label(prefix + " pilot elevator")
+    lift.set_editor_property("travel_centimeters", 1800)
+    lift.set_editor_property("speed_centimeters", 270)
+    platform = lift.get_editor_property("platform")
+    platform.set_static_mesh(cube)
+    platform.set_material(0, metal)
+    platform.set_relative_scale3d(unreal.Vector(3.88, 3.28, .20))
+    for name, height in (("lower_gate", 65), ("upper_gate", 1865)):
+        gate = lift.get_editor_property(name)
+        gate.set_static_mesh(cube)
+        gate.set_material(0, metal)
+        gate.set_relative_scale3d(unreal.Vector(.10, 3.4, 1.1))
+        gate.set_relative_location(unreal.Vector(200, 0, height), False, True)
+    for name, sign in (("cabin_door_port", -1), ("cabin_door_starboard", 1)):
+        leaf = lift.get_editor_property(name)
+        leaf.set_static_mesh(cube)
+        leaf.set_material(0, glass)
+        leaf.set_relative_scale3d(unreal.Vector(.065, .8, 2.6))
+        leaf.set_relative_location(unreal.Vector(184, sign*123, 140), False, True)
+    for side, y in (("Port", 93.30), ("Starboard", 96.70)):
+        box(side + " pilot lift well glass", 699.5, y, 9.25, (4.1, .11, 18.5), glass, True)
+    box("pilot lift rear well glass", 697.45, 95, 9.25, (.11, 3.5, 18.5), glass, True)
+
+    start, = (actor for actor in actors.get_all_level_actors() if isinstance(actor, unreal.PlayerStart))
+    start.set_actor_location(position(711, 95, floor+1.15), False, True)
+    start.set_actor_rotation(unreal.Rotator(yaw=yaw+180), True)
+    start.set_actor_label("Manny - ready-room side of launch bulkhead")
+    assert len(lanes) == 4 and levels.save_current_level()
+    unreal.log("ORION_READY_ROOM_REVIEW four fighter lifts, two workshops, six displays and one pilot lift")
+
+
 def main():
     data = json.loads((SOURCE / "fittings.json").read_text(encoding="utf-8"))
     rib = rib_material()
@@ -1078,6 +1244,11 @@ def main():
         return (x, y, z) if along_x else (y, x, z)
 
     floor = data["floor"]
+    if os.environ.get("SSW_READY_ROOM_REVIEW_ONLY") == "1":
+        launch_panel_steel()
+        blast_deflector_material()
+        build_ready_room_review(position, dimensions, along_x, forward_sign, floor, metal, data["lane_centers"])
+        return
     create_island_furnishings(position, floor, along_x)
     support_dimensions = dimensions((224, 70, 1))
     obsolete_frame = "OrionLaunchBulkheadFrame"
