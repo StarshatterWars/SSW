@@ -5,6 +5,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "FlightDeckShield.h"
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 
@@ -74,11 +75,52 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Decal->RegisterComponent();
     }
 
+    auto* ShieldPlane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+    auto* ShieldMaterial = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/ThirdPerson/OrionRecoveryArt/M_OrionBayPassageRipple.M_OrionBayPassageRipple"));
+    if (ShieldPlane && ShieldMaterial)
+    {
+        for (const FTransform& Opening : Layout->ShieldOpenings)
+        {
+            FActorSpawnParameters Spawn;
+            Spawn.Owner = GetOwner();
+            auto* Shield = GetWorld()->SpawnActor<AFlightDeckShield>(Spawn);
+            if (!Shield)
+                continue;
+            Shield->AttachToComponent(this, FAttachmentTransformRules::KeepRelativeTransform);
+            Shield->SetActorRelativeTransform(Opening);
+            Shield->GetRootComponent()->SetAbsolute(false, false, true);
+            Shield->SetActorScale3D(FVector::OneVector);
+            Shield->ConfigureOpening(ShieldPlane, ShieldMaterial, FVector2D(4450.0, 1900.0));
+            LaunchShields.Add(Shield);
+        }
+    }
+
     SourceHull.SetVisibility(false);
     bInstalled = true;
     UE_LOG(LogTemp, Display, TEXT("[OrionLaunchBay] Loaded %d presentation groups and %d chase rows"),
         Layout->MeshGroups.Num(), ChaseRows.Num());
     return true;
+}
+
+AFlightDeckShield* UOrionLaunchBayComponent::FindLaunchShield(const FVector& LaunchStart)
+{
+    const FVector2D OpeningExtent = FVector2D(4450.0, 1900.0) * GetComponentScale().GetAbsMax();
+    AFlightDeckShield* Closest = nullptr;
+    double Best = TNumericLimits<double>::Max();
+    for (AFlightDeckShield* Shield : LaunchShields)
+    {
+        if (ShieldExtent != OpeningExtent)
+            Shield->ResizeOpening(OpeningExtent);
+        const double Lateral = FMath::Abs(Shield->GetActorTransform().InverseTransformPosition(LaunchStart).X);
+        if (Lateral < Best)
+        {
+            Closest = Shield;
+            Best = Lateral;
+        }
+    }
+    ShieldExtent = OpeningExtent;
+    return Closest;
 }
 
 void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)
@@ -115,5 +157,8 @@ void UOrionLaunchBayComponent::AdvanceChase()
 void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorld()->GetTimerManager().ClearTimer(ChaseTimer);
+    for (AFlightDeckShield* Shield : LaunchShields)
+        if (IsValid(Shield))
+            Shield->Destroy();
     Super::EndPlay(Reason);
 }

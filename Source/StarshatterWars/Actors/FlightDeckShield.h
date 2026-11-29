@@ -17,6 +17,7 @@ class STARSHATTERWARS_API AFlightDeckShield : public AActor
 public:
     AFlightDeckShield();
     virtual void Tick(float DeltaSeconds) override;
+    void ResizeOpening(FVector2D Extent);
     void ConfigureOpening(UStaticMesh* Mesh, UMaterialInterface* Material, FVector2D Extent);
 
     UFUNCTION(BlueprintCallable, Category = "Flight Deck Shield")

@@ -1,10 +1,12 @@
 #include "CarrierFlightDeckComponent.h"
 
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "FlightDeck.h"
 #include "FlightDeckShield.h"
 #include "RecoveryBayLighting.h"
 #include "Ship.h"
+#include "ShipActor.h"
 #include "SSWRuntimeSubsystem.h"
 
 UCarrierFlightDeckComponent::UCarrierFlightDeckComponent()
@@ -15,7 +17,10 @@ UCarrierFlightDeckComponent::UCarrierFlightDeckComponent()
 void UCarrierFlightDeckComponent::BindFlightDeck(FlightDeck* InDeck, int32 InIndex)
 {
     if (RuntimeDeck != InDeck)
+    {
         PreviousShieldPositions.Reset();
+        LaunchShieldExpiry.Reset();
+    }
     RuntimeDeck = InDeck;
     DeckIndex = InIndex;
     UpdateRecoveryLighting();
@@ -24,8 +29,12 @@ void UCarrierFlightDeckComponent::BindFlightDeck(FlightDeck* InDeck, int32 InInd
 
 void UCarrierFlightDeckComponent::SetPassageShield(AFlightDeckShield* Shield)
 {
+    if (PassageShield == Shield)
+        return;
+
     PassageShield = Shield;
     PreviousShieldPositions.Reset();
+    LaunchShieldExpiry.Reset();
 }
 
 void UCarrierFlightDeckComponent::UpdatePassageShield()
@@ -56,8 +65,29 @@ void UCarrierFlightDeckComponent::UpdatePassageShield()
             PassageShield->CheckPassage(*Previous, Local);
         CurrentPositions.Add(Craft, Local);
     };
+    const double Now = GetWorld()->GetTimeSeconds();
     for (int32 Index = 0; Index < RuntimeDeck->NumSlots(); ++Index)
-        Track(RuntimeDeck->GetShip(Index));
+    {
+        Ship* Craft = RuntimeDeck->GetShip(Index);
+        Track(Craft);
+        if (RuntimeDeck->IsLaunchDeck() && Craft)
+            if (AShipActor* View = Craft->GetNativePresentation())
+                LaunchShieldExpiry.Add(View, Now + 10.0);
+    }
+    // The sim clears the deck slot at catapult release, before the fighter reaches the bay mouth.
+    const Ship* Carrier = RuntimeDeck->GetCarrier();
+    for (auto Entry = LaunchShieldExpiry.CreateIterator(); Entry; ++Entry)
+    {
+        AShipActor* View = Entry.Key().Get();
+        Ship* Craft = View ? View->GetRuntimeShip() : nullptr;
+        if (Now > Entry.Value() || !Craft || !Carrier ||
+            Craft->GetCarrier() != Carrier || Craft->GetRegion() != Carrier->GetRegion())
+        {
+            Entry.RemoveCurrent();
+            continue;
+        }
+        Track(Craft);
+    }
     if (RuntimeDeck->IsRecoveryDeck())
     {
         auto& Queue = RuntimeDeck->GetRecoveryQueue();

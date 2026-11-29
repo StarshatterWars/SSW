@@ -13,8 +13,10 @@
 #include "FlightDeckShield.h"
 #include "Materials/MaterialInterface.h"
 #include "OrionLaunchBayComponent.h"
+#include "Ship.h"
 #include "Sound/SoundCue.h"
 #include "UObject/ConstructorHelpers.h"
+#include "WorldPresentationScale.h"
 
 namespace
 {
@@ -187,11 +189,20 @@ void AOrionShipActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     bool bLaunching = false;
-    for (int32 DeckIndex = 0; DeckIndex < 2 && !bLaunching; ++DeckIndex)
+    for (int32 DeckIndex = 0; DeckIndex < 2; ++DeckIndex)
     {
-        if (const FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex))
-            for (int32 Slot = 0; Slot < Deck->NumSlots() && !bLaunching; ++Slot)
-                bLaunching = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
+        const FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex);
+        if (!Deck || !Deck->IsLaunchDeck())
+            continue;
+
+        if (UCarrierFlightDeckComponent* Component = GetFlightDeckComponent(DeckIndex))
+        {
+            const FVector Start = GetActorLocation() + GetPresentationUnitsPerMeter() *
+                SSWWorldPresentation::ToUnrealAxes(Deck->StartPoint() - Deck->GetCarrier()->GetLocation());
+            Component->SetPassageShield(LaunchBayPresentation->FindLaunchShield(Start));
+        }
+        for (int32 Slot = 0; Slot < Deck->NumSlots() && !bLaunching; ++Slot)
+            bLaunching = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
     }
     LaunchBayPresentation->SetLaunchAlert(bLaunching);
     for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)

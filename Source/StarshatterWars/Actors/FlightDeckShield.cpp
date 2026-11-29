@@ -27,10 +27,15 @@ AFlightDeckShield::AFlightDeckShield()
 
 void AFlightDeckShield::ConfigureOpening(UStaticMesh* Mesh, UMaterialInterface* Material, FVector2D Extent)
 {
-    HalfOpening = Extent;
     Surface->SetStaticMesh(Mesh);
     Surface->SetMaterial(0, Material);
     Surface->SetRelativeRotation(FRotator(0.0, 0.0, 90.0));
+    ResizeOpening(Extent);
+}
+
+void AFlightDeckShield::ResizeOpening(FVector2D Extent)
+{
+    HalfOpening = Extent;
     Surface->SetRelativeScale3D(FVector(Extent.X / 50.0, Extent.Y / 50.0, 1.0));
 }
 

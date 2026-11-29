@@ -5,6 +5,7 @@
 #include "Engine/DataAsset.h"
 #include "OrionLaunchBayComponent.generated.h"
 
+class AFlightDeckShield;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
@@ -79,6 +80,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FOrionLaunchDecal> Decals;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FTransform> ShieldOpenings;
 };
 
 UCLASS(ClassGroup = (Carrier), Blueprintable, meta = (BlueprintSpawnableComponent))
@@ -89,6 +93,7 @@ class STARSHATTERWARS_API UOrionLaunchBayComponent : public USceneComponent
 public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
     void SetLaunchAlert(bool bActive);
+    AFlightDeckShield* FindLaunchShield(const FVector& LaunchStart);
 
 protected:
     void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -117,6 +122,10 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UMaterialInterface> PulseMarker;
 
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AFlightDeckShield>> LaunchShields;
+
+    FVector2D ShieldExtent = FVector2D::ZeroVector;
     FTimerHandle ChaseTimer;
     int32 ActiveRow = INDEX_NONE;
     bool bAlert = false;

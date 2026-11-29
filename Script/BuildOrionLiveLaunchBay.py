@@ -33,6 +33,7 @@ def add(component, transforms, chase=-1, alert=False):
 
 lights = []
 decals = []
+shield_openings = []
 floor_count = 0
 for actor in scene:
     if editor_hidden(actor):
@@ -45,6 +46,8 @@ for actor in scene:
     elif isinstance(actor, unreal.StaticMeshActor):
         add(actor.get_component_by_class(unreal.StaticMeshComponent), [actor.get_actor_transform()],
             markers.get(actor.get_path_name(), -1), actor.get_path_name() in lenses)
+    elif isinstance(actor, unreal.FlightDeckShield):
+        shield_openings.append(actor.get_actor_transform())
     elif isinstance(actor, unreal.PointLight):
         component = actor.get_component_by_class(unreal.PointLightComponent)
         light = unreal.OrionLaunchLight()
@@ -109,9 +112,10 @@ else:
     factory.set_editor_property("data_asset_class", unreal.OrionLaunchBayLayout)
     layout = unreal.AssetToolsHelpers.get_asset_tools().create_asset(NAME, DEST, unreal.OrionLaunchBayLayout, factory)
 assert layout
-assert lights and decals
+assert lights and decals and len(shield_openings) == 2
 layout.set_editor_property("mesh_groups", entries)
 layout.set_editor_property("lights", lights)
 layout.set_editor_property("decals", decals)
+layout.set_editor_property("shield_openings", shield_openings)
 assert assets.save_loaded_asset(layout)
 unreal.log(f"ORION_LIVE_LAYOUT_READY {len(entries)} groups, {sum(map(len,groups.values()))} transforms, {floor_count} floor panels")
