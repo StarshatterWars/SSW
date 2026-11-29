@@ -874,6 +874,12 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
     Screens->AddSlot()[CargoBrowser ? CargoBrowser->TakeWidget() : SNullWidget::NullWidget];
     Screens->AddSlot()[MakeEconomyStockPanel(GetGameInstance(), true)];
     Screens->AddSlot()[MakeEconomyStockPanel(GetGameInstance(), false)];
+    const auto HasEconomyDisplayData = [Game = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
+    {
+        auto* Instance = Game.Get();
+        const auto* Service = Instance ? Instance->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
+        return Service && Service->HasCachedProjection();
+    };
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(SHorizontalBox)
@@ -892,15 +898,15 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(3);return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::MissionPackage)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transport — Read-only NPC transport across all systems")))
+            [SNew(SButton).IsEnabled_Lambda(HasEconomyDisplayData).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transport — Read-only NPC transport across all systems")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(4);return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Transport)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("NPC Mining — Regional crews and ore reserves")))
+            [SNew(SButton).IsEnabled_Lambda(HasEconomyDisplayData).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("NPC Mining — Regional crews and ore reserves")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]()
                 { if (auto View = Weak.Pin()) View->SetActiveWidgetIndex(6); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Mineral)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Warehouses — Stored cargo and capacity")))
+            [SNew(SButton).IsEnabled_Lambda(HasEconomyDisplayData).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Warehouses — Stored cargo and capacity")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]()
                 { if (auto View = Weak.Pin()) View->SetActiveWidgetIndex(7); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Building)]]]
