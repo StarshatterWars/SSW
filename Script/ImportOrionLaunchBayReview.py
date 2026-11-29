@@ -1135,6 +1135,100 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         return place_mesh(prefix + name, cube, position(x, y, floor+z),
                           dimensions(size), material, collision=collision)
 
+    floor_name = DEST + "/M_OrionReadyRoomWalkthroughFloor"
+    if assets.does_asset_exist(floor_name):
+        ready_floor = asset(floor_name)
+    else:
+        standard_floor = launch_floor_material(along_x, forward_sign, ready_room=True)
+        ready_floor = assets.duplicate_asset(standard_floor.get_path_name(), floor_name)
+        assert ready_floor
+    edit = unreal.MaterialEditingLibrary
+    sample = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_NORMAL)
+    interp = next(node for node in edit.get_inputs_for_material_expression(ready_floor, sample)
+                  if isinstance(node, unreal.MaterialExpressionVertexInterpolator))
+    mapping = next(node for node in edit.get_inputs_for_material_expression(ready_floor, interp)
+                   if isinstance(node, unreal.MaterialExpressionCustom))
+    mapping.set_editor_property("code", mapping.get_editor_property("code").replace("/ 400.0", "/ 180.0"))
+    tint = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_BASE_COLOR)
+    tint.set_editor_property("const_b", .48)
+    metallic = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_METALLIC)
+    metallic.set_editor_property("r", .35)
+    edit.recompile_material(ready_floor)
+    assert assets.save_loaded_asset(ready_floor)
+    for actor in actors.get_all_level_actors():
+        label = actor.get_actor_label()
+        if label.startswith("Launch bulkhead / ") and any(term in label for term in
+                ("approach deck", "bulkhead deck", "deck web", "upper deck", "platform")):
+            component = actor.get_component_by_class(unreal.StaticMeshComponent)
+            if component:
+                component.set_material(0, ready_floor)
+
+    def place_sign(label, text, x, y, height, size, rotation):
+        panel = actors.spawn_actor_from_class(unreal.TextRenderActor, position(x, y, floor+height),
+                                            unreal.Rotator(yaw=rotation))
+        panel.set_actor_label(prefix + label)
+        lettering = panel.get_component_by_class(unreal.TextRenderComponent)
+        lettering.set_text(text)
+        lettering.set_world_size(size)
+        lettering.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
+        lettering.set_text_render_color(unreal.Color(144, 221, 255, 255))
+
+    place_sign("pilot lift wayfinding", "FLIGHT OPERATIONS / LIFT", 707.5, 95, 2.45, 26, yaw)
+    place_sign("lift sign", "MEZZANINE", 701.68, 95, 2.38, 23, yaw)
+    place_sign("flight operations sign", "FLIGHT OPERATIONS", 714.08, 0, 21.05, 35, yaw+180)
+
+    # Enclose the ready-room side independently of the launch-tube hull pieces.
+    wall = asset("/Game/ScifiInteriorBundle/SciFiInterior2/Meshes/SM_Wall_A_4m")
+    room_back, room_front, room_edge, room_height = 665.5, 715.5, 102.0, 22.5
+    wall_yaw = 90 if along_x else 0
+    box("rear wall backing", room_back-.3, 0, room_height/2, (.6, 204, room_height), collision=True)
+    for sign in (-1, 1):
+        box("outboard wall backing", 690.5, sign*(room_edge+.2), room_height/2,
+            (room_front-room_back, .4, room_height), collision=True)
+    for i in range(34):
+        y = -99.0 + i*6
+        for row in range(5):
+            fit_bulkhead_part(prefix + " aft modular bulkhead", wall,
+                              position(room_back+.22, y, floor+2.25+row*4.5),
+                              (6.02, .42, 4.52), wall_yaw)
+    for sign in (-1, 1):
+        for i in range(10):
+            for row in range(5):
+                fit_bulkhead_part(prefix + " outboard modular bulkhead", wall,
+                                  position(668+i*5, sign*(room_edge-.18), floor+2.25+row*4.5),
+                                  (5.02, .35, 4.52), wall_yaw+90)
+
+    def room_light(label, x, y, height, intensity, radius):
+        lamp = actors.spawn_actor_from_class(unreal.PointLight, position(x, y, floor+height))
+        lamp.set_actor_label(prefix + label)
+        component = lamp.get_component_by_class(unreal.PointLightComponent)
+        component.set_mobility(unreal.ComponentMobility.MOVABLE)
+        component.set_intensity(intensity)
+        component.set_attenuation_radius(radius)
+        component.set_cast_shadows(False)
+        component.set_light_color(unreal.LinearColor(.92, .96, 1, 1))
+
+    for x in (675, 692, 708):
+        for y in (-75, -38, 0, 38, 75):
+            box("overhead work strip", x, y, 22.33, (4.2, .36, .08), lens)
+            room_light("overhead work lighting", x, y, 21.7, 9500, 3200)
+    for y in (-98, 97.5):
+        for x in (673, 682, 691):
+            box("workshop task fixture", x, y, 3.85, (1.8, .26, .08), lens)
+            room_light("workshop task lighting", x, y, 3.65, 460, 620)
+    for y in (-82, -60, -33, 0, 33, 60, 81, 95):
+        room_light("mezzanine and lift task lighting", 706.5, y, 21.75, 420, 730)
+
+    # Guard the mezzanine edge while leaving the existing stair and lift landings open.
+    for lo, hi in ((-102, -84.1), (-80.7, -1.7), (1.7, 80.7), (84.1, 93.25), (96.75, 102)):
+        y = (lo+hi)/2
+        box("mezzanine glass guard", 701.55, y, 18.58, (.10, hi-lo, 1.16), glass, True)
+        box("mezzanine guard handrail", 701.55, y, 19.17, (.15, hi-lo, .08))
+
+    # Show the route from the personnel door to the elevator on the ready-room side.
+    for x in (703.3, 705.1, 706.9, 708.7, 710.5):
+        box("pilot lift route marker", x, 96.4, .018, (.65, .11, .025), lens)
+
     # Keep workshops outboard of the four elevator lanes and their taxi routes.
     for side, sign in (("Port", -1), ("Starboard", 1)):
         box(side + " workshop side wall", 682, sign*101.4, 2.25, (35, .45, 4.5), collision=True)
@@ -1161,19 +1255,19 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                           (.33, .25, .08), yaw)
 
     screen_type = unreal.OrionReadyRoomScreen
-    for label, y, action in (("Loadout", -73, screen_type.LOADOUT),
-                             ("Orion Agents", -54, screen_type.AGENTS),
-                             ("System View", -30, screen_type.SYSTEM),
-                             ("Region View", 30, screen_type.REGION),
-                             ("Sortie Board", 54, screen_type.SORTIES),
-                             ("Flight Footage", 73, None)):
-        # Screen locations stay against the bulkhead and clear of the lower fighter routes.
-        box(label + " display frame", 713.5, y, 19.5, (.25, 3.4, 1.95), collision=True)
+    for label, y, action in (("Loadout", -11, screen_type.LOADOUT),
+                             ("Orion Agents", -6.6, screen_type.AGENTS),
+                             ("System View", -2.2, screen_type.SYSTEM),
+                             ("Region View", 2.2, screen_type.REGION),
+                             ("Sortie Board", 6.6, screen_type.SORTIES),
+                             ("Flight Footage", 11, None)):
+        # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
+        box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 1.95), collision=True)
         if action is not None:
             fit_bulkhead_part(prefix + label + " Orion pack console", console,
-                              position(712.65, y, floor+18.55), (2.65, .75, 1.10), yaw)
+                              position(712.95, y, floor+18.55), (2.65, .75, 1.10), yaw)
             terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
-                position(713.0, y, floor+19.5), unreal.Rotator(yaw=yaw))
+                position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))
             terminal.set_actor_label(prefix + label + " interaction")
             terminal.set_editor_property("screen", action)
         if label == "Flight Footage":
@@ -1186,7 +1280,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                 source.set_file_path("./Movies/Menu/BattleAttract.mp4")
                 assert assets.save_loaded_asset(source)
             plate = actors.spawn_actor_from_class(unreal.MediaPlate,
-                position(713.29, y, floor+19.5), unreal.Rotator(yaw=yaw+180))
+                position(713.94, y, floor+19.55), unreal.Rotator(yaw=yaw+180))
             plate.set_actor_label(prefix + " Flight Footage screen")
             media = plate.get_editor_property("media_plate_component")
             media.select_media_source_asset(source)
@@ -1197,8 +1291,11 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
             bounds = mesh.get_editor_property("static_mesh").get_bounds()
             plate.set_actor_scale3d(unreal.Vector(1, 155 / bounds.box_extent.y, 84 / bounds.box_extent.z))
         else:
-            box(label + " screen surface", 713.34, y, 19.5, (.04, 3.1, 1.68), screen)
-        box(label + " overhead light", 711.9, y, 22.15, (1.5, .55, .07), lens)
+            box(label + " screen surface", 713.95, y, 19.55, (.04, 3.1, 1.68), screen)
+        place_sign(label + " label", label.upper() + ("  [E]" if action is not None else ""),
+             713.90, y, 20.67, 20, yaw+180)
+        box(label + " overhead light", 712.70, y, 21.65, (1.5, .55, .07), lens)
+        room_light(label + " console task lighting", 712.70, y, 21.47, 360, 550)
 
     # Pilot lift stops flush at the ready-room mezzanine, beside its existing glass wall.
     lift = actors.spawn_actor_from_class(unreal.OrionIslandElevator,
@@ -1227,9 +1324,9 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     box("pilot lift rear well glass", 697.45, 95, 9.25, (.11, 3.5, 18.5), glass, True)
 
     start, = (actor for actor in actors.get_all_level_actors() if isinstance(actor, unreal.PlayerStart))
-    start.set_actor_location(position(711, 95, floor+1.15), False, True)
-    start.set_actor_rotation(unreal.Rotator(yaw=yaw+180), True)
-    start.set_actor_label("Manny - ready-room side of launch bulkhead")
+    start.set_actor_location(position(708.7, 0, floor+19.15), False, True)
+    start.set_actor_rotation(unreal.Rotator(yaw=yaw), True)
+    start.set_actor_label("Manny - Flight Operations mezzanine")
     console_actions = {str(actor.get_editor_property("screen")) for actor in actors.get_all_level_actors()
                        if isinstance(actor, unreal.OrionReadyRoomTerminal)}
     assert len(lanes) == 4 and len(console_actions) == 5 and levels.save_current_level()
@@ -1255,8 +1352,8 @@ def main():
 
     floor = data["floor"]
     if os.environ.get("SSW_READY_ROOM_REVIEW_ONLY") == "1":
-        launch_panel_steel()
-        blast_deflector_material()
+        if not assets.does_asset_exist("/Game/Models/Orion/LaunchBay/M_OrionBlastDeflector"):
+            blast_deflector_material()
         build_ready_room_review(position, dimensions, along_x, forward_sign, floor, metal, data["lane_centers"])
         return
     create_island_furnishings(position, floor, along_x)
