@@ -250,17 +250,14 @@ void AOrionShipActor::Tick(float DeltaTime)
                 SSWWorldPresentation::ToUnrealAxes(Deck->StartPoint() - Deck->GetCarrier()->GetLocation());
             Component->SetPassageShield(LaunchBayPresentation->FindLaunchShield(Start));
         }
+        LaunchBayPresentation->AlignBlastDeflector(DeckIndex, ConvertDeckWorldToUE(Deck->StartPoint()));
         for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
         {
             const bool bLaunchSlot = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
             bLaunching |= bLaunchSlot;
             if (const Ship* Fighter = Deck->GetShip(Slot);
                 Fighter && (bLaunchSlot || Fighter->GetThrottle() > 0.05))
-            {
-                const FVector Position = GetActorLocation() + GetPresentationUnitsPerMeter() *
-                    SSWWorldPresentation::ToUnrealAxes(Fighter->GetLocation() - Deck->GetCarrier()->GetLocation());
-                PoweredLanes |= LaunchBayPresentation->GetPoweredDeflector(Position);
-            }
+                PoweredLanes |= 1 << DeckIndex;
         }
     }
     LaunchBayPresentation->UpdateBlastDeflectors(PoweredLanes, DeltaTime);
@@ -507,6 +504,11 @@ bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVec
     LiftPoint = HullFrame.TransformPosition(Platform + FVector(0, 0, 1));
     DoorPoint = HullFrame.TransformPosition(FVector(Platform.X, BulkheadWallY + 4.0, BulkheadThresholdZ));
     return true;
+}
+
+bool AOrionShipActor::GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye, FVector& LookAt) const
+{
+    return LaunchBayPresentation->GetLaunchPointCamera(ConvertDeckWorldToUE(Deck.StartPoint()), Eye, LookAt);
 }
 
 bool AOrionShipActor::ResolveReadyRoomSpawn(FTransform& Spawn) const

@@ -34,17 +34,29 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         TestEqual(TEXT("Deflector is visual only"), Plate->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
         Hinges.Add(Plate->GetAttachParent());
     }
-    if (!TestEqual(TEXT("One separate deflector per lane"), Hinges.Num(), 4))
+    if (!TestEqual(TEXT("One separate deflector per launch tube"), Hinges.Num(), 2))
         return false;
 
     Hinges.Sort([](const USceneComponent& A, const USceneComponent& B)
-        { return A.GetRelativeLocation().Y < B.GetRelativeLocation().Y; });
+        { return A.GetRelativeLocation().Y > B.GetRelativeLocation().Y; });
     for (int32 Lane = 0; Lane < Hinges.Num(); ++Lane)
     {
+        const FVector Rail(86500.0, Lane == 0 ? 5700.0 : -5700.0, -2000.0);
+        const FVector Launch = Bay->GetComponentTransform().TransformPosition(Rail);
+        Bay->AlignBlastDeflector(Lane, Launch);
         const FVector Hinge = Hinges[Lane]->GetRelativeLocation();
-        const FVector Fighter = Bay->GetComponentTransform().TransformPosition(FVector(82061.0, Hinge.Y, Hinge.Z));
-        const uint8 Powered = Bay->GetPoweredDeflector(Fighter);
-        TestEqual(TEXT("A fighter powers only its own lane"), static_cast<int32>(Powered), 1 << Lane);
+        TestTrue(TEXT("Deflector sits on the tube centerline just aft of the launch point"),
+            FMath::IsNearlyEqual(Hinge.Y, Rail.Y, 0.1) && FMath::IsNearlyEqual(Hinge.X, Rail.X - 800.0, 0.1));
+
+        FVector Eye, LookAt;
+        if (TestTrue(TEXT("Launch camera is available"), Bay->GetLaunchPointCamera(Launch, Eye, LookAt)))
+        {
+            const FVector LocalEye = Bay->GetComponentTransform().InverseTransformPosition(Eye);
+            const FVector LocalTarget = Bay->GetComponentTransform().InverseTransformPosition(LookAt);
+            TestTrue(TEXT("Camera is fixed just ahead of the launch point looking aft into the tube"),
+                LocalEye.X > Rail.X && LocalTarget.X < Rail.X && FMath::IsNearlyEqual(LocalTarget.Y, Rail.Y, 0.1));
+        }
+        const uint8 Powered = 1 << Lane;
         Bay->UpdateBlastDeflectors(Powered, 1.f);
         TestEqual(TEXT("Powered deflector passes through 30 degrees halfway through deployment"),
             Hinges[Lane]->GetRelativeRotation().Pitch, -30.0);

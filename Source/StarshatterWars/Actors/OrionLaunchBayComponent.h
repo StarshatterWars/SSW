@@ -127,7 +127,8 @@ public:
     void SetLaunchAlert(bool bActive);
     void SetTransferDoorOpening(float Opening);
     void RefreshLightScale();
-    uint8 GetPoweredDeflector(const FVector& FighterPosition) const;
+    void AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint);
+    bool GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt) const;
     void UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds);
     AFlightDeckShield* FindLaunchShield(const FVector& LaunchStart);
 

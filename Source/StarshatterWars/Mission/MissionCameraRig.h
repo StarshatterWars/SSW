@@ -404,11 +404,15 @@ struct FMissionCameraRig
                         ? Visual->ChasePoint->GetComponentLocation() - Pose.GetLocation() : FVector::ZeroVector;
                     const double Back = FMath::Max(FMath::Abs(FVector::DotProduct(Chase, Forward)), FighterRadius * 3.0);
                     const double Height = FMath::Max(FMath::Abs(FVector::DotProduct(Chase, Up)), FighterRadius * 0.65);
-                    Eye = Target - Forward * Back + Up * Height;
-                    if (!bLaunchDeckHold)
-                        if (const auto* Orion = Cast<AOrionShipActor>(Carrier->GetNativePresentation()))
+                    FVector LookAt = Target;
+                    const auto* Orion = Cast<AOrionShipActor>(Carrier->GetNativePresentation());
+                    if (!Orion || !Orion->GetLaunchPointCamera(*ActiveDeck, Eye, LookAt))
+                    {
+                        Eye = Target - Forward * Back + Up * Height;
+                        if (Orion && !bLaunchDeckHold)
                             Eye = Orion->FitLaunchCameraToReadyingRoom(Target, Eye);
-                    Rotation = Aim(Target - Eye, CarrierUp, ShipRotation);
+                    }
+                    Rotation = Aim(LookAt - Eye, CarrierUp, ShipRotation);
                     HeldLaunchEyeLocal = CarrierFrame.InverseTransformPositionNoScale(Eye);
                     HeldLaunchRotationLocal = CarrierRotation.Inverse() * Rotation;
                     bHeldDeckPoseValid = true;

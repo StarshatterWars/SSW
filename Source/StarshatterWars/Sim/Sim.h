@@ -389,5 +389,6 @@ protected:
     Ship* DeferredLaunchPlayer = nullptr;
     Ship* PendingLaunchPlayer = nullptr; // staged player, awaiting click / timeout
     bool bPlayerLaunchRequested = false;
+    double OrionTrainingLeaderHoldSeconds = 0.0;
 
 };

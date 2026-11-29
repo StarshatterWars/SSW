@@ -12,6 +12,11 @@
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 
+namespace
+{
+    constexpr double LaunchDeckHeight = -2034.1747;
+}
+
 bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 {
     if (bInstalled)
@@ -113,13 +118,12 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     if (DeflectorMesh && DeflectorMaterial)
     {
         // Bay coordinates are the authored centimeters used by the launch layout.
-        constexpr double DeckHeight = -2034.1747;
-        for (const double Lane : {-6366.68, -3183.34, 3183.34, 6366.68})
+        for (const double TubeCenter : {6000.0, -6000.0})
         {
             auto* Hinge = NewObject<USceneComponent>(GetOwner());
             Hinge->SetupAttachment(this);
             Hinge->SetMobility(EComponentMobility::Movable);
-            Hinge->SetRelativeLocation(FVector(80300.0, Lane, DeckHeight + 3.0));
+            Hinge->SetRelativeLocation(FVector(82000.0, TubeCenter, LaunchDeckHeight + 3.0));
             Hinge->RegisterComponent();
 
             auto* Plate = NewObject<UStaticMeshComponent>(GetOwner());
@@ -207,21 +211,30 @@ AFlightDeckShield* UOrionLaunchBayComponent::FindLaunchShield(const FVector& Lau
     return Closest;
 }
 
-uint8 UOrionLaunchBayComponent::GetPoweredDeflector(const FVector& FighterPosition) const
+void UOrionLaunchBayComponent::AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint)
 {
-    const FVector FighterLocal = GetComponentTransform().InverseTransformPosition(FighterPosition);
-    int32 Lane = INDEX_NONE;
-    double Closest = 1600.0;
-    for (int32 Index = 0; Index < BlastDeflectors.Num(); ++Index)
-    {
-        const double Distance = FMath::Abs(FighterLocal.Y - BlastDeflectors[Index]->GetRelativeLocation().Y);
-        if (Distance < Closest)
-        {
-            Lane = Index;
-            Closest = Distance;
-        }
-    }
-    return Lane == INDEX_NONE ? 0 : 1 << Lane;
+    if (!BlastDeflectors.IsValidIndex(DeckIndex))
+        return;
+
+    const FVector Rail = GetComponentTransform().InverseTransformPosition(LaunchPoint);
+    const FVector HingePosition(Rail.X - 800.0, Rail.Y, LaunchDeckHeight + 3.0);
+    USceneComponent* Hinge = BlastDeflectors[DeckIndex];
+    if (!Hinge->GetRelativeLocation().Equals(HingePosition, 0.1))
+        Hinge->SetRelativeLocation(HingePosition);
+}
+
+bool UOrionLaunchBayComponent::GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt) const
+{
+    if (!bInstalled)
+        return false;
+
+    const FTransform& Frame = GetComponentTransform();
+    const FVector Rail = Frame.InverseTransformPosition(LaunchPoint);
+    // Look aft down the tube so the fighter can drive into frame through the bulkhead.
+    const double Inboard = Rail.Y > 0.0 ? -650.0 : 650.0;
+    Eye = Frame.TransformPosition(FVector(Rail.X + 1400.0, Rail.Y + Inboard, LaunchDeckHeight + 750.0));
+    LookAt = Frame.TransformPosition(FVector(Rail.X - 6200.0, Rail.Y, LaunchDeckHeight + 260.0));
+    return true;
 }
 
 void UOrionLaunchBayComponent::UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds)

@@ -562,6 +562,7 @@ void Sim::UnloadMission()
     DeferredLaunchPlayer = nullptr;
     PendingLaunchPlayer = nullptr;
     bPlayerLaunchRequested = false;
+    OrionTrainingLeaderHoldSeconds = 0.0;
     ++SimulationEpoch;
     SimulationWorker.Reset(); // joins outstanding immutable work before mission objects retire
     OnMissionUnloading.Broadcast();
@@ -1591,6 +1592,11 @@ Sim::CreateElements(const char* SpawnName)
                                 UE_LOG(LogTemp, Display,
                                     TEXT("[CarrierLaunch][WINGMAN_HELD] Ship='%hs' PlayerFlight='%hs'"),
                                     AlertShip->GetName(), MissionElem->GetName().data());
+                            }
+                            else if (bTrainingLeaderFirst && i == 0 && bRequiredPlayerDeckStart &&
+                                !IsNetworked() && Carrier->Design() && !_stricmp(Carrier->Design()->name, "Orion")) {
+                                // Give both aircraft time to move from their lifts to their rail spots.
+                                OrionTrainingLeaderHoldSeconds = 8.0;
                             }
                             else if (!HangarPtr->Launch(SquadronLocal, SlotLocal)) {
                                 UE_LOG(LogTemp, Warning,
@@ -3280,6 +3286,21 @@ Sim::ExecFrame(double DeltaSeconds)
         PendingLaunchPlayer->GetFlightPhase() == EOPSMode::ALERT)
     {
         PendingLaunchPlayer->SetThrottle(0);
+    }
+
+    if (OrionTrainingLeaderHoldSeconds > 0.0 && PendingLaunchPlayer == GetPlayerShip() && PendingLaunchPlayer)
+    {
+        OrionTrainingLeaderHoldSeconds = FMath::Max(0.0, OrionTrainingLeaderHoldSeconds - DeltaSeconds);
+        if (OrionTrainingLeaderHoldSeconds == 0.0 && IsTrainingLaunchLeaderPending())
+        {
+            Ship* Leader = PendingLaunchPlayer->GetElement()->GetShip(1);
+            Ship* Carrier = Leader->GetCarrier();
+            Hangar* HangarInventory = Carrier ? Carrier->GetHangar() : nullptr;
+            int Squadron = -1, Slot = -1;
+            if (HangarInventory && HangarInventory->FindSquadronAndSlot(Leader, Squadron, Slot) &&
+                !HangarInventory->Launch(Squadron, Slot))
+                OrionTrainingLeaderHoldSeconds = 0.25;
+        }
     }
 
     // Keep staged wingmen visible in their assigned slots while waiting.
