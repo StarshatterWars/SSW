@@ -23,6 +23,16 @@ AOrionIslandElevator::AOrionIslandElevator()
     UpperGate->SetMobility(EComponentMobility::Movable);
     UpperGate->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 
+    LowerGate = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LowerGate"));
+    CabinDoorPort = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CabinDoorPort"));
+    CabinDoorStarboard = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CabinDoorStarboard"));
+    for (UStaticMeshComponent* Mesh : { LowerGate.Get(), CabinDoorPort.Get(), CabinDoorStarboard.Get() })
+    {
+        Mesh->SetupAttachment(GetRootComponent());
+        Mesh->SetMobility(EComponentMobility::Movable);
+        Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    }
+
     Boarding = CreateDefaultSubobject<UBoxComponent>(TEXT("Boarding"));
     Boarding->SetupAttachment(Platform);
     Boarding->SetRelativeLocation(FVector(0.0, 0.0, 120.0));
@@ -58,14 +68,15 @@ void AOrionIslandElevator::BeginPlay()
     {
         Zone->OnComponentBeginOverlap.AddDynamic(this, &AOrionIslandElevator::OnPawnEntered);
     }
-    UpdateGate();
+    UpdateCabinDoors();
+    UpdateLandingGates();
 }
 
 void AOrionIslandElevator::OnPawnEntered(UPrimitiveComponent* Zone, AActor* Other,
     UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
     ACharacter* Character = Cast<ACharacter>(Other);
-    if (!Character || !Character->IsPlayerControlled() || bMoving)
+    if (!Character || !Character->IsPlayerControlled() || Phase != EPhase::Idle)
         return;
 
     if (Zone == Boarding)
@@ -83,7 +94,7 @@ void AOrionIslandElevator::OnPawnEntered(UPrimitiveComponent* Zone, AActor* Othe
 void AOrionIslandElevator::StartBoardedRide()
 {
     const ACharacter* Character = BoardingCharacter.Get();
-    if (!bMoving && Character && Character->GetMovementBase() == Platform)
+    if (Phase == EPhase::Idle && Character && Character->GetMovementBase() == Platform)
         MoveTo(!bAtUpper);
 }
 
@@ -91,30 +102,69 @@ void AOrionIslandElevator::MoveTo(bool bUpper)
 {
     GetWorldTimerManager().ClearTimer(BoardingTimer);
     bTargetUpper = bUpper;
-    bMoving = true;
-    UpdateGate();
+    Phase = EPhase::Closing;
     SetActorTickEnabled(true);
 }
 
 void AOrionIslandElevator::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    FVector Location = Platform->GetRelativeLocation();
-    const float Destination = bTargetUpper ? TravelCentimeters : 0.0f;
-    Location.Z = FMath::FInterpConstantTo(Location.Z, Destination, DeltaSeconds, SpeedCentimeters);
-    Platform->SetRelativeLocation(Location);
-    if (FMath::IsNearlyEqual(Location.Z, Destination, .01))
+
+    constexpr float DoorSpeed = 2.0f;
+    switch (Phase)
     {
-        bAtUpper = bTargetUpper;
-        bMoving = false;
-        SetActorTickEnabled(false);
-        UpdateGate();
+    case EPhase::Closing:
+        DoorOpenFraction = FMath::FInterpConstantTo(DoorOpenFraction, 0.0f, DeltaSeconds, DoorSpeed);
+        if (DoorOpenFraction == 0.0f)
+        {
+            Phase = EPhase::Traveling;
+            UpdateLandingGates();
+        }
+        break;
+    case EPhase::Traveling:
+    {
+        FVector Location = Platform->GetRelativeLocation();
+        const float Destination = bTargetUpper ? TravelCentimeters : 0.0f;
+        Location.Z = FMath::FInterpConstantTo(Location.Z, Destination, DeltaSeconds, SpeedCentimeters);
+        Platform->SetRelativeLocation(Location);
+        if (FMath::IsNearlyEqual(Location.Z, Destination, .01))
+        {
+            bAtUpper = bTargetUpper;
+            Phase = EPhase::Opening;
+            UpdateLandingGates();
+        }
+        break;
     }
+    case EPhase::Opening:
+        DoorOpenFraction = FMath::FInterpConstantTo(DoorOpenFraction, 1.0f, DeltaSeconds, DoorSpeed);
+        if (DoorOpenFraction == 1.0f)
+        {
+            Phase = EPhase::Idle;
+            SetActorTickEnabled(false);
+        }
+        break;
+    case EPhase::Idle:
+        break;
+    }
+    UpdateCabinDoors();
 }
 
-void AOrionIslandElevator::UpdateGate()
+void AOrionIslandElevator::UpdateCabinDoors()
 {
-    const bool bOpen = bAtUpper && !bMoving;
-    UpperGate->SetVisibility(!bOpen);
-    UpperGate->SetCollisionEnabled(bOpen ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+    const double Y = FMath::Lerp(40.0, 123.0, static_cast<double>(DoorOpenFraction));
+    const double Z = Platform->GetRelativeLocation().Z + 140.0;
+    CabinDoorPort->SetRelativeLocation(FVector(184.0, -Y, Z));
+    CabinDoorStarboard->SetRelativeLocation(FVector(184.0, Y, Z));
+}
+
+void AOrionIslandElevator::UpdateLandingGates()
+{
+    const auto SetGate = [](UStaticMeshComponent& Gate, bool bOpen)
+    {
+        Gate.SetVisibility(!bOpen);
+        Gate.SetCollisionEnabled(bOpen ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
+    };
+    const bool bDocked = Phase != EPhase::Traveling;
+    SetGate(*LowerGate, bDocked && !bAtUpper);
+    SetGate(*UpperGate, bDocked && bAtUpper);
 }

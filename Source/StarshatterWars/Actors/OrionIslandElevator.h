@@ -28,6 +28,15 @@ private:
     TObjectPtr<UStaticMeshComponent> UpperGate;
 
     UPROPERTY(VisibleAnywhere, Category = "Elevator")
+    TObjectPtr<UStaticMeshComponent> LowerGate;
+
+    UPROPERTY(VisibleAnywhere, Category = "Elevator")
+    TObjectPtr<UStaticMeshComponent> CabinDoorPort;
+
+    UPROPERTY(VisibleAnywhere, Category = "Elevator")
+    TObjectPtr<UStaticMeshComponent> CabinDoorStarboard;
+
+    UPROPERTY(VisibleAnywhere, Category = "Elevator")
     TObjectPtr<UBoxComponent> Boarding;
 
     UPROPERTY(VisibleAnywhere, Category = "Elevator")
@@ -48,11 +57,14 @@ private:
 
     void StartBoardedRide();
     void MoveTo(bool bUpper);
-    void UpdateGate();
+    void UpdateLandingGates();
+    void UpdateCabinDoors();
 
     TWeakObjectPtr<ACharacter> BoardingCharacter;
     FTimerHandle BoardingTimer;
-    bool bMoving = false;
+    enum class EPhase { Idle, Closing, Traveling, Opening };
+    EPhase Phase = EPhase::Idle;
+    float DoorOpenFraction = 1.0f;
     bool bAtUpper = false;
     bool bTargetUpper = false;
 };
