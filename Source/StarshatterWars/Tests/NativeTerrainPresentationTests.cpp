@@ -68,17 +68,36 @@ bool FTerrainCatalogJsonTest::RunTest(const FString&)
 {
     const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Galaxy/terrain_regions.json");FString Json;TSharedPtr<FJsonObject> Root;
     if(!FFileHelper::LoadFileToString(Json,*Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root))return false;
-    const auto& Rows=Root->GetArrayField(TEXT("regions"));TestEqual(TEXT("All authored ground regions converted"),Rows.Num(),9);
+    const auto& Rows=Root->GetArrayField(TEXT("regions"));
+    int32 StandardRegions = 0;
+    int32 MoonSites = 0;
     for(const auto& V:Rows)
     {
         const auto Row=V->AsObject();const FString Name=Row->GetStringField(TEXT("name"));
+        const bool bMoonSite = Row->HasField(TEXT("mining"));
+        bMoonSite ? ++MoonSites : ++StandardRegions;
         StarSystem System(TCHAR_TO_UTF8(*Row->GetStringField(TEXT("system"))),FVector::ZeroVector);
-        auto* Planet=new OrbitalBody(&System,TCHAR_TO_UTF8(*Row->GetStringField(TEXT("parent"))),Orbital::PLANET,6e24,5.4e6,1e11);
+        auto* Planet=new OrbitalBody(&System,TCHAR_TO_UTF8(*Row->GetStringField(TEXT("parent"))),
+            bMoonSite ? Orbital::MOON : Orbital::PLANET,6e24,5.4e6,1e11);
         System.AddBody(Planet);
         auto* Region=System.LoadTerrainRegion(Path,TCHAR_TO_UTF8(*Name),Planet);
         if(!TestNotNull(*Name,Region))continue;
         TestEqual(TEXT("JSON creates a native surface region"),Region->GetType(),int(Orbital::TERRAIN));
         auto* Surface=static_cast<TerrainRegion*>(Region);
+        if (bMoonSite)
+        {
+            const auto Mining = Row->GetObjectField(TEXT("mining"));
+            const auto Transfer = Mining->GetStringField(TEXT("transferStation"));
+            auto* Orbit = System.FindRegion(TCHAR_TO_UTF8(*Transfer));
+            if (TestNotNull(TEXT("Moon transfer orbit exists"), Orbit))
+            {
+                TestTrue(TEXT("The mine and transfer station share the same moon"), Orbit->Primary() == Surface->Primary());
+                const auto Difference = Orbit->PredictLocation(120.0) - Surface->PredictLocation(120.0);
+                TestTrue(TEXT("Transfer station remains directly over the surface site"),
+                    Difference.Equals(Surface->SurfaceVectorToOrbital(
+                        FVector(0, Mining->GetNumberField(TEXT("altitudeMeters")), 0)), 0.01));
+            }
+        }
         TestEqual(TEXT("All authored terrain layers survive"),Surface->GetLayers().size(),3);
         if(Name==TEXT("Janek Station"))
         {
@@ -91,6 +110,8 @@ bool FTerrainCatalogJsonTest::RunTest(const FString&)
         TestTrue(TEXT("Surface sunlight is data-driven"),Surface->SurfaceSunIntensity()>0);
         TestFalse(TEXT("Biome profile is retained for the weather adapter"),Surface->BiomeProfile().IsEmpty());
     }
+    TestEqual(TEXT("Original surface regions are retained"), StandardRegions, 9);
+    TestTrue(TEXT("Most authored moons have paired mining sites"), MoonSites > 77 / 2);
     return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJanekFoliageClearanceTest,"Starshatter.Terrain.JanekFoliageClearance",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

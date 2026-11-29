@@ -243,6 +243,9 @@ void UGalaxyTrafficSubsystem::BuildGraph(Sim& Simulation)
             for(ListIter<Ship> Buildings=Ground->GetShips();++Buildings;)
             {
                 const auto* Building=Buildings.value();if(!Building || !Building->Design())continue;
+                // Authored moon mining sites already produce through the NPC mine scheduler.
+                if (Ground->GetOrbitalRegion() && !Ground->GetOrbitalRegion()->MiningInstallationDesign().IsEmpty() &&
+                    FCStringAnsi::Stricmp(Building->GetName(), Ground->GetName()) == 0) continue;
                 FGroundFactorySite Site;Site.BuildingDesign=FName(UTF8_TO_TCHAR(Building->Design()->name));
                 Site.Facility=UTF8_TO_TCHAR(Building->GetName());Site.System=UTF8_TO_TCHAR(Ground->GetSystem()->GetName());
                 Site.Region=UTF8_TO_TCHAR(Ground->GetName());Site.Planet=Site.Region;

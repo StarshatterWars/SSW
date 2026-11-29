@@ -1,4 +1,5 @@
 #include "ssw/economy.hpp"
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iostream>
@@ -10,6 +11,25 @@ int main(int argc,char** argv){try{
     if(argc!=2)throw std::runtime_error("GameData path required");const auto catalog=ssw::Catalog::load(argv[1]);
     check(catalog.goods.size()>=270,"Full SSW cargo catalog");check(catalog.recipes.size()>=223,"Full recipe catalog");check(catalog.facilities.size()>=52,"Full facilities catalog");check(catalog.mines.size()>=100,"All authored mines");check(!catalog.route("Janus","Solus").empty(),"Authored jump graph route");check(catalog.route("Missing","Janus").empty(),"Unknown route rejected");
     ssw::World world(catalog);const auto initial=world.state();rejects([&]{world.advance(-1);},"Negative time rejected");rejects([&]{world.advance(std::numeric_limits<double>::quiet_NaN());},"Non-finite time rejected");
+    {
+        const auto moon = std::find_if(catalog.mines.begin(), catalog.mines.end(), [](const auto& mine) {
+            return mine.region == "Hermes Mining Transfer Station";
+        });
+        check(moon != catalog.mines.end(), "Hermes has an authored mining operation");
+        auto old = initial;
+        const auto hold = old["mines"][moon->id].at("inventory").get<std::string>();
+        old["mines"].erase(moon->id);
+        old["inventories"].erase(hold);
+        const auto& existing = catalog.mines.front();
+        old["mines"][existing.id]["remaining"] = 42.0;
+        ssw::World migrated(catalog);
+        migrated.restore(std::move(old));
+        check(migrated.state()["mines"][existing.id]["remaining"] == 42.0, "Upgrade preserves depleted reserves");
+        check(migrated.state()["mines"][moon->id]["remaining"] == moon->reserve, "Upgrade adds missing moon reserve");
+        migrated.advance(60.0);
+        check(migrated.state()["mines"][moon->id]["remaining"].get<double>() < moon->reserve,
+            "Mine produces into its orbital warehouse without a loaded sector");
+    }
     const auto root=std::filesystem::temp_directory_path()/("SSW economy tests "+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));std::filesystem::create_directories(root);const auto save=root/"economy.json";
     world.advance(10800);world.checkpoint(save);ssw::World restored(catalog);check(restored.load_checkpoint(save),"Checkpoint restored");check(restored.state()==world.state(),"Every inventory/job/journey/clock round trips");restored.advance(10800);restored.validate();const auto status=restored.status();std::cout<<status.dump(2)<<'\n';check(status.at("completedJobs").get<std::size_t>()>0,"Unloaded native economy produces goods");check(status.at("deliveredFreight").get<std::size_t>()>0,"Freight unloads before destination credit");
     ssw::World continuous(catalog);continuous.advance(21600);check(continuous.state()==restored.state(),"Restart retains deterministic six-hour progression");

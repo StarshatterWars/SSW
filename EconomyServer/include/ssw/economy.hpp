@@ -57,6 +57,7 @@ private:
     Catalog catalog_;
     json state_;
     void initialize();
+    void add_catalog_mines();
     void step(double now);
     void production(double now);
     void update_production_availability(double now);

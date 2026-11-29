@@ -275,6 +275,8 @@ StarSystem* StarSystemRegistry::BuildStarSystem(
     for(ListIter<OrbitalRegion> It=System->GetAllRegions();++It;)
     {
         OrbitalRegion* Region=It.value();
+        if(Region->GetType()!=Orbital::TERRAIN && !Region->MiningInstallationDesign().IsEmpty())
+            Env->RegisterRegion(Region);
         if(Region->GetType()!=Orbital::TERRAIN)continue;
         Env->RegisterRegion(Region);
         auto* Surface=static_cast<TerrainRegion*>(Region);

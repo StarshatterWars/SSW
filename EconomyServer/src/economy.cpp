@@ -105,7 +105,7 @@ void World::inventory(const std::string& key,const std::string& owner,const std:
 }
 void World::initialize(){
     state_={{"schema",1},{"npcAuthorityActive",false},{"worldId",""},{"revision",0},{"clock",0.0},{"sequence",0},{"dispatchCursor",0},{"nextPulse",60.0},{"nextMarket",60.0},{"nextDispatch",60.0},{"completedBatches",0},{"deliveredFreight",0},{"inventories",json::object()},{"wallets",json::object()},{"mines",json::object()},{"jobs",json::array()},{"journeys",json::array()},{"receipts",json::object()},{"history",json::object()},{"events",json::array()},{"hullStock",json::array()}};
-    for(const auto& mine:catalog_.mines){const auto hold=mine.system+"/"+mine.region+"/Ore";inventory(hold,"NPC/"+hold,mine.system,mine.capacity);state_["mines"][mine.id]={{"remaining",mine.reserve},{"inventory",hold}};}
+    add_catalog_mines();
     for(const auto& [key,facility]:catalog_.facilities){(void)key;inventory(warehouse(facility,false),"NPC/"+facility.id,facility.system,facility.capacity);inventory(warehouse(facility,true),"NPC/"+facility.id,facility.system,facility.capacity);state_["inventories"][warehouse(facility,true)]["hullStorage"]=facility.kind=="Shipyard";}
     std::map<std::string,std::string> exclusive;
     for(const auto& market:catalog_.markets)for(const auto& item:market.value("ExclusiveSupply",json::array()))exclusive[catalog_.item(item)]=market.at("Name");
@@ -118,6 +118,16 @@ void World::initialize(){
         }
     }
     validate();
+}
+void World::add_catalog_mines() {
+    const double now=state_.at("clock");
+    auto& mines=state_.at("mines");
+    for(const auto& mine:catalog_.mines) {
+        if(mines.contains(mine.id)) continue;
+        const auto hold=mine.system+"/"+mine.region+"/Ore";
+        inventory(hold,"NPC/"+hold,mine.system,mine.capacity);
+        mines[mine.id]={{"remaining",mine.reserve},{"inventory",hold},{"lastAt",now},{"due",now+60.0}};
+    }
 }
 std::string World::id(const std::string& prefix){auto number=state_["sequence"].get<std::uint64_t>()+1;state_["sequence"]=number;return prefix+std::to_string(number);}
 double World::quantity(const std::string& hold,const std::string& item) const {if(!state_["inventories"].contains(hold))return 0;return state_["inventories"][hold]["stock"].value(item,0.0);}
@@ -461,7 +471,7 @@ void World::validate() const {
         for(const auto& [item,count]:inventory.at("stock").items()){require(catalog_.goods.contains(item),"Unknown item in checkpoint");require(std::isfinite(count.get<double>())&&count.get<double>()>=-epsilon,"Invalid stock quantity");require(inventory.at("reservedPickup").value(item,0.0)<=count.get<double>()+epsilon,"Pickup reservation exceeds source stock");}
     }
 }
-void World::restore(json snapshot){auto old=state_;auto old_catalog=catalog_;state_=std::move(snapshot);try{restore_game_facilities(catalog_,state_);validate();}catch(...){state_=std::move(old);catalog_=std::move(old_catalog);throw;}}
+void World::restore(json snapshot){auto old=state_;auto old_catalog=catalog_;state_=std::move(snapshot);try{restore_game_facilities(catalog_,state_);add_catalog_mines();validate();}catch(...){state_=std::move(old);catalog_=std::move(old_catalog);throw;}}
 void World::checkpoint(const std::filesystem::path& path) const {
     validate();if(!path.parent_path().empty())std::filesystem::create_directories(path.parent_path());
     if(state_.value("npcAuthorityActive",false)){

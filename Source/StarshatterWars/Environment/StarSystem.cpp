@@ -45,6 +45,28 @@ double StarSystem::stardate = 0;
 static double sim_time = 0;
 static double base_time = 0;
 
+namespace
+{
+// Transfer stations hold position over their surface site using station keeping.
+class FMoonMiningOrbit final : public OrbitalRegion
+{
+public:
+    FMoonMiningOrbit(StarSystem* System, const FString& Name, Orbital* Moon,
+        const FVector& Offset, const FString& Design)
+        : OrbitalRegion(System, TCHAR_TO_UTF8(*Name), 0, 80000, Offset.Size(), Moon), MoonOffset(Offset)
+    {
+        MiningDesign = Design;
+        Update();
+    }
+
+    void Update() override { loc = primary->Location() + MoonOffset; }
+    FVector PredictLocation(double Seconds) override { return primary->PredictLocation(Seconds) + MoonOffset; }
+
+private:
+    FVector MoonOffset;
+};
+}
+
 // +====================================================================+
 
 
@@ -245,6 +267,33 @@ OrbitalRegion* StarSystem::LoadTerrainRegion(const FString& CatalogPath, const c
             (*Presentation)->TryGetStringField(TEXT("weatherProfile"),Region->weather_profile);
         }
         FString Sky;if(Loader && Row->TryGetStringField(TEXT("sky_color"),Sky))Region->LoadSkyColors(TCHAR_TO_UTF8(*Sky));
+        const TSharedPtr<FJsonObject>* Mining = nullptr;
+        if (Row->TryGetObjectField(TEXT("mining"), Mining))
+        {
+            FString Transfer, SurfaceDesign, StationDesign;
+            double Altitude = 0.0;
+            if (!Mining || !Mining->IsValid() || Primary->GetType() != Orbital::MOON ||
+                !(*Mining)->TryGetStringField(TEXT("transferStation"), Transfer) || Transfer.IsEmpty() ||
+                !(*Mining)->TryGetStringField(TEXT("surfaceDesign"), SurfaceDesign) || SurfaceDesign.IsEmpty() ||
+                !(*Mining)->TryGetStringField(TEXT("stationDesign"), StationDesign) || StationDesign.IsEmpty() ||
+                !(*Mining)->TryGetNumberField(TEXT("altitudeMeters"), Altitude) || !FMath::IsFinite(Altitude) ||
+                Altitude <= TERRAIN_ALTITUDE_LIMIT || FindRegion(TCHAR_TO_UTF8(*Transfer)))
+            {
+                delete Region;
+                UE_LOG(LogTemp, Error, TEXT("Invalid moon mining pair for %s"), *Name);
+                return nullptr;
+            }
+            Region->MiningDesign = SurfaceDesign;
+            const FVector Direction = FVector::ForwardVector;
+            Region->SetSurfaceSiteOffset(Direction * Primary->Radius());
+            auto* TransferOrbit = new FMoonMiningOrbit(this, Transfer, Primary,
+                Direction * (Primary->Radius() + Altitude), StationDesign);
+            TransferOrbit->SetGrid(5000);
+            Region->AddLink(TCHAR_TO_UTF8(*Transfer));
+            TransferOrbit->AddLink(TCHAR_TO_UTF8(*Name));
+            Primary->AddRegion(TransferOrbit);
+            all_regions.append(TransferOrbit);
+        }
         Primary->AddRegion(Region);all_regions.append(Region);Last=Region;
     }
     return Last;

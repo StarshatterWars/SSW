@@ -458,6 +458,2954 @@
         "biomeProfile": "EarthLike",
         "weatherProfile": "Temperate"
       }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Synad Mining Site",
+      "system": "Jarnell",
+      "parent": "Synad",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Synad Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Olan Mining Site",
+      "system": "Jarnell",
+      "parent": "Olan",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Olan Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Amnia Mining Site",
+      "system": "Jarnell",
+      "parent": "Amnia",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Amnia Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Lanora Mining Site",
+      "system": "Jarnell",
+      "parent": "Lanora",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Lanora Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Kash Mining Site",
+      "system": "Jarnell",
+      "parent": "Kash",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Kash Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Kara Mining Site",
+      "system": "Jarnell",
+      "parent": "Kara",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Kara Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Soma Mining Site",
+      "system": "Jarnell",
+      "parent": "Soma",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Soma Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Tarina Mining Site",
+      "system": "Jarnell",
+      "parent": "Tarina",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Tarina Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Bolus Mining Site",
+      "system": "Borova",
+      "parent": "Bolus",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Bolus Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Dana I Mining Site",
+      "system": "Borova",
+      "parent": "Dana I",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Dana I Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Dana II Mining Site",
+      "system": "Borova",
+      "parent": "Dana II",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Dana II Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Vanna Mining Site",
+      "system": "Borova",
+      "parent": "Vanna",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Vanna Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Mara Mining Site",
+      "system": "Borova",
+      "parent": "Mara",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Mara Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Folla Mining Site",
+      "system": "Borova",
+      "parent": "Folla",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Folla Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Amina Mining Site",
+      "system": "Borova",
+      "parent": "Amina",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Amina Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Porthos Mining Site",
+      "system": "Paragon",
+      "parent": "Porthos",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Porthos Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Aklan Mining Site",
+      "system": "Paragon",
+      "parent": "Aklan",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Aklan Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Azlan Mining Site",
+      "system": "Paragon",
+      "parent": "Azlan",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Azlan Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Penelope Mining Site",
+      "system": "Thralis",
+      "parent": "Penelope",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Penelope Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Persephone Mining Site",
+      "system": "Thralis",
+      "parent": "Persephone",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Persephone Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Aenia Mining Site",
+      "system": "Thralis",
+      "parent": "Aenia",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Aenia Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Hermes Mining Site",
+      "system": "Janus",
+      "parent": "Hermes",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Hermes Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Lanos Mining Site",
+      "system": "Janus",
+      "parent": "Lanos",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Lanos Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Fenris Mining Site",
+      "system": "Janus",
+      "parent": "Fenris",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Fenris Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Navara Mining Site",
+      "system": "Janus",
+      "parent": "Navara",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Navara Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Kalon Mining Site",
+      "system": "Solus",
+      "parent": "Kalon",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Kalon Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Ovid Mining Site",
+      "system": "Solus",
+      "parent": "Ovid",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Ovid Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Archimedes Mining Site",
+      "system": "Solus",
+      "parent": "Archimedes",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Archimedes Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Flor Mining Site",
+      "system": "Solus",
+      "parent": "Flor",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Flor Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Tannis Mining Site",
+      "system": "Silessia",
+      "parent": "Tannis",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Tannis Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Proson I Mining Site",
+      "system": "Silessia",
+      "parent": "Proson I",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Proson I Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Proson II Mining Site",
+      "system": "Silessia",
+      "parent": "Proson II",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Proson II Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Vesta I Mining Site",
+      "system": "Silessia",
+      "parent": "Vesta I",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Vesta I Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Vesta II Mining Site",
+      "system": "Silessia",
+      "parent": "Vesta II",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Vesta II Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Vesta III Mining Site",
+      "system": "Silessia",
+      "parent": "Vesta III",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Vesta III Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Eiller Mining Site",
+      "system": "Haiche",
+      "parent": "Eiller",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Eiller Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Corvus Mining Site",
+      "system": "Haiche",
+      "parent": "Corvus",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Corvus Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Aquilae Mining Site",
+      "system": "Haiche",
+      "parent": "Aquilae",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Aquilae Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Benares Mining Site",
+      "system": "Haiche",
+      "parent": "Benares",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Benares Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Kala Mining Site",
+      "system": "Haiche",
+      "parent": "Kala",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Kala Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Asur Mining Site",
+      "system": "Renser",
+      "parent": "Asur",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Asur Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Malinus Mining Site",
+      "system": "Renser",
+      "parent": "Malinus",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Malinus Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Florina Mining Site",
+      "system": "Renser",
+      "parent": "Florina",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Florina Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Ansel Mining Site",
+      "system": "Loris",
+      "parent": "Ansel",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Ansel Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Kaius Mining Site",
+      "system": "Loris",
+      "parent": "Kaius",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Kaius Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Demeter Mining Site",
+      "system": "Loris",
+      "parent": "Demeter",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Demeter Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Thoraine Mining Site",
+      "system": "Loris",
+      "parent": "Thoraine",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Thoraine Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Ur Mining Site",
+      "system": "Ostara",
+      "parent": "Ur",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Ur Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Odin Mining Site",
+      "system": "Kolchev",
+      "parent": "Odin",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Odin Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Anya Mining Site",
+      "system": "Kolchev",
+      "parent": "Anya",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Anya Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Vlad Mining Site",
+      "system": "Kolchev",
+      "parent": "Vlad",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Vlad Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Dmitri Mining Site",
+      "system": "Kolchev",
+      "parent": "Dmitri",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Dmitri Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Covana Mining Site",
+      "system": "Korius",
+      "parent": "Covana",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Covana Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Korius Mining Site",
+      "system": "Korius",
+      "parent": "Korius",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Korius Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Adantar Mining Site",
+      "system": "Korius",
+      "parent": "Adantar",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Adantar Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Trump Mining Site",
+      "system": "Radix",
+      "parent": "Trump",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Trump Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Ariadne Mining Site",
+      "system": "Radix",
+      "parent": "Ariadne",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Ariadne Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Oberon Mining Site",
+      "system": "Radix",
+      "parent": "Oberon",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Oberon Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Titania Mining Site",
+      "system": "Radix",
+      "parent": "Titania",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Titania Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Tarawa Mining Site",
+      "system": "Isham",
+      "parent": "Tarawa",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Tarawa Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Maia Mining Site",
+      "system": "Isham",
+      "parent": "Maia",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Maia Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Alin Mining Site",
+      "system": "Isham",
+      "parent": "Alin",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Alin Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Orpheus Mining Site",
+      "system": "Isham",
+      "parent": "Orpheus",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Orpheus Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Tenebrus Mining Site",
+      "system": "Isham",
+      "parent": "Tenebrus",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Tenebrus Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Manarkan Mining Site",
+      "system": "Marak",
+      "parent": "Manarkan",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Manarkan Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Liriope Mining Site",
+      "system": "Trocanther",
+      "parent": "Liriope",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Liriope Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
+    },
+    {
+      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
+      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
+      "sky_color": "Borova/Vestapol/terrain_sky.pcx",
+      "scale": 1600.0,
+      "layers": [
+        {
+          "tile": "Borova/Vestapol/Layer0.pcx",
+          "height": 0.0,
+          "detail": "Borova/Vestapol/noise0.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer1.pcx",
+          "height": 700.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        },
+        {
+          "tile": "Borova/Vestapol/Layer2.pcx",
+          "height": 2000.0,
+          "detail": "Borova/Vestapol/noise1.pcx"
+        }
+      ],
+      "name": "Echo Mining Site",
+      "system": "Trocanther",
+      "parent": "Echo",
+      "radius": 80000.0,
+      "grid": 5000.0,
+      "mtnscale": 20.0,
+      "weather_clear": 100.0,
+      "presentation": {
+        "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
+        "sunIntensityLux": 4.0,
+        "biomeProfile": "Barren",
+        "weatherProfile": "Clear"
+      },
+      "mining": {
+        "transferStation": "Echo Mining Transfer Station",
+        "altitudeMeters": 500000.0,
+        "surfaceDesign": "Fact01",
+        "stationDesign": "Station1"
+      }
     }
   ]
 }

@@ -2595,6 +2595,19 @@ Sim::ActivateRegion(SimRegion* rgn)
 		}
 
 		active_region->Activate();
+        const auto* Orbital = active_region->GetOrbitalRegion();
+        if (Orbital && !Orbital->MiningInstallationDesign().IsEmpty() && HasSimulationAuthority() &&
+            !FindShip(active_region->GetName(), active_region->GetName()))
+        {
+            if (auto* Design = ShipDesignRegistry::FindLegacy(Orbital->MiningInstallationDesign()))
+            {
+                FVector Position = FVector::ZeroVector;
+                if (auto* Ground = active_region->GetTerrain())
+                    Position.Y = Ground->Height(0, 0);
+                CreateShip(active_region->GetName(), "", Design, active_region->GetName(),
+                    Position, star_system->GetAffiliation(), 0);
+            }
+        }
 		return true;
 	}
 

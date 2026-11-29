@@ -898,5 +898,608 @@
     "ReserveTonnes": 50000,
     "RateTonnesPerSecond": 0.001,
     "StorageTonnes": 500
+  },
+  {
+    "Id": "Jarnell/Synad Mining Site/olivine",
+    "System": "Jarnell",
+    "Region": "Synad Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Jarnell/Olan Mining Site/pyroxene",
+    "System": "Jarnell",
+    "Region": "Olan Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Jarnell/Amnia Mining Site/plagioclase",
+    "System": "Jarnell",
+    "Region": "Amnia Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Jarnell/Lanora Mining Site/magnetite",
+    "System": "Jarnell",
+    "Region": "Lanora Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Jarnell/Kash Mining Site/ilmenite",
+    "System": "Jarnell",
+    "Region": "Kash Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Jarnell/Kara Mining Site/hematite",
+    "System": "Jarnell",
+    "Region": "Kara Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Jarnell/Soma Mining Site/graphite",
+    "System": "Jarnell",
+    "Region": "Soma Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Jarnell/Tarina Mining Site/quartz",
+    "System": "Jarnell",
+    "Region": "Tarina Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Borova/Bolus Mining Site/olivine",
+    "System": "Borova",
+    "Region": "Bolus Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Borova/Dana I Mining Site/pyroxene",
+    "System": "Borova",
+    "Region": "Dana I Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Borova/Dana II Mining Site/plagioclase",
+    "System": "Borova",
+    "Region": "Dana II Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Borova/Vanna Mining Site/magnetite",
+    "System": "Borova",
+    "Region": "Vanna Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Borova/Mara Mining Site/ilmenite",
+    "System": "Borova",
+    "Region": "Mara Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Borova/Folla Mining Site/hematite",
+    "System": "Borova",
+    "Region": "Folla Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Borova/Amina Mining Site/graphite",
+    "System": "Borova",
+    "Region": "Amina Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Paragon/Porthos Mining Site/quartz",
+    "System": "Paragon",
+    "Region": "Porthos Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Paragon/Aklan Mining Site/olivine",
+    "System": "Paragon",
+    "Region": "Aklan Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Paragon/Azlan Mining Site/pyroxene",
+    "System": "Paragon",
+    "Region": "Azlan Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Thralis/Penelope Mining Site/plagioclase",
+    "System": "Thralis",
+    "Region": "Penelope Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Thralis/Persephone Mining Site/magnetite",
+    "System": "Thralis",
+    "Region": "Persephone Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Thralis/Aenia Mining Site/ilmenite",
+    "System": "Thralis",
+    "Region": "Aenia Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Janus/Hermes Mining Site/hematite",
+    "System": "Janus",
+    "Region": "Hermes Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Janus/Lanos Mining Site/graphite",
+    "System": "Janus",
+    "Region": "Lanos Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Janus/Fenris Mining Site/quartz",
+    "System": "Janus",
+    "Region": "Fenris Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Janus/Navara Mining Site/olivine",
+    "System": "Janus",
+    "Region": "Navara Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Solus/Kalon Mining Site/pyroxene",
+    "System": "Solus",
+    "Region": "Kalon Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Solus/Ovid Mining Site/plagioclase",
+    "System": "Solus",
+    "Region": "Ovid Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Solus/Archimedes Mining Site/magnetite",
+    "System": "Solus",
+    "Region": "Archimedes Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Solus/Flor Mining Site/ilmenite",
+    "System": "Solus",
+    "Region": "Flor Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Silessia/Tannis Mining Site/hematite",
+    "System": "Silessia",
+    "Region": "Tannis Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Silessia/Proson I Mining Site/graphite",
+    "System": "Silessia",
+    "Region": "Proson I Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Silessia/Proson II Mining Site/quartz",
+    "System": "Silessia",
+    "Region": "Proson II Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Silessia/Vesta I Mining Site/olivine",
+    "System": "Silessia",
+    "Region": "Vesta I Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Silessia/Vesta II Mining Site/pyroxene",
+    "System": "Silessia",
+    "Region": "Vesta II Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Silessia/Vesta III Mining Site/plagioclase",
+    "System": "Silessia",
+    "Region": "Vesta III Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Haiche/Eiller Mining Site/magnetite",
+    "System": "Haiche",
+    "Region": "Eiller Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Haiche/Corvus Mining Site/ilmenite",
+    "System": "Haiche",
+    "Region": "Corvus Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Haiche/Aquilae Mining Site/hematite",
+    "System": "Haiche",
+    "Region": "Aquilae Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Haiche/Benares Mining Site/graphite",
+    "System": "Haiche",
+    "Region": "Benares Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Haiche/Kala Mining Site/quartz",
+    "System": "Haiche",
+    "Region": "Kala Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Renser/Asur Mining Site/olivine",
+    "System": "Renser",
+    "Region": "Asur Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Renser/Malinus Mining Site/pyroxene",
+    "System": "Renser",
+    "Region": "Malinus Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Renser/Florina Mining Site/plagioclase",
+    "System": "Renser",
+    "Region": "Florina Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Loris/Ansel Mining Site/magnetite",
+    "System": "Loris",
+    "Region": "Ansel Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Loris/Kaius Mining Site/ilmenite",
+    "System": "Loris",
+    "Region": "Kaius Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Loris/Demeter Mining Site/hematite",
+    "System": "Loris",
+    "Region": "Demeter Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Loris/Thoraine Mining Site/graphite",
+    "System": "Loris",
+    "Region": "Thoraine Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Ostara/Ur Mining Site/quartz",
+    "System": "Ostara",
+    "Region": "Ur Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Kolchev/Odin Mining Site/olivine",
+    "System": "Kolchev",
+    "Region": "Odin Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Kolchev/Anya Mining Site/pyroxene",
+    "System": "Kolchev",
+    "Region": "Anya Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Kolchev/Vlad Mining Site/plagioclase",
+    "System": "Kolchev",
+    "Region": "Vlad Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Kolchev/Dmitri Mining Site/magnetite",
+    "System": "Kolchev",
+    "Region": "Dmitri Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Korius/Covana Mining Site/ilmenite",
+    "System": "Korius",
+    "Region": "Covana Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Korius/Korius Mining Site/hematite",
+    "System": "Korius",
+    "Region": "Korius Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Korius/Adantar Mining Site/graphite",
+    "System": "Korius",
+    "Region": "Adantar Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Radix/Trump Mining Site/quartz",
+    "System": "Radix",
+    "Region": "Trump Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Radix/Ariadne Mining Site/olivine",
+    "System": "Radix",
+    "Region": "Ariadne Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Radix/Oberon Mining Site/pyroxene",
+    "System": "Radix",
+    "Region": "Oberon Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Radix/Titania Mining Site/plagioclase",
+    "System": "Radix",
+    "Region": "Titania Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Isham/Tarawa Mining Site/magnetite",
+    "System": "Isham",
+    "Region": "Tarawa Mining Transfer Station",
+    "Item": "magnetite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Isham/Maia Mining Site/ilmenite",
+    "System": "Isham",
+    "Region": "Maia Mining Transfer Station",
+    "Item": "ilmenite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Isham/Alin Mining Site/hematite",
+    "System": "Isham",
+    "Region": "Alin Mining Transfer Station",
+    "Item": "hematite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Isham/Orpheus Mining Site/graphite",
+    "System": "Isham",
+    "Region": "Orpheus Mining Transfer Station",
+    "Item": "graphite",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Isham/Tenebrus Mining Site/quartz",
+    "System": "Isham",
+    "Region": "Tenebrus Mining Transfer Station",
+    "Item": "quartz",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Marak/Manarkan Mining Site/olivine",
+    "System": "Marak",
+    "Region": "Manarkan Mining Transfer Station",
+    "Item": "olivine",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Trocanther/Liriope Mining Site/pyroxene",
+    "System": "Trocanther",
+    "Region": "Liriope Mining Transfer Station",
+    "Item": "pyroxene",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
+  },
+  {
+    "Id": "Trocanther/Echo Mining Site/plagioclase",
+    "System": "Trocanther",
+    "Region": "Echo Mining Transfer Station",
+    "Item": "plagioclase",
+    "ReserveTonnes": 40000,
+    "RateTonnesPerSecond": 0.005,
+    "StorageTonnes": 1500
   }
 ]

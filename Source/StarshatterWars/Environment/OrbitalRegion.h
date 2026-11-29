@@ -53,6 +53,7 @@ public:
     double      GetGridSpace()   const { return grid; }
     double      GetInclination() const { return inclination; }
     int         GetAsteroids()   const { return asteroids; }
+    const FString& MiningInstallationDesign() const { return MiningDesign; }
 
     List<Text>& GetLinks() { return links; }
     const List<Text>& GetLinks() const { return links; }
@@ -66,6 +67,7 @@ public:
 	}
 
 protected:
+    FString MiningDesign;
     // Region parameters:
     double      grid;          // grid spacing for nav / encounter logic
     double      inclination;   // orbital inclination (radians or degrees, legacy-defined)
