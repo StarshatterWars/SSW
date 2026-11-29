@@ -46,196 +46,6 @@
 
 namespace
 {
-TSharedRef<SWidget> MakeNpcMiningPanel(UGameInstance* Instance)
-{
-    auto Rows = SNew(SScrollBox);
-    auto Summary = SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12));
-    const auto Refresh = [Rows, Summary, Game = TWeakObjectPtr<UGameInstance>(Instance)]()
-    {
-        Rows->ClearChildren();
-        const auto* Traffic = Game.IsValid() ? Game->GetSubsystem<UGalaxyTrafficSubsystem>() : nullptr;
-        const auto* Cargo = Game.IsValid() ? Game->GetSubsystem<UCargoCatalogSubsystem>() : nullptr;
-        const auto* Simulation = Sim::GetSim();
-        if (!Traffic || !Simulation || Traffic->GetBackgroundMines().IsEmpty())
-        {
-            Summary->SetText(INVTEXT("WAITING FOR NPC MINING DATA"));
-            return;
-        }
-        const auto& Economy = Simulation->ReadEconomy();
-        Summary->SetText(FText::Format(INVTEXT("{0} NPC MINING OPERATIONS"),
-            FText::AsNumber(Traffic->GetBackgroundMines().Num())));
-        for (const auto& Mine : Traffic->GetBackgroundMines())
-        {
-            const auto* Definition = Cargo ? Cargo->FindCargoByKey(Mine.Item) : nullptr;
-            const FText Ore = Definition && !Definition->DisplayName.IsEmpty()
-                ? FText::FromString(Definition->DisplayName) : FText::FromName(Mine.Item);
-            const double* Remaining = Economy.BackgroundOreRemaining.Find(Mine.Id);
-            const FName Hold = FEconomyRuntime::Warehouse(Mine.System.ToString(), Mine.Region.ToString(), TEXT("Ore"));
-            const auto* Output = Economy.Inventories.Find(Hold);
-            FText State = INVTEXT("AWAITING SNAPSHOT");
-            if (Remaining && Output)
-            {
-                if (!Output->bOperational)
-                    State = INVTEXT("OFFLINE");
-                else if (*Remaining <= UE_SMALL_NUMBER)
-                    State = INVTEXT("DEPLETED");
-                else if (FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
-                    State = INVTEXT("OUTPUT FULL");
-                else
-                    State = INVTEXT("SCHEDULED");
-            }
-            Rows->AddSlot().Padding(0,5)
-                [SNew(SHorizontalBox)
-                    + SHorizontalBox::Slot().FillWidth(2)
-                    [SNew(STextBlock).Text(FText::Format(INVTEXT("{0} / {1}"),
-                        FText::FromName(Mine.System), FText::FromName(Mine.Region))).Font(MissionUIStyle::GetRowFont(12))]
-                    + SHorizontalBox::Slot().FillWidth(1)
-                    [SNew(STextBlock).Text(Ore).Font(MissionUIStyle::GetRowFont(12))]
-                    + SHorizontalBox::Slot().FillWidth(2)
-                    [SNew(STextBlock).Text(Remaining ? FText::Format(INVTEXT("{0} T EXTRACTED / {1} T REMAINING"),
-                        FText::AsNumber(FMath::Max(0.0, Mine.Reserve - *Remaining)), FText::AsNumber(*Remaining))
-                        : INVTEXT("—")).Font(MissionUIStyle::GetRowFont(12))]
-                    + SHorizontalBox::Slot().FillWidth(1)
-                    [SNew(STextBlock).Text(State).Font(MissionUIStyle::GetRowFont(12))]];
-        }
-    };
-    auto Panel = SNew(SChangeDrivenPanel).Domains(ESimDataDomain::Inventory | ESimDataDomain::Other)
-        .OnChanged(FSimpleDelegate::CreateLambda(Refresh))
-        [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
-            + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-            [SNew(STextBlock).Text(INVTEXT("NPC MINING ACTIVITY")).Font(MissionUIStyle::GetHeaderFont(14))]
-            + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[Summary]
-            + SVerticalBox::Slot().FillHeight(1)[Rows])];
-    if (auto* Service = Instance ? Instance->GetSubsystem<UEconomyServiceSubsystem>() : nullptr)
-        Service->OnStatusChanged.AddSP(Panel, &SChangeDrivenPanel::InvalidateData);
-    Refresh();
-    return Panel;
-}
-
-class SWarehousePanel final : public SCompoundWidget
-{
-public:
-    SLATE_BEGIN_ARGS(SWarehousePanel) {}
-        SLATE_ARGUMENT(UGameInstance*, Instance)
-    SLATE_END_ARGS()
-
-    void Construct(const FArguments& Args)
-    {
-        Instance = Args._Instance;
-        ChildSlot[SNew(SChangeDrivenPanel).Domains(ESimDataDomain::Inventory)
-            .OnChanged(FSimpleDelegate::CreateSP(this, &SWarehousePanel::Refresh))
-            [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
-                + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-                [SNew(STextBlock).Text(INVTEXT("WAREHOUSE STOCK")).Font(MissionUIStyle::GetHeaderFont(14))]
-                + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-                [SAssignNew(Locations, SComboBox<TSharedPtr<FName>>).OptionsSource(&Keys)
-                    .OnGenerateWidget_Lambda([](TSharedPtr<FName> Key)
-                        { return SNew(STextBlock).Text(LocationLabel(*Key)); })
-                    .OnSelectionChanged_Lambda([this](TSharedPtr<FName> Key, ESelectInfo::Type)
-                    {
-                        if (!Key) return;
-                        Selected = *Key;
-                        RefreshStock();
-                    })
-                    [SNew(STextBlock).Text_Lambda([this]() { return LocationLabel(Selected); })]]
-                + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
-                [SAssignNew(Status, STextBlock).Font(MissionUIStyle::GetRowFont(12))]
-                + SVerticalBox::Slot().FillHeight(1)
-                [SAssignNew(Stock, SScrollBox)])]];
-        Refresh();
-    }
-
-private:
-    static FText LocationLabel(FName Key)
-    {
-        return Key.IsNone() ? INVTEXT("SELECT A WAREHOUSE")
-            : FText::FromString(Key.ToString().Replace(TEXT("/"), TEXT("  /  ")));
-    }
-
-    void Refresh()
-    {
-        const auto* Simulation = Sim::GetSim();
-        TArray<FName> CurrentKeys;
-        if (Simulation)
-            for (const auto& Entry : Simulation->ReadEconomy().Inventories)
-            {
-                const auto& Inventory = Entry.Value;
-                const FString Prefix = Inventory.System.ToString() + TEXT("/");
-                if ((Inventory.Owner == FEconomyRuntime::IndustryOwner() || Inventory.Owner == FEconomyLedger::Pilot()) &&
-                    !Inventory.bMarket &&
-                    !Inventory.bHullStorage && Entry.Key.ToString().StartsWith(Prefix))
-                    CurrentKeys.Add(Entry.Key);
-            }
-        CurrentKeys.Sort(FNameLexicalLess());
-        if (CurrentKeys != LastKeys)
-        {
-            LastKeys = MoveTemp(CurrentKeys);
-            Keys.Reset(LastKeys.Num());
-            for (FName Key : LastKeys)
-                Keys.Add(MakeShared<FName>(Key));
-            const auto* Previous = Keys.FindByPredicate([this](const auto& Key) { return *Key == Selected; });
-            auto Choice = Previous ? *Previous : Keys.IsEmpty() ? nullptr : Keys[0];
-            Selected = Choice ? *Choice : NAME_None;
-            Locations->RefreshOptions();
-            Locations->SetSelectedItem(Choice);
-        }
-        RefreshStock();
-    }
-
-    void RefreshStock()
-    {
-        Stock->ClearChildren();
-        const auto* Simulation = Sim::GetSim();
-        const auto* Economy = Simulation ? &Simulation->ReadEconomy() : nullptr;
-        const auto* Inventory = Economy ? Economy->Inventories.Find(Selected) : nullptr;
-        if (!Inventory)
-        {
-            Status->SetText(INVTEXT("NO WAREHOUSE DATA AVAILABLE"));
-            return;
-        }
-        const double Used = FEconomyLedger::Used(*Inventory);
-        const double Capacity = Inventory->CapacityTonnes;
-        const FText Fill = Capacity > 0.0 ? FText::AsPercent(Used / Capacity) : INVTEXT("—");
-        Status->SetText(FText::Format(INVTEXT("{0}   |   {1} / {2} T USED ({3})"),
-            Inventory->bOperational ? INVTEXT("OPERATIONAL") : INVTEXT("OFFLINE"),
-            FText::AsNumber(Used), FText::AsNumber(Capacity), Fill));
-        TMap<FName, FVector2D> Totals;
-        for (const auto& Item : Inventory->Items)
-        {
-            auto& StockTotals = Totals.FindOrAdd(Item.Type, FVector2D::ZeroVector);
-            StockTotals.X += Item.Quantity;
-            StockTotals.Y += Item.Quantity * Item.UnitTonnes;
-        }
-        Totals.KeySort(FNameLexicalLess());
-        const auto* Catalog = Instance.IsValid() ? Instance->GetSubsystem<UCargoCatalogSubsystem>() : nullptr;
-        for (const auto& Item : Totals)
-        {
-            const auto* Definition = Catalog ? Catalog->FindCargoByKey(Item.Key) : nullptr;
-            const FText Name = Definition && !Definition->DisplayName.IsEmpty()
-                ? FText::FromString(Definition->DisplayName) : FText::FromName(Item.Key);
-            const double Available = FEconomyLedger::Available(*Economy, Selected, Item.Key);
-            Stock->AddSlot().Padding(0,3)
-            [SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().FillWidth(1)
-                [SNew(STextBlock).Text(Name).Font(MissionUIStyle::GetRowFont(12))]
-                + SHorizontalBox::Slot().AutoWidth()
-                [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12))
-                    .Text(FText::Format(INVTEXT("{0} AVAILABLE / {1} ON HAND / {2} T STORED"),
-                        FText::AsNumber(Available), FText::AsNumber(Item.Value.X), FText::AsNumber(Item.Value.Y)))]];
-        }
-        if (Totals.IsEmpty())
-            Stock->AddSlot()[SNew(STextBlock).Text(INVTEXT("EMPTY"))];
-    }
-
-    TWeakObjectPtr<UGameInstance> Instance;
-    TArray<FName> LastKeys;
-    TArray<TSharedPtr<FName>> Keys;
-    FName Selected;
-    TSharedPtr<SComboBox<TSharedPtr<FName>>> Locations;
-    TSharedPtr<STextBlock> Status;
-    TSharedPtr<SScrollBox> Stock;
-};
-
 struct FFreightCell
 {
     FText Primary;
@@ -306,6 +116,72 @@ FFreightCell FreightCurrentLocation(const FGalaxyTrafficJourney& Trip, Sim* Simu
     return {INVTEXT("En Route"), {}, {}};
 }
 
+class SFreightRow : public SMultiColumnTableRow<FFreightRow>
+{
+public:
+    SLATE_BEGIN_ARGS(SFreightRow) {}
+        SLATE_ARGUMENT(FFreightRow, Cells)
+    SLATE_END_ARGS()
+    void Construct(const FArguments& Args, const TSharedRef<STableViewBase>& Owner)
+    {
+        Cells = Args._Cells;
+        SMultiColumnTableRow<FFreightRow>::Construct(FSuperRowType::FArguments().Style(&MissionUIStyle::FlightTableRowStyle()), Owner);
+    }
+    TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
+    {
+        const auto& Cell = (*Cells)[FCString::Atoi(*Column.ToString())];
+        const FText Tooltip = !Cell.Detail.IsEmpty() ? Cell.Detail : Cell.Secondary.IsEmpty() ? Cell.Primary
+            : FText::Format(INVTEXT("{0}\n{1}"), Cell.Primary, Cell.Secondary);
+        if (!Cell.Hops.IsEmpty())
+        {
+            // Slate places the ellipsis opposite the justification, keeping that end of the route visible.
+            const bool bNearDestination = Cell.Hops.Num() > 1 && Cell.CurrentHop >= Cell.Hops.Num() / 2;
+            FString Path;
+            for (int32 Index = 0; Index < Cell.Hops.Num(); ++Index)
+            {
+                FString System, Location;
+                const FString Key = Cell.Hops[Index].ToString();
+                const FString Label = Key.Split(TEXT("/"), &System, &Location) ? Location : Key;
+                FString Stop = FreightPlaceName(Label).ToString();
+                Stop.ReplaceInline(TEXT("&"), TEXT("&amp;"));
+                Stop.ReplaceInline(TEXT("<"), TEXT("&lt;"));
+                Stop.ReplaceInline(TEXT(">"), TEXT("&gt;"));
+                if (Index > 0) Path += TEXT("<RouteLink/>");
+                if (Index == Cell.CurrentHop) Path += TEXT("<Current>") + Stop + TEXT("</>");
+                else Path += Stop;
+            }
+            static const auto RouteLink = FWidgetDecorator::Create(TEXT("RouteLink"),
+                FWidgetDecorator::FCreateWidget::CreateLambda([](const FTextRunInfo&, const ISlateStyle*)
+                {
+                    return FSlateWidgetRun::FWidgetRunInfo(
+                        SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                        [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)], -2, FVector2D(10, 10));
+                }));
+            return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
+                + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, 0)
+                [SNew(STextBlock).Text(Cell.Primary).Font(MissionUIStyle::GetRowFont(13))
+                    .ColorAndOpacity(FreightCurrentColor)
+                    .OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
+                + SVerticalBox::Slot().AutoHeight().Padding(5, 0, 5, 4)
+                [SNew(SRichTextBlock).Text(FText::FromString(Path))
+                    .TextStyle(&FreightRouteStyles().GetWidgetStyle<FTextBlockStyle>(TEXT("Route")))
+                    .DecoratorStyleSet(&FreightRouteStyles())
+                    .Decorators({RouteLink})
+                    .Justification(bNearDestination ? ETextJustify::Right : ETextJustify::Left)
+                    .TextFlowDirection(ETextFlowDirection::LeftToRight)
+                    .OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
+        }
+        return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
+            + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, Cell.Secondary.IsEmpty() ? 4 : 0)
+            [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(13)).Text(Cell.Primary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
+            + SVerticalBox::Slot().AutoHeight().Padding(5, 0, 5, 4)
+            [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Text(Cell.Secondary)
+                .ColorAndOpacity(MissionUIStyle::InfoLabelText).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                .Visibility(Cell.Secondary.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)];
+    }
+private:
+    FFreightRow Cells;
+};
 TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
 {
     const TWeakObjectPtr<UGameInstance> Game(Instance);
@@ -320,72 +196,6 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
     constexpr float Widths[] = {1.4f, 1.2f, 1.25f, 1.55f, 1.55f, 2.4f};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Columns); ++Index)
         Header->AddColumn(SHeaderRow::Column(FName(*FString::FromInt(Index))).DefaultLabel(Columns[Index]).FillWidth(Widths[Index]));
-    class SFreightRow : public SMultiColumnTableRow<FFreightRow>
-    {
-    public:
-        SLATE_BEGIN_ARGS(SFreightRow) {}
-            SLATE_ARGUMENT(FFreightRow, Cells)
-        SLATE_END_ARGS()
-        void Construct(const FArguments& Args, const TSharedRef<STableViewBase>& Owner)
-        {
-            Cells = Args._Cells;
-            SMultiColumnTableRow<FFreightRow>::Construct(FSuperRowType::FArguments().Style(&MissionUIStyle::FlightTableRowStyle()), Owner);
-        }
-        TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
-        {
-            const auto& Cell = (*Cells)[FCString::Atoi(*Column.ToString())];
-            const FText Tooltip = !Cell.Detail.IsEmpty() ? Cell.Detail : Cell.Secondary.IsEmpty() ? Cell.Primary
-                : FText::Format(INVTEXT("{0}\n{1}"), Cell.Primary, Cell.Secondary);
-            if (!Cell.Hops.IsEmpty())
-            {
-                // Slate places the ellipsis opposite the justification, keeping that end of the route visible.
-                const bool bNearDestination = Cell.Hops.Num() > 1 && Cell.CurrentHop >= Cell.Hops.Num() / 2;
-                FString Path;
-                for (int32 Index = 0; Index < Cell.Hops.Num(); ++Index)
-                {
-                    FString System, Location;
-                    const FString Key = Cell.Hops[Index].ToString();
-                    const FString Label = Key.Split(TEXT("/"), &System, &Location) ? Location : Key;
-                    FString Stop = FreightPlaceName(Label).ToString();
-                    Stop.ReplaceInline(TEXT("&"), TEXT("&amp;"));
-                    Stop.ReplaceInline(TEXT("<"), TEXT("&lt;"));
-                    Stop.ReplaceInline(TEXT(">"), TEXT("&gt;"));
-                    if (Index > 0) Path += TEXT("<RouteLink/>");
-                    if (Index == Cell.CurrentHop) Path += TEXT("<Current>") + Stop + TEXT("</>");
-                    else Path += Stop;
-                }
-                static const auto RouteLink = FWidgetDecorator::Create(TEXT("RouteLink"),
-                    FWidgetDecorator::FCreateWidget::CreateLambda([](const FTextRunInfo&, const ISlateStyle*)
-                    {
-                        return FSlateWidgetRun::FWidgetRunInfo(
-                            SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
-                            [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)], -2, FVector2D(10, 10));
-                    }));
-                return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
-                    + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, 0)
-                    [SNew(STextBlock).Text(Cell.Primary).Font(MissionUIStyle::GetRowFont(13))
-                        .ColorAndOpacity(FreightCurrentColor)
-                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
-                    + SVerticalBox::Slot().AutoHeight().Padding(5, 0, 5, 4)
-                    [SNew(SRichTextBlock).Text(FText::FromString(Path))
-                        .TextStyle(&FreightRouteStyles().GetWidgetStyle<FTextBlockStyle>(TEXT("Route")))
-                        .DecoratorStyleSet(&FreightRouteStyles())
-                        .Decorators({RouteLink})
-                        .Justification(bNearDestination ? ETextJustify::Right : ETextJustify::Left)
-                        .TextFlowDirection(ETextFlowDirection::LeftToRight)
-                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)];
-            }
-            return SNew(SVerticalBox).ToolTip(MissionUIStyle::MakeToolTip(Tooltip))
-                + SVerticalBox::Slot().AutoHeight().Padding(5, 4, 5, Cell.Secondary.IsEmpty() ? 4 : 0)
-                [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(13)).Text(Cell.Primary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]
-                + SVerticalBox::Slot().AutoHeight().Padding(5, 0, 5, 4)
-                [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).Text(Cell.Secondary)
-                    .ColorAndOpacity(MissionUIStyle::InfoLabelText).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
-                    .Visibility(Cell.Secondary.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)];
-        }
-    private:
-        FFreightRow Cells;
-    };
     auto List = SNew(SListView<FFreightRow>).ListItemsSource(&Rows.Get()).SelectionMode(ESelectionMode::None)
         .HeaderRow(Header)
         .OnGenerateRow_Lambda([](FFreightRow Row, const TSharedRef<STableViewBase>& Owner)
@@ -510,6 +320,146 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
             + SVerticalBox::Slot().FillHeight(1)[List]];
     if(auto* Service=Instance ? Instance->GetSubsystem<UEconomyServiceSubsystem>() : nullptr)
         Service->OnStatusChanged.AddSP(Panel,&SChangeDrivenPanel::InvalidateData);
+    return Panel;
+}
+
+TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
+{
+    const TWeakObjectPtr<UGameInstance> Game(Instance);
+    const auto Rows = MakeShared<TArray<FFreightRow>>();
+    const auto Range = MakeShared<int32>(0);
+    auto Header = SNew(SHeaderRow);
+    const TArray<FText> Columns = bMining
+        ? TArray<FText>{INVTEXT("SYSTEM"), INVTEXT("MINING SITE"), INVTEXT("ORE"), INVTEXT("EXTRACTED"), INVTEXT("RESERVE"), INVTEXT("STATUS")}
+        : TArray<FText>{INVTEXT("SYSTEM"), INVTEXT("WAREHOUSE"), INVTEXT("CARGO"), INVTEXT("AMOUNT"), INVTEXT("CAPACITY USED"), INVTEXT("STATUS")};
+    for (int32 Index = 0; Index < Columns.Num(); ++Index)
+        Header->AddColumn(SHeaderRow::Column(FName(*FString::FromInt(Index))).DefaultLabel(Columns[Index])
+            .FillWidth(Index == 1 ? 2.f : 1.f));
+    auto List = SNew(SListView<FFreightRow>).ListItemsSource(&Rows.Get()).SelectionMode(ESelectionMode::None)
+        .HeaderRow(Header).OnGenerateRow_Lambda([](FFreightRow Row, const TSharedRef<STableViewBase>& Owner)
+        { return SNew(SFreightRow, Owner).Cells(Row); });
+    auto Status = SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12));
+    const auto Refresh = [Game, Rows, Range, bMining, WeakList = TWeakPtr<SListView<FFreightRow>>(List),
+        WeakStatus = TWeakPtr<STextBlock>(Status)]()
+    {
+        const auto View = WeakList.Pin();
+        const auto Text = WeakStatus.Pin();
+        if (!View || !Text) return;
+
+        Rows->Reset();
+        const auto* GI = Game.Get();
+        const auto* Service = GI ? GI->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
+        const auto* Players = GI ? GI->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+        if (!Service || !Service->IsReady() || !Players || !Players->HasLoaded())
+        {
+            const FString Error = Service ? Service->Status().Error : FString();
+            Text->SetText(Error.IsEmpty() ? INVTEXT("WAITING FOR ECONOMY SERVER DATA") : FText::FromString(Error));
+            View->RequestListRefresh();
+            return;
+        }
+
+        const auto& Economy = Players->GetPlayerInfo().Economy;
+        auto* Simulation = Sim::GetSim();
+        auto* Region = Simulation ? Simulation->GetActiveRegion() : nullptr;
+        const auto* System = Region ? Region->GetSystem() : nullptr;
+        TSet<FName> VisibleSystems;
+        if (System && *Range != 0)
+        {
+            VisibleSystems.Add(FName(UTF8_TO_TCHAR(System->GetName())));
+            if (*Range == 2)
+                if (const auto* Environment = UStarshatterEnvironmentSubsystem::Get())
+                    for (auto* Other : Environment->GetRuntimeStarSystems())
+                        if (Other && System->HasLinkTo(Other))
+                            VisibleSystems.Add(FName(UTF8_TO_TCHAR(Other->GetName())));
+        }
+        const auto Matches = [&](FName Name) { return *Range == 0 || VisibleSystems.Contains(Name); };
+        const auto* Cargo = GI->GetSubsystem<UCargoCatalogSubsystem>();
+        const auto CargoName = [Cargo](FName Item)
+        {
+            const auto* Definition = Cargo ? Cargo->FindCargoByKey(Item) : nullptr;
+            return Definition && !Definition->DisplayName.IsEmpty()
+                ? FText::FromString(Definition->DisplayName) : FreightPlaceName(Item.ToString());
+        };
+        const auto Tonnes = [](double Count) { return FText::Format(INVTEXT("{0} t"), FText::AsNumber(Count)); };
+        const auto Add = [&](std::initializer_list<FFreightCell> Cells) { Rows->Add(MakeShared<TArray<FFreightCell>>(Cells)); };
+        if (bMining)
+        {
+            auto* Traffic = GI->GetSubsystem<UGalaxyTrafficSubsystem>();
+            if (Traffic && Traffic->LoadEconomyCatalogs())
+                for (const auto& Mine : Traffic->GetBackgroundMines())
+                {
+                    const double* Remaining = Economy.BackgroundOreRemaining.Find(Mine.Id);
+                    if (!Remaining || !Matches(Mine.System)) continue;
+                    const FName Hold = FEconomyRuntime::Warehouse(Mine.System.ToString(), Mine.Region.ToString(), TEXT("Ore"));
+                    const auto* Output = Economy.Inventories.Find(Hold);
+                    if (!Output) continue;
+                    const double Extracted = FMath::Max(0.0, Mine.Reserve - *Remaining);
+                    FText State = Extracted > UE_SMALL_NUMBER ? INVTEXT("EXTRACTING") : INVTEXT("SCHEDULED");
+                    if (!Output->bOperational) State = INVTEXT("OFFLINE");
+                    else if (*Remaining <= UE_SMALL_NUMBER) State = INVTEXT("DEPLETED");
+                    else if (FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
+                        State = INVTEXT("OUTPUT FULL");
+                    Add({{FreightPlaceName(Mine.System.ToString())}, {FreightPlaceName(Mine.Region.ToString())},
+                        {CargoName(Mine.Item)}, {Tonnes(Extracted)}, {Tonnes(*Remaining)}, {State}});
+                }
+        }
+        else
+        {
+            for (const auto& Entry : Economy.Inventories)
+            {
+                const auto& Inventory = Entry.Value;
+                const FString Key = Entry.Key.ToString();
+                if (Inventory.Owner != FEconomyRuntime::IndustryOwner() || !Matches(Inventory.System)
+                    || !Key.StartsWith(Inventory.System.ToString() + TEXT("/")) || Inventory.bHullStorage
+                    || Key.EndsWith(TEXT("/NPC Market/Stock"))) continue;
+                auto Location = FreightLocation(Entry.Key);
+                Location.Secondary = FreightPlaceName(Key.RightChop(Key.Find(TEXT("/"), ESearchCase::CaseSensitive, ESearchDir::FromEnd) + 1));
+                const double Used = FEconomyLedger::Used(Inventory);
+                const double Capacity = Inventory.CapacityTonnes;
+                const FFreightCell Fill{Capacity > 0 ? FText::AsPercent(Used / Capacity) : INVTEXT("�"),
+                    FText::Format(INVTEXT("{0} / {1}"), Tonnes(Used), Tonnes(Capacity))};
+                const FFreightCell State{Inventory.bOperational ? INVTEXT("OPERATIONAL") : INVTEXT("OFFLINE")};
+                const FFreightCell SystemName{FreightPlaceName(Inventory.System.ToString())};
+                TMap<FName, double> Stock;
+                for (const auto& Item : Inventory.Items) Stock.FindOrAdd(Item.Type) += Item.Quantity;
+                for (const auto& Item : Stock)
+                    Add({SystemName, Location, {CargoName(Item.Key)}, {FText::AsNumber(Item.Value)}, Fill, State});
+                if (Stock.IsEmpty()) Add({SystemName, Location, {INVTEXT("EMPTY")}, {}, Fill, State});
+            }
+        }
+        Rows->StableSort([](const FFreightRow& A, const FFreightRow& B)
+        {
+            for (int32 Index = 0; Index < 3; ++Index)
+            {
+                const int32 Order = (*A)[Index].Primary.CompareTo((*B)[Index].Primary);
+                if (Order != 0) return Order < 0;
+            }
+            return (*A)[1].Secondary.CompareTo((*B)[1].Secondary) < 0;
+        });
+        Text->SetText(Rows->IsEmpty() ? INVTEXT("NO RECORDS IN THIS VIEW")
+            : FText::Format(INVTEXT("{0} ROWS � SNAPSHOT RECEIVED {1} GMT"), FText::AsNumber(Rows->Num()),
+                FText::FromString(Service->ProjectionReceivedUtc().ToString(TEXT("%Y-%m-%d %H:%M:%S")))));
+        View->RequestListRefresh();
+    };
+    auto Filters = SNew(SHorizontalBox);
+    const FText Labels[] = {INVTEXT("ALL SYSTEMS"), INVTEXT("CURRENT SYSTEM"), INVTEXT("WITHIN 1 JUMP")};
+    const EShipSystemIcon Icons[] = {EShipSystemIcon::Gazetteer, EShipSystemIcon::Navigation, EShipSystemIcon::Jump};
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(Labels); ++Index)
+        Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)
+        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(Labels[Index]))
+            .IsEnabled_Lambda([Range, Index]() { return *Range != Index; })
+            .OnClicked_Lambda([Range, Refresh, Index]() { *Range = Index; Refresh(); return FReply::Handled(); })
+            [SNew(SShipSystemIcon).Icon(Icons[Index])]];
+    auto Panel = SNew(SChangeDrivenPanel)
+        .Domains(ESimDataDomain::Inventory | ESimDataDomain::Other)
+        .OnChanged(FSimpleDelegate::CreateLambda(Refresh))
+        [SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(8)[Filters]
+            + SVerticalBox::Slot().AutoHeight().Padding(8)[Status]
+            + SVerticalBox::Slot().FillHeight(1)[List]];
+    if (auto* Service = Instance ? Instance->GetSubsystem<UEconomyServiceSubsystem>() : nullptr)
+        Service->OnStatusChanged.AddSP(Panel, &SChangeDrivenPanel::InvalidateData);
+    Refresh();
     return Panel;
 }
 
@@ -917,8 +867,8 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
     Screens->AddSlot()[MakeNpcFreightPanel(GetGameInstance())];
     CargoBrowser = CreateWidget<UCargoManifestDlg>(GetOwningPlayer());
     Screens->AddSlot()[CargoBrowser ? CargoBrowser->TakeWidget() : SNullWidget::NullWidget];
-    Screens->AddSlot()[MakeNpcMiningPanel(GetGameInstance())];
-    Screens->AddSlot()[SNew(SWarehousePanel).Instance(GetGameInstance())];
+    Screens->AddSlot()[MakeEconomyStockPanel(GetGameInstance(), true)];
+    Screens->AddSlot()[MakeEconomyStockPanel(GetGameInstance(), false)];
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(SHorizontalBox)
