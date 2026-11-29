@@ -133,6 +133,13 @@ try {
         }
         Write-Host "`nCOMPLETE: $($validated.Version) is available in the launcher. Choose Check for Updates."
         Write-Host "Logs and build record: $logRoot"
+        if (Test-Path -LiteralPath (Join-Path $buildRoot 'PreviousWindows') -PathType Container) {
+            try {
+                & (Join-Path $PSScriptRoot 'Archive-PreviousWindows.ps1') -PreviousWindows (Join-Path $buildRoot 'PreviousWindows')
+            } catch {
+                Write-Warning "Deployment succeeded. Older Windows packages remain on D: because archiving stopped: $($_.Exception.Message)"
+            }
+        }
     } finally {Pop-Location}
 } catch {Write-Host "`nSTOPPED: $($_.Exception.Message)";Write-Host "Logs: $logRoot";throw}
 finally {$pipelineLock.Dispose()}
