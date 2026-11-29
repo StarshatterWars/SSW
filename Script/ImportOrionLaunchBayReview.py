@@ -1115,7 +1115,8 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     assert levels.load_level(review)
     prefix = "Ready room review / "
     for actor in actors.get_all_level_actors():
-        if actor.get_actor_label().startswith(prefix):
+        label = actor.get_actor_label()
+        if label.startswith(prefix) or (label.startswith("Launch bulkhead / ") and "ready room stair tread" in label):
             assert actors.destroy_actor(actor)
 
     cube = asset("/Engine/BasicShapes/Cube")
@@ -1150,9 +1151,15 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                    if isinstance(node, unreal.MaterialExpressionCustom))
     mapping.set_editor_property("code", mapping.get_editor_property("code").replace("/ 400.0", "/ 180.0"))
     tint = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_BASE_COLOR)
-    tint.set_editor_property("const_b", .48)
+    base_color = next(node for node in edit.get_inputs_for_material_expression(ready_floor, tint)
+                      if isinstance(node, unreal.MaterialExpressionTextureSample))
+    roughness = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_ROUGHNESS)
+    floor_textures = "/Game/ScifiInteriorBundle/ScifiInteriorPack/Textures/T_Floor_D_"
+    for node, suffix in ((base_color, "BaseColor"), (sample, "Normal"), (roughness, "Roughness")):
+        node.set_editor_property("texture", asset(floor_textures + suffix))
+    tint.set_editor_property("const_b", .62)
     metallic = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_METALLIC)
-    metallic.set_editor_property("r", .35)
+    metallic.set_editor_property("r", .18)
     edit.recompile_material(ready_floor)
     assert assets.save_loaded_asset(ready_floor)
     for actor in actors.get_all_level_actors():
@@ -1173,8 +1180,8 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         lettering.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
         lettering.set_text_render_color(unreal.Color(144, 221, 255, 255))
 
-    place_sign("pilot lift wayfinding", "FLIGHT OPERATIONS / LIFT", 707.5, 95, 2.45, 26, yaw)
-    place_sign("lift sign", "MEZZANINE", 701.68, 95, 2.38, 23, yaw)
+    place_sign("pilot lift wayfinding", "FLIGHT OPERATIONS / LIFT", 705.5, 0, 2.45, 26, yaw)
+    place_sign("lift sign", "MEZZANINE", 702.9, 0, 20.6, 23, yaw)
     place_sign("flight operations sign", "FLIGHT OPERATIONS", 714.08, 0, 21.05, 35, yaw+180)
 
     # Enclose the ready-room side independently of the launch-tube hull pieces.
@@ -1219,15 +1226,64 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     for y in (-82, -60, -33, 0, 33, 60, 81, 95):
         room_light("mezzanine and lift task lighting", 706.5, y, 21.75, 420, 730)
 
-    # Guard the mezzanine edge while leaving the existing stair and lift landings open.
-    for lo, hi in ((-102, -84.1), (-80.7, -1.7), (1.7, 80.7), (84.1, 93.25), (96.75, 102)):
-        y = (lo+hi)/2
-        box("mezzanine glass guard", 701.55, y, 18.58, (.10, hi-lo, 1.16), glass, True)
-        box("mezzanine guard handrail", 701.55, y, 19.17, (.15, hi-lo, .08))
+    # Continue the original bay-facing glass with a second glazed wall on the
+    # ready-room side. Leave three access gaps for the lift and stairs.
+    glass_x = 701.55
+    for lo, hi in ((-102, -97.4), (-94.6, -1.75), (1.75, 94.6), (97.4, 102)):
+        panels = max(1, round((hi-lo)/5))
+        span = (hi-lo)/panels
+        for index in range(panels):
+            y = lo + (index+.5)*span
+            box("mezzanine rear glass", glass_x, y, 20.25, (.10, span, 4.5), glass, True)
+            box("mezzanine rear mullion", glass_x, lo+index*span, 20.25, (.23, .12, 4.5))
+        box("mezzanine sill", glass_x, (lo+hi)/2, 18.10, (.22, hi-lo, .20))
+        box("mezzanine head rail", glass_x, (lo+hi)/2, 22.38, (.22, hi-lo, .20))
 
-    # Show the route from the personnel door to the elevator on the ready-room side.
+    for sign in (-1, 1):
+        box("mezzanine end glass", 708.5, sign*101.8, 20.25, (14.0, .10, 4.50), glass, True)
+
+    # Four 25-riser flights from each end, with level landings for the turns.
+    # Keep the lower exits outside the fighter routes and clear of the workshops.
+    stair_step = asset("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/"
+                      "Fenris_Corridor_StairStep_01_001")
+    for side, direction in (("Port", -1), ("Starboard", 1)):
+        for flight in range(4):
+            y = direction*(96-flight*3.2)
+            heading = -1 if flight%2 == 0 else 1
+            x0 = 701.55 if heading == -1 else 694.05
+            z0 = 18.0 - flight*4.5
+            for index in range(25):
+                x = x0 + heading*(index+.5)*.30
+                top = z0 - (index+1)*.18
+                label = f"{side} flight {flight+1} tread {index+1}"
+                fit_bulkhead_part(prefix + label, stair_step, position(x, y, floor+top-.09),
+                                  (2.40, .30, .18), wall_yaw, ready_floor)
+                collider = box(label + " collision", x, y, top-.10, (.30, 2.40, .20), collision=True)
+                collider.set_actor_hidden_in_game(True)
+                if index % 5 == 0 or index == 24:
+                    for edge in (-1, 1):
+                        box(label + " guard post", x, y+edge*1.19, top+.47, (.10, .10, .94), collision=True)
+            for edge in (-1, 1):
+                rail = place_mesh(prefix + side + " stair handrail", cube,
+                                  position(x0+heading*3.75, y+edge*1.19, floor+z0-1.35),
+                                  (math.hypot(7.5, 4.5), .095, .095), metal, collision=True)
+                rail.set_actor_rotation(unreal.Rotator(
+                    yaw=yaw if heading > 0 else yaw+180, pitch=-math.degrees(math.atan2(4.5, 7.5))), True)
+            # Each return spans two adjacent lanes. The final landing meets the lower deck.
+            if flight < 3:
+                landing_x = x0 + heading*8.80
+                landing_y = y - direction*1.60
+                height = z0 - 4.5
+                box(side + " stair turn landing", landing_x, landing_y, height-.12,
+                    (2.60, 5.60, .24), ready_floor, True)
+                box(side + " landing safety rail", landing_x+heading*1.24, landing_y,
+                    height+.56, (.10, 5.60, 1.12), glass, True)
+                for edge in (-1, 1):
+                    box(side + " landing end guard", landing_x, landing_y+edge*2.75,
+                        height+.56, (2.60, .10, 1.12), glass, True)
+
     for x in (703.3, 705.1, 706.9, 708.7, 710.5):
-        box("pilot lift route marker", x, 96.4, .018, (.65, .11, .025), lens)
+        box("pilot lift route marker", x, 1.26, .018, (.65, .11, .025), lens)
 
     # Keep workshops outboard of the four elevator lanes and their taxi routes.
     for side, sign in (("Port", -1), ("Starboard", 1)):
@@ -1297,15 +1353,30 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         box(label + " overhead light", 712.70, y, 21.65, (1.5, .55, .07), lens)
         room_light(label + " console task lighting", 712.70, y, 21.47, 360, 550)
 
+    # Split the center deck web around the lower station, so the character
+    # lands on the moving platform instead of the original coplanar floor.
+    for actor in actors.get_all_level_actors():
+        if actor.get_actor_label() == "Launch bulkhead / deck web 3":
+            assert actors.destroy_actor(actor)
+    lane_edge = abs(sorted(lanes)[1]) - 13.8
+    for name, x0, x1, y0, y1 in (
+        ("aft", 675.5, 697.5, -lane_edge, lane_edge),
+        ("forward", 701.5, 705.5, -lane_edge, lane_edge),
+        ("port", 697.5, 701.5, -lane_edge, -1.70),
+        ("starboard", 697.5, 701.5, 1.70, lane_edge),
+    ):
+        box("lift landing deck " + name, (x0+x1)/2, (y0+y1)/2, -.50,
+            (x1-x0, y1-y0, 1.0), ready_floor, True)
+
     # Pilot lift stops flush at the ready-room mezzanine, beside its existing glass wall.
     lift = actors.spawn_actor_from_class(unreal.OrionIslandElevator,
-                                         position(699.50, 95, floor-.10), unreal.Rotator(yaw=yaw))
+                                         position(699.50, 0, floor-.10), unreal.Rotator(yaw=yaw))
     lift.set_actor_label(prefix + " pilot elevator")
     lift.set_editor_property("travel_centimeters", 1800)
     lift.set_editor_property("speed_centimeters", 270)
     platform = lift.get_editor_property("platform")
     platform.set_static_mesh(cube)
-    platform.set_material(0, metal)
+    platform.set_material(0, ready_floor)
     platform.set_relative_scale3d(unreal.Vector(3.88, 3.28, .20))
     for name, height in (("lower_gate", 65), ("upper_gate", 1865)):
         gate = lift.get_editor_property(name)
@@ -1319,9 +1390,20 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         leaf.set_material(0, glass)
         leaf.set_relative_scale3d(unreal.Vector(.065, .8, 2.6))
         leaf.set_relative_location(unreal.Vector(184, sign*123, 140), False, True)
-    for side, y in (("Port", 93.30), ("Starboard", 96.70)):
+    for side, y in (("Port", -1.70), ("Starboard", 1.70)):
         box(side + " pilot lift well glass", 699.5, y, 9.25, (4.1, .11, 18.5), glass, True)
-    box("pilot lift rear well glass", 697.45, 95, 9.25, (.11, 3.5, 18.5), glass, True)
+    box("pilot lift rear well glass", 697.45, 0, 9.25, (.11, 3.5, 18.5), glass, True)
+
+    keep = unreal.AttachmentRule.KEEP_WORLD
+    cabin_glass = [box("moving cabin back", 697.60, 0, 1.28, (.08, 3.18, 2.56), glass, True)]
+    for y in (-1.60, 1.60):
+        cabin_glass.append(box("moving cabin side", 699.50, y, 1.28, (3.86, .06, 2.56), glass, True))
+        cabin_glass.append(box("moving cabin handrail", 699.50, y*.91, .96, (3.52, .07, .07)))
+    for part in cabin_glass:
+        part.get_component_by_class(unreal.StaticMeshComponent).set_mobility(unreal.ComponentMobility.MOVABLE)
+        part.attach_to_component(platform, "", keep, keep, keep, False)
+        assert part.get_attach_parent_actor() == lift
+    unreal.log("ORION_MEZZANINE_ACCESS center glass lift and two four-flight stairs")
 
     start, = (actor for actor in actors.get_all_level_actors() if isinstance(actor, unreal.PlayerStart))
     start.set_actor_location(position(708.7, 0, floor+19.15), False, True)

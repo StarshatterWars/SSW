@@ -76,15 +76,16 @@ void AOrionIslandElevator::OnPawnEntered(UPrimitiveComponent* Zone, AActor* Othe
     UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
     ACharacter* Character = Cast<ACharacter>(Other);
-    if (!Character || !Character->IsPlayerControlled() || Phase != EPhase::Idle)
+    if (!Character || !Character->IsPlayerControlled())
         return;
 
-    if (Zone == Boarding)
+    if (Zone == Boarding && (Phase == EPhase::Idle || Phase == EPhase::Opening))
     {
         BoardingCharacter = Character;
-        GetWorldTimerManager().SetTimer(BoardingTimer, this, &AOrionIslandElevator::StartBoardedRide, .65f);
+        if (Phase == EPhase::Idle)
+            GetWorldTimerManager().SetTimer(BoardingTimer, this, &AOrionIslandElevator::StartBoardedRide, .65f);
     }
-    else if (!Boarding->IsOverlappingActor(Character) &&
+    else if (Phase == EPhase::Idle && !Boarding->IsOverlappingActor(Character) &&
              ((Zone == UpperCall && !bAtUpper) || (Zone == LowerCall && bAtUpper)))
     {
         MoveTo(Zone == UpperCall);
@@ -101,6 +102,7 @@ void AOrionIslandElevator::StartBoardedRide()
 void AOrionIslandElevator::MoveTo(bool bUpper)
 {
     GetWorldTimerManager().ClearTimer(BoardingTimer);
+    BoardingCharacter.Reset();
     bTargetUpper = bUpper;
     Phase = EPhase::Closing;
     SetActorTickEnabled(true);
@@ -140,6 +142,8 @@ void AOrionIslandElevator::Tick(float DeltaSeconds)
         if (DoorOpenFraction == 1.0f)
         {
             Phase = EPhase::Idle;
+            if (BoardingCharacter.IsValid())
+                GetWorldTimerManager().SetTimer(BoardingTimer, this, &AOrionIslandElevator::StartBoardedRide, .65f);
             SetActorTickEnabled(false);
         }
         break;
