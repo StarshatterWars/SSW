@@ -5,10 +5,33 @@
 #include "OrionShipActor.generated.h"
 
 class UCarrierInteriorBuilderComponent;
+class UOrionLaunchBayComponent;
 class UAudioComponent;
 class USoundCue;
 class UStaticMesh;
 class UStaticMeshComponent;
+
+USTRUCT()
+struct FOrionRecoveryBay
+{
+    GENERATED_BODY()
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> Mesh;
+
+    UPROPERTY()
+    TArray<TObjectPtr<UStaticMeshComponent>> Doors;
+
+    UPROPERTY()
+    TArray<TObjectPtr<class UPointLightComponent>> Lights;
+
+    UPROPERTY(Transient)
+    TObjectPtr<class AFlightDeckShield> Shield;
+
+    TArray<int32> LensSlots;
+    FVector2D ShieldOpening = FVector2D::ZeroVector;
+    bool bActive = false;
+};
 
 // Structural/model defaults from Orion.def. Simulation remains data-driven.
 UCLASS(Blueprintable)
@@ -18,8 +41,11 @@ class STARSHATTERWARS_API AOrionShipActor : public ACarrierActor
 public:
     AOrionShipActor();
     virtual void OnConstruction(const FTransform& Transform) override;
+    virtual void Tick(float DeltaTime) override;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Carrier|Interior")
     TObjectPtr<UCarrierInteriorBuilderComponent> InteriorBuilder;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Carrier|Interior")
+    bool bUseExperimentalLaunchLift = false;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Carrier|Bulkhead")
     TObjectPtr<USceneComponent> BulkheadDoorActor;
 
@@ -31,9 +57,15 @@ public:
     UFUNCTION(BlueprintCallable, Category="Carrier|Interior")
     void SetFighterElevatorHeight(bool bPositiveX, float Fraction);
 
-    FVector FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye) const;
+    FVector FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye,
+        bool bOverheadTaxi = false) const;
+    UStaticMeshComponent* GetReadyingRoomWalkDeck() const { return ReadyingRearDeck; }
     bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
     void PlayLaunchBayKlaxon();
+    bool HasRecoveryBay(int32 DeckIndex) const;
+    FVector GetRecoveryDoorStop(int32 DeckIndex) const;
+    bool GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const;
+    void SetRecoveryTransferDoors(int32 DeckIndex, float Fraction);
 
 protected:
     virtual void BeginPlay() override;
@@ -43,6 +75,9 @@ protected:
 private:
     void ConfigureBulkhead();
     void CreateReadyingRoom();
+
+    UPROPERTY(VisibleAnywhere, Category="Carrier|Launch")
+    TObjectPtr<UOrionLaunchBayComponent> LaunchBayPresentation;
 
     UPROPERTY(VisibleAnywhere, Category="Carrier|Launch")
     TObjectPtr<UAudioComponent> LaunchBayKlaxon;
@@ -59,6 +94,9 @@ private:
     UPROPERTY(VisibleAnywhere, Category="Carrier|Interior")
     TObjectPtr<USceneComponent> FighterReadyingRoom;
 
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> ReadyingRearDeck;
+
     UPROPERTY(VisibleAnywhere, Category="Carrier|Interior")
     TObjectPtr<UStaticMeshComponent> PositiveFighterElevator;
 
@@ -70,4 +108,25 @@ private:
 
     UPROPERTY()
     TObjectPtr<UStaticMesh> CutOrionHull;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RecoveryCutHull;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> StarboardCutHull;
+
+    UPROPERTY()
+    FOrionRecoveryBay RecoveryBays[2];
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> RecoveryShieldMaterial;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RecoveryShieldPlane;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> RecoveryWhiteLens;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> RecoveryRedLens;
 };

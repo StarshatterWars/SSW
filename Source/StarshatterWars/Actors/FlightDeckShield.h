@@ -5,6 +5,8 @@
 #include "FlightDeckShield.generated.h"
 
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
+class UStaticMesh;
 class UStaticMeshComponent;
 
 UCLASS()
@@ -15,6 +17,7 @@ class STARSHATTERWARS_API AFlightDeckShield : public AActor
 public:
     AFlightDeckShield();
     virtual void Tick(float DeltaSeconds) override;
+    void ConfigureOpening(UStaticMesh* Mesh, UMaterialInterface* Material, FVector2D Extent);
 
     UFUNCTION(BlueprintCallable, Category = "Flight Deck Shield")
     bool CheckPassage(FVector PreviousLocal, FVector CurrentLocal);

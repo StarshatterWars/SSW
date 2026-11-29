@@ -2,11 +2,17 @@
 #include "OrionShipActor.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CarrierInteriorBuilderComponent.h"
+#include "CarrierFlightDeckComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "FlightDeck.h"
+#include "FlightDeckShield.h"
 #include "Materials/MaterialInterface.h"
+#include "OrionLaunchBayComponent.h"
 #include "Sound/SoundCue.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -42,8 +48,75 @@ AOrionShipActor::AOrionShipActor()
         TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_BayDoor_PositiveX.SM_Orion_BayDoor_PositiveX"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> NegativeDoor(
         TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_BayDoor_NegativeX.SM_Orion_BayDoor_NegativeX"));
+    LaunchBayPresentation = CreateDefaultSubobject<UOrionLaunchBayComponent>(TEXT("LaunchBayPresentation"));
+    LaunchBayPresentation->SetupAttachment(HullMesh);
+    LaunchBayPresentation->SetRelativeRotation(FRotator(0, 90, 0));
+    LaunchBayPresentation->SetRelativeScale3D(FVector(1.0 / (100.0 * OrionHullScale)));
     OriginalOrionHull = OriginalHull.Object;
     CutOrionHull = CutHull.Object;
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> DualHull(
+        TEXT("/Game/Models/Orion/Recovery/SM_OrionHullDualRecovery.SM_OrionHullDualRecovery"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> StarboardHull(
+        TEXT("/Game/Models/Orion/Recovery/SM_OrionHullStarboardRecovery.SM_OrionHullStarboardRecovery"));
+    RecoveryCutHull = DualHull.Object;
+    StarboardCutHull = StarboardHull.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ShieldPlane(TEXT("/Engine/BasicShapes/Plane.Plane"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> ShieldMaterial(
+        TEXT("/Game/ThirdPerson/OrionRecoveryArt/M_OrionBayPassageRipple.M_OrionBayPassageRipple"));
+    RecoveryShieldPlane = ShieldPlane.Object;
+    RecoveryShieldMaterial = ShieldMaterial.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> WhiteLens(
+        TEXT("/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingWhiteLens.M_RecoveryCeilingWhiteLens"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> RedLens(
+        TEXT("/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingRedLens.M_RecoveryCeilingRedLens"));
+    RecoveryWhiteLens = WhiteLens.Object;
+    RecoveryRedLens = RedLens.Object;
+    const auto AddRecoveryMesh = [this](FName Name, UStaticMesh* Mesh)
+    {
+        UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Part->SetupAttachment(HullMesh);
+        Part->SetStaticMesh(Mesh);
+        Part->SetMobility(EComponentMobility::Movable);
+        Part->SetCollisionProfileName(TEXT("NoCollision"));
+        // The review mesh is already in full-size centimeters. HullMesh uses
+        // the original mesh units and receives the live presentation scale.
+        Part->SetRelativeScale3D(FVector(1.0 / (100.0 * OrionHullScale)));
+        Part->SetVisibility(false);
+        return Part;
+    };
+    for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)
+    {
+        FOrionRecoveryBay& Bay = RecoveryBays[BayIndex];
+        const FString Side = BayIndex == 0 ? TEXT("Port") : TEXT("Starboard");
+        const double Sign = BayIndex == 0 ? -1.0 : 1.0;
+        const auto LoadPart = [&](const TCHAR* Suffix)
+        {
+            const FString Asset = TEXT("SM_OrionRecovery") + Side + Suffix;
+            const FString Path = TEXT("/Game/Models/Orion/Recovery/") + Asset + TEXT(".") + Asset;
+            ConstructorHelpers::FObjectFinder<UStaticMesh> Finder(*Path);
+            return Finder.Object.Get();
+        };
+        Bay.Mesh = AddRecoveryMesh(*(Side + TEXT("RecoveryBay")), LoadPart(TEXT("")));
+        for (const TCHAR* Suffix : {TEXT("TransferDoor1"), TEXT("TransferDoor2"),
+                                    TEXT("PersonnelDoor1"), TEXT("PersonnelDoor2")})
+            Bay.Doors.Add(AddRecoveryMesh(*(Side + Suffix), LoadPart(Suffix)));
+        for (int32 Index = 0; Index < 6; ++Index)
+        {
+            auto* Light = CreateDefaultSubobject<UPointLightComponent>(
+                *FString::Printf(TEXT("%sRecoveryLight%d"), *Side, Index));
+            Light->SetupAttachment(HullMesh);
+            Light->SetRelativeLocation(FVector(Sign * (Index % 2 == 0 ? 230.0 : 322.0),
+                -430.0 - 76.0 * (Index / 2), 14.0));
+            Light->SetMobility(EComponentMobility::Movable);
+            Light->SetCastShadows(false);
+            Light->SetUseInverseSquaredFalloff(false);
+            Light->SetAttenuationRadius(11000.0f);
+            Light->SetIntensity(3.0f);
+            Light->SetVisibility(false);
+            Bay.Lights.Add(Light);
+        }
+    }
 
     BulkheadDoorActor = CreateDefaultSubobject<USceneComponent>(TEXT("BulkheadDoorActor"));
     BulkheadDoorActor->SetupAttachment(HullMesh);
@@ -102,7 +175,58 @@ void AOrionShipActor::OnConstruction(const FTransform& Transform)
     ApplyOrionFixedPoints();
     SynchronizeNativeDeckLocations();
     SyncNativeAuthoredPoints();
-    if (InteriorBuilder && InteriorBuilder->bAutoRebuild) InteriorBuilder->RebuildInterior();
+    if (InteriorBuilder && InteriorBuilder->bAutoRebuild)
+    {
+        if (!bUseExperimentalLaunchLift && GetWorld() && GetWorld()->IsGameWorld())
+            InteriorBuilder->bBuildInterior = false;
+        InteriorBuilder->RebuildInterior();
+    }
+}
+
+void AOrionShipActor::Tick(float DeltaTime)
+{
+    Super::Tick(DeltaTime);
+    bool bLaunching = false;
+    for (int32 DeckIndex = 0; DeckIndex < 2 && !bLaunching; ++DeckIndex)
+    {
+        if (const FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex))
+            for (int32 Slot = 0; Slot < Deck->NumSlots() && !bLaunching; ++Slot)
+                bLaunching = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
+    }
+    LaunchBayPresentation->SetLaunchAlert(bLaunching);
+    for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)
+    {
+        FOrionRecoveryBay& Bay = RecoveryBays[BayIndex];
+        const int32 DeckIndex = BayIndex + 2;
+        if (Bay.Shield)
+        {
+            const double Units = GetPresentationUnitsPerMeter() * OrionHullScale;
+            const FVector2D Opening(72.5 * Units, 21.73 * Units);
+            if (Bay.ShieldOpening != Opening)
+            {
+                if (UCarrierFlightDeckComponent* Component = GetFlightDeckComponent(DeckIndex))
+                {
+                    Bay.ShieldOpening = Opening;
+                    Bay.Shield->ConfigureOpening(RecoveryShieldPlane, RecoveryShieldMaterial, Opening);
+                    Component->SetPassageShield(Bay.Shield);
+                }
+            }
+        }
+        FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex);
+        const bool bActive = HasRecoveryBay(DeckIndex) && Deck && Deck->IsRecoveryDeck() &&
+            Deck->GetRecoveryQueue().size() > 0;
+        if (Bay.bActive == bActive)
+            continue;
+        Bay.bActive = bActive;
+        const FLinearColor Color = bActive ? FLinearColor(1.0f, 0.024f, 0.016f) : FLinearColor::White;
+        for (UPointLightComponent* Light : Bay.Lights)
+            Light->SetLightColor(Color, false);
+        if (RecoveryWhiteLens && RecoveryRedLens)
+            for (int32 Slot : Bay.LensSlots)
+                Bay.Mesh->SetMaterial(Slot, bActive ? RecoveryRedLens.Get() : RecoveryWhiteLens.Get());
+        UE_LOG(LogTemp, Display, TEXT("[OrionRecovery] Deck %d bay lights %s"),
+            DeckIndex + 1, bActive ? TEXT("red") : TEXT("white"));
+    }
 }
 
 void AOrionShipActor::BeginPlay()
@@ -111,6 +235,31 @@ void AOrionShipActor::BeginPlay()
         SetActorScale3D(FVector(OrionHullScale));
     ConfigureBulkhead();
     Super::BeginPlay();
+    if (GetNetMode() != NM_DedicatedServer && !bUseExperimentalLaunchLift &&
+        RecoveryCutHull && HullMesh->GetStaticMesh() == RecoveryCutHull)
+        LaunchBayPresentation->LoadLayout(*HullMesh);
+    for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)
+    {
+        if (!HasRecoveryBay(BayIndex + 2))
+            continue;
+        FOrionRecoveryBay& Bay = RecoveryBays[BayIndex];
+        if (RecoveryWhiteLens)
+            for (int32 Slot = 0; Slot < Bay.Mesh->GetNumMaterials(); ++Slot)
+                if (Bay.Mesh->GetMaterial(Slot) == RecoveryWhiteLens)
+                    Bay.LensSlots.Add(Slot);
+        if (RecoveryShieldPlane && RecoveryShieldMaterial)
+        {
+            FActorSpawnParameters Spawn;
+            Spawn.Owner = this;
+            Bay.Shield = GetWorld()->SpawnActor<AFlightDeckShield>(Spawn);
+            if (Bay.Shield)
+            {
+                Bay.Shield->AttachToComponent(HullMesh, FAttachmentTransformRules::KeepRelativeTransform);
+                Bay.Shield->SetActorRelativeLocation(FVector(BayIndex == 0 ? -277.0 : 277.0, -643.0, 0.0));
+                Bay.Shield->GetRootComponent()->SetAbsolute(false, false, true);
+            }
+        }
+    }
 }
 
 void AOrionShipActor::ConfigureBulkhead()
@@ -118,13 +267,39 @@ void AOrionShipActor::ConfigureBulkhead()
     UStaticMesh* CurrentHull = HullMesh->GetStaticMesh();
     const bool bUseBulkhead = CutOrionHull && PositiveBulkheadDoor->GetStaticMesh() &&
         NegativeBulkheadDoor->GetStaticMesh() &&
-        (!CurrentHull || CurrentHull == OriginalOrionHull || CurrentHull == CutOrionHull);
-    if (bUseBulkhead && CurrentHull != CutOrionHull)
-        SetHullMesh(CutOrionHull);
+        (!CurrentHull || CurrentHull == OriginalOrionHull || CurrentHull == CutOrionHull ||
+            CurrentHull == RecoveryCutHull || CurrentHull == StarboardCutHull);
+    const auto HasGeometry = [](const FOrionRecoveryBay& Bay)
+    {
+        return Bay.Mesh->GetStaticMesh() && Bay.Doors[0]->GetStaticMesh() &&
+            Bay.Doors[1]->GetStaticMesh();
+    };
+    const bool bUseDualBays = bUseBulkhead && RecoveryCutHull &&
+        HasGeometry(RecoveryBays[0]) && HasGeometry(RecoveryBays[1]);
+    const bool bUseStarboard = bUseDualBays ||
+        (bUseBulkhead && StarboardCutHull && HasGeometry(RecoveryBays[1]));
+    UStaticMesh* EditedHull = CutOrionHull;
+    if (bUseDualBays)
+        EditedHull = RecoveryCutHull;
+    else if (bUseStarboard)
+        EditedHull = StarboardCutHull;
+    if (bUseBulkhead && CurrentHull != EditedHull)
+        SetHullMesh(EditedHull);
+    for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)
+    {
+        FOrionRecoveryBay& Bay = RecoveryBays[BayIndex];
+        const bool bVisible = BayIndex == 0 ? bUseDualBays : bUseStarboard;
+        Bay.Mesh->SetVisibility(bVisible);
+        for (UPointLightComponent* Light : Bay.Lights)
+            Light->SetVisibility(bVisible);
+        for (UStaticMeshComponent* Door : Bay.Doors)
+            Door->SetVisibility(bVisible);
+    }
 
-    BulkheadDoorActor->SetVisibility(bUseBulkhead, true);
-    FighterReadyingRoom->SetVisibility(bUseBulkhead, true);
-    const ECollisionEnabled::Type WalkingCollision = bUseBulkhead ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision;
+    const bool bShowLift = bUseBulkhead && (bUseExperimentalLaunchLift || !GetWorld() || !GetWorld()->IsGameWorld());
+    BulkheadDoorActor->SetVisibility(bShowLift, true);
+    FighterReadyingRoom->SetVisibility(bShowLift, true);
+    const ECollisionEnabled::Type WalkingCollision = bShowLift ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision;
     TArray<USceneComponent*> DoorPieces;
     BulkheadDoorActor->GetChildrenComponents(true, DoorPieces);
     for (USceneComponent* Piece : DoorPieces)
@@ -135,7 +310,42 @@ void AOrionShipActor::ConfigureBulkhead()
     FighterReadyingRoom->GetChildrenComponents(false, RoomPieces);
     for (USceneComponent* Piece : RoomPieces)
         if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Piece))
-            Mesh->SetCollisionEnabled(WalkingCollision);
+            Mesh->SetCollisionEnabled(bShowLift ? WalkingCollision : ECollisionEnabled::NoCollision);
+}
+
+bool AOrionShipActor::HasRecoveryBay(int32 DeckIndex) const
+{
+    return DeckIndex >= 2 && DeckIndex <= 3 && RecoveryBays[DeckIndex - 2].Mesh->IsVisible() &&
+        (HullMesh->GetStaticMesh() == RecoveryCutHull ||
+            (DeckIndex == 3 && HullMesh->GetStaticMesh() == StarboardCutHull));
+}
+
+FVector AOrionShipActor::GetRecoveryDoorStop(int32 DeckIndex) const
+{
+    // Center on the paired leaves and leave room for the Falcon's nose.
+    const double Sign = DeckIndex == 2 ? -1.0 : 1.0;
+    return GetSimulationPartTransform(*RecoveryBays[DeckIndex - 2].Mesh).TransformPosition(
+        FVector(Sign * 25934.87, -43800.0, -2034.5));
+}
+
+void AOrionShipActor::SetRecoveryTransferDoors(int32 DeckIndex, float Fraction)
+{
+    const double Travel = 36.0 * FMath::Clamp(Fraction, 0.f, 1.f) / OrionHullScale;
+    for (int32 Index = 0; Index < 2; ++Index)
+        RecoveryBays[DeckIndex - 2].Doors[Index]->SetRelativeLocation(FVector(0, 0, Travel));
+}
+
+bool AOrionShipActor::GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const
+{
+    if (!HasRecoveryBay(DeckIndex))
+        return false;
+    const double Sign = DeckIndex == 2 ? -1.0 : 1.0;
+    const FTransform Frame = HullMesh->GetComponentTransform();
+    // Hold one bay-relative shot through threshold crossing, arrest and taxi.
+    Eye = Frame.TransformPosition(FVector(Sign * 299.0, -596.0, 6.0));
+    LookAt = Frame.TransformPosition(FVector(Sign * 276.0, -477.0, -10.0));
+    Up = Frame.GetRotation().GetUpVector();
+    return true;
 }
 
 void AOrionShipActor::SetBulkheadDoorOpening(bool bPositiveX, float Fraction)
@@ -156,12 +366,26 @@ void AOrionShipActor::SetFighterElevatorHeight(bool bPositiveX, float Fraction)
     Platform->SetRelativeLocation(Center);
 }
 
-FVector AOrionShipActor::FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye) const
+FVector AOrionShipActor::FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye,
+    bool bOverheadTaxi) const
 {
-    if (!FighterReadyingRoom->IsVisible())
-        return ChaseEye;
     const FTransform Frame = HullMesh->GetComponentTransform();
     const FVector LocalTarget = Frame.InverseTransformPosition(Target);
+    const FVector LocalEye = Frame.InverseTransformPosition(ChaseEye);
+    if (!bUseExperimentalLaunchLift)
+    {
+        // Preserve rear chase framing. The unrestricted chase eye can be
+        // behind the bay bulkhead and above its ceiling on full-scale Orion.
+        if (LocalTarget.Y < BulkheadWallY || LocalTarget.Y > BulkheadWallY + 180.0 ||
+            FMath::Abs(LocalTarget.X) > 89.0 || LocalEye.Y >= BulkheadWallY + 2.0)
+            return ChaseEye;
+        return Frame.TransformPosition(FVector(
+            FMath::Clamp(LocalEye.X, -70.0, 70.0),
+            BulkheadWallY + 2.0,
+            FMath::Clamp(LocalEye.Z, -4.0, 13.0)));
+    }
+    if (!FighterReadyingRoom->IsVisible())
+        return ChaseEye;
     if (LocalTarget.Y < BulkheadWallY - RoomDepth || LocalTarget.Y > BulkheadWallY + 38.0 ||
         FMath::Abs(LocalTarget.X) > 89.0)
         return ChaseEye;
@@ -169,9 +393,15 @@ FVector AOrionShipActor::FitLaunchCameraToReadyingRoom(const FVector& Target, co
     // Keep the eye in the fighter's lane. The normal aft chase position can
     // sit beyond the staging room's back wall or outside the hull at lift level.
     const double Side = LocalTarget.X < 0.0 ? -1.0 : 1.0;
-    const FVector RoomEye(FMath::Clamp(LocalTarget.X + Side * 8.0, -74.0, 74.0),
-        FMath::Max(BulkheadWallY - RoomDepth + 6.0, LocalTarget.Y - 72.0),
-        FMath::Min(23.0, LocalTarget.Z + 15.0));
+    const double StagingRearWallY = BulkheadWallY - LiftDepth - LiftLength * 0.5;
+    const FVector RoomEye = bOverheadTaxi
+        ? FVector(FMath::Clamp(LocalTarget.X - Side * 10.0, -77.0, 77.0),
+            LocalTarget.Y - 12.0, FMath::Min(23.0, LocalTarget.Z + 32.0))
+        : FVector(FMath::Clamp(LocalTarget.X + Side * 8.0, -74.0, 74.0),
+            FMath::Max(StagingRearWallY + 3.0, LocalTarget.Y - 72.0),
+            FMath::Min(23.0, LocalTarget.Z + 15.0));
+    if (bOverheadTaxi)
+        return Frame.TransformPosition(RoomEye);
     const double DeckBlend = FMath::SmoothStep(BulkheadWallY, BulkheadWallY + 38.0, LocalTarget.Y);
     return FMath::Lerp(Frame.TransformPosition(RoomEye), ChaseEye, DeckBlend);
 }
@@ -191,7 +421,7 @@ void AOrionShipActor::PlayLaunchBayKlaxon()
 
 bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint)
 {
-    if (!FighterReadyingRoom->IsVisible())
+    if (!bUseExperimentalLaunchLift || !FighterReadyingRoom->IsVisible())
         return false;
 
     const float LiftFraction = static_cast<float>(FMath::Clamp(Elapsed / 3.0, 0.0, 1.0));
@@ -237,7 +467,7 @@ void AOrionShipActor::CreateReadyingRoom()
     const double RearEdge = LiftDepth + LiftLength * 0.5;
     const double LowerCenter = ElevatorPlatformCenterZ - ElevatorTravel * 0.5;
     AddPiece(TEXT("ReadyingThresholdDeck"), FVector(0, 5.7, ElevatorPlatformCenterZ), FVector(188, 11.4, 2), DeckMaterial.Object);
-    AddPiece(TEXT("ReadyingRearDeck"), FVector(0, (RearEdge + RoomDepth) * 0.5, ElevatorPlatformCenterZ),
+    ReadyingRearDeck = AddPiece(TEXT("ReadyingRearDeck"), FVector(0, (RearEdge + RoomDepth) * 0.5, ElevatorPlatformCenterZ),
         FVector(188, RoomDepth - RearEdge, 2), DeckMaterial.Object);
     AddPiece(TEXT("ReadyingCenterDeck"), FVector(0, LiftDepth, ElevatorPlatformCenterZ), FVector(14, LiftLength, 2), DeckMaterial.Object);
     AddPiece(TEXT("ReadyingPortDeck"), FVector(-90.5, LiftDepth, ElevatorPlatformCenterZ), FVector(7, LiftLength, 2), DeckMaterial.Object);

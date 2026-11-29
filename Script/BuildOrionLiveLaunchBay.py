@@ -1,0 +1,117 @@
+"""Bake the normal launch review and its editable furnishings into Orion-local presentation data."""
+from collections import defaultdict
+import unreal
+
+LEVEL = "/Game/ThirdPerson/Maps/OrionLaunchBayMakeoverReview"
+DEST = "/Game/Models/Orion/LaunchBay"
+NAME = "DA_OrionLaunchBay"
+assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
+levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+assert levels.load_level(LEVEL)
+scene = actors.get_all_level_actors()
+controller, = (actor for actor in scene if isinstance(actor, unreal.RecoveryBayLighting))
+markers = {marker.get_path_name(): i for i, row in enumerate(controller.get_editor_property("guidance_rows"))
+           for marker in row.get_editor_property("markers")}
+lenses = {actor.get_path_name() for actor in controller.get_editor_property("fixture_lenses")}
+assert len(markers) == 120
+
+def editor_hidden(actor):
+    return actor.get_editor_property("hidden")
+
+groups = defaultdict(list)
+materials_seen = set()
+
+def add(component, transforms, chase=-1, alert=False):
+    mesh = component.get_editor_property("static_mesh")
+    if not mesh:
+        return
+    materials = tuple(component.get_material(i) for i in range(len(mesh.get_editor_property("static_materials"))))
+    key = (mesh.get_path_name(), tuple(m.get_path_name() if m else "" for m in materials), chase, alert)
+    groups[key].extend(transforms)
+    materials_seen.update(material for material in key[1] if material)
+
+lights = []
+decals = []
+floor_count = 0
+for actor in scene:
+    if editor_hidden(actor):
+        continue
+    label = actor.get_actor_label()
+    if isinstance(actor, unreal.OrionLaunchFloorPanels):
+        component = actor.get_editor_property("panels")
+        floor_count = component.get_instance_count()
+        add(component, [component.get_instance_transform(i, True) for i in range(floor_count)])
+    elif isinstance(actor, unreal.StaticMeshActor):
+        add(actor.get_component_by_class(unreal.StaticMeshComponent), [actor.get_actor_transform()],
+            markers.get(actor.get_path_name(), -1), actor.get_path_name() in lenses)
+    elif isinstance(actor, unreal.PointLight):
+        component = actor.get_component_by_class(unreal.PointLightComponent)
+        light = unreal.OrionLaunchLight()
+        light.set_editor_property("position", actor.get_actor_location())
+        light.set_editor_property("intensity", component.get_editor_property("intensity"))
+        light.set_editor_property("radius", component.get_editor_property("attenuation_radius"))
+        light.set_editor_property("alert_light", "CeilingLens" in label)
+        lights.append(light)
+    elif isinstance(actor, unreal.DecalActor):
+        component = actor.get_component_by_class(unreal.DecalComponent)
+        decal = unreal.OrionLaunchDecal()
+        decal.set_editor_property("transform", component.get_world_transform())
+        decal.set_editor_property("size", component.get_editor_property("decal_size"))
+        decal.set_editor_property("material", component.get_decal_material())
+        decals.append(decal)
+    elif isinstance(actor, unreal.PersonnelSlidingDoor):
+        leaf = actor.get_editor_property("leaf_mesh")
+        add(leaf, [leaf.get_world_transform()])
+    elif isinstance(actor, unreal.OrionIslandElevator):
+        for name in ("platform", "upper_gate", "cabin_door_port", "cabin_door_starboard"):
+            part = actor.get_editor_property(name)
+            add(part, [part.get_world_transform()])
+
+materials_seen.update(controller.get_editor_property(name).get_path_name() for name in
+                      ("normal_lens_material", "recovery_lens_material", "idle_guidance_material", "pulse_guidance_material"))
+assert levels.load_level("/Game/ThirdPerson/Maps/OrionCenterIslandFurnishings")
+for actor in actors.get_all_level_actors():
+    if isinstance(actor, unreal.StaticMeshActor) and not editor_hidden(actor):
+        add(actor.get_component_by_class(unreal.StaticMeshComponent), [actor.get_actor_transform()])
+
+assert floor_count == 7412
+assert all(len(group) == 4 for key, group in groups.items() if key[2] >= 0)
+assert any("SM_OrionHullWithoutLaunchInterior" in key[0] for key in groups)
+assert any("/OrionMarsOperations/" in key[0] and "OfficeDesk" in key[0] for key in groups), "furnishings not loaded"
+base_materials = set()
+for path in sorted(materials_seen):
+    material = assets.load_asset(path)
+    while isinstance(material, unreal.MaterialInstanceConstant):
+        material = material.get_editor_property("parent")
+    if isinstance(material, unreal.Material):
+        base_materials.add(material.get_path_name())
+for path in sorted(base_materials):
+    material = assets.load_asset(path)
+    if not material.get_editor_property("used_with_instanced_static_meshes"):
+        material.set_editor_property("used_with_instanced_static_meshes", True)
+        unreal.MaterialEditingLibrary.recompile_material(material)
+        assert assets.save_loaded_asset(material)
+entries = []
+for (mesh, materials, row, alert), transforms in sorted(groups.items()):
+    group = unreal.OrionLaunchMeshGroup()
+    group.set_editor_property("mesh", assets.load_asset(mesh))
+    group.set_editor_property("materials", [assets.load_asset(path) if path else None for path in materials])
+    group.set_editor_property("transforms", transforms)
+    group.set_editor_property("chase_row", row)
+    group.set_editor_property("alert_lens", alert)
+    entries.append(group)
+path = DEST+"/"+NAME
+if assets.does_asset_exist(path):
+    layout = assets.load_asset(path)
+else:
+    factory = unreal.DataAssetFactory()
+    factory.set_editor_property("data_asset_class", unreal.OrionLaunchBayLayout)
+    layout = unreal.AssetToolsHelpers.get_asset_tools().create_asset(NAME, DEST, unreal.OrionLaunchBayLayout, factory)
+assert layout
+assert lights and decals
+layout.set_editor_property("mesh_groups", entries)
+layout.set_editor_property("lights", lights)
+layout.set_editor_property("decals", decals)
+assert assets.save_loaded_asset(layout)
+unreal.log(f"ORION_LIVE_LAYOUT_READY {len(entries)} groups, {sum(map(len,groups.values()))} transforms, {floor_count} floor panels")

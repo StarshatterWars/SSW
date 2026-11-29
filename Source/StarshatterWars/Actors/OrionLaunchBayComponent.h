@@ -1,0 +1,124 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/SceneComponent.h"
+#include "Engine/DataAsset.h"
+#include "OrionLaunchBayComponent.generated.h"
+
+class UInstancedStaticMeshComponent;
+class UMaterialInterface;
+class UPointLightComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
+
+USTRUCT(BlueprintType)
+struct FOrionLaunchMeshGroup
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TObjectPtr<UStaticMesh> Mesh;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<TObjectPtr<UMaterialInterface>> Materials;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FTransform> Transforms;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    int32 ChaseRow = INDEX_NONE;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    bool bAlertLens = false;
+};
+
+USTRUCT(BlueprintType)
+struct FOrionLaunchLight
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    FVector Position = FVector::ZeroVector;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    float Intensity = 0.f;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    float Radius = 0.f;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    bool bAlertLight = false;
+};
+
+USTRUCT(BlueprintType)
+struct FOrionLaunchDecal
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    FTransform Transform;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    FVector Size = FVector::ZeroVector;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TObjectPtr<UMaterialInterface> Material;
+};
+
+UCLASS(BlueprintType)
+class STARSHATTERWARS_API UOrionLaunchBayLayout : public UDataAsset
+{
+    GENERATED_BODY()
+
+public:
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FOrionLaunchMeshGroup> MeshGroups;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FOrionLaunchLight> Lights;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FOrionLaunchDecal> Decals;
+};
+
+UCLASS(ClassGroup = (Carrier), Blueprintable, meta = (BlueprintSpawnableComponent))
+class STARSHATTERWARS_API UOrionLaunchBayComponent : public USceneComponent
+{
+    GENERATED_BODY()
+
+public:
+    bool LoadLayout(UStaticMeshComponent& SourceHull);
+    void SetLaunchAlert(bool bActive);
+
+protected:
+    void EndPlay(const EEndPlayReason::Type Reason) override;
+
+private:
+    void AdvanceChase();
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UInstancedStaticMeshComponent>> AlertLenses;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UPointLightComponent>> AlertLights;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UInstancedStaticMeshComponent>> ChaseRows;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> WhiteLens;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> RedLens;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> IdleMarker;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> PulseMarker;
+
+    FTimerHandle ChaseTimer;
+    int32 ActiveRow = INDEX_NONE;
+    bool bAlert = false;
+    bool bInstalled = false;
+};

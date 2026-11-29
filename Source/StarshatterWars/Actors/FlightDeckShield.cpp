@@ -25,6 +25,15 @@ AFlightDeckShield::AFlightDeckShield()
     Surface->SetVisibility(false);
 }
 
+void AFlightDeckShield::ConfigureOpening(UStaticMesh* Mesh, UMaterialInterface* Material, FVector2D Extent)
+{
+    HalfOpening = Extent;
+    Surface->SetStaticMesh(Mesh);
+    Surface->SetMaterial(0, Material);
+    Surface->SetRelativeRotation(FRotator(0.0, 0.0, 90.0));
+    Surface->SetRelativeScale3D(FVector(Extent.X / 50.0, Extent.Y / 50.0, 1.0));
+}
+
 bool AFlightDeckShield::CheckPassage(FVector PreviousLocal, FVector CurrentLocal)
 {
     if (PreviousLocal.ContainsNaN() || CurrentLocal.ContainsNaN() ||
