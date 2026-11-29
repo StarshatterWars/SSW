@@ -134,7 +134,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Synad",
+											"link": [],
+											"size": 80000,
+											"orbit": 3200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Synad",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -164,7 +177,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Olan",
+											"link": [],
+											"size": 80000,
+											"orbit": 4200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Olan",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -194,7 +220,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Amnia",
+											"link": [],
+											"size": 80000,
+											"orbit": 2200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Amnia",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -275,7 +314,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Lanora",
+											"link": [],
+											"size": 80000,
+											"orbit": 2000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Lanora",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -369,7 +421,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Malta",
+											"link": [],
+											"size": 80000,
+											"orbit": 1720000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Malta",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -455,7 +520,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Kash",
+											"link": [],
+											"size": 80000,
+											"orbit": 4000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Kash",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -485,7 +563,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Kara",
+											"link": [],
+											"size": 80000,
+											"orbit": 6200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Kara",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -515,7 +606,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Soma",
+											"link": [],
+											"size": 80000,
+											"orbit": 7000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Soma",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -545,7 +649,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Terran",
-									"region": [],
+									"region": [
+										{
+											"name": "Tarina",
+											"link": [],
+											"size": 80000,
+											"orbit": 5000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Tarina",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -803,7 +920,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Bolus",
+											"link": [],
+											"size": 80000,
+											"orbit": 2770000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Bolus",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -833,7 +963,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Kalan",
+											"link": [],
+											"size": 80000,
+											"orbit": 1770000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Kalan",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -927,7 +1070,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Dana I",
+											"link": [],
+											"size": 80000,
+											"orbit": 6300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Dana I",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -957,7 +1113,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Dana II",
+											"link": [],
+											"size": 80000,
+											"orbit": 7100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Dana II",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1038,7 +1207,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Vanna",
+											"link": [],
+											"size": 80000,
+											"orbit": 4000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Vanna",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1068,7 +1250,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Mara",
+											"link": [],
+											"size": 80000,
+											"orbit": 6200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Mara",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1098,7 +1293,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Folla",
+											"link": [],
+											"size": 80000,
+											"orbit": 7000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Folla",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1128,7 +1336,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Amina",
+											"link": [],
+											"size": 80000,
+											"orbit": 5000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Amina",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1281,7 +1502,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Nike",
+											"link": [],
+											"size": 80000,
+											"orbit": 1720000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Nike",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1499,7 +1733,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Altos",
+											"link": [],
+											"size": 80000,
+											"orbit": 1850000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Altos",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1580,7 +1827,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Porthos",
+											"link": [],
+											"size": 80000,
+											"orbit": 2100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Porthos",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1610,7 +1870,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Aramis",
+											"link": [],
+											"size": 80000,
+											"orbit": 1500000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Aramis",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1757,7 +2030,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Aklan",
+											"link": [],
+											"size": 80000,
+											"orbit": 3200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Aklan",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1787,7 +2073,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Azlan",
+											"link": [],
+											"size": 80000,
+											"orbit": 4200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Azlan",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -1940,7 +2239,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Galad",
+											"link": [],
+											"size": 80000,
+											"orbit": 1724000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Galad",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -2134,7 +2446,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Penelope",
+											"link": [],
+											"size": 80000,
+											"orbit": 4000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Penelope",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -2164,7 +2489,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Persephone",
+											"link": [],
+											"size": 80000,
+											"orbit": 6200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Persephone",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -2194,7 +2532,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Aenia",
+											"link": [],
+											"size": 80000,
+											"orbit": 7000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Aenia",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -2411,7 +2762,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Hermes",
+											"link": [],
+											"size": 80000,
+											"orbit": 1500000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Hermes",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -2492,7 +2856,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Lanos",
+											"link": [],
+											"size": 80000,
+											"orbit": 2000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Lanos",
+											"type": "MOON"
+										}
+									],
 									"locations": [
 										{
 											"name": "Lanos Depot",
@@ -2611,7 +2988,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Fenris",
+											"link": [],
+											"size": 80000,
+											"orbit": 4000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Fenris",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -2919,7 +3309,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Alar",
+											"link": [],
+											"size": 80000,
+											"orbit": 1500000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Alar",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3067,7 +3470,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Ovid",
+											"link": [],
+											"size": 80000,
+											"orbit": 4000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Ovid",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3097,7 +3513,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Archimedes",
+											"link": [],
+											"size": 80000,
+											"orbit": 6200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Archimedes",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3127,7 +3556,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Flor",
+											"link": [],
+											"size": 80000,
+											"orbit": 7000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Flor",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3283,7 +3725,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Tannis",
+											"link": [],
+											"size": 80000,
+											"orbit": 2000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Tannis",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3377,7 +3832,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Proson I",
+											"link": [],
+											"size": 80000,
+											"orbit": 3300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Proson I",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3407,7 +3875,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Proson II",
+											"link": [],
+											"size": 80000,
+											"orbit": 5200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Proson II",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3488,7 +3969,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Vesta I",
+											"link": [],
+											"size": 80000,
+											"orbit": 6300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Vesta I",
+											"type": "MOON"
+										}
+									],
 									"locations": [
 										{
 											"name": "Frost Quay",
@@ -3531,7 +4025,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Vesta II",
+											"link": [],
+											"size": 80000,
+											"orbit": 4100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Vesta II",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3561,7 +4068,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Vesta III",
+											"link": [],
+											"size": 80000,
+											"orbit": 7100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Vesta III",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3771,7 +4291,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Eiller",
+											"link": [],
+											"size": 80000,
+											"orbit": 2000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Eiller",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3865,7 +4398,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Corvus",
+											"link": [],
+											"size": 80000,
+											"orbit": 2300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Corvus",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3895,7 +4441,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Aquilae",
+											"link": [],
+											"size": 80000,
+											"orbit": 3100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Aquilae",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -3976,7 +4535,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Benares",
+											"link": [],
+											"size": 80000,
+											"orbit": 3300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Benares",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4348,7 +4920,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Asur",
+											"link": [],
+											"size": 80000,
+											"orbit": 4541000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Asur",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4378,7 +4963,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Malinus",
+											"link": [],
+											"size": 80000,
+											"orbit": 6211000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Malinus",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4408,7 +5006,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Florina",
+											"link": [],
+											"size": 80000,
+											"orbit": 4707000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Florina",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4615,7 +5226,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Ansel",
+											"link": [],
+											"size": 80000,
+											"orbit": 3400000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Ansel",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4645,7 +5269,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Kaius",
+											"link": [],
+											"size": 80000,
+											"orbit": 4100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Kaius",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4726,7 +5363,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Loris I",
+											"link": [],
+											"size": 80000,
+											"orbit": 1400000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Loris I",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4756,7 +5406,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Loris II",
+											"link": [],
+											"size": 80000,
+											"orbit": 1250000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Loris II",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4855,7 +5518,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Demeter",
+											"link": [],
+											"size": 80000,
+											"orbit": 3200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Demeter",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -4885,7 +5561,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Thoraine",
+											"link": [],
+											"size": 80000,
+											"orbit": 4200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Thoraine",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5042,7 +5731,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Ur",
+											"link": [],
+											"size": 80000,
+											"orbit": 2000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Ur",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5261,7 +5963,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Odin",
+											"link": [],
+											"size": 80000,
+											"orbit": 2400000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Odin",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5291,7 +6006,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Dva",
+											"link": [],
+											"size": 80000,
+											"orbit": 1850000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Dva",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5442,7 +6170,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Anya",
+											"link": [],
+											"size": 80000,
+											"orbit": 4000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Anya",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5472,7 +6213,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Vlad",
+											"link": [],
+											"size": 80000,
+											"orbit": 6200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Vlad",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5502,7 +6256,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Dmitri",
+											"link": [],
+											"size": 80000,
+											"orbit": 7000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Dmitri",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5663,7 +6430,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Covana",
+											"link": [],
+											"size": 80000,
+											"orbit": 2100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Covana",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -5744,7 +6524,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Korius",
+											"link": [],
+											"size": 80000,
+											"orbit": 5000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Korius",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6269,7 +7062,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Trump",
+											"link": [],
+											"size": 80000,
+											"orbit": 3300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Trump",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6350,7 +7156,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Ariadne",
+											"link": [],
+											"size": 80000,
+											"orbit": 3900000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Ariadne",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6449,7 +7268,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Oberon",
+											"link": [],
+											"size": 80000,
+											"orbit": 3300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Oberon",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6479,7 +7311,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Titania",
+											"link": [],
+											"size": 80000,
+											"orbit": 5100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Titania",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6698,7 +7543,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Tarawa",
+											"link": [],
+											"size": 80000,
+											"orbit": 3300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Tarawa",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6728,7 +7586,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Maia",
+											"link": [],
+											"size": 80000,
+											"orbit": 5200000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Maia",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6809,7 +7680,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Alin",
+											"link": [],
+											"size": 80000,
+											"orbit": 6300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Alin",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6839,7 +7723,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Orpheus",
+											"link": [],
+											"size": 80000,
+											"orbit": 4100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Orpheus",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -6869,7 +7766,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Tenebrus",
+											"link": [],
+											"size": 80000,
+											"orbit": 7100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Tenebrus",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -7078,7 +7988,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Manarkan",
+											"link": [],
+											"size": 80000,
+											"orbit": 2000000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Manarkan",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -7594,7 +8517,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Ice",
-									"region": [],
+									"region": [
+										{
+											"name": "Liriope",
+											"link": [],
+											"size": 80000,
+											"orbit": 3300000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Liriope",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
@@ -7624,7 +8560,20 @@
 									},
 									"bodyType": "Moon",
 									"planetType": "Barren",
-									"region": [],
+									"region": [
+										{
+											"name": "Echo",
+											"link": [],
+											"size": 80000,
+											"orbit": 5100000,
+											"grid": 5000,
+											"inclination": 0,
+											"asteroids": 0,
+											"asteroidType": "",
+											"parent": "Echo",
+											"type": "MOON"
+										}
+									],
 									"locations": [],
 									"population": 0,
 									"production": "",
