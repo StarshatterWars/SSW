@@ -58,8 +58,11 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Light->SetMobility(EComponentMobility::Movable);
         Light->SetRelativeLocation(Fixture.Position);
         Light->SetIntensityUnits(ELightUnits::Lumens);
-        Light->SetIntensity(Fixture.Intensity);
-        Light->SetAttenuationRadius(Fixture.Radius * GetComponentScale().GetAbsMax());
+        Light->SetIntensity(Fixture.bAlertLight ? FMath::Max(32000.f, Fixture.Intensity) : Fixture.Intensity);
+        const float Radius = Fixture.bAlertLight ? FMath::Max(7200.f, Fixture.Radius) : Fixture.Radius;
+        Light->SetAttenuationRadius(Radius * GetComponentScale().GetAbsMax());
+        BayLights.Add(Light);
+        AuthoredLightRadii.Add(Radius);
         Light->SetCastShadows(false);
         Light->RegisterComponent();
         if (Fixture.bAlertLight)
@@ -96,8 +99,43 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
     }
 
+    auto* DeflectorMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    auto* DeflectorMaterial = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Models/Orion/LaunchBay/M_OrionBlastDeflector.M_OrionBlastDeflector"));
+    if (DeflectorMesh && DeflectorMaterial)
+    {
+        // Bay coordinates are the authored centimeters used by the launch layout.
+        constexpr double DeckHeight = -2034.1747;
+        for (const double Lane : {-6366.68, -3183.34, 3183.34, 6366.68})
+        {
+            auto* Hinge = NewObject<USceneComponent>(GetOwner());
+            Hinge->SetupAttachment(this);
+            Hinge->SetMobility(EComponentMobility::Movable);
+            Hinge->SetRelativeLocation(FVector(80300.0, Lane, DeckHeight + 3.0));
+            Hinge->RegisterComponent();
+
+            auto* Plate = NewObject<UStaticMeshComponent>(GetOwner());
+            Plate->SetupAttachment(Hinge);
+            Plate->SetMobility(EComponentMobility::Movable);
+            Plate->SetStaticMesh(DeflectorMesh);
+            Plate->SetMaterial(0, DeflectorMaterial);
+            Plate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Plate->SetGenerateOverlapEvents(false);
+            Plate->SetCanEverAffectNavigation(false);
+            Plate->SetRelativeLocation(FVector(-300.0, 0.0, -8.0));
+            Plate->SetRelativeScale3D(FVector(6.0, 18.0, .16));
+            Plate->RegisterComponent();
+            BlastDeflectors.Add(Hinge);
+        }
+    }
+
     SourceHull.SetVisibility(false);
     bInstalled = true;
+    if (!ChaseRows.IsEmpty())
+    {
+        AdvanceChase();
+        GetWorld()->GetTimerManager().SetTimer(ChaseTimer, this, &UOrionLaunchBayComponent::AdvanceChase, .30f, true);
+    }
     UE_LOG(LogTemp, Display, TEXT("[OrionLaunchBay] Loaded %d presentation groups and %d chase rows"),
         Layout->MeshGroups.Num(), ChaseRows.Num());
     return true;
@@ -123,6 +161,46 @@ AFlightDeckShield* UOrionLaunchBayComponent::FindLaunchShield(const FVector& Lau
     return Closest;
 }
 
+uint8 UOrionLaunchBayComponent::GetPoweredDeflector(const FVector& FighterPosition) const
+{
+    const FVector FighterLocal = GetComponentTransform().InverseTransformPosition(FighterPosition);
+    int32 Lane = INDEX_NONE;
+    double Closest = 1600.0;
+    for (int32 Index = 0; Index < BlastDeflectors.Num(); ++Index)
+    {
+        const double Distance = FMath::Abs(FighterLocal.Y - BlastDeflectors[Index]->GetRelativeLocation().Y);
+        if (Distance < Closest)
+        {
+            Lane = Index;
+            Closest = Distance;
+        }
+    }
+    return Lane == INDEX_NONE ? 0 : 1 << Lane;
+}
+
+void UOrionLaunchBayComponent::UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds)
+{
+    for (int32 Index = 0; Index < BlastDeflectors.Num(); ++Index)
+    {
+        USceneComponent* Hinge = BlastDeflectors[Index];
+        const float Pitch = Hinge->GetRelativeRotation().Pitch;
+        const float Target = (PoweredLanes & (1 << Index)) ? -60.f : 0.f;
+        if (!FMath::IsNearlyEqual(Pitch, Target))
+            Hinge->SetRelativeRotation(FRotator(FMath::FInterpConstantTo(Pitch, Target, DeltaSeconds, 48.f), 0, 0));
+    }
+}
+
+void UOrionLaunchBayComponent::RefreshLightScale()
+{
+    const double Scale = GetComponentScale().GetAbsMax();
+    if (LastLightScale == Scale)
+        return;
+
+    LastLightScale = Scale;
+    for (int32 Index = 0; Index < BayLights.Num(); ++Index)
+        BayLights[Index]->SetAttenuationRadius(AuthoredLightRadii[Index] * Scale);
+}
+
 void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)
 {
     if (!bInstalled || bAlert == bActive)
@@ -134,15 +212,9 @@ void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)
     for (UPointLightComponent* Light : AlertLights)
         Light->SetLightColor(bActive ? FLinearColor(1.f, .03f, .02f) : FLinearColor::White);
 
-    GetWorld()->GetTimerManager().ClearTimer(ChaseTimer);
-    if (ChaseRows.IsValidIndex(ActiveRow) && ChaseRows[ActiveRow])
-        ChaseRows[ActiveRow]->SetMaterial(0, IdleMarker);
-    ActiveRow = INDEX_NONE;
-    if (bActive && !ChaseRows.IsEmpty())
-    {
-        AdvanceChase();
-        GetWorld()->GetTimerManager().SetTimer(ChaseTimer, this, &UOrionLaunchBayComponent::AdvanceChase, .15f, true);
-    }
+    if (!ChaseRows.IsEmpty())
+        GetWorld()->GetTimerManager().SetTimer(ChaseTimer, this, &UOrionLaunchBayComponent::AdvanceChase,
+            bActive ? .15f : .30f, true);
 }
 
 void UOrionLaunchBayComponent::AdvanceChase()

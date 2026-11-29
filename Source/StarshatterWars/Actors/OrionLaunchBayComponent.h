@@ -93,6 +93,9 @@ class STARSHATTERWARS_API UOrionLaunchBayComponent : public USceneComponent
 public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
     void SetLaunchAlert(bool bActive);
+    void RefreshLightScale();
+    uint8 GetPoweredDeflector(const FVector& FighterPosition) const;
+    void UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds);
     AFlightDeckShield* FindLaunchShield(const FVector& LaunchStart);
 
 protected:
@@ -106,6 +109,12 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UPointLightComponent>> AlertLights;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UPointLightComponent>> BayLights;
+
+    TArray<float> AuthoredLightRadii;
+    double LastLightScale = 0.0;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UInstancedStaticMeshComponent>> ChaseRows;
@@ -124,6 +133,9 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AFlightDeckShield>> LaunchShields;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<USceneComponent>> BlastDeflectors;
 
     FVector2D ShieldExtent = FVector2D::ZeroVector;
     FTimerHandle ChaseTimer;

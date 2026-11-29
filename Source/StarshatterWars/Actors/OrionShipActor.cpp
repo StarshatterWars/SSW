@@ -189,6 +189,7 @@ void AOrionShipActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     bool bLaunching = false;
+    uint8 PoweredLanes = 0;
     for (int32 DeckIndex = 0; DeckIndex < 2; ++DeckIndex)
     {
         const FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex);
@@ -201,9 +202,21 @@ void AOrionShipActor::Tick(float DeltaTime)
                 SSWWorldPresentation::ToUnrealAxes(Deck->StartPoint() - Deck->GetCarrier()->GetLocation());
             Component->SetPassageShield(LaunchBayPresentation->FindLaunchShield(Start));
         }
-        for (int32 Slot = 0; Slot < Deck->NumSlots() && !bLaunching; ++Slot)
-            bLaunching = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
+        for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
+        {
+            const bool bLaunchSlot = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
+            bLaunching |= bLaunchSlot;
+            if (const Ship* Fighter = Deck->GetShip(Slot);
+                Fighter && (bLaunchSlot || Fighter->GetThrottle() > 0.05))
+            {
+                const FVector Position = GetActorLocation() + GetPresentationUnitsPerMeter() *
+                    SSWWorldPresentation::ToUnrealAxes(Fighter->GetLocation() - Deck->GetCarrier()->GetLocation());
+                PoweredLanes |= LaunchBayPresentation->GetPoweredDeflector(Position);
+            }
+        }
     }
+    LaunchBayPresentation->UpdateBlastDeflectors(PoweredLanes, DeltaTime);
+    LaunchBayPresentation->RefreshLightScale();
     LaunchBayPresentation->SetLaunchAlert(bLaunching);
     for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)
     {
