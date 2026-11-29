@@ -155,6 +155,31 @@ def fit_bulkhead_part(label, mesh, center, dimensions, yaw, material=None, mirro
     return part
 
 
+def launch_tube_centerlines():
+    path = Path(unreal.Paths.project_content_dir()) / "GameData/Ships/ships.json"
+    catalog = json.loads(path.read_text(encoding="utf-8-sig"))
+    orion = next(ship for ship in catalog if ship["ShipName"] == "Orion")
+    port, starboard = sorted(deck["StartPoint"]["X"] for deck in orion["FlightDeck"] if deck["bLaunchDeck"])
+    return port, starboard
+
+
+def fit_spaceport_transfer_door(label, position, opening, center_y, floor, width, height, yaw):
+    pack = "/Game/AsteroidSpaceport/Meshes/Stations/SM_Spaceport_Door_"
+    meshes = [asset(pack + name) for name in ("Top", "Bot")]
+    bounds = [mesh.get_bounds() for mesh in meshes]
+    low = min(box.origin.z - box.box_extent.z for box in bounds)
+    high = max(box.origin.z + box.box_extent.z for box in bounds)
+    scale_z = height / (high - low)
+    # The pack halves share a pivot and a mating seam. Preserve both when fitting.
+    result = []
+    for index, (mesh, box) in enumerate(zip(meshes, bounds), 1):
+        center_z = floor + (box.origin.z - low) * scale_z
+        result.append(fit_bulkhead_part(f"{label} recovery style transfer door {index}", mesh,
+            position(opening, center_y, center_z),
+            (width + .12, 1.73, 2 * box.box_extent.z * scale_z), yaw))
+    return result
+
+
 def launch_floor_material(along_x, forward_sign, ready_room=False):
     name = "M_OrionReadyRoomSteelPanels" if ready_room else "M_OrionLaunchDeckSteelPanels"
     path = f"{DEST}/{name}"
@@ -856,7 +881,6 @@ def build_bulkhead(level, position, dimensions, along_x, forward_sign, floor, me
     assert fighter_outer + 2 < person_lo < person_hi < 85
     kit = "/Game/ScifiInteriorBundle/SciFiInterior2/Meshes/"
     wall = asset(kit + "SM_Wall_A_4m")
-    heavy = asset("/Game/Models/Orion/Bulkhead/SM_Orion_BayDoor_PositiveX")
     cube = asset("/Engine/BasicShapes/Cube")
     kit_yaw = 90 if along_x else 0
     launch = level == LAUNCH_MAP
@@ -901,28 +925,20 @@ def build_bulkhead(level, position, dimensions, along_x, forward_sign, floor, me
         panels(side, sign, " personnel head", person_lo, person_hi, 2.25, mezzanine_height)
         panels(side, sign, " outboard wall", person_hi, wall_edge, 0, mezzanine_height)
 
-        # Match the recovery bay: two full door leaves with their original
-        # surfaces, flush lower edge, and recessed left/right jamb returns.
-        width = (fighter_outer - fighter_inner) / 2
-        for index in range(2):
-            y = fighter_inner + (index + .5) * width
-            offset = -2.5 if launch else .78
-            z = floor + door_height / 2 + (mezzanine_height if launch else 0)
-            label = f"{side} recovery style transfer door {index + 1}"
-            panel = fit_bulkhead_part(prefix + label, heavy, position(opening + offset, sign*y, z),
-                              (width + .025, 1.73, door_height), kit_yaw, mirror=sign < 0)
-            panel.set_actor_hidden_in_game(launch)
-            if not launch:
-                colliders(label + " collision", opening + offset, sign*y, z,
-                          (1.73, width + .025, door_height))
         if not launch:
-            # The beveled recovery leaves taper inside their bounds. A recessed
-            # opaque face closes the gaps without covering the visible doors.
+            center_y = sign * (fighter_inner + fighter_outer) / 2
+            bay_width = fighter_outer - fighter_inner
+            fit_spaceport_transfer_door(prefix + side, position, opening, center_y,
+                                       floor, bay_width, door_height, kit_yaw)
+            for index in range(2):
+                y = fighter_inner + (index + .5) * bay_width / 2
+                colliders(f"{side} recovery style transfer door {index + 1} collision",
+                          opening, sign*y, floor + door_height / 2,
+                          (1.73, bay_width / 2 + .025, door_height))
+            # Seal the tapered corners from inside the door skin.
             place_mesh(prefix + side + " closed fighter door backing", cube,
-                       position(opening - .30, sign * (fighter_inner + fighter_outer) / 2,
-                                floor + door_height / 2),
-                       dimensions((.28, fighter_outer - fighter_inner + .24, door_height + .10)),
-                       asset("/Game/Models/Orion/Bulkhead/M_Orion_BayDoor_PositiveX"))
+                       position(opening, center_y, floor + door_height / 2),
+                       dimensions((.10, bay_width + .12, door_height)), metal)
         for edge, y in (("inner", fighter_inner - .19), ("outer", fighter_outer + .19)):
             place_mesh(prefix + side + " fighter " + edge + " jamb seal", cube,
                        position(opening, sign*y, floor + door_height / 2),
@@ -1607,10 +1623,15 @@ def main():
         support.set_actor_hidden_in_game(True)
     fixtures, lights = [], []
     guidance = defaultdict(list)
+    port_center, starboard_center = launch_tube_centerlines()
     for piece in data["fittings"]:
         name = piece["name"]
         x, y, z = piece["center"]
-        marker = "Center" in name
+        if name.startswith(("Lane1Center", "Lane4Center")):
+            continue
+        marker = name.startswith(("Lane2Center", "Lane3Center"))
+        if marker:
+            y = port_center if y < 0 else starboard_center
         luminaire = "CeilingLens" in name or "EdgeStrip" in name
         collision = "Booth" in name or "StairGlass" in name
         material = (idle if marker else white if luminaire else glass if "Glass" in name
@@ -1629,7 +1650,7 @@ def main():
             component.set_attenuation_radius(5200)
             component.set_cast_shadows(False)
             lights.append(light)
-    assert len(guidance) == 30 and all(len(markers) == 4 for markers in guidance.values())
+    assert len(guidance) == 30 and all(len(markers) == 2 for markers in guidance.values())
     rows = []
     for _, markers in sorted(guidance.items()):
         row = unreal.RecoveryGuidanceRow()
@@ -1672,7 +1693,7 @@ def main():
     set_launch_lighting(launch_controller, True)
     build_bulkhead(LAUNCH_MAP, position, dimensions, along_x, forward_sign, floor, metal, data["lane_centers"])
     assert levels.save_current_level()
-    unreal.log("ORION_LAUNCH_MAKEOVER_READY 10 independent ribs, 4 lanes by 30 rows, 2 recovery-style shields")
+    unreal.log("ORION_LAUNCH_MAKEOVER_READY 10 independent ribs, 2 tube centerlines by 30 rows, 2 recovery-style shields")
 
 
 main()

@@ -16,7 +16,7 @@ controller, = (actor for actor in scene if isinstance(actor, unreal.RecoveryBayL
 markers = {marker.get_path_name(): i for i, row in enumerate(controller.get_editor_property("guidance_rows"))
            for marker in row.get_editor_property("markers")}
 lenses = {actor.get_path_name() for actor in controller.get_editor_property("fixture_lenses")}
-assert len(markers) == 120
+assert len(markers) == 60
 
 def editor_hidden(actor):
     return actor.get_editor_property("hidden")
@@ -105,7 +105,7 @@ for actor in actors.get_all_level_actors():
 
 assert floor_count == 7412
 assert sum(len(transforms) for key, transforms in groups.items() if key[-1]) == 10
-assert all(len(group) == 4 for key, group in groups.items() if key[2] >= 0)
+assert all(len(group) == 2 for key, group in groups.items() if key[2] >= 0)
 assert any("SM_OrionHullWithoutLaunchInterior" in key[0] for key in groups)
 assert any("/OrionMarsOperations/" in key[0] and "OfficeDesk" in key[0] for key in groups), "furnishings not loaded"
 base_materials = set()
