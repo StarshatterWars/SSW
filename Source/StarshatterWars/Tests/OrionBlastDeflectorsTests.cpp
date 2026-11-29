@@ -32,6 +32,7 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         if (!Material || Material->GetFName() != TEXT("M_OrionBlastDeflector"))
             continue;
         TestEqual(TEXT("Deflector is visual only"), Plate->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+        TestEqual(TEXT("Deflector is 28 metres wide"), Plate->GetRelativeScale3D().Y, 28.0);
         Hinges.Add(Plate->GetAttachParent());
     }
     if (!TestEqual(TEXT("One separate deflector per launch tube"), Hinges.Num(), 2))
@@ -46,7 +47,7 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         Bay->AlignBlastDeflector(Lane, Launch);
         const FVector Hinge = Hinges[Lane]->GetRelativeLocation();
         TestTrue(TEXT("Deflector sits on the tube centerline just aft of the launch point"),
-            FMath::IsNearlyEqual(Hinge.Y, Rail.Y, 0.1) && FMath::IsNearlyEqual(Hinge.X, Rail.X - 800.0, 0.1));
+            FMath::IsNearlyEqual(Hinge.Y, Rail.Y, 0.1) && FMath::IsNearlyEqual(Hinge.X, Rail.X - 1200.0, 0.1));
 
         FVector Eye, LookAt;
         if (TestTrue(TEXT("Launch camera is available"), Bay->GetLaunchPointCamera(Launch, Eye, LookAt)))
@@ -55,6 +56,13 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
             const FVector LocalTarget = Bay->GetComponentTransform().InverseTransformPosition(LookAt);
             TestTrue(TEXT("Camera is fixed just ahead of the launch point looking aft into the tube"),
                 LocalEye.X > Rail.X && LocalTarget.X < Rail.X && FMath::IsNearlyEqual(LocalTarget.Y, Rail.Y, 0.1));
+        }
+        if (TestTrue(TEXT("Down-tube camera is available"), Bay->GetLaunchPointCamera(Launch, Eye, LookAt, 1.0)))
+        {
+            const FVector LocalEye = Bay->GetComponentTransform().InverseTransformPosition(Eye);
+            const FVector LocalTarget = Bay->GetComponentTransform().InverseTransformPosition(LookAt);
+            TestTrue(TEXT("Camera ends behind the launch point looking down the tube"),
+                LocalEye.X < Rail.X && LocalTarget.X > Rail.X && FMath::IsNearlyEqual(LocalTarget.Y, Rail.Y, 0.1));
         }
         const uint8 Powered = 1 << Lane;
         Bay->UpdateBlastDeflectors(Powered, 1.f);

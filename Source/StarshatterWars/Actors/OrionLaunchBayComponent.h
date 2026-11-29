@@ -128,7 +128,7 @@ public:
     void SetTransferDoorOpening(float Opening);
     void RefreshLightScale();
     void AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint);
-    bool GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt) const;
+    bool GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt, double Turn = 0.0) const;
     void UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds);
     AFlightDeckShield* FindLaunchShield(const FVector& LaunchStart);
 

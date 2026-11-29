@@ -135,7 +135,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             Plate->SetGenerateOverlapEvents(false);
             Plate->SetCanEverAffectNavigation(false);
             Plate->SetRelativeLocation(FVector(-300.0, 0.0, -8.0));
-            Plate->SetRelativeScale3D(FVector(6.0, 18.0, .16));
+            Plate->SetRelativeScale3D(FVector(6.0, 28.0, .16));
             Plate->RegisterComponent();
             BlastDeflectors.Add(Hinge);
             BlastDeflectorProgress.Add(0.f);
@@ -217,13 +217,13 @@ void UOrionLaunchBayComponent::AlignBlastDeflector(int32 DeckIndex, const FVecto
         return;
 
     const FVector Rail = GetComponentTransform().InverseTransformPosition(LaunchPoint);
-    const FVector HingePosition(Rail.X - 800.0, Rail.Y, LaunchDeckHeight + 3.0);
+    const FVector HingePosition(Rail.X - 1200.0, Rail.Y, LaunchDeckHeight + 3.0);
     USceneComponent* Hinge = BlastDeflectors[DeckIndex];
     if (!Hinge->GetRelativeLocation().Equals(HingePosition, 0.1))
         Hinge->SetRelativeLocation(HingePosition);
 }
 
-bool UOrionLaunchBayComponent::GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt) const
+bool UOrionLaunchBayComponent::GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt, double Turn) const
 {
     if (!bInstalled)
         return false;
@@ -231,9 +231,14 @@ bool UOrionLaunchBayComponent::GetLaunchPointCamera(const FVector& LaunchPoint, 
     const FTransform& Frame = GetComponentTransform();
     const FVector Rail = Frame.InverseTransformPosition(LaunchPoint);
     // Look aft down the tube so the fighter can drive into frame through the bulkhead.
-    const double Inboard = Rail.Y > 0.0 ? -650.0 : 650.0;
-    Eye = Frame.TransformPosition(FVector(Rail.X + 1400.0, Rail.Y + Inboard, LaunchDeckHeight + 750.0));
-    LookAt = Frame.TransformPosition(FVector(Rail.X - 6200.0, Rail.Y, LaunchDeckHeight + 260.0));
+    const double Inboard = Rail.Y > 0.0 ? -1.0 : 1.0;
+    const double Angle = PI * Turn;
+    const double AftDistance = FMath::Lerp(1400.0, 3200.0, Turn);
+    const double OffsetY = Inboard * (650.0 * (1.0 - Turn) + 1700.0 * FMath::Sin(Angle));
+    Eye = Frame.TransformPosition(FVector(Rail.X + AftDistance * FMath::Cos(Angle),
+        Rail.Y + OffsetY, LaunchDeckHeight + 750.0));
+    LookAt = Frame.TransformPosition(FVector(Rail.X + FMath::Lerp(-6200.0, 2400.0, Turn),
+        Rail.Y, LaunchDeckHeight + 260.0));
     return true;
 }
 

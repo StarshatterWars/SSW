@@ -256,7 +256,7 @@ void AOrionShipActor::Tick(float DeltaTime)
             const bool bLaunchSlot = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
             bLaunching |= bLaunchSlot;
             if (const Ship* Fighter = Deck->GetShip(Slot);
-                Fighter && (bLaunchSlot || Fighter->GetThrottle() > 0.05))
+                Fighter && bLaunchSlot && IsFighterAtLaunchPoint(*Deck, *Fighter))
                 PoweredLanes |= 1 << DeckIndex;
         }
     }
@@ -506,9 +506,24 @@ bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVec
     return true;
 }
 
-bool AOrionShipActor::GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye, FVector& LookAt) const
+bool AOrionShipActor::IsFighterAtLaunchPoint(const FlightDeck& Deck, const Ship& Fighter)
 {
-    return LaunchBayPresentation->GetLaunchPointCamera(ConvertDeckWorldToUE(Deck.StartPoint()), Eye, LookAt);
+    const Ship* Carrier = Deck.GetCarrier();
+    if (!Carrier || Fighter.GetFlightPhase() != EOPSMode::LOCKED)
+        return false;
+
+    Camera RailHeading;
+    RailHeading.Clone(Carrier->GetCam());
+    RailHeading.Yaw(Deck.Azimuth());
+    const FVector Up = RailHeading.vup().GetSafeNormal();
+    const FVector Offset = FVector::VectorPlaneProject(Fighter.GetLocation() - Deck.StartPoint(), Up);
+    return Offset.SizeSquared() <= FMath::Square(0.25) &&
+        FVector::DotProduct(Fighter.GetCam().vpn().GetSafeNormal(), RailHeading.vpn().GetSafeNormal()) >= 0.99995;
+}
+
+bool AOrionShipActor::GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye, FVector& LookAt, double Turn) const
+{
+    return LaunchBayPresentation->GetLaunchPointCamera(ConvertDeckWorldToUE(Deck.StartPoint()), Eye, LookAt, Turn);
 }
 
 bool AOrionShipActor::ResolveReadyRoomSpawn(FTransform& Spawn) const

@@ -72,6 +72,7 @@ struct FMissionCameraRig
     FVector HeldLaunchEyeLocal = FVector::ZeroVector;
     FQuat HeldLaunchRotationLocal = FQuat::Identity;
     bool bHeldDeckPoseValid = false;
+    double OrionLaunchTurnStart = -1.0;
     // Deck release is a presentation hand-off, not an instantaneous camera cut.
     bool bLaunchExitBlendActive = false;
     double LaunchExitBlendElapsed = 0.0;
@@ -266,6 +267,7 @@ struct FMissionCameraRig
             }
             HeldLaunchDeck = Deck;
             HeldLaunchPlayer = Player;
+            OrionLaunchTurnStart = -1.0;
             bLaunchExitBlendActive = false;
             LaunchExitBlendElapsed = 0.0;
         }
@@ -395,7 +397,13 @@ struct FMissionCameraRig
                 const FVector CarrierUp = (UpPoint - Origin).GetSafeNormal();
                 const FQuat CarrierRotation = Aim(ForwardPoint - Origin, CarrierUp, ShipRotation);
                 const FTransform CarrierFrame(CarrierRotation, Origin);
-                if (!bLaunchDeckHold || !bHeldDeckPoseValid)
+                const auto* Orion = Cast<AOrionShipActor>(Carrier->GetNativePresentation());
+                const double Now = FPlatformTime::Seconds();
+                if (Orion && OrionLaunchTurnStart < 0.0 && Orion->IsFighterAtLaunchPoint(*ActiveDeck, *Player))
+                    OrionLaunchTurnStart = Now;
+                const double Turn = OrionLaunchTurnStart < 0.0 ? 0.0 :
+                    FMath::SmoothStep(0.0, 0.85, Now - OrionLaunchTurnStart);
+                if (!bLaunchDeckHold || !bHeldDeckPoseValid || Orion)
                 {
                     const FBox FighterBounds = FocusActor == Visual ? LocalBounds : MissionTargetLocalBounds(Visual);
                     const double FighterRadius = FMath::Max(10.0, FighterBounds.GetExtent().Size() * Pose.GetScale3D().GetAbsMax());
@@ -405,8 +413,7 @@ struct FMissionCameraRig
                     const double Back = FMath::Max(FMath::Abs(FVector::DotProduct(Chase, Forward)), FighterRadius * 3.0);
                     const double Height = FMath::Max(FMath::Abs(FVector::DotProduct(Chase, Up)), FighterRadius * 0.65);
                     FVector LookAt = Target;
-                    const auto* Orion = Cast<AOrionShipActor>(Carrier->GetNativePresentation());
-                    if (!Orion || !Orion->GetLaunchPointCamera(*ActiveDeck, Eye, LookAt))
+                    if (!Orion || !Orion->GetLaunchPointCamera(*ActiveDeck, Eye, LookAt, Turn))
                     {
                         Eye = Target - Forward * Back + Up * Height;
                         if (Orion && !bLaunchDeckHold)

@@ -60,7 +60,8 @@ public:
 
     FVector FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye,
         bool bOverheadTaxi = false) const;
-    bool GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye, FVector& LookAt) const;
+    bool GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye, FVector& LookAt, double Turn = 0.0) const;
+    static bool IsFighterAtLaunchPoint(const FlightDeck& Deck, const Ship& Fighter);
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
     UStaticMeshComponent* GetReadyingRoomWalkDeck() const { return ReadyingRearDeck; }
     bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
