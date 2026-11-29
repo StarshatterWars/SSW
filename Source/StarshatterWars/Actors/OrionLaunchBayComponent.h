@@ -176,6 +176,8 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<USceneComponent>> BlastDeflectors;
 
+    TArray<float> BlastDeflectorProgress;
+
     UPROPERTY(Transient)
     TObjectPtr<const UOrionLaunchBayLayout> ActiveLayout;
 

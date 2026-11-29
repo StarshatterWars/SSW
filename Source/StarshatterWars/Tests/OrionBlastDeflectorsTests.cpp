@@ -45,12 +45,18 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         const FVector Fighter = Bay->GetComponentTransform().TransformPosition(FVector(82061.0, Hinge.Y, Hinge.Z));
         const uint8 Powered = Bay->GetPoweredDeflector(Fighter);
         TestEqual(TEXT("A fighter powers only its own lane"), static_cast<int32>(Powered), 1 << Lane);
-        Bay->UpdateBlastDeflectors(Powered, 2.f);
+        Bay->UpdateBlastDeflectors(Powered, 1.f);
+        TestEqual(TEXT("Powered deflector passes through 30 degrees halfway through deployment"),
+            Hinges[Lane]->GetRelativeRotation().Pitch, -30.0);
+        Bay->UpdateBlastDeflectors(Powered, 1.f);
         for (int32 Index = 0; Index < Hinges.Num(); ++Index)
             TestEqual(TEXT("Powered deflector is 60 degrees, others are flush"),
                 Hinges[Index]->GetRelativeRotation().Pitch, Index == Lane ? -60.0 : 0.0);
     }
-    Bay->UpdateBlastDeflectors(0, 2.f);
+    Bay->UpdateBlastDeflectors(0, 1.f);
+    TestEqual(TEXT("Deflector passes through 30 degrees halfway through retraction"),
+        Hinges.Last()->GetRelativeRotation().Pitch, -30.0);
+    Bay->UpdateBlastDeflectors(0, 1.f);
     for (const auto* Hinge : Hinges)
         TestTrue(TEXT("Deflector returns flush"), Hinge->GetRelativeRotation().IsNearlyZero());
     return true;

@@ -134,6 +134,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             Plate->SetRelativeScale3D(FVector(6.0, 18.0, .16));
             Plate->RegisterComponent();
             BlastDeflectors.Add(Hinge);
+            BlastDeflectorProgress.Add(0.f);
         }
     }
 
@@ -227,11 +228,16 @@ void UOrionLaunchBayComponent::UpdateBlastDeflectors(uint8 PoweredLanes, float D
 {
     for (int32 Index = 0; Index < BlastDeflectors.Num(); ++Index)
     {
-        USceneComponent* Hinge = BlastDeflectors[Index];
-        const float Pitch = Hinge->GetRelativeRotation().Pitch;
-        const float Target = (PoweredLanes & (1 << Index)) ? -60.f : 0.f;
-        if (!FMath::IsNearlyEqual(Pitch, Target))
-            Hinge->SetRelativeRotation(FRotator(FMath::FInterpConstantTo(Pitch, Target, DeltaSeconds, 48.f), 0, 0));
+        constexpr float TravelSeconds = 2.f;
+        const float Target = (PoweredLanes & (1 << Index)) ? 1.f : 0.f;
+        float& Progress = BlastDeflectorProgress[Index];
+        const float Next = FMath::FInterpConstantTo(Progress, Target, DeltaSeconds, 1.f / TravelSeconds);
+        if (Next == Progress)
+            continue;
+
+        Progress = Next;
+        const float Pitch = -60.f * FMath::SmoothStep(0.f, 1.f, Progress);
+        BlastDeflectors[Index]->SetRelativeRotation(FRotator(Pitch, 0, 0));
     }
 }
 
