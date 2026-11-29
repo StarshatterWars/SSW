@@ -1,11 +1,13 @@
 // Model defaults derived from Orion.def.
 #include "OrionShipActor.h"
+#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CarrierInteriorBuilderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
+#include "Sound/SoundCue.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -25,6 +27,14 @@ namespace
 
 AOrionShipActor::AOrionShipActor()
 {
+    static ConstructorHelpers::FObjectFinder<USoundCue> Klaxon(
+        TEXT("/Game/VattalusAssets/Common/SoundEffects/S_Alarm1_Cue.S_Alarm1_Cue"));
+    LaunchBayKlaxonCue = Klaxon.Object;
+    LaunchBayKlaxon = CreateDefaultSubobject<UAudioComponent>(TEXT("LaunchBayKlaxon"));
+    LaunchBayKlaxon->SetupAttachment(HullMesh);
+    LaunchBayKlaxon->SetRelativeLocation(FVector(0.0, BulkheadWallY + 55.0, BulkheadThresholdZ + 8.0));
+    LaunchBayKlaxon->SetAutoActivate(false);
+
     static ConstructorHelpers::FObjectFinder<UStaticMesh> OriginalHull(TEXT("/Game/Models/Orion/orion.orion"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CutHull(
         TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_Hull_DoorCut.SM_Orion_Hull_DoorCut"));
@@ -164,6 +174,19 @@ FVector AOrionShipActor::FitLaunchCameraToReadyingRoom(const FVector& Target, co
         FMath::Min(23.0, LocalTarget.Z + 15.0));
     const double DeckBlend = FMath::SmoothStep(BulkheadWallY, BulkheadWallY + 38.0, LocalTarget.Y);
     return FMath::Lerp(Frame.TransformPosition(RoomEye), ChaseEye, DeckBlend);
+}
+
+void AOrionShipActor::PlayLaunchBayKlaxon()
+{
+    if (!LaunchBayKlaxonCue || GetNetMode() == NM_DedicatedServer || LaunchBayKlaxon->IsPlaying())
+        return;
+
+    const float Units = static_cast<float>(GetPresentationUnitsPerMeter());
+    LaunchBayKlaxon->bOverrideAttenuation = true;
+    LaunchBayKlaxon->AttenuationOverrides.AttenuationShapeExtents = FVector(45.0f * Units, 0.0f, 0.0f);
+    LaunchBayKlaxon->AttenuationOverrides.FalloffDistance = 145.0f * Units;
+    LaunchBayKlaxon->SetSound(LaunchBayKlaxonCue);
+    LaunchBayKlaxon->Play();
 }
 
 bool AOrionShipActor::UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint)

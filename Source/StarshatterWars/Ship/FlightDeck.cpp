@@ -501,7 +501,14 @@ FlightDeck::ExecFrame(double Seconds)
 					Slot->time = cycle_time;
 
 					if (SlotShip)
+					{
 						SlotShip->SetFlightPhase(EOPSMode::LOCKED);
+                        if (IsLaunchDeck() && !carrier->IsGroundUnit())
+                        {
+                            if (auto* OrionCarrier = Cast<AOrionShipActor>(carrier->GetNativePresentation()))
+                                OrionCarrier->PlayLaunchBayKlaxon();
+                        }
+					}
 
 					num_catsounds = 0;
 					bAdvanceQueue = true;

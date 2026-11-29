@@ -5,6 +5,8 @@
 #include "OrionShipActor.generated.h"
 
 class UCarrierInteriorBuilderComponent;
+class UAudioComponent;
+class USoundCue;
 class UStaticMesh;
 class UStaticMeshComponent;
 
@@ -31,6 +33,7 @@ public:
 
     FVector FitLaunchCameraToReadyingRoom(const FVector& Target, const FVector& ChaseEye) const;
     bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
+    void PlayLaunchBayKlaxon();
 
 protected:
     virtual void BeginPlay() override;
@@ -40,6 +43,12 @@ protected:
 private:
     void ConfigureBulkhead();
     void CreateReadyingRoom();
+
+    UPROPERTY(VisibleAnywhere, Category="Carrier|Launch")
+    TObjectPtr<UAudioComponent> LaunchBayKlaxon;
+
+    UPROPERTY(EditAnywhere, Category="Carrier|Launch")
+    TObjectPtr<USoundCue> LaunchBayKlaxonCue;
 
     UPROPERTY(VisibleAnywhere, Category="Carrier|Bulkhead")
     TObjectPtr<UStaticMeshComponent> PositiveBulkheadDoor;
