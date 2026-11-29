@@ -1132,34 +1132,75 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     screen = asset("/Game/ThirdPerson/OrionRecoveryGuidance/M_RecoveryGuidancePulse")
     yaw = (0 if forward_sign > 0 else 180) if along_x else (90 if forward_sign > 0 else -90)
 
+    exposure = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector())
+    exposure.set_actor_label(prefix + " walkthrough exposure")
+    exposure.set_editor_property("unbound", True)
+    exposure.set_editor_property("priority", 50.0)
+    settings = exposure.get_editor_property("settings")
+    settings.set_editor_property("override_auto_exposure_bias", True)
+    settings.set_editor_property("auto_exposure_bias", -1.35)
+    settings.set_editor_property("override_bloom_intensity", True)
+    settings.set_editor_property("bloom_intensity", .21)
+    exposure.set_editor_property("settings", settings)
+
     def box(name, x, y, z, size, material=metal, collision=False):
         return place_mesh(prefix + name, cube, position(x, y, floor+z),
                           dimensions(size), material, collision=collision)
 
-    floor_name = DEST + "/M_OrionReadyRoomWalkthroughFloor"
-    if assets.does_asset_exist(floor_name):
-        ready_floor = asset(floor_name)
-    else:
-        standard_floor = launch_floor_material(along_x, forward_sign, ready_room=True)
-        ready_floor = assets.duplicate_asset(standard_floor.get_path_name(), floor_name)
-        assert ready_floor
+    floor_name = "M_OrionMezzanineSlate"
+    floor_path = DEST + "/" + floor_name
+    ready_floor = assets.load_asset(floor_path) if assets.does_asset_exist(floor_path) else None
     edit = unreal.MaterialEditingLibrary
-    sample = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_NORMAL)
-    interp = next(node for node in edit.get_inputs_for_material_expression(ready_floor, sample)
-                  if isinstance(node, unreal.MaterialExpressionVertexInterpolator))
-    mapping = next(node for node in edit.get_inputs_for_material_expression(ready_floor, interp)
-                   if isinstance(node, unreal.MaterialExpressionCustom))
-    mapping.set_editor_property("code", mapping.get_editor_property("code").replace("/ 400.0", "/ 180.0"))
-    tint = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_BASE_COLOR)
-    base_color = next(node for node in edit.get_inputs_for_material_expression(ready_floor, tint)
-                      if isinstance(node, unreal.MaterialExpressionTextureSample))
-    roughness = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_ROUGHNESS)
-    floor_textures = "/Game/ScifiInteriorBundle/ScifiInteriorPack/Textures/T_Floor_D_"
-    for node, suffix in ((base_color, "BaseColor"), (sample, "Normal"), (roughness, "Roughness")):
-        node.set_editor_property("texture", asset(floor_textures + suffix))
-    tint.set_editor_property("const_b", .62)
-    metallic = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_METALLIC)
-    metallic.set_editor_property("r", .18)
+    if not ready_floor:
+        ready_floor = tools.create_asset(floor_name, DEST, unreal.Material, unreal.MaterialFactoryNew())
+        assert ready_floor
+
+        def expression(cls):
+            return edit.create_material_expression(ready_floor, cls)
+
+        world_position = expression(unreal.MaterialExpressionWorldPosition)
+        uv = expression(unreal.MaterialExpressionCustom)
+        uv.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT2)
+        world_input = unreal.CustomInput()
+        world_input.set_editor_property("input_name", "Position")
+        uv.set_editor_property("inputs", [world_input])
+        uv.set_editor_property("code", "return Position.xy / float2(180.0, 120.0);")
+        assert edit.connect_material_expressions(world_position, "XYZ", uv, "Position")
+
+        color = expression(unreal.MaterialExpressionCustom)
+        color.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+        tile = unreal.CustomInput()
+        tile.set_editor_property("input_name", "TileUV")
+        color.set_editor_property("inputs", [tile])
+        assert edit.connect_material_expressions(uv, "", color, "TileUV")
+        assert edit.connect_material_property(color, "", unreal.MaterialProperty.MP_BASE_COLOR)
+
+        normal_map = expression(unreal.MaterialExpressionTextureSample)
+        normal_map.set_editor_property("texture", asset(
+            "/Game/OrionMarsOperations/Textures/FloorTextures/T_SciFiFloorSquare_B_2k_N"))
+        normal_map.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+        assert edit.connect_material_expressions(uv, "", normal_map, "UVs")
+        flat = expression(unreal.MaterialExpressionConstant3Vector)
+        flat.set_editor_property("constant", unreal.LinearColor(0, 0, 1, 1))
+        normal = expression(unreal.MaterialExpressionLinearInterpolate)
+        normal.set_editor_property("const_alpha", .12)
+        assert edit.connect_material_expressions(flat, "", normal, "A")
+        assert edit.connect_material_expressions(normal_map, "RGB", normal, "B")
+        assert edit.connect_material_property(normal, "", unreal.MaterialProperty.MP_NORMAL)
+    else:
+        color = edit.get_material_property_input_node(ready_floor, unreal.MaterialProperty.MP_BASE_COLOR)
+    color.set_editor_property("code",
+        "float2 p=frac(TileUV); float2 d=min(p,1-p); "
+        "float face=smoothstep(0.004,0.013,min(d.x,d.y)); "
+        "return lerp(float3(.020,.023,.028),float3(.055,.062,.071),face);")
+    for value, pin in ((.10, unreal.MaterialProperty.MP_METALLIC),
+                       (.84, unreal.MaterialProperty.MP_ROUGHNESS),
+                       (.20, unreal.MaterialProperty.MP_SPECULAR)):
+        constant = edit.get_material_property_input_node(ready_floor, pin)
+        if not constant:
+            constant = edit.create_material_expression(ready_floor, unreal.MaterialExpressionConstant)
+            assert edit.connect_material_property(constant, "", pin)
+        constant.set_editor_property("r", value)
     edit.recompile_material(ready_floor)
     assert assets.save_loaded_asset(ready_floor)
     for actor in actors.get_all_level_actors():
@@ -1218,13 +1259,13 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     for x in (675, 692, 708):
         for y in (-75, -38, 0, 38, 75):
             box("overhead work strip", x, y, 22.33, (4.2, .36, .08), lens)
-            room_light("overhead work lighting", x, y, 21.7, 9500, 3200)
+            room_light("overhead work lighting", x, y, 21.7, 6500, 3200)
     for y in (-98, 97.5):
         for x in (673, 682, 691):
             box("workshop task fixture", x, y, 3.85, (1.8, .26, .08), lens)
             room_light("workshop task lighting", x, y, 3.65, 460, 620)
     for y in (-82, -60, -33, 0, 33, 60, 81, 95):
-        room_light("mezzanine and lift task lighting", 706.5, y, 21.75, 420, 730)
+        room_light("mezzanine and lift task lighting", 706.5, y, 21.75, 210, 730)
 
     # Continue the original bay-facing glass with a second glazed wall on the
     # ready-room side. Leave three access gaps for the lift and stairs.
@@ -1310,6 +1351,34 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         fit_bulkhead_part(prefix + " pilot cubicle tablet", tablet, position(709, y, floor+18.99),
                           (.33, .25, .08), yaw)
 
+    # Keep the rear glazing aisle continuous from stair to stair. Furnish the
+    # forward half of the mezzanine, out of the console and lift approaches.
+    lounge_table = asset(kit + "SM_LowTable")
+    sofa = asset(kit + "SM_SofaV4")
+    lamp_mesh = asset(kit + "SM_ReadingLamp")
+
+    def mezz_prop(label, mesh, x, y, width, depth, height, orientation, base=0.0):
+        prop = fit_bulkhead_part(prefix + label, mesh,
+                                 position(x, y, floor+18+base+height/2),
+                                 (width, depth, height), orientation)
+        if base == 0.0:
+            enable_interior_collision(prop)
+        return prop
+
+    for side, direction in (("Port", -1), ("Starboard", 1)):
+        for index, offset in enumerate((26, 55, 77), 1):
+            y = direction*offset
+            label = f"{side} mezzanine lounge {index}"
+            mezz_prop(label + " table", lounge_table, 710, y, 1.45, .80, .48, yaw)
+            mezz_prop(label + " sofa", sofa, 712.0, y, 2.25, .95, .90, yaw+180)
+            for shift in (-1.1, 1.1):
+                mezz_prop(label + " chair", chair, 708.55, y+shift, .61, .61, .93, yaw)
+            mezz_prop(label + " tablet", tablet, 710, y, .29, .21, .065, yaw+180, .48)
+            mezz_prop(label + " lamp", lamp_mesh, 709.95, y+.45, .25, .24, .38, yaw, .48)
+        for offset in (35, 84):
+            mezz_prop(side + " mezzanine storage", shelf, 713.25, direction*offset,
+                      1.55, .46, 1.8, yaw+180)
+
     screen_type = unreal.OrionReadyRoomScreen
     for label, y, action in (("Loadout", -11, screen_type.LOADOUT),
                              ("Orion Agents", -6.6, screen_type.AGENTS),
@@ -1351,7 +1420,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         place_sign(label + " label", label.upper() + ("  [E]" if action is not None else ""),
              713.90, y, 20.67, 20, yaw+180)
         box(label + " overhead light", 712.70, y, 21.65, (1.5, .55, .07), lens)
-        room_light(label + " console task lighting", 712.70, y, 21.47, 360, 550)
+        room_light(label + " console task lighting", 712.70, y, 21.47, 185, 550)
 
     # Split the center deck web around the lower station, so the character
     # lands on the moving platform instead of the original coplanar floor.
