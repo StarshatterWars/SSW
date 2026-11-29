@@ -28,12 +28,12 @@
       "description": "Review every game screen and bring colors, dropdowns, buttons, tables, sliders, icons, tooltips and interaction states into the shared interface style. Verify layouts and readability in the packaged game."
     },
     {
-      "title": "Alpha 6 · Scale normalization",
+      "title": "Alpha Phase 6 · Scale normalization",
       "status": "CURRENT · IN DEVELOPMENT",
       "description": "Migrate ships, scene objects and world-space effects to 100× Unreal scale while preserving simulation units and on-screen framing. Audit celestial scaling separately. Verify cameras, attachments, collision, landing bays, and Quantum and Farcaster on integrated graphics."
     },
     {
-      "title": "Alpha 6 · Arena multiplayer",
+      "title": "Alpha Phase 6 · Arena multiplayer",
       "status": "PLANNED · AFTER SCALE NORMALIZATION",
       "description": "StarServer matches, sessions, player ownership, movement and combat replication, reconnects, cleanup and matching results. Kept separate from the persistent FractalVerse server."
     },

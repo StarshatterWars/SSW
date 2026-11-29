@@ -29,6 +29,7 @@ public:
     void ReportExternalTraffic(TFunctionRef<void(FGuid,bool,bool,EGalaxyTrafficPhase)>);
     int32 GetFacilityCount()const{return Facilities.Num();}
     int32 GetBackgroundMineCount()const{return Mines.Num();}
+    TConstArrayView<FNativeBackgroundMine> GetBackgroundMines() const { return Mines; }
     int32 GetCoveredSectorCount()const{return Sectors.Num();}
     int32 GetRealizedShipCount()const{return LiveShips.Num();}
     // Admission and persistence execute on the game thread. Only value commands reach the worker.
@@ -74,7 +75,7 @@ private:
     UFUNCTION() void ProfileLoaded(bool bSuccess);
     void PumpEconomyRequests();
     bool EnqueueEconomyRequest(FQueuedEconomyRequest&&,FText&);
-    struct FBackgroundMine { FName Id,System,Region,Item;double Reserve=0,Rate=0,Capacity=0; };
+    using FBackgroundMine = FNativeBackgroundMine;
     void TickEconomy(FEconomyState&,double Seconds,int64 Now);
     void DetachLive();
     void GroundBuildingRetired(const Ship&,const SimRegion&);

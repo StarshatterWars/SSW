@@ -131,9 +131,9 @@ internal static class Program
         Check(rejectedArgument,"Injected Unreal options rejected");
         using(var release=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"release-info.json"))))
         {
-            Check(ReleasePresentation.Stage=="Alpha 5","Launcher shows Alpha 5");
+            Check(ReleasePresentation.Stage=="Alpha Phase 6","Launcher shows Alpha Phase 6");
             Check(ReleasePresentation.Warning==release.RootElement.GetProperty("warning").GetString(),"Launcher warning matches canonical game warning");
-            Check(ReleasePresentation.Version("20261120-testZ")=="Alpha 5 | Build 20261120-testZ","Launcher game version uses the same format as the main menu");
+            Check(ReleasePresentation.Version("20261120-testZ")=="Alpha Phase 6 | Build 20261120-testZ","Launcher game version uses the same format as the main menu");
         }
         Check(StoreNavigation.Website(null) is null,"Store is inactive until configured");
         Check(StoreNavigation.Website("https://store.example.com/ssw")?.Host=="store.example.com","Configured HTTPS store is accepted");
@@ -183,8 +183,12 @@ internal static class Program
         Check(((FrameworkElement)launcher.FindName("RoadmapPanel")).Visibility==Visibility.Visible,"Roadmap opens its dedicated panel");
         Check(((FrameworkElement)launcher.FindName("StorePanel")).Visibility==Visibility.Collapsed && ((FrameworkElement)launcher.FindName("NewsPanel")).Visibility==Visibility.Collapsed,"Roadmap does not overlap news or store");
         var cards=(System.Windows.Controls.StackPanel)launcher.FindName("RoadmapItems");
-        Check(cards.Children.Count==7,"Bundled roadmap loads offline with all planned phases");
         var roadmapJson=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"roadmap.json"));
+        using var roadmapDocument=System.Text.Json.JsonDocument.Parse(roadmapJson);
+        var roadmapPhases=roadmapDocument.RootElement.GetProperty("phases");
+        Check(roadmapPhases.GetArrayLength()>0 && cards.Children.Count==roadmapPhases.GetArrayLength(),
+            "Bundled roadmap loads offline with all planned phases");
+        Check(roadmapJson.Contains("Alpha Phase 6 · Scale normalization"),"Roadmap uses the current milestone name");
         Check(roadmapJson.Contains("Player-owned stations") && roadmapJson.Contains("Player corporations"),"Ownership and corporations appear in roadmap");
         Check(roadmapJson.Contains("AFTER FULL-SCALE RESIZE"),"Walkable hangars explicitly follow resizing");
         page.Measure(new Size(1000,720));page.Arrange(new Rect(0,0,1000,720));page.UpdateLayout();

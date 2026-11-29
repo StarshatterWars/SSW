@@ -15,7 +15,7 @@
 #include "BlueprintsDlg.h"
 #include "CargoManifestDlg.h"
 #include "IndustryJobsPanel.h"
-#include "MiningDronesDlg.h"
+#include "GalaxyTrafficSubsystem.h"
 #include "Widgets/SNullWidget.h"
 #include "ShipSystemIcon.h"
 #include "ReprocessingAI.h"
@@ -46,6 +46,72 @@
 
 namespace
 {
+TSharedRef<SWidget> MakeNpcMiningPanel(UGameInstance* Instance)
+{
+    auto Rows = SNew(SScrollBox);
+    auto Summary = SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12));
+    const auto Refresh = [Rows, Summary, Game = TWeakObjectPtr<UGameInstance>(Instance)]()
+    {
+        Rows->ClearChildren();
+        const auto* Traffic = Game.IsValid() ? Game->GetSubsystem<UGalaxyTrafficSubsystem>() : nullptr;
+        const auto* Cargo = Game.IsValid() ? Game->GetSubsystem<UCargoCatalogSubsystem>() : nullptr;
+        const auto* Simulation = Sim::GetSim();
+        if (!Traffic || !Simulation || Traffic->GetBackgroundMines().IsEmpty())
+        {
+            Summary->SetText(INVTEXT("WAITING FOR NPC MINING DATA"));
+            return;
+        }
+        const auto& Economy = Simulation->ReadEconomy();
+        Summary->SetText(FText::Format(INVTEXT("{0} NPC MINING OPERATIONS"),
+            FText::AsNumber(Traffic->GetBackgroundMines().Num())));
+        for (const auto& Mine : Traffic->GetBackgroundMines())
+        {
+            const auto* Definition = Cargo ? Cargo->FindCargoByKey(Mine.Item) : nullptr;
+            const FText Ore = Definition && !Definition->DisplayName.IsEmpty()
+                ? FText::FromString(Definition->DisplayName) : FText::FromName(Mine.Item);
+            const double* Remaining = Economy.BackgroundOreRemaining.Find(Mine.Id);
+            const FName Hold = FEconomyRuntime::Warehouse(Mine.System.ToString(), Mine.Region.ToString(), TEXT("Ore"));
+            const auto* Output = Economy.Inventories.Find(Hold);
+            FText State = INVTEXT("AWAITING SNAPSHOT");
+            if (Remaining && Output)
+            {
+                if (!Output->bOperational)
+                    State = INVTEXT("OFFLINE");
+                else if (*Remaining <= UE_SMALL_NUMBER)
+                    State = INVTEXT("DEPLETED");
+                else if (FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
+                    State = INVTEXT("OUTPUT FULL");
+                else
+                    State = INVTEXT("SCHEDULED");
+            }
+            Rows->AddSlot().Padding(0,5)
+                [SNew(SHorizontalBox)
+                    + SHorizontalBox::Slot().FillWidth(2)
+                    [SNew(STextBlock).Text(FText::Format(INVTEXT("{0} / {1}"),
+                        FText::FromName(Mine.System), FText::FromName(Mine.Region))).Font(MissionUIStyle::GetRowFont(12))]
+                    + SHorizontalBox::Slot().FillWidth(1)
+                    [SNew(STextBlock).Text(Ore).Font(MissionUIStyle::GetRowFont(12))]
+                    + SHorizontalBox::Slot().FillWidth(2)
+                    [SNew(STextBlock).Text(Remaining ? FText::Format(INVTEXT("{0} T EXTRACTED / {1} T REMAINING"),
+                        FText::AsNumber(FMath::Max(0.0, Mine.Reserve - *Remaining)), FText::AsNumber(*Remaining))
+                        : INVTEXT("—")).Font(MissionUIStyle::GetRowFont(12))]
+                    + SHorizontalBox::Slot().FillWidth(1)
+                    [SNew(STextBlock).Text(State).Font(MissionUIStyle::GetRowFont(12))]];
+        }
+    };
+    auto Panel = SNew(SChangeDrivenPanel).Domains(ESimDataDomain::Inventory | ESimDataDomain::Other)
+        .OnChanged(FSimpleDelegate::CreateLambda(Refresh))
+        [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
+            [SNew(STextBlock).Text(INVTEXT("NPC MINING ACTIVITY")).Font(MissionUIStyle::GetHeaderFont(14))]
+            + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)[Summary]
+            + SVerticalBox::Slot().FillHeight(1)[Rows])];
+    if (auto* Service = Instance ? Instance->GetSubsystem<UEconomyServiceSubsystem>() : nullptr)
+        Service->OnStatusChanged.AddSP(Panel, &SChangeDrivenPanel::InvalidateData);
+    Refresh();
+    return Panel;
+}
+
 class SWarehousePanel final : public SCompoundWidget
 {
 public:
@@ -127,12 +193,19 @@ private:
             Status->SetText(INVTEXT("NO WAREHOUSE DATA AVAILABLE"));
             return;
         }
-        Status->SetText(FText::Format(INVTEXT("{0}   |   {1} / {2} T USED"),
+        const double Used = FEconomyLedger::Used(*Inventory);
+        const double Capacity = Inventory->CapacityTonnes;
+        const FText Fill = Capacity > 0.0 ? FText::AsPercent(Used / Capacity) : INVTEXT("—");
+        Status->SetText(FText::Format(INVTEXT("{0}   |   {1} / {2} T USED ({3})"),
             Inventory->bOperational ? INVTEXT("OPERATIONAL") : INVTEXT("OFFLINE"),
-            FText::AsNumber(FEconomyLedger::Used(*Inventory)), FText::AsNumber(Inventory->CapacityTonnes)));
-        TMap<FName, double> Totals;
+            FText::AsNumber(Used), FText::AsNumber(Capacity), Fill));
+        TMap<FName, FVector2D> Totals;
         for (const auto& Item : Inventory->Items)
-            Totals.FindOrAdd(Item.Type) += Item.Quantity;
+        {
+            auto& StockTotals = Totals.FindOrAdd(Item.Type, FVector2D::ZeroVector);
+            StockTotals.X += Item.Quantity;
+            StockTotals.Y += Item.Quantity * Item.UnitTonnes;
+        }
         Totals.KeySort(FNameLexicalLess());
         const auto* Catalog = Instance.IsValid() ? Instance->GetSubsystem<UCargoCatalogSubsystem>() : nullptr;
         for (const auto& Item : Totals)
@@ -147,8 +220,8 @@ private:
                 [SNew(STextBlock).Text(Name).Font(MissionUIStyle::GetRowFont(12))]
                 + SHorizontalBox::Slot().AutoWidth()
                 [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12))
-                    .Text(FText::Format(INVTEXT("{0} AVAILABLE / {1} ON HAND"),
-                        FText::AsNumber(Available), FText::AsNumber(Item.Value)))]];
+                    .Text(FText::Format(INVTEXT("{0} AVAILABLE / {1} ON HAND / {2} T STORED"),
+                        FText::AsNumber(Available), FText::AsNumber(Item.Value.X), FText::AsNumber(Item.Value.Y)))]];
         }
         if (Totals.IsEmpty())
             Stock->AddSlot()[SNew(STextBlock).Text(INVTEXT("EMPTY"))];
@@ -844,12 +917,8 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
     Screens->AddSlot()[MakeNpcFreightPanel(GetGameInstance())];
     CargoBrowser = CreateWidget<UCargoManifestDlg>(GetOwningPlayer());
     Screens->AddSlot()[CargoBrowser ? CargoBrowser->TakeWidget() : SNullWidget::NullWidget];
-    const auto MiningArea = SNew(SBox);
-    Screens->AddSlot()
-    [SNew(SHorizontalBox)
-        + SHorizontalBox::Slot().FillWidth(1.05f).Padding(0,0,8,0)[MiningArea]
-        + SHorizontalBox::Slot().FillWidth(1)
-        [SNew(SWarehousePanel).Instance(GetGameInstance())]];
+    Screens->AddSlot()[MakeNpcMiningPanel(GetGameInstance())];
+    Screens->AddSlot()[SNew(SWarehousePanel).Instance(GetGameInstance())];
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(SHorizontalBox)
@@ -871,18 +940,15 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
             [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transport — Read-only NPC transport across all systems")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(4);return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Transport)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Mining drone control and warehouse stock")))
-                .OnClicked(FOnClicked::CreateWeakLambda(this, [this, MiningArea, Weak=TWeakPtr<SWidgetSwitcher>(Screens)]()
-                {
-                    if (!MiningBrowser)
-                        MiningBrowser = CreateWidget<UMiningDronesDlg>(GetOwningPlayer());
-                    if (MiningBrowser)
-                        MiningArea->SetContent(MiningBrowser->TakeWidget());
-                    if (auto View = Weak.Pin())
-                        View->SetActiveWidgetIndex(6);
-                    return FReply::Handled();
-                }))
-                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Mineral)]]]
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("NPC Mining — Regional crews and ore reserves")))
+                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]()
+                { if (auto View = Weak.Pin()) View->SetActiveWidgetIndex(6); return FReply::Handled(); })
+                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Mineral)]]
+            + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Warehouses — Stored cargo and capacity")))
+                .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]()
+                { if (auto View = Weak.Pin()) View->SetActiveWidgetIndex(7); return FReply::Handled(); })
+                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Building)]]]
         + SVerticalBox::Slot().FillHeight(1)[Screens];
 }
 
