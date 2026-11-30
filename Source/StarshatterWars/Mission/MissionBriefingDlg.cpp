@@ -2202,7 +2202,13 @@ void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRe
     constexpr double Width = 1140;
     constexpr double Height = 850;
     auto Window = SNew(SFlightPanelWindow).Title(FText::FromString(Caption)).OnClose(Close)[Content];
-    if (bWide)
+    if (bTerminalFrame)
+        Panel = SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+            [SNew(SBox).WidthOverride(AOrionReadyRoomTerminal::DisplayWidth)
+                .HeightOverride(AOrionReadyRoomTerminal::DisplayHeight)
+                .Clipping(EWidgetClipping::ClipToBounds)
+                [AOrionReadyRoomTerminal::FrameDisplay(Window)]];
+    else if (bWide)
         Panel = SNew(SBox).Clipping(EWidgetClipping::ClipToBounds)[Window];
     else
         Panel = SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
@@ -2220,7 +2226,14 @@ void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRe
                     ? FVector2D(FMath::Clamp(View.X - 90.0, 0.0, 1760.0), FMath::Min(Height, View.Y * .70))
                     : FVector2D(Width, Height) * Scale;
                 if (bTerminalFrame)
-                    return FMargin((View.X - Size.X) * .5, (View.Y - Size.Y) * .5, Size.X, Size.Y);
+                {
+                    const FVector2D NativeSize(AOrionReadyRoomTerminal::DisplayWidth, AOrionReadyRoomTerminal::DisplayHeight);
+                    const double Fit = FMath::Clamp(FMath::Min(
+                        (View.X - 90.0) / NativeSize.X, View.Y * .85 / NativeSize.Y), 0.0, 1.0);
+                    const FVector2D TerminalSize = NativeSize * Fit;
+                    return FMargin((View.X - TerminalSize.X) * .5, (View.Y - TerminalSize.Y) * .5,
+                        TerminalSize.X, TerminalSize.Y);
+                }
                 return FMargin(FMath::Clamp(Position->X, 0.0, View.X - Size.X),
                     FMath::Clamp(Position->Y, 0.0, View.Y - Size.Y), Size.X, Size.Y);
             }))[Panel.ToSharedRef()];
@@ -4997,11 +5010,12 @@ void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
     const TCHAR* NavigationTitle = RegionView.IsSet()
         ? (RegionView.GetValue() ? TEXT("Sector Map") : TEXT("System Map"))
         : TEXT("Navigation");
-    AddFloatingPanel(NavigationPopup, NavigationPanelWidget->TakeWidget(), NavigationTitle, 2,
+    const TSharedRef<SWidget> NavigationContent = RegionView.IsSet() && bOpeningOrionTerminal
+        ? NavigationPanelWidget->MakeWallDisplay() : NavigationPanelWidget->TakeWidget();
+    AddFloatingPanel(NavigationPopup, NavigationContent, NavigationTitle, 2,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseNavigationPopup), RegionView.IsSet());
 }
 
-bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen)
 bool UMissionBriefingDlg::HandleOrionWalkthroughEscape(APlayerController& Player)
 {
     if (&Player != GetOwningPlayer() || !OrionReadyingPawn.IsValid() || Player.GetPawn() != OrionReadyingPawn.Get())
@@ -5010,6 +5024,7 @@ bool UMissionBriefingDlg::HandleOrionWalkthroughEscape(APlayerController& Player
     return true;
 }
 
+bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen)
 {
     Sim* Simulation = Sim::GetSim();
     const Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;

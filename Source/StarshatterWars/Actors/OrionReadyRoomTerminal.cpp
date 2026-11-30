@@ -48,7 +48,7 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetRelativeLocation(FVector(37.5, 0, 0));
     Display->SetRelativeRotation(FRotator(0, 180, 0));
     Display->SetRelativeScale3D(FVector(.2125));
-    Display->SetDrawSize(FVector2D(1440, 768));
+    Display->SetDrawSize(FVector2D(DisplayWidth, DisplayHeight));
     Display->SetTwoSided(true);
     Display->SetBlendMode(EWidgetBlendMode::Opaque);
     // World-space screens are tone-mapped with the dim mezzanine camera.
@@ -68,6 +68,13 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     FrameTitle->SetTextRenderColor(FColor(150, 220, 235));
     FrameTitle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     FrameTitle->SetCastShadow(false);
+}
+
+TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameDisplay(TSharedRef<SWidget> Content)
+{
+    static const FSlateRoundedBoxBrush Frame(FLinearColor(.018f, .034f, .048f),
+        8.f, FLinearColor(.16f, .48f, .58f), 2.f);
+    return SNew(SBorder).BorderImage(&Frame).Padding(22.f)[Content];
 }
 
 void AOrionReadyRoomTerminal::BeginPlay()
@@ -162,18 +169,13 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             if (LiveMap)
             {
                 LiveMap->SetTerminalView(Screen == EOrionReadyRoomScreen::Region);
-                static const FSlateRoundedBoxBrush Frame(FLinearColor(.015f, .05f, .07f, .20f),
-                    6.f, FLinearColor(.12f, .56f, .68f), 3.f);
-                Display->SetBlendMode(EWidgetBlendMode::Transparent);
-                Display->SetSlateWidget(
-                    SNew(SBorder).BorderImage(&Frame).Padding(22.f).Visibility(EVisibility::HitTestInvisible)
-                    [
+                Display->SetSlateWidget(FrameDisplay(
                         SNew(SVerticalBox)
                         + SVerticalBox::Slot().AutoHeight().Padding(4.f, 2.f, 4.f, 8.f)
                         [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 38))
                             .ColorAndOpacity(FLinearColor(.78f, .9f, 1.f))]
                         + SVerticalBox::Slot().FillHeight(1.f)[LiveMap->MakeWallDisplay()]
-                    ]);
+                    ));
             }
         }
         if (LiveMap)
@@ -187,8 +189,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
 
     if (!DisplayData.IsValid())
     {
-        Display->SetSlateWidget(SNew(SBorder).Visibility(EVisibility::HitTestInvisible).Padding(42).BorderBackgroundColor(FLinearColor(.015f, .06f, .09f))
-            [
+        Display->SetSlateWidget(FrameDisplay(
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().FillHeight(1)
                 [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 56))
@@ -197,7 +198,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
                 [SNew(STextBlock).Text(INVTEXT("E  OPEN PANEL"))
                     .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 38))
                     .ColorAndOpacity(FLinearColor(.5f, .8f, .94f))]
-            ]);
+            ));
     }
 
     const FText NewData = FText::FromString(Data.IsEmpty() ? TEXT("Awaiting live data") : Data);

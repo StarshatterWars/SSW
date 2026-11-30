@@ -32,6 +32,9 @@ class STARSHATTERWARS_API AOrionReadyRoomTerminal : public AActor
 
 public:
     AOrionReadyRoomTerminal();
+    static constexpr double DisplayWidth = 1440.0;
+    static constexpr double DisplayHeight = 768.0;
+    static TSharedRef<SWidget> FrameDisplay(TSharedRef<SWidget> Content);
     bool Activate(APlayerController& Player);
     void UpdateLiveDisplay(Ship* Pilot);
     bool IsInRange(const APawn& Pawn) const;
