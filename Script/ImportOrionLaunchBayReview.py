@@ -1148,11 +1148,11 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
         base_box("plain outboard bulkhead", 690.5, side*102.2, 11.25,
                  (50, .40, 22.5), collision=True)
         for x in (668, 674, 680, 686, 692):
-            box("aft walkway glass", x, side*2.5, 1.2, (6, .10, 2.4), glass, True)
-            box("aft walkway mullion", x-3, side*2.5, 1.2, (.14, .16, 2.4))
-        box("aft walkway top rail", 680, side*2.5, 2.4, (30, .20, .14))
+            box("aft walkway glass", x, side*2.5, 2.25, (6, .10, 4.5), glass, True)
+            box("aft walkway mullion", x-3, side*2.5, 2.25, (.14, .16, 4.5))
+        box("aft walkway top rail", 680, side*2.5, 4.42, (30, .20, .14))
         box("aft walkway bridge spur", 698.5, side*3.5, -.20, (7, 3.5, .40), collision=True)
-        box("aft walkway bridge guard", 698.5, side*5.26, .65, (7, .10, 1.3), glass, True)
+        box("aft walkway bridge guard", 698.5, side*5.26, 2.25, (7, .10, 4.5), glass, True)
     box("aft walkway approach deck", 694.5, 0, -.20, (3, 10.5, .40), collision=True)
     box("aft doorway lintel", 665.2, 0, 3.3, (.60, 1.78, 2.4), collision=True)
     box("aft doorway frame header", 665.2, 0, 2.16, (1.0, 1.78, .12))
@@ -1169,7 +1169,7 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
     box("crew passage ceiling", 650.5, 0, 3.65, (29.4, 6.4, .30), collision=True)
     rooms = ((657.5, -1, "GALLEY"), (647.5, -1, "PILOT BERTHS"),
              (657.5, 1, "MEDBAY"), (647.5, 1, "CREW SERVICES"))
-    for x, side, name in rooms:
+    for number, (x, side, name) in enumerate(rooms, 1):
         box(name + " deck", x, side*7, -.20, (10, 8, .40), collision=True)
         box(name + " ceiling", x, side*7, 3.65, (10, 8, .30), collision=True)
         box(name + " outboard wall", x, side*11, 1.75, (10, .25, 3.50), collision=True)
@@ -1181,7 +1181,7 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
             position(x, side*3, floor+mezz+1.05), unreal.Rotator(yaw=yaw))
         room_door.set_actor_label(prefix + name + " automatic crew bulkhead")
         fit_fenris_personnel_leaf(room_door)
-        sign_label(name + " sign", name, x, side*2.83, mezz+3.17, 18, yaw-side*90)
+        sign_label(name + " sign", f"M-{number:02d}  {name}", x, side*2.83, mezz+3.17, 18, yaw-side*90)
         box(name + " ceiling fixture", x, side*7, 3.42, (2.5, .27, .10), lens)
         light(name + " lighting", x, side*7, mezz+3.27, 520, 700)
     for side in (-1, 1):
@@ -1190,9 +1190,16 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
         box("crew rooms forward partition", 662.5, side*7, 1.75, (.25, 8, 3.5), collision=True)
     box("crew passage aft cap", 636, 0, 1.75, (.26, 6, 3.5), collision=True)
     for x in (642, 652, 662):
-        box("crew passage ceiling fixture", x, 0, 3.42, (2.3, .24, .10), lens)
+        box("crew passage alert hallway strip", x, 0, 3.42, (6.0, .22, .08), lens)
         light("crew passage lighting", x, 0, mezz+3.26, 390, 650)
 
+
+    for x, length in ((671, 10), (682, 12), (691, 6)):
+        box("aft walkway alert hallway strip", x, 0, 4.40, (length, .20, .08), lens)
+    for x, caption in ((659.4, "YOU ARE HERE   /   FORWARD JUNCTION<br>GALLEY   |   MEDBAY"),
+                       (649.4, "YOU ARE HERE   /   AFT JUNCTION<br>PILOT BERTHS   |   CREW SERVICES")):
+        box("crew locator frame", x, -.98, 2.65, (.12, 2.65, .82))
+        sign_label("crew locator display", caption, x+.08, -.98, mezz+2.65, 12, yaw)
 
     root = "/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/"
     def furnish(room, mesh, label, x, y, size, rotation=0):
@@ -1205,12 +1212,37 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
         furnish("CaptainsQuarters", "Prop_OfficeDesk01_", "galley mess table", x, -7.6, (1.8, .85, .76))
         for offset in (-1.20, 1.20):
             furnish("CaptainsQuarters", "Prop_BarStool01_001", "galley seat", x+offset, -7.6, (.51, .51, .69))
-    for x in (644.4, 650.6):
+    for number, x in enumerate((644.4, 650.6), 1):
         furnish("CrewQuarters", "Prop_BunkBed01", "pilot bunk", x, -9.1, (1.05, 2.1, 1.8), 90)
+        sign_label("crew berth number", f"BERTH {number:02d}", x, -8.35, mezz+2.10, 12, yaw+90)
     furnish("CrewQuarters", "Panel_BunkAndCupboards01", "berth storage", 647.5, -10.4, (2.1, .52, 1.95))
     for x in (654.4, 660.6):
         furnish("Medbay", "Prop_MedBed01_002", "medbay treatment bed", x, 8.1, (1.0, 2.2, 1.0), 90)
     furnish("Medbay", "Prop_Furniture01_001", "medbay equipment cabinet", 657.5, 10.4, (2.0, .60, 1.80))
+
+    conduit = asset("/Game/OrionMarsOperations/Meshes/Floors_Ceilings/SM_CeilingHoses_A")
+    cables = asset("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Cargo/Fenris_Cargo_Cables")
+    for x in (670, 680, 690):
+        for side in (-1, 1):
+            fit_bulkhead_part(prefix + "aft walkway ceiling conduit", conduit,
+                position(x, side*2.14, floor+mezz+4.24), (9.8, .42, .30), yaw)
+    for x in (642, 652, 662):
+        for side in (-1, 1):
+            fit_bulkhead_part(prefix + "crew passage ceiling conduit", conduit,
+                position(x, side*2.56, floor+mezz+3.29), (7.1, .36, .29), yaw)
+    for x in (654.1, 664.1):
+        for side in (-1, 1):
+            fit_bulkhead_part(prefix + "crew passage wall cable drop", cables,
+                position(x, side*2.81, floor+mezz+2.0), (.38, .18, 2.65), yaw)
+
+    ops = "/Game/OrionMarsOperations/Meshes/Furniture/"
+    for label, mesh, x, y, size in (
+            ("galley supplies", "SM_Shelves_B", 653.6, -10.15, (1.45, .48, 1.7)),
+            ("berth writing desk", "SM_OfficeDesk_V2", 644.0, -5.8, (1.6, .66, .82)),
+            ("medbay intake desk", "SM_OfficeDesk_V2", 661.1, 5.8, (1.6, .66, .82))):
+        prop = fit_bulkhead_part(prefix + label, asset(ops + mesh),
+            position(x, y, floor+mezz+size[2]/2), size, yaw)
+        enable_interior_collision(prop)
 
 
 def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, metal, lanes):

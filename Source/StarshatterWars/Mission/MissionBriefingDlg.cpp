@@ -4087,6 +4087,7 @@ void UMissionBriefingDlg::UpdateMissionTargetCamera()
         if (MissionCameraRig) MissionCameraRig->RestoreVisibility(PC);
         return;
     }
+    if (UpdateOrionReadyingRoom(*PC, *Player)) return;
     SyncMissionNavigationTarget();
     AShipActor* Visual = Cast<AShipActor>(MissionPlayerCameraActor.Get());
     const double Now = World->GetTimeSeconds();

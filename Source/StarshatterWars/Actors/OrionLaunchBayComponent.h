@@ -89,6 +89,18 @@ struct FOrionTerminalPlacement
     EOrionReadyRoomScreen Screen = EOrionReadyRoomScreen::Loadout;
 };
 
+USTRUCT(BlueprintType)
+struct FOrionInteriorSign
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    FTransform Transform;
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    FText Text;
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    float Size = 20.f;
+};
+
 UCLASS(BlueprintType)
 class STARSHATTERWARS_API UOrionLaunchBayLayout : public UDataAsset
 {
@@ -112,6 +124,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FTransform> CrewBulkheadDoors;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    TArray<FOrionInteriorSign> InteriorSigns;
 
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     FTransform ReadyRoomSpawn;

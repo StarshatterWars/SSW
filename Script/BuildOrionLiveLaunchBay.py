@@ -37,6 +37,7 @@ lights = []
 decals = []
 shield_openings = []
 crew_doors = []
+interior_signs = []
 floor_count = 0
 terminal_placements = []
 fighter_lifts = []
@@ -71,7 +72,7 @@ for actor in scene:
             door = ("recovery style transfer door " in label or
                     "closed fighter door backing" in label)
             add(component, [actor.get_actor_transform()], markers.get(actor.get_path_name(), -1),
-                actor.get_path_name() in lenses, walk, hidden, door)
+                (actor.get_path_name() in lenses or "alert hallway strip" in label), walk, hidden, door)
     elif isinstance(actor, unreal.FlightDeckShield):
         shield_openings.append(actor.get_actor_transform())
     elif isinstance(actor, unreal.PointLight):
@@ -82,6 +83,13 @@ for actor in scene:
         light.set_editor_property("radius", component.get_editor_property("attenuation_radius"))
         light.set_editor_property("alert_light", "CeilingLens" in label)
         lights.append(light)
+    elif isinstance(actor, unreal.TextRenderActor) and ("crew locator" in label or "crew berth number" in label or label.endswith(("aft doorway title", " GALLEY sign", " MEDBAY sign", " PILOT BERTHS sign", " CREW SERVICES sign"))):
+        source = actor.get_component_by_class(unreal.TextRenderComponent)
+        sign = unreal.OrionInteriorSign()
+        sign.set_editor_property("transform", source.get_world_transform())
+        sign.set_editor_property("text", source.get_editor_property("text"))
+        sign.set_editor_property("size", source.get_editor_property("world_size"))
+        interior_signs.append(sign)
     elif isinstance(actor, unreal.DecalActor):
         component = actor.get_component_by_class(unreal.DecalComponent)
         decal = unreal.OrionLaunchDecal()
@@ -164,6 +172,8 @@ layout.set_editor_property("terminals", terminal_placements)
 layout.set_editor_property("fighter_lift_positions", fighter_lifts)
 assert len(crew_doors) == 5
 layout.set_editor_property("crew_bulkhead_doors", crew_doors)
+assert len(interior_signs) >= 3
+layout.set_editor_property("interior_signs", interior_signs)
 layout.set_editor_property("ready_room_spawn", player_start)
 assert assets.save_loaded_asset(layout)
 unreal.log(f"ORION_LIVE_LAYOUT_READY {len(entries)} groups, {sum(map(len,groups.values()))} transforms, {floor_count} floor panels")

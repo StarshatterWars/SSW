@@ -4,6 +4,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 #include "FlightDeckShield.h"
 #include "PersonnelSlidingDoor.h"
@@ -81,6 +82,20 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Light->RegisterComponent();
         if (Fixture.bAlertLight)
             AlertLights.Add(Light);
+    }
+    for (const FOrionInteriorSign& Sign : Layout->InteriorSigns)
+    {
+        auto* Label = NewObject<UTextRenderComponent>(GetOwner());
+        Label->SetupAttachment(this);
+        Label->SetRelativeTransform(Sign.Transform);
+        Label->SetText(Sign.Text);
+        Label->SetWorldSize(Sign.Size);
+        Label->SetHorizontalAlignment(EHTA_Center);
+        Label->SetVerticalAlignment(EVRTA_TextCenter);
+        Label->SetTextRenderColor(FColor(144, 221, 255));
+        Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Label->SetCastShadow(false);
+        Label->RegisterComponent();
     }
     for (const FOrionLaunchDecal& Marking : Layout->Decals)
     {
