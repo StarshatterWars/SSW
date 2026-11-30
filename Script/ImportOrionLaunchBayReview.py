@@ -1359,6 +1359,8 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
 
     place_sign("pilot lift wayfinding", "FLIGHT OPERATIONS / LIFT", 705.5, 0, 2.45, 26, yaw)
     place_sign("lift sign", "MEZZANINE", 702.9, 0, 20.6, 23, yaw)
+    for side in (-1, 1):
+        place_sign("aft bypass sign", "CREW SERVICES", 701.4, side*3.4, 20.75, 21, yaw)
     place_sign("flight operations sign", "FLIGHT OPERATIONS", 714.08, 0, 21.05, 35, yaw+180)
 
     def room_light(label, x, y, height, intensity, radius):

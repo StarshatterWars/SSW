@@ -43,10 +43,10 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetupAttachment(GetRootComponent());
     Display->SetWidgetSpace(EWidgetSpace::World);
     Display->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    Display->SetRelativeLocation(FVector(27, 0, 0));
+    Display->SetRelativeLocation(FVector(18, 0, 0));
     Display->SetRelativeRotation(FRotator(0, 180, 0));
-    Display->SetRelativeScale3D(FVector(.34));
-    Display->SetDrawSize(FVector2D(900, 480));
+    Display->SetRelativeScale3D(FVector(.2125));
+    Display->SetDrawSize(FVector2D(1440, 768));
     Display->SetTwoSided(true);
     // World-space screens are tone-mapped with the dim mezzanine camera.
     Display->SetTintColorAndOpacity(FLinearColor(4.f, 4.f, 4.f, 1.f));
@@ -155,7 +155,10 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
                         MapClass = Registered;
             LiveMap = CreateWidget<UNavigationDlg>(GetWorld()->GetFirstPlayerController(), MapClass);
             if (LiveMap)
-                Display->SetSlateWidget(SNew(SBorder).Visibility(EVisibility::HitTestInvisible)[LiveMap->TakeWidget()]);
+            {
+                LiveMap->SetVisibility(ESlateVisibility::HitTestInvisible);
+                Display->SetWidget(LiveMap);
+            }
         }
         if (LiveMap)
         {
@@ -171,11 +174,11 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             [
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().FillHeight(1)
-                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 35))
+                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 56))
                     .ColorAndOpacity(FLinearColor(.78f, .9f, 1.f))]
                 + SVerticalBox::Slot().AutoHeight()
                 [SNew(STextBlock).Text(INVTEXT("E  OPEN PANEL"))
-                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 24))
+                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 38))
                     .ColorAndOpacity(FLinearColor(.5f, .8f, .94f))]
             ]);
     }

@@ -87,7 +87,7 @@ for actor in scene:
         light.set_editor_property("radius", component.get_editor_property("attenuation_radius"))
         light.set_editor_property("alert_light", "CeilingLens" in label)
         lights.append(light)
-    elif isinstance(actor, unreal.TextRenderActor) and ("crew locator" in label or "crew berth number" in label or label.endswith(("aft doorway title", " GALLEY sign", " MEDBAY sign", " PILOT BERTHS sign", " CREW SERVICES sign"))):
+    elif isinstance(actor, unreal.TextRenderActor) and ("crew locator" in label or "crew berth number" in label or label.endswith(("aft bypass sign", "aft doorway title", " GALLEY sign", " MEDBAY sign", " PILOT BERTHS sign", " CREW SERVICES sign"))):
         source = actor.get_component_by_class(unreal.TextRenderComponent)
         sign = unreal.OrionInteriorSign()
         sign.set_editor_property("transform", source.get_world_transform())
@@ -110,7 +110,7 @@ for actor in scene:
     elif isinstance(actor, unreal.OrionIslandElevator):
         for name in ("platform", "upper_gate"):
             part = actor.get_editor_property(name)
-            add(part, [part.get_world_transform()])
+            add(part, [part.get_world_transform()], walk=name == "upper_gate")
 
 materials_seen.update(controller.get_editor_property(name).get_path_name() for name in
                       ("normal_lens_material", "recovery_lens_material", "idle_guidance_material", "pulse_guidance_material"))
