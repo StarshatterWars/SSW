@@ -1136,6 +1136,48 @@ def blast_deflector_material():
     return material
 
 
+def build_ready_room_aft(box, sign_label, light, yaw, glass, lens):
+    # The main-deck route begins behind the pilot lift and stays on deck level.
+    for side in (-1, 1):
+        box("plain aft bulkhead", 665.2, side*52.5, 11.25, (.60, 99, 22.5), collision=True)
+        box("plain outboard bulkhead", 690.5, side*102.2, 11.25,
+            (50, .40, 22.5), collision=True)
+        for x in (668, 674, 680, 686, 692):
+            box("aft walkway glass", x, side*2.5, 1.2, (6, .10, 2.4), glass, True)
+            box("aft walkway mullion", x-3, side*2.5, 1.2, (.14, .16, 2.4))
+        box("aft walkway top rail", 680, side*2.5, 2.4, (30, .20, .14))
+        box("aft doorway jamb", 665.2, side*2.72, 1.75, (1.0, .46, 3.50), collision=True)
+    box("aft doorway lintel", 665.2, 0, 12.95, (.60, 6, 19.1), collision=True)
+    box("aft doorway frame header", 665.2, 0, 3.45, (1.0, 5.4, .30))
+    box("aft walkway deck strip", 680.5, 0, .015, (31, 4.85, .055), collision=True)
+    sign_label("aft doorway title", "CREW SERVICES", 665.58, 0, 3.72, 25, yaw)
+
+    # Block out connected crew spaces for a later furnishing pass.
+    box("crew passage deck", 650.5, 0, -.20, (29.4, 6, .40), collision=True)
+    box("crew passage ceiling", 650.5, 0, 3.65, (29.4, 6.4, .30), collision=True)
+    rooms = ((657.5, -1, "GALLEY"), (647.5, -1, "PILOT BERTHS"),
+             (657.5, 1, "MEDBAY"), (647.5, 1, "CREW SERVICES"))
+    for x, side, name in rooms:
+        box(name + " deck", x, side*7, -.20, (10, 8, .40), collision=True)
+        box(name + " ceiling", x, side*7, 3.65, (10, 8, .30), collision=True)
+        box(name + " outboard wall", x, side*11, 1.75, (10, .25, 3.50), collision=True)
+        box(name + " aft partition", x-5, side*7, 1.75, (.25, 8, 3.50), collision=True)
+        for offset in (-3.1, 3.1):
+            box(name + " entry shoulder", x+offset, side*3, 1.75, (3.8, .26, 3.50), collision=True)
+        box(name + " entry header", x, side*3, 3.12, (2.4, .28, .76), collision=True)
+        sign_label(name + " sign", name, x, side*2.83, 3.17, 18, yaw-side*90)
+        box(name + " ceiling fixture", x, side*7, 3.42, (2.5, .27, .10), lens)
+        light(name + " lighting", x, side*7, 3.27, 520, 700)
+    for side in (-1, 1):
+        box("crew passage forward side", 663.75, side*3, 1.75, (2.5, .26, 3.5), collision=True)
+        box("crew passage aft side", 639.25, side*3, 1.75, (6.5, .26, 3.5), collision=True)
+        box("crew rooms forward partition", 662.5, side*7, 1.75, (.25, 8, 3.5), collision=True)
+    box("crew passage aft cap", 636, 0, 1.75, (.26, 6, 3.5), collision=True)
+    for x in (642, 652, 662):
+        box("crew passage ceiling fixture", x, 0, 3.42, (2.3, .24, .10), lens)
+        light("crew passage lighting", x, 0, 3.26, 390, 650)
+
+
 def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, metal, lanes):
     review = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
     if not assets.does_asset_exist(review):
@@ -1252,27 +1294,6 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     place_sign("lift sign", "MEZZANINE", 702.9, 0, 20.6, 23, yaw)
     place_sign("flight operations sign", "FLIGHT OPERATIONS", 714.08, 0, 21.05, 35, yaw+180)
 
-    # Enclose the ready-room side independently of the launch-tube hull pieces.
-    wall = asset("/Game/ScifiInteriorBundle/SciFiInterior2/Meshes/SM_Wall_A_4m")
-    room_back, room_front, room_edge, room_height = 665.5, 715.5, 102.0, 22.5
-    wall_yaw = 90 if along_x else 0
-    box("rear wall backing", room_back-.3, 0, room_height/2, (.6, 204, room_height), collision=True)
-    for sign in (-1, 1):
-        box("outboard wall backing", 690.5, sign*(room_edge+.2), room_height/2,
-            (room_front-room_back, .4, room_height), collision=True)
-    for i in range(34):
-        y = -99.0 + i*6
-        for row in range(5):
-            fit_bulkhead_part(prefix + " aft modular bulkhead", wall,
-                              position(room_back+.22, y, floor+2.25+row*4.5),
-                              (6.02, .42, 4.52), wall_yaw)
-    for sign in (-1, 1):
-        for i in range(10):
-            for row in range(5):
-                fit_bulkhead_part(prefix + " outboard modular bulkhead", wall,
-                                  position(668+i*5, sign*(room_edge-.18), floor+2.25+row*4.5),
-                                  (5.02, .35, 4.52), wall_yaw+90)
-
     def room_light(label, x, y, height, intensity, radius):
         lamp = actors.spawn_actor_from_class(unreal.PointLight, position(x, y, floor+height))
         lamp.set_actor_label(prefix + label)
@@ -1282,6 +1303,8 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         component.set_attenuation_radius(radius)
         component.set_cast_shadows(False)
         component.set_light_color(unreal.LinearColor(.92, .96, 1, 1))
+
+    build_ready_room_aft(box, place_sign, room_light, yaw, glass, lens)
 
     for x in (675, 692, 708):
         for y in (-75, -38, 0, 38, 75):
