@@ -61,6 +61,21 @@ function Run-NativeStep([string]$Name,[string]$Command,[string[]]$Arguments) {
     & $Command @Arguments 2>&1 | Tee-Object -FilePath $stepLog | Out-Host
     if($LASTEXITCODE -ne 0){throw "$Name failed (exit $LASTEXITCODE). See $stepLog. Nothing was deployed."}
 }
+function Test-OnlySlowDerivedDataCacheWarnings($Report) {
+    $slowRead = "^LogDerivedDataCache: .+: Loading .+ from '.+' is very slow \([0-9.]+ MiB/s\); consider disabling this cache store\.$"
+    $warnedTests = @($Report.tests | Where-Object { $_.warnings -gt 0 })
+    if ($warnedTests.Count -ne $Report.succeededWithWarnings) { return $false }
+    foreach ($test in $warnedTests) {
+        $warnings = @($test.entries | Where-Object { $_.event.type -ceq 'Warning' })
+        if ($test.state -cne 'Success' -or $test.errors -ne 0 -or $warnings.Count -ne $test.warnings) {
+            return $false
+        }
+        if (@($warnings | Where-Object { $_.event.message -cnotmatch $slowRead }).Count -ne 0) {
+            return $false
+        }
+    }
+    return $true
+}
 try {
     [void][IO.Directory]::CreateDirectory((Assert-BuildChild $runRoot))
     [void][IO.Directory]::CreateDirectory($logRoot)
@@ -72,11 +87,17 @@ try {
         $testFile=Join-Path $report 'index.json'
         if(!(Test-Path -LiteralPath $testFile)){throw 'Tests did not produce a report. Cooking and deployment were stopped.'}
         $tests=Get-Content -LiteralPath $testFile -Raw|ConvertFrom-Json
-        foreach($field in @('failed','succeededWithWarnings','notRun','succeeded')) {
+        foreach($field in @('failed','succeededWithWarnings','notRun','inProcess','succeeded')) {
             $value=$tests.PSObject.Properties[$field]
             if(!$value -or $value.Value -isnot [ValueType] -or $value.Value -lt 0){throw "Invalid automated test report: missing or invalid $field. Nothing was deployed."}
         }
-        if($tests.failed -gt 0 -or $tests.succeededWithWarnings -gt 0 -or $tests.notRun -gt 0 -or $tests.succeeded -lt 1){throw 'Tests failed, had warnings, or were incomplete. See the test report; nothing was deployed.'}
+        if($tests.failed -gt 0 -or $tests.notRun -gt 0 -or $tests.inProcess -gt 0 -or $tests.succeeded -lt 1 -or
+            ($tests.succeededWithWarnings -gt 0 -and !(Test-OnlySlowDerivedDataCacheWarnings $tests))){
+            throw 'Tests failed, had warnings, or were incomplete. See the test report; nothing was deployed.'
+        }
+        if($tests.succeededWithWarnings -gt 0){
+            Write-Host "Tests passed. $($tests.succeededWithWarnings) tests reported slow Derived Data Cache reads. Details remain in the test report."
+        }
         if(!$EconomyServerPackage){
             $wire=Join-Path $projectPath 'Saved/Automation/EconomyWireFixture.json'
             if(!(Test-Path -LiteralPath $wire -PathType Leaf) -or (Get-Item -LiteralPath $wire).LastWriteTimeUtc -lt $runStartedUtc){throw 'The current Unreal tests did not produce a fresh economy snapshot. Nothing was deployed.'}
