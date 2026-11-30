@@ -25,6 +25,8 @@ void UFighterLandingGearComponent::ApplyDeployment(float Fraction, bool bEnabled
         Child->GetComponents(Meshes);
         for (UPrimitiveComponent* Mesh : Meshes)
         {
+            // Gear presentation must not block a pilot walking on the carrier.
+            Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
             Mesh->SetVisibility(bGearVisible, true);
             Mesh->SetHiddenInGame(!bGearVisible, true);
         }

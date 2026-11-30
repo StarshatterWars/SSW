@@ -1578,7 +1578,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         # Keep the temporary inspection bank entirely on the port side.
         y -= 17.6
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
-        box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25), collision=True)
+        box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25))
         if action is not None:
             terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
                 position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))

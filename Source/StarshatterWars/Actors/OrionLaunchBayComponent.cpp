@@ -58,7 +58,36 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Part->SetStaticMesh(Group.Mesh);
         for (int32 Slot = 0; Slot < Group.Materials.Num(); ++Slot)
             Part->SetMaterial(Slot, Group.Materials[Slot]);
-        Part->AddInstances(Group.Transforms, false, false, false);
+        TArray<FTransform> CollidableTransforms;
+        for (const FTransform& Transform : Group.Transforms)
+        {
+            const FVector Center = Transform.GetLocation();
+            const bool bMonitorFrame = bWalkCollision && Group.Mesh->GetFName() == TEXT("Cube") &&
+                Transform.GetScale3D().GetAbs().Equals(FVector(.25, 3.4, 2.25), .01) &&
+                Layout->Terminals.ContainsByPredicate([&Center](const FOrionTerminalPlacement& Terminal)
+                {
+                    const FVector Anchor = Terminal.Transform.GetLocation();
+                    return FMath::IsNearlyEqual(Center.X, Anchor.X + 55.0, 1.0) &&
+                        FMath::IsNearlyEqual(Center.Z, Anchor.Z, 1.0);
+                });
+            if (bMonitorFrame)
+            {
+                // Keep baked decorative frames visible without their solid pawn collision.
+                auto* Frame = NewObject<UStaticMeshComponent>(GetOwner());
+                Frame->SetupAttachment(this);
+                Frame->SetMobility(EComponentMobility::Movable);
+                Frame->SetStaticMesh(Group.Mesh);
+                Frame->SetRelativeTransform(Transform);
+                Frame->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Frame->SetVisibility(!Group.bHidden);
+                for (int32 Slot = 0; Slot < Group.Materials.Num(); ++Slot)
+                    Frame->SetMaterial(Slot, Group.Materials[Slot]);
+                Frame->RegisterComponent();
+            }
+            else
+                CollidableTransforms.Add(Transform);
+        }
+        Part->AddInstances(CollidableTransforms, false, false, false);
         Part->RegisterComponent();
         if (Group.bTransferDoor)
             TransferDoors.Add(Part);

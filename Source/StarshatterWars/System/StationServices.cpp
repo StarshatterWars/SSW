@@ -2,6 +2,7 @@
 #include "OwnedCommandAI.h"
 #include "ShipInsuranceSubsystem.h"
 #include "MarketCommandAI.h"
+#include "EconomyAuthority.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "ProductionCatalog.h"
 #include "EconomyAI.h"
@@ -321,7 +322,10 @@ bool PrepareMarketCommand(UGameInstance* Instance,const FNativeMarketCommand& Re
 }
 bool SameApprovedMarketCommand(const FNativeMarketCommand& A,const FNativeMarketCommand& B)
 {
-    if(A.Action!=B.Action || A.Receipt!=B.Receipt || A.Order!=B.Order || A.Market!=B.Market || A.Inventory!=B.Inventory || A.Item!=B.Item || A.Quantity!=B.Quantity || A.UnitTonnes!=B.UnitTonnes || A.LimitPrice!=B.LimitPrice || A.Ask!=B.Ask || A.Bid!=B.Bid)return false;
+    if(A.Action!=B.Action || A.Receipt!=B.Receipt || A.Order!=B.Order || A.Market!=B.Market || A.Inventory!=B.Inventory || A.Item!=B.Item || A.Quantity!=B.Quantity || A.UnitTonnes!=B.UnitTonnes || A.LimitPrice!=B.LimitPrice)return false;
+    const bool bServerLimitOrder = SSWEconomyAuthority::RequiresService() &&
+        (A.Action==EMarketCommand::PlaceBuy || A.Action==EMarketCommand::PlaceSell);
+    if(!bServerLimitOrder && (A.Ask!=B.Ask || A.Bid!=B.Bid))return false;
     if(A.Action!=EMarketCommand::Trade)return true;
     return A.Quote.Source==B.Quote.Source && A.Quote.Destination==B.Quote.Destination && A.Quote.Buyer==B.Quote.Buyer && A.Quote.Seller==B.Quote.Seller && A.Quote.TotalCredits==B.Quote.TotalCredits && A.Quote.bBuy==B.Quote.bBuy;
 }
