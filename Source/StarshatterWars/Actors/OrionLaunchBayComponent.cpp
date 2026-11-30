@@ -5,6 +5,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "FlightDeckShield.h"
 #include "PersonnelSlidingDoor.h"
@@ -45,7 +46,11 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         auto* Part = NewObject<UInstancedStaticMeshComponent>(GetOwner());
         Part->SetupAttachment(this);
         Part->SetMobility(EComponentMobility::Movable);
-        Part->SetCollisionEnabled(Group.bWalkCollision ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+        // The trim mesh spans the ship and includes interior-facing hull faces.
+        // Walkable floors, walls and guard rails have separate authored collision.
+        const bool bWalkCollision = Group.bWalkCollision && Group.Mesh &&
+            Group.Mesh->GetFName() != TEXT("SM_OrionHullWithoutLaunchInterior");
+        Part->SetCollisionEnabled(bWalkCollision ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
         Part->SetCollisionResponseToAllChannels(ECR_Ignore);
         Part->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
         Part->SetVisibility(!Group.bHidden);
@@ -174,14 +179,15 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     ActiveLayout = Layout;
     for (const FOrionTerminalPlacement& Placement : Layout->Terminals)
     {
-        FActorSpawnParameters Params;
-        Params.Owner = GetOwner();
-        auto* Terminal = GetWorld()->SpawnActor<AOrionReadyRoomTerminal>(Params);
+        const FTransform WorldTransform = Placement.Transform * GetComponentTransform();
+        auto* Terminal = GetWorld()->SpawnActorDeferred<AOrionReadyRoomTerminal>(
+            AOrionReadyRoomTerminal::StaticClass(), WorldTransform, GetOwner(), nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if (!Terminal)
             continue;
         Terminal->Screen = Placement.Screen;
-        Terminal->AttachToComponent(this, FAttachmentTransformRules::KeepRelativeTransform);
-        Terminal->SetActorRelativeTransform(Placement.Transform);
+        Terminal->FinishSpawning(WorldTransform);
+        Terminal->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         Terminals.Add(Terminal);
     }
 

@@ -48,9 +48,12 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetRelativeScale3D(FVector(.2125));
     Display->SetDrawSize(FVector2D(1440, 768));
     Display->SetTwoSided(true);
+    Display->SetBlendMode(EWidgetBlendMode::Opaque);
     // World-space screens are tone-mapped with the dim mezzanine camera.
     Display->SetTintColorAndOpacity(FLinearColor(4.f, 4.f, 4.f, 1.f));
-    Display->SetManuallyRedraw(true);
+    Display->SetRedrawTime(1.f);
+    Display->SetTickWhenOffscreen(true);
+    Display->SetManuallyRedraw(false);
     Display->SetWindowFocusable(false);
 
     FrameTitle = CreateDefaultSubobject<UTextRenderComponent>(TEXT("FrameTitle"));

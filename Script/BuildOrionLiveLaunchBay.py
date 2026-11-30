@@ -95,7 +95,8 @@ for actor in scene:
             continue
         component = actor.get_component_by_class(unreal.StaticMeshComponent)
         walk = (actor.get_actor_enable_collision() and
-                component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION)
+                component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION and
+                not label.endswith((" integrated desk", " integrated chair")))
         if not hidden or walk:
             door = ("recovery style transfer door " in label or
                     "closed fighter door backing" in label)

@@ -21,12 +21,33 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     FScopedSSWTestWorldContext Context(World);
     ON_SCOPE_EXIT { World->DestroyWorld(false); };
 
-    auto* Orion = World->SpawnActor<AOrionShipActor>();
+    UClass* OrionClass = LoadClass<AOrionShipActor>(nullptr, TEXT("/Game/Models/Orion/BP_Orion.BP_Orion_C"));
+    if (!TestNotNull(TEXT("Live Orion Blueprint loads"), OrionClass))
+        return false;
+    auto* Orion = World->SpawnActor<AOrionShipActor>(OrionClass);
+    if (!TestNotNull(TEXT("Live Orion Blueprint spawns"), Orion))
+        return false;
     auto* Bay = Orion->FindComponentByClass<UOrionLaunchBayComponent>();
     if (!TestNotNull(TEXT("Launch bay presentation"), Bay) ||
         !TestTrue(TEXT("Launch layout loads"), Bay->LoadLayout(*Orion->HullMesh)))
         return false;
     Orion->SetPresentationUnitsPerMeter(100.0);
+
+    const auto Walk = [this, World, Bay](const TCHAR* Label, FVector From, FVector To)
+    {
+        const FTransform Frame = Bay->GetComponentTransform();
+        FHitResult Hit;
+        const bool bBlocked = World->SweepSingleByChannel(Hit, Frame.TransformPosition(From),
+            Frame.TransformPosition(To), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(42.f, 96.f));
+        if (bBlocked)
+            AddError(FString::Printf(TEXT("%s blocked by %s at %s"), Label,
+                *GetNameSafe(Hit.GetComponent()), *Frame.InverseTransformPosition(Hit.Location).ToString()));
+        return !bBlocked;
+    };
+    for (const double AisleX : { 70340., 70500., 70870., 71075., 71225. })
+        Walk(TEXT("Orion terminal aisle"), FVector(AisleX, -1200, -130), FVector(AisleX, 1650, -130));
+    for (const double TerminalY : { -1100., -660., -220., 220., 660., 1540. })
+        Walk(TEXT("Orion terminal approach"), FVector(70870, TerminalY, -130), FVector(71175, TerminalY, -130));
 
     TArray<UStaticMeshComponent*> DoorPanels;
     for (UStaticMeshComponent* Panel : TInlineComponentArray<UStaticMeshComponent*>(Orion))
