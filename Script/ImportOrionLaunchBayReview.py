@@ -1540,7 +1540,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
 
     for side, direction in (("Port", -1), ("Starboard", 1)):
         for index, offset in enumerate((26, 55, 77), 1):
-            y = direction*offset
+            y = 12 if direction == -1 and index == 1 else direction*offset
             label = f"{side} mezzanine lounge {index}"
             mezz_prop(label + " table", lounge_table, 710, y, 1.45, .80, .48, yaw)
             mezz_prop(label + " sofa", sofa, 712.0, y, 2.25, .95, .90, yaw+180)
@@ -1554,7 +1554,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
 
     for side, direction in (("Port", -1), ("Starboard", 1)):
         for index, offset in enumerate((19, 48, 68, 88), 1):
-            y = direction * offset
+            y = 6 if direction == -1 and index == 1 else direction * offset
             label = f"{side} mezzanine workstation {index}"
             mezz_prop(label + " desk", desk, 712, y, 1.75, .80, .96, yaw+180)
             mezz_prop(label + " chair", chair, 710.70, y, .60, .60, .93, yaw)
@@ -1575,6 +1575,8 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                              ("Sortie Board", 6.6, screen_type.SORTIES),
                              ("Flight Footage", 11, None),
                              ("Sector OOB", 15.4, screen_type.SECTOR_OOB)):
+        # Keep the temporary inspection bank entirely on the port side.
+        y -= 17.6
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
         box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25), collision=True)
         if action is not None:

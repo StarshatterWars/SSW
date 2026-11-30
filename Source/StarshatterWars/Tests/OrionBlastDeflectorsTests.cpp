@@ -46,8 +46,18 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     };
     for (const double AisleX : { 70225., 70340., 70500., 70870., 71075., 71225. })
         Walk(TEXT("Orion terminal aisle"), FVector(AisleX, -1200, -130), FVector(AisleX, 1650, -130));
-    for (const double TerminalY : { -1100., -660., -220., 220., 660., 1540. })
-        Walk(TEXT("Orion terminal approach"), FVector(70870, TerminalY, -130), FVector(71175, TerminalY, -130));
+    const auto* Layout = LoadObject<UOrionLaunchBayLayout>(nullptr,
+        TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay"));
+    if (!TestNotNull(TEXT("Orion terminal placements load"), Layout))
+        return false;
+    TestEqual(TEXT("All six terminals are available"), Layout->Terminals.Num(), 6);
+    for (const FOrionTerminalPlacement& Terminal : Layout->Terminals)
+    {
+        const FVector Position = Terminal.Transform.GetLocation();
+        TestTrue(TEXT("Terminal is on the left of the lift"), Position.Y < 0.0);
+        Walk(TEXT("Orion port aisle"), FVector(70870, 0, -130), FVector(70870, Position.Y, -130));
+        Walk(TEXT("Orion terminal approach"), FVector(70870, Position.Y, -130), FVector(Position.X - 180, Position.Y, -130));
+    }
 
     TArray<UStaticMeshComponent*> DoorPanels;
     for (UStaticMeshComponent* Panel : TInlineComponentArray<UStaticMeshComponent*>(Orion))

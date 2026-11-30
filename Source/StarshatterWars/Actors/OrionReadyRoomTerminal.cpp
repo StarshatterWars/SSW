@@ -1,6 +1,7 @@
 #include "OrionReadyRoomTerminal.h"
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Components/BoxComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/WidgetComponent.h"
@@ -143,7 +144,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     if (!FrameTitle->Text.EqualTo(Title))
         FrameTitle->SetText(Title);
 
-    if (Pilot && (Screen == EOrionReadyRoomScreen::System || Screen == EOrionReadyRoomScreen::Region))
+    if (Region && (Screen == EOrionReadyRoomScreen::System || Screen == EOrionReadyRoomScreen::Region))
     {
         if (!LiveMap && GetWorld()->GetFirstPlayerController())
         {
@@ -159,12 +160,24 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             LiveMap = CreateWidget<UNavigationDlg>(GetWorld()->GetFirstPlayerController(), MapClass);
             if (LiveMap)
             {
-                LiveMap->SetVisibility(ESlateVisibility::HitTestInvisible);
-                Display->SetWidget(LiveMap);
+                LiveMap->SetTerminalView(Screen == EOrionReadyRoomScreen::Region);
+                static const FSlateRoundedBoxBrush Frame(FLinearColor(.015f, .05f, .07f, .20f),
+                    6.f, FLinearColor(.12f, .56f, .68f), 3.f);
+                Display->SetBlendMode(EWidgetBlendMode::Transparent);
+                Display->SetSlateWidget(
+                    SNew(SBorder).BorderImage(&Frame).Padding(22.f).Visibility(EVisibility::HitTestInvisible)
+                    [
+                        SNew(SVerticalBox)
+                        + SVerticalBox::Slot().AutoHeight().Padding(4.f, 2.f, 4.f, 8.f)
+                        [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 38))
+                            .ColorAndOpacity(FLinearColor(.78f, .9f, 1.f))]
+                        + SVerticalBox::Slot().FillHeight(1.f)[LiveMap->MakeWallDisplay()]
+                    ]);
             }
         }
         if (LiveMap)
         {
+            if (DisplayData) DisplayData->SetText(FText::FromString(Data.Replace(TEXT("\n"), TEXT("  /  "))));
             LiveMap->RefreshTerminalMap();
             Display->RequestRedraw();
             return;

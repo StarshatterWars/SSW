@@ -14,6 +14,7 @@ class STARSHATTERWARS_API UNavigationDlg : public UInMissionPanelBase
 public:
     void SetTerminalView(bool bRegion) { TerminalRegionView = bRegion; }
     void RefreshTerminalMap();
+    TSharedRef<SWidget> MakeWallDisplay() { return CreatePanelContent(); }
 
 private:
     TOptional<bool> TerminalRegionView;
