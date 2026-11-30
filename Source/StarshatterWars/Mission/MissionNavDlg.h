@@ -88,6 +88,7 @@ public:
 
     void RefreshFromMission();
     void SelectTerminalView(bool bRegion);
+    TSharedPtr<SWidget> TakeTerminalMapSurface();
     void SetInMissionNavigation(bool Enabled) { bInMissionNavigation=Enabled; }
 
     UFUNCTION()

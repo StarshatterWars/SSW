@@ -14,10 +14,11 @@ class STARSHATTERWARS_API UNavigationDlg : public UInMissionPanelBase
 public:
     void SetTerminalView(bool bRegion) { TerminalRegionView = bRegion; }
     void RefreshTerminalMap();
-    TSharedRef<SWidget> MakeWallDisplay() { return CreatePanelContent(); }
+    TSharedRef<SWidget> MakeWallDisplay();
 
 private:
     TOptional<bool> TerminalRegionView;
+    TSharedPtr<SWidget> WallNavigationRoot;
 protected:
     // Retained for old Blueprint serialization; live content is always enabled.
     UPROPERTY(EditDefaultsOnly, Category="Navigation")

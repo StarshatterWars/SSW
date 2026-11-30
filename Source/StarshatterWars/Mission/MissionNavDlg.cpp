@@ -1614,6 +1614,18 @@ void UMissionNavDlg::SelectTerminalView(bool bRegion)
     RefreshFromMission();
 }
 
+TSharedPtr<SWidget> UMissionNavDlg::TakeTerminalMapSurface()
+{
+    if (!TerminalMode.IsSet()) return nullptr;
+    UUserWidget* Surface = TerminalMode.GetValue() == EMissionNavMode::SECTOR
+        ? static_cast<UUserWidget*>(SectorMapPanel) : static_cast<UUserWidget*>(SystemMapPanel);
+    if (!Surface) return nullptr;
+
+    TSharedRef<SWidget> SlateSurface = Surface->TakeWidget();
+    Surface->RemoveFromParent();
+    return SlateSurface;
+}
+
 void UMissionNavDlg::SetNavMode(EMissionNavMode NewMode)
 {
     CurrentNavMode = TerminalMode.Get(NewMode);

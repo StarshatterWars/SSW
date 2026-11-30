@@ -75,6 +75,15 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
         .OnClose(FSimpleDelegate::CreateWeakLambda(this,[this](){RequestPanelClose();}));
 }
 
+TSharedRef<SWidget> UNavigationDlg::MakeWallDisplay()
+{
+    WallNavigationRoot = CreatePanelContent();
+    if (NavigationMap)
+        if (TSharedPtr<SWidget> Surface = NavigationMap->TakeTerminalMapSurface())
+            return Surface.ToSharedRef();
+    return WallNavigationRoot.ToSharedRef();
+}
+
 void UNavigationDlg::RefreshTerminalMap()
 {
     if (IsValid(NavigationMap))
