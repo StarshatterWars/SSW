@@ -2184,7 +2184,11 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
         + SOverlay::Slot()[FlightPanelCanvas.ToSharedRef()]
         + SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(10, 0)
         [
-            SNew(SBox).Visibility_Lambda([this]() { return (!IsLandingPresentationActive() && (CanOpenFlightPanel() || CanOpenMarketplace())) ? EVisibility::Visible : EVisibility::Collapsed; })
+            SNew(SBox).Visibility_Lambda([this]()
+            {
+                return !OrionReadyingPawn.IsValid() && !IsLandingPresentationActive() &&
+                    (CanOpenFlightPanel() || CanOpenMarketplace()) ? EVisibility::Visible : EVisibility::Collapsed;
+            })
             [Toolbar]
         ];
     GetWorld()->GetGameViewport()->AddViewportWidgetContent(FlightPanelToolbar.ToSharedRef(), 1100);

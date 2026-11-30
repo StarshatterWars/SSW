@@ -50,6 +50,7 @@ private:
     FName SelectedAgent;
     FName SelectedSystem;
     EAgentDirectoryScope DirectoryScope = EAgentDirectoryScope::SameSystem;
+    int32 DirectoryLevel = 0;
     bool bRefreshingDirectory = false;
     TArray<TSharedPtr<FName>> SystemChoices;
     TArray<TSharedPtr<FName>> AgentChoices;

@@ -115,7 +115,7 @@ void UAgentsDlg::RefreshBoard()
                     {
                         if(const auto* Officer=Catalog->FindAgent(NextOfficer))
                         {
-                            CloseDetails();DirectoryScope=EAgentDirectoryScope::EmpireWide;
+                            CloseDetails();DirectoryScope=EAgentDirectoryScope::EmpireWide;DirectoryLevel=0;
                             SelectedSystem=FName(*Officer->System);SelectedAgent=NextOfficer;
                             RefreshDirectory();RefreshBoard();
                         }
@@ -125,7 +125,7 @@ void UAgentsDlg::RefreshBoard()
     Board->AddSlot().AutoHeight().Padding(8,4,8,8)[SNew(SHorizontalBox)
         + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(INVTEXT("ASSIGNMENT / STATUS")).Font(MissionUIStyle::GetRowFont(10))]
         + SHorizontalBox::Slot().AutoWidth()[SNew(STextBlock).Text(INVTEXT("OFFER EXPIRY (GMT)")).Font(MissionUIStyle::GetRowFont(10))]];
-    if (const auto* Officer = Catalog->FindAgent(SelectedAgent))
+    if (const auto* Officer = Catalog->FindAgent(SelectedAgent); Officer && Catalog->CanContact(SelectedAgent))
     {
         if(!bOrionOnly && Officer->Class==EAgentClass::Training && !Officer->Description.IsEmpty())
             Board->AddSlot().AutoHeight().Padding(0,4,0,10)
@@ -276,7 +276,7 @@ void UAgentsDlg::RefreshBoard()
             Board->AddSlot().AutoHeight().Padding(0,8)[SNew(SButton)
                 .IsEnabled(Catalog->FindAgent(Target)!=nullptr)
                 .ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Next.Title)))
-                .OnClicked_Lambda([this,Target](){DirectoryScope=EAgentDirectoryScope::EmpireWide;SelectedAgent=Target;if(const auto* C=GetGameInstance()->GetSubsystem<UAgentCatalogSubsystem>())if(const auto* A=C->FindAgent(Target))SelectedSystem=FName(*A->System);RefreshDirectory();return FReply::Handled();})
+                .OnClicked_Lambda([this,Target](){DirectoryScope=EAgentDirectoryScope::EmpireWide;DirectoryLevel=0;SelectedAgent=Target;if(const auto* C=GetGameInstance()->GetSubsystem<UAgentCatalogSubsystem>())if(const auto* A=C->FindAgent(Target))SelectedSystem=FName(*A->System);RefreshDirectory();return FReply::Handled();})
                 [SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(12))
                     .Text(FText::FromString(FString::Printf(TEXT("NEXT AGENT: %s  /  %s - %s"),*Next.Issuer,*Next.System,*Next.Region)))]];
         }
@@ -565,7 +565,7 @@ void UAgentsDlg::RefreshDirectory()
         }
         SystemChoices.Reset();
         if (Catalog)
-            for (FName System : Catalog->GetDirectorySystems(Origin, Neighbors, DirectoryScope)) SystemChoices.Add(MakeShared<FName>(System));
+            for (FName System : Catalog->GetDirectorySystems(Origin, Neighbors, DirectoryScope, DirectoryLevel)) SystemChoices.Add(MakeShared<FName>(System));
         TSharedPtr<FName> SystemSelection;
         for (const auto& System : SystemChoices) if (*System == SelectedSystem) SystemSelection = System;
         if (!SystemSelection)
@@ -574,7 +574,7 @@ void UAgentsDlg::RefreshDirectory()
         SelectedSystem = SystemSelection ? *SystemSelection : NAME_None;
         AgentChoices.Reset();
         if (Catalog)
-            for (FName Agent : Catalog->GetSystemAgents(SelectedSystem)) AgentChoices.Add(MakeShared<FName>(Agent));
+            for (FName Agent : Catalog->GetSystemAgents(SelectedSystem, DirectoryLevel)) AgentChoices.Add(MakeShared<FName>(Agent));
         TSharedPtr<FName> AgentSelection;
         for (const auto& Agent : AgentChoices) if (*Agent == SelectedAgent) AgentSelection = Agent;
         if (!AgentSelection)
@@ -600,8 +600,11 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
     const auto AgentLabel = [Catalog](FName Id)
     {
         const auto* Agent = Catalog ? Catalog->FindAgent(Id) : nullptr;
-        return Agent ? FText::FromString(FString::Printf(TEXT("%s   /   LEVEL %d"), *Agent->DisplayName, Agent->Level))
-            : INVTEXT("No neutral or own-empire agents");
+        if (!Agent) return INVTEXT("No agents match the current filters");
+        const FText Label = FText::Format(INVTEXT("{0} / LEVEL {1}"), FText::FromString(Agent->DisplayName), FText::AsNumber(Agent->Level));
+        if (Catalog->CanContact(Id)) return Label;
+        return FText::Format(INVTEXT("{0} / REQUIRES {1}"), Label,
+            FText::FromString(UTF8_TO_TCHAR(PlayerCharacter::RankName(Catalog->GetRequiredRank(Id)))));
     };
     const auto Content = SNew(SOverlay)
         + SOverlay::Slot()
@@ -624,6 +627,24 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                     + SHorizontalBox::Slot().FillWidth(1)
                     [SNew(SButton).Text(INVTEXT("EMPIRE-WIDE"))
                         .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Show neutral and own-empire agents throughout the galaxy")))
+    auto LevelFilters = SNew(SHorizontalBox).Visibility(bOrionOnly ? EVisibility::Collapsed : EVisibility::Visible);
+    for (int32 Level = 0; Level <= 4; ++Level)
+    {
+        LevelFilters->AddSlot().FillWidth(1.f).Padding(0, 0, Level == 4 ? 0 : 4, 0)
+        [
+            SNew(SButton).Text(Level == 0 ? INVTEXT("ALL LEVELS") : FText::Format(INVTEXT("LEVEL {0}"), FText::AsNumber(Level)))
+            .ButtonColorAndOpacity_Lambda([this, Level]()
+            {
+                return DirectoryLevel == Level ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f);
+            })
+            .OnClicked_Lambda([this, Level]()
+            {
+                DirectoryLevel = Level;
+                RefreshDirectory();
+                return FReply::Handled();
+            })
+        ];
+    }
                         .ButtonColorAndOpacity_Lambda([this]() { return DirectoryScope == EAgentDirectoryScope::EmpireWide ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f); })
                         .OnClicked_Lambda([this]() { DirectoryScope=EAgentDirectoryScope::EmpireWide; RefreshDirectory(); return FReply::Handled(); })]
                 ]
@@ -648,6 +669,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                             .OnGenerateWidget_Lambda([AgentLabel](TSharedPtr<FName> Item) { return SNew(STextBlock).Text(AgentLabel(*Item)).Font(MissionUIStyle::GetRowFont(14)); })
                             .OnSelectionChanged_Lambda([this](TSharedPtr<FName> Item,ESelectInfo::Type)
                             { if (bRefreshingDirectory) return; SelectedAgent=Item ? *Item : NAME_None; SelectDirectoryAgent(); })
+                + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, bOrionOnly ? 0 : 6)[LevelFilters]
                             [SNew(STextBlock).Text_Lambda([this,AgentLabel]() { return AgentLabel(SelectedAgent); }).Font(MissionUIStyle::GetHeaderFont(15))]]]
                 ]
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 12, 12)

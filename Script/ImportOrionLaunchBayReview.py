@@ -1136,6 +1136,53 @@ def blast_deflector_material():
     return material
 
 
+def furnish_crew_berths(box, furnish, sign_label, position, floor, yaw, prefix):
+    mezz = 18.0
+    root = "/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/"
+
+    def bathroom_fixture(mesh, label, x, y, size, rotation=0):
+        furnish("Bathroom", mesh, label, x, y, size, rotation)
+
+    def shower(label, x, y):
+        box(label + " shower tray", x, y, .035, (.80, .75, .07), collision=True)
+        fit_bulkhead_part(prefix + label + " shower head", asset(root + "Bathroom/Fenris_Bathroom_ShowerHead"),
+                          position(x, y, floor+mezz+2.12), (.21, .21, .22), yaw)
+
+    box("officer cabin divider", 647.5, -8.2, 1.75, (.16, 5.6, 3.5), collision=True)
+    for number, x in enumerate((645.0, 650.0), 1):
+        label = f"Officer cabin {number}"
+        for offset in (-1.66, 1.66):
+            box(label + " entry wall", x+offset, -5.43, 1.75, (1.64, .16, 3.5), collision=True)
+        box(label + " entry header", x, -5.43, 2.85, (1.72, .16, 1.30), collision=True)
+        sign_label("crew berth number", f"OFFICER CABIN {number:02d}", x, -5.32, mezz+2.38, 13, yaw+90)
+        for offset in (-1.82, -.68):
+            furnish("CrewQuarters", "Prop_BunkBed01", label + " rack", x+offset, -9.55, (1.0, 2.15, 1.82))
+        furnish("CrewQuarters", "Panel_BunkAndCupboards01", label + " lockers", x-1.3, -6.0, (1.45, .44, 1.95))
+        furnish("CaptainsQuarters", "Prop_OfficeDesk01_", label + " table", x+1.55, -6.47, (1.25, .64, .76))
+        box(label + " head privacy wall", x+.43, -9.75, 1.32, (.14, 2.5, 2.64), collision=True)
+        box(label + " head return", x+2.10, -8.48, 1.32, (.60, .14, 2.64), collision=True)
+        bathroom_fixture("Toilet", label + " toilet", x+1.05, -10.18, (.48, .66, .53))
+        shower(label, x+1.98, -10.31)
+
+    # The enlisted washroom is screened off from the racks and entered from
+    # the shared room, with a clear passage centered on the existing doorway.
+    for offset in (-2.95, 2.95):
+        box("communal head partition", 647.5+offset, 8.1, 1.75, (4.1, .16, 3.5), collision=True)
+    box("communal head entry header", 647.5, 8.1, 2.85, (1.80, .16, 1.30), collision=True)
+    sign_label("crew berth number", "COMMUNAL HEAD", 647.5, 7.98, mezz+2.40, 13, yaw-90)
+    for x in (644.2, 645.6, 649.4, 650.8):
+        furnish("CrewQuarters", "Prop_BunkBed01", "Enlisted rack", x, 6.3, (1.02, 2.12, 1.82))
+    furnish("CrewQuarters", "Panel_BunkAndCupboards01", "Enlisted lockers port", 644.0, 3.65, (2.05, .48, 1.95))
+    furnish("CrewQuarters", "Panel_BunkAndCupboards01", "Enlisted lockers starboard", 651.0, 3.65, (2.05, .48, 1.95))
+    for x in (643.65, 644.85):
+        bathroom_fixture("Toilet", "Communal toilet", x, 10.53, (.48, .66, .53))
+        box("communal toilet stall divider", x+.60, 10.23, 1.05, (.10, 1.48, 2.10), collision=True)
+    for x in (650.85, 651.98):
+        shower("Communal", x, 10.43)
+        box("communal shower stall divider", x-.57, 10.30, 1.10, (.10, 1.32, 2.20), collision=True)
+    bathroom_fixture("Prop_BathroomSink01_", "Communal basin", 648.50, 10.56, (1.44, .50, .88))
+
+
 def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glass, lens, prefix):
     mezz = 18.0
 
@@ -1212,10 +1259,7 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
         furnish("CaptainsQuarters", "Prop_OfficeDesk01_", "galley mess table", x, -7.6, (1.8, .85, .76))
         for offset in (-1.20, 1.20):
             furnish("CaptainsQuarters", "Prop_BarStool01_001", "galley seat", x+offset, -7.6, (.51, .51, .69))
-    for number, x in enumerate((644.4, 650.6), 1):
-        furnish("CrewQuarters", "Prop_BunkBed01", "pilot bunk", x, -9.1, (1.05, 2.1, 1.8), 90)
-        sign_label("crew berth number", f"BERTH {number:02d}", x, -8.35, mezz+2.10, 12, yaw+90)
-    furnish("CrewQuarters", "Panel_BunkAndCupboards01", "berth storage", 647.5, -10.4, (2.1, .52, 1.95))
+    furnish_crew_berths(box, furnish, sign_label, position, floor, yaw, prefix)
     for x in (654.4, 660.6):
         furnish("Medbay", "Prop_MedBed01_002", "medbay treatment bed", x, 8.1, (1.0, 2.2, 1.0), 90)
     furnish("Medbay", "Prop_Furniture01_001", "medbay equipment cabinet", 657.5, 10.4, (2.0, .60, 1.80))
@@ -1238,7 +1282,6 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
     ops = "/Game/OrionMarsOperations/Meshes/Furniture/"
     for label, mesh, x, y, size in (
             ("galley supplies", "SM_Shelves_B", 653.6, -10.15, (1.45, .48, 1.7)),
-            ("berth writing desk", "SM_OfficeDesk_V2", 644.0, -5.8, (1.6, .66, .82)),
             ("medbay intake desk", "SM_OfficeDesk_V2", 661.1, 5.8, (1.6, .66, .82))):
         prop = fit_bulkhead_part(prefix + label, asset(ops + mesh),
             position(x, y, floor+mezz+size[2]/2), size, yaw)
@@ -1418,7 +1461,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                 label = f"{side} flight {flight+1} tread {index+1}"
                 if index < 24:
                     fit_bulkhead_part(prefix + label, stair_step, position(x, y, floor+top-.09),
-                                      (2.40, .30, .18), wall_yaw, ready_floor)
+                                      (2.40, .30, .18), yaw+90, ready_floor)
                 elif flight < 3:
                     # The last step is part of the landing surface. A second
                     # tread mesh at the same height leaves coplanar steel faces.

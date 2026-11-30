@@ -95,7 +95,7 @@ const FS_AgentCatalogRow* UAgentCatalogSubsystem::FindAgent(FName Id) const
     return Catalog.Find(Id);
 }
 
-bool UAgentCatalogSubsystem::CanContact(FName Id) const
+bool UAgentCatalogSubsystem::IsListed(FName Id) const
 {
     const auto* Agent = FindAgent(Id);
     const auto* Pilot = PlayerCharacter::GetCurrentPlayer();
@@ -104,25 +104,40 @@ bool UAgentCatalogSubsystem::CanContact(FName Id) const
     return Agent && Pilot && Agent->ServesEmpire(Pilot->GetEmpire());
 }
 
-TArray<FName> UAgentCatalogSubsystem::GetDirectorySystems(FName Origin, const TSet<FName>& Neighbors, EAgentDirectoryScope Scope) const
+int32 UAgentCatalogSubsystem::GetRequiredRank(FName Id) const
+{
+    const auto* Agent = FindAgent(Id);
+    if (!Agent) return 0;
+    const int32 LevelRank = FMath::Clamp(Agent->Level - 1, 0, 3);
+    return FMath::Max(Agent->MinimumRank, LevelRank);
+}
+
+bool UAgentCatalogSubsystem::CanContact(FName Id) const
+{
+    return IsListed(Id) && MissionRankRules::Unlocked(GetRequiredRank(Id));
+}
+
+TArray<FName> UAgentCatalogSubsystem::GetDirectorySystems(FName Origin, const TSet<FName>& Neighbors, EAgentDirectoryScope Scope, int32 Level) const
 {
     TSet<FName> Unique;
     for (const auto& Pair : Catalog)
     {
         const FName System(*Pair.Value.System);
-        if (CanContact(Pair.Key) && AgentDirectoryRules::IncludesSystem(Origin, System, Neighbors, Scope)) Unique.Add(System);
+        if ((!Level || Pair.Value.Level == Level) && IsListed(Pair.Key) &&
+            AgentDirectoryRules::IncludesSystem(Origin, System, Neighbors, Scope)) Unique.Add(System);
     }
     auto Systems = Unique.Array();
     Systems.Sort([](FName A, FName B) { return A.LexicalLess(B); });
     return Systems;
 }
 
-TArray<FName> UAgentCatalogSubsystem::GetSystemAgents(FName System) const
+TArray<FName> UAgentCatalogSubsystem::GetSystemAgents(FName System, int32 Level) const
 {
     TArray<FName> Agents;
     if (System.IsNone()) return Agents;
     for (const auto& Pair : Catalog)
-        if (FName(*Pair.Value.System) == System && CanContact(Pair.Key)) Agents.Add(Pair.Key);
+        if ((!Level || Pair.Value.Level == Level) && FName(*Pair.Value.System) == System && IsListed(Pair.Key))
+            Agents.Add(Pair.Key);
     Agents.Sort([this](FName A, FName B)
     {
         const auto& Left = Catalog.FindChecked(A);
@@ -139,7 +154,7 @@ TArray<int32> UAgentCatalogSubsystem::GetEligibleMissions(FName AgentId) const
     TArray<int32> Eligible;
     const auto* Agent = FindAgent(AgentId);
     auto* Game = Cast<USSWGameInstance>(GetGameInstance());
-    if (!Agent || !Game || !CanContact(AgentId) || !MissionRankRules::Unlocked(Agent->MinimumRank)) return Eligible;
+    if (!Agent || !Game || !CanContact(AgentId)) return Eligible;
 
     const auto* Players = Game->GetSubsystem<UStarshatterPlayerSubsystem>();
     const auto* Pilot = PlayerCharacter::GetCurrentPlayer();
@@ -707,7 +722,7 @@ bool UAgentCatalogSubsystem::AssignTrainingOperation(FName AgentId, bool bRequir
     auto* Game=Cast<USSWGameInstance>(GetGameInstance());
     const auto* Agent=FindAgent(AgentId);
     const auto* Pilot=PlayerCharacter::GetCurrentPlayer();
-    if(!Game || !Agent || Agent->Class!=EAgentClass::Training || !Pilot)return false;
+    if(!Game || !Agent || Agent->Class!=EAgentClass::Training || !Pilot || !CanContact(AgentId))return false;
     const auto Queue=Game->GetTrainingAgent().GetQueue(AgentAI::PilotKey(*Pilot));
     if(bRequireAcceptedMission && !Queue.ContainsByPredicate([](const AgentAI::FAssignment& Item){return Item.MissionId>=101 && Item.MissionId<=107 && (Item.State==AgentAI::EState::Accepted || Item.State==AgentAI::EState::InProgress);}))return false;
     if(Game->IsTrainingTestSession() && bRequireAcceptedMission)

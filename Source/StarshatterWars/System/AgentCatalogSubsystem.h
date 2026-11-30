@@ -60,8 +60,9 @@ public:
     const TMap<FName, FS_AgentCatalogRow>& GetCatalog() const { return Catalog; }
     const FS_AgentCatalogRow* FindAgent(FName Id) const;
     bool CanContact(FName Id) const;
-    TArray<FName> GetDirectorySystems(FName Origin, const TSet<FName>& Neighbors, EAgentDirectoryScope Scope) const;
-    TArray<FName> GetSystemAgents(FName System) const;
+    int32 GetRequiredRank(FName Id) const;
+    TArray<FName> GetDirectorySystems(FName Origin, const TSet<FName>& Neighbors, EAgentDirectoryScope Scope, int32 Level = 0) const;
+    TArray<FName> GetSystemAgents(FName System, int32 Level = 0) const;
     TArray<int32> GetEligibleMissions(FName AgentId) const;
     bool CanAccept(int32 MissionId, FName AgentId) const;
     bool CanReplayTrainingTest(int32 MissionId,FName AgentId) const;
@@ -88,6 +89,7 @@ public:
     FText GetCurrentOperationName() const;
 
 private:
+    bool IsListed(FName Id) const;
     bool IsCampaignIssuer(FName AgentId, int32 CampaignId) const;
     bool IsStoryUnlocked(const Campaign& Active, int32 MissionId) const;
     const FS_CampaignMission* FindScenario(int32 Id) const;
