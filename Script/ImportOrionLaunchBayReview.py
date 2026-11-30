@@ -155,6 +155,18 @@ def fit_bulkhead_part(label, mesh, center, dimensions, yaw, material=None, mirro
     return part
 
 
+def place_terminal_workstation(label, position, y, floor, yaw):
+    pack = "/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/CaptainsQuarters/"
+    for name, mesh, x, lateral, bottom, width, depth, height, angle in (
+            ("desk", "OfficeDesk01_", 713.26, 0.0, 0.0, 1.75, .67, .86, yaw + 90),
+            ("keyboard", "Keyboard01_", 713.12, 0.0, .86, .49, .22, .045, yaw + 90),
+            ("chair", "OfficeChair01_001", 712.24, .92, 0.0, .63, .65, .94, yaw + 90)):
+        part = fit_bulkhead_part(f"{label} integrated {name}", asset(pack + "Fenris_CaptainsQuarters_Prop_" + mesh),
+            position(x, y + lateral, floor + 18 + bottom + height / 2), (width, depth, height), angle)
+        if name != "keyboard":
+            enable_interior_collision(part)
+
+
 def launch_tube_centerlines():
     path = Path(unreal.Paths.project_content_dir()) / "GameData/Ships/ships.json"
     catalog = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -1425,7 +1437,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                              ("Sortie Board", 6.6, screen_type.SORTIES),
                              ("Flight Footage", 11, None)):
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
-        box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 1.95), collision=True)
+        box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25), collision=True)
         if action is not None:
             terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
                 position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))
@@ -1453,8 +1465,9 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
             plate.set_actor_scale3d(unreal.Vector(1, 155 / bounds.box_extent.y, 84 / bounds.box_extent.z))
         else:
             box(label + " screen surface", 713.95, y, 19.55, (.04, 3.1, 1.68), screen)
-        place_sign(label + " label", label.upper() + ("  [E]" if action is not None else ""),
-             713.90, y, 20.67, 20, yaw+180)
+        if action is None:
+            place_sign(label + " label", label.upper(), 713.90, y, 20.52, 13, yaw+180)
+        place_terminal_workstation(prefix + label, position, y, floor, yaw)
         box(label + " overhead light", 712.70, y, 21.65, (1.5, .55, .07), lens)
         room_light(label + " console task lighting", 712.70, y, 21.47, 115, 550)
 

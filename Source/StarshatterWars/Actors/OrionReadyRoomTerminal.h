@@ -6,6 +6,7 @@
 
 class UBoxComponent;
 class UWidgetComponent;
+class UTextRenderComponent;
 class Ship;
 class UPrimitiveComponent;
 class ULocalPlayer;
@@ -37,6 +38,7 @@ public:
     EOrionReadyRoomScreen Screen = EOrionReadyRoomScreen::Loadout;
 
 protected:
+    virtual void BeginPlay() override;
     void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
@@ -47,6 +49,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UWidgetComponent> Display;
+
+    UPROPERTY(VisibleAnywhere, Category = "Terminal")
+    TObjectPtr<UTextRenderComponent> FrameTitle;
 
     TSharedPtr<STextBlock> DisplayData;
     TSharedPtr<SWidget> Prompt;

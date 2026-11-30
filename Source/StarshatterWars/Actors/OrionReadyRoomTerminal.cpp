@@ -2,6 +2,7 @@
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Components/BoxComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Components/WidgetComponent.h"
 #include "AgentCatalogSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -47,6 +48,23 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetTwoSided(true);
     Display->SetManuallyRedraw(true);
     Display->SetWindowFocusable(false);
+
+    FrameTitle = CreateDefaultSubobject<UTextRenderComponent>(TEXT("FrameTitle"));
+    FrameTitle->SetupAttachment(GetRootComponent());
+    FrameTitle->SetRelativeLocation(FVector(35, 0, 97));
+    FrameTitle->SetRelativeRotation(FRotator(0, 180, 0));
+    FrameTitle->SetHorizontalAlignment(EHTA_Center);
+    FrameTitle->SetVerticalAlignment(EVRTA_TextCenter);
+    FrameTitle->SetWorldSize(13.f);
+    FrameTitle->SetTextRenderColor(FColor(150, 220, 235));
+    FrameTitle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FrameTitle->SetCastShadow(false);
+}
+
+void AOrionReadyRoomTerminal::BeginPlay()
+{
+    Super::BeginPlay();
+    UpdateLiveDisplay(nullptr);
 }
 
 void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
@@ -103,15 +121,15 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     }
     }
 
+    const FText Title = FText::FromString(Heading);
+    if (!FrameTitle->Text.EqualTo(Title))
+        FrameTitle->SetText(Title);
+
     if (!DisplayData.IsValid())
     {
         Display->SetSlateWidget(SNew(SBorder).Visibility(EVisibility::HitTestInvisible).Padding(42).BorderBackgroundColor(FLinearColor(.015f, .06f, .09f))
             [
                 SNew(SVerticalBox)
-                + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 22)
-                [SNew(STextBlock).Text(FText::FromString(Heading))
-                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 45))
-                    .ColorAndOpacity(FLinearColor(.38f, .88f, 1.f))]
                 + SVerticalBox::Slot().FillHeight(1)
                 [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 35))]
                 + SVerticalBox::Slot().AutoHeight()
