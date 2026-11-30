@@ -3983,8 +3983,9 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
     FTransform Mezzanine;
     const FlightDeck* LaunchDeck = Player.GetDock();
-    if (!MissionPtr || !MissionPtr->IsFreeFlight() || !LaunchDeck || !LaunchDeck->IsLaunchDeck() ||
-        Player.GetFlightPhase() >= EOPSMode::LOCKED || !Orion || !Orion->ResolveReadyRoomSpawn(Mezzanine))
+    if (!MissionPtr || !Orion || (!MissionPtr->IsFreeFlight() && !Orion->IsAwaitingFighterBoarding(Player)) ||
+        !LaunchDeck || !LaunchDeck->IsLaunchDeck() ||
+        Player.GetFlightPhase() >= EOPSMode::LOCKED || !Orion->ResolveReadyRoomSpawn(Mezzanine))
     {
         CloseOrionReadyingRoom();
         return false;

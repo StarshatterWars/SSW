@@ -211,6 +211,67 @@ void AFighterActor::UseNetworkChaseView()
 
 void AFighterActor::Tick(float DeltaTime)
 {
+bool AFighterActor::HasBoardingCanopy() const
+{
+    return BoardingFixedHull && BoardingCanopyMesh && BoardingInteriorMesh && !bNetworkChaseView;
+}
+
+void AFighterActor::SetBoardingCanopy(float OpenFraction)
+{
+    if (!HasBoardingCanopy() || !HullMesh)
+        return;
+
+    if (OpenFraction <= 0.f)
+    {
+        if (ClosedHull)
+        {
+            HullMesh->SetStaticMesh(ClosedHull);
+            ClosedHull = nullptr;
+        }
+        if (MovingCanopy) MovingCanopy->SetHiddenInGame(true);
+        if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(true);
+        return;
+    }
+
+    if (!MovingCanopy)
+    {
+        MovingCanopy = NewObject<UStaticMeshComponent>(this);
+        MovingCanopy->SetupAttachment(HullMesh);
+        MovingCanopy->SetStaticMesh(BoardingCanopyMesh);
+        MovingCanopy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        MovingCanopy->RegisterComponent();
+    }
+    if (!ExteriorInterior)
+    {
+        const AActor* Pit = CockpitComponent ? CockpitComponent->GetChildActor() : nullptr;
+        for (const UStaticMeshComponent* Part : TInlineComponentArray<UStaticMeshComponent*>(Pit))
+        {
+            if (!Part->GetStaticMesh() || Part->GetStaticMesh()->GetFName() != FName(*AuthoredCockpitModel))
+                continue;
+            ExteriorInterior = NewObject<UStaticMeshComponent>(this);
+            ExteriorInterior->SetupAttachment(FighterCockpitRoot);
+            ExteriorInterior->SetRelativeTransform(Part->GetComponentTransform().GetRelativeTransform(
+                FighterCockpitRoot->GetComponentTransform()));
+            ExteriorInterior->SetStaticMesh(BoardingInteriorMesh);
+            ExteriorInterior->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            ExteriorInterior->RegisterComponent();
+            break;
+        }
+    }
+    if (!ClosedHull)
+    {
+        ClosedHull = HullMesh->GetStaticMesh();
+        if (!ClosedHull) return;
+        HullMesh->SetStaticMesh(BoardingFixedHull);
+    }
+    const FQuat Rotation(BoardingCanopyAxis.GetSafeNormal(UE_SMALL_NUMBER, FVector::XAxisVector),
+        FMath::DegreesToRadians(BoardingCanopyAngle * OpenFraction));
+    MovingCanopy->SetRelativeLocationAndRotation(BoardingCanopyPivot - Rotation.RotateVector(BoardingCanopyPivot) +
+        BoardingCanopySlide * OpenFraction, Rotation);
+    MovingCanopy->SetHiddenInGame(false);
+    if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(false);
+}
+
     Super::Tick(DeltaTime);
     UpdateLandingGearPresentation();
     if (GetRuntimeShip()) ConfigureCockpitBlueprint();

@@ -191,6 +191,27 @@ bool FFighterNativeAttachmentsTest::RunTest(const FString& Parameters)
             AddInfo(FString::Printf(TEXT("Canopy centers hull=%s cockpit=%s local delta=%s"), *HullCanopy.ToString(), *CockpitCanopy.ToString(), *LiveFalcon->FighterCockpitRoot->GetComponentTransform().InverseTransformVector(HullCanopy - CockpitCanopy).ToString()));
             TestTrue(TEXT("Imported cockpit canopy aligns with actual hull canopy"),HullCanopy.Equals(CockpitCanopy,0.05));
 
+            const auto ClosedFalcon = LiveFalcon->HullMesh->GetStaticMesh();
+            TestTrue(TEXT("Falcon has all three boarding assets"), LiveFalcon->HasBoardingCanopy());
+            LiveFalcon->SetBoardingCanopy(1.f);
+            TestNotEqual(TEXT("Opening substitutes the hull without fixed glass"), LiveFalcon->HullMesh->GetStaticMesh(), ClosedFalcon);
+            bool bCanopyLifted = false;
+            bool bInteriorExposed = false;
+            for (const UStaticMeshComponent* Part : TInlineComponentArray<UStaticMeshComponent*>(LiveFalcon))
+            {
+                if (!Part->GetStaticMesh() || Part->bHiddenInGame) continue;
+                if (Part->GetStaticMesh()->GetFName() == TEXT("FalconCanopy"))
+                {
+                    const FVector Center = Part->GetStaticMesh()->GetBounds().Origin;
+                    bCanopyLifted = Part->GetRelativeTransform().TransformPosition(Center).Z > Center.Z;
+                }
+                bInteriorExposed |= Part->GetStaticMesh()->GetFName() == TEXT("FalconPitOpen");
+            }
+            TestTrue(TEXT("The rear hinge lifts the exterior canopy"), bCanopyLifted);
+            TestTrue(TEXT("The boarding view exposes the cockpit interior"), bInteriorExposed);
+            LiveFalcon->SetBoardingCanopy(0.f);
+            TestEqual(TEXT("Closing restores the original flight hull"), LiveFalcon->HullMesh->GetStaticMesh(), ClosedFalcon);
+
             TestTrue(TEXT("Falcon cockpit mount converts DEF bridge forward and height"),
                 LiveFalcon->FighterCockpitRoot->GetRelativeLocation().Equals(FVector(131.f,0.f,23.f)));
             TestTrue(TEXT("Falcon cockpit yaw matches gear minus ninety"),

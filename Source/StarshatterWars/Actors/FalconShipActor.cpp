@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/ChildActorComponent.h"
 #include "ShipWeaponMountComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
 
 AFalconShipActor::AFalconShipActor()
 {
@@ -13,6 +15,14 @@ AFalconShipActor::AFalconShipActor()
     ApplyFalconDefaults();
     ApplyAuthoredAttachmentDefaults();
     InitializeNativeAuthoredAttachments(TEXT("Falcon"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Fixed(TEXT("/Game/Models/Falcon/Canopy/FalconHullOpen.FalconHullOpen"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Canopy(TEXT("/Game/Models/Falcon/Canopy/FalconCanopy.FalconCanopy"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Interior(TEXT("/Game/Models/Falcon/Canopy/FalconPitOpen.FalconPitOpen"));
+    BoardingFixedHull = Fixed.Object;
+    BoardingCanopyMesh = Canopy.Object;
+    BoardingInteriorMesh = Interior.Object;
+    BoardingCanopyPivot = FVector(-.021, -69.141, 18.236);
+    BoardingCanopyAngle = -58.f;
     InitializeNativeFighterAttachments(TEXT("FalconPit"), 0.020000f, FVector(131.000000f, 0.000000f, 23.000000f), {
         FFighterLandingGearDefinition(TEXT("GearNose1"), FVector(90.000000f, 0.000000f, -8.000000f), FVector(120.000000f, 0.000000f, -28.000000f)),
         FFighterLandingGearDefinition(TEXT("GearLeft1"), FVector(-79.000000f, -20.000000f, -17.000000f), FVector(-75.000000f, -40.000000f, -37.000000f)),

@@ -5,7 +5,10 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "MissionBriefingDlg.h"
 #include "OrionIslandElevator.h"
+#include "OrionShipActor.h"
 #include "OrionReadyRoomTerminal.h"
+#include "Ship.h"
+#include "Sim.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -168,6 +171,13 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
     for (TActorIterator<AOrionIslandElevator> It(GetWorld()); It; ++It)
         if (It->CallFromLanding(*this))
             return;
+
+    if (Sim* Simulation = Sim::GetSim())
+        if (Ship* Fighter = Simulation->GetPlayerShip())
+            if (Ship* Carrier = Fighter->GetCarrier())
+                if (auto* Orion = Cast<AOrionShipActor>(Carrier->GetNativePresentation());
+                    Orion && Orion->TryBoardFighter(*Fighter, GetActorLocation()))
+                    return;
 
     AOrionReadyRoomTerminal* Nearest = nullptr;
     double BestDistance = TNumericLimits<double>::Max();

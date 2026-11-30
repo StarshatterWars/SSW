@@ -1214,6 +1214,10 @@ FlightDeck::Recover(Ship* s)
 	if (!OverThreshold(s))
 	{
 		// If the ship fell back under the approach threshold, revert RECOVERY -> ACTIVE:
+    if (const auto* Orion = Cast<AOrionShipActor>(carrier->GetNativePresentation());
+        Orion && Orion->HoldsBoardingLaunch(*slot->ship))
+        return false;
+
 		if (s->GetFlightPhase() == EOPSMode::RECOVERY)
 			s->SetFlightPhase(EOPSMode::ACTIVE);
 

@@ -67,6 +67,9 @@ public:
     bool UpdateLaunchTransfer(bool bPositiveX, double Elapsed, FVector& LiftPoint, FVector& DoorPoint);
     void PlayLaunchBayKlaxon();
     bool IsFighterTransferInProgress() const { return bFighterTransferInProgress; }
+    bool IsAwaitingFighterBoarding(Ship& Fighter) const;
+    bool TryBoardFighter(Ship& Fighter, const FVector& WalkerPosition);
+    bool HoldsBoardingLaunch(Ship& Fighter) const;
     bool HasRecoveryBay(int32 DeckIndex) const;
     FVector GetRecoveryDoorStop(int32 DeckIndex) const;
     bool GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const;
@@ -84,6 +87,9 @@ private:
     bool bPreparingLaunch = false;
     bool bPlayerLaunchAlert = false;
     bool bFighterTransferInProgress = false;
+    bool bPilotBoarded = false;
+    float BoardingCloseElapsed = 0.f;
+    TArray<TWeakObjectPtr<class AFighterActor>> BoardingFighters;
     float FighterTransferElapsed = 0.f;
     void CreateReadyingRoom();
 

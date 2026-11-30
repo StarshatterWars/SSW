@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "FlightDeck.h"
 #include "FlightDeckShield.h"
+#include "FighterActor.h"
 #include "Materials/MaterialInterface.h"
 #include "OrionLaunchBayComponent.h"
 #include "Ship.h"
@@ -190,6 +191,41 @@ void AOrionShipActor::OnConstruction(const FTransform& Transform)
     }
 }
 
+bool AOrionShipActor::IsAwaitingFighterBoarding(Ship& Fighter) const
+{
+    Sim* Simulation = Sim::GetSim();
+    const Mission* CurrentMission = Simulation ? Simulation->GetMission() : nullptr;
+    const auto* Visual = Cast<AFighterActor>(Fighter.GetNativePresentation());
+    FVector Start;
+    FTransform Spawn;
+    return CurrentMission && !CurrentMission->IsFreeFlight() &&
+        (FighterTransferMission != CurrentMission || !bPilotBoarded) &&
+        Visual && Visual->HasBoardingCanopy() && ResolveReadyRoomSpawn(Spawn) && ResolveFighterStart(Fighter, Start);
+}
+
+bool AOrionShipActor::TryBoardFighter(Ship& Fighter, const FVector& WalkerPosition)
+{
+    if (!IsAwaitingFighterBoarding(Fighter))
+        return false;
+    const auto* Visual = CastChecked<AFighterActor>(Fighter.GetNativePresentation());
+    const FVector ToCockpit = WalkerPosition - Visual->FighterCockpitRoot->GetComponentLocation();
+    if (ToCockpit.SizeSquared2D() > FMath::Square(550.0) || FMath::Abs(ToCockpit.Z) > 450.0)
+        return false;
+    bPilotBoarded = true;
+    return true;
+}
+
+bool AOrionShipActor::HoldsBoardingLaunch(Ship& Fighter) const
+{
+    Sim* Simulation = Sim::GetSim();
+    Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    FVector Start;
+    if (!Pilot || !ResolveFighterStart(Fighter, Start))
+        return false;
+    return IsAwaitingFighterBoarding(*Pilot) ||
+        (bPilotBoarded && FighterTransferMission == Simulation->GetMission() && bFighterTransferInProgress);
+}
+
 void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
 {
     constexpr float DoorSeconds = 1.35f;
@@ -201,6 +237,8 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
         FighterTransferMission = CurrentMission;
         FighterTransferElapsed = 0.f;
         bPreparingLaunch = false;
+        bPilotBoarded = false;
+        BoardingCloseElapsed = 0.f;
     }
     Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
     FVector Start;
@@ -212,6 +250,35 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
         bStaging = Character && Instance && FreeFlightAssignment::IsStarted(
             Instance->GetTrainingAgent(), AgentAI::PilotKey(*Character));
     }
+    const bool bAwaitingBoarding = bStaging && IsAwaitingFighterBoarding(*Pilot);
+    if (bAwaitingBoarding || (bPilotBoarded && BoardingCloseElapsed < 1.65f))
+    {
+        if (bAwaitingBoarding)
+        {
+            for (int32 DeckIndex = 0; DeckIndex < 2; ++DeckIndex)
+            {
+                const FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex);
+                if (!Deck) continue;
+                for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
+                    if (Ship* Fighter = Deck->GetShip(Slot); Fighter && ResolveFighterStart(*Fighter, Start))
+                        if (auto* Visual = Cast<AFighterActor>(Fighter->GetNativePresentation()); Visual && Visual->HasBoardingCanopy())
+                            BoardingFighters.AddUnique(Visual);
+            }
+        }
+        else
+            BoardingCloseElapsed += DeltaTime;
+        for (auto& Fighter : BoardingFighters)
+            if (Fighter.IsValid())
+            {
+                const float BoardingDelay = Fighter->GetRuntimeShip() == Pilot ? 0.f : .65f;
+                Fighter->SetBoardingCanopy(1.f - FMath::Clamp(BoardingCloseElapsed - BoardingDelay, 0.f, 1.f));
+            }
+        bFighterTransferInProgress = true;
+        return;
+    }
+    for (auto& Fighter : BoardingFighters)
+        if (Fighter.IsValid()) Fighter->SetBoardingCanopy(0.f);
+    BoardingFighters.Reset();
     if (bStaging)
     {
         bPreparingLaunch = true;

@@ -31,6 +31,8 @@ public:
     void SetCockpitViewActive(bool Active) { bCockpitViewActive = Active; }
     bool IsCockpitViewActive() const { return bCockpitViewActive; }
     void UseNetworkChaseView();
+    bool HasBoardingCanopy() const;
+    void SetBoardingCanopy(float OpenFraction);
     bool bCockpitViewActive = false;
     bool bNetworkChaseView = false;
     // Shuttles reuse a cockpit assembly without the Falcon-specific canopy alignment.
@@ -65,6 +67,13 @@ public:
     /** Compatibility entry point: synchronizes native components without creating markers or slots. */
     UFUNCTION(BlueprintCallable, Category="Fighter|Landing Gear") void SynchronizeLandingGearMarkers();
 protected:
+    UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") TObjectPtr<UStaticMesh> BoardingFixedHull;
+    UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") TObjectPtr<UStaticMesh> BoardingCanopyMesh;
+    UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") TObjectPtr<UStaticMesh> BoardingInteriorMesh;
+    UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") FVector BoardingCanopyPivot = FVector::ZeroVector;
+    UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") FVector BoardingCanopyAxis = FVector::XAxisVector;
+    UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") float BoardingCanopyAngle = 0.f;
+    UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") FVector BoardingCanopySlide = FVector::ZeroVector;
     /** Called once in each concrete native constructor with its authored definitions. */
     void InitializeNativeFighterAttachments(const TCHAR* CockpitModel, float CockpitScale,
         const FVector& CockpitPosition, const TArray<FFighterLandingGearDefinition>& Definitions);
@@ -72,4 +81,9 @@ protected:
     void ConfigureCockpitBlueprint();
     void UpdateCockpitPresentation();
     int32 LastReportedGearState = INDEX_NONE;
+
+private:
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> MovingCanopy;
+    UPROPERTY(Transient) TObjectPtr<UStaticMesh> ClosedHull;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> ExteriorInterior;
 };
