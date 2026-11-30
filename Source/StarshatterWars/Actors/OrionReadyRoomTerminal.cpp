@@ -48,6 +48,8 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetRelativeScale3D(FVector(.34));
     Display->SetDrawSize(FVector2D(900, 480));
     Display->SetTwoSided(true);
+    // World-space screens are tone-mapped with the dim mezzanine camera.
+    Display->SetTintColorAndOpacity(FLinearColor(4.f, 4.f, 4.f, 1.f));
     Display->SetManuallyRedraw(true);
     Display->SetWindowFocusable(false);
 
@@ -169,10 +171,12 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             [
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().FillHeight(1)
-                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 35))]
+                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 35))
+                    .ColorAndOpacity(FLinearColor(.78f, .9f, 1.f))]
                 + SVerticalBox::Slot().AutoHeight()
                 [SNew(STextBlock).Text(INVTEXT("E  OPEN PANEL"))
-                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 24))]
+                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 24))
+                    .ColorAndOpacity(FLinearColor(.5f, .8f, .94f))]
             ]);
     }
 

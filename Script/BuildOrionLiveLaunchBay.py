@@ -65,6 +65,10 @@ for actor in scene:
         floor_count = component.get_instance_count()
         add(component, [component.get_instance_transform(i, True) for i in range(floor_count)])
     elif isinstance(actor, unreal.StaticMeshActor):
+        # The review lift carries these pieces. Baking them independently leaves
+        # stationary cabin glass and collision in the live lower landing.
+        if isinstance(actor.get_attach_parent_actor(), unreal.OrionIslandElevator):
+            continue
         component = actor.get_component_by_class(unreal.StaticMeshComponent)
         walk = (actor.get_actor_enable_collision() and
                 component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION)
@@ -104,7 +108,7 @@ for actor in scene:
         leaf = actor.get_editor_property("leaf_mesh")
         add(leaf, [leaf.get_world_transform()])
     elif isinstance(actor, unreal.OrionIslandElevator):
-        for name in ("platform", "upper_gate", "cabin_door_port", "cabin_door_starboard"):
+        for name in ("platform", "upper_gate"):
             part = actor.get_editor_property(name)
             add(part, [part.get_world_transform()])
 

@@ -1605,6 +1605,10 @@ void UMissionNavDlg::RefreshDetailPanel()
 void UMissionNavDlg::SelectTerminalView(bool bRegion)
 {
     TerminalMode = bRegion ? EMissionNavMode::SECTOR : EMissionNavMode::SYSTEM;
+    if (TopButtonRow) TopButtonRow->SetVisibility(ESlateVisibility::Collapsed);
+    if (RightPanelBorder) RightPanelBorder->SetVisibility(ESlateVisibility::Collapsed);
+    if (UHorizontalBoxSlot* MapSlot = LeftPanelBorder ? Cast<UHorizontalBoxSlot>(LeftPanelBorder->Slot) : nullptr)
+        MapSlot->SetPadding(FMargin(0.f));
     LastPlayerSector.Reset();
     SetNavMode(TerminalMode.GetValue());
     RefreshFromMission();
