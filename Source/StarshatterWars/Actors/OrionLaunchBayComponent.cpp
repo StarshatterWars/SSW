@@ -75,6 +75,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Part->SetCollisionEnabled(bWalkCollision ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
         Part->SetCollisionResponseToAllChannels(ECR_Ignore);
         Part->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        if (bWalkCollision && !Group.bHidden)
+            Part->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
         Part->SetVisibility(!Group.bHidden);
         Part->SetCanEverAffectNavigation(false);
         Part->SetStaticMesh(Group.Mesh);

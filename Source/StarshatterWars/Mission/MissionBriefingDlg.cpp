@@ -1,5 +1,5 @@
-#include "GameFramework/SpringArmComponent.h"
 #include "MissionBriefingDlg.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "CombatDebugDamage.h"
 #include "MissionSceneIsolation.h"
 #include "Widgets/SNullWidget.h"
@@ -4025,6 +4025,8 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
 
     auto* Boom = Character->GetCameraBoom();
     Boom->TargetArmLength = 260.f;
+    Boom->ProbeChannel = ECC_GameTraceChannel1;
+    Boom->SocketOffset.Y = 0.0;
     Boom->ProbeSize = 10.f;
     Boom->bEnableCameraLag = true;
     Boom->CameraLagSpeed = 20.f;
