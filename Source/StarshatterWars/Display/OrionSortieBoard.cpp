@@ -1,4 +1,5 @@
 #include "OrionSortieBoard.h"
+#include "MissionUIStyle.h"
 
 #include "Engine/GameInstance.h"
 #include "Dom/JsonObject.h"
@@ -168,14 +169,14 @@ TArray<FSortieRow> ReadOrionSortieBoard(const Ship& Carrier, UGameInstance* Inst
     return Rows;
 }
 
-void FillOrionRosterTable(SVerticalBox& Table, TConstArrayView<FSortieRow> Rows)
+void FillOrionRosterTable(SVerticalBox& Table, TConstArrayView<FSortieRow> Rows, bool bPopup)
 {
     Table.ClearChildren();
-    auto AddRow = [&Table](TConstArrayView<FText> Cells, bool bHeader)
+    auto AddRow = [&Table, bPopup](TConstArrayView<FText> Cells, bool bHeader)
     {
         static constexpr float Widths[] = {2.8f, 1.15f, 1.65f, 1.25f, 1.1f, .65f, .8f};
         auto Line = SNew(SHorizontalBox);
-        const auto Font = FCoreStyle::GetDefaultFontStyle(bHeader ? TEXT("Bold") : TEXT("Regular"), 26);
+        const auto Font = bPopup ? MissionUIStyle::GetRowFont(12) : FCoreStyle::GetDefaultFontStyle(bHeader ? TEXT("Bold") : TEXT("Regular"), 26);
         const FLinearColor Color = bHeader ? FLinearColor(.5f, .8f, .94f) : FLinearColor(.88f, .94f, 1.f);
         for (int32 Index = 0; Index < Cells.Num(); ++Index)
             Line->AddSlot().FillWidth(Widths[Index]).Padding(5.f, 0.f)
@@ -187,7 +188,7 @@ void FillOrionRosterTable(SVerticalBox& Table, TConstArrayView<FSortieRow> Rows)
     };
     const FText Header[] = {INVTEXT("PILOT / RANK"), INVTEXT("CALLSIGN"), INVTEXT("FIGHTER"),
         INVTEXT("UNIT"), INVTEXT("STATUS"), INVTEXT("KILLS"), INVTEXT("SORTIES")};
-    AddRow(Header, true);
+    if (!bPopup) AddRow(Header, true);
     for (const FSortieRow& Row : Rows)
     {
         const FText Cells[] = {

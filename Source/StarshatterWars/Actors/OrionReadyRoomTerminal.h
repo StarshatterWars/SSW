@@ -52,6 +52,8 @@ private:
     void ClearPrompt();
     TSharedRef<SWidget> FrameWallDisplay(TSharedRef<SWidget> Content);
     void StartFootage();
+    UFUNCTION() void OnFootageOpened(FString Url);
+    UFUNCTION() void OnFootageFailed(FString Url);
     void UpdateLoadoutScreen(const Ship* Pilot);
 
     TWeakObjectPtr<class UMissionWeaponDlg> LoadoutEditor;

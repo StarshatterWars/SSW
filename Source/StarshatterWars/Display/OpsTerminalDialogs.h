@@ -2,6 +2,7 @@
 
 #include "NavigationDlg.h"
 #include "AgentsDlg.h"
+#include "Widgets/Views/SHeaderRow.h"
 #include "OpsTerminalDialogs.generated.h"
 
 class SVerticalBox;
@@ -34,6 +35,8 @@ private:
     EActiveTimerReturnType RefreshRows(double CurrentTime, float DeltaTime);
     TSharedPtr<SVerticalBox> Rows;
     FString LastSnapshot;
+    int32 SortColumn = 5;
+    EColumnSortMode::Type SortMode = EColumnSortMode::Descending;
 };
 
 UCLASS(Blueprintable)

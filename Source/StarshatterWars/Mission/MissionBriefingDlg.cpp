@@ -1,3 +1,4 @@
+#include "GameFramework/SpringArmComponent.h"
 #include "MissionBriefingDlg.h"
 #include "CombatDebugDamage.h"
 #include "MissionSceneIsolation.h"
@@ -4021,6 +4022,14 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     auto* Character = GetWorld()->SpawnActor<AStarshatterWarsCharacter>(CharacterClass, SpawnLocation, SpawnRotation, Spawn);
     if (!Character)
         return false;
+
+    auto* Boom = Character->GetCameraBoom();
+    Boom->TargetArmLength = 260.f;
+    Boom->ProbeSize = 10.f;
+    Boom->bEnableCameraLag = true;
+    Boom->CameraLagSpeed = 20.f;
+    Boom->CameraLagMaxDistance = 30.f;
+    Boom->bUseCameraLagSubstepping = true;
 
     PreviousReadyingPawn = PC.GetPawn();
     OrionReadyingPawn = Character;

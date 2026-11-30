@@ -4,12 +4,16 @@ import json
 from pathlib import Path
 import unreal
 
-LEVEL = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
+BASE_LEVEL = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
+LEVEL = "/Game/ThirdPerson/Maps/OrionForwardWindowsReview"
 DEST = "/Game/Models/Orion/LaunchBay"
 NAME = "DA_OrionLaunchBay"
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+assert levels.load_level(BASE_LEVEL)
+player_start, = [actor.get_actor_transform() for actor in actors.get_all_level_actors()
+                 if isinstance(actor, unreal.PlayerStart)]
 assert levels.load_level(LEVEL)
 scene = actors.get_all_level_actors()
 controller, = (actor for actor in scene if isinstance(actor, unreal.RecoveryBayLighting))
@@ -42,7 +46,6 @@ floor_count = 0
 terminal_placements = []
 fighter_lifts = []
 fighter_platforms = []
-player_start = None
 pilot_actor, = (actor for actor in scene if isinstance(actor, unreal.OrionIslandElevator)
                 and actor.get_actor_label().endswith(" pilot elevator"))
 pilot_lift = unreal.OrionLiftPlacement()
@@ -69,6 +72,12 @@ pilot_lift.set_editor_property("cabin", [
     for actor in scene if isinstance(actor, unreal.StaticMeshActor) and actor.get_attach_parent_actor() == pilot_actor
 ])
 
+stair_mesh = assets.load_asset("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/Fenris_Corridor_StairStep_01_001")
+assert stair_mesh
+stair_bounds = stair_mesh.get_bounds()
+stair_slots = tuple(item.material_interface.get_path_name() if item.material_interface else ""
+                    for item in stair_mesh.get_editor_property("static_materials"))
+
 for actor in scene:
     hidden = editor_hidden(actor)
     label = actor.get_actor_label()
@@ -79,7 +88,6 @@ for actor in scene:
         terminal_placements.append(terminal)
         continue
     if isinstance(actor, unreal.PlayerStart):
-        player_start = actor.get_actor_transform()
         continue
     if label.startswith("Launch bulkhead / flight elevator ") and label.endswith(" platform"):
         fighter_lifts.append(actor.get_actor_location())
@@ -97,6 +105,23 @@ for actor in scene:
         walk = (actor.get_actor_enable_collision() and
                 component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION and
                 not label.endswith((" integrated desk", " integrated chair")))
+        if label.startswith(("Forward windows / stair ", "Forward windows / access stair ")) and label.rsplit(" ", 1)[-1].isdigit():
+            # Preserve the authored riser collision and mount the Fenris tread at its top.
+            add(component, [actor.get_actor_transform()], walk=True, hidden=True)
+            center, extent = actor.get_actor_bounds(False)
+            depth, width, thickness = 2*extent.x, 2*extent.y, min(16., 2*extent.z)
+            scale = unreal.Vector(width/(2*stair_bounds.box_extent.x), depth/(2*stair_bounds.box_extent.y),
+                                  thickness/(2*stair_bounds.box_extent.z))
+            origin = stair_bounds.origin
+            center += unreal.Vector(origin.y*scale.y, -origin.x*scale.x, extent.z-thickness/2-origin.z*scale.z)
+            groups[(stair_mesh.get_path_name(), stair_slots, -1, False, False, False, False)].append(
+                unreal.Transform(location=center, rotation=unreal.Rotator(yaw=90), scale=scale))
+            materials_seen.update(path for path in stair_slots if path)
+            continue
+        if label.startswith("Forward windows / ") and label.endswith("doorway head"):
+            location = actor.get_actor_location()
+            location.z -= 185
+            crew_doors.append(unreal.Transform(location=location))
         if not hidden or walk:
             door = ("recovery style transfer door " in label or
                     "closed fighter door backing" in label)
@@ -112,7 +137,7 @@ for actor in scene:
         light.set_editor_property("radius", component.get_editor_property("attenuation_radius"))
         light.set_editor_property("alert_light", "CeilingLens" in label)
         lights.append(light)
-    elif isinstance(actor, unreal.TextRenderActor) and ("crew locator" in label or "crew berth number" in label or label.endswith(("aft bypass sign", "aft doorway title", " GALLEY sign", " MEDBAY sign", " PILOT BERTHS sign", " CREW SERVICES sign"))):
+    elif isinstance(actor, unreal.TextRenderActor) and (label.startswith(("Forward windows / ", "Orion window decks / ")) or "crew locator" in label or "crew berth number" in label or label.endswith(("aft bypass sign", "aft doorway title", " GALLEY sign", " MEDBAY sign", " PILOT BERTHS sign", " CREW SERVICES sign"))):
         source = actor.get_component_by_class(unreal.TextRenderComponent)
         sign = unreal.OrionInteriorSign()
         sign.set_editor_property("transform", source.get_world_transform())
@@ -137,6 +162,16 @@ for actor in scene:
             part = actor.get_editor_property(name)
             add(part, [part.get_world_transform()], walk=name == "upper_gate")
 
+platform = pilot_actor.get_editor_property("platform")
+deck = platform.get_material(0).get_path_name()
+collar_key = ("/Engine/BasicShapes/Cube.Cube", (deck,), -1, False, True, False, False)
+materials_seen.add(deck)
+for height in (-2034.1747, -234.1747):
+    for x, y, dx, dy in ((69753, 0, 18, 342), (70147, 0, 18, 342),
+                         (69950, -167, 376, 8), (69950, 167, 376, 8)):
+        groups[collar_key].append(unreal.Transform(location=unreal.Vector(x,y,height-10),
+                                                   scale=unreal.Vector(dx/100,dy/100,.20)))
+
 materials_seen.update(controller.get_editor_property(name).get_path_name() for name in
                       ("normal_lens_material", "recovery_lens_material", "idle_guidance_material", "pulse_guidance_material"))
 assert levels.load_level("/Game/ThirdPerson/Maps/OrionCenterIslandFurnishings")
@@ -147,7 +182,7 @@ for actor in actors.get_all_level_actors():
 assert floor_count == 7412
 assert sum(len(transforms) for key, transforms in groups.items() if key[-1]) == 10
 assert all(len(group) == 2 for key, group in groups.items() if key[2] >= 0)
-assert any("SM_OrionHullWithoutLaunchInterior" in key[0] for key in groups)
+assert any("SM_OrionHullForwardWindows" in key[0] for key in groups)
 assert any("/OrionMarsOperations/" in key[0] and "OfficeDesk" in key[0] for key in groups), "furnishings not loaded"
 base_materials = set()
 for path in sorted(materials_seen):
@@ -183,7 +218,7 @@ else:
     layout = unreal.AssetToolsHelpers.get_asset_tools().create_asset(NAME, DEST, unreal.OrionLaunchBayLayout, factory)
 assert layout
 assert lights and decals and len(shield_openings) == 2
-assert len(terminal_placements) == 7 and len(fighter_lifts) == 4 and player_start
+assert len(terminal_placements) in (6, 7) and len(fighter_lifts) == 4 and player_start
 data_path = Path(unreal.Paths.project_content_dir()) / "GameData/FlightDecks/Orion.json"
 starts = json.loads(data_path.read_text(encoding="utf-8"))["fighter_starts"]
 assert {(point["deck_index"], point["slot_index"]) for point in starts} == {
@@ -200,7 +235,7 @@ layout.set_editor_property("shield_openings", shield_openings)
 layout.set_editor_property("terminals", terminal_placements)
 layout.set_editor_property("fighter_lift_positions", fighter_lifts)
 layout.set_editor_property("pilot_lift", pilot_lift)
-assert len(crew_doors) == 5
+assert len(crew_doors) == 25
 layout.set_editor_property("crew_bulkhead_doors", crew_doors)
 assert len(interior_signs) >= 3
 layout.set_editor_property("interior_signs", interior_signs)

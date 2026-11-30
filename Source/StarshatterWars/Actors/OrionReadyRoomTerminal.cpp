@@ -146,11 +146,14 @@ void AOrionReadyRoomTerminal::StartFootage()
         return;
 
     FootagePlayer = NewObject<UMediaPlayer>(this);
+    FootagePlayer->PlayOnOpen = true;
     FootagePlayer->SetLooping(true);
+    FootagePlayer->SetNativeVolume(0.f);
     FootageTexture = NewObject<UMediaTexture>(this);
     FootageTexture->SetMediaPlayer(FootagePlayer);
     FootageTexture->UpdateResource();
     FootageBrush = MakeShared<FSlateBrush>();
+    FootageBrush->DrawAs = ESlateBrushDrawType::Image;
     FootageBrush->SetResourceObject(FootageTexture);
     FootageBrush->SetImageSize(FVector2D(DisplayWidth, DisplayHeight));
     Display->SetTintColorAndOpacity(FLinearColor::White);
@@ -158,8 +161,27 @@ void AOrionReadyRoomTerminal::StartFootage()
     Display->SetSlateWidget(FrameWallDisplay(
         SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
         [SNew(SImage).Image(FootageBrush.Get())]));
-    FootagePlayer->OpenFile(FPaths::ConvertRelativePathToFull(
-        FPaths::ProjectContentDir() / TEXT("Movies/Menu/BattleAttract.mp4")));
+    FootagePlayer->OnMediaOpened.AddDynamic(this, &AOrionReadyRoomTerminal::OnFootageOpened);
+    FootagePlayer->OnMediaOpenFailed.AddDynamic(this, &AOrionReadyRoomTerminal::OnFootageFailed);
+    const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("Movies/Menu/BattleAttract.mp4"));
+    if (!FootagePlayer->OpenFile(Path))
+        OnFootageFailed(Path);
+}
+
+void AOrionReadyRoomTerminal::OnFootageOpened(FString)
+{
+    FootagePlayer->SelectTrack(EMediaPlayerTrack::Audio, INDEX_NONE);
+    FootagePlayer->SetLooping(true);
+    FootagePlayer->Play();
+    Display->RequestRedraw();
+}
+
+void AOrionReadyRoomTerminal::OnFootageFailed(FString Url)
+{
+    UE_LOG(LogTemp, Warning, TEXT("Orion flight footage could not open %s"), *Url);
+    Display->SetSlateWidget(FrameWallDisplay(
+        SNew(STextBlock).Text(INVTEXT("Flight footage unavailable"))
+            .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 34))));
 }
 
 void AOrionReadyRoomTerminal::UpdateLoadoutScreen(const Ship* Pilot)

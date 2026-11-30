@@ -70,7 +70,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         // The trim mesh spans the ship and includes interior-facing hull faces.
         // Walkable floors, walls and guard rails have separate authored collision.
         const bool bWalkCollision = Group.bWalkCollision && Group.Mesh &&
-            Group.Mesh->GetFName() != TEXT("SM_OrionHullWithoutLaunchInterior");
+            Group.Mesh->GetFName() != TEXT("SM_OrionHullWithoutLaunchInterior") &&
+            Group.Mesh->GetFName() != TEXT("SM_OrionHullForwardWindows");
         Part->SetCollisionEnabled(bWalkCollision ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
         Part->SetCollisionResponseToAllChannels(ECR_Ignore);
         Part->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
