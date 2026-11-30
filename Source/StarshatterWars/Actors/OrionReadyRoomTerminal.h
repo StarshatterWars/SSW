@@ -50,7 +50,13 @@ protected:
 
 private:
     void ClearPrompt();
+    TSharedRef<SWidget> FrameWallDisplay(TSharedRef<SWidget> Content);
     void StartFootage();
+    void UpdateLoadoutScreen(const Ship* Pilot);
+
+    TWeakObjectPtr<class UMissionWeaponDlg> LoadoutEditor;
+    UPROPERTY(Transient)
+    TObjectPtr<class UShipBriefingPreview> LoadoutPreview;
 
     UPROPERTY(Transient)
     TObjectPtr<class UMediaPlayer> FootagePlayer;

@@ -67,6 +67,7 @@
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "ShipActor.h"
+#include "OrionSortieBoard.h"
 #include "UObject/UObjectIterator.h"
 
 // The simulation owns Ship, while UE owns AShipActor. Break that link before
@@ -1073,6 +1074,9 @@ void SimRegion::UpdateShips(double seconds)
     auto QueueDestroyedShip = [this](Ship* Destroyed) {
         if (dead_ships.contains(Destroyed)) return;
         dead_ships.append(Destroyed);
+        if (auto* Presentation = Destroyed->GetNativePresentation())
+            if (auto* Instance = Presentation->GetGameInstance())
+                RecordOrionFighterLoss(*Destroyed, *Instance);
         if (sim) {
             sim->OnShipRetired.Broadcast(*Destroyed, *this);
             sim->ProcessEventTrigger(MissionEvent::TRIGGER_DESTROYED, 0, Destroyed->GetName());

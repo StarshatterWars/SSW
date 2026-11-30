@@ -65,6 +65,7 @@ class STARSHATTERWARS_API UMissionBriefingDlg : public UBaseScreen
     GENERATED_BODY()
 
 public:
+    UMissionWeaponDlg* GetOrionLoadoutEditor() const { return MissionWepPanel; }
     bool OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen);
     bool HandleOrionWalkthroughEscape(APlayerController& Player);
     bool HandleContactsRadioKey(const FKey& Key);

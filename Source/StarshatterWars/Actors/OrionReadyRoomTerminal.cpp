@@ -26,11 +26,15 @@
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/PlayerController.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Styling/CoreStyle.h"
 #include "MissionBriefingDlg.h"
+#include "MissionWeaponDlg.h"
+#include "ShipBriefingPreview.h"
+#include "ShipDesign.h"
 
 AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
 {
@@ -80,8 +84,8 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetDrawSize(FVector2D(DisplayWidth, DisplayHeight));
     Display->SetTwoSided(true);
     Display->SetBlendMode(EWidgetBlendMode::Opaque);
-    // World-space screens are tone-mapped with the dim mezzanine camera.
-    Display->SetTintColorAndOpacity(FLinearColor(4.f, 4.f, 4.f, 1.f));
+    // Keep the terminal readable under the mezzanine camera exposure.
+    Display->SetTintColorAndOpacity(FLinearColor(32.f, 32.f, 32.f, 1.f));
     Display->SetRedrawTime(1.f);
     Display->SetTickWhenOffscreen(true);
     Display->SetManuallyRedraw(false);
@@ -97,6 +101,7 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     FrameTitle->SetTextRenderColor(FColor(150, 220, 235));
     FrameTitle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     FrameTitle->SetCastShadow(false);
+    FrameTitle->SetVisibility(false);
 }
 
 TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameDisplay(TSharedRef<SWidget> Content)
@@ -104,6 +109,22 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameDisplay(TSharedRef<SWidget> Co
     static const FSlateRoundedBoxBrush Frame(FLinearColor(.018f, .034f, .048f),
         8.f, FLinearColor(.16f, .48f, .58f), 2.f);
     return SNew(SBorder).BorderImage(&Frame).Padding(22.f)[Content];
+}
+
+TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget> Content)
+{
+    const TWeakObjectPtr<UTextRenderComponent> Title = FrameTitle;
+    return FrameDisplay(
+        SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(10.f, 0.f, 10.f, 12.f)
+        [
+            SNew(STextBlock)
+                .Text_Lambda([Title]() { return Title.IsValid() ? Title->Text : FText::GetEmpty(); })
+                .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 38))
+                .ColorAndOpacity(FLinearColor(.55f, .85f, .94f))
+        ]
+        + SVerticalBox::Slot().FillHeight(1.f)
+        [Content]);
 }
 
 void AOrionReadyRoomTerminal::BeginPlay()
@@ -131,11 +152,68 @@ void AOrionReadyRoomTerminal::StartFootage()
     FootageTexture->UpdateResource();
     FootageBrush = MakeShared<FSlateBrush>();
     FootageBrush->SetResourceObject(FootageTexture);
+    FootageBrush->SetImageSize(FVector2D(DisplayWidth, DisplayHeight));
     Display->SetTintColorAndOpacity(FLinearColor::White);
     Display->SetRedrawTime(0.f);
-    Display->SetSlateWidget(SNew(SImage).Image(FootageBrush.Get()));
+    Display->SetSlateWidget(FrameWallDisplay(
+        SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+        [SNew(SImage).Image(FootageBrush.Get())]));
     FootagePlayer->OpenFile(FPaths::ConvertRelativePathToFull(
         FPaths::ProjectContentDir() / TEXT("Movies/Menu/BattleAttract.mp4")));
+}
+
+void AOrionReadyRoomTerminal::UpdateLoadoutScreen(const Ship* Pilot)
+{
+    FrameTitle->SetText(INVTEXT("FIGHTER LOADOUT"));
+    APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+    if (!Controller)
+        return;
+
+    if (!LoadoutEditor.IsValid() && Pilot)
+    {
+        TArray<UUserWidget*> Widgets;
+        UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, Widgets, UMissionBriefingDlg::StaticClass(), false);
+        for (UUserWidget* Widget : Widgets)
+            if (auto* Briefing = Cast<UMissionBriefingDlg>(Widget); Briefing && Briefing->GetOwningPlayer() == Controller)
+                if (auto* Editor = Briefing->GetOrionLoadoutEditor())
+                {
+                    LoadoutEditor = Editor;
+                    break;
+                }
+    }
+    if (!LoadoutPreview)
+    {
+        LoadoutPreview = CreateWidget<UShipBriefingPreview>(Controller, UShipBriefingPreview::StaticClass());
+        if (!LoadoutPreview)
+            return;
+        Display->SetSlateWidget(FrameWallDisplay(
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().FillWidth(.47f).VAlign(VAlign_Center).Padding(12.f)
+            [
+                SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 34))
+                    .ColorAndOpacity(FLinearColor(.88f, .94f, 1.f)).AutoWrapText(true)
+            ]
+            + SHorizontalBox::Slot().FillWidth(.53f)
+            [LoadoutPreview->TakeWidget()]));
+    }
+
+    UMissionWeaponDlg* Editor = LoadoutEditor.Get();
+    if (Pilot && Editor)
+        Editor->RefreshTerminalPreview(*LoadoutPreview);
+    else
+        LoadoutPreview->SetPreviewActive(false);
+
+    const FText LoadoutText = Pilot ? FText::Format(INVTEXT("{0}\n\nPRESET\n{1}\n\nPRIMARY\n{2}\n\nSECONDARY\n{3}"),
+        FText::FromString(UTF8_TO_TCHAR(Pilot->Design() ? Pilot->Design()->DisplayName() : Pilot->GetShipClassName())),
+        Editor ? Editor->GetTerminalCurrentPreset() : INVTEXT("Awaiting loadout"),
+        Pilot->GetPrimary() ? FText::FromString(UTF8_TO_TCHAR(Pilot->GetPrimary()->GetName())) : INVTEXT("None"),
+        Pilot->GetSecondary() ? FText::FromString(UTF8_TO_TCHAR(Pilot->GetSecondary()->GetName())) : INVTEXT("None"))
+        : INVTEXT("No fighter assigned");
+    if (!DisplayData->GetText().EqualTo(LoadoutText))
+    {
+        DisplayData->SetText(LoadoutText);
+        Display->RequestRedraw();
+    }
 }
 
 void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
@@ -149,19 +227,42 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     switch (Screen)
     {
     case EOrionReadyRoomScreen::Loadout:
-        Heading = TEXT("FIGHTER LOADOUT");
-        if (Pilot) Data = FString::Printf(TEXT("%s\nPrimary  %s\nSecondary  %s"),
-            UTF8_TO_TCHAR(Pilot->GetShipClassName()),
-            Pilot->GetPrimary() ? UTF8_TO_TCHAR(Pilot->GetPrimary()->GetName()) : TEXT("None"),
-            Pilot->GetSecondary() ? UTF8_TO_TCHAR(Pilot->GetSecondary()->GetName()) : TEXT("None"));
-        break;
+        UpdateLoadoutScreen(Pilot);
+        return;
     case EOrionReadyRoomScreen::Agents:
-        Heading = TEXT("ORION ASSIGNMENTS");
-        if (auto* Instance = GetGameInstance())
-            if (const auto* Catalog = Instance->GetSubsystem<UAgentCatalogSubsystem>())
-                Data = Catalog->GetCurrentOperationName().ToString();
-        if (Data.IsEmpty()) Data = TEXT("Awaiting assignment");
+    {
+        Heading = TEXT("ORION MISSIONS");
+        TArray<int32> MissionIds;
+        auto* Instance = GetGameInstance();
+        auto* Catalog = Instance ? Instance->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
+        if (Catalog)
+        {
+            for (const auto& Entry : Catalog->GetCatalog())
+            {
+                if (!Catalog->CanContact(Entry.Key))
+                    continue;
+                const auto Offered = Entry.Value.Class == EAgentClass::Training
+                    ? Entry.Value.MissionIds : Catalog->GetEligibleMissions(Entry.Key);
+                for (int32 Id : Offered)
+                    if (!MissionIds.Contains(Id) && Catalog->IsOrionMission(Id))
+                        MissionIds.Add(Id);
+            }
+            MissionIds.Sort();
+            constexpr int32 MissionsPerPage = 10;
+            const int32 Pages = FMath::Max(1, FMath::DivideAndRoundUp(MissionIds.Num(), MissionsPerPage));
+            const int32 Page = FMath::FloorToInt(GetWorld()->GetTimeSeconds() / 8.0) % Pages;
+            const int32 End = FMath::Min(MissionIds.Num(), (Page + 1) * MissionsPerPage);
+            for (int32 Index = Page * MissionsPerPage; Index < End; ++Index)
+            {
+                if (!Data.IsEmpty())
+                    Data += TEXT("\n");
+                Data += Catalog->GetMissionTitle(MissionIds[Index]).ToString();
+            }
+        }
+        if (Data.IsEmpty())
+            Data = TEXT("No Orion missions available");
         break;
+    }
     case EOrionReadyRoomScreen::System:
         Heading = TEXT("SYSTEM MAP");
         if (System)
@@ -190,8 +291,8 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     case EOrionReadyRoomScreen::Sorties:
     {
         FrameTitle->SetText(INVTEXT("PILOT SORTIE BOARD"));
-        const TArray<FSortieRow> Rows = Source
-            ? ReadOrionSortieBoard(Source->GetIFF(), GetGameInstance()) : TArray<FSortieRow>();
+        const TArray<FSortieRow> Rows = Carrier && Carrier->GetRuntimeShip()
+            ? ReadOrionSortieBoard(*Carrier->GetRuntimeShip(), GetGameInstance()) : TArray<FSortieRow>();
         constexpr int32 RowsPerPage = 12;
         const int32 Pages = FMath::Max(1, FMath::DivideAndRoundUp(Rows.Num(), RowsPerPage));
         const int32 Page = FMath::FloorToInt(GetWorld()->GetTimeSeconds() / 8.0) % Pages;
@@ -199,37 +300,15 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
         for (int32 Index = Page * RowsPerPage; Index < FMath::Min(Rows.Num(), (Page + 1) * RowsPerPage); ++Index)
         {
             const FSortieRow& Row = Rows[Index];
-            Key += FString::Printf(TEXT("\n%s|%d|%d"), *Row.Pilot, Row.Kills, Row.Sorties);
+            Key += FString::Printf(TEXT("\n%s|%s|%s|%s|%s|%d|%d"), *Row.Pilot, *Row.Callsign, *Row.Rank, *Row.Fighter, *Row.Status, Row.Kills, Row.Sorties);
         }
         if (!SortieTable)
-            Display->SetSlateWidget(FrameDisplay(SAssignNew(SortieTable, SVerticalBox)));
+            Display->SetSlateWidget(FrameWallDisplay(SAssignNew(SortieTable, SVerticalBox)));
         if (SortiePageKey == Key)
             return;
         SortiePageKey = MoveTemp(Key);
-        SortieTable->ClearChildren();
-        auto AddRow = [this](const FText& PilotName, const FText& Kills, const FText& Sorties, bool bHeader)
-        {
-            const auto Font = FCoreStyle::GetDefaultFontStyle(bHeader ? TEXT("Bold") : TEXT("Regular"), 32);
-            const FLinearColor Color = bHeader ? FLinearColor(.5f, .8f, .94f) : FLinearColor(.88f, .94f, 1.f);
-            SortieTable->AddSlot().AutoHeight().Padding(14.f, 3.f)
-            [
-                SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().FillWidth(3.f)
-                [SNew(STextBlock).Text(PilotName).Font(Font).ColorAndOpacity(Color).Clipping(EWidgetClipping::ClipToBounds)]
-                + SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center)
-                [SNew(STextBlock).Text(Kills).Font(Font).ColorAndOpacity(Color)]
-                + SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center)
-                [SNew(STextBlock).Text(Sorties).Font(Font).ColorAndOpacity(Color)]
-            ];
-        };
-        AddRow(INVTEXT("PILOT / CALLSIGN"), INVTEXT("KILLS"), INVTEXT("SORTIES"), true);
-        for (int32 Index = Page * RowsPerPage; Index < FMath::Min(Rows.Num(), (Page + 1) * RowsPerPage); ++Index)
-        {
-            const FSortieRow& Row = Rows[Index];
-            AddRow(FText::FromString(Row.Pilot), FText::AsNumber(Row.Kills), FText::AsNumber(Row.Sorties), false);
-        }
-        if (Rows.IsEmpty())
-            AddRow(INVTEXT("No sorties recorded"), FText::GetEmpty(), FText::GetEmpty(), false);
+        const int32 First = Page * RowsPerPage;
+        FillOrionRosterTable(*SortieTable, MakeArrayView(Rows).Slice(First, FMath::Min(Rows.Num() - First, RowsPerPage)));
         SortieTable->AddSlot().FillHeight(1.f).VAlign(VAlign_Bottom).Padding(14.f, 4.f)
         [
             SNew(STextBlock).Text(FText::Format(INVTEXT("PAGE {0} / {1}"), FText::AsNumber(Page + 1), FText::AsNumber(Pages)))
@@ -260,9 +339,8 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             LiveMap = CreateWidget<UNavigationDlg>(GetWorld()->GetFirstPlayerController(), MapClass);
             if (LiveMap)
             {
-                Display->SetTintColorAndOpacity(FLinearColor(32.f, 32.f, 32.f, 1.f));
                 LiveMap->SetTerminalView(Screen == EOrionReadyRoomScreen::Region);
-                Display->SetSlateWidget(FrameDisplay(
+                Display->SetSlateWidget(FrameWallDisplay(
                         SNew(SVerticalBox)
                         + SVerticalBox::Slot().AutoHeight().Padding(4.f, 2.f, 4.f, 8.f)
                         [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 38))
@@ -282,10 +360,10 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
 
     if (!DisplayData.IsValid())
     {
-        Display->SetSlateWidget(FrameDisplay(
+        Display->SetSlateWidget(FrameWallDisplay(
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().FillHeight(1)
-                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 56))
+                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), Screen == EOrionReadyRoomScreen::Agents ? 38 : 56))
                     .ColorAndOpacity(FLinearColor(.78f, .9f, 1.f))]
                 + SVerticalBox::Slot().AutoHeight()
                 [SNew(STextBlock).Text(INVTEXT("E  OPEN PANEL"))

@@ -3,15 +3,27 @@
 #include "CoreMinimal.h"
 
 class UGameInstance;
+class Ship;
+class SVerticalBox;
+struct FOrionPilotRecord;
 
 struct FSortieRow
 {
     FString Pilot;
-    int32 Kills;
-    int32 Sorties;
+    FString Callsign;
+    FString Rank;
+    FString Fighter;
+    FString Squadron;
+    FString Status;
+    int32 Kills = 0;
+    int32 Sorties = 0;
+    bool bPlayer = false;
 };
 
-TArray<FSortieRow> ReadOrionSortieBoard(int AlliedIFF, UGameInstance* Instance);
+TArray<FSortieRow> ReadOrionSortieBoard(const Ship& Carrier, UGameInstance* Instance);
 
-class Ship;
+void FillOrionRosterTable(SVerticalBox& Table, TConstArrayView<FSortieRow> Rows);
+bool RecordOrionPilotOutcome(UGameInstance& Instance, FName Callsign, const FOrionPilotRecord& Outcome);
+void SaveOrionSortieHistory(Ship& Carrier, UGameInstance& Instance);
+void RecordOrionFighterLoss(Ship& Fighter, UGameInstance& Instance);
 TArray<FString> ReadOrionSectorOOB(Ship& Observer);

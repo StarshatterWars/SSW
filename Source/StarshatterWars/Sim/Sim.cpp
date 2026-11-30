@@ -35,6 +35,7 @@
 #include "ContractLedger.h"
 #include "ContractSaveTransaction.h"
 #include "StarshatterPlayerSubsystem.h"
+#include "OrionSortieBoard.h"
 #include "CargoCatalogSubsystem.h"
 #include "EconomyRuntime.h"
 #include "EconomyAI.h"
@@ -435,6 +436,12 @@ Sim::CommitMission()
     if(!bTrainingTest && mission && ActiveCampaign && ActiveCampaign->OwnsMission(mission))
         if(auto* Runtime=GetSSWRuntimeSubsystem())if(auto* GI=Cast<USSWGameInstance>(Runtime->GetGameInstance()))
         {FCampaignFleet::CommitObjectives(*ActiveCampaign,*mission);FCampaignFleet::Capture(*ActiveCampaign,*this);GI->SaveCampaign();}
+    if (!bTrainingTest && mission && ActiveCampaign && ActiveCampaign->OwnsMission(mission))
+        if (auto* Runtime = GetSSWRuntimeSubsystem())
+            if (auto* Instance = Runtime->GetGameInstance())
+                if (Ship* Pilot = GetPlayerShip(); Pilot && Pilot->GetCarrier())
+                    SaveOrionSortieHistory(*Pilot->GetCarrier(), *Instance);
+
     if (!bTrainingTest && mission && mission->IsComplete() && ActiveCampaign &&
         ActiveCampaign->OwnsMission(mission) &&
         !ActiveCampaign->IsCutsceneMission(mission->GetIdentity()))

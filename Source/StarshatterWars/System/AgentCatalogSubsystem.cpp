@@ -778,3 +778,30 @@ FText UAgentCatalogSubsystem::GetCurrentOperationName() const
     const auto* Active=Campaign::GetCampaign();
     return Active?FText::FromString(UTF8_TO_TCHAR(Active->GetName())):INVTEXT("Unassigned");
 }
+
+bool UAgentCatalogSubsystem::IsOrionMission(int32 Id)
+{
+    if (Id == FreeFlightAssignment::Id)
+        return true;
+
+    Mission* Scenario = GetMission(Id);
+    const MissionElement* Element = Scenario ? Scenario->GetPlayer() : nullptr;
+    if (!Element)
+        return false;
+
+    const auto IsOrion = [](const Text& Name)
+    {
+        FString LaunchHost = UTF8_TO_TCHAR(static_cast<const char*>(Name));
+        LaunchHost.ReplaceInline(TEXT(" "), TEXT(""));
+        LaunchHost.ReplaceInline(TEXT("-"), TEXT(""));
+        return LaunchHost.Equals(TEXT("Orion"), ESearchCase::IgnoreCase) ||
+               LaunchHost.Equals(TEXT("CV6Orion"), ESearchCase::IgnoreCase) ||
+               LaunchHost.Equals(TEXT("Archon"), ESearchCase::IgnoreCase);
+    };
+    if (Element->GetSquadron().length())
+        if (const MissionElement* Squadron = Scenario->FindElement(Element->GetSquadron());
+            Squadron && Squadron->GetCarrier().length())
+            return IsOrion(Squadron->GetCarrier());
+
+    return Element->GetCarrier().length() ? IsOrion(Element->GetCarrier()) : IsOrion(Element->GetName());
+}

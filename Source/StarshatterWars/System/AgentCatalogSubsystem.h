@@ -68,6 +68,7 @@ public:
     bool CanReplayTrainingTest(int32 MissionId,FName AgentId) const;
     FText GetMissionTitle(int32 MissionId) const;
     Mission* GetMission(int32 MissionId);
+    bool IsOrionMission(int32 MissionId);
     Campaign* GetRepository(int32 MissionId);
     FText GetAssignmentStatus(FName AgentId) const;
     FText GetTrainingRequirement(int32 MissionId) const;

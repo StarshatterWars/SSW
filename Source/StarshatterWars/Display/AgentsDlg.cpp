@@ -81,6 +81,28 @@ void UAgentsDlg::RefreshBoard()
     auto* Catalog = Game ? Game->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
     if (!Catalog || PilotId().IsNone()) return;
     auto& Agent = Game->GetTrainingAgent();
+    const PlayerCharacter* Pilot = PlayerCharacter::GetCurrentPlayer();
+    const FName OrionFlightOps(TEXT("OrionFlightOperations"));
+    if (bOrionOnly && Pilot && FreeFlightAssignment::Unlocked(Pilot->GetRank()) && Catalog->FindAgent(OrionFlightOps))
+    {
+        const bool bFreeFlightQueued = Agent.GetQueue(PilotId()).ContainsByPredicate([](const AgentAI::FAssignment& Item)
+        {
+            return Item.MissionId == FreeFlightAssignment::Id;
+        });
+        Board->AddSlot().AutoHeight().Padding(0, 0, 0, 12)
+        [
+            SNew(SButton).ContentPadding(FMargin(16.f, 12.f))
+                .Text(bFreeFlightQueued ? INVTEXT("FREE FLIGHT CLEARANCE") : INVTEXT("FREE FLIGHT"))
+                .IsEnabled(bFreeFlightQueued || Catalog->CanAccept(FreeFlightAssignment::Id, OrionFlightOps))
+                .ToolTip(MissionUIStyle::MakeToolTip(Catalog->GetTrainingRequirement(FreeFlightAssignment::Id)))
+                .OnClicked(FOnClicked::CreateWeakLambda(this, [this, OrionFlightOps, bFreeFlightQueued]()
+                {
+                    SelectedAgent = OrionFlightOps;
+                    OpenDetails(FreeFlightAssignment::Id, !bFreeFlightQueued);
+                    return FReply::Handled();
+                }))
+        ];
+    }
     const int32 TransferStage=Catalog->GetTrainingTransferStage();
     if(TransferStage)
         Board->AddSlot().AutoHeight().Padding(0,4,0,12)
@@ -466,26 +488,7 @@ bool UAgentsDlg::IsMissionInScope(int32 Id) const
 
     auto* Game = GetGameInstance();
     auto* Catalog = Game ? Game->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
-    Mission* Scenario = Catalog ? Catalog->GetMission(Id) : nullptr;
-    const MissionElement* Element = Scenario ? Scenario->GetPlayer() : nullptr;
-    if (!Element)
-        return false;
-
-    const auto IsOrion = [](const Text& Name)
-    {
-        FString LaunchHost = UTF8_TO_TCHAR(static_cast<const char*>(Name));
-        LaunchHost.ReplaceInline(TEXT(" "), TEXT(""));
-        LaunchHost.ReplaceInline(TEXT("-"), TEXT(""));
-        return LaunchHost.Equals(TEXT("Orion"), ESearchCase::IgnoreCase) ||
-               LaunchHost.Equals(TEXT("CV6Orion"), ESearchCase::IgnoreCase) ||
-               LaunchHost.Equals(TEXT("Archon"), ESearchCase::IgnoreCase);
-    };
-    if (Element->GetSquadron().length())
-        if (const MissionElement* Squadron = Scenario->FindElement(Element->GetSquadron());
-            Squadron && Squadron->GetCarrier().length())
-            return IsOrion(Squadron->GetCarrier());
-
-    return Element->GetCarrier().length() ? IsOrion(Element->GetCarrier()) : IsOrion(Element->GetName());
+    return Catalog && Catalog->IsOrionMission(Id);
 }
 
 void UAgentsDlg::RequestMission(bool bCampaign)

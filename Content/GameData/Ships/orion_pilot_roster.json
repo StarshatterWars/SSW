@@ -1,0 +1,102 @@
+{
+  "carrier": "CV6-Orion",
+  "wing": "18th Trellis Wing",
+  "pilots": [
+    {
+      "name": "Mara Venn",
+      "callsign": "Delta 1",
+      "rank": "Lt.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": "Delta 1"
+    },
+    {
+      "name": "Elena Vale",
+      "callsign": "Aster",
+      "rank": "Lt.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": "Echo 1"
+    },
+    {
+      "name": "Samir Ortega",
+      "callsign": "Flint",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Hana Mercer",
+      "callsign": "Lark",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Darius Cole",
+      "callsign": "Forge",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Keira Solano",
+      "callsign": "Sable",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Ilya Sen",
+      "callsign": "Harbor",
+      "rank": "Lt.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Nadia Rios",
+      "callsign": "Wren",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Tomas Reid",
+      "callsign": "Slate",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Jun Park",
+      "callsign": "Ember",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Amina Hale",
+      "callsign": "Kite",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Theo Quinn",
+      "callsign": "Rook",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    }
+  ]
+}

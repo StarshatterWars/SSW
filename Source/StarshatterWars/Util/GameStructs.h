@@ -1399,10 +1399,35 @@ struct FS_CompletedMission
     UPROPERTY(BlueprintReadWrite, SaveGame) int32 MissionId = 0;
 };
 
+UENUM()
+enum class EOrionPilotStatus : uint8
+{
+    Active,
+    Missing,
+    Ejected,
+    Recovered,
+    KIA
+};
+
+USTRUCT()
+struct FOrionPilotRecord
+{
+    GENERATED_BODY()
+
+    UPROPERTY(SaveGame) EOrionPilotStatus Status = EOrionPilotStatus::Active;
+    UPROPERTY(SaveGame) int32 Kills = 0;
+    UPROPERTY(SaveGame) int32 Sorties = 0;
+    UPROPERTY(SaveGame) FString System;
+    UPROPERTY(SaveGame) FString Region;
+    UPROPERTY(SaveGame) FVector LastKnownLocation = FVector::ZeroVector;
+};
+
 USTRUCT(BlueprintType)
 struct FS_PlayerGameInfo : public FTableRowBase
 {
     GENERATED_BODY()
+
+    UPROPERTY(SaveGame) TMap<FName, FOrionPilotRecord> OrionPilotRecords;
     UPROPERTY(BlueprintReadWrite, SaveGame) TArray<FPlayerHangarShip> HangarShips;
     UPROPERTY(SaveGame) TArray<FShipRentalContract> ShipRentals;
     UPROPERTY(BlueprintReadWrite, SaveGame) FGuid AssignedHangarHull;
