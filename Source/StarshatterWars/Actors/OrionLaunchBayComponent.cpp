@@ -176,7 +176,7 @@ void UOrionLaunchBayComponent::RefreshTerminalDisplays()
     Sim* Simulation = Sim::GetSim();
     Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
     Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
-    if (!Carrier || Carrier->GetNativePresentation() != GetOwner() || Pilot->GetFlightPhase() >= EOPSMode::LOCKED)
+    if (!Carrier || Carrier->GetNativePresentation() != GetOwner())
         Pilot = nullptr;
     for (AOrionReadyRoomTerminal* Terminal : Terminals)
         if (IsValid(Terminal))

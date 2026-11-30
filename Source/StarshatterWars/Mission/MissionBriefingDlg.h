@@ -251,6 +251,7 @@ protected:
     void RemoveFloatingPanel(TSharedPtr<SWidget>& Panel);
     TSharedPtr<class SConstraintCanvas> FlightPanelCanvas;
     int32 FlightPanelZ = 0;
+    bool bOpeningOrionTerminal = false;
     bool bFlightPanelInput = false;
     bool bFlightPanelPreviousCursor = false;
     TSharedPtr<SWidget> ContactsPopup;

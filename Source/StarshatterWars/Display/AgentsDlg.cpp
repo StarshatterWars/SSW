@@ -127,7 +127,7 @@ void UAgentsDlg::RefreshBoard()
         + SHorizontalBox::Slot().AutoWidth()[SNew(STextBlock).Text(INVTEXT("OFFER EXPIRY (GMT)")).Font(MissionUIStyle::GetRowFont(10))]];
     if (const auto* Officer = Catalog->FindAgent(SelectedAgent))
     {
-        if(Officer->Class==EAgentClass::Training && !Officer->Description.IsEmpty())
+        if(!bOrionOnly && Officer->Class==EAgentClass::Training && !Officer->Description.IsEmpty())
             Board->AddSlot().AutoHeight().Padding(0,4,0,10)
                 [SNew(STextBlock).Text(FText::FromString(Officer->Description)).Font(MissionUIStyle::GetRowFont(12)).AutoWrapText(true)];
         Board->AddSlot().AutoHeight().Padding(0,4,0,12)
@@ -610,7 +610,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)
                 [
-                    SNew(SHorizontalBox)
+                    SNew(SHorizontalBox).Visibility(bOrionOnly ? EVisibility::Collapsed : EVisibility::Visible)
                     + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,4,0)
                     [SNew(SButton).Text(INVTEXT("SAME SYSTEM"))
                         .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Show neutral and own-empire agents in your current system")))
@@ -631,7 +631,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                 [
                     SNew(SHorizontalBox)
                     + SHorizontalBox::Slot().FillWidth(1).Padding(0,0,8,0)
-                    [SNew(SVerticalBox)
+                    [SNew(SVerticalBox).Visibility(bOrionOnly ? EVisibility::Collapsed : EVisibility::Visible)
                         + SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(INVTEXT("SYSTEM")).Font(MissionUIStyle::GetRowFont(12))]
                         + SVerticalBox::Slot().AutoHeight()
                         [SAssignNew(SystemPicker,SComboBox<TSharedPtr<FName>>).OptionsSource(&SystemChoices).InitiallySelectedItem(InitialSystem)
@@ -651,7 +651,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                             [SNew(STextBlock).Text_Lambda([this,AgentLabel]() { return AgentLabel(SelectedAgent); }).Font(MissionUIStyle::GetHeaderFont(15))]]]
                 ]
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 12, 12)
-                [SNew(SRecordDetails).EventDriven(true).SelectionRevision_Lambda([this](){return GetTypeHash(SelectedAgent);}).Record_Lambda([this, Catalog]()
+                [SNew(SRecordDetails).Visibility(bOrionOnly ? EVisibility::Collapsed : EVisibility::Visible).EventDriven(true).SelectionRevision_Lambda([this](){return GetTypeHash(SelectedAgent);}).Record_Lambda([this, Catalog]()
                     {
                         FRecordDetails D;D.Icon=EShipSystemIcon::Agent;
                         const auto* Agent=Catalog?Catalog->FindAgent(SelectedAgent):nullptr;
@@ -660,7 +660,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                         D.Fact(INVTEXT("LEVEL"),FText::AsNumber(Agent->Level)).Fact(INVTEXT("PLANET"),FText::FromString(Agent->Planet)).Fact(INVTEXT("STATION"),FText::FromString(Agent->Station));return D;
                     })]
                 + SVerticalBox::Slot().AutoHeight()
-                [SNew(STextBlock).Text(INVTEXT("MISSION QUEUE")).Font(MissionUIStyle::GetHeaderFont(15))]
+                [SNew(STextBlock).Text(bOrionOnly ? INVTEXT("ORION MISSIONS") : INVTEXT("MISSION QUEUE")).Font(MissionUIStyle::GetHeaderFont(15))]
                 + SVerticalBox::Slot().FillHeight(1)
                 [SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(Board, SVerticalBox)]]
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 8)

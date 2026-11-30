@@ -35,6 +35,13 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
     }
     NavigationMap->SetInMissionNavigation(true);
     NavigationMap->SetVisibility(ESlateVisibility::Visible);
+    if (TerminalRegionView.IsSet())
+    {
+        auto Map = NavigationMap->TakeWidget();
+        NavigationMap->RefreshFromMission();
+        NavigationMap->SelectTerminalView(TerminalRegionView.GetValue());
+        return Map;
+    }
     UButton* WaypointStyle = WidgetTree->ConstructWidget<UButton>();
     MissionUIStyle::ApplyActionButtonStyle(WaypointStyle, TEXT("Blue"));
     FooterButtonStyle = WaypointStyle->GetStyle();
@@ -60,7 +67,6 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
         ]
         + SVerticalBox::Slot().FillHeight(1.f)[NavigationMap->TakeWidget()];
     NavigationMap->RefreshFromMission();
-    if (TerminalRegionView.IsSet()) NavigationMap->SelectTerminalView(TerminalRegionView.GetValue());
     const TWeakObjectPtr<UNavigationDlg> Owner(this);
     return SNew(SNavigationPopup).Embedded(true).MapWidget(MapBody)
         .FooterHost(FooterContent)

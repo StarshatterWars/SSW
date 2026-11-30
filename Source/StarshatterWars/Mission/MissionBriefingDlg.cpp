@@ -109,6 +109,8 @@
 #include "Sim.h"
 #include "TimerSubsystem.h"
 #include "SimEvent.h"
+#include "OrionSortieBoard.h"
+#include "OrionLoadoutPanel.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "FlightTacticalReferenceDlg.h"
@@ -2191,6 +2193,8 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
 void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRef<SWidget> Content,
     const TCHAR* Caption, int32 Index, FSimpleDelegate Close, bool bWide)
 {
+    const bool bTerminalFrame = bOpeningOrionTerminal;
+    bWide |= bTerminalFrame;
     constexpr double Width = 1140;
     constexpr double Height = 850;
     auto Window = SNew(SFlightPanelWindow).Title(FText::FromString(Caption)).OnClose(Close)[Content];
@@ -2204,19 +2208,21 @@ void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRe
     {
         auto NewSlot = FlightPanelCanvas->AddSlot();
         NewSlot.Expose(WindowSlot).Alignment(FVector2D::ZeroVector).ZOrder(++FlightPanelZ).Offset(
-            TAttribute<FMargin>::CreateLambda([this, Position, bWide]()
+            TAttribute<FMargin>::CreateLambda([this, Position, bWide, bTerminalFrame]()
             {
                 const FVector2D View = FlightPanelCanvas->GetCachedGeometry().GetLocalSize();
                 const double Scale = FMath::Clamp(FMath::Min((View.X - 70) / Width, View.Y * .70 / Height), 0.0, 1.0);
                 const FVector2D Size = bWide
                     ? FVector2D(FMath::Clamp(View.X - 90.0, 0.0, 1760.0), FMath::Min(Height, View.Y * .70))
                     : FVector2D(Width, Height) * Scale;
+                if (bTerminalFrame)
+                    return FMargin((View.X - Size.X) * .5, (View.Y - Size.Y) * .5, Size.X, Size.Y);
                 return FMargin(FMath::Clamp(Position->X, 0.0, View.X - Size.X),
                     FMath::Clamp(Position->Y, 0.0, View.Y - Size.Y), Size.X, Size.Y);
             }))[Panel.ToSharedRef()];
     }
     Window->Raise = [this, WindowSlot]() { WindowSlot->SetZOrder(++FlightPanelZ); };
-    Window->Move = [this, WindowSlot, Position](const FPointerEvent& Event)
+    if (!bTerminalFrame) Window->Move = [this, WindowSlot, Position](const FPointerEvent& Event)
     {
         const FGeometry& Geometry = FlightPanelCanvas->GetCachedGeometry();
         const FVector2D Delta = Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition())
@@ -4976,7 +4982,7 @@ void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
     NavigationPanelWidget->SetVisibility(ESlateVisibility::Visible);
     if (RegionView.IsSet()) NavigationPanelWidget->SetTerminalView(RegionView.GetValue());
     const TCHAR* NavigationTitle = RegionView.IsSet()
-        ? (RegionView.GetValue() ? TEXT("Region View") : TEXT("System View"))
+        ? (RegionView.GetValue() ? TEXT("Sector Map") : TEXT("System Map"))
         : TEXT("Navigation");
     AddFloatingPanel(NavigationPopup, NavigationPanelWidget->TakeWidget(), NavigationTitle, 2,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseNavigationPopup), RegionView.IsSet());
@@ -4992,16 +4998,19 @@ bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Scree
         !Cast<AOrionShipActor>(Carrier->GetNativePresentation()))
         return false;
 
+    TGuardValue<bool> TerminalFrame(bOpeningOrionTerminal, true);
     switch (Screen)
     {
     case EOrionReadyRoomScreen::Loadout:
-        if (auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>())
+        if (MissionWepPanel)
         {
-            const FGuid Hull = Players->GetPlayerInfo().AssignedHangarHull;
-            if (Hull.IsValid()) OpenHangarLoadout(Hull);
+            CloseHangarLoadout();
+            MissionWepPanel->SetParentDlg(this);
+            AddFloatingPanel(LoadoutsPopup, MakeOrionLoadoutPanel(*MissionWepPanel), TEXT("Fighter Loadout"), 3,
+                FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseHangarLoadout));
+            return true;
         }
-        if (!LoadoutsPopup && !HangarPopup) ToggleHangar();
-        return LoadoutsPopup.IsValid() || HangarPopup.IsValid();
+        return false;
     case EOrionReadyRoomScreen::Agents:
         OpenAgentsPanel(true);
         return AgentsPopup.IsValid();
@@ -5023,44 +5032,7 @@ void UMissionBriefingDlg::OpenOrionSortieBoard()
     const Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
     if (!Player) return;
 
-    struct FSortieRow
-    {
-        FString Pilot;
-        int32 Kills;
-        int32 Sorties;
-    };
-
-    TArray<FSortieRow> Rows;
-    for (int32 Index = 0; Index < ShipStats::NumStats(); ++Index)
-    {
-        ShipStats* Stats = ShipStats::GetStats(Index);
-        if (!Stats || Stats->GetIFF() != Player->GetIFF())
-            continue;
-        const auto Class = static_cast<CLASSIFICATION>(Stats->GetShipClass());
-        if (!Stats->IsPlayer() && Class != CLASSIFICATION::FIGHTER && Class != CLASSIFICATION::LCA)
-            continue;
-        int32 Kills = 0;
-        int32 Sorties = 0;
-        for (int32 EventIndex = 0; EventIndex < Stats->GetEvents().size(); ++EventIndex)
-        {
-            const SimEvent* Event = Stats->GetEvents().at(EventIndex);
-            if (!Event) continue;
-            if (Event->GetEvent() == ESimEvent::LAUNCH) ++Sorties;
-            if (Event->GetEvent() == ESimEvent::GUNS_KILL || Event->GetEvent() == ESimEvent::MISSILE_KILL) ++Kills;
-        }
-        FString Name = UTF8_TO_TCHAR(Stats->GetName());
-        if (Stats->IsPlayer())
-            if (const auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>())
-                Name = Players->GetPlayerInfo().GetRankedDisplayName();
-        Rows.Add({MoveTemp(Name), Kills, Sorties});
-    }
-
-    Rows.Sort([](const FSortieRow& A, const FSortieRow& B)
-    {
-        if (A.Kills != B.Kills) return A.Kills > B.Kills;
-        if (A.Sorties != B.Sorties) return A.Sorties > B.Sorties;
-        return A.Pilot < B.Pilot;
-    });
+    const TArray<FSortieRow> Rows = ReadOrionSortieBoard(Player->GetIFF(), GetGameInstance());
 
     const auto MakeRow = [](const FText& Name, const FText& Kills, const FText& Sorties)
     {

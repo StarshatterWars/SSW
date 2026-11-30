@@ -6,7 +6,8 @@
 #include "AgentCatalogSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Ship.h"
-#include "SimEvent.h"
+#include "OrionSortieBoard.h"
+#include "ShipActor.h"
 #include "SimRegion.h"
 #include "StarSystem.h"
 #include "Weapon.h"
@@ -45,24 +46,22 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetDrawSize(FVector2D(900, 480));
     Display->SetTwoSided(true);
     Display->SetManuallyRedraw(true);
-    Display->SetVisibility(false);
+    Display->SetWindowFocusable(false);
 }
 
 void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
 {
-    Display->SetVisibility(Pilot != nullptr);
-    if (!Pilot)
-        return;
-
     const TCHAR* Heading = TEXT("FLIGHT OPERATIONS");
     FString Data;
-    SimRegion* Region = Pilot->GetRegion();
+    const auto* Carrier = Cast<AShipActor>(GetOwner());
+    const Ship* Source = Pilot ? Pilot : Carrier ? Carrier->GetRuntimeShip() : nullptr;
+    SimRegion* Region = Source ? Source->GetRegion() : nullptr;
     StarSystem* System = Region ? Region->GetSystem() : nullptr;
     switch (Screen)
     {
     case EOrionReadyRoomScreen::Loadout:
         Heading = TEXT("FIGHTER LOADOUT");
-        Data = FString::Printf(TEXT("%s\nPrimary  %s\nSecondary  %s"),
+        if (Pilot) Data = FString::Printf(TEXT("%s\nPrimary  %s\nSecondary  %s"),
             UTF8_TO_TCHAR(Pilot->GetShipClassName()),
             Pilot->GetPrimary() ? UTF8_TO_TCHAR(Pilot->GetPrimary()->GetName()) : TEXT("None"),
             Pilot->GetSecondary() ? UTF8_TO_TCHAR(Pilot->GetSecondary()->GetName()) : TEXT("None"));
@@ -75,39 +74,38 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
         if (Data.IsEmpty()) Data = TEXT("Awaiting assignment");
         break;
     case EOrionReadyRoomScreen::System:
-        Heading = TEXT("SYSTEM VIEW");
+        Heading = TEXT("SYSTEM MAP");
         if (System)
             Data = FString::Printf(TEXT("%s\n%d charted regions"),
                 UTF8_TO_TCHAR(System->GetName()), System->GetRegions().size());
         break;
     case EOrionReadyRoomScreen::Region:
-        Heading = TEXT("REGION VIEW");
+        Heading = TEXT("SECTOR MAP");
         if (Region)
             Data = FString::Printf(TEXT("%s\n%d tracked vessels"),
                 UTF8_TO_TCHAR(Region->GetName()), Region->GetShips().size());
         break;
     case EOrionReadyRoomScreen::Sorties:
     {
-        Heading = TEXT("SORTIE BOARD");
-        int32 Launches = 0;
-        int32 Kills = 0;
-        for (int32 Index = 0; Index < ShipStats::NumStats(); ++Index)
-            if (ShipStats* Stats = ShipStats::GetStats(Index); Stats && Stats->GetIFF() == Pilot->GetIFF())
-                for (int32 EventIndex = 0; EventIndex < Stats->GetEvents().size(); ++EventIndex)
-                    if (const auto* Event = Stats->GetEvents().at(EventIndex))
-                    {
-                        const auto Kind = Event->GetEvent();
-                        Launches += Kind == ESimEvent::LAUNCH;
-                        Kills += Kind == ESimEvent::GUNS_KILL || Kind == ESimEvent::MISSILE_KILL;
-                    }
-        Data = FString::Printf(TEXT("Allied sorties  %d\nAllied kills  %d"), Launches, Kills);
+        Heading = TEXT("PILOT SORTIE BOARD");
+        if (Source)
+        {
+            const TArray<FSortieRow> Rows = ReadOrionSortieBoard(Source->GetIFF(), GetGameInstance());
+            Data = TEXT("PILOT                         KILLS   SORTIES");
+            for (int32 Index = 0; Index < FMath::Min(Rows.Num(), 6); ++Index)
+            {
+                const FSortieRow& Row = Rows[Index];
+                Data += FString::Printf(TEXT("\n%-24s   %5d   %7d"), *Row.Pilot.Left(24), Row.Kills, Row.Sorties);
+            }
+            if (Rows.IsEmpty()) Data += TEXT("\nNo sorties recorded");
+        }
         break;
     }
     }
 
     if (!DisplayData.IsValid())
     {
-        Display->SetSlateWidget(SNew(SBorder).Padding(42).BorderBackgroundColor(FLinearColor(.015f, .06f, .09f))
+        Display->SetSlateWidget(SNew(SBorder).Visibility(EVisibility::HitTestInvisible).Padding(42).BorderBackgroundColor(FLinearColor(.015f, .06f, .09f))
             [
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 22)
@@ -122,7 +120,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             ]);
     }
 
-    const FText NewData = FText::FromString(Data.IsEmpty() ? TEXT("Awaiting navigation data") : Data);
+    const FText NewData = FText::FromString(Data.IsEmpty() ? TEXT("Awaiting live data") : Data);
     if (!DisplayData->GetText().EqualTo(NewData))
     {
         DisplayData->SetText(NewData);

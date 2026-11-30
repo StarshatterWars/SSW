@@ -928,12 +928,33 @@ bool UMissionWeaponDlg::ApplyLiveLoadout(MissionLoad* Load)
     return Applied;
 }
 
+TArray<FString> UMissionWeaponDlg::GetTerminalLoadoutPresets() const
+{
+    TArray<FString> Names;
+    if (const auto* Design = ResolvePlayerShipDesign())
+        for (const auto& Preset : Design->Loadout)
+            Names.Add(Preset.Name);
+    return Names;
+}
+
+FText UMissionWeaponDlg::GetTerminalCurrentPreset() const
+{
+    FString Name;
+    if (MissionElement* Element = ResolvePlayerElement(); Element && GetSelectedLoadoutName(Element, Name))
+        return FText::FromString(Name);
+    return INVTEXT("No preset selected");
+}
+
 void UMissionWeaponDlg::OnLoadoutSelected(UMissionWeaponLoadoutListObject* SelectedItem)
 {
-    if (!SelectedItem || !CanEditLoadout())
-    {
+    if (SelectedItem)
+        ApplyLoadoutPreset(SelectedItem->GetLoadoutIndex());
+}
+
+void UMissionWeaponDlg::ApplyLoadoutPreset(int32 Index)
+{
+    if (!CanEditLoadout())
         return;
-    }
 
     MissionElement* Elem = ResolvePlayerElement();
     const FShipDesign* Design = ResolvePlayerShipDesign();
@@ -943,7 +964,6 @@ void UMissionWeaponDlg::OnLoadoutSelected(UMissionWeaponLoadoutListObject* Selec
         return;
     }
 
-    const int32 Index = SelectedItem->GetLoadoutIndex();
 
     if (!Design->Loadout.IsValidIndex(Index))
     {

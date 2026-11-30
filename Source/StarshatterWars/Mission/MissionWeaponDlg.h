@@ -69,6 +69,10 @@ public:
     void SetManager(UMissionPlanner* InManager) { Manager = InManager; }
 
     void RefreshFromMission();
+    TArray<FString> GetTerminalLoadoutPresets() const;
+    FText GetTerminalCurrentPreset() const;
+    void ApplyLoadoutPreset(int32 Index);
+    bool CanEditLoadout() const;
 
     void HandleStationChanged(int32 StationIndex, int32 NewSelection);
 
@@ -77,7 +81,6 @@ protected:
     // Mission / player resolution
     // ------------------------------------------------------------
 
-    bool CanEditLoadout() const;
     bool ApplyLiveLoadout(MissionLoad* Load);
     Mission* ResolveMission() const;
     MissionElement* ResolvePlayerElement() const;
