@@ -1,6 +1,8 @@
 """Bake the normal launch review and its editable furnishings into Orion-local presentation data."""
 from collections import defaultdict
+from hashlib import sha256
 import json
+import math
 from pathlib import Path
 import unreal
 
@@ -90,14 +92,16 @@ update_corridor_conduits()
 
 def update_window_stairs():
     prefix = "Forward windows / Fenris tread "
+    backing_prefix = "Forward windows / stair steel backing "
     mesh = assets.load_asset("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/Fenris_Corridor_StairStep_01_001")
-    assert mesh
+    deck = assets.load_asset("/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezzanineSlate")
+    assert mesh and deck
     bounds = mesh.get_bounds()
     for actor in actors.get_all_level_actors():
         if not isinstance(actor, unreal.StaticMeshActor):
             continue
         label = actor.get_actor_label()
-        if label.startswith(prefix):
+        if label.startswith((prefix, backing_prefix)):
             assert actors.destroy_actor(actor)
             continue
         window_stair = label.startswith(("Forward windows / stair ", "Forward windows / access stair "))
@@ -108,6 +112,16 @@ def update_window_stairs():
         # Keep the existing riser for walking collision and fit the pack tread at its top.
         center, extent = actor.get_actor_bounds(False)
         thickness = min(16., 2 * extent.z)
+        backing = actors.spawn_actor_from_class(unreal.StaticMeshActor,
+            center - unreal.Vector(0, 0, 1.5))
+        backing.set_actor_label(backing_prefix + label.split(" / ", 1)[-1])
+        backing.set_actor_scale3d(unreal.Vector((2 * extent.x + 1) / 100, 2 * extent.y / 100,
+                                                (2 * extent.z - 3) / 100))
+        backing_mesh = backing.get_component_by_class(unreal.StaticMeshComponent)
+        backing_mesh.set_static_mesh(actor.get_component_by_class(unreal.StaticMeshComponent)
+                                     .get_editor_property("static_mesh"))
+        backing_mesh.set_material(0, deck)
+        backing_mesh.set_collision_profile_name("NoCollision")
         scale = unreal.Vector(extent.y / bounds.box_extent.x, extent.x / bounds.box_extent.y,
                               thickness / (2 * bounds.box_extent.z))
         origin = bounds.origin
@@ -123,6 +137,139 @@ def update_window_stairs():
 
 
 update_window_stairs()
+
+
+def fit_window_room_envelope():
+    prefix = "Forward windows / sealed envelope "
+    source = Path(unreal.Paths.project_dir()) / "ArtSource/Assets/Orion/Windows"
+    panes = json.loads((source / "forward_windows.json").read_text())
+    cube = assets.load_asset("/Engine/BasicShapes/Cube")
+    deck = assets.load_asset("/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezzanineSlate")
+    glass = assets.load_asset("/Game/ThirdPerson/OrionRecoveryLighting/M_OrionBoothTintedGlass")
+    assert len(panes) == 88 and cube and deck and glass
+
+    hull, = (actor for actor in actors.get_all_level_actors()
+             if actor.get_actor_label() == "Orion hull with 88 forward windows")
+    hull_component = hull.get_component_by_class(unreal.StaticMeshComponent)
+    hull_mesh = hull_component.get_editor_property("static_mesh")
+    fbx = source / "OrionHullForwardWindows.fbx"
+    source_hash = sha256(fbx.read_bytes()).hexdigest()
+    metadata = unreal.EditorAssetLibrary
+    if metadata.get_metadata_tag(hull_mesh, "OrionWindowSource") != source_hash:
+        hull_bounds = hull_mesh.get_bounds()
+        materials = [hull_component.get_material(index) for index in range(3)]
+        task = unreal.AssetImportTask()
+        task.filename = str(fbx)
+        task.destination_path = "/Game/Models/Orion/Windows"
+        task.destination_name = "SM_OrionHullForwardWindows"
+        task.automated = True
+        task.replace_existing = True
+        options = unreal.FbxImportUI()
+        options.import_as_skeletal = False
+        options.import_materials = False
+        options.import_textures = False
+        options.static_mesh_import_data.set_editor_property("auto_generate_collision", False)
+        task.options = options
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+        imported, = task.get_objects()
+        assert imported == hull_mesh
+        new_bounds = imported.get_bounds()
+        assert (hull_bounds.origin - new_bounds.origin).length() < 5
+        assert (hull_bounds.box_extent - new_bounds.box_extent).length() < 5
+        for index, material in enumerate(materials):
+            imported.set_material(index, material)
+        metadata.set_metadata_tag(imported, "OrionWindowSource", source_hash)
+        assert assets.save_loaded_asset(imported)
+
+    old_join_labels = ("hull join sill", "hull join lintel", "hull join mullion", "hull join end stile",
+                       "replaceable glazing")
+    for actor in actors.get_all_level_actors():
+        label = actor.get_actor_label()
+        if label.startswith(prefix) or (isinstance(actor, unreal.StaticMeshActor) and
+                label.startswith("Forward windows / ") and label.endswith(old_join_labels)):
+            assert actors.destroy_actor(actor)
+
+    def box(label, center, size, material, rotation=unreal.Rotator(), hidden=False):
+        actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*(100 * axis for axis in center)), rotation)
+        actor.set_actor_label(prefix + label)
+        actor.set_actor_scale3d(unreal.Vector(*size))
+        component = actor.get_component_by_class(unreal.StaticMeshComponent)
+        component.set_static_mesh(cube)
+        component.set_material(0, material)
+        component.set_collision_profile_name("BlockAll")
+        actor.set_actor_hidden_in_game(hidden)
+
+    for side in (-1, 1):
+        def side_panel(label, x0, x1, y0, y1, z0, z1):
+            box(f"{side} {label}", ((x0 + x1) / 2, side * (y0 + y1) / 2, (z0 + z1) / 2),
+                (x1 - x0, y1 - y0, z1 - z0), deck)
+
+        for row, floor in enumerate((18.30, 28.25)):
+            row_panes = sorted((pane for pane in panes if pane["side"] == side and pane["row"] == row),
+                               key=lambda pane: pane["x"])
+            assert len(row_panes) == 22
+            first = row_panes[0]
+            low, high = first["low"], first["high"]
+            ceiling = high + .5
+            slope = first["slopeYPerZ"]
+            angle = math.atan(slope)
+
+            def wall_y(z):
+                return first["interiorY"] + slope * (z - (low + high) / 2)
+
+            def sloped_panel(label, x0, x1, z0, z1, material, thickness, offset):
+                z = (z0 + z1) / 2
+                box(f"{side} {row} {label}", ((x0 + x1) / 2, wall_y(z) + side * offset, z),
+                    (x1 - x0, thickness, (z1 - z0) / math.cos(angle)), material,
+                    unreal.Rotator(roll=math.degrees(angle)))
+
+            for pane in row_panes:
+                x0, x1 = pane["x"] - pane["width"] / 2, pane["x"] + pane["width"] / 2
+                sloped_panel("glazing", x0 - .012, x1 + .012, low - .012, high + .012, glass, .045, 0)
+
+            side_panel(f"room ceiling return {row}", 464, 624, 194.97, abs(wall_y(ceiling)) + .17,
+                       ceiling, ceiling + .24)
+            side_panel(f"room floor return {row}", 464, 624, 194.97, abs(wall_y(floor)) + .13,
+                       floor - .32, floor - .015)
+            mullions = [(a["x"] + b["x"]) / 2 for a, b in zip(row_panes, row_panes[1:])]
+            for x in range(464, 625, 32):
+                anchor = min(mullions, key=lambda pos: abs(pos - x)) if 464 < x < 624 else x
+                for index in range(4):
+                    z0 = floor + index * (ceiling - floor) / 4
+                    z1 = floor + (index + 1) * (ceiling - floor) / 4
+                    y0, y1 = 194.95, abs(wall_y(z1))
+                    yaw = -side * math.degrees(math.atan2(anchor - x, y1 - y0))
+                    box(f"{side} divider collision {row} {x} {index}",
+                        ((x + anchor) / 2, side * (y0 + y1) / 2, (z0 + z1) / 2),
+                        (.22, math.hypot(y1 - y0, anchor - x), z1 - z0), deck,
+                        unreal.Rotator(yaw=yaw), hidden=True)
+            for x in range(480, 609, 32):
+                for offset in (-8, 8):
+                    z = floor + 4.35
+                    light_actor = actors.spawn_actor_from_class(unreal.PointLight,
+                        unreal.Vector(100 * (x + offset), 100 * (wall_y(z) - side * 2.6), 100 * z))
+                    light_actor.set_actor_label(f"{prefix}{side} {row} window wall wash {x + offset}")
+                    light = light_actor.get_component_by_class(unreal.PointLightComponent)
+                    light.set_editor_property("intensity_units", unreal.LightUnits.LUMENS)
+                    light.set_intensity(760)
+                    light.set_attenuation_radius(850)
+                    light.set_cast_shadows(False)
+            side_panel(f"room inner clerestory closure {row}", 464, 624, 178.91, 179.09,
+                       floor + 3.29, ceiling + .04)
+            side_panel(f"corridor ceiling backing {row}", 464, 624, 174.40, 179.10,
+                       floor + 3.46, floor + 3.64)
+
+        side_panel("lower to upper stair ceiling", 452.69, 468.05, 171.90, 178.42, 31.66, 31.88)
+        side_panel("lower to upper stair inner wall return", 463.94, 468.03, 171.90, 172.12, 18.25, 31.67)
+        side_panel("lower to upper stair outer wall return", 463.94, 468.03, 178.79, 179.10, 18.25, 31.67)
+        side_panel("lower to upper landing ceiling return", 452.69, 468.05, 178.37, 179.10, 31.66, 31.88)
+        side_panel("outboard stair ceiling", 622.25, 633.85, 186.50, 195.45, 21.64, 21.86)
+        side_panel("catwalk ceiling", 665.19, 701.61, 80.42, 85.58, 2.15, 2.35)
+
+    unreal.log("ORION_WINDOW_ENVELOPE fitted 88 sloped apertures and closed room, stair and catwalk ceiling seams")
+
+
+fit_window_room_envelope()
 
 
 def update_review_starfield():
@@ -146,8 +293,34 @@ def update_review_starfield():
 
 
 update_review_starfield()
+review_start, = (actor for actor in actors.get_all_level_actors() if isinstance(actor, unreal.PlayerStart))
+review_start.set_actor_location(unreal.Vector(60800, -19070, 1935), False, False)
+review_start.set_actor_rotation(unreal.Rotator(yaw=-90), False)
 assert levels.save_current_level()
 scene = actors.get_all_level_actors()
+
+room_bounds = []
+for actor in scene:
+    if not isinstance(actor, unreal.StaticMeshActor):
+        continue
+    label = actor.get_actor_label()
+    if not any(part in label.lower() for part in (
+            "room", "workshop", "galley", "medbay", "berth", "cabin", "passage",
+            "observation", "envelope", "catwalk", "stair", "machinery", "crew junction")):
+        continue
+    center, extent = actor.get_actor_bounds(False)
+    row = {"name": label, "center": [value / 100 for value in (center.x, center.y, center.z)],
+           "extent": [value / 100 for value in (extent.x, extent.y, extent.z)]}
+    if label.startswith("Forward windows / sealed envelope "):
+        row["corners"] = [[point.x / 100, point.y / 100, point.z / 100]
+                          for x in (-50, 50) for y in (-50, 50) for z in (-50, 50)
+                          for point in [unreal.MathLibrary.transform_location(actor.get_actor_transform(),
+                                                                              unreal.Vector(x, y, z))]]
+    room_bounds.append(row)
+audit = Path(unreal.Paths.project_saved_dir()) / "Automation/OrionInteriorRoomBounds.json"
+audit.parent.mkdir(parents=True, exist_ok=True)
+audit.write_text(json.dumps(room_bounds, indent=2), encoding="utf-8")
+
 controller, = (actor for actor in scene if isinstance(actor, unreal.RecoveryBayLighting))
 markers = {marker.get_path_name(): i for i, row in enumerate(controller.get_editor_property("guidance_rows"))
            for marker in row.get_editor_property("markers")}
