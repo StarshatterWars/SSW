@@ -1199,7 +1199,8 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
             box("aft walkway mullion", x-3, side*2.5, 2.25, (.14, .16, 4.5))
         box("aft walkway top rail", 680, side*2.5, 4.42, (30, .20, .14))
         box("aft walkway bridge spur", 698.5, side*3.5, -.20, (7, 3.5, .40), collision=True)
-        box("aft walkway bridge guard", 698.5, side*5.26, 2.25, (7, .10, 4.5), glass, True)
+        # Stop at the rear glazing so a capsule following the glass can pass.
+        box("aft walkway bridge guard", 698.225, side*5.26, 2.25, (6.45, .10, 4.5), glass, True)
     box("aft walkway approach deck", 694.5, 0, -.20, (3, 10.5, .40), collision=True)
     box("aft lift landing infill", 696.225, 0, -.20, (2.45, 3.5, .40), collision=True)
     box("aft lift well guard", 697.45, 0, .60, (.11, 3.5, 1.20), glass, True)

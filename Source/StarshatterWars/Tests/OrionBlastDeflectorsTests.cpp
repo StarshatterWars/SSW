@@ -44,7 +44,7 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
                 *GetNameSafe(Hit.GetComponent()), *Frame.InverseTransformPosition(Hit.Location).ToString()));
         return !bBlocked;
     };
-    for (const double AisleX : { 70340., 70500., 70870., 71075., 71225. })
+    for (const double AisleX : { 70225., 70340., 70500., 70870., 71075., 71225. })
         Walk(TEXT("Orion terminal aisle"), FVector(AisleX, -1200, -130), FVector(AisleX, 1650, -130));
     for (const double TerminalY : { -1100., -660., -220., 220., 660., 1540. })
         Walk(TEXT("Orion terminal approach"), FVector(70870, TerminalY, -130), FVector(71175, TerminalY, -130));
