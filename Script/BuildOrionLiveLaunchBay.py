@@ -43,6 +43,32 @@ terminal_placements = []
 fighter_lifts = []
 fighter_platforms = []
 player_start = None
+pilot_actor, = (actor for actor in scene if isinstance(actor, unreal.OrionIslandElevator)
+                and actor.get_actor_label().endswith(" pilot elevator"))
+pilot_lift = unreal.OrionLiftPlacement()
+pilot_lift.set_editor_property("transform", pilot_actor.get_actor_transform())
+pilot_lift.set_editor_property("travel", pilot_actor.get_editor_property("travel_centimeters"))
+pilot_lift.set_editor_property("speed", pilot_actor.get_editor_property("speed_centimeters"))
+
+def lift_part(component, parent_transform):
+    part = unreal.OrionLiftPart()
+    part.set_editor_property("mesh", component.get_editor_property("static_mesh"))
+    part.set_editor_property("material", component.get_material(0))
+    part.set_editor_property("transform",
+        unreal.MathLibrary.make_relative_transform(component.get_world_transform(), parent_transform))
+    part.set_editor_property("collision", component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION)
+    return part
+
+pilot_lift.set_editor_property("mechanism", [
+    lift_part(pilot_actor.get_editor_property(name), pilot_actor.get_actor_transform())
+    for name in ("platform", "lower_gate", "upper_gate", "cabin_door_port", "cabin_door_starboard")
+])
+platform_transform = pilot_actor.get_editor_property("platform").get_world_transform()
+pilot_lift.set_editor_property("cabin", [
+    lift_part(actor.get_component_by_class(unreal.StaticMeshComponent), platform_transform)
+    for actor in scene if isinstance(actor, unreal.StaticMeshActor) and actor.get_attach_parent_actor() == pilot_actor
+])
+
 for actor in scene:
     hidden = editor_hidden(actor)
     label = actor.get_actor_label()
@@ -65,8 +91,6 @@ for actor in scene:
         floor_count = component.get_instance_count()
         add(component, [component.get_instance_transform(i, True) for i in range(floor_count)])
     elif isinstance(actor, unreal.StaticMeshActor):
-        # The review lift carries these pieces. Baking them independently leaves
-        # stationary cabin glass and collision in the live lower landing.
         if isinstance(actor.get_attach_parent_actor(), unreal.OrionIslandElevator):
             continue
         component = actor.get_component_by_class(unreal.StaticMeshComponent)
@@ -107,7 +131,7 @@ for actor in scene:
             continue
         leaf = actor.get_editor_property("leaf_mesh")
         add(leaf, [leaf.get_world_transform()])
-    elif isinstance(actor, unreal.OrionIslandElevator):
+    elif isinstance(actor, unreal.OrionIslandElevator) and actor != pilot_actor:
         for name in ("platform", "upper_gate"):
             part = actor.get_editor_property(name)
             add(part, [part.get_world_transform()], walk=name == "upper_gate")
@@ -174,6 +198,7 @@ layout.set_editor_property("decals", decals)
 layout.set_editor_property("shield_openings", shield_openings)
 layout.set_editor_property("terminals", terminal_placements)
 layout.set_editor_property("fighter_lift_positions", fighter_lifts)
+layout.set_editor_property("pilot_lift", pilot_lift)
 assert len(crew_doors) == 5
 layout.set_editor_property("crew_bulkhead_doors", crew_doors)
 assert len(interior_signs) >= 3

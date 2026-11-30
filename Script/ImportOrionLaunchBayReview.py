@@ -1201,6 +1201,8 @@ def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glas
         box("aft walkway bridge spur", 698.5, side*3.5, -.20, (7, 3.5, .40), collision=True)
         box("aft walkway bridge guard", 698.5, side*5.26, 2.25, (7, .10, 4.5), glass, True)
     box("aft walkway approach deck", 694.5, 0, -.20, (3, 10.5, .40), collision=True)
+    box("aft lift landing infill", 696.225, 0, -.20, (2.45, 3.5, .40), collision=True)
+    box("aft lift well guard", 697.45, 0, .60, (.11, 3.5, 1.20), glass, True)
     box("aft doorway lintel", 665.2, 0, 3.3, (.60, 1.78, 2.4), collision=True)
     box("aft doorway frame header", 665.2, 0, 2.16, (1.0, 1.78, .12))
     box("aft walkway deck strip", 680.5, 0, -.20, (31, 5, .40), collision=True)

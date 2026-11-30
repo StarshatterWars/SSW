@@ -66,6 +66,7 @@ class STARSHATTERWARS_API UMissionBriefingDlg : public UBaseScreen
 
 public:
     bool OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen);
+    bool HandleOrionWalkthroughEscape(APlayerController& Player);
     bool HandleContactsRadioKey(const FKey& Key);
     void MoveContactsPanel(FVector2D PreviousCursor, FVector2D Cursor);
     UMissionBriefingDlg(const FObjectInitializer& ObjectInitializer);

@@ -5001,6 +5001,14 @@ void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
 }
 
 bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen)
+bool UMissionBriefingDlg::HandleOrionWalkthroughEscape(APlayerController& Player)
+{
+    if (&Player != GetOwningPlayer() || !OrionReadyingPawn.IsValid() || Player.GetPawn() != OrionReadyingPawn.Get())
+        return false;
+    ToggleMissionMenu();
+    return true;
+}
+
 {
     Sim* Simulation = Sim::GetSim();
     const Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;

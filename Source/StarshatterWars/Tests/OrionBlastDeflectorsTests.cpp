@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
@@ -92,6 +94,51 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     Bay->UpdateBlastDeflectors(0, 1.f);
     for (const auto* Hinge : Hinges)
         TestTrue(TEXT("Deflector returns flush"), Hinge->GetRelativeRotation().IsNearlyZero());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionPilotLiftTest, "Starshatter.Presentation.Orion.PilotLift",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionPilotLiftTest::RunTest(const FString&)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
+    FScopedSSWTestWorldContext Context(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); };
+
+    auto* Orion = World->SpawnActor<AOrionShipActor>();
+    auto* Bay = Orion->FindComponentByClass<UOrionLaunchBayComponent>();
+    if (!TestTrue(TEXT("Orion live layout loads"), Bay && Bay->LoadLayout(*Orion->HullMesh)))
+        return false;
+    TActorIterator<AOrionIslandElevator> It(World);
+    if (!TestTrue(TEXT("The live layout spawns the pilot lift"), static_cast<bool>(It)))
+        return false;
+    auto* Lift = *It;
+    Lift->DispatchBeginPlay();
+    UStaticMeshComponent* Platform = nullptr;
+    for (UStaticMeshComponent* Part : TInlineComponentArray<UStaticMeshComponent*>(Lift))
+        if (Part->GetFName() == TEXT("Platform"))
+            Platform = Part;
+    if (!TestNotNull(TEXT("The pilot lift has a moving platform"), Platform))
+        return false;
+
+    FActorSpawnParameters Spawn;
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    const FTransform Frame = Lift->GetActorTransform();
+    auto* Character = World->SpawnActor<ACharacter>(Frame.TransformPosition(FVector(260, 0, 1910)), FRotator::ZeroRotator, Spawn);
+    if (!TestNotNull(TEXT("Landing collision test character"), Character))
+        return false;
+    Character->SetActorLocation(Frame.TransformPosition(FVector(270, 0, 1910)));
+    TestTrue(TEXT("Upper landing calls the lift"), Lift->CallFromLanding(*Character));
+    for (int32 Step = 0; Step < 100; ++Step)
+        Lift->Tick(.1f);
+    TestTrue(TEXT("The platform rises to the mezzanine"), FMath::IsNearlyEqual(Platform->GetRelativeLocation().Z, 1800.0, .01));
+
+    Character->SetActorLocation(Frame.TransformPosition(FVector(260, 0, 110)));
+    TestTrue(TEXT("Lower landing calls the lift"), Lift->CallFromLanding(*Character));
+    for (int32 Step = 0; Step < 100; ++Step)
+        Lift->Tick(.1f);
+    TestTrue(TEXT("The platform returns to the flight deck"), FMath::IsNearlyZero(Platform->GetRelativeLocation().Z));
     return true;
 }
 #endif

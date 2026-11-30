@@ -66,6 +66,19 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             ChaseRows[Group.ChaseRow] = Part;
         }
     }
+    if (Layout->PilotLift.Travel > 0.f)
+    {
+        const FTransform LiftTransform = Layout->PilotLift.Transform * GetComponentTransform();
+        PilotElevator = GetWorld()->SpawnActorDeferred<AOrionIslandElevator>(
+            AOrionIslandElevator::StaticClass(), LiftTransform, GetOwner(), nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (PilotElevator)
+        {
+            PilotElevator->Configure(Layout->PilotLift);
+            PilotElevator->FinishSpawning(LiftTransform);
+            PilotElevator->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+        }
+    }
     for (const FOrionLaunchLight& Fixture : Layout->Lights)
     {
         auto* Light = NewObject<UPointLightComponent>(GetOwner());
@@ -351,5 +364,7 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
             Terminal->Destroy();
     for (APersonnelSlidingDoor* Door : CrewDoors)
         if (IsValid(Door)) Door->Destroy();
+    if (IsValid(PilotElevator))
+        PilotElevator->Destroy();
     Super::EndPlay(Reason);
 }

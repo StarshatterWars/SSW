@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
 #include "Engine/DataAsset.h"
+#include "OrionIslandElevator.h"
 #include "OrionReadyRoomTerminal.h"
 #include "OrionLaunchBayComponent.generated.h"
 
@@ -133,6 +134,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     TArray<FVector> FighterLiftPositions;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    FOrionLiftPlacement PilotLift;
 };
 
 UCLASS(ClassGroup = (Carrier), Blueprintable, meta = (BlueprintSpawnableComponent))
@@ -206,6 +210,9 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<APersonnelSlidingDoor>> CrewDoors;
+
+    UPROPERTY(Transient)
+    TObjectPtr<AOrionIslandElevator> PilotElevator;
 
     FVector2D ShieldExtent = FVector2D::ZeroVector;
     FTimerHandle ChaseTimer;

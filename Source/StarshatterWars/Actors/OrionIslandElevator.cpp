@@ -2,6 +2,7 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "TimerManager.h"
@@ -41,18 +42,59 @@ AOrionIslandElevator::AOrionIslandElevator()
     LowerCall = CreateDefaultSubobject<UBoxComponent>(TEXT("LowerCall"));
     LowerCall->SetupAttachment(GetRootComponent());
     LowerCall->SetRelativeLocation(FVector(260.0, 0.0, 110.0));
-    LowerCall->InitBoxExtent(FVector(60.0, 135.0, 115.0));
+    LowerCall->InitBoxExtent(FVector(60.0, 220.0, 115.0));
 
     UpperCall = CreateDefaultSubobject<UBoxComponent>(TEXT("UpperCall"));
     UpperCall->SetupAttachment(GetRootComponent());
-    UpperCall->InitBoxExtent(FVector(60.0, 135.0, 115.0));
+    UpperCall->InitBoxExtent(FVector(60.0, 220.0, 115.0));
 
-    for (UBoxComponent* Zone : { Boarding.Get(), LowerCall.Get(), UpperCall.Get() })
+    LowerCallLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("LowerCallButton"));
+    UpperCallLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("UpperCallButton"));
+    for (UTextRenderComponent* Label : { LowerCallLabel.Get(), UpperCallLabel.Get() })
     {
-        Zone->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        Zone->SetCollisionResponseToAllChannels(ECR_Ignore);
-        Zone->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
-        Zone->SetGenerateOverlapEvents(true);
+        Label->SetupAttachment(GetRootComponent());
+        Label->SetText(INVTEXT("[ E ] CALL LIFT"));
+        Label->SetWorldSize(11.f);
+        Label->SetHorizontalAlignment(EHTA_Center);
+        Label->SetTextRenderColor(FColor(144, 221, 255));
+        Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Label->SetCastShadow(false);
+    }
+
+    Boarding->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    Boarding->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Boarding->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    Boarding->SetGenerateOverlapEvents(true);
+    LowerCall->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    UpperCall->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void AOrionIslandElevator::Configure(const FOrionLiftPlacement& Placement)
+{
+    UStaticMeshComponent* Mechanism[] = { Platform, LowerGate, UpperGate, CabinDoorPort, CabinDoorStarboard };
+    if (Placement.Mechanism.Num() != UE_ARRAY_COUNT(Mechanism))
+        return;
+
+    TravelCentimeters = Placement.Travel;
+    SpeedCentimeters = Placement.Speed;
+    const auto Apply = [](UStaticMeshComponent& Component, const FOrionLiftPart& Part)
+    {
+        Component.SetStaticMesh(Part.Mesh);
+        Component.SetMaterial(0, Part.Material);
+        Component.SetRelativeTransform(Part.Transform);
+        Component.SetCollisionEnabled(Part.bCollision ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+        Component.SetCollisionResponseToAllChannels(ECR_Ignore);
+        Component.SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+    };
+    for (int32 Index = 0; Index < Placement.Mechanism.Num(); ++Index)
+        Apply(*Mechanism[Index], Placement.Mechanism[Index]);
+    for (const FOrionLiftPart& Part : Placement.Cabin)
+    {
+        auto* Mesh = NewObject<UStaticMeshComponent>(this);
+        Mesh->SetupAttachment(Platform);
+        Mesh->SetMobility(EComponentMobility::Movable);
+        Apply(*Mesh, Part);
+        Mesh->RegisterComponent();
     }
 }
 
@@ -64,12 +106,40 @@ void AOrionIslandElevator::BeginPlay()
     Boarding->SetWorldScale3D(FVector::OneVector);
     Boarding->SetRelativeLocation(FVector(0.0, 0.0, 120.0 / Platform->GetRelativeScale3D().Z));
     UpperCall->SetRelativeLocation(FVector(260.0, 0.0, TravelCentimeters + 110.0));
-    for (UBoxComponent* Zone : { Boarding.Get(), LowerCall.Get(), UpperCall.Get() })
+    for (UTextRenderComponent* Label : { LowerCallLabel.Get(), UpperCallLabel.Get() })
     {
-        Zone->OnComponentBeginOverlap.AddDynamic(this, &AOrionIslandElevator::OnPawnEntered);
+        const double Height = Label == UpperCallLabel ? TravelCentimeters + 158.0 : 158.0;
+        Label->SetRelativeLocation(FVector(206, 188, Height));
+        auto* Plate = NewObject<UStaticMeshComponent>(this);
+        Plate->SetupAttachment(GetRootComponent());
+        Plate->SetMobility(EComponentMobility::Movable);
+        Plate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Plate->SetStaticMesh(UpperGate->GetStaticMesh());
+        Plate->SetMaterial(0, UpperGate->GetMaterial(0));
+        Plate->SetRelativeLocation(FVector(200, 188, Height));
+        Plate->SetRelativeScale3D(FVector(.10, 1.12, .24));
+        Plate->RegisterComponent();
     }
+    Boarding->OnComponentBeginOverlap.AddDynamic(this, &AOrionIslandElevator::OnPawnEntered);
     UpdateCabinDoors();
     UpdateLandingGates();
+}
+
+bool AOrionIslandElevator::CallFromLanding(const ACharacter& Character)
+{
+    const auto ContainsCaller = [&Character](const UBoxComponent& CallZone)
+    {
+        const FVector Extent = CallZone.GetUnscaledBoxExtent();
+        const FVector LocalPosition = CallZone.GetComponentTransform().InverseTransformPosition(Character.GetActorLocation());
+        return FBox(-Extent, Extent).IsInsideOrOn(LocalPosition);
+    };
+    const bool bUpper = ContainsCaller(*UpperCall);
+    if (Character.GetMovementBase() == Platform || (!bUpper && !ContainsCaller(*LowerCall)))
+        return false;
+
+    if (Phase == EPhase::Idle && bAtUpper != bUpper)
+        MoveTo(bUpper);
+    return true;
 }
 
 void AOrionIslandElevator::OnPawnEntered(UPrimitiveComponent* Zone, AActor* Other,
@@ -84,11 +154,6 @@ void AOrionIslandElevator::OnPawnEntered(UPrimitiveComponent* Zone, AActor* Othe
         BoardingCharacter = Character;
         if (Phase == EPhase::Idle)
             GetWorldTimerManager().SetTimer(BoardingTimer, this, &AOrionIslandElevator::StartBoardedRide, .65f);
-    }
-    else if (Phase == EPhase::Idle && !Boarding->IsOverlappingActor(Character) &&
-             ((Zone == UpperCall && !bAtUpper) || (Zone == LowerCall && bAtUpper)))
-    {
-        MoveTo(Zone == UpperCall);
     }
 }
 

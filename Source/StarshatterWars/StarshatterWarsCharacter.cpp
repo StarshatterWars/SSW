@@ -1,6 +1,10 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "StarshatterWarsCharacter.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "MissionBriefingDlg.h"
+#include "OrionIslandElevator.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -71,6 +75,7 @@ void AStarshatterWarsCharacter::BeginPlay()
 void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AStarshatterWarsCharacter::UseReadyRoomTerminal);
+	PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AStarshatterWarsCharacter::ExitWalkthrough);
 	// Add Input Mapping Context
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
@@ -160,6 +165,10 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
     if (!PC || !PC->IsLocalController())
         return;
 
+    for (TActorIterator<AOrionIslandElevator> It(GetWorld()); It; ++It)
+        if (It->CallFromLanding(*this))
+            return;
+
     AOrionReadyRoomTerminal* Nearest = nullptr;
     double BestDistance = TNumericLimits<double>::Max();
     for (TActorIterator<AOrionReadyRoomTerminal> It(GetWorld()); It; ++It)
@@ -176,4 +185,20 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
     }
     if (Nearest)
         Nearest->Activate(*PC);
+}
+
+void AStarshatterWarsCharacter::ExitWalkthrough()
+{
+    auto* PC = Cast<APlayerController>(GetController());
+    if (!PC || !PC->IsLocalController())
+        return;
+
+    TArray<UUserWidget*> Screens;
+    UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, Screens, UMissionBriefingDlg::StaticClass(), false);
+    for (UUserWidget* Widget : Screens)
+    {
+        if (auto* Briefing = Cast<UMissionBriefingDlg>(Widget); Briefing && Briefing->HandleOrionWalkthroughEscape(*PC))
+            return;
+    }
+    UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false);
 }

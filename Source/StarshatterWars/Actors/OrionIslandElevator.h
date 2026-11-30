@@ -6,7 +6,31 @@
 
 class ACharacter;
 class UBoxComponent;
+class UMaterialInterface;
+class UStaticMesh;
 class UStaticMeshComponent;
+class UTextRenderComponent;
+
+USTRUCT()
+struct FOrionLiftPart
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere, Category = "Elevator") TObjectPtr<UStaticMesh> Mesh;
+    UPROPERTY(EditAnywhere, Category = "Elevator") TObjectPtr<UMaterialInterface> Material;
+    UPROPERTY(EditAnywhere, Category = "Elevator") FTransform Transform;
+    UPROPERTY(EditAnywhere, Category = "Elevator") bool bCollision = false;
+};
+
+USTRUCT()
+struct FOrionLiftPlacement
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere, Category = "Elevator") FTransform Transform;
+    UPROPERTY(EditAnywhere, Category = "Elevator") float Travel = 0.f;
+    UPROPERTY(EditAnywhere, Category = "Elevator") float Speed = 270.f;
+    UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftPart> Mechanism;
+    UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftPart> Cabin;
+};
 
 UCLASS()
 class STARSHATTERWARS_API AOrionIslandElevator : public AActor
@@ -16,6 +40,8 @@ class STARSHATTERWARS_API AOrionIslandElevator : public AActor
 public:
     AOrionIslandElevator();
     void Tick(float DeltaSeconds) override;
+    void Configure(const FOrionLiftPlacement& Placement);
+    bool CallFromLanding(const ACharacter& Character);
 
 protected:
     void BeginPlay() override;
@@ -44,6 +70,12 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Elevator")
     TObjectPtr<UBoxComponent> UpperCall;
+
+    UPROPERTY(VisibleAnywhere, Category = "Elevator")
+    TObjectPtr<UTextRenderComponent> LowerCallLabel;
+
+    UPROPERTY(VisibleAnywhere, Category = "Elevator")
+    TObjectPtr<UTextRenderComponent> UpperCallLabel;
 
     UPROPERTY(EditAnywhere, Category = "Elevator", meta = (ClampMin = "1.0"))
     float TravelCentimeters = 460.0f;

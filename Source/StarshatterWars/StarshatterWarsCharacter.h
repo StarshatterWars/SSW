@@ -51,6 +51,7 @@ public:
 	AStarshatterWarsCharacter();
 	void RemoveGroundInputMapping();
 	void UseReadyRoomTerminal();
+	void ExitWalkthrough();
 	
 
 protected:
