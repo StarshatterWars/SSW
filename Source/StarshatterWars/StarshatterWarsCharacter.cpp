@@ -15,6 +15,8 @@
 #include "Engine/LocalPlayer.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Controller.h"
@@ -124,6 +126,22 @@ void AStarshatterWarsCharacter::UnPossessed()
 {
 	RemoveGroundInputMapping();
 	Super::UnPossessed();
+}
+
+void AStarshatterWarsCharacter::NotifyHit(UPrimitiveComponent* MyComp, AActor* Other,
+    UPrimitiveComponent* OtherComp, bool bSelfMoved, FVector HitLocation, FVector HitNormal,
+    FVector NormalImpulse, const FHitResult& Hit)
+{
+    Super::NotifyHit(MyComp, Other, OtherComp, bSelfMoved, HitLocation, HitNormal, NormalImpulse, Hit);
+    if (!IsLocallyControlled() || MyComp != GetCapsuleComponent() || !OtherComp ||
+        !Hit.bBlockingHit || FMath::Abs(HitNormal.Z) > .6 || LastWalkBlockLog + 1.0 > GetWorld()->GetTimeSeconds())
+        return;
+    LastWalkBlockLog = GetWorld()->GetTimeSeconds();
+    const auto* HitMesh = Cast<UStaticMeshComponent>(OtherComp);
+    UE_LOG(LogTemplateCharacter, Display, TEXT("[WalkBlock] actor=%s part=%s mesh=%s instance=%d walker=%s hit_local=%s normal=%s"),
+        *GetNameSafe(Other), *OtherComp->GetName(), *GetNameSafe(HitMesh ? HitMesh->GetStaticMesh().Get() : nullptr),
+        Hit.Item, *GetActorLocation().ToString(),
+        *OtherComp->GetComponentTransform().InverseTransformPosition(HitLocation).ToString(), *HitNormal.ToString());
 }
 
 void AStarshatterWarsCharacter::Move(const FInputActionValue& Value)

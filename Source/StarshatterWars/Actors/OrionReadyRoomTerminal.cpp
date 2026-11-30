@@ -44,7 +44,8 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     Display->SetupAttachment(GetRootComponent());
     Display->SetWidgetSpace(EWidgetSpace::World);
     Display->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    Display->SetRelativeLocation(FVector(18, 0, 0));
+    // Seat the live surface just in front of the monitor insert.
+    Display->SetRelativeLocation(FVector(37.5, 0, 0));
     Display->SetRelativeRotation(FRotator(0, 180, 0));
     Display->SetRelativeScale3D(FVector(.2125));
     Display->SetDrawSize(FVector2D(1440, 768));
