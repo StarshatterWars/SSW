@@ -55,8 +55,7 @@ private:
     void UpdateLoadoutScreen(const Ship* Pilot);
 
     TWeakObjectPtr<class UMissionWeaponDlg> LoadoutEditor;
-    UPROPERTY(Transient)
-    TObjectPtr<class UShipBriefingPreview> LoadoutPreview;
+    TSharedPtr<class FShipMFDPreview> LoadoutPreview;
 
     UPROPERTY(Transient)
     TObjectPtr<class UMediaPlayer> FootagePlayer;

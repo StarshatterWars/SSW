@@ -33,7 +33,7 @@
 #include "Styling/CoreStyle.h"
 #include "MissionBriefingDlg.h"
 #include "MissionWeaponDlg.h"
-#include "ShipBriefingPreview.h"
+#include "ShipMFDPreview.h"
 #include "ShipDesign.h"
 
 AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
@@ -183,9 +183,10 @@ void AOrionReadyRoomTerminal::UpdateLoadoutScreen(const Ship* Pilot)
     }
     if (!LoadoutPreview)
     {
-        LoadoutPreview = CreateWidget<UShipBriefingPreview>(Controller, UShipBriefingPreview::StaticClass());
-        if (!LoadoutPreview)
-            return;
+        // Widget components paint during the live world's tick. Use an image capture
+        // so the wall cannot tick an embedded UViewport while that tick is active.
+        LoadoutPreview = MakeShared<FShipMFDPreview>();
+        const TSharedPtr<FShipMFDPreview> Preview = LoadoutPreview;
         Display->SetSlateWidget(FrameWallDisplay(
             SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(.47f).VAlign(VAlign_Center).Padding(12.f)
@@ -194,14 +195,15 @@ void AOrionReadyRoomTerminal::UpdateLoadoutScreen(const Ship* Pilot)
                     .ColorAndOpacity(FLinearColor(.88f, .94f, 1.f)).AutoWrapText(true)
             ]
             + SHorizontalBox::Slot().FillWidth(.53f)
-            [LoadoutPreview->TakeWidget()]));
+            [
+                SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                [SNew(SImage).Image_Lambda([Preview]() -> const FSlateBrush*
+                    { return Preview->IsReady() ? &Preview->GetBrush() : nullptr; })]
+            ]));
     }
 
     UMissionWeaponDlg* Editor = LoadoutEditor.Get();
-    if (Pilot && Editor)
-        Editor->RefreshTerminalPreview(*LoadoutPreview);
-    else
-        LoadoutPreview->SetPreviewActive(false);
+    LoadoutPreview->SetDesign(Pilot && Editor ? Editor->GetTerminalShipDesign() : nullptr);
 
     const FText LoadoutText = Pilot ? FText::Format(INVTEXT("{0}\n\nPRESET\n{1}\n\nPRIMARY\n{2}\n\nSECONDARY\n{3}"),
         FText::FromString(UTF8_TO_TCHAR(Pilot->Design() ? Pilot->Design()->DisplayName() : Pilot->GetShipClassName())),
@@ -428,6 +430,11 @@ void AOrionReadyRoomTerminal::EndPlay(const EEndPlayReason::Type Reason)
     {
         FootagePlayer->Close();
         Display->SetSlateWidget(nullptr);
+    }
+    if (LoadoutPreview)
+    {
+        Display->SetSlateWidget(nullptr);
+        LoadoutPreview.Reset();
     }
     Super::EndPlay(Reason);
 }
