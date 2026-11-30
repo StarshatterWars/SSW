@@ -23,11 +23,26 @@ endif()
 add_executable(EconomyTests tests/economy_tests.cpp)
 target_link_libraries(EconomyTests PRIVATE ssw_economy)
 enable_testing()
-add_test(NAME NativeEconomy COMMAND EconomyTests "${CMAKE_CURRENT_SOURCE_DIR}/../Content/GameData")
+set(ECONOMY_TEST_DATA "${CMAKE_CURRENT_SOURCE_DIR}/../Content/GameData")
+set(ECONOMY_TEST_REFERENCE "${CMAKE_CURRENT_BINARY_DIR}/Testing/NativeEconomyReference-$<CONFIG>.json")
+add_test(NAME NativeEconomyReference
+  COMMAND EconomyTests "${ECONOMY_TEST_DATA}" --write-reference "${ECONOMY_TEST_REFERENCE}")
+set(ECONOMY_TEST_RESTART "${CMAKE_CURRENT_BINARY_DIR}/Testing/NativeEconomyRestart-$<CONFIG>.json")
+add_test(NAME NativeEconomyRestartCheckpoint
+  COMMAND EconomyTests "${ECONOMY_TEST_DATA}" --write-restart "${ECONOMY_TEST_RESTART}")
+add_test(NAME NativeEconomy
+  COMMAND EconomyTests "${ECONOMY_TEST_DATA}" --compare-reference "${ECONOMY_TEST_REFERENCE}" "${ECONOMY_TEST_RESTART}")
+add_test(NAME NativeEconomyReferenceCleanup
+  COMMAND "${CMAKE_COMMAND}" -E rm -f "${ECONOMY_TEST_REFERENCE}" "${ECONOMY_TEST_REFERENCE}.bak"
+    "${ECONOMY_TEST_RESTART}" "${ECONOMY_TEST_RESTART}.bak")
+set_tests_properties(NativeEconomyReference NativeEconomyRestartCheckpoint PROPERTIES FIXTURES_SETUP NativeEconomyCheckpoint)
+set_tests_properties(NativeEconomy PROPERTIES FIXTURES_REQUIRED NativeEconomyCheckpoint)
+set_tests_properties(NativeEconomyReferenceCleanup PROPERTIES FIXTURES_CLEANUP NativeEconomyCheckpoint TIMEOUT 15 RUN_SERIAL TRUE)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME EconomyServiceLifecycle COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/service_tests.py" "$<TARGET_FILE:FractalEconomyTestService>" "${CMAKE_CURRENT_SOURCE_DIR}/../Content/GameData")
-set_tests_properties(NativeEconomy EconomyServiceLifecycle PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE)
+set_tests_properties(NativeEconomyReference PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+set_tests_properties(NativeEconomyRestartCheckpoint NativeEconomy EconomyServiceLifecycle PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE)
 
 if(MSVC)
   target_compile_options(FractalEconomy PRIVATE /W4 /WX /permissive-)

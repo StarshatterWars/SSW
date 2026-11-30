@@ -149,7 +149,18 @@ double World::available(const std::string& hold,const std::string& item) const {
 double World::used(const std::string& hold) const {double total=0;const auto& inventory=state_["inventories"][hold];const auto masses=inventory.find("unitMass");for(const auto& [item,amount]:inventory["stock"].items())total+=amount.get<double>()*(masses==inventory.end()?catalog_.goods.at(item).tonnes:masses->value(item,catalog_.goods.at(item).tonnes));return total;}
 void World::deposit(const std::string& hold,const std::string& item,double amount){positive(amount,"Deposit");require(state_["inventories"].contains(hold),"Unknown destination");require(used(hold)+amount*catalog_.goods.at(item).tonnes<=state_["inventories"][hold]["capacity"].get<double>()+epsilon,"Storage capacity exceeded");state_["inventories"][hold]["stock"][item]=quantity(hold,item)+amount;}
 bool World::take(const std::string& hold,const std::string& item,double amount){if(!std::isfinite(amount)||amount<=0||available(hold,item)+epsilon<amount)return false;state_["inventories"][hold]["stock"][item]=std::max(0.0,quantity(hold,item)-amount);return true;}
-double World::next_deadline() const {double next=std::min({state_["nextPulse"].get<double>(),state_["nextMarket"].get<double>(),state_["nextDispatch"].get<double>()});for(const auto& job:state_["jobs"])if(job["status"]=="Running")next=std::min(next,job["due"].get<double>());for(const auto& trip:state_["journeys"])if(trip["status"]=="Pickup"||trip["status"]=="Transit"||trip["status"]=="Stranded")next=std::min(next,trip["due"].get<double>());return next;}
+double World::next_deadline() const {
+    double next=std::min({state_["nextPulse"].get<double>(),state_["nextMarket"].get<double>(),state_["nextDispatch"].get<double>()});
+    for(const auto& job:state_["jobs"])
+        if(job["status"].get_ref<const std::string&>()=="Running")
+            next=std::min(next,job["due"].get<double>());
+    for(const auto& trip:state_["journeys"]){
+        const auto& phase=trip["status"].get_ref<const std::string&>();
+        if(phase=="Pickup"||phase=="Transit"||phase=="Stranded")
+            next=std::min(next,trip["due"].get<double>());
+    }
+    return next;
+}
 void World::advance(double seconds){require(std::isfinite(seconds)&&seconds>=0&&seconds<=86400,"Advance is outside the one-day catch-up budget");const double target=state_["clock"].get<double>()+seconds;std::size_t events=0;for(double at=next_deadline();at<=target;at=next_deadline()){require(++events<=200000,"Event catch-up budget exceeded");state_["clock"]=at;step(at);}state_["clock"]=target;validate();}
 void World::step(double now){
     if(now+epsilon>=state_["nextPulse"].get<double>()){
@@ -165,15 +176,16 @@ void World::step(double now){
     if(now+epsilon>=state_["nextMarket"].get<double>()){sample_market(now);state_["nextMarket"]=now+60;}
     for(const char* key:{"jobs","journeys"})if(state_[key].size()>2000){
         auto& records=state_[key];std::size_t excess=records.size()-2000;
-        records.erase(std::remove_if(records.begin(),records.end(),[&](const json& record){const std::string status=record.at("status");if(excess>0&&status!="Running"&&status!="Paused"&&status!="Queued"&&status!="Blocked"&&status!="Pickup"&&status!="Transit"&&status!="Stranded"){--excess;return true;}return false;}),records.end());
+        records.erase(std::remove_if(records.begin(),records.end(),[&](const json& record){if(excess==0)return false;const auto& status=record.at("status").get_ref<const std::string&>();if(status!="Running"&&status!="Paused"&&status!="Queued"&&status!="Blocked"&&status!="Pickup"&&status!="Transit"&&status!="Stranded"){--excess;return true;}return false;}),records.end());
     }
     state_["revision"]=state_["revision"].get<std::uint64_t>()+1;
 }
 void World::update_production_availability(double now){
     const auto& inventories = state_.at("inventories");
     for (auto& job : state_.at("jobs")) {
-        const bool running = job.at("status") == "Running";
-        if (!running && job.at("status") != "Paused") continue;
+        const auto& phase=job.at("status").get_ref<const std::string&>();
+        const bool running=phase=="Running";
+        if (!running && phase!="Paused") continue;
         const auto& facility = catalog_.facilities.at(job.at("facility").get<std::string>());
         const auto input = job.value("input", warehouse(facility, false));
         const auto output = job.value("output", warehouse(facility, true));
@@ -195,9 +207,8 @@ void World::update_production_availability(double now){
 void World::production(double now){
     update_production_availability(now);
     for(auto& job:state_["jobs"]){
-        if(job["status"]!="Running"&&job["status"]!="Paused")continue;
+        if(job["status"].get_ref<const std::string&>()!="Running"||job["due"].get<double>()>now+epsilon)continue;
         const auto& f=catalog_.facilities.at(job.at("facility").get<std::string>());const auto output=job.value("output",warehouse(f,true));auto& inv=state_["inventories"][output];
-        if(job["status"]!="Running"||job["due"].get<double>()>now+epsilon)continue;
         inv["reservedOutput"]=std::max(0.0,inv["reservedOutput"].get<double>()-job["reservedMass"].get<double>());
         if (job.contains("playerEscrowId")) {
             state_["playerJobDeliveries"][job.at("id").get<std::string>()]={
@@ -255,7 +266,7 @@ void World::production(double now){
 }
 void World::freight(double now){
     for(auto& t:state_["journeys"]){
-        const std::string phase=t["status"];if((phase!="Pickup"&&phase!="Transit"&&phase!="Stranded")||t["due"].get<double>()>now+epsilon)continue;
+        const auto& phase=t["status"].get_ref<const std::string&>();if((phase!="Pickup"&&phase!="Transit"&&phase!="Stranded")||t["due"].get<double>()>now+epsilon)continue;
         const std::string source=t["source"],destination=t["destination"],item=t["item"],buyer=t["buyer"],seller=t["seller"];
         const double n=t["quantity"],mass=n*catalog_.goods.at(item).tonnes;const auto price=t["credits"].get<std::int64_t>();auto& src=state_["inventories"][source];auto& dst=state_["inventories"][destination];
         if(t.value("observedUntil",0.0)>now&&!t.value("arrived",false)){t["due"]=now+1;continue;}
@@ -297,6 +308,27 @@ void World::freight(double now){
         if (inserted) entry->second = catalog_.route(from, to);
         return entry->second;
     };
+    struct FreightDemand { std::string destination; const std::string* system; double desired; };
+    std::map<std::string,std::vector<FreightDemand>> demandByItem;
+    for(const auto& [key,facility]:catalog_.facilities){
+        (void)key;
+        if(facility.kind=="Storage")continue;
+        const auto destination=warehouse(facility,false);
+        if(!state_["inventories"][destination]["active"].get<bool>())continue;
+        std::map<std::string,double> desired;
+        for(const auto& recipeId:facility.recipes){
+            const auto& recipe=catalog_.recipes.at(recipeId);
+            if(!contains(facility.activities,recipe.activity))continue;
+            for(const auto& input:recipe.inputs)
+                desired[input.item]=std::max(desired[input.item],input.quantity*20);
+            for(const auto& item:recipe.minerals){
+                const auto& good=catalog_.goods.at(item);
+                if(good.tonnes>0)desired[item]=std::max(desired[item],recipe.input_tonnes*5/good.tonnes);
+            }
+        }
+        for(const auto& [item,amount]:desired)
+            if(amount>0)demandByItem[item].push_back({destination,&facility.system,amount});
+    }
     for(std::size_t scan=0;scan<budget;++scan){const auto source=sources[(cursor+scan)%sources.size()];const auto& src=state_["inventories"][source];bool done=false;
         const auto& sourceSystem = src["system"].get_ref<const std::string&>();
         for(const auto& [item,value]:src["stock"].items()){
@@ -320,12 +352,12 @@ void World::freight(double now){
                 break;
             }
             std::vector<std::pair<std::size_t,std::pair<std::string,double>>> targets;
-            for(const auto& [key,f]:catalog_.facilities){(void)key;if(f.kind=="Storage")continue;const auto dest=warehouse(f,false);double desired=0;
-                for(const auto& r_id:f.recipes){const auto& r=catalog_.recipes.at(r_id);if(!contains(f.activities,r.activity))continue;for(const auto& m:r.inputs)if(m.item==item)desired=std::max(desired,m.quantity*20);if(contains(r.minerals,item))desired=std::max(desired,r.input_tonnes*5/good.tonnes);}
-                if(desired<=0||dest==source||!state_["inventories"][dest]["active"].get<bool>())continue;
-                const auto& path=routeFor(sourceSystem,f.system);
-                if(!path.empty())targets.push_back({path.size(),{dest,desired}});
-            }
+            if(const auto demands=demandByItem.find(item);demands!=demandByItem.end())
+                for(const auto& demand:demands->second){
+                    if(demand.destination==source)continue;
+                    const auto& path=routeFor(sourceSystem,*demand.system);
+                    if(!path.empty())targets.push_back({path.size(),{demand.destination,demand.desired}});
+                }
             if(source.ends_with("/Output")){const auto market=src["system"].get<std::string>()+"/NPC Market/Stock";if(state_["inventories"].contains(market))targets.push_back({1,{market,std::max(1.0,std::min(good.preview_quantity,40.0))}});}
             std::sort(targets.begin(),targets.end());
             for(const auto& [hops,target]:targets){const auto& [destination,desired]=target;auto& dst=state_["inventories"][destination];const double room=(dst["capacity"].get<double>()-used(destination)-dst["reservedOutput"].get<double>())/good.tonnes;
@@ -347,7 +379,9 @@ void World::sample_market(double now){
         if(hour>prior)state_["wallets"][residents]=std::min(std::int64_t{100000000},state_["wallets"][residents].get<std::int64_t>()+(hour-prior)*50000);
         if(!state_["inventories"].contains(hold))continue;auto& inv=state_["inventories"][hold];if(!inv["active"].get<bool>())continue;
         auto& desired=inv["desired"];if(!desired.is_object())desired=json::object();
-        for(const auto& [item,good]:catalog_.goods){if(good.tonnes<=0||good.credits<=0)continue;const auto exclusive=market.value("ExclusiveSupply",json::array());const bool legal=!good.illicit||market.value("bIllicitTrade",false)||std::find(exclusive.begin(),exclusive.end(),item)!=exclusive.end();
+        const auto exclusive=market.value("ExclusiveSupply",json::array());
+        const bool allowsIllicit=market.value("bIllicitTrade",false);
+        for(const auto& [item,good]:catalog_.goods){if(good.tonnes<=0||good.credits<=0)continue;const bool legal=!good.illicit||allowsIllicit||std::find(exclusive.begin(),exclusive.end(),item)!=exclusive.end();
             if(good.consumable&&legal)desired[item]=std::max(1.0,std::floor(std::min(good.preview_quantity,40.0)*scale));
             const auto key=system+"/"+item;double supply=supplies[key];
             if(supply<=0&&!state_["history"].contains(key)&&!desired.contains(item))continue;
