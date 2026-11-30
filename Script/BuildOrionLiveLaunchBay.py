@@ -15,6 +15,138 @@ assert levels.load_level(BASE_LEVEL)
 player_start, = [actor.get_actor_transform() for actor in actors.get_all_level_actors()
                  if isinstance(actor, unreal.PlayerStart)]
 assert levels.load_level(LEVEL)
+
+# Fill the corridor between room entrances and light the stair turns. Keep the
+# original room lights and mark these fixtures so re-baking does not stack them.
+def update_corridor_lighting():
+    prefix = "Forward windows / corridor fixture "
+    for actor in actors.get_all_level_actors():
+        if not isinstance(actor, unreal.PointLight):
+            continue
+        label = actor.get_actor_label()
+        local_y = abs(actor.get_actor_location().y)
+        if label.startswith(prefix) or (label.startswith("Forward windows / ")
+                and label.endswith(" lighting") and local_y < 17900):
+            assert actors.destroy_actor(actor)
+
+    def fixture(label, x, y, z, intensity, radius):
+        actor = actors.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
+        actor.set_actor_label(prefix + label)
+        light = actor.get_component_by_class(unreal.PointLightComponent)
+        light.set_editor_property("intensity_units", unreal.LightUnits.LUMENS)
+        light.set_intensity(intensity)
+        light.set_attenuation_radius(radius)
+        light.set_cast_shadows(False)
+
+    for side in (-1, 1):
+        for floor in (1830, 2825):
+            for x in range(46900, 62400, 1000):
+                fixture(f"{side} {floor} {x}", x, side * 17675, floor + 275, 700, 780)
+        for index, (x, y, z) in enumerate(((45415, 17515, 2570), (63285, 19250, 1540), (62315, 18950, 1000))):
+            fixture(f"stair {side} {index}", x, side * y, z, 500, 520)
+
+update_corridor_lighting()
+
+
+def update_corridor_conduits():
+    prefix = "Forward windows / ceiling conduit "
+    mesh = assets.load_asset("/Game/OrionMarsOperations/Meshes/Floors_Ceilings/SM_CeilingHoses_A")
+    assert mesh
+    bounds = mesh.get_bounds()
+    for actor in actors.get_all_level_actors():
+        if actor.get_actor_label().startswith(prefix):
+            assert actors.destroy_actor(actor)
+
+    def run(label, start, end, offset, z, along_y=False):
+        count = max(1, round((end - start) / 850))
+        length = (end - start) / count
+        rotation = unreal.Rotator(yaw=90 if along_y else 0)
+        scale = unreal.Vector(length / (2 * bounds.box_extent.x),
+                              38 / (2 * bounds.box_extent.y), 26 / (2 * bounds.box_extent.z))
+        origin = unreal.Vector(bounds.origin.x * scale.x, bounds.origin.y * scale.y,
+                               bounds.origin.z * scale.z)
+        if along_y:
+            origin = unreal.Vector(-origin.y, origin.x, origin.z)
+        for index in range(count):
+            center = start + (index + .5) * length
+            x, y = (offset, center) if along_y else (center, offset)
+            actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(x, y, z) - origin, rotation)
+            actor.set_actor_label(f"{prefix}{label} {index + 1}")
+            actor.set_actor_scale3d(scale)
+            component = actor.get_component_by_class(unreal.StaticMeshComponent)
+            component.set_static_mesh(mesh)
+            component.set_collision_profile_name("NoCollision")
+
+    for side in (-1, 1):
+        for floor in (1830, 2825):
+            run(f"hall {side} {floor}", 46450, 62350, side * 17495, floor + 300)
+        y0, y1 = sorted((side * 8580, side * 18530))
+        run(f"outboard {side}", y0, y1, 65200, 110, along_y=True)
+        run(f"catwalk {side}", 66550, 70150, side * 8080, 185)
+
+
+update_corridor_conduits()
+
+
+def update_window_stairs():
+    prefix = "Forward windows / Fenris tread "
+    mesh = assets.load_asset("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/Fenris_Corridor_StairStep_01_001")
+    assert mesh
+    bounds = mesh.get_bounds()
+    for actor in actors.get_all_level_actors():
+        if not isinstance(actor, unreal.StaticMeshActor):
+            continue
+        label = actor.get_actor_label()
+        if label.startswith(prefix):
+            assert actors.destroy_actor(actor)
+            continue
+        window_stair = label.startswith(("Forward windows / stair ", "Forward windows / access stair "))
+        interdeck_stair = label.startswith("Orion window decks / ") and " interdeck stair tread" in label
+        if not ((window_stair and label.rsplit(" ", 1)[-1].isdigit()) or interdeck_stair):
+            continue
+
+        # Keep the existing riser for walking collision and fit the pack tread at its top.
+        center, extent = actor.get_actor_bounds(False)
+        thickness = min(16., 2 * extent.z)
+        scale = unreal.Vector(extent.y / bounds.box_extent.x, extent.x / bounds.box_extent.y,
+                              thickness / (2 * bounds.box_extent.z))
+        origin = bounds.origin
+        center += unreal.Vector(origin.y * scale.y, -origin.x * scale.x,
+                                extent.z - thickness / 2 - origin.z * scale.z)
+        tread = actors.spawn_actor_from_class(unreal.StaticMeshActor, center, unreal.Rotator(yaw=90))
+        tread.set_actor_label(prefix + label.split(" / ", 1)[-1])
+        tread.set_actor_scale3d(scale)
+        component = tread.get_component_by_class(unreal.StaticMeshComponent)
+        component.set_static_mesh(mesh)
+        component.set_collision_profile_name("NoCollision")
+        actor.set_actor_hidden_in_game(True)
+
+
+update_window_stairs()
+
+
+def update_review_starfield():
+    label = "Orion review starfield"
+    for actor in actors.get_all_level_actors():
+        if actor.get_actor_label() == label:
+            assert actors.destroy_actor(actor)
+    pack = "/Game/Space_Creator/Star_Creator/Star_Creator_Original/"
+    mesh = assets.load_asset(pack + "Meshes/Mesh_Skysphere")
+    material = assets.load_asset("/Game/Asteroid_Library/Space_Skybox_Library_16k_Sample/Material_Instances/MI_Skybox_024")
+    assert mesh and material
+    sky = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector())
+    sky.set_actor_label(label)
+    scale = 2000000 / mesh.get_bounds().sphere_radius
+    sky.set_actor_scale3d(unreal.Vector(scale, scale, scale))
+    component = sky.get_component_by_class(unreal.StaticMeshComponent)
+    component.set_static_mesh(mesh)
+    component.set_material(0, material)
+    component.set_collision_profile_name("NoCollision")
+    component.set_cast_shadow(False)
+
+
+update_review_starfield()
+assert levels.save_current_level()
 scene = actors.get_all_level_actors()
 controller, = (actor for actor in scene if isinstance(actor, unreal.RecoveryBayLighting))
 markers = {marker.get_path_name(): i for i, row in enumerate(controller.get_editor_property("guidance_rows"))
@@ -72,15 +204,11 @@ pilot_lift.set_editor_property("cabin", [
     for actor in scene if isinstance(actor, unreal.StaticMeshActor) and actor.get_attach_parent_actor() == pilot_actor
 ])
 
-stair_mesh = assets.load_asset("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/Fenris_Corridor_StairStep_01_001")
-assert stair_mesh
-stair_bounds = stair_mesh.get_bounds()
-stair_slots = tuple(item.material_interface.get_path_name() if item.material_interface else ""
-                    for item in stair_mesh.get_editor_property("static_materials"))
-
 for actor in scene:
     hidden = editor_hidden(actor)
     label = actor.get_actor_label()
+    if label == "Orion review starfield":
+        continue
     if isinstance(actor, unreal.OrionReadyRoomTerminal):
         terminal = unreal.OrionTerminalPlacement()
         terminal.set_editor_property("transform", actor.get_actor_transform())
@@ -105,19 +233,6 @@ for actor in scene:
         walk = (actor.get_actor_enable_collision() and
                 component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION and
                 not label.endswith((" integrated desk", " integrated chair")))
-        if label.startswith(("Forward windows / stair ", "Forward windows / access stair ")) and label.rsplit(" ", 1)[-1].isdigit():
-            # Preserve the authored riser collision and mount the Fenris tread at its top.
-            add(component, [actor.get_actor_transform()], walk=True, hidden=True)
-            center, extent = actor.get_actor_bounds(False)
-            depth, width, thickness = 2*extent.x, 2*extent.y, min(16., 2*extent.z)
-            scale = unreal.Vector(width/(2*stair_bounds.box_extent.x), depth/(2*stair_bounds.box_extent.y),
-                                  thickness/(2*stair_bounds.box_extent.z))
-            origin = stair_bounds.origin
-            center += unreal.Vector(origin.y*scale.y, -origin.x*scale.x, extent.z-thickness/2-origin.z*scale.z)
-            groups[(stair_mesh.get_path_name(), stair_slots, -1, False, False, False, False)].append(
-                unreal.Transform(location=center, rotation=unreal.Rotator(yaw=90), scale=scale))
-            materials_seen.update(path for path in stair_slots if path)
-            continue
         if label.startswith("Forward windows / ") and label.endswith("doorway head"):
             location = actor.get_actor_location()
             location.z -= 185
