@@ -71,6 +71,7 @@ public:
     void RefreshFromMission();
     TArray<FString> GetTerminalLoadoutPresets() const;
     FText GetTerminalCurrentPreset() const;
+    void RefreshTerminalPreview(UShipBriefingPreview& Preview) const;
     void ApplyLoadoutPreset(int32 Index);
     bool CanEditLoadout() const;
 

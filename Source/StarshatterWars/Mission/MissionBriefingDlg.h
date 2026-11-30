@@ -286,6 +286,12 @@ protected:
     void OpenOrionSortieBoard();
     void CloseOrionSortieBoard();
     TSharedPtr<SWidget> OrionSortiePopup;
+
+    UPROPERTY(Transient)
+    TObjectPtr<class UOpsSortieDlg> OrionSortieWidget;
+
+    UPROPERTY(Transient)
+    TObjectPtr<class UOpsLoadoutDlg> OrionLoadoutWidget;
     void CloseNavigationPopup();
     void ToggleQuantumTravel();
     void CloseQuantumTravel();

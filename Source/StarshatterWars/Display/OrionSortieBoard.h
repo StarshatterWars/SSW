@@ -12,3 +12,6 @@ struct FSortieRow
 };
 
 TArray<FSortieRow> ReadOrionSortieBoard(int AlliedIFF, UGameInstance* Instance);
+
+class Ship;
+TArray<FString> ReadOrionSectorOOB(Ship& Observer);

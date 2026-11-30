@@ -303,6 +303,24 @@ public:
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
     TSoftClassPtr<UUserWidget> ShipSkinPopupClass;
+
+    UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
+    TSoftClassPtr<UUserWidget> OpsSystemMapPopupClass;
+
+    UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
+    TSoftClassPtr<UUserWidget> OpsSectorMapPopupClass;
+
+    UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
+    TSoftClassPtr<UUserWidget> OpsPilotSortiePopupClass;
+
+    UPROPERTY(EditAnywhere, Config, Category = "UI")
+    TSoftClassPtr<UUserWidget> OpsRegionOOBPopupClass;
+
+    UPROPERTY(EditAnywhere, Config, Category = "UI")
+    TSoftClassPtr<UUserWidget> OpsLoadoutPopupClass;
+
+    UPROPERTY(EditAnywhere, Config, Category = "UI")
+    TSoftClassPtr<UUserWidget> OpsMissionPopupClass;
     // ------------------------------------------------------------------
 // Optional UI Theme bindings (config-backed)
 // ------------------------------------------------------------------

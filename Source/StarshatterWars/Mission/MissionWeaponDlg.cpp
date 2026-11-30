@@ -945,6 +945,18 @@ FText UMissionWeaponDlg::GetTerminalCurrentPreset() const
     return INVTEXT("No preset selected");
 }
 
+void UMissionWeaponDlg::RefreshTerminalPreview(UShipBriefingPreview& Preview) const
+{
+    const auto* Design = ResolvePlayerShipDesign();
+    Mission* Scenario = ResolveMission();
+    MissionLoad* Load = Scenario ? GetActivePlayerMissionLoad(Scenario) : nullptr;
+    TArray<const FWeaponDesign*> Stores;
+    if (Design && Load)
+        for (int32 Index = 0; Index < Design->Hardpoint.Num(); ++Index)
+            Stores.Add(ResolveWeaponDesignForStationSelection(Design, Index, Load->GetStation(Index)));
+    Preview.SetPreviewActive(Preview.SetShipDesign(Design, Stores));
+}
+
 void UMissionWeaponDlg::OnLoadoutSelected(UMissionWeaponLoadoutListObject* SelectedItem)
 {
     if (SelectedItem)

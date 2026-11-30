@@ -7,6 +7,7 @@
 class UBoxComponent;
 class UWidgetComponent;
 class UTextRenderComponent;
+class UNavigationDlg;
 class Ship;
 class UPrimitiveComponent;
 class ULocalPlayer;
@@ -20,7 +21,8 @@ enum class EOrionReadyRoomScreen : uint8
     Agents,
     System,
     Region,
-    Sorties
+    Sorties,
+    SectorOOB
 };
 
 UCLASS()
@@ -52,6 +54,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UTextRenderComponent> FrameTitle;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UNavigationDlg> LiveMap;
 
     TSharedPtr<STextBlock> DisplayData;
     TSharedPtr<SWidget> Prompt;

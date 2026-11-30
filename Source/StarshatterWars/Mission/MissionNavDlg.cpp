@@ -496,7 +496,7 @@ void UMissionNavDlg::SyncGalaxyMissionAndSelectionState()
     }
 
     GalaxyMapPanel->SetRoutePath(Route);
-    if (bInMissionNavigation && GetGameInstance())
+    if (bInMissionNavigation && !TerminalMode.IsSet() && GetGameInstance())
         if (auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>())
             Runtime->SetSelectedJumpRoute(Route);
 }
@@ -1602,9 +1602,17 @@ void UMissionNavDlg::RefreshDetailPanel()
     }
 }
 
+void UMissionNavDlg::SelectTerminalView(bool bRegion)
+{
+    TerminalMode = bRegion ? EMissionNavMode::SECTOR : EMissionNavMode::SYSTEM;
+    LastPlayerSector.Reset();
+    SetNavMode(TerminalMode.GetValue());
+    RefreshFromMission();
+}
+
 void UMissionNavDlg::SetNavMode(EMissionNavMode NewMode)
 {
-    CurrentNavMode = NewMode;
+    CurrentNavMode = TerminalMode.Get(NewMode);
 
     switch (CurrentNavMode)
     {
@@ -2413,6 +2421,14 @@ void UMissionNavDlg::OnObjectSelectionChanged(UObject* SelectedItem)
         return;
     }
 
+    if (TerminalMode.IsSet())
+    {
+        if (TerminalMode.GetValue() == EMissionNavMode::SECTOR && SectorMapPanel && SelectedObjectItem->LiveShipId)
+            SectorMapPanel->SelectLiveContact(SelectedObjectItem->LiveShipId, true);
+        RefreshDetailPanel();
+        return;
+    }
+
     const EMissionNavObjectType ObjectType = SelectedObjectItem->GetObjectType();
     if (bInMissionNavigation && SelectedObjectItem->LiveShipId != 0)
     {
@@ -2860,11 +2876,11 @@ void UMissionNavDlg::RefreshLiveNavigation()
     const FString PlayerSector = ANSI_TO_TCHAR(PlayerRegion->GetName());
     const FString PlayerSystem = PlayerRegion->GetSystem() ? ANSI_TO_TCHAR(PlayerRegion->GetSystem()->GetName()) : TEXT("");
     const FString PlayerKey = PlayerSystem + TEXT("/") + PlayerSector;
-    if (LastPlayerSector != PlayerKey)
+    if (LastPlayerSector != PlayerKey || (TerminalMode.IsSet() && (SelectedSystemName != PlayerSystem || LiveViewedSector != PlayerSector)))
     {
         LastPlayerSector = PlayerKey;
         SelectedSystemName = PlayerSystem;
-        if (const auto* Instance = GetGameInstance())
+        if (const auto* Instance = TerminalMode.IsSet() ? nullptr : GetGameInstance())
             if (const auto* Runtime = Instance->GetSubsystem<USSWRuntimeSubsystem>())
                 if (const auto& Route = Runtime->GetSelectedJumpRoute(); !Route.IsEmpty())
                     SelectedSystemName = Route.Last();
@@ -2879,6 +2895,8 @@ void UMissionNavDlg::RefreshLiveNavigation()
     {
         SimRegion* Region = Regions.value();
         if (!Region || !Region->GetSystem()) continue;
+        if (TerminalMode.IsSet() && (TerminalMode.GetValue() == EMissionNavMode::SECTOR
+            ? Region != PlayerRegion : Region->GetSystem() != PlayerRegion->GetSystem())) continue;
         ListIter<Ship> Ships = Region->GetShips();
         while (++Ships)
         {

@@ -389,6 +389,12 @@ bool USSWBootSubsystem::BootAssets()
         TEXT("UI.GuildsPopupClass"),
         TEXT("UI.MiningDronesPopupClass"),
         TEXT("UI.StationServicesPopupClass"),
+        TEXT("UI.OpsSystemMapPopupClass"),
+        TEXT("UI.OpsSectorMapPopupClass"),
+        TEXT("UI.OpsPilotSortiePopupClass"),
+        TEXT("UI.OpsRegionOOBPopupClass"),
+        TEXT("UI.OpsLoadoutPopupClass"),
+        TEXT("UI.OpsMissionPopupClass"),
 
         TEXT("UI.Theme.MenuButton.Normal"),
         TEXT("UI.Theme.MenuButton.Hover"),

@@ -109,7 +109,7 @@
 #include "Sim.h"
 #include "TimerSubsystem.h"
 #include "SimEvent.h"
-#include "OrionSortieBoard.h"
+#include "OpsTerminalDialogs.h"
 #include "OrionLoadoutPanel.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -4735,6 +4735,7 @@ void UMissionBriefingDlg::CloseHangarLoadout()
 {
     RemoveFloatingPanel(LoadoutsPopup);
     LoadoutsWidget = nullptr;
+    OrionLoadoutWidget = nullptr;
 }
 
 void UMissionBriefingDlg::OpenHangarFit(FGuid Hull)
@@ -4768,8 +4769,10 @@ void UMissionBriefingDlg::OpenAgentsPanel(bool bOrionOnly)
     if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
 
     ClearMissionRotationInput();
-    AgentsWidget = CreateWidget<UAgentsDlg>(GetOwningPlayer(),
-        ResolveFlightPopupClass<UAgentsDlg>(GetGameInstance(), TEXT("UI.AgentsPopupClass")));
+    UClass* AgentClass = bOrionOnly
+        ? ResolveFlightPopupClass<UOpsMissionDlg>(GetGameInstance(), TEXT("UI.OpsMissionPopupClass"))
+        : ResolveFlightPopupClass<UAgentsDlg>(GetGameInstance(), TEXT("UI.AgentsPopupClass"));
+    AgentsWidget = CreateWidget<UAgentsDlg>(GetOwningPlayer(), AgentClass);
     if (!AgentsWidget) return;
     AgentsWidget->SetMenuManager(manager);
     if (bOrionOnly) AgentsWidget->SetOrionOnly();
@@ -4975,6 +4978,10 @@ void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
     if (MissionCameraRig) MissionCameraRig->LookX=MissionCameraRig->LookY=MissionCameraRig->RangeInput=0;
     UClass* PanelClass=LoadClass<UNavigationDlg>(nullptr,
         TEXT("/Game/Screens/inGame/WBP_Navigation.WBP_Navigation_C"));
+    if (RegionView.IsSet())
+        PanelClass = RegionView.GetValue()
+            ? ResolveFlightPopupClass<UOpsSectorMapDlg>(GetGameInstance(), TEXT("UI.OpsSectorMapPopupClass"))
+            : ResolveFlightPopupClass<UOpsSystemMapDlg>(GetGameInstance(), TEXT("UI.OpsSystemMapPopupClass"));
     NavigationPanelWidget=CreateWidget<UNavigationDlg>(PC,PanelClass?PanelClass:UNavigationDlg::StaticClass());
     if(!NavigationPanelWidget) { UE_LOG(LogTemp, Error, TEXT("[NavigationInput] Failed to create Navigation widget")); return; }
     UE_LOG(LogTemp, Display, TEXT("[NavigationInput] Created %s"), *NavigationPanelWidget->GetClass()->GetName());
@@ -5007,7 +5014,11 @@ bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Scree
         {
             CloseHangarLoadout();
             MissionWepPanel->SetParentDlg(this);
-            AddFloatingPanel(LoadoutsPopup, MakeOrionLoadoutPanel(*MissionWepPanel), TEXT("Fighter Loadout"), 3,
+            OrionLoadoutWidget = CreateWidget<UOpsLoadoutDlg>(GetOwningPlayer(),
+                ResolveFlightPopupClass<UOpsLoadoutDlg>(GetGameInstance(), TEXT("UI.OpsLoadoutPopupClass")));
+            if (!OrionLoadoutWidget) return false;
+            OrionLoadoutWidget->SetEditor(MissionWepPanel);
+            AddFloatingPanel(LoadoutsPopup, OrionLoadoutWidget->TakeWidget(), TEXT("Fighter Loadout"), 3,
                 FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseHangarLoadout));
             return true;
         }
@@ -5019,6 +5030,14 @@ bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Scree
     case EOrionReadyRoomScreen::Region:
         OpenNavigationPanel(Screen == EOrionReadyRoomScreen::Region);
         return NavigationPopup.IsValid();
+    case EOrionReadyRoomScreen::SectorOOB:
+        CloseOrionSortieBoard();
+        OrionSortieWidget = CreateWidget<UOpsRegionOOBDlg>(GetOwningPlayer(),
+            ResolveFlightPopupClass<UOpsRegionOOBDlg>(GetGameInstance(), TEXT("UI.OpsRegionOOBPopupClass")));
+        if (!OrionSortieWidget) return false;
+        AddFloatingPanel(OrionSortiePopup, OrionSortieWidget->TakeWidget(), TEXT("Sector Order of Battle"), 2,
+            FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseOrionSortieBoard), true);
+        return true;
     case EOrionReadyRoomScreen::Sorties:
         OpenOrionSortieBoard();
         return OrionSortiePopup.IsValid();
@@ -5029,34 +5048,17 @@ bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Scree
 void UMissionBriefingDlg::OpenOrionSortieBoard()
 {
     CloseOrionSortieBoard();
-    Sim* Simulation = Sim::GetSim();
-    const Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
-    if (!Player) return;
-
-    const TArray<FSortieRow> Rows = ReadOrionSortieBoard(Player->GetIFF(), GetGameInstance());
-
-    const auto MakeRow = [](const FText& Name, const FText& Kills, const FText& Sorties)
-    {
-        return SNew(SHorizontalBox)
-            + SHorizontalBox::Slot().FillWidth(2)[SNew(STextBlock).Text(Name)]
-            + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(Kills)]
-            + SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(Sorties)];
-    };
-    auto Table = SNew(SVerticalBox);
-    Table->AddSlot().AutoHeight().Padding(8)[MakeRow(INVTEXT("Pilot / AI callsign"), INVTEXT("Kills"), INVTEXT("Sorties flown"))];
-    auto Body = SNew(SScrollBox);
-    for (const FSortieRow& Row : Rows)
-        Body->AddSlot().Padding(8, 4)[MakeRow(FText::FromString(Row.Pilot), FText::AsNumber(Row.Kills), FText::AsNumber(Row.Sorties))];
-    if (Rows.IsEmpty())
-        Body->AddSlot().Padding(8)[SNew(STextBlock).Text(INVTEXT("No pilot sortie records for the current mission."))];
-    Table->AddSlot().FillHeight(1)[Body];
-    AddFloatingPanel(OrionSortiePopup, Table, TEXT("Sortie Board - Current Mission"), 2,
+    OrionSortieWidget = CreateWidget<UOpsSortieDlg>(GetOwningPlayer(),
+        ResolveFlightPopupClass<UOpsSortieDlg>(GetGameInstance(), TEXT("UI.OpsPilotSortiePopupClass")));
+    if (!OrionSortieWidget) return;
+    AddFloatingPanel(OrionSortiePopup, OrionSortieWidget->TakeWidget(), TEXT("Pilot Sortie Board"), 2,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseOrionSortieBoard), true);
 }
 
 void UMissionBriefingDlg::CloseOrionSortieBoard()
 {
     RemoveFloatingPanel(OrionSortiePopup);
+    OrionSortieWidget = nullptr;
 }
 
 void UMissionBriefingDlg::CloseNavigationPopup()

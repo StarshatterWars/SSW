@@ -1514,10 +1514,10 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         for index, offset in enumerate((33, 61, 81), 1):
             y = direction * offset
             label = f"{side} mezzanine planning table {index}"
-            mezz_prop(label, desk, 708.25, y, 1.80, .90, .96, yaw)
-            for x, rotation in ((707.15, yaw), (709.35, yaw+180)):
+            mezz_prop(label, desk, 709.15, y, 1.80, .90, .96, yaw)
+            for x, rotation in ((708.05, yaw), (710.25, yaw+180)):
                 mezz_prop(label + " chair", chair, x, y, .59, .60, .92, rotation)
-            mezz_prop(label + " tablet", tablet, 708.25, y, .34, .24, .07, yaw, .96)
+            mezz_prop(label + " tablet", tablet, 709.15, y, .34, .24, .07, yaw, .96)
 
     screen_type = unreal.OrionReadyRoomScreen
     for label, y, action in (("Loadout", -11, screen_type.LOADOUT),
@@ -1525,7 +1525,8 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                              ("System View", -2.2, screen_type.SYSTEM),
                              ("Region View", 2.2, screen_type.REGION),
                              ("Sortie Board", 6.6, screen_type.SORTIES),
-                             ("Flight Footage", 11, None)):
+                             ("Flight Footage", 11, None),
+                             ("Sector OOB", 15.4, screen_type.SECTOR_OOB)):
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
         box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25), collision=True)
         if action is not None:
@@ -1619,7 +1620,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     start.set_actor_label("Manny - Flight Operations mezzanine")
     console_actions = {str(actor.get_editor_property("screen")) for actor in actors.get_all_level_actors()
                        if isinstance(actor, unreal.OrionReadyRoomTerminal)}
-    assert len(lanes) == 4 and len(console_actions) == 5 and levels.save_current_level()
+    assert len(lanes) == 4 and len(console_actions) == 6 and levels.save_current_level()
     unreal.log("ORION_READY_ROOM_REVIEW four fighter lifts, two workshops, six displays and one pilot lift")
 
 

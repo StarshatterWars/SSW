@@ -87,7 +87,7 @@ public:
     void SetParentDlg(UMissionBriefingDlg* InParentDlg);
 
     void RefreshFromMission();
-    void SelectTerminalView(bool bRegion) { SetNavMode(bRegion ? EMissionNavMode::SECTOR : EMissionNavMode::SYSTEM); }
+    void SelectTerminalView(bool bRegion);
     void SetInMissionNavigation(bool Enabled) { bInMissionNavigation=Enabled; }
 
     UFUNCTION()
@@ -343,6 +343,7 @@ private:
     UTexture2D* RightPanelBackgroundTexture = nullptr;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MissionNav|State", meta = (AllowPrivateAccess = "true"))
+    TOptional<EMissionNavMode> TerminalMode;
     EMissionNavMode CurrentNavMode = EMissionNavMode::SYSTEM;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MissionNav|State", meta = (AllowPrivateAccess = "true"))

@@ -1049,6 +1049,84 @@ bool UStarshatterAssetRegistrySubsystem::InitRegistry()
         }
     }
 
+    // UI.OpsSystemMapPopupClass
+    if (!Cache.Contains(TEXT("UI.OpsSystemMapPopupClass")))
+    {
+        if (!Settings->OpsSystemMapPopupClass.IsNull())
+        {
+            const FSoftObjectPath Path = Settings->OpsSystemMapPopupClass.ToSoftObjectPath();
+            Cache.Add(TEXT("UI.OpsSystemMapPopupClass"), TSoftObjectPtr<UObject>(Path));
+
+            UE_LOG(LogStarshatterAssetRegistry, Log, TEXT("[ASSETS] Bind UI.OpsSystemMapPopupClass -> %s"),
+                *Path.ToString());
+        }
+        else
+        {
+            Cache.Add(TEXT("UI.OpsSystemMapPopupClass"), TSoftObjectPtr<UObject>(
+                FSoftObjectPath(TEXT("/Script/StarshatterWars.OpsSystemMapDlg"))));
+        }
+    }
+
+    // UI.OpsSectorMapPopupClass
+    if (!Cache.Contains(TEXT("UI.OpsSectorMapPopupClass")))
+    {
+        if (!Settings->OpsSectorMapPopupClass.IsNull())
+        {
+            const FSoftObjectPath Path = Settings->OpsSectorMapPopupClass.ToSoftObjectPath();
+            Cache.Add(TEXT("UI.OpsSectorMapPopupClass"), TSoftObjectPtr<UObject>(Path));
+
+            UE_LOG(LogStarshatterAssetRegistry, Log, TEXT("[ASSETS] Bind UI.OpsSectorMapPopupClass -> %s"),
+                *Path.ToString());
+        }
+        else
+        {
+            Cache.Add(TEXT("UI.OpsSectorMapPopupClass"), TSoftObjectPtr<UObject>(
+                FSoftObjectPath(TEXT("/Script/StarshatterWars.OpsSectorMapDlg"))));
+        }
+    }
+
+    // UI.OpsPilotSortiePopupClass
+    if (!Cache.Contains(TEXT("UI.OpsPilotSortiePopupClass")))
+    {
+        if (!Settings->OpsPilotSortiePopupClass.IsNull())
+        {
+            const FSoftObjectPath Path = Settings->OpsPilotSortiePopupClass.ToSoftObjectPath();
+            Cache.Add(TEXT("UI.OpsPilotSortiePopupClass"), TSoftObjectPtr<UObject>(Path));
+
+            UE_LOG(LogStarshatterAssetRegistry, Log, TEXT("[ASSETS] Bind UI.OpsPilotSortiePopupClass -> %s"),
+                *Path.ToString());
+        }
+        else
+        {
+            Cache.Add(TEXT("UI.OpsPilotSortiePopupClass"), TSoftObjectPtr<UObject>(
+                FSoftObjectPath(TEXT("/Script/StarshatterWars.OpsSortieDlg"))));
+        }
+    }
+
+    if (!Cache.Contains(TEXT("UI.OpsRegionOOBPopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->OpsRegionOOBPopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.OpsRegionOOBDlg"))
+            : Settings->OpsRegionOOBPopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.OpsRegionOOBPopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
+    if (!Cache.Contains(TEXT("UI.OpsLoadoutPopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->OpsLoadoutPopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.OpsLoadoutDlg"))
+            : Settings->OpsLoadoutPopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.OpsLoadoutPopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
+    if (!Cache.Contains(TEXT("UI.OpsMissionPopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->OpsMissionPopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.OpsMissionDlg"))
+            : Settings->OpsMissionPopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.OpsMissionPopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
     // UI.CustomMissionScreenClass
     if (!Cache.Contains(TEXT("UI.CustomMissionScreenClass")))
     {

@@ -8,6 +8,8 @@
 #include "Engine/GameInstance.h"
 #include "Ship.h"
 #include "OrionSortieBoard.h"
+#include "OpsTerminalDialogs.h"
+#include "StarshatterAssetRegistrySubsystem.h"
 #include "ShipActor.h"
 #include "SimRegion.h"
 #include "StarSystem.h"
@@ -72,7 +74,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     const TCHAR* Heading = TEXT("FLIGHT OPERATIONS");
     FString Data;
     const auto* Carrier = Cast<AShipActor>(GetOwner());
-    const Ship* Source = Pilot ? Pilot : Carrier ? Carrier->GetRuntimeShip() : nullptr;
+    Ship* Source = Pilot ? Pilot : Carrier ? Carrier->GetRuntimeShip() : nullptr;
     SimRegion* Region = Source ? Source->GetRegion() : nullptr;
     StarSystem* System = Region ? Region->GetSystem() : nullptr;
     switch (Screen)
@@ -103,6 +105,17 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             Data = FString::Printf(TEXT("%s\n%d tracked vessels"),
                 UTF8_TO_TCHAR(Region->GetName()), Region->GetShips().size());
         break;
+    case EOrionReadyRoomScreen::SectorOOB:
+        Heading = TEXT("SECTOR ORDER OF BATTLE");
+        if (Source && Region)
+        {
+            Data = UTF8_TO_TCHAR(Region->GetName());
+            const auto Rows = ReadOrionSectorOOB(*Source);
+            for (int32 Index = 0; Index < FMath::Min(Rows.Num(), 6); ++Index)
+                Data += TEXT("\n") + Rows[Index];
+            if (Rows.IsEmpty()) Data += TEXT("\nNo allied forces in sector");
+        }
+        break;
     case EOrionReadyRoomScreen::Sorties:
     {
         Heading = TEXT("PILOT SORTIE BOARD");
@@ -124,6 +137,31 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     const FText Title = FText::FromString(Heading);
     if (!FrameTitle->Text.EqualTo(Title))
         FrameTitle->SetText(Title);
+
+    if (Pilot && (Screen == EOrionReadyRoomScreen::System || Screen == EOrionReadyRoomScreen::Region))
+    {
+        if (!LiveMap && GetWorld()->GetFirstPlayerController())
+        {
+            UClass* MapClass = Screen == EOrionReadyRoomScreen::Region
+                ? UOpsSectorMapDlg::StaticClass() : UOpsSystemMapDlg::StaticClass();
+            const FName Key = Screen == EOrionReadyRoomScreen::Region
+                ? TEXT("UI.OpsSectorMapPopupClass") : TEXT("UI.OpsSystemMapPopupClass");
+            if (auto* Instance = GetGameInstance())
+                if (auto* Registry = Instance->GetSubsystem<UStarshatterAssetRegistrySubsystem>())
+                    if (UClass* Registered = Registry->GetWidgetClass(Key).Get();
+                        Registered && Registered->IsChildOf(MapClass) && !Registered->HasAnyClassFlags(CLASS_Abstract))
+                        MapClass = Registered;
+            LiveMap = CreateWidget<UNavigationDlg>(GetWorld()->GetFirstPlayerController(), MapClass);
+            if (LiveMap)
+                Display->SetSlateWidget(SNew(SBorder).Visibility(EVisibility::HitTestInvisible)[LiveMap->TakeWidget()]);
+        }
+        if (LiveMap)
+        {
+            LiveMap->RefreshTerminalMap();
+            Display->RequestRedraw();
+            return;
+        }
+    }
 
     if (!DisplayData.IsValid())
     {

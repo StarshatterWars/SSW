@@ -13,6 +13,7 @@ class STARSHATTERWARS_API UNavigationDlg : public UInMissionPanelBase
     GENERATED_BODY()
 public:
     void SetTerminalView(bool bRegion) { TerminalRegionView = bRegion; }
+    void RefreshTerminalMap();
 
 private:
     TOptional<bool> TerminalRegionView;

@@ -40,7 +40,7 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
         auto Map = NavigationMap->TakeWidget();
         NavigationMap->RefreshFromMission();
         NavigationMap->SelectTerminalView(TerminalRegionView.GetValue());
-        return Map;
+        return SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Map];
     }
     UButton* WaypointStyle = WidgetTree->ConstructWidget<UButton>();
     MissionUIStyle::ApplyActionButtonStyle(WaypointStyle, TEXT("Blue"));
@@ -73,6 +73,12 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
         .ResolveShip([Owner]()->Ship*{return Owner.IsValid()?Owner->ResolvePanelShip():nullptr;})
         .CanOperate([Owner](){return Owner.IsValid() && Owner->GetWorld() && !Owner->GetWorld()->IsPaused();})
         .OnClose(FSimpleDelegate::CreateWeakLambda(this,[this](){RequestPanelClose();}));
+}
+
+void UNavigationDlg::RefreshTerminalMap()
+{
+    if (IsValid(NavigationMap))
+        NavigationMap->RefreshFromMission();
 }
 
 FText UNavigationDlg::GetPanelCaption() const

@@ -3,6 +3,7 @@
 #include "Engine/GameInstance.h"
 #include "Ship.h"
 #include "SimEvent.h"
+#include "SimRegion.h"
 #include "StarshatterPlayerSubsystem.h"
 
 TArray<FSortieRow> ReadOrionSortieBoard(int AlliedIFF, UGameInstance* Instance)
@@ -39,5 +40,25 @@ TArray<FSortieRow> ReadOrionSortieBoard(int AlliedIFF, UGameInstance* Instance)
         return A.Pilot < B.Pilot;
     });
 
+    return Rows;
+}
+
+TArray<FString> ReadOrionSectorOOB(Ship& Observer)
+{
+    TArray<FString> Rows;
+    SimRegion* Sector = Observer.GetRegion();
+    if (!Sector)
+        return Rows;
+
+    ListIter<Ship> Ships = Sector->GetShips();
+    while (++Ships)
+    {
+        const Ship* Vessel = Ships.value();
+        if (Vessel && !Vessel->IsDead() && Vessel->GetIFF() == Observer.GetIFF() &&
+            !Vessel->IsStatic())
+            Rows.Add(FString::Printf(TEXT("%s  /  %s"), UTF8_TO_TCHAR(Vessel->GetName()),
+                UTF8_TO_TCHAR(Vessel->GetShipClassName())));
+    }
+    Rows.Sort();
     return Rows;
 }
