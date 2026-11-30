@@ -36,6 +36,7 @@
 #include "ContractSaveTransaction.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "OrionSortieBoard.h"
+#include "OrionShipActor.h"
 #include "CargoCatalogSubsystem.h"
 #include "EconomyRuntime.h"
 #include "EconomyAI.h"
@@ -1602,8 +1603,9 @@ Sim::CreateElements(const char* SpawnName)
                             }
                             else if (bTrainingLeaderFirst && i == 0 && bRequiredPlayerDeckStart &&
                                 !IsNetworked() && Carrier->Design() && !_stricmp(Carrier->Design()->name, "Orion")) {
-                                // Give both aircraft time to move from their lifts to their rail spots.
-                                OrionTrainingLeaderHoldSeconds = 8.0;
+                                // Stage the instructor with the player flight. Launch authorization
+                                // starts only when the player presses the Launch button.
+                                SetStagedWingmanVisualHidden(AlertShip, false);
                             }
                             else if (!HangarPtr->Launch(SquadronLocal, SlotLocal)) {
                                 UE_LOG(LogTemp, Warning,
@@ -2660,13 +2662,16 @@ bool Sim::FindReadyPlayerLaunchSlot(Ship* Player, Hangar*& CarrierHangar, int& S
     if (NeedsTrainingLaunchClearance()) return false;
     if(auto* World=NetworkWorld.Get())if(auto* Instance=World->GetGameInstance())if(const auto* Domain=Instance->GetSubsystem<UGalaxyTrafficSubsystem>();Domain && Domain->IsTransactionPending())return false;
 
-    if (!Player || Player->IsDead() || bPlayerLaunchRequested || IsTrainingLaunchLeaderPending() ||
+    if (!Player || Player->IsDead() || bPlayerLaunchRequested || OrionTrainingLeaderHoldSeconds > 0.0 ||
         (PendingLaunchPlayer && PendingLaunchPlayer != Player))
         return false;
 
     Ship* Carrier = Player->GetCarrier();
     if (!Carrier && Player->GetElement())
         Carrier = Player->GetElement()->GetCarrier();
+    const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
+    if ((Orion && Orion->HoldsBoardingLaunch(*Player)) || (!Orion && IsTrainingLaunchLeaderPending()))
+        return false;
     CarrierHangar = Carrier ? Carrier->GetHangar() : nullptr;
     if (!CarrierHangar || !CarrierHangar->FindSquadronAndSlot(Player, Squadron, Slot))
         return false;
@@ -2713,6 +2718,13 @@ bool Sim::RequestPlayerCarrierLaunch()
 
     Ship* Carrier = Player->GetCarrier();
     if (!Carrier && Player->GetElement()) Carrier = Player->GetElement()->GetCarrier();
+
+    if (IsTrainingLaunchLeaderPending())
+    {
+        // The manually cleared training flight still follows the instructor.
+        OrionTrainingLeaderHoldSeconds = 0.01;
+        return true;
+    }
 
     // Only this command starts the player's launch/deck timer.
     if (!CarrierHangar->Launch(Squadron, Slot))
@@ -3295,18 +3307,29 @@ Sim::ExecFrame(double DeltaSeconds)
         PendingLaunchPlayer->SetThrottle(0);
     }
 
-    if (OrionTrainingLeaderHoldSeconds > 0.0 && PendingLaunchPlayer == GetPlayerShip() && PendingLaunchPlayer)
+    if (OrionTrainingLeaderHoldSeconds > 0.0)
     {
-        OrionTrainingLeaderHoldSeconds = FMath::Max(0.0, OrionTrainingLeaderHoldSeconds - DeltaSeconds);
-        if (OrionTrainingLeaderHoldSeconds == 0.0 && IsTrainingLaunchLeaderPending())
+        Ship* Pilot = GetPlayerShip();
+        if (!Pilot || PendingLaunchPlayer != Pilot || Pilot->IsDead())
+            OrionTrainingLeaderHoldSeconds = 0.0;
+        else
         {
-            Ship* Leader = PendingLaunchPlayer->GetElement()->GetShip(1);
-            Ship* Carrier = Leader->GetCarrier();
-            Hangar* HangarInventory = Carrier ? Carrier->GetHangar() : nullptr;
-            int Squadron = -1, Slot = -1;
-            if (HangarInventory && HangarInventory->FindSquadronAndSlot(Leader, Squadron, Slot) &&
-                !HangarInventory->Launch(Squadron, Slot))
-                OrionTrainingLeaderHoldSeconds = 0.25;
+            OrionTrainingLeaderHoldSeconds = FMath::Max(0.0, OrionTrainingLeaderHoldSeconds - DeltaSeconds);
+            if (OrionTrainingLeaderHoldSeconds == 0.0)
+            {
+                if (IsTrainingLaunchLeaderPending())
+                {
+                    Ship* Leader = Pilot->GetElement()->GetShip(1);
+                    Ship* Carrier = Leader->GetCarrier();
+                    Hangar* Inventory = Carrier ? Carrier->GetHangar() : nullptr;
+                    int Squadron = -1, Slot = -1;
+                    if (Inventory && Inventory->FindSquadronAndSlot(Leader, Squadron, Slot))
+                        Inventory->Launch(Squadron, Slot);
+                    OrionTrainingLeaderHoldSeconds = 0.25;
+                }
+                else if (!RequestPlayerCarrierLaunch())
+                    OrionTrainingLeaderHoldSeconds = 0.25;
+            }
         }
     }
 
