@@ -3,6 +3,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/Pawn.h"
+#include "Engine/StaticMesh.h"
 
 APersonnelSlidingDoor::APersonnelSlidingDoor()
 {
@@ -29,6 +30,18 @@ APersonnelSlidingDoor::APersonnelSlidingDoor()
     LeafMesh->SetupAttachment(LeafCollision);
     LeafMesh->SetMobility(EComponentMobility::Movable);
     LeafMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void APersonnelSlidingDoor::FitLeaf(UStaticMesh* Mesh)
+{
+    if (!Mesh)
+        return;
+    const FBoxSphereBounds Bounds = Mesh->GetBounds();
+    const FVector Extent = Bounds.BoxExtent.ComponentMax(FVector::OneVector);
+    const FVector Scale = LeafCollision->GetUnscaledBoxExtent() / Extent;
+    LeafMesh->SetStaticMesh(Mesh);
+    LeafMesh->SetRelativeScale3D(Scale);
+    LeafMesh->SetRelativeLocation(-Bounds.Origin * Scale);
 }
 
 void APersonnelSlidingDoor::BeginPlay()

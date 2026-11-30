@@ -10,6 +10,7 @@ class AFlightDeckShield;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
+class APersonnelSlidingDoor;
 class UStaticMesh;
 class UStaticMeshComponent;
 
@@ -109,6 +110,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     TArray<FOrionTerminalPlacement> Terminals;
 
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FTransform> CrewBulkheadDoors;
+
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     FTransform ReadyRoomSpawn;
 
@@ -184,6 +188,9 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionReadyRoomTerminal>> Terminals;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<APersonnelSlidingDoor>> CrewDoors;
 
     FVector2D ShieldExtent = FVector2D::ZeroVector;
     FTimerHandle ChaseTimer;

@@ -36,6 +36,7 @@ def add(component, transforms, chase=-1, alert=False, walk=False, hidden=False, 
 lights = []
 decals = []
 shield_openings = []
+crew_doors = []
 floor_count = 0
 terminal_placements = []
 fighter_lifts = []
@@ -89,6 +90,9 @@ for actor in scene:
         decal.set_editor_property("material", component.get_decal_material())
         decals.append(decal)
     elif isinstance(actor, unreal.PersonnelSlidingDoor):
+        if label.endswith("automatic crew bulkhead"):
+            crew_doors.append(actor.get_actor_transform())
+            continue
         leaf = actor.get_editor_property("leaf_mesh")
         add(leaf, [leaf.get_world_transform()])
     elif isinstance(actor, unreal.OrionIslandElevator):
@@ -158,6 +162,8 @@ layout.set_editor_property("decals", decals)
 layout.set_editor_property("shield_openings", shield_openings)
 layout.set_editor_property("terminals", terminal_placements)
 layout.set_editor_property("fighter_lift_positions", fighter_lifts)
+assert len(crew_doors) == 5
+layout.set_editor_property("crew_bulkhead_doors", crew_doors)
 layout.set_editor_property("ready_room_spawn", player_start)
 assert assets.save_loaded_asset(layout)
 unreal.log(f"ORION_LIVE_LAYOUT_READY {len(entries)} groups, {sum(map(len,groups.values()))} transforms, {floor_count} floor panels")

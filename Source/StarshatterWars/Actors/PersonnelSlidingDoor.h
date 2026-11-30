@@ -6,6 +6,7 @@
 
 class UBoxComponent;
 class UStaticMeshComponent;
+class UStaticMesh;
 
 UCLASS()
 class STARSHATTERWARS_API APersonnelSlidingDoor : public AActor
@@ -14,6 +15,7 @@ class STARSHATTERWARS_API APersonnelSlidingDoor : public AActor
 
 public:
     APersonnelSlidingDoor();
+    void FitLeaf(UStaticMesh* Mesh);
     virtual void Tick(float DeltaSeconds) override;
 
 protected:

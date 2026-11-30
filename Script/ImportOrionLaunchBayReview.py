@@ -1136,23 +1136,35 @@ def blast_deflector_material():
     return material
 
 
-def build_ready_room_aft(box, sign_label, light, yaw, glass, lens):
-    # The main-deck route begins behind the pilot lift and stays on deck level.
+def build_ready_room_aft(base_box, sign_label, light, position, floor, yaw, glass, lens, prefix):
+    mezz = 18.0
+
+    def box(name, x, y, z, size, *args, **kwargs):
+        return base_box(name, x, y, z+mezz, size, *args, **kwargs)
+
+    base_box("main deck aft bulkhead", 665.2, 0, 9, (.60, 204, 18), collision=True)
     for side in (-1, 1):
-        box("plain aft bulkhead", 665.2, side*52.5, 11.25, (.60, 99, 22.5), collision=True)
-        box("plain outboard bulkhead", 690.5, side*102.2, 11.25,
-            (50, .40, 22.5), collision=True)
+        box("plain aft bulkhead", 665.2, side*51.435, 2.25, (.60, 101.13, 4.5), collision=True)
+        base_box("plain outboard bulkhead", 690.5, side*102.2, 11.25,
+                 (50, .40, 22.5), collision=True)
         for x in (668, 674, 680, 686, 692):
             box("aft walkway glass", x, side*2.5, 1.2, (6, .10, 2.4), glass, True)
             box("aft walkway mullion", x-3, side*2.5, 1.2, (.14, .16, 2.4))
         box("aft walkway top rail", 680, side*2.5, 2.4, (30, .20, .14))
-        box("aft doorway jamb", 665.2, side*2.72, 1.75, (1.0, .46, 3.50), collision=True)
-    box("aft doorway lintel", 665.2, 0, 12.95, (.60, 6, 19.1), collision=True)
-    box("aft doorway frame header", 665.2, 0, 3.45, (1.0, 5.4, .30))
-    box("aft walkway deck strip", 680.5, 0, .015, (31, 4.85, .055), collision=True)
-    sign_label("aft doorway title", "CREW SERVICES", 665.58, 0, 3.72, 25, yaw)
+        box("aft walkway bridge spur", 698.5, side*3.5, -.20, (7, 3.5, .40), collision=True)
+        box("aft walkway bridge guard", 698.5, side*5.26, .65, (7, .10, 1.3), glass, True)
+    box("aft walkway approach deck", 694.5, 0, -.20, (3, 10.5, .40), collision=True)
+    box("aft doorway lintel", 665.2, 0, 3.3, (.60, 1.78, 2.4), collision=True)
+    box("aft doorway frame header", 665.2, 0, 2.16, (1.0, 1.78, .12))
+    box("aft walkway deck strip", 680.5, 0, -.20, (31, 5, .40), collision=True)
+    sign_label("aft doorway title", "CREW SERVICES", 665.58, 0, mezz+2.48, 21, yaw)
 
-    # Block out connected crew spaces for a later furnishing pass.
+    door = actors.spawn_actor_from_class(unreal.PersonnelSlidingDoor,
+        position(665.2, 0, floor+mezz+1.05), unreal.Rotator(yaw=yaw+90))
+    door.set_actor_label(prefix + "automatic crew bulkhead")
+    fit_fenris_personnel_leaf(door)
+
+    # Connect the galley, berths, and medical spaces to the mezzanine.
     box("crew passage deck", 650.5, 0, -.20, (29.4, 6, .40), collision=True)
     box("crew passage ceiling", 650.5, 0, 3.65, (29.4, 6.4, .30), collision=True)
     rooms = ((657.5, -1, "GALLEY"), (647.5, -1, "PILOT BERTHS"),
@@ -1162,12 +1174,16 @@ def build_ready_room_aft(box, sign_label, light, yaw, glass, lens):
         box(name + " ceiling", x, side*7, 3.65, (10, 8, .30), collision=True)
         box(name + " outboard wall", x, side*11, 1.75, (10, .25, 3.50), collision=True)
         box(name + " aft partition", x-5, side*7, 1.75, (.25, 8, 3.50), collision=True)
-        for offset in (-3.1, 3.1):
-            box(name + " entry shoulder", x+offset, side*3, 1.75, (3.8, .26, 3.50), collision=True)
-        box(name + " entry header", x, side*3, 3.12, (2.4, .28, .76), collision=True)
-        sign_label(name + " sign", name, x, side*2.83, 3.17, 18, yaw-side*90)
+        for offset in (-2.945, 2.945):
+            box(name + " entry shoulder", x+offset, side*3, 1.75, (4.11, .26, 3.50), collision=True)
+        box(name + " entry header", x, side*3, 2.80, (1.78, .28, 1.40), collision=True)
+        room_door = actors.spawn_actor_from_class(unreal.PersonnelSlidingDoor,
+            position(x, side*3, floor+mezz+1.05), unreal.Rotator(yaw=yaw))
+        room_door.set_actor_label(prefix + name + " automatic crew bulkhead")
+        fit_fenris_personnel_leaf(room_door)
+        sign_label(name + " sign", name, x, side*2.83, mezz+3.17, 18, yaw-side*90)
         box(name + " ceiling fixture", x, side*7, 3.42, (2.5, .27, .10), lens)
-        light(name + " lighting", x, side*7, 3.27, 520, 700)
+        light(name + " lighting", x, side*7, mezz+3.27, 520, 700)
     for side in (-1, 1):
         box("crew passage forward side", 663.75, side*3, 1.75, (2.5, .26, 3.5), collision=True)
         box("crew passage aft side", 639.25, side*3, 1.75, (6.5, .26, 3.5), collision=True)
@@ -1175,7 +1191,26 @@ def build_ready_room_aft(box, sign_label, light, yaw, glass, lens):
     box("crew passage aft cap", 636, 0, 1.75, (.26, 6, 3.5), collision=True)
     for x in (642, 652, 662):
         box("crew passage ceiling fixture", x, 0, 3.42, (2.3, .24, .10), lens)
-        light("crew passage lighting", x, 0, 3.26, 390, 650)
+        light("crew passage lighting", x, 0, mezz+3.26, 390, 650)
+
+
+    root = "/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/"
+    def furnish(room, mesh, label, x, y, size, rotation=0):
+        prop = fit_bulkhead_part(prefix + label, asset(f"{root}{room}/Fenris_{room}_{mesh}"),
+            position(x, y, floor+mezz+size[2]/2), size, yaw+rotation)
+        enable_interior_collision(prop)
+
+    furnish("CaptainsQuarters", "Kitchen", "galley counter", 657.5, -10.1, (4.4, .85, 1.0))
+    for x in (654.4, 660.6):
+        furnish("CaptainsQuarters", "Prop_OfficeDesk01_", "galley mess table", x, -7.6, (1.8, .85, .76))
+        for offset in (-1.20, 1.20):
+            furnish("CaptainsQuarters", "Prop_BarStool01_001", "galley seat", x+offset, -7.6, (.51, .51, .69))
+    for x in (644.4, 650.6):
+        furnish("CrewQuarters", "Prop_BunkBed01", "pilot bunk", x, -9.1, (1.05, 2.1, 1.8), 90)
+    furnish("CrewQuarters", "Panel_BunkAndCupboards01", "berth storage", 647.5, -10.4, (2.1, .52, 1.95))
+    for x in (654.4, 660.6):
+        furnish("Medbay", "Prop_MedBed01_002", "medbay treatment bed", x, 8.1, (1.0, 2.2, 1.0), 90)
+    furnish("Medbay", "Prop_Furniture01_001", "medbay equipment cabinet", 657.5, 10.4, (2.0, .60, 1.80))
 
 
 def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, metal, lanes):
@@ -1304,7 +1339,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         component.set_cast_shadows(False)
         component.set_light_color(unreal.LinearColor(.92, .96, 1, 1))
 
-    build_ready_room_aft(box, place_sign, room_light, yaw, glass, lens)
+    build_ready_room_aft(box, place_sign, room_light, position, floor, yaw, glass, lens, prefix)
 
     for x in (675, 692, 708):
         for y in (-75, -38, 0, 38, 75):
@@ -1320,7 +1355,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     # Continue the original bay-facing glass with a second glazed wall on the
     # ready-room side. Leave three access gaps for the lift and stairs.
     glass_x = 701.55
-    for lo, hi in ((-102, -97.4), (-94.6, -1.75), (1.75, 94.6), (97.4, 102)):
+    for lo, hi in ((-102, -97.4), (-94.6, -5.25), (5.25, 94.6), (97.4, 102)):
         panels = max(1, round((hi-lo)/5))
         span = (hi-lo)/panels
         for index in range(panels):

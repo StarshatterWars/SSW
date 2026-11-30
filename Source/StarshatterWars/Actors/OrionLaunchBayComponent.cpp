@@ -6,6 +6,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "FlightDeckShield.h"
+#include "PersonnelSlidingDoor.h"
 #include "Ship.h"
 #include "ShipActor.h"
 #include "Sim.h"
@@ -154,6 +155,24 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Terminal->AttachToComponent(this, FAttachmentTransformRules::KeepRelativeTransform);
         Terminal->SetActorRelativeTransform(Placement.Transform);
         Terminals.Add(Terminal);
+    }
+
+    if (!Layout->CrewBulkheadDoors.IsEmpty())
+    {
+        auto* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Brig/Fenris_Brig_Door150cm_01_.Fenris_Brig_Door150cm_01_"));
+        if (Leaf)
+            for (const FTransform& Placement : Layout->CrewBulkheadDoors)
+            {
+                FActorSpawnParameters Params;
+                Params.Owner = GetOwner();
+                const FTransform WorldTransform = Placement * GetComponentTransform();
+                auto* Door = GetWorld()->SpawnActor<APersonnelSlidingDoor>(APersonnelSlidingDoor::StaticClass(), WorldTransform, Params);
+                if (!Door)
+                    continue;
+                Door->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+                Door->FitLeaf(Leaf);
+                CrewDoors.Add(Door);
+            }
     }
 
     if (!Terminals.IsEmpty())
@@ -315,5 +334,7 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     for (AOrionReadyRoomTerminal* Terminal : Terminals)
         if (IsValid(Terminal))
             Terminal->Destroy();
+    for (APersonnelSlidingDoor* Door : CrewDoors)
+        if (IsValid(Door)) Door->Destroy();
     Super::EndPlay(Reason);
 }
