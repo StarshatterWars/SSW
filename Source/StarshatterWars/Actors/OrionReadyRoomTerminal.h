@@ -6,6 +6,7 @@
 
 class UBoxComponent;
 class UWidgetComponent;
+class UStaticMeshComponent;
 class UTextRenderComponent;
 class UNavigationDlg;
 class Ship;
@@ -33,7 +34,7 @@ class STARSHATTERWARS_API AOrionReadyRoomTerminal : public AActor
 public:
     AOrionReadyRoomTerminal();
     static constexpr double DisplayWidth = 1440.0;
-    static constexpr double DisplayHeight = 768.0;
+    static constexpr double DisplayHeight = 810.0;
     static TSharedRef<SWidget> FrameDisplay(TSharedRef<SWidget> Content);
     bool Activate(APlayerController& Player);
     void UpdateLiveDisplay(Ship* Pilot);
@@ -54,6 +55,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UWidgetComponent> Display;
+
+    UPROPERTY(VisibleAnywhere, Category = "Terminal")
+    TObjectPtr<UStaticMeshComponent> MonitorHousing;
 
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UTextRenderComponent> FrameTitle;

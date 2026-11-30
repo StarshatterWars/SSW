@@ -5,6 +5,9 @@
 #include "Components/BoxComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/WidgetComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
 #include "AgentCatalogSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Ship.h"
@@ -40,6 +43,18 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     InteractionZone->OnComponentBeginOverlap.AddDynamic(this, &AOrionReadyRoomTerminal::ShowPrompt);
     InteractionZone->OnComponentEndOverlap.AddDynamic(this, &AOrionReadyRoomTerminal::HidePrompt);
 
+    MonitorHousing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MonitorHousing"));
+    MonitorHousing->SetupAttachment(GetRootComponent());
+    MonitorHousing->SetCollisionProfileName(TEXT("NoCollision"));
+    MonitorHousing->SetCanEverAffectNavigation(false);
+    static const ConstructorHelpers::FObjectFinder<UStaticMesh> HousingMesh(
+        TEXT("/Game/Models/Orion/LaunchBay/SM_OfficeDesk_Screen_16x9.SM_OfficeDesk_Screen_16x9"));
+    MonitorHousing->SetStaticMesh(HousingMesh.Object);
+    // The source screen faces +Y. Rotate it into the aisle and center its glass on LiveDisplay.
+    MonitorHousing->SetRelativeRotation(FRotator(0, 90, 0));
+    MonitorHousing->SetRelativeLocation(FVector(42.0, 0, -19.75));
+    MonitorHousing->SetRelativeScale3D(FVector(5.35, 1.0, 5.35));
+
     Display = CreateDefaultSubobject<UWidgetComponent>(TEXT("LiveDisplay"));
     Display->SetupAttachment(GetRootComponent());
     Display->SetWidgetSpace(EWidgetSpace::World);
@@ -47,7 +62,7 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     // Seat the live surface just in front of the monitor insert.
     Display->SetRelativeLocation(FVector(37.5, 0, 0));
     Display->SetRelativeRotation(FRotator(0, 180, 0));
-    Display->SetRelativeScale3D(FVector(.2125));
+    Display->SetRelativeScale3D(FVector(.21));
     Display->SetDrawSize(FVector2D(DisplayWidth, DisplayHeight));
     Display->SetTwoSided(true);
     Display->SetBlendMode(EWidgetBlendMode::Opaque);
@@ -60,7 +75,7 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
 
     FrameTitle = CreateDefaultSubobject<UTextRenderComponent>(TEXT("FrameTitle"));
     FrameTitle->SetupAttachment(GetRootComponent());
-    FrameTitle->SetRelativeLocation(FVector(35, 0, 97));
+    FrameTitle->SetRelativeLocation(FVector(35, 0, 105));
     FrameTitle->SetRelativeRotation(FRotator(0, 180, 0));
     FrameTitle->SetHorizontalAlignment(EHTA_Center);
     FrameTitle->SetVerticalAlignment(EVRTA_TextCenter);

@@ -62,6 +62,17 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         for (const FTransform& Transform : Group.Transforms)
         {
             const FVector Center = Transform.GetLocation();
+            const FVector Size = Transform.GetScale3D().GetAbs();
+            const bool bFrameSize = Size.Equals(FVector(.25, 3.4, 2.25), .01);
+            const bool bScreenSize = Size.Equals(FVector(.04, 3.1, 1.68), .01);
+            // Previously baked layouts include placeholder panels behind the six Ops terminals.
+            if (Group.Mesh && Group.Mesh->GetFName() == TEXT("Cube") && (bFrameSize || bScreenSize) &&
+                Layout->Terminals.ContainsByPredicate([&Center, bFrameSize](const FOrionTerminalPlacement& Terminal)
+                {
+                    const FVector Anchor = Terminal.Transform.GetLocation();
+                    return Center.Equals(Anchor + FVector(bFrameSize ? 55.0 : 40.0, 0, 0), 1.0);
+                }))
+                continue;
             const bool bMonitorFrame = bWalkCollision && Group.Mesh->GetFName() == TEXT("Cube") &&
                 Transform.GetScale3D().GetAbs().Equals(FVector(.25, 3.4, 2.25), .01) &&
                 Layout->Terminals.ContainsByPredicate([&Center](const FOrionTerminalPlacement& Terminal)

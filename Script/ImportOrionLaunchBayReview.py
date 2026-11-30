@@ -1311,7 +1311,6 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
     partition = asset("/Game/OrionMarsOperations/Meshes/InnerOfficeWalls/SM_InterWall_Side_Full_Solid")
     glass = asset("/Game/ThirdPerson/OrionRecoveryLighting/M_OrionBoothTintedGlass")
     lens = asset("/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingWhiteLens")
-    screen = asset("/Game/ThirdPerson/OrionRecoveryGuidance/M_RecoveryGuidancePulse")
     yaw = (0 if forward_sign > 0 else 180) if along_x else (90 if forward_sign > 0 else -90)
 
     exposure = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector())
@@ -1578,7 +1577,8 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         # Keep the temporary inspection bank entirely on the port side.
         y -= 17.6
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
-        box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25))
+        if action is None:
+            box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25))
         if action is not None:
             terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
                 position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))
@@ -1604,8 +1604,6 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
             mesh = plate.get_editor_property("static_mesh_component")
             bounds = mesh.get_editor_property("static_mesh").get_bounds()
             plate.set_actor_scale3d(unreal.Vector(1, 155 / bounds.box_extent.y, 84 / bounds.box_extent.z))
-        else:
-            box(label + " screen surface", 713.95, y, 19.55, (.04, 3.1, 1.68), screen)
         if action is None:
             place_sign(label + " label", label.upper(), 713.90, y, 20.52, 13, yaw+180)
         place_terminal_workstation(prefix + label, position, y, floor, yaw)
