@@ -183,7 +183,7 @@ else:
     layout = unreal.AssetToolsHelpers.get_asset_tools().create_asset(NAME, DEST, unreal.OrionLaunchBayLayout, factory)
 assert layout
 assert lights and decals and len(shield_openings) == 2
-assert len(terminal_placements) == 6 and len(fighter_lifts) == 4 and player_start
+assert len(terminal_placements) == 7 and len(fighter_lifts) == 4 and player_start
 data_path = Path(unreal.Paths.project_content_dir()) / "GameData/FlightDecks/Orion.json"
 starts = json.loads(data_path.read_text(encoding="utf-8"))["fighter_starts"]
 assert {(point["deck_index"], point["slot_index"]) for point in starts} == {

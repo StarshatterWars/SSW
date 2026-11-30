@@ -23,7 +23,8 @@ enum class EOrionReadyRoomScreen : uint8
     System,
     Region,
     Sorties,
-    SectorOOB
+    SectorOOB,
+    Footage
 };
 
 UCLASS()
@@ -49,6 +50,15 @@ protected:
 
 private:
     void ClearPrompt();
+    void StartFootage();
+
+    UPROPERTY(Transient)
+    TObjectPtr<class UMediaPlayer> FootagePlayer;
+    UPROPERTY(Transient)
+    TObjectPtr<class UMediaTexture> FootageTexture;
+    TSharedPtr<struct FSlateBrush> FootageBrush;
+    TSharedPtr<class SVerticalBox> SortieTable;
+    FString SortiePageKey;
 
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UBoxComponent> InteractionZone;

@@ -7,6 +7,10 @@
 #include "Components/WidgetComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "MediaPlayer.h"
+#include "MediaTexture.h"
+#include "Misc/Paths.h"
+#include "Widgets/Images/SImage.h"
 #include "UObject/ConstructorHelpers.h"
 #include "AgentCatalogSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -55,6 +59,16 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     MonitorHousing->SetRelativeLocation(FVector(42.0, 0, -19.75));
     MonitorHousing->SetRelativeScale3D(FVector(5.35, 1.0, 5.35));
 
+    auto* HousingCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("HousingCollision"));
+    HousingCollision->SetupAttachment(GetRootComponent());
+    HousingCollision->SetRelativeLocation(FVector(41, 0, 0));
+    HousingCollision->InitBoxExtent(FVector(3, 162, 91));
+    HousingCollision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    HousingCollision->SetCollisionResponseToAllChannels(ECR_Ignore);
+    HousingCollision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+    HousingCollision->SetGenerateOverlapEvents(false);
+    HousingCollision->SetCanEverAffectNavigation(false);
+
     Display = CreateDefaultSubobject<UWidgetComponent>(TEXT("LiveDisplay"));
     Display->SetupAttachment(GetRootComponent());
     Display->SetWidgetSpace(EWidgetSpace::World);
@@ -95,7 +109,33 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameDisplay(TSharedRef<SWidget> Co
 void AOrionReadyRoomTerminal::BeginPlay()
 {
     Super::BeginPlay();
-    UpdateLiveDisplay(nullptr);
+    if (Screen == EOrionReadyRoomScreen::Footage)
+    {
+        InteractionZone->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        StartFootage();
+    }
+    else
+        UpdateLiveDisplay(nullptr);
+}
+
+void AOrionReadyRoomTerminal::StartFootage()
+{
+    FrameTitle->SetText(INVTEXT("FLIGHT FOOTAGE"));
+    if (GetNetMode() == NM_DedicatedServer)
+        return;
+
+    FootagePlayer = NewObject<UMediaPlayer>(this);
+    FootagePlayer->SetLooping(true);
+    FootageTexture = NewObject<UMediaTexture>(this);
+    FootageTexture->SetMediaPlayer(FootagePlayer);
+    FootageTexture->UpdateResource();
+    FootageBrush = MakeShared<FSlateBrush>();
+    FootageBrush->SetResourceObject(FootageTexture);
+    Display->SetTintColorAndOpacity(FLinearColor::White);
+    Display->SetRedrawTime(0.f);
+    Display->SetSlateWidget(SNew(SImage).Image(FootageBrush.Get()));
+    FootagePlayer->OpenFile(FPaths::ConvertRelativePathToFull(
+        FPaths::ProjectContentDir() / TEXT("Movies/Menu/BattleAttract.mp4")));
 }
 
 void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
@@ -145,21 +185,58 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             if (Rows.IsEmpty()) Data += TEXT("\nNo allied forces in sector");
         }
         break;
+    case EOrionReadyRoomScreen::Footage:
+        return;
     case EOrionReadyRoomScreen::Sorties:
     {
-        Heading = TEXT("PILOT SORTIE BOARD");
-        if (Source)
+        FrameTitle->SetText(INVTEXT("PILOT SORTIE BOARD"));
+        const TArray<FSortieRow> Rows = Source
+            ? ReadOrionSortieBoard(Source->GetIFF(), GetGameInstance()) : TArray<FSortieRow>();
+        constexpr int32 RowsPerPage = 12;
+        const int32 Pages = FMath::Max(1, FMath::DivideAndRoundUp(Rows.Num(), RowsPerPage));
+        const int32 Page = FMath::FloorToInt(GetWorld()->GetTimeSeconds() / 8.0) % Pages;
+        FString Key = FString::Printf(TEXT("%d/%d"), Page, Pages);
+        for (int32 Index = Page * RowsPerPage; Index < FMath::Min(Rows.Num(), (Page + 1) * RowsPerPage); ++Index)
         {
-            const TArray<FSortieRow> Rows = ReadOrionSortieBoard(Source->GetIFF(), GetGameInstance());
-            Data = TEXT("PILOT                         KILLS   SORTIES");
-            for (int32 Index = 0; Index < FMath::Min(Rows.Num(), 6); ++Index)
-            {
-                const FSortieRow& Row = Rows[Index];
-                Data += FString::Printf(TEXT("\n%-24s   %5d   %7d"), *Row.Pilot.Left(24), Row.Kills, Row.Sorties);
-            }
-            if (Rows.IsEmpty()) Data += TEXT("\nNo sorties recorded");
+            const FSortieRow& Row = Rows[Index];
+            Key += FString::Printf(TEXT("\n%s|%d|%d"), *Row.Pilot, Row.Kills, Row.Sorties);
         }
-        break;
+        if (!SortieTable)
+            Display->SetSlateWidget(FrameDisplay(SAssignNew(SortieTable, SVerticalBox)));
+        if (SortiePageKey == Key)
+            return;
+        SortiePageKey = MoveTemp(Key);
+        SortieTable->ClearChildren();
+        auto AddRow = [this](const FText& PilotName, const FText& Kills, const FText& Sorties, bool bHeader)
+        {
+            const auto Font = FCoreStyle::GetDefaultFontStyle(bHeader ? TEXT("Bold") : TEXT("Regular"), 32);
+            const FLinearColor Color = bHeader ? FLinearColor(.5f, .8f, .94f) : FLinearColor(.88f, .94f, 1.f);
+            SortieTable->AddSlot().AutoHeight().Padding(14.f, 3.f)
+            [
+                SNew(SHorizontalBox)
+                + SHorizontalBox::Slot().FillWidth(3.f)
+                [SNew(STextBlock).Text(PilotName).Font(Font).ColorAndOpacity(Color).Clipping(EWidgetClipping::ClipToBounds)]
+                + SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center)
+                [SNew(STextBlock).Text(Kills).Font(Font).ColorAndOpacity(Color)]
+                + SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center)
+                [SNew(STextBlock).Text(Sorties).Font(Font).ColorAndOpacity(Color)]
+            ];
+        };
+        AddRow(INVTEXT("PILOT / CALLSIGN"), INVTEXT("KILLS"), INVTEXT("SORTIES"), true);
+        for (int32 Index = Page * RowsPerPage; Index < FMath::Min(Rows.Num(), (Page + 1) * RowsPerPage); ++Index)
+        {
+            const FSortieRow& Row = Rows[Index];
+            AddRow(FText::FromString(Row.Pilot), FText::AsNumber(Row.Kills), FText::AsNumber(Row.Sorties), false);
+        }
+        if (Rows.IsEmpty())
+            AddRow(INVTEXT("No sorties recorded"), FText::GetEmpty(), FText::GetEmpty(), false);
+        SortieTable->AddSlot().FillHeight(1.f).VAlign(VAlign_Bottom).Padding(14.f, 4.f)
+        [
+            SNew(STextBlock).Text(FText::Format(INVTEXT("PAGE {0} / {1}"), FText::AsNumber(Page + 1), FText::AsNumber(Pages)))
+                .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 30))
+        ];
+        Display->RequestRedraw();
+        return;
     }
     }
 
@@ -183,6 +260,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             LiveMap = CreateWidget<UNavigationDlg>(GetWorld()->GetFirstPlayerController(), MapClass);
             if (LiveMap)
             {
+                Display->SetTintColorAndOpacity(FLinearColor(32.f, 32.f, 32.f, 1.f));
                 LiveMap->SetTerminalView(Screen == EOrionReadyRoomScreen::Region);
                 Display->SetSlateWidget(FrameDisplay(
                         SNew(SVerticalBox)
@@ -268,6 +346,11 @@ void AOrionReadyRoomTerminal::ClearPrompt()
 void AOrionReadyRoomTerminal::EndPlay(const EEndPlayReason::Type Reason)
 {
     ClearPrompt();
+    if (FootagePlayer)
+    {
+        FootagePlayer->Close();
+        Display->SetSlateWidget(nullptr);
+    }
     Super::EndPlay(Reason);
 }
 

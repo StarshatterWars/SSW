@@ -39,6 +39,27 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     PulseMarker = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/ThirdPerson/OrionRecoveryGuidance/M_RecoveryGuidancePulse.M_RecoveryGuidancePulse"));
 
+    TArray<FOrionTerminalPlacement> TerminalPlacements = Layout->Terminals;
+    const bool bHasFootage = TerminalPlacements.ContainsByPredicate([](const FOrionTerminalPlacement& Placement)
+    {
+        return Placement.Screen == EOrionReadyRoomScreen::Footage;
+    });
+    if (!bHasFootage)
+    {
+        // Older baked layouts have an empty video housing between Sorties and Sector OOB.
+        const auto* Sorties = TerminalPlacements.FindByPredicate([](const FOrionTerminalPlacement& Placement)
+        {
+            return Placement.Screen == EOrionReadyRoomScreen::Sorties;
+        });
+        if (Sorties)
+        {
+            FOrionTerminalPlacement Footage = *Sorties;
+            Footage.Screen = EOrionReadyRoomScreen::Footage;
+            Footage.Transform.AddToTranslation(FVector(0, 440, 0));
+            TerminalPlacements.Add(Footage);
+        }
+    }
+
     // Keep the bound hull and all its authored simulation and camera anchors.
     // Only its rendered surface is supplied by the new interior/exterior layout.
     for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
@@ -67,7 +88,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             const bool bScreenSize = Size.Equals(FVector(.04, 3.1, 1.68), .01);
             // Previously baked layouts include placeholder panels behind the six Ops terminals.
             if (Group.Mesh && Group.Mesh->GetFName() == TEXT("Cube") && (bFrameSize || bScreenSize) &&
-                Layout->Terminals.ContainsByPredicate([&Center, bFrameSize](const FOrionTerminalPlacement& Terminal)
+                TerminalPlacements.ContainsByPredicate([&Center, bFrameSize](const FOrionTerminalPlacement& Terminal)
                 {
                     const FVector Anchor = Terminal.Transform.GetLocation();
                     return Center.Equals(Anchor + FVector(bFrameSize ? 55.0 : 40.0, 0, 0), 1.0);
@@ -75,7 +96,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
                 continue;
             const bool bMonitorFrame = bWalkCollision && Group.Mesh->GetFName() == TEXT("Cube") &&
                 Transform.GetScale3D().GetAbs().Equals(FVector(.25, 3.4, 2.25), .01) &&
-                Layout->Terminals.ContainsByPredicate([&Center](const FOrionTerminalPlacement& Terminal)
+                TerminalPlacements.ContainsByPredicate([&Center](const FOrionTerminalPlacement& Terminal)
                 {
                     const FVector Anchor = Terminal.Transform.GetLocation();
                     return FMath::IsNearlyEqual(Center.X, Anchor.X + 55.0, 1.0) &&
@@ -217,7 +238,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     }
 
     ActiveLayout = Layout;
-    for (const FOrionTerminalPlacement& Placement : Layout->Terminals)
+    for (const FOrionTerminalPlacement& Placement : TerminalPlacements)
     {
         const FTransform WorldTransform = Placement.Transform * GetComponentTransform();
         auto* Terminal = GetWorld()->SpawnActorDeferred<AOrionReadyRoomTerminal>(

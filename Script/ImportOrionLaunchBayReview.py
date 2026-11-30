@@ -1572,40 +1572,15 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
                              ("System View", -2.2, screen_type.SYSTEM),
                              ("Region View", 2.2, screen_type.REGION),
                              ("Sortie Board", 6.6, screen_type.SORTIES),
-                             ("Flight Footage", 11, None),
+                             ("Flight Footage", 11, screen_type.FOOTAGE),
                              ("Sector OOB", 15.4, screen_type.SECTOR_OOB)):
         # Keep the temporary inspection bank entirely on the port side.
         y -= 17.6
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
-        if action is None:
-            box(label + " display frame", 714.1, y, 19.55, (.25, 3.4, 2.25))
-        if action is not None:
-            terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
-                position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))
-            terminal.set_actor_label(prefix + label + " interaction")
-            terminal.set_editor_property("screen", action)
-        if label == "Flight Footage":
-            source_path = DEST + "/FMS_OrionReadyRoomFootage"
-            source = assets.load_asset(source_path) if assets.does_asset_exist(source_path) else None
-            if not source:
-                source = tools.create_asset("FMS_OrionReadyRoomFootage", DEST,
-                                            unreal.FileMediaSource, unreal.FileMediaSourceFactoryNew())
-                assert source
-                source.set_file_path("./Movies/Menu/BattleAttract.mp4")
-                assert assets.save_loaded_asset(source)
-            plate = actors.spawn_actor_from_class(unreal.MediaPlate,
-                position(713.94, y, floor+19.55), unreal.Rotator(yaw=yaw+180))
-            plate.set_actor_label(prefix + " Flight Footage screen")
-            media = plate.get_editor_property("media_plate_component")
-            media.select_media_source_asset(source)
-            media.set_editor_property("auto_play", True)
-            media.set_editor_property("enable_audio", False)
-            assert media.get_selected_media_source() == source
-            mesh = plate.get_editor_property("static_mesh_component")
-            bounds = mesh.get_editor_property("static_mesh").get_bounds()
-            plate.set_actor_scale3d(unreal.Vector(1, 155 / bounds.box_extent.y, 84 / bounds.box_extent.z))
-        if action is None:
-            place_sign(label + " label", label.upper(), 713.90, y, 20.52, 13, yaw+180)
+        terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
+            position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))
+        terminal.set_actor_label(prefix + label + " interaction")
+        terminal.set_editor_property("screen", action)
         place_terminal_workstation(prefix + label, position, y, floor, yaw)
         box(label + " overhead light", 712.70, y, 21.65, (1.5, .55, .07), lens)
         room_light(label + " console task lighting", 712.70, y, 21.47, 115, 550)
