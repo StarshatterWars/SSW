@@ -4,7 +4,11 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
+import sys
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from BuildOrionForwardWindowReview import join_previous_decks
 
 BASE_LEVEL = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
 LEVEL = "/Game/ThirdPerson/Maps/OrionForwardWindowsReview"
@@ -17,6 +21,37 @@ assert levels.load_level(BASE_LEVEL)
 player_start, = [actor.get_actor_transform() for actor in actors.get_all_level_actors()
                  if isinstance(actor, unreal.PlayerStart)]
 assert levels.load_level(LEVEL)
+
+existing_labels = {actor.get_actor_label() for actor in actors.get_all_level_actors()}
+for side in (-1, 1):
+    if f"Forward windows / access stair {side} 0 0" not in existing_labels:
+        join_previous_decks(side)
+
+# The stair turns sideways onto the upper corridor. Older review maps have
+# the full-length wall across that opening, including the decorative panels.
+for actor in actors.get_all_level_actors():
+    if not isinstance(actor, unreal.StaticMeshActor):
+        continue
+    label = actor.get_actor_label()
+    if not label.startswith(("Forward windows / Port Deck 2 ", "Forward windows / Starboard Deck 2 ")):
+        continue
+    if not label.endswith(("hall inboard collider", "Orion wall detail")):
+        continue
+    center, extent = actor.get_actor_bounds(False)
+    edge = 46812.
+    if center.x - extent.x >= edge:
+        continue
+    limit = center.x + extent.x
+    if limit <= edge + 2.:
+        assert actors.destroy_actor(actor)
+        continue
+    position = actor.get_actor_location()
+    scale = actor.get_actor_scale3d()
+    ratio = (limit - edge) / (2 * extent.x)
+    position.x = (edge + limit) / 2 + (position.x - center.x) * ratio
+    scale.x *= ratio
+    actor.set_actor_location(position, False, False)
+    actor.set_actor_scale3d(scale)
 
 # Fill the corridor between room entrances and light the stair turns. Keep the
 # original room lights and mark these fixtures so re-baking does not stack them.
@@ -259,11 +294,21 @@ def fit_window_room_envelope():
             side_panel(f"corridor ceiling backing {row}", 464, 624, 174.40, 179.10,
                        floor + 3.46, floor + 3.64)
 
-        side_panel("lower to upper stair ceiling", 452.69, 468.05, 171.90, 178.42, 31.66, 31.88)
-        side_panel("lower to upper stair inner wall return", 463.94, 468.03, 171.90, 172.12, 18.25, 31.67)
-        side_panel("lower to upper stair outer wall return", 463.94, 468.03, 178.79, 179.10, 18.25, 31.67)
-        side_panel("lower to upper landing ceiling return", 452.69, 468.05, 178.37, 179.10, 31.66, 31.88)
+        side_panel("lower to upper stair ceiling", 452.69, 468.12, 171.22, 179.08, 31.66, 31.88)
+        side_panel("upper landing inner wall", 463.94, 468.10, 171.22, 171.40, 28.21, 31.67)
+        side_panel("upper landing end wall", 467.98, 468.12, 171.35, 174.47, 28.21, 31.67)
+        side_panel("upper landing corridor threshold", 464.13, 467.91, 174.24, 174.80, 28.07, 28.26)
+        side_panel("upper stair landing threshold", 463.80, 464.20, 172.10, 174.38, 28.08, 28.26)
+        side_panel("lower corridor stair threshold", 463.92, 464.22, 175.32, 178.17, 18.11, 18.31)
+        side_panel("stair bulkhead between decks", 463.94, 464.06, 171.37, 179.08, 21.78, 28.24)
+        side_panel("lower doorway inboard jamb", 463.94, 464.06, 171.37, 175.28, 18.25, 21.79)
+        side_panel("lower doorway outboard jamb", 463.94, 464.06, 178.23, 179.08, 18.25, 21.79)
         side_panel("outboard stair ceiling", 622.25, 633.85, 186.50, 195.45, 21.64, 21.86)
+        side_panel("outboard stair interior wall", 622.25, 632.02, 186.38, 186.54, 1.82, 21.66)
+        side_panel("outboard stair exterior wall", 622.25, 632.02, 195.47, 195.66, 1.82, 21.66)
+        side_panel("outboard stair lower bulkhead", 622.24, 622.38, 186.54, 195.65, 1.82, 18.28)
+        side_panel("outboard arrival jamb", 622.24, 622.38, 194.93, 195.65, 18.27, 21.66)
+        side_panel("outboard stair aft bulkhead", 633.70, 633.85, 186.54, 195.65, 4.40, 21.66)
         side_panel("catwalk ceiling", 665.19, 701.61, 80.42, 85.58, 2.15, 2.35)
 
     unreal.log("ORION_WINDOW_ENVELOPE fitted 88 sloped apertures and closed room, stair and catwalk ceiling seams")

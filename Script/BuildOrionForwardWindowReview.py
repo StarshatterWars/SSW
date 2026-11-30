@@ -245,4 +245,5 @@ def main():
     unreal.log("ORION_FORWARD_WINDOW_REVIEW 88 fitted panes, four hallways and 20 furnished rooms")
 
 
-main()
+if __name__ == "__main__":
+    main()
