@@ -277,7 +277,7 @@ void UOrionLaunchBayComponent::SetTransferDoorOpening(float Opening)
 
     TransferDoorOpening = Opening;
     for (UInstancedStaticMeshComponent* Door : TransferDoors)
-        Door->SetRelativeLocation(FVector(0.0, 0.0, 1680.0 * Opening));
+        Door->SetRelativeLocation(FVector(0.0, 0.0, -1680.0 * Opening));
 }
 
 void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)

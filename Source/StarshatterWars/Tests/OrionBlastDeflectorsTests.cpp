@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
@@ -24,6 +25,18 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         !TestTrue(TEXT("Launch layout loads"), Bay->LoadLayout(*Orion->HullMesh)))
         return false;
     Orion->SetPresentationUnitsPerMeter(100.0);
+
+    TArray<UStaticMeshComponent*> DoorPanels;
+    for (UStaticMeshComponent* Panel : TInlineComponentArray<UStaticMeshComponent*>(Orion))
+        if (Panel->GetStaticMesh() && Panel->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Spaceport_Door_")))
+            DoorPanels.Add(Panel);
+    TestTrue(TEXT("Launch bulkhead uses Spaceport door panels"), !DoorPanels.IsEmpty());
+    Bay->SetTransferDoorOpening(1.f);
+    for (const UStaticMeshComponent* Panel : DoorPanels)
+        TestEqual(TEXT("The open panel lowers below the deck"), Panel->GetRelativeLocation().Z, -1680.0);
+    Bay->SetTransferDoorOpening(0.f);
+    for (const UStaticMeshComponent* Panel : DoorPanels)
+        TestTrue(TEXT("The closed panel returns to its mounted position"), Panel->GetRelativeLocation().IsNearlyZero());
 
     TArray<USceneComponent*> Hinges;
     for (auto* Plate : TInlineComponentArray<UStaticMeshComponent*>(Orion))

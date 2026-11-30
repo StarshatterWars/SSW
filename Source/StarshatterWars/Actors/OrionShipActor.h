@@ -82,6 +82,7 @@ private:
     void UpdateFighterTransfer(float DeltaTime);
     const Mission* FighterTransferMission = nullptr;
     bool bPreparingLaunch = false;
+    bool bPlayerLaunchAlert = false;
     bool bFighterTransferInProgress = false;
     float FighterTransferElapsed = 0.f;
     void CreateReadyingRoom();

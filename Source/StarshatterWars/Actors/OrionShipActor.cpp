@@ -214,8 +214,6 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
     }
     if (bStaging)
     {
-        if (!bPreparingLaunch)
-            PlayLaunchBayKlaxon();
         bPreparingLaunch = true;
         FighterTransferElapsed = FMath::Min(FighterTransferElapsed + DeltaTime, 2.f * DoorSeconds + TaxiSeconds);
     }
@@ -230,13 +228,20 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
         2.f * DoorSeconds + TaxiSeconds - FighterTransferElapsed) / DoorSeconds, 0.f, 1.f);
     LaunchBayPresentation->SetTransferDoorOpening(FMath::SmoothStep(0.f, 1.f, Opening));
     bFighterTransferInProgress = bStaging && FighterTransferElapsed < 2.f * DoorSeconds + TaxiSeconds;
+    const bool bLaunchAlert = bPreparingLaunch && Pilot && !Pilot->IsDead() && !Pilot->IsDying() &&
+        Pilot->GetCarrier() == GetCarrierSimulation() && Pilot->GetFlightPhase() < EOPSMode::LAUNCH;
+    if (bLaunchAlert)
+        PlayLaunchBayKlaxon();
+    else if (bPlayerLaunchAlert)
+        LaunchBayKlaxon->Stop();
+    bPlayerLaunchAlert = bLaunchAlert;
 }
 
 void AOrionShipActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     UpdateFighterTransfer(DeltaTime);
-    bool bLaunching = IsFighterTransferInProgress();
+    bool bLaunching = bPlayerLaunchAlert;
     uint8 PoweredLanes = 0;
     for (int32 DeckIndex = 0; DeckIndex < 2; ++DeckIndex)
     {
