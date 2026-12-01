@@ -29,9 +29,13 @@ def apply_wall(actor, matte):
         return 0
     label = actor.get_actor_label()
     matched = 0
-    if not WALL_LABEL.search(label) or KEEP_LABEL.search(label):
-        return 0
     component = actor.get_component_by_class(unreal.StaticMeshComponent)
+    mesh = component.get_editor_property("static_mesh")
+    model = mesh.get_name() if mesh else ""
+    wall_model = re.search(r'corridor.*wall|interwall|interior.?wall|wall.?panel|wall.?lining',
+                           model, re.IGNORECASE)
+    if KEEP_LABEL.search(label) or not (WALL_LABEL.search(label) or wall_model):
+        return 0
     for index in range(component.get_num_materials()):
         current = component.get_material(index)
         if current and re.search(r'glass|glazing|lens|emissive',current.get_name(),re.IGNORECASE):

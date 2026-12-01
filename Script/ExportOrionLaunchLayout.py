@@ -101,6 +101,10 @@ def export_layout(player_start, include_review_signs=False):
     pilot_lift = lift_placement(pilot_actor)
     personnel_lifts = [lift_placement(lift) for lift in personnel_elevators]
 
+    visible_doors = sum(isinstance(actor, unreal.PersonnelSlidingDoor) and not editor_hidden(actor)
+                        and not str(actor.get_folder_path()).startswith("Orion forward deck reservations")
+                        for actor in scene)
+
     for actor in scene:
         hidden = editor_hidden(actor)
         label = actor.get_actor_label()
@@ -166,11 +170,7 @@ def export_layout(player_start, include_review_signs=False):
             decal.set_editor_property("material", component.get_decal_material())
             decals.append(decal)
         elif isinstance(actor, unreal.PersonnelSlidingDoor):
-            if label.endswith("automatic crew bulkhead"):
-                crew_doors.append(actor.get_actor_transform())
-                continue
-            leaf = actor.get_editor_property("leaf_mesh")
-            add(leaf, [leaf.get_world_transform()])
+            crew_doors.append(actor.get_actor_transform())
         elif (isinstance(actor, unreal.OrionIslandElevator) and actor != pilot_actor
               and actor not in personnel_elevators):
             for name in ("platform", "upper_gate"):
@@ -251,7 +251,8 @@ def export_layout(player_start, include_review_signs=False):
     layout.set_editor_property("fighter_lift_positions", fighter_lifts)
     layout.set_editor_property("pilot_lift", pilot_lift)
     layout.set_editor_property("personnel_lifts", personnel_lifts)
-    assert len(crew_doors) == 25
+    assert len(crew_doors) == 20 + visible_doors, (len(crew_doors), visible_doors)
+    unreal.log(f"ORION_PERSONNEL_DOORS_BAKED count={len(crew_doors)} authored={visible_doors}")
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)
     assert len(interior_signs) >= 3
     layout.set_editor_property("interior_signs", interior_signs)
