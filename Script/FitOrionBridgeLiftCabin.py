@@ -60,5 +60,5 @@ for lift in lifts:
            unreal.Vector(0, 0, 141), scale)
 
 assert levels.save_current_level()
-export_layout(start,include_review_signs=True)
+export_layout(start)
 unreal.log('ORION_PACK_LIFT_CABINS_BAKED count=3')

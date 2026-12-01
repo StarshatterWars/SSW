@@ -25,4 +25,4 @@ slots = sum(apply_wall(actor, matte) for actor in actors.get_all_level_actors())
 assert slots > 150, slots
 assert levels.save_current_level()
 unreal.log(f"ORION_LIVE_MATTE_WALLS slots={slots}")
-export_layout(player_start, include_review_signs=True)
+export_layout(player_start)

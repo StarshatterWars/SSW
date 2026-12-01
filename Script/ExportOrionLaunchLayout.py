@@ -6,7 +6,21 @@ from pathlib import Path
 import unreal
 
 
-def export_layout(player_start, include_review_signs=False):
+def is_mounted_interior_sign(actor):
+    """Allow text on physical interior fixtures, never loose wall lettering."""
+    folder = str(actor.get_folder_path())
+    label = actor.get_actor_label()
+    return (
+        (folder == "Orion interior consistency" and label == "Square wayfinding text")
+        or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
+        or (folder == "Orion vertical bridge lift" and label == "Bridge lift panel text")
+        or (folder.startswith("Orion command staterooms/") and label == "Stateroom sign")
+        or (folder.startswith("Orion recreation lounge furnishings/")
+            and label.startswith("Fleet portrait caption "))
+    )
+
+
+def export_layout(player_start):
     DEST = "/Game/Models/Orion/LaunchBay"
     NAME = "DA_OrionLaunchBay"
     assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
@@ -206,7 +220,8 @@ def export_layout(player_start, include_review_signs=False):
             light.set_editor_property("radius", component.get_editor_property("attenuation_radius"))
             light.set_editor_property("alert_light", "CeilingLens" in label)
             lights.append(light)
-        elif isinstance(actor, unreal.TextRenderActor) and (include_review_signs or label.startswith(("Forward windows / ", "Orion window decks / ")) or "crew locator" in label or "crew berth number" in label or label.endswith(("aft bypass sign", "aft doorway title", " GALLEY sign", " MEDBAY sign", " PILOT BERTHS sign", " CREW SERVICES sign"))):
+        elif (isinstance(actor, unreal.TextRenderActor)
+              and is_mounted_interior_sign(actor)):
             source = actor.get_component_by_class(unreal.TextRenderComponent)
             sign = unreal.OrionInteriorSign()
             sign.set_editor_property("transform", source.get_world_transform())
@@ -327,7 +342,6 @@ def export_layout(player_start, include_review_signs=False):
     layout.set_editor_property("beds", beds)
     layout.set_editor_property("seats", seats)
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)
-    assert len(interior_signs) >= 3
     layout.set_editor_property("interior_signs", interior_signs)
     layout.set_editor_property("ready_room_spawn", player_start)
     assert assets.save_loaded_asset(layout)

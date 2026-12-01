@@ -84,5 +84,5 @@ for actor in scene:
 assert stairs>600 and landings>0,(stairs,landings,labels)
 assert levels.save_current_level()
 unreal.log(f'ORION_STAIR_EDGES_REPAIRED treads={stairs} landings={landings} signs={labels}')
-export_layout(start,include_review_signs=True)
+export_layout(start)
 unreal.log('ORION_STAIR_REPAIRS_BAKED')

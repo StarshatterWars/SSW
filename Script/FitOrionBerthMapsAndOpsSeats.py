@@ -108,7 +108,7 @@ start, = (actor.get_actor_transform() for actor in actors.get_all_level_actors()
 assert levels.load_level('/Game/ThirdPerson/Maps/OrionCentralCoreReview')
 screens, seats = fit_screens()
 assert screens == 372 and seats >= 6, (screens, seats)
-export_layout(start, include_review_signs=True)
+export_layout(start)
 data = unreal.load_asset('/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay')
 terminals = data.get_editor_property('terminals')
 assert sum(t.get_editor_property('display_range') > 0 for t in terminals) == screens
