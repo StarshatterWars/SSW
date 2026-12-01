@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from CutOrionBridgeWindows import cut_bridge_windows
 from CutOrionAtlasWindows import cut_atlas_windows, export_glazing
 from SealOrionRecoveryBacks import seal_recovery_backs
+from ReplaceOrionRecoveryAntennas import replace_recovery_antennas
 SOURCE = ROOT / "Saved/Phase6/OrionLaunchBayComponents/OrionHullWithoutLaunchInterior.fbx"
 OUTPUT = ROOT / "ArtSource/Assets/Orion/Windows"
 # In the launch-review coordinate system, measured from the emissive atlas.
@@ -201,6 +202,7 @@ def main():
     atlas_panes, deferred = cut_atlas_windows(mesh, reveal_slot, uv_layer,
         ROOT / "ArtSource/Assets/Orion/Windows/atlas_window_candidates.json")
     seal_recovery_backs(mesh, reveal_slot, uv_layer)
+    antenna_lights = replace_recovery_antennas(mesh, reveal_slot, uv_layer)
     mesh.normal_update()
     mesh.to_mesh(hull.data)
     mesh.free()
@@ -228,10 +230,25 @@ def main():
                              object_types={"MESH"}, add_leaf_bones=False, bake_anim=False,
                              mesh_smooth_type="FACE")
     export_glazing(atlas_panes, OUTPUT / "OrionAtlasWindowGlazing.fbx")
+    lens = bpy.data.materials.new("Recovery antenna tip lamps")
+    lens.diffuse_color = (.8, .94, 1., 1.)
+    for index, lamp in enumerate(antenna_lights, 1):
+        position = lamp["position_m"]
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=lamp["lamp_radius_m"], location=position)
+        bulb = bpy.context.object
+        bulb.name = f"Recovery antenna lens {index:02}"
+        bulb.data.materials.append(lens)
+        light = bpy.data.lights.new(f"Recovery antenna point {index:02}", type="POINT")
+        light.energy = 140.
+        light.shadow_soft_size = .8
+        fixture = bpy.data.objects.new(light.name, light)
+        bpy.context.collection.objects.link(fixture)
+        fixture.location = position
     bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT / (hull.name + ".blend")))
     (OUTPUT / "forward_windows.json").write_text(json.dumps(windows, indent=2) + "\n")
     (OUTPUT / "bridge_windows.json").write_text(json.dumps(bridge_windows, indent=2) + "\n")
     (OUTPUT / "atlas_windows_deferred.json").write_text(json.dumps(deferred, separators=(",", ":")) + "\n")
+    (OUTPUT / "recovery_antenna_lights.json").write_text(json.dumps(antenna_lights, indent=2) + "\n")
     print(f"ORION_BRIDGE_WINDOWS {len(bridge_windows)} clear apertures welded on Decks 1 and 2")
     print(f"ORION_FORWARD_WINDOWS {len(windows)} clear apertures with welded interior walls and divider returns")
 

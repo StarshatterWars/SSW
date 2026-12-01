@@ -311,6 +311,24 @@ def fit_window_room_envelope():
         text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
         text.set_text_render_color(unreal.Color(155, 220, 232, 255))
 
+    antenna_lamps = json.loads((source / "recovery_antenna_lights.json").read_text())
+    sphere = assets.load_asset("/Engine/BasicShapes/Sphere")
+    lens = assets.load_asset("/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingWhiteLens")
+    assert len(antenna_lamps) == 10 and sphere and lens
+    for index, lamp in enumerate(antenna_lamps, 1):
+        xyz = lamp["position_m"]
+        diameter = 2 * lamp["lamp_radius_m"]
+        bulb = fit("antenna lens", sphere, xyz, (diameter, diameter, diameter), lens)
+        bulb.set_actor_label(f"{prefix} recovery antenna lens {index:02}")
+        bulb.get_component_by_class(unreal.StaticMeshComponent).set_cast_shadow(False)
+        actor = actors.spawn_actor_from_class(unreal.PointLight, unreal.Vector(*(value * 100 for value in xyz)))
+        actor.set_actor_label(f"{prefix} recovery antenna point {index:02}")
+        light = actor.get_component_by_class(unreal.PointLightComponent)
+        light.set_editor_property("intensity_units", unreal.LightUnits.LUMENS)
+        light.set_intensity(650.)
+        light.set_attenuation_radius(1200.)
+        light.set_cast_shadows(False)
+
     bridge_panes = json.loads((source / "bridge_windows.json").read_text())
     assert len(bridge_panes) == 16
     for pane in bridge_panes:
