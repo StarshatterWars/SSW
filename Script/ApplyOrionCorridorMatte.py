@@ -1,28 +1,14 @@
 """Apply the Orion matte steel finish to walkable corridor wall surfaces."""
 from math import ceil
 import re
+from pathlib import Path
+import sys
 
 import unreal
 
 MAP = '/Game/ThirdPerson/Maps/OrionCentralCoreReview'
-MATTE = '/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel'
-WALL_LABEL = re.compile(
-    r'(?:corridor|passage|hallway|catwalk|stair|concourse|crossover|aisle|connector|circulation|shaft)'
-    r'.*?(?:wall|bulkhead|closure|enclosure|cladding|partition|jamb|end cap|facing|collider)'
-    r'|hall-to-room wall|hall inboard collider|hall end cap|orion wall detail'
-    r'|orion room-side panel|inboard wall end cladding|existing upper room doorway return'
-    r'|central rooms rear wall|outboard backing|core deck 3 (?:east|west) shaft guard'
-    r'|cabin entry partition|entry partition|stair inboard enclosure|stair end enclosure'
-    r'|stair bypass guard|junction (?:aft|inboard|outboard) guard'
-    r'|deck 7 / .*?(?:room|training|distribution) doorway (?:return|header)',
-    re.IGNORECASE,
-)
-KEEP_LABEL = re.compile(
-    r'glass|glazing|window pane|monitor|display|sign |paint panel|cable|conduit|light|pipe|'
-    r'floor|ceiling|roof|tread|lift gate|door leaf|sliding door|light strip|window backing',
-    re.IGNORECASE,
-)
-
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from OrionCorridorFinishes import MATTE, apply_wall
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
@@ -91,17 +77,7 @@ for actor in actors.get_all_level_actors():
     path = route(actor,label.lower())
     if path:
         routes.append(path)
-    if not WALL_LABEL.search(label) or KEEP_LABEL.search(label):
-        continue
-    component = actor.get_component_by_class(unreal.StaticMeshComponent)
-    for index in range(component.get_num_materials()):
-        current = component.get_material(index)
-        if current and re.search(r'glass|glazing|lens|emissive',current.get_name(),re.IGNORECASE):
-            continue
-        if current != matte:
-            component.set_material(index, matte)
-        assert component.get_material(index) == matte, label
-        matched += 1
+    matched += apply_wall(actor, matte)
 
 assert matched > 150, matched
 points = []
