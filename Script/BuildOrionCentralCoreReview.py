@@ -1,0 +1,172 @@
+"""Fit the dorsal hull and walkable stair core in a separate Orion review map."""
+import json
+from math import ceil
+from pathlib import Path
+
+import unreal
+
+BASE = '/Game/ThirdPerson/Maps/OrionForwardDeckReview'
+MAP = '/Game/ThirdPerson/Maps/OrionCentralCoreReview'
+DEST = '/Game/Models/Orion/Windows'
+HULL = 'SM_OrionHullDorsalWindows'
+FOLDER = 'Orion central core'
+SOURCE = Path(unreal.Paths.project_dir()) / 'ArtSource/Assets/Orion/Windows'
+assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
+levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+if assets.does_asset_exist(MAP):
+    assert levels.load_level(MAP)
+    for actor in actors.get_all_level_actors():
+        if str(actor.get_folder_path()) == FOLDER:
+            assert actors.destroy_actor(actor)
+else:
+    assert levels.new_level_from_template(MAP, BASE)
+
+cube = assets.load_asset('/Engine/BasicShapes/Cube')
+steel = assets.load_asset('/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezzanineSlate')
+glass = assets.load_asset('/Game/ThirdPerson/OrionRecoveryLighting/M_OrionBoothTintedGlass')
+assert cube and steel and glass
+
+
+def vec(x, y, z):
+    return unreal.Vector(x*100, y*100, z*100)
+
+
+def spawn(cls, label, x, y, z, rotation=None):
+    actor = actors.spawn_actor_from_class(cls, vec(x,y,z), rotation or unreal.Rotator())
+    actor.set_actor_label(label)
+    actor.set_folder_path(unreal.Name(FOLDER))
+    return actor
+
+
+def box(label, a, b, c, d, low, high, material=steel, roll=0):
+    assert a<b and c<d and low<high, label
+    actor = spawn(unreal.StaticMeshActor, label, (a+b)/2, (c+d)/2, (low+high)/2,
+                  unreal.Rotator(roll=roll))
+    actor.set_actor_scale3d(unreal.Vector(b-a, d-c, high-low))
+    mesh = actor.get_component_by_class(unreal.StaticMeshComponent)
+    mesh.set_static_mesh(cube)
+    mesh.set_material(0, material)
+    mesh.set_collision_profile_name('BlockAll')
+
+
+def deck(label, a, b, c, d, z):
+    box(label, a,b,c,d,z-.22,z)
+
+
+def light(x,y,z):
+    actor = spawn(unreal.PointLight, 'Core overhead light', x,y,z)
+    component = actor.get_component_by_class(unreal.PointLightComponent)
+    component.set_intensity(530)
+    component.set_attenuation_radius(1450)
+    component.set_cast_shadows(False)
+
+
+def sign(label,x,y,z):
+    actor = spawn(unreal.TextRenderActor, label, x,y,z, unreal.Rotator(yaw=0))
+    text = actor.get_component_by_class(unreal.TextRenderComponent)
+    text.set_text(label)
+    text.set_world_size(32)
+    text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
+
+
+def fit_hull():
+    task = unreal.AssetImportTask()
+    task.filename = str(SOURCE / 'OrionHullDorsalWindows.fbx')
+    task.destination_path = DEST
+    task.destination_name = HULL
+    task.automated = True
+    task.replace_existing = True
+    options = unreal.FbxImportUI()
+    options.import_materials = False
+    options.import_textures = False
+    options.static_mesh_import_data.set_editor_property('auto_generate_collision', False)
+    options.static_mesh_import_data.set_editor_property('generate_lightmap_u_vs', False)
+    task.options = options
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    mesh = assets.load_asset(f'{DEST}/{HULL}')
+    assert mesh
+    actor, = [a for a in actors.get_all_level_actors() if a.get_actor_label().startswith('Orion hull with ')]
+    component = actor.get_component_by_class(unreal.StaticMeshComponent)
+    old = component.get_editor_property('static_mesh').get_bounds()
+    assert (old.box_extent-mesh.get_bounds().box_extent).length() < 5
+    for index in range(3):
+        mesh.set_material(index, component.get_material(index))
+    component.set_static_mesh(mesh)
+    assert assets.save_loaded_asset(mesh)
+    actor.set_actor_label('Orion hull with dorsal and forward windows')
+
+
+def stairwell(x, levels, flights, name):
+    x0, x1 = x-5.3, x+5.3
+    deck(name+' foundation', x0-1.7,x1+3,-2.9,2.9,levels[0])
+    for bottom, top, count in zip(levels, levels[1:], flights):
+        rise = (top-bottom)/count
+        for flight in range(count):
+            forward = flight%2 == 1
+            lane = 1.45 if forward else -1.45
+            base = bottom+flight*rise
+            steps = ceil(rise/.18)
+            for step in range(steps):
+                index = step if forward else steps-1-step
+                a = x0+index*(x1-x0)/steps
+                b = x0+(index+1)*(x1-x0)/steps
+                finish = base+(step+1)*rise/steps
+                box(name+' stair tread', a,b,lane-1.38,lane+1.38,base-.12,finish)
+            a,b = (x1,x1+2.9) if forward else (x0-1.7,x0)
+            deck(name+' landing', a,b,-2.88,2.88,base+rise)
+            if flight+1 < count and forward:
+                box(name+' turn landing guard',b-.08,b,-2.88,2.88,base+rise,base+rise+1.1)
+            light((a+b)/2,0,base+rise+2.55)
+        sign(f'{name.upper()}  {top:g} M',x1+2.6,0,top+2.45)
+    box(name+' center partition',x0,x1,-.065,.065,levels[0]-.13,levels[-1]+2.8)
+    for edge in (-1,1):
+        y = edge*2.9
+        box(name+' shaft side',x0-1.7,x1,y-.07,y+.07,levels[0]-.13,levels[-1]+2.8)
+    box(name+' shaft end',x0-1.8,x0-1.65,-2.95,2.95,levels[0]-.13,levels[-1]+2.8)
+
+
+fit_hull()
+panes = json.loads((SOURCE / 'dorsal_windows.json').read_text(encoding='utf-8'))
+for pane in panes:
+    x,y,z = pane['x'],pane['interiorY'],(pane['low']+pane['high'])/2
+    w,h = pane['width']/2,(pane['high']-pane['low'])/2
+    box('Dorsal glazing', x-w-.012,x+w+.012,y-.025,y+.025,z-h-.012,z+h+.012,glass)
+
+floor = 165.60
+stairwell(-385., (109.,126.,146.,floor), (4,4,4), 'Central core')
+stairwell(-681., (floor,181.,197.,204.5), (4,4,2), 'Bridge core')
+for a,b in ((-672.7,-391.),(-376.8,132.)):
+    deck('Dorsal center aisle',a,b,-3.0,3.0,floor)
+for side in (-1,1):
+    c,d = sorted((side*2.87,side*8))
+    deck('Dorsal bypass aisle', -673.,132.,c,d,floor)
+    for a,b in ((-587.,-430.),(-326.,-30.)):
+        c,d = sorted((side*8,side*16.34))
+        deck('Window gallery floor',a,b,c,d,floor)
+        for x in (a,b):
+            box('Window gallery end bulkhead',x-.08,x+.08,c,d,floor,170.25)
+        c,d = sorted((side*16.17,side*16.32))
+        box('Window sill and backing',a,b,c,d,floor-.17,166.82)
+        box('Window head',a,b,c,d,169.08,170.25)
+    for a,b in ((-673.,-587.),(-430.,-326.),(-30.,132.)):
+        y=side*8
+        box('Dorsal corridor enclosure',a,b,y-.09,y+.09,floor-.21,170.3)
+    for x in range(-666,132,20):
+        light(x,side*5,169.75)
+    c,d=sorted((side*3,side*8))
+    for z in (197.,204.5):
+        deck('Bridge landing bypass',-709.,-672.8,c,d,z)
+        deck('Bridge mezzanine crossover',-716.,-709.,-8.,8.,z)
+box('Dorsal corridor end bulkhead',131.91,132.09,-8.,8.,floor,170.3)
+box('Dorsal corridor ceiling',-673.,132.,-8.,8.,170.15,170.35)
+for z in (109.,126.,146.):
+    deck('Central-core deck landing',-379.7,-367.5,-4.4,4.4,z)
+    light(-373.,0,z+2.75)
+sign('DECK 3  /  BRIDGE',-660.,0,floor+2.6)
+sign('DECK 3  /  CENTRAL CORE',-370.,0,floor+2.6)
+start, = [a for a in actors.get_all_level_actors() if isinstance(a, unreal.PlayerStart)]
+start.set_actor_location(vec(-361.,0,floor+1.05),False,False)
+start.set_actor_rotation(unreal.Rotator(yaw=180),False)
+assert levels.save_current_level()
+unreal.log(f'ORION_CENTRAL_CORE saved dorsal connector, bridge and central stairs, and {len(panes)} glazed openings')

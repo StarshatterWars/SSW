@@ -5,11 +5,10 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 
 
-def cut_bridge_windows(mesh, material, uv):
-    rows = ((2, 200.22, 202.95), (1, 205., 207.1))
-    centers = (-712.9, -704.3, -695.7, -687.1)
-    width, depth = 7.8, .32
-    bounds = (-717.1, -682.9, 200.1, 207.25)
+def cut_bridge_windows(mesh, material, uv, *, rows=((2, 200.22, 202.95), (1, 205., 207.1)),
+                       centers=(-712.9, -704.3, -695.7, -687.1), width=7.8,
+                       bounds=(-717.1, -682.9, 200.1, 207.25)):
+    depth = .32
     source = BVHTree.FromBMesh(mesh)
     windows = []
     for side in (-1, 1):
@@ -18,11 +17,13 @@ def cut_bridge_windows(mesh, material, uv):
             assert hit is not None, (side, x, z)
             return abs(hit.y)
 
-        base = sample(-700., 202.)
-        slope = (sample(-700., 207.) - base) / 5
+        mid_x = (bounds[0]+bounds[1])/2
+        base_z, top_z = bounds[2:]
+        base = sample(mid_x, base_z)
+        slope = (sample(mid_x, top_z) - base) / (top_z-base_z)
 
         def skin(z):
-            return base + slope * (z - 202.)
+            return base + slope * (z - base_z)
 
         for x in bounds[:2]:
             for z in bounds[2:]:
