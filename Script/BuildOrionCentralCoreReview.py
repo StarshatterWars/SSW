@@ -48,6 +48,7 @@ def box(label, a, b, c, d, low, high, material=steel, roll=0, yaw=0):
     mesh.set_static_mesh(cube)
     mesh.set_material(0, material)
     mesh.set_collision_profile_name('BlockAll')
+    return actor
 
 
 def deck(label, a, b, c, d, z):
@@ -101,6 +102,26 @@ def fit_hull():
     actor.set_actor_label('Orion hull with dorsal and forward windows')
 
 
+def fenris_tread(riser, forward):
+    path = ('/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/'
+            'Fenris_Corridor_StairStep_01_001')
+    mesh = assets.load_asset(path)
+    assert mesh
+    bounds = mesh.get_bounds()
+    center, extent = riser.get_actor_bounds(False)
+    scale = unreal.Vector(extent.y / bounds.box_extent.x, extent.x / bounds.box_extent.y,
+                          6.0 / bounds.box_extent.z)
+    sign = 1 if forward else -1
+    center += unreal.Vector(sign * bounds.origin.y * scale.y, -sign * bounds.origin.x * scale.x,
+                            extent.z - 5.5 - bounds.origin.z * scale.z)
+    tread = spawn(unreal.StaticMeshActor, 'Central core Fenris tread', center.x / 100,
+                  center.y / 100, center.z / 100, unreal.Rotator(yaw=sign * 90))
+    tread.set_actor_scale3d(scale)
+    component = tread.get_component_by_class(unreal.StaticMeshComponent)
+    component.set_static_mesh(mesh)
+    component.set_collision_profile_name('NoCollision')
+
+
 def stairwell(x, levels, flights, name):
     x0, x1 = x-5.3, x+5.3
     deck(name+' foundation', x0-1.7,x1+3,-2.9,2.9,levels[0])
@@ -116,11 +137,17 @@ def stairwell(x, levels, flights, name):
                 a = x0+index*(x1-x0)/steps
                 b = x0+(index+1)*(x1-x0)/steps
                 finish = base+(step+1)*rise/steps
-                box(name+' stair tread', a,b,lane-1.38,lane+1.38,base-.12,finish)
+                riser = box(name+' stair tread', a,b,lane-1.38,lane+1.38,base-.12,finish)
+                if name == 'Central core':
+                    fenris_tread(riser, forward)
             a,b = (x1,x1+2.9) if forward else (x0-1.7,x0)
             deck(name+' landing', a,b,-2.88,2.88,base+rise)
-            if flight+1 < count and forward:
+            if forward and (flight+1 < count or (name == 'Central core' and top < levels[-1])):
                 box(name+' turn landing guard',b-.08,b,-2.88,2.88,base+rise,base+rise+1.1)
+            if name == 'Central core' and forward:
+                for side in (-1, 1):
+                    edge = side * 2.88
+                    box(name+' landing side guard',a,b,edge-.06,edge+.06,base+rise,base+rise+1.1)
             light((a+b)/2,0,base+rise+2.55)
         sign(f'{name.upper()}  {top:g} M',x1+2.6,0,top+2.45)
     box(name+' center partition',x0,x1,-.065,.065,levels[0]-.13,levels[-1]+2.8)
@@ -146,7 +173,23 @@ for label, windows in (('Dorsal glazing',panes),('Forward bridge glazing',bridge
 
 floor = 165.60
 fleet_deck = 144.10
+
+
+def command_gallery(z):
+    near, far, edge = 23., 74., 24.
+    for a,b,c,d in ((14.,near,-34.2,34.2),(far,82.95,-34.2,34.2),
+                    (near,far,-34.2,-edge),(near,far,edge,34.2)):
+        deck('Command gallery perimeter',a,b,c,d,z)
+    for a,b,c,d in ((near-.09,near+.09,-edge,edge),(far-.09,far+.09,-edge,edge),
+                    (near,far,-edge-.09,-edge+.09),(near,far,edge-.09,edge+.09)):
+        box('Command gallery overlook guard',a,b,c,d,z,z+1.25)
+
+
 stairwell(-385., (109.,126.,146.,floor), (4,4,4), 'Central core')
+# The upper corridor approaches both ends of the shaft. Close the unused
+# half at the east landing and the entire blind opening at the west end.
+box('Central core Deck 3 west shaft guard', -391.08,-390.92,-2.91,2.91,floor-.22,floor+1.25)
+box('Central core Deck 3 east shaft guard', -379.70,-379.54,-2.91,-.06,floor-.22,floor+1.25)
 stairwell(-681., (floor,181.,197.,204.5), (4,4,2), 'Aft observatory core')
 stairwell(90., (fleet_deck,floor,173.6), (6,2), 'Forward bridge core')
 for a,b in ((-672.7,-391.),(-376.8,14.),(98.2,132.)):
@@ -182,7 +225,10 @@ for a,b in ((-673.,14.),(104.,132.)):
     box('Dorsal corridor ceiling',a,b,-8.,8.,170.15,170.35)
 for z, name in ((fleet_deck,'Fleet operations'),(floor,'Main bridge'),(173.6,'Command gallery')):
     side_edge = 34.20 if z != floor else 39.15
-    deck(name+' deck',-5. if z == fleet_deck else 14.,82.95,-side_edge,side_edge,z)
+    if name == 'Command gallery':
+        command_gallery(z)
+    else:
+        deck(name+' deck',-5. if z == fleet_deck else 14.,82.95,-side_edge,side_edge,z)
     deck(name+' stair access',82.95,101.,2.9,8.,z)
     if z == fleet_deck:
         for side in (-1,1):
@@ -196,7 +242,7 @@ for z, name in ((fleet_deck,'Fleet operations'),(floor,'Main bridge'),(173.6,'Co
     for y in (-side_edge,side_edge):
         box(name+' window sill',14.,82.95,y-.075,y+.075,z,z+1.16)
     for x in (24.,48.,72.):
-        for y in (-18.,18.):
+        for y in ((-28.,28.) if name == 'Command gallery' else (-18.,18.)):
             light(x,y,z+3.)
     sign(name.upper(),81.,0,z+2.65)
 for z in (109.,126.,146.):
