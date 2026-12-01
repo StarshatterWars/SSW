@@ -6,9 +6,9 @@ from mathutils.geometry import delaunay_2d_cdt
 
 
 def cut_bridge_windows(mesh, material, uv):
-    rows = ((2, 200.3, 202.65), (1, 205.2, 207.1))
-    centers = (-713.5, -704.5, -695.5, -686.5)
-    width, depth = 6.6, .32
+    rows = ((2, 200.22, 202.95), (1, 205., 207.1))
+    centers = (-712.9, -704.3, -695.7, -687.1)
+    width, depth = 7.8, .32
     bounds = (-717.1, -682.9, 200.1, 207.25)
     source = BVHTree.FromBMesh(mesh)
     windows = []
