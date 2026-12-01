@@ -66,6 +66,7 @@ def export_layout(player_start, include_review_signs=False):
     interior_signs = []
     floor_count = 0
     terminal_placements = []
+    corridor_sections = []
     fighter_lifts = []
     fighter_platforms = []
     pilot_actor, = (actor for actor in scene if isinstance(actor, unreal.OrionIslandElevator)
@@ -113,10 +114,28 @@ def export_layout(player_start, include_review_signs=False):
         if label == "Orion review starfield" or str(actor.get_folder_path()).startswith(
                 "Orion forward deck reservations"):
             continue
+        if isinstance(actor, unreal.OrionCorridorSectionActor):
+            authored = actor.get_editor_property('section')
+            # Copy values before switching levels and resolving the permanent asset references.
+            fields = {field: authored.get_editor_property(field)
+                      for field in ('section_id','length','width','height','use_existing_structure')}
+            fields['transform'] = actor.get_actor_transform()
+            materials = {}
+            for field in ('structure_material','ceiling_material','normal_guide','yellow_guide','red_guide'):
+                material = authored.get_editor_property(field)
+                if material:
+                    path = material.get_path_name()
+                    materials[field] = path
+                    materials_seen.add(path)
+            corridor_sections.append((fields,materials))
+            continue
         if isinstance(actor, unreal.OrionReadyRoomTerminal):
             terminal = unreal.OrionTerminalPlacement()
             terminal.set_editor_property("transform", actor.get_actor_transform())
             terminal.set_editor_property("screen", actor.get_editor_property("screen"))
+            terminal.set_editor_property("display_only", actor.get_editor_property("display_only"))
+            if isinstance(actor, unreal.DirectionalPanelActor):
+                terminal.set_editor_property("wayfinding_pages", actor.get_editor_property("wayfinding_pages"))
             terminal_placements.append(terminal)
             continue
         if isinstance(actor, unreal.PlayerStart):
@@ -235,7 +254,8 @@ def export_layout(player_start, include_review_signs=False):
         layout = unreal.AssetToolsHelpers.get_asset_tools().create_asset(NAME, DEST, unreal.OrionLaunchBayLayout, factory)
     assert layout
     assert lights and decals and len(shield_openings) == 2
-    assert len(terminal_placements) in (6, 7) and len(fighter_lifts) == 4 and player_start
+    ready_room_count = sum(not terminal.get_editor_property("display_only") for terminal in terminal_placements)
+    assert ready_room_count in (6, 7) and len(fighter_lifts) == 4 and player_start
     data_path = Path(unreal.Paths.project_content_dir()) / "GameData/FlightDecks/Orion.json"
     starts = json.loads(data_path.read_text(encoding="utf-8"))["fighter_starts"]
     assert {(point["deck_index"], point["slot_index"]) for point in starts} == {
@@ -250,6 +270,15 @@ def export_layout(player_start, include_review_signs=False):
     layout.set_editor_property("decals", decals)
     layout.set_editor_property("shield_openings", shield_openings)
     layout.set_editor_property("terminals", terminal_placements)
+    sections = []
+    for fields,materials in corridor_sections:
+        section = unreal.OrionCorridorSection()
+        for field,value in fields.items():
+            section.set_editor_property(field,value)
+        for field,asset_path in materials.items():
+            section.set_editor_property(field,assets.load_asset(asset_path))
+        sections.append(section)
+    layout.set_editor_property("corridor_sections", sections)
     layout.set_editor_property("fighter_lift_positions", fighter_lifts)
     layout.set_editor_property("pilot_lift", pilot_lift)
     layout.set_editor_property("personnel_lifts", personnel_lifts)

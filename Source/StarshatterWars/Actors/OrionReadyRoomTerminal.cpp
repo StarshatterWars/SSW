@@ -15,6 +15,11 @@
 #include "AgentCatalogSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Ship.h"
+#include "FlightDeck.h"
+#include "DamagePanelData.h"
+#include "SimContact.h"
+#include "Rendering/DrawElements.h"
+#include "Widgets/SLeafWidget.h"
 #include "OrionSortieBoard.h"
 #include "OpsTerminalDialogs.h"
 #include "StarshatterAssetRegistrySubsystem.h"
@@ -35,6 +40,79 @@
 #include "MissionWeaponDlg.h"
 #include "ShipMFDPreview.h"
 #include "ShipDesign.h"
+
+class SOrionBridgeRadar : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SOrionBridgeRadar) {}
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments&) {}
+
+    void Refresh(Ship* Carrier)
+    {
+        Tracks.Reset();
+        if (!Carrier)
+            return;
+
+        ListIter<SimContact> Contact = Carrier->GetContactList();
+        while (++Contact)
+        {
+            const SimContact* Track = Contact.value();
+            const Ship* Target = Track ? Track->GetShip() : nullptr;
+            if (!Target || Target == Carrier || Target->GetRegion() != Carrier->GetRegion()
+                || Target->IsDead() || Track->Age() <= 0.0)
+                continue;
+
+            constexpr double RangeMeters = 100000.0;
+            const FVector Delta = Track->Location() - Carrier->GetLocation();
+            const FVector2D Plot(Delta.X / RangeMeters, -Delta.Y / RangeMeters);
+            if (!Plot.ContainsNaN() && Plot.SizeSquared() <= 1.0)
+                Tracks.Emplace(Plot, FLinearColor(Ship::IFFColor(Track->GetIFF(Carrier))));
+        }
+    }
+
+    int32 NumTracks() const { return Tracks.Num(); }
+
+    FVector2D ComputeDesiredSize(float) const override { return FVector2D(560, 560); }
+
+    int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
+                  FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle&, bool) const override
+    {
+        const FVector2D Size = Geometry.GetLocalSize();
+        const FVector2D Center = Size * .5;
+        const double Radius = FMath::Min(Size.X, Size.Y) * .46;
+        const FLinearColor GridColor(.12f, .48f, .54f, 1.f);
+        const auto Line = [&](TArray<FVector2D> Points, FLinearColor Color, float Width)
+        {
+            FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(),
+                                         MoveTemp(Points), ESlateDrawEffect::None, Color, true, Width);
+        };
+        for (int32 Ring = 1; Ring <= 4; ++Ring)
+        {
+            TArray<FVector2D> Points;
+            for (int32 Step = 0; Step <= 64; ++Step)
+            {
+                const double Angle = 2.0 * UE_PI * Step / 64.0;
+                Points.Add(Center + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * (Radius * Ring / 4));
+            }
+            Line(MoveTemp(Points), GridColor, 2.f);
+        }
+        for (const FVector2D Axis : {FVector2D(Radius, 0), FVector2D(0, Radius)})
+            Line({Center - Axis, Center + Axis}, GridColor, 2.f);
+        for (const auto& Track : Tracks)
+        {
+            const FVector2D Point = Center + Track.Key * Radius;
+            Line({Point + FVector2D(-7, 0), Point + FVector2D(0, -7),
+                  Point + FVector2D(7, 0), Point + FVector2D(0, 7),
+                  Point + FVector2D(-7, 0)}, Track.Value, 3.f);
+        }
+        return Layer;
+    }
+
+private:
+    TArray<TPair<FVector2D, FLinearColor>> Tracks;
+};
 
 AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
 {
@@ -130,9 +208,10 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget
 void AOrionReadyRoomTerminal::BeginPlay()
 {
     Super::BeginPlay();
+    if (bDisplayOnly || Screen == EOrionReadyRoomScreen::Footage)
+        InteractionZone->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if (Screen == EOrionReadyRoomScreen::Footage)
     {
-        InteractionZone->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         StartFootage();
     }
     else
@@ -245,7 +324,8 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     const TCHAR* Heading = TEXT("FLIGHT OPERATIONS");
     FString Data;
     const auto* Carrier = Cast<AShipActor>(GetOwner());
-    Ship* Source = Pilot ? Pilot : Carrier ? Carrier->GetRuntimeShip() : nullptr;
+    Ship* CarrierShip = Carrier ? Carrier->GetRuntimeShip() : nullptr;
+    Ship* Source = (bDisplayOnly && CarrierShip) ? CarrierShip : Pilot ? Pilot : CarrierShip;
     SimRegion* Region = Source ? Source->GetRegion() : nullptr;
     StarSystem* System = Region ? Region->GetSystem() : nullptr;
     switch (Screen)
@@ -310,6 +390,108 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             if (Rows.IsEmpty()) Data += TEXT("\nNo allied forces in sector");
         }
         break;
+    case EOrionReadyRoomScreen::BridgeRadar:
+        FrameTitle->SetText(INVTEXT("TACTICAL RADAR"));
+        if (!BridgeRadar)
+        {
+            Display->SetSlateWidget(FrameWallDisplay(
+                SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight()
+                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 36))]
+                + SVerticalBox::Slot().FillHeight(1.f)[SAssignNew(BridgeRadar, SOrionBridgeRadar)]));
+        }
+        BridgeRadar->Refresh(CarrierShip);
+        DisplayData->SetText(CarrierShip
+            ? FText::Format(INVTEXT("100 KM  /  {0} TRACKS"), FText::AsNumber(BridgeRadar->NumTracks()))
+            : INVTEXT("100 KM  /  SENSOR LINK OFFLINE"));
+        Display->RequestRedraw();
+        return;
+
+    case EOrionReadyRoomScreen::BridgeFlightOps:
+        Heading = TEXT("FLIGHT OPERATIONS");
+        if (CarrierShip)
+        {
+            int32 Ready = 0, Queued = 0, Launching = 0, Inbound = 0;
+            ListIter<FlightDeck> Deck = CarrierShip->GetFlightDecks();
+            while (++Deck)
+            {
+                FlightDeck* Flight = Deck.value();
+                Inbound += Flight->GetRecoveryQueue().size();
+                for (int32 Slot = 0; Slot < Flight->NumSlots(); ++Slot)
+                {
+                    Ready += Flight->State(Slot) == FlightDeck::READY;
+                    Queued += Flight->State(Slot) == FlightDeck::QUEUED || Flight->State(Slot) == FlightDeck::LOCKED;
+                    Launching += Flight->State(Slot) == FlightDeck::LAUNCH;
+                }
+            }
+            Data = FString::Printf(TEXT("READY                  %02d\nQUEUED               %02d\nLAUNCHING       %02d\nINBOUND           %02d"),
+                                   Ready, Queued, Launching, Inbound);
+        }
+        break;
+
+    case EOrionReadyRoomScreen::BridgeSystems:
+        Heading = TEXT("SHIP SYSTEMS");
+        if (CarrierShip)
+            Data = FString::Printf(TEXT("HULL INTEGRITY       %d%%\nSHIELD STRENGTH      %d%%\nREACTORS FITTED     %d"),
+                CarrierShip->GetHullStrength(), CarrierShip->GetShieldStrength(), CarrierShip->GetReactors().size());
+        break;
+
+    case EOrionReadyRoomScreen::BridgeWeapons:
+    case EOrionReadyRoomScreen::BridgeDamage:
+        Heading = Screen == EOrionReadyRoomScreen::BridgeWeapons ? TEXT("WEAPONS STATUS") : TEXT("DAMAGE CONTROL");
+        if (CarrierShip)
+        {
+            TArray<SSWDamagePanel::FCell> Cells;
+            SSWDamagePanel::Build(CarrierShip, Cells);
+            TArray<FString> Rows;
+            for (const auto& Cell : Cells)
+            {
+                if (Cell.Status < 0 || (Cell.WeaponSlot > 0) != (Screen == EOrionReadyRoomScreen::BridgeWeapons))
+                    continue;
+                const TCHAR* Status = TEXT("NOMINAL");
+                switch (static_cast<SYSTEM_STATUS>(Cell.Status))
+                {
+                case SYSTEM_STATUS::DESTROYED: Status = TEXT("DESTROYED"); break;
+                case SYSTEM_STATUS::CRITICAL: Status = TEXT("CRITICAL"); break;
+                case SYSTEM_STATUS::DEGRADED: Status = TEXT("DEGRADED"); break;
+                case SYSTEM_STATUS::MAINT: Status = TEXT("MAINTENANCE"); break;
+                default: break;
+                }
+                Rows.Add(FString::Printf(TEXT("%s   /   %s"), *Cell.Label, Status));
+            }
+            if (Rows.IsEmpty())
+                Data = TEXT("No systems fitted");
+            else
+            {
+                constexpr int32 RowsPerPage = 8;
+                const int32 Pages = FMath::DivideAndRoundUp(Rows.Num(), RowsPerPage);
+                const int32 Page = FMath::FloorToInt(GetWorld()->GetTimeSeconds() / 8.0) % Pages;
+                const int32 First = Page * RowsPerPage;
+                for (int32 Index = First; Index < FMath::Min(First + RowsPerPage, Rows.Num()); ++Index)
+                {
+                    if (!Data.IsEmpty())
+                        Data += TEXT("\n");
+                    Data += Rows[Index];
+                }
+                if (Pages > 1)
+                    Data += FString::Printf(TEXT("\nPAGE %d / %d"), Page + 1, Pages);
+            }
+        }
+        break;
+
+    case EOrionReadyRoomScreen::BridgeSensors:
+        Heading = TEXT("SENSOR MONITOR");
+        if (CarrierShip)
+            Data = FString::Printf(TEXT("%s\nDETECTED CONTACTS   %02d\nSECTOR   %s"),
+                CarrierShip->GetSensor() ? TEXT("SENSOR ARRAY FITTED") : TEXT("NO SENSOR ARRAY"),
+                CarrierShip->GetNumContacts(), Region ? UTF8_TO_TCHAR(Region->GetName()) : TEXT("UNAVAILABLE"));
+        break;
+
+    case EOrionReadyRoomScreen::Wayfinding:
+        Heading = TEXT("WAYFINDING");
+        Data = GetWayfindingMessage().ToString();
+        break;
+
     case EOrionReadyRoomScreen::Footage:
         return;
     case EOrionReadyRoomScreen::Sorties:
@@ -387,10 +569,11 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
         Display->SetSlateWidget(FrameWallDisplay(
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot().FillHeight(1)
-                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), Screen == EOrionReadyRoomScreen::Agents ? 38 : 56))
+                [SAssignNew(DisplayData, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), Screen == EOrionReadyRoomScreen::Wayfinding ? 68 :
+                        (bDisplayOnly || Screen == EOrionReadyRoomScreen::Agents ? 38 : 56)))
                     .ColorAndOpacity(FLinearColor(.78f, .9f, 1.f))]
                 + SVerticalBox::Slot().AutoHeight()
-                [SNew(STextBlock).Text(INVTEXT("E  OPEN PANEL"))
+                [SNew(STextBlock).Text(bDisplayOnly ? FText::GetEmpty() : INVTEXT("E  OPEN PANEL"))
                     .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 38))
                     .ColorAndOpacity(FLinearColor(.5f, .8f, .94f))]
             ));
@@ -406,7 +589,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
 
 bool AOrionReadyRoomTerminal::IsInRange(const APawn& Pawn) const
 {
-    return InteractionZone->IsOverlappingActor(&Pawn);
+    return !bDisplayOnly && InteractionZone->IsOverlappingActor(&Pawn);
 }
 
 void AOrionReadyRoomTerminal::ShowPrompt(UPrimitiveComponent*, AActor* Other, UPrimitiveComponent*,
@@ -415,7 +598,7 @@ void AOrionReadyRoomTerminal::ShowPrompt(UPrimitiveComponent*, AActor* Other, UP
     const auto* Pawn = Cast<APawn>(Other);
     auto* Player = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
     auto* LocalPlayer = Player ? Player->GetLocalPlayer() : nullptr;
-    if (!LocalPlayer || !LocalPlayer->ViewportClient || Prompt.IsValid())
+    if (bDisplayOnly || !LocalPlayer || !LocalPlayer->ViewportClient || Prompt.IsValid())
         return;
 
     PromptPlayer = LocalPlayer;
@@ -463,7 +646,7 @@ void AOrionReadyRoomTerminal::EndPlay(const EEndPlayReason::Type Reason)
 
 bool AOrionReadyRoomTerminal::Activate(APlayerController& Player)
 {
-    if (!Player.GetPawn() || !IsInRange(*Player.GetPawn()))
+    if (bDisplayOnly || !Player.GetPawn() || !IsInRange(*Player.GetPawn()))
         return false;
 
     TArray<UUserWidget*> Screens;

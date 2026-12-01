@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
 #include "Engine/DataAsset.h"
+#include "OrionCorridorSectionActor.h"
 #include "OrionIslandElevator.h"
 #include "OrionReadyRoomTerminal.h"
 #include "OrionLaunchBayComponent.generated.h"
@@ -88,6 +89,12 @@ struct FOrionTerminalPlacement
 
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     EOrionReadyRoomScreen Screen = EOrionReadyRoomScreen::Loadout;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    bool bDisplayOnly = false;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    TArray<FText> WayfindingPages;
 };
 
 USTRUCT(BlueprintType)
@@ -124,6 +131,9 @@ public:
     TArray<FOrionTerminalPlacement> Terminals;
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FOrionCorridorSection> CorridorSections;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FTransform> CrewBulkheadDoors;
 
     UPROPERTY(EditAnywhere, Category = "Ready Room")
@@ -151,6 +161,12 @@ public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
     void SetLaunchAlert(bool bActive);
+
+    UFUNCTION(BlueprintCallable, Category = "Orion|Corridor")
+    void SetCorridorAlert(EOrionCorridorAlert Alert);
+
+    UFUNCTION(BlueprintCallable, Category = "Orion|Corridor")
+    bool SetCorridorSectionAlert(FName SectionId, EOrionCorridorAlert Alert);
     void SetTransferDoorOpening(float Opening);
     void RefreshLightScale();
     void AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint);
@@ -163,6 +179,13 @@ protected:
 
 private:
     void AdvanceChase();
+    void RefreshCorridorAlerts();
+
+    UPROPERTY(Transient)
+    TMap<FName, TObjectPtr<AOrionCorridorSectionActor>> Corridors;
+
+    TMap<FName, EOrionCorridorAlert> CorridorOverrides;
+    EOrionCorridorAlert CorridorAlert = EOrionCorridorAlert::Normal;
     void RefreshTerminalDisplays();
 
     UPROPERTY(Transient)

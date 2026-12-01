@@ -2,7 +2,9 @@
 #include "../Actors/OrionLiftActor.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Algo/Count.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
@@ -51,14 +53,40 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay"));
     if (!TestNotNull(TEXT("Orion terminal placements load"), Layout))
         return false;
-    TestEqual(TEXT("All six terminals are available"), Layout->Terminals.Num(), 6);
+    const int32 ReadyRoomTerminalCount = Algo::CountIf(Layout->Terminals, [](const FOrionTerminalPlacement& Terminal)
+    {
+        return !Terminal.bDisplayOnly;
+    });
+    TestEqual(TEXT("All six ready-room terminals are available"), ReadyRoomTerminalCount, 6);
     for (const FOrionTerminalPlacement& Terminal : Layout->Terminals)
     {
+        if (Terminal.bDisplayOnly)
+            continue;
         const FVector Position = Terminal.Transform.GetLocation();
         TestTrue(TEXT("Terminal is on the left of the lift"), Position.Y < 0.0);
         Walk(TEXT("Orion port aisle"), FVector(70870, 0, -130), FVector(70870, Position.Y, -130));
         Walk(TEXT("Orion terminal approach"), FVector(70870, Position.Y, -130), FVector(Position.X - 180, Position.Y, -130));
     }
+
+    TActorIterator<AOrionCorridorSectionActor> Corridor(World);
+    if (!TestTrue(TEXT("Addressable corridor sections load"), static_cast<bool>(Corridor)))
+        return false;
+    auto* Section = *Corridor;
+    UInstancedStaticMeshComponent* Guides = nullptr;
+    for (auto* Part : TInlineComponentArray<UInstancedStaticMeshComponent*>(Section))
+        if (Part->GetFName() == TEXT("DeckGuides"))
+            Guides = Part;
+    if (!TestNotNull(TEXT("Section has floor guides"), Guides))
+        return false;
+    TestEqual(TEXT("Two inset deck guides"), Guides->GetInstanceCount(), 2);
+    TestEqual(TEXT("Guide state defaults to light gray"), Guides->GetMaterial(0), Section->Section.NormalGuide.Get());
+    TestTrue(TEXT("Section address is selectable"), Bay->SetCorridorSectionAlert(Section->Section.SectionId, EOrionCorridorAlert::Yellow));
+    TestEqual(TEXT("Selected section shows yellow"), Guides->GetMaterial(0), Section->Section.YellowGuide.Get());
+    Bay->SetLaunchAlert(true);
+    TestEqual(TEXT("Launch alert shows red"), Guides->GetMaterial(0), Section->Section.RedGuide.Get());
+    Bay->SetLaunchAlert(false);
+    TestEqual(TEXT("Section returns to yellow"), Guides->GetMaterial(0), Section->Section.YellowGuide.Get());
+    Bay->SetCorridorAlert(EOrionCorridorAlert::Normal);
 
     TArray<UStaticMeshComponent*> DoorPanels;
     for (UStaticMeshComponent* Panel : TInlineComponentArray<UStaticMeshComponent*>(Orion))

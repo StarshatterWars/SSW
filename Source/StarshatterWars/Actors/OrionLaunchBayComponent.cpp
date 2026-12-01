@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "DirectionalPanelActor.h"
 #include "OrionLiftActor.h"
 
 #include "Components/DecalComponent.h"
@@ -254,16 +255,36 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     for (const FOrionTerminalPlacement& Placement : TerminalPlacements)
     {
         const FTransform WorldTransform = Placement.Transform * GetComponentTransform();
+        const bool bWayfinding = Placement.Screen == EOrionReadyRoomScreen::Wayfinding;
+        UClass* TerminalClass = bWayfinding ? ADirectionalPanelActor::StaticClass() : AOrionReadyRoomTerminal::StaticClass();
         auto* Terminal = GetWorld()->SpawnActorDeferred<AOrionReadyRoomTerminal>(
-            AOrionReadyRoomTerminal::StaticClass(), WorldTransform, GetOwner(), nullptr,
+            TerminalClass, WorldTransform, GetOwner(), nullptr,
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if (!Terminal)
             continue;
         Terminal->Screen = Placement.Screen;
+        Terminal->bDisplayOnly = Placement.bDisplayOnly;
+        if (auto* Panel = Cast<ADirectionalPanelActor>(Terminal))
+            Panel->WayfindingPages = Placement.WayfindingPages;
         Terminal->FinishSpawning(WorldTransform);
         Terminal->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         Terminals.Add(Terminal);
     }
+
+    for (const FOrionCorridorSection& Section : Layout->CorridorSections)
+    {
+        const FTransform WorldTransform = Section.Transform * GetComponentTransform();
+        auto* Corridor = GetWorld()->SpawnActorDeferred<AOrionCorridorSectionActor>(
+            AOrionCorridorSectionActor::StaticClass(), WorldTransform, GetOwner(), nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Corridor)
+            continue;
+        Corridor->Section = Section;
+        Corridor->FinishSpawning(WorldTransform);
+        Corridor->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+        Corridors.Add(Section.SectionId, Corridor);
+    }
+    RefreshCorridorAlerts();
 
     if (!Layout->CrewBulkheadDoors.IsEmpty())
     {
@@ -413,6 +434,7 @@ void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)
         return;
 
     bAlert = bActive;
+    RefreshCorridorAlerts();
     for (UInstancedStaticMeshComponent* Lens : AlertLenses)
         Lens->SetMaterial(0, bActive ? RedLens : WhiteLens);
     for (UPointLightComponent* Light : AlertLights)
@@ -421,6 +443,35 @@ void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)
     if (!ChaseRows.IsEmpty())
         GetWorld()->GetTimerManager().SetTimer(ChaseTimer, this, &UOrionLaunchBayComponent::AdvanceChase,
             bActive ? .15f : .30f, true);
+}
+
+void UOrionLaunchBayComponent::SetCorridorAlert(EOrionCorridorAlert Alert)
+{
+    CorridorAlert = Alert;
+    CorridorOverrides.Reset();
+    RefreshCorridorAlerts();
+}
+
+bool UOrionLaunchBayComponent::SetCorridorSectionAlert(FName SectionId, EOrionCorridorAlert Alert)
+{
+    if (!Corridors.Contains(SectionId))
+        return false;
+    CorridorOverrides.Add(SectionId, Alert);
+    RefreshCorridorAlerts();
+    return true;
+}
+
+void UOrionLaunchBayComponent::RefreshCorridorAlerts()
+{
+    for (const auto& Entry : Corridors)
+    {
+        if (!IsValid(Entry.Value))
+            continue;
+
+        const EOrionCorridorAlert* Override = CorridorOverrides.Find(Entry.Key);
+        const EOrionCorridorAlert Selected = Override ? *Override : CorridorAlert;
+        Entry.Value->SetDeckGuideAlert(bAlert ? EOrionCorridorAlert::Red : Selected);
+    }
 }
 
 void UOrionLaunchBayComponent::AdvanceChase()
@@ -434,6 +485,10 @@ void UOrionLaunchBayComponent::AdvanceChase()
 
 void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    for (const auto& Entry : Corridors)
+        if (IsValid(Entry.Value))
+            Entry.Value->Destroy();
+    Corridors.Reset();
     GetWorld()->GetTimerManager().ClearTimer(ChaseTimer);
     for (AFlightDeckShield* Shield : LaunchShields)
         if (IsValid(Shield))

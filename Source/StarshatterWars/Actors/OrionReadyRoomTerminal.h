@@ -24,7 +24,14 @@ enum class EOrionReadyRoomScreen : uint8
     Region,
     Sorties,
     SectorOOB,
-    Footage
+    Footage,
+    BridgeRadar,
+    BridgeFlightOps,
+    BridgeSystems,
+    BridgeWeapons,
+    BridgeDamage,
+    BridgeSensors,
+    Wayfinding
 };
 
 UCLASS()
@@ -44,7 +51,11 @@ public:
     UPROPERTY(EditAnywhere, Category = "Terminal")
     EOrionReadyRoomScreen Screen = EOrionReadyRoomScreen::Loadout;
 
+    UPROPERTY(EditAnywhere, Category = "Terminal")
+    bool bDisplayOnly = false;
+
 protected:
+    virtual FText GetWayfindingMessage() const { return FText::GetEmpty(); }
     virtual void BeginPlay() override;
     void EndPlay(const EEndPlayReason::Type Reason) override;
 
@@ -82,6 +93,7 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UNavigationDlg> LiveMap;
 
+    TSharedPtr<class SOrionBridgeRadar> BridgeRadar;
     TSharedPtr<STextBlock> DisplayData;
     TSharedPtr<SWidget> Prompt;
     TSharedPtr<STextBlock> PromptText;
