@@ -41,12 +41,12 @@ AOrionIslandElevator::AOrionIslandElevator()
 
     LowerCall = CreateDefaultSubobject<UBoxComponent>(TEXT("LowerCall"));
     LowerCall->SetupAttachment(GetRootComponent());
-    LowerCall->SetRelativeLocation(FVector(260.0, 0.0, 110.0));
-    LowerCall->InitBoxExtent(FVector(60.0, 220.0, 115.0));
+    LowerCall->SetRelativeLocation(FVector(335.0, 0.0, 110.0));
+    LowerCall->InitBoxExtent(FVector(135.0, 220.0, 115.0));
 
     UpperCall = CreateDefaultSubobject<UBoxComponent>(TEXT("UpperCall"));
     UpperCall->SetupAttachment(GetRootComponent());
-    UpperCall->InitBoxExtent(FVector(60.0, 220.0, 115.0));
+    UpperCall->InitBoxExtent(FVector(135.0, 220.0, 115.0));
 
     LowerCallLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("LowerCallButton"));
     UpperCallLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("UpperCallButton"));
@@ -105,7 +105,7 @@ void AOrionIslandElevator::BeginPlay()
     Boarding->SetAbsolute(false, false, true);
     Boarding->SetWorldScale3D(FVector::OneVector);
     Boarding->SetRelativeLocation(FVector(0.0, 0.0, 120.0 / Platform->GetRelativeScale3D().Z));
-    UpperCall->SetRelativeLocation(FVector(260.0, 0.0, TravelCentimeters + 110.0));
+    UpperCall->SetRelativeLocation(FVector(335.0, 0.0, TravelCentimeters + 110.0));
     for (UTextRenderComponent* Label : { LowerCallLabel.Get(), UpperCallLabel.Get() })
     {
         const double Height = Label == UpperCallLabel ? TravelCentimeters + 158.0 : 158.0;
