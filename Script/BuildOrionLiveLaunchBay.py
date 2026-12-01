@@ -8,12 +8,15 @@ import sys
 import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from BuildOrionForwardWindowReview import fit, join_previous_decks
+from BuildOrionForwardWindowReview import cube as review_cube, fit, join_previous_decks
 
 BASE_LEVEL = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
 LEVEL = "/Game/ThirdPerson/Maps/OrionForwardWindowsReview"
 DEST = "/Game/Models/Orion/LaunchBay"
 NAME = "DA_OrionLaunchBay"
+deck_data = json.loads((Path(unreal.Paths.project_content_dir()) /
+                        "GameData/FlightDecks/Orion.json").read_text(encoding="utf-8"))
+assert [deck["number"] for deck in deck_data["interior_decks"]] == list(range(1, 15))
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -108,6 +111,57 @@ def update_corridor_conduits():
 
 
 update_corridor_conduits()
+
+
+def update_central_stair_route():
+    prefix = "Forward windows / access stair central "
+    for actor in actors.get_all_level_actors():
+        label = actor.get_actor_label()
+        if label.startswith(prefix) or label == "Ready room review / crew passage aft cap":
+            assert actors.destroy_actor(actor)
+    deck = assets.load_asset("/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezzanineSlate")
+    assert deck
+    landings = (-2.341747139, 18.30, 28.25)
+
+    def part(label, x0, x1, y0, y1, z0, z1):
+        review_cube("access stair central " + label, (x0+x1)/2, (y0+y1)/2, (z0+z1)/2,
+                    x1-x0, y1-y0, z1-z0, deck)
+
+    for level, (bottom, top, flights) in enumerate(zip(landings, landings[1:], (4, 2))):
+        rise = (top - bottom) / flights
+        steps = math.ceil(rise / .18)
+        for flight in range(flights):
+            start, direction, lane = (616., -1, -1.57) if flight % 2 == 0 else (607., 1, 1.57)
+            base = bottom + flight * rise
+            for index in range(steps):
+                a, b = sorted((start + direction * index * 9 / steps,
+                               start + direction * (index + 1) * 9 / steps))
+                part(f"{level} {flight} {index}", a, b, lane - 1.5, lane + 1.5, base,
+                     base + (index + 1) * rise / steps)
+            if flight + 1 < flights:
+                a, b = (605.37, 607.01) if direction < 0 else (615.99, 617.61)
+                height = base + rise
+                part(f"turn landing {level} flight-{flight}", a, b, -3.15, 3.15, height-.22, height)
+
+    for side in (-1, 1):
+        a, b = sorted((side * 3.14, side * 3.32))
+        part(f"side wall side-{side}", 605.18, 617.75, a, b, landings[0]-.27, 31.88)
+    part("central stair dividing wall", 607.02, 615.96, -.065, .065, landings[0]-.18, 31.71)
+    part("far bulkhead", 605.18, 605.39, -3.31, 3.31, landings[0]-.27, 31.88)
+    part("shaft ceiling", 605.18, 617.13, -3.31, 3.31, 31.65, 31.88)
+    part("shaft base", 605.18, 616.01, -3.31, 3.31, landings[0]-.28, landings[0]-.01)
+    for level, start, end in zip(range(3), landings, (*landings[1:], 31.87)):
+        part(f"portal header level-{level}", 617.57, 617.75, -3.31, 3.31, start+3.28, end-.01)
+        part(f"deck landing level-{level}", 615.98, 617.11, -3.15, 3.15, start-.24, start-.004)
+    bottom = landings[0]
+    part("crew connecting floor", 617.05, 636.02, -3.05, 3.05, bottom-.26, bottom-.006)
+    part("crew connecting ceiling", 617.05, 636.02, -3.26, 3.26, bottom+3.49, bottom+3.74)
+    for side in (-1, 1):
+        a, b = sorted((side * 3.0, side * 3.20))
+        part(f"crew connecting wall side-{side}", 617.02, 636.03, a, b, bottom-.02, bottom+3.58)
+
+
+update_central_stair_route()
 
 
 def update_window_stairs():
@@ -219,27 +273,51 @@ def fit_window_room_envelope():
         component.set_collision_profile_name("BlockAll")
         actor.set_actor_hidden_in_game(hidden)
 
-    def sign(label, message, x, y, z, yaw):
+    def sign(label, message, x, y, z, yaw, size=24.):
         actor = actors.spawn_actor_from_class(unreal.TextRenderActor,
             unreal.Vector(100 * x, 100 * y, 100 * z), unreal.Rotator(yaw=yaw))
         actor.set_actor_label(prefix + label)
         text = actor.get_component_by_class(unreal.TextRenderComponent)
         text.set_text(message)
-        text.set_world_size(24.)
+        text.set_world_size(size)
         text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
         text.set_text_render_color(unreal.Color(155, 220, 232, 255))
+
+    def deck_mark(label, number, x, y, floor, yaw):
+        # Surface lettering is flush-mounted so it reads like painted deck signage.
+        sign(label + " caption", "DECK", x, y, floor + 2.72, yaw, 39.)
+        sign(label + " number", str(number), x, y, floor + 2.18, yaw, 106.)
 
     furniture = "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/"
     table = assets.load_asset(furniture + "SM_Table_B")
     chair = assets.load_asset(furniture + "SM_Chair_Dinning")
-    assert table and chair
+    wall_mesh = assets.load_asset("/Game/OrionMarsOperations/Meshes/InnerOfficeWalls/SM_InterWall_Side_Full_Solid")
+    roof_mesh = assets.load_asset("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/Fenris_Corridor_C_Ceiling_A_250x300cm_03_Lights_001")
+    assert table and chair and wall_mesh and roof_mesh
 
+    def tiles(label, mesh, start, end, offset, z, width, height, along_y=False):
+        count = max(1, math.ceil((end - start) / 4.0))
+        length = (end - start) / count
+        for index in range(count):
+            center = start + (index + .5) * length
+            if along_y:
+                actor = fit(label, mesh, (offset, center, z), (length, width, height))
+                p = actor.get_actor_location()
+                dx, dy = p.x - 100 * offset, p.y - 100 * center
+                actor.set_actor_location(unreal.Vector(100 * offset - dy, 100 * center + dx, p.z), False, False)
+                actor.set_actor_rotation(unreal.Rotator(yaw=90), False)
+            else:
+                actor = fit(label, mesh, (center, offset, z), (length, width, height))
+            actor.set_actor_label(f"{prefix}{label} {index + 1}")
+
+    window_decks = (deck_data["interior_decks"][8], deck_data["interior_decks"][7])
     for side in (-1, 1):
         def side_panel(label, x0, x1, y0, y1, z0, z1):
             box(f"{side} {label}", ((x0 + x1) / 2, side * (y0 + y1) / 2, (z0 + z1) / 2),
                 (x1 - x0, y1 - y0, z1 - z0), deck)
 
-        for row, floor in enumerate((18.30, 28.25)):
+        for row, window_deck in enumerate(window_decks):
+            floor = window_deck["floor_z_cm"] / 100
             row_panes = sorted((pane for pane in panes if pane["side"] == side and pane["row"] == row),
                                key=lambda pane: pane["x"])
             assert len(row_panes) == 22
@@ -295,13 +373,14 @@ def fit_window_room_envelope():
                        floor + 3.46, floor + 3.64)
 
             room_start = 468.12 if row else 464.
-            side_panel(f"inboard rooms floor {row}", room_start, 624.03, 163.90, 174.52,
+            room_end = 617.0
+            side_panel(f"inboard rooms floor {row}", room_start, room_end, 163.90, 174.52,
                        floor - .26, floor - .008)
-            side_panel(f"inboard rooms ceiling {row}", room_start, 624.03, 163.90, 174.56,
+            side_panel(f"inboard rooms ceiling {row}", room_start, room_end, 163.90, 174.56,
                        floor + 3.46, floor + 3.64)
-            side_panel(f"inboard rooms back wall {row}", room_start, 624.03, 163.90, 164.10,
+            side_panel(f"inboard rooms back wall {row}", room_start, room_end, 163.90, 164.10,
                        floor - .03, floor + 3.54)
-            for x in (room_start + .09, 520., 568., 623.94):
+            for x in (room_start + .09, 520., 568., room_end - .09):
                 side_panel(f"inboard rooms dividing wall {row} {x}", x - .09, x + .09, 164.06, 174.51,
                            floor - .03, floor + 3.54)
 
@@ -309,6 +388,8 @@ def fit_window_room_envelope():
             for x, name in ((494., "CREW WORKROOM"), (544., "BRIEFING ROOM"), (596., "DUTY OFFICE")):
                 side_panel(f"inboard corridor wall {row} {x}", previous, x - 1.22, 174.39, 174.56,
                            floor - .03, floor + 3.54)
+                tiles(f"{side} {row} inboard corridor cladding {x}", wall_mesh, previous, x - 1.22,
+                      side * 174.59, floor + 1.67, .12, 3.32)
                 side_panel(f"inboard entrance header {row} {x}", x - 1.22, x + 1.22, 174.39, 174.56,
                            floor + 2.45, floor + 3.54)
                 previous = x + 1.22
@@ -327,8 +408,71 @@ def fit_window_room_envelope():
                 light.set_intensity(1100)
                 light.set_attenuation_radius(850)
                 light.set_cast_shadows(False)
-            side_panel(f"inboard end of corridor wall {row}", previous, 624.03, 174.39, 174.56,
+            side_panel(f"inboard end of corridor wall {row}", previous, room_end, 174.39, 174.56,
                        floor - .03, floor + 3.54)
+            tiles(f"{side} {row} inboard wall end cladding", wall_mesh, previous, room_end, side * 174.59,
+                  floor + 1.67, .12, 3.32)
+
+            # Port and starboard meet at the centerline with a door-sized opening into the central passage.
+            side_panel(f"transverse corridor floor {row}", 617., 624.03, -.02, 174.54, floor - .26, floor - .007)
+            side_panel(f"transverse corridor roof {row}", 616.91, 624.17, -.02, 174.57, floor + 3.46, floor + 3.66)
+            side_panel(f"transverse forward wall {row}", 616.89, 617.08, 3.15, 164.11, floor - .025, floor + 3.53)
+            side_panel(f"transverse aft wall {row}", 623.97, 624.15, 3., 174.64, floor - .025, floor + 3.53)
+            near, far = sorted((side * 3., side * 174.5))
+            into, end = sorted((0., side * 174.5))
+            forward, forward_end = sorted((side * 3.15, side * 174.5))
+            tiles(f"{side} {row} cross-corridor forward cladding", wall_mesh, forward, forward_end,
+                  617.14, floor + 1.66, .10, 3.3, along_y=True)
+            tiles(f"{side} {row} cross-corridor aft cladding", wall_mesh, near, far,
+                  623.91, floor + 1.66, .10, 3.3, along_y=True)
+            for ceiling_x in (618.76, 622.26):
+                tiles(f"{side} {row} cross-corridor Fenris ceiling {ceiling_x}", roof_mesh, into, end,
+                      ceiling_x, floor + 3.32, 3.5, .25, along_y=True)
+
+            side_panel(f"central corridor floor {row}", 623.99, 644., -.01, 3.03, floor - .26, floor - .007)
+            side_panel(f"central corridor roof {row}", 623.97, 644.14, -.01, 3.12, floor + 3.46, floor + 3.64)
+            side_panel(f"central corridor end wall {row}", 643.98, 644.14, -.01, 3.15, floor - .02, floor + 3.56)
+            side_panel(f"central rooms floor {row}", 628., 643.98, 2.99, 11.80, floor - .26, floor - .007)
+            side_panel(f"central rooms roof {row}", 627.91, 644., 3.01, 11.86, floor + 3.46, floor + 3.64)
+            side_panel(f"central rooms rear wall {row}", 627.91, 644.08, 11.68, 11.86, floor - .03, floor + 3.54)
+            for x in (628., 644.):
+                side_panel(f"central rooms dividing wall {row} {x}", x - .09, x + .09, 3., 11.83,
+                           floor - .03, floor + 3.54)
+            for start, end in ((624.10, 633.75), (636.25, 644.09)):
+                side_panel(f"central passage side wall {row} {start}", start, end, 2.94, 3.11,
+                           floor - .03, floor + 3.54)
+                tiles(f"{side} {row} central passage wall {start}", wall_mesh, start, end,
+                      side * 2.89, floor + 1.66, .10, 3.29)
+            side_panel(f"central room doorway header {row}", 633.75, 636.25, 2.94, 3.11,
+                       floor + 2.45, floor + 3.54)
+            tiles(f"{side} {row} central Fenris ceiling", roof_mesh, 624.1, 644., side * 1.5,
+                  floor + 3.32, 3., .25)
+            sign(f"{side} central destination sign {row}", "CENTRAL ROOMS", 619.8,
+                 side * 174.38, floor + 2.95, side * 90)
+            sign(f"{side} central room sign {row}", "CENTRAL BRIEFING" if side < 0 else "CENTRAL SERVICES",
+                 635., side * 2.78, floor + 2.96, -side * 90)
+            if side > 0:
+                sign(f"central crew route sign {row}", "CREW SERVICES · GALLEY · MEDBAY · PILOT BERTHS",
+                     617.14, 0., floor + 3.0, 0)
+            deck_mark(f"{side} cross-corridor deck marking {row}", window_deck["number"],
+                      624.0 - .145, side * 12., floor, 180)
+            deck_mark(f"{side} window deck marking {row}", window_deck["number"],
+                      615.5, side * 174.69, floor, side * 90)
+            for prop, mesh, x, y, z, size in (
+                ("table", table, 638., 8.8, .43, (1.5, .9, .86)),
+                ("chair", chair, 638., 7.6, .46, (.54, .54, .92)),
+            ):
+                furnishing = fit(prop, mesh, (x, side * y, floor + z), size, collides=True)
+                furnishing.set_actor_label(f"{prefix}{side} central room {row} {prop}")
+            for x, y in [(635., 7.8), *((620.5, y) for y in range(4, 175, 8))]:
+                light_actor = actors.spawn_actor_from_class(unreal.PointLight,
+                    unreal.Vector(x * 100, side * y * 100, (floor + 2.92) * 100))
+                light_actor.set_actor_label(f"{prefix}{side} {row} cross-corridor light {y}")
+                light = light_actor.get_component_by_class(unreal.PointLightComponent)
+                light.set_editor_property("intensity_units", unreal.LightUnits.LUMENS)
+                light.set_intensity(850)
+                light.set_attenuation_radius(670)
+                light.set_cast_shadows(False)
             route = "VIA OBSERVATION DECK · OPS MEZZANINE" if row == 0 else "STAIRS DOWN · OPS MEZZANINE / FLIGHT DECK"
             route = route + "  >" if (side < 0) == (row == 0) else "<  " + route
             for x in (476., 548., 614.):
@@ -360,8 +504,32 @@ def fit_window_room_envelope():
         side_panel("catwalk ceiling", 665.19, 701.61, 80.42, 85.58, 2.15, 2.35)
         sign(f"{side} observation return", "OPS MEZZANINE · CREW SERVICES · FLIGHT DECK",
              634.1, side * 190., 4.6, 180)
+        deck_mark(f"{side} observation deck marking", 10, 632.15, side * 191.7, 1.858252861, 0)
         sign(f"{side} catwalk return", "OPS MEZZANINE / FLIGHT DECK",
              696., side * 83., 1.35, 180)
+
+    mezz = -2.341747139
+    for side in (-1, 1):
+        tiles(f"{side} crew connector wall", wall_mesh, 617.13, 636., side * 2.95, mezz + 1.66, .10, 3.3)
+        tiles(f"{side} crew connector Fenris ceiling", roof_mesh, 617.13, 636., side * 1.5, mezz + 3.32, 3., .25)
+    sign("crew stairs entrance", "STAIRS · DECKS 8 / 9", 633., 0., mezz + 2.93, 0)
+    deck_mark("crew passage deck marking", 11, 627., 2.88, mezz, -90)
+    flight_floor = deck_data["interior_decks"][12]["floor_z_cm"] / 100
+    for side in (-1, 1):
+        deck_mark(f"{side} ready room deck marking", 13, 665.54, side * 70., flight_floor, 0)
+    for column, x in enumerate((629., 633.3)):
+        entries = deck_data["interior_decks"][column * 7:column * 7 + 7]
+        sign(f"crew directory column {column}", "\n".join(
+            f"DECK {entry['number']}" + (f"  {entry['name']}" if 'name' in entry else "") for entry in entries),
+            x, 2.88, mezz + 2.85, -90, 14.)
+    for actor in actors.get_all_level_actors():
+        if not isinstance(actor, unreal.TextRenderActor):
+            continue
+        label = actor.get_actor_label()
+        for old, new in (("DECK 1  CREW LOUNGE", "DECK 11 · CREW LOUNGE"),
+                         ("DECK 2  OBSERVATION", "DECK 10 · OBSERVATION")):
+            if label.startswith("Orion window decks / ") and label.endswith(old):
+                actor.get_component_by_class(unreal.TextRenderComponent).set_text(new)
 
     unreal.log("ORION_WINDOW_ENVELOPE fitted 88 sloped apertures and closed room, stair and catwalk ceiling seams")
 
@@ -408,7 +576,9 @@ for actor in scene:
     center, extent = actor.get_actor_bounds(False)
     row = {"name": label, "center": [value / 100 for value in (center.x, center.y, center.z)],
            "extent": [value / 100 for value in (extent.x, extent.y, extent.z)]}
-    if label.startswith("Forward windows / sealed envelope "):
+    component = actor.get_component_by_class(unreal.StaticMeshComponent)
+    mesh = component.get_editor_property("static_mesh")
+    if label.startswith("Forward windows / sealed envelope ") and mesh and mesh.get_name() == "Cube":
         row["corners"] = [[point.x / 100, point.y / 100, point.z / 100]
                           for x in (-50, 50) for y in (-50, 50) for z in (-50, 50)
                           for point in [unreal.MathLibrary.transform_location(actor.get_actor_transform(),

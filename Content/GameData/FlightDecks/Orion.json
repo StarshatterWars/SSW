@@ -5,5 +5,38 @@
     { "deck_index": 0, "slot_index": 1, "x": 69050, "y": 6366.682357, "z": -2038.174714 },
     { "deck_index": 1, "slot_index": 0, "x": 69050, "y": -3183.341179, "z": -2038.174714 },
     { "deck_index": 1, "slot_index": 1, "x": 69050, "y": -6366.682357, "z": -2038.174714 }
+  ],
+  "interior_deck_count": 14,
+  "interior_decks": [
+    {
+      "number": 1,
+      "name": "Bridge command gallery",
+      "status": "reserved",
+      "center_cm": [-70000, 0, 20450],
+      "clear_footprint_cm": [3500, 6400],
+      "clear_height_cm": 800,
+      "layout": "upper perimeter gallery reached by stairs from Deck 2"
+    },
+    {
+      "number": 2,
+      "name": "Bridge operations hall",
+      "status": "reserved",
+      "center_cm": [-70000, 0, 19700],
+      "clear_footprint_cm": [3500, 6400],
+      "clear_height_cm": 1500,
+      "layout": "double-height operations hall open to Deck 1 with perimeter stairs"
+    },
+    { "number": 3, "status": "reserved" },
+    { "number": 4, "status": "reserved" },
+    { "number": 5, "status": "reserved" },
+    { "number": 6, "status": "reserved" },
+    { "number": 7, "status": "reserved" },
+    { "number": 8, "name": "Upper window galleries", "floor_z_cm": 2825 },
+    { "number": 9, "name": "Lower window galleries", "floor_z_cm": 1830 },
+    { "number": 10, "name": "Observation rooms", "floor_z_cm": 185.8252861 },
+    { "number": 11, "name": "Operations mezzanine and Crew Services", "floor_z_cm": -234.1747139 },
+    { "number": 12, "status": "reserved" },
+    { "number": 13, "name": "Launch deck and fighter ready room", "floor_z_cm": -2034.1747139 },
+    { "number": 14, "status": "reserved" }
   ]
 }
