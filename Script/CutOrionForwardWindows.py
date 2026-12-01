@@ -145,6 +145,7 @@ def main():
 
     removed = []
     windows = []
+    weld_edges = []
     for side in (-1, 1):
         for row, (first, pitch, low, high) in enumerate(ROWS):
             frames = []
@@ -174,6 +175,7 @@ def main():
                     if cut_loop.vert != a:
                         a, b = b, a
                     sleeve = mesh.faces.new((a, b, inner[b], inner[a]))
+                    weld_edges.extend(((a, b), (inner[a], inner[b])))
                     sleeve.material_index = reveal_slot
                     axis = 0 if abs(a.co.x - b.co.x) > abs(a.co.z - b.co.z) else 2
                     for loop in sleeve.loops:
@@ -186,6 +188,9 @@ def main():
             weld_room_wall(mesh, side, row, frames, reveal_slot)
 
     bmesh.ops.delete(mesh, geom=removed, context="FACES")
+    for a, b in weld_edges:
+        edge = mesh.edges.get((a, b))
+        assert edge and edge.is_manifold and edge.is_contiguous, (a.co, b.co)
     mesh.normal_update()
     mesh.to_mesh(hull.data)
     mesh.free()
@@ -195,8 +200,12 @@ def main():
     for window in windows:
         side, x = window["side"], window["x"]
         z = (window["low"] + window["high"]) * .5
-        hit, *_ = tree.ray_cast(Vector((x, side * 800, z)), Vector((0, -side, 0)))
-        assert hit is None or side * hit.y < exterior_y(z) - REVEAL_DEPTH - .1, (window, hit)
+        for dx in (-.46, 0., .46):
+            for dz in (-.46, 0., .46):
+                test_x = x + dx * window["width"]
+                test_z = z + dz * (window["high"] - window["low"])
+                hit, *_ = tree.ray_cast(Vector((test_x, side * 800, test_z)), Vector((0, -side, 0)))
+                assert hit is None or side * hit.y < exterior_y(test_z) - REVEAL_DEPTH - .1, (window, hit)
         separator = x + ROWS[window["row"]][1] * .5
         skin, *_ = tree.ray_cast(Vector((separator, side * 800, z)), Vector((0, -side, 0)))
         assert skin and abs(side * skin.y - exterior_y(z)) < EPSILON, (window, skin)
