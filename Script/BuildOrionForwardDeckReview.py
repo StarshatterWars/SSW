@@ -1,5 +1,6 @@
 """Build the editable hull-wide deck reservations over the accommodations review."""
 from pathlib import Path
+import os
 import sys
 
 import unreal
@@ -9,7 +10,8 @@ sys.dont_write_bytecode = True
 from OrionForwardDeckLayout import ZONES
 
 BASE = '/Game/ThirdPerson/Maps/OrionAccommodationsReview'
-MAP = '/Game/ThirdPerson/Maps/OrionForwardDeckReview'
+MAP = '/Game/ThirdPerson/Maps/Orion' + (
+    'CentralCoreReview' if os.environ.get('SSW_UPDATE_ORION_CORE_RESERVATIONS') == '1' else 'ForwardDeckReview')
 FOLDER = 'Orion forward deck reservations'
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)

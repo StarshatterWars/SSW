@@ -46,12 +46,12 @@ for section, expected, depth in (('dorsal', 36, 2.85), ('forward', 88, 3.9), ('b
     for pane in panes:
         side = pane['side']
         center = (pane['low']+pane['high'])/2
-        rise = (pane['high']-pane['low'])*.29
+        rise = (pane['high']-pane['low'])*(.12 if section == 'dorsal' else .29)
         y = pane['interiorY'] + rise*pane['slopeYPerZ'] - side*depth
         # Position behind the actual sloped reveal, near the upper third.
         diffuser = unreal.Vector(pane['x']*100, y*100, (center+rise)*100)
         actor = spawn(unreal.StaticMeshActor, f'{section.title()} recessed window fixture', diffuser)
-        actor.set_actor_scale3d(unreal.Vector(pane['width']*.70, .28, .16))
+        actor.set_actor_scale3d(unreal.Vector(pane['width']*.70, .28, .76 if section == 'dorsal' else .16))
         mesh = actor.get_component_by_class(unreal.StaticMeshComponent)
         mesh.set_static_mesh(cube)
         mesh.set_material(0, fixture)
@@ -74,7 +74,7 @@ for (section, side, _), row in rows.items():
                                 unreal.Vector(point.x, point.y-side*80, point.z+20))
             light = light_actor.get_component_by_class(unreal.PointLightComponent)
             light.set_editor_property('intensity_units', unreal.LightUnits.LUMENS)
-            light.set_intensity(2500 if dorsal else 1800)
+            light.set_intensity(3200 if dorsal else 1800)
             light.set_attenuation_radius(1750 if dorsal else 1150)
             light.set_light_color(unreal.LinearColor(.91, .95, 1, 1))
             light.set_cast_shadows(False)
