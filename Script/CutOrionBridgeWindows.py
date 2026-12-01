@@ -1,0 +1,116 @@
+"""Cut and weld the bridge glazing strip into the same Orion hull mesh."""
+import bmesh
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import delaunay_2d_cdt
+
+
+def cut_bridge_windows(mesh, material, uv):
+    rows = ((2, 200.3, 202.65), (1, 205.2, 207.1))
+    centers = (-713.5, -704.5, -695.5, -686.5)
+    width, depth = 6.6, .32
+    bounds = (-717.1, -682.9, 200.1, 207.25)
+    source = BVHTree.FromBMesh(mesh)
+    windows = []
+    for side in (-1, 1):
+        def sample(x, z):
+            hit, *_ = source.ray_cast(Vector((x, side * 500, z)), Vector((0, -side, 0)))
+            assert hit is not None, (side, x, z)
+            return abs(hit.y)
+
+        base = sample(-700., 202.)
+        slope = (sample(-700., 207.) - base) / 5
+
+        def skin(z):
+            return base + slope * (z - 202.)
+
+        for x in bounds[:2]:
+            for z in bounds[2:]:
+                assert abs(sample(x, z) - skin(z)) < .045, (side, x, z)
+
+        def in_bridge_skin(face):
+            vertices = [v.co for v in face.verts]
+            return (max(v.x for v in vertices) >= bounds[0] and min(v.x for v in vertices) <= bounds[1]
+                    and max(v.z for v in vertices) >= bounds[2] and min(v.z for v in vertices) <= bounds[3]
+                    and all(abs(side * v.y - skin(v.z)) < .06 for v in vertices))
+
+        for axis, values in ((0, [x + offset for x in centers for offset in (-width / 2, width / 2)]),
+                             (2, [z for _, low, high in rows for z in (low, high)])):
+            normal = Vector(tuple(float(i == axis) for i in range(3)))
+            for value in values:
+                faces = [f for f in mesh.faces if in_bridge_skin(f)
+                         and min(v.co[axis] for v in f.verts) < value < max(v.co[axis] for v in f.verts)]
+                geometry = set(faces)
+                for face in faces:
+                    geometry.update(face.verts)
+                    geometry.update(face.edges)
+                bmesh.ops.bisect_plane(mesh, geom=list(geometry), dist=1e-5, plane_co=normal * value, plane_no=normal)
+
+        clipped, frames, welds = [], [], []
+        for deck, low, high in rows:
+            for x in centers:
+                aperture = {f for f in mesh.faces if in_bridge_skin(f)
+                            and abs(f.calc_center_median().x - x) < width / 2
+                            and low < f.calc_center_median().z < high}
+                assert aperture, (side, deck, x)
+                perimeter = {e for f in aperture for e in f.edges if any(n not in aperture for n in e.link_faces)}
+                vertices = {v for edge in perimeter for v in edge.verts}
+                assert all(sum(v in e.verts for e in perimeter) == 2 for v in vertices)
+                inner = {v: mesh.verts.new((v.co.x, side * (skin(v.co.z)-depth), v.co.z)) for v in vertices}
+                for edge in perimeter:
+                    outer = next(loop for f in edge.link_faces if f in aperture for loop in f.loops if loop.edge == edge)
+                    a, b = outer.vert, outer.link_loop_next.vert
+                    face = mesh.faces.new((a, b, inner[b], inner[a]))
+                    face.material_index = material
+                    axis = 0 if abs(a.co.x-b.co.x) > abs(a.co.z-b.co.z) else 2
+                    for loop in face.loops:
+                        loop[uv].uv = (loop.vert.co[axis]*.5, loop.vert.co.y*.5)
+                    frames.append((inner[a], inner[b]))
+                    welds.extend(((a, b), (inner[a], inner[b])))
+                clipped.extend(aperture)
+                windows.append(dict(side=side, deck=deck, x=x, low=low, high=high, width=width,
+                                    interiorY=side*(skin((low+high)/2)-depth), slopeYPerZ=side*slope))
+
+        x0, x1, z0, z1 = bounds
+        coordinates = [Vector(p) for p in ((x0,z0), (x1,z0), (x1,z1), (x0,z1))]
+        original = [mesh.verts.new((p.x, side*(skin(p.y)-depth), p.y)) for p in coordinates]
+        index = {v: i for i, v in enumerate(original)}
+        constraints = [(0,1), (1,2), (2,3), (3,0)]
+        for a, b in frames:
+            for v in (a, b):
+                if v not in index:
+                    index[v] = len(original)
+                    original.append(v)
+                    coordinates.append(Vector((v.co.x, v.co.z)))
+            constraints.append((index[a], index[b]))
+        points, _, triangles, origins, _, _ = delaunay_2d_cdt(coordinates, constraints, [], 0, .00003)
+        liner = [original[ids[0]] if ids else mesh.verts.new((p.x, side*(skin(p.y)-depth), p.y))
+                 for p, ids in zip(points, origins)]
+        for triangle in triangles:
+            x, z = (sum(points[i][axis] for i in triangle)/3 for axis in (0, 1))
+            if any(low < z < high for _, low, high in rows) and any(abs(x-c) < width/2 for c in centers):
+                continue
+            face = mesh.faces.new([liner[i] for i in triangle])
+            face.material_index = material
+            face.normal_update()
+            if face.normal.y * side > 0:
+                face.normal_flip()
+            for loop in face.loops:
+                loop[uv].uv = (loop.vert.co.x*.5, loop.vert.co.z*.5)
+        bmesh.ops.delete(mesh, geom=clipped, context='FACES')
+        for a, b in welds:
+            edge = mesh.edges.get((a, b))
+            assert edge and edge.is_manifold and edge.is_contiguous, (a.co, b.co)
+
+    target = BVHTree.FromBMesh(mesh)
+    for pane in windows:
+        side = pane['side']
+        z0 = (pane['low'] + pane['high'])/2
+        for dx in (-.46, 0., .46):
+            for dz in (-.46, 0., .46):
+                z = z0 + dz*(pane['high']-pane['low'])
+                x = pane['x'] + dx*width
+                hit, *_ = target.ray_cast(Vector((x, side*500, z)), Vector((0,-side,0)))
+                y = pane['interiorY'] + pane['slopeYPerZ']*(z-z0)
+                assert hit is None or side * (hit.y-y) < -.08, (pane, x, z, hit)
+    return windows

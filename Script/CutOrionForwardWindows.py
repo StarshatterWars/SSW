@@ -1,6 +1,7 @@
 """Cut Orion's two painted forward window rows in the 2.23 km hull."""
 import json
 from pathlib import Path
+import sys
 
 import bmesh
 import bpy
@@ -9,6 +10,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from CutOrionBridgeWindows import cut_bridge_windows
 SOURCE = ROOT / "Saved/Phase6/OrionLaunchBayComponents/OrionHullWithoutLaunchInterior.fbx"
 OUTPUT = ROOT / "ArtSource/Assets/Orion/Windows"
 # In the launch-review coordinate system, measured from the emissive atlas.
@@ -191,6 +194,7 @@ def main():
     for a, b in weld_edges:
         edge = mesh.edges.get((a, b))
         assert edge and edge.is_manifold and edge.is_contiguous, (a.co, b.co)
+    bridge_windows = cut_bridge_windows(mesh, reveal_slot, uv_layer)
     mesh.normal_update()
     mesh.to_mesh(hull.data)
     mesh.free()
@@ -219,6 +223,8 @@ def main():
                              mesh_smooth_type="FACE")
     bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT / (hull.name + ".blend")))
     (OUTPUT / "forward_windows.json").write_text(json.dumps(windows, indent=2) + "\n")
+    (OUTPUT / "bridge_windows.json").write_text(json.dumps(bridge_windows, indent=2) + "\n")
+    print(f"ORION_BRIDGE_WINDOWS {len(bridge_windows)} clear apertures welded on Decks 1 and 2")
     print(f"ORION_FORWARD_WINDOWS {len(windows)} clear apertures with welded interior walls and divider returns")
 
 

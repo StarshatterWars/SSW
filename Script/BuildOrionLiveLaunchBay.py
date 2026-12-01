@@ -283,6 +283,16 @@ def fit_window_room_envelope():
         text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
         text.set_text_render_color(unreal.Color(155, 220, 232, 255))
 
+    bridge_panes = json.loads((source / "bridge_windows.json").read_text())
+    assert len(bridge_panes) == 16
+    for pane in bridge_panes:
+        angle = math.atan(pane["slopeYPerZ"])
+        height = pane["high"] - pane["low"]
+        box(f"bridge deck {pane['deck']} glazing {pane['side']} {pane['x']}",
+            (pane["x"], pane["interiorY"], (pane["low"] + pane["high"]) / 2),
+            (pane["width"] + .024, .045, (height + .024) / math.cos(angle)), glass,
+            unreal.Rotator(roll=math.degrees(angle)))
+
     def deck_mark(label, number, x, y, floor, yaw):
         # Surface lettering is flush-mounted so it reads like painted deck signage.
         sign(label + " caption", "DECK", x, y, floor + 2.72, yaw, 39.)
