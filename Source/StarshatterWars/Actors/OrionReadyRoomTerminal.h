@@ -88,6 +88,9 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UStaticMeshComponent> MonitorHousing;
 
+    UPROPERTY()
+    TObjectPtr<UBoxComponent> HousingCollision;
+
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UTextRenderComponent> FrameTitle;
 

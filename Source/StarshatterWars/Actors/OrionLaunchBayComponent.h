@@ -4,6 +4,7 @@
 #include "Components/SceneComponent.h"
 #include "Engine/DataAsset.h"
 #include "OrionCorridorSectionActor.h"
+#include "OrionCabinetDoorActor.h"
 #include "OrionIslandElevator.h"
 #include "OrionReadyRoomTerminal.h"
 #include "OrionLaunchBayComponent.generated.h"
@@ -139,6 +140,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FTransform> CrewBulkheadDoors;
 
+    UPROPERTY(EditAnywhere, Category = "Personnel")
+    TArray<FOrionCabinetDoorPlacement> CabinetDoors;
+
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     TArray<FOrionInteriorSign> InteriorSigns;
 
@@ -239,6 +243,9 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<APersonnelSlidingDoor>> CrewDoors;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AOrionCabinetDoorActor>> InstalledCabinetDoors;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionIslandElevator>> InstalledLifts;

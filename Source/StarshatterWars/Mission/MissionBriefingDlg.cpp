@@ -4023,15 +4023,7 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     if (!Character)
         return false;
 
-    auto* Boom = Character->GetCameraBoom();
-    Boom->TargetArmLength = 260.f;
-    Boom->ProbeChannel = ECC_GameTraceChannel1;
-    Boom->SocketOffset.Y = 0.0;
-    Boom->ProbeSize = 10.f;
-    Boom->bEnableCameraLag = true;
-    Boom->CameraLagSpeed = 20.f;
-    Boom->CameraLagMaxDistance = 30.f;
-    Boom->bUseCameraLagSubstepping = true;
+    Character->ConfigureOrionWalkCamera();
 
     PreviousReadyingPawn = PC.GetPawn();
     OrionReadyingPawn = Character;

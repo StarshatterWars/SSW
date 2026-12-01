@@ -66,6 +66,7 @@ def export_layout(player_start, include_review_signs=False):
     interior_signs = []
     floor_count = 0
     terminal_placements = []
+    cabinet_doors = []
     corridor_sections = []
     fighter_lifts = []
     fighter_platforms = []
@@ -113,6 +114,16 @@ def export_layout(player_start, include_review_signs=False):
         label = actor.get_actor_label()
         if label == "Orion review starfield" or str(actor.get_folder_path()).startswith(
                 "Orion forward deck reservations"):
+            continue
+        if isinstance(actor, unreal.OrionCabinetDoorActor):
+            leaf = actor.get_editor_property('leaf')
+            mesh = leaf.get_editor_property('static_mesh')
+            if mesh:
+                extent = actor.get_editor_property('closed_collision_extent')
+                cabinet_doors.append((actor.get_actor_transform(),
+                    unreal.MathLibrary.make_relative_transform(leaf.get_world_transform(),actor.get_actor_transform()),
+                    mesh.get_path_name(),actor.get_editor_property('swing_degrees'),
+                    unreal.Vector(extent.x,extent.y,extent.z)))
             continue
         if isinstance(actor, unreal.OrionCorridorSectionActor):
             authored = actor.get_editor_property('section')
@@ -285,6 +296,16 @@ def export_layout(player_start, include_review_signs=False):
     layout.set_editor_property("personnel_lifts", personnel_lifts)
     assert len(crew_doors) == 20 + visible_doors, (len(crew_doors), visible_doors)
     unreal.log(f"ORION_PERSONNEL_DOORS_BAKED count={len(crew_doors)} authored={visible_doors}")
+    cabinets = []
+    for hinge,leaf,mesh_path,swing,collision in cabinet_doors:
+        placement = unreal.OrionCabinetDoorPlacement()
+        placement.set_editor_property('hinge',hinge)
+        placement.set_editor_property('leaf',leaf)
+        placement.set_editor_property('mesh',assets.load_asset(mesh_path))
+        placement.set_editor_property('swing_degrees',swing)
+        placement.set_editor_property('closed_collision_extent',collision)
+        cabinets.append(placement)
+    layout.set_editor_property("cabinet_doors", cabinets)
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)
     assert len(interior_signs) >= 3
     layout.set_editor_property("interior_signs", interior_signs)

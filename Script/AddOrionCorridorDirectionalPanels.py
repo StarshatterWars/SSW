@@ -18,6 +18,19 @@ import re
 assigned = {}
 used_ids = set()
 existing = []
+mount_height = 218.
+panel_scale = unreal.Vector(.40,.40,.40)
+walls = []
+for actor in scene:
+    if not isinstance(actor,unreal.StaticMeshActor):
+        continue
+    label = actor.get_actor_label().lower()
+    if not re.search(r'wall|bulkhead|partition|cladding|enclosure',label) or re.search(
+            r'glass|window|door|ceiling|floor|collider|hidden',label):
+        continue
+    center,extent = actor.get_actor_bounds(False)
+    if extent.z >= 40 and min(extent.x,extent.y) <= 45:
+        walls.append((center,extent))
 junctions = sorted((panel for panel in scene if isinstance(panel, unreal.DirectionalPanelActor)),
                    key=lambda panel: panel.get_actor_label())
 
@@ -41,7 +54,12 @@ for actor in junctions:
     if str(actor.get_folder_path()) == FOLDER:
         assert actors.destroy_actor(actor)
         continue
-    existing.append(actor.get_actor_location())
+    point = actor.get_actor_location()
+    elevation,_ = min(DECKS,key=lambda entry: abs(point.z-243.-entry[0]))
+    point.z = elevation + mount_height
+    actor.set_actor_location(point,False,True)
+    actor.set_actor_scale3d(panel_scale)
+    existing.append(point)
     label = actor.get_actor_label()
     match = re.match(r'DECK (\d{1,2})',label)
     assert match,label
@@ -63,17 +81,24 @@ for corridor in sections:
     side = 'STARBOARD' if center.y > 800 else 'PORT' if center.y < -800 else 'CENTRAL'
     location = f'DECK {deck} / {side}' if abs(elevation-center.z) < 200 else f'ORION / {side} PASSAGE'
 
-    # Prefer the positive wall. Swap walls or move along the run to keep a
-    # readable gap between panels at shared walls, deck crossings, and junctions.
-    placed_panel = False
-    for longitudinal, wall in ((0,1),(0,-1),(-.35,1),(.35,1),(-.35,-1),(.35,-1),(-.65,1),(.65,-1)):
+    # Prefer a continuous backing wall and keep the same mounting height.
+    candidates = []
+    for longitudinal,wall in ((-.30,1),(.30,1),(0,1),(-.30,-1),(.30,-1),(0,-1),(-.65,1),(.65,-1)):
         point = frame.transform_location(unreal.Vector(
-            half_length*longitudinal, (half_width-22)*wall, 250))
-        if any((point.x-other.x)**2+(point.y-other.y)**2 < 154**2
+            half_length*longitudinal, (half_width-20)*wall, mount_height))
+        if any((point.x-other.x)**2+(point.y-other.y)**2 < 175**2
                and abs(point.z-other.z)<75 for other in existing+placed):
             continue
-        placed_panel = True
-        break
+        backing = frame.transform_location(unreal.Vector(
+            half_length*longitudinal, (half_width+4)*wall,mount_height))
+        has_wall = any(abs(backing.z-c.z)+32 < e.z
+                       and abs(backing.x-c.x)+(55 if abs(yaw)<45 else -35)<e.x
+                       and abs(backing.y-c.y)+(-35 if abs(yaw)<45 else 55)<e.y
+                       for c,e in walls)
+        candidates.append((has_wall,point,wall))
+    placed_panel = bool(candidates)
+    if placed_panel:
+        _,point,wall = next((c for c in candidates if c[0]),candidates[0])
     assert placed_panel, identifier
 
     # The panel faces the corridor. The directions are from the viewer's side
@@ -87,7 +112,7 @@ for corridor in sections:
     assert panel, identifier
     panel.set_actor_label(f'{location} / {identifier}')
     panel.set_folder_path(unreal.Name(FOLDER))
-    panel.set_actor_scale3d(unreal.Vector(.42,.42,.42))
+    panel.set_actor_scale3d(panel_scale)
     address = assigned.get(identifier) or next_id(int(deck.rstrip('ABC')))
     panel.set_editor_property('panel_id',unreal.Name(address))
     panel.set_editor_property('wayfinding_pages',[unreal.Text(location),unreal.Text(directions)])

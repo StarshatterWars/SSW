@@ -8,7 +8,9 @@ class UBoxComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
 
-UCLASS()
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOrionDoorEvent, bool, bOpen);
+
+UCLASS(Blueprintable)
 class STARSHATTERWARS_API APersonnelSlidingDoor : public AActor
 {
     GENERATED_BODY()
@@ -17,6 +19,12 @@ public:
     APersonnelSlidingDoor();
     void FitLeaf(UStaticMesh* Mesh);
     virtual void Tick(float DeltaSeconds) override;
+
+    UPROPERTY(BlueprintAssignable, Category = "Orion|Door")
+    FOrionDoorEvent OnDoorMoving;
+
+    UPROPERTY(BlueprintAssignable, Category = "Orion|Door")
+    FOrionDoorEvent OnDoorFinished;
 
 protected:
     virtual void BeginPlay() override;

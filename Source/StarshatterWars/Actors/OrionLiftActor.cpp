@@ -19,10 +19,17 @@ void AOrionLiftActor::BeginPlay()
         Gate->SetCollisionResponseToAllChannels(ECR_Block);
         Gate->RegisterComponent();
         IntermediateGates.Add(Gate);
-        AddLabel(GetRootComponent(), FVector(207, 155, Stops[Index].Height + 155),
-                 FRotator::ZeroRotator, INVTEXT("[E] CALL"), 10.f);
+
     }
+    for (const FOrionLiftStop& Stop : Stops)
+        BoardingSigns.Add(AddLabel(GetRootComponent(), FVector(215, 0, Stop.Height + 286),
+                                  FRotator::ZeroRotator, FText::GetEmpty(), 14.f));
     Super::BeginPlay();
+    if (!Stops.IsEmpty())
+    {
+        LowerCallLabel->SetVisibility(false);
+        UpperCallLabel->SetVisibility(false);
+    }
 
     for (int32 Index = 0; Index < Stops.Num(); ++Index)
     {
@@ -35,7 +42,7 @@ void AOrionLiftActor::BeginPlay()
                  FRotator::ZeroRotator, INVTEXT("AIM AT DECK + E"), 12.f);
 }
 
-void AOrionLiftActor::AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
+UTextRenderComponent* AOrionLiftActor::AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
                              const FText& Caption, float Size)
 {
     auto* Label = NewObject<UTextRenderComponent>(this);
@@ -51,6 +58,7 @@ void AOrionLiftActor::AddLabel(USceneComponent* Parent, FVector Position, FRotat
     Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Label->SetCastShadow(false);
     Label->RegisterComponent();
+    return Label;
 }
 
 FVector AOrionLiftActor::GetButtonPosition(int32 Index) const
@@ -78,7 +86,7 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
         if (Direction.X < -KINDA_SMALL_NUMBER && Origin.X > -186)
         {
             const FVector Target = Origin + Direction * ((-186 - Origin.X) / Direction.X);
-            double BestDistance = 18.0;
+            double BestDistance = 24.0;
             for (int32 Index = 0; Index < Stops.Num(); ++Index)
             {
                 const double Distance = FVector::Distance(Target, GetButtonPosition(Index));
@@ -93,7 +101,7 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
     else
     {
         const FVector Local = GetActorTransform().InverseTransformPosition(Character.GetActorLocation());
-        if (Local.X >= 200 && Local.X <= 325 && FMath::Abs(Local.Y) <= 170)
+        if (Local.X >= 200 && Local.X <= 470 && FMath::Abs(Local.Y) <= 170)
         {
             RequestedIndex = Stops.IndexOfByPredicate([&Local](const FOrionLiftStop& Stop)
             {
@@ -137,4 +145,11 @@ void AOrionLiftActor::UpdateLandingGates()
     for (int32 Index = 0; Index < IntermediateGates.Num(); ++Index)
         UpdateGate(*IntermediateGates[Index], Index + 1);
     UpdateGate(*UpperGate, Stops.Num() - 1);
+    for (int32 Index = 0; Index < BoardingSigns.Num(); ++Index)
+    {
+        const bool bHere = !IsTraveling() && FMath::IsNearlyEqual(
+            Platform->GetRelativeLocation().Z, Stops[Index].Height, .01);
+        BoardingSigns[Index]->SetText(bHere ? INVTEXT("LIFT HERE  /  STEP INSIDE")
+            : IsTraveling() ? INVTEXT("LIFT IN TRANSIT") : INVTEXT("[ E ]  CALL LIFT"));
+    }
 }

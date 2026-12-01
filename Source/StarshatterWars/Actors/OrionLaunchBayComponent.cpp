@@ -307,6 +307,20 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             }
     }
 
+    for (const FOrionCabinetDoorPlacement& Placement : Layout->CabinetDoors)
+    {
+        const FTransform WorldTransform = Placement.Hinge * GetComponentTransform();
+        auto* Door = GetWorld()->SpawnActorDeferred<AOrionCabinetDoorActor>(
+            AOrionCabinetDoorActor::StaticClass(), WorldTransform, GetOwner(), nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Door)
+            continue;
+        Door->Configure(Placement);
+        Door->FinishSpawning(WorldTransform);
+        Door->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+        InstalledCabinetDoors.Add(Door);
+    }
+
     if (!Terminals.IsEmpty())
         GetWorld()->GetTimerManager().SetTimer(TerminalTimer, this, &UOrionLaunchBayComponent::RefreshTerminalDisplays, 1.f, true);
 
@@ -500,6 +514,9 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     for (AOrionReadyRoomTerminal* Terminal : Terminals)
         if (IsValid(Terminal))
             Terminal->Destroy();
+    for (AOrionCabinetDoorActor* Door : InstalledCabinetDoors)
+        if (IsValid(Door))
+            Door->Destroy();
     for (APersonnelSlidingDoor* Door : CrewDoors)
         if (IsValid(Door)) Door->Destroy();
     for (AOrionIslandElevator* Lift : InstalledLifts)

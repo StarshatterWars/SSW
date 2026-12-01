@@ -5,6 +5,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "MissionBriefingDlg.h"
 #include "OrionIslandElevator.h"
+#include "OrionCabinetDoorActor.h"
 #include "OrionShipActor.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Ship.h"
@@ -66,6 +67,19 @@ AStarshatterWarsCharacter::AStarshatterWarsCharacter()
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
+}
+
+void AStarshatterWarsCharacter::ConfigureOrionWalkCamera()
+{
+    CameraBoom->TargetArmLength = 235.f;
+    CameraBoom->ProbeChannel = ECC_GameTraceChannel1;
+    CameraBoom->TargetOffset.Z = 62.0;
+    CameraBoom->SocketOffset = FVector(0, 0, 8);
+    CameraBoom->ProbeSize = 7.f;
+    CameraBoom->bEnableCameraLag = true;
+    CameraBoom->CameraLagSpeed = 20.f;
+    CameraBoom->CameraLagMaxDistance = 18.f;
+    CameraBoom->bUseCameraLagSubstepping = true;
 }
 
 void AStarshatterWarsCharacter::BeginPlay()
@@ -189,6 +203,23 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
     for (TActorIterator<AOrionIslandElevator> It(GetWorld()); It; ++It)
         if (It->CallFromLanding(*this))
             return;
+
+    AOrionCabinetDoorActor* NearbyDoor = nullptr;
+    double ClosestDoor = TNumericLimits<double>::Max();
+    for (TActorIterator<AOrionCabinetDoorActor> It(GetWorld()); It; ++It)
+    {
+        const double Distance = FVector::DistSquared2D(GetActorLocation(), It->GetActorLocation());
+        if (Distance < ClosestDoor && It->CanInteract(*this))
+        {
+            NearbyDoor = *It;
+            ClosestDoor = Distance;
+        }
+    }
+    if (NearbyDoor)
+    {
+        NearbyDoor->ToggleDoor();
+        return;
+    }
 
     if (Sim* Simulation = Sim::GetSim())
         if (Ship* Fighter = Simulation->GetPlayerShip())

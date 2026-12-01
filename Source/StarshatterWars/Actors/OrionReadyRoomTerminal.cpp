@@ -142,7 +142,7 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     MonitorHousing->SetRelativeLocation(FVector(42.0, 0, -19.75));
     MonitorHousing->SetRelativeScale3D(FVector(5.35, 1.0, 5.35));
 
-    auto* HousingCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("HousingCollision"));
+    HousingCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("HousingCollision"));
     HousingCollision->SetupAttachment(GetRootComponent());
     HousingCollision->SetRelativeLocation(FVector(41, 0, 0));
     HousingCollision->InitBoxExtent(FVector(3, 162, 91));
@@ -212,6 +212,8 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget
 void AOrionReadyRoomTerminal::BeginPlay()
 {
     Super::BeginPlay();
+    if (Screen == EOrionReadyRoomScreen::Wayfinding)
+        HousingCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if (bDisplayOnly || Screen == EOrionReadyRoomScreen::Footage)
         InteractionZone->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if (Screen == EOrionReadyRoomScreen::Footage)

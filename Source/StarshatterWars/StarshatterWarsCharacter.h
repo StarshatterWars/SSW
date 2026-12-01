@@ -51,6 +51,8 @@ public:
 	AStarshatterWarsCharacter();
 	void RemoveGroundInputMapping();
 	void UseReadyRoomTerminal();
+    UFUNCTION(BlueprintCallable, Category = "Orion|Camera")
+    void ConfigureOrionWalkCamera();
 	void ExitWalkthrough();
 	
 

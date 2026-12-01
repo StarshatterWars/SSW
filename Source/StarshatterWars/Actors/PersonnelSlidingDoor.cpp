@@ -71,8 +71,16 @@ void APersonnelSlidingDoor::UpdateTarget()
 {
     TArray<AActor*> Pawns;
     Approach->GetOverlappingActors(Pawns, APawn::StaticClass());
-    TargetPosition = ClosedPosition + FVector(Pawns.IsEmpty() ? 0.0 : 205.0, 0.0, 0.0);
-    SetActorTickEnabled(!LeafCollision->GetRelativeLocation().Equals(TargetPosition, 0.1));
+    const bool bOpen = !Pawns.IsEmpty();
+    const FVector NewTarget = ClosedPosition + FVector(bOpen ? 205.0 : 0.0, 0.0, 0.0);
+    if (IsActorTickEnabled() && NewTarget.Equals(TargetPosition, 0.1))
+        return;
+
+    TargetPosition = NewTarget;
+    const bool bMoves = !LeafCollision->GetRelativeLocation().Equals(TargetPosition, 0.1);
+    SetActorTickEnabled(bMoves);
+    if (bMoves)
+        OnDoorMoving.Broadcast(bOpen);
 }
 
 void APersonnelSlidingDoor::Tick(float DeltaSeconds)
@@ -82,5 +90,8 @@ void APersonnelSlidingDoor::Tick(float DeltaSeconds)
         LeafCollision->GetRelativeLocation(), TargetPosition, DeltaSeconds, 580.0);
     LeafCollision->SetRelativeLocation(Position);
     if (Position.Equals(TargetPosition, 0.1))
+    {
         SetActorTickEnabled(false);
+        OnDoorFinished.Broadcast(!TargetPosition.Equals(ClosedPosition, .1));
+    }
 }

@@ -22,11 +22,14 @@ protected:
 
 private:
     FVector GetButtonPosition(int32 Index) const;
-    void AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
+    UTextRenderComponent* AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
                   const FText& Caption, float Size);
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMeshComponent>> IntermediateGates;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UTextRenderComponent>> BoardingSigns;
 
     int32 DestinationIndex = 0;
 };
