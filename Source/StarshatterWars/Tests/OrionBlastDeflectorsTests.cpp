@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "../Actors/OrionLiftActor.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Components/StaticMeshComponent.h"
@@ -170,6 +171,56 @@ bool FOrionPilotLiftTest::RunTest(const FString&)
     for (int32 Step = 0; Step < 100; ++Step)
         Lift->Tick(.1f);
     TestTrue(TEXT("The platform returns to the flight deck"), FMath::IsNearlyZero(Platform->GetRelativeLocation().Z));
+    return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionBridgeLiftStopsTest, "Starshatter.Presentation.Orion.BridgeLiftStops",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
+    FScopedSSWTestWorldContext Context(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); };
+
+    auto* Orion = World->SpawnActor<AOrionShipActor>();
+    auto* Bay = Orion->FindComponentByClass<UOrionLaunchBayComponent>();
+    if (!TestTrue(TEXT("Orion live layout loads"), Bay && Bay->LoadLayout(*Orion->HullMesh)))
+        return false;
+    TActorIterator<AOrionLiftActor> It(World);
+    if (!TestTrue(TEXT("The live layout spawns the multi-deck bridge lift"), static_cast<bool>(It)))
+        return false;
+    auto* Lift = *It;
+    Lift->DispatchBeginPlay();
+
+    UStaticMeshComponent* Platform = nullptr;
+    for (UStaticMeshComponent* Part : TInlineComponentArray<UStaticMeshComponent*>(Lift))
+        if (Part->GetFName() == TEXT("Platform"))
+            Platform = Part;
+    if (!TestNotNull(TEXT("The bridge lift has a platform"), Platform)
+        || !TestEqual(TEXT("Decks 11 through 2 have landings"), Lift->Stops.Num(), 10))
+        return false;
+
+    FActorSpawnParameters Spawn;
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    auto* Character = World->SpawnActor<ACharacter>(FVector::ZeroVector, FRotator::ZeroRotator, Spawn);
+    if (!TestNotNull(TEXT("Landing caller"), Character))
+        return false;
+    const FTransform Frame = Lift->GetActorTransform();
+    for (const int32 Direction : {1, -1})
+    {
+        for (int32 Index = Direction > 0 ? 0 : Lift->Stops.Num() - 1;
+             Lift->Stops.IsValidIndex(Index); Index += Direction)
+        {
+            const FOrionLiftStop& Stop = Lift->Stops[Index];
+            Character->SetActorLocation(Frame.TransformPosition(FVector(260, 0, Stop.Height + 110)));
+            TestTrue(FString::Printf(TEXT("Deck %d calls the lift"), Stop.Deck), Lift->CallFromLanding(*Character));
+            for (int32 Step = 0; Step < 120; ++Step)
+                Lift->Tick(.1f);
+            const FVector PlatformLocation = Platform->GetRelativeLocation();
+            TestTrue(FString::Printf(TEXT("Lift docks vertically at deck %d"), Stop.Deck),
+                     PlatformLocation.Equals(FVector(0, 0, Stop.Height), .01));
+        }
+    }
     return true;
 }
 #endif

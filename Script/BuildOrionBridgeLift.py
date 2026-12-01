@@ -17,6 +17,8 @@ assert all((cube,screen,matte,floor))
 x,y=127.,5.
 lower,upper=-2.341747139,165.6
 travel=(upper-lower)*100
+stops=[(11,lower),(10,1.858252861),(9,18.3),(8,28.25),(7,38.),
+       (6,51.),(5,72.),(4,109.),(3,144.10),(2,upper)]
 
 def spawn(cls,label,point,yaw=0):
     actor=actors.spawn_actor_from_class(cls,point,unreal.Rotator(yaw=yaw))
@@ -100,7 +102,16 @@ for a,b,c,d in ((82.95,124.98,2.87,8.0),(129.02,132.,2.87,8.0),
 for edge in (3.25,6.75):
     box('Bridge lift shaft side wall',124.9,129.1,edge-.08,edge+.08,lower,upper+3.72)
 box('Bridge lift shaft rear wall',129.01,129.12,3.17,6.83,lower,upper+3.72)
-box('Bridge lift shaft front wall',124.91,125.05,3.17,6.83,lower+2.57,upper)
+for (_,z),(_,next_z) in zip(stops,stops[1:]):
+    box('Bridge lift shaft front wall',124.91,125.05,3.17,6.83,z+2.57,next_z)
+for deck,z in stops[1:-1]:
+    box('Bridge lift landing floor',121.7,125.01,3.17,6.83,z-.22,z,floor)
+    box('Bridge lift landing ceiling',121.7,125.01,3.17,6.83,z+2.8,z+3.,floor)
+    box('Bridge lift landing end wall',121.62,121.78,3.17,6.83,z,z+2.8)
+    for edge in (3.17,6.83):
+        box('Bridge lift landing side wall',121.7,125.05,edge-.08,edge+.08,z,z+2.8)
+    light(123.2,5.,z+2.58)
+    mark(121.81,5.,z+1.55,0,(f'DECK {deck:02d}','LIFT LANDING'))
 box('Bridge lift shaft top lintel',124.91,125.05,3.17,6.83,upper+2.57,upper+3.72)
 box('Bridge lift shaft roof',124.9,129.12,3.17,6.83,upper+3.72,upper+3.89,floor)
 
@@ -136,10 +147,17 @@ box('Deck 11 lift landing outboard wall',121.,125.01,7.42,7.58,lower,lower+3.58)
 for start,end in ((3.,3.28),(6.72,7.5)):
     box('Deck 11 bridge lift landing side return',124.91,125.08,start,end,lower,lower+3.58)
 
-lift=spawn(unreal.OrionIslandElevator,'Bridge mezzanine personnel lift',
+lift=spawn(unreal.OrionLiftActor,'Bridge mezzanine personnel lift',
            unreal.Vector(x*100,y*100,(lower-.1)*100),180)
 lift.set_editor_property('travel_centimeters',travel)
 lift.set_editor_property('speed_centimeters',1850.)
+lift_stops=[]
+for deck,z in stops:
+    stop=unreal.OrionLiftStop()
+    stop.set_editor_property('deck',deck)
+    stop.set_editor_property('height',(z-lower)*100)
+    lift_stops.append(stop)
+lift.set_editor_property('stops',lift_stops)
 for name,position,scale,material in (
     ('platform',(0,0,0),(4.04,3.42,.2),floor),
     ('lower_gate',(200,0,65),(.1,3.4,1.1),matte),

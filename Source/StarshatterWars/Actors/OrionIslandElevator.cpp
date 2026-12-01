@@ -146,7 +146,7 @@ void AOrionIslandElevator::OnPawnEntered(UPrimitiveComponent* Zone, AActor* Othe
     UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
     ACharacter* Character = Cast<ACharacter>(Other);
-    if (!Character || !Character->IsPlayerControlled())
+    if (!UsesAutomaticBoarding() || !Character || !Character->IsPlayerControlled())
         return;
 
     if (Zone == Boarding && (Phase == EPhase::Idle || Phase == EPhase::Opening))
@@ -191,7 +191,7 @@ void AOrionIslandElevator::Tick(float DeltaSeconds)
     case EPhase::Traveling:
     {
         FVector Location = Platform->GetRelativeLocation();
-        const float Destination = bTargetUpper ? TravelCentimeters : 0.0f;
+        const float Destination = GetDestinationHeight();
         Location.Z = FMath::FInterpConstantTo(Location.Z, Destination, DeltaSeconds, SpeedCentimeters);
         Platform->SetRelativeLocation(Location);
         if (FMath::IsNearlyEqual(Location.Z, Destination, .01))
@@ -216,6 +216,11 @@ void AOrionIslandElevator::Tick(float DeltaSeconds)
         break;
     }
     UpdateCabinDoors();
+}
+
+float AOrionIslandElevator::GetDestinationHeight() const
+{
+    return bTargetUpper ? TravelCentimeters : 0.0f;
 }
 
 void AOrionIslandElevator::UpdateCabinDoors()

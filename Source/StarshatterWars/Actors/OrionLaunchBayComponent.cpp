@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "OrionLiftActor.h"
 
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -142,10 +143,12 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 
         const FTransform LiftTransform = Placement.Transform * GetComponentTransform();
         auto* Lift = GetWorld()->SpawnActorDeferred<AOrionIslandElevator>(
-            AOrionIslandElevator::StaticClass(), LiftTransform, GetOwner(), nullptr,
+            (Placement.Stops.IsEmpty() ? AOrionIslandElevator::StaticClass() : AOrionLiftActor::StaticClass()), LiftTransform, GetOwner(), nullptr,
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if (Lift)
         {
+            if (auto* MultiDeckLift = Cast<AOrionLiftActor>(Lift))
+                MultiDeckLift->Stops = Placement.Stops;
             Lift->Configure(Placement);
             Lift->FinishSpawning(LiftTransform);
             Lift->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);

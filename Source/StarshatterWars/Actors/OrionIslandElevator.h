@@ -21,6 +21,14 @@ struct FOrionLiftPart
     UPROPERTY(EditAnywhere, Category = "Elevator") bool bCollision = false;
 };
 
+USTRUCT(BlueprintType)
+struct FOrionLiftStop
+{
+    GENERATED_BODY()
+    UPROPERTY(EditAnywhere, Category = "Elevator") int32 Deck = 0;
+    UPROPERTY(EditAnywhere, Category = "Elevator") float Height = 0.f;
+};
+
 USTRUCT()
 struct FOrionLiftPlacement
 {
@@ -30,6 +38,7 @@ struct FOrionLiftPlacement
     UPROPERTY(EditAnywhere, Category = "Elevator") float Speed = 270.f;
     UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftPart> Mechanism;
     UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftPart> Cabin;
+    UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftStop> Stops;
 };
 
 UCLASS()
@@ -41,12 +50,17 @@ public:
     AOrionIslandElevator();
     void Tick(float DeltaSeconds) override;
     void Configure(const FOrionLiftPlacement& Placement);
-    bool CallFromLanding(const ACharacter& Character);
+    virtual bool CallFromLanding(const ACharacter& Character);
 
 protected:
     void BeginPlay() override;
+    virtual float GetDestinationHeight() const;
+    virtual void UpdateLandingGates();
+    virtual bool UsesAutomaticBoarding() const { return true; }
+    bool IsIdle() const { return Phase == EPhase::Idle; }
+    bool IsTraveling() const { return Phase == EPhase::Traveling; }
+    void MoveTo(bool bUpper);
 
-private:
     UPROPERTY(VisibleAnywhere, Category = "Elevator")
     TObjectPtr<UStaticMeshComponent> Platform;
 
@@ -88,10 +102,9 @@ private:
                        int32 BodyIndex, bool bFromSweep, const FHitResult& Hit);
 
     void StartBoardedRide();
-    void MoveTo(bool bUpper);
-    void UpdateLandingGates();
     void UpdateCabinDoors();
 
+private:
     TWeakObjectPtr<ACharacter> BoardingCharacter;
     FTimerHandle BoardingTimer;
     enum class EPhase { Idle, Closing, Traveling, Opening };

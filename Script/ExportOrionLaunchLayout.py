@@ -85,6 +85,8 @@ def export_layout(player_start, include_review_signs=False):
         placement.set_editor_property("transform", transform)
         placement.set_editor_property("travel", lift.get_editor_property("travel_centimeters"))
         placement.set_editor_property("speed", lift.get_editor_property("speed_centimeters"))
+        if isinstance(lift, unreal.OrionLiftActor):
+            placement.set_editor_property("stops", lift.get_editor_property("stops"))
         placement.set_editor_property("mechanism", [
             lift_part(lift.get_editor_property(name), transform)
             for name in ("platform", "lower_gate", "upper_gate", "cabin_door_port", "cabin_door_starboard")
