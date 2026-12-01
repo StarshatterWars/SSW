@@ -48,7 +48,7 @@ for section, expected, depth in (('dorsal', 36, 2.85), ('forward', 88, 3.9), ('b
         side = pane['side']
         center = (pane['low']+pane['high'])/2
         rise = (pane['high']-pane['low'])*(.12 if section == 'dorsal' else .29)
-        recess = 7.0 if section == 'forward_bridge' and pane['deck'] == 3 else depth
+        recess = 7.0 if section == 'forward_bridge' and pane['deck'] in (2, 3) else depth
         y = pane['interiorY'] + rise*pane['slopeYPerZ'] - side*recess
         # Position behind the actual sloped reveal, near the upper third.
         diffuser = unreal.Vector(pane['x']*100, y*100, (center+rise)*100)

@@ -191,6 +191,8 @@ for z, name in ((fleet_deck,'Fleet operations'),(floor,'Main bridge'),(173.6,'Co
             c,d=sorted((side*8,side*25.))
             deck('Fleet operations tapered gallery',106.,120.5,c,d,z)
         box('Fleet operations clerestory ceiling',-5.,82.95,-34.2,34.2,156.6,156.82)
+    if name == 'Command gallery':
+        box('Command gallery ceiling',14.,82.95,-34.2,34.2,179.5,179.72)
     for y in (-side_edge,side_edge):
         box(name+' window sill',14.,82.95,y-.075,y+.075,z,z+1.16)
     for x in (24.,48.,72.):

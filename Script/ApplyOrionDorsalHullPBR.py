@@ -55,6 +55,20 @@ normal = texture('Hull_B_SSW_Normal', sampler.SAMPLERTYPE_NORMAL, 390)
 orm = texture('Hull_SSW_ORM', sampler.SAMPLERTYPE_MASKS, 90)
 emissive = texture('Hull_G_4K', sampler.SAMPLERTYPE_COLOR, 680)
 uv = node(unreal.MaterialExpressionTextureCoordinate, -880, -490)
+local = node(unreal.MaterialExpressionPreSkinnedPosition, -880, 900)
+local_interpolator = node(unreal.MaterialExpressionVertexInterpolator, -740, 900)
+assert edit.connect_material_expressions(local, '', local_interpolator, '')
+bridge_area = custom('Forward bridge skin only', output.CMOT_FLOAT1,
+                     [('HullPosition', local_interpolator, '')], '''
+    float3 p = HullPosition * 0.01;
+    return smoothstep(-24.0, -20.0, p.x) * (1.0 - smoothstep(123.0, 134.0, p.x))
+        * smoothstep(18.0, 22.0, abs(p.y)) * (1.0 - smoothstep(43.0, 48.0, abs(p.y)))
+        * smoothstep(136.0, 139.0, p.z) * (1.0 - smoothstep(182.0, 185.0, p.z));
+''', -590, 875)
+legacy_windows = custom('Identify the painted bridge windows', output.CMOT_FLOAT1,
+                        [('Glow', emissive, 'RGB'), ('BridgeArea', bridge_area, '')], '''
+    return BridgeArea * smoothstep(0.012, 0.085, max(Glow.r, max(Glow.g, Glow.b)));
+''', -350, 835)
 plates = custom('Two staggered scales of low contrast Aztec plating', output.CMOT_FLOAT1,
                 [('AtlasUV', uv, '')], '''
     float2 grid = AtlasUV * float2(94.0, 71.0);
@@ -74,10 +88,12 @@ paint = custom('Preserve the original blue markings and Terrellian insignia', ou
     return max(stripe, logo);
 ''', -590, -270)
 color = custom('Graphite steel and original livery', output.CMOT_FLOAT3,
-               [('Original', albedo, 'RGB'), ('Plate', plates, ''), ('Paint', paint, '')], '''
+               [('Original', albedo, 'RGB'), ('Plate', plates, ''), ('Paint', paint, ''),
+                ('LegacyWindow', legacy_windows, '')], '''
     float luma = dot(Original, float3(0.2126, 0.7152, 0.0722));
     float3 steel = max(0.012, luma * (0.54 + 0.28 * Plate)) * float3(0.96, 0.99, 1.04);
-    return lerp(steel, Original * 1.11, Paint);
+    float3 finish = lerp(steel, Original * 1.11, Paint);
+    return lerp(finish, (0.034 + 0.012 * Plate) * float3(0.96, 0.99, 1.04), LegacyWindow);
 ''', -240, -330)
 roughness = custom('Satin variation and protected paint', output.CMOT_FLOAT1,
                    [('Source', orm, 'G'), ('Plate', plates, ''), ('Paint', paint, '')], '''
@@ -89,11 +105,17 @@ connect(color, '', property.MP_BASE_COLOR)
 connect(roughness, '', property.MP_ROUGHNESS)
 connect(metallic, '', property.MP_METALLIC)
 connect(orm, 'R', property.MP_AMBIENT_OCCLUSION)
-connect(normal, 'RGB', property.MP_NORMAL)
-connect(emissive, 'RGB', property.MP_EMISSIVE_COLOR)
+clean_normal = custom('Remove painted-window relief from replaced patches', output.CMOT_FLOAT3,
+                      [('Original', normal, 'RGB'), ('LegacyWindow', legacy_windows, '')],
+                      'return normalize(lerp(Original, float3(0, 0, 1), LegacyWindow));', -180, 555)
+clean_glow = custom('Use interior light behind the real bridge glazing', output.CMOT_FLOAT3,
+                    [('Glow', emissive, 'RGB'), ('BridgeArea', bridge_area, '')],
+                    'return Glow * (1.0 - BridgeArea);', -180, 710)
+connect(clean_normal, '', property.MP_NORMAL)
+connect(clean_glow, '', property.MP_EMISSIVE_COLOR)
 edit.recompile_material(material)
 assert assets.save_loaded_asset(material)
-hull = assets.load_asset(f'{folder}/SM_OrionHullDorsalWindows')
+hull = assets.load_asset(f'{folder}/SM_OrionHullThreeLevelBridge')
 assert hull
 hull.set_material(0, material)
 assert assets.save_loaded_asset(hull)

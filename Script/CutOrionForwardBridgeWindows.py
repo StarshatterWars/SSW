@@ -20,16 +20,18 @@ reveal = hull.data.materials.find('WindowReveal')
 assert reveal >= 0
 uv = mesh.loops.layers.uv.verify()
 panes = []
-for level, low, high in ((1, 174.8, 177.3), (2, 166.8, 170.0)):
-    panes.extend(cut_bridge_windows(mesh, reveal, uv, rows=((level, low, high),),
-                                   centers=(24., 36., 48., 60., 72.), width=11.2,
-                                   bounds=(18., 78., low-.15, high+.15)))
+for level, low, high in ((1, 174.05, 178.65), (2, 166.35, 172.5)):
+    params = dict(rows=((level, low, high),), centers=(24., 36., 48., 60., 72.),
+                  width=11.2, bounds=(18., 78., low-.15, high+.15))
+    if level == 2:
+        cut_bridge_windows(mesh, reveal, uv, ray_start=37., **params)
+    panes.extend(cut_bridge_windows(mesh, reveal, uv, **params))
 # The original Deck 3 markings are on an inset skin. Open both skins at the
 # same window bands so the exterior windows look into the bridge.
 for low, high, centers, width, left, right, inner_ray, ray_slope in (
-    (145.5, 146.25, (20.5,35.5,50.5,65.5,80.5,95.5), 14.2, 13., 103., 37., 0.),
-    (145.5, 146.25, (113.65,), 12.6, 107., 120.3, 32.7, -.5),
-    (153.22, 155.1, (3.9,21.7,39.5,57.3,75.1), 17., -5., 84., 37., 0.),
+    (145.5, 149.15, (20.4,35.2,50.,64.8,79.6,94.4), 14.0, 13., 101.6, 37., 0.),
+    (145.5, 149.15, (113.65,), 12.6, 107., 120.3, 32.7, -.5),
+    (151.2, 156.05, (3.9,21.7,39.5,57.3,75.1), 17., -5., 84., 37., 0.),
 ):
     params = dict(rows=((3, low, high),), centers=centers, width=width,
                   bounds=(left, right, low-.025, high+.025))
