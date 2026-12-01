@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from CutOrionBridgeWindows import cut_bridge_windows
 from CutOrionAtlasWindows import cut_atlas_windows, export_glazing
+from SealOrionRecoveryBacks import seal_recovery_backs
 SOURCE = ROOT / "Saved/Phase6/OrionLaunchBayComponents/OrionHullWithoutLaunchInterior.fbx"
 OUTPUT = ROOT / "ArtSource/Assets/Orion/Windows"
 # In the launch-review coordinate system, measured from the emissive atlas.
@@ -199,6 +200,7 @@ def main():
     mesh.normal_update()
     atlas_panes, deferred = cut_atlas_windows(mesh, reveal_slot, uv_layer,
         ROOT / "ArtSource/Assets/Orion/Windows/atlas_window_candidates.json")
+    seal_recovery_backs(mesh, reveal_slot, uv_layer)
     mesh.normal_update()
     mesh.to_mesh(hull.data)
     mesh.free()
