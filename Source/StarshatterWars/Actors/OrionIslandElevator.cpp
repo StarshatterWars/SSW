@@ -3,7 +3,9 @@
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Materials/MaterialInterface.h"
 #include "GameFramework/Character.h"
 #include "TimerManager.h"
 
@@ -106,23 +108,44 @@ void AOrionIslandElevator::BeginPlay()
     Boarding->SetWorldScale3D(FVector::OneVector);
     Boarding->SetRelativeLocation(FVector(0.0, 0.0, 120.0 / Platform->GetRelativeScale3D().Z));
     UpperCall->SetRelativeLocation(FVector(335.0, 0.0, TravelCentimeters + 110.0));
-    for (UTextRenderComponent* Label : { LowerCallLabel.Get(), UpperCallLabel.Get() })
+    if (UsesAutomaticBoarding())
     {
-        const double Height = Label == UpperCallLabel ? TravelCentimeters + 158.0 : 158.0;
-        Label->SetRelativeLocation(FVector(206, 188, Height));
-        auto* Plate = NewObject<UStaticMeshComponent>(this);
-        Plate->SetupAttachment(GetRootComponent());
-        Plate->SetMobility(EComponentMobility::Movable);
-        Plate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Plate->SetStaticMesh(UpperGate->GetStaticMesh());
-        Plate->SetMaterial(0, UpperGate->GetMaterial(0));
-        Plate->SetRelativeLocation(FVector(200, 188, Height));
-        Plate->SetRelativeScale3D(FVector(.10, 1.12, .24));
-        Plate->RegisterComponent();
+        for (UTextRenderComponent* Label : { LowerCallLabel.Get(), UpperCallLabel.Get() })
+        {
+            const double Height = (Label == UpperCallLabel ? TravelCentimeters : 0.0) + 158.0;
+            Label->SetRelativeLocation(FVector(207, 188, Height));
+            AddControlPanel(GetRootComponent(), FVector(200, 188, Height), FVector2D(150, 34));
+        }
     }
     Boarding->OnComponentBeginOverlap.AddDynamic(this, &AOrionIslandElevator::OnPawnEntered);
     UpdateCabinDoors();
     UpdateLandingGates();
+}
+
+void AOrionIslandElevator::AddControlPanel(USceneComponent* Parent, const FVector& Center, const FVector2D& Size)
+{
+    auto* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    auto* DisplayMaterial = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingLocatorDisplay.M_OrionWayfindingLocatorDisplay"));
+    const FVector ParentScale = Parent == Platform ? Platform->GetRelativeScale3D() : FVector::OneVector;
+    const auto AddPart = [this, Parent, Cube, &ParentScale](const TCHAR* Name,
+        const FVector& Position, const FVector& Dimensions, UMaterialInterface* Material)
+    {
+        auto* Part = NewObject<UStaticMeshComponent>(this, MakeUniqueObjectName(this,
+            UStaticMeshComponent::StaticClass(), FName(Name)));
+        Part->SetupAttachment(Parent);
+        Part->SetMobility(EComponentMobility::Movable);
+        Part->SetStaticMesh(Cube);
+        Part->SetMaterial(0, Material);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetCastShadow(false);
+        Part->SetRelativeLocation(Position / ParentScale);
+        Part->SetRelativeScale3D(Dimensions / ParentScale / 100.0);
+        Part->RegisterComponent();
+    };
+    AddPart(TEXT("LiftControlHousing"), Center, FVector(8, Size.X, Size.Y), UpperGate->GetMaterial(0));
+    AddPart(TEXT("LiftControlFace"), Center + FVector(4, 0, 0),
+        FVector(2, Size.X - 8, Size.Y - 8), DisplayMaterial);
 }
 
 bool AOrionIslandElevator::CallFromLanding(const ACharacter& Character)
@@ -241,4 +264,6 @@ void AOrionIslandElevator::UpdateLandingGates()
     const bool bDocked = Phase != EPhase::Traveling;
     SetGate(*LowerGate, bDocked && !bAtUpper);
     SetGate(*UpperGate, bDocked && bAtUpper);
+    LowerCallLabel->SetText(bDocked && !bAtUpper ? INVTEXT("LIFT HERE") : INVTEXT("[ E ] CALL LIFT"));
+    UpperCallLabel->SetText(bDocked && bAtUpper ? INVTEXT("LIFT HERE") : INVTEXT("[ E ] CALL LIFT"));
 }

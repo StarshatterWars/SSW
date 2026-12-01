@@ -16,11 +16,14 @@ public:
 
 protected:
     void BeginPlay() override;
+    void EndPlay(const EEndPlayReason::Type Reason) override;
     float GetDestinationHeight() const override;
     void UpdateLandingGates() override;
     bool UsesAutomaticBoarding() const override { return Stops.IsEmpty(); }
 
 private:
+    bool OpenDeckPanel(APlayerController& Player);
+    void CloseDeckPanel();
     FVector GetButtonPosition(int32 Index) const;
     UTextRenderComponent* AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
                   const FText& Caption, float Size);
@@ -31,5 +34,8 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UTextRenderComponent>> BoardingSigns;
 
+    TSharedPtr<class SWidget> DeckPanel;
+    TWeakObjectPtr<APlayerController> PanelPlayer;
+    bool bPreviousCursor = false;
     int32 DestinationIndex = 0;
 };

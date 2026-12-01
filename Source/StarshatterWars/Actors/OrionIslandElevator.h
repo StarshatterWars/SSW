@@ -60,6 +60,7 @@ protected:
     bool IsIdle() const { return Phase == EPhase::Idle; }
     bool IsTraveling() const { return Phase == EPhase::Traveling; }
     void MoveTo(bool bUpper);
+    void AddControlPanel(USceneComponent* Parent, const FVector& Center, const FVector2D& Size);
 
     UPROPERTY(VisibleAnywhere, Category = "Elevator")
     TObjectPtr<UStaticMeshComponent> Platform;

@@ -4,6 +4,14 @@
 #include "Components/TextRenderComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Layout/SUniformGridPanel.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
 
 void AOrionLiftActor::BeginPlay()
 {
@@ -22,13 +30,17 @@ void AOrionLiftActor::BeginPlay()
 
     }
     for (const FOrionLiftStop& Stop : Stops)
+    {
+        AddControlPanel(GetRootComponent(), FVector(208, 0, Stop.Height + 286), FVector2D(305, 34));
         BoardingSigns.Add(AddLabel(GetRootComponent(), FVector(215, 0, Stop.Height + 286),
                                   FRotator::ZeroRotator, FText::GetEmpty(), 14.f));
+    }
     Super::BeginPlay();
     if (!Stops.IsEmpty())
     {
         LowerCallLabel->SetVisibility(false);
         UpperCallLabel->SetVisibility(false);
+        AddControlPanel(Platform, FVector(-193, 0, 185), FVector2D(312, 110));
     }
 
     for (int32 Index = 0; Index < Stops.Num(); ++Index)
@@ -39,7 +51,7 @@ void AOrionLiftActor::BeginPlay()
     }
     if (!Stops.IsEmpty())
         AddLabel(Platform, FVector(-186, 0, 225) / Platform->GetRelativeScale3D(),
-                 FRotator::ZeroRotator, INVTEXT("AIM AT DECK + E"), 12.f);
+                 FRotator::ZeroRotator, INVTEXT("[ E ] SELECT DECK"), 12.f);
 }
 
 UTextRenderComponent* AOrionLiftActor::AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
@@ -71,45 +83,20 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
     if (Stops.IsEmpty())
         return Super::CallFromLanding(Character);
 
-    int32 RequestedIndex = INDEX_NONE;
     if (Character.GetMovementBase() == Platform)
     {
-        const auto* Controller = Cast<APlayerController>(Character.GetController());
-        if (!Controller)
-            return false;
-        FVector ViewLocation;
-        FRotator ViewRotation;
-        Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
-        const FTransform Shaft = GetActorTransform();
-        const FVector Origin = Shaft.InverseTransformPosition(ViewLocation) - Platform->GetRelativeLocation();
-        const FVector Direction = Shaft.InverseTransformVector(ViewRotation.Vector());
-        if (Direction.X < -KINDA_SMALL_NUMBER && Origin.X > -186)
-        {
-            const FVector Target = Origin + Direction * ((-186 - Origin.X) / Direction.X);
-            double BestDistance = 24.0;
-            for (int32 Index = 0; Index < Stops.Num(); ++Index)
-            {
-                const double Distance = FVector::Distance(Target, GetButtonPosition(Index));
-                if (Distance < BestDistance)
-                {
-                    BestDistance = Distance;
-                    RequestedIndex = Index;
-                }
-            }
-        }
-    }
-    else
-    {
-        const FVector Local = GetActorTransform().InverseTransformPosition(Character.GetActorLocation());
-        if (Local.X >= 200 && Local.X <= 470 && FMath::Abs(Local.Y) <= 170)
-        {
-            RequestedIndex = Stops.IndexOfByPredicate([&Local](const FOrionLiftStop& Stop)
-            {
-                return FMath::Abs(Local.Z - Stop.Height - 110) <= 110;
-            });
-        }
+        auto* Controller = Cast<APlayerController>(Character.GetController());
+        return Controller && OpenDeckPanel(*Controller);
     }
 
+    const FVector Local = GetActorTransform().InverseTransformPosition(Character.GetActorLocation());
+    if (Local.X < 200 || Local.X > 470 || FMath::Abs(Local.Y) > 170)
+        return false;
+
+    const int32 RequestedIndex = Stops.IndexOfByPredicate([&Local](const FOrionLiftStop& Stop)
+    {
+        return FMath::Abs(Local.Z - Stop.Height - 110) <= 110;
+    });
     if (RequestedIndex == INDEX_NONE)
         return false;
     if (IsIdle() && DestinationIndex != RequestedIndex)
@@ -118,6 +105,90 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
         MoveTo(false);
     }
     return true;
+}
+
+bool AOrionLiftActor::OpenDeckPanel(APlayerController& Player)
+{
+    if (!IsIdle())
+        return true;
+    if (DeckPanel)
+        return true;
+    auto* LocalPlayer = Player.GetLocalPlayer();
+    if (!LocalPlayer || !LocalPlayer->ViewportClient)
+        return false;
+
+    auto Buttons = SNew(SUniformGridPanel).SlotPadding(FMargin(5));
+    for (int32 Index = 0; Index < Stops.Num(); ++Index)
+    {
+        Buttons->AddSlot(Index % 5, Index / 5)
+        [
+            SNew(SButton)
+            .Text(FText::AsNumber(Stops[Index].Deck))
+            .IsEnabled(Index != DestinationIndex)
+            .OnClicked_Lambda([this, Index]()
+            {
+                const auto* Passenger = PanelPlayer.IsValid() ? Cast<ACharacter>(PanelPlayer->GetPawn()) : nullptr;
+                CloseDeckPanel();
+                if (Passenger && Passenger->GetMovementBase() == Platform && IsIdle())
+                {
+                    DestinationIndex = Index;
+                    MoveTo(false);
+                }
+                return FReply::Handled();
+            })
+        ];
+    }
+    DeckPanel = SNew(SOverlay)
+        + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+        [
+            SNew(SBorder).Padding(20.f)
+            [
+                SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight().Padding(5, 0, 5, 10)
+                [SNew(STextBlock).Text(INVTEXT("SELECT DECK"))]
+                + SVerticalBox::Slot().AutoHeight()[Buttons]
+                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(5, 10, 5, 0)
+                [
+                    SNew(SButton).Text(INVTEXT("Close")).OnClicked_Lambda([this]()
+                    {
+                        CloseDeckPanel();
+                        return FReply::Handled();
+                    })
+                ]
+            ]
+        ];
+    PanelPlayer = &Player;
+    bPreviousCursor = Player.bShowMouseCursor;
+    LocalPlayer->ViewportClient->AddViewportWidgetForPlayer(LocalPlayer, DeckPanel.ToSharedRef(), 100);
+    Player.SetIgnoreLookInput(true);
+    Player.SetIgnoreMoveInput(true);
+    FInputModeGameAndUI Mode;
+    Mode.SetHideCursorDuringCapture(false);
+    Player.SetInputMode(Mode);
+    Player.bShowMouseCursor = true;
+    return true;
+}
+
+void AOrionLiftActor::CloseDeckPanel()
+{
+    if (auto* Player = PanelPlayer.Get())
+    {
+        auto* LocalPlayer = Player->GetLocalPlayer();
+        if (DeckPanel && LocalPlayer && LocalPlayer->ViewportClient)
+            LocalPlayer->ViewportClient->RemoveViewportWidgetForPlayer(LocalPlayer, DeckPanel.ToSharedRef());
+        Player->SetIgnoreLookInput(false);
+        Player->SetIgnoreMoveInput(false);
+        Player->SetInputMode(FInputModeGameOnly());
+        Player->bShowMouseCursor = bPreviousCursor;
+    }
+    PanelPlayer.Reset();
+    DeckPanel.Reset();
+}
+
+void AOrionLiftActor::EndPlay(const EEndPlayReason::Type Reason)
+{
+    CloseDeckPanel();
+    Super::EndPlay(Reason);
 }
 
 float AOrionLiftActor::GetDestinationHeight() const
