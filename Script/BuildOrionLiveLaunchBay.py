@@ -8,7 +8,7 @@ import sys
 import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from BuildOrionForwardWindowReview import join_previous_decks
+from BuildOrionForwardWindowReview import fit, join_previous_decks
 
 BASE_LEVEL = "/Game/ThirdPerson/Maps/OrionReadyRoomReview"
 LEVEL = "/Game/ThirdPerson/Maps/OrionForwardWindowsReview"
@@ -27,31 +27,16 @@ for side in (-1, 1):
     if f"Forward windows / access stair {side} 0 0" not in existing_labels:
         join_previous_decks(side)
 
-# The stair turns sideways onto the upper corridor. Older review maps have
-# the full-length wall across that opening, including the decorative panels.
+# Replace the old blind wall with the inboard room entrances below.
 for actor in actors.get_all_level_actors():
     if not isinstance(actor, unreal.StaticMeshActor):
         continue
     label = actor.get_actor_label()
-    if not label.startswith(("Forward windows / Port Deck 2 ", "Forward windows / Starboard Deck 2 ")):
+    if not label.startswith(("Forward windows / Port Deck ", "Forward windows / Starboard Deck ")):
         continue
     if not label.endswith(("hall inboard collider", "Orion wall detail")):
         continue
-    center, extent = actor.get_actor_bounds(False)
-    edge = 46812.
-    if center.x - extent.x >= edge:
-        continue
-    limit = center.x + extent.x
-    if limit <= edge + 2.:
-        assert actors.destroy_actor(actor)
-        continue
-    position = actor.get_actor_location()
-    scale = actor.get_actor_scale3d()
-    ratio = (limit - edge) / (2 * extent.x)
-    position.x = (edge + limit) / 2 + (position.x - center.x) * ratio
-    scale.x *= ratio
-    actor.set_actor_location(position, False, False)
-    actor.set_actor_scale3d(scale)
+    assert actors.destroy_actor(actor)
 
 # Fill the corridor between room entrances and light the stair turns. Keep the
 # original room lights and mark these fixtures so re-baking does not stack them.
@@ -234,6 +219,21 @@ def fit_window_room_envelope():
         component.set_collision_profile_name("BlockAll")
         actor.set_actor_hidden_in_game(hidden)
 
+    def sign(label, message, x, y, z, yaw):
+        actor = actors.spawn_actor_from_class(unreal.TextRenderActor,
+            unreal.Vector(100 * x, 100 * y, 100 * z), unreal.Rotator(yaw=yaw))
+        actor.set_actor_label(prefix + label)
+        text = actor.get_component_by_class(unreal.TextRenderComponent)
+        text.set_text(message)
+        text.set_world_size(24.)
+        text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
+        text.set_text_render_color(unreal.Color(155, 220, 232, 255))
+
+    furniture = "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/"
+    table = assets.load_asset(furniture + "SM_Table_B")
+    chair = assets.load_asset(furniture + "SM_Chair_Dinning")
+    assert table and chair
+
     for side in (-1, 1):
         def side_panel(label, x0, x1, y0, y1, z0, z1):
             box(f"{side} {label}", ((x0 + x1) / 2, side * (y0 + y1) / 2, (z0 + z1) / 2),
@@ -294,8 +294,55 @@ def fit_window_room_envelope():
             side_panel(f"corridor ceiling backing {row}", 464, 624, 174.40, 179.10,
                        floor + 3.46, floor + 3.64)
 
+            room_start = 468.12 if row else 464.
+            side_panel(f"inboard rooms floor {row}", room_start, 624.03, 163.90, 174.52,
+                       floor - .26, floor - .008)
+            side_panel(f"inboard rooms ceiling {row}", room_start, 624.03, 163.90, 174.56,
+                       floor + 3.46, floor + 3.64)
+            side_panel(f"inboard rooms back wall {row}", room_start, 624.03, 163.90, 164.10,
+                       floor - .03, floor + 3.54)
+            for x in (room_start + .09, 520., 568., 623.94):
+                side_panel(f"inboard rooms dividing wall {row} {x}", x - .09, x + .09, 164.06, 174.51,
+                           floor - .03, floor + 3.54)
+
+            previous = room_start
+            for x, name in ((494., "CREW WORKROOM"), (544., "BRIEFING ROOM"), (596., "DUTY OFFICE")):
+                side_panel(f"inboard corridor wall {row} {x}", previous, x - 1.22, 174.39, 174.56,
+                           floor - .03, floor + 3.54)
+                side_panel(f"inboard entrance header {row} {x}", x - 1.22, x + 1.22, 174.39, 174.56,
+                           floor + 2.45, floor + 3.54)
+                previous = x + 1.22
+                sign(f"{side} room sign {row} {x}", name, x, side * 174.60, floor + 2.94, side * 90)
+                for prop, mesh, position, size in (
+                    ("table", table, (x - 2, side * 168., floor + .43), (1.5, .9, .86)),
+                    ("chair", chair, (x - 2, side * 169.2, floor + .46), (.54, .54, .92)),
+                ):
+                    furnishing = fit(prop, mesh, position, size, collides=True)
+                    furnishing.set_actor_label(f"{prefix}{side} inboard room {row} {x} {prop}")
+                light_actor = actors.spawn_actor_from_class(unreal.PointLight,
+                    unreal.Vector(x * 100, side * 16900, (floor + 3.12) * 100))
+                light_actor.set_actor_label(f"{prefix}{side} inboard room light {row} {x}")
+                light = light_actor.get_component_by_class(unreal.PointLightComponent)
+                light.set_editor_property("intensity_units", unreal.LightUnits.LUMENS)
+                light.set_intensity(1100)
+                light.set_attenuation_radius(850)
+                light.set_cast_shadows(False)
+            side_panel(f"inboard end of corridor wall {row}", previous, 624.03, 174.39, 174.56,
+                       floor - .03, floor + 3.54)
+            route = "VIA OBSERVATION DECK · OPS MEZZANINE" if row == 0 else "STAIRS DOWN · OPS MEZZANINE / FLIGHT DECK"
+            route = route + "  >" if (side < 0) == (row == 0) else "<  " + route
+            for x in (476., 548., 614.):
+                sign(f"{side} return wayfinding {row} {x}", route, x, side * 178.83, floor + 2.85, -side * 90)
+
         side_panel("lower to upper stair ceiling", 452.69, 468.12, 171.22, 179.08, 31.66, 31.88)
+        side_panel("stairwell inner facing", 452.64, 464.07, 171.75, 171.94, 18.07, 31.74)
+        side_panel("stairwell outer facing", 452.64, 464.07, 178.37, 178.57, 18.07, 31.74)
+        side_panel("stairwell base", 452.62, 464.04, 171.77, 178.55, 17.87, 18.07)
+        side_panel("stairwell end closure", 452.60, 452.77, 171.75, 178.58, 18.04, 31.75)
+        side_panel("upper corridor stairwall return", 463.95, 468.15, 178.98, 179.18, 28.19, 31.76)
+        side_panel("lower corridor stairwall return", 463.95, 468.15, 178.98, 179.18, 18.24, 21.76)
         side_panel("upper landing inner wall", 463.94, 468.10, 171.22, 171.40, 28.21, 31.67)
+        side_panel("upper landing inner corner", 463.94, 464.10, 171.37, 171.86, 28.21, 31.67)
         side_panel("upper landing end wall", 467.98, 468.12, 171.35, 174.47, 28.21, 31.67)
         side_panel("upper landing corridor threshold", 464.13, 467.91, 174.24, 174.80, 28.07, 28.26)
         side_panel("upper stair landing threshold", 463.80, 464.20, 172.10, 174.38, 28.08, 28.26)
@@ -304,12 +351,17 @@ def fit_window_room_envelope():
         side_panel("lower doorway inboard jamb", 463.94, 464.06, 171.37, 175.28, 18.25, 21.79)
         side_panel("lower doorway outboard jamb", 463.94, 464.06, 178.23, 179.08, 18.25, 21.79)
         side_panel("outboard stair ceiling", 622.25, 633.85, 186.50, 195.45, 21.64, 21.86)
+        side_panel("outboard stair base", 622.23, 633.87, 186.40, 195.61, 1.48, 1.84)
         side_panel("outboard stair interior wall", 622.25, 632.02, 186.38, 186.54, 1.82, 21.66)
-        side_panel("outboard stair exterior wall", 622.25, 632.02, 195.47, 195.66, 1.82, 21.66)
+        side_panel("outboard stair exterior wall", 622.25, 633.85, 195.47, 195.66, 1.82, 21.66)
         side_panel("outboard stair lower bulkhead", 622.24, 622.38, 186.54, 195.65, 1.82, 18.28)
         side_panel("outboard arrival jamb", 622.24, 622.38, 194.93, 195.65, 18.27, 21.66)
         side_panel("outboard stair aft bulkhead", 633.70, 633.85, 186.54, 195.65, 4.40, 21.66)
         side_panel("catwalk ceiling", 665.19, 701.61, 80.42, 85.58, 2.15, 2.35)
+        sign(f"{side} observation return", "OPS MEZZANINE · CREW SERVICES · FLIGHT DECK",
+             634.1, side * 190., 4.6, 180)
+        sign(f"{side} catwalk return", "OPS MEZZANINE / FLIGHT DECK",
+             696., side * 83., 1.35, 180)
 
     unreal.log("ORION_WINDOW_ENVELOPE fitted 88 sloped apertures and closed room, stair and catwalk ceiling seams")
 
