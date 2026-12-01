@@ -8,7 +8,7 @@ import unreal
 BASE = '/Game/ThirdPerson/Maps/OrionForwardDeckReview'
 MAP = '/Game/ThirdPerson/Maps/OrionCentralCoreReview'
 DEST = '/Game/Models/Orion/Windows'
-HULL = 'SM_OrionHullDorsalWindows'
+HULL = 'SM_OrionHullThreeLevelBridge'
 FOLDER = 'Orion central core'
 SOURCE = Path(unreal.Paths.project_dir()) / 'ArtSource/Assets/Orion/Windows'
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
@@ -72,7 +72,7 @@ def sign(label,x,y,z):
 
 def fit_hull():
     task = unreal.AssetImportTask()
-    task.filename = str(SOURCE / 'OrionHullDorsalWindows.fbx')
+    task.filename = str(SOURCE / 'OrionHullThreeLevelBridge.fbx')
     task.destination_path = DEST
     task.destination_name = HULL
     task.automated = True
@@ -90,9 +90,13 @@ def fit_hull():
     component = actor.get_component_by_class(unreal.StaticMeshComponent)
     old = component.get_editor_property('static_mesh').get_bounds()
     assert (old.box_extent-mesh.get_bounds().box_extent).length() < 5
+    finish = assets.load_asset(f'{DEST}/M_OrionHullAztecPBR')
+    assert finish
     for index in range(3):
         mesh.set_material(index, component.get_material(index))
+    mesh.set_material(0, finish)
     component.set_static_mesh(mesh)
+    component.set_material(0, finish)
     assert assets.save_loaded_asset(mesh)
     actor.set_actor_label('Orion hull with dorsal and forward windows')
 
@@ -128,19 +132,23 @@ def stairwell(x, levels, flights, name):
 
 fit_hull()
 panes = json.loads((SOURCE / 'dorsal_windows.json').read_text(encoding='utf-8'))
-for pane in panes:
+bridge = json.loads((SOURCE / 'forward_bridge_windows.json').read_text(encoding='utf-8'))
+for pane in panes+bridge:
     x,y,z = pane['x'],pane['interiorY'],(pane['low']+pane['high'])/2
     w,h = pane['width']/2,(pane['high']-pane['low'])/2
-    box('Dorsal glazing', x-w-.012,x+w+.012,y-.025,y+.025,z-h-.012,z+h+.012,glass)
+    label = 'Forward bridge glazing' if pane in bridge else 'Dorsal glazing'
+    box(label, x-w-.012,x+w+.012,y-.025,y+.025,z-h-.012,z+h+.012,glass)
 
 floor = 165.60
 stairwell(-385., (109.,126.,146.,floor), (4,4,4), 'Central core')
-stairwell(-681., (floor,181.,197.,204.5), (4,4,2), 'Bridge core')
-for a,b in ((-672.7,-391.),(-376.8,132.)):
+stairwell(-681., (floor,181.,197.,204.5), (4,4,2), 'Aft observatory core')
+stairwell(90., (148.9,floor,173.6), (4,2), 'Forward bridge core')
+for a,b in ((-672.7,-391.),(-376.8,14.),(98.2,132.)):
     deck('Dorsal center aisle',a,b,-3.0,3.0,floor)
 for side in (-1,1):
     c,d = sorted((side*2.87,side*8))
-    deck('Dorsal bypass aisle', -673.,132.,c,d,floor)
+    for a,b in ((-673.,14.),(82.95,132.)):
+        deck('Dorsal bypass aisle',a,b,c,d,floor)
     for a,b in ((-587.,-430.),(-326.,-30.)):
         c,d = sorted((side*8,side*16.34))
         deck('Window gallery floor',a,b,c,d,floor)
@@ -149,24 +157,43 @@ for side in (-1,1):
         c,d = sorted((side*16.17,side*16.32))
         box('Window sill and backing',a,b,c,d,floor-.17,166.82)
         box('Window head',a,b,c,d,169.08,170.25)
-    for a,b in ((-673.,-587.),(-430.,-326.),(-30.,132.)):
+    for a,b in ((-673.,-587.),(-430.,-326.),(-30.,14.),(104.,132.)):
         y=side*8
         box('Dorsal corridor enclosure',a,b,y-.09,y+.09,floor-.21,170.3)
     for x in range(-666,132,20):
         light(x,side*5,169.75)
     c,d=sorted((side*3,side*8))
     for z in (197.,204.5):
-        deck('Bridge landing bypass',-709.,-672.8,c,d,z)
-        deck('Bridge mezzanine crossover',-716.,-709.,-8.,8.,z)
+        deck('Observatory landing bypass',-709.,-672.8,c,d,z)
+        deck('Observatory crossover',-716.,-709.,-8.,8.,z)
+    c,d=sorted((side*8.,side*29.))
+    deck('Aft command support',-716.,-686.,c,d,197.)
+    deck('Aft observatory and lounge',-716.,-686.,c,d,204.5)
+    for z in (197.,204.5):
+        light(-700.,side*14.,z+2.65)
 box('Dorsal corridor end bulkhead',131.91,132.09,-8.,8.,floor,170.3)
-box('Dorsal corridor ceiling',-673.,132.,-8.,8.,170.15,170.35)
+for a,b in ((-673.,14.),(104.,132.)):
+    box('Dorsal corridor ceiling',a,b,-8.,8.,170.15,170.35)
+for z, name in ((148.9,'Fleet operations'),(floor,'Main bridge'),(173.6,'Command gallery')):
+    side_edge = 34.20 if z > 170 else 39.15
+    deck(name+' deck',14.,82.95,-side_edge,side_edge,z)
+    deck(name+' stair access',82.95,101.,2.9,8.,z)
+    for y in (-side_edge,side_edge):
+        box(name+' window sill',14.,82.95,y-.075,y+.075,z,z+1.16)
+    for x in (24.,48.,72.):
+        for y in (-18.,18.):
+            light(x,y,z+3.)
+    sign(name.upper(),81.,0,z+2.65)
 for z in (109.,126.,146.):
     deck('Central-core deck landing',-379.7,-367.5,-4.4,4.4,z)
     light(-373.,0,z+2.75)
-sign('DECK 3  /  BRIDGE',-660.,0,floor+2.6)
+sign('AFT  /  STELLAR OBSERVATORY',-660.,0,floor+2.6)
+sign('COMMAND OFFICES  /  BRIEFING  /  WATCH STATION',-701.,0,199.65)
+sign('STELLAR OBSERVATORY  /  OBSERVATION LOUNGE',-701.,0,207.1)
+sign('FORWARD  /  THREE-LEVEL BRIDGE',4.,0,floor+2.6)
 sign('DECK 3  /  CENTRAL CORE',-370.,0,floor+2.6)
 start, = [a for a in actors.get_all_level_actors() if isinstance(a, unreal.PlayerStart)]
 start.set_actor_location(vec(-361.,0,floor+1.05),False,False)
 start.set_actor_rotation(unreal.Rotator(yaw=180),False)
 assert levels.save_current_level()
-unreal.log(f'ORION_CENTRAL_CORE saved dorsal connector, bridge and central stairs, and {len(panes)} glazed openings')
+unreal.log(f'ORION_CENTRAL_CORE saved connector, observatory and three bridge levels with {len(bridge)} new bridge panes')

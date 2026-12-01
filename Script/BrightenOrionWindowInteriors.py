@@ -40,7 +40,8 @@ def spawn(cls, label, position):
 
 rows = defaultdict(list)
 source = Path(unreal.Paths.project_dir()) / 'ArtSource/Assets/Orion/Windows'
-for section, expected, depth in (('dorsal', 36, 2.85), ('forward', 88, 3.9), ('bridge', 16, 5.5)):
+for section, expected, depth in (('dorsal', 36, 2.85), ('forward', 88, 3.9), ('bridge', 16, 5.5),
+                                 ('forward_bridge', 30, 3.3)):
     panes = json.loads((source / f'{section}_windows.json').read_text(encoding='utf-8'))
     assert len(panes) == expected, section
     for pane in panes:
@@ -81,4 +82,4 @@ for (section, side, _), row in rows.items():
             fills += 1
 
 assert levels.save_current_level()
-unreal.log(f'ORION_WINDOW_INTERIOR_LIGHTING 140 recessed fixtures and {fills} window-bay fill lights')
+unreal.log(f'ORION_WINDOW_INTERIOR_LIGHTING {sum(map(len, rows.values()))} recessed fixtures and {fills} window-bay fill lights')
