@@ -22,19 +22,18 @@ uv = mesh.loops.layers.uv.verify()
 panes = []
 for level, low, high in ((1, 174.8, 177.3), (2, 166.8, 170.0)):
     panes.extend(cut_bridge_windows(mesh, reveal, uv, rows=((level, low, high),),
-                                   centers=(24., 36., 48., 60., 72.), width=9.,
+                                   centers=(24., 36., 48., 60., 72.), width=11.2,
                                    bounds=(18., 78., low-.15, high+.15)))
 # The original Deck 3 markings are on an inset skin. Open both skins at the
-# same painted centers so the exterior windows look into the bridge.
-for low, high, centers, width, left, right, inner_ray in (
-    (145.5, 146.25, (17.17, 33.09, 49.88, 60.94, 82.23), 4.2, 13., 86., 37.),
-    (145.5, 146.25, (103.36,), .9, 102.88, 103.84, 37.),
-    (145.5, 146.25, (118.81,), 2.5, 117.4, 120.2, 30.),
-    (153.22, 155.1, (-2.09, 25., 49.71, 64.99, 80.37), 4.2, -5., 84., 37.),
+# same window bands so the exterior windows look into the bridge.
+for low, high, centers, width, left, right, inner_ray, ray_slope in (
+    (145.5, 146.25, (20.5,35.5,50.5,65.5,80.5,95.5), 14.2, 13., 103., 37., 0.),
+    (145.5, 146.25, (113.65,), 12.6, 107., 120.3, 32.7, -.5),
+    (153.22, 155.1, (3.9,21.7,39.5,57.3,75.1), 17., -5., 84., 37., 0.),
 ):
     params = dict(rows=((3, low, high),), centers=centers, width=width,
                   bounds=(left, right, low-.025, high+.025))
-    cut_bridge_windows(mesh, reveal, uv, ray_start=inner_ray, **params)
+    cut_bridge_windows(mesh, reveal, uv, ray_start=inner_ray, ray_slope_x=ray_slope, **params)
     panes.extend(cut_bridge_windows(mesh, reveal, uv, **params))
 
 deferred = json.loads((folder / 'atlas_windows_deferred.json').read_text(encoding='utf-8'))

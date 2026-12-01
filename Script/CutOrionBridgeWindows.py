@@ -8,16 +8,16 @@ from mathutils.geometry import delaunay_2d_cdt
 def cut_bridge_windows(mesh, material, uv, *, rows=((2, 200.22, 202.95), (1, 205., 207.1)),
                        centers=(-712.9, -704.3, -695.7, -687.1), width=7.8,
                        bounds=(-717.1, -682.9, 200.1, 207.25), depth=.32,
-                       ray_start=500.):
+                       ray_start=500., ray_slope_x=0.):
     source = BVHTree.FromBMesh(mesh)
+    mid_x = (bounds[0]+bounds[1])/2
     windows = []
     for side in (-1, 1):
         def sample(x, z):
-            hit, *_ = source.ray_cast(Vector((x, side * ray_start, z)), Vector((0, -side, 0)))
+            hit, *_ = source.ray_cast(Vector((x, side * (ray_start+ray_slope_x*(x-mid_x)), z)), Vector((0, -side, 0)))
             assert hit is not None, (side, x, z)
             return abs(hit.y)
 
-        mid_x = (bounds[0]+bounds[1])/2
         base_z, top_z = bounds[2:]
         base = sample(mid_x, base_z)
         slope = (sample(mid_x, top_z) - base) / (top_z-base_z)
@@ -113,7 +113,7 @@ def cut_bridge_windows(mesh, material, uv, *, rows=((2, 200.22, 202.95), (1, 205
             for dz in (-.46, 0., .46):
                 z = z0 + dz*(pane['high']-pane['low'])
                 x = pane['x'] + dx*width
-                hit, *_ = target.ray_cast(Vector((x, side*ray_start, z)), Vector((0,-side,0)))
+                hit, *_ = target.ray_cast(Vector((x, side*(ray_start+ray_slope_x*(x-mid_x)), z)), Vector((0,-side,0)))
                 y = pane['interiorY'] + pane['slopeYPerZ']*(z-z0) + pane['slopeYPerX']*(x-pane['x'])
                 assert hit is None or side * (hit.y-y) < -.08, (pane, x, z, hit)
     return windows
