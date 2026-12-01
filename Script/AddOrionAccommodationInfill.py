@@ -9,6 +9,14 @@ DECK_10 = 1.858252861
 DECK_11 = DECK_10 - 4.2
 CREW_FLOORS = (DECK_10, DECK_11, DECK_11-4.2)
 LEVELS = (DECK_10, 6.05, 10.24, 14.43, 18.30, 23.18, 28.25)
+
+
+def stair_enclosure_height(index):
+    if index + 1 == len(LEVELS):
+        return 3.24
+    return LEVELS[index + 1] - LEVELS[index] + .02
+
+
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
@@ -119,9 +127,10 @@ for side in (-1,1):
         box('Infill stair bypass',634.5,70,-.12,3,12.04,.24)
         box('Infill stair landing',631.1,65,-.12,3.8,2,.24)
         box('Infill stair landing',631.1,75,-.12,3.8,2,.24)
-        box('Infill stair end enclosure',632.5,75.93,1.62,7,.14,3.24)
-        box('Infill stair shaft side',629.15,70,1.62,.16,12,3.24)
-        box('Infill stair bypass wall',635.92,70,1.62,.16,12,3.24)
+        enclosure = stair_enclosure_height(index)
+        box('Infill stair end enclosure',632.5,75.93,enclosure/2,7,.14,enclosure)
+        box('Infill stair shaft side',629.15,70,enclosure/2,.16,12,enclosure)
+        box('Infill stair bypass wall',635.92,70,enclosure/2,.16,12,enclosure)
         box('Infill stair inner guard',632.92,70,.55,.16,8,1.1)
 
         if index>0:

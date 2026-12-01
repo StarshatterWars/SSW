@@ -52,6 +52,12 @@ for section, x0, x1, y0, y1, low, high, width in (
                                  centers=tuple(centers), width=width,
                                  bounds=(x0,x1,low-.08,high+.08))
     supplemental.extend(windows)
+
+observation = cut_bridge_windows(
+    mesh, reveal, uv, rows=((10, 2.64, 4.75),),
+    centers=(637., 646., 655., 664.), width=6.,
+    bounds=(633.75, 667.25, 2.56, 4.83), ray_start=215.)
+
 mesh.normal_update()
 mesh.to_mesh(hull.data)
 mesh.free()
@@ -65,5 +71,6 @@ bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(folder / (hull.name+'.blend')))
 (folder / 'forward_bridge_windows.json').write_text(json.dumps(panes, indent=2)+'\n', encoding='utf-8')
 (folder / 'supplemental_windows.json').write_text(json.dumps(supplemental, indent=2)+'\n', encoding='utf-8')
+(folder / 'observation_windows.json').write_text(json.dumps(observation, indent=2)+'\n', encoding='utf-8')
 print(f'ORION_FORWARD_BRIDGE_WINDOWS {len(panes)} welded and ray-checked cutouts')
 print(f'ORION_SUPPLEMENTAL_WINDOWS {len(supplemental)} welded and ray-checked cutouts')

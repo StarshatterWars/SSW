@@ -55,8 +55,8 @@ def deck(label, a, b, c, d, z):
     box(label, a,b,c,d,z-.22,z)
 
 
-def light(x,y,z):
-    actor = spawn(unreal.PointLight, 'Core overhead light', x,y,z)
+def light(x,y,z,label='Core overhead light'):
+    actor = spawn(unreal.PointLight, label, x,y,z)
     component = actor.get_component_by_class(unreal.PointLightComponent)
     component.set_intensity(530)
     component.set_attenuation_radius(1450)
@@ -122,6 +122,64 @@ def fenris_tread(riser, forward):
     component.set_collision_profile_name('NoCollision')
 
 
+def fit_deck10_observation():
+    panes = json.loads((SOURCE / 'observation_windows.json').read_text(encoding='utf-8'))
+    assert len(panes) == 8
+    for actor in actors.get_all_level_actors():
+        label = actor.get_actor_label()
+        if label.startswith('Deck 10 observation '):
+            assert actors.destroy_actor(actor)
+            continue
+        if not label.startswith('Orion window decks / ') or 'DECK 2  OBSERVATION' not in label:
+            continue
+        if 'outboard backing' in label or 'future glazing bay' in label:
+            assert actors.destroy_actor(actor)
+        elif isinstance(actor, unreal.TextRenderActor):
+            location = actor.get_actor_location()
+            location.y = 21200 if location.y > 0 else -21200
+            location.z = 510
+            actor.set_actor_location(location, False, False)
+    for side in (-1, 1):
+        def return_panel(name, a, b, near, far, low, high):
+            c, d = sorted((side*near, side*far))
+            box('Deck 10 observation ' + name, a, b, c, d, low, high)
+
+        return_panel('floor extension', 632.,669.,203.95,213.95,1.60,1.858252861)
+        return_panel('ceiling extension', 632.,669.,203.95,212.35,5.58,5.78)
+        for x in (632.,669.):
+            return_panel('end return', x-.12,x+.12,203.88,212.32,1.60,5.78)
+        for a,b in ((631.88,633.76),(667.24,669.12)):
+            return_panel('side jamb', a,b,211.85,212.35,1.82,5.68)
+        return_panel('sill', 633.70,667.30,212.28,213.64,1.82,2.57)
+        return_panel('head', 633.70,667.30,212.15,212.38,4.82,5.69)
+        for x in (639.,651.,663.):
+            light(x, side*208.5, 5.20, 'Deck 10 observation overhead light')
+    for pane in panes:
+        x,y,z = pane['x'],pane['interiorY'],(pane['low']+pane['high'])/2
+        slope = pane['slopeYPerZ']
+        width = pane['width']/2 + .012
+        height = (pane['high']-pane['low'])/2*hypot(1,slope) + .012
+        box('Deck 10 observation glazing',x-width,x+width,y-.025,y+.025,z-height,z+height,
+            glass,roll=degrees(atan(slope)))
+
+
+def open_observation_stair_exit():
+    # Preserve the partition between the hall and stair shaft. Stop it
+    # short of the last flight so the 194 m lane opens into the rec deck.
+    for side, name in ((-1, 'Port'), (1, 'Starboard')):
+        partition, = [
+            actor for actor in actors.get_all_level_actors()
+            if actor.get_actor_label().startswith(f'Forward windows / {name} Deck 1 room partition')
+            and abs(actor.get_actor_location().x-62400) < 2
+        ]
+        location = partition.get_actor_location()
+        scale = partition.get_actor_scale3d()
+        location.y = side * (179. + 192.55) * 50
+        scale.y = 192.55 - 179.
+        partition.set_actor_scale3d(scale)
+        partition.set_actor_location(location, False, False)
+
+
 def stairwell(x, levels, flights, name):
     x0, x1 = x-5.3, x+5.3
     deck(name+' foundation', x0-1.7,x1+3,-2.9,2.9,levels[0])
@@ -158,6 +216,8 @@ def stairwell(x, levels, flights, name):
 
 
 fit_hull()
+fit_deck10_observation()
+open_observation_stair_exit()
 panes = json.loads((SOURCE / 'dorsal_windows.json').read_text(encoding='utf-8'))
 bridge = json.loads((SOURCE / 'forward_bridge_windows.json').read_text(encoding='utf-8'))
 supplemental = json.loads((SOURCE / 'supplemental_windows.json').read_text(encoding='utf-8'))
