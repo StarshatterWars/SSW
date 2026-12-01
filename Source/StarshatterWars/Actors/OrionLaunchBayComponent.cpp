@@ -135,19 +135,26 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             ChaseRows[Group.ChaseRow] = Part;
         }
     }
-    if (Layout->PilotLift.Travel > 0.f)
+    const auto InstallLift = [this](const FOrionLiftPlacement& Placement)
     {
-        const FTransform LiftTransform = Layout->PilotLift.Transform * GetComponentTransform();
-        PilotElevator = GetWorld()->SpawnActorDeferred<AOrionIslandElevator>(
+        if (Placement.Travel <= 0.f)
+            return;
+
+        const FTransform LiftTransform = Placement.Transform * GetComponentTransform();
+        auto* Lift = GetWorld()->SpawnActorDeferred<AOrionIslandElevator>(
             AOrionIslandElevator::StaticClass(), LiftTransform, GetOwner(), nullptr,
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-        if (PilotElevator)
+        if (Lift)
         {
-            PilotElevator->Configure(Layout->PilotLift);
-            PilotElevator->FinishSpawning(LiftTransform);
-            PilotElevator->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+            Lift->Configure(Placement);
+            Lift->FinishSpawning(LiftTransform);
+            Lift->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+            InstalledLifts.Add(Lift);
         }
-    }
+    };
+    InstallLift(Layout->PilotLift);
+    for (const FOrionLiftPlacement& Placement : Layout->PersonnelLifts)
+        InstallLift(Placement);
     for (const FOrionLaunchLight& Fixture : Layout->Lights)
     {
         auto* Light = NewObject<UPointLightComponent>(GetOwner());
@@ -434,7 +441,7 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
             Terminal->Destroy();
     for (APersonnelSlidingDoor* Door : CrewDoors)
         if (IsValid(Door)) Door->Destroy();
-    if (IsValid(PilotElevator))
-        PilotElevator->Destroy();
+    for (AOrionIslandElevator* Lift : InstalledLifts)
+        if (IsValid(Lift)) Lift->Destroy();
     Super::EndPlay(Reason);
 }

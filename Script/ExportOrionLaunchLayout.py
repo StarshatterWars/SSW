@@ -70,11 +70,6 @@ def export_layout(player_start, include_review_signs=False):
     fighter_platforms = []
     pilot_actor, = (actor for actor in scene if isinstance(actor, unreal.OrionIslandElevator)
                     and actor.get_actor_label().endswith(" pilot elevator"))
-    pilot_lift = unreal.OrionLiftPlacement()
-    pilot_lift.set_editor_property("transform", pilot_actor.get_actor_transform())
-    pilot_lift.set_editor_property("travel", pilot_actor.get_editor_property("travel_centimeters"))
-    pilot_lift.set_editor_property("speed", pilot_actor.get_editor_property("speed_centimeters"))
-
     def lift_part(component, parent_transform):
         part = unreal.OrionLiftPart()
         part.set_editor_property("mesh", component.get_editor_property("static_mesh"))
@@ -84,15 +79,27 @@ def export_layout(player_start, include_review_signs=False):
         part.set_editor_property("collision", component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION)
         return part
 
-    pilot_lift.set_editor_property("mechanism", [
-        lift_part(pilot_actor.get_editor_property(name), pilot_actor.get_actor_transform())
-        for name in ("platform", "lower_gate", "upper_gate", "cabin_door_port", "cabin_door_starboard")
-    ])
-    platform_transform = pilot_actor.get_editor_property("platform").get_world_transform()
-    pilot_lift.set_editor_property("cabin", [
-        lift_part(actor.get_component_by_class(unreal.StaticMeshComponent), platform_transform)
-        for actor in scene if isinstance(actor, unreal.StaticMeshActor) and actor.get_attach_parent_actor() == pilot_actor
-    ])
+    def lift_placement(lift):
+        placement = unreal.OrionLiftPlacement()
+        transform = lift.get_actor_transform()
+        placement.set_editor_property("transform", transform)
+        placement.set_editor_property("travel", lift.get_editor_property("travel_centimeters"))
+        placement.set_editor_property("speed", lift.get_editor_property("speed_centimeters"))
+        placement.set_editor_property("mechanism", [
+            lift_part(lift.get_editor_property(name), transform)
+            for name in ("platform", "lower_gate", "upper_gate", "cabin_door_port", "cabin_door_starboard")
+        ])
+        platform_transform = lift.get_editor_property("platform").get_world_transform()
+        placement.set_editor_property("cabin", [
+            lift_part(actor.get_component_by_class(unreal.StaticMeshComponent), platform_transform)
+            for actor in scene if isinstance(actor, unreal.StaticMeshActor) and actor.get_attach_parent_actor() == lift
+        ])
+        return placement
+
+    personnel_elevators = [actor for actor in scene if isinstance(actor, unreal.OrionIslandElevator)
+                           and actor.get_actor_label() == "Enlisted personnel lift"]
+    pilot_lift = lift_placement(pilot_actor)
+    personnel_lifts = [lift_placement(lift) for lift in personnel_elevators]
 
     for actor in scene:
         hidden = editor_hidden(actor)
@@ -164,7 +171,8 @@ def export_layout(player_start, include_review_signs=False):
                 continue
             leaf = actor.get_editor_property("leaf_mesh")
             add(leaf, [leaf.get_world_transform()])
-        elif isinstance(actor, unreal.OrionIslandElevator) and actor != pilot_actor:
+        elif (isinstance(actor, unreal.OrionIslandElevator) and actor != pilot_actor
+              and actor not in personnel_elevators):
             for name in ("platform", "upper_gate"):
                 part = actor.get_editor_property(name)
                 add(part, [part.get_world_transform()], walk=name == "upper_gate")
@@ -242,6 +250,7 @@ def export_layout(player_start, include_review_signs=False):
     layout.set_editor_property("terminals", terminal_placements)
     layout.set_editor_property("fighter_lift_positions", fighter_lifts)
     layout.set_editor_property("pilot_lift", pilot_lift)
+    layout.set_editor_property("personnel_lifts", personnel_lifts)
     assert len(crew_doors) == 25
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)
     assert len(interior_signs) >= 3

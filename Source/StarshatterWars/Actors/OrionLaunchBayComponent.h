@@ -137,6 +137,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     FOrionLiftPlacement PilotLift;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    TArray<FOrionLiftPlacement> PersonnelLifts;
 };
 
 UCLASS(ClassGroup = (Carrier), Blueprintable, meta = (BlueprintSpawnableComponent))
@@ -212,7 +215,7 @@ private:
     TArray<TObjectPtr<APersonnelSlidingDoor>> CrewDoors;
 
     UPROPERTY(Transient)
-    TObjectPtr<AOrionIslandElevator> PilotElevator;
+    TArray<TObjectPtr<AOrionIslandElevator>> InstalledLifts;
 
     FVector2D ShieldExtent = FVector2D::ZeroVector;
     FTimerHandle ChaseTimer;
