@@ -5,6 +5,7 @@
 #include "OrionBedActor.generated.h"
 
 class UAnimSequence;
+class AOrionReadyRoomTerminal;
 
 UCLASS(Abstract, Blueprintable)
 class STARSHATTERWARS_API AOrionPoseAnchorActor : public AActor
@@ -40,4 +41,7 @@ class STARSHATTERWARS_API AOrionSeatActor : public AOrionPoseAnchorActor
 
 public:
     AOrionSeatActor();
+
+    UPROPERTY(EditInstanceOnly, Category = "Orion|Pose")
+    TObjectPtr<AOrionReadyRoomTerminal> LinkedTerminal;
 };

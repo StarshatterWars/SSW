@@ -95,6 +95,12 @@ struct FOrionTerminalPlacement
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     bool bDisplayOnly = false;
 
+    UPROPERTY(EditAnywhere, Category = "Ready Room", meta = (ClampMin = "0"))
+    float DisplayRange = 0.f;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    TArray<FTransform> PopupSeats;
+
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     TArray<FText> WayfindingPages;
 

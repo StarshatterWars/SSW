@@ -57,6 +57,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         if (Sorties)
         {
             FOrionTerminalPlacement Footage = *Sorties;
+            Footage.PopupSeats.Reset();
             Footage.Screen = EOrionReadyRoomScreen::Footage;
             Footage.Transform.AddToTranslation(FVector(0, 440, 0));
             TerminalPlacements.Add(Footage);
@@ -265,6 +266,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             continue;
         Terminal->Screen = Placement.Screen;
         Terminal->bDisplayOnly = Placement.bDisplayOnly;
+        Terminal->DisplayRange = Placement.DisplayRange;
         if (auto* Panel = Cast<ADirectionalPanelActor>(Terminal))
         {
             Panel->PanelId = Placement.PanelId;
@@ -273,6 +275,20 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Terminal->FinishSpawning(WorldTransform);
         Terminal->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         Terminals.Add(Terminal);
+
+        for (const FTransform& SeatTransform : Placement.PopupSeats)
+        {
+            FActorSpawnParameters Params;
+            Params.Owner = GetOwner();
+            if (auto* Seat = GetWorld()->SpawnActor<AOrionSeatActor>(
+                    AOrionSeatActor::StaticClass(), SeatTransform * GetComponentTransform(), Params))
+            {
+                Seat->LinkedTerminal = Terminal;
+                Seat->InteractionDistance = 100.f;
+                Seat->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+                InstalledPoseAnchors.Add(Seat);
+            }
+        }
     }
 
     for (const FOrionCorridorSection& Section : Layout->CorridorSections)

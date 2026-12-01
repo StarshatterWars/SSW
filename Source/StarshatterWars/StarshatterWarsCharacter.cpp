@@ -228,7 +228,14 @@ bool AStarshatterWarsCharacter::TryUsePoseAnchor()
     if (!Nearest)
         return false;
 
-    return BeginPoseAction(Nearest->PoseAction, Nearest->PoseAnimation, Nearest->GetActorTransform());
+    if (!BeginPoseAction(Nearest->PoseAction, Nearest->PoseAnimation, Nearest->GetActorTransform()))
+        return false;
+
+    if (auto* Seat = Cast<AOrionSeatActor>(Nearest); Seat && IsValid(Seat->LinkedTerminal))
+        if (auto* Player = Cast<APlayerController>(GetController()))
+            Seat->LinkedTerminal->Activate(*Player, true);
+
+    return true;
 }
 
 void AStarshatterWarsCharacter::UseReadyRoomTerminal()

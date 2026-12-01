@@ -30,6 +30,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SDPIScaler.h"
@@ -212,6 +213,14 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget
 void AOrionReadyRoomTerminal::BeginPlay()
 {
     Super::BeginPlay();
+    if (DisplayRange > 0.f)
+    {
+        MonitorHousing->SetVisibility(false);
+        HousingCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Display->SetRelativeLocation(FVector::ZeroVector);
+        Display->SetTickWhenOffscreen(false);
+        Display->SetManuallyRedraw(true);
+    }
     if (Screen == EOrionReadyRoomScreen::Wayfinding)
         HousingCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if (bDisplayOnly || Screen == EOrionReadyRoomScreen::Footage)
@@ -327,6 +336,17 @@ void AOrionReadyRoomTerminal::UpdateLoadoutScreen(const Ship* Pilot)
 
 void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
 {
+    if (DisplayRange > 0.f)
+    {
+        const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+        const APlayerCameraManager* Camera = Controller ? Controller->PlayerCameraManager : nullptr;
+        const bool bInRange = Camera &&
+            FVector::DistSquared(Camera->GetCameraLocation(), GetActorLocation()) <= FMath::Square(DisplayRange);
+        Display->SetVisibility(bInRange);
+        if (!bInRange)
+            return;
+    }
+
     const TCHAR* Heading = TEXT("FLIGHT OPERATIONS");
     FString Data;
     const auto* Carrier = Cast<AShipActor>(GetOwner());
@@ -651,9 +671,9 @@ void AOrionReadyRoomTerminal::EndPlay(const EEndPlayReason::Type Reason)
     Super::EndPlay(Reason);
 }
 
-bool AOrionReadyRoomTerminal::Activate(APlayerController& Player)
+bool AOrionReadyRoomTerminal::Activate(APlayerController& Player, bool bSeatedAtTerminal)
 {
-    if (bDisplayOnly || !Player.GetPawn() || !IsInRange(*Player.GetPawn()))
+    if (bDisplayOnly || !Player.GetPawn() || (!bSeatedAtTerminal && !IsInRange(*Player.GetPawn())))
         return false;
 
     TArray<UUserWidget*> Screens;

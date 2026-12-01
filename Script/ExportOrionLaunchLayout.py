@@ -69,6 +69,12 @@ def export_layout(player_start, include_review_signs=False):
     cabinet_doors = []
     beds = []
     seats = []
+    popup_seats = defaultdict(list)
+    for actor in scene:
+        if isinstance(actor, unreal.OrionSeatActor):
+            linked = actor.get_editor_property("linked_terminal")
+            if linked:
+                popup_seats[linked.get_path_name()].append(actor.get_actor_transform())
     corridor_sections = []
     fighter_lifts = []
     fighter_platforms = []
@@ -119,7 +125,8 @@ def export_layout(player_start, include_review_signs=False):
                 "Orion forward deck reservations"):
             continue
         if isinstance(actor, unreal.OrionSeatActor):
-            seats.append(actor.get_actor_transform())
+            if not actor.get_editor_property("linked_terminal"):
+                seats.append(actor.get_actor_transform())
             continue
         if isinstance(actor, unreal.OrionBedActor):
             beds.append(actor.get_actor_transform())
@@ -154,6 +161,8 @@ def export_layout(player_start, include_review_signs=False):
             terminal.set_editor_property("transform", actor.get_actor_transform())
             terminal.set_editor_property("screen", actor.get_editor_property("screen"))
             terminal.set_editor_property("display_only", actor.get_editor_property("display_only"))
+            terminal.set_editor_property("display_range", actor.get_editor_property("display_range"))
+            terminal.set_editor_property("popup_seats", popup_seats.get(actor.get_path_name(), []))
             if isinstance(actor, unreal.DirectionalPanelActor):
                 terminal.set_editor_property("panel_id", actor.get_editor_property("panel_id"))
                 terminal.set_editor_property("wayfinding_pages", actor.get_editor_property("wayfinding_pages"))

@@ -44,7 +44,7 @@ public:
     static constexpr double DisplayWidth = 1440.0;
     static constexpr double DisplayHeight = 810.0;
     static TSharedRef<SWidget> FrameDisplay(TSharedRef<SWidget> Content);
-    bool Activate(APlayerController& Player);
+    bool Activate(APlayerController& Player, bool bSeatedAtTerminal = false);
     void UpdateLiveDisplay(Ship* Pilot);
     bool IsInRange(const APawn& Pawn) const;
 
@@ -53,6 +53,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Terminal")
     bool bDisplayOnly = false;
+
+    UPROPERTY(EditAnywhere, Category = "Terminal", meta = (ClampMin = "0"))
+    float DisplayRange = 0.f;
 
 protected:
     virtual FText GetWayfindingHeading() const { return INVTEXT("WAYFINDING"); }
