@@ -13,6 +13,13 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
+namespace
+{
+    // Keep the controls inside the Living Quarters shell's recessed rear wall.
+    constexpr double CabinPanelX = -145.0;
+    constexpr double CabinLabelX = CabinPanelX + 7.0;
+}
+
 void AOrionLiftActor::BeginPlay()
 {
     for (int32 Index = 1; Index < Stops.Num() - 1; ++Index)
@@ -40,7 +47,7 @@ void AOrionLiftActor::BeginPlay()
     {
         LowerCallLabel->SetVisibility(false);
         UpperCallLabel->SetVisibility(false);
-        AddControlPanel(Platform, FVector(-193, 0, 185), FVector2D(312, 110));
+        AddControlPanel(Platform, FVector(CabinPanelX, 0, 179), FVector2D(262, 106));
     }
 
     for (int32 Index = 0; Index < Stops.Num(); ++Index)
@@ -50,7 +57,7 @@ void AOrionLiftActor::BeginPlay()
                  FText::AsNumber(Stops[Index].Deck), 15.f);
     }
     if (!Stops.IsEmpty())
-        AddLabel(Platform, FVector(-186, 0, 225) / Platform->GetRelativeScale3D(),
+        AddLabel(Platform, FVector(CabinLabelX, 0, 216) / Platform->GetRelativeScale3D(),
                  FRotator::ZeroRotator, INVTEXT("[ E ] SELECT DECK"), 12.f);
 }
 
@@ -75,7 +82,7 @@ UTextRenderComponent* AOrionLiftActor::AddLabel(USceneComponent* Parent, FVector
 
 FVector AOrionLiftActor::GetButtonPosition(int32 Index) const
 {
-    return FVector(-186, -120 + (Index % 5) * 60, 183 - (Index / 5) * 33);
+    return FVector(CabinLabelX, -100 + (Index % 5) * 50, 179 - (Index / 5) * 31);
 }
 
 bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
