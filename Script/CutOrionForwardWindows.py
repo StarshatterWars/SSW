@@ -12,6 +12,7 @@ from mathutils.geometry import delaunay_2d_cdt
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from CutOrionBridgeWindows import cut_bridge_windows
+from CutOrionAtlasWindows import cut_atlas_windows, export_glazing
 SOURCE = ROOT / "Saved/Phase6/OrionLaunchBayComponents/OrionHullWithoutLaunchInterior.fbx"
 OUTPUT = ROOT / "ArtSource/Assets/Orion/Windows"
 # In the launch-review coordinate system, measured from the emissive atlas.
@@ -196,6 +197,9 @@ def main():
         assert edge and edge.is_manifold and edge.is_contiguous, (a.co, b.co)
     bridge_windows = cut_bridge_windows(mesh, reveal_slot, uv_layer)
     mesh.normal_update()
+    atlas_panes, deferred = cut_atlas_windows(mesh, reveal_slot, uv_layer,
+        ROOT / "ArtSource/Assets/Orion/Windows/atlas_window_candidates.json")
+    mesh.normal_update()
     mesh.to_mesh(hull.data)
     mesh.free()
     hull.data.update()
@@ -221,9 +225,11 @@ def main():
     bpy.ops.export_scene.fbx(filepath=str(OUTPUT / (hull.name + ".fbx")), use_selection=True,
                              object_types={"MESH"}, add_leaf_bones=False, bake_anim=False,
                              mesh_smooth_type="FACE")
+    export_glazing(atlas_panes, OUTPUT / "OrionAtlasWindowGlazing.fbx")
     bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT / (hull.name + ".blend")))
     (OUTPUT / "forward_windows.json").write_text(json.dumps(windows, indent=2) + "\n")
     (OUTPUT / "bridge_windows.json").write_text(json.dumps(bridge_windows, indent=2) + "\n")
+    (OUTPUT / "atlas_windows_deferred.json").write_text(json.dumps(deferred, separators=(",", ":")) + "\n")
     print(f"ORION_BRIDGE_WINDOWS {len(bridge_windows)} clear apertures welded on Decks 1 and 2")
     print(f"ORION_FORWARD_WINDOWS {len(windows)} clear apertures with welded interior walls and divider returns")
 

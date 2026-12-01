@@ -263,6 +263,34 @@ def fit_window_room_envelope():
                 label.startswith("Forward windows / ") and label.endswith(old_join_labels)):
             assert actors.destroy_actor(actor)
 
+    glaze_fbx = source / "OrionAtlasWindowGlazing.fbx"
+    glaze_asset = "/Game/Models/Orion/Windows/SM_OrionAtlasWindowGlazing"
+    glaze_hash = sha256(glaze_fbx.read_bytes()).hexdigest()
+    glaze_mesh = assets.load_asset(glaze_asset) if assets.does_asset_exist(glaze_asset) else None
+    if not glaze_mesh or metadata.get_metadata_tag(glaze_mesh, "OrionWindowSource") != glaze_hash:
+        task = unreal.AssetImportTask()
+        task.filename = str(glaze_fbx)
+        task.destination_path, task.destination_name = glaze_asset.rsplit("/", 1)
+        task.automated = True
+        task.replace_existing = True
+        options = unreal.FbxImportUI()
+        options.import_as_skeletal = False
+        options.import_materials = False
+        options.import_textures = False
+        options.static_mesh_import_data.set_editor_property("auto_generate_collision", False)
+        task.options = options
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+        glaze_mesh, = task.get_objects()
+        glaze_mesh.set_material(0, glass)
+        metadata.set_metadata_tag(glaze_mesh, "OrionWindowSource", glaze_hash)
+        assert assets.save_loaded_asset(glaze_mesh)
+    glazing = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector())
+    glazing.set_actor_label(prefix + "atlas glazing")
+    glazing_component = glazing.get_component_by_class(unreal.StaticMeshComponent)
+    glazing_component.set_static_mesh(glaze_mesh)
+    glazing_component.set_collision_profile_name("NoCollision")
+    glazing_component.set_cast_shadow(False)
+
     def box(label, center, size, material, rotation=unreal.Rotator(), hidden=False):
         actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*(100 * axis for axis in center)), rotation)
         actor.set_actor_label(prefix + label)
