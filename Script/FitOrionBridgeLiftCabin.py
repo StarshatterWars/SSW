@@ -1,4 +1,4 @@
-"""Fit the Orion Living Quarters cabin mesh inside the native bridge lift."""
+"""Fit the Orion Living Quarters cabin mesh in the Orion bridge and accommodation lifts."""
 from pathlib import Path
 import sys
 import unreal
@@ -13,20 +13,21 @@ assert levels.load_level('/Game/ThirdPerson/Maps/OrionReadyRoomReview')
 start,=(a.get_actor_transform() for a in actors.get_all_level_actors() if isinstance(a,unreal.PlayerStart))
 assert levels.load_level('/Game/ThirdPerson/Maps/OrionCentralCoreReview')
 scene=actors.get_all_level_actors()
-lift,=(a for a in scene if isinstance(a,unreal.OrionLiftActor)
-       and a.get_actor_label()=='Bridge mezzanine personnel lift')
-folder='Orion bridge lift cabin finish'
+lifts = [a for a in scene if isinstance(a, unreal.OrionIslandElevator) and
+         (a.get_actor_label() == 'Bridge mezzanine personnel lift'
+          or str(a.get_folder_path()) == 'Orion accommodations lifts')]
+assert len(lifts) == 3
+folder = 'Orion lift cabin finish'
 for actor in scene:
-    if str(actor.get_folder_path())==folder:
+    if str(actor.get_folder_path()) in (folder, 'Orion bridge lift cabin finish'):
         assert actors.destroy_actor(actor)
 
-platform=lift.get_editor_property('platform')
-frame=lift.get_actor_transform()
-lower=lift.get_actor_location().z
 pack='/Game/SciFiOrionMarsLivingQuarters/Meshes/ElevatorMeshes/'
 keep=unreal.AttachmentRule.KEEP_WORLD
 
-def finish(name,mesh_name,local_center,scale):
+def finish(lift, name, mesh_name, local_center, scale):
+    platform = lift.get_editor_property('platform')
+    frame = lift.get_actor_transform()
     mesh=assets.load_asset(pack+mesh_name)
     assert mesh,mesh_name
     bounds=mesh.get_bounds()
@@ -50,10 +51,14 @@ def finish(name,mesh_name,local_center,scale):
     assert abs(actual.z-center.z)<.1
     assert extent.x<201 and extent.y<172,(name,extent)
 
-finish('Bridge lift / Living Quarters cabin shell','SM_ElevatorInnerV02',
-       unreal.Vector(-1,0,139),unreal.Vector(.875,1.2,.94))
-finish('Bridge lift / Living Quarters handrails','SM_ElevatorInnerHandRails',
-       unreal.Vector(0,0,141),unreal.Vector(.875,1.2,.94))
+for lift in lifts:
+    name = lift.get_actor_label()
+    scale = unreal.Vector(.875, 1.2, .94)
+    finish(lift, name + ' / Living Quarters cabin shell', 'SM_ElevatorInnerV02',
+           unreal.Vector(-1, 0, 139), scale)
+    finish(lift, name + ' / Living Quarters handrails', 'SM_ElevatorInnerHandRails',
+           unreal.Vector(0, 0, 141), scale)
+
 assert levels.save_current_level()
 export_layout(start,include_review_signs=True)
-unreal.log('ORION_BRIDGE_LIFT_CABIN_FINISH_BAKED')
+unreal.log('ORION_PACK_LIFT_CABINS_BAKED count=3')
