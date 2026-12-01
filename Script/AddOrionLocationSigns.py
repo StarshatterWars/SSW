@@ -41,7 +41,7 @@ for side, name in ((-1,'PORT SIDE'),(1,'STARBOARD SIDE')):
     sign('7',f'{name} · FORWARD','TRAINING  /  SUPPLY DISTRIBUTION',
          632.53,side*31.,38.,180)
 
-sign('3','CENTRAL · DORSAL CONNECTOR','BRIDGE FORWARD  /  OBSERVATORY AFT',
+sign('2','CENTRAL · DORSAL CONNECTOR','BRIDGE FORWARD  /  OBSERVATORY AFT',
      -349.,-7.86,165.60,90)
 assert levels.save_current_level()
 unreal.log('ORION_JUNCTION_SIGNS_SAVED junctions=15')

@@ -103,7 +103,8 @@ def export_layout(player_start, include_review_signs=False):
         return placement
 
     personnel_elevators = [actor for actor in scene if isinstance(actor, unreal.OrionIslandElevator)
-                           and actor.get_actor_label() in ("Enlisted personnel lift", "Bridge mezzanine personnel lift")]
+                           and (actor.get_actor_label() in ("Enlisted personnel lift", "Bridge mezzanine personnel lift")
+                                or str(actor.get_folder_path()) == "Orion accommodations lifts")]
     pilot_lift = lift_placement(pilot_actor)
     personnel_lifts = [lift_placement(lift) for lift in personnel_elevators]
 

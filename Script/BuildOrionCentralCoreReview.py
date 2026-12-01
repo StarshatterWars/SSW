@@ -312,7 +312,7 @@ sign('AFT  /  STELLAR OBSERVATORY',-660.,0,floor+2.6)
 sign('COMMAND OFFICES  /  BRIEFING  /  WATCH STATION',-701.,0,199.65)
 sign('STELLAR OBSERVATORY  /  OBSERVATION LOUNGE',-701.,0,207.1)
 sign('FORWARD  /  THREE-LEVEL BRIDGE',4.,0,floor+2.6)
-sign('DECK 3  /  CENTRAL CORE',-370.,0,floor+2.6)
+sign('DECK 2  /  CENTRAL CORE',-370.,0,floor+2.6)
 start, = [a for a in actors.get_all_level_actors() if isinstance(a, unreal.PlayerStart)]
 start.set_actor_location(vec(-361.,0,floor+1.05),False,False)
 start.set_actor_rotation(unreal.Rotator(yaw=180),False)

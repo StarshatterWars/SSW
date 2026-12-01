@@ -118,7 +118,7 @@ for number,z,caption in (('12',-6.541747139,'CREW QUARTERS / MESSES / MEDBAY'),
 for number,z,caption in (('1',173.6,'COMMAND GALLERY'),('2',165.6,'MAIN BRIDGE'),
                          ('3',144.1,'FLEET OPERATIONS')):
     marker(number,caption,'Command',90.,2.984,z,90,3.3)
-marker('3','DORSAL CONNECTOR / BRIDGE', 'Command',-385.,7.885,165.6,-90,4.65)
+marker('2','DORSAL CONNECTOR / BRIDGE', 'Command',-385.,7.885,165.6,-90,4.65)
 marker('4','COMMAND SUPPORT / CENTRAL CORE', 'Command',-385.,2.984,109.,90,3.65)
 
 
