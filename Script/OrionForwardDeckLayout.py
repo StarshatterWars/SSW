@@ -9,7 +9,7 @@ time are review elevations pending the ship-wide lift and stair design.
 ZONES = (
     (1, 'Forward bridge command gallery', (18, 78, -32, 32, 173.6, 4.2), 'command'),
     (2, 'Forward main bridge', (18, 78, -37, 37, 165.6, 5.0), 'command'),
-    (3, 'Forward bridge fleet operations', (18, 78, -37, 37, 148.9, 5.0), 'command'),
+    (3, 'Forward bridge fleet operations', (-5, 82.9, -34.1, 34.1, 144.1, 12.5), 'command'),
     (1, 'Aft stellar observatory and observation lounge', (-717, -682, -32, 32, 204.5, 4.0), 'rec'),
     (2, 'Aft command offices, briefing and watch station', (-717, -682, -32, 32, 197.0, 7.0), 'command'),
     (3, 'Dorsal command connector', (-679, 132, -3, 3, 161.0, 3.7), 'command'),

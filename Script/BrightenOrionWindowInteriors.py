@@ -41,14 +41,15 @@ def spawn(cls, label, position):
 rows = defaultdict(list)
 source = Path(unreal.Paths.project_dir()) / 'ArtSource/Assets/Orion/Windows'
 for section, expected, depth in (('dorsal', 36, 2.85), ('forward', 88, 3.9), ('bridge', 16, 5.5),
-                                 ('forward_bridge', 30, 3.3)):
+                                 ('forward_bridge', 44, 3.3), ('supplemental', 86, 3.9)):
     panes = json.loads((source / f'{section}_windows.json').read_text(encoding='utf-8'))
     assert len(panes) == expected, section
     for pane in panes:
         side = pane['side']
         center = (pane['low']+pane['high'])/2
         rise = (pane['high']-pane['low'])*(.12 if section == 'dorsal' else .29)
-        y = pane['interiorY'] + rise*pane['slopeYPerZ'] - side*depth
+        recess = 7.0 if section == 'forward_bridge' and pane['deck'] == 3 else depth
+        y = pane['interiorY'] + rise*pane['slopeYPerZ'] - side*recess
         # Position behind the actual sloped reveal, near the upper third.
         diffuser = unreal.Vector(pane['x']*100, y*100, (center+rise)*100)
         actor = spawn(unreal.StaticMeshActor, f'{section.title()} recessed window fixture', diffuser)

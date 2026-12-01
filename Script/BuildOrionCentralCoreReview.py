@@ -1,6 +1,6 @@
 """Fit the dorsal hull and walkable stair core in a separate Orion review map."""
 import json
-from math import ceil
+from math import atan, ceil, degrees, hypot
 from pathlib import Path
 
 import unreal
@@ -39,10 +39,10 @@ def spawn(cls, label, x, y, z, rotation=None):
     return actor
 
 
-def box(label, a, b, c, d, low, high, material=steel, roll=0):
+def box(label, a, b, c, d, low, high, material=steel, roll=0, yaw=0):
     assert a<b and c<d and low<high, label
     actor = spawn(unreal.StaticMeshActor, label, (a+b)/2, (c+d)/2, (low+high)/2,
-                  unreal.Rotator(roll=roll))
+                  unreal.Rotator(roll=roll, yaw=yaw))
     actor.set_actor_scale3d(unreal.Vector(b-a, d-c, high-low))
     mesh = actor.get_component_by_class(unreal.StaticMeshComponent)
     mesh.set_static_mesh(cube)
@@ -133,16 +133,22 @@ def stairwell(x, levels, flights, name):
 fit_hull()
 panes = json.loads((SOURCE / 'dorsal_windows.json').read_text(encoding='utf-8'))
 bridge = json.loads((SOURCE / 'forward_bridge_windows.json').read_text(encoding='utf-8'))
-for pane in panes+bridge:
-    x,y,z = pane['x'],pane['interiorY'],(pane['low']+pane['high'])/2
-    w,h = pane['width']/2,(pane['high']-pane['low'])/2
-    label = 'Forward bridge glazing' if pane in bridge else 'Dorsal glazing'
-    box(label, x-w-.012,x+w+.012,y-.025,y+.025,z-h-.012,z+h+.012,glass)
+supplemental = json.loads((SOURCE / 'supplemental_windows.json').read_text(encoding='utf-8'))
+for label, windows in (('Dorsal glazing',panes),('Forward bridge glazing',bridge),
+                       ('Supplemental hull glazing',supplemental)):
+    for pane in windows:
+        x,y,z = pane['x'],pane['interiorY'],(pane['low']+pane['high'])/2
+        sx,sz = pane.get('slopeYPerX',0.),pane['slopeYPerZ']
+        w = pane['width']/2*hypot(1,sx)
+        h = (pane['high']-pane['low'])/2*hypot(1,sz)
+        box(label, x-w-.012,x+w+.012,y-.025,y+.025,z-h-.012,z+h+.012,glass,
+            roll=degrees(atan(sz)), yaw=degrees(atan(sx)))
 
 floor = 165.60
+fleet_deck = 144.10
 stairwell(-385., (109.,126.,146.,floor), (4,4,4), 'Central core')
 stairwell(-681., (floor,181.,197.,204.5), (4,4,2), 'Aft observatory core')
-stairwell(90., (148.9,floor,173.6), (4,2), 'Forward bridge core')
+stairwell(90., (fleet_deck,floor,173.6), (6,2), 'Forward bridge core')
 for a,b in ((-672.7,-391.),(-376.8,14.),(98.2,132.)):
     deck('Dorsal center aisle',a,b,-3.0,3.0,floor)
 for side in (-1,1):
@@ -174,10 +180,17 @@ for side in (-1,1):
 box('Dorsal corridor end bulkhead',131.91,132.09,-8.,8.,floor,170.3)
 for a,b in ((-673.,14.),(104.,132.)):
     box('Dorsal corridor ceiling',a,b,-8.,8.,170.15,170.35)
-for z, name in ((148.9,'Fleet operations'),(floor,'Main bridge'),(173.6,'Command gallery')):
-    side_edge = 34.20 if z > 170 else 39.15
-    deck(name+' deck',14.,82.95,-side_edge,side_edge,z)
+for z, name in ((fleet_deck,'Fleet operations'),(floor,'Main bridge'),(173.6,'Command gallery')):
+    side_edge = 34.20 if z != floor else 39.15
+    deck(name+' deck',-5. if z == fleet_deck else 14.,82.95,-side_edge,side_edge,z)
     deck(name+' stair access',82.95,101.,2.9,8.,z)
+    if z == fleet_deck:
+        for side in (-1,1):
+            c,d=sorted((side*8,side*34.2))
+            deck('Fleet operations side gallery',82.95,106.,c,d,z)
+            c,d=sorted((side*8,side*25.))
+            deck('Fleet operations tapered gallery',106.,120.5,c,d,z)
+        box('Fleet operations clerestory ceiling',-5.,82.95,-34.2,34.2,156.6,156.82)
     for y in (-side_edge,side_edge):
         box(name+' window sill',14.,82.95,y-.075,y+.075,z,z+1.16)
     for x in (24.,48.,72.):
@@ -196,4 +209,4 @@ start, = [a for a in actors.get_all_level_actors() if isinstance(a, unreal.Playe
 start.set_actor_location(vec(-361.,0,floor+1.05),False,False)
 start.set_actor_rotation(unreal.Rotator(yaw=180),False)
 assert levels.save_current_level()
-unreal.log(f'ORION_CENTRAL_CORE saved connector, observatory and three bridge levels with {len(bridge)} new bridge panes')
+unreal.log(f'ORION_CENTRAL_CORE saved {len(bridge)} bridge panes and {len(supplemental)} supplemental panes')
