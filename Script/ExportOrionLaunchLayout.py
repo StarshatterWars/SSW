@@ -135,6 +135,7 @@ def export_layout(player_start, include_review_signs=False):
             terminal.set_editor_property("screen", actor.get_editor_property("screen"))
             terminal.set_editor_property("display_only", actor.get_editor_property("display_only"))
             if isinstance(actor, unreal.DirectionalPanelActor):
+                terminal.set_editor_property("panel_id", actor.get_editor_property("panel_id"))
                 terminal.set_editor_property("wayfinding_pages", actor.get_editor_property("wayfinding_pages"))
             terminal_placements.append(terminal)
             continue

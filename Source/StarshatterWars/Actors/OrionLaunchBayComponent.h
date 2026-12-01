@@ -95,6 +95,9 @@ struct FOrionTerminalPlacement
 
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     TArray<FText> WayfindingPages;
+
+    UPROPERTY(EditAnywhere, Category = "Ready Room")
+    FName PanelId;
 };
 
 USTRUCT(BlueprintType)

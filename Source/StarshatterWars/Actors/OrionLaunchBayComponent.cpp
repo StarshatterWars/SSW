@@ -265,7 +265,10 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Terminal->Screen = Placement.Screen;
         Terminal->bDisplayOnly = Placement.bDisplayOnly;
         if (auto* Panel = Cast<ADirectionalPanelActor>(Terminal))
+        {
+            Panel->PanelId = Placement.PanelId;
             Panel->WayfindingPages = Placement.WayfindingPages;
+        }
         Terminal->FinishSpawning(WorldTransform);
         Terminal->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         Terminals.Add(Terminal);

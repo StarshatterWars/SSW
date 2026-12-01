@@ -55,6 +55,7 @@ public:
     bool bDisplayOnly = false;
 
 protected:
+    virtual FText GetWayfindingHeading() const { return INVTEXT("WAYFINDING"); }
     virtual FText GetWayfindingMessage() const { return FText::GetEmpty(); }
     virtual void BeginPlay() override;
     void EndPlay(const EEndPlayReason::Type Reason) override;

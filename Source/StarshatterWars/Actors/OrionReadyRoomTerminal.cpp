@@ -32,6 +32,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/Layout/SDPIScaler.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -192,7 +193,7 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameDisplay(TSharedRef<SWidget> Co
 TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget> Content)
 {
     const TWeakObjectPtr<UTextRenderComponent> Title = FrameTitle;
-    return FrameDisplay(
+    const TSharedRef<SWidget> Frame = FrameDisplay(
         SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(10.f, 0.f, 10.f, 12.f)
         [
@@ -203,6 +204,9 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget
         ]
         + SVerticalBox::Slot().FillHeight(1.f)
         [Content]);
+    if (Screen == EOrionReadyRoomScreen::Wayfinding)
+        return SNew(SDPIScaler).DPIScale(.5f)[Frame];
+    return Frame;
 }
 
 void AOrionReadyRoomTerminal::BeginPlay()
@@ -525,7 +529,8 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     }
     }
 
-    const FText Title = FText::FromString(Heading);
+    const FText Title = Screen == EOrionReadyRoomScreen::Wayfinding
+        ? GetWayfindingHeading() : FText::FromString(Heading);
     if (!FrameTitle->Text.EqualTo(Title))
         FrameTitle->SetText(Title);
 
