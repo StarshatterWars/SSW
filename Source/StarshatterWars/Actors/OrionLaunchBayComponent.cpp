@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "OrionBedActor.h"
 #include "DirectionalPanelActor.h"
 #include "OrionLiftActor.h"
 
@@ -321,6 +322,23 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         InstalledCabinetDoors.Add(Door);
     }
 
+    const auto InstallPoseAnchors = [this](UClass* AnchorClass, const TArray<FTransform>& Placements)
+    {
+        for (const FTransform& Placement : Placements)
+        {
+            FActorSpawnParameters Params;
+            Params.Owner = GetOwner();
+            if (auto* Anchor = GetWorld()->SpawnActor<AOrionPoseAnchorActor>(
+                    AnchorClass, Placement * GetComponentTransform(), Params))
+            {
+                Anchor->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+                InstalledPoseAnchors.Add(Anchor);
+            }
+        }
+    };
+    InstallPoseAnchors(AOrionBedActor::StaticClass(), Layout->Beds);
+    InstallPoseAnchors(AOrionSeatActor::StaticClass(), Layout->Seats);
+
     if (!Terminals.IsEmpty())
         GetWorld()->GetTimerManager().SetTimer(TerminalTimer, this, &UOrionLaunchBayComponent::RefreshTerminalDisplays, 1.f, true);
 
@@ -514,6 +532,9 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     for (AOrionReadyRoomTerminal* Terminal : Terminals)
         if (IsValid(Terminal))
             Terminal->Destroy();
+    for (AOrionPoseAnchorActor* Anchor : InstalledPoseAnchors)
+        if (IsValid(Anchor))
+            Anchor->Destroy();
     for (AOrionCabinetDoorActor* Door : InstalledCabinetDoors)
         if (IsValid(Door))
             Door->Destroy();

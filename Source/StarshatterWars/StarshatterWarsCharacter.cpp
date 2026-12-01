@@ -6,6 +6,10 @@
 #include "MissionBriefingDlg.h"
 #include "OrionIslandElevator.h"
 #include "OrionCabinetDoorActor.h"
+#include "OrionBedActor.h"
+#include "Animation/AnimSequence.h"
+#include "Engine/SkeletalMesh.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "OrionShipActor.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Ship.h"
@@ -194,10 +198,51 @@ void AStarshatterWarsCharacter::Look(const FInputActionValue& Value)
 	}
 }
 
+bool AStarshatterWarsCharacter::TryUsePoseAnchor()
+{
+    auto* Movement = GetCharacterMovement();
+    auto* Body = GetMesh();
+    if (!Movement->IsMovingOnGround() || !Body->GetSkeletalMeshAsset())
+        return false;
+
+    AOrionPoseAnchorActor* Nearest = nullptr;
+    double MaxDistance = TNumericLimits<double>::Max();
+    for (TActorIterator<AOrionPoseAnchorActor> It(GetWorld()); It; ++It)
+    {
+        const FVector Delta = It->GetActorLocation() - GetActorLocation();
+        if (!It->PoseAnimation || It->PoseAnimation->GetSkeleton() != Body->GetSkeletalMeshAsset()->GetSkeleton()
+            || FMath::Abs(Delta.Z) > 130.0
+            || Delta.SizeSquared2D() >= FMath::Min(MaxDistance, FMath::Square(static_cast<double>(It->InteractionDistance))))
+            continue;
+
+        const FVector Eye = GetActorLocation() + FVector(0, 0, 55);
+        const FVector BedSide(It->GetActorLocation().X, It->GetActorLocation().Y, Eye.Z);
+        const FCollisionQueryParams Params(SCENE_QUERY_STAT(OrionPoseAccess), false, this);
+        if (GetWorld()->LineTraceTestByChannel(Eye, BedSide, ECC_GameTraceChannel1, Params)
+            || GetWorld()->LineTraceTestByChannel(Eye, BedSide, ECC_Visibility, Params))
+            continue;
+
+        MaxDistance = Delta.SizeSquared2D();
+        Nearest = *It;
+    }
+    if (!Nearest)
+        return false;
+
+    return BeginPoseAction(Nearest->PoseAction, Nearest->PoseAnimation, Nearest->GetActorTransform());
+}
+
 void AStarshatterWarsCharacter::UseReadyRoomTerminal()
 {
     auto* PC = Cast<APlayerController>(GetController());
     if (!PC || !PC->IsLocalController())
+        return;
+
+    if (!GetActivePoseAction().IsNone())
+    {
+        EndPoseAction();
+        return;
+    }
+    if (TryUsePoseAnchor())
         return;
 
     for (TActorIterator<AOrionIslandElevator> It(GetWorld()); It; ++It)

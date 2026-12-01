@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
+#include "SSWCharacterActor.h"
 #include "Logging/LogMacros.h"
 #include "StarshatterWarsCharacter.generated.h"
 
@@ -16,7 +16,7 @@ struct FInputActionValue;
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 UCLASS(config=Game)
-class AStarshatterWarsCharacter : public ACharacter
+class AStarshatterWarsCharacter : public ASSWCharacterActor
 {
 	GENERATED_BODY()
 
@@ -50,11 +50,18 @@ class AStarshatterWarsCharacter : public ACharacter
 public:
 	AStarshatterWarsCharacter();
 	void RemoveGroundInputMapping();
-	void UseReadyRoomTerminal();
+    UFUNCTION(BlueprintCallable, Category = "Character|Actions")
+    void UseReadyRoomTerminal();
     UFUNCTION(BlueprintCallable, Category = "Orion|Camera")
     void ConfigureOrionWalkCamera();
+    UFUNCTION(BlueprintPure, Category = "Orion|Bed")
+    bool IsSleeping() const { return GetActivePoseAction() == TEXT("Sleep"); }
+
 	void ExitWalkthrough();
 	
+
+private:
+    bool TryUsePoseAnchor();
 
 protected:
 

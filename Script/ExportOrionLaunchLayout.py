@@ -67,6 +67,8 @@ def export_layout(player_start, include_review_signs=False):
     floor_count = 0
     terminal_placements = []
     cabinet_doors = []
+    beds = []
+    seats = []
     corridor_sections = []
     fighter_lifts = []
     fighter_platforms = []
@@ -114,6 +116,12 @@ def export_layout(player_start, include_review_signs=False):
         label = actor.get_actor_label()
         if label == "Orion review starfield" or str(actor.get_folder_path()).startswith(
                 "Orion forward deck reservations"):
+            continue
+        if isinstance(actor, unreal.OrionSeatActor):
+            seats.append(actor.get_actor_transform())
+            continue
+        if isinstance(actor, unreal.OrionBedActor):
+            beds.append(actor.get_actor_transform())
             continue
         if isinstance(actor, unreal.OrionCabinetDoorActor):
             leaf = actor.get_editor_property('leaf')
@@ -306,6 +314,8 @@ def export_layout(player_start, include_review_signs=False):
         placement.set_editor_property('closed_collision_extent',collision)
         cabinets.append(placement)
     layout.set_editor_property("cabinet_doors", cabinets)
+    layout.set_editor_property("beds", beds)
+    layout.set_editor_property("seats", seats)
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)
     assert len(interior_signs) >= 3
     layout.set_editor_property("interior_signs", interior_signs)

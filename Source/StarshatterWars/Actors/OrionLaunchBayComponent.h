@@ -10,6 +10,7 @@
 #include "OrionLaunchBayComponent.generated.h"
 
 class AFlightDeckShield;
+class AOrionPoseAnchorActor;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
@@ -143,6 +144,12 @@ public:
     UPROPERTY(EditAnywhere, Category = "Personnel")
     TArray<FOrionCabinetDoorPlacement> CabinetDoors;
 
+    UPROPERTY(EditAnywhere, Category = "Personnel")
+    TArray<FTransform> Beds;
+
+    UPROPERTY(EditAnywhere, Category = "Personnel")
+    TArray<FTransform> Seats;
+
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     TArray<FOrionInteriorSign> InteriorSigns;
 
@@ -246,6 +253,9 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionCabinetDoorActor>> InstalledCabinetDoors;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AOrionPoseAnchorActor>> InstalledPoseAnchors;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionIslandElevator>> InstalledLifts;
