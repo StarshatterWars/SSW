@@ -151,7 +151,10 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         if (Lift)
         {
             if (auto* MultiDeckLift = Cast<AOrionLiftActor>(Lift))
+            {
                 MultiDeckLift->Stops = Placement.Stops;
+                MultiDeckLift->CabinName = Placement.CabinName;
+            }
             Lift->Configure(Placement);
             Lift->FinishSpawning(LiftTransform);
             Lift->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);

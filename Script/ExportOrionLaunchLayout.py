@@ -13,6 +13,7 @@ def is_mounted_interior_sign(actor):
     return (
         (folder == "Orion interior consistency" and label == "Square wayfinding text")
         or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
+        or (folder == "Orion officer berth plates" and label == "Officer berth plate text")
         or (folder == "Orion vertical bridge lift" and label == "Bridge lift panel text")
         or (folder.startswith("Orion command staterooms/") and label == "Stateroom sign")
         or (folder.startswith("Orion recreation lounge furnishings/")
@@ -111,6 +112,7 @@ def export_layout(player_start):
         placement.set_editor_property("speed", lift.get_editor_property("speed_centimeters"))
         if isinstance(lift, unreal.OrionLiftActor):
             placement.set_editor_property("stops", lift.get_editor_property("stops"))
+            placement.set_editor_property("cabin_name", lift.get_editor_property("cabin_name"))
         placement.set_editor_property("mechanism", [
             lift_part(lift.get_editor_property(name), transform)
             for name in ("platform", "lower_gate", "upper_gate", "cabin_door_port", "cabin_door_starboard")

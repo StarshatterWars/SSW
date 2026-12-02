@@ -1,7 +1,17 @@
 #pragma once
 
 #include "OrionIslandElevator.h"
+#include "Components/WidgetComponent.h"
 #include "OrionLiftActor.generated.h"
+
+UCLASS()
+class UOrionLiftControlWidget : public UWidgetComponent
+{
+    GENERATED_BODY()
+
+public:
+    UOrionLiftControlWidget();
+};
 
 UCLASS(Blueprintable)
 class STARSHATTERWARS_API AOrionLiftActor : public AOrionIslandElevator
@@ -14,6 +24,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "Elevator")
     TArray<FOrionLiftStop> Stops;
 
+    UPROPERTY(EditAnywhere, Category = "Elevator")
+    FText CabinName;
+
 protected:
     void BeginPlay() override;
     void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -22,9 +35,9 @@ protected:
     bool UsesAutomaticBoarding() const override { return Stops.IsEmpty(); }
 
 private:
-    bool OpenDeckPanel(APlayerController& Player);
-    void CloseDeckPanel();
-    FVector GetButtonPosition(int32 Index) const;
+    void InstallDeckPanel();
+    void RefreshPanelInput();
+    void ReleasePanelInput();
     UTextRenderComponent* AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
                   const FText& Caption, float Size);
 
@@ -34,7 +47,7 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UTextRenderComponent>> BoardingSigns;
 
-    TSharedPtr<class SWidget> DeckPanel;
+    FTimerHandle PanelInputTimer;
     TWeakObjectPtr<APlayerController> PanelPlayer;
     bool bPreviousCursor = false;
     int32 DestinationIndex = 0;

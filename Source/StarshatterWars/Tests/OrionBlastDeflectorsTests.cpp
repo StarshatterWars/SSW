@@ -214,10 +214,22 @@ bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
     auto* Bay = Orion->FindComponentByClass<UOrionLaunchBayComponent>();
     if (!TestTrue(TEXT("Orion live layout loads"), Bay && Bay->LoadLayout(*Orion->HullMesh)))
         return false;
-    TActorIterator<AOrionLiftActor> It(World);
-    if (!TestTrue(TEXT("The live layout spawns the multi-deck bridge lift"), static_cast<bool>(It)))
+    AOrionLiftActor* Lift = nullptr;
+    int32 AccommodationLifts = 0;
+    for (TActorIterator<AOrionLiftActor> It(World); It; ++It)
+    {
+        if (It->Stops.Num() == 10)
+            Lift = *It;
+        else if (It->Stops.Num() == 3)
+        {
+            ++AccommodationLifts;
+            TestTrue(TEXT("Accommodation selectors serve decks 10 through 12"),
+                It->Stops[0].Deck == 12 && It->Stops[1].Deck == 11 && It->Stops[2].Deck == 10);
+        }
+    }
+    TestEqual(TEXT("Both accommodation lifts have deck selectors"), AccommodationLifts, 2);
+    if (!TestNotNull(TEXT("The live layout spawns the multi-deck bridge lift"), Lift))
         return false;
-    auto* Lift = *It;
     Lift->DispatchBeginPlay();
 
     UStaticMeshComponent* Platform = nullptr;

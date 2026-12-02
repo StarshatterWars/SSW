@@ -39,6 +39,7 @@ struct FOrionLiftPlacement
     UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftPart> Mechanism;
     UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftPart> Cabin;
     UPROPERTY(EditAnywhere, Category = "Elevator") TArray<FOrionLiftStop> Stops;
+    UPROPERTY(EditAnywhere, Category = "Elevator") FText CabinName;
 };
 
 UCLASS()

@@ -47,9 +47,9 @@ def charcoal_material():
     return material
 
 charcoal = charcoal_material()
-normal_guide = lens_material('M_OrionCorridorGuideNormal', (.55, .58, .62))
-yellow_guide = lens_material('M_OrionCorridorGuideYellow', (1.55, .84, .055))
-red_guide = lens_material('M_OrionCorridorGuideRed', (1.48, .035, .022))
+normal_guide = lens_material('M_OrionCorridorGuideNormal', (2.6, 2.75, 2.95))
+yellow_guide = lens_material('M_OrionCorridorGuideYellow', (3.3, 1.8, .085))
+red_guide = lens_material('M_OrionCorridorGuideRed', (3.2, .075, .045))
 ceiling_lens = lens_material('M_OrionCorridorDimCeiling', (.20, .24, .29))
 channel_lens = lens_material('M_OrionCorridorCeilingChannel', (.44, .52, .63))
 route_name = re.compile(

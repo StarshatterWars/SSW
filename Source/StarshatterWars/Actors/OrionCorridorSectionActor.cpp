@@ -55,10 +55,12 @@ void AOrionCorridorSectionActor::RebuildSection()
         Ceiling->AddInstance(Piece(FVector(0, 0, Section.Height + 7), FVector(Length, Width, 14)));
     }
 
-    const float Inset = FMath::Min(24.f, Width * .11f);
+    // Some corridors have finish tiles laid over the structural deck datum.
+    // Raise the non-colliding lens above those tiles and keep it clear of wall trim.
+    const float Inset = FMath::Min(34.f, Width * .15f);
     for (const float Side : {-1.f, 1.f})
-        DeckGuides->AddInstance(Piece(FVector(0, Side * (Width * .5f - Inset), .65),
-                                       FVector(Length, 3.6, 100)));
+        DeckGuides->AddInstance(Piece(FVector(0, Side * (Width * .5f - Inset), 3.5),
+                                       FVector(Length, 7.2, 100)));
     SetDeckGuideAlert(EOrionCorridorAlert::Normal);
 }
 
