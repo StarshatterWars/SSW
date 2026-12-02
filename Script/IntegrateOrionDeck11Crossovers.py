@@ -71,7 +71,7 @@ for actor in scene:
     elif isinstance(actor, unreal.OrionCorridorPanel):
         row['properties'] = {key:actor.get_editor_property(key) for key in
             ('stripe_material','show_deck_indicator','deck_indicator_text','has_door',
-             'has_window','door_type','door_mount','has_picture','picture_type')}
+             'has_window','has_double_door','door_type','door_mount','door_label','has_picture','picture_type')}
     else:
         continue
     rows.append(row)
@@ -300,13 +300,15 @@ for side, suffix in ((-1,'Port'),(1,'Starboard')):
     bp = 'BP_OrionCorridorWall_RoomEntry_'+suffix
     cls = unreal.load_class(None,f'/Game/ThirdPerson/OrionWayfinding/Circulation/{bp}.{bp}_C')
     assert cls
-    for x in cabin_moves.values():
+    for index, x in enumerate(cabin_moves.values(),1):
         scale = 1
         anchor = x+89
         transform = unreal.Transform(location=unreal.Vector(anchor,side*308,deck_z),scale=unreal.Vector(scale,1,1))
         panel = spawn(cls,'Relocated cabin entry panel',transform)
         panel.set_editor_property('has_door',True)
-        panel.set_editor_property('door_mount',unreal.Transform(location=unreal.Vector(-89,0,105)))
+        panel.set_editor_property('door_mount',unreal.Transform(location=unreal.Vector(-89,0,105),
+                                 rotation=unreal.Rotator(),scale=unreal.Vector(1,1,1)))
+        panel.set_editor_property('door_label',f"11-{('P' if side < 0 else 'S')}{index:02d}")
         room_panels.setdefault(side,[]).append((anchor-200*scale,anchor+200*scale))
     if side < 0:
         scale = 1
@@ -314,7 +316,9 @@ for side, suffix in ((-1,'Port'),(1,'Starboard')):
         transform = unreal.Transform(location=unreal.Vector(anchor,side*308,deck_z),scale=unreal.Vector(scale,1,1))
         panel = spawn(cls,'Officers mess entry panel',transform)
         panel.set_editor_property('has_door',True)
-        panel.set_editor_property('door_mount',unreal.Transform(location=unreal.Vector(-89,0,105)))
+        panel.set_editor_property('door_mount',unreal.Transform(location=unreal.Vector(-89,0,105),
+                                 rotation=unreal.Rotator(),scale=unreal.Vector(1,1,1)))
+        panel.set_editor_property('door_label',"OFFICERS' MESS")
         room_panels[side].append((anchor-200*scale,anchor+200*scale))
 
 for actor in actors.get_all_level_actors():

@@ -323,9 +323,11 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         {
             continue;
         }
-        Panel->bHasDoor = true;
+        Panel->bHasDoor = !Placement.bHasDoubleDoor;
+        Panel->bHasDoubleDoor = Placement.bHasDoubleDoor;
         Panel->DoorType = Placement.DoorType;
         Panel->DoorMount = Placement.DoorMount;
+        Panel->DoorLabel = Placement.DoorLabel;
         Panel->StripeMaterial = Placement.StripeMaterial;
         Panel->bHasWindow = Placement.bHasWindow;
         Panel->bHasPicture = Placement.bHasPicture;

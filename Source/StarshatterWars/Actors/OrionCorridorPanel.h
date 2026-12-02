@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "OrionCorridorPanel.generated.h"
 
+class UStaticMeshComponent;
+class UTextRenderComponent;
 class UMaterialInterface;
 class UStaticMesh;
 
@@ -34,15 +36,22 @@ public:
     bool bHasDoor = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings")
+    bool bHasDoubleDoor = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings")
     bool bHasWindow = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings",
-        meta = (EditCondition = "bHasDoor"))
+        meta = (EditCondition = "bHasDoor || bHasDoubleDoor"))
     TSubclassOf<AActor> DoorType;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings",
-        meta = (EditCondition = "bHasDoor", MakeEditWidget = true))
+        meta = (EditCondition = "bHasDoor || bHasDoubleDoor", MakeEditWidget = true))
     FTransform DoorMount;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings",
+        meta = (EditCondition = "bHasDoor || bHasDoubleDoor"))
+    FText DoorLabel;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Pictures")
     bool bHasPicture = false;
@@ -56,5 +65,12 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<AActor> SpawnedDoor;
 
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> DoorPlaqueMeshes;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UTextRenderComponent>> DoorPlaqueLabels;
+
     void ApplyPanelSettings();
+    void UpdateDoorPlaques();
 };

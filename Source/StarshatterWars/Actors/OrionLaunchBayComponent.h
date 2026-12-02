@@ -157,6 +157,9 @@ struct FOrionDoorPanelPlacement
     FTransform DoorMount;
 
     UPROPERTY(EditAnywhere, Category = "Corridor")
+    FText DoorLabel;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
     TObjectPtr<UMaterialInterface> StripeMaterial;
 
     UPROPERTY(EditAnywhere, Category = "Corridor")
@@ -167,6 +170,9 @@ struct FOrionDoorPanelPlacement
 
     UPROPERTY(EditAnywhere, Category = "Corridor")
     bool bHasWindow = false;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    bool bHasDoubleDoor = false;
 
     UPROPERTY(EditAnywhere, Category = "Corridor")
     bool bHasPicture = false;

@@ -1,5 +1,6 @@
 """Bake the loaded Orion review level into the carrier-local layout used in play."""
 from collections import defaultdict
+from math import isfinite
 import json
 from pathlib import Path
 
@@ -229,11 +230,15 @@ def export_layout(player_start):
         elif (isinstance(actor, unreal.OrionCorridorPanel)
               and str(actor.get_folder_path()) in ("Orion corridor ceiling kit", "Orion live Deck 11 crossovers")):
             live_crossover = str(actor.get_folder_path()) == "Orion live Deck 11 crossovers"
-            if live_crossover and actor.get_editor_property("has_door"):
+            if live_crossover and (actor.get_editor_property("has_door")
+                                   or actor.get_editor_property("has_double_door")):
+                mount = actor.get_editor_property("door_mount")
+                offset = mount.translation
+                assert all(isfinite(v) and abs(v) < 1000 for v in (offset.x,offset.y,offset.z)), actor.get_actor_label()
                 panel = unreal.OrionDoorPanelPlacement()
                 panel.set_editor_property("panel_class", actor.get_class())
                 panel.set_editor_property("transform", actor.get_actor_transform())
-                for key in ("door_type", "door_mount", "stripe_material", "has_window",
+                for key in ("door_type", "door_mount", "door_label", "stripe_material", "has_window", "has_double_door",
                             "has_picture", "picture_type", "show_deck_indicator", "deck_indicator_text"):
                     panel.set_editor_property(key, actor.get_editor_property(key))
                 door_panels.append(panel)

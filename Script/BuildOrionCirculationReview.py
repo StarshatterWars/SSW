@@ -276,8 +276,10 @@ for junction_x, area, room_names in crossovers:
             panel = instance(f'BP_OrionCorridorWall_RoomEntry_{side_name}',f'{side_name} {title} room entry',
                              vector(x,wall_y,z),pieces,show_indicator=False)
             panel.set_editor_property('has_door',True)
+            panel.set_editor_property('door_label',title)
             panel.set_editor_property('has_window',True)
-            panel.set_editor_property('door_mount',unreal.Transform(location=unreal.Vector(-89,0,105)))
+            panel.set_editor_property('door_mount',unreal.Transform(location=unreal.Vector(-89,0,105),
+                                 rotation=unreal.Rotator(),scale=unreal.Vector(1,1,1)))
             room_lo,room_hi = signed_span(24,34)
             deck('Room blockout floor',x-4,x+4,room_lo,room_hi,z,folder)
             box('Room blockout ceiling',(x-4,x+4,room_lo,room_hi,z+3.5,z+3.66),wall,folder,False)

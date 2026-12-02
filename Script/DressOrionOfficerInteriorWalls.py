@@ -27,17 +27,22 @@ def dress_walls():
             continue
         label = source.get_actor_label()
         center, extent = source.get_actor_bounds(False)
-        if not (-46600 < center.x < -23800 and abs(center.z+59) < 35):
-            continue
-        if label.startswith(('Officer quarters side wall ', 'Officer quarters rear wall ')):
-            cabin = min((-38000,-34400,-29300,-24700),key=lambda x:abs(x-center.x))
-            face = (1 if center.y < 0 else -1) if extent.x > extent.y else (1 if center.x < cabin else -1)
-        elif label in ('Officers mess inboard wall','Officers mess end closure'):
-            face = -1 if extent.x > extent.y else (1 if center.x < -43400 else -1)
-        elif label == 'Officers mess annex side wall':
-            face = 1
+        if str(source.get_folder_path()) == 'Orion live Deck 11 crossovers' and label in ('Room side wall','Room end wall'):
+            room_x = min((-49300,-46700,32350,33450,44450,45550),key=lambda x:abs(x-center.x))
+            face = ((1 if center.y<0 else -1) if label == 'Room end wall'
+                    else (1 if center.x<room_x else -1))
         else:
-            continue
+            if not (-46600 < center.x < -23800 and abs(center.z+59) < 35):
+                continue
+            if label.startswith(('Officer quarters side wall ', 'Officer quarters rear wall ')):
+                cabin = min((-38000,-34400,-29300,-24700),key=lambda x:abs(x-center.x))
+                face = (1 if center.y < 0 else -1) if extent.x > extent.y else (1 if center.x < cabin else -1)
+            elif label in ('Officers mess inboard wall','Officers mess end closure'):
+                face = -1 if extent.x > extent.y else (1 if center.x < -43400 else -1)
+            elif label == 'Officers mess annex side wall':
+                face = 1
+            else:
+                continue
 
         along_x = extent.x > extent.y
         length = 2*(extent.x if along_x else extent.y)

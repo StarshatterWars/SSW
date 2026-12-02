@@ -114,6 +114,33 @@ for bay in range(4):
 fit('Continuous floor collision',cube,(600,0,-7),(1200,600,14),slate,collision=True).static_mesh_component.set_visibility(False)
 for x in (-9,1209):
     fit('Sample end bulkhead',cube,(x,0,175),(18,644,350),matte,collision=True)
+# A wider wall reserves both sliding pockets, and the center accepts either door mode.
+door_anchor = unreal.Vector(750,0,0)
+door_parts = {}
+for name, start, end, bottom, top in (
+        ('PortPocket',-385,-178,0,350),('StarboardPocket',178,385,0,350),
+        ('DoorHeader',-178,178,218,350),('DoorInfill',-89,89,0,218),
+        ('DoubleDoorLeft',-178,-89,0,218),('DoubleDoorRight',89,178,0,218)):
+    door_parts[name] = fit(name,cube,
+        (door_anchor.x+(start+end)/2,0,(bottom+top)/2),(end-start,24,top-bottom),matte,collision=True)
+for name, x in (('Stripe',-281.5),('StripeRight',281.5)):
+    door_parts[name] = fit(name,cube,(door_anchor.x+x,-12.5,102),(207,.5,8),red)
+double_bp_name = 'BP_OrionCorridorWall_DoubleDoor'
+double_bp_path = '/Game/ThirdPerson/OrionWayfinding/Circulation/'+double_bp_name
+first_double_template = not assets.does_asset_exist(double_bp_path)
+double_panel = instance(double_bp_name,'Double sliding bulkhead sample',door_anchor,door_parts,show_indicator=False)
+mount = unreal.Transform(location=unreal.Vector(0,0,105),scale=unreal.Vector(1,1,1))
+if first_double_template:
+    bp = assets.load_asset(double_bp_path)
+    defaults = unreal.get_default_object(bp.generated_class())
+    defaults.set_editor_property('has_double_door',True)
+    defaults.set_editor_property('door_mount',mount)
+    assert assets.save_loaded_asset(bp,False)
+double_panel.set_editor_property('has_double_door',True)
+double_panel.set_editor_property('door_mount',mount)
+double_panel.set_editor_property('door_label','DOUBLE BULKHEAD')
+double_panel.set_actor_rotation(unreal.Rotator(yaw=90),False)
+
 spawn(unreal.PlayerStart,'Manny / Module sample',(140,0,100))
 assert levels.save_current_level()
 unreal.log('ORION_CORRIDOR_MODULE_REVIEW_SAVED 4 bays, 600 cm clear width, continuous red stripe')

@@ -32,6 +32,34 @@ APersonnelSlidingDoor::APersonnelSlidingDoor()
     LeafMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
+void APersonnelSlidingDoor::ConfigureDoubleDoor()
+{
+    if (LeftLeafCollision)
+    {
+        return;
+    }
+
+    // Both leaves use the same approach trigger and slide away from the center seam.
+    const FVector Extent = LeafCollision->GetUnscaledBoxExtent();
+    LeafCollision->SetRelativeLocation(FVector(Extent.X, 0, 0));
+    Approach->SetBoxExtent(FVector(290, 320, 125));
+
+    LeftLeafCollision = NewObject<UBoxComponent>(this, TEXT("LeftLeafCollision"));
+    LeftLeafCollision->SetupAttachment(Approach);
+    LeftLeafCollision->SetMobility(EComponentMobility::Movable);
+    LeftLeafCollision->InitBoxExtent(Extent);
+    LeftLeafCollision->SetRelativeLocation(FVector(-Extent.X, 0, 0));
+    LeftLeafCollision->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    LeftLeafCollision->SetGenerateOverlapEvents(false);
+    LeftLeafCollision->RegisterComponent();
+
+    LeftLeafMesh = NewObject<UStaticMeshComponent>(this, TEXT("LeftLeafMesh"));
+    LeftLeafMesh->SetupAttachment(LeftLeafCollision);
+    LeftLeafMesh->SetMobility(EComponentMobility::Movable);
+    LeftLeafMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    LeftLeafMesh->RegisterComponent();
+}
+
 void APersonnelSlidingDoor::FitLeaf(UStaticMesh* Mesh)
 {
     if (!Mesh)
@@ -39,9 +67,17 @@ void APersonnelSlidingDoor::FitLeaf(UStaticMesh* Mesh)
     const FBoxSphereBounds Bounds = Mesh->GetBounds();
     const FVector Extent = Bounds.BoxExtent.ComponentMax(FVector::OneVector);
     const FVector Scale = LeafCollision->GetUnscaledBoxExtent() / Extent;
-    LeafMesh->SetStaticMesh(Mesh);
-    LeafMesh->SetRelativeScale3D(Scale);
-    LeafMesh->SetRelativeLocation(-Bounds.Origin * Scale);
+    const auto FitMesh = [Mesh, &Bounds, &Scale](UStaticMeshComponent* Component)
+    {
+        Component->SetStaticMesh(Mesh);
+        Component->SetRelativeScale3D(Scale);
+        Component->SetRelativeLocation(-Bounds.Origin * Scale);
+    };
+    FitMesh(LeafMesh);
+    if (LeftLeafMesh)
+    {
+        FitMesh(LeftLeafMesh);
+    }
 }
 
 void APersonnelSlidingDoor::BeginPlay()
@@ -89,6 +125,10 @@ void APersonnelSlidingDoor::Tick(float DeltaSeconds)
     const FVector Position = FMath::VInterpConstantTo(
         LeafCollision->GetRelativeLocation(), TargetPosition, DeltaSeconds, 580.0);
     LeafCollision->SetRelativeLocation(Position);
+    if (LeftLeafCollision)
+    {
+        LeftLeafCollision->SetRelativeLocation(FVector(-Position.X, Position.Y, Position.Z));
+    }
     if (Position.Equals(TargetPosition, 0.1))
     {
         SetActorTickEnabled(false);

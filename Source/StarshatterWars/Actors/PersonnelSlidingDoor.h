@@ -17,6 +17,7 @@ class STARSHATTERWARS_API APersonnelSlidingDoor : public AActor
 
 public:
     APersonnelSlidingDoor();
+    void ConfigureDoubleDoor();
     void FitLeaf(UStaticMesh* Mesh);
     virtual void Tick(float DeltaSeconds) override;
 
@@ -38,6 +39,12 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Door")
     TObjectPtr<UStaticMeshComponent> LeafMesh;
+
+    UPROPERTY()
+    TObjectPtr<UBoxComponent> LeftLeafCollision;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> LeftLeafMesh;
 
     UFUNCTION()
     void OnApproachBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

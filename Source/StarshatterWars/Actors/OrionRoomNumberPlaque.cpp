@@ -18,7 +18,7 @@ AOrionRoomNumberPlaque::AOrionRoomNumberPlaque()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     PlaqueMesh->SetStaticMesh(Cube.Object);
     // Matches a 280 x 9 x 63 cm junction sign at half the height.
-    PlaqueMesh->SetRelativeScale3D(FVector(2.8, .09, .315));
+    PlaqueMesh->SetRelativeScale3D(GetPlaqueScale());
 
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> DefaultPanel(
         TEXT("/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel.M_OrionWayfindingRecCorridorSteel"));
@@ -30,7 +30,7 @@ AOrionRoomNumberPlaque::AOrionRoomNumberPlaque()
     NumberText->SetRelativeRotation(FRotator(0, 90, 0));
     NumberText->SetHorizontalAlignment(EHTA_Center);
     NumberText->SetVerticalAlignment(EVRTA_TextCenter);
-    NumberText->SetWorldSize(17.f);
+    NumberText->SetWorldSize(PlaqueTextSize);
     NumberText->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
