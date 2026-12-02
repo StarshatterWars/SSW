@@ -152,10 +152,17 @@ public partial class MainWindow : Window
         StorePanel.Visibility=tab=="store"?Visibility.Visible:Visibility.Collapsed;
         RoadmapPanel.Visibility=tab=="roadmap"?Visibility.Visible:Visibility.Collapsed;
         ServerPanel.Visibility=tab=="server"?Visibility.Visible:Visibility.Collapsed;
-        foreach(var button in new[]{NewsTabButton,StoreTabButton,RoadmapTabButton,ServerTabButton})
-            button.Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(23,43,59));
-        var active=tab=="server"?ServerTabButton:tab=="roadmap"?RoadmapTabButton:tab=="store"?StoreTabButton:NewsTabButton;
-        active.Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(36,70,90));
+        var active = tab == "server" ? ServerTabButton : tab == "roadmap" ? RoadmapTabButton
+            : tab == "store" ? StoreTabButton : NewsTabButton;
+        foreach (var button in new[] { NewsTabButton, StoreTabButton, RoadmapTabButton, ServerTabButton })
+        {
+            bool selected = button == active;
+            button.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty,
+                selected ? "LauncherActiveIconSurface" : "LauncherIconSurface");
+            button.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty,
+                selected ? "LauncherActiveIconEdge" : "LauncherIconEdge");
+            System.Windows.Automation.AutomationProperties.SetItemStatus(button, selected ? "Selected" : "");
+        }
     }
     private void NewsTab_Click(object sender, RoutedEventArgs e) => SelectContentTab("news");
     private void ServerTab_Click(object sender, RoutedEventArgs e) => SelectContentTab("server");
