@@ -145,7 +145,22 @@ for index in range(count):
         component.set_cast_shadows(False)
 
 charcoal=unreal.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
+
+def frame_text(number, code, location, yaw):
+    identifier=f'D11-F{number:02d}-{code}'
+    label=spawn(unreal.TextRenderActor,identifier,location)
+    label.set_actor_rotation(unreal.Rotator(yaw=yaw),False)
+    text=label.get_component_by_class(unreal.TextRenderComponent)
+    text.set_text(identifier)
+    text.set_world_size(15)
+    text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
+    text.set_vertical_alignment(unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
+
 for number,x in enumerate(reversed(crossovers),1):
+    # Center signs face both directions of travel along the spine.
+    block('Center frame sign housing',x-5,x+5,-155,155,z+230,z+275,charcoal,False)
+    frame_text(number,'C',(x-7,0,z+252),180)
+    frame_text(number,'C',(x+7,0,z+252),0)
     for side in (-1,1):
         for index in range(5):
             module=spawn(classes[0],'Deck 11 transverse ceiling module',
@@ -156,16 +171,7 @@ for number,x in enumerate(reversed(crossovers),1):
         y0,y1=sorted((side*285,side*295))
         # The lowest junction pipe starts at 302.5 cm above the deck.
         block('Crossover wayfinder housing',x-155,x+155,y0,y1,z+230,z+275,charcoal,False)
-        side_name='Port' if side<0 else 'Starboard'
-        side_code='PRT' if side<0 else 'STBD'
-        label=spawn(unreal.TextRenderActor,f'Deck 11 Frame {number:02d} {side_name}',
-                    (x,side*283,z+252))
-        label.set_actor_rotation(unreal.Rotator(yaw=-side*90),False)
-        text=label.get_component_by_class(unreal.TextRenderComponent)
-        text.set_text(f'D11 F{number:02d} {side_code}')
-        text.set_world_size(15)
-        text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
-        text.set_vertical_alignment(unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
+        frame_text(number,'P' if side<0 else 'S',(x,side*283,z+252),-side*90)
 
 assert room_shells == 21,room_shells
 assert levels.save_current_level()
