@@ -134,7 +134,7 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
         stripe_y = edge-side*.088
         for a,b in spans:
             box('Deck color band',(a,b,stripe_y-.009,stripe_y+.009,
-                z+.94,z+1.02),bands[(number-1)//2],folder,False)
+                z+.98,z+1.06),bands[(number-1)//2],folder,False)
             box('Matte corridor wall',(a,b,edge-.08,edge+.08,z,z+headroom),wall,folder)
             for index in range(ceil((b-a)/30)):
                 sign(number,'',a+(index+.5)*(b-a)/ceil((b-a)/30),edge-side*.10,z+2.25,side,folder)
@@ -148,10 +148,23 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
                 wall_x0,wall_x1 = sorted((opening_face,outside_face))
                 box('Junction corner return',(wall_x0,wall_x1,return_start,return_end,
                     z,z+headroom),wall,folder)
+                sign_y = y+side*3.32
+                sign_x0,sign_x1 = sorted((opening_face,opening_face-jamb*.025))
+                box('Corner sign housing',(sign_x0,sign_x1,sign_y-.25,sign_y+.25,
+                    z+1.49,z+1.72),wall,folder,False)
+                side_name = 'PORT' if side < 0 else 'STBD'
+                label = spawn(unreal.TextRenderActor, 'Junction corner deck sign',
+                    (opening_face-jamb*.031,sign_y,z+1.605),folder,180 if jamb > 0 else 0)
+                text = label.get_component_by_class(unreal.TextRenderComponent)
+                text.set_text(f'{number:02d} / {side_name}')
+                text.set_world_size(9)
+                text.set_text_render_color(unreal.Color(235,239,245,255))
+                text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
+                text.set_vertical_alignment(unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
                 band_x0,band_x1 = sorted((opening_face,opening_face-jamb*.018))
                 band_y0,band_y1 = sorted((stripe_y, y+side*3.64))
                 box('Junction corner color band',(band_x0,band_x1,band_y0,band_y1,
-                    z+.94,z+1.02),bands[(number-1)//2],folder,False)
+                    z+.98,z+1.06),bands[(number-1)//2],folder,False)
             lo,hi=sorted((y+side*3,y+side*8.8))
             deck('Recessed junction landing',x-2.4,x+2.4,lo,hi,z,folder)
             y0,y1 = sorted((y+side*3.16,y+side*8.8))
