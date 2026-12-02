@@ -134,7 +134,7 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
         stripe_y = edge-side*.088
         for a,b in spans:
             box('Deck color band',(a,b,stripe_y-.009,stripe_y+.009,
-                z+headroom/2-.135,z+headroom/2+.135),bands[(number-1)//2],folder,False)
+                z+.94,z+1.02),bands[(number-1)//2],folder,False)
             box('Matte corridor wall',(a,b,edge-.08,edge+.08,z,z+headroom),wall,folder)
             for index in range(ceil((b-a)/30)):
                 sign(number,'',a+(index+.5)*(b-a)/ceil((b-a)/30),edge-side*.10,z+2.25,side,folder)
@@ -151,7 +151,7 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
                 band_x0,band_x1 = sorted((opening_face,opening_face-jamb*.018))
                 band_y0,band_y1 = sorted((stripe_y, y+side*3.64))
                 box('Junction corner color band',(band_x0,band_x1,band_y0,band_y1,
-                    z+headroom/2-.135,z+headroom/2+.135),bands[(number-1)//2],folder,False)
+                    z+.94,z+1.02),bands[(number-1)//2],folder,False)
             lo,hi=sorted((y+side*3,y+side*8.8))
             deck('Recessed junction landing',x-2.4,x+2.4,lo,hi,z,folder)
             y0,y1 = sorted((y+side*3.16,y+side*8.8))

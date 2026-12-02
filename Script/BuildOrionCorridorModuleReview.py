@@ -66,7 +66,7 @@ for bay in range(4):
 fit('Continuous floor collision',cube,(600,0,-7),(1200,600,14),slate,collision=True).static_mesh_component.set_visibility(False)
 for side in (-1,1):
     fit('Solid matte wall backing',cube,(600,side*323,175),(1200,2,350),matte)
-    fit('Continuous Deck 11 red wall band',cube,(600,side*298.25,175),(1200,2,27),red)
+    fit('Continuous Deck 11 red wall band',cube,(600,side*299.25,98),(1200,.5,8),red)
 for x in (-9,1209):
     fit('Sample end bulkhead',cube,(x,0,175),(18,644,350),matte,collision=True)
 spawn(unreal.PlayerStart,'Manny / Module sample',(140,0,100))
