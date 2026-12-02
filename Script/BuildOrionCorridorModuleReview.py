@@ -25,6 +25,9 @@ matte = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRe
 slate = assets.load_asset('/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezzanineSlate')
 charcoal = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
 red = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/Circulation/M_OrionDeckBandRed')
+pipe = assets.load_asset('/Game/ScifiInteriorBundle/SciFiInterior2/Meshes/SM_Pipeline_B_4m')
+assert pipe
+pipe_axis = 0 if pipe.get_bounds().box_extent.x > pipe.get_bounds().box_extent.y else 90
 assert all((floor, ceiling, wall, cube, matte, slate, charcoal, red))
 
 def spawn(cls, name, point, yaw=0):
@@ -60,7 +63,15 @@ for bay in range(4):
     x=150+300*bay
     for y in (-150,150):
         fit('Standard floor mesh',floor,(x,y,-.5),(300,300,1),slate,yaw=90)
-        fit('Standard ceiling mesh',ceiling,(x,y,357),(300,300,14),charcoal)
+    parts = {}
+    for y, side in ((-150,'Port'),(150,'Starboard')):
+        parts[side+'Ceiling'] = fit('Standard ceiling mesh',ceiling,
+            (x,y,357),(300,300,14),charcoal)
+        pipe_y = -205 if y < 0 else 205
+        parts[side+'Pipe'] = fit('Overhead pipe run',pipe,
+            (x,pipe_y,338),(300,26,25),matte,yaw=pipe_axis)
+    instance('BP_OrionCorridorCeiling','Ceiling and piping section '+str(bay+1),
+             unreal.Vector(x,0,350),parts)
     for side in (-1,1):
         panel = fit('Standard wall mesh',wall,(x,side*311,175),(300,22,350),matte,
             wall_axis+(180 if side<0 else 0),True)

@@ -124,6 +124,19 @@ def sign(deck_number, title, x, y, z, side, folder, large=False):
     text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
     text.set_vertical_alignment(unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
 
+ceiling_fixture = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
+assert ceiling_fixture
+
+def corridor_fixture(x, y, ceiling_z, folder):
+    box('Ceiling fixture housing',(x-.46,x+.46,y-.16,y+.16,
+        ceiling_z-.10,ceiling_z),ceiling_fixture,folder,False)
+    light = spawn(unreal.PointLight,'Ceiling fixture light',(x,y,ceiling_z-.78),folder)
+    component = light.get_component_by_class(unreal.PointLightComponent)
+    component.set_editor_property('intensity_units',unreal.LightUnits.CANDELAS)
+    component.set_intensity(92)
+    component.set_attenuation_radius(650)
+    component.set_cast_shadows(False)
+
 def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
     z = DECKS[number] if elevation is None else elevation
     deck('Six-tile clear walking surface',x0,x1,y-3,y+3,z,folder)
@@ -180,12 +193,13 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
             if not is_connected:
                 end = y+side*8.72
                 box('Temporary landing guard',(x-2.4,x+2.4,end-.06,end+.06,z,z+1.1),wall,folder)
-    for x in range(ceil(x0)+8,int(x1),22):
-        light=spawn(unreal.PointLight,'Corridor fill',(x,y,z+2.68),folder)
-        component=light.get_component_by_class(unreal.PointLightComponent)
-        component.set_intensity(720)
-        component.set_attenuation_radius(1550)
-        component.set_cast_shadows(False)
+            for offset in (1.25,4.65):
+                corridor_fixture(x,y+side*(3+offset),z+headroom,folder)
+    count = ceil((x1-x0)/3)
+    spacing = (x1-x0)/count
+    for index in range(count):
+        corridor_fixture(x0+(index+.5)*spacing,y,z+headroom,folder)
+
 
 hull_actor = spawn(unreal.StaticMeshActor,'Reference hull with window cutouts',(0,0,0),'Hull reference')
 hull_actor.set_actor_transform(hull_transform,False,True)

@@ -53,7 +53,7 @@ def instance(name, label, anchor, parts, show_indicator=True):
     if not unreal.MathLibrary.class_is_child_of(blueprint.generated_class(), unreal.OrionCorridorPanel):
         unreal.BlueprintEditorLibrary.reparent_blueprint(blueprint, unreal.OrionCorridorPanel)
     defaults = unreal.get_default_object(blueprint.generated_class())
-    if added_components or not defaults.get_editor_property('stripe_material'):
+    if added_components or ('Stripe' in parts and not defaults.get_editor_property('stripe_material')):
         for handle in subobjects.k2_gather_subobject_data_for_blueprint(blueprint):
             template = library.get_object_for_blueprint(library.get_data(handle), blueprint)
             if isinstance(template, unreal.SceneComponent) and template.get_name().removesuffix('_GEN_VARIABLE') in TAGS:
@@ -75,6 +75,8 @@ def instance(name, label, anchor, parts, show_indicator=True):
 
 
 def configure(actor, parts, show_indicator):
+    if 'Stripe' not in parts:
+        return
     actor.set_editor_property('stripe_material', parts['Stripe'].static_mesh_component.get_material(0))
     actor.set_editor_property('show_deck_indicator', show_indicator)
     if 'SignText' in parts:
