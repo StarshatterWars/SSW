@@ -1,0 +1,74 @@
+"""Fit a short sample of the repeatable Orion corridor kit on the 1 m grid."""
+import unreal
+
+MAP = '/Game/ThirdPerson/Maps/OrionCorridorModuleReview'
+PACK = '/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/'
+assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
+actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+assert levels.load_level(MAP) if assets.does_asset_exist(MAP) else levels.new_level(MAP)
+folder = 'Orion corridor mesh sample'
+for actor in actors.get_all_level_actors():
+    if str(actor.get_folder_path()) == folder:
+        assert actors.destroy_actor(actor)
+
+floor = assets.load_asset(PACK+'Fenris_Corridor_C_Floor_B_450x300cm_002')
+ceiling = assets.load_asset(PACK+'Fenris_Corridor_C_Ceiling_B_450x300cm_003')
+wall = assets.load_asset('/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomWallPanel')
+cube = assets.load_asset('/Engine/BasicShapes/Cube')
+matte = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel')
+slate = assets.load_asset('/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezzanineSlate')
+charcoal = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
+red = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/Circulation/M_OrionDeckBandRed')
+assert all((floor, ceiling, wall, cube, matte, slate, charcoal, red))
+
+def spawn(cls, name, point, yaw=0):
+    a = actors.spawn_actor_from_class(cls, unreal.Vector(*point), unreal.Rotator(yaw=yaw))
+    assert a, name
+    a.set_actor_label(name)
+    a.set_folder_path(unreal.Name(folder))
+    return a
+
+def fit(name, mesh, point, dims, material, yaw=0, collision=False):
+    bounds = mesh.get_bounds()
+    ext = bounds.box_extent
+    # A quarter turn exchanges the mesh's local horizontal dimensions.
+    sx,sy,sz = (dims[1],dims[0],dims[2]) if yaw % 180 == 90 else dims
+    scale = unreal.Vector(sx/(2*ext.x),sy/(2*ext.y),sz/(2*ext.z))
+    rotation = unreal.Rotator(yaw=yaw)
+    shape = unreal.Transform(rotation=rotation, scale=scale)
+    origin = unreal.Vector(*point)-shape.transform_location(bounds.origin)
+    actor = spawn(unreal.StaticMeshActor,name,(origin.x,origin.y,origin.z),yaw)
+    actor.set_actor_scale3d(scale)
+    comp=actor.static_mesh_component
+    comp.set_static_mesh(mesh)
+    for i in range(comp.get_num_materials()):
+        comp.set_material(i,material)
+    comp.set_collision_profile_name('BlockAll' if collision else 'NoCollision')
+    p,e=actor.get_actor_bounds(False)
+    assert max(abs(a-b) for a,b in zip((p.x,p.y,p.z),point))<.2
+    assert max(abs(a-b) for a,b in zip((2*e.x,2*e.y,2*e.z),dims))<.2
+    return actor
+
+wall_axis = 0 if wall.get_bounds().box_extent.x > wall.get_bounds().box_extent.y else 90
+for bay in range(4):
+    x=150+300*bay
+    for y in (-150,150):
+        fit('Standard floor mesh',floor,(x,y,-.5),(300,300,1),slate,yaw=90)
+        fit('Standard ceiling mesh',ceiling,(x,y,357),(300,300,14),charcoal)
+    for side in (-1,1):
+        fit('Standard wall mesh',wall,(x,side*311,175),(300,22,350),matte,
+            wall_axis+(180 if side<0 else 0),True)
+    lamp = spawn(unreal.PointLight,'Bay light',(x,0,260)).get_component_by_class(unreal.PointLightComponent)
+    lamp.set_intensity(460)
+    lamp.set_attenuation_radius(500)
+    lamp.set_cast_shadows(False)
+fit('Continuous floor collision',cube,(600,0,-7),(1200,600,14),slate,collision=True).static_mesh_component.set_visibility(False)
+for side in (-1,1):
+    fit('Solid matte wall backing',cube,(600,side*323,175),(1200,2,350),matte)
+    fit('Continuous Deck 11 red wall band',cube,(600,side*298.25,175),(1200,2,27),red)
+for x in (-9,1209):
+    fit('Sample end bulkhead',cube,(x,0,175),(18,644,350),matte,collision=True)
+spawn(unreal.PlayerStart,'Manny / Module sample',(140,0,100))
+assert levels.save_current_level()
+unreal.log('ORION_CORRIDOR_MODULE_REVIEW_SAVED 4 bays, 600 cm clear width, continuous red stripe')

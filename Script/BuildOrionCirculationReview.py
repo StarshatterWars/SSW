@@ -112,15 +112,6 @@ def deck(label, x0, x1, y0, y1, z, folder):
 def sign(deck_number, title, x, y, z, side, folder, large=False):
     width, height = (2.8,.63) if large else (.68,.62)
     yaw = -side*90
-    # Project the paint panel only a few centimetres onto the wall face.
-    # It shares the sign's backing position, clear of all walking traffic.
-    paint_width = 3.8 if large else 1.75
-    paint_height = .14 if large else .44
-    paint_y = y + side*.012
-    paint_z = z + .40 if large else z - height/2 - .29
-    box('Deck color wall band',(x-paint_width/2,x+paint_width/2,
-        paint_y-.018,paint_y+.018,paint_z-paint_height/2,paint_z+paint_height/2),
-        bands[(deck_number-1)//2],folder,False)
     box('Wayfinder backing' if large else 'Deck display housing',
         (x-width/2,x+width/2,y-.045,y+.045,z-height/2,z+height/2), wall, folder, False)
     actor = spawn(unreal.TextRenderActor, f'Deck {deck_number:02d} {title}',
@@ -140,13 +131,27 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
     spans = list(zip([x0]+[b for _,b in openings], [a for a,_ in openings]+[x1]))
     for side in (-1,1):
         edge = y+side*3.08
+        stripe_y = edge-side*.088
         for a,b in spans:
+            box('Deck color band',(a,b,stripe_y-.009,stripe_y+.009,
+                z+headroom/2-.135,z+headroom/2+.135),bands[(number-1)//2],folder,False)
             box('Matte corridor wall',(a,b,edge-.08,edge+.08,z,z+headroom),wall,folder)
             for index in range(ceil((b-a)/30)):
                 sign(number,'',a+(index+.5)*(b-a)/ceil((b-a)/30),edge-side*.10,z+2.25,side,folder)
         for x,title in junctions:
             box('Bulkhead opening header',(x-2.4,x+2.4,edge-.08,edge+.08,z+2.65,z+headroom),wall,folder)
             sign(number,title,x,edge-side*.10,z+3.02,side,folder,True)
+            return_start, return_end = sorted((y+side*3, y+side*3.64))
+            for jamb in (-1,1):
+                opening_face = x+jamb*2.4
+                outside_face = opening_face+jamb*.16
+                wall_x0,wall_x1 = sorted((opening_face,outside_face))
+                box('Junction corner return',(wall_x0,wall_x1,return_start,return_end,
+                    z,z+headroom),wall,folder)
+                band_x0,band_x1 = sorted((opening_face,opening_face-jamb*.018))
+                band_y0,band_y1 = sorted((stripe_y, y+side*3.64))
+                box('Junction corner color band',(band_x0,band_x1,band_y0,band_y1,
+                    z+headroom/2-.135,z+headroom/2+.135),bands[(number-1)//2],folder,False)
             lo,hi=sorted((y+side*3,y+side*8.8))
             deck('Recessed junction landing',x-2.4,x+2.4,lo,hi,z,folder)
             y0,y1 = sorted((y+side*3.16,y+side*8.8))
