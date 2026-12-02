@@ -129,8 +129,13 @@ def block(label,a,b,c,d,e,f,material,walk=True):
     component.set_material(0,material)
     component.set_collision_profile_name('BlockAll' if walk else 'NoCollision')
 
-for a in range(aft,fore,1200):
-    block('Deck 11 continuous floor',a,min(a+1200,fore),-300,300,z-24,z,deck)
+floor_end = fore
+for actor in scene:
+    if actor.get_actor_label() == 'Orion_D11_ForwardSpine_Floor':
+        center, extent = actor.get_actor_bounds(False)
+        floor_end = min(floor_end, center.x-extent.x)
+for a in range(aft,int(floor_end),1200):
+    block('Deck 11 continuous floor',a,min(a+1200,floor_end),-300,300,z-24,z,deck)
 for side in (-1,1):
     c,d = sorted((side*300,side*316))
     stripe0,stripe1 = sorted((side*298,side*300))
