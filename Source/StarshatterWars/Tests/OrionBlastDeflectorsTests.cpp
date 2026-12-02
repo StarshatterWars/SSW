@@ -52,6 +52,22 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     };
     for (const double AisleX : { 70225., 70340., 70500., 70870., 71075., 71225. })
         Walk(TEXT("Orion terminal aisle"), FVector(AisleX, -1200, -130), FVector(AisleX, 1650, -130));
+    Walk(TEXT("Straight Deck 11 passage from Crew Services"),
+         FVector(69100, 0, -132), FVector(55000, 0, -132));
+    for (const double Y : {-225., 225.})
+    {
+        Walk(TEXT("Six-tile Orion entrance shoulder"),
+             FVector(69100, Y, -132), FVector(57100, Y, -132));
+    }
+    const FTransform Deck11Frame = Bay->GetComponentTransform();
+    for (double X = 59800.; X <= 69600.; X += 50.)
+    {
+        FHitResult Ground;
+        const bool bSupported = World->LineTraceSingleByChannel(Ground,
+            Deck11Frame.TransformPosition(FVector(X, 0, -221)),
+            Deck11Frame.TransformPosition(FVector(X, 0, -264)), ECC_Pawn);
+        TestTrue(*FString::Printf(TEXT("Straight entrance has floor at %.0f cm"), X), bSupported);
+    }
     Walk(TEXT("Deck 11 bridge-lift spine join"), FVector(12600, 0, -132), FVector(11700, 0, -132));
     for (const double X : {-65000., -48000., -32500., -17000., -3900., 7300., 22000., 32900., 45000., 55000.})
     {
@@ -258,13 +274,13 @@ bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
     int32 AccommodationLifts = 0;
     for (TActorIterator<AOrionLiftActor> It(World); It; ++It)
     {
-        if (It->Stops.Num() == 10)
+        if (It->Stops.Num() == 9)
             Lift = *It;
-        else if (It->Stops.Num() == 3)
+        else if (It->Stops.Num() == 2)
         {
             ++AccommodationLifts;
-            TestTrue(TEXT("Accommodation selectors serve decks 10 through 12"),
-                It->Stops[0].Deck == 12 && It->Stops[1].Deck == 11 && It->Stops[2].Deck == 10);
+            TestTrue(TEXT("Accommodation selectors serve decks 10 and 12"),
+                It->Stops[0].Deck == 12 && It->Stops[1].Deck == 10);
         }
     }
     TestEqual(TEXT("Both accommodation lifts have deck selectors"), AccommodationLifts, 2);
@@ -277,7 +293,7 @@ bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
         if (Part->GetFName() == TEXT("Platform"))
             Platform = Part;
     if (!TestNotNull(TEXT("The bridge lift has a platform"), Platform)
-        || !TestEqual(TEXT("Decks 11 through 2 have landings"), Lift->Stops.Num(), 10))
+        || !TestEqual(TEXT("Decks 10 through 2 have landings"), Lift->Stops.Num(), 9))
         return false;
 
     FActorSpawnParameters Spawn;
