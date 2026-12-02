@@ -1031,7 +1031,7 @@ def build_bulkhead(level, position, dimensions, along_x, forward_sign, floor, me
             y = -wall_edge + (column + .5) * tile_width
             fit_bulkhead_part(prefix + " ready room ceiling tile", ceiling,
                               position(x, y, ceiling_bottom + thickness / 2),
-                              (tile_width + .015, tile_run + .015, thickness), kit_yaw)
+                              (tile_width - .0005, tile_run - .0005, thickness), kit_yaw)
 
     for name, y in (("Port", -82.4), ("Center", 0), ("Starboard", 82.4)):
         for index in range(steps):
