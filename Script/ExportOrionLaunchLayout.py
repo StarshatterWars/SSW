@@ -12,7 +12,7 @@ def is_mounted_interior_sign(actor):
     folder = str(actor.get_folder_path())
     label = actor.get_actor_label()
     return (
-        (folder in ("Orion live Deck 11 crossovers","Orion Deck 11 straight entrance"))
+        (folder in ("Orion live Deck 11 crossovers","Orion Deck 11 straight entrance","Orion Deck 11 finished spine"))
         or (folder == "Orion interior consistency" and label == "Square wayfinding text")
         or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
         or (folder == "Orion Deck 11 connector quarters" and label == "Officer quarters plate text")
@@ -148,6 +148,7 @@ def export_layout(player_start):
         if isinstance(actor, unreal.OrionOfficerQuarters):
             placement = unreal.OrionQuartersPlacement()
             placement.set_editor_property("room_class", actor.get_class())
+            placement.set_editor_property("unfurnished", actor.actor_has_tag(unreal.Name("OrionUnfurnished")))
             placement.set_editor_property("transform", actor.get_actor_transform())
             props = actor.get_editor_property("furnishings")
             defaults = unreal.get_default_object(actor.get_class()).get_editor_property("furnishings")

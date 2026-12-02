@@ -399,8 +399,16 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if (!Room)
             continue;
-        if (!Placement.Furnishings.IsEmpty())
+        if (Placement.bUnfurnished)
+        {
+            Room->Furnishings.Reset();
+            Room->InteriorDoors.Reset();
+            Room->bHasMonitor = false;
+        }
+        else if (!Placement.Furnishings.IsEmpty())
+        {
             Room->Furnishings = Placement.Furnishings;
+        }
         Room->FinishSpawning(WorldRoom);
         Room->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         OfficerRooms.Add(Room);

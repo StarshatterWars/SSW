@@ -137,6 +137,9 @@ struct FOrionQuartersPlacement
 
     UPROPERTY(EditAnywhere, Category = "Quarters")
     TArray<FOrionQuarterProp> Furnishings;
+
+    UPROPERTY(EditAnywhere, Category = "Quarters")
+    bool bUnfurnished = false;
 };
 
 USTRUCT(BlueprintType)
