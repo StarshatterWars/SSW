@@ -541,7 +541,9 @@ public partial class MainWindow : Window
                 return;
             }
             if (GameIsRunning()) { LaunchStatus.Text = "Close Starshatter Wars before updating."; return; }
-            await economyServer.StopForUpdateAsync(game,closing.Token);
+            LaunchStatus.Text = "Waiting for the economy service to save and shut down…";
+            await economyServer.StopForUpdateAsync(game, closing.Token);
+            LaunchStatus.Text = "Waiting for the universe server to shut down…";
             await universeServer.StopForUpdateAsync(closing.Token);
 
             using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })

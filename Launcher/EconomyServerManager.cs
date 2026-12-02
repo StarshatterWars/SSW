@@ -108,18 +108,44 @@ internal sealed class EconomyServerManager:IDisposable
     private async Task StopCoreAsync(string? game,CancellationToken token)
     {
         var settings=ServiceEndpoints.Load(settingsFile);if(!settings.IsLocal)return;
-        EconomyStatus? status;
-        try{status=JsonSerializer.Deserialize<EconomyStatus>(await http.GetStringAsync(settings.EconomyEndpoint+"/status",token),Json);}
-        catch(HttpRequestException){return;}catch(TaskCanceledException)when(!token.IsCancellationRequested){throw new IOException("Economy shutdown timed out. Game files were not replaced.");}
-        if(status is null||!IsFresh(status,DateTimeOffset.UtcNow))throw new IOException("Cannot verify the running economy service before updating.");
-        string? exe=FindExecutable(game);if(exe is null)throw new IOException("The economy service is running outside the selected installation. Stop it before updating.");
-        using var process=Process.GetProcessById(status.ProcessId);
-        if(!string.Equals(process.MainModule?.FileName,exe,StringComparison.OrdinalIgnoreCase))throw new IOException("The economy process does not match this installation.");
-        string key=(await File.ReadAllTextAsync(Path.Combine(stateDirectory,"authority.key"),token)).Trim();
-        using var request=new HttpRequestMessage(HttpMethod.Post,settings.EconomyEndpoint+"/shutdown");request.Headers.Authorization=new("Bearer",key);
-        using var response=await http.SendAsync(request,token);response.EnsureSuccessStatusCode();
-        using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(15));
-        await process.WaitForExitAsync(deadline.Token);
+        // A shutdown saves the entire world before replying. The short polling
+        // timeout is unsuitable here, especially on the first, cold checkpoint.
+        using var shutdownClient = new HttpClient { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 65536 };
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        deadline.CancelAfter(TimeSpan.FromSeconds(90));
+        try
+        {
+            EconomyStatus? status;
+            try
+            {
+                status = JsonSerializer.Deserialize<EconomyStatus>(
+                    await shutdownClient.GetStringAsync(settings.EconomyEndpoint + "/status", deadline.Token), Json);
+            }
+            catch (HttpRequestException ex) when (ex.InnerException is System.Net.Sockets.SocketException
+                { SocketErrorCode: System.Net.Sockets.SocketError.ConnectionRefused })
+            {
+                return;
+            }
+
+            if (status is null || !IsFresh(status, DateTimeOffset.UtcNow))
+                throw new IOException("Cannot verify the running economy service before updating.");
+            string? exe = FindExecutable(game);
+            if (exe is null)
+                throw new IOException("The economy service is running outside the selected installation. Stop it before updating.");
+            using var process = Process.GetProcessById(status.ProcessId);
+            if (!string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("The economy process does not match this installation.");
+            string key = (await File.ReadAllTextAsync(Path.Combine(stateDirectory, "authority.key"), deadline.Token)).Trim();
+            using var request = new HttpRequestMessage(HttpMethod.Post, settings.EconomyEndpoint + "/shutdown");
+            request.Headers.Authorization = new("Bearer", key);
+            using var response = await shutdownClient.SendAsync(request, deadline.Token);
+            response.EnsureSuccessStatusCode();
+            await process.WaitForExitAsync(deadline.Token);
+        }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested)
+        {
+            throw new IOException("The economy service did not finish saving and shut down within 90 seconds. Game files were not replaced.");
+        }
     }
     public void Dispose(){http.Dispose();started?.Dispose();}
 }
