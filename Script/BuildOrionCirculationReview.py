@@ -1,0 +1,298 @@
+"""Build the Orion circulation blockout in a separate, editable Unreal level."""
+from math import ceil
+from pathlib import Path
+import sys
+
+import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from OrionForwardDeckLayout import ZONES
+
+MAP = '/Game/ThirdPerson/Maps/OrionCirculationReview'
+SOURCE = '/Game/ThirdPerson/Maps/OrionCentralCoreReview'
+FOLDER = 'Orion circulation blockout'
+levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
+
+assert levels.load_level(SOURCE)
+hull, = [a for a in actors.get_all_level_actors()
+         if isinstance(a, unreal.StaticMeshActor)
+         and a.get_actor_label().startswith('Orion hull with ')]
+hull_transform = hull.get_actor_transform()
+hull_mesh = hull.static_mesh_component.static_mesh
+floor = assets.load_asset('/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezzanineSlate')
+wall = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel')
+cube = assets.load_asset('/Engine/BasicShapes/Cube')
+step = assets.load_asset('/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/Fenris_Corridor_StairStep_01_001')
+assert all((floor, wall, cube, step))
+
+if assets.does_asset_exist(MAP):
+    assert levels.load_level(MAP)
+    for actor in actors.get_all_level_actors():
+        if str(actor.get_folder_path()).startswith(FOLDER):
+            assert actors.destroy_actor(actor)
+else:
+    assert levels.new_level(MAP)
+
+PALETTE = [(165,125,235), (87,156,240), (99,193,131), (231,201,93),
+           (235,144,68), (220,100,103), (172,128,98)]
+COLOR_NAMES = ('Violet','Blue','Green','Yellow','Orange','Red','Brown')
+COLOR_PATH = '/Game/ThirdPerson/OrionWayfinding/Circulation'
+factory = unreal.AssetToolsHelpers.get_asset_tools()
+editing = unreal.MaterialEditingLibrary
+bands = []
+for name, color in zip(COLOR_NAMES, PALETTE):
+    asset_name = 'M_OrionDeckBand' + name
+    path = f'{COLOR_PATH}/{asset_name}'
+    material = assets.load_asset(path) if assets.does_asset_exist(path) else None
+    if not material:
+        material = factory.create_asset(asset_name,COLOR_PATH,unreal.Material,unreal.MaterialFactoryNew())
+        material.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
+        expression = editing.create_material_expression(material,unreal.MaterialExpressionConstant3Vector,-250,0)
+        expression.set_editor_property('constant',unreal.LinearColor(
+            *(0.75*(channel/255)**2.2 for channel in color),1.0))
+        assert editing.connect_material_property(expression,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+        editing.recompile_material(material)
+        assert assets.save_loaded_asset(material,False)
+    bands.append(material)
+
+DECK_11 = -2.341747139
+DECKS = {11: DECK_11}
+for number, _, bounds, _ in ZONES:
+    if number is not None:
+        DECKS.setdefault(number, bounds[4])
+
+def vector(x, y, z):
+    return unreal.Vector(x*100, y*100, z*100)
+
+def spawn(cls, label, center, folder, yaw=0):
+    actor = actors.spawn_actor_from_class(cls, vector(*center), unreal.Rotator(yaw=yaw))
+    assert actor, label
+    actor.set_actor_label(label)
+    actor.set_folder_path(unreal.Name(f'{FOLDER}/{folder}'))
+    return actor
+
+def box(label, bounds, material, folder, collision=True):
+    a,b,c,d,lo,hi = bounds
+    assert a < b and c < d and lo < hi, (label, bounds)
+    actor = spawn(unreal.StaticMeshActor, label, ((a+b)/2,(c+d)/2,(lo+hi)/2), folder)
+    actor.set_actor_scale3d(unreal.Vector(b-a,d-c,hi-lo))
+    comp = actor.static_mesh_component
+    comp.set_static_mesh(cube)
+    comp.set_material(0, material)
+    comp.set_collision_profile_name('BlockAll' if collision else 'NoCollision')
+    return actor
+
+def deck(label, x0, x1, y0, y1, z, folder):
+    # Short panels keep the physics shapes within a practical aspect ratio.
+    columns, rows = ceil((x1-x0)/16), ceil((y1-y0)/16)
+    xs = [x0+(x1-x0)*i/columns for i in range(columns+1)]
+    ys = [y0+(y1-y0)*i/rows for i in range(rows+1)]
+    for a,b in zip(xs,xs[1:]):
+        for c,d in zip(ys,ys[1:]):
+            box(label, (a,b,c,d,z-.18,z), floor, folder)
+
+def sign(deck_number, title, x, y, z, side, folder, large=False):
+    width, height = (2.8,.63) if large else (.68,.62)
+    yaw = -side*90
+    # Project the paint panel only a few centimetres onto the wall face.
+    # It shares the sign's backing position, clear of all walking traffic.
+    paint_width = 3.8 if large else 1.75
+    paint_height = .14 if large else .44
+    paint_y = y + side*.012
+    paint_z = z + .40 if large else z - height/2 - .29
+    box('Deck color wall band',(x-paint_width/2,x+paint_width/2,
+        paint_y-.018,paint_y+.018,paint_z-paint_height/2,paint_z+paint_height/2),
+        bands[(deck_number-1)//2],folder,False)
+    box('Wayfinder backing' if large else 'Deck display housing',
+        (x-width/2,x+width/2,y-.045,y+.045,z-height/2,z+height/2), wall, folder, False)
+    actor = spawn(unreal.TextRenderActor, f'Deck {deck_number:02d} {title}',
+                  (x,y-side*.052,z), folder, yaw)
+    text = actor.get_component_by_class(unreal.TextRenderComponent)
+    text.set_text(f'DECK {deck_number:02d}  /  {title}' if large else f'DECK\n{deck_number:02d}')
+    text.set_text_render_color(unreal.Color(*PALETTE[(deck_number-1)//2],255))
+    text.set_world_size(20 if large else 18)
+    text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
+    text.set_vertical_alignment(unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
+
+def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
+    z = DECKS[number] if elevation is None else elevation
+    deck('Six-tile clear walking surface',x0,x1,y-3,y+3,z,folder)
+    box('Corridor ceiling',(x0,x1,y-3.16,y+3.16,z+headroom,z+headroom+.16),wall,folder,False)
+    openings = [(x-2.4,x+2.4) for x,_ in junctions]
+    spans = list(zip([x0]+[b for _,b in openings], [a for a,_ in openings]+[x1]))
+    for side in (-1,1):
+        edge = y+side*3.08
+        for a,b in spans:
+            box('Matte corridor wall',(a,b,edge-.08,edge+.08,z,z+headroom),wall,folder)
+            for index in range(ceil((b-a)/30)):
+                sign(number,'',a+(index+.5)*(b-a)/ceil((b-a)/30),edge-side*.10,z+2.25,side,folder)
+        for x,title in junctions:
+            box('Bulkhead opening header',(x-2.4,x+2.4,edge-.08,edge+.08,z+2.65,z+headroom),wall,folder)
+            sign(number,title,x,edge-side*.10,z+3.02,side,folder,True)
+            lo,hi=sorted((y+side*3,y+side*8.8))
+            deck('Recessed junction landing',x-2.4,x+2.4,lo,hi,z,folder)
+            is_connected = ('CROSS PASSAGE' in title or 'LIFTS' in title
+                            or (number in (10,11,12) and x in (345,466,520)))
+            if not is_connected:
+                end = y+side*8.72
+                box('Temporary landing guard',(x-2.4,x+2.4,end-.06,end+.06,z,z+1.1),wall,folder)
+    for x in range(ceil(x0)+8,int(x1),22):
+        light=spawn(unreal.PointLight,'Corridor fill',(x,y,z+2.68),folder)
+        component=light.get_component_by_class(unreal.PointLightComponent)
+        component.set_intensity(720)
+        component.set_attenuation_radius(1550)
+        component.set_cast_shadows(False)
+
+hull_actor = spawn(unreal.StaticMeshActor,'Reference hull with window cutouts',(0,0,0),'Hull reference')
+hull_actor.set_actor_transform(hull_transform,False,True)
+hull_actor.static_mesh_component.set_static_mesh(hull_mesh)
+hull_actor.static_mesh_component.set_collision_profile_name('NoCollision')
+# Review spans use the authored hull reservations. Unbuilt rooms remain open stubs.
+main = [(-700,'AFT DORSAL LIFTS'),(-480,'AFT CREW BERTHS'),(-265,'AFT COMMUNAL HEADS'),
+        (-55,'MIDSHIPS STAIRS'),(57,'BRIDGE LIFTS'),(265,'MEDBAYS'),
+        (345,'PAIRED STAIRS'),(466,'MESS HALLS / STAIRS'),(520,'PAIRED STAIRS'),(603,'OPS MEZZANINE')]
+passage(11,-737,633,0,main,'Deck 11 / Main crew passage')
+for number,x0,x1 in ((1,18,78),(2,18,132),(3,-5,83),(4,-675,149),(5,-675,700),
+                     (6,-675,400),(7,-675,450),(8,38,617),(9,38,617),(10,314,542),
+                     (12,313,543),(13,547,665),(14,5,546)):
+    if number == 13:
+        for side in (-1,1):
+            passage(number,x0,x1,side*110,[((x0+x1)/2,'LAUNCH SUPPORT')],
+                    f'Deck {number:02d} / {"Port" if side<0 else "Starboard"}')
+        continue
+    names = {1:'COMMAND GALLERY',2:'BRIDGE',3:'FLEET OPERATIONS',4:'NAVIGATION',5:'PILOT TRAINING',
+             6:'RESEARCH AND STORES',7:'SUPPLY AND TRAINING',8:'OBSERVATION',9:'RECREATION',
+             10:'OFFICER QUARTERS',12:'CREW SUPPORT',14:'FIGHTER TRANSFER'}
+    junctions=[((x0+x1)/2,names[number])]
+    if number in (1,2,3):
+        junctions=[(57,'BRIDGE LIFTS')]
+    if number in (8,9):
+        junctions=[(492,'FORWARD CROSS PASSAGE'),(603,'AFT CROSS PASSAGE')]
+    if number in (10,12):
+        junctions=[(x,'PAIRED STAIRS') for x in (345,466,520)]
+    passage(number,x0,x1,0,junctions,f'Deck {number:02d} / Central passage')
+
+for number,elevation in ((1,204.5),(2,197.)):
+    passage(number,-717,-682,0,[(-700,'AFT DORSAL LIFTS')],
+            f'Deck {number:02d} / Aft dorsal passage', elevation=elevation)
+
+for number in (8,9):
+    for side in (-1,1):
+        direction='Port' if side<0 else 'Starboard'
+        passage(number,474,617,side*132,[(492,'FORWARD CROSS PASSAGE'),(545,'RECREATION'),(603,'AFT CROSS PASSAGE')],
+                f'Deck {number:02d} / {direction} recreation')
+        z=DECKS[number]
+        y0,y1=sorted((side*3,side*129))
+        for x in (492,603):
+            folder=f'Deck {number:02d} / {direction} cross passages'
+            deck('Transverse walking connection',x-2.4,x+2.4,y0+5.8,y1-5.8,z,folder)
+            for edge in (x-2.48,x+2.48):
+                box('Cross passage wall',(edge-.08,edge+.08,y0+5.8,y1-5.8,z,z+3.5),wall,folder)
+            box('Cross passage ceiling',(x-2.56,x+2.56,y0+5.8,y1-5.8,z+3.5,z+3.66),wall,folder,False)
+
+# One full deck-to-deck stair pair has real Fenris treads and walkable landings.
+# The two bands of steps are outside the corridor and align with the same portals on all three decks.
+def stairs(low, upper, side, x):
+    z0,z1=DECKS[low],DECKS[upper]
+    folder=f'Decks {low:02d}-{upper:02d} / {"Port" if side<0 else "Starboard"} stairs / {x} m'
+    y_start=8.3 if low==12 else 16.2
+    lanes=(y_start+1.25,y_start+4.25)
+    for flight in (0,1):
+        count=12
+        run=.31
+        rise=(z1-z0)/2/count
+        for i in range(count):
+            a=(x+i*run) if flight==0 else (x+(count-i-1)*run)
+            y=side*lanes[flight]
+            height=z0+(flight*count+i+1)*rise
+            box('Continuous stair nosing collision',(a,a+run,y-1.2,y+1.2,height-.18,height),
+                floor,folder)
+            t=spawn(unreal.StaticMeshActor,'Fenris stair tread',(a+run/2,y,height-.06),folder,90)
+            mesh=t.static_mesh_component
+            mesh.set_static_mesh(step)
+            mesh.set_collision_profile_name('NoCollision')
+            bounds=step.get_bounds()
+            scale=unreal.Vector(120/bounds.box_extent.x,15.5/bounds.box_extent.y,6/bounds.box_extent.z)
+            t.set_actor_scale3d(scale)
+            offset=t.get_actor_transform().transform_location(bounds.origin)-t.get_actor_location()
+            t.add_actor_world_offset(-offset,False,True)
+        low_y,high_y=sorted((side*(y_start),side*(y_start+5.5)))
+        deck('Halfway switchback landing',x+3.72,x+6.20,low_y,high_y,(z0+z1)/2,folder)
+    # Enclose the stair footprint. Only the two proper deck exits remain open.
+    def panel(label, a, b, c, d, zl, zh):
+        lo, hi = sorted((side*c, side*d))
+        box(label,(a,b,lo,hi,zl,zh),wall,folder)
+
+    panel('Inboard stair shaft wall',x,x+6.2,y_start-.12,y_start+.05,z0-.18,z1+3)
+    panel('Outboard stair shaft wall',x,x+6.2,y_start+5.45,y_start+5.62,z0-.18,z1+3)
+    panel('Switchback back wall',x+6.2,x+6.32,y_start,y_start+5.5,z0-.18,z1+3)
+    panel('Stair flight dividing wall',x,x+3.72,y_start+2.45,y_start+3.05,z0-.18,z1+1.08)
+    panel('Stairway front divider',x-.12,x,y_start+2.45,y_start+3.05,z0-.18,z1+3)
+    panel('Lower exit header and shaft wall',x-.12,x,y_start,y_start+2.45,z0+2.48,z1+3)
+    panel('Upper exit lower closure',x-.12,x,y_start+3.05,y_start+5.5,z0-.18,z1)
+    panel('Upper exit lintel',x-.12,x,y_start+3.05,y_start+5.5,z1+2.48,z1+3)
+    for number,lane in ((low,lanes[0]),(upper,lanes[1])):
+        z=DECKS[number]
+        # The lower and upper stair bands share the Deck 11 entrance. Join,
+        # rather than overlap, their floor slabs at the end of the first band.
+        connector = 13.8 if number == 11 and low == 11 else 8.8
+        a,b=sorted((side*connector,side*(lane+1.25)))
+        deck('Deck exit landing',x-2.3,x,a,b,z,folder)
+        sign(number,'STAIRS',x-1.2,side*(lane+1.32),z+2.15,side,folder)
+
+for side in (-1,1):
+    for x in (345,466,520):
+        stairs(12,11,side,x)
+        stairs(11,10,side,x)
+
+# Lift footprints are straight, mirrored reservations, with floors at the actual destination elevations.
+for bank,x,numbers in (('Forward bridge',57,(11,3,2,1)),('Aft dorsal',-700,(11,2,1))):
+    for side in (-1,1):
+        direction='Port' if side<0 else 'Starboard'
+        folder=f'{bank} / {direction} lift reservation'
+        y=side*10.3
+        for number in numbers:
+            z = ({1:204.5,2:197.}.get(number,DECKS[number]) if bank=='Aft dorsal' else DECKS[number])
+            deck('Lift lobby floor',x-2.4,x+2.4,y-1.6,y+1.6,z,folder)
+            for lo,hi in ((x-2.42,x-2.26),(x+2.26,x+2.42)):
+                box('Lift jamb reservation',(lo,hi,y-1.6,y+1.6,z,z+3.3),wall,folder,False)
+
+folder='Engineering / Open propulsion hall'
+deck('Engineering continuous deck',-932,-737,-27,27,DECK_11,folder)
+for side in (-1,1):
+    y=side*27.08
+    box('Engineering side wall',(-932,-737,y-.08,y+.08,DECK_11,DECK_11+11.5),wall,folder)
+for a,b in ((-27,-3),(3,27)):
+    box('Engineering access bulkhead',(-737.2,-737,a,b,DECK_11,DECK_11+11.5),wall,folder)
+box('Engineering access header',(-737.2,-737,-3,3,DECK_11+4,DECK_11+11.5),wall,folder)
+box('Engineering aft closure',(-932.16,-932,-27,27,DECK_11,DECK_11+11.5),wall,folder)
+box('Engineering overhead',(-932,-737,-27,27,DECK_11+11.5,DECK_11+11.66),wall,folder)
+
+for x in range(-915,-750,23):
+    light = spawn(unreal.PointLight,'Engineering blockout light',(x,0,DECK_11+7.8),folder)
+    component = light.get_component_by_class(unreal.PointLightComponent)
+    component.set_intensity(3200)
+    component.set_attenuation_radius(2400)
+    component.set_cast_shadows(False)
+
+plaque_name = 'BP_OrionRoomNumberPlaque'
+plaque_path = f'{COLOR_PATH}/{plaque_name}'
+plaque_bp = assets.load_asset(plaque_path) if assets.does_asset_exist(plaque_path) else None
+if not plaque_bp:
+    plaque_factory = unreal.BlueprintFactory()
+    plaque_factory.set_editor_property('parent_class', unreal.OrionRoomNumberPlaque)
+    plaque_bp = factory.create_asset(plaque_name, COLOR_PATH, unreal.Blueprint, plaque_factory)
+    assert plaque_bp
+    unreal.BlueprintEditorLibrary.compile_blueprint(plaque_bp)
+    assert assets.save_loaded_asset(plaque_bp, False)
+
+sample = spawn(plaque_bp.generated_class(),'Room number plaque sample 11-A01',
+               (-484.2,-3.025,DECK_11+1.85),'Deck 11 / Aft room number sample')
+sample.set_editor_property('room_number',unreal.Text('11-A01'))
+sample.set_editor_property('letter_color',unreal.Color(*PALETTE[5],255))
+
+spawn(unreal.PlayerStart,'Manny / Ops mezzanine entrance',(627,0,DECK_11+1.08),'Deck 11',180)
+assert levels.save_current_level()
+unreal.log('ORION_CIRCULATION_REVIEW_SAVED decks=14 deck11_length_m=1370 engineering_length_m=195')

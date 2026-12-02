@@ -1,0 +1,43 @@
+#include "OrionRoomNumberPlaque.h"
+
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
+
+AOrionRoomNumberPlaque::AOrionRoomNumberPlaque()
+{
+    PlaqueMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlaqueMesh"));
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("PlaqueAnchor")));
+    PlaqueMesh->SetupAttachment(GetRootComponent());
+    PlaqueMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PlaqueMesh->SetCanEverAffectNavigation(false);
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    PlaqueMesh->SetStaticMesh(Cube.Object);
+    // Matches a 280 x 9 x 63 cm junction sign at half the height.
+    PlaqueMesh->SetRelativeScale3D(FVector(2.8, .09, .315));
+
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> DefaultPanel(
+        TEXT("/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel.M_OrionWayfindingRecCorridorSteel"));
+    PanelMaterial = DefaultPanel.Object;
+
+    NumberText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("NumberText"));
+    NumberText->SetupAttachment(GetRootComponent());
+    NumberText->SetRelativeLocation(FVector(0, 5.5, 0));
+    NumberText->SetRelativeRotation(FRotator(0, 90, 0));
+    NumberText->SetHorizontalAlignment(EHTA_Center);
+    NumberText->SetVerticalAlignment(EVRTA_TextCenter);
+    NumberText->SetWorldSize(17.f);
+    NumberText->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void AOrionRoomNumberPlaque::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    PlaqueMesh->SetMaterial(0, PanelMaterial);
+    NumberText->SetText(RoomNumber);
+    NumberText->SetTextRenderColor(LetterColor);
+}
