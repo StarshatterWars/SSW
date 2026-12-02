@@ -3,6 +3,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Materials/MaterialInterface.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 
 void AOrionCorridorPanel::OnConstruction(const FTransform& Transform)
 {
@@ -25,6 +27,23 @@ void AOrionCorridorPanel::ApplyPanelSettings()
         {
             Mesh->SetMaterial(0, StripeMaterial);
         }
+        const bool bDoorInfill = Mesh->ComponentHasTag(TEXT("OrionDoorInfill"));
+        const bool bWindowInfill = Mesh->ComponentHasTag(TEXT("OrionWindowInfill"));
+        const bool bWindowGlass = Mesh->ComponentHasTag(TEXT("OrionWindowGlass"));
+        if (bDoorInfill || bWindowInfill || bWindowGlass)
+        {
+            const bool bVisible = (!bDoorInfill || !bHasDoor)
+                && (!bWindowInfill || !bHasWindow) && (!bWindowGlass || bHasWindow);
+            Mesh->SetVisibility(bVisible);
+            Mesh->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryAndPhysics
+                                               : ECollisionEnabled::NoCollision);
+        }
+        if (Mesh->ComponentHasTag(TEXT("OrionPicture")))
+        {
+            Mesh->SetStaticMesh(PictureType);
+            Mesh->SetVisibility(bHasPicture && PictureType != nullptr);
+            Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        }
         if (Mesh->ComponentHasTag(TEXT("OrionIndicatorHousing")))
         {
             Mesh->SetVisibility(bShowDeckIndicator);
@@ -40,4 +59,30 @@ void AOrionCorridorPanel::ApplyPanelSettings()
             Label->SetVisibility(bShowDeckIndicator);
         }
     }
+}
+
+
+void AOrionCorridorPanel::BeginPlay()
+{
+    Super::BeginPlay();
+    if (bHasDoor && DoorType)
+    {
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        if (AActor* Door = GetWorld()->SpawnActor<AActor>(DoorType, DoorMount * GetActorTransform(), Params))
+        {
+            Door->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+            SpawnedDoor = Door;
+        }
+    }
+}
+
+void AOrionCorridorPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (IsValid(SpawnedDoor))
+    {
+        SpawnedDoor->Destroy();
+    }
+    Super::EndPlay(EndPlayReason);
 }

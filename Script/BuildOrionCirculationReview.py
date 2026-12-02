@@ -188,7 +188,7 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
             deck('Recessed junction landing',x-2.4,x+2.4,lo,hi,z,folder)
             y0,y1 = sorted((y+side*3.16,y+side*8.8))
             box('Junction ceiling',(x-2.56,x+2.56,y0,y1,z+headroom,z+headroom+.16),wall,folder,False)
-            is_connected = ('CROSS PASSAGE' in title or 'LIFTS' in title
+            is_connected = ('CROSS PASSAGE' in title or 'LIFTS' in title or title == 'AFT CREW BERTHS'
                             or (number in (10,11,12) and x in (345,466,520)))
             if not is_connected:
                 end = y+side*8.72
@@ -210,6 +210,66 @@ main = [(-700,'AFT DORSAL LIFTS'),(-480,'AFT CREW BERTHS'),(-265,'AFT COMMUNAL H
         (-55,'MIDSHIPS STAIRS'),(57,'BRIDGE LIFTS'),(265,'MEDBAYS'),
         (345,'PAIRED STAIRS'),(466,'MESS HALLS / STAIRS'),(520,'PAIRED STAIRS'),(603,'OPS MEZZANINE')]
 passage(11,-737,633,0,main,'Deck 11 / Main crew passage')
+# Paired aft branches leave the existing main passage through the berth portals.
+glass = assets.load_asset('/Game/SciFiInterior02/Materials/M_TintedGlass')
+assert glass
+z = DECKS[11]
+for side, side_name in ((-1,'Port'),(1,'Starboard')):
+    folder = f'Deck 11 / {side_name} aft crew branch'
+    def signed_span(lo, hi):
+        return sorted((side*lo,side*hi))
+
+    inner, outer = signed_span(18,24)
+    deck('Side corridor deck',-510,-450,inner,outer,z,folder)
+    box('Side corridor ceiling',(-510,-450,inner,outer,z+3.5,z+3.66),wall,folder,False)
+    y0,y1 = signed_span(8.8,18)
+    deck('Side corridor connector',-482.4,-477.6,y0,y1,z,folder)
+    box('Side corridor connector ceiling',(-482.56,-477.44,y0,y1,z+3.5,z+3.66),wall,folder,False)
+    for edge in (-482.48,-477.52):
+        box('Connector wall',(edge-.08,edge+.08,y0,y1,z,z+3.5),wall,folder)
+    y0,y1 = signed_span(17.84,18)
+    for start,end in ((-510,-482.4),(-477.6,-450)):
+        box('Side corridor inner wall',(start,end,y0,y1,z,z+3.5),wall,folder)
+    for edge in (-510,-450):
+        box('Side corridor end wall',(edge-.08,edge+.08,inner,outer,z,z+3.5),wall,folder)
+    wall_lo,wall_hi = signed_span(24,24.16)
+    wall_y = (wall_lo+wall_hi)/2
+    for start,end in ((-510,-495),(-491,-469),(-465,-450)):
+        box('Side corridor outer wall',(start,end,wall_lo,wall_hi,z,z+3.5),wall,folder)
+    for x, title in ((-493,'CREW BERTHS'),(-467,'CREW SUPPORT')):
+        pieces = {}
+        def part(key, left, right, base, top, material=wall):
+            pieces[key] = box(key,(x+left,x+right,wall_lo,wall_hi,z+base,z+top),
+                              material,folder)
+        part('LeftJamb',-2,-1.78,0,3.5)
+        part('DoorInfill',-1.78,0,0,2.18)
+        part('DoorHeader',-1.78,0,2.18,3.5)
+        part('WindowSill',0,1.64,0,1.15)
+        part('WindowHead',0,1.64,2.12,3.5)
+        part('WindowInfill',0,1.64,1.15,2.12)
+        glass_lo,glass_hi = signed_span(24.035,24.065)
+        pieces['WindowGlass'] = box('Window glass',(x,x+1.64,glass_lo,glass_hi,z+1.15,z+2.12),glass,folder)
+        part('RightJamb',1.64,2,0,3.5)
+        pic_lo,pic_hi = signed_span(23.90,23.96)
+        pieces['Picture'] = box('Picture mount',(x+1.67,x+1.97,pic_lo,pic_hi,z+1.48,z+1.76),wall,folder,False)
+        stripe_lo,stripe_hi = signed_span(23.982,24)
+        pieces['Stripe'] = box('Wall stripe',(x,x+2,stripe_lo,stripe_hi,z+.98,z+1.06),bands[5],folder,False)
+        panel = instance(f'BP_OrionCorridorWall_RoomEntry_{side_name}',f'{side_name} {title} room entry',
+                         vector(x,wall_y,z),pieces,show_indicator=False)
+        panel.set_editor_property('has_door',True)
+        panel.set_editor_property('has_window',True)
+        panel.set_editor_property('door_mount',unreal.Transform(location=unreal.Vector(-89,0,105)))
+        room_lo,room_hi = signed_span(24,34)
+        deck('Room blockout floor',x-4,x+4,room_lo,room_hi,z,folder)
+        box('Room blockout ceiling',(x-4,x+4,room_lo,room_hi,z+3.5,z+3.66),wall,folder,False)
+        for edge in (x-4,x+4):
+            box('Room side wall',(edge-.08,edge+.08,room_lo,room_hi,z,z+3.5),wall,folder)
+        end_lo,end_hi = signed_span(34,34.16)
+        box('Room end wall',(x-4,x+4,end_lo,end_hi,z,z+3.5),wall,folder)
+        corridor_fixture(x,side*29,z+3.5,folder)
+    for index in range(20):
+        corridor_fixture(-508.5+index*3,side*21,z+3.5,folder)
+
 for number,x0,x1 in ((1,18,78),(2,18,132),(3,-5,83),(4,-675,149),(5,-675,700),
                      (6,-675,400),(7,-675,450),(8,38,617),(9,38,617),(10,314,542),
                      (12,313,543),(13,547,665),(14,5,546)):

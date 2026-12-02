@@ -1,7 +1,9 @@
 """Create editable corridor Blueprint templates and place their instances."""
 import unreal
 
-TAGS = {'Stripe':'OrionStripe', 'SignHousing':'OrionIndicatorHousing', 'SignText':'OrionIndicatorText'}
+TAGS = {'Stripe':'OrionStripe', 'SignHousing':'OrionIndicatorHousing', 'SignText':'OrionIndicatorText',
+        'DoorInfill':'OrionDoorInfill','WindowInfill':'OrionWindowInfill',
+        'WindowGlass':'OrionWindowGlass','Picture':'OrionPicture'}
 DESTINATION = '/Game/ThirdPerson/OrionWayfinding/Circulation'
 assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)

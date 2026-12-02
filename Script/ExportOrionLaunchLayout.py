@@ -224,6 +224,10 @@ def export_layout(player_start):
                         "closed fighter door backing" in label)
                 add(component, [actor.get_actor_transform()], markers.get(actor.get_path_name(), -1),
                     (actor.get_path_name() in lenses or "alert hallway strip" in label), walk, hidden, door)
+        elif (isinstance(actor, unreal.OrionCorridorPanel)
+              and str(actor.get_folder_path()) == "Orion corridor ceiling kit"):
+            for component in actor.get_components_by_class(unreal.StaticMeshComponent):
+                add(component, [component.get_world_transform()])
         elif isinstance(actor, unreal.FlightDeckShield):
             shield_openings.append(actor.get_actor_transform())
         elif isinstance(actor, unreal.PointLight):
