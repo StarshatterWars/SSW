@@ -1,5 +1,5 @@
 """Build the Orion circulation blockout in a separate, editable Unreal level."""
-from math import ceil
+from math import ceil, floor as floor_index
 from pathlib import Path
 import sys
 
@@ -57,6 +57,8 @@ for name, color in zip(COLOR_NAMES, PALETTE):
         assert assets.save_loaded_asset(material,False)
     bands.append(material)
 
+TILE_METERS = 1.0
+PANEL_TILES = 16
 DECK_11 = -2.341747139
 DECKS = {11: DECK_11}
 for number, _, bounds, _ in ZONES:
@@ -73,9 +75,18 @@ def spawn(cls, label, center, folder, yaw=0):
     actor.set_folder_path(unreal.Name(f'{FOLDER}/{folder}'))
     return actor
 
+ceiling_faces = []
+
+
 def box(label, bounds, material, folder, collision=True):
     a,b,c,d,lo,hi = bounds
     assert a < b and c < d and lo < hi, (label, bounds)
+    if label in ('Corridor ceiling', 'Junction ceiling', 'Cross passage ceiling', 'Engineering overhead'):
+        for x0,x1,y0,y1,z0,other in ceiling_faces:
+            overlaps = min(b,x1)-max(a,x0) > .001 and min(d,y1)-max(c,y0) > .001
+            assert not (abs(z0-lo) < .001 and overlaps), (label, folder, other)
+        ceiling_faces.append((a,b,c,d,lo,folder))
+
     actor = spawn(unreal.StaticMeshActor, label, ((a+b)/2,(c+d)/2,(lo+hi)/2), folder)
     actor.set_actor_scale3d(unreal.Vector(b-a,d-c,hi-lo))
     comp = actor.static_mesh_component
@@ -86,9 +97,14 @@ def box(label, bounds, material, folder, collision=True):
 
 def deck(label, x0, x1, y0, y1, z, folder):
     # Short panels keep the physics shapes within a practical aspect ratio.
-    columns, rows = ceil((x1-x0)/16), ceil((y1-y0)/16)
-    xs = [x0+(x1-x0)*i/columns for i in range(columns+1)]
-    ys = [y0+(y1-y0)*i/rows for i in range(rows+1)]
+    def cuts(start, end):
+        # Snap long slab seams to shared tile coordinates. Keep a fitted edge
+        # where a stair tread, opening, or hull boundary cuts through a tile.
+        interval = PANEL_TILES * TILE_METERS
+        first = floor_index(start / interval) + 1
+        return [start, *(i * interval for i in range(first, ceil(end / interval))), end]
+
+    xs, ys = cuts(x0,x1), cuts(y0,y1)
     for a,b in zip(xs,xs[1:]):
         for c,d in zip(ys,ys[1:]):
             box(label, (a,b,c,d,z-.18,z), floor, folder)
@@ -133,6 +149,8 @@ def passage(number, x0, x1, y, junctions, folder, headroom=3.5, elevation=None):
             sign(number,title,x,edge-side*.10,z+3.02,side,folder,True)
             lo,hi=sorted((y+side*3,y+side*8.8))
             deck('Recessed junction landing',x-2.4,x+2.4,lo,hi,z,folder)
+            y0,y1 = sorted((y+side*3.16,y+side*8.8))
+            box('Junction ceiling',(x-2.56,x+2.56,y0,y1,z+headroom,z+headroom+.16),wall,folder,False)
             is_connected = ('CROSS PASSAGE' in title or 'LIFTS' in title
                             or (number in (10,11,12) and x in (345,466,520)))
             if not is_connected:
