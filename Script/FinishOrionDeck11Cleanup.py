@@ -151,14 +151,18 @@ for number,x in enumerate(reversed(crossovers),1):
             module=spawn(classes[0],'Deck 11 transverse ceiling module',
                          (x,side*(450+index*300),z+350),kit)
             module.set_actor_rotation(unreal.Rotator(yaw=90),False)
-            module.set_actor_scale3d(unreal.Vector(1,.8,1))
+            # Cover the full connector envelope, including the two wall caps.
+            module.set_actor_scale3d(unreal.Vector(1,512/600,1))
         y0,y1=sorted((side*285,side*295))
-        block('Crossover wayfinder housing',x-155,x+155,y0,y1,z+281,z+326,charcoal,False)
-        label=spawn(unreal.TextRenderActor,'Deck 11 crossover wayfinder',(x,side*283,z+303))
+        # The lowest junction pipe starts at 302.5 cm above the deck.
+        block('Crossover wayfinder housing',x-155,x+155,y0,y1,z+230,z+275,charcoal,False)
+        side_name='Port' if side<0 else 'Starboard'
+        side_code='PRT' if side<0 else 'STBD'
+        label=spawn(unreal.TextRenderActor,f'Deck 11 Frame {number:02d} {side_name}',
+                    (x,side*283,z+252))
         label.set_actor_rotation(unreal.Rotator(yaw=-side*90),False)
         text=label.get_component_by_class(unreal.TextRenderComponent)
-        side_name='PORT' if side<0 else 'STBD'
-        text.set_text(f'DECK 11 / FRAME {number:02d} / {side_name}')
+        text.set_text(f'D11 F{number:02d} {side_code}')
         text.set_world_size(15)
         text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
         text.set_vertical_alignment(unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
