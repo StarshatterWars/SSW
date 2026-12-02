@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Components/BoxComponent.h"
+#include "Engine/World.h"
 #include "GameFramework/Character.h"
 
 AOrionCabinetDoorActor::AOrionCabinetDoorActor()
@@ -33,6 +34,7 @@ void AOrionCabinetDoorActor::Configure(const FOrionCabinetDoorPlacement& Placeme
 void AOrionCabinetDoorActor::BeginPlay()
 {
     Super::BeginPlay();
+    ClosedCenter = GetActorTransform().InverseTransformPosition(Leaf->Bounds.Origin);
     if (ClosedCollisionExtent.GetMin() > 0.0)
     {
         ClosedBarrier->SetBoxExtent(ClosedCollisionExtent);
@@ -41,14 +43,23 @@ void AOrionCabinetDoorActor::BeginPlay()
     }
 }
 
-bool AOrionCabinetDoorActor::CanInteract(const ACharacter& Character) const
+bool AOrionCabinetDoorActor::CanInteract(const ACharacter& Character, double& DistanceSquared) const
 {
-    const FVector Delta = ClosedCollisionExtent.GetMin() > 0.0
-        ? ClosedBarrier->GetComponentLocation() - Character.GetActorLocation()
-        : GetActorLocation() - Character.GetActorLocation();
-    return Delta.SizeSquared2D() <= FMath::Square(145.f) && FMath::Abs(Delta.Z) <= 140.0
-        && FVector::DotProduct(Character.GetControlRotation().Vector().GetSafeNormal2D(),
-                              Delta.GetSafeNormal2D()) >= .45;
+    const FVector Center = GetActorTransform().TransformPosition(ClosedCenter);
+    const FVector Delta = Center - Character.GetActorLocation();
+    DistanceSquared = Delta.SizeSquared2D();
+    if (DistanceSquared > FMath::Square(175.0) || FMath::Abs(Delta.Z) > 140.0)
+        return false;
+
+    const FVector Direction = Delta.GetSafeNormal2D();
+    if (!Direction.IsNearlyZero() &&
+        FVector::DotProduct(Character.GetControlRotation().Vector().GetSafeNormal2D(), Direction) < .20)
+        return false;
+
+    const FCollisionQueryParams Params(SCENE_QUERY_STAT(OrionCabinetDoorAccess), false, &Character);
+    FHitResult Hit;
+    return !GetWorld()->LineTraceSingleByChannel(Hit, Character.GetPawnViewLocation(), Center, ECC_Visibility, Params)
+        || Hit.GetActor() == this;
 }
 
 void AOrionCabinetDoorActor::ToggleDoor()

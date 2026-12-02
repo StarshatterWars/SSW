@@ -249,19 +249,12 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
         EndPoseAction();
         return;
     }
-    if (TryUsePoseAnchor())
-        return;
-
-    for (TActorIterator<AOrionIslandElevator> It(GetWorld()); It; ++It)
-        if (It->CallFromLanding(*this))
-            return;
-
     AOrionCabinetDoorActor* NearbyDoor = nullptr;
     double ClosestDoor = TNumericLimits<double>::Max();
     for (TActorIterator<AOrionCabinetDoorActor> It(GetWorld()); It; ++It)
     {
-        const double Distance = FVector::DistSquared2D(GetActorLocation(), It->GetActorLocation());
-        if (Distance < ClosestDoor && It->CanInteract(*this))
+        double Distance = 0;
+        if (It->CanInteract(*this, Distance) && Distance < ClosestDoor)
         {
             NearbyDoor = *It;
             ClosestDoor = Distance;
@@ -272,6 +265,13 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
         NearbyDoor->ToggleDoor();
         return;
     }
+
+    if (TryUsePoseAnchor())
+        return;
+
+    for (TActorIterator<AOrionIslandElevator> It(GetWorld()); It; ++It)
+        if (It->CallFromLanding(*this))
+            return;
 
     if (Sim* Simulation = Sim::GetSim())
         if (Ship* Fighter = Simulation->GetPlayerShip())

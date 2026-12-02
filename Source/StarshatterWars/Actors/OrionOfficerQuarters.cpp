@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "OrionBedActor.h"
 #include "OrionReadyRoomTerminal.h"
 
 AOrionOfficerQuarters::AOrionOfficerQuarters()
@@ -58,6 +59,20 @@ void AOrionOfficerQuarters::BeginPlay()
         Doors.Add(Door);
     }
 
+    for (const FTransform& Anchor : SeatAnchors)
+    {
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        if (auto* Seat = GetWorld()->SpawnActor<AOrionSeatActor>(
+                AOrionSeatActor::StaticClass(), Anchor * GetActorTransform(), Params))
+        {
+            Seat->InteractionDistance = 100.f;
+            Seat->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+            Seats.Add(Seat);
+        }
+    }
+
     for (int32 Index = 0; bHasMonitor && Index < (bJunior ? 2 : 1); ++Index)
     {
         FTransform Mount = MapConsole;
@@ -93,5 +108,8 @@ void AOrionOfficerQuarters::EndPlay(const EEndPlayReason::Type Reason)
     for (AOrionCabinetDoorActor* Door : Doors)
         if (IsValid(Door))
             Door->Destroy();
+    for (AOrionSeatActor* Seat : Seats)
+        if (IsValid(Seat))
+            Seat->Destroy();
     Super::EndPlay(Reason);
 }

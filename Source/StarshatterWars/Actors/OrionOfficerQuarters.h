@@ -6,6 +6,7 @@
 #include "OrionOfficerQuarters.generated.h"
 
 class AOrionReadyRoomTerminal;
+class AOrionSeatActor;
 class UStaticMesh;
 class UStaticMeshComponent;
 class Ship;
@@ -52,6 +53,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     FTransform MapConsole;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
+    TArray<FTransform> SeatAnchors;
+
     UFUNCTION(BlueprintCallable, Category = "Quarters")
     void RebuildFurnishings();
 
@@ -69,4 +73,7 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionCabinetDoorActor>> Doors;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AOrionSeatActor>> Seats;
 };

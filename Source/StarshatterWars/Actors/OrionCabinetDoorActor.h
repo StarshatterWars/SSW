@@ -36,7 +36,7 @@ public:
     AOrionCabinetDoorActor();
     void Configure(const FOrionCabinetDoorPlacement& Placement);
     void Tick(float DeltaSeconds) override;
-    bool CanInteract(const ACharacter& Character) const;
+    bool CanInteract(const ACharacter& Character, double& DistanceSquared) const;
     void ToggleDoor();
 
     UPROPERTY(EditAnywhere, Category = "Door")
@@ -67,6 +67,7 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "Door")
     TObjectPtr<UStaticMeshComponent> Leaf;
 
+    FVector ClosedCenter = FVector::ZeroVector;
     bool bWantsOpen = false;
     float Angle = 0.f;
 };
