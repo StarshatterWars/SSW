@@ -22,6 +22,9 @@ struct FOrionQuarterProp
     FTransform Transform;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
+    TArray<TObjectPtr<UMaterialInterface>> Materials;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     bool bCollision = true;
 };
 
@@ -39,6 +42,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     bool bJunior = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
+    bool bHasMonitor = true;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     TArray<FOrionCabinetDoorPlacement> InteriorDoors;

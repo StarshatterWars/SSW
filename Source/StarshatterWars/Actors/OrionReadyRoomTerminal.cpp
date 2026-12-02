@@ -10,6 +10,8 @@
 #include "MediaPlayer.h"
 #include "MediaTexture.h"
 #include "Misc/Paths.h"
+#include "HAL/FileManager.h"
+#include "RHI.h"
 #include "Widgets/Images/SImage.h"
 #include "UObject/ConstructorHelpers.h"
 #include "AgentCatalogSubsystem.h"
@@ -236,7 +238,7 @@ void AOrionReadyRoomTerminal::BeginPlay()
 void AOrionReadyRoomTerminal::StartFootage()
 {
     FrameTitle->SetText(INVTEXT("FLIGHT FOOTAGE"));
-    if (GetNetMode() == NM_DedicatedServer)
+    if (GetNetMode() == NM_DedicatedServer || GUsingNullRHI)
         return;
 
     FootagePlayer = NewObject<UMediaPlayer>(this);
@@ -250,7 +252,7 @@ void AOrionReadyRoomTerminal::StartFootage()
     FootageBrush->DrawAs = ESlateBrushDrawType::Image;
     FootageBrush->SetResourceObject(FootageTexture);
     FootageBrush->SetImageSize(FVector2D(DisplayWidth, DisplayHeight));
-    Display->SetTintColorAndOpacity(FLinearColor::White);
+    Display->SetTintColorAndOpacity(FLinearColor(4.f, 4.f, 4.f, 1.f));
     Display->SetRedrawTime(0.f);
     Display->SetSlateWidget(FrameWallDisplay(
         SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
@@ -258,12 +260,13 @@ void AOrionReadyRoomTerminal::StartFootage()
     FootagePlayer->OnMediaOpened.AddDynamic(this, &AOrionReadyRoomTerminal::OnFootageOpened);
     FootagePlayer->OnMediaOpenFailed.AddDynamic(this, &AOrionReadyRoomTerminal::OnFootageFailed);
     const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("Movies/Menu/BattleAttract.mp4"));
-    if (!FootagePlayer->OpenFile(Path))
+    if (!IFileManager::Get().FileExists(*Path) || !FootagePlayer->OpenFile(Path))
         OnFootageFailed(Path);
 }
 
-void AOrionReadyRoomTerminal::OnFootageOpened(FString)
+void AOrionReadyRoomTerminal::OnFootageOpened(FString Url)
 {
+    UE_LOG(LogTemp, Display, TEXT("Orion flight footage opened: %s"), *Url);
     FootagePlayer->SelectTrack(EMediaPlayerTrack::Audio, INDEX_NONE);
     FootagePlayer->SetLooping(true);
     FootagePlayer->Play();
@@ -276,6 +279,72 @@ void AOrionReadyRoomTerminal::OnFootageFailed(FString Url)
     Display->SetSlateWidget(FrameWallDisplay(
         SNew(STextBlock).Text(INVTEXT("Flight footage unavailable"))
             .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 34))));
+}
+
+void AOrionReadyRoomTerminal::CycleContent()
+{
+    if (FootagePlayer)
+    {
+        FootagePlayer->Close();
+        FootagePlayer = nullptr;
+    }
+    LiveMap = nullptr;
+    DisplayData.Reset();
+    WallRows.Reset();
+    WallRowsKey.Reset();
+    Display->SetRedrawTime(1.f);
+    Display->SetTintColorAndOpacity(FLinearColor(32.f, 32.f, 32.f, 1.f));
+    switch (Screen)
+    {
+    case EOrionReadyRoomScreen::System: Screen = EOrionReadyRoomScreen::Region; break;
+    case EOrionReadyRoomScreen::Region: Screen = EOrionReadyRoomScreen::SectorOOB; break;
+    case EOrionReadyRoomScreen::SectorOOB: Screen = EOrionReadyRoomScreen::Footage; break;
+    default: Screen = EOrionReadyRoomScreen::System; break;
+    }
+    if (Screen == EOrionReadyRoomScreen::Footage)
+        StartFootage();
+    else
+        UpdateLiveDisplay(nullptr);
+}
+
+void AOrionReadyRoomTerminal::UpdateWallRows(const FText& Title, const TArray<FString>& Rows)
+{
+    if (!WallRows)
+    {
+        FrameTitle->SetText(Title);
+        Display->SetSlateWidget(FrameWallDisplay(
+            SNew(SVerticalBox)
+            + SVerticalBox::Slot().FillHeight(1.f)[SAssignNew(WallRows, SVerticalBox)]
+            + SVerticalBox::Slot().AutoHeight().Padding(10.f)
+            [SNew(STextBlock).Text(bSelectableContent ? INVTEXT("E  NEXT VIEW") : INVTEXT("E  OPEN PANEL"))
+                .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 27))
+                .ColorAndOpacity(FLinearColor(.38f,.76f,.86f))]));
+    }
+    const FString Key = FString::Join(Rows, TEXT("\n"));
+    if (Key == WallRowsKey)
+        return;
+    WallRowsKey = Key;
+    static const FSlateRoundedBoxBrush RowBackground(FLinearColor(.040f,.095f,.125f), 6.f);
+    WallRows->ClearChildren();
+    for (int32 Index = 0; Index < Rows.Num(); ++Index)
+    {
+        WallRows->AddSlot().FillHeight(1.f).Padding(2.f)
+        [
+            SNew(SBorder).BorderImage(&RowBackground).Padding(FMargin(16, 5))
+            [
+                SNew(SHorizontalBox)
+                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,24,0)
+                [SNew(STextBlock).Text(FText::AsNumber(Index + 1))
+                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 28))
+                    .ColorAndOpacity(FLinearColor(.38f,.76f,.86f))]
+                + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+                [SNew(STextBlock).Text(FText::FromString(Rows[Index]))
+                    .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 34))
+                    .ColorAndOpacity(FLinearColor(.81f,.92f,.96f))]
+            ]
+        ];
+    }
+    Display->RequestRedraw();
 }
 
 void AOrionReadyRoomTerminal::UpdateLoadoutScreen(const Ship* Pilot)
@@ -351,7 +420,7 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     FString Data;
     const auto* Carrier = Cast<AShipActor>(GetOwner());
     Ship* CarrierShip = Carrier ? Carrier->GetRuntimeShip() : nullptr;
-    Ship* Source = (bDisplayOnly && CarrierShip) ? CarrierShip : Pilot ? Pilot : CarrierShip;
+    Ship* Source = ((bDisplayOnly || bSelectableContent) && CarrierShip) ? CarrierShip : Pilot ? Pilot : CarrierShip;
     SimRegion* Region = Source ? Source->GetRegion() : nullptr;
     StarSystem* System = Region ? Region->GetSystem() : nullptr;
     switch (Screen)
@@ -389,9 +458,12 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
                 Data += Catalog->GetMissionTitle(MissionIds[Index]).ToString();
             }
         }
-        if (Data.IsEmpty())
-            Data = TEXT("No Orion missions available");
-        break;
+        TArray<FString> Rows;
+        Data.ParseIntoArrayLines(Rows);
+        if (Rows.IsEmpty())
+            Rows.Add(TEXT("No Orion missions available"));
+        UpdateWallRows(INVTEXT("ORION MISSIONS"), Rows);
+        return;
     }
     case EOrionReadyRoomScreen::System:
         Heading = TEXT("SYSTEM MAP");
@@ -406,16 +478,14 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
                 UTF8_TO_TCHAR(Region->GetName()), Region->GetShips().size());
         break;
     case EOrionReadyRoomScreen::SectorOOB:
-        Heading = TEXT("SECTOR ORDER OF BATTLE");
-        if (Source && Region)
-        {
-            Data = UTF8_TO_TCHAR(Region->GetName());
-            const auto Rows = ReadOrionSectorOOB(*Source);
-            for (int32 Index = 0; Index < FMath::Min(Rows.Num(), 6); ++Index)
-                Data += TEXT("\n") + Rows[Index];
-            if (Rows.IsEmpty()) Data += TEXT("\nNo allied forces in sector");
-        }
-        break;
+    {
+        auto Rows = Source && Region ? ReadOrionSectorOOB(*Source) : TArray<FString>();
+        Rows.SetNum(FMath::Min(Rows.Num(), 8));
+        if (Rows.IsEmpty())
+            Rows.Add(Region ? TEXT("No allied forces in sector") : TEXT("Awaiting sector data"));
+        UpdateWallRows(INVTEXT("SECTOR ORDER OF BATTLE"), Rows);
+        return;
+    }
     case EOrionReadyRoomScreen::BridgeRadar:
         FrameTitle->SetText(INVTEXT("TACTICAL RADAR"));
         if (!BridgeRadar)
@@ -675,6 +745,12 @@ bool AOrionReadyRoomTerminal::Activate(APlayerController& Player, bool bSeatedAt
 {
     if (bDisplayOnly || !Player.GetPawn() || (!bSeatedAtTerminal && !IsInRange(*Player.GetPawn())))
         return false;
+
+    if (bSelectableContent)
+    {
+        CycleContent();
+        return true;
+    }
 
     TArray<UUserWidget*> Screens;
     UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, Screens, UMissionBriefingDlg::StaticClass(), false);

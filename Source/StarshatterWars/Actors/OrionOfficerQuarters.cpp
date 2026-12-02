@@ -32,6 +32,9 @@ void AOrionOfficerQuarters::RebuildFurnishings()
         Component->SetMobility(EComponentMobility::Movable);
         Component->SetRelativeTransform(Prop.Transform);
         Component->SetStaticMesh(Prop.Mesh);
+        for (int32 Index = 0; Index < Prop.Materials.Num(); ++Index)
+            if (Prop.Materials[Index])
+                Component->SetMaterial(Index, Prop.Materials[Index]);
         Component->SetCollisionProfileName(Prop.bCollision ? TEXT("BlockAllDynamic") : TEXT("NoCollision"));
         Component->RegisterComponent();
         FurnishingComponents.Add(Component);
@@ -55,7 +58,7 @@ void AOrionOfficerQuarters::BeginPlay()
         Doors.Add(Door);
     }
 
-    for (int32 Index = 0; Index < (bJunior ? 2 : 1); ++Index)
+    for (int32 Index = 0; bHasMonitor && Index < (bJunior ? 2 : 1); ++Index)
     {
         FTransform Mount = MapConsole;
         if (bJunior)
@@ -67,7 +70,8 @@ void AOrionOfficerQuarters::BeginPlay()
         if (!Display)
             continue;
         Display->Screen = Index == 0 ? EOrionReadyRoomScreen::System : EOrionReadyRoomScreen::Region;
-        Display->bDisplayOnly = true;
+        Display->bDisplayOnly = bJunior;
+        Display->bSelectableContent = !bJunior;
         Display->FinishSpawning(WorldMount);
         Display->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
         Displays.Add(Display);

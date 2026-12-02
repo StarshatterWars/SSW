@@ -54,6 +54,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "Terminal")
     bool bDisplayOnly = false;
 
+    UPROPERTY(EditAnywhere, Category = "Terminal")
+    bool bSelectableContent = false;
+
     UPROPERTY(EditAnywhere, Category = "Terminal", meta = (ClampMin = "0"))
     float DisplayRange = 0.f;
 
@@ -67,6 +70,8 @@ private:
     void ClearPrompt();
     TSharedRef<SWidget> FrameWallDisplay(TSharedRef<SWidget> Content);
     void StartFootage();
+    void CycleContent();
+    void UpdateWallRows(const FText& Title, const TArray<FString>& Rows);
     UFUNCTION() void OnFootageOpened(FString Url);
     UFUNCTION() void OnFootageFailed(FString Url);
     void UpdateLoadoutScreen(const Ship* Pilot);
@@ -81,6 +86,8 @@ private:
     TSharedPtr<struct FSlateBrush> FootageBrush;
     TSharedPtr<class SVerticalBox> SortieTable;
     FString SortiePageKey;
+    TSharedPtr<class SVerticalBox> WallRows;
+    FString WallRowsKey;
 
     UPROPERTY(VisibleAnywhere, Category = "Terminal")
     TObjectPtr<UBoxComponent> InteractionZone;
