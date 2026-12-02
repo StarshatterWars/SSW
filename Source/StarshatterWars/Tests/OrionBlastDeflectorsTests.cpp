@@ -1,8 +1,11 @@
 #include "OrionLaunchBayComponent.h"
 #include "../Actors/OrionLiftActor.h"
+#include "../Actors/OrionCorridorPanel.h"
+#include "../Actors/PersonnelSlidingDoor.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Algo/Count.h"
+#include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
@@ -20,7 +23,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionBlastDeflectorsTest, "Starshatter.Present
 
 bool FOrionBlastDeflectorsTest::RunTest(const FString&)
 {
-    UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
     FScopedSSWTestWorldContext Context(World);
     ON_SCOPE_EXIT { World->DestroyWorld(false); };
 
@@ -49,10 +52,47 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     };
     for (const double AisleX : { 70225., 70340., 70500., 70870., 71075., 71225. })
         Walk(TEXT("Orion terminal aisle"), FVector(AisleX, -1200, -130), FVector(AisleX, 1650, -130));
+    Walk(TEXT("Deck 11 bridge-lift spine join"), FVector(12600, 0, -132), FVector(11700, 0, -132));
+    for (const double X : {-65000., -48000., -32500., -17000., -3900., 7300., 22000., 32900., 45000., 55000.})
+    {
+        const FString Route = FString::Printf(TEXT("Deck 11 transverse route at %.0f cm"), X);
+        Walk(*Route, FVector(X, -2100, -132), FVector(X, 2100, -132));
+        const FTransform Frame = Bay->GetComponentTransform();
+        for (const double Y : {-2100., -1300., -600., 0., 600., 1300., 2100.})
+        {
+            FHitResult Ground;
+            const bool bFloorFound = World->LineTraceSingleByChannel(Ground,
+                Frame.TransformPosition(FVector(X, Y, -220)),
+                Frame.TransformPosition(FVector(X, Y, -255)), ECC_Pawn);
+            TestTrue(*FString::Printf(TEXT("%s has floor at Y %.0f cm"), *Route, Y), bFloorFound);
+        }
+    }
     const auto* Layout = LoadObject<UOrionLaunchBayLayout>(nullptr,
         TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay"));
     if (!TestNotNull(TEXT("Orion terminal placements load"), Layout))
         return false;
+    TestTrue(TEXT("Door panels are baked with the live layout"), Layout->DoorPanels.Num() >= 9);
+    int32 OwnedSlidingDoors = 0;
+    for (TActorIterator<APersonnelSlidingDoor> It(World); It; ++It)
+    {
+        auto* Panel = Cast<AOrionCorridorPanel>(It->GetOwner());
+        if (!Panel)
+        {
+            continue;
+        }
+        ++OwnedSlidingDoors;
+        TestTrue(TEXT("Sliding door stays attached to its corridor panel"), It->GetAttachParentActor() == Panel);
+        TInlineComponentArray<UBoxComponent*> Boxes(*It);
+        const UBoxComponent* const* Leaf = Boxes.FindByPredicate([](const UBoxComponent* Box)
+        {
+            return Box->GetFName() == TEXT("LeafCollision");
+        });
+        if (TestNotNull(TEXT("Corridor door has a physical leaf collider"), Leaf ? *Leaf : nullptr))
+        {
+            TestEqual(TEXT("Closed sliding leaf blocks the pawn"), (*Leaf)->GetCollisionResponseToChannel(ECC_Pawn), ECR_Block);
+        }
+    }
+    TestEqual(TEXT("Every authored door panel owns one sliding door"), OwnedSlidingDoors, Layout->DoorPanels.Num());
     const int32 ReadyRoomTerminalCount = Algo::CountIf(Layout->Terminals, [](const FOrionTerminalPlacement& Terminal)
     {
         return !Terminal.bDisplayOnly;

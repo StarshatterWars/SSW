@@ -12,6 +12,7 @@
 
 class AFlightDeckShield;
 class AOrionPoseAnchorActor;
+class AOrionCorridorPanel;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
@@ -138,6 +139,42 @@ struct FOrionQuartersPlacement
     TArray<FOrionQuarterProp> Furnishings;
 };
 
+USTRUCT(BlueprintType)
+struct FOrionDoorPanelPlacement
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    TSubclassOf<AOrionCorridorPanel> PanelClass;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    FTransform Transform;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    TSubclassOf<AActor> DoorType;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    FTransform DoorMount;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    TObjectPtr<UMaterialInterface> StripeMaterial;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    TObjectPtr<UStaticMesh> PictureType;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    FText DeckIndicatorText;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    bool bHasWindow = false;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    bool bHasPicture = false;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
+    bool bShowDeckIndicator = false;
+};
+
 UCLASS(BlueprintType)
 class STARSHATTERWARS_API UOrionLaunchBayLayout : public UDataAsset
 {
@@ -164,6 +201,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FTransform> CrewBulkheadDoors;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<FOrionDoorPanelPlacement> DoorPanels;
 
     UPROPERTY(EditAnywhere, Category = "Personnel")
     TArray<FOrionCabinetDoorPlacement> CabinetDoors;
@@ -280,6 +320,9 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<APersonnelSlidingDoor>> CrewDoors;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AOrionCorridorPanel>> InstalledDoorPanels;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionCabinetDoorActor>> InstalledCabinetDoors;

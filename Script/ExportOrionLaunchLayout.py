@@ -11,7 +11,8 @@ def is_mounted_interior_sign(actor):
     folder = str(actor.get_folder_path())
     label = actor.get_actor_label()
     return (
-        (folder == "Orion interior consistency" and label == "Square wayfinding text")
+        (folder == "Orion live Deck 11 crossovers")
+        or (folder == "Orion interior consistency" and label == "Square wayfinding text")
         or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
         or (folder == "Orion Deck 11 connector quarters" and label == "Officer quarters plate text")
         or (folder == "Orion officer berth plates" and label == "Officer berth plate text")
@@ -79,6 +80,7 @@ def export_layout(player_start):
     decals = []
     shield_openings = []
     crew_doors = []
+    door_panels = []
     interior_signs = []
     quarters = []
     floor_count = 0
@@ -225,9 +227,28 @@ def export_layout(player_start):
                 add(component, [actor.get_actor_transform()], markers.get(actor.get_path_name(), -1),
                     (actor.get_path_name() in lenses or "alert hallway strip" in label), walk, hidden, door)
         elif (isinstance(actor, unreal.OrionCorridorPanel)
-              and str(actor.get_folder_path()) == "Orion corridor ceiling kit"):
+              and str(actor.get_folder_path()) in ("Orion corridor ceiling kit", "Orion live Deck 11 crossovers")):
+            live_crossover = str(actor.get_folder_path()) == "Orion live Deck 11 crossovers"
+            if live_crossover and actor.get_editor_property("has_door"):
+                panel = unreal.OrionDoorPanelPlacement()
+                panel.set_editor_property("panel_class", actor.get_class())
+                panel.set_editor_property("transform", actor.get_actor_transform())
+                for key in ("door_type", "door_mount", "stripe_material", "has_window",
+                            "has_picture", "picture_type", "show_deck_indicator", "deck_indicator_text"):
+                    panel.set_editor_property(key, actor.get_editor_property(key))
+                door_panels.append(panel)
+                continue
             for component in actor.get_components_by_class(unreal.StaticMeshComponent):
-                add(component, [component.get_world_transform()])
+                if component.is_visible():
+                    walk = live_crossover and component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION
+                    add(component, [component.get_world_transform()], walk=walk)
+            for label_component in actor.get_components_by_class(unreal.TextRenderComponent):
+                if label_component.is_visible():
+                    sign = unreal.OrionInteriorSign()
+                    sign.set_editor_property("transform", label_component.get_world_transform())
+                    sign.set_editor_property("text", label_component.get_editor_property("text"))
+                    sign.set_editor_property("size", label_component.get_editor_property("world_size"))
+                    interior_signs.append(sign)
         elif isinstance(actor, unreal.FlightDeckShield):
             shield_openings.append(actor.get_actor_transform())
         elif isinstance(actor, unreal.PointLight):
@@ -361,6 +382,7 @@ def export_layout(player_start):
     layout.set_editor_property("beds", beds)
     layout.set_editor_property("seats", seats)
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)
+    layout.set_editor_property("door_panels", door_panels)
     layout.set_editor_property("interior_signs", interior_signs)
     layout.set_editor_property("ready_room_spawn", player_start)
     assert assets.save_loaded_asset(layout, False)

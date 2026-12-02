@@ -2,6 +2,7 @@
 #include "OrionBedActor.h"
 #include "DirectionalPanelActor.h"
 #include "OrionLiftActor.h"
+#include "OrionCorridorPanel.h"
 
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -309,6 +310,34 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     }
     RefreshCorridorAlerts();
 
+    for (const FOrionDoorPanelPlacement& Placement : Layout->DoorPanels)
+    {
+        if (!Placement.PanelClass)
+        {
+            continue;
+        }
+        const FTransform WorldTransform = Placement.Transform * GetComponentTransform();
+        auto* Panel = GetWorld()->SpawnActorDeferred<AOrionCorridorPanel>(Placement.PanelClass,
+            WorldTransform, GetOwner(), nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Panel)
+        {
+            continue;
+        }
+        Panel->bHasDoor = true;
+        Panel->DoorType = Placement.DoorType;
+        Panel->DoorMount = Placement.DoorMount;
+        Panel->StripeMaterial = Placement.StripeMaterial;
+        Panel->bHasWindow = Placement.bHasWindow;
+        Panel->bHasPicture = Placement.bHasPicture;
+        Panel->PictureType = Placement.PictureType;
+        Panel->bShowDeckIndicator = Placement.bShowDeckIndicator;
+        Panel->DeckIndicatorText = Placement.DeckIndicatorText;
+        Panel->FinishSpawning(WorldTransform);
+        Panel->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+        Panel->InstallDoor();
+        InstalledDoorPanels.Add(Panel);
+    }
+
     if (!Layout->CrewBulkheadDoors.IsEmpty())
     {
         auto* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Brig/Fenris_Brig_Door150cm_01_.Fenris_Brig_Door150cm_01_"));
@@ -577,6 +606,14 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     for (AOrionCabinetDoorActor* Door : InstalledCabinetDoors)
         if (IsValid(Door))
             Door->Destroy();
+    for (AOrionCorridorPanel* Panel : InstalledDoorPanels)
+    {
+        if (IsValid(Panel))
+        {
+            Panel->Destroy();
+        }
+    }
+    InstalledDoorPanels.Reset();
     for (APersonnelSlidingDoor* Door : CrewDoors)
         if (IsValid(Door)) Door->Destroy();
     for (AOrionIslandElevator* Lift : InstalledLifts)

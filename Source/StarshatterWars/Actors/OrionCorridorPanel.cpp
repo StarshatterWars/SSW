@@ -1,4 +1,5 @@
 #include "OrionCorridorPanel.h"
+#include "PersonnelSlidingDoor.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -65,24 +66,40 @@ void AOrionCorridorPanel::ApplyPanelSettings()
 void AOrionCorridorPanel::BeginPlay()
 {
     Super::BeginPlay();
-    if (bHasDoor && DoorType)
-    {
-        FActorSpawnParameters Params;
-        Params.Owner = this;
-        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        if (AActor* Door = GetWorld()->SpawnActor<AActor>(DoorType, DoorMount * GetActorTransform(), Params))
-        {
-            Door->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
-            SpawnedDoor = Door;
-        }
-    }
+    InstallDoor();
 }
 
-void AOrionCorridorPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
+void AOrionCorridorPanel::InstallDoor()
+{
+    if (!bHasDoor || IsValid(SpawnedDoor) || !GetWorld())
+    {
+        return;
+    }
+
+    UClass* Class = DoorType ? DoorType.Get() : APersonnelSlidingDoor::StaticClass();
+    // An authored mount supplies position and rotation; the standard leaf keeps its size.
+    const FTransform LocalMount(DoorMount.GetRotation().GetNormalized(), DoorMount.GetLocation());
+    const FTransform WorldMount = LocalMount * GetActorTransform();
+    SpawnedDoor = GetWorld()->SpawnActorDeferred<AActor>(Class, WorldMount, this, nullptr,
+        ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+    if (!SpawnedDoor)
+    {
+        return;
+    }
+    if (auto* SlidingDoor = Cast<APersonnelSlidingDoor>(SpawnedDoor))
+    {
+        auto* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Brig/Fenris_Brig_Door150cm_01_.Fenris_Brig_Door150cm_01_"));
+        SlidingDoor->FitLeaf(Leaf);
+    }
+    SpawnedDoor->FinishSpawning(WorldMount);
+    SpawnedDoor->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+}
+
+void AOrionCorridorPanel::Destroyed()
 {
     if (IsValid(SpawnedDoor))
     {
         SpawnedDoor->Destroy();
     }
-    Super::EndPlay(EndPlayReason);
+    Super::Destroyed();
 }

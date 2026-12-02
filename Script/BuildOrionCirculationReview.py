@@ -213,10 +213,10 @@ crossovers = (
     (-170, 'Engineering access', ()),
     (-39, 'Midships access', ()),
     (73, 'Bridge lift access', ()),
-    (201, 'Forward services', ()),
+    (220, 'Forward services', ()),
     (329, 'Midships stairs', ('COMMUNAL HEAD','LOCKER ROOM')),
     (450, 'Mess stairs', ('MEDBAY','MEDICAL STORES')),
-    (585, 'Ops access', ()),
+    (550, 'Ops access', ()),
 )
 main = [(-700,'AFT DORSAL LIFTS'),(-480,'AFT CREW BERTHS'),(-265,'AFT COMMUNAL HEADS'),
         (-55,'MIDSHIPS STAIRS'),(57,'BRIDGE LIFTS'),(265,'MEDBAYS'),
