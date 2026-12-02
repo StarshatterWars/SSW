@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)][string]$Wix,
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.0.23',
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.0.24',
     [string]$LauncherConfig,
     [string]$ApacheArchive
 )
