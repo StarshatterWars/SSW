@@ -26,7 +26,9 @@ slate = assets.load_asset('/Game/ThirdPerson/OrionLaunchBayMakeover/M_OrionMezza
 charcoal = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
 red = assets.load_asset('/Game/ThirdPerson/OrionWayfinding/Circulation/M_OrionDeckBandRed')
 pipe = assets.load_asset('/Game/ScifiInteriorBundle/SciFiInterior2/Meshes/SM_Pipeline_B_4m')
-assert pipe
+return_pipe = assets.load_asset('/Game/ScifiInteriorBundle/SciFiInterior2/Meshes/SM_Pipeline_A_4m')
+assert pipe and return_pipe
+return_axis = 0 if return_pipe.get_bounds().box_extent.x > return_pipe.get_bounds().box_extent.y else 90
 pipe_axis = 0 if pipe.get_bounds().box_extent.x > pipe.get_bounds().box_extent.y else 90
 assert all((floor, ceiling, wall, cube, matte, slate, charcoal, red))
 
@@ -69,8 +71,19 @@ for bay in range(4):
             (x,y,357),(300,300,14),charcoal)
         pipe_y = -205 if y < 0 else 205
         parts[side+'Pipe'] = fit('Overhead pipe run',pipe,
-            (x,pipe_y,338),(300,26,25),matte,yaw=pipe_axis)
-    instance('BP_OrionCorridorCeiling','Ceiling and piping section '+str(bay+1),
+            (x,pipe_y,338),(300,26,25),charcoal,yaw=pipe_axis)
+        direction = -1 if y < 0 else 1
+        parts[side+'ReturnPipe'] = fit('Overhead return pipe',return_pipe,
+            (x,pipe_y+direction*31,344),(300,16,15),charcoal,yaw=return_axis)
+        parts[side+'ServicePipe'] = fit('Overhead service pipe',pipe,
+            (x,pipe_y-direction*27,345),(300,12,12),charcoal,yaw=pipe_axis)
+    ceiling_variant = 'BP_OrionCorridorCeiling'
+    if bay == 2:
+        ceiling_variant += '_Junction'
+        for offset, name in ((-95,'Aft'),(95,'Fore')):
+            parts[name+'CrossPipe'] = fit('Transverse ceiling pipe',return_pipe,
+                (x+offset,0,311),(17,600,17),charcoal,yaw=return_axis+90)
+    instance(ceiling_variant,'Ceiling and piping section '+str(bay+1),
              unreal.Vector(x,0,350),parts)
     for side in (-1,1):
         panel = fit('Standard wall mesh',wall,(x,side*311,175),(300,22,350),matte,

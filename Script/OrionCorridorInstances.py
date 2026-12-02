@@ -20,36 +20,36 @@ def instance(name, label, anchor, parts, show_indicator=True):
             name, DESTINATION, unreal.Blueprint, factory)
         assert blueprint
     handles = subobjects.k2_gather_subobject_data_for_blueprint(blueprint)
-    existing = set()
+    existing = {}
     for handle in handles:
         template = library.get_object_for_blueprint(library.get_data(handle), blueprint)
         if isinstance(template, unreal.SceneComponent):
-            existing.add(template.get_name().removesuffix('_GEN_VARIABLE'))
-    added_components = False
-    for component_name, owner in parts.items():
-        if component_name not in existing:
-            added_components = True
-            source = (owner.static_mesh_component if isinstance(owner, unreal.StaticMeshActor)
-                      else owner.get_component_by_class(unreal.TextRenderComponent))
-            cls = unreal.StaticMeshComponent if isinstance(source, unreal.StaticMeshComponent) else unreal.TextRenderComponent
+            existing[template.get_name().removesuffix('_GEN_VARIABLE')] = template
+    added_components = any(name not in existing for name in parts)
+    for component_name, owner in parts.items() if added_components else ():
+        source = (owner.static_mesh_component if isinstance(owner, unreal.StaticMeshActor)
+                  else owner.get_component_by_class(unreal.TextRenderComponent))
+        cls = unreal.StaticMeshComponent if isinstance(source, unreal.StaticMeshComponent) else unreal.TextRenderComponent
+        template = existing.get(component_name)
+        if template is None:
             handle, reason = subobjects.add_new_subobject(unreal.AddNewSubobjectParams(
                 parent_handle=handles[0], new_class=cls, blueprint_context=blueprint))
             assert library.is_valid(library.get_data(handle)), reason
             subobjects.rename_subobject(handle, unreal.Text(component_name))
             template = library.get_object_for_blueprint(library.get_data(handle), blueprint)
-            transform = unreal.MathLibrary.make_relative_transform(source.get_world_transform(), origin)
-            for key, value in (('relative_location', transform.translation),
-                               ('relative_rotation', unreal.MathLibrary.quat_rotator(transform.rotation)),
-                               ('relative_scale3d', transform.scale3d)):
-                template.set_editor_property(key, value)
-            if cls == unreal.StaticMeshComponent:
-                template.set_static_mesh(source.static_mesh)
-                for index in range(source.get_num_materials()):
-                    template.set_material(index, source.get_material(index))
-                template.set_collision_profile_name(source.get_collision_profile_name())
-            else:
-                for key in ('text', 'text_render_color', 'world_size', 'horizontal_alignment', 'vertical_alignment'):
-                    template.set_editor_property(key, source.get_editor_property(key))
+        transform = unreal.MathLibrary.make_relative_transform(source.get_world_transform(), origin)
+        for key, value in (('relative_location', transform.translation),
+                           ('relative_rotation', unreal.MathLibrary.quat_rotator(transform.rotation)),
+                           ('relative_scale3d', transform.scale3d)):
+            template.set_editor_property(key, value)
+        if cls == unreal.StaticMeshComponent:
+            template.set_static_mesh(source.static_mesh)
+            for index in range(source.get_num_materials()):
+                template.set_material(index, source.get_material(index))
+            template.set_collision_profile_name(source.get_collision_profile_name())
+        else:
+            for key in ('text', 'text_render_color', 'world_size', 'horizontal_alignment', 'vertical_alignment'):
+                template.set_editor_property(key, source.get_editor_property(key))
     if not unreal.MathLibrary.class_is_child_of(blueprint.generated_class(), unreal.OrionCorridorPanel):
         unreal.BlueprintEditorLibrary.reparent_blueprint(blueprint, unreal.OrionCorridorPanel)
     defaults = unreal.get_default_object(blueprint.generated_class())
