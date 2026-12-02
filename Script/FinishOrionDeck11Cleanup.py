@@ -24,13 +24,31 @@ kit = 'Orion corridor ceiling kit'
 scene = actors.get_all_level_actors()
 removed = 0
 
+def is_catwalk_glazing(actor):
+    label = actor.get_actor_label().lower()
+    return isinstance(actor, unreal.StaticMeshActor) and label.endswith((
+        'catwalk glass', 'aft walkway glass', 'aft walkway bridge guard'))
+
+
+catwalk_glazing = {actor.get_path_name() for actor in scene if is_catwalk_glazing(actor)
+                   and not actor.get_editor_property('hidden')}
+assert catwalk_glazing, 'The live source is missing the mezzanine catwalk glazing'
+
 for actor in scene:
+    if is_catwalk_glazing(actor):
+        continue
     f = str(actor.get_folder_path())
     label = actor.get_actor_label()
     low = label.lower()
     p = actor.get_actor_location()
     on_deck = z-35 <= p.z < z+395
     back_of_lift = -73800 < p.x < 69743
+    if on_deck and isinstance(actor, unreal.OrionCorridorPanel):
+        if label == 'Relocated cabin entry panel':
+            room_code = str(actor.get_editor_property('door_label')).split()[0]
+            actor.set_editor_property('door_label',f'{room_code}  OFFICER CABIN')
+        elif label == 'Officers mess entry panel':
+            actor.set_editor_property('door_label',"11-P-OM01  OFFICERS' MESS")
     retired = f == finish or (
         f == kit and (actor.get_editor_property('hidden') or (back_of_lift and on_deck)))
     if isinstance(actor,unreal.OrionOfficerQuarters) and on_deck and (
@@ -174,6 +192,9 @@ for number,x in enumerate(reversed(crossovers),1):
         frame_text(number,'P' if side<0 else 'S',(x,side*283,z+252),-side*90)
 
 assert room_shells == 21,room_shells
+retained_glazing = {actor.get_path_name() for actor in actors.get_all_level_actors()
+                    if is_catwalk_glazing(actor) and not actor.get_editor_property('hidden')}
+assert retained_glazing == catwalk_glazing, 'Deck cleanup changed the mezzanine catwalk glazing'
 assert levels.save_current_level()
 export_layout(start)
-unreal.log(f'ORION_DECK11_FINISH_BAKED removed={removed} spine_modules={count} transverse_modules={len(crossovers)*10} empty_rooms={room_shells}')
+unreal.log(f'ORION_DECK11_FINISH_BAKED removed={removed} spine_modules={count} transverse_modules={len(crossovers)*10} empty_rooms={room_shells} catwalk_glass={len(retained_glazing)}')
