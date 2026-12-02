@@ -359,5 +359,5 @@ def export_layout(player_start):
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)
     layout.set_editor_property("interior_signs", interior_signs)
     layout.set_editor_property("ready_room_spawn", player_start)
-    assert assets.save_loaded_asset(layout)
+    assert assets.save_loaded_asset(layout, False)
     unreal.log(f"ORION_LIVE_LAYOUT_READY {len(entries)} groups, {sum(map(len,groups.values()))} transforms, {floor_count} floor panels")
