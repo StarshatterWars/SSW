@@ -1,5 +1,10 @@
 """Fit a short sample of the repeatable Orion corridor kit on the 1 m grid."""
+from pathlib import Path
+import sys
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from OrionCorridorInstances import instance
 
 MAP = '/Game/ThirdPerson/Maps/OrionCorridorModuleReview'
 PACK = '/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Corridor/'
@@ -57,16 +62,32 @@ for bay in range(4):
         fit('Standard floor mesh',floor,(x,y,-.5),(300,300,1),slate,yaw=90)
         fit('Standard ceiling mesh',ceiling,(x,y,357),(300,300,14),charcoal)
     for side in (-1,1):
-        fit('Standard wall mesh',wall,(x,side*311,175),(300,22,350),matte,
+        panel = fit('Standard wall mesh',wall,(x,side*311,175),(300,22,350),matte,
             wall_axis+(180 if side<0 else 0),True)
+        backing = fit('Solid matte wall backing',cube,(x,side*323,175),(300,2,350),matte)
+        stripe = fit('Deck 11 red wall band',cube,(x,side*299.25,102),(300,.5,8),red)
+        hand = 'Port' if side < 0 else 'Starboard'
+        parts = {'WallPanel':panel,'Backing':backing,'Stripe':stripe}
+        variant = f'BP_OrionCorridorWall_{hand}'
+        if bay == 2:
+            variant += '_DeckIndicator'
+        parts['SignHousing'] = fit('Deck indicator housing',cube,
+            (x,side*296,174),(76,4,42),charcoal)
+        sign = spawn(unreal.TextRenderActor,'Deck indicator text',
+            (x,side*293.7,174),-side*90)
+        text = sign.get_component_by_class(unreal.TextRenderComponent)
+        text.set_text('DECK 11')
+        text.set_world_size(13)
+        text.set_horizontal_alignment(unreal.HorizTextAligment.EHTA_CENTER)
+        text.set_vertical_alignment(unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
+        parts['SignText'] = sign
+        instance(variant,f'{hand} wall section {bay+1}',
+                 unreal.Vector(x,side*300,0),parts,show_indicator=(bay == 2))
     lamp = spawn(unreal.PointLight,'Bay light',(x,0,260)).get_component_by_class(unreal.PointLightComponent)
     lamp.set_intensity(460)
     lamp.set_attenuation_radius(500)
     lamp.set_cast_shadows(False)
 fit('Continuous floor collision',cube,(600,0,-7),(1200,600,14),slate,collision=True).static_mesh_component.set_visibility(False)
-for side in (-1,1):
-    fit('Solid matte wall backing',cube,(600,side*323,175),(1200,2,350),matte)
-    fit('Continuous Deck 11 red wall band',cube,(600,side*299.25,102),(1200,.5,8),red)
 for x in (-9,1209):
     fit('Sample end bulkhead',cube,(x,0,175),(18,644,350),matte,collision=True)
 spawn(unreal.PlayerStart,'Manny / Module sample',(140,0,100))
