@@ -358,6 +358,23 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     InstallPoseAnchors(AOrionBedActor::StaticClass(), Layout->Beds);
     InstallPoseAnchors(AOrionSeatActor::StaticClass(), Layout->Seats);
 
+    for (const FOrionQuartersPlacement& Placement : Layout->OfficerQuarters)
+    {
+        if (!Placement.RoomClass)
+            continue;
+        const FTransform WorldRoom = Placement.Transform * GetComponentTransform();
+        auto* Room = GetWorld()->SpawnActorDeferred<AOrionOfficerQuarters>(
+            Placement.RoomClass, WorldRoom, GetOwner(), nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Room)
+            continue;
+        if (!Placement.Furnishings.IsEmpty())
+            Room->Furnishings = Placement.Furnishings;
+        Room->FinishSpawning(WorldRoom);
+        Room->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+        OfficerRooms.Add(Room);
+    }
+
     if (!Terminals.IsEmpty())
         GetWorld()->GetTimerManager().SetTimer(TerminalTimer, this, &UOrionLaunchBayComponent::RefreshTerminalDisplays, 1.f, true);
 
@@ -380,6 +397,9 @@ void UOrionLaunchBayComponent::RefreshTerminalDisplays()
     Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
     if (!Carrier || Carrier->GetNativePresentation() != GetOwner())
         Pilot = nullptr;
+    for (AOrionOfficerQuarters* Room : OfficerRooms)
+        if (IsValid(Room))
+            Room->RefreshDisplays(Pilot);
     for (AOrionReadyRoomTerminal* Terminal : Terminals)
         if (IsValid(Terminal))
             Terminal->UpdateLiveDisplay(Pilot);

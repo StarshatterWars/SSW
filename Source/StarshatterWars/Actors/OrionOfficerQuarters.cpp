@@ -1,0 +1,93 @@
+#include "OrionOfficerQuarters.h"
+
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
+#include "OrionReadyRoomTerminal.h"
+
+AOrionOfficerQuarters::AOrionOfficerQuarters()
+{
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Room")));
+}
+
+void AOrionOfficerQuarters::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    RebuildFurnishings();
+}
+
+void AOrionOfficerQuarters::RebuildFurnishings()
+{
+    for (UStaticMeshComponent* Component : FurnishingComponents)
+        if (IsValid(Component))
+            Component->DestroyComponent();
+    FurnishingComponents.Reset();
+
+    for (const FOrionQuarterProp& Prop : Furnishings)
+    {
+        if (!Prop.Mesh)
+            continue;
+        auto* Component = NewObject<UStaticMeshComponent>(this);
+        Component->CreationMethod = EComponentCreationMethod::UserConstructionScript;
+        Component->SetupAttachment(GetRootComponent());
+        Component->SetMobility(EComponentMobility::Movable);
+        Component->SetRelativeTransform(Prop.Transform);
+        Component->SetStaticMesh(Prop.Mesh);
+        Component->SetCollisionProfileName(Prop.bCollision ? TEXT("BlockAllDynamic") : TEXT("NoCollision"));
+        Component->RegisterComponent();
+        FurnishingComponents.Add(Component);
+    }
+}
+
+void AOrionOfficerQuarters::BeginPlay()
+{
+    Super::BeginPlay();
+    for (const FOrionCabinetDoorPlacement& Placement : InteriorDoors)
+    {
+        const FTransform WorldHinge = Placement.Hinge * GetActorTransform();
+        auto* Door = GetWorld()->SpawnActorDeferred<AOrionCabinetDoorActor>(
+            AOrionCabinetDoorActor::StaticClass(), WorldHinge, GetOwner(), nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Door)
+            continue;
+        Door->Configure(Placement);
+        Door->FinishSpawning(WorldHinge);
+        Door->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+        Doors.Add(Door);
+    }
+
+    for (int32 Index = 0; Index < (bJunior ? 2 : 1); ++Index)
+    {
+        FTransform Mount = MapConsole;
+        if (bJunior)
+            Mount.AddToTranslation(MapConsole.GetRotation().RotateVector(FVector(0, Index == 0 ? -46 : 46, 0)));
+        const FTransform WorldMount = Mount * GetActorTransform();
+        auto* Display = GetWorld()->SpawnActorDeferred<AOrionReadyRoomTerminal>(
+            AOrionReadyRoomTerminal::StaticClass(), WorldMount, GetOwner(), nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Display)
+            continue;
+        Display->Screen = Index == 0 ? EOrionReadyRoomScreen::System : EOrionReadyRoomScreen::Region;
+        Display->bDisplayOnly = true;
+        Display->FinishSpawning(WorldMount);
+        Display->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+        Displays.Add(Display);
+    }
+}
+
+void AOrionOfficerQuarters::RefreshDisplays(Ship* Pilot)
+{
+    for (AOrionReadyRoomTerminal* Display : Displays)
+        if (IsValid(Display))
+            Display->UpdateLiveDisplay(Pilot);
+}
+
+void AOrionOfficerQuarters::EndPlay(const EEndPlayReason::Type Reason)
+{
+    for (AOrionReadyRoomTerminal* Display : Displays)
+        if (IsValid(Display))
+            Display->Destroy();
+    for (AOrionCabinetDoorActor* Door : Doors)
+        if (IsValid(Door))
+            Door->Destroy();
+    Super::EndPlay(Reason);
+}

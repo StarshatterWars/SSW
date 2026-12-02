@@ -7,6 +7,7 @@
 #include "OrionCabinetDoorActor.h"
 #include "OrionIslandElevator.h"
 #include "OrionReadyRoomTerminal.h"
+#include "OrionOfficerQuarters.h"
 #include "OrionLaunchBayComponent.generated.h"
 
 class AFlightDeckShield;
@@ -120,6 +121,23 @@ struct FOrionInteriorSign
     float Size = 20.f;
 };
 
+class AOrionOfficerQuarters;
+
+USTRUCT()
+struct FOrionQuartersPlacement
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Quarters")
+    TSubclassOf<AOrionOfficerQuarters> RoomClass;
+
+    UPROPERTY(EditAnywhere, Category = "Quarters")
+    FTransform Transform;
+
+    UPROPERTY(EditAnywhere, Category = "Quarters")
+    TArray<FOrionQuarterProp> Furnishings;
+};
+
 UCLASS(BlueprintType)
 class STARSHATTERWARS_API UOrionLaunchBayLayout : public UDataAsset
 {
@@ -170,6 +188,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Ready Room")
     TArray<FOrionLiftPlacement> PersonnelLifts;
+
+    UPROPERTY(EditAnywhere, Category = "Quarters")
+    TArray<FOrionQuartersPlacement> OfficerQuarters;
 };
 
 UCLASS(ClassGroup = (Carrier), Blueprintable, meta = (BlueprintSpawnableComponent))
@@ -250,6 +271,9 @@ private:
 
     UPROPERTY(Transient)
     TObjectPtr<const UOrionLaunchBayLayout> ActiveLayout;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<AOrionOfficerQuarters>> OfficerRooms;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionReadyRoomTerminal>> Terminals;

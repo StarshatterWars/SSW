@@ -36,7 +36,9 @@ def map_display(furniture, face, index):
     screen.set_folder_path(unreal.Name(folder))
     screen.set_actor_scale3d(unreal.Vector(1, side_world.length() / (1440 * .21),
                                            up_world.length() / (810 * .21)))
-    screen.set_editor_property('screen', unreal.OrionReadyRoomScreen.SYSTEM)
+    sector = index == 2 and 'Command stateroom' not in furniture.get_actor_label()
+    screen.set_editor_property('screen', unreal.OrionReadyRoomScreen.REGION if sector
+                               else unreal.OrionReadyRoomScreen.SYSTEM)
     screen.set_editor_property('display_only', True)
     screen.set_editor_property('display_range', 650.)
 

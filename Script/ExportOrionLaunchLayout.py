@@ -13,6 +13,7 @@ def is_mounted_interior_sign(actor):
     return (
         (folder == "Orion interior consistency" and label == "Square wayfinding text")
         or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
+        or (folder == "Orion Deck 11 connector quarters" and label == "Officer quarters plate text")
         or (folder == "Orion officer berth plates" and label == "Officer berth plate text")
         or (folder == "Orion vertical bridge lift" and label == "Bridge lift panel text")
         or (folder.startswith("Orion command staterooms/") and label == "Stateroom sign")
@@ -79,6 +80,7 @@ def export_layout(player_start):
     shield_openings = []
     crew_doors = []
     interior_signs = []
+    quarters = []
     floor_count = 0
     terminal_placements = []
     cabinet_doors = []
@@ -139,6 +141,16 @@ def export_layout(player_start):
         label = actor.get_actor_label()
         if label == "Orion review starfield" or str(actor.get_folder_path()).startswith(
                 "Orion forward deck reservations"):
+            continue
+        if isinstance(actor, unreal.OrionOfficerQuarters):
+            placement = unreal.OrionQuartersPlacement()
+            placement.set_editor_property("room_class", actor.get_class())
+            placement.set_editor_property("transform", actor.get_actor_transform())
+            props = actor.get_editor_property("furnishings")
+            defaults = unreal.get_default_object(actor.get_class()).get_editor_property("furnishings")
+            if list(props) != list(defaults):
+                placement.set_editor_property("furnishings", props)
+            quarters.append(placement)
             continue
         if isinstance(actor, unreal.OrionSeatActor):
             if not actor.get_editor_property("linked_terminal"):
@@ -329,6 +341,7 @@ def export_layout(player_start):
     layout.set_editor_property("fighter_lift_positions", fighter_lifts)
     layout.set_editor_property("pilot_lift", pilot_lift)
     layout.set_editor_property("personnel_lifts", personnel_lifts)
+    layout.set_editor_property("officer_quarters", quarters)
     assert len(crew_doors) == 20 + visible_doors, (len(crew_doors), visible_doors)
     unreal.log(f"ORION_PERSONNEL_DOORS_BAKED count={len(crew_doors)} authored={visible_doors}")
     cabinets = []
