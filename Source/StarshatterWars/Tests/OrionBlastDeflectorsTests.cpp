@@ -17,6 +17,7 @@
 #include "Misc/ScopeExit.h"
 #include "OrionShipActor.h"
 #include "ScopedTestWorldContext.h"
+#include "StaticMeshCompiler.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionBlastDeflectorsTest, "Starshatter.Presentation.Orion.BlastDeflectors",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -27,17 +28,32 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     FScopedSSWTestWorldContext Context(World);
     ON_SCOPE_EXIT { World->DestroyWorld(false); };
 
+    const auto* Layout = LoadObject<UOrionLaunchBayLayout>(nullptr,
+        TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay"));
+    if (!TestNotNull(TEXT("Orion launch layout loads"), Layout))
+        return false;
+
+    // The isolated test world loads the layout without opening the authoring
+    // map. Finish building the cooked collision before registering its meshes.
+    TArray<UStaticMesh*> CollisionMeshes;
+    for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
+    {
+        if (Group.bWalkCollision && Group.Mesh)
+            CollisionMeshes.AddUnique(Group.Mesh.Get());
+    }
+    FStaticMeshCompilingManager::Get().FinishCompilation(CollisionMeshes);
+
     UClass* OrionClass = LoadClass<AOrionShipActor>(nullptr, TEXT("/Game/Models/Orion/BP_Orion.BP_Orion_C"));
     if (!TestNotNull(TEXT("Live Orion Blueprint loads"), OrionClass))
         return false;
     auto* Orion = World->SpawnActor<AOrionShipActor>(OrionClass);
     if (!TestNotNull(TEXT("Live Orion Blueprint spawns"), Orion))
         return false;
+    Orion->SetPresentationUnitsPerMeter(100.0);
     auto* Bay = Orion->FindComponentByClass<UOrionLaunchBayComponent>();
     if (!TestNotNull(TEXT("Launch bay presentation"), Bay) ||
         !TestTrue(TEXT("Launch layout loads"), Bay->LoadLayout(*Orion->HullMesh)))
         return false;
-    Orion->SetPresentationUnitsPerMeter(100.0);
 
     const auto Walk = [this, World, Bay](const TCHAR* Label, FVector From, FVector To)
     {
@@ -82,7 +98,7 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
                     Deck11Frame.TransformPosition(FVector(63415, Side * Y, -264)), ECC_Pawn));
         }
     }
-    for (const double X : {-65000., -48000., -32500., -17000., -3900., 7300., 22000., 32900., 45000., 55000.})
+    for (const double X : {-65000., -48000., -44000., -11000., -3900., 7300., 22000., 32900., 45000., 55000.})
     {
         const FString Route = FString::Printf(TEXT("Deck 11 transverse route at %.0f cm"), X);
         Walk(*Route, FVector(X, -2100, -132), FVector(X, 2100, -132));
@@ -92,14 +108,29 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
             FHitResult Ground;
             const bool bFloorFound = World->LineTraceSingleByChannel(Ground,
                 Frame.TransformPosition(FVector(X, Y, -220)),
-                Frame.TransformPosition(FVector(X, Y, -255)), ECC_Pawn);
+                Frame.TransformPosition(FVector(X, Y, -255)), ECC_Pawn, FCollisionQueryParams(NAME_None, true));
             TestTrue(*FString::Printf(TEXT("%s has floor at Y %.0f cm"), *Route, Y), bFloorFound);
         }
     }
-    const auto* Layout = LoadObject<UOrionLaunchBayLayout>(nullptr,
-        TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay"));
-    if (!TestNotNull(TEXT("Orion terminal placements load"), Layout))
-        return false;
+    for (const double Side : {-1., 1.})
+    {
+        FHitResult Guard;
+        TestTrue(TEXT("Mezzanine catwalk glazing blocks a walk off either edge"),
+            World->LineTraceSingleByChannel(Guard,
+                Deck11Frame.TransformPosition(FVector(67900., 225. * Side, -132.)),
+                Deck11Frame.TransformPosition(FVector(67900., 325. * Side, -132.)), ECC_Pawn));
+    }
+    for (const double X : {-32500., -17000.})
+    {
+        for (const double Side : {-1., 1.})
+        {
+            FHitResult Guard;
+            TestTrue(TEXT("Retired crossover is sealed at the fighter-transfer opening"),
+                World->LineTraceSingleByChannel(Guard,
+                    Deck11Frame.TransformPosition(FVector(X, 0., -132.)),
+                    Deck11Frame.TransformPosition(FVector(X, 400. * Side, -132.)), ECC_Pawn));
+        }
+    }
     TestTrue(TEXT("Door panels are baked with the live layout"), Layout->DoorPanels.Num() >= 9);
     int32 OwnedSlidingDoors = 0;
     for (TActorIterator<APersonnelSlidingDoor> It(World); It; ++It)
