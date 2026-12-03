@@ -101,6 +101,20 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
     return true;
 }
 
+bool AOrionLiftActor::SelectDeck(const ACharacter* Passenger, int32 Deck)
+{
+    if (!Passenger || Passenger->GetMovementBase() != Platform || !IsIdle())
+        return false;
+
+    const int32 Index = Stops.IndexOfByPredicate([Deck](const FOrionLiftStop& Stop) { return Stop.Deck == Deck; });
+    if (Index == INDEX_NONE || Index == DestinationIndex)
+        return false;
+
+    DestinationIndex = Index;
+    MoveTo(false);
+    return true;
+}
+
 void AOrionLiftActor::InstallDeckPanel()
 {
     const FText LiftName = CabinName.IsEmpty() ? INVTEXT("BRIDGE LIFT") : CabinName;
@@ -128,11 +142,7 @@ void AOrionLiftActor::InstallDeckPanel()
             .OnClicked_Lambda([this, Index]()
             {
                 const auto* Passenger = PanelPlayer.IsValid() ? Cast<ACharacter>(PanelPlayer->GetPawn()) : nullptr;
-                if (Passenger && Passenger->GetMovementBase() == Platform && IsIdle())
-                {
-                    DestinationIndex = Index;
-                    MoveTo(false);
-                }
+                SelectDeck(Passenger, Stops[Index].Deck);
                 return FReply::Handled();
             })
         ];

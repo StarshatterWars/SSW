@@ -21,6 +21,9 @@ class STARSHATTERWARS_API AOrionLiftActor : public AOrionIslandElevator
 public:
     bool CallFromLanding(const ACharacter& Character) override;
 
+    UFUNCTION(BlueprintCallable, Category = "Elevator")
+    bool SelectDeck(const ACharacter* Passenger, int32 Deck);
+
     UPROPERTY(EditAnywhere, Category = "Elevator")
     TArray<FOrionLiftStop> Stops;
 
