@@ -2,6 +2,7 @@
 
 #include "OrionIslandElevator.h"
 #include "Components/WidgetComponent.h"
+#include "Components/WidgetInteractionComponent.h"
 #include "OrionLiftActor.generated.h"
 
 UCLASS()
@@ -11,6 +12,15 @@ class UOrionLiftControlWidget : public UWidgetComponent
 
 public:
     UOrionLiftControlWidget();
+};
+
+UCLASS()
+class UOrionLiftPanelPointer : public UWidgetInteractionComponent
+{
+    GENERATED_BODY()
+
+public:
+    void ClickAt(const FHitResult& Hit);
 };
 
 UCLASS(Blueprintable)
@@ -41,6 +51,8 @@ private:
     void InstallDeckPanel();
     void RefreshPanelInput();
     void ReleasePanelInput();
+    void ClickDeckPanel();
+    bool IsCabPassenger(const ACharacter* Character) const;
     UTextRenderComponent* AddLabel(USceneComponent* Parent, FVector Position, FRotator Rotation,
                   const FText& Caption, float Size);
 
@@ -49,6 +61,15 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UTextRenderComponent>> BoardingSigns;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UOrionLiftControlWidget> DeckPanel;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UOrionLiftPanelPointer> PanelPointer;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UInputComponent> PanelInput;
 
     FTimerHandle PanelInputTimer;
     TWeakObjectPtr<APlayerController> PanelPlayer;

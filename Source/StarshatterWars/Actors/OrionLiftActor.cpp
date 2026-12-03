@@ -1,6 +1,7 @@
 #include "OrionLiftActor.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Components/InputComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
@@ -16,16 +17,23 @@
 
 UOrionLiftControlWidget::UOrionLiftControlWidget()
 {
-    bReceiveHardwareInput = true;
     SetWidgetSpace(EWidgetSpace::World);
     SetBlendMode(EWidgetBlendMode::Opaque);
     SetTintColorAndOpacity(FLinearColor(12.f, 12.f, 12.f, 1.f));
     SetDrawSize(FVector2D(520, 180));
     SetTickWhenOffscreen(true);
-    SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-    SetCollisionResponseToAllChannels(ECR_Ignore);
-    SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SetGenerateOverlapEvents(false);
+}
+
+void UOrionLiftPanelPointer::ClickAt(const FHitResult& Hit)
+{
+    SetCustomHitResult(Hit);
+    SimulatePointerMovement();
+    PressPointerKey(EKeys::LeftMouseButton);
+    ReleasePointerKey(EKeys::LeftMouseButton);
+    SetCustomHitResult(FHitResult());
+    SimulatePointerMovement();
 }
 
 void AOrionLiftActor::BeginPlay()
@@ -84,7 +92,7 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
     if (Stops.IsEmpty())
         return Super::CallFromLanding(Character);
 
-    if (Character.GetMovementBase() == Platform)
+    if (IsCabPassenger(&Character))
         return false;
 
     const FVector Local = GetActorTransform().InverseTransformPosition(Character.GetActorLocation());
@@ -107,7 +115,7 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
 
 bool AOrionLiftActor::SelectDeck(const ACharacter* Passenger, int32 Deck)
 {
-    if (!Passenger || Passenger->GetMovementBase() != Platform || !IsIdle())
+    if (!IsCabPassenger(Passenger) || !IsIdle())
         return false;
 
     const int32 Index = Stops.IndexOfByPredicate([Deck](const FOrionLiftStop& Stop) { return Stop.Deck == Deck; });
@@ -127,13 +135,24 @@ void AOrionLiftActor::InstallDeckPanel()
         .SetPressed(FSlateColorBrush(FLinearColor(.055f, .17f, .28f)));
     const FLinearColor ReadoutColor(.72f, .87f, 1.f);
     const FText LiftName = CabinName.IsEmpty() ? INVTEXT("BRIDGE LIFT") : CabinName;
-    auto* Display = NewObject<UOrionLiftControlWidget>(this, TEXT("CabinDeckControls"));
+    DeckPanel = NewObject<UOrionLiftControlWidget>(this, TEXT("CabinDeckControls"));
+    auto* Display = DeckPanel.Get();
     Display->SetupAttachment(Platform);
     Display->SetAbsolute(false, false, true);
     Display->SetRelativeLocation(FVector(0, 137, 156) / Platform->GetRelativeScale3D());
     Display->SetRelativeRotation(FRotator(0, -90, 0));
     Display->SetWorldScale3D(FVector(.24));
     Display->RegisterComponent();
+
+    PanelPointer = NewObject<UOrionLiftPanelPointer>(this);
+    PanelPointer->InteractionSource = EWidgetInteractionSource::Custom;
+    PanelPointer->VirtualUserIndex = 8;
+    PanelPointer->SetupAttachment(DeckPanel);
+    PanelPointer->RegisterComponent();
+    PanelPointer->SetComponentTickEnabled(false);
+
+    PanelInput = NewObject<UInputComponent>(this, TEXT("LiftPanelInput"));
+    PanelInput->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AOrionLiftActor::ClickDeckPanel);
 
     const int32 Columns = FMath::Min(Stops.Num(), 5);
     auto Buttons = SNew(SUniformGridPanel).SlotPadding(FMargin(4))
@@ -190,11 +209,57 @@ void AOrionLiftActor::InstallDeckPanel()
         ]);
 }
 
+bool AOrionLiftActor::IsCabPassenger(const ACharacter* Character) const
+{
+    const UPrimitiveComponent* Base = Character ? Character->GetMovementBase() : nullptr;
+    if (!Base)
+        return false;
+    if (Base == Platform)
+        return true;
+
+    // A fitted cab can have a separate walkable floor attached to the platform.
+    const FVector Position = GetActorTransform().InverseTransformPosition(Character->GetActorLocation());
+    const double Height = Position.Z - Platform->GetRelativeLocation().Z;
+    return Base->IsAttachedTo(Platform) && FMath::Abs(Position.X) < 200
+        && FMath::Abs(Position.Y) < 170 && Height > 0 && Height < 240;
+}
+
+void AOrionLiftActor::ClickDeckPanel()
+{
+    auto* Player = PanelPlayer.Get();
+    if (!Player || !DeckPanel || !PanelPointer || !IsIdle()
+        || !IsCabPassenger(Cast<ACharacter>(Player->GetPawn())))
+        return;
+
+    FVector Origin, Direction;
+    if (!Player->DeprojectMousePositionToWorld(Origin, Direction))
+        return;
+
+    // Hit the cab's own panel even when the chase camera is behind cabin trim.
+    const FVector Normal = DeckPanel->GetForwardVector();
+    const double Facing = FVector::DotProduct(Normal, Direction);
+    if (Facing >= -UE_SMALL_NUMBER)
+        return;
+    const double Distance = FVector::DotProduct(DeckPanel->GetComponentLocation() - Origin, Normal) / Facing;
+    if (Distance <= 0)
+        return;
+    const FVector Point = Origin + Direction * Distance;
+    FVector2D Pixel;
+    DeckPanel->GetLocalHitLocation(Point, Pixel);
+    const FVector2D Size = DeckPanel->GetDrawSize();
+    if (Pixel.X < 0 || Pixel.Y < 0 || Pixel.X >= Size.X || Pixel.Y >= Size.Y)
+        return;
+
+    FHitResult Hit(this, DeckPanel, Point, Normal);
+    Hit.bBlockingHit = true;
+    PanelPointer->ClickAt(Hit);
+}
+
 void AOrionLiftActor::RefreshPanelInput()
 {
     auto* Player = GetWorld()->GetFirstPlayerController();
     const auto* Passenger = Player ? Cast<ACharacter>(Player->GetPawn()) : nullptr;
-    if (!Passenger || Passenger->GetMovementBase() != Platform)
+    if (!IsCabPassenger(Passenger))
     {
         ReleasePanelInput();
         return;
@@ -203,6 +268,7 @@ void AOrionLiftActor::RefreshPanelInput()
         return;
 
     PanelPlayer = Player;
+    Player->PushInputComponent(PanelInput);
     bPreviousCursor = Player->bShowMouseCursor;
     FInputModeGameAndUI Mode;
     Mode.SetHideCursorDuringCapture(false);
@@ -214,6 +280,7 @@ void AOrionLiftActor::ReleasePanelInput()
 {
     if (auto* Player = PanelPlayer.Get())
     {
+        Player->PopInputComponent(PanelInput);
         Player->SetInputMode(FInputModeGameOnly());
         Player->bShowMouseCursor = bPreviousCursor;
     }
