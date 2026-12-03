@@ -6,6 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Brushes/SlateColorBrush.h"
+#include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
@@ -16,6 +18,8 @@ UOrionLiftControlWidget::UOrionLiftControlWidget()
 {
     bReceiveHardwareInput = true;
     SetWidgetSpace(EWidgetSpace::World);
+    SetBlendMode(EWidgetBlendMode::Opaque);
+    SetTintColorAndOpacity(FLinearColor(12.f, 12.f, 12.f, 1.f));
     SetDrawSize(FVector2D(520, 180));
     SetTickWhenOffscreen(true);
     SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -117,6 +121,11 @@ bool AOrionLiftActor::SelectDeck(const ACharacter* Passenger, int32 Deck)
 
 void AOrionLiftActor::InstallDeckPanel()
 {
+    static const FButtonStyle DeckButtonStyle = FButtonStyle()
+        .SetNormal(FSlateColorBrush(FLinearColor(.035f, .11f, .19f)))
+        .SetHovered(FSlateColorBrush(FLinearColor(.075f, .23f, .38f)))
+        .SetPressed(FSlateColorBrush(FLinearColor(.055f, .17f, .28f)));
+    const FLinearColor ReadoutColor(.72f, .87f, 1.f);
     const FText LiftName = CabinName.IsEmpty() ? INVTEXT("BRIDGE LIFT") : CabinName;
     auto* Display = NewObject<UOrionLiftControlWidget>(this, TEXT("CabinDeckControls"));
     Display->SetupAttachment(Platform);
@@ -126,41 +135,49 @@ void AOrionLiftActor::InstallDeckPanel()
     Display->SetWorldScale3D(FVector(.24));
     Display->RegisterComponent();
 
-    auto Buttons = SNew(SUniformGridPanel).SlotPadding(FMargin(5))
-        .MinDesiredSlotWidth(53.f).MinDesiredSlotHeight(44.f);
+    const int32 Columns = FMath::Min(Stops.Num(), 5);
+    auto Buttons = SNew(SUniformGridPanel).SlotPadding(FMargin(4))
+        .MinDesiredSlotWidth(480.f / Columns).MinDesiredSlotHeight(52.f);
     for (int32 Index = 0; Index < Stops.Num(); ++Index)
     {
-        Buttons->AddSlot(Index % 5, Index / 5)
+        Buttons->AddSlot(Index % Columns, Index / Columns)
         [
             SNew(SButton)
+            .ButtonStyle(&DeckButtonStyle)
+            .IsFocusable(false)
             .HAlign(HAlign_Center)
-            .Text(FText::AsNumber(Stops[Index].Deck))
-            .IsEnabled_Lambda([this, Index]()
-            {
-                return PanelPlayer.IsValid() && IsIdle() && Index != DestinationIndex;
-            })
+            .VAlign(VAlign_Center)
             .OnClicked_Lambda([this, Index]()
             {
                 const auto* Passenger = PanelPlayer.IsValid() ? Cast<ACharacter>(PanelPlayer->GetPawn()) : nullptr;
                 SelectDeck(Passenger, Stops[Index].Deck);
                 return FReply::Handled();
             })
+            [
+                SNew(STextBlock)
+                .Text(FText::AsNumber(Stops[Index].Deck))
+                .Font(FCoreStyle::GetDefaultFontStyle("Bold", 24))
+                .ColorAndOpacity_Lambda([this, Index]()
+                {
+                    return FSlateColor(Index == DestinationIndex
+                        ? FLinearColor(.42f, 1.f, .75f) : FLinearColor::White);
+                })
+            ]
         ];
     }
 
     Display->SetSlateWidget(
-        SNew(SBorder).Padding(12.f).BorderBackgroundColor(FLinearColor(.055f, .10f, .15f))
+        SNew(SBorder).Padding(12.f).BorderBackgroundColor(FLinearColor(.008f, .02f, .033f))
         [
             SNew(SVerticalBox)
-            + SVerticalBox::Slot().AutoHeight().Padding(5.f)
-            [SNew(STextBlock).Text(LiftName)]
-            + SVerticalBox::Slot().FillHeight(1.f)
+            + SVerticalBox::Slot().AutoHeight().Padding(5.f, 3.f, 5.f, 7.f)
             [
                 SNew(SHorizontalBox)
-                + SHorizontalBox::Slot().AutoWidth()[Buttons]
-                + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(10.f, 0.f)
+                + SHorizontalBox::Slot().FillWidth(1.f)
+                [SNew(STextBlock).Text(LiftName).ColorAndOpacity(ReadoutColor)]
+                + SHorizontalBox::Slot().AutoWidth()
                 [
-                    SNew(STextBlock).AutoWrapText(true)
+                    SNew(STextBlock).ColorAndOpacity(ReadoutColor)
                     .Text_Lambda([this]()
                     {
                         return FText::Format(IsIdle() ? INVTEXT("AT DECK {0}") : INVTEXT("TO DECK {0}"),
@@ -168,6 +185,8 @@ void AOrionLiftActor::InstallDeckPanel()
                     })
                 ]
             ]
+            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+            [Buttons]
         ]);
 }
 
