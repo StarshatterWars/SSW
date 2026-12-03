@@ -85,6 +85,8 @@ for actor in actors.get_all_level_actors():
     label = actor.get_actor_label().lower()
     point = actor.get_actor_location()
     if isinstance(actor,unreal.OrionLiftActor):
+        if str(actor.get_folder_path()) == 'Orion accommodations lifts':
+            continue
         stops = actor.get_editor_property('stops')
         kept = [stop for stop in stops if stop.get_editor_property('deck') != 11]
         if len(kept) != len(stops):

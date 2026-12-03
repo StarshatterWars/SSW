@@ -69,6 +69,19 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         TestTrue(*FString::Printf(TEXT("Straight entrance has floor at %.0f cm"), X), bSupported);
     }
     Walk(TEXT("Deck 11 bridge-lift spine join"), FVector(12600, 0, -132), FVector(11700, 0, -132));
+    for (const double Side : {-1., 1.})
+    {
+        Walk(TEXT("Deck 11 accommodation lift passage"), FVector(63415, 0, -132),
+             FVector(63415, Side * 750, -132));
+        for (const double Y : {350., 550., 750.})
+        {
+            FHitResult Ground;
+            TestTrue(TEXT("Accommodation lift passage has a solid Deck 11 floor"),
+                World->LineTraceSingleByChannel(Ground,
+                    Deck11Frame.TransformPosition(FVector(63415, Side * Y, -221)),
+                    Deck11Frame.TransformPosition(FVector(63415, Side * Y, -264)), ECC_Pawn));
+        }
+    }
     for (const double X : {-65000., -48000., -32500., -17000., -3900., 7300., 22000., 32900., 45000., 55000.})
     {
         const FString Route = FString::Printf(TEXT("Deck 11 transverse route at %.0f cm"), X);
@@ -271,19 +284,21 @@ bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
     if (!TestTrue(TEXT("Orion live layout loads"), Bay && Bay->LoadLayout(*Orion->HullMesh)))
         return false;
     AOrionLiftActor* Lift = nullptr;
-    int32 AccommodationLifts = 0;
+    TArray<AOrionLiftActor*> AccommodationLifts;
     for (TActorIterator<AOrionLiftActor> It(World); It; ++It)
     {
         if (It->Stops.Num() == 9)
             Lift = *It;
-        else if (It->Stops.Num() == 2)
+        else if (It->Stops.Num() == 3)
         {
-            ++AccommodationLifts;
-            TestTrue(TEXT("Accommodation selectors serve decks 10 and 12"),
-                It->Stops[0].Deck == 12 && It->Stops[1].Deck == 10);
+            AccommodationLifts.Add(*It);
+            TestTrue(TEXT("Accommodation selectors serve decks 10, 11 and 12"),
+                It->Stops[0].Deck == 12 && It->Stops[1].Deck == 11 && It->Stops[2].Deck == 10);
+            TestEqual(TEXT("Deck 11 stop is midway between the other floors"),
+                It->Stops[1].Height, (It->Stops[0].Height + It->Stops[2].Height) / 2.f);
         }
     }
-    TestEqual(TEXT("Both accommodation lifts have deck selectors"), AccommodationLifts, 2);
+    TestEqual(TEXT("Both accommodation lifts have deck selectors"), AccommodationLifts.Num(), 2);
     if (!TestNotNull(TEXT("The live layout spawns the multi-deck bridge lift"), Lift))
         return false;
     Lift->DispatchBeginPlay();
@@ -315,6 +330,24 @@ bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
             const FVector PlatformLocation = Platform->GetRelativeLocation();
             TestTrue(FString::Printf(TEXT("Lift docks vertically at deck %d"), Stop.Deck),
                      PlatformLocation.Equals(FVector(0, 0, Stop.Height), .01));
+        }
+    }
+    for (AOrionLiftActor* AccommodationLift : AccommodationLifts)
+    {
+        AccommodationLift->DispatchBeginPlay();
+        auto* Cab = FindObjectFast<UStaticMeshComponent>(AccommodationLift, FName(TEXT("Platform")));
+        if (!TestNotNull(TEXT("Accommodation lift platform"), Cab))
+            continue;
+        for (const int32 Index : {1, 2, 1, 0})
+        {
+            const FOrionLiftStop& Stop = AccommodationLift->Stops[Index];
+            Character->SetActorLocation(AccommodationLift->GetActorTransform().TransformPosition(
+                FVector(260, 0, Stop.Height + 110)));
+            TestTrue(TEXT("Accommodation landing calls the cab"), AccommodationLift->CallFromLanding(*Character));
+            for (int32 Step = 0; Step < 120; ++Step)
+                AccommodationLift->Tick(.1f);
+            TestTrue(TEXT("Accommodation cab docks at the requested deck"),
+                FMath::IsNearlyEqual(Cab->GetRelativeLocation().Z, Stop.Height, .01));
         }
     }
     return true;
