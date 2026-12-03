@@ -38,7 +38,12 @@ def layout():
     assert hypot(*FIGHTER)+8<48
     slab('Transverse junction deck',-427,-379,-134,134,CROSSING)
     box('Transverse junction roof',-427,-379,-134,134,3.3,3.8)
-    box('Transverse junction far wall',-427.4,-427,-134,134,CROSSING-.18,3.55)
+    # The Deck 11 personnel passage crosses this wall above fighter traffic.
+    deck11 = -2.341747139
+    box('Transverse junction far wall below Deck 11',-427.4,-427,-134,134,CROSSING-.18,deck11)
+    box('Transverse junction far wall port return',-427.4,-427,-134,-3,deck11,3.55)
+    box('Transverse junction far wall starboard return',-427.4,-427,3,134,deck11,3.55)
+    box('Transverse junction far wall header',-427.4,-427,-3,3,deck11+3.5,3.55)
     for a,b in ((-134.,-34.),(34.,134.)):
         box('Transverse wall beside main route',-379,-378.6,a,b,CROSSING-.18,3.55)
     ramp('Lower deck approach ramp',-379,-127,-34,34,CROSSING,LOWER,'x')

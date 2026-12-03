@@ -14,6 +14,8 @@ def is_mounted_interior_sign(actor):
     return (
         (folder in ("Orion live Deck 11 crossovers","Orion Deck 11 straight entrance","Orion Deck 11 finished spine"))
         or (folder in {"Orion Deck 11 starboard stairwell", "Orion Deck 11 port stairwell"} and label == "Deck 10 stairwell panel text")
+        or (folder == "Orion frame corridor markings/Headers" and label == "Frame access header text")
+        or (folder == "Orion Deck 11 corridor finishes/Frame headers" and label == "Deck 11 header text")
         or (folder == "Orion interior consistency" and label == "Square wayfinding text")
         or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
         or (folder == "Orion Deck 11 connector quarters" and label == "Officer quarters plate text")
@@ -241,7 +243,7 @@ def export_layout(player_start):
                 add(component, [actor.get_actor_transform()], markers.get(actor.get_path_name(), -1),
                     (actor.get_path_name() in lenses or "alert hallway strip" in label), walk, hidden, door)
         elif (isinstance(actor, unreal.OrionCorridorPanel)
-              and str(actor.get_folder_path()) in ("Orion corridor ceiling kit", "Orion live Deck 11 crossovers")):
+              and str(actor.get_folder_path()) in ("Orion corridor ceiling kit", "Orion live Deck 11 crossovers", "Orion frame corridor windows")):
             live_crossover = str(actor.get_folder_path()) == "Orion live Deck 11 crossovers"
             if live_crossover and (actor.get_editor_property("has_door")
                                    or actor.get_editor_property("has_double_door")):
@@ -258,7 +260,7 @@ def export_layout(player_start):
                 continue
             for component in actor.get_components_by_class(unreal.StaticMeshComponent):
                 if component.is_visible():
-                    walk = live_crossover and component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION
+                    walk = (live_crossover or str(actor.get_folder_path()) == "Orion frame corridor windows") and component.get_collision_enabled() != unreal.CollisionEnabled.NO_COLLISION
                     add(component, [component.get_world_transform()], walk=walk)
             for label_component in actor.get_components_by_class(unreal.TextRenderComponent):
                 if label_component.is_visible():
