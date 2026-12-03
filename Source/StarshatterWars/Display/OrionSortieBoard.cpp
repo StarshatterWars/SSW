@@ -88,6 +88,16 @@ namespace
     }
 }
 
+TArray<FString> ReadOrionRosterSquadrons()
+{
+    TArray<FString> Squadrons;
+    for (const FSortieRow& Pilot : AuthoredOrionRoster().Pilots)
+        if (!Pilot.Squadron.IsEmpty())
+            Squadrons.AddUnique(Pilot.Squadron);
+    Squadrons.Sort();
+    return Squadrons;
+}
+
 TArray<FSortieRow> ReadOrionSortieBoard(const Ship& Carrier, UGameInstance* Instance)
 {
     const FOrionPilotRoster& Roster = AuthoredOrionRoster();

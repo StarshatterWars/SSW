@@ -97,6 +97,550 @@
       "fighter": "Stormhawk",
       "squadron": "Avengers",
       "assignment": ""
+    },
+    {
+      "name": "Aria Beck",
+      "callsign": "Moth",
+      "rank": "Lt.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Ravi Sato",
+      "callsign": "Pike",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Mina Okafor",
+      "callsign": "Cairn",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Luis Kwan",
+      "callsign": "Fern",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Nora Bell",
+      "callsign": "Bolt",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Idris Shah",
+      "callsign": "Reef",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Tessa Rowe",
+      "callsign": "Emberly",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Anton Ruiz",
+      "callsign": "Sleet",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Maya Finch",
+      "callsign": "Juniper",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Dante Ivers",
+      "callsign": "Finch",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Sofia Penn",
+      "callsign": "Vesper",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Omar Frost",
+      "callsign": "Comet",
+      "rank": "Lt.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Juno Malik",
+      "callsign": "Lumen",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Felix Nam",
+      "callsign": "Quartz",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Leila Ward",
+      "callsign": "Anvil",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Evan Cross",
+      "callsign": "Drift",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Priya Hart",
+      "callsign": "Kestrel",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Noel Eze",
+      "callsign": "Finchley",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Ada Ren",
+      "callsign": "Flare",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Kian Lo",
+      "callsign": "Spur",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Rosa Webb",
+      "callsign": "Talon",
+      "rank": "Lt. JG",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Soren Diaz",
+      "callsign": "Rill",
+      "rank": "Ens.",
+      "fighter": "Falcon",
+      "squadron": "Stallions",
+      "assignment": ""
+    },
+    {
+      "name": "Ines March",
+      "callsign": "Vane",
+      "rank": "Lt.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Tariq Voss",
+      "callsign": "Glint",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Elsa Moon",
+      "callsign": "Cedar",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Rafael Chen",
+      "callsign": "Loam",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Anya Doss",
+      "callsign": "Cirrus",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Kenji Moss",
+      "callsign": "Boreal",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Asha Lane",
+      "callsign": "Aspen",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Mika Orr",
+      "callsign": "Trace",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Niko Paz",
+      "callsign": "Brisk",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Gita Ray",
+      "callsign": "Latch",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Lena Noor",
+      "callsign": "Prism",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Victor Shaw",
+      "callsign": "Quill",
+      "rank": "Lt.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Yara Dinh",
+      "callsign": "Javelin",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Ren Stone",
+      "callsign": "Raven",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Navid Kerr",
+      "callsign": "Gust",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Clara Wu",
+      "callsign": "Chalk",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Zara Wells",
+      "callsign": "Tern",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Jamie Fenn",
+      "callsign": "Ridge",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Anton Lin",
+      "callsign": "Vale",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Elise Miro",
+      "callsign": "Dagger",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Nuri Reed",
+      "callsign": "Cinder",
+      "rank": "Lt. JG",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Tara Velez",
+      "callsign": "Rime",
+      "rank": "Ens.",
+      "fighter": "Stormhawk",
+      "squadron": "Avengers",
+      "assignment": ""
+    },
+    {
+      "name": "Hector Sloan",
+      "callsign": "Beacon",
+      "rank": "Lt.",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Mei Santos",
+      "callsign": "Tempest",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Iris Roth",
+      "callsign": "Mica",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Yusuf Holt",
+      "callsign": "Rampart",
+      "rank": "Ens.",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Cora Voss",
+      "callsign": "Flintlock",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Ari Khan",
+      "callsign": "Sirocco",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Hugo Price",
+      "callsign": "Tundra",
+      "rank": "Ens.",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Selma Boyd",
+      "callsign": "Hazel",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Tenzin Das",
+      "callsign": "Beaconet",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Lina Pierce",
+      "callsign": "Alloy",
+      "rank": "Ens.",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Isaac Yoon",
+      "callsign": "Downwind",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Rhea Singh",
+      "callsign": "Ibis",
+      "rank": "Lt.",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Leona Briggs",
+      "callsign": "Vega",
+      "rank": "Ens.",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Sami Choi",
+      "callsign": "Anchor",
+      "rank": "Lt. JG",
+      "fighter": "Thunderbolt",
+      "squadron": "Warbirds",
+      "assignment": ""
+    },
+    {
+      "name": "Avel Neri",
+      "callsign": "Cove",
+      "rank": "Lt.",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Dina Ali",
+      "callsign": "Ferry",
+      "rank": "Lt. JG",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Maksim Leung",
+      "callsign": "Tiller",
+      "rank": "Lt. JG",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Mira Imani",
+      "callsign": "Shoal",
+      "rank": "Ens.",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Kaito Moore",
+      "callsign": "Oar",
+      "rank": "Lt. JG",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Galen Ortiz",
+      "callsign": "Sundog",
+      "rank": "Lt. JG",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Sana Ross",
+      "callsign": "Relay",
+      "rank": "Ens.",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Silas Dunn",
+      "callsign": "Lantern",
+      "rank": "Lt. JG",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Yuna Fox",
+      "callsign": "Meridian",
+      "rank": "Lt. JG",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
+    },
+    {
+      "name": "Nabil Yates",
+      "callsign": "Wake",
+      "rank": "Ens.",
+      "fighter": "Zodiac",
+      "squadron": "Starlifters",
+      "assignment": ""
     }
   ]
 }

@@ -6,6 +6,7 @@
 #include "OpsTerminalDialogs.generated.h"
 
 class SVerticalBox;
+class SScrollBox;
 
 UCLASS(Blueprintable)
 class STARSHATTERWARS_API UOpsSystemMapDlg : public UNavigationDlg
@@ -34,6 +35,8 @@ protected:
 private:
     EActiveTimerReturnType RefreshRows(double CurrentTime, float DeltaTime);
     TSharedPtr<SVerticalBox> Rows;
+    TSharedPtr<SScrollBox> RosterScroll;
+    FString SelectedSquadron;
     FString LastSnapshot;
     int32 SortColumn = 5;
     EColumnSortMode::Type SortMode = EColumnSortMode::Descending;

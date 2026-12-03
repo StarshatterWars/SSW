@@ -2,6 +2,7 @@
 
 #include "OrionSortieBoard.h"
 #include "MissionUIStyle.h"
+#include "Widgets/Input/SButton.h"
 #include "Widgets/Views/SHeaderRow.h"
 #include "Ship.h"
 #include "Sim.h"
@@ -17,6 +18,34 @@ TSharedRef<SWidget> UOpsSortieDlg::RebuildWidget()
             [SNew(STextBlock).Text(INVTEXT("ALLIED SHIPS IN THIS SECTOR"))];
     else
     {
+        auto Filters = SNew(SHorizontalBox);
+        TArray<FString> Squadrons = ReadOrionRosterSquadrons();
+        Squadrons.Insert(FString(), 0);
+        for (const FString& Squadron : Squadrons)
+            Filters->AddSlot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)
+            [
+                SNew(SButton)
+                .ButtonColorAndOpacity_Lambda([this, Squadron]()
+                {
+                    return SelectedSquadron == Squadron ? MissionUIStyle::RowSelectedBG : MissionUIStyle::RowBG;
+                })
+                .OnClicked_Lambda([this, Squadron]()
+                {
+                    SelectedSquadron = Squadron;
+                    LastSnapshot.Reset();
+                    RefreshRows(0, 0);
+                    if (RosterScroll)
+                        RosterScroll->ScrollToStart();
+                    return FReply::Handled();
+                })
+                [
+                    SNew(STextBlock)
+                    .Text(Squadron.IsEmpty() ? INVTEXT("All") : FText::FromString(Squadron))
+                    .Font(MissionUIStyle::GetRowFont(12))
+                ]
+            ];
+        Panel->AddSlot().AutoHeight().Padding(10.f, 6.f)[Filters];
+
         const FText Titles[] = {INVTEXT("PILOT / RANK"), INVTEXT("CALLSIGN"), INVTEXT("FIGHTER"),
             INVTEXT("UNIT"), INVTEXT("STATUS"), INVTEXT("KILLS"), INVTEXT("SORTIES")};
         const float Widths[] = {2.8f, 1.15f, 1.65f, 1.25f, 1.1f, .65f, .8f};
@@ -36,7 +65,7 @@ TSharedRef<SWidget> UOpsSortieDlg::RebuildWidget()
         Panel->AddSlot().AutoHeight()[Header];
     }
     Panel->AddSlot().FillHeight(1)
-        [SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(Rows, SVerticalBox)]];
+        [SAssignNew(RosterScroll, SScrollBox) + SScrollBox::Slot()[SAssignNew(Rows, SVerticalBox)]];
     LastSnapshot.Reset();
     RefreshRows(0, 0);
     Panel->RegisterActiveTimer(1.f, FWidgetActiveTimerDelegate::CreateUObject(this, &UOpsSortieDlg::RefreshRows));
@@ -67,6 +96,11 @@ EActiveTimerReturnType UOpsSortieDlg::RefreshRows(double, float)
 
     TArray<FSortieRow> Live = Player && Player->GetCarrier()
         ? ReadOrionSortieBoard(*Player->GetCarrier(), GetGameInstance()) : TArray<FSortieRow>();
+    if (!SelectedSquadron.IsEmpty())
+        Live.RemoveAll([this](const FSortieRow& Row)
+        {
+            return !Row.Squadron.Equals(SelectedSquadron, ESearchCase::IgnoreCase);
+        });
     FString Snapshot;
     for (const auto& Row : Live)
         Snapshot += FString::Printf(TEXT("%s|%s|%s|%s|%s|%s|%d|%d\n"), *Row.Pilot, *Row.Callsign, *Row.Rank, *Row.Fighter, *Row.Squadron, *Row.Status, Row.Kills, Row.Sorties);
@@ -99,4 +133,55 @@ void UOpsSortieDlg::ReleaseSlateResources(bool bReleaseChildren)
 {
     Super::ReleaseSlateResources(bReleaseChildren);
     Rows.Reset();
+    RosterScroll.Reset();
 }
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Engine/World.h"
+#include "Misc/AutomationTest.h"
+#include "UObject/StrongObjectPtr.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionSortieSquadronButtonsTest, "Starshatter.Presentation.Orion.SortieSquadronButtons",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionSortieSquadronButtonsTest::RunTest(const FString& Parameters)
+{
+    const auto Options = UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false)
+        .CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false);
+    UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false, NAME_None, nullptr, true,
+        ERHIFeatureLevel::Num, &Options);
+    if (!TestNotNull(TEXT("Sortie popup fixture world"), World))
+        return false;
+
+    const auto Inspect = [](UUserWidget& Popup)
+    {
+        Popup.Initialize();
+        TSet<FString> Labels;
+        TArray<TSharedRef<SWidget>> Pending{Popup.TakeWidget()};
+        while (!Pending.IsEmpty())
+        {
+            const TSharedRef<SWidget> Widget = Pending.Pop();
+            if (Widget->GetType() == TEXT("STextBlock"))
+                Labels.Add(StaticCastSharedRef<STextBlock>(Widget)->GetText().ToString());
+            FChildren* Children = Widget->GetChildren();
+            for (int32 Index = 0; Index < Children->Num(); ++Index)
+                Pending.Add(Children->GetChildAt(Index));
+        }
+        Popup.ReleaseSlateResources(true);
+        return Labels;
+    };
+
+    TStrongObjectPtr<UOpsSortieDlg> Sorties(NewObject<UOpsSortieDlg>(World));
+    const auto SortieLabels = Inspect(*Sorties);
+    TestTrue(TEXT("Sortie popup shows the All filter"), SortieLabels.Contains(TEXT("All")));
+    const TArray<FString> Squadrons = ReadOrionRosterSquadrons();
+    TestEqual(TEXT("Orion roster has four squadrons"), Squadrons.Num(), 4);
+    for (const FString& Squadron : Squadrons)
+        TestTrue(FString::Printf(TEXT("Sortie popup shows %s"), *Squadron), SortieLabels.Contains(Squadron));
+
+    TStrongObjectPtr<UOpsRegionOOBDlg> OOB(NewObject<UOpsRegionOOBDlg>(World));
+    TestFalse(TEXT("OOB popup has no squadron filters"), Inspect(*OOB).Contains(TEXT("All")));
+    World->DestroyWorld(false);
+    return true;
+}
+#endif
