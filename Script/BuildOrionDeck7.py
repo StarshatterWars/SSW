@@ -113,7 +113,8 @@ for side, name in ((-1,'PORT'),(1,'STARBOARD')):
     part('shaft roof',624.14,636.,64.,80.06,DECK_7+3.6,DECK_7+3.82)
     part('switchback divider',628.68,628.84,66.02,76.,DECK_8,middle+1.14)
     part('lower landing guard',629.15,633.02,77.88,78.04,DECK_8,DECK_8+1.10)
-    part('flight edge wall',632.93,633.09,66.,76.,DECK_8,middle+1.15)
+    part('flight edge wall',632.93,633.09,66.,74.,DECK_8,middle+1.15)
+    part('Deck 8 stair transfer header',632.93,633.09,74.,76.,DECK_8+2.5,middle+1.15)
     for lane, bottom, top, reverse in ((631.1,DECK_8,middle,False),(626.4,middle,DECK_7,True)):
         count=ceil((top-bottom)/.175)
         run=10./count
