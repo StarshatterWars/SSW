@@ -434,7 +434,7 @@ def fit_window_room_envelope():
                        floor + 3.46, floor + 3.64)
             side_panel(f"inboard rooms back wall {row}", room_start, room_end, 163.90, 164.10,
                        floor - .03, floor + 3.54)
-            for x in (room_start + .09, 520., 568., room_end - .09):
+            for x in (room_start + .09, room_end - .09):
                 side_panel(f"inboard rooms dividing wall {row} {x}", x - .09, x + .09, 164.06, 174.51,
                            floor - .03, floor + 3.54)
 
