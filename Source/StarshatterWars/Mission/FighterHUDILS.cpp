@@ -9,6 +9,7 @@
 #include "Sim.h"
 #include "SimRegion.h"
 #include "SSWRuntimeSubsystem.h"
+#include "../StarshatterWarsCharacter.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -46,7 +47,7 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
         Runtime = World->GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>();
         if (Runtime) { Controller = Candidate; break; }
     }
-    if (!Controller || !Runtime) return;
+    if (!Controller || !Runtime || Controller->GetPawn<AStarshatterWarsCharacter>()) return;
 
     const FGeometry ScreenGeometry = UWidgetLayoutLibrary::GetPlayerScreenWidgetGeometry(Controller);
     auto Project = [&](Ship* Carrier, const FVector& SimulationPoint, FVector2D& Local) -> bool
