@@ -183,8 +183,17 @@ void AOrionIslandElevator::OnPawnEntered(UPrimitiveComponent* Zone, AActor* Othe
 void AOrionIslandElevator::StartBoardedRide()
 {
     const ACharacter* Character = BoardingCharacter.Get();
-    if (Phase == EPhase::Idle && Character && Character->GetMovementBase() == Platform)
+    if (Phase != EPhase::Idle || !Character || !Boarding->IsOverlappingActor(Character))
+    {
+        BoardingCharacter.Reset();
+        return;
+    }
+
+    if (Character->GetMovementBase() == Platform)
         MoveTo(!bAtUpper);
+    else
+        // The trigger can overlap the approach before the pawn steps onto the platform.
+        GetWorldTimerManager().SetTimer(BoardingTimer, this, &AOrionIslandElevator::StartBoardedRide, .1f);
 }
 
 void AOrionIslandElevator::MoveTo(bool bUpper)
