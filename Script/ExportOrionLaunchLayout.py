@@ -13,7 +13,7 @@ def is_mounted_interior_sign(actor):
     label = actor.get_actor_label()
     return (
         (folder in ("Orion live Deck 11 crossovers","Orion Deck 11 straight entrance","Orion Deck 11 finished spine"))
-        or (folder == "Orion Deck 11 starboard stairwell" and label == "Deck 10 stairwell panel text")
+        or (folder in {"Orion Deck 11 starboard stairwell", "Orion Deck 11 port stairwell"} and label == "Deck 10 stairwell panel text")
         or (folder == "Orion interior consistency" and label == "Square wayfinding text")
         or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
         or (folder == "Orion Deck 11 connector quarters" and label == "Officer quarters plate text")
