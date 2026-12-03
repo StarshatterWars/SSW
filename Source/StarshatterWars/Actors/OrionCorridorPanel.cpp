@@ -171,6 +171,8 @@ void AOrionCorridorPanel::InstallDoor()
             SlidingDoor->ConfigureDoubleDoor();
         }
         SlidingDoor->FitLeaf(Leaf);
+        if (StripeMaterial)
+            SlidingDoor->SetDeckStripeMaterial(StripeMaterial);
     }
     SpawnedDoor->FinishSpawning(WorldMount);
     SpawnedDoor->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);

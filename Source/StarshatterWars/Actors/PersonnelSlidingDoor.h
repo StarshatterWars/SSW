@@ -7,6 +7,7 @@
 class UBoxComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
+class UMaterialInterface;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOrionDoorEvent, bool, bOpen);
 
@@ -20,6 +21,9 @@ public:
     void ConfigureDoubleDoor();
     void FitLeaf(UStaticMesh* Mesh);
     virtual void Tick(float DeltaSeconds) override;
+
+    UFUNCTION(BlueprintCallable, Category = "Orion|Door")
+    void SetDeckStripeMaterial(UMaterialInterface* Material);
 
     UPROPERTY(BlueprintAssignable, Category = "Orion|Door")
     FOrionDoorEvent OnDoorMoving;
@@ -45,6 +49,12 @@ private:
 
     UPROPERTY()
     TObjectPtr<UStaticMeshComponent> LeftLeafMesh;
+
+    UPROPERTY(EditAnywhere, Category = "Orion|Door")
+    TObjectPtr<UMaterialInterface> DeckStripeMaterial;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> DeckStripes;
 
     UFUNCTION()
     void OnApproachBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

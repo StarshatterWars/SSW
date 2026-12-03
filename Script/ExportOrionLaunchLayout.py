@@ -205,12 +205,20 @@ def export_layout(player_start):
         if label.startswith("Launch bulkhead / flight elevator ") and label.endswith(" platform"):
             fighter_lifts.append(actor.get_actor_location())
             fighter_platforms.append(actor.get_actor_bounds(False))
-        if hidden and not isinstance(actor, unreal.StaticMeshActor):
+        floor_support = actor.actor_has_tag(unreal.Name("OrionDeckCollisionSupport"))
+        if hidden and not isinstance(actor, unreal.StaticMeshActor) and not floor_support:
             continue
         if isinstance(actor, unreal.OrionLaunchFloorPanels):
             component = actor.get_editor_property("panels")
-            floor_count = component.get_instance_count()
-            add(component, [component.get_instance_transform(i, True) for i in range(floor_count)])
+            count = component.get_instance_count()
+            transforms = [component.get_instance_transform(i, True) for i in range(count)]
+            if floor_support:
+                add(component, transforms, walk=True, hidden=True)
+            elif actor.actor_has_tag(unreal.Name("OrionDeckBand")):
+                add(component, transforms, door=actor.actor_has_tag(unreal.Name("OrionTransferDoorBand")))
+            else:
+                floor_count = count
+                add(component, transforms)
         elif isinstance(actor, unreal.StaticMeshActor):
             if isinstance(actor.get_attach_parent_actor(), unreal.OrionIslandElevator):
                 continue
@@ -306,7 +314,8 @@ def export_layout(player_start):
             add(actor.get_component_by_class(unreal.StaticMeshComponent), [actor.get_actor_transform()])
 
     assert floor_count == 7412
-    assert sum(len(transforms) for key, transforms in groups.items() if key[-1]) == 10
+    assert sum(len(transforms) for key, transforms in groups.items()
+               if key[-1] and not any('/M_OrionDeckBand' in material for material in key[1])) == 10
     assert all(len(group) == 2 for key, group in groups.items() if key[2] >= 0)
     assert any(any(name in key[0] for name in ("SM_OrionHullForwardWindows", "SM_OrionHullThreeLevelBridge",
                                                "OrionHullDeck14SeamRepair", "OrionHullTwoDorsalWindows")) for key in groups)

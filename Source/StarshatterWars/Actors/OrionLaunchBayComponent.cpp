@@ -354,6 +354,16 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
                     continue;
                 Door->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
                 Door->FitLeaf(Leaf);
+                const double Floor = Placement.GetLocation().Z - 105.0;
+                const TCHAR* Band = Floor < -3200 ? TEXT("Brown")
+                    : Floor < -20 ? TEXT("Red")
+                    : Floor < 2300 ? TEXT("Orange")
+                    : Floor < 4450 ? TEXT("Yellow")
+                    : Floor < 9050 ? TEXT("Green")
+                    : Floor < 17000 ? TEXT("Blue") : TEXT("Violet");
+                const FString BandAsset = FString::Printf(TEXT("/Game/ThirdPerson/OrionWayfinding/Circulation/M_OrionDeckBand%s.M_OrionDeckBand%s"),
+                    Band, Band);
+                Door->SetDeckStripeMaterial(LoadObject<UMaterialInterface>(nullptr, *BandAsset));
                 CrewDoors.Add(Door);
             }
     }

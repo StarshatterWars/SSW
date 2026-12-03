@@ -83,10 +83,47 @@ void APersonnelSlidingDoor::FitLeaf(UStaticMesh* Mesh)
 void APersonnelSlidingDoor::BeginPlay()
 {
     Super::BeginPlay();
+    if (DeckStripeMaterial && DeckStripes.IsEmpty())
+        SetDeckStripeMaterial(DeckStripeMaterial);
     ClosedPosition = LeafCollision->GetRelativeLocation();
     Approach->OnComponentBeginOverlap.AddDynamic(this, &APersonnelSlidingDoor::OnApproachBegin);
     Approach->OnComponentEndOverlap.AddDynamic(this, &APersonnelSlidingDoor::OnApproachEnd);
     UpdateTarget();
+}
+
+void APersonnelSlidingDoor::SetDeckStripeMaterial(UMaterialInterface* Material)
+{
+    DeckStripeMaterial = Material;
+    for (UStaticMeshComponent* Stripe : DeckStripes)
+        Stripe->DestroyComponent();
+    DeckStripes.Reset();
+    if (!Material)
+        return;
+
+    UStaticMesh* Strip = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if (!Strip)
+        return;
+
+    for (UBoxComponent* Leaf : {LeafCollision.Get(), LeftLeafCollision.Get()})
+    {
+        if (!Leaf)
+            continue;
+        const FVector Extent = Leaf->GetUnscaledBoxExtent();
+        for (const float Side : {-1.f, 1.f})
+        {
+            auto* Stripe = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+            Stripe->SetupAttachment(Leaf);
+            Stripe->SetMobility(EComponentMobility::Movable);
+            Stripe->SetStaticMesh(Strip);
+            Stripe->SetRelativeLocation(FVector(0, Side * (Extent.Y + .3), -3));
+            Stripe->SetRelativeScale3D(FVector(Extent.X * .02, .005, .08));
+            Stripe->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Stripe->SetCastShadow(false);
+            Stripe->SetMaterial(0, Material);
+            Stripe->RegisterComponent();
+            DeckStripes.Add(Stripe);
+        }
+    }
 }
 
 void APersonnelSlidingDoor::OnApproachBegin(UPrimitiveComponent*, AActor* OtherActor,

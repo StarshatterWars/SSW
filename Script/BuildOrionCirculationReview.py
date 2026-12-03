@@ -8,6 +8,7 @@ import unreal
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from OrionForwardDeckLayout import ZONES
 from OrionCorridorInstances import instance
+from OrionDeckPalette import COLOR_NAMES, PALETTE
 
 MAP = '/Game/ThirdPerson/Maps/OrionCirculationReview'
 SOURCE = '/Game/ThirdPerson/Maps/OrionCentralCoreReview'
@@ -36,9 +37,6 @@ if assets.does_asset_exist(MAP):
 else:
     assert levels.new_level(MAP)
 
-PALETTE = [(165,125,235), (87,156,240), (99,193,131), (231,201,93),
-           (235,144,68), (220,100,103), (172,128,98)]
-COLOR_NAMES = ('Violet','Blue','Green','Yellow','Orange','Red','Brown')
 COLOR_PATH = '/Game/ThirdPerson/OrionWayfinding/Circulation'
 factory = unreal.AssetToolsHelpers.get_asset_tools()
 editing = unreal.MaterialEditingLibrary
@@ -51,11 +49,14 @@ for name, color in zip(COLOR_NAMES, PALETTE):
         material = factory.create_asset(asset_name,COLOR_PATH,unreal.Material,unreal.MaterialFactoryNew())
         material.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
         expression = editing.create_material_expression(material,unreal.MaterialExpressionConstant3Vector,-250,0)
-        expression.set_editor_property('constant',unreal.LinearColor(
-            *(0.75*(channel/255)**2.2 for channel in color),1.0))
         assert editing.connect_material_property(expression,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-        editing.recompile_material(material)
-        assert assets.save_loaded_asset(material,False)
+    else:
+        expression = editing.get_material_property_input_node(material, unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    assert isinstance(expression, unreal.MaterialExpressionConstant3Vector), material.get_name()
+    expression.set_editor_property('constant',unreal.LinearColor(
+        *(0.75*(channel/255)**2.2 for channel in color),1.0))
+    editing.recompile_material(material)
+    assert assets.save_loaded_asset(material,False)
     bands.append(material)
 
 TILE_METERS = 1.0
