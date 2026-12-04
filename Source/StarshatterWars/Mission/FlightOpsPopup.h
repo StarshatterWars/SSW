@@ -118,6 +118,35 @@ private:
         }
         return false;
     }
+    int32 RecallCarrierFighters(bool bTransmit) const
+    {
+        Ship* Home = Carrier();
+        const Hangar* HangarBay = Home ? Home->GetHangar() : nullptr;
+        if (!HangarBay || !CanIssueOrders())
+            return 0;
+
+        TArray<Ship*> Recipients;
+        for (int32 Squadron = 0; Squadron < HangarBay->NumSquadrons(); ++Squadron)
+        {
+            for (int32 Index = 0; Index < HangarBay->SquadronSize(Squadron); ++Index)
+            {
+                const HangarSlot* Slot = HangarBay->GetSlot(Squadron, Index);
+                if (!CanCommandSlot(*HangarBay, Slot, 2))
+                    continue;
+                if (!bTransmit)
+                    return 1;
+                Recipients.AddUnique(HangarBay->GetShip(Slot));
+            }
+        }
+
+        for (Ship* Craft : Recipients)
+        {
+            auto* Order = new RadioMessage(Craft, Home, RadioMessageAction::DOCK_WITH);
+            Order->AddTarget(Home);
+            RadioTraffic::Transmit(Order);
+        }
+        return Recipients.Num();
+    }
     bool CanPrepare(bool Package)const {
         if(!CanIssueOrders())return false;
         auto* H=Bay();if(!H || SelectedSquad<0 || SelectedSquad>=H->NumSquadrons() || SelectedSlots.IsEmpty())return false;
@@ -185,9 +214,22 @@ private:
                 +SScrollBox::Slot()[SAssignNew(Rows,SVerticalBox)]];
         TSharedPtr<SHorizontalBox> Actions;
         Root->AddSlot().AutoHeight().Padding(0,12)[SAssignNew(Actions,SHorizontalBox)];
-        const TCHAR* Names[]={TEXT("LAUNCH"),TEXT("STAND DOWN"),TEXT("RECALL")};
+        const TCHAR* Names[]={TEXT("LAUNCH"),TEXT("STAND DOWN"),TEXT("RECALL SELECTED")};
         for(int32 I=0;I<3;++I)Actions->AddSlot().FillWidth(1).Padding(4)
             [SNew(SButton).ButtonStyle(&ControlStyle()).IsEnabled_Lambda([this,I](){return Allowed(I);}).OnClicked_Lambda([this,I](){return Execute(I);})[Label(Names[I],true)]];
+        Actions->AddSlot().FillWidth(1).Padding(4)
+        [
+            SNew(SButton).ButtonStyle(&ControlStyle())
+            .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Recall active fighters from every squadron aboard this carrier.")))
+            .IsEnabled_Lambda([this]() { return RecallCarrierFighters(false) > 0; })
+            .OnClicked_Lambda([this]()
+            {
+                const int32 Count = RecallCarrierFighters(true);
+                StatusMessage = FString::Printf(TEXT("Carrier recall transmitted to %d active fighters."), Count);
+                return FReply::Handled();
+            })
+            [Label(TEXT("RECALL ALL"), true)]
+        ];
         Root->AddSlot().AutoHeight().Padding(0,8)[Label(TEXT("MISSION PLANNING"))];
         TSharedPtr<SHorizontalBox> Missions;
         Root->AddSlot().AutoHeight()[SAssignNew(Missions,SHorizontalBox)];
