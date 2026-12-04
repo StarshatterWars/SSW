@@ -95,6 +95,7 @@ void UEconomyServiceSubsystem::Poll()
         else if(!Self->Cached.bCheckpointReady)Next.Error.Reset();
         Self->HeartbeatFailures=0;Self->NextHeartbeatAt=0;
         Self->Cached=MoveTemp(Next);Self->OnStatusChanged.Broadcast();Self->SynchronizeNpc();Self->RecoverPendingTrades();Self->RecoverIndustry();
+        Self->RecoverFleetRepairDebits();
         if (auto* Traffic=Self->GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>())
             Traffic->ReconcileServiceRepairHaul();
     });

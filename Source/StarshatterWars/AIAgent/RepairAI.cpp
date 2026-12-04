@@ -109,6 +109,18 @@ bool FFleetRepairPolicy::LoadJson(const FString& Json,FText& Error)
 bool RepairAI::NeedsRepair(const FPlayerHangarShip& Hull){return Damage(Hull)>.001;}
 FName RepairAI::Depot(const FCampaignFleetState& Fleet,int32 Faction,FName System)
 {return FName(*(TEXT("Fleet Repair/")+Fleet.FleetId.ToString(EGuidFormats::Digits)+TEXT("/")+FString::FromInt(Faction)+TEXT("/")+System.ToString()));}
+bool RepairAI::ConfirmServiceSupply(FFleetRepairOrder& Order,const FString& World,bool bDebited)
+{
+ if(World.IsEmpty() || Order.PendingSupplyWorld!=World || Order.bResourcesConsumed)return false;
+ Order.PendingSupplyWorld.Reset();
+ Order.bResourcesConsumed=bDebited;
+ if(!bDebited)
+ {
+  Order.State=EFleetRepairState::Cancelled;
+  Order.Reason=TEXT("SERVICE SUPPLY DEBIT CANCELLED");
+ }
+ return true;
+}
 TMap<FName,TMap<FName,double>> RepairAI::SupplyTargets(const FEconomyState& Economy,const FCampaignFleetState& Fleet,const FFleetRepairContext& Context)
 {
  TMap<FName,TMap<FName,double>> Targets;
@@ -143,7 +155,7 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
  for(FName System:Systems)
  {
   const FName Supply=Depot(Fleet,Context.AlliedFaction,System);
-  if(Economy.Inventories.Contains(Supply))continue;
+  if(Context.bServiceSupplies || Economy.Inventories.Contains(Supply))continue;
   auto* Store=FEconomyLedger::CreateInventory(Economy,Supply,FEconomyRuntime::IndustryOwner(),System,1000000);
   if(!Store)continue;
   // A single authored campaign loadout. Other depots must be supplied by real
@@ -174,7 +186,8 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
   {Job.State=EFleetRepairState::Cancelled;Job.Reason=TEXT("NEW DAMAGE REQUIRES REASSESSMENT");Hull->bRepairing=false;Result.bChanged=true;continue;}
   Active.Add(Hull->HullId);
   const auto* ActiveDepot=Economy.Inventories.Find(Job.Depot);
-  const bool DepotOffline=!ActiveDepot || !ActiveDepot->bOperational || ActiveDepot->Owner!=FEconomyRuntime::IndustryOwner();
+  const bool DepotOffline=(!ActiveDepot || !ActiveDepot->bOperational || ActiveDepot->Owner!=FEconomyRuntime::IndustryOwner()) &&
+      (!Context.bServiceSupplies || Job.bResourcesConsumed);
   const bool Blocked=Context.Deployed.Contains(Hull->HullId) || FName(*Hull->System)!=Job.System || DepotOffline ||
       (Job.bReplacement && FindYard(Economy,Context,Job.System).IsNone());
   if(Blocked)
@@ -243,6 +256,11 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
    {if(Job.State!=EFleetRepairState::Supplies || Job.Reason!=TEXT("FLEET SUPPLY DEPOT OFFLINE")){Job.State=EFleetRepairState::Supplies;Job.Reason=TEXT("FLEET SUPPLY DEPOT OFFLINE");Result.bChanged=true;}continue;}
    if(!Job.bResourcesConsumed)
    {
+    if(Context.bServiceSupplies && !Job.PendingSupplyWorld.IsEmpty())
+    {
+     ++Running;
+     continue;
+    }
     FString Missing;
     for(const auto& Material:Job.Materials)
     {
@@ -250,12 +268,23 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
      if(Shortfall<=UE_SMALL_NUMBER)continue;
      Missing+=FString::Printf(TEXT("%s%s %.0f"),Missing.IsEmpty()?TEXT(""):TEXT(", "),*Material.Key.ToString(),Shortfall);
      // The freight dispatcher uses desired stock to reserve and route real supplies.
-     double& Target=DepotStore->DesiredStock.FindOrAdd(Material.Key);
-     const double RequiredStock=FEconomyLedger::Quantity(Economy,Job.Depot,Material.Key)+Shortfall;
-     if(Target<RequiredStock){Target=RequiredStock;Result.bChanged=true;}
+     if(!Context.bServiceSupplies)
+     {
+      double& Target=DepotStore->DesiredStock.FindOrAdd(Material.Key);
+      const double RequiredStock=FEconomyLedger::Quantity(Economy,Job.Depot,Material.Key)+Shortfall;
+      if(Target<RequiredStock){Target=RequiredStock;Result.bChanged=true;}
+     }
     }
     if(!Missing.IsEmpty())
     {const FString Why=TEXT("AWAITING SUPPLIES: ")+Missing;if(Job.State!=EFleetRepairState::Supplies || Job.Reason!=Why){Job.State=EFleetRepairState::Supplies;Job.Reason=Why;Result.bChanged=true;}continue;}
+    if(Context.bServiceSupplies)
+    {
+     if(Context.ServiceWorld.IsEmpty())continue;
+     Job.PendingSupplyWorld=Context.ServiceWorld;
+     Job.State=EFleetRepairState::Supplies;
+     Job.Reason=TEXT("AWAITING ECONOMY SERVICE SUPPLY CONFIRMATION");
+     ++Running;Result.bChanged=true;continue;
+    }
     // All requirements were preflighted. Candidate state is committed atomically by the host.
     const FEconomyInventory BeforeDebit=*DepotStore;bool Debited=true;
     for(const auto& Material:Job.Materials)

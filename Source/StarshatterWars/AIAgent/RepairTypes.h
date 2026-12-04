@@ -21,6 +21,7 @@ struct FFleetRepairOrder
  UPROPERTY(SaveGame) FName Shipyard;
  UPROPERTY(SaveGame) bool bReplacement=false;
  UPROPERTY(SaveGame) bool bResourcesConsumed=false;
+ UPROPERTY(SaveGame) FString PendingSupplyWorld;
  UPROPERTY(SaveGame) EFleetRepairState State=EFleetRepairState::Queued;
  UPROPERTY(SaveGame) FString Reason;
  UPROPERTY(SaveGame) double CreatedAt=0;

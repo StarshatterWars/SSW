@@ -294,6 +294,47 @@ bool FRepairSupplyRouteTest::RunTest(const FString&)
  TestEqual(TEXT("Repair consumes delivered parts"),FEconomyLedger::Quantity(F.Economy,Home,Parts),0.);
  return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFleetRepairServiceDebitTest,"Starshatter.Domains.Repair.ServiceDebitRecovery",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FFleetRepairServiceDebitTest::RunTest(const FString&)
+{
+ FRepairFixture F;
+ F.Context.bServiceSupplies=true;
+ F.Context.ServiceWorld=TEXT("fleet-repair-test-world");
+ auto InitialFleet=F.Fleet;
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ const FGuid Id=F.Job().Id;
+ const FName Depot=F.Job().Depot;
+ TestFalse(TEXT("Service planning does not fabricate a depot or opening stock"),F.Economy.Inventories.Contains(Depot));
+ TestEqual(TEXT("Repair waits for stock from the service"),F.Job().State,EFleetRepairState::Supplies);
+ FEconomyLedger::CreateInventory(F.Economy,Depot,FEconomyRuntime::IndustryOwner(),F.Job().System,1000);
+ const auto Materials=F.Job().Materials;
+ for(const auto& Pair:Materials)FEconomyLedger::Deposit(F.Economy,Depot,Pair.Key,Pair.Value,1);
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestEqual(TEXT("Delivered stock creates a pending debit for the same order"),F.Job().PendingSupplyWorld,F.Context.ServiceWorld);
+ TestFalse(TEXT("Delivered stock alone cannot start work"),F.Job().bResourcesConsumed);
+ for(const auto& Pair:Materials)
+  TestEqual(TEXT("Client never consumes projected stock"),FEconomyLedger::Quantity(F.Economy,Depot,Pair.Key),Pair.Value);
+
+ TStrongObjectPtr<UPlayerSaveGame> Save(NewObject<UPlayerSaveGame>());
+ Save->PlayerInfo.Economy=F.Economy;
+ TArray<uint8> Bytes;
+ if(!TestTrue(TEXT("Pending debit is serialized before requesting it"),UGameplayStatics::SaveGameToMemory(Save.Get(),Bytes)))return false;
+ TStrongObjectPtr<UPlayerSaveGame> Reload(Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromMemory(Bytes)));
+ if(!TestNotNull(TEXT("Pending debit survives restart"),Reload.Get()))return false;
+ auto& Economy=Reload->PlayerInfo.Economy;
+ auto& Work=Economy.FleetRepairOrders.FindChecked(Id);
+ TestFalse(TEXT("A reply from another service world cannot authorize work"),RepairAI::ConfirmServiceSupply(Work,TEXT("another-world"),true));
+ TestTrue(TEXT("Recovered debit authorizes the existing repair"),RepairAI::ConfirmServiceSupply(Work,F.Context.ServiceWorld,true));
+ TestFalse(TEXT("A duplicate debit reply cannot authorize work again"),RepairAI::ConfirmServiceSupply(Work,F.Context.ServiceWorld,true));
+ for(const auto& Pair:Materials)FEconomyLedger::Withdraw(Economy,FEconomyRuntime::IndustryOwner(),Depot,Pair.Key,Pair.Value);
+ RepairAI::Advance(InitialFleet,Economy,F.Context,F.Policy);
+ TestEqual(TEXT("Confirmed repair starts even after paid parts disappear from the projection"),Work.State,EFleetRepairState::Running);
+ F.Context.Now+=10000;
+ RepairAI::Advance(InitialFleet,Economy,F.Context,F.Policy);
+ TestEqual(TEXT("Paid work restores hull readiness after reload"),InitialFleet.Hulls.FindChecked(F.Id).Condition.HullCondition,1.f);
+ TestEqual(TEXT("The same paid order completes"),Work.State,EFleetRepairState::Completed);
+ return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFleetRepairWorkerTest,"Starshatter.Domains.Repair.WorkerIsolationRollbackAndStaleFleet",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FFleetRepairWorkerTest::RunTest(const FString&)
 {

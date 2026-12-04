@@ -939,28 +939,35 @@ void UGalaxyTrafficSubsystem::EconomyWorkerCompleted()
         auto Request=MoveTemp(ActiveCommand.GetValue());
         ActiveCommand.Reset();
         FText Reason;
-        FFleetRepairStep Step;
-        bool bPublished=false;
+        auto Step=Result->Repair->Step;
+        bool bSaved=false;
         if (!bShuttingDown && Request.Repair && Request.LiveFleet && Request.Validate && Request.Validate(Reason) &&
             Result->Revision==EconomyMutationRevision && Result->Profile==EconomyProfileToken())
         {
             const auto& Context=Request.Repair->Context;
-            const auto* Fleet=Request.LiveFleet();
+            auto* Fleet=Request.LiveFleet();
             auto* Service=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
-            if (Fleet && Service &&
-                FCampaignFleetState::StaticStruct()->CompareScriptStruct(Fleet,&Result->Repair->Source,0))
+            if (Fleet && Service && SSWEconomyOwnership::MatchesNpc(Result->State,Players->GetEconomy()))
             {
-                bPublished=Service->PublishRepairDemand(Fleet->FleetId,Context.AlliedFaction,
-                    RepairAI::SupplyTargets(Result->State,*Fleet,Context));
-                Step.NextAt=Context.Now+30;
+                TGuardValue<bool> Applying(bApplyingWorkerResult,true);
+                bSaved=FNativeEconomyWorker::CommitRepair(MoveTemp(*Result),Players->GetEconomy(),*Fleet,
+                    EconomyMutationRevision,EconomyProfileToken(),[Players](){return Players->SaveActivePlayerProgress();},Reason);
+                if (bSaved)
+                {
+                    const bool bPublished=Service->PublishRepairDemand(Fleet->FleetId,Context.AlliedFaction,
+                        RepairAI::SupplyTargets(Players->GetEconomy(),*Fleet,Context));
+                    Service->RecoverFleetRepairDebits();
+                    const double RefreshAt=Context.Now+(bPublished?30:2);
+                    Step.NextAt=Step.NextAt>0?FMath::Min(Step.NextAt,RefreshAt):RefreshAt;
+                }
             }
         }
         if (Reason.IsEmpty())
-            Reason=bPublished?INVTEXT("Fleet repair freight demand synchronized."):INVTEXT("Waiting for fleet repair demand confirmation.");
-        RequestQueue.Finish(Request.Receipt,bPublished,Reason);
+            Reason=bSaved?INVTEXT("Fleet repair orders saved."):INVTEXT("Fleet repair changed and will be reassessed.");
+        RequestQueue.Finish(Request.Receipt,bSaved,Reason);
         OnTransactionQueueChanged.Broadcast();
         if (Request.RepairCompleted)
-            Request.RepairCompleted(bPublished,Step,Reason);
+            Request.RepairCompleted(bSaved,bSaved?Step:FFleetRepairStep{},Reason);
         PumpEconomyRequests();
         return;
     }
@@ -1150,10 +1157,8 @@ void UGalaxyTrafficSubsystem::PumpEconomyRequests()
             Input.Repair=MakeUnique<FNativeFleetRepairCommand>(*Pending->Repair);
             if (SSWEconomyAuthority::RequiresService())
             {
-                auto& Supply=Input.Repair->Policy;
-                Supply.InitialParts=0;
-                Supply.InitialAlloy=0;
-                Supply.InitialKits=0;
+                Input.Repair->Context.bServiceSupplies=true;
+                Input.Repair->Context.ServiceWorld=Players->GetEconomy().NpcAuthorityWorldId;
             }
         }
         else if(Pending->Market)Input.Market=MakeUnique<FNativeMarketCommand>(*Pending->Market);

@@ -141,6 +141,8 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             repair_count = 2
             seed["inventories"][source_id] = dict(seed["inventories"][market],
                 stock={repair_item: repair_count}, reservedPickup={}, reservedOutput=0)
+            seed["inventories"][depot] = dict(seed["inventories"][market],
+                stock={"structural alloy": 1, "repair kit": 1}, reservedPickup={}, reservedOutput=0)
             activate = {"action": "bootstrap_npc", "format": "SSW-NPC-1", "sourceId": "isolated-test-world", "handoffId": "durable-handoff", "snapshot": seed}
             bad = dict(activate, snapshot=dict(seed, wallets={"Pilot/Forbidden": 5000}))
             try:
@@ -158,7 +160,15 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             send_without_reply(port, pending_key, demand)
             accepted_demand = wait_for_receipt(port, pending_key, demand["id"])
             check(accepted_demand["inventories"][depot]["desired"][repair_item] == repair_count,
-                  "A new shortage creates a depot and its stock target")
+                  "A new shortage sets the depot stock target")
+            repair = "b" * 32
+            debit = {"action": "debit_fleet_repair", "id": "fleet-repair-debit/" + repair,
+                     "worldId": activated["worldId"], "actor": demand["actor"], "repair": repair,
+                     "depot": depot, "materials": {repair_item: repair_count, "structural alloy": 1, "repair kit": 1}}
+            check(request(port, "/v1/commands", pending_key, debit)["state"] == "Blocked",
+                  "A missing material blocks the full debit and leaves the request retryable")
+            check(request(port, "/v1/snapshot", pending_key)["inventories"][depot]["stock"]["repair kit"] == 1,
+                  "Blocked debit consumes no other repair materials")
             check(request(port, "/v1/commands", pending_key, demand) == accepted_demand["receipts"][demand["id"]],
                   "Retrying a disconnected demand update recovers the same receipt")
             pickup = None
@@ -224,6 +234,27 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             check(final["inventories"][depot]["stock"][repair_item] == repair_count and
                   final["inventories"][repair_hold]["stock"].get(repair_item, 0) == 0,
                   "Delivery retries preserve depot stock and an empty freight hold")
+            send_without_reply(port, recovered_key, debit)
+            debited = wait_for_receipt(port, recovered_key, debit["id"])
+            check(debited["receipts"][debit["id"]]["state"] == "Debited" and
+                  all(count == 0 for count in debited["inventories"][depot]["stock"].values()),
+                  "Delivered parts and the other materials fund one repair atomically")
+            request(port, "/shutdown", recovered_key, {})
+            check(process.wait(timeout=20) == 0, "Repair debit survives a service restart")
+            process = subprocess.Popen(standby_command, stdout=log, stderr=subprocess.STDOUT)
+            ready(process, port)
+            recovered_key = (root / "standby" / "authority.key").read_text()
+            check(request(port, "/v1/commands", recovered_key, debit) == debited["receipts"][debit["id"]],
+                  "Retry after a lost debit reply and restart returns the committed receipt")
+            cancelled_repair = "c" * 32
+            cancellation = {key: value for key, value in debit.items() if key != "materials"}
+            cancellation.update(action="cancel_fleet_repair_debit", repair=cancelled_repair,
+                                id="fleet-repair-cancel/" + cancelled_repair)
+            check(request(port, "/v1/commands", recovered_key, cancellation)["state"] == "Cancelled",
+                  "Cancellation fences a repair before any supply debit")
+            check(request(port, "/v1/commands", recovered_key,
+                          dict(debit, id="fleet-repair-debit/" + cancelled_repair, repair=cancelled_repair))["state"] == "Cancelled",
+                  "A delayed debit cannot consume parts for a cancelled repair")
             replacement = dict(activate, handoffId="other")
             try:
                 request(port, "/v1/commands", recovered_key, replacement)

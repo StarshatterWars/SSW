@@ -27,6 +27,8 @@ struct FFleetRepairContext
  double Now=0;
  int32 AlliedFaction=1;
  FName SupplySystem;
+ bool bServiceSupplies=false;
+ FString ServiceWorld;
  TSet<FGuid> Deployed;
  TSet<FName> AuthorizedShipyards;
  TMap<FName,FRepairHullSpec> Designs;
@@ -48,4 +50,5 @@ public:
  static FString Describe(const FCampaignFleetState&,const FEconomyState&,FGuid Hull,double Now);
  static bool NeedsRepair(const FPlayerHangarShip&);
  static TMap<FName,TMap<FName,double>> SupplyTargets(const FEconomyState&,const FCampaignFleetState&,const FFleetRepairContext&);
+ static bool ConfirmServiceSupply(FFleetRepairOrder&,const FString& World,bool bDebited);
 };

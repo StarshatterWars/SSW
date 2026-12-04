@@ -4,6 +4,7 @@
 #include "EconomyOwnership.h"
 #include "EconomyRuntime.h"
 #include "GalaxyTrafficSubsystem.h"
+#include "FleetRepairSubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "CargoCatalogSubsystem.h"
 #include "SimDataEvents.h"
@@ -104,6 +105,78 @@ bool UEconomyServiceSubsystem::PublishRepairDemand(FGuid Fleet,int32 Faction,con
     },Why))
         bRepairDemandPending=false;
     return false;
+}
+void UEconomyServiceSubsystem::RecoverFleetRepairDebits()
+{
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    if (bRepairDebitPending || !IsReady() || !Players || !Players->HasLoaded() ||
+        Players->GetEconomy().NpcAuthorityWorldId!=Cached.WorldId || ProjectionProfile!=SnapshotProfileKey(Players))
+        return;
+
+    TArray<FGuid> Pending;
+    const auto& Orders=Players->GetEconomy().FleetRepairOrders;
+    for (const auto& Pair : Orders)
+        if (!Pair.Value.bResourcesConsumed && Pair.Value.PendingSupplyWorld==Cached.WorldId)
+            Pending.Add(Pair.Key);
+    if (Pending.IsEmpty())
+        return;
+    Pending.Sort([](const FGuid& A,const FGuid& B){return A.ToString()<B.ToString();});
+    RepairDebitCursor%=Pending.Num();
+    const FGuid Id=Pending[RepairDebitCursor++];
+    const auto& Order=Orders.FindChecked(Id);
+    const bool bCancel=Order.State==EFleetRepairState::Cancelled;
+    const FString Profile=ProjectionProfile;
+    const FString World=Cached.WorldId;
+    const FString Repair=Id.ToString(EGuidFormats::Digits);
+    const FString Receipt=(bCancel?TEXT("fleet-repair-cancel/"):TEXT("fleet-repair-debit/"))+Repair;
+    auto Body=MakeShared<FJsonObject>();
+    Body->SetStringField(TEXT("action"),bCancel?TEXT("cancel_fleet_repair_debit"):TEXT("debit_fleet_repair"));
+    Body->SetStringField(TEXT("id"),Receipt);
+    Body->SetStringField(TEXT("worldId"),World);
+    Body->SetStringField(TEXT("actor"),TEXT("Pilot/")+FMD5::HashAnsiString(*Profile));
+    Body->SetStringField(TEXT("repair"),Repair);
+    Body->SetStringField(TEXT("depot"),Order.Depot.ToString());
+    if (!bCancel)
+    {
+        auto Materials=MakeShared<FJsonObject>();
+        for (const auto& Pair : Order.Materials)
+            Materials->SetNumberField(Pair.Key.ToString(),Pair.Value);
+        Body->SetObjectField(TEXT("materials"),Materials);
+    }
+    bRepairDebitPending=true;
+    FString Why;
+    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
+    if (!Command(Body,[Weak,Id,Receipt,Profile,World](bool bOk,TSharedPtr<FJsonObject> Reply,const FString&)
+    {
+        auto* Self=Weak.Get();
+        if (!Self)
+            return;
+        Self->bRepairDebitPending=false;
+        FString State,ReplyWorld,ReplyReceipt;
+        auto* Pilot=Self->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        if (!bOk || !Reply || !Reply->TryGetStringField(TEXT("state"),State) ||
+            (State!=TEXT("Debited") && State!=TEXT("Cancelled")) ||
+            !Reply->TryGetStringField(TEXT("worldId"),ReplyWorld) || ReplyWorld!=World ||
+            !Reply->TryGetStringField(TEXT("id"),ReplyReceipt) || ReplyReceipt!=Receipt ||
+            !Pilot || !Pilot->HasLoaded() || SnapshotProfileKey(Pilot)!=Profile ||
+            Pilot->GetEconomy().NpcAuthorityWorldId!=World)
+            return;
+        auto* Work=Pilot->GetEconomy().FleetRepairOrders.Find(Id);
+        if (!Work)
+            return;
+        const auto Before=*Work;
+        if (!RepairAI::ConfirmServiceSupply(*Work,World,State==TEXT("Debited")))
+            return;
+        if (!Pilot->SaveActivePlayerProgress())
+        {
+            *Work=Before;
+            return;
+        }
+        FSimDataEvents::Publish(Pilot->GetEconomy());
+        if (auto* FleetRepair=Self->GetGameInstance()->GetSubsystem<UFleetRepairSubsystem>())
+            FleetRepair->Request();
+    },Why))
+        bRepairDebitPending=false;
 }
 namespace
 {

@@ -156,7 +156,7 @@ double World::next_deadline() const {
             next=std::min(next,job["due"].get<double>());
     for(const auto& trip:state_["journeys"]){
         const auto& phase=trip["status"].get_ref<const std::string&>();
-        if(phase=="Pickup"||phase=="Transit"||phase=="Stranded")
+        if(!trip.contains("playerHauler")&&(phase=="Pickup"||phase=="Transit"||phase=="Stranded"))
             next=std::min(next,trip["due"].get<double>());
     }
     return next;
@@ -574,6 +574,54 @@ json World::execute(const json& command){
             }
             if(changed)state_["nextDispatch"]=std::min(state_.at("nextDispatch").get<double>(),state_.at("clock").get<double>()+1);
             reply["state"]="Accepted";
+        }else if(action=="debit_fleet_repair"||action=="cancel_fleet_repair_debit"){
+            const bool cancel=action=="cancel_fleet_repair_debit";
+            const auto actor=command.at("actor").get<std::string>();
+            const auto repair=command.at("repair").get<std::string>();
+            const auto depot=command.at("depot").get<std::string>();
+            const auto debitId="fleet-repair-debit/"+repair;
+            const auto cancelId="fleet-repair-cancel/"+repair;
+            require(state_.value("npcAuthorityActive",false)&&actor.starts_with("Pilot/")&&actor.size()<=128&&
+                repair.size()==32&&std::all_of(repair.begin(),repair.end(),[](unsigned char c){return std::isxdigit(c)!=0;})&&
+                depot.starts_with("Fleet Repair/")&&receipt==(cancel?cancelId:debitId),"Invalid fleet repair debit identity");
+            const auto verifyBound=[&](const std::string& id){
+                const auto& prior=state_.at("commandRequests").at(id);
+                require(prior.at("actor")==actor&&prior.at("depot")==depot,"Repair debit belongs to another pilot or depot");
+            };
+            if(cancel&&state_.at("receipts").contains(debitId)){
+                verifyBound(debitId);
+                reply["state"]=state_.at("receipts").at(debitId).at("state");
+            }else if(!cancel&&state_.at("receipts").contains(cancelId)){
+                verifyBound(cancelId);
+                reply["state"]="Cancelled";
+            }else if(cancel){
+                reply["state"]="Cancelled";
+            }else{
+                const auto& materials=command.at("materials");
+                require(materials.is_object()&&materials.size()==3,"Fleet repair requires its three material quantities");
+                const auto spareParts=catalog_.item("military spare parts"),alloy=catalog_.item("structural alloy"),kits=catalog_.item("repair kit");
+                std::map<std::string,double> required;
+                for(const auto& [name,amount]:materials.items()){
+                    const auto item=catalog_.item(name);
+                    const double count=positive(amount,"Repair debit quantity");
+                    require((item==spareParts||item==alloy||item==kits)&&count<=1000000&&required.emplace(item,count).second,
+                        "Invalid or repeated fleet repair material");
+                }
+                const auto entry=state_.at("inventories").find(depot);
+                if(entry==state_.at("inventories").end()||!entry->at("active").get<bool>()||
+                    entry->value("repairDemandOwner",std::string())!=actor||
+                    std::any_of(required.begin(),required.end(),[&](const auto& material){return available(depot,material.first)+epsilon<material.second;})){
+                    reply["state"]="Blocked";
+                    return reply;
+                }
+                for(const auto& [item,count]:required){
+                    require(take(depot,item,count),"Fleet repair stock changed during debit");
+                    auto& desired=(*entry)["desired"];
+                    if(desired.contains(item))desired[item]=std::max(0.0,desired.at(item).get<double>()-count);
+                }
+                reply["state"]="Debited";
+            }
+            reply["repair"]=repair;
         }else if(action=="claim_repair_haul"||action=="deliver_repair_haul"){
             const auto actor=command.at("actor").get<std::string>();
             const auto shipment=command.at("journey").get<std::string>();
