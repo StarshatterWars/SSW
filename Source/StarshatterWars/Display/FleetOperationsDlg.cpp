@@ -49,12 +49,33 @@ TArray<Ship*> CommandedGroup(Ship& Carrier)
     return Ships;
 }
 
-Ship* TargetedConvoy(Ship& Commander)
+Ship* TargetedConvoy(Ship& Commander, UGameInstance* Instance)
 {
     SimObject* Target = Commander.GetTarget();
     auto* Freighter = Target && Target->GetType() == ESimObject::SHIP ? static_cast<Ship*>(Target) : nullptr;
-    return Freighter && Freighter != &Commander && Freighter->GetClassification() == CLASSIFICATION::FREIGHTER
-        && Freighter->GetIFF() == Commander.GetIFF() && Freighter->GetRegion() == Commander.GetRegion()
+    if (!Freighter || Freighter == &Commander || Freighter->GetClassification() != CLASSIFICATION::FREIGHTER ||
+        Freighter->GetRegion() != Commander.GetRegion())
+        return nullptr;
+    if (Freighter->GetIFF() == Commander.GetIFF())
+        return Freighter;
+    if (Freighter->GetIFF() != 0 || !Freighter->GetHullId().IsValid())
+        return nullptr;
+
+    Campaign* Story = Campaign::GetCampaign();
+    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (!Story || !Players || !Players->HasLoaded())
+        return nullptr;
+
+    const auto& Info = Players->GetPlayerInfo();
+    const auto* Trip = Info.Traffic.Journeys.FindByPredicate([Freighter](const auto& Journey)
+    {
+        return Journey.HullId == Freighter->GetHullId() && !Journey.IsFinished() && !Journey.bReturning;
+    });
+    if (!Trip)
+        return nullptr;
+
+    const auto* Depot = Info.Economy.Inventories.Find(Trip->DestinationInventory);
+    return Depot && Trip->DestinationInventory == RepairAI::Depot(Story->GetPersistentFleet(), Commander.GetIFF(), Depot->System)
         ? Freighter : nullptr;
 }
 
@@ -120,7 +141,7 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
     Orders->AddSlot().AutoWidth().Padding(3)
     [
         SNew(SButton).Text(INVTEXT("Escort targeted freighter"))
-        .IsEnabled_Lambda([this]() { return CanIssueOrders() && TargetedConvoy(*FleetPlayer()); })
+        .IsEnabled_Lambda([this]() { return CanIssueOrders() && TargetedConvoy(*FleetPlayer(), GetGameInstance()); })
         .OnClicked_UObject(this, &UFleetOperationsDlg::IssueOrder, RadioMessageAction::ESCORT, true)
     ];
     AddOrder(*Orders, INVTEXT("Hold fire"), RadioMessageAction::WEP_HOLD);
@@ -210,7 +231,7 @@ FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortCo
         return FReply::Handled();
 
     Ship* Player = FleetPlayer();
-    Ship* EscortTarget = bEscortConvoy ? TargetedConvoy(*Player) : Player;
+    Ship* EscortTarget = bEscortConvoy ? TargetedConvoy(*Player, GetGameInstance()) : Player;
     if (!EscortTarget)
         return FReply::Handled();
     int32 Count = 0;
