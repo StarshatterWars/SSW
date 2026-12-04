@@ -17,6 +17,8 @@ protected:
 
 private:
     bool CanIssueOrders() const;
+    bool CanAcceptRepairEscort() const;
+    FReply AcceptRepairEscort();
     FReply IssueOrder(RadioMessageAction Action, bool bEscortConvoy);
     FReply PrioritizeRepair(FGuid HullId);
     FReply DeployGroup();
@@ -32,4 +34,5 @@ private:
     FString DestinationRegion;
     FText TransitStatus;
     FText RepairStatus;
+    FText EscortStatus;
 };

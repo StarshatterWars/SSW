@@ -7,6 +7,8 @@
 #include "Sim.h"
 #include "Mission.h"
 #include "Ship.h"
+#include "Engine/GameInstance.h"
+#include "StarshatterPlayerSubsystem.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -306,6 +308,29 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
         }));
 
     return SNew(SChangeDrivenPanel).OnChanged_Lambda([Refresh](){Refresh();})[SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
+        [
+            SNew(STextBlock).AutoWrapText(true)
+            .Visibility_Lambda([this]()
+            {
+                auto* Instance = GetGameInstance();
+                const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+                return Players && Players->HasLoaded() && Players->GetPlayerInfo().RepairEscort.JourneyId.IsValid()
+                    ? EVisibility::Visible : EVisibility::Collapsed;
+            })
+            .Text_Lambda([this]()
+            {
+                auto* Instance = GetGameInstance();
+                const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+                if (!Players || !Players->HasLoaded())
+                    return FText::GetEmpty();
+                const auto& Escort = Players->GetPlayerInfo().RepairEscort;
+                const FText Status = Escort.IsActive() ? INVTEXT("Escort underway") :
+                    Escort.Outcome == EGalaxyTrafficPhase::Completed ? INVTEXT("Supplies delivered") : INVTEXT("Delivery failed");
+                return FText::Format(INVTEXT("Repair convoy escort  |  {0}\n{1} carrying {2} to {3}"),
+                    Status, FText::FromString(Escort.Freighter), FText::FromName(Escort.Item), FText::FromName(Escort.Depot));
+            })
+        ]
         + SVerticalBox::Slot().AutoHeight().Padding(12, 10)
         [Tabs]
         + SVerticalBox::Slot().AutoHeight().Padding(12, 0, 12, 8)

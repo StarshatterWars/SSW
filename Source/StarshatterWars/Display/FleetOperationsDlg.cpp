@@ -49,6 +49,24 @@ TArray<Ship*> CommandedGroup(Ship& Carrier)
     return Ships;
 }
 
+const FGalaxyTrafficJourney* RepairFreight(const Ship& Commander, const Ship& Freighter, UGameInstance* Instance)
+{
+    Campaign* Story = Campaign::GetCampaign();
+    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (!Story || !Players || !Players->HasLoaded() || !Freighter.GetHullId().IsValid())
+        return nullptr;
+
+    const auto& Info = Players->GetPlayerInfo();
+    return Info.Traffic.Journeys.FindByPredicate([&](const auto& Journey)
+    {
+        if (Journey.HullId != Freighter.GetHullId() || !Journey.IsCargo() || Journey.IsFinished() || Journey.bReturning)
+            return false;
+        const auto* Depot = Info.Economy.Inventories.Find(Journey.DestinationInventory);
+        return Depot && Journey.DestinationInventory ==
+            RepairAI::Depot(Story->GetPersistentFleet(), Commander.GetIFF(), Depot->System);
+    });
+}
+
 Ship* TargetedConvoy(Ship& Commander, UGameInstance* Instance)
 {
     SimObject* Target = Commander.GetTarget();
@@ -58,25 +76,7 @@ Ship* TargetedConvoy(Ship& Commander, UGameInstance* Instance)
         return nullptr;
     if (Freighter->GetIFF() == Commander.GetIFF())
         return Freighter;
-    if (Freighter->GetIFF() != 0 || !Freighter->GetHullId().IsValid())
-        return nullptr;
-
-    Campaign* Story = Campaign::GetCampaign();
-    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
-    if (!Story || !Players || !Players->HasLoaded())
-        return nullptr;
-
-    const auto& Info = Players->GetPlayerInfo();
-    const auto* Trip = Info.Traffic.Journeys.FindByPredicate([Freighter](const auto& Journey)
-    {
-        return Journey.HullId == Freighter->GetHullId() && !Journey.IsFinished() && !Journey.bReturning;
-    });
-    if (!Trip)
-        return nullptr;
-
-    const auto* Depot = Info.Economy.Inventories.Find(Trip->DestinationInventory);
-    return Depot && Trip->DestinationInventory == RepairAI::Depot(Story->GetPersistentFleet(), Commander.GetIFF(), Depot->System)
-        ? Freighter : nullptr;
+    return Freighter->GetIFF() == 0 && RepairFreight(Commander, *Freighter, Instance) ? Freighter : nullptr;
 }
 
 bool ReflectsOrder(const Ship& Member, RadioMessageAction Action, const Ship* Target)
@@ -138,6 +138,12 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
     };
     AddOrder(*Orders, INVTEXT("Rally at flagship"), RadioMessageAction::MOVE_PATROL);
     AddOrder(*Orders, INVTEXT("Escort flagship"), RadioMessageAction::ESCORT);
+    Orders->AddSlot().AutoWidth().Padding(3)
+    [
+        SNew(SButton).Text(INVTEXT("Accept repair convoy escort"))
+        .IsEnabled_UObject(this, &UFleetOperationsDlg::CanAcceptRepairEscort)
+        .OnClicked_UObject(this, &UFleetOperationsDlg::AcceptRepairEscort)
+    ];
     Orders->AddSlot().AutoWidth().Padding(3)
     [
         SNew(SButton).Text(INVTEXT("Escort targeted freighter"))
@@ -258,6 +264,45 @@ FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortCo
     return FReply::Handled();
 }
 
+bool UFleetOperationsDlg::CanAcceptRepairEscort() const
+{
+    if (!CanIssueOrders())
+        return false;
+    UGameInstance* Instance = GetGameInstance();
+    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (!Players || !Players->HasLoaded() || Players->GetPlayerInfo().RepairEscort.IsActive())
+        return false;
+    Ship& Commander = *FleetPlayer();
+    const Ship* Target = TargetedConvoy(Commander, Instance);
+    return Target && RepairFreight(Commander, *Target, Instance);
+}
+
+FReply UFleetOperationsDlg::AcceptRepairEscort()
+{
+    if (!CanAcceptRepairEscort())
+        return FReply::Handled();
+    UGameInstance* Instance = GetGameInstance();
+    Ship& Commander = *FleetPlayer();
+    const Ship* Target = TargetedConvoy(Commander, Instance);
+    const auto* Journey = RepairFreight(Commander, *Target, Instance);
+    auto* Players = Instance->GetSubsystem<UStarshatterPlayerSubsystem>();
+    auto& Assignment = Players->GetMutablePlayerInfo().RepairEscort;
+    const auto Previous = Assignment;
+    Assignment.JourneyId = Journey->Id;
+    Assignment.Freighter = UTF8_TO_TCHAR(Target->GetName());
+    Assignment.Depot = Journey->DestinationInventory;
+    Assignment.Item = Journey->Item;
+    Assignment.Outcome = EGalaxyTrafficPhase::Waiting;
+    if (!Players->SaveActivePlayerProgress())
+    {
+        Assignment = Previous;
+        EscortStatus = INVTEXT("Could not save the escort assignment.");
+        return FReply::Handled();
+    }
+    EscortStatus = INVTEXT("Repair escort accepted. Track the shipment in Contracts.");
+    return IssueOrder(RadioMessageAction::ESCORT, true);
+}
+
 FReply UFleetOperationsDlg::DeployGroup()
 {
     if (CanIssueOrders() && !DestinationSystem.IsEmpty() && !DestinationRegion.IsEmpty())
@@ -298,8 +343,11 @@ FReply UFleetOperationsDlg::PrioritizeRepair(FGuid HullId)
 
 FText UFleetOperationsDlg::DescribeOrderHistory() const
 {
-    return OrderHistory.IsEmpty() ? INVTEXT("No orders sent from this screen.")
-        : FText::FromString(FString::Join(OrderHistory, TEXT("\n")));
+    if (EscortStatus.IsEmpty() && OrderHistory.IsEmpty())
+        return INVTEXT("No orders sent from this screen.");
+    return FText::FromString(EscortStatus.ToString() +
+        (EscortStatus.IsEmpty() || OrderHistory.IsEmpty() ? FString() : TEXT("\n")) +
+        FString::Join(OrderHistory, TEXT("\n")));
 }
 
 FText UFleetOperationsDlg::DescribeTransit() const

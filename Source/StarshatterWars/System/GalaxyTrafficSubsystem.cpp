@@ -464,6 +464,8 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
             if(auto* Craft=Simulation->FindShip(TCHAR_TO_UTF8(*LiveShips.FindRef(Job.Id))))Craft->ApplyCargoInventoryToManifest();
         Changed|=PreviousPhase!=Job.Phase || PreviousLeg!=Job.RouteIndex || PreviousHold!=Job.Hold;
     }
+    for (const auto& Job : Traffic.Journeys)
+        Changed |= Players->GetMutablePlayerInfo().RepairEscort.Observe(Job);
     Traffic.Journeys.RemoveAll([](const auto& Job){return Job.IsFinished() && Job.Age>120;});
     if(ScheduleElapsed>=ScheduleSeconds && Traffic.Journeys.Num()<MaxJourneys)
     {
@@ -932,6 +934,16 @@ void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incomin
     TSet<FGuid> Alive;for(const auto& J:Incoming.Journeys)if(!J.IsFinished())Alive.Add(J.Id);
     if(Simulation){TArray<FGuid> Old;LiveShips.GetKeys(Old);for(FGuid Id:Old)if(!Alive.Contains(Id))Despawn(*Simulation,Id);}
     Current=MoveTemp(Incoming);
+    auto& Escort=Players->GetMutablePlayerInfo().RepairEscort;
+    const auto PreviousEscort=Escort;
+    bool bEscortChanged=false;
+    for (const auto& Journey : Current.Journeys)
+        bEscortChanged |= Escort.Observe(Journey,true);
+    if (bEscortChanged && !Players->SaveActivePlayerProgress())
+    {
+        Escort=PreviousEscort;
+        UE_LOG(LogTemp, Warning, TEXT("[GalaxyTraffic] Could not save the repair escort outcome."));
+    }
     if(Simulation)for(auto& J:Current.Journeys)if(!J.IsFinished())
     {
         Realize(*Simulation,J,Players->GetEconomy());

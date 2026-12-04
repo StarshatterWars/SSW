@@ -52,6 +52,35 @@ struct FGalaxyTrafficJourney
     bool IsFinished()const{return Phase==EGalaxyTrafficPhase::Completed || Phase==EGalaxyTrafficPhase::Lost;}
 };
 USTRUCT()
+struct FRepairEscortAssignment
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame) FGuid JourneyId;
+    UPROPERTY(SaveGame) FString Freighter;
+    UPROPERTY(SaveGame) FName Depot;
+    UPROPERTY(SaveGame) FName Item;
+    UPROPERTY(SaveGame) EGalaxyTrafficPhase Outcome=EGalaxyTrafficPhase::Waiting;
+
+    bool IsActive() const
+    {
+        return JourneyId.IsValid() && Outcome==EGalaxyTrafficPhase::Waiting;
+    }
+
+    bool Observe(const FGalaxyTrafficJourney& Journey, bool bServiceProjection=false)
+    {
+        if (!IsActive() || Journey.Id!=JourneyId)
+            return false;
+        if (Journey.bReturning || Journey.DestinationInventory!=Depot || Journey.Phase==EGalaxyTrafficPhase::Lost)
+            Outcome=EGalaxyTrafficPhase::Lost;
+        else if (Journey.Phase==EGalaxyTrafficPhase::Completed)
+            Outcome=bServiceProjection && !Journey.bTradeSettled
+                ? EGalaxyTrafficPhase::Lost : EGalaxyTrafficPhase::Completed;
+        else
+            return false;
+        return true;
+    }
+};
+USTRUCT()
 struct FGalaxyTrafficState
 {
     GENERATED_BODY()
