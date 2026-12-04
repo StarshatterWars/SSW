@@ -23,6 +23,7 @@
 #include "StarshatterPlayerSubsystem.h"
 #include "TaskforceDlg.h"
 #include "TimerSubsystem.h"
+#include "WeaponGroup.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -118,7 +119,7 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
 
     auto Tabs = SNew(SHorizontalBox);
     auto Views = SNew(SWidgetSwitcher);
-    const FText Titles[] = {INVTEXT("Task Forces"), INVTEXT("Orders"), INVTEXT("Transit & Formation"), INVTEXT("Fleet Readiness")};
+    const FText Titles[] = {INVTEXT("Task Forces"), INVTEXT("Orders"), INVTEXT("Transit & Formation"), INVTEXT("Fleet Readiness"), INVTEXT("Watchlist")};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Titles); ++Index)
         Tabs->AddSlot().AutoWidth().Padding(3)
             [SNew(SButton).Text(Titles[Index]).OnClicked_Lambda([Views, Index]()
@@ -133,7 +134,7 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
         [
             SNew(SButton).Text(Label)
             .IsEnabled_UObject(this, &UFleetOperationsDlg::CanIssueOrders)
-            .OnClicked_UObject(this, &UFleetOperationsDlg::IssueOrder, Action, false)
+            .OnClicked_UObject(this, &UFleetOperationsDlg::IssueOrder, Action, false, false)
         ];
     };
     AddOrder(*Orders, INVTEXT("Rally at flagship"), RadioMessageAction::MOVE_PATROL);
@@ -148,15 +149,29 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
     [
         SNew(SButton).Text(INVTEXT("Escort targeted freighter"))
         .IsEnabled_Lambda([this]() { return CanIssueOrders() && TargetedConvoy(*FleetPlayer(), GetGameInstance()); })
-        .OnClicked_UObject(this, &UFleetOperationsDlg::IssueOrder, RadioMessageAction::ESCORT, true)
+        .OnClicked_UObject(this, &UFleetOperationsDlg::IssueOrder, RadioMessageAction::ESCORT, true, false)
     ];
     AddOrder(*Orders, INVTEXT("Hold fire"), RadioMessageAction::WEP_HOLD);
     AddOrder(*Orders, INVTEXT("Resume assignments"), RadioMessageAction::RESUME_MISSION);
+    auto CapitalPresets = SNew(SHorizontalBox);
+    CapitalPresets->AddSlot().AutoWidth().Padding(3)
+    [
+        SNew(SButton).Text(INVTEXT("Capital ships: screen targeted convoy"))
+        .IsEnabled_Lambda([this]() { return CanIssueOrders() && TargetedConvoy(*FleetPlayer(), GetGameInstance()); })
+        .OnClicked_UObject(this, &UFleetOperationsDlg::IssueOrder, RadioMessageAction::ESCORT, true, true)
+    ];
+    CapitalPresets->AddSlot().AutoWidth().Padding(3)
+    [
+        SNew(SButton).Text(INVTEXT("Capital ships: cover flagship withdrawal"))
+        .IsEnabled_UObject(this, &UFleetOperationsDlg::CanIssueOrders)
+        .OnClicked_UObject(this, &UFleetOperationsDlg::IssueOrder, RadioMessageAction::COVER_ME, false, true)
+    ];
     Views->AddSlot()
     [
         SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(8)[SNew(STextBlock).Text(INVTEXT("Orders apply to the flagship's authorized ships in the current sector."))]
         + SVerticalBox::Slot().AutoHeight().Padding(5)[Orders]
+        + SVerticalBox::Slot().AutoHeight().Padding(5)[CapitalPresets]
         + SVerticalBox::Slot().FillHeight(1)
         [
             SNew(SScrollBox) + SScrollBox::Slot().Padding(8)
@@ -226,12 +241,29 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
         + SScrollBox::Slot().Padding(8)[Repairs]
     ];
 
+    auto Broadcasts = SNew(SHorizontalBox);
+    Broadcasts->AddSlot().AutoWidth().Padding(3)
+        [SNew(SButton).Text(INVTEXT("Toggle pin for targeted ship")).OnClicked_UObject(this, &UFleetOperationsDlg::ToggleWatchedShip)];
+    AddOrder(*Broadcasts, INVTEXT("Rally"), RadioMessageAction::MOVE_PATROL);
+    AddOrder(*Broadcasts, INVTEXT("Request cover"), RadioMessageAction::COVER_ME);
+    AddOrder(*Broadcasts, INVTEXT("Attack priority target"), RadioMessageAction::ATTACK);
+    Views->AddSlot()
+    [
+        SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(5)[Broadcasts]
+        + SVerticalBox::Slot().FillHeight(1)
+        [
+            SNew(SScrollBox) + SScrollBox::Slot().Padding(8)
+            [SNew(STextBlock).Text_UObject(this, &UFleetOperationsDlg::DescribeWatchlist)]
+        ]
+    ];
+
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(5)[Tabs]
         + SVerticalBox::Slot().FillHeight(1)[Views];
 }
 
-FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortConvoy)
+FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortConvoy, bool bCapitalOnly)
 {
     if (!CanIssueOrders())
         return FReply::Handled();
@@ -240,15 +272,30 @@ FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortCo
     Ship* EscortTarget = bEscortConvoy ? TargetedConvoy(*Player, GetGameInstance()) : Player;
     if (!EscortTarget)
         return FReply::Handled();
+    Ship* AttackTarget = nullptr;
+    if (Action == RadioMessageAction::ATTACK)
+    {
+        SimObject* Selected = Player->GetTarget();
+        AttackTarget = Selected && Selected->GetType() == ESimObject::SHIP ? static_cast<Ship*>(Selected) : nullptr;
+        if (!AttackTarget || AttackTarget->GetIFF() == Player->GetIFF() || AttackTarget->GetIFF() <= 0 ||
+            AttackTarget->GetRegion() != Player->GetRegion() || AttackTarget->IsDead() || AttackTarget->IsDying())
+        {
+            OrderHistory.Insert(TEXT("Select a hostile ship in the current sector."), 0);
+            if (OrderHistory.Num() > 32) OrderHistory.Pop();
+            return FReply::Handled();
+        }
+    }
     int32 Count = 0;
     int32 Acknowledged = 0;
     for (Ship* Member : CommandedGroup(*Player))
     {
-        if (Member == Player || (bEscortConvoy && Member == EscortTarget))
+        if (Member == Player || (bEscortConvoy && Member == EscortTarget) || (bCapitalOnly && !Member->IsStarship()))
             continue;
         auto* Message = new RadioMessage(Member, Player, Action);
         if (Action == RadioMessageAction::ESCORT)
             Message->AddTarget(EscortTarget);
+        if (AttackTarget)
+            Message->AddTarget(AttackTarget);
         if (Action == RadioMessageAction::MOVE_PATROL)
             Message->SetLocation(Player->GetLocation());
         RadioTraffic::Transmit(Message);
@@ -339,6 +386,48 @@ FReply UFleetOperationsDlg::PrioritizeRepair(FGuid HullId)
         Repairs->Request();
     RepairStatus = bPrevious ? INVTEXT("Repair priority cleared.") : INVTEXT("Repair priority set.");
     return FReply::Handled();
+}
+
+FReply UFleetOperationsDlg::ToggleWatchedShip()
+{
+    Ship* Player = FleetPlayer();
+    if (!Player) return FReply::Handled();
+    SimObject* Selected = Player->GetTarget();
+    for (Ship* ShipInGroup : CommandedGroup(*Player))
+    {
+        if (ShipInGroup != Selected || !ShipInGroup->GetHullId().IsValid()) continue;
+        const FGuid Hull = ShipInGroup->GetHullId();
+        if (!WatchedHulls.Remove(Hull)) WatchedHulls.Add(Hull);
+        break;
+    }
+    return FReply::Handled();
+}
+
+FText UFleetOperationsDlg::DescribeWatchlist() const
+{
+    Ship* Player = FleetPlayer();
+    if (!Player) return INVTEXT("No fleet in the current sector.");
+    auto Ships = CommandedGroup(*Player);
+    Ships.StableSort([this](const Ship& A, const Ship& B)
+    {
+        return WatchedHulls.Contains(A.GetHullId()) && !WatchedHulls.Contains(B.GetHullId());
+    });
+
+    TArray<FString> Rows;
+    for (Ship* Member : Ships)
+    {
+        int64 Ammo = 0;
+        for (ListIter<WeaponGroup> Group = Member->GetWeapons(); ++Group;)
+            Ammo += FMath::Max(Group->Ammo(), 0);
+        const Instruction* Order = Member->GetRadioOrders();
+        const FString OrderName = Order && Order->GetRadioAction() != RadioMessageAction::NONE
+            ? UTF8_TO_TCHAR(RadioMessage::ActionName(Order->GetRadioAction())) : TEXT("Mission assignment");
+        Rows.Add(FString::Printf(TEXT("%s%hs  |  Hull %d%%  |  Fuel %d%%  |  Ammo %lld  |  %s"),
+            WatchedHulls.Contains(Member->GetHullId()) ? TEXT("[Pinned] ") : TEXT(""),
+            Member->GetName(), FMath::Clamp(Member->GetHullStrength(), 0, 100),
+            Member->GetFuelLevel(), Ammo, *OrderName));
+    }
+    return FText::FromString(FString::Join(Rows, TEXT("\n")));
 }
 
 FText UFleetOperationsDlg::DescribeOrderHistory() const

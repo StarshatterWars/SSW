@@ -19,12 +19,16 @@ private:
     bool CanIssueOrders() const;
     bool CanAcceptRepairEscort() const;
     FReply AcceptRepairEscort();
-    FReply IssueOrder(RadioMessageAction Action, bool bEscortConvoy);
+    FReply IssueOrder(RadioMessageAction Action, bool bEscortConvoy, bool bCapitalOnly = false);
     FReply PrioritizeRepair(FGuid HullId);
     FReply DeployGroup();
     FText DescribeTransit() const;
     FText DescribeReadiness() const;
     FText DescribeOrderHistory() const;
+    FText DescribeWatchlist() const;
+    FReply ToggleWatchedShip();
+
+    TSet<FGuid> WatchedHulls;
 
     UPROPERTY(Transient)
     TObjectPtr<UTaskforceDlg> TaskforcePanel;

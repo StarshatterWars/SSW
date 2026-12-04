@@ -34,6 +34,7 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
     if (!HullEntry) return SNew(STextBlock).Text(INVTEXT("Select a hull in Hangar."));
     const auto Selected = MakeShared<int32>(INDEX_NONE);
     const auto Grade = MakeShared<int32>(3);
+    const auto PlannedGrades = MakeShared<TMap<int32, int32>>();
     const auto Feedback = MakeShared<FText>();
     const auto Slots = SNew(SVerticalBox);
     const auto Weak = TWeakObjectPtr<UShipInsuranceSubsystem>(Service);
@@ -94,6 +95,61 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
             [PreviewSlate.IsValid() ? PreviewSlate.ToSharedRef() : SNullWidget::NullWidget]
         ]
         + SVerticalBox::Slot().AutoHeight().Padding(8)[Grades]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 6, 0)
+            [
+                SNew(SButton).Text(INVTEXT("Plan selected grade"))
+                .OnClicked_Lambda([Weak, Id = Hull, Selected, Grade, PlannedGrades]()
+                {
+                    const auto* Entry = Weak.IsValid() ? Weak->FindShip(Id) : nullptr;
+                    if (Entry && Entry->Components.IsValidIndex(*Selected))
+                    {
+                        if (Entry->Components[*Selected].Level == *Grade) PlannedGrades->Remove(*Selected);
+                        else PlannedGrades->Add(*Selected, *Grade);
+                    }
+                    return FReply::Handled();
+                })
+            ]
+            + SHorizontalBox::Slot().AutoWidth()
+            [
+                SNew(SButton).Text(INVTEXT("Clear fit plan"))
+                .OnClicked_Lambda([PlannedGrades]() { PlannedGrades->Reset(); return FReply::Handled(); })
+            ]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(12))
+            .Text_Lambda([Weak, Id = Hull, PlannedGrades, Instance = TWeakObjectPtr<UGameInstance>(Instance)]()
+            {
+                const auto* Entry = Weak.IsValid() ? Weak->FindShip(Id) : nullptr;
+                auto* Store = Instance.IsValid() ? Instance->GetSubsystem<UShipStoreSubsystem>() : nullptr;
+                if (!Entry || !Store || PlannedGrades->IsEmpty()) return FText::GetEmpty();
+                TMap<FName, int32> Required;
+                for (const auto& Planned : *PlannedGrades)
+                {
+                    if (!Entry->Components.IsValidIndex(Planned.Key)) continue;
+                    const auto& Slot = Entry->Components[Planned.Key];
+                    if (Slot.Level != Planned.Value)
+                        ++Required.FindOrAdd(ShipStoreAI::ComponentId(Slot.SystemDesign, Slot.Component, Planned.Value));
+                }
+                if (Required.IsEmpty()) return INVTEXT("All planned grades are installed.");
+                TArray<FName> Items;
+                Required.GetKeys(Items);
+                Items.Sort(FNameLexicalLess());
+                TArray<FString> Lines;
+                Lines.Add(TEXT("FIT PLAN  /  SHIP STORE PICKUP LIST"));
+                for (FName Item : Items)
+                {
+                    const int32 Quantity = Required.FindChecked(Item);
+                    const int32 AtDock = FMath::Clamp(Store->Stored(Item), 0, Quantity);
+                    Lines.Add(FString::Printf(TEXT("%s  |  %d required  |  %d at dock  |  %d to procure"),
+                        *Item.ToString(), Quantity, AtDock, Quantity - AtDock));
+                }
+                return FText::FromString(FString::Join(Lines, TEXT("\n")));
+            })
+        ]
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [
             SNew(STextBlock).Font(MissionUIStyle::GetRowFont(13)).AutoWrapText(true)

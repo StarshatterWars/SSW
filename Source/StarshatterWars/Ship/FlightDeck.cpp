@@ -124,6 +124,14 @@ int InboundSlot::operator < (const InboundSlot& that) const
 		dthat = (that.ship->GetLocation() - DeckLoc).Size();
 	}
 
+	// Prioritize emergencies only once they are within the clearance envelope.
+	const bool bThisEmergency = ship && deck && dthis < 35e3 &&
+		(ship->GetFuelLevel() <= 20 || ship->GetHullStrength() <= 40);
+	const bool bOtherEmergency = that.ship && deck && dthat < 35e3 &&
+		(that.ship->GetFuelLevel() <= 20 || that.ship->GetHullStrength() <= 40);
+	if (bThisEmergency != bOtherEmergency)
+		return bThisEmergency;
+
 	// Tie-breaker: stable ordering without 32-bit pointer truncation
 	if (FMath::IsNearlyEqual(dthis, dthat))
 	{
@@ -137,25 +145,9 @@ int InboundSlot::operator < (const InboundSlot& that) const
 
 int InboundSlot::operator <= (const InboundSlot& that) const
 {
-	double dthis = 0;
-	double dthat = 0;
-
-	if (ship == that.ship)
-		return true;
-
-	if (cleared && !that.cleared)
-		return true;
-
-	if (!cleared && that.cleared)
-		return false;
-
-	if (ship && deck && that.ship) {
-		dthis = (ship->GetLocation() - deck->GetMountLocation()).Size();
-		dthat = (that.ship->GetLocation() - deck->GetMountLocation()).Size();
-	}
-
-	return dthis <= dthat;
+	return !(that < *this);
 }
+
 
 int InboundSlot::operator == (const InboundSlot& that) const
 {
