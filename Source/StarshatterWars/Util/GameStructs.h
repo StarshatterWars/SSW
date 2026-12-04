@@ -1439,6 +1439,7 @@ struct FS_PlayerGameInfo : public FTableRowBase
     UPROPERTY(SaveGame) FGuildState Guilds;
     UPROPERTY(SaveGame) FGalaxyTrafficState Traffic;
     UPROPERTY(SaveGame) FRepairEscortAssignment RepairEscort;
+    UPROPERTY(SaveGame) FRepairHaulAssignment RepairHaul;
     UPROPERTY(BlueprintReadWrite, SaveGame) int64 InsuranceCredits = 0; // Legacy save migration only.
     UPROPERTY(SaveGame) FEconomyState Economy;
     UPROPERTY(SaveGame) FString AgentJournalJson;

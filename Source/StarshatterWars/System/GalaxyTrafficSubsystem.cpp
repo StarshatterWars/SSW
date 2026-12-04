@@ -28,6 +28,9 @@
 #include "StarSystem.h"
 #include "OrbitalRegion.h"
 #include "CombatGroupRegistry.h"
+#include "Campaign.h"
+#include "RepairAI.h"
+#include "StationServices.h"
 #include "Asteroid.h"
 #include "Instruction.h"
 #include "Weapon.h"
@@ -448,6 +451,18 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
     for(auto& Job:Traffic.Journeys)
     {
         if(Job.IsFinished()){Job.Age+=Step;continue;}
+        if(Pilot.RepairHaul.IsActive() && Pilot.RepairHaul.JourneyId==Job.Id)
+        {
+            const auto* Carrier=Simulation?Simulation->GetPlayerShip():nullptr;
+            if (!Economy.Inventories.Contains(Pilot.RepairHaul.PlayerHold) ||
+                (Carrier && Carrier->GetCargoInventoryKey()==Pilot.RepairHaul.PlayerHold &&
+                    (Carrier->IsDead() || Carrier->IsDying())))
+            {
+                TrafficAI::LoseRepairHaul(Job,Economy,Pilot.RepairHaul);
+                Changed=true;
+            }
+            continue;
+        }
         bool Realized=Simulation && LiveShips.Contains(Job.Id),Arrived=false;
         if(Realized)
         {
@@ -489,6 +504,73 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
         {bPersistenceBlocked=true;PersistenceRetry=0;LiveGoals.Reset();UE_LOG(LogTemp,Error,TEXT("[GalaxyTraffic] Checkpoint failed; traffic suspended pending atomic save retry."));}
         else CheckpointElapsed=0;
     }
+}
+
+FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
+{
+    if (!SSWEconomyAuthority::MayAdvanceLocally())
+        return INVTEXT("Repair hauling requires local economy authority.");
+    auto* Simulation=Sim::GetSim();
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    auto* Story=Campaign::GetCampaign();
+    if (!Simulation || !Simulation->HasSimulationAuthority() || Simulation->IsNetworked() ||
+        !Players || !Players->HasLoaded() || !Story || !FStationServices::IsDocked())
+        return INVTEXT("Dock at the shipment station to handle repair freight.");
+    if (IsTransactionPending() || bPersistenceBlocked)
+        return INVTEXT("Wait for the current economy transaction to finish.");
+
+    Ship* Craft=Simulation->GetPlayerShip();
+    const FName ShipHold=Craft->GetCargoInventoryKey();
+    const FName Sector=SectorKey(Craft->GetRegion());
+    auto& Info=Players->GetMutablePlayerInfo();
+    auto& Economy=Players->GetEconomy();
+    auto& Haul=Info.RepairHaul;
+    if (bDeliver && (!Haul.IsActive() || Haul.PlayerHold!=ShipHold))
+        return INVTEXT("Return in the ship that carries the repair freight.");
+    if (!bDeliver && Haul.IsActive())
+        return INVTEXT("Deliver your current repair shipment first.");
+
+    const auto DockMatches=[&](FName Id)
+    {
+        const auto* Endpoint=Endpoints.Find(Id);
+        return Endpoint && Endpoint->Sector==Sector && StationAt(*Simulation,*Endpoint)==Craft->GetCarrier();
+    };
+    auto* Journey=Info.Traffic.Journeys.FindByPredicate([&](const auto& Trip)
+    {
+        if (bDeliver)
+            return Trip.Id==Haul.JourneyId && DockMatches(Trip.Destination);
+        if (!DockMatches(Trip.Origin) || !Endpoints.Contains(Trip.Destination) ||
+            (Trip.Phase!=EGalaxyTrafficPhase::Waiting && Trip.Phase!=EGalaxyTrafficPhase::Loading) ||
+            (Info.RepairEscort.IsActive() && Info.RepairEscort.JourneyId==Trip.Id))
+            return false;
+        const auto* Depot=Economy.Inventories.Find(Trip.DestinationInventory);
+        return Depot && Trip.DestinationInventory==RepairAI::Depot(Story->GetPersistentFleet(),Craft->GetIFF(),Depot->System);
+    });
+    if (!Journey)
+        return bDeliver ? INVTEXT("Dock at the destination shown in Contracts.") :
+            INVTEXT("No eligible repair shipment is booked at this station.");
+
+    FEconomyState BeforeEconomy=Economy;
+    const auto BeforeJob=*Journey;
+    const auto BeforeHaul=Haul;
+    const bool bChanged=bDeliver ? TrafficAI::DeliverRepairHaul(*Journey,Economy,Haul) :
+        TrafficAI::ClaimRepairHaul(*Journey,Economy,Haul,ShipHold,Endpoints.FindChecked(Journey->Destination).Station);
+    if (!bChanged)
+        return bDeliver ? INVTEXT("Delivery could not be settled. Freight and payment are still reserved.") :
+            INVTEXT("Pickup failed. Check cargo capacity and shipment funding.");
+    if (!Players->SaveActivePlayerProgress())
+    {
+        Economy=MoveTemp(BeforeEconomy);
+        *Journey=BeforeJob;
+        Haul=BeforeHaul;
+        return INVTEXT("Could not save the shipment transaction. Try again.");
+    }
+
+    if (!bDeliver)
+        Despawn(*Simulation,Journey->Id);
+    FSimDataEvents::Publish(Economy);
+    return bDeliver ? FText::Format(INVTEXT("Repair supplies delivered. Paid {0} CR."),FText::AsNumber(Haul.Reward)) :
+        INVTEXT("Repair freight loaded. Deliver it at the station shown in Contracts.");
 }
 
 // Dedicated economy: no Sim, player save, actor or loaded mission is required.

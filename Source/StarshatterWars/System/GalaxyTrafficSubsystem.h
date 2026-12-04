@@ -27,6 +27,7 @@ public:
     bool QuiesceForExternal(FString&);
     void ApplyExternalTraffic(FGalaxyTrafficState&&);
     void ReportExternalTraffic(TFunctionRef<void(FGuid,bool,bool,EGalaxyTrafficPhase)>);
+    FText HandleRepairHaul(bool bDeliver);
     int32 GetFacilityCount()const{return Facilities.Num();}
     int32 GetBackgroundMineCount()const{return Mines.Num();}
     TConstArrayView<FNativeBackgroundMine> GetBackgroundMines() const { return Mines; }

@@ -9,6 +9,8 @@
 #include "Ship.h"
 #include "Engine/GameInstance.h"
 #include "StarshatterPlayerSubsystem.h"
+#include "GalaxyTrafficSubsystem.h"
+#include "EconomyAuthority.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -162,6 +164,15 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
     };
 
     auto Tabs = SNew(SHorizontalBox);
+    const auto RepairHaulFeedback=MakeShared<FText>();
+    const auto HandleRepairHaul=[this, RepairHaulFeedback](bool bDeliver)
+    {
+        auto* Instance=GetGameInstance();
+        auto* Traffic=Instance ? Instance->GetSubsystem<UGalaxyTrafficSubsystem>() : nullptr;
+        if (Traffic)
+            *RepairHaulFeedback=Traffic->HandleRepairHaul(bDeliver);
+        return FReply::Handled();
+    };
     const auto AddTab = [&Tabs, Tab, Refresh, SelectedId, Feedback](const FText& Label, ETab Value)
     {
         Tabs->AddSlot().AutoWidth().Padding(0, 0, 16, 0)
@@ -308,6 +319,37 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
         }));
 
     return SNew(SChangeDrivenPanel).OnChanged_Lambda([Refresh](){Refresh();})[SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
+        [
+            SNew(SVerticalBox)
+            .Visibility_Lambda([](){return SSWEconomyAuthority::RequiresService()?EVisibility::Collapsed:EVisibility::Visible;})
+            + SVerticalBox::Slot().AutoHeight()
+            [
+                SNew(STextBlock).AutoWrapText(true)
+                .Text_Lambda([this]()
+                {
+                    auto* Instance=GetGameInstance();
+                    const auto* Players=Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+                    if (!Players || !Players->HasLoaded())
+                        return FText::GetEmpty();
+                    const auto& Haul=Players->GetPlayerInfo().RepairHaul;
+                    if (!Haul.IsActive())
+                        return FText::Format(INVTEXT("Repair freight  |  {0} CR per delivery"),FText::AsNumber(TrafficAI::RepairHaulReward));
+                    return FText::Format(INVTEXT("Repair freight  |  {0} to {1}  |  {2} CR on delivery"),
+                        FText::FromName(Haul.Item),FText::FromName(Haul.DeliveryStation),FText::AsNumber(Haul.Reward));
+                })
+            ]
+            + SVerticalBox::Slot().AutoHeight()
+            [
+                SNew(SHorizontalBox)
+                + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
+                [SNew(SButton).Text(INVTEXT("Pick up booked repair freight")).OnClicked_Lambda([HandleRepairHaul](){return HandleRepairHaul(false);})]
+                + SHorizontalBox::Slot().AutoWidth()
+                [SNew(SButton).Text(INVTEXT("Deliver repair freight")).OnClicked_Lambda([HandleRepairHaul](){return HandleRepairHaul(true);})]
+            ]
+            + SVerticalBox::Slot().AutoHeight()
+            [SNew(STextBlock).AutoWrapText(true).Text_Lambda([RepairHaulFeedback](){return *RepairHaulFeedback;})]
+        ]
         + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
         [
             SNew(STextBlock).AutoWrapText(true)

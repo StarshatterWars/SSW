@@ -211,6 +211,35 @@ bool FRepairSupplyRouteTest::RunTest(const FString&)
  F.Economy=MoveTemp(Reload->PlayerInfo.Economy);Traffic=MoveTemp(Reload->PlayerInfo.Traffic);
  Journey=Traffic.Journeys.FindByPredicate([&](const auto& J){return J.DestinationInventory==Home;});
  if(!TestNotNull(TEXT("Booked delivery survives reload"),Journey))return false;
+ {
+  auto PlayerShipment=*Journey;
+  auto PlayerEconomy=F.Economy;
+  const FName Pilot=FEconomyLedger::Pilot(),PlayerHold=TEXT("Ship/RepairHaulTest");
+  FEconomyLedger::CreateInventory(PlayerEconomy,PlayerHold,Pilot,TEXT("Janus"),100);
+  FRepairHaulAssignment Haul;
+  if(!TestTrue(TEXT("Player takes over the booked repair shipment"),
+    TrafficAI::ClaimRepairHaul(PlayerShipment,PlayerEconomy,Haul,PlayerHold,To.Station)))return false;
+  TestEqual(TEXT("Pickup preserves the original booking"),Haul.JourneyId,Journey->Id);
+  TestEqual(TEXT("Pickup does not pay the pilot"),PlayerEconomy.Wallets.FindRef(Pilot),5000LL);
+  Save->PlayerInfo.Economy=PlayerEconomy;
+  Save->PlayerInfo.Traffic.Journeys={PlayerShipment};
+  Save->PlayerInfo.RepairHaul=Haul;
+  TArray<uint8> HaulBytes;
+  if(!TestTrue(TEXT("Loaded haul saves"),UGameplayStatics::SaveGameToMemory(Save.Get(),HaulBytes)))return false;
+  TStrongObjectPtr<UPlayerSaveGame> LoadedHaul(Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromMemory(HaulBytes)));
+  if(!TestNotNull(TEXT("Loaded haul reloads"),LoadedHaul.Get()))return false;
+  auto& Saved=LoadedHaul->PlayerInfo;
+  auto& SavedShipment=Saved.Traffic.Journeys[0];
+  Saved.Economy.Inventories.FindChecked(Home).bOperational=false;
+  TestFalse(TEXT("An offline depot cannot trigger payment"),TrafficAI::DeliverRepairHaul(SavedShipment,Saved.Economy,Saved.RepairHaul));
+  TestEqual(TEXT("Failed delivery preserves pilot balance"),Saved.Economy.Wallets.FindRef(Pilot),5000LL);
+  Saved.Economy.Inventories.FindChecked(Home).bOperational=true;
+  TestTrue(TEXT("One delivery pays the reward"),TrafficAI::DeliverRepairHaul(SavedShipment,Saved.Economy,Saved.RepairHaul));
+  TestEqual(TEXT("Depot gets the original shipment once"),FEconomyLedger::Quantity(Saved.Economy,Home,Parts),Required);
+  TestEqual(TEXT("Pilot receives exactly the promised reward"),Saved.Economy.Wallets.FindRef(Pilot),5000LL+TrafficAI::RepairHaulReward);
+  TestFalse(TEXT("Repeating delivery cannot pay again"),TrafficAI::DeliverRepairHaul(SavedShipment,Saved.Economy,Saved.RepairHaul));
+  TestFalse(TEXT("A stale pre-delivery assignment cannot replay the payout"),TrafficAI::DeliverRepairHaul(PlayerShipment,Saved.Economy,Haul));
+ }
  auto& ReloadedEscort=Reload->PlayerInfo.RepairEscort;
  TestTrue(TEXT("Escort is still active after reload"),ReloadedEscort.IsActive());
  auto Unrelated=*Journey;Unrelated.Id=FGuid::NewGuid();Unrelated.Phase=EGalaxyTrafficPhase::Completed;

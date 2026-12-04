@@ -11,13 +11,91 @@
 
 namespace
 {
+const FName RepairHaulBudget=TEXT("Fleet logistics budget");
 FName FreightEscrow(const FGalaxyTrafficJourney& Job){return FName(*(TEXT("NPC freight escrow/")+Job.Id.ToString(EGuidFormats::Digits)));}
+FName RepairHaulEscrow(FGuid Id){return FName(*(TEXT("Repair haul escrow/")+Id.ToString(EGuidFormats::Digits)));}
 bool RefundFreight(FGalaxyTrafficJourney& Job,FEconomyState& State)
 {
     if(Job.TradeCredits>0 && !Job.bTradeSettled)
         if(!FEconomyLedger::Pay(State,FreightEscrow(Job),Job.Buyer,Job.TradeCredits,FGuid::NewGuid(),TEXT("Undelivered NPC freight refund")))return false;
     Job.TradeCredits=0;return true;
 }
+}
+bool TrafficAI::ClaimRepairHaul(FGalaxyTrafficJourney& Job, FEconomyState& Economy,
+    FRepairHaulAssignment& Haul, FName PlayerHold, FName DeliveryStation)
+{
+    const auto* Hold=Economy.Inventories.Find(PlayerHold);
+    const double Mass=Job.Quantity*Job.UnitTonnes;
+    if (Haul.IsActive() || !Job.Id.IsValid() || !Job.IsCargo() || Job.bReturning ||
+        !Job.DestinationInventory.ToString().StartsWith(TEXT("Fleet Repair/")) ||
+        (Job.Phase!=EGalaxyTrafficPhase::Waiting && Job.Phase!=EGalaxyTrafficPhase::Loading) ||
+        !Job.Reservation.IsValid() || !FMath::IsFinite(Mass) || Mass<=0 || DeliveryStation.IsNone() ||
+        !Hold || !Hold->bOperational || Hold->Owner!=FEconomyLedger::Pilot() ||
+        FEconomyLedger::Used(*Hold)+Mass>Hold->CapacityTonnes)
+        return false;
+
+    FEconomyState Candidate=Economy;
+    auto Shipment=Job;
+    if (!Candidate.InitializedMarkets.Contains(RepairHaulBudget))
+    {
+        Candidate.InitializedMarkets.Add(RepairHaulBudget);
+        Candidate.Wallets.Add(RepairHaulBudget,50000);
+    }
+    if (!FEconomyLedger::Pay(Candidate,RepairHaulBudget,RepairHaulEscrow(Job.Id),RepairHaulReward,FGuid::NewGuid(),TEXT("Repair haul reward escrow")))
+        return false;
+    Shipment.Phase=EGalaxyTrafficPhase::Loading;
+    Shipment.Remaining=0;
+    Advance(Shipment,Candidate,1,false,true,1,1);
+    const auto* Custody=Candidate.Inventories.Find(Shipment.Hold);
+    if (Shipment.Phase!=EGalaxyTrafficPhase::Traveling || !Custody ||
+        !AbstractCargo(Shipment,Candidate,Custody->System))
+        return false;
+
+    Candidate.Inventories.FindChecked(PlayerHold).ReservedOutputTonnes+=Mass;
+    Economy=MoveTemp(Candidate);
+    Job=MoveTemp(Shipment);
+    Haul.JourneyId=Job.Id;
+    Haul.PlayerHold=PlayerHold;
+    Haul.Item=Job.Item;
+    Haul.DeliveryStation=DeliveryStation;
+    Haul.Reward=RepairHaulReward;
+    Haul.bDelivered=false;
+    Haul.bFailed=false;
+    return true;
+}
+void TrafficAI::LoseRepairHaul(FGalaxyTrafficJourney& Job, FEconomyState& Economy, FRepairHaulAssignment& Haul)
+{
+    if (!Haul.IsActive() || Haul.JourneyId!=Job.Id)
+        return;
+    Lose(Job,Economy);
+    if (auto* Hold=Economy.Inventories.Find(Haul.PlayerHold))
+        Hold->ReservedOutputTonnes=FMath::Max(0.0,Hold->ReservedOutputTonnes-Job.Quantity*Job.UnitTonnes);
+    FEconomyLedger::Pay(Economy,RepairHaulEscrow(Job.Id),RepairHaulBudget,Haul.Reward,FGuid::NewGuid(),
+        TEXT("Lost repair haul reward refund"));
+    Haul.bFailed=true;
+}
+
+bool TrafficAI::DeliverRepairHaul(FGalaxyTrafficJourney& Job, FEconomyState& Economy, FRepairHaulAssignment& Haul)
+{
+    if (!Haul.IsActive() || Haul.JourneyId!=Job.Id || Job.Phase!=EGalaxyTrafficPhase::Traveling ||
+        !Economy.Inventories.Contains(Haul.PlayerHold))
+        return false;
+
+    FEconomyState Candidate=Economy;
+    auto Shipment=Job;
+    Shipment.Phase=EGalaxyTrafficPhase::Unloading;
+    Shipment.Remaining=0;
+    if (!Advance(Shipment,Candidate,1,false,true,1,1) ||
+        !FEconomyLedger::Pay(Candidate,RepairHaulEscrow(Job.Id),FEconomyLedger::Pilot(),Haul.Reward,
+            Job.Id,TEXT("Repair haul delivery reward")))
+        return false;
+
+    auto& Hold=Candidate.Inventories.FindChecked(Haul.PlayerHold);
+    Hold.ReservedOutputTonnes=FMath::Max(0.0,Hold.ReservedOutputTonnes-Job.Quantity*Job.UnitTonnes);
+    Economy=MoveTemp(Candidate);
+    Job=MoveTemp(Shipment);
+    Haul.bDelivered=true;
+    return true;
 }
 bool TrafficAI::PatrolAllowed(bool FreeFlight,bool Training,bool Networked,bool Cinematic)
 {return FreeFlight && !Training && !Networked && !Cinematic;}

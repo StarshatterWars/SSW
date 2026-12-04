@@ -81,6 +81,20 @@ struct FRepairEscortAssignment
     }
 };
 USTRUCT()
+struct FRepairHaulAssignment
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame) FGuid JourneyId;
+    UPROPERTY(SaveGame) FName PlayerHold;
+    UPROPERTY(SaveGame) FName Item;
+    UPROPERTY(SaveGame) FName DeliveryStation;
+    UPROPERTY(SaveGame) int64 Reward=0;
+    UPROPERTY(SaveGame) bool bDelivered=false;
+    UPROPERTY(SaveGame) bool bFailed=false;
+
+    bool IsActive() const { return JourneyId.IsValid() && !bDelivered && !bFailed; }
+};
+USTRUCT()
 struct FGalaxyTrafficState
 {
     GENERATED_BODY()
