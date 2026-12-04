@@ -12,6 +12,9 @@
 #include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Interfaces/MovementBaseInterface.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
@@ -282,13 +285,24 @@ bool FOrionPilotLiftTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("The pilot lift has a moving platform"), Platform))
         return false;
 
+    UClass* MannyClass = LoadClass<ACharacter>(nullptr,
+        TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
+    if (!TestNotNull(TEXT("Manny Blueprint"), MannyClass))
+        return false;
     FActorSpawnParameters Spawn;
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     const FTransform Frame = Lift->GetActorTransform();
-    auto* Character = World->SpawnActor<ACharacter>(Frame.TransformPosition(FVector(260, 0, 1910)), FRotator::ZeroRotator, Spawn);
-    if (!TestNotNull(TEXT("Landing collision test character"), Character))
+    auto* Character = World->SpawnActor<ACharacter>(MannyClass, Frame.TransformPosition(FVector(260, 0, 1910)), FRotator::ZeroRotator, Spawn);
+    if (!TestNotNull(TEXT("Manny at the center-island lift"), Character))
         return false;
+    Character->GetCharacterMovement()->SetUpdatedComponent(Character->GetCapsuleComponent());
+    // The fixture positions Manny directly on the base and isolates based movement.
+    Character->SetActorEnableCollision(false);
     Character->SetActorLocation(Frame.TransformPosition(FVector(270, 0, 1910)));
+    FMovementBaseInterfaceData MovementBase(Platform);
+    Character->SetBase(&MovementBase);
+    TestFalse(TEXT("A based Manny cannot trigger an external island lift call"), Lift->CallFromLanding(*Character));
+    Character->SetBase(static_cast<FMovementBaseInterfaceData*>(nullptr));
     TestTrue(TEXT("Upper landing calls the lift"), Lift->CallFromLanding(*Character));
     for (int32 Step = 0; Step < 100; ++Step)
         Lift->Tick(.1f);
@@ -299,6 +313,27 @@ bool FOrionPilotLiftTest::RunTest(const FString&)
     for (int32 Step = 0; Step < 100; ++Step)
         Lift->Tick(.1f);
     TestTrue(TEXT("The platform returns to the flight deck"), FMath::IsNearlyZero(Platform->GetRelativeLocation().Z));
+
+    auto* Caller = World->SpawnActor<ACharacter>(FVector::ZeroVector, FRotator::ZeroRotator, Spawn);
+    if (!TestNotNull(TEXT("Second island landing caller"), Caller))
+        return false;
+    for (const double FloorHeight : {1800.0, 0.0})
+    {
+        Character->SetActorLocation(Frame.TransformPosition(FVector(0, 0, Platform->GetRelativeLocation().Z + 110)));
+        Character->SetBase(&MovementBase);
+        Caller->SetActorLocation(Frame.TransformPosition(FVector(260, 0, FloorHeight + 110)));
+        TestTrue(TEXT("The island lift responds to the destination landing"), Lift->CallFromLanding(*Caller));
+        for (int32 Step = 0; Step < 100; ++Step)
+        {
+            Lift->Tick(.1f);
+            Character->GetCharacterMovement()->UpdateBasedMovement(.1f);
+            Character->GetCharacterMovement()->SaveBaseLocation();
+        }
+        TestEqual(TEXT("Island lift docks at the requested height"), Platform->GetRelativeLocation().Z, static_cast<double>(FloorHeight), .01);
+        TestEqual(TEXT("Manny maintains his height above the island lift platform"),
+            Frame.InverseTransformPosition(Character->GetActorLocation()).Z - Platform->GetRelativeLocation().Z, 110.0, 2.0);
+        Character->SetBase(static_cast<FMovementBaseInterfaceData*>(nullptr));
+    }
     return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionBridgeLiftStopsTest, "Starshatter.Presentation.Orion.BridgeLiftStops",
@@ -342,11 +377,18 @@ bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
         || !TestEqual(TEXT("Decks 10 through 2 have landings"), Lift->Stops.Num(), 9))
         return false;
 
+    UClass* MannyClass = LoadClass<ACharacter>(nullptr,
+        TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
+    if (!TestNotNull(TEXT("Manny Blueprint"), MannyClass))
+        return false;
     FActorSpawnParameters Spawn;
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    auto* Character = World->SpawnActor<ACharacter>(FVector::ZeroVector, FRotator::ZeroRotator, Spawn);
-    if (!TestNotNull(TEXT("Landing caller"), Character))
+    auto* Character = World->SpawnActor<ACharacter>(MannyClass, FVector::ZeroVector, FRotator::ZeroRotator, Spawn);
+    if (!TestNotNull(TEXT("Manny at the bridge lift"), Character))
         return false;
+    Character->GetCharacterMovement()->SetUpdatedComponent(Character->GetCapsuleComponent());
+    // The fixture positions Manny directly on the base and isolates based movement.
+    Character->SetActorEnableCollision(false);
     const FTransform Frame = Lift->GetActorTransform();
     for (const int32 Direction : {1, -1})
     {
@@ -362,6 +404,26 @@ bool FOrionBridgeLiftStopsTest::RunTest(const FString&)
             TestTrue(FString::Printf(TEXT("Lift docks vertically at deck %d"), Stop.Deck),
                      PlatformLocation.Equals(FVector(0, 0, Stop.Height), .01));
         }
+    }
+    for (const int32 Index : {1, 0})
+    {
+        const FOrionLiftStop& Destination = Lift->Stops[Index];
+        Character->SetActorLocation(Frame.TransformPosition(
+            FVector(0, 0, Platform->GetRelativeLocation().Z + 110)));
+        TestFalse(TEXT("Bridge panel rejects a Manny outside the moving base"), Lift->SelectDeck(Character, Destination.Deck));
+        FMovementBaseInterfaceData MovementBase(Platform);
+        Character->SetBase(&MovementBase);
+        TestTrue(TEXT("Manny on the bridge lift platform can select a deck"), Lift->SelectDeck(Character, Destination.Deck));
+        for (int32 Step = 0; Step < 120; ++Step)
+        {
+            Lift->Tick(.1f);
+            Character->GetCharacterMovement()->UpdateBasedMovement(.1f);
+            Character->GetCharacterMovement()->SaveBaseLocation();
+        }
+        TestEqual(TEXT("Bridge lift docks at the requested height"), Platform->GetRelativeLocation().Z, static_cast<double>(Destination.Height), .01);
+        TestEqual(TEXT("Manny maintains his height above the bridge lift platform"),
+            Frame.InverseTransformPosition(Character->GetActorLocation()).Z - Platform->GetRelativeLocation().Z, 110.0, 2.0);
+        Character->SetBase(static_cast<FMovementBaseInterfaceData*>(nullptr));
     }
     for (AOrionLiftActor* AccommodationLift : AccommodationLifts)
     {

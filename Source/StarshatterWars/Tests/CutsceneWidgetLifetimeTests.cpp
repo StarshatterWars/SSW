@@ -24,7 +24,7 @@ bool FCutsceneWidgetLifetimeTest::RunTest(const FString&)
         Panel->UUserWidget::Initialize();
         TSharedPtr<SWidget> Slate=Panel->TakeWidget();
         TArray<UObject*> Owned;
-        GetObjectsWithOuter(Panel->WidgetTree,Owned,false);
+        GetObjectsWithOuter(Panel->WidgetTree,Owned,EGetObjectsFlags::None);
         TArray<TWeakObjectPtr<UImage>> Images;
         for(UObject* Object:Owned) if(auto* Image=Cast<UImage>(Object)) Images.Add(Image);
         TestEqual(TEXT("Movie picture and all four transport icons exist"),Images.Num(),5);

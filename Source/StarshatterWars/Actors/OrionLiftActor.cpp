@@ -211,7 +211,7 @@ void AOrionLiftActor::InstallDeckPanel()
 
 bool AOrionLiftActor::IsCabPassenger(const ACharacter* Character) const
 {
-    const UPrimitiveComponent* Base = Character ? Character->GetMovementBase() : nullptr;
+    const UPrimitiveComponent* Base = Character ? Cast<UPrimitiveComponent>(Character->GetMovementBaseObject()) : nullptr;
     if (!Base)
         return false;
     if (Base == Platform)

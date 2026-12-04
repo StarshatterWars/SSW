@@ -1165,7 +1165,7 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
     AddSection(INVTEXT("Decorations"));
     const auto* Data = Instance ? Instance->GetSubsystem<UStarshatterGameDataSubsystem>() : nullptr;
     const uint32 Medals = static_cast<uint32>(Pilot.MedalsMask);
-    AddStat(INVTEXT("Awards earned"), FText::AsNumber(FMath::CountBits(static_cast<uint64>(Medals))));
+    AddStat(INVTEXT("Awards earned"), FText::AsNumber(FMath::CountBits64(static_cast<uint64>(Medals))));
     if (Data)
         for (uint32 Bit = 0; Bit < 32; ++Bit)
         {

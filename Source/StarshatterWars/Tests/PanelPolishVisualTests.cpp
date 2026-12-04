@@ -46,7 +46,7 @@ public:
             World->SetGameInstance(NewObject<UGameInstance>());
             Panel.Reset(NewObject<URecordedCutsceneDlg>(World.Get()));Panel->UUserWidget::Initialize();Widget=Panel->TakeWidget();
             if(!Panel->LoadMovie(URecordedCutsceneDlg::MoviePath(1,TEXT("Intro")))){Test->AddError(TEXT("Intro replay failed to open"));Cleanup();return true;}
-            TArray<UObject*> Owned;GetObjectsWithOuter(Panel.Get(),Owned,false);
+            TArray<UObject*> Owned;GetObjectsWithOuter(Panel.Get(),Owned,EGetObjectsFlags::None);
             for(UObject* Object:Owned)if(auto* P=Cast<UMediaPlayer>(Object))Player=P;
             Started=Now;NextCollection=Now+2;return false;
         }

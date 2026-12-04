@@ -157,7 +157,7 @@ bool AOrionIslandElevator::CallFromLanding(const ACharacter& Character)
         return FBox(-Extent, Extent).IsInsideOrOn(LocalPosition);
     };
     const bool bUpper = ContainsCaller(*UpperCall);
-    if (Character.GetMovementBase() == Platform || (!bUpper && !ContainsCaller(*LowerCall)))
+    if (Character.GetMovementBaseObject() == Platform || (!bUpper && !ContainsCaller(*LowerCall)))
         return false;
 
     if (Phase == EPhase::Idle && bAtUpper != bUpper)
@@ -189,7 +189,7 @@ void AOrionIslandElevator::StartBoardedRide()
         return;
     }
 
-    if (Character->GetMovementBase() == Platform)
+    if (Character->GetMovementBaseObject() == Platform)
         MoveTo(!bAtUpper);
     else
         // The trigger can overlap the approach before the pawn steps onto the platform.
