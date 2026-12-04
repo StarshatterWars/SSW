@@ -12,14 +12,33 @@ param(
     [switch]$ValidateOnly
 )
 $ErrorActionPreference='Stop'
+function Get-DefaultReleaseNotes([string]$Root, [string]$Feed, [string]$Version) {
+    $heading = "Windows build $Version is ready to install."
+    $manifestPath = Join-Path $Feed 'current/manifest.json'
+    if (!(Test-Path -LiteralPath $manifestPath -PathType Leaf)) { return $heading }
+
+    $previousVersion = (Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json).version
+    if ($previousVersion -notmatch '^\d{8}-\d{6}Z$' -or $previousVersion -eq $Version) { return $heading }
+    $previousCommit = & git -C $Root log -1 --format=%H --fixed-strings "--grep=Record verified Windows build $previousVersion" HEAD 2>$null
+    if ($LASTEXITCODE -ne 0 -or $previousCommit -notmatch '^[0-9a-f]{40,64}$') { return $heading }
+
+    $subjects = & git -C $Root log --no-merges --format=%s "$previousCommit..HEAD" 2>$null
+    if ($LASTEXITCODE -ne 0) { return $heading }
+    $notes = $heading
+    foreach ($subject in $subjects | Where-Object { $_ -and $_ -notmatch '^Record verified Windows build ' }) {
+        $line = "`n• $subject"
+        if ($notes.Length + $line.Length -le 500) { $notes += $line }
+    }
+    return $notes
+}
+
 $validated=& (Join-Path $PSScriptRoot 'Test-LauncherPackage.ps1') -Package $Package -StarServerPackage $StarServerPackage -ProjectRoot $ProjectRoot -FeedRoot $FeedRoot -PrivateKey $PrivateKey -LauncherConfig $LauncherConfig
 $packageRoot=$validated.ClientRoot
 $StarServerPackage=$validated.ServerRoot
 $version=$validated.Version
 $feedPath=$validated.FeedRoot
 if([string]::IsNullOrWhiteSpace($About)) {
-    $notes=Join-Path $PSScriptRoot 'next-release-notes.txt'
-    $About=if(Test-Path -LiteralPath $notes){(Get-Content -LiteralPath $notes -Raw).Trim()}else{'Updated game build. Existing pilot saves are preserved. Includes StarServer.'}
+    $About = Get-DefaultReleaseNotes $ProjectRoot $feedPath $version
 }
 if($About.Length -gt 500){throw 'Keep the plain-English release notes to 500 characters or fewer.'}
 Write-Host "PACKAGE: $packageRoot"

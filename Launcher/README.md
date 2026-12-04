@@ -18,8 +18,9 @@ unrelated staged changes are preserved and nothing is pushed.
 
 Use `Build-Cook-Deploy.cmd -PlanOnly` to check required paths without running the
 build. `-KeepStaging` keeps temporary cook output after success. Set
-`SSW_NO_PAUSE=1` for unattended CMD use. Release notes come from
-`Launcher/next-release-notes.txt`, or pass `-About "Your release description"`.
+`SSW_NO_PAUSE=1` for unattended CMD use. Each release displays its build number
+and recent Git commit summaries in **About this update**. Pass
+`-About "Your release description"` to supply the notes for that build.
 After completion, use **Check for Updates** in the launcher. If publishing fails
 after packaging succeeds, fix the reported issue and run `Build-LauncherZip.cmd`
 to retry deployment without cooking again.
@@ -38,7 +39,8 @@ To check the package without creating or publishing anything:
 .\Launcher\Build-LauncherZip.cmd -ValidateOnly
 ```
 
-The default release description comes from `Launcher/next-release-notes.txt`.
+The default release description uses commit summaries since the last published
+build, when its build commit is available.
 Successful deployment writes `Build/Windows.zip.release.json` with the published
 version and paths. Open the launcher and choose **Check for Updates** afterward.
 The deployer retains the previous release and prevents simultaneous publishes.
