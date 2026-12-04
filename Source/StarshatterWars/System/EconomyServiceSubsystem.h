@@ -35,6 +35,7 @@ public:
     FString Summary()const;
     using FReply=TFunction<void(bool,TSharedPtr<FJsonObject>,const FString&)>;
     bool Command(TSharedRef<FJsonObject>,FReply,FString& Reason);
+    FString NativeJourneyId(FGuid Id) const { return JourneyIds.FindRef(Id); }
     bool Trade(const FNativeMarketCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
     bool TradeHull(const FNativeOwnedCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
     bool InstallIndustry(FIndustryJob,FName System,double Capacity,TFunction<void(bool,const FText&,FGuid)>&&,FText&);

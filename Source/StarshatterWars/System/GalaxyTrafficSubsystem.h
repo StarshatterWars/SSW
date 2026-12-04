@@ -28,6 +28,7 @@ public:
     void ApplyExternalTraffic(FGalaxyTrafficState&&);
     void ReportExternalTraffic(TFunctionRef<void(FGuid,bool,bool,EGalaxyTrafficPhase)>);
     FText HandleRepairHaul(bool bDeliver);
+    FText ReconcileServiceRepairHaul();
     int32 GetFacilityCount()const{return Facilities.Num();}
     int32 GetBackgroundMineCount()const{return Mines.Num();}
     TConstArrayView<FNativeBackgroundMine> GetBackgroundMines() const { return Mines; }
@@ -47,6 +48,7 @@ public:
     bool CancelQueuedTransaction(FGuid Receipt);
     FSimpleMulticastDelegate OnTransactionQueueChanged;
 private:
+    bool bRepairHaulRequestInFlight=false;
     struct FQueuedEconomyRequest
     {
         FNativeStorePurchase Command;

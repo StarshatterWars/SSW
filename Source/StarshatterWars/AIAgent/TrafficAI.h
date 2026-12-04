@@ -23,6 +23,7 @@ public:
     static bool ClaimRepairHaul(FGalaxyTrafficJourney&, FEconomyState&, FRepairHaulAssignment&, FName PlayerHold, FName DeliveryStation);
     static bool DeliverRepairHaul(FGalaxyTrafficJourney&, FEconomyState&, FRepairHaulAssignment&);
     static void LoseRepairHaul(FGalaxyTrafficJourney&, FEconomyState&, FRepairHaulAssignment&);
+    static bool ApplyServiceRepairHaulReply(FEconomyState&, FRepairHaulAssignment&, FGuid Receipt, bool bDelivered, bool bAccepted);
     static bool PatrolAllowed(bool FreeFlight,bool Training,bool Networked,bool Cinematic);
     static FGuid SchedulePatrol(FGalaxyTrafficState&,const FGalaxyTrafficSector&,const TArray<FPatrolHull>&,int32 MaximumPatrols);
     static void Dispatch(FGalaxyTrafficState&,FEconomyState&,const TMap<FName,FGalaxyTrafficSector>&,

@@ -31,6 +31,7 @@
 #include "Campaign.h"
 #include "RepairAI.h"
 #include "StationServices.h"
+#include "Misc/SecureHash.h"
 #include "Asteroid.h"
 #include "Instruction.h"
 #include "Weapon.h"
@@ -48,6 +49,11 @@
 
 namespace
 {
+FString RepairHaulProfile(UStarshatterPlayerSubsystem& Players)
+{
+    return Players.GetSlotName()+TEXT("/")+Players.GetActiveSavedPlayerSlot()+
+        FString::Printf(TEXT("/%d/%lld"),Players.GetUserIndex(),Players.GetPlayerInfo().CreateTime);
+}
 FName NodeKey(FName System,FName Region){return FName(*(System.ToString()+TEXT("/")+Region.ToString()));}
 bool Observed(Sim& Simulation,const Ship& Craft)
 {
@@ -295,6 +301,9 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     // Only ordinary orbital freight currently has a live flight path.
     if (!Job.ServerRoute.IsEmpty() && Job.ServerRoute[0].ToString().Contains(TEXT("/"))) return;
     auto* Players=GetGameInstance()?GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;if(!Players)return;
+    const auto& Haul=Players->GetPlayerInfo().RepairHaul;
+    if (Haul.IsActive() && Haul.JourneyId==Job.Id && (Haul.ServiceJourney.IsEmpty() || Haul.bPickupConfirmed))
+        return;
     int32 Existing=0;for(const auto& Pair:LiveShips)for(const auto& Row:Players->GetPlayerInfo().Traffic.Journeys)if(Row.Id==Pair.Key && Row.bPatrol==Job.bPatrol)++Existing;
     if(Existing>=(Job.bPatrol?PatrolBudget:ActiveBudget) || LiveShips.Contains(Job.Id) || Job.IsFinished())return;
     if(Job.bPatrol && (!Simulation.GetMission() || !TrafficAI::PatrolAllowed(Simulation.GetMission()->IsFreeFlight(),Cast<USSWGameInstance>(GetGameInstance())->IsTrainingTestSession(),Simulation.IsNetworked(),false)))return;
@@ -508,8 +517,9 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
 
 FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
 {
-    if (!SSWEconomyAuthority::MayAdvanceLocally())
-        return INVTEXT("Repair hauling requires local economy authority.");
+    const bool bService=SSWEconomyAuthority::RequiresService();
+    if (!bService && !SSWEconomyAuthority::MayAdvanceLocally())
+        return INVTEXT("Repair hauling requires economy authority.");
     auto* Simulation=Sim::GetSim();
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
     auto* Story=Campaign::GetCampaign();
@@ -525,6 +535,8 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
     auto& Info=Players->GetMutablePlayerInfo();
     auto& Economy=Players->GetEconomy();
     auto& Haul=Info.RepairHaul;
+    if (bService && Haul.HasPendingServiceRequest())
+        return ReconcileServiceRepairHaul();
     if (bDeliver && (!Haul.IsActive() || Haul.PlayerHold!=ShipHold))
         return INVTEXT("Return in the ship that carries the repair freight.");
     if (!bDeliver && Haul.IsActive())
@@ -535,6 +547,21 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
         const auto* Endpoint=Endpoints.Find(Id);
         return Endpoint && Endpoint->Sector==Sector && StationAt(*Simulation,*Endpoint)==Craft->GetCarrier();
     };
+    auto* Service=bService?GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>():nullptr;
+    if (bService && (!Service || !Service->IsReady() || Economy.NpcAuthorityWorldId!=Service->Status().WorldId))
+        return INVTEXT("Waiting for the economy service.");
+    if (bService && bDeliver)
+    {
+        if (Haul.ServiceWorld!=Service->Status().WorldId || !DockMatches(Haul.DeliveryEndpoint))
+            return INVTEXT("Dock at the destination shown in Contracts.");
+        Haul.DeliveryReceipt=FGuid::NewGuid();
+        if (!Players->SaveActivePlayerProgress())
+        {
+            Haul.DeliveryReceipt.Invalidate();
+            return INVTEXT("Could not save the delivery request.");
+        }
+        return ReconcileServiceRepairHaul();
+    }
     auto* Journey=Info.Traffic.Journeys.FindByPredicate([&](const auto& Trip)
     {
         if (bDeliver)
@@ -553,6 +580,35 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
     FEconomyState BeforeEconomy=Economy;
     const auto BeforeJob=*Journey;
     const auto BeforeHaul=Haul;
+    if (bService)
+    {
+        const FString NativeId=Service->NativeJourneyId(Journey->Id);
+        const double Mass=Journey->Quantity*Journey->UnitTonnes;
+        auto* Hold=Economy.Inventories.Find(ShipHold);
+        if (NativeId.IsEmpty() || !Hold || !Hold->bOperational || Hold->Owner!=FEconomyLedger::Pilot() ||
+            !FMath::IsFinite(Mass) || Mass<=0 || FEconomyLedger::Used(*Hold)+Mass>Hold->CapacityTonnes)
+            return INVTEXT("The booking or required cargo capacity is unavailable.");
+        Hold->ReservedOutputTonnes+=Mass;
+        Haul=FRepairHaulAssignment{};
+        Haul.JourneyId=Journey->Id;
+        Haul.PlayerHold=ShipHold;
+        Haul.Item=Journey->Item;
+        Haul.DeliveryEndpoint=Journey->Destination;
+        Haul.DeliveryStation=Endpoints.FindChecked(Journey->Destination).Station;
+        Haul.ServiceWorld=Service->Status().WorldId;
+        Haul.ServiceJourney=NativeId;
+        Haul.PickupReceipt=FGuid::NewGuid();
+        Haul.ReservedMass=Mass;
+        Haul.Reward=TrafficAI::RepairHaulReward;
+        if (!Players->SaveActivePlayerProgress())
+        {
+            Economy=MoveTemp(BeforeEconomy);
+            Haul=BeforeHaul;
+            return INVTEXT("Could not save the pickup request.");
+        }
+        FSimDataEvents::Publish(Economy);
+        return ReconcileServiceRepairHaul();
+    }
     const bool bChanged=bDeliver ? TrafficAI::DeliverRepairHaul(*Journey,Economy,Haul) :
         TrafficAI::ClaimRepairHaul(*Journey,Economy,Haul,ShipHold,Endpoints.FindChecked(Journey->Destination).Station);
     if (!bChanged)
@@ -571,6 +627,88 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
     FSimDataEvents::Publish(Economy);
     return bDeliver ? FText::Format(INVTEXT("Repair supplies delivered. Paid {0} CR."),FText::AsNumber(Haul.Reward)) :
         INVTEXT("Repair freight loaded. Deliver it at the station shown in Contracts.");
+}
+
+FText UGalaxyTrafficSubsystem::ReconcileServiceRepairHaul()
+{
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    auto* Service=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+    if (!Players || !Players->HasLoaded() || !Service || !Service->IsReady() || bRepairHaulRequestInFlight)
+        return INVTEXT("Repair freight request is waiting for the economy service.");
+    const auto& Haul=Players->GetPlayerInfo().RepairHaul;
+    if (!Haul.HasPendingServiceRequest() || Haul.ServiceWorld!=Service->Status().WorldId ||
+        Haul.ServiceWorld!=Players->GetEconomy().NpcAuthorityWorldId)
+        return INVTEXT("No repair freight request for this economy world.");
+
+    const bool bDelivery=Haul.bPickupConfirmed;
+    const FGuid Receipt=bDelivery?Haul.DeliveryReceipt:Haul.PickupReceipt;
+    const FString Profile=RepairHaulProfile(*Players);
+    const FString World=Haul.ServiceWorld;
+    auto Request=MakeShared<FJsonObject>();
+    Request->SetStringField(TEXT("action"),bDelivery?TEXT("deliver_repair_haul"):TEXT("claim_repair_haul"));
+    Request->SetStringField(TEXT("id"),Receipt.ToString(EGuidFormats::Digits));
+    Request->SetStringField(TEXT("worldId"),World);
+    Request->SetStringField(TEXT("actor"),TEXT("Pilot/")+FMD5::HashAnsiString(*Profile));
+    Request->SetStringField(TEXT("journey"),Haul.ServiceJourney);
+    if (bDelivery)
+        Request->SetStringField(TEXT("claim"),Haul.PickupReceipt.ToString(EGuidFormats::Digits));
+    else
+        Request->SetNumberField(TEXT("mass"),Haul.ReservedMass);
+
+    const TWeakObjectPtr<UGalaxyTrafficSubsystem> Weak(this);
+    FString Error;
+    bRepairHaulRequestInFlight=true;
+    if (!Service->Command(Request,[Weak,Receipt,Profile,World,bDelivery](bool bOk,TSharedPtr<FJsonObject> Reply,const FString&)
+    {
+        auto* Self=Weak.Get();
+        if (!Self)
+            return;
+        Self->bRepairHaulRequestInFlight=false;
+        auto* Pilot=Self->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        FString State,ReplyWorld,ReplyId;
+        if (!bOk || !Reply || !Reply->TryGetStringField(TEXT("state"),State) ||
+            !Reply->TryGetStringField(TEXT("worldId"),ReplyWorld) || ReplyWorld!=World ||
+            !Reply->TryGetStringField(TEXT("id"),ReplyId) || ReplyId!=Receipt.ToString(EGuidFormats::Digits) ||
+            !Pilot || !Pilot->HasLoaded() || RepairHaulProfile(*Pilot)!=Profile)
+            return;
+        auto& Active=Pilot->GetMutablePlayerInfo().RepairHaul;
+        if (!Active.HasPendingServiceRequest() || Active.ServiceWorld!=World ||
+            (bDelivery?Active.DeliveryReceipt:Active.PickupReceipt)!=Receipt)
+            return;
+
+        auto& Economy=Pilot->GetEconomy();
+        auto Candidate=Economy;
+        auto Updated=Active;
+        const bool bSuccess=State==(bDelivery?TEXT("Delivered"):TEXT("Claimed"));
+        if (bSuccess)
+        {
+            double Reward=0;
+            if (!Reply->TryGetNumberField(TEXT("reward"),Reward) || Reward!=Active.Reward)
+                return;
+        }
+        else if (State!=TEXT("Rejected") || bDelivery)
+            return;
+        if (!TrafficAI::ApplyServiceRepairHaulReply(Candidate,Updated,Receipt,bDelivery,bSuccess))
+            return;
+        auto Before=MoveTemp(Economy);
+        const auto Previous=Active;
+        Economy=MoveTemp(Candidate);
+        Active=MoveTemp(Updated);
+        if (!Pilot->SaveActivePlayerProgress())
+        {
+            Economy=MoveTemp(Before);
+            Active=Previous;
+            return;
+        }
+        if (bSuccess && !bDelivery)
+            if (auto* Simulation=Sim::GetSim())Self->Despawn(*Simulation,Active.JourneyId);
+        FSimDataEvents::Publish(Economy);
+    },Error))
+    {
+        bRepairHaulRequestInFlight=false;
+        return FText::FromString(Error);
+    }
+    return INVTEXT("Repair freight request saved. Waiting for service confirmation.");
 }
 
 // Dedicated economy: no Sim, player save, actor or loaded mission is required.
@@ -993,12 +1131,15 @@ void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incomin
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();if(!Players||!Players->HasLoaded())return;
     auto* Simulation=Sim::GetSim();if(Simulation&&(Sectors.IsEmpty()||LastMission!=Simulation->GetMission())){BuildGraph(*Simulation);LastMission=Simulation->GetMission();}
     auto& Current=Players->GetMutablePlayerInfo().Traffic;
-    const auto Endpoint=[this](FName Inventory)->const FGalaxyTrafficEndpoint*{
+    const auto Endpoint=[this,Players](FName Inventory)->const FGalaxyTrafficEndpoint*{
         const auto Key=Inventory.ToString();const FGalaxyTrafficEndpoint* Transfer=nullptr;
+        const auto* Store=Players->GetEconomy().Inventories.Find(Inventory);
+        const bool bFleetDepot=Key.StartsWith(TEXT("Fleet Repair/"));
         for(const auto& P:Endpoints)
         {
             const auto& E=P.Value;if(!E.Station.IsNone()&&Key.StartsWith(E.System.ToString()+TEXT("/")+E.Station.ToString()+TEXT("/")))return &E;
-            if(Key.StartsWith(E.System.ToString()+TEXT("/"))&&Ship::IsTransferStationName(E.Station.ToString())&&(!Transfer||E.Id.LexicalLess(Transfer->Id)))Transfer=&E;
+            if((Key.StartsWith(E.System.ToString()+TEXT("/")) || (bFleetDepot && Store && Store->System==E.System)) &&
+                Ship::IsTransferStationName(E.Station.ToString())&&(!Transfer||E.Id.LexicalLess(Transfer->Id)))Transfer=&E;
         }
         return Transfer;
     };

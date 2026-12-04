@@ -10,7 +10,6 @@
 #include "Engine/GameInstance.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "GalaxyTrafficSubsystem.h"
-#include "EconomyAuthority.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -322,7 +321,6 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
         + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
         [
             SNew(SVerticalBox)
-            .Visibility_Lambda([](){return SSWEconomyAuthority::RequiresService()?EVisibility::Collapsed:EVisibility::Visible;})
             + SVerticalBox::Slot().AutoHeight()
             [
                 SNew(STextBlock).AutoWrapText(true)
@@ -333,6 +331,13 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
                     if (!Players || !Players->HasLoaded())
                         return FText::GetEmpty();
                     const auto& Haul=Players->GetPlayerInfo().RepairHaul;
+                    if (Haul.HasPendingServiceRequest())
+                        return Haul.bPickupConfirmed ? INVTEXT("Repair freight  |  Delivery confirmation pending") :
+                            INVTEXT("Repair freight  |  Pickup confirmation pending");
+                    if (Haul.bDelivered)
+                        return FText::Format(INVTEXT("Repair freight delivered  |  {0} CR paid"),FText::AsNumber(Haul.Reward));
+                    if (Haul.bFailed)
+                        return INVTEXT("Repair freight  |  Shipment unavailable");
                     if (!Haul.IsActive())
                         return FText::Format(INVTEXT("Repair freight  |  {0} CR per delivery"),FText::AsNumber(TrafficAI::RepairHaulReward));
                     return FText::Format(INVTEXT("Repair freight  |  {0} to {1}  |  {2} CR on delivery"),

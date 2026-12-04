@@ -239,6 +239,34 @@ bool FRepairSupplyRouteTest::RunTest(const FString&)
   TestEqual(TEXT("Pilot receives exactly the promised reward"),Saved.Economy.Wallets.FindRef(Pilot),5000LL+TrafficAI::RepairHaulReward);
   TestFalse(TEXT("Repeating delivery cannot pay again"),TrafficAI::DeliverRepairHaul(SavedShipment,Saved.Economy,Saved.RepairHaul));
   TestFalse(TEXT("A stale pre-delivery assignment cannot replay the payout"),TrafficAI::DeliverRepairHaul(PlayerShipment,Saved.Economy,Haul));
+
+  FRepairHaulAssignment Remote;
+  Remote.JourneyId=Journey->Id;Remote.PlayerHold=PlayerHold;Remote.ServiceJourney=TEXT("Freight/test");
+  Remote.ServiceWorld=TEXT("repair-test-world");Remote.PickupReceipt=FGuid::NewGuid();
+  Remote.ReservedMass=Required;Remote.Reward=TrafficAI::RepairHaulReward;
+  Saved.Economy.Inventories.FindChecked(PlayerHold).ReservedOutputTonnes=Remote.ReservedMass;
+  const auto BeforeRemote=Saved.Economy.Wallets.FindRef(Pilot);
+  TestTrue(TEXT("Recovered pickup receipt confirms without paying"),
+      TrafficAI::ApplyServiceRepairHaulReply(Saved.Economy,Remote,Remote.PickupReceipt,false,true));
+  TestEqual(TEXT("External pickup does not credit the pilot"),Saved.Economy.Wallets.FindRef(Pilot),BeforeRemote);
+  Remote.DeliveryReceipt=FGuid::NewGuid();
+  Saved.RepairHaul=Remote;
+  TArray<uint8> PendingBytes;
+  if(!TestTrue(TEXT("Pending service delivery survives disconnected client"),UGameplayStatics::SaveGameToMemory(LoadedHaul.Get(),PendingBytes)))return false;
+  TStrongObjectPtr<UPlayerSaveGame> Reconnected(Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromMemory(PendingBytes)));
+  if(!TestNotNull(TEXT("Reconnect reloads pending delivery"),Reconnected.Get()))return false;
+  auto& Pending=Reconnected->PlayerInfo;
+  TestTrue(TEXT("Recovered service delivery receipt pays"),
+      TrafficAI::ApplyServiceRepairHaulReply(Pending.Economy,Pending.RepairHaul,Remote.DeliveryReceipt,true,true));
+  TestFalse(TEXT("Duplicate reply cannot settle a delivered assignment again"),
+      TrafficAI::ApplyServiceRepairHaulReply(Pending.Economy,Pending.RepairHaul,Remote.DeliveryReceipt,true,true));
+  Pending.Economy.Inventories.FindChecked(PlayerHold).ReservedOutputTonnes=3;
+  Pending.RepairHaul=Remote;
+  TestTrue(TEXT("Stale pending state reconciles with an already committed wallet receipt"),
+      TrafficAI::ApplyServiceRepairHaulReply(Pending.Economy,Pending.RepairHaul,Remote.DeliveryReceipt,true,true));
+  TestEqual(TEXT("Recovered and repeated service replies pay exactly once"),Pending.Economy.Wallets.FindRef(Pilot),BeforeRemote+Remote.Reward);
+  TestEqual(TEXT("Replayed delivery preserves unrelated reserved capacity"),
+      Pending.Economy.Inventories.FindChecked(PlayerHold).ReservedOutputTonnes,3.);
  }
  auto& ReloadedEscort=Reload->PlayerInfo.RepairEscort;
  TestTrue(TEXT("Escort is still active after reload"),ReloadedEscort.IsActive());

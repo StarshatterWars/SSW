@@ -91,8 +91,19 @@ struct FRepairHaulAssignment
     UPROPERTY(SaveGame) int64 Reward=0;
     UPROPERTY(SaveGame) bool bDelivered=false;
     UPROPERTY(SaveGame) bool bFailed=false;
+    UPROPERTY(SaveGame) FString ServiceWorld;
+    UPROPERTY(SaveGame) FString ServiceJourney;
+    UPROPERTY(SaveGame) FGuid PickupReceipt;
+    UPROPERTY(SaveGame) FGuid DeliveryReceipt;
+    UPROPERTY(SaveGame) FName DeliveryEndpoint;
+    UPROPERTY(SaveGame) double ReservedMass=0;
+    UPROPERTY(SaveGame) bool bPickupConfirmed=false;
 
     bool IsActive() const { return JourneyId.IsValid() && !bDelivered && !bFailed; }
+    bool HasPendingServiceRequest() const
+    {
+        return IsActive() && !ServiceJourney.IsEmpty() && (!bPickupConfirmed || DeliveryReceipt.IsValid());
+    }
 };
 USTRUCT()
 struct FGalaxyTrafficState

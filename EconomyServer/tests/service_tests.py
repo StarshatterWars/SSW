@@ -38,6 +38,26 @@ def ready(process, port):
             time.sleep(.05)
     raise AssertionError("Service did not become ready")
 
+def send_without_reply(port, key, command):
+    body = json.dumps(command).encode()
+    headers = (
+        f"POST /v1/commands HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+        f"X-SSW-Authority: {key}\r\nContent-Type: application/json\r\n"
+        f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n"
+    ).encode()
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as link:
+        link.sendall(headers + body)
+        link.shutdown(socket.SHUT_WR)
+
+def wait_for_receipt(port, key, receipt):
+    until = time.monotonic() + 10
+    while time.monotonic() < until:
+        snapshot = request(port, "/v1/snapshot", key)
+        if receipt in snapshot["receipts"]:
+            return snapshot
+        time.sleep(.05)
+    raise AssertionError(f"Service did not commit {receipt}")
+
 with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
     root = pathlib.Path(folder)
     with socket.socket() as probe:
@@ -114,6 +134,20 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             time.sleep(.2)
             check(request(port, "/status")["economySeconds"] == 0, "Standby cannot advance a second universe")
             seed = request(port, "/v1/snapshot", pending_key)
+            depot = "Fleet Repair/test-fleet/1/Janus"
+            shipment = "Freight/RepairFixture"
+            repair_hold = "Traffic/" + shipment
+            source = seed["inventories"][market]
+            repair_count = 2
+            source["reservedPickup"][item] = repair_count
+            seed["inventories"][depot] = dict(source, stock={}, reservedPickup={}, reservedOutput=repair_count)
+            seed["journeys"].append({
+                "id": shipment, "source": market, "destination": depot, "hold": repair_hold,
+                "buyer": source["owner"], "seller": source["owner"], "item": item,
+                "quantity": repair_count, "credits": 0, "status": "Pickup",
+                "route": ["Janus"], "due": 3600,
+            })
+            initial_repair_source = source["stock"][item]
             activate = {"action": "bootstrap_npc", "format": "SSW-NPC-1", "sourceId": "isolated-test-world", "handoffId": "durable-handoff", "snapshot": seed}
             bad = dict(activate, snapshot=dict(seed, wallets={"Pilot/Forbidden": 5000}))
             try:
@@ -125,13 +159,53 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             check(activated["worldId"] == pending["worldId"], "Handoff pins the advertised persistent world")
             check(request(port, "/v1/commands", pending_key, activate) == activated, "Activation response can be recovered after a lost reply")
             check(request(port, "/status")["npcAuthorityActive"], "Checkpointed activation is advertised")
+            claim = {"id": "repair-haul-pickup", "action": "claim_repair_haul", "worldId": activated["worldId"],
+                     "actor": "Pilot/RepairFixture", "journey": shipment, "mass": repair_count}
+            send_without_reply(port, pending_key, claim)
+            picked_up = wait_for_receipt(port, pending_key, claim["id"])
+            check(picked_up["inventories"][market]["stock"][item] == initial_repair_source - repair_count,
+                  "A disconnected pickup removes booked stock once")
+            check(picked_up["inventories"][repair_hold]["stock"][item] == repair_count,
+                  "The original booking holds the sealed freight")
+            projected = request(port, "/v1/commands", pending_key, {"action": "npc_projection", "worldId": activated["worldId"]})
+            check(not any(row["nativeId"] == shipment for row in projected["traffic"]["journeys"]),
+                  "A player-owned booking no longer spawns an NPC freighter")
             request(port, "/shutdown", pending_key, {})
             check(process.wait(timeout=20) == 0, "Activated service stops with a complete checkpoint")
             process = subprocess.Popen(standby_command, stdout=log, stderr=subprocess.STDOUT)
             recovered = ready(process, port)
             check(recovered["npcAuthorityActive"] and recovered["worldId"] == activated["worldId"], "Launcher restart recovers the same authority instead of seeding another")
             recovered_key = (root / "standby" / "authority.key").read_text()
-            check(request(port, "/v1/commands", recovered_key, activate) == activated, "Reconnect recovers activation receipt")
+            repeated_activation = request(port, "/v1/commands", recovered_key, activate)
+            check(repeated_activation["worldId"] == activated["worldId"] and
+                  repeated_activation["handoffId"] == activated["handoffId"],
+                  "Reconnect retains the activation identity after freight changes the revision")
+            check(request(port, "/v1/commands", recovered_key, claim) == picked_up["receipts"][claim["id"]],
+                  "Pickup retry after restart returns the exact durable receipt")
+            competing = dict(claim, id="repair-haul-competing-pickup", actor="Pilot/Other")
+            check(request(port, "/v1/commands", recovered_key, competing)["state"] == "Rejected",
+                  "A second pilot cannot claim the shipment")
+            delivery = {"id": "repair-haul-delivery", "action": "deliver_repair_haul", "worldId": activated["worldId"],
+                        "actor": claim["actor"], "journey": shipment, "claim": claim["id"]}
+            send_without_reply(port, recovered_key, delivery)
+            dropped_off = wait_for_receipt(port, recovered_key, delivery["id"])
+            check(dropped_off["inventories"][depot]["stock"][item] == repair_count,
+                  "Disconnected delivery unloads the original shipment once")
+            check(dropped_off["receipts"][delivery["id"]]["reward"] == 250,
+                  "The committed delivery issues a single fixed reward receipt")
+            request(port, "/shutdown", recovered_key, {})
+            check(process.wait(timeout=20) == 0, "Delivered repair shipment checkpoints")
+            process = subprocess.Popen(standby_command, stdout=log, stderr=subprocess.STDOUT)
+            ready(process, port)
+            recovered_key = (root / "standby" / "authority.key").read_text()
+            check(request(port, "/v1/commands", recovered_key, delivery) == dropped_off["receipts"][delivery["id"]],
+                  "Delivery retry after restart replays the same reward receipt")
+            check(request(port, "/v1/commands", recovered_key, dict(delivery, id="duplicate-delivery"))["state"] == "Rejected",
+                  "A different request cannot issue a second payout")
+            final = request(port, "/v1/snapshot", recovered_key)
+            check(final["inventories"][depot]["stock"][item] == repair_count and
+                  final["inventories"][repair_hold]["stock"].get(item, 0) == 0,
+                  "Delivery retries preserve depot stock and an empty freight hold")
             replacement = dict(activate, handoffId="other")
             try:
                 request(port, "/v1/commands", recovered_key, replacement)

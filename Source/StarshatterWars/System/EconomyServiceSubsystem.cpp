@@ -1,5 +1,6 @@
 #include "EconomyServiceSubsystem.h"
 #include "EconomyAuthority.h"
+#include "GalaxyTrafficSubsystem.h"
 #include "FractalVerseSubsystem.h"
 #include "HttpModule.h"
 #include "Containers/Ticker.h"
@@ -94,6 +95,8 @@ void UEconomyServiceSubsystem::Poll()
         else if(!Self->Cached.bCheckpointReady)Next.Error.Reset();
         Self->HeartbeatFailures=0;Self->NextHeartbeatAt=0;
         Self->Cached=MoveTemp(Next);Self->OnStatusChanged.Broadcast();Self->SynchronizeNpc();Self->RecoverPendingTrades();Self->RecoverIndustry();
+        if (auto* Traffic=Self->GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>())
+            Traffic->ReconcileServiceRepairHaul();
     });
     if(!Request->ProcessRequest()){Requests.Remove(Request);bPolling=false;RetryHeartbeat(TEXT("The economy heartbeat could not start. Retrying automatically."));}
 }

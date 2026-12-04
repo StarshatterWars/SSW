@@ -131,7 +131,7 @@ json project_game(const Catalog& c,const json& s){
     std::vector<std::pair<double,const json*>> recentFreight;
     for(const auto& trip:s.at("journeys")) {
         const auto& status=trip.at("status");
-        if(status=="Pickup"||status=="Transit"||status=="Stranded") { projectTrip(trip); continue; }
+        if(status=="Pickup"||status=="Transit"||status=="Stranded") { if(!trip.contains("playerHauler"))projectTrip(trip); continue; }
         const double finished=trip.value("finishedAt",trip.at("due").get<double>());
         if(finished>=clock-freightHistorySeconds) recentFreight.emplace_back(finished,&trip);
     }

@@ -3,6 +3,7 @@
 #include "SimDataEvents.h"
 #include "EconomyAI.h"
 #include "EconomyRuntime.h"
+#include "TransactionAI.h"
 #include "Algo/Reverse.h"
 #include "Ship.h"
 #include "Sim.h"
@@ -20,6 +21,34 @@ bool RefundFreight(FGalaxyTrafficJourney& Job,FEconomyState& State)
         if(!FEconomyLedger::Pay(State,FreightEscrow(Job),Job.Buyer,Job.TradeCredits,FGuid::NewGuid(),TEXT("Undelivered NPC freight refund")))return false;
     Job.TradeCredits=0;return true;
 }
+}
+bool TrafficAI::ApplyServiceRepairHaulReply(FEconomyState& Economy,FRepairHaulAssignment& Haul,
+    FGuid Receipt,bool bDelivered,bool bAccepted)
+{
+    if (!Haul.HasPendingServiceRequest() || !Receipt.IsValid() || bDelivered!=Haul.bPickupConfirmed ||
+        Receipt!=(bDelivered?Haul.DeliveryReceipt:Haul.PickupReceipt) || (bDelivered && !bAccepted))
+        return false;
+    const bool bAlreadySettled=bDelivered && Economy.CommittedTransactions.Contains(Receipt);
+    if (bDelivered)
+    {
+        const FName Owner=FEconomyLedger::Pilot();
+        const int64 Balance=Economy.Wallets.FindRef(Owner);
+        if (!bAlreadySettled &&
+            (Haul.Reward!=RepairHaulReward || Balance>MAX_int64-Haul.Reward ||
+                !TransactionAI::ReconcileExternalBalance(Economy,Owner,Balance+Haul.Reward,TEXT("Repair haul delivery reward"),
+                    RepairHaulBudget,EWalletTransactionCategory::Contract,Haul.JourneyId,Receipt)))
+            return false;
+        Haul.bDelivered=true;
+    }
+    else
+    {
+        Haul.bPickupConfirmed=bAccepted;
+        Haul.bFailed=!bAccepted;
+    }
+    if ((Haul.bDelivered || Haul.bFailed) && !bAlreadySettled)
+        if (auto* Hold=Economy.Inventories.Find(Haul.PlayerHold))
+            Hold->ReservedOutputTonnes=FMath::Max(0.0,Hold->ReservedOutputTonnes-Haul.ReservedMass);
+    return true;
 }
 bool TrafficAI::ClaimRepairHaul(FGalaxyTrafficJourney& Job, FEconomyState& Economy,
     FRepairHaulAssignment& Haul, FName PlayerHold, FName DeliveryStation)
