@@ -13,7 +13,7 @@ description:   "The F-36C STORMHAWK is a compact, multi-role fighter spacecraft.
 model:       "Stormhawk"
 
 cockpit_model: "StormhawkPit"
-cockpit_scale: 0.02
+cockpit_scale: 0.005
 
 mass:       15.1
 integrity:  5e3
@@ -22,7 +22,7 @@ vlimit:     290
 agility:    140
 air_factor: 0.3
 roll_rate:  1700
-scale:      0.25
+scale:      0.0625
 acs:        1.1
 detet:      50e3
 

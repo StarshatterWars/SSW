@@ -28,10 +28,10 @@ bool FZodiacPropulsionTest::RunTest(const FString& Parameters)
     if(!TestNotNull(TEXT("Zodiac parses from definition"),Row))return false;
     if(!TestTrue(TEXT("Drive and maneuvering jets parsed"),!Row->Drive.IsEmpty()&&!Row->Thruster.IsEmpty()))return false;
     TestEqual(TEXT("Legacy main thrust preserved"),Row->Drive[0].Thrust,45.f);
-    TestEqual(TEXT("Legacy hull scale preserved"),Row->Scale,0.45f);
+    TestEqual(TEXT("Quarter-scale hull imported"),Row->Scale,0.1125f);
     if(!TestEqual(TEXT("Two aft engine nozzles"),Row->Drive[0].Ports.Num(),2))return false;
-    TestTrue(TEXT("Port engine is aft in Unreal X"),Row->Drive[0].Ports[0].Location.Equals(FVector(-143.1,-9,4.5),0.001));
-    TestTrue(TEXT("Starboard engine matches mirrored nozzle"),Row->Drive[0].Ports[1].Location.Equals(FVector(-143.1,9,4.5),0.001));
+    TestTrue(TEXT("Port engine is aft in Unreal X"),Row->Drive[0].Ports[0].Location.Equals(FVector(-35.775,-2.25,1.125),0.001));
+    TestTrue(TEXT("Starboard engine matches mirrored nozzle"),Row->Drive[0].Ports[1].Location.Equals(FVector(-35.775,2.25,1.125),0.001));
     TestEqual(TEXT("All twelve legacy RCS ports retained"),Row->Thruster[0].Ports.Num(),12);
     const auto OriginalWeapons=WeaponDesignRegistry::GetAll();
     ON_SCOPE_EXIT {WeaponDesignRegistry::Clear();for(const auto& Entry:OriginalWeapons)WeaponDesignRegistry::RegisterDesign(Entry.Key,Entry.Value);};
@@ -54,7 +54,7 @@ bool FZodiacPropulsionTest::RunTest(const FString& Parameters)
     if(!TestNotNull(TEXT("Saved Zodiac Blueprint"),Class))return false;
     auto* Actor=World->SpawnActor<AZodiacShipActor>(Class);
     TestTrue(TEXT("Zodiac has a fitted cockpit assembly"),Actor->CockpitComponent && Actor->CockpitComponent->GetChildActor());
-    TestTrue(TEXT("Shuttle cockpit uses independent native scale"),FMath::IsNearlyEqual(Actor->AuthoredCockpitScale,.02f));
+    TestTrue(TEXT("Shuttle cockpit uses quarter scale"),FMath::IsNearlyEqual(Actor->AuthoredCockpitScale,.005f));
     TestTrue(TEXT("Shuttle cockpit is mounted forward, not vertically above hull"),Actor->FighterCockpitRoot->GetRelativeLocation().Equals(FVector(145,0,8),.1f));
     TestEqual(TEXT("Definition supplies cockpit"),Row->CockpitName,FString(TEXT("FalconPit")));
     Actor->BindRuntimeShip(&Runtime);

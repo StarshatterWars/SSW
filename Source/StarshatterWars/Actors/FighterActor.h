@@ -7,6 +7,12 @@ class UStaticMeshComponent;
 class UChildActorComponent;
 class UFighterLandingGearComponent;
 
+namespace SSWFighterScale
+{
+    // Remove the former fourfold presentation scale from Orion's aircraft.
+    inline constexpr double LegacyToCarrier = 0.25;
+}
+
 /** Authoring data only; coordinates are unscaled ship-local (forward, right, up). */
 USTRUCT(BlueprintType)
 struct FFighterLandingGearDefinition

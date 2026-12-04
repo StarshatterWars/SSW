@@ -1,15 +1,22 @@
 #include "ZodiacShipActor.h"
 #include "Components/SceneComponent.h"
+namespace
+{
+    constexpr double LegacyHullScale = 0.45;
+    constexpr double CarrierHullScale = LegacyHullScale * SSWFighterScale::LegacyToCarrier;
+    constexpr float CarrierCockpitScale = 0.02f * SSWFighterScale::LegacyToCarrier;
+}
+
 AZodiacShipActor::AZodiacShipActor()
 {
 
-    SetActorScale3D(FVector(0.45f));
+    SetActorScale3D(FVector(CarrierHullScale));
 
     ApplyAuthoredAttachmentDefaults();
     InitializeNativeAuthoredAttachments(TEXT("Zodiac"));
     bUseAuthoredCockpitMount=true;
     FalconCockpitVisualOffset=FVector::ZeroVector;
-    InitializeNativeFighterAttachments(TEXT("FalconPit"), 0.020000f, FVector(145.000000f, 0.000000f, 8.000000f), {
+    InitializeNativeFighterAttachments(TEXT("FalconPit"), CarrierCockpitScale, FVector(145.000000f, 0.000000f, 8.000000f), {
         FFighterLandingGearDefinition(TEXT("ZGearRight"), FVector(-10.000000f, 44.000000f, -25.000000f), FVector(-10.000000f, 74.000000f, -60.000000f)),
         FFighterLandingGearDefinition(TEXT("ZGearLeft"), FVector(-10.000000f, -44.000000f, -25.000000f), FVector(-10.000000f, -74.000000f, -60.000000f)),
         FFighterLandingGearDefinition(TEXT("ZGearRight"), FVector(-128.000000f, 44.000000f, -25.000000f), FVector(-128.000000f, 74.000000f, -60.000000f)),
@@ -39,9 +46,13 @@ void AZodiacShipActor::ApplyAuthoredAttachmentDefaults()
 
 void AZodiacShipActor::OnConstruction(const FTransform& Transform)
 {
+    if (GetActorScale3D().Equals(FVector(LegacyHullScale), 0.0001))
+        SetActorScale3D(FVector(CarrierHullScale));
+    if (FMath::IsNearlyEqual(AuthoredCockpitScale, 0.02f))
+        AuthoredCockpitScale = CarrierCockpitScale;
     // Migrate saved Zodiac BP defaults that explicitly serialized the old missing cockpit.
     bUseAuthoredCockpitMount=true;
-    if(AuthoredCockpitModel.IsEmpty()){AuthoredCockpitModel=TEXT("FalconPit");AuthoredCockpitScale=.02f;}
+    if(AuthoredCockpitModel.IsEmpty()){AuthoredCockpitModel=TEXT("FalconPit");AuthoredCockpitScale=CarrierCockpitScale;}
     if(FighterCockpitRoot && (FighterCockpitRoot->GetRelativeLocation().IsNearlyZero() || FighterCockpitRoot->GetRelativeLocation().Equals(FVector(8,0,145))))
         FighterCockpitRoot->SetRelativeLocation(FVector(145,0,8));
     Super::OnConstruction(Transform);

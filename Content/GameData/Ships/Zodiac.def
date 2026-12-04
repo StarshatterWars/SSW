@@ -15,14 +15,14 @@ hud_icon:      "ZodiacHud"
 
 model:         "Zodiac"
 cockpit_model: "FalconPit"
-cockpit_scale: 0.02
+cockpit_scale: 0.005
 
 mass:       87
 integrity:  5250
 vlimit:     250
 agility:    25
 roll_rate:  350
-scale:      0.45
+scale:      0.1125
 acs:        1
 
 trans_x:    2800

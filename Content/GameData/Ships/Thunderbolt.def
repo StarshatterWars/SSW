@@ -13,7 +13,7 @@ description:   "The F/A-38D THUNDERBOLT is the primary Alliance attack craft, an
 model:         "Thunderbolt"
 
 cockpit_model: "ThunderboltPit"
-cockpit_scale: 0.02
+cockpit_scale: 0.005
 
 mass:        	29.7
 integrity:   	7.5e3
@@ -21,7 +21,7 @@ vlimit:      	230
 agility:     	40
 air_factor:  	0.25
 roll_rate:   	500
-scale:       	0.27
+scale:       	0.0675
 acs:         	1.0
 detet:	 	50e3
 

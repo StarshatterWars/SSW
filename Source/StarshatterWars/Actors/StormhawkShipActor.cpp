@@ -2,11 +2,18 @@
 #include "StormhawkShipActor.h"
 #include "Components/SceneComponent.h"
 
+namespace
+{
+    constexpr double LegacyHullScale = 0.25;
+    constexpr double CarrierHullScale = LegacyHullScale * SSWFighterScale::LegacyToCarrier;
+    constexpr float CarrierCockpitScale = 0.02f * SSWFighterScale::LegacyToCarrier;
+}
+
 AStormhawkShipActor::AStormhawkShipActor()
 {
 
     // Native default only: preserve BP and placed-instance scale during construction.
-    SetActorScale3D(FVector(0.250000f));
+    SetActorScale3D(FVector(CarrierHullScale));
     bPropulsionPortsInModelUnits = false;
     ThrusterPortHullName = TEXT("Storm");
     // Hull surface positions in actor axes, ordered as the DEF's RCS ports.
@@ -43,7 +50,7 @@ AStormhawkShipActor::AStormhawkShipActor()
     ApplyStormhawkDefaults();
     ApplyAuthoredAttachmentDefaults();
     InitializeNativeAuthoredAttachments(TEXT("Stormhawk"));
-    InitializeNativeFighterAttachments(TEXT("StormhawkPit"), 0.020000f, BridgePointOffset, {
+    InitializeNativeFighterAttachments(TEXT("StormhawkPit"), CarrierCockpitScale, BridgePointOffset, {
         FFighterLandingGearDefinition(TEXT("GearNose1"), FVector(100.000000f, 0.000000f, -18.000000f), FVector(130.000000f, 0.000000f, -38.000000f)),
         FFighterLandingGearDefinition(TEXT("GearLeft1"), FVector(-74.000000f, -20.000000f, -20.000000f), FVector(-70.000000f, -40.000000f, -50.000000f)),
         FFighterLandingGearDefinition(TEXT("GearRight1"), FVector(-74.000000f, 20.000000f, -20.000000f), FVector(-70.000000f, 40.000000f, -50.000000f)),
@@ -52,6 +59,10 @@ AStormhawkShipActor::AStormhawkShipActor()
 }
 void AStormhawkShipActor::OnConstruction(const FTransform& Transform)
 {
+    if (GetActorScale3D().Equals(FVector(LegacyHullScale), 0.0001))
+        SetActorScale3D(FVector(CarrierHullScale));
+    if (FMath::IsNearlyEqual(AuthoredCockpitScale, 0.02f))
+        AuthoredCockpitScale = CarrierCockpitScale;
     ApplyStormhawkDefaults();
     Super::OnConstruction(Transform);
     FighterCockpitRoot->SetRelativeLocation(BridgePointOffset);
