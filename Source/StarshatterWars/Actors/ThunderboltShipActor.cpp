@@ -4,9 +4,9 @@
 
 namespace
 {
-    constexpr double LegacyHullScale = 0.27;
-    constexpr double CarrierHullScale = LegacyHullScale * SSWFighterScale::LegacyToCarrier;
-    constexpr float CarrierCockpitScale = 0.02f * SSWFighterScale::LegacyToCarrier;
+    constexpr double ThunderboltLegacyHullScale = 0.27;
+    constexpr double ThunderboltCarrierHullScale = ThunderboltLegacyHullScale * SSWFighterScale::LegacyToCarrier;
+    constexpr float ThunderboltCarrierCockpitScale = 0.02f * SSWFighterScale::LegacyToCarrier;
 }
 
 AThunderboltShipActor::AThunderboltShipActor()
@@ -14,7 +14,7 @@ AThunderboltShipActor::AThunderboltShipActor()
 
 
     // Native default only: preserve BP and placed-instance scale during construction.
-    SetActorScale3D(FVector(CarrierHullScale));
+    SetActorScale3D(FVector(ThunderboltCarrierHullScale));
     bPropulsionPortsInModelUnits = false;
     ThrusterPortHullName = TEXT("Thunderbolt");
     // Hull surface positions in actor axes, ordered as the DEF's RCS ports.
@@ -55,7 +55,7 @@ AThunderboltShipActor::AThunderboltShipActor()
     ApplyThunderboltDefaults();
     ApplyAuthoredAttachmentDefaults();
     InitializeNativeAuthoredAttachments(TEXT("Thunderbolt"));
-    InitializeNativeFighterAttachments(TEXT("ThunderboltPit"), CarrierCockpitScale, FVector(20.000000f, 0.000000f, 180.000000f), {
+    InitializeNativeFighterAttachments(TEXT("ThunderboltPit"), ThunderboltCarrierCockpitScale, FVector(20.000000f, 0.000000f, 180.000000f), {
         FFighterLandingGearDefinition(TEXT("GearNose1"), FVector(144.000000f, 0.000000f, -15.000000f), FVector(158.000000f, 0.000000f, -35.000000f)),
         FFighterLandingGearDefinition(TEXT("GearLeft1"), FVector(-64.000000f, -20.000000f, -22.000000f), FVector(-64.000000f, -42.000000f, -48.000000f)),
         FFighterLandingGearDefinition(TEXT("GearRight1"), FVector(-64.000000f, 20.000000f, -22.000000f), FVector(-64.000000f, 42.000000f, -48.000000f)),
@@ -64,10 +64,10 @@ AThunderboltShipActor::AThunderboltShipActor()
 }
 void AThunderboltShipActor::OnConstruction(const FTransform& Transform)
 {
-    if (GetActorScale3D().Equals(FVector(LegacyHullScale), 0.0001))
-        SetActorScale3D(FVector(CarrierHullScale));
+    if (GetActorScale3D().Equals(FVector(ThunderboltLegacyHullScale), 0.0001))
+        SetActorScale3D(FVector(ThunderboltCarrierHullScale));
     if (FMath::IsNearlyEqual(AuthoredCockpitScale, 0.02f))
-        AuthoredCockpitScale = CarrierCockpitScale;
+        AuthoredCockpitScale = ThunderboltCarrierCockpitScale;
     ApplyThunderboltDefaults();
     Super::OnConstruction(Transform);
     ApplyThunderboltFixedPoints();
