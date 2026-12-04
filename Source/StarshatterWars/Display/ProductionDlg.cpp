@@ -402,7 +402,15 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                     else if (*Remaining <= UE_SMALL_NUMBER) State = INVTEXT("DEPLETED");
                     else if (FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
                         State = INVTEXT("OUTPUT FULL");
-                    Add({{FreightPlaceName(Mine.System.ToString())}, {FreightPlaceName(Site.ToString())},
+                    FFreightCell SiteCell{FreightPlaceName(Site.ToString())};
+                    if (!Mine.SurfaceRegion.IsNone())
+                    {
+                        const FText Transfer = FreightPlaceName(Mine.Region.ToString());
+                        SiteCell.Secondary = FText::Format(INVTEXT("Via {0}"), Transfer);
+                        SiteCell.Detail = FText::Format(INVTEXT("Mining area: {0}\nTransfer station: {1}"),
+                            SiteCell.Primary, Transfer);
+                    }
+                    Add({{FreightPlaceName(Mine.System.ToString())}, SiteCell,
                         {CargoName(Mine.Item)}, {Tonnes(Extracted)}, {Tonnes(*Remaining)}, {State}});
                 }
         }
@@ -419,8 +427,11 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                 Location.Secondary = FreightPlaceName(Key.RightChop(Key.Find(TEXT("/"), ESearchCase::CaseSensitive, ESearchDir::FromEnd) + 1));
                 const double Used = FEconomyLedger::Used(Inventory);
                 const double Capacity = Inventory.CapacityTonnes;
+                const double Reserved = Inventory.ReservedOutputTonnes;
                 const FFreightCell Fill{Capacity > 0 ? FText::AsPercent(Used / Capacity) : INVTEXT("�"),
-                    FText::Format(INVTEXT("{0} / {1}"), Tonnes(Used), Tonnes(Capacity))};
+                    FText::Format(INVTEXT("{0} / {1}"), Tonnes(Used), Tonnes(Capacity)),
+                    FText::Format(INVTEXT("Stored: {0}\nReserved capacity: {1}\nUnreserved space: {2}"),
+                        Tonnes(Used), Tonnes(Reserved), Tonnes(FMath::Max(0.0, Capacity - Used - Reserved)))};
                 const FFreightCell State{Inventory.bOperational ? INVTEXT("OPERATIONAL") : INVTEXT("OFFLINE")};
                 const FFreightCell SystemName{FreightPlaceName(Inventory.System.ToString())};
                 TMap<FName, double> Stock;

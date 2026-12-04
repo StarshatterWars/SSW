@@ -93,16 +93,28 @@ private:
         }
         return Columns;
     }
+    static bool CanCommandSlot(const Hangar& Bay, const HangarSlot* Slot, int32 Command)
+    {
+        if (!Slot)
+            return false;
+
+        const int State = Bay.GetState(Slot);
+        switch (Command)
+        {
+        case 0: return State == Hangar::ALERT;
+        case 1: return State > Hangar::STORAGE && State < Hangar::LAUNCH;
+        case 2: return State == Hangar::ACTIVE && Bay.GetShip(Slot) != nullptr;
+        default: return false;
+        }
+    }
+
     bool Allowed(int32 Command)const {
         if(!CanIssueOrders())return false;
         auto* H=Bay();if(!H || SelectedSquad<0 || SelectedSquad>=H->NumSquadrons())return false;
         for(int Index:SelectedSlots) {
             if(Index<0 || Index>=H->SquadronSize(SelectedSquad))continue;
-            auto* Slot=H->GetSlot(SelectedSquad,Index);if(!Slot)continue;
-            const int State=H->GetState(Slot);
-            if(Command==0 && State==Hangar::ALERT)return true;
-            if(Command==1 && State>Hangar::STORAGE && State<Hangar::LAUNCH)return true;
-            if(Command==2 && State>=Hangar::ACTIVE && H->GetShip(Slot))return true;
+            if (CanCommandSlot(*H, H->GetSlot(SelectedSquad, Index), Command))
+                return true;
         }
         return false;
     }
@@ -126,13 +138,17 @@ private:
         for(int Index:SelectedSlots) {
             if(Index<0 || Index>=H->SquadronSize(SelectedSquad))continue;
             auto* Slot=H->GetSlot(SelectedSquad,Index);
+            if (!CanCommandSlot(*H, Slot, Command))
+                continue;
             if(Command==0){if(H->Launch(SelectedSquad,Index))++Changed;}
             else if(Command==1){if(H->StandDown(SelectedSquad,Index))++Changed;}
             else if(auto* Craft=H->GetShip(Slot)){
                 RadioTraffic::Transmit(new RadioMessage(Craft,Carrier(),RadioMessageAction::RTB));++Changed;
             }
         }
-        StatusMessage=FString::Printf(TEXT("Command accepted for %d fighter(s)."),Changed);
+        StatusMessage = Command == 2
+            ? FString::Printf(TEXT("Recall transmitted to %d of %d selected fighters."), Changed, SelectedSlots.Num())
+            : FString::Printf(TEXT("Command accepted for %d of %d selected fighters."), Changed, SelectedSlots.Num());
         Signature.Empty();Refresh();return FReply::Handled();
     }
     FReply Prepare(bool Package) {
