@@ -4818,6 +4818,17 @@ void UMissionBriefingDlg::ToggleContracts()
     ContractsWidget = CreateWidget<UContractsDlg>(GetOwningPlayer(),
         ResolveFlightPopupClass<UContractsDlg>(GetGameInstance(), TEXT("UI.ContractsPopupClass")));
     if (!ContractsWidget) return;
+    const TWeakObjectPtr<UMissionBriefingDlg> Briefing(this);
+    ContractsWidget->OpenChart=[Briefing](const FNavigationDestination& Destination,bool bSetRoute)
+    {
+        if (auto* Owner=Briefing.Get())
+        {
+            Owner->OpenNavigationPanel({});
+            if (Owner->NavigationPanelWidget)
+                return Owner->NavigationPanelWidget->BrowseChart(Destination,bSetRoute);
+        }
+        return INVTEXT("Navigation is unavailable.");
+    };
     AddFloatingPanel(ContractsPopup, ContractsWidget->TakeWidget(), TEXT("Contracts"), 1,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseContracts));
 }

@@ -16,6 +16,7 @@ struct FRepairHaulOffer
     FGuid JourneyId;
     FName Item,PickupStation,PickupSystem,DeliveryStation,DeliverySystem;
     double Tonnes=0;
+    FName PickupSector,DeliverySector;
 };
 UCLASS()
 class STARSHATTERWARS_API UGalaxyTrafficSubsystem:public UGameInstanceSubsystem,public FTickableGameObject
@@ -34,6 +35,7 @@ public:
     void ApplyExternalTraffic(FGalaxyTrafficState&&);
     void ReportExternalTraffic(TFunctionRef<void(FGuid,bool,bool,EGalaxyTrafficPhase)>);
     TArray<FRepairHaulOffer> GetRepairHaulOffers() const;
+    const TMap<FName,FGalaxyTrafficEndpoint>& GetChartEndpoints() const { return Endpoints; }
     FText HandleRepairHaul(bool bDeliver, FGuid Selected={});
     FText ReconcileServiceRepairHaul();
     int32 GetFacilityCount()const{return Facilities.Num();}

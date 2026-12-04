@@ -20,6 +20,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "NavigationDestination.h"
 #include "BaseScreen.h"
 #include "MissionNavObjectListObject.h"
 #include "LiveNavigationData.h"
@@ -95,6 +96,14 @@ public:
     void HandleGalaxySystemSelected(const FString& InSystemName);
 
     void HandleGalaxySystemActivated(const FString& InSystemName);
+    TArray<FNavigationDestination> GetChartDestinations() const;
+    FNavigationDestination GetChartSelection() const;
+    void BrowseDestination(const FNavigationDestination& Destination);
+    FText PlanRoute(const FNavigationDestination& Destination);
+    bool IsLiveChart() const { return bInMissionNavigation && !TerminalMode.IsSet(); }
+    void ReturnToGalaxyChart();
+    bool EnterOrbitalChart(OrbitalBody& Body);
+    void ReturnToSystemChart();
 
     const FString& GetSelectedGalaxySystemName() const { return SelectedSystemName; }
     void HandleSectorMissionElementSelected(MissionElement* InElement);
@@ -112,6 +121,7 @@ protected:
     float LiveRefreshElapsed = 0;
     bool bUpdatingLiveList = false;
     FString LiveViewedSector, LastPlayerSector;
+    TOptional<FNavigationDestination> ChartSelection;
     TArray<FLiveNavigationContact> LiveContacts;
     FDelegateHandle MissionUnloadHandle;
     virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;

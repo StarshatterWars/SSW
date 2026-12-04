@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "InMissionPanelBase.h"
+#include "NavigationDestination.h"
 #include "NavigationDlg.generated.h"
 
 class UMissionNavDlg;
@@ -15,10 +16,12 @@ public:
     void SetTerminalView(bool bRegion) { TerminalRegionView = bRegion; }
     void RefreshTerminalMap();
     TSharedRef<SWidget> MakeWallDisplay();
+    FText BrowseChart(const FNavigationDestination& Destination,bool bSetRoute);
 
 private:
     TOptional<bool> TerminalRegionView;
     TSharedPtr<SWidget> WallNavigationRoot;
+    FText ChartStatus;
 protected:
     // Retained for old Blueprint serialization; live content is always enabled.
     UPROPERTY(EditDefaultsOnly, Category="Navigation")

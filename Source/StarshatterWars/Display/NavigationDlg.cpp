@@ -16,6 +16,8 @@
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SSearchBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SNullWidget.h"
 
 TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
@@ -45,7 +47,57 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
     UButton* WaypointStyle = WidgetTree->ConstructWidget<UButton>();
     MissionUIStyle::ApplyActionButtonStyle(WaypointStyle, TEXT("Blue"));
     FooterButtonStyle = WaypointStyle->GetStyle();
+    const auto Results=SNew(SScrollBox);
+    const TWeakObjectPtr<UNavigationDlg> Chart(this);
     const TSharedRef<SWidget> MapBody = SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(8, 6)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().FillWidth(1)
+            [
+                SNew(SSearchBox).HintText(INVTEXT("Search systems, planets, moons, sectors or stations"))
+                .OnTextChanged_Lambda([Chart,Results](const FText& Input)
+                {
+                    Results->ClearChildren();
+                    const FString Query=Input.ToString().TrimStartAndEnd();
+                    Results->SetVisibility(Query.IsEmpty()?EVisibility::Collapsed:EVisibility::Visible);
+                    if (!Chart.IsValid() || !Chart->NavigationMap || Query.IsEmpty()) return;
+                    int32 Count=0;
+                    for (const auto& Destination : Chart->NavigationMap->GetChartDestinations())
+                    {
+                        if (!Destination.Matches(Query)) continue;
+                        Results->AddSlot()
+                        [
+                            SNew(SButton).HAlign(HAlign_Left)
+                            .OnClicked_Lambda([Chart,Destination,WeakResults=TWeakPtr<SScrollBox>(Results)]()
+                            {
+                                if (Chart.IsValid()) Chart->BrowseChart(Destination,false);
+                                if (auto List=WeakResults.Pin()) List->SetVisibility(EVisibility::Collapsed);
+                                return FReply::Handled();
+                            })
+                            [SNew(STextBlock).Text(FText::FromString(Destination.Label()))]
+                        ];
+                        if (++Count==20) break;
+                    }
+                    if (Count==0)
+                        Results->AddSlot()[SNew(STextBlock).Text(INVTEXT("No charted locations match."))];
+                })
+            ]
+            + SHorizontalBox::Slot().AutoWidth().Padding(8,0,0,0)
+            [
+                SNew(SButton).Text(INVTEXT("Set Route")).ButtonStyle(&FooterButtonStyle)
+                .OnClicked_Lambda([Chart]()
+                {
+                    if (Chart.IsValid() && Chart->NavigationMap)
+                        Chart->ChartStatus=Chart->NavigationMap->PlanRoute(Chart->NavigationMap->GetChartSelection());
+                    return FReply::Handled();
+                })
+            ]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8,0)
+        [SNew(SBox).MaxDesiredHeight(130)[Results]]
+        + SVerticalBox::Slot().AutoHeight().Padding(8,2)
+        [SNew(STextBlock).Text_Lambda([Chart](){return Chart.IsValid()?Chart->ChartStatus:FText::GetEmpty();})]
         + SVerticalBox::Slot().AutoHeight().Padding(8.f, 4.f)
         [
             SNew(SHorizontalBox)
@@ -67,12 +119,22 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
         ]
         + SVerticalBox::Slot().FillHeight(1.f)[NavigationMap->TakeWidget()];
     NavigationMap->RefreshFromMission();
+    Results->SetVisibility(EVisibility::Collapsed);
     const TWeakObjectPtr<UNavigationDlg> Owner(this);
     return SNew(SNavigationPopup).Embedded(true).MapWidget(MapBody)
         .FooterHost(FooterContent)
         .ResolveShip([Owner]()->Ship*{return Owner.IsValid()?Owner->ResolvePanelShip():nullptr;})
         .CanOperate([Owner](){return Owner.IsValid() && Owner->GetWorld() && !Owner->GetWorld()->IsPaused();})
         .OnClose(FSimpleDelegate::CreateWeakLambda(this,[this](){RequestPanelClose();}));
+}
+
+FText UNavigationDlg::BrowseChart(const FNavigationDestination& Destination,bool bSetRoute)
+{
+    if (!NavigationMap || TerminalRegionView.IsSet())
+        return INVTEXT("Navigation is unavailable.");
+    NavigationMap->BrowseDestination(Destination);
+    ChartStatus=bSetRoute?NavigationMap->PlanRoute(Destination):FText::FromString(Destination.Label());
+    return ChartStatus;
 }
 
 TSharedRef<SWidget> UNavigationDlg::MakeWallDisplay()

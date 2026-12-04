@@ -39,6 +39,7 @@
 #include "StarshatterEnvironmentSubsystem.h"
 #include "StarSystem.h"
 #include "Orbital.h"
+#include "MissionNavDlg.h"
 #include "OrbitalBody.h"
 #include "OrbitalRegion.h"
 
@@ -1829,18 +1830,57 @@ FReply USystemMapPanel::NativeOnMouseWheel(
     const FPointerEvent& InMouseEvent)
 {
     const float Delta = InMouseEvent.GetWheelDelta();
-
-    UE_LOG(LogTemp, Warning, TEXT("[SystemMapPanel] Mouse wheel delta: %f"), Delta);
+    auto* Chart = Cast<UMissionNavDlg>(NavigationOwner);
+    const bool bLiveChart = Chart && Chart->IsLiveChart();
+    const FVector2D Point = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+    const auto ZoomAtCursor = [&](float Direction)
+    {
+        const float BaseZoom = bCameraAnimating ? TargetZoom : ZoomScale;
+        const FVector2D BasePan = bCameraAnimating ? TargetPan : PanOffset;
+        StartZoomStep(Direction * BaseZoom * 0.25f);
+        const FVector2D CursorOffset = Point - InGeometry.GetLocalSize() * 0.5;
+        TargetPan = ClampPanOffset(
+            CursorOffset + (BasePan - CursorOffset) * (TargetZoom / BaseZoom), InGeometry.GetLocalSize());
+    };
 
     if (Delta > 0.0f)
     {
-        ZoomIn();
+        if (bLiveChart && MissionBodyPreview && !FocusedMoon &&
+            (bCameraAnimating?TargetZoom:ZoomScale)>=1.2f)
+        {
+            TArray<FProjectedMapBody> Bodies;
+            BuildMissionProjection(InGeometry.GetLocalSize(),Bodies);
+            Bodies.Sort([](const FProjectedMapBody& A,const FProjectedMapBody& B){return A.Depth<B.Depth;});
+            for (const auto& Body : Bodies)
+                if (Body.Body!=FocusedPlanet && Body.Body!=CachedPrimaryStarBody &&
+                    FVector2D::Distance(Point,Body.Center)<=FMath::Max(9.f,Body.Diameter*.5f))
+                {
+                    FocusMissionBody(Body.Body);
+                    return FReply::Handled();
+                }
+        }
+        if (bLiveChart && FocusedPlanet && (bCameraAnimating ? TargetZoom : ZoomScale) >= 3.0f - 0.01f)
+        {
+            OrbitalBody* FocusedBody = FocusedMoon ? FocusedMoon : FocusedPlanet;
+            if (Chart->EnterOrbitalChart(*FocusedBody)) return FReply::Handled();
+        }
+        if (bLiveChart) ZoomAtCursor(1.0f);
+        else ZoomIn();
         return FReply::Handled();
     }
 
     if (Delta < 0.0f)
     {
-        ZoomOut();
+        if (bLiveChart && OnPrimaryStarActivated.IsBound() &&
+            (bCameraAnimating ? TargetZoom : ZoomScale) <= MinZoomScale + 0.01f)
+        {
+            if (FocusedMoon) ReturnToPlanetView();
+            else if (FocusedPlanet) ShowSystemOverview();
+            else OnPrimaryStarActivated.Execute(ViewedSystemName);
+            return FReply::Handled();
+        }
+        if (bLiveChart) ZoomAtCursor(-1.0f);
+        else ZoomOut();
         return FReply::Handled();
     }
 

@@ -34,6 +34,7 @@
 #include "MissionNavObjectLVElement.h"
 
 #include "GalaxyMapPanel.h"
+#include "GalaxyTrafficSubsystem.h"
 #include "SectorMapPanel.h"
 #include "SSWRuntimeSubsystem.h"
 #include "SystemMapPanel.h"
@@ -496,9 +497,167 @@ void UMissionNavDlg::SyncGalaxyMissionAndSelectionState()
     }
 
     GalaxyMapPanel->SetRoutePath(Route);
-    if (bInMissionNavigation && !TerminalMode.IsSet() && GetGameInstance())
-        if (auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>())
-            Runtime->SetSelectedJumpRoute(Route);
+}
+
+TArray<FNavigationDestination> UMissionNavDlg::GetChartDestinations() const
+{
+    TArray<FNavigationDestination> Found;
+    auto* Instance=GetGameInstance();
+    const auto* Catalog=Instance?Instance->GetSubsystem<UStarshatterEnvironmentSubsystem>():nullptr;
+    if (!Catalog) return Found;
+    for (StarSystem* System : Catalog->GetRuntimeStarSystems())
+    {
+        if (!System) continue;
+        const FString Name=UTF8_TO_TCHAR(System->GetName());
+        Found.Add({ENavigationDestinationKind::System,Name,Name,{}});
+        TSet<const OrbitalBody*> VisitedBodies;
+        auto AddBody = [&](auto&& Visit, OrbitalBody* Body) -> void
+        {
+            if (!Body || VisitedBodies.Contains(Body)) return;
+            VisitedBodies.Add(Body);
+            if (Body->GetType() == Orbital::PLANET || Body->GetType() == Orbital::MOON)
+                Found.Add({ENavigationDestinationKind::Body, Name, UTF8_TO_TCHAR(Body->GetName()), {}});
+            for (ListIter<OrbitalBody> Satellites = Body->Satellites(); ++Satellites;)
+                Visit(Visit, Satellites.value());
+        };
+        for (ListIter<OrbitalBody> Bodies = System->GetBodies(); ++Bodies;)
+            AddBody(AddBody, Bodies.value());
+        for (ListIter<OrbitalRegion> Regions=System->GetAllRegions(); ++Regions;)
+            if (const auto* Region=Regions.value())
+            {
+                const FString Sector=UTF8_TO_TCHAR(Region->GetName());
+                Found.Add({ENavigationDestinationKind::Sector,Name,Sector,Sector});
+            }
+    }
+    if (const auto* Traffic=Instance->GetSubsystem<UGalaxyTrafficSubsystem>())
+        for (const auto& Pair : Traffic->GetChartEndpoints())
+        {
+            const auto& Station=Pair.Value;
+            if (!Station.Station.IsNone() && Station.bPhysical)
+                Found.Add({ENavigationDestinationKind::Station,Station.System.ToString(),
+                    Station.Station.ToString(),Station.Region.ToString()});
+        }
+    Found.Sort([](const auto& A,const auto& B)
+    {
+        if (A.System!=B.System) return A.System<B.System;
+        if (A.Kind!=B.Kind) return A.Kind<B.Kind;
+        if (A.Name!=B.Name) return A.Name<B.Name;
+        return A.Sector<B.Sector;
+    });
+    return Found;
+}
+
+FNavigationDestination UMissionNavDlg::GetChartSelection() const
+{
+    return ChartSelection.IsSet()?ChartSelection.GetValue():
+        FNavigationDestination{ENavigationDestinationKind::System,SelectedSystemName,SelectedSystemName,{}};
+}
+
+void UMissionNavDlg::ReturnToGalaxyChart()
+{
+    if (IsLiveChart()) SetNavMode(EMissionNavMode::GALAXY);
+}
+
+bool UMissionNavDlg::EnterOrbitalChart(OrbitalBody& Body)
+{
+    if (!IsLiveChart()) return false;
+    OrbitalRegion* Region = nullptr;
+    for (ListIter<OrbitalRegion> Regions = Body.Regions(); ++Regions;)
+    {
+        if (!Regions.value()) continue;
+        if (!Region) Region = Regions.value();
+        if (LiveViewedSector == UTF8_TO_TCHAR(Regions.value()->GetName()))
+        {
+            Region = Regions.value();
+            break;
+        }
+    }
+    if (!Region) return false;
+    const FString Sector = UTF8_TO_TCHAR(Region->GetName());
+    BrowseDestination({ENavigationDestinationKind::Sector, SelectedSystemName, Sector, Sector});
+    return true;
+}
+
+void UMissionNavDlg::ReturnToSystemChart()
+{
+    if (!IsLiveChart()) return;
+    ChartSelection.Reset();
+    SetNavMode(EMissionNavMode::SYSTEM);
+}
+
+void UMissionNavDlg::BrowseDestination(const FNavigationDestination& Destination)
+{
+    if (!IsLiveChart() || Destination.System.IsEmpty()) return;
+    SelectedSystemName=Destination.System;
+    LiveViewedSector=Destination.Sector;
+    ChartSelection=Destination;
+    SetNavMode(Destination.Sector.IsEmpty()?EMissionNavMode::SYSTEM:EMissionNavMode::SECTOR);
+    if (Destination.Kind==ENavigationDestinationKind::Body && SystemMapPanel)
+        SystemMapPanel->CenterOnBodyByName(Destination.Name);
+    if (Destination.Kind==ENavigationDestinationKind::Station && SectorMapPanel)
+        for (const auto& Contact : LiveContacts)
+            if (Contact.Type==EMissionNavObjectType::Station && Contact.System==Destination.System &&
+                Contact.Sector==Destination.Sector && Contact.Name==Destination.Name)
+            {
+                SectorMapPanel->SelectLiveContact(Contact.Id,true);
+                break;
+            }
+}
+
+FText UMissionNavDlg::PlanRoute(const FNavigationDestination& Destination)
+{
+    auto* Simulation=Sim::GetSim();
+    auto* Player=Simulation?Simulation->GetPlayerShip():nullptr;
+    auto* Runtime=GetGameInstance()?GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>():nullptr;
+    if (!IsLiveChart() || !Runtime || !Player || !Simulation->HasSimulationAuthority() ||
+        Player->IsDead() || Player->IsDying() || !Player->GetRegion() || !Player->GetRegion()->GetSystem() ||
+        Destination.System.IsEmpty())
+        return INVTEXT("Route planning is unavailable.");
+
+    const FString Origin=UTF8_TO_TCHAR(Player->GetRegion()->GetSystem()->GetName());
+    const auto Route=FindShortestGalaxyRoute(Origin,Destination.System);
+    if (Route.IsEmpty())
+        return INVTEXT("No jump route reaches this destination.");
+    if (Route.Num()>1)
+    {
+        Runtime->SetSelectedJumpRoute(Route);
+        return FText::Format(INVTEXT("{0} jumps to {1}. Final destination: {2}."),
+            FText::AsNumber(Route.Num()-1),FText::FromString(Destination.System),FText::FromString(Destination.Name));
+    }
+    if (Destination.Sector.IsEmpty())
+        return INVTEXT("Select a sector or station in this system.");
+    auto* Region=Simulation->FindRegion(Destination.Sector);
+    if (!Region || Region->GetSystem()!=Player->GetRegion()->GetSystem())
+        return INVTEXT("This sector is charted, but its flight coordinates are unavailable in this mission.");
+
+    Ship* Station=Destination.Kind==ENavigationDestinationKind::Station
+        ? Simulation->FindShip(TCHAR_TO_UTF8(*Destination.Name),Region->GetName()) : nullptr;
+    if (Destination.Kind==ENavigationDestinationKind::Station &&
+        (!Station || Station->GetRegion()!=Region || Station->IsDead() || Station->IsDying()))
+        return INVTEXT("The charted station is unavailable in this mission.");
+    if (Player->GetElement() && Player->GetElementIndex()!=1)
+        return INVTEXT("Only the flight lead can set the flight route.");
+
+    FVector Point=FVector::ZeroVector;
+    if (Station)
+    {
+        const FVector StandOff=Region==Player->GetRegion() ?
+            (Player->GetLocation()-Station->GetLocation()).GetSafeNormal() : FVector::ForwardVector;
+        Point=OtherHand(Station->GetLocation()+StandOff*FMath::Max(2500.0,Station->GetNavigationHullRadius()*2.0));
+    }
+    auto& Plan=Player->GetFlightPlan();
+    for (int32 Index=Plan.size()-1; Index>=0; --Index)
+        if (auto* Waypoint=Plan.at(Index);Waypoint && FCStringAnsi::Strcmp(Waypoint->GetTargetDesc(),"Chart route")==0)
+            Player->DelNavPoint(Waypoint);
+    auto* Waypoint=new Instruction(Region,Point);
+    Waypoint->SetSpeed(500);
+    Waypoint->SetTargetDesc("Chart route");
+    Player->AddNavPoint(Waypoint);
+    if (auto* Attached=Player->GetFlightPlan().remove(Waypoint))
+        Player->GetFlightPlan().insert(Attached,0);
+    Runtime->SetSelectedJumpRoute({});
+    RefreshLiveNavigation();
+    return FText::Format(INVTEXT("Flight waypoint set for {0}."),FText::FromString(Destination.Name));
 }
 
 void UMissionNavDlg::SyncSubPanels()
@@ -934,6 +1093,8 @@ void UMissionNavDlg::BuildRuntimeLayout()
     else
     {
         SystemMapPanel->SetOwnerNavDlg(this);
+        if (IsLiveChart())
+            SystemMapPanel->OnPrimaryStarActivated.BindWeakLambda(this,[this](const FString&){ReturnToGalaxyChart();});
         SystemMapPanel->EnableMissionBodyMeshes();
         SystemPanelHost->SetContent(SystemMapPanel);
 
@@ -2641,6 +2802,7 @@ void UMissionNavDlg::HandleGalaxySystemSelected(const FString& InSystemName)
     }
 
     SelectedSystemName = InSystemName;
+    ChartSelection=FNavigationDestination{ENavigationDestinationKind::System,InSystemName,InSystemName,{}};
 
     SyncGalaxyMissionAndSelectionState();
     SyncSubPanels();
@@ -3013,6 +3175,9 @@ void UMissionNavDlg::HandleLiveContactSelected(uint32 Id)
     for (const auto& Contact : LiveContacts)
     {
         if (Contact.Id != Id) continue;
+        if (Contact.Type == EMissionNavObjectType::Station)
+            ChartSelection = FNavigationDestination{
+                ENavigationDestinationKind::Station, Contact.System, Contact.Name, Contact.Sector};
         CurrentFilterMode = Contact.Type == EMissionNavObjectType::Station ? EMissionNavFilterMode::STATION
             : Contact.Type == EMissionNavObjectType::Starship ? EMissionNavFilterMode::STARSHIP : EMissionNavFilterMode::FIGHTER;
         RefreshFilterSelection();

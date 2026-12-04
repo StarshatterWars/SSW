@@ -546,7 +546,7 @@ TArray<FRepairHaulOffer> UGalaxyTrafficSubsystem::GetRepairHaulOffers() const
         if (!Pickup || !Delivery || !IsRepairHaulOffer(Journey,Info,Fleet,Craft->GetIFF()))
             continue;
         Offers.Add({Journey.Id,Journey.Item,Pickup->Station,Pickup->System,Delivery->Station,Delivery->System,
-            Journey.Quantity*Journey.UnitTonnes});
+            Journey.Quantity*Journey.UnitTonnes,Pickup->Region,Delivery->Region});
     }
     return Offers;
 }

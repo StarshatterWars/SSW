@@ -544,6 +544,12 @@ FReply USectorMapPanel::NativeOnMouseWheel(
 {
     const float WheelDelta = InMouseEvent.GetWheelDelta();
 
+    if (WheelDelta < 0.0f && ZoomScale <= MinZoomScale + 0.01f && OwnerNavDlg && OwnerNavDlg->IsLiveChart())
+    {
+        OwnerNavDlg->ReturnToSystemChart();
+        return FReply::Handled();
+    }
+
     if (!FMath::IsNearlyZero(WheelDelta))
     {
         const FVector2D PanelSize = InGeometry.GetLocalSize();

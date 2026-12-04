@@ -220,6 +220,37 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
             *RepairHaulFeedback=Traffic->HandleRepairHaul(bDeliver,RepairOfferSelected->IsValid()?(*RepairOfferSelected)->JourneyId:FGuid{});
         return FReply::Handled();
     };
+    const auto ChartRepairHaul=[this,RepairHaulFeedback,RepairOfferSelected](bool bRoute)
+    {
+        if (!OpenChart) return FReply::Handled();
+        auto* Instance=GetGameInstance();
+        const auto* Pilots=Instance?Instance->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;
+        const auto* Traffic=Instance?Instance->GetSubsystem<UGalaxyTrafficSubsystem>():nullptr;
+        FNavigationDestination Destination;
+        Destination.Kind=ENavigationDestinationKind::Station;
+        if (Pilots && Pilots->HasLoaded() && Traffic)
+        {
+            const auto& Info=Pilots->GetPlayerInfo();
+            if (Info.RepairHaul.IsActive())
+            {
+                FName Endpoint=Info.RepairHaul.DeliveryEndpoint;
+                if (Endpoint.IsNone())
+                    if (const auto* Trip=Info.Traffic.Journeys.FindByPredicate([&](const auto& Row){return Row.Id==Info.RepairHaul.JourneyId;}))
+                        Endpoint=Trip->Destination;
+                if (const auto* Station=Traffic->GetChartEndpoints().Find(Endpoint))
+                    Destination={ENavigationDestinationKind::Station,Station->System.ToString(),
+                        Station->Station.ToString(),Station->Region.ToString()};
+            }
+            else if (RepairOfferSelected->IsValid())
+            {
+                const auto& Offer=**RepairOfferSelected;
+                Destination={ENavigationDestinationKind::Station,Offer.PickupSystem.ToString(),
+                    Offer.PickupStation.ToString(),Offer.PickupSector.ToString()};
+            }
+        }
+        *RepairHaulFeedback=Destination.System.IsEmpty()?INVTEXT("Select a charted repair booking first."):OpenChart(Destination,bRoute);
+        return FReply::Handled();
+    };
     const auto AddTab = [&Tabs, Tab, Refresh, SelectedId, Feedback](const FText& Label, ETab Value)
     {
         Tabs->AddSlot().AutoWidth().Padding(0, 0, 16, 0)
@@ -401,6 +432,10 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
                 [SNew(SButton).Text(INVTEXT("Pick up booked repair freight")).OnClicked_Lambda([HandleRepairHaul](){return HandleRepairHaul(false);})]
                 + SHorizontalBox::Slot().AutoWidth()
                 [SNew(SButton).Text(INVTEXT("Deliver repair freight")).OnClicked_Lambda([HandleRepairHaul](){return HandleRepairHaul(true);})]
+                + SHorizontalBox::Slot().AutoWidth().Padding(8,0,0,0)
+                [SNew(SButton).Text(INVTEXT("Show on Map")).OnClicked_Lambda([ChartRepairHaul](){return ChartRepairHaul(false);})]
+                + SHorizontalBox::Slot().AutoWidth().Padding(8,0,0,0)
+                [SNew(SButton).Text(INVTEXT("Set Route")).OnClicked_Lambda([ChartRepairHaul](){return ChartRepairHaul(true);})]
             ]
             + SVerticalBox::Slot().AutoHeight()
             [SNew(STextBlock).AutoWrapText(true).Text_Lambda([RepairHaulFeedback](){return *RepairHaulFeedback;})]

@@ -1161,6 +1161,18 @@ FReply UGalaxyMapPanel::NativeOnMouseWheel(const FGeometry& InGeometry, const FP
 
     if (Delta > 0.0f)
     {
+        if (OwnerNavDlg && OwnerNavDlg->IsLiveChart() && TargetZoom>=MaxZoom-0.01f)
+        {
+            FString System;
+            const auto Point=InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+            if (!HitTestSystemAtLocalPoint(Point,System)) System=SelectedSystemName;
+            if (!System.IsEmpty())
+            {
+                OwnerNavDlg->HandleGalaxySystemSelected(System);
+                OwnerNavDlg->HandleGalaxySystemActivated(System);
+                return FReply::Handled();
+            }
+        }
         ZoomIn();
     }
     else if (Delta < 0.0f)
