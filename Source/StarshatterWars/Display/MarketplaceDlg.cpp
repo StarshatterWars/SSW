@@ -194,6 +194,8 @@ namespace
     struct FMarketRecord
     {
         FGuid Id;FString Item,Kind,Status;double Quantity=0,Price=0;int64 Credits=0,Time=0,Sequence=0;
+        FString Market;
+        double Filled=0,ReservedCargo=0;
     };
     using FMarketRecordPtr=TSharedPtr<FMarketRecord>;
     class SMarketRecordRow:public SMultiColumnTableRow<FMarketRecordPtr>
@@ -207,13 +209,17 @@ namespace
             FText Text;
             if(Column=="Item")Text=FText::FromString(Record->Item);
             else if(Column=="Kind")Text=FText::FromString(Record->Kind);
+            else if(Column=="Market")Text=FText::FromString(Record->Market);
+            else if(Column=="Filled")Text=FText::AsNumber(Record->Filled);
+            else if(Column=="ReservedCargo")Text=FText::AsNumber(Record->ReservedCargo);
             else if(Column=="Quantity")Text=FText::AsNumber(Record->Quantity);
             else if(Column=="Price")Text=FText::AsNumber(Record->Price);
             else if(Column=="Credits")Text=FText::AsNumber(Record->Credits);
             else if(Column=="Status")Text=FText::FromString(Record->Status);
             return SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12)).Text(Text.ToUpper()).ToolTip(MissionUIStyle::MakeToolTip(Text))
                 .Margin(FMargin(8,5)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
-                .Justification(Column=="Quantity" || Column=="Price" || Column=="Credits"?ETextJustify::Right:ETextJustify::Left);
+                .Justification(Column=="Quantity" || Column=="Price" || Column=="Credits" ||
+                    Column=="Filled" || Column=="ReservedCargo"?ETextJustify::Right:ETextJustify::Left);
         }
     private:FMarketRecordPtr Record;
     };
@@ -266,6 +272,9 @@ namespace
                 const auto& L=*(RecordSortMode==EColumnSortMode::Descending?B:A);const auto& R=*(RecordSortMode==EColumnSortMode::Descending?A:B);
                 if(RecordSort=="Item")return L.Item<R.Item;
                 if(RecordSort=="Kind")return L.Kind<R.Kind;
+                if(RecordSort=="Market")return L.Market<R.Market;
+                if(RecordSort=="Filled")return L.Filled<R.Filled;
+                if(RecordSort=="ReservedCargo")return L.ReservedCargo<R.ReservedCargo;
                 if(RecordSort=="Quantity")return L.Quantity<R.Quantity;
                 if(RecordSort=="Price")return L.Price<R.Price;
                 if(RecordSort=="Credits")return L.Credits<R.Credits;
@@ -278,14 +287,22 @@ namespace
         void RefreshRecords()
         {
             Orders.Reset();History.Reset();const auto* Simulation=Sim::GetSim();if(!Simulation)return;
-            const auto& State=Simulation->ReadEconomy();const FName Local=FEconomyRuntime::Warehouse(System,TEXT("NPC Market"),TEXT("Stock"));
+            const auto& State=Simulation->ReadEconomy();
             const auto Name=[this](FName Item)->FString{for(const auto& Offer:Offers)if(FName(*Offer->Name)==Item)return Offer->DisplayName();return Item.ToString();};
             for(const auto& Pair:State.MarketOrders)
             {
-                const auto& Order=Pair.Value;if(Order.Owner!=FEconomyLedger::Pilot() || Order.Market!=Local)continue;
+                const auto& Order=Pair.Value;if(Order.Owner!=FEconomyLedger::Pilot())continue;
                 auto Row=MakeShared<FMarketRecord>();Row->Id=Order.Id;Row->Item=Name(Order.Item);Row->Kind=Order.Side==EMarketOrderSide::Buy?TEXT("BUY"):TEXT("SELL");
                 Row->Quantity=Order.Remaining;Row->Price=double(Order.UnitPrice);Row->Credits=Order.EscrowCredits;Row->Time=Order.CreatedUtc;Row->Sequence=Order.Sequence;
-                Row->Status=Order.State==EMarketOrderState::Open?TEXT("OPEN"):Order.State==EMarketOrderState::Filled?TEXT("FILLED"):Order.State==EMarketOrderState::Expired?TEXT("EXPIRED"):TEXT("CANCELLED");Orders.Add(Row);
+                Row->Market=Order.Market.ToString();
+                Row->Market.RemoveFromEnd(TEXT("/Stock"));
+                Row->Filled=FMath::Max(0.0,Order.Quantity-Order.Remaining);
+                if(const auto* Reservation=State.Reservations.Find(Order.CargoReservation))
+                    Row->ReservedCargo=Reservation->Quantity;
+                Row->Status=Order.State==EMarketOrderState::Open
+                    ? (Row->Filled>0 ? TEXT("PARTIALLY FILLED") : TEXT("OPEN"))
+                    : Order.State==EMarketOrderState::Filled?TEXT("FILLED"):Order.State==EMarketOrderState::Expired?TEXT("EXPIRED"):TEXT("CANCELLED");
+                Orders.Add(Row);
             }
             int64 Sequence=0;
             for(const auto& Entry:State.Journal)
@@ -301,7 +318,9 @@ namespace
         bool CanManageOrder() const
         {
             const auto* Simulation=Sim::GetSim();const auto* Order=Simulation?Simulation->ReadEconomy().MarketOrders.Find(SelectedOrder):nullptr;
-            return FStationServices::CanQueueMarketAction(Instance.Get()) && FStationServices::IsDocked() && Order && Order->Owner==FEconomyLedger::Pilot() && Order->State==EMarketOrderState::Open;
+            return FStationServices::CanQueueMarketAction(Instance.Get()) && FStationServices::IsDocked() &&
+                Order && Order->Owner==FEconomyLedger::Pilot() && Order->State==EMarketOrderState::Open &&
+                Order->Market==FEconomyRuntime::Warehouse(System,TEXT("NPC Market"),TEXT("Stock"));
         }
         void OrderAction(int32 Action)
         {
@@ -546,7 +565,13 @@ TSharedRef<SWidget> UMarketplaceDlg::RebuildWidget()
                 .OnSort_Lambda([Table](EColumnSortPriority::Type,const FName& Id,EColumnSortMode::Type Mode){Table->RecordSort=Id;Table->RecordSortMode=Mode;Table->SortRecords();}));
         };
         Column("Item",INVTEXT("ITEM"),2.2);Column("Kind",History?INVTEXT("TRANSACTION"):INVTEXT("SIDE"),1.5);
-        Column("Quantity",INVTEXT("QUANTITY"),1);Column("Price",INVTEXT("CR / UNIT"),1);
+        Column("Quantity",History?INVTEXT("QUANTITY"):INVTEXT("REMAINING"),1.2);Column("Price",INVTEXT("CR / UNIT"),1);
+        if(!History)
+        {
+            Column("Market",INVTEXT("MARKET"),2);
+            Column("Filled",INVTEXT("FILLED"),1);
+            Column("ReservedCargo",INVTEXT("HELD UNITS"),1.2);
+        }
         Column("Credits",History?INVTEXT("CREDITS"):INVTEXT("ESCROW CR"),1.2);Column("Status",History?INVTEXT("UTC"):INVTEXT("STATUS"),1.8);
         return SNew(SListView<FMarketRecordPtr>).ListItemsSource(History?&Table->History:&Table->Orders).HeaderRow(Columns)
             .SelectionMode(ESelectionMode::Single)

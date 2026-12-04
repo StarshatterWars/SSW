@@ -146,7 +146,12 @@ bool FRepairShortageTest::RunTest(const FString&)
  F.Context.Now+=100000;RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
  TestEqual(TEXT("Waiting consumes time without healing"),F.Fleet.Hulls.FindChecked(F.Id).Condition.HullCondition,.2f);
  const FName Depot=RepairAI::Depot(F.Fleet,1,TEXT("Janus"));
- const auto Materials=F.Job().Materials;for(const auto& Pair:Materials)FEconomyLedger::Deposit(F.Economy,Depot,Pair.Key,Pair.Value,1);
+ const auto Materials=F.Job().Materials;
+ for(const auto& Pair:Materials)
+ {
+  TestEqual(TEXT("Shortage requests the required stock through freight demand"),F.Economy.Inventories.FindChecked(Depot).DesiredStock.FindRef(Pair.Key),Pair.Value);
+  FEconomyLedger::Deposit(F.Economy,Depot,Pair.Key,Pair.Value,1);
+ }
  RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);TestEqual(TEXT("Delivered supplies release work"),F.Job().State,EFleetRepairState::Running);
  FString Json;FText Error;FFleetRepairPolicy Policy;
  TestTrue(TEXT("Shipped repair policy readable"),FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("GameData/Production/fleet_repairs.json"))));
@@ -177,14 +182,15 @@ bool FRepairOOBIntegrationTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRepairSupplyRouteTest,"Starshatter.Campaign.RepairAI.DepotsAndFreight",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRepairSupplyRouteTest::RunTest(const FString&)
 {
- FRepairFixture F;RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ FRepairFixture F;F.Policy.InitialParts=0;RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
  const FName Home=RepairAI::Depot(F.Fleet,1,TEXT("Janus")),Parts=DataTableUtils::MakeValidName(TEXT("military spare parts"));
+ const double Required=F.Job().Materials.FindRef(Parts);
+ TestEqual(TEXT("Repair stays blocked until freight arrives"),F.Job().State,EFleetRepairState::Supplies);
  const double Remaining=FEconomyLedger::Quantity(F.Economy,Home,Parts);
  F.Context.SupplySystem=TEXT("Solus");RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
  const FName Away=RepairAI::Depot(F.Fleet,1,TEXT("Solus"));
  TestEqual(TEXT("New system does not mint a second fleet allocation"),FEconomyLedger::Quantity(F.Economy,Away,Parts),0.);
  TestEqual(TEXT("Supplies do not teleport to another system"),FEconomyLedger::Quantity(F.Economy,Home,Parts),Remaining);
- F.Economy.Inventories.FindChecked(Home).DesiredStock.Add(Parts,Remaining+10);
  const FName Source=TEXT("Janus/Parts Factory/Output");auto* Store=FEconomyLedger::CreateInventory(F.Economy,Source,FEconomyRuntime::IndustryOwner(),TEXT("Janus"),1000);Store->TradingOwner=TEXT("Factory business");FEconomyLedger::Deposit(F.Economy,Source,Parts,10,1);
  FGalaxyTrafficEndpoint From;From.Id=TEXT("Parts Factory");From.Station=TEXT("Parts Factory");From.System=TEXT("Janus");From.Sector=TEXT("Janus/Factory");
  FGalaxyTrafficEndpoint To;To.Id=TEXT("Janus Transfer");To.Station=TEXT("Janus Transfer Station");To.System=TEXT("Janus");To.Sector=TEXT("Janus/Transfer");
@@ -194,8 +200,21 @@ bool FRepairSupplyRouteTest::RunTest(const FString&)
  auto* Journey=Traffic.Journeys.FindByPredicate([&](const auto& J){return J.DestinationInventory==Home;});
  if(!TestNotNull(TEXT("Existing freight AI schedules fleet resupply"),Journey))return false;
  TestEqual(TEXT("Booking freight does not credit repair stores"),FEconomyLedger::Quantity(F.Economy,Home,Parts),Remaining);
+ TStrongObjectPtr<UPlayerSaveGame> Save(NewObject<UPlayerSaveGame>());
+ Save->PlayerInfo.Economy=F.Economy;Save->PlayerInfo.Traffic=Traffic;
+ TArray<uint8> Bytes;
+ TestTrue(TEXT("Blocked repair and booked freight save together"),UGameplayStatics::SaveGameToMemory(Save.Get(),Bytes));
+ TStrongObjectPtr<UPlayerSaveGame> Reload(Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromMemory(Bytes)));
+ if(!TestNotNull(TEXT("Repair and freight save reloads"),Reload.Get()))return false;
+ F.Economy=MoveTemp(Reload->PlayerInfo.Economy);Traffic=MoveTemp(Reload->PlayerInfo.Traffic);
+ Journey=Traffic.Journeys.FindByPredicate([&](const auto& J){return J.DestinationInventory==Home;});
+ if(!TestNotNull(TEXT("Booked delivery survives reload"),Journey))return false;
  for(int32 I=0;I<8 && !Journey->IsFinished();++I)TrafficAI::Advance(*Journey,F.Economy,1000,false,true,10,10);
- TestEqual(TEXT("Actual unloading replenishes finite fleet supplies"),FEconomyLedger::Quantity(F.Economy,Home,Parts),Remaining+10);
+ TestEqual(TEXT("Actual unloading replenishes finite fleet supplies"),FEconomyLedger::Quantity(F.Economy,Home,Parts),Required);
+ F.Context.SupplySystem=TEXT("Janus");
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestTrue(TEXT("Delivery starts the same repair"),F.Job().bResourcesConsumed);
+ TestEqual(TEXT("Repair consumes delivered parts"),FEconomyLedger::Quantity(F.Economy,Home,Parts),0.);
  return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFleetRepairWorkerTest,"Starshatter.Domains.Repair.WorkerIsolationRollbackAndStaleFleet",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

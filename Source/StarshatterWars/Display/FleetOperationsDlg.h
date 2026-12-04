@@ -1,0 +1,35 @@
+#pragma once
+
+#include "Blueprint/UserWidget.h"
+#include "FleetOperationsDlg.generated.h"
+
+class Ship;
+class UTaskforceDlg;
+enum class RadioMessageAction : uint8;
+
+UCLASS(Blueprintable)
+class STARSHATTERWARS_API UFleetOperationsDlg : public UUserWidget
+{
+    GENERATED_BODY()
+
+protected:
+    TSharedRef<SWidget> RebuildWidget() override;
+
+private:
+    bool CanIssueOrders() const;
+    FReply IssueOrder(RadioMessageAction Action, bool bEscortConvoy);
+    FReply PrioritizeRepair(FGuid HullId);
+    FReply DeployGroup();
+    FText DescribeTransit() const;
+    FText DescribeReadiness() const;
+    FText DescribeOrderHistory() const;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UTaskforceDlg> TaskforcePanel;
+
+    TArray<FString> OrderHistory;
+    FString DestinationSystem;
+    FString DestinationRegion;
+    FText TransitStatus;
+    FText RepairStatus;
+};

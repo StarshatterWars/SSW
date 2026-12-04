@@ -1,0 +1,166 @@
+{
+  "1/CARRIER_GROUP/4": {
+    "Formation": "Orion",
+    "TaskForce": "Orion Carrier Task Force"
+  },
+  "1/DESTROYER_SQUADRON/68": {
+    "Formation": "Robinson",
+    "TaskForce": "Orion Carrier Task Force"
+  },
+  "1/BATTLE_GROUP/6": {
+    "Formation": "Havoc",
+    "TaskForce": "Adonis Patrol Task Force"
+  },
+  "1/BATTLE_GROUP/5": {
+    "Formation": "Devastator",
+    "TaskForce": "Orion Reserve Task Force"
+  },
+  "1/DESTROYER_SQUADRON/50": {
+    "Formation": "Spectre",
+    "TaskForce": "Orion Reserve Task Force"
+  },
+  "1/DESTROYER_SQUADRON/53": {
+    "Formation": "Morlock",
+    "TaskForce": "Orion Reserve Task Force"
+  },
+  "2/CARRIER_GROUP/5": {
+    "Formation": "Antares",
+    "TaskForce": "Antares Carrier Task Force"
+  },
+  "2/BATTLE_GROUP/7": {
+    "Formation": "Annihilator",
+    "TaskForce": "Pollux Patrol Task Force"
+  },
+  "2/DESTROYER_SQUADRON/40": {
+    "Formation": "Wraith",
+    "TaskForce": "Pollux Patrol Task Force"
+  },
+  "2/DESTROYER_SQUADRON/59": {
+    "Formation": "Clarke",
+    "TaskForce": "Pollux Patrol Task Force"
+  },
+  "2/BATTLE_GROUP/8": {
+    "Formation": "Vortex",
+    "TaskForce": "Antares Reserve Task Force"
+  },
+  "2/DESTROYER_SQUADRON/41": {
+    "Formation": "Demon",
+    "TaskForce": "Antares Reserve Task Force"
+  },
+  "3/CARRIER_GROUP/6": {
+    "Formation": "Archon",
+    "TaskForce": "Task Force 3.7"
+  },
+  "3/DESTROYER_SQUADRON/60": {
+    "Formation": "Gerrond",
+    "TaskForce": "Task Force 3.7"
+  },
+  "3/BATTLE_GROUP/9": {
+    "Formation": "Onslaught",
+    "TaskForce": "Borova Patrol Task Force"
+  },
+  "3/BATTLE_GROUP/10": {
+    "Formation": "Predator",
+    "TaskForce": "Borova Patrol Task Force"
+  },
+  "3/DESTROYER_SQUADRON/44": {
+    "Formation": "Hydra",
+    "TaskForce": "Borova Patrol Task Force"
+  },
+  "3/DESTROYER_SQUADRON/43": {
+    "Formation": "Shadow",
+    "TaskForce": "Archon Reserve Task Force"
+  },
+  "4/CARRIER_GROUP/7": {
+    "Formation": "Titan",
+    "TaskForce": "Titan Carrier Task Force"
+  },
+  "4/DESTROYER_SQUADRON/46": {
+    "Formation": "Typhon",
+    "TaskForce": "Titan Carrier Task Force"
+  },
+  "4/BATTLE_GROUP/14": {
+    "Formation": "Relentless",
+    "TaskForce": "Borova Defense Task Force"
+  },
+  "4/BATTLE_GROUP/15": {
+    "Formation": "Huntress",
+    "TaskForce": "Borova Defense Task Force"
+  },
+  "4/DESTROYER_SQUADRON/61": {
+    "Formation": "Gamma",
+    "TaskForce": "Borova Defense Task Force"
+  },
+  "4/CARRIER_GROUP/12": {
+    "Formation": "Chronos",
+    "TaskForce": "Titan Reserve Task Force"
+  },
+  "4/DESTROYER_SQUADRON/45": {
+    "Formation": "Warlock",
+    "TaskForce": "Titan Reserve Task Force"
+  },
+  "5/CARRIER_GROUP/8": {
+    "Formation": "Hyperion",
+    "TaskForce": "Hyperion Carrier Task Force"
+  },
+  "5/BATTLE_GROUP/17": {
+    "Formation": "Furious",
+    "TaskForce": "Task Force 5.15"
+  },
+  "5/DESTROYER_SQUADRON/47": {
+    "Formation": "Phantom",
+    "TaskForce": "Athenar Patrol Task Force"
+  },
+  "5/DESTROYER_SQUADRON/48": {
+    "Formation": "Enigma",
+    "TaskForce": "Athenar Patrol Task Force"
+  },
+  "6/CARRIER_GROUP/9": {
+    "Formation": "Atlas",
+    "TaskForce": "Atlas Carrier Task Force"
+  },
+  "6/BATTLE_GROUP/14": {
+    "Formation": "Stormwind",
+    "TaskForce": "Atlas Carrier Task Force"
+  },
+  "6/DESTROYER_SQUADRON/61": {
+    "Formation": "Bear",
+    "TaskForce": "Atlas Carrier Task Force"
+  },
+  "6/BATTLE_GROUP/15": {
+    "Formation": "Typhoon",
+    "TaskForce": "Atlas Reserve Task Force"
+  },
+  "6/DESTROYER_SQUADRON/45": {
+    "Formation": "Nightmare",
+    "TaskForce": "Atlas Reserve Task Force"
+  },
+  "6/DESTROYER_SQUADRON/46": {
+    "Formation": "Orknies",
+    "TaskForce": "Atlas Reserve Task Force"
+  },
+  "7/CARRIER_GROUP/11": {
+    "Formation": "Heracles",
+    "TaskForce": "Heracles Carrier Task Force"
+  },
+  "7/BATTLE_GROUP/19": {
+    "Formation": "Demolisher",
+    "TaskForce": "Heracles Carrier Task Force"
+  },
+  "7/DESTROYER_SQUADRON/69": {
+    "Formation": "Drayton",
+    "TaskForce": "Heracles Carrier Task Force"
+  },
+  "7/BATTLE_GROUP/20": {
+    "Formation": "Shrike",
+    "TaskForce": "Dorrath Patrol Task Force"
+  },
+  "7/DESTROYER_SQUADRON/52": {
+    "Formation": "Mysterious",
+    "TaskForce": "Heracles Reserve Task Force"
+  },
+  "7/DESTROYER_SQUADRON/54": {
+    "Formation": "Ogre",
+    "TaskForce": "Heracles Reserve Task Force"
+  }
+}

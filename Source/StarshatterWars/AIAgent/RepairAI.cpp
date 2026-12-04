@@ -202,6 +202,13 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
   Job.Materials.Add(Alloy(),FMath::CeilToDouble(Job.bReplacement?FMath::Max(Scale*Policy.AlloyPerMassRoot,Spec->Mass*.75):Scale*Fraction*Policy.AlloyPerMassRoot));Job.Materials.Add(Kits(),1);
   Orders.Add(Job.Id);Economy.FleetRepairOrders.Add(Job.Id,MoveTemp(Job));Active.Add(Id);Result.bChanged=true;
  }
+ // Priority changes dispatch order without interrupting work already in progress.
+ Orders.StableSort([&](FGuid A, FGuid B)
+ {
+  const auto* First=Fleet.Hulls.Find(Economy.FleetRepairOrders.FindChecked(A).HullId);
+  const auto* Second=Fleet.Hulls.Find(Economy.FleetRepairOrders.FindChecked(B).HullId);
+  return (First && First->bRepairPriority) && !(Second && Second->bRepairPriority);
+ });
  for(FGuid Id:Orders)
  {
   auto& Job=Economy.FleetRepairOrders.FindChecked(Id);if(Job.FleetId!=Fleet.FleetId || Job.IsFinished())continue;
@@ -217,14 +224,22 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
     Job.Shipyard=Yard;
    }
    if(Running>=Policy.Teams){if(Job.State!=EFleetRepairState::Queued){Job.State=EFleetRepairState::Queued;Job.Reason=TEXT("WAITING FOR A FLEET REPAIR TEAM");Result.bChanged=true;}continue;}
-   const auto* DepotStore=Economy.Inventories.Find(Job.Depot);
+   auto* DepotStore=Economy.Inventories.Find(Job.Depot);
    if(!DepotStore || !DepotStore->bOperational || DepotStore->Owner!=FEconomyRuntime::IndustryOwner())
    {if(Job.State!=EFleetRepairState::Supplies || Job.Reason!=TEXT("FLEET SUPPLY DEPOT OFFLINE")){Job.State=EFleetRepairState::Supplies;Job.Reason=TEXT("FLEET SUPPLY DEPOT OFFLINE");Result.bChanged=true;}continue;}
    if(!Job.bResourcesConsumed)
    {
     FString Missing;
-    for(const auto& Material:Job.Materials)if(FEconomyLedger::Available(Economy,Job.Depot,Material.Key)+UE_SMALL_NUMBER<Material.Value)
-     Missing+=FString::Printf(TEXT("%s%s %.0f"),Missing.IsEmpty()?TEXT(""):TEXT(", "),*Material.Key.ToString(),Material.Value-FEconomyLedger::Available(Economy,Job.Depot,Material.Key));
+    for(const auto& Material:Job.Materials)
+    {
+     const double Shortfall=Material.Value-FEconomyLedger::Available(Economy,Job.Depot,Material.Key);
+     if(Shortfall<=UE_SMALL_NUMBER)continue;
+     Missing+=FString::Printf(TEXT("%s%s %.0f"),Missing.IsEmpty()?TEXT(""):TEXT(", "),*Material.Key.ToString(),Shortfall);
+     // The freight dispatcher uses desired stock to reserve and route real supplies.
+     double& Target=DepotStore->DesiredStock.FindOrAdd(Material.Key);
+     const double RequiredStock=FEconomyLedger::Quantity(Economy,Job.Depot,Material.Key)+Shortfall;
+     if(Target<RequiredStock){Target=RequiredStock;Result.bChanged=true;}
+    }
     if(!Missing.IsEmpty())
     {const FString Why=TEXT("AWAITING SUPPLIES: ")+Missing;if(Job.State!=EFleetRepairState::Supplies || Job.Reason!=Why){Job.State=EFleetRepairState::Supplies;Job.Reason=Why;Result.bChanged=true;}continue;}
     // All requirements were preflighted. Candidate state is committed atomically by the host.
