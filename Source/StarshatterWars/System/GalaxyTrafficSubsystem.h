@@ -11,6 +11,12 @@
 
 class Ship;class Sim;class SimRegion;class Mission;
 struct FFractalVerseWorld;
+struct FRepairHaulOffer
+{
+    FGuid JourneyId;
+    FName Item,PickupStation,PickupSystem,DeliveryStation,DeliverySystem;
+    double Tonnes=0;
+};
 UCLASS()
 class STARSHATTERWARS_API UGalaxyTrafficSubsystem:public UGameInstanceSubsystem,public FTickableGameObject
 {
@@ -27,7 +33,8 @@ public:
     bool QuiesceForExternal(FString&);
     void ApplyExternalTraffic(FGalaxyTrafficState&&);
     void ReportExternalTraffic(TFunctionRef<void(FGuid,bool,bool,EGalaxyTrafficPhase)>);
-    FText HandleRepairHaul(bool bDeliver);
+    TArray<FRepairHaulOffer> GetRepairHaulOffers() const;
+    FText HandleRepairHaul(bool bDeliver, FGuid Selected={});
     FText ReconcileServiceRepairHaul();
     int32 GetFacilityCount()const{return Facilities.Num();}
     int32 GetBackgroundMineCount()const{return Mines.Num();}

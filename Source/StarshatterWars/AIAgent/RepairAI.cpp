@@ -109,6 +109,20 @@ bool FFleetRepairPolicy::LoadJson(const FString& Json,FText& Error)
 bool RepairAI::NeedsRepair(const FPlayerHangarShip& Hull){return Damage(Hull)>.001;}
 FName RepairAI::Depot(const FCampaignFleetState& Fleet,int32 Faction,FName System)
 {return FName(*(TEXT("Fleet Repair/")+Fleet.FleetId.ToString(EGuidFormats::Digits)+TEXT("/")+FString::FromInt(Faction)+TEXT("/")+System.ToString()));}
+TMap<FName,TMap<FName,double>> RepairAI::SupplyTargets(const FEconomyState& Economy,const FCampaignFleetState& Fleet,const FFleetRepairContext& Context)
+{
+ TMap<FName,TMap<FName,double>> Targets;
+ for(const auto& Pair:Economy.FleetRepairOrders)
+ {
+  const auto& Order=Pair.Value;
+  if(Order.FleetId!=Fleet.FleetId || Order.State!=EFleetRepairState::Supplies || Order.bResourcesConsumed ||
+     Context.Deployed.Contains(Order.HullId) || Order.Depot!=Depot(Fleet,Context.AlliedFaction,Order.System))
+   continue;
+  for(const auto& Material:Order.Materials)
+   Targets.FindOrAdd(Order.System).FindOrAdd(Material.Key)+=Material.Value;
+ }
+ return Targets;
+}
 FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Economy,const FFleetRepairContext& Context,const FFleetRepairPolicy& Policy)
 {
  FFleetRepairStep Result;

@@ -36,6 +36,7 @@ public:
     using FReply=TFunction<void(bool,TSharedPtr<FJsonObject>,const FString&)>;
     bool Command(TSharedRef<FJsonObject>,FReply,FString& Reason);
     FString NativeJourneyId(FGuid Id) const { return JourneyIds.FindRef(Id); }
+    bool PublishRepairDemand(FGuid Fleet, int32 Faction, const TMap<FName,TMap<FName,double>>& Targets);
     bool Trade(const FNativeMarketCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
     bool TradeHull(const FNativeOwnedCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
     bool InstallIndustry(FIndustryJob,FName System,double Capacity,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
@@ -55,6 +56,10 @@ private:
     TSharedPtr<FJsonObject> ProjectionDocument;
     TMap<FGuid,FString> JourneyIds;
     TSet<FName> ProjectedOffline;
+    TSharedPtr<FJsonObject> PendingRepairDemand;
+    TMap<FString,FString> PublishedRepairDemand;
+    FString PendingRepairScope,PendingRepairSignature,PendingRepairWorld;
+    bool bRepairDemandPending=false;
     void SynchronizeNpc();
     void ObserveTraffic();
     FTSTicker::FDelegateHandle PollHandle;

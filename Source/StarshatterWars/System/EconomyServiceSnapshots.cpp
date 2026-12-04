@@ -12,6 +12,7 @@
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Misc/SecureHash.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonWriter.h"
@@ -37,6 +38,75 @@ TSharedPtr<FJsonObject> MergeProjection(const TSharedPtr<FJsonObject>& Base,cons
     }
     return Result;
 }
+}
+bool UEconomyServiceSubsystem::PublishRepairDemand(FGuid Fleet,int32 Faction,const TMap<FName,TMap<FName,double>>& Targets)
+{
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    if (!IsReady() || !Players || !Players->HasLoaded() || !Fleet.IsValid() || Faction<=0 ||
+        Players->GetEconomy().NpcAuthorityWorldId!=Cached.WorldId || ProjectionProfile!=SnapshotProfileKey(Players))
+        return false;
+    if (bRepairDemandPending)
+        return false;
+    if (PendingRepairDemand && PendingRepairWorld!=Cached.WorldId)
+        PendingRepairDemand.Reset();
+    if (!PendingRepairDemand)
+    {
+        auto Depots=MakeShared<FJsonObject>();
+        TArray<FName> Systems;
+        Targets.GetKeys(Systems);
+        Systems.Sort([](FName A,FName B){return A.LexicalLess(B);});
+        for (const FName System : Systems)
+        {
+            auto Materials=MakeShared<FJsonObject>();
+            const auto& Stock=Targets.FindChecked(System);
+            TArray<FName> Items;
+            Stock.GetKeys(Items);
+            Items.Sort([](FName A,FName B){return A.LexicalLess(B);});
+            for (const FName Item : Items)
+                Materials->SetNumberField(Item.ToString(),Stock.FindChecked(Item));
+            Depots->SetObjectField(System.ToString(),Materials);
+        }
+        FString Signature;
+        if (!FJsonSerializer::Serialize(Depots,TJsonWriterFactory<>::Create(&Signature)))
+            return false;
+        const FString FleetKey=Fleet.ToString(EGuidFormats::Digits);
+        const FString Scope=Cached.WorldId+TEXT("/")+ProjectionProfile+TEXT("/")+FleetKey+FString::Printf(TEXT("/%d"),Faction);
+        if (const auto* Published=PublishedRepairDemand.Find(Scope);Published && *Published==Signature)
+            return true;
+        auto Body=MakeShared<FJsonObject>();
+        Body->SetStringField(TEXT("action"),TEXT("publish_repair_demand"));
+        Body->SetStringField(TEXT("id"),FGuid::NewGuid().ToString(EGuidFormats::Digits));
+        Body->SetStringField(TEXT("worldId"),Cached.WorldId);
+        Body->SetStringField(TEXT("actor"),TEXT("Pilot/")+FMD5::HashAnsiString(*ProjectionProfile));
+        Body->SetStringField(TEXT("fleet"),FleetKey);
+        Body->SetNumberField(TEXT("faction"),Faction);
+        Body->SetObjectField(TEXT("depots"),Depots);
+        PendingRepairDemand=Body;
+        PendingRepairScope=Scope;
+        PendingRepairSignature=Signature;
+        PendingRepairWorld=Cached.WorldId;
+    }
+    bRepairDemandPending=true;
+    FString Why;
+    const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
+    if (!Command(PendingRepairDemand.ToSharedRef(),[Weak](bool bOk,TSharedPtr<FJsonObject> Reply,const FString&)
+    {
+        auto* Self=Weak.Get();
+        if (!Self)
+            return;
+        Self->bRepairDemandPending=false;
+        FString State,World;
+        if (!bOk || !Reply || !Reply->TryGetStringField(TEXT("worldId"),World) || World!=Self->PendingRepairWorld ||
+            !Reply->TryGetStringField(TEXT("state"),State) || State!=TEXT("Accepted"))
+            return;
+        Self->PublishedRepairDemand.Add(Self->PendingRepairScope,Self->PendingRepairSignature);
+        Self->PendingRepairDemand.Reset();
+    },Why))
+        bRepairDemandPending=false;
+    return false;
+}
+namespace
+{
 TSharedPtr<FJsonObject> Read(const FString& Path){FString Text;TSharedPtr<FJsonObject> O;if(FFileHelper::LoadFileToString(Text,*Path))FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),O);return O;}
 bool Durable(const FString& File,const TSharedRef<FJsonObject>& Object)
 {

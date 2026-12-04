@@ -15,6 +15,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Input/SCheckBox.h"
+#include "Widgets/Input/SComboBox.h"
 #include "Widgets/Input/SSearchBox.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -164,12 +165,59 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
 
     auto Tabs = SNew(SHorizontalBox);
     const auto RepairHaulFeedback=MakeShared<FText>();
-    const auto HandleRepairHaul=[this, RepairHaulFeedback](bool bDeliver)
+    const auto RepairOfferOptions=MakeShared<TArray<TSharedPtr<FRepairHaulOffer>>>();
+    const auto RepairOfferSelected=MakeShared<TSharedPtr<FRepairHaulOffer>>();
+    const auto DescribeRepairOffer=[](const FRepairHaulOffer& Offer)
+    {
+        return FText::Format(INVTEXT("{0}  |  {1} t required\nPickup: {2} ({3})  |  Deliver: {4} ({5})"),
+            FText::FromName(Offer.Item),FText::AsNumber(Offer.Tonnes),FText::FromName(Offer.PickupStation),
+            FText::FromName(Offer.PickupSystem),FText::FromName(Offer.DeliveryStation),FText::FromName(Offer.DeliverySystem));
+    };
+    const auto RepairOfferComboPtr=MakeShared<TWeakPtr<SComboBox<TSharedPtr<FRepairHaulOffer>>>>();
+    auto RepairOffers=SNew(SComboBox<TSharedPtr<FRepairHaulOffer>>)
+        .OptionsSource(&RepairOfferOptions.Get())
+        .OnComboBoxOpening_Lambda([this,RepairOfferOptions,RepairOfferSelected,RepairOfferComboPtr]()
+        {
+            RepairOfferOptions->Reset();
+            auto* Instance=GetGameInstance();
+            const auto* Traffic=Instance?Instance->GetSubsystem<UGalaxyTrafficSubsystem>():nullptr;
+            TSharedPtr<FRepairHaulOffer> Previous;
+            if (Traffic)
+                for (const auto& Offer : Traffic->GetRepairHaulOffers())
+                {
+                    auto Row=MakeShared<FRepairHaulOffer>(Offer);
+                    if (RepairOfferSelected->IsValid() && (*RepairOfferSelected)->JourneyId==Offer.JourneyId)
+                        Previous=Row;
+                    RepairOfferOptions->Add(MoveTemp(Row));
+                }
+            *RepairOfferSelected=Previous;
+            if (auto Combo=RepairOfferComboPtr->Pin())
+            {
+                Combo->RefreshOptions();
+                Combo->SetSelectedItem(Previous);
+            }
+        })
+        .OnGenerateWidget_Lambda([DescribeRepairOffer](TSharedPtr<FRepairHaulOffer> Row)
+        {
+            return SNew(STextBlock).Text(Row?DescribeRepairOffer(*Row):FText::GetEmpty());
+        })
+        .OnSelectionChanged_Lambda([RepairOfferSelected](TSharedPtr<FRepairHaulOffer> Row,ESelectInfo::Type)
+        {
+            *RepairOfferSelected=MoveTemp(Row);
+        })
+        [
+            SNew(STextBlock).AutoWrapText(true).Text_Lambda([RepairOfferSelected,DescribeRepairOffer]()
+            {
+                return RepairOfferSelected->IsValid()?DescribeRepairOffer(**RepairOfferSelected):INVTEXT("Browse booked repair freight");
+            })
+        ];
+    *RepairOfferComboPtr=RepairOffers;
+    const auto HandleRepairHaul=[this, RepairHaulFeedback, RepairOfferSelected](bool bDeliver)
     {
         auto* Instance=GetGameInstance();
         auto* Traffic=Instance ? Instance->GetSubsystem<UGalaxyTrafficSubsystem>() : nullptr;
         if (Traffic)
-            *RepairHaulFeedback=Traffic->HandleRepairHaul(bDeliver);
+            *RepairHaulFeedback=Traffic->HandleRepairHaul(bDeliver,RepairOfferSelected->IsValid()?(*RepairOfferSelected)->JourneyId:FGuid{});
         return FReply::Handled();
     };
     const auto AddTab = [&Tabs, Tab, Refresh, SelectedId, Feedback](const FText& Label, ETab Value)
@@ -344,6 +392,8 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
                         FText::FromName(Haul.Item),FText::FromName(Haul.DeliveryStation),FText::AsNumber(Haul.Reward));
                 })
             ]
+            + SVerticalBox::Slot().AutoHeight().Padding(0, 4)
+            [RepairOffers]
             + SVerticalBox::Slot().AutoHeight()
             [
                 SNew(SHorizontalBox)

@@ -54,6 +54,16 @@ FString RepairHaulProfile(UStarshatterPlayerSubsystem& Players)
     return Players.GetSlotName()+TEXT("/")+Players.GetActiveSavedPlayerSlot()+
         FString::Printf(TEXT("/%d/%lld"),Players.GetUserIndex(),Players.GetPlayerInfo().CreateTime);
 }
+bool IsRepairHaulOffer(const FGalaxyTrafficJourney& Trip,const FS_PlayerGameInfo& Info,
+    const FCampaignFleetState& Fleet,int32 Faction)
+{
+    if (!Trip.IsCargo() || Trip.bReturning ||
+        (Trip.Phase!=EGalaxyTrafficPhase::Waiting && Trip.Phase!=EGalaxyTrafficPhase::Loading) ||
+        (Info.RepairEscort.IsActive() && Info.RepairEscort.JourneyId==Trip.Id))
+        return false;
+    const auto* Depot=Info.Economy.Inventories.Find(Trip.DestinationInventory);
+    return Depot && Trip.DestinationInventory==RepairAI::Depot(Fleet,Faction,Depot->System);
+}
 FName NodeKey(FName System,FName Region){return FName(*(System.ToString()+TEXT("/")+Region.ToString()));}
 bool Observed(Sim& Simulation,const Ship& Craft)
 {
@@ -515,7 +525,33 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
     }
 }
 
-FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
+TArray<FRepairHaulOffer> UGalaxyTrafficSubsystem::GetRepairHaulOffers() const
+{
+    TArray<FRepairHaulOffer> Offers;
+    auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    auto* Story=Campaign::GetCampaign();
+    auto* Simulation=Sim::GetSim();
+    const auto* Craft=Simulation?Simulation->GetPlayerShip():nullptr;
+    if (!Players || !Players->HasLoaded() || !Story || !Craft)
+        return Offers;
+
+    const auto& Info=Players->GetPlayerInfo();
+    if (Info.RepairHaul.IsActive())
+        return Offers;
+    const auto& Fleet=Story->GetPersistentFleet();
+    for (const auto& Journey : Info.Traffic.Journeys)
+    {
+        const auto* Pickup=Endpoints.Find(Journey.Origin);
+        const auto* Delivery=Endpoints.Find(Journey.Destination);
+        if (!Pickup || !Delivery || !IsRepairHaulOffer(Journey,Info,Fleet,Craft->GetIFF()))
+            continue;
+        Offers.Add({Journey.Id,Journey.Item,Pickup->Station,Pickup->System,Delivery->Station,Delivery->System,
+            Journey.Quantity*Journey.UnitTonnes});
+    }
+    return Offers;
+}
+
+FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver,FGuid Selected)
 {
     const bool bService=SSWEconomyAuthority::RequiresService();
     if (!bService && !SSWEconomyAuthority::MayAdvanceLocally())
@@ -566,16 +602,12 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver)
     {
         if (bDeliver)
             return Trip.Id==Haul.JourneyId && DockMatches(Trip.Destination);
-        if (!DockMatches(Trip.Origin) || !Endpoints.Contains(Trip.Destination) ||
-            (Trip.Phase!=EGalaxyTrafficPhase::Waiting && Trip.Phase!=EGalaxyTrafficPhase::Loading) ||
-            (Info.RepairEscort.IsActive() && Info.RepairEscort.JourneyId==Trip.Id))
-            return false;
-        const auto* Depot=Economy.Inventories.Find(Trip.DestinationInventory);
-        return Depot && Trip.DestinationInventory==RepairAI::Depot(Story->GetPersistentFleet(),Craft->GetIFF(),Depot->System);
+        return (!Selected.IsValid() || Trip.Id==Selected) && DockMatches(Trip.Origin) &&
+            Endpoints.Contains(Trip.Destination) && IsRepairHaulOffer(Trip,Info,Story->GetPersistentFleet(),Craft->GetIFF());
     });
     if (!Journey)
         return bDeliver ? INVTEXT("Dock at the destination shown in Contracts.") :
-            INVTEXT("No eligible repair shipment is booked at this station.");
+            INVTEXT("The repair booking is unavailable here. Check its pickup station in Contracts.");
 
     FEconomyState BeforeEconomy=Economy;
     const auto BeforeJob=*Journey;
@@ -902,6 +934,36 @@ void UGalaxyTrafficSubsystem::EconomyWorkerCompleted()
     }
     if(!Players || !Players->HasLoaded() || UFractalVerseSubsystem::ProcessRole()!=EFractalVerseRole::Disabled)return;
     if(const auto* Simulation=Sim::GetSim();Simulation && (!Simulation->HasSimulationAuthority() || Simulation->IsNetworked()))return;
+    if (Result->Repair && ActiveCommand && SSWEconomyAuthority::RequiresService())
+    {
+        auto Request=MoveTemp(ActiveCommand.GetValue());
+        ActiveCommand.Reset();
+        FText Reason;
+        FFleetRepairStep Step;
+        bool bPublished=false;
+        if (!bShuttingDown && Request.Repair && Request.LiveFleet && Request.Validate && Request.Validate(Reason) &&
+            Result->Revision==EconomyMutationRevision && Result->Profile==EconomyProfileToken())
+        {
+            const auto& Context=Request.Repair->Context;
+            const auto* Fleet=Request.LiveFleet();
+            auto* Service=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+            if (Fleet && Service &&
+                FCampaignFleetState::StaticStruct()->CompareScriptStruct(Fleet,&Result->Repair->Source,0))
+            {
+                bPublished=Service->PublishRepairDemand(Fleet->FleetId,Context.AlliedFaction,
+                    RepairAI::SupplyTargets(Result->State,*Fleet,Context));
+                Step.NextAt=Context.Now+30;
+            }
+        }
+        if (Reason.IsEmpty())
+            Reason=bPublished?INVTEXT("Fleet repair freight demand synchronized."):INVTEXT("Waiting for fleet repair demand confirmation.");
+        RequestQueue.Finish(Request.Receipt,bPublished,Reason);
+        OnTransactionQueueChanged.Broadcast();
+        if (Request.RepairCompleted)
+            Request.RepairCompleted(bPublished,Step,Reason);
+        PumpEconomyRequests();
+        return;
+    }
     if(!SSWEconomyAuthority::MayAdvanceLocally()&&!SSWEconomyOwnership::MatchesNpc(Result->State,Players->GetEconomy()))
     {
         // A typed player transaction must not smuggle a write to projected NPC stock.
@@ -1083,7 +1145,17 @@ void UGalaxyTrafficSubsystem::PumpEconomyRequests()
         }
         else if(Pending->Owned){Input.Owned=MakeUnique<FNativeOwnedCommand>(*Pending->Owned);Input.Owned->Source=FNativeOwnedState::Capture(Players->GetPlayerInfo());}
         else if(Pending->Ledger)Input.Ledger=MakeUnique<FNativeLedgerCommand>(*Pending->Ledger);
-        else if(Pending->Repair)Input.Repair=MakeUnique<FNativeFleetRepairCommand>(*Pending->Repair);
+        else if(Pending->Repair)
+        {
+            Input.Repair=MakeUnique<FNativeFleetRepairCommand>(*Pending->Repair);
+            if (SSWEconomyAuthority::RequiresService())
+            {
+                auto& Supply=Input.Repair->Policy;
+                Supply.InitialParts=0;
+                Supply.InitialAlloy=0;
+                Supply.InitialKits=0;
+            }
+        }
         else if(Pending->Market)Input.Market=MakeUnique<FNativeMarketCommand>(*Pending->Market);
         else
         {

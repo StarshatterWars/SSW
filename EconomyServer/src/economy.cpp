@@ -311,6 +311,12 @@ void World::freight(double now){
     };
     struct FreightDemand { std::string destination; const std::string* system; double desired; };
     std::map<std::string,std::vector<FreightDemand>> demandByItem;
+    std::map<std::pair<std::string,std::string>,double> inbound;
+    for(const auto& trip:state_.at("journeys")){
+        const auto& status=trip.at("status");
+        if(status=="Pickup"||status=="Transit"||status=="Stranded")
+            inbound[{trip.at("destination"),trip.at("item")}]+=trip.at("quantity").get<double>();
+    }
     for(const auto& [key,facility]:catalog_.facilities){
         (void)key;
         if(facility.kind=="Storage")continue;
@@ -368,13 +374,18 @@ void World::freight(double now){
                     if(!path.empty())targets.push_back({path.size(),{demand.destination,demand.desired}});
                 }
             if(source.ends_with("/Output")){const auto market=src["system"].get<std::string>()+"/NPC Market/Stock";if(state_["inventories"].contains(market))targets.push_back({1,{market,std::max(1.0,std::min(good.preview_quantity,40.0))}});}
-            std::sort(targets.begin(),targets.end());
+            std::sort(targets.begin(),targets.end(),[](const auto& a,const auto& b){
+                const bool aFleet=a.second.first.starts_with("Fleet Repair/");
+                const bool bFleet=b.second.first.starts_with("Fleet Repair/");
+                return aFleet!=bFleet?aFleet:a<b;
+            });
             for(const auto& [hops,target]:targets){const auto& [destination,desired]=target;auto& dst=state_["inventories"][destination];const double room=(dst["capacity"].get<double>()-used(destination)-dst["reservedOutput"].get<double>())/good.tonnes;
-                double n=std::min({available(source,item),room,std::max(0.0,desired-quantity(destination,item)-dst["reservedOutput"].get<double>()/good.tonnes),48.0/good.tonnes});if(good.whole)n=std::floor(n);if(n<=epsilon)continue;
                 const bool fleet=destination.starts_with("Fleet Repair/");
+                const double incoming=fleet?inbound[{destination,item}]:dst["reservedOutput"].get<double>()/good.tonnes;
+                double n=std::min({available(source,item),room,std::max(0.0,desired-quantity(destination,item)-incoming),48.0/good.tonnes});if(good.whole)n=std::floor(n);if(n<=epsilon)continue;
                 const auto ask=credits(double(good.credits)*factor(available(source,item),1)),bid=credits(double(good.credits)*factor(quantity(destination,item),desired));if(!fleet&&ask>bid)continue;const auto total=fleet?0:credits(n*double(ask));const std::string buyer=dst["owner"],seller=src["owner"];if(state_["wallets"][buyer].get<std::int64_t>()<total)continue;
                 state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()-total;state_["inventories"][source]["reservedPickup"][item]=state_["inventories"][source]["reservedPickup"].value(item,0.0)+n;dst["reservedOutput"]=dst["reservedOutput"].get<double>()+n*good.tonnes;
-                state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},{"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",total},{"status","Pickup"},{"route",routeFor(sourceSystem,dst["system"].get_ref<const std::string&>())},{"due",now+n*good.tonnes}});done=true;(void)hops;break;
+                state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},{"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",total},{"status","Pickup"},{"route",routeFor(sourceSystem,dst["system"].get_ref<const std::string&>())},{"due",now+(fleet?120.0:n*good.tonnes)}});inbound[{destination,item}]+=n;done=true;(void)hops;break;
             }if(done)break;
         }
     }state_["dispatchCursor"]=(cursor+budget)%sources.size();
@@ -411,7 +422,11 @@ json World::execute(const json& command){
     if(action=="npc_projection")return project_game(catalog_,state_);
     if(action=="observe_freight"&&!command.value("lost",false)){
         auto& rows=state_["journeys"];auto found=std::find_if(rows.begin(),rows.end(),[&](const json& t){return t.at("id")==command.at("journey");});require(found!=rows.end(),"Unknown freight journey");auto& t=*found;
-        if(command.value("phase",std::string())==t["status"].get<std::string>()){t["observedUntil"]=state_["clock"].get<double>()+5;t["arrived"]=command.value("arrived",false);if(t["arrived"].get<bool>())t["due"]=std::min(t["due"].get<double>(),state_["clock"].get<double>()+1);}
+        if(command.value("phase",std::string())==t["status"].get<std::string>()){
+            t["observedUntil"]=state_["clock"].get<double>()+5;t["arrived"]=command.value("arrived",false);
+            const bool repairPickup=t["status"]=="Pickup"&&t.at("destination").get<std::string>().starts_with("Fleet Repair/");
+            if(t["arrived"].get<bool>()&&!repairPickup)t["due"]=std::min(t["due"].get<double>(),state_["clock"].get<double>()+1);
+        }
         return {{"ok",true},{"worldId",state_["worldId"]}};
     }
     if(action=="quote_external_trade")return quote_external_trade(state_,catalog_,command);
@@ -512,6 +527,53 @@ json World::execute(const json& command){
         }else if(action=="register_sites"){
             register_game_sites(catalog_,state_,command);
             update_production_availability(state_.at("clock"));
+        }else if(action=="publish_repair_demand"){
+            const auto actor=command.at("actor").get<std::string>();
+            const auto fleet=command.at("fleet").get<std::string>();
+            const auto faction=command.at("faction").get<int>();
+            require(state_.value("npcAuthorityActive",false)&&actor.starts_with("Pilot/")&&actor.size()<=128&&
+                fleet.size()==32&&std::all_of(fleet.begin(),fleet.end(),[](unsigned char c){return std::isxdigit(c)!=0;})&&
+                faction>0&&faction<=255,"Invalid repair demand identity");
+            const auto prefix="Fleet Repair/"+fleet+"/"+std::to_string(faction)+"/";
+            const auto& depots=command.at("depots");
+            require(depots.is_object()&&depots.size()<=128,"Invalid repair depot list");
+            auto& stores=state_.at("inventories");
+            bool changed=false;
+            for(auto& [key,store]:stores.items()){
+                if(!key.starts_with(prefix)||depots.contains(key.substr(prefix.size())))continue;
+                if(store.value("repairDemandOwner",std::string())==actor&&!store.value("desired",json::object()).empty()){
+                    store["desired"]=json::object();changed=true;
+                }
+            }
+            for(const auto& [system,materials]:depots.items()){
+                require(!system.empty()&&system.find('/')==std::string::npos&&
+                    (catalog_.links.contains(system) ||
+                        std::any_of(stores.begin(),stores.end(),[&](const auto& inv){return inv.at("system")==system;})),
+                    "Unknown repair depot system");
+                require(materials.is_object()&&materials.size()<=3,"Invalid repair material list");
+                json desired=json::object();
+                for(const auto& [name,amount]:materials.items()){
+                    const auto item=catalog_.item(name);
+                    require(item==catalog_.item("military spare parts")||item==catalog_.item("structural alloy")||
+                        item==catalog_.item("repair kit"),"Only fleet repair materials are supported");
+                    const double quantity=positive(amount,"Repair stock target");
+                    require(quantity<=1000000,"Repair stock target is too large");
+                    desired[item]=quantity;
+                }
+                const auto depot=prefix+system;
+                if(!stores.contains(depot))inventory(depot,"NPC/FleetRepair/"+fleet,system,1000000);
+                auto& store=stores.at(depot);
+                const auto owner=store.value("repairDemandOwner",actor);
+                require(owner==actor,"Repair depot belongs to another pilot");
+                changed|=store.value("desired",json::object())!=desired;
+                store["repairDemandOwner"]=actor;
+                store["desired"]=std::move(desired);
+                auto& wallets=state_.at("wallets");
+                const auto account=store.at("owner").get<std::string>();
+                if(!wallets.contains(account))wallets[account]=0;
+            }
+            if(changed)state_["nextDispatch"]=std::min(state_.at("nextDispatch").get<double>(),state_.at("clock").get<double>()+1);
+            reply["state"]="Accepted";
         }else if(action=="claim_repair_haul"||action=="deliver_repair_haul"){
             const auto actor=command.at("actor").get<std::string>();
             const auto shipment=command.at("journey").get<std::string>();

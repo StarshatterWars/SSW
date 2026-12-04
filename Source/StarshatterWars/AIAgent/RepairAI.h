@@ -47,4 +47,5 @@ public:
  static FName Depot(const FCampaignFleetState&,int32 Faction,FName System);
  static FString Describe(const FCampaignFleetState&,const FEconomyState&,FGuid Hull,double Now);
  static bool NeedsRepair(const FPlayerHangarShip&);
+ static TMap<FName,TMap<FName,double>> SupplyTargets(const FEconomyState&,const FCampaignFleetState&,const FFleetRepairContext&);
 };

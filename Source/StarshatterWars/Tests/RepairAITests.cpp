@@ -186,6 +186,10 @@ bool FRepairSupplyRouteTest::RunTest(const FString&)
  const FName Home=RepairAI::Depot(F.Fleet,1,TEXT("Janus")),Parts=DataTableUtils::MakeValidName(TEXT("military spare parts"));
  const double Required=F.Job().Materials.FindRef(Parts);
  TestEqual(TEXT("Repair stays blocked until freight arrives"),F.Job().State,EFleetRepairState::Supplies);
+ auto ServiceTargets=RepairAI::SupplyTargets(F.Economy,F.Fleet,F.Context);
+ TestEqual(TEXT("A live repair shortage produces a service stock target"),ServiceTargets.FindRef(TEXT("Janus")).FindRef(Parts),Required);
+ auto Deployed=F.Context;Deployed.Deployed.Add(F.Id);
+ TestTrue(TEXT("A deployed hull does not keep requesting repair freight"),RepairAI::SupplyTargets(F.Economy,F.Fleet,Deployed).IsEmpty());
  const double Remaining=FEconomyLedger::Quantity(F.Economy,Home,Parts);
  F.Context.SupplySystem=TEXT("Solus");RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
  const FName Away=RepairAI::Depot(F.Fleet,1,TEXT("Solus"));

@@ -134,20 +134,13 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             time.sleep(.2)
             check(request(port, "/status")["economySeconds"] == 0, "Standby cannot advance a second universe")
             seed = request(port, "/v1/snapshot", pending_key)
-            depot = "Fleet Repair/test-fleet/1/Janus"
-            shipment = "Freight/RepairFixture"
-            repair_hold = "Traffic/" + shipment
-            source = seed["inventories"][market]
+            fleet_id = "a" * 32
+            depot = f"Fleet Repair/{fleet_id}/1/Janus"
+            source_id = "Janus/Repair Fixture Factory/Output"
+            repair_item = "military spare parts"
             repair_count = 2
-            source["reservedPickup"][item] = repair_count
-            seed["inventories"][depot] = dict(source, stock={}, reservedPickup={}, reservedOutput=repair_count)
-            seed["journeys"].append({
-                "id": shipment, "source": market, "destination": depot, "hold": repair_hold,
-                "buyer": source["owner"], "seller": source["owner"], "item": item,
-                "quantity": repair_count, "credits": 0, "status": "Pickup",
-                "route": ["Janus"], "due": 3600,
-            })
-            initial_repair_source = source["stock"][item]
+            seed["inventories"][source_id] = dict(seed["inventories"][market],
+                stock={repair_item: repair_count}, reservedPickup={}, reservedOutput=0)
             activate = {"action": "bootstrap_npc", "format": "SSW-NPC-1", "sourceId": "isolated-test-world", "handoffId": "durable-handoff", "snapshot": seed}
             bad = dict(activate, snapshot=dict(seed, wallets={"Pilot/Forbidden": 5000}))
             try:
@@ -159,13 +152,38 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             check(activated["worldId"] == pending["worldId"], "Handoff pins the advertised persistent world")
             check(request(port, "/v1/commands", pending_key, activate) == activated, "Activation response can be recovered after a lost reply")
             check(request(port, "/status")["npcAuthorityActive"], "Checkpointed activation is advertised")
+            demand = {"id": "repair-shortage", "action": "publish_repair_demand", "worldId": activated["worldId"],
+                      "actor": "Pilot/RepairFixture", "fleet": fleet_id, "faction": 1,
+                      "depots": {"Janus": {repair_item: repair_count}}}
+            send_without_reply(port, pending_key, demand)
+            accepted_demand = wait_for_receipt(port, pending_key, demand["id"])
+            check(accepted_demand["inventories"][depot]["desired"][repair_item] == repair_count,
+                  "A new shortage creates a depot and its stock target")
+            check(request(port, "/v1/commands", pending_key, demand) == accepted_demand["receipts"][demand["id"]],
+                  "Retrying a disconnected demand update recovers the same receipt")
+            pickup = None
+            until = time.monotonic() + 10
+            while time.monotonic() < until and pickup is None:
+                projected = request(port, "/v1/commands", pending_key, {"action": "npc_projection", "worldId": activated["worldId"]})
+                pickup = next((row for row in projected["traffic"]["journeys"]
+                               if row["destinationInventory"] == depot and row["sourceInventory"] == source_id), None)
+                if pickup is None:
+                    time.sleep(.05)
+            check(pickup is not None and pickup["quantity"] * pickup["unitTonnes"] == repair_count,
+                  "Dispatcher projects a claimable booking with its real cargo mass")
+            check(request(port, "/v1/commands", pending_key, dict(demand, id="repair-shortage-after-restart"))["state"] == "Accepted",
+                  "A fresh client can publish the same target without adding demand")
+            check(request(port, "/v1/snapshot", pending_key)["inventories"][depot]["reservedOutput"] == repair_count,
+                  "Existing bookings cover the target without a second reservation")
+            shipment = pickup["nativeId"]
+            repair_hold = "Traffic/" + shipment
             claim = {"id": "repair-haul-pickup", "action": "claim_repair_haul", "worldId": activated["worldId"],
                      "actor": "Pilot/RepairFixture", "journey": shipment, "mass": repair_count}
             send_without_reply(port, pending_key, claim)
             picked_up = wait_for_receipt(port, pending_key, claim["id"])
-            check(picked_up["inventories"][market]["stock"][item] == initial_repair_source - repair_count,
+            check(picked_up["inventories"][source_id]["stock"].get(repair_item, 0) == 0,
                   "A disconnected pickup removes booked stock once")
-            check(picked_up["inventories"][repair_hold]["stock"][item] == repair_count,
+            check(picked_up["inventories"][repair_hold]["stock"][repair_item] == repair_count,
                   "The original booking holds the sealed freight")
             projected = request(port, "/v1/commands", pending_key, {"action": "npc_projection", "worldId": activated["worldId"]})
             check(not any(row["nativeId"] == shipment for row in projected["traffic"]["journeys"]),
@@ -189,7 +207,7 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
                         "actor": claim["actor"], "journey": shipment, "claim": claim["id"]}
             send_without_reply(port, recovered_key, delivery)
             dropped_off = wait_for_receipt(port, recovered_key, delivery["id"])
-            check(dropped_off["inventories"][depot]["stock"][item] == repair_count,
+            check(dropped_off["inventories"][depot]["stock"][repair_item] == repair_count,
                   "Disconnected delivery unloads the original shipment once")
             check(dropped_off["receipts"][delivery["id"]]["reward"] == 250,
                   "The committed delivery issues a single fixed reward receipt")
@@ -203,8 +221,8 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             check(request(port, "/v1/commands", recovered_key, dict(delivery, id="duplicate-delivery"))["state"] == "Rejected",
                   "A different request cannot issue a second payout")
             final = request(port, "/v1/snapshot", recovered_key)
-            check(final["inventories"][depot]["stock"][item] == repair_count and
-                  final["inventories"][repair_hold]["stock"].get(item, 0) == 0,
+            check(final["inventories"][depot]["stock"][repair_item] == repair_count and
+                  final["inventories"][repair_hold]["stock"].get(repair_item, 0) == 0,
                   "Delivery retries preserve depot stock and an empty freight hold")
             replacement = dict(activate, handoffId="other")
             try:
