@@ -4042,10 +4042,6 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         if (bAddedFighterInputContext && FighterInputContext) Input->RemoveMappingContext(FighterInputContext.Get());
         bSuspendedReadyingFlightInput = true;
     }
-    auto* GroundCamera = Character->GetFollowCamera();
-    GroundCamera->PostProcessSettings.bOverride_AutoExposureBias = true;
-    GroundCamera->PostProcessSettings.AutoExposureBias = -3.0f;
-    GroundCamera->PostProcessBlendWeight = 1.0f;
     if (MissionCameraRig) MissionCameraRig->RestoreVisibility(&PC);
     ClearMissionRotationInput();
     FInputModeGameAndUI Input;
