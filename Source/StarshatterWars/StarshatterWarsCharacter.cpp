@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "StarshatterWarsCharacter.h"
+#include "Actors/OrionDoorIdentificationPanel.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "MissionBriefingDlg.h"
@@ -249,6 +250,10 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
         EndPoseAction();
         return;
     }
+    for (TActorIterator<AOrionDoorIdentificationPanel> It(GetWorld()); It; ++It)
+        if (It->TryPressAimedKey(*this, *PC))
+            return;
+
     AOrionCabinetDoorActor* NearbyDoor = nullptr;
     double ClosestDoor = TNumericLimits<double>::Max();
     for (TActorIterator<AOrionCabinetDoorActor> It(GetWorld()); It; ++It)

@@ -1,0 +1,145 @@
+#include "OrionDoorIdentificationPanel.h"
+
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "UObject/ConstructorHelpers.h"
+
+AOrionDoorIdentificationPanel::AOrionDoorIdentificationPanel()
+{
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Mount")));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> WallPanel(TEXT(
+        "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel"));
+    Housing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SculptedHousing"));
+    Housing->SetupAttachment(GetRootComponent());
+    Housing->SetStaticMesh(WallPanel.Object);
+    Housing->SetRelativeScale3D(FVector(.18, .40, .14));
+    Housing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Housing->SetCanEverAffectNavigation(false);
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
+    Emblem = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SquadronEmblem"));
+    Emblem->SetupAttachment(GetRootComponent());
+    Emblem->SetStaticMesh(Plane.Object);
+    Emblem->SetRelativeTransform(FTransform(FRotator(0, 0, -90), FVector(0, 3.2, 28), FVector(.115)));
+    Emblem->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Emblem->SetCanEverAffectNavigation(false);
+
+    const auto MakeLine = [this](FName Id, float Height, float Size, FColor Color)
+    {
+        auto* Text = CreateDefaultSubobject<UTextRenderComponent>(Id);
+        Text->SetupAttachment(GetRootComponent());
+        Text->SetRelativeLocation(FVector(0, 4.5, Height));
+        Text->SetRelativeRotation(FRotator(0, 90, 0));
+        Text->SetHorizontalAlignment(EHTA_Center);
+        Text->SetVerticalAlignment(EVRTA_TextCenter);
+        Text->SetWorldSize(Size);
+        Text->SetTextRenderColor(Color);
+        Text->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        return Text;
+    };
+
+    Primary = MakeLine(TEXT("Name"), 17.f, 3.2f, FColor(235, 242, 249));
+    Secondary = MakeLine(TEXT("Details"), 11.f, 2.4f, FColor(190, 213, 228));
+    Readout = MakeLine(TEXT("Code"), 28.f, 5.f, FColor(124, 231, 247));
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> KeyMaterial(TEXT(
+        "/Game/Models/Orion/LaunchBay/Briefing/M_BriefingWallVent.M_BriefingWallVent"));
+    for (int32 Digit = 0; Digit < 10; ++Digit)
+    {
+        const double X = (Digit % 5 - 2) * 6.2;
+        const float Z = Digit < 5 ? 18.f : 10.5f;
+        auto* Key = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Key_%d"), Digit));
+        Key->SetupAttachment(GetRootComponent());
+        Key->SetStaticMesh(Cube.Object);
+        Key->SetMaterial(0, KeyMaterial.Object);
+        Key->SetRelativeLocation(FVector(X, 3, Z));
+        Key->SetRelativeScale3D(FVector(.052, .019, .056));
+        Key->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Key->SetCanEverAffectNavigation(false);
+        Keys.Add(Key);
+
+        auto* Label = MakeLine(*FString::Printf(TEXT("Digit_%d"), Digit), Z, 3.1f, FColor(220, 230, 240));
+        Label->SetRelativeLocation(FVector(X, 4.5, Z));
+        Label->SetText(FText::AsNumber(Digit));
+        KeyLabels.Add(Label);
+    }
+}
+
+void AOrionDoorIdentificationPanel::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    Primary->SetText(PrimaryLine);
+    Secondary->SetText(SecondaryLine);
+    Emblem->SetMaterial(0, SquadronPatchMaterial);
+    Emblem->SetVisibility(!bAccessReadout && SquadronPatchMaterial != nullptr);
+    Readout->SetVisibility(bAccessReadout);
+    Primary->SetVisibility(!bAccessReadout);
+    Secondary->SetVisibility(!bAccessReadout);
+    for (int32 Index = 0; Index < Keys.Num(); ++Index)
+    {
+        Keys[Index]->SetVisibility(bAccessReadout);
+        KeyLabels[Index]->SetVisibility(bAccessReadout);
+    }
+    SetEnteredDigits(FString());
+}
+
+void AOrionDoorIdentificationPanel::SetEnteredDigits(const FString& Digits)
+{
+    EnteredDigits.Reset();
+    for (TCHAR Digit : Digits)
+    {
+        if (Digit >= TEXT('0') && Digit <= TEXT('9') && EnteredDigits.Len() < 4)
+            EnteredDigits.AppendChar(Digit);
+    }
+    FString Display = EnteredDigits;
+    Display.AppendChars(TEXT("----"), 4 - Display.Len());
+    Readout->SetText(FText::FromString(Display));
+}
+
+void AOrionDoorIdentificationPanel::PressDigit(int32 Digit)
+{
+    if (!bAccessReadout || !KeyLabels.IsValidIndex(Digit))
+        return;
+
+    FString Digits = EnteredDigits.Len() < 4 ? EnteredDigits : FString();
+    Digits.AppendChar(TEXT('0') + Digit);
+    SetEnteredDigits(Digits);
+    for (int32 Index = 0; Index < KeyLabels.Num(); ++Index)
+        KeyLabels[Index]->SetTextRenderColor(Index == Digit ? FColor(124, 231, 247) : FColor(220, 230, 240));
+    if (EnteredDigits.Len() == 4)
+        OnCodeEntered.Broadcast(EnteredDigits);
+}
+
+bool AOrionDoorIdentificationPanel::TryPressAimedKey(const APawn& Pawn, const APlayerController& Player)
+{
+    if (!bAccessReadout || FVector::DistSquared(Pawn.GetActorLocation(), GetActorLocation()) > FMath::Square(195.0))
+        return false;
+
+    FVector Eye;
+    FRotator Aim;
+    Player.GetPlayerViewPoint(Eye, Aim);
+    const FTransform Panel = GetActorTransform();
+    const FVector LocalEye = Panel.InverseTransformPosition(Eye);
+    const FVector LocalAim = Panel.InverseTransformVector(Aim.Vector());
+    if (LocalEye.Y <= 4.5 || LocalAim.Y >= -UE_SMALL_NUMBER)
+        return false;
+
+    const FVector Contact = LocalEye + LocalAim * ((4.5 - LocalEye.Y) / LocalAim.Y);
+    for (int32 Digit = 0; Digit < Keys.Num(); ++Digit)
+    {
+        const FVector Key = Keys[Digit]->GetRelativeLocation();
+        if (FMath::Abs(Contact.X - Key.X) > 2.6 || FMath::Abs(Contact.Z - Key.Z) > 2.8)
+            continue;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionDoorKey), true, &Pawn);
+        if (GetWorld()->LineTraceTestByChannel(Eye, Panel.TransformPosition(Contact), ECC_Visibility, Query))
+            return false;
+        PressDigit(Digit);
+        return true;
+    }
+    return false;
+}
