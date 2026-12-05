@@ -79,6 +79,7 @@
 #include "NavigationDlg.h"
 #include "MissionCameraRig.h"
 #include "OrionShipActor.h"
+#include "OrionBedActor.h"
 #include "../StarshatterWarsCharacter.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -4025,7 +4026,14 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
                 Walker->EnableInput(&PC);
             }
         }
-    UClass* CharacterClass = CharacterAsset.LoadSynchronous();
+        if (!bOrionBriefingStarted && !MissionPtr->IsFreeFlight() && OrionBriefingSeat.IsValid())
+        {
+            auto* Walker = Cast<AStarshatterWarsCharacter>(OrionReadyingPawn.Get());
+            if (Walker && Walker->GetActivePoseAction().IsNone() &&
+                FVector::DistSquared(Walker->GetActorLocation(), OrionBriefingSeat->GetActorLocation()) < FMath::Square(220.0))
+                StartOrionBriefing(PC, *Walker);
+        }
+        return PC.GetPawn() == OrionReadyingPawn.Get();
     }
 
     if (!bAttemptedOrionBriefing)
@@ -4078,10 +4086,37 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     if (!Defaults)
         return false;
 
-    const FVector SpawnLocation = Seat ? Seat->GetActorTransform().TransformPosition(
+    FVector SpawnLocation = Seat ? Seat->GetActorTransform().TransformPosition(
         FVector(0.0, 75.0, Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()))
         : Mezzanine.GetLocation();
-    const FRotator SpawnRotation = Seat ? Seat->GetActorRotation() : Mezzanine.Rotator();
+    FRotator SpawnRotation = Seat ? Seat->GetActorRotation() : Mezzanine.Rotator();
+
+    AOrionBedActor* Bed = Orion->ResolvePlayerBerthBed();
+    const auto* Capsule = Defaults->GetCapsuleComponent();
+    bool bStartInBed = false;
+    if (Bed)
+    {
+        const FTransform Anchor = Bed->GetActorTransform();
+        const double HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+        const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(), HalfHeight);
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionWakeUp), true);
+        for (const FVector& Offset : {FVector(0, 125, 0), FVector(0, -125, 0),
+                                      FVector(145, 0, 0), FVector(-145, 0, 0)})
+        {
+            const FVector Point = Anchor.TransformPositionNoScale(Offset);
+            FHitResult Floor;
+            if (!GetWorld()->LineTraceSingleByChannel(Floor, Point, Point - FVector(0, 0, 175), ECC_Pawn, Query)
+                || Floor.ImpactNormal.Z < 0.7)
+                continue;
+            const FVector Standing = Floor.ImpactPoint + FVector(0, 0, HalfHeight + 3);
+            if (GetWorld()->OverlapBlockingTestByChannel(Standing, FQuat::Identity, ECC_Pawn, Shape, Query))
+                continue;
+            SpawnLocation = Standing;
+            SpawnRotation = (Anchor.GetLocation() - Standing).GetSafeNormal2D().Rotation();
+            bStartInBed = true;
+            break;
+        }
+    }
     FActorSpawnParameters Spawn;
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
     auto* Character = GetWorld()->SpawnActor<AStarshatterWarsCharacter>(CharacterClass, SpawnLocation, SpawnRotation, Spawn);
@@ -4090,14 +4125,7 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
 
     Character->ConfigureOrionWalkCamera();
 
-    {
-        if (OrionBriefingRoom)
-        {
-            OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
-            OrionBriefingRoom = nullptr;
-        }
     PreviousReadyingPawn = PC.GetPawn();
-    }
     OrionReadyingPawn = Character;
     PC.Possess(Character);
     if (PC.GetPawn() != Character)
@@ -4109,28 +4137,16 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     Orion->SpawnReadyingCrew(*CharacterClass, OrionReadyingCrew);
     PC.SetControlRotation(SpawnRotation);
     PC.SetViewTarget(Character);
+    OrionBriefingSeat = Seat;
+    OrionBriefingSequence = Briefing;
+    if (bStartInBed)
+        Character->BeginPoseAction(TEXT("Sleep"), Bed->PoseAnimation, Bed->GetActorTransform(), true);
+    else if (Briefing && Seat && !MissionPtr->IsFreeFlight())
+        StartOrionBriefing(PC, *Character);
     if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC.GetLocalPlayer()))
     {
         if (bAddedMissionMenuContext && MissionMenuContext) Input->RemoveMappingContext(MissionMenuContext.Get());
         if (bAddedFighterInputContext && FighterInputContext) Input->RemoveMappingContext(FighterInputContext.Get());
-    if (Briefing && Seat && !MissionPtr->IsFreeFlight())
-    {
-        static const TSoftObjectPtr<UAnimSequence> SeatAnimation(FSoftObjectPath(
-            TEXT("/Game/ThirdPerson/Animations/Orion/SSW_A_chair_sit_01.SSW_A_chair_sit_01")));
-        FTransform MeshSeat = Seat->GetActorTransform();
-        MeshSeat.SetRotation((SpawnRotation + FRotator(0.0, -90.0, 0.0)).Quaternion());
-        Character->BeginPoseAction(TEXT("SquadronBriefing"), SeatAnimation.LoadSynchronous(), MeshSeat, true);
-        auto* Data = NewObject<UDefaultLevelSequenceInstanceData>(Briefing);
-        Data->TransformOrigin = OrionBriefingOrigin;
-        Briefing->DefaultInstanceData = Data;
-        Briefing->bOverrideInstanceData = true;
-        auto* SequencePlayer = Briefing->GetSequencePlayer();
-        OrionBriefingPlayer = SequencePlayer;
-        bOrionBriefingPlaying = true;
-        Character->DisableInput(&PC);
-        SequencePlayer->Play();
-        UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Played the Deck 12 squadron sequence."));
-    }
         bSuspendedReadyingFlightInput = true;
     }
     if (MissionCameraRig) MissionCameraRig->RestoreVisibility(&PC);
@@ -4140,6 +4156,31 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     PC.SetInputMode(Input);
     PC.bShowMouseCursor = true;
     return true;
+}
+
+void UMissionBriefingDlg::StartOrionBriefing(APlayerController& PC, AStarshatterWarsCharacter& Character)
+{
+    auto* Briefing = OrionBriefingSequence.Get();
+    const auto* Seat = OrionBriefingSeat.Get();
+    auto* SequencePlayer = Briefing ? Briefing->GetSequencePlayer() : nullptr;
+    if (bOrionBriefingStarted || !SequencePlayer || !Seat)
+        return;
+
+    static const TSoftObjectPtr<UAnimSequence> SeatAnimation(FSoftObjectPath(
+        TEXT("/Game/ThirdPerson/Animations/Orion/SSW_A_chair_sit_01.SSW_A_chair_sit_01")));
+    FTransform MeshSeat = Seat->GetActorTransform();
+    MeshSeat.SetRotation((Seat->GetActorRotation() + FRotator(0.0, -90.0, 0.0)).Quaternion());
+    Character.BeginPoseAction(TEXT("SquadronBriefing"), SeatAnimation.LoadSynchronous(), MeshSeat, true);
+    auto* Data = NewObject<UDefaultLevelSequenceInstanceData>(Briefing);
+    Data->TransformOrigin = OrionBriefingOrigin;
+    Briefing->DefaultInstanceData = Data;
+    Briefing->bOverrideInstanceData = true;
+    OrionBriefingPlayer = SequencePlayer;
+    bOrionBriefingStarted = true;
+    bOrionBriefingPlaying = true;
+    Character.DisableInput(&PC);
+    SequencePlayer->Play();
+    UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Played the Deck 12 squadron sequence."));
 }
 
 void UMissionBriefingDlg::CloseOrionReadyingRoom()
@@ -4162,6 +4203,9 @@ void UMissionBriefingDlg::CloseOrionReadyingRoom()
     OrionBriefingPlayer.Reset();
     bOrionBriefingPlaying = false;
     bAttemptedOrionBriefing = false;
+    bOrionBriefingStarted = false;
+    OrionBriefingSeat.Reset();
+    OrionBriefingSequence.Reset();
     if (OrionBriefingRoom)
     {
         OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);

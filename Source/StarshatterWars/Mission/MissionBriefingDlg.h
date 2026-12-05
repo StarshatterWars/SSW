@@ -401,6 +401,7 @@ protected:
     void UpdateMissionTargetCamera();
     bool UpdateOrionReadyingRoom(APlayerController& PC, Ship& Player);
     void CloseOrionReadyingRoom();
+    void StartOrionBriefing(APlayerController& PC, class AStarshatterWarsCharacter& Character);
     void BindMissionCameraInput();
     void OnMissionCameraCommand(const FInputActionValue& Value, int32 Command);
     void ExecuteMissionCameraCommand(int32 Command);
@@ -425,6 +426,9 @@ protected:
     double OrionBriefingLoadDeadline = 0.0;
     bool bAttemptedOrionBriefing = false;
     bool bOrionBriefingPlaying = false;
+    bool bOrionBriefingStarted = false;
+    TWeakObjectPtr<class ALevelSequenceActor> OrionBriefingSequence;
+    TWeakObjectPtr<AActor> OrionBriefingSeat;
     double MissionPlayerCameraDistance = 0;
     UPROPERTY(Transient) TObjectPtr<UInputAction> MissionCameraViewAction;
     void OnTargetZoom(const FInputActionValue& Value);

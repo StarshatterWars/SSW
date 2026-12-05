@@ -63,6 +63,7 @@ public:
     bool GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye, FVector& LookAt, double Turn = 0.0) const;
     static bool IsFighterAtLaunchPoint(const FlightDeck& Deck, const Ship& Fighter);
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
+    class AOrionBedActor* ResolvePlayerBerthBed() const;
     void SpawnReadyingCrew(UClass& CharacterClass, TArray<TWeakObjectPtr<APawn>>& Crew) const;
     FTransform GetSquadronBriefingRoomTransform(bool bStarboard = false) const;
     UStaticMeshComponent* GetReadyingRoomWalkDeck() const { return ReadyingRearDeck; }

@@ -250,6 +250,7 @@ class STARSHATTERWARS_API UOrionLaunchBayComponent : public USceneComponent
 public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
+    class AOrionBedActor* ResolvePlayerBerthBed();
     void SetLaunchAlert(bool bActive);
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Corridor")

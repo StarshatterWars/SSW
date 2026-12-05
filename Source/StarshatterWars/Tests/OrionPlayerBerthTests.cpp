@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "OrionDoorIdentificationPanel.h"
 #include "OrionCabinControl.h"
+#include "OrionBedActor.h"
 #include "OrionOfficerQuarters.h"
 #include "EngineUtils.h"
 #include "Components/PointLightComponent.h"
@@ -81,6 +82,18 @@ bool FOrionPlayerBerthTest::RunTest(const FString&)
         ++Cabins;
     }
     TestEqual(TEXT("Eight fitted officer cabins"), Cabins, 8);
+    for (const int32 Rank : {1, 3, 5})
+    {
+        Deck->SetPlayerBerth(Rank, Name, Callsign);
+        const auto* Bed = Deck->ResolvePlayerBerthBed();
+        if (TestNotNull(FString::Printf(TEXT("Rank %d resolves its assigned bed"), Rank), Bed))
+        {
+            const FTransform Frame = Deck->GetComponentTransform();
+            const FVector Local = Frame.InverseTransformPosition(Bed->GetActorLocation());
+            TestTrue(TEXT("Assigned bed is on the port side"), Local.Y < 0.0);
+            TestTrue(TEXT("Assigned bed is on the right deck"), Rank >= 5 ? Local.Z > 16000.0 : Local.Z < 0.0);
+        }
+    }
     int32 Fixtures = 0;
     int32 RunningWaterEffects = 0;
     int32 LightSwitches = 0;

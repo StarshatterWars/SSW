@@ -14,6 +14,7 @@
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "FlightDeckShield.h"
 #include "PersonnelSlidingDoor.h"
 #include "Ship.h"
@@ -592,6 +593,30 @@ void UOrionLaunchBayComponent::SetPlayerBerth(int32 Rank, const FText& Name, con
     PlayerBerthPlate = Plate;
     PlayerBerthNumber = Number;
     Plate->SetBerthIdentity(Name, Callsign, FText::FromName(Number));
+}
+
+AOrionBedActor* UOrionLaunchBayComponent::ResolvePlayerBerthBed()
+{
+    RefreshPlayerBerth();
+    if (!IsValid(PlayerBerthPlate))
+        return nullptr;
+
+    AOrionBedActor* Best = nullptr;
+    double BestDistance = FMath::Square(1050.0);
+    for (TActorIterator<AOrionBedActor> It(GetWorld()); It; ++It)
+    {
+        AActor* Owner = It->GetOwner();
+        if (!It->PoseAnimation || !Owner || (Owner != GetOwner() && Owner->GetOwner() != GetOwner()))
+            continue;
+        const FVector Offset = It->GetActorLocation() - PlayerBerthPlate->GetActorLocation();
+        const double Distance = Offset.SizeSquared2D();
+        if (FMath::Abs(Offset.Z) < 240.0 && Distance < BestDistance)
+        {
+            Best = *It;
+            BestDistance = Distance;
+        }
+    }
+    return Best;
 }
 
 bool UOrionLaunchBayComponent::ResolveReadyRoomSpawn(FTransform& Spawn) const

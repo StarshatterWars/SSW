@@ -611,6 +611,11 @@ bool AOrionShipActor::ResolveReadyRoomSpawn(FTransform& Spawn) const
     return LaunchBayPresentation->ResolveReadyRoomSpawn(Spawn);
 }
 
+AOrionBedActor* AOrionShipActor::ResolvePlayerBerthBed() const
+{
+    return LaunchBayPresentation->ResolvePlayerBerthBed();
+}
+
 void AOrionShipActor::SpawnReadyingCrew(UClass& CharacterClass, TArray<TWeakObjectPtr<APawn>>& Crew) const
 {
     for (const double Side : {-1.0, 1.0})
