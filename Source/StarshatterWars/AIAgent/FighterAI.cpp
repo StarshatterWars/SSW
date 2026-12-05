@@ -17,6 +17,8 @@
 
 
 #include "FighterAI.h"
+#include "FighterActor.h"
+#include "NpcPilotActor.h"
 #include "AutoSpeedControl.h"
 #include "LegacyAIParity.h"
 #include "CoreMinimal.h"
@@ -51,6 +53,23 @@
 #include "GameStructs_System.h"
 
 static const double TIME_TO_DOCK = 30.0;
+
+static const ANpcPilotActor* GetRosterPilot(const Ship& Fighter)
+{
+    if (Fighter.HasNetworkPilot() || (Sim::GetSim() && Sim::GetSim()->GetPlayerShip() == &Fighter))
+        return nullptr;
+    const auto* Actor = Cast<AFighterActor>(Fighter.GetNativePresentation());
+    return Actor ? Actor->GetAssignedNpcPilot() : nullptr;
+}
+
+static double RosterPilotTimingScale(const Ship& Fighter)
+{
+    const auto* Pilot = GetRosterPilot(Fighter);
+    if (!Pilot)
+        return 1.0;
+    constexpr double Scales[] = {1.20, 1.0, 0.88, 0.78};
+    return Scales[static_cast<int32>(Pilot->GetCombatRating())];
+}
 
 static bool IsWaitingForTrainee(Ship* Leader, Instruction* Waypoint)
 {
@@ -1606,7 +1625,7 @@ FighterAI::EvadeThreat()
     if (threat_missile) {
         evading = true;
         SetTarget(nullptr);
-        drop_time = 3.0 * (3 - ai_level);
+        drop_time = 3.0 * (3 - ai_level) * RosterPilotTimingScale(*ship);
 
         // dropped a decoy for this missile yet?
         if (decoy_missile != threat_missile) {
@@ -1761,7 +1780,7 @@ FighterAI::EvadeThreat()
                 FVector EvadeP = (D1 > D2) ? Transform(EvadeW1) : Transform(EvadeW2);
 
                 if (!target) {
-                    const uint32 JinkRate = (uint32)(400 + 200 * (3 - ai_level));
+                    const uint32 JinkRate = static_cast<uint32>((400 + 200 * (3 - ai_level)) * RosterPilotTimingScale(*ship));
 
                     if ((uint32)(Game::GetGameTime() - jink_time) > JinkRate) {
                         jink_time = Game::GetGameTime();
@@ -1832,7 +1851,8 @@ FighterAI::FireControl()
             gun_basket = cross_section * 4.0;
         }
 
-        gun_basket *= (3 - ai_level);
+        // Experienced pilots wait for a tighter firing solution.
+        gun_basket *= (3 - ai_level) * RosterPilotTimingScale(*ship);
 
         if (tgt_ship) {
             if (!primary->CanTarget((uint32)tgt_ship->GetClassification()))

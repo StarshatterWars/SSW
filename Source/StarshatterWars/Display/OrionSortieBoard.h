@@ -22,6 +22,7 @@ struct FSortieRow
 
 TArray<FSortieRow> ReadOrionSortieBoard(const Ship& Carrier, UGameInstance* Instance);
 TArray<FString> ReadOrionRosterSquadrons();
+FName ResolveOrionNpcPilotCallsign(const Ship& Fighter, UGameInstance* Instance);
 
 void FillOrionRosterTable(SVerticalBox& Table, TConstArrayView<FSortieRow> Rows, bool bPopup = false);
 bool RecordOrionPilotOutcome(UGameInstance& Instance, FName Callsign, const FOrionPilotRecord& Outcome);

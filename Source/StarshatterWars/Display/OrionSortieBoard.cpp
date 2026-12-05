@@ -88,6 +88,20 @@ namespace
     }
 }
 
+FName ResolveOrionNpcPilotCallsign(const Ship& Fighter, UGameInstance* Instance)
+{
+    const FOrionPilotRoster& Roster = AuthoredOrionRoster();
+    const int32* Index = Roster.Assignments.Find(UTF8_TO_TCHAR(Fighter.GetName()));
+    if (!Index)
+        return NAME_None;
+    const FName Callsign(*Roster.Pilots[*Index].Callsign);
+    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    const auto* Record = Players && Players->HasLoaded()
+        ? Players->GetPlayerInfo().OrionPilotRecords.Find(Callsign) : nullptr;
+    return !Record || Record->Status == EOrionPilotStatus::Active ||
+        Record->Status == EOrionPilotStatus::Recovered ? Callsign : NAME_None;
+}
+
 TArray<FString> ReadOrionRosterSquadrons()
 {
     TArray<FString> Squadrons;

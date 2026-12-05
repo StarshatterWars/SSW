@@ -1,4 +1,9 @@
 #include "FighterActor.h"
+#include "NpcPilotActor.h"
+#include "OrionShipActor.h"
+#include "OrionSortieBoard.h"
+#include "SimElement.h"
+#include "Engine/World.h"
 #include "Sim.h"
 #include "FighterLandingGearComponent.h"
 #include "Components/SceneComponent.h"
@@ -272,7 +277,52 @@ void AFighterActor::SetBoardingCanopy(float OpenFraction)
     if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(false);
 }
 
+const ANpcPilotActor* AFighterActor::GetAssignedNpcPilot() const
+{
+    return IsValid(AssignedNpcPilot) ? AssignedNpcPilot.Get() : nullptr;
+}
+
+void AFighterActor::UpdateNpcPilot()
+{
+    const Ship* Fighter = GetRuntimeShip();
+    Sim* Simulation = Sim::GetSim();
+    const SimElement* Element = Fighter ? Fighter->GetElement() : nullptr;
+    const Ship* Carrier = Fighter ? Fighter->GetCarrier() : nullptr;
+    if (!Carrier && Element)
+        Carrier = Element->GetCarrier();
+    const FName Callsign = Fighter && Simulation && Fighter != Simulation->GetPlayerShip() &&
+        !Fighter->HasNetworkPilot() && Carrier && Cast<AOrionShipActor>(Carrier->GetNativePresentation())
+        ? ResolveOrionNpcPilotCallsign(*Fighter, GetGameInstance()) : NAME_None;
+    if (IsValid(AssignedNpcPilot) && AssignedNpcPilot->GetCallsign() != Callsign)
+    {
+        AssignedNpcPilot->Destroy();
+        AssignedNpcPilot = nullptr;
+    }
+    if (!IsValid(AssignedNpcPilot) && !Callsign.IsNone())
+    {
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        AssignedNpcPilot = GetWorld()->SpawnActor<ANpcPilotActor>(ANpcPilotActor::StaticClass(), GetActorTransform(), Params);
+        if (AssignedNpcPilot)
+        {
+            AssignedNpcPilot->Initialize(Callsign);
+            AssignedNpcPilot->AttachToActor(this, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+        }
+    }
+}
+
+void AFighterActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (EndPlayReason == EEndPlayReason::Destroyed && IsValid(AssignedNpcPilot))
+        AssignedNpcPilot->Destroy();
+    Super::EndPlay(EndPlayReason);
+}
+
+void AFighterActor::Tick(float DeltaTime)
+{
     Super::Tick(DeltaTime);
+    UpdateNpcPilot();
     UpdateLandingGearPresentation();
     if (GetRuntimeShip()) ConfigureCockpitBlueprint();
     UpdateCockpitPresentation();

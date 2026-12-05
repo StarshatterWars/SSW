@@ -3,6 +3,8 @@
 #include "ShipActor.h"
 #include "FighterActor.generated.h"
 
+class ANpcPilotActor;
+
 class UStaticMeshComponent;
 class UChildActorComponent;
 class UFighterLandingGearComponent;
@@ -51,6 +53,7 @@ public:
 
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void Tick(float DeltaTime) override;
+    const ANpcPilotActor* GetAssignedNpcPilot() const;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Fighter|Components") TObjectPtr<USceneComponent> FighterCockpitRoot;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Fighter|Components") TObjectPtr<USceneComponent> FighterLandingGearRoot;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Fighter|Components") TObjectPtr<USceneComponent> FighterLaunchRoot;
@@ -89,6 +92,9 @@ protected:
     int32 LastReportedGearState = INDEX_NONE;
 
 private:
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+    UPROPERTY(Transient) TObjectPtr<ANpcPilotActor> AssignedNpcPilot;
+    void UpdateNpcPilot();
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> MovingCanopy;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> ClosedHull;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> ExteriorInterior;
