@@ -41,10 +41,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Orion Panel")
     void PressDigit(int32 Digit);
 
+    void SetBerthIdentity(const FText& Name, const FText& Callsign, const FText& Number);
+
     UPROPERTY(BlueprintAssignable, Category = "Orion Panel")
     FOrionDoorCodeEntered OnCodeEntered;
 
     bool TryPressAimedKey(const APawn& Pawn, const APlayerController& Player);
+
+protected:
+    void BeginPlay() override;
 
 private:
     UPROPERTY(VisibleAnywhere, Category = "Orion Panel")
@@ -61,6 +66,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Orion Panel")
     TObjectPtr<UTextRenderComponent> Readout;
+
+    UPROPERTY()
+    TObjectPtr<UTextRenderComponent> BerthNumber;
 
     UPROPERTY()
     TArray<TObjectPtr<UStaticMeshComponent>> Keys;

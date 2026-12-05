@@ -42,8 +42,10 @@ AOrionDoorIdentificationPanel::AOrionDoorIdentificationPanel()
         return Text;
     };
 
-    Primary = MakeLine(TEXT("Name"), 17.f, 3.2f, FColor(235, 242, 249));
-    Secondary = MakeLine(TEXT("Details"), 11.f, 2.4f, FColor(190, 213, 228));
+    Primary = MakeLine(TEXT("Name"), 17.f, 3.2f, FColor(36, 179, 240));
+    Secondary = MakeLine(TEXT("Details"), 11.f, 2.4f, FColor(76, 136, 238));
+    BerthNumber = MakeLine(TEXT("BerthNumber"), 11.f, 2.25f, FColor(173, 205, 233));
+    BerthNumber->SetVisibility(false);
     Readout = MakeLine(TEXT("Code"), 32.f, 5.f, FColor(124, 231, 247));
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -52,7 +54,7 @@ AOrionDoorIdentificationPanel::AOrionDoorIdentificationPanel()
     for (int32 Digit = 0; Digit < 10; ++Digit)
     {
         const double X = (Digit % 5 - 2) * 6.2;
-        const float Z = Digit < 5 ? 23.f : 15.f;
+        const float Z = Digit < 5 ? 24.5f : 16.5f;
         auto* Key = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Key_%d"), Digit));
         Key->SetupAttachment(GetRootComponent());
         Key->SetStaticMesh(Cube.Object);
@@ -87,6 +89,53 @@ void AOrionDoorIdentificationPanel::OnConstruction(const FTransform& Transform)
         KeyLabels[Index]->SetVisibility(bAccessReadout);
     }
     SetEnteredDigits(FString());
+}
+
+void AOrionDoorIdentificationPanel::BeginPlay()
+{
+    Super::BeginPlay();
+    Primary->SetTextRenderColor(FColor(36, 179, 240));
+    Secondary->SetTextRenderColor(FColor(76, 136, 238));
+}
+
+void AOrionDoorIdentificationPanel::SetBerthIdentity(const FText& Name, const FText& Callsign, const FText& Number)
+{
+    if (PrimaryLine.EqualTo(Name) && SecondaryLine.EqualTo(Callsign) && BerthNumber->Text.EqualTo(Number))
+        return;
+
+    PrimaryLine = Name;
+    SecondaryLine = Callsign;
+    BerthNumber->SetText(Number);
+    BerthNumber->SetVisibility(!Number.IsEmpty());
+    Primary->SetRelativeLocation(FVector(0, 4.5, 25));
+    Secondary->SetRelativeLocation(FVector(0, 4.5, 18));
+    Primary->SetText(Name);
+    Secondary->SetText(Callsign);
+
+
+
+    for (const auto& Line : {TPair<UTextRenderComponent*, float>(Primary, 3.2f), {Secondary, 2.4f}})
+    {
+        Line.Key->SetWorldSize(Line.Value);
+        const double Width = Line.Key->GetTextLocalSize().Y;
+        if (Width > 24.0)
+            Line.Key->SetWorldSize(Line.Value * 24.0 / Width);
+    }
+
+    const auto Apply = [this](FName Slot, UMaterialInterface* Material)
+    {
+        const int32 Index = Housing->GetMaterialIndex(Slot);
+        if (Index != INDEX_NONE && Material)
+            Housing->SetMaterial(Index, Material);
+    };
+    static const TSoftObjectPtr<UMaterialInterface> Body(FSoftObjectPath(
+        TEXT("/Game/Models/Orion/LaunchBay/Briefing/M_OrionKeypadDarkHousing.M_OrionKeypadDarkHousing")));
+    static const TSoftObjectPtr<UMaterialInterface> Face(FSoftObjectPath(
+        TEXT("/Game/Models/Orion/LaunchBay/Briefing/M_OrionKeypadGraphite.M_OrionKeypadGraphite")));
+    UMaterialInterface* BodyMaterial = Body.LoadSynchronous();
+    for (FName Slot : {FName(TEXT("Frame")), FName(TEXT("Trim")), FName(TEXT("Vent")), FName(TEXT("SideStrip"))})
+        Apply(Slot, BodyMaterial);
+    Apply(TEXT("Liner"), Face.LoadSynchronous());
 }
 
 void AOrionDoorIdentificationPanel::SetEnteredDigits(const FString& Digits)

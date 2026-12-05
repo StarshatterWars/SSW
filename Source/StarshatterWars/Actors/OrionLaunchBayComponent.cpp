@@ -1,4 +1,7 @@
 #include "OrionLaunchBayComponent.h"
+#include "OrionDoorIdentificationPanel.h"
+#include "AwardInfoRegistry.h"
+#include "StarshatterPlayerSubsystem.h"
 #include "OrionBedActor.h"
 #include "DirectionalPanelActor.h"
 #include "OrionLiftActor.h"
@@ -22,6 +25,59 @@
 namespace
 {
     constexpr double LaunchDeckHeight = -2034.1747;
+
+    void AddOfficerCabinWallDetails(AOrionOfficerQuarters& Room, const FOrionQuartersPlacement& Placement)
+    {
+        const FName RoomType = Placement.RoomClass->GetFName();
+        const bool bJunior = RoomType == TEXT("BP_OrionJuniorOfficerQuarters_C");
+        if (!bJunior && RoomType != TEXT("BP_OrionSeniorOfficerQuarters_C"))
+            return;
+
+        const FVector Cabin = Placement.Transform.GetLocation();
+        // These eight rooms use the Deck 11 connector cabin shell.
+        if (!FMath::IsNearlyEqual(FMath::Abs(Cabin.Y), 300.0, 1.0) || !FMath::IsNearlyEqual(Cabin.Z, -234.1747, 1.0))
+            return;
+
+        static const TSoftObjectPtr<UStaticMesh> Detail(FSoftObjectPath(TEXT(
+            "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel")));
+        UStaticMesh* PanelMesh = Detail.LoadSynchronous();
+        if (!PanelMesh)
+            return;
+
+        const double Side = FMath::Sign(Cabin.Y);
+        const double CabinHalfWidth = bJunior ? 450.0 : 590.0;
+        const double Depth = bJunior ? 920.0 : 1150.0;
+        const auto AddPanel = [&](double X, double Y, double Yaw)
+        {
+            FOrionQuarterProp Panel;
+            Panel.Mesh = PanelMesh;
+            Panel.bCollision = false;
+            if (!bJunior)
+            {
+                static const TSoftObjectPtr<UMaterialInterface> Wood(FSoftObjectPath(TEXT(
+                    "/Game/OrionMarsOperations/Materials/MI_Amer_Cherry_Wood_Inst.MI_Amer_Cherry_Wood_Inst")));
+                const int32 Inset = PanelMesh->GetMaterialIndex(TEXT("Liner"));
+                if (Inset != INDEX_NONE)
+                {
+                    Panel.Materials.SetNum(Inset + 1);
+                    Panel.Materials[Inset] = Wood.LoadSynchronous();
+                }
+            }
+            const FVector Location = Cabin + FVector(X, Y, 118);
+            const FTransform InLayout(FRotator(0, Yaw, 0), Location, FVector(.87, .43, .54));
+            Panel.Transform = InLayout.GetRelativeTransform(Placement.Transform);
+            Room.Furnishings.Add(MoveTemp(Panel));
+        };
+
+        // Full relief stays shallow and clear of the corridor bulkhead and door.
+        for (double DepthFromDoor : {170.0, 350.0, 530.0})
+        {
+            AddPanel(-CabinHalfWidth + 9., Side * DepthFromDoor, -90.);
+            AddPanel(CabinHalfWidth - 9., Side * DepthFromDoor, 90.);
+        }
+        for (double X : {-180.0, 0.0, 180.0})
+            AddPanel(X, Side * (Depth - 9.), Side < 0.0 ? 0.0 : 180.0);
+    }
 }
 
 bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
@@ -338,6 +394,28 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Panel->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         Panel->InstallDoor();
         InstalledDoorPanels.Add(Panel);
+
+        const FString Label = Placement.DoorLabel.ToString();
+        const FVector Location = Placement.Transform.GetLocation();
+        if (Label.StartsWith(TEXT("11-")) && Label.EndsWith(TEXT(" OFFICER CABIN")) && Label.Len() >= 6)
+        {
+            const FString Berth = Label.Left(6);
+            const double Side = FMath::Sign(Location.Y);
+            const FVector DoorCenter = Placement.Transform.TransformPosition(Placement.DoorMount.GetLocation());
+            // From the corridor, keep the plate to the left of the opening.
+            const FTransform Mount(FRotator(0, Side > 0.0 ? 180.0 : 0.0, 0),
+                FVector(DoorCenter.X + Side * 137.0, Location.Y - Side * 26.0, Location.Z + 128.0));
+            FActorSpawnParameters Params;
+            Params.Owner = GetOwner();
+            if (auto* Plate = GetWorld()->SpawnActor<AOrionDoorIdentificationPanel>(
+                AOrionDoorIdentificationPanel::StaticClass(), Mount * GetComponentTransform(), Params))
+            {
+                Plate->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+                Plate->SetBerthIdentity(Berth.EndsWith(TEXT("01")) ? INVTEXT("SENIOR OFFICER") : INVTEXT("JUNIOR OFFICER"),
+                    FText::GetEmpty(), FText::FromString(Berth));
+                OfficerBerthPlates.Add(FName(*Berth), Plate);
+            }
+        }
     }
 
     if (!Layout->CrewBulkheadDoors.IsEmpty())
@@ -409,6 +487,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         {
             Room->Furnishings = Placement.Furnishings;
         }
+        AddOfficerCabinWallDetails(*Room, Placement);
         Room->FinishSpawning(WorldRoom);
         Room->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         OfficerRooms.Add(Room);
@@ -436,12 +515,69 @@ void UOrionLaunchBayComponent::RefreshTerminalDisplays()
     Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
     if (!Carrier || Carrier->GetNativePresentation() != GetOwner())
         Pilot = nullptr;
+    if (Pilot)
+        RefreshPlayerBerth();
     for (AOrionOfficerQuarters* Room : OfficerRooms)
         if (IsValid(Room))
             Room->RefreshDisplays(Pilot);
     for (AOrionReadyRoomTerminal* Terminal : Terminals)
         if (IsValid(Terminal))
             Terminal->UpdateLiveDisplay(Pilot);
+}
+
+void UOrionLaunchBayComponent::RefreshPlayerBerth()
+{
+    const auto* Game = GetWorld()->GetGameInstance();
+    const auto* Players = Game ? Game->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (!ActiveLayout || !Players || !Players->HasLoaded())
+        return;
+
+    const auto& Pilot = Players->GetPlayerInfo();
+    if (!Pilot.Name.IsEmpty())
+        SetPlayerBerth(Pilot.Rank, FText::FromString(Pilot.Name), FText::FromString(Pilot.Callsign));
+}
+
+void UOrionLaunchBayComponent::SetPlayerBerth(int32 Rank, const FText& Name, const FText& Callsign)
+{
+    if (!ActiveLayout)
+        return;
+    const int32 SeniorRank = FMath::Max(3, UAwardInfoRegistry::RankFromName(TEXT("Lt. Commander")));
+    const int32 CommandRank = FMath::Max(5, UAwardInfoRegistry::RankFromName(TEXT("Captain")));
+    const FName Number(Rank >= CommandRank ? TEXT("02-01") : Rank >= SeniorRank ? TEXT("11-P01") : TEXT("11-P02"));
+    auto* Plate = OfficerBerthPlates.FindRef(Number).Get();
+    if (!IsValid(Plate) && Rank >= CommandRank)
+    {
+        // Deck 2 port command stateroom 02-01. Match the exported sliding door.
+        const auto* Door = ActiveLayout->CrewBulkheadDoors.FindByPredicate([](const FTransform& Candidate)
+        {
+            return Candidate.GetLocation().Equals(FVector(10850, -800, 16665), 10.);
+        });
+        if (!Door)
+            return;
+
+        FActorSpawnParameters Params;
+        Params.Owner = GetOwner();
+        const FTransform Mount(Door->GetLocation() + FVector(-123, 15, 23));
+        Plate = GetWorld()->SpawnActor<AOrionDoorIdentificationPanel>(
+            AOrionDoorIdentificationPanel::StaticClass(), Mount * GetComponentTransform(), Params);
+        if (Plate)
+        {
+            Plate->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+            OfficerBerthPlates.Add(Number, Plate);
+        }
+    }
+    if (!IsValid(Plate))
+        return;
+
+    if (PlayerBerthPlate != Plate && IsValid(PlayerBerthPlate))
+    {
+        const FText Category = PlayerBerthNumber == TEXT("02-01") ? INVTEXT("COMMAND STAFF")
+            : PlayerBerthNumber == TEXT("11-P01") ? INVTEXT("SENIOR OFFICER") : INVTEXT("JUNIOR OFFICER");
+        PlayerBerthPlate->SetBerthIdentity(Category, FText::GetEmpty(), FText::FromName(PlayerBerthNumber));
+    }
+    PlayerBerthPlate = Plate;
+    PlayerBerthNumber = Number;
+    Plate->SetBerthIdentity(Name, Callsign, FText::FromName(Number));
 }
 
 bool UOrionLaunchBayComponent::ResolveReadyRoomSpawn(FTransform& Spawn) const
@@ -628,5 +764,9 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
         if (IsValid(Door)) Door->Destroy();
     for (AOrionIslandElevator* Lift : InstalledLifts)
         if (IsValid(Lift)) Lift->Destroy();
+    for (const auto& Entry : OfficerBerthPlates)
+        if (IsValid(Entry.Value))
+            Entry.Value->Destroy();
+    OfficerBerthPlates.Reset();
     Super::EndPlay(Reason);
 }

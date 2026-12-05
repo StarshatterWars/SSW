@@ -277,6 +277,17 @@ private:
     TMap<FName, EOrionCorridorAlert> CorridorOverrides;
     EOrionCorridorAlert CorridorAlert = EOrionCorridorAlert::Normal;
     void RefreshTerminalDisplays();
+    void RefreshPlayerBerth();
+    void SetPlayerBerth(int32 Rank, const FText& Name, const FText& Callsign);
+    friend class FOrionPlayerBerthTest;
+
+    UPROPERTY(Transient)
+    TObjectPtr<class AOrionDoorIdentificationPanel> PlayerBerthPlate;
+
+    UPROPERTY(Transient)
+    TMap<FName, TObjectPtr<AOrionDoorIdentificationPanel>> OfficerBerthPlates;
+
+    FName PlayerBerthNumber;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UInstancedStaticMeshComponent>> AlertLenses;
