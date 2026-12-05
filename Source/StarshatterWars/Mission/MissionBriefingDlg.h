@@ -418,6 +418,7 @@ protected:
     FBox MissionPlayerLocalBounds = FBox(ForceInit);
     double MissionPlayerCameraSearchTime = 0;
     UPROPERTY(Transient) TObjectPtr<ULevelStreamingDynamic> OrionBriefingRoom;
+    UPROPERTY(Transient) TObjectPtr<ULevelStreamingDynamic> OrionStarboardBriefingRoom;
     TWeakObjectPtr<ULevelSequencePlayer> OrionBriefingPlayer;
     FTransform OrionBriefingOrigin;
     double OrionBriefingLoadDeadline = 0.0;

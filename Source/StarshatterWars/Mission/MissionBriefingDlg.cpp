@@ -4036,6 +4036,14 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         OrionBriefingRoom = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(),
             TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing"),
             OrionBriefingOrigin.GetLocation(), OrionBriefingOrigin.Rotator(), bLoaded);
+        if (bLoaded)
+        {
+            const FTransform StarboardOrigin = Orion->GetSquadronBriefingRoomTransform(true);
+            bool bStarboardLoaded = false;
+            OrionStarboardBriefingRoom = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(),
+                TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefingStarboard"),
+                StarboardOrigin.GetLocation(), StarboardOrigin.Rotator(), bStarboardLoaded);
+        }
         OrionBriefingLoadDeadline = GetWorld()->GetTimeSeconds() + 8.0;
     }
 
@@ -4135,6 +4143,11 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
 
 void UMissionBriefingDlg::CloseOrionReadyingRoom()
 {
+    if (OrionStarboardBriefingRoom)
+    {
+        OrionStarboardBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
+        OrionStarboardBriefingRoom = nullptr;
+    }
     APawn* Character = OrionReadyingPawn.Get();
     OrionReadyingPawn.Reset();
     if (IsValid(Character))
