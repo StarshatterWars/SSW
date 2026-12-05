@@ -1,5 +1,13 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "OrionDoorIdentificationPanel.h"
+#include "OrionCabinControl.h"
+#include "OrionOfficerQuarters.h"
+#include "EngineUtils.h"
+#include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
+#include "NiagaraComponent.h"
 #include "OrionLaunchBayComponent.h"
 #include "OrionShipActor.h"
 #include "ScopedTestWorldContext.h"
@@ -42,6 +50,88 @@ bool FOrionPlayerBerthTest::RunTest(const FString&)
         TestEqual(TEXT("Reads pilot name"), Plate->PrimaryLine.ToString(), Name.ToString());
         TestEqual(TEXT("Reads pilot callsign"), Plate->SecondaryLine.ToString(), Callsign.ToString());
     }
+    int32 Cabins = 0;
+    for (TActorIterator<AOrionOfficerQuarters> It(World); It; ++It)
+    {
+        const FString Class = It->GetClass()->GetName();
+        if (!Class.Contains(TEXT("JuniorOfficerQuarters")) && !Class.Contains(TEXT("SeniorOfficerQuarters")))
+            continue;
+
+        TestEqual(TEXT("Cabin and head each have an emissive fixture"),
+            It->Furnishings.FilterByPredicate([](const FOrionQuarterProp& Prop)
+            {
+                return Prop.Mesh && Prop.Mesh->GetFName() == TEXT("SM_OrionOfficerCabinCeilingFixture");
+            }).Num(), 2);
+        TestEqual(TEXT("Wardrobe and hand-operated head door are authored"), It->InteriorDoors.Num(), 2);
+        double ToiletY = MAX_dbl;
+        double ShowerY = -MAX_dbl;
+        for (const FOrionQuarterProp& Prop : It->Furnishings)
+        {
+            if (!Prop.Mesh)
+                continue;
+            const FName MeshName = Prop.Mesh->GetFName();
+            const double Y = Prop.Transform.TransformPosition(Prop.Mesh->GetBounds().Origin).Y;
+            if (MeshName == TEXT("SM_BedroomToliet") || MeshName == TEXT("SM_BedroomToliet_LidUp"))
+                ToiletY = Y;
+            if (MeshName == TEXT("SM_ShowerHeadFaucet"))
+                ShowerY = Y;
+        }
+        TestTrue(TEXT("Toilet is by the cubicle entrance and shower is at the back"), ToiletY < 785 && ShowerY > ToiletY + 120);
+        It->DispatchBeginPlay();
+        ++Cabins;
+    }
+    TestEqual(TEXT("Eight fitted officer cabins"), Cabins, 8);
+    int32 Fixtures = 0;
+    int32 RunningWaterEffects = 0;
+    int32 LightSwitches = 0;
+    for (TActorIterator<AOrionCabinControl> It(World); It; ++It)
+    {
+        if (It->IsLightSwitch())
+        {
+            TestTrue(TEXT("Cabin lights start on"), It->AreLightsOn());
+            It->Use();
+            TestFalse(TEXT("Switch turns off ceiling emissive"), It->AreLightsOn());
+            It->Use();
+            TestTrue(TEXT("Switch turns emissive back on"), It->AreLightsOn());
+            auto* Room = CastChecked<AOrionOfficerQuarters>(It->GetOwner());
+            TArray<UStaticMeshComponent*> Emitters;
+            Room->GetComponents(Emitters);
+            for (UStaticMeshComponent* Part : Emitters)
+            {
+                const int32 Slot = Part->GetMaterialIndex(TEXT("Indicator"));
+                if (Slot != INDEX_NONE)
+                    TestEqual(TEXT("Enabled cabin emitter material"), Part->GetMaterial(Slot)->GetFName(),
+                        FName(TEXT("M_BriefingWallIndicator")));
+            }
+            It->Use();
+            for (UStaticMeshComponent* Part : Emitters)
+            {
+                const int32 Slot = Part->GetMaterialIndex(TEXT("Indicator"));
+                if (Slot != INDEX_NONE)
+                    TestEqual(TEXT("Disabled cabin emitter material"), Part->GetMaterial(Slot)->GetFName(),
+                        FName(TEXT("M_BriefingWallVent")));
+            }
+            for (UPointLightComponent* Light : Room->CabinPointLights)
+                TestFalse(TEXT("Local light turns off too"), Light->IsVisible());
+            It->Use();
+            ++LightSwitches;
+            continue;
+        }
+        auto* Water = It->FindComponentByClass<UNiagaraComponent>();
+        if (!TestNotNull(TEXT("Head fixture owns Niagara water"), Water))
+            continue;
+        It->Use();
+        if (Water->IsActive())
+        {
+            ++RunningWaterEffects;
+            It->Use();
+            TestFalse(TEXT("The second use stops particle emission"), It->IsWaterRunning());
+        }
+        ++Fixtures;
+    }
+    TestEqual(TEXT("One light switch per cabin"), LightSwitches, 8);
+    TestEqual(TEXT("Eight sinks, showers and toilets"), Fixtures, 24);
+    TestEqual(TEXT("Water activates only at sinks and showers"), RunningWaterEffects, 16);
     return true;
 }
 #endif

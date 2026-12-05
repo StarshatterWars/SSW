@@ -2,6 +2,8 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "Engine/StaticMesh.h"
+#include "OrionCabinControl.h"
 #include "OrionBedActor.h"
 #include "OrionReadyRoomTerminal.h"
 
@@ -73,6 +75,52 @@ void AOrionOfficerQuarters::BeginPlay()
         }
     }
 
+    for (const FOrionQuarterProp& Prop : Furnishings)
+    {
+        if (!Prop.Mesh)
+            continue;
+        const FName MeshName = Prop.Mesh->GetFName();
+        EOrionCabinControl Fixture = EOrionCabinControl::Toilet;
+        if (MeshName == TEXT("SM_BathShowerSink"))
+            Fixture = EOrionCabinControl::Sink;
+        else if (MeshName == TEXT("SM_ShowerHeadFaucet"))
+            Fixture = EOrionCabinControl::Shower;
+        else if (MeshName != TEXT("SM_BedroomToliet") && MeshName != TEXT("SM_BedroomToliet_LidUp"))
+            continue;
+
+        FVector Center = Prop.Transform.TransformPosition(Prop.Mesh->GetBounds().Origin);
+        if (Fixture == EOrionCabinControl::Shower)
+            Center.Z = 130;
+        else
+            Center.Z += Fixture == EOrionCabinControl::Sink ? 40 : 18;
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        if (auto* Control = GetWorld()->SpawnActor<AOrionCabinControl>(
+            AOrionCabinControl::StaticClass(), GetActorTransform().TransformPosition(Center), GetActorRotation(), Params))
+        {
+            Control->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+            Control->Configure(Fixture);
+            HeadFixtures.Add(Control);
+        }
+    }
+
+    TArray<UStaticMeshComponent*> Fixtures;
+    for (UStaticMeshComponent* Part : FurnishingComponents)
+        if (Part->GetMaterialIndex(TEXT("Indicator")) != INDEX_NONE)
+            Fixtures.Add(Part);
+    if (!Fixtures.IsEmpty())
+    {
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        if (auto* Switch = GetWorld()->SpawnActor<AOrionCabinControl>(AOrionCabinControl::StaticClass(),
+            GetActorTransform().TransformPosition(FVector(-125, 20, 139)), GetActorRotation(), Params))
+        {
+            Switch->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+            Switch->ConfigureLights(Fixtures, CabinPointLights);
+            HeadFixtures.Add(Switch);
+        }
+    }
+
     for (int32 Index = 0; bHasMonitor && Index < (bJunior ? 2 : 1); ++Index)
     {
         FTransform Mount = MapConsole;
@@ -85,7 +133,7 @@ void AOrionOfficerQuarters::BeginPlay()
         if (!Display)
             continue;
         Display->Screen = Index == 0 ? EOrionReadyRoomScreen::System : EOrionReadyRoomScreen::Region;
-        Display->bDisplayOnly = bJunior;
+        Display->bDisplayOnly = false;
         Display->bSelectableContent = !bJunior;
         Display->FinishSpawning(WorldMount);
         Display->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
@@ -111,5 +159,8 @@ void AOrionOfficerQuarters::EndPlay(const EEndPlayReason::Type Reason)
     for (AOrionSeatActor* Seat : Seats)
         if (IsValid(Seat))
             Seat->Destroy();
+    for (AOrionCabinControl* Fixture : HeadFixtures)
+        if (IsValid(Fixture))
+            Fixture->Destroy();
     Super::EndPlay(Reason);
 }

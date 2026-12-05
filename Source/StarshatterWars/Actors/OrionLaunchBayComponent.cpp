@@ -488,6 +488,20 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             Room->Furnishings = Placement.Furnishings;
         }
         AddOfficerCabinWallDetails(*Room, Placement);
+        const FName RoomType = Placement.RoomClass->GetFName();
+        const bool bJunior = RoomType == TEXT("BP_OrionJuniorOfficerQuarters_C");
+        if (bJunior || RoomType == TEXT("BP_OrionSeniorOfficerQuarters_C"))
+        {
+            const double CabinHalfWidth = bJunior ? 450.0 : 590.0;
+            const double CabinDepth = bJunior ? 920.0 : 1150.0;
+            for (UPointLightComponent* Light : BayLights)
+            {
+                const FVector Local = WorldRoom.InverseTransformPosition(Light->GetComponentLocation());
+                if (FMath::Abs(Local.X) < CabinHalfWidth && Local.Y > 20 && Local.Y < CabinDepth &&
+                    Local.Z > 60 && Local.Z <= 352)
+                    Room->CabinPointLights.Add(Light);
+            }
+        }
         Room->FinishSpawning(WorldRoom);
         Room->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         OfficerRooms.Add(Room);

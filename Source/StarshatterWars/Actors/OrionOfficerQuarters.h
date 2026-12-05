@@ -8,6 +8,7 @@
 class AOrionReadyRoomTerminal;
 class AOrionSeatActor;
 class UStaticMesh;
+class UPointLightComponent;
 class UStaticMeshComponent;
 class Ship;
 
@@ -37,6 +38,9 @@ class STARSHATTERWARS_API AOrionOfficerQuarters : public AActor
 public:
     AOrionOfficerQuarters();
     void RefreshDisplays(Ship* Pilot);
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UPointLightComponent>> CabinPointLights;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     TArray<FOrionQuarterProp> Furnishings;
@@ -76,4 +80,7 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionSeatActor>> Seats;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<class AOrionCabinControl>> HeadFixtures;
 };

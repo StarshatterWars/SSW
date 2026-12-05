@@ -2,6 +2,7 @@
 
 #include "StarshatterWarsCharacter.h"
 #include "Actors/OrionDoorIdentificationPanel.h"
+#include "Actors/OrionCabinControl.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "MissionBriefingDlg.h"
@@ -253,6 +254,23 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
     for (TActorIterator<AOrionDoorIdentificationPanel> It(GetWorld()); It; ++It)
         if (It->TryPressAimedKey(*this, *PC))
             return;
+
+    AOrionCabinControl* HeadFixture = nullptr;
+    double FixtureDistance = TNumericLimits<double>::Max();
+    for (TActorIterator<AOrionCabinControl> It(GetWorld()); It; ++It)
+    {
+        double Distance = 0.0;
+        if (It->CanUse(*this, Distance) && Distance < FixtureDistance)
+        {
+            HeadFixture = *It;
+            FixtureDistance = Distance;
+        }
+    }
+    if (HeadFixture)
+    {
+        HeadFixture->Use();
+        return;
+    }
 
     AOrionCabinetDoorActor* NearbyDoor = nullptr;
     double ClosestDoor = TNumericLimits<double>::Max();
