@@ -44,7 +44,7 @@ AOrionDoorIdentificationPanel::AOrionDoorIdentificationPanel()
 
     Primary = MakeLine(TEXT("Name"), 17.f, 3.2f, FColor(235, 242, 249));
     Secondary = MakeLine(TEXT("Details"), 11.f, 2.4f, FColor(190, 213, 228));
-    Readout = MakeLine(TEXT("Code"), 28.f, 5.f, FColor(124, 231, 247));
+    Readout = MakeLine(TEXT("Code"), 32.f, 5.f, FColor(124, 231, 247));
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> KeyMaterial(TEXT(
@@ -52,7 +52,7 @@ AOrionDoorIdentificationPanel::AOrionDoorIdentificationPanel()
     for (int32 Digit = 0; Digit < 10; ++Digit)
     {
         const double X = (Digit % 5 - 2) * 6.2;
-        const float Z = Digit < 5 ? 18.f : 10.5f;
+        const float Z = Digit < 5 ? 23.f : 15.f;
         auto* Key = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Key_%d"), Digit));
         Key->SetupAttachment(GetRootComponent());
         Key->SetStaticMesh(Cube.Object);
@@ -73,6 +73,7 @@ AOrionDoorIdentificationPanel::AOrionDoorIdentificationPanel()
 void AOrionDoorIdentificationPanel::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
+    Housing->SetRelativeScale3D(bAccessReadout ? FVector(.26, .40, .17) : FVector(.18, .40, .14));
     Primary->SetText(PrimaryLine);
     Secondary->SetText(SecondaryLine);
     Emblem->SetMaterial(0, SquadronPatchMaterial);
