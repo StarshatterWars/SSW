@@ -1375,5 +1375,23 @@
     "IsPublished": true,
     "IsAvailableForPurchase": true,
     "GrantCompleteSkill": false
+  },
+  {
+    "SkillTypeID": 510154,
+    "Name": "Shipboard Security Skill Book",
+    "BasePrice": 5000,
+    "PurchaseTaxRate": 0,
+    "IsPublished": true,
+    "IsAvailableForPurchase": true,
+    "GrantCompleteSkill": false
+  },
+  {
+    "SkillTypeID": 510155,
+    "Name": "Shipboard Medicine Skill Book",
+    "BasePrice": 5000,
+    "PurchaseTaxRate": 0,
+    "IsPublished": true,
+    "IsAvailableForPurchase": true,
+    "GrantCompleteSkill": false
   }
 ]

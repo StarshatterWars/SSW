@@ -916,5 +916,17 @@
     "Name": "Advanced Sensor Networking Skill Book",
     "BasePrice": 100000,
     "UnlockLevel": 10
+  },
+  {
+    "SkillTypeID": 510154,
+    "Name": "Advanced Shipboard Security Skill Book",
+    "BasePrice": 25000,
+    "UnlockLevel": 10
+  },
+  {
+    "SkillTypeID": 510155,
+    "Name": "Advanced Shipboard Medicine Skill Book",
+    "BasePrice": 25000,
+    "UnlockLevel": 10
   }
 ]

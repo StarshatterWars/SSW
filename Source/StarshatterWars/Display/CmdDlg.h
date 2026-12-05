@@ -79,7 +79,8 @@ enum class ECmdScreen : uint8
     Missions,
     Intel,
     Theater,
-    Forces
+    Forces,
+    ShipRoster
 };
 
 UCLASS()
@@ -199,6 +200,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UButton> OperationsForcesTab = nullptr;
     UPROPERTY(Transient) TObjectPtr<UButton> OperationsIntelTab = nullptr;
     UPROPERTY(Transient) TObjectPtr<UButton> OperationsMissionTab = nullptr;
+    UPROPERTY(Transient) TObjectPtr<UButton> OperationsShipRosterTab = nullptr;
+    UPROPERTY(Transient) TObjectPtr<class UNativeWidgetHost> OperationsShipRoster = nullptr;
     UPROPERTY(Transient) TObjectPtr<UButton> OperationsPlayTab = nullptr;
     UPROPERTY(Transient) TObjectPtr<UCampaignMissionDlg> OperationsCampaignMissions = nullptr;
     UPROPERTY(Transient) TObjectPtr<UCanvasPanel> OperationsContentHost = nullptr;
@@ -211,6 +214,8 @@ private:
     UFUNCTION() void OpenOperationsForces();
     UFUNCTION() void OpenOperationsIntel();
     UFUNCTION() void OpenOperationsMissions();
+    UFUNCTION() void OpenOperationsShipRoster();
+    void HideOperationsShipRoster();
     void ShowDlg();
     void HideDlg();
     void RefreshUIFromSubsystem();

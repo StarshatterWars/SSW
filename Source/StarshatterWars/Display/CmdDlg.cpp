@@ -16,6 +16,8 @@
 */
 
 #include "CmdDlg.h"
+#include "OrionCommandRoster.h"
+#include "Components/NativeWidgetHost.h"
 #include "Misc/DateTime.h"
 
 // UMG:
@@ -456,6 +458,8 @@ void UCmdDlg::BuildOperationsChrome()
     OperationsForcesTab = nullptr; // Live Forces is available in Tactical Reference.
     OperationsIntelTab = MakeTab(TEXT("INTEL"));
     OperationsMissionTab = MakeTab(TEXT("MISSION"));
+    OperationsShipRosterTab = MakeTab(TEXT("SHIP ROSTER"));
+    OperationsShipRosterTab->OnClicked.AddUniqueDynamic(this, &UCmdDlg::OpenOperationsShipRoster);
     OperationsPlayTab = MakeIconTab(TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Briefing_256x256.T_Briefing_256x256"));
     if (UHorizontalBoxSlot* PlaySlot = Tabs->AddChildToHorizontalBox(OperationsPlayTab))
     {
@@ -553,6 +557,43 @@ void UCmdDlg::RefreshOperationsTabStyles()
     Style(OperationsForcesTab, CurrentScreen == ECmdScreen::Forces ? BlueN : CyanN, CurrentScreen == ECmdScreen::Forces ? BlueP : CyanP);
     Style(OperationsIntelTab, CurrentScreen == ECmdScreen::Intel ? BlueN : CyanN, CurrentScreen == ECmdScreen::Intel ? BlueP : CyanP);
     Style(OperationsMissionTab, CurrentScreen == ECmdScreen::Missions ? BlueN : CyanN, CurrentScreen == ECmdScreen::Missions ? BlueP : CyanP);
+    Style(OperationsShipRosterTab, CurrentScreen == ECmdScreen::ShipRoster ? BlueN : CyanN, CurrentScreen == ECmdScreen::ShipRoster ? BlueP : CyanP);
+}
+
+void UCmdDlg::HideOperationsShipRoster()
+{
+    if (OperationsShipRoster)
+        OperationsShipRoster->SetVisibility(ESlateVisibility::Collapsed);
+}
+
+void UCmdDlg::OpenOperationsShipRoster()
+{
+    BuildOperationsChrome();
+    if (!OperationsContentHost)
+        return;
+    if (!OperationsShipRoster || OperationsShipRoster->GetParent() != OperationsContentHost)
+    {
+        if (OperationsShipRoster)
+            OperationsShipRoster->RemoveFromParent();
+        OperationsShipRoster = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+        if (auto* RosterSlot = OperationsContentHost->AddChildToCanvas(OperationsShipRoster))
+        {
+            RosterSlot->SetAnchors(FAnchors(0.f, 0.f, 1.f, 1.f));
+            RosterSlot->SetOffsets(FMargin(0.f));
+        }
+    }
+    CurrentScreen = ECmdScreen::ShipRoster;
+    if (OperationalSwitcher)
+        OperationalSwitcher->SetVisibility(ESlateVisibility::Collapsed);
+    if (CmdMissionsPanel)
+        CmdMissionsPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (OperationsCampaignMissions)
+        OperationsCampaignMissions->SetVisibility(ESlateVisibility::Collapsed);
+    if (OperationsModeText)
+        OperationsModeText->SetText(INVTEXT("SHIP ROSTER"));
+    OperationsShipRoster->SetContent(MakeOrionCommandRoster());
+    OperationsShipRoster->SetVisibility(ESlateVisibility::Visible);
+    RefreshOperationsTabStyles();
 }
 
 void UCmdDlg::OpenOperationsOrders() { CurrentScreen = ECmdScreen::Orders; LoadOrdersInfo(); RefreshOperationsTabStyles(); }
@@ -981,6 +1022,7 @@ int32 UCmdDlg::GetIntelEntryCount() const
 
 void UCmdDlg::LoadForcesInfo()
 {
+    HideOperationsShipRoster();
     if (ShouldDisableCommandPanels())
     {
         return;
@@ -1015,6 +1057,7 @@ void UCmdDlg::LoadForcesInfo()
 
 void UCmdDlg::LoadOrdersInfo()
 {
+    HideOperationsShipRoster();
     if (UStarshatterAudioSubsystem* AudioSS =
         GetGameInstance()->GetSubsystem<UStarshatterAudioSubsystem>())
     {
@@ -1044,6 +1087,7 @@ void UCmdDlg::LoadOrdersInfo()
 
 void UCmdDlg::LoadMissionsInfo()
 {
+    HideOperationsShipRoster();
     if (UStarshatterAudioSubsystem* AudioSS =
         GetGameInstance()->GetSubsystem<UStarshatterAudioSubsystem>())
     {
@@ -1083,6 +1127,7 @@ void UCmdDlg::LoadMissionsInfo()
 
 void UCmdDlg::LoadIntelInfo()
 {
+    HideOperationsShipRoster();
     if (ShouldDisableCommandPanels())
     {
         return;
@@ -1135,6 +1180,7 @@ void UCmdDlg::LoadIntelInfo()
 
 void UCmdDlg::LoadTheaterInfo()
 {
+    HideOperationsShipRoster();
     if (ShouldDisableCommandPanels())
     {
         return;

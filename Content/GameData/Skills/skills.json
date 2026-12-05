@@ -2927,5 +2927,35 @@
       "fleet_telemetry": 1,
       "reactor_operations": 1
     }
+  },
+  {
+    "Name": "shipboard_security",
+    "DisplayName": "Shipboard Security",
+    "Group": "Security",
+    "Prerequisites": [],
+    "Description": "Access control, patrol coordination, compartment searches, and shipboard incident command.",
+    "MinimumRank": 0,
+    "MaximumLevel": 10,
+    "TrainingMultiplier": 2,
+    "SkillTypeID": 510154,
+    "SkillRank": 2,
+    "PrimaryAttribute": "Intelligence",
+    "SecondaryAttribute": "Willpower",
+    "RequiredSkillLevels": {}
+  },
+  {
+    "Name": "shipboard_medicine",
+    "DisplayName": "Shipboard Medicine",
+    "Group": "Medical",
+    "Prerequisites": [],
+    "Description": "Casualty triage, stabilization, and coordination of carrier medical stations.",
+    "MinimumRank": 0,
+    "MaximumLevel": 10,
+    "TrainingMultiplier": 2,
+    "SkillTypeID": 510155,
+    "SkillRank": 2,
+    "PrimaryAttribute": "Intelligence",
+    "SecondaryAttribute": "Willpower",
+    "RequiredSkillLevels": {}
   }
 ]
