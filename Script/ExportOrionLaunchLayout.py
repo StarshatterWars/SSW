@@ -331,7 +331,7 @@ def export_layout(player_start):
         material = assets.load_asset(path)
         while isinstance(material, unreal.MaterialInstanceConstant):
             material = material.get_editor_property("parent")
-        if isinstance(material, unreal.Material):
+        if isinstance(material, unreal.Material) and material.get_path_name().startswith("/Game/"):
             base_materials.add(material.get_path_name())
     for path in sorted(base_materials):
         material = assets.load_asset(path)

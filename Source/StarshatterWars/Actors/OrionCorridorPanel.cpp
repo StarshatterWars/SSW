@@ -23,11 +23,33 @@ void AOrionCorridorPanel::PostInitializeComponents()
 void AOrionCorridorPanel::ApplyPanelSettings()
 {
     TInlineComponentArray<UStaticMeshComponent*> Meshes(this);
+    static const FName StripeSlot(TEXT("OrionDeckStripe"));
+    bool bHasIntegratedStripe = false;
+    for (UStaticMeshComponent* Mesh : Meshes)
+    {
+        if (!StripeMaterial || !Mesh->GetStaticMesh())
+            continue;
+        if (Mesh->GetStaticMesh()->GetFName() == TEXT("SM_BedroomWallPanel"))
+        {
+            if (auto* Panel = LoadObject<UStaticMesh>(nullptr,
+                TEXT("/Game/Models/Orion/Corridors/SM_OrionCorridorWall_Stripe.SM_OrionCorridorWall_Stripe")))
+                Mesh->SetStaticMesh(Panel);
+        }
+        const int32 Slot = Mesh->GetMaterialIndex(StripeSlot);
+        if (Slot != INDEX_NONE)
+        {
+            Mesh->SetMaterial(Slot, StripeMaterial);
+            bHasIntegratedStripe = true;
+        }
+    }
     for (UStaticMeshComponent* Mesh : Meshes)
     {
         if (Mesh->ComponentHasTag(TEXT("OrionStripe")) && StripeMaterial)
         {
-            Mesh->SetMaterial(0, StripeMaterial);
+            Mesh->SetVisibility(!bHasIntegratedStripe);
+            Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            if (!bHasIntegratedStripe)
+                Mesh->SetMaterial(0, StripeMaterial);
         }
         const bool bDoorInfill = Mesh->ComponentHasTag(TEXT("OrionDoorInfill"));
         const bool bDoubleDoorExtension = Mesh->ComponentHasTag(TEXT("OrionDoubleDoorExtension"));

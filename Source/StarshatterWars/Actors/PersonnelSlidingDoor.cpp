@@ -100,6 +100,26 @@ void APersonnelSlidingDoor::SetDeckStripeMaterial(UMaterialInterface* Material)
     if (!Material)
         return;
 
+    static const FName StripeSlot(TEXT("OrionDeckStripe"));
+    if (LeafMesh->GetStaticMesh() && LeafMesh->GetStaticMesh()->GetFName() == TEXT("Fenris_Brig_Door150cm_01_"))
+    {
+        if (auto* StripedLeaf = LoadObject<UStaticMesh>(nullptr,
+            TEXT("/Game/Models/Orion/Corridors/SM_OrionCorridorDoor_Stripe.SM_OrionCorridorDoor_Stripe")))
+            FitLeaf(StripedLeaf);
+    }
+    const int32 RightSlot = LeafMesh->GetMaterialIndex(StripeSlot);
+    if (RightSlot != INDEX_NONE)
+    {
+        LeafMesh->SetMaterial(RightSlot, Material);
+        if (LeftLeafMesh)
+        {
+            const int32 LeftSlot = LeftLeafMesh->GetMaterialIndex(StripeSlot);
+            if (LeftSlot != INDEX_NONE)
+                LeftLeafMesh->SetMaterial(LeftSlot, Material);
+        }
+        return;
+    }
+
     UStaticMesh* Strip = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     if (!Strip)
         return;
