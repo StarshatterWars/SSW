@@ -598,6 +598,12 @@ bool AOrionShipActor::GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye,
     return LaunchBayPresentation->GetLaunchPointCamera(ConvertDeckWorldToUE(Deck.StartPoint()), Eye, LookAt, Turn);
 }
 
+FTransform AOrionShipActor::GetSquadronBriefingRoomTransform() const
+{
+    // Matches the outboard Deck 12 placement in OrionReadyRoomReview.
+    return FTransform(FVector(69900.0, 9550.0, -2033.0)) * LaunchBayPresentation->GetComponentTransform();
+}
+
 bool AOrionShipActor::ResolveReadyRoomSpawn(FTransform& Spawn) const
 {
     return LaunchBayPresentation->ResolveReadyRoomSpawn(Spawn);

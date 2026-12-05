@@ -1,5 +1,6 @@
 
 #include "ShipBriefingPreview.h"
+#include "Engine/DataTable.h"
 #include "Camera/CameraTypes.h"
 #include "Engine/LocalPlayer.h"
 #include "SceneView.h"
@@ -35,6 +36,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/TextureCube.h"
 #include "Engine/World.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/PackageName.h"
@@ -516,6 +518,55 @@ bool UShipBriefingPreview::SetShipDesign(const FShipDesign* Design, const TArray
     return true;
 }
 
+UShipBriefingPreview::UShipBriefingPreview(const FObjectInitializer& ObjectInitializer)
+    : Super(ObjectInitializer)
+{
+    static ConstructorHelpers::FClassFinder<AActor> Table(
+        TEXT("/Game/OrionMarsOperations/Blueprints/BP_OpsMapTable"));
+    OperationsTableClass = Table.Class;
+}
+
+bool UShipBriefingPreview::AddOperationsTable(double GridHeight, double GridEdge)
+{
+    if (!OperationsTableClass)
+        return false;
+
+    // Use the pack's authored physical assembly in the isolated preview world.
+    // The briefing supplies the route, ships and grid in place of the pack's map effect.
+    TArray<FBriefingShipPreviewPart> TableParts;
+    TSet<UClass*> ClassStack;
+    CollectTemplateParts(OperationsTableClass, FTransform::Identity, TableParts, ClassStack, false);
+    TableParts.RemoveAll([](const FBriefingShipPreviewPart& Part)
+    {
+        const FName MeshName = Part.Mesh->GetFName();
+        return MeshName != TEXT("SM_OpsTableBase") && MeshName != TEXT("SM_OpsTableSides")
+            && MeshName != TEXT("SM_OpsTableTerrainPlate") && MeshName != TEXT("SM_OpsTableContrlPanel");
+    });
+    const auto* Surface = TableParts.FindByPredicate([](const FBriefingShipPreviewPart& Part)
+    {
+        return Part.Mesh->GetFName() == TEXT("SM_OpsTableTerrainPlate");
+    });
+    if (!Surface)
+        return false;
+
+    const FBox SurfaceBounds = Surface->Mesh->GetBoundingBox().TransformBy(Surface->Transform);
+    const double HalfWidth = FMath::Min(SurfaceBounds.GetExtent().X, SurfaceBounds.GetExtent().Y);
+    if (HalfWidth <= UE_SMALL_NUMBER)
+        return false;
+
+    const FVector SurfaceCenter = SurfaceBounds.GetCenter();
+    const double Scale = GridEdge * 1.04 / HalfWidth;
+    const FVector Offset = FVector(0.0, 0.0, GridHeight - 2.0)
+        - FVector(SurfaceCenter.X, SurfaceCenter.Y, SurfaceBounds.Max.Z) * Scale;
+    const FTransform Placement(FQuat::Identity, Offset, FVector(Scale));
+    for (auto& Part : TableParts)
+    {
+        Part.Transform = Part.Transform * Placement;
+        Parts.Add(MoveTemp(Part));
+    }
+    return true;
+}
+
 bool UShipBriefingPreview::SetMissionScene(Mission* MissionDef)
 {
     MissionElement* Player = MissionDef ? MissionDef->GetPlayer() : nullptr;
@@ -794,12 +845,20 @@ bool UShipBriefingPreview::SetMissionScene(Mission* MissionDef)
         Part.Transform = FTransform(Direction.Rotation(), (Start + End) * .5,
             FVector(Direction.Size() / 100.0, Width, Width));
     };
+    constexpr double CellSize = 100.0;
+    const double GridHeight = (Layout.Min.Z - Center.Z) * Scale - 45.0;
+    const FBox TacticalBounds = BriefingShipPreview::CalculateBounds(Parts);
+    double TacticalEdge = 0.0;
+    if (TacticalBounds.IsValid)
+        TacticalEdge = FMath::Max(FMath::Max(FMath::Abs(TacticalBounds.Min.X), FMath::Abs(TacticalBounds.Min.Y)),
+            FMath::Max(FMath::Abs(TacticalBounds.Max.X), FMath::Abs(TacticalBounds.Max.Y)));
+    for (const FVector& Point : Route)
+        TacticalEdge = FMath::Max(TacticalEdge, FMath::Max(FMath::Abs(Point.X), FMath::Abs(Point.Y)));
+    const int32 HalfCells = FMath::Max(7, FMath::CeilToInt((TacticalEdge + 32.0) / CellSize));
+    const double Edge = CellSize * HalfCells;
     if (auto* Grid = MakeOverlayMaterial(FLinearColor(.2f, .5f, .8f), .22f))
     {
-        constexpr double CellSize = 100.0;
-        constexpr int32 HalfCells = 7;
-        constexpr double Edge = CellSize * HalfCells;
-        const double Height = (Layout.Min.Z - Center.Z) * Scale - 45.0;
+        const double Height = GridHeight;
         for (int32 Index = -HalfCells; Index <= HalfCells; ++Index)
         {
             const double Offset = Index * CellSize;
@@ -832,6 +891,9 @@ bool UShipBriefingPreview::SetMissionScene(Mission* MissionDef)
         MissionBounds += Point + FVector(26.0);
         MissionBounds += Point - FVector(26.0);
     }
+    bHasOperationsTable = AddOperationsTable(GridHeight, Edge);
+    if (bHasOperationsTable)
+        MissionBounds += BriefingShipPreview::CalculateBounds(Parts);
     ResetView();
     UpdateVisual();
     return true;
@@ -922,8 +984,8 @@ void UShipBriefingPreview::UpdateVisual()
 void UShipBriefingPreview::ResetView()
 {
     OrbitYaw = -130.f;
-    OrbitPitch = bMissionScene ? 48.f : 20.f;
-    Zoom = bMissionScene ? .43f : 1.f;
+    OrbitPitch = bMissionScene ? (bHasOperationsTable ? 57.f : 48.f) : 20.f;
+    Zoom = bMissionScene && !bHasOperationsTable ? .43f : 1.f;
     UpdateCamera();
 }
 
@@ -937,7 +999,10 @@ void UShipBriefingPreview::UpdateCamera()
     const FVector Center = Bounds.IsValid ? Bounds.GetCenter() : FVector::ZeroVector;
     const float Radius = Bounds.IsValid ? static_cast<float>(Bounds.GetExtent().Size()) : 100.f;
     const FVector Direction = FRotator(OrbitPitch, OrbitYaw, 0.f).Vector();
-    const float Distance=bPurchasePreview && !bMissionScene?BriefingShipPreview::FitBoundsDistance(Bounds,(-Direction).Rotation(),Size):BriefingShipPreview::FitDistance(Radius,Size);
+    const bool bFitBox = bMissionScene ? bHasOperationsTable : bPurchasePreview;
+    const float Distance = bFitBox
+        ? BriefingShipPreview::FitBoundsDistance(Bounds, (-Direction).Rotation(), Size)
+        : BriefingShipPreview::FitDistance(Radius, Size);
     PreviewViewport->SetViewLocation(Center + Direction * Distance * Zoom);
     PreviewViewport->SetViewRotation((-Direction).Rotation());
 }

@@ -44,6 +44,8 @@ class STARSHATTERWARS_API UShipBriefingPreview : public UUserWidget
 {
     GENERATED_BODY()
 public:
+    explicit UShipBriefingPreview(const FObjectInitializer& ObjectInitializer);
+
     bool SetShipDesign(const FShipDesign* Design, const TArray<const FWeaponDesign*>& Stores = {}, const FShipSkin* Skin = nullptr);
     bool SetMissionScene(Mission* MissionDef);
     void SetPreviewActive(bool bActive);
@@ -72,6 +74,8 @@ private:
     void UpdateVisual();
     void UpdateCamera();
     void ClearVisual();
+    bool AddOperationsTable(double GridHeight, double GridEdge);
+    UPROPERTY() TSubclassOf<AActor> OperationsTableClass;
     UPROPERTY(Transient) TObjectPtr<UViewport> PreviewViewport;
     UPROPERTY(Transient) TObjectPtr<UTextBlock> UnavailableText;
     UPROPERTY(Transient) TArray<FBriefingShipPreviewPart> Parts;
@@ -96,6 +100,7 @@ private:
     FBox MissionBounds = FBox(ForceInit);
     double RouteTime = 0.0;
     bool bMissionScene = false;
+    bool bHasOperationsTable = false;
     FString DesignKey;
     FVector2D LastViewSize = FVector2D::ZeroVector;
     float OrbitYaw = -130.f;

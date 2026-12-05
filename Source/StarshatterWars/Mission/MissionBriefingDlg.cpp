@@ -136,6 +136,11 @@
 #include "Engine/LevelStreamingDynamic.h"
 #include "Camera/CameraActor.h"
 #include "TimerManager.h"
+#include "Engine/Level.h"
+#include "Animation/AnimSequence.h"
+#include "DefaultLevelSequenceInstanceData.h"
+#include "LevelSequenceActor.h"
+#include "LevelSequencePlayer.h"
 #include "Templates/UnrealTemplate.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -4010,13 +4015,65 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
 
     static const TSoftClassPtr<AStarshatterWarsCharacter> CharacterAsset(
         FSoftObjectPath(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C")));
+    {
+        if (bOrionBriefingPlaying && (!OrionBriefingPlayer.IsValid() || !OrionBriefingPlayer->IsPlaying()))
+        {
+            bOrionBriefingPlaying = false;
+            if (auto* Walker = Cast<AStarshatterWarsCharacter>(OrionReadyingPawn.Get()))
+            {
+                Walker->EndPoseAction();
+                Walker->EnableInput(&PC);
+            }
+        }
     UClass* CharacterClass = CharacterAsset.LoadSynchronous();
+    }
+
+    if (!bAttemptedOrionBriefing)
+    {
+        bAttemptedOrionBriefing = true;
+        OrionBriefingOrigin = Orion->GetSquadronBriefingRoomTransform();
+        bool bLoaded = false;
+        OrionBriefingRoom = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(),
+            TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing"),
+            OrionBriefingOrigin.GetLocation(), OrionBriefingOrigin.Rotator(), bLoaded);
+        OrionBriefingLoadDeadline = GetWorld()->GetTimeSeconds() + 8.0;
+    }
+
+    ALevelSequenceActor* Briefing = nullptr;
+    AActor* Seat = nullptr;
+    if (OrionBriefingRoom)
+    {
+        if (!OrionBriefingRoom->IsLevelVisible() && GetWorld()->GetTimeSeconds() < OrionBriefingLoadDeadline)
+            return true;
+
+        if (ULevel* RoomLevel = OrionBriefingRoom->IsLevelVisible() ? OrionBriefingRoom->GetLoadedLevel() : nullptr)
+        {
+            for (AActor* Actor : RoomLevel->Actors)
+            {
+                if (!IsValid(Actor))
+                    continue;
+                if (Actor->ActorHasTag(TEXT("Briefing.PlayerSeat")))
+                    Seat = Actor;
+                if (auto* Sequence = Cast<ALevelSequenceActor>(Actor))
+                    Briefing = Sequence;
+            }
+        }
+        if (!Seat || !Briefing || !Briefing->GetSequencePlayer())
+        {
+            OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
+            OrionBriefingRoom = nullptr;
+            Seat = nullptr;
+            Briefing = nullptr;
+        }
+    }
     const auto* Defaults = CharacterClass ? CharacterClass->GetDefaultObject<AStarshatterWarsCharacter>() : nullptr;
     if (!Defaults)
         return false;
 
-    const FVector SpawnLocation = Mezzanine.GetLocation();
-    const FRotator SpawnRotation = Mezzanine.Rotator();
+    const FVector SpawnLocation = Seat ? Seat->GetActorTransform().TransformPosition(
+        FVector(0.0, 75.0, Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()))
+        : Mezzanine.GetLocation();
+    const FRotator SpawnRotation = Seat ? Seat->GetActorRotation() : Mezzanine.Rotator();
     FActorSpawnParameters Spawn;
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
     auto* Character = GetWorld()->SpawnActor<AStarshatterWarsCharacter>(CharacterClass, SpawnLocation, SpawnRotation, Spawn);
@@ -4025,7 +4082,14 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
 
     Character->ConfigureOrionWalkCamera();
 
+    {
+        if (OrionBriefingRoom)
+        {
+            OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
+            OrionBriefingRoom = nullptr;
+        }
     PreviousReadyingPawn = PC.GetPawn();
+    }
     OrionReadyingPawn = Character;
     PC.Possess(Character);
     if (PC.GetPawn() != Character)
@@ -4040,6 +4104,24 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     {
         if (bAddedMissionMenuContext && MissionMenuContext) Input->RemoveMappingContext(MissionMenuContext.Get());
         if (bAddedFighterInputContext && FighterInputContext) Input->RemoveMappingContext(FighterInputContext.Get());
+    if (Briefing && Seat && !MissionPtr->IsFreeFlight())
+    {
+        static const TSoftObjectPtr<UAnimSequence> SeatAnimation(FSoftObjectPath(
+            TEXT("/Game/ThirdPerson/Animations/Orion/SSW_A_chair_sit_01.SSW_A_chair_sit_01")));
+        FTransform MeshSeat = Seat->GetActorTransform();
+        MeshSeat.SetRotation((SpawnRotation + FRotator(0.0, -90.0, 0.0)).Quaternion());
+        Character->BeginPoseAction(TEXT("SquadronBriefing"), SeatAnimation.LoadSynchronous(), MeshSeat, true);
+        auto* Data = NewObject<UDefaultLevelSequenceInstanceData>(Briefing);
+        Data->TransformOrigin = OrionBriefingOrigin;
+        Briefing->DefaultInstanceData = Data;
+        Briefing->bOverrideInstanceData = true;
+        auto* SequencePlayer = Briefing->GetSequencePlayer();
+        OrionBriefingPlayer = SequencePlayer;
+        bOrionBriefingPlaying = true;
+        Character->DisableInput(&PC);
+        SequencePlayer->Play();
+        UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Played the Deck 12 squadron sequence."));
+    }
         bSuspendedReadyingFlightInput = true;
     }
     if (MissionCameraRig) MissionCameraRig->RestoreVisibility(&PC);
@@ -4057,6 +4139,16 @@ void UMissionBriefingDlg::CloseOrionReadyingRoom()
     OrionReadyingPawn.Reset();
     if (IsValid(Character))
     {
+    if (auto* Sequence = OrionBriefingPlayer.Get())
+        Sequence->Stop();
+    OrionBriefingPlayer.Reset();
+    bOrionBriefingPlaying = false;
+    bAttemptedOrionBriefing = false;
+    if (OrionBriefingRoom)
+    {
+        OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
+        OrionBriefingRoom = nullptr;
+    }
         if (APlayerController* PC = GetOwningPlayer(); PC && PC->GetPawn() == Character)
         {
             PC->UnPossess();
