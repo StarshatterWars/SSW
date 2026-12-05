@@ -4106,6 +4106,7 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         return false;
     }
 
+    Orion->SpawnReadyingCrew(*CharacterClass, OrionReadyingCrew);
     PC.SetControlRotation(SpawnRotation);
     PC.SetViewTarget(Character);
     if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC.GetLocalPlayer()))
@@ -4143,6 +4144,10 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
 
 void UMissionBriefingDlg::CloseOrionReadyingRoom()
 {
+    for (const TWeakObjectPtr<APawn>& Crew : OrionReadyingCrew)
+        if (APawn* Walker = Crew.Get())
+            Walker->Destroy();
+    OrionReadyingCrew.Reset();
     if (OrionStarboardBriefingRoom)
     {
         OrionStarboardBriefingRoom->SetIsRequestingUnloadAndRemoval(true);

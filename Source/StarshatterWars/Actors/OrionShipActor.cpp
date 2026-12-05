@@ -1,5 +1,6 @@
 // Model defaults derived from Orion.def.
 #include "OrionShipActor.h"
+#include "OrionCrewPatrolComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
@@ -608,6 +609,19 @@ FTransform AOrionShipActor::GetSquadronBriefingRoomTransform(bool bStarboard) co
 bool AOrionShipActor::ResolveReadyRoomSpawn(FTransform& Spawn) const
 {
     return LaunchBayPresentation->ResolveReadyRoomSpawn(Spawn);
+}
+
+void AOrionShipActor::SpawnReadyingCrew(UClass& CharacterClass, TArray<TWeakObjectPtr<APawn>>& Crew) const
+{
+    for (const double Side : {-1.0, 1.0})
+    {
+        if (APawn* StairPatrol = UOrionCrewPatrolComponent::Spawn(*LaunchBayPresentation, CharacterClass, Side, EOrionCrewRoute::EndStairs))
+            Crew.Add(StairPatrol);
+        if (APawn* DeckPatrol = UOrionCrewPatrolComponent::Spawn(*LaunchBayPresentation, CharacterClass, Side, EOrionCrewRoute::Deck12))
+            Crew.Add(DeckPatrol);
+        if (APawn* CorridorPatrol = UOrionCrewPatrolComponent::Spawn(*LaunchBayPresentation, CharacterClass, Side, EOrionCrewRoute::Deck11))
+            Crew.Add(CorridorPatrol);
+    }
 }
 
 void AOrionShipActor::CreateReadyingRoom()

@@ -413,6 +413,7 @@ protected:
     bool bMissionTargetInspection = false;
     TWeakObjectPtr<AActor> MissionPlayerCameraActor;
     TWeakObjectPtr<APawn> OrionReadyingPawn;
+    TArray<TWeakObjectPtr<APawn>> OrionReadyingCrew;
     TWeakObjectPtr<APawn> PreviousReadyingPawn;
     bool bSuspendedReadyingFlightInput = false;
     FBox MissionPlayerLocalBounds = FBox(ForceInit);
