@@ -32,7 +32,7 @@ void AOrionCorridorPanel::ApplyPanelSettings()
         if (Mesh->GetStaticMesh()->GetFName() == TEXT("SM_BedroomWallPanel"))
         {
             if (auto* Panel = LoadObject<UStaticMesh>(nullptr,
-                TEXT("/Game/Models/Orion/Corridors/SM_OrionCorridorWall_Stripe.SM_OrionCorridorWall_Stripe")))
+                TEXT("/Game/Models/Orion/Corridors/SM_OrionCorridorWall_RecessedStripe.SM_OrionCorridorWall_RecessedStripe")))
                 Mesh->SetStaticMesh(Panel);
         }
         const int32 Slot = Mesh->GetMaterialIndex(StripeSlot);
@@ -193,8 +193,6 @@ void AOrionCorridorPanel::InstallDoor()
             SlidingDoor->ConfigureDoubleDoor();
         }
         SlidingDoor->FitLeaf(Leaf);
-        if (StripeMaterial)
-            SlidingDoor->SetDeckStripeMaterial(StripeMaterial);
     }
     SpawnedDoor->FinishSpawning(WorldMount);
     SpawnedDoor->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
