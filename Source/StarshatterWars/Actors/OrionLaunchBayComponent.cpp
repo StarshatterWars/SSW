@@ -28,6 +28,18 @@ namespace
 {
     constexpr double LaunchDeckHeight = -2034.1747;
 
+    float LaunchFixtureLumens(const FOrionLaunchLight& Fixture, bool bLaunchAlert)
+    {
+        const FVector& Point = Fixture.Position;
+        const bool bLaunchBay = Point.X >= 71550.0 && Point.X <= 93300.0 &&
+            Point.Z >= LaunchDeckHeight && FMath::Abs(Point.Y) <= 10200.0;
+        if (!bLaunchBay || bLaunchAlert)
+            return Fixture.bAlertLight ? FMath::Max(32000.f, Fixture.Intensity) : Fixture.Intensity;
+
+        // Keep the deck visible in standby without the emergency floods washing out the hull.
+        return Fixture.bAlertLight ? FMath::Min(Fixture.Intensity * .34f, 6500.f) : Fixture.Intensity * .48f;
+    }
+
     void AddOfficerCabinWallDetails(AOrionOfficerQuarters& Room, const FOrionQuartersPlacement& Placement)
     {
         const FName RoomType = Placement.RoomClass->GetFName();
@@ -252,7 +264,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Light->SetMobility(EComponentMobility::Movable);
         Light->SetRelativeLocation(Fixture.Position);
         Light->SetIntensityUnits(ELightUnits::Lumens);
-        Light->SetIntensity(Fixture.bAlertLight ? FMath::Max(32000.f, Fixture.Intensity) : Fixture.Intensity);
+        Light->SetIntensity(LaunchFixtureLumens(Fixture, bAlert));
         const float Radius = Fixture.bAlertLight ? FMath::Max(7200.f, Fixture.Radius) : Fixture.Radius;
         Light->SetAttenuationRadius(Radius * GetComponentScale().GetAbsMax());
         BayLights.Add(Light);
@@ -748,8 +760,15 @@ void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)
     RefreshCorridorAlerts();
     for (UInstancedStaticMeshComponent* Lens : AlertLenses)
         Lens->SetMaterial(0, bActive ? RedLens : WhiteLens);
-    for (UPointLightComponent* Light : AlertLights)
+    int32 AlertIndex = 0;
+    for (const FOrionLaunchLight& Fixture : ActiveLayout->Lights)
+    {
+        if (!Fixture.bAlertLight)
+            continue;
+        UPointLightComponent* Light = AlertLights[AlertIndex++];
+        Light->SetIntensity(LaunchFixtureLumens(Fixture, bActive));
         Light->SetLightColor(bActive ? FLinearColor(1.f, .03f, .02f) : FLinearColor::White);
+    }
 
     if (!ChaseRows.IsEmpty())
         GetWorld()->GetTimerManager().SetTimer(ChaseTimer, this, &UOrionLaunchBayComponent::AdvanceChase,
