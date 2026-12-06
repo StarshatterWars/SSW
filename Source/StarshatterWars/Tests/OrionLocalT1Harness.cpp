@@ -10,6 +10,10 @@
 #include "OrionShipActor.h"
 #include "Ship.h"
 #include "Sim.h"
+#include "Engine/GameViewportClient.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Layout/WidgetPath.h"
+#include "Widgets/SViewport.h"
 
 namespace
 {
@@ -73,6 +77,45 @@ void SampleLocalT1(const TArray<FString>& Args, UWorld* World)
 FAutoConsoleCommandWithWorldAndArgs SampleLocalT1Command(
     TEXT("SSW.Test.SampleLocalT1"), TEXT("Sample the isolated PIE pilot launch state, optionally requesting launch."),
     FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SampleLocalT1));
+void ClickLocalT1Launch(const TArray<FString>&, UWorld* World)
+{
+    auto* Game = World ? Cast<USSWGameInstance>(World->GetGameInstance()) : nullptr;
+    if (!World || World->WorldType != EWorldType::PIE || World->GetNetMode() != NM_Standalone ||
+        !Game || !Game->IsTrainingTestSession() || !FSlateApplication::IsInitialized())
+        return;
+
+    const auto* Viewport = World->GetGameViewport();
+    const auto Widget = Viewport ? Viewport->GetGameViewportWidget() : nullptr;
+    if (!Widget)
+        return;
+
+    auto& Slate = FSlateApplication::Get();
+    const FGeometry& Geometry = Widget->GetCachedGeometry();
+    const FVector2D Center = Geometry.LocalToAbsolute(Geometry.GetLocalSize() * 0.5);
+    const FWidgetPath Path = Slate.LocateWindowUnderMouse(Center, Slate.GetInteractiveTopLevelWindows());
+    bool bFoundHUD = false;
+    FString HitPath;
+    for (int32 Index = 0; Index < Path.Widgets.Num(); ++Index)
+    {
+        const FString Type = Path.Widgets[Index].Widget->GetTypeAsString();
+        bFoundHUD |= Type == TEXT("SFighterHUDDetails");
+        HitPath += Type + TEXT(" ");
+    }
+    if (!bFoundHUD)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("T1_HUD_CLICK no HUD in hit path: %s"), *HitPath);
+        return;
+    }
+
+    const TSet<FKey> Buttons{EKeys::LeftMouseButton};
+    const FPointerEvent Pointer(0, 0, Center, Center, Buttons, EKeys::LeftMouseButton, 0.0f, FModifierKeysState());
+    const bool bHandled = Slate.RoutePointerDownEvent(Path, Pointer).IsEventHandled();
+    UE_LOG(LogTemp, Display, TEXT("T1_HUD_CLICK handled=%d path=%s"), bHandled, *HitPath);
+}
+
+FAutoConsoleCommandWithWorldAndArgs ClickLocalT1LaunchCommand(
+    TEXT("SSW.Test.ClickLocalT1Launch"), TEXT("Route a click through the isolated PIE Launch HUD."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&ClickLocalT1Launch));
 FAutoConsoleCommandWithWorldAndArgs StartLocalT1Command(
     TEXT("SSW.Test.StartLocalT1"), TEXT("Start authored T1 in standalone PIE."),
     FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&StartLocalT1));
