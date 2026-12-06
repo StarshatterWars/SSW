@@ -4036,10 +4036,24 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         return PC.GetPawn() == OrionReadyingPawn.Get();
     }
 
+    const FTransform BriefingOrigin = Orion->GetSquadronBriefingRoomTransform();
+    if (OrionBriefingRoom && !OrionBriefingOrigin.EqualsNoScale(BriefingOrigin, 0.01))
+    {
+        // The carrier can turn while the room instances are loading.
+        OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
+        OrionBriefingRoom = nullptr;
+        if (OrionStarboardBriefingRoom)
+        {
+            OrionStarboardBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
+            OrionStarboardBriefingRoom = nullptr;
+        }
+        bAttemptedOrionBriefing = false;
+    }
+
     if (!bAttemptedOrionBriefing)
     {
         bAttemptedOrionBriefing = true;
-        OrionBriefingOrigin = Orion->GetSquadronBriefingRoomTransform();
+        OrionBriefingOrigin = BriefingOrigin;
         bool bLoaded = false;
         OrionBriefingRoom = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(),
             TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing"),
