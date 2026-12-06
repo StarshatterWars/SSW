@@ -1,5 +1,89 @@
 {
   "schemaVersion": 1,
+  "npcRanks": {
+    "securityWarrants": {
+      "W1": {
+        "title": "Warrant Officer",
+        "description": "Leads a security patrol or watch detail and handles access control and incident reporting.",
+        "npc_only": true,
+        "icon": "/Game/UI/Ranks/OrionSecurity/OrionSecurity_W1.OrionSecurity_W1"
+      },
+      "W2": {
+        "title": "Chief Warrant Officer, Fourth Class",
+        "description": "Supervises the security watch, coordinates responding teams, and briefs the duty officer.",
+        "npc_only": true,
+        "icon": "/Game/UI/Ranks/OrionSecurity/OrionSecurity_W2.OrionSecurity_W2"
+      },
+      "W3": {
+        "title": "Chief Warrant Officer, Third Class",
+        "description": "Leads security sections, assigns watch coverage, and oversees investigations and training.",
+        "npc_only": true,
+        "icon": "/Game/UI/Ranks/OrionSecurity/OrionSecurity_W3.OrionSecurity_W3"
+      },
+      "W4": {
+        "title": "Chief Warrant Officer, Second Class",
+        "description": "Coordinates security watches, investigations, and training across multiple sections.",
+        "npc_only": true,
+        "icon": "/Game/UI/Ranks/OrionSecurity/OrionSecurity_W4.OrionSecurity_W4"
+      },
+      "W5": {
+        "title": "Chief Warrant Officer, First Class",
+        "description": "Serves as Orion's Chief of Security and advises command on shipboard protection and readiness.",
+        "npc_only": true,
+        "icon": "/Game/UI/Ranks/OrionSecurity/OrionSecurity_W5.OrionSecurity_W5"
+      }
+    },
+    "enlisted": {
+      "E1": {
+        "title": "Trainee",
+        "description": "Learns shipboard procedures and assists a qualified watchstander.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E1.OrionEnlisted_E1",
+        "npc_only": true
+      },
+      "E2": {
+        "title": "Starman Apprentice",
+        "description": "Completes supervised watches and works toward a department qualification.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E2.OrionEnlisted_E2",
+        "npc_only": true
+      },
+      "E3": {
+        "title": "Starman",
+        "description": "Stands a qualified watch and performs routine duties in the assigned department.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E3.OrionEnlisted_E3",
+        "npc_only": true
+      },
+      "E4": {
+        "title": "Petty Officer, Third Class",
+        "description": "Leads a work detail and supervises junior watchstanders.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E4.OrionEnlisted_E4",
+        "npc_only": true
+      },
+      "E5": {
+        "title": "Petty Officer, Second Class",
+        "description": "Runs a work center or watch station and trains junior personnel.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E5.OrionEnlisted_E5",
+        "npc_only": true
+      },
+      "E6": {
+        "title": "Petty Officer, First Class",
+        "description": "Leads a watch section and owns its day-to-day standards and readiness.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E6.OrionEnlisted_E6",
+        "npc_only": true
+      },
+      "E7": {
+        "title": "Chief Petty Officer",
+        "description": "Leads the department's enlisted specialists and advises its officers.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E7.OrionEnlisted_E7",
+        "npc_only": true
+      },
+      "E8": {
+        "title": "Master Chief Petty Officer",
+        "description": "Oversees enlisted readiness and advises the ship's command staff.",
+        "icon": "/Game/UI/Ranks/OrionEnlisted/OrionEnlisted_E8.OrionEnlisted_E8",
+        "npc_only": true
+      }
+    }
+  },
   "ranks": [
     {
       "rankId": 0,

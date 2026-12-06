@@ -22,15 +22,15 @@ public:
     SLATE_BEGIN_ARGS(SOrionDivisionBadge) {}
     SLATE_END_ARGS()
 
-    void Construct(const FArguments&, const FString& DivisionCode)
+    void Construct(const FArguments&, const FString& DivisionCode, const FString& IconPath = FString(), float Size = 44.f)
     {
-        const FString Asset = FString::Printf(TEXT("/Game/UI/OrionDivisions/OrionDivision_%s.OrionDivision_%s"),
+        const FString Asset = !IconPath.IsEmpty() ? IconPath : FString::Printf(TEXT("/Game/UI/OrionDivisions/OrionDivision_%s.OrionDivision_%s"),
             *DivisionCode, *DivisionCode);
         Texture.Reset(LoadObject<UTexture2D>(nullptr, *Asset));
         if (Texture.IsValid())
         {
             Brush.SetResourceObject(Texture.Get());
-            Brush.ImageSize = FVector2D(44, 44);
+            Brush.ImageSize = FVector2D(Size, Size);
             ChildSlot[SNew(SImage).Image(&Brush)];
         }
         else
@@ -78,6 +78,19 @@ TSharedRef<SWidget> MakeOrionCommandRoster()
         return SNew(STextBlock).Text(INVTEXT("Orion officer roster unavailable"));
     }
 
+    FString RankData;
+    TSharedPtr<FJsonObject> RankCatalog;
+    const TSharedPtr<FJsonObject>* NpcRanks = nullptr;
+    const TSharedPtr<FJsonObject>* WarrantGrades = nullptr;
+    const TSharedPtr<FJsonObject>* EnlistedGrades = nullptr;
+    if (FFileHelper::LoadFileToString(RankData,
+            *(FPaths::ProjectContentDir() / TEXT("GameData/Awards/awards.json"))) &&
+        FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(RankData), RankCatalog) && RankCatalog &&
+        RankCatalog->TryGetObjectField(TEXT("npcRanks"), NpcRanks))
+    {
+        (*NpcRanks)->TryGetObjectField(TEXT("securityWarrants"), WarrantGrades);
+        (*NpcRanks)->TryGetObjectField(TEXT("enlisted"), EnlistedGrades);
+    }
     auto Scroll = SNew(SScrollBox);
     Scroll->AddSlot().Padding(8, 4)
         [SNew(STextBlock).Font(MissionUIStyle::GetHeaderFont(21))
@@ -107,6 +120,29 @@ TSharedRef<SWidget> MakeOrionCommandRoster()
             + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(10, 0)
                 [SNew(STextBlock).Text(FText::FromString(Name)).Font(MissionUIStyle::GetHeaderFont(18))]
         ];
+        if (Code == TEXT("SEC") && WarrantGrades && WarrantGrades->IsValid())
+        {
+            auto Key = SNew(SHorizontalBox);
+            for (int32 Index = 1; Index <= (*WarrantGrades)->Values.Num(); ++Index)
+            {
+                const FString Grade = FString::Printf(TEXT("W%d"), Index);
+                const TSharedPtr<FJsonObject>* Rank = nullptr;
+                if (!(*WarrantGrades)->TryGetObjectField(Grade, Rank))
+                    continue;
+                const FText Description = FText::Format(INVTEXT("{0} (NPC only) — {1}"),
+                    FText::FromString((*Rank)->GetStringField(TEXT("title"))),
+                    FText::FromString((*Rank)->GetStringField(TEXT("description"))));
+                Key->AddSlot().AutoWidth().Padding(8, 2).VAlign(VAlign_Center)
+                [
+                    SNew(SHorizontalBox).ToolTipText(Description)
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                        [SNew(SOrionDivisionBadge, Grade, (*Rank)->GetStringField(TEXT("icon")), 27.f)]
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6, 0)
+                        [SNew(STextBlock).Text(FText::FromString(Grade))]
+                ];
+            }
+            Section->AddSlot().AutoHeight().Padding(0, 3)[Key];
+        }
         Section->AddSlot().AutoHeight()[RosterRow(
             {INVTEXT("Officer"), INVTEXT("Rank"), INVTEXT("Billet"), INVTEXT("Rating"), INVTEXT("Berth")}, true)];
         for (const auto& Member : *Officers)
@@ -127,6 +163,30 @@ TSharedRef<SWidget> MakeOrionCommandRoster()
                 Berth.IsEmpty() ? INVTEXT("Unassigned") : FText::FromString(Berth)})];
         }
         Scroll->AddSlot().Padding(0, 2, 12, 10)[Section];
+    }
+    if (EnlistedGrades && EnlistedGrades->IsValid())
+    {
+        Scroll->AddSlot().Padding(8, 12, 8, 5)
+            [SNew(STextBlock).Font(MissionUIStyle::GetHeaderFont(18)).Text(INVTEXT("Enlisted Grades"))];
+        for (int32 Grade = 1; Grade <= (*EnlistedGrades)->Values.Num(); ++Grade)
+        {
+            const FString Code = FString::Printf(TEXT("E%d"), Grade);
+            const TSharedPtr<FJsonObject>* Rank = nullptr;
+            if (!(*EnlistedGrades)->TryGetObjectField(Code, Rank))
+                continue;
+            Scroll->AddSlot().Padding(8, 3)
+            [
+                SNew(SHorizontalBox)
+                + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                    [SNew(SOrionDivisionBadge, Code, (*Rank)->GetStringField(TEXT("icon")), 31.f)]
+                + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(8, 0)
+                    [SNew(STextBlock).Text(FText::Format(INVTEXT("{0} - {1}"),
+                        FText::FromString(Code), FText::FromString((*Rank)->GetStringField(TEXT("title")))))]
+                + SHorizontalBox::Slot().FillWidth(2.f).VAlign(VAlign_Center)
+                    [SNew(STextBlock).AutoWrapText(true)
+                        .Text(FText::FromString((*Rank)->GetStringField(TEXT("description"))))]
+            ];
+        }
     }
     return Scroll;
 }
