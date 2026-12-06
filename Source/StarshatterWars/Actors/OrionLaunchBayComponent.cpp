@@ -14,6 +14,7 @@
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/RotatingMovementComponent.h"
 #include "EngineUtils.h"
 #include "FlightDeckShield.h"
 #include "PersonnelSlidingDoor.h"
@@ -126,6 +127,28 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     // Only its rendered surface is supplied by the new interior/exterior layout.
     for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
     {
+        if (Group.Mesh && !FMath::IsNearlyZero(Group.LocalYawDegreesPerSecond))
+        {
+            for (const FTransform& Transform : Group.Transforms)
+            {
+                auto* Rotor = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+                Rotor->SetupAttachment(this);
+                Rotor->SetMobility(EComponentMobility::Movable);
+                Rotor->SetRelativeTransform(Transform);
+                Rotor->SetStaticMesh(Group.Mesh);
+                Rotor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Rotor->SetCanEverAffectNavigation(false);
+                Rotor->RegisterComponent();
+
+                auto* Rotation = NewObject<URotatingMovementComponent>(GetOwner(), NAME_None, RF_Transient);
+                Rotation->bAutoRegisterUpdatedComponent = false;
+                Rotation->bRotationInLocalSpace = true;
+                Rotation->RotationRate = FRotator(0.0, Group.LocalYawDegreesPerSecond, 0.0);
+                Rotation->SetUpdatedComponent(Rotor);
+                Rotation->RegisterComponent();
+            }
+            continue;
+        }
         auto* Part = NewObject<UInstancedStaticMeshComponent>(GetOwner());
         Part->SetupAttachment(this);
         Part->SetMobility(EComponentMobility::Movable);

@@ -35,6 +35,9 @@ struct FOrionLaunchMeshGroup
     TArray<FTransform> Transforms;
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    float LocalYawDegreesPerSecond = 0.f;
+
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
     int32 ChaseRow = INDEX_NONE;
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
