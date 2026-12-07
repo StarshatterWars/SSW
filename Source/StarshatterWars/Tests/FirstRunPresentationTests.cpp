@@ -151,6 +151,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampaignTimeFormatTest,"Starshatter.CampaignUI
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FCampaignTimeFormatTest::RunTest(const FString& Parameters)
 {
+    TestEqual(TEXT("An unscheduled mission has zero start offset"), UFormattingUtils::ParseStarshatterTime(FString()), 0);
     TestEqual(TEXT("33 legacy elapsed hours retain the same mission time"),UFormattingUtils::ParseStarshatterTime(TEXT("33:00:00")),UFormattingUtils::ParseStarshatterTime(TEXT("02/09:00:00")));
     TArray<FString> Files;IFileManager::Get().FindFilesRecursive(Files,*(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns")),TEXT("*.def"),true,false);
     const FRegexPattern TimeField(TEXT("\\b(?:start|after|start_before|start_after)\\s*:\\s*\"([^\"]+)\""));

@@ -162,17 +162,11 @@ public:
     TSoftClassPtr<UUserWidget> CampaignSelectScreenClass;
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
-    TSoftClassPtr<UUserWidget> MissionSelectScreenClass;
-
-    UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
     TSoftClassPtr<UUserWidget> SingleMissionScreenClass;
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
     TSoftClassPtr<UUserWidget> MultiplayerMissionScreenClass;
     
-    UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
-    TSoftClassPtr<UUserWidget> OperationsScreenClass;
-
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
     TSoftClassPtr<UUserWidget> MissionScreenClass;
 

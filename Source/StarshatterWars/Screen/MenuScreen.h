@@ -239,12 +239,6 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
     TSubclassOf<UCampaignSelectDlg> CampaignSelectScreenClass;
 
-    UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
-    TSubclassOf<UCampaignSelectDlg> MissionSelectScreenClass;
-
-    UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
-    TSubclassOf<UCmdDlg> OperationsScreenClass;
-
     template<typename TWidget>
     TSubclassOf<TWidget> ResolveWidgetOrLog(UStarshatterAssetRegistrySubsystem* Assets, FName Id)
     {

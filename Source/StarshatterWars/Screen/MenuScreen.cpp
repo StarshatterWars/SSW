@@ -79,12 +79,6 @@ void UMenuScreen::InitializeMenu(UGameInstance* InGI)
     if (!CampaignSelectScreenClass)
         CampaignSelectScreenClass = Assets->GetWidgetClass(TEXT("UI.CampaignSelectScreenClass"), true);
 
-    if (!MissionSelectScreenClass)
-        MissionSelectScreenClass = Assets->GetWidgetClass(TEXT("UI.MissionSelectScreenClass"), true);
-
-    if (!OperationsScreenClass)
-        OperationsScreenClass = Assets->GetWidgetClass(TEXT("UI.OperationscreenClass"), true);
-
     if (!MissionScreenClass)
         MissionScreenClass = Assets->GetWidgetClass(TEXT("UI.MissionScreenClass"), true);
 

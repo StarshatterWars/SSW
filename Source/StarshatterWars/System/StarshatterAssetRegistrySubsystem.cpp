@@ -495,24 +495,6 @@ bool UStarshatterAssetRegistrySubsystem::InitRegistry()
     }
 
     // UI.CampaignSelectScreenClass
-    if (!Cache.Contains(TEXT("UI.OperationsScreenClass")))
-    {
-        if (!Settings->OperationsScreenClass.IsNull())
-        {
-            const FSoftObjectPath Path = Settings->OperationsScreenClass.ToSoftObjectPath();
-            Cache.Add(TEXT("UI.OperationsScreenClass"), TSoftObjectPtr<UObject>(Path));
-
-            UE_LOG(LogStarshatterAssetRegistry, Log, TEXT("[ASSETS] Bind UI.OperationsScreenClass -> %s"),
-                *Path.ToString());
-        }
-        else
-        {
-            UE_LOG(LogStarshatterAssetRegistry, Warning,
-                TEXT("[ASSETS] MissionSelectScreenClass is not set in Project Settings"));
-        }
-    }
-
-    // UI.CampaignSelectScreenClass
     if (!Cache.Contains(TEXT("UI.MissionScreenClass")))
     {
         if (!Settings->MissionScreenClass.IsNull())
@@ -529,24 +511,6 @@ bool UStarshatterAssetRegistrySubsystem::InitRegistry()
                 TEXT("[ASSETS] MissionScreenClass is not set in Project Settings"));
         }
     }
-    // UI.CampaignSelectScreenClass
-    if (!Cache.Contains(TEXT("UI.MissionSelectScreenClass")))
-    {
-        if (!Settings->MissionSelectScreenClass.IsNull())
-        {
-            const FSoftObjectPath Path = Settings->MissionSelectScreenClass.ToSoftObjectPath();
-            Cache.Add(TEXT("UI.MissionSelectScreenClass"), TSoftObjectPtr<UObject>(Path));
-
-            UE_LOG(LogStarshatterAssetRegistry, Log, TEXT("[ASSETS] Bind UI.MissionSelectScreenClass -> %s"),
-                *Path.ToString());
-        }
-        else
-        {
-            UE_LOG(LogStarshatterAssetRegistry, Warning,
-                TEXT("[ASSETS] MissionSelectScreenClass is not set in Project Settings"));
-        }
-    }
-
     // UI.OptionsScreenClass
     if (!Cache.Contains(TEXT("UI.OptionsScreenClass")))
     {

@@ -552,6 +552,10 @@ int32 UFormattingUtils::ParseDayTimeString(const FString& In)
 
 int32 UFormattingUtils::ParseStarshatterTime(const FString& InTime)
 {
+    // Unscheduled campaigns and missions use a zero offset.
+    if (InTime.IsEmpty())
+        return 0;
+
     UE_LOG(LogTemp, Log, TEXT("[ParseStarshatterTime] Input = '%s'"), *InTime);
 
     FString DayPart;

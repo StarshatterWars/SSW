@@ -1436,7 +1436,6 @@ void USSWGameInstance::SetUniverseSaveContext(const FString& SlotName, int32 Use
 bool USSWGameInstance::SaveUniverse()
 {
 	const UTimerSubsystem* Timer = UGameInstance::GetSubsystem<UTimerSubsystem>();
-	UE_LOG(LogTemp, Error, TEXT("in USSWGameInstance::SaveUniverse()"));
 
 	// Guard: must have valid save context
 	if (UniverseId.IsEmpty())
@@ -1466,8 +1465,8 @@ bool USSWGameInstance::SaveUniverse()
 	constexpr int32 UserIndex = 0;
 
 	const bool bOK = UGameplayStatics::SaveGameToSlot(SaveObj, Slot, UserIndex);
-	UE_LOG(LogTemp, Warning, TEXT("SaveUniverse: slot=%s ok=%d time=%llu"),
-		*Slot, bOK ? 1 : 0, (unsigned long long)Timer->UniverseTimeSeconds);
+	if (!bOK)
+		UE_LOG(LogTemp, Error, TEXT("SaveUniverse: could not write slot '%s'"), *Slot);
 
 	return bOK;
 }
@@ -1852,11 +1851,12 @@ FString USSWGameInstance::GetCampaignAndUniverseTimeLine() const
 
 void USSWGameInstance::HandleUniverseMinuteAutosave(uint64 UniverseSecondsNow)
 {
-	// Universe autosave (your existing method)
-	SaveUniverse();
+	if (IsTrainingTestSession())
+		return;
 
-	// Campaign autosave (only if you actually have mutable campaign state)
-	SaveCampaign();
+	SaveUniverse();
+	if (CampaignSave)
+		SaveCampaign();
 }
 
 FString USSWGameInstance::GetUniverseSlotName() const
