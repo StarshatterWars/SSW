@@ -5,6 +5,7 @@
     {
       "name": "Mara Venn",
       "callsign": "Delta 1",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Zuri/BP_MH_OrionPilot_Zuri.BP_MH_OrionPilot_Zuri_C",
       "rank": "Lt.",
       "fighter": "Falcon",
       "squadron": "Stallions",
@@ -13,6 +14,7 @@
     {
       "name": "Elena Vale",
       "callsign": "Aster",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Aera/BP_MH_OrionPilot_Aera.BP_MH_OrionPilot_Aera_C",
       "rank": "Lt.",
       "fighter": "Falcon",
       "squadron": "Stallions",
@@ -21,6 +23,7 @@
     {
       "name": "Samir Ortega",
       "callsign": "Flint",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Isaiah/BP_MH_OrionPilot_Isaiah.BP_MH_OrionPilot_Isaiah_C",
       "rank": "Lt. JG",
       "fighter": "Falcon",
       "squadron": "Stallions",
@@ -37,6 +40,7 @@
     {
       "name": "Darius Cole",
       "callsign": "Forge",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Omari/BP_MH_OrionPilot_Omari.BP_MH_OrionPilot_Omari_C",
       "rank": "Ens.",
       "fighter": "Falcon",
       "squadron": "Stallions",
@@ -53,6 +57,7 @@
     {
       "name": "Ilya Sen",
       "callsign": "Harbor",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Mateo/BP_MH_OrionPilot_Mateo.BP_MH_OrionPilot_Mateo_C",
       "rank": "Lt.",
       "fighter": "Stormhawk",
       "squadron": "Avengers",
@@ -61,6 +66,7 @@
     {
       "name": "Nadia Rios",
       "callsign": "Wren",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Jelena/BP_MH_OrionPilot_Jelena.BP_MH_OrionPilot_Jelena_C",
       "rank": "Lt. JG",
       "fighter": "Stormhawk",
       "squadron": "Avengers",
@@ -85,6 +91,7 @@
     {
       "name": "Amina Hale",
       "callsign": "Kite",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Lani/BP_MH_OrionPilot_Lani.BP_MH_OrionPilot_Lani_C",
       "rank": "Ens.",
       "fighter": "Stormhawk",
       "squadron": "Avengers",
@@ -325,6 +332,7 @@
     {
       "name": "Asha Lane",
       "callsign": "Aspen",
+      "character_class": "/Game/OrionWardrobe/Assembled/MH_OrionPilot_Asha/BP_MH_OrionPilot_Asha.BP_MH_OrionPilot_Asha_C",
       "rank": "Ens.",
       "fighter": "Stormhawk",
       "squadron": "Avengers",

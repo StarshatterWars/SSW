@@ -30,6 +30,9 @@ public:
     int32 GetRecordedSorties() const;
 
     UFUNCTION(BlueprintPure, Category = "Pilot")
+    TSoftClassPtr<class ANpcPilotCharacter> GetOnFootCharacterClass() const;
+
+    UFUNCTION(BlueprintPure, Category = "Pilot")
     ENpcPilotRating GetCombatRating() const;
 
     static ENpcPilotRating CombatRatingForSorties(int32 Sorties);

@@ -15,4 +15,10 @@ public:
     // Assign the assembled MetaHuman body and locomotion AnimBP to the inherited Mesh.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pilot")
     FName Callsign;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Pilot")
+    TObjectPtr<UAnimSequence> PresentationAnimation;
+
+protected:
+    void BeginPlay() override;
 };

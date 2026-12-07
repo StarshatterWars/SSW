@@ -1,7 +1,48 @@
 #include "NpcPilotCharacter.h"
 
+#include "Animation/AnimSequence.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Components/TextRenderComponent.h"
+#include "OrionSortieBoard.h"
+
 ANpcPilotCharacter::ANpcPilotCharacter()
 {
     AutoPossessPlayer = EAutoReceiveInput::Disabled;
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+}
+
+void ANpcPilotCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    TInlineComponentArray<USkeletalMeshComponent*> Meshes(this);
+    USkeletalMeshComponent** BodyPart = Meshes.FindByPredicate([](const USkeletalMeshComponent* Part)
+    {
+        return Part->GetFName() == TEXT("Body") && Part->GetSkeletalMeshAsset();
+    });
+    if (!BodyPart)
+        return;
+
+    USkeletalMeshComponent& Body = **BodyPart;
+    if (PresentationAnimation && Body.GetSkeletalMeshAsset()->GetSkeleton() == PresentationAnimation->GetSkeleton())
+        Body.PlayAnimation(PresentationAnimation, true);
+
+    const FText Name = ResolveOrionNpcPilotName(Callsign);
+    static const FName ChestBone(TEXT("spine_05"));
+    if (Name.IsEmpty() || Body.GetBoneIndex(ChestBone) == INDEX_NONE)
+        return;
+
+    const FVector ChestPosition = Body.GetSocketTransform(ChestBone, RTS_Component).GetLocation();
+    const FTransform TapeTransform(FRotator(0, 90, 0), ChestPosition + FVector(-9, 17, -3));
+    auto* NameTape = NewObject<UTextRenderComponent>(this, TEXT("PilotNameTape"));
+    AddInstanceComponent(NameTape);
+    NameTape->SetupAttachment(&Body, ChestBone);
+    NameTape->SetHorizontalAlignment(EHTA_Center);
+    NameTape->SetVerticalAlignment(EVRTA_TextCenter);
+    NameTape->SetWorldSize(2.8f);
+    NameTape->SetTextRenderColor(FColor(216, 224, 225));
+    NameTape->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    NameTape->SetText(Name);
+    NameTape->RegisterComponent();
+    NameTape->SetWorldTransform(TapeTransform * Body.GetComponentTransform());
 }

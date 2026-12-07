@@ -1,4 +1,6 @@
 #include "NpcPilotActor.h"
+#include "NpcPilotCharacter.h"
+#include "OrionSortieBoard.h"
 #include "Components/SceneComponent.h"
 #include "Engine/GameInstance.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -13,6 +15,11 @@ void ANpcPilotActor::Initialize(FName InCallsign)
 {
     check(Callsign.IsNone());
     Callsign = InCallsign;
+}
+
+TSoftClassPtr<ANpcPilotCharacter> ANpcPilotActor::GetOnFootCharacterClass() const
+{
+    return ResolveOrionNpcPilotCharacter(Callsign);
 }
 
 int32 ANpcPilotActor::GetRecordedSorties() const

@@ -1,5 +1,6 @@
 #include "OrionSortieBoard.h"
 #include "MissionUIStyle.h"
+#include "NpcPilotCharacter.h"
 
 #include "Engine/GameInstance.h"
 #include "Dom/JsonObject.h"
@@ -26,6 +27,7 @@ namespace
     {
         TArray<FSortieRow> Pilots;
         TMap<FString, int32> Assignments;
+        TMap<FName, TSoftClassPtr<ANpcPilotCharacter>> Characters;
     };
 
     const TCHAR* PilotStatusLabel(EOrionPilotStatus Status)
@@ -78,6 +80,9 @@ namespace
                     !Pilot->TryGetStringField(TEXT("squadron"), Row.Squadron) ||
                     Row.Pilot.IsEmpty() || Row.Callsign.IsEmpty())
                     continue;
+                FString CharacterPath;
+                if (Pilot->TryGetStringField(TEXT("character_class"), CharacterPath) && !CharacterPath.IsEmpty())
+                    Data.Characters.Add(FName(*Row.Callsign), TSoftClassPtr<ANpcPilotCharacter>(FSoftObjectPath(CharacterPath)));
                 const int32 Index = Data.Pilots.Add(MoveTemp(Row));
                 if (Pilot->TryGetStringField(TEXT("assignment"), Assignment) && !Assignment.IsEmpty())
                     Data.Assignments.Add(Assignment, Index);
@@ -86,6 +91,20 @@ namespace
         }();
         return Roster;
     }
+}
+
+TSoftClassPtr<ANpcPilotCharacter> ResolveOrionNpcPilotCharacter(FName Callsign)
+{
+    return AuthoredOrionRoster().Characters.FindRef(Callsign);
+}
+
+FText ResolveOrionNpcPilotName(FName Callsign)
+{
+    const FSortieRow* Row = AuthoredOrionRoster().Pilots.FindByPredicate([Callsign](const FSortieRow& Entry)
+    {
+        return FName(*Entry.Callsign) == Callsign;
+    });
+    return Row ? FText::FromString(Row->Pilot) : FText::GetEmpty();
 }
 
 FName ResolveOrionNpcPilotCallsign(const Ship& Fighter, UGameInstance* Instance)
