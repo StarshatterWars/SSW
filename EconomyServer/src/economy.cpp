@@ -264,6 +264,25 @@ void World::production(double now){
     }
     if(state_["events"].size()>1000)state_["events"].erase(state_["events"].begin(),state_["events"].end()-1000);
 }
+namespace {
+constexpr std::int64_t repair_haul_reward=250;
+
+void refund_unclaimed_guild_project(json& state,const std::string& shipment){
+    auto projects=state.find("guildRepairProjects");
+    if(projects==state.end())return;
+    auto project=projects->find(shipment);
+    if(project==projects->end()||project->at("state")!="Funded")return;
+    const auto sponsor=state.at("guilds").at(project->at("guild").get<std::string>()).at("leader").get<std::string>();
+    auto& wallet=state.at("wallets").at(sponsor);
+    const auto funds=wallet.get<std::int64_t>();
+    const auto escrow=project->at("escrow").get<std::int64_t>();
+    require(funds<=std::numeric_limits<std::int64_t>::max()-escrow,"Guild refund overflow");
+    wallet=funds+escrow;
+    (*project)["escrow"]=0;
+    (*project)["state"]="Cancelled";
+}
+}
+
 void World::freight(double now){
     for(auto& t:state_["journeys"]){
         if(t.contains("playerHauler"))continue;
@@ -274,6 +293,7 @@ void World::freight(double now){
         std::string hold=t.value("hold",std::string());if(hold.empty()){hold="Traffic/"+t.at("id").get<std::string>();t["hold"]=hold;}
         if(!state_["inventories"].contains(hold))state_["inventories"][hold]={{"owner",seller},{"system",src["system"]},{"capacity",std::max(1000.0,mass)},{"active",true},{"reservedOutput",0.0},{"reservedPickup",json::object()},{"stock",json::object()}};
         if(phase=="Pickup"){
+            refund_unclaimed_guild_project(state_,t.at("id"));
             src["reservedPickup"][item]=std::max(0.0,src["reservedPickup"].value(item,0.0)-n);
             if(!src["active"].get<bool>()||!take(source,item,n)){dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+price;t["status"]="Cancelled";t["finishedAt"]=now;continue;}
             deposit(hold,item,n);t["status"]="Transit";t["arrived"]=false;t["due"]=now+t.value("travelSeconds",90.0*std::max<std::size_t>(1,t["route"].size()-1)+n);continue;
@@ -622,6 +642,65 @@ json World::execute(const json& command){
                 reply["state"]="Debited";
             }
             reply["repair"]=repair;
+        }else if(action=="create_npc_guild"||action=="set_guild_member"||action=="fund_guild_repair_project"||
+                 action=="cancel_guild_repair_project"){
+            require(state_.value("npcAuthorityActive",false),"Live economy authority required");
+            const auto guildId=command.at("guild").get<std::string>();
+            const auto actor=command.at("actor").get<std::string>();
+            require(guildId.starts_with("Guild/")&&guildId.size()>6&&guildId.size()<=80,"Invalid guild ID");
+            auto& guilds=state_["guilds"];
+            if(guilds.is_null())guilds=json::object();
+            if(action=="create_npc_guild"){
+                const auto name=command.at("name").get<std::string>();
+                require(actor.starts_with("NPC/")&&actor.size()>4&&actor.size()<=128&&
+                    state_.at("wallets").contains(actor),"Guild requires an existing NPC sponsor account");
+                require(!guilds.contains(guildId)&&!name.empty()&&name.size()<=80,"Invalid or existing guild");
+                guilds[guildId]={{"name",name},{"leader",actor},{"members",{{actor,"Leader"}}}};
+                reply["state"]="Created";
+            }else{
+                auto& guild=guilds.at(guildId);
+                auto& members=guild.at("members");
+                const auto role=members.value(actor,std::string());
+                if(action=="set_guild_member"){
+                    require(role=="Leader","Only the guild leader can assign member roles");
+                    const auto member=command.at("member").get<std::string>();
+                    const auto assigned=command.at("role").get<std::string>();
+                    require(member.size()<=128&&(member.starts_with("Pilot/")||member.starts_with("NPC/"))&&
+                        !member.ends_with("/")&&member!=guild.at("leader").get<std::string>(),"Invalid guild member");
+                    require(assigned=="Member"||assigned=="ProjectManager"||assigned=="Removed","Invalid guild role");
+                    if(assigned=="Removed")members.erase(member);
+                    else members[member]=assigned;
+                    reply["state"]="Updated";
+                }else{
+                    require(role=="Leader"||role=="ProjectManager","Guild project permission required");
+                    const auto shipment=command.at("journey").get<std::string>();
+                    auto& projects=state_["guildRepairProjects"];
+                    if(projects.is_null())projects=json::object();
+                    auto& wallet=state_.at("wallets").at(guild.at("leader").get<std::string>());
+                    const auto funds=wallet.get<std::int64_t>();
+                    if(action=="cancel_guild_repair_project"){
+                        auto& project=projects.at(shipment);
+                        require(project.at("guild")==guildId&&project.at("state")=="Funded",
+                            "Only an unclaimed guild project can be cancelled");
+                        refund_unclaimed_guild_project(state_,shipment);
+                        reply["state"]="Cancelled";
+                    }else{
+                        const auto& trips=state_.at("journeys");
+                        const auto trip=std::find_if(trips.begin(),trips.end(),[&](const auto& row){return row.at("id")==shipment;});
+                        require(trip!=trips.end()&&trip->at("status")=="Pickup"&&!trip->contains("playerHauler")&&
+                            trip->at("destination").template get<std::string>().starts_with("Fleet Repair/"),
+                            "An unclaimed repair booking is required");
+                        require(!projects.contains(shipment)||projects.at(shipment).at("state")=="Cancelled",
+                            "A guild project already funds this shipment");
+                        require(funds>=repair_haul_reward,"Insufficient NPC guild funds");
+                        wallet=funds-repair_haul_reward;
+                        projects[shipment]={{"guild",guildId},{"state","Funded"},{"escrow",repair_haul_reward}};
+                        reply["state"]="Funded";
+                    }
+                    reply["journey"]=shipment;
+                }
+            }
+            reply["guild"]=guildId;
         }else if(action=="claim_repair_haul"||action=="deliver_repair_haul"){
             const auto actor=command.at("actor").get<std::string>();
             const auto shipment=command.at("journey").get<std::string>();
@@ -639,7 +718,12 @@ json World::execute(const json& command){
                 const auto count=row.at("quantity").get<double>();
                 const auto mass=count*catalog_.goods.at(item).tonnes;
                 const auto now=state_.at("clock").get<double>();
-                const std::int64_t reward=250;
+                const auto reward=repair_haul_reward;
+                json* project=nullptr;
+                if(auto projects=state_.find("guildRepairProjects"); projects!=state_.end()){
+                    auto entry=projects->find(shipment);
+                    if(entry!=projects->end()&&entry->at("state")!="Cancelled")project=&*entry;
+                }
                 if(action=="claim_repair_haul"){
                     const double capacity=command.at("mass");
                     const bool alreadyHauling=std::any_of(trips.begin(),trips.end(),[&](const auto& active){
@@ -660,6 +744,11 @@ json World::execute(const json& command){
                         row["status"]="Transit";
                         row["playerHauler"]=actor;
                         row["playerHaulClaim"]=receipt;
+                        if(project){
+                            require(project->at("state")=="Funded","Guild project is unavailable");
+                            (*project)["state"]="Claimed";
+                            (*project)["hauler"]=actor;
+                        }
                         reply["state"]="Claimed";
                         reply["reward"]=reward;
                     }
@@ -686,6 +775,15 @@ json World::execute(const json& command){
                         row["finishedAt"]=now;
                         state_["deliveredFreight"]=state_["deliveredFreight"].get<std::size_t>()+1;
                         state_["events"].push_back({{"type","FreightUnloaded"},{"journey",shipment},{"destination",destination},{"item",item},{"quantity",count},{"at",now}});
+                        if(project){
+                            require(project->at("state")=="Claimed"&&project->at("hauler")==actor&&
+                                project->at("escrow")==reward,"Guild project escrow or claimant mismatch");
+                            (*project)["state"]="Completed";
+                            (*project)["escrow"]=0;
+                            (*project)["deliveredQuantity"]=count;
+                            (*project)["payoutReceipt"]=receipt;
+                            reply["guild"]=project->at("guild");
+                        }
                         reply["state"]="Delivered";
                         reply["reward"]=reward;
                     }
@@ -695,6 +793,7 @@ json World::execute(const json& command){
             auto& rows=state_["journeys"];auto found=std::find_if(rows.begin(),rows.end(),[&](const json& t){return t.at("id")==command.at("journey");});require(found!=rows.end(),"Unknown freight journey");auto& t=*found;
             if(!t.contains("playerHauler")&&(t["status"]=="Pickup"||t["status"]=="Transit"||t["status"]=="Stranded")){
                 if(command.value("lost",false)){
+                    refund_unclaimed_guild_project(state_,t.at("id"));
                     const std::string source=t["source"],destination=t["destination"],item=t["item"],buyer=t["buyer"];
                     if(t["status"]=="Pickup")state_["inventories"][source]["reservedPickup"][item]=std::max(0.0,state_["inventories"][source]["reservedPickup"].value(item,0.0)-t["quantity"].get<double>());
                     const double mass=t["quantity"].get<double>()*catalog_.goods.at(item).tonnes;auto& dst=state_["inventories"][destination];dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);

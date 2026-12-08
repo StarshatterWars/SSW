@@ -21,3 +21,16 @@ The game has persistent player escrow and reconnect reconciliation, but UE-to-na
 ## Verified tests
 
 Native catalog/inventory/job/freight checks include six simulated hours, midpoint save/restart parity, idempotent purchases, included GST rounding, rejected mutation rollback and two-generation recovery. Loopback lifecycle coverage includes authentication, duplicate instances, alternate-port duplicate rejection, retained NPC budgets and prepared trade receipts, key rotation and graceful restart. Uses temporary test-owned directories and no real pilot saves.
+
+## NPC guild repair projects
+
+The trusted local gameplay authority sends guild commands through the existing command endpoint. Use the same world ID and command ID when retrying after a lost response. The authority resolves the actor identity before sending the command. Keep the service key on the authority host.
+
+| Action | Fields in addition to `id`, `worldId` and `actor` |
+| --- | --- |
+| `create_npc_guild` | `guild` (a stable `Guild/...` ID) and `name`. The actor must own an existing NPC wallet and becomes the guild leader and sponsor. |
+| `set_guild_member` | `guild`, `member` (a stable NPC or pilot ID), and `role` (`Member`, `ProjectManager`, or `Removed`). The guild leader performs this action. |
+| `fund_guild_repair_project` | `guild` and `journey` (the native ID of an existing repair shipment awaiting pickup). The leader or project manager reserves the standard 250-credit hauling reward from the sponsor wallet. |
+| `cancel_guild_repair_project` | `guild` and `journey`. The leader or project manager can refund the reserve before pickup. NPC departure or loss before a player claims the booking also releases the reserve. |
+
+Pilots use the same repair freight pickup and delivery commands. A successful delivery updates the depot, records the guild contribution and consumes the reserve with the existing payout receipt. The player save applies that receipt through its existing repair freight reconciliation. The trusted snapshot exposes guild memberships in `guilds` and project records in `guildRepairProjects`, keyed by native journey ID.

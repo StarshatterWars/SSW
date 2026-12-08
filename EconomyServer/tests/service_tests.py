@@ -139,6 +139,10 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             source_id = "Janus/Repair Fixture Factory/Output"
             repair_item = "military spare parts"
             repair_count = 2
+            guild_owner = "NPC/TF37Logistics"
+            guild_manager = "NPC/TF37Quartermaster"
+            guild = "Guild/TF37Logistics"
+            seed["wallets"][guild_owner] = 1000
             seed["inventories"][source_id] = dict(seed["inventories"][market],
                 stock={repair_item: repair_count}, reservedPickup={}, reservedOutput=0)
             seed["inventories"][depot] = dict(seed["inventories"][market],
@@ -187,6 +191,27 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
                   "Existing bookings cover the target without a second reservation")
             shipment = pickup["nativeId"]
             repair_hold = "Traffic/" + shipment
+            guild_command = {"worldId": activated["worldId"], "guild": guild, "actor": guild_owner}
+            created = dict(guild_command, id="tf37-guild", action="create_npc_guild", name="Task Force 3.7 Logistics")
+            check(request(port, "/v1/commands", pending_key, created)["state"] == "Created",
+                  "NPC sponsor creates a persistent guild")
+            role = dict(guild_command, id="tf37-role", action="set_guild_member",
+                        member=guild_manager, role="ProjectManager")
+            try:
+                request(port, "/v1/commands", pending_key, dict(role, actor=guild_manager))
+                raise AssertionError("A nonmember granted themselves a role")
+            except urllib.error.HTTPError as error:
+                check(error.code == 400, "Only the guild leader may assign roles")
+            check(request(port, "/v1/commands", pending_key, role)["state"] == "Updated",
+                  "Leader delegates project authority to the NPC quartermaster")
+            fund = dict(guild_command, id="tf37-fund", action="fund_guild_repair_project",
+                        actor=guild_manager, journey=shipment)
+            funding = request(port, "/v1/commands", pending_key, fund)
+            check(funding["state"] == "Funded" and request(port, "/v1/commands", pending_key, fund) == funding,
+                  "Quartermaster reserves funds once on the original repair booking")
+            funded = request(port, "/v1/snapshot", pending_key)
+            check(funded["wallets"][guild_owner] == 750 and funded["guildRepairProjects"][shipment]["escrow"] == 250,
+                  "Funds are set aside before pickup without a second booking")
             claim = {"id": "repair-haul-pickup", "action": "claim_repair_haul", "worldId": activated["worldId"],
                      "actor": "Pilot/RepairFixture", "journey": shipment, "mass": repair_count}
             send_without_reply(port, pending_key, claim)
@@ -234,6 +259,13 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             check(final["inventories"][depot]["stock"][repair_item] == repair_count and
                   final["inventories"][repair_hold]["stock"].get(repair_item, 0) == 0,
                   "Delivery retries preserve depot stock and an empty freight hold")
+            project = final["guildRepairProjects"][shipment]
+            check(project["state"] == "Completed" and project["hauler"] == claim["actor"] and
+                  project["deliveredQuantity"] == repair_count and project["escrow"] == 0 and
+                  project["payoutReceipt"] == delivery["id"] and final["wallets"][guild_owner] == 750,
+                  "Restart and retries preserve one guild credit and consume one reserved payout")
+            check(final["guilds"][guild]["members"][guild_manager] == "ProjectManager",
+                  "Server-side membership and roles survive restart")
             send_without_reply(port, recovered_key, debit)
             debited = wait_for_receipt(port, recovered_key, debit["id"])
             check(debited["receipts"][debit["id"]]["state"] == "Debited" and
