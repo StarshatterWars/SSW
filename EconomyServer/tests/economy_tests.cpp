@@ -28,6 +28,49 @@ int main(int argc,char** argv){try{
         return 0;
     }
     check(catalog.goods.size()>=270,"Full SSW cargo catalog");check(catalog.recipes.size()>=223,"Full recipe catalog");check(catalog.facilities.size()>=52,"Full facilities catalog");check(catalog.mines.size()>=100,"All authored mines");check(!catalog.route("Janus","Solus").empty(),"Authored jump graph route");check(catalog.route("Missing","Janus").empty(),"Unknown route rejected");
+    {
+        auto repairCatalog=catalog;
+        std::erase_if(repairCatalog.facilities,[](const auto& entry){return entry.first!="Maraner_Materials_Refinery";});
+        repairCatalog.mines.clear();
+        ssw::World repair(std::move(repairCatalog));
+        const std::string fleet(32,'c'), order(32,'d'), actor="Pilot/GersonQA";
+        const std::string depot="Fleet Repair/"+fleet+"/1/Borova";
+        const std::string refinery="Borova/Maraner Materials Refinery";
+        const ssw::json parts={{"ship_part_controller",1},{"ship_part_sensor",1},{"ship_part_containment",1},{"ship_part_coil",1}};
+        auto seed=repair.state();
+        for(auto& store:seed["inventories"])
+            for(const auto& [item,count]:parts.items())store["stock"].erase(item);
+        seed["inventories"][refinery+"/Input"]["stock"].update({{"structural alloy",100},{"conductive metal",100}});
+        seed["worldId"]="gerson-fixture";
+        repair.restore(std::move(seed));
+        repair.execute({{"action","bootstrap_npc"},{"format","SSW-NPC-1"},{"sourceId","gerson-test"},
+            {"handoffId","gerson-parts-test"},{"snapshot",repair.state()}});
+        const ssw::json demand={{"action","publish_repair_demand"},{"id","gerson-parts-demand"},{"worldId","gerson-fixture"},
+            {"actor",actor},{"fleet",fleet},{"faction",1},{"depots",{{"Borova",parts}}}};
+        auto fractional=demand;
+        fractional["id"]="gerson-invalid-fraction";
+        fractional["depots"]["Borova"]["ship_part_coil"]=0.5;
+        rejects([&]{repair.execute(fractional);},"Repair components cannot be ordered in fractional units");
+        check(repair.execute(demand).at("state")=="Accepted","Gerson can order four shared repair materials");
+        const ssw::json debit={{"action","debit_fleet_repair"},{"id","fleet-repair-debit/"+order},{"worldId","gerson-fixture"},
+            {"actor",actor},{"repair",order},{"depot",depot},{"materials",parts}};
+        check(repair.execute(debit).at("state")=="Blocked","Gerson pays nothing before receiving the parts");
+        for(int step=0;step<60 && repair.state()["inventories"][depot]["stock"].size()<parts.size();++step)repair.advance(60);
+        for(const auto& [item,count]:parts.items()){
+            const auto& jobs=repair.state()["jobs"];
+            check(std::any_of(jobs.begin(),jobs.end(),[&](const auto& job){return job.at("recipe")=="Make_"+item && job.at("status")=="Completed";}),
+                "Factory completed a batch of "+item);
+            const auto& trips=repair.state()["journeys"];
+            check(std::any_of(trips.begin(),trips.end(),[&](const auto& trip){return trip.at("destination")==depot &&
+                trip.at("source")==refinery+"/Output" && trip.at("item")==item && trip.at("status")=="Delivered";}),
+                "Factory shipment delivered "+item+" to Gerson's fleet");
+            check(repair.state()["inventories"][depot]["stock"].value(item,0.0)==count.get<double>(),"Delivered exactly the required quantity of "+item);
+        }
+        const auto paid=repair.execute(debit);
+        check(paid.at("state")=="Debited" && repair.execute(debit)==paid,"Gerson's multi-part debit is idempotent");
+        for(const auto& [item,count]:parts.items())
+            check(repair.state()["inventories"][depot]["stock"].value(item,0.0)==0,"Debit used the delivered part once");
+    }
     ssw::World world(catalog);const auto initial=world.state();rejects([&]{world.advance(-1);},"Negative time rejected");rejects([&]{world.advance(std::numeric_limits<double>::quiet_NaN());},"Non-finite time rejected");
     {
         const auto moon = std::find_if(catalog.mines.begin(), catalog.mines.end(), [](const auto& mine) {

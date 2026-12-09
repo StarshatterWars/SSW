@@ -456,6 +456,10 @@ json World::execute(const json& command){
     if(action=="bootstrap_npc")return bootstrap(command);
     if(command.contains("worldId"))require(command.at("worldId")==state_.value("worldId",std::string()),"Economy world identity changed; refusing cross-world replay");
     if(action=="npc_projection")return project_game(catalog_,state_);
+    const auto is_repair_material=[&](const std::string& item,double quantity){
+        if(item.starts_with("ship_part_"))return catalog_.goods.at(item).whole&&std::floor(quantity)==quantity;
+        return item=="military spare parts"||item=="structural alloy"||item=="repair kit";
+    };
     if(action=="observe_freight"&&!command.value("lost",false)){
         auto& rows=state_["journeys"];auto found=std::find_if(rows.begin(),rows.end(),[&](const json& t){return t.at("id")==command.at("journey");});require(found!=rows.end(),"Unknown freight journey");auto& t=*found;
         if(command.value("phase",std::string())==t["status"].get<std::string>()){
@@ -586,14 +590,12 @@ json World::execute(const json& command){
                     (catalog_.links.contains(system) ||
                         std::any_of(stores.begin(),stores.end(),[&](const auto& inv){return inv.at("system")==system;})),
                     "Unknown repair depot system");
-                require(materials.is_object()&&materials.size()<=3,"Invalid repair material list");
+                require(materials.is_object()&&materials.size()<=64,"Invalid repair material list");
                 json desired=json::object();
                 for(const auto& [name,amount]:materials.items()){
                     const auto item=catalog_.item(name);
-                    require(item==catalog_.item("military spare parts")||item==catalog_.item("structural alloy")||
-                        item==catalog_.item("repair kit"),"Only fleet repair materials are supported");
                     const double quantity=positive(amount,"Repair stock target");
-                    require(quantity<=1000000,"Repair stock target is too large");
+                    require(is_repair_material(item,quantity)&&quantity<=1000000,"Invalid fleet repair stock target");
                     desired[item]=quantity;
                 }
                 const auto depot=prefix+system;
@@ -634,13 +636,12 @@ json World::execute(const json& command){
                 reply["state"]="Cancelled";
             }else{
                 const auto& materials=command.at("materials");
-                require(materials.is_object()&&materials.size()==3,"Fleet repair requires its three material quantities");
-                const auto spareParts=catalog_.item("military spare parts"),alloy=catalog_.item("structural alloy"),kits=catalog_.item("repair kit");
+                require(materials.is_object()&&!materials.empty()&&materials.size()<=64,"Invalid fleet repair material list");
                 std::map<std::string,double> required;
                 for(const auto& [name,amount]:materials.items()){
                     const auto item=catalog_.item(name);
                     const double count=positive(amount,"Repair debit quantity");
-                    require((item==spareParts||item==alloy||item==kits)&&count<=1000000&&required.emplace(item,count).second,
+                    require(is_repair_material(item,count)&&count<=1000000&&required.emplace(item,count).second,
                         "Invalid or repeated fleet repair material");
                 }
                 const auto entry=state_.at("inventories").find(depot);
