@@ -58,6 +58,7 @@
 #include "OrbitalRegion.h"
 #include "Engine/GameInstance.h"
 #include "Engine/DataTable.h"
+#include "RepairManual.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
@@ -838,6 +839,13 @@ void UTacRefDlg::BuildModernShell()
         TextColumn->AddChildToVerticalBox(Text)->SetPadding(FMargin(0,0,0,22));
     }
     BuildGazetteer(*Shell.Body);
+    RepairManualButton = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("Repair Manual / Crafting"));
+    RepairManualButton->OnClicked.AddUniqueDynamic(this, &UTacRefDlg::HandleRepairManualClicked);
+    auto* ManualHost = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+    ManualHost->SetContent(RepairManual::Build(GetGameInstance()));
+    ManualHost->SetVisibility(ESlateVisibility::Collapsed);
+    Shell.Body->AddChildToVerticalBox(ManualHost)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    RepairManualPanel = ManualHost;
     WidgetTree->RootWidget=Shell.Root;ModernShell=Shell.Root;RefreshCategoryStyles();
 }
 void UTacRefDlg::RefreshCategoryStyles()
@@ -1038,6 +1046,8 @@ UWidget* UTacRefDlg::MakeReferenceComboItem(FString Item)
 void UTacRefDlg::SetGazetteerVisible(bool bVisible)
 {
     if (!GazetteerPanel) return;
+    if (RepairManualPanel) RepairManualPanel->SetVisibility(ESlateVisibility::Collapsed);
+    ModernMenuLayout::SetSelected(RepairManualButton, false);
     GazetteerPanel->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
     EquipmentPanel->SetVisibility(bVisible ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
     EquipmentSelectors->SetVisibility(bVisible ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
@@ -1046,6 +1056,18 @@ void UTacRefDlg::SetGazetteerVisible(bool bVisible)
         for (auto* Button : {StationButton, ShipButton, FighterButton,
             TransportButton, BuildingButton, WeaponButton})
             ModernMenuLayout::SetSelected(Button, false);
+}
+
+void UTacRefDlg::HandleRepairManualClicked()
+{
+    if (!RepairManualPanel) return;
+    SetGazetteerVisible(false);
+    EquipmentPanel->SetVisibility(ESlateVisibility::Collapsed);
+    EquipmentSelectors->SetVisibility(ESlateVisibility::Collapsed);
+    for (UButton* Button : {StationButton, ShipButton, FighterButton, TransportButton, BuildingButton, WeaponButton})
+        ModernMenuLayout::SetSelected(Button, false);
+    RepairManualPanel->SetVisibility(ESlateVisibility::Visible);
+    ModernMenuLayout::SetSelected(RepairManualButton, true);
 }
 
 void UTacRefDlg::HandleGazetteerClicked()

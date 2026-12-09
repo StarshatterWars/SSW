@@ -81,6 +81,9 @@ public:
     void StyleReferenceCombo(UComboBoxString& Combo);
     UFUNCTION() UWidget* MakeReferenceComboItem(FString Item);
     void SetGazetteerVisible(bool bVisible);
+    UFUNCTION() void HandleRepairManualClicked();
+    UPROPERTY(Transient) TObjectPtr<UButton> RepairManualButton;
+    UPROPERTY(Transient) TObjectPtr<UWidget> RepairManualPanel;
     enum class EGazetteerSection : uint8 { Systems, Factions, Figures };
     static EGazetteerSection GetGazetteerSection(const FString& LoreTitle);
     void SelectGazetteerSection(EGazetteerSection Section);

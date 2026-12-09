@@ -77,7 +77,12 @@ bool FModernReferenceScreensTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Authored ship table retained"),Reference->ShipDesignTable==Table);
     TestTrue(TEXT("Original fighter button and delegates retained"),Reference->FighterButton==Fighter && Fighter->OnClicked.IsBound());
     TestNotNull(TEXT("Weapon artwork host available"),Reference->WeaponBeauty);
+    if(!TestNotNull(TEXT("Repair manual panel created"),Reference->RepairManualPanel.Get()))return false;
+    Reference->HandleRepairManualClicked();
+    TestEqual(TEXT("Repair manual opens from the reference tab"),Reference->RepairManualPanel->GetVisibility(),ESlateVisibility::Visible);
+    TestEqual(TEXT("Equipment browser hides while the manual is open"),Reference->EquipmentPanel->GetVisibility(),ESlateVisibility::Collapsed);
     Reference->HandleGazetteerClicked();
+    TestEqual(TEXT("Gazetteer closes the repair manual"),Reference->RepairManualPanel->GetVisibility(),ESlateVisibility::Collapsed);
     TestEqual(TEXT("Gazetteer has three icon buttons"), Reference->GazetteerSectionButtons.Num(), 3);
     TestEqual(TEXT("Systems are selected first"), Reference->GazetteerSelector->GetSelectedOption(), FString(TEXT("System — Janus")));
     Reference->HandleGazetteerFactions();
