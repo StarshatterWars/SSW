@@ -59,7 +59,8 @@ void PublishSystemComponents(const TMap<FName, FSystemDesign>& Rows)
 }
 }
 
-bool UStarshatterSystemDesignSubsystem::ReadJsonCatalog(const FString& Path,TMap<FName,FSystemDesign>& Out,FString& Error)
+bool UStarshatterSystemDesignSubsystem::ReadJsonCatalog(const FString& Path,TMap<FName,FSystemDesign>& Out,FString& Error,
+    TMap<FName, FSystemSubcomponent>* OutSubcomponents)
 {
     FString Json;
     if (!FFileHelper::LoadFileToString(Json, *Path)){Error=TEXT("Cannot read system catalog: ")+Path;return false;}
@@ -70,6 +71,21 @@ bool UStarshatterSystemDesignSubsystem::ReadJsonCatalog(const FString& Path,TMap
     {
         UE_LOG(LogTemp, Warning, TEXT("[SYSTEM] Invalid %s: expected systems and one definition for each grade I-V"), *Path);
         Error=TEXT("Invalid system/component definitions: ")+Path;return false;
+    }
+    TMap<FName, FSystemSubcomponent> Master;
+    for (const FSystemSubcomponent& Part : Document.Subcomponents)
+    {
+        if (Part.Id.IsNone() || Part.Name.TrimStartAndEnd().IsEmpty() || Master.Contains(Part.Id))
+        {
+            Error = FString::Printf(TEXT("Missing or duplicate master subcomponent in %s: %s"), *Path, *Part.Id.ToString());
+            return false;
+        }
+        Master.Add(Part.Id, Part);
+    }
+    if (Master.IsEmpty())
+    {
+        Error = TEXT("System catalog requires a master subcomponent list: ") + Path;
+        return false;
     }
     int32 ComponentCount = 0;
     TSet<FName> Systems;
@@ -98,6 +114,22 @@ bool UStarshatterSystemDesignSubsystem::ReadJsonCatalog(const FString& Path,TMap
                     *Path, *System.Name, *Component.Name);
                 Error=TEXT("Invalid system/component definitions: ")+Path;return false;
             }
+            if (Component.Subcomponents.IsEmpty())
+            {
+                Error = FString::Printf(TEXT("Missing subcomponents in %s: %s / %s"), *Path, *System.Name, *Component.Name);
+                return false;
+            }
+            TSet<FName> UsedParts;
+            for (const FSystemSubcomponentRequirement& Requirement : Component.Subcomponents)
+            {
+                if (Requirement.Quantity <= 0 || !Master.Contains(Requirement.Id) || UsedParts.Contains(Requirement.Id))
+                {
+                    Error = FString::Printf(TEXT("Invalid subcomponent %s in %s: %s / %s"), *Requirement.Id.ToString(),
+                        *Path, *System.Name, *Component.Name);
+                    return false;
+                }
+                UsedParts.Add(Requirement.Id);
+            }
             Components.Add(Name);
             ++ComponentCount;
         }
@@ -113,7 +145,11 @@ bool UStarshatterSystemDesignSubsystem::ReadJsonCatalog(const FString& Path,TMap
     }
     TMap<FName,FSystemDesign> Candidate;
     for(const auto& System:Document.Systems)Candidate.Add(FName(*System.Name),System);
-    Out=MoveTemp(Candidate);Error.Reset();return true;
+    Out=MoveTemp(Candidate);
+    if (OutSubcomponents)
+        *OutSubcomponents = MoveTemp(Master);
+    Error.Reset();
+    return true;
 }
 
 bool UStarshatterSystemDesignSubsystem::ImportDefinitions(UDataTable& Table)
@@ -129,7 +165,9 @@ bool UStarshatterSystemDesignSubsystem::ImportDefinitions(UDataTable& Table)
 bool UStarshatterSystemDesignSubsystem::ReloadJsonCatalog(const FString& Path,FString& Error)
 {
     TMap<FName,FSystemDesign> Candidate;
-    if(!ReadJsonCatalog(Path,Candidate,Error))return false;
+    TMap<FName, FSystemSubcomponent> Master;
+    if(!ReadJsonCatalog(Path,Candidate,Error,&Master))return false;
+    SubcomponentsById = MoveTemp(Master);
     DesignsByName=MoveTemp(Candidate);SystemDesignDataTable=nullptr;
     PublishSystemComponents(DesignsByName);
     UE_LOG(LogTemp,Display,TEXT("[SYSTEM] Loaded %d native system designs from JSON; no runtime DataTable"),DesignsByName.Num());
@@ -139,6 +177,7 @@ bool UStarshatterSystemDesignSubsystem::ReloadJsonCatalog(const FString& Path,FS
 void UStarshatterSystemDesignSubsystem::Deinitialize()
 {
     DesignsByName.Reset();
+    SubcomponentsById.Reset();
     SystemDesignDataTable = nullptr;
     Super::Deinitialize();
 }

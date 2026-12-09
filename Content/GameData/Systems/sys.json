@@ -52,7 +52,13 @@
           "ReplaceTime": 24000.0,
           "Spares": 0,
           "Affects": 3,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1},
+            {"Id": "containment", "Quantity": 1},
+            {"Id": "coil", "Quantity": 1}
+          ]
         },
         {
           "Name": "Fuel System",
@@ -61,7 +67,13 @@
           "ReplaceTime": 1200.0,
           "Spares": 0,
           "Affects": 1,
-          "BaseCost": 1250
+          "BaseCost": 1250,
+          "Subcomponents": [
+            {"Id": "valve", "Quantity": 1},
+            {"Id": "injector", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Presequencer",
@@ -70,7 +82,12 @@
           "ReplaceTime": 400.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 450
+          "BaseCost": 450,
+          "Subcomponents": [
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Radiation Shield",
@@ -79,7 +96,11 @@
           "ReplaceTime": 300.0,
           "Spares": 1,
           "Affects": 2,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "shield-panel", "Quantity": 4},
+            {"Id": "frame", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Regulator",
@@ -88,7 +109,12 @@
           "ReplaceTime": 60.0,
           "Spares": 2,
           "Affects": 4,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         },
         {
           "Name": "Heat Exchanger",
@@ -97,7 +123,13 @@
           "ReplaceTime": 3600.0,
           "Spares": 1,
           "Affects": 6,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "heat-core", "Quantity": 1},
+            {"Id": "pump", "Quantity": 2},
+            {"Id": "coolant-manifold", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Coolant Tanks",
@@ -106,7 +138,13 @@
           "ReplaceTime": 1800.0,
           "Spares": 0,
           "Affects": 6,
-          "BaseCost": 1850
+          "BaseCost": 1850,
+          "Subcomponents": [
+            {"Id": "tank", "Quantity": 2},
+            {"Id": "valve", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -120,7 +158,13 @@
           "ReplaceTime": 2400.0,
           "Spares": 0,
           "Affects": 3,
-          "BaseCost": 2450
+          "BaseCost": 2450,
+          "Subcomponents": [
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1},
+            {"Id": "containment", "Quantity": 1},
+            {"Id": "coil", "Quantity": 1}
+          ]
         },
         {
           "Name": "Reactant",
@@ -129,7 +173,12 @@
           "ReplaceTime": 600.0,
           "Spares": 0,
           "Affects": 1,
-          "BaseCost": 650
+          "BaseCost": 650,
+          "Subcomponents": [
+            {"Id": "tank", "Quantity": 1},
+            {"Id": "valve", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Injector",
@@ -138,7 +187,13 @@
           "ReplaceTime": 500.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 550
+          "BaseCost": 550,
+          "Subcomponents": [
+            {"Id": "valve", "Quantity": 1},
+            {"Id": "injector", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Magnetic Coil",
@@ -147,7 +202,12 @@
           "ReplaceTime": 300.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "coil", "Quantity": 2},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Radiation Shield",
@@ -156,7 +216,11 @@
           "ReplaceTime": 300.0,
           "Spares": 1,
           "Affects": 2,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "shield-panel", "Quantity": 4},
+            {"Id": "frame", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Regulator",
@@ -165,7 +229,12 @@
           "ReplaceTime": 60.0,
           "Spares": 2,
           "Affects": 4,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         },
         {
           "Name": "Heat Exchanger",
@@ -174,7 +243,13 @@
           "ReplaceTime": 3600.0,
           "Spares": 0,
           "Affects": 6,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "heat-core", "Quantity": 1},
+            {"Id": "pump", "Quantity": 2},
+            {"Id": "coolant-manifold", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Coolant Tanks",
@@ -183,7 +258,13 @@
           "ReplaceTime": 1800.0,
           "Spares": 0,
           "Affects": 6,
-          "BaseCost": 1850
+          "BaseCost": 1850,
+          "Subcomponents": [
+            {"Id": "tank", "Quantity": 2},
+            {"Id": "valve", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -197,7 +278,12 @@
           "ReplaceTime": 2400.0,
           "Spares": 0,
           "Affects": 3,
-          "BaseCost": 2450
+          "BaseCost": 2450,
+          "Subcomponents": [
+            {"Id": "fuel-cell", "Quantity": 4},
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Reactant",
@@ -206,7 +292,12 @@
           "ReplaceTime": 1200.0,
           "Spares": 0,
           "Affects": 1,
-          "BaseCost": 1250
+          "BaseCost": 1250,
+          "Subcomponents": [
+            {"Id": "tank", "Quantity": 1},
+            {"Id": "valve", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Reactant Valves",
@@ -215,7 +306,12 @@
           "ReplaceTime": 1200.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 1250
+          "BaseCost": 1250,
+          "Subcomponents": [
+            {"Id": "valve", "Quantity": 2},
+            {"Id": "seal-kit", "Quantity": 1},
+            {"Id": "actuator", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Regulator",
@@ -224,7 +320,12 @@
           "ReplaceTime": 60.0,
           "Spares": 2,
           "Affects": 4,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -238,7 +339,13 @@
           "ReplaceTime": 1800.0,
           "Spares": 0,
           "Affects": 3,
-          "BaseCost": 1850
+          "BaseCost": 1850,
+          "Subcomponents": [
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1},
+            {"Id": "containment", "Quantity": 1},
+            {"Id": "coil", "Quantity": 1}
+          ]
         },
         {
           "Name": "Presequence Injector",
@@ -247,7 +354,13 @@
           "ReplaceTime": 600.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 650
+          "BaseCost": 650,
+          "Subcomponents": [
+            {"Id": "valve", "Quantity": 1},
+            {"Id": "injector", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Plasma Impeller",
@@ -256,7 +369,13 @@
           "ReplaceTime": 900.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 950
+          "BaseCost": 950,
+          "Subcomponents": [
+            {"Id": "motor", "Quantity": 1},
+            {"Id": "bearing", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Magnetic Resonance Focuser",
@@ -265,7 +384,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 1,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "coil", "Quantity": 2},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Radiation Shield",
@@ -274,7 +398,11 @@
           "ReplaceTime": 1200.0,
           "Spares": 1,
           "Affects": 2,
-          "BaseCost": 1250
+          "BaseCost": 1250,
+          "Subcomponents": [
+            {"Id": "shield-panel", "Quantity": 4},
+            {"Id": "frame", "Quantity": 1}
+          ]
         },
         {
           "Name": "Heat Exchanger",
@@ -283,7 +411,13 @@
           "ReplaceTime": 3600.0,
           "Spares": 0,
           "Affects": 6,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "heat-core", "Quantity": 1},
+            {"Id": "pump", "Quantity": 2},
+            {"Id": "coolant-manifold", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -297,7 +431,13 @@
           "ReplaceTime": 3600.0,
           "Spares": 1,
           "Affects": 131,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "motor", "Quantity": 1},
+            {"Id": "bearing", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Spinal Thrust Motors",
@@ -306,7 +446,13 @@
           "ReplaceTime": 3600.0,
           "Spares": 1,
           "Affects": 131,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "motor", "Quantity": 1},
+            {"Id": "bearing", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Braking Thrusters",
@@ -315,7 +461,13 @@
           "ReplaceTime": 3600.0,
           "Spares": 1,
           "Affects": 131,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "motor", "Quantity": 1},
+            {"Id": "bearing", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Plasma Grid",
@@ -324,7 +476,12 @@
           "ReplaceTime": 7200.0,
           "Spares": 1,
           "Affects": 3,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "emitter", "Quantity": 4},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "chamber", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -338,7 +495,12 @@
           "ReplaceTime": 3600.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "coil", "Quantity": 2},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Graviscalar Bias Node B",
@@ -347,7 +509,12 @@
           "ReplaceTime": 3600.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "coil", "Quantity": 2},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Quantum Wave Containment Generator",
@@ -356,7 +523,13 @@
           "ReplaceTime": 1200.0,
           "Spares": 1,
           "Affects": 2,
-          "BaseCost": 1250
+          "BaseCost": 1250,
+          "Subcomponents": [
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1},
+            {"Id": "containment", "Quantity": 1},
+            {"Id": "coil", "Quantity": 1}
+          ]
         },
         {
           "Name": "Dimensional Waveguide",
@@ -365,7 +538,12 @@
           "ReplaceTime": 400.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 450
+          "BaseCost": 450,
+          "Subcomponents": [
+            {"Id": "waveguide", "Quantity": 2},
+            {"Id": "optic", "Quantity": 1},
+            {"Id": "containment", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Filter/Sync Lock",
@@ -374,7 +552,12 @@
           "ReplaceTime": 60.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "filter", "Quantity": 1},
+            {"Id": "frequency-lock", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -388,7 +571,13 @@
           "ReplaceTime": 300.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1},
+            {"Id": "containment", "Quantity": 1},
+            {"Id": "coil", "Quantity": 1}
+          ]
         },
         {
           "Name": "Fusion Power Adaptor",
@@ -397,7 +586,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         },
         {
           "Name": "Harmonic Oscillator",
@@ -406,7 +600,12 @@
           "ReplaceTime": 60.0,
           "Spares": 2,
           "Affects": 5,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "filter", "Quantity": 1},
+            {"Id": "frequency-lock", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1}
+          ]
         },
         {
           "Name": "Tactical Computer Interface",
@@ -415,7 +614,12 @@
           "ReplaceTime": 60.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -429,7 +633,12 @@
           "ReplaceTime": 120.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 170
+          "BaseCost": 170,
+          "Subcomponents": [
+            {"Id": "emitter", "Quantity": 4},
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Receive Array",
@@ -438,7 +647,12 @@
           "ReplaceTime": 120.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 170
+          "BaseCost": 170,
+          "Subcomponents": [
+            {"Id": "receiver", "Quantity": 4},
+            {"Id": "filter", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Spacial Filter",
@@ -447,7 +661,12 @@
           "ReplaceTime": 60.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "filter", "Quantity": 1},
+            {"Id": "processor", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Processor",
@@ -456,7 +675,12 @@
           "ReplaceTime": 90.0,
           "Spares": 2,
           "Affects": 1,
-          "BaseCost": 140
+          "BaseCost": 140,
+          "Subcomponents": [
+            {"Id": "processor", "Quantity": 1},
+            {"Id": "memory", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1}
+          ]
         },
         {
           "Name": "System Interface",
@@ -465,7 +689,12 @@
           "ReplaceTime": 60.0,
           "Spares": 2,
           "Affects": 1,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -479,7 +708,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 1,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "processor", "Quantity": 1},
+            {"Id": "memory", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1}
+          ]
         },
         {
           "Name": "Storage",
@@ -488,7 +722,11 @@
           "ReplaceTime": 60.0,
           "Spares": 2,
           "Affects": 1,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "storage", "Quantity": 2},
+            {"Id": "bus", "Quantity": 1}
+          ]
         },
         {
           "Name": "System Interface",
@@ -497,7 +735,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 1,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -511,7 +754,13 @@
           "ReplaceTime": 2400.0,
           "Spares": 1,
           "Affects": 3,
-          "BaseCost": 2450
+          "BaseCost": 2450,
+          "Subcomponents": [
+            {"Id": "emitter", "Quantity": 1},
+            {"Id": "optic", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "capacitor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Flux Coupling",
@@ -520,7 +769,12 @@
           "ReplaceTime": 300.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Beam Focuser",
@@ -529,7 +783,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 1,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "optic", "Quantity": 2},
+            {"Id": "actuator", "Quantity": 1},
+            {"Id": "sensor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Flashback Supressor",
@@ -538,7 +797,12 @@
           "ReplaceTime": 1500.0,
           "Spares": 1,
           "Affects": 6,
-          "BaseCost": 1550
+          "BaseCost": 1550,
+          "Subcomponents": [
+            {"Id": "controller", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Tactical Computer Interface",
@@ -547,7 +811,12 @@
           "ReplaceTime": 30.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ],
       "ComponentGrades": [
@@ -603,7 +872,13 @@
           "ReplaceTime": 1800.0,
           "Spares": 1,
           "Affects": 3,
-          "BaseCost": 1850
+          "BaseCost": 1850,
+          "Subcomponents": [
+            {"Id": "emitter", "Quantity": 1},
+            {"Id": "optic", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "capacitor", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Flux Coupling",
@@ -612,7 +887,12 @@
           "ReplaceTime": 300.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Tactical Computer Interface",
@@ -621,7 +901,12 @@
           "ReplaceTime": 60.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 110
+          "BaseCost": 110,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ],
       "ComponentGrades": [
@@ -677,7 +962,12 @@
           "ReplaceTime": 300.0,
           "Spares": 1,
           "Affects": 3,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "emitter", "Quantity": 4},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "chamber", "Quantity": 1}
+          ]
         },
         {
           "Name": "Plasma Coupling",
@@ -686,7 +976,12 @@
           "ReplaceTime": 300.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 350
+          "BaseCost": 350,
+          "Subcomponents": [
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Radiation Shield",
@@ -695,7 +990,11 @@
           "ReplaceTime": 900.0,
           "Spares": 1,
           "Affects": 2,
-          "BaseCost": 950
+          "BaseCost": 950,
+          "Subcomponents": [
+            {"Id": "shield-panel", "Quantity": 4},
+            {"Id": "frame", "Quantity": 1}
+          ]
         },
         {
           "Name": "Heat Exchanger",
@@ -704,7 +1003,13 @@
           "ReplaceTime": 1800.0,
           "Spares": 1,
           "Affects": 6,
-          "BaseCost": 1850
+          "BaseCost": 1850,
+          "Subcomponents": [
+            {"Id": "heat-core", "Quantity": 1},
+            {"Id": "pump", "Quantity": 2},
+            {"Id": "coolant-manifold", "Quantity": 1},
+            {"Id": "seal-kit", "Quantity": 1}
+          ]
         },
         {
           "Name": "Tactical Computer Interface",
@@ -713,7 +1018,12 @@
           "ReplaceTime": 30.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ],
       "ComponentGrades": [
@@ -769,7 +1079,13 @@
           "ReplaceTime": 3000.0,
           "Spares": 1,
           "Affects": 3,
-          "BaseCost": 3050
+          "BaseCost": 3050,
+          "Subcomponents": [
+            {"Id": "rail", "Quantity": 2},
+            {"Id": "coil", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1}
+          ]
         },
         {
           "Name": "Ordnance Trolley/Loader",
@@ -778,7 +1094,13 @@
           "ReplaceTime": 6000.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "motor", "Quantity": 1},
+            {"Id": "actuator", "Quantity": 1},
+            {"Id": "bearing", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Flux Coupling",
@@ -787,7 +1109,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "Tactical Computer Interface",
@@ -796,7 +1123,12 @@
           "ReplaceTime": 240.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 290
+          "BaseCost": 290,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -810,7 +1142,13 @@
           "ReplaceTime": 3000.0,
           "Spares": 1,
           "Affects": 3,
-          "BaseCost": 3050
+          "BaseCost": 3050,
+          "Subcomponents": [
+            {"Id": "rail", "Quantity": 2},
+            {"Id": "coil", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1}
+          ]
         },
         {
           "Name": "Probe Caddy/Loader",
@@ -819,7 +1157,13 @@
           "ReplaceTime": 6000.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "motor", "Quantity": 1},
+            {"Id": "actuator", "Quantity": 1},
+            {"Id": "bearing", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Flux Coupling",
@@ -828,7 +1172,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1}
+          ]
         },
         {
           "Name": "System Computer Interface",
@@ -837,7 +1186,12 @@
           "ReplaceTime": 240.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 290
+          "BaseCost": 290,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ]
     },
@@ -851,7 +1205,13 @@
           "ReplaceTime": 1800.0,
           "Spares": 1,
           "Affects": 3,
-          "BaseCost": 1850
+          "BaseCost": 1850,
+          "Subcomponents": [
+            {"Id": "rail", "Quantity": 2},
+            {"Id": "coil", "Quantity": 1},
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1}
+          ]
         },
         {
           "Name": "Hangar Access Causeway",
@@ -860,7 +1220,13 @@
           "ReplaceTime": 6000.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 3650
+          "BaseCost": 3650,
+          "Subcomponents": [
+            {"Id": "frame", "Quantity": 2},
+            {"Id": "actuator", "Quantity": 1},
+            {"Id": "interlock", "Quantity": 1},
+            {"Id": "thermal-tile", "Quantity": 1}
+          ]
         },
         {
           "Name": "ILS Transponder",
@@ -869,7 +1235,13 @@
           "ReplaceTime": 2000.0,
           "Spares": 1,
           "Affects": 1,
-          "BaseCost": 2050
+          "BaseCost": 2050,
+          "Subcomponents": [
+            {"Id": "emitter", "Quantity": 1},
+            {"Id": "receiver", "Quantity": 1},
+            {"Id": "frequency-lock", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         },
         {
           "Name": "Power Coupling",
@@ -878,7 +1250,12 @@
           "ReplaceTime": 30.0,
           "Spares": 2,
           "Affects": 3,
-          "BaseCost": 80
+          "BaseCost": 80,
+          "Subcomponents": [
+            {"Id": "power-module", "Quantity": 1},
+            {"Id": "capacitor", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         },
         {
           "Name": "Navigational Computer Interface",
@@ -887,9 +1264,50 @@
           "ReplaceTime": 240.0,
           "Spares": 1,
           "Affects": 5,
-          "BaseCost": 290
+          "BaseCost": 290,
+          "Subcomponents": [
+            {"Id": "bus", "Quantity": 1},
+            {"Id": "cable", "Quantity": 1},
+            {"Id": "controller", "Quantity": 1}
+          ]
         }
       ]
     }
+  ],
+  "Subcomponents": [
+    {"Id": "actuator", "Name": "Linear Actuator"},
+    {"Id": "bearing", "Name": "Hub Bearing"},
+    {"Id": "bus", "Name": "Data Bus Coupler"},
+    {"Id": "cable", "Name": "Shielded Harness"},
+    {"Id": "capacitor", "Name": "Capacitor Bank"},
+    {"Id": "chamber", "Name": "Plasma Chamber Liner"},
+    {"Id": "coil", "Name": "Field Coil"},
+    {"Id": "containment", "Name": "Containment Liner"},
+    {"Id": "controller", "Name": "Control Board"},
+    {"Id": "coolant-manifold", "Name": "Coolant Manifold"},
+    {"Id": "emitter", "Name": "Emitter Element"},
+    {"Id": "filter", "Name": "Signal Filter"},
+    {"Id": "frame", "Name": "Assembly Frame"},
+    {"Id": "frequency-lock", "Name": "Frequency Lock Module"},
+    {"Id": "fuel-cell", "Name": "Energy Cell Cartridge"},
+    {"Id": "heat-core", "Name": "Heat Transfer Core"},
+    {"Id": "injector", "Name": "Injector Cartridge"},
+    {"Id": "interlock", "Name": "Safety Interlock"},
+    {"Id": "memory", "Name": "Memory Module"},
+    {"Id": "motor", "Name": "Servo Motor"},
+    {"Id": "optic", "Name": "Optical Element"},
+    {"Id": "power-module", "Name": "Power Conditioning Module"},
+    {"Id": "processor", "Name": "Processor Module"},
+    {"Id": "pump", "Name": "Coolant Pump"},
+    {"Id": "rail", "Name": "Magnetic Rail Segment"},
+    {"Id": "receiver", "Name": "Receiver Element"},
+    {"Id": "seal-kit", "Name": "Seal Kit"},
+    {"Id": "sensor", "Name": "Instrumentation Sensor"},
+    {"Id": "shield-panel", "Name": "Radiation Shield Panel"},
+    {"Id": "storage", "Name": "Storage Module"},
+    {"Id": "tank", "Name": "Pressure Vessel"},
+    {"Id": "thermal-tile", "Name": "Thermal Protection Tile"},
+    {"Id": "valve", "Name": "Flow Control Valve"},
+    {"Id": "waveguide", "Name": "Waveguide Segment"}
   ]
 }

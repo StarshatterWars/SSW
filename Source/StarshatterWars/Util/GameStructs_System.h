@@ -565,6 +565,30 @@ struct FWeaponDesign : public FTableRowBase
 };
 
 USTRUCT(BlueprintType)
+struct FSystemSubcomponent
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    FName Id;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    FString Name;
+};
+
+USTRUCT(BlueprintType)
+struct FSystemSubcomponentRequirement
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    FName Id;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin="1"))
+    int32 Quantity = 0;
+};
+
+USTRUCT(BlueprintType)
 struct FComponentDesign
 {
 	GENERATED_BODY()
@@ -592,6 +616,9 @@ struct FComponentDesign
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 Affects = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    TArray<FSystemSubcomponentRequirement> Subcomponents;
 };
 
 USTRUCT(BlueprintType)

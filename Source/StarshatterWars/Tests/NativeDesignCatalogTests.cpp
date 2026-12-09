@@ -22,10 +22,21 @@ bool FNativeDesignCatalogTest::RunTest(const FString&)
  TestTrue(*FString::Printf(TEXT("Every weapon field retained: %s"),*Pair.Key.ToString()),Row && FWeaponDesign::StaticStruct()->CompareScriptStruct(&Pair.Value,Row,0));}
  TestNotNull(TEXT("Names containing spaces retain lookup identity"),Weapons.Find(TEXT("Alpha Cannon")));
  TMap<FName,FSystemDesign> Systems;
- if(!TestTrue(TEXT("Native system JSON loads"),UStarshatterSystemDesignSubsystem::ReadJsonCatalog(Root/TEXT("Systems/sys.json"),Systems,Error)))return false;
+ TMap<FName,FSystemSubcomponent> Parts;
+ if(!TestTrue(TEXT("Native system JSON loads"),UStarshatterSystemDesignSubsystem::ReadJsonCatalog(Root/TEXT("Systems/sys.json"),Systems,Error,&Parts)))return false;
  FString Json;FSystemDesignDocument Document;
  if(!FFileHelper::LoadFileToString(Json,*(Root/TEXT("Systems/sys.json"))) || !FJsonObjectConverter::JsonObjectStringToUStruct(Json,&Document))return false;
  TestEqual(TEXT("Every system retained"),Systems.Num(),Document.Systems.Num());
+ TestEqual(TEXT("All master parts loaded"),Parts.Num(),Document.Subcomponents.Num());
+ const auto* Pump = Parts.Find(TEXT("pump"));
+ TestTrue(TEXT("Pump resolves to its master definition"),Pump && Pump->Name == TEXT("Coolant Pump"));
+ int32 PumpUsers=0;
+ for (const auto& System : Systems)
+     for (const auto& Component : System.Value.Components)
+         if (Component.Subcomponents.ContainsByPredicate([](const FSystemSubcomponentRequirement& Part)
+             { return Part.Id == TEXT("pump") && Part.Quantity == 2; }))
+             ++PumpUsers;
+ TestTrue(TEXT("Several systems share the same pump ID"),PumpUsers > 1);
  for(auto Row:Document.Systems){Row.Name.TrimStartAndEndInline();Row.SourceFile=TEXT("GameData/Systems/sys.json");if(Row.ComponentGrades.IsEmpty())Row.ComponentGrades=Document.ComponentGrades;
  const auto* Native=Systems.Find(FName(*Row.Name));
  TestTrue(*FString::Printf(TEXT("All component fields and grades retained: %s"),*Row.Name),Native && FSystemDesign::StaticStruct()->CompareScriptStruct(&Row,Native,0));
