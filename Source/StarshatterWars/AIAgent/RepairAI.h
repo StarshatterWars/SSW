@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "RepairTypes.h"
+#include "GameStructs_System.h"
 struct FCampaignFleetState;
 struct FCampaignFleetHull;
 struct FEconomyState;
@@ -32,6 +33,7 @@ struct FFleetRepairContext
  TSet<FGuid> Deployed;
  TSet<FName> AuthorizedShipyards;
  TMap<FName,FRepairHullSpec> Designs;
+ TMap<FName,FSystemDesign> SystemDesigns;
 };
 struct FFleetRepairStep
 {

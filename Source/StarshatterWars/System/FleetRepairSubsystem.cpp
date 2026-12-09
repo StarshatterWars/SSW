@@ -8,6 +8,7 @@
 #include "Ship.h"
 #include "Hangar.h"
 #include "ShipDesignRegistry.h"
+#include "StarshatterSystemDesignSubsystem.h"
 #include "OwnedHullCondition.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "TimerSubsystem.h"
@@ -48,12 +49,12 @@ void UFleetRepairSubsystem::Request()
 }
 uint32 UFleetRepairSubsystem::SupplyFingerprint(const FEconomyState& State) const
 {
- uint32 Result=0;const FName Parts=DataTableUtils::MakeValidName(TEXT("military spare parts")),Alloy=DataTableUtils::MakeValidName(TEXT("structural alloy")),Kits=DataTableUtils::MakeValidName(TEXT("repair kit"));
+ uint32 Result=0;
  for(const auto& Pair:State.Inventories)
   if(Pair.Key.ToString().StartsWith(TEXT("Fleet Repair/")) || (Pair.Value.bHullStorage && Pair.Value.bSupplyOnly))
   {
    uint32 Value=HashCombine(GetTypeHash(Pair.Key),GetTypeHash(Pair.Value.bOperational));Value=HashCombine(Value,GetTypeHash(Pair.Value.System));
-   for(const auto& Stack:Pair.Value.Items)if(Stack.Type==Parts || Stack.Type==Alloy || Stack.Type==Kits)Value=HashCombine(Value,HashCombine(GetTypeHash(Stack.Type),GetTypeHash(Stack.Quantity)));
+   for(const auto& Stack:Pair.Value.Items)Value=HashCombine(Value,HashCombine(GetTypeHash(Stack.Type),GetTypeHash(Stack.Quantity)));
    Result^=Value;
   }
  return Result;
@@ -77,6 +78,7 @@ bool UFleetRepairSubsystem::Process(float)
  if(Simulation)FCampaignFleet::Capture(*Story,*Simulation);
  auto& Fleet=Story->GetPersistentFleet();if(!Fleet.bInitialized || Fleet.bHeroLost){bProcessing=false;return false;}
  FFleetRepairContext Context;Context.Now=double(Timer->GetUniverseTimeSeconds());
+ if(const auto* Systems=Game->GetSubsystem<UStarshatterSystemDesignSubsystem>())Context.SystemDesigns=Systems->GetDesignsByName();
  if(auto* Pilot=Simulation?Simulation->GetPlayerShip():nullptr)Context.AlliedFaction=Pilot->GetIFF();
  // The flagship chooses the one-time initial supply location; other system
  // depots receive stock only through industry and freight.

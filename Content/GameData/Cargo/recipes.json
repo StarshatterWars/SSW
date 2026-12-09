@@ -10777,5 +10777,1365 @@
         "bWholeUnits": false
       }
     ]
+  },
+  {
+    "Name": "Make_ship_part_actuator",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_actuator",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Linear Actuator",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_actuator",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_bearing",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_bearing",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Hub Bearing",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_bearing",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_bus",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_bus",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Data Bus Coupler",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_bus",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_cable",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_cable",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Shielded Harness",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_cable",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_capacitor",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_capacitor",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Capacitor Bank",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_capacitor",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_chamber",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.3125,
+    "Product": "None",
+    "OutputTonnes": 0.25,
+    "SecondsPerBatch": 60,
+    "CargoItem": "ship_part_chamber",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Plasma Chamber Liner",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.2,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.1125,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_chamber",
+        "Quantity": 1,
+        "UnitTonnes": 0.25,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_coil",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_coil",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Field Coil",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_coil",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_containment",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.3125,
+    "Product": "None",
+    "OutputTonnes": 0.25,
+    "SecondsPerBatch": 60,
+    "CargoItem": "ship_part_containment",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Containment Liner",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.2,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.1125,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_containment",
+        "Quantity": 1,
+        "UnitTonnes": 0.25,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_controller",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_controller",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Control Board",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_controller",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_coolant_manifold",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_coolant_manifold",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Coolant Manifold",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_coolant_manifold",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_emitter",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_emitter",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Emitter Element",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_emitter",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_filter",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_filter",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Signal Filter",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_filter",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_frame",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.3125,
+    "Product": "None",
+    "OutputTonnes": 0.25,
+    "SecondsPerBatch": 60,
+    "CargoItem": "ship_part_frame",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Assembly Frame",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.2,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.1125,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_frame",
+        "Quantity": 1,
+        "UnitTonnes": 0.25,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_frequency_lock",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_frequency_lock",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Frequency Lock Module",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_frequency_lock",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_fuel_cell",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_fuel_cell",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Energy Cell Cartridge",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_fuel_cell",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_heat_core",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.3125,
+    "Product": "None",
+    "OutputTonnes": 0.25,
+    "SecondsPerBatch": 60,
+    "CargoItem": "ship_part_heat_core",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Heat Transfer Core",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.2,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.1125,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_heat_core",
+        "Quantity": 1,
+        "UnitTonnes": 0.25,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_injector",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_injector",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Injector Cartridge",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_injector",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_interlock",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_interlock",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Safety Interlock",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_interlock",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_memory",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_memory",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Memory Module",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_memory",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_motor",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_motor",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Servo Motor",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_motor",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_optic",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_optic",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Optical Element",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_optic",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_power_module",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_power_module",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Power Conditioning Module",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_power_module",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_processor",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_processor",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Processor Module",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_processor",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_pump",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_pump",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Coolant Pump",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_pump",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_rail",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.3125,
+    "Product": "None",
+    "OutputTonnes": 0.25,
+    "SecondsPerBatch": 60,
+    "CargoItem": "ship_part_rail",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Magnetic Rail Segment",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.2,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.1125,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_rail",
+        "Quantity": 1,
+        "UnitTonnes": 0.25,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_receiver",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_receiver",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Receiver Element",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_receiver",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_seal_kit",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_seal_kit",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Seal Kit",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_seal_kit",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_sensor",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_sensor",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Instrumentation Sensor",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_sensor",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_shield_panel",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.3125,
+    "Product": "None",
+    "OutputTonnes": 0.25,
+    "SecondsPerBatch": 60,
+    "CargoItem": "ship_part_shield_panel",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Radiation Shield Panel",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.2,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.1125,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_shield_panel",
+        "Quantity": 1,
+        "UnitTonnes": 0.25,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_storage",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_storage",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Storage Module",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_storage",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_tank",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.3125,
+    "Product": "None",
+    "OutputTonnes": 0.25,
+    "SecondsPerBatch": 60,
+    "CargoItem": "ship_part_tank",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Pressure Vessel",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.2,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.1125,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_tank",
+        "Quantity": 1,
+        "UnitTonnes": 0.25,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_thermal_tile",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_thermal_tile",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Thermal Protection Tile",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_thermal_tile",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_valve",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.1,
+    "Product": "None",
+    "OutputTonnes": 0.08,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_valve",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Flow Control Valve",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.064,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.036,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_valve",
+        "Quantity": 1,
+        "UnitTonnes": 0.08,
+        "bWholeUnits": true
+      }
+    ]
+  },
+  {
+    "Name": "Make_ship_part_waveguide",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [],
+    "InputTonnes": 0.05,
+    "Product": "None",
+    "OutputTonnes": 0.04,
+    "SecondsPerBatch": 45,
+    "CargoItem": "ship_part_waveguide",
+    "OutputQuantity": 1,
+    "OutputUnit": "units",
+    "OutputDisplayName": "Waveguide Segment",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "structural alloy",
+        "Quantity": 0.032,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "conductive metal",
+        "Quantity": 0.018,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "ship_part_waveguide",
+        "Quantity": 1,
+        "UnitTonnes": 0.04,
+        "bWholeUnits": true
+      }
+    ]
   }
 ]

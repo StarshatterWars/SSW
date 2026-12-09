@@ -611,6 +611,12 @@ struct FComponentDesign
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float ReplaceTime = 0.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    bool bFieldRepairable = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly)
+    bool bFieldUpgradable = true;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 Spares = 0;
 

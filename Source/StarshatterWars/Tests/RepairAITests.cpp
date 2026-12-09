@@ -14,6 +14,9 @@
 #include "CampaignSave.h"
 #include "PlayerSaveGame.h"
 #include "EconomyRuntime.h"
+#include "EconomyAI.h"
+#include "ProductionCatalog.h"
+#include "StarshatterSystemDesignSubsystem.h"
 #include "TrafficAI.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/StrongObjectPtr.h"
@@ -253,6 +256,19 @@ bool FRepairSupplyRouteTest::RunTest(const FString&)
   TestTrue(TEXT("Recovered pickup receipt confirms without paying"),
       TrafficAI::ApplyServiceRepairHaulReply(Saved.Economy,Remote,Remote.PickupReceipt,false,true));
   TestEqual(TEXT("External pickup does not credit the pilot"),Saved.Economy.Wallets.FindRef(Pilot),BeforeRemote);
+  Remote.DeliveryEndpoint=To.Id;
+  auto Alternate=To;
+  Alternate.Id=TEXT("Janus Alternate");
+  Alternate.Station=TEXT("Janus Alternate Station");
+  Alternate.bPhysical=true;
+  auto OutsideSystem=Alternate;
+  OutsideSystem.System=TEXT("Solus");
+  TestFalse(TEXT("Diversion cannot change the receiving depot system"),TrafficAI::DivertRepairHaul(Remote,To,OutsideSystem));
+  const auto ClaimReceipt=Remote.PickupReceipt;
+  TestTrue(TEXT("A confirmed haul can be diverted to an alternate berth"),TrafficAI::DivertRepairHaul(Remote,To,Alternate));
+  TestEqual(TEXT("Diversion keeps the booked journey ID"),Remote.JourneyId,Journey->Id);
+  TestEqual(TEXT("Diversion keeps the original pickup receipt"),Remote.PickupReceipt,ClaimReceipt);
+  TestEqual(TEXT("Diversion does not credit the pilot"),Saved.Economy.Wallets.FindRef(Pilot),BeforeRemote);
   Remote.DeliveryReceipt=FGuid::NewGuid();
   Saved.RepairHaul=Remote;
   TArray<uint8> PendingBytes;
@@ -260,6 +276,8 @@ bool FRepairSupplyRouteTest::RunTest(const FString&)
   TStrongObjectPtr<UPlayerSaveGame> Reconnected(Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromMemory(PendingBytes)));
   if(!TestNotNull(TEXT("Reconnect reloads pending delivery"),Reconnected.Get()))return false;
   auto& Pending=Reconnected->PlayerInfo;
+  TestEqual(TEXT("Reconnect preserves the alternate berth"),Pending.RepairHaul.DeliveryEndpoint,Alternate.Id);
+  TestFalse(TEXT("A pending delivery cannot be diverted"),TrafficAI::DivertRepairHaul(Pending.RepairHaul,Alternate,To));
   TestTrue(TEXT("Recovered service delivery receipt pays"),
       TrafficAI::ApplyServiceRepairHaulReply(Pending.Economy,Pending.RepairHaul,Remote.DeliveryReceipt,true,true));
   TestFalse(TEXT("Duplicate reply cannot settle a delivered assignment again"),
@@ -378,6 +396,90 @@ bool FFleetRepairWorkerCompletionTest::RunTest(const FString&)
  FRepairFixture Deployed;Deployed.Context.Deployed.Add(Deployed.Id);FNativeEconomyInput Blocked;Blocked.State=Deployed.Economy;Blocked.Repair=MakeUnique<FNativeFleetRepairCommand>();
  Blocked.Repair->Fleet=Deployed.Fleet;Blocked.Repair->Context=Deployed.Context;Blocked.Repair->Policy=Deployed.Policy;
  auto Skipped=FNativeEconomyWorker::Calculate(MoveTemp(Blocked));TestFalse(TEXT("Deployed hull not healed"),Skipped.Repair->Fleet.Hulls.FindChecked(Deployed.Id).bRepairing);
+ return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGersonPartsTest,"Starshatter.Campaign.RepairAI.GersonParts",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FGersonPartsTest::RunTest(const FString&)
+{
+ FRepairFixture F;
+ FString Error;
+ if(!TestTrue(TEXT("Load the shipped system bills of materials"),
+   UStarshatterSystemDesignSubsystem::ReadJsonCatalog(FPaths::ProjectContentDir()/TEXT("GameData/Systems/sys.json"),F.Context.SystemDesigns,Error)))return false;
+ auto& Gerson=F.Fleet.Hulls.FindChecked(F.Id);
+ Gerson.Name=TEXT("Gerson");Gerson.Design=TEXT("Asher");
+ F.Context.Designs.Add(Gerson.Design,FRepairHullSpec{1200.,false});
+ Gerson.Condition.HullCondition=1;
+ Gerson.Condition.SystemConditions.Reset();
+ auto& Slot=Gerson.Condition.Components[0];
+ Slot.SystemDesign=TEXT("Plasma Drive");Slot.Component=TEXT("Plasma Core");Slot.SpareCount=1;
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestEqual(TEXT("An onboard assembly starts field repair"),F.Job().State,EFleetRepairState::Running);
+ TestTrue(TEXT("No freight requested when an assembly spare is onboard"),F.Job().Materials.IsEmpty());
+ F.Context.Now+=F.Job().DurationSeconds;
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestEqual(TEXT("Only one onboard assembly used"),Gerson.Condition.Components[0].SpareCount,0);
+ Gerson.Condition.Components[0].ConditionPercent=40;
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestEqual(TEXT("Subsequent damage requests manufactured parts"),F.Job().State,EFleetRepairState::Supplies);
+ const auto Required=F.Job().Materials;
+ if(!TestFalse(TEXT("The plasma core has a bill of materials"),Required.IsEmpty()))return false;
+ const FName Depot=F.Job().Depot;
+ const FGuid Order=F.Job().Id;
+ FGalaxyTrafficEndpoint Factory;Factory.Id=TEXT("Parts Factory");Factory.Station=TEXT("Parts Factory");Factory.System=TEXT("Janus");Factory.Sector=TEXT("Janus/Factory");
+ FGalaxyTrafficEndpoint Transfer;Transfer.Id=TEXT("Transfer");Transfer.Station=TEXT("Janus Transfer Station");Transfer.System=TEXT("Janus");Transfer.Sector=TEXT("Janus/Transfer");
+ FGalaxyTrafficSector A;A.Id=Factory.Sector;A.System=Factory.System;A.Neighbors.Add(Transfer.Sector);
+ FGalaxyTrafficSector B;B.Id=Transfer.Sector;B.System=Transfer.System;B.Neighbors.Add(Factory.Sector);
+ TMap<FName,FGalaxyTrafficSector> Graph{{A.Id,A},{B.Id,B}};
+ TMap<FName,FGalaxyTrafficEndpoint> Endpoints{{Factory.Id,Factory},{Transfer.Id,Transfer}};
+ const FName Input=FEconomyRuntime::Warehouse(TEXT("Janus"),TEXT("Parts Factory"),TEXT("Input"));
+ const FName Output=FEconomyRuntime::Warehouse(TEXT("Janus"),TEXT("Parts Factory"),TEXT("Output"));
+ FEconomyLedger::CreateInventory(F.Economy,Input,FEconomyRuntime::IndustryOwner(),TEXT("Janus"),1000);
+ for(const auto& Material:Required)
+ {
+  const FName RecipeId(*(TEXT("Make_")+Material.Key.ToString()));
+  const auto* Recipe=SSWProductionCatalog::Recipes().Find(RecipeId);
+  if(!TestNotNull(TEXT("Each required part has a manufacturing recipe"),Recipe))return false;
+  FSSWProductionFacility Site;
+  Site.System=TEXT("Janus");Site.Facility=TEXT("Parts Factory");Site.Recipe=RecipeId;Site.CapacityTonnes=1000;
+  for(const auto& Feed:Recipe->Inputs)
+   FEconomyLedger::Deposit(F.Economy,Input,Feed.Item,Feed.Quantity*Material.Value,Feed.UnitTonnes);
+  TMap<FName,FSSWProductionFacility> Sites{{Factory.Id,Site}};
+  for(int32 I=0;I<Material.Value+1;++I)
+   EconomyAI::AdvanceFacilities(F.Economy,Sites,SSWProductionCatalog::Recipes(),Recipe->SecondsPerBatch);
+  TestTrue(TEXT("Factory produced the required parts"),FEconomyLedger::Quantity(F.Economy,Output,Material.Key)>=Material.Value);
+ }
+ F.Economy.Inventories.FindChecked(Output).TradingOwner=TEXT("Factory business");
+ FGalaxyTrafficState Traffic;
+ for(int32 I=0;I<Required.Num()+2;++I)
+ {
+  TrafficAI::Dispatch(Traffic,F.Economy,Graph,Endpoints,A.Id,Required.Num()+2);
+  for(auto& Journey:Traffic.Journeys)
+   for(int32 Phase=0;Phase<8 && !Journey.IsFinished();++Phase)
+    TrafficAI::Advance(Journey,F.Economy,1000,false,true,10,10);
+ }
+ for(const auto& Material:Required)
+  TestEqual(TEXT("Freight unloaded required part at fleet depot"),FEconomyLedger::Quantity(F.Economy,Depot,Material.Key),Material.Value);
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestEqual(TEXT("The original Gerson order starts after delivery"),F.Job().Id,Order);
+ TestTrue(TEXT("Delivered materials paid for the repair"),F.Job().bResourcesConsumed);
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ for(const auto& Material:Required)
+  TestEqual(TEXT("Delivered parts debited once"),FEconomyLedger::Quantity(F.Economy,Depot,Material.Key),0.);
+ auto& Core=Gerson.Condition.Components[0];
+ Core.SystemDesign=TEXT("Fusion Reactor");Core.Component=TEXT("Reactor Core");Core.ConditionPercent=0;
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestEqual(TEXT("Reactor core work requires a yard"),F.Job().State,EFleetRepairState::Shipyard);
+ const FGuid YardOrder=F.Job().Id;
+ Gerson.System=TEXT("Solus");
+ const FName Yard=TEXT("Solus/Test Shipyard/Output");
+ auto* YardStore=FEconomyLedger::CreateInventory(F.Economy,Yard,FEconomyRuntime::IndustryOwner(),TEXT("Solus"),10000);
+ if(!TestNotNull(TEXT("Create the operational shipyard"),YardStore))return false;
+ YardStore->bHullStorage=YardStore->bSupplyOnly=true;
+ F.Context.AuthorizedShipyards.Add(Yard);
+ RepairAI::Advance(F.Fleet,F.Economy,F.Context,F.Policy);
+ TestEqual(TEXT("Yard layover retains the repair order"),F.Job().Id,YardOrder);
+ TestEqual(TEXT("Yard work follows Gerson to the operational shipyard"),F.Job().Shipyard,Yard);
+ TestEqual(TEXT("The destination depot now needs the yard parts"),F.Job().Depot,RepairAI::Depot(F.Fleet,1,TEXT("Solus")));
  return true;
 }
 #endif

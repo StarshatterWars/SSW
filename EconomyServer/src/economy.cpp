@@ -244,12 +244,28 @@ void World::production(double now){
     };
     for(auto& j:state_["jobs"])if(j["status"]=="Queued"||j["status"]=="Blocked")start(j);
     std::set<std::pair<std::string,std::string>> pending;for(const auto& j:state_["jobs"])if(j["status"]=="Queued"||j["status"]=="Blocked")pending.emplace(j["facility"].get<std::string>(),j["recipe"].get<std::string>());
+    std::map<std::string,double> repairShortages;
+    for(const auto& [name,store]:state_["inventories"].items()){
+        if(!name.starts_with("Fleet Repair/")||!store.at("active").get<bool>()||!store.contains("desired"))continue;
+        for(const auto& [item,amount]:store["desired"].items())
+            if(item.starts_with("ship_part_"))repairShortages[item]+=std::max(0.0,amount.get<double>()-quantity(name,item));
+    }
     for(const auto& [key,f]:catalog_.facilities){
         if(f.kind=="Storage")continue;const auto input=warehouse(f,false),output=warehouse(f,true);
         if(!state_["inventories"].at(input).at("active").get<bool>()||
            !state_["inventories"].at(output).at("active").get<bool>())continue;
+        auto recipes=f.recipes;
+        const auto repairNeeded=[&](const std::string& recipeId){
+            const auto& recipe=catalog_.recipes.at(recipeId);
+            return std::any_of(recipe.outputs.begin(),recipe.outputs.end(),[&](const auto& product){
+                const auto shortage=repairShortages.find(product.item);
+                return shortage!=repairShortages.end()&&shortage->second>quantity(output,product.item)+epsilon;
+            });
+        };
+        std::stable_partition(recipes.begin(),recipes.end(),repairNeeded);
         while(lanes[key]<f.lanes){bool started=false;
-            for(const auto& recipe_id:f.recipes){const auto& r=catalog_.recipes.at(recipe_id);if(!contains(f.activities,r.activity))continue;
+            for(const auto& recipe_id:recipes){
+                if(recipe_id.starts_with("Make_ship_part_")&&!repairNeeded(recipe_id))continue;const auto& r=catalog_.recipes.at(recipe_id);if(!contains(f.activities,r.activity))continue;
                 if(pending.contains({key,recipe_id}))continue;
                 if(std::any_of(r.inputs.begin(),r.inputs.end(),[&](const auto& material){
                     return available(input,material.item)+epsilon<material.quantity;

@@ -11,6 +11,33 @@ namespace
 FName Parts(){return DataTableUtils::MakeValidName(TEXT("military spare parts"));}
 FName Alloy(){return DataTableUtils::MakeValidName(TEXT("structural alloy"));}
 FName Kits(){return DataTableUtils::MakeValidName(TEXT("repair kit"));}
+double PlanComponentRepairs(FFleetRepairOrder& Job,const FFleetRepairContext& Context)
+{
+ double WorkSeconds=0;
+ for(auto& Slot:Job.Baseline.Components)
+ {
+  if(!Slot.bHasCondition || Slot.ConditionPercent>=99.9f)continue;
+  const auto* System=Context.SystemDesigns.Find(Slot.SystemDesign);
+  if(!System)continue;
+  const auto* Design=System->Components.FindByPredicate([&Slot](const FComponentDesign& Part){return FName(*Part.Name)==Slot.Component;});
+  if(!Design || Design->Subcomponents.IsEmpty())continue;
+  const bool YardOnly=!Design->bFieldRepairable;
+  const double Missing=FMath::Clamp(1.-double(Slot.ConditionPercent)/100.,0.,1.);
+  WorkSeconds+=YardOnly?Design->ReplaceTime:Design->RepairTime*Missing;
+  Job.bRequiresShipyard|=YardOnly;
+  if(Slot.SpareCount>0 && !YardOnly)
+  {
+   --Slot.SpareCount;
+   continue;
+  }
+  for(const auto& Part:Design->Subcomponents)
+  {
+   FString Item=Part.Id.ToString().Replace(TEXT("-"),TEXT("_"));
+   Job.Materials.FindOrAdd(FName(*(TEXT("ship_part_")+Item)))+=Part.Quantity;
+  }
+ }
+ return WorkSeconds;
+}
 void Restore(FPlayerHangarShip& Hull,double Progress,const FPlayerHangarShip& Baseline)
 {
  Hull.bHasCondition=true;
@@ -185,11 +212,21 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
   if(!Job.bReplacement && NewDamage(Hull->Condition,Job,Fleet.AppliedRepairProgress.FindRef(Job.Id)))
   {Job.State=EFleetRepairState::Cancelled;Job.Reason=TEXT("NEW DAMAGE REQUIRES REASSESSMENT");Hull->bRepairing=false;Result.bChanged=true;continue;}
   Active.Add(Hull->HullId);
+  const FName CurrentSystem(*Hull->System);
+  if(Job.State==EFleetRepairState::Shipyard && !Job.bReplacement && !Job.bResourcesConsumed &&
+     Job.PendingSupplyWorld.IsEmpty() && !CurrentSystem.IsNone() && CurrentSystem!=Job.System &&
+     !Context.Deployed.Contains(Job.HullId))
+  {
+   Job.System=CurrentSystem;
+   Job.Depot=Depot(Fleet,Hull->Faction,CurrentSystem);
+   Job.Shipyard=NAME_None;
+   Result.bChanged=true;
+  }
   const auto* ActiveDepot=Economy.Inventories.Find(Job.Depot);
-  const bool DepotOffline=(!ActiveDepot || !ActiveDepot->bOperational || ActiveDepot->Owner!=FEconomyRuntime::IndustryOwner()) &&
+  const bool DepotOffline=!Job.Materials.IsEmpty() && (!ActiveDepot || !ActiveDepot->bOperational || ActiveDepot->Owner!=FEconomyRuntime::IndustryOwner()) &&
       (!Context.bServiceSupplies || Job.bResourcesConsumed);
   const bool Blocked=Context.Deployed.Contains(Hull->HullId) || FName(*Hull->System)!=Job.System || DepotOffline ||
-      (Job.bReplacement && FindYard(Economy,Context,Job.System).IsNone());
+      ((Job.bReplacement || Job.bRequiresShipyard) && FindYard(Economy,Context,Job.System).IsNone());
   if(Blocked)
   {
    const FString Why=DepotOffline?TEXT("FLEET SUPPLY DEPOT OFFLINE"):Context.Deployed.Contains(Hull->HullId)?TEXT("DEPLOYED / REPAIRS SUSPENDED"):FName(*Hull->System)!=Job.System?TEXT("RETURN TO THE REPAIR DEPOT SYSTEM"):TEXT("RETURN TO AN OPERATIONAL ALLIED SHIPYARD");
@@ -225,8 +262,24 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
   const double Scale=FMath::Pow(FMath::Max(1.,Spec->Mass),1./3.);
   const double Fraction=Job.bReplacement?1.:FMath::Max(.01,Damage(Job.Baseline));
   Job.DurationSeconds=FMath::Clamp(Scale*Fraction*(Job.bReplacement?Policy.RebuildSecondsPerMassRoot:Policy.RepairSecondsPerMassRoot),Job.bReplacement?600.:60.,604800.);
+  const bool bStructuralWork=Job.bReplacement || Job.Baseline.HullCondition<.999f || !Job.Baseline.Components.ContainsByPredicate(
+      [&Context](const FHangarComponent& Part)
+      {
+       const auto* System=Context.SystemDesigns.Find(Part.SystemDesign);
+       return Part.bHasCondition && Part.ConditionPercent<99.9f && System && System->Components.ContainsByPredicate(
+          [&Part](const FComponentDesign& Design){return FName(*Design.Name)==Part.Component && !Design.Subcomponents.IsEmpty();});
+      });
+  if(!Job.bReplacement)
+  {
+   const double ComponentSeconds=PlanComponentRepairs(Job,Context);
+   if(ComponentSeconds>0)
+    Job.DurationSeconds=FMath::Clamp(ComponentSeconds+(bStructuralWork?Job.DurationSeconds:0.),60.,604800.);
+  }
+  if(bStructuralWork)
+  {
   Job.Materials.Add(Parts(),FMath::CeilToDouble(Job.bReplacement?FMath::Max(Scale*Policy.PartsPerMassRoot,Spec->Mass*.1):Scale*Fraction*Policy.PartsPerMassRoot));
   Job.Materials.Add(Alloy(),FMath::CeilToDouble(Job.bReplacement?FMath::Max(Scale*Policy.AlloyPerMassRoot,Spec->Mass*.75):Scale*Fraction*Policy.AlloyPerMassRoot));Job.Materials.Add(Kits(),1);
+  }
   Orders.Add(Job.Id);Economy.FleetRepairOrders.Add(Job.Id,MoveTemp(Job));Active.Add(Id);Result.bChanged=true;
  }
  // Priority changes dispatch order without interrupting work already in progress.
@@ -243,7 +296,7 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
   if(Job.State!=EFleetRepairState::Running)
   {
    if(Context.Deployed.Contains(Hull->HullId) || FName(*Hull->System)!=Job.System)continue;
-   if(Job.bReplacement)
+   if(Job.bReplacement || Job.bRequiresShipyard)
    {
     const FName Yard=FindYard(Economy,Context,Job.System);
     if(Yard.IsNone())
@@ -252,9 +305,9 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
    }
    if(Running>=Policy.Teams){if(Job.State!=EFleetRepairState::Queued){Job.State=EFleetRepairState::Queued;Job.Reason=TEXT("WAITING FOR A FLEET REPAIR TEAM");Result.bChanged=true;}continue;}
    auto* DepotStore=Economy.Inventories.Find(Job.Depot);
-   if(!DepotStore || !DepotStore->bOperational || DepotStore->Owner!=FEconomyRuntime::IndustryOwner())
+   if(!Job.Materials.IsEmpty() && (!DepotStore || !DepotStore->bOperational || DepotStore->Owner!=FEconomyRuntime::IndustryOwner()))
    {if(Job.State!=EFleetRepairState::Supplies || Job.Reason!=TEXT("FLEET SUPPLY DEPOT OFFLINE")){Job.State=EFleetRepairState::Supplies;Job.Reason=TEXT("FLEET SUPPLY DEPOT OFFLINE");Result.bChanged=true;}continue;}
-   if(!Job.bResourcesConsumed)
+   if(!Job.bResourcesConsumed && !Job.Materials.IsEmpty())
    {
     if(Context.bServiceSupplies && !Job.PendingSupplyWorld.IsEmpty())
     {
@@ -297,6 +350,22 @@ FFleetRepairStep RepairAI::Advance(FCampaignFleetState& Fleet,FEconomyState& Eco
   const double Remaining=Job.DurationSeconds-Job.WorkedSeconds;
   const double Due=Context.Now+FMath::Min(Remaining,FMath::Max(1.,Job.DurationSeconds*.25));
   if(Result.NextAt==0 || Due<Result.NextAt)Result.NextAt=Due;
+ }
+ if(!Context.bServiceSupplies)
+ {
+  const auto Targets=SupplyTargets(Economy,Fleet,Context);
+  for(const FName System:Systems)
+   if(auto* Store=Economy.Inventories.Find(Depot(Fleet,Context.AlliedFaction,System)))
+   {
+    const auto* Requested=Targets.Find(System);
+    for(auto Stock=Store->DesiredStock.CreateIterator();Stock;++Stock)
+    {
+     if(!Stock.Key().ToString().StartsWith(TEXT("ship_part_")))continue;
+     const double Needed=Requested?Requested->FindRef(Stock.Key()):0.;
+     if(Needed==0.){Stock.RemoveCurrent();Result.bChanged=true;}
+     else if(Stock.Value()!=Needed){Stock.Value()=Needed;Result.bChanged=true;}
+    }
+   }
  }
  if(Result.bChanged)Fleet.bDirty=true;
  return Result;

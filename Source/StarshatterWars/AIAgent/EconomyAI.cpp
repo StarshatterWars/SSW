@@ -258,16 +258,26 @@ void EconomyAI::AdvanceProduction(FEconomyState& State,const TMap<FName,FSSWProd
         {
             const int32 ActiveCount=State.Jobs.FilterByPredicate([Facility](const auto& J){return J.Facility==Facility && J.State==EIndustryJobState::Running;}).Num();
             if(ActiveCount>=Site.ProductionLanes)break;
-            FName Best;int32 Oldest=MAX_int32;double BestScore=MAX_dbl;TArray<FCommodityAmount> BestMaterials,BestProducts;
+            FName Best;bool bBestRepair=false;int32 Oldest=MAX_int32;double BestScore=MAX_dbl;TArray<FCommodityAmount> BestMaterials,BestProducts;
             for(FName Id:Choices)
             {
                 const auto* Batch=Recipes.Find(Id);if(!Batch || !Site.SupportsRecipe(Id) || !Site.IndustryPolicy().Allows(Batch->Activity) || (!Batch->ShipDesign.IsNone() && Site.FacilityType!=ESSWProductionFacilityType::Shipyard))continue;
                 if(State.Jobs.ContainsByPredicate([&](const auto& J){return J.Facility==Facility && J.Recipe==Id && J.State!=EIndustryJobState::Completed && J.State!=EIndustryJobState::Cancelled;}))continue;
                 TArray<FCommodityAmount> Materials,Products;if(!ManufacturingAI::BuildBatch(State,Input,*Batch,Materials,Products))continue;
                 double Score=MAX_dbl,Mass=0;for(const auto& Product:Products){Score=FMath::Min(Score,FEconomyLedger::Available(State,Output,Product.Item)/Product.Quantity);Mass+=Product.Quantity*Product.UnitTonnes;}
-                if(Score>=20 || FEconomyLedger::Used(*Out)+Mass>Out->CapacityTonnes+UE_SMALL_NUMBER)continue;
+                const bool bRepairRecipe=Id.ToString().StartsWith(TEXT("Make_ship_part_"));
+                const bool bRepairNeeded=bRepairRecipe && Products.ContainsByPredicate([&](const FCommodityAmount& Product)
+                {
+                    double Shortage=0;
+                    for(const auto& Stores:State.Inventories)
+                        if(Stores.Value.bOperational && Stores.Key.ToString().StartsWith(TEXT("Fleet Repair/")))
+                            Shortage+=FMath::Max(0.,Stores.Value.DesiredStock.FindRef(Product.Item)-FEconomyLedger::Quantity(State,Stores.Key,Product.Item));
+                    return Shortage>FEconomyLedger::Available(State,Output,Product.Item)+UE_SMALL_NUMBER;
+                });
+                if((bRepairRecipe && !bRepairNeeded) || Score>=20 || FEconomyLedger::Used(*Out)+Mass>Out->CapacityTonnes+UE_SMALL_NUMBER)continue;
                 int32 LastUse=INDEX_NONE;for(int32 I=0;I<State.Jobs.Num();++I)if(State.Jobs[I].Facility==Facility && State.Jobs[I].Recipe==Id)LastUse=I;
-                if(LastUse<Oldest || (LastUse==Oldest && Score<BestScore)){Best=Id;Oldest=LastUse;BestScore=Score;BestMaterials=MoveTemp(Materials);BestProducts=MoveTemp(Products);}
+                if((bRepairNeeded && !bBestRepair) || (bRepairNeeded==bBestRepair && (LastUse<Oldest || (LastUse==Oldest && Score<BestScore))))
+                {Best=Id;bBestRepair=bRepairNeeded;Oldest=LastUse;BestScore=Score;BestMaterials=MoveTemp(Materials);BestProducts=MoveTemp(Products);}
             }
             if(Best.IsNone())break;
             FGuid License;for(const auto& BP:State.Blueprints)if(BP.Value.Owner==FEconomyRuntime::IndustryOwner() && BP.Value.Facility==Facility && BP.Value.Recipe==Best && BP.Value.bOriginal){License=BP.Key;break;}

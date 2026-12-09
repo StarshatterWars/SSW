@@ -47,6 +47,8 @@
       "Components": [
         {
           "Name": "Reactor Core",
+          "bFieldRepairable": false,
+          "bFieldUpgradable": false,
           "Abbrev": "Reac Core",
           "RepairTime": 120.0,
           "ReplaceTime": 24000.0,
@@ -518,6 +520,8 @@
         },
         {
           "Name": "Quantum Wave Containment Generator",
+          "bFieldRepairable": false,
+          "bFieldUpgradable": false,
           "Abbrev": "Containment",
           "RepairTime": 60.0,
           "ReplaceTime": 1200.0,

@@ -182,3 +182,9 @@ Use the quantum-equipped Zodiac Crew Shuttle as NPC transport between carrier/st
 EVE reference: https://support.eveonline.com/hc/en-us/articles/203280701-Ship-SKINs and https://developers.eveonline.com/docs/guides/skinr/ . EVE uses character-owned compatible-hull skin licenses and material/pattern definitions. SSW already supports native per-hull material-slot replacement through authored UE material instances and JSON ship skins.
 
 Next pass: a JSON-only skin catalog (stable ID, readable name, compatible hulls, material-instance slot mappings and preview); pilot-owned unlock IDs; selected skin ID per owned hull; a Hangar Appearance selector with preview/apply/reset; persistence and later server validation of ownership/hull compatibility. NPC and authored mission skins continue using their existing skin names. Cosmetics never alter ship stats, fitted hardware or simulation damage. Preserve original materials for reset and do not modify shared master assets at runtime. Marketplace licensing can follow after the selection and save flow is verified.
+
+## Next sprint — repair manual and crafting reference
+
+- Add a Repair Manual and Crafting tab to Tactical Reference. Show system assemblies, required parts and quantities, field repair and upgrade eligibility, typical work times, factory recipes, and per-unit cargo values.
+- Add direct entry points from Ship Repair and Fleet Repair. Open the manual on the selected component or shortage and carry through the ship or fleet context after closing it.
+- Read the system, recipe, and cargo catalogs for reference values. Show onboard and depot stock and freight status when opened from a repair screen. Verify the flow with Gerson's spare-first repair and shipyard layover.
