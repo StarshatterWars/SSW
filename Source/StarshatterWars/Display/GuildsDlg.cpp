@@ -25,6 +25,23 @@ struct FGuildRow
     FString Name,Kind,Empire,Status;
 };
 using FRow=TSharedPtr<FGuildRow>;
+const TCHAR* GetCareerTrack(EGuildCareer Career)
+{
+    switch (Career)
+    {
+    case EGuildCareer::Pilot:
+    case EGuildCareer::Security:
+        return TEXT("COMBAT");
+    case EGuildCareer::Industrialist:
+    case EGuildCareer::Trader:
+    case EGuildCareer::Hauler:
+        return TEXT("TRADE");
+    case EGuildCareer::Miner:
+    case EGuildCareer::Explorer:
+        return TEXT("EXPLORATION");
+    }
+    return TEXT("UNKNOWN");
+}
 FString Roles(int32 Mask)
 {
     TArray<FString> Names;
@@ -60,7 +77,7 @@ public:
             Tabs->AddSlot().AutoWidth().Padding(0,0,6,0)[Button(Icons[Index],Tips[Index],[this,Index](){Page=Index;Selected.Reset();SelectedMember=NAME_None;Refresh(0,0);})];
         auto Header=SNew(SHeaderRow)
             +SHeaderRow::Column(TEXT("Name")).DefaultLabel(INVTEXT("NAME")).FillWidth(2.4)
-            +SHeaderRow::Column(TEXT("Kind")).DefaultLabel(INVTEXT("TYPE")).FillWidth(1)
+            +SHeaderRow::Column(TEXT("Kind")).DefaultLabel(INVTEXT("TRACK / TYPE")).FillWidth(1.35)
             +SHeaderRow::Column(TEXT("Empire")).DefaultLabel(INVTEXT("FACTION")).FillWidth(1)
             +SHeaderRow::Column(TEXT("Status")).DefaultLabel(INVTEXT("STATUS")).FillWidth(1.5);
         SAssignNew(List,SListView<FRow>).ListItemsSource(&Rows).HeaderRow(Header).SelectionMode(ESelectionMode::Single)
@@ -151,10 +168,10 @@ private:
         if(Page==0)
             for(const auto& Pair:Service->GetCatalog())if(!Context.Empire.IsNone() && Pair.Value.Empire==Context.Empire && Pair.Value.Kind==EGuildKind::Career)
             {
-                auto Row=MakeShared<FGuildRow>();Row->Definition=Pair.Key;Row->Name=Pair.Value.DisplayName;Row->Kind=TEXT("CAREER");Row->Empire=Pair.Value.Empire.ToString();
+                auto Row=MakeShared<FGuildRow>();Row->Definition=Pair.Key;Row->Name=Pair.Value.DisplayName;Row->Kind=GetCareerTrack(Pair.Value.Career);Row->Empire=Pair.Value.Empire.ToString();
                 FText Reason;Row->Status=GuildAI::Eligible(Pair.Value,Context,Reason)?TEXT("AVAILABLE"):Reason.ToString();
                 for(const auto& Org:State.Organizations)if(!Org.Value.bDisbanded && Org.Value.Definition==Pair.Key && Org.Value.Members.Contains(Context.Pilot))Row->Status=TEXT("ENROLLED");
-                if(Search.IsEmpty() || (Row->Name+Row->Empire+Pair.Value.Description).Contains(Search,ESearchCase::IgnoreCase))Rows.Add(Row);
+                if(Search.IsEmpty() || (Row->Name+TEXT(" ")+Row->Kind+TEXT(" ")+Row->Empire+TEXT(" ")+Pair.Value.Description).Contains(Search,ESearchCase::IgnoreCase))Rows.Add(Row);
             }
         if(Page==1)for(const auto& Pair:State.Organizations)if(!Context.Empire.IsNone() && Pair.Value.Empire==Context.Empire && !Pair.Value.bDisbanded && Pair.Value.Kind==EGuildKind::PlayerOrganization)
         {
@@ -175,7 +192,13 @@ private:
             for(const auto& Pair:State.Applications)if(Pair.Value.State==EGuildRequestState::Pending && Pair.Value.ExpiresUtc>Now)AddRequest(Pair.Key,Pair.Value.Organization,Pair.Value.Pilot,false);
             for(const auto& Pair:State.Invitations)if(Pair.Value.State==EGuildRequestState::Pending && Pair.Value.ExpiresUtc>Now)AddRequest(Pair.Key,Pair.Value.Organization,Pair.Value.Pilot,true);
         }
-        Rows.Sort([](const auto& A,const auto& B){return A->Name<B->Name;});Selected.Reset();
+        Rows.Sort([this](const auto& A, const auto& B)
+        {
+            if (Page == 0 && A->Kind != B->Kind)
+                return A->Kind < B->Kind;
+            return A->Name < B->Name;
+        });
+        Selected.Reset();
         List->RequestListRefresh();List->ClearSelection();
         if(Previous)for(const auto& Row:Rows)if(Row->Id==Previous->Id && Row->Definition==Previous->Definition && Row->bInvitation==Previous->bInvitation){Selected=Row;List->SetSelection(Row,ESelectInfo::Direct);break;}
         if(Actions)Actions->SetActiveWidgetIndex(Page);RefreshMembers();bRefreshing=false;return EActiveTimerReturnType::Continue;
