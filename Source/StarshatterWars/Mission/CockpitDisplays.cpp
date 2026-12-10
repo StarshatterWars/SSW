@@ -1,4 +1,5 @@
 #include "CockpitDisplays.h"
+#include "FalconShipActor.h"
 #include "CockpitMiniControls.h"
 #include "GearIndicator.h"
 #include "GameFramework/PlayerController.h"
@@ -273,7 +274,8 @@ void FCockpitDisplays::Update(AFighterActor* Fighter,TSharedRef<SFighterHUDDetai
             W->SetSlateWidget(SNew(SCockpitInstrument,HUD,I,TWeakObjectPtr<AFighterActor>(Fighter),W));W->RegisterComponent();Panels.Add(W);
         }
     }
-    if (!ControlSurface.IsValid())
+    // Falcon uses the popup panel for these shortcuts.
+    if (!ControlSurface.IsValid() && !Fighter->IsA<AFalconShipActor>())
     {
         FCockpitPanelSurface Face;
         if (!Layout.IsEmpty())
@@ -351,11 +353,12 @@ bool FCockpitDisplaysTest::RunTest(const FString&)
     HUD->bHasPlayer=true;HUD->PlayerName=TEXT("Delta 1");HUD->PlayerClass=TEXT("Falcon");HUD->HomeCarrierReadout=TEXT("HOME Archon");
     HUD->StatusRows={{TEXT("THRUST"),50},{TEXT("FUEL"),100},{TEXT("HULL"),100},{TEXT("GUNS"),99}};
     HUD->Primary=TEXT("GUNS: DELTA");HUD->Secondary=TEXT("SRM 4");HUD->FlightSpeed=500;HUD->HeadingDegrees=90;HUD->NavReadouts.Add(TEXT("AUTO NAV 1"));
-    HUD->Contacts.Add({.1,.1,3000,FLinearColor(.25,.65,1)});HUD->SensorRange=75000;
+    HUD->Contacts.Add({.1,.1,3000,FLinearColor(.25f,.65f,1)});HUD->SensorRange=75000;
     FCockpitDisplays Displays;Fighter->SetCockpitViewActive(true);Displays.Update(Fighter,HUD,true);
     AActor* Child=Fighter->CockpitComponent->GetChildActor();
     TArray<UWidgetComponent*> Panels;Child->GetComponents(Panels);
-    TestEqual(TEXT("Four physical MFDs, combiner and cockpit controls"),Panels.Num(),6);
+    TestEqual(TEXT("Falcon retains the four physical MFDs and combiner"),Panels.Num(),5);
+    TestFalse(TEXT("Falcon has no duplicate shortcut click surface"),Displays.HandleControlClick());
     for(int32 I=0;I<Panels.Num();++I){
         TestEqual(TEXT("Attached to actual cockpit mesh"),Panels[I]->GetAttachParent(),static_cast<USceneComponent*>(Child->FindComponentByClass<UStaticMeshComponent>()));
         TestEqual(TEXT("Display collision disabled"),Panels[I]->GetCollisionEnabled(),ECollisionEnabled::NoCollision);
