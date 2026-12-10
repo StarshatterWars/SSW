@@ -1,0 +1,983 @@
+{
+  "assignments": {
+    "D14-P-F1-01": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 1
+    },
+    "D14-P-F1-02": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 2
+    },
+    "D14-P-F1-03": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 3
+    },
+    "D14-P-F1-04": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 4
+    },
+    "D14-P-F1-05": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 5
+    },
+    "D14-P-F1-06": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 6
+    },
+    "D14-P-F1-07": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 7
+    },
+    "D14-P-F1-08": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 8
+    },
+    "D14-P-F1-09": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 9
+    },
+    "D14-P-F1-10": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 10
+    },
+    "D14-P-F1-11": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 11
+    },
+    "D14-P-F1-12": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 12
+    },
+    "D14-P-F1-13": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 13
+    },
+    "D14-P-F1-14": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 14
+    },
+    "D14-P-F1-15": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 15
+    },
+    "D14-P-F1-16": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 16
+    },
+    "D14-S-F1-01": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 17
+    },
+    "D14-S-F1-02": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 18
+    },
+    "D14-S-F1-03": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 19
+    },
+    "D14-S-F1-04": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 20
+    },
+    "D14-S-F1-05": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 21
+    },
+    "D14-S-F1-06": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 22
+    },
+    "D14-S-F1-07": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 23
+    },
+    "D14-S-F1-08": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 24
+    },
+    "D14-S-F1-09": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 25
+    },
+    "D14-S-F1-10": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 26
+    },
+    "D14-S-F1-11": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 27
+    },
+    "D14-S-F1-12": {
+      "squadron": "Stallions",
+      "design": "Falcon",
+      "slot": 28
+    },
+    "D14-S-F1-13": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 1
+    },
+    "D14-S-F1-14": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 2
+    },
+    "D14-S-F1-15": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 3
+    },
+    "D14-S-F1-16": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 4
+    },
+    "D14-P-F2-01": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 5
+    },
+    "D14-P-F2-02": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 6
+    },
+    "D14-P-F2-03": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 7
+    },
+    "D14-P-F2-04": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 8
+    },
+    "D14-P-F2-05": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 9
+    },
+    "D14-P-F2-06": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 10
+    },
+    "D14-P-F2-07": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 11
+    },
+    "D14-P-F2-08": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 12
+    },
+    "D14-P-F2-09": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 13
+    },
+    "D14-P-F2-10": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 14
+    },
+    "D14-P-F2-11": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 15
+    },
+    "D14-P-F2-12": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 16
+    },
+    "D14-P-F2-13": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 17
+    },
+    "D14-P-F2-14": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 18
+    },
+    "D14-P-F2-15": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 19
+    },
+    "D14-P-F2-16": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 20
+    },
+    "D14-S-F2-01": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 21
+    },
+    "D14-S-F2-02": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 22
+    },
+    "D14-S-F2-03": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 23
+    },
+    "D14-S-F2-04": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 24
+    },
+    "D14-S-F2-05": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 25
+    },
+    "D14-S-F2-06": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 26
+    },
+    "D14-S-F2-07": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 27
+    },
+    "D14-S-F2-08": {
+      "squadron": "Avengers",
+      "design": "Stormhawk",
+      "slot": 28
+    },
+    "D14-S-F2-09": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 1
+    },
+    "D14-S-F2-10": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 2
+    },
+    "D14-S-F2-11": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 3
+    },
+    "D14-S-F2-12": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 4
+    },
+    "D14-S-F2-13": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 5
+    },
+    "D14-S-F2-14": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 6
+    },
+    "D14-S-F2-15": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 7
+    },
+    "D14-S-F2-16": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 8
+    },
+    "D14-P-Z1-01": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 1
+    },
+    "D14-P-Z1-02": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 2
+    },
+    "D14-P-Z1-03": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 3
+    },
+    "D14-P-Z1-04": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 4
+    },
+    "D14-P-Z1-05": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 5
+    },
+    "D14-S-Z1-01": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 6
+    },
+    "D14-S-Z1-02": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 7
+    },
+    "D14-S-Z1-03": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 8
+    },
+    "D14-S-Z1-04": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 9
+    },
+    "D14-S-Z1-05": {
+      "squadron": "Starlifters",
+      "design": "Zodiac",
+      "slot": 10
+    }
+  },
+  "banks": [
+    {
+      "side": "Port",
+      "stalls_per_tier": [
+        [
+          -602.0,
+          -189.0,
+          -562.0,
+          -151.0
+        ],
+        [
+          -558.0,
+          -189.0,
+          -518.0,
+          -151.0
+        ],
+        [
+          -514.0,
+          -189.0,
+          -474.0,
+          -151.0
+        ],
+        [
+          -470.0,
+          -189.0,
+          -430.0,
+          -151.0
+        ],
+        [
+          -426.0,
+          -189.0,
+          -386.0,
+          -151.0
+        ],
+        [
+          -382.0,
+          -189.0,
+          -342.0,
+          -151.0
+        ],
+        [
+          -602.0,
+          -261.0,
+          -562.0,
+          -223.0
+        ],
+        [
+          -558.0,
+          -261.0,
+          -518.0,
+          -223.0
+        ],
+        [
+          -514.0,
+          -261.0,
+          -474.0,
+          -223.0
+        ],
+        [
+          -470.0,
+          -261.0,
+          -430.0,
+          -223.0
+        ],
+        [
+          -426.0,
+          -261.0,
+          -386.0,
+          -223.0
+        ],
+        [
+          -382.0,
+          -261.0,
+          -342.0,
+          -223.0
+        ],
+        [
+          -602.0,
+          -333.0,
+          -562.0,
+          -295.0
+        ],
+        [
+          -558.0,
+          -333.0,
+          -518.0,
+          -295.0
+        ],
+        [
+          -514.0,
+          -333.0,
+          -474.0,
+          -295.0
+        ],
+        [
+          -470.0,
+          -333.0,
+          -430.0,
+          -295.0
+        ]
+      ],
+      "taxi_aisles": [
+        [
+          -610.0,
+          -223.0,
+          -342.0,
+          -189.0
+        ],
+        [
+          -610.0,
+          -295.0,
+          -342.0,
+          -261.0
+        ],
+        [
+          -342.0,
+          -295.0,
+          -290.0,
+          -189.0
+        ]
+      ],
+      "fighter_lift_footprint": [
+        -330.0,
+        -223.0,
+        -290.0,
+        -189.0
+      ],
+      "upper_stalls": [
+        [
+          -589.0,
+          -189.0,
+          -549.0,
+          -151.0
+        ],
+        [
+          -558.0,
+          -189.0,
+          -518.0,
+          -151.0
+        ],
+        [
+          -514.0,
+          -189.0,
+          -474.0,
+          -151.0
+        ],
+        [
+          -470.0,
+          -189.0,
+          -430.0,
+          -151.0
+        ],
+        [
+          -426,
+          -333,
+          -386,
+          -295
+        ],
+        [
+          -382.0,
+          -189.0,
+          -342.0,
+          -151.0
+        ],
+        [
+          -589.0,
+          -261.0,
+          -549.0,
+          -223.0
+        ],
+        [
+          -558.0,
+          -261.0,
+          -518.0,
+          -223.0
+        ],
+        [
+          -514.0,
+          -261.0,
+          -474.0,
+          -223.0
+        ],
+        [
+          -470.0,
+          -261.0,
+          -430.0,
+          -223.0
+        ],
+        [
+          -382,
+          -333,
+          -342,
+          -295
+        ],
+        [
+          -382.0,
+          -261.0,
+          -342.0,
+          -223.0
+        ],
+        [
+          -589.0,
+          -333.0,
+          -549.0,
+          -295.0
+        ],
+        [
+          -558.0,
+          -333.0,
+          -518.0,
+          -295.0
+        ],
+        [
+          -514.0,
+          -333.0,
+          -474.0,
+          -295.0
+        ],
+        [
+          -470.0,
+          -333.0,
+          -430.0,
+          -295.0
+        ]
+      ],
+      "upper_taxi_aisles": [
+        [
+          -595,
+          -223,
+          -428,
+          -189
+        ],
+        [
+          -595,
+          -295,
+          -428,
+          -261
+        ],
+        [
+          -378,
+          -223,
+          -330,
+          -189
+        ],
+        [
+          -378,
+          -295,
+          -317,
+          -261
+        ],
+        [
+          -595,
+          -366,
+          -342,
+          -333
+        ]
+      ]
+    },
+    {
+      "side": "Starboard",
+      "stalls_per_tier": [
+        [
+          -602.0,
+          151.0,
+          -562.0,
+          189.0
+        ],
+        [
+          -558.0,
+          151.0,
+          -518.0,
+          189.0
+        ],
+        [
+          -514.0,
+          151.0,
+          -474.0,
+          189.0
+        ],
+        [
+          -470.0,
+          151.0,
+          -430.0,
+          189.0
+        ],
+        [
+          -426.0,
+          151.0,
+          -386.0,
+          189.0
+        ],
+        [
+          -382.0,
+          151.0,
+          -342.0,
+          189.0
+        ],
+        [
+          -602.0,
+          223.0,
+          -562.0,
+          261.0
+        ],
+        [
+          -558.0,
+          223.0,
+          -518.0,
+          261.0
+        ],
+        [
+          -514.0,
+          223.0,
+          -474.0,
+          261.0
+        ],
+        [
+          -470.0,
+          223.0,
+          -430.0,
+          261.0
+        ],
+        [
+          -426.0,
+          223.0,
+          -386.0,
+          261.0
+        ],
+        [
+          -382.0,
+          223.0,
+          -342.0,
+          261.0
+        ],
+        [
+          -602.0,
+          295.0,
+          -562.0,
+          333.0
+        ],
+        [
+          -558.0,
+          295.0,
+          -518.0,
+          333.0
+        ],
+        [
+          -514.0,
+          295.0,
+          -474.0,
+          333.0
+        ],
+        [
+          -470.0,
+          295.0,
+          -430.0,
+          333.0
+        ]
+      ],
+      "taxi_aisles": [
+        [
+          -610.0,
+          189.0,
+          -342.0,
+          223.0
+        ],
+        [
+          -610.0,
+          261.0,
+          -342.0,
+          295.0
+        ],
+        [
+          -342.0,
+          189.0,
+          -290.0,
+          295.0
+        ]
+      ],
+      "fighter_lift_footprint": [
+        -330.0,
+        189.0,
+        -290.0,
+        223.0
+      ],
+      "upper_stalls": [
+        [
+          -589.0,
+          151.0,
+          -549.0,
+          189.0
+        ],
+        [
+          -558.0,
+          151.0,
+          -518.0,
+          189.0
+        ],
+        [
+          -514.0,
+          151.0,
+          -474.0,
+          189.0
+        ],
+        [
+          -470.0,
+          151.0,
+          -430.0,
+          189.0
+        ],
+        [
+          -426,
+          295,
+          -386,
+          333
+        ],
+        [
+          -382.0,
+          151.0,
+          -342.0,
+          189.0
+        ],
+        [
+          -589.0,
+          223.0,
+          -549.0,
+          261.0
+        ],
+        [
+          -558.0,
+          223.0,
+          -518.0,
+          261.0
+        ],
+        [
+          -514.0,
+          223.0,
+          -474.0,
+          261.0
+        ],
+        [
+          -470.0,
+          223.0,
+          -430.0,
+          261.0
+        ],
+        [
+          -382,
+          295,
+          -342,
+          333
+        ],
+        [
+          -382.0,
+          223.0,
+          -342.0,
+          261.0
+        ],
+        [
+          -589.0,
+          295.0,
+          -549.0,
+          333.0
+        ],
+        [
+          -558.0,
+          295.0,
+          -518.0,
+          333.0
+        ],
+        [
+          -514.0,
+          295.0,
+          -474.0,
+          333.0
+        ],
+        [
+          -470.0,
+          295.0,
+          -430.0,
+          333.0
+        ]
+      ],
+      "upper_taxi_aisles": [
+        [
+          -595,
+          189,
+          -428,
+          223
+        ],
+        [
+          -595,
+          261,
+          -428,
+          295
+        ],
+        [
+          -378,
+          189,
+          -330,
+          223
+        ],
+        [
+          -378,
+          261,
+          -317,
+          295
+        ],
+        [
+          -595,
+          333,
+          -342,
+          366
+        ]
+      ]
+    }
+  ],
+  "zodiac_banks": [
+    {
+      "side": "Port",
+      "berths": [
+        [
+          140.0,
+          -146.0,
+          230.0,
+          -86.0
+        ],
+        [
+          230.0,
+          -146.0,
+          320.0,
+          -86.0
+        ],
+        [
+          320.0,
+          -146.0,
+          410.0,
+          -86.0
+        ],
+        [
+          410.0,
+          -146.0,
+          500.0,
+          -86.0
+        ],
+        [
+          500.0,
+          -146.0,
+          590.0,
+          -86.0
+        ]
+      ],
+      "lift_footprint_m": [
+        90,
+        60
+      ],
+      "deck_14_lift_candidate": [
+        590.0,
+        -146.0,
+        680.0,
+        -86.0
+      ]
+    },
+    {
+      "side": "Starboard",
+      "berths": [
+        [
+          140.0,
+          86.0,
+          230.0,
+          146.0
+        ],
+        [
+          230.0,
+          86.0,
+          320.0,
+          146.0
+        ],
+        [
+          320.0,
+          86.0,
+          410.0,
+          146.0
+        ],
+        [
+          410.0,
+          86.0,
+          500.0,
+          146.0
+        ],
+        [
+          500.0,
+          86.0,
+          590.0,
+          146.0
+        ]
+      ],
+      "lift_footprint_m": [
+        90,
+        60
+      ],
+      "deck_14_lift_candidate": [
+        590.0,
+        86.0,
+        680.0,
+        146.0
+      ]
+    }
+  ],
+  "tiers": 2
+}
