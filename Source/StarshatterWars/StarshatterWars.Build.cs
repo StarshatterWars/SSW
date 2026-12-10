@@ -38,6 +38,7 @@ public class StarshatterWars : ModuleRules
             "Niagara",
             "NiagaraCore",
             "GameplayTags",
+            "PoseSearch",
             "RenderCore",
             "ImageCore",
             "PhysicsCore",
