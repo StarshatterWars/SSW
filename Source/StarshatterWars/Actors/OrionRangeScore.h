@@ -6,6 +6,8 @@
 #include "OrionRangeScore.generated.h"
 
 class AOrionRangeTarget;
+class UTextRenderComponent;
+class UStarshatterPlayerSubsystem;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOrionRangeScoreChanged, int32, Shots, int32, Hits, int32, Score);
 
@@ -13,6 +15,15 @@ UCLASS(Blueprintable)
 class STARSHATTERWARS_API AOrionRangeScore : public AActor
 {
     GENERATED_BODY()
+
+public:
+    AOrionRangeScore();
+    bool IsComplete() const { return Shots >= ShotsPerRound; }
+    bool AcceptsAim(FVector Direction) const;
+    static AOrionRangeScore* FindFiringLane(const APawn& Pilot);
+
+protected:
+    virtual void BeginPlay() override;
 
 public:
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Orion|Range")
@@ -42,9 +53,16 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Range")
     bool RedeemRound();
+    bool RedeemRoundFor(UStarshatterPlayerSubsystem& Players);
 
 private:
     static constexpr int32 ShotsPerRound = 10;
     static constexpr int32 PointsPerCredit = 10;
+    void PublishScore();
+
+    UPROPERTY(VisibleAnywhere, Category = "Orion|Range")
+    TObjectPtr<UTextRenderComponent> Scoreboard;
+
     FGuid RoundReceipt;
+    bool bRedeemed = false;
 };
