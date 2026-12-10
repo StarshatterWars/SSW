@@ -141,6 +141,11 @@ FNativeLedgerReply LedgerCommandAI::Execute(FEconomyState& State,const FNativeLe
             FEconomyLedger::CreateInventory(State,C.Destination,Pilot,C.System,C.Capacity) &&
             FEconomyLedger::Transfer(State,Pilot,C.Source,C.Destination,C.Item,C.Quantity);
     }
+    else if (C.Action == ELedgerCommand::ConsumeStaminaAid)
+    {
+        Out.bSucceeded = (C.Item == TEXT("stim") || C.Item == TEXT("stamina pack")) && C.Quantity == 1. &&
+            FEconomyLedger::Withdraw(State, Pilot, C.Source, C.Item, 1.);
+    }
     else if(C.Action==ELedgerCommand::BlueprintPurchase)
     {
         if(C.Credits>0 && !C.Recipe.IsNone() && (C.bOriginal || C.Runs>0) &&

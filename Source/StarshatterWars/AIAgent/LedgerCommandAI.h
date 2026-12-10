@@ -3,7 +3,7 @@
 #include "ContractTransactions.h"
 
 enum class ELedgerCommand : uint8
-{ Transfer,BlueprintPurchase,IndustryInstall,IndustryService,IndustryCancel,ContractAccept,ContractBid,ContractDeliver,ContractAbandon,ContractClaim,ContractMaintain,MarketMaintain };
+{ Transfer,BlueprintPurchase,IndustryInstall,IndustryService,IndustryCancel,ContractAccept,ContractBid,ContractDeliver,ContractAbandon,ContractClaim,ContractMaintain,MarketMaintain,ConsumeStaminaAid };
 struct FNativeLedgerCommand
 {
     ELedgerCommand Action=ELedgerCommand::Transfer;

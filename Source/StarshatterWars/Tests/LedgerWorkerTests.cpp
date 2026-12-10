@@ -48,6 +48,27 @@ bool FLedgerTransferWorkerTest::RunTest(const FString&)
     TestEqual(TEXT("Transfer never grants credits"),F.State.Wallets.FindRef(FEconomyLedger::Pilot()),5000LL);
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLedgerStaminaAidTest,"Starshatter.Domains.Ledger.StaminaAid",EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
+bool FLedgerStaminaAidTest::RunTest(const FString&)
+{
+    FLedgerWorkerFixture Fixture;
+    const FName Item(TEXT("stim"));
+    FEconomyLedger::Deposit(Fixture.State, Fixture.Hold, Item, 2., .0001);
+    auto Command = Fixture.Command(ELedgerCommand::ConsumeStaminaAid);
+    Command.Item = Item;
+    Command.Quantity = 1.;
+    auto Result = Fixture.Run(Command);
+    if (!TestNotNull(TEXT("Stamina aid reply"), Result.Get()))
+        return false;
+    TestFalse(TEXT("Failed profile save rolls back the dose"),
+        FNativeEconomyWorker::CommitLedger(MoveTemp(*Result), Fixture.State, 1, TEXT("Ledger/session1"), [](){ return false; }, Fixture.Why));
+    TestEqual(TEXT("Stock remains unchanged on failed save"), FEconomyLedger::Quantity(Fixture.State, Fixture.Hold, Item), 2.);
+    TestTrue(TEXT("Saved request consumes one dose"), Fixture.Apply(Command));
+    TestFalse(TEXT("Retrying the receipt does not consume again"), Fixture.Apply(Command));
+    TestEqual(TEXT("Exactly one dose left"), FEconomyLedger::Quantity(Fixture.State, Fixture.Hold, Item), 1.);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLedgerTransferLimitsTest,"Starshatter.Domains.Ledger.TransferCapacityReservationsAndSealedCargo",EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
 bool FLedgerTransferLimitsTest::RunTest(const FString&)
 {

@@ -114,6 +114,8 @@
     "Name": "Janus",
     "DemandScale": 2.0,
     "Production": [
+      "stim",
+      "stamina pack",
       "industrial concentrate",
       "industrial concentrate",
       "chalcopyrite",

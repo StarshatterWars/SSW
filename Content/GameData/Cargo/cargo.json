@@ -1,5 +1,33 @@
 [
   {
+    "Name": "stim",
+    "Type": "FinishedGoods",
+    "Unit": "packs",
+    "Size": 0.0001,
+    "Value": 12,
+    "Description": "Rapid stamina aid. Doses taken too close together can cause sickness and injury.",
+    "DisplayName": "Field Stim",
+    "PreviewQuantity": 30,
+    "Rarity": "Common",
+    "bIllicit": false,
+    "Image": "Medical",
+    "bCivilianConsumable": false
+  },
+  {
+    "Name": "stamina pack",
+    "Type": "FinishedGoods",
+    "Unit": "packs",
+    "Size": 0.00025,
+    "Value": 20,
+    "Description": "A single-use stamina recovery pack. Frequent use increases the risk of adverse effects.",
+    "DisplayName": "Stamina Pack",
+    "PreviewQuantity": 30,
+    "Rarity": "Common",
+    "bIllicit": false,
+    "Image": "Medical",
+    "bCivilianConsumable": false
+  },
+  {
     "Name": "apatite",
     "Type": "Bulk",
     "Unit": "t",
