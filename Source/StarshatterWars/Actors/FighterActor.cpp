@@ -156,6 +156,9 @@ void AFighterActor::ConfigureCockpitBlueprint()
             if (UClass* Class = LoadClass<AActor>(nullptr, *ClassPath))
                 CockpitComponent->SetChildActorClass(Class);
         }
+        // EaglePit glass uses a different import origin from the exterior canopy.
+        if (Model == TEXT("EaglePit"))
+            CockpitComponent->SetRelativeLocation(FVector(55.328, -0.029, -90.202));
         CockpitComponent->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
         const double HullScale = GetActorScale3D().X;
         if (HullScale > SMALL_NUMBER)

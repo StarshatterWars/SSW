@@ -156,6 +156,49 @@ bool FFighterNativeAttachmentsTest::RunTest(const FString& Parameters)
     Legacy.SetState(LandingGear::GEAR_RAISE);
     Legacy.ExecFrame(0.1);
     TestTrue(TEXT("Legacy reversal remains continuous"), FMath::IsNearlyEqual(Legacy.GetDeployment(),0.15));
+    auto CanopyCenter=[](UStaticMeshComponent* Component,FName SlotName,FVector& Center)
+    {
+        if (!Component || !Component->GetStaticMesh() || !Component->GetStaticMesh()->GetRenderData()) return false;
+        UStaticMesh* Mesh=Component->GetStaticMesh();
+        const int32 Material=Mesh->GetMaterialIndex(SlotName);
+        const auto& LOD=Mesh->GetRenderData()->LODResources[0];
+        FBox Bounds(ForceInit);
+        for (const auto& Section:LOD.Sections)
+            if (Section.MaterialIndex==Material)
+                for (uint32 I=Section.FirstIndex;I<Section.FirstIndex+Section.NumTriangles*3;++I)
+                    Bounds+=FVector(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(LOD.IndexBuffer.GetIndex(I)));
+        if (!Bounds.IsValid) return false;
+        Center=Component->GetComponentTransform().TransformPosition(Bounds.GetCenter()); return true;
+    };
+    UClass* EagleBP = LoadClass<AFighterActor>(nullptr, TEXT("/Game/Models/Eagle/BP_Eagle.BP_Eagle_C"));
+    if (TestNotNull(TEXT("Actual Eagle Blueprint loads"), EagleBP))
+    {
+        AFighterActor* Eagle = World->SpawnActor<AFighterActor>(EagleBP);
+        if (TestNotNull(TEXT("Actual Eagle Blueprint spawns"), Eagle))
+        {
+            AActor* Cockpit = Eagle->CockpitComponent->GetChildActor();
+            if (TestNotNull(TEXT("Eagle cockpit child is instantiated"), Cockpit))
+            {
+                TestEqual(TEXT("Eagle uses its own cockpit"), Cockpit->GetClass()->GetFName(), FName(TEXT("BP_EaglePit_C")));
+                FVector HullCenter;
+                FVector CockpitCenter;
+                const bool bHullGlass = CanopyCenter(Eagle->HullMesh, TEXT("Glass"), HullCenter);
+                bool bCockpitGlass = false;
+                for (auto* Mesh : TInlineComponentArray<UStaticMeshComponent*>(Cockpit))
+                    if (CanopyCenter(Mesh, TEXT("Canopy_001"), CockpitCenter))
+                    {
+                        bCockpitGlass = true;
+                        break;
+                    }
+                if (TestTrue(TEXT("Eagle hull canopy exists"), bHullGlass) &&
+                    TestTrue(TEXT("Eagle cockpit canopy exists"), bCockpitGlass))
+                {
+                    AddInfo(FString::Printf(TEXT("Eagle canopy delta=%s cm"), *(HullCenter - CockpitCenter).ToString()));
+                    TestTrue(TEXT("Eagle cockpit canopy aligns with hull canopy"), HullCenter.Equals(CockpitCenter, 0.05));
+                }
+            }
+        }
+    }
     UClass* FalconBP = LoadClass<AFighterActor>(nullptr, TEXT("/Game/Models/Falcon/BP_Falcon.BP_Falcon_C"));
     if (TestNotNull(TEXT("Actual Falcon Blueprint loads"), FalconBP))
     {
@@ -166,20 +209,6 @@ bool FFighterNativeAttachmentsTest::RunTest(const FString& Parameters)
             TestNotNull(TEXT("FalconPit Blueprint exists"),FalconPit);
             TestEqual(TEXT("Saved Falcon uses FalconPit cockpit Blueprint"),LiveFalcon->CockpitComponent->GetChildActorClass().Get(),FalconPit);
             TestNotNull(TEXT("Falcon cockpit child is instantiated"),LiveFalcon->CockpitComponent->GetChildActor());
-            auto CanopyCenter=[](UStaticMeshComponent* Component,FName SlotName,FVector& Center)
-            {
-                if (!Component || !Component->GetStaticMesh() || !Component->GetStaticMesh()->GetRenderData()) return false;
-                UStaticMesh* Mesh=Component->GetStaticMesh();
-                const int32 Material=Mesh->GetMaterialIndex(SlotName);
-                const auto& LOD=Mesh->GetRenderData()->LODResources[0];
-                FBox Bounds(ForceInit);
-                for (const auto& Section:LOD.Sections)
-                    if (Section.MaterialIndex==Material)
-                        for (uint32 I=Section.FirstIndex;I<Section.FirstIndex+Section.NumTriangles*3;++I)
-                            Bounds+=FVector(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(LOD.IndexBuffer.GetIndex(I)));
-                if (!Bounds.IsValid) return false;
-                Center=Component->GetComponentTransform().TransformPosition(Bounds.GetCenter()); return true;
-            };
             FVector HullCanopy,CockpitCanopy;
             TestTrue(TEXT("Hull glass section exists"),CanopyCenter(LiveFalcon->HullMesh,TEXT("glass"),HullCanopy));
             TArray<UStaticMeshComponent*> CockpitMeshes;
