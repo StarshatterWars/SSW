@@ -1,8 +1,18 @@
 #include "ZodiacShipActor.h"
+#include "Animation/AnimSequence.h"
 #include "Components/BoxComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/ChildActorComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/World.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "NpcPilotCharacter.h"
+#include "OrionSortieBoard.h"
+#include "Misc/App.h"
+#include "Widgets/Images/SImage.h"
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "Components/SceneComponent.h"
@@ -13,6 +23,8 @@ namespace
 {
     const FVector RampHinge(0., -247., -6.6);
     const FVector SeatPivot(0., 146., 0.);
+    const FVector CinematicPilotSeat(-11., 146., 0.);
+    const FVector CinematicSecondSeat(11., 126., 0.);
     constexpr double RampTravel = 37.;
     constexpr double RampLength = 77.;
     constexpr double RampMaxSlope = 43.;
@@ -60,6 +72,8 @@ AZodiacShipActor::AZodiacShipActor()
     SetUpMesh(RampExtension, RearRamp, FVector(0., .8, -2.5));
     SwivelSeat = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SwivelSeat"));
     SetUpMesh(SwivelSeat, Cockpit, SeatPivot);
+    PressureLiner = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PressureLiner"));
+    SetUpMesh(PressureLiner, Cockpit, FVector::ZeroVector);
     CabinMissionFit = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CabinMissionFit"));
     SetUpMesh(CabinMissionFit, Cockpit, FVector::ZeroVector);
 
@@ -97,6 +111,31 @@ AZodiacShipActor::AZodiacShipActor()
     BoardingLight->SetAttenuationRadius(500.f);
     BoardingLight->SetCastShadows(false);
     BoardingLight->SetVisibility(false);
+
+    CinematicCopilotSeat = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CopilotSeat"));
+    SetUpMesh(CinematicCopilotSeat, Cockpit, CinematicSecondSeat);
+    CinematicCopilotSeat->SetVisibility(false);
+
+    FlightDeckLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("FlightDeckLight"));
+    FlightDeckLight->SetupAttachment(Cockpit);
+    FlightDeckLight->SetRelativeLocation(FVector(0., 105., 43.));
+    FlightDeckLight->SetIntensityUnits(ELightUnits::Unitless);
+    FlightDeckLight->SetUseInverseSquaredFalloff(false);
+    FlightDeckLight->SetIntensity(2.8f);
+    FlightDeckLight->SetLightFalloffExponent(2.f);
+    FlightDeckLight->SetLightColor(FLinearColor(.66f, .79f, 1.0f));
+    FlightDeckLight->SetCastShadows(false);
+    FlightDeckLight->SetVisibility(false);
+
+    ForwardViewCamera = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("ForwardViewCamera"));
+    ForwardViewCamera->SetupAttachment(HullMesh);
+    ForwardViewCamera->SetRelativeLocation(FVector(0., 285., 17.));
+    ForwardViewCamera->SetRelativeRotation(FRotator(0., 90., 0.));
+    ForwardViewCamera->FOVAngle = 66.f;
+    ForwardViewCamera->bCaptureEveryFrame = false;
+    ForwardViewCamera->bCaptureOnMovement = false;
+    ForwardViewCamera->CaptureSource = SCS_FinalColorLDR;
+
 }
 
 void AZodiacShipActor::ApplyAuthoredAttachmentDefaults()
@@ -147,6 +186,7 @@ void AZodiacShipActor::OnConstruction(const FTransform& Transform)
             FighterCockpitRoot->GetComponentTransform()));
         Cockpit->SetRelativeTransform(FTransform::Identity);
         Cockpit->SetStaticMesh(CabinMesh);
+        PressureLiner->SetStaticMesh(LoadZodiacCabinAsset(TEXT("SM_ZodiacPressureLiner")));
         SwivelSeat->SetStaticMesh(LoadZodiacCabinAsset(TEXT("SM_ZodiacSwivelSeat")));
         UStaticMesh* BoardingHull = LoadZodiacCabinAsset(TEXT("SM_ZodiacBoardingHull"));
         if (BoardingHull && HullMesh->GetStaticMesh() &&
@@ -322,9 +362,115 @@ FTransform AZodiacShipActor::GetPilotSeatAnchor() const
     return FTransform(Facing, Cushion - Transform.GetRotation().GetUpVector() * 47.);
 }
 
+FTransform AZodiacShipActor::GetCinematicFlightDeckView() const
+{
+    const FTransform LocalView(FRotator(-3., 90., 0.), FVector(0., 65., 28.));
+    return LocalView * Cockpit->GetComponentTransform();
+}
+
+bool AZodiacShipActor::SetCinematicFlightDeck(bool bEnabled)
+{
+    if (bEnabled == bCinematicFlightDeck) return bCinematicFlightDeck;
+    if (!bEnabled)
+    {
+        for (ANpcPilotCharacter* Pilot : CinematicCrew)
+            if (IsValid(Pilot)) Pilot->Destroy();
+        CinematicCrew.Reset();
+        ForwardViewCamera->TextureTarget = nullptr;
+        ForwardViewCamera->HiddenActors.Reset();
+        if (ForwardViewMonitor)
+        {
+            ForwardViewMonitor->DestroyComponent();
+            ForwardViewMonitor = nullptr;
+        }
+        bCinematicFlightDeck = false;
+        SwivelSeat->SetRelativeLocation(SeatPivot);
+        UpdateCabinMechanisms();
+        return false;
+    }
+
+    UWorld* World = GetWorld();
+    UStaticMesh* SeatMesh = SwivelSeat->GetStaticMesh();
+    if (!World || !SeatMesh || !Cockpit->GetStaticMesh() || !FApp::CanEverRender()) return false;
+    static const TSoftObjectPtr<UAnimSequence> Seated(FSoftObjectPath(
+        TEXT("/Game/OrionWardrobe/Animation/MH_MM_Orion_SittingTalking.MH_MM_Orion_SittingTalking")));
+    UAnimSequence* Animation = Seated.LoadSynchronous();
+    const FName CrewCallsigns[] = {TEXT("Harbor"), TEXT("Aster")};
+    const FVector Seats[] = {CinematicPilotSeat, CinematicSecondSeat};
+    if (!Animation) return false;
+
+    bCinematicFlightDeck = true;
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(CrewCallsigns); ++Index)
+    {
+        UClass* PilotClass = ResolveOrionNpcPilotCharacter(CrewCallsigns[Index]).LoadSynchronous();
+        FActorSpawnParameters Params;
+        Params.Owner = this;
+        Params.bDeferConstruction = true;
+        Params.ObjectFlags |= RF_Transient;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        const FTransform LocalPose(FRotator::ZeroRotator, Seats[Index] + FVector(0., 0., -.75), FVector(.24));
+        const FTransform Pose = LocalPose * Cockpit->GetComponentTransform();
+        auto* Pilot = PilotClass ? World->SpawnActor<ANpcPilotCharacter>(PilotClass, Pose, Params) : nullptr;
+        if (!Pilot) return SetCinematicFlightDeck(false);
+        Pilot->Callsign = CrewCallsigns[Index];
+        Pilot->PresentationAnimation = Animation;
+        Pilot->AutoPossessAI = EAutoPossessAI::Disabled;
+        Pilot->SetActorEnableCollision(false);
+        Pilot->GetCharacterMovement()->DisableMovement();
+        Pilot->FinishSpawning(Pose);
+        Pilot->GetCapsuleComponent()->SetHiddenInGame(true);
+        Pilot->GetCapsuleComponent()->SetVisibility(false);
+        Pilot->AttachToComponent(Cockpit, FAttachmentTransformRules::KeepRelativeTransform);
+        Pilot->SetActorRelativeTransform(LocalPose);
+        CinematicCrew.Add(Pilot);
+    }
+    SwivelSeat->SetRelativeLocation(CinematicPilotSeat);
+    CinematicCopilotSeat->SetStaticMesh(SeatMesh);
+    FlightDeckLight->SetAttenuationRadius(
+        200.f * static_cast<float>(Cockpit->GetComponentScale().GetAbsMax()));
+    if (!ForwardViewTexture)
+    {
+        ForwardViewTexture = NewObject<UTextureRenderTarget2D>(this);
+        ForwardViewTexture->InitAutoFormat(640, 360);
+        ForwardViewBrush.SetResourceObject(ForwardViewTexture);
+        ForwardViewBrush.ImageSize = FVector2D(640, 360);
+    }
+    ForwardViewMonitor = NewObject<UWidgetComponent>(this, NAME_None, RF_Transient);
+    ForwardViewMonitor->SetupAttachment(Cockpit);
+    ForwardViewMonitor->SetRelativeLocation(FVector(0., 182., 35.));
+    ForwardViewMonitor->SetRelativeRotation(FRotator(0., -90., 0.));
+    ForwardViewMonitor->SetRelativeScale3D(FVector(.060));
+    ForwardViewMonitor->SetDrawSize(FVector2D(640, 360));
+    ForwardViewMonitor->SetBlendMode(EWidgetBlendMode::Opaque);
+    ForwardViewMonitor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ForwardViewMonitor->SetSlateWidget(SNew(SImage).Image(&ForwardViewBrush));
+    ForwardViewMonitor->RegisterComponent();
+    ForwardViewCamera->HiddenActors.AddUnique(this);
+    for (ANpcPilotCharacter* Pilot : CinematicCrew) ForwardViewCamera->HiddenActors.AddUnique(Pilot);
+    ForwardViewCamera->TextureTarget = ForwardViewTexture;
+    TimeSinceForwardCapture = 1.f;
+    UpdateCabinMechanisms();
+    return true;
+}
+
+void AZodiacShipActor::Destroyed()
+{
+    SetCinematicFlightDeck(false);
+    Super::Destroyed();
+}
+
 void AZodiacShipActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+    if (bCinematicFlightDeck)
+    {
+        TimeSinceForwardCapture += DeltaTime;
+        if (TimeSinceForwardCapture >= 1.f / 20.f)
+        {
+            ForwardViewCamera->CaptureSceneDeferred();
+            TimeSinceForwardCapture = 0.f;
+        }
+    }
     if (!HasRearBoarding())
         return;
     const bool bParked = CanOperateRearRamp();
@@ -340,7 +486,7 @@ void AZodiacShipActor::Tick(float DeltaTime)
 
 bool AZodiacShipActor::ShowsParkedCabin() const
 {
-    return (CanOperateRearRamp() || (!GetRuntimeShip() && bPreviewRearRampOpen)) && RampProgress > 0.f;
+    return bCinematicFlightDeck || ((CanOperateRearRamp() || (!GetRuntimeShip() && bPreviewRearRampOpen)) && RampProgress > 0.f);
 }
 
 void AZodiacShipActor::UpdateCabinMechanisms()
@@ -378,4 +524,8 @@ void AZodiacShipActor::UpdateCabinMechanisms()
             FLinearColor(.64f, .83f, 1.f), Swivel), false);
     }
     UpdateCockpitPresentation();
+    CinematicCopilotSeat->SetVisibility(bCinematicFlightDeck);
+    CinematicCopilotSeat->SetHiddenInGame(!bCinematicFlightDeck);
+    FlightDeckLight->SetVisibility(bCinematicFlightDeck);
+    FlightDeckLight->SetHiddenInGame(!bCinematicFlightDeck);
 }

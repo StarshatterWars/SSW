@@ -1,8 +1,13 @@
 #pragma once
 #include "FighterActor.h"
+#include "Styling/SlateBrush.h"
 #include "ZodiacShipActor.generated.h"
 class UBoxComponent;
 class UMaterialInstanceDynamic;
+class ANpcPilotCharacter;
+class USceneCaptureComponent2D;
+class UTextureRenderTarget2D;
+class UWidgetComponent;
 
 UENUM(BlueprintType)
 enum class EZodiacCabinFit : uint8
@@ -22,6 +27,7 @@ public:
     AZodiacShipActor();
     void OnConstruction(const FTransform& Transform) override;
     void Tick(float DeltaTime) override;
+    void Destroyed() override;
     void BindRuntimeShip(Ship* InShip) override;
     bool HasRearBoarding() const;
     void ConfigureInspectionBerth();
@@ -33,6 +39,8 @@ public:
     void SetSwivelFacingFlight(bool bForward) { bSeatFacingFlight = bForward; }
     FVector GetRearRampApproach() const;
     FTransform GetPilotSeatAnchor() const;
+    bool SetCinematicFlightDeck(bool bEnabled);
+    FTransform GetCinematicFlightDeckView() const;
 
     UPROPERTY(EditAnywhere, Category="Zodiac|Preview")
     bool bPreviewRearRampOpen = false;
@@ -59,7 +67,16 @@ private:
     UPROPERTY() TArray<TObjectPtr<UBoxComponent>> CabinFloors;
     UPROPERTY() TObjectPtr<UBoxComponent> RampBarrier;
     UPROPERTY() TObjectPtr<class UPointLightComponent> BoardingLight;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> FlightDeckLight;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> CinematicCopilotSeat;
+    UPROPERTY() TObjectPtr<USceneCaptureComponent2D> ForwardViewCamera;
+    UPROPERTY(Transient) TObjectPtr<UWidgetComponent> ForwardViewMonitor;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> PressureLiner;
+    UPROPERTY(Transient) TObjectPtr<UTextureRenderTarget2D> ForwardViewTexture;
+    UPROPERTY(Transient) TArray<TObjectPtr<ANpcPilotCharacter>> CinematicCrew;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> RoleLivery;
+    FSlateBrush ForwardViewBrush;
+    float TimeSinceForwardCapture = 0.f;
 
     float RampProgress = 0.f;
     float SeatProgress = 1.f;
@@ -67,4 +84,5 @@ private:
     bool bRampRequestedOpen = false;
     bool bSeatFacingFlight = true;
     bool bInspectionBerth = false;
+    bool bCinematicFlightDeck = false;
 };
