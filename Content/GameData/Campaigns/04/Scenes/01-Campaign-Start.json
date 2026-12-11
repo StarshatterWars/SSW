@@ -42,8 +42,7 @@
 			"regionName": "Jarnell",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -82,8 +81,7 @@
 			"regionName": "Aram",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -122,8 +120,7 @@
 			"regionName": "Aram",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 100000,
 				"y": 300000,
 				"z": 0
@@ -160,8 +157,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 100000,
 						"y": -70000,
 						"z": 0
@@ -185,8 +181,7 @@
 			"regionName": "Aram",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 98000,
 				"y": 311000,
 				"z": 0
@@ -223,8 +218,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 90000,
 						"y": -70000,
 						"z": 0
@@ -248,8 +242,7 @@
 			"regionName": "Aram",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 112000,
 				"y": 314000,
 				"z": 0
@@ -286,8 +279,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 122000,
 						"y": -70000,
 						"z": 0
@@ -311,8 +303,7 @@
 			"regionName": "Aram",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 94000,
 				"y": 292000,
 				"z": 0
@@ -349,8 +340,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 84000,
 						"y": -70000,
 						"z": 0
@@ -374,8 +364,7 @@
 			"regionName": "Paragon",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 100000,
 				"y": 100000,
 				"z": 0
@@ -412,8 +401,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 100000,
 						"y": -70000,
 						"z": 0
@@ -437,8 +425,7 @@
 			"regionName": "Paragon",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 106000,
 				"y": 101000,
 				"z": 0
@@ -475,8 +462,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 110000,
 						"y": -70000,
 						"z": 0
@@ -500,8 +486,7 @@
 			"regionName": "Paragon",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 116000,
 				"y": 94000,
 				"z": 0
@@ -538,8 +523,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 122000,
 						"y": -70000,
 						"z": 0
@@ -563,8 +547,7 @@
 			"regionName": "Paragon",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 97000,
 				"y": 97000,
 				"z": 0
@@ -601,8 +584,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 94000,
 						"y": -70000,
 						"z": 0
@@ -625,7 +607,7 @@
 			"roleName": "PATROL",
 			"regionName": "Paragon",
 			"instr": "",
-			"intel": "SECRET",
+			"intel": "KNOWN",
 			"location": {
 				"x": 107600,
 				"y": 98000,
@@ -685,8 +667,7 @@
 			"eventImage": "",
 			"eventMessage": "Scene 1",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -698,27 +679,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -760,8 +737,7 @@
 			"eventImage": "Black",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 5,
 				"z": 1
@@ -773,27 +749,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -835,8 +807,7 @@
 			"eventImage": "News",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 4,
 				"z": 1
@@ -848,27 +819,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": -512,
@@ -910,8 +877,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -923,27 +889,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 1,
 				"y": 0,
 				"z": 18000000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -985,8 +947,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -998,27 +959,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0.10999999940395355,
 				"y": 0.014999999664723873,
 				"z": 0.05000000074505806
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1060,8 +1017,7 @@
 			"eventImage": "",
 			"eventMessage": "Jarnell System",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 7,
 				"z": 1
@@ -1073,27 +1029,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 20,
 				"y": 20,
 				"z": 300,
@@ -1135,8 +1087,7 @@
 			"eventImage": "",
 			"eventMessage": "Alliance Capitol",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 7,
 				"z": 1
@@ -1148,27 +1099,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 20,
 				"y": 40,
 				"z": 300,
@@ -1210,8 +1157,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1223,27 +1169,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1285,8 +1227,7 @@
 			"eventImage": "Map",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 12,
 				"z": 1
@@ -1298,27 +1239,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 15,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": -280,
 				"y": -280,
 				"z": 256,
@@ -1360,8 +1297,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1373,27 +1309,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 30,
-			"eventPoint":
-			{
-				"x": 0.69999998807907104,
+			"eventPoint": {
+				"x": 0.699999988079071,
 				"y": 0.10000000149011612,
 				"z": 38000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1435,8 +1367,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1448,27 +1379,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 30,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0.11999999731779099,
-				"y": -0.0099999997764825821,
-				"z": -0.0099999997764825821
+				"y": -0.009999999776482582,
+				"z": -0.009999999776482582
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1510,8 +1437,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1523,27 +1449,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 45,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1585,8 +1507,7 @@
 			"eventImage": "",
 			"eventMessage": "Force:Space Sixth Fleet",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 7,
 				"z": 1
@@ -1598,27 +1519,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 45,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 20,
 				"y": 20,
 				"z": 300,
@@ -1660,8 +1577,7 @@
 			"eventImage": "",
 			"eventMessage": "9th Carrier Group 'Atlas'",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 7,
 				"z": 1
@@ -1673,27 +1589,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 45,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 20,
 				"y": 40,
 				"z": 300,
@@ -1735,8 +1647,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1748,27 +1659,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 65,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1810,8 +1717,7 @@
 			"eventImage": "",
 			"eventMessage": "Force:Space Seventh Fleet",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 7,
 				"z": 1
@@ -1823,27 +1729,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 65,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 20,
 				"y": 20,
 				"z": 300,
@@ -1885,8 +1787,7 @@
 			"eventImage": "",
 			"eventMessage": "11th Carrier Group 'Heracles'",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 7,
 				"z": 1
@@ -1898,27 +1799,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 65,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 20,
 				"y": 40,
 				"z": 300,
@@ -1969,7 +1866,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -1985,7 +1882,7 @@
 			"eventTime": 72,
 			"eventPoint": {
 				"x": -1.25,
-				"y": 0.12,
+				"y": 0.11999999731779099,
 				"z": 2600
 			},
 			"eventRect": {
@@ -2039,7 +1936,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2054,9 +1951,9 @@
 			},
 			"eventTime": 72,
 			"eventPoint": {
-				"x": 0.08,
-				"y": 0.004,
-				"z": -0.018
+				"x": 0.07999999821186066,
+				"y": 0.004000000189989805,
+				"z": -0.017999999225139618
 			},
 			"eventRect": {
 				"x": 0,
@@ -2101,15 +1998,15 @@
 			"eventMessage": "PARAGON / FLEET COMBAT FOOTAGE",
 			"eventCaption": "",
 			"eventFade": {
-				"x": 0.2,
+				"x": 0.20000000298023224,
 				"y": 2.25,
-				"z": 0.3
+				"z": 0.30000001192092896
 			},
 			"eventSound": "",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2135,7 +2032,7 @@
 				"w": 110
 			},
 			"eventParam": [
-				0,
+				-128,
 				0,
 				0,
 				0,
@@ -2158,7 +2055,7 @@
 				0,
 				0
 			],
-			"eventNParams": 0,
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
@@ -2179,7 +2076,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2249,7 +2146,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2265,8 +2162,8 @@
 			"eventTime": 72.62,
 			"eventPoint": {
 				"x": -1,
-				"y": -0.02,
-				"z": 0.2
+				"y": -0.019999999552965164,
+				"z": 0.20000000298023224
 			},
 			"eventRect": {
 				"x": 0,
@@ -2319,7 +2216,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2389,7 +2286,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2459,7 +2356,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2475,8 +2372,8 @@
 			"eventTime": 74.62,
 			"eventPoint": {
 				"x": -1,
-				"y": 0.02,
-				"z": 0.34
+				"y": 0.019999999552965164,
+				"z": 0.3400000035762787
 			},
 			"eventRect": {
 				"x": 0,
@@ -2529,7 +2426,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2599,7 +2496,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2615,8 +2512,8 @@
 			"eventTime": 76.02,
 			"eventPoint": {
 				"x": -1,
-				"y": -0.04,
-				"z": -0.3
+				"y": -0.03999999910593033,
+				"z": -0.30000001192092896
 			},
 			"eventRect": {
 				"x": 0,
@@ -2669,7 +2566,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2684,8 +2581,8 @@
 			},
 			"eventTime": 76.6,
 			"eventPoint": {
-				"x": 1.18,
-				"y": 0.16,
+				"x": 1.1799999475479126,
+				"y": 0.1599999964237213,
 				"z": 2250
 			},
 			"eventRect": {
@@ -2739,7 +2636,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2754,9 +2651,9 @@
 			},
 			"eventTime": 76.6,
 			"eventPoint": {
-				"x": 0.08,
-				"y": 0.004,
-				"z": -0.018
+				"x": 0.07999999821186066,
+				"y": 0.004000000189989805,
+				"z": -0.017999999225139618
 			},
 			"eventRect": {
 				"x": 0,
@@ -2809,7 +2706,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2879,7 +2776,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -2895,8 +2792,8 @@
 			"eventTime": 77.12,
 			"eventPoint": {
 				"x": 1,
-				"y": -0.02,
-				"z": 0.2
+				"y": -0.019999999552965164,
+				"z": 0.20000000298023224
 			},
 			"eventRect": {
 				"x": 0,
@@ -2949,7 +2846,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3019,7 +2916,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3035,8 +2932,8 @@
 			"eventTime": 78.12,
 			"eventPoint": {
 				"x": 1,
-				"y": 0.03,
-				"z": -0.16
+				"y": 0.029999999329447746,
+				"z": -0.1599999964237213
 			},
 			"eventRect": {
 				"x": 0,
@@ -3089,7 +2986,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3102,7 +2999,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 79.0,
+			"eventTime": 79,
 			"eventPoint": {
 				"x": 0,
 				"y": 0,
@@ -3159,7 +3056,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3229,7 +3126,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3245,8 +3142,8 @@
 			"eventTime": 80.72,
 			"eventPoint": {
 				"x": 1,
-				"y": -0.04,
-				"z": -0.3
+				"y": -0.03999999910593033,
+				"z": -0.30000001192092896
 			},
 			"eventRect": {
 				"x": 0,
@@ -3299,7 +3196,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3314,8 +3211,8 @@
 			},
 			"eventTime": 81.8,
 			"eventPoint": {
-				"x": -1.58,
-				"y": 0.09,
+				"x": -1.5800000429153442,
+				"y": 0.09000000357627869,
 				"z": 1550
 			},
 			"eventRect": {
@@ -3369,7 +3266,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3384,9 +3281,9 @@
 			},
 			"eventTime": 81.8,
 			"eventPoint": {
-				"x": 0.08,
-				"y": 0.004,
-				"z": -0.018
+				"x": 0.07999999821186066,
+				"y": 0.004000000189989805,
+				"z": -0.017999999225139618
 			},
 			"eventRect": {
 				"x": 0,
@@ -3439,7 +3336,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3509,7 +3406,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3525,8 +3422,8 @@
 			"eventTime": 82.32,
 			"eventPoint": {
 				"x": -1,
-				"y": -0.02,
-				"z": 0.2
+				"y": -0.019999999552965164,
+				"z": 0.20000000298023224
 			},
 			"eventRect": {
 				"x": 0,
@@ -3579,7 +3476,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3649,7 +3546,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3665,8 +3562,8 @@
 			"eventTime": 83.52,
 			"eventPoint": {
 				"x": -1,
-				"y": 0.03,
-				"z": -0.16
+				"y": 0.029999999329447746,
+				"z": -0.1599999964237213
 			},
 			"eventRect": {
 				"x": 0,
@@ -3719,7 +3616,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3789,7 +3686,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3804,8 +3701,8 @@
 			},
 			"eventTime": 86.4,
 			"eventPoint": {
-				"x": 1.85,
-				"y": 0.12,
+				"x": 1.850000023841858,
+				"y": 0.11999999731779099,
 				"z": 2700
 			},
 			"eventRect": {
@@ -3859,7 +3756,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3874,9 +3771,9 @@
 			},
 			"eventTime": 86.4,
 			"eventPoint": {
-				"x": 0.08,
-				"y": 0.004,
-				"z": -0.018
+				"x": 0.07999999821186066,
+				"y": 0.004000000189989805,
+				"z": -0.017999999225139618
 			},
 			"eventRect": {
 				"x": 0,
@@ -3929,7 +3826,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -3999,7 +3896,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -4015,8 +3912,8 @@
 			"eventTime": 86.82,
 			"eventPoint": {
 				"x": 1,
-				"y": -0.04,
-				"z": -0.3
+				"y": -0.03999999910593033,
+				"z": -0.30000001192092896
 			},
 			"eventRect": {
 				"x": 0,
@@ -4069,7 +3966,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -4139,7 +4036,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -4155,8 +4052,8 @@
 			"eventTime": 87.82,
 			"eventPoint": {
 				"x": 1,
-				"y": -0.02,
-				"z": 0.2
+				"y": -0.019999999552965164,
+				"z": 0.20000000298023224
 			},
 			"eventRect": {
 				"x": 0,
@@ -4209,7 +4106,7 @@
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
-			"eventChance": 100,
+			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
 			"eventRotator": {
@@ -4225,8 +4122,8 @@
 			"eventTime": 88.5,
 			"eventPoint": {
 				"x": -1,
-				"y": 0.03,
-				"z": 0.05
+				"y": 0.029999999329447746,
+				"z": 0.05000000074505806
 			},
 			"eventRect": {
 				"x": 0,
@@ -4270,8 +4167,7 @@
 			"eventImage": "",
 			"eventMessage": "Scene 1",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4283,27 +4179,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 92,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4336,5 +4228,6 @@
 			"eventNParams": 0,
 			"triggerNParams": 0
 		}
-	]
+	],
+	"briefingVoiceOver": ""
 }

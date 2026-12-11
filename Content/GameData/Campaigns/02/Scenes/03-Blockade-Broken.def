@@ -251,6 +251,20 @@ element: {
 }
 
 
+element: {
+   name:      "Relief Convoy"
+   design:    "IM3500"
+   mission:   "Transport"
+   intel:     "Known"
+   count:     1
+   command_ai:1
+   iff:       1
+   playable:  false
+   region:    "Trellis"
+   loc:       (-113000, 190000, 0)
+   navpt:     { cmd: Vector, loc: (-113000, -130000, 0), speed: 220 }
+}
+
 /***
 
 TRELLIS - The Alliance Third Fleet has broken the blockade of the
@@ -292,6 +306,12 @@ event: { type: Display,    message: "Task Force 3.7",     font: Limerick18,   co
 event: { type: Display,    message: "CV-71 'Archon'",     font: Limerick12,   color: 0xffffff80, fade: (1,7,1),  rect: (20,40, 200,100) }
 
 
+
+event: { type: Camera, time: 42, param: 3, target: "Relief Convoy", vec: (1.2, 0.18, 1750) }
+event: { type: Camera, time: 42, param: 5, vec: (0.044, 0, 0) }
+event: { type: Display, time: 42, message: "First Relief Convoy", fade: (0.5, 5.5, 0.5) }
+event: { type: Camera, time: 56, param: 3, target: "Trellis-Solus", vec: (1.6, 0.22, 4200) }
+event: { type: Camera, time: 56, param: 5, vec: (-0.032, 0, 0) }
 
 event: { type: EndScene,   time:  65, message: "Scene 1" }
 event: { type: Exit }

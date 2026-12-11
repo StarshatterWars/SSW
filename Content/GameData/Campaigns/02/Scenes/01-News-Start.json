@@ -42,8 +42,7 @@
 			"regionName": "",
 			"instr": "",
 			"intel": "SECRET",
-			"location":
-			{
+			"location": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -82,8 +81,7 @@
 			"regionName": "Meridian",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
+			"location": {
 				"x": 75000,
 				"y": 75000,
 				"z": 0
@@ -122,8 +120,7 @@
 			"regionName": "Solus",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": -200000,
 				"y": -100000,
 				"z": 0
@@ -159,8 +156,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 0,
 						"y": 0,
 						"z": 0
@@ -185,8 +181,7 @@
 			"regionName": "Solus",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": 150000,
 				"y": -180000,
 				"z": 0
@@ -222,8 +217,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 0,
 						"y": 0,
 						"z": 0
@@ -248,8 +242,7 @@
 			"regionName": "Jalah",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": 100000,
 				"y": -150000,
 				"z": 0
@@ -285,8 +278,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 0,
 						"y": 0,
 						"z": 0
@@ -311,8 +303,7 @@
 			"regionName": "Jalah",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": 120000,
 				"y": -200000,
 				"z": 0
@@ -348,8 +339,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 0,
 						"y": 0,
 						"z": 0
@@ -374,8 +364,7 @@
 			"regionName": "Trellis",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": -100000,
 				"y": -150000,
 				"z": 0
@@ -411,8 +400,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 0,
 						"y": 0,
 						"z": 0
@@ -437,8 +425,7 @@
 			"regionName": "Trellis",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": 50000,
 				"y": -100000,
 				"z": 0
@@ -474,8 +461,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": 0,
 						"y": 0,
 						"z": 0
@@ -500,8 +486,7 @@
 			"regionName": "Trellis",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -629,7 +614,7 @@
 					"speed": 0,
 					"priority": 1,
 					"eMCON": 0,
-					"orderName": "intercept",
+					"orderName": "Intercept",
 					"statusName": "",
 					"orderRegionName": "",
 					"objectiveName": "Blockade Runner",
@@ -733,7 +718,7 @@
 					"speed": 0,
 					"priority": 1,
 					"eMCON": 0,
-					"orderName": "intercept",
+					"orderName": "Intercept",
 					"statusName": "",
 					"orderRegionName": "",
 					"objectiveName": "Blockade Runner",
@@ -809,8 +794,7 @@
 			"regionName": "Trellis",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": 212000,
 				"y": -290000,
 				"z": 0
@@ -847,8 +831,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": -120000,
 						"y": -170000,
 						"z": 0
@@ -870,8 +853,7 @@
 			"eventImage": "",
 			"eventMessage": "Operation Highland Briefing",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -883,27 +865,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -945,8 +923,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -958,27 +935,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0.01,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 10000000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1020,8 +993,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1033,27 +1005,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0.01,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0.11999999731779099,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1095,8 +1063,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1108,27 +1075,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0.01,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1170,8 +1133,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1183,27 +1145,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0.01,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1245,8 +1203,7 @@
 			"eventImage": "News",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 1,
 				"y": 4,
 				"z": 1
@@ -1258,27 +1215,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1320,8 +1273,7 @@
 			"eventImage": "",
 			"eventMessage": "Solus System",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1333,27 +1285,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1395,8 +1343,7 @@
 			"eventImage": "",
 			"eventMessage": "Capitol",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1408,27 +1355,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1470,8 +1413,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "SOLUS - The Provisional Security Directorate\\nof the Independent System of Solus",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1483,27 +1425,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 0.27000000000000002,
-			"eventPoint":
-			{
+			"eventTime": 0.27,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1545,8 +1483,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "formally requested military assistance\\nfrom Terellian Alliance Force Command this morning.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1558,27 +1495,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 4.2999999999999998,
-			"eventPoint":
-			{
+			"eventTime": 4.3,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1620,8 +1553,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1633,27 +1565,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 7,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1695,8 +1623,7 @@
 			"eventImage": "",
 			"eventMessage": "Trellis Sector",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1708,27 +1635,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 7,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1770,8 +1693,7 @@
 			"eventImage": "",
 			"eventMessage": "Blockade Runner",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1783,27 +1705,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 7,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1845,8 +1763,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "Special couriers ran the Trellis blockade\\nto deliver the message",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1858,27 +1775,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 9,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1920,8 +1833,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "to the Force outpost\\nin the nearby Janek system.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -1933,27 +1845,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 12.56,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -1995,8 +1903,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2008,27 +1915,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 8.4000000000000004,
-			"eventPoint":
-			{
+			"eventTime": 8.4,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2070,8 +1973,7 @@
 			"eventImage": "",
 			"eventMessage": "Hull Impact",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2083,27 +1985,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 8.64,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": -1,
-				"y": 0.04,
-				"z": 0.16
+				"y": 0.03999999910593033,
+				"z": 0.1599999964237213
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2145,8 +2043,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2158,27 +2055,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 10.1,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2220,8 +2113,7 @@
 			"eventImage": "",
 			"eventMessage": "Hull Impact",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2233,27 +2125,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 10.36,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": -1,
-				"y": 0.06,
-				"z": -0.18
+				"y": 0.05999999865889549,
+				"z": -0.18000000715255737
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2295,8 +2183,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2308,27 +2195,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 13.1,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2370,8 +2253,7 @@
 			"eventImage": "",
 			"eventMessage": "Hull Impact",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2383,27 +2265,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 13.32,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 1,
-				"y": 0.03,
-				"z": 0.33
+				"y": 0.029999999329447746,
+				"z": 0.33000001311302185
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2445,8 +2323,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2458,27 +2335,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 15.4,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2520,8 +2393,7 @@
 			"eventImage": "",
 			"eventMessage": "Hull Impact",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2533,27 +2405,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 15.65,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": -1,
-				"y": 0.02,
-				"z": -0.32
+				"y": 0.019999999552965164,
+				"z": -0.3199999928474426
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2595,8 +2463,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2608,27 +2475,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 17.300000000000001,
-			"eventPoint":
-			{
+			"eventTime": 17.3,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2670,8 +2533,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2683,27 +2545,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 20,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 2.25,
 				"y": 0.2199999988079071,
 				"z": 1800
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2745,8 +2603,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2758,27 +2615,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 20,
-			"eventPoint":
-			{
-				"x": 0.035000000149011612,
-				"y": 0.0030000000260770321,
+			"eventPoint": {
+				"x": 0.03500000014901161,
+				"y": 0.003000000026077032,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2820,8 +2673,7 @@
 			"eventImage": "",
 			"eventMessage": "Dantari Separatists",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2833,27 +2685,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 20,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2895,8 +2743,7 @@
 			"eventImage": "",
 			"eventMessage": "Destroyer Squadron 'Kitts'",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2908,27 +2755,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 20,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2970,8 +2813,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "The official government of this system\\nhas been cut off by the illegal blockade",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -2983,27 +2825,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 16.18,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3045,8 +2883,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "of the Trellis Farcaster,\\\" said\\nAdministrator Lars of the Directorate.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3058,27 +2895,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 19.640000000000001,
-			"eventPoint":
-			{
+			"eventTime": 19.64,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3120,8 +2953,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "\\\"We have suffered a great deal of damage\\nin the fighting,",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3133,27 +2965,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 23.75,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3195,8 +3023,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "and we need help to reestablish\\nbasic services here.\\\"",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3208,27 +3035,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 26.629999999999999,
-			"eventPoint":
-			{
+			"eventTime": 26.63,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3270,8 +3093,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3283,27 +3105,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 25.699999999999999,
-			"eventPoint":
-			{
+			"eventTime": 25.7,
+			"eventPoint": {
 				"x": 2.059999942779541,
-				"y": 0.15999999642372131,
+				"y": 0.1599999964237213,
 				"z": 1100
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3345,8 +3163,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3358,27 +3175,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 25.699999999999999,
-			"eventPoint":
-			{
-				"x": 0.045000001788139343,
+			"eventTime": 25.7,
+			"eventPoint": {
+				"x": 0.04500000178813934,
 				"y": 0.0020000000949949026,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3420,8 +3233,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3433,27 +3245,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 30,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 100000000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3495,8 +3303,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3508,27 +3315,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 30,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": -0.15000000596046448,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3570,8 +3373,7 @@
 			"eventImage": "",
 			"eventMessage": "Trellis",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3583,27 +3385,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 30,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3645,8 +3443,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "Solus has been ripped nearly in two\\nby the bloody civil war",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3658,27 +3455,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 30,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3720,8 +3513,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "that erupted between the Loyalist\\nand Separatist factions of the system government.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3733,27 +3525,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 33.829999999999998,
-			"eventPoint":
-			{
+			"eventTime": 33.83,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3795,8 +3583,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3808,27 +3595,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
-			"eventPoint":
-			{
+			"eventTime": 37.85,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 80000000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3870,8 +3653,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3883,27 +3665,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
-			"eventPoint":
-			{
+			"eventTime": 37.85,
+			"eventPoint": {
 				"x": 0.11999999731779099,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -3945,8 +3723,7 @@
 			"eventImage": "",
 			"eventMessage": "Jalah",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -3958,27 +3735,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
-			"eventPoint":
-			{
+			"eventTime": 37.85,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4020,8 +3793,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "Dantari Separatists, under the leadership\\nof Senator Masil Gannet,",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4033,27 +3805,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
-			"eventPoint":
-			{
+			"eventTime": 37.85,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4095,8 +3863,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "after months of pressing for an official alliance\\nwith the Hegemony Prefecture of Renser,",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4108,27 +3875,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 41.600000000000001,
-			"eventPoint":
-			{
+			"eventTime": 41.6,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4170,8 +3933,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "have seized much of the Solus star fleet\\nand taken control",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4183,27 +3945,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 46.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 46.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4245,8 +4003,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "of the outer worlds\\nof Trellis and Jalah.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4258,27 +4015,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 49.490000000000002,
-			"eventPoint":
-			{
+			"eventTime": 49.49,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4320,8 +4073,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4333,27 +4085,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 52.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 2000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4395,8 +4143,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4408,27 +4155,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 52.55,
+			"eventPoint": {
 				"x": -0.12999999523162842,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4470,8 +4213,7 @@
 			"eventImage": "",
 			"eventMessage": "Meridian Sector",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4483,27 +4225,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 52.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4545,8 +4283,7 @@
 			"eventImage": "",
 			"eventMessage": "Tal Vesta Stellar Observatory",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4558,27 +4295,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 52.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4620,8 +4353,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "The Loyalist faction, although still\\ntechnically in control of the official government,",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4633,27 +4365,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 52.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4695,8 +4423,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "has been trapped on the inner planets\\nSolus and Meridian.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4708,27 +4435,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 56.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4770,8 +4493,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4783,27 +4505,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 60.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 2000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4845,8 +4563,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4858,27 +4575,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 60.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": -0.12999999523162842,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4920,8 +4633,7 @@
 			"eventImage": "",
 			"eventMessage": "Trellis Sector",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -4933,27 +4645,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 60.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -4995,8 +4703,7 @@
 			"eventImage": "",
 			"eventMessage": "Trellis-Solus Farcaster",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5008,27 +4715,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 60.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5070,8 +4773,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "The Separatist blockade of the Trellis Farcaster\\nhas also taken a toll",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5083,27 +4785,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 60.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5145,8 +4843,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "on the many Alliance citizens\\nin the Solus system.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5158,27 +4855,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 63.850000000000001,
-			"eventPoint":
-			{
+			"eventTime": 63.85,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5220,8 +4913,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5233,27 +4925,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 68.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 60,
 				"y": 0,
 				"z": 100000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5295,8 +4983,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5308,27 +4995,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 68.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0.14000000059604645,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5370,8 +5053,7 @@
 			"eventImage": "",
 			"eventMessage": "Meridian",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5383,27 +5065,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 68.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5445,8 +5123,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "Several Terellian companies maintain\\nmajor offices on the capital world itself,",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5458,27 +5135,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 68.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5520,8 +5193,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5533,27 +5205,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 72.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 2000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5595,8 +5263,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5608,27 +5275,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 72.55,
+			"eventPoint": {
 				"x": -0.12999999523162842,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5670,8 +5333,7 @@
 			"eventImage": "",
 			"eventMessage": "Meridian Sector",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5683,27 +5345,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 72.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5745,8 +5403,7 @@
 			"eventImage": "",
 			"eventMessage": "Tal Vesta Stellar Observatory",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5758,27 +5415,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 72.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5820,8 +5473,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "and Tal Vesta University runs a stellar observatory\\nnear the planet Meridian.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5833,27 +5485,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
-			"eventPoint":
-			{
+			"eventTime": 72.55,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5895,8 +5543,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "An estimated 375,000 Terellians\\nare trapped by the blockade.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5908,27 +5555,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 77.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -5970,8 +5613,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "So far they have been unable to convince\\nthe Dantari Separatists",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -5983,27 +5625,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 81.530000000000001,
-			"eventPoint":
-			{
+			"eventTime": 81.53,
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -6045,8 +5683,7 @@
 			"eventImage": "",
 			"eventMessage": "Solus System",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -6058,27 +5695,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 85.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -6120,8 +5753,7 @@
 			"eventImage": "",
 			"eventMessage": "Capitol",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -6133,27 +5765,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 85.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -6195,8 +5823,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "to grant them safe passage\\nback to the main Alliance systems.",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -6208,27 +5835,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 85.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -6270,8 +5893,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -6283,27 +5905,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 85.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 60,
 				"y": 0,
 				"z": 10000000
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -6345,8 +5963,7 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -6358,27 +5975,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 85.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0.14000000059604645,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -6420,8 +6033,7 @@
 			"eventImage": "",
 			"eventMessage": "Briefing End",
 			"eventCaption": "",
-			"eventFade":
-			{
+			"eventFade": {
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -6433,27 +6045,23 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator":
-			{
+			"eventRotator": {
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset":
-			{
+			"eventOffset": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 89.5,
-			"eventPoint":
-			{
+			"eventPoint": {
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect":
-			{
+			"eventRect": {
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -6486,5 +6094,6 @@
 			"eventNParams": 0,
 			"triggerNParams": 0
 		}
-	]
+	],
+	"briefingVoiceOver": ""
 }

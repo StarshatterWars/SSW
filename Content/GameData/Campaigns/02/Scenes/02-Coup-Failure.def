@@ -206,8 +206,8 @@ event: { type: Display,               message: "Capitol",      font: Limerick12,
 event: { type: Message,              sound: "News_02_Coup_Failure" }
 
 
-event: { type: Camera,     time:  13, param: 3,  target: "Downtown Telmera", vec: (0,0,5000)       }
-event: { type: Camera,                param: 5,                          vec: (-0.08, 0.005, -0.02) }
+event: { type: Camera,     time:  13, param: 3,  target: "Downtown Telmera", vec: (0.5,0.52,10000)       }
+event: { type: Camera,                param: 5,                          vec: (-0.018, 0, 0) }
 
 event: { type: Damage, ship: "Palace", param: 1e6 }
 

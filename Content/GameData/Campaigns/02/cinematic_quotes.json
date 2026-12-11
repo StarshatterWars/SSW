@@ -1,0 +1,17 @@
+{
+  "02-Coup-Failure": {
+    "quote": "A city can wake to the same skyline\nand a different government.",
+    "attribution": "ISN correspondent's field notes   /   Telmera"
+  },
+  "03-Blockade-Broken": {
+    "opening": {
+      "quote": "We don’t have to beat the blockade.\nWe just have to get the messages through.",
+      "attribution": "Blockade runner captain   /   Trellis"
+    },
+    "closing": {
+      "quote": "The messages are through.\nTal Vesta Observatory is still waiting.",
+      "attribution": "Blockade runner captain   /   Post-jump report",
+      "follow_up": "An estimated 375,000 Terellians are still trapped in the inner Solus system."
+    }
+  }
+}
