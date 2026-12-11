@@ -132,7 +132,7 @@ event: { type: Hold, time: 0, param: 11, event_ship: "Proteus" }
 event: { type: Camera, time: 0.01, param: 3, target: "body:Borova", vec: (1.15, 0.16, 1.55e7) }
 event: { type: Camera, time: 0.01, param: 5, vec: (0.035,0.004,0) }
 event: { type: Display, time: 1, message: "Borova Orbit", fade: (0.45,2.7,0.45) }
-event: { type: Camera, time: 5, param: 1, target: "Proteus" }
+event: { type: Camera, time: 5, param: 2, target: "Proteus", vec: (18, -145, 27) }
 event: { type: Display, time: 5, message: "Training Shuttle 'Proteus'" }
 event: { type: Message, time: 5, sound: "Intro-1" }
 event: { type: Message, time: 15, sound: "Intro-2" }
