@@ -73,17 +73,18 @@ def constant_color(material, rgb, prop, y):
     expr.set_editor_property("constant", u.LinearColor(*rgb, 1.))
     output(material, expr, "", prop)
 
-normal_path = source / "T_FleetMachining_N.png"
-machining = load(dest + "/" + normal_path.stem) or import_asset(normal_path, dest)
-machining.set_editor_property("compression_settings", u.TextureCompressionSettings.TC_NORMALMAP)
-machining.set_editor_property("srgb", False)
-machining.set_editor_property("lod_bias", 0)
-assert struct.unpack(">II",normal_path.read_bytes()[16:24]) == (4096,4096)
-machining.set_editor_property("max_texture_size", 4096)
-save(machining)
+decal_only = os.environ.get("SSW_FLEET_DECALS_ONLY") == "1"
+if not decal_only:
+    normal_path = source / "T_FleetMachining_N.png"
+    machining = load(dest + "/" + normal_path.stem) or import_asset(normal_path, dest)
+    machining.set_editor_property("compression_settings", u.TextureCompressionSettings.TC_NORMALMAP)
+    machining.set_editor_property("srgb", False)
+    machining.set_editor_property("lod_bias", 0)
+    assert struct.unpack(">II",normal_path.read_bytes()[16:24]) == (4096,4096)
+    machining.set_editor_property("max_texture_size", 4096)
+    save(machining)
 
 seen = set()
-decal_only = os.environ.get("SSW_FLEET_DECALS_ONLY") == "1"
 report_path = review/"applied.json"
 report = json.loads(report_path.read_text(encoding="utf-8")) if decal_only else {"materials":{}, "glazing":{}, "skipped":{}}
 finish_label = "Fleet PBR - separated hull metal and markings"
@@ -226,7 +227,7 @@ falcon_root="/Game/Models/Falcon/Finish"
 tile_uvs=json.loads((tiles/"InsigniaUV.json").read_text(encoding="utf-8"))
 tile_assets={}
 for name, box in tile_uvs.items():
-    texture=import_asset(tiles/(name+".png"),falcon_root)
+    texture=load(falcon_root+"/"+name) or import_asset(tiles/(name+".png"),falcon_root)
     sharpen_texture(texture)
     tile_assets[name]=texture
 
@@ -242,7 +243,7 @@ for name in ("M_FalconLayeredGunmetal","M_FalconLayeredCondition","M_FalconLayer
     base = current(material,p.MP_BASE_COLOR)
     if not base[0]:
         continue
-    label="Falcon military livery and transparent Alliance insignia"
+    label="Falcon military livery and clean transparent Alliance insignia"
     if isinstance(base[0],u.MaterialExpressionCustom):
         previous=base[0].get_editor_property("description")
         if previous==label:
@@ -280,6 +281,9 @@ for name in ("M_FalconLayeredGunmetal","M_FalconLayeredCondition","M_FalconLayer
 float blueTint=smoothstep(.015,.10,SourcePaint.b-min(SourcePaint.r,SourcePaint.g));
 float finishShade=clamp(.78+dot(SourcePaint,float3(.2126,.7152,.0722)),.78,1.05);
 Result=lerp(Result,PaintColor*finishShade,blueTint*smoothstep(.12,.95,PaintAlpha)*saturate(TintStrength));
+float legacyMin=min(SourcePaint.r,min(SourcePaint.g,SourcePaint.b));
+float legacyMax=max(SourcePaint.r,max(SourcePaint.g,SourcePaint.b));
+float legacyInk=smoothstep(.065,.24,legacyMin)*(1.-smoothstep(.025,.105,legacyMax-legacyMin));
 float3 BadgeUnderpaint=lerp(float3(.012,.037,.087),PaintColor*finishShade,saturate(TintStrength));""")
     for i,(tile,box) in enumerate(tile_uvs.items()):
         left,top,right,bottom=box
@@ -299,16 +303,100 @@ float margin{i} = min(min(pos{i}.x,pos{i}.y),min(1-pos{i}.x,1-pos{i}.y));
 float coverage{i}=step(0.,margin{i})*Opacity{i};
 Result=lerp(Result,min(Tile{i}*.82,.78),coverage{i});""")
         if paint_sample:
-            # Clear the legacy baked badge wherever its paint atlas marked the
-            # panel; the vector-derived transparent tile is composited above it.
+            # Replace the neutral legacy badge ink while retaining the surrounding paint.
             shader.insert(-1,
-                f"Result=lerp(Result,BadgeUnderpaint,PaintAlpha*smoothstep(0.,.055,min(min(Local{i}.x,Local{i}.y),min(1.-Local{i}.x,1.-Local{i}.y))));")
+                f"Result=lerp(Result,BadgeUnderpaint,PaintAlpha*legacyInk*smoothstep(0.,.055,min(min(Local{i}.x,Local{i}.y),min(1.-Local{i}.x,1.-Local{i}.y))));")
     shader.append("return Result;")
     color=custom(material,label,"\n".join(shader),u.CustomMaterialOutputType.CMOT_FLOAT3,feeds,900,710)
     output(material,*color,p.MP_BASE_COLOR)
     edit.recompile_material(material)
     save(material)
     updated.append(path)
+
+# The three Alliance fighters share the Falcon's alloy, paint and transparent
+# insignia treatment, with masks derived from their individual military skins.
+alliance_folder = source / "AllianceFighters"
+alliance_manifest = alliance_folder / "FighterLiveries.json"
+alliance_liveries = {}
+if alliance_manifest.is_file():
+    for ship, entry in json.loads(alliance_manifest.read_text(encoding="utf-8")).items():
+        material = load(entry["material"])
+        assert isinstance(material, u.Material), entry["material"]
+        label = "Alliance fighter gunmetal and painted military panels"
+        base, _ = current(material, p.MP_BASE_COLOR)
+        if isinstance(base, u.MaterialExpressionCustom) and base.get_editor_property("description") == label:
+            alliance_liveries[ship] = entry["material"]
+            continue
+
+        folder = f"/Game/Models/{ship}/Finish"
+
+        def sample_art(name, x, y, reimport=False):
+            texture = (None if reimport else load(folder + "/" + name)) or import_asset(alliance_folder / (name + ".png"), folder)
+            sharpen_texture(texture)
+            if reimport:
+                save(texture)
+            sample = make_node(material, u.MaterialExpressionTextureSample, x, y)
+            sample.set_editor_property("texture", texture)
+            sample.set_editor_property("sampler_type", u.MaterialSamplerType.SAMPLERTYPE_COLOR)
+            return sample
+
+        paint_sample = sample_art(entry["atlas"], -420, -260, reimport=True)
+        tint = next((node for node in edit.get_material_expressions(material)
+                     if isinstance(node, u.MaterialExpressionVectorParameter)
+                     and str(node.get_editor_property("parameter_name")) == "LiveryTint"), None)
+        tint = tint or make_node(material, u.MaterialExpressionVectorParameter, -420, -70)
+        tint.set_editor_property("parameter_name", "LiveryTint")
+        tint.set_editor_property("group", "Livery")
+        # Blue-grey matches the three existing military skins' painted areas.
+        tint.set_editor_property("default_value", u.LinearColor(.012, .047, .136, 1.))
+        uv = make_node(material, u.MaterialExpressionTextureCoordinate, -630, 240)
+        feeds = {"Tone": (paint_sample, "R"), "Paint": (paint_sample, "A"), "LiveryTint": (tint, "RGB")}
+        shader = ["""
+float shade = saturate(.38 + Tone * 1.15);
+float3 metal = shade * float3(.17,.213,.266);
+float3 paint = LiveryTint * clamp(.73 + Tone * .90,.73,1.18);
+float3 result = lerp(metal, paint, smoothstep(.24,.67,Paint));"""]
+        surface_feeds = {"Paint": (paint_sample, "A")}
+        surface_shader = ["float coverage=smoothstep(.24,.67,Paint);"]
+        for index, (badge, box) in enumerate(entry["badges"].items()):
+            left, top, right, bottom = box
+            local = custom(material, "Atlas to Alliance insignia tile",
+                f"return (UV-float2({number_pair((left,top))}))/float2({number_pair((right-left,bottom-top))});",
+                u.CustomMaterialOutputType.CMOT_FLOAT2, {"UV": (uv, "")}, -400, 240 + index * 200)
+            sample = sample_art(badge, -110, 240 + index * 200)
+            connect(*local, sample, "UVs")
+            feeds[f"TileUV{index}"] = local
+            feeds[f"Badge{index}"] = sample, "RGB"
+            feeds[f"Opacity{index}"] = sample, "A"
+            surface_feeds[f"TileUV{index}"] = local
+            surface_feeds[f"Opacity{index}"] = sample, "A"
+            shader.append(f"""
+float2 tile{index}=TileUV{index};
+float inside{index}=step(0.,min(min(tile{index}.x,tile{index}.y),min(1.-tile{index}.x,1.-tile{index}.y)));
+result=lerp(result,Badge{index}*.47,inside{index}*Opacity{index});""")
+            surface_shader.append(f"""
+float2 tile{index}=TileUV{index};
+float inside{index}=step(0.,min(min(tile{index}.x,tile{index}.y),min(1.-tile{index}.x,1.-tile{index}.y)));
+coverage=max(coverage,inside{index}*Opacity{index});""")
+        shader.append("return result;")
+        surface_shader.append("return coverage;")
+        color = custom(material, label, "\n".join(shader), u.CustomMaterialOutputType.CMOT_FLOAT3, feeds, 330, -200)
+        output(material, *color, p.MP_BASE_COLOR)
+        coated = custom(material, "Combined insignia and color coat coverage", "\n".join(surface_shader),
+                         u.CustomMaterialOutputType.CMOT_FLOAT1, surface_feeds, 65, 100)
+        for prop, title, body, y in (
+            (p.MP_METALLIC, "Satin alloy and dielectric paint", "return lerp(.66,.035,Paint);", 50),
+            (p.MP_ROUGHNESS, "Separate alloy and paint roughness", "return lerp(.57,.61,Paint);", 180),
+            (p.MP_SPECULAR, "Reduce sheen on painted panels", "return lerp(.30,.13,Paint);", 305),
+        ):
+            layer = custom(material, title, body, u.CustomMaterialOutputType.CMOT_FLOAT1,
+                           {"Paint": coated}, 330, y)
+            output(material, *layer, prop)
+        edit.recompile_material(material)
+        save(material)
+        alliance_liveries[ship] = entry["material"]
+        u.log(f"ALLIANCE_LIVERY {ship} {entry['material']}")
+report["alliance_liveries"] = alliance_liveries
 
 # Ask streaming for the highest available mip only on the hull artwork.
 # This leaves global streaming budgets and non-color material maps alone.

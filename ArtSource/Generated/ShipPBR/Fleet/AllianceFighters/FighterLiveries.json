@@ -1,0 +1,50 @@
+{
+  "Eagle": {
+    "material": "/Game/Models/Eagle/Eagle_D",
+    "atlas": "T_Eagle_AlloyAndPaintMask",
+    "badges": {
+      "T_Eagle_Insignia1": [
+        1317,
+        52,
+        1705,
+        394
+      ],
+      "T_Eagle_Insignia2": [
+        716,
+        3037,
+        1305,
+        3735
+      ]
+    }
+  },
+  "Stormhawk": {
+    "material": "/Game/Models/Stormhawk/Hull",
+    "atlas": "T_Stormhawk_AlloyAndPaintMask",
+    "badges": {
+      "T_Stormhawk_Insignia1": [
+        3665,
+        125,
+        3999,
+        422
+      ],
+      "T_Stormhawk_Insignia2": [
+        2673,
+        2910,
+        3671,
+        3662
+      ]
+    }
+  },
+  "Thunderbolt": {
+    "material": "/Game/Models/Thunderbolt/M_Thunderbolt",
+    "atlas": "T_Thunderbolt_AlloyAndPaintMask",
+    "badges": {
+      "T_Thunderbolt_Insignia1": [
+        825,
+        334,
+        1341,
+        840
+      ]
+    }
+  }
+}
