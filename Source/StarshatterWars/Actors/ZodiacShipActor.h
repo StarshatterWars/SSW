@@ -2,13 +2,15 @@
 #include "FighterActor.h"
 #include "ZodiacShipActor.generated.h"
 class UBoxComponent;
+class UMaterialInstanceDynamic;
 
 UENUM(BlueprintType)
 enum class EZodiacCabinFit : uint8
 {
     LCA,
     SWACS,
-    Ambulance
+    Ambulance,
+    Mining
 };
 
 UCLASS(Blueprintable)
@@ -21,6 +23,7 @@ public:
     void Tick(float DeltaTime) override;
     void BindRuntimeShip(Ship* InShip) override;
     bool HasRearBoarding() const;
+    void ConfigureInspectionBerth();
     bool CanOperateRearRamp() const;
     bool IsRearRampRequestedOpen() const { return bRampRequestedOpen; }
     bool IsRearRampOpen() const { return RampProgress >= 1.f && bRampRequestedOpen; }
@@ -42,6 +45,7 @@ protected:
 private:
     void UpdateCabinMechanisms();
     void ApplyCabinFit(EZodiacCabinFit Fit);
+    void ApplyRoleLivery(EZodiacCabinFit Fit);
     double ResolveRampPitch() const;
 
     UPROPERTY() TObjectPtr<UStaticMeshComponent> RearRamp;
@@ -53,10 +57,12 @@ private:
     UPROPERTY() TArray<TObjectPtr<UBoxComponent>> CabinFloors;
     UPROPERTY() TObjectPtr<UBoxComponent> RampBarrier;
     UPROPERTY() TObjectPtr<class UPointLightComponent> BoardingLight;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> RoleLivery;
 
     float RampProgress = 0.f;
     float SeatProgress = 1.f;
     double RampPitch = 125.;
     bool bRampRequestedOpen = false;
     bool bSeatFacingFlight = true;
+    bool bInspectionBerth = false;
 };

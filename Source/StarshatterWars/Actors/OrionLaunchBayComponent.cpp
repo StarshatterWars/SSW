@@ -6,6 +6,7 @@
 #include "DirectionalPanelActor.h"
 #include "OrionLiftActor.h"
 #include "OrionCorridorPanel.h"
+#include "ZodiacShipActor.h"
 
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -550,6 +551,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 
     SourceHull.SetVisibility(false);
     bInstalled = true;
+    InstallInspectionZodiac();
     if (!Layout->AircraftBerths.IsEmpty() && GetWorld()->GetNetMode() != NM_DedicatedServer)
     {
         RefreshAircraftBerths();
@@ -564,6 +566,70 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     UE_LOG(LogTemp, Display, TEXT("[OrionLaunchBay] Loaded %d presentation groups and %d chase rows"),
         Layout->MeshGroups.Num(), ChaseRows.Num());
     return true;
+}
+
+void UOrionLaunchBayComponent::InstallInspectionZodiac()
+{
+    if (InspectionZodiac.IsValid() || GetWorld()->GetNetMode() == NM_DedicatedServer)
+        return;
+
+    // Starboard service apron beside the ready-room wall. The ramp points aft,
+    // away from the launch lanes and clear of the door at frame X=71550.
+    const FVector Up = GetUpVector();
+    const double UnitScale = GetComponentScale().Z;
+    const auto FindFloor = [&](const FVector& Local, FHitResult& Floor)
+    {
+        const FVector Center = GetComponentTransform().TransformPosition(Local);
+        return GetWorld()->LineTraceSingleByChannel(Floor, Center + Up * (320. * UnitScale),
+            Center - Up * (260. * UnitScale), ECC_Pawn) && FVector::DotProduct(Floor.ImpactNormal, Up) >= .9;
+    };
+    TOptional<FVector> ParkedFloor;
+    for (const FVector LocalBerth : {FVector(73750., 7680., LaunchDeckHeight),
+             FVector(74800., 7680., LaunchDeckHeight), FVector(72750., 7680., LaunchDeckHeight)})
+    {
+        FHitResult HullFloor, RampFloor;
+        if (FindFloor(LocalBerth, HullFloor) && FindFloor(LocalBerth - FVector(800., 0., 0.), RampFloor) &&
+            FMath::Abs(FVector::DotProduct(HullFloor.ImpactPoint - RampFloor.ImpactPoint, Up)) < 5. * UnitScale)
+        {
+            ParkedFloor = HullFloor.ImpactPoint;
+            break;
+        }
+    }
+    if (!ParkedFloor)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("[OrionLaunchBay] Zodiac inspection apron has no walkable deck"));
+        return;
+    }
+
+    auto* Class = LoadClass<AZodiacShipActor>(nullptr, TEXT("/Game/Models/Zodiac/BP_Zodiac.BP_Zodiac_C"));
+    if (!Class)
+        return;
+    const FQuat Rotation = GetComponentQuat() * FRotator(0., -90., 0.).Quaternion();
+    const FTransform Parked(Rotation, *ParkedFloor + Up * (125. * UnitScale), GetComponentScale() * 2.5);
+    auto* Zodiac = GetWorld()->SpawnActorDeferred<AZodiacShipActor>(Class, Parked,
+        GetOwner(), nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+    if (!Zodiac)
+        return;
+    Zodiac->ConfigureInspectionBerth();
+    Zodiac->FinishSpawning(Parked);
+    // The Blueprint can carry its own hull rotation and scale independently
+    // of the actor root. Align the actual hull frame used by the ramp probes.
+    const FQuat HullRelativeRotation = Zodiac->GetActorQuat().Inverse() * Zodiac->HullMesh->GetComponentQuat();
+    Zodiac->SetActorRotation(Rotation * HullRelativeRotation.Inverse(), ETeleportType::TeleportPhysics);
+    const double HullScale = Zodiac->HullMesh->GetComponentScale().Z;
+    if (!FMath::IsNearlyZero(HullScale))
+        Zodiac->SetActorScale3D(Zodiac->GetActorScale3D() * (2.5 * UnitScale / HullScale));
+    const FVector DesiredHullOrigin = *ParkedFloor + Up * (115. * UnitScale);
+    Zodiac->AddActorWorldOffset(DesiredHullOrigin - Zodiac->HullMesh->GetComponentLocation(),
+        false, nullptr, ETeleportType::TeleportPhysics);
+    if (!Zodiac->RequestRearRamp(true))
+    {
+        Zodiac->Destroy();
+        UE_LOG(LogTemp, Warning, TEXT("[OrionLaunchBay] Zodiac inspection ramp did not reach the apron"));
+        return;
+    }
+    Zodiac->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+    InspectionZodiac = Zodiac;
 }
 
 void UOrionLaunchBayComponent::RefreshAircraftBerths()
@@ -874,6 +940,8 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
             Entry.Value->Destroy();
     Corridors.Reset();
     GetWorld()->GetTimerManager().ClearTimer(ChaseTimer);
+    if (auto* Zodiac = InspectionZodiac.Get())
+        Zodiac->Destroy();
     for (AFlightDeckShield* Shield : LaunchShields)
         if (IsValid(Shield))
             Shield->Destroy();

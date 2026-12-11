@@ -1,4 +1,4 @@
-"""Separate the original Alliance fighter paint masks from their metal and emblems."""
+"""Separate the original Alliance small-craft paint from metal and emblems."""
 import json
 from pathlib import Path
 
@@ -18,6 +18,8 @@ HULLS = {
     "Eagle": ("TEX_Eagle_D", "Eagle_D", [(146, 7, 186, 42), (80, 335, 142, 409)]),
     "Stormhawk": ("TEX_STORM_D", "Hull", [(404, 15, 438, 45), (295, 321, 402, 401)]),
     "Thunderbolt": ("TEX_Thunderbolt_D", "M_Thunderbolt", [(92, 38, 146, 91)]),
+    # The Zodiac already uses the separate faction plaques added to its hull.
+    "Zodiac": ("TEX_Zodiac_D", "Main", []),
 }
 PAINT_PANELS = {
     "Eagle": [
@@ -48,6 +50,13 @@ PAINT_PANELS = {
         [(182,217),(329,215),(340,246),(339,316),(181,316)],
         [(341,207),(450,171),(449,447),(364,447),(363,342),(353,294)],
         [(3,338),(92,309),(224,309),(248,444),(4,448)],
+    ],
+    "Zodiac": [
+        [(1,223),(5,166),(111,128),(111,10),(157,10),(157,164)],
+        [(353,1),(404,1),(404,23),(353,23)],
+        [(171,80),(353,80),(354,39),(404,40),(404,80),(435,80),(435,109),(388,109),
+         (388,133),(391,177),(363,156),(296,139),(271,125),(222,117),(171,116)],
+        [(170,205),(231,205),(232,137),(254,138),(255,205),(438,205),(438,243),(170,243)],
     ],
 }
 

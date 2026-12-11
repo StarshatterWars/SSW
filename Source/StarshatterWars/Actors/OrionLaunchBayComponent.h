@@ -13,6 +13,7 @@
 class AFlightDeckShield;
 class AOrionPoseAnchorActor;
 class AOrionCorridorPanel;
+class AZodiacShipActor;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
@@ -396,4 +397,6 @@ private:
     int32 ActiveRow = INDEX_NONE;
     bool bAlert = false;
     bool bInstalled = false;
+    TWeakObjectPtr<AZodiacShipActor> InspectionZodiac;
+    void InstallInspectionZodiac();
 };

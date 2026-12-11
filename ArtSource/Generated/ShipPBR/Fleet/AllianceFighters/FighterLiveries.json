@@ -46,5 +46,10 @@
         840
       ]
     }
+  },
+  "Zodiac": {
+    "material": "/Game/Models/Zodiac/Main",
+    "atlas": "T_Zodiac_AlloyAndPaintMask",
+    "badges": {}
   }
 }

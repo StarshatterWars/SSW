@@ -313,8 +313,8 @@ Result=lerp(Result,min(Tile{i}*.82,.78),coverage{i});""")
     save(material)
     updated.append(path)
 
-# The three Alliance fighters share the Falcon's alloy, paint and transparent
-# insignia treatment, with masks derived from their individual military skins.
+# Alliance small craft share the Falcon's alloy and paint treatment, with
+# individual military panel masks and transparent insignia where UV tiles are used.
 alliance_folder = source / "AllianceFighters"
 alliance_manifest = alliance_folder / "FighterLiveries.json"
 alliance_liveries = {}
@@ -322,7 +322,8 @@ if alliance_manifest.is_file():
     for ship, entry in json.loads(alliance_manifest.read_text(encoding="utf-8")).items():
         material = load(entry["material"])
         assert isinstance(material, u.Material), entry["material"]
-        label = "Alliance fighter gunmetal and painted military panels"
+        label = ("Zodiac role paint and alloy" if ship == "Zodiac"
+                 else "Alliance fighter gunmetal and painted military panels")
         base, _ = current(material, p.MP_BASE_COLOR)
         if isinstance(base, u.MaterialExpressionCustom) and base.get_editor_property("description") == label:
             alliance_liveries[ship] = entry["material"]
@@ -347,7 +348,7 @@ if alliance_manifest.is_file():
         tint = tint or make_node(material, u.MaterialExpressionVectorParameter, -420, -70)
         tint.set_editor_property("parameter_name", "LiveryTint")
         tint.set_editor_property("group", "Livery")
-        # Blue-grey matches the three existing military skins' painted areas.
+        # Blue-grey matches the existing military skins' painted areas.
         tint.set_editor_property("default_value", u.LinearColor(.012, .047, .136, 1.))
         uv = make_node(material, u.MaterialExpressionTextureCoordinate, -630, 240)
         feeds = {"Tone": (paint_sample, "R"), "Paint": (paint_sample, "A"), "LiveryTint": (tint, "RGB")}
@@ -355,7 +356,19 @@ if alliance_manifest.is_file():
 float shade = saturate(.38 + Tone * 1.15);
 float3 metal = shade * float3(.17,.213,.266);
 float3 paint = LiveryTint * clamp(.73 + Tone * .90,.73,1.18);
-float3 result = lerp(metal, paint, smoothstep(.24,.67,Paint));"""]
+"""]
+        if ship == "Zodiac":
+            accent = make_node(material, u.MaterialExpressionScalarParameter, -410, 80)
+            accent.set_editor_property("parameter_name", "LiveryAccentStrength")
+            accent.set_editor_property("group", "Livery")
+            accent.set_editor_property("default_value", 0.)
+            feeds["AccentStrength"] = accent, ""
+            feeds["UV"] = uv, ""
+            shader.append("""
+// The canted panel and its mirror use the leftmost paint island of the atlas.
+float goldPanel = 1. - smoothstep(.349,.358,UV.x);
+paint = lerp(paint,float3(.48,.25,.048) * clamp(.78 + Tone * .75,.78,1.16),goldPanel * AccentStrength);""")
+        shader.append("float3 result = lerp(metal, paint, smoothstep(.24,.67,Paint));")
         surface_feeds = {"Paint": (paint_sample, "A")}
         surface_shader = ["float coverage=smoothstep(.24,.67,Paint);"]
         for index, (badge, box) in enumerate(entry["badges"].items()):
@@ -397,6 +410,55 @@ coverage=max(coverage,inside{index}*Opacity{index});""")
         alliance_liveries[ship] = entry["material"]
         u.log(f"ALLIANCE_LIVERY {ship} {entry['material']}")
 report["alliance_liveries"] = alliance_liveries
+
+# Support markings use actor primitive data so shared warship and civilian hulls
+# keep their own finish when they are not operating as fleet support variants.
+fleet_role_materials = {}
+for ship in ("Baikal", "Berents", "Spectre", "Volnaris", "CargoA", "CargoB", "CargoC", "TankerA", "TankerB"):
+    record = audit.get(ship)
+    if not record:
+        continue
+    axis = max(range(2), key=record["bounds"].__getitem__)
+    half_length = float(record["bounds"][axis])
+    coordinate = "XY"[axis]
+    for row in record["bindings"]:
+        path = row["material"]
+        if path in fleet_role_materials or path not in report["materials"]:
+            continue
+        material = load(path)
+        base = current(material, p.MP_BASE_COLOR)
+        label = "Fleet support role identification bands"
+        if isinstance(base[0], u.MaterialExpressionCustom) and base[0].get_editor_property("description") == label:
+            if any(isinstance(node, u.MaterialExpressionPreSkinnedPosition)
+                   for node in edit.get_inputs_for_material_expression(material, base[0])):
+                local = make_node(material, u.MaterialExpressionLocalPosition, 220, -400)
+                connect(local, "", base[0], "Local")
+                edit.recompile_material(material)
+                save(material)
+            fleet_role_materials[path] = ship
+            continue
+        local = make_node(material, u.MaterialExpressionLocalPosition, 220, -400)
+        role = make_node(material, u.MaterialExpressionVectorParameter, 220, -540)
+        role.set_editor_property("parameter_name", "FleetRolePaint")
+        role.set_editor_property("group", "Livery")
+        role.set_editor_property("default_value", u.LinearColor(0., 0., 0., 0.))
+        role.set_editor_property("use_custom_primitive_data", True)
+        role.set_editor_property("primitive_data_index", 12)
+        code = f"""
+float longitudinal = Local.{coordinate.lower()} / {half_length:.6f};
+float wideBand = 1.-smoothstep(.036,.042,abs(longitudinal-.24));
+float trimBand = 1.-smoothstep(.010,.015,abs(longitudinal-.32));
+float coverage = max(wideBand,trimBand)*Enabled;
+float bodyValue = dot(Body,float3(.2126,.7152,.0722));
+return lerp(Body,Role * clamp(.74+bodyValue*.7,.74,1.),coverage);"""
+        color = custom(material, label, code, u.CustomMaterialOutputType.CMOT_FLOAT3,
+                       {"Body": base, "Local": (local, ""), "Role": (role, "RGB"), "Enabled": (role, "A")}, 980, -260)
+        output(material, *color, p.MP_BASE_COLOR)
+        edit.recompile_material(material)
+        save(material)
+        fleet_role_materials[path] = ship
+        u.log(f"FLEET_ROLE_MARKINGS {ship} {path}")
+report["fleet_role_materials"] = fleet_role_materials
 
 # Ask streaming for the highest available mip only on the hull artwork.
 # This leaves global streaming budgets and non-color material maps alone.

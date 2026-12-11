@@ -569,6 +569,26 @@ namespace
         return Component;
     }
 
+    void ApplyFleetRoleMarkings(UStaticMeshComponent& Hull, const ShipDesign* Design, const char* Registry)
+    {
+        // Material primitive data 0–1 is reserved for damage and wear seed.
+        constexpr int32 FleetRolePaintIndex = 12;
+        const FString Name = Design ? UTF8_TO_TCHAR(Design->name) : TEXT("");
+        const FString Pennant = Registry ? UTF8_TO_TCHAR(Registry) : TEXT("");
+        FVector4 RolePaint(0., 0., 0., 0.);
+        if (Name == TEXT("BerentsMedical") || Name == TEXT("BaikalMedical"))
+            RolePaint = FVector4(.42, .014, .025, 1.);
+        else if (Name == TEXT("SpectreEW") || Name == TEXT("VolnarisEW"))
+            RolePaint = FVector4(.011, .21, .205, 1.);
+        else if (Pennant.StartsWith(TEXT("AR-")))
+            RolePaint = FVector4(.31, .105, .029, 1.);
+        else if (Pennant.StartsWith(TEXT("AO-")) || Name == TEXT("TankerA") || Name == TEXT("TankerB"))
+            RolePaint = FVector4(.44, .245, .042, 1.);
+        else if (Pennant.StartsWith(TEXT("AF-")))
+            RolePaint = FVector4(.175, .073, .029, 1.);
+        Hull.SetCustomPrimitiveDataVector4(FleetRolePaintIndex, RolePaint);
+    }
+
     void ApplyFleetFactionInsignia(AShipActor& Ship, UStaticMeshComponent& Emblem)
     {
         const ShipDesign* Design = Ship.GetRuntimeShip() ? Ship.GetRuntimeShip()->Design() : nullptr;
@@ -1045,6 +1065,12 @@ void AShipActor::RebuildNavLights()
     for (int32 Index = 0; Index < NavLightDefs.Num(); ++Index)
     {
         FShipNavLightDef Def = NavLightDefs[Index];
+        if (NavLightIntensityMultiplier >= 1.f && NavLightRadiusMultiplier >= 1.f)
+        {
+            // The generic preview definitions predate the physical beacon bulbs.
+            Def.Intensity = FMath::Min(Def.Intensity, 120.f);
+            Def.Radius = FMath::Min(Def.Radius, 55.f);
+        }
         Def.LocalOffset = FitNavLightToHull(Def.LocalOffset, *LightRoot, NavLightBulbMesh);
 
         const FString Name = FString::Printf(TEXT("NavLight_%d"), Index);
@@ -1110,7 +1136,7 @@ void AShipActor::RebuildNavLights()
 
                          MID->SetScalarParameterValue(
                             TEXT("GlowIntensity"),
-                            FMath::Max(1.0f, Def.Intensity * 0.002f));
+                            FMath::Max(1.0f, Def.Intensity * NavLightIntensityMultiplier * 0.002f));
 
                         Bulb->SetMaterial(0, MID);
                         NavLightBulbMIDs.Add(MID);
@@ -1327,7 +1353,7 @@ void AShipActor::UpdateNavLights(float DeltaTime)
             {
                 const float Glow =
                     bVisible
-                    ? FMath::Max(1.0f, Def.Intensity * 0.01f)
+                    ? FMath::Max(1.0f, Def.Intensity * NavLightIntensityMultiplier * 0.01f)
                     : 0.0f;
 
                 MID->SetVectorParameterValue(TEXT("GlowColor"), Def.Color);
@@ -1977,6 +2003,7 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
     {
         HullMesh->SetCustomPrimitiveDataFloat(0,0.f);
         HullMesh->SetCustomPrimitiveDataFloat(1,InShip?float(GetTypeHash(FString(InShip->GetName()))%65536)/65536.f:0.f);
+        ApplyFleetRoleMarkings(*HullMesh, InShip ? InShip->Design() : nullptr, InShip ? InShip->Registry() : nullptr);
     }
     NativeGeometry.Reset();
     if(InShip) InShip->BindNativePresentation(this);
@@ -2400,6 +2427,11 @@ void AShipActor::BuildNavLightsFromRuntime()
                 RuntimeNavLight->GetBeaconRadius(BeaconIndex);
 
             const ShipDesign* LightDesign = RuntimeShip ? RuntimeShip->Design() : SnapshotVisualDesign;
+            if (LightDesign && (static_cast<uint32>(LightDesign->type) & static_cast<uint32>(CLASSIFICATION::STARSHIPS)))
+            {
+                Def.Intensity = FMath::Min(Def.Intensity, 120.f);
+                Def.Radius = FMath::Min(Def.Radius, 55.f);
+            }
             if(LightDesign && FCStringAnsi::Stricmp(LightDesign->name,"Orion")==0 &&
                (Def.Color.R>Def.Color.G*2.0f || Def.Color.G>Def.Color.R*2.0f))
             {
@@ -2510,6 +2542,8 @@ void AShipActor::InitializeSnapshotPropulsion(const ShipDesign* Design)
 {
     if (!Design) return;
     SnapshotVisualDesign = Design;
+    if (HullMesh)
+        ApplyFleetRoleMarkings(*HullMesh, Design, nullptr);
     ConfigureWeaponHardpointsFromShipDef(UTF8_TO_TCHAR(Design->name));
     const int32 MainIndex = Design->main_drive;
     const Drive* MainDrive = Design->drives.size() > 0
@@ -2879,8 +2913,8 @@ void AShipActor::AddRuntimeNavLightComponent(const FShipNavLightDef& AuthoredDef
         FAttachmentTransformRules::KeepRelativeTransform);
 
     NavComp->ApplyDefinition(Def);
-    if (GetPresentationUnitsPerMeter() != 1.0)
-        NavComp->SetGlobalMultipliers(1.f, static_cast<float>(GetPresentationUnitsPerMeter()));
+    NavComp->SetGlobalMultipliers(NavLightIntensityMultiplier,
+        NavLightRadiusMultiplier * static_cast<float>(GetPresentationUnitsPerMeter()));
     NavComp->SetRelativeLocation(Def.LocalOffset);
     NavComp->SetRelativeRotation(Def.LocalRotation);
 
@@ -2908,7 +2942,8 @@ void AShipActor::AddRuntimeNavLightComponent(const FShipNavLightDef& AuthoredDef
         if (Glow)
         {
             Glow->SetVectorParameterValue(TEXT("GlowColor"), Def.Color);
-            Glow->SetScalarParameterValue(TEXT("GlowIntensity"), FMath::Max(1.0f, Def.Intensity * 0.01f));
+            Glow->SetScalarParameterValue(TEXT("GlowIntensity"),
+                FMath::Max(1.0f, Def.Intensity * NavLightIntensityMultiplier * 0.01f));
         }
         Bulb->RegisterComponent();
     }

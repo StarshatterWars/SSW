@@ -8,6 +8,7 @@
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
 namespace
 {
     const FVector RampHinge(0., -247., -6.6);
@@ -15,6 +16,8 @@ namespace
     constexpr double RampTravel = 37.;
     constexpr double RampLength = 77.;
     constexpr double RampMaxSlope = 43.;
+    constexpr float RunningLightIntensity = .035f;
+    constexpr float RunningLightRadius = .12f;
 
     UStaticMesh* LoadZodiacCabinAsset(const TCHAR* Name)
     {
@@ -28,7 +31,8 @@ namespace
 
 AZodiacShipActor::AZodiacShipActor()
 {
-
+    NavLightIntensityMultiplier = RunningLightIntensity;
+    NavLightRadiusMultiplier = RunningLightRadius;
     SetActorScale3D(FVector(ZodiacCarrierHullScale));
 
     ApplyAuthoredAttachmentDefaults();
@@ -116,6 +120,8 @@ void AZodiacShipActor::ApplyAuthoredAttachmentDefaults()
 
 void AZodiacShipActor::OnConstruction(const FTransform& Transform)
 {
+    NavLightIntensityMultiplier = FMath::Min(NavLightIntensityMultiplier, RunningLightIntensity);
+    NavLightRadiusMultiplier = FMath::Min(NavLightRadiusMultiplier, RunningLightRadius);
     if (GetActorScale3D().Equals(FVector(ZodiacLegacyHullScale), 0.0001))
         SetActorScale3D(FVector(ZodiacCarrierHullScale));
     if (FMath::IsNearlyEqual(AuthoredCockpitScale, 0.02f))
@@ -159,6 +165,7 @@ void AZodiacShipActor::OnConstruction(const FTransform& Transform)
     if (!GetRuntimeShip())
     {
         ApplyCabinFit(PreviewCabinFit);
+        ApplyRoleLivery(PreviewCabinFit);
         RampProgress = bPreviewRearRampOpen ? 1.f : 0.f;
         SeatProgress = bPreviewRearRampOpen ? 0.f : 1.f;
     }
@@ -167,10 +174,11 @@ void AZodiacShipActor::OnConstruction(const FTransform& Transform)
 
 void AZodiacShipActor::BindRuntimeShip(Ship* InShip)
 {
-    if (GetRuntimeShip() != InShip)
+    const bool bChangedShip = GetRuntimeShip() != InShip;
+    EZodiacCabinFit Fit = PreviewCabinFit;
+    if (bChangedShip)
     {
         const ShipDesign* Design = InShip ? InShip->Design() : nullptr;
-        EZodiacCabinFit Fit = PreviewCabinFit;
         if (Design)
         {
             Fit = EZodiacCabinFit::LCA;
@@ -178,6 +186,8 @@ void AZodiacShipActor::BindRuntimeShip(Ship* InShip)
                 Fit = EZodiacCabinFit::SWACS;
             else if (FCStringAnsi::Stricmp(Design->name, "ZodiacAmbulance") == 0)
                 Fit = EZodiacCabinFit::Ambulance;
+            else if (FCStringAnsi::Stricmp(Design->name, "Prospector") == 0)
+                Fit = EZodiacCabinFit::Mining;
         }
         ApplyCabinFit(Fit);
         bRampRequestedOpen = false;
@@ -186,7 +196,34 @@ void AZodiacShipActor::BindRuntimeShip(Ship* InShip)
         SeatProgress = 1.f;
     }
     Super::BindRuntimeShip(InShip);
+    if (bChangedShip)
+        ApplyRoleLivery(Fit);
     UpdateCabinMechanisms();
+}
+
+void AZodiacShipActor::ApplyRoleLivery(EZodiacCabinFit Fit)
+{
+    if (!HullMesh || (Fit == EZodiacCabinFit::LCA && !RoleLivery))
+        return;
+
+    const int32 Slot = HullMesh->GetMaterialIndex(TEXT("Main"));
+    if (Slot == INDEX_NONE)
+        return;
+    if (!RoleLivery || HullMesh->GetMaterial(Slot) != RoleLivery)
+        RoleLivery = HullMesh->CreateDynamicMaterialInstance(Slot);
+    if (!RoleLivery)
+        return;
+
+    FLinearColor Paint(.012f, .047f, .136f);
+    switch (Fit)
+    {
+    case EZodiacCabinFit::Ambulance: Paint = FLinearColor(.42f, .014f, .025f); break;
+    case EZodiacCabinFit::Mining: Paint = FLinearColor(.175f, .073f, .029f); break;
+    case EZodiacCabinFit::SWACS: Paint = FLinearColor(.011f, .21f, .205f); break;
+    default: break;
+    }
+    RoleLivery->SetVectorParameterValue(TEXT("LiveryTint"), Paint);
+    RoleLivery->SetScalarParameterValue(TEXT("LiveryAccentStrength"), Fit == EZodiacCabinFit::Mining ? 1.f : 0.f);
 }
 
 void AZodiacShipActor::ApplyCabinFit(EZodiacCabinFit Fit)
@@ -205,10 +242,19 @@ bool AZodiacShipActor::HasRearBoarding() const
         && !bNetworkChaseView;
 }
 
+void AZodiacShipActor::ConfigureInspectionBerth()
+{
+    bInspectionBerth = true;
+    PreviewGearDeployment = 1.f;
+    Tags.AddUnique(TEXT("OrionZodiacInspection"));
+}
+
 bool AZodiacShipActor::CanOperateRearRamp() const
 {
     const Ship* Runtime = GetRuntimeShip();
-    return HasRearBoarding() && Runtime && Runtime->GetDock() && Runtime->GetFlightPhase() < EOPSMode::LOCKED;
+    return HasRearBoarding() && (Runtime
+        ? Runtime->GetDock() && Runtime->GetFlightPhase() < EOPSMode::LOCKED
+        : bInspectionBerth);
 }
 
 bool AZodiacShipActor::RequestRearRamp(bool bOpen)
@@ -239,7 +285,7 @@ double AZodiacShipActor::ResolveRampPitch() const
         const FVector DeckProbe = RampHinge - FVector(0., Run, 0.);
         FHitResult Hit;
         if (!GetWorld()->LineTraceSingleByChannel(Hit, Frame.TransformPosition(DeckProbe + FVector(0., 0., 4.)),
-            Frame.TransformPosition(DeckProbe - FVector(0., 0., RampLength)), ECC_Visibility, Query)
+            Frame.TransformPosition(DeckProbe - FVector(0., 0., RampLength)), ECC_Pawn, Query)
             || FVector::DotProduct(Hit.ImpactNormal, HullMesh->GetUpVector()) < .8)
             return 0.;
         Down = RampHinge.Z - Frame.InverseTransformPosition(Hit.ImpactPoint).Z;

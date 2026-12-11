@@ -6,9 +6,15 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "FlightDeck.h"
+#include "Materials/MaterialInterface.h"
+#include "NavLightComponent.h"
+#include "OrionLaunchBayComponent.h"
+#include "OrionShipActor.h"
 #include "Ship.h"
 #include "ShipDesign.h"
+#include "StaticMeshCompiler.h"
 #include "ZodiacShipActor.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FZodiacBoardingTest, "Starshatter.Fighter.ZodiacRampAndCabinFits",
@@ -30,6 +36,15 @@ bool FZodiacBoardingTest::RunTest(const FString&)
     Zodiac->SetActorScale3D(FVector(10.));
     if (!TestTrue(TEXT("Rear boarding has all moving assets"), Zodiac->HasRearBoarding()))
         return false;
+    if (!TestTrue(TEXT("The Zodiac retains its exterior running lights"), Zodiac->NavLights.Num() > 0))
+        return false;
+    for (const auto* Light : Zodiac->NavLights)
+    {
+        TestTrue(TEXT("Running light intensity is reduced from its authored floodlight level"),
+            Light->Intensity <= Light->GetDefinition().Intensity * .04f);
+        TestTrue(TEXT("Running lights have short local spill"),
+            Light->AttenuationRadius <= Light->GetDefinition().Radius * .13f);
+    }
 
     const FTransform Hull = Zodiac->HullMesh->GetComponentTransform();
     auto* DeckActor = World->SpawnActor<AActor>();
@@ -46,11 +61,12 @@ bool FZodiacBoardingTest::RunTest(const FString&)
     Design.integrity = 1000.;
     FlightDeck Dock;
     Dock.SetLaunchDeck();
-    struct FFit { const ANSICHAR* ShipName; const TCHAR* MeshName; };
+    struct FFit { const ANSICHAR* ShipName; const TCHAR* MeshName; FLinearColor Paint; float Accent; };
     const FFit Fits[] = {
-        {"Zodiac", TEXT("SM_ZodiacLCATroopFit")},
-        {"ZodiacSWACS", TEXT("SM_ZodiacSWACSFit")},
-        {"ZodiacAmbulance", TEXT("SM_ZodiacAmbulanceFit")},
+        {"ZodiacSWACS", TEXT("SM_ZodiacSWACSFit"), FLinearColor(.011f, .21f, .205f), 0.f},
+        {"ZodiacAmbulance", TEXT("SM_ZodiacAmbulanceFit"), FLinearColor(.42f, .014f, .025f), 0.f},
+        {"Prospector", TEXT("SM_ZodiacLCATroopFit"), FLinearColor(.175f, .073f, .029f), 1.f},
+        {"Zodiac", TEXT("SM_ZodiacLCATroopFit"), FLinearColor(.012f, .047f, .136f), 0.f},
     };
     for (const FFit& Fit : Fits)
     {
@@ -69,6 +85,13 @@ bool FZodiacBoardingTest::RunTest(const FString&)
         if (!TestTrue(TEXT("The simulation design selects its cabin"),
             Cabin && (*Cabin)->GetStaticMesh() && (*Cabin)->GetStaticMesh()->GetFName() == FName(Fit.MeshName)))
             return false;
+        auto* Material = Zodiac->HullMesh->GetMaterial(Zodiac->HullMesh->GetMaterialIndex(TEXT("Main")));
+        FLinearColor Paint;
+        float Accent = -1.f;
+        TestTrue(TEXT("The simulation design selects its paint"), Material &&
+            Material->GetVectorParameterValue(FMaterialParameterInfo(TEXT("LiveryTint")), Paint) && Paint.Equals(Fit.Paint));
+        TestTrue(TEXT("Only the mining hull uses the gold accent"), Material &&
+            Material->GetScalarParameterValue(FMaterialParameterInfo(TEXT("LiveryAccentStrength")), Accent) && Accent == Fit.Accent);
 
         if (!TestTrue(TEXT("Ramp starts deploying when the deck is in range"), Zodiac->RequestRearRamp(true)))
             return false;
@@ -93,6 +116,48 @@ bool FZodiacBoardingTest::RunTest(const FString&)
         Shuttle.SetFlightPhase(EOPSMode::LAUNCH);
         TestFalse(TEXT("Ramp cannot deploy during launch"), Zodiac->RequestRearRamp(true));
     }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionZodiacInspectionTest, "Starshatter.Fighter.ZodiacInspectionBerth",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionZodiacInspectionTest::RunTest(const FString&)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    FScopedSSWTestWorldContext Context(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); };
+
+    auto* Layout = LoadObject<UOrionLaunchBayLayout>(nullptr,
+        TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay"));
+    auto* OrionClass = LoadClass<AOrionShipActor>(nullptr, TEXT("/Game/Models/Orion/BP_Orion.BP_Orion_C"));
+    if (!TestNotNull(TEXT("The Orion layout loads"), Layout) || !TestNotNull(TEXT("The Orion class loads"), OrionClass))
+        return false;
+    TArray<UStaticMesh*> CollisionMeshes;
+    for (const auto& Group : Layout->MeshGroups)
+        if (Group.bWalkCollision && Group.Mesh)
+            CollisionMeshes.AddUnique(Group.Mesh.Get());
+    FStaticMeshCompilingManager::Get().FinishCompilation(CollisionMeshes);
+
+    auto* Orion = World->SpawnActor<AOrionShipActor>(OrionClass);
+    if (!TestNotNull(TEXT("The Orion spawns"), Orion))
+        return false;
+    Orion->SetPresentationUnitsPerMeter(100.);
+    auto* Bay = Orion->FindComponentByClass<UOrionLaunchBayComponent>();
+    if (!TestTrue(TEXT("The live launch bay loads"), Bay && Bay->LoadLayout(*Orion->HullMesh)))
+        return false;
+    AZodiacShipActor* Zodiac = nullptr;
+    for (TActorIterator<AZodiacShipActor> It(World); It; ++It)
+        if (It->ActorHasTag(TEXT("OrionZodiacInspection")))
+            Zodiac = *It;
+    if (!TestNotNull(TEXT("A Zodiac is parked on the inspection apron"), Zodiac))
+        return false;
+    TestNull(TEXT("Inspection does not use a sortie slot"), Zodiac->GetRuntimeShip());
+    TestEqual(TEXT("The parked Zodiac has its gear down"), Zodiac->GetLandingGearDeployment(), 1.f);
+    if (!TestTrue(TEXT("The ramp clears the apron and can be lowered"), Zodiac->RequestRearRamp(true)))
+        return false;
+    Zodiac->Tick(1.4f);
+    TestTrue(TEXT("Visitors can use the ramp"), Zodiac->IsRearRampOpen());
     return true;
 }
 #endif
