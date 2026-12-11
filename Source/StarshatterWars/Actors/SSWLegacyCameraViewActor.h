@@ -20,5 +20,10 @@ public:
     void ApplyLegacyView(const FVector& WorldPosition,
                          const FVector& WorldForward,
                          const FVector& WorldRight,
-                         const FVector& WorldUp);
+                         const FVector& WorldUp,
+                         float NearClip = 0.f);
+    void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
+
+private:
+    float CabinNearClip = 0.f;
 };

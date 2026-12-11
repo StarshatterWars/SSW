@@ -54,6 +54,7 @@ public:
     void SetCampaignNumber(int32 InCampaignNumber) { CurrentCampaignNumber = InCampaignNumber; }
 
     virtual void NativeConstruct() override;
+    virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
     virtual FReply NativeOnKeyDown(

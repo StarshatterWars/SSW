@@ -141,6 +141,7 @@ public:
     void ClearCutsceneCombat(const Sim& CutsceneSim);
 private:
     void SyncLegacyCameraView();
+    TWeakObjectPtr<class AZodiacShipActor> CinematicZodiac;
     void UpdateMissionWaypoints();
     void ClearMissionWaypoints();
     TArray<FString> SelectedJumpRoute;

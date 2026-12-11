@@ -62,6 +62,34 @@ bool FCinematicAuthoredContinuityTest::RunTest(const FString&)
         TestEqual(TEXT("Airborne shuttle retains its home squadron"),Proteus->Squadron,FString(TEXT("Lifters")));
         MissionElement Flying;Flying.SetCarrier(TCHAR_TO_ANSI(*Proteus->Carrier));Flying.SetSquadron(TCHAR_TO_ANSI(*Proteus->Squadron));
         TestFalse(TEXT("Actual spawn classifier creates a flying shuttle"),Flying.IsSquadron());
+        if (TestEqual(TEXT("Proteus flies an offset leg and a recovery handoff"), Proteus->Navpoint.Num(), 2))
+        {
+            const auto& Turn = Proteus->Navpoint[0];
+            const auto& Recover = Proteus->Navpoint[1];
+            const FVector Inbound = (Turn.ObjectiveLocation - Proteus->Location).GetSafeNormal();
+            const FVector Final = Recover.ObjectiveLocation - Turn.ObjectiveLocation;
+            const double LeftTurn = FMath::RadiansToDegrees(FMath::Atan2(
+                FVector::CrossProduct(Inbound, Final.GetSafeNormal()).Z, FVector::DotProduct(Inbound, Final.GetSafeNormal())));
+            TestTrue(TEXT("The plotted approach turns left 15 degrees"), FMath::IsNearlyEqual(LeftTurn, 15.0, 0.01));
+            TestTrue(TEXT("The carrier handoff has four kilometers of straight final"), FMath::IsNearlyEqual(Final.Size(), 4000.0));
+            TestEqual(TEXT("The first waypoint leaves recovery clear until final"), Turn.Action, EInstruction::Vector);
+            TestEqual(TEXT("The last waypoint hands over to carrier recovery"), Recover.Action, EInstruction::RTB);
+        }
+    }
+    TestTrue(TEXT("The hard-dock call follows actual Proteus recovery"), Intro.Event.ContainsByPredicate([](const auto& Event)
+    {
+        return Event.EventType == MISSIONEVENT_TYPE::MESSAGE && Event.EventSound == TEXT("Intro-4") &&
+            Event.EventTrigger == MISSIONEVENT_TRIGGER::TRIGGER_DOCK && Event.TriggerShip == TEXT("Proteus");
+    }));
+    const auto* ArchonJump = Intro.Event.FindByPredicate([](const auto& Event)
+    { return Event.EventType == MISSIONEVENT_TYPE::JUMP && Event.EventShip == TEXT("Archon"); });
+    const auto* GameTitle = Intro.Event.FindByPredicate([](const auto& Event)
+    { return Event.EventType == MISSIONEVENT_TYPE::DISPLAY && Event.EventImage == TEXT("StarshatterWars"); });
+    if (TestNotNull(TEXT("Archon has a quantum departure cue"), ArchonJump) &&
+        TestNotNull(TEXT("The ending has a Starshatter Wars title cue"), GameTitle))
+    {
+        TestEqual(TEXT("The title is timed from the same real docking event"), GameTitle->EventTrigger, ArchonJump->EventTrigger);
+        TestEqual(TEXT("The title follows the carrier jump by three seconds"), GameTitle->EventDelay - ArchonJump->EventDelay, 3);
     }
     for(const auto& Event:Intro.Event)
         if(Event.EventType==MISSIONEVENT_TYPE::JUMP || Event.EventType==MISSIONEVENT_TYPE::END_SCENE)

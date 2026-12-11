@@ -116,10 +116,10 @@ element: {
    iff:       1
    playable:  false
    region:    "Borova"
-   loc:       (1220, 8500, 0)
+   loc:       (2023.847577, 14400, 0)
 
-   // Request recovery at the outer holding point before entering the carrier
-   // avoidance envelope; autoland then follows the cleared recovery corridor.
+   // Offset leg into a 15-degree port turn and a straight final to the existing recovery handoff.
+   navpt:     { cmd: Vector, loc: (1220, 11400, 0), speed: 250 }
    navpt:     { cmd: RTB,    loc: (1220, 7400, 0), speed: 100 }
 }
 
@@ -128,54 +128,28 @@ element: {
 // carrier. Departure and closing cards wait for the actual simulation dock event;
 // no actor is teleported and no flight phase is forced.
 event: { type: BeginScene, time: 0, message: "Training Introduction" }
-event: { type: Hold, time: 0, param: 50, event_ship: "Proteus" }
+event: { type: Hold, time: 0, param: 11, event_ship: "Proteus" }
 event: { type: Camera, time: 0.01, param: 3, target: "body:Borova", vec: (1.15, 0.16, 1.55e7) }
 event: { type: Camera, time: 0.01, param: 5, vec: (0.035,0.004,0) }
 event: { type: Display, time: 1, message: "Borova Orbit", fade: (0.45,2.7,0.45) }
-event: { type: Camera, time: 5, param: 3, target: "Proteus", vec: (1.05, 0.21, 235) }
-event: { type: Camera, time: 5, param: 5, vec: (0.06,0,0) }
+event: { type: Camera, time: 5, param: 1, target: "Proteus" }
 event: { type: Display, time: 5, message: "Training Shuttle 'Proteus'" }
-
 event: { type: Message, time: 5, sound: "Intro-1" }
 event: { type: Message, time: 15, sound: "Intro-2" }
+event: { type: Message, time: 69, trigger: Range, trigger_ship: "Proteus", trigger_target: "Archon", trigger_param: 3900, sound: "Intro-3" }
 
-event: { type: Camera, time: 30, param: 3, target: "Archon", vec: (2.1, 0.24, 4050) }
-event: { type: Camera, time: 30, param: 5, vec: (0.05,0,0) }
-event: { type: Display, time: 30, message: "Task Force 3.7" }
-event: { type: Display, time: 30, message: "CV-71 'Archon'" }
-event: { type: Camera, time: 42, param: 3, target: "Proteus", vec: (2.12, 0.14, 255) }
-event: { type: Camera, time: 42, param: 5, vec: (-0.05,0,0) }
-event: { type: Message, time: 52, sound: "Intro-3" }
-
-event: { type: Camera, time: 60, param: 3, target: "Archon", vec: (1.8, 0.27, 4300) }
-event: { type: Camera, time: 60, param: 5, vec: (0.05,0,0) }
-event: { type: Message, time: 60, sound: "Intro-4" }
-event: { type: Display, time: 60, message: "Task Force 3.7" }
-event: { type: Display, time: 60, message: "CV-71 'Archon'" }
-event: { type: Camera, time: 70, param: 3, target: "Stalwart", vec: (2.4, 0.16, 2550) }
-event: { type: Camera, time: 70, param: 5, vec: (0.05,0,0) }
-event: { type: Display, time: 70, message: "CA-524 'Stalwart'" }
-event: { type: Camera, time: 74, param: 3, target: "Gerson", vec: (1.98, 0.23, 1350) }
-event: { type: Camera, time: 74, param: 5, vec: (0.05,0,0) }
-event: { type: Display, time: 74, message: "DD/E-682 'Gerson'" }
-event: { type: Camera, time: 78, param: 3, target: "Simmons", vec: (2.35, 0.2, 1350) }
-event: { type: Camera, time: 78, param: 5, vec: (0.05,0,0) }
-event: { type: Display, time: 78, message: "DD/E-687 'Simmons'" }
-
-// Show the approach until capture; change focus before the recovered shuttle
-// is retired by the normal hangar path.
-event: { type: Camera, time: 85, param: 2, target: "Proteus", vec: (18, -145, 27) }
-// The chase camera follows the shuttle heading until recovery.
+// The carrier answers only after the real recovery completes.
+event: { type: Message, trigger: Dock, trigger_ship: "Proteus", sound: "Intro-4" }
 event: { type: Camera, trigger: Dock, trigger_ship: "Proteus", param: 3, target: "Archon", vec: (2,0.3,6000) }
 event: { type: Camera, trigger: Dock, trigger_ship: "Proteus", param: 5, vec: (0.05,0,0) }
 
-event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 1, event_ship: "Simmons", target: "Tulkas" }
-event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 3, event_ship: "Gerson", target: "Tulkas" }
-event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 4, event_ship: "Stalwart", target: "Tulkas" }
-event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 5, event_ship: "Archon", target: "Tulkas" }
-event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 6, image: "Black", fade: (1,15,1), rect: (0,0,0,0) }
-event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 7, image: "StarshatterWars", fade: (1,11,1), rect: (0,0,0,0) }
-event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 18, message: "Janus System - Janek Orbit", fade: (0.5,2,0.5) }
-event: { type: EndScene, trigger: Dock, trigger_ship: "Proteus", delay: 21, message: "Training Introduction End" }
+event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 9, event_ship: "Simmons", target: "Tulkas" }
+event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 10, event_ship: "Gerson", target: "Tulkas" }
+event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 11, event_ship: "Stalwart", target: "Tulkas" }
+event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 12, event_ship: "Archon", target: "Tulkas" }
+event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 14, image: "Black", fade: (1,15,1), rect: (0,0,0,0) }
+event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 15, image: "StarshatterWars", fade: (1,11,1), rect: (0,0,0,0) }
+event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 25, message: "Janus System - Janek Orbit", fade: (0.5,2,0.5) }
+event: { type: EndScene, trigger: Dock, trigger_ship: "Proteus", delay: 28, message: "Training Introduction End" }
 event: { type: Exit }
 // EOF

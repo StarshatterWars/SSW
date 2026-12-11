@@ -199,8 +199,9 @@ def render_scene(args, ffmpeg, number, scene, source, build_hash, destination):
         card_image = run / "closing-card.png"
         card_image.write_bytes(image[:offset])
         inputs = ["-f", "image2", "-loop", "1", "-framerate", str(rate), "-i", str(card_image)]
-        card_start = max(0, duration - 14)
-        graph = f"[0:v]{cinematic_filters(duration,scene)},fade=t=out:st={max(0,duration-16):.3f}:d=1[base];[2:v]scale=1920:1080,format=rgba,fade=t=in:st=0:d=1:alpha=1,setpts=PTS+{card_start:.3f}/TB[card];[base][card]overlay=0:0:enable='gte(t,{card_start:.3f})',fade=t=out:st={max(0,duration-.75):.3f}:d=0.75[finished]"
+        card_start = max(0, duration - 13)
+        # The carrier jumps 16 seconds from the end. Keep the burst in picture.
+        graph = f"[0:v]{cinematic_filters(duration,scene)},fade=t=out:st={max(0,card_start-.7):.3f}:d=0.7[base];[2:v]scale=1920:1080,format=rgba,fade=t=in:st=0:d=1:alpha=1,setpts=PTS+{card_start:.3f}/TB[card];[base][card]overlay=0:0:enable='gte(t,{card_start:.3f})',fade=t=out:st={max(0,duration-.75):.3f}:d=0.75[finished]"
         visual = ["-filter_complex_threads", "2", "-filter_complex", graph]
         video_map = "[finished]"
     subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "warning", "-y", "-f", "concat", "-safe", "0", "-i", str(playlist), "-i", str(audio), *inputs, *visual, "-map", video_map, "-map", "1:a:0", "-af", f"afade=t=out:st={max(0,duration-0.75):.3f}:d=0.75", *args.encoder_options, "-pix_fmt", "yuv420p", "-r", str(rate), "-fps_mode", "cfr", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(duration), "-stats_period", "2", "-progress", str(run / "encode-progress.txt"), str(temporary)], check=True)

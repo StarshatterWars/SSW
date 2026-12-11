@@ -166,6 +166,8 @@ CameraManager::SetShip(Ship* s)
 void
 CameraManager::SetMode(int m, double t)
 {
+	if (m != MODE_CHASE)
+		scripted_chase_offset.Reset();
 	if (requested_mode == m)
 		return;
 
@@ -312,7 +314,6 @@ void
 CameraManager::CycleViewObject()
 {
 	if (!ship) return;
-
 	Ship* const Current = external_ship;
 	external_ship = nullptr;
 
@@ -376,6 +377,18 @@ CameraManager::CommitScriptedOrbit()
 
 // +---------------------------------------------------------------------+
 
+void CameraManager::SetScriptedCockpitView(Ship* target)
+{
+	if (!ship || !target)
+		return;
+
+	SetViewObject(target, true, true);
+	mode = MODE_COCKPIT;
+	requested_mode = MODE_NONE;
+	old_mode = MODE_NONE;
+	transition = 0;
+}
+
 void
 CameraManager::SetViewOrbital(Orbital* orb)
 {
@@ -413,6 +426,7 @@ CameraManager::SetViewObject(Ship* obj, bool quick, bool bScriptedCameraEvent)
 	if (!ship) return;
 	// Script authorization belongs to the current camera target, not to every external camera.
 	if (!bScriptedCameraEvent) scripted_view_ship = nullptr;
+	scripted_chase_offset.Reset();
 
 	if (!obj) {
 		obj = ship;
@@ -786,6 +800,15 @@ CameraManager::Virtual(double seconds)
 
 // +--------------------------------------------------------------------+
 
+void CameraManager::SetScriptedChaseView(Ship* target, const FVector& offset)
+{
+	mode = MODE_CHASE;
+	requested_mode = MODE_NONE;
+	transition = 0;
+	SetViewObject(target, true, true);
+	scripted_chase_offset = offset;
+}
+
 void
 CameraManager::Chase(double seconds)
 {
@@ -796,11 +819,13 @@ CameraManager::Chase(double seconds)
 	else if (requested_mode == MODE_CHASE)
 		step = 1.0 - transition;
 
-	camera.Clone(ship->GetCam());
+	const bool bScriptedChase = scripted_view_ship && scripted_chase_offset.IsSet();
+	auto* subject = bScriptedChase ? scripted_view_ship : ship;
+	camera.Clone(subject->GetCam());
 
 	FVector VelocityDir = camera.vpn();
 
-	const FVector ShipVel = ship->GetVelocity();
+	const FVector ShipVel = subject->GetVelocity();
 	if (ShipVel.Length() > 10.0f) {
 		VelocityDir = ShipVel.GetSafeNormal();
 		VelocityDir *= 0.25f;
@@ -808,12 +833,15 @@ CameraManager::Chase(double seconds)
 		VelocityDir = VelocityDir.GetSafeNormal();
 	}
 
-	const FVector Chase = ship->GetChaseLocation();   // UE: return FVector
-	const FVector Bridge = ship->GetBridgeLocation();  // UE: return FVector
+	const bool bAuthoredOffset = bScriptedChase && !scripted_chase_offset->IsNearlyZero();
+	const FVector Chase = bAuthoredOffset
+		? scripted_chase_offset.GetValue() : subject->GetChaseLocation();
+	const FVector Bridge = subject->GetBridgeLocation();
 
 	const FVector Cpos =
 		camera.Pos() +
 		camera.vrt() * (Bridge.X * (float)(1.0 - step)) +
+		camera.vrt() * (bAuthoredOffset ? Chase.X * step : 0.0) +
 		camera.vpn() * (Bridge.Y * (float)(1.0 - step)) +
 		camera.vup() * (Bridge.Z * (float)(1.0 - step)) +
 		VelocityDir * (Chase.Y * (float)step) +

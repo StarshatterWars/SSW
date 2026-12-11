@@ -90,6 +90,8 @@ public:
 	virtual void       ExternalElevation(double delta);
 	virtual void       ExternalRange(double delta);
 	virtual void       SetOrbitPoint(double az, double el, double range);
+	void               SetScriptedChaseView(Ship* target, const FVector& offset);
+	void               SetScriptedCockpitView(Ship* target);
 	virtual void       SetOrbitRates(double az_rate, double el_rate, double r_rate);
 
 	static bool        IsViewCentered();
@@ -137,6 +139,7 @@ protected:
 	Ship* external_ship;
 	// Explicit mission-camera focus; never bypass normal combat contact checks for gameplay.
 	Ship* scripted_view_ship = nullptr;
+	TOptional<FVector> scripted_chase_offset;
 	// Protect scripted orbital BODY shots only; ship cameras retain native transitions.
 	bool bPlanetaryCinematicOrbit = false;
 	// Hold one exterior fighter camera from carrier staging to active flight.

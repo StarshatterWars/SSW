@@ -25,7 +25,8 @@ void ASSWLegacyCameraViewActor::ApplyLegacyView(
     const FVector& WorldPosition,
     const FVector& WorldForward,
     const FVector& WorldRight,
-    const FVector& WorldUp)
+    const FVector& WorldUp,
+    float NearClip)
 {
     if (WorldPosition.ContainsNaN() || WorldForward.ContainsNaN() ||
         WorldRight.ContainsNaN() || WorldUp.ContainsNaN())
@@ -38,6 +39,14 @@ void ASSWLegacyCameraViewActor::ApplyLegacyView(
 
     // Same view-basis conversion as the existing ASSWCameraManager bridge.
     // Keep the (X,Y,Z)->(Z,X,Y) simulation axis mapping in the runtime.
+    CabinNearClip = NearClip;
     SetActorLocationAndRotation(WorldPosition,
         FRotationMatrix::MakeFromXZ(Forward, Up).Rotator());
+}
+
+void ASSWLegacyCameraViewActor::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
+{
+    Super::CalcCamera(DeltaTime, OutResult);
+    if (CabinNearClip > 0.f)
+        OutResult.PerspectiveNearClipPlane = CabinNearClip;
 }
