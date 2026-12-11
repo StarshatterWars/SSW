@@ -131,7 +131,7 @@ bool TrafficAI::PatrolAllowed(bool FreeFlight,bool Training,bool Networked,bool 
 FGuid TrafficAI::SchedulePatrol(FGalaxyTrafficState& State,const FGalaxyTrafficSector& Sector,const TArray<FPatrolHull>& Hulls,int32 Maximum)
 {
  if(Sector.bSurface || Hulls.IsEmpty() || Maximum<=0)return {};
- int32 Count=0;for(const auto& Job:State.Journeys)if(Job.bPatrol && !Job.IsFinished()){++Count;if(Job.CurrentSector==Sector.Id)return {};}
+ int32 Count=0;for(const auto& Job:State.Journeys)if(Job.bPatrol && !Job.IsFinished()){++Count;if(Job.CurrentSector==Sector.Id && Job.SupportMission==EGalaxySupportMission::None)return {};}
  if(Count>=Maximum)return {};
  FRandomStream Random(HashCombine(GetTypeHash(Sector.Id),uint32(++State.Sequence)));
  const int32 Roll=Random.RandRange(0,99);const int32 IFF=Roll<15?0:Roll<30?3:Sector.Affiliation;
@@ -143,6 +143,64 @@ FGuid TrafficAI::SchedulePatrol(FGalaxyTrafficState& State,const FGalaxyTrafficS
  Job.CurrentSector=Sector.Id;Job.Route={Sector.Id};Job.Origin=FName(*(Sector.Id.ToString()+TEXT("/TransitA")));Job.Destination=FName(*(Sector.Id.ToString()+TEXT("/TransitB")));
  Job.Phase=EGalaxyTrafficPhase::Traveling;Job.Remaining=900;State.Journeys.Add(Job);return Job.Id;
 }
+
+FGuid TrafficAI::ScheduleSupportMission(FGalaxyTrafficState& State, const FGalaxyTrafficSector& Sector,
+    EGalaxySupportMission Mission, int32 Faction, int32 MaximumPatrols, FGuid PickupHull, FGuid RecoveryHull)
+{
+    if (Sector.bSurface || Sector.Id.IsNone() || (Faction != 1 && Faction != 2) ||
+        (Mission != EGalaxySupportMission::AirborneWarning && Mission != EGalaxySupportMission::MedicalEvacuation))
+        return {};
+    const bool bMedical = Mission == EGalaxySupportMission::MedicalEvacuation;
+    if (bMedical && (!PickupHull.IsValid() || !RecoveryHull.IsValid() || PickupHull == RecoveryHull))
+        return {};
+
+    int32 Active = 0;
+    for (const auto& Job : State.Journeys)
+    {
+        if (!Job.bPatrol || Job.IsFinished())
+            continue;
+        ++Active;
+        if (Job.CurrentSector == Sector.Id && Job.PatrolIFF == Faction && Job.SupportMission == Mission)
+            return {};
+    }
+    if (Active >= MaximumPatrols)
+        return {};
+
+    auto& Job = State.Journeys.AddDefaulted_GetRef();
+    Job.Id = FGuid::NewGuid();
+    Job.bPatrol = true;
+    Job.SupportMission = Mission;
+    Job.SupportPickupHull = PickupHull;
+    Job.SupportRecoveryHull = RecoveryHull;
+    Job.PatrolIFF = Faction;
+    if (bMedical)
+        Job.ShipDesign = Faction == 1 ? TEXT("ZodiacAmbulance") : TEXT("JackalAmbulance");
+    else
+        Job.ShipDesign = Faction == 1 ? TEXT("ZodiacSWACS") : TEXT("JackalSWACS");
+    Job.PilotName = bMedical ? TEXT("Medevac") : TEXT("SWACS");
+    Job.CurrentSector = Sector.Id;
+    Job.Route = {Sector.Id};
+    Job.Origin = FName(*(Sector.Id.ToString() + TEXT("/TransitA")));
+    Job.Destination = FName(*(Sector.Id.ToString() + TEXT("/TransitB")));
+    Job.Phase = EGalaxyTrafficPhase::Traveling;
+    Job.Remaining = 900.;
+    return Job.Id;
+}
+
+bool TrafficAI::ReachMedicalRendezvous(FGalaxyTrafficJourney& Job)
+{
+    if (Job.SupportMission != EGalaxySupportMission::MedicalEvacuation ||
+        Job.Phase != EGalaxyTrafficPhase::Traveling)
+        return false;
+    if (!Job.bSupportPickupReached)
+    {
+        Job.bSupportPickupReached = true;
+        return false;
+    }
+    Job.Phase = EGalaxyTrafficPhase::Completed;
+    return true;
+}
+
 void TrafficAI::TickLegacyIndustry(Sim& Simulation,double Seconds)
 {
     if(!SSWEconomyAuthority::MayAdvanceLocally())return;
@@ -210,7 +268,12 @@ bool TrafficAI::Advance(FGalaxyTrafficJourney& Job,FEconomyState& Economy,double
     if(Job.bPatrol)
     {
         Job.Remaining=FMath::Max(0.0,Job.Remaining-Seconds);
-        if(Job.Remaining<=0){Job.Phase=EGalaxyTrafficPhase::Completed;return true;}
+        if (Job.Remaining <= 0)
+        {
+            Job.Phase = Job.SupportMission == EGalaxySupportMission::MedicalEvacuation
+                ? EGalaxyTrafficPhase::Lost : EGalaxyTrafficPhase::Completed;
+            return true;
+        }
         return false;
     }
     const FName Owner=FEconomyRuntime::IndustryOwner();
@@ -456,7 +519,8 @@ bool TrafficAI::AdvanceScheduled(FGalaxyTrafficJourney& Job,FEconomyState& Econo
     }
     if(Now<Job.TransitionAt)return false;
     // Realized arrivals are continuous gameplay events, never a timer teleport.
-    if(Realized && Job.Phase==EGalaxyTrafficPhase::Traveling && !Arrived)return false;
+    if(Realized && Job.Phase==EGalaxyTrafficPhase::Traveling && !Arrived &&
+        Job.SupportMission != EGalaxySupportMission::MedicalEvacuation)return false;
     const double Boundary=Job.TransitionAt;const double Elapsed=FMath::Max(UE_SMALL_NUMBER,Boundary-Job.LastTransitionAt);
     const auto Before=Job.Phase;const int32 Leg=Job.RouteIndex;
     const bool Complete=Advance(Job,Economy,Elapsed,Realized,Arrived,HopSeconds,Rate);

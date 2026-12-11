@@ -189,6 +189,8 @@ void AZodiacShipActor::BindRuntimeShip(Ship* InShip)
                 Fit = EZodiacCabinFit::Ambulance;
             else if (FCStringAnsi::Stricmp(Design->name, "Prospector") == 0)
                 Fit = EZodiacCabinFit::Mining;
+            else if (FCStringAnsi::Stricmp(Design->name, "ZodiacCargo") == 0)
+                Fit = EZodiacCabinFit::Cargo;
         }
         ApplyCabinFit(Fit);
         bRampRequestedOpen = false;
@@ -228,6 +230,7 @@ void AZodiacShipActor::ApplyRoleLivery(EZodiacCabinFit Fit)
     case EZodiacCabinFit::Ambulance: Paint = FLinearColor(.42f, .014f, .025f); break;
     case EZodiacCabinFit::Mining: Paint = FLinearColor(.175f, .073f, .029f); break;
     case EZodiacCabinFit::SWACS: Paint = FLinearColor(.011f, .21f, .205f); break;
+    case EZodiacCabinFit::Cargo: Paint = FLinearColor(.040f, .040f, .040f); break;
     default: break;
     }
     RoleLivery->SetVectorParameterValue(TEXT("LiveryTint"), Paint);
@@ -241,7 +244,8 @@ void AZodiacShipActor::ApplyCabinFit(EZodiacCabinFit Fit)
         Mesh = TEXT("SM_ZodiacSWACSFit");
     else if (Fit == EZodiacCabinFit::Ambulance)
         Mesh = TEXT("SM_ZodiacAmbulanceFit");
-    CabinMissionFit->SetStaticMesh(LoadZodiacCabinAsset(Mesh));
+    // The shared cabin supplies the cargo deck. The passenger bench kit is removable.
+    CabinMissionFit->SetStaticMesh(Fit == EZodiacCabinFit::Cargo ? nullptr : LoadZodiacCabinAsset(Mesh));
 }
 
 bool AZodiacShipActor::HasRearBoarding() const

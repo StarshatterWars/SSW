@@ -28,6 +28,8 @@
 #include "StarSystem.h"
 #include "OrbitalRegion.h"
 #include "CombatGroupRegistry.h"
+#include "CombatGroup.h"
+#include "CombatUnit.h"
 #include "Campaign.h"
 #include "RepairAI.h"
 #include "StationServices.h"
@@ -77,6 +79,15 @@ Ship* StationAt(Sim& Simulation,const FGalaxyTrafficEndpoint& Endpoint)
     if(Endpoint.Station.IsNone())return nullptr;
     auto* Station=Simulation.FindShip(TCHAR_TO_UTF8(*Endpoint.Station.ToString()),TCHAR_TO_UTF8(*Endpoint.Region.ToString()));
     return Station && !Station->IsDead() && !Station->IsDying()?Station:nullptr;
+}
+
+CombatGroup* FleetOf(const Ship& Craft)
+{
+    auto* Unit = Craft.GetCombatUnit();
+    auto* Group = Unit ? Unit->GetCombatGroup() : nullptr;
+    while (Group && Group->GetType() != ECOMBATGROUP_TYPE::FLEET)
+        Group = Group->GetParent();
+    return Group;
 }
 }
 bool UGalaxyTrafficSubsystem::LoadEconomyCatalogs()
@@ -283,6 +294,61 @@ FVector UGalaxyTrafficSubsystem::Goal(Sim& Simulation,const FGalaxyTrafficEndpoi
         {FVector Berth;if(Station->GetTransferBerth(0,Craft.GetNavigationHullRadius(),Berth))return Berth;}
     return Endpoint.Location;
 }
+void UGalaxyTrafficSubsystem::ScheduleFleetSupport(Sim& Simulation, FGalaxyTrafficState& Traffic,
+    const FGalaxyTrafficSector& Sector)
+{
+    auto* Region = Simulation.GetActiveRegion();
+    if (!Region || Sector.bSurface || Sector.Id != SectorKey(Region))
+        return;
+
+    const int64 Now = FDateTime::UtcNow().ToUnixTimestamp();
+    for (auto Cooldown = Traffic.MedicalPickupCooldownUtc.CreateIterator(); Cooldown; ++Cooldown)
+        if (Cooldown.Value() <= Now)
+            Cooldown.RemoveCurrent();
+
+    for (const int32 Faction : {1, 2})
+    {
+        TArray<Ship*> FleetShips;
+        TArray<Ship*> Hospitals;
+        for (ListIter<Ship> Ships = Region->GetShips(); ++Ships;)
+        {
+            auto* Craft = Ships.value();
+            if (!Craft || !Craft->Design() || Craft->GetIFF() != Faction || Craft->IsDead() ||
+                Craft->IsDying() || !Craft->IsStarship() || Craft->IsStatic())
+                continue;
+            FleetShips.Add(Craft);
+            const ANSICHAR* Medical = Faction == 1 ? "BerentsMedical" : "BaikalMedical";
+            if (FCStringAnsi::Stricmp(Craft->Design()->name, Medical) == 0)
+                Hospitals.Add(Craft);
+        }
+        for (const auto* Hospital : Hospitals)
+        {
+            const auto* Fleet = FleetOf(*Hospital);
+            if (!Fleet)
+                continue;
+            const Ship* Pickup = nullptr;
+            double LowestIntegrity = .8;
+            for (const auto* Craft : FleetShips)
+            {
+                if (Craft == Hospital || FleetOf(*Craft) != Fleet || Craft->Design()->integrity <= 0. ||
+                    Traffic.MedicalPickupCooldownUtc.Contains(Craft->GetHullId()))
+                    continue;
+                const double Integrity = Craft->GetIntegrity() / Craft->Design()->integrity;
+                if (Integrity < LowestIntegrity)
+                {
+                    Pickup = Craft;
+                    LowestIntegrity = Integrity;
+                }
+            }
+            if (Pickup && TrafficAI::ScheduleSupportMission(Traffic, Sector, EGalaxySupportMission::MedicalEvacuation,
+                Faction, MaximumPatrols, Pickup->GetHullId(), Hospital->GetHullId()).IsValid())
+                break;
+        }
+        if (!FleetShips.IsEmpty())
+            TrafficAI::ScheduleSupportMission(Traffic, Sector, EGalaxySupportMission::AirborneWarning, Faction, MaximumPatrols);
+    }
+}
+
 void UGalaxyTrafficSubsystem::Despawn(Sim& Simulation,FGuid Id)
 {
     if(const auto* Name=LiveShips.Find(Id))if(auto* Craft=Simulation.FindShip(TCHAR_TO_UTF8(**Name)))
@@ -418,15 +484,45 @@ void UGalaxyTrafficSubsystem::UpdateLive(Sim& Simulation,FGalaxyTrafficState& Tr
         if(!Region || SectorKey(Region)!=Endpoint->Sector){Craft->SetAutoNav(false);Craft->StopScriptedMotion();continue;}
         if(Craft->GetRegion()!=Region)
         {Craft->SetAutoNav(false);TransportAI::FlyToRegion(*Craft,*Region,Seconds);continue;}
-        const FVector Destination=Goal(Simulation,*Endpoint,*Craft);
+        const bool bMedical = Job.SupportMission == EGalaxySupportMission::MedicalEvacuation;
+        FVector Destination = Goal(Simulation, *Endpoint, *Craft);
+        if (bMedical)
+        {
+            const FGuid TargetId = Job.bSupportPickupReached ? Job.SupportRecoveryHull : Job.SupportPickupHull;
+            const auto* Target = Simulation.FindShipByHullId(TargetId);
+            if (!Target || Target->GetRegion() != Region || Target->GetIFF() != Job.PatrolIFF ||
+                Target->IsDead() || Target->IsDying())
+            {
+                Job.Phase = EGalaxyTrafficPhase::Lost;
+                Despawn(Simulation, Job.Id);
+                continue;
+            }
+            const double Clearance = FMath::Max(2000., Target->GetNavigationHullRadius() + Craft->GetNavigationHullRadius() + 500.);
+            Destination = Target->GetLocation() + Target->GetCam().vrt().GetSafeNormal() * Clearance;
+        }
         const bool Arrived=FVector::DistSquared(Craft->GetLocation(),Destination)<FMath::Square(FMath::Max(800.0,LegacyWaypointArrival::Radius(Craft->GetNavigationHullRadius())));
         if(Arrived && !LiveArrivals.Contains(Job.Id)){LiveArrivals.Add(Job.Id);ScheduleManagement();}
         if(!Arrived)LiveArrivals.Remove(Job.Id);
+        if (Arrived && bMedical)
+        {
+            if (TrafficAI::ReachMedicalRendezvous(Job))
+            {
+                Traffic.MedicalPickupCooldownUtc.Add(Job.SupportPickupHull, FDateTime::UtcNow().ToUnixTimestamp() + 900);
+                Despawn(Simulation, Job.Id);
+            }
+            else
+            {
+                LiveArrivals.Remove(Job.Id);
+                LiveGoals.Remove(Job.Id);
+                Craft->SetAutoNav(false);
+            }
+            continue;
+        }
         if(Arrived && Job.bPatrol){Swap(Job.Origin,Job.Destination);LiveGoals.Remove(Job.Id);Craft->SetAutoNav(false);continue;}
         if(Arrived){Craft->SetAutoNav(false);Craft->StopScriptedMotion();}
         else if(!LiveGoals.Contains(Job.Id) || !LiveGoals.FindChecked(Job.Id).Equals(Destination,100))
         {
-            Craft->SetAutoNav(false);Craft->ClearFlightPlan();auto* Waypoint=new Instruction(Region,OtherHand(Destination));Waypoint->SetSpeed(250);Waypoint->SetWeaponsFree(Job.bPatrol?1:0);Craft->AddNavPoint(Waypoint);Craft->SetAutoNav(true);LiveGoals.Add(Job.Id,Destination);
+            Craft->SetAutoNav(false);Craft->ClearFlightPlan();auto* Waypoint=new Instruction(Region,OtherHand(Destination));Waypoint->SetSpeed(250);Waypoint->SetWeaponsFree(Job.bPatrol && Job.SupportMission == EGalaxySupportMission::None ? 1 : 0);Craft->AddNavPoint(Waypoint);Craft->SetAutoNav(true);LiveGoals.Add(Job.Id,Destination);
         }
     }
 }
@@ -506,7 +602,11 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
         ScheduleElapsed=0;const int32 Count=Traffic.Journeys.Num();
         if(Playing && Instance && Simulation->GetMission() && TrafficAI::PatrolAllowed(Simulation->GetMission()->IsFreeFlight(),Instance->IsTrainingTestSession(),Simulation->IsNetworked(),false))
         {
-            if(const auto* Active=Sectors.Find(SectorKey(Simulation->GetActiveRegion())))TrafficAI::SchedulePatrol(Traffic,*Active,PatrolHulls,MaximumPatrols);
+            if (const auto* Active = Sectors.Find(SectorKey(Simulation->GetActiveRegion())))
+            {
+                ScheduleFleetSupport(*Simulation, Traffic, *Active);
+                TrafficAI::SchedulePatrol(Traffic, *Active, PatrolHulls, MaximumPatrols);
+            }
             TArray<FName> Keys;Sectors.GetKeys(Keys);Keys.Sort([](FName A,FName B){return A.LexicalLess(B);});
             if(!Keys.IsEmpty())TrafficAI::SchedulePatrol(Traffic,Sectors.FindChecked(Keys[Traffic.Sequence%Keys.Num()]),PatrolHulls,MaximumPatrols);
         }
@@ -864,7 +964,8 @@ void UGalaxyTrafficSubsystem::RunManagement()
                 Journey.Remaining -= Elapsed;
                 if (Journey.Remaining <= 0)
                 {
-                    Journey.Phase = EGalaxyTrafficPhase::Completed;
+                    Journey.Phase = Journey.SupportMission == EGalaxySupportMission::MedicalEvacuation
+                        ? EGalaxyTrafficPhase::Lost : EGalaxyTrafficPhase::Completed;
                     Despawn(*Simulation, Journey.Id);
                 }
                 else Realize(*Simulation, Journey, Players->GetEconomy());
@@ -875,7 +976,10 @@ void UGalaxyTrafficSubsystem::RunManagement()
             {
                 ScheduleElapsed = 0;
                 if (const auto* Active = Sectors.Find(SectorKey(Simulation->GetActiveRegion())))
+                {
+                    ScheduleFleetSupport(*Simulation, Traffic, *Active);
                     TrafficAI::SchedulePatrol(Traffic, *Active, PatrolHulls, MaximumPatrols);
+                }
             }
         }
         bManagementWake = false;

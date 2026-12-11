@@ -13852,5 +13852,412 @@
 				"UnitHeading": 0
 			}
 		]
+	},
+	{
+		"Row": "3190th Freight [Dragon Fleet Support]",
+		"Type": "FREIGHT",
+		"Id": 3190,
+		"Name": "Dragon Fleet Support",
+		"DisplayName": "Dragon Fleet Support",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": 150000,
+			"Y": -175000,
+			"Z": 6000
+		},
+		"ParentType": "FLEET",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Dragon Ambulance One",
+				"UnitRegnum": "MAR-LCA-3193",
+				"UnitRegion": "",
+				"UnitClass": "LCA",
+				"UnitDesign": "JackalAmbulance",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Dragon Ambulance Two",
+				"UnitRegnum": "MAR-LCA-3194",
+				"UnitRegion": "",
+				"UnitClass": "LCA",
+				"UnitDesign": "JackalAmbulance",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3501th Freight [Dragon Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3501,
+		"Name": "Dragon Fleet Medical",
+		"DisplayName": "Dragon Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": 130000,
+			"Y": -180000,
+			"Z": 6000
+		},
+		"ParentType": "FLEET",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Varek Sorn Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3501",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3502th Freight [Serpent Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3502,
+		"Name": "Serpent Fleet Medical",
+		"DisplayName": "Serpent Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Volante",
+		"Location": {
+			"X": -390000,
+			"Y": 10000,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 2,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Ilyan Dar Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3502",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3503th Freight [Gryphon Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3503,
+		"Name": "Gryphon Fleet Medical",
+		"DisplayName": "Gryphon Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Garrison",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 3,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Kessa Varn Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3503",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3504th Freight [Manticore Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3504,
+		"Name": "Manticore Fleet Medical",
+		"DisplayName": "Manticore Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Lornas",
+		"Location": {
+			"X": -390000,
+			"Y": 10000,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 4,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Davor Kesh Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3504",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3505th Freight [Baldread Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3505,
+		"Name": "Baldread Fleet Medical",
+		"DisplayName": "Baldread Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Garden",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 5,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Mira Reth Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3505",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3506th Freight [Cyclops Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3506,
+		"Name": "Cyclops Fleet Medical",
+		"DisplayName": "Cyclops Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Kolchev",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 6,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Tovan Korr Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3506",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3507th Freight [Argus Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3507,
+		"Name": "Argus Fleet Medical",
+		"DisplayName": "Argus Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Loris",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 7,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Sena Drax Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3507",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3509th Freight [Black Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3509,
+		"Name": "Black Fleet Medical",
+		"DisplayName": "Black Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Trocanther",
+		"Location": {
+			"X": 130000,
+			"Y": -180000,
+			"Z": 6000
+		},
+		"ParentType": "FLEET",
+		"ParentId": 9,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Vela Sareth Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3509",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3510th Freight [Ghost Fleet Medical]",
+		"Type": "FREIGHT",
+		"Id": 3510,
+		"Name": "Ghost Fleet Medical",
+		"DisplayName": "Ghost Fleet Medical",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": 130000,
+			"Y": -180000,
+			"Z": 6000
+		},
+		"ParentType": "FLEET",
+		"ParentId": 10,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Neral Vok Medical Frigate",
+				"UnitRegnum": "MAR-MFH-3510",
+				"UnitRegion": "",
+				"UnitClass": "Frigate",
+				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
 	}
 ]

@@ -108,6 +108,7 @@ private:
     void EconomyWorkerCompleted();
     FString EconomyProfileToken(bool IncludeSaveRevision=true)const;
     void BuildGraph(Sim&);
+    void ScheduleFleetSupport(Sim&, FGalaxyTrafficState&, const FGalaxyTrafficSector&);
     void UpdateLive(Sim&,FGalaxyTrafficState&,FEconomyState&,double Seconds);
     void Realize(Sim&,FGalaxyTrafficJourney&,FEconomyState&);
     void Despawn(Sim&,FGuid);

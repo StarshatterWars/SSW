@@ -26,6 +26,9 @@ public:
     static bool ApplyServiceRepairHaulReply(FEconomyState&, FRepairHaulAssignment&, FGuid Receipt, bool bDelivered, bool bAccepted);
     static bool PatrolAllowed(bool FreeFlight,bool Training,bool Networked,bool Cinematic);
     static FGuid SchedulePatrol(FGalaxyTrafficState&,const FGalaxyTrafficSector&,const TArray<FPatrolHull>&,int32 MaximumPatrols);
+    static FGuid ScheduleSupportMission(FGalaxyTrafficState&, const FGalaxyTrafficSector&, EGalaxySupportMission,
+        int32 Faction, int32 MaximumPatrols, FGuid PickupHull = {}, FGuid RecoveryHull = {});
+    static bool ReachMedicalRendezvous(FGalaxyTrafficJourney&);
     static void Dispatch(FGalaxyTrafficState&,FEconomyState&,const TMap<FName,FGalaxyTrafficSector>&,
         const TMap<FName,FGalaxyTrafficEndpoint>&,FName ActiveSector,int32 MaximumJourneys);
     static void TickLegacyIndustry(class Sim&,double Seconds);

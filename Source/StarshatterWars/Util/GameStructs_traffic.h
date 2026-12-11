@@ -4,6 +4,8 @@
 
 UENUM()
 enum class EGalaxyTrafficPhase:uint8 { Waiting, Loading, Traveling, Unloading, Completed, Lost, Blocked };
+UENUM()
+enum class EGalaxySupportMission : uint8 { None, AirborneWarning, MedicalEvacuation };
 USTRUCT()
 struct FGalaxyTrafficJourney
 {
@@ -40,6 +42,10 @@ struct FGalaxyTrafficJourney
     UPROPERTY(SaveGame) double BlockedSeconds=0;
     UPROPERTY(SaveGame) bool bReturning=false;
     UPROPERTY(SaveGame) bool bPatrol=false;
+    UPROPERTY(SaveGame) EGalaxySupportMission SupportMission=EGalaxySupportMission::None;
+    UPROPERTY(SaveGame) FGuid SupportPickupHull;
+    UPROPERTY(SaveGame) FGuid SupportRecoveryHull;
+    UPROPERTY(SaveGame) bool bSupportPickupReached=false;
     UPROPERTY(SaveGame) FName ShipDesign;
     UPROPERTY(SaveGame) FString PilotName;
     UPROPERTY(SaveGame) int32 PatrolIFF=0;
@@ -111,6 +117,7 @@ struct FGalaxyTrafficState
     GENERATED_BODY()
     UPROPERTY(SaveGame) TArray<FGalaxyTrafficJourney> Journeys;
     UPROPERTY(SaveGame) TMap<FName,double> SectorLastServed;
+    UPROPERTY(SaveGame) TMap<FGuid,int64> MedicalPickupCooldownUtc;
     UPROPERTY(SaveGame) int32 Sequence=0;
     UPROPERTY(SaveGame) double Clock=0;
 };

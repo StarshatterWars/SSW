@@ -69,6 +69,7 @@ bool FZodiacBoardingTest::RunTest(const FString&)
         {"ZodiacSWACS", TEXT("SM_ZodiacSWACSFit"), FLinearColor(.011f, .21f, .205f), 0.f},
         {"ZodiacAmbulance", TEXT("SM_ZodiacAmbulanceFit"), FLinearColor(.42f, .014f, .025f), 0.f},
         {"Prospector", TEXT("SM_ZodiacLCATroopFit"), FLinearColor(.175f, .073f, .029f), 1.f},
+        {"ZodiacCargo", nullptr, FLinearColor(.040f, .040f, .040f), 0.f},
         {"Zodiac", TEXT("SM_ZodiacLCATroopFit"), FLinearColor(.012f, .047f, .136f), 0.f},
     };
     for (const FFit& Fit : Fits)
@@ -86,7 +87,8 @@ bool FZodiacBoardingTest::RunTest(const FString&)
             return Part->GetFName() == TEXT("CabinMissionFit");
         });
         if (!TestTrue(TEXT("The simulation design selects its cabin"),
-            Cabin && (*Cabin)->GetStaticMesh() && (*Cabin)->GetStaticMesh()->GetFName() == FName(Fit.MeshName)))
+            Cabin && (Fit.MeshName ? (*Cabin)->GetStaticMesh() &&
+                (*Cabin)->GetStaticMesh()->GetFName() == FName(Fit.MeshName) : !(*Cabin)->GetStaticMesh())))
             return false;
         auto* Material = Zodiac->HullMesh->GetMaterial(Zodiac->HullMesh->GetMaterialIndex(TEXT("Main")));
         FLinearColor Paint;

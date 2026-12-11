@@ -10,7 +10,8 @@ enum class EZodiacCabinFit : uint8
     LCA,
     SWACS,
     Ambulance,
-    Mining
+    Mining,
+    Cargo
 };
 
 UCLASS(Blueprintable)

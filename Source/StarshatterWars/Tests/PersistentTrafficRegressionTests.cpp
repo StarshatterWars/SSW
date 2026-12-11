@@ -53,6 +53,47 @@ bool FPatrolPolicyTest::RunTest(const FString&)
  auto& P=T.Journeys[0];P.HullFraction=.4;P.PatrolAmmo={7,2};auto* Save=NewObject<ULocalPilotState>();Save->Pilot.Traffic=T;TArray<uint8> Bytes;TestTrue(TEXT("Patrol state serializes"),UGameplayStatics::SaveGameToMemory(Save,Bytes));auto* Reload=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Bytes));if(!TestNotNull(TEXT("Patrol reload"),Reload))return false;
  const auto& R=Reload->Pilot.Traffic.Journeys[0];TestEqual(TEXT("Identity retained"),R.Id,P.Id);TestEqual(TEXT("Damage retained"),R.HullFraction,.4);TestEqual(TEXT("Ammunition retained"),R.PatrolAmmo[0],7);return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFleetSupportTrafficTest, "Starshatter.Traffic.NpcFleetSupport",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FFleetSupportTrafficTest::RunTest(const FString&)
+{
+    FGalaxyTrafficState Traffic;
+    FGalaxyTrafficSector Sector;
+    Sector.Id = TEXT("Janus/Janek");
+    const FGuid Casualty = FGuid::NewGuid();
+    const FGuid Hospital = FGuid::NewGuid();
+    using Mission = EGalaxySupportMission;
+    TestFalse(TEXT("Evacuation requires separate pickup and hospital ships"),
+        TrafficAI::ScheduleSupportMission(Traffic, Sector, Mission::MedicalEvacuation, 1, 4, Hospital, Hospital).IsValid());
+    if (!TestTrue(TEXT("Schedules an Alliance medevac"),
+        TrafficAI::ScheduleSupportMission(Traffic, Sector, Mission::MedicalEvacuation, 1, 4, Casualty, Hospital).IsValid()))
+        return false;
+    TestEqual(TEXT("Medevac dispatches the ambulance fit"), Traffic.Journeys[0].ShipDesign, FName(TEXT("ZodiacAmbulance")));
+    TestFalse(TEXT("Does not dispatch a duplicate medevac"),
+        TrafficAI::ScheduleSupportMission(Traffic, Sector, Mission::MedicalEvacuation, 1, 4, Casualty, Hospital).IsValid());
+    if (!TestTrue(TEXT("Schedules a distinct Marakan SWACS mission"),
+        TrafficAI::ScheduleSupportMission(Traffic, Sector, Mission::AirborneWarning, 2, 4).IsValid()))
+        return false;
+    TestEqual(TEXT("Picks the faction's SWACS fit"), Traffic.Journeys[1].ShipDesign, FName(TEXT("JackalSWACS")));
+
+    auto& Medical = Traffic.Journeys[0];
+    TestFalse(TEXT("Pickup alone does not complete the flight"), TrafficAI::ReachMedicalRendezvous(Medical));
+    auto* Save = NewObject<ULocalPilotState>();
+    Save->Pilot.Traffic = Traffic;
+    TArray<uint8> Bytes;
+    if (!TestTrue(TEXT("Fleet missions serialize"), UGameplayStatics::SaveGameToMemory(Save, Bytes)))
+        return false;
+    auto* Reload = Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Bytes));
+    if (!TestNotNull(TEXT("Fleet missions reload"), Reload))
+        return false;
+    auto& Returning = Reload->Pilot.Traffic.Journeys[0];
+    TestTrue(TEXT("Reload resumes after pickup"), Returning.bSupportPickupReached);
+    TestEqual(TEXT("Recovery target survives reload"), Returning.SupportRecoveryHull, Hospital);
+    TestTrue(TEXT("Recovery rendezvous completes the flight"), TrafficAI::ReachMedicalRendezvous(Returning));
+    TestFalse(TEXT("Completed recovery cannot fire twice"), TrafficAI::ReachMedicalRendezvous(Returning));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCheckpointInterruptionTest,"Starshatter.Persistence.InterruptedAndExitDuringAutosave",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FCheckpointInterruptionTest::RunTest(const FString&)
 {
