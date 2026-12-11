@@ -562,7 +562,8 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade": {
+			"eventFade":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -574,23 +575,27 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator": {
+			"eventRotator":
+			{
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset": {
+			"eventOffset":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0.01,
-			"eventPoint": {
-				"x": 1.15,
-				"y": 0.16,
+			"eventPoint":
+			{
+				"x": 1.1499999761581421,
+				"y": 0.15999999642372131,
 				"z": 15500000
 			},
-			"eventRect": {
+			"eventRect":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -632,7 +637,8 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade": {
+			"eventFade":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -644,23 +650,27 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator": {
+			"eventRotator":
+			{
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset": {
+			"eventOffset":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 0.01,
-			"eventPoint": {
-				"x": 0.035,
-				"y": 0.004,
+			"eventPoint":
+			{
+				"x": 0.035000000149011612,
+				"y": 0.0040000001899898052,
 				"z": 0
 			},
-			"eventRect": {
+			"eventRect":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -702,10 +712,11 @@
 			"eventImage": "",
 			"eventMessage": "Borova Orbit",
 			"eventCaption": "",
-			"eventFade": {
-				"x": 0.45,
-				"y": 2.7,
-				"z": 0.45
+			"eventFade":
+			{
+				"x": 0.44999998807907104,
+				"y": 2.7000000476837158,
+				"z": 0.44999998807907104
 			},
 			"eventSound": "",
 			"triggerShip": "",
@@ -714,23 +725,27 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator": {
+			"eventRotator":
+			{
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset": {
+			"eventOffset":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 1,
-			"eventPoint": {
+			"eventPoint":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect": {
+			"eventRect":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -772,7 +787,8 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade": {
+			"eventFade":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -784,23 +800,27 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator": {
+			"eventRotator":
+			{
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset": {
+			"eventOffset":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint": {
+			"eventPoint":
+			{
 				"x": 1.0499999523162842,
 				"y": 0.20999999344348907,
 				"z": 235
 			},
-			"eventRect": {
+			"eventRect":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -842,7 +862,8 @@
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
-			"eventFade": {
+			"eventFade":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -854,23 +875,27 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator": {
+			"eventRotator":
+			{
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset": {
+			"eventOffset":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint": {
-				"x": 0.05999999865889549,
+			"eventPoint":
+			{
+				"x": 0.059999998658895493,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect": {
+			"eventRect":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -912,7 +937,8 @@
 			"eventImage": "",
 			"eventMessage": "Training Shuttle 'Proteus'",
 			"eventCaption": "",
-			"eventFade": {
+			"eventFade":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
@@ -924,23 +950,27 @@
 			"eventChance": 0,
 			"eventDelay": 0,
 			"eventScale": 1,
-			"eventRotator": {
+			"eventRotator":
+			{
 				"pitch": 0,
 				"yaw": 0,
 				"roll": 0
 			},
-			"eventOffset": {
+			"eventOffset":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
 			"eventTime": 5,
-			"eventPoint": {
+			"eventPoint":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0
 			},
-			"eventRect": {
+			"eventRect":
+			{
 				"x": 0,
 				"y": 0,
 				"z": 0,
@@ -2061,7 +2091,7 @@
 			"eventPoint":
 			{
 				"x": 2.4000000953674316,
-				"y": 0.1599999964237213,
+				"y": 0.15999999642372131,
 				"z": 2550
 			},
 			"eventRect":
