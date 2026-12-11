@@ -707,17 +707,16 @@ void USSWRuntimeSubsystem::UpdateWorld()
                     bPresentationCameraSynced = true;
                 }
 
-                // Phase 9: Trellis/Jalah have a valid body proxy, but the legacy
-                // orbital-camera forward points off-axis in their UE presentation.
-                // Aim ONLY the UE view at the actual updated body proxy. Preserve
-                // the legacy camera and already-correct Solus/Meridian shots.
+                // Frame these scripted orbits in the same coordinates as their
+                // updated planet proxies, without changing the simulation camera.
                 if (bCameraObserver && FocusBody && CamDir && CamDir->GetCamera())
                 {
                     FVector FocusWorld;
                     FString FocusName;
                     if (Builder->GetFocusedMissionBodyWorldLocation(FocusBody, FocusWorld, FocusName) &&
                         (FocusName.Equals(TEXT("Trellis"), ESearchCase::IgnoreCase) ||
-                         FocusName.Equals(TEXT("Jalah"), ESearchCase::IgnoreCase)))
+                         FocusName.Equals(TEXT("Jalah"), ESearchCase::IgnoreCase) ||
+                         FocusName.Equals(TEXT("Jarnell"), ESearchCase::IgnoreCase)))
                     {
                         UWorld* CameraWorld = GetWorld();
                         APlayerController* ViewPC = CameraWorld ? CameraWorld->GetFirstPlayerController() : nullptr;
@@ -728,7 +727,9 @@ void USSWRuntimeSubsystem::UpdateWorld()
                         if (IsValid(PassiveView) || (IsValid(CompatibilityView) && CompatibilityView->IsLegacyViewBridgeEnabled()))
                         {
                             const Camera* CameraState = CamDir->GetCamera();
-                            const FVector CameraWorldPosition = GetVisualLocationForRegion(ActiveRegion, CameraState->Pos());
+                            // The planet proxy uses the builder's observer coordinates.
+                            // Ship presentation units would move the camera 100 times farther away.
+                            const FVector CameraWorldPosition = Builder->GetActorLocation() + Observer;
                             const FVector NewForward = (FocusWorld - CameraWorldPosition).GetSafeNormal();
                             if (!NewForward.IsNearlyZero())
                             {

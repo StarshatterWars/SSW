@@ -695,6 +695,10 @@ MissionEvent::Execute(bool silent)
 
 	case FIRE_WEAPON:
 		if (ship) {
+            if (event_target.length()) {
+                if (!tgt || tgt->GetRegion() != ship->GetRegion()) break;
+                ship->SetTarget(tgt);
+            }
 			// fire single weapon:
 			if (event_param[0] >= 0) {
 				ship->FireWeapon(event_param[0]);

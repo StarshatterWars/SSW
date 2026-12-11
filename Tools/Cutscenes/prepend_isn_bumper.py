@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from render_cutscenes import ROOT, encoder, select_video_encoder
 
 BUMPER_AUDIO = ROOT / "ArtSource/Audio/Cinematics/ISN-News-Bumper.wav"
+BUMPER_ART = ROOT / "ArtSource/CAMPAIGNS/02/News.PNG"
 BUMPER_SECONDS = 5.3
 SOURCE = "https://freesound.org/people/code_box/sounds/670625/"
 
@@ -26,13 +27,9 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
     seconds = round(BUMPER_SECONDS * frame_rate) / frame_rate
     encoder_name, encode = select_video_encoder(ffmpeg, video_encoder)
     duration = manifest["Duration"] + seconds
-    font = r"C\:/Windows/Fonts/arialbd.ttf"
     graph = (
-        "[0:v]setsar=1,"
-        "drawbox=x=584:y=333:w=752:h=414:color=0x356780:t=2,"
-        "drawbox=x=749:y=579:w=422:h=2:color=0x54B4D8:t=fill,"
-        f"drawtext=fontfile='{font}':text=ISN:fontsize=208:fontcolor=0xE4F2FA:x=(w-tw)/2:y=380,"
-        f"drawtext=fontfile='{font}':text=NEWS CENTER:fontsize=37:fontcolor=0xA5D7E8:x=(w-tw)/2:y=641,"
+        "[0:v]scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
+        "crop=1920:1080,setsar=1,"
         f"fade=t=in:d=0.22,fade=t=out:st={seconds - 0.25}:d=0.25,format=yuv420p[card];"
         f"[1:a]apad,atrim=duration={seconds},asetpts=PTS-STARTPTS,"
         "aformat=sample_rates=48000:channel_layouts=stereo[theme];"
@@ -44,8 +41,8 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
     with TemporaryDirectory(dir=destination.parent) as temp:
         output = Path(temp) / destination.name
         subprocess.run(
-            [ffmpeg, "-v", "error", "-f", "lavfi", "-i",
-             f"color=c=0x0A1524:s=1920x1080:r={frame_rate}:d={seconds}",
+            [ffmpeg, "-v", "error", "-loop", "1", "-framerate", str(frame_rate),
+             "-t", str(seconds), "-i", str(BUMPER_ART),
              "-i", str(BUMPER_AUDIO), "-i", str(source),
              "-filter_complex_threads", "3", "-filter_complex", graph,
              "-map", "[video]", "-map", "[audio]", *encode, "-c:a", "aac",
@@ -63,6 +60,8 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
             "source": SOURCE,
             "license": "CC0-1.0",
             "wav_sha256": hashlib.sha256(BUMPER_AUDIO.read_bytes()).hexdigest(),
+            "art": BUMPER_ART.relative_to(ROOT).as_posix(),
+            "art_sha256": hashlib.sha256(BUMPER_ART.read_bytes()).hexdigest(),
         }
         output.replace(destination)
         destination.with_suffix(".render.json").write_text(

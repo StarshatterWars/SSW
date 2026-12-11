@@ -34,6 +34,10 @@
 #include "SystemUtils.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "StarSystemRegistry.h"
+#include "Starshatter.h"
+#include "OfflineCutsceneExport.h"
+#include "Mission.h"
+#include "Sim.h"
 #include "SystemUtils.h"
 
 #include "StarSystem.h"
@@ -3347,6 +3351,30 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
     FString Name;
     if (FocusBody)
         GetFocusedMissionBodyWorldLocation(FocusBody, Center, Name, &Proxy);
+    const auto* Director = Starshatter::GetInstance();
+    auto* Runtime = Sim::GetSim();
+    const auto* Mission = Runtime ? Runtime->GetMission() : nullptr;
+    const bool bCinematic = Mission && Mission->GetIdentity() == 100 &&
+        (OfflineCutsceneExport::IsRequested() || (Director && Director->InCutscene()));
+    if (SectorOrigin && bCinematic && (!Proxy || Name == TEXT("Borova")))
+    {
+        // Borova's scripted orbit is outside the normal descent handoff distance.
+        // Use the legacy camera's focused pose when the director frames the planet.
+        if (auto* Borova = BodyActorMap.FindRef(TEXT("Borova")).Get())
+        {
+            const auto* Body = RuntimeBodyMap.FindRef(TEXT("Borova"));
+            if (Body && Borova->IsA<APlanetActor>())
+            {
+                if (!Proxy)
+                    Center = GetActorLocation() + MissionOrbitalToUE(Body->Location() - *SectorOrigin);
+                if (FVector::Distance(Eye, Center) < Body->Radius() * 6.0)
+                {
+                    Proxy = Borova;
+                    Name = TEXT("Borova");
+                }
+            }
+        }
+    }
     if (SectorOrigin && !Proxy)
     {
         double NearestAltitude = TNumericLimits<double>::Max();
@@ -3372,7 +3400,8 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
     const double Radius = Body ? Body->Radius() : 0.0;
     const double Altitude = FVector::Distance(Eye, Center) - Radius;
     const bool bNearSurface = Radius > 0 && Altitude > 0 && Altitude < Radius * 0.08;
-    if (!bNearSurface || Profile.IsEmpty() || Profile == TEXT("Janek") || Profile == TEXT("GasGiant"))
+    const bool bBorovaOrbit = bCinematic && Name == TEXT("Borova") && Altitude > 0 && Altitude < Radius * 5.0;
+    if (!bBorovaOrbit && (!bNearSurface || Profile.IsEmpty() || Profile == TEXT("Janek") || Profile == TEXT("GasGiant")))
         Proxy = nullptr;
 
     if (FocusedWorldProxy.Get() != Proxy)
@@ -3398,16 +3427,53 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
         SetJanekPresentationRadius(*Globe, Radius);
         Globe->WorldScapeNoise = Noise;
         Globe->Seed = static_cast<int32>(FCrc::StrCrc32(*Name) & MAX_int32);
-        Globe->bOcean = Profile == TEXT("Temperate");
+        Globe->bOcean = bBorovaOrbit || Profile == TEXT("Temperate");
+        if (bBorovaOrbit)
+        {
+            // WorldScape caches this value as an integer when detecting changes.
+            Globe->NoiseIntensity = FMath::RoundToFloat(Globe->NoiseIntensity * 0.72f);
+            Globe->OceanHeight = -Globe->NoiseIntensity * 0.22f;
+            if (auto* Surface = LoadObject<UMaterialInterface>(nullptr,
+                TEXT("/Game/Models/Universe/Planets/Borova/M_BorovaOrbitalSurface.M_BorovaOrbitalSurface")))
+            {
+                auto* OrbitalSurface = UMaterialInstanceDynamic::Create(Surface, Globe);
+                OrbitalSurface->SetVectorParameterValue(TEXT("BorovaCenter"),
+                    FLinearColor(static_cast<float>(Center.X), static_cast<float>(Center.Y), static_cast<float>(Center.Z)));
+                Globe->TerrainMaterial.MaterialsLod.Reset();
+                Globe->TerrainMaterial.DefaultMaterial = OrbitalSurface;
+                Globe->bOcean = false;
+            }
+            Globe->LodResolution = FMath::Min(Globe->LodResolution, 64);
+            Globe->OceanLodResolution = FMath::Min(Globe->OceanLodResolution, 64);
+            if (auto* Atmosphere = Globe->FindComponentByClass<USkyAtmosphereComponent>())
+            {
+                Atmosphere->SetAtmosphereHeight(static_cast<float>(Radius * 0.009 / 100000.0));
+                Atmosphere->SetRayleighScattering(FLinearColor(0.105f, 0.215f, 0.41f));
+            }
+        }
         Globe->bGenerateCollision = false;
         Globe->bGenerateFoliages = false;
         Globe->bOverridePlayerPosition = true;
         Globe->OverridedPlayerPosition = Eye;
         Globe->FinishSpawning(Pose);
+        if (bBorovaOrbit)
+        {
+            // The orbital proxies use material lighting. Give the procedural
+            // terrain and atmosphere a real sun for the establishing shot.
+            auto* Sun = NewObject<UDirectionalLightComponent>(Globe, TEXT("BorovaCinematicSun"));
+            Sun->SetupAttachment(Globe->GetRootComponent());
+            Sun->SetIntensity(5.8f);
+            Sun->SetLightColor(FLinearColor(1.0f, 0.95f, 0.86f));
+            Sun->SetCastShadows(false);
+            Sun->SetAtmosphereSunLight(true);
+            Globe->AddInstanceComponent(Sun);
+            Sun->RegisterComponent();
+        }
         FocusedWorldScape = Globe;
         FocusedWorldProxy = Proxy;
         Proxy->SetActorHiddenInGame(true);
 
+        if (!Planet && !Moon) return;
         const auto& Locations = Planet ? Planet->Locations : Moon->Locations;
         for (const auto& Site : Locations)
         {
@@ -3431,6 +3497,19 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
     {
         Globe->SetActorLocationAndRotation(Center, Proxy->GetActorQuat());
         Globe->OverridedPlayerPosition = Eye;
+        if (bBorovaOrbit)
+        {
+            if (auto* Surface = Cast<UMaterialInstanceDynamic>(Globe->TerrainMaterial.DefaultMaterial))
+                Surface->SetVectorParameterValue(TEXT("BorovaCenter"),
+                    FLinearColor(static_cast<float>(Center.X), static_cast<float>(Center.Y), static_cast<float>(Center.Z)));
+            if (auto* Sun = FindObject<UDirectionalLightComponent>(Globe, TEXT("BorovaCinematicSun")))
+            {
+                const bool bEstablishingShot = FocusBody && FocusBody == Body;
+                Sun->SetVisibility(bEstablishingShot);
+                if (bEstablishingShot)
+                    Sun->SetWorldRotation(FRotator(12.0, 32.0, 0.0).RotateVector(Center - Eye).Rotation());
+            }
+        }
     }
 }
 

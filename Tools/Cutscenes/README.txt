@@ -33,8 +33,8 @@ Per-scene encode-progress.txt records encoding progress.
 
 For a finished Campaign 02 to 05 intro, add the ISN title and its music:
   python Tools\Cutscenes\prepend_isn_bumper.py unbranded.mp4 finished.mp4
-The input movie needs its .render.json sidecar. The title plays before the
-intro and leaves the narration and captions in sync.
+The input movie needs its .render.json sidecar. The title uses
+ArtSource/CAMPAIGNS/02/News.PNG and plays before the intro narration.
 ISN-News-Bumper.wav is adapted from Mini News Jingle by code_box (CC0 1.0).
 https://freesound.org/people/code_box/sounds/670625/
 

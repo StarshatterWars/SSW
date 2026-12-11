@@ -1,23 +1,25 @@
 {
   "Scene": "01-News-Start",
   "FrameRate": 30,
-  "Duration": 94.822,
+  "Duration": 94.811,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation",
+  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation; Dantari chase and Courier departure optical effects",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "dc94c48c415a164b2ed640d93bedb095dc0a1150f84f8fa8e80143e7f29d4cb2",
+  "render_inputs_sha256": "c40ba5ed376fca9d8c5af5e2dfd59dddcd9856beafe0f43639fd09cba9f9a6c6",
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
-  "source_sha256": "573c68fa324c52bacc3860f99da0fd618120c2d1ffa9f58884a503d54caec699",
-  "mp4_sha256": "51ca7c76a2e77aee26896d4e16822c9466bd40479a6706270a57b54297f94872",
-  "captured_frames": 2676,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261211_160858",
+  "source_sha256": "2d88e4acd0649d65490461dc0339c23cba2904d6830df2b2bf82eec0c1b0a973",
+  "mp4_sha256": "86c862623f90d63e9c490ff7274e25a7aacc781bf7e2cb51e6d1577d4410f043",
+  "captured_frames": 2337,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261211_163410",
   "isn_bumper": {
     "duration": 5.3,
     "track": "Mini News Jingle",
     "artist": "code_box",
     "source": "https://freesound.org/people/code_box/sounds/670625/",
     "license": "CC0-1.0",
-    "wav_sha256": "de162ea76a04ea7f12c5a18a9807a38141421035ee6d88387879db1fd5b0e507"
+    "wav_sha256": "de162ea76a04ea7f12c5a18a9807a38141421035ee6d88387879db1fd5b0e507",
+    "art": "ArtSource/CAMPAIGNS/02/News.PNG",
+    "art_sha256": "edc743a6d57ae598efc28d5717f58307f1fa30e930c2e3a9cfaca45850ac7db4"
   }
 }

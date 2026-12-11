@@ -17,6 +17,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "HAL/FileManager.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonSerializer.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -45,7 +47,26 @@ public:
             if(!World.IsValid()){Test->AddError(TEXT("Replay world unavailable"));return true;}
             World->SetGameInstance(NewObject<UGameInstance>());
             Panel.Reset(NewObject<URecordedCutsceneDlg>(World.Get()));Panel->UUserWidget::Initialize();Widget=Panel->TakeWidget();
-            if(!Panel->LoadMovie(URecordedCutsceneDlg::MoviePath(1,TEXT("Intro")))){Test->AddError(TEXT("Intro replay failed to open"));Cleanup();return true;}
+            const FString MoviePath = URecordedCutsceneDlg::MoviePath(1, TEXT("Intro"));
+            const FString ManifestPath = FPaths::ChangeExtension(MoviePath, TEXT("render.json"));
+            FString ManifestText;
+            TSharedPtr<FJsonObject> Manifest;
+            if (!FFileHelper::LoadFileToString(ManifestText, *ManifestPath)
+                || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ManifestText), Manifest)
+                || !Manifest.IsValid()
+                || !Manifest->TryGetNumberField(TEXT("Duration"), ExpectedDuration)
+                || ExpectedDuration <= 90.0)
+            {
+                Test->AddError(TEXT("Intro render manifest must declare a duration beyond the 90-second seek point"));
+                Cleanup();
+                return true;
+            }
+            if (!Panel->LoadMovie(MoviePath))
+            {
+                Test->AddError(TEXT("Intro replay failed to open"));
+                Cleanup();
+                return true;
+            }
             TArray<UObject*> Owned;GetObjectsWithOuter(Panel.Get(),Owned,EGetObjectsFlags::None);
             for(UObject* Object:Owned)if(auto* P=Cast<UMediaPlayer>(Object))Player=P;
             Started=Now;NextCollection=Now+2;return false;
@@ -56,7 +77,8 @@ public:
             Test->TestTrue(TEXT("Replay paints after forced GC"),CaptureWidget(Widget.ToSharedRef(),FVector2D(960,600),TEXT("IntelReplayAfterGC.png")));
             NextCollection=Now+2;
             if(++Collections==3){
-                Test->TestTrue(TEXT("Intro reports its full duration"),Player->GetDuration().GetTotalSeconds()>120);
+                Test->TestTrue(TEXT("Intro playback duration matches the exported cut"),
+                    FMath::IsNearlyEqual(Player->GetDuration().GetTotalSeconds(), ExpectedDuration, 0.1));
                 Test->TestTrue(TEXT("Replay seek remains available after collection"),Player->Seek(FTimespan::FromSeconds(90)));
                 Cleanup();return true;
             }
@@ -66,7 +88,7 @@ public:
     }
 private:
     void Cleanup(){Widget.Reset();if(Panel.IsValid())static_cast<UWidget*>(Panel.Get())->ReleaseSlateResources(true);Panel.Reset();if(World.IsValid())World->DestroyWorld(false);World.Reset();}
-    FAutomationTestBase* Test;TStrongObjectPtr<UWorld> World;TStrongObjectPtr<URecordedCutsceneDlg> Panel;TWeakObjectPtr<UMediaPlayer> Player;TSharedPtr<SWidget> Widget;double Started=0,NextCollection=0;int32 Collections=0;
+    FAutomationTestBase* Test;TStrongObjectPtr<UWorld> World;TStrongObjectPtr<URecordedCutsceneDlg> Panel;TWeakObjectPtr<UMediaPlayer> Player;TSharedPtr<SWidget> Widget;double Started=0,NextCollection=0,ExpectedDuration=0;int32 Collections=0;
 };
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRecordedReplayPlaybackTest,"Starshatter.Intel.RecordedReplayPlaybackLifetime",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

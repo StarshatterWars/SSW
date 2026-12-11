@@ -3,13 +3,13 @@
   "FrameRate": 30,
   "Duration": 115.318,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation",
+  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation and the supplied ISN network logo on the briefing map",
   "video_encoder": "h264_nvenc",
   "render_inputs_sha256": "da3968168a8698e4d807027c887b7d6b3eac75a3035150787e93262de753f52e",
   "campaign": 5,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\05\\Scenes\\01-Operation-Nightfall.def",
   "source_sha256": "7e91c92bc939179f6c244a82829f917c68b07e3aab101fd184cfc73d389d2917",
-  "mp4_sha256": "c94240b9683312bfb47933b40d1781912ea228bebfd485bb99e81375a2738330",
+  "mp4_sha256": "51adacd1ceffc8b0b57db44006b251538fc07b415b0f0be98f4058c2a6f55f86",
   "captured_frames": 3002,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261211_160543",
   "isn_bumper": {
@@ -18,6 +18,8 @@
     "artist": "code_box",
     "source": "https://freesound.org/people/code_box/sounds/670625/",
     "license": "CC0-1.0",
-    "wav_sha256": "de162ea76a04ea7f12c5a18a9807a38141421035ee6d88387879db1fd5b0e507"
+    "wav_sha256": "de162ea76a04ea7f12c5a18a9807a38141421035ee6d88387879db1fd5b0e507",
+    "art": "ArtSource/CAMPAIGNS/02/News.PNG",
+    "art_sha256": "edc743a6d57ae598efc28d5717f58307f1fa30e930c2e3a9cfaca45850ac7db4"
   }
 }

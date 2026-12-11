@@ -1,0 +1,15 @@
+{
+  "Scene": "02-Coup-Failure",
+  "FrameRate": 30,
+  "Duration": 75.02455378323793,
+  "ScreenMessagesSuppressed": true,
+  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation",
+  "video_encoder": "h264_nvenc",
+  "render_inputs_sha256": "c40ba5ed376fca9d8c5af5e2dfd59dddcd9856beafe0f43639fd09cba9f9a6c6",
+  "campaign": 2,
+  "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\02-Coup-Failure.def",
+  "source_sha256": "f5ab0e6c649560d80efb65cd6041a69ac2006809c2648ff05a66726a7fbc1ac5",
+  "mp4_sha256": "a66ad2bb5c81094d0d42640b321ee802dde2c1f343702ef569fec2b6a3861a5e",
+  "captured_frames": 2185,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\02-Coup-Failure\\20261211_164603"
+}

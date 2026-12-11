@@ -540,8 +540,7 @@
 			"regionName": "Trellis",
 			"instr": "",
 			"intel": "LOCATED",
-			"location":
-			{
+			"location": {
 				"x": -120000,
 				"y": -90000,
 				"z": 0
@@ -560,7 +559,7 @@
 			"alert": false,
 			"playable": false,
 			"rogue": false,
-			"invulnerable": false,
+			"invulnerable": true,
 			"rLoc": [],
 			"loadout": [],
 			"instruction": [],
@@ -578,8 +577,7 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
+					"objectiveLocation": {
 						"x": -120000,
 						"y": -170000,
 						"z": 0
@@ -603,11 +601,10 @@
 			"regionName": "Trellis",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
-				"x": 185000,
-				"y": -280000,
-				"z": 0
+			"location": {
+				"x": -116000,
+				"y": -86000,
+				"z": 1200
 			},
 			"deck": 1,
 			"iFFCode": 2,
@@ -626,7 +623,29 @@
 			"invulnerable": false,
 			"rLoc": [],
 			"loadout": [],
-			"instruction": [],
+			"instruction": [
+				{
+					"formation": 0,
+					"speed": 0,
+					"priority": 1,
+					"eMCON": 0,
+					"orderName": "intercept",
+					"statusName": "",
+					"orderRegionName": "",
+					"objectiveName": "Blockade Runner",
+					"objectiveDesc": "",
+					"objectiveInfo": "",
+					"objectiveType": "",
+					"action": "Intercept",
+					"objectiveLocation": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"arrivalRadius": 5000,
+					"rLoc": []
+				}
+			],
 			"navpoint": [
 				{
 					"formation": 0,
@@ -641,11 +660,10 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 185000,
-						"y": -360000,
-						"z": 0
+					"objectiveLocation": {
+						"x": -116000,
+						"y": -166000,
+						"z": 1200
 					},
 					"arrivalRadius": 5000,
 					"rLoc": []
@@ -663,11 +681,10 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 165000,
-						"y": -400000,
-						"z": 0
+					"objectiveLocation": {
+						"x": -116000,
+						"y": -186000,
+						"z": 1200
 					},
 					"arrivalRadius": 5000,
 					"rLoc": []
@@ -688,11 +705,10 @@
 			"regionName": "Trellis",
 			"instr": "",
 			"intel": "KNOWN",
-			"location":
-			{
-				"x": 187000,
-				"y": -281000,
-				"z": 0
+			"location": {
+				"x": -124000,
+				"y": -84000,
+				"z": -1600
 			},
 			"deck": 1,
 			"iFFCode": 2,
@@ -711,7 +727,29 @@
 			"invulnerable": false,
 			"rLoc": [],
 			"loadout": [],
-			"instruction": [],
+			"instruction": [
+				{
+					"formation": 0,
+					"speed": 0,
+					"priority": 1,
+					"eMCON": 0,
+					"orderName": "intercept",
+					"statusName": "",
+					"orderRegionName": "",
+					"objectiveName": "Blockade Runner",
+					"objectiveDesc": "",
+					"objectiveInfo": "",
+					"objectiveType": "",
+					"action": "Intercept",
+					"objectiveLocation": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"arrivalRadius": 5000,
+					"rLoc": []
+				}
+			],
 			"navpoint": [
 				{
 					"formation": 0,
@@ -726,11 +764,10 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 187000,
-						"y": -361000,
-						"z": 0
+					"objectiveLocation": {
+						"x": -124000,
+						"y": -159000,
+						"z": -1600
 					},
 					"arrivalRadius": 5000,
 					"rLoc": []
@@ -748,11 +785,10 @@
 					"objectiveInfo": "",
 					"objectiveType": "",
 					"action": "Vector",
-					"objectiveLocation":
-					{
-						"x": 167000,
-						"y": -401000,
-						"z": 0
+					"objectiveLocation": {
+						"x": -124000,
+						"y": -189000,
+						"z": -1600
 					},
 					"arrivalRadius": 5000,
 					"rLoc": []
@@ -5698,6 +5734,356 @@
 				0
 			],
 			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Kitts",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 8.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Lovo",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 10.1,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Kitts",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 13.1,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Lovo",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 15.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "JUMP",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Blockade Runner",
+			"eventSource": "",
+			"eventTarget": "Janek",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 17.3,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
 			"triggerNParams": 0
 		},
 		{

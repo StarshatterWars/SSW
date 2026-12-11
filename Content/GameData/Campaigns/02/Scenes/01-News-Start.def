@@ -167,6 +167,7 @@ element: {
    playable:  false
    region:    "Trellis"
    loc:       (-120e3, -90e3, 0)
+   invulnerable: true
 
    navpt:     { cmd: Vector, loc: (-120e3, -170e3, 0), speed: 1000, rgn: "Trellis" }
 }
@@ -182,12 +183,12 @@ element: {
    iff:       2
    playable:  false
    region:    "Trellis"
-   loc:       (185e3, -280e3, 0)
+   loc:       (-116e3, -86e3, 1.2e3)
    head:      180
 
-   // A real patrol order drives the engines; velocity never fabricates thrust.
-   navpt: { cmd: Vector, loc: (185e3, -360e3, 0), speed: 180, rgn: "Trellis" }
-   navpt: { cmd: Vector, loc: (165e3, -400e3, 0), speed: 180, rgn: "Trellis" }
+   objective: { cmd: Intercept, tgt: "Blockade Runner" }
+   navpt: { cmd: Vector, loc: (-116e3, -166e3, 1.2e3), speed: 180, rgn: "Trellis" }
+   navpt: { cmd: Vector, loc: (-116e3, -186e3, 1.2e3), speed: 180, rgn: "Trellis" }
 }
 
 element: {
@@ -202,12 +203,12 @@ element: {
    iff:       2
    playable:  false
    region:    "Trellis"
-   loc:       (187e3, -281e3, 0)
+   loc:       (-124e3, -84e3, -1.6e3)
    head:      180
 
-   // A real patrol order drives the engines; velocity never fabricates thrust.
-   navpt: { cmd: Vector, loc: (187e3, -361e3, 0), speed: 180, rgn: "Trellis" }
-   navpt: { cmd: Vector, loc: (167e3, -401e3, 0), speed: 180, rgn: "Trellis" }
+   objective: { cmd: Intercept, tgt: "Blockade Runner" }
+   navpt: { cmd: Vector, loc: (-124e3, -159e3, -1.6e3), speed: 180, rgn: "Trellis" }
+   navpt: { cmd: Vector, loc: (-124e3, -189e3, -1.6e3), speed: 180, rgn: "Trellis" }
 }
 
 element: {
@@ -255,6 +256,12 @@ event: { type: Message, time: 9.00,
 
 event: { type: Message, time: 12.56,
          caption: "to the Force outpost\nin the nearby Janek system." }
+
+event: { type: "Fire Weapon", time: 8.40, ship: "Kitts", target: "Blockade Runner", param: -1 }
+event: { type: "Fire Weapon", time: 10.10, ship: "Lovo", target: "Blockade Runner", param: -1 }
+event: { type: "Fire Weapon", time: 13.10, ship: "Kitts", target: "Blockade Runner", param: -1 }
+event: { type: "Fire Weapon", time: 15.40, ship: "Lovo", target: "Blockade Runner", param: -1 }
+event: { type: "Jump", time: 17.30, ship: "Blockade Runner", target: "Janek" }
 
 // Wider full-hull view of the destroyer and its frigate escort.
 event: { type: Camera, time: 20.00, param: 3, target: "Kitts", vec: (2.25, 0.22, 1800) }
