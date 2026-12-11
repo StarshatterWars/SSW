@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "LandingGear.h"
 #include "MissionSceneIsolation.h"
+#include "OpeningCareerTransit.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampaignPresentationRulesTest, "Starshatter.Campaign.PresentationRules",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -12,6 +13,15 @@ bool FCampaignPresentationRulesTest::RunTest(const FString& Parameters)
 {
     using namespace CampaignPresentationRules;
     FS_PlayerGameInfo PilotFixture;
+    FS_PlayerGameInfo OpeningPilot;
+    OpeningPilot.HomeSystem = TEXT("Isham");
+    OpeningCareerTransit::Begin(OpeningPilot);
+    TestEqual(TEXT("New career opens in Borova"), OpeningPilot.PlayerSystem, FString(TEXT("Borova")));
+    TestTrue(TEXT("Completing the intro advances an opening pilot"), OpeningCareerTransit::Arrive(OpeningPilot));
+    TestEqual(TEXT("Arrival system is Janus"), OpeningPilot.PlayerSystem, FString(TEXT("Janus")));
+    TestEqual(TEXT("Arrival orbit is Janek"), OpeningPilot.PlayerRegion, FString(TEXT("Janek")));
+    TestEqual(TEXT("Opening transit preserves the chosen home system"), OpeningPilot.HomeSystem, FName(TEXT("Isham")));
+    TestFalse(TEXT("Replaying the intro cannot move the pilot again"), OpeningCareerTransit::Arrive(OpeningPilot));
     FS_PlayerGameInfo Graduate;Graduate.Campaign=1;
     for(int32 Id=101;Id<=103;++Id)Graduate.MarkMissionCompleted(1,Id);
     TestFalse(TEXT("T3 alone does not show the T4 graduation handoff"),NeedsTrainingHandoff(Graduate,[](int32){return false;}));

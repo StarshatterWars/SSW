@@ -15,6 +15,7 @@
 =============================================================================*/
 
 #include "FirstRun.h"
+#include "OpeningCareerTransit.h"
 
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
@@ -93,8 +94,7 @@ void UFirstRun::OnApplyClicked()
     Info.PlayerSquadron = -1;
 
     Info.PlayerShip = TEXT("Unassigned");
-    Info.PlayerSystem = TEXT("Borova");
-    Info.PlayerRegion = TEXT("Borova");
+    OpeningCareerTransit::Begin(Info);
     Info.CampaignRowName = FName(TEXT("Operation Live Fire"));
 
     for (int32 i = 0; i < Info.CampaignIntroPlayed.Num(); ++i)

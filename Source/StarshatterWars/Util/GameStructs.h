@@ -1606,6 +1606,9 @@ struct FS_PlayerGameInfo : public FTableRowBase
 	UPROPERTY(BlueprintReadWrite)
 	FString PlayerSystem;
 
+	UPROPERTY(SaveGame)
+	bool bOpeningTransitPending = false;
+
 	// ------------------------------------------------------------
 	// OOB / unit selection (keep names for compatibility)
 	// ------------------------------------------------------------

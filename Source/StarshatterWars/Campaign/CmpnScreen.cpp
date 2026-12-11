@@ -23,6 +23,8 @@
 #include "EngineUtils.h"
 #include "UObject/UObjectGlobals.h"
 #include "CampaignPresentationRules.h"
+#include "OpeningCareerTransit.h"
+#include "StarshatterPlayerSubsystem.h"
 
 // UE:
 #include "Blueprint/UserWidget.h"
@@ -1354,6 +1356,27 @@ void UCmpnScreen::CompleteActiveScene()
 {
     if (!bScenePlaybackStarted || !CampaignPtr) return;
     bScenePlaybackStarted = false;
+    auto* GI = Cast<USSWGameInstance>(GetGameInstance());
+    if (GI && !GI->IsTrainingTestSession() && CampaignPtr->GetCampaignId() == 1 &&
+        ActiveSceneName.Equals(TEXT("Intro"), ESearchCase::IgnoreCase))
+    {
+        if (auto* Players = GI->GetSubsystem<UStarshatterPlayerSubsystem>();
+            Players && Players->HasLoaded() && Players->GetPlayerInfo().bOpeningTransitPending)
+        {
+            FS_PlayerGameInfo& Pilot = Players->GetMutablePlayerInfo();
+            if (OpeningCareerTransit::Arrive(Pilot))
+            {
+                if (!Players->SaveActivePlayerProgress())
+                {
+                    OpeningCareerTransit::Begin(Pilot);
+                    UE_LOG(LogTemp, Warning, TEXT("[OpeningTransit] Could not persist arrival in Janus"));
+                    return;
+                }
+                if (PlayerCharacter* LegacyPilot = PlayerCharacter::GetCurrentPlayer())
+                    LegacyPilot->FromPlayerInfo(Pilot);
+            }
+        }
+    }
     ListIter<CombatEvent> Events = CampaignPtr->GetEvents();
     while (++Events)
     {
@@ -1361,7 +1384,7 @@ void UCmpnScreen::CompleteActiveScene()
         if (Event && Event->SceneFile() && ActiveSceneName.Equals(ANSI_TO_TCHAR(Event->SceneFile()), ESearchCase::IgnoreCase))
             Event->SetVisited(true);
     }
-    if (USSWGameInstance* GI = Cast<USSWGameInstance>(GetGameInstance()))
+    if (GI)
     {
         UCampaignSave* Save = GI->CampaignSave;
         if (Save && Save->CampaignIndex == CampaignPtr->GetCampaignId())

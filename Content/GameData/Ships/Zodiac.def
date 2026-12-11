@@ -42,7 +42,7 @@ stall:      0.40
 avoid_fighter: 7
 
 chase:      (0, -1500, 150)
-bridge:     (0,   145,   8)
+bridge:     (0,   145,  22)
 
 power:      {
    type:    Fusion,

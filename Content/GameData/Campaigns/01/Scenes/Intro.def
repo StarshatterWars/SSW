@@ -173,6 +173,7 @@ event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 4, event_shi
 event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 5, event_ship: "Archon", target: "Tulkas" }
 event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 6, image: "Black", fade: (1,15,1), rect: (0,0,0,0) }
 event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 7, image: "StarshatterWars", fade: (1,11,1), rect: (0,0,0,0) }
+event: { type: Display, trigger: Dock, trigger_ship: "Proteus", delay: 18, message: "Janus System - Janek Orbit", fade: (0.5,2,0.5) }
 event: { type: EndScene, trigger: Dock, trigger_ship: "Proteus", delay: 21, message: "Training Introduction End" }
 event: { type: Exit }
 // EOF

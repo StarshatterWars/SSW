@@ -17,6 +17,7 @@
 */
 
 #include "FirstTimeDlg.h"
+#include "OpeningCareerTransit.h"
 #include "FactionInsignia.h"
 #include "PlayerCharacter.h"
 #include "Campaign.h"
@@ -245,6 +246,8 @@ void UFirstTimeDlg::OnAcceptClicked()
 
     ApplyUiToPlayerInfo(Info);
     EnsureMinimalFirstRunDefaults(Info);
+    if (!PlayerSS->HadExistingSaveOnLoad())
+        OpeningCareerTransit::Begin(Info);
 
     Info.Campaign = 0;
     Info.CampaignRowName = NAME_None;

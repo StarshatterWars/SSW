@@ -3329,6 +3329,76 @@
 			"triggerNParams": 0
 		},
 		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_DOCK",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Janus System - Janek Orbit",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0.5,
+				"y": 2,
+				"z": 0.5
+			},
+			"eventSound": "",
+			"triggerShip": "Proteus",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 18,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 85,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
 			"eventType": "END_SCENE",
 			"eventTrigger": "TRIGGER_DOCK",
 			"eventShip": "",
