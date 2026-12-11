@@ -36,6 +36,10 @@
 #include "CmdMsgDlg.h"
 #include "GameStructs.h"
 #include "FormattingUtils.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 #include "CmpnScreen.h"
 
@@ -93,6 +97,33 @@ static FString BuildSafeUnitDisplayText(CombatUnit* Unit)
     }
 
     return Prefix.IsEmpty() ? TEXT("UNKNOWN UNIT") : Prefix;
+}
+
+static TArray<FString> GetFleetShuttleNames(const CombatUnit& Unit)
+{
+    const CombatGroup* Group = Unit.GetCombatGroup();
+    if (!Group || Unit.GetType() != static_cast<int>(CLASSIFICATION::LCA))
+        return {};
+
+    FString Json;
+    TSharedPtr<FJsonObject> Catalog;
+    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/FleetShuttleNames.json");
+    if (!FFileHelper::LoadFileToString(Json, *Path) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Catalog))
+        return {};
+
+    const FString Key = FString::Printf(TEXT("%d/%s/%s"), Group->GetID(),
+        UTF8_TO_TCHAR(Group->GetName().data()), UTF8_TO_TCHAR(Unit.GetName().data()));
+    const TArray<TSharedPtr<FJsonValue>>* Entries = nullptr;
+    if (!Catalog->TryGetArrayField(Key, Entries) || Entries->Num() != Unit.GetCount())
+        return {};
+
+    TArray<FString> Names;
+    for (const TSharedPtr<FJsonValue>& Entry : *Entries)
+    {
+        Names.Add(Entry->AsString());
+    }
+    return Names;
 }
 
 static bool IsSquadronUnitType(int UnitType)
@@ -1008,6 +1039,14 @@ void UCmdForceDlg::PopulateDescForUnit(CombatUnit* Unit)
         default: break;
         }
         AddLine(TEXT("TYPE:"), TypeText);
+
+        const TArray<FString> ShuttleNames = GetFleetShuttleNames(*Unit);
+        if (!ShuttleNames.IsEmpty())
+        {
+            Info += TEXT("\nSHUTTLES\n");
+            Info += FString::Join(ShuttleNames, TEXT("\n"));
+            Info += TEXT("\n");
+        }
 
         if (Unit->HasResolvedDesignData())
         {
