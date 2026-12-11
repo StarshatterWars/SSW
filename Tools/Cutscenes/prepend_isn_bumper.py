@@ -10,6 +10,7 @@ import wave
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from cinematic_quote_cards import card, card_duration, load_quote
 from render_cutscenes import ROOT, encoder, select_video_encoder
 
 BUMPER_AUDIO = ROOT / "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav"
@@ -23,12 +24,18 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
 
     manifest = json.loads(source.with_suffix(".render.json").read_text(encoding="utf-8-sig"))
     if manifest.get("campaign") not in (2, 3, 4, 5) or "isn_bumper" in manifest:
-        raise ValueError("Use a Campaign 2–5 introduction without an ISN bumper.")
+        raise ValueError("Use a Campaign 2–5 report without an ISN bumper.")
+    try:
+        quote = load_quote(manifest["campaign"], manifest["Scene"])
+    except (FileNotFoundError, KeyError):
+        quote = None
     frame_rate = int(manifest["FrameRate"])
     with wave.open(str(BUMPER_AUDIO), "rb") as bumper:
         audio_seconds = bumper.getnframes() / bumper.getframerate()
     seconds = math.ceil((audio_seconds + LOGO_FADE_SECONDS) * frame_rate) / frame_rate
     encoder_name, encode = select_video_encoder(ffmpeg, video_encoder)
+    opening = quote.get("opening", quote if "quote" in quote else None) if quote else None
+    closing = quote.get("closing") if quote else None
     duration = manifest["Duration"] + seconds
     graph = (
         "[0:v]format=rgba,scale=1440:-2:flags=lanczos,setsar=1,"
@@ -42,11 +49,25 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
         f"trim=duration={seconds}[backdrop];"
         "[backdrop][logo]overlay=(W-w)/2:(H-h)/2:shortest=1[card];"
         "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asetpts=PTS-STARTPTS[narration];"
-        "[card][theme][feature][narration]concat=n=2:v=1:a=1[video][audio]"
     )
+    source = source.resolve()
+    destination = destination.resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as temp:
-        output = Path(temp) / destination.name
+        work = Path(temp)
+        output = work / destination.name
+        segments = ["[card][theme]"]
+        for name, quotation in (("opening_quote", opening), ("closing_quote", closing)):
+            if name == "closing_quote":
+                segments.append("[feature][narration]")
+            if quotation is None:
+                continue
+            quote_seconds = card_duration(quotation)
+            graph += card(work, name, quotation, frame_rate)
+            graph += f"anullsrc=r=48000:cl=stereo:d={quote_seconds}[{name}_audio];"
+            segments.append(f"[{name}][{name}_audio]")
+            duration += quote_seconds
+        graph += "".join(segments) + f"concat=n={len(segments)}:v=1:a=1[video][audio]"
         subprocess.run(
             [ffmpeg, "-v", "error", "-loop", "1", "-framerate", str(frame_rate),
              "-t", str(seconds), "-i", str(BUMPER_ART),
@@ -54,12 +75,16 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
              "-filter_complex_threads", "3", "-filter_complex", graph,
              "-map", "[video]", "-map", "[audio]", *encode, "-c:a", "aac",
              "-b:a", "256k", "-movflags", "+faststart", str(output)],
-            check=True,
+            cwd=work, check=True,
         )
         subprocess.run([ffmpeg, "-v", "error", "-i", str(output), "-f", "null", "-"], check=True)
         manifest["Duration"] = round(duration, 3)
         manifest["mp4_sha256"] = hashlib.sha256(output.read_bytes()).hexdigest()
         manifest["video_encoder"] = encoder_name
+        if opening:
+            manifest["opening_quote"] = opening
+        if closing:
+            manifest["closing_quote"] = closing
         manifest["isn_bumper"] = {
             "duration": seconds,
             "audio_duration": audio_seconds,
