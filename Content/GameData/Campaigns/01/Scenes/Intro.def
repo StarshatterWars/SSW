@@ -164,8 +164,8 @@ event: { type: Display, time: 78, message: "DD/E-687 'Simmons'" }
 
 // Show the approach until capture; change focus before the recovered shuttle
 // is retired by the normal hangar path.
-event: { type: Camera, time: 85, param: 3, target: "Archon", vec: (2.1, 0.13, 4650) }
-event: { type: Camera, time: 85, param: 5, vec: (-0.05,0,0) }
+event: { type: Camera, time: 85, param: 2, target: "Proteus", vec: (18, -145, 27) }
+// The chase camera follows the shuttle heading until recovery.
 event: { type: Camera, trigger: Dock, trigger_ship: "Proteus", param: 3, target: "Archon", vec: (2,0.3,6000) }
 event: { type: Camera, trigger: Dock, trigger_ship: "Proteus", param: 5, vec: (0.05,0,0) }
 

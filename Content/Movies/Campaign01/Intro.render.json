@@ -1,16 +1,27 @@
 {
   "Scene": "Intro",
   "FrameRate": 30,
-  "Duration": 122.0,
+  "Duration": 137.5,
   "ScreenMessagesSuppressed": true,
   "clean_closing_card_sha256": "896abc5851ded3cf93d829fbe77bbfc0a88799478b8a03d358faebd9b4186c28",
-  "cinematic_finish": "WorldScape Borova opening, restored location captions, and shortened wait before departure",
+  "cinematic_finish": "WorldScape Borova and Janek captions, with a shortened third-person Zodiac approach through Archon\u2019s recovery opening",
   "video_encoder": "h264_nvenc",
   "render_inputs_sha256": "dc94c48c415a164b2ed640d93bedb095dc0a1150f84f8fa8e80143e7f29d4cb2",
   "campaign": 1,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\01\\Scenes\\Intro.def",
   "source_sha256": "4c0710ef99e104e8acc18a8eab419e3c2f3e6eda55badd31d515c862d485f55b",
-  "mp4_sha256": "4a83b3be9ae0c73ab5258687b82ca25c9cbcb13a5205eb36f2f51856891c8f4e",
+  "mp4_sha256": "91968a49e13f30b8805ca8732daf415cdfd28ea0c9267603a697b840d43fe584",
   "captured_frames": 4472,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign01\\Intro\\20261211_161253"
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign01\\Intro\\20261211_161253",
+  "opening_quote": {
+    "quote": "The carrier is the only runway that never waits for you.",
+    "attribution": "Terellian Fleet Academy / Carrier Qualification Manual"
+  },
+  "approach_capture_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign01\\Intro\\20261211_220956",
+  "approach_capture_frames": [
+    4050,
+    5346
+  ],
+  "approach_speed": 3,
+  "approach_source_sha256": "9ab275ce3bd8b2fa5b796b3f1908ef3fb046a1a2f893aa708cbf1b5824a02ec1"
 }
