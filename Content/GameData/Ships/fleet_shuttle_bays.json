@@ -1,0 +1,2102 @@
+[
+  {
+    "Design": "Asher",
+    "HullMesh": "/Game/Models/Asher/Asher.Asher",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -55.942,
+        "Y": -34.2417,
+        "Z": -808.9415
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1155.942,
+        "Y": -21.4917,
+        "Z": -808.9415
+      },
+      "EndPoint": {
+        "X": -55.942,
+        "Y": -21.4917,
+        "Z": -808.9415
+      },
+      "CamLocation": {
+        "X": 44.026,
+        "Y": 48.2583,
+        "Z": -808.9415
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 249.9199
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15155.942,
+          "Y": -21.4917,
+          "Z": -808.9415
+        },
+        {
+          "X": -9155.942,
+          "Y": -21.4917,
+          "Z": -808.9415
+        },
+        {
+          "X": -4355.942,
+          "Y": -21.4917,
+          "Z": -808.9415
+        },
+        {
+          "X": -2155.942,
+          "Y": -21.4917,
+          "Z": -808.9415
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -55.942,
+            "Y": -34.2417,
+            "Z": -808.9415
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Baikal",
+    "HullMesh": "/Game/Models/Baikal/Baikal.Baikal",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 30.0715,
+        "Y": -47.553,
+        "Z": 418.6895
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1130.0715,
+        "Y": -34.803,
+        "Z": 418.6895
+      },
+      "EndPoint": {
+        "X": 30.0715,
+        "Y": -34.803,
+        "Z": 418.6895
+      },
+      "CamLocation": {
+        "X": -49.9551,
+        "Y": 34.947,
+        "Z": 418.6895
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 200.0665
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15130.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        },
+        {
+          "X": 9130.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        },
+        {
+          "X": 4330.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        },
+        {
+          "X": 2130.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 30.0715,
+            "Y": -47.553,
+            "Z": 418.6895
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "BaikalMedical",
+    "HullMesh": "/Game/Models/Baikal/Baikal.Baikal",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 30.0715,
+        "Y": -47.553,
+        "Z": 418.6895
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1130.0715,
+        "Y": -34.803,
+        "Z": 418.6895
+      },
+      "EndPoint": {
+        "X": 30.0715,
+        "Y": -34.803,
+        "Z": 418.6895
+      },
+      "CamLocation": {
+        "X": -49.9551,
+        "Y": 34.947,
+        "Z": 418.6895
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 200.0665
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15130.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        },
+        {
+          "X": 9130.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        },
+        {
+          "X": 4330.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        },
+        {
+          "X": 2130.0715,
+          "Y": -34.803,
+          "Z": 418.6895
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 30.0715,
+            "Y": -47.553,
+            "Z": 418.6895
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Berents",
+    "HullMesh": "/Game/Models/Berents/Berents.Berents",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 17.7786,
+        "Y": -83.3589,
+        "Z": -136.4263
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1117.7786,
+        "Y": -70.6089,
+        "Z": -136.4263
+      },
+      "EndPoint": {
+        "X": 17.7786,
+        "Y": -70.6089,
+        "Z": -136.4263
+      },
+      "CamLocation": {
+        "X": -73.0468,
+        "Y": -0.8589,
+        "Z": -136.4263
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 227.0634
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15117.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        },
+        {
+          "X": 9117.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        },
+        {
+          "X": 4317.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        },
+        {
+          "X": 2117.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 17.7786,
+            "Y": -83.3589,
+            "Z": -136.4263
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "BerentsMedical",
+    "HullMesh": "/Game/Models/Berents/Berents.Berents",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 17.7786,
+        "Y": -83.3589,
+        "Z": -136.4263
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1117.7786,
+        "Y": -70.6089,
+        "Z": -136.4263
+      },
+      "EndPoint": {
+        "X": 17.7786,
+        "Y": -70.6089,
+        "Z": -136.4263
+      },
+      "CamLocation": {
+        "X": -73.0468,
+        "Y": -0.8589,
+        "Z": -136.4263
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 227.0634
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15117.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        },
+        {
+          "X": 9117.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        },
+        {
+          "X": 4317.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        },
+        {
+          "X": 2117.7786,
+          "Y": -70.6089,
+          "Z": -136.4263
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 17.7786,
+            "Y": -83.3589,
+            "Z": -136.4263
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Broadsword",
+    "HullMesh": "/Game/Models/Broadsword/Broadsword.Broadsword",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 32.3389,
+        "Y": -131.0813,
+        "Z": -140.73
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1132.3389,
+        "Y": -118.3313,
+        "Z": -140.73
+      },
+      "EndPoint": {
+        "X": 32.3389,
+        "Y": -118.3313,
+        "Z": -140.73
+      },
+      "CamLocation": {
+        "X": -68.3364,
+        "Y": -48.5813,
+        "Z": -140.73
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 251.6884
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15132.3389,
+          "Y": -118.3313,
+          "Z": -140.73
+        },
+        {
+          "X": 9132.3389,
+          "Y": -118.3313,
+          "Z": -140.73
+        },
+        {
+          "X": 4332.3389,
+          "Y": -118.3313,
+          "Z": -140.73
+        },
+        {
+          "X": 2132.3389,
+          "Y": -118.3313,
+          "Z": -140.73
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 32.3389,
+            "Y": -131.0813,
+            "Z": -140.73
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Courageous",
+    "HullMesh": "/Game/Models/Courageous/Courageous.Courageous",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 34.3579,
+        "Y": -85.2283,
+        "Z": 850.5794
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1134.3579,
+        "Y": -72.4783,
+        "Z": 850.5794
+      },
+      "EndPoint": {
+        "X": 34.3579,
+        "Y": -72.4783,
+        "Z": 850.5794
+      },
+      "CamLocation": {
+        "X": -60.5537,
+        "Y": -2.7283,
+        "Z": 850.5794
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 237.2788
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15134.3579,
+          "Y": -72.4783,
+          "Z": 850.5794
+        },
+        {
+          "X": 9134.3579,
+          "Y": -72.4783,
+          "Z": 850.5794
+        },
+        {
+          "X": 4334.3579,
+          "Y": -72.4783,
+          "Z": 850.5794
+        },
+        {
+          "X": 2134.3579,
+          "Y": -72.4783,
+          "Z": 850.5794
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 34.3579,
+            "Y": -85.2283,
+            "Z": 850.5794
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Devastator",
+    "HullMesh": "/Game/Models/Devastator/Devastator.Devastator",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 486.5113,
+        "Y": -109.0546,
+        "Z": -604.1097
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1586.5113,
+        "Y": -96.3046,
+        "Z": -604.1097
+      },
+      "EndPoint": {
+        "X": 486.5113,
+        "Y": -96.3046,
+        "Z": -604.1097
+      },
+      "CamLocation": {
+        "X": 395.5519,
+        "Y": -26.5547,
+        "Z": -604.1097
+      },
+      "BoundingBox": {
+        "X": 149.9999,
+        "Y": 78.12,
+        "Z": 227.3985
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15586.5113,
+          "Y": -96.3046,
+          "Z": -604.1097
+        },
+        {
+          "X": 9586.5113,
+          "Y": -96.3046,
+          "Z": -604.1097
+        },
+        {
+          "X": 4786.5113,
+          "Y": -96.3046,
+          "Z": -604.1097
+        },
+        {
+          "X": 2586.5113,
+          "Y": -96.3046,
+          "Z": -604.1097
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 486.5113,
+            "Y": -109.0546,
+            "Z": -604.1097
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "IM1906",
+    "HullMesh": "/Game/Models/TankerA/TankerA.TankerA",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 115.7565,
+        "Y": -124.969,
+        "Z": 70.55
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1215.7565,
+        "Y": -112.219,
+        "Z": 70.55
+      },
+      "EndPoint": {
+        "X": 115.7565,
+        "Y": -112.219,
+        "Z": 70.55
+      },
+      "CamLocation": {
+        "X": 15.1311,
+        "Y": -42.469,
+        "Z": 70.55
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 251.5634
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15215.7565,
+          "Y": -112.219,
+          "Z": 70.55
+        },
+        {
+          "X": 9215.7565,
+          "Y": -112.219,
+          "Z": 70.55
+        },
+        {
+          "X": 4415.7565,
+          "Y": -112.219,
+          "Z": 70.55
+        },
+        {
+          "X": 2215.7565,
+          "Y": -112.219,
+          "Z": 70.55
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 115.7565,
+            "Y": -124.969,
+            "Z": 70.55
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "IM1912",
+    "HullMesh": "/Game/Models/TankerB/TankerB.TankerB",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 115.1388,
+        "Y": -111.105,
+        "Z": -37.1696
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1215.1388,
+        "Y": -98.355,
+        "Z": -37.1696
+      },
+      "EndPoint": {
+        "X": 115.1388,
+        "Y": -98.355,
+        "Z": -37.1696
+      },
+      "CamLocation": {
+        "X": 11.2336,
+        "Y": -28.605,
+        "Z": -37.1696
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 259.7628
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15215.1388,
+          "Y": -98.355,
+          "Z": -37.1696
+        },
+        {
+          "X": 9215.1388,
+          "Y": -98.355,
+          "Z": -37.1696
+        },
+        {
+          "X": 4415.1388,
+          "Y": -98.355,
+          "Z": -37.1696
+        },
+        {
+          "X": 2215.1388,
+          "Y": -98.355,
+          "Z": -37.1696
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 115.1388,
+            "Y": -111.105,
+            "Z": -37.1696
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "IM2800",
+    "HullMesh": "/Game/Models/IM2800/IM2800.IM2800",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 119.2848,
+        "Y": -198.4594,
+        "Z": 17.7658
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1225.8156,
+        "Y": -185.7094,
+        "Z": 17.7658
+      },
+      "EndPoint": {
+        "X": 119.2848,
+        "Y": -185.7094,
+        "Z": 17.7658
+      },
+      "CamLocation": {
+        "X": -7.1758,
+        "Y": -115.9594,
+        "Z": 17.7658
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 316.1517
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15225.8156,
+          "Y": -185.7094,
+          "Z": 17.7658
+        },
+        {
+          "X": 9225.8156,
+          "Y": -185.7094,
+          "Z": 17.7658
+        },
+        {
+          "X": 4425.8156,
+          "Y": -185.7094,
+          "Z": 17.7658
+        },
+        {
+          "X": 2225.8156,
+          "Y": -185.7094,
+          "Z": 17.7658
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 119.2848,
+            "Y": -198.4594,
+            "Z": 17.7658
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "IM3500",
+    "HullMesh": "/Game/Models/IM3500/IM3500.IM3500",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 128.782,
+        "Y": -45.4182,
+        "Z": -361.4918
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1228.782,
+        "Y": -32.6682,
+        "Z": -361.4918
+      },
+      "EndPoint": {
+        "X": 128.782,
+        "Y": -32.6682,
+        "Z": -361.4918
+      },
+      "CamLocation": {
+        "X": 8.3373,
+        "Y": 37.0818,
+        "Z": -361.4918
+      },
+      "BoundingBox": {
+        "X": 150.0001,
+        "Y": 78.12,
+        "Z": 301.1118
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15228.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        },
+        {
+          "X": 9228.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        },
+        {
+          "X": 4428.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        },
+        {
+          "X": 2228.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 128.782,
+            "Y": -45.4182,
+            "Z": -361.4918
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "IM4300",
+    "HullMesh": "/Game/Models/IM4300/IM4300.IM4300",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 60.533,
+        "Y": -124.6853,
+        "Z": -194.8837
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1160.533,
+        "Y": -111.9353,
+        "Z": -194.8837
+      },
+      "EndPoint": {
+        "X": 60.533,
+        "Y": -111.9353,
+        "Z": -194.8837
+      },
+      "CamLocation": {
+        "X": -28.3729,
+        "Y": -42.1853,
+        "Z": -194.8837
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 222.2648
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15160.533,
+          "Y": -111.9353,
+          "Z": -194.8837
+        },
+        {
+          "X": 9160.533,
+          "Y": -111.9353,
+          "Z": -194.8837
+        },
+        {
+          "X": 4360.533,
+          "Y": -111.9353,
+          "Z": -194.8837
+        },
+        {
+          "X": 2160.533,
+          "Y": -111.9353,
+          "Z": -194.8837
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 60.533,
+            "Y": -124.6853,
+            "Z": -194.8837
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Imperial",
+    "HullMesh": "/Game/Models/Imperial/Imperial.Imperial",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -558.8857,
+        "Y": 26.6453,
+        "Z": -425.192
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1658.8857,
+        "Y": 39.3953,
+        "Z": -425.192
+      },
+      "EndPoint": {
+        "X": -558.8857,
+        "Y": 39.3953,
+        "Z": -425.192
+      },
+      "CamLocation": {
+        "X": -467.8215,
+        "Y": 109.1453,
+        "Z": -425.192
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 227.6604
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15658.8857,
+          "Y": 39.3953,
+          "Z": -425.192
+        },
+        {
+          "X": -9658.8857,
+          "Y": 39.3953,
+          "Z": -425.192
+        },
+        {
+          "X": -4858.8857,
+          "Y": 39.3953,
+          "Z": -425.192
+        },
+        {
+          "X": -2658.8857,
+          "Y": 39.3953,
+          "Z": -425.192
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -558.8857,
+            "Y": 26.6453,
+            "Z": -425.192
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Marauder",
+    "HullMesh": "/Game/Models/Marauder/SM_Marauder.SM_Marauder",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -84.4805,
+        "Y": -22.3025,
+        "Z": -479.6138
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1184.4805,
+        "Y": -9.5525,
+        "Z": -479.6138
+      },
+      "EndPoint": {
+        "X": -84.4805,
+        "Y": -9.5525,
+        "Z": -479.6138
+      },
+      "CamLocation": {
+        "X": 30.3381,
+        "Y": 60.1975,
+        "Z": -479.6138
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 287.0467
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15184.4805,
+          "Y": -9.5525,
+          "Z": -479.6138
+        },
+        {
+          "X": -9184.4805,
+          "Y": -9.5525,
+          "Z": -479.6138
+        },
+        {
+          "X": -4384.4805,
+          "Y": -9.5525,
+          "Z": -479.6138
+        },
+        {
+          "X": -2184.4805,
+          "Y": -9.5525,
+          "Z": -479.6138
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -84.4805,
+            "Y": -22.3025,
+            "Z": -479.6138
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "QShip",
+    "HullMesh": "/Game/Models/QShip/SM_QShip.SM_QShip",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 131.9405,
+        "Y": -46.2412,
+        "Z": 33.6662
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1231.9405,
+        "Y": -33.4912,
+        "Z": 33.6662
+      },
+      "EndPoint": {
+        "X": 131.9405,
+        "Y": -33.4912,
+        "Z": 33.6662
+      },
+      "CamLocation": {
+        "X": 36.6413,
+        "Y": 36.2588,
+        "Z": 33.6662
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 238.248
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15231.9405,
+          "Y": -33.4912,
+          "Z": 33.6662
+        },
+        {
+          "X": 9231.9405,
+          "Y": -33.4912,
+          "Z": 33.6662
+        },
+        {
+          "X": 4431.9405,
+          "Y": -33.4912,
+          "Z": 33.6662
+        },
+        {
+          "X": 2231.9405,
+          "Y": -33.4912,
+          "Z": 33.6662
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 131.9405,
+            "Y": -46.2412,
+            "Z": 33.6662
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Rockhopper",
+    "HullMesh": "/Game/Models/IM3500/IM3500.IM3500",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 128.782,
+        "Y": -45.4182,
+        "Z": -361.4918
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1228.782,
+        "Y": -32.6682,
+        "Z": -361.4918
+      },
+      "EndPoint": {
+        "X": 128.782,
+        "Y": -32.6682,
+        "Z": -361.4918
+      },
+      "CamLocation": {
+        "X": 8.3373,
+        "Y": 37.0818,
+        "Z": -361.4918
+      },
+      "BoundingBox": {
+        "X": 150.0001,
+        "Y": 78.12,
+        "Z": 301.1118
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15228.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        },
+        {
+          "X": 9228.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        },
+        {
+          "X": 4428.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        },
+        {
+          "X": 2228.782,
+          "Y": -32.6682,
+          "Z": -361.4918
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 128.782,
+            "Y": -45.4182,
+            "Z": -361.4918
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Spectre",
+    "HullMesh": "/Game/Models/Spectre/Spectre.Spectre",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -483.3739,
+        "Y": -89.6583,
+        "Z": -356.2053
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1583.3739,
+        "Y": -76.9083,
+        "Z": -356.2053
+      },
+      "EndPoint": {
+        "X": -483.3739,
+        "Y": -76.9083,
+        "Z": -356.2053
+      },
+      "CamLocation": {
+        "X": -387.6503,
+        "Y": -7.1583,
+        "Z": -356.2053
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 239.3091
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15583.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        },
+        {
+          "X": -9583.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        },
+        {
+          "X": -4783.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        },
+        {
+          "X": -2583.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -483.3739,
+            "Y": -89.6583,
+            "Z": -356.2053
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "SpectreEW",
+    "HullMesh": "/Game/Models/Spectre/Spectre.Spectre",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -483.3739,
+        "Y": -89.6583,
+        "Z": -356.2053
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1583.3739,
+        "Y": -76.9083,
+        "Z": -356.2053
+      },
+      "EndPoint": {
+        "X": -483.3739,
+        "Y": -76.9083,
+        "Z": -356.2053
+      },
+      "CamLocation": {
+        "X": -387.6503,
+        "Y": -7.1583,
+        "Z": -356.2053
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 239.3091
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15583.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        },
+        {
+          "X": -9583.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        },
+        {
+          "X": -4783.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        },
+        {
+          "X": -2583.3739,
+          "Y": -76.9083,
+          "Z": -356.2053
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -483.3739,
+            "Y": -89.6583,
+            "Z": -356.2053
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Tiger",
+    "HullMesh": "/Game/Models/Tiger/Tiger.Tiger",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 32.8237,
+        "Y": 27.3108,
+        "Z": -682.5778
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1132.8237,
+        "Y": 40.0608,
+        "Z": -682.5778
+      },
+      "EndPoint": {
+        "X": 32.8237,
+        "Y": 40.0608,
+        "Z": -682.5778
+      },
+      "CamLocation": {
+        "X": -67.1206,
+        "Y": 109.8107,
+        "Z": -682.5778
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 249.8609
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15132.8237,
+          "Y": 40.0608,
+          "Z": -682.5778
+        },
+        {
+          "X": 9132.8237,
+          "Y": 40.0608,
+          "Z": -682.5778
+        },
+        {
+          "X": 4332.8237,
+          "Y": 40.0608,
+          "Z": -682.5778
+        },
+        {
+          "X": 2132.8237,
+          "Y": 40.0608,
+          "Z": -682.5778
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 32.8237,
+            "Y": 27.3108,
+            "Z": -682.5778
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Vendetta",
+    "HullMesh": "/Game/Models/Vendetta/Vendetta.Vendetta",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 557.415,
+        "Y": -67.7563,
+        "Z": 284.3744
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1657.415,
+        "Y": -55.0063,
+        "Z": 284.3744
+      },
+      "EndPoint": {
+        "X": 557.415,
+        "Y": -55.0063,
+        "Z": 284.3744
+      },
+      "CamLocation": {
+        "X": 463.0974,
+        "Y": 14.7437,
+        "Z": 284.3744
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 235.7939
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15657.415,
+          "Y": -55.0063,
+          "Z": 284.3744
+        },
+        {
+          "X": 9657.415,
+          "Y": -55.0063,
+          "Z": 284.3744
+        },
+        {
+          "X": 4857.415,
+          "Y": -55.0063,
+          "Z": 284.3744
+        },
+        {
+          "X": 2657.415,
+          "Y": -55.0063,
+          "Z": 284.3744
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 557.415,
+            "Y": -67.7563,
+            "Z": 284.3744
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Volnaris",
+    "HullMesh": "/Game/Models/Volnaris/Volnaris.Volnaris",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -64.5212,
+        "Y": -240.824,
+        "Z": -376.5994
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1164.5212,
+        "Y": -228.074,
+        "Z": -376.5994
+      },
+      "EndPoint": {
+        "X": -64.5212,
+        "Y": -228.074,
+        "Z": -376.5994
+      },
+      "CamLocation": {
+        "X": 35.5162,
+        "Y": -158.324,
+        "Z": -376.5994
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 250.0934
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15164.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        },
+        {
+          "X": -9164.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        },
+        {
+          "X": -4364.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        },
+        {
+          "X": -2164.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -64.5212,
+            "Y": -240.824,
+            "Z": -376.5994
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "VolnarisEW",
+    "HullMesh": "/Game/Models/Volnaris/Volnaris.Volnaris",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -64.5212,
+        "Y": -240.824,
+        "Z": -376.5994
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1164.5212,
+        "Y": -228.074,
+        "Z": -376.5994
+      },
+      "EndPoint": {
+        "X": -64.5212,
+        "Y": -228.074,
+        "Z": -376.5994
+      },
+      "CamLocation": {
+        "X": 35.5162,
+        "Y": -158.324,
+        "Z": -376.5994
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 250.0934
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15164.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        },
+        {
+          "X": -9164.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        },
+        {
+          "X": -4364.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        },
+        {
+          "X": -2164.5212,
+          "Y": -228.074,
+          "Z": -376.5994
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -64.5212,
+            "Y": -240.824,
+            "Z": -376.5994
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "Wolf",
+    "HullMesh": "/Game/Models/Wolf/Wolf.Wolf",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": 1.5707963,
+      "Location": {
+        "X": -30.6924,
+        "Y": -83.9121,
+        "Z": 604.3724
+      },
+      "Size": 108.375,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": -1232.0459,
+        "Y": -65.4883,
+        "Z": 604.3724
+      },
+      "EndPoint": {
+        "X": -30.6924,
+        "Y": -65.4883,
+        "Z": 604.3724
+      },
+      "CamLocation": {
+        "X": 106.6052,
+        "Y": 35.3004,
+        "Z": 604.3724
+      },
+      "BoundingBox": {
+        "X": 216.75,
+        "Y": 112.8834,
+        "Z": 343.2439
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": -15232.0459,
+          "Y": -65.4883,
+          "Z": 604.3724
+        },
+        {
+          "X": -9232.0459,
+          "Y": -65.4883,
+          "Z": 604.3724
+        },
+        {
+          "X": -4432.0459,
+          "Y": -65.4883,
+          "Z": 604.3724
+        },
+        {
+          "X": -2232.0459,
+          "Y": -65.4883,
+          "Z": 604.3724
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": -30.6924,
+            "Y": -83.9121,
+            "Z": 604.3724
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "ZZCA",
+    "HullMesh": "/Game/Models/ZZCA/SM_ZZCA.SM_ZZCA",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 62.4633,
+        "Y": -50.2859,
+        "Z": -342.8324
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1162.4633,
+        "Y": -37.5359,
+        "Z": -342.8324
+      },
+      "EndPoint": {
+        "X": 62.4633,
+        "Y": -37.5359,
+        "Z": -342.8324
+      },
+      "CamLocation": {
+        "X": -27.8751,
+        "Y": 32.2141,
+        "Z": -342.8324
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 225.8461
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15162.4633,
+          "Y": -37.5359,
+          "Z": -342.8324
+        },
+        {
+          "X": 9162.4633,
+          "Y": -37.5359,
+          "Z": -342.8324
+        },
+        {
+          "X": 4362.4633,
+          "Y": -37.5359,
+          "Z": -342.8324
+        },
+        {
+          "X": 2162.4633,
+          "Y": -37.5359,
+          "Z": -342.8324
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 62.4633,
+            "Y": -50.2859,
+            "Z": -342.8324
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "ZZCS",
+    "HullMesh": "/Game/Models/ZZCS/SM_ZZCS.SM_ZZCS",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 980.1282,
+        "Y": -47.6752,
+        "Z": -3904.2979
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 2080.1282,
+        "Y": -34.9252,
+        "Z": -3904.2979
+      },
+      "EndPoint": {
+        "X": 980.1282,
+        "Y": -34.9252,
+        "Z": -3904.2979
+      },
+      "CamLocation": {
+        "X": 878.5369,
+        "Y": 34.8248,
+        "Z": -3904.2979
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 253.9783
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 16080.1282,
+          "Y": -34.9252,
+          "Z": -3904.2979
+        },
+        {
+          "X": 10080.1282,
+          "Y": -34.9252,
+          "Z": -3904.2979
+        },
+        {
+          "X": 5280.1282,
+          "Y": -34.9252,
+          "Z": -3904.2979
+        },
+        {
+          "X": 3080.1282,
+          "Y": -34.9252,
+          "Z": -3904.2979
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 980.1282,
+            "Y": -47.6752,
+            "Z": -3904.2979
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "ZZDD",
+    "HullMesh": "/Game/Models/ZZDD/SM_ZZDD.SM_ZZDD",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 44.1531,
+        "Y": -47.4466,
+        "Z": 299.1258
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1144.1531,
+        "Y": -34.6966,
+        "Z": 299.1258
+      },
+      "EndPoint": {
+        "X": 44.1531,
+        "Y": -34.6966,
+        "Z": 299.1258
+      },
+      "CamLocation": {
+        "X": -49.9296,
+        "Y": 35.0534,
+        "Z": 299.1258
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 235.2068
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15144.1531,
+          "Y": -34.6966,
+          "Z": 299.1258
+        },
+        {
+          "X": 9144.1531,
+          "Y": -34.6966,
+          "Z": 299.1258
+        },
+        {
+          "X": 4344.1531,
+          "Y": -34.6966,
+          "Z": 299.1258
+        },
+        {
+          "X": 2144.1531,
+          "Y": -34.6966,
+          "Z": 299.1258
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 44.1531,
+            "Y": -47.4466,
+            "Z": 299.1258
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  },
+  {
+    "Design": "ZZFF",
+    "HullMesh": "/Game/Models/ZZFF/SM_ZZFF.SM_ZZFF",
+    "Layout": "Internal",
+    "Deck": {
+      "Name": "Shuttle Bay",
+      "Abbrev": "SHUTTLE",
+      "DesignName": "Flight Deck",
+      "bLaunchDeck": false,
+      "bRecoveryDeck": true,
+      "AzimuthRadians": -1.5707963,
+      "Location": {
+        "X": 364.6772,
+        "Y": -23.6976,
+        "Z": -407.9633
+      },
+      "Size": 75.0,
+      "HullFactor": 0.5,
+      "StartPoint": {
+        "X": 1464.6772,
+        "Y": -10.9476,
+        "Z": -407.9633
+      },
+      "EndPoint": {
+        "X": 364.6772,
+        "Y": -10.9476,
+        "Z": -407.9633
+      },
+      "CamLocation": {
+        "X": 251.3917,
+        "Y": 58.8024,
+        "Z": -407.9633
+      },
+      "BoundingBox": {
+        "X": 150.0,
+        "Y": 78.12,
+        "Z": 283.2139
+      },
+      "CycleTime": 5,
+      "MaxShips": 1,
+      "ApproachPoints": [
+        {
+          "X": 15464.6772,
+          "Y": -10.9476,
+          "Z": -407.9633
+        },
+        {
+          "X": 9464.6772,
+          "Y": -10.9476,
+          "Z": -407.9633
+        },
+        {
+          "X": 4664.6772,
+          "Y": -10.9476,
+          "Z": -407.9633
+        },
+        {
+          "X": 2464.6772,
+          "Y": -10.9476,
+          "Z": -407.9633
+        }
+      ],
+      "RunwayPoints": [],
+      "Slots": [
+        {
+          "Location": {
+            "X": 364.6772,
+            "Y": -23.6976,
+            "Z": -407.9633
+          },
+          "FilterMask": 8
+        }
+      ]
+    }
+  }
+]

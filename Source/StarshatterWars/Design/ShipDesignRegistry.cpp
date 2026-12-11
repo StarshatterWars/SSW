@@ -1082,7 +1082,13 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
     //-------------------------------------------------------------
 
     int32 AuthoredDeckIndex=0;
-    for (const FShipFlightDeck& Authored : Row.FlightDeck)
+    FShipFlightDeck ShuttleBay;
+    const bool bUseShuttleBay = Row.FlightDeck.IsEmpty() &&
+        FlightFacilityCatalog::ResolveShuttleBay(RowName,ShuttleBay);
+    TConstArrayView<FShipFlightDeck> FlightFacilities(Row.FlightDeck);
+    if (bUseShuttleBay)
+        FlightFacilities = MakeArrayView(&ShuttleBay,1);
+    for (const FShipFlightDeck& Authored : FlightFacilities)
     {
         FShipFlightDeck Src=Authored;
         if(!FlightFacilityCatalog::ResolveDeck(RowName,AuthoredDeckIndex++,Src))continue;
@@ -1112,6 +1118,8 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
         {
             NewDeck->SetRecoveryDeck();
         }
+        if (bUseShuttleBay)
+            NewDeck->SetSharedShuttleBay();
 
         NewDeck->Mount(
             Src.Location,

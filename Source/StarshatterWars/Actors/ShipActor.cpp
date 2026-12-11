@@ -632,6 +632,7 @@ namespace
 
     void RefreshFleetExterior(AShipActor& Ship)
     {
+        static const FName CargoFacilitiesTag(TEXT("FleetCargoFacilities"));
         static const FName GlazingTag(TEXT("FleetExteriorGlazing"));
         static const FName EmblemTag(TEXT("FleetFactionInsignia"));
         auto* Hull = Ship.HullMesh;
@@ -644,6 +645,26 @@ namespace
         if (!HullPackage.StartsWith(ModelsPrefix) ||
             !HullPackage.Mid(FCString::Strlen(ModelsPrefix)).Split(TEXT("/"), &Family, nullptr))
             return;
+        // The cargo Blueprints can share a preview hull. Use the measured design
+        // hull in flight so the opening matches the simulation's bay coordinates.
+        if (const auto* Runtime = Ship.GetRuntimeShip(); Runtime && Runtime->Design())
+        {
+            const FName Design(UTF8_TO_TCHAR(Runtime->Design()->name));
+            if (Design == TEXT("IM2800"))
+                Family = TEXT("IM2800");
+            else if (Design == TEXT("IM3500") || Design == TEXT("Rockhopper"))
+                Family = TEXT("IM3500");
+        }
+        // The derived shell keeps the original material slots and models the bay opening.
+        // Replace the shell and attach the sealed liner together.
+        const FString BayHullName = FString::Printf(TEXT("SM_%s_ShuttleBayHull"), *Family);
+        const FString BayHullPackage = FString::Printf(TEXT("/Game/Models/%s/ShuttleBay/%s"), *Family, *BayHullName);
+        if (HullAsset->GetFName() != FName(*BayHullName) && FPackageName::DoesPackageExist(BayHullPackage))
+            if (auto* BayHull = LoadObject<UStaticMesh>(nullptr, *(BayHullPackage + TEXT(".") + BayHullName)))
+                Hull->SetStaticMesh(BayHull);
+        if (Hull->GetStaticMesh()->GetFName() == FName(*BayHullName))
+            MountFleetExteriorMesh(Ship, *Hull, CargoFacilitiesTag,
+                FString::Printf(TEXT("/Game/Models/FleetFinish/CargoFacilities/SM_%s_CargoFacilities"), *Family));
         if (Family == TEXT("IM3500")) Family = TEXT("CargoA");
         else if (Family == TEXT("IM4300")) Family = TEXT("CargoB");
         else if (Family == TEXT("IM2800")) Family = TEXT("CargoC");
@@ -1936,6 +1957,8 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
     RestoreHullSkin();
     if(RuntimeShip && RuntimeShip!=InShip) RuntimeShip->BindNativePresentation(nullptr);
     RuntimeShip = InShip;
+    if (InShip)
+        RefreshFleetExterior(*this);
     PresentedHullDamage=-1.f;
     if(HullMesh)
     {

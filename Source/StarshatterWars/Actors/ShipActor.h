@@ -109,6 +109,7 @@ public:
     void SetPresentationUnitsPerMeter(double UnitsPerMeter);
     double GetPresentationUnitsPerMeter() const { return PresentationUnitsPerMeter; }
     FTransform GetSimulationPartTransform(const USceneComponent& Part) const;
+    bool GetCargoPort(const Camera& Frame, int32 Index, double CraftRadius, FVector& Berth, FVector& Outward) const;
 private:
     double PresentationUnitsPerMeter = 1.0;
     TSharedPtr<FNativeShipGeometry> NativeGeometry;

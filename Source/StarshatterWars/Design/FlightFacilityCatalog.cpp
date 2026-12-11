@@ -1,4 +1,5 @@
 #include "FlightFacilityCatalog.h"
+#include "GameStructs.h"
 #include "GameStructs_System.h"
 #include "JsonObjectConverter.h"
 #include "Misc/FileHelper.h"
@@ -14,6 +15,7 @@ struct FFacilityPolicy
     TMap<int32,FShipFlightDeck> Overrides;
 };
 TMap<FName,FFacilityPolicy> FacilityPolicies;
+TMap<FName,FShipFlightDeck> FleetShuttleBays;
 bool bFacilityPoliciesLoaded=false;
 bool ValidFacilityDeck(const FShipFlightDeck& D)
 {
@@ -58,6 +60,34 @@ bool FlightFacilityCatalog::Reload(FString& Error)
         }
         Candidate.Add(FName(*Name),MoveTemp(Policy));
     }
+    TMap<FName,FShipFlightDeck> ShuttleBays;
+    const FString ShuttlePath = FPaths::ProjectContentDir()/TEXT("GameData/Ships/fleet_shuttle_bays.json");
+    TArray<TSharedPtr<FJsonValue>> BayRows;
+    if (!FFileHelper::LoadFileToString(Text,*ShuttlePath) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),BayRows) || BayRows.IsEmpty())
+    {
+        Error = TEXT("Missing or invalid fleet shuttle bays: ") + ShuttlePath;
+        return false;
+    }
+    for (const auto& Row : BayRows)
+    {
+        const auto Object = Row->AsObject();
+        const TSharedPtr<FJsonObject>* Fields = nullptr;
+        FString Design;
+        FShipFlightDeck Deck;
+        if (!Object || !Object->TryGetStringField(TEXT("Design"),Design) || Design.IsEmpty() ||
+            Candidate.Contains(FName(*Design)) || ShuttleBays.Contains(FName(*Design)) ||
+            !Object->TryGetObjectField(TEXT("Deck"),Fields) ||
+            !FJsonObjectConverter::JsonObjectToUStruct(Fields->ToSharedRef(),&Deck) ||
+            !ValidFacilityDeck(Deck) || !Deck.bRecoveryDeck || Deck.MaxShips != 1 ||
+            Deck.Slots.Num() != 1 || Deck.Slots[0].FilterMask != static_cast<int32>(CLASSIFICATION::LCA))
+        {
+            Error = TEXT("Invalid single-shuttle bay: ") + Design;
+            return false;
+        }
+        ShuttleBays.Add(FName(*Design),MoveTemp(Deck));
+    }
+    FleetShuttleBays = MoveTemp(ShuttleBays);
     FacilityPolicies=MoveTemp(Candidate);bFacilityPoliciesLoaded=true;Error.Reset();
     UE_LOG(LogTemp,Display,TEXT("[FlightFacilities] JSON-only policies=%d"),FacilityPolicies.Num());return true;
 }
@@ -79,4 +109,14 @@ bool FlightFacilityCatalog::ResolveDeck(FName Design,int32 AuthoredIndex,FShipFl
         for(auto& Slot:InOut.Slots)Slot.Location*=S;
     }
     return true;
+}
+bool FlightFacilityCatalog::ResolveShuttleBay(FName Design, FShipFlightDeck& Deck)
+{
+    EnsureFacilityPolicies();
+    if (const auto* Bay = FleetShuttleBays.Find(Design))
+    {
+        Deck = *Bay;
+        return true;
+    }
+    return false;
 }

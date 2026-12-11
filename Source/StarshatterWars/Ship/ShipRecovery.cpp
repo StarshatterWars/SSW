@@ -1,4 +1,5 @@
 #include "Ship.h"
+#include "ShipActor.h"
 #include "ShipDesign.h"
 #include "ExternalBerthGuidance.h"
 #include "FlightDeck.h"
@@ -23,6 +24,14 @@ bool Ship::IsTransferStation() const
 
 bool Ship::GetTransferBerth(int32 Index, double FreighterRadius, FVector& OutPosition) const
 {
+    if (!IsDead() && !IsDying())
+        if (const auto* Visual = GetNativePresentation())
+        {
+            FVector Outward;
+            if (Visual->GetCargoPort(GetCam(), Index, FreighterRadius, OutPosition, Outward))
+                return true;
+        }
+
     const bool bMiningFacility = IsStatic() && Design() &&
         (!Design()->ProductionRecipe.IsNone() || FCStringAnsi::Stricmp(Design()->name, "Asteroid Base") == 0 ||
          FCStringAnsi::Stricmp(Design()->name, "Mining Station") == 0);
@@ -41,6 +50,13 @@ bool Ship::GetTransferBerth(int32 Index, double FreighterRadius, FVector& OutPos
 bool Ship::GetExternalBerthGuidance(int32 Index,double CraftRadius,FExternalBerthGuidance& Out) const
 {
     FVector Position;
+    if (!IsDead() && !IsDying())
+        if (const auto* Visual = GetNativePresentation())
+        {
+            FVector Outward;
+            if (Visual->GetCargoPort(GetCam(), Index, CraftRadius, Position, Outward))
+                return Out.Initialize(Position,Outward,GetHeading(),CraftRadius);
+        }
     if(!GetTransferBerth(Index,CraftRadius,Position))return false;
     return Out.Initialize(Position,(Position-GetLocation()).GetSafeNormal(),GetCam().vrt(),CraftRadius);
 }

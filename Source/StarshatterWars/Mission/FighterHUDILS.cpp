@@ -163,8 +163,22 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
     // does not grant landing clearance or create a launch/recovery deck.
     const auto* SelectedVisual=Cast<AShipActor>(SelectedTarget.Get().Get());
     Ship* SelectedStation=IsValid(SelectedVisual)?SelectedVisual->GetRuntimeShip():nullptr;
+    if (SelectedStation && SelectedStation != Player && Region->GetShips().contains(SelectedStation) &&
+        Player->GetClassification() == CLASSIFICATION::LCA && !SelectedStation->IsDead() &&
+        !SelectedStation->IsDying() && StationServicesAI::FactionAllows(Player,SelectedStation) &&
+        SelectedStation->NumFlightDecks() == 1)
+    {
+        auto* Bay = SelectedStation->GetFlightDeck(0);
+        if (Bay && Bay->IsSharedShuttleBay())
+        {
+            Bay->Orient(SelectedStation);
+            if (DrawDeck(Bay))
+                return;
+        }
+    }
     if(SelectedStation && SelectedStation!=Player && Region->GetShips().contains(SelectedStation) &&
-       (SelectedStation->NumFlightDecks()==0 || !Player->IsDropship()) &&
+       (SelectedStation->NumFlightDecks()==0 || !Player->IsDropship() ||
+           (SelectedStation->NumFlightDecks()==1 && SelectedStation->GetFlightDeck(0)->IsSharedShuttleBay())) &&
        !SelectedStation->IsDead() && !SelectedStation->IsDying() && StationServicesAI::FactionAllows(Player,SelectedStation))
     {
         FExternalBerthGuidance Best;bool Found=false;double Distance=TNumericLimits<double>::Max();int32 BerthIndex=0;

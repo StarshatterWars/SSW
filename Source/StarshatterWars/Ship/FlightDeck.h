@@ -92,7 +92,7 @@ public:
 	FlightDeck(const FlightDeck& rhs);
 	virtual ~FlightDeck();
 
-	enum FLIGHT_DECK_MODE { FLIGHT_DECK_LAUNCH, FLIGHT_DECK_RECOVERY };
+	enum FLIGHT_DECK_MODE { FLIGHT_DECK_LAUNCH, FLIGHT_DECK_RECOVERY, FLIGHT_DECK_SHUTTLE_BAY };
 	enum FLIGHT_SLOT_STATE { CLEAR, READY, QUEUED, LOCKED, LAUNCH, DOCKING };
 	enum CONSTANTS { NUM_APPROACH_PTS = 8 };
 
@@ -118,10 +118,13 @@ public:
 
 	virtual void   AddSlot(const FVector& loc, DWORD filter = 0xf);
 
-	virtual bool   IsLaunchDeck()       const { return subtype == FLIGHT_DECK_LAUNCH; }
+	virtual bool   IsLaunchDeck()       const { return subtype == FLIGHT_DECK_LAUNCH || IsSharedShuttleBay(); }
 	virtual void   SetLaunchDeck() { subtype = FLIGHT_DECK_LAUNCH; }
-	virtual bool   IsRecoveryDeck()     const { return subtype == FLIGHT_DECK_RECOVERY; }
+	virtual bool   IsRecoveryDeck()     const { return subtype == FLIGHT_DECK_RECOVERY || IsSharedShuttleBay(); }
 	virtual void   SetRecoveryDeck() { subtype = FLIGHT_DECK_RECOVERY; }
+    bool           IsSharedShuttleBay() const { return subtype == FLIGHT_DECK_SHUTTLE_BAY; }
+    void           SetSharedShuttleBay() { subtype = FLIGHT_DECK_SHUTTLE_BAY; }
+    double         DepartureAzimuth() const { return IsSharedShuttleBay() ? azimuth + UE_PI : azimuth; }
 
 	FVector        BoundingBox()        const { return box; }
 	FVector        ApproachPoint(int i) const { return approach_point[i]; }

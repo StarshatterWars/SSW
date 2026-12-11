@@ -428,7 +428,7 @@ FlightDeck::ExecFrame(double Seconds)
 		{
 			Camera C;
 			C.Clone(carrier->GetCam());
-			C.Yaw(azimuth);
+			C.Yaw(DepartureAzimuth());
 
 			if (SlotShip && !(SimInst && SimInst->GetPlayerShip() == SlotShip && PlaceOrionTransfer(*Slot, 0.0)))
 			{
@@ -460,7 +460,7 @@ FlightDeck::ExecFrame(double Seconds)
 			{
 				Camera C;
 				C.Clone(carrier->GetCam());
-				C.Yaw(azimuth);
+				C.Yaw(DepartureAzimuth());
 
 				Slot->time -= Seconds;
 
@@ -509,6 +509,18 @@ FlightDeck::ExecFrame(double Seconds)
 			break;
 
 		case LOCKED:
+            if (IsSharedShuttleBay() && SlotShip && Slot->time > 0)
+            {
+                Slot->time -= Seconds;
+                Camera Departure;
+                Departure.Clone(carrier->GetCam());
+                Departure.Yaw(DepartureAzimuth());
+                SlotShip->CloneCam(Departure);
+                SlotShip->MoveTo(Slot->spot_loc);
+                SlotShip->TranslateBy(carrier->GetCam().vup() * Slot->clearance);
+                SlotShip->SetVelocity(carrier->GetVelocity());
+                break;
+            }
 			if (Slot->time > 0)
 			{
 				Slot->time -= Seconds;
@@ -673,6 +685,21 @@ FlightDeck::ExecFrame(double Seconds)
 			}
 			else
 			{
+                if (SlotShip && IsSharedShuttleBay())
+                {
+                    for (ListIter<InboundSlot> Inbound = recovery_queue; ++Inbound;)
+                    {
+                        if (Inbound->GetShip() != SlotShip)
+                            continue;
+                        if (SlotShip->GetInbound() == Inbound.value())
+                            SlotShip->SetInbound(nullptr);
+                        delete Inbound.removeItem();
+                        break;
+                    }
+                    SlotShip->SetFlightPhase(EOPSMode::DOCKED);
+                    Slot->state = READY;
+                    break;
+                }
 				if (SlotShip)
 				{
 					SlotShip->SetFlightPhase(EOPSMode::DOCKED);
@@ -733,12 +760,17 @@ FlightDeck::LaunchShip(Ship* slot_ship)
         const bool MissionPlayer=slot_ship->GetElement() && slot_ship->GetElement()->GetPlayer()==slot_ship->GetElementIndex();
         if(slot_ship!=sim->GetPlayerShip() && !MissionPlayer)OrdnanceMagazine::ReplenishAI(*carrier,*slot_ship);
 
+        Camera LaunchFrame;
+        LaunchFrame.Clone(carrier->GetCam());
+        LaunchFrame.Yaw(DepartureAzimuth());
         // Independent aircraft may not belong to a mission element.
         // Keep the legacy departure waypoint for aircraft with no flight plan.
         if (!slot_ship->GetElement() ||
             slot_ship->GetElement()->FlightPlanLength() == 0) {
 			// NOTE: Starshatter's OtherHand() coordinate-hand conversion must be handled by your project.
-			FVector departure = end_point;
+			FVector departure = IsSharedShuttleBay()
+                ? slot->spot_loc + LaunchFrame.vpn() * FMath::Max(1000., FVector::Distance(start_point,end_point))
+                : end_point;
 
 			Instruction* launch_point =
 				new Instruction(carrier->GetRegion(), departure, EInstruction::Launch);
@@ -753,9 +785,6 @@ FlightDeck::LaunchShip(Ship* slot_ship)
             // EndPoint is the outbound clearance waypoint, not the launch rail.
             // Orion's endpoints fan out by +/-2 km; using that vector makes the
             // fighter depart sideways. The rail follows the deck's azimuth.
-            Camera LaunchFrame;
-            LaunchFrame.Clone(carrier->GetCam());
-            LaunchFrame.Yaw(azimuth);
             cat=LaunchFrame.vpn().GetSafeNormal()*300.0;
             slot_ship->BeginCarrierLaunchClearance();
 
@@ -1139,7 +1168,7 @@ bool
 FlightDeck::Launch(int slotIndex)
 {
 	// Avoid C4458 if FlightDeck has a member named "index"
-    if (subtype != FLIGHT_DECK_LAUNCH || !carrier || !carrier->GetRegion() || !slots)
+    if (!IsLaunchDeck() || !carrier || !carrier->GetRegion() || !slots)
         return false;
 
 	if (slotIndex < 0 || slotIndex >= num_slots)
@@ -1200,7 +1229,7 @@ FlightDeck::Recover(Ship* s)
 	if (!s)
 		return false;
 
-	if (subtype != FLIGHT_DECK_RECOVERY)
+	if (!IsRecoveryDeck())
 		return false;
 
 	if (!OverThreshold(s))
