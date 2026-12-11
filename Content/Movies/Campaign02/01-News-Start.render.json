@@ -1,15 +1,23 @@
 {
   "Scene": "01-News-Start",
   "FrameRate": 30,
-  "Duration": 89.53,
+  "Duration": 94.822,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "RTX 4090 recapture of the authored campaign opening",
+  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "201603e8ba3a052bd82d2dfbd10b55733ba6c2e3a69e9ccc910005fb09c0e84d",
+  "render_inputs_sha256": "dc94c48c415a164b2ed640d93bedb095dc0a1150f84f8fa8e80143e7f29d4cb2",
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
-  "source_sha256": "c7d57effa2a9ee7115a99669115d9a9dad783c0633d4ec664d2ac337217208ff",
-  "mp4_sha256": "3f668f450f9e30fcc6cf298d241c71ae290237b497969094936fd3c910923f84",
-  "captured_frames": 2671,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261211_151855"
+  "source_sha256": "573c68fa324c52bacc3860f99da0fd618120c2d1ffa9f58884a503d54caec699",
+  "mp4_sha256": "51ca7c76a2e77aee26896d4e16822c9466bd40479a6706270a57b54297f94872",
+  "captured_frames": 2676,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261211_160858",
+  "isn_bumper": {
+    "duration": 5.3,
+    "track": "Mini News Jingle",
+    "artist": "code_box",
+    "source": "https://freesound.org/people/code_box/sounds/670625/",
+    "license": "CC0-1.0",
+    "wav_sha256": "de162ea76a04ea7f12c5a18a9807a38141421035ee6d88387879db1fd5b0e507"
+  }
 }

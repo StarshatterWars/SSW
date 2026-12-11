@@ -1,15 +1,23 @@
 {
   "Scene": "01-Operation-Nightfall",
   "FrameRate": 30,
-  "Duration": 110.01887049525976,
+  "Duration": 115.318,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "contrast, subtle vignette and fades; ISN on documentary clips",
+  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "cf4a1a3fb32e2e0ad690154c694b4d1102ce13450efc41e1fb8642bb91b5bdc2",
+  "render_inputs_sha256": "da3968168a8698e4d807027c887b7d6b3eac75a3035150787e93262de753f52e",
   "campaign": 5,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\05\\Scenes\\01-Operation-Nightfall.def",
   "source_sha256": "7e91c92bc939179f6c244a82829f917c68b07e3aab101fd184cfc73d389d2917",
-  "mp4_sha256": "2603712b274cf03ea05a5945e6b83c9851cf0abe39ba9c067c5b1d49b6fc02ea",
-  "captured_frames": 2574,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261119_165055"
+  "mp4_sha256": "c94240b9683312bfb47933b40d1781912ea228bebfd485bb99e81375a2738330",
+  "captured_frames": 3002,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261211_160543",
+  "isn_bumper": {
+    "duration": 5.3,
+    "track": "Mini News Jingle",
+    "artist": "code_box",
+    "source": "https://freesound.org/people/code_box/sounds/670625/",
+    "license": "CC0-1.0",
+    "wav_sha256": "de162ea76a04ea7f12c5a18a9807a38141421035ee6d88387879db1fd5b0e507"
+  }
 }

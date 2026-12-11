@@ -31,6 +31,13 @@ quality target 18 and the high-quality preset. Otherwise it uses CPU H.264 CRF18
 Use --video-encoder cpu or --video-encoder nvenc to select explicitly.
 Per-scene encode-progress.txt records encoding progress.
 
+For a finished Campaign 02 to 05 intro, add the ISN title and its music:
+  python Tools\Cutscenes\prepend_isn_bumper.py unbranded.mp4 finished.mp4
+The input movie needs its .render.json sidecar. The title plays before the
+intro and leaves the narration and captions in sync.
+ISN-News-Bumper.wav is adapted from Mini News Jingle by code_box (CC0 1.0).
+https://freesound.org/people/code_box/sounds/670625/
+
 2026-11-18 finishing pass: full-frame gentle contrast, subtle vignette and fades.
 News/documentary clips get a small bottom-right ISN watermark. Intro and the menu
 battle clip are unbranded. Existing MP4s change only after successful new capture,
