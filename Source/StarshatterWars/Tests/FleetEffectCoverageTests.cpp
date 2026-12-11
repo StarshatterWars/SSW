@@ -333,7 +333,13 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         {
             if(C->GetName().StartsWith(TEXT("RuntimeMainEnginePoint_")))++Engines;
             if(C->IsA<UNiagaraComponent>() && C->GetAttachParent()==Actor->VFXRoot)++Thrusters;
-            if(C->IsA<UNavLightComponent>())++Lights;
+            if (const auto* Beacon = Cast<UNavLightComponent>(C))
+            {
+                ++Lights;
+                TestTrue(FString(Entry.Definition) + TEXT(" running light uses local spill"),
+                    Beacon->Intensity <= 50.0f && Beacon->AttenuationRadius <=
+                        40.0 * Actor->NavLightRadiusMultiplier * Actor->GetPresentationUnitsPerMeter() + .01);
+            }
             if(C->GetAttachParent()==Actor->VFXRoot)TestFalse(FString(Entry.Definition)+TEXT(" effect world location finite"),C->GetComponentLocation().ContainsNaN());
         }
         int32 ExpectedLights=0;for(const auto& Nav:Row->Navlight)ExpectedLights+=Nav.Beacons.Num();

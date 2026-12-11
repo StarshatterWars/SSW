@@ -1,15 +1,15 @@
 {
   "Scene": "01-News-Start",
   "FrameRate": 30,
-  "Duration": 89.50035185366869,
+  "Duration": 89.53,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "contrast, subtle vignette and fades; ISN on documentary clips",
+  "cinematic_finish": "RTX 4090 recapture of the authored campaign opening",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "520eb7452bafd7478bbf03f55d8186bdcc81efb997b604655678cb1b0832713d",
+  "render_inputs_sha256": "201603e8ba3a052bd82d2dfbd10b55733ba6c2e3a69e9ccc910005fb09c0e84d",
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
-  "source_sha256": "f9e5829ad60a0df0f5afd89447115099ecc3d74c4ed638f4ee78ee9775fe61aa",
-  "mp4_sha256": "293e76c6a6d80a6db182292d2ac7ef5257d500bf4e162a4b5fedd2d308601710",
-  "captured_frames": 1583,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261119_100133"
+  "source_sha256": "c7d57effa2a9ee7115a99669115d9a9dad783c0633d4ec664d2ac337217208ff",
+  "mp4_sha256": "3f668f450f9e30fcc6cf298d241c71ae290237b497969094936fd3c910923f84",
+  "captured_frames": 2671,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261211_151855"
 }

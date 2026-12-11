@@ -177,9 +177,10 @@ def make_material(name, color, roughness, metal, emissive=None):
         tint=make_node(material,u.MaterialExpressionConstant3Vector,-600,420)
         tint.set_editor_property("constant",u.LinearColor(*emissive,1.))
         glow=custom(material,"Backlit glazing",
-                    """float edge = smoothstep(0.,.24,min(min(UV.x,UV.y),min(1.-UV.x,1.-UV.y)));
-float frame = smoothstep(.07,.12,abs(UV.x-.63));
-return Tint * edge * lerp(.31,1.2,frame) * lerp(.58,1.0,UV.y);""",
+                    """float edge = smoothstep(0., .21, min(min(UV.x, UV.y), min(1.-UV.x, 1.-UV.y)));
+float mullion = smoothstep(.045, .096, abs(UV.x-.63));
+float ceiling = smoothstep(.33, .92, UV.y);
+return Tint * edge * lerp(.46, 1.0, mullion) * lerp(1.25, 3.40, ceiling);""",
                     u.CustomMaterialOutputType.CMOT_FLOAT3,{"UV":(uv,""), "Tint":(tint,"")},-250,300)
         output(material,*glow,p.MP_EMISSIVE_COLOR)
     edit.recompile_material(material)

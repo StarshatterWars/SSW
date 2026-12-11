@@ -11,6 +11,10 @@
 #include "ZolonBeamActor.h"
 #include "MiningBeamActor.h"
 
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Engine/World.h"
 #include "Engine/Engine.h"
 
@@ -27,6 +31,27 @@ ABeamWeaponActor::ABeamWeaponActor()
     BeamFX->SetAutoActivate(false);
     BeamFX->SetAutoDestroy(false);
     BeamFX->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    BeamCore = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BeamCore"));
+    BeamCore->SetupAttachment(Root);
+    BeamCore->SetAbsolute(true, true, true);
+    BeamCore->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BeamCore->SetGenerateOverlapEvents(false);
+    BeamCore->SetCanEverAffectNavigation(false);
+    BeamCore->SetCastShadow(false);
+    BeamCore->bAffectDistanceFieldLighting = false;
+    BeamCore->bVisibleInRayTracing = false;
+    BeamCore->SetVisibility(false);
+
+    if (!IsRunningDedicatedServer())
+    {
+        static ConstructorHelpers::FObjectFinder<UStaticMesh> CoreMesh(
+            TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+        static ConstructorHelpers::FObjectFinder<UMaterialInterface> CoreAsset(
+            TEXT("/Game/Models/Weapons/Beams/M_StarshatterBeamCore.M_StarshatterBeamCore"));
+        BeamCore->SetStaticMesh(CoreMesh.Object);
+        BeamCore->SetMaterial(0, CoreAsset.Object);
+    }
 }
 
 ABeamWeaponActor* ABeamWeaponActor::SpawnBeam(UObject* WorldContextObject, TSubclassOf<ABeamWeaponActor> BeamClass,
@@ -110,6 +135,7 @@ void ABeamWeaponActor::SetBeamPoints(FVector Start, FVector End)
 void ABeamWeaponActor::SetBeamActive(bool bActive)
 {
     bBeamActive = bActive;
+    UpdateCoreVisibility();
     if (BeamFX)
     {
         if (bActive && !BeamFX->IsActive()) BeamFX->Activate(true);
@@ -131,6 +157,12 @@ void ABeamWeaponActor::SetBeamWidth(float Width)
 {
     BeamWidth = Width;
     ApplyVisual();
+}
+
+void ABeamWeaponActor::UpdateCoreVisibility()
+{
+    const bool bEmitting = FMath::Max3(BeamColor.R, BeamColor.G, BeamColor.B) > UE_SMALL_NUMBER;
+    BeamCore->SetVisibility(bBeamActive && bEmitting && CoreMaterial != nullptr && !BeamStart.Equals(BeamEnd));
 }
 
 void ABeamWeaponActor::ApplyVisual()
@@ -178,6 +210,39 @@ void ABeamWeaponActor::ApplyVisual()
     {
         if(BeamSystem) BeamFX->SetVariableFloat(TEXT("User.size"),BeamWidth/FMath::Max(.01f,PackReferenceWidth));
         BeamFX->SetVariableFloat(TEXT("User.BeamWidth"),BeamWidth);
+    }
+    // The opaque emissive core holds its shape under exposure changes while
+    // Niagara supplies the colored halo. Mining keeps its original presentation.
+    const bool bCombatBeam = ClassForWeapon(WeaponDefinitionName).Get() != StaticClass()
+        && WeaponDefinitionName != TEXT("Mining Laser");
+    if (bCombatBeam && BeamCore->GetStaticMesh() && BeamCore->GetMaterial(0))
+    {
+        const bool bCreatedCore = CoreMaterial == nullptr;
+        if (bCreatedCore)
+        {
+            CoreMaterial = BeamCore->CreateDynamicMaterialInstance(0);
+        }
+        if (CoreMaterial && (bCreatedCore || bColorChanged))
+        {
+            const float Peak = FMath::Max3(BeamColor.R, BeamColor.G, BeamColor.B);
+            const FLinearColor Emission = Peak > UE_SMALL_NUMBER
+                ? FMath::Lerp(BeamColor / Peak, FLinearColor::White, 0.65f) * FMath::Min(Peak * 1.5f, 9.0f)
+                : FLinearColor::Black;
+            CoreMaterial->SetVectorParameterValue(TEXT("CoreEmission"), Emission);
+            UpdateCoreVisibility();
+        }
+        if (bCreatedCore || bEndpointChanged || bWidthChanged || PresentedCoreStart != BeamStart)
+        {
+            const FVector Delta = BeamEnd - BeamStart;
+            // The engine cylinder is 100 cm across and 100 cm along local Z.
+            const double Diameter = BeamWidth * PresentationUnitsPerMeter * 0.22;
+            BeamCore->SetWorldTransform(FTransform(
+                FRotationMatrix::MakeFromZ(Delta.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector)).ToQuat(),
+                BeamStart + Delta * 0.5,
+                FVector(Diameter / 100.0, Diameter / 100.0, Delta.Length() / 100.0)));
+            PresentedCoreStart = BeamStart;
+            UpdateCoreVisibility();
+        }
     }
     if(bEndpointChanged || bWidthChanged)
     {

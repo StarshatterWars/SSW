@@ -489,9 +489,6 @@ public:
     TArray<TObjectPtr<UStaticMeshComponent>> NavLightBulbMeshes;
 
     UPROPERTY(Transient)
-    TArray<TObjectPtr<UPointLightComponent>> NavLightPointLights;
-
-    UPROPERTY(Transient)
     TArray<TObjectPtr<UPointLightComponent>> MainEngineLights;
 
     UPROPERTY(Transient)

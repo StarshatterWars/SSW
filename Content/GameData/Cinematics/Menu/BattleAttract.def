@@ -59,7 +59,7 @@ element: {
 
 element: {
    name: "Iron Reign"
-   design: "Broadsword"
+   design: "Vendetta"
    mission: "Fleet"
    intel: "Known"
    count: 1
@@ -75,7 +75,7 @@ element: {
 
 element: {
    name: "Black Spear"
-   design: "Volnaris"
+   design: "Imperial"
    mission: "Fleet"
    intel: "Known"
    count: 1
@@ -296,24 +296,26 @@ element: {
 
 // Local menu capture, including authored impacts held in camera.
 event: { type: BeginScene, time: 0 }
-event: { type: Camera, time: 0.01, param: 3, target: "Resolute", vec: (2.75, 0.28, 4300) }
-event: { type: Camera, time: 0.01, param: 5, vec: (0.045, 0.002, 0) }
-event: { type: Camera, time: 5.2, param: 3, target: "Talon 1", vec: (3.14, 0.17, 180) }
-event: { type: Camera, time: 5.2, param: 5, vec: (0.08, 0.008, 0) }
+event: { type: Camera, time: 0.01, param: 3, target: "Resolute", vec: (2.74, 0.22, 3350) }
+event: { type: Camera, time: 0.01, param: 5, vec: (0.09, 0.006, 0) }
+event: { type: Camera, time: 3.5, param: 3, target: "Sabre 2", vec: (2.97, 0.13, 195) }
+event: { type: Camera, time: 3.5, param: 5, vec: (-0.15, 0.012, 0) }
+event: { type: Camera, time: 6, param: 3, target: "Talon 1", vec: (3.14, 0.19, 155) }
+event: { type: Camera, time: 6, param: 5, vec: (0.14, 0.01, 0) }
 event: { type: Damage, time: 7.7, ship: "Talon 1", param: 1000000 }
-event: { type: Camera, time: 11, param: 3, target: "Valiant", vec: (0.4, 0.14, 1450) }
-event: { type: Camera, time: 11, param: 5, vec: (0.087, 0.002, 0) }
-event: { type: Camera, time: 17, param: 3, target: "Iron Reign", vec: (2.36, 0.21, 2100) }
-event: { type: Camera, time: 17, param: 5, vec: (-0.06, 0.003, 0) }
-event: { type: Camera, time: 22, param: 3, target: "Black Spear", vec: (5.5, 0.21, 1600) }
-event: { type: Camera, time: 22, param: 5, vec: (-0.046, -0.002, 0) }
-event: { type: Damage, time: 24.1, ship: "Black Spear", param: 1400 }
-event: { type: Damage, time: 27.4, ship: "Black Spear", param: 1000000 }
-event: { type: Camera, time: 36, param: 3, target: "Iron Reign", vec: (3.26, 0.16, 1875) }
-event: { type: Camera, time: 36, param: 5, vec: (0.045, 0.003, 0) }
-event: { type: Damage, time: 38.8, ship: "Iron Reign", param: 1600 }
-event: { type: Damage, time: 42, ship: "Iron Reign", param: 1000000 }
-event: { type: Camera, time: 51, param: 3, target: "Resolute", vec: (2.75, 0.28, 3600) }
-event: { type: Camera, time: 51, param: 5, vec: (0.035, 0.003, 0) }
-event: { type: EndScene, time: 54 }
-event: { type: Exit, time: 54.1 }
+event: { type: Camera, time: 9.5, param: 3, target: "Valiant", vec: (0.39, 0.12, 1160) }
+event: { type: Camera, time: 9.5, param: 5, vec: (0.12, 0.004, 0) }
+event: { type: Camera, time: 13.5, param: 3, target: "Iron Reign", vec: (2.36, 0.18, 1910) }
+event: { type: Camera, time: 13.5, param: 5, vec: (-0.095, 0.004, 0) }
+event: { type: Camera, time: 17.5, param: 3, target: "Black Spear", vec: (5.5, 0.2, 1675) }
+event: { type: Camera, time: 17.5, param: 5, vec: (-0.08, -0.002, 0) }
+event: { type: Damage, time: 18.6, ship: "Black Spear", param: 1400 }
+event: { type: Damage, time: 22.1, ship: "Black Spear", param: 1000000 }
+event: { type: Camera, time: 26.0, param: 3, target: "Iron Reign", vec: (3.24, 0.21, 1840) }
+event: { type: Camera, time: 26.0, param: 5, vec: (0.074, 0.005, 0) }
+event: { type: Damage, time: 27.4, ship: "Iron Reign", param: 1600 }
+event: { type: Damage, time: 30.6, ship: "Iron Reign", param: 1000000 }
+event: { type: Camera, time: 36.2, param: 3, target: "Resolute", vec: (2.54, 0.24, 3650) }
+event: { type: Camera, time: 36.2, param: 5, vec: (0.07, 0.004, 0) }
+event: { type: EndScene, time: 39.8 }
+event: { type: Exit, time: 39.9 }

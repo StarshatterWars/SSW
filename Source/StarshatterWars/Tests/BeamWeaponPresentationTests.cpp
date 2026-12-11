@@ -12,6 +12,7 @@
 #include "SimShot.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "Components/StaticMeshComponent.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBeamWeaponPresentationTest,"Starshatter.Weapons.BeamPresentation",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FBeamWeaponPresentationTest::RunTest(const FString&)
 {
@@ -39,6 +40,26 @@ bool FBeamWeaponPresentationTest::RunTest(const FString&)
   auto* FX=Beam->FindComponentByClass<UNiagaraComponent>();if(!TestNotNull(TEXT("Niagara"),FX))continue;TestNotNull(TEXT("Pack system assigned"),FX->GetAsset());
   Beam->SetActorRotation(FRotator(10,45,15));const FVector Start(1000,-2000,3000),Impact(4000,5000,-1000);Beam->SetBeamPoints(Start,Impact);
   TestTrue(TEXT("Muzzle start exact"),Beam->GetBeamStart().Equals(Start));TestTrue(TEXT("Impact end exact"),Beam->GetBeamEnd().Equals(Impact));
+  auto* Core = Beam->FindComponentByClass<UStaticMeshComponent>();
+  if (TestNotNull(TEXT("Combat beam has an emissive core"), Core))
+  {
+   TestTrue(TEXT("Core renders across the shot"), Core->IsVisible());
+   TestEqual(TEXT("Core has no collision"), Core->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+   const auto CheckCoreEndpoints = [this, Core](const FVector& Muzzle, const FVector& Endpoint)
+   {
+    const FTransform Transform = Core->GetComponentTransform();
+    TestTrue(TEXT("Core begins at the muzzle"), Transform.TransformPosition(FVector(0, 0, -50)).Equals(Muzzle, .01));
+    TestTrue(TEXT("Core ends at the impact"), Transform.TransformPosition(FVector(0, 0, 50)).Equals(Endpoint, .01));
+   };
+   CheckCoreEndpoints(Start, Impact);
+   const FVector Translation(100, -200, 300);
+   Beam->SetBeamPoints(Start + Translation, Impact + Translation);
+   CheckCoreEndpoints(Start + Translation, Impact + Translation);
+   Beam->SetBeamPoints(Start, Start);
+   TestFalse(TEXT("Zero-length core is hidden"), Core->IsVisible());
+   Beam->SetBeamPoints(Start, Impact);
+   TestTrue(TEXT("Core returns when beam extends"), Core->IsVisible());
+  }
   const uint8* Data=FX->GetOverrideParameters().GetParameterData(FNiagaraVariable(FNiagaraTypeDefinition::GetVec3Def(),TEXT("User.beamEnd")));
   if(TestNotNull(TEXT("Correct case/type endpoint parameter"),Data)){
    const FVector Local(*reinterpret_cast<const FVector3f*>(Data));TestTrue(TEXT("Bounds contain full beam, not only pack default length"),FX->GetSystemFixedBounds().IsInsideOrOn(Local));TestTrue(TEXT("Pack local endpoint reconstructs exact world impact"),FX->GetComponentTransform().TransformPosition(Local).Equals(Impact,.01));
@@ -68,7 +89,9 @@ bool FBeamWeaponPresentationTest::RunTest(const FString&)
     TestTrue(TEXT("Scaled endpoint reconstructs the impact"),SpaceFX->GetComponentTransform().TransformPosition(FVector(*reinterpret_cast<const FVector3f*>(Endpoint))).Equals(Impact*100.0,.1));
    SpaceBeam->Destroy();
   }
-  Beam->SetBeamActive(false);TestTrue(TEXT("Beam cleanup"),Beam->IsActorBeingDestroyed());
+  Beam->SetBeamActive(false);
+  if (Core) TestFalse(TEXT("Core goes dark when deactivated"), Core->IsVisible());
+  TestTrue(TEXT("Beam cleanup"),Beam->IsActorBeingDestroyed());
  }
  return true;
 }

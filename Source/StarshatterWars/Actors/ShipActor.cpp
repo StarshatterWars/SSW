@@ -138,6 +138,12 @@ static void ClearPointLights(TArray<TObjectPtr<UPointLightComponent>>& Lights)
     Lights.Empty();
 }
 
+static float RunningLightBulbGlow(float Intensity, float Multiplier)
+{
+    const float Scaled = Intensity * Multiplier;
+    return Scaled > 0.0f ? FMath::Clamp(Scaled * .0016f, .8f, 2.4f) : 0.0f;
+}
+
 static FRotator ConvertLegacyPortRotation(
     const FRotator& LegacyRot)
 {
@@ -1065,12 +1071,6 @@ void AShipActor::RebuildNavLights()
     for (int32 Index = 0; Index < NavLightDefs.Num(); ++Index)
     {
         FShipNavLightDef Def = NavLightDefs[Index];
-        if (NavLightIntensityMultiplier >= 1.f && NavLightRadiusMultiplier >= 1.f)
-        {
-            // The generic preview definitions predate the physical beacon bulbs.
-            Def.Intensity = FMath::Min(Def.Intensity, 120.f);
-            Def.Radius = FMath::Min(Def.Radius, 55.f);
-        }
         Def.LocalOffset = FitNavLightToHull(Def.LocalOffset, *LightRoot, NavLightBulbMesh);
 
         const FString Name = FString::Printf(TEXT("NavLight_%d"), Index);
@@ -1134,9 +1134,9 @@ void AShipActor::RebuildNavLights()
                     {
                         MID->SetVectorParameterValue(TEXT("GlowColor"), Def.Color);
 
-                         MID->SetScalarParameterValue(
+                        MID->SetScalarParameterValue(
                             TEXT("GlowIntensity"),
-                            FMath::Max(1.0f, Def.Intensity * NavLightIntensityMultiplier * 0.002f));
+                            RunningLightBulbGlow(Def.Intensity, NavLightIntensityMultiplier));
 
                         Bulb->SetMaterial(0, MID);
                         NavLightBulbMIDs.Add(MID);
@@ -1153,38 +1153,6 @@ void AShipActor::RebuildNavLights()
 
                 NavLightBulbMeshes.Add(Bulb);
             }
-        }
-
-        // ----------------------------------------------------
-        // POINT LIGHT (CLAMPED)
-        // ----------------------------------------------------
-
-        const FString PointLightName = FString::Printf(TEXT("NavLightPoint_%d"), Index);
-
-        UPointLightComponent* PointLight =
-            NewObject<UPointLightComponent>(this, MakeUniqueObjectName(this, UPointLightComponent::StaticClass(), FName(*PointLightName)));
-
-        if (PointLight)
-        {
-            PointLight->SetupAttachment(LightRoot);
-            PointLight->RegisterComponent();
-
-            PointLight->SetRelativeLocation(Def.LocalOffset);
-            PointLight->SetRelativeRotation(Def.LocalRotation);
-
-            PointLight->SetLightColor(Def.Color);
-
-            PointLight->SetIntensity(
-                FMath::Clamp(Def.Intensity * NavLightIntensityMultiplier, 50.0f, 500.0f));
-
-            PointLight->SetAttenuationRadius(
-                FMath::Clamp(Def.Radius * NavLightRadiusMultiplier, 10.0f, 80.0f));
-
-            PointLight->SetCastShadows(false);
-            PointLight->SetUseInverseSquaredFalloff(true);
-            PointLight->SetMobility(EComponentMobility::Movable);
-
-            NavLightPointLights.Add(PointLight);
         }
     }
 
@@ -1324,27 +1292,6 @@ void AShipActor::UpdateNavLights(float DeltaTime)
             }
         }
 
-        if (NavLightPointLights.IsValidIndex(Index))
-        {
-            UPointLightComponent* PointLight = NavLightPointLights[Index];
-
-            if (PointLight)
-            {
-                PointLight->SetVisibility(bVisible);
-                PointLight->SetHiddenInGame(!bVisible);
-
-                PointLight->SetLightColor(Def.Color);
-
-                PointLight->SetIntensity(
-                    bVisible
-                    ? Def.Intensity * NavLightIntensityMultiplier
-                    : 0.0f);
-
-                PointLight->SetAttenuationRadius(
-                    Def.Radius * NavLightRadiusMultiplier);
-            }
-        }
-
         if (NavLightBulbMIDs.IsValidIndex(Index))
         {
             UMaterialInstanceDynamic* MID = NavLightBulbMIDs[Index];
@@ -1353,7 +1300,7 @@ void AShipActor::UpdateNavLights(float DeltaTime)
             {
                 const float Glow =
                     bVisible
-                    ? FMath::Max(1.0f, Def.Intensity * NavLightIntensityMultiplier * 0.01f)
+                    ? RunningLightBulbGlow(Def.Intensity, NavLightIntensityMultiplier)
                     : 0.0f;
 
                 MID->SetVectorParameterValue(TEXT("GlowColor"), Def.Color);
@@ -1649,15 +1596,6 @@ void AShipActor::ClearNavLightVisuals()
     }
     NavLightBulbMeshes.Empty();
 
-    for (int32 i = 0; i < NavLightPointLights.Num(); ++i)
-    {
-        UPointLightComponent* Light = NavLightPointLights[i];
-        if (Light)
-        {
-            Light->DestroyComponent();
-        }
-    }
-    NavLightPointLights.Empty();
     NavLightBulbMIDs.Empty();
 }
 
@@ -2693,35 +2631,8 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
 
 void AShipActor::ClearRuntimeNavLights()
 {
-    RuntimeNavLightSystemIndices.Reset();
-    for (UNavLightComponent* Comp : NavLights)
-    {
-        if (Comp)
-        {
-            Comp->DestroyComponent();
-        }
-    }
-
-    for (UStaticMeshComponent* Mesh : NavLightBulbMeshes)
-    {
-        if (Mesh)
-        {
-            Mesh->DestroyComponent();
-        }
-    }
-
-    for (UPointLightComponent* Light : NavLightPointLights)
-    {
-        if (Light)
-        {
-            Light->DestroyComponent();
-        }
-    }
-
-    NavLights.Empty();
-    NavLightBulbMeshes.Empty();
-    NavLightPointLights.Empty();
-    NavLightBulbMIDs.Empty();
+    ClearNavLightArray(NavLights);
+    ClearNavLightVisuals();
 }
 
 void AShipActor::ClearRuntimeMainEngines()
@@ -2945,15 +2856,12 @@ void AShipActor::AddRuntimeNavLightComponent(const FShipNavLightDef& AuthoredDef
         {
             Glow->SetVectorParameterValue(TEXT("GlowColor"), Def.Color);
             Glow->SetScalarParameterValue(TEXT("GlowIntensity"),
-                FMath::Max(1.0f, Def.Intensity * NavLightIntensityMultiplier * 0.01f));
+                RunningLightBulbGlow(Def.Intensity, NavLightIntensityMultiplier));
         }
         Bulb->RegisterComponent();
     }
     NavLightBulbMeshes.Add(Bulb);
     NavLightBulbMIDs.Add(Glow);
-
-    // UNavLightComponent already supplies the point light for this beacon.
-    NavLightPointLights.Add(nullptr);
 }
 
 void AShipActor::CreateEngineAudioComponents()

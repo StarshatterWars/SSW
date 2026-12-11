@@ -117,8 +117,9 @@ void UNavLightComponent::ApplyVisualSettings()
 {
     SetCastShadows(LightDef.bHullOccluded);
     SetLightColor(LightDef.Color);
-    SetIntensity(LightDef.Intensity * IntensityMultiplier);
-    SetAttenuationRadius(LightDef.Radius * RadiusMultiplier);
+    // The emissive bulb carries the marker. This light only spills onto the nearby hull.
+    SetIntensity(FMath::Clamp(LightDef.Intensity * IntensityMultiplier * .04f, 0.0f, 50.0f));
+    SetAttenuationRadius(FMath::Clamp(LightDef.Radius, 0.0f, 40.0f) * FMath::Max(0.0f, RadiusMultiplier));
 
     /*
      * Keep these small. The ship scale may already be large.

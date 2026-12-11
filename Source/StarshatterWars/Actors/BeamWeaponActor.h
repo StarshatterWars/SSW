@@ -6,6 +6,8 @@
 
 class UNiagaraComponent;
 class UNiagaraSystem;
+class UStaticMeshComponent;
+class UMaterialInstanceDynamic;
 
 /**
  * Replaces the legacy sprite/Bolt beam visual.
@@ -68,6 +70,7 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
     void ApplyVisual();
+    void UpdateCoreVisibility();
     float PresentationUnitsPerMeter = 1.0f;
 #if WITH_DEV_AUTOMATION_TESTS
 public:
@@ -77,6 +80,7 @@ protected:
 #endif
     TWeakObjectPtr<UNiagaraSystem> PresentedSystem;
     FVector PresentedLocalEnd = FVector::ZeroVector;
+    FVector PresentedCoreStart = FVector::ZeroVector;
     FLinearColor PresentedColor = FLinearColor::Black;
     float PresentedWidth = -1;
     float PresentedReferenceWidth = -1;
@@ -89,6 +93,12 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Beam")
     TObjectPtr<UNiagaraComponent> BeamFX;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Beam")
+    TObjectPtr<UStaticMeshComponent> BeamCore;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInstanceDynamic> CoreMaterial;
 
     /** Assign a Niagara beam system in the Blueprint child for the drop-in laser look. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Beam")

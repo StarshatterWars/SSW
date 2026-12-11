@@ -23,7 +23,7 @@ if not fixture:
     fixture = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
         name, folder, unreal.Material, unreal.MaterialFactoryNew())
     glow = edit.create_material_expression(fixture, unreal.MaterialExpressionConstant3Vector, -240, 0)
-    glow.set_editor_property('constant', unreal.LinearColor(4.1, 4.45, 4.8, 1))
+    glow.set_editor_property('constant', unreal.LinearColor(7.3, 7.9, 8.4, 1))
     assert edit.connect_material_property(glow, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     edit.recompile_material(fixture)
     assert assets.save_loaded_asset(fixture)
