@@ -6,6 +6,7 @@
 
 struct FHitResult;
 class UCurveFloat;
+class UBoxComponent;
 class UStaticMeshComponent;
 
 /** A rail-mounted training target. The actor origin is the retrieval end of the rail. */
@@ -53,6 +54,9 @@ protected:
 
 private:
     void UpdateTargetPosition();
+
+    UPROPERTY(VisibleAnywhere, Category = "Orion|Range")
+    TObjectPtr<UBoxComponent> TargetPlate;
 
     FVector RetrievedLocation = FVector::ZeroVector;
     float TravelProgress = 0.0f;

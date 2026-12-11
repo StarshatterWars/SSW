@@ -104,15 +104,42 @@ element: {
 element: {
     name: Stallions,
     design: Falcon,
-    count: 20,
-    maint_count: 5,
-    dead_count: 5,
+    count: 28,
     carrier: Archon,
     iff: 1,
     loadout: {
         ship: -1,
         name: "ACM Medium Range"
     },
+    region: "Janek"
+}
+
+element: {
+    name: Avengers,
+    design: Stormhawk,
+    count: 28,
+    carrier: Archon,
+    iff: 1,
+    region: "Janek"
+}
+
+element: {
+    name: Warbirds,
+    design: Thunderbolt,
+    count: 14,
+    carrier: Archon,
+    iff: 1,
+    mission: strike,
+    region: "Janek"
+}
+
+element: {
+    name: Starlifters,
+    design: Zodiac,
+    count: 10,
+    carrier: Archon,
+    iff: 1,
+    mission: transport,
     region: "Janek"
 }
 
