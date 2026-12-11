@@ -53,10 +53,11 @@ bool FZodiacPropulsionTest::RunTest(const FString& Parameters)
     UClass* Class=LoadClass<AZodiacShipActor>(nullptr,TEXT("/Game/Models/Zodiac/BP_Zodiac.BP_Zodiac_C"));
     if(!TestNotNull(TEXT("Saved Zodiac Blueprint"),Class))return false;
     auto* Actor=World->SpawnActor<AZodiacShipActor>(Class);
-    TestTrue(TEXT("Zodiac has a fitted cockpit assembly"),Actor->CockpitComponent && Actor->CockpitComponent->GetChildActor());
-    TestTrue(TEXT("Shuttle cockpit uses quarter scale"),FMath::IsNearlyEqual(Actor->AuthoredCockpitScale,.005f));
-    TestTrue(TEXT("Shuttle cockpit is mounted forward, not vertically above hull"),Actor->FighterCockpitRoot->GetRelativeLocation().Equals(FVector(145,0,8),.1f));
-    TestEqual(TEXT("Definition supplies cockpit"),Row->CockpitName,FString(TEXT("FalconPit")));
+    if (!TestTrue(TEXT("Zodiac has its integrated cabin"), Actor->Cockpit && Actor->Cockpit->GetStaticMesh())) return false;
+    TestTrue(TEXT("Cabin and hull share the same imported frame"),
+        Actor->Cockpit->GetComponentTransform().Equals(Actor->HullMesh->GetComponentTransform(), .01));
+    const FVector SeatInHull = Actor->HullMesh->GetComponentTransform().InverseTransformPosition(Actor->GetPilotSeatAnchor().GetLocation());
+    TestTrue(TEXT("Pilot seat is forward of the cabin midpoint"), SeatInHull.Y > 0.);
     Actor->BindRuntimeShip(&Runtime);
     ON_SCOPE_EXIT {Actor->BindRuntimeShip(nullptr);};
     TArray<USceneComponent*> Components;Actor->GetComponents(Components);

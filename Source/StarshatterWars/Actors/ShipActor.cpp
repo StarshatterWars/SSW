@@ -2627,7 +2627,8 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
 
         const FRotator ExhaustRotation = ConvertLegacyPortRotation(FRotator(0.0f, 180.0f, 0.0f));
         const FVector AuthoredPort = RuntimeEmitterLocalPosition(MainDrive->GetPortLocation(i), bPropulsionPortsInModelUnits);
-        Point->SetRelativeLocation(FitEmitterToHull(AuthoredPort, ExhaustRotation.Vector()));
+        Point->SetRelativeLocation(ShouldFitMainEnginePortsToHull()
+            ? FitEmitterToHull(AuthoredPort, ExhaustRotation.Vector()) : AuthoredPort);
         Point->SetRelativeRotation(ExhaustRotation);
 
         RuntimeMainEnginePoints.Add(Point);

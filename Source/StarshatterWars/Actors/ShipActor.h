@@ -559,6 +559,7 @@ public:
     FName ThrusterPortHullName;
     TArray<FVector> HullThrusterPortPositions;
     FVector FitEmitterToHull(const FVector& LocalPosition, const FVector& LocalOutward);
+    virtual bool ShouldFitMainEnginePortsToHull() const { return true; }
     FVector FitNavLightToHull(const FVector& LocalPosition, const USceneComponent& Parent, const UStaticMesh* BulbMesh);
     FVector RuntimeEmitterLocalPosition(const FVector& ImportedPosition, bool bInModelUnits = false) const;
     void BuildMainEnginesFromRuntime();

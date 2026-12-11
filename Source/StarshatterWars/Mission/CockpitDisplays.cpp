@@ -422,8 +422,17 @@ bool FCockpitDisplaysTest::RunTest(const FString&)
         AActor* Cockpit = Other->CockpitComponent->GetChildActor();
         TArray<UWidgetComponent*> Instruments;
         if (Cockpit) Cockpit->GetComponents(Instruments);
-        const bool bHasSuppliedCockpit = true; // Zodiac now carries the provisioned Alliance cockpit.
-        TestEqual(FString(Name) + TEXT(" physical instruments"), Instruments.Num(), bHasSuppliedCockpit ? 6 : 0);
+        const bool bHasIntegratedCabin = FStringView(Name) == TEXTVIEW("Zodiac");
+        TestEqual(FString(Name) + TEXT(" physical instruments"), Instruments.Num(), bHasIntegratedCabin ? 0 : 6);
+        if (bHasIntegratedCabin)
+        {
+            TestTrue(TEXT("Zodiac uses its integrated cockpit mesh"), Other->Cockpit && Other->Cockpit->GetStaticMesh());
+            TestFalse(TEXT("Integrated Zodiac cabin uses the HUD fallback"), Displays.IsActive());
+        }
+        else
+        {
+            TestNotNull(FString(Name) + TEXT(" cockpit actor"), Cockpit);
+        }
         for (auto* Instrument : Instruments)
         {
             TestEqual(TEXT("Attached to the cockpit surface"), Instrument->GetAttachParent(),
@@ -432,7 +441,7 @@ bool FCockpitDisplaysTest::RunTest(const FString&)
             const FTransform Transform = Instrument->GetRelativeTransform();
             TestTrue(TEXT("Instrument faces aft toward pilot"), Transform.GetRotation().GetForwardVector().Y < -0.8);
         }
-        if (bHasSuppliedCockpit && !GUsingNullRHI)
+        if (Cockpit && !bHasIntegratedCabin && !GUsingNullRHI)
         {
             Other->CockpitComponent->SetVisibility(true, true);
             Cockpit->SetActorHiddenInGame(false);

@@ -40,6 +40,7 @@ public:
 
 protected:
     virtual void ApplyAuthoredAttachmentDefaults() override;
+    bool ShouldFitMainEnginePortsToHull() const override;
     bool ShowsParkedCabin() const override;
 
 private:

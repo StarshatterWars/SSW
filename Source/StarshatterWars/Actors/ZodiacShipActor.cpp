@@ -157,6 +157,7 @@ void AZodiacShipActor::OnConstruction(const FTransform& Transform)
             if (RampMesh && ExtensionMesh)
             {
                 HullMesh->SetStaticMesh(BoardingHull);
+                HullSkinSlotAliases.FindOrAdd(TEXT("Main"), TEXT("Main_003"));
                 RearRamp->SetStaticMesh(RampMesh);
                 RampExtension->SetStaticMesh(ExtensionMesh);
             }
@@ -199,6 +200,13 @@ void AZodiacShipActor::BindRuntimeShip(Ship* InShip)
     if (bChangedShip)
         ApplyRoleLivery(Fit);
     UpdateCabinMechanisms();
+}
+
+bool AZodiacShipActor::ShouldFitMainEnginePortsToHull() const
+{
+    // A projection through the rear boarding aperture can hit the ramp sill.
+    const UStaticMesh* Mesh = HullMesh ? HullMesh->GetStaticMesh() : nullptr;
+    return !Mesh || Mesh->GetFName() != TEXT("SM_ZodiacBoardingHull");
 }
 
 void AZodiacShipActor::ApplyRoleLivery(EZodiacCabinFit Fit)
