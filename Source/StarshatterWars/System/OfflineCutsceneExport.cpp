@@ -5,6 +5,12 @@
 #include "Modules/ModuleManager.h"
 #if WITH_EDITOR
 #include "MenuScreen.h"
+#include "MenuDlg.h"
+#include "CmpnScreen.h"
+#include "CampaignSceneDlg.h"
+#include "CmpLoadDlg.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/CanvasPanel.h"
 #include "SSWGameInstance.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "PlayerCharacter.h"
@@ -63,11 +69,31 @@ bool OfflineCutsceneExport::TryStart(UMenuScreen* Menu)
     }
     if(!Row || !Row->Missions.ContainsByPredicate([&](const FS_CampaignMission& Item){return Item.Scene.Equals(Requested,ESearchCase::IgnoreCase);}) || !Campaign::SelectFromData(*Row))
     { UE_LOG(LogTemp,Error,TEXT("[OfflineCutscene] Unknown campaign/scene %d/%s"),Number,*Requested);FPlatformMisc::RequestExit(false);return true; }
+    auto* Controller = Menu->GetOwningPlayer();
+    auto* SceneScreen = Controller ? CreateWidget<UCmpnScreen>(Controller) : nullptr;
+    if (!SceneScreen)
+    {
+        UE_LOG(LogTemp, Error, TEXT("[OfflineCutscene] Could not create the campaign scene host"));
+        FPlatformMisc::RequestExit(false);
+        return true;
+    }
     Campaign::GetCampaign()->Start();Data->SetActiveCampaign(*Row);Data->CampaignIndex=Number-1;Data->SelectedCampaignRowName=Custom?NAME_None:Row->RowName;
     Game->SelectedCampaignIndex=Number;Game->SelectedCampaignRowName=Row->RowName;Game->SelectedCampaignDisplayName=Row->Name;
     FS_PlayerGameInfo Pilot;Pilot.Name=TEXT("Cutscene Export");Pilot.Callsign=TEXT("RENDER");Pilot.Campaign=Number;Pilot.CampaignRowName=Row->RowName;Pilot.Rank=6;Pilot.bTrainingGraduate=true;
     PlayerCharacter::Initialize();PlayerCharacter::GetCurrentPlayer()->FromPlayerInfo(Pilot);
-    Menu->ReturnFromMissionBriefing();return true;
+    Menu->Hide();
+    if (auto* FrontMenu = Menu->GetMenuDlg())
+    {
+        FrontMenu->Hide();
+        FrontMenu->RemoveFromParent();
+    }
+    SceneScreen->WidgetTree->RootWidget = SceneScreen->WidgetTree->ConstructWidget<UCanvasPanel>();
+    SceneScreen->CmpSceneDlgClass = UCampaignSceneDlg::StaticClass();
+    SceneScreen->CmpLoadDlgClass = UCmpLoadDlg::StaticClass();
+    SceneScreen->SetMenuManager(Menu);
+    SceneScreen->AddToViewport(400);
+    SceneScreen->Show();
+    return true;
 #else
     return false;
 #endif
