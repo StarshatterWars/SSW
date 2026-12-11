@@ -13,6 +13,7 @@ bool IsProjectedInventory(const FEconomyState& State,FName Key,const FEconomyInv
     // The gameplay fleet owns the physical squadron slots. The economy server settles their sale.
     const auto Name=Key.ToString();
     return IsNpcOwner(State,Inventory.Owner)&&
+        !Name.StartsWith(TEXT("Fuel/Service/")) &&
         !(Name.StartsWith(TEXT("Fleet/"))&&Name.Contains(TEXT("/Squadron Sales/")));
 }
 TSet<FName> Accounts(const FEconomyState& State)

@@ -139,6 +139,8 @@ PowerSource::ExecFrame(double seconds)
 	if (capacity <= 0)
 		capacity = 0;
 
+	const double InitialCapacity = capacity;
+	FuelUsePerHour = 0.0;
 	SimSystem::ExecFrame(seconds);
 
 	const auto CombatBucket = [](SYSTEM_CATEGORY Category) -> int32
@@ -268,7 +270,7 @@ PowerSource::ExecFrame(double seconds)
 
 	if (IsPowerOn() && capacity > 0 && !Game::Paused()) {
 		// reactors always burn at least 10% of max (to maintain operating temp):
-		if (subtype != BATTERY) {
+		if (UsesFuel()) {
 			double baseline = 0.1 * max_output * seconds;
 
 			if (total_distrib < baseline)
@@ -294,7 +296,8 @@ PowerSource::ExecFrame(double seconds)
 				break;
 			}
 
-			capacity -= (float)(total_distrib / effective_fuel_ratio);
+			if (effective_fuel_ratio > UE_SMALL_NUMBER)
+				capacity = static_cast<float>(FMath::Max(0.0, capacity - total_distrib / effective_fuel_ratio));
 		}
 	}
 
@@ -302,6 +305,7 @@ PowerSource::ExecFrame(double seconds)
 		capacity = 0.0f;
 		SetPowerOff();
 	}
+	if (UsesFuel()) FuelUsePerHour = FMath::Max(0.0, InitialCapacity - capacity) * 3600.0 / seconds;
 }
 
 // +--------------------------------------------------------------------+

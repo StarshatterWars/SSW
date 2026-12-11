@@ -17,6 +17,12 @@
 #endif
 namespace ssw {
 namespace {
+bool fleet_supply_depot(const std::string& name){return name.starts_with("Fleet Supply/");}
+bool fleet_freight_depot(const std::string& name){return fleet_supply_depot(name)||name.starts_with("Fleet Repair/");}
+bool fleet_supply_item(const std::string& item){
+    return item=="water"||item=="military rations"||item=="fleet ammunition"||
+        item=="military spare parts"||item=="field medical supplies";
+}
 constexpr double epsilon=1.e-7;
 std::string normalized(std::string text){
     std::string result;for(unsigned char ch:text)if(std::isalnum(ch))result+=static_cast<char>(std::tolower(ch));return result;
@@ -246,9 +252,9 @@ void World::production(double now){
     std::set<std::pair<std::string,std::string>> pending;for(const auto& j:state_["jobs"])if(j["status"]=="Queued"||j["status"]=="Blocked")pending.emplace(j["facility"].get<std::string>(),j["recipe"].get<std::string>());
     std::map<std::string,double> repairShortages;
     for(const auto& [name,store]:state_["inventories"].items()){
-        if(!name.starts_with("Fleet Repair/")||!store.at("active").get<bool>()||!store.contains("desired"))continue;
+        if(!fleet_freight_depot(name)||!store.at("active").get<bool>()||!store.contains("desired"))continue;
         for(const auto& [item,amount]:store["desired"].items())
-            if(item.starts_with("ship_part_"))repairShortages[item]+=std::max(0.0,amount.get<double>()-quantity(name,item));
+            repairShortages[item]+=std::max(0.0,amount.get<double>()-quantity(name,item));
     }
     for(const auto& [key,f]:catalog_.facilities){
         if(f.kind=="Storage")continue;const auto input=warehouse(f,false),output=warehouse(f,true);
@@ -373,7 +379,7 @@ void World::freight(double now){
             if(amount>0)demandByItem[item].push_back({destination,&facility.system,amount});
     }
     for(const auto& [destination,depot]:state_.at("inventories").items()){
-        if(!destination.starts_with("Fleet Repair/")||!depot.at("active").get<bool>()||!depot.contains("desired"))continue;
+        if(!fleet_freight_depot(destination)||!depot.at("active").get<bool>()||!depot.contains("desired"))continue;
         const auto& system=depot.at("system").get_ref<const std::string&>();
         for(const auto& [item,count]:depot.at("desired").items()){
             const double desired=count.get<double>();
@@ -411,14 +417,15 @@ void World::freight(double now){
                 }
             if(source.ends_with("/Output")){const auto market=src["system"].get<std::string>()+"/NPC Market/Stock";if(state_["inventories"].contains(market))targets.push_back({1,{market,std::max(1.0,std::min(good.preview_quantity,40.0))}});}
             std::sort(targets.begin(),targets.end(),[](const auto& a,const auto& b){
-                const bool aFleet=a.second.first.starts_with("Fleet Repair/");
-                const bool bFleet=b.second.first.starts_with("Fleet Repair/");
+                const bool aFleet=fleet_freight_depot(a.second.first);
+                const bool bFleet=fleet_freight_depot(b.second.first);
                 return aFleet!=bFleet?aFleet:a<b;
             });
             for(const auto& [hops,target]:targets){const auto& [destination,desired]=target;auto& dst=state_["inventories"][destination];const double room=(dst["capacity"].get<double>()-used(destination)-dst["reservedOutput"].get<double>())/good.tonnes;
-                const bool fleet=destination.starts_with("Fleet Repair/");
+                const bool fleet=fleet_freight_depot(destination);
                 const double incoming=fleet?inbound[{destination,item}]:dst["reservedOutput"].get<double>()/good.tonnes;
-                double n=std::min({available(source,item),room,std::max(0.0,desired-quantity(destination,item)-incoming),48.0/good.tonnes});if(good.whole)n=std::floor(n);if(n<=epsilon)continue;
+                const double maxMass=fleet_supply_depot(destination)&&item=="water"?240.0:48.0;
+                double n=std::min({available(source,item),room,std::max(0.0,desired-quantity(destination,item)-incoming),maxMass/good.tonnes});if(good.whole)n=std::floor(n);if(n<=epsilon)continue;
                 const auto ask=credits(double(good.credits)*factor(available(source,item),1)),bid=credits(double(good.credits)*factor(quantity(destination,item),desired));if(!fleet&&ask>bid)continue;const auto total=fleet?0:credits(n*double(ask));const std::string buyer=dst["owner"],seller=src["owner"];if(state_["wallets"][buyer].get<std::int64_t>()<total)continue;
                 state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()-total;state_["inventories"][source]["reservedPickup"][item]=state_["inventories"][source]["reservedPickup"].value(item,0.0)+n;dst["reservedOutput"]=dst["reservedOutput"].get<double>()+n*good.tonnes;
                 state_["journeys"].push_back({{"id",id("Freight/")},{"source",source},{"destination",destination},{"buyer",buyer},{"seller",seller},{"item",item},{"quantity",n},{"credits",total},{"status","Pickup"},{"route",routeFor(sourceSystem,dst["system"].get_ref<const std::string&>())},{"due",now+(fleet?120.0:n*good.tonnes)}});inbound[{destination,item}]+=n;done=true;(void)hops;break;
@@ -574,11 +581,11 @@ json World::execute(const json& command){
             require(state_.value("npcAuthorityActive",false)&&actor.starts_with("Pilot/")&&actor.size()<=128&&
                 fleet.size()==32&&std::all_of(fleet.begin(),fleet.end(),[](unsigned char c){return std::isxdigit(c)!=0;})&&
                 faction>0&&faction<=255,"Invalid repair demand identity");
-            const auto prefix="Fleet Repair/"+fleet+"/"+std::to_string(faction)+"/";
-            const auto& depots=command.at("depots");
-            require(depots.is_object()&&depots.size()<=128,"Invalid repair depot list");
             auto& stores=state_.at("inventories");
             bool changed=false;
+            const auto publish=[&](const json& depots,bool supplies){
+            const auto prefix=(supplies?"Fleet Supply/":"Fleet Repair/")+fleet+"/"+std::to_string(faction)+"/";
+            require(depots.is_object()&&depots.size()<=128,"Invalid fleet depot list");
             for(auto& [key,store]:stores.items()){
                 if(!key.starts_with(prefix)||depots.contains(key.substr(prefix.size())))continue;
                 if(store.value("repairDemandOwner",std::string())==actor&&!store.value("desired",json::object()).empty()){
@@ -595,11 +602,11 @@ json World::execute(const json& command){
                 for(const auto& [name,amount]:materials.items()){
                     const auto item=catalog_.item(name);
                     const double quantity=positive(amount,"Repair stock target");
-                    require(is_repair_material(item,quantity)&&quantity<=1000000,"Invalid fleet repair stock target");
+                    require((supplies?fleet_supply_item(item):is_repair_material(item,quantity))&&quantity<=1000000,"Invalid fleet stock target");
                     desired[item]=quantity;
                 }
                 const auto depot=prefix+system;
-                if(!stores.contains(depot))inventory(depot,"NPC/FleetRepair/"+fleet,system,1000000);
+                if(!stores.contains(depot))inventory(depot,(supplies?"NPC/FleetSupply/":"NPC/FleetRepair/")+fleet,system,1000000);
                 auto& store=stores.at(depot);
                 const auto owner=store.value("repairDemandOwner",actor);
                 require(owner==actor,"Repair depot belongs to another pilot");
@@ -610,6 +617,9 @@ json World::execute(const json& command){
                 const auto account=store.at("owner").get<std::string>();
                 if(!wallets.contains(account))wallets[account]=0;
             }
+            };
+            publish(command.at("depots"),false);
+            if(command.contains("supplies"))publish(command.at("supplies"),true);
             if(changed)state_["nextDispatch"]=std::min(state_.at("nextDispatch").get<double>(),state_.at("clock").get<double>()+1);
             reply["state"]="Accepted";
         }else if(action=="debit_fleet_repair"||action=="cancel_fleet_repair_debit"){

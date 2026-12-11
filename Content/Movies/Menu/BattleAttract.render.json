@@ -1,15 +1,16 @@
 {
   "Scene": "BattleAttract",
   "FrameRate": 30,
-  "Duration": 40.0,
+  "Duration": 42.93333333333333,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Opening title, beam and projectile composites, Iron Reign breakup and impact mix, closing quotation",
-  "video_encoder": "h264_nvenc",
+  "cinematic_finish": "Ivanova quotes bookend title, battle and Iron Reign breakup",
+  "video_encoder": "libx264",
   "render_inputs_sha256": "201603e8ba3a052bd82d2dfbd10b55733ba6c2e3a69e9ccc910005fb09c0e84d",
   "campaign": 1,
   "source_def": "D:\\SSW\\Content\\GameData\\Cinematics\\Menu\\BattleAttract.def",
   "source_sha256": "7f62ab0d0d77f4ec69021d16c2260a47d57984f69dfc8ccc04c61f355492ed13",
-  "mp4_sha256": "88a8878b5bf6970e20ecaf6b779b02126acab728bcddfcd5d0c23f986b030610",
-  "captured_frames": 1182,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign01\\BattleAttract\\20261211_151000"
+  "mp4_sha256": "108d0855b51fe1518d042015e97a98597e87db7bc3dd7ea8016893d12f365b68",
+  "captured_frames": 1288,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign01\\BattleAttract\\20261211_151000",
+  "quote_source": "Content/GameData/Campaigns/01/cinematic_quotes.json#BattleOfBorova"
 }

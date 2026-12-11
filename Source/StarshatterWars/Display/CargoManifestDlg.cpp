@@ -6,6 +6,7 @@
 #include "MissionUIStyle.h"
 #include "Ship.h"
 #include "ShipDesign.h"
+#include "ShipRefueling.h"
 #include "ShipSystemIcon.h"
 #include "Sim.h"
 #include "CargoCatalogSubsystem.h"
@@ -296,7 +297,27 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
             + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
             [SNew(STextBlock).Font(Font).Text_Lambda([Table](){return FText::Format(INVTEXT("MAXIMUM  {0}"),FText::AsNumber(Table->Maximum));})]]
         + SVerticalBox::Slot().AutoHeight().Padding(20,8)
-        [SNew(STextBlock).Font(Font).Text_Lambda([Table]() { return Table->ServiceMessage; })]
+        [SNew(STextBlock).Font(Font).AutoWrapText(true).Text_Lambda([Table]() { return Table->ServiceMessage; })]
+        + SVerticalBox::Slot().AutoHeight().Padding(20,0,20,8)
+        [SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().Padding(2)
+            [SNew(SButton).Text(INVTEXT("Refuel"))
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Refuel at the deck or connect to a friendly tanker.")))
+                .OnClicked_Lambda([Table, WeakInstance = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
+                {
+                    Table->ServiceMessage = ShipRefueling::Request(WeakInstance.Get(), false);
+                    Table->Refresh();
+                    return FReply::Handled();
+                })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(2)
+            [SNew(SButton).Text(INVTEXT("Replenish Orion aviation fuel"))
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transfer IM1906 propellant into Orion's flight-deck reserve.")))
+                .OnClicked_Lambda([Table, WeakInstance = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
+                {
+                    Table->ServiceMessage = ShipRefueling::Request(WeakInstance.Get(), true);
+                    Table->Refresh();
+                    return FReply::Handled();
+                })]]
         + SVerticalBox::Slot().AutoHeight().Padding(20)
         [SNew(SHorizontalBox)
             + SHorizontalBox::Slot().AutoWidth().Padding(2)

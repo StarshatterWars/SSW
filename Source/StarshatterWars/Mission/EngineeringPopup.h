@@ -16,6 +16,7 @@
 #include "InputCoreTypes.h"
 #include "Ship.h"
 #include "Power.h"
+#include "ShipRefueling.h"
 #include "SimSystem.h"
 #include "SimComponent.h"
 #include "CombatPowerTriangle.h"
@@ -289,6 +290,14 @@ private:
                     [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Reactor)]];
             Sources->AddSlot().AutoHeight()[SNew(STextBlock).AutoWrapText(true).Font(FCoreStyle::GetDefaultFontStyle("Regular",14)).ColorAndOpacity(FLinearColor(0.25f,0.7f,1)).Text_Lambda([this,SourceIndex](){
                 SimSystem* S=SystemAt(SourceIndex); return Text(S ? FString::Printf(TEXT("Output %.0f%%   Charge %d%%"),S->GetPowerLevel(),S->GetCapacity()>0 ? S->Charge():0):TEXT("Unavailable"));})];
+            if (Source == P->GetPrimaryFuelSource())
+                Sources->AddSlot().AutoHeight().Padding(0,4)
+                    [SNew(STextBlock).AutoWrapText(true).Font(FCoreStyle::GetDefaultFontStyle("Regular",14))
+                        .Text_Lambda([this]()
+                        {
+                            const auto* Craft = GetShip();
+                            return Craft ? ShipRefueling::FuelUse(*Craft) : FText::GetEmpty();
+                        })];
             Sources->AddSlot().AutoHeight().Padding(0,6)[Label(TEXT("SYSTEM / POWER"))];
             for (int c=0;c<Source->Clients().size();++c) {
                 const int Index=SystemIndex(Source->Clients()[c]); if (Index<0) continue;

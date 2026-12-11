@@ -32,6 +32,13 @@ class UShipProbeComponent;
 class USpaceDustComponent;
 class UShipDecoyComponent;
 
+UENUM(BlueprintType)
+enum class EShipFuelService : uint8
+{
+    Aviation,
+    Propulsion
+};
+
 USTRUCT(BlueprintType)
 struct FShipPointDef
 {
@@ -110,6 +117,8 @@ public:
     double GetPresentationUnitsPerMeter() const { return PresentationUnitsPerMeter; }
     FTransform GetSimulationPartTransform(const USceneComponent& Part) const;
     bool GetCargoPort(const Camera& Frame, int32 Index, double CraftRadius, FVector& Berth, FVector& Outward) const;
+    bool GetFuelPort(EShipFuelService Service, const Camera& Frame, FVector& Connection, FVector& Outward) const;
+    static FName FuelPortCargoItem(EShipFuelService Service);
 private:
     double PresentationUnitsPerMeter = 1.0;
     TSharedPtr<FNativeShipGeometry> NativeGeometry;
@@ -816,6 +825,9 @@ private:
 
 private:
     bool bRuntimeVisualInitialized = false;
+    void RefreshFuelPort();
+    TMap<EShipFuelService, TWeakObjectPtr<class UProceduralMeshComponent>> FuelPortMeshes;
+    TMap<EShipFuelService, FTransform> FuelPortPoses;
     TMap<USceneComponent*,FQuat> RuntimeTurretBaseRestRotations;
     Ship* RuntimeShip = nullptr;
 

@@ -219,6 +219,7 @@ public:
     void              SetInbound(InboundSlot* s);
 
     // DRIVE SYSTEMS:
+    PowerSource*      GetPrimaryFuelSource() const;
     int               GetFuelLevel() const; // (0-100) percent of full tank
     void              SetAugmenter(bool enable);
     double            GetThrust(double seconds) const;

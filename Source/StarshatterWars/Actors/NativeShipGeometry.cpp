@@ -128,9 +128,13 @@ TSharedPtr<SimModel> FNativeShipGeometry::PortModel(UStaticMesh* Mesh)
     }
     PortModels.Add(Mesh,Result);return Result;
 }
-bool FNativeShipGeometry::ProjectHullPort(const AShipActor& Actor,const FVector& Position,const FVector& Outward,double Distance,FVector& Hit)
+bool FNativeShipGeometry::ProjectHullPort(const AShipActor& Actor,const FVector& Position,const FVector& Outward,double Distance,FVector& Hit,
+    bool bAllowCollisionMesh)
 {
-    auto Data=Actor.HullMesh?PortModel(Actor.HullMesh->GetStaticMesh()):TSharedPtr<SimModel>();
+    if (!Actor.HullMesh) return false;
+    UStaticMesh* Mesh = Actor.HullMesh->GetStaticMesh();
+    auto Data = PortModel(Mesh);
+    if (!Data && bAllowCollisionMesh) Data = Model(Mesh);
     if(!Data || Outward.IsNearlyZero() || Distance<=0)return false;
     Poly* Polygon=nullptr;
     const FTransform Pose=Actor.HullMesh->GetComponentTransform();

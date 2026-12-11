@@ -50,6 +50,7 @@ struct FHangarSystemCondition
     UPROPERTY(SaveGame) float Stability = 1;
     UPROPERTY(SaveGame) float SafetyOverload = 0;
     UPROPERTY(SaveGame) float NetAvailability = -1;
+    UPROPERTY(SaveGame) float FuelPercent = -1;
     UPROPERTY(SaveGame) int32 Status = 0;
 };
 

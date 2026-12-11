@@ -1,0 +1,16 @@
+{
+  "Intro": {
+    "quote": "The carrier is the only runway that never waits for you.",
+    "attribution": "Terellian Fleet Academy / Carrier Qualification Manual"
+  },
+  "BattleOfBorova": {
+    "opening": {
+      "quote": "No boom today. Boom tomorrow.\nThere’s always a boom tomorrow.",
+      "attribution": "Susan Ivanova   /   Babylon 5, “Grail”"
+    },
+    "closing": {
+      "quote": "Boom. Sooner or later. BOOM!",
+      "attribution": "Susan Ivanova   /   Babylon 5, “Grail”"
+    }
+  }
+}

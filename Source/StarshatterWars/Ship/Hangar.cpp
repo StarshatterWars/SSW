@@ -20,6 +20,7 @@
 #include "CampaignFleet.h"
 #include "CombatUnit.h"
 #include "OrdnanceMagazine.h"
+#include "Power.h"
 
 #include "CoreMinimal.h"
 #include "HAL/PlatformMemory.h"
@@ -57,6 +58,7 @@ private:
 	Text              squadron;
     int32 fleet_index=INDEX_NONE;
     FGuid fleet_hull;
+    TOptional<double> StoredFuelPercent;
 	CombatGroup*	  group;
 	Ship*			  ship;
 	int               iff;
@@ -282,6 +284,8 @@ Hangar::FinishPrep(HangarSlot* slot)
 			slot->loadout,FleetHull);
 
 		if (!slot->ship) return false;
+        if (auto* Tank = slot->ship->GetPrimaryFuelSource(); Tank && slot->StoredFuelPercent.IsSet())
+            Tank->SetCapacity(slot->StoredFuelPercent.GetValue());
 		Observe(slot->ship);
 
 		if (slot->package) {
@@ -564,6 +568,7 @@ Hangar::StandDown(int squadron, int slot)
 					}
 
 					if(ship)OrdnanceMagazine::ReturnAI(*ship,*s->ship);
+                    if (const auto* Tank = s->ship->GetPrimaryFuelSource()) s->StoredFuelPercent = Tank->GetCapacity();
                     sim->DestroyShip(s->ship);
 				}
 
@@ -639,7 +644,8 @@ Hangar::Stow(Ship* incoming)
 		s->time = 2400;
         s->package = nullptr;
         s->alert_hold = false;
-        // Keep the selected loadout for the next fresh, fully serviced airframe.
+        if (const auto* Tank = incoming->GetPrimaryFuelSource()) s->StoredFuelPercent = Tank->GetCapacity();
+        // Keep the selected loadout for the next airframe preparation.
         if (const int* CurrentLoadout = incoming->GetLoadout()) {
             const int Count = FMath::Min(16, incoming->Design()->hardpoints.size());
             for (int Index=0; Index<Count; ++Index) s->loadout[Index] = CurrentLoadout[Index];

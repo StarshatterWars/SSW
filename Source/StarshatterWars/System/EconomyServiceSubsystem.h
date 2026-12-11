@@ -36,7 +36,8 @@ public:
     using FReply=TFunction<void(bool,TSharedPtr<FJsonObject>,const FString&)>;
     bool Command(TSharedRef<FJsonObject>,FReply,FString& Reason);
     FString NativeJourneyId(FGuid Id) const { return JourneyIds.FindRef(Id); }
-    bool PublishRepairDemand(FGuid Fleet, int32 Faction, const TMap<FName,TMap<FName,double>>& Targets);
+    bool PublishRepairDemand(FGuid Fleet, int32 Faction, const TMap<FName,TMap<FName,double>>& Targets,
+        const TMap<FName,TMap<FName,double>>& SupplyTargets);
     void RecoverFleetRepairDebits();
     bool Trade(const FNativeMarketCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);
     bool TradeHull(const FNativeOwnedCommand&,TFunction<bool(FText&)>&&,TFunction<void(bool,const FText&,FGuid)>&&,FText&);

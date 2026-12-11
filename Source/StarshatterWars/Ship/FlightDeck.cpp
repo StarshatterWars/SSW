@@ -18,6 +18,8 @@
 #include "FlightDeck.h"
 #include "Algo/AnyOf.h"
 #include "OrdnanceMagazine.h"
+#include "ShipRefueling.h"
+#include "Power.h"
 #include "OrionShipActor.h"
 
 #include "Math/Vector.h"
@@ -1127,6 +1129,7 @@ bool FlightDeck::Spot(Ship* s, int& outIndex)
 	// Finalize carrier ownership and observation
 	s->SetCarrier(carrier, this);
 	Observe(s);
+    if (IsLaunchDeck()) ShipRefueling::PrepareFighter(*carrier, *s);
 
 	return true;
 }
@@ -1178,6 +1181,12 @@ FlightDeck::Launch(int slotIndex)
 
 	if (slot->ship == nullptr || slot->state != READY)
 		return false;
+
+    if (auto* Tank = slot->ship->GetPrimaryFuelSource(); Tank && Tank->GetCapacity() <= UE_SMALL_NUMBER)
+    {
+        ShipRefueling::PrepareFighter(*carrier, *slot->ship);
+        if (Tank->GetCapacity() <= UE_SMALL_NUMBER) return false;
+    }
 
 	int lastSeq = 0;
 	FlightDeckSlot* lastQueuedSlot = nullptr;

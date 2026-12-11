@@ -388,7 +388,17 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     bool Visible=Region==Simulation.GetActiveRegion();
     for(ListIter<Ship> Ships=Region->GetShips();++Ships;)Visible|=Ships->HasNetworkPilot();
     if(!Visible)return;
-    ShipDesign* Design=ShipDesignRegistry::FindLegacy(Job.bPatrol?Job.ShipDesign:FName(Job.IsCargo()?TEXT("IM3500"):TEXT("Courier")));if(!Design)return;
+    FName DesignId = Job.bPatrol ? Job.ShipDesign : FName(Job.IsCargo() ? TEXT("IM3500") : TEXT("Courier"));
+    if (!Job.bPatrol && Job.DestinationInventory.ToString().StartsWith(TEXT("Fleet Supply/")))
+    {
+        const auto* Source = Economy.Inventories.Find(Job.SourceInventory);
+        const auto* Destination = Economy.Inventories.Find(Job.DestinationInventory);
+        if (Job.Item == TEXT("water")) DesignId = TEXT("IM1906");
+        else if (Source && Destination && Source->System == Destination->System && Job.Quantity * Job.UnitTonnes <= 48.0)
+            DesignId = TEXT("ZodiacCargo");
+    }
+    ShipDesign* Design = ShipDesignRegistry::FindLegacy(DesignId);
+    if (!Design) return;
     const FString LegacyName=(Job.bPatrol?TEXT("Patrol ")+Job.PilotName+TEXT(" "):FString(TEXT("Traffic ")))+Job.Id.ToString(EGuidFormats::Digits).Left(12);
     if(!Job.HullId.IsValid())Job.HullId=FHullRegistry::Allocate();
     if(!GeneratedNames)
@@ -1058,8 +1068,23 @@ void UGalaxyTrafficSubsystem::EconomyWorkerCompleted()
                     EconomyMutationRevision,EconomyProfileToken(),[Players](){return Players->SaveActivePlayerProgress();},Reason);
                 if (bSaved)
                 {
+                    TMap<FName,TMap<FName,double>> Supplies;
+                    for (const auto& Pair : Fleet->Hulls)
+                    {
+                        const auto& Hull = Pair.Value;
+                        const auto* Design = ShipDesignRegistry::FindLegacy(Hull.Design);
+                        if (Hull.bDestroyed || Hull.bStatic || Hull.System.IsEmpty() || Hull.Faction != Context.AlliedFaction ||
+                            !Design || (uint32(Design->type) & uint32(CLASSIFICATION::STARSHIPS)) == 0)
+                            continue;
+                        auto& Stock = Supplies.FindOrAdd(FName(*Hull.System));
+                        Stock.FindOrAdd(TEXT("water")) += 32.0;
+                        Stock.FindOrAdd(TEXT("military rations")) += 8.0;
+                        Stock.FindOrAdd(TEXT("fleet ammunition")) += 4.0;
+                        Stock.FindOrAdd(TEXT("military spare parts")) += 4.0;
+                        Stock.FindOrAdd(TEXT("field medical supplies")) += 1.0;
+                    }
                     const bool bPublished=Service->PublishRepairDemand(Fleet->FleetId,Context.AlliedFaction,
-                        RepairAI::SupplyTargets(Players->GetEconomy(),*Fleet,Context));
+                        RepairAI::SupplyTargets(Players->GetEconomy(),*Fleet,Context),Supplies);
                     Service->RecoverFleetRepairDebits();
                     const double RefreshAt=Context.Now+(bPublished?30:2);
                     Step.NextAt=Step.NextAt>0?FMath::Min(Step.NextAt,RefreshAt):RefreshAt;
@@ -1315,7 +1340,7 @@ void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incomin
     const auto Endpoint=[this,Players](FName Inventory)->const FGalaxyTrafficEndpoint*{
         const auto Key=Inventory.ToString();const FGalaxyTrafficEndpoint* Transfer=nullptr;
         const auto* Store=Players->GetEconomy().Inventories.Find(Inventory);
-        const bool bFleetDepot=Key.StartsWith(TEXT("Fleet Repair/"));
+        const bool bFleetDepot=Key.StartsWith(TEXT("Fleet Repair/")) || Key.StartsWith(TEXT("Fleet Supply/"));
         for(const auto& P:Endpoints)
         {
             const auto& E=P.Value;if(!E.Station.IsNone()&&Key.StartsWith(E.System.ToString()+TEXT("/")+E.Station.ToString()+TEXT("/")))return &E;

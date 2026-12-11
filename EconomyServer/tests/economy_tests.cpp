@@ -70,6 +70,22 @@ int main(int argc,char** argv){try{
         check(paid.at("state")=="Debited" && repair.execute(debit)==paid,"Gerson's multi-part debit is idempotent");
         for(const auto& [item,count]:parts.items())
             check(repair.state()["inventories"][depot]["stock"].value(item,0.0)==0,"Debit used the delivered part once");
+
+        const std::string supplyDepot = "Fleet Supply/"+fleet+"/1/Borova";
+        const ssw::json supplies = {{"water",120},{"military rations",8},{"fleet ammunition",4}};
+        auto supplyFixture = repair.state();
+        supplyFixture["inventories"][refinery+"/Output"]["stock"].update(supplies);
+        repair.restore(std::move(supplyFixture));
+        auto replenishment = demand;
+        replenishment["id"] = "gerson-fleet-supplies";
+        replenishment["depots"] = ssw::json::object();
+        replenishment["supplies"] = {{"Borova",supplies}};
+        const auto booking = repair.execute(replenishment);
+        check(booking.at("state")=="Accepted" && repair.execute(replenishment)==booking,"Fleet supply targets survive request replay");
+        for(int step=0;step<60;++step)repair.advance(60);
+        for(const auto& [item,count]:supplies.items())
+            check(repair.state()["inventories"][supplyDepot]["stock"].value(item,0.0)==count.get<double>(),
+                "Automatic freight delivers exactly one fleet demand for "+item);
     }
     ssw::World world(catalog);const auto initial=world.state();rejects([&]{world.advance(-1);},"Negative time rejected");rejects([&]{world.advance(std::numeric_limits<double>::quiet_NaN());},"Non-finite time rejected");
     {

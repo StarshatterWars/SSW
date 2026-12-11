@@ -1372,6 +1372,7 @@
     "AdditionalRecipes": [
       "Make_mining_drone",
       "Make_military_spare_parts",
+      "Make_fleet_ammunition",
       "Make_heavy_duty_water_purifier",
       "Make_precision_thermal_insulation_panel",
       "Make_prototype_docking_collar_gasket",
@@ -1412,6 +1413,7 @@
     "AutomatedRecipes": [
       "Make_mining_drone",
       "Make_military_spare_parts",
+      "Make_fleet_ammunition",
       "Make_heavy_duty_water_purifier",
       "Make_precision_thermal_insulation_panel",
       "Make_prototype_docking_collar_gasket",

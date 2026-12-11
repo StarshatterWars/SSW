@@ -838,6 +838,49 @@
     ]
   },
   {
+    "Name": "Make_fleet_ammunition",
+    "RequiredSkillLevels": {
+      "manufacturing": 1
+    },
+    "Minerals": [
+      "Kamacite",
+      "Chromite"
+    ],
+    "InputTonnes": 1.5,
+    "Product": "None",
+    "OutputTonnes": 1,
+    "SecondsPerBatch": 90,
+    "CargoItem": "fleet ammunition",
+    "OutputQuantity": 1,
+    "OutputUnit": "t",
+    "OutputDisplayName": "Fleet Ammunition",
+    "Image": "Cargo",
+    "Inputs": [
+      {
+        "Item": "Kamacite",
+        "Quantity": 0.75,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      },
+      {
+        "Item": "Chromite",
+        "Quantity": 0.75,
+        "UnitTonnes": 1,
+        "bWholeUnits": false
+      }
+    ],
+    "ShipDesign": "None",
+    "Activity": "Manufacturing",
+    "Outputs": [
+      {
+        "Item": "fleet ammunition",
+        "Quantity": 1,
+        "UnitTonnes": 1.0,
+        "bWholeUnits": false
+      }
+    ]
+  },
+  {
     "Name": "Make_military_spare_parts",
     "RequiredSkillLevels": {
       "manufacturing": 1

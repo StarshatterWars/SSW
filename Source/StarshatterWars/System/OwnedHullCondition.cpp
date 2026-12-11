@@ -62,6 +62,8 @@ void FOwnedHullCondition::Capture(Ship& Craft,FPlayerHangarShip& Row)
         State.SystemIndex=Index; State.SystemName=FName(UTF8_TO_TCHAR(System->GetName()));
         State.Availability=System->availability; State.Safety=System->safety; State.Stability=System->stability;
         State.SafetyOverload=System->safety_overload; State.NetAvailability=System->net_avail; State.Status=static_cast<int32>(System->Status);
+        if (System->GetType() == SYSTEM_CATEGORY::POWER_SOURCE)
+            State.FuelPercent = static_cast<float>(System->GetCapacity());
         auto& Parts=System->GetComponents();
         for(int32 PartIndex=0;PartIndex<Parts.size();++PartIndex)
         {
@@ -128,6 +130,8 @@ void FOwnedHullCondition::Apply(Ship& Craft,const FPlayerHangarShip& Row)
         System->safety_overload=FMath::Max(0.f,FMath::IsFinite(State.SafetyOverload)?State.SafetyOverload:0.f);
         System->net_avail=FMath::Clamp(FMath::IsFinite(State.NetAvailability)?State.NetAvailability:-1.f,-1.f,1.f);
         System->Status=static_cast<SYSTEM_STATUS>(FMath::Clamp(State.Status,static_cast<int32>(SYSTEM_STATUS::DESTROYED),static_cast<int32>(SYSTEM_STATUS::UNKNOWN)));
+        if (System->GetType() == SYSTEM_CATEGORY::POWER_SOURCE && FMath::IsFinite(State.FuelPercent) && State.FuelPercent >= 0.f)
+            System->SetCapacity(FMath::Clamp(State.FuelPercent, 0.f, 100.f));
     }
     Craft.RepairQueue().clear();
     for(int32 Index:Row.RepairQueue)if(Index>=0 && Index<Systems.size() && Systems[Index] && !Craft.RepairQueue().contains(Systems[Index]))Craft.RepairQueue().append(Systems[Index]);

@@ -5448,16 +5448,18 @@ Ship::Update(SimObject* obj)
 
 // +--------------------------------------------------------------------+
 
-int
-Ship::GetFuelLevel() const
+PowerSource* Ship::GetPrimaryFuelSource() const
 {
-	if (reactors.size() > 0) {
-		PowerSource* reactor = reactors[0];
-		if (reactor)
-			return reactor->GetCharge();
-	}
+    for (int Index = 0; Index < reactors.size(); ++Index)
+        if (auto* Source = reactors[Index]; Source && Source->UsesFuel()) return Source;
+    return nullptr;
+}
 
-	return 0;
+int Ship::GetFuelLevel() const
+{
+    const auto* Source = GetPrimaryFuelSource();
+    if (!Source && reactors.size() > 0) Source = reactors[0];
+    return Source ? Source->GetCharge() : 0;
 }
 
 void

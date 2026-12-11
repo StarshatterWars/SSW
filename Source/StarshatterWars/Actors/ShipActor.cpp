@@ -852,6 +852,7 @@ void AShipActor::SetHullMesh(UStaticMesh* Mesh)
     {
         HullMesh->SetStaticMesh(Mesh);
         UpdateDerivedPointsFromHull();
+        if (RuntimeShip) RefreshFuelPort();
     }
 }
 
@@ -1968,6 +1969,7 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
     }
     NativeGeometry.Reset();
     if(InShip) InShip->BindNativePresentation(this);
+    RefreshFuelPort();
     if (auto* Emblem = FindComponentByTag<UStaticMeshComponent>(TEXT("FleetFactionInsignia")))
         ApplyFleetFactionInsignia(*this, *Emblem);
 

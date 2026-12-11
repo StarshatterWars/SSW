@@ -40,7 +40,8 @@ TSharedPtr<FJsonObject> MergeProjection(const TSharedPtr<FJsonObject>& Base,cons
     return Result;
 }
 }
-bool UEconomyServiceSubsystem::PublishRepairDemand(FGuid Fleet,int32 Faction,const TMap<FName,TMap<FName,double>>& Targets)
+bool UEconomyServiceSubsystem::PublishRepairDemand(FGuid Fleet,int32 Faction,const TMap<FName,TMap<FName,double>>& Targets,
+    const TMap<FName,TMap<FName,double>>& SupplyTargets)
 {
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
     if (!IsReady() || !Players || !Players->HasLoaded() || !Fleet.IsValid() || Faction<=0 ||
@@ -52,23 +53,32 @@ bool UEconomyServiceSubsystem::PublishRepairDemand(FGuid Fleet,int32 Faction,con
         PendingRepairDemand.Reset();
     if (!PendingRepairDemand)
     {
-        auto Depots=MakeShared<FJsonObject>();
-        TArray<FName> Systems;
-        Targets.GetKeys(Systems);
-        Systems.Sort([](FName A,FName B){return A.LexicalLess(B);});
-        for (const FName System : Systems)
+        const auto SerializeTargets = [](const TMap<FName,TMap<FName,double>>& Demand)
         {
-            auto Materials=MakeShared<FJsonObject>();
-            const auto& Stock=Targets.FindChecked(System);
-            TArray<FName> Items;
-            Stock.GetKeys(Items);
-            Items.Sort([](FName A,FName B){return A.LexicalLess(B);});
-            for (const FName Item : Items)
-                Materials->SetNumberField(Item.ToString(),Stock.FindChecked(Item));
-            Depots->SetObjectField(System.ToString(),Materials);
-        }
+            auto Depots = MakeShared<FJsonObject>();
+            TArray<FName> Systems;
+            Demand.GetKeys(Systems);
+            Systems.Sort([](FName A,FName B){return A.LexicalLess(B);});
+            for (const FName System : Systems)
+            {
+                auto Materials = MakeShared<FJsonObject>();
+                const auto& Stock = Demand.FindChecked(System);
+                TArray<FName> Items;
+                Stock.GetKeys(Items);
+                Items.Sort([](FName A,FName B){return A.LexicalLess(B);});
+                for (const FName Item : Items)
+                    Materials->SetNumberField(Item.ToString(),Stock.FindChecked(Item));
+                Depots->SetObjectField(System.ToString(),Materials);
+            }
+            return Depots;
+        };
+        const auto Depots = SerializeTargets(Targets);
+        const auto Supplies = SerializeTargets(SupplyTargets);
+        auto Desired = MakeShared<FJsonObject>();
+        Desired->SetObjectField(TEXT("depots"), Depots);
+        Desired->SetObjectField(TEXT("supplies"), Supplies);
         FString Signature;
-        if (!FJsonSerializer::Serialize(Depots,TJsonWriterFactory<>::Create(&Signature)))
+        if (!FJsonSerializer::Serialize(Desired,TJsonWriterFactory<>::Create(&Signature)))
             return false;
         const FString FleetKey=Fleet.ToString(EGuidFormats::Digits);
         const FString Scope=Cached.WorldId+TEXT("/")+ProjectionProfile+TEXT("/")+FleetKey+FString::Printf(TEXT("/%d"),Faction);
@@ -82,6 +92,7 @@ bool UEconomyServiceSubsystem::PublishRepairDemand(FGuid Fleet,int32 Faction,con
         Body->SetStringField(TEXT("fleet"),FleetKey);
         Body->SetNumberField(TEXT("faction"),Faction);
         Body->SetObjectField(TEXT("depots"),Depots);
+        Body->SetObjectField(TEXT("supplies"),Supplies);
         PendingRepairDemand=Body;
         PendingRepairScope=Scope;
         PendingRepairSignature=Signature;

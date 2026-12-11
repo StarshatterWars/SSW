@@ -6,6 +6,7 @@
 #include "FighterHUDDetails.h"
 #include "FighterActor.h"
 #include "Ship.h"
+#include "ZodiacShipActor.h"
 #include "SimRegion.h"
 #include "Sim.h"
 #include "SSWRuntimeSubsystem.h"
@@ -175,9 +176,20 @@ struct FCockpitPanelSurface
     FVector BottomLeft;
 };
 
+const FName ZodiacCabinMeshName(TEXT("SM_ZodiacTerellianCabin"));
+
 // Authored HUD and MFD faces converted from OBJ coordinates to the imported FBX basis.
 TConstArrayView<FCockpitPanelSurface> CockpitPanelLayout(FName MeshName)
 {
+    // Screen faces measured from the Zodiac cabin in centimetres, with +Y forward.
+    static const FCockpitPanelSurface ZodiacCabin[] = {
+        {{18.18, 200.89, 13.362}, {9.90, 198.98, 13.362}, {19.31, 196.02, 13.362}},
+        {{-9.90, 198.98, 13.362}, {-18.18, 200.89, 13.362}, {-11.03, 194.11, 13.362}},
+        {{13.30, 238.60, 34.00}, {4.50, 238.60, 34.00}, {13.30, 238.60, 31.20}},
+        {{7.90, 207.55, 13.101}, {-7.90, 207.55, 13.101}, {7.90, 202.35, 13.483}},
+        {{-4.50, 238.60, 34.00}, {-13.30, 238.60, 34.00}, {-4.50, 238.60, 31.20}},
+    };
+    if (MeshName == ZodiacCabinMeshName) return ZodiacCabin;
     static const FCockpitPanelSurface FalconPit[] = {
         {{71.102417,182.349457,-40.402714}, {47.681965,190.185822,-40.402714}, {70.079567,179.292480,-64.888107}},
         {{-7.01,193.36,-33.73}, {-35.66,193.36,-33.73}, {-7.01,189.86,-62.17}},
@@ -221,10 +233,17 @@ bool FCockpitDisplays::IsActive() const
     for(const auto& Panel:Panels)if(!Panel.IsValid() || !Panel->GetRenderTarget())return false;
     return true;
 }
+bool FCockpitDisplays::HasActiveCombiner() const
+{
+    return IsActive() && Mesh->GetStaticMesh() && Mesh->GetStaticMesh()->GetFName() != ZodiacCabinMeshName;
+}
 bool FCockpitDisplays::HandleGearClick()
 {
     if(!IsActive() || Panels.IsEmpty() || !Panels[0].IsValid())return false;
-    auto* Panel=Panels[0].Get();auto* Fighter=Cast<AFighterActor>(Panel->GetOwner());
+    auto* Panel=Panels[0].Get();
+    AActor* Owner = Panel->GetOwner();
+    auto* Fighter = Cast<AFighterActor>(Owner);
+    if (!Fighter && Owner) Fighter = Cast<AFighterActor>(Owner->GetParentActor());
     auto* PC=Fighter && Fighter->GetWorld()?Fighter->GetWorld()->GetFirstPlayerController():nullptr;
     FVector Origin,Direction;if(!PC || !PC->DeprojectMousePositionToWorld(Origin,Direction))return false;
     const FTransform T=Panel->GetComponentTransform();const FVector O=T.InverseTransformPosition(Origin),D=T.InverseTransformVector(Direction);
@@ -249,6 +268,9 @@ void FCockpitDisplays::Update(AFighterActor* Fighter,TSharedRef<SFighterHUDDetai
 {
     AActor* Child=Fighter && Fighter->CockpitComponent?Fighter->CockpitComponent->GetChildActor():nullptr;
     UStaticMeshComponent* Screen=Child?Child->FindComponentByClass<UStaticMeshComponent>():nullptr;
+    const bool bZodiac = Fighter && Fighter->IsA<AZodiacShipActor>() && Fighter->Cockpit &&
+        Fighter->Cockpit->GetStaticMesh() && Fighter->Cockpit->GetStaticMesh()->GetFName() == ZodiacCabinMeshName;
+    if (bZodiac) Screen = Fighter->Cockpit;
     const auto Layout = Screen && Screen->GetStaticMesh()
         ? CockpitPanelLayout(Screen->GetStaticMesh()->GetFName()) : TConstArrayView<FCockpitPanelSurface>{};
     if (!Visible || !Fighter || !Fighter->IsCockpitViewActive() || !Screen) { Clear(); return; }
@@ -261,21 +283,22 @@ void FCockpitDisplays::Update(AFighterActor* Fighter,TSharedRef<SFighterHUDDetai
         for (int32 I = 0; I < Layout.Num(); ++I)
         {
             const auto& Surface = Layout[I];
-            auto* W=NewObject<UWidgetComponent>(Child,NAME_None,RF_Transient);
+            auto* W=NewObject<UWidgetComponent>(bZodiac ? Fighter : Child,NAME_None,RF_Transient);
+            const bool bTransparent = I == 2 && !bZodiac;
             W->SetupAttachment(Screen);W->SetWidgetSpace(EWidgetSpace::World);W->SetDrawSize(I==2?FVector2D(1024,512):FVector2D(512,512));
-            W->SetPivot(FVector2D::ZeroVector);W->SetTwoSided(true);W->SetBlendMode(I==2?EWidgetBlendMode::Transparent:EWidgetBlendMode::Opaque);
-            W->SetBackgroundColor(I==2?FLinearColor::Transparent:FLinearColor::Black);
+            W->SetPivot(FVector2D::ZeroVector);W->SetTwoSided(true);W->SetBlendMode(bTransparent?EWidgetBlendMode::Transparent:EWidgetBlendMode::Opaque);
+            W->SetBackgroundColor(bTransparent?FLinearColor::Transparent:FLinearColor::Black);
             W->SetCollisionEnabled(ECollisionEnabled::NoCollision);W->SetCastShadow(false);W->SetTickWhenOffscreen(true);W->SetRedrawTime(.1f);
             const FVector Right=Surface.TopRight-Surface.TopLeft,Down=Surface.BottomLeft-Surface.TopLeft;const FVector Normal=FVector::CrossProduct(Right,Down).GetSafeNormal();
             // Keep the panel in front of the surface after fighter cockpit scaling.
-            const double SurfaceClearance = I == 2 ? 0.03 : 1.0;
+            const double SurfaceClearance = bZodiac ? (I == 3 ? 0.55 : 0.12) : (bTransparent ? 0.03 : 1.0);
             W->SetRelativeLocation(Surface.TopLeft+Normal*SurfaceClearance);W->SetRelativeRotation(FRotationMatrix::MakeFromYZ(-Right,-Down).Rotator());
             W->SetRelativeScale3D(FVector(1,Right.Size()/(I==2?1024:512),Down.Size()/512));
             W->SetSlateWidget(SNew(SCockpitInstrument,HUD,I,TWeakObjectPtr<AFighterActor>(Fighter),W));W->RegisterComponent();Panels.Add(W);
         }
     }
-    // Falcon uses the popup panel for these shortcuts.
-    if (!ControlSurface.IsValid() && !Fighter->IsA<AFalconShipActor>())
+    // Falcon and Zodiac use the popup panel for these shortcuts.
+    if (!ControlSurface.IsValid() && !bZodiac && !Fighter->IsA<AFalconShipActor>())
     {
         FCockpitPanelSurface Face;
         if (!Layout.IsEmpty())
@@ -420,14 +443,21 @@ bool FCockpitDisplaysTest::RunTest(const FString&)
         Other->SetCockpitViewActive(true);
         Displays.Update(Other, HUD, true);
         AActor* Cockpit = Other->CockpitComponent->GetChildActor();
-        TArray<UWidgetComponent*> Instruments;
-        if (Cockpit) Cockpit->GetComponents(Instruments);
         const bool bHasIntegratedCabin = FStringView(Name) == TEXTVIEW("Zodiac");
-        TestEqual(FString(Name) + TEXT(" physical instruments"), Instruments.Num(), bHasIntegratedCabin ? 0 : 6);
+        AActor* InstrumentOwner = bHasIntegratedCabin ? Other : Cockpit;
+        UStaticMeshComponent* InstrumentMesh = bHasIntegratedCabin ? Other->Cockpit.Get() :
+            (Cockpit ? Cockpit->FindComponentByClass<UStaticMeshComponent>() : nullptr);
+        TArray<UWidgetComponent*> Instruments;
+        if (InstrumentOwner) InstrumentOwner->GetComponents(Instruments);
+        Instruments.RemoveAll([InstrumentMesh](const UWidgetComponent* Instrument)
+        {
+            return Instrument->GetAttachParent() != InstrumentMesh;
+        });
+        TestEqual(FString(Name) + TEXT(" physical instruments"), Instruments.Num(), bHasIntegratedCabin ? 5 : 6);
         if (bHasIntegratedCabin)
         {
             TestTrue(TEXT("Zodiac uses its integrated cockpit mesh"), Other->Cockpit && Other->Cockpit->GetStaticMesh());
-            TestFalse(TEXT("Integrated Zodiac cabin uses the HUD fallback"), Displays.IsActive());
+            TestFalse(TEXT("Zodiac keeps the screen-space flight reticle"), Displays.HasActiveCombiner());
         }
         else
         {
@@ -436,15 +466,17 @@ bool FCockpitDisplaysTest::RunTest(const FString&)
         for (auto* Instrument : Instruments)
         {
             TestEqual(TEXT("Attached to the cockpit surface"), Instrument->GetAttachParent(),
-                static_cast<USceneComponent*>(Cockpit->FindComponentByClass<UStaticMeshComponent>()));
+                static_cast<USceneComponent*>(InstrumentMesh));
             TestEqual(TEXT("Instrument has no gameplay collision"), Instrument->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
             const FTransform Transform = Instrument->GetRelativeTransform();
-            TestTrue(TEXT("Instrument faces aft toward pilot"), Transform.GetRotation().GetForwardVector().Y < -0.8);
+            const FVector Normal = Transform.GetRotation().GetForwardVector();
+            TestTrue(TEXT("Instrument faces pilot"), Normal.Y < -0.8 || (bHasIntegratedCabin && Normal.Z > 0.9));
         }
-        if (Cockpit && !bHasIntegratedCabin && !GUsingNullRHI)
+        if (InstrumentMesh && !GUsingNullRHI)
         {
             Other->CockpitComponent->SetVisibility(true, true);
-            Cockpit->SetActorHiddenInGame(false);
+            InstrumentOwner->SetActorHiddenInGame(false);
+            InstrumentMesh->SetVisibility(true);
             for (auto* Instrument : Instruments)
             {
                 Instrument->SetRedrawTime(0);

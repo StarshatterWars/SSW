@@ -14,6 +14,7 @@ public:
     ~FCockpitDisplays();
     void Update(AFighterActor* Fighter, TSharedRef<SFighterHUDDetails> HUD, bool Visible);
     bool IsActive() const;
+    bool HasActiveCombiner() const;
     bool HandleGearClick();
     bool HandleControlClick();
     void Clear();

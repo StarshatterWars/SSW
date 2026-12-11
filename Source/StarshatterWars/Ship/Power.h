@@ -42,6 +42,8 @@ public:
 	List<SimSystem>& Clients() { return clients; }
 
 	virtual int    GetCharge() const;
+    bool UsesFuel() const { return GetSubtype() != int(EPowerSource::BATTERY) && fuel_ratio > 0; }
+    double GetFuelUsePerHour() const { return FuelUsePerHour; }
 
 	virtual void   SetFuelRange(double hours);
 
@@ -58,6 +60,7 @@ public:
 
 protected:
     FVector CombatAllocation = FVector::ZeroVector;
+    double FuelUsePerHour = 0.0;
 	float				max_output;
 	float				fuel_ratio;
 	List<SimSystem>		clients;

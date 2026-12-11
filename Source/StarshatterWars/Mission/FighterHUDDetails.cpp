@@ -930,7 +930,8 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
     if (!IsCockpitDisplayActive())
     {
     if(!bPreTakeoff && bHasPlayer && (bMiniHUD || Modes[0] == EMode::Ship) && HUDPlayer && HUDPlayer->GetGear())SSWGearIndicator::Draw(E,G,L+5,GearButtonOrigin(Size,Scale,bMiniHUD),FVector2D(28,26)*Scale,HUDPlayer);
-    if (bHasPlayer && !ThirdPerson.Get() && !bPreTakeoff)
+    }
+    if (bHasPlayer && !bThirdPerson && !bPreTakeoff && (!CockpitDisplays || !CockpitDisplays->HasActiveCombiner()))
     {
 
         // Attitude instrument in the central ring: 5 degree pitch marks, banked with the ship.
@@ -998,6 +999,8 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
         if (bShoot && bShowWeapons) Popup(152,TEXT("SHOOT"));
 
     }
+    if (!IsCockpitDisplayActive())
+    {
     if (bHasPlayer && bMiniHUD)
     {
         // Compact flight deck: clear central view, stable alignment and restrained glass.
