@@ -9,8 +9,10 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-SOURCE = Path(sys.argv[sys.argv.index("--") + 1])
-DESTINATION = Path(__file__).resolve().parent
+arguments = sys.argv[sys.argv.index("--") + 1:]
+SOURCE = Path(arguments[0])
+DESTINATION = Path(arguments[1]) if len(arguments) > 1 else Path(__file__).resolve().parent
+DESTINATION.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(Path.home() / ".codex/skills/blender-modeler/scripts"))
 import modelkit as kit
 
@@ -41,6 +43,7 @@ hull.hide_render = True
 
 steel = kit.material("TerellianGunmetal", (.095, .142, .188), .36, .76)
 titanium = kit.material("TerellianSatinTitanium", (.26, .33, .39), .32, .8)
+roof_armor = kit.material("TerellianRoofArmor", (.24, .29, .34), .56, .65)
 deck = kit.material("TerellianNonSlipDeck", (.045, .059, .071), .72, .25)
 blue = kit.material("TerellianFlightBlue", (.065, .15, .28), .66, .07)
 medical = kit.material("TerellianMedicalRed", (.32, .025, .041), .49, .31)
@@ -125,6 +128,51 @@ for side, name in ((-1, "RightDisplay"), (1, "LeftDisplay")):
 for side, name in ((-1, "Cockpit6_JoystickRight"), (1, "Cockpit6_ThrottleLeft")):
     panel("Control shoulder", (.066,.126,.052), (side*.166, -1.83, .049), steel)
     fit_donor(name, (side*.166, -1.83, .088), .30)
+
+# Line the former canopy on the cabin side. The outer metal skin follows the
+# existing hull contour, while the liner gives it thickness and a finished underside.
+def roof_height(x, y):
+    point = tree.ray_cast(Vector((x, y, 2)), Vector((0, 0, -1)))[0]
+    assert point is not None, (x, y)
+    return point.z
+
+
+roof_x = (-.17, -.12, 0., .12, .17)
+roof_y = (-2.83, -2.70, -2.56, -2.42, -2.30, -2.24)
+section = [(x, y, roof_height(x, y) - .017) for y in roof_y for x in roof_x]
+layer_size = len(section)
+roof_vertices = section + [(x, y, z - .018) for x, y, z in section]
+roof_faces = []
+columns = len(roof_x)
+for row in range(len(roof_y) - 1):
+    for column in range(columns - 1):
+        i = row * columns + column
+        face = (i, i + 1, i + 1 + columns, i + columns)
+        roof_faces.extend((face, tuple(j + layer_size for j in reversed(face))))
+rim = [*range(columns), *range(2 * columns - 1, layer_size, columns),
+       *range(layer_size - 2, layer_size - columns - 1, -1),
+       *range(layer_size - 2 * columns, 0, -columns)]
+for a, b in zip(rim, rim[1:] + rim[:1]):
+    roof_faces.append((b, a, a + layer_size, b + layer_size))
+liner_mesh = bpy.data.meshes.new("Forward roof liner")
+liner_mesh.from_pydata(roof_vertices, [], roof_faces)
+liner_mesh.update()
+liner = bpy.data.objects.new("Forward roof liner", liner_mesh)
+bpy.context.collection.objects.link(liner)
+liner_mesh.materials.append(steel)
+parts.append(liner)
+
+# The aft-facing panel faces are readable from the swivel seat.
+for side in (-1, 1):
+    x, y = side * .089, -2.42
+    top = roof_height(x, y) - .018
+    panel("Roof console anchor", (.074, .039, top - .338), (x, y, (.338 + top) / 2), titanium, .004)
+    panel("Roof console housing", (.138, .052, .084), (x, y, .312), steel, .009)
+    panel("Roof console bezel", (.121, .009, .061), (x, y + .025, .319), titanium, .005)
+    panel("Roof system display", (.095, .006, .034), (x, y + .031, .326), display, .003)
+    for column in (-1, 0, 1):
+        panel("Roof console key", (.016, .010, .009),
+              (x + column * .025, y + .030, .292), amber if column == 0 else steel, .002)
 
 cylinder("Pilot swivel floor flange", .089, .033, (0, -1.46, -.105), titanium)
 cylinder("Pilot swivel bearing", .059, .064, (0, -1.46, -.060), steel)
@@ -247,6 +295,8 @@ def cut_hatch(mesh):
         for z in (-.05,.07,.20,.28):
             assert check.ray_cast(Vector((x,2.41,z)),Vector((0,1,0)))[0] is None, (x,z)
 
+roof_slot = next(slot for slot, item in enumerate(hull.data.materials) if item.name == "Glass")
+hull.data.materials[roof_slot] = roof_armor
 cut_hatch(hull)
 for label, objects, hidden in (("LCA transport fit",troop_seats,False),
                                ("SWACS sensor fit",swacs,True),
@@ -260,7 +310,7 @@ for label, objects, hidden in (("LCA transport fit",troop_seats,False),
         obj.hide_set(hidden)
 hull.name = "Zodiac hull with rear aperture"
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(DESTINATION/"Zodiac-Terellian-Cabin.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=str(DESTINATION/"Zodiac-Terellian-Hard-Roof.blend"))
 
 def export_group(name, group, origin=(0,0,0), rebuild_uvs=True):
     bpy.ops.object.select_all(action="DESELECT")
