@@ -42,11 +42,8 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
         f"fade=t=in:d=0.22:alpha=1,fade=t=out:st={seconds - LOGO_FADE_SECONDS}:d={LOGO_FADE_SECONDS}:alpha=1[logo];"
         f"[1:a]apad,atrim=duration={seconds},asetpts=PTS-STARTPTS,"
         "aformat=sample_rates=48000:channel_layouts=stereo[theme];"
-        "[2:v]scale=1920:1080,setsar=1,setpts=PTS-STARTPTS,format=yuv420p,split[feature][opening];"
-        f"[opening]trim=start_frame={frame_rate}:end_frame={frame_rate + 1},setpts=PTS-STARTPTS,"
-        "crop=1440:810,scale=1920:1080:flags=lanczos,setsar=1,"
-        f"eq=brightness=-0.055,tpad=stop_mode=clone:stop_duration={seconds},"
-        f"trim=duration={seconds}[backdrop];"
+        "[2:v]scale=1920:1080,setsar=1,setpts=PTS-STARTPTS,format=yuv420p[feature];"
+        f"color=c=black:s=1920x1080:r={frame_rate}:d={seconds}[backdrop];"
         "[backdrop][logo]overlay=(W-w)/2:(H-h)/2:shortest=1[card];"
         "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asetpts=PTS-STARTPTS[narration];"
     )
