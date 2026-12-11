@@ -761,6 +761,67 @@
 				}
 			],
 			"ship": []
+		},
+		{
+			"name": "Janek Patrol",
+			"carrier": "",
+			"commander": "",
+			"squadron": "",
+			"text": "",
+			"path": "",
+			"design": "Asher",
+			"skinName": "",
+			"roleName": "PATROL",
+			"regionName": "Janek",
+			"instr": "",
+			"intel": "SECRET",
+			"location": {
+				"x": 3900,
+				"y": 17800,
+				"z": 210
+			},
+			"deck": 1,
+			"iFFCode": 1,
+			"count": 1,
+			"maintCount": 0,
+			"deadCount": 0,
+			"player": 0,
+			"commandAI": 1,
+			"respawns": 0,
+			"holdTime": 0,
+			"zoneLock": 0,
+			"heading": 180,
+			"alert": false,
+			"playable": false,
+			"rogue": false,
+			"invulnerable": false,
+			"rLoc": [],
+			"loadout": [],
+			"instruction": [],
+			"navpoint": [
+				{
+					"formation": 0,
+					"speed": 700,
+					"priority": 1,
+					"eMCON": 0,
+					"orderName": "Vector",
+					"statusName": "",
+					"orderRegionName": "Janek",
+					"objectiveName": "",
+					"objectiveDesc": "",
+					"objectiveInfo": "",
+					"objectiveType": "",
+					"action": "Vector",
+					"objectiveLocation": {
+						"x": 3900,
+						"y": 70000,
+						"z": 210
+					},
+					"arrivalRadius": 5000,
+					"rLoc": []
+				}
+			],
+			"ship": []
 		}
 	],
 	"event": [
@@ -1662,6 +1723,2246 @@
 				0
 			],
 			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 28,
+			"eventPoint": {
+				"x": -1.25,
+				"y": 0.12,
+				"z": 2600
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 28,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "Limerick18",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "JANEK ORBIT / INTERCEPT FOOTAGE",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0.2,
+				"y": 2.25,
+				"z": 0.3
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 28,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 36,
+				"y": 34,
+				"z": 900,
+				"w": 110
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 28.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 28.619999999999997,
+			"eventPoint": {
+				"x": -1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 29.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 30.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 30.619999999999997,
+			"eventPoint": {
+				"x": -1,
+				"y": 0.02,
+				"z": 0.34
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 31.8,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 32.02,
+			"eventPoint": {
+				"x": -1,
+				"y": -0.04,
+				"z": -0.3
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 32.6,
+			"eventPoint": {
+				"x": 1.18,
+				"y": 0.16,
+				"z": 2250
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 32.6,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 32.9,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 33.12,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 33.9,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 34.12,
+			"eventPoint": {
+				"x": 1,
+				"y": 0.03,
+				"z": -0.16
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 35.0,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 36.5,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 36.72,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.04,
+				"z": -0.3
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 37.8,
+			"eventPoint": {
+				"x": -1.58,
+				"y": 0.09,
+				"z": 1550
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 37.8,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 38.1,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 38.32,
+			"eventPoint": {
+				"x": -1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 39.3,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 39.519999999999996,
+			"eventPoint": {
+				"x": -1,
+				"y": 0.03,
+				"z": -0.16
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "Janek Patrol",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 40.8,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 42.4,
+			"eventPoint": {
+				"x": 1.85,
+				"y": 0.12,
+				"z": 2700
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 42.4,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 42.6,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 42.82,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.04,
+				"z": -0.3
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Janek Patrol",
+			"eventSource": "",
+			"eventTarget": "Morningstar",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 43.6,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Morningstar",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 43.82,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
 			"triggerNParams": 0
 		},
 		{

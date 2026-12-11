@@ -612,6 +612,67 @@
 				}
 			],
 			"ship": []
+		},
+		{
+			"name": "Hegemony Picket",
+			"carrier": "",
+			"commander": "",
+			"squadron": "",
+			"text": "",
+			"path": "",
+			"design": "Broadsword",
+			"skinName": "",
+			"roleName": "PATROL",
+			"regionName": "Paragon",
+			"instr": "",
+			"intel": "SECRET",
+			"location": {
+				"x": 107600,
+				"y": 98000,
+				"z": 220
+			},
+			"deck": 1,
+			"iFFCode": 2,
+			"count": 1,
+			"maintCount": 0,
+			"deadCount": 0,
+			"player": 0,
+			"commandAI": 1,
+			"respawns": 0,
+			"holdTime": 0,
+			"zoneLock": 0,
+			"heading": 0,
+			"alert": false,
+			"playable": false,
+			"rogue": false,
+			"invulnerable": false,
+			"rLoc": [],
+			"loadout": [],
+			"instruction": [],
+			"navpoint": [
+				{
+					"formation": 0,
+					"speed": 600,
+					"priority": 1,
+					"eMCON": 0,
+					"orderName": "Vector",
+					"statusName": "",
+					"orderRegionName": "Paragon",
+					"objectiveName": "",
+					"objectiveDesc": "",
+					"objectiveInfo": "",
+					"objectiveType": "",
+					"action": "Vector",
+					"objectiveLocation": {
+						"x": 111600,
+						"y": -70000,
+						"z": 220
+					},
+					"arrivalRadius": 5000,
+					"rLoc": []
+				}
+			],
+			"ship": []
 		}
 	],
 	"event": [
@@ -1888,6 +1949,2316 @@
 				0
 			],
 			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 72,
+			"eventPoint": {
+				"x": -1.25,
+				"y": 0.12,
+				"z": 2600
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 72,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "Limerick18",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "PARAGON / FLEET COMBAT FOOTAGE",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0.2,
+				"y": 2.25,
+				"z": 0.3
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 72,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 36,
+				"y": 34,
+				"z": 900,
+				"w": 110
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 72.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 72.62,
+			"eventPoint": {
+				"x": -1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 73.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 74.4,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 74.62,
+			"eventPoint": {
+				"x": -1,
+				"y": 0.02,
+				"z": 0.34
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 75.8,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 76.02,
+			"eventPoint": {
+				"x": -1,
+				"y": -0.04,
+				"z": -0.3
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 76.6,
+			"eventPoint": {
+				"x": 1.18,
+				"y": 0.16,
+				"z": 2250
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 76.6,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 76.9,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 77.12,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 77.9,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 78.12,
+			"eventPoint": {
+				"x": 1,
+				"y": 0.03,
+				"z": -0.16
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 79.0,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 80.5,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 80.72,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.04,
+				"z": -0.3
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 81.8,
+			"eventPoint": {
+				"x": -1.58,
+				"y": 0.09,
+				"z": 1550
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 81.8,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 82.1,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 82.32,
+			"eventPoint": {
+				"x": -1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 83.3,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 83.52,
+			"eventPoint": {
+				"x": -1,
+				"y": 0.03,
+				"z": -0.16
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "Hegemony Picket",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 84.8,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 86.4,
+			"eventPoint": {
+				"x": 1.85,
+				"y": 0.12,
+				"z": 2700
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 86.4,
+			"eventPoint": {
+				"x": 0.08,
+				"y": 0.004,
+				"z": -0.018
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 86.6,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 86.82,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.04,
+				"z": -0.3
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				2,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "Forthright",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 87.6,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Forthright",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 87.82,
+			"eventPoint": {
+				"x": 1,
+				"y": -0.02,
+				"z": 0.2
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Hegemony Picket",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 100,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 88.5,
+			"eventPoint": {
+				"x": -1,
+				"y": 0.03,
+				"z": 0.05
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				1000000,
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
 			"triggerNParams": 0
 		},
 		{

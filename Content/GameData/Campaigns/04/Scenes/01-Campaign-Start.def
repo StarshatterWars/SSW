@@ -163,6 +163,21 @@ element: {
 
 
 
+element: {
+   name:      "Hegemony Picket"
+   design:    "Broadsword"
+   mission:   "Patrol"
+   intel:     "Known"
+   count:     1
+   command_ai:1
+   iff:       2
+   playable:  false
+   region:    "Paragon"
+   loc:       (107600,98000,220)
+   head:      0
+   navpt:     { cmd: Vector, loc: (111600,-70000,220), rgn: "Paragon", speed: 600 }
+}
+
 event: { type: BeginScene, time:   0, message: "Scene 1" }
 
 event: { type: Display,               image: "Black", color: 0xffffffff, fade: (0,5,1), rect: (0,0,0,0) }
@@ -193,6 +208,40 @@ event: { type: Camera,     time:  65, param: (6, 35),  target: "Forthright" }
 event: { type: Display,               message: "Force:Space Seventh Fleet",   font: Limerick18,   color: 0xffffff80, fade: (1,7,1), rect: (20,20, 300,100) }
 event: { type: Display,               message: "11th Carrier Group 'Heracles'", font: Limerick12,  color: 0xffffff80, fade: (1,7,1), rect: (20,40, 300,100) }
 
+
+event: { type: "Camera", time: 72.00, vec: (-1.25,0.12,2600), param: 3, target: "Hegemony Picket" }
+event: { type: "Camera", time: 72.00, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Display", time: 72.00, message: "PARAGON / FLEET COMBAT FOOTAGE", font: Limerick18, color: 0xffffff80, rect: (36,34,900,110), fade: (0.2,2.25,0.3) }
+event: { type: "Fire Weapon", time: 72.40, param: -1, ship: "Forthright", target: "Hegemony Picket" }
+event: { type: "Damage", time: 72.62, vec: (-1,-0.02,0.2), param: (0,2), ship: "Hegemony Picket", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 73.40, param: -1, ship: "Forthright", target: "Hegemony Picket" }
+event: { type: "Fire Weapon", time: 74.40, param: -1, ship: "Forthright", target: "Hegemony Picket" }
+event: { type: "Damage", time: 74.62, vec: (-1,0.02,0.34), param: (0,2), ship: "Hegemony Picket", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 75.80, param: -1, ship: "Forthright", target: "Hegemony Picket" }
+event: { type: "Damage", time: 76.02, vec: (-1,-0.04,-0.3), param: (0,3), ship: "Hegemony Picket", message: "Hull Impact" }
+event: { type: "Camera", time: 76.60, vec: (1.18,0.16,2250), param: 3, target: "Forthright" }
+event: { type: "Camera", time: 76.60, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Fire Weapon", time: 76.90, param: -1, ship: "Hegemony Picket", target: "Forthright" }
+event: { type: "Damage", time: 77.12, vec: (1,-0.02,0.2), param: (0,2), ship: "Forthright", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 77.90, param: -1, ship: "Hegemony Picket", target: "Forthright" }
+event: { type: "Damage", time: 78.12, vec: (1,0.03,-0.16), param: (0,2), ship: "Forthright", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 79.00, param: -1, ship: "Hegemony Picket", target: "Forthright" }
+event: { type: "Fire Weapon", time: 80.50, param: -1, ship: "Hegemony Picket", target: "Forthright" }
+event: { type: "Damage", time: 80.72, vec: (1,-0.04,-0.3), param: (0,2), ship: "Forthright", message: "Hull Impact" }
+event: { type: "Camera", time: 81.80, vec: (-1.58,0.09,1550), param: 3, target: "Hegemony Picket" }
+event: { type: "Camera", time: 81.80, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Fire Weapon", time: 82.10, param: -1, ship: "Forthright", target: "Hegemony Picket" }
+event: { type: "Damage", time: 82.32, vec: (-1,-0.02,0.2), param: (0,3), ship: "Hegemony Picket", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 83.30, param: -1, ship: "Forthright", target: "Hegemony Picket" }
+event: { type: "Damage", time: 83.52, vec: (-1,0.03,-0.16), param: (0,2), ship: "Hegemony Picket", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 84.80, param: -1, ship: "Forthright", target: "Hegemony Picket" }
+event: { type: "Camera", time: 86.40, vec: (1.85,0.12,2700), param: 3, target: "Forthright" }
+event: { type: "Camera", time: 86.40, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Fire Weapon", time: 86.60, param: -1, ship: "Hegemony Picket", target: "Forthright" }
+event: { type: "Damage", time: 86.82, vec: (1,-0.04,-0.3), param: (0,2), ship: "Forthright", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 87.60, param: -1, ship: "Hegemony Picket", target: "Forthright" }
+event: { type: "Damage", time: 87.82, vec: (1,-0.02,0.2), param: (0,3), ship: "Forthright", message: "Hull Impact" }
+event: { type: "Damage", time: 88.50, vec: (-1,0.03,0.05), param: (1000000,3), ship: "Hegemony Picket", message: "Hull Impact" }
 
 event: { type: EndScene,   time:  92, message: "Scene 1" }
 event: { type: Exit }

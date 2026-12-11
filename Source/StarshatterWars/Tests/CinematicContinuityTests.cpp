@@ -74,6 +74,43 @@ bool FCinematicAuthoredContinuityTest::RunTest(const FString&)
     for(double Time:{60.50,68.50,72.55,85.50})
         TestTrue(FString::Printf(TEXT("New shot at %.2f replaces stale location title"),Time),News.Event.ContainsByPredicate([Time](const auto& Event)
             {return Event.EventType==MISSIONEVENT_TYPE::DISPLAY && FMath::IsNearlyEqual(Event.EventTime,Time,.001) && !Event.EventMessage.IsEmpty();}));
+    for (const bool bPreferJson : {false, true})
+    {
+        FS_CampaignMission ImpactScene;
+        if (!TestTrue(TEXT("Blockade runner impacts parse in the requested format"), Data->ReadLooseMission(
+            FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/02/Scenes/01-News-Start.def"), ImpactScene, bPreferJson)))
+            continue;
+        int32 BlockadeImpacts = 0;
+        for (const auto& Event : ImpactScene.Event)
+            if (Event.EventType == MISSIONEVENT_TYPE::DAMAGE && Event.EventMessage == TEXT("Hull Impact"))
+            {
+                ++BlockadeImpacts;
+                TestEqual(TEXT("Impact follows the courier hull"), Event.EventShip, FString(TEXT("Blockade Runner")));
+                TestTrue(TEXT("Timed hull cue is cosmetic and precedes the jump"), Event.EventNParams == 2 &&
+                    Event.EventParam[0] == 0 && Event.EventParam[1] > 0 && Event.EventPoint.X != 0 && Event.EventTime < 17.3);
+            }
+        TestEqual(TEXT("Four blockade runner impacts"), BlockadeImpacts, 4);
+
+        for (const TCHAR* ScenePath : {TEXT("03/Scenes/01-Campaign-Start.def"), TEXT("04/Scenes/01-Campaign-Start.def"),
+            TEXT("05/Scenes/01-Operation-Nightfall.def")})
+        {
+            FS_CampaignMission CombatScene;
+            if (!TestTrue(FString::Printf(TEXT("Combat intro parses: %s"), ScenePath), Data->ReadLooseMission(
+                FPaths::ProjectContentDir() / TEXT("GameData/Campaigns") / ScenePath, CombatScene, bPreferJson)))
+                continue;
+            int32 Volleys = 0;
+            for (const auto& Event : CombatScene.Event)
+                if (Event.EventType == MISSIONEVENT_TYPE::FIRE_WEAPON)
+                {
+                    ++Volleys;
+                    const auto* Shooter = CombatScene.Element.FindByPredicate([&](const auto& ShipRow) { return ShipRow.Name == Event.EventShip; });
+                    const auto* Target = CombatScene.Element.FindByPredicate([&](const auto& ShipRow) { return ShipRow.Name == Event.EventTarget; });
+                    TestTrue(TEXT("Volley has opposing ships in the same region"),
+                        Shooter && Target && Shooter->RegionName == Target->RegionName && Shooter->IFFCode != Target->IFFCode);
+                }
+            TestEqual(TEXT("Combat insert has thirteen scripted volleys"), Volleys, 13);
+        }
+    }
     return true;
 }
 

@@ -24,6 +24,8 @@
 #include "Starshatter.h"
 #include "Ship.h"
 #include "ShipDesign.h"
+#include "ShipActor.h"
+#include "Graphic.h"
 #include "SimElement.h"
 #include "DisplayView.h"
 #include "HUDView.h"
@@ -57,6 +59,41 @@
 DEFINE_LOG_CATEGORY_STATIC(LogTempMissionEvent, Log, All);
 
 const char* FormatGameTime();
+
+namespace
+{
+// The cue supplies a hull-relative aim point in fractions of the ship's radius.
+// Cast across the ship so the blast starts at the actual hull surface.
+void PlayScriptedHullImpact(Sim& Simulation, Ship& Craft, const FVector& Cue, float Strength)
+{
+    if (!Simulation.HasSimulationAuthority() || Craft.IsDead() || Craft.IsDying() ||
+        !Craft.GetRegion() || !FMath::IsFinite(Strength) || Strength <= 0.f || Cue.ContainsNaN())
+        return;
+
+    const double HullRadius = Craft.GetRadius();
+    if (!FMath::IsFinite(HullRadius) || HullRadius <= 0.0) return;
+    const Camera& Pose = Craft.GetCam();
+    const FVector Outward = (Cue.X < 0.0 ? -1.0 : 1.0) * Pose.vrt();
+    const FVector AlongHull = (Pose.vup() * Cue.Y + Pose.vpn() * Cue.Z) * HullRadius;
+    const double Reach = 2.0 * HullRadius;
+    const FVector Origin = Craft.GetLocation() + AlongHull + Reach * Outward;
+    FVector Impact;
+    Weapon* Mount = nullptr;
+    auto* Visual = Craft.GetNativePresentation();
+    const int32 HullHit = Visual ? Visual->QueryNativeHullRay(Pose, Origin, -Outward, 2.0 * Reach, Impact, Mount) : -1;
+    auto* LegacyHull = Craft.GetRep();
+    if (HullHit != 1 && !(HullHit < 0 && LegacyHull &&
+        LegacyHull->CheckRayIntersection(Origin, -Outward, 2.0 * Reach, Impact)))
+        return;
+
+    const FVector Velocity = Craft.GetVelocity();
+    const float Scale = FMath::Clamp(Strength, .2f, 3.f);
+    Simulation.CreateExplosion(Impact, Velocity, EExplosionType::HULL_FLASH, .32f * Scale, Scale, Craft.GetRegion());
+    Simulation.CreateExplosion(Impact, Velocity + Outward * (HullRadius * .45),
+        EExplosionType::HULL_BURST, .5f * Scale, Scale, Craft.GetRegion(), &Craft);
+    UE_LOG(LogTempMissionEvent, Display, TEXT("Scripted hull impact on '%hs' at %s"), Craft.GetName(), *Impact.ToCompactString());
+}
+}
 
 // +--------------------------------------------------------------------+
 
@@ -441,6 +478,11 @@ MissionEvent::Execute(bool silent)
 
 	case DAMAGE:
 		if (ship) {
+            if (event_message == "Hull Impact")
+            {
+                PlayScriptedHullImpact(*sim, *ship, event_point, static_cast<float>(event_param[1]));
+                if (event_param[0] <= 0) break;
+            }
 			ship->InflictDamage(event_param[0]);
 
 			if (ship->GetIntegrity() < 1) {

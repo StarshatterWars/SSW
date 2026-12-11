@@ -258,9 +258,13 @@ event: { type: Message, time: 12.56,
          caption: "to the Force outpost\nin the nearby Janek system." }
 
 event: { type: "Fire Weapon", time: 8.40, ship: "Kitts", target: "Blockade Runner", param: -1 }
+event: { type: Damage, time: 8.64, ship: "Blockade Runner", message: "Hull Impact", param: (0,2), vec: (-1,0.04,0.16) }
 event: { type: "Fire Weapon", time: 10.10, ship: "Lovo", target: "Blockade Runner", param: -1 }
+event: { type: Damage, time: 10.36, ship: "Blockade Runner", message: "Hull Impact", param: (0,2), vec: (-1,0.06,-0.18) }
 event: { type: "Fire Weapon", time: 13.10, ship: "Kitts", target: "Blockade Runner", param: -1 }
+event: { type: Damage, time: 13.32, ship: "Blockade Runner", message: "Hull Impact", param: (0,2), vec: (1,0.03,0.33) }
 event: { type: "Fire Weapon", time: 15.40, ship: "Lovo", target: "Blockade Runner", param: -1 }
+event: { type: Damage, time: 15.65, ship: "Blockade Runner", message: "Hull Impact", param: (0,3), vec: (-1,0.02,-0.32) }
 event: { type: "Jump", time: 17.30, ship: "Blockade Runner", target: "Janek" }
 
 // Wider full-hull view of the destroyer and its frigate escort.
