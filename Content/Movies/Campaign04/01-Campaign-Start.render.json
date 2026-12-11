@@ -9,7 +9,7 @@
   "campaign": 4,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\04\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "fdd201286fd1f0d80c23d1eb146eb3a378c3430b380f3091d78cc5bea6edfd81",
-  "mp4_sha256": "68fcb60f7115cee88c2eed92f55a403cca7db258c9f7cb69fee00e14302e18bb",
+  "mp4_sha256": "4b9e484d5e8239e1737708b1f5d495e12dabe4744676a6cfd569e0f83f24e6f9",
   "captured_frames": 2529,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261119_103235",
   "isn_bumper": {
@@ -17,7 +17,7 @@
     "audio_duration": 8.504,
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
-    "art": "ArtSource/CAMPAIGNS/02/News.PNG",
-    "art_sha256": "edc743a6d57ae598efc28d5717f58307f1fa30e930c2e3a9cfaca45850ac7db4"
+    "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
+    "art_sha256": "287fe1a738c7bee19a3ddd26af4233549f0d7dbf6ae4e6158012af539195e2c7"
   }
 }

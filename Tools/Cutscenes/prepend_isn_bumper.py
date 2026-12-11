@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from render_cutscenes import ROOT, encoder, select_video_encoder
 
 BUMPER_AUDIO = ROOT / "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav"
-BUMPER_ART = ROOT / "ArtSource/CAMPAIGNS/02/News.PNG"
+BUMPER_ART = ROOT / "ArtSource/CAMPAIGNS/02/News-Transparent.png"
 LOGO_FADE_SECONDS = 0.25
 
 
@@ -31,12 +31,14 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
     encoder_name, encode = select_video_encoder(ffmpeg, video_encoder)
     duration = manifest["Duration"] + seconds
     graph = (
-        "[0:v]scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
-        "crop=1920:1080,setsar=1,"
-        f"fade=t=in:d=0.22,fade=t=out:st={seconds - LOGO_FADE_SECONDS}:d={LOGO_FADE_SECONDS},format=yuv420p[card];"
+        "[0:v]format=rgba,scale=1440:-2:flags=lanczos,setsar=1,"
+        f"fade=t=in:d=0.22:alpha=1,fade=t=out:st={seconds - LOGO_FADE_SECONDS}:d={LOGO_FADE_SECONDS}:alpha=1[logo];"
         f"[1:a]apad,atrim=duration={seconds},asetpts=PTS-STARTPTS,"
         "aformat=sample_rates=48000:channel_layouts=stereo[theme];"
-        "[2:v]scale=1920:1080,setsar=1,setpts=PTS-STARTPTS,format=yuv420p[feature];"
+        "[2:v]scale=1920:1080,setsar=1,setpts=PTS-STARTPTS,format=yuv420p,split[feature][opening];"
+        f"[opening]trim=start=1:end={seconds + 1},setpts=PTS-STARTPTS,"
+        "crop=1440:810,scale=1920:1080:flags=lanczos,setsar=1,eq=brightness=-0.055[backdrop];"
+        "[backdrop][logo]overlay=(W-w)/2:(H-h)/2:shortest=1[card];"
         "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,asetpts=PTS-STARTPTS[narration];"
         "[card][theme][feature][narration]concat=n=2:v=1:a=1[video][audio]"
     )
