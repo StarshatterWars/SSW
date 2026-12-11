@@ -36,8 +36,6 @@ void ATurretActor::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
     ApplyWeaponDefinition(WeaponType);
-    BasePivot->SetRelativeScale3D(FVector(LegacyModelScale));
-    GunPivot->SetRelativeScale3D(FVector(LegacyModelScale));
 }
 void ATurretActor::SetPreviewAim(double Azimuth,double Elevation)
 {
@@ -97,6 +95,13 @@ void ATurretActor::ApplyWeaponDefinition(FName InWeaponType)
         LegacyMuzzles.Reset();
         for(int32 I=0;I<FMath::Min(Row->NBarrels,Row->MuzzlePoints.Num());++I)LegacyMuzzles.Add(Row->MuzzlePoints[I]);
     }
-    if(BasePivot)BasePivot->SetRelativeScale3D(FVector(LegacyModelScale));
-    if(GunPivot)GunPivot->SetRelativeScale3D(FVector(LegacyModelScale));
+    SetMountedVisualScale(1.0);
+}
+
+void ATurretActor::SetMountedVisualScale(double Scale)
+{
+    MountedVisualScale = Scale;
+    const FVector VisualScale(LegacyModelScale * MountedVisualScale);
+    if (BasePivot) BasePivot->SetRelativeScale3D(VisualScale);
+    if (GunPivot) GunPivot->SetRelativeScale3D(VisualScale);
 }

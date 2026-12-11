@@ -6,10 +6,21 @@
 #include "TurretBaseComponent.h"
 #include "TurretBaseCatalog.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Ship.h"
 #include "Weapon.h"
 #include "WeaponDesign.h"
 #include "WeaponPresentationFrame.h"
+
+namespace
+{
+    double LongestMeshDimension(const UStaticMeshComponent* Part)
+    {
+        if (!Part || !Part->GetStaticMesh())
+            return 0.0;
+        return (Part->GetStaticMesh()->GetBoundingBox().GetSize() * Part->GetComponentScale().GetAbs()).GetMax();
+    }
+}
 
 void AShipActor::ConfigureTurretsFromShipDef(const FString& ShipName)
 {
@@ -71,6 +82,48 @@ void AShipActor::RebuildTurretActors()
                             if(const auto* Visual=Cast<ATurretBaseActor>(Child))
                                 Gun->SetSeparateBasePresentation(bEnableTurretActors && Visual->BaseMesh && Visual->BaseMesh->GetStaticMesh());
         }
+    }
+
+    if (!HullMesh || !HullMesh->GetStaticMesh())
+        return;
+
+    const FTransform HullFrame = HullMesh->GetComponentTransform().GetRelativeTransform(
+        FTransform(GetActorQuat(), GetActorLocation()));
+    const FVector HullSize = HullMesh->GetStaticMesh()->GetBoundingBox().TransformBy(HullFrame).GetSize();
+    const double Length = FMath::Max(HullSize.X, HullSize.Y);
+    const double Beam = FMath::Min(HullSize.X, HullSize.Y);
+    const double Limit = FMath::Min(Length * .17, Beam * .45);
+    if (Limit <= UE_DOUBLE_SMALL_NUMBER)
+        return;
+
+    TMap<int32, ATurretBaseActor*> Bases;
+    for (const auto& Point : AuthoredTurretPointComponents)
+    {
+        const auto* Mount = Cast<UTurretBaseComponent>(Point.Get());
+        if (auto* Base = Mount ? Cast<ATurretBaseActor>(Mount->GetChildActor()) : nullptr)
+        {
+            Base->ModelRoot->SetRelativeScale3D(FVector(Base->LegacyModelScale));
+            if (Mount->SourceWeaponIndex != INDEX_NONE)
+                Bases.Add(Mount->SourceWeaponIndex, Base);
+            else if (const double Dimension = LongestMeshDimension(Base->BaseMesh); Dimension > Limit)
+                Base->ModelRoot->SetRelativeScale3D(FVector(Base->LegacyModelScale * Limit / Dimension));
+        }
+    }
+    for (int32 Index = 0; Index < NativeWeaponHardpoints.Num(); ++Index)
+    {
+        const auto* Mount = Cast<UShipWeaponMountComponent>(NativeWeaponHardpoints[Index].Get());
+        auto* Gun = Mount ? Mount->GetTurretVisualActor() : nullptr;
+        auto* Base = Bases.FindRef(Index);
+        if (Gun) Gun->SetMountedVisualScale(1.0);
+        const double Dimension = FMath::Max3(
+            LongestMeshDimension(Gun ? Gun->GunMesh.Get() : nullptr),
+            LongestMeshDimension(Gun && !Base ? Gun->BaseMesh.Get() : nullptr),
+            LongestMeshDimension(Base ? Base->BaseMesh.Get() : nullptr));
+        if (Dimension <= Limit)
+            continue;
+        const double Scale = Limit / Dimension;
+        if (Gun) Gun->SetMountedVisualScale(Scale);
+        if (Base) Base->ModelRoot->SetRelativeScale3D(FVector(Base->LegacyModelScale * Scale));
     }
 }
 

@@ -122,8 +122,10 @@ int32 UShipWeaponMountComponent::GetMuzzleCount() const
 
 FVector UShipWeaponMountComponent::GetMuzzleWorldLocation(int32 MuzzleIndex) const
 {
+    const auto* Turret = GetTurretVisualActor();
+    const double Fit = Turret ? Turret->GetMountedVisualScale() : 1.0;
     if (BarrelComponents.IsValidIndex(MuzzleIndex) && BarrelComponents[MuzzleIndex])
-        return BarrelComponents[MuzzleIndex]->GetComponentLocation();
+        return FMath::Lerp(GetComponentLocation(), BarrelComponents[MuzzleIndex]->GetComponentLocation(), Fit);
     FVector ShipSpaceMuzzle=LegacyMuzzle;
     if (LegacyMuzzles.Num()>0)
     {
@@ -134,14 +136,13 @@ FVector UShipWeaponMountComponent::GetMuzzleWorldLocation(int32 MuzzleIndex) con
     // Legacy local: X=right, Y=up, Z=forward
     // UE actor local: X=forward, Y=right, Z=up
     const FVector LocalFromStation(LegacyDelta.Z,LegacyDelta.X,LegacyDelta.Y);
-    return GetComponentTransform().TransformPosition(LocalFromStation);
+    return GetComponentTransform().TransformPosition(LocalFromStation * Fit);
 }
 
 FTransform UShipWeaponMountComponent::GetMuzzleWorldTransform(int32 MuzzleIndex) const
 {
-    if (BarrelComponents.IsValidIndex(MuzzleIndex) && BarrelComponents[MuzzleIndex])
-        return BarrelComponents[MuzzleIndex]->GetComponentTransform();
-    FTransform Result=GetComponentTransform();
+    FTransform Result = BarrelComponents.IsValidIndex(MuzzleIndex) && BarrelComponents[MuzzleIndex]
+        ? BarrelComponents[MuzzleIndex]->GetComponentTransform() : GetComponentTransform();
     Result.SetLocation(GetMuzzleWorldLocation(MuzzleIndex));
     return Result;
 }

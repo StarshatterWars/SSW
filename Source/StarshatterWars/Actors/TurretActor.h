@@ -34,12 +34,15 @@ public:
     void ApplyWeaponDefinition(FName InWeaponType);
     void SetPreviewAim(double Azimuth, double Elevation);
     void SetSeparateBasePresentation(bool bSeparate);
+    void SetMountedVisualScale(double Scale);
+    double GetMountedVisualScale() const { return MountedVisualScale; }
     void SyncFromWeapon(const Weapon& InWeapon, const Ship& InShip);
     void SyncFromWeaponFrame(const Weapon& InWeapon, const Camera& SimShip, const FQuat& DisplayShip);
 private:
     bool bHasRuntimeMuzzles = false;
     bool bSeparateBaseActive=false;
     bool bBaseVisibilityBeforeSplit=true;
+    double MountedVisualScale = 1.0;
     TArray<FVector> RuntimeMuzzles;
 };
 

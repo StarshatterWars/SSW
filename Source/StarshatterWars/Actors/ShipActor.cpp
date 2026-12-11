@@ -21,8 +21,8 @@
     and may not yet drive gameplay systems.
 */
 
-#include "Misc/PackageName.h"
 #include "ShipActor.h"
+#include "Misc/PackageName.h"
 #include "NativeShipGeometry.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
@@ -2545,6 +2545,7 @@ void AShipActor::InitializeSnapshotPropulsion(const ShipDesign* Design)
     if (HullMesh)
         ApplyFleetRoleMarkings(*HullMesh, Design, nullptr);
     ConfigureWeaponHardpointsFromShipDef(UTF8_TO_TCHAR(Design->name));
+    RebuildTurretActors();
     const int32 MainIndex = Design->main_drive;
     const Drive* MainDrive = Design->drives.size() > 0
         ? Design->drives[MainIndex >= 0 && MainIndex < Design->drives.size() ? MainIndex : 0] : nullptr;
