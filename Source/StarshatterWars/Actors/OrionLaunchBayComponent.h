@@ -20,6 +20,30 @@ class APersonnelSlidingDoor;
 class UStaticMesh;
 class UStaticMeshComponent;
 
+USTRUCT()
+struct FOrionAircraftBerth
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    FName BerthId;
+
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    FName Squadron;
+
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    FName Design;
+
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    int32 Slot = INDEX_NONE;
+
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    FTransform Transform;
+
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    TObjectPtr<UStaticMesh> Mesh;
+};
+
 USTRUCT(BlueprintType)
 struct FOrionLaunchMeshGroup
 {
@@ -196,6 +220,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FOrionLaunchMeshGroup> MeshGroups;
 
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    TArray<FOrionAircraftBerth> AircraftBerths;
+
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FOrionLaunchLight> Lights;
 
@@ -272,6 +299,12 @@ protected:
     void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
+    void RefreshAircraftBerths();
+    FTimerHandle AircraftBerthTimer;
+
+    UPROPERTY(Transient)
+    TMap<FName, TObjectPtr<UStaticMeshComponent>> ParkedAircraft;
+
     void AdvanceChase();
     void RefreshCorridorAlerts();
 

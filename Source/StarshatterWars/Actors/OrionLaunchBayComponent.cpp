@@ -18,7 +18,9 @@
 #include "EngineUtils.h"
 #include "FlightDeckShield.h"
 #include "PersonnelSlidingDoor.h"
+#include "Hangar.h"
 #include "Ship.h"
+#include "ShipDesign.h"
 #include "ShipActor.h"
 #include "Sim.h"
 #include "Materials/MaterialInterface.h"
@@ -548,6 +550,12 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 
     SourceHull.SetVisibility(false);
     bInstalled = true;
+    if (!Layout->AircraftBerths.IsEmpty() && GetWorld()->GetNetMode() != NM_DedicatedServer)
+    {
+        RefreshAircraftBerths();
+        GetWorld()->GetTimerManager().SetTimer(AircraftBerthTimer, this,
+            &UOrionLaunchBayComponent::RefreshAircraftBerths, .25f, true);
+    }
     if (!ChaseRows.IsEmpty())
     {
         AdvanceChase();
@@ -556,6 +564,47 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     UE_LOG(LogTemp, Display, TEXT("[OrionLaunchBay] Loaded %d presentation groups and %d chase rows"),
         Layout->MeshGroups.Num(), ChaseRows.Num());
     return true;
+}
+
+void UOrionLaunchBayComponent::RefreshAircraftBerths()
+{
+    const auto* CarrierActor = Cast<AShipActor>(GetOwner());
+    Ship* Carrier = CarrierActor ? CarrierActor->GetRuntimeShip() : nullptr;
+    const Hangar* Inventory = Carrier ? Carrier->GetHangar() : nullptr;
+    TMap<FName, int32, TInlineSetAllocator<16>> Squadrons;
+    for (int32 Index = 0; Inventory && Index < Inventory->NumSquadrons(); ++Index)
+        Squadrons.Add(FName(UTF8_TO_TCHAR(Inventory->SquadronName(Index).data())), Index);
+
+    for (const FOrionAircraftBerth& Berth : ActiveLayout->AircraftBerths)
+    {
+        const int32* Index = Squadrons.Find(Berth.Squadron);
+        const HangarSlot* Slot = Index ? Inventory->GetSlot(*Index, Berth.Slot) : nullptr;
+        const ShipDesign* Design = Slot ? Inventory->GetDesign(Slot) : nullptr;
+        const bool bOccupied = Berth.Mesh && Design && Berth.Design == FName(UTF8_TO_TCHAR(Design->name))
+            && Inventory->IsParked(Slot);
+        UStaticMeshComponent* Aircraft = ParkedAircraft.FindRef(Berth.BerthId);
+        if (bOccupied && !Aircraft)
+        {
+            Aircraft = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+            Aircraft->ComponentTags.Add(Berth.BerthId);
+            Aircraft->SetupAttachment(this);
+            Aircraft->SetMobility(EComponentMobility::Movable);
+            Aircraft->SetRelativeTransform(Berth.Transform);
+            Aircraft->SetStaticMesh(Berth.Mesh);
+            Aircraft->SetCollisionResponseToAllChannels(ECR_Ignore);
+            Aircraft->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+            Aircraft->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
+            Aircraft->SetCanEverAffectNavigation(false);
+            Aircraft->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+            Aircraft->RegisterComponent();
+            ParkedAircraft.Add(Berth.BerthId, Aircraft);
+        }
+        else if (!bOccupied && Aircraft)
+        {
+            Aircraft->DestroyComponent();
+            ParkedAircraft.Remove(Berth.BerthId);
+        }
+    }
 }
 
 void UOrionLaunchBayComponent::RefreshTerminalDisplays()
@@ -815,6 +864,11 @@ void UOrionLaunchBayComponent::AdvanceChase()
 
 void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    GetWorld()->GetTimerManager().ClearTimer(AircraftBerthTimer);
+    for (const auto& Entry : ParkedAircraft)
+        if (IsValid(Entry.Value))
+            Entry.Value->DestroyComponent();
+    ParkedAircraft.Reset();
     for (const auto& Entry : Corridors)
         if (IsValid(Entry.Value))
             Entry.Value->Destroy();

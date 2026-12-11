@@ -877,6 +877,15 @@ Hangar::GetState(const HangarSlot* s) const
 	return 0;
 }
 
+bool
+Hangar::IsParked(const HangarSlot* s) const
+{
+    // A stored airframe lives in the hangar's inventory. Once the sim
+    // materializes it for the flight deck, that Ship owns the presentation.
+    return s && s->design && !s->ship &&
+        (s->state == STORAGE || s->state == PREP || s->state == MAINT);
+}
+
 double
 Hangar::TimeRemaining(const HangarSlot* s) const
 {

@@ -99,11 +99,12 @@ def install(verify_only):
     old_folder = "Orion Deck 14 parked aircraft"
     samples = {}
     for actor in scene:
-        if str(actor.get_folder_path()) == old_folder and isinstance(actor, u.StaticMeshActor):
+        if str(actor.get_folder_path()) in (old_folder, FOLDER) and isinstance(actor, u.StaticMeshActor):
             samples[actor.static_mesh_component.static_mesh] = actor.get_actor_scale3d()
     assert all(meshes[name] in samples for name in MESH_PATHS if name != "Zodiac")
 
     additions = defaultdict(list)
+    aircraft = {}
     parking_volumes = []
     reserved = []
 
@@ -123,7 +124,8 @@ def install(verify_only):
         entry = DATA["assignments"][key]
         mesh = meshes[entry["design"]]
         transform = placed(mesh, bounds, floor+.45, yaw, scale)
-        add(key+" / "+entry["squadron"]+" / "+entry["design"], mesh, transform)
+        label = key+" / "+entry["squadron"]+" / "+entry["design"]
+        aircraft[label] = (mesh, transform, key, entry)
         parking_volumes.append((key, volume(mesh, transform)))
 
     for bank in DATA["banks"]:
@@ -180,7 +182,13 @@ def install(verify_only):
         if lift:
             reserved.append(volume(cube, box_transform(lift, LOWER_Z, LOWER_Z+2000)))
 
-    assert len(parking_volumes) == len(DATA["assignments"]) == 74
+    for bank in DATA["ready_reserve_banks"]:
+        side = bank["side"]
+        for slot, bounds in enumerate(bank["berths"], 1):
+            park(f"D14-{side[0]}-R1-{slot:02}", bounds, LOWER_Z,
+                 180 if side == "Starboard" else 0, samples[meshes["Thunderbolt"]])
+
+    assert len(parking_volumes) == len(DATA["assignments"]) == 80
     assert all(not overlaps(bounds, other) for _, bounds in parking_volumes for other in reserved)
     upper_floor_volumes = [volume(cube, transform) for label, transform in additions[(cube, steel)]
                            if "upper parking slab" in label]
@@ -209,29 +217,41 @@ def install(verify_only):
 
     expected = {label: (mesh, transform, material) for (mesh, material), rows in additions.items()
                 for label, transform in rows}
+    expected.update({label: (mesh, transform, None) for label, (mesh, transform, _, _) in aircraft.items()})
     old_generated = {a.get_actor_label(): a for a in scene if str(a.get_folder_path()) == FOLDER}
+    old_parking = [a for a in scene if str(a.get_folder_path()) == old_folder
+                   and isinstance(a, u.StaticMeshActor)]
     old_ids = {(a.static_mesh_component.static_mesh, *coords(a.get_actor_transform()))
-               for a in old_generated.values()}
+               for a in [*old_generated.values(), *old_parking]}
     runtime = Counter((g.get_editor_property("mesh"), *coords(t))
                       for g in groups if g.get_editor_property("walk_collision")
                       and not g.get_editor_property("hidden")
                       for t in g.get_editor_property("transforms"))
     if verify_only:
         assert set(old_generated) == set(expected)
+        berths = {str(row.get_editor_property("berth_id")): row
+                  for row in layout.get_editor_property("aircraft_berths")}
+        assert set(berths) == set(DATA["assignments"])
         for label, (mesh, transform, _) in expected.items():
             actor = old_generated[label]
             assert actor.static_mesh_component.static_mesh == mesh, label
             assert coords(actor.get_actor_transform()) == coords(transform), label
-            assert runtime[(mesh, *coords(transform))] == 1, label
+            if label in aircraft:
+                _, _, key, entry = aircraft[label]
+                row = berths[key]
+                assert row.get_editor_property("mesh") == mesh
+                assert coords(row.get_editor_property("transform")) == coords(transform)
+                assert row.get_editor_property("slot") == entry["slot"]-1
+                assert str(row.get_editor_property("design")) == entry["design"]
+                assert str(row.get_editor_property("squadron")) == entry["squadron"]
+                assert runtime[(mesh, *coords(transform))] == 0, label
+            else:
+                assert runtime[(mesh, *coords(transform))] == 1, label
         assert not any(is_old_zodiac(g.get_editor_property("mesh"), t, zodiac)
                        for g in groups for t in g.get_editor_property("transforms"))
     else:
-        for actor in old_generated.values():
+        for actor in [*old_generated.values(), *old_parking]:
             assert actors.destroy_actor(actor)
-        for actor in scene:
-            if (str(actor.get_folder_path()) == old_folder and isinstance(actor, u.StaticMeshActor)
-                and is_old_zodiac(actor.static_mesh_component.static_mesh, actor.get_actor_transform(), zodiac)):
-                assert actors.destroy_actor(actor)
         kept = []
         for g in groups:
             mesh = g.get_editor_property("mesh")
@@ -250,28 +270,38 @@ def install(verify_only):
             group.set_editor_property("walk_collision", True)
             group.set_editor_property("chase_row", -1)
             kept.append(group)
-            for label, transform in rows:
-                actor = actors.spawn_actor_from_class(u.StaticMeshActor, transform.translation,
-                    u.MathLibrary.quat_rotator(transform.rotation))
-                assert actor, label
-                actor.set_actor_label(label)
-                actor.set_folder_path(u.Name(FOLDER))
-                actor.set_actor_scale3d(transform.scale3d)
-                actor.static_mesh_component.set_static_mesh(mesh)
-                if material:
-                    actor.static_mesh_component.set_material(0, material)
-                actor.static_mesh_component.set_collision_profile_name("BlockAll")
+        berths = []
+        for label, (mesh, transform, key, entry) in aircraft.items():
+            berth = u.OrionAircraftBerth()
+            berth.set_editor_property("berth_id", key)
+            berth.set_editor_property("squadron", entry["squadron"])
+            berth.set_editor_property("design", entry["design"])
+            berth.set_editor_property("slot", entry["slot"]-1)
+            berth.set_editor_property("transform", transform)
+            berth.set_editor_property("mesh", mesh)
+            berths.append(berth)
+        for label, (mesh, transform, material) in expected.items():
+            actor = actors.spawn_actor_from_class(u.StaticMeshActor, transform.translation,
+                u.MathLibrary.quat_rotator(transform.rotation))
+            assert actor, label
+            actor.set_actor_label(label)
+            actor.set_folder_path(u.Name(FOLDER))
+            actor.set_actor_scale3d(transform.scale3d)
+            actor.static_mesh_component.set_static_mesh(mesh)
+            if material:
+                actor.static_mesh_component.set_material(0, material)
+            actor.static_mesh_component.set_collision_profile_name("BlockAll")
+            if label in aircraft:
+                actor.set_editor_property("is_editor_only_actor", True)
         layout.set_editor_property("mesh_groups", kept)
+        layout.set_editor_property("aircraft_berths", berths)
         assert levels.save_current_level()
         assert assets.save_loaded_asset(layout, False)
-    six = [a for a in actors.get_all_level_actors()
-           if str(a.get_folder_path()) == old_folder and isinstance(a, u.StaticMeshActor)]
-    assert len(six) == 6, [a.get_actor_label() for a in six]
     report = {"aircraft": parking_volumes, "upper_z_cm": UPPER_Z,
               "placements": {label: volume(mesh,t) for label,(mesh,t,_) in expected.items()}}
     (ROOT/"Saved/OrionLowerDeckQA/installed_parking.json").write_text(json.dumps(report,indent=2))
-    u.log(f"ORION_PARKING {'VERIFIED' if verify_only else 'INSTALLED'} 6 original aircraft, "
-          f"32 lower fighters, 32 upper fighters, 10 Zodiacs, {len(additions[(fuel,None)])} fuel stands")
+    u.log(f"ORION_PARKING {'VERIFIED' if verify_only else 'INSTALLED'} {len(aircraft)} live hangar assignments, "
+          f"{len(additions[(fuel,None)])} fuel stands")
 
 
 def coords(transform):

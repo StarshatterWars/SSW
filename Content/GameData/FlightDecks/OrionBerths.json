@@ -369,6 +369,36 @@
       "squadron": "Starlifters",
       "design": "Zodiac",
       "slot": 10
+    },
+    "D14-P-R1-01": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 9
+    },
+    "D14-P-R1-02": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 10
+    },
+    "D14-P-R1-03": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 11
+    },
+    "D14-S-R1-01": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 12
+    },
+    "D14-S-R1-02": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 13
+    },
+    "D14-S-R1-03": {
+      "squadron": "Warbirds",
+      "design": "Thunderbolt",
+      "slot": 14
     }
   },
   "banks": [
@@ -979,5 +1009,53 @@
       ]
     }
   ],
-  "tiers": 2
+  "tiers": 2,
+  "ready_reserve_banks": [
+    {
+      "side": "Port",
+      "berths": [
+        [
+          -100,
+          -80,
+          -60,
+          -42
+        ],
+        [
+          -44,
+          -80,
+          -4,
+          -42
+        ],
+        [
+          12,
+          -80,
+          52,
+          -42
+        ]
+      ]
+    },
+    {
+      "side": "Starboard",
+      "berths": [
+        [
+          -100,
+          42,
+          -60,
+          80
+        ],
+        [
+          -44,
+          42,
+          -4,
+          80
+        ],
+        [
+          12,
+          42,
+          52,
+          80
+        ]
+      ]
+    }
+  ]
 }

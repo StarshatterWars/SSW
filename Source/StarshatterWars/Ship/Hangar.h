@@ -110,6 +110,7 @@ public:
 	FlightDeck*		  GetFlightDeck(const HangarSlot* s)     const;
 	int               GetFlightDeckSlot(const HangarSlot* s) const;
 	int               GetState(const HangarSlot* s)          const;
+	bool              IsParked(const HangarSlot* s)          const;
 	double            TimeRemaining(const HangarSlot* s)     const;
 	SimElement*		  GetPackageElement(const HangarSlot* s) const;
 	const int*		  GetLoadout(const HangarSlot* s)        const;

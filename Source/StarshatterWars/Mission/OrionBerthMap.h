@@ -40,7 +40,7 @@ inline TSharedRef<SWidget> MakeOrionBerthMap(TFunction<Ship*()> ResolveCarrier)
     const auto Detail = SNew(STextBlock).AutoWrapText(true).Text_Lambda([Selection, BerthAssignments, ResolveCarrier]
     {
         if (Selection->IsEmpty())
-            return INVTEXT("Select a berth. This chart covers 64 fighter berths and 10 Zodiac berths. Six other fighter stalls are outside the chart.");
+            return INVTEXT("Select a berth to check the assigned aircraft and its live hangar status.");
         const TSharedPtr<FJsonObject>* Assignment = nullptr;
         if (!BerthAssignments || !BerthAssignments->TryGetObjectField(**Selection, Assignment) || !Assignment || !*Assignment)
             return FText::Format(INVTEXT("{0} | No initial assignment"), FText::FromString(*Selection));
@@ -116,16 +116,21 @@ inline TSharedRef<SWidget> MakeOrionBerthMap(TFunction<Ship*()> ResolveCarrier)
             ];
         };
 
-        for (const bool bZodiac : {false, true})
+        for (const TCHAR* BankField : {TEXT("banks"), TEXT("zodiac_banks"), TEXT("ready_reserve_banks")})
         {
-            if (bZodiac && Tier != 1)
+            const bool bFighterBank = FCString::Strcmp(BankField, TEXT("banks")) == 0;
+            const bool bZodiac = FCString::Strcmp(BankField, TEXT("zodiac_banks")) == 0;
+            if (!bFighterBank && Tier != 1)
                 continue;
-            for (const auto& Entry : Plan->GetArrayField(bZodiac ? TEXT("zodiac_banks") : TEXT("banks")))
+            const TArray<TSharedPtr<FJsonValue>>* Banks = nullptr;
+            if (!Plan->TryGetArrayField(BankField, Banks))
+                continue;
+            for (const auto& Entry : *Banks)
             {
                 const auto Bank = Entry->AsObject();
                 const FString Side = Bank->GetStringField(TEXT("side"));
                 const FString Kind = bZodiac ? TEXT("Zodiac") : TEXT("Fighter");
-                if (!bZodiac)
+                if (bFighterBank)
                 {
                     const TArray<TSharedPtr<FJsonValue>>* Aisles = nullptr;
                     if (Tier == 1 || !Bank->TryGetArrayField(TEXT("upper_taxi_aisles"), Aisles))
@@ -135,11 +140,11 @@ inline TSharedRef<SWidget> MakeOrionBerthMap(TFunction<Ship*()> ResolveCarrier)
                 }
                 const TArray<TSharedPtr<FJsonValue>>* UpperBerths = nullptr;
                 const auto& Berths = Tier == 2 && Bank->TryGetArrayField(TEXT("upper_stalls"), UpperBerths)
-                    ? *UpperBerths : Bank->GetArrayField(bZodiac ? TEXT("berths") : TEXT("stalls_per_tier"));
+                    ? *UpperBerths : Bank->GetArrayField(bFighterBank ? TEXT("stalls_per_tier") : TEXT("berths"));
                 for (int32 Index = 0; Index < Berths.Num(); ++Index)
                     Plot(Berths[Index]->AsArray(),
                         FString::Printf(TEXT("D14-%s-%s%d-%02d"), *Side.Left(1),
-                            bZodiac ? TEXT("Z") : TEXT("F"), Tier, Index + 1), Kind);
+                            bFighterBank ? TEXT("F") : bZodiac ? TEXT("Z") : TEXT("R"), Tier, Index + 1), Kind);
             }
         }
         if (Tier == 1)
