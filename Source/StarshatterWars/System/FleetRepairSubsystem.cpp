@@ -4,6 +4,7 @@
 #include "Campaign.h"
 #include "Sim.h"
 #include "SimRegion.h"
+#include "SimSystem.h"
 #include "Mission.h"
 #include "Ship.h"
 #include "Hangar.h"
@@ -148,8 +149,18 @@ void UFleetRepairSubsystem::CompleteWork(int32 CampaignId,const FFleetRepairCont
    if(auto* Region=Simulation->GetRegions()[R])for(int32 V=0;V<Region->GetShips().size();++V)
     if(auto* Vessel=Region->GetShips()[V])
     {
-     if(const auto* Hull=Fleet.Hulls.Find(Vessel->GetHullId());Hull && !Hull->bDestroyed && !Context.Deployed.Contains(Hull->HullId))
-     {auto Condition=Hull->Condition;FOwnedHullCondition::CaptureAmmo(*Vessel,Condition);FOwnedHullCondition::Apply(*Vessel,Condition);}
+     if(auto* Hull=Fleet.Hulls.Find(Vessel->GetHullId());Hull && !Hull->bDestroyed && !Context.Deployed.Contains(Hull->HullId))
+     {
+        auto& Systems = Vessel->GetSystems();
+        for (auto& State : Hull->Condition.SystemConditions)
+            if (State.SystemIndex >= 0 && State.SystemIndex < Systems.size())
+                if (const auto* System = Systems[State.SystemIndex]; System && System->GetType() == SYSTEM_CATEGORY::POWER_SOURCE &&
+                    State.SystemName == FName(UTF8_TO_TCHAR(System->GetName())))
+                    State.FuelPercent = static_cast<float>(System->GetCapacity());
+        auto Condition=Hull->Condition;
+        FOwnedHullCondition::CaptureAmmo(*Vessel,Condition);
+        FOwnedHullCondition::Apply(*Vessel,Condition);
+     }
      if(auto* Inventory=Vessel->GetHangar())Inventory->RefreshCampaignFleet();
     }
   // If this second save fails, paid work remains durable in the economy and
