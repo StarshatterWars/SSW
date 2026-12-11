@@ -1027,6 +1027,9 @@ bool UMenuScreen::IsNavShown() const
 
 void UMenuScreen::ShowFirstTimeDlg()
 {
+    if (OfflineCutsceneExport::IsRequested())
+        return;
+
     if (!MenuDlg)
         ShowMenuDlg();
 

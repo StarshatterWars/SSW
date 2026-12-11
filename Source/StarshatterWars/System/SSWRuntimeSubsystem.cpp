@@ -545,9 +545,7 @@ void USSWRuntimeSubsystem::UpdateWorld()
         if (PreviousRegion != SimInstance->GetActiveRegion() && IsJanekSurface(PreviousRegion))
             PreviousRegion->GetTerrain()->SetLiveSurface(nullptr, FVector::ZeroVector);
         UpdateAsteroidVisuals();
-        UpdateDebrisVisuals();
-        UpdateProjectileVisuals();
-        UpdateExplosionVisuals(Seconds);
+        UpdateCombatVisuals(Seconds, bPaused);
         if(SimRegion* Region=SimInstance->GetActiveRegion())
         {
             Terrain* LocalTerrain = LiveJanek && IsJanekSurface(Region) ? nullptr : Region->GetTerrain();
@@ -1820,7 +1818,30 @@ void USSWRuntimeSubsystem::UpdateAsteroidVisuals()
         if(auto* A=It.Value().Get())A->Destroy();It.RemoveCurrent();}
 }
 
-void USSWRuntimeSubsystem::UpdateProjectileVisuals()
+void USSWRuntimeSubsystem::PresentCutsceneCombatFrame(const Sim& CutsceneSim, double Seconds)
+{
+    if (SimInstance == &CutsceneSim)
+        UpdateCombatVisuals(Seconds, false);
+}
+
+void USSWRuntimeSubsystem::ClearCutsceneCombat(const Sim& CutsceneSim)
+{
+    if (SimInstance != &CutsceneSim) return;
+    ClearProjectileVisuals();
+    ClearExplosionVisuals();
+    for (auto& Entry : DebrisVisuals)
+        if (ADebrisActor* Actor = Entry.Value.Get()) Actor->Destroy();
+    DebrisVisuals.Reset();
+}
+
+void USSWRuntimeSubsystem::UpdateCombatVisuals(double Seconds, bool bPresentationPaused)
+{
+    UpdateDebrisVisuals();
+    UpdateProjectileVisuals(bPresentationPaused);
+    UpdateExplosionVisuals(Seconds, bPresentationPaused);
+}
+
+void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ProjectileVisuals);
     UWorld* World=GetWorld();
@@ -1877,7 +1898,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
                         ProjectileVisuals.Add(Shot,Beam);
                     }
                 }
-                if(Beam){Beam->SetPresentationClock(bPaused,TimeCompression);Beam->SetBeamPoints(Start,Position);
+                if(Beam){Beam->SetPresentationClock(bPresentationPaused,TimeCompression);Beam->SetBeamPoints(Start,Position);
                     Beam->SetMiningContact(Shot->HasMiningContact(),Shot->GetMiningContactMineral(),Shot->GetMiningCrystal());}
                 else DrawDebugLine(World,Start,Position,FColor::Cyan,false,0.0f,0,2.0f*UnitsPerMeter);
             }
@@ -1949,7 +1970,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals()
         {
             ExistingVisual->SetActorLocationAndRotation(Position, MissileRotation);
             if (auto* Missile = Cast<AMissileActor>(ExistingVisual))
-                Missile->SetSimulationExhaust(!Shot->IsReleasingFromRack() && Shot->GetThrust()>UE_SMALL_NUMBER,bPaused,TimeCompression);
+                Missile->SetSimulationExhaust(!Shot->IsReleasingFromRack() && Shot->GetThrust()>UE_SMALL_NUMBER,bPresentationPaused,TimeCompression);
             continue;
         }
         AStaticMeshActor* Visual=nullptr;

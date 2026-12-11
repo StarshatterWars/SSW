@@ -5,6 +5,8 @@
 #include "Components/Button.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "Components/Image.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -35,10 +37,15 @@ TSharedRef<SWidget> UPilotAppearanceDlg::RebuildWidget()
 
         auto* Done = WidgetTree->ConstructWidget<UButton>();
         MissionUIStyle::ApplyActionButtonStyle(Done, TEXT("Green"));
-        auto* Label = WidgetTree->ConstructWidget<UTextBlock>();
-        Label->SetText(INVTEXT("Back to application"));
-        Label->SetFont(MissionUIStyle::GetRowFont(16));
-        Done->SetContent(Label);
+        MissionUIStyle::SetToolTip(Done, INVTEXT("Back to application"));
+        auto* Icon = WidgetTree->ConstructWidget<UImage>();
+        MissionUIStyle::SetActionIcon(Icon, TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Check_256x256.T_Check_256x256"), FLinearColor::White);
+        Icon->SetVisibility(ESlateVisibility::HitTestInvisible);
+        auto* IconSize = WidgetTree->ConstructWidget<USizeBox>();
+        IconSize->SetWidthOverride(28.f);
+        IconSize->SetHeightOverride(28.f);
+        IconSize->SetContent(Icon);
+        Done->SetContent(IconSize);
         Done->OnClicked.AddDynamic(this, &UPilotAppearanceDlg::CloseEditor);
         Header->AddChildToHorizontalBox(Done);
 

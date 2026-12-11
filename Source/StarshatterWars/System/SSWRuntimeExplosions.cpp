@@ -17,7 +17,7 @@ void USSWRuntimeSubsystem::SyncExplosionClock()
 {
  for(auto& P:ExplosionVisuals)if(auto* A=P.Value.Get())A->SetPresentationClock(bPaused,TimeCompression);
 }
-void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds)
+void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresentationPaused)
 {
  auto Events=Explosion::ConsumePresentationEvents();
  SimRegion* Region=SimInstance?SimInstance->GetActiveRegion():nullptr;
@@ -42,7 +42,7 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds)
    ExplosionVisuals.Add(P.Key,Actor);Actor->PlayExplosion(DisplayScale,State.ParticleScale,State.Lifetime);
   }
   if(Live.Contains(P.Key))Actor->SyncSimulationLifetime(State.Lifetime);
-  Actor->SetPresentationClock(bPaused,TimeCompression);
+  Actor->SetPresentationClock(bPresentationPaused,TimeCompression);
   Actor->SetActorLocation(GetVisualLocationForRegion(Region,State.Location));Actor->SetActorHiddenInGame(State.bHidden);
   if(State.bMuzzleFlash){
    const FVector Forward=ConvertLegacyShipLocationToUE(State.Direction).GetSafeNormal();

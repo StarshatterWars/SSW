@@ -137,6 +137,8 @@ public:
     void RefreshTravelPresentation(ASystemSceneBuilder* Builder = nullptr, bool bSnapShipPose = false);
     // Publish a prepared cinematic camera without advancing simulation time.
     void PrepareCutsceneView() { SyncLegacyCameraView(); }
+    void PresentCutsceneCombatFrame(const Sim& CutsceneSim, double Seconds);
+    void ClearCutsceneCombat(const Sim& CutsceneSim);
 private:
     void SyncLegacyCameraView();
     void UpdateMissionWaypoints();
@@ -148,7 +150,8 @@ private:
     bool bWaypointClassResolved = false;
     UPROPERTY(Transient) TSubclassOf<AWaypointActor> WaypointClass;
     TMap<FString, TWeakObjectPtr<AWaypointActor>> MissionWaypoints;
-    void UpdateExplosionVisuals(double Seconds);
+    void UpdateCombatVisuals(double Seconds, bool bPresentationPaused);
+    void UpdateExplosionVisuals(double Seconds, bool bPresentationPaused);
     void SyncExplosionClock();
     SimRegion* ExplosionVisualRegion=nullptr;
     void ClearExplosionVisuals();
@@ -160,7 +163,7 @@ private:
     TWeakObjectPtr<AWaypointActor> AsteroidFieldContact;
     TMap<class Asteroid*,TWeakObjectPtr<AActor>> AsteroidVisuals;
     UPROPERTY(Transient) TMap<int32, TObjectPtr<UStaticMesh>> AsteroidVariantMeshes;
-    void UpdateProjectileVisuals();
+    void UpdateProjectileVisuals(bool bPresentationPaused);
     void ClearProjectileVisuals();
     TMap<SimShot*, TWeakObjectPtr<AActor>> ProjectileVisuals;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> ProjectileFallbackMesh;

@@ -165,19 +165,17 @@ void ACampaignSceneActor::TickRuntimeShips(float DeltaSeconds)
     if (!RuntimeSim || !CutsceneMission || RuntimeSim->GetMission() != CutsceneMission)
         return;
 
-    if (UGameInstance* GI = GetGameInstance())
+    UGameInstance* Game = GetGameInstance();
+    auto* Runtime = Game ? Game->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
+    if (Runtime)
     {
-        if (USSWRuntimeSubsystem* RuntimeSS = GI->GetSubsystem<USSWRuntimeSubsystem>())
-        {
-            const EGameMode Mode = RuntimeSS->GetGameMode();
-            if (Mode != EGameMode::MENU && Mode != EGameMode::CLOD &&
-                Mode != EGameMode::CMPN && Mode != EGameMode::PLAN)
-                return;
-            // A running ticker is not necessarily advancing the simulation.
-            // Menu/campaign loading modes pause the subsystem; the cinematic owns this tick.
-            if (RuntimeSS->IsRuntimeRunning() && !RuntimeSS->IsPaused())
-                return;
-        }
+        const EGameMode Mode = Runtime->GetGameMode();
+        if (Mode != EGameMode::MENU && Mode != EGameMode::CLOD &&
+            Mode != EGameMode::CMPN && Mode != EGameMode::PLAN)
+            return;
+        // Menu/campaign loading modes pause the runtime ticker; the scene owns this step.
+        if (Runtime->IsRuntimeRunning() && !Runtime->IsPaused())
+            return;
     }
 
     const double SimSeconds =
@@ -186,15 +184,12 @@ void ACampaignSceneActor::TickRuntimeShips(float DeltaSeconds)
             0.0,
             (double)MaxRuntimeTickSeconds);
 
-    if (Sim* RTSim = Sim::GetSim())
-    {
-        const FScopedCinematicSimulationStep ActiveFrame(SimSeconds);
-        RTSim->ExecFrame(SimSeconds);
+    const FScopedCinematicSimulationStep ActiveFrame(SimSeconds);
+    RuntimeSim->ExecFrame(SimSeconds);
+    if (Runtime) Runtime->PresentCutsceneCombatFrame(*RuntimeSim, SimSeconds);
 
-        UE_LOG(LogTemp, Verbose,
-            TEXT("[CampaignSceneActor] Fallback Sim Tick Seconds=%.4f"),
-            SimSeconds);
-    }
+    UE_LOG(LogTemp, Verbose,
+        TEXT("[CampaignSceneActor] Fallback Sim Tick Seconds=%.4f"), SimSeconds);
 }
 
 void ACampaignSceneActor::ClearRuntimeShips()
@@ -203,6 +198,9 @@ void ACampaignSceneActor::ClearRuntimeShips()
     if (CutsceneMission && Sim::GetSim() && Sim::GetSim()->GetMission() == CutsceneMission)
     {
         Mission* OwnedMission = CutsceneMission;
+        if (UGameInstance* Game = GetGameInstance())
+            if (auto* Runtime = Game->GetSubsystem<USSWRuntimeSubsystem>())
+                Runtime->ClearCutsceneCombat(*Sim::GetSim());
         if (Starshatter* Stars = Starshatter::GetInstance())
             if (Stars->InCutscene()) Stars->EndCutscene();
         Sim::GetSim()->UnloadMission();
