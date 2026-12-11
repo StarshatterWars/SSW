@@ -1,6 +1,16 @@
 #pragma once
 #include "FighterActor.h"
 #include "ZodiacShipActor.generated.h"
+class UBoxComponent;
+
+UENUM(BlueprintType)
+enum class EZodiacCabinFit : uint8
+{
+    LCA,
+    SWACS,
+    Ambulance
+};
+
 UCLASS(Blueprintable)
 class STARSHATTERWARS_API AZodiacShipActor : public AFighterActor
 {
@@ -8,6 +18,45 @@ class STARSHATTERWARS_API AZodiacShipActor : public AFighterActor
 public:
     AZodiacShipActor();
     void OnConstruction(const FTransform& Transform) override;
+    void Tick(float DeltaTime) override;
+    void BindRuntimeShip(Ship* InShip) override;
+    bool HasRearBoarding() const;
+    bool CanOperateRearRamp() const;
+    bool IsRearRampRequestedOpen() const { return bRampRequestedOpen; }
+    bool IsRearRampOpen() const { return RampProgress >= 1.f && bRampRequestedOpen; }
+    bool IsSwivelFacingFlight() const { return SeatProgress >= 1.f; }
+    bool RequestRearRamp(bool bOpen);
+    void SetSwivelFacingFlight(bool bForward) { bSeatFacingFlight = bForward; }
+    FVector GetRearRampApproach() const;
+    FTransform GetPilotSeatAnchor() const;
+
+    UPROPERTY(EditAnywhere, Category="Zodiac|Preview")
+    bool bPreviewRearRampOpen = false;
+    UPROPERTY(EditAnywhere, Category="Zodiac|Preview")
+    EZodiacCabinFit PreviewCabinFit = EZodiacCabinFit::LCA;
+
 protected:
     virtual void ApplyAuthoredAttachmentDefaults() override;
+    bool ShowsParkedCabin() const override;
+
+private:
+    void UpdateCabinMechanisms();
+    void ApplyCabinFit(EZodiacCabinFit Fit);
+    double ResolveRampPitch() const;
+
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> RearRamp;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> RampExtension;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SwivelSeat;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> CabinMissionFit;
+    UPROPERTY() TObjectPtr<UBoxComponent> RampFloor;
+    UPROPERTY() TObjectPtr<UBoxComponent> ExtensionFloor;
+    UPROPERTY() TArray<TObjectPtr<UBoxComponent>> CabinFloors;
+    UPROPERTY() TObjectPtr<UBoxComponent> RampBarrier;
+    UPROPERTY() TObjectPtr<class UPointLightComponent> BoardingLight;
+
+    float RampProgress = 0.f;
+    float SeatProgress = 1.f;
+    double RampPitch = 125.;
+    bool bRampRequestedOpen = false;
+    bool bSeatFacingFlight = true;
 };

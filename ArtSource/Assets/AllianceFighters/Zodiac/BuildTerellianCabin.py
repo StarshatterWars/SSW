@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 import sys
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -42,6 +43,7 @@ steel = kit.material("TerellianGunmetal", (.095, .142, .188), .36, .76)
 titanium = kit.material("TerellianSatinTitanium", (.26, .33, .39), .32, .8)
 deck = kit.material("TerellianNonSlipDeck", (.045, .059, .071), .72, .25)
 blue = kit.material("TerellianFlightBlue", (.065, .15, .28), .66, .07)
+medical = kit.material("TerellianMedicalRed", (.32, .025, .041), .49, .31)
 amber = kit.material("TerellianSafetyAmber", (.69, .32, .06), .38, .27)
 display = kit.material("TerellianInstrumentBlue", (.035, .21, .28), .32, .12)
 display.node_tree.nodes.get("Principled BSDF").inputs["Emission Color"].default_value = (.04, .38, .56, 1)
@@ -95,6 +97,7 @@ for y in (-.55, .10, .75, 1.4):
     panel("Ceiling dome reinforcement", (.54, .05, .047), (0, y, .391), steel)
     panel("Recessed aisle luminaire", (.146, .033, .014), (0, y, .365), display, .003)
 
+troop_start = len(parts)
 for index in range(6):
     y = -.49 + .375*index
     for side in (-1, 1):
@@ -107,6 +110,9 @@ for index in range(6):
         panel("Passenger back pad", (.162, .031, .142), (x, y+.05, .083), blue, .014,
               rotation=(7, 0, 0))
         panel("Harness buckle", (.031, .024, .025), (x, y-.037, .023), amber, .004)
+
+troop_seats = parts[troop_start:]
+del parts[troop_start:]
 
 # The pack supplies the instrument faces, sticks, and throttle. A narrower
 # integrated glareshield and swivel pedestal are specific to this hull.
@@ -122,23 +128,62 @@ for side, name in ((-1, "Cockpit6_JoystickRight"), (1, "Cockpit6_ThrottleLeft"))
 
 cylinder("Pilot swivel floor flange", .089, .033, (0, -1.46, -.105), titanium)
 cylinder("Pilot swivel bearing", .059, .064, (0, -1.46, -.060), steel)
+seat_start = len(parts)
 panel("Pilot cushion", (.195, .189, .047), (0, -1.46, -.006), blue, .021)
 panel("Pilot back shell", (.194,.045,.219), (0,-1.385,.095), steel,.018,rotation=(10,0,0))
 panel("Pilot lumbar pad", (.158,.029,.166), (0,-1.425,.101), blue,.016,rotation=(10,0,0))
 for side in (-1,1):
     panel("Pilot elbow rest", (.025,.098,.022), (side*.101,-1.47,.067), titanium,.005)
 
+seat = parts[seat_start:]
+del parts[seat_start:]
+
 for side in (-1, 1):
-    panel("Aft transfer frame", (.050,.067,.353), (side*.228,2.405,.087), titanium)
-    panel("Aft marker", (.014,.011,.132), (side*.218,2.367,.084), amber,.003)
-panel("Rear hatch header", (.48,.067,.046), (0,2.405,.28), titanium)
-panel("Rear hatch", (.380,.036,.324), (0,2.444,.103), steel,.021)
-panel("Rear hatch handhold", (.095,.019,.039), (0,2.417,.143), titanium,.007)
+    panel("Aft transfer frame", (.045,.13,.39), (side*.237,2.463,.115), titanium)
+    panel("Aft marker", (.014,.011,.132), (side*.214,2.39,.102), amber,.003)
+panel("Rear hatch header", (.51,.13,.045), (0,2.463,.302), titanium)
+
+cabin = parts[:]
+parts.clear()
+for side in (-1, 1):
+    for y in (-.34, .86):
+        x = side*.296
+        panel("SWACS pedestal", (.135,.221,.17), (x,y,-.026), steel,.012)
+        panel("SWACS console", (.173,.227,.086), (x,y,.071), titanium,.012)
+        panel("SWACS receiver screen", (.133,.028,.091), (x,y-.064,.136), display,.006,
+              rotation=(side*10, 0, 0))
+        panel("SWACS inset keys", (.113,.060,.012), (x,y+.040,.118), display,.004)
+        panel("Operator mount", (.118,.116,.091), (x,y+.288,-.067), steel,.008)
+        panel("Operator cushion", (.186,.166,.040), (x,y+.288,-.001), blue,.015)
+        panel("Operator back", (.178,.032,.153), (x,y+.36,.072), blue,.013)
+    panel("SWACS equipment rack", (.178,.31,.309), (side*.286,1.67,.045), steel,.009)
+    for y in (1.519, 1.549, 1.579):
+        panel("Rack status indicators", (.10,.018,.012), (side*.286,y,.198), display,.002)
+swacs = parts[:]
+parts.clear()
+
+for side in (-1, 1):
+    x = side*.286
+    panel("Stretcher rail", (.181,1.08,.038), (x,.287,-.083), titanium,.005)
+    for y in (-.09,.66):
+        panel("Stretcher deck foot", (.117,.077,.087), (x,y,-.060), steel,.006)
+        panel("Stretcher latch", (.146,.076,.020), (x,y,.017), amber,.006)
+    panel("Stretcher frame", (.185,1.08,.034), (x,.287,.002), steel,.007)
+    panel("Washable stretcher pad", (.160,1.031,.045), (x,.287,.037), medical,.016)
+    panel("Stretcher headrest", (.137,.118,.037), (x,-.124,.064), blue,.016)
+    panel("Wall medical cabinet", (.137,.31,.189), (side*.332,1.56,.068), steel,.009)
+    panel("Cabinet inset", (.020,.269,.128), (side*.256,1.56,.080), medical,.007)
+    panel("Patient monitor", (.106,.111,.018), (side*.328,1.56,.17), display,.006)
+    panel("Medic seat pedestal", (.106,.112,.088), (x,1.12,-.066), titanium,.006)
+    panel("Medic seat cushion", (.176,.158,.036), (x,1.12,-.004), blue,.014)
+    panel("Medic seat back", (.165,.031,.144), (x,1.204,.067), blue,.014)
+ambulance = parts[:]
+parts.clear()
 
 # Verify each oriented mesh vertex has hull above and below its footprint.
 bpy.context.view_layer.update()
 violations = []
-for part in parts:
+for part in cabin + troop_seats + swacs + ambulance + seat:
     for vertex in part.data.vertices:
         p = part.matrix_world @ vertex.co
         bottom = tree.ray_cast(Vector((p.x,p.y,-3)),Vector((0,0,1)))[0]
@@ -146,24 +191,104 @@ for part in parts:
         if bottom is None or top is None or p.z < bottom.z-.008 or p.z > top.z+.008:
             violations.append((part.name, tuple(round(value,3) for value in p)))
             break
-(SOURCE/"fit_report.json").write_text(json.dumps({"part_count":len(parts),"outside_hull":violations},indent=2))
+(SOURCE/"fit_report.json").write_text(json.dumps({"part_count":len(cabin + troop_seats + swacs + ambulance + seat),"outside_hull":violations},indent=2))
 assert not violations, violations
 
+# Separately export the moving chair about its swivel bearing.
+panel("Ramp load platform", (.436,.039,.405), (0,0,.204), steel,.008)
+for side in (-1, 1):
+    panel("Ramp edge", (.025,.063,.407), (side*.214,0,.205), titanium,.005)
+    panel("Ramp safety marker", (.012,.004,.340), (side*.193,-.022,.208), amber,.002)
+ramp = parts[:]
+parts.clear()
+panel("Telescoping tread", (.406,.025,.430), (0,-.008,.201), deck,.005)
+for z in (.042,.121,.2,.279,.358):
+    panel("Nonslip rib", (.375,.007,.014), (0,-.023,z), titanium,.002)
+extension = parts[:]
+
+hinge = Vector((0, 2.47, -.066))
+for obj in ramp + extension:
+    obj.location += hinge
+for obj in extension:
+    obj.location.z -= .025
+
+def cut_hatch(mesh):
+    """Partition the existing hull along the hatch boundaries, retaining its UVs."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    cuts = ((0,-.216,1),(0,.216,-1),(1,2.400,1),(2,.301,-1))
+    for axis, value, _side in cuts:
+        normal = Vector(tuple(float(i==axis) for i in range(3)))
+        bmesh.ops.bisect_plane(bm, geom=[*bm.verts,*bm.edges,*bm.faces],
+                               dist=1e-6, plane_co=normal*value, plane_no=normal)
+    removed = [face for face in bm.faces if all(
+        side*(face.calc_center_median()[axis]-value) > 1e-6 for axis,value,side in cuts)]
+    assert removed, "No aft hull faces in hatch cut"
+    bmesh.ops.delete(bm, geom=removed, context="FACES")
+    bmesh.ops.dissolve_degenerate(bm, edges=list(bm.edges), dist=1e-6)
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    uv = bm.loops.layers.uv.active
+    if uv:
+        for face in bm.faces:
+            loops = list(face.loops)
+            a, b, c = (loop[uv].uv.copy() for loop in loops)
+            if abs((b-a).cross(c-a)) < 1e-9:
+                # Only rebuild collapsed UV triangles created at the opening.
+                extent = max((loop.vert.co - loops[0].vert.co).length for loop in loops)
+                if extent > 1e-7:
+                    loops[1][uv].uv = a + Vector((.0005, 0))
+                    loops[2][uv].uv = a + Vector((0, .0005))
+    bm.to_mesh(mesh.data)
+    bm.free()
+    mesh.data.update()
+    check = BVHTree.FromPolygons([v.co.copy() for v in mesh.data.vertices],
+                                [list(f.vertices) for f in mesh.data.polygons])
+    for x in (-.19,0,.19):
+        for z in (-.05,.07,.20,.28):
+            assert check.ray_cast(Vector((x,2.41,z)),Vector((0,1,0)))[0] is None, (x,z)
+
+cut_hatch(hull)
+for label, objects, hidden in (("LCA transport fit",troop_seats,False),
+                               ("SWACS sensor fit",swacs,True),
+                               ("Ambulance medical fit",ambulance,True)):
+    collection = bpy.data.collections.new(label)
+    bpy.context.scene.collection.children.link(collection)
+    for obj in objects:
+        for parent in tuple(obj.users_collection):
+            parent.objects.unlink(obj)
+        collection.objects.link(obj)
+        obj.hide_set(hidden)
+hull.name = "Zodiac hull with rear aperture"
+bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(DESTINATION/"Zodiac-Terellian-Cabin.blend"))
-bpy.ops.object.select_all(action="DESELECT")
-for part in parts:
-    part.select_set(True)
-bpy.context.view_layer.objects.active = parts[0]
-bpy.ops.object.convert(target="MESH")
-bpy.ops.object.join()
-interior = bpy.context.object
-interior.name = "SM_ZodiacTerellianCabin"
-# Rebuild the joined mesh UVs so beveled faces and converted donor parts have valid tangents.
-bpy.ops.object.mode_set(mode="EDIT")
-bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.uv.smart_project(island_margin=.003)
-bpy.ops.object.mode_set(mode="OBJECT")
-bpy.context.scene.cursor.location = (0, 0, 0)
-bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-bpy.ops.export_scene.fbx(filepath=str(DESTINATION/"SM_ZodiacTerellianCabin.fbx"),
-    use_selection=True, add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE")
+
+def export_group(name, group, origin=(0,0,0), rebuild_uvs=True):
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in group:
+        part.hide_set(False)
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = group[0]
+    bpy.ops.object.convert(target="MESH")
+    if len(group) > 1:
+        bpy.ops.object.join()
+    asset = bpy.context.object
+    asset.name = name
+    if rebuild_uvs:
+        # Beveled faces and converted donor parts need valid tangents.
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(island_margin=.003)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    asset.data.transform(Matrix.Translation(-Vector(origin)) @ asset.matrix_world)
+    asset.matrix_world = Matrix.Identity(4)
+    bpy.ops.export_scene.fbx(filepath=str(DESTINATION/(name+".fbx")),
+        use_selection=True, add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE")
+
+export_group("SM_ZodiacTerellianCabin", cabin)
+export_group("SM_ZodiacLCATroopFit", troop_seats)
+export_group("SM_ZodiacSWACSFit", swacs)
+export_group("SM_ZodiacAmbulanceFit", ambulance)
+export_group("SM_ZodiacSwivelSeat", seat, (0,-1.46,0))
+export_group("SM_ZodiacRearRamp", ramp, hinge)
+export_group("SM_ZodiacRampExtension", extension, hinge + Vector((0,0,-.025)))
+export_group("SM_ZodiacBoardingHull", [hull], rebuild_uvs=False)

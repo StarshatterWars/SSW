@@ -334,8 +334,8 @@ void AFighterActor::Tick(float DeltaTime)
 void AFighterActor::UpdateCockpitPresentation()
 {
     const Ship* Runtime = GetRuntimeShip();
-    const bool Visible = Runtime && !bNetworkChaseView && !Runtime->HasNetworkPilot() && Sim::GetSim() &&
-        Runtime == Sim::GetSim()->GetPlayerShip() && bCockpitViewActive;
+    const bool Visible = !bNetworkChaseView && (ShowsParkedCabin() || (Runtime && !Runtime->HasNetworkPilot() &&
+        Sim::GetSim() && Runtime == Sim::GetSim()->GetPlayerShip() && bCockpitViewActive));
     for (USceneComponent* Mount : {FighterCockpitRoot.Get(), FighterLandingGearRoot.Get(), FighterLaunchRoot.Get()})
     {
         if (Mount->GetAttachParent() != PointRoot)

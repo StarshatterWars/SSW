@@ -89,6 +89,7 @@ protected:
     void UpdateLandingGearPresentation();
     void ConfigureCockpitBlueprint();
     void UpdateCockpitPresentation();
+    virtual bool ShowsParkedCabin() const { return false; }
     int32 LastReportedGearState = INDEX_NONE;
 
 private:

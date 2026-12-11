@@ -1,10 +1,26 @@
 #include "ZodiacShipActor.h"
+#include "Components/BoxComponent.h"
 #include "Components/ChildActorComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Engine/World.h"
+#include "Ship.h"
+#include "ShipDesign.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 namespace
 {
+    const FVector RampHinge(0., -247., -6.6);
+    const FVector SeatPivot(0., 146., 0.);
+    constexpr double RampTravel = 37.;
+    constexpr double RampLength = 77.;
+    constexpr double RampMaxSlope = 43.;
+
+    UStaticMesh* LoadZodiacCabinAsset(const TCHAR* Name)
+    {
+        return LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Models/Zodiac/Interior/%s.%s"), Name, Name),
+            nullptr, LOAD_NoWarn | LOAD_Quiet);
+    }
     constexpr double ZodiacLegacyHullScale = 0.45;
     constexpr double ZodiacCarrierHullScale = ZodiacLegacyHullScale * SSWFighterScale::LegacyToCarrier;
     constexpr float ZodiacCarrierCockpitScale = 0.02f * SSWFighterScale::LegacyToCarrier;
@@ -26,6 +42,57 @@ AZodiacShipActor::AZodiacShipActor()
         FFighterLandingGearDefinition(TEXT("ZGearLeft"), FVector(-128.000000f, -44.000000f, -25.000000f), FVector(-128.000000f, -74.000000f, -60.000000f)),
     });
 
+    auto SetUpMesh = [this](UStaticMeshComponent* Component, USceneComponent* Parent, FVector Location)
+    {
+        Component->SetupAttachment(Parent);
+        Component->SetRelativeLocation(Location);
+        Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Component->SetCanEverAffectNavigation(false);
+        Component->SetMobility(EComponentMobility::Movable);
+    };
+    RearRamp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RearRamp"));
+    SetUpMesh(RearRamp, HullMesh, RampHinge);
+    RampExtension = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RampExtension"));
+    SetUpMesh(RampExtension, RearRamp, FVector(0., .8, -2.5));
+    SwivelSeat = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SwivelSeat"));
+    SetUpMesh(SwivelSeat, Cockpit, SeatPivot);
+    CabinMissionFit = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CabinMissionFit"));
+    SetUpMesh(CabinMissionFit, Cockpit, FVector::ZeroVector);
+
+    auto AddFloor = [this](FName Name, USceneComponent* Parent, FVector Center, FVector Extent)
+    {
+        UBoxComponent* Floor = CreateDefaultSubobject<UBoxComponent>(Name);
+        Floor->SetupAttachment(Parent);
+        Floor->SetRelativeLocation(Center);
+        Floor->InitBoxExtent(Extent);
+        Floor->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+        Floor->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Floor->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        Floor->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+        Floor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Floor->SetGenerateOverlapEvents(false);
+        Floor->SetCanEverAffectNavigation(false);
+        return Floor;
+    };
+    RampFloor = AddFloor(TEXT("RampFloor"), RearRamp, FVector(0., 1., 20.25), FVector(21.5, 1., 20.25));
+    ExtensionFloor = AddFloor(TEXT("ExtensionFloor"), RampExtension, FVector(0., 1.8, 19.5), FVector(20.3, 1., 21.5));
+    RampBarrier = AddFloor(TEXT("RampBarrier"), HullMesh, FVector(0., -245., 11.), FVector(22., 2., 18.));
+    CabinFloors.Add(AddFloor(TEXT("FlightDeckFloor"), HullMesh, FVector(0., 145.5, -13.), FVector(22., 48.5, 1.85)));
+    CabinFloors.Add(AddFloor(TEXT("PassengerDeckFloor"), HullMesh, FVector(0., -51.75, -13.), FVector(39., 148.75, 2.)));
+    auto* Threshold = AddFloor(TEXT("ThresholdFloor"), HullMesh, FVector(0., -200.6, -10.5), FVector(21.5, 12., 1.35));
+    Threshold->SetRelativeRotation(FRotator(0., 0., -11.));
+    CabinFloors.Add(Threshold);
+    CabinFloors.Add(AddFloor(TEXT("VestibuleFloor"), HullMesh, FVector(0., -224., -8.2), FVector(24., 23.5, 1.6)));
+    CabinFloors.Add(AddFloor(TEXT("PortCabinWall"), HullMesh, FVector(-42., -43., 13.), FVector(2., 150., 24.)));
+    CabinFloors.Add(AddFloor(TEXT("StarboardCabinWall"), HullMesh, FVector(42., -43., 13.), FVector(2., 150., 24.)));
+
+    BoardingLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("BoardingLight"));
+    BoardingLight->SetupAttachment(HullMesh);
+    BoardingLight->SetRelativeLocation(FVector(0., -232., 25.));
+    BoardingLight->SetIntensity(0.f);
+    BoardingLight->SetAttenuationRadius(500.f);
+    BoardingLight->SetCastShadows(false);
+    BoardingLight->SetVisibility(false);
 }
 
 void AZodiacShipActor::ApplyAuthoredAttachmentDefaults()
@@ -74,5 +141,183 @@ void AZodiacShipActor::OnConstruction(const FTransform& Transform)
             FighterCockpitRoot->GetComponentTransform()));
         Cockpit->SetRelativeTransform(FTransform::Identity);
         Cockpit->SetStaticMesh(CabinMesh);
+        SwivelSeat->SetStaticMesh(LoadZodiacCabinAsset(TEXT("SM_ZodiacSwivelSeat")));
+        UStaticMesh* BoardingHull = LoadZodiacCabinAsset(TEXT("SM_ZodiacBoardingHull"));
+        if (BoardingHull && HullMesh->GetStaticMesh() &&
+            (HullMesh->GetStaticMesh()->GetFName() == TEXT("SM_Zodiac") || HullMesh->GetStaticMesh() == BoardingHull))
+        {
+            UStaticMesh* RampMesh = LoadZodiacCabinAsset(TEXT("SM_ZodiacRearRamp"));
+            UStaticMesh* ExtensionMesh = LoadZodiacCabinAsset(TEXT("SM_ZodiacRampExtension"));
+            if (RampMesh && ExtensionMesh)
+            {
+                HullMesh->SetStaticMesh(BoardingHull);
+                RearRamp->SetStaticMesh(RampMesh);
+                RampExtension->SetStaticMesh(ExtensionMesh);
+            }
+        }
     }
+    if (!GetRuntimeShip())
+    {
+        ApplyCabinFit(PreviewCabinFit);
+        RampProgress = bPreviewRearRampOpen ? 1.f : 0.f;
+        SeatProgress = bPreviewRearRampOpen ? 0.f : 1.f;
+    }
+    UpdateCabinMechanisms();
+}
+
+void AZodiacShipActor::BindRuntimeShip(Ship* InShip)
+{
+    if (GetRuntimeShip() != InShip)
+    {
+        const ShipDesign* Design = InShip ? InShip->Design() : nullptr;
+        EZodiacCabinFit Fit = PreviewCabinFit;
+        if (Design)
+        {
+            Fit = EZodiacCabinFit::LCA;
+            if (FCStringAnsi::Stricmp(Design->name, "ZodiacSWACS") == 0)
+                Fit = EZodiacCabinFit::SWACS;
+            else if (FCStringAnsi::Stricmp(Design->name, "ZodiacAmbulance") == 0)
+                Fit = EZodiacCabinFit::Ambulance;
+        }
+        ApplyCabinFit(Fit);
+        bRampRequestedOpen = false;
+        bSeatFacingFlight = true;
+        RampProgress = 0.f;
+        SeatProgress = 1.f;
+    }
+    Super::BindRuntimeShip(InShip);
+    UpdateCabinMechanisms();
+}
+
+void AZodiacShipActor::ApplyCabinFit(EZodiacCabinFit Fit)
+{
+    const TCHAR* Mesh = TEXT("SM_ZodiacLCATroopFit");
+    if (Fit == EZodiacCabinFit::SWACS)
+        Mesh = TEXT("SM_ZodiacSWACSFit");
+    else if (Fit == EZodiacCabinFit::Ambulance)
+        Mesh = TEXT("SM_ZodiacAmbulanceFit");
+    CabinMissionFit->SetStaticMesh(LoadZodiacCabinAsset(Mesh));
+}
+
+bool AZodiacShipActor::HasRearBoarding() const
+{
+    return RearRamp->GetStaticMesh() && RampExtension->GetStaticMesh() && SwivelSeat->GetStaticMesh()
+        && !bNetworkChaseView;
+}
+
+bool AZodiacShipActor::CanOperateRearRamp() const
+{
+    const Ship* Runtime = GetRuntimeShip();
+    return HasRearBoarding() && Runtime && Runtime->GetDock() && Runtime->GetFlightPhase() < EOPSMode::LOCKED;
+}
+
+bool AZodiacShipActor::RequestRearRamp(bool bOpen)
+{
+    if (!CanOperateRearRamp())
+        return false;
+    if (bOpen && !bRampRequestedOpen && RampProgress <= 0.f)
+    {
+        RampPitch = ResolveRampPitch();
+        if (RampPitch < 90.)
+            return false;
+        SetSwivelFacingFlight(false);
+    }
+    bRampRequestedOpen = bOpen;
+    return true;
+}
+
+double AZodiacShipActor::ResolveRampPitch() const
+{
+    // Project the ramp onto fixed deck geometry before deploying. Two traces
+    // account for the shorter footprint as the ramp pitches down.
+    const FTransform Frame = HullMesh->GetComponentTransform();
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(ZodiacRampDeck), false, this);
+    double Run = RampLength;
+    double Down = 0.;
+    for (int32 Sample = 0; Sample < 2; ++Sample)
+    {
+        const FVector DeckProbe = RampHinge - FVector(0., Run, 0.);
+        FHitResult Hit;
+        if (!GetWorld()->LineTraceSingleByChannel(Hit, Frame.TransformPosition(DeckProbe + FVector(0., 0., 4.)),
+            Frame.TransformPosition(DeckProbe - FVector(0., 0., RampLength)), ECC_Visibility, Query)
+            || FVector::DotProduct(Hit.ImpactNormal, HullMesh->GetUpVector()) < .8)
+            return 0.;
+        Down = RampHinge.Z - Frame.InverseTransformPosition(Hit.ImpactPoint).Z;
+        if (Down < -2. || Down > RampLength * FMath::Sin(FMath::DegreesToRadians(RampMaxSlope)))
+            return 0.;
+        Run = FMath::Sqrt(FMath::Square(RampLength) - FMath::Square(Down));
+    }
+    return 90. + FMath::RadiansToDegrees(FMath::Asin(FMath::Max(0., Down) / RampLength));
+}
+
+FVector AZodiacShipActor::GetRearRampApproach() const
+{
+    return HullMesh->GetComponentTransform().TransformPosition(RampHinge -
+        FVector(0., 65., FMath::Max(0., -RampLength * FMath::Cos(FMath::DegreesToRadians(RampPitch)))));
+}
+
+FTransform AZodiacShipActor::GetPilotSeatAnchor() const
+{
+    const FTransform Transform = SwivelSeat->GetComponentTransform();
+    const FQuat Facing = Transform.GetRotation() * FQuat(FVector::UpVector, UE_HALF_PI);
+    const FVector Cushion = Transform.TransformPosition(FVector(0., 0., 1.75));
+    return FTransform(Facing, Cushion - Transform.GetRotation().GetUpVector() * 47.);
+}
+
+void AZodiacShipActor::Tick(float DeltaTime)
+{
+    Super::Tick(DeltaTime);
+    if (!HasRearBoarding())
+        return;
+    const bool bParked = CanOperateRearRamp();
+    if (!bParked)
+    {
+        bRampRequestedOpen = false;
+        bSeatFacingFlight = true;
+    }
+    RampProgress = bParked ? FMath::FInterpConstantTo(RampProgress, bRampRequestedOpen ? 1.f : 0.f, DeltaTime, .8f) : 0.f;
+    SeatProgress = FMath::FInterpConstantTo(SeatProgress, bSeatFacingFlight ? 1.f : 0.f, DeltaTime, 1.25f);
+    UpdateCabinMechanisms();
+}
+
+bool AZodiacShipActor::ShowsParkedCabin() const
+{
+    return (CanOperateRearRamp() || (!GetRuntimeShip() && bPreviewRearRampOpen)) && RampProgress > 0.f;
+}
+
+void AZodiacShipActor::UpdateCabinMechanisms()
+{
+    if (!HasRearBoarding())
+        return;
+    const float Fold = FMath::SmoothStep(0.f, .72f, RampProgress);
+    const float Extend = FMath::SmoothStep(.72f, 1.f, RampProgress);
+    const float Swivel = FMath::SmoothStep(0.f, 1.f, SeatProgress);
+    RearRamp->SetRelativeRotation(FQuat(FVector::XAxisVector, FMath::DegreesToRadians(RampPitch * Fold)));
+    RampExtension->SetRelativeLocation(FVector(0., .8, -2.5 + RampTravel * Extend));
+    RampExtension->SetVisibility(Extend > 0.f);
+    SwivelSeat->SetRelativeRotation(FRotator(0., 180. * (1.f - Swivel), 0.));
+
+    const bool bParked = CanOperateRearRamp();
+    const bool bPreview = !GetRuntimeShip() && bPreviewRearRampOpen;
+    const bool bWalkable = (bParked || bPreview) && RampProgress >= 1.f;
+    const auto EnableCollision = [](UBoxComponent* Box, bool bEnable)
+    {
+        const auto Mode = bEnable ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision;
+        if (Box->GetCollisionEnabled() != Mode)
+            Box->SetCollisionEnabled(Mode);
+    };
+    EnableCollision(RampFloor, bWalkable);
+    EnableCollision(ExtensionFloor, bWalkable);
+    EnableCollision(RampBarrier, bParked && !bWalkable);
+    for (UBoxComponent* Floor : CabinFloors)
+        EnableCollision(Floor, bParked || bPreview);
+    const bool bCabinLit = ShowsParkedCabin() || IsCockpitViewActive();
+    BoardingLight->SetVisibility(bCabinLit);
+    if (bCabinLit)
+    {
+        BoardingLight->SetIntensity(FMath::Lerp(380.f, 180.f, Swivel));
+        BoardingLight->SetLightColor(FMath::Lerp(FLinearColor(1.f, .71f, .39f),
+            FLinearColor(.64f, .83f, 1.f), Swivel), false);
+    }
+    UpdateCockpitPresentation();
 }
