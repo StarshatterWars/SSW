@@ -1013,7 +1013,7 @@
 			"eventPoint":
 			{
 				"x": 0.11999999731779099,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":
@@ -1459,7 +1459,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 0.27000000000000002,
+			"eventTime": 0.27,
 			"eventPoint":
 			{
 				"x": 0,
@@ -1534,7 +1534,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 4.2999999999999998,
+			"eventTime": 4.3,
 			"eventPoint":
 			{
 				"x": 0,
@@ -1987,9 +1987,9 @@
 			"eventTime": 20,
 			"eventPoint":
 			{
-				"x": 2.5,
-				"y": 0.2800000011920929,
-				"z": 9000
+				"x": 2.25,
+				"y": 0.2199999988079071,
+				"z": 1800
 			},
 			"eventRect":
 			{
@@ -2062,8 +2062,8 @@
 			"eventTime": 20,
 			"eventPoint":
 			{
-				"x": 0.035000000149011612,
-				"y": 0.0030000000260770321,
+				"x": 0.03500000014901161,
+				"y": 0.003000000026077032,
 				"z": 0
 			},
 			"eventRect":
@@ -2359,7 +2359,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 19.640000000000001,
+			"eventTime": 19.64,
 			"eventPoint":
 			{
 				"x": 0,
@@ -2509,7 +2509,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 26.629999999999999,
+			"eventTime": 26.63,
 			"eventPoint":
 			{
 				"x": 0,
@@ -2548,6 +2548,156 @@
 				0
 			],
 			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Lovo",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 25.7,
+			"eventPoint":
+			{
+				"x": 2.059999942779541,
+				"y": 0.1599999964237213,
+				"z": 1100
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 25.7,
+			"eventPoint":
+			{
+				"x": 0.04500000178813934,
+				"y": 0.0020000000949949026,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
@@ -2663,7 +2813,7 @@
 			"eventPoint":
 			{
 				"x": -0.15000000596046448,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":
@@ -2884,7 +3034,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 33.829999999999998,
+			"eventTime": 33.83,
 			"eventPoint":
 			{
 				"x": 0,
@@ -2959,7 +3109,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
+			"eventTime": 37.85,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3034,11 +3184,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
+			"eventTime": 37.85,
 			"eventPoint":
 			{
 				"x": 0.11999999731779099,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":
@@ -3109,7 +3259,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
+			"eventTime": 37.85,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3184,7 +3334,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 37.850000000000001,
+			"eventTime": 37.85,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3259,7 +3409,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 41.600000000000001,
+			"eventTime": 41.6,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3334,7 +3484,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 46.549999999999997,
+			"eventTime": 46.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3409,7 +3559,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 49.490000000000002,
+			"eventTime": 49.49,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3484,7 +3634,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
+			"eventTime": 52.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3559,11 +3709,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
+			"eventTime": 52.55,
 			"eventPoint":
 			{
 				"x": -0.12999999523162842,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":
@@ -3634,7 +3784,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
+			"eventTime": 52.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3709,7 +3859,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
+			"eventTime": 52.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -3784,7 +3934,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 52.549999999999997,
+			"eventTime": 52.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -4013,7 +4163,7 @@
 			"eventPoint":
 			{
 				"x": -0.12999999523162842,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":
@@ -4309,7 +4459,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 63.850000000000001,
+			"eventTime": 63.85,
 			"eventPoint":
 			{
 				"x": 0,
@@ -4463,7 +4613,7 @@
 			"eventPoint":
 			{
 				"x": 0.14000000059604645,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":
@@ -4684,7 +4834,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
+			"eventTime": 72.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -4759,11 +4909,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
+			"eventTime": 72.55,
 			"eventPoint":
 			{
 				"x": -0.12999999523162842,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":
@@ -4834,7 +4984,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
+			"eventTime": 72.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -4909,7 +5059,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
+			"eventTime": 72.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -4984,7 +5134,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 72.549999999999997,
+			"eventTime": 72.55,
 			"eventPoint":
 			{
 				"x": 0,
@@ -5134,7 +5284,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 81.530000000000001,
+			"eventTime": 81.53,
 			"eventPoint":
 			{
 				"x": 0,
@@ -5513,7 +5663,7 @@
 			"eventPoint":
 			{
 				"x": 0.14000000059604645,
-				"y": 0.0099999997764825821,
+				"y": 0.009999999776482582,
 				"z": 0.019999999552965164
 			},
 			"eventRect":

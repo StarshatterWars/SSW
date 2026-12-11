@@ -21,6 +21,7 @@
     and may not yet drive gameplay systems.
 */
 
+#include "Misc/PackageName.h"
 #include "ShipActor.h"
 #include "NativeShipGeometry.h"
 #include "CollisionQueryParams.h"
@@ -39,6 +40,8 @@
 #include "FighterExhaustTuning.h"
 #include "EnginePlumeTuning.h"
 #include "ShipDesignRegistry.h"
+#include "CombatGroup.h"
+#include "SimElement.h"
 #include "WaypointArrival.h"
 #include "Components/SceneComponent.h"
 #include "Components/ChildActorComponent.h"
@@ -534,10 +537,104 @@ void AShipActor::EnsureHullAttachmentHierarchy()
     Bind(TurretMountRoot, PointRoot);
 }
 
+namespace
+{
+    UStaticMeshComponent* MountFleetExteriorMesh(AShipActor& Ship, UStaticMeshComponent& Hull,
+        FName Tag, const FString& Package)
+    {
+        auto* Component = Ship.FindComponentByTag<UStaticMeshComponent>(Tag);
+        const FString AssetName = FPackageName::GetShortName(Package);
+        UStaticMesh* Mesh = FPackageName::DoesPackageExist(Package)
+            ? LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + AssetName)) : nullptr;
+        if (!Mesh)
+        {
+            if (Component) Component->SetStaticMesh(nullptr);
+            return nullptr;
+        }
+        if (!Component)
+        {
+            Component = NewObject<UStaticMeshComponent>(&Ship, NAME_None, RF_Transient);
+            Component->ComponentTags.Add(Tag);
+            Component->SetMobility(EComponentMobility::Movable);
+            Component->SetupAttachment(&Hull);
+            Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Component->SetGenerateOverlapEvents(false);
+            Component->SetCanEverAffectNavigation(false);
+            Component->SetCastShadow(false);
+            Ship.AddInstanceComponent(Component);
+            Component->RegisterComponent();
+        }
+        if (Component->GetStaticMesh() != Mesh)
+            Component->SetStaticMesh(Mesh);
+        return Component;
+    }
+
+    void ApplyFleetFactionInsignia(AShipActor& Ship, UStaticMeshComponent& Emblem)
+    {
+        const ShipDesign* Design = Ship.GetRuntimeShip() ? Ship.GetRuntimeShip()->Design() : nullptr;
+        const FShipDesign* Row = Design ? ShipDesignRegistry::Find(Design->name) : nullptr;
+        const TCHAR* Faction = nullptr;
+        if (const auto* Runtime = Ship.GetRuntimeShip(); Runtime && Runtime->GetElement())
+            if (const auto* Group = Runtime->GetElement()->GetCombatGroup())
+                switch (Group->GetEmpire())
+                {
+                case EEMPIRE_NAME::Terellian: Faction = TEXT("Terellian"); break;
+                case EEMPIRE_NAME::Marakan: Faction = TEXT("Marakan"); break;
+                case EEMPIRE_NAME::Dantari: Faction = TEXT("Dantari"); break;
+                default: Emblem.SetVisibility(false); return;
+                }
+        if (!Faction && Row)
+            switch (Row->ShipEmpire)
+            {
+            case EShipEmpire::Terellian: Faction = TEXT("Terellian"); break;
+            case EShipEmpire::Marakan: Faction = TEXT("Marakan"); break;
+            case EShipEmpire::Dantari: Faction = TEXT("Dantari"); break;
+            default: break;
+            }
+        Emblem.SetVisibility(true);
+        if (!Faction)
+        {
+            Emblem.SetMaterial(0, nullptr);
+            return;
+        }
+        const FString Name = FString::Printf(TEXT("M_Fleet%sInsignia"), Faction);
+        if (auto* Material = LoadObject<UMaterialInterface>(nullptr,
+            *FString::Printf(TEXT("/Game/Models/FleetFinish/Insignia/%s.%s"), *Name, *Name),
+            nullptr, LOAD_NoWarn | LOAD_Quiet))
+            Emblem.SetMaterial(0, Material);
+    }
+
+    void RefreshFleetExterior(AShipActor& Ship)
+    {
+        static const FName GlazingTag(TEXT("FleetExteriorGlazing"));
+        static const FName EmblemTag(TEXT("FleetFactionInsignia"));
+        auto* Hull = Ship.HullMesh;
+        const UStaticMesh* HullAsset = Hull ? Hull->GetStaticMesh().Get() : nullptr;
+        if (!HullAsset || Ship.GetNetMode() == NM_DedicatedServer)
+            return;
+        const FString HullPackage = HullAsset->GetOutermost()->GetName();
+        constexpr const TCHAR* ModelsPrefix = TEXT("/Game/Models/");
+        FString Family;
+        if (!HullPackage.StartsWith(ModelsPrefix) ||
+            !HullPackage.Mid(FCString::Strlen(ModelsPrefix)).Split(TEXT("/"), &Family, nullptr))
+            return;
+        if (Family == TEXT("IM3500")) Family = TEXT("CargoA");
+        else if (Family == TEXT("IM4300")) Family = TEXT("CargoB");
+        else if (Family == TEXT("IM2800")) Family = TEXT("CargoC");
+
+        MountFleetExteriorMesh(Ship, *Hull, GlazingTag,
+            FString::Printf(TEXT("/Game/Models/FleetFinish/Windows/SM_%s_ExteriorWindows"), *Family));
+        if (auto* Emblem = MountFleetExteriorMesh(Ship, *Hull, EmblemTag,
+            FString::Printf(TEXT("/Game/Models/FleetFinish/Insignia/SM_%s_FactionInsignia"), *Family)))
+            ApplyFleetFactionInsignia(Ship, *Emblem);
+    }
+}
+
 void AShipActor::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
     EnsureHullAttachmentHierarchy();
+    RefreshFleetExterior(*this);
 
     // Imported hull nose is -Y; +90 yaw aligns it with the actor's +X flight axis.
     // Assign, never accumulate: existing Blueprint +90 values remain +90.
@@ -581,6 +678,7 @@ void AShipActor::OnConstruction(const FTransform& Transform)
 void AShipActor::BeginPlay()
 {
     EnsureHullAttachmentHierarchy();
+    RefreshFleetExterior(*this);
     // Apply after Blueprint construction scripts as well as native construction.
     if (VisualRoot) VisualRoot->SetRelativeRotation(FRotator(0.0f, 90.0f, 0.0f));
     // Port positions and jet rotations already use actor flight axes.
@@ -1882,6 +1980,8 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
     }
     NativeGeometry.Reset();
     if(InShip) InShip->BindNativePresentation(this);
+    if (auto* Emblem = FindComponentByTag<UStaticMeshComponent>(TEXT("FleetFactionInsignia")))
+        ApplyFleetFactionInsignia(*this, *Emblem);
 
     // Once per bind, not per frame. Flight-axis dimensions are independent of
     // world heading and include the actual BP actor/component scale hierarchy.

@@ -1836,8 +1836,8 @@
 			"eventPoint":
 			{
 				"x": 2.75,
-				"y": 0.31999999284744263,
-				"z": 7200
+				"y": 0.2800000011920929,
+				"z": 4300
 			},
 			"eventRect":
 			{
@@ -1910,8 +1910,8 @@
 			"eventTime": 0.01,
 			"eventPoint":
 			{
-				"x": 0.054999999701976776,
-				"y": 0.0030000000260770321,
+				"x": 0.04500000178813934,
+				"y": 0.0020000000949949026,
 				"z": 0
 			},
 			"eventRect":
@@ -1953,7 +1953,7 @@
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "Valiant",
+			"eventTarget": "Talon 1",
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
@@ -1982,12 +1982,12 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 6,
+			"eventTime": 5.2,
 			"eventPoint":
 			{
-				"x": 0.40000000596046448,
-				"y": 0.15999999642372131,
-				"z": 2100
+				"x": 3.140000104904175,
+				"y": 0.17000000178813934,
+				"z": 180
 			},
 			"eventRect":
 			{
@@ -2057,11 +2057,236 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 6,
+			"eventTime": 5.2,
 			"eventPoint":
 			{
-				"x": 0.10000000149011612,
-				"y": 0.004999999888241291,
+				"x": 0.07999999821186066,
+				"y": 0.00800000037997961,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Talon 1",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 7.7,
+			"eventPoint":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				1000000,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Valiant",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 11,
+			"eventPoint":
+			{
+				"x": 0.4000000059604645,
+				"y": 0.14000000059604645,
+				"z": 1450
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 11,
+			"eventPoint":
+			{
+				"x": 0.08699999749660492,
+				"y": 0.0020000000949949026,
 				"z": 0
 			},
 			"eventRect":
@@ -2132,161 +2357,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 11,
-			"eventPoint":
-			{
-				"x": 0.40000000596046448,
-				"y": 0.18000000715255737,
-				"z": 2600
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 11,
-			"eventPoint":
-			{
-				"x": -0.064999997615814209,
-				"y": 0.0030000000260770321,
-				"z": 0
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				5,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "Valiant",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
 			"eventTime": 17,
 			"eventPoint":
 			{
-				"x": 2.2000000476837158,
-				"y": -0.11999999731779099,
+				"x": 2.359999895095825,
+				"y": 0.20999999344348907,
 				"z": 2100
 			},
 			"eventRect":
@@ -2360,8 +2435,8 @@
 			"eventTime": 17,
 			"eventPoint":
 			{
-				"x": 0.070000000298023224,
-				"y": 0.0040000001899898052,
+				"x": -0.05999999865889549,
+				"y": 0.003000000026077032,
 				"z": 0
 			},
 			"eventRect":
@@ -2432,12 +2507,12 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 23,
+			"eventTime": 22,
 			"eventPoint":
 			{
 				"x": 5.5,
-				"y": 0.2800000011920929,
-				"z": 2400
+				"y": 0.20999999344348907,
+				"z": 1600
 			},
 			"eventRect":
 			{
@@ -2507,11 +2582,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 23,
+			"eventTime": 22,
 			"eventPoint":
 			{
-				"x": -0.075000002980232239,
-				"y": -0.0030000000260770321,
+				"x": -0.04600000008940697,
+				"y": -0.0020000000949949026,
 				"z": 0
 			},
 			"eventRect":
@@ -2523,6 +2598,156 @@
 			},
 			"eventParam": [
 				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Black Spear",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 24.1,
+			"eventPoint":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				1400,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Black Spear",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 27.4,
+			"eventPoint":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				1000000,
 				0,
 				0,
 				0,
@@ -2582,11 +2807,311 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 29,
+			"eventTime": 36,
 			"eventPoint":
 			{
-				"x": 3.2000000476837158,
-				"y": 0.20000000298023224,
+				"x": 3.259999990463257,
+				"y": 0.1599999964237213,
+				"z": 1875
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 36,
+			"eventPoint":
+			{
+				"x": 0.04500000178813934,
+				"y": 0.003000000026077032,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Iron Reign",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 38.8,
+			"eventPoint":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				1600,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Iron Reign",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 42,
+			"eventPoint":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				1000000,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Resolute",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator":
+			{
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset":
+			{
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 51,
+			"eventPoint":
+			{
+				"x": 2.75,
+				"y": 0.2800000011920929,
 				"z": 3600
 			},
 			"eventRect":
@@ -2657,461 +3182,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 29,
+			"eventTime": 51,
 			"eventPoint":
 			{
-				"x": 0.054999999701976776,
-				"y": 0.0040000001899898052,
-				"z": 0
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				5,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "Iron Reign",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 36,
-			"eventPoint":
-			{
-				"x": 0.20000000298023224,
-				"y": -0.18000000715255737,
-				"z": 3400
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 36,
-			"eventPoint":
-			{
-				"x": -0.059999998658895493,
-				"y": 0.0030000000260770321,
-				"z": 0
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				5,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "Valiant",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 43,
-			"eventPoint":
-			{
-				"x": 2.7000000476837158,
-				"y": 0.44999998807907104,
-				"z": 7500
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 43,
-			"eventPoint":
-			{
-				"x": 0.035000000149011612,
-				"y": -0.0030000000260770321,
-				"z": 0
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				5,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "Black Spear",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 49,
-			"eventPoint":
-			{
-				"x": 2.9000000953674316,
-				"y": 0.2800000011920929,
-				"z": 6500
-			},
-			"eventRect":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator":
-			{
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset":
-			{
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 49,
-			"eventPoint":
-			{
-				"x": 0.02500000037252903,
-				"y": 0.0020000000949949026,
+				"x": 0.03500000014901161,
+				"y": 0.003000000026077032,
 				"z": 0
 			},
 			"eventRect":

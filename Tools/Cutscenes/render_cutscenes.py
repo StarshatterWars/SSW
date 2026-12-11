@@ -65,6 +65,11 @@ def main():
     parser.add_argument("--finish-capture", type=Path, help="Re-encode an existing completed capture without running Unreal")
     parser.add_argument("--source", type=Path, help="Standalone scene outside campaign progression")
     parser.add_argument("--movie-output", type=Path)
+    parser.add_argument("--output-dir", type=Path, help="Write the selected campaign folders below a review directory")
+    parser.add_argument("--selection", type=Path, help="JSON rows containing campaign number and scene name or DEF stem")
+    parser.add_argument("--input-revision", type=Path, help="Hash additional art inputs for --skip-existing")
+    parser.add_argument("--user-dir", type=Path, help="Dedicated Unreal profile directory for sequential captures")
+    parser.add_argument("--ue-arg", action="append", default=[], help="Extra Unreal switch; pass as --ue-arg=-Switch")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--skip-existing", action="store_true", help="Resume only exports from this renderer build and unchanged scene definition")
     parser.add_argument("--continue-on-error", action="store_true", help="Finish other scenes and report all failures")
@@ -82,6 +87,16 @@ def main():
             print(f"{number:02d}: {scene}")
         return
     chosen = available if args.all else [s for s in available if s[0] == args.campaign and s[1].casefold() == args.scene.casefold()]
+    if args.selection:
+        if args.all or args.source or args.movie_output:
+            raise SystemExit("--selection requires campaign output directories and no --all or --source")
+        index = {(n, key.casefold()):(n,scene,source) for n,scene,source in available
+                 for key in (scene,source.stem)}
+        try:
+            chosen = list(dict.fromkeys(index[int(row[0]), row[1].casefold()]
+                                        for row in json.loads(args.selection.read_text(encoding="utf-8-sig"))))
+        except KeyError as error:
+            raise SystemExit(f"Unknown scene in selection: {error}") from error
     if args.source:
         if args.all: raise SystemExit("--source cannot be combined with --all")
         chosen = [(args.campaign, args.scene, args.source.resolve())]
@@ -91,11 +106,14 @@ def main():
     args.selected_encoder, args.encoder_options = select_video_encoder(ffmpeg, args.video_encoder)
     print("Video encoder: " + args.selected_encoder, flush=True)
     module = ROOT / "Binaries/Win64/UnrealEditor-StarshatterWars.dll"
-    build_hash = hashlib.sha256(module.read_bytes() + (ROOT / "Content/GameData/Ships/ships.json").read_bytes() + Path(__file__).read_bytes()).hexdigest()
+    revision = args.input_revision.read_bytes() if args.input_revision else b""
+    build_hash = hashlib.sha256(module.read_bytes() + (ROOT / "Content/GameData/Ships/ships.json").read_bytes()
+                                + Path(__file__).read_bytes() + revision).hexdigest()
+    output_dir = args.output_dir.resolve() if args.output_dir else ROOT / "Content/Movies"
     results = []
-    summary = ROOT / "Saved/CutsceneRenders/export-summary.json"
+    summary = output_dir / "export-summary.json" if args.output_dir else ROOT / "Saved/CutsceneRenders/export-summary.json"
     for number, scene, source in chosen:
-        destination = args.movie_output or ROOT / "Content/Movies" / f"Campaign{number:02d}" / (re.sub(r'[^\w. -]', '_', scene) + ".mp4")
+        destination = args.movie_output or output_dir / f"Campaign{number:02d}" / (re.sub(r'[^\w. -]', '_', scene) + ".mp4")
         stamp = destination.with_suffix(".render.json")
         if args.skip_existing and destination.is_file() and stamp.is_file():
             record = json.loads(stamp.read_text(encoding="utf-8-sig"))
@@ -104,7 +122,7 @@ def main():
                 results.append({"campaign":number,"scene":scene,"status":"verified-existing"})
                 continue
         try:
-            render_scene(args, ffmpeg, number, scene, source, build_hash)
+            render_scene(args, ffmpeg, number, scene, source, build_hash, destination)
             results.append({"campaign":number,"scene":scene,"status":"exported"})
         except (Exception, SystemExit) as error:
             results.append({"campaign":number,"scene":scene,"status":"failed","error":str(error)})
@@ -118,15 +136,17 @@ def main():
     summary.parent.mkdir(parents=True,exist_ok=True)
     summary.write_text(json.dumps(results,indent=2),encoding="utf-8")
     if any(item["status"]=="failed" for item in results):
-        raise SystemExit("Some scenes failed; see Saved/CutsceneRenders/export-summary.json")
+        raise SystemExit(f"Some scenes failed; see {summary}")
 
 
-def render_scene(args, ffmpeg, number, scene, source, build_hash):
+def render_scene(args, ffmpeg, number, scene, source, build_hash, destination):
     source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     safe = re.sub(r'[^\w. -]', '_', scene)
     run = args.finish_capture.resolve() if args.finish_capture else ROOT / "Saved/CutsceneRenders" / f"Campaign{number:02d}" / safe / time.strftime("%Y%m%d_%H%M%S")
     if not args.finish_capture: run.mkdir(parents=True, exist_ok=False)
-    command = [args.editor, str(ROOT / "StarshatterWars.uproject"), "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-ForceRes", "-nosplash", "-DisableAllScreenMessages", "-SSWLogging", f"-SSWRenderScene={scene}", f"-SSWRenderCampaign={number}", f"-SSWRenderOutput={run.as_posix()}", f"-SSWRenderFPS={args.fps}", f"-UserDir={(run / 'Profile').as_posix()}/", "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL", "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False", f"-abslog={(run / 'render.log').as_posix()}"]
+    profile = args.user_dir.resolve() if args.user_dir else run / "Profile"
+    command = [args.editor, str(ROOT / "StarshatterWars.uproject"), "-game", "-windowed", "-ResX=1920", "-ResY=1080", "-ForceRes", "-nosplash", "-DisableAllScreenMessages", "-SSWLogging", f"-SSWRenderScene={scene}", f"-SSWRenderCampaign={number}", f"-SSWRenderOutput={run.as_posix()}", f"-SSWRenderFPS={args.fps}", f"-UserDir={profile.as_posix()}/", "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL", "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False", f"-abslog={(run / 'render.log').as_posix()}"]
+    command.extend(args.ue_arg)
     if args.source:
         command.append(f"-SSWRenderSource={source.as_posix()}")
     if not args.visible:
@@ -160,7 +180,6 @@ def render_scene(args, ffmpeg, number, scene, source, build_hash):
     lines.append(f"file '{frames[-1].as_posix()}'")
     playlist = run / "frames.ffconcat"
     playlist.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    destination = args.movie_output or ROOT / "Content/Movies" / f"Campaign{number:02d}" / (safe + ".mp4")
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = run / "encoded.mp4"
     logo = ROOT / "Content/UI/Campaigns/01/StarshatterWars.png"
