@@ -1,5 +1,6 @@
 """Build the visible Zodiac pressure shell and glazing from the hard-roof master."""
 import json
+from math import ceil
 import sys
 from pathlib import Path
 
@@ -123,6 +124,20 @@ liner_vertices = []
 liner_faces = []
 liner_indices = {}
 window_candidates = {}
+
+
+def smoothstep(t):
+    t = max(0., min(1., t))
+    return t * t * (3 - 2 * t)
+
+
+def fair_cockpit_side(x, y, z):
+    # Bridge the backs of the exterior cheek recesses with the cabin skin.
+    length_blend = smoothstep((y + 2.22) / .24) * smoothstep((-1.17 - y) / .34)
+    height_blend = smoothstep((.35 - z) / .095)
+    return min(abs(x), abs(x) + (.308 - abs(x)) * length_blend * height_blend)
+
+
 for face in mesh.faces:
     center = face.calc_center_median()
     for index, (near, far, front, rear, bottom, top, _) in enumerate(window_bands):
@@ -166,7 +181,8 @@ for face in mesh.faces:
                 if vertex not in liner_indices:
                     x, y, z = vertex.co
                     liner_indices[vertex] = len(liner_vertices)
-                    liner_vertices.append((x * .978, y, z - .010))
+                    wall_x = fair_cockpit_side(x * .978, y, z - .010)
+                    liner_vertices.append((wall_x if x >= 0. else -wall_x, y, z - .010))
                 inverted.append(liner_indices[vertex])
             liner_faces.append(inverted)
 
@@ -182,21 +198,35 @@ wall_stations = [
     (-.10, .392, .263), (.70, .392, .263), (1.40, .392, .263),
     (1.83, .392, .263), (2.17, .255, .240), (2.27, .255, .225),
 ]
+wall_sections = [wall_stations[0]]
+for left, right in zip(wall_stations, wall_stations[1:]):
+    start, start_sill, start_height = left
+    end, end_sill, end_height = right
+    sections = ceil((end - start) / .06)
+    for step in range(1, sections + 1):
+        t = step / sections
+        blend = smoothstep(t)
+        wall_sections.append((start + (end - start) * t,
+                              start_sill + (end_sill - start_sill) * blend,
+                              start_height + (end_height - start_height) * blend))
 for side in (-1, 1):
     index = len(liner_vertices)
-    for y, sill, height in wall_stations:
+    for y, sill, height in wall_sections:
+        height += .020 * smoothstep((y + 2.19) / .27) * smoothstep((-1.12 - y) / .36)
         hit = host_tree.ray_cast(Vector((0, y, height)), Vector((side, 0, 0)))[0]
         assert hit is not None, (side, y, height)
-        liner_vertices.extend(((side*(sill-.010), y, -.144), (hit.x*.982, y, height)))
-    for i in range(len(wall_stations)-1):
+        wall_x = fair_cockpit_side(hit.x * .982, y, height)
+        liner_vertices.extend(((side*(sill-.010), y, -.144), (side*wall_x, y, height)))
+    for i in range(len(wall_sections)-1):
         face = tuple(index + i*2 + j for j in (0, 2, 3, 1))
         liner_faces.append(face if side < 0 else tuple(reversed(face)))
 
 # Join the wall roots under the walking deck so the room has a closed lower skin.
+first_floor_face = len(liner_faces)
 index = len(liner_vertices)
-for y, sill, _ in wall_stations:
+for y, sill, _ in wall_sections:
     liner_vertices.extend(((-sill, y, -.144), (sill, y, -.144)))
-for i in range(len(wall_stations)-1):
+for i in range(len(wall_sections)-1):
     liner_faces.append(tuple(index + i*2 + j for j in (0, 1, 3, 2)))
 
 liner_tree = BVHTree.FromPolygons([Vector(point) for point in liner_vertices], liner_faces)
@@ -258,6 +288,8 @@ shell.data.normals_split_custom_set(custom_normals)
 liner_mesh = bpy.data.meshes.new("Zodiac inward-facing pressure shell")
 liner_mesh.from_pydata(liner_vertices, [], liner_faces)
 assert not liner_mesh.validate()
+for polygon in liner_mesh.polygons[:first_floor_face]:
+    polygon.use_smooth = True
 liner_mesh.update()
 liner = bpy.data.objects.new("SM_ZodiacPressureLiner", liner_mesh)
 bpy.context.scene.collection.objects.link(liner)

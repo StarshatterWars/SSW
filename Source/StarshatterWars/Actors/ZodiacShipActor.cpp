@@ -5,11 +5,13 @@
 #include "Components/ChildActorComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/World.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "NpcPilotCharacter.h"
+#include "OrionPilotWardrobeComponent.h"
 #include "OrionSortieBoard.h"
 #include "Misc/App.h"
 #include "Widgets/Images/SImage.h"
@@ -17,6 +19,7 @@
 #include "ShipDesign.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 namespace
@@ -39,6 +42,47 @@ namespace
     constexpr double ZodiacLegacyHullScale = 0.45;
     constexpr double ZodiacCarrierHullScale = ZodiacLegacyHullScale * SSWFighterScale::LegacyToCarrier;
     constexpr float ZodiacCarrierCockpitScale = 0.02f * SSWFighterScale::LegacyToCarrier;
+
+    bool FitZodiacFlightArmor(ANpcPilotCharacter& Pilot)
+    {
+        const TInlineComponentArray<USkeletalMeshComponent*> Parts(&Pilot);
+        const auto* Body = Parts.FindByPredicate([](const USkeletalMeshComponent* Part)
+        {
+            return Part->GetFName() == TEXT("Body") && Part->GetSkeletalMeshAsset();
+        });
+        if (!Body)
+            return false;
+
+        const auto* Original = Parts.FindByPredicate([Body](const USkeletalMeshComponent* Part)
+        {
+            const USkeletalMesh* Mesh = Part->GetSkeletalMeshAsset();
+            return Mesh && Part->LeaderPoseComponent.Get() == *Body && Mesh->GetName().EndsWith(TEXT("_Outfits"));
+        });
+        if (!Original)
+            return false;
+
+        static const TSoftObjectPtr<USkeletalMesh> Armor(FSoftObjectPath(
+            TEXT("/Game/OrionWardrobe/Equipment/SKM_OrionFlightArmorBody.SKM_OrionFlightArmorBody")));
+        static const TSoftObjectPtr<USkeletalMesh> Boots(FSoftObjectPath(
+            TEXT("/Game/OrionWardrobe/Equipment/SKM_OrionFlightBoots.SKM_OrionFlightBoots")));
+        USkeletalMesh* ArmorMesh = Armor.LoadSynchronous();
+        USkeletalMesh* BootMesh = Boots.LoadSynchronous();
+        if (!ArmorMesh || !BootMesh)
+            return false;
+
+        auto* Wardrobe = NewObject<UOrionPilotWardrobeComponent>(&Pilot);
+        Wardrobe->RegisterComponent();
+        Wardrobe->BindPoseSource(*Body);
+        if (!Wardrobe->SetGarment(EOrionPilotGarment::FlightArmor, ArmorMesh) ||
+            !Wardrobe->SetGarment(EOrionPilotGarment::Boots, BootMesh))
+        {
+            Wardrobe->DestroyComponent();
+            return false;
+        }
+
+        (*Original)->SetVisibility(false);
+        return true;
+    }
 }
 
 AZodiacShipActor::AZodiacShipActor()
@@ -418,6 +462,8 @@ bool AZodiacShipActor::SetCinematicFlightDeck(bool bEnabled)
         Pilot->SetActorEnableCollision(false);
         Pilot->GetCharacterMovement()->DisableMovement();
         Pilot->FinishSpawning(Pose);
+        if (!FitZodiacFlightArmor(*Pilot))
+            UE_LOG(LogTemp, Warning, TEXT("Zodiac flight armor could not be fitted to %s"), *Pilot->Callsign.ToString());
         Pilot->GetCapsuleComponent()->SetHiddenInGame(true);
         Pilot->GetCapsuleComponent()->SetVisibility(false);
         Pilot->AttachToComponent(Cockpit, FAttachmentTransformRules::KeepRelativeTransform);
