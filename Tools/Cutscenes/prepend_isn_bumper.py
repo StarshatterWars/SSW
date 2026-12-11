@@ -4,16 +4,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import subprocess
+import wave
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from render_cutscenes import ROOT, encoder, select_video_encoder
 
-BUMPER_AUDIO = ROOT / "ArtSource/Audio/Cinematics/ISN-News-Bumper.wav"
+BUMPER_AUDIO = ROOT / "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav"
 BUMPER_ART = ROOT / "ArtSource/CAMPAIGNS/02/News.PNG"
-BUMPER_SECONDS = 5.3
-SOURCE = "https://freesound.org/people/code_box/sounds/670625/"
+LOGO_FADE_SECONDS = 0.25
 
 
 def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) -> None:
@@ -24,13 +25,15 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
     if manifest.get("campaign") not in (2, 3, 4, 5) or "isn_bumper" in manifest:
         raise ValueError("Use a Campaign 2–5 introduction without an ISN bumper.")
     frame_rate = int(manifest["FrameRate"])
-    seconds = round(BUMPER_SECONDS * frame_rate) / frame_rate
+    with wave.open(str(BUMPER_AUDIO), "rb") as bumper:
+        audio_seconds = bumper.getnframes() / bumper.getframerate()
+    seconds = math.ceil((audio_seconds + LOGO_FADE_SECONDS) * frame_rate) / frame_rate
     encoder_name, encode = select_video_encoder(ffmpeg, video_encoder)
     duration = manifest["Duration"] + seconds
     graph = (
         "[0:v]scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,"
         "crop=1920:1080,setsar=1,"
-        f"fade=t=in:d=0.22,fade=t=out:st={seconds - 0.25}:d=0.25,format=yuv420p[card];"
+        f"fade=t=in:d=0.22,fade=t=out:st={seconds - LOGO_FADE_SECONDS}:d={LOGO_FADE_SECONDS},format=yuv420p[card];"
         f"[1:a]apad,atrim=duration={seconds},asetpts=PTS-STARTPTS,"
         "aformat=sample_rates=48000:channel_layouts=stereo[theme];"
         "[2:v]scale=1920:1080,setsar=1,setpts=PTS-STARTPTS,format=yuv420p[feature];"
@@ -55,10 +58,8 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
         manifest["video_encoder"] = encoder_name
         manifest["isn_bumper"] = {
             "duration": seconds,
-            "track": "Mini News Jingle",
-            "artist": "code_box",
-            "source": SOURCE,
-            "license": "CC0-1.0",
+            "audio_duration": audio_seconds,
+            "audio": BUMPER_AUDIO.relative_to(ROOT).as_posix(),
             "wav_sha256": hashlib.sha256(BUMPER_AUDIO.read_bytes()).hexdigest(),
             "art": BUMPER_ART.relative_to(ROOT).as_posix(),
             "art_sha256": hashlib.sha256(BUMPER_ART.read_bytes()).hexdigest(),

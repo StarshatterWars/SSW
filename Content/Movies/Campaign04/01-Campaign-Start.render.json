@@ -1,7 +1,7 @@
 {
   "Scene": "01-Campaign-Start",
   "FrameRate": 30,
-  "Duration": 97.305,
+  "Duration": 100.772,
   "ScreenMessagesSuppressed": true,
   "cinematic_finish": "Original 3D photography with a reauthored HD deployment map and ISN branding and the supplied ISN network logo on the briefing map",
   "video_encoder": "h264_nvenc",
@@ -9,16 +9,14 @@
   "campaign": 4,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\04\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "fdd201286fd1f0d80c23d1eb146eb3a378c3430b380f3091d78cc5bea6edfd81",
-  "mp4_sha256": "90d69a0fdb83b4b61244e76f8a8f823285d0c5709bb8a79662d21e96bf18ec54",
+  "mp4_sha256": "68fcb60f7115cee88c2eed92f55a403cca7db258c9f7cb69fee00e14302e18bb",
   "captured_frames": 2529,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261119_103235",
   "isn_bumper": {
-    "duration": 5.3,
-    "track": "Mini News Jingle",
-    "artist": "code_box",
-    "source": "https://freesound.org/people/code_box/sounds/670625/",
-    "license": "CC0-1.0",
-    "wav_sha256": "de162ea76a04ea7f12c5a18a9807a38141421035ee6d88387879db1fd5b0e507",
+    "duration": 8.766666666666667,
+    "audio_duration": 8.504,
+    "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
+    "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News.PNG",
     "art_sha256": "edc743a6d57ae598efc28d5717f58307f1fa30e930c2e3a9cfaca45850ac7db4"
   }
