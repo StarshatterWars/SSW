@@ -18,6 +18,7 @@
 #include "Engine/GameEngine.h"
 #include "Engine/World.h"
 #include "MovieSceneCapture.h"
+#include "LevelCapture.h"
 #include "MovieSceneCaptureModule.h"
 #include "AudioMixerBlueprintLibrary.h"
 #include "Misc/Paths.h"
@@ -34,6 +35,8 @@ namespace
     int32 FrameRate=30;
     bool bFinishing=false;
     bool bScreenMessagesSuppressed=false;
+    bool bFixedFrameCapture = false;
+    TSharedPtr<FJsonObject> CaptureCues;
     TUniquePtr<FS_Campaign> ExportCampaign;
 }
 #endif
@@ -110,7 +113,19 @@ void OfflineCutsceneExport::Begin(UWorld* World,const FString& Scene)
     FParse::Value(FCommandLine::Get(),TEXT("SSWRenderFPS="),FrameRate);FrameRate=FMath::Clamp(FrameRate,24,60);
     SceneName=Scene;StartSeconds=World->GetRealTimeSeconds();bFinishing=false;
     FModuleManager::LoadModuleChecked<IMovieSceneCaptureModule>(TEXT("MovieSceneCapture"));
-    Capture=NewObject<UMovieSceneCapture>();Capture->AddToRoot();
+    bFixedFrameCapture = FParse::Param(FCommandLine::Get(), TEXT("SSWRenderFixedFrames"));
+    CaptureCues = MakeShared<FJsonObject>();
+    if (bFixedFrameCapture)
+    {
+        auto* LevelCapture = NewObject<ULevelCapture>();
+        LevelCapture->bAutoStartCapture = false;
+        Capture = LevelCapture;
+    }
+    else
+    {
+        Capture = NewObject<UMovieSceneCapture>();
+    }
+    Capture->AddToRoot();
     Capture->Settings.OutputDirectory.Path=OutputDirectory;Capture->Settings.OutputFormat=TEXT("frame_{frame}");
     Capture->Settings.ZeroPadFrameNumbers=6;Capture->Settings.FrameRate=FFrameRate(FrameRate,1);
     Capture->Settings.bUseCustomFrameRate=true;Capture->Settings.CustomFrameRate=FFrameRate(FrameRate,1);
@@ -120,8 +135,11 @@ void OfflineCutsceneExport::Begin(UWorld* World,const FString& Scene)
     Capture->Initialize(Engine->SceneViewport);Capture->StartCapture();
     // Image capture normally mutes the app. This export records the master submix alongside it.
     FApp::SetVolumeMultiplier(1);FApp::SetUnfocusedVolumeMultiplier(1);
-    UAudioMixerBlueprintLibrary::StartRecordingOutput(World,180);
-    GEngine->Exec(World,*FString::Printf(TEXT("t.MaxFPS %d"),FrameRate));
+    if (!bFixedFrameCapture)
+    {
+        UAudioMixerBlueprintLibrary::StartRecordingOutput(World,180);
+        GEngine->Exec(World,*FString::Printf(TEXT("t.MaxFPS %d"),FrameRate));
+    }
     Capture->OnCaptureFinished().AddLambda([]()
     {
         UE_LOG(LogTemp,Display,TEXT("[OfflineCutscene] Capture finalized: %s"),*OutputDirectory);
@@ -131,6 +149,13 @@ void OfflineCutsceneExport::Begin(UWorld* World,const FString& Scene)
     UE_LOG(LogTemp,Display,TEXT("[OfflineCutscene] Recording original scene '%s' to %s"),*Scene,*OutputDirectory);
 #endif
 }
+void OfflineCutsceneExport::MarkCue(const UWorld* World, const FString& Cue)
+{
+#if WITH_EDITOR
+    if (bFixedFrameCapture && Capture && World && !bFinishing && !Cue.IsEmpty())
+        CaptureCues->SetNumberField(Cue, FMath::Max(0., World->GetRealTimeSeconds() - StartSeconds));
+#endif
+}
 bool OfflineCutsceneExport::Finish(UWorld* World)
 {
 #if WITH_EDITOR
@@ -138,10 +163,16 @@ bool OfflineCutsceneExport::Finish(UWorld* World)
     if(bFinishing)return true;
     bFinishing=true;
     if(!Capture){UE_LOG(LogTemp,Error,TEXT("[OfflineCutscene] Capture never started"));FPlatformMisc::RequestExit(false);return true;}
-    UAudioMixerBlueprintLibrary::StopRecordingOutput(World,EAudioRecordingExportType::WavFile,TEXT("audio"),OutputDirectory);
+    if (!bFixedFrameCapture)
+        UAudioMixerBlueprintLibrary::StopRecordingOutput(World,EAudioRecordingExportType::WavFile,TEXT("audio"),OutputDirectory);
     auto Data=MakeShared<FJsonObject>();Data->SetStringField(TEXT("Scene"),SceneName);Data->SetNumberField(TEXT("FrameRate"),FrameRate);
     Data->SetNumberField(TEXT("Duration"),World?World->GetRealTimeSeconds()-StartSeconds:0);
     Data->SetBoolField(TEXT("ScreenMessagesSuppressed"),bScreenMessagesSuppressed);
+    if (bFixedFrameCapture)
+    {
+        Data->SetBoolField(TEXT("FixedFrames"), true);
+        Data->SetObjectField(TEXT("CaptureCues"), CaptureCues);
+    }
     FString Json;FJsonSerializer::Serialize(Data,TJsonWriterFactory<>::Create(&Json));
     FFileHelper::SaveStringToFile(Json,*(OutputDirectory/TEXT("capture.json")));
     Capture->FinalizeWhenReady();return true;

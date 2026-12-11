@@ -54,7 +54,6 @@ UCampaignSceneDlg::UCampaignSceneDlg(const FObjectInitializer& ObjectInitializer
 {
 }
 
-void UCampaignSceneDlg::NativeConstruct()
 TSharedRef<SWidget> UCampaignSceneDlg::RebuildWidget()
 {
     // Offline renders use the native class without the Blueprint's named host.
@@ -69,6 +68,7 @@ TSharedRef<SWidget> UCampaignSceneDlg::RebuildWidget()
     return Super::RebuildWidget();
 }
 
+void UCampaignSceneDlg::NativeConstruct()
 {
     Super::NativeConstruct();
 
@@ -176,8 +176,8 @@ FString UCampaignSceneDlg::FixEscapedText(const FString& InText)
 
 void UCampaignSceneDlg::BuildRuntimeWidgets()
 {
-    if (!WidgetTree)
     if (RuntimeOverlay) return;
+    if (!WidgetTree)
     {
         UE_LOG(LogTemp, Error, TEXT("[SceneDlg] BuildRuntimeWidgets: WidgetTree is null"));
         return;
@@ -847,6 +847,14 @@ void UCampaignSceneDlg::ExecuteDisplayEvent(const FS_MissionEvent& Event)
         PanelHoldTime = FMath::Max(0.0f, Event.EventFade.Y);
         PanelFadeOutTime = FMath::Max(0.0f, Event.EventFade.Z);
         bPanelActive = (PanelTexture != nullptr);
+        if (bPanelActive && OfflineCutsceneExport::IsRequested() &&
+            ActiveSceneName.Equals(TEXT("Intro"), ESearchCase::IgnoreCase) &&
+            PanelToken.Equals(TEXT("StarshatterWars"), ESearchCase::IgnoreCase))
+        {
+            OfflineCutsceneExport::MarkCue(GetWorld(), TEXT("Title"));
+            SceneDurationSeconds = PanelStartTime - SceneStartRealSeconds +
+                PanelFadeInTime + PanelHoldTime + PanelFadeOutTime;
+        }
         if (bPanelActive && (PanelToken.Equals(TEXT("Black"),ESearchCase::IgnoreCase) || PanelToken.Equals(TEXT("StarshatterWars"),ESearchCase::IgnoreCase)))
         {
             if(HeaderText)HeaderText->SetText(FText::GetEmpty());
@@ -906,13 +914,6 @@ void UCampaignSceneDlg::ExecuteMessageEvent(const FS_MissionEvent& Event)
             // Auto-destroy after natural completion; retain a weak handle for scene cleanup.
             if (UAudioComponent* Audio = SSWAudioRouting::Play2D(
                 this,Sound,SSWAudioRouting::InferChannel(Sound->GetPathName()),1.f,true))
-        if (bPanelActive && OfflineCutsceneExport::IsRequested() &&
-            ActiveSceneName.Equals(TEXT("Intro"), ESearchCase::IgnoreCase) &&
-            PanelToken.Equals(TEXT("StarshatterWars"), ESearchCase::IgnoreCase))
-        {
-            SceneDurationSeconds = PanelStartTime - SceneStartRealSeconds +
-                PanelFadeInTime + PanelHoldTime + PanelFadeOutTime;
-        }
             {
                 CutsceneAudioComponents.Add(Audio);
             }
@@ -920,6 +921,7 @@ void UCampaignSceneDlg::ExecuteMessageEvent(const FS_MissionEvent& Event)
             UE_LOG(LogTemp, Warning,
                 TEXT("[SceneDlg] PLAYED SOUND '%s'"),
                 *GetNameSafe(Sound));
+            OfflineCutsceneExport::MarkCue(GetWorld(), Event.EventSound);
         }
         else
         {

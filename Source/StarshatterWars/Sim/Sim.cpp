@@ -132,6 +132,7 @@
 
 #include "SSWRuntimeSubsystem.h"
 #include "ShipActor.h"
+#include "OfflineCutsceneExport.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -3715,6 +3716,10 @@ Sim::ResolveHyperList()
 							TEXT("Ship '%s' quantum to '%s'"),
 							ANSI_TO_TCHAR(jumpship->GetName()),
 							ANSI_TO_TCHAR(dest->GetName()));
+						if (OfflineCutsceneExport::IsRequested())
+							if (const AShipActor* Actor = jumpship->GetNativePresentation())
+								OfflineCutsceneExport::MarkCue(Actor->GetWorld(),
+									FString::Printf(TEXT("Quantum/%s"), ANSI_TO_TCHAR(jumpship->GetName())));
 
 						if (jump->hyperdrive) {
 							QueueArrivalFlash(jumpship, dest, EExplosionType::HYPER_FLASH);

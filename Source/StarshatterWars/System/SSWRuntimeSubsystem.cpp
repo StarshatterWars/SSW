@@ -797,11 +797,6 @@ void USSWRuntimeSubsystem::SyncLegacyCameraView()
         (!IsValid(CompatibilityView) || !CompatibilityView->IsLegacyViewBridgeEnabled()))
         return;
 
-    const Camera* LegacyCamera = CamDir->GetCamera();
-    // The port's existing simulation-to-UE permutation is (X,Y,Z)->(Z,X,Y).
-    // Positions also require the presentation world's region origin; do not
-    // use only ConvertLegacyShipLocationToUE() for a world-space camera pose.
-    SimRegion* CameraRegion = SimInstance ? SimInstance->GetActiveRegion() : nullptr;
     AZodiacShipActor* Cabin = nullptr;
     const Starshatter* Stars = Starshatter::GetInstance();
     if (IsValid(PassiveView) && Stars && Stars->InCutscene() && CamDir->GetMode() == CameraManager::MODE_COCKPIT)
@@ -822,9 +817,15 @@ void USSWRuntimeSubsystem::SyncLegacyCameraView()
         const float NearClip = FMath::Max(.05f, static_cast<float>(View.GetScale3D().GetAbsMin()));
         PassiveView->ApplyLegacyView(View.GetLocation(), Rotation.GetForwardVector(), Rotation.GetRightVector(),
             Rotation.GetUpVector(), NearClip);
+        PassiveView->FollowZodiacFlightDeck(Cabin);
         return;
     }
 
+    const Camera* LegacyCamera = CamDir->GetCamera();
+    // The port's existing simulation-to-UE permutation is (X,Y,Z)->(Z,X,Y).
+    // Positions also require the presentation world's region origin; do not
+    // use only ConvertLegacyShipLocationToUE() for a world-space camera pose.
+    SimRegion* CameraRegion = SimInstance ? SimInstance->GetActiveRegion() : nullptr;
     // The active presentation region is intentionally shared with the builder.
     // A cutscene changes regions but does not unload or respawn any UE actor.
     FVector UnrealPosition = GetVisualLocationForRegion(CameraRegion, LegacyCamera->Pos());
@@ -1720,15 +1721,15 @@ bool USSWRuntimeSubsystem::GetCarrierVisualPoint(const Ship* Carrier, const FVec
 
 FVector USSWRuntimeSubsystem::GetVisualSpawnLocationForRuntimeShip(Ship* RuntimeShip) const
 {
-    const FVector LaunchPosition = GetRegionVisualLocationForRuntimeShip(RuntimeShip);
-    if (RuntimeShip && RuntimeShip->GetCarrier())
-        if (const auto* Visual = Cast<ACarrierActor>(RuntimeShip->GetCarrier()->GetNativePresentation()))
-        {
     if (RuntimeShip && RuntimeShip->GetFlightPhase() == EOPSMode::DOCKING)
         if (const FlightDeck* Deck = RuntimeShip->GetDock(); Deck && Deck->IsRecoveryTransferring(RuntimeShip))
             if (const Ship* Carrier = Deck->GetCarrier())
                 if (const auto* Visual = Cast<ACarrierActor>(Carrier->GetNativePresentation()))
                     return Visual->ConvertDeckWorldToUE(RuntimeShip->GetLocation());
+    const FVector LaunchPosition = GetRegionVisualLocationForRuntimeShip(RuntimeShip);
+    if (RuntimeShip && RuntimeShip->GetCarrier())
+        if (const auto* Visual = Cast<ACarrierActor>(RuntimeShip->GetCarrier()->GetNativePresentation()))
+        {
             FVector Start;
             if (Visual->ResolveStagedFighterPosition(*RuntimeShip, LaunchPosition, Start))
                 return Start;
@@ -1856,12 +1857,12 @@ void USSWRuntimeSubsystem::PresentCutsceneCombatFrame(const Sim& CutsceneSim, do
 void USSWRuntimeSubsystem::ClearCutsceneCombat(const Sim& CutsceneSim)
 {
     if (SimInstance != &CutsceneSim) return;
+    if (auto* Cabin = CinematicZodiac.Get()) Cabin->SetCinematicFlightDeck(false);
+    CinematicZodiac.Reset();
     ClearProjectileVisuals();
     ClearExplosionVisuals();
     for (auto& Entry : DebrisVisuals)
         if (ADebrisActor* Actor = Entry.Value.Get()) Actor->Destroy();
-    if (auto* Cabin = CinematicZodiac.Get()) Cabin->SetCinematicFlightDeck(false);
-    CinematicZodiac.Reset();
     DebrisVisuals.Reset();
 }
 

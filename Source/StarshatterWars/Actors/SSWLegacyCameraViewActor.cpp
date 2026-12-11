@@ -1,4 +1,5 @@
 #include "SSWLegacyCameraViewActor.h"
+#include "ZodiacShipActor.h"
 
 #include "GameFramework/PlayerController.h"
 #include "Math/RotationMatrix.h"
@@ -40,13 +41,29 @@ void ASSWLegacyCameraViewActor::ApplyLegacyView(
     // Same view-basis conversion as the existing ASSWCameraManager bridge.
     // Keep the (X,Y,Z)->(Z,X,Y) simulation axis mapping in the runtime.
     CabinNearClip = NearClip;
+    ZodiacFlightDeck.Reset();
     SetActorLocationAndRotation(WorldPosition,
         FRotationMatrix::MakeFromXZ(Forward, Up).Rotator());
+}
+
+void ASSWLegacyCameraViewActor::FollowZodiacFlightDeck(AZodiacShipActor* Cabin)
+{
+    ZodiacFlightDeck = Cabin;
 }
 
 void ASSWLegacyCameraViewActor::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
     Super::CalcCamera(DeltaTime, OutResult);
-    if (CabinNearClip > 0.f)
+    if (const AZodiacShipActor* Cabin = ZodiacFlightDeck.Get())
+    {
+        // Evaluate in the same frame as rendering, after the ship visual moves.
+        // A pose cached in the simulation tick can lag by one full frame.
+        const FTransform View = Cabin->GetCinematicFlightDeckView();
+        OutResult.Location = View.GetLocation();
+        OutResult.Rotation = View.Rotator();
+        OutResult.FOV = 78.f;
+        OutResult.PerspectiveNearClipPlane = FMath::Max(.05f, static_cast<float>(View.GetScale3D().GetAbsMin()));
+    }
+    else if (CabinNearClip > 0.f)
         OutResult.PerspectiveNearClipPlane = CabinNearClip;
 }

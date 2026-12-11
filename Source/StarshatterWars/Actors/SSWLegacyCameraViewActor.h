@@ -23,7 +23,9 @@ public:
                          const FVector& WorldUp,
                          float NearClip = 0.f);
     void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
+    void FollowZodiacFlightDeck(class AZodiacShipActor* Cabin);
 
 private:
     float CabinNearClip = 0.f;
+    TWeakObjectPtr<class AZodiacShipActor> ZodiacFlightDeck;
 };
