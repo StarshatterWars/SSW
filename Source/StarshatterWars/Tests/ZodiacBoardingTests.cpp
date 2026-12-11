@@ -3,11 +3,13 @@
 #include "Misc/ScopeExit.h"
 #include "ScopedTestWorldContext.h"
 #include "Components/BoxComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FlightDeck.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "NavLightComponent.h"
 #include "OrionLaunchBayComponent.h"
@@ -15,6 +17,7 @@
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "StaticMeshCompiler.h"
+#include "../StarshatterWarsCharacter.h"
 #include "ZodiacShipActor.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FZodiacBoardingTest, "Starshatter.Fighter.ZodiacRampAndCabinFits",
@@ -157,7 +160,45 @@ bool FOrionZodiacInspectionTest::RunTest(const FString&)
     if (!TestTrue(TEXT("The ramp clears the apron and can be lowered"), Zodiac->RequestRearRamp(true)))
         return false;
     Zodiac->Tick(1.4f);
-    TestTrue(TEXT("Visitors can use the ramp"), Zodiac->IsRearRampOpen());
+    if (!TestTrue(TEXT("Visitors can use the ramp"), Zodiac->IsRearRampOpen()))
+        return false;
+    TestFalse(TEXT("The parked seat has swiveled to face the boarding aisle"), Zodiac->IsSwivelFacingFlight());
+
+    const FTransform Hull = Zodiac->HullMesh->GetComponentTransform();
+    const FVector Forward = Hull.GetRotation().GetRightVector();
+    const FVector Start = Zodiac->GetRearRampApproach() - Forward * 75.;
+    FHitResult Apron;
+    if (!TestTrue(TEXT("The boarding route starts on the Orion apron"),
+        World->LineTraceSingleByChannel(Apron, Start + FVector(0., 0., 160.),
+            Start - FVector(0., 0., 120.), ECC_Pawn) && Apron.GetActor() != Zodiac))
+        return false;
+
+    const auto* PilotDefaults = GetDefault<AStarshatterWarsCharacter>();
+    const double HalfHeight = PilotDefaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    auto* Pilot = World->SpawnActor<AStarshatterWarsCharacter>(
+        Apron.ImpactPoint + FVector(0., 0., HalfHeight + 2.), Forward.Rotation());
+    if (!TestNotNull(TEXT("The on-foot pilot spawns on the apron"), Pilot))
+        return false;
+    auto* Movement = Pilot->GetCharacterMovement();
+    Movement->bRunPhysicsWithNoController = true;
+    Movement->SetMovementMode(MOVE_Walking);
+    bool bWalkedRamp = false;
+    bool bWalkedCabin = false;
+    constexpr float Step = 1.f / 60.f;
+    for (int32 Frame = 0; Frame < 600 && !bWalkedCabin; ++Frame)
+    {
+        Pilot->AddMovementInput(Forward);
+        Movement->TickComponent(Step, LEVELTICK_All, nullptr);
+        const FVector Local = Hull.InverseTransformPosition(Pilot->GetActorLocation());
+        const auto* Base = Cast<UPrimitiveComponent>(Pilot->GetMovementBaseObject());
+        const bool bOnZodiac = Movement->IsMovingOnGround() && Base && Base->GetOwner() == Zodiac;
+        bWalkedRamp |= bOnZodiac && Local.Y < -247.;
+        bWalkedCabin = bOnZodiac && Local.Y >= 105.;
+    }
+    TestTrue(TEXT("The on-foot pilot walks onto the ramp under movement input"), bWalkedRamp);
+    TestTrue(TEXT("The pilot crosses the threshold and reaches the cockpit aisle under movement input"), bWalkedCabin);
+    AddInfo(FString::Printf(TEXT("Zodiac walking endpoint in hull coordinates: %s"),
+        *Hull.InverseTransformPosition(Pilot->GetActorLocation()).ToString()));
     return true;
 }
 #endif
