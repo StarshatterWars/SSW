@@ -31,6 +31,7 @@ def import_static_mesh(name):
     options.import_textures = False
     options.static_mesh_import_data.combine_meshes = True
     options.static_mesh_import_data.auto_generate_collision = False
+    options.static_mesh_import_data.normal_import_method = ue.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
     task.options = options
     tools.import_asset_tasks([task])
     assert task.imported_object_paths, name
@@ -55,12 +56,20 @@ glass.set_editor_property("two_sided", True)
 glass.set_editor_property("translucency_lighting_mode", ue.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
 materials.delete_all_material_expressions(glass)
 tint = materials.create_material_expression(glass, ue.MaterialExpressionConstant3Vector, -330, 0)
-tint.set_editor_property("constant", ue.LinearColor(.12, .24, .34, 1.))
+tint.set_editor_property("constant", ue.LinearColor(.27, .34, .40, 1.))
 materials.connect_material_property(tint, "", ue.MaterialProperty.MP_BASE_COLOR)
-for prop, value in ((ue.MaterialProperty.MP_OPACITY, .26), (ue.MaterialProperty.MP_ROUGHNESS, .20)):
+for prop, value in ((ue.MaterialProperty.MP_ROUGHNESS, .31), (ue.MaterialProperty.MP_SPECULAR, .22)):
     expression = materials.create_material_expression(glass, ue.MaterialExpressionConstant, -330, 150)
     expression.set_editor_property("r", value)
     materials.connect_material_property(expression, "", prop)
+fresnel = materials.create_material_expression(glass, ue.MaterialExpressionFresnel, -540, 240)
+fresnel.set_editor_property("exponent", 3.5)
+fresnel.set_editor_property("base_reflect_fraction", .04)
+opacity = materials.create_material_expression(glass, ue.MaterialExpressionLinearInterpolate, -290, 240)
+opacity.set_editor_property("const_a", .14)
+opacity.set_editor_property("const_b", .47)
+materials.connect_material_expressions(fresnel, "", opacity, "Alpha")
+materials.connect_material_property(opacity, "", ue.MaterialProperty.MP_OPACITY)
 materials.recompile_material(glass)
 
 beacon_name = "M_Zodiac_AntennaLight"
@@ -86,6 +95,7 @@ apply_slots(hull, {
     "TerellianRoofArmor": assets.load_asset(f"{folder}/M_Zodiac_TerellianRoofArmor"),
     "ZodiacPressureGlass": glass,
     "ZodiacAntennaLight": beacon,
+    "ZodiacNoseIntake": assets.load_asset(f"{folder}/M_Zodiac_TerellianGunmetal"),
 })
 # The transparent slot needs the standard mesh path on this mixed-material hull.
 settings = hull.get_editor_property("nanite_settings")

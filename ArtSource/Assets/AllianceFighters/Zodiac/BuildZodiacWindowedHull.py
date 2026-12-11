@@ -6,6 +6,8 @@ from pathlib import Path
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
 
 arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 output = Path(arguments[0]) if arguments else Path(__file__).resolve().parent
@@ -14,16 +16,15 @@ sys.path.insert(0, str(Path.home() / ".codex/skills/blender-modeler/scripts"))
 import modelkit
 
 host = bpy.data.objects["Zodiac hull with rear aperture"]
-# Width limits, fore/aft limits and height limits in the master hull's local metres.
+# Width, fore/aft and height limits in the master hull's local metres.
 window_bands = (
-    (.018, .218, -2.27, -1.72, .290, .465),
-    (.24, 1., -2.05, -1.47, .205, .354),
-    (.34, 1., -.04, .49, .270, .442),
-    (.34, 1., .83, 1.36, .270, .442),
+    (.014, .265, -2.97, -2.21, .145, .451, .021),
+    (.350, .590, .03, .46, .325, .434, .045),
+    (.350, .590, .89, 1.32, .325, .434, .045),
 )
-glass = modelkit.material("ZodiacPressureGlass", (.13, .29, .41), .22, .06)
+glass = modelkit.material("ZodiacPressureGlass", (.27, .34, .40), .24, .02)
 liner_material = modelkit.material("ZodiacPressureLiner", (.18, .24, .30), .46, .31)
-frame_material = modelkit.material("ZodiacWindowFrame", (.30, .37, .43), .35, .56)
+frame_material = modelkit.material("ZodiacWindowFrame", (.12, .17, .21), .48, .34)
 beacon_material = modelkit.material("ZodiacAntennaLight", (.18, .48, .60), .34, .10)
 beacon_shader = beacon_material.node_tree.nodes.get("Principled BSDF")
 beacon_shader.inputs["Emission Color"].default_value = (.26, .69, .90, 1.)
@@ -36,6 +37,32 @@ shell.hide_set(False)
 shell.hide_render = False
 shell.data.materials.append(glass)
 glass_slot = len(shell.data.materials) - 1
+canopy_slot = next(index for index, material in enumerate(shell.data.materials)
+                   if material.name == "TerellianRoofArmor")
+original_positions = [vertex.co.copy() for vertex in shell.data.vertices]
+canopy_vertices = {vertex for face in shell.data.polygons if face.material_index == canopy_slot
+                   for vertex in face.vertices}
+neighbors = [set() for _ in shell.data.vertices]
+for edge in shell.data.edges:
+    a, b = edge.vertices
+    neighbors[a].add(b)
+    neighbors[b].add(a)
+for _ in range(3):
+    positions = [vertex.co.copy() for vertex in shell.data.vertices]
+    for vertex in shell.data.vertices:
+        i = vertex.index
+        x, y, z = original_positions[i]
+        if i in canopy_vertices or not neighbors[i] or not (-3.18 < y < -1.55 and abs(x) < .555 and z > .075):
+            continue
+        weight = min(1., (y+3.18)/.16, (-1.55-y)/.16, (.555-abs(x))/.11, (z-.075)/.07)
+        average = sum((positions[j] for j in neighbors[i]), Vector()) / len(neighbors[i])
+        displacement = positions[i].lerp(average, .57*weight) - original_positions[i]
+        if displacement.length > .018:
+            displacement.length = .018
+        vertex.co = original_positions[i] + displacement
+nose_smoothing = max((vertex.co - original_positions[vertex.index]).length for vertex in shell.data.vertices)
+reference_positions = [vertex.co.copy() for vertex in shell.data.vertices]
+host_tree = BVHTree.FromPolygons(reference_positions, [face.vertices[:] for face in host.data.polygons])
 
 mesh = bmesh.new()
 mesh.from_mesh(shell.data)
@@ -62,16 +89,32 @@ for candidate in mesh.verts:
     antennae.append((base, tip))
 assert len(antennae) == 3
 bmesh.ops.delete(mesh, geom=list(visited), context="VERTS")
+def slice_plane(normal, coordinate):
+    bmesh.ops.bisect_plane(mesh, geom=[*mesh.verts, *mesh.edges, *mesh.faces],
+                          dist=1.e-6, plane_co=normal * (coordinate / normal.length_squared),
+                          plane_no=normal)
+
+
+window_corner_planes = []
 planes = ({-.60, .60}, {-2.30, 2.27}, {.11})
-for near, far, front, rear, bottom, top in window_bands:
+for index, (near, far, front, rear, bottom, top, corner) in enumerate(window_bands):
     planes[0].update((-far, -near, near, far))
     planes[1].update((front, rear))
     planes[2].update((bottom, top))
+    low, high = (near, far) if index == 0 else (bottom, top)
+    corner_planes = []
+    for side in (-1., 1.) if index == 0 else (1.,):
+        for y_sign, y_limit in ((-1., front), (1., rear)):
+            for other_sign, other_limit in ((-1., low), (1., high)):
+                normal = Vector((side * other_sign, y_sign, 0.)) if index == 0 else Vector((0., y_sign, other_sign))
+                limit = y_sign*y_limit + other_sign*other_limit - corner
+                slice_plane(normal, limit)
+                corner_planes.append((side if index == 0 else 0., normal, limit))
+    window_corner_planes.append(corner_planes)
 for axis, coordinates in enumerate(planes):
     normal = Vector(tuple(float(i == axis) for i in range(3)))
     for coordinate in sorted(coordinates):
-        bmesh.ops.bisect_plane(mesh, geom=[*mesh.verts, *mesh.edges, *mesh.faces],
-                              dist=1.e-6, plane_co=normal * coordinate, plane_no=normal)
+        slice_plane(normal, coordinate)
 bmesh.ops.dissolve_degenerate(mesh, edges=list(mesh.edges), dist=1.e-6)
 bmesh.ops.triangulate(mesh, faces=list(mesh.faces))
 
@@ -79,14 +122,44 @@ window_area = [[0., 0.] for _ in window_bands]
 liner_vertices = []
 liner_faces = []
 liner_indices = {}
+window_candidates = {}
 for face in mesh.faces:
     center = face.calc_center_median()
-    for index, (near, far, front, rear, bottom, top) in enumerate(window_bands):
-        if near < abs(center.x) < far and front < center.y < rear and bottom < center.z < top:
-            face.material_index = glass_slot
-            window_area[index][int(center.x > 0.)] += face.calc_area()
+    for index, (near, far, front, rear, bottom, top, _) in enumerate(window_bands):
+        if index == 0 and face.material_index != canopy_slot:
+            continue
+        if (near < abs(center.x) < far and front < center.y < rear and bottom < center.z < top
+            and all(normal.dot(center) <= limit + 1.e-6 for side, normal, limit in window_corner_planes[index]
+                    if side == 0. or side*center.x > 0.)):
+            side = int(center.x > 0.)
+            window_candidates.setdefault((index, side), set()).add(face)
             break
-    else:
+
+window_patches = {}
+for (index, side), candidates in window_candidates.items():
+    patches = []
+    while candidates:
+        island = {candidates.pop()}
+        frontier = list(island)
+        while frontier:
+            face = frontier.pop()
+            for edge in face.edges:
+                for neighbor in edge.link_faces:
+                    if neighbor in candidates:
+                        candidates.remove(neighbor)
+                        island.add(neighbor)
+                        frontier.append(neighbor)
+        patches.append(island)
+    main_pane = max(patches, key=lambda patch: sum(face.calc_area() for face in patch))
+    for face in main_pane:
+        face.material_index = glass_slot
+        face.smooth = True
+        window_area[index][side] += face.calc_area()
+        window_patches[face] = (index, side)
+
+for face in mesh.faces:
+    if face not in window_patches:
+        center = face.calc_center_median()
         if abs(center.x) < .60 and -2.30 < center.y < 2.27 and center.z > .11:
             inverted = []
             for vertex in reversed(tuple(face.verts)):
@@ -97,12 +170,11 @@ for face in mesh.faces:
                 inverted.append(liner_indices[vertex])
             liner_faces.append(inverted)
 
-assert all(min(port, starboard) > .025 and abs(port-starboard) < .008
+assert all(min(port, starboard) > .018 and abs(port-starboard) < .008
            for port, starboard in window_area), window_area
 assert len(liner_faces) > 100
-from mathutils.bvhtree import BVHTree
-host_tree = BVHTree.FromPolygons([vertex.co.copy() for vertex in host.data.vertices],
-                                 [face.vertices[:] for face in host.data.polygons])
+contour_error = max(host_tree.find_nearest(vertex.co)[3] for vertex in mesh.verts)
+assert contour_error < .0001, ("Outer hull contour changed", contour_error)
 # Close the sloped space between the pressed canopy and the lower wall sills.
 wall_stations = [
     (-2.19, .215, .196), (-2.03, .226, .196), (-1.50, .226, .196),
@@ -115,16 +187,52 @@ for side in (-1, 1):
     for y, sill, height in wall_stations:
         hit = host_tree.ray_cast(Vector((0, y, height)), Vector((side, 0, 0)))[0]
         assert hit is not None, (side, y, height)
-        liner_vertices.extend(((side*sill, y, .095), (hit.x*.982, y, height)))
+        liner_vertices.extend(((side*(sill-.010), y, -.144), (hit.x*.982, y, height)))
     for i in range(len(wall_stations)-1):
         face = tuple(index + i*2 + j for j in (0, 2, 3, 1))
         liner_faces.append(face if side < 0 else tuple(reversed(face)))
-rim_points = [
-    [vertex.co.copy() for vertex in edge.verts]
-    for edge in mesh.edges
-    if len(edge.link_faces) == 2 and
-    sum(face.material_index == glass_slot for face in edge.link_faces) == 1
-]
+
+# Join the wall roots under the walking deck so the room has a closed lower skin.
+index = len(liner_vertices)
+for y, sill, _ in wall_stations:
+    liner_vertices.extend(((-sill, y, -.144), (sill, y, -.144)))
+for i in range(len(wall_stations)-1):
+    liner_faces.append(tuple(index + i*2 + j for j in (0, 1, 3, 2)))
+
+liner_tree = BVHTree.FromPolygons([Vector(point) for point in liner_vertices], liner_faces)
+closure_rays = 0
+for y in (-2., -1.55, -1., -.60, -.20, .30, .85, 1.40, 1.85, 2.12):
+    for x, z, dz in ((0., -.09, 0.), (0., .04, -.25), (0., -.04, -.80), (0., 0., -2.)):
+        for side in (-1, 1):
+            hit = liner_tree.ray_cast(Vector((x, y, z)), Vector((side, 0., dz)), 1.)[0]
+            assert hit is not None, ("Unsealed lower hull", y, side, z, dz)
+            closure_rays += 1
+rim_edges = [[] for _ in range(len(window_bands)*2)]
+for edge in mesh.edges:
+    selected = [window_patches[face] for face in edge.link_faces if face in window_patches]
+    if len(edge.link_faces) == 2 and len(selected) == 1:
+        index, side = selected[0]
+        rim_edges[index*2+side].append(tuple(edge.verts))
+
+
+def ordered_rim(edges):
+    neighbors = {}
+    for a, b in edges:
+        neighbors.setdefault(a, set()).add(b)
+        neighbors.setdefault(b, set()).add(a)
+    assert neighbors and all(len(adjacent) == 2 for adjacent in neighbors.values())
+    start = min(neighbors, key=lambda vertex: (vertex.co.y, vertex.co.x, vertex.co.z))
+    chain = [start]
+    previous = start
+    current = min(neighbors[start], key=lambda vertex: tuple(vertex.co))
+    while current != start:
+        chain.append(current)
+        current, previous = next(vertex for vertex in neighbors[current] if vertex != previous), current
+    assert len(chain) == len(neighbors)
+    return [vertex.co.copy() for vertex in chain]
+
+
+rims = [ordered_rim(edges) for edges in rim_edges]
 uv = mesh.loops.layers.uv.active
 if uv:
     for face in mesh.faces:
@@ -134,6 +242,18 @@ if uv:
             face.loops[2][uv].uv = a + Vector((0, .0005))
 mesh.to_mesh(shell.data)
 mesh.free()
+shell.data.update()
+custom_normals = [None] * len(shell.data.loops)
+for face in shell.data.polygons:
+    _, _, original_index, separation = host_tree.find_nearest(face.center)
+    assert separation < .002, ("Exterior face is off the smoothed source skin", separation)
+    original = host.data.polygons[original_index]
+    triangle = [reference_positions[index] for index in original.vertices]
+    normals = [host.data.corner_normals[index].vector for index in original.loop_indices]
+    for index in face.loop_indices:
+        point = shell.data.vertices[shell.data.loops[index].vertex_index].co
+        custom_normals[index] = barycentric_transform(point, *triangle, *normals).normalized()
+shell.data.normals_split_custom_set(custom_normals)
 
 liner_mesh = bpy.data.meshes.new("Zodiac inward-facing pressure shell")
 liner_mesh.from_pydata(liner_vertices, [], liner_faces)
@@ -152,13 +272,18 @@ for side in (-1, 1):
         sill.select_set(False)
         sill["pressure_liner"] = True
 
-for start, end in rim_points:
-    a = Vector((start.x * .989, start.y, start.z - .005))
-    b = Vector((end.x * .989, end.y, end.z - .005))
-    if (b-a).length < .001:
-        continue
-    frame = modelkit.cylinder("Glazing frame", .011, (b-a).length + .010, (a+b)/2, segments=8)
-    frame.rotation_euler = (b-a).to_track_quat("Z", "Y").to_euler()
+for rim in rims:
+    curve = bpy.data.curves.new("Continuous glazing gasket", "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = .007
+    curve.bevel_resolution = 2
+    path = curve.splines.new("POLY")
+    path.points.add(len(rim)-1)
+    path.use_cyclic_u = True
+    for point, (x, y, z) in zip(path.points, rim):
+        point.co = (x*.989, y, z-.005, 1.)
+    frame = bpy.data.objects.new(curve.name, curve)
+    bpy.context.scene.collection.objects.link(frame)
     frame.data.materials.append(frame_material)
     frame["pressure_liner"] = True
 
@@ -183,7 +308,45 @@ for base, tip in sorted(antennae, key=lambda antenna: antenna[0].x):
         part.rotation_euler = axis.to_track_quat("Z", "Y").to_euler()
         part.data.materials.append(material)
         antenna_parts.append(part)
-select([shell] + antenna_parts)
+
+# The stock dark cheek recesses read as torn plating from head-on. A shaped
+# flange and louvres give both openings a clear, matching manufactured edge.
+intake_color = modelkit.material("ZodiacNoseIntake", (.065, .093, .12), .50, .38)
+front_parts = []
+outline = [(.401, -2.142, -.098), (.481, -1.850, -.085),
+           (.519, -1.772, -.045), (.519, -1.772, .128),
+           (.482, -1.876, .166), (.401, -2.142, .187),
+           (.391, -2.161, .132), (.391, -2.161, -.064)]
+for side in (-1., 1.):
+    outer = [Vector((side*x, y, z)) for x, y, z in outline]
+    mid = sum(outer, Vector()) / len(outer)
+    inner = [mid.lerp(point, .81) + Vector((0., .012, 0.)) for point in outer]
+    vertices = outer + inner
+    n = len(outer)
+    faces = [(i, (i+1)%n, (i+1)%n+n, i+n) for i in range(n)] + [tuple(range(n, 2*n))]
+    if side < 0:
+        faces = [tuple(reversed(face)) for face in faces]
+    plate = bpy.data.meshes.new("Press-formed cheek vent")
+    plate.from_pydata(vertices, [], faces)
+    plate.update()
+    vent = bpy.data.objects.new(plate.name, plate)
+    bpy.context.scene.collection.objects.link(vent)
+    plate.materials.append(metal)
+    plate.materials.append(intake_color)
+    plate.polygons[-1].material_index = 1
+    front_parts.append(vent)
+    thickness = vent.modifiers.new("Formed flange thickness", "SOLIDIFY")
+    thickness.thickness = .008
+    for z in (-.038, -.002, .034, .070, .106, .142):
+        a = Vector((side*.411, -2.102, z))
+        b = Vector((side*.498, -1.822, z+.003))
+        blade = modelkit.cylinder("Intake louvre", .0065, (b-a).length, (a+b)/2, segments=8)
+        blade.rotation_euler = (b-a).to_track_quat("Z", "Y").to_euler()
+        blade.data.materials.append(metal)
+        front_parts.append(blade)
+
+select([shell] + antenna_parts + front_parts)
+bpy.ops.object.convert(target="MESH")
 bpy.ops.object.join()
 shell = bpy.context.object
 
@@ -209,7 +372,11 @@ for part in (shell, liner):
 model_report = {
     "window_area_by_pair_square_metres": window_area,
     "liner_faces": len(liner.data.polygons),
-    "glazing_edge_segments": len(rim_points),
+    "closed_glazing_gaskets": len(rims),
+    "maximum_outer_contour_change_metres": contour_error,
+    "maximum_nose_smoothing_displacement_metres": nose_smoothing,
+    "sealed_lower_hull_rays": closure_rays,
+    "matched_cheek_intakes": 2,
     "cylindrical_antennae": len(antennae),
 }
 (output / "ZodiacWindowFit.json").write_text(json.dumps(model_report, indent=2), encoding="utf-8")
