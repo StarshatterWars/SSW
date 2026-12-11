@@ -14,6 +14,9 @@
 
 namespace
 {
+    constexpr double MaxTurretLengthFraction = .07;
+    constexpr double MaxTurretBeamFraction = .22;
+
     double LongestMeshDimension(const UStaticMeshComponent* Part)
     {
         if (!Part || !Part->GetStaticMesh())
@@ -92,7 +95,7 @@ void AShipActor::RebuildTurretActors()
     const FVector HullSize = HullMesh->GetStaticMesh()->GetBoundingBox().TransformBy(HullFrame).GetSize();
     const double Length = FMath::Max(HullSize.X, HullSize.Y);
     const double Beam = FMath::Min(HullSize.X, HullSize.Y);
-    const double Limit = FMath::Min(Length * .17, Beam * .45);
+    const double Limit = FMath::Min(Length * MaxTurretLengthFraction, Beam * MaxTurretBeamFraction);
     if (Limit <= UE_DOUBLE_SMALL_NUMBER)
         return;
 
