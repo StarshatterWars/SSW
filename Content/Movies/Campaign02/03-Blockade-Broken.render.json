@@ -1,0 +1,34 @@
+{
+  "Scene": "03-Blockade-Broken",
+  "FrameRate": 30,
+  "Duration": 84.374,
+  "ScreenMessagesSuppressed": true,
+  "cinematic_finish": "contrast, subtle vignette and fades; ISN on documentary clips",
+  "video_encoder": "h264_nvenc",
+  "render_inputs_sha256": "8cd86ff59f640e566a46f858802875d7af005f5a49aa24c0ecc2a6508a86a8a9",
+  "campaign": 2,
+  "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\03-Blockade-Broken.def",
+  "source_sha256": "1793cf969da51737da17eff92596d73f0b5577a0db01865de7d7c2f93c681365",
+  "mp4_sha256": "c285c7f64819e9bc88df8d81e6333706863ca62fc61ecdbfa29878c5ad9ba97f",
+  "captured_frames": 1648,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\03-Blockade-Broken\\20261211_220131",
+  "opening_quote": {
+    "quote": "We don\u2019t have to beat the blockade.\nWe just have to get the messages through.",
+    "attribution": "Blockade runner captain   /   Trellis"
+  },
+  "closing_quote": {
+    "quote": "The messages are through.\nTal Vesta Observatory is still waiting.",
+    "attribution": "Blockade runner captain   /   Post-jump report",
+    "follow_up": "An estimated 375,000 Terellians are still trapped in the inner Solus system.",
+    "follow_up_delay": 2.8,
+    "follow_up_fade": 1.2
+  },
+  "isn_bumper": {
+    "duration": 8.766666666666667,
+    "audio_duration": 8.504,
+    "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
+    "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
+    "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
+    "art_sha256": "287fe1a738c7bee19a3ddd26af4233549f0d7dbf6ae4e6158012af539195e2c7"
+  }
+}

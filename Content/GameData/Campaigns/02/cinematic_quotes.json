@@ -11,7 +11,9 @@
     "closing": {
       "quote": "The messages are through.\nTal Vesta Observatory is still waiting.",
       "attribution": "Blockade runner captain   /   Post-jump report",
-      "follow_up": "An estimated 375,000 Terellians are still trapped in the inner Solus system."
+      "follow_up": "An estimated 375,000 Terellians are still trapped in the inner Solus system.",
+      "follow_up_delay": 2.8,
+      "follow_up_fade": 1.2
     }
   }
 }
