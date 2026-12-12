@@ -1,0 +1,1725 @@
+{
+  "schemaVersion": 1,
+  "bodies": [
+    {
+      "system": "Athenar",
+      "body": "Athenar",
+      "bodyType": "planet",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Athenar",
+      "body": "Nike",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Athenar",
+      "body": "Pallas",
+      "bodyType": "planet",
+      "temperatureCelsius": 1,
+      "humidity": 0.52,
+      "biomes": [
+        "Tundra",
+        "Alpine",
+        "Forest"
+      ]
+    },
+    {
+      "system": "Black",
+      "body": "Blackout",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Amina",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Bolus",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Borova",
+      "bodyType": "planet",
+      "temperatureCelsius": 16,
+      "humidity": 0.69,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Aquatic",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Dana I",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Dana II",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Danova",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Folla",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Kalan",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Mara",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Maraner",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Talistar",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Vanna",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Borova",
+      "body": "Zhalisal",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Garrison",
+      "body": "Garrison",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Garrison",
+      "body": "Korul",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Garrison",
+      "body": "Nerasil",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Garrison",
+      "body": "Rhofar",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Aquilae",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Benares",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Corvus",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Cygnus",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Eiller",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Haiche",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Kala",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Haiche",
+      "body": "Tal Amin",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Alin",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Garden",
+      "bodyType": "planet",
+      "temperatureCelsius": 25,
+      "humidity": 0.76,
+      "biomes": [
+        "Forest",
+        "Wetland",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Maia",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Orpheus",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Ramek",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Relay",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Senesca",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Tarawa",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Isham",
+      "body": "Tenebrus",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Alystra",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Cassandra",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Dante",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Fenris",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Hermes",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Ilon",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Janek",
+      "bodyType": "planet",
+      "temperatureCelsius": 16,
+      "humidity": 0.69,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Aquatic",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Lanos",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Janus",
+      "body": "Navara",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Adonis",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Amnia",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Caladan",
+      "bodyType": "planet",
+      "temperatureCelsius": 25,
+      "humidity": 0.76,
+      "biomes": [
+        "Forest",
+        "Wetland",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Dawn",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Jarnell",
+      "bodyType": "planet",
+      "temperatureCelsius": 16,
+      "humidity": 0.69,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Aquatic",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Kara",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Kash",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Lanora",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Malta",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Olan",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Soma",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Synad",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Jarnell",
+      "body": "Tarina",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Anatoly",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Anya",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Dmitri",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Dva",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Ilya",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Kolchev",
+      "bodyType": "planet",
+      "temperatureCelsius": 1,
+      "humidity": 0.52,
+      "biomes": [
+        "Tundra",
+        "Alpine",
+        "Forest"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Odin",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Vlad",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Kolchev",
+      "body": "Volova",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Korius",
+      "body": "Adantar",
+      "bodyType": "moon",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Korius",
+      "body": "Alita",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Korius",
+      "body": "Covana",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Korius",
+      "body": "Korius",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Korius",
+      "body": "Moneta",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Korius",
+      "body": "Rhomin",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Ansel",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Casalle",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Demeter",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Duna",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Kaius",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Loris",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Loris I",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Loris II",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Loris",
+      "body": "Thoraine",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Marak",
+      "body": "Manarkan",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Marak",
+      "body": "Marak",
+      "bodyType": "planet",
+      "temperatureCelsius": 1,
+      "humidity": 0.52,
+      "biomes": [
+        "Tundra",
+        "Alpine",
+        "Forest"
+      ]
+    },
+    {
+      "system": "Museum",
+      "body": "Mausoleum",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Nephrys",
+      "body": "Nergal",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Ostara",
+      "body": "Aram",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Ostara",
+      "body": "Ur",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Aklan",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Altos",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Aramis",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Atlan",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Azlan",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Bryn Mawr",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Dorrath",
+      "bodyType": "planet",
+      "temperatureCelsius": 1,
+      "humidity": 0.52,
+      "biomes": [
+        "Tundra",
+        "Alpine",
+        "Forest"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Olan",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Paragon",
+      "bodyType": "planet",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Porthos",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Paragon",
+      "body": "Synad",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Ariadne",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Cavenda",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Galen",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Oberon",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Radix",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Senna",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Titania",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Radix",
+      "body": "Trump",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Asur",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Florina",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Garana",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Khaital",
+      "bodyType": "planet",
+      "temperatureCelsius": 1,
+      "humidity": 0.52,
+      "biomes": [
+        "Tundra",
+        "Alpine",
+        "Forest"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Malinus",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Marisol",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Renser",
+      "bodyType": "planet",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Renser",
+      "body": "Rhomindal",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Nero",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Prosenar",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Proson I",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Proson II",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Silessia",
+      "bodyType": "planet",
+      "temperatureCelsius": 16,
+      "humidity": 0.69,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Aquatic",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Tannis",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Vesta",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Vesta I",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Vesta II",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Silessia",
+      "body": "Vesta III",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Alar",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Archimedes",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Flor",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Jalah",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Kalon",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Meridian",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Ovid",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Solus",
+      "bodyType": "planet",
+      "temperatureCelsius": 16,
+      "humidity": 0.69,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Aquatic",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Solus",
+      "body": "Trellis",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Tarsus",
+      "body": "Tarsus",
+      "bodyType": "planet",
+      "temperatureCelsius": 18,
+      "humidity": 0.53,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Tarsus",
+      "body": "Tarsus I",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Tarsus",
+      "body": "Tarsus II",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Tarsus",
+      "body": "Theramin",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Aenia",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Galad",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Hera",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Penelope",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Persephone",
+      "bodyType": "moon",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Pollux",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Thrale",
+      "bodyType": "planet",
+      "temperatureCelsius": 1,
+      "humidity": 0.52,
+      "biomes": [
+        "Tundra",
+        "Alpine",
+        "Forest"
+      ]
+    },
+    {
+      "system": "Thralis",
+      "body": "Zeus",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Trocanther",
+      "body": "Echo",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Trocanther",
+      "body": "Liriope",
+      "bodyType": "moon",
+      "temperatureCelsius": 17,
+      "humidity": 0.58,
+      "biomes": [
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Alpine"
+      ]
+    },
+    {
+      "system": "Trocanther",
+      "body": "Narcissus",
+      "bodyType": "planet",
+      "temperatureCelsius": -120,
+      "humidity": 0,
+      "biomes": [
+        "GasGiant"
+      ]
+    },
+    {
+      "system": "Trocanther",
+      "body": "Path",
+      "bodyType": "planet",
+      "temperatureCelsius": -42,
+      "humidity": 0.02,
+      "biomes": [
+        "Barren"
+      ]
+    },
+    {
+      "system": "Trocanther",
+      "body": "Volante",
+      "bodyType": "planet",
+      "temperatureCelsius": 33,
+      "humidity": 0.19,
+      "biomes": [
+        "Desert",
+        "Grassland",
+        "Alpine"
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "system": "Borova",
+      "body": "Borova",
+      "site": "Vestapol",
+      "latitudeDegrees": 44.0
+    },
+    {
+      "system": "Haiche",
+      "body": "Haiche",
+      "site": "Tantalus",
+      "latitudeDegrees": 24.0
+    },
+    {
+      "system": "Isham",
+      "body": "Garden",
+      "site": "Tiger Bay",
+      "latitudeDegrees": 16.0
+    },
+    {
+      "system": "Janus",
+      "body": "Janek",
+      "site": "Janek Station",
+      "latitudeDegrees": 38.0
+    },
+    {
+      "system": "Kolchev",
+      "body": "Kolchev",
+      "site": "Lovo",
+      "latitudeDegrees": 54.0
+    },
+    {
+      "system": "Korius",
+      "body": "Adantar",
+      "site": "Tanis",
+      "latitudeDegrees": 21.0
+    },
+    {
+      "system": "Radix",
+      "body": "Radix",
+      "site": "Shadow Canyon",
+      "latitudeDegrees": 26.0
+    },
+    {
+      "system": "Solus",
+      "body": "Solus",
+      "site": "Telmera",
+      "latitudeDegrees": 34.0
+    },
+    {
+      "system": "Trocanther",
+      "body": "Volante",
+      "site": "Hell's Kitchen",
+      "latitudeDegrees": 19.0
+    }
+  ]
+}

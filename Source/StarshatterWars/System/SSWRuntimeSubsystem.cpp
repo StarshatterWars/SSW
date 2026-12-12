@@ -554,10 +554,16 @@ void USSWRuntimeSubsystem::UpdateWorld()
             if((LocalTerrain || Region->GetTerrain()) && !NativeTerrain.IsValid() && GetWorld())NativeTerrain=GetWorld()->SpawnActor<ANativeTerrainActor>();
             if (auto* Surface = NativeTerrain.Get())
             {
-                Surface->SetSurfaceSky(Region->GetTerrain()!=nullptr, !LiveJanek, Region->GetTerrain() && Region->GetTerrain()->GetRegion() ? float(Region->GetTerrain()->GetRegion()->SurfaceSunIntensity()) : 4.f);
-                Surface->UpdateTerrain(LocalTerrain,
-                    SimInstance->GetPlayerShip() ? SimInstance->GetPlayerShip()->GetLocation() : FVector::ZeroVector,
-                    GetVisualLocationForRegion(Region, FVector::ZeroVector));
+                const Ship* ObserverShip = CamDir && CamDir->GetViewObject()
+                    && CamDir->GetViewObject()->GetRegion() == Region
+                    ? CamDir->GetViewObject() : SimInstance->GetPlayerShip();
+                const FVector Observer = ObserverShip ? ObserverShip->GetLocation() : FVector::ZeroVector;
+                const FVector RegionOrigin = GetVisualLocationForRegion(Region, FVector::ZeroVector);
+                Surface->UpdateSurfaceClimate(Region->GetTerrain(), Observer, RegionOrigin, Seconds);
+                const TerrainRegion* TerrainDefinition = Region->GetTerrain() ? Region->GetTerrain()->GetRegion() : nullptr;
+                Surface->SetSurfaceSky(TerrainDefinition != nullptr, !LiveJanek,
+                    TerrainDefinition ? static_cast<float>(TerrainDefinition->SurfaceSunIntensity()) : 4.f);
+                Surface->UpdateTerrain(LocalTerrain, Observer, RegionOrigin);
             }
         }
         WaypointRefreshSeconds += Seconds;

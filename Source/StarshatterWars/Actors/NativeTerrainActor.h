@@ -1,12 +1,16 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "HyperPlanetClimate.h"
 #include "NativeTerrainActor.generated.h"
 class UProceduralMeshComponent;
 class Terrain;
 class USkyAtmosphereComponent;
 class UVolumetricCloudComponent;
 class UDirectionalLightComponent;
+class UExponentialHeightFogComponent;
+class UNiagaraComponent;
+class UMaterialInstanceDynamic;
 UCLASS()
 class STARSHATTERWARS_API ANativeTerrainActor : public AActor
 {
@@ -15,11 +19,22 @@ public:
     ANativeTerrainActor();
     void SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere = true, float SunIntensity = 4.0f);
     void UpdateTerrain(Terrain* Model,const FVector& Observer,const FVector& RegionOrigin);
+    void UpdateSurfaceClimate(Terrain* Model, const FVector& Observer, const FVector& RegionOrigin, double Seconds);
+    const FPlanetClimateSample& GetSurfaceClimate() const { return Climate; }
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Terrain") TObjectPtr<UProceduralMeshComponent> Mesh;
 private:
     UPROPERTY(Transient) TObjectPtr<USkyAtmosphereComponent> SurfaceAtmosphere;
     UPROPERTY(Transient) TObjectPtr<UVolumetricCloudComponent> SurfaceClouds;
     UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> SurfaceSun;
+    UPROPERTY(Transient) TObjectPtr<UExponentialHeightFogComponent> WeatherFog;
+    UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> Precipitation;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GroundMaterial;
+    const TerrainRegion* ClimateRegion = nullptr;
+    FPlanetClimateSample Climate;
+    ESurfacePrecipitation ActivePrecipitation = ESurfacePrecipitation::None;
+    double ClimateRefresh = 0.;
+    float SunlightMultiplier = 1.f;
+    float FogDensity = 0.f;
     Terrain* LastModel=nullptr;
     FIntPoint LastCell=FIntPoint(MAX_int32,MAX_int32);
 };

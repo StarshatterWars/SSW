@@ -7,6 +7,10 @@
 #include "Components/VolumetricCloudComponent.h"
 #include "Materials/Material.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 ANativeTerrainActor::ANativeTerrainActor()
 {
     Mesh=CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("TerrainSurface"));SetRootComponent(Mesh);
@@ -59,9 +63,96 @@ void ANativeTerrainActor::SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere, floa
         SurfaceClouds->SetVisibility(bEnabled && bOwnAtmosphere);
     if (SurfaceSun)
     {
-        SurfaceSun->SetIntensity(FMath::Clamp(SunIntensity, 0.0f, 150000.0f));
+        SurfaceSun->SetIntensity(FMath::Clamp(SunIntensity * SunlightMultiplier, 0.0f, 150000.0f));
         SurfaceSun->SetVisibility(bEnabled);
     }
+}
+
+void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Observer,
+    const FVector& RegionOrigin, double Seconds)
+{
+    const TerrainRegion* Region = Model ? Model->GetRegion() : nullptr;
+    if (!Region)
+    {
+        ClimateRegion = nullptr;
+        ClimateRefresh = 0.;
+        Climate = FPlanetClimateSample();
+        SunlightMultiplier = 1.f;
+        FogDensity = 0.f;
+        if (WeatherFog)
+            WeatherFog->SetVisibility(false);
+        if (Precipitation && Precipitation->IsActive())
+            Precipitation->DeactivateImmediate();
+        ActivePrecipitation = ESurfacePrecipitation::None;
+        return;
+    }
+
+    const bool bNewRegion = ClimateRegion != Region;
+    const double Ground = Model->Height(Observer.X, Observer.Z);
+    const double AboveGround = Observer.Y - Ground;
+    ClimateRefresh -= Seconds;
+    if (bNewRegion || ClimateRefresh <= 0.0)
+    {
+        ClimateRefresh = .5;
+        ClimateRegion = Region;
+        constexpr double GradientStep = 32.;
+        const FVector2D Gradient(Model->Height(Observer.X + GradientStep, Observer.Z) - Ground,
+            Model->Height(Observer.X, Observer.Z + GradientStep) - Ground);
+        Climate = HyperPlanetClimate::Sample(*Region, FVector2D(Observer.X, Observer.Z),
+            Ground, Gradient.Size() / GradientStep);
+        if (GroundMaterial)
+            GroundMaterial->SetVectorParameterValue(TEXT("BiomeTint"), Climate.GroundTint);
+    }
+
+    const double Alpha = bNewRegion ? 1.0 : 1.0 - FMath::Exp(-FMath::Clamp(Seconds, 0.0, .5) / 2.0);
+    SunlightMultiplier = FMath::Lerp(SunlightMultiplier, static_cast<float>(Climate.Sunlight), static_cast<float>(Alpha));
+    FogDensity = FMath::Lerp(FogDensity, static_cast<float>(Climate.Fog * .032), static_cast<float>(Alpha));
+    if (FogDensity > .0001f && !WeatherFog)
+    {
+        WeatherFog = NewObject<UExponentialHeightFogComponent>(this);
+        WeatherFog->SetFogHeightFalloff(.27f);
+        WeatherFog->SetFogInscatteringColor(FLinearColor(.37f, .44f, .49f));
+        WeatherFog->SetStartDistance(120.f);
+        WeatherFog->RegisterComponent();
+    }
+    if (WeatherFog)
+    {
+        WeatherFog->SetWorldLocation(RegionOrigin + FVector(0., 0., Ground));
+        WeatherFog->SetFogDensity(FogDensity);
+        WeatherFog->SetVisibility(FogDensity > .0001f);
+    }
+
+    // The donor emitters are authored in centimetres. Ground simulation
+    // and its weather volume use one Unreal unit per metre.
+    const ESurfacePrecipitation Desired = AboveGround < 1200. ? Climate.Precipitation : ESurfacePrecipitation::None;
+    if (Desired != ActivePrecipitation)
+    {
+        if (Precipitation && Precipitation->IsActive())
+            Precipitation->DeactivateImmediate();
+        ActivePrecipitation = Desired;
+        if (Desired != ESurfacePrecipitation::None)
+        {
+            static const TCHAR* Names[] = {TEXT(""), TEXT("NS_Rain_Light"), TEXT("NS_Rain_Heavy"),
+                TEXT("NS_SnowImproved"), TEXT("NS_Sandstorm")};
+            const TCHAR* Name = Names[static_cast<int32>(Desired)];
+            const FString Path = FString::Printf(TEXT("/Game/Hyper/ResourcePack/Effects/Weather/System/%s.%s"), Name, Name);
+            if (auto* System = LoadObject<UNiagaraSystem>(nullptr, *Path))
+            {
+                if (!Precipitation)
+                {
+                    Precipitation = NewObject<UNiagaraComponent>(this);
+                    Precipitation->SetAutoActivate(false);
+                    Precipitation->SetWorldScale3D(FVector(.01));
+                    Precipitation->RegisterComponent();
+                }
+                Precipitation->SetAsset(System);
+                Precipitation->SetWorldLocation(RegionOrigin + FVector(Observer.Z, Observer.X, Observer.Y));
+                Precipitation->Activate(true);
+            }
+        }
+    }
+    if (Precipitation && Precipitation->IsActive())
+        Precipitation->SetWorldLocation(RegionOrigin + FVector(Observer.Z, Observer.X, Observer.Y));
 }
 
 void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,const FVector& RegionOrigin)
@@ -98,7 +189,11 @@ void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,c
             ? TEXT("/Game/Maps/Ground/M_JanekGround.M_JanekGround")
             : TEXT("/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial");
         if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, Region && !Region->SurfaceMaterial().IsEmpty() ? *Region->SurfaceMaterial() : MaterialPath))
-            Mesh->SetMaterial(0, Material);
+        {
+            GroundMaterial = UMaterialInstanceDynamic::Create(Material, this);
+            GroundMaterial->SetVectorParameterValue(TEXT("BiomeTint"), Climate.GroundTint);
+            Mesh->SetMaterial(0, GroundMaterial);
+        }
     }
     LastModel=Model;LastCell=Cell;
     constexpr int N=257;TArray<FVector> V,Normals;TArray<int32> Tri;TArray<FVector2D> UV;TArray<FProcMeshTangent> Tangents;

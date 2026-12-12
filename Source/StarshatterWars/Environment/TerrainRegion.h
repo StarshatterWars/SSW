@@ -84,6 +84,7 @@ public:
 	double            CloudAltHigh()    const { return clouds_alt_high; }
 	double            CloudAltLow()     const { return clouds_alt_low; }
 	Weather& GetWeather() { return weather; }
+	const Weather& GetWeather() const { return weather; }
 	List<TerrainLayer>& GetLayers() { return layers; }
 
 	bool              IsEclipsed()      const { return eclipsed; }
