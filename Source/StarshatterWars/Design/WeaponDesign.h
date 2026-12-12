@@ -21,6 +21,7 @@
 #include "List.h"
 #include "Text.h"
 #include "Bitmap.h"
+#include "UObject/StrongObjectPtr.h"
 
 // Minimal Unreal include required for FVector:
 #include "Math/Vector.h"
@@ -29,7 +30,7 @@
 
 class UTexture2D; // forward-declared Unreal render asset
 class SimModel;
-class USound;
+class USoundBase;
 
 // +--------------------------------------------------------------------+
 
@@ -77,7 +78,7 @@ public:
 	float GetPitchDrag() const { return pitch_drag; }
 	float GetYawDrag() const { return yaw_drag; }
 
-    bool ResolveSoundResource();
+    USoundBase* ResolveSoundResource();
 
 
 	// identification:
@@ -203,7 +204,8 @@ public:
 	SimModel* shot_model;
 	SimModel* turret_model;
 	SimModel* turret_base_model;
-	USound* sound_resource;
+    TStrongObjectPtr<USoundBase> SoundResource;
+    bool bSoundResolved = false;
 
 	int               trail_length;
 	float             trail_width;

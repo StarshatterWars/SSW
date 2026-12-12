@@ -22,7 +22,7 @@
 // Bitmap removed: render assets are Unreal UTexture2D*
 #include "Sound.h"
 #include "SimModel.h"
-#include "DataLoader.h"
+#include "AudioRouting.h"
 #include "WeaponDesignRegistry.h"
 
 
@@ -99,7 +99,6 @@ WeaponDesign::WeaponDesign()
 	trail_img = 0;
 	flash_img = 0;
 	flare_img = 0;
-	sound_resource = 0;
     sound_min_distance = 1.0f;
     sound_max_distance = 100000.0f;
 
@@ -142,7 +141,6 @@ WeaponDesign::~WeaponDesign()
 	delete turret_model;
 	delete turret_base_model;
 	delete shot_model;
-	if (sound_resource) sound_resource->Release();
 }
 
 // +--------------------------------------------------------------------+
@@ -169,15 +167,12 @@ int WeaponDesign::GetDesignList(List<Text>& Designs)
 }
 
 // Lazy Unreal audio binding preserves the bare legacy ID and configured attenuation.
-bool WeaponDesign::ResolveSoundResource()
+USoundBase* WeaponDesign::ResolveSoundResource()
 {
- if(sound_resource)return true;
- if(!sound.length())return false;
- auto* Loader=DataLoader::GetLoader();if(!Loader)return false;
- const Text Previous=Loader->GetDataPath();Loader->SetDataPath("Sounds/");
- Loader->LoadSound(sound.data(),sound_resource,USound::LOCALIZED|USound::LOC_3D,true);
- Loader->SetDataPath(Previous.data());
- if(!sound_resource)return false;
- sound_resource->SetMinDistance(sound_min_distance);sound_resource->SetMaxDistance(sound_max_distance);
- return true;
+    if (!bSoundResolved && !IsRunningDedicatedServer())
+    {
+        bSoundResolved = true;
+        SoundResource.Reset(SSWAudioRouting::LoadAsset(UTF8_TO_TCHAR(sound.data()), true));
+    }
+    return SoundResource.Get();
 }

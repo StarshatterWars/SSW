@@ -6,6 +6,9 @@
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundAttenuation.h"
+#include "AudioDevice.h"
+#include "Engine/World.h"
 
 USoundBase* SSWAudioRouting::LoadAsset(const FString& Reference, bool bOptional)
 {
@@ -76,5 +79,34 @@ UAudioComponent* SSWAudioRouting::Play2D(const UObject* Context,USoundBase* Soun
     if(!Context || !Sound)return nullptr;
     UAudioComponent* Component=UGameplayStatics::CreateSound2D(Context,Sound,Volume,1.f,0.f,nullptr,false,AutoDestroy);
     if(Component){Route(Component,Channel);Component->Play();}
+    return Component;
+}
+
+UAudioComponent* SSWAudioRouting::PlaySpatial(UWorld* World, USoundBase* Sound, const FVector& Position,
+    EStarshatterAudioChannel Channel, float Volume, float InnerRadius, float OuterRadius)
+{
+    if (!World || !Sound || !World->bAllowAudioPlayback || World->IsNetMode(NM_DedicatedServer)) return nullptr;
+
+    FAudioDevice::FCreateComponentParams Params(World);
+    Params.bAutoDestroy = true;
+    Params.bPlay = false;
+    Params.SetLocation(Position);
+    auto* Component = FAudioDevice::CreateComponent(Sound, Params);
+    if (!Component) return nullptr;
+
+    FSoundAttenuationSettings Attenuation;
+    Attenuation.bAttenuate = true;
+    Attenuation.bSpatialize = true;
+    Attenuation.AttenuationShape = EAttenuationShape::Sphere;
+    Attenuation.AttenuationShapeExtents = FVector(FMath::Max(0.f, InnerRadius), 0.0, 0.0);
+    Attenuation.FalloffDistance = FMath::Max(0.f, OuterRadius - InnerRadius);
+    Attenuation.dBAttenuationAtMax = -60.f;
+    Component->bAllowSpatialization = true;
+    Component->bOverrideAttenuation = true;
+    Component->SetAttenuationOverrides(Attenuation);
+    Component->SetWorldLocation(Position);
+    Component->SetVolumeMultiplier(Volume);
+    Route(Component, Channel);
+    Component->Play();
     return Component;
 }

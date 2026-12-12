@@ -30,6 +30,8 @@
 #include "ShipActor.h"
 #include "WorldPresentationScale.h"
 #include "AudioConfig.h"
+#include "AudioRouting.h"
+#include "Components/AudioComponent.h"
 #include "TerrainRegion.h"
 #include "Terrain.h"
 #include "Game.h"
@@ -71,7 +73,6 @@ SimShot::SimShot(const FVector& pos, const Camera& shot_cam, WeaponDesign* dsn, 
 	eta(0),
 	first_frame(true),
 	hit_target(false),
-	sound(0),
 	design(dsn)
 {
 	obj_type = ESimObject::SHOT;
@@ -143,10 +144,7 @@ SimShot::SimShot(const FVector& pos, const Camera& shot_cam, WeaponDesign* dsn, 
 SimShot::~SimShot()
 {
 
-	if (sound) {
-		sound->Stop();
-		sound->Release();
-	}
+	if (auto* Audio = BeamAudio.Get()) Audio->Stop();
 }
 
 // +--------------------------------------------------------------------+
@@ -455,9 +453,7 @@ SimShot::SetBeamPoints(const FVector& from, const FVector& to)
 		MoveTo(to);
 		origin = from;
 
-		if (sound) {
-			sound->SetLocation(from);
-		}
+		if (auto* Audio = BeamAudio.Get()) Audio->SetWorldLocation(from);
 
 		if (rep) {
 			Bolt* s = (Bolt*)rep;
@@ -567,37 +563,19 @@ SimShot::GetLength() const
 
 // +--------------------------------------------------------------------+
 
-void
-SimShot::Activate(SimScene& scene)
+void SimShot::Activate(SimScene& Scene)
 {
-	SimObject::Activate(scene);
+    SimObject::Activate(Scene);
+    if (!first_frame || !design) return;
 
-	if (first_frame) {
-        design->ResolveSoundResource();
-		if (design->sound_resource) {
-			sound = design->sound_resource->Duplicate();
-
-			if (sound) {
-				long max_vol = AudioConfig::EfxVolume();
-				long volume = -1000;
-
-				if (volume > max_vol)
-					volume = max_vol;
-
-				if (beam) {
-					sound->SetLocation(GetSoundWorldLocation(origin));
-					sound->SetVolume(volume);
-					sound->Play();
-				}
-				else {
-					sound->SetLocation(GetSoundWorldLocation(GetLocation()));
-					sound->SetVolume(volume);
-					sound->PlayAndRelease();
-					sound = 0; // fire and forget
-				}
-			}
-		}
-	}
+    const long Volume = FMath::Min(-1000, AudioConfig::EfxVolume());
+    if (auto* Audio = SSWAudioRouting::PlaySpatial(USound::GetWorldFromContext(),
+        design->ResolveSoundResource(), GetSoundWorldLocation(beam ? origin : GetLocation()),
+        EStarshatterAudioChannel::Effects, SSWAudioRouting::VolumeMultiplier(Volume),
+        design->sound_min_distance, design->sound_max_distance))
+    {
+        if (beam) BeamAudio = Audio;
+    }
 }
 
 // +--------------------------------------------------------------------+

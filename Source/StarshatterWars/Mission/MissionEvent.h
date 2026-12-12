@@ -20,7 +20,6 @@
 #include "List.h"
 #include "Text.h"
 #include "Geometry.h"
-#include "Bitmap.h"
 
 // Minimal Unreal include for FVector only:
 #include "Math/Vector.h"
@@ -44,7 +43,7 @@ class ShipDesign;
 class WeaponDesign;
 class StarSystem;
 class Instruction;
-class USound;
+class UAudioComponent;
 
 // +--------------------------------------------------------------------+
 
@@ -239,6 +238,5 @@ protected:
     int                  trigger_nparams = 0;
 
     // Starshatter core rendering assets (UNCHANGED)
-    Bitmap* image = nullptr;
-    USound* sound = nullptr;
+    TWeakObjectPtr<UAudioComponent> SoundPlayback;
 };

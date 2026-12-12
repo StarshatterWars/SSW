@@ -31,7 +31,7 @@ class Weapon;
 class Ship;
 class SimSystem;      // renamed from System to avoid Unreal conflicts
 class WeaponDesign;
-class USound;
+class UAudioComponent;
 class SimScene;
 class ABeamWeaponActor;
 
@@ -140,7 +140,7 @@ protected:
 	bool               armed;
 	bool               hit_target;
 
-	USound* sound;
+	TWeakObjectPtr<UAudioComponent> BeamAudio;
 	WeaponDesign* design;
 
 	// for beam weapons:

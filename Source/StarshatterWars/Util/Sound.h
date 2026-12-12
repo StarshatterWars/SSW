@@ -40,6 +40,7 @@ public:
     // Required UE replacement for legacy "SoundCard":
     // Call once early (GameInstance Init is perfect).
     static void SetWorldContext(UObject* InWorldContext);
+    static UWorld* GetWorldFromContext();
 
     // Legacy factories (now load USoundBase assets):
     static USound* CreateFromAsset(USoundBase* Asset, const char* Name, DWORD Flags);
@@ -148,7 +149,6 @@ private:
     void EnsureAudioComponent();
     void ApplyAttenuation();
 
-    static UWorld* GetWorldFromContext();
     static USoundBase* LoadSoundAssetFromString(const FString& InRef);
     static float CentibelsToVolumeMultiplier(long Centibels);
 

@@ -10,4 +10,6 @@ namespace SSWAudioRouting
     EStarshatterAudioChannel InferChannel(const FString& AssetPath);
     void Route(UAudioComponent* Component,EStarshatterAudioChannel Channel);
     UAudioComponent* Play2D(const UObject* Context,USoundBase* Sound,EStarshatterAudioChannel Channel,float Volume=1.f,bool AutoDestroy=true);
+    UAudioComponent* PlaySpatial(UWorld* World, USoundBase* Sound, const FVector& Position,
+        EStarshatterAudioChannel Channel, float Volume, float InnerRadius, float OuterRadius);
 }

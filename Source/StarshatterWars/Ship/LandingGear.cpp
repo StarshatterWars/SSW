@@ -20,7 +20,7 @@
 #include "Sim.h"
 #include "AudioConfig.h"
 
-#include "DataLoader.h"
+#include "AudioRouting.h"
 #include "Physical.h"
 #include "SimModel.h"
 #include "SimScene.h"
@@ -30,7 +30,7 @@
 #include "Math/Vector.h"
 #include "Logging/LogMacros.h"
 
-static USound* gear_transit_sound = nullptr;
+static TStrongObjectPtr<USoundBase> GearTransitSound;
 
 // +----------------------------------------------------------------------+
 
@@ -117,26 +117,15 @@ LandingGear::~LandingGear()
 
 void LandingGear::Initialize()
 {
-    if (!gear_transit_sound) {
-        DataLoader* loader = DataLoader::GetLoader();
-
-        // Unreal conversion note:
-        // DataLoader::SetDataPath expects FString in your UE port.
-        // Keep call site valid by using TEXT("") literal (FString-compatible).
-        if (!loader) return;
-        const FString PreviousPath = ANSI_TO_TCHAR(loader->GetDataPath());
-        loader->SetDataPath("Sounds/");
-        loader->LoadSound("GearTransit.wav", gear_transit_sound);
-        loader->SetDataPath(TCHAR_TO_ANSI(*PreviousPath));
-    }
+    if (!GearTransitSound.IsValid())
+        GearTransitSound.Reset(SSWAudioRouting::LoadAsset(TEXT("GearTransit")));
 }
 
 // +--------------------------------------------------------------------+
 
 void LandingGear::Close()
 {
-    if (gear_transit_sound) gear_transit_sound->Release();
-    gear_transit_sound = nullptr;
+    GearTransitSound.Reset();
 }
 
 // +--------------------------------------------------------------------+
@@ -170,13 +159,8 @@ void LandingGear::SetState(GEAR_STATE s)
     if (ship && CurrentSim && ship == CurrentSim->GetPlayerShip()) {
         if (state == GEAR_LOWER || state == GEAR_RAISE) {
             Initialize();
-            if (gear_transit_sound) {
-                USound* sound = gear_transit_sound->Duplicate();
-                if (sound) {
-                    sound->SetVolume(AudioConfig::EfxVolume());
-                    sound->Play();
-                }
-            }
+            SSWAudioRouting::Play2D(USound::GetWorldFromContext(), GearTransitSound.Get(),
+                EStarshatterAudioChannel::Effects, SSWAudioRouting::VolumeMultiplier(AudioConfig::EfxVolume()));
         }
     }
 }

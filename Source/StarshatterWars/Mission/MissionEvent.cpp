@@ -43,7 +43,7 @@
 #include "CombatGroup.h"
 
 #include "Game.h"
-#include "DataLoader.h"
+#include "AudioRouting.h"
 #include "SystemFont.h"
 #include "FontManager.h"
 #include "Sound.h"
@@ -106,8 +106,7 @@ MissionEvent::MissionEvent()
 	event_nparams(0),
 	event_chance(100),
 	trigger(0),
-	trigger_nparams(0),
-	sound(0)
+	trigger_nparams(0)
 {
 	ZeroMemory(event_param, sizeof(event_param));
 	ZeroMemory(trigger_param, sizeof(trigger_param));
@@ -115,10 +114,7 @@ MissionEvent::MissionEvent()
 
 MissionEvent::~MissionEvent()
 {
-	if (sound) {
-		sound->Stop();
-		sound->Release();
-	}
+	if (auto* Audio = SoundPlayback.Get()) Audio->Stop();
 }
 
 // +--------------------------------------------------------------------+
@@ -711,26 +707,6 @@ MissionEvent::Execute(bool silent)
 						event_point.Z);
 
 				}
-				else if (event_target.length()) {
-					DataLoader* loader = DataLoader::GetLoader();
-
-					// Legacy bitmap loading path retained; image now is a UTexture2D* in the header.
-					// The DataLoader interface must be ported accordingly elsewhere.
-					if (loader) {
-						loader->SetDataPath(0);
-						loader->LoadGameBitmap(event_target, *image, 0, true);
-					}
-
-					if (image) {
-						disp_view->AddImage(image,
-							color,
-							Video::BLEND_ALPHA,
-							event_rect,
-							event_point.Y,
-							event_point.X,
-							event_point.Z);
-					}
-				}
 			}
 		}
 		break;
@@ -765,46 +741,20 @@ MissionEvent::Execute(bool silent)
 
 	sim->ProcessEventTrigger(TRIGGER_EVENT, id);
 
-	if (!silent && !sound && event_sound.length()) {
-		DataLoader* loader = DataLoader::GetLoader();
-		bool        use_fs = loader->IsFileSystemEnabled();
-		DWORD       flags = pan ? USound::LOCKED | USound::LOCALIZED :
-			USound::LOCKED | USound::AMBIENT;
-
-		loader->UseFileSystem(true);
-		loader->SetDataPath("Sounds/");
-		loader->LoadSound(event_sound, sound, flags);
-		loader->SetDataPath(0);
-
-		if (!sound) {
-			loader->SetDataPath("Mods/Sounds/");
-			loader->LoadSound(event_sound, sound, flags);
-			loader->SetDataPath(0);
-		}
-
-		if (!sound) {
-			loader->LoadSound(event_sound, sound, flags);
-		}
-
-		loader->UseFileSystem(use_fs);
-
-		// fire and forget:
-		if (sound) {
-			if (sound->GetFlags() & USound::STREAMED) {
-				sound->SetFlags(flags | sound->GetFlags());
-				sound->SetVolume(AudioConfig::VoxVolume());
-				sound->Play();
-			}
-			else {
-				sound->SetFlags(flags);
-				sound->SetVolume(AudioConfig::VoxVolume());
-				sound->SetPan(pan);
-				sound->SetFilename(event_sound);
-				sound->AddToSoundCard();
-				sound->Play();
-			}
-		}
-	}
+    if (!silent && !SoundPlayback.IsValid() && event_sound.length())
+    {
+        USoundBase* Asset = SSWAudioRouting::LoadAsset(UTF8_TO_TCHAR(event_sound.data()), true);
+        UWorld* World = USound::GetWorldFromContext();
+        const float Volume = SSWAudioRouting::VolumeMultiplier(AudioConfig::VoxVolume());
+        if (Asset && World)
+        {
+            const auto Channel = SSWAudioRouting::InferChannel(Asset->GetPathName());
+            if (const auto* Emitter = pan && ship ? ship->GetNativePresentation() : nullptr)
+                SoundPlayback = SSWAudioRouting::PlaySpatial(World, Asset, Emitter->GetActorLocation(), Channel, Volume, 200.f, 4000.f);
+            else
+                SoundPlayback = SSWAudioRouting::Play2D(World, Asset, Channel, Volume);
+        }
+    }
 
 	status = INSTRUCTION_STATUS::COMPLETE;
 

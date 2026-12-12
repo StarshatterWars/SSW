@@ -50,13 +50,21 @@
 #include "Solid.h"
 #include "SimLight.h"
 #include "Sound.h"
-#include "DataLoader.h"
+#include "AudioRouting.h"
 #include "GameStructs.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogFlightDeck, Log, All);
 
-static USound* tire_sound = 0;
-static USound* catapult_sound = 0;
+static TStrongObjectPtr<USoundBase> TireSound;
+static TStrongObjectPtr<USoundBase> CatapultSound;
+
+static void PlayCatapultSound(const Ship& Pilot, long Volume)
+{
+    const auto* Actor = Pilot.GetNativePresentation();
+    SSWAudioRouting::PlaySpatial(USound::GetWorldFromContext(), CatapultSound.Get(),
+        Actor ? Actor->GetActorLocation() : Pilot.GetLocation(), EStarshatterAudioChannel::Effects,
+        SSWAudioRouting::VolumeMultiplier(Volume), 200.f, 500.f);
+}
 
 
 namespace
@@ -308,21 +316,8 @@ FlightDeck::Initialize()
 	static int initialized = 0;
 	if (initialized) return;
 
-	DataLoader* loader = DataLoader::GetLoader();
-	loader->SetDataPath("Sounds/");
-
-	const int SOUND_FLAGS = USound::LOCALIZED |
-		USound::LOC_3D;
-
-	loader->LoadSound("Tires.wav", tire_sound, SOUND_FLAGS);
-	loader->LoadSound("Catapult.wav", catapult_sound, SOUND_FLAGS);
-	loader->SetDataPath("");
-
-	if (tire_sound)
-		tire_sound->SetMaxDistance(2.5e3f);
-
-	if (catapult_sound)
-		catapult_sound->SetMaxDistance(0.5e3f);
+    TireSound.Reset(SSWAudioRouting::LoadAsset(TEXT("Tires")));
+    CatapultSound.Reset(SSWAudioRouting::LoadAsset(TEXT("catapult")));
 
 	initialized = 1;
 }
@@ -332,11 +327,8 @@ FlightDeck::Initialize()
 void
 FlightDeck::Close()
 {
-	if (tire_sound) tire_sound->Release();
-	if (catapult_sound) catapult_sound->Release();
-
-	tire_sound = 0;
-	catapult_sound = 0;
+    TireSound.Reset();
+    CatapultSound.Reset();
 }
 
 // +--------------------------------------------------------------------+
@@ -565,16 +557,7 @@ FlightDeck::ExecFrame(double Seconds)
 						}
 						else if (num_catsounds < 1)
 						{
-							if (catapult_sound)
-							{
-								USound* Snd = catapult_sound->Duplicate();
-								if (Snd)
-								{
-									Snd->SetLocation(SlotShip->GetLocation());
-									Snd->SetVolume(Volume);
-									Snd->Play();
-								}
-							}
+							PlayCatapultSound(*SlotShip, Volume);
 							num_catsounds = 1;
 						}
 					}
@@ -598,16 +581,7 @@ FlightDeck::ExecFrame(double Seconds)
 						}
 						else if (num_catsounds < 2)
 						{
-							if (catapult_sound)
-							{
-								USound* Snd = catapult_sound->Duplicate();
-								if (Snd)
-								{
-									Snd->SetLocation(SlotShip->GetLocation());
-									Snd->SetVolume(Volume);
-									Snd->Play();
-								}
-							}
+							PlayCatapultSound(*SlotShip, Volume);
 							num_catsounds = 2;
 						}
 					}
@@ -628,16 +602,7 @@ FlightDeck::ExecFrame(double Seconds)
 						}
 						else if (num_catsounds < 3)
 						{
-							if (catapult_sound)
-							{
-								USound* Snd = catapult_sound->Duplicate();
-								if (Snd)
-								{
-									Snd->SetLocation(SlotShip->GetLocation());
-									Snd->SetVolume(Volume);
-									Snd->Play();
-								}
-							}
+							PlayCatapultSound(*SlotShip, Volume);
 							num_catsounds = 3;
 						}
 					}
@@ -1430,11 +1395,13 @@ FlightDeck::Dock(Ship* s)
 
 	if (s->IsAirborne())
 	{
-		if (s == Sim::GetSim()->GetPlayerShip() && tire_sound)
-		{
-			USound* sound = tire_sound->Duplicate();
-			sound->Play();
-		}
+        if (s == Sim::GetSim()->GetPlayerShip())
+        {
+            const auto* Actor = s->GetNativePresentation();
+            SSWAudioRouting::PlaySpatial(USound::GetWorldFromContext(), TireSound.Get(),
+                Actor ? Actor->GetActorLocation() : s->GetLocation(), EStarshatterAudioChannel::Effects,
+                1.f, 200.f, 2500.f);
+        }
 	}
 
 	if (s->GetMainDrive())
