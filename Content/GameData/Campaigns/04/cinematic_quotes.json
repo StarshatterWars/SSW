@@ -1,0 +1,13 @@
+{
+  "01-Campaign-Start": {
+    "show_campaign_title": true,
+    "opening": {
+      "quote": "Clear Ostara.\nTarsus is the next objective.",
+      "attribution": "Sixth Fleet operations brief  /  Atlas"
+    },
+    "closing": {
+      "quote": "The fleet is ready to move.\nThe new intelligence may change where we send it.",
+      "attribution": "Force:Intel dispatch  /  Ostara"
+    }
+  }
+}

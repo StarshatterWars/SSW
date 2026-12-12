@@ -1,7 +1,7 @@
 {
   "Scene": "01-Campaign-Start",
   "FrameRate": 30,
-  "Duration": 100.863,
+  "Duration": 110.363,
   "ScreenMessagesSuppressed": true,
   "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
   "video_encoder": "h264_nvenc",
@@ -9,7 +9,7 @@
   "campaign": 4,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\04\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d12de96a000b55d77a58736e6e47bc88a46c0d66071ce7358a2b08ba1203653f",
-  "mp4_sha256": "36d91044df254a71df5f6d8600696a9552e5372719bfc970710e12d1d776233a",
+  "mp4_sha256": "3f2390c3b658b560d4c58cfa67a1e0369df6b2a2afa129eaa43226ddc6b961e3",
   "captured_frames": 167,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261211_213322",
   "combat_window_unbranded_seconds": [
@@ -22,6 +22,19 @@
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052"
+    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052",
+    "start": 5.4
+  },
+  "campaign_title": {
+    "text": "Operation Firestorm",
+    "duration": 5.4
+  },
+  "opening_quote": {
+    "quote": "Clear Ostara.\nTarsus is the next objective.",
+    "attribution": "Sixth Fleet operations brief  /  Atlas"
+  },
+  "closing_quote": {
+    "quote": "The fleet is ready to move.\nThe new intelligence may change where we send it.",
+    "attribution": "Force:Intel dispatch  /  Ostara"
   }
 }

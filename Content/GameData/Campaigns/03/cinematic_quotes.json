@@ -1,0 +1,13 @@
+{
+  "01-Campaign-Start": {
+    "show_campaign_title": true,
+    "opening": {
+      "quote": "Hold Janus.\nKeep Borova’s evacuation lanes open.",
+      "attribution": "Force:Space  /  Fourth and Fifth Fleet orders"
+    },
+    "closing": {
+      "quote": "Every hour we hold the line\nbuys another hour for the evacuation.",
+      "attribution": "Fourth Fleet signal log  /  Borova"
+    }
+  }
+}

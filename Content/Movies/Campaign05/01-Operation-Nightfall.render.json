@@ -1,7 +1,7 @@
 {
   "Scene": "01-Operation-Nightfall",
   "FrameRate": 30,
-  "Duration": 118.791,
+  "Duration": 128.291,
   "ScreenMessagesSuppressed": true,
   "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
   "video_encoder": "h264_nvenc",
@@ -9,7 +9,7 @@
   "campaign": 5,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\05\\Scenes\\01-Operation-Nightfall.def",
   "source_sha256": "5809bb7d202415ecc67b27a1ee1bebc93dd01972d6a474308f22868c9acc94d9",
-  "mp4_sha256": "93a1db74a650c0573441a75cfde3e45acd639c76b6f9aed1d7bf3e5e1057927c",
+  "mp4_sha256": "1d2f821bbb8b80a3e54ee720ebb0c34ab5c6f7f1a4018c36bb929cedd32daebc",
   "captured_frames": 2381,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261211_213558",
   "combat_window_unbranded_seconds": [
@@ -22,6 +22,19 @@
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052"
+    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052",
+    "start": 5.4
+  },
+  "campaign_title": {
+    "text": "Operation Nightfall",
+    "duration": 5.4
+  },
+  "opening_quote": {
+    "quote": "First Fleet takes Isham. Second Fleet holds Radix.\nWe meet at Garrison.",
+    "attribution": "Force:Command  /  Operation Nightfall orders"
+  },
+  "closing_quote": {
+    "quote": "We were sent to recover the weapon.\nThe people in its path are counting on us, too.",
+    "attribution": "Fleet briefing notes  /  Garrison approach"
   }
 }

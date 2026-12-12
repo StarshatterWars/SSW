@@ -1,0 +1,13 @@
+{
+  "01-Operation-Nightfall": {
+    "show_campaign_title": true,
+    "opening": {
+      "quote": "First Fleet takes Isham. Second Fleet holds Radix.\nWe meet at Garrison.",
+      "attribution": "Force:Command  /  Operation Nightfall orders"
+    },
+    "closing": {
+      "quote": "We were sent to recover the weapon.\nThe people in its path are counting on us, too.",
+      "attribution": "Fleet briefing notes  /  Garrison approach"
+    }
+  }
+}

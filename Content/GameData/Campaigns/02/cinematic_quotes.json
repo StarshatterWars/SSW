@@ -15,5 +15,16 @@
       "follow_up_delay": 2.8,
       "follow_up_fade": 1.2
     }
+  },
+  "01-News-Start": {
+    "show_campaign_title": true,
+    "opening": {
+      "quote": "If we lose Trellis Gate,\nSolus loses its way out.",
+      "attribution": "Solus Loyalist Command  /  Emergency transmission"
+    },
+    "closing": {
+      "quote": "The call for help is through.\nThe blockade is still in place.",
+      "attribution": "ISN field report  /  Trellis"
+    }
   }
 }

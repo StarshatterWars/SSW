@@ -1,7 +1,7 @@
 {
   "Scene": "01-Campaign-Start",
   "FrameRate": 30,
-  "Duration": 93.963,
+  "Duration": 103.463,
   "ScreenMessagesSuppressed": true,
   "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
   "video_encoder": "h264_nvenc",
@@ -9,7 +9,7 @@
   "campaign": 3,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\03\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d342f5bdb124d9e8059b46df3108ebf8f21aadacab4fe007204b05c671e1ba32",
-  "mp4_sha256": "9450d6a80a80bc8fe83c90dc7a77feb0b1bff976091f84f52ebb5ea2214609fd",
+  "mp4_sha256": "bc34ff20a2cf5a59ea9bd736b087663b7d44a696256e4a95d6d69e7ca0e7d128",
   "captured_frames": 302,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign03\\01-Campaign-Start\\20261211_221854",
   "ascendance_insert": {
@@ -28,6 +28,19 @@
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052"
+    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052",
+    "start": 5.4
+  },
+  "campaign_title": {
+    "text": "Operation Shining Fortress",
+    "duration": 5.4
+  },
+  "opening_quote": {
+    "quote": "Hold Janus.\nKeep Borova\u2019s evacuation lanes open.",
+    "attribution": "Force:Space  /  Fourth and Fifth Fleet orders"
+  },
+  "closing_quote": {
+    "quote": "Every hour we hold the line\nbuys another hour for the evacuation.",
+    "attribution": "Fourth Fleet signal log  /  Borova"
   }
 }
