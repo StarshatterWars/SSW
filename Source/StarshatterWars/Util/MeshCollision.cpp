@@ -1,6 +1,7 @@
 #include "MeshCollision.h"
 #include "Surface.h"
 #include "SimModel.h"
+#include "Algo/Partition.h"
 #include "Algo/Sort.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 
@@ -19,12 +20,76 @@ int32 BuildNode(FSurfaceCollisionCache& C, TConstArrayView<FBox> BoundsByTriangl
     for (int32 I=First; I<First+Count; ++I) Box += BoundsByTriangle[C.TriangleOrder[I]];
     C.Nodes[Id].Bounds=Box;
     if (Count<=8) { C.Nodes[Id].First=First; C.Nodes[Id].Count=Count; return Id; }
-    const FVector Size=Box.GetSize();
-    const int32 Axis=Size.X>Size.Y ? (Size.X>Size.Z ? 0:2) : (Size.Y>Size.Z ? 1:2);
-    Algo::Sort(MakeArrayView(C.TriangleOrder.GetData()+First,Count),[BoundsByTriangle,Axis](int32 A,int32 B)
-    { return BoundsByTriangle[A].GetCenter()[Axis]<BoundsByTriangle[B].GetCenter()[Axis]; });
-    const int32 Half=Count/2;
-    const int32 Left=BuildNode(C,BoundsByTriangle,First,Half), Right=BuildNode(C,BoundsByTriangle,First+Half,Count-Half);
+    FBox Centres(ForceInit);
+    TArrayView<int32> Order = MakeArrayView(C.TriangleOrder.GetData() + First, Count);
+    for (int32 Triangle : Order)
+        Centres += BoundsByTriangle[Triangle].GetCenter();
+    const FVector Span = Centres.GetSize();
+    const int32 Axis = Span.X > Span.Y ? (Span.X > Span.Z ? 0 : 2) : (Span.Y > Span.Z ? 1 : 2);
+    int32 LeftCount = 0;
+
+    // Prefer disjoint small boxes to a median split through a dense group of faces.
+    constexpr int32 BinCount = 8;
+    if (Count >= 16 && Span[Axis] > UE_DOUBLE_SMALL_NUMBER)
+    {
+        struct FBin
+        {
+            FBox Bounds{ForceInit};
+            int32 Count = 0;
+        };
+        FBin Bins[BinCount];
+        const auto BinFor = [BoundsByTriangle, Axis, Origin = Centres.Min[Axis], InvWidth = BinCount / Span[Axis]](int32 Triangle)
+        {
+            return FMath::Clamp(int32((BoundsByTriangle[Triangle].GetCenter()[Axis] - Origin) * InvWidth), 0, BinCount - 1);
+        };
+        for (int32 Triangle : Order)
+        {
+            FBin& Bin = Bins[BinFor(Triangle)];
+            Bin.Bounds += BoundsByTriangle[Triangle];
+            ++Bin.Count;
+        }
+
+        const auto Area = [](const FBox& Bounds)
+        {
+            const FVector D = Bounds.GetSize();
+            return D.X * D.Y + D.Y * D.Z + D.Z * D.X;
+        };
+        FBox Tail(ForceInit);
+        double RightAreas[BinCount - 1];
+        for (int32 I = BinCount - 1; I > 0; --I)
+        {
+            Tail += Bins[I].Bounds;
+            RightAreas[I - 1] = Tail.IsValid ? Area(Tail) : 0.0;
+        }
+        FBox Head(ForceInit);
+        int32 HeadCount = 0;
+        int32 Split = INDEX_NONE;
+        double BestCost = TNumericLimits<double>::Max();
+        for (int32 I = 0; I < BinCount - 1; ++I)
+        {
+            Head += Bins[I].Bounds;
+            HeadCount += Bins[I].Count;
+            if (HeadCount < Count / 8 || Count - HeadCount < Count / 8) continue;
+            const double Cost = HeadCount * Area(Head) + (Count - HeadCount) * RightAreas[I];
+            if (Cost < BestCost)
+            {
+                BestCost = Cost;
+                Split = I;
+            }
+        }
+        if (Split != INDEX_NONE)
+            LeftCount = Algo::Partition(Order, [&](int32 Triangle) { return BinFor(Triangle) <= Split; });
+    }
+    if (LeftCount == 0 || LeftCount == Count)
+    {
+        Algo::Sort(Order, [BoundsByTriangle, Axis](int32 A, int32 B)
+        {
+            return BoundsByTriangle[A].GetCenter()[Axis] < BoundsByTriangle[B].GetCenter()[Axis];
+        });
+        LeftCount = Count / 2;
+    }
+    const int32 Left = BuildNode(C, BoundsByTriangle, First, LeftCount);
+    const int32 Right = BuildNode(C, BoundsByTriangle, First + LeftCount, Count - LeftCount);
     C.Nodes[Id].Left=Left; C.Nodes[Id].Right=Right;
     return Id;
 }
