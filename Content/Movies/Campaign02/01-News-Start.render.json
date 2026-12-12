@@ -14,7 +14,7 @@
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
   "source_sha256": "369c7a6f26be2b538798ee6ba8fc2167aaa1f08ad00971f4af8a9361b49c9ed7",
-  "mp4_sha256": "713ad7760c5b17d00498e21c911e4fbca200a21afb8098e21181e228dcc92b36",
+  "mp4_sha256": "f48f5a2cf93ba0953fa1881acc0a8c7f2e2535c7ed22909d46ca02d386375290",
   "captured_frames": 2685,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261212_085354",
   "optical_finish": "Four incoming bolts and hull impacts at 8.63, 10.37, 13.33 and 15.67 seconds",
@@ -40,6 +40,7 @@
     "quote": "The call for help is through.\nThe blockade is still in place.",
     "attribution": "ISN field report  /  Trellis"
   },
+  "isn_corner_bug": "lower left",
   "broadcast_finish": "Operation Highland",
   "replacement_picture": {
     "sha256": "28f2d5864772ea1ce9f54b486e2ac9bf2ff7ab2399427fb6b1c69f7d5bc9838d",

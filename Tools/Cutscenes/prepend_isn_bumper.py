@@ -35,7 +35,7 @@ def bumper_art(source: str, seconds: float) -> str:
 
 
 def overlay_bug(picture: str, output: str, start: float, end: float) -> str:
-    return f"[{picture}][bug]overlay=x=W-100-w/2:y=H-58-h/2:enable='{report_program(start, end)}'[{output}]"
+    return f"[{picture}][bug]overlay=x=62+(125-w)/2:y=H-58-h/2:enable='{report_program(start, end)}'[{output}]"
 
 
 def broadcast_filters(work: Path, headline: str, start: float, end: float) -> str:
@@ -46,8 +46,8 @@ def broadcast_filters(work: Path, headline: str, start: float, end: float) -> st
     on_air = f"enable='{report_program(start, end)}'"
     lead = f"enable='gte(t,{start + 0.65:.6f})*lt(t,{min(start + 5.65, end):.6f})'"
     return ",".join((
-        f"drawbox=x=iw-163:y=ih-80:w=125:h=44:color=0x10243a:t=fill:{on_air}",
-        f"drawbox=x=iw-163:y=ih-80:w=125:h=2:color=0x789fbc:t=fill:{on_air}",
+        f"drawbox=x=62:y=ih-80:w=125:h=44:color=0x10243a:t=fill:{on_air}",
+        f"drawbox=x=62:y=ih-80:w=125:h=2:color=0x789fbc:t=fill:{on_air}",
         f"drawbox=x=62:y=846:w=548:h=81:color=0x10243a@0.92:t=fill:{lead}",
         f"drawbox=x=62:y=846:w=4:h=81:color=0x789fbc:t=fill:{lead}",
         f"drawtext={regular}:text=ISN NETWORK UPDATE:fontsize=19:fontcolor=0xaecfe6:x=83:y=855:{lead}",
@@ -86,6 +86,13 @@ def replace_bumper(source: Path, destination: Path, ffmpeg: str, video_encoder: 
         work = Path(temp)
         output = work / destination.name
         filters = broadcast_filters(work, report_headline(manifest), report_start, end - 0.75)
+        if manifest.get("isn_corner_bug") != "lower left" and (replace_seconds or not report_video):
+            # Earlier renders baked a right-hand text bug into the report picture.
+            cleanup_start = report_start + (replace_seconds or 0) - (0.35 if replace_seconds else 0)
+            filters = (
+                "delogo=x=1755:y=998:w=129:h=48:"
+                f"enable='{report_program(cleanup_start, end)}'," + filters
+            )
         extra_inputs, plate, picture = [], "", "0:v"
         if report_video:
             extra_inputs = ["-i", str(report_video.resolve())]
@@ -115,6 +122,7 @@ def replace_bumper(source: Path, destination: Path, ffmpeg: str, video_encoder: 
         subprocess.run([ffmpeg, "-v", "error", "-i", str(output), "-f", "null", "-"], check=True)
         bumper["art_sha256"] = hashlib.sha256(BUMPER_ART.read_bytes()).hexdigest()
         bumper["appearance"] = "Transparent stamped-metal wordmark on matte navy"
+        manifest["isn_corner_bug"] = "lower left"
         manifest["broadcast_finish"] = report_headline(manifest)
         if report_video:
             manifest["replacement_picture"] = {
@@ -196,6 +204,7 @@ def prepend(source: Path, destination: Path, ffmpeg: str, video_encoder: str) ->
         manifest["Duration"] = round(duration, 3)
         manifest["mp4_sha256"] = hashlib.sha256(output.read_bytes()).hexdigest()
         manifest["video_encoder"] = encoder_name
+        manifest["isn_corner_bug"] = "lower left"
         manifest["broadcast_finish"] = report_headline(manifest)
         if title:
             manifest["campaign_title"] = {"text": title, "duration": card_duration(opening, title)}

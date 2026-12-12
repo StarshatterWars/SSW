@@ -9,7 +9,7 @@
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\03-Blockade-Broken.def",
   "source_sha256": "50f0dcfb68ff2b19c50b1de28595fbfdf49f3ce29d7c792357317d1d50ae856f",
-  "mp4_sha256": "7fed46e9060cdb951be9cfc71f13c5a36f292e6ab6208e742b3d9942c8e0756b",
+  "mp4_sha256": "8ccc92589b70dfc8d074ff435fd7b4963080c98bc01e5e3d49f31e04fa379d53",
   "captured_frames": 1648,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\03-Blockade-Broken\\20261212_100132",
   "opening_quote": {
@@ -32,6 +32,7 @@
     "art_sha256": "7091fdfdbe79fda3156aea9ce3a969a4dffa7b7ca99c75b7eef3c36eaf6291a5",
     "appearance": "Transparent stamped-metal wordmark on matte navy"
   },
+  "isn_corner_bug": "lower left",
   "broadcast_finish": "Trellis blockade broken",
   "replacement_picture": {
     "sha256": "ac70fbb876a96efca9436806494dad8c402726c87158372d095d73086ec77d05",

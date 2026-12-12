@@ -9,7 +9,7 @@
   "campaign": 4,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\04\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d12de96a000b55d77a58736e6e47bc88a46c0d66071ce7358a2b08ba1203653f",
-  "mp4_sha256": "acf7fe569b51050c077420a04f2327e74c179d10d668c74a1203d748950d63bc",
+  "mp4_sha256": "6fb0bf74995963e70264651c76a83b50b1f8308e6e49528c7cdcb067c8c0c0d6",
   "captured_frames": 167,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261211_213322",
   "combat_window_unbranded_seconds": [
@@ -38,5 +38,6 @@
     "quote": "The fleet is ready to move.\nThe new intelligence may change where we send it.",
     "attribution": "Force:Intel dispatch  /  Ostara"
   },
+  "isn_corner_bug": "lower left",
   "broadcast_finish": "Operation Firestorm"
 }
