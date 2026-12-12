@@ -1,6 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "ShipMFDPreview.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/LineBatchComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "PreviewScene.h"
 #include "WaypointActor.h"
 #include "ProceduralMeshComponent.h"
 #include "GameStructs_System.h"
@@ -20,6 +24,31 @@
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPreviewWorldTearDownTest, "Starshatter.MFD.PreviewWorldTearDown",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPreviewWorldTearDownTest::RunTest(const FString& Parameters)
+{
+    const auto Settings = FPreviewScene::ConstructionValues().SetEditor(false).SetCreatePhysicsScene(false);
+    FPreviewScene Scene(Settings);
+    FPreviewScene Other(Settings);
+    UActorComponent* Directional = Scene.DirectionalLight;
+    UActorComponent* Sky = Scene.SkyLight;
+    UActorComponent* Lines = Scene.GetLineBatcher();
+    if (!TestTrue(TEXT("The preview starts with three registered components"),
+        Directional && Directional->IsRegistered() && Sky && Sky->IsRegistered() && Lines && Lines->IsRegistered()))
+        return false;
+
+    Other.GetWorld()->BeginTearingDown();
+    TestTrue(TEXT("Tearing down another world leaves this preview registered"),
+        Directional->IsRegistered() && Sky->IsRegistered() && Lines->IsRegistered());
+    Scene.GetWorld()->BeginTearingDown();
+    TestFalse(TEXT("Directional light is unregistered before world cleanup"), Directional->IsRegistered());
+    TestFalse(TEXT("Sky light is unregistered before world cleanup"), Sky->IsRegistered());
+    TestFalse(TEXT("Line batcher is unregistered before world cleanup"), Lines->IsRegistered());
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShipMFDisolationTest,"Starshatter.MFD.PreviewIsolationAndTargetReplacement",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FShipMFDisolationTest::RunTest(const FString& Parameters)
 {

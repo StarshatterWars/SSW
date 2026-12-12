@@ -1,7 +1,10 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 #include "StarshatterWars.h"
 #include "PerformanceCapture.h"
+#include "Components/ActorComponent.h"
+#include "Engine/World.h"
 #include "Modules/ModuleManager.h"
+#include "UObject/UObjectHash.h"
 #if UE_SERVER && defined(SSW_FRACTALVERSE)
 #include "Misc/ConfigCacheIni.h"
 #include "UObject/UnrealType.h"
@@ -16,11 +19,33 @@
 
 class FStarshatterWarsModule final : public FDefaultGameModuleImpl
 {
+    FDelegateHandle PreviewTearDownHandle;
+
+    static void UnregisterPreviewComponents(UWorld* World)
+    {
+        if (!World || World->WorldType != EWorldType::GamePreview)
+            return;
+
+        // Game engine cleanup can reach the UMG preview world before FPreviewScene's
+        // engine-exit callback. These transient components have no actor to unregister them.
+        TArray<UActorComponent*, TInlineAllocator<8>> Components;
+        ForEachObjectWithOuter(GetTransientPackage(), [World, &Components](UObject* Object)
+        {
+            if (auto* Component = Cast<UActorComponent>(Object);
+                Component && Component->IsRegistered() && !Component->GetOwner() && Component->GetWorld() == World)
+                Components.Add(Component);
+        }, EGetObjectsFlags::None);
+
+        for (UActorComponent* Component : Components)
+            Component->UnregisterComponent();
+    }
+
 public:
     virtual void StartupModule() override
     {
         FDefaultGameModuleImpl::StartupModule();
         SSWPerformanceCapture::Initialize();
+        PreviewTearDownHandle = FWorldDelegates::OnWorldBeginTearDown.AddStatic(&UnregisterPreviewComponents);
 #if UE_SERVER && defined(SSW_FRACTALVERSE)
         constexpr const TCHAR* NativeInstance=TEXT("/Script/StarshatterWars.SSWGameInstance");
         if(GConfig) GConfig->SetString(TEXT("/Script/EngineSettings.GameMapsSettings"),
@@ -49,6 +74,7 @@ public:
     }
     virtual void ShutdownModule() override
     {
+        FWorldDelegates::OnWorldBeginTearDown.Remove(PreviewTearDownHandle);
         SSWPerformanceCapture::Shutdown();
         FDefaultGameModuleImpl::ShutdownModule();
     }
