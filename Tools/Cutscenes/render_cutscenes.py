@@ -81,7 +81,7 @@ def assemble_cue_audio(ffmpeg, stems, output, cues, duration):
                     "-map", "[audio]", "-c:a", "pcm_s16le", str(output)], check=True)
 
 
-def cinematic_filters(duration, scene, notices_suppressed=False, news_report=False):
+def cinematic_filters(duration, scene, notices_suppressed=False):
     filters = "eq=contrast=1.035:brightness=0.003:saturation=1.025,vignette=angle=PI/9"
     if scene.casefold() == "03-blockade-broken":
         filters = (
@@ -91,9 +91,6 @@ def cinematic_filters(duration, scene, notices_suppressed=False, news_report=Fal
         )
     if scene.casefold()=="battleattract" and not notices_suppressed:
         filters = "delogo=x=24:y=88:w=470:h=108:show=0," + filters
-    if news_report:
-        # A small documentary channel bug; safe margins and modest opacity.
-        filters += ",drawbox=x=iw-163:y=ih-80:w=125:h=44:color=black@0.3:t=fill,drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':text=ISN:fontsize=30:fontcolor=white@0.72:x=w-147:y=h-73"
     return filters + f",fade=t=in:st=0:d=0.65,fade=t=out:st={max(0,duration-0.75):.3f}:d=0.75"
 
 
@@ -188,6 +185,7 @@ def main():
 
 def render_scene(args, ffmpeg, number, scene, source, build_hash, destination):
     source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+    news_report = is_news_report(source, number, scene)
     safe = re.sub(r'[^\w. -]', '_', scene)
     run = args.finish_capture.resolve() if args.finish_capture else ROOT / "Saved/CutsceneRenders" / f"Campaign{number:02d}" / safe / time.strftime("%Y%m%d_%H%M%S")
     if not args.finish_capture: run.mkdir(parents=True, exist_ok=False)
@@ -196,8 +194,20 @@ def render_scene(args, ffmpeg, number, scene, source, build_hash, destination):
     command.extend(args.ue_arg)
     if args.audio_stems:
         command.append("-SSWRenderFixedFrames")
-    if args.source:
-        command.append(f"-SSWRenderSource={source.as_posix()}")
+    capture_source = source if args.source else None
+    if news_report and not args.finish_capture:
+        # The full opening ident is applied during encoding. Suppress the
+        # legacy in-scene copy only for video capture.
+        authored = source.read_text(encoding="utf-8-sig")
+        without_ident, removed = re.subn(
+            r'^event:[^\n]*\bimage\s*:\s*"News"[^\n]*\n',
+            "", authored, flags=re.M | re.I,
+        )
+        if removed:
+            capture_source = run / source.name
+            capture_source.write_text(without_ident, encoding="utf-8")
+    if capture_source:
+        command.append(f"-SSWRenderSource={capture_source.as_posix()}")
     if not args.visible:
         command.append("-RenderOffscreen")
     if not args.finish_capture:
@@ -243,8 +253,7 @@ def render_scene(args, ffmpeg, number, scene, source, build_hash, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = run / "encoded.mp4"
     logo = ROOT / "Content/UI/Campaigns/01/StarshatterWars.png"
-    news_report = is_news_report(source, number, scene)
-    inputs, visual, video_map = [], ["-vf", cinematic_filters(duration, scene, metadata.get("ScreenMessagesSuppressed", False), news_report)], "0:v:0"
+    inputs, visual, video_map = [], ["-vf", cinematic_filters(duration, scene, metadata.get("ScreenMessagesSuppressed", False))], "0:v:0"
     if scene.casefold() == "intro" and logo.is_file():
         # Match the original authored closing artwork, without stale live HUD captions.
         # Imported UI PNGs can carry non-image padding after IEND. Preserve every
@@ -275,7 +284,7 @@ def render_scene(args, ffmpeg, number, scene, source, build_hash, destination):
     temporary.replace(destination)
     if scene.casefold()=="intro" and logo.is_file():
         metadata["clean_closing_card_sha256"]=hashlib.sha256(logo.read_bytes()).hexdigest()
-    metadata.update({"cinematic_finish": "contrast, subtle vignette and fades; ISN on documentary clips", "video_encoder": args.selected_encoder, "render_inputs_sha256": build_hash, "campaign": number, "source_def": str(source), "source_sha256": source_hash, "mp4_sha256": hashlib.sha256(destination.read_bytes()).hexdigest(), "captured_frames": len(frames), "render_directory": str(run)})
+    metadata.update({"cinematic_finish": "contrast, subtle vignette and fades", "video_encoder": args.selected_encoder, "render_inputs_sha256": build_hash, "campaign": number, "source_def": str(source), "source_sha256": source_hash, "mp4_sha256": hashlib.sha256(destination.read_bytes()).hexdigest(), "captured_frames": len(frames), "render_directory": str(run)})
     destination.with_suffix(".render.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     if news_report and not args.unbranded:
         from prepend_isn_bumper import prepend

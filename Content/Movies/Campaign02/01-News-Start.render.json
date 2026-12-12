@@ -14,7 +14,7 @@
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
   "source_sha256": "369c7a6f26be2b538798ee6ba8fc2167aaa1f08ad00971f4af8a9361b49c9ed7",
-  "mp4_sha256": "356d0f8e1a0b2a950c5124cb3a2d605591ccb1037421771b76a44b23fc9e76e8",
+  "mp4_sha256": "713ad7760c5b17d00498e21c911e4fbca200a21afb8098e21181e228dcc92b36",
   "captured_frames": 2685,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261212_085354",
   "optical_finish": "Four incoming bolts and hull impacts at 8.63, 10.37, 13.33 and 15.67 seconds",
@@ -24,8 +24,9 @@
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052",
-    "start": 5.4
+    "art_sha256": "7091fdfdbe79fda3156aea9ce3a969a4dffa7b7ca99c75b7eef3c36eaf6291a5",
+    "start": 5.4,
+    "appearance": "Transparent stamped-metal wordmark on matte navy"
   },
   "campaign_title": {
     "text": "Operation Highland",
@@ -38,5 +39,10 @@
   "closing_quote": {
     "quote": "The call for help is through.\nThe blockade is still in place.",
     "attribution": "ISN field report  /  Trellis"
+  },
+  "broadcast_finish": "Operation Highland",
+  "replacement_picture": {
+    "sha256": "28f2d5864772ea1ce9f54b486e2ac9bf2ff7ab2399427fb6b1c69f7d5bc9838d",
+    "seconds": 6.35
   }
 }

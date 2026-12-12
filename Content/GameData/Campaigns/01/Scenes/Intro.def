@@ -116,11 +116,11 @@ element: {
    iff:       1
    playable:  false
    region:    "Borova"
-   loc:       (2023.847577, 14400, 0)
+   loc:       (1089.411577, 14400, 0)
 
-   // Offset leg into a 15-degree port turn and a straight final to the existing recovery handoff.
-   navpt:     { cmd: Vector, loc: (1220, 11400, 0), speed: 250 }
-   navpt:     { cmd: RTB,    loc: (1220, 7400, 0), speed: 100 }
+   // Complete the 15-degree port turn on the outer leg, on the Deck 3 ILS centerline.
+   navpt:     { cmd: Vector, loc: (285.564, 11400, 0), speed: 250 }
+   navpt:     { cmd: RTB,    loc: (285.564, 7400, 0), speed: 100 }
 }
 
 // Narration keeps its authored timing. The shuttle holds for the opening
@@ -139,8 +139,9 @@ event: { type: Message, time: 15, sound: "Intro-2" }
 event: { type: Message, time: 69, trigger: Range, trigger_ship: "Proteus", trigger_target: "Archon", trigger_param: 3900, sound: "Intro-3" }
 
 // The carrier answers only after the real recovery completes.
+// The shot stays with the stationary camera pod through the fleet departure.
 event: { type: Message, trigger: Dock, trigger_ship: "Proteus", sound: "Intro-4" }
-event: { type: Camera, trigger: Dock, trigger_ship: "Proteus", param: 3, target: "Archon", vec: (2,0.3,6000) }
+event: { type: Camera, trigger: Dock, trigger_ship: "Proteus", param: 3, target: "Falcon", vec: (2,0.25,3600) }
 event: { type: Camera, trigger: Dock, trigger_ship: "Proteus", param: 5, vec: (0.05,0,0) }
 
 event: { type: Jump, trigger: Dock, trigger_ship: "Proteus", delay: 9, event_ship: "Simmons", target: "Tulkas" }

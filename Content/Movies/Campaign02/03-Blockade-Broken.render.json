@@ -8,10 +8,10 @@
   "render_inputs_sha256": "8cd86ff59f640e566a46f858802875d7af005f5a49aa24c0ecc2a6508a86a8a9",
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\03-Blockade-Broken.def",
-  "source_sha256": "1793cf969da51737da17eff92596d73f0b5577a0db01865de7d7c2f93c681365",
-  "mp4_sha256": "cc004848aaf2f516051e875262e1c972fed4ac59e4005c6d0fd1f635b8ab7a3c",
+  "source_sha256": "50f0dcfb68ff2b19c50b1de28595fbfdf49f3ce29d7c792357317d1d50ae856f",
+  "mp4_sha256": "7fed46e9060cdb951be9cfc71f13c5a36f292e6ab6208e742b3d9942c8e0756b",
   "captured_frames": 1648,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\03-Blockade-Broken\\20261211_220131",
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\03-Blockade-Broken\\20261212_100132",
   "opening_quote": {
     "quote": "We don\u2019t have to beat the blockade.\nWe just have to get the messages through.",
     "attribution": "Blockade runner captain   /   Trellis"
@@ -29,6 +29,14 @@
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "287fe1a738c7bee19a3ddd26af4233549f0d7dbf6ae4e6158012af539195e2c7"
-  }
+    "art_sha256": "7091fdfdbe79fda3156aea9ce3a969a4dffa7b7ca99c75b7eef3c36eaf6291a5",
+    "appearance": "Transparent stamped-metal wordmark on matte navy"
+  },
+  "broadcast_finish": "Trellis blockade broken",
+  "replacement_picture": {
+    "sha256": "ac70fbb876a96efca9436806494dad8c402726c87158372d095d73086ec77d05",
+    "seconds": null,
+    "opening_capture": "20261212_100436"
+  },
+  "optical_finish": "Oblique Farcaster opening, earlier Archon and relief convoy shots, lifted midtones"
 }

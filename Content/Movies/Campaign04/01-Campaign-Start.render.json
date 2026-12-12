@@ -9,7 +9,7 @@
   "campaign": 4,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\04\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d12de96a000b55d77a58736e6e47bc88a46c0d66071ce7358a2b08ba1203653f",
-  "mp4_sha256": "3f2390c3b658b560d4c58cfa67a1e0369df6b2a2afa129eaa43226ddc6b961e3",
+  "mp4_sha256": "acf7fe569b51050c077420a04f2327e74c179d10d668c74a1203d748950d63bc",
   "captured_frames": 167,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261211_213322",
   "combat_window_unbranded_seconds": [
@@ -22,8 +22,9 @@
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052",
-    "start": 5.4
+    "art_sha256": "7091fdfdbe79fda3156aea9ce3a969a4dffa7b7ca99c75b7eef3c36eaf6291a5",
+    "start": 5.4,
+    "appearance": "Transparent stamped-metal wordmark on matte navy"
   },
   "campaign_title": {
     "text": "Operation Firestorm",
@@ -36,5 +37,6 @@
   "closing_quote": {
     "quote": "The fleet is ready to move.\nThe new intelligence may change where we send it.",
     "attribution": "Force:Intel dispatch  /  Ostara"
-  }
+  },
+  "broadcast_finish": "Operation Firestorm"
 }

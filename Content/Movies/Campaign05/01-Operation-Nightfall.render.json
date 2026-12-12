@@ -9,7 +9,7 @@
   "campaign": 5,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\05\\Scenes\\01-Operation-Nightfall.def",
   "source_sha256": "5809bb7d202415ecc67b27a1ee1bebc93dd01972d6a474308f22868c9acc94d9",
-  "mp4_sha256": "1d2f821bbb8b80a3e54ee720ebb0c34ab5c6f7f1a4018c36bb929cedd32daebc",
+  "mp4_sha256": "f867bc3a8e8597e5064814c4495a409e4b8d8b0ea44bf42d23109acf5308d0bd",
   "captured_frames": 2381,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261211_213558",
   "combat_window_unbranded_seconds": [
@@ -22,8 +22,9 @@
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052",
-    "start": 5.4
+    "art_sha256": "7091fdfdbe79fda3156aea9ce3a969a4dffa7b7ca99c75b7eef3c36eaf6291a5",
+    "start": 5.4,
+    "appearance": "Transparent stamped-metal wordmark on matte navy"
   },
   "campaign_title": {
     "text": "Operation Nightfall",
@@ -36,5 +37,6 @@
   "closing_quote": {
     "quote": "We were sent to recover the weapon.\nThe people in its path are counting on us, too.",
     "attribution": "Fleet briefing notes  /  Garrison approach"
-  }
+  },
+  "broadcast_finish": "Operation Nightfall"
 }
