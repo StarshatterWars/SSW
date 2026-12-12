@@ -22,6 +22,10 @@
 */
 
 #include "ShipActor.h"
+#include "ConvexVolume.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "SceneView.h"
 #include "Misc/PackageName.h"
 #include "NativeShipGeometry.h"
 #include "CollisionQueryParams.h"
@@ -760,6 +764,71 @@ void AShipActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
     Super::EndPlay(EndPlayReason);
 }
 
+namespace
+{
+struct FShipLightingView
+{
+    FConvexVolume Frustum;
+    FVector Origin;
+    double LodFactor;
+    bool bPerspective;
+};
+
+bool ShipLightAffectsLocalView(const Ship* Vessel, const UPointLightComponent& Light)
+{
+    const SimRegion* Region = Vessel ? Vessel->GetRegion() : nullptr;
+    UWorld* World = Light.GetWorld();
+    if (!Region || !Region->IsOrbital() || !World || !World->IsGameWorld())
+        return true;
+
+    static TWeakObjectPtr<UWorld> CachedWorld;
+    static uint64 CachedFrame = MAX_uint64;
+    static TArray<FShipLightingView, TInlineAllocator<2>> Views;
+    static const IConsoleVariable* MinimumScreenRadius = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MinScreenRadiusForLights"));
+    if (CachedWorld.Get() != World || CachedFrame != GFrameCounter)
+    {
+        CachedWorld = World;
+        CachedFrame = GFrameCounter;
+        Views.Reset();
+        const UGameViewportClient* Viewport = World->GetGameViewport();
+        if (Viewport && Viewport->Viewport)
+            for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+                if (const APlayerController* Controller = It->Get(); Controller && Controller->IsLocalController())
+                    if (const ULocalPlayer* Local = Controller->GetLocalPlayer())
+                    {
+                        FSceneViewProjectionData Projection;
+                        if (!Local->GetProjectionData(Viewport->Viewport, Projection)) continue;
+                        FShipLightingView& View = Views.AddDefaulted_GetRef();
+                        View.Origin = Projection.ViewOrigin;
+                        View.LodFactor = Controller->LocalPlayerCachedLODDistanceFactor;
+                        View.bPerspective = Projection.IsPerspectiveProjection();
+                        GetViewFrustumBounds(View.Frustum, Projection.ComputeViewProjectionMatrix(), true);
+                    }
+    }
+
+    // No scene view is available during initialization or in preview worlds.
+    if (Views.IsEmpty()) return true;
+    const FVector Position = Light.GetComponentLocation();
+    const double Radius = FMath::Max(1.0, static_cast<double>(Light.AttenuationRadius));
+    const double ScreenRadius = MinimumScreenRadius ? MinimumScreenRadius->GetFloat() : 0.0;
+    for (const FShipLightingView& View : Views)
+    {
+        if (!View.Frustum.IntersectSphere(Position, Radius + 200.0)) continue;
+        // Give the renderer extra distance for camera motion and FOV changes.
+        const double ScreenFactor = FMath::Min(.0002, ScreenRadius / Radius) * View.LodFactor;
+        if (!View.bPerspective || FVector::DistSquared(Position, View.Origin) * FMath::Square(ScreenFactor) < 1.44)
+            return true;
+    }
+    return false;
+}
+
+void CullOrbitalShipLight(const Ship* Vessel, UPointLightComponent& Light)
+{
+    const bool bHidden = !Light.IsVisible() || !ShipLightAffectsLocalView(Vessel, Light);
+    if (Light.bHiddenInGame != bHidden) Light.SetHiddenInGame(bHidden);
+}
+}
+
 void
 AShipActor::Tick(float DeltaTime)
 {
@@ -768,6 +837,8 @@ AShipActor::Tick(float DeltaTime)
     if (RuntimeShip)
     {
         UpdateFromRuntimeShip(DeltaTime);
+        for (UNavLightComponent* Light : NavLights)
+            if (Light) CullOrbitalShipLight(RuntimeShip, *Light);
         UpdateTurretActors();
         UpdateMainEnginesFromRuntime(DeltaTime);
         UpdateEngineAudioFromRuntime(DeltaTime);
@@ -1366,7 +1437,7 @@ void AShipActor::UpdateNavLights()
             continue;
 
         Light->SetVisibility(bVisible);
-        Light->SetHiddenInGame(!bVisible);
+        CullOrbitalShipLight(RuntimeShip, *Light);
         if (NavLightBulbMeshes.IsValidIndex(Index) && NavLightBulbMeshes[Index])
         {
             NavLightBulbMeshes[Index]->SetVisibility(bVisible);
@@ -2034,7 +2105,7 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
         HullMesh->SetCustomPrimitiveDataFloat(1,InShip?float(GetTypeHash(FString(InShip->GetName()))%65536)/65536.f:0.f);
         ApplyFleetRoleMarkings(*HullMesh, InShip ? InShip->Design() : nullptr, InShip ? InShip->Registry() : nullptr);
     }
-    NativeGeometry.Reset();
+    if (GIsEditor) NativeGeometry.Reset();
     if(InShip) InShip->BindNativePresentation(this);
     RefreshFuelPort();
     if (auto* Emblem = FindComponentByTag<UStaticMeshComponent>(TEXT("FleetFactionInsignia")))
@@ -2869,6 +2940,8 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
         if (Glow)
         {
             if(Glow->IsVisible()!=bAlive) Glow->SetVisibility(bAlive);
+            CullOrbitalShipLight(RuntimeShip, *Glow);
+            if (Glow->bHiddenInGame) continue;
             const float Intensity = (.5f + 2.f * FMath::Clamp(MainEngineVisualPower, 0.f, 1.f))
                 * (bSurfaceFlight ? .15f : 1.f);
             if(Glow->Intensity!=Intensity) Glow->SetIntensity(Intensity);

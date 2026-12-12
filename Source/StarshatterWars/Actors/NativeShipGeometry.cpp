@@ -55,11 +55,29 @@ void Collect(AShipActor const& Actor,TArray<TPair<UStaticMeshComponent*,Weapon*>
         Add(Mount->GetChildActor());for(const auto& Barrel:Mount->BarrelComponents) if(Barrel) Add(Barrel->GetChildActor());
     }
 }
+// Cooked mesh geometry is immutable and identical between actors that use
+// the same asset. Keep only a weak entry so the last user releases the model.
+using FSharedHullModels = TMap<TWeakObjectPtr<UStaticMesh>, TWeakPtr<SimModel>>;
+FSharedHullModels* SharedHullModels(bool bPortMesh)
+{
+    if (GIsEditor || !IsInGameThread()) return nullptr;
+    static FSharedHullModels CollisionModels;
+    static FSharedHullModels PortModels;
+    return bPortMesh ? &PortModels : &CollisionModels;
+}
 }
 TSharedPtr<SimModel> FNativeShipGeometry::Model(UStaticMesh* Mesh)
 {
     if(!Mesh) return {};
     if(auto* Cached=Models.Find(Mesh)) return *Cached;
+    FSharedHullModels* Shared = SharedHullModels(false);
+    if (Shared)
+        if (const TWeakPtr<SimModel>* Existing = Shared->Find(Mesh))
+            if (TSharedPtr<SimModel> Model = Existing->Pin())
+            {
+                Models.Add(Mesh, Model);
+                return Model;
+            }
     TArray<FVector> Vertices;TArray<int32> Indices;
     if(UBodySetup* Body=Mesh->GetBodySetup())
     {
@@ -88,6 +106,13 @@ TSharedPtr<SimModel> FNativeShipGeometry::Model(UStaticMesh* Mesh)
     TSharedPtr<SimModel> Result;
     if(!Vertices.IsEmpty() && !Indices.IsEmpty()) {Result=MakeShared<SimModel>();AddFaces(*Result,Vertices,Indices);}
     else UE_LOG(LogTemp,Warning,TEXT("[NativeHullCollision] No cooked/CPU triangle geometry for %s; legacy fallback retained"),*Mesh->GetPathName());
+    if (Shared && Result)
+    {
+        // Reclaim entries from meshes that were unloaded between missions.
+        for (auto It = Shared->CreateIterator(); It; ++It)
+            if (!It.Key().IsValid() || !It.Value().IsValid()) It.RemoveCurrent();
+        Shared->Add(Mesh, Result);
+    }
     Models.Add(Mesh,Result);return Result;
 }
 int32 FNativeShipGeometry::Ray(const AShipActor& Actor,const Camera& Frame,const FVector& Origin,const FVector& Direction,double Length,FVector& Hit,Weapon*& HitWeapon)
@@ -116,6 +141,14 @@ TSharedPtr<SimModel> FNativeShipGeometry::PortModel(UStaticMesh* Mesh)
 {
     if(!Mesh)return {};
     if(auto* Cached=PortModels.Find(Mesh))return *Cached;
+    FSharedHullModels* Shared = SharedHullModels(true);
+    if (Shared)
+        if (const TWeakPtr<SimModel>* Existing = Shared->Find(Mesh))
+            if (TSharedPtr<SimModel> Model = Existing->Pin())
+            {
+                PortModels.Add(Mesh, Model);
+                return Model;
+            }
     TSharedPtr<SimModel> Result;
     const auto* Render=Mesh->GetRenderData();
     if(Render && Render->LODResources.Num() && (GIsEditor || Mesh->bAllowCPUAccess))
@@ -125,6 +158,13 @@ TSharedPtr<SimModel> FNativeShipGeometry::PortModel(UStaticMesh* Mesh)
             Vertices.Add(FVector(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(I)));
         for(int32 I=0;I<LOD.IndexBuffer.GetNumIndices();++I)Indices.Add(LOD.IndexBuffer.GetIndex(I));
         if(!Vertices.IsEmpty() && !Indices.IsEmpty()){Result=MakeShared<SimModel>();AddFaces(*Result,Vertices,Indices);}
+    }
+    if (Shared && Result)
+    {
+        // Reclaim entries from meshes that were unloaded between missions.
+        for (auto It = Shared->CreateIterator(); It; ++It)
+            if (!It.Key().IsValid() || !It.Value().IsValid()) It.RemoveCurrent();
+        Shared->Add(Mesh, Result);
     }
     PortModels.Add(Mesh,Result);return Result;
 }
