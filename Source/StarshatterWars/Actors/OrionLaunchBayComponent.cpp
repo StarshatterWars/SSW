@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "OrionTransferShutter.h"
 #include "OrionDoorIdentificationPanel.h"
 #include "AwardInfoRegistry.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -863,7 +864,7 @@ void UOrionLaunchBayComponent::SetTransferDoorOpening(float Opening)
 
     TransferDoorOpening = Opening;
     for (UInstancedStaticMeshComponent* Door : TransferDoors)
-        Door->SetRelativeLocation(FVector(0.0, 0.0, -1680.0 * Opening));
+        Door->SetRelativeLocation(FVector(0.0, 0.0, OrionTransferShutter::OffsetCm(Opening)));
 }
 
 void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)

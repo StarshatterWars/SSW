@@ -124,6 +124,11 @@ public:
 	virtual void   SetRecoveryDeck() { subtype = FLIGHT_DECK_RECOVERY; }
     bool           IsSharedShuttleBay() const { return subtype == FLIGHT_DECK_SHUTTLE_BAY; }
     void           SetSharedShuttleBay() { subtype = FLIGHT_DECK_SHUTTLE_BAY; }
+    bool           NeedsSharedBayDoorsOpen() const;
+    bool           IsBeforeLaunchTaxi(const Ship* Fighter) const;
+    bool           IsLaunchTaxiing(const Ship* Fighter) const;
+    bool           HasRecoveryDoorStop() const;
+    bool           IsRecoveryTransferring(const Ship* Fighter) const;
     double         DepartureAzimuth() const { return IsSharedShuttleBay() ? azimuth + UE_PI : azimuth; }
 
 	FVector        BoundingBox()        const { return box; }

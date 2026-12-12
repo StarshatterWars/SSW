@@ -15,6 +15,7 @@
 #include "FighterActor.h"
 #include "Materials/MaterialInterface.h"
 #include "OrionLaunchBayComponent.h"
+#include "OrionTransferShutter.h"
 #include "Ship.h"
 #include "FreeFlightAssignment.h"
 #include "Mission.h"
@@ -37,6 +38,14 @@ namespace
     constexpr double LiftDepth = 72.4;
     constexpr double LiftLength = 122.0;
     constexpr double RoomDepth = 156.0;
+
+    // The runtime recovery-room geometry comes from OrionFighterTransferLayout.py.
+    // These anchors use the recovery shell's hull-aligned centimetre coordinates.
+    constexpr double RecoveryLaneCenterCm = 25937.4;
+    constexpr double RecoveryDeckCm = -2034.1747139;
+    constexpr double RecoveryShutterYCm = -43600.0;
+    constexpr double RecoveryHoldYCm = -46900.0;
+    constexpr double RecoveryElevatorYCm = -40300.0;
 }
 
 
@@ -68,6 +77,10 @@ AOrionShipActor::AOrionShipActor()
         TEXT("/Game/Models/Orion/Recovery/SM_OrionHullDualRecovery.SM_OrionHullDualRecovery"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> StarboardHull(
         TEXT("/Game/Models/Orion/Recovery/SM_OrionHullStarboardRecovery.SM_OrionHullStarboardRecovery"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> PortShutter(TEXT(
+        "/Game/Models/Orion/LaunchBay/TransferDoors/SM_OrionLaunchTransfer_Port.SM_OrionLaunchTransfer_Port"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> StarboardShutter(TEXT(
+        "/Game/Models/Orion/LaunchBay/TransferDoors/SM_OrionLaunchTransfer_Starboard.SM_OrionLaunchTransfer_Starboard"));
     RecoveryCutHull = DualHull.Object;
     StarboardCutHull = StarboardHull.Object;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> ShieldPlane(TEXT("/Engine/BasicShapes/Plane.Plane"));
@@ -107,9 +120,22 @@ AOrionShipActor::AOrionShipActor()
             return Finder.Object.Get();
         };
         Bay.Mesh = AddRecoveryMesh(*(Side + TEXT("RecoveryBay")), LoadPart(TEXT("")));
-        for (const TCHAR* Suffix : {TEXT("TransferDoor1"), TEXT("TransferDoor2"),
-                                    TEXT("PersonnelDoor1"), TEXT("PersonnelDoor2")})
-            Bay.Doors.Add(AddRecoveryMesh(*(Side + Suffix), LoadPart(Suffix)));
+        UStaticMesh* Shutter = BayIndex == 0 ? PortShutter.Object.Get() : StarboardShutter.Object.Get();
+        Bay.TransferDoor = AddRecoveryMesh(*(Side + TEXT("TransferShutter")), Shutter);
+        if (Shutter)
+        {
+            // Fit at the recovery-room entrance ahead of the down elevator.
+            const FVector OpeningSize(5000.0, 173.21, 2500.0);
+            const FVector OpeningCenter(Sign * RecoveryLaneCenterCm, RecoveryShutterYCm,
+                RecoveryDeckCm + OpeningSize.Z / 2.0);
+            const FBox Bounds = Shutter->GetBoundingBox();
+            const FVector FitScale = OpeningSize / Bounds.GetSize() / (100.0 * OrionHullScale);
+            Bay.ClosedDoorLocation = OpeningCenter / (100.0 * OrionHullScale) - Bounds.GetCenter() * FitScale;
+            Bay.TransferDoor->SetRelativeScale3D(FitScale);
+            Bay.TransferDoor->SetRelativeLocation(Bay.ClosedDoorLocation);
+        }
+        for (const TCHAR* Suffix : {TEXT("PersonnelDoor1"), TEXT("PersonnelDoor2")})
+            Bay.PersonnelDoors.Add(AddRecoveryMesh(*(Side + Suffix), LoadPart(Suffix)));
         for (int32 Index = 0; Index < 6; ++Index)
         {
             auto* Light = CreateDefaultSubobject<UPointLightComponent>(
@@ -229,7 +255,7 @@ bool AOrionShipActor::HoldsBoardingLaunch(Ship& Fighter) const
 
 void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
 {
-    constexpr float DoorSeconds = 1.35f;
+    constexpr float DoorSeconds = OrionTransferShutter::TravelSeconds;
     constexpr float TaxiSeconds = 4.75f;
     Sim* Simulation = Sim::GetSim();
     Mission* CurrentMission = Simulation ? Simulation->GetMission() : nullptr;
@@ -294,7 +320,7 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
     FighterTransferProgress = FMath::Clamp((FighterTransferElapsed - DoorSeconds) / TaxiSeconds, 0.f, 1.f);
     const float Opening = FMath::Clamp(FMath::Min(FighterTransferElapsed,
         2.f * DoorSeconds + TaxiSeconds - FighterTransferElapsed) / DoorSeconds, 0.f, 1.f);
-    LaunchBayPresentation->SetTransferDoorOpening(FMath::SmoothStep(0.f, 1.f, Opening));
+    LaunchBayPresentation->SetTransferDoorOpening(Opening);
     bFighterTransferInProgress = bStaging && FighterTransferElapsed < 2.f * DoorSeconds + TaxiSeconds;
     const bool bLaunchAlert = bPreparingLaunch && Pilot && !Pilot->IsDead() && !Pilot->IsDying() &&
         Pilot->GetCarrier() == GetCarrierSimulation() && Pilot->GetFlightPhase() < EOPSMode::LAUNCH;
@@ -340,6 +366,11 @@ void AOrionShipActor::Tick(float DeltaTime)
     {
         FOrionRecoveryBay& Bay = RecoveryBays[BayIndex];
         const int32 DeckIndex = BayIndex + 2;
+        if (Bay.bTransferDoorClosing)
+        {
+            SetRecoveryTransferDoors(DeckIndex, Bay.DoorOpening - DeltaTime / OrionTransferShutter::TravelSeconds);
+            Bay.bTransferDoorClosing = Bay.DoorOpening > 0.f;
+        }
         if (Bay.Shield)
         {
             const double Units = GetPresentationUnitsPerMeter() * OrionHullScale;
@@ -414,8 +445,7 @@ void AOrionShipActor::ConfigureBulkhead()
             CurrentHull == RecoveryCutHull || CurrentHull == StarboardCutHull);
     const auto HasGeometry = [](const FOrionRecoveryBay& Bay)
     {
-        return Bay.Mesh->GetStaticMesh() && Bay.Doors[0]->GetStaticMesh() &&
-            Bay.Doors[1]->GetStaticMesh();
+        return Bay.Mesh->GetStaticMesh() && Bay.TransferDoor->GetStaticMesh();
     };
     const bool bUseDualBays = bUseBulkhead && RecoveryCutHull &&
         HasGeometry(RecoveryBays[0]) && HasGeometry(RecoveryBays[1]);
@@ -435,7 +465,8 @@ void AOrionShipActor::ConfigureBulkhead()
         Bay.Mesh->SetVisibility(bVisible);
         for (UPointLightComponent* Light : Bay.Lights)
             Light->SetVisibility(bVisible);
-        for (UStaticMeshComponent* Door : Bay.Doors)
+        Bay.TransferDoor->SetVisibility(bVisible);
+        for (UStaticMeshComponent* Door : Bay.PersonnelDoors)
             Door->SetVisibility(bVisible);
     }
 
@@ -465,17 +496,35 @@ bool AOrionShipActor::HasRecoveryBay(int32 DeckIndex) const
 
 FVector AOrionShipActor::GetRecoveryDoorStop(int32 DeckIndex) const
 {
-    // Center on the paired leaves and leave room for the Falcon's nose.
     const double Sign = DeckIndex == 2 ? -1.0 : 1.0;
     return GetSimulationPartTransform(*RecoveryBays[DeckIndex - 2].Mesh).TransformPosition(
-        FVector(Sign * 25934.87, -43800.0, -2034.5));
+        FVector(Sign * RecoveryLaneCenterCm, RecoveryHoldYCm, RecoveryDeckCm));
+}
+
+FVector AOrionShipActor::GetRecoveryElevatorStop(int32 DeckIndex) const
+{
+    const double Sign = DeckIndex == 2 ? -1.0 : 1.0;
+    return GetSimulationPartTransform(*RecoveryBays[DeckIndex - 2].Mesh).TransformPosition(
+        FVector(Sign * RecoveryLaneCenterCm, RecoveryElevatorYCm, RecoveryDeckCm));
 }
 
 void AOrionShipActor::SetRecoveryTransferDoors(int32 DeckIndex, float Fraction)
 {
-    const double Travel = 36.0 * FMath::Clamp(Fraction, 0.f, 1.f) / OrionHullScale;
-    for (int32 Index = 0; Index < 2; ++Index)
-        RecoveryBays[DeckIndex - 2].Doors[Index]->SetRelativeLocation(FVector(0, 0, Travel));
+    if (!HasRecoveryBay(DeckIndex))
+        return;
+
+    FOrionRecoveryBay& Bay = RecoveryBays[DeckIndex - 2];
+    Bay.DoorOpening = FMath::Clamp(Fraction, 0.f, 1.f);
+    Bay.bTransferDoorClosing = false;
+    const double Offset = OrionTransferShutter::OffsetCm(Bay.DoorOpening) *
+        Bay.TransferDoor->GetRelativeScale3D().Z;
+    Bay.TransferDoor->SetRelativeLocation(Bay.ClosedDoorLocation + FVector(0, 0, Offset));
+}
+
+void AOrionShipActor::CloseRecoveryTransferDoor(int32 DeckIndex)
+{
+    if (HasRecoveryBay(DeckIndex))
+        RecoveryBays[DeckIndex - 2].bTransferDoorClosing = true;
 }
 
 bool AOrionShipActor::GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const

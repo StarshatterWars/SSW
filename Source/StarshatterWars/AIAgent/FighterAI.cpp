@@ -139,6 +139,15 @@ FighterAI::ExecFrame(double s)
         order = navpt->GetAction();
 
     if (inbound) {
+        // Once the recovery deck takes ownership, the legacy autopilot must
+        // stop resetting the fighter to the approach endpoint each frame.
+        if (const FlightDeck* Deck = inbound->GetDeck();
+            Deck && Deck->IsRecoveryTransferring(ship))
+        {
+            time_to_dock = 0;
+            return;
+        }
+
         if (!inbound->Cleared()) { inbound->SetFinal(false); time_to_dock = 0; }
         form_up = false;
         rtb_code = 1;

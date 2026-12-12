@@ -21,7 +21,14 @@ struct FOrionRecoveryBay
     TObjectPtr<UStaticMeshComponent> Mesh;
 
     UPROPERTY()
-    TArray<TObjectPtr<UStaticMeshComponent>> Doors;
+    TObjectPtr<UStaticMeshComponent> TransferDoor;
+
+    UPROPERTY()
+    TArray<TObjectPtr<UStaticMeshComponent>> PersonnelDoors;
+
+    FVector ClosedDoorLocation = FVector::ZeroVector;
+    float DoorOpening = 0.f;
+    bool bTransferDoorClosing = false;
 
     UPROPERTY()
     TArray<TObjectPtr<class UPointLightComponent>> Lights;
@@ -75,8 +82,10 @@ public:
     bool HoldsBoardingLaunch(Ship& Fighter) const;
     bool HasRecoveryBay(int32 DeckIndex) const;
     FVector GetRecoveryDoorStop(int32 DeckIndex) const;
+    FVector GetRecoveryElevatorStop(int32 DeckIndex) const;
     bool GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const;
     void SetRecoveryTransferDoors(int32 DeckIndex, float Fraction);
+    void CloseRecoveryTransferDoor(int32 DeckIndex);
 
 protected:
     virtual void BeginPlay() override;

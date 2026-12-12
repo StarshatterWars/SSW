@@ -651,7 +651,8 @@ void UMissionBriefingDlg::UpdateLiveMission()
             }
         }
         // A recovered player stays parked until the debrief has been presented.
-        if (Simulation && MissionPtr && !MissionPtr->IsFreeFlight() &&
+        const bool bRecoveryTransfer = Pilot && Pilot->GetDock() && Pilot->GetDock()->IsRecoveryTransferring(Pilot);
+        if (Simulation && MissionPtr && !MissionPtr->IsFreeFlight() && !bRecoveryTransfer &&
             (Simulation->IsComplete() || Simulation->HasPlayerDocked()))
         {
             UMissionDebriefDlg* Debrief = Manager ? Manager->GetDebriefDlg()

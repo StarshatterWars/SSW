@@ -2571,6 +2571,12 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
     }
 
     const int32 PortCount = MainDrive->NumPorts();
+    const ShipDesign* VisualDesign = RuntimeShip ? RuntimeShip->Design() : SnapshotVisualDesign;
+    const bool bOrionCore = VisualDesign && FCStringAnsi::Stricmp(VisualDesign->name, "Orion") == 0;
+    UStaticMesh* CoreMesh = bOrionCore
+        ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")) : nullptr;
+    UMaterialInterface* CoreMaterial = CoreMesh
+        ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive")) : nullptr;
 
     for (int32 i = 0; i < PortCount; ++i)
     {
@@ -2602,7 +2608,6 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
         IdleGlow->SetupAttachment(Point);
         IdleGlow->SetMobility(EComponentMobility::Movable);
         IdleGlow->SetCastShadows(false);
-        const ShipDesign* VisualDesign=RuntimeShip?RuntimeShip->Design():SnapshotVisualDesign;
         const FLinearColor GlowColor=EnginePlumeTuning::Color(ExhaustEmpire(VisualDesign),MainDrive->GetDriveType());
         IdleGlow->SetLightColor(GlowColor);
         IdleGlow->SetIntensity(.5f);
@@ -2641,6 +2646,27 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
             if(!NativeGeometry)NativeGeometry=MakeShared<FNativeShipGeometry>();
             const double Measured=NativeGeometry->NozzleRadius(*this,WorldPort,Outward,Limit);
             const double Radius=EnginePlumeTuning::Radius(Measured,Fallback,Separation,HullRadius);
+            if (CoreMesh && CoreMaterial)
+            {
+                auto* Core = NewObject<UStaticMeshComponent>(this);
+                Core->SetupAttachment(Point);
+                Core->SetStaticMesh(CoreMesh);
+                Core->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Core->SetGenerateOverlapEvents(false);
+                Core->SetCastShadow(false);
+                Core->SetCanEverAffectNavigation(false);
+                Core->SetAbsolute(false, false, true);
+                // The shallow emissive face uses the same measured nozzle radius
+                // as the thrust plume. It stays visible with the drive at idle.
+                Core->SetRelativeScale3D(FVector(Radius * .001, Radius * .013, Radius * .013));
+                if (auto* GlowMaterial = Core->CreateDynamicMaterialInstance(0, CoreMaterial))
+                {
+                    GlowMaterial->SetVectorParameterValue(TEXT("GlowColor"), GlowColor);
+                    GlowMaterial->SetScalarParameterValue(TEXT("GlowIntensity"), 2.2f);
+                }
+                Core->RegisterComponent();
+                RuntimeEngineCoreGlows.Add(Core);
+            }
             // Rotation/location still follow the ship. World scale avoids applying
             // model-import, Blueprint and actor scales a second time to the flame.
             Emitter->SetAbsolute(false,false,true);
@@ -2663,6 +2689,7 @@ void AShipActor::ClearRuntimeNavLights()
 void AShipActor::ClearRuntimeMainEngines()
 {
     ClearPointLights(RuntimeIdleEngineLights);
+    ClearComponentArray(RuntimeEngineCoreGlows);
     for (UNiagaraComponent* Emitter : RuntimeMainEngineEmitters)
     {
         if (Emitter)
@@ -2776,6 +2803,14 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
 
     const bool bCacheParameters = CVarCacheEngineParameters.GetValueOnGameThread() != 0;
     const bool bPowerChanged = !bCacheParameters || PresentedEnginePower != MainEngineVisualPower;
+    for (UStaticMeshComponent* Core : RuntimeEngineCoreGlows)
+    {
+        if (Core->IsVisible() != bAlive)
+            Core->SetVisibility(bAlive);
+        if (bPowerChanged)
+            if (auto* Material = Cast<UMaterialInstanceDynamic>(Core->GetMaterial(0)))
+                Material->SetScalarParameterValue(TEXT("GlowIntensity"), 2.2f + 3.8f * MainEngineVisualPower);
+    }
     const bool bRequestChanged = !bCacheParameters || PresentedEngineThrottleRequest != ThrottleRequest;
     const bool bThrottleChanged = !bCacheParameters || PresentedEngineThrottle != Throttle;
 

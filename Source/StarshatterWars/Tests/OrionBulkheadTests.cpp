@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Materials/MaterialInterface.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "ScopedTestWorldContext.h"
@@ -43,8 +44,74 @@ bool FOrionBulkheadTest::RunTest(const FString&)
         return false;
 
     TestTrue(TEXT("Door group follows the hull"), Orion->BulkheadDoorActor->GetAttachParent() == Orion->HullMesh);
-    TestTrue(TEXT("Cut hull is active"), Orion->HullMesh->GetStaticMesh() &&
-        Orion->HullMesh->GetStaticMesh()->GetFName() == FName(TEXT("SM_Orion_Hull_DoorCut")));
+    TestTrue(TEXT("Starboard recovery hull is active"), Orion->HasRecoveryBay(3));
+    UStaticMeshComponent* RecoveryDoor = FindMesh(TEXT("StarboardTransferShutter"));
+    if (!TestNotNull(TEXT("Recovery shutter"), RecoveryDoor) ||
+        !TestNotNull(TEXT("Recovery shutter mesh"), RecoveryDoor->GetStaticMesh().Get()))
+        return false;
+    TestEqual(TEXT("Starboard uses the launch shutter mesh"), RecoveryDoor->GetStaticMesh()->GetFName(),
+        FName(TEXT("SM_OrionLaunchTransfer_Starboard")));
+    TestTrue(TEXT("Recovery door follows hull pivot"), RecoveryDoor->GetAttachParent() == Orion->HullMesh);
+    const FBox ClosedDoorBounds = RecoveryDoor->GetStaticMesh()->GetBoundingBox().TransformBy(
+        Orion->GetSimulationPartTransform(*RecoveryDoor));
+    const FVector RecoveryStop = Orion->GetRecoveryDoorStop(3);
+    const FVector RecoveryElevator = Orion->GetRecoveryElevatorStop(3);
+    TestTrue(TEXT("Recovery holding point leaves 30 m before the closed shutter"),
+        ClosedDoorBounds.Min.X - RecoveryStop.X > 30.0);
+    TestTrue(TEXT("The down elevator is past the shutter and on the recovery centerline"),
+        RecoveryElevator.X - ClosedDoorBounds.Max.X > 30.0 &&
+        FMath::IsNearlyEqual(RecoveryElevator.Y, RecoveryStop.Y) &&
+        FMath::IsNearlyEqual(RecoveryElevator.Z, RecoveryStop.Z));
+    TestTrue(TEXT("Recovery stop is on the starboard deck"),
+        RecoveryStop.Y < 0.0);
+    const FVector ClosedRecoveryDoor = RecoveryDoor->GetRelativeLocation();
+    Orion->SetRecoveryTransferDoors(3, 1.0f);
+    const FBox ShutterLocalBounds = RecoveryDoor->GetStaticMesh()->GetBoundingBox();
+    const double ClosedThreshold = ClosedRecoveryDoor.Z +
+        ShutterLocalBounds.Min.Z * RecoveryDoor->GetRelativeScale3D().Z;
+    TestTrue(TEXT("Open recovery shutter retracts below the threshold"),
+        ShutterLocalBounds.TransformBy(RecoveryDoor->GetRelativeTransform()).Max.Z < ClosedThreshold);
+    Orion->SetRecoveryTransferDoors(3, 0.0f);
+    TestEqual(TEXT("Recovery door returns to the bulkhead"), RecoveryDoor->GetRelativeLocation(), ClosedRecoveryDoor);
+    TestTrue(TEXT("Port recovery hull is active"), Orion->HasRecoveryBay(2));
+    UStaticMeshComponent* PortDoor = FindMesh(TEXT("PortTransferShutter"));
+    UStaticMeshComponent* PortBay = FindMesh(TEXT("PortRecoveryBay"));
+    if (!TestNotNull(TEXT("Port transfer door"), PortDoor) ||
+        !TestNotNull(TEXT("Port door mesh"), PortDoor->GetStaticMesh().Get()) ||
+        !TestNotNull(TEXT("Port bay shell"), PortBay))
+        return false;
+    TestEqual(TEXT("Port uses the launch shutter mesh"), PortDoor->GetStaticMesh()->GetFName(),
+        FName(TEXT("SM_OrionLaunchTransfer_Port")));
+    const FVector PortStop = Orion->GetRecoveryDoorStop(2);
+    const FBox PortDoorBounds = PortDoor->GetStaticMesh()->GetBoundingBox().TransformBy(
+        Orion->GetSimulationPartTransform(*PortDoor));
+    TestTrue(TEXT("Port stop mirrors starboard"), PortStop.Equals(
+        FVector(RecoveryStop.X, -RecoveryStop.Y, RecoveryStop.Z), 0.01));
+    TestTrue(TEXT("Port stop clears the closed shutter"), PortDoorBounds.Min.X - PortStop.X > 30.0);
+    TestTrue(TEXT("Port elevator mirrors starboard"), Orion->GetRecoveryElevatorStop(2).Equals(
+        FVector(RecoveryElevator.X, -RecoveryElevator.Y, RecoveryElevator.Z), 0.01));
+    bool bHasWhiteLens = false;
+    bool bHasLandingFloor = false;
+    for (int32 Slot = 0; Slot < PortBay->GetNumMaterials(); ++Slot)
+    {
+        if (const auto* Material = PortBay->GetMaterial(Slot))
+        {
+            bHasWhiteLens |= Material->GetFName() == FName(TEXT("M_RecoveryCeilingWhiteLens"));
+            bHasLandingFloor |= Material->GetFName() == FName(TEXT("M_RecoveryLandingGraphite"));
+        }
+    }
+    TestTrue(TEXT("Port shell retains the ceiling lights and landing floor"), bHasWhiteLens && bHasLandingFloor);
+    const FVector ClosedPortDoor = PortDoor->GetRelativeLocation();
+    Orion->SetRecoveryTransferDoors(2, 1.0f);
+    TestTrue(TEXT("Port door opens independently"), PortDoor->GetRelativeLocation().Z < ClosedPortDoor.Z &&
+        RecoveryDoor->GetRelativeLocation().Equals(ClosedRecoveryDoor));
+    Orion->SetRecoveryTransferDoors(2, 0.0f);
+    TestEqual(TEXT("Port door returns to its closed position"), PortDoor->GetRelativeLocation(), ClosedPortDoor);
+    FVector PortEye, PortTarget, PortUp;
+    FVector StarboardEye, StarboardTarget, StarboardUp;
+    TestTrue(TEXT("Both recovery cameras are available"),
+        Orion->GetRecoveryCamera(2, PortEye, PortTarget, PortUp) &&
+        Orion->GetRecoveryCamera(3, StarboardEye, StarboardTarget, StarboardUp));
     TestTrue(TEXT("Room deck blocks walking pawns"), Deck->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block);
     const auto LocalTop = [](const UStaticMeshComponent* Mesh)
     {

@@ -539,6 +539,9 @@ public:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UPointLightComponent>> RuntimeIdleEngineLights;
 
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> RuntimeEngineCoreGlows;
+
     // Parallel to successful emitter creations; retained across throttle updates.
     TArray<FVector> RuntimeMainEngineBaseScales;
 
