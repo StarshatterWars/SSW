@@ -46,7 +46,13 @@ bool AShipActor::GetCargoPort(const Camera& Frame, int32 Index, double CraftRadi
     return !Berth.ContainsNaN() && !Outward.IsNearlyZero();
 }
 int32 AShipActor::QueryNativeHullRay(const Camera& Frame,const FVector& Origin,const FVector& Direction,double Length,FVector& Hit,Weapon*& HitWeapon)
-{ if(!NativeGeometry) NativeGeometry=MakeShared<FNativeShipGeometry>();return NativeGeometry->Ray(*this,Frame,Origin,Direction,Length,Hit,HitWeapon); }
+{
+    if (bRuntimePresentationDormant)
+        UpdateTurretActors();
+    if (!NativeGeometry)
+        NativeGeometry = MakeShared<FNativeShipGeometry>();
+    return NativeGeometry->Ray(*this, Frame, Origin, Direction, Length, Hit, HitWeapon);
+}
 int32 AShipActor::QueryNativeHullOverlap(const Camera& Frame,AShipActor& Other,const Camera& OtherFrame)
 {
     if(!NativeGeometry) NativeGeometry=MakeShared<FNativeShipGeometry>();

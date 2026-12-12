@@ -29,13 +29,10 @@
 class Camera;
 class Weapon;
 class Ship;
-class Trail;
 class SimSystem;      // renamed from System to avoid Unreal conflicts
 class WeaponDesign;
-class Sprite;
 class USound;
 class SimScene;
-class Graphic;
 class ABeamWeaponActor;
 
 // +--------------------------------------------------------------------+
@@ -54,7 +51,6 @@ public:
 	static void        Close();
 
 	virtual void       Activate(SimScene& scene);
-	virtual void       Deactivate(SimScene& scene);
 
     void SetSourceWeapon(const Weapon* InWeapon) { source_weapon = InWeapon; }
     const Weapon* GetSourceWeapon() const { return source_weapon; }
@@ -95,7 +91,6 @@ public:
 	float               GetCharge()       const { return charge; }
 	void                SetCharge(float c);
 	double				GetLength()       const;
-	Graphic*			GetTrail()     const { return (Graphic*)trail; }
 	void				SetFuse(double seconds);
 
 	void               SetBeamPoints(const FVector& from, const FVector& to);
@@ -144,10 +139,6 @@ protected:
 	class ABeamWeaponActor* BeamActor = nullptr;
 	bool               armed;
 	bool               hit_target;
-
-	Sprite* flash;   // muzzle flash
-	Sprite* flare;   // drive flare
-	Trail* trail;   // exhaust trail
 
 	USound* sound;
 	WeaponDesign* design;

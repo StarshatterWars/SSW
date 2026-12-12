@@ -792,7 +792,7 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
         const FString& SystemName = !Src.Name.IsEmpty() ? Src.Name : Src.DesignName;
         for (int32 First = 0; First < Src.Beacons.Num(); First += NavLight::MAX_LIGHTS)
         {
-            NavLight* NewNavLight = new NavLight(Src.Period, Src.Scale);
+            NavLight* NewNavLight = new NavLight(Src.Period);
             NewNavLight->SetName(SystemName.IsEmpty() ? "NavLight" : TCHAR_TO_ANSI(*SystemName));
             if (!Src.Abbrev.IsEmpty()) NewNavLight->SetAbbreviation(TCHAR_TO_ANSI(*Src.Abbrev));
             const int32 End = FMath::Min(Src.Beacons.Num(), First + int32(NavLight::MAX_LIGHTS));

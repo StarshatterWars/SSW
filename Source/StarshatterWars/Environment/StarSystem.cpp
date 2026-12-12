@@ -1226,8 +1226,12 @@ FVector Orbital::OrbitOffset(double MeanAnomaly) const
     {
         for (int Iteration = 0; Iteration < 16; ++Iteration)
         {
-            Anomaly -= (Anomaly - eccentricity * FMath::Sin(Anomaly) - Mean) /
+            const double NextAnomaly = Anomaly - (Anomaly - eccentricity * FMath::Sin(Anomaly) - Mean) /
                 (1.0 - eccentricity * FMath::Cos(Anomaly));
+            // At a floating-point fixed point, all remaining steps repeat the same result.
+            if (NextAnomaly == Anomaly)
+                break;
+            Anomaly = NextAnomaly;
         }
     }
     const double X = orbit * (FMath::Cos(Anomaly) - eccentricity);

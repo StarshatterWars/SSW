@@ -492,12 +492,14 @@ void USSWRuntimeSubsystem::UpdateWorld()
     Galaxy* GalaxyInstance = Galaxy::GetInstance();
     if (GalaxyInstance)
     {
+        TRACE_CPUPROFILER_EVENT_SCOPE(SSW_AdvanceGalaxy);
         GalaxyInstance->ExecFrame();
     }
 
     Campaign* CampaignInstance = Campaign::GetCampaign();
     if (CampaignInstance)
     {
+        TRACE_CPUPROFILER_EVENT_SCOPE(SSW_AdvanceCampaign);
         CampaignInstance->ExecFrame();
     }
 
@@ -554,6 +556,7 @@ void USSWRuntimeSubsystem::UpdateWorld()
         else
         {
             if (Timer) Timer->ManualMissionTick(static_cast<float>(Seconds));
+            TRACE_CPUPROFILER_EVENT_SCOPE(SSW_AdvanceSimulation);
             SimInstance->ExecFrame(Seconds);
         }
         if (PreviousRegion != SimInstance->GetActiveRegion() && IsJanekSurface(PreviousRegion))
@@ -595,6 +598,8 @@ void USSWRuntimeSubsystem::UpdateWorld()
             AfterTime,
             SimInstance->GetRegions().size());
     }
+
+    RefreshShipPresentationRegion();
 
     bool bPresentationCameraSynced = false;
     if (CamDir)
@@ -716,10 +721,13 @@ void USSWRuntimeSubsystem::UpdateWorld()
                 // that CameraManager::Orbit() uses for LookAt().
                 const Orbital* FocusBody = (bCameraObserver && CamDir)
                     ? CamDir->GetViewOrbital() : nullptr;
-                Builder->UpdateMissionSpace(ActiveRegion->GetLocation(), Observer, FocusBody,
-                    (bCameraObserver && CamDir && CamDir->GetCamera())
-                        ? ConvertLegacyShipLocationToUE(CamDir->GetCamera()->vpn())
-                        : FVector::ZeroVector, IsJanekSurface(ActiveRegion));
+                {
+                    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_PresentOrbitalScene);
+                    Builder->UpdateMissionSpace(ActiveRegion->GetLocation(), Observer, FocusBody,
+                        (bCameraObserver && CamDir && CamDir->GetCamera())
+                            ? ConvertLegacyShipLocationToUE(CamDir->GetCamera()->vpn())
+                            : FVector::ZeroVector, IsJanekSurface(ActiveRegion));
+                }
 
                 // Projection must precede final camera aim and viewport copy.
                 // SyncLegacyCameraView handles ship/station orbit clearance and
@@ -1542,8 +1550,9 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
 
     // Runtime positions already include the region transform. Parenting to a
     // presentation region would apply its transform a second time between updates.
-    ShipActor->UpdateFromRuntimeShip(
-        0.0f);
+    ShipActor->UpdateFromRuntimeShip(0.0f);
+    if (Sim* Simulation = Sim::GetSim())
+        ShipActor->RefreshRuntimePresentationRegion(Simulation->GetActiveRegion(), Simulation->GetPlayerShip());
 
     UE_LOG(LogSSWRuntime, VeryVerbose,
         TEXT("[RuntimeVisual] Spawned Ship='%hs' Actor='%s' Model='%s' Loc=%s"),
@@ -1649,6 +1658,21 @@ USSWRuntimeSubsystem::GetRegionVisualLocationForRuntimeShip(
 
 
 
+void USSWRuntimeSubsystem::RefreshShipPresentationRegion()
+{
+    Sim* Simulation = Sim::GetSim();
+    SimRegion* Region = Simulation ? Simulation->GetActiveRegion() : nullptr;
+    Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    if (PresentedShipRegion == Region && PresentedPilot == Pilot)
+        return;
+
+    PresentedShipRegion = Region;
+    PresentedPilot = Pilot;
+    for (const TWeakObjectPtr<AShipActor>& Entry : MissionPresentationShips)
+        if (AShipActor* ShipActor = Entry.Get())
+            ShipActor->RefreshRuntimePresentationRegion(Region, Pilot);
+}
+
 void USSWRuntimeSubsystem::BeginMissionPresentation(ASystemSceneBuilder* Builder)
 {
     EndMissionPresentation();
@@ -1716,6 +1740,8 @@ void USSWRuntimeSubsystem::EndMissionPresentation()
         Actor->Destroy();
     }
     MissionPresentationShips.Empty();
+    PresentedShipRegion = nullptr;
+    PresentedPilot = nullptr;
     MissionPresentationOffsets.Empty();
     MissionPresentationRadii.Empty();
     if (ASystemSceneBuilder* Builder = MissionPresentationBuilder.Get())

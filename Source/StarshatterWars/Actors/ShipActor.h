@@ -6,6 +6,7 @@
 
 #include "Components/AudioComponent.h"
 #include "Sound/SoundCue.h"
+#include "TimerManager.h"
 #include "ShipActor.generated.h"
 
 class UChildActorComponent;
@@ -23,6 +24,7 @@ class UMaterialInstanceDynamic;
 class FNativeShipGeometry;
 class Camera;
 class Ship;
+class SimRegion;
 class Drive;
 class Thruster;
 class ShipDesign;
@@ -110,6 +112,7 @@ public:
     virtual void Tick(float DeltaTime) override;
 
     virtual void BindRuntimeShip(Ship* InShip);
+    void RefreshRuntimePresentationRegion(SimRegion* ActiveRegion, Ship* Pilot);
     int32 QueryNativeHullRay(const Camera& Frame,const FVector& Origin,const FVector& Direction,double Length,FVector& Hit,Weapon*& HitWeapon);
     int32 QueryNativeHullOverlap(const Camera& Frame,AShipActor& Other,const Camera& OtherFrame);
     bool GetSimulationWeaponMuzzle(const Camera& Frame,const Weapon* InWeapon,int32 Index,FVector& Position,Camera& MuzzleFrame);
@@ -480,11 +483,17 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship|NavLights")
     TArray<FShipNavLightDef> NavLightDefs;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship|NavLights")
+    UPROPERTY(EditAnywhere, BlueprintSetter = SetNavLightsEnabled, Category = "Ship|NavLights")
     bool bEnableNavLights = true;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship|NavLights")
+    UFUNCTION(BlueprintSetter)
+    void SetNavLightsEnabled(bool bEnabled);
+
+    UPROPERTY(EditAnywhere, BlueprintSetter = SetNavLightIntensityMultiplier, Category = "Ship|NavLights")
     float NavLightIntensityMultiplier = 1.0f;
+
+    UFUNCTION(BlueprintSetter)
+    void SetNavLightIntensityMultiplier(float Multiplier);
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship|NavLights")
     float NavLightRadiusMultiplier = 1.0f;
@@ -500,12 +509,6 @@ public:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UPointLightComponent>> MainEngineLights;
-
-    UPROPERTY(Transient)
-    float NavLightSequenceTimer = 0.0f;
-
-    UPROPERTY(Transient)
-    int32 NavLightSequenceIndex = 0;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship|NavLights")
     UMaterialInterface* NavLightBulbMaterial = nullptr;
@@ -760,7 +763,8 @@ protected:
     void SyncShipAttachmentCounts();
 
     void UpdateDerivedPointsFromHull();
-    void UpdateNavLights(float DeltaTime);
+    void RequestNavLightUpdate();
+    void UpdateNavLights();
 
     void CreateMainEnginePoints();
     void CreateThrusterPoints();
@@ -783,6 +787,10 @@ protected:
     void ClearRuntimeNavLights();
     void AddRuntimeNavLightComponent(const FShipNavLightDef& Def, int32 SystemIndex);
     TArray<int32> RuntimeNavLightSystemIndices;
+    FTimerHandle NavLightUpdateTimer;
+    double NavLightSequenceStarted = 0.0;
+    float PresentedNavLightIntensity = 1.0f;
+    bool bNavLightRefreshQueued = false;
 
 protected:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ship|FX")
@@ -829,6 +837,10 @@ private:
 
 private:
     bool bRuntimeVisualInitialized = false;
+    bool bRuntimePresentationDormant = false;
+    bool bHiddenByRegionPresentation = false;
+    bool bWasTickingBeforeRegionSuspended = false;
+    void SetRuntimePresentationDormant(bool bDormant);
     void RefreshFuelPort();
     TMap<EShipFuelService, TWeakObjectPtr<class UProceduralMeshComponent>> FuelPortMeshes;
     TMap<EShipFuelService, FTransform> FuelPortPoses;

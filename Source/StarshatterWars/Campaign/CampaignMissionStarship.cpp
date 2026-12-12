@@ -185,19 +185,6 @@ CampaignMissionStarship::CreateMission(CampaignMissionRequest* req)
             ANSI_TO_TCHAR(Mission::GetRoleName(mission->GetMissionType()))
         );
 
-        if (dump_missions) {
-            Text script = mission->Serialize();
-            char fname[32] = { 0 };
-
-            sprintf_s(fname, sizeof(fname), "msn%03d.def", info->id);
-
-            FILE* f = nullptr;
-            fopen_s(&f, fname, "w");
-            if (f) {
-                fprintf(f, "%s\n", script.data());
-                fclose(f);
-            }
-        }
     }
     else {
         UE_LOG(LogTemp, Warning, TEXT("CMS failed to create mission."));

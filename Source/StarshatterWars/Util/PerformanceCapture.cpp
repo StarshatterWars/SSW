@@ -15,23 +15,33 @@
 #include "DynamicRHI.h"
 #include "RHIStats.h"
 #include "RenderingThread.h"
+#include "Game.h"
+#include "Mission.h"
+#include "Ship.h"
+#include "Sim.h"
+#include "SimRegion.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "UObject/UObjectGlobals.h"
 #include <atomic>
 namespace
 {
 std::atomic<bool> Enabled{false};
 std::atomic<uint64> EconomyNs{0},EconomyCount{0},SimulationNs{0},SimulationCount{0},TextureBytes{0};
-FDelegateHandle FrameHandle;
+FDelegateHandle FrameHandle, PreGarbageCollectHandle, PostGarbageCollectHandle;
 double Started=0,LastMemory=0,SSWCaptureDurationSeconds=60,Warmup=10;
+double GarbageCollectStarted = 0.0;
+double GarbageCollectCallbackMs = 0.0;
 FString Scenario;
 bool bEditorWorld=false;
+bool bOrbitalFlightOnly=false;
 TArray<TSharedPtr<FJsonValue>> Samples;
 void WriteCapture()
 {
     if(!Enabled.exchange(false))return;
     auto Root=MakeShared<FJsonObject>();Root->SetStringField(TEXT("scenarioLabel"),Scenario);
     Root->SetBoolField(TEXT("allowsEditorWorld"),bEditorWorld);
+    Root->SetBoolField(TEXT("orbitalFlightOnly"),bOrbitalFlightOnly);
     Root->SetStringField(TEXT("cpu"),FPlatformMisc::GetCPUBrand());
     Root->SetStringField(TEXT("graphicsAdapter"),GRHIAdapterName);
     Root->SetStringField(TEXT("scope"),TEXT("Observed client frames; scenario label does not automate flight. GPU time may be unavailable. Texture allocation is not total VRAM use."));
@@ -50,25 +60,49 @@ void SampleFrame()
 {
     if(!Enabled.load())return;
     const double Now=FPlatformTime::Seconds();
+    const double CollectionMs = GarbageCollectCallbackMs;
+    GarbageCollectCallbackMs = 0.0;
     UWorld* World=nullptr;
     if(GEngine)for(const auto& Context:GEngine->GetWorldContexts())if(Context.World() && Context.World()->IsGameWorld()){World=Context.World();break;}
     if(!World && bEditorWorld && GEngine)for(const auto& Context:GEngine->GetWorldContexts())if(Context.World()){World=Context.World();break;}
     if(!World)return;
+    Sim* Simulation = Sim::GetSim();
+    Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    SimRegion* Region = Player ? Player->GetRegion() : nullptr;
+    const bool bOrbitalFlight = World->IsGameWorld() && Player && Region && Region->IsOrbital() &&
+        !Game::Paused() && Player->GetFlightPhase() == EOPSMode::ACTIVE && !Player->IsDead() && !Player->IsDying();
+    if (bOrbitalFlightOnly && !bOrbitalFlight)
+    {
+        if (Samples.IsEmpty())
+            Started = 0;
+        else
+            WriteCapture();
+        return;
+    }
     if(Started<=0)Started=Now;
     const double Elapsed=Now-Started;
     if(Elapsed<Warmup)return;
     if(Elapsed>=Warmup+SSWCaptureDurationSeconds){WriteCapture();return;}
     auto Row=MakeShared<FJsonObject>();Row->SetNumberField(TEXT("elapsedSeconds"),Elapsed-Warmup);
-    Row->SetNumberField(TEXT("frameMs"),FApp::GetDeltaTime()*1000);
-    Row->SetNumberField(TEXT("gameThreadMs"),FPlatformTime::ToMilliseconds(GGameThreadTime));
-    Row->SetNumberField(TEXT("renderThreadMs"),FPlatformTime::ToMilliseconds(GRenderThreadTime));
-    const uint32 GpuCycles=GDynamicRHI && !GUsingNullRHI?RHIGetGPUFrameCycles():0;
-    if(GpuCycles)Row->SetNumberField(TEXT("gpuMs"),FPlatformTime::ToMilliseconds(GpuCycles));else Row->SetField(TEXT("gpuMs"),MakeShared<FJsonValueNull>());
+    const auto Timing = SSWPerformanceCapture::ReadFrameTimings();
+    Row->SetNumberField(TEXT("frameMs"),Timing.FrameMs);
+    Row->SetNumberField(TEXT("gameThreadMs"),Timing.GameMs);
+    Row->SetNumberField(TEXT("renderThreadMs"),Timing.RenderMs);
+    Row->SetNumberField(TEXT("garbageCollectCallbackMs"), CollectionMs);
+    if(Timing.GpuMs>0)Row->SetNumberField(TEXT("gpuMs"),Timing.GpuMs);else Row->SetField(TEXT("gpuMs"),MakeShared<FJsonValueNull>());
     if(Now-LastMemory>=1)
     {
         LastMemory=Now;const auto Memory=FPlatformMemory::GetStats();
         Row->SetNumberField(TEXT("processRamBytes"),double(Memory.UsedPhysical));Row->SetNumberField(TEXT("peakProcessRamBytes"),double(Memory.PeakUsedPhysical));
         Row->SetNumberField(TEXT("actorCount"),World->GetActorCount());Row->SetStringField(TEXT("map"),World->GetMapName());
+        if (bOrbitalFlight)
+        {
+            Row->SetNumberField(TEXT("regionShips"), Region->GetShips().size());
+            Row->SetNumberField(TEXT("regionShots"), Region->GetShots().size());
+            Row->SetNumberField(TEXT("regionDrones"), Region->GetDrones().size());
+            if (const Mission* ActiveMission = Simulation->GetMission())
+                Row->SetStringField(TEXT("mission"), UTF8_TO_TCHAR(ActiveMission->GetName()));
+        }
         if(GDynamicRHI && !GUsingNullRHI)
         {
             ENQUEUE_RENDER_COMMAND(SSWCaptureTextureMemory)([](FRHICommandListImmediate&){FTextureMemoryStats Stats;RHIGetTextureMemoryStats(Stats);TextureBytes.store(Stats.StreamingMemorySize+Stats.NonStreamingMemorySize);});
@@ -80,6 +114,12 @@ void SampleFrame()
 }
 namespace SSWPerformanceCapture
 {
+FFrameTimings ReadFrameTimings()
+{
+    const uint32 GpuCycles = GDynamicRHI && !GUsingNullRHI ? RHIGetGPUFrameCycles() : 0;
+    return {FApp::GetDeltaTime() * 1000.0, FPlatformTime::ToMilliseconds(GGameThreadTime),
+        FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(GpuCycles)};
+}
 void Initialize()
 {
     if(!FCommandLine::IsInitialized() || !FParse::Param(FCommandLine::Get(),TEXT("SSWPerfCapture")))return;
@@ -88,13 +128,38 @@ void Initialize()
     FParse::Value(FCommandLine::Get(),TEXT("SSWPerfWarmup="),Warmup);Warmup=FMath::Clamp(Warmup,0.0,300.0);
     FParse::Value(FCommandLine::Get(),TEXT("SSWPerfScenario="),Scenario);
     bEditorWorld=FParse::Param(FCommandLine::Get(),TEXT("SSWPerfEditorWorld"));
+    bOrbitalFlightOnly=FParse::Param(FCommandLine::Get(),TEXT("SSWPerfOrbitalFlightOnly"));
     Samples.Reset();EconomyNs=EconomyCount=SimulationNs=SimulationCount=TextureBytes=0;
     Started=0;LastMemory=0;Enabled=true;
+    GarbageCollectStarted = GarbageCollectCallbackMs = 0.0;
+    PreGarbageCollectHandle = FCoreUObjectDelegates::GetPreGarbageCollectDelegate().AddLambda([]
+    {
+        if (Enabled.load())
+            GarbageCollectStarted = FPlatformTime::Seconds();
+    });
+    PostGarbageCollectHandle = FCoreUObjectDelegates::GetPostGarbageCollect().AddLambda([]
+    {
+        if (GarbageCollectStarted > 0.0)
+        {
+            GarbageCollectCallbackMs += (FPlatformTime::Seconds() - GarbageCollectStarted) * 1000.0;
+            GarbageCollectStarted = 0.0;
+        }
+    });
     FrameHandle=FCoreDelegates::OnEndFrame.AddStatic(&SampleFrame);
 }
 void Shutdown()
 {
-    WriteCapture();if(FrameHandle.IsValid())FCoreDelegates::OnEndFrame.Remove(FrameHandle);FrameHandle.Reset();Samples.Reset();
+    WriteCapture();
+    if (FrameHandle.IsValid())
+    {
+        FCoreDelegates::OnEndFrame.Remove(FrameHandle);
+        FCoreUObjectDelegates::GetPreGarbageCollectDelegate().Remove(PreGarbageCollectHandle);
+        FCoreUObjectDelegates::GetPostGarbageCollect().Remove(PostGarbageCollectHandle);
+        FrameHandle.Reset();
+        PreGarbageCollectHandle.Reset();
+        PostGarbageCollectHandle.Reset();
+    }
+    Samples.Reset();
 }
 void RecordEconomy(double Seconds)
 {if(Enabled.load() && FMath::IsFinite(Seconds) && Seconds>=0){EconomyNs.fetch_add(uint64(Seconds*1.e9));EconomyCount.fetch_add(1);}}

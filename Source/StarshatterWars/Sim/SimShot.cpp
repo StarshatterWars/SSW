@@ -24,13 +24,11 @@
 
 // Starshatter / nGen includes:
 #include "Weapon.h"
-#include "DriveSprite.h"
 #include "SeekerAI.h"
 #include "Sim.h"
 #include "Ship.h"
 #include "ShipActor.h"
 #include "WorldPresentationScale.h"
-#include "Trail.h"
 #include "AudioConfig.h"
 #include "TerrainRegion.h"
 #include "Terrain.h"
@@ -38,7 +36,6 @@
 #include "Bolt.h"
 #include "BeamWeaponActor.h"
 #include "MiningCrystalCatalog.h"
-#include "Sprite.h"
 #include "Solid.h"
 #include "SimLight.h"
 #include "DataLoader.h"
@@ -74,9 +71,6 @@ SimShot::SimShot(const FVector& pos, const Camera& shot_cam, WeaponDesign* dsn, 
 	eta(0),
 	first_frame(true),
 	hit_target(false),
-	flash(0),
-	flare(0),
-	trail(0),
 	sound(0),
 	design(dsn)
 {
@@ -148,9 +142,6 @@ SimShot::SimShot(const FVector& pos, const Camera& shot_cam, WeaponDesign* dsn, 
 
 SimShot::~SimShot()
 {
-	GRAPHIC_DESTROY(flash);
-	GRAPHIC_DESTROY(flare);
-	GRAPHIC_DESTROY(trail);
 
 	if (sound) {
 		sound->Stop();
@@ -367,34 +358,6 @@ SimShot::ExecFrame(double seconds)
 		else
 			Physical::ExecFrame(0);
 
-		double len = design->length;
-		if (len < 50) len = 50;
-
-		if (!trail && life > 0 && design->life - life > 0.2) {
-			if (design->trail.length()) {
-				trail = new Trail(design->trail_img, design->trail_length);
-
-				if (design->trail_width > 0)
-					trail->SetWidth(design->trail_width);
-
-				if (design->trail_dim > 0)
-					trail->SetDim(design->trail_dim);
-
-				trail->AddPoint(GetLocation() + GetHeading() * -100);
-
-				SimScene* scene = 0;
-
-				if (rep)
-					scene = rep->GetScene();
-
-				if (scene)
-					scene->AddGraphic(trail);
-			}
-		}
-
-		if (trail)
-			trail->AddPoint(GetLocation());
-
 		if (!armed) {
 			SeekerAI* seeker = (SeekerAI*)dir;
 
@@ -449,9 +412,6 @@ SimShot::ExecFrame(double seconds)
 			}
 		}
 
-		if (flash && !first_frame)
-			GRAPHIC_DESTROY(flash);
-
 		if (thrust < design->thrust)
 			thrust += (float)(seconds * 5.0e3);
 		else
@@ -459,9 +419,6 @@ SimShot::ExecFrame(double seconds)
 	}
 
 	first_frame = 0;
-
-	if (flare)
-		flare->MoveTo(GetLocation());
 }
 
 // +--------------------------------------------------------------------+
@@ -517,10 +474,6 @@ SimShot::SetBeamPoints(const FVector& from, const FVector& to)
 		}
         // Unbound beams are presented once by the runtime in converted coordinates.
 
-	}
-
-	if (flash) {
-		flash->MoveTo(origin);
 	}
 }
 
@@ -619,15 +572,6 @@ SimShot::Activate(SimScene& scene)
 {
 	SimObject::Activate(scene);
 
-	if (trail)
-		scene.AddGraphic(trail);
-
-	if (flash)
-		scene.AddGraphic(flash);
-
-	if (flare)
-		scene.AddGraphic(flare);
-
 	if (first_frame) {
         design->ResolveSoundResource();
 		if (design->sound_resource) {
@@ -654,23 +598,6 @@ SimShot::Activate(SimScene& scene)
 			}
 		}
 	}
-}
-
-// +--------------------------------------------------------------------+
-
-void
-SimShot::Deactivate(SimScene& scene)
-{
-	SimObject::Deactivate(scene);
-
-	if (trail)
-		scene.DelGraphic(trail);
-
-	if (flash)
-		scene.DelGraphic(flash);
-
-	if (flare)
-		scene.DelGraphic(flare);
 }
 
 // +--------------------------------------------------------------------+

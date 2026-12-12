@@ -172,6 +172,15 @@ static TAutoConsoleVariable<int32> CVarThreadedCollision(TEXT("ssw.Simulation.Th
 static TAutoConsoleVariable<int32> CVarThreadedShipPairs(TEXT("ssw.Simulation.ThreadedShipPairs"),0,
     TEXT("Profile the bounded ship-pair worker extension (0 keeps established ship collision path)."),ECVF_Default);
 
+static TAutoConsoleVariable<int32> CVarSpatialBoltGrid(TEXT("ssw.Simulation.SpatialBoltGrid"), 1,
+    TEXT("Use a sparse hull grid for bolt collision candidates in busy space battles."), ECVF_Default);
+
+static bool ShouldUseSpatialBoltGrid(SimRegion& Region)
+{
+    return CVarSpatialBoltGrid.GetValueOnGameThread() != 0 && Region.IsOrbital() &&
+        Region.GetNumShips() >= 32 && Region.GetShots().size() >= 4;
+}
+
 // This adapter stays on the game thread. Its worker receives only the copied
 // geometry below, while explosions/debris continue updating before the barrier.
 struct FRegionCollisionBatch
@@ -191,9 +200,10 @@ struct FRegionCollisionBatch
         const int32 Count=Region.GetNumShips();if(!Simulation || Count<256 || CVarThreadedCollision.GetValueOnGameThread()==0)return;
         const bool ShipPairs=CVarThreadedShipPairs.GetValueOnGameThread()!=0 && Region.IsActive() && FNativeSimulationWorker::WorthShipPairs(Count);
         const int32 Budget=FMath::Min(512,4194304/Count);
-        for(auto* Shot:Region.GetProjectiles())
-            if(Shot && !IsDeadShot(Shot) && Shot->GetDesign() && !Shot->IsMissile() && !Shot->IsBeam())
-            {Queries.Add({Shot->GetObjID(),Shot->GetOrigin(),Shot->GetLocation()});if(Queries.Num()>=Budget)break;}
+        if (!ShouldUseSpatialBoltGrid(Region))
+            for(auto* Shot:Region.GetProjectiles())
+                if(Shot && !IsDeadShot(Shot) && Shot->GetDesign() && !Shot->IsMissile() && !Shot->IsBeam())
+                {Queries.Add({Shot->GetObjID(),Shot->GetOrigin(),Shot->GetLocation()});if(Queries.Num()>=Budget)break;}
         if(!ShipPairs && !FNativeSimulationWorker::WorthDispatching(Count,Queries.Num()))return;
         Hulls.SetNum(Count);HullIds.SetNumZeroed(Count);
         for(int32 I=0;I<Count;++I)if(const auto* Hull=Region.GetShips()[I]){Hulls[I]={Hull->GetLocation(),Hull->GetRadius()};HullIds[I]=Hull->GetObjID();}
@@ -732,6 +742,9 @@ void SimRegion::InsertObject(Ship* s)
     }
 
     TranslateObject((SimObject*)s);
+    if (sim)
+        if (AShipActor* Visual = s->GetNativePresentation())
+            Visual->RefreshRuntimePresentationRegion(sim->GetActiveRegion(), sim->GetPlayerShip());
 }
 
 void SimRegion::InsertObject(SimShot* shot)
@@ -886,6 +899,19 @@ void SimRegion::DamageShips()
     TMap<Ship*, double> OreLoadedThisFrame;
     TArray<SSWBoltCollision::FHull> HullSnapshot;
     TArray<uint8> BoltCandidates;
+    SSWBoltCollision::FSpatialGrid HullGrid;
+    TArray<int32> SpatialCandidates;
+    const bool bUseGrid = ShouldUseSpatialBoltGrid(*this);
+    bool bGridCurrent = false;
+    const auto SnapshotHulls = [&]()
+    {
+        HullSnapshot.SetNum(ships.size());
+        for (int32 Index = 0; Index < ships.size(); ++Index)
+            if (const Ship* Hull = ships[Index])
+                HullSnapshot[Index] = {Hull->GetLocation(), Hull->GetRadius()};
+            else
+                HullSnapshot[Index] = {};
+    };
     for (SimShot* Shot : GetProjectiles()) {
         if (!Shot || IsDeadShot(Shot) || !Shot->GetDesign()) continue;
         if (Shot->GetDesign()->IsMiningLaser())
@@ -952,23 +978,31 @@ void SimRegion::DamageShips()
             continue;
         }
         // Snapshot after the previous shot commits: damage/death ordering is unchanged.
-        const bool FilterBolts=!Shot->IsMissile() && !Shot->IsBeam() && ships.size()>=256;
+        const bool bBolt = !Shot->IsMissile() && !Shot->IsBeam();
+        if (bBolt && bUseGrid && (!bGridCurrent || HullSnapshot.Num() != ships.size()))
+        {
+            TRACE_CPUPROFILER_EVENT_SCOPE(SSW_BuildBoltGrid);
+            SnapshotHulls();
+            HullGrid.Build(HullSnapshot);
+            bGridCurrent = true;
+        }
+        const bool bSpatialQuery = bBolt && bUseGrid && HullGrid.Query(Shot->GetOrigin(), Shot->GetLocation(), SpatialCandidates);
+        const bool FilterBolts = bBolt && !bSpatialQuery && ships.size() >= 256;
         const bool WorkerCandidates=FilterBolts && CollisionFrame && CollisionFrame->Find(*Shot,*this,BoltCandidates);
         if(FilterBolts && !WorkerCandidates)
         {
-            HullSnapshot.SetNum(ships.size());
-            for(int Index=0;Index<ships.size();++Index)
-                if(const Ship* Hull=ships[Index])
-                    HullSnapshot[Index]={Hull->GetLocation(),Hull->GetRadius()};
-                else HullSnapshot[Index]={FVector::ZeroVector,0};
+            SnapshotHulls();
             SSWBoltCollision::FindCandidates(HullSnapshot,Shot->GetOrigin(),Shot->GetLocation(),BoltCandidates);
         }
-        for (int ShipIndex=0;ShipIndex<ships.size();++ShipIndex) {
+        for (int32 CandidateIndex = 0; CandidateIndex < (bSpatialQuery ? SpatialCandidates.Num() : ships.size()); ++CandidateIndex) {
+            const int32 ShipIndex = bSpatialQuery ? SpatialCandidates[CandidateIndex] : CandidateIndex;
             if(FilterBolts && !BoltCandidates[ShipIndex]) continue;
             Ship* Victim=ships[ShipIndex];
             if (!Victim || Victim==Shot->Owner() || Victim->IsDead() || Victim->IsDying()) continue;
             FVector Impact=FVector::ZeroVector;
             if (!Victim->HitBy(Shot,Impact)) continue;
+            // A hit can change native presentation or ship state. Rebuild before the next bolt.
+            bGridCurrent = false;
             if (Shot->Damage() < 0 && Shot->Owner()) {
                 if (auto* Stats = ShipStats::Find(Shot->Owner()->GetName()))
                     Stats->AddEvent(ESimEvent::SCAN_TARGET, Victim->GetName());

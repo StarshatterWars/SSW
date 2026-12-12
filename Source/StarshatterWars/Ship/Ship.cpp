@@ -1150,7 +1150,7 @@ void Ship::InitializeRuntimeSystemsFromDesign()
 		for (int BeaconIndex = 0; BeaconIndex < RuntimeNavLight->NumBeacons(); BeaconIndex++)
 		{
 			UE_LOG(LogTemp, Log,
-				TEXT("[Ship]   NavLight Beacon[%d] Name='%hs' Loc=(%.1f %.1f %.1f) Color=(%.2f %.2f %.2f) Intensity=%.1f Radius=%.1f Mode=%d Blink=%.2f Phase=%.2f Lit=%d"),
+				TEXT("[Ship]   NavLight Beacon[%d] Name='%hs' Loc=(%.1f %.1f %.1f) Color=(%.2f %.2f %.2f) Intensity=%.1f Radius=%.1f Mode=%d Blink=%.2f Phase=%.2f"),
 				BeaconIndex,
 				RuntimeNavLight->GetBeaconName(BeaconIndex),
 				RuntimeNavLight->GetBeaconLocalLocation(BeaconIndex).X,
@@ -1163,8 +1163,7 @@ void Ship::InitializeRuntimeSystemsFromDesign()
 				RuntimeNavLight->GetBeaconRadius(BeaconIndex),
 				(int32)RuntimeNavLight->GetBeaconMode(BeaconIndex),
 				RuntimeNavLight->GetBeaconBlinkInterval(BeaconIndex),
-				RuntimeNavLight->GetBeaconPhaseOffset(BeaconIndex),
-				RuntimeNavLight->IsBeaconLit(BeaconIndex) ? 1 : 0);
+				RuntimeNavLight->GetBeaconPhaseOffset(BeaconIndex));
 		}
 	}
 

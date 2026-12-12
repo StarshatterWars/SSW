@@ -89,6 +89,10 @@
 
 // Toggle only redundant presentation uploads for controlled same-scene A/B captures.
 // Both paths consume the identical simulation values and authored Niagara assets.
+static TAutoConsoleVariable<int32> CVarCullInactiveRegionPresentation(
+    TEXT("ssw.Presentation.CullInactiveRegion"), 1,
+    TEXT("Suspend ship presentation in inactive mission regions while the native simulation continues."));
+
 static TAutoConsoleVariable<int32> CVarCacheEngineParameters(
     TEXT("ssw.VFX.CacheEngineParameters"), 1,
     TEXT("Cache unchanged main-engine Niagara parameters. 0 restores per-frame uploads for profiling."),
@@ -733,6 +737,7 @@ void AShipActor::BeginPlay()
     // Reset inherited Blueprint defaults as well as native defaults.
     if (VFXRoot) VFXRoot->SetRelativeRotation(FRotator::ZeroRotator);
     Super::BeginPlay();
+    RequestNavLightUpdate();
 }
 
 void AShipActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -763,7 +768,6 @@ AShipActor::Tick(float DeltaTime)
     {
         UpdateFromRuntimeShip(DeltaTime);
         UpdateTurretActors();
-        UpdateNavLights(DeltaTime);
         UpdateMainEnginesFromRuntime(DeltaTime);
         UpdateEngineAudioFromRuntime(DeltaTime);
         UpdateThrusterVFXFromRuntime();
@@ -779,11 +783,53 @@ AShipActor::Tick(float DeltaTime)
         return;
     }
 
-    // Scripted cinematic actors have no runtime Ship; keep their navigation
-    // and navigation lights ticking as well.
     if (bUseCutsceneNavMovement)
         UpdateCutsceneNavMovement(DeltaTime);
-    UpdateNavLights(DeltaTime);
+}
+
+void AShipActor::RefreshRuntimePresentationRegion(SimRegion* ActiveRegion, Ship* Pilot)
+{
+    const SimRegion* ShipRegion = RuntimeShip ? RuntimeShip->GetRegion() : nullptr;
+    const bool bDormant = CVarCullInactiveRegionPresentation.GetValueOnGameThread() != 0 &&
+        ActiveRegion && Pilot && Pilot->GetRegion() == ActiveRegion && ShipRegion && ShipRegion != ActiveRegion &&
+        RuntimeShip != Pilot && RuntimeShip != Pilot->GetCarrier();
+    SetRuntimePresentationDormant(bDormant);
+}
+
+void AShipActor::SetRuntimePresentationDormant(bool bDormant)
+{
+    if (bRuntimePresentationDormant == bDormant)
+        return;
+
+    bRuntimePresentationDormant = bDormant;
+    if (!bDormant)
+    {
+        SetActorTickEnabled(bWasTickingBeforeRegionSuspended);
+        if (bHiddenByRegionPresentation)
+            SetActorHiddenInGame(false);
+        bHiddenByRegionPresentation = false;
+        if (RuntimeShip)
+            UpdateFromRuntimeShip(0.0f);
+        RequestNavLightUpdate();
+        return;
+    }
+
+    bWasTickingBeforeRegionSuspended = IsActorTickEnabled();
+    SetActorTickEnabled(false);
+
+    // Native collision and muzzle transforms read the ship's current simulation
+    // camera frame. Keep the hull components available without ticking their visuals.
+    bRuntimeVisualInitialized = false;
+    bHiddenByRegionPresentation = !IsHidden();
+    if (bHiddenByRegionPresentation)
+        SetActorHiddenInGame(true);
+    if (UWorld* World = GetWorld())
+        World->GetTimerManager().ClearTimer(NavLightUpdateTimer);
+    bNavLightRefreshQueued = false;
+    PresentMainEngineEffects(1.0f, 0.f, 0.f, 0.f, false);
+    PresentThrusterEffects(0.f, nullptr, {}, false);
+    for (UAudioComponent* Audio : {EngineAudioComponent.Get(), BurnerAudioComponent.Get(), RumbleAudioComponent.Get()})
+        if (IsValid(Audio)) Audio->Stop();
 }
 
 void AShipActor::ConfigureForCutscene()
@@ -1179,12 +1225,7 @@ void AShipActor::RebuildNavLights()
         }
     }
 
-    // ----------------------------------------------------
-    // Reset sequence system
-    // ----------------------------------------------------
-
-    NavLightSequenceTimer = 0.0f;
-    NavLightSequenceIndex = 0;
+    RequestNavLightUpdate();
 
     UE_LOG(LogTemp, Log,
         TEXT("[ShipActor] RebuildNavLights: END Created=%d"),
@@ -1231,105 +1272,116 @@ void AShipActor::UpdateDerivedPointsFromHull()
     ReactorPoint->SetRelativeLocation(ReactorPointOffset);
 }
 
-void AShipActor::UpdateNavLights(float DeltaTime)
+void AShipActor::SetNavLightsEnabled(bool bEnabled)
 {
-    if (!bEnableNavLights || NavLights.Num() == 0)
+    if (bEnableNavLights == bEnabled)
+        return;
+
+    bEnableNavLights = bEnabled;
+    if (bEnabled && NavLights.IsEmpty() && HasActorBegunPlay())
     {
+        if (RuntimeShip || SnapshotVisualDesign)
+            BuildNavLightsFromRuntime();
+        else
+            RebuildNavLights();
         return;
     }
+    RequestNavLightUpdate();
+}
 
-    const float TimeSeconds =
-        GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+void AShipActor::SetNavLightIntensityMultiplier(float Multiplier)
+{
+    if (NavLightIntensityMultiplier == Multiplier)
+        return;
+
+    NavLightIntensityMultiplier = Multiplier;
+    RequestNavLightUpdate();
+}
+
+void AShipActor::RequestNavLightUpdate()
+{
+    UWorld* World = GetWorld();
+    if (!World || !World->IsGameWorld() || NavLights.IsEmpty() || bNavLightRefreshQueued || bRuntimePresentationDormant)
+        return;
+
+    FTimerManager& Timers = World->GetTimerManager();
+    Timers.ClearTimer(NavLightUpdateTimer);
+    bNavLightRefreshQueued = true;
+    NavLightUpdateTimer = Timers.SetTimerForNextTick(this, &AShipActor::UpdateNavLights);
+}
+
+void AShipActor::UpdateNavLights()
+{
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_PresentNavLights);
+    bNavLightRefreshQueued = false;
+    UWorld* World = GetWorld();
+    if (!World || NavLights.IsEmpty())
+        return;
+
+    const bool bIntensityChanged = PresentedNavLightIntensity != NavLightIntensityMultiplier;
+    PresentedNavLightIntensity = NavLightIntensityMultiplier;
+
+    constexpr double SequenceInterval = 0.20;
+    const double WorldTime = World->GetTimeSeconds();
+    const double SequenceElapsed = FMath::Max(0.0, WorldTime - NavLightSequenceStarted);
+    const int32 SequenceIndex = static_cast<int32>(FMath::Fmod(SequenceElapsed / SequenceInterval, static_cast<double>(NavLights.Num())));
+    double NextChange = TNumericLimits<double>::Max();
 
     for (int32 Index = 0; Index < NavLights.Num(); ++Index)
     {
-        UNavLightComponent* NavLight = NavLights[Index];
-
-        if (!NavLight)
-        {
+        UNavLightComponent* Light = NavLights[Index];
+        if (!Light)
             continue;
-        }
 
-        const FShipNavLightDef& Def = NavLight->GetDefinition();
-
-        bool bVisible = true;
-
-        if (Def.Mode == EShipNavLightMode::Blink)
-        {
-            const float Period =
-                FMath::Max(0.05f, Def.BlinkInterval);
-
-            const float PhaseTime =
-                Def.PhaseOffset * Period;
-
-            const float T =
-                FMath::Fmod(TimeSeconds + PhaseTime, Period);
-
-            bVisible = T < (Period * 0.5f);
-        }
-        else if (Def.Mode == EShipNavLightMode::Sequence)
-        {
-            NavLightSequenceTimer += DeltaTime;
-
-            const float SequenceInterval = 0.20f;
-
-            if (NavLightSequenceTimer >= SequenceInterval)
-            {
-                NavLightSequenceTimer = 0.0f;
-
-                NavLightSequenceIndex =
-                    (NavLightSequenceIndex + 1) %
-                    FMath::Max(1, NavLights.Num());
-            }
-
-            bVisible = Index == NavLightSequenceIndex;
-        }
-        else
-        {
-            bVisible = true;
-        }
-
-        if (RuntimeShip && RuntimeNavLightSystemIndices.IsValidIndex(Index))
+        const FShipNavLightDef& Def = Light->GetDefinition();
+        bool bVisible = bEnableNavLights;
+        if (bVisible && RuntimeShip && RuntimeNavLightSystemIndices.IsValidIndex(Index))
         {
             const int32 SystemIndex = RuntimeNavLightSystemIndices[Index];
-            const class NavLight* System = SystemIndex < RuntimeShip->navlights.size() ? RuntimeShip->navlights[SystemIndex] : nullptr;
-            bVisible &= System && System->IsEnabled();
+            const NavLight* System = SystemIndex < RuntimeShip->navlights.size() ? RuntimeShip->navlights[SystemIndex] : nullptr;
+            bVisible = System && System->IsEnabled();
         }
-        else if (SnapshotVisualDesign && RuntimeNavLightSystemIndices.IsValidIndex(Index))
+        else if (bVisible && SnapshotVisualDesign && RuntimeNavLightSystemIndices.IsValidIndex(Index))
         {
             const int32 SystemIndex = RuntimeNavLightSystemIndices[Index];
-            bVisible &= SystemIndex < 32 && (SnapshotNavLights & (1u << SystemIndex)) != 0;
+            bVisible = SystemIndex < 32 && (SnapshotNavLights & (1u << SystemIndex)) != 0;
         }
 
-        NavLight->SetVisibility(bVisible);
-        NavLight->SetHiddenInGame(!bVisible);
-
-        if (NavLightBulbMeshes.IsValidIndex(Index))
+        if (bVisible && Def.Mode == EShipNavLightMode::Blink)
         {
-            UStaticMeshComponent* BulbMesh = NavLightBulbMeshes[Index];
-
-            if (BulbMesh)
-            {
-                BulbMesh->SetVisibility(bVisible);
-                BulbMesh->SetHiddenInGame(!bVisible);
-            }
+            const double Period = FMath::Max(0.05, static_cast<double>(Def.BlinkInterval));
+            double Phase = FMath::Fmod(WorldTime + Def.PhaseOffset * Period, Period);
+            if (Phase < 0.0) Phase += Period;
+            bVisible = Phase < Period * 0.5;
+            NextChange = FMath::Min(NextChange, (bVisible ? Period * 0.5 : Period) - Phase);
         }
-
-        if (NavLightBulbMIDs.IsValidIndex(Index))
+        else if (bVisible && Def.Mode == EShipNavLightMode::Sequence)
         {
-            UMaterialInstanceDynamic* MID = NavLightBulbMIDs[Index];
-
-            if (MID)
-            {
-                const float Glow =
-                    bVisible
-                    ? RunningLightBulbGlow(Def.Intensity, NavLightIntensityMultiplier)
-                    : 0.0f;
-
-                MID->SetVectorParameterValue(TEXT("GlowColor"), Def.Color);
-                MID->SetScalarParameterValue(TEXT("GlowIntensity"), Glow);
-            }
+            bVisible = Index == SequenceIndex;
+            NextChange = FMath::Min(NextChange, SequenceInterval - FMath::Fmod(SequenceElapsed, SequenceInterval));
         }
+
+        if (bVisible == Light->IsVisible() && !bIntensityChanged)
+            continue;
+
+        Light->SetVisibility(bVisible);
+        Light->SetHiddenInGame(!bVisible);
+        if (NavLightBulbMeshes.IsValidIndex(Index) && NavLightBulbMeshes[Index])
+        {
+            NavLightBulbMeshes[Index]->SetVisibility(bVisible);
+            NavLightBulbMeshes[Index]->SetHiddenInGame(!bVisible);
+        }
+        if (NavLightBulbMIDs.IsValidIndex(Index) && NavLightBulbMIDs[Index])
+        {
+            NavLightBulbMIDs[Index]->SetScalarParameterValue(TEXT("GlowIntensity"),
+                bVisible ? RunningLightBulbGlow(Def.Intensity, NavLightIntensityMultiplier) : 0.0f);
+        }
+    }
+
+    if (NextChange < TNumericLimits<double>::Max())
+    {
+        World->GetTimerManager().SetTimer(NavLightUpdateTimer, this, &AShipActor::UpdateNavLights,
+            static_cast<float>(FMath::Max(0.005, NextChange)), false);
     }
 }
 
@@ -1608,6 +1660,12 @@ void AShipActor::ClearNavLightArray(TArray<UNavLightComponent*>& Components)
 
 void AShipActor::ClearNavLightVisuals()
 {
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(NavLightUpdateTimer);
+        NavLightSequenceStarted = World->GetTimeSeconds();
+    }
+    bNavLightRefreshQueued = false;
     RuntimeNavLightSystemIndices.Reset();
     for (int32 i = 0; i < NavLightBulbMeshes.Num(); ++i)
     {
@@ -1950,7 +2008,13 @@ void AShipActor::UpdateCutsceneNavMovement(float DeltaTime)
 void AShipActor::BindRuntimeShip(Ship* InShip)
 {
     EnsureHullAttachmentHierarchy();
-    if (RuntimeShip != InShip) { bRuntimeVisualInitialized = false; ReleaseRecoveryPresentation(); }
+    if (RuntimeShip != InShip)
+    {
+        if (InShip)
+            SetRuntimePresentationDormant(false);
+        bRuntimeVisualInitialized = false;
+        ReleaseRecoveryPresentation();
+    }
     for (auto& Entry : RuntimeTurretBaseRestRotations)
         if (IsValid(Entry.Key)) Entry.Key->SetRelativeRotation(Entry.Value);
     RuntimeTurretBaseRestRotations.Reset();
@@ -2353,8 +2417,6 @@ void AShipActor::BuildNavLightsFromRuntime()
         return;
     }
 
-    int32 BuiltCount = 0;
-
     for (int32 LightSystemIndex = 0;
         LightSystemIndex < LightSystems.size();
         ++LightSystemIndex)
@@ -2366,6 +2428,9 @@ void AShipActor::BuildNavLightsFromRuntime()
         {
             continue;
         }
+
+        if (RuntimeShip)
+            RuntimeNavLight->OnEnabledChanged.BindUObject(this, &AShipActor::RequestNavLightUpdate);
 
         for (int32 BeaconIndex = 0;
             BeaconIndex < RuntimeNavLight->NumBeacons();
@@ -2413,11 +2478,10 @@ void AShipActor::BuildNavLightsFromRuntime()
                 RuntimeNavLight->GetBeaconPhaseOffset(BeaconIndex);
 
             AddRuntimeNavLightComponent(Def, LightSystemIndex);
-
-            BuiltCount++;
         }
     }
 
+    RequestNavLightUpdate();
 }
 
 FVector AShipActor::FitEmitterToHull(const FVector& LocalPosition, const FVector& LocalOutward)
@@ -2529,7 +2593,11 @@ void AShipActor::InitializeSnapshotPropulsion(const ShipDesign* Design)
 void AShipActor::UpdateSnapshotPropulsion(float DeltaTime, float DrivePower, float Throttle,
     TConstArrayView<uint8> PortBurns, uint32 EnabledNavLights)
 {
-    SnapshotNavLights = EnabledNavLights;
+    if (SnapshotNavLights != EnabledNavLights)
+    {
+        SnapshotNavLights = EnabledNavLights;
+        RequestNavLightUpdate();
+    }
     PresentMainEngineEffects(DeltaTime, DrivePower, Throttle, Throttle, true);
     PresentThrusterEffects(FMath::Clamp(DrivePower, 0.0f, 1.0f), nullptr, PortBurns, false);
 }

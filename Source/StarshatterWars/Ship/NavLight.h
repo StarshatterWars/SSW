@@ -12,8 +12,7 @@
     ========
     Navigation Lights System class.
 
-    Legacy runtime driver for Unreal Engine navigation lights.
-    This class owns timing/state. Unreal actors only respond visually.
+    Simulation state and authored beacon definitions for Unreal navigation lights.
 */
 
 #pragma once
@@ -22,12 +21,10 @@
 #include "SimSystem.h"
 #include "GameStructs_System.h"
 
+#include "Delegates/Delegate.h"
 #include "Math/Vector.h"
 #include "Math/Rotator.h"
 #include "Math/Color.h"
-
-class Physical;
-class SimSystem;
 
 class NavLight : public SimSystem
 {
@@ -37,20 +34,20 @@ public:
         MAX_LIGHTS = 8
     };
 
-    NavLight(double InPeriod, double InScale);
+    explicit NavLight(double InPeriod);
     NavLight(const NavLight& Rhs);
     virtual ~NavLight();
 
     static void Initialize();
     static void Close();
 
-    virtual void ExecFrame(double Seconds);
-
     int  NumBeacons() const { return NumLights; }
     bool IsEnabled() const { return bEnabled; }
 
     virtual void Enable();
     virtual void Disable();
+
+    FSimpleDelegate OnEnabledChanged;
 
     virtual void AddBeacon(
         const FString& InName,
@@ -64,15 +61,8 @@ public:
         float InPhaseOffset
     );
 
-    virtual void SetPeriod(double InPeriod);
-    virtual void SetScale(double InScale);
-    virtual void SetOffset(double InOffset);
-
-    virtual void Orient(const Physical* Rep);
-
     const char* GetBeaconName(int Index) const;
     FVector GetBeaconLocalLocation(int Index) const;
-    FVector GetBeaconWorldLocation(int Index) const;
     FRotator GetBeaconLocalRotation(int Index) const;
     FLinearColor GetBeaconColor(int Index) const;
     float GetBeaconIntensity(int Index) const;
@@ -80,15 +70,12 @@ public:
     EShipNavLightMode GetBeaconMode(int Index) const;
     float GetBeaconBlinkInterval(int Index) const;
     float GetBeaconPhaseOffset(int Index) const;
-    bool IsBeaconLit(int Index) const;
 
 protected:
     bool IsValidBeaconIndex(int Index) const;
 
 protected:
     double Period;
-    double Scale;
-    double OffsetSeconds;
     bool bEnabled;
 
     int NumLights;
@@ -96,7 +83,6 @@ protected:
     Text BeaconName[MAX_LIGHTS];
 
     FVector LocalLocation[MAX_LIGHTS];
-    FVector WorldLocation[MAX_LIGHTS];
     FRotator LocalRotation[MAX_LIGHTS];
 
     FLinearColor Color[MAX_LIGHTS];
@@ -107,5 +93,4 @@ protected:
     float BlinkInterval[MAX_LIGHTS];
     float PhaseOffset[MAX_LIGHTS];
 
-    bool bLightOn[MAX_LIGHTS];
 };

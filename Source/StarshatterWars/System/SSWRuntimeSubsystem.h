@@ -109,6 +109,7 @@ public:
 private:
     bool TickRuntime(float DeltaSeconds);
     void HandleMissionUnloading();
+    void RefreshShipPresentationRegion();
 
 private:
     void InitMouse();
@@ -174,6 +175,8 @@ private:
     TWeakObjectPtr<ASystemSceneBuilder> MissionPresentationBuilder;
     TWeakObjectPtr<ANativeTerrainActor> NativeTerrain;
     TArray<TWeakObjectPtr<AShipActor>> MissionPresentationShips;
+    SimRegion* PresentedShipRegion = nullptr;
+    Ship* PresentedPilot = nullptr;
     // Presentation only: fixed spawn offsets preserve legacy movement and navigation.
     TMap<Ship*, FVector> MissionPresentationOffsets;
     TMap<Ship*, double> MissionPresentationRadii;

@@ -249,21 +249,6 @@ void CampaignMissionFighter::CreateMission(CampaignMissionRequest* req)
             ANSI_TO_TCHAR(info->name.data()),
             ANSI_TO_TCHAR(Mission::GetRoleName(mission ? mission->GetMissionType() : 0)));
 
-        if (dump_missions && mission)
-        {
-            Text script = mission->Serialize();
-            char fname[32] = { 0 };
-
-            sprintf_s(fname, sizeof(fname), "msn%03d.def", info->id);
-
-            FILE* f = nullptr;
-            fopen_s(&f, fname, "w");
-            if (f)
-            {
-                fprintf(f, "%s\n", script.data());
-                fclose(f);
-            }
-        }
     }
     else
     {
