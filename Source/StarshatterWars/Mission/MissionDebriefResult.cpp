@@ -8,6 +8,10 @@
 
 FMissionDebriefResult EvaluateMissionDebrief(const FMissionDebriefEvidence& E)
 {
+    if (E.ScriptedOutcome.IsSet())
+        return E.ScriptedOutcome.GetValue()
+            ? FMissionDebriefResult{true, TEXT("SUCCESS"), TEXT("The scripted mission objectives were achieved.")}
+            : FMissionDebriefResult{false, TEXT("FAILED"), TEXT("The scripted mission ended in failure.")};
     if (E.bLost) return {false,TEXT("FAILED"),TEXT("Player ship lost or destroyed in a collision.")};
     if (E.bFailedObjective) return {false,TEXT("FAILED"),TEXT("A primary objective failed or was aborted.")};
     if (E.bBasicFlightTraining)
@@ -26,9 +30,17 @@ FMissionDebriefResult EvaluateMissionDebrief(const FMissionDebriefEvidence& E)
     return {false,TEXT("NOT ASSESSED"),TEXT("No measurable primary objectives are defined. Points and recovery do not establish success.")};
 }
 
+TOptional<bool> EvaluateStoryFlightEnding(const FMissionDebriefEvidence& E)
+{
+    if (E.bLost || E.bFailedObjective) return false;
+    if (E.bHasTerminalPrimary && E.CompletedObjectives == E.RequiredObjectives) return true;
+    return {};
+}
+
 FMissionDebriefEvidence CollectMissionDebriefEvidence(const Mission* MissionPtr,SimElement* Element,ShipStats* Stats)
 {
     FMissionDebriefEvidence E;
+    if (MissionPtr) E.ScriptedOutcome = MissionPtr->GetScriptedOutcome();
     E.bBasicFlightTraining = MissionPtr && MissionPtr->GetIdentity()==101
         && MissionPtr->GetMissionType()==int(EMissionType::TRAINING);
     if (Stats)
@@ -46,6 +58,7 @@ FMissionDebriefEvidence CollectMissionDebriefEvidence(const Mission* MissionPtr,
             if(O->GetPriority()==Instruction::SECONDARY && O->GetStatus()==INSTRUCTION_STATUS::COMPLETE)++E.CompletedSecondaryObjectives;
             if(O->GetPriority()!=Instruction::PRIMARY)continue;
             ++E.RequiredObjectives;
+            E.bHasTerminalPrimary |= O->GetAction() != EInstruction::Defend;
             if (MissionPtr && MissionPtr->IsStoryMission() && O->GetAction() == EInstruction::Defend)
             {
                 Sim* Simulation = Sim::GetSim();

@@ -1,4 +1,5 @@
 #include "CmdIntelDlg.h"
+#include "MissionText.h"
 #include "RecordedCutsceneDlg.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "CampaignSave.h"
@@ -751,7 +752,9 @@ void UCmdIntelDlg::SetSelectedIntelData(UIntelListObject* Item)
 	{
 		FString Message = Item->NewsInfoText;
 		Message = Message.Replace(TEXT("\\n"), TEXT("\n"));
-		IntelMessageText->SetText(FText::FromString(Message));
+		const auto ReportTime = Item->EventPtr
+			? TOptional<double>{static_cast<double>(Item->EventPtr->GetTime())} : TOptional<double>{};
+		IntelMessageText->SetText(FText::FromString(MissionText::Resolve(Message, CampaignPtr, ReportTime)));
 	}
 
 	const FString IntelImageAssetPath = GetIntelImageAssetPath(Item->NewsImage);

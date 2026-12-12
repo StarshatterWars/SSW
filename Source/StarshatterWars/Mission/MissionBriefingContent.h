@@ -1,5 +1,6 @@
 #pragma once
 #include "Mission.h"
+#include "MissionText.h"
 #include "MissionElement.h"
 #include "MissionLoad.h"
 #include "Instruction.h"
@@ -42,6 +43,6 @@ namespace MissionBriefingContent
         Section(TEXT("BRIEFING"), Model.GetDescription());
         Section(TEXT("OBJECTIVES"), Model.GetObjective());
         Section(TEXT("SITUATION"), Model.GetSituation());
-        return Body;
+        return MissionText::Resolve(Body, nullptr, Model.GetStart());
     }
 }

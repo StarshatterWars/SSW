@@ -51,6 +51,27 @@ bool FMissionDebriefResultTest::RunTest(const FString&)
     TestFalse(TEXT("Failed primary objective overrides completion count"),EvaluateMissionDebrief(E).bSuccess);
     E={}; E.bDocked=true;
     TestEqual(TEXT("No authored criteria is not falsely labeled success"),EvaluateMissionDebrief(E).Outcome,FString(TEXT("NOT ASSESSED")));
+    Mission Scripted;
+    Scripted.EndFromScript(true);
+    TestTrue(TEXT("An authored success needs no recovery or generated primary objective"),
+        EvaluateMissionDebrief(CollectMissionDebriefEvidence(&Scripted,nullptr,nullptr)).bSuccess);
+    Scripted.ResetScriptedEnding();
+    TestFalse(TEXT("Beginning a replay clears the earlier scripted outcome"),Scripted.GetScriptedOutcome().IsSet());
+    Scripted.EndFromScript(false);
+    TestTrue(TEXT("A failed script can reach debrief"),Scripted.HasReachedScriptedEnd());
+    TestFalse(TEXT("A failed script does not grant campaign completion"),Scripted.IsComplete());
+    E = CollectMissionDebriefEvidence(&Scripted,nullptr,nullptr);
+    E.RequiredObjectives=1; E.CompletedObjectives=1;
+    TestEqual(TEXT("An authored failure takes precedence over completed objectives"),
+        EvaluateMissionDebrief(E).Outcome,FString(TEXT("FAILED")));
+    E={}; E.RequiredObjectives=1; E.CompletedObjectives=1;
+    TestFalse(TEXT("A safe defended ship alone cannot end the sortie"),EvaluateStoryFlightEnding(E).IsSet());
+    E.bHasTerminalPrimary=true; E.RequiredObjectives=2;
+    TestFalse(TEXT("A live threat keeps the story sortie running"),EvaluateStoryFlightEnding(E).IsSet());
+    E.CompletedObjectives=2;
+    TestEqual(TEXT("All terminal and protection objectives succeed"),EvaluateStoryFlightEnding(E).Get(false),true);
+    E.bFailedObjective=true;
+    TestEqual(TEXT("A lost protected ship ends the story sortie in failure"),EvaluateStoryFlightEnding(E).Get(true),false);
     Mission Training; Training.SetIdentity(101); Training.SetMissionType(int(EMissionType::TRAINING));
     SimElement Route("Delta",1); ShipStats SafeRecovery("Delta 2",1);
     SafeRecovery.AddEvent(ESimEvent::DOCK,"Archon");

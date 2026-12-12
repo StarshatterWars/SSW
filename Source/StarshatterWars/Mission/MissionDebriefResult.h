@@ -13,6 +13,8 @@ struct FMissionDebriefEvidence
     int32 RequiredObjectives = 0;
     int32 CompletedObjectives = 0;
     bool bFailedObjective = false;
+    bool bHasTerminalPrimary = false;
+    TOptional<bool> ScriptedOutcome;
 };
 struct FMissionDebriefResult
 {
@@ -21,6 +23,7 @@ struct FMissionDebriefResult
     FString Reason;
 };
 FMissionDebriefResult EvaluateMissionDebrief(const FMissionDebriefEvidence& Evidence);
+TOptional<bool> EvaluateStoryFlightEnding(const FMissionDebriefEvidence& Evidence);
 
 class Mission;
 class SimElement;

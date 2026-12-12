@@ -95,6 +95,8 @@
 #include "SimContact.h"
 #include "MissionPlanner.h"
 #include "MissionDebriefDlg.h"
+#include "MissionDebriefResult.h"
+#include "MissionEvent.h"
 #include "GameScreen.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "QuitView.h"
@@ -1607,7 +1609,11 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
     SelectedMissionTarget.Reset();
     SelectedMissionTargetName = FText::GetEmpty();
     SelectedMissionTargetLocalBounds = FBox(ForceInit);
-    if (UWorld* World = GetWorld()) World->GetTimerManager().ClearTimer(MissionSunRevealTimer);
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(MissionSunRevealTimer);
+        World->GetTimerManager().ClearTimer(StoryFlightEndingTimer);
+    }
     for (const TWeakObjectPtr<AActor>& Actor : MissionSunHiddenActors)
         if (Actor.IsValid()) Actor->SetActorHiddenInGame(false);
     MissionSunHiddenActors.Empty();
@@ -1899,7 +1905,58 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
         MissionSceneCover.Reset();
     }
     World->GetTimerManager().ClearTimer(MissionSunRevealTimer);
+    if (bLiveMissionStarted)
+    {
+        if (MissionPtr && MissionPtr->IsStoryMission())
+        {
+            bool bHasScriptedEnding = false;
+            ListIter<MissionEvent> Events = MissionPtr->GetEvents();
+            while (++Events && !bHasScriptedEnding)
+                bHasScriptedEnding = Events.value()->Event() == MissionEvent::END_MISSION;
 
+            if (!bHasScriptedEnding)
+                World->GetTimerManager().SetTimer(StoryFlightEndingTimer, this,
+                    &UMissionBriefingDlg::CheckStoryFlightEnding, 0.5f, true);
+        }
+    }
+}
+
+void UMissionBriefingDlg::CheckStoryFlightEnding()
+{
+    Sim* Simulation = Sim::GetSim();
+    if (!Simulation || Simulation->GetMission() != MissionPtr || !bLiveMissionStarted || bMissionCompleteHandedOff)
+    {
+        GetWorld()->GetTimerManager().ClearTimer(StoryFlightEndingTimer);
+        return;
+    }
+
+    Ship* Pilot = Simulation->GetPlayerShip();
+    SimElement* Flight = Pilot ? Pilot->GetElement() : Simulation->GetPlayerElement();
+    if (!Flight) return;
+
+    ListIter<Instruction> Route = Flight->GetFlightPlan();
+    while (++Route)
+        if (Route->GetAction() == EInstruction::RTB || Route->GetAction() == EInstruction::Dock)
+        {
+            GetWorld()->GetTimerManager().ClearTimer(StoryFlightEndingTimer);
+            return;
+        }
+
+    auto Evidence = CollectMissionDebriefEvidence(MissionPtr, Flight, nullptr);
+    Evidence.bLost = !Pilot || Pilot->IsDead() || Pilot->IsDying();
+    const auto Outcome = EvaluateStoryFlightEnding(Evidence);
+    if (!Outcome.IsSet()) return;
+
+    bPrimaryObjectivesAnnounced = true;
+    RadioView::Message(Outcome.GetValue() ? "Mission complete. Primary objectives achieved."
+        : Evidence.bLost ? "Mission failed. Player ship lost." : "Mission failed. A primary objective was lost.");
+    GetWorld()->GetTimerManager().SetTimer(StoryFlightEndingTimer,
+        FTimerDelegate::CreateWeakLambda(this, [this, Outcome]()
+        {
+            if (Sim* LiveSim = Sim::GetSim(); bLiveMissionStarted && !bMissionCompleteHandedOff &&
+                LiveSim && LiveSim->GetMission() == MissionPtr && !LiveSim->IsComplete())
+                MissionPtr->EndFromScript(Outcome);
+        }), 8.0f, false);
 }
 
 namespace

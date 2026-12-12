@@ -26,6 +26,7 @@
 #include "Sim.h"
 #include "Game.h"
 #include "Text.h"
+#include <string>
 
 // Unreal logging (replaces Print):
 #include "Logging/LogMacros.h"
@@ -176,8 +177,8 @@ RadioTraffic::DisplayMessage(RadioMessage* msg)
 {
 	if (!msg) return;
 
-	char txt_buf[256];   txt_buf[0] = 0;
-	char msg_buf[128];   msg_buf[0] = 0;
+	std::string Message;
+	std::string DisplayText;
 	char src_buf[64];    src_buf[0] = 0;
 	char dst_buf[64];    dst_buf[0] = 0;
 	char act_buf[64];    act_buf[0] = 0;
@@ -282,106 +283,77 @@ RadioTraffic::DisplayMessage(RadioMessage* msg)
 			dst_buf[0] = 0;
 
 			if (msg->GetRadioAction() == RadioMessageAction::ACK)
-				sprintf_s(msg_buf, "%s.", TranslateVox("Acknowledged").data());
+				Message = std::string(TranslateVox("Acknowledged").data()) + ".";
 			else
-				sprintf_s(msg_buf, "%s.", TranslateVox("Unable").data());
+				Message = std::string(TranslateVox("Unable").data()) + ".";
 		}
 		else if (msg->GetSender()) {
 			dst_buf[0] = 0;
 
 			if (msg->GetInfo().length()) {
-				sprintf_s(msg_buf, "%s. %s",
-					TranslateVox(act_buf).data(),
-					(const char*)msg->GetInfo());
+				Message = std::string(TranslateVox(act_buf).data()) + ". " + msg->GetInfo().data();
 			}
 			else {
-				sprintf_s(msg_buf, "%s.", TranslateVox(act_buf).data());
+				Message = std::string(TranslateVox(act_buf).data()) + ".";
 			}
 		}
 		else {
 			if (msg->GetInfo().length()) {
-				sprintf_s(msg_buf, "%s. %s",
-					TranslateVox(act_buf).data(),
-					(const char*)msg->GetInfo());
+				Message = std::string(TranslateVox(act_buf).data()) + ". " + msg->GetInfo().data();
 			}
 			else {
-				sprintf_s(msg_buf, "%s.", TranslateVox(act_buf).data());
+				Message = std::string(TranslateVox(act_buf).data()) + ".";
 			}
 		}
 	}
 
 	else if (msg->GetRadioAction() == RadioMessageAction::MOVE_PATROL) {
-		sprintf_s(msg_buf, TranslateVox("Move patrol.").data());
+		Message = TranslateVox("Move patrol.").data();
 	}
 
 	else if (target && dst_ship && msg->GetSender()) {
 		SimContact* c = msg->GetSender()->FindContact(target);
 
 		if (c && c->GetIFF(msg->GetSender()) > 10) {
-			sprintf_s(msg_buf, "%s %s.", TranslateVox(act_buf).data(), TranslateVox("unknown contact").data());
+			Message = std::string(TranslateVox(act_buf).data()) + " " + TranslateVox("unknown contact").data() + ".";
 		}
 
 		else {
-			sprintf_s(msg_buf, "%s %s.",
-				TranslateVox(act_buf).data(),
-				target->GetName());
+			Message = std::string(TranslateVox(act_buf).data()) + " " + target->GetName() + ".";
 		}
 	}
 
 	else if (target) {
-		sprintf_s(msg_buf, "%s %s.",
-			TranslateVox(act_buf).data(),
-			target->GetName());
+		Message = std::string(TranslateVox(act_buf).data()) + " " + target->GetName() + ".";
 	}
 
 	else if (msg->GetInfo().length()) {
-		sprintf_s(msg_buf, "%s %s",
-			TranslateVox(act_buf).data(),
-			(const char*)msg->GetInfo());
+		Message = std::string(TranslateVox(act_buf).data()) + " " + msg->GetInfo().data();
 	}
 
 	else {
-		strcpy_s(msg_buf, TranslateVox(act_buf).data());
+		Message = TranslateVox(act_buf).data();
 	}
 
-	const size_t MsgLen = strlen(msg_buf);
-	if (MsgLen > 0) {
-		const char last_char = msg_buf[MsgLen - 1];
-		if (last_char != '!' && last_char != '.' && last_char != '?')
-			strcat_s(msg_buf, ".");
-	}
-	else {
-		strcpy_s(msg_buf, ".");
-	}
+	if (Message.empty() || (Message.back() != '!' && Message.back() != '.' && Message.back() != '?'))
+		Message += '.';
 
-	// final format:
-	if (dst_buf[0] && src_buf[0]) {
-		sprintf_s(txt_buf, "%s %s. %s", TranslateVox(dst_buf).data(), TranslateVox(src_buf).data(), msg_buf);
-		txt_buf[0] = toupper(txt_buf[0]);
-	}
-
-	else if (src_buf[0]) {
-		sprintf_s(txt_buf, "%s. %s", TranslateVox(src_buf).data(), msg_buf);
-		txt_buf[0] = toupper(txt_buf[0]);
-	}
-
-	else if (dst_buf[0]) {
-		sprintf_s(txt_buf, "%s %s", TranslateVox(dst_buf).data(), msg_buf);
-		txt_buf[0] = toupper(txt_buf[0]);
-	}
-
-	else {
-		strcpy_s(txt_buf, msg_buf);
-	}
+	if (dst_buf[0])
+		DisplayText = std::string(TranslateVox(dst_buf).data()) + " ";
+	if (src_buf[0])
+		DisplayText += std::string(TranslateVox(src_buf).data()) + ". ";
+	DisplayText += Message;
+	if (dst_buf[0] || src_buf[0])
+		DisplayText[0] = static_cast<char>(toupper(static_cast<unsigned char>(DisplayText[0])));
 
 	// Debug (replaces legacy Print):
-	UE_LOG(LogRadioTraffic, Verbose, TEXT("RADIO: %hs"), txt_buf);
+	UE_LOG(LogRadioTraffic, Verbose, TEXT("RADIO: %hs"), DisplayText.c_str());
 
 	// vox:
     vox_channel = FMath::Clamp(vox_channel, 0, 7);
 	const char* path[8] = { "1", "1", "2", "3", "4", "5", "6", "7" };
 
-	RadioVox* vox = new RadioVox(vox_channel, path[vox_channel], txt_buf);
+	RadioVox* vox = new RadioVox(vox_channel, path[vox_channel], DisplayText.c_str());
     const int HUDSource = msg->GetSender()
         ? (Sim::GetSim() && msg->GetSender() == Sim::GetSim()->GetPlayerShip() ? 1 : 2) : 0;
 
@@ -392,7 +364,7 @@ RadioTraffic::DisplayMessage(RadioMessage* msg)
 		vox->AddPhrase(act_buf);
 
 		if (!vox->Start()) {
-			RadioView::Message(txt_buf, HUDSource);
+			RadioView::Message(DisplayText.c_str(), HUDSource);
 			delete vox;
 		}
 	}

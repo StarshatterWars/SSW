@@ -1335,10 +1335,9 @@ AActor* ASystemSceneBuilder::SpawnBodyActor(
     }
     else
     {
-        const float FinalScale = FMath::Clamp(
-            VisualRadiusUnits,
-            ScaleSettings.MinBodyScaleUnits,
-            ScaleSettings.MaxBodyScaleUnits);
+        // Stars already passed through the star-specific scale limits.
+        const float FinalScale = bIsStar ? VisualRadiusUnits : FMath::Clamp(
+            VisualRadiusUnits, ScaleSettings.MinBodyScaleUnits, ScaleSettings.MaxBodyScaleUnits);
 
         Spawned->SetActorScale3D(FVector(FinalScale));
 

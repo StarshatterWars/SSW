@@ -32,6 +32,11 @@ bool FCampaignScenePresentationTest::RunTest(const FString& Parameters)
     Scene->ExecuteDisplayEvent(First);
     TestEqual(TEXT("Shot title preserved"),Scene->MessageTitleText->GetText().ToString(),First.EventMessage);
     TestEqual(TEXT("Shot subtitle preserved"),Scene->MessageSubtitleText->GetText().ToString(),Second.EventMessage);
+    Second.EventMessage=TEXT("TO: $RANK $NAME\\nCO: $GROUP\\nTimestamp: $TIME");
+    Scene->ActiveMissionData.Event={First,Second,End};Scene->BuildSortedEventQueue();
+    Scene->ExecuteDisplayEvent(First);
+    TestFalse(TEXT("Cinematic intel display expands authored placeholders"),
+        Scene->MessageSubtitleText->GetText().ToString().Contains(TEXT("$")));
     End.TriggerNParams=1;End.TriggerParam[0]=4;End.EventDelay=35;
     Scene->ActiveMissionData.Event={End};Scene->BuildSortedEventQueue();
     TestTrue(TEXT("Dock/event-driven scene cannot expire on a fixed timer"),Scene->ResolveSceneDurationSeconds()>1000000.f);

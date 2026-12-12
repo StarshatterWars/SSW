@@ -7,6 +7,7 @@
 #include "SSWMissionMods.h"
 #include "Misc/Crc.h"
 #include "MissionRankRules.h"
+#include "MissionText.h"
 #include "MissionCompletionStatus.h"
 #include "SSWGameInstance.h"
 #include "PlayerCharacter.h"
@@ -749,14 +750,15 @@ void USingleMissionDlg::RefreshMissionDetails()
     const FString Situation = Scenario
         ? (!Scenario->Sitrep.IsEmpty() ? Scenario->Sitrep : Scenario->Desc) : FString();
     if (MissionSummary) MissionSummary->SetText(FText::FromString(Scenario
-        ? Situation.Replace(TEXT("\\n"), TEXT("\n")) : TEXT("")));
-    if (MissionObjectives) MissionObjectives->SetText(FText::FromString(Scenario && !Scenario->Objective.IsEmpty()
-        ? Scenario->Objective.Replace(TEXT("\\n"), TEXT("\n"))
-        : TEXT("Full objectives and loadout are available in Mission Briefing.")));
+        ? MissionText::Resolve(Situation.Replace(TEXT("\\n"), TEXT("\n"))) : TEXT("")));
+    FString Objectives = Scenario && !Scenario->Objective.IsEmpty()
+        ? MissionText::Resolve(Scenario->Objective.Replace(TEXT("\\n"), TEXT("\n")))
+        : TEXT("Full objectives and loadout are available in Mission Briefing.");
     const int32 RequiredRank=Scenario?MissionRankRules::Required(*Scenario):6;
     const bool bRankUnlocked=Scenario && MissionRankRules::Unlocked(RequiredRank);
-    if (!bRankUnlocked && Scenario && MissionObjectives)
-        MissionObjectives->SetText(FText::FromString(Scenario->Objective+TEXT("\n\n")+MissionRankRules::Requirement(RequiredRank)));
+    if (!bRankUnlocked && Scenario)
+        Objectives += TEXT("\n\n") + MissionRankRules::Requirement(RequiredRank);
+    if (MissionObjectives) MissionObjectives->SetText(FText::FromString(Objectives));
 }
 
 void USingleMissionDlg::LaunchSelected()

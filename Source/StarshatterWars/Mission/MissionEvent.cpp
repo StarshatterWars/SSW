@@ -15,6 +15,7 @@
 */
 
 #include "MissionEvent.h"
+#include "MissionText.h"
 
 // NOTE: This file is legacy Starshatter core code being ported.
 // Keep includes as-is unless they cause Unreal build issues; remove unsupported debug headers.
@@ -355,7 +356,6 @@ MissionEvent::Execute(bool silent)
 	Ship* tgt = 0;
 	SimElement* elem = 0;
 	int            pan = 0;
-	bool           end_mission = false;
 
 	if (event_ship.length())
 		ship = sim->FindShip(event_ship);
@@ -384,11 +384,16 @@ MissionEvent::Execute(bool silent)
 	switch (event) {
 	case MESSAGE:
 		if (event_message.length() > 0) {
+			Text Message = event_message;
+			if (Message.contains('$')) {
+				const FString Resolved = MissionText::Resolve(UTF8_TO_TCHAR(Message.data()));
+				Message = TCHAR_TO_UTF8(*Resolved);
+			}
 			if (ship) {
 				const auto Action = static_cast<RadioMessageAction>(event_param[0]);
 				RadioMessage* msg = new RadioMessage(ship, src, Action);
 
-				msg->SetInfo(event_message);
+				msg->SetInfo(Message);
 				msg->SetChannel(ship->GetIFF());
 				if (tgt)
 					msg->AddTarget(tgt);
@@ -398,7 +403,7 @@ MissionEvent::Execute(bool silent)
 				const auto Action = static_cast<RadioMessageAction>(event_param[0]);
 				RadioMessage* msg = new RadioMessage(ship, src, Action);
 
-				msg->SetInfo(event_message);
+				msg->SetInfo(Message);
 				msg->SetChannel(elem->GetIFF());
 				if (tgt)
 					msg->AddTarget(tgt);
@@ -541,10 +546,12 @@ MissionEvent::Execute(bool silent)
 			 break;
 
 	case END_MISSION:
-		UE_LOG(LogTempMissionEvent, Log,
-			TEXT("END MISSION by scripted event %d (%hs)"),
-			id, FormatGameTime());
-		end_mission = true;
+		if (Mission* ActiveMission = sim->GetMission(); !silent && ActiveMission && !sim->IsComplete()) {
+			// An omitted or zero result leaves outcome assessment to the debrief.
+			const int Result = EventParam();
+			ActiveMission->EndFromScript(Result == 0 ? TOptional<bool>{} : TOptional<bool>{Result > 0});
+			UE_LOG(LogTempMissionEvent, Display, TEXT("END MISSION by scripted event %d (result %d)"), id, Result);
+		}
 		break;
 
 		//
@@ -673,32 +680,9 @@ MissionEvent::Execute(bool silent)
 
 				if (event_message.length() && event_source.length()) {
 
-					if (event_message.contains('$')) {
-						Campaign* campaign = Campaign::GetCampaign();
-						PlayerCharacter* user = PlayerCharacter::GetCurrentPlayer();
-						CombatGroup* group = campaign->GetPlayerGroup();
+					const FString DisplayText = MissionText::Resolve(UTF8_TO_TCHAR(event_message.data()));
 
-						if (user) {
-							event_message = FormatTextReplace(
-								event_message,
-								"$NAME",
-								TCHAR_TO_UTF8(*user->GetName())
-							);
-							event_message = FormatTextReplace(event_message, "$RANK", PlayerCharacter::RankName(user->GetRank()));
-						}
-
-						if (group) {
-							event_message = FormatTextReplace(event_message, "$GROUP", group->GetDescription());
-						}
-
-						if (event_message.contains("$TIME")) {
-							char timestr[32];
-							FormatDayTime(timestr, campaign->GetTime(), true);
-							event_message = FormatTextReplace(event_message, "$TIME", timestr);
-						}
-					}
-
-					disp_view->AddText(event_message,
+					disp_view->AddText(TCHAR_TO_UTF8(*DisplayText),
 						FontManager::Find(event_source),
 						color,
 						event_rect,
@@ -761,12 +745,6 @@ MissionEvent::Execute(bool silent)
 
 	status = INSTRUCTION_STATUS::COMPLETE;
 
-	if (end_mission) {
-		
-		if (stars) {
-			stars->EndMission();
-		}
-	}
 }
 
 // +--------------------------------------------------------------------+

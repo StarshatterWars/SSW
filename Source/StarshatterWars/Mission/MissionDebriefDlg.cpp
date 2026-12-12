@@ -12,6 +12,7 @@
 */
 
 #include "MissionDebriefDlg.h"
+#include "MissionText.h"
 #include "GuildCareerProgression.h"
 #include "TrainingCompletion.h"
 #include "TrainingReplay.h"
@@ -454,7 +455,8 @@ void UMissionDebriefDlg::Show()
         if (!bFoundObjectives)
         {
             if (MissionPtr)
-                Objectives->SetText(FText::FromString(ANSI_TO_TCHAR(MissionPtr->GetObjective())));
+                Objectives->SetText(FText::FromString(MissionText::Resolve(
+                    UTF8_TO_TCHAR(MissionPtr->GetObjective()), CampaignPtr, MissionPtr->GetStart())));
             else
                 Objectives->SetText(FText::FromString(ANSI_TO_TCHAR(Game::GetText("DebriefDlg.unspecified").data())));
         }
@@ -464,7 +466,8 @@ void UMissionDebriefDlg::Show()
     if (URichTextBlock* Situation = GetText(240))
     {
         if (MissionPtr)
-            Situation->SetText(FText::FromString(ANSI_TO_TCHAR(MissionPtr->GetSituation())));
+            Situation->SetText(FText::FromString(MissionText::Resolve(
+                UTF8_TO_TCHAR(MissionPtr->GetSituation()), CampaignPtr, MissionPtr->GetStart())));
         else
             Situation->SetText(FText::FromString(ANSI_TO_TCHAR("DebriefDlg: Unknown")));
     }

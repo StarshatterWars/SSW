@@ -28,6 +28,10 @@ bool FTravelSceneStartupTest::RunTest(const FString&)
  TestTrue(TEXT("Cold destination starts without generated bodies"),Builder->GetSpawnedBodies().IsEmpty());
  Builder->EnsureMissionSystem(&Solus);
  TestTrue(TEXT("Arrived simulation initializes the cold destination scene"),!Builder->GetSpawnedBodies().IsEmpty());
+ const auto* Star=Builder->GetSpawnedBodies().FindByPredicate([](const auto& Body){return Body.BodyName==TEXT("Sol");});
+ if(TestTrue(TEXT("Generated scene includes the primary star"),Star && IsValid(Star->Actor.Get())))
+     TestTrue(TEXT("Primary star renders at its registered stellar scale"),
+         Star->Actor->GetActorScale3D().Equals(FVector(Star->VisualRadiusUnits)));
  const int Count=Builder->GetSpawnedBodies().Num();
  AActor* First=Count?Builder->GetSpawnedBodies()[0].Actor.Get():nullptr;
  Builder->EnsureMissionSystem(&Solus);

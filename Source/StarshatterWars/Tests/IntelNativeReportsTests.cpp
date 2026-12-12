@@ -77,7 +77,9 @@ bool FIntelNativeReportsTest::RunTest(const FString& Parameters)
     auto FlightSlate = FlightDialog->TakeWidget();
     FlightDialog->CampaignPtr = &Story;
     auto* Unread = new CombatEvent(&Story,ECombatEventType::NONE,0,0,ECombatEventSource::NONE,"");
-    Unread->SetTitle("Unread flight report"); Unread->SetInformation("Detail body"); Story.GetEvents().append(Unread);
+    Unread->SetTitle("Unread flight report");
+    Unread->SetInformation("TO: $RANK $NAME\\nCO: $GROUP\\nTimestamp: $TIME");
+    Story.GetEvents().append(Unread);
     FlightDialog->AppendNewEventsIfAny();
     if(TestNotNull(TEXT("In-flight Intel uses list and detail pages"),FlightDialog->ReportPages.Get()))
     {
@@ -87,7 +89,11 @@ bool FIntelNativeReportsTest::RunTest(const FString& Parameters)
         FlightDialog->OnNewsSelectionChanged(FlightItem);
         TestEqual(TEXT("Selecting a report opens Intel Details"),FlightDialog->ReportPages->GetActiveWidgetIndex(),1);
         TestTrue(TEXT("Reading details marks report visited"),Unread->Visited());
-        TestEqual(TEXT("Details preserve report text"),FlightDialog->IntelMessageText->GetText().ToString(),FString(TEXT("Detail body")));
+        const FString ReportBody = FlightDialog->IntelMessageText->GetText().ToString();
+        TestFalse(TEXT("The displayed intel body expands all four authored placeholders"),ReportBody.Contains(TEXT("$")));
+        TestTrue(TEXT("The displayed intel body preserves its lines"),
+            ReportBody.StartsWith(TEXT("TO: ")) && ReportBody.Contains(TEXT("\nCO: ")) &&
+            ReportBody.Contains(TEXT("\nTimestamp: ")));
         FlightDialog->BackToIntelList();
         TestEqual(TEXT("Back returns to the report list"),FlightDialog->ReportPages->GetActiveWidgetIndex(),0);
         FlightDialog->AppendNewEventsIfAny();

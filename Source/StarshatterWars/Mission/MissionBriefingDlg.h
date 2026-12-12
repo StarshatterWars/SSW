@@ -144,6 +144,8 @@ protected:
     bool bLiveMissionStarted = false;
     bool bTestAgentIntroduced = false;
     bool bPrimaryObjectivesAnnounced = false;
+    void CheckStoryFlightEnding();
+    FTimerHandle StoryFlightEndingTimer;
     bool bMissionCompleteHandedOff = false;
     bool EnableMissionMenuInput();
     void DisableMissionMenuInput();

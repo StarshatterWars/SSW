@@ -666,7 +666,7 @@ Sim::IsActive() const
 bool
 Sim::IsComplete() const
 {
-	return mission && mission->IsComplete();
+	return mission && (mission->IsComplete() || mission->HasReachedScriptedEnd());
 }
 
 // +--------------------------------------------------------------------+
@@ -678,6 +678,8 @@ Sim::LoadMission(Mission* m, bool preload_textures)
 
 	if (!mission) {
 		mission = m;
+		mission->SetComplete(false);
+		mission->ResetScriptedEnding();
 		mission->SetActive(true);
 
 		if (preload_textures) {

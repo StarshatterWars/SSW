@@ -23,7 +23,7 @@
 	"group": "NONE",
 	"missionType": "PATROL",
 	"source": "Scripted",
-	"displayType": "CutsceneOnly",
+	"displayType": "PlayerMission",
 	"team": 0,
 	"stardate": 0,
 	"degrees": true,
@@ -116,7 +116,7 @@
 			"squadron": "",
 			"text": "",
 			"path": "",
-			"design": "Raider",
+			"design": "Marauder",
 			"skinName": "",
 			"roleName": "PATROL",
 			"regionName": "",
@@ -124,9 +124,9 @@
 			"intel": "KNOWN",
 			"location":
 			{
-				"x": 0,
-				"y": 0,
-				"z": 0
+				"x": 60000,
+				"y": -18000,
+				"z": 4000
 			},
 			"deck": 1,
 			"iFFCode": 3,
@@ -143,23 +143,7 @@
 			"playable": false,
 			"rogue": false,
 			"invulnerable": false,
-			"rLoc": [
-				{
-					"reference": "this:1",
-					"dex": 60000,
-					"dexVar": 0,
-					"azimuth": 90,
-					"azimuthVar": 60,
-					"elevation": 0,
-					"elevationVar": 0,
-					"baseLocation":
-					{
-						"x": 0,
-						"y": 0,
-						"z": 0
-					}
-				}
-			],
+			"rLoc": [],
 			"loadout": [],
 			"instruction": [],
 			"navpoint": [
@@ -178,28 +162,12 @@
 					"action": "Vector",
 					"objectiveLocation":
 					{
-						"x": 0,
+						"x": 37000,
 						"y": 0,
-						"z": 0
+						"z": 4000
 					},
 					"arrivalRadius": 5000,
-					"rLoc": [
-						{
-							"reference": "this",
-							"dex": 60000,
-							"dexVar": 0,
-							"azimuth": 90,
-							"azimuthVar": 60,
-							"elevation": 0,
-							"elevationVar": 0,
-							"baseLocation":
-							{
-								"x": 0,
-								"y": 0,
-								"z": 0
-							}
-						}
-					]
+					"rLoc": []
 				},
 				{
 					"formation": 0,
@@ -216,28 +184,12 @@
 					"action": "Vector",
 					"objectiveLocation":
 					{
-						"x": 0,
-						"y": 0,
-						"z": 0
+						"x": 15000,
+						"y": 15000,
+						"z": 4000
 					},
 					"arrivalRadius": 5000,
-					"rLoc": [
-						{
-							"reference": "this:1",
-							"dex": 60000,
-							"dexVar": 0,
-							"azimuth": 90,
-							"azimuthVar": 60,
-							"elevation": 0,
-							"elevationVar": 0,
-							"baseLocation":
-							{
-								"x": 0,
-								"y": 0,
-								"z": 0
-							}
-						}
-					]
+					"rLoc": []
 				}
 			],
 			"ship": []
@@ -249,7 +201,7 @@
 			"squadron": "",
 			"text": "",
 			"path": "",
-			"design": "Raider",
+			"design": "Marauder",
 			"skinName": "",
 			"roleName": "PATROL",
 			"regionName": "",
@@ -257,9 +209,9 @@
 			"intel": "KNOWN",
 			"location":
 			{
-				"x": 0,
-				"y": 0,
-				"z": 0
+				"x": 61000,
+				"y": -21500,
+				"z": 5000
 			},
 			"deck": 1,
 			"iFFCode": 3,
@@ -276,23 +228,7 @@
 			"playable": false,
 			"rogue": false,
 			"invulnerable": false,
-			"rLoc": [
-				{
-					"reference": "Focus:2",
-					"dex": 20000,
-					"dexVar": 0,
-					"azimuth": 0,
-					"azimuthVar": 0,
-					"elevation": 0,
-					"elevationVar": 0,
-					"baseLocation":
-					{
-						"x": 0,
-						"y": 0,
-						"z": 0
-					}
-				}
-			],
+			"rLoc": [],
 			"loadout": [],
 			"instruction": [],
 			"navpoint": [
@@ -311,28 +247,12 @@
 					"action": "Escort",
 					"objectiveLocation":
 					{
-						"x": 0,
-						"y": 0,
-						"z": 0
+						"x": 39000,
+						"y": -3000,
+						"z": 5000
 					},
 					"arrivalRadius": 5000,
-					"rLoc": [
-						{
-							"reference": "Focus:1",
-							"dex": 20000,
-							"dexVar": 0,
-							"azimuth": 0,
-							"azimuthVar": 0,
-							"elevation": 0,
-							"elevationVar": 0,
-							"baseLocation":
-							{
-								"x": 0,
-								"y": 0,
-								"z": 0
-							}
-						}
-					]
+					"rLoc": []
 				},
 				{
 					"formation": 0,
@@ -349,28 +269,12 @@
 					"action": "Escort",
 					"objectiveLocation":
 					{
-						"x": 0,
-						"y": 0,
-						"z": 0
+						"x": 17000,
+						"y": 12000,
+						"z": 5000
 					},
 					"arrivalRadius": 5000,
-					"rLoc": [
-						{
-							"reference": "Focus:2",
-							"dex": 20000,
-							"dexVar": 0,
-							"azimuth": 0,
-							"azimuthVar": 0,
-							"elevation": 0,
-							"elevationVar": 0,
-							"baseLocation":
-							{
-								"x": 0,
-								"y": 0,
-								"z": 0
-							}
-						}
-					]
+					"rLoc": []
 				}
 			],
 			"ship": []
@@ -390,9 +294,9 @@
 			"intel": "SECRET",
 			"location":
 			{
-				"x": 0,
-				"y": 0,
-				"z": 0
+				"x": 15000,
+				"y": 15000,
+				"z": -8000
 			},
 			"deck": 1,
 			"iFFCode": 3,
@@ -428,28 +332,12 @@
 					"action": "Vector",
 					"objectiveLocation":
 					{
-						"x": 0,
-						"y": 0,
-						"z": 0
+						"x": 45000,
+						"y": 30000,
+						"z": -8000
 					},
 					"arrivalRadius": 5000,
-					"rLoc": [
-						{
-							"reference": "this",
-							"dex": 50000,
-							"dexVar": 0,
-							"azimuth": 90,
-							"azimuthVar": 60,
-							"elevation": 0,
-							"elevationVar": 0,
-							"baseLocation":
-							{
-								"x": 0,
-								"y": 0,
-								"z": 0
-							}
-						}
-					]
+					"rLoc": []
 				},
 				{
 					"formation": 0,
@@ -478,6 +366,14 @@
 		}
 	],
 	"event": [
+		{
+			"eventType": "SPAWN",
+			"eventId": 2,
+			"eventShip": "Pickup",
+			"eventTrigger": "TRIGGER_EVENT",
+			"triggerParam": [1],
+			"triggerNParams": 1
+		},
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_NAVPT",
@@ -989,7 +885,7 @@
 				0
 			],
 			"triggerParam": [
-				-20,
+				-1,
 				-22,
 				25,
 				0,
@@ -1064,9 +960,9 @@
 				0
 			],
 			"triggerParam": [
-				22,
+				1,
+				-22,
 				26,
-				0,
 				0,
 				0,
 				0,
@@ -1076,10 +972,10 @@
 				0
 			],
 			"eventNParams": 0,
-			"triggerNParams": 2
+			"triggerNParams": 3
 		},
 		{
-			"eventType": "MESSAGE",
+			"eventType": "END_MISSION",
 			"eventTrigger": "TRIGGER_EVENT_ANY",
 			"eventShip": "",
 			"eventSource": "",
@@ -1127,7 +1023,7 @@
 				"w": 0
 			},
 			"eventParam": [
-				0,
+				1,
 				0,
 				0,
 				0,
@@ -1139,7 +1035,6 @@
 				0
 			],
 			"triggerParam": [
-				22,
 				50,
 				60,
 				0,
@@ -1148,10 +1043,21 @@
 				0,
 				0,
 				0,
+				0,
 				0
 			],
-			"eventNParams": 0,
-			"triggerNParams": 3
+			"eventNParams": 1,
+			"triggerNParams": 2
+		},
+		{
+			"eventType": "END_MISSION",
+			"eventId": 100,
+			"eventDelay": 10,
+			"eventParam": [-1],
+			"eventNParams": 1,
+			"eventTrigger": "TRIGGER_EVENT",
+			"triggerParam": [22],
+			"triggerNParams": 1
 		}
 	]
 }

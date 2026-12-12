@@ -137,6 +137,10 @@ public:
     void              SetOK(bool a) { ok = a; }
     void              SetActive(bool a) { active = a; }
     void              SetComplete(bool c) { complete = c; }
+    void              EndFromScript(TOptional<bool> Outcome) { ScriptedOutcome = Outcome; bScriptedEndReached = true; }
+    void              ResetScriptedEnding() { ScriptedOutcome.Reset(); bScriptedEndReached = false; }
+    bool              HasReachedScriptedEnd() const { return bScriptedEndReached; }
+    TOptional<bool>   GetScriptedOutcome() const { return ScriptedOutcome; }
     void              SetTarget(MissionElement* t) { target = t; }
     void              SetWard(MissionElement* w) { ward = w; }
     
@@ -217,5 +221,7 @@ protected:
     EMissionSource Source = EMissionSource::Unknown;
     bool bStoryMission = false;
     int32 StoryPoints = 0;
+    bool bScriptedEndReached = false;
+    TOptional<bool> ScriptedOutcome;
 };
 

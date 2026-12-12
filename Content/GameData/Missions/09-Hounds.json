@@ -23,7 +23,7 @@
 	"group": "NONE",
 	"missionType": "FLEET",
 	"source": "Scripted",
-	"displayType": "CutsceneOnly",
+	"displayType": "PlayerMission",
 	"team": 0,
 	"stardate": 0,
 	"degrees": true,
@@ -1746,7 +1746,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_EVENT_ALL",
-			"eventShip": "Drayton",
+			"eventShip": "",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
@@ -1819,7 +1819,7 @@
 			"triggerNParams": 4
 		},
 		{
-			"eventType": "MESSAGE",
+			"eventType": "END_MISSION",
 			"eventTrigger": "TRIGGER_EVENT",
 			"eventShip": "",
 			"eventSource": "",
@@ -1867,7 +1867,7 @@
 				"w": 0
 			},
 			"eventParam": [
-				0,
+				1,
 				0,
 				0,
 				0,
@@ -1890,7 +1890,7 @@
 				0,
 				0
 			],
-			"eventNParams": 0,
+			"eventNParams": 1,
 			"triggerNParams": 1
 		}
 	]

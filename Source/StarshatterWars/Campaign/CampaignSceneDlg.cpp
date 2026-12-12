@@ -1,4 +1,5 @@
 #include "CampaignSceneDlg.h"
+#include "MissionText.h"
 #include "OfflineCutsceneExport.h"
 #include "ShipVisualCatalog.h"
 #include "CampaignPresentationRules.h"
@@ -421,7 +422,7 @@ void UCampaignSceneDlg::LoadSceneFromMissionData(const FS_CampaignMission& Missi
             !MissionData.Scene.IsEmpty() ? MissionData.Scene :
             TEXT("MISSION BRIEFING");
 
-        HeaderText->SetText(FText::FromString(FixEscapedText(Header)));
+        HeaderText->SetText(FText::FromString(MissionText::Resolve(FixEscapedText(Header))));
     }
 
     BuildSortedEventQueue();
@@ -799,8 +800,8 @@ void UCampaignSceneDlg::ExecuteDisplayBlockAtTime(double BlockTime)
         return;
     }
 
-    const FString TitleLine = FixEscapedText((*Lines)[0]);
-    const FString SubtitleLines = FixEscapedText(BuildBodyTextFromDisplayBlock(*Lines));
+    const FString TitleLine = MissionText::Resolve(FixEscapedText((*Lines)[0]));
+    const FString SubtitleLines = MissionText::Resolve(FixEscapedText(BuildBodyTextFromDisplayBlock(*Lines)));
 
     if (MessageTitleText)
     {
@@ -887,7 +888,7 @@ void UCampaignSceneDlg::ExecuteDisplayEvent(const FS_MissionEvent& Event)
 
 void UCampaignSceneDlg::ExecuteMessageEvent(const FS_MissionEvent& Event)
 {
-    const FString Caption = FixEscapedText(Event.EventCaption);
+    const FString Caption = MissionText::Resolve(FixEscapedText(Event.EventCaption));
 
     if (!Caption.IsEmpty() && CaptionTextBottom)
     {

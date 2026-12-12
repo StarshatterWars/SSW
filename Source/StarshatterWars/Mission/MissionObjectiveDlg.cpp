@@ -1,5 +1,6 @@
 
 #include "MissionObjectiveDlg.h"
+#include "MissionText.h"
 #include "ShipVisualCatalog.h"
 
 #include "ShipBriefingPreview.h"
@@ -219,11 +220,11 @@ void UMissionObjectiveDlg::RefreshFromMission()
 void UMissionObjectiveDlg::RefreshSituationAndObjectives(Mission* MissionPtr)
 {
     const FString SitStr = (MissionPtr && MissionPtr->GetSituation())
-        ? FString(UTF8_TO_TCHAR(MissionPtr->GetSituation()))
+        ? MissionText::Resolve(UTF8_TO_TCHAR(MissionPtr->GetSituation()), nullptr, MissionPtr->GetStart())
         : FString();
 
     const FString ObjStr = (MissionPtr && MissionPtr->GetObjective())
-        ? FString(UTF8_TO_TCHAR(MissionPtr->GetObjective()))
+        ? MissionText::Resolve(UTF8_TO_TCHAR(MissionPtr->GetObjective()), nullptr, MissionPtr->GetStart())
         : FString();
 
     UE_LOG(LogTemp, Warning,
