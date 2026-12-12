@@ -20,7 +20,7 @@ public:
  UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Explosion",meta=(ClampMin="0.001")) float VisualScale=1;
  UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Explosion",meta=(ClampMin="0.01")) float FallbackLifetime=3;
  UFUNCTION(BlueprintCallable, Category="Explosion") void PlayExplosion(float ExplosionScale=1,float ParticleScale=1,float SimulationLifetime=0);
- void AdvancePresentation(double Seconds);
+ bool AdvancePresentation(double Seconds, bool bDestroyOnExpiry = true);
  void SetPresentationClock(bool bPaused,float Dilation);
  void FinishSustained(float Seconds);
  void SyncSimulationLifetime(float Seconds);

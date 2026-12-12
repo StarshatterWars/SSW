@@ -1,6 +1,7 @@
 #include "SSWRuntimeSubsystem.h"
 #include "ExplosionActor.h"
 #include "MuzzleFlashExplosionActor.h"
+#include "BoltVisualPoolSubsystem.h"
 #include "ShipActor.h"
 #include "Ship.h"
 #include "WeaponPresentationFrame.h"
@@ -9,9 +10,21 @@
 #include "SimRegion.h"
 #include "Engine/World.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
+
+namespace
+{
+void ReleaseExplosionVisual(AExplosionActor& Actor, UBoltVisualPoolSubsystem* Pool)
+{
+ if (Pool && Actor.IsA<AMuzzleFlashExplosionActor>()) Pool->Release(&Actor);
+ else Actor.Destroy();
+}
+}
+
 void USSWRuntimeSubsystem::ClearExplosionVisuals()
 {
- for(auto& P:ExplosionVisuals)if(P.Value.IsValid())P.Value->Destroy();
+ auto* Pool = GetWorld() ? GetWorld()->GetSubsystem<UBoltVisualPoolSubsystem>() : nullptr;
+ for (auto& Entry : ExplosionVisuals)
+  if (AExplosionActor* Actor = Entry.Value.Get()) ReleaseExplosionVisual(*Actor, Pool);
  ExplosionVisuals.Empty();ExplosionVisualRegion=nullptr;Explosion::ClearPresentationEvents();
 }
 void USSWRuntimeSubsystem::SyncExplosionClock()
@@ -22,9 +35,17 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
 {
  TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ExplosionVisuals);
  auto Events=Explosion::ConsumePresentationEvents();
+ UWorld* World = GetWorld();
  SimRegion* Region=SimInstance?SimInstance->GetActiveRegion():nullptr;
- if(!GetWorld() || !Region || !MissionPresentationBuilder.IsValid()){ClearExplosionVisuals();return;}
- if(ExplosionVisualRegion!=Region){for(auto& P:ExplosionVisuals)if(P.Value.IsValid())P.Value->Destroy();ExplosionVisuals.Empty();ExplosionVisualRegion=Region;}
+ if(!World || !Region || !MissionPresentationBuilder.IsValid()){ClearExplosionVisuals();return;}
+ auto* Pool = World->GetSubsystem<UBoltVisualPoolSubsystem>();
+ if (ExplosionVisualRegion != Region)
+ {
+  for (auto& Entry : ExplosionVisuals)
+   if (AExplosionActor* Actor = Entry.Value.Get()) ReleaseExplosionVisual(*Actor, Pool);
+  ExplosionVisuals.Empty();
+  ExplosionVisualRegion = Region;
+ }
  TMap<uint64,FExplosionPresentation> Current;TSet<uint64> Live;
  for(auto& E:Events)if(E.Region==Region)Current.Add(E.Serial,E);
  auto& Explosions=Region->GetExplosions();
@@ -35,8 +56,15 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
   auto* Actor=ExplosionVisuals.FindRef(P.Key).Get();const auto& State=P.Value;
   if(!Actor){
    UClass* Class=State.bMuzzleFlash?AMuzzleFlashExplosionActor::MuzzleClass().Get():AExplosionActor::VisualClass(State.Type).Get();if(!Class)continue;
-   FActorSpawnParameters Params;Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-   Actor=GetWorld()->SpawnActor<AExplosionActor>(Class,GetVisualLocationForRegion(Region,State.Location),FRotator::ZeroRotator,Params);
+   const FVector Position = GetVisualLocationForRegion(Region, State.Location);
+   if (State.bMuzzleFlash && Pool && Class->IsChildOf(AMuzzleFlashExplosionActor::StaticClass()))
+    Actor = Cast<AExplosionActor>(Pool->AcquireProjectile(Class, Position, FRotator::ZeroRotator));
+   else
+   {
+    FActorSpawnParameters Params;
+    Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    Actor = World->SpawnActor<AExplosionActor>(Class, Position, FRotator::ZeroRotator, Params);
+   }
    if(!Actor)continue;
    Actor->SetActorScale3D(Actor->GetActorScale3D()*GetPresentationUnitsPerMeter(Region));
    const float DisplayScale=State.ExplosionScale*(State.bMuzzleFlash?AMuzzleFlashExplosionActor::PresentationSize:1.f);
@@ -62,7 +90,11 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
  for(auto It=ExplosionVisuals.CreateIterator();It;++It){
   auto* A=It.Value().Get();
   if(!A){It.RemoveCurrent();continue;}
-  if(A->IsPersistentPresentation() && !Live.Contains(It.Key())){A->Destroy();It.RemoveCurrent();continue;}
-  if(!Current.Contains(It.Key()))A->AdvancePresentation(Seconds);
+  const bool bEnded = A->IsPersistentPresentation() && !Live.Contains(It.Key());
+  if (bEnded || (!Current.Contains(It.Key()) && A->AdvancePresentation(Seconds, false)))
+  {
+   ReleaseExplosionVisual(*A, Pool);
+   It.RemoveCurrent();
+  }
  }
 }

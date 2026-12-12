@@ -7,6 +7,7 @@
 #include "BoltWeaponActor.h"
 #include "BeamWeaponActor.h"
 #include "MissileActor.h"
+#include "MuzzleFlashExplosionActor.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoltVisualPoolTest,"Starshatter.Weapons.BoltPoolLifecycle",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FBoltVisualPoolTest::RunTest(const FString&)
@@ -63,6 +64,31 @@ bool FBoltVisualPoolTest::RunTest(const FString&)
     TestEqual(TEXT("Beam visual is reused"), ReusedBeam, static_cast<AActor*>(Beam));
     TestTrue(TEXT("Beam scale does not accumulate"), ReusedBeam->GetActorScale3D().Equals(BeamScale));
     Pool->Release(ReusedBeam);
+
+    UClass* FlashClass = AMuzzleFlashExplosionActor::MuzzleClass().Get();
+    TestTrue(TEXT("Authored muzzle-flash Blueprint can be pooled"), UBoltVisualPoolSubsystem::Supports(FlashClass));
+    Pool->Prime(FlashClass, 2);
+    const uint64 BeforeFlash = Pool->GetSpawnCount();
+    auto* Flash = Cast<AMuzzleFlashExplosionActor>(Pool->AcquireProjectile(FlashClass,
+        FVector::ZeroVector, FRotator::ZeroRotator));
+    if (!TestNotNull(TEXT("Prewarmed muzzle flash available"), Flash)) return false;
+    TestEqual(TEXT("First muzzle flash uses the reserve"), Pool->GetSpawnCount(), BeforeFlash);
+    const FVector FlashScale = Flash->GetActorScale3D();
+    Flash->SetFlashAppearance(TEXT("flash1"), 1.f);
+    auto* FlashMaterial = Flash->GlowMID.Get();
+    Flash->SetActorScale3D(FlashScale * 100.0);
+    Flash->PlayExplosion(1.f, 1.f, .1f);
+    TestTrue(TEXT("Muzzle flash expires without destroying the pooled actor"), Flash->AdvancePresentation(.2, false));
+    TestFalse(TEXT("Expired flash remains available to release"), Flash->IsActorBeingDestroyed());
+    Pool->Release(Flash);
+    auto* ReusedFlash = Cast<AMuzzleFlashExplosionActor>(Pool->AcquireProjectile(FlashClass,
+        FVector(100, 0, 0), FRotator(0, 90, 0)));
+    if (!TestNotNull(TEXT("Muzzle flash can be acquired again"), ReusedFlash)) return false;
+    TestEqual(TEXT("Muzzle flash visual is reused"), ReusedFlash, Flash);
+    TestTrue(TEXT("Muzzle flash scale does not accumulate"), ReusedFlash->GetActorScale3D().Equals(FlashScale));
+    ReusedFlash->SetFlashAppearance(TEXT("flash4"), .5f);
+    TestEqual(TEXT("Reused muzzle flash keeps its material instance"), ReusedFlash->GlowMID.Get(), FlashMaterial);
+    Pool->Release(ReusedFlash);
     return true;
 }
 #endif

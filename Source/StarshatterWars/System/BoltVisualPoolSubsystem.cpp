@@ -2,6 +2,8 @@
 #include "BoltWeaponActor.h"
 #include "BeamWeaponActor.h"
 #include "MissileActor.h"
+#include "MuzzleFlashExplosionActor.h"
+#include "Particles/ParticleSystemComponent.h"
 #include "Engine/World.h"
 #include "NiagaraComponent.h"
 #include "Components/AudioComponent.h"
@@ -23,7 +25,8 @@ ABoltWeaponActor* UBoltVisualPoolSubsystem::Acquire(TSubclassOf<ABoltWeaponActor
 bool UBoltVisualPoolSubsystem::Supports(const UClass* Class)
 {
     return Class && (Class->IsChildOf(ABoltWeaponActor::StaticClass()) ||
-        Class->IsChildOf(ABeamWeaponActor::StaticClass()) || Class->IsChildOf(AMissileActor::StaticClass()));
+        Class->IsChildOf(ABeamWeaponActor::StaticClass()) || Class->IsChildOf(AMissileActor::StaticClass()) ||
+        Class->IsChildOf(AMuzzleFlashExplosionActor::StaticClass()));
 }
 
 AActor* UBoltVisualPoolSubsystem::AcquireProjectile(UClass* Class, const FVector& Position, const FRotator& Rotation)
@@ -102,6 +105,12 @@ void UBoltVisualPoolSubsystem::Release(AActor* Actor)
     }
     if (auto* Missile = Cast<AMissileActor>(Actor))
         Missile->SetSimulationExhaust(false, false, 1.f);
+    if (auto* Flash = Cast<AMuzzleFlashExplosionActor>(Actor))
+    {
+        Flash->SetPresentationClock(false, 1.f);
+        Flash->ParticleEffect->DeactivateSystem();
+        Flash->ParticleEffect->ResetParticles();
+    }
     Actor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
     Actor->SetLifeSpan(0);Actor->SetActorTickEnabled(false);
     Actor->SetActorEnableCollision(false);Actor->SetActorHiddenInGame(true);

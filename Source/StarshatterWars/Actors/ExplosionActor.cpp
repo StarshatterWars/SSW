@@ -63,9 +63,13 @@ void AExplosionActor::FinishSustained(float Seconds)
 {
  bPersistent=false;Remaining=FMath::Max(.01f,Seconds);NiagaraEffect->Deactivate();ParticleEffect->DeactivateSystem();
 }
-void AExplosionActor::AdvancePresentation(double Seconds)
+bool AExplosionActor::AdvancePresentation(double Seconds, bool bDestroyOnExpiry)
 {
- if(!bPersistent){Remaining-=FMath::Max(0.0,Seconds);if(Remaining<=0)Destroy();}
+ if (bPersistent) return false;
+ Remaining -= FMath::Max(0.0, Seconds);
+ if (Remaining > 0.0) return false;
+ if (bDestroyOnExpiry) Destroy();
+ return true;
 }
 TSubclassOf<AExplosionActor> AExplosionActor::NativeClass(EExplosionType Type)
 {

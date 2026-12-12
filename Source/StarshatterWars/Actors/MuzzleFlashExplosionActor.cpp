@@ -29,6 +29,18 @@ void AMuzzleFlashExplosionActor::SetFlashAppearance(const FString& FlashId,float
  else if(Id==TEXT("flash4") || Id==TEXT("flash6") || Id==TEXT("flash9"))Color=FLinearColor(1,.85,.1);
  else if(Id==TEXT("flash5"))Color=FLinearColor(1,.1,.05);
  else if(Id==TEXT("flash7"))Color=FLinearColor(.15,.4,1);
- GlowMID=UMaterialInstanceDynamic::Create(GlowMaterial,this);GlowMID->SetVectorParameterValue(TEXT("BoltColor"),Color);GlowMID->SetScalarParameterValue(TEXT("GlowIntensity"),6.f);
- FMaterialSpriteElement E;E.Material=GlowMID;E.BaseSizeX=E.BaseSizeY=20.f*FMath::Abs(Scale);FlashGlow->SetElements({E});
+ if (!GlowMID)
+ {
+  GlowMID=UMaterialInstanceDynamic::Create(GlowMaterial,this);
+  GlowMID->SetScalarParameterValue(TEXT("GlowIntensity"),6.f);
+ }
+ GlowMID->SetVectorParameterValue(TEXT("BoltColor"),Color);
+ const float Size = 20.f * FMath::Abs(Scale);
+ const auto& Elements = FlashGlow->Elements;
+ if (Elements.Num() == 1 && Elements[0].Material == GlowMID &&
+     Elements[0].BaseSizeX == Size && Elements[0].BaseSizeY == Size) return;
+ FMaterialSpriteElement E;
+ E.Material = GlowMID;
+ E.BaseSizeX = E.BaseSizeY = Size;
+ FlashGlow->SetElements({E});
 }

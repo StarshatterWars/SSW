@@ -1774,6 +1774,7 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
             if (!UBoltVisualPoolSubsystem::Supports(Class))
                 continue;
             const int32 Count = Class->IsChildOf(ABoltWeaponActor::StaticClass()) ? 8 :
+                Class->IsChildOf(AMuzzleFlashExplosionActor::StaticClass()) ? 24 :
                 Class->IsChildOf(ABeamWeaponActor::StaticClass()) ? 2 : 4;
             Pool->Prime(Class, Count);
         }
