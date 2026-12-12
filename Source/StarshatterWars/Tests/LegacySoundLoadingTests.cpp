@@ -2,11 +2,22 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "DataLoader.h"
+#include "AudioRouting.h"
 #include "Sound.h"
 #include "UObject/GarbageCollection.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLegacySoundLoadingTest,"Starshatter.Audit.F07.LegacySoundLoading",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FLegacySoundLoadingTest::RunTest(const FString& Parameters)
 {
+    USoundBase* Native = SSWAudioRouting::LoadAsset(TEXT("/Game/Audio/Sounds/Tires.Tires"));
+    TestNotNull(TEXT("Unreal can load the cooked sound object path"), Native);
+    TestEqual(TEXT("Historical sound name resolves the same imported asset"),
+        SSWAudioRouting::LoadAsset(TEXT("Tires.wav")), Native);
+    TestNotNull(TEXT("Training callout resolves in the imported voice bank"),
+        SSWAudioRouting::LoadAsset(TEXT("Train-01-01")));
+    TestNotNull(TEXT("Previous rank sound ID resolves in the imported rank bank"),
+        SSWAudioRouting::LoadAsset(TEXT("Awards/Rank0.wav")));
+    TestNull(TEXT("Unknown optional references have no playback asset"),
+        SSWAudioRouting::LoadAsset(TEXT("Audit_Missing_12345.wav"), true));
     DataLoader Loader;Loader.SetDataPath("Sounds/");USound* Sound=nullptr;
     TestTrue(TEXT("Legacy WAV name resolves actual imported UE sound"),Loader.LoadSound("Tires.wav",Sound,USound::LOCALIZED|USound::LOC_3D)!=0);
     if(!TestNotNull(TEXT("Sound wrapper created"),Sound))return false;
