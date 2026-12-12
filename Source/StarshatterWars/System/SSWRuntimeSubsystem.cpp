@@ -12,6 +12,7 @@
 #include "StarshatterEnvironmentSubsystem.h"
 #include "WeaponBlueprintResolver.h"
 #include "ShipVisualCatalog.h"
+#include "JanekStationShipActor.h"
 #include "MissileFlightPresentation.h"
 #include "MissileActor.h"
 #include "GameFramework/MovementComponent.h"
@@ -1492,7 +1493,8 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
     ShipActor->SetPresentationUnitsPerMeter(GetPresentationUnitsPerMeter(RuntimeShip->GetRegion()));
     // Bind measures navigation/collision bounds in simulation metres.
     ShipActor->BindRuntimeShip(RuntimeShip);
-    if (bJanekAirbase && ShipActor->HullMesh)
+    auto* Janek = bJanekAirbase ? Cast<AJanekStationShipActor>(ShipActor) : nullptr;
+    if (bJanekAirbase && ShipActor->HullMesh && (!Janek || !Janek->InstallGroundAirbase()))
     {
         if (UStaticMesh* Runway = LoadObject<UStaticMesh>(nullptr,
             TEXT("/Game/Assets/Ground/Airbases/Base1.Base1")))

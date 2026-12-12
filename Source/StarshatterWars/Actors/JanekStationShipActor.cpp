@@ -1,8 +1,113 @@
 #include "JanekStationShipActor.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/StaticMesh.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+    struct FJanekBuildingGroup
+    {
+        UStaticMesh* Mesh = nullptr;
+        TArray<FTransform> Instances;
+    };
+
+    bool ReadJanekBuildingGroups(TArray<FJanekBuildingGroup>& Groups)
+    {
+        FString Text;
+        TSharedPtr<FJsonObject> Layout;
+        const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Galaxy/JanekAirbaseBuildings.json");
+        if (!FFileHelper::LoadFileToString(Text, *Path) ||
+            !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Layout) || !Layout.IsValid())
+            return false;
+
+        const TArray<TSharedPtr<FJsonValue>>* Entries = nullptr;
+        if (!Layout->TryGetArrayField(TEXT("groups"), Entries) || Entries->IsEmpty())
+            return false;
+
+        for (const auto& Entry : *Entries)
+        {
+            const TSharedPtr<FJsonObject>* Group = nullptr;
+            const TArray<TSharedPtr<FJsonValue>>* Instances = nullptr;
+            FString MeshPath;
+            if (!Entry->TryGetObject(Group) ||
+                !(*Group)->TryGetStringField(TEXT("mesh"), MeshPath) ||
+                !(*Group)->TryGetArrayField(TEXT("instances"), Instances) || Instances->IsEmpty())
+                return false;
+
+            auto& Building = Groups.AddDefaulted_GetRef();
+            Building.Mesh = LoadObject<UStaticMesh>(nullptr, *MeshPath);
+            if (!Building.Mesh)
+                return false;
+
+            for (const auto& Instance : *Instances)
+            {
+                const TArray<TSharedPtr<FJsonValue>>* Fields = nullptr;
+                if (!Instance->TryGetArray(Fields) || Fields->Num() != 7)
+                    return false;
+
+                double Data[7];
+                for (int32 Index = 0; Index < UE_ARRAY_COUNT(Data); ++Index)
+                    if (!(*Fields)[Index]->TryGetNumber(Data[Index]) || !FMath::IsFinite(Data[Index]))
+                        return false;
+
+                const FVector Scale(Data[4], Data[5], Data[6]);
+                if (Scale.GetMin() <= 0.)
+                    return false;
+                Building.Instances.Emplace(FRotator(0., Data[3], 0.),
+                    FVector(Data[0], Data[1], Data[2]) * 100., Scale);
+            }
+        }
+        return true;
+    }
+}
 
 AJanekStationShipActor::AJanekStationShipActor()
 {
     SetActorScale3D(FVector(4.0f));
     // Bound ships build their lights, engines and mounts from the parsed design.
     NavLightDefs.Reset();
+}
+
+bool AJanekStationShipActor::InstallGroundAirbase()
+{
+    if (bGroundAirbaseInstalled)
+        return true;
+
+    static const TSoftObjectPtr<UStaticMesh> Pavement(FSoftObjectPath(
+        TEXT("/Game/Assets/Ground/JanekAirbase/SM_JanekRunwayAndApron.SM_JanekRunwayAndApron")));
+    UStaticMesh* Runway = Pavement.LoadSynchronous();
+    TArray<FJanekBuildingGroup> Groups;
+    if (!HullMesh || !Runway || !ReadJanekBuildingGroups(Groups))
+        return false;
+
+    SetHullMesh(Runway);
+    HullMesh->EmptyOverrideMaterials();
+    // The original Base1 flight deck uses the same local pavement axes.
+    HullMesh->SetWorldLocationAndRotation(GetActorLocation(), GetActorQuat() * FQuat(FVector::UpVector, HALF_PI));
+
+    // The compound occupies the extended apron east of the original parking area.
+    const FVector ApronOrigin(150., -610., 3.96);
+    const double MeshToSite = GetPresentationUnitsPerMeter() / (100. * HullMesh->GetComponentScale().GetAbsMax());
+    for (const FJanekBuildingGroup& Group : Groups)
+    {
+        auto* Building = NewObject<UInstancedStaticMeshComponent>(this);
+        AddInstanceComponent(Building);
+        Building->SetupAttachment(HullMesh);
+        Building->SetMobility(EComponentMobility::Movable);
+        Building->SetStaticMesh(Group.Mesh);
+        Building->SetRelativeLocation(ApronOrigin);
+        Building->SetRelativeScale3D(FVector(MeshToSite));
+        Building->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Building->SetCanEverAffectNavigation(false);
+        Building->ComponentTags.Add(TEXT("JanekAirbaseBuildings"));
+        Building->AddInstances(Group.Instances, false, false, false);
+        Building->RegisterComponent();
+    }
+
+    bGroundAirbaseInstalled = true;
+    UE_LOG(LogTemp, Display, TEXT("[JanekAirbase] Proxima III airfield buildings and extended apron installed"));
+    return true;
 }

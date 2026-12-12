@@ -10,4 +10,8 @@ class STARSHATTERWARS_API AJanekStationShipActor : public AStationActor
     GENERATED_BODY()
 public:
     AJanekStationShipActor();
+    bool InstallGroundAirbase();
+
+private:
+    bool bGroundAirbaseInstalled = false;
 };
