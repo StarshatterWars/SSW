@@ -16,7 +16,9 @@
 */
 
 #include "AwardShowDlg.h"
+#include "AwardCeremonyVoice.h"
 #include "AwardPresentation.h"
+#include "Components/AudioComponent.h"
 #include "Components/CanvasPanel.h"
 #include "MenuScreen.h"
 #include "AwardInfoRegistry.h"
@@ -169,10 +171,21 @@ void UAwardShowDlg::ShowDialog()
         SetUserFocus(PC);
     }
     SetKeyboardFocus();
-    if (Rank >= 0)
+    if (UAudioComponent* Previous = CeremonyAudio.Get())
+        Previous->Stop();
+    CeremonyAudio.Reset();
+    const PlayerCharacter* Pilot = PlayerCharacter::GetCurrentPlayer();
+    const int32 Id = Rank >= 0 ? Rank : Medal;
+    if (Pilot && Id >= 0)
+    {
+        CeremonyAudio = AwardCeremonyVoice::Play(this, Pilot->GetEmpire(), Rank >= 0, Id);
+        if (CeremonyAudio.IsValid() && lbl_info)
+            lbl_info->SetText(FText::FromString(AwardCeremonyVoice::Find(Pilot->GetEmpire(), Rank >= 0, Id)->Caption));
+    }
+    if (!CeremonyAudio.IsValid() && Rank >= 0)
         if (const FRankInfo* Row = UAwardInfoRegistry::FindRank(Rank))
             if (USoundBase* Sound = Row->GrantSound.LoadSynchronous())
-                SSWAudioRouting::Play2D(this, Sound, EStarshatterAudioChannel::Voice);
+                CeremonyAudio = SSWAudioRouting::Play2D(this, Sound, EStarshatterAudioChannel::Voice);
 
     bExitLatch = true;
 }
@@ -242,6 +255,9 @@ void UAwardShowDlg::ShowAward()
 
 void UAwardShowDlg::OnCloseClicked()
 {
+    if (UAudioComponent* Audio = CeremonyAudio.Get())
+        Audio->Stop();
+    CeremonyAudio.Reset();
     if(auto* P=PlayerCharacter::GetCurrentPlayer())P->ClearShowAward();
     SetVisibility(ESlateVisibility::Collapsed);
     auto* GI=GetGameInstance();auto* Runtime=GI?GI->GetSubsystem<USSWRuntimeSubsystem>():nullptr;
@@ -253,6 +269,14 @@ void UAwardShowDlg::OnCloseClicked()
     }
     if(auto* Menu=GetMenuManager())Menu->ReturnFromMissionBriefing();
 
+}
+
+void UAwardShowDlg::NativeDestruct()
+{
+    if (UAudioComponent* Audio = CeremonyAudio.Get())
+        Audio->Stop();
+    CeremonyAudio.Reset();
+    Super::NativeDestruct();
 }
 
 void UAwardShowDlg::NativeTick(const FGeometry& Geometry,float Seconds)

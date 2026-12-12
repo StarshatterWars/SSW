@@ -17,9 +17,11 @@
 
 
 #include "MissionAwardDlg.h"
+#include "AwardCeremonyVoice.h"
 #include "MenuScreen.h"
 #include "AwardPresentation.h"
 #include "AudioRouting.h"
+#include "Components/AudioComponent.h"
 #include "Sim.h"
 #include "GameFramework/PlayerController.h"
 
@@ -273,8 +275,16 @@ void UMissionAwardDlg::ShowPlayer()
 {
     PlayerCharacter* P = PlayerCharacter::GetCurrentPlayer();
 
+    if (UAudioComponent* Previous = CeremonyAudio.Get())
+        Previous->Stop();
+    CeremonyAudio.Reset();
     if (P)
     {
+        const int32 PendingId = P->GetPendingAwardId();
+        const bool bPendingIsRank = P->IsPendingAwardRank();
+        const FMedalInfo* Medal = bPendingIsRank ? nullptr : UAwardInfoRegistry::FindMedal(PendingId);
+        const FRankInfo* RankInfo = bPendingIsRank ? UAwardInfoRegistry::FindRank(PendingId) : nullptr;
+        CeremonyAudio = AwardCeremonyVoice::Play(this, P->GetEmpire(), bPendingIsRank, PendingId);
         if (lbl_name)
         {
             lbl_name->SetColorAndOpacity(FSlateColor(FLinearColor::White));
@@ -284,16 +294,13 @@ void UMissionAwardDlg::ShowPlayer()
         if (lbl_info)
         {
             lbl_info->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-            lbl_info->SetText(FText::FromString(P->AwardDesc()));
+            const auto* Recording = AwardCeremonyVoice::Find(P->GetEmpire(), bPendingIsRank, PendingId);
+            lbl_info->SetText(FText::FromString(CeremonyAudio.IsValid() && Recording ? Recording->Caption : P->AwardDesc()));
         }
 
         if (img_rank)
         {
             img_rank->SetVisibility(ESlateVisibility::Visible);
-            const int32 PendingId = P->GetPendingAwardId();
-            const bool bPendingIsRank = P->IsPendingAwardRank();
-            const FMedalInfo* Medal = bPendingIsRank ? nullptr : UAwardInfoRegistry::FindMedal(PendingId);
-            const FRankInfo* RankInfo = bPendingIsRank ? UAwardInfoRegistry::FindRank(PendingId) : nullptr;
             UTexture2D* Tex = nullptr;
             if (RankInfo && RankInfo->LargeImage.ToSoftObjectPath().IsValid())
                 Tex = RankInfo->LargeImage.LoadSynchronous();
@@ -307,12 +314,13 @@ void UMissionAwardDlg::ShowPlayer()
             }
             if (Tex) img_rank->SetBrushFromTexture(Tex, true);
 
-            USoundBase* Sound = nullptr;
-            if (RankInfo && RankInfo->GrantSound.ToSoftObjectPath().IsValid())
-                Sound = RankInfo->GrantSound.LoadSynchronous();
-            else if (Medal && Medal->GranSound.ToSoftObjectPath().IsValid())
-                Sound = Medal->GranSound.LoadSynchronous();
-            if (Sound) SSWAudioRouting::Play2D(this,Sound,EStarshatterAudioChannel::Voice);
+        }
+        if (!CeremonyAudio.IsValid())
+        {
+            USoundBase* Sound = RankInfo ? RankInfo->GrantSound.LoadSynchronous()
+                : Medal ? Medal->GranSound.LoadSynchronous() : nullptr;
+            if (Sound)
+                CeremonyAudio = SSWAudioRouting::Play2D(this, Sound, EStarshatterAudioChannel::Voice);
         }
     }
     else
@@ -331,6 +339,9 @@ void UMissionAwardDlg::ShowPlayer()
 
 void UMissionAwardDlg::OnCloseClicked()
 {
+    if (UAudioComponent* Audio = CeremonyAudio.Get())
+        Audio->Stop();
+    CeremonyAudio.Reset();
     if (PlayerCharacter* P = PlayerCharacter::GetCurrentPlayer())
     {
         P->ClearShowAward();
@@ -348,6 +359,14 @@ void UMissionAwardDlg::OnCloseClicked()
     }
     if (auto* Menu=GetMenuManager()) Menu->ReturnFromMissionBriefing();
 
+}
+
+void UMissionAwardDlg::NativeDestruct()
+{
+    if (UAudioComponent* Audio = CeremonyAudio.Get())
+        Audio->Stop();
+    CeremonyAudio.Reset();
+    Super::NativeDestruct();
 }
 void UMissionAwardDlg::NativeTick(const FGeometry& Geometry,float Seconds)
 { Super::NativeTick(Geometry,Seconds); AwardPresentation::Resize(RootCanvas,AwardFrame); }

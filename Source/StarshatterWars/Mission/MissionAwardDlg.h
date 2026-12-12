@@ -34,6 +34,7 @@
 class UTextBlock;
 class UButton;
 class UImage;
+class UAudioComponent;
 
 UCLASS()
 class STARSHATTERWARS_API UMissionAwardDlg : public UBaseScreen
@@ -49,6 +50,7 @@ public:
 protected:
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeConstruct() override;
+    virtual void NativeDestruct() override;
     virtual void NativeTick(const FGeometry& Geometry,float Seconds) override;
     virtual FReply NativeOnMouseButtonDown(const FGeometry& Geometry,const FPointerEvent& Event) override;
     virtual FReply NativeOnMouseMove(const FGeometry& Geometry,const FPointerEvent& Event) override;
@@ -83,6 +85,7 @@ protected:
     void OnCloseClicked();
 
 private:
+    TWeakObjectPtr<UAudioComponent> CeremonyAudio;
     friend class FAwardPresentationTest;
     bool bModernUiBuilt=false;
     UPROPERTY(Transient) TObjectPtr<UWidget> AwardFrame;
