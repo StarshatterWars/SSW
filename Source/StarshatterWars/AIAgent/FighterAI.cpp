@@ -171,7 +171,7 @@ FighterAI::ExecFrame(double s)
             ? FMath::Max(0.0, -Gear->GetClearance()) : 0.0;
 
         // Final approach is guided by the assigned deck.
-        if (inbound->Final() && time_to_dock > 0) {
+        if (inbound->Final() && (time_to_dock > 0 || inbound->IsGuidedFinal())) {
             FlightDeck* deck = inbound->GetDeck();
             if (deck) {
                 if (!ship->IsAirborne() && deck->HasRecoveryDoorStop())
