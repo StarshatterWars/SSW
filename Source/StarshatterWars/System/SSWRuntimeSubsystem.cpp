@@ -465,6 +465,15 @@ void USSWRuntimeSubsystem::GameLoop()
     CollectStats();
 }
 
+const FPlanetClimateSample* USSWRuntimeSubsystem::GetActiveGroundClimate() const
+{
+    Sim* Simulation = Sim::GetSim();
+    SimRegion* Region = Simulation ? Simulation->GetActiveRegion() : nullptr;
+    Terrain* Ground = Region ? Region->GetTerrain() : nullptr;
+    const ANativeTerrainActor* Surface = NativeTerrain.Get();
+    return Ground && Surface ? Surface->GetSurfaceClimate(Ground->GetRegion()) : nullptr;
+}
+
 void USSWRuntimeSubsystem::UpdateWorld()
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_UpdateWorld);

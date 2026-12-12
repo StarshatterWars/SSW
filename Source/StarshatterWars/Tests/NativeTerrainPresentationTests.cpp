@@ -141,4 +141,31 @@ bool FJanekFoliageClearanceTest::RunTest(const FString&)
     Mesh->GetInstanceTransform(4,Pose,true);TestFalse(TEXT("Surface exit releases local protection"),Pose.GetScale3D().IsNearlyZero());
     return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGroundClimateCycleTest, "Starshatter.Terrain.GroundClimateCycle",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FGroundClimateCycleTest::RunTest(const FString&)
+{
+    const auto Sample = [](double LocalHour, Weather::STATE State)
+    {
+        return HyperPlanetClimate::Sample(TEXT("Janus"), TEXT("Janek"), TEXT("Janek Station"),
+            FVector2D::ZeroVector, 10., .02, LocalHour, 0., State);
+    };
+    const FPlanetClimateSample ClearNoon = Sample(12., Weather::CLEAR);
+    const FPlanetClimateSample StormNoon = Sample(12., Weather::STORM);
+    const FPlanetClimateSample StormMidnight = Sample(24., Weather::STORM);
+    TestEqual(TEXT("Local time wraps to midnight"), StormMidnight.LocalHour, 0.);
+    TestTrue(TEXT("Solar direction crosses the horizon"), ClearNoon.DirectionToSun.Z > 0.
+        && StormMidnight.DirectionToSun.Z < 0.);
+    TestTrue(TEXT("The weather dims the afternoon sun"), StormNoon.Sunlight > 0.
+        && StormNoon.Sunlight < ClearNoon.Sunlight);
+    TestEqual(TEXT("A storm cannot illuminate the night surface"), StormMidnight.Sunlight, 0.);
+    TestEqual(TEXT("The sampler retains the simulation weather"), StormNoon.WeatherState, Weather::STORM);
+    TestTrue(TEXT("A wet ground-base storm selects precipitation and fog"),
+        StormNoon.Precipitation != ESurfacePrecipitation::None && StormNoon.Fog > ClearNoon.Fog);
+    TestEqual(TEXT("A weather transition does not change the underlying biome"), StormMidnight.Biome, ClearNoon.Biome);
+    TestTrue(TEXT("Noon and midnight have different ambient temperatures"),
+        ClearNoon.TemperatureCelsius > StormMidnight.TemperatureCelsius);
+    return true;
+}
 #endif

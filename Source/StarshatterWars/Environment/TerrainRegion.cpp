@@ -131,7 +131,11 @@ TerrainRegion::Update()
 	if (!star)
 		return;
 
-	FVector tvpn = Location() - primary->Location();
+	// A fixed presentation anchor keeps a ground base and its approach in place.
+    // The local clock still follows the body's meridian as it rotates.
+    FVector tvpn = SurfaceSiteOffset.IsSet()
+        ? FQuat(FVector::UpVector, FMath::UnwindRadians(phase)).RotateVector(SurfaceSiteOffset.GetValue())
+        : Location() - primary->Location();
 	FVector tvst = star->Location() - primary->Location();
 
 	// SafeNormalize avoids NaNs if length is ~0
@@ -153,6 +157,8 @@ TerrainRegion::Update()
 
 	if (system->ActiveRegion() != this)
 		return;
+
+	weather.Update();
 
 	// -----------------------------
 	// Set sky color

@@ -44,6 +44,7 @@ class AActor;
 class ASSWCameraManager;
 class AShipActor;
 class ANativeTerrainActor;
+struct FPlanetClimateSample;
 class ASystemSceneBuilder;
 
 
@@ -86,6 +87,7 @@ public:
     uint32 GetTimeCompression() const;
     void SetTimeCompression(uint32 Comp);
     bool CanAccelerateTravel() const;
+    const FPlanetClimateSample* GetActiveGroundClimate() const;
     static bool HasTravelThreats(Ship* Pilot);
 
     KeyMap& GetKeyMap() { return KeyCfg; }

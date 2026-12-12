@@ -20,7 +20,10 @@ public:
     void SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere = true, float SunIntensity = 4.0f);
     void UpdateTerrain(Terrain* Model,const FVector& Observer,const FVector& RegionOrigin);
     void UpdateSurfaceClimate(Terrain* Model, const FVector& Observer, const FVector& RegionOrigin, double Seconds);
-    const FPlanetClimateSample& GetSurfaceClimate() const { return Climate; }
+    const FPlanetClimateSample* GetSurfaceClimate(const TerrainRegion* Region) const
+    {
+        return Region && ClimateRegion == Region ? &Climate : nullptr;
+    }
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Terrain") TObjectPtr<UProceduralMeshComponent> Mesh;
 private:
     UPROPERTY(Transient) TObjectPtr<USkyAtmosphereComponent> SurfaceAtmosphere;
@@ -33,6 +36,8 @@ private:
     FPlanetClimateSample Climate;
     ESurfacePrecipitation ActivePrecipitation = ESurfacePrecipitation::None;
     double ClimateRefresh = 0.;
+    double SurfaceElevationMetres = 0.;
+    FVector SurfaceSunDirection = FVector(1., 0., 1.).GetSafeNormal();
     float SunlightMultiplier = 1.f;
     float FogDensity = 0.f;
     Terrain* LastModel=nullptr;

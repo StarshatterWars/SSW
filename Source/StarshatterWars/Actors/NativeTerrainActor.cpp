@@ -54,7 +54,6 @@ void ANativeTerrainActor::SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere, floa
         SurfaceSun->SetAtmosphereSunLight(true);
         SurfaceSun->SetIntensity(4.0f);
         SurfaceSun->SetForwardShadingPriority(1);
-        SurfaceSun->SetWorldRotation(FRotator(-45.0, -35.0, 0.0));
         SurfaceSun->RegisterComponent();
     }
     if (SurfaceAtmosphere)
@@ -63,6 +62,7 @@ void ANativeTerrainActor::SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere, floa
         SurfaceClouds->SetVisibility(bEnabled && bOwnAtmosphere);
     if (SurfaceSun)
     {
+        SurfaceSun->SetWorldRotation((-SurfaceSunDirection).Rotation());
         SurfaceSun->SetIntensity(FMath::Clamp(SunIntensity * SunlightMultiplier, 0.0f, 150000.0f));
         SurfaceSun->SetVisibility(bEnabled);
     }
@@ -77,6 +77,8 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         ClimateRegion = nullptr;
         ClimateRefresh = 0.;
         Climate = FPlanetClimateSample();
+        SurfaceSunDirection = Climate.DirectionToSun;
+        SurfaceElevationMetres = 0.;
         SunlightMultiplier = 1.f;
         FogDensity = 0.f;
         if (WeatherFog)
@@ -88,23 +90,24 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     }
 
     const bool bNewRegion = ClimateRegion != Region;
-    const double Ground = Model->Height(Observer.X, Observer.Z);
-    const double AboveGround = Observer.Y - Ground;
     ClimateRefresh -= Seconds;
     if (bNewRegion || ClimateRefresh <= 0.0)
     {
         ClimateRefresh = .5;
         ClimateRegion = Region;
+        SurfaceElevationMetres = Model->Height(Observer.X, Observer.Z);
         constexpr double GradientStep = 32.;
-        const FVector2D Gradient(Model->Height(Observer.X + GradientStep, Observer.Z) - Ground,
-            Model->Height(Observer.X, Observer.Z + GradientStep) - Ground);
+        const FVector2D Gradient(
+            Model->Height(Observer.X + GradientStep, Observer.Z) - SurfaceElevationMetres,
+            Model->Height(Observer.X, Observer.Z + GradientStep) - SurfaceElevationMetres);
         Climate = HyperPlanetClimate::Sample(*Region, FVector2D(Observer.X, Observer.Z),
-            Ground, Gradient.Size() / GradientStep);
+            SurfaceElevationMetres, Gradient.Size() / GradientStep);
         if (GroundMaterial)
             GroundMaterial->SetVectorParameterValue(TEXT("BiomeTint"), Climate.GroundTint);
     }
 
     const double Alpha = bNewRegion ? 1.0 : 1.0 - FMath::Exp(-FMath::Clamp(Seconds, 0.0, .5) / 2.0);
+    SurfaceSunDirection = FMath::Lerp(SurfaceSunDirection, Climate.DirectionToSun, Alpha).GetSafeNormal();
     SunlightMultiplier = FMath::Lerp(SunlightMultiplier, static_cast<float>(Climate.Sunlight), static_cast<float>(Alpha));
     FogDensity = FMath::Lerp(FogDensity, static_cast<float>(Climate.Fog * .032), static_cast<float>(Alpha));
     if (FogDensity > .0001f && !WeatherFog)
@@ -117,13 +120,14 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     }
     if (WeatherFog)
     {
-        WeatherFog->SetWorldLocation(RegionOrigin + FVector(0., 0., Ground));
+        WeatherFog->SetWorldLocation(RegionOrigin + FVector(0., 0., SurfaceElevationMetres));
         WeatherFog->SetFogDensity(FogDensity);
         WeatherFog->SetVisibility(FogDensity > .0001f);
     }
 
     // The donor emitters are authored in centimetres. Ground simulation
     // and its weather volume use one Unreal unit per metre.
+    const double AboveGround = Observer.Y - SurfaceElevationMetres;
     const ESurfacePrecipitation Desired = AboveGround < 1200. ? Climate.Precipitation : ESurfacePrecipitation::None;
     if (Desired != ActivePrecipitation)
     {

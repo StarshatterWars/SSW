@@ -114,6 +114,16 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
     const FVector Input(LongTermTemp / 30., LongTermHumidity, LandShape);
 
     FPlanetClimateSample Result;
+    Result.LocalHour = FMath::Fmod(FMath::Fmod(LocalHour, 24.) + 24., 24.);
+    Result.WeatherState = WeatherState;
+    const double LatitudeRadians = FMath::DegreesToRadians(Latitude);
+    const double HourAngle = (Result.LocalHour - 12.) * UE_TWO_PI / 24.;
+    const double Meridian = FMath::Cos(HourAngle);
+    // Match the surface presentation axes: east, north, up.
+    Result.DirectionToSun = FVector(-FMath::Sin(HourAngle),
+        -FMath::Sin(LatitudeRadians) * Meridian, FMath::Cos(LatitudeRadians) * Meridian);
+    const double Daylight = FMath::Clamp((Result.DirectionToSun.Z + .04) / .24, 0., 1.);
+    Result.Sunlight = Daylight * Daylight * (3. - 2. * Daylight);
     double Best = -1.;
     double Second = -1.;
     const FBiome* FirstBiome = &Biomes[0];
@@ -144,7 +154,7 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
     // Hyper's biome controllers keep climate, seasons, and active weather
     // distinct. The simulation weather remains authoritative for visibility.
     const double Season = FMath::Sin(Stardate / (86400. * 365.25) * UE_TWO_PI);
-    const double Day = FMath::Cos((LocalHour - 14.) / 24. * UE_TWO_PI);
+    const double Day = FMath::Cos((Result.LocalHour - 14.) / 24. * UE_TWO_PI);
     Result.TemperatureCelsius = LongTermTemp + Day * 4. + Season * Latitude * .11;
     Result.Humidity = LongTermHumidity;
     if (Result.Biome == TEXT("Barren") || Result.Biome == TEXT("GasGiant"))
@@ -155,24 +165,24 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
         Result.Precipitation = Result.Biome == TEXT("Desert") ? ESurfacePrecipitation::Sand
             : Result.TemperatureCelsius <= 1. ? ESurfacePrecipitation::Snow : ESurfacePrecipitation::HeavyRain;
         Result.Fog = .67;
-        Result.Sunlight = .48;
+        Result.Sunlight *= .48;
     }
     else if (WeatherState == Weather::FOG)
     {
         Result.Fog = .7;
-        Result.Sunlight = .7;
+        Result.Sunlight *= .7;
     }
     else if (WeatherState == Weather::OVERCAST)
     {
         Result.Fog = .2;
-        Result.Sunlight = .76;
+        Result.Sunlight *= .76;
         if (Result.Humidity > .56)
             Result.Precipitation = Result.TemperatureCelsius <= 1. ? ESurfacePrecipitation::Snow : ESurfacePrecipitation::Rain;
     }
     else if (WeatherState == Weather::MODERATE_CLOUDS)
     {
         Result.Fog = .10;
-        Result.Sunlight = .91;
+        Result.Sunlight *= .91;
     }
     return Result;
 }
