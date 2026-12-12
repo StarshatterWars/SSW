@@ -116,11 +116,16 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         WeatherFog->SetFogHeightFalloff(.27f);
         WeatherFog->SetFogInscatteringColor(FLinearColor(.37f, .44f, .49f));
         WeatherFog->SetStartDistance(120.f);
+        WeatherFog->SetWorldLocation(RegionOrigin);
+        WeatherFog->SetFogDensity(FogDensity);
         WeatherFog->RegisterComponent();
     }
     if (WeatherFog)
     {
-        WeatherFog->SetWorldLocation(RegionOrigin + FVector(0., 0., SurfaceElevationMetres));
+        // Fog height is a site datum. Moving it with the sampled terrain under
+        // the aircraft re-registers the fog and shifts the whole horizon.
+        if (!WeatherFog->GetComponentLocation().Equals(RegionOrigin, .1))
+            WeatherFog->SetWorldLocation(RegionOrigin);
         WeatherFog->SetFogDensity(FogDensity);
         WeatherFog->SetVisibility(FogDensity > .0001f);
     }

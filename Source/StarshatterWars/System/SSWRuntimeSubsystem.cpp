@@ -506,19 +506,22 @@ void USSWRuntimeSubsystem::UpdateWorld()
         const uint32 BeforeTime =
             Game::GetGameTime();
 
-        AWorldScapeRoot* LiveJanek = nullptr;
-        SimRegion* PreviousRegion = SimInstance->GetActiveRegion();
-        if (SimRegion* Region = PreviousRegion; IsJanekSurface(Region))
+        const auto ConfigureLiveJanek = [this](SimRegion* Region) -> AWorldScapeRoot*
         {
-            if (auto* Builder = MissionPresentationBuilder.Get())
-            {
-                Ship* Pilot = SimInstance->GetPlayerShip();
-                const FVector Observer = Pilot ? ConvertLegacyShipLocationToUE(Pilot->GetLocation()) : FVector::ZeroVector;
-                LiveJanek = Builder->ConfigureJanekSurface(Observer);
-                Region->GetTerrain()->SetLiveSurface(LiveJanek, GetVisualLocationForRegion(Region, FVector::ZeroVector));
-                if (LiveJanek && !bSurfaceFlightPlanPrepared) PrepareSurfaceFlightPlan(Region);
-            }
-        }
+            auto* Builder = MissionPresentationBuilder.Get();
+            if (!Builder || !IsJanekSurface(Region))
+                return nullptr;
+
+            const Ship* Pilot = SimInstance->GetPlayerShip();
+            const FVector Observer = Pilot ? ConvertLegacyShipLocationToUE(Pilot->GetLocation()) : FVector::ZeroVector;
+            auto* Surface = Builder->ConfigureJanekSurface(Observer);
+            Region->GetTerrain()->SetLiveSurface(Surface, GetVisualLocationForRegion(Region, FVector::ZeroVector));
+            if (Surface && !bSurfaceFlightPlanPrepared)
+                PrepareSurfaceFlightPlan(Region);
+            return Surface;
+        };
+        SimRegion* PreviousRegion = SimInstance->GetActiveRegion();
+        AWorldScapeRoot* LiveJanek = ConfigureLiveJanek(PreviousRegion);
 
         auto* Timer = GetGameInstance() ? GetGameInstance()->GetSubsystem<UTimerSubsystem>() : nullptr;
         if (bAcceleratedTravel)
@@ -559,6 +562,11 @@ void USSWRuntimeSubsystem::UpdateWorld()
         UpdateCombatVisuals(Seconds, bPaused);
         if(SimRegion* Region=SimInstance->GetActiveRegion())
         {
+            // A transit can change the active region inside ExecFrame. Pick
+            // the sky and terrain for the destination before the first frame
+            // renders, so native and WorldScape atmospheres never overlap.
+            if (Region != PreviousRegion)
+                LiveJanek = ConfigureLiveJanek(Region);
             Terrain* LocalTerrain = LiveJanek && IsJanekSurface(Region) ? nullptr : Region->GetTerrain();
             if((LocalTerrain || Region->GetTerrain()) && !NativeTerrain.IsValid() && GetWorld())NativeTerrain=GetWorld()->SpawnActor<ANativeTerrainActor>();
             if (auto* Surface = NativeTerrain.Get())
