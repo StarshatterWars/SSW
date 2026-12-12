@@ -5,9 +5,9 @@
       "name": "Vestapol",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "clouds_high": "Janus/Janek/terrain_cloud0.pcx",
@@ -56,9 +56,9 @@
       "name": "Tantalus",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Haiche/Tantalus/terrain.pcx",
+      "patch": "Heightmaps/Tantalus.png",
       "patch_texture": "Haiche/Tantalus/terrain_big.pcx",
-      "apron": "Haiche/Tantalus/terrain_apron.pcx",
+      "apron": "Heightmaps/Tantalus_Apron.png",
       "apron_texture": "Haiche/Tantalus/terrain_apron_tex.pcx",
       "sky_color": "Haiche/Tantalus/terrain_sky.pcx",
       "clouds_high": "Haiche/Tantalus/terrain_cloud0.pcx",
@@ -107,9 +107,9 @@
       "name": "Tiger Bay",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Isham/Garden/terrain.pcx",
+      "patch": "Heightmaps/Garden.png",
       "patch_texture": "Isham/Garden/terrain_big.pcx",
-      "apron": "Isham/Garden/terrain_apron.pcx",
+      "apron": "Heightmaps/Garden_Apron.png",
       "apron_texture": "Isham/Garden/terrain_apron_tex.pcx",
       "sky_color": "Isham/Garden/terrain_sky.pcx",
       "water_texture": "Isham/Garden/Water.pcx",
@@ -159,9 +159,9 @@
       "name": "Janek Station",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Janus System/Janek/terrain.pcx",
+      "patch": "Heightmaps/Janek.png",
       "patch_texture": "Janus System/Janek/terrain_big+.pcx",
-      "apron": "Janus System/Janek/terrain_apron.pcx",
+      "apron": "Heightmaps/Janek_Apron.png",
       "apron_texture": "Janus System/Janek/terrain_apron_tex.pcx",
       "sky_color": "Janus System/Janek/terrain_sky.pcx",
       "clouds_high": "Janus System/Janek/terrain_cloud0.pcx",
@@ -210,9 +210,9 @@
       "name": "Lovo",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Kolchev/Lovo/terrain.pcx",
+      "patch": "Heightmaps/Lovo.png",
       "patch_texture": "Kolchev/Lovo/terrain_big.pcx",
-      "apron": "Kolchev/Lovo/terrain_apron.pcx",
+      "apron": "Heightmaps/Lovo_Apron.png",
       "apron_texture": "Kolchev/Lovo/terrain_apron_tex.pcx",
       "sky_color": "Kolchev/Lovo/terrain_sky.pcx",
       "clouds_high": "Kolchev/Lovo/terrain_cloud0.pcx",
@@ -261,9 +261,9 @@
       "name": "Tanis",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Korius/Tanis/terrain.pcx",
+      "patch": "Heightmaps/Tanis.png",
       "patch_texture": "Korius/Tanis/terrain_big.pcx",
-      "apron": "Korius/Tanis/terrain_apron.pcx",
+      "apron": "Heightmaps/Tanis_Apron.png",
       "apron_texture": "Korius/Tanis/terrain_apron_tex.pcx",
       "sky_color": "Korius/Tanis/terrain_sky.pcx",
       "clouds_high": "Korius/Tanis/terrain_cloud0.pcx",
@@ -312,9 +312,9 @@
       "name": "Shadow Canyon",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Radix/Canyon/terrain.pcx",
+      "patch": "Heightmaps/Canyon.png",
       "patch_texture": "Radix/Canyon/terrain_big.pcx",
-      "apron": "Radix/Canyon/terrain_apron.pcx",
+      "apron": "Heightmaps/Canyon_Apron.png",
       "apron_texture": "Radix/Canyon/terrain_apron_tex.pcx",
       "sky_color": "Radix/Canyon/terrain_sky.pcx",
       "clouds_high": "Radix/Canyon/terrain_cloud0.pcx",
@@ -363,9 +363,9 @@
       "name": "Telmera",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Solus/Telmera/terrain.pcx",
+      "patch": "Heightmaps/Telmera.png",
       "patch_texture": "Solus/Telmera/terrain_big.pcx",
-      "apron": "Solus/Telmera/terrain_apron.pcx",
+      "apron": "Heightmaps/Telmera_Apron.png",
       "apron_texture": "Solus/Telmera/terrain_apron_tex.pcx",
       "sky_color": "Solus/Telmera/terrain_sky.pcx",
       "detail_texture_0": "Solus/Telmera/noise0.pcx",
@@ -412,9 +412,9 @@
       "name": "Hell's Kitchen",
       "radius": 480000.0,
       "grid": 20000.0,
-      "patch": "Trocanther/Hell/terrain.pcx",
+      "patch": "Heightmaps/Hell.png",
       "patch_texture": "Trocanther/Hell/terrain_big.pcx",
-      "apron": "Trocanther/Hell/terrain_apron.pcx",
+      "apron": "Heightmaps/Hell_Apron.png",
       "apron_texture": "Trocanther/Hell/terrain_apron_tex.pcx",
       "sky_color": "Trocanther/Hell/terrain_sky.pcx",
       "clouds_high": "Trocanther/Hell/terrain_cloud0.pcx",
@@ -460,9 +460,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -504,9 +504,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -548,9 +548,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -592,9 +592,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -636,9 +636,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -680,9 +680,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -724,9 +724,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -768,9 +768,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -812,9 +812,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -856,9 +856,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -900,9 +900,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -944,9 +944,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -988,9 +988,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1032,9 +1032,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1076,9 +1076,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1120,9 +1120,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1164,9 +1164,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1208,9 +1208,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1252,9 +1252,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1296,9 +1296,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1340,9 +1340,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1384,9 +1384,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1428,9 +1428,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1472,9 +1472,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1516,9 +1516,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1560,9 +1560,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1604,9 +1604,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1648,9 +1648,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1692,9 +1692,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1736,9 +1736,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1780,9 +1780,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1824,9 +1824,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1868,9 +1868,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1912,9 +1912,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -1956,9 +1956,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2000,9 +2000,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2044,9 +2044,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2088,9 +2088,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2132,9 +2132,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2176,9 +2176,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2220,9 +2220,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2264,9 +2264,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2308,9 +2308,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2352,9 +2352,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2396,9 +2396,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2440,9 +2440,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2484,9 +2484,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2528,9 +2528,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2572,9 +2572,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2616,9 +2616,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2660,9 +2660,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2704,9 +2704,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2748,9 +2748,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2792,9 +2792,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2836,9 +2836,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2880,9 +2880,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2924,9 +2924,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -2968,9 +2968,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3012,9 +3012,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3056,9 +3056,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3100,9 +3100,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3144,9 +3144,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3188,9 +3188,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3232,9 +3232,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3276,9 +3276,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3320,9 +3320,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,
@@ -3364,9 +3364,9 @@
       }
     },
     {
-      "patch": "Borova/Vestapol/terrain.pcx",
+      "patch": "Heightmaps/Vestapol.png",
       "patch_texture": "Borova/Vestapol/terrain_texture.pcx",
-      "apron": "Borova/Vestapol/terrain_apron.pcx",
+      "apron": "Heightmaps/Vestapol_Apron.png",
       "apron_texture": "Borova/Vestapol/terrain_apron_tex.pcx",
       "sky_color": "Borova/Vestapol/terrain_sky.pcx",
       "scale": 1600.0,

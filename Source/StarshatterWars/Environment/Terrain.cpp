@@ -15,6 +15,7 @@
 */
 
 #include "Terrain.h"
+#include "TerrainHeightmap.h"
 #include "JanekSurfaceGrade.h"
 #include "WorldScapeRoot.h"
 #include "TerrainApron.h"
@@ -180,12 +181,19 @@ Terrain::BuildTerrain()
 	Loader->SetDataPath(datapath.data());
 	ON_SCOPE_EXIT { Loader->SetDataPath(PreviousPath.data()); };
 
-    if(!Loader->LoadGameBitmap(region->PatchName(),terrain_patch) || terrain_patch.Width()<PATCH_SIZE || terrain_patch.Height()<PATCH_SIZE)
+    const FString Patch = UTF8_TO_TCHAR(region->PatchName().data());
+    const FString Apron = UTF8_TO_TCHAR(region->ApronName().data());
+    if (!TerrainHeightmap::Load(Patch, terrain_patch) ||
+        terrain_patch.Width() < PATCH_SIZE || terrain_patch.Height() < PATCH_SIZE)
     {
-        UE_LOG(LogTemp,Warning,TEXT("[Terrain] Height map is missing or too small; terrain build skipped."));
+        UE_LOG(LogTemp, Error, TEXT("[Terrain] Invalid or undersized heightmap: %s"), *Patch);
         return;
     }
-	Loader->LoadGameBitmap(region->ApronName(), terrain_apron);
+    if (!TerrainHeightmap::Load(Apron, terrain_apron))
+    {
+        UE_LOG(LogTemp, Error, TEXT("[Terrain] Invalid apron heightmap: %s"), *Apron);
+        return;
+    }
 
 	Loader->LoadTexture(region->PatchTexture(), terrain_texture);
 	Loader->LoadTexture(region->ApronTexture(), apron_texture);
