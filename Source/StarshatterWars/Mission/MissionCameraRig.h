@@ -16,6 +16,7 @@
 #include "Engine/GameInstance.h"
 #include "MissionTargetOverlay.h"
 #include "MissionViewCamera.h"
+#include "ShipOverviewCompass.h"
 #include "Components/LineBatchComponent.h"
 #include "Components/PointLightComponent.h"
 #include "SceneTypes.h"
@@ -58,6 +59,7 @@ struct FMissionCameraRig
     TWeakObjectPtr<AShipActor> ViewObject;
     TWeakObjectPtr<AShipActor> BoundsActor;
     TWeakObjectPtr<AShipActor> PlayerActor;
+    TUniquePtr<FShipOverviewCompass> OverviewCompass;
     FBox LocalBounds = FBox(ForceInit);
     TArray<TWeakObjectPtr<AActor>> HiddenByCamera;
     double Azimuth = 180.0, Elevation = 15.0;
@@ -143,6 +145,12 @@ struct FMissionCameraRig
         }
     }
 
+    void HideOverviewCompass()
+    {
+        if (OverviewCompass)
+            OverviewCompass->Hide();
+    }
+
     void RestoreVisibility(APlayerController* PC)
     {
         if (PC)
@@ -157,6 +165,7 @@ struct FMissionCameraRig
     void HoldRecoveryView(APlayerController* PC, ACameraActor* Camera)
     {
         if (!Camera) return;
+        HideOverviewCompass();
         if (auto* Lines = TacticalGrid.Get()) Lines->SetVisibility(false);
         if (auto* Visual=PlayerActor.Get()) Visual->HoldRecoveryPresentation();
         if (!bRecoveryViewHeld) { RecoveryViewPose=Camera->GetActorTransform(); bRecoveryViewHeld=true; }
@@ -197,6 +206,7 @@ struct FMissionCameraRig
     {
         if (!PC || !CameraActor || !Visual || !Player || !Region)
         {
+            HideOverviewCompass();
             if (auto* Lines = TacticalGrid.Get()) Lines->SetVisibility(false);
             return;
         }
@@ -329,6 +339,15 @@ struct FMissionCameraRig
         const bool bInternalPadlock = bPadlock && Player->GetCockpit() != nullptr;
         const bool bInternal = !bDock && !bTransition && (Mode == Cockpit || Mode == Virtual || bInternalPadlock);
         bThirdPersonView = !bInternal && !bDock && !bTransition;
+        if (Mode == Overview && bThirdPersonView)
+        {
+            if (!OverviewCompass)
+                OverviewCompass = MakeUnique<FShipOverviewCompass>();
+            OverviewCompass->Show(*Visual, Player->GetCompassHeading(), Player->GetCompassPitch());
+        }
+        else
+            HideOverviewCompass();
+
         RestoreVisibility(PC);
         if (auto* Fighter = Cast<AFighterActor>(Visual)) Fighter->SetCockpitViewActive(!bDock && !bTransition && Mode == Cockpit);
         if (bInternal)

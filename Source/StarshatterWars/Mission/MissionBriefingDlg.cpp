@@ -4270,10 +4270,19 @@ void UMissionBriefingDlg::UpdateMissionTargetCamera()
     if (!Player || !Region || !Region->GetShips().contains(Player) || Player->IsDead())
     {
         CloseOrionReadyingRoom();
-        if (MissionCameraRig) MissionCameraRig->RestoreVisibility(PC);
+        if (MissionCameraRig)
+        {
+            MissionCameraRig->HideOverviewCompass();
+            MissionCameraRig->RestoreVisibility(PC);
+        }
         return;
     }
-    if (UpdateOrionReadyingRoom(*PC, *Player)) return;
+    if (UpdateOrionReadyingRoom(*PC, *Player))
+    {
+        if (MissionCameraRig)
+            MissionCameraRig->HideOverviewCompass();
+        return;
+    }
     SyncMissionNavigationTarget();
     AShipActor* Visual = Cast<AShipActor>(MissionPlayerCameraActor.Get());
     const double Now = World->GetTimeSeconds();
