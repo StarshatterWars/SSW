@@ -684,6 +684,7 @@ namespace
 
 void AShipActor::OnConstruction(const FTransform& Transform)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ConstructShipVisual);
     Super::OnConstruction(Transform);
     EnsureHullAttachmentHierarchy();
     RefreshFleetExterior(*this);
@@ -2007,6 +2008,7 @@ void AShipActor::UpdateCutsceneNavMovement(float DeltaTime)
 
 void AShipActor::BindRuntimeShip(Ship* InShip)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_BindShipVisual);
     EnsureHullAttachmentHierarchy();
     if (RuntimeShip != InShip)
     {

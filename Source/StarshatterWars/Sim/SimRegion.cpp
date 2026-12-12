@@ -1626,7 +1626,6 @@ SimRegion::CollideShips()
 	List<Ship> kill_list;
     if(CollisionFrame)CollisionFrame->PrepareShipPairs(*this);
     int32 PhysicalIndex=0;
-	int s_index = 0;
 
 	ListIter<Ship> ship_iter = ships;
 	while (++ship_iter) {
@@ -1644,7 +1643,9 @@ SimRegion::CollideShips()
 		while (++targ_iter) {
 			Ship* targ = targ_iter.value();
 
-			if (t_index++ <= s_index) continue;
+			// Compare physical list indices even when an earlier ship was skipped.
+			// Otherwise the same hull pair can be tested and resolved twice.
+			if (t_index++ <= AIndex) continue;
 
 			if (targ == ship) continue;
 
@@ -1804,7 +1805,6 @@ SimRegion::CollideShips()
 			}
 		}
 
-		s_index++;
 	}
 
 	ListIter<Ship> killed(kill_list);

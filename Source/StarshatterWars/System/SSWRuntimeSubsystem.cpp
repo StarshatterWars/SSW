@@ -1412,6 +1412,7 @@ void USSWRuntimeSubsystem::GetPlayerCam(int32 Mode)
 AShipActor*
 USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_SpawnShipVisual);
     if(IsRunningDedicatedServer() || (GetWorld() && GetWorld()->GetNetMode()==NM_DedicatedServer)) return nullptr;
     if (!RuntimeShip)
     {
@@ -1482,9 +1483,14 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
         FCStringAnsi::Stricmp(RuntimeShip->GetName(), "Janek Station") == 0 &&
         (DesignName.Equals(TEXT("Airbase1"), ESearchCase::IgnoreCase) ||
          DesignName.Equals(TEXT("JanekStation"), ESearchCase::IgnoreCase));
-    UClass* BPClass = bJanekAirbase
-        ? ShipVisualCatalog::Resolve(TEXT("Airbase1"), TEXT("Base1"))
-        : ShipVisualCatalog::Resolve(DesignName, Row->Model);
+    UClass* BPClass = nullptr;
+    if (bJanekAirbase)
+        BPClass = ShipVisualCatalog::Resolve(TEXT("Airbase1"), TEXT("Base1"));
+    else
+    {
+        BPClass = MissionShipPresentationClasses.FindRef(FName(*Row->ShipName));
+        if (!BPClass) BPClass = ShipVisualCatalog::Resolve(DesignName, Row->Model);
+    }
     if (!BPClass)
     {
         UE_LOG(LogSSWRuntime, Warning, TEXT("[RuntimeVisual] Missing ship Blueprint for Design='%s' Expected='%s'"),
@@ -1724,6 +1730,13 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
         if (!Design || SeenShips.Contains(Design))
             continue;
         SeenShips.Add(Design);
+        // Reserve the authored squadron's Blueprint for later launches. Holding
+        // the class also keeps its Blueprint and hard asset references resident.
+        if (Element->IsSquadron() && !Design->ShipName.IsEmpty())
+        {
+            if (UClass* ShipClass = ShipVisualCatalog::Resolve(Design->ShipName, Design->Model))
+                MissionShipPresentationClasses.Add(FName(*Design->ShipName), ShipClass);
+        }
         for (const FShipWeapon& Mount : Design->Weapon)
             AddWeapon(Mount.WeaponType);
         for (const FShipHardPoint& Hardpoint : Design->Hardpoint)
@@ -1822,6 +1835,7 @@ void USSWRuntimeSubsystem::EndMissionPresentation()
 {
     SelectedJumpRoute.Reset();
     MissionWeaponPresentationAssets.Reset();
+    MissionShipPresentationClasses.Reset();
     if(auto* Surface=NativeTerrain.Get())Surface->Destroy();NativeTerrain.Reset();
     ClearMissionWaypoints();
     ClearProjectileVisuals();

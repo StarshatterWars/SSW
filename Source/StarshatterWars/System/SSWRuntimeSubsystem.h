@@ -174,6 +174,8 @@ private:
     TMap<SimShot*, TWeakObjectPtr<AActor>> ProjectileVisuals;
     UPROPERTY(Transient)
     TArray<TObjectPtr<UObject>> MissionWeaponPresentationAssets;
+    UPROPERTY(Transient)
+    TMap<FName, TObjectPtr<UClass>> MissionShipPresentationClasses;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> ProjectileFallbackMesh;
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UStaticMesh>> ProjectileMeshes;
     TWeakObjectPtr<ASystemSceneBuilder> MissionPresentationBuilder;

@@ -72,24 +72,34 @@ struct FOverlapTriangle
 {
     FVector Vertices[3];
     FBox Bounds;
-    FVector Edges[3];
-    FVector InPlaneAxes[3];
-    FVector Normal;
+    mutable FVector Edges[3];
+    mutable FVector InPlaneAxes[3];
+    mutable FVector Normal;
+    mutable bool bAxesReady = false;
 
     void Init(const FSurfaceCollisionCache& Cache, int32 Triangle, const FTransform& Pose)
     {
         for (int32 I = 0; I < 3; ++I)
             Vertices[I] = Pose.TransformPosition(Cache.LocalVerts[Cache.Indices[3 * Triangle + I]]);
         Bounds = FBox(Vertices, UE_ARRAY_COUNT(Vertices));
+        bAxesReady = false;
+    }
+
+    void PrepareAxes() const
+    {
+        if (bAxesReady) return;
         for (int32 I = 0; I < 3; ++I)
             Edges[I] = Vertices[(I + 1) % 3] - Vertices[I];
         Normal = FVector::CrossProduct(Edges[0], Edges[1]);
         for (int32 I = 0; I < 3; ++I)
             InPlaneAxes[I] = FVector::CrossProduct(Normal, Edges[I]);
+        bAxesReady = true;
     }
 };
 bool TrianglesOverlap(const FOverlapTriangle& A, const FOverlapTriangle& B)
 {
+    A.PrepareAxes();
+    B.PrepareAxes();
     const FVector* AV = A.Vertices;
     const FVector* BV = B.Vertices;
     if (Separated(AV, BV, A.Normal) || Separated(AV, BV, B.Normal)) return false;
@@ -157,6 +167,58 @@ bool NodeOverlap(const FSurfaceCollisionCache& A, int32 AI, const FOverlapPose& 
     return NodeOverlap(A, AI, AP, ABounds, B, BN.Left, BP, {B.Nodes[BN.Left].Bounds, BP}) ||
            NodeOverlap(A, AI, AP, ABounds, B, BN.Right, BP, {B.Nodes[BN.Right].Bounds, BP});
 }
+
+template <typename VisitTriangle, typename MaxDistance>
+void VisitNearTriangles(SimModel& Model, const FVector& Scale, const FVector& Point,
+    VisitTriangle&& Visit, MaxDistance&& DistanceLimitSquared)
+{
+    struct FSearchNode
+    {
+        int32 Index;
+        double DistanceSquared;
+    };
+    const auto NodeDistance = [&Scale, &Point](const FBox& Bounds)
+    {
+        const FVector P = Bounds.Min * Scale;
+        const FVector Q = Bounds.Max * Scale;
+        return FBox(P.ComponentMin(Q), P.ComponentMax(Q)).ComputeSquaredDistanceToPoint(Point);
+    };
+
+    for (ListIter<Surface> It = Model.GetSurfaces(); ++It;)
+    {
+        Surface* MeshSurface = It.value();
+        if (!MeshSurface) continue;
+        MeshSurface->BuildCollisionCache();
+        const auto& Tree = MeshSurface->GetCollisionCache();
+        if (Tree.Nodes.IsEmpty()) continue;
+
+        TArray<FSearchNode, TInlineAllocator<32>> Stack;
+        Stack.Add({0, NodeDistance(Tree.Nodes[0].Bounds)});
+        while (!Stack.IsEmpty())
+        {
+            const FSearchNode Entry = Stack.Pop(EAllowShrinking::No);
+            if (Entry.DistanceSquared > DistanceLimitSquared()) continue;
+            const auto& Node = Tree.Nodes[Entry.Index];
+            if (!Node.Count)
+            {
+                FSearchNode Near{Node.Left, NodeDistance(Tree.Nodes[Node.Left].Bounds)};
+                FSearchNode Far{Node.Right, NodeDistance(Tree.Nodes[Node.Right].Bounds)};
+                if (Far.DistanceSquared < Near.DistanceSquared) Swap(Near, Far);
+                Stack.Add(Far);
+                Stack.Add(Near);
+                continue;
+            }
+            for (int32 Index = Node.First; Index < Node.First + Node.Count; ++Index)
+            {
+                const int32 Triangle = Tree.TriangleOrder[Index];
+                FVector Vertices[3];
+                for (int32 Corner = 0; Corner < 3; ++Corner)
+                    Vertices[Corner] = Tree.LocalVerts[Tree.Indices[3 * Triangle + Corner]];
+                Visit(*MeshSurface, Triangle, Vertices);
+            }
+        }
+    }
+}
 }
 
 void Surface::BuildCollisionCache()
@@ -214,6 +276,82 @@ bool MeshCollision::HasGeometry(SimModel& Model)
     while(++It){Surface* S=It.value();if(S){S->BuildCollisionCache();if(!S->GetCollisionCache().Nodes.IsEmpty())return true;}}
     return false;
 }
+bool MeshCollision::ClosestPoint(SimModel& Model, const FTransform& Pose, const FVector& Position,
+    FVector& Hit, FVector& Normal)
+{
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_HullSurfaceClosestPoint);
+    // Rotate out the hull pose, but keep distances in world units under nonuniform scale.
+    const FQuat Rotation = Pose.GetRotation();
+    const FVector Point = Rotation.UnrotateVector(Position - Pose.GetTranslation());
+    double BestDistanceSquared = TNumericLimits<double>::Max();
+    double SearchDistanceSquared = BestDistanceSquared;
+    const double RoundoffMargin = (Position.GetAbsMax() + Pose.GetTranslation().GetAbsMax() + 1.0) * 1.e-14;
+    const Surface* BestSurface = nullptr;
+    int32 BestTriangle = INDEX_NONE;
+    FVector BestPoint, BestNormal;
+    VisitNearTriangles(Model, Pose.GetScale3D(), Point,
+        [&](const Surface& MeshSurface, int32 Triangle, const FVector (&Vertices)[3])
+        {
+            const FVector A = Pose.TransformPosition(Vertices[0]);
+            const FVector B = Pose.TransformPosition(Vertices[1]);
+            const FVector C = Pose.TransformPosition(Vertices[2]);
+            const FVector FaceNormal =
+                FVector::CrossProduct(B - A, C - A).GetSafeNormal();
+            if (FaceNormal.IsNearlyZero()) return;
+            const FVector Contact = FMath::ClosestPointOnTriangleToPoint(Position, A, B, C);
+            const double DistanceSquared = FVector::DistSquared(Position, Contact);
+            // Keep source triangle order when two faces share the same closest point.
+            if (DistanceSquared < BestDistanceSquared ||
+                (DistanceSquared == BestDistanceSquared && BestSurface == &MeshSurface && Triangle < BestTriangle))
+            {
+                BestDistanceSquared = DistanceSquared;
+                SearchDistanceSquared = FMath::Square(FMath::Sqrt(DistanceSquared) + RoundoffMargin);
+                BestSurface = &MeshSurface;
+                BestTriangle = Triangle;
+                BestPoint = Contact;
+                BestNormal = FaceNormal;
+            }
+        },
+        [&] { return SearchDistanceSquared; });
+    if (!BestSurface) return false;
+    Hit = BestPoint;
+    Normal = BestNormal;
+    return true;
+}
+
+double MeshCollision::FindNozzleRadius(SimModel& Model, const FTransform& Pose, const FVector& Position,
+    const FVector& Axis, double MaximumRadius)
+{
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_HullNozzleRadius);
+    const FQuat Rotation = Pose.GetRotation();
+    const FVector Point = Rotation.UnrotateVector(Position - Pose.GetTranslation());
+    const FVector LocalAxis = Rotation.UnrotateVector(Axis);
+    const FVector Scale = Pose.GetScale3D();
+    const double MaxAxial = MaximumRadius * .35;
+    const double MinRadial = MaximumRadius * .05;
+    double Nearest = MaximumRadius;
+    VisitNearTriangles(Model, Scale, Point,
+        [&](const Surface&, int32, const FVector (&Vertices)[3])
+        {
+            const FVector A = Vertices[0] * Scale;
+            const FVector B = Vertices[1] * Scale;
+            const FVector C = Vertices[2] * Scale;
+            const FVector Normal =
+                FVector::CrossProduct(B - A, C - A).GetSafeNormal();
+            if (Normal.IsNearlyZero() || FMath::Abs(FVector::DotProduct(Normal, LocalAxis)) > .80) return;
+            for (const FVector& Vertex : {A, B, C})
+            {
+                const FVector Delta = Vertex - Point;
+                const double Axial = FVector::DotProduct(Delta, LocalAxis);
+                if (FMath::Abs(Axial) > MaxAxial) continue;
+                const double Radial = (Delta - LocalAxis * Axial).Size();
+                if (Radial > MinRadial && Radial < Nearest) Nearest = Radial;
+            }
+        },
+        [&] { return FMath::Square(Nearest) + FMath::Square(MaxAxial); });
+    return Nearest < MaximumRadius ? Nearest : 0.0;
+}
+
 bool MeshCollision::Ray(SimModel& Model,const FTransform& Pose,const FVector& Origin,const FVector& Direction,double Length,bool Translucent,FVector& Hit,Poly*& HitPoly)
 {
     // Preserve the caller's world-space ray parameter under uniform/non-uniform
