@@ -65,6 +65,34 @@ bool FMeshCollisionTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Crossing triangles collide"),A.CollidesWith(B)!=0);
     Solid::EnableCollision(false);TestEqual(TEXT("Global collision toggle preserved"),A.CollidesWith(B),0);Solid::EnableCollision(true);
 
+    SimModel BranchedModel;
+    constexpr int32 FaceCount = 24;
+    auto* Branched = new Surface;
+    Branched->CreateVerts(FaceCount * 3);
+    Branched->CreatePolys(FaceCount);
+    auto* Vertices = Branched->GetVertexSet();
+    for (int32 Index = 0; Index < FaceCount; ++Index)
+    {
+        const FVector Origin(Index * 10., 0., 0.);
+        const int32 First = Index * 3;
+        Vertices->loc[First] = Origin;
+        Vertices->loc[First + 1] = Origin + FVector(4, 0, 0);
+        Vertices->loc[First + 2] = Origin + FVector(0, 4, 0);
+        Poly& Face = Branched->GetPolys()[Index];
+        Face.nverts = 3;
+        Face.vertex_set = Vertices;
+        for (int32 Corner = 0; Corner < 3; ++Corner)
+            Face.verts[Corner] = First + Corner;
+    }
+    BranchedModel.AddSurface(Branched);
+    const FTransform Contact(FVector(231, 1, 0));
+    const FTransform Gap(FVector(225, 1, 0));
+    TestTrue(TEXT("Overlap reaches the last branch with the larger tree on either side"),
+        MeshCollision::Overlap(BranchedModel, FTransform::Identity, AModel, Contact) &&
+        MeshCollision::Overlap(AModel, Contact, BranchedModel, FTransform::Identity));
+    TestFalse(TEXT("Overlapping tree bounds preserve the gap between faces"),
+        MeshCollision::Overlap(BranchedModel, FTransform::Identity, AModel, Gap));
+
     FVector SphereHit;
     TestTrue(TEXT("Easy AI sphere fallback has finite surface impact"),MeshCollision::RaySphere(FVector(0,0,-10),FVector::UpVector,20,FVector::ZeroVector,2,SphereHit));
     TestTrue(TEXT("Sphere impact is entry point"),SphereHit.Equals(FVector(0,0,-2)));

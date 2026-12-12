@@ -1619,6 +1619,7 @@ SimRegion::FindObject(const char* obj_name)
 void
 SimRegion::CollideShips()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ShipCollisions);
 	if (ships.size() < 2 && debris.size() < 1)
 	return;
 

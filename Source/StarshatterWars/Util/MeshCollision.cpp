@@ -2,6 +2,7 @@
 #include "Surface.h"
 #include "SimModel.h"
 #include "Algo/Sort.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 namespace
 {
@@ -67,43 +68,75 @@ bool Separated(const FVector* A,const FVector* B,const FVector& RawAxis)
     }
     return AMax<BMin-1.e-6 || BMax<AMin-1.e-6;
 }
-bool TrianglesOverlap(const FVector* A,const FVector* B)
+struct FOverlapTriangle
 {
-    FVector EA[3],EB[3];
-    for(int32 I=0;I<3;++I){EA[I]=A[(I+1)%3]-A[I];EB[I]=B[(I+1)%3]-B[I];}
-    const FVector NA=FVector::CrossProduct(EA[0],EA[1]),NB=FVector::CrossProduct(EB[0],EB[1]);
-    if(Separated(A,B,NA)||Separated(A,B,NB))return false;
-    for(int32 I=0;I<3;++I)
+    FVector Vertices[3];
+    FVector Edges[3];
+    FVector InPlaneAxes[3];
+    FVector Normal;
+
+    void Init(const FSurfaceCollisionCache& Cache, int32 Triangle, const FTransform& Pose)
+    {
+        for (int32 I = 0; I < 3; ++I)
+            Vertices[I] = Pose.TransformPosition(Cache.LocalVerts[Cache.Indices[3 * Triangle + I]]);
+        for (int32 I = 0; I < 3; ++I)
+            Edges[I] = Vertices[(I + 1) % 3] - Vertices[I];
+        Normal = FVector::CrossProduct(Edges[0], Edges[1]);
+        for (int32 I = 0; I < 3; ++I)
+            InPlaneAxes[I] = FVector::CrossProduct(Normal, Edges[I]);
+    }
+};
+bool TrianglesOverlap(const FOverlapTriangle& A, const FOverlapTriangle& B)
+{
+    const FVector* AV = A.Vertices;
+    const FVector* BV = B.Vertices;
+    if (Separated(AV, BV, A.Normal) || Separated(AV, BV, B.Normal)) return false;
+    for (int32 I = 0; I < 3; ++I)
     {
         // In-plane axes are required for coplanar triangles.
-        if(Separated(A,B,FVector::CrossProduct(NA,EA[I])) || Separated(A,B,FVector::CrossProduct(NB,EB[I])))return false;
-        for(int32 J=0;J<3;++J)if(Separated(A,B,FVector::CrossProduct(EA[I],EB[J])))return false;
+        if (Separated(AV, BV, A.InPlaneAxes[I]) || Separated(AV, BV, B.InPlaneAxes[I])) return false;
+        for (int32 J = 0; J < 3; ++J)
+            if (Separated(AV, BV, FVector::CrossProduct(A.Edges[I], B.Edges[J]))) return false;
     }
     return true;
 }
-void WorldTriangle(const FSurfaceCollisionCache& C,int32 T,const FTransform& Pose,FVector* V)
+struct FOverlapPose
 {
-    for(int32 I=0;I<3;++I)V[I]=Pose.TransformPosition(C.LocalVerts[C.Indices[3*T+I]]);
-}
-bool NodeOverlap(const FSurfaceCollisionCache& A,int32 AI,const FTransform& AP,const FSurfaceCollisionCache& B,int32 BI,const FTransform& BP)
+    const FTransform& World;
+    FMatrix WorldMatrix;
+    FMatrix HullFrameMatrix;
+};
+bool NodeOverlap(const FSurfaceCollisionCache& A, int32 AI, const FOverlapPose& AP, const FBox& ABounds,
+                 const FSurfaceCollisionCache& B, int32 BI, const FOverlapPose& BP, const FBox& BBounds)
 {
+    if (!ABounds.Intersect(BBounds)) return false;
     const auto& AN=A.Nodes[AI];const auto& BN=B.Nodes[BI];
-    if(!AN.Bounds.TransformBy(AP).Intersect(BN.Bounds.TransformBy(BP)))return false;
+    // Test a second set of separating axes aligned with A's hull. Keep the contact
+    // tolerance in metres regardless of either mesh's authored scale.
+    const FBox AlignedBounds = AN.Bounds.TransformBy(AP.HullFrameMatrix).ExpandBy(1.e-5);
+    if (!AlignedBounds.Intersect(BN.Bounds.TransformBy(BP.HullFrameMatrix))) return false;
     if(AN.Count && BN.Count)
     {
+        TArray<FOverlapTriangle, TInlineAllocator<8>> BTriangles;
+        BTriangles.SetNumUninitialized(BN.Count);
+        for (int32 J = 0; J < BN.Count; ++J)
+            BTriangles[J].Init(B, B.TriangleOrder[BN.First + J], BP.World);
         for(int32 I=AN.First;I<AN.First+AN.Count;++I)
         {
-            FVector AV[3];WorldTriangle(A,A.TriangleOrder[I],AP,AV);
-            for(int32 J=BN.First;J<BN.First+BN.Count;++J)
-            {
-                FVector BV[3];WorldTriangle(B,B.TriangleOrder[J],BP,BV);
-                if(TrianglesOverlap(AV,BV))return true;
-            }
+            FOverlapTriangle ATriangle;
+            ATriangle.Init(A, A.TriangleOrder[I], AP.World);
+            for (const FOverlapTriangle& BTriangle : BTriangles)
+                if (TrianglesOverlap(ATriangle, BTriangle)) return true;
         }
         return false;
     }
-    if(!AN.Count)return NodeOverlap(A,AN.Left,AP,B,BI,BP)||NodeOverlap(A,AN.Right,AP,B,BI,BP);
-    return NodeOverlap(A,AI,AP,B,BN.Left,BP)||NodeOverlap(A,AI,AP,B,BN.Right,BP);
+
+    // Split the larger branch first so widely separated subtrees are rejected near their roots.
+    if (!AN.Count && (BN.Count || ABounds.GetSize().SizeSquared() >= BBounds.GetSize().SizeSquared()))
+        return NodeOverlap(A, AN.Left, AP, A.Nodes[AN.Left].Bounds.TransformBy(AP.WorldMatrix), B, BI, BP, BBounds) ||
+               NodeOverlap(A, AN.Right, AP, A.Nodes[AN.Right].Bounds.TransformBy(AP.WorldMatrix), B, BI, BP, BBounds);
+    return NodeOverlap(A, AI, AP, ABounds, B, BN.Left, BP, B.Nodes[BN.Left].Bounds.TransformBy(BP.WorldMatrix)) ||
+           NodeOverlap(A, AI, AP, ABounds, B, BN.Right, BP, B.Nodes[BN.Right].Bounds.TransformBy(BP.WorldMatrix));
 }
 }
 
@@ -184,15 +217,25 @@ bool MeshCollision::Ray(SimModel& Model,const FTransform& Pose,const FVector& Or
 }
 bool MeshCollision::Overlap(SimModel& A,const FTransform& AP,SimModel& B,const FTransform& BP)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_MeshOverlap);
+    const FQuat WorldToA = AP.GetRotation().Inverse();
+    const FTransform AAligned(FQuat::Identity, FVector::ZeroVector, AP.GetScale3D());
+    const FTransform BInAFrame(WorldToA * BP.GetRotation(),
+        WorldToA.RotateVector(BP.GetTranslation() - AP.GetTranslation()), BP.GetScale3D());
+    const FOverlapPose APose{AP, AP.ToMatrixWithScale(), AAligned.ToMatrixWithScale()};
+    const FOverlapPose BPose{BP, BP.ToMatrixWithScale(), BInAFrame.ToMatrixWithScale()};
     ListIter<Surface> AI=A.GetSurfaces();
     while(++AI)
     {
         Surface* AS=AI.value();if(!AS)continue;AS->BuildCollisionCache();const auto& AC=AS->GetCollisionCache();if(AC.Nodes.IsEmpty())continue;
+        const FBox ABounds = AC.Nodes[0].Bounds.TransformBy(APose.WorldMatrix);
         ListIter<Surface> BI=B.GetSurfaces();
         while(++BI)
         {
             Surface* BS=BI.value();if(!BS)continue;BS->BuildCollisionCache();const auto& BC=BS->GetCollisionCache();
-            if(!BC.Nodes.IsEmpty() && NodeOverlap(AC,0,AP,BC,0,BP))return true;
+            if (!BC.Nodes.IsEmpty() && NodeOverlap(AC, 0, APose, ABounds, BC, 0, BPose,
+                BC.Nodes[0].Bounds.TransformBy(BPose.WorldMatrix)))
+                return true;
         }
     }
     return false;

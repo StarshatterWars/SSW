@@ -172,6 +172,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         auto* Part = NewObject<UInstancedStaticMeshComponent>(GetOwner());
         Part->SetupAttachment(this);
         Part->SetMobility(EComponentMobility::Movable);
+        // Carry the aggregate local bound with the hull instead of refitting every instance on each move.
+        Part->SetUseConservativeBounds(true);
         // The trim mesh spans the ship and includes interior-facing hull faces.
         // Walkable floors, walls and guard rails have separate authored collision.
         const bool bWalkCollision = Group.bWalkCollision && Group.Mesh &&
