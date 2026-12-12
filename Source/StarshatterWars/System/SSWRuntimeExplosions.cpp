@@ -8,6 +8,7 @@
 #include "Sim.h"
 #include "SimRegion.h"
 #include "Engine/World.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 void USSWRuntimeSubsystem::ClearExplosionVisuals()
 {
  for(auto& P:ExplosionVisuals)if(P.Value.IsValid())P.Value->Destroy();
@@ -19,6 +20,7 @@ void USSWRuntimeSubsystem::SyncExplosionClock()
 }
 void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresentationPaused)
 {
+ TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ExplosionVisuals);
  auto Events=Explosion::ConsumePresentationEvents();
  SimRegion* Region=SimInstance?SimInstance->GetActiveRegion():nullptr;
  if(!GetWorld() || !Region || !MissionPresentationBuilder.IsValid()){ClearExplosionVisuals();return;}
@@ -47,10 +49,14 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
   if(State.bMuzzleFlash){
    const FVector Forward=ConvertLegacyShipLocationToUE(State.Direction).GetSafeNormal();
    if(!Forward.IsNearlyZero())Actor->SetActorRotation(Forward.Rotation());
-   // Validate non-owning shooter identity against the live region before lookup.
-   Ship* Shooter=const_cast<Ship*>(State.Shooter);
+   // Resolve the shooter only after validating the non-owning simulation pointer.
+   const Ship* Shooter=State.Shooter;
    if(Shooter && Region->GetShips().contains(Shooter))
-    if(auto* Visual=FindRegionActorForRuntimeShip(Shooter))Actor->AttachToActor(Visual,FAttachmentTransformRules::KeepWorldTransform);
+   {
+    if (AShipActor* Visual = Shooter->GetNativePresentation(); IsValid(Visual) &&
+        Visual->GetWorld() == GetWorld() && !Visual->IsActorBeingDestroyed() && Actor->GetAttachParentActor() != Visual)
+     Actor->AttachToActor(Visual, FAttachmentTransformRules::KeepWorldTransform);
+   }
   }
  }
  for(auto It=ExplosionVisuals.CreateIterator();It;++It){

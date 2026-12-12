@@ -1,5 +1,6 @@
 
 #include "SSWRuntimeSubsystem.h"
+#include "MuzzleFlashExplosionActor.h"
 #include "CarrierActor.h"
 #include "FlightDeck.h"
 #include "Mission.h"
@@ -1696,6 +1697,8 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
         return;
 
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_PreloadMissionWeaponPresentation);
+    if (UClass* MuzzleClass = AMuzzleFlashExplosionActor::MuzzleClass().Get())
+        MissionWeaponPresentationAssets.Add(MuzzleClass);
     TSet<FString> Requested;
     TSet<const FWeaponDesign*> Weapons;
     const auto AddWeapon = [&Requested, &Weapons](const FString& Name)

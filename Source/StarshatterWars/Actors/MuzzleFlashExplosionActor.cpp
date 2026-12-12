@@ -9,9 +9,15 @@ AMuzzleFlashExplosionActor::AMuzzleFlashExplosionActor(){ExplosionType=EExplosio
 }
 TSubclassOf<AExplosionActor> AMuzzleFlashExplosionActor::MuzzleClass()
 {
+ static TWeakObjectPtr<UClass> LoadedClass;
+ if (!GIsEditor)
+  if (UClass* Class = LoadedClass.Get()) return Class;
  const FString P=TEXT("/Game/Effects/Explosions/MuzzleFlashExplosion/BP_MuzzleFlashExplosion");
- if(FPackageName::DoesPackageExist(P))if(UClass* C=LoadClass<AExplosionActor>(nullptr,*(P+TEXT(".BP_MuzzleFlashExplosion_C"))))return C;
- return StaticClass();
+ UClass* Class = FPackageName::DoesPackageExist(P)
+    ? LoadClass<AExplosionActor>(nullptr, *(P + TEXT(".BP_MuzzleFlashExplosion_C"))) : nullptr;
+ if (!Class) Class = StaticClass();
+ if (!GIsEditor) LoadedClass = Class;
+ return Class;
 }
 
 void AMuzzleFlashExplosionActor::SetFlashAppearance(const FString& FlashId,float Scale)
