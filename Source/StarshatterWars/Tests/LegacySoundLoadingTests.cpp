@@ -4,6 +4,7 @@
 #include "DataLoader.h"
 #include "AudioRouting.h"
 #include "Sound.h"
+#include "Sound/SoundWave.h"
 #include "UObject/GarbageCollection.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLegacySoundLoadingTest,"Starshatter.Audit.F07.LegacySoundLoading",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FLegacySoundLoadingTest::RunTest(const FString& Parameters)
@@ -18,6 +19,17 @@ bool FLegacySoundLoadingTest::RunTest(const FString& Parameters)
         SSWAudioRouting::LoadAsset(TEXT("Awards/Rank0.wav")));
     TestNull(TEXT("Unknown optional references have no playback asset"),
         SSWAudioRouting::LoadAsset(TEXT("Audit_Missing_12345.wav"), true));
+    const auto* Alert = Cast<USoundWave>(SSWAudioRouting::LoadAsset(TEXT("AlarmLoop")));
+    TestTrue(TEXT("The HUD alarm uses a looping Unreal wave"), Alert && Alert->bLooping && Alert->Duration > 0.f);
+    const auto* MissileLock = Cast<USoundWave>(SSWAudioRouting::LoadAsset(TEXT("MissileLockLoop")));
+    TestTrue(TEXT("Missile lock has a native looping variant"), MissileLock && MissileLock->bLooping && MissileLock->Duration > 0.f);
+    TestTrue(TEXT("HUD volume preserves centibel conversion"),
+        FMath::IsNearlyEqual(SSWAudioRouting::VolumeMultiplier(-2000), 0.1f));
+    for (const TCHAR* Name : {TEXT("mfd_mode"), TEXT("nav_mode"), TEXT("wep_mode"), TEXT("wep_disp"),
+        TEXT("hud_mode"), TEXT("hud_widget"), TEXT("shield_level"), TEXT("tac_accept"), TEXT("tac_reject")})
+        TestNotNull(FString::Printf(TEXT("HUD cue %s loads as an Unreal asset"), Name), SSWAudioRouting::LoadAsset(Name));
+    for (const TCHAR* Name : {TEXT("Train-03-03"), TEXT("Train-04-01"), TEXT("Train-05-01"), TEXT("Train-06-01"), TEXT("Train-07-18")})
+        TestNotNull(FString::Printf(TEXT("Recovered training cue %s loads through the shared resolver"), Name), SSWAudioRouting::LoadAsset(Name));
     DataLoader Loader;Loader.SetDataPath("Sounds/");USound* Sound=nullptr;
     TestTrue(TEXT("Legacy WAV name resolves actual imported UE sound"),Loader.LoadSound("Tires.wav",Sound,USound::LOCALIZED|USound::LOC_3D)!=0);
     if(!TestNotNull(TEXT("Sound wrapper created"),Sound))return false;

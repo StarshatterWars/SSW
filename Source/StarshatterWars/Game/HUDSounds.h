@@ -20,6 +20,8 @@
 
 // +--------------------------------------------------------------------+
 
+class UObject;
+
 class HUDSounds
 {
 public:
@@ -36,7 +38,7 @@ public:
 		SND_TAC_REJECT
 	};
 
-	static void Initialize();
+	static void Initialize(UObject* Context);
 	static void Close();
 
 	static void PlaySound(int n);

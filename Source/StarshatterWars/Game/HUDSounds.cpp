@@ -17,126 +17,62 @@
 #include "HUDSounds.h"
 
 #include "AudioConfig.h"
-#include "Sound.h"
-#include "DataLoader.h"
+#include "AudioRouting.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
+#include "UObject/StrongObjectPtr.h"
 
-#include "Logging/LogMacros.h"
-
-DEFINE_LOG_CATEGORY_STATIC(LogHUDSounds, Log, All);
-
-// +--------------------------------------------------------------------+
-
-static USound* mfd_mode = 0;
-static USound* nav_mode = 0;
-static USound* wep_mode = 0;
-static USound* wep_disp = 0;
-static USound* hud_mode = 0;
-static USound* hud_widget = 0;
-static USound* shield_level = 0;
-static USound* red_alert = 0;
-static USound* tac_accept = 0;
-static USound* tac_reject = 0;
-
-// +--------------------------------------------------------------------+
-
-static void LoadInterfaceSound(DataLoader* loader, const char* wave, USound*& s)
+namespace
 {
-	if (!loader || !wave || !*wave) {
-		UE_LOG(LogHUDSounds, Warning, TEXT("LoadInterfaceSound: Invalid loader or wave name."));
-		return;
-	}
-
-	loader->LoadSound(wave, s, 0, true);   // optional sound effect
-
-	if (!s) {
-		UE_LOG(LogHUDSounds, Verbose, TEXT("Optional HUD sound not found: %s"), ANSI_TO_TCHAR(wave));
-	}
+    const TCHAR* CueNames[] = {
+        TEXT("mfd_mode"), TEXT("nav_mode"), TEXT("wep_mode"), TEXT("wep_disp"),
+        TEXT("hud_mode"), TEXT("hud_widget"), TEXT("shield_level"), TEXT("AlarmLoop"),
+        TEXT("tac_accept"), TEXT("tac_reject")
+    };
+    static_assert(UE_ARRAY_COUNT(CueNames) == HUDSounds::SND_TAC_REJECT + 1);
+    TStrongObjectPtr<USoundBase> Cues[UE_ARRAY_COUNT(CueNames)];
+    TWeakObjectPtr<UObject> PlaybackContext;
+    TWeakObjectPtr<UAudioComponent> RedAlert;
 }
 
-void
-HUDSounds::Initialize()
+void HUDSounds::Initialize(UObject* Context)
 {
-	DataLoader* loader = DataLoader::GetLoader();
-	if (!loader) {
-		UE_LOG(LogHUDSounds, Error, TEXT("HUDSounds::Initialize: DataLoader is null."));
-		return;
-	}
-
-	loader->SetDataPath("Sounds/");
-
-	LoadInterfaceSound(loader, "mfd_mode.wav", mfd_mode);
-	LoadInterfaceSound(loader, "nav_mode.wav", nav_mode);
-	LoadInterfaceSound(loader, "wep_mode.wav", wep_mode);
-	LoadInterfaceSound(loader, "wep_disp.wav", wep_disp);
-	LoadInterfaceSound(loader, "hud_mode.wav", hud_mode);
-	LoadInterfaceSound(loader, "hud_widget.wav", hud_widget);
-	LoadInterfaceSound(loader, "shield_level.wav", shield_level);
-	LoadInterfaceSound(loader, "alarm.wav", red_alert);
-	LoadInterfaceSound(loader, "tac_accept.wav", tac_accept);
-	LoadInterfaceSound(loader, "tac_reject.wav", tac_reject);
-
-	if (red_alert) {
-		red_alert->SetFlags(USound::AMBIENT | USound::LOOP | USound::LOCKED);
-	}
-
-	loader->SetDataPath("");
+    if (PlaybackContext.Get() == Context && Context) return;
+    Close();
+    if (!Context) return;
+    PlaybackContext = Context;
+    for (int32 Index = 0; Index < UE_ARRAY_COUNT(CueNames); ++Index)
+        Cues[Index].Reset(SSWAudioRouting::LoadAsset(CueNames[Index]));
 }
 
-// +--------------------------------------------------------------------+
-
-void
-HUDSounds::Close()
+void HUDSounds::Close()
 {
-	if (mfd_mode) mfd_mode->Release();      mfd_mode = 0;
-	if (nav_mode) nav_mode->Release();      nav_mode = 0;
-	if (wep_mode) wep_mode->Release();      wep_mode = 0;
-	if (wep_disp) wep_disp->Release();      wep_disp = 0;
-	if (hud_mode) hud_mode->Release();      hud_mode = 0;
-	if (hud_widget) hud_widget->Release();    hud_widget = 0;
-	if (shield_level) shield_level->Release();  shield_level = 0;
-	if (red_alert) red_alert->Release();     red_alert = 0;
-	if (tac_accept) tac_accept->Release();    tac_accept = 0;
-	if (tac_reject) tac_reject->Release();    tac_reject = 0;
+    StopSound(SND_RED_ALERT);
+    for (auto& Cue : Cues) Cue.Reset();
+    PlaybackContext.Reset();
 }
 
-void
-HUDSounds::PlaySound(int n)
+void HUDSounds::PlaySound(int Index)
 {
-	USound* sound = nullptr;
+    if (Index < 0 || Index >= UE_ARRAY_COUNT(Cues)) Index = SND_MFD_MODE;
+    auto* Context = PlaybackContext.Get();
+    auto* Cue = Cues[Index].Get();
+    if (!Context || !Cue || (Index == SND_RED_ALERT && RedAlert.IsValid())) return;
 
-	switch (n) {
-	default:
-	case SND_MFD_MODE:      if (mfd_mode)     sound = mfd_mode->Duplicate();      break;
-	case SND_NAV_MODE:      if (nav_mode)     sound = nav_mode->Duplicate();      break;
-	case SND_WEP_MODE:      if (wep_mode)     sound = wep_mode->Duplicate();      break;
-	case SND_WEP_DISP:      if (wep_disp)     sound = wep_disp->Duplicate();      break;
-	case SND_HUD_MODE:      if (hud_mode)     sound = hud_mode->Duplicate();      break;
-	case SND_HUD_WIDGET:    if (hud_widget)   sound = hud_widget->Duplicate();    break;
-	case SND_SHIELD_LEVEL:  if (shield_level) sound = shield_level->Duplicate();  break;
-	case SND_TAC_ACCEPT:    if (tac_accept)   sound = tac_accept->Duplicate();    break;
-	case SND_TAC_REJECT:    if (tac_reject)   sound = tac_reject->Duplicate();    break;
-
-		// RED ALERT IS A SPECIAL CASE:
-	case SND_RED_ALERT:
-		if (red_alert) {
-			sound = red_alert;
-		}
-		break;
-	}
-
-	if (sound && !sound->IsPlaying()) {
-		const int gui_volume = AudioConfig::GuiVolume();
-		sound->SetVolume(gui_volume);
-		if (sound == red_alert) sound->Play();
-		else sound->PlayAndRelease();
-	}
+    const float Volume = SSWAudioRouting::VolumeMultiplier(AudioConfig::GuiVolume());
+    if (auto* Audio = UGameplayStatics::CreateSound2D(Context, Cue, Volume, 1.f, 0.f, nullptr, false, true))
+    {
+        Audio->bIsUISound = true;
+        SSWAudioRouting::Route(Audio, EStarshatterAudioChannel::Effects);
+        if (Index == SND_RED_ALERT) RedAlert = Audio;
+        Audio->Play();
+    }
 }
 
-void
-HUDSounds::StopSound(int n)
+void HUDSounds::StopSound(int Index)
 {
-	if (n == SND_RED_ALERT && red_alert) {
-		red_alert->Stop();
-	}
+    if (Index != SND_RED_ALERT) return;
+    if (auto* Audio = RedAlert.Get()) Audio->Stop();
+    RedAlert.Reset();
 }
-

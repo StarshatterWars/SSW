@@ -165,6 +165,7 @@ void USSWRuntimeSubsystem::Deinitialize()
         LegacyGame = nullptr;
     }
 
+    HUDSounds::Close();
     RadioVox::Close();
     Super::Deinitialize();
 }
@@ -214,7 +215,7 @@ bool USSWRuntimeSubsystem::InitGame()
     UIButton::Initialize();
     EventDispatch::Create();
     PlayerCharacter::Initialize();
-    HUDSounds::Initialize();
+    HUDSounds::Initialize(GetGameInstance());
 
     RuntimeInput = new MultiController();
 
