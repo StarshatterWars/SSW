@@ -1,17 +1,21 @@
 {
   "Scene": "01-News-Start",
   "FrameRate": 30,
-  "Duration": 98.278,
+  "Duration": 98.296,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation",
+  "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "c40ba5ed376fca9d8c5af5e2dfd59dddcd9856beafe0f43639fd09cba9f9a6c6",
+  "render_inputs_sha256": "6667fb08a15ceb91ec15fc25ec1cb48b17e6b7f6da2468b8293320709ea133d4",
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
-  "source_sha256": "2d88e4acd0649d65490461dc0339c23cba2904d6830df2b2bf82eec0c1b0a973",
-  "mp4_sha256": "c4786a53d4793759e4548bd080b7c2c6eaee980ff5dd37472e5fe20b3d756977",
-  "captured_frames": 2337,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261211_163410",
+  "source_sha256": "fab8d9788c4ff0abaf3545fdf99d145c6ca88b4ee16873356f4b2c0ccefb7967",
+  "mp4_sha256": "50894cb8f6a5e328ecabb6b32bb5822f1583b17fa676f005675e4b342bb653bc",
+  "captured_frames": 2317,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261212_081443",
+  "combat_window_unbranded_seconds": [
+    7,
+    17.3
+  ],
   "isn_bumper": {
     "duration": 8.766666666666667,
     "audio_duration": 8.504,
