@@ -1,10 +1,5 @@
 {
   "name": "Museum",
-  "sky": {
-    "nebula": "Nebula-Nephrys.mag",
-    "poly_stars": "Museum.mag",
-    "haze": ""
-  },
   "stars": 0,
   "dust": 0,
   "ambient": [

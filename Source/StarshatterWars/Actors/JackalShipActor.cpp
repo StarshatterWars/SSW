@@ -12,10 +12,10 @@ AJackalShipActor::AJackalShipActor()
     InitializeNativeAuthoredAttachments(TEXT("Jackal"));
     MarakanFighterEffects::AlignWeapons(*this);
     InitializeNativeFighterAttachments(TEXT("JackalPit"), 0.020000f, FVector(8.000000f, 0.000000f, 145.000000f), {
-        FFighterLandingGearDefinition(TEXT("zgear_r.mag"), FVector(-10.000000f, 34.000000f, -30.000000f), FVector(-10.000000f, 74.000000f, -60.000000f)),
-        FFighterLandingGearDefinition(TEXT("zgear_l.mag"), FVector(-10.000000f, -34.000000f, -30.000000f), FVector(-10.000000f, -74.000000f, -60.000000f)),
-        FFighterLandingGearDefinition(TEXT("zgear_r.mag"), FVector(-140.000000f, 34.000000f, -30.000000f), FVector(-140.000000f, 74.000000f, -60.000000f)),
-        FFighterLandingGearDefinition(TEXT("zgear_l.mag"), FVector(-140.000000f, -34.000000f, -30.000000f), FVector(-140.000000f, -74.000000f, -60.000000f)),
+        FFighterLandingGearDefinition(TEXT("zgear_r"), FVector(-10.000000f, 34.000000f, -30.000000f), FVector(-10.000000f, 74.000000f, -60.000000f)),
+        FFighterLandingGearDefinition(TEXT("zgear_l"), FVector(-10.000000f, -34.000000f, -30.000000f), FVector(-10.000000f, -74.000000f, -60.000000f)),
+        FFighterLandingGearDefinition(TEXT("zgear_r"), FVector(-140.000000f, 34.000000f, -30.000000f), FVector(-140.000000f, 74.000000f, -60.000000f)),
+        FFighterLandingGearDefinition(TEXT("zgear_l"), FVector(-140.000000f, -34.000000f, -30.000000f), FVector(-140.000000f, -74.000000f, -60.000000f)),
     });
 
 }

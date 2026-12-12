@@ -1,10 +1,5 @@
 {
   "name": "Radix",
-  "sky": {
-    "nebula": "Nebula-Radix.mag",
-    "poly_stars": "stars.mag",
-    "haze": "Radix/Canyon/TerrainHaze.mag"
-  },
   "stars": 500,
   "dust": 300,
   "ambient": [

@@ -1,10 +1,5 @@
 {
   "name": "Jarnell",
-  "sky": {
-    "nebula": "Nebula-Jarnell.mag",
-    "poly_stars": "stars.mag",
-    "haze": "Janus/Janek/TerrainHaze.mag"
-  },
   "stars": 500,
   "dust": 300,
   "ambient": [

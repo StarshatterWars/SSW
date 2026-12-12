@@ -10,7 +10,7 @@ const ShipVisualCatalog::FEntry Definitions[] = {
     { TEXT("BioDome2"), TEXT("BioDome2"), TEXT("A3-0"), TEXT("BioDome2BuildingActor"), TEXT("building") },
     { TEXT("BioTrail"), TEXT("BioTrail"), TEXT("A2-0"), TEXT("BioTrailBuildingActor"), TEXT("building") },
     { TEXT("Bldg00"), TEXT("Bldg00"), TEXT("Bldg00-0"), TEXT("Bldg00BuildingActor"), TEXT("building") },
-    { TEXT("Bldg01"), TEXT("Bldg01"), TEXT("Bldg01-0.mag"), TEXT("Bldg01BuildingActor"), TEXT("building") },
+    { TEXT("Bldg01"), TEXT("Bldg01"), TEXT("Bldg01-0"), TEXT("Bldg01BuildingActor"), TEXT("building") },
     { TEXT("Bldg02"), TEXT("Bldg02"), TEXT("Bldg02-0"), TEXT("Bldg02BuildingActor"), TEXT("building") },
     { TEXT("Bldg03"), TEXT("Bldg03"), TEXT("Bldg03-0"), TEXT("Bldg03BuildingActor"), TEXT("building") },
     { TEXT("Bldg04"), TEXT("Bldg04"), TEXT("Bldg04-0"), TEXT("Bldg04BuildingActor"), TEXT("building") },

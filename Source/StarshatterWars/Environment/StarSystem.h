@@ -79,8 +79,6 @@ public:
     int             GetAffiliation()    const { return affiliation; }
     int             GetSequence()       const { return seq; }
     FVector         GetLocation()       const { return loc; }
-    int             GetNumStars()       const { return sky_stars; }
-    int             GetNumDust()        const { return sky_dust; }
     FColor          GetAmbient()        const;
 
     List<OrbitalBody>& GetBodies() { return bodies; }
@@ -126,22 +124,6 @@ public:
     void          SetAffiliation(int InAffiliation) { affiliation = InAffiliation; }
     void          SetSequence(int InSeq) { seq = InSeq; }
     void          SetLocation(const FVector& InLoc) { loc = InLoc; }
-
-    void          SetSkyCounts(int InStars, int InDust)
-    {
-        sky_stars = InStars;
-        sky_dust = InDust;
-    }
-
-    void          SetSkyTextures(
-        const char* InPolyStars,
-        const char* InNebula,
-        const char* InHaze)
-    {
-        sky_poly_stars = InPolyStars ? InPolyStars : "";
-        sky_nebula = InNebula ? InNebula : "";
-        sky_haze = InHaze ? InHaze : "";
-    }
 
     void          SetAmbientColor(const FColor& InAmbient)
     {
@@ -194,17 +176,6 @@ protected:
     bool                  bOnDemandOrbitPositions = false;
     bool                  bUpdatingOrbitFrame = false;
 
-    // sky:
-    int                   sky_stars;
-    int                   sky_dust;
-
-    Text                  sky_poly_stars;
-    Text                  sky_nebula;
-    Text                  sky_haze;
-
-    double                sky_uscale;
-    double                sky_vscale;
-
     // lighting:
     FColor                ambient;
     FColor                sun_color;
@@ -213,12 +184,6 @@ protected:
 
     List<SimLight>        sun_lights;
     List<SimLight>        back_lights;
-
-    // visuals:
-    Graphic* point_stars;
-    Solid* poly_stars;
-    Solid* nebula;
-    Solid* haze;
 
     // orbitals:
     List<OrbitalBody>     bodies;

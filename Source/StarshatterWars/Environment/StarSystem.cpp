@@ -22,7 +22,6 @@
 #include "Sky.h"
 #include "Starshatter.h"
 #include "TerrainRegion.h"
-#include "TerrainHaze.h"
 #include "Weather.h"
 
 #include "Game.h"
@@ -137,16 +136,10 @@ StarSystem::StarSystem(const char* sys_name, FVector l, int iff, int s)
 	, loc(l)
 	, radius(0.0f)
 	, instantiated(false)
-	, sky_stars(0)
-	, sky_dust(0)
 	, ambient(0, 0, 0)
 	, sun_color(255, 255, 255)
 	, sun_brightness(0)
 	, sun_scale(1)
-	, point_stars(0)
-	, poly_stars(0)
-	, nebula(0)
-	, haze(0)
 	, center(0)
 	, active_region(0)
 	, tvpn(0, 0, 0)
@@ -307,56 +300,6 @@ void StarSystem::Create()
 	if (!instantiated) {
 		UE_LOG(LogTemp, Log, TEXT("Creating Star System %s"), ANSI_TO_TCHAR((const char*)name));
 
-		DataLoader* loader = DataLoader::GetLoader();
-		const FString DataPathString(datapath.data());
-		loader->SetDataPath(TCHAR_TO_ANSI(*DataPathString));
-
-		// poly star shell:
-		if (sky_poly_stars.length()) {
-			poly_stars = new Solid;
-			poly_stars->Load(sky_poly_stars, 120);
-			poly_stars->SetLuminous(true);
-			poly_stars->SetInfinite(true);
-
-			UE_LOG(LogTemp, Log, TEXT("Celestial Sphere '%s' loaded"), ANSI_TO_TCHAR((const char*)sky_poly_stars));
-			UE_LOG(LogTemp, Log, TEXT("   radius: %f"), poly_stars->Radius());
-		}
-
-		if (sky_stars) {
-			UE_LOG(LogTemp, Log, TEXT("Point Stars: %d"), sky_stars);
-			point_stars = new Stars(sky_stars);
-		}
-
-		const FString SSDataPathString(datapath.data());
-		loader->SetDataPath(TCHAR_TO_ANSI(*SSDataPathString));
-
-		// nebula:
-		if (sky_nebula.length()) {
-			nebula = new Solid;
-			nebula->Load(sky_nebula, 100);
-			nebula->SetLuminous(true);
-			nebula->SetInfinite(true);
-
-			UE_LOG(LogTemp, Log, TEXT("Nebular Sky '%s' loaded"), ANSI_TO_TCHAR((const char*)sky_nebula));
-			UE_LOG(LogTemp, Log, TEXT("   radius: %f"), nebula->Radius());
-		}
-
-		// atmospheric haze:
-		if (sky_haze.length()) {
-			const FString SHDataPathString(datapath.data());
-			loader->SetDataPath(TCHAR_TO_ANSI(*SHDataPathString));
-			haze = new TerrainHaze();
-			haze->Load(sky_haze, 120);
-			haze->SetInfinite(true);
-
-			UE_LOG(LogTemp, Log, TEXT("Atmospheric Haze '%s' loaded"), ANSI_TO_TCHAR((const char*)sky_haze));
-			UE_LOG(LogTemp, Log, TEXT("   radius: %f"), haze->Radius());
-
-			haze->Hide();
-		}
-
-		loader->SetDataPath("");
-
 		ListIter<OrbitalBody> star = bodies;
 		while (++star) {
 			CreateBody(*star);
@@ -494,10 +437,6 @@ void StarSystem::Destroy()
 			}
 		}
 
-		GRAPHIC_DESTROY(point_stars);
-		GRAPHIC_DESTROY(poly_stars);
-		GRAPHIC_DESTROY(nebula);
-		GRAPHIC_DESTROY(haze);
 
 		sun_lights.clear();
 		back_lights.clear();
@@ -514,27 +453,8 @@ void StarSystem::Activate(SimScene& scene)
 	if (!instantiated)
 		Create();
 
-	Starshatter* stars = Starshatter::GetInstance();
-	if (!stars)
+	if (!Starshatter::GetInstance())
 		return;
-
-	if (point_stars) {
-		scene.AddBackground(point_stars);
-		point_stars->Hide();
-	}
-
-	if (poly_stars) {
-		scene.AddBackground(poly_stars);
-	}
-
-	if (stars->Nebula() && nebula) {
-		scene.AddBackground(nebula);
-	}
-
-	if (haze) {
-		scene.AddBackground(haze);
-		haze->Hide();
-	}
 
 	ListIter<OrbitalBody> star_iter = bodies;
 	while (++star_iter) {
@@ -542,26 +462,10 @@ void StarSystem::Activate(SimScene& scene)
 		scene.AddGraphic(star->rep);
 		scene.AddLight(star->light_rep);
 
-		if (nebula && stars && stars->Nebula()) {
-			star->back_light->SetColor(star->back);
-		}
-		else {
-			FColor c = FColor(60, 60, 65);
-			star->back_light->SetColor(c);
-		}
-
-		scene.AddLight(star->back_light);
-
-		if (nebula && stars && stars->Nebula()) {
-			scene.SetAmbient(ambient);
-		}
-		else {
-			FColor c = ambient;
-			int n = (c.R + c.G + c.B) / 3;
-
-			c = FColor(n, n, n);
-			scene.SetAmbient(c);
-		}
+        star->back_light->SetColor(FColor(60, 60, 65));
+        scene.AddLight(star->back_light);
+        const uint8 AmbientGrey = (int(ambient.R) + ambient.G + ambient.B) / 3;
+        scene.SetAmbient(FColor(AmbientGrey, AmbientGrey, AmbientGrey));
 
 		ListIter<OrbitalBody> planet = star->Satellites();
 		while (++planet) {
@@ -585,20 +489,6 @@ void StarSystem::Deactivate()
 		return;
 
 	active_region = 0;
-
-	if (point_stars && point_stars->GetScene())
-		point_stars->GetScene()->DelBackground(point_stars);
-
-	if (poly_stars && poly_stars->GetScene())
-		poly_stars->GetScene()->DelBackground(poly_stars);
-
-	if (nebula && nebula->GetScene())
-		nebula->GetScene()->DelBackground(nebula);
-
-	if (haze && haze->GetScene()) {
-		haze->GetScene()->DelBackground(haze);
-		haze->Hide();
-	}
 
 	ListIter<OrbitalBody> star = bodies;
 	while (++star) {
@@ -635,30 +525,6 @@ void StarSystem::SetActiveRegion(OrbitalRegion* rgn)
 		active_region = rgn;
 
 		if (active_region) {
-			if (active_region->GetType() != Orbital::TERRAIN) {
-				if (point_stars) point_stars->Hide();
-				if (poly_stars)  poly_stars->Show();
-				if (nebula)      nebula->Show();
-				if (haze)        haze->Hide();
-			}
-			else {
-				if (point_stars) point_stars->Show();
-				if (poly_stars)  poly_stars->Hide();
-				if (nebula)      nebula->Hide();
-				if (haze)        haze->Show();
-			}
-
-			if (poly_stars) {
-				scene = poly_stars->GetScene();
-				if (scene)
-					scene->SetAmbient(ambient);
-			}
-			else if (nebula) {
-				scene = nebula->GetScene();
-				if (scene)
-					scene->SetAmbient(ambient);
-			}
-
 			ListIter<OrbitalBody> star = bodies;
 			while (++star) {
 				if (star->rep)
@@ -668,11 +534,6 @@ void StarSystem::SetActiveRegion(OrbitalRegion* rgn)
 			ExecFrame();
 		}
 		else {
-			if (point_stars) point_stars->Hide();
-			if (poly_stars)  poly_stars->Hide();
-			if (nebula)      nebula->Hide();
-			if (haze)        haze->Hide();
-
 			ListIter<OrbitalBody> star = bodies;
 			while (++star) {
 				if (star->rep)
@@ -696,26 +557,6 @@ void StarSystem::SetActiveRegion(OrbitalRegion* rgn)
 
 // +--------------------------------------------------------------------+
 
-static BYTE max3(BYTE a, BYTE b, BYTE c)
-{
-	if (a > b)
-		if (a > c) return a;
-		else       return c;
-	else
-		if (b > c) return b;
-		else       return c;
-}
-
-static BYTE min3(BYTE a, BYTE b, BYTE c)
-{
-	if (a < b)
-		if (a < c) return a;
-		else       return c;
-	else
-		if (b < c) return b;
-		else       return c;
-}
-
 void StarSystem::ExecFrame()
 {
 	CalcStardate();
@@ -733,13 +574,11 @@ void StarSystem::ExecFrame()
 	if (instantiated && active_region) {
 		FVector active_loc = OtherHand(active_region->Location());
 
-		SimScene* scene = 0;
 		TerrainRegion* trgn = 0;
 		const bool      terrain = (active_region->GetType() == Orbital::TERRAIN);
 
 		// UE FIX: Solid/Graphic orientation is now FMatrix (not legacy Matrix):
 		FMatrix         terrain_orientation = FMatrix::Identity;
-		FMatrix         terrain_transformation = FMatrix::Identity;
 
 		if (terrain) {
 			trgn = (TerrainRegion*)active_region;
@@ -758,52 +597,6 @@ void StarSystem::ExecFrame()
 			// Assuming Starshatter uses radians: PI/2 -> 90 degrees.
 			terrain_orientation = FRotationMatrix(FRotator(0.0f, 90.0f, 0.0f));
 
-			// Original: terrain_transformation = Matrix(tvrt, tvup, tvpn);
-			// Build an Unreal FMatrix from basis vectors (rotation only):
-			const FVector XAxis = tvrt.GetSafeNormal(); // right
-			const FVector YAxis = tvup.GetSafeNormal(); // up
-			const FVector ZAxis = tvpn.GetSafeNormal(); // forward
-
-			terrain_transformation = FMatrix(
-				FPlane(XAxis.X, XAxis.Y, XAxis.Z, 0.0f),
-				FPlane(YAxis.X, YAxis.Y, YAxis.Z, 0.0f),
-				FPlane(ZAxis.X, ZAxis.Y, ZAxis.Z, 0.0f),
-				FPlane(0.0f, 0.0f, 0.0f, 1.0f)
-			);
-
-			if (point_stars) {
-				point_stars->SetOrientation(terrain_transformation);
-
-				FColor sky_color = trgn->SkyColor();
-				BYTE  sky_red = (BYTE)sky_color.R;
-				BYTE  sky_green = (BYTE)sky_color.G;
-				BYTE  sky_blue = (BYTE)sky_color.B;
-
-				BYTE Max = max3(sky_red, sky_green, sky_blue);
-				BYTE Min = min3(sky_red, sky_green, sky_blue);
-
-				BYTE lum = (BYTE)(240.0 * (Max + Min) / 510.0);
-
-				if (lum > 50) {
-					point_stars->Hide();
-				}
-				else {
-					Stars* pstars = (Stars*)point_stars;
-					pstars->Illuminate(1.0 - lum / 50.0);
-					pstars->Show();
-				}
-
-				scene = point_stars->GetScene();
-			}
-
-			if (haze) {
-				((TerrainHaze*)haze)->UseTerrainRegion(trgn);
-				scene = haze->GetScene();
-			}
-
-			if (scene) {
-				scene->SetAmbient(ambient);
-			}
 		}
 		else {
 			Game::SetScreenColor(FColor::Black);

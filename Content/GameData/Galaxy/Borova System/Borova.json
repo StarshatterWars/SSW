@@ -1,10 +1,5 @@
 {
   "name": "Borova",
-  "sky": {
-    "nebula": "Nebula-Borova.mag",
-    "poly_stars": "stars.mag",
-    "haze": "Janus/Janek/TerrainHaze.mag"
-  },
   "stars": 500,
   "dust": 200,
   "ambient": [

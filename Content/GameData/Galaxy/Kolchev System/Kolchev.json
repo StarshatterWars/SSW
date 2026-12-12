@@ -1,10 +1,5 @@
 {
   "name": "Kolchev",
-  "sky": {
-    "nebula": "Nebula-Kolchev.mag",
-    "poly_stars": "stars.mag",
-    "haze": "Kolchev/Lovo/TerrainHaze.mag"
-  },
   "stars": 500,
   "dust": 300,
   "ambient": [

@@ -8839,7 +8839,7 @@
         "Name": "Grav Shield",
         "Abbrev": "SHLD",
         "DesignName": "Grav",
-        "ModelName": "Frigate_Shield.mag",
+        "ModelName": "Frigate_Shield",
         "BoltHitSound": "shield_hit4.wav",
         "BeamHitSound": "shield_hit5.wav",
         "Factor": 0.05,
@@ -9664,7 +9664,7 @@
     "DisplayName": "Office Tower",
     "Abrv": "BLDG",
     "Description": "The Office Tower rises above the surrounding settlement as a centralized hub for commercial and administrative operations. Though not a military structure, its communications arrays and data archives make it strategically significant during periods of unrest or occupation.",
-    "Model": "Bldg01-0.mag",
+    "Model": "Bldg01-0",
     "ShipClass": "Building",
     "ShipEmpire": "All",
     "Category": "Building",
@@ -12710,7 +12710,7 @@
         ],
         "Debris": [
           {
-            "ModelName": "BroadswordDebris.mag",
+            "ModelName": "BroadswordDebris",
             "Mass": 28000,
             "Speed": 0,
             "Drag": 0,
@@ -12736,7 +12736,7 @@
             ]
           },
           {
-            "ModelName": "Debris0A.mag",
+            "ModelName": "Debris0A",
             "Mass": 55,
             "Speed": 0,
             "Drag": 0,
@@ -12751,7 +12751,7 @@
             "FireLocations": []
           },
           {
-            "ModelName": "Debris0B.mag",
+            "ModelName": "Debris0B",
             "Mass": 64,
             "Speed": 0,
             "Drag": 0,
@@ -12766,7 +12766,7 @@
             "FireLocations": []
           },
           {
-            "ModelName": "Debris0C.mag",
+            "ModelName": "Debris0C",
             "Mass": 43,
             "Speed": 0,
             "Drag": 0,
@@ -56077,7 +56077,7 @@
         "Name": "Grav Shield",
         "Abbrev": "SHLD",
         "DesignName": "Grav",
-        "ModelName": "OShield.mag",
+        "ModelName": "OShield",
         "BoltHitSound": "shield_hit4",
         "BeamHitSound": "shield_hit5",
         "Factor": 0,
@@ -105927,7 +105927,7 @@
         "Name": "Grav Shield",
         "Abbrev": "SHLD",
         "DesignName": "Grav",
-        "ModelName": "Frigate_Shield.mag",
+        "ModelName": "Frigate_Shield",
         "BoltHitSound": "shield_hit4.wav",
         "BeamHitSound": "shield_hit5.wav",
         "Factor": 0.05,

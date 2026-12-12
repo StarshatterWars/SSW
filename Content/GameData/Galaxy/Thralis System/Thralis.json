@@ -1,10 +1,5 @@
 {
   "name": "Thralis",
-  "sky": {
-    "nebula": "Nebula-Thralis.mag",
-    "poly_stars": "stars.mag",
-    "haze": ""
-  },
   "stars": 500,
   "dust": 300,
   "ambient": [

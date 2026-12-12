@@ -1,10 +1,5 @@
 {
   "name": "Haiche",
-  "sky": {
-    "nebula": "Nebula-Haiche.mag",
-    "poly_stars": "stars.mag",
-    "haze": "Haiche/Tantalus/TerrainHaze.mag"
-  },
   "stars": 500,
   "dust": 300,
   "ambient": [

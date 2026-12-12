@@ -1,10 +1,5 @@
 {
   "name": "Korius",
-  "sky": {
-    "nebula": "Nebula-Korius.mag",
-    "poly_stars": "stars.mag",
-    "haze": "Korius/Tanis/TerrainHaze.mag"
-  },
   "stars": 500,
   "dust": 300,
   "ambient": [

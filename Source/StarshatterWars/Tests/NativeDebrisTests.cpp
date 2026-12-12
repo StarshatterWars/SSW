@@ -75,7 +75,7 @@ bool FNativeDebrisTest::RunTest(const FString&)
     Final.Type = EExplosionType::LARGE_EXPLOSION;
     Final.bFinal = true;
     FDebris& Entry = Spiral.Debris.AddDefaulted_GetRef();
-    Entry.ModelName = TEXT("BroadswordDebris.mag");
+    Entry.ModelName = TEXT("BroadswordDebris");
     Entry.Count = 2;
     Entry.Location = FVector(0, 0, 200);
     Entry.Mass = 28000;
