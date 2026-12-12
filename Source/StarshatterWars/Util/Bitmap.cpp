@@ -30,6 +30,8 @@
 #include "Engine/Engine.h"
 #include "Engine/Texture.h"
 #include "Engine/Texture2D.h"
+#include "Misc/Paths.h"
+#include "HUDTextureAsset.h"
 #include "Engine/TextureRenderTarget2D.h"
 
 #include "Engine/Canvas.h"
@@ -329,6 +331,22 @@ void Bitmap::ClearImage()
     Texture = nullptr;
     RenderTarget = nullptr;
     TextureGuard.Reset();RenderTargetGuard.Reset();
+}
+
+bool LoadHUDTextureAsset(const char* Name, Bitmap& Image, int Type)
+{
+    if (!Name || !*Name || IsRunningDedicatedServer())
+        return false;
+
+    const FString Asset = FPaths::GetBaseFilename(UTF8_TO_TCHAR(Name));
+    const FString Package = TEXT("/Game/UI/HUD/") + Asset;
+    UTexture2D* Texture = LoadObject<UTexture2D>(nullptr, *(Package + TEXT(".") + Asset));
+    if (!Texture)
+        return false;
+
+    Image.SetTexture(Texture, Type);
+    Image.SetFilename(TCHAR_TO_UTF8(*Package));
+    return true;
 }
 
 void Bitmap::SetTexture(UTexture2D* InTexture, int t)

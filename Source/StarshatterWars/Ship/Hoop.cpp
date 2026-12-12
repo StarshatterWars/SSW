@@ -16,6 +16,7 @@
 
 #include "Hoop.h"
 #include "Bitmap.h"
+#include "HUDTextureAsset.h"
 
 #include "Math/Vector.h"
 #include "Math/UnrealMathUtility.h"
@@ -24,7 +25,6 @@
 #include <cstring>
 
 #include "Game.h"
-#include "DataLoader.h"
 #include "View.h"
 #include "SimModel.h"
 #include "Surface.h"
@@ -49,7 +49,7 @@ Hoop::Hoop()
     if(!hoop_texture)
     {
         auto* Image=new Bitmap;
-        if(DataLoader::GetLoader()->LoadHUDTexture("ILS",*Image,Bitmap::BMP_TRANSLUCENT))
+        if(LoadHUDTextureAsset("ILS", *Image, Bitmap::BMP_TRANSLUCENT))
         { Bitmap::AddToCache(Image);hoop_texture=Image; }
         else delete Image;
     }

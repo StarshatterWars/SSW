@@ -5,7 +5,7 @@
 #include "View.h"
 #include "Mouse.h"
 #include "Bitmap.h"
-#include "DataLoader.h"
+#include "HUDTextureAsset.h"
 
 #include "FontManager.h"     // You said this only resolves reliably when included in .h; move if needed.
 #include "Ship.h"
@@ -40,11 +40,10 @@ void MFDView::Initialize()
     if (bInitialized)
         return;
 
-    auto* Loader=DataLoader::GetLoader();
-    Loader->LoadHUDTexture("sensor_fov",SensorFOV,Bitmap::BMP_TRANSLUCENT);
-    Loader->LoadHUDTexture("sensor_fwd",SensorFWD,Bitmap::BMP_TRANSLUCENT);
-    Loader->LoadHUDTexture("sensor_hsd",SensorHSD,Bitmap::BMP_TRANSLUCENT);
-    Loader->LoadHUDTexture("sensor_3d",Sensor3D,Bitmap::BMP_TRANSLUCENT);
+    LoadHUDTextureAsset("sensor_fov", SensorFOV, Bitmap::BMP_TRANSLUCENT);
+    LoadHUDTextureAsset("sensor_fwd", SensorFWD, Bitmap::BMP_TRANSLUCENT);
+    LoadHUDTextureAsset("sensor_hsd", SensorHSD, Bitmap::BMP_TRANSLUCENT);
+    LoadHUDTextureAsset("sensor_3d", Sensor3D, Bitmap::BMP_TRANSLUCENT);
 
     bInitialized = true;
 }

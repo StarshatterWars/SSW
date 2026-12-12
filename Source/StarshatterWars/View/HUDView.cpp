@@ -66,7 +66,6 @@
 #include "OrbitalBody.h" 
 
 #include "Screen.h"
-#include "DataLoader.h"
 #include "SimScene.h"          // was Scene
           // provides SystemFont*
 #include "Graphic.h"
@@ -79,6 +78,7 @@
 #include "AudioRouting.h"
 #include "Components/AudioComponent.h"
 #include "Bitmap.h"
+#include "HUDTextureAsset.h"
 #include "Game.h"
 #include "SimModel.h"
 
@@ -451,12 +451,7 @@ HUDView::HUDView(Screen* InScreen)
 	tactical(0),
 	overlay(0),
 	transition(false),
-	docking(false),
-	az_ring(nullptr),
-	az_pointer(nullptr),
-	el_ring(nullptr),
-	el_pointer(nullptr),
-	compass_scale(1.0)
+	docking(false)
 {
 	hud_view = this;
 
@@ -468,32 +463,32 @@ HUDView::HUDView(Screen* InScreen)
 	ycenter = (height / 2.0) + 0.5;
 
 	// Imported UE assets stay GPU-resident; Slate applies HUD tint.
-	DataLoader::GetLoader()->LoadHUDTexture("HUDleftA", hud_left_air, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("HUDrightA", hud_right_air, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("HUDleft", hud_left_fighter, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("HUDright", hud_right_fighter, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("HUDleft1", hud_left_starship, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("HUDright1", hud_right_starship, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("INSTR_left", instr_left, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("INSTR_right", instr_right, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("CAUTION_left", warn_left, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("CAUTION_right", warn_right, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("hud_icon", icon_ship, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("hud_icon", icon_target, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("lead", lead, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("cross", cross, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("cross1", cross1, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("cross2", cross2, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("cross3", cross3, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("cross4", cross4, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("fpm", fpm, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("hpm", hpm, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("chase_l", chase_left, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("chase_r", chase_right, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("chase_t", chase_top, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("chase_b", chase_bottom, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("ladder1", pitch_ladder_pos, Bitmap::BMP_TRANSLUCENT);
-	DataLoader::GetLoader()->LoadHUDTexture("ladder2", pitch_ladder_neg, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("HUDleftA", hud_left_air, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("HUDrightA", hud_right_air, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("HUDleft", hud_left_fighter, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("HUDright", hud_right_fighter, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("HUDleft1", hud_left_starship, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("HUDright1", hud_right_starship, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("INSTR_left", instr_left, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("INSTR_right", instr_right, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("CAUTION_left", warn_left, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("CAUTION_right", warn_right, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("hud_icon", icon_ship, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("hud_icon", icon_target, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("lead", lead, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("cross", cross, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("cross1", cross1, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("cross2", cross2, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("cross3", cross3, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("cross4", cross4, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("fpm", fpm, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("hpm", hpm, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("chase_l", chase_left, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("chase_r", chase_right, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("chase_t", chase_top, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("chase_b", chase_bottom, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("ladder1", pitch_ladder_pos, Bitmap::BMP_TRANSLUCENT);
+	LoadHUDTextureAsset("ladder2", pitch_ladder_neg, Bitmap::BMP_TRANSLUCENT);
 
 	hud_left_air.SetType(Bitmap::BMP_TRANSLUCENT);
 	hud_right_air.SetType(Bitmap::BMP_TRANSLUCENT);
@@ -718,22 +713,7 @@ HUDView::HUDView(Screen* InScreen)
 	SetHUDColorSet(def_color_set);
 	
 
-	DataLoader* loader = DataLoader::GetLoader();
-	loader->SetDataPath("HUD/");
-
-	az_ring = new Solid;
-	az_pointer = new Solid;
-	el_ring = new Solid;
-	el_pointer = new Solid;
-
-	az_ring->Load("CompassRing.mag", compass_scale);
-	az_pointer->Load("CompassPointer.mag", compass_scale);
-	el_ring->Load("PitchRing.mag", compass_scale);
-	el_pointer->Load("CompassPointer.mag", compass_scale);
-
     MissileLockSound.Reset(SSWAudioRouting::LoadAsset(TEXT("MissileLockLoop")));
-
-	loader->SetDataPath(0);
 
 	for (i = 0; i < MAX_MSG; i++)
 		msg_time[i] = 0;
@@ -741,8 +721,6 @@ HUDView::HUDView(Screen* InScreen)
 
 HUDView::~HUDView()
 {
-	HideCompass();
-
     StopMissileLockSound();
     MissileLockSound.Reset();
 
@@ -810,10 +788,9 @@ HUDView::~HUDView()
 	delete[] pitch_ladder_pos_shade;
 	delete[] pitch_ladder_neg_shade;
 
-	delete az_ring;
-	delete az_pointer;
-	delete el_ring;
-	delete el_pointer;
+
+
+
 
 	fpm_shade = nullptr;
 	hpm_shade = nullptr;
@@ -841,10 +818,9 @@ HUDView::~HUDView()
 	pitch_ladder_pos_shade = nullptr;
 	pitch_ladder_neg_shade = nullptr;
 
-	az_ring = nullptr;
-	az_pointer = nullptr;
-	el_ring = nullptr;
-	el_pointer = nullptr;
+
+
+
 
 	hud_view = nullptr;
 }
@@ -2392,8 +2368,6 @@ void
 HUDView::SetShip(Ship* s)
 {
 	if (ship != s) {
-		double new_scale = 1;
-
 		ship_status = SYSTEM_STATUS::UNKNOWN;
 		ship = s;
 
@@ -2403,7 +2377,6 @@ HUDView::SetShip(Ship* s)
 			}
 			else {
 				Observe(ship);
-				new_scale = 1.1 * ship->GetRadius() / 64;
 
 				if (ship->Design()->hud_icon.Width()) {
 					TransferBitmap(ship->Design()->hud_icon, icon_ship, icon_ship_shade);
@@ -2412,27 +2385,6 @@ HUDView::SetShip(Ship* s)
 			}
 		}
 
-		if (az_ring) {
-			az_ring->Rescale(1 / compass_scale);
-			az_ring->Rescale(new_scale);
-		}
-
-		if (az_pointer) {
-			az_pointer->Rescale(1 / compass_scale);
-			az_pointer->Rescale(new_scale);
-		}
-
-		if (el_ring) {
-			el_ring->Rescale(1 / compass_scale);
-			el_ring->Rescale(new_scale);
-		}
-
-		if (el_pointer) {
-			el_pointer->Rescale(1 / compass_scale);
-			el_pointer->Rescale(new_scale);
-		}
-
-		compass_scale = new_scale;
 		inst_page = 0;
 
 		if (ship && ship->GetElement() && ship->GetElement()->NumInstructions() > 0)
@@ -2855,7 +2807,6 @@ HUDView::ExecFrame()
 {
 	// update the position of HUD elements that are
 	// part of the 3D scene (like fpm and lcos sprites)
-	HideCompass();
 
 	if (ship && !transition && !docking && mode != EHUDMode::Off) {
 		PlayerCharacter* p = PlayerCharacter::GetCurrentPlayer();
@@ -3166,7 +3117,6 @@ HUDView::HideAll()
 
     StopMissileLockSound();
 
-	HideCompass();
 	DrawILS();
 	Mouse::Show(false);
 }
@@ -3898,11 +3848,6 @@ void HUDView::DrawCompass()
 	DrawHUDText(TXT_COMPASS, txt, r, DT_CENTER);
 }
 
-void HUDView::HideCompass()
-{
-	// If you later wire az_ring/el_ring into the scene, detach/hide here.
-	// For now, compass is drawn 2D so nothing to do.
-}
 
 void HUDView::DrawPitchLadder()
 {

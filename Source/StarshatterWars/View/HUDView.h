@@ -37,7 +37,6 @@
 
 class Graphic;
 class Sprite;
-class Solid;
 class Ship;
 class SimContact;
 class Physical;
@@ -104,7 +103,6 @@ public:
     virtual void      DrawFPM();
     virtual void      DrawHPM();
     virtual void      DrawCompass();
-    virtual void      HideCompass();
     virtual void      DrawPitchLadder();
     virtual void      DrawStarSystem();
 
@@ -267,11 +265,6 @@ protected:
     Sprite*    pitch_ladder[31];
     Sprite*    hud_sprite[32];
 
-    Solid*      az_ring;
-    Solid*      az_pointer;
-    Solid*      el_ring;
-    Solid*      el_pointer;
-    double      compass_scale;
     
     enum        { MAX_MSG = 6 };
     Text        msg_text[MAX_MSG];
