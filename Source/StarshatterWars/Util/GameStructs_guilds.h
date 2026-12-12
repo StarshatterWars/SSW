@@ -86,4 +86,5 @@ struct FGuildState
     UPROPERTY(SaveGame) TMap<FGuid,FGuildInvitation> Invitations;
     UPROPERTY(SaveGame) TMap<FName,FName> PendingStarterShips;
     UPROPERTY(SaveGame) TSet<FName> ClaimedStarterShips;
+    UPROPERTY(SaveGame) TMap<FName,int32> CareerExperience;
 };

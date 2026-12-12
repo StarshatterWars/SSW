@@ -235,6 +235,7 @@ void UMiningDroneSubsystem::Tick(float DeltaTime)
     if(!Fleet->Drones.ContainsByPredicate([](const FMiningDroneState& Drone){return Drone.State!=EMiningDroneState::Docked && Drone.State!=EMiningDroneState::Lost;})) return;
     const auto Before=State;const auto* Bay=GetBay(Owner);const auto* Weapon=WeaponDesignRegistry::FindLegacy(Bay->MiningWeapon);
     const double Rate=Weapon?Weapon->MiningTonnesPerSecond*Bay->MiningRateScale:0;bool Changed=false;TArray<TPair<Asteroid*,double>> Extracted;
+    double UnloadedTonnes = 0.0;
     const FName Region=Owner->GetRegion()?FName(UTF8_TO_TCHAR(Owner->GetRegion()->GetName())):NAME_None;
     for(auto& Drone:Fleet->Drones)
     {
@@ -256,10 +257,18 @@ void UMiningDroneSubsystem::Tick(float DeltaTime)
                         Bay->CrystalServiceLifeTonnes, FMath::Max(0.0, Wear) + Amount);
             }
             return Amount;
-        },[&](FName Ore,double Tonnes){return Unload(*Owner,Ore,Tonnes);});
+        },[&](FName Ore,double Tonnes){
+            const double Unloaded = Unload(*Owner,Ore,Tonnes);
+            UnloadedTonnes += Unloaded;
+            return Unloaded;
+        });
     }
     if(!Changed)return;auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
-    if(!MiningDroneSaveTransaction::Commit(State,Before,Extracted,[&](){return Players && Players->SaveActivePlayerProgress();},[&](){Owner->ApplyCargoInventoryToManifest();}))
+    if(!MiningDroneSaveTransaction::Commit(State,Before,Extracted,[&](){
+        const int32 Experience = FMath::RoundToInt(FMath::Clamp(UnloadedTonnes * 50.0, 0.0, 100000.0));
+        return Players && (Experience > 0 ? Players->SaveActivePlayerProgressWithGuildExperience(EGuildCareer::Miner, Experience)
+            : Players->SaveActivePlayerProgress());
+    },[&](){Owner->ApplyCargoInventoryToManifest();}))
         LastStatus=INVTEXT("Could not save mining drones; asteroid, drone cargo and owner hold were restored.");
 }
 

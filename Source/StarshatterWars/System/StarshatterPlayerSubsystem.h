@@ -60,6 +60,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Starshatter|PlayerSave")
     bool SavePlayer(bool bForce = false);
     bool SaveActivePlayerProgress();
+    bool SaveActivePlayerProgressWithGuildExperience(EGuildCareer Career, int32 Experience);
 
 
     UFUNCTION(BlueprintCallable,Category="Starshatter|PlayerSave")

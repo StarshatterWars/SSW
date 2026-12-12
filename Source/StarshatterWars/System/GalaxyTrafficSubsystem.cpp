@@ -756,7 +756,9 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver,FGuid Selected)
     if (!bChanged)
         return bDeliver ? INVTEXT("Delivery could not be settled. Freight and payment are still reserved.") :
             INVTEXT("Pickup failed. Check cargo capacity and shipment funding.");
-    if (!Players->SaveActivePlayerProgress())
+    const bool bSaved = bDeliver ? Players->SaveActivePlayerProgressWithGuildExperience(EGuildCareer::Hauler, 2500)
+        : Players->SaveActivePlayerProgress();
+    if (!bSaved)
     {
         Economy=MoveTemp(BeforeEconomy);
         *Journey=BeforeJob;
@@ -836,7 +838,9 @@ FText UGalaxyTrafficSubsystem::ReconcileServiceRepairHaul()
         const auto Previous=Active;
         Economy=MoveTemp(Candidate);
         Active=MoveTemp(Updated);
-        if (!Pilot->SaveActivePlayerProgress())
+        const bool bSaved = bSuccess && bDelivery
+            ? Pilot->SaveActivePlayerProgressWithGuildExperience(EGuildCareer::Hauler, 2500) : Pilot->SaveActivePlayerProgress();
+        if (!bSaved)
         {
             Economy=MoveTemp(Before);
             Active=Previous;

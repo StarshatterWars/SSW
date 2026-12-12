@@ -214,7 +214,12 @@ void UEconomyServiceSubsystem::ApplyTradeReply(const FNpcTradeReceipt& T,const F
     {Finish(Done,false,Failure.IsEmpty()?TEXT("Settlement is pending verification. Saved escrow is retained."):Failure);return;}
     if(State!=TEXT("Committed")&&State!=TEXT("Cancelled")){Finish(Done,false,TEXT("Trade is pending. Saved escrow is retained."));return;}
     const bool Committed=State==TEXT("Committed");
-    const auto Persist=[Players](){return Players->SaveActivePlayerProgress();};
+    const auto Persist=[Players, Committed, &T]()
+    {
+        if (Committed && !T.bBuying && !T.HullPayload.HullId.IsValid())
+            return Players->SaveActivePlayerProgressWithGuildExperience(EGuildCareer::Trader, 250);
+        return Players->SaveActivePlayerProgress();
+    };
     const bool Applied=T.HullPayload.HullId.IsValid()
         ? NpcTradeAI::ResolveHull(Players->GetMutablePlayerInfo(),T.Id,Committed,Persist,Why)
         : NpcTradeAI::Resolve(Players->GetEconomy(),T.Id,Committed,Persist,Why);
@@ -414,7 +419,11 @@ void UEconomyServiceSubsystem::RecoverIndustry()
                 }
             }
             FText Reason;
-            if(!NpcTradeAI::ResolveIndustry(State,Job.Id,Status==TEXT("Completed"),[Current](){return Current->SaveActivePlayerProgress();},Reason))
+            const bool bCompleted = Status == TEXT("Completed");
+            if(!NpcTradeAI::ResolveIndustry(State,Job.Id,bCompleted,[Current,bCompleted](){
+                return bCompleted ? Current->SaveActivePlayerProgressWithGuildExperience(EGuildCareer::Industrialist, 1000)
+                    : Current->SaveActivePlayerProgress();
+            },Reason))
                 Self->Cached.Error=Reason.ToString();
         }
         else

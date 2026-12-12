@@ -1,4 +1,5 @@
 #include "GuildCatalogSubsystem.h"
+#include "GuildCareerProgression.h"
 #include "OwnedHullLocation.h"
 #include "PlayerCharacter.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -17,7 +18,7 @@
 
 namespace
 {
-FName PilotIdentity(FGuid Id){return FName(*(TEXT("GuildPilot/")+Id.ToString(EGuidFormats::Digits)));}
+using GuildCareerProgression::PilotIdentity;
 FGuildPilotContext ProfileContext(const FS_PlayerGameInfo& Profile,bool Trusted)
 {
     FGuildPilotContext Result;Result.Pilot=Profile.Guilds.LocalPilot.IsValid()?PilotIdentity(Profile.Guilds.LocalPilot):FName(TEXT("UnenrolledPilot"));

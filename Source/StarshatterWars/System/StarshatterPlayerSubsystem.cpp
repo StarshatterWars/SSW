@@ -1,4 +1,5 @@
 #include "StarshatterPlayerSubsystem.h"
+#include "GuildCareerProgression.h"
 #include "StarterCraftOwnership.h"
 #include "LocalGameStateSubsystem.h"
 #include "PlayerCharacter.h"
@@ -252,6 +253,17 @@ bool UStarshatterPlayerSubsystem::SavePlayer(bool bForce)
     }
 
     return bOk;
+}
+
+bool UStarshatterPlayerSubsystem::SaveActivePlayerProgressWithGuildExperience(EGuildCareer Career, int32 Experience)
+{
+    const auto Before = GetPlayerInfo().Guilds.CareerExperience;
+    const bool bAwarded = HasLoaded() && GuildCareerProgression::Award(GetMutablePlayerInfo(), Career, Experience);
+    if (SaveActivePlayerProgress())
+        return true;
+    if (bAwarded)
+        GetMutablePlayerInfo().Guilds.CareerExperience = Before;
+    return false;
 }
 
 bool UStarshatterPlayerSubsystem::SaveActivePlayerProgress()

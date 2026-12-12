@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #include "GuildAI.h"
+#include "GuildCareerProgression.h"
 #include "JsonObjectConverter.h"
 #include "PlayerSaveGame.h"
 #include "Kismet/GameplayStatics.h"
@@ -56,6 +57,52 @@ bool FGuildCareerEntitlementTest::RunTest(const FString&)
     FGuildState Loaded=Saved->PlayerInfo.Guilds;
     TestEqual(TEXT("Stable local guild identity survives reload"),Loaded.LocalPilot,State.LocalPilot);
     TestFalse(TEXT("Once-only starter claim survives reload"),GuildAI::ClaimStarterShip(Loaded,Definition,Pilot,Ship,Reason));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuildCareerProgressionTest, "Starshatter.Guilds.CareerAttributesRoundTrip", EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FGuildCareerProgressionTest::RunTest(const FString&)
+{
+    using namespace GuildCareerProgression;
+    auto* Save = NewObject<UPlayerSaveGame>();
+    auto& Info = Save->PlayerInfo;
+    Info.Empire = static_cast<int32>(EEMPIRE_NAME::Terellian);
+    Info.Guilds.LocalPilot = FGuid::NewGuid();
+    const FString Identity = PilotIdentity(Info.Guilds.LocalPilot).ToString();
+    const auto Pilot = GuildPilot(*Identity);
+    const auto Flight = CareerGuild();
+    FText Reason;
+    TestFalse(TEXT("A non-member receives no career XP"), Award(Info, EGuildCareer::Pilot, 1000));
+    const FGuid FlightMembership = GuildAI::EnrollCareer(Info.Guilds, Flight, Pilot, 100, Reason);
+    if (!TestTrue(TEXT("Career enrolled"), FlightMembership.IsValid())) return false;
+    for (int32 Rank = 1; Rank <= MaxLevel; ++Rank)
+    {
+        TestEqual(TEXT("Immediately below each threshold"), Level(RequiredExperience(Rank) - 1), Rank - 1);
+        TestEqual(TEXT("At each threshold"), Level(RequiredExperience(Rank)), Rank);
+    }
+    AwardMission(Info, EMissionType::TRAINING);
+    TestEqual(TEXT("Flight mission advances Dexterity"), Attributes(Info).Dexterity, 1);
+    TestEqual(TEXT("Other attributes are unaffected"), Attributes(Info).Charisma, 0);
+    TestTrue(TEXT("Large awards saturate safely"), Award(Info, EGuildCareer::Pilot, MAX_int32));
+    TestFalse(TEXT("Max level stops further awards"), Award(Info, EGuildCareer::Pilot, 1));
+
+    auto Survey = Flight;
+    Survey.Name = TEXT("AllianceSurvey");
+    Survey.Career = EGuildCareer::Explorer;
+    TestTrue(TEXT("Explorer enrolled"), GuildAI::EnrollCareer(Info.Guilds, Survey, Pilot, 101, Reason).IsValid());
+    AwardMission(Info, EMissionType::RECON);
+    TestEqual(TEXT("Recon advances Intelligence"), Attributes(Info).Intelligence, 1);
+
+    TArray<uint8> Bytes;
+    if (!TestTrue(TEXT("Attribute XP is serialized with the player"), UGameplayStatics::SaveGameToMemory(Save, Bytes))) return false;
+    auto* Reloaded = Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromMemory(Bytes));
+    if (!TestNotNull(TEXT("Profile reloads"), Reloaded)) return false;
+    auto& ReloadedInfo = Reloaded->PlayerInfo;
+    TestEqual(TEXT("Level ten survives reload"), Attributes(ReloadedInfo).Dexterity, MaxLevel);
+    TestTrue(TEXT("Membership can be relinquished"), GuildAI::Leave(ReloadedInfo.Guilds, Pilot, FlightMembership, Reason));
+    TestEqual(TEXT("Only active guilds grant attributes"), Attributes(ReloadedInfo).Dexterity, 0);
+    TestTrue(TEXT("Career can be rejoined"), GuildAI::EnrollCareer(ReloadedInfo.Guilds, Flight, Pilot, 102, Reason).IsValid());
+    TestEqual(TEXT("Rejoining restores earned progress"), Attributes(ReloadedInfo).Dexterity, MaxLevel);
     return true;
 }
 

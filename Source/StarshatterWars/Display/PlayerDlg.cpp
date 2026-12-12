@@ -26,6 +26,7 @@
 #include "FractalVerseStatusWidget.h"
 #include "EconomyServiceStatusWidget.h"
 #include "GuildCatalogSubsystem.h"
+#include "GuildCareerProgression.h"
 #include "TransactionAI.h"
 #include "AgentAI.h"
 #include "AgentCatalogSubsystem.h"
@@ -1092,9 +1093,38 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
     {
         const auto* Guilds=WeakInstance.IsValid()?WeakInstance->GetSubsystem<UGuildCatalogSubsystem>():nullptr;
         TArray<FString> Names;
-        if(Guilds){const auto Pilot=Guilds->GetContext();for(const auto& Pair:Guilds->GetState().Organizations)
-            if(!Pair.Value.bDisbanded && Pair.Value.Members.Contains(Pilot.Pilot))Names.Add(Pair.Value.DisplayName);}
+        if (Guilds)
+        {
+            const auto Context = Guilds->GetContext();
+            const auto& State = Guilds->GetState();
+            for (const auto& Pair : State.Organizations)
+            {
+                const auto& Guild = Pair.Value;
+                if (Guild.bDisbanded || !Guild.Members.Contains(Context.Pilot))
+                    continue;
+                if (Guild.Kind == EGuildKind::Career)
+                {
+                    if (Guild.Empire != Context.Empire)
+                        continue;
+                    const int32 XP = State.CareerExperience.FindRef(Guild.Definition);
+                    const int32 Level = GuildCareerProgression::Level(XP);
+                    Names.Add(FText::Format(Level == GuildCareerProgression::MaxLevel
+                        ? INVTEXT("{0} (Level {1}, max)") : INVTEXT("{0} (Level {1}, {2}/{3} XP)"),
+                        FText::FromString(Guild.DisplayName), FText::AsNumber(Level),
+                        FText::AsNumber(FMath::Max(0, XP)), FText::AsNumber(GuildCareerProgression::RequiredExperience(Level + 1))).ToString());
+                }
+                else
+                    Names.Add(Guild.DisplayName);
+            }
+        }
         Names.Sort();return Names.IsEmpty()?INVTEXT("No guild membership"):FText::FromString(FString::Join(Names,TEXT(" / ")));
+    }));
+    AddStat(INVTEXT("Guild attribute bonuses"), TAttribute<FText>::CreateLambda([WeakInstance]()
+    {
+        const auto* Players = WeakInstance.IsValid() ? WeakInstance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+        const auto Bonus = Players ? GuildCareerProgression::Attributes(Players->GetPlayerInfo()) : FGuildCharacterAttributes{};
+        return FText::Format(INVTEXT("Dexterity +{0}  /  Intelligence +{1}  /  Charisma +{2}"),
+            FText::AsNumber(Bonus.Dexterity), FText::AsNumber(Bonus.Intelligence), FText::AsNumber(Bonus.Charisma));
     }));
     AddStat(INVTEXT("Wallet"),TAttribute<FText>::CreateLambda([WeakInstance]()
     {

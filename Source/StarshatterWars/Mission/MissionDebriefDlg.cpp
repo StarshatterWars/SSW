@@ -12,6 +12,7 @@
 */
 
 #include "MissionDebriefDlg.h"
+#include "GuildCareerProgression.h"
 #include "TrainingCompletion.h"
 #include "TrainingReplay.h"
 #include "MissionRewardRules.h"
@@ -808,6 +809,7 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
                 }
                 if(bFirstCompletion && !SimPtr->IsNetworked())
                 {
+                    GuildCareerProgression::AwardMission(Info, static_cast<EMissionType>(MissionPtr->GetMissionType()));
                     const auto Quote=FMissionRewardCatalog::Get().Quote(CampaignId,MissionPtr->GetIdentity(),E.bDocked,E.CompletedSecondaryObjectives,
                         double(Game::GetGameTime()-SimPtr->StartTime())/1000.0);
                     if(!FMissionRewardCatalog::Get().Award(Players->GetEconomy(),CampaignId,MissionPtr->GetIdentity(),Quote,true,true,false)){Failed();return;}
