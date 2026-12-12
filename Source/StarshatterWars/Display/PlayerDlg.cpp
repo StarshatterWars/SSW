@@ -476,6 +476,10 @@ void UPlayerDlg::BuildStatsRows()
     AddStatRow(FText::FromString(TEXT("POINTS")), txt_points);
     GuildAttributeBonuses = MakeValueText();
     AddStatRow(INVTEXT("GUILD BONUSES"), GuildAttributeBonuses);
+    AwarenessValue = MakeValueText();
+    AwarenessValue->SetText(FText::AsNumber(0));
+    if (auto* AwarenessRow = AddStatRow(INVTEXT("AWARENESS"), AwarenessValue))
+        AwarenessRow->SetToolTipText(INVTEXT("Measures overall experience. Gain one point for each career level earned."));
 
     img_rank = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("RankImage"));
     if (img_rank)
@@ -681,6 +685,13 @@ void UPlayerDlg::RefreshUIFromSubsystem()
         const auto Bonus = GuildCareerProgression::Attributes(Info);
         GuildAttributeBonuses->SetText(FText::Format(INVTEXT("DEX +{0}  INT +{1}  CHA +{2}"),
             FText::AsNumber(Bonus.Dexterity), FText::AsNumber(Bonus.Intelligence), FText::AsNumber(Bonus.Charisma)));
+    }
+    if (AwarenessValue)
+    {
+        int32 Awareness = 0;
+        for (const auto& Career : Info.Guilds.CareerExperience)
+            Awareness += GuildCareerProgression::Level(Career.Value);
+        AwarenessValue->SetText(FText::AsNumber(Awareness));
     }
 
     const UEnum* EmpireEnum = StaticEnum<EEMPIRE_NAME>();

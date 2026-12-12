@@ -61,6 +61,8 @@ bool FModernReferenceScreensTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Modern root retained by widget tree"),Player->WidgetTree->RootWidget==Player->ModernShell);
     TestNotNull(TEXT("Profile name editor retained"),Player->edt_name.Get());
     TestNotNull(TEXT("Callsign editor retained"),Player->edt_callsign.Get());
+    TestTrue(TEXT("New pilots have a visible Awareness score of zero"), Player->AwarenessValue &&
+        Player->AwarenessValue->GetText().EqualTo(FText::AsNumber(0)));
     TestEqual(TEXT("All ten chat macro editors retained"),Player->MacroEdits.Num(),10);
     TestEqual(TEXT("Sixteen medal slots retained"),Player->MedalImages.Num(),16);
     auto* PlayerRoot=Player->ModernShell.Get();Player->BuildModernShell();

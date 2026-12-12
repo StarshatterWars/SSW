@@ -178,6 +178,9 @@ protected:
     UPROPERTY(Transient)
     TObjectPtr<UTextBlock> GuildAttributeBonuses;
 
+    UPROPERTY(Transient)
+    TObjectPtr<UTextBlock> AwarenessValue;
+
     UPROPERTY()
     TArray<TObjectPtr<UEditableTextBox>> MacroEdits; // 10
 
