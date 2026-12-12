@@ -17,7 +17,9 @@
 */
 
 #include "MusicTrack.h"
-#include "DataLoader.h"
+#include "AudioRouting.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
 
 #include "AudioConfig.h"
 #include "Game.h"
@@ -44,7 +46,6 @@ static const double SILENCE = -5000;
 
 MusicTrack::MusicTrack(const Text& txt, MusicMode m, int n)
     : name(txt)
-    , sound(nullptr)
     , state(NONE)
     , mode(m)
     , index(n)
@@ -62,43 +63,32 @@ MusicTrack::MusicTrack(const Text& txt, MusicMode m, int n)
         return;
 
     name.setSensitive(false);
-
-    if (name.contains(".ogg") || name.indexOf("/Game/")==0) {
-        if(name.indexOf("/Game/")==0) sound=USound::CreateOggStream(name);
-        else if(auto* Loader=DataLoader::GetLoader())
-        {
-            const Text Previous=Loader->GetDataPath();Loader->SetDataPath("");
-            Loader->LoadSound(name,sound,USound::STREAMED|USound::OGGVORBIS,true);Loader->SetDataPath(Previous);
-        }
-
-        if (!sound) {
-            UE_LOG(LogStarshatterAudio, Warning, TEXT("MusicTrack: Failed to create OGG stream for track."));
-            return;
-        }
-
-        if (name.contains("-loop")) {
-            sound->SetFlags(USound::STREAMED |
-                USound::OGGVORBIS |
-                USound::LOOP |
-                USound::LOCKED);
-        }
-        else {
-            sound->SetFlags(USound::STREAMED |
-                USound::OGGVORBIS |
-                USound::LOCKED);
-        }
-
-        sound->SetVolume((long)SILENCE);
-    }
+    Asset.Reset(SSWAudioRouting::LoadAsset(UTF8_TO_TCHAR(name.data())));
+    SetVolume(static_cast<long>(SILENCE));
 }
 
 MusicTrack::~MusicTrack()
 {
-    if (sound) {
-        sound->Stop();
-        sound->Release();
-        sound = nullptr;
+    if (auto* Component = Playback.Get()) Component->Stop();
+}
+
+void MusicTrack::StartPlayback()
+{
+    if (bStarted || !Asset.IsValid()) return;
+    Playback = SSWAudioRouting::Play2D(USound::GetWorldFromContext(), Asset.Get(),
+        EStarshatterAudioChannel::Music, SSWAudioRouting::VolumeMultiplier(CurrentVolume));
+    if (Playback.IsValid())
+    {
+        bStarted = true;
+        PlaybackStartedAt = FPlatformTime::Seconds();
     }
+}
+
+int MusicTrack::CompletedLoops() const
+{
+    const double Duration = GetTotalTime();
+    if (!Asset.IsValid() || !Asset->IsLooping() || !bStarted || Duration <= 0.0) return 0;
+    return FMath::FloorToInt32((FPlatformTime::Seconds() - PlaybackStartedAt) / Duration);
 }
 
 // +--------------------------------------------------------------------+
@@ -124,8 +114,7 @@ void MusicTrack::ExecFrame()
         }
     }
 
-    // --- Existing logic unchanged ---
-    if (sound && !music_pause)
+    if (Asset.IsValid() && !music_pause)
     {
         double fvol = 1.0;
         long volume = 0;
@@ -133,14 +122,12 @@ void MusicTrack::ExecFrame()
         switch (state)
         {
         case PLAY:
-            if (sound->IsReady())
-                sound->Play();
+            StartPlayback();
             SetVolume(volume);
             break;
 
         case FADE_IN:
-            if (sound->IsReady())
-                sound->Play();
+            StartPlayback();
 
             if (fade > 0)
             {
@@ -154,8 +141,7 @@ void MusicTrack::ExecFrame()
             break;
 
         case FADE_OUT:
-            if (sound->IsReady())
-                sound->Play();
+            StartPlayback();
 
             if (fade > 0)
             {
@@ -169,12 +155,8 @@ void MusicTrack::ExecFrame()
             break;
 
         case STOP:
-            if (sound->IsPlaying())
-            {
-                sound->Stop();
-                sound->Release();
-                sound = nullptr;
-            }
+            if (auto* Component = Playback.Get()) Component->Stop();
+            Playback.Reset();
             break;
 
         default:
@@ -225,94 +207,56 @@ MusicTrack::FadeOut()
 
 // +--------------------------------------------------------------------+
 
-int
-MusicTrack::IsReady() const
+int MusicTrack::IsReady() const
 {
-    if (sound)
-        return sound->IsReady();
-
-    return false;
+    return Asset.IsValid() && !bStarted;
 }
 
-int
-MusicTrack::IsPlaying() const
+int MusicTrack::IsPlaying() const
 {
-    if (sound)
-        return sound->IsPlaying();
-
-    return false;
+    const auto* Component = Playback.Get();
+    return Component && Component->IsPlaying();
 }
 
-int
-MusicTrack::IsDone() const
+int MusicTrack::IsDone() const
 {
-    if (sound)
-        return sound->IsDone() || sound->LoopCount() >= 5;
-
-    return true;
+    return !Asset.IsValid() || (bStarted && !IsPlaying()) || CompletedLoops() >= 5;
 }
 
-int
-MusicTrack::IsLooped() const
+int MusicTrack::IsLooped() const
 {
-    if (sound)
-        return sound->IsDone() || sound->LoopCount() >= 4;
-
-    return true;
+    return IsDone() || CompletedLoops() >= 4;
 }
 
-// +--------------------------------------------------------------------+
-
-long
-MusicTrack::GetVolume() const
+long MusicTrack::GetVolume() const
 {
-    if (sound)
-        return sound->GetVolume();
-
-    return 0;
+    return CurrentVolume;
 }
 
-void
-MusicTrack::SetVolume(long v)
+void MusicTrack::SetVolume(long Volume)
 {
-    if (sound) {
-        long max_vol = 0;
-
-        if (mode >= MusicMode::FLIGHT)
-            max_vol = AudioConfig::GameMusic();
-        else
-            max_vol = AudioConfig::MenuMusic();
-
-        if (v > max_vol)
-            v = max_vol;
-
-        sound->SetVolume(v);
-    }
+    const long MaxVolume = mode >= MusicMode::FLIGHT ? AudioConfig::GameMusic() : AudioConfig::MenuMusic();
+    CurrentVolume = FMath::Min(Volume, MaxVolume);
+    if (auto* Component = Playback.Get())
+        Component->SetVolumeMultiplier(SSWAudioRouting::VolumeMultiplier(CurrentVolume));
 }
 
-double
-MusicTrack::GetTotalTime() const
+double MusicTrack::GetTotalTime() const
 {
-    if (sound)
-        return sound->GetTotalTime();
-
-    return 0;
+    if (const auto* Wave = Cast<USoundWave>(Asset.Get())) return Wave->Duration;
+    const double Duration = Asset.IsValid() ? Asset->GetDuration() : 0.0;
+    return Duration > 0.0 && Duration < INDEFINITELY_LOOPING_DURATION ? Duration : 0.0;
 }
 
-double
-MusicTrack::GetTimeRemaining() const
+double MusicTrack::GetTimeRemaining() const
 {
-    if (sound)
-        return sound->GetTimeRemaining();
-
-    return 0;
+    return FMath::Max(0.0, GetTotalTime() - GetTimeElapsed());
 }
 
-double
-MusicTrack::GetTimeElapsed() const
+double MusicTrack::GetTimeElapsed() const
 {
-    if (sound)
-        return sound->GetTimeElapsed();
-
-    return 0;
+    if (!IsPlaying()) return 0.0;
+    const double Elapsed = FPlatformTime::Seconds() - PlaybackStartedAt;
+    const double Duration = GetTotalTime();
+    return Duration > 0.0 && Asset->IsLooping() ? FMath::Fmod(Elapsed, Duration) : Elapsed;
 }

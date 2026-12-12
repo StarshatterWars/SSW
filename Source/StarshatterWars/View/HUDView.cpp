@@ -76,6 +76,8 @@
 #include "MouseController.h"
 #include "Polygon.h"
 #include "Sound.h"
+#include "AudioRouting.h"
+#include "Components/AudioComponent.h"
 #include "Bitmap.h"
 #include "Game.h"
 #include "SimModel.h"
@@ -209,7 +211,14 @@ static Sprite* warn_right_sprite = 0;
 static Sprite* icon_ship_sprite = 0;
 static Sprite* icon_target_sprite = 0;
 
-static USound* missile_lock_sound = nullptr;
+static TStrongObjectPtr<USoundBase> MissileLockSound;
+static TWeakObjectPtr<UAudioComponent> MissileLockPlayback;
+
+static void StopMissileLockSound()
+{
+    if (auto* Component = MissileLockPlayback.Get()) Component->Stop();
+    MissileLockPlayback.Reset();
+}
 
 const int NUM_HUD_COLORS = 4;
 
@@ -722,8 +731,7 @@ HUDView::HUDView(Screen* InScreen)
 	el_ring->Load("PitchRing.mag", compass_scale);
 	el_pointer->Load("CompassPointer.mag", compass_scale);
 
-	loader->SetDataPath("Sounds/");
-	loader->LoadSound("MissileLock.wav", missile_lock_sound, USound::LOOP | USound::LOCKED);
+    MissileLockSound.Reset(SSWAudioRouting::LoadAsset(TEXT("MissileLockLoop")));
 
 	loader->SetDataPath(0);
 
@@ -735,11 +743,8 @@ HUDView::~HUDView()
 {
 	HideCompass();
 
-	if (missile_lock_sound) {
-		missile_lock_sound->Stop();
-		missile_lock_sound->Release();
-		missile_lock_sound = nullptr;
-	}
+    StopMissileLockSound();
+    MissileLockSound.Reset();
 
 	for (int i = 0; i < 3; i++) {
 		delete mfd[i];
@@ -2709,21 +2714,17 @@ HUDView::Refresh()
 		// draw HUD bars:
 		DrawBars();
 
-		if (missile_lock_sound) {
-			if (threat > 1) {
-				long max_vol = AudioConfig::WrnVolume();
-				long volume = -1500;
-
-				if (volume > max_vol)
-					volume = max_vol;
-
-				missile_lock_sound->SetVolume(volume);
-				missile_lock_sound->Play();
-			}
-			else {
-				missile_lock_sound->Stop();
-			}
-		}
+        if (threat > 1)
+        {
+            const float Volume = SSWAudioRouting::VolumeMultiplier(FMath::Min(-1500, AudioConfig::WrnVolume()));
+            if (auto* Component = MissileLockPlayback.Get())
+                Component->SetVolumeMultiplier(Volume);
+            else
+                MissileLockPlayback = SSWAudioRouting::Play2D(USound::GetWorldFromContext(), MissileLockSound.Get(),
+                    EStarshatterAudioChannel::Effects, Volume);
+        }
+        else if (MissileLockPlayback.IsValid())
+            StopMissileLockSound();
 
 		DrawNav();
 		DrawILS();
@@ -3163,8 +3164,7 @@ HUDView::HideAll()
 	for (int i = 0; i < 31; i++)
 		pitch_ladder[i]->Hide();
 
-	if (missile_lock_sound)
-		missile_lock_sound->Stop();
+    StopMissileLockSound();
 
 	HideCompass();
 	DrawILS();

@@ -202,55 +202,6 @@ USound* USound::CreateFromAsset(USoundBase* Asset, const char* Name, DWORD Flags
     return S;
 }
 
-USound* USound::CreateStream(const char* InFilename)
-{
-    if (!InFilename || !InFilename[0])
-        return nullptr;
-
-    USound* S = NewObject<USound>(GetTransientPackage());
-    S->SetFilename(InFilename);
-
-    // Keep legacy behavior: detect ".ogg" and route to CreateOggStream
-    const int32 Len = FCStringAnsi::Strlen(InFilename);
-    if (Len >= 4)
-    {
-        const char c1 = InFilename[Len - 3];
-        const char c2 = InFilename[Len - 2];
-        const char c3 = InFilename[Len - 1];
-
-        const bool bIsOgg =
-            (c1 == 'o' || c1 == 'O') &&
-            (c2 == 'g' || c2 == 'G') &&
-            (c3 == 'g' || c3 == 'G');
-
-        if (bIsOgg)
-            return CreateOggStream(InFilename);
-    }
-
-    S->status = INITIALIZING;
-    S->EnsureAssetLoaded();
-    if (!S->IsReady()) return nullptr;
-    S->AddToRoot(); S->bOwnsLegacyRoot=true;
-    return S;
-}
-
-USound* USound::CreateOggStream(const char* InFilename)
-{
-    // UE-native: treat Ogg the same way (as an imported asset reference)
-    if (!InFilename || !InFilename[0])
-        return nullptr;
-
-    USound* S = NewObject<USound>(GetTransientPackage());
-    S->SetFilename(InFilename);
-    S->flags |= OGGVORBIS;
-
-    S->status = INITIALIZING;
-    S->EnsureAssetLoaded();
-    if (!S->IsReady()) return nullptr;
-    S->AddToRoot(); S->bOwnsLegacyRoot=true;
-    return S;
-}
-
 void USound::Update()
 {
     if (AudioComp)

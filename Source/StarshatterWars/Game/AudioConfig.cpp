@@ -16,7 +16,6 @@
 
 #include "AudioConfig.h"
 
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "UIButton.h"
 #include "Game.h"
@@ -197,10 +196,6 @@ void AudioConfig::SetVoxVolume(int v)
 
 void AudioConfig::Load()
 {
-    DataLoader* loader = DataLoader::GetLoader();
-    Text old_path = loader->GetDataPath();
-    loader->SetDataPath(0);
-
     BYTE* block = nullptr;
     int   blocklen = 0;
     const char* ConfigFilename = "audio.cfg";
@@ -221,7 +216,6 @@ void AudioConfig::Load()
     }
 
     if (blocklen == 0) {
-        loader->SetDataPath(old_path);
         return;
     }
 
@@ -232,7 +226,6 @@ void AudioConfig::Load()
         UE_LOG(LogTempAudioConfig, Error,
             TEXT("AudioConfig: could not parse '%hs'."), ConfigFilename);
         delete[] block;
-        loader->SetDataPath(old_path);
         return;
     }
 
@@ -241,7 +234,6 @@ void AudioConfig::Load()
         UE_LOG(LogTempAudioConfig, Warning,
             TEXT("AudioConfig: invalid '%hs' file."), ConfigFilename);
         delete[] block;
-        loader->SetDataPath(old_path);
         return;
     }
 
@@ -269,7 +261,6 @@ void AudioConfig::Load()
     } while (term);
 
     delete[] block;
-    loader->SetDataPath(old_path);
 }
 
 // ---------------------------------------------------------------------

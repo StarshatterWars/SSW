@@ -569,10 +569,12 @@ void SimShot::Activate(SimScene& Scene)
     if (!first_frame || !design) return;
 
     const long Volume = FMath::Min(-1000, AudioConfig::EfxVolume());
+    const auto* Presentation = owner ? owner->GetNativePresentation() : nullptr;
+    const float UnitsPerMetre = Presentation ? static_cast<float>(Presentation->GetPresentationUnitsPerMeter()) : 1.f;
     if (auto* Audio = SSWAudioRouting::PlaySpatial(USound::GetWorldFromContext(),
         design->ResolveSoundResource(), GetSoundWorldLocation(beam ? origin : GetLocation()),
         EStarshatterAudioChannel::Effects, SSWAudioRouting::VolumeMultiplier(Volume),
-        design->sound_min_distance, design->sound_max_distance))
+        design->sound_min_distance * UnitsPerMetre, design->sound_max_distance * UnitsPerMetre))
     {
         if (beam) BeamAudio = Audio;
     }

@@ -61,9 +61,10 @@ static TStrongObjectPtr<USoundBase> CatapultSound;
 static void PlayCatapultSound(const Ship& Pilot, long Volume)
 {
     const auto* Actor = Pilot.GetNativePresentation();
+    const float UnitsPerMetre = Actor ? static_cast<float>(Actor->GetPresentationUnitsPerMeter()) : 1.f;
     SSWAudioRouting::PlaySpatial(USound::GetWorldFromContext(), CatapultSound.Get(),
         Actor ? Actor->GetActorLocation() : Pilot.GetLocation(), EStarshatterAudioChannel::Effects,
-        SSWAudioRouting::VolumeMultiplier(Volume), 200.f, 500.f);
+        SSWAudioRouting::VolumeMultiplier(Volume), 200.f * UnitsPerMetre, 500.f * UnitsPerMetre);
 }
 
 
@@ -1398,9 +1399,10 @@ FlightDeck::Dock(Ship* s)
         if (s == Sim::GetSim()->GetPlayerShip())
         {
             const auto* Actor = s->GetNativePresentation();
+            const float UnitsPerMetre = Actor ? static_cast<float>(Actor->GetPresentationUnitsPerMeter()) : 1.f;
             SSWAudioRouting::PlaySpatial(USound::GetWorldFromContext(), TireSound.Get(),
                 Actor ? Actor->GetActorLocation() : s->GetLocation(), EStarshatterAudioChannel::Effects,
-                1.f, 200.f, 2500.f);
+                1.f, 200.f * UnitsPerMetre, 2500.f * UnitsPerMetre);
         }
 	}
 

@@ -22,10 +22,12 @@
 #include "List.h"
 #include "Text.h"
 #include "GameStructs.h"
+#include "UObject/StrongObjectPtr.h"
 
 // +-------------------------------------------------------------------+
 
-class USound;
+class USoundBase;
+class UAudioComponent;
 
 // +-------------------------------------------------------------------+
 
@@ -47,7 +49,6 @@ public:
 
     // accessors / mutators
     const Text& Name()      const { return name; }
-    USound* GetSound()  const { return sound; }
     int               GetState()  const { return state; }
     MusicMode         GetMode()   const { return mode; }
     int               GetIndex()  const { return index; }
@@ -69,7 +70,13 @@ public:
 
 protected:
     Text              name;
-    USound* sound;
+    TStrongObjectPtr<USoundBase> Asset;
+    TWeakObjectPtr<UAudioComponent> Playback;
+    double PlaybackStartedAt = 0.0;
+    long CurrentVolume = 0;
+    bool bStarted = false;
+    void StartPlayback();
+    int CompletedLoops() const;
     int               state;
     MusicMode         mode;
     int               index;

@@ -4,6 +4,8 @@
 #include "HAL/IConsoleManager.h"
 #include "MissionBriefingDlg.h"
 #include "MenuScreen.h"
+#include "HUDSounds.h"
+#include "TimerManager.h"
 #include "AgentCatalogSubsystem.h"
 #include "SSWGameInstance.h"
 #include "SSWRuntimeSubsystem.h"
@@ -31,6 +33,22 @@ void StartLocalT1(const TArray<FString>&, UWorld* World)
     UWidgetBlueprintLibrary::GetAllWidgetsOfClass(World, Widgets, UMenuScreen::StaticClass(), false);
     auto* Menu = Widgets.IsEmpty() ? nullptr : Cast<UMenuScreen>(Widgets[0]);
     if (!Menu || !Catalog || !Runtime)
+FAutoConsoleCommandWithWorldAndArgs TestNativeAudioPlayback(
+    TEXT("SSW.Test.NativeAudioPlayback"), TEXT("Exercise the Unreal HUD sound cues in standalone editor play."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* World)
+    {
+        if (!World || World->WorldType != EWorldType::PIE || World->GetNetMode() != NM_Standalone) return;
+        HUDSounds::PlaySound(HUDSounds::SND_TAC_ACCEPT);
+        HUDSounds::PlaySound(HUDSounds::SND_RED_ALERT);
+        UE_LOG(LogTemp, Display, TEXT("NativeAudioQA: requested tactical accept and red-alert loop"));
+        FTimerHandle StopTimer;
+        World->GetTimerManager().SetTimer(StopTimer, []
+        {
+            HUDSounds::StopSound(HUDSounds::SND_RED_ALERT);
+            UE_LOG(LogTemp, Display, TEXT("NativeAudioQA: stopped red-alert loop"));
+        }, 2.f, false);
+    }));
+
     {
         UE_LOG(LogTemp, Error, TEXT("T1_LOCAL missing menu, catalog, or runtime"));
         return;

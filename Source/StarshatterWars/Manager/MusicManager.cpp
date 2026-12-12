@@ -24,7 +24,6 @@
 #include "MusicTrack.h"
 
 #include "Random.h"
-#include "DataLoader.h"
 #include "FormatUtil.h"
 #include "Sound.h"
 
@@ -51,7 +50,7 @@ MusicManager::MusicManager()
     music_manager = this;
 
     // MusicManager is ticked by USSWRuntimeSubsystem on the game thread.
-    // Do not start a worker: track creation uses NewObject<USound>().
+    // Sound asset discovery and audio component creation run on the game thread.
     ScanTracks();
 }
 
@@ -166,39 +165,21 @@ void MusicManager::ExecFrame()
 
 void MusicManager::ScanTracks()
 {
-    DataLoader* loader = DataLoader::GetLoader();
-
-    const Text PreviousPath=loader->GetDataPath();
-    ON_SCOPE_EXIT {loader->SetDataPath(PreviousPath);};
-    bool old_file_system = loader->IsFileSystemEnabled();
-    loader->UseFileSystem(true);
-    loader->SetDataPath("Music/");
-
-    List<Text> files;
-    loader->ListFiles("*.ogg", files, true);
     auto& Registry=FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
     FARFilter Filter;Filter.PackagePaths.Add(TEXT("/Game/Audio/Music"));Filter.ClassPaths.Add(USoundBase::StaticClass()->GetClassPathName());Filter.bRecursivePaths=true;Filter.bRecursiveClasses=true;
     TArray<FAssetData> Assets;Registry.GetAssets(Filter,Assets);Assets.Sort([](const FAssetData& A,const FAssetData& B){return A.PackageName.LexicalLess(B.PackageName);});
-    for(const auto& Asset:Assets)files.append(new Text(TCHAR_TO_UTF8(*Asset.GetSoftObjectPath().ToString())));
+    no_music = Assets.IsEmpty();
 
-    if (files.size() == 0) {
-        loader->UseFileSystem(old_file_system);
-        no_music = true;
-        return;
-    }
-
-    no_music = false;
-
-    ListIter<Text> iter = files;
-    while (++iter) {
-        Text* name = iter.value();
-        const bool Native=name->indexOf("/Game/")==0;
-        Text* file = new Text(Native?name->data():"Music/");
-        if(!Native) file->append(*name);
-        FString Category=FPaths::GetBaseFilename(UTF8_TO_TCHAR(name->data()));Category.RemoveFromStart(TEXT("SSW_"));
-        if(Category.StartsWith(TEXT("Battle")))Category=TEXT("Combat")+Category;
-        if(Category.StartsWith(TEXT("Main")))Category=TEXT("Menu")+Category;
-        *name=TCHAR_TO_UTF8(*Category);name->setSensitive(false);
+    for (const FAssetData& Asset : Assets)
+    {
+        auto* file = new Text(TCHAR_TO_UTF8(*Asset.GetSoftObjectPath().ToString()));
+        FString Category = Asset.AssetName.ToString();
+        Category.RemoveFromStart(TEXT("SSW_"));
+        if (Category.StartsWith(TEXT("Battle"))) Category = TEXT("Combat") + Category;
+        if (Category.StartsWith(TEXT("Main"))) Category = TEXT("Menu") + Category;
+        Text Name(TCHAR_TO_UTF8(*Category));
+        Name.setSensitive(false);
+        Text* name = &Name;
 
         if (name->indexOf("Menu") == 0) {
             menu_tracks.append(file);
@@ -240,10 +221,8 @@ void MusicManager::ScanTracks()
             menu_tracks.append(file);
         }
 
-        delete iter.removeItem();
     }
 
-    loader->UseFileSystem(old_file_system);
 
     menu_tracks.sort();
     intro_tracks.sort();

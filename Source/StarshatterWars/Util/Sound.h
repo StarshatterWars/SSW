@@ -44,8 +44,6 @@ public:
 
     // Legacy factories (now load USoundBase assets):
     static USound* CreateFromAsset(USoundBase* Asset, const char* Name, DWORD Flags);
-    static USound* CreateStream(const char* InFilename);
-    static USound* CreateOggStream(const char* InFilename); // same behavior as CreateStream in UE
 
     // Legacy listener hook (UE manages listener; we store velocity for future doppler use):
     static void SetListener(const Camera& /*cam*/, const FVector& InVel);

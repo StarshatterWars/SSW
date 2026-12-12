@@ -1,7 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
-#include "DataLoader.h"
 #include "AudioRouting.h"
 #include "Sound.h"
 #include "Sound/SoundWave.h"
@@ -30,8 +29,17 @@ bool FLegacySoundLoadingTest::RunTest(const FString& Parameters)
         TestNotNull(FString::Printf(TEXT("HUD cue %s loads as an Unreal asset"), Name), SSWAudioRouting::LoadAsset(Name));
     for (const TCHAR* Name : {TEXT("Train-03-03"), TEXT("Train-04-01"), TEXT("Train-05-01"), TEXT("Train-06-01"), TEXT("Train-07-18")})
         TestNotNull(FString::Printf(TEXT("Recovered training cue %s loads through the shared resolver"), Name), SSWAudioRouting::LoadAsset(Name));
-    DataLoader Loader;Loader.SetDataPath("Sounds/");USound* Sound=nullptr;
-    TestTrue(TEXT("Legacy WAV name resolves actual imported UE sound"),Loader.LoadSound("Tires.wav",Sound,USound::LOCALIZED|USound::LOC_3D)!=0);
+    for (const TCHAR* Name : {TEXT("SSW_Menu-Loop"), TEXT("SSW_Flight-loop"), TEXT("SSW_Battle-loop-1"),
+        TEXT("SSW_Battle-loop-2"), TEXT("SSW_Battle-loop-3"), TEXT("SSW_Main-Theme")})
+    {
+        const FString Package = FString::Printf(TEXT("/Game/Audio/Music/%s"), Name);
+        const auto* Wave = Cast<USoundWave>(SSWAudioRouting::LoadAsset(Package));
+        TestTrue(FString::Printf(TEXT("%s primes Unreal's audio stream cache"), Name),
+            Wave && Wave->GetLoadingBehavior(false) == ESoundWaveLoadingBehavior::PrimeOnLoad);
+        if (FString(Name).Contains(TEXT("-loop"), ESearchCase::IgnoreCase))
+            TestTrue(FString::Printf(TEXT("%s loops in Unreal audio"), Name), Wave && Wave->bLooping);
+    }
+    USound* Sound = USound::CreateFromAsset(Native, "/Game/Audio/Sounds/Tires.Tires", USound::LOCALIZED | USound::LOC_3D);
     if(!TestNotNull(TEXT("Sound wrapper created"),Sound))return false;
     ON_SCOPE_EXIT {if(IsValid(Sound))Sound->Release();};
     TestTrue(TEXT("Loaded sound is ready and owns a GC root"),Sound->IsReady()&&Sound->IsRooted()&&Sound->SoundAsset!=nullptr);
@@ -48,21 +56,13 @@ bool FLegacySoundLoadingTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("One-shot completion clears asset and state"),Copy->IsDone()&&Copy->SoundAsset==nullptr);
     }
     Sound->HandleFinished();TestTrue(TEXT("Reusable prototype remains rooted after completion"),Sound->IsRooted());
-    USound* Explicit=nullptr;
-    TestTrue(TEXT("Explicit object paths supported"),Loader.LoadSound("/Game/Audio/Sounds/Tires.Tires",Explicit,0,true)!=0);
-    if(Explicit)Explicit->Release();
-    USound* Gear=nullptr;TestTrue(TEXT("Second actual sound resolves independently"),Loader.LoadSound("GearTransit.wav",Gear,0,true)!=0);
-    if(Gear)Gear->Release();
+    TestNotNull(TEXT("Gear transit resolves independently"), SSWAudioRouting::LoadAsset(TEXT("GearTransit")));
+    TestNotNull(TEXT("Catapult resolves independently"), SSWAudioRouting::LoadAsset(TEXT("catapult")));
     for(int32 Clip=1;Clip<=10;++Clip)
     {
         const FString Name=FString::Printf(TEXT("Train-01-%02d"),Clip);
-        USound* Voice=nullptr;
-        TestTrue(Name+TEXT(" resolves from bare training voice name"),Loader.LoadSound(TCHAR_TO_UTF8(*Name),Voice,USound::AMBIENT,true)!=0);
-        if(Voice) {TestTrue(Name+TEXT(" has an Unreal sound asset"),Voice->IsReady()&&Voice->SoundAsset!=nullptr);Voice->Release();}
+        TestNotNull(Name + TEXT(" resolves from bare training voice name"), SSWAudioRouting::LoadAsset(Name));
     }
-    USound* Missing=Sound;TestEqual(TEXT("Missing optional sound returns failure"),Loader.LoadSound("Audit_Missing_12345.wav",Missing,0,true),0);
-    TestNull(TEXT("Failure clears output pointer"),Missing);
-    Loader.EnableMedia(false);TestEqual(TEXT("Legacy media disable honored"),Loader.LoadSound("Tires.wav",Missing,0,true),0);
     const FString LongRef=TEXT("/Game/Audio/SomeVeryLongFolderName/AnotherLongFolderName/AnotherFolder/Tires.Tires");
     Sound->SetFilename(TCHAR_TO_UTF8(*LongRef));TestEqual(TEXT("Asset reference is not truncated to legacy display buffer"),Sound->AssetReference,LongRef);
     Sound->Release();TestFalse(TEXT("Explicit Release relinquishes root"),Sound->IsRooted());

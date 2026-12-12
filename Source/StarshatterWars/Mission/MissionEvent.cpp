@@ -750,7 +750,11 @@ MissionEvent::Execute(bool silent)
         {
             const auto Channel = SSWAudioRouting::InferChannel(Asset->GetPathName());
             if (const auto* Emitter = pan && ship ? ship->GetNativePresentation() : nullptr)
-                SoundPlayback = SSWAudioRouting::PlaySpatial(World, Asset, Emitter->GetActorLocation(), Channel, Volume, 200.f, 4000.f);
+            {
+                const float UnitsPerMetre = static_cast<float>(Emitter->GetPresentationUnitsPerMeter());
+                SoundPlayback = SSWAudioRouting::PlaySpatial(World, Asset, Emitter->GetActorLocation(),
+                    Channel, Volume, 200.f * UnitsPerMetre, 4000.f * UnitsPerMetre);
+            }
             else
                 SoundPlayback = SSWAudioRouting::Play2D(World, Asset, Channel, Volume);
         }
