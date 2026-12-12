@@ -1,27 +1,29 @@
 {
   "Scene": "01-News-Start",
   "FrameRate": 30,
-  "Duration": 98.296,
+  "Duration": 98.267,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
+  "FixedFrames": true,
+  "CaptureCues": {
+    "News_01_Campaign_Start": 0.30000001564621925,
+    "Quantum/Blockade Runner": 19.33333434164524
+  },
+  "cinematic_finish": "contrast, subtle vignette and fades; ISN on documentary clips",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "6667fb08a15ceb91ec15fc25ec1cb48b17e6b7f6da2468b8293320709ea133d4",
+  "render_inputs_sha256": "aa9d8969d51590c24c3aa6127095b572d548c283742f9534723c547207aabcb2",
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
-  "source_sha256": "fab8d9788c4ff0abaf3545fdf99d145c6ca88b4ee16873356f4b2c0ccefb7967",
-  "mp4_sha256": "50894cb8f6a5e328ecabb6b32bb5822f1583b17fa676f005675e4b342bb653bc",
-  "captured_frames": 2317,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261212_081443",
-  "combat_window_unbranded_seconds": [
-    7,
-    17.3
-  ],
+  "source_sha256": "369c7a6f26be2b538798ee6ba8fc2167aaa1f08ad00971f4af8a9361b49c9ed7",
+  "mp4_sha256": "cc0cdc903bd7bd0e6f1cf9090972f1b1d7efc857fab72ca0fcaf530e315a1c2d",
+  "captured_frames": 2685,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261212_085354",
+  "optical_finish": "Four incoming bolts and hull impacts at 8.63, 10.37, 13.33 and 15.67 seconds",
   "isn_bumper": {
     "duration": 8.766666666666667,
     "audio_duration": 8.504,
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "287fe1a738c7bee19a3ddd26af4233549f0d7dbf6ae4e6158012af539195e2c7"
+    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052"
   }
 }

@@ -1,23 +1,27 @@
 {
   "Scene": "01-Operation-Nightfall",
   "FrameRate": 30,
-  "Duration": 118.785,
+  "Duration": 118.791,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Authored chapter/location captions, narration cues, and the matching ISN map presentation and the supplied ISN network logo on the briefing map",
+  "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "da3968168a8698e4d807027c887b7d6b3eac75a3035150787e93262de753f52e",
+  "render_inputs_sha256": "b8061a8080acc143e875d143c17b90a6c1d6a2196b7e664b5fc8a7626eadda4b",
   "campaign": 5,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\05\\Scenes\\01-Operation-Nightfall.def",
-  "source_sha256": "7e91c92bc939179f6c244a82829f917c68b07e3aab101fd184cfc73d389d2917",
-  "mp4_sha256": "d4fab3d9ffc18264887bb39ef210313cfa36aa6d3b7b93758d291fa96c33ac26",
-  "captured_frames": 3002,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261211_160543",
+  "source_sha256": "5809bb7d202415ecc67b27a1ee1bebc93dd01972d6a474308f22868c9acc94d9",
+  "mp4_sha256": "93a1db74a650c0573441a75cfde3e45acd639c76b6f9aed1d7bf3e5e1057927c",
+  "captured_frames": 2381,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261211_213558",
+  "combat_window_unbranded_seconds": [
+    19,
+    35
+  ],
   "isn_bumper": {
     "duration": 8.766666666666667,
     "audio_duration": 8.504,
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "287fe1a738c7bee19a3ddd26af4233549f0d7dbf6ae4e6158012af539195e2c7"
+    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052"
   }
 }

@@ -1,23 +1,33 @@
 {
   "Scene": "01-Campaign-Start",
   "FrameRate": 30,
-  "Duration": 93.795,
+  "Duration": 93.963,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Original 3D photography with a reauthored HD deployment map and ISN branding and the supplied ISN network logo on the briefing map",
+  "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "7d8db4b02ba21fb672aa5afc765441a1e62db4983cdb32dd154ca248cc47791b",
+  "render_inputs_sha256": "efcc0daae7140d97c189ba3db5c7ea793b0359955d7aef5c69e62c51405f116f",
   "campaign": 3,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\03\\Scenes\\01-Campaign-Start.def",
-  "source_sha256": "f361b02bf85098a547148d3a9d5fb9befa7db82f84b3b17811cf4174f99b996b",
-  "mp4_sha256": "92e359881ef2c89a0b1b2ec80879493b98663c87a8220d6c215b9406cccc7499",
-  "captured_frames": 2371,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign03\\01-Campaign-Start\\20261119_102832",
+  "source_sha256": "d342f5bdb124d9e8059b46df3108ebf8f21aadacab4fe007204b05c671e1ba32",
+  "mp4_sha256": "9450d6a80a80bc8fe83c90dc7a77feb0b1bff976091f84f52ebb5ea2214609fd",
+  "captured_frames": 302,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign03\\01-Campaign-Start\\20261211_221854",
+  "ascendance_insert": {
+    "start": 45,
+    "end": 65,
+    "playback_rate": 0.75,
+    "captured_source": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign03\\01-Campaign-Start\\20261212_085849"
+  },
+  "combat_window_unbranded_seconds": [
+    28,
+    43.9
+  ],
   "isn_bumper": {
     "duration": 8.766666666666667,
     "audio_duration": 8.504,
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "287fe1a738c7bee19a3ddd26af4233549f0d7dbf6ae4e6158012af539195e2c7"
+    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052"
   }
 }

@@ -1,23 +1,27 @@
 {
   "Scene": "01-Campaign-Start",
   "FrameRate": 30,
-  "Duration": 100.772,
+  "Duration": 100.863,
   "ScreenMessagesSuppressed": true,
-  "cinematic_finish": "Original 3D photography with a reauthored HD deployment map and ISN branding and the supplied ISN network logo on the briefing map",
+  "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "7d8db4b02ba21fb672aa5afc765441a1e62db4983cdb32dd154ca248cc47791b",
+  "render_inputs_sha256": "b8061a8080acc143e875d143c17b90a6c1d6a2196b7e664b5fc8a7626eadda4b",
   "campaign": 4,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\04\\Scenes\\01-Campaign-Start.def",
-  "source_sha256": "fdd201286fd1f0d80c23d1eb146eb3a378c3430b380f3091d78cc5bea6edfd81",
-  "mp4_sha256": "212cfb56cf6c038cddba4fa7069a97ef89f585d993b30a8a53eacb03db69ba6e",
-  "captured_frames": 2529,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261119_103235",
+  "source_sha256": "d12de96a000b55d77a58736e6e47bc88a46c0d66071ce7358a2b08ba1203653f",
+  "mp4_sha256": "36d91044df254a71df5f6d8600696a9552e5372719bfc970710e12d1d776233a",
+  "captured_frames": 167,
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261211_213322",
+  "combat_window_unbranded_seconds": [
+    72,
+    91
+  ],
   "isn_bumper": {
     "duration": 8.766666666666667,
     "audio_duration": 8.504,
     "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
     "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
     "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "287fe1a738c7bee19a3ddd26af4233549f0d7dbf6ae4e6158012af539195e2c7"
+    "art_sha256": "bb9b25678a5d777360122789d97daf703a09568ff1e2fa05469d247a8bd49052"
   }
 }
