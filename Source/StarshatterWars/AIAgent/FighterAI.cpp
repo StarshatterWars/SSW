@@ -48,6 +48,7 @@
 
 #include "CoreMinimal.h"
 #include "Math/UnrealMathUtility.h"
+#include "Math/RotationMatrix.h"
 #include "Math/Vector.h"
 #include "GameStructs.h"
 #include "GameStructs_System.h"
@@ -131,6 +132,8 @@ FighterAI::ExecFrame(double s)
     approach_frame_seconds = s;
     evading = false;
     inbound = ship->GetInbound();
+    if (!inbound || !inbound->Cleared() || !inbound->Final())
+        OrionFinalDuration = 0.0;
     missile_time -= s;
 
     EInstruction order = EInstruction::None;
@@ -167,10 +170,15 @@ FighterAI::ExecFrame(double s)
         const double RunwayClearance = ship->IsAirborne() && Gear && ship->IsGearDown()
             ? FMath::Max(0.0, -Gear->GetClearance()) : 0.0;
 
-        // CHEAT LANDING:
+        // Final approach is guided by the assigned deck.
         if (inbound->Final() && time_to_dock > 0) {
             FlightDeck* deck = inbound->GetDeck();
             if (deck) {
+                if (!ship->IsAirborne() && deck->HasRecoveryDoorStop())
+                {
+                    FlyOrionFinalApproach(*deck, s);
+                    return;
+                }
                 const FVector Dst = deck->EndPoint();
                 const FVector Approach = deck->StartPoint() - Dst;
 
@@ -282,6 +290,69 @@ FighterAI::ExecFrame(double s)
     // this object will be deleted during
     // ShipAI::ExecFrame() (which calls
     // FighterAI::Navigator() - see below)
+}
+
+// +--------------------------------------------------------------------+
+
+void FighterAI::FlyOrionFinalApproach(FlightDeck& Deck, double Seconds)
+{
+    const Ship& Carrier = *Deck.GetCarrier();
+    const Camera& CarrierFrame = Carrier.GetCam();
+    const auto ToLocal = [&CarrierFrame](const FVector& Direction)
+    {
+        return FVector(Direction | CarrierFrame.vpn(), Direction | CarrierFrame.vrt(),
+            Direction | CarrierFrame.vup());
+    };
+    const auto ToWorld = [&CarrierFrame](const FVector& Direction)
+    {
+        return Direction.X * CarrierFrame.vpn() + Direction.Y * CarrierFrame.vrt()
+            + Direction.Z * CarrierFrame.vup();
+    };
+
+    Camera DeckHeading;
+    DeckHeading.Clone(CarrierFrame);
+    DeckHeading.Yaw(Deck.Azimuth());
+    const FQuat DeckRotation(FRotationMatrix::MakeFromXZ(ToLocal(DeckHeading.vpn()), ToLocal(DeckHeading.vup())));
+    const FVector End = ToLocal(Deck.EndPoint() - Carrier.GetLocation());
+    if (OrionFinalDuration <= 0.0)
+    {
+        OrionFinalStart = ToLocal(ship->GetLocation() - Carrier.GetLocation());
+        const Camera& Entry = ship->GetCam();
+        OrionFinalHeading = FQuat(FRotationMatrix::MakeFromXZ(ToLocal(Entry.vpn()), ToLocal(Entry.vup())));
+        OrionFinalElapsed = 0.0;
+        // SmoothStep peaks at 1.5 times the average rate.
+        const double TurnSeconds = 1.5 * OrionFinalHeading.AngularDistance(DeckRotation) / FMath::DegreesToRadians(12.0);
+        const double TravelSeconds = 1.5 * FVector::Distance(OrionFinalStart, End) / 100.0;
+        OrionFinalDuration = FMath::Max(FMath::Max3(2.0, time_to_dock, TurnSeconds), TravelSeconds);
+    }
+
+    const double Step = FMath::Max(Seconds, 0.0);
+    const double NextTime = FMath::Min(OrionFinalElapsed + Step, OrionFinalDuration);
+    const auto PositionAt = [&](double Elapsed)
+    {
+        return FMath::Lerp(OrionFinalStart, End, FMath::SmoothStep(0.0, OrionFinalDuration, Elapsed));
+    };
+    const FVector Current = PositionAt(OrionFinalElapsed);
+    const FVector Position = Carrier.GetLocation() + ToWorld(Current);
+    const double Turn = FMath::SmoothStep(0.0, OrionFinalDuration, OrionFinalElapsed);
+    const FQuat Heading = FQuat::Slerp(OrionFinalHeading, DeckRotation, Turn);
+    Camera Approach;
+    Approach.LookAt(Position + ToWorld(Heading.GetForwardVector()), Position, ToWorld(Heading.GetUpVector()));
+    ship->CloneCam(Approach);
+    const FVector RelativeVelocity = Step > UE_DOUBLE_SMALL_NUMBER
+        ? ToWorld(PositionAt(NextTime) - Current) / Step : FVector::ZeroVector;
+    ship->SetVelocity(Carrier.GetVelocity() + RelativeVelocity);
+    ship->SetThrottle(50.0);
+    ship->SetAugmenter(false);
+    ship->ExecFLCSFrame();
+
+    const bool bAtStop = OrionFinalElapsed >= OrionFinalDuration;
+    OrionFinalElapsed = NextTime;
+    if (bAtStop && Deck.Dock(ship))
+    {
+        inbound->SetGuidedFinal(false);
+        time_to_dock = 0.0;
+    }
 }
 
 // +--------------------------------------------------------------------+
@@ -1391,6 +1462,8 @@ FighterAI::SeekTarget()
                     }
 
                     inbound->SetFinal(true);
+                    if (const FlightDeck* Deck = inbound->GetDeck(); Deck && !ship->IsAirborne() && Deck->HasRecoveryDoorStop())
+                        inbound->SetGuidedFinal(true);
                     if (!ship->IsAutoLandEngaged()) ship->LowerGear();
                     result.brake = 1;
                     result.stop = 1;

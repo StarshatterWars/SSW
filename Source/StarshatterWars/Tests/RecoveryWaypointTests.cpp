@@ -1,6 +1,9 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
 #include "Ship.h"
+#include "FighterAI.h"
+#include "FlightDeck.h"
 #include "ShipDesign.h"
 #include "SimElement.h"
 #include "SimRegion.h"
@@ -35,6 +38,90 @@ bool FRecoveryWaypointTest::RunTest(const FString&)
             TestEqual(TEXT("Recovery order remains available to the landing AI"), Unit->GetNextNavPoint(), Route);
         }
     }
+    return true;
+}
+namespace
+{
+class FArrivalDeck : public FlightDeck
+{
+public:
+    bool Dock(Ship*) override
+    {
+        ++DockCalls;
+        return true;
+    }
+    int32 DockCalls = 0;
+};
+
+class FArrivalDirector : public FighterAI
+{
+public:
+    FArrivalDirector(Ship& Fighter, InboundSlot& Arrival) : FighterAI(&Fighter)
+    {
+        inbound = &Arrival;
+        time_to_dock = 5.0;
+    }
+
+    using FighterAI::FlyOrionFinalApproach;
+};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionGuidedArrivalTest, "Starshatter.Carrier.Recovery.OrionGuidedFinal",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionGuidedArrivalTest::RunTest(const FString&)
+{
+    ShipDesign Design;
+    FRecoveryWaypointShip Carrier(&Design);
+    FRecoveryWaypointShip Fighter(&Design);
+    FArrivalDeck Deck;
+    Deck.SetCarrier(&Carrier);
+    Deck.SetRecoveryDeck();
+    Deck.SetEndPoint(FVector(0.0, 0.0, 400.0));
+    Deck.Orient(&Carrier);
+
+    InboundSlot Arrival(&Fighter, &Deck, 0, 0);
+    Arrival.Clear();
+    Arrival.SetFinal(true);
+    Arrival.SetGuidedFinal(true);
+    Fighter.SetInbound(&Arrival);
+    ON_SCOPE_EXIT { Fighter.SetInbound(nullptr); };
+
+    FlightDeck OtherDeck;
+    OtherDeck.SetRecoveryDeck();
+    TestTrue(TEXT("Assigned deck retains the guided fighter"), Deck.Recover(&Fighter));
+    TestFalse(TEXT("Another deck does not take the guided fighter"), OtherDeck.Recover(&Fighter));
+
+    const FVector Entry(60.0, 15.0, 320.0);
+    Camera Pose;
+    Pose.LookAt(Entry - Carrier.GetHeading(), Entry, Carrier.GetCam().vup());
+    Fighter.CloneCam(Pose);
+    const FVector InitialHeading = Fighter.GetHeading();
+    FArrivalDirector Director(Fighter, Arrival);
+    constexpr double Step = 0.05;
+    Director.FlyOrionFinalApproach(Deck, Step);
+    TestTrue(TEXT("First finals frame keeps the entry position"), Fighter.GetLocation().Equals(Entry, 0.001));
+    TestTrue(TEXT("First finals frame keeps the entry heading"), Fighter.GetHeading().Equals(InitialHeading, 0.001));
+    TestEqual(TEXT("No early dock at entry"), Deck.DockCalls, 0);
+
+    double LargestTurn = 0.0;
+    for (int32 Frame = 0; Frame < 600 && Deck.DockCalls == 0; ++Frame)
+    {
+        const FVector Previous = Fighter.GetHeading();
+        if (Frame == 60)
+        {
+            Carrier.MoveTo(FVector(20.0, 10.0, 40.0));
+            Deck.Orient(&Carrier);
+        }
+        Director.FlyOrionFinalApproach(Deck, Step);
+        LargestTurn = FMath::Max(LargestTurn,
+            FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Previous | Fighter.GetHeading(), -1.0, 1.0))));
+    }
+
+    TestTrue(TEXT("Heading remains within the twelve-degree-per-second turn rate"), LargestTurn <= 12.0 * Step + 0.01);
+    TestEqual(TEXT("Guidance hands the fighter to the deck once"), Deck.DockCalls, 1);
+    TestTrue(TEXT("Fighter reaches the moving deck's endpoint"), Fighter.GetLocation().Equals(Deck.EndPoint(), 0.001));
+    TestFalse(TEXT("The deck owns the ship after guidance finishes"), Arrival.IsGuidedFinal());
     return true;
 }
 #endif

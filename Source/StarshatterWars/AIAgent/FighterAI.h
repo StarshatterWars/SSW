@@ -27,6 +27,7 @@
 class Ship;
 class Shot;
 class InboundSlot;
+class FlightDeck;
 
 // +--------------------------------------------------------------------+
 
@@ -64,6 +65,7 @@ protected:
 
     virtual double    CalcDefensePerimeter(Ship* starship);
     virtual void      ReturnToBase(Ship* controller);
+    void FlyOrionFinalApproach(FlightDeck& Deck, double Seconds);
 
     SimShot*            decoy_missile = nullptr;
     double              missile_time = 0.0;
@@ -73,6 +75,10 @@ protected:
     double              brakes = 0.0;
     double              z_shift = 0.0;
     double              time_to_dock = 0.0;
+    double              OrionFinalDuration = 0.0;
+    double              OrionFinalElapsed = 0.0;
+    FVector             OrionFinalStart = FVector::ZeroVector;
+    FQuat               OrionFinalHeading = FQuat::Identity;
     double              approach_frame_seconds = 0.0;
     InboundSlot*        inbound = nullptr;
     int                 rtb_code = 0;

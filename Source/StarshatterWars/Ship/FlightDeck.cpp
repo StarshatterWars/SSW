@@ -686,7 +686,13 @@ FlightDeck::ExecFrame(double Seconds)
                     const FVector GearOffset(0, 0, GearHeight);
                     const FVector Hold = RecoveryOrion->GetRecoveryDoorStop(index) - GearOffset;
                     const FVector Elevator = RecoveryOrion->GetRecoveryElevatorStop(index) - GearOffset;
-                    const double HoldSeconds = FMath::Max(1.0, FVector::Dist(Slot->recovery_start, Hold) / TaxiSpeed);
+                    const FVector TaxiHeading = (Elevator - Hold).GetSafeNormal2D();
+                    const FVector EntryHeading = Slot->recovery_heading.IsNearlyZero() ? TaxiHeading : Slot->recovery_heading;
+                    const double EntryYaw = FMath::Atan2(EntryHeading.Y, EntryHeading.X);
+                    const double TaxiYaw = FMath::Atan2(TaxiHeading.Y, TaxiHeading.X);
+                    const double TurnAngle = FMath::FindDeltaAngleRadians(EntryYaw, TaxiYaw);
+                    const double TurnSeconds = 1.5 * FMath::Abs(TurnAngle) / FMath::DegreesToRadians(12.0);
+                    const double HoldSeconds = FMath::Max3(1.0, TurnSeconds, FVector::Dist(Slot->recovery_start, Hold) / TaxiSpeed);
                     const double RoomStart = HoldSeconds + ShutterSeconds;
                     const double RoomSeconds = FMath::Max(1.0, FVector::Dist(Hold, Elevator) / TaxiSpeed);
                     const double ParkAt = RoomStart + RoomSeconds;
@@ -697,8 +703,8 @@ FlightDeck::ExecFrame(double Seconds)
                         ? FMath::Lerp(Slot->recovery_start, Hold, FMath::SmoothStep(0.0, HoldSeconds, Now))
                         : FMath::Lerp(Hold, Elevator, FMath::SmoothStep(RoomStart, ParkAt, Now));
                     const FVector Position = ToWorld(TaxiPosition);
-                    const FVector Heading = FMath::Lerp(Slot->recovery_heading,
-                        (Elevator - Hold).GetSafeNormal(), FMath::SmoothStep(0.0, 1.0, Now));
+                    const double Yaw = EntryYaw + TurnAngle * FMath::SmoothStep(0.0, HoldSeconds, Now);
+                    const FVector Heading(FMath::Cos(Yaw), FMath::Sin(Yaw), 0.0);
                     Camera TaxiFrame;
                     TaxiFrame.LookAt(ToWorld(TaxiPosition + Heading), Position, Frame.vup());
                     SlotShip->CloneCam(TaxiFrame);
@@ -1281,6 +1287,10 @@ FlightDeck::Recover(Ship* s)
 
 	if (!IsRecoveryDeck())
 		return false;
+
+    // The assigned director controls the approach until it reaches the deck stop.
+    if (InboundSlot* Arrival = s->GetInbound(); Arrival && Arrival->IsGuidedFinal())
+        return Arrival->GetDeck() == this;
 
 	if (!OverThreshold(s))
 	{

@@ -81,6 +81,8 @@ AOrionShipActor::AOrionShipActor()
         "/Game/Models/Orion/LaunchBay/TransferDoors/SM_OrionLaunchTransfer_Port.SM_OrionLaunchTransfer_Port"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> StarboardShutter(TEXT(
         "/Game/Models/Orion/LaunchBay/TransferDoors/SM_OrionLaunchTransfer_Starboard.SM_OrionLaunchTransfer_Starboard"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ShutterFrame(TEXT(
+        "/Game/Models/Orion/Recovery/SM_OrionRecoveryShutterBulkhead.SM_OrionRecoveryShutterBulkhead"));
     RecoveryCutHull = DualHull.Object;
     StarboardCutHull = StarboardHull.Object;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> ShieldPlane(TEXT("/Engine/BasicShapes/Plane.Plane"));
@@ -122,12 +124,21 @@ AOrionShipActor::AOrionShipActor()
         Bay.Mesh = AddRecoveryMesh(*(Side + TEXT("RecoveryBay")), LoadPart(TEXT("")));
         UStaticMesh* Shutter = BayIndex == 0 ? PortShutter.Object.Get() : StarboardShutter.Object.Get();
         Bay.TransferDoor = AddRecoveryMesh(*(Side + TEXT("TransferShutter")), Shutter);
+        Bay.ShutterFrame = AddRecoveryMesh(*(Side + TEXT("RecoveryShutterFrame")), ShutterFrame.Object);
+        Bay.ShutterFrame->SetRelativeLocation(FVector(Sign * RecoveryLaneCenterCm, RecoveryShutterYCm,
+            RecoveryDeckCm) / (100.0 * OrionHullScale));
+        Bay.ShutterFrame->SetRelativeRotation(FRotator(0, 180, 0));
+        Bay.ShutterFrame->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+        Bay.ShutterFrame->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
+        Bay.ShutterFrame->SetGenerateOverlapEvents(false);
+        Bay.ShutterFrame->SetCanEverAffectNavigation(false);
         if (Shutter)
         {
-            // Fit at the recovery-room entrance ahead of the down elevator.
-            const FVector OpeningSize(6200.0, 173.21, 2000.0);
+            // Fit behind the frame's 60 x 19.2 m opening. The leaf overlaps the two jambs,
+            // the header and the floor so its bevel cannot leave a visible strip at closure.
+            const FVector OpeningSize(6360.0, 173.21, 2100.0);
             const FVector OpeningCenter(Sign * RecoveryLaneCenterCm, RecoveryShutterYCm,
-                RecoveryDeckCm + OpeningSize.Z / 2.0);
+                RecoveryDeckCm - 20.0 + OpeningSize.Z / 2.0);
             const FBox Bounds = Shutter->GetBoundingBox();
             const FVector FitScale = OpeningSize / Bounds.GetSize() / (100.0 * OrionHullScale);
             Bay.ClosedDoorLocation = OpeningCenter / (100.0 * OrionHullScale) - Bounds.GetCenter() * FitScale;
@@ -466,6 +477,9 @@ void AOrionShipActor::ConfigureBulkhead()
         for (UPointLightComponent* Light : Bay.Lights)
             Light->SetVisibility(bVisible);
         Bay.TransferDoor->SetVisibility(bVisible);
+        Bay.ShutterFrame->SetVisibility(bVisible);
+        Bay.ShutterFrame->SetCollisionEnabled(bVisible && Bay.ShutterFrame->GetStaticMesh()
+            ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
         for (UStaticMeshComponent* Door : Bay.PersonnelDoors)
             Door->SetVisibility(bVisible);
     }

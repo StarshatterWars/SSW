@@ -67,7 +67,14 @@ public:
 
 	void              SetApproach(int a) { approach = a; }
 	void              SetOffset(const FVector& p) { offset = p; }
-	void              SetFinal(int f) { final = f; }
+	void              SetFinal(int f)
+    {
+        final = f;
+        if (!final)
+            bGuidedFinal = false;
+    }
+	bool              IsGuidedFinal() const { return cleared && final && bGuidedFinal; }
+	void              SetGuidedFinal(bool bGuided) { bGuidedFinal = bGuided; }
 	void              Clear(bool clear = true);
 
 private:
@@ -77,6 +84,7 @@ private:
 	int               slot;
 	int               cleared;
 	int               final;
+	bool              bGuidedFinal = false;
 	int               approach;
 	FVector           offset;
 };

@@ -64,8 +64,9 @@ def layout(shared_lifts=False):
         y0,y1=mirrored(side,134.,abs(lane)-recovery_half_width)
         ramp(side_name+' recovery branch ramp',-427,-379,y0,y1,
              CROSSING if side>0 else RECOVERY_LOWER, RECOVERY_LOWER if side>0 else CROSSING,'y')
+        wall_y0,wall_y1=mirrored(side,134.,abs(lane)-max(25.4,recovery_half_width))
         for x0,x1 in ((-427.4,-427.),(-379.,-378.6)):
-            box(side_name+' branch sidewall',x0,x1,y0,y1,RECOVERY_LOWER-.25,3.55)
+            box(side_name+' branch sidewall',x0,x1,wall_y0,wall_y1,RECOVERY_LOWER-.25,3.55)
         a,b=mirrored(side,134.,223.)
         box(side_name+' branch overhead',-427.4,-378.6,a,b,3.3,3.8)
         a,b=mirrored(side,223.,abs(lane)-recovery_half_width)

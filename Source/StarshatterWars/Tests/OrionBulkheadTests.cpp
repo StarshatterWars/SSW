@@ -101,6 +101,22 @@ bool FOrionBulkheadTest::RunTest(const FString&)
         }
     }
     TestTrue(TEXT("Port shell retains the ceiling lights and landing floor"), bHasWhiteLens && bHasLandingFloor);
+    for (const TCHAR* Side : {TEXT("Port"), TEXT("Starboard")})
+    {
+        UStaticMeshComponent* Frame = FindMesh(*(FString(Side) + TEXT("RecoveryShutterFrame")));
+        UStaticMeshComponent* Leaf = FCString::Strcmp(Side, TEXT("Port")) == 0 ? PortDoor : RecoveryDoor;
+        if (!TestNotNull(TEXT("Recovery shutter has a fixed frame"), Frame) ||
+            !TestNotNull(TEXT("Recovery frame mesh"), Frame->GetStaticMesh().Get()))
+            return false;
+        TestTrue(TEXT("Frame and shutter share the hull pivot"), Frame->GetAttachParent() == Leaf->GetAttachParent());
+        TestTrue(TEXT("Recovery frame has walking collision"), Frame->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block);
+        const FBox Bounds = Leaf->GetStaticMesh()->GetBoundingBox().TransformBy(Leaf->GetRelativeTransform());
+        const FVector Origin = Frame->GetRelativeLocation();
+        const FVector Scale = Frame->GetRelativeScale3D();
+        TestTrue(TEXT("Closed leaf covers both jambs and the header"),
+            Bounds.Min.X < Origin.X - 3000.0 * Scale.X && Bounds.Max.X > Origin.X + 3000.0 * Scale.X &&
+            Bounds.Min.Z < Origin.Z && Bounds.Max.Z > Origin.Z + 1920.0 * Scale.Z);
+    }
     const FVector ClosedPortDoor = PortDoor->GetRelativeLocation();
     Orion->SetRecoveryTransferDoors(2, 1.0f);
     TestTrue(TEXT("Port door opens independently"), PortDoor->GetRelativeLocation().Z < ClosedPortDoor.Z &&

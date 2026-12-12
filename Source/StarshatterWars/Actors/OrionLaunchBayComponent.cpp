@@ -143,6 +143,10 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     // Only its rendered surface is supplied by the new interior/exterior layout.
     for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
     {
+        // The recovery bays mount these on the same hull component as their moving leaves.
+        if (Group.Mesh && Group.Mesh->GetFName() == TEXT("SM_OrionRecoveryShutterBulkhead"))
+            continue;
+
         if (Group.Mesh && !FMath::IsNearlyZero(Group.LocalYawDegreesPerSecond))
         {
             for (const FTransform& Transform : Group.Transforms)
@@ -221,7 +225,24 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
                 Frame->RegisterComponent();
             }
             else
-                CollidableTransforms.Add(Transform);
+            {
+                FTransform Fitted = Transform;
+                // Older layouts carried the transverse branch walls into the recovery elevator rooms.
+                // End the walls at the near face of the room while preserving the inboard joins.
+                const bool bRecoveryBranchWall = bWalkCollision && Group.Mesh->GetFName() == TEXT("Cube") &&
+                    (FMath::IsNearlyEqual(Center.X, -42720.0, 1.0) || FMath::IsNearlyEqual(Center.X, -37880.0, 1.0)) &&
+                    FMath::IsNearlyEqual(FMath::Abs(Center.Y), 18818.7, 1.0) &&
+                    FMath::IsNearlyEqual(Center.Z, -1985.0, 1.0) &&
+                    Size.Equals(FVector(.4, 108.374, 46.8), .01);
+                if (bRecoveryBranchWall)
+                {
+                    constexpr double Inboard = 13400.0;
+                    constexpr double RoomSide = 25937.4 - 2540.0;
+                    Fitted.SetTranslation(FVector(Center.X, FMath::Sign(Center.Y) * (Inboard + RoomSide) / 2.0, Center.Z));
+                    Fitted.SetScale3D(FVector(Size.X, (RoomSide - Inboard) / 100.0, Size.Z));
+                }
+                CollidableTransforms.Add(Fitted);
+            }
         }
         Part->AddInstances(CollidableTransforms, false, false, false);
         Part->RegisterComponent();

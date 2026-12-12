@@ -24,6 +24,9 @@ struct FOrionRecoveryBay
     TObjectPtr<UStaticMeshComponent> TransferDoor;
 
     UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> ShutterFrame;
+
+    UPROPERTY()
     TArray<TObjectPtr<UStaticMeshComponent>> PersonnelDoors;
 
     FVector ClosedDoorLocation = FVector::ZeroVector;
