@@ -456,19 +456,35 @@ bool MeshCollision::Overlap(SimModel& A,const FTransform& AP,SimModel& B,const F
         WorldToA.RotateVector(BP.GetTranslation() - AP.GetTranslation()), BP.GetScale3D());
     const FOverlapPose APose{AP, AP.ToMatrixWithScale(), AAligned.ToMatrixWithScale()};
     const FOverlapPose BPose{BP, BP.ToMatrixWithScale(), BInAFrame.ToMatrixWithScale()};
-    ListIter<Surface> AI=A.GetSurfaces();
-    while(++AI)
+    struct FSurfaceRoot
     {
-        Surface* AS=AI.value();if(!AS)continue;AS->BuildCollisionCache();const auto& AC=AS->GetCollisionCache();if(AC.Nodes.IsEmpty())continue;
-        const FOverlapBounds ABounds(AC.Nodes[0].Bounds, APose);
-        ListIter<Surface> BI=B.GetSurfaces();
-        while(++BI)
-        {
-            Surface* BS=BI.value();if(!BS)continue;BS->BuildCollisionCache();const auto& BC=BS->GetCollisionCache();
-            if (!BC.Nodes.IsEmpty() && NodeOverlap(AC, 0, APose, ABounds, BC, 0, BPose,
-                {BC.Nodes[0].Bounds, BPose}))
+        const FSurfaceCollisionCache* Cache;
+        FOverlapBounds Bounds;
+    };
+    // Each root's poses are identical against every surface on the other hull.
+    // Work out those bounds once even when both meshes have dozens of surfaces.
+    TArray<FSurfaceRoot, TInlineAllocator<16>> BRoots;
+    for (ListIter<Surface> It = B.GetSurfaces(); ++It;)
+    {
+        Surface* SurfaceB = It.value();
+        if (!SurfaceB) continue;
+        SurfaceB->BuildCollisionCache();
+        const auto& Cache = SurfaceB->GetCollisionCache();
+        if (!Cache.Nodes.IsEmpty())
+            BRoots.Add({&Cache, {Cache.Nodes[0].Bounds, BPose}});
+    }
+
+    for (ListIter<Surface> It = A.GetSurfaces(); ++It;)
+    {
+        Surface* SurfaceA = It.value();
+        if (!SurfaceA) continue;
+        SurfaceA->BuildCollisionCache();
+        const auto& Cache = SurfaceA->GetCollisionCache();
+        if (Cache.Nodes.IsEmpty()) continue;
+        const FOverlapBounds ABounds(Cache.Nodes[0].Bounds, APose);
+        for (const FSurfaceRoot& Root : BRoots)
+            if (NodeOverlap(Cache, 0, APose, ABounds, *Root.Cache, 0, BPose, Root.Bounds))
                 return true;
-        }
     }
     return false;
 }

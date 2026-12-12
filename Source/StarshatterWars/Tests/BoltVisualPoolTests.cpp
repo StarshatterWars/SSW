@@ -89,6 +89,19 @@ bool FBoltVisualPoolTest::RunTest(const FString&)
     ReusedFlash->SetFlashAppearance(TEXT("flash4"), .5f);
     TestEqual(TEXT("Reused muzzle flash keeps its material instance"), ReusedFlash->GlowMID.Get(), FlashMaterial);
     Pool->Release(ReusedFlash);
+
+    UClass* ImpactClass = AExplosionActor::VisualClass(EExplosionType::SHIELD_FLASH).Get();
+    Pool->Prime(ImpactClass, 1);
+    auto* Hit = Cast<AExplosionActor>(Pool->AcquireProjectile(ImpactClass, FVector::ZeroVector, FRotator::ZeroRotator));
+    if (!TestNotNull(TEXT("Prewarmed shield impact available"), Hit)) return false;
+    Hit->PlayExplosion(1.f, 1.f, .1f);
+    TestTrue(TEXT("A brief impact can return to the pool"), Hit->AdvancePresentation(.2, false));
+    Pool->Release(Hit);
+    AActor* ReusedHit = Pool->AcquireProjectile(ImpactClass, FVector(200, 0, 0), FRotator::ZeroRotator);
+    TestEqual(TEXT("The next shield impact reuses its own visual class"), ReusedHit, static_cast<AActor*>(Hit));
+    Pool->Release(ReusedHit);
+    TestFalse(TEXT("Sustained hull fires keep their own lifetime"),
+        UBoltVisualPoolSubsystem::Supports(AExplosionActor::NativeClass(EExplosionType::HULL_FIRE).Get()));
     return true;
 }
 #endif

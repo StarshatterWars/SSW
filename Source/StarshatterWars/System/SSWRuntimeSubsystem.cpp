@@ -1699,6 +1699,10 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_PreloadMissionWeaponPresentation);
     if (UClass* MuzzleClass = AMuzzleFlashExplosionActor::MuzzleClass().Get())
         MissionWeaponPresentationAssets.Add(MuzzleClass);
+    for (EExplosionType Type : {EExplosionType::SHIELD_FLASH, EExplosionType::HULL_FLASH,
+                                EExplosionType::BEAM_FLASH, EExplosionType::SHOT_BLAST})
+        if (UClass* ImpactClass = AExplosionActor::VisualClass(Type).Get())
+            MissionWeaponPresentationAssets.Add(ImpactClass);
     TSet<FString> Requested;
     TSet<const FWeaponDesign*> Weapons;
     const auto AddWeapon = [&Requested, &Weapons](const FString& Name)
@@ -1775,6 +1779,7 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
                 continue;
             const int32 Count = Class->IsChildOf(ABoltWeaponActor::StaticClass()) ? 8 :
                 Class->IsChildOf(AMuzzleFlashExplosionActor::StaticClass()) ? 24 :
+                Class->IsChildOf(AExplosionActor::StaticClass()) ? 8 :
                 Class->IsChildOf(ABeamWeaponActor::StaticClass()) ? 2 : 4;
             Pool->Prime(Class, Count);
         }

@@ -95,10 +95,17 @@ TSubclassOf<AExplosionActor> AExplosionActor::NativeClass(EExplosionType Type)
 }
 TSubclassOf<AExplosionActor> AExplosionActor::VisualClass(EExplosionType Type)
 {
+ static TMap<EExplosionType, TWeakObjectPtr<UClass>> LoadedClasses;
+ if (!GIsEditor)
+  if (const TWeakObjectPtr<UClass>* Cached = LoadedClasses.Find(Type))
+   if (UClass* Class = Cached->Get()) return Class;
+
  UClass* Native=NativeClass(Type).Get();if(!Native)return nullptr;
  const FString Name=Native->GetName().LeftChop(5);
  const FString Package=FString::Printf(TEXT("/Game/Effects/Explosions/%s/BP_%s"),*Name,*Name);
- if(FPackageName::DoesPackageExist(Package))
-  if(UClass* BP=LoadClass<AExplosionActor>(nullptr,*(Package+TEXT(".BP_")+Name+TEXT("_C"))))return BP;
- return Native;
+ UClass* Class = FPackageName::DoesPackageExist(Package)
+    ? LoadClass<AExplosionActor>(nullptr, *(Package + TEXT(".BP_") + Name + TEXT("_C"))) : nullptr;
+ if (!Class) Class = Native;
+ if (!GIsEditor) LoadedClasses.Add(Type, Class);
+ return Class;
 }

@@ -24,9 +24,23 @@ ABoltWeaponActor* UBoltVisualPoolSubsystem::Acquire(TSubclassOf<ABoltWeaponActor
 
 bool UBoltVisualPoolSubsystem::Supports(const UClass* Class)
 {
-    return Class && (Class->IsChildOf(ABoltWeaponActor::StaticClass()) ||
+    if (!Class) return false;
+    if (Class->IsChildOf(ABoltWeaponActor::StaticClass()) ||
         Class->IsChildOf(ABeamWeaponActor::StaticClass()) || Class->IsChildOf(AMissileActor::StaticClass()) ||
-        Class->IsChildOf(AMuzzleFlashExplosionActor::StaticClass()));
+        Class->IsChildOf(AMuzzleFlashExplosionActor::StaticClass()))
+        return true;
+    if (!Class->IsChildOf(AExplosionActor::StaticClass())) return false;
+
+    switch (Class->GetDefaultObject<AExplosionActor>()->ExplosionType)
+    {
+    case EExplosionType::SHIELD_FLASH:
+    case EExplosionType::HULL_FLASH:
+    case EExplosionType::BEAM_FLASH:
+    case EExplosionType::SHOT_BLAST:
+        return true;
+    default:
+        return false;
+    }
 }
 
 AActor* UBoltVisualPoolSubsystem::AcquireProjectile(UClass* Class, const FVector& Position, const FRotator& Rotation)
@@ -105,7 +119,7 @@ void UBoltVisualPoolSubsystem::Release(AActor* Actor)
     }
     if (auto* Missile = Cast<AMissileActor>(Actor))
         Missile->SetSimulationExhaust(false, false, 1.f);
-    if (auto* Flash = Cast<AMuzzleFlashExplosionActor>(Actor))
+    if (auto* Flash = Cast<AExplosionActor>(Actor))
     {
         Flash->SetPresentationClock(false, 1.f);
         Flash->ParticleEffect->DeactivateSystem();

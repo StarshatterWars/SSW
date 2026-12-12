@@ -15,7 +15,7 @@ namespace
 {
 void ReleaseExplosionVisual(AExplosionActor& Actor, UBoltVisualPoolSubsystem* Pool)
 {
- if (Pool && Actor.IsA<AMuzzleFlashExplosionActor>()) Pool->Release(&Actor);
+ if (Pool && UBoltVisualPoolSubsystem::Supports(Actor.GetClass())) Pool->Release(&Actor);
  else Actor.Destroy();
 }
 }
@@ -57,7 +57,7 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
   if(!Actor){
    UClass* Class=State.bMuzzleFlash?AMuzzleFlashExplosionActor::MuzzleClass().Get():AExplosionActor::VisualClass(State.Type).Get();if(!Class)continue;
    const FVector Position = GetVisualLocationForRegion(Region, State.Location);
-   if (State.bMuzzleFlash && Pool && Class->IsChildOf(AMuzzleFlashExplosionActor::StaticClass()))
+   if (Pool && State.Lifetime >= 0 && UBoltVisualPoolSubsystem::Supports(Class))
     Actor = Cast<AExplosionActor>(Pool->AcquireProjectile(Class, Position, FRotator::ZeroRotator));
    else
    {
