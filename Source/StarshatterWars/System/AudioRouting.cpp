@@ -67,7 +67,7 @@ float SSWAudioRouting::VolumeMultiplier(long Centibels)
 EStarshatterAudioChannel SSWAudioRouting::InferChannel(const FString& Path)
 {
     if(Path.Contains(TEXT("/Music/")))return EStarshatterAudioChannel::Music;
-    if(Path.Contains(TEXT("/Vox/")) || Path.Contains(TEXT("/Ranks/")) || Path.Contains(TEXT("/Awards/Rank")))return EStarshatterAudioChannel::Voice;
+    if(Path.Contains(TEXT("/Mission/")) || Path.Contains(TEXT("/Vox/")) || Path.Contains(TEXT("/Ranks/")) || Path.Contains(TEXT("/Awards/Rank")))return EStarshatterAudioChannel::Voice;
     return EStarshatterAudioChannel::Effects;
 }
 void SSWAudioRouting::Route(UAudioComponent* Component,EStarshatterAudioChannel Channel)

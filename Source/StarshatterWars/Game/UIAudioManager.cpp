@@ -2,6 +2,7 @@
 
 
 #include "UIAudioManager.h"
+#include "AudioRouting.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
@@ -71,6 +72,7 @@ void UUIAudioManager::PlaySoundInternal(UObject* WorldContext, USoundBase* Sound
     }
 
     AudioComp->SetSound(Sound);
+    SSWAudioRouting::Route(AudioComp, EStarshatterAudioChannel::Effects);
     AudioComp->SetVolumeMultiplier(UISoundVolume);
     AudioComp->Play();
 

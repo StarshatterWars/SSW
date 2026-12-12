@@ -2,7 +2,6 @@
 #include "RadioVox.h"
 #include "AudioRouting.h"
 #include "RadioView.h"
-#include "AudioConfig.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
 #include "Kismet/GameplayStatics.h"
@@ -85,7 +84,7 @@ RadioVox::~RadioVox()
 }
 bool RadioVox::AddPhrase(const char* Key)
 {
-    if (!Key || !*Key || AudioConfig::VoxVolume() <= AudioConfig::Silence()) return false;
+    if (!Key || !*Key) return false;
     FString Name = PhraseKey(ANSI_TO_TCHAR(Key));
     // Legacy command text and the imported recording occasionally differ.
     if (Name == TEXT("bracket")) Name = TEXT("bracket_target");
@@ -110,13 +109,12 @@ bool RadioVox::Update()
     {
         USoundBase* Sound = PhraseAssets[index++].Get();
         if (!Sound || !RadioWorldContext.IsValid()) continue;
-        const float Volume = FMath::Pow(10.0f, float(AudioConfig::VoxVolume()) / 2000.0f);
         UAudioComponent* Audio = UGameplayStatics::CreateSound2D(RadioWorldContext.Get(), Sound,
-            Volume, 1.0f, 0.0f, nullptr, false, false);
+            1.f, 1.f, 0.f, nullptr, false, false);
         if (!Audio) continue;
         SSWAudioRouting::Route(Audio,EStarshatterAudioChannel::Voice);
-        Audio->Play();
         Audio->bIsUISound = false;
+        Audio->Play();
         PlayingAudio.Reset(Audio);
         return true;
     }

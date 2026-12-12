@@ -26,6 +26,7 @@
 #include "FlightPanelStyle.h"
 #include "Blueprint/WidgetTree.h"
 #include "Kismet/GameplayStatics.h"
+#include "AudioRouting.h"
 #include "Engine/Texture2D.h"
 
 #include "IntelListObject.h"
@@ -813,7 +814,7 @@ void UCmdIntelDlg::OnPlayClicked()
 
 	if (AudioAsset)
 	{
-		UGameplayStatics::PlaySound2D(this, AudioAsset);
+		SSWAudioRouting::Play2D(this, AudioAsset, EStarshatterAudioChannel::Voice);
 	}
 }
 

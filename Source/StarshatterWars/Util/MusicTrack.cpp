@@ -52,16 +52,6 @@ MusicTrack::MusicTrack(const Text& txt, MusicMode m, int n)
     , fade(0)
     , fade_time(FADE_TIME)
 {
-    long max_vol = 0;
-
-    if (mode >= MusicMode::FLIGHT)
-        max_vol = AudioConfig::GameMusic();
-    else
-        max_vol = AudioConfig::MenuMusic();
-
-    if (max_vol <= AudioConfig::Silence())
-        return;
-
     name.setSensitive(false);
     Asset.Reset(SSWAudioRouting::LoadAsset(UTF8_TO_TCHAR(name.data())));
     SetVolume(static_cast<long>(SILENCE));
@@ -235,8 +225,8 @@ long MusicTrack::GetVolume() const
 
 void MusicTrack::SetVolume(long Volume)
 {
-    const long MaxVolume = mode >= MusicMode::FLIGHT ? AudioConfig::GameMusic() : AudioConfig::MenuMusic();
-    CurrentVolume = FMath::Min(Volume, MaxVolume);
+    const long TrainingLimit = mode >= MusicMode::FLIGHT && AudioConfig::IsTraining() ? -2500 : 0;
+    CurrentVolume = FMath::Min(Volume, TrainingLimit);
     if (auto* Component = Playback.Get())
         Component->SetVolumeMultiplier(SSWAudioRouting::VolumeMultiplier(CurrentVolume));
 }

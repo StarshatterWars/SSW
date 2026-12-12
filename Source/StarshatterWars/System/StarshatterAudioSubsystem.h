@@ -24,6 +24,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "AudioRouting.h"
+#include "AudioDeviceHandle.h"
 #include "StarshatterAudioSubsystem.generated.h"
 
 class AMusicController;
@@ -85,12 +86,13 @@ public:
     void SetAcceptSound(USoundBase* InSound) { AcceptSound = InSound; }
 
 private:
-    void EnsureRouting();
+    bool EnsureRouting(UWorld* World);
+    void ReleaseRouting();
     void UpdateRoutingMix();
     UPROPERTY(Transient) TObjectPtr<USoundMix> RuntimeMix;
     UPROPERTY(Transient) TMap<FString,TObjectPtr<USoundClass>> RuntimeClasses;
     TMap<USoundClass*,EStarshatterAudioChannel> RuntimeChannels;
-    TWeakObjectPtr<UWorld> MixWorld;
+    FAudioDeviceHandle MixDevice;
     float RuntimeMaster=1.f, RuntimeMusic=1.f, RuntimeEffects=1.f, RuntimeVoice=1.f;
     int32 RuntimeQuality=0;
 

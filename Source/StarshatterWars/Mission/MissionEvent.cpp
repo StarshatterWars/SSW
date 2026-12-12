@@ -745,7 +745,6 @@ MissionEvent::Execute(bool silent)
     {
         USoundBase* Asset = SSWAudioRouting::LoadAsset(UTF8_TO_TCHAR(event_sound.data()), true);
         UWorld* World = USound::GetWorldFromContext();
-        const float Volume = SSWAudioRouting::VolumeMultiplier(AudioConfig::VoxVolume());
         if (Asset && World)
         {
             const auto Channel = SSWAudioRouting::InferChannel(Asset->GetPathName());
@@ -753,10 +752,10 @@ MissionEvent::Execute(bool silent)
             {
                 const float UnitsPerMetre = static_cast<float>(Emitter->GetPresentationUnitsPerMeter());
                 SoundPlayback = SSWAudioRouting::PlaySpatial(World, Asset, Emitter->GetActorLocation(),
-                    Channel, Volume, 200.f * UnitsPerMetre, 4000.f * UnitsPerMetre);
+                    Channel, 1.f, 200.f * UnitsPerMetre, 4000.f * UnitsPerMetre);
             }
             else
-                SoundPlayback = SSWAudioRouting::Play2D(World, Asset, Channel, Volume);
+                SoundPlayback = SSWAudioRouting::Play2D(World, Asset, Channel);
         }
     }
 

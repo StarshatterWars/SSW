@@ -150,6 +150,11 @@ int AudioConfig::Silence()
 
 // ---------------------------------------------------------------------
 
+bool AudioConfig::IsTraining()
+{
+    return audio_config && audio_config->training;
+}
+
 void AudioConfig::SetTraining(bool t)
 {
     if (audio_config)
