@@ -4,6 +4,7 @@
 #include "StarshatterAudioSettings.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundClass.h"
+#include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -45,7 +46,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAudioMixerOptionsTest,
 
 bool FAudioMixerOptionsTest::RunTest(const FString& Parameters)
 {
-    FAudioDeviceHandle Device = FAudioDevice::GetMainAudioDevice();
+    FAudioDeviceHandle Device;
+    if (GEngine)
+    {
+        Device = GEngine->GetMainAudioDevice();
+        if (!Device.IsValid())
+            Device = GEngine->GetActiveAudioDevice();
+    }
     if (!Device.IsValid())
     {
         AddInfo(TEXT("Mixer check requires a run with audio enabled."));
