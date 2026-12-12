@@ -9,7 +9,7 @@
   "campaign": 3,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\03\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d342f5bdb124d9e8059b46df3108ebf8f21aadacab4fe007204b05c671e1ba32",
-  "mp4_sha256": "bc34ff20a2cf5a59ea9bd736b087663b7d44a696256e4a95d6d69e7ca0e7d128",
+  "mp4_sha256": "cbaa0369e5d9e41957590b9333df3489d0737f165b0e97cffbe226951e98d638",
   "captured_frames": 302,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign03\\01-Campaign-Start\\20261211_221854",
   "ascendance_insert": {
@@ -40,7 +40,7 @@
     "attribution": "Force:Space  /  Fourth and Fifth Fleet orders"
   },
   "closing_quote": {
-    "quote": "Every hour we hold the line\nbuys another hour for the evacuation.",
+    "quote": "We hold the line until the last transport jumps.\nIf no one comes to relieve us, we hold it anyway.",
     "attribution": "Fourth Fleet signal log  /  Borova"
   }
 }
