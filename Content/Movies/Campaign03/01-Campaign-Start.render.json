@@ -4,12 +4,12 @@
   "Duration": 103.463,
   "ScreenMessagesSuppressed": true,
   "cinematic_finish": "Combat camera inserts, shot-specific grade, authored narration captions and ISN ident",
-  "video_encoder": "h264_nvenc",
+  "video_encoder": "libx264",
   "render_inputs_sha256": "efcc0daae7140d97c189ba3db5c7ea793b0359955d7aef5c69e62c51405f116f",
   "campaign": 3,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\03\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d342f5bdb124d9e8059b46df3108ebf8f21aadacab4fe007204b05c671e1ba32",
-  "mp4_sha256": "9615adeff3f265cefc2476753dd709697f431e90428d6d4146336bddbce797a3",
+  "mp4_sha256": "163eba5f42d0bb3640c7a8b981a631bb9d126eee2e8273e67078b7db67ca4f4b",
   "captured_frames": 302,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign03\\01-Campaign-Start\\20261211_221854",
   "ascendance_insert": {
@@ -52,5 +52,22 @@
     "last_frame": 965,
     "source": "ArtSource/UI/CampaignMaps/Campaign03-Map.png",
     "sha256": "05ec0de4fa3f929decf782067dee087712150c7a330bf74f328c8266a8d1de99"
+  },
+  "picture_edit": {
+    "description": "Removed the turret and hull close-up and extended the following wide shot. Audio stream copied directly.",
+    "source_mp4_sha256": "9615adeff3f265cefc2476753dd709697f431e90428d6d4146336bddbce797a3",
+    "removed_frames": [
+      1042,
+      1075
+    ],
+    "wide_shot_source_frames": [
+      1075,
+      1230
+    ],
+    "wide_shot_output_frames": [
+      1042,
+      1230
+    ],
+    "frame_range_end": "exclusive"
   }
 }
