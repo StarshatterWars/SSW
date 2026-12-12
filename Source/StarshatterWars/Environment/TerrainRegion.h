@@ -41,7 +41,7 @@ public:
 
 	// operations:
     virtual void Update() override;
-    FVector PredictLocation(double DeltaSeconds) override;
+    FVector PredictLocation(double DeltaSeconds) const override;
     void SetSurfaceSiteOffset(const FVector& Offset);
     const FString& SurfaceMaterial() const { return surface_material; }
     double SurfaceSunIntensity() const { return surface_sun_intensity; }

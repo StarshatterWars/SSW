@@ -25,6 +25,7 @@
 
 // Minimal Unreal include required for FVector usage in Geometry conversions:
 #include "Math/Vector.h"
+#include "Containers/Map.h"
 
 // +--------------------------------------------------------------------+
 
@@ -51,7 +52,7 @@ public:
     int operator==(const Galaxy& s) const { return name == s.name; }
 
     // operations:
-    virtual void         ExecFrame();
+    virtual void         ExecFrame(StarSystem* Focus = nullptr);
 
     // NEW: DT/environment-backed bootstrap path
     void                 ClearSystems();
@@ -79,4 +80,8 @@ protected:
 
     List<StarSystem>     systems;
     List<Star>           stars;
+    StarSystem* FocusSystem = nullptr;
+    double LastOrbitStardate = 0.0;
+    double NextDistantOrbitDeadline = 0.0;
+    TMap<StarSystem*, double> DistantOrbitDeadlines;
 };

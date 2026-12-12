@@ -82,7 +82,7 @@ public:
 
     // operations:
     virtual void Update();
-    virtual FVector PredictLocation(double delta_t);
+    virtual FVector PredictLocation(double delta_t) const;
 
     // accessors:
     const char* GetName()       const { return name; }
@@ -104,9 +104,9 @@ public:
     void SetOrbitShape(double AuthoredEccentricity, double InclinationDegrees);
     void BoundOrbit(ListIter<OrbitalBody> Siblings);
     bool        Retrograde() const { return retro; }
-    double      Phase() const { return phase; }
+    double      Phase() const;
     double      Period() const { return period; }
-    FVector     Location() const { return loc; }
+    FVector     Location() const;
 
     Graphic* Rep() const { return rep; }
 
@@ -151,6 +151,7 @@ protected:
     double eccentricity = 0.0;
     double orbit_inclination = 0.0;
     FVector OrbitOffset(double MeanAnomaly) const;
+    double OrbitPhaseAt(double Stardate) const;
 
     // State:
     FVector     loc;

@@ -29,6 +29,7 @@
 
 #include "Math/Vector.h"
 #include "Logging/LogMacros.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTempGalaxy, Log, All);
 
@@ -353,6 +354,10 @@ Galaxy::GetInstance()
 void
 Galaxy::ClearSystems()
 {
+    DistantOrbitDeadlines.Reset();
+    FocusSystem = nullptr;
+    LastOrbitStardate = 0.0;
+    NextDistantOrbitDeadline = 0.0;
     systems.clear();
     stars.clear();
     radius = 10;
@@ -423,11 +428,63 @@ void Galaxy::LoadFromEnvironmentSubsystem(UStarshatterEnvironmentSubsystem* Env)
 // +--------------------------------------------------------------------+
 
 void
-Galaxy::ExecFrame()
+Galaxy::ExecFrame(StarSystem* Focus)
 {
-    ListIter<StarSystem> sys = systems;
-    while (++sys) {
-        sys->ExecFrame();
+    StarSystem::CalcStardate();
+    const double Now = StarSystem::GetStardate();
+    const bool bFocusChanged = FocusSystem != Focus;
+    const bool bClockJump = Now < LastOrbitStardate || Now - LastOrbitStardate > 5.0;
+    LastOrbitStardate = Now;
+    FocusSystem = Focus;
+    if (bFocusChanged || bClockJump)
+    {
+        DistantOrbitDeadlines.Reset();
+        NextDistantOrbitDeadline = Now;
+    }
+
+    if (Focus)
+    {
+        Focus->SetOnDemandOrbitPositions(false);
+        {
+            TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ActiveSystemOrbits);
+            Focus->ExecFrame();
+        }
+        if (Now < NextDistantOrbitDeadline)
+            return;
+    }
+
+    NextDistantOrbitDeadline = TNumericLimits<double>::Max();
+    const FVector FocusLocation = Focus ? Focus->GetLocation() : FVector::ZeroVector;
+    const int32 SystemCount = systems.size();
+    for (int32 Index = 0; Index < SystemCount; ++Index)
+    {
+        StarSystem* System = systems[Index];
+        if (!System || System == Focus)
+            continue;
+        if (!Focus)
+        {
+            System->SetOnDemandOrbitPositions(false);
+            System->ExecFrame();
+            continue;
+        }
+
+        System->SetOnDemandOrbitPositions(true);
+        // Galaxy map coordinates are in parsecs. Sample more often near the active system.
+        const double Interval = FMath::Clamp(
+            FVector::Distance(FocusLocation, System->GetLocation()) / 10.0, 1.0, 5.0);
+        double& Deadline = DistantOrbitDeadlines.FindOrAdd(System);
+        if (Deadline == 0.0)
+        {
+            const double Stagger = static_cast<double>(Index + 1) / FMath::Max(1, SystemCount);
+            Deadline = Now + Interval * Stagger;
+        }
+        else if (Now >= Deadline)
+        {
+            TRACE_CPUPROFILER_EVENT_SCOPE(SSW_BackgroundSystemOrbits);
+            System->ExecFrame();
+            Deadline = Now + Interval;
+        }
+        NextDistantOrbitDeadline = FMath::Min(NextDistantOrbitDeadline, Deadline);
     }
 }
 

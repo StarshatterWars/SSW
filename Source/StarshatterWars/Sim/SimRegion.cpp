@@ -357,6 +357,12 @@ void SimRegion::ReleaseMissionObjects(TSet<Ship*>& OwnedShips)
 
 // +--------------------------------------------------------------------+
 
+FVector SimRegion::GetLocation() const
+{
+    return orbital_region && star_system && star_system->UsesOnDemandOrbitPositions()
+        ? orbital_region->Location() : location;
+}
+
 void SimRegion::Activate()
 {
     if (active)
@@ -365,7 +371,14 @@ void SimRegion::Activate()
     active = true;
 
     if (star_system && orbital_region) {
+        const bool bWasBackground = star_system->UsesOnDemandOrbitPositions();
         star_system->SetActiveRegion(orbital_region);
+        if (bWasBackground)
+        {
+            star_system->SetOnDemandOrbitPositions(false);
+            star_system->ExecFrame();
+        }
+        location = orbital_region->Location();
     }
 }
 

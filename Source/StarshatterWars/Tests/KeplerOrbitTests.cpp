@@ -1,11 +1,13 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+#include "Galaxy.h"
 #include "StarSystem.h"
 #include "OrbitalBody.h"
 #include "GameStructs.h"
 #include "JsonObjectConverter.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Misc/ScopeExit.h"
 #include "HAL/FileManager.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -39,6 +41,70 @@ bool FKeplerOrbitTest::RunTest(const FString&)
     TestTrue(TEXT("Invalid phase remains finite"),!C->SampleOrbit(std::numeric_limits<double>::quiet_NaN()).ContainsNaN());
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCareerOrbitCadenceTest, "Starshatter.Universe.CareerOrbitCadence",
+    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FCareerOrbitCadenceTest::RunTest(const FString&)
+{
+    class FCountingSystem : public StarSystem
+    {
+    public:
+        using StarSystem::StarSystem;
+        void ExecFrame() override
+        {
+            ++Frames;
+            StarSystem::ExecFrame();
+        }
+        int32 Frames = 0;
+    };
+
+    const double SavedBase = StarSystem::GetBaseTime();
+    const double SavedTime = StarSystem::GetSimulationTime();
+    ON_SCOPE_EXIT
+    {
+        StarSystem::SetBaseTime(SavedBase, true);
+        StarSystem::SetSimulationTime(SavedTime);
+        StarSystem::CalcStardate();
+    };
+    StarSystem::SetBaseTime(1000.0, true);
+    StarSystem::SetSimulationTime(0.0);
+    FCountingSystem Active("Active", FVector::ZeroVector);
+    FCountingSystem Near("Near", FVector(5, 0, 0));
+    FCountingSystem Far("Far", FVector(80, 0, 0));
+    Galaxy GalaxyModel("Career orbit cadence");
+    GalaxyModel.GetSystemList().append(&Active);
+    GalaxyModel.GetSystemList().append(&Near);
+    GalaxyModel.GetSystemList().append(&Far);
+    auto* Star = new OrbitalBody(&Far, "Star", Orbital::STAR, 2e30, 7e8, 0);
+    Far.AddBody(Star);
+    auto* Planet = new OrbitalBody(&Far, "Planet", Orbital::PLANET, 6e24, 6e6, 1e11, Star);
+    Star->AddSatellite(Planet);
+    Planet->SetOrbitShape(0.2, 12.0);
+    auto* Moon = new OrbitalBody(&Far, "Moon", Orbital::MOON, 7e22, 1e6, 1e8, Planet);
+    Planet->AddSatellite(Moon);
+    Moon->SetOrbitShape(0.1, 4.0);
+    GalaxyModel.ExecFrame();
+    const FVector InitialMoon = Moon->Location();
+    GalaxyModel.ExecFrame(&Active);
+    StarSystem::SetSimulationTime(0.75);
+    GalaxyModel.ExecFrame(&Active);
+    TestEqual(TEXT("Focus advances with each frame"), Active.Frames, 3);
+    TestEqual(TEXT("Nearby background system reaches its staggered deadline"), Near.Frames, 2);
+    TestEqual(TEXT("Distant background system has no regular frame work"), Far.Frames, 1);
+    const FVector PredictedMoon = Moon->Location();
+    TestTrue(TEXT("Off-system position advances between snapshots"), !PredictedMoon.Equals(InitialMoon, 0.01));
+    GalaxyModel.ExecFrame(&Far);
+    TestFalse(TEXT("Destination is now the full-rate system"), Far.UsesOnDemandOrbitPositions());
+    TestTrue(TEXT("Promotion matches the analytic position"), Moon->Location().Equals(PredictedMoon, 0.001));
+    StarSystem::SetSimulationTime(50.0);
+    GalaxyModel.ExecFrame(&Active);
+    const FVector SkippedMoon = Moon->Location();
+    StarSystem::SetSimulationTime(0.75);
+    GalaxyModel.ExecFrame(&Active);
+    TestTrue(TEXT("Clock rewind samples the original position"), Moon->Location().Equals(PredictedMoon, 0.001));
+    TestTrue(TEXT("Clock jump produced a different position"), !SkippedMoon.Equals(PredictedMoon, 0.01));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAuthoredOrbitTest,"Starshatter.Universe.AuthoredOrbitEnvelopeAudit",EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
 bool FAuthoredOrbitTest::RunTest(const FString&)
 {

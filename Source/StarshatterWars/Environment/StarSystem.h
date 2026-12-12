@@ -67,6 +67,8 @@ public:
     virtual void   Deactivate();
 
     virtual void   ExecFrame();
+    void SetOnDemandOrbitPositions(bool bEnabled) { bOnDemandOrbitPositions = bEnabled; }
+    bool UsesOnDemandOrbitPositions() const { return bOnDemandOrbitPositions && !bUpdatingOrbitFrame; }
 
     // -----------------------------------------------------------------
     // accessors:
@@ -189,6 +191,8 @@ protected:
     double                radius;
 
     bool                  instantiated;
+    bool                  bOnDemandOrbitPositions = false;
+    bool                  bUpdatingOrbitFrame = false;
 
     // sky:
     int                   sky_stars;

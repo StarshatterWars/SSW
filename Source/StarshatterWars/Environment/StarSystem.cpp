@@ -60,7 +60,7 @@ public:
     }
 
     void Update() override { loc = primary->Location() + MoonOffset; }
-    FVector PredictLocation(double Seconds) override { return primary->PredictLocation(Seconds) + MoonOffset; }
+    FVector PredictLocation(double Seconds) const override { return primary->PredictLocation(Seconds) + MoonOffset; }
 
 private:
     FVector MoonOffset;
@@ -719,6 +719,7 @@ static BYTE min3(BYTE a, BYTE b, BYTE c)
 void StarSystem::ExecFrame()
 {
 	CalcStardate();
+    TGuardValue<bool> UpdatingOrbitFrame(bUpdatingOrbitFrame, true);
 
 	ListIter<OrbitalBody> star = bodies;
 	while (++star)
@@ -1255,11 +1256,7 @@ void Orbital::Update()
         }
     }
     else if (system && primary && period > 0) {
-		const double grade = (retro) ? -1 : 1;
-
-		// orbits are counter clockwise:
-		phase = -2 * PI * grade * StarSystem::GetStardate() / period;
-
+		phase = OrbitPhaseAt(StarSystem::GetStardate());
 		loc = primary->Location() + OrbitOffset(phase);
 	}
 
@@ -1273,22 +1270,28 @@ void Orbital::Update()
 
 // +--------------------------------------------------------------------+
 
-FVector Orbital::PredictLocation(double delta_t)
+double Orbital::OrbitPhaseAt(double Stardate) const
 {
-	FVector predicted_loc = Location();
+    return -2 * PI * (retro ? -1 : 1) * Stardate / period;
+}
 
-	if (system && primary && period > 0) {
-		predicted_loc = primary->PredictLocation(delta_t);
+double Orbital::Phase() const
+{
+    const bool bPlanetOrMoon = type == PLANET || type == MOON;
+    return bPlanetOrMoon && system && primary && period > 0 && system->UsesOnDemandOrbitPositions()
+        ? OrbitPhaseAt(StarSystem::GetStardate()) : phase;
+}
 
-		const double grade = (retro) ? -1 : 1;
+FVector Orbital::Location() const
+{
+    return system && system->UsesOnDemandOrbitPositions() ? PredictLocation(0.0) : loc;
+}
 
-		// orbits are(?) counter clockwise:
-		const double predicted_phase = (double)(-2 * PI * grade * (StarSystem::GetStardate() + delta_t) / period);
-
-		predicted_loc += OrbitOffset(predicted_phase);
-	}
-
-	return predicted_loc;
+FVector Orbital::PredictLocation(double delta_t) const
+{
+    if (!system || !primary || period <= 0)
+        return loc;
+    return primary->PredictLocation(delta_t) + OrbitOffset(OrbitPhaseAt(StarSystem::GetStardate() + delta_t));
 }
 
 // +====================================================================+

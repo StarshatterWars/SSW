@@ -115,7 +115,7 @@ public:
     OrbitalRegion*  GetOrbitalRegion() { return orbital_region; }
     Terrain*        GetTerrain() { return terrain; }
 
-    FVector         GetLocation() const { return location; }
+    FVector         GetLocation() const;
 
     int             GetNumShips() { return ships.size(); }
     List<Ship>&     GetShips() { return ships; }

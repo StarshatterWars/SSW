@@ -97,11 +97,16 @@ FVector TerrainRegion::OrbitalVectorToSurface(const FVector& Vector) const
     return FVector(FVector::DotProduct(Vector, North), FVector::DotProduct(Vector, Up), FVector::DotProduct(Vector, East));
 }
 
-FVector TerrainRegion::PredictLocation(double DeltaSeconds)
+FVector TerrainRegion::PredictLocation(double DeltaSeconds) const
 {
-    if (primary && SurfaceSiteOffset.IsSet())
-        return primary->PredictLocation(DeltaSeconds) + SurfaceSiteOffset.GetValue();
-    return Orbital::PredictLocation(DeltaSeconds);
+    if (!primary)
+        return Orbital::PredictLocation(DeltaSeconds);
+    const FVector ParentPosition = primary->PredictLocation(DeltaSeconds);
+    if (SurfaceSiteOffset.IsSet())
+        return ParentPosition + SurfaceSiteOffset.GetValue();
+    const double Rotation = primary->Rotation();
+    const double Angle = Rotation > 0.0 ? -2 * PI * (StarSystem::GetStardate() + DeltaSeconds) / Rotation : 0.0;
+    return ParentPosition + FVector(orbit * FMath::Cos(Angle), orbit * FMath::Sin(Angle), 0.0);
 }
 
 void

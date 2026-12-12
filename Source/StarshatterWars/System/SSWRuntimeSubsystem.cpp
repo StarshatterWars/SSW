@@ -50,6 +50,7 @@
 #include "ZodiacShipActor.h"
 #include "Components/StaticMeshComponent.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "HAL/IConsoleManager.h"
 
 #include "OrbitalRegion.h"
 #include "Orbital.h"
@@ -493,7 +494,13 @@ void USSWRuntimeSubsystem::UpdateWorld()
     if (GalaxyInstance)
     {
         TRACE_CPUPROFILER_EVENT_SCOPE(SSW_AdvanceGalaxy);
-        GalaxyInstance->ExecFrame();
+        static TAutoConsoleVariable<int32> BackgroundOrbitCadence(TEXT("ssw.Galaxy.BackgroundOrbitCadence"), 1,
+            TEXT("Refresh distant standalone systems periodically and evaluate their positions on demand."));
+        const UWorld* World = GetWorld();
+        const bool bUseCadence = BackgroundOrbitCadence.GetValueOnGameThread() != 0 && GameMode == EGameMode::PLAY
+            && SimInstance && World && World->GetNetMode() == NM_Standalone;
+        SimRegion* Region = bUseCadence ? SimInstance->GetActiveRegion() : nullptr;
+        GalaxyInstance->ExecFrame(Region ? Region->GetSystem() : nullptr);
     }
 
     Campaign* CampaignInstance = Campaign::GetCampaign();
