@@ -43,9 +43,9 @@ namespace
     // These anchors use the recovery shell's hull-aligned centimetre coordinates.
     constexpr double RecoveryLaneCenterCm = 25937.4;
     constexpr double RecoveryDeckCm = -2034.1747139;
-    constexpr double RecoveryShutterYCm = -43600.0;
-    constexpr double RecoveryHoldYCm = -46900.0;
-    constexpr double RecoveryElevatorYCm = -40300.0;
+    constexpr double RecoveryShutterYCm = -47200.0;
+    constexpr double RecoveryHoldYCm = -51800.0;
+    constexpr double RecoveryElevatorYCm = -42200.0;
 }
 
 
@@ -125,7 +125,7 @@ AOrionShipActor::AOrionShipActor()
         if (Shutter)
         {
             // Fit at the recovery-room entrance ahead of the down elevator.
-            const FVector OpeningSize(5000.0, 173.21, 2500.0);
+            const FVector OpeningSize(6200.0, 173.21, 2000.0);
             const FVector OpeningCenter(Sign * RecoveryLaneCenterCm, RecoveryShutterYCm,
                 RecoveryDeckCm + OpeningSize.Z / 2.0);
             const FBox Bounds = Shutter->GetBoundingBox();

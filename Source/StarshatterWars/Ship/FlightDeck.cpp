@@ -714,8 +714,10 @@ FlightDeck::ExecFrame(double Seconds)
                 {
                     constexpr double TaxiSpeed = 12.0;
                     constexpr double ShutterSeconds = OrionTransferShutter::TravelSeconds;
-                    const FVector GearOffset(0, 0, Slot->clearance);
-                    // The gear offset is signed below the ship origin.
+                    // Legacy gear endpoints use model coordinates. The recovery deck
+                    // and both taxi anchors are in simulation metres.
+                    const double GearHeight = Slot->clearance * SlotShip->Design()->scale;
+                    const FVector GearOffset(0, 0, GearHeight);
                     const FVector Hold = RecoveryOrion->GetRecoveryDoorStop(index) - GearOffset;
                     const FVector Elevator = RecoveryOrion->GetRecoveryElevatorStop(index) - GearOffset;
                     const double HoldSeconds = FMath::Max(1.0, FVector::Dist(Slot->recovery_start, Hold) / TaxiSpeed);
