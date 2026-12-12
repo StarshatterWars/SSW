@@ -9,8 +9,15 @@
   "campaign": 1,
   "source_def": "D:\\SSW\\Content\\GameData\\Cinematics\\Menu\\BattleAttract.def",
   "source_sha256": "7f62ab0d0d77f4ec69021d16c2260a47d57984f69dfc8ccc04c61f355492ed13",
-  "mp4_sha256": "108d0855b51fe1518d042015e97a98597e87db7bc3dd7ea8016893d12f365b68",
+  "mp4_sha256": "65cda7f37669bcee312797e285c9dd32b897cf50de44a6cd082e744e4d5ce81c",
   "captured_frames": 1288,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign01\\BattleAttract\\20261211_151000",
-  "quote_source": "Content/GameData/Campaigns/01/cinematic_quotes.json#BattleOfBorova"
+  "quote_source": "Content/GameData/Campaigns/01/cinematic_quotes.json#BattleOfBorova",
+  "running_lights_recut": {
+    "ship": "Talon 1 (Saber)",
+    "first_frame": 361,
+    "frame_count": 105,
+    "capture_directory": "D:/SSW/Saved/CutsceneRenders/Campaign01/BattleAttract/20261212_110555",
+    "soundtrack_packet_sha256": "f1723f97ba7242da15bafb2effb4f3a767584737538a3da4e718bf4a72623154"
+  }
 }

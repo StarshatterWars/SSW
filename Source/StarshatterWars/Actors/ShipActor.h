@@ -547,6 +547,7 @@ public:
 
     // Exact values last uploaded to the owned Niagara instances.
     float PresentedEnginePower = -1.f;
+    float PresentedEngineEmissiveBoost = -1.f;
     float PresentedEngineThrottleRequest = -1.f;
     float PresentedEngineThrottle = -1.f;
 

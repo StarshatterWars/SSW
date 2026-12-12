@@ -2968,6 +2968,19 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
 {
     auto* Globe = Cast<AWorldScapeRoot>(BodyActorMap.FindRef(TEXT("Janek")));
     if (!bMissionSpace || !IsValid(Globe)) return nullptr;
+    const FVector Station = TerrainRegion::JanekStationLocalPosition();
+    const FVector WorldSite = GetActorLocation() + FVector(Station.Z, Station.X, Station.Y);
+    if (const auto* Grade = JanekRunwayGrade.Get(); Grade &&
+        Grade->GetAttachParentActor() == Globe && Grade->GetActorLocation().Equals(WorldSite, 0.1) &&
+        !Globe->IsHidden())
+    {
+        // Ground collision and the presentation camera both call this path.
+        // The rings stream from the latest observer while runway setup stays fixed.
+        Globe->OverridedPlayerPosition = GetActorLocation() + Observer;
+        ScaleJanekOceanWaves(*Globe);
+        return Globe;
+    }
+
     const OrbitalBody* Body = RuntimeBodyMap.FindRef(TEXT("Janek"));
     const auto* Env = UStarshatterEnvironmentSubsystem::Get();
     const FPlanet* Planet = Env ? Env->PlanetMapByName.Find(TEXT("Janek")) : nullptr;
@@ -2982,8 +2995,6 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     const FVector Up = SiteOnGlobe.GetSafeNormal();
     const FVector East = FVector::VectorPlaneProject(FVector::ForwardVector, Up).GetSafeNormal();
     const FQuat ToSurface = FRotationMatrix::MakeFromXZ(East, Up).ToQuat().Inverse();
-    const FVector Station = TerrainRegion::JanekStationLocalPosition();
-    const FVector WorldSite = GetActorLocation() + FVector(Station.Z, Station.X, Station.Y);
     const FVector GlobeCenter = WorldSite - ToSurface.RotateVector(SiteOnGlobe);
     if (!Globe->GetActorLocation().Equals(GlobeCenter) || !Globe->GetActorQuat().Equals(ToSurface))
         Globe->SetActorLocationAndRotation(GlobeCenter, ToSurface);
@@ -2992,6 +3003,10 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     const bool NeedsSurfaceGrade = !JanekRunwayGrade.IsValid();
     Globe->bGenerateWorldScape = true;
     Globe->bFreezeGeneration = NeedsSurfaceGrade;
+    // The streaming terrain rings can span the entire virtual shadow map.
+    // Keep the terrain as a receiver for aircraft and building shadows.
+    Globe->TerrainCastDynamicShadow = false;
+    Globe->TerrainFarShadow = false;
     Globe->bGenerateCollision = true;
     Globe->bGenerateFoliages = true;
     Globe->bEnableVolumes = true;

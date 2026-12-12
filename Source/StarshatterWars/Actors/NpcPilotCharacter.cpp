@@ -24,6 +24,20 @@ void ANpcPilotCharacter::BeginPlay()
         return;
 
     USkeletalMeshComponent& Body = **BodyPart;
+    const bool bFullFlightSuit = Meshes.ContainsByPredicate([](const USkeletalMeshComponent* Part)
+    {
+        const USkeletalMesh* Mesh = Part->GetSkeletalMeshAsset();
+        return Mesh && Mesh->GetFName() == TEXT("MH_OrionPilot_Mateo_Outfits") &&
+            Part->IsVisible() && !Part->bHiddenInGame;
+    });
+    if (bFullFlightSuit)
+    {
+        // Harbor's suit includes the gloves and boots. Keep the underlying
+        // body driving the costume and separate face without drawing its skin.
+        Body.VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        Body.SetVisibility(false);
+    }
+
     if (PresentationAnimation && Body.GetSkeletalMeshAsset()->GetSkeleton() == PresentationAnimation->GetSkeleton())
         Body.PlayAnimation(PresentationAnimation, true);
 

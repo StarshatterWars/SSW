@@ -42,6 +42,7 @@
 #include "ShipDesignRegistry.h"
 #include "CombatGroup.h"
 #include "SimElement.h"
+#include "SimRegion.h"
 #include "WaypointArrival.h"
 #include "Components/SceneComponent.h"
 #include "Components/ChildActorComponent.h"
@@ -2701,6 +2702,7 @@ void AShipActor::ClearRuntimeMainEngines()
     RuntimeMainEngineEmitters.Empty();
     RuntimeMainEngineBaseScales.Empty();
     PresentedEnginePower = PresentedEngineThrottleRequest = PresentedEngineThrottle = -1.f;
+    PresentedEngineEmissiveBoost = -1.f;
 
     for (USceneComponent* Point : RuntimeMainEnginePoints)
     {
@@ -2791,11 +2793,14 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
         }
     }
 
+    SimRegion* EngineRegion = RuntimeShip ? RuntimeShip->GetRegion() : nullptr;
+    const bool bSurfaceFlight = EngineRegion && EngineRegion->GetTerrain();
     for (UPointLightComponent* Glow : RuntimeIdleEngineLights)
         if (Glow)
         {
             if(Glow->IsVisible()!=bAlive) Glow->SetVisibility(bAlive);
-            const float Intensity=.5f+2.f*FMath::Clamp(MainEngineVisualPower,0.f,1.f);
+            const float Intensity = (.5f + 2.f * FMath::Clamp(MainEngineVisualPower, 0.f, 1.f))
+                * (bSurfaceFlight ? .15f : 1.f);
             if(Glow->Intensity!=Intensity) Glow->SetIntensity(Intensity);
         }
 
@@ -2803,6 +2808,12 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
 
     const bool bCacheParameters = CVarCacheEngineParameters.GetValueOnGameThread() != 0;
     const bool bPowerChanged = !bCacheParameters || PresentedEnginePower != MainEngineVisualPower;
+    // Bright particles fill much of the chase view at runway scale and can
+    // drive automatic exposure and bounce lighting across the pavement.
+    const float EmissiveBoost = bSurfaceFlight
+        ? FMath::Lerp(.32f, .85f, MainEngineVisualPower)
+        : FMath::Lerp(1.1f, 3.2f, MainEngineVisualPower);
+    const bool bEmissiveChanged = !bCacheParameters || PresentedEngineEmissiveBoost != EmissiveBoost;
     for (UStaticMeshComponent* Core : RuntimeEngineCoreGlows)
     {
         if (Core->IsVisible() != bAlive)
@@ -2836,10 +2847,11 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
         if (bPowerChanged)
         {
             Emitter->SetFloatParameter(TEXT("EnginePower"),MainEngineVisualPower);
-            Emitter->SetFloatParameter(TEXT("User.Emissive_Boost"),FMath::Lerp(1.1f,3.2f,MainEngineVisualPower));
             Emitter->SetFloatParameter(TEXT("User.Thrusters_SpawnRate"),650.f*MainEngineVisualPower);
             Emitter->SetFloatParameter(TEXT("User.EnergyCore_SpawnRate"),250.f*MainEngineVisualPower);
         }
+        if (bEmissiveChanged)
+            Emitter->SetFloatParameter(TEXT("User.Emissive_Boost"), EmissiveBoost);
         if (bRequestChanged)
             Emitter->SetFloatParameter(TEXT("ThrottleRequest"), ThrottleRequest);
         if (bThrottleChanged)
@@ -2861,6 +2873,7 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
         }
     }
     PresentedEnginePower = MainEngineVisualPower;
+    PresentedEngineEmissiveBoost = EmissiveBoost;
     PresentedEngineThrottleRequest = ThrottleRequest;
     PresentedEngineThrottle = Throttle;
 }

@@ -515,8 +515,12 @@ struct FMissionCameraRig
                 bLaunchExitBlendActive = false;
         }
         if (Eye.ContainsNaN() || Rotation.ContainsNaN()) return;
-        const bool bLightDeck = bDock && (bLaunchDeckHold || (Deck && Deck->IsLaunchDeck())) && !Player->IsAirborne();
-        if (bLightDeck && !LaunchFill.IsValid())
+        const bool bOnLaunchDeck = bDock && (bLaunchDeckHold || (Deck && Deck->IsLaunchDeck())) && !Player->IsAirborne();
+        // Outdoor runways already have a day/night sun. Applying the hangar
+        // look there made takeoff switch exposure as soon as the wheels lifted.
+        const bool bSurfaceFlight = Region->GetTerrain() != nullptr;
+        const bool bUseLaunchFill = bOnLaunchDeck && !bSurfaceFlight;
+        if (bUseLaunchFill && !LaunchFill.IsValid())
         {
             auto* Fill = NewObject<UPointLightComponent>(CameraActor);
             CameraActor->AddInstanceComponent(Fill);
@@ -532,8 +536,8 @@ struct FMissionCameraRig
         }
         if (auto* Fill = LaunchFill.Get())
         {
-            Fill->SetVisibility(bLightDeck);
-            if (bLightDeck)
+            Fill->SetVisibility(bUseLaunchFill);
+            if (bUseLaunchFill)
             {
                 const double UnitsPerMeter = Visual->GetPresentationUnitsPerMeter();
                 Fill->SetRelativeLocation(FVector(90, 35, 45) * UnitsPerMeter);

@@ -64526,9 +64526,9 @@
               "B": 0,
               "A": 1
             },
-            "Intensity": 1250,
-            "Radius": 100,
-            "Mode": "Blink",
+            "Intensity": 110,
+            "Radius": 2.5,
+            "Mode": "Steady",
             "BlinkInterval": 0.5,
             "PhaseOffset": 0
           },
@@ -64551,11 +64551,11 @@
               "B": 0,
               "A": 1
             },
-            "Intensity": 1250,
-            "Radius": 100,
-            "Mode": "Blink",
+            "Intensity": 110,
+            "Radius": 2.5,
+            "Mode": "Steady",
             "BlinkInterval": 0.5,
-            "PhaseOffset": 0.25
+            "PhaseOffset": 0
           },
           {
             "Name": "Aft",
@@ -64576,9 +64576,9 @@
               "B": 1,
               "A": 1
             },
-            "Intensity": 1250,
-            "Radius": 100,
-            "Mode": "Blink",
+            "Intensity": 110,
+            "Radius": 2.5,
+            "Mode": "Steady",
             "BlinkInterval": 0.5,
             "PhaseOffset": 0
           }

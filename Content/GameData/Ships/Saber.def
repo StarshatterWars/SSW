@@ -85,9 +85,9 @@ navlight: {
    design: "Navigation Lights"
    scale: 1.0
    period: 0.5
-   light: { name: "Port", loc: (-18, -100, 14), color: "red", intensity: 1250, radius: 100, mode: "blink", blink_interval: 0.5, phase: 0.0 }
-   light: { name: "Starboard", loc: (-18, 100, 14), color: "green", intensity: 1250, radius: 100, mode: "blink", blink_interval: 0.5, phase: 0.25 }
-   light: { name: "Aft", loc: (-210, 0, 11), color: "white", intensity: 1250, radius: 100, mode: "blink", blink_interval: 0.5, phase: 0.0 }
+   light: { name: "Port", loc: (-18, -100, 14), color: "red", intensity: 110, radius: 2.5, mode: "steady" }
+   light: { name: "Starboard", loc: (-18, 100, 14), color: "green", intensity: 110, radius: 2.5, mode: "steady" }
+   light: { name: "Aft", loc: (-210, 0, 11), color: "white", intensity: 110, radius: 2.5, mode: "steady" }
 }
 
 weapon: {
