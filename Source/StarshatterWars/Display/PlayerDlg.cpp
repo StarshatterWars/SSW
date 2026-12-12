@@ -474,6 +474,8 @@ void UPlayerDlg::BuildStatsRows()
     AddStatRow(FText::FromString(TEXT("KILLS")), txt_kills);
     AddStatRow(FText::FromString(TEXT("LOSSES")), txt_losses);
     AddStatRow(FText::FromString(TEXT("POINTS")), txt_points);
+    GuildAttributeBonuses = MakeValueText();
+    AddStatRow(INVTEXT("GUILD BONUSES"), GuildAttributeBonuses);
 
     img_rank = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("RankImage"));
     if (img_rank)
@@ -674,6 +676,12 @@ void UPlayerDlg::RefreshUIFromSubsystem()
     if (txt_kills)      txt_kills->SetText(FText::AsNumber(Info.PlayerKills));
     if (txt_losses)     txt_losses->SetText(FText::AsNumber(Info.PlayerLosses));
     if (txt_points)     txt_points->SetText(FText::AsNumber(Info.PlayerPoints));
+    if (GuildAttributeBonuses)
+    {
+        const auto Bonus = GuildCareerProgression::Attributes(Info);
+        GuildAttributeBonuses->SetText(FText::Format(INVTEXT("DEX +{0}  INT +{1}  CHA +{2}"),
+            FText::AsNumber(Bonus.Dexterity), FText::AsNumber(Bonus.Intelligence), FText::AsNumber(Bonus.Charisma)));
+    }
 
     const UEnum* EmpireEnum = StaticEnum<EEMPIRE_NAME>();
     const FString EmpireName = EmpireEnum && EmpireEnum->IsValidEnumValue(Info.Empire)

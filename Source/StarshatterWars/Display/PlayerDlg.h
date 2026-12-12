@@ -175,6 +175,9 @@ protected:
     UPROPERTY()
     TArray<TObjectPtr<UImage>> MedalImages;
 
+    UPROPERTY(Transient)
+    TObjectPtr<UTextBlock> GuildAttributeBonuses;
+
     UPROPERTY()
     TArray<TObjectPtr<UEditableTextBox>> MacroEdits; // 10
 
