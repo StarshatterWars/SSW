@@ -9,7 +9,7 @@
   "campaign": 3,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\03\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d342f5bdb124d9e8059b46df3108ebf8f21aadacab4fe007204b05c671e1ba32",
-  "mp4_sha256": "9c897950366ef3696f068820f2c1115fae4cce17e8aa676d580977f232fee2cc",
+  "mp4_sha256": "9615adeff3f265cefc2476753dd709697f431e90428d6d4146336bddbce797a3",
   "captured_frames": 302,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign03\\01-Campaign-Start\\20261211_221854",
   "ascendance_insert": {
@@ -45,5 +45,12 @@
     "attribution": "Fourth Fleet signal log  /  Borova"
   },
   "isn_corner_bug": "lower left",
-  "broadcast_finish": "Operation Shining Fortress"
+  "broadcast_finish": "Operation Shining Fortress",
+  "map_key": {
+    "alignment": "right",
+    "first_frame": 725,
+    "last_frame": 965,
+    "source": "ArtSource/UI/CampaignMaps/Campaign03-Map.png",
+    "sha256": "05ec0de4fa3f929decf782067dee087712150c7a330bf74f328c8266a8d1de99"
+  }
 }

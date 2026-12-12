@@ -9,7 +9,7 @@
   "campaign": 4,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\04\\Scenes\\01-Campaign-Start.def",
   "source_sha256": "d12de96a000b55d77a58736e6e47bc88a46c0d66071ce7358a2b08ba1203653f",
-  "mp4_sha256": "6fb0bf74995963e70264651c76a83b50b1f8308e6e49528c7cdcb067c8c0c0d6",
+  "mp4_sha256": "c6a63a359a2751a323318a349ea878611faedcf4593dd050962f6164d6695ca1",
   "captured_frames": 167,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign04\\01-Campaign-Start\\20261211_213322",
   "combat_window_unbranded_seconds": [
@@ -39,5 +39,12 @@
     "attribution": "Force:Intel dispatch  /  Ostara"
   },
   "isn_corner_bug": "lower left",
-  "broadcast_finish": "Operation Firestorm"
+  "broadcast_finish": "Operation Firestorm",
+  "map_key": {
+    "alignment": "right",
+    "first_frame": 875,
+    "last_frame": 1295,
+    "source": "ArtSource/UI/CampaignMaps/Campaign04-Map.png",
+    "sha256": "84d679f9aace682d35b1c23a89f6cb24e1c15bcede4058c35bc7c401ce286590"
+  }
 }

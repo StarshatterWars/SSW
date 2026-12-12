@@ -9,7 +9,7 @@
   "campaign": 5,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\05\\Scenes\\01-Operation-Nightfall.def",
   "source_sha256": "5809bb7d202415ecc67b27a1ee1bebc93dd01972d6a474308f22868c9acc94d9",
-  "mp4_sha256": "59e55603797d8bba632a46b95c518140206c39a2a942ce6a7801ec65b501181d",
+  "mp4_sha256": "a0a99992310dbe32cbd1829792936c01a227a037fa41946430b05935980d87cf",
   "captured_frames": 2381,
   "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign05\\01-Operation-Nightfall\\20261211_213558",
   "combat_window_unbranded_seconds": [
@@ -39,5 +39,12 @@
     "attribution": "Fleet briefing notes  /  Garrison approach"
   },
   "isn_corner_bug": "lower left",
-  "broadcast_finish": "Operation Nightfall"
+  "broadcast_finish": "Operation Nightfall",
+  "map_key": {
+    "alignment": "right",
+    "first_frame": 2675,
+    "last_frame": 3335,
+    "source": "ArtSource/UI/CampaignMaps/Campaign05-Nightfall.png",
+    "sha256": "3ed0eee59443423456a8636dc704a403fb125c902ce31a6d750a678e848bbae2"
+  }
 }
