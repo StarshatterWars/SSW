@@ -3537,7 +3537,7 @@ bool UMissionBriefingDlg::StartLiveMission()
         Simulation->UnloadMission();
     }
     Environment->BuildSimRegionsForSim(Simulation);
-    Runtime->BeginMissionPresentation(Builder);
+    Runtime->BeginMissionPresentation(Builder, MissionPtr);
     // Use the selected/generated campaign Mission with its current loadout and orders.
     MissionPtr->SetComplete(false);
     Simulation->OnMissionUnloading.RemoveAll(this);

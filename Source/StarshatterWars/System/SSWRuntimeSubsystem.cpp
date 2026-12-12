@@ -11,6 +11,9 @@
 #include "SSWSessionLobbyGameMode.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "WeaponBlueprintResolver.h"
+#include "WeaponDesignRegistry.h"
+#include "DynamicRHI.h"
+#include "MissionElement.h"
 #include "ShipVisualCatalog.h"
 #include "JanekStationShipActor.h"
 #include "MissileFlightPresentation.h"
@@ -1681,10 +1684,92 @@ void USSWRuntimeSubsystem::RefreshShipPresentationRegion()
             ShipActor->RefreshRuntimePresentationRegion(Region, Pilot);
 }
 
-void USSWRuntimeSubsystem::BeginMissionPresentation(ASystemSceneBuilder* Builder)
+void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
+{
+    if (GUsingNullRHI || GetWorld()->GetNetMode() == NM_DedicatedServer)
+        return;
+
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_PreloadMissionWeaponPresentation);
+    TSet<FString> Requested;
+    TSet<const FWeaponDesign*> Weapons;
+    const auto AddWeapon = [&Requested, &Weapons](const FString& Name)
+    {
+        const FWeaponDesign* Design = WeaponDesignRegistry::Find(Name);
+        if (!Design || Weapons.Contains(Design))
+            return;
+        Weapons.Add(Design);
+        Requested.Add(WeaponBlueprintResolver::ProjectileClassPath(Design->Projectile));
+        if (Design->bPrimary)
+        {
+            Requested.Add(Design->bBeam ? ABeamWeaponActor::BlueprintPathForWeapon(Design->Name)
+                : ABoltWeaponActor::BlueprintPathForWeapon(Design->Name));
+        }
+        else
+        {
+            for (const FString& Source : {Design->Model, Design->Name})
+            {
+                const FString Key = FPaths::GetBaseFilename(Source);
+                if (!Key.IsEmpty() && !Key.Contains(TEXT(" ")))
+                    Requested.Add(FString::Printf(TEXT("/Game/Models/Weapons/%s/BP_%s.BP_%s_C"), *Key, *Key, *Key));
+            }
+            if (Design->Model.StartsWith(TEXT("/Game/")))
+                Requested.Add(Design->Model);
+        }
+    };
+
+    TSet<const FShipDesign*> SeenShips;
+    for (ListIter<MissionElement> Element = Scenario.GetElements(); ++Element;)
+    {
+        const FShipDesign* Design = Element->GetShipDesign();
+        if (!Design || SeenShips.Contains(Design))
+            continue;
+        SeenShips.Add(Design);
+        for (const FShipWeapon& Mount : Design->Weapon)
+            AddWeapon(Mount.WeaponType);
+        for (const FShipHardPoint& Hardpoint : Design->Hardpoint)
+        {
+            AddWeapon(Hardpoint.DesignName);
+            for (const FString& Allowed : Hardpoint.AllowedWeaponTypes)
+                AddWeapon(Allowed);
+        }
+    }
+
+    for (const FString& Path : Requested)
+    {
+        if (!Path.IsEmpty() && FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path)))
+            if (UObject* Asset = LoadObject<UObject>(nullptr, *Path))
+                MissionWeaponPresentationAssets.Add(Asset);
+    }
+
+    if (auto* Pool = GetWorld()->GetSubsystem<UBoltVisualPoolSubsystem>())
+    {
+        TSet<UClass*> Classes;
+        for (UObject* Asset : MissionWeaponPresentationAssets)
+            if (UClass* Class = Cast<UClass>(Asset); UBoltVisualPoolSubsystem::Supports(Class))
+                Classes.Add(Class);
+        for (const FWeaponDesign* Design : Weapons)
+        {
+            if (Design->bPrimary)
+                Classes.Add(Design->bBeam ? ABeamWeaponActor::BlueprintClassForWeapon(Design->Name).Get()
+                    : ABoltWeaponActor::BlueprintClassForWeapon(Design->Name).Get());
+        }
+        for (UClass* Class : Classes)
+        {
+            if (!UBoltVisualPoolSubsystem::Supports(Class))
+                continue;
+            const int32 Count = Class->IsChildOf(ABoltWeaponActor::StaticClass()) ? 8 :
+                Class->IsChildOf(ABeamWeaponActor::StaticClass()) ? 2 : 4;
+            Pool->Prime(Class, Count);
+        }
+    }
+}
+
+void USSWRuntimeSubsystem::BeginMissionPresentation(ASystemSceneBuilder* Builder, Mission* Scenario)
 {
     EndMissionPresentation();
     MissionPresentationBuilder = Builder;
+    if (Builder && Scenario)
+        PreloadMissionWeaponPresentation(*Scenario);
     if (Builder && Sim::GetSim() && Sim::GetSim()->GetActiveRegion())
     {
         Ship* PlayerShip = Sim::GetSim()->GetPlayerShip();
@@ -1736,6 +1821,7 @@ void USSWRuntimeSubsystem::HandleMissionUnloading()
 void USSWRuntimeSubsystem::EndMissionPresentation()
 {
     SelectedJumpRoute.Reset();
+    MissionWeaponPresentationAssets.Reset();
     if(auto* Surface=NativeTerrain.Get())Surface->Destroy();NativeTerrain.Reset();
     ClearMissionWaypoints();
     ClearProjectileVisuals();
@@ -1809,7 +1895,7 @@ void USSWRuntimeSubsystem::ClearProjectileVisuals()
     auto* Pool=GetWorld()?GetWorld()->GetSubsystem<UBoltVisualPoolSubsystem>():nullptr;
     for(auto& Pair:ProjectileVisuals)if(auto* Actor=Pair.Value.Get())
     {
-        if(auto* Bolt=Cast<ABoltWeaponActor>(Actor);Bolt && Pool) Pool->Release(Bolt);
+        if(Pool) Pool->Release(Actor);
         else Actor->Destroy();
     }
     ProjectileVisuals.Empty(); ProjectileMeshes.Empty(); ProjectileFallbackMesh=nullptr;
@@ -1938,6 +2024,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
     UWorld* World=GetWorld();
     SimRegion* Region=SimInstance?SimInstance->GetActiveRegion():nullptr;
     if(!World || !Region || !MissionPresentationBuilder.IsValid()){ClearProjectileVisuals();return;}
+    auto* Pool = World->GetSubsystem<UBoltVisualPoolSubsystem>();
     TSet<SimShot*> Alive;
     const double UnitsPerMeter = GetPresentationUnitsPerMeter(Region);
     const auto Shots=ProjectilePresentationList::Collect(*Region);
@@ -1983,10 +2070,18 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
                     const TSubclassOf<ABeamWeaponActor> BeamClass = Override && Override->IsChildOf(ABeamWeaponActor::StaticClass())
                         ? TSubclassOf<ABeamWeaponActor>(Override)
                         : ABeamWeaponActor::BlueprintClassForWeapon(ANSI_TO_TCHAR(Shot->GetDesign()->name.data()));
-                    Beam=ABeamWeaponActor::SpawnBeam(World,BeamClass,Start,Position,nullptr,UnitsPerMeter);
-                    if(Beam){
-                        Beam->BeginSimulationBeam(ANSI_TO_TCHAR(Shot->GetDesign()->name.data()));
-                        ProjectileVisuals.Add(Shot,Beam);
+                    const FString WeaponName = ANSI_TO_TCHAR(Shot->GetDesign()->name.data());
+                    if (Pool)
+                    {
+                        Beam = Cast<ABeamWeaponActor>(Pool->AcquireProjectile(BeamClass.Get(), Start, FRotator::ZeroRotator));
+                        if (Beam)
+                            Beam->BeginPooledSimulationBeam(WeaponName, Start, Position, UnitsPerMeter);
+                    }
+                    else
+                    {
+                        Beam = ABeamWeaponActor::SpawnBeam(World, BeamClass, Start, Position, nullptr, UnitsPerMeter);
+                        if (Beam)
+                            Beam->BeginSimulationBeam(WeaponName);
                     }
                 }
                 if(Beam){Beam->SetPresentationClock(bPresentationPaused,TimeCompression);Beam->SetBeamPoints(Start,Position);
@@ -2008,7 +2103,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
                     FActorSpawnParameters Params;
                     Params.ObjectFlags |= RF_Transient;
                     Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-                    if(auto* Pool=World->GetSubsystem<UBoltVisualPoolSubsystem>())
+                    if(Pool)
                         Bolt=Pool->Acquire(BoltClass,Position,Direction.Rotation());
                     else Bolt=World->SpawnActor<ABoltWeaponActor>(BoltClass,Position,Direction.Rotation(),Params);
                     if (Bolt)
@@ -2043,8 +2138,9 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
                 FActorSpawnParameters MissileParams;
                 MissileParams.ObjectFlags |= RF_Transient;
                 MissileParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-                ExistingVisual = World->SpawnActor<AActor>(MissileClass, Position,
-                    MissileRotation, MissileParams);
+                ExistingVisual = Pool && UBoltVisualPoolSubsystem::Supports(MissileClass)
+                    ? Pool->AcquireProjectile(MissileClass, Position, MissileRotation)
+                    : World->SpawnActor<AActor>(MissileClass, Position, MissileRotation, MissileParams);
                 if (ExistingVisual)
                 {
                     // Visual only: legacy SimShot controls flight, impacts and lifetime.
@@ -2088,12 +2184,11 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
         }
         if (Visual) Visual->SetActorLocationAndRotation(Position, MissileRotation);
     }
-    auto* Pool=World->GetSubsystem<UBoltVisualPoolSubsystem>();
     for(auto It=ProjectileVisuals.CreateIterator();It;++It)if(!Alive.Contains(It.Key()))
     {
         if(auto* Actor=It.Value().Get())
         {
-            if(auto* Bolt=Cast<ABoltWeaponActor>(Actor);Bolt && Pool) Pool->Release(Bolt);
+            if(Pool) Pool->Release(Actor);
             else Actor->Destroy();
         }
         It.RemoveCurrent();

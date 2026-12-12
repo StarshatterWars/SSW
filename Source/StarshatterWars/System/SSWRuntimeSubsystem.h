@@ -32,6 +32,7 @@
 class Starshatter;
 class SimUniverse;
 class Sim;
+class Mission;
 class CameraManager;
 class MultiController;
 
@@ -133,7 +134,7 @@ public:
     FVector GetVisualLocationForRegion(SimRegion* Region, const FVector& SimPoint) const;
     double GetPresentationUnitsPerMeter(SimRegion* Region) const;
     bool GetCarrierVisualPoint(const Ship* Carrier, const FVector& SimPoint, FVector& OutPoint) const;
-    void BeginMissionPresentation(ASystemSceneBuilder* Builder);
+    void BeginMissionPresentation(ASystemSceneBuilder* Builder, Mission* Scenario = nullptr);
     void EndMissionPresentation();
     void SetSelectedJumpRoute(const TArray<FString>& Route) { SelectedJumpRoute = Route; }
     const TArray<FString>& GetSelectedJumpRoute() const { return SelectedJumpRoute; }
@@ -167,9 +168,12 @@ private:
     TWeakObjectPtr<AWaypointActor> AsteroidFieldContact;
     TMap<class Asteroid*,TWeakObjectPtr<AActor>> AsteroidVisuals;
     UPROPERTY(Transient) TMap<int32, TObjectPtr<UStaticMesh>> AsteroidVariantMeshes;
+    void PreloadMissionWeaponPresentation(Mission& Scenario);
     void UpdateProjectileVisuals(bool bPresentationPaused);
     void ClearProjectileVisuals();
     TMap<SimShot*, TWeakObjectPtr<AActor>> ProjectileVisuals;
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UObject>> MissionWeaponPresentationAssets;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> ProjectileFallbackMesh;
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UStaticMesh>> ProjectileMeshes;
     TWeakObjectPtr<ASystemSceneBuilder> MissionPresentationBuilder;

@@ -30,6 +30,7 @@ public:
     static TSubclassOf<ABeamWeaponActor> BlueprintClassForWeapon(const FString& Name);
     static FString BlueprintPathForWeapon(const FString& Name);
     virtual void BeginSimulationBeam(const FString& Name);
+    void BeginPooledSimulationBeam(const FString& Name, const FVector& Start, const FVector& End, double UnitsPerMeter);
     virtual void SetPresentationClock(bool bPaused,float Dilation);
     // Presentation metadata from an authoritative, real asteroid intersection.
     virtual void SetMiningContact(bool bContact, FName Mineral, FName Crystal) {}

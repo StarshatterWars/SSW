@@ -5,6 +5,8 @@
 #include "Engine/World.h"
 #include "BoltVisualPoolSubsystem.h"
 #include "BoltWeaponActor.h"
+#include "BeamWeaponActor.h"
+#include "MissileActor.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBoltVisualPoolTest,"Starshatter.Weapons.BoltPoolLifecycle",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FBoltVisualPoolTest::RunTest(const FString&)
@@ -30,6 +32,37 @@ bool FBoltVisualPoolTest::RunTest(const FString&)
     TestEqual(TEXT("Reuse recorded"),Pool->GetReuseCount(),uint64(1));
     Second->BeginSimulationFlight(false);TestFalse(TEXT("Activation restores visibility"),Second->IsHidden());
     TestTrue(TEXT("Pooled bolt restores legacy scale in a ground region"), Second->GetActorScale3D().Equals(AuthoredScale));
-    Pool->Release(Second);return true;
+    Pool->Release(Second);
+
+    Pool->Prime(AMissileActor::StaticClass(), 4);
+    TestEqual(TEXT("Mission priming allocates four missiles"), Pool->GetIdleCount(), 5);
+    const uint64 AfterPrime = Pool->GetSpawnCount();
+    Pool->Prime(AMissileActor::StaticClass(), 4);
+    TestEqual(TEXT("Repeated priming does not allocate more missiles"), Pool->GetSpawnCount(), AfterPrime);
+    auto* FirstMissile = Cast<AMissileActor>(Pool->AcquireProjectile(AMissileActor::StaticClass(),
+        FVector::ZeroVector, FRotator::ZeroRotator));
+    if (!TestNotNull(TEXT("Prewarmed missile available"), FirstMissile))
+        return false;
+    TestEqual(TEXT("First missile uses the mission reserve"), Pool->GetSpawnCount(), AfterPrime);
+    const FVector MissileScale = FirstMissile->GetActorScale3D();
+    FirstMissile->SetActorScale3D(MissileScale * 100.0);
+    Pool->Release(FirstMissile);
+    auto* ReusedMissile = Pool->AcquireProjectile(AMissileActor::StaticClass(), FVector(100, 0, 0), FRotator::ZeroRotator);
+    TestEqual(TEXT("Missile visual is reused"), ReusedMissile, static_cast<AActor*>(FirstMissile));
+    TestTrue(TEXT("Missile scale does not accumulate"), ReusedMissile->GetActorScale3D().Equals(MissileScale));
+    Pool->Release(ReusedMissile);
+
+    auto* Beam = Cast<ABeamWeaponActor>(Pool->AcquireProjectile(ABeamWeaponActor::StaticClass(),
+        FVector::ZeroVector, FRotator::ZeroRotator));
+    if (!TestNotNull(TEXT("Beam visual available"), Beam))
+        return false;
+    const FVector BeamScale = Beam->GetActorScale3D();
+    Beam->BeginPooledSimulationBeam(TEXT(""), FVector::ZeroVector, FVector(100, 0, 0), 100.0);
+    Pool->Release(Beam);
+    auto* ReusedBeam = Pool->AcquireProjectile(ABeamWeaponActor::StaticClass(), FVector(10, 0, 0), FRotator::ZeroRotator);
+    TestEqual(TEXT("Beam visual is reused"), ReusedBeam, static_cast<AActor*>(Beam));
+    TestTrue(TEXT("Beam scale does not accumulate"), ReusedBeam->GetActorScale3D().Equals(BeamScale));
+    Pool->Release(ReusedBeam);
+    return true;
 }
 #endif

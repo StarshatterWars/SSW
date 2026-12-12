@@ -1,5 +1,7 @@
 #include "BoltVisualPoolSubsystem.h"
 #include "BoltWeaponActor.h"
+#include "BeamWeaponActor.h"
+#include "MissileActor.h"
 #include "Engine/World.h"
 #include "NiagaraComponent.h"
 #include "Components/AudioComponent.h"
@@ -15,10 +17,23 @@ bool UBoltVisualPoolSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 }
 ABoltWeaponActor* UBoltVisualPoolSubsystem::Acquire(TSubclassOf<ABoltWeaponActor> Class,const FVector& Position,const FRotator& Rotation)
 {
-    auto* World=GetWorld();if(!World || !Class) return nullptr;
-    ABoltWeaponActor* Actor=nullptr;
+    return Cast<ABoltWeaponActor>(AcquireProjectile(Class.Get(), Position, Rotation));
+}
+
+bool UBoltVisualPoolSubsystem::Supports(const UClass* Class)
+{
+    return Class && (Class->IsChildOf(ABoltWeaponActor::StaticClass()) ||
+        Class->IsChildOf(ABeamWeaponActor::StaticClass()) || Class->IsChildOf(AMissileActor::StaticClass()));
+}
+
+AActor* UBoltVisualPoolSubsystem::AcquireProjectile(UClass* Class, const FVector& Position, const FRotator& Rotation)
+{
+    auto* World = GetWorld();
+    if (!World || !Supports(Class))
+        return nullptr;
+    AActor* Actor = nullptr;
     if(CVarBoltVisualPooling.GetValueOnGameThread()!=0)
-        if(auto* Bucket=Buckets.Find(Class.Get()))
+        if(auto* Bucket=Buckets.Find(Class))
             while(!Bucket->Idle.IsEmpty() && !Actor)
             {
                 auto* Candidate=Bucket->Idle.Pop(EAllowShrinking::No).Get();
@@ -32,26 +47,61 @@ ABoltWeaponActor* UBoltVisualPoolSubsystem::Acquire(TSubclassOf<ABoltWeaponActor
         Spawn.ObjectFlags|=RF_Transient;
         Spawn.OverrideLevel=World->PersistentLevel;
         Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        Actor=World->SpawnActor<ABoltWeaponActor>(Class,Position,Rotation,Spawn);
+        Actor = World->SpawnActor<AActor>(Class, Position, Rotation, Spawn);
+        if (Actor && !Actor->IsA<ABoltWeaponActor>())
+            AuthoredScales.Add(Actor, Actor->GetActorScale3D());
         if(Actor) ++SpawnCount;
     }
     if(Actor)
     {
+        if (const FVector* Scale = AuthoredScales.Find(Actor))
+            Actor->SetActorScale3D(*Scale);
+        Actor->SetActorHiddenInGame(false);
         Actor->SetLifeSpan(0);Actor->SetActorEnableCollision(false);
         Actor->SetActorLocationAndRotation(Position,Rotation,false,nullptr,ETeleportType::TeleportPhysics);
         // BeginSimulationFlight remains the caller's activation boundary.
     }
     return Actor;
 }
-void UBoltVisualPoolSubsystem::Release(ABoltWeaponActor* Actor)
+void UBoltVisualPoolSubsystem::Prime(UClass* Class, int32 Count)
+{
+    if (!Supports(Class) || CVarBoltVisualPooling.GetValueOnGameThread() == 0)
+        return;
+
+    const auto* Bucket = Buckets.Find(Class);
+    const int32 Existing = Bucket ? Bucket->Idle.Num() : 0;
+    if (Existing >= Count)
+        return;
+
+    const int32 Capacity = FMath::Min3(Count, MaximumIdlePerClass, MaximumIdleTotal - IdleCount + Existing);
+    TArray<AActor*, TInlineAllocator<16>> Prepared;
+    for (int32 Index = 0; Index < Capacity; ++Index)
+        if (AActor* Actor = AcquireProjectile(Class, FVector::ZeroVector, FRotator::ZeroRotator))
+            Prepared.Add(Actor);
+    for (AActor* Actor : Prepared)
+        Release(Actor);
+}
+
+void UBoltVisualPoolSubsystem::Release(AActor* Actor)
 {
     if(!IsValid(Actor) || IdleActors.Contains(Actor)) return;
     auto* World=GetWorld();
-    if(!World || World->bIsTearingDown || Actor->GetWorld()!=World || CVarBoltVisualPooling.GetValueOnGameThread()==0)
-    {Actor->Destroy();return;}
+    if(!World || World->bIsTearingDown || Actor->GetWorld()!=World || !Supports(Actor->GetClass()) ||
+        CVarBoltVisualPooling.GetValueOnGameThread()==0)
+    {
+        AuthoredScales.Remove(Actor);
+        Actor->Destroy();
+        return;
+    }
     auto& Bucket=Buckets.FindOrAdd(Actor->GetClass());
     if(IdleCount>=MaximumIdleTotal || Bucket.Idle.Num()>=MaximumIdlePerClass)
-    {Actor->Destroy();return;}
+    {
+        AuthoredScales.Remove(Actor);
+        Actor->Destroy();
+        return;
+    }
+    if (auto* Missile = Cast<AMissileActor>(Actor))
+        Missile->SetSimulationExhaust(false, false, 1.f);
     Actor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
     Actor->SetLifeSpan(0);Actor->SetActorTickEnabled(false);
     Actor->SetActorEnableCollision(false);Actor->SetActorHiddenInGame(true);
@@ -66,6 +116,6 @@ void UBoltVisualPoolSubsystem::Deinitialize()
 {
     for(auto& Pair:Buckets)
         for(const auto& Pointer:Pair.Value.Idle) if(auto* Actor=Pointer.Get();IsValid(Actor)) Actor->Destroy();
-    Buckets.Empty();IdleActors.Empty();IdleCount=0;
+    Buckets.Empty();IdleActors.Empty();AuthoredScales.Empty();IdleCount=0;
     Super::Deinitialize();
 }

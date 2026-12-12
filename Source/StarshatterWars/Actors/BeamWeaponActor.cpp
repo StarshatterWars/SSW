@@ -261,6 +261,17 @@ void ABeamWeaponActor::OnConstruction(const FTransform& Transform)
 {
  Super::OnConstruction(Transform);BeamFX->SetAsset(BeamSystem);
 }
+void ABeamWeaponActor::BeginPooledSimulationBeam(const FString& Name, const FVector& Start, const FVector& End, double UnitsPerMeter)
+{
+    PresentationUnitsPerMeter = FMath::IsFinite(UnitsPerMeter) && UnitsPerMeter > 0.0 ? UnitsPerMeter : 1.0;
+    SetActorScale3D(GetActorScale3D() * PresentationUnitsPerMeter);
+    Age = 0.0f;
+    bVisualParametersInitialized = false;
+    BeginSimulationBeam(Name);
+    SetBeamPoints(Start, End);
+    SetBeamActive(true);
+}
+
 void ABeamWeaponActor::BeginSimulationBeam(const FString& Name)
 {
  bSimulationControlled=true;SetActorTickEnabled(false);WeaponDefinitionName=Name;
