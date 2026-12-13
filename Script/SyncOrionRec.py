@@ -6,7 +6,7 @@ p=root/'ArtSource/Assets/Orion/Wayfinding/DeckPlans/OrionRoomIndex.json'
 doc=json.loads(p.read_text(encoding='utf8'))
 D=doc['decks']
 def bays(deck):
-    return ['Games arcade','Fleet bar','Billiards','Card casino','Crew lounge'] if deck==8 else ['Crew lounge','Billiards','Games arcade','Fleet bar','Card casino']
+    return ['Games arcade','Fleet bar','Billiards','Card casino','Crew lounge'] if deck==8 else ['MWR Cinema','Billiards','Games arcade','Fleet bar','Card casino']
 def update():
     d=D['7']
     old={'D07-P-01','D07-S-02','D07-P-61','D07-S-62'}

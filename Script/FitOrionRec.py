@@ -265,3 +265,7 @@ layout.set_editor_property('interior_signs',signs+newsigns)
 assert assets.save_loaded_asset(layout,False)
 (root/'Saved/RecInventory.json').write_text(json.dumps(report))
 u.log('RecComplete '+str(len(report)))
+# Finish the standard fit with fitted cinema rooms and the table hold-downs.
+import runpy
+for script in ('FitOrionCinemas','MountOrionCardTables'):
+    runpy.run_path(str(root/'Script'/(script+'.py')))

@@ -16984,7 +16984,7 @@
         },
         {
           "code": "D09-REC-P1",
-          "name": "Crew lounge",
+          "name": "MWR Cinema",
           "side": -1,
           "door": [
             480,
@@ -17084,7 +17084,7 @@
         },
         {
           "code": "D09-REC-S1",
-          "name": "Crew lounge",
+          "name": "MWR Cinema",
           "side": 1,
           "door": [
             480,
@@ -19458,7 +19458,7 @@
         },
         {
           "actor": "D09-REC-P1",
-          "label": "D09-REC-P1 Crew lounge",
+          "label": "D09-REC-P1 MWR Cinema",
           "origin_cm": [
             48000,
             -18700,
@@ -19468,27 +19468,11 @@
           "contents": [
             {
               "asset": "/Engine/BasicShapes/Cube.Cube",
-              "count": 28
+              "count": 29
             },
             {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
-              "count": 6
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
-              "count": 1
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionTableMount.SM_OrionTableMount",
+              "count": 24
             },
             {
               "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
@@ -19496,23 +19480,15 @@
             },
             {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
-              "count": 6
+              "count": 4
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
-              "count": 12
-            },
-            {
-              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
-              "count": 10
-            },
-            {
-              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Chair.SM_Chair",
               "count": 24
             },
             {
-              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Foosball.SM_Foosball",
-              "count": 2
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionCinemaFrame.SM_OrionCinemaFrame",
+              "count": 1
             },
             {
               "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
@@ -19702,7 +19678,7 @@
         },
         {
           "actor": "D09-REC-S1",
-          "label": "D09-REC-S1 Crew lounge",
+          "label": "D09-REC-S1 MWR Cinema",
           "origin_cm": [
             48000,
             18700,
@@ -19712,27 +19688,11 @@
           "contents": [
             {
               "asset": "/Engine/BasicShapes/Cube.Cube",
-              "count": 28
+              "count": 29
             },
             {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
-              "count": 6
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
-              "count": 1
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionTableMount.SM_OrionTableMount",
+              "count": 24
             },
             {
               "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
@@ -19740,23 +19700,15 @@
             },
             {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
-              "count": 6
+              "count": 4
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
-              "count": 12
-            },
-            {
-              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
-              "count": 10
-            },
-            {
-              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Chair.SM_Chair",
               "count": 24
             },
             {
-              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Foosball.SM_Foosball",
-              "count": 2
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionCinemaFrame.SM_OrionCinemaFrame",
+              "count": 1
             },
             {
               "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",

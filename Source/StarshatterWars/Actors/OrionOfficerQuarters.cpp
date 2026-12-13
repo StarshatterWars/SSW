@@ -1,5 +1,6 @@
 #include "OrionOfficerQuarters.h"
 #include "OrionCasinoCrew.h"
+#include "OrionCinema.h"
 #include "AfterglowStage.h"
 
 #include "Components/StaticMeshComponent.h"
@@ -49,6 +50,13 @@ void AOrionOfficerQuarters::RebuildFurnishings()
 void AOrionOfficerQuarters::BeginPlay()
 {
     Super::BeginPlay();
+    if (Furnishings.ContainsByPredicate([](const FOrionQuarterProp& P)
+        { return P.Mesh && P.Mesh->GetFName()==TEXT("SM_OrionCinemaFrame"); }))
+    {
+        auto* Cinema=NewObject<UOrionCinema>(this);
+        AddInstanceComponent(Cinema);
+        Cinema->RegisterComponent();
+    }
     const auto* RingTable=Furnishings.FindByPredicate([](const FOrionQuarterProp& P)
         { return P.Mesh && P.Mesh->GetFName()==TEXT("SM_GameTable"); });
     if (GetNetMode()==NM_Standalone && RingTable)

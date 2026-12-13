@@ -143,7 +143,7 @@
     "number": 15,
     "frame": 2,
     "code": "D09-REC-P1",
-    "room_type": "Crew lounge",
+    "room_type": "MWR Cinema",
     "door": [
       480,
       -179
@@ -173,7 +173,7 @@
     "number": 18,
     "frame": 2,
     "code": "D09-REC-S1",
-    "room_type": "Crew lounge",
+    "room_type": "MWR Cinema",
     "door": [
       480,
       179
