@@ -11,10 +11,10 @@ bool FWeaponProjectileFieldTest::RunTest(const FString&)
 {
     const auto Before=WeaponDesignRegistry::GetAll();
     ON_SCOPE_EXIT{WeaponDesignRegistry::Clear();for(const auto& P:Before)WeaponDesignRegistry::RegisterDesign(P.Key,P.Value);};
-    auto* Table=NewObject<UDataTable>();Table->RowStruct=FWeaponDesign::StaticStruct();
-    auto* Importer=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());Importer->WeaponDesignDataTable=Table;
-    const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/Wep.def");
-    const auto Ansi=StringCast<ANSICHAR>(*File);Importer->LoadWeaponDesign(Ansi.Get());
+    auto* Table=NewObject<UDataTable>();
+    const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/wep.json");
+    if (!TestTrue(TEXT("Canonical weapon data loads"), UStarshatterWeaponDesignSubsystem::ImportJsonCatalog(*Table, File))) return false;
+    NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>())->LoadWeaponDesigns();
     auto* Saved=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_WeaponDesign.DT_WeaponDesign"));
     if(!TestNotNull(TEXT("Persisted weapon table"),Saved))return false;
     int32 Count=0;
@@ -23,7 +23,7 @@ bool FWeaponProjectileFieldTest::RunTest(const FString&)
         const auto* Row=reinterpret_cast<const FWeaponDesign*>(P.Value);
         if(!Row->bPrimary || Row->bBeam || Row->GraphicType!=3)continue;
         ++Count;
-        TestFalse(TEXT("Wep.def bolt has a projectile"),Row->Projectile.IsEmpty());
+        TestFalse(TEXT("Canonical bolt has a projectile"),Row->Projectile.IsEmpty());
         const FWeaponDesign* Persisted=nullptr;
         for(const auto& Entry:Saved->GetRowMap()) {
             const auto* Candidate=reinterpret_cast<const FWeaponDesign*>(Entry.Value);

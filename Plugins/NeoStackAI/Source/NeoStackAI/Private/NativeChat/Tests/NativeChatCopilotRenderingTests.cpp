@@ -1,0 +1,93 @@
+// Copyright 2026 Betide Studio. All Rights Reserved.
+#if WITH_DEV_AUTOMATION_TESTS
+#include "NativeChat/Tests/NativeChatRenderingRequirements.h"
+#include "NativeChat/Tests/NativeChatCopilotTestFixture.h"
+#include "NativeChat/NativeChatStyle.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Slate/WidgetRenderer.h"
+#include "Rendering/SlateRenderer.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "RenderingThread.h"
+#include "ImageUtils.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SExpandableArea.h"
+#include "Styling/WidgetStyle.h"
+
+namespace NeoStackNativeChat
+{
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNativeCopilotRendering, "NeoStack.NativeChat.ClientConnections.CopilotRendering",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter | EAutomationTestFlags::NonNullRHI)
+bool FNativeCopilotRendering::RunTest(const FString&)
+{
+	if (!RequireNativeChatRendering(*this)) return false;
+#if PLATFORM_WINDOWS && PLATFORM_CPU_X86_FAMILY
+	using namespace NeoStackClientReadiness;
+	FNativeChatBackgroundJobs Jobs; if (!Jobs.Start(1, 8)) return false;
+	FWidgetRenderer Renderer(false, false);
+	const FString Output = FPaths::ProjectSavedDir() / TEXT("Automation/NativeCopilotRendering");
+	IFileManager::Get().MakeDirectory(*Output, true);
+	struct FCase { EClient Client; ESurface Surface; int32 Width; float Scale; const TCHAR* Name; };
+	const FCase Cases[] = {{EClient::Copilot, ESurface::Desktop, 320, 1, TEXT("copilot-app-320.png")},
+		{EClient::Copilot, ESurface::CLI, 480, 1.25f, TEXT("copilot-cli-480-dpi125.png")},
+		{EClient::Claude, ESurface::CLI, 640, 1, TEXT("claude-shared-640.png")}};
+	FString Geometry = TEXT("capture,control,x,y,width,height\n"); int32 Captures = 0;
+	for (const auto& Case : Cases)
+	{
+		const auto Panel = BuildNativeClientConnectionsForTest(CopilotTest::Inputs(Jobs));
+		SelectNativeClientForTest(Panel, Case.Client, Case.Surface);
+		TestTrue(TEXT("Routed synthetic setup settled"), CopilotTest::Settle(Panel, Jobs));
+		TestTrue(TEXT("Shared removal impact visible"), CopilotTest::Text(Panel, TEXT("NativeConnect.Scope")).Contains(TEXT("Claude Code and GitHub Copilot")) && CopilotTest::Text(Panel, TEXT("NativeConnect.Scope")).Contains(TEXT("disconnects both")));
+		// Scope and Remove live under the collapsed management disclosure.
+		if (const auto Details = StaticCastSharedPtr<SExpandableArea>(CopilotTest::Control(Panel, TEXT("NativeConnect.Details")))) Details->SetExpanded(true);
+		const auto Root = SNew(SBorder).BorderImage(&FNativeChatStyle::Get().Panel).Padding(12)[Panel];
+		// The settings shell scrolls this content in a shorter viewport. Capture
+		// the complete body here so narrow wrapping and remove impact are readable.
+		const FVector2D Pixels(Case.Width * Case.Scale, 1280 * Case.Scale);
+		auto* Target = NewObject<UTextureRenderTarget2D>();
+		if (!TestNotNull(TEXT("Float rendering target"), Target)) { ShutdownNativeClientConnectionsForTest(Panel); Jobs.Shutdown(); return false; }
+		Target->ClearColor = FLinearColor::Transparent;
+		Target->InitCustomFormat(FMath::RoundToInt(Pixels.X), FMath::RoundToInt(Pixels.Y), PF_FloatRGBA, true);
+		Target->UpdateResourceImmediate(true); Target->AddToRoot();
+		for (int32 Pass = 0; Pass < 4; ++Pass)
+		{
+			Renderer.DrawWidget(Target, Root, Case.Scale, Pixels, .016f); FlushRenderingCommands();
+			const auto SlateRenderer = FSlateApplication::Get().GetRenderer();
+			FSlateRenderer::FScopedAcquireDrawBuffer Empty(*SlateRenderer); SlateRenderer->DrawWindows(Empty.GetDrawBuffer()); FlushRenderingCommands();
+		}
+		FReadSurfaceDataFlags ReadFlags; ReadFlags.SetLinearToGamma(true); TArray<FColor> Bitmap;
+		if (TestTrue(TEXT("Real pixel readback"), Target->GameThread_GetRenderTargetResource()->ReadPixels(Bitmap, ReadFlags)))
+		{
+			const FColor Expected = FNativeChatStyle::Get().Panel.GetTint(FWidgetStyle()).ToFColorSRGB();
+			if (!Bitmap.IsEmpty())
+			{
+				const FColor Sample = Bitmap.Last();
+				TestTrue(TEXT("No duplicate gamma transform"), FMath::Abs(int32(Sample.R) - Expected.R) <= 2 && FMath::Abs(int32(Sample.G) - Expected.G) <= 2 && FMath::Abs(int32(Sample.B) - Expected.B) <= 2);
+			}
+			for (auto& Pixel : Bitmap) Pixel.A = 255;
+			TArray64<uint8> Png; FImageUtils::PNGCompressImageArray(FMath::RoundToInt(Pixels.X), FMath::RoundToInt(Pixels.Y), MakeArrayView(Bitmap), Png);
+			if (TestTrue(TEXT("Save routed shared setup capture"), FFileHelper::SaveArrayToFile(Png, *(Output / Case.Name)))) ++Captures;
+		}
+		for (FName Name : {FName("NativeConnect.Title"), FName("NativeConnect.Status"), FName("NativeConnect.NextStep"),
+			FName("NativeConnect.Connect"), FName("NativeConnect.Remove"), FName("NativeConnect.Scope")})
+		{
+			const auto Widget = CopilotTest::Control(Panel, Name);
+			if (!TestTrue(TEXT("Real routed setup control exists"), Widget.IsValid())) continue;
+			// Recovery hands the primary slot to Repair; a collapsed control has no geometry.
+			if (!Widget->GetVisibility().IsVisible()) continue;
+			const auto Position = Widget->GetCachedGeometry().GetAbsolutePosition();
+			const auto Size = Widget->GetCachedGeometry().GetAbsoluteSize();
+			TestTrue(FString(Case.Name) + TEXT(" ") + Name.ToString() + TEXT(" fits"), Size.X > 0 && Size.Y > 0 && Position.X >= 0 && Position.Y >= 0 && Position.X + Size.X <= Pixels.X + 1 && Position.Y + Size.Y <= Pixels.Y + 1);
+			Geometry += FString::Printf(TEXT("%s,%s,%.2f,%.2f,%.2f,%.2f\n"), Case.Name, *Name.ToString(), Position.X, Position.Y, Size.X, Size.Y);
+		}
+		ShutdownNativeClientConnectionsForTest(Panel); Target->RemoveFromRoot();
+	}
+	Jobs.Shutdown(); FlushRenderingCommands();
+	TestEqual(TEXT("Three consumer/narrow/DPI captures"), Captures, 3);
+	TestTrue(TEXT("Save geometry"), FFileHelper::SaveStringToFile(Geometry, *(Output / TEXT("geometry.csv"))));
+#endif
+	return true;
+}
+}
+#endif

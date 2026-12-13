@@ -330,6 +330,11 @@ namespace MissionUIStyle
         return FontInfo;
     }
 
+    FSlateFontInfo GetCaptionFont(int32 Size)
+    {
+        return GetLimerickFont(Size);
+    }
+
     FSlateFontInfo GetHeaderFont(int32 Size)
     {
         return GetSerpentineFont(Size);

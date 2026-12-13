@@ -7,6 +7,8 @@
 	"storyPoints": 325,
 	"rowName": "None",
 	"id": 4005,
+	"briefingVoiceOver": "Protect Rescue Escort. Intercept Zolon Strike Flight.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm", "Omari": "/Game/Audio/Mission/Omari/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm", "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm", "Lani": "/Game/Audio/Mission/Lani/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm", "Asha": "/Game/Audio/Mission/Asha/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm", "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm", "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm"},
 	"missionName": "Tarsus: Rescue Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Tarsus",

@@ -39,13 +39,6 @@ bool FNativeHullSkinTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Legacy bump texture key retained"),Cell.BumpTextureName,FString("MAIN_B"));
     TestEqual(TEXT("Legacy emissive texture key retained"),Cell.EmissiveTextureName,FString("MAIN_G2"));
     TestTrue(TEXT("Explicit color and scalar flags retained"),Cell.bHasAmbientColor&&Cell.bHasDiffuseColor&&Cell.bHasSpecularPower&&Cell.bHasBumpScale);
-    FShipDesign OldRow;OldRow.ShipName=TEXT("CargoA");
-    FShipSkin OldSkin;OldSkin.Name=TEXT("Blue");OldSkin.SourceFile=TEXT("CargoA.def");
-    FSkinMtlCell OldCell;OldCell.MaterialName=TEXT("Hull");OldSkin.Cells.Add(OldCell);OldRow.Skin.Add(OldSkin);
-    TUniquePtr<ShipDesign> Hydrated(ShipDesignRegistry::ConvertToLegacyDesign(TEXT("CargoA"),OldRow));
-    const Skin* HydratedBlue=Hydrated->FindSkin("Blue");
-    TestTrue(TEXT("Existing tables recover missing legacy skin metadata without reimport"),
-        HydratedBlue && HydratedBlue->GetNativeDefinition() && HydratedBlue->GetNativeDefinition()->Cells[0].TextureName==TEXT("MAIN_D2"));
     const FName Key(TEXT("F15_AuditSkin"));
     if(ShipDesignRegistry::Has(Key)) {AddError(TEXT("Audit design key unexpectedly exists"));return false;}
     ON_SCOPE_EXIT {

@@ -10,7 +10,6 @@
 #include "SimElement.h"
 #include "FlightDeck.h"
 #include "ShipActor.h"
-#include "DataLoader.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "UObject/StrongObjectPtr.h"
@@ -26,7 +25,7 @@ public:
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAutolandTargetSelectionTest,"Starshatter.Carrier.Recovery.ManualTargetsDuringAutoland",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FAutolandTargetSelectionTest::RunTest(const FString&)
 {
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
  TUniquePtr<Sim> Owned;if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
  auto& Simulation=*Sim::GetSim();auto* Previous=Simulation.active_region;
  auto* Region=new SimRegion(&Simulation,"Selection recovery fixture",SimRegion::REAL_SPACE);Simulation.regions.append(Region);Simulation.active_region=Region;

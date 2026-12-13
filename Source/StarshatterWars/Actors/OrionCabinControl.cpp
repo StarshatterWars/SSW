@@ -3,10 +3,12 @@
 #include "Components/SceneComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "HAL/IConsoleManager.h"
+#include "OrionOfficerQuarters.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
@@ -14,6 +16,66 @@
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
+
+bool AOrionCabinControl::SetRoomLightsFor(const ACharacter& Walker, bool bOn)
+{
+    if (!Walker.GetWorld())
+        return false;
+
+    for (TActorIterator<AOrionCabinControl> It(Walker.GetWorld()); It; ++It)
+    {
+        const auto* Room = Cast<AOrionOfficerQuarters>(It->GetAttachParentActor());
+        if (!It->IsLightSwitch() || !Room)
+            continue;
+
+        const FVector Local = Room->GetActorTransform().InverseTransformPosition(Walker.GetActorLocation());
+        const bool bJunior = Room->GetClass()->GetName().Contains(TEXT("JuniorOfficerQuarters"));
+        const double CabinHalfWidth = bJunior ? 450.0 : 590.0;
+        const double Depth = bJunior ? 920.0 : 1150.0;
+        if (FMath::Abs(Local.X) > CabinHalfWidth || Local.Y < 0.0 || Local.Y > Depth ||
+            Local.Z < 0.0 || Local.Z > 350.0)
+            continue;
+
+        if (It->AreLightsOn() != bOn)
+            It->Use();
+        return true;
+    }
+
+    return false;
+}
+
+#if !UE_BUILD_SHIPPING
+namespace
+{
+    void SetLocalCabinLights(const TArray<FString>& Args, UWorld* World)
+    {
+        if (!World)
+            return;
+
+        const bool bOn = Args.IsEmpty() || Args[0].Equals(TEXT("on"), ESearchCase::IgnoreCase);
+        if (!bOn && !Args[0].Equals(TEXT("off"), ESearchCase::IgnoreCase))
+        {
+            UE_LOG(LogTemp, Display, TEXT("Usage: SSW.CabinLights [on|off]"));
+            return;
+        }
+
+        const ACharacter* Walker = UGameplayStatics::GetPlayerCharacter(World, 0);
+        if (!Walker || World->GetNetMode() != NM_Standalone)
+            return;
+
+        if (AOrionCabinControl::SetRoomLightsFor(*Walker, bOn))
+        {
+            UE_LOG(LogTemp, Display, TEXT("Orion cabin lights %s."), bOn ? TEXT("on") : TEXT("off"));
+        }
+        else
+            UE_LOG(LogTemp, Display, TEXT("No Orion cabin light switch found in the current room."));
+    }
+
+    FAutoConsoleCommandWithWorldAndArgs CabinLightsCommand(
+        TEXT("SSW.CabinLights"), TEXT("Set the local Orion cabin lights on or off."),
+        FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&SetLocalCabinLights));
+}
+#endif
 
 AOrionCabinControl::AOrionCabinControl()
 {
@@ -28,6 +90,12 @@ AOrionCabinControl::AOrionCabinControl()
     static ConstructorHelpers::FObjectFinder<USoundBase> Flush(TEXT(
         "/Game/Models/Orion/LaunchBay/Briefing/S_OrionHeadFlush.S_OrionHeadFlush"));
     FlushSound = Flush.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ClosedToilet(TEXT(
+        "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomToliet.SM_BedroomToliet"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> OpenToilet(TEXT(
+        "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomToliet_LidUp.SM_BedroomToliet_LidUp"));
+    ClosedToiletMesh = ClosedToilet.Object;
+    OpenToiletMesh = OpenToilet.Object;
     static ConstructorHelpers::FObjectFinder<USoundBase> Start(TEXT(
         "/Game/VattalusAssets/Common/SoundEffects/S_ShowerOn_Cue.S_ShowerOn_Cue"));
     static ConstructorHelpers::FObjectFinder<USoundBase> Stop(TEXT(
@@ -44,21 +112,12 @@ AOrionCabinControl::AOrionCabinControl()
     LightOff = Unlit.Object;
     SwitchButton = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LightSwitch"));
     SwitchButton->SetupAttachment(GetRootComponent());
+    SwitchButton->SetAbsolute(false, false, true);
     SwitchButton->SetStaticMesh(Cube.Object);
     SwitchButton->SetRelativeScale3D(FVector(.16, .035, .105));
     SwitchButton->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SwitchButton->SetCanEverAffectNavigation(false);
     SwitchButton->SetVisibility(false);
-    SwitchLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("LightSwitchLabel"));
-    SwitchLabel->SetupAttachment(GetRootComponent());
-    SwitchLabel->SetRelativeLocation(FVector(0, 2, 0));
-    SwitchLabel->SetRelativeRotation(FRotator(0, 90, 0));
-    SwitchLabel->SetHorizontalAlignment(EHTA_Center);
-    SwitchLabel->SetVerticalAlignment(EVRTA_TextCenter);
-    SwitchLabel->SetWorldSize(1.8f);
-    SwitchLabel->SetText(INVTEXT("LIGHTS"));
-    SwitchLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    SwitchLabel->SetVisibility(false);
 }
 
 void AOrionCabinControl::Configure(EOrionCabinControl InFixture)
@@ -70,6 +129,27 @@ void AOrionCabinControl::Configure(EOrionCabinControl InFixture)
     Water->SetWorldScale3D(bShower ? FVector(.12, .12, .65) : FVector(.025, .025, .14));
 }
 
+void AOrionCabinControl::ConfigureToilet(UStaticMeshComponent& Toilet)
+{
+    ToiletMesh = &Toilet;
+    const UStaticMesh* Mesh = Toilet.GetStaticMesh();
+    if (Mesh && (Mesh->GetFName() == TEXT("SM_OrionHeadToilet") ||
+                 Mesh->GetFName() == TEXT("SM_OrionHeadToilet_LidUp")))
+    {
+        const TSoftObjectPtr<UStaticMesh> Closed(FSoftObjectPath(TEXT(
+            "/Game/Models/Orion/RoomEquipment/SM_OrionHeadToilet.SM_OrionHeadToilet")));
+        const TSoftObjectPtr<UStaticMesh> Open(FSoftObjectPath(TEXT(
+            "/Game/Models/Orion/RoomEquipment/SM_OrionHeadToilet_LidUp.SM_OrionHeadToilet_LidUp")));
+        UStaticMesh* ClosedMesh = Closed.LoadSynchronous();
+        UStaticMesh* OpenMesh = Open.LoadSynchronous();
+        if (ClosedMesh && OpenMesh)
+        {
+            ClosedToiletMesh = ClosedMesh;
+            OpenToiletMesh = OpenMesh;
+        }
+    }
+}
+
 void AOrionCabinControl::ConfigureLights(const TArray<UStaticMeshComponent*>& Fixtures,
     const TArray<TObjectPtr<UPointLightComponent>>& RoomLights)
 {
@@ -79,7 +159,6 @@ void AOrionCabinControl::ConfigureLights(const TArray<UStaticMeshComponent*>& Fi
         CabinLights.Add(Part);
     SwitchButton->SetMaterial(0, LightOn);
     SwitchButton->SetVisibility(true);
-    SwitchLabel->SetVisibility(true);
 }
 
 bool AOrionCabinControl::CanUse(const ACharacter& Character, double& DistanceSquared) const
@@ -117,6 +196,13 @@ void AOrionCabinControl::Use()
     }
     if (Fixture == EOrionCabinControl::Toilet)
     {
+        if (UStaticMeshComponent* Toilet = ToiletMesh.Get(); Toilet && ClosedToiletMesh && OpenToiletMesh)
+        {
+            const bool bOpening = Toilet->GetStaticMesh() != OpenToiletMesh.Get();
+            Toilet->SetStaticMesh(bOpening ? OpenToiletMesh.Get() : ClosedToiletMesh.Get());
+            if (bOpening)
+                return;
+        }
         if (!GetWorldTimerManager().IsTimerActive(StopTimer) && FlushSound)
         {
             UGameplayStatics::PlaySoundAtLocation(this, FlushSound, GetActorLocation(), .7f);

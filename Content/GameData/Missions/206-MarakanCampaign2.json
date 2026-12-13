@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_R206_MarakanCampaign2.VO_R206_MarakanCampaign2"
-  },
-  "briefingVoiceOver": "Harmony Station is sustaining the Alliance screen. Escort Kalon Strike into position and defeat Avengers. Civilian berths are under Fleet Command’s protection.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,
   "rowName": "Mission_206",
   "id": 206,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R206_MarakanCampaign2.VO_R206_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Harmony Station is sustaining the Alliance screen. Escort Kalon Strike into position and defeat Avengers. Civilian berths are under Fleet Command’s protection.",
   "missionName": "Kalon: Challenge the Screen",
   "maxPlayers": 0,
   "missionRegion": "Kalon",
@@ -30,6 +30,8 @@
   "degrees": true,
   "once": true,
   "element": [
+    {"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Kalon", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -12000, "z": 11400}},
+    {"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Kalon", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -12000, "z": 6600}},
     {
       "name": "Iron Bastion",
       "carrier": "",
@@ -220,7 +222,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

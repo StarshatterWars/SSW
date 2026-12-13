@@ -140,6 +140,7 @@ protected:
 	// Explicit mission-camera focus; never bypass normal combat contact checks for gameplay.
 	Ship* scripted_view_ship = nullptr;
 	TOptional<FVector> scripted_chase_offset;
+	TOptional<FQuat> scripted_chase_orientation;
 	// Protect scripted orbital BODY shots only; ship cameras retain native transitions.
 	bool bPlanetaryCinematicOrbit = false;
 	// Hold one exterior fighter camera from carrier staging to active flight.

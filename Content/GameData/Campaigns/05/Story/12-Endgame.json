@@ -7,6 +7,8 @@
 	"storyPoints": 400,
 	"rowName": "None",
 	"id": 5012,
+	"briefingVoiceOver": "Protect Orion. Intercept Hegemony Rear Guard.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C05_12_Endgame.VO_C05_12_Endgame", "Omari": "/Game/Audio/Mission/Omari/VO_C05_12_Endgame.VO_C05_12_Endgame", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_12_Endgame.VO_C05_12_Endgame", "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_12_Endgame.VO_C05_12_Endgame", "Lani": "/Game/Audio/Mission/Lani/VO_C05_12_Endgame.VO_C05_12_Endgame", "Asha": "/Game/Audio/Mission/Asha/VO_C05_12_Endgame.VO_C05_12_Endgame", "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_12_Endgame.VO_C05_12_Endgame", "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_12_Endgame.VO_C05_12_Endgame"},
 	"missionName": "Volante: Endgame Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Volante",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Courageous", "commander": "Orion", "design": "Courageous", "roleName": "ESCORT", "regionName": "Volante", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -32000, "z": 2400}},
+		{"name": "Asher", "commander": "Orion", "design": "Asher", "roleName": "ESCORT", "regionName": "Volante", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -32000, "z": -2400}},
 		{
 			"name": "Vanguard",
 			"carrier": "",

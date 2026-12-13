@@ -125,6 +125,8 @@ public:
     void          SetSequence(int InSeq) { seq = InSeq; }
     void          SetLocation(const FVector& InLoc) { loc = InLoc; }
 
+    FColor        GetSystemAmbient() const { return ambient; }
+
     void          SetAmbientColor(const FColor& InAmbient)
     {
         ambient = InAmbient;

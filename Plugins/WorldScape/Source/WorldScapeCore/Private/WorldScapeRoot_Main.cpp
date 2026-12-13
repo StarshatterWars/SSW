@@ -222,7 +222,7 @@ void AWorldScapeRoot::InitializeValues()
 	if (TriangleSize < 0.1) TriangleSize = 0.1f;
 	if (HeightAnchor < 1) HeightAnchor = 1;
 	if (LodResolution < 8) LodResolution = 8;
-	if (GridAngleMin <= 0) GridAngleMin = 0.0001;
+	if (GridAngleMin <= 0) GridAngleMin = 0.0001f;
 	if (GridAngleMax < GridAngleMin) GridAngleMax = GridAngleMin;
 	if (GridAngleMax > 90) GridAngleMax = 90;
 	if (OceanTriangleSize < 0.1) OceanTriangleSize = 0.1f;

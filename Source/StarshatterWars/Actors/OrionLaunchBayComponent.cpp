@@ -1,6 +1,10 @@
 #include "OrionLaunchBayComponent.h"
 #include "OrionRegistryLighting.h"
+#include "AudioRouting.h"
 #include "OrionTransferShutter.h"
+#include "../Util/SSWColorGrade.h"
+#include "OrionMovingWalkway.h"
+#include "OrionHatchActor.h"
 #include "OrionDoorIdentificationPanel.h"
 #include "AwardInfoRegistry.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -9,40 +13,78 @@
 #include "OrionLiftActor.h"
 #include "OrionCorridorPanel.h"
 #include "ZodiacShipActor.h"
+#include "ShipActor.h"
 
+#include "Components/BoxComponent.h"
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/PostProcessComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
+#include "Algo/BinarySearch.h"
 #include "Engine/World.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "ConvexVolume.h"
+#include "SceneView.h"
+#include "HAL/IConsoleManager.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "Engine/Level.h"
+#include "Engine/LevelStreamingDynamic.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/RotatingMovementComponent.h"
 #include "EngineUtils.h"
 #include "FlightDeckShield.h"
-#include "PersonnelSlidingDoor.h"
 #include "Hangar.h"
+#include "PersonnelSlidingDoor.h"
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "ShipActor.h"
 #include "Sim.h"
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
+#include "Engine/GameInstance.h"
+#include "TimerSubsystem.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 
 namespace
 {
     constexpr double LaunchDeckHeight = -2034.1747;
+    TAutoConsoleVariable<int32> StreamFixtures(TEXT("ssw.Orion.StreamFixtures"), 1,
+        TEXT("Create carrier layout lights as local cameras enter the areas they illuminate."));
+
+    bool IsLaunchBayFixture(const FOrionLaunchLight& Fixture)
+    {
+        const FVector& Point = Fixture.Position;
+        return Point.X >= 71550.0 && Point.X <= 93300.0 &&
+            Point.Z >= LaunchDeckHeight && FMath::Abs(Point.Y) <= 10200.0;
+    }
 
     float LaunchFixtureLumens(const FOrionLaunchLight& Fixture, bool bLaunchAlert)
     {
-        const FVector& Point = Fixture.Position;
-        const bool bLaunchBay = Point.X >= 71550.0 && Point.X <= 93300.0 &&
-            Point.Z >= LaunchDeckHeight && FMath::Abs(Point.Y) <= 10200.0;
-        if (!bLaunchBay || bLaunchAlert)
+        if (!IsLaunchBayFixture(Fixture) || bLaunchAlert)
             return Fixture.bAlertLight ? FMath::Max(32000.f, Fixture.Intensity) : Fixture.Intensity;
 
         // Keep the deck visible in standby without the emergency floods washing out the hull.
-        return Fixture.bAlertLight ? FMath::Min(Fixture.Intensity * .34f, 6500.f) : Fixture.Intensity * .48f;
+        return Fixture.bAlertLight ? FMath::Min(Fixture.Intensity * .20f, 3800.f) : Fixture.Intensity * .26f;
+    }
+
+    constexpr int32 DeflectorLinkPartsPerLane = 8;
+    constexpr float ReadyRoomBeaconStep = 1.f / 30.f;
+    constexpr double InteriorSectionSize = 6000.;
+    constexpr double InteriorPreloadHeight = 850.;
+    constexpr double InteriorVerticalSectionSize = 400.;
+
+    FIntPoint InteriorCell(const FVector& Point)
+    {
+        return {FMath::FloorToInt32(Point.X / InteriorSectionSize), FMath::FloorToInt32(Point.Y / InteriorSectionSize)};
     }
 
     void AddOfficerCabinWallDetails(AOrionOfficerQuarters& Room, const FOrionQuartersPlacement& Placement)
@@ -119,6 +161,14 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         TEXT("/Game/ThirdPerson/OrionRecoveryGuidance/M_RecoveryGuidancePulse.M_RecoveryGuidancePulse"));
 
     TArray<FOrionTerminalPlacement> TerminalPlacements = Layout->Terminals;
+    if (!TerminalPlacements.ContainsByPredicate([](const FOrionTerminalPlacement& Placement)
+        { return Placement.Screen == EOrionReadyRoomScreen::ShipStore; }))
+    {
+        // D11-F07-P-17, port service stores. Mount the terminal on the inner wall.
+        FOrionTerminalPlacement& Store = TerminalPlacements.AddDefaulted_GetRef();
+        Store.Screen = EOrionReadyRoomScreen::ShipStore;
+        Store.Transform = FTransform(FRotator(0, 90, 0), FVector(-11916, -975, -77));
+    }
     const bool bHasFootage = TerminalPlacements.ContainsByPredicate([](const FOrionTerminalPlacement& Placement)
     {
         return Placement.Screen == EOrionReadyRoomScreen::Footage;
@@ -142,6 +192,20 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 
     // Keep the bound hull and all its authored simulation and camera anchors.
     // Only its rendered surface is supplied by the new interior/exterior layout.
+    WalkInteriorAnchor = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
+    WalkInteriorAnchor->SetupAttachment(this);
+    WalkInteriorAnchor->RegisterComponent();
+    RoomInteriorAnchor = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
+    RoomInteriorAnchor->SetupAttachment(this);
+    RoomInteriorAnchor->RegisterComponent();
+    TArray<FVector> MattressCenters;
+    for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
+    {
+        if (!Group.bHidden && Group.Mesh && Group.Mesh->GetFName() == TEXT("SM_Mattress"))
+            for (const FTransform& Transform : Group.Transforms)
+                MattressCenters.Add(Transform.TransformPosition(Group.Mesh->GetBounds().Origin));
+    }
+
     for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
     {
         // The recovery bays mount these on the same hull component as their moving leaves.
@@ -171,7 +235,6 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             continue;
         }
         auto* Part = NewObject<UInstancedStaticMeshComponent>(GetOwner());
-        Part->SetupAttachment(this);
         Part->SetMobility(EComponentMobility::Movable);
         // Carry the aggregate local bound with the hull instead of refitting every instance on each move.
         Part->SetUseConservativeBounds(true);
@@ -180,15 +243,30 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         const bool bWalkCollision = Group.bWalkCollision && Group.Mesh &&
             Group.Mesh->GetFName() != TEXT("SM_OrionHullWithoutLaunchInterior") &&
             Group.Mesh->GetFName() != TEXT("SM_OrionHullForwardWindows");
+        const FString MeshName = Group.Mesh ? Group.Mesh->GetName() : FString();
+        const bool bBayHardware = Group.bTransferDoor || Group.bAlertLens || Group.ChaseRow != INDEX_NONE ||
+            MeshName.StartsWith(TEXT("SM_OrionLaunch")) || MeshName.StartsWith(TEXT("SM_OrionRecovery"));
+        Part->SetupAttachment(bWalkCollision && !bBayHardware
+            ? WalkInteriorAnchor.Get() : static_cast<USceneComponent*>(this));
         Part->SetCollisionEnabled(bWalkCollision ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+        Part->SetGenerateOverlapEvents(false);
+        if (bWalkCollision)
+            WalkCollisionParts.Add(Part);
         Part->SetCollisionResponseToAllChannels(ECR_Ignore);
         Part->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-        if (bWalkCollision && !Group.bHidden)
+        if (bWalkCollision)
             Part->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
         Part->SetVisibility(!Group.bHidden);
         Part->SetCanEverAffectNavigation(false);
         Part->SetStaticMesh(Group.Mesh);
         OrionRegistry::Install(*this, *Part);
+        // The refitted moving bedding has non-uniformly scaled card bounds.
+        if (Group.Mesh && (Group.Mesh->GetFName() == TEXT("SM_BedFrameV001")
+            || Group.Mesh->GetFName() == TEXT("SM_Mattress") || Group.Mesh->GetFName() == TEXT("SM_BedroomPillow")))
+            Part->SetAffectDistanceFieldLighting(false);
+        if (!Group.bHidden && Group.Mesh &&
+            Group.Mesh->GetFName() == TEXT("SM_OrionCorridorWall_RecessedStripe"))
+            Part->bUseAsOccluder = true;
         for (int32 Slot = 0; Slot < Group.Materials.Num(); ++Slot)
             Part->SetMaterial(Slot, Group.Materials[Slot]);
         TArray<FTransform> CollidableTransforms;
@@ -230,7 +308,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             }
             else
             {
-                FTransform Fitted = Transform;
+                FTransform Fitted = !Group.bHidden && Group.Mesh
+                    ? AOrionBedActor::FitBedding(*Group.Mesh, Transform, MattressCenters) : Transform;
                 // Older layouts carried the transverse branch walls into the recovery elevator rooms.
                 // End the walls at the near face of the room while preserving the inboard joins.
                 const bool bRecoveryBranchWall = bWalkCollision && Group.Mesh->GetFName() == TEXT("Cube") &&
@@ -251,7 +330,13 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Part->AddInstances(CollidableTransforms, false, false, false);
         Part->RegisterComponent();
         if (Group.bTransferDoor)
+        {
             TransferDoors.Add(Part);
+            if (!Group.bHidden && Part->GetMaterialIndex(TEXT("AlertFloodLens")) != INDEX_NONE)
+                InstallTransferDoorFloodlights(*Part, CollidableTransforms);
+        }
+        if (!Group.bHidden && Part->GetMaterialIndex(TEXT("BeaconLens")) != INDEX_NONE)
+            InstallReadyRoomBeacons(*Part, CollidableTransforms);
         if (Group.bAlertLens)
             AlertLenses.Add(Part);
         if (Group.ChaseRow != INDEX_NONE)
@@ -286,23 +371,10 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     InstallLift(Layout->PilotLift);
     for (const FOrionLiftPlacement& Placement : Layout->PersonnelLifts)
         InstallLift(Placement);
+    BayLights.SetNum(Layout->Lights.Num());
+    FixtureKeepUntil.SetNumZeroed(Layout->Lights.Num());
     for (const FOrionLaunchLight& Fixture : Layout->Lights)
-    {
-        auto* Light = NewObject<UPointLightComponent>(GetOwner());
-        Light->SetupAttachment(this);
-        Light->SetMobility(EComponentMobility::Movable);
-        Light->SetRelativeLocation(Fixture.Position);
-        Light->SetIntensityUnits(ELightUnits::Lumens);
-        Light->SetIntensity(LaunchFixtureLumens(Fixture, bAlert));
-        const float Radius = Fixture.bAlertLight ? FMath::Max(7200.f, Fixture.Radius) : Fixture.Radius;
-        Light->SetAttenuationRadius(Radius * GetComponentScale().GetAbsMax());
-        BayLights.Add(Light);
-        AuthoredLightRadii.Add(Radius);
-        Light->SetCastShadows(false);
-        Light->RegisterComponent();
-        if (Fixture.bAlertLight)
-            AlertLights.Add(Light);
-    }
+        AuthoredLightRadii.Add(Fixture.bAlertLight ? FMath::Max(7200.f, Fixture.Radius) : Fixture.Radius);
     for (const FOrionInteriorSign& Sign : Layout->InteriorSigns)
     {
         auto* Label = NewObject<UTextRenderComponent>(GetOwner());
@@ -351,6 +423,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     auto* DeflectorMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* DeflectorMaterial = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/Models/Orion/LaunchBay/M_OrionBlastDeflector.M_OrionBlastDeflector"));
+    auto* DeflectorSupportMaterial = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/ThirdPerson/OrionRecoveryLighting/M_OrionBoothDarkMetal.M_OrionBoothDarkMetal"));
     if (DeflectorMesh && DeflectorMaterial)
     {
         // Bay coordinates are the authored centimeters used by the launch layout.
@@ -373,12 +447,63 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             Plate->SetRelativeLocation(FVector(-300.0, 0.0, -8.0));
             Plate->SetRelativeScale3D(FVector(6.0, 28.0, .16));
             Plate->RegisterComponent();
-            BlastDeflectors.Add(Hinge);
+            const int32 Lane = BlastDeflectors.Add(Hinge);
             BlastDeflectorProgress.Add(0.f);
+            for (int32 PartIndex = 0; PartIndex < DeflectorLinkPartsPerLane; ++PartIndex)
+            {
+                auto* Link = NewObject<UStaticMeshComponent>(GetOwner(), *FString::Printf(
+                    TEXT("DeflectorScissor_%d_%d"), Lane, PartIndex));
+                Link->SetupAttachment(this);
+                Link->SetMobility(EComponentMobility::Movable);
+                Link->SetStaticMesh(DeflectorMesh);
+                if (DeflectorSupportMaterial)
+                    Link->SetMaterial(0, DeflectorSupportMaterial);
+                Link->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Link->SetGenerateOverlapEvents(false);
+                Link->SetCanEverAffectNavigation(false);
+                Link->SetVisibility(false);
+                Link->RegisterComponent();
+                BlastDeflectorScissorLinks.Add(Link);
+            }
+            UpdateDeflectorScissorLinks(Lane);
         }
     }
 
+    // The review map uses a PostProcessVolume. Live ship layouts spawn inside
+    // the mission world, so carry the same look in bounds that move with Orion.
+    const auto AddWalkthroughExposure = [this](const FVector& Center, const FVector& HalfExtent,
+                                               float ExposureBias, float Priority)
+    {
+        auto* Bounds = NewObject<UBoxComponent>(GetOwner(), NAME_None, RF_Transient);
+        Bounds->SetupAttachment(this);
+        Bounds->SetMobility(EComponentMobility::Movable);
+        Bounds->SetRelativeLocation(Center);
+        Bounds->SetBoxExtent(HalfExtent, false);
+        Bounds->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Bounds->SetCanEverAffectNavigation(false);
+        Bounds->RegisterComponent();
+
+        auto* Exposure = NewObject<UPostProcessComponent>(GetOwner(), NAME_None, RF_Transient);
+        Exposure->SetupAttachment(Bounds);
+        Exposure->bUnbound = false;
+        Exposure->Priority = Priority;
+        Exposure->BlendRadius = 240.f;
+        Exposure->Settings.bOverride_AutoExposureBias = true;
+        Exposure->Settings.AutoExposureBias = ExposureBias;
+        SSWColorGrade::ApplyOrionInterior(Exposure->Settings);
+        Exposure->RegisterComponent();
+    };
+    AddWalkthroughExposure(FVector(79900., 0., 97.), FVector(13450., 10200., 2130.), -1.35f, 51.f);
+    AddWalkthroughExposure(FVector(-5100., 0., -59.), FVector(71650., 10000., 174.), -.85f, 50.f);
+
     ActiveLayout = Layout;
+    if (UGameInstance* Game = GetWorld()->GetGameInstance())
+        if (UTimerSubsystem* Clock = Game->GetSubsystem<UTimerSubsystem>())
+        {
+            Clock->OnUniverseHour.RemoveAll(this);
+            Clock->OnUniverseHour.AddUObject(this, &UOrionLaunchBayComponent::UpdateDutyLighting);
+            UpdateDutyLighting(Clock->GetUniverseTimeSeconds());
+        }
     for (const FOrionTerminalPlacement& Placement : TerminalPlacements)
     {
         const FTransform WorldTransform = Placement.Transform * GetComponentTransform();
@@ -431,8 +556,17 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     }
     RefreshCorridorAlerts();
 
+    bool bHasDeck11Spine = false;
     for (const FOrionDoorPanelPlacement& Placement : Layout->DoorPanels)
     {
+        const FString DoorLabel = Placement.DoorLabel.ToString();
+        const bool bLegacyDeck11Bulkhead = DoorLabel == TEXT("D11 / FORWARD BULKHEAD") ||
+            DoorLabel == TEXT("D11 / MIDSHIP BULKHEAD") || DoorLabel == TEXT("D11 / AFT BULKHEAD");
+        if (bLegacyDeck11Bulkhead)
+        {
+            bHasDeck11Spine = true;
+            continue;
+        }
         if (!Placement.PanelClass)
         {
             continue;
@@ -446,6 +580,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
         Panel->bHasDoor = !Placement.bHasDoubleDoor;
         Panel->bHasDoubleDoor = Placement.bHasDoubleDoor;
+        Panel->bNormallyOpen = Placement.bNormallyOpen && !Placement.bHasDoubleDoor;
         Panel->DoorType = Placement.DoorType;
         Panel->DoorMount = Placement.DoorMount;
         Panel->DoorLabel = Placement.DoorLabel;
@@ -479,27 +614,121 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
                 Plate->SetBerthIdentity(Berth.EndsWith(TEXT("01")) ? INVTEXT("SENIOR OFFICER") : INVTEXT("JUNIOR OFFICER"),
                     FText::GetEmpty(), FText::FromString(Berth));
                 OfficerBerthPlates.Add(FName(*Berth), Plate);
+                if (auto* Door = Cast<APersonnelSlidingDoor>(Panel->GetInstalledDoor()))
+                {
+                    const FTransform KeypadMount(Mount.GetRotation(),
+                        FVector(DoorCenter.X - Side * 137.0, Location.Y - Side * 26.0, Location.Z + 103.0));
+                    InstallBerthKeypad(*Door, Berth, KeypadMount);
+                }
             }
         }
     }
 
-    if (!Layout->CrewBulkheadDoors.IsEmpty())
+    if (bHasDeck11Spine)
     {
-        auto* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Brig/Fenris_Brig_Door150cm_01_.Fenris_Brig_Door150cm_01_"));
-        if (Leaf)
-            for (const FTransform& Placement : Layout->CrewBulkheadDoors)
+        // The service passages have a three-metre clear width. Keep their signs flush.
+        for (const int32 Side : {-1,1})
+        {
+            for (const int32 Heading : {-1,1})
             {
-                FActorSpawnParameters Params;
-                Params.Owner = GetOwner();
-                const FTransform WorldTransform = Placement * GetComponentTransform();
-                auto* Door = GetWorld()->SpawnActor<APersonnelSlidingDoor>(APersonnelSlidingDoor::StaticClass(), WorldTransform, Params);
-                if (!Door)
-                    continue;
+                const bool Forward = Heading>0;
+                const TCHAR* Place = Side<0 ? (Forward ? TEXT("MAINTENANCE") : TEXT("POWER DISTRIBUTION"))
+                    : (Forward ? TEXT("LAUNDRY") : TEXT("UNIFORM ISSUE"));
+                auto* Mark = NewObject<UTextRenderComponent>(GetOwner());
+                Mark->SetupAttachment(this);
+                Mark->SetRelativeLocation(FVector(36900. - Heading*130., 6350.*Side, -652.));
+                Mark->SetRelativeRotation(FRotationMatrix::MakeFromXZ(FVector::UpVector, FVector(Heading,0.,0.)).Rotator());
+                Mark->SetHorizontalAlignment(EHTA_Center);
+                Mark->SetWorldSize(12.f);
+                Mark->SetTextRenderColor(FColor(255,156,143));
+                Mark->SetText(FText::AsCultureInvariant(FString::Printf(TEXT("D12  %s  %s"),Forward?TEXT("FWD"):TEXT("AFT"),Place)));
+                Mark->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Mark->SetCastShadow(false);
+                Mark->SetCullDistance(3600.);
+                Mark->RegisterComponent();
+            }
+        }
+        constexpr double Deck11FrameCenters[] = {
+            55000., 45000., 32900., 22000., 7300., -3900., -11000., -44000., -48000., -65000.
+        };
+        constexpr double Deck11FloorZ = -234.1747139;
+        const auto InstallFrameBulkhead = [this](const FVector& Center, double Yaw, const FString& Code)
+        {
+            const FTransform Mount(FRotator(0., Yaw, 0.), Center);
+            if (auto* Door = AOrionHatchActor::InstallAtOpening(*GetOwner(),
+                    Mount * GetComponentTransform(), Center, EOrionHatchType::Bulkhead, 600., 280., false))
+            {
+                Door->SetPositionCode(FText::FromString(Code));
                 Door->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
-                Door->FitLeaf(Leaf);
                 CrewDoors.Add(Door);
             }
+        };
+        // Keep the frame and leaf pockets out of the junction itself.
+        for (int32 Index = 0; Index < UE_ARRAY_COUNT(Deck11FrameCenters); ++Index)
+        {
+            const double X = Deck11FrameCenters[Index];
+            const double MountZ = Deck11FloorZ + 105.;
+            const FString Prefix = FString::Printf(TEXT("11-%02d-"), Index + 1);
+            // Leave the main passage from F05 to F06 open.
+            if (Index + 1 != 5)
+                InstallFrameBulkhead(FVector(X - 450., 0., MountZ), 90., Prefix + TEXT("C"));
+            InstallFrameBulkhead(FVector(X, -950., MountZ), 0., Prefix + TEXT("P"));
+            InstallFrameBulkhead(FVector(X, 950., MountZ), 0., Prefix + TEXT("S"));
+        }
+        // The rerouted Frame 07 and 08 crossings are 330 m apart.
+        InstallFrameBulkhead(FVector(-27500., 0., Deck11FloorZ + 105.), 90., TEXT("11-07A-C"));
+
+        // Authored straight runs. Gaps include the F07A bulkhead, the freight
+        // lift transversal, the former fighter-transfer crossings, and doors onto the spine.
+        constexpr double WalkwayCenters[] = {
+            51000., 47500., 42200., 38700., 29500., 18700., 15100., 9550.,
+            4300., 700., -6900., -14000., -21700., -24800.,
+            -30500., -34500., -38300., -41700., -52000., -57000., -62000.
+        };
+        constexpr double WalkwayHalfLength = 1500.;
+        constexpr double AccessClearance = 450.;
+        for (const double Center : WalkwayCenters)
+        {
+            const auto BlocksAccess = [Center](const FVector& Point)
+            {
+                return FMath::Abs(Point.Z - Deck11FloorZ) < 325. && FMath::Abs(Point.Y) < 425. &&
+                    FMath::Abs(Point.X - Center) < WalkwayHalfLength + AccessClearance;
+            };
+            const bool bPanelDoor = Layout->DoorPanels.ContainsByPredicate([&BlocksAccess](const auto& Door)
+            {
+                return Door.PanelClass && BlocksAccess(Door.Transform.TransformPosition(Door.DoorMount.GetLocation()));
+            });
+            const bool bCrewDoor = Layout->CrewBulkheadDoors.ContainsByPredicate([&BlocksAccess](const FTransform& Door)
+            {
+                return BlocksAccess(Door.GetLocation());
+            });
+            if (bPanelDoor || bCrewDoor)
+                continue;
+
+            const FTransform Mount(FVector(Center, 0., Deck11FloorZ + 2.));
+            FActorSpawnParameters Params;
+            Params.Owner = GetOwner();
+            if (auto* Walkway = GetWorld()->SpawnActor<AOrionMovingWalkway>(
+                AOrionMovingWalkway::StaticClass(), Mount * GetComponentTransform(), Params))
+            {
+                Walkway->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+                Walkway->SetDeckNumber(11);
+                Deck11MovingWalkways.Add(Walkway);
+            }
+        }
     }
+
+    for (const FTransform& Placement : Layout->CrewBulkheadDoors)
+    {
+        const FTransform WorldMount = Placement * GetComponentTransform();
+        auto* Door = AOrionHatchActor::InstallAtOpening(*GetOwner(), WorldMount, Placement.GetLocation(),
+            EOrionHatchType::Single, 174.0, 210.0, false);
+        if (!Door)
+            continue;
+        Door->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+        CrewDoors.Add(Door);
+    }
+    RefreshCorridorAlerts();
 
     for (const FOrionCabinetDoorPlacement& Placement : Layout->CabinetDoors)
     {
@@ -530,50 +759,58 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
     };
     InstallPoseAnchors(AOrionBedActor::StaticClass(), Layout->Beds);
-    InstallPoseAnchors(AOrionSeatActor::StaticClass(), Layout->Seats);
+    InstallPoseAnchors(AChairActor::StaticClass(), Layout->Seats);
 
-    for (const FOrionQuartersPlacement& Placement : Layout->OfficerQuarters)
+    for (int32 Index = 0; Index < Layout->OfficerQuarters.Num(); ++Index)
     {
+        const FOrionQuartersPlacement& Placement = Layout->OfficerQuarters[Index];
         if (!Placement.RoomClass)
             continue;
-        const FTransform WorldRoom = Placement.Transform * GetComponentTransform();
-        auto* Room = GetWorld()->SpawnActorDeferred<AOrionOfficerQuarters>(
-            Placement.RoomClass, WorldRoom, GetOwner(), nullptr,
-            ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-        if (!Room)
+
+        const auto* Defaults = Placement.RoomClass->GetDefaultObject<AOrionOfficerQuarters>();
+        const FString RoomType = Placement.RoomClass->GetName();
+        // Stateful cabins and briefing controls keep their actors for the player handoff.
+        const bool bPersistent = !Defaults || !Defaults->InteriorDoors.IsEmpty() || Defaults->bHasMonitor ||
+            RoomType.Contains(TEXT("OfficerQuarters")) || RoomType.Contains(TEXT("Briefing"));
+        if (GetWorld()->IsGameWorld() && GetNetMode() == NM_Standalone && !bPersistent)
+        {
+            const FVector Point = Placement.Transform.GetLocation();
+            InteriorRoomCells.FindOrAdd(InteriorCell(Point)).Add(Index);
+        }
+        else if (auto* Room = InstallInteriorRoom(Placement))
+        {
+            OfficerRooms.Add(Room);
+        }
+    }
+    for (const FOrionRoomSectionReference& Reference : Layout->InteriorSections)
+    {
+        if (Reference.Asset.IsNull())
             continue;
-        if (Placement.bUnfurnished)
+        if (GetWorld()->IsGameWorld() && GetNetMode() == NM_Standalone)
         {
-            Room->Furnishings.Reset();
-            Room->InteriorDoors.Reset();
-            Room->bHasMonitor = false;
+            InteriorSections.Add(Reference.Cell, Reference.Asset);
         }
-        else if (!Placement.Furnishings.IsEmpty())
+        else if (const UOrionRoomSection* Section = Reference.Asset.LoadSynchronous())
         {
-            Room->Furnishings = Placement.Furnishings;
+            for (const FOrionQuartersPlacement& Placement : Section->Rooms)
+                if (auto* Room = InstallInteriorRoom(Placement))
+                    OfficerRooms.Add(Room);
         }
-        AddOfficerCabinWallDetails(*Room, Placement);
-        const FName RoomType = Placement.RoomClass->GetFName();
-        const bool bJunior = RoomType == TEXT("BP_OrionJuniorOfficerQuarters_C");
-        if (bJunior || RoomType == TEXT("BP_OrionSeniorOfficerQuarters_C"))
-        {
-            const double CabinHalfWidth = bJunior ? 450.0 : 590.0;
-            const double CabinDepth = bJunior ? 920.0 : 1150.0;
-            for (UPointLightComponent* Light : BayLights)
-            {
-                const FVector Local = WorldRoom.InverseTransformPosition(Light->GetComponentLocation());
-                if (FMath::Abs(Local.X) < CabinHalfWidth && Local.Y > 20 && Local.Y < CabinDepth &&
-                    Local.Z > 60 && Local.Z <= 352)
-                    Room->CabinPointLights.Add(Light);
-            }
-        }
-        Room->FinishSpawning(WorldRoom);
-        Room->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
-        OfficerRooms.Add(Room);
+    }
+    if (!InteriorRoomCells.IsEmpty() || !InteriorSections.IsEmpty() || !Layout->Deck07GroposMaps.IsEmpty() ||
+        (!BayLights.IsEmpty() && GetNetMode() != NM_DedicatedServer))
+    {
+        UpdateInteriorRooms();
+        GetWorld()->GetTimerManager().SetTimer(InteriorRoomTimer, this,
+            &UOrionLaunchBayComponent::UpdateInteriorRooms, .2f, true);
     }
 
     if (!Terminals.IsEmpty())
         GetWorld()->GetTimerManager().SetTimer(TerminalTimer, this, &UOrionLaunchBayComponent::RefreshTerminalDisplays, 1.f, true);
+
+    if (GetWorld()->GetNetMode() != NM_DedicatedServer)
+        GetWorld()->GetTimerManager().SetTimer(AnnouncementTimer, this,
+            &UOrionLaunchBayComponent::PlayAmbientAnnouncement, FMath::FRandRange(35.f, 80.f), false);
 
     SourceHull.SetVisibility(false);
     bInstalled = true;
@@ -706,14 +943,55 @@ void UOrionLaunchBayComponent::RefreshTerminalDisplays()
     Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
     if (!Carrier || Carrier->GetNativePresentation() != GetOwner())
         Pilot = nullptr;
-    if (Pilot)
-        RefreshPlayerBerth();
+    if (AOrionBedActor* Berth = ResolvePlayerBerthBed())
+    {
+        AOrionOfficerQuarters* Room = Cast<AOrionOfficerQuarters>(Berth->GetOwner());
+        if (PlayerAwardsRoom.Get() != Room)
+        {
+            if (AOrionOfficerQuarters* OldRoom = PlayerAwardsRoom.Get())
+                OldRoom->HidePlayerAwards();
+            PlayerAwardsRoom = Room;
+        }
+        if (Room)
+            if (UGameInstance* Game = GetWorld()->GetGameInstance())
+                if (const auto* Players = Game->GetSubsystem<UStarshatterPlayerSubsystem>())
+                    Room->ShowPlayerAwards(static_cast<uint32>(Players->GetPlayerInfo().MedalsMask));
+    }
+    AOrionOfficerQuarters* SafeRoom = nullptr;
+    const auto* Game = GetWorld()->GetGameInstance();
+    const auto* Players = Game ? Game->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (Players && Players->HasLoaded() && Players->GetPlayerInfo().CanOwnOrionSidearm())
+        SafeRoom = ResolvePlayerSidearmSafeRoom();
+    if (AOrionOfficerQuarters* OldRoom = PlayerSafeRoom.Get(); OldRoom && OldRoom != SafeRoom)
+        OldRoom->HidePlayerSidearmSafe();
+    PlayerSafeRoom = SafeRoom;
+    if (SafeRoom)
+        SafeRoom->ShowPlayerSidearmSafe(PlayerBerthNumber);
     for (AOrionOfficerQuarters* Room : OfficerRooms)
         if (IsValid(Room))
             Room->RefreshDisplays(Pilot);
     for (AOrionReadyRoomTerminal* Terminal : Terminals)
         if (IsValid(Terminal))
             Terminal->UpdateLiveDisplay(Pilot);
+}
+
+void UOrionLaunchBayComponent::InstallBerthKeypad(APersonnelSlidingDoor& Door, const FString& Number,
+    const FTransform& LocalMount)
+{
+    const FTransform WorldMount = LocalMount * GetComponentTransform();
+    auto* Panel = GetWorld()->SpawnActorDeferred<AOrionDoorIdentificationPanel>(
+        AOrionDoorIdentificationPanel::StaticClass(), WorldMount, GetOwner(), nullptr,
+        ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+    if (!Panel)
+        return;
+    if (!Panel->ConfigureBerthAccess(Door, Number))
+    {
+        Panel->Destroy();
+        return;
+    }
+    Panel->FinishSpawning(WorldMount);
+    Panel->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+    BerthKeypads.Add(FName(*Number), Panel);
 }
 
 void UOrionLaunchBayComponent::RefreshPlayerBerth()
@@ -755,6 +1033,15 @@ void UOrionLaunchBayComponent::SetPlayerBerth(int32 Rank, const FText& Name, con
         {
             Plate->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
             OfficerBerthPlates.Add(Number, Plate);
+            const FVector DoorWorld = GetComponentTransform().TransformPosition(
+                Door->TransformPosition(FVector(0, 0, -105)));
+            for (APersonnelSlidingDoor* DoorActor : CrewDoors)
+                if (IsValid(DoorActor) && DoorActor->GetActorLocation().Equals(DoorWorld, 5.0))
+                {
+                    const FTransform KeypadMount(Door->GetLocation() + FVector(123, 15, -2));
+                    InstallBerthKeypad(*DoorActor, Number.ToString(), KeypadMount);
+                    break;
+                }
         }
     }
     if (!IsValid(Plate))
@@ -779,6 +1066,7 @@ AOrionBedActor* UOrionLaunchBayComponent::ResolvePlayerBerthBed()
 
     AOrionBedActor* Best = nullptr;
     double BestDistance = FMath::Square(1050.0);
+    bool bFoundOfficerBed = false;
     for (TActorIterator<AOrionBedActor> It(GetWorld()); It; ++It)
     {
         AActor* Owner = It->GetOwner();
@@ -786,9 +1074,34 @@ AOrionBedActor* UOrionLaunchBayComponent::ResolvePlayerBerthBed()
             continue;
         const FVector Offset = It->GetActorLocation() - PlayerBerthPlate->GetActorLocation();
         const double Distance = Offset.SizeSquared2D();
-        if (FMath::Abs(Offset.Z) < 240.0 && Distance < BestDistance)
+        const bool bOfficerBed = Owner->IsA<AOrionOfficerQuarters>();
+        if (FMath::Abs(Offset.Z) < 240.0 && Distance < FMath::Square(1050.0) &&
+            ((!bFoundOfficerBed && bOfficerBed) || (bFoundOfficerBed == bOfficerBed && Distance < BestDistance)))
         {
             Best = *It;
+            bFoundOfficerBed = bOfficerBed;
+            BestDistance = Distance;
+        }
+    }
+    return Best;
+}
+
+AOrionOfficerQuarters* UOrionLaunchBayComponent::ResolvePlayerSidearmSafeRoom() const
+{
+    if (!IsValid(PlayerBerthPlate))
+        return nullptr;
+
+    AOrionOfficerQuarters* Best = nullptr;
+    double BestDistance = FMath::Square(550.);
+    for (AOrionOfficerQuarters* Room : OfficerRooms)
+    {
+        if (!IsValid(Room) || !Room->GetClass()->GetName().Contains(TEXT("OfficerQuarters")))
+            continue;
+        const FVector Offset = Room->GetActorLocation() - PlayerBerthPlate->GetActorLocation();
+        const double Distance = Offset.SizeSquared2D();
+        if (FMath::Abs(Offset.Z) < 230. && Distance < BestDistance)
+        {
+            Best = Room;
             BestDistance = Distance;
         }
     }
@@ -823,16 +1136,52 @@ AFlightDeckShield* UOrionLaunchBayComponent::FindLaunchShield(const FVector& Lau
     return Closest;
 }
 
-void UOrionLaunchBayComponent::AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint)
+void UOrionLaunchBayComponent::AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint,
+    const UStaticMeshComponent* FighterHull)
 {
     if (!BlastDeflectors.IsValidIndex(DeckIndex))
         return;
 
-    const FVector Rail = GetComponentTransform().InverseTransformPosition(LaunchPoint);
-    const FVector HingePosition(Rail.X - 1200.0, Rail.Y, LaunchDeckHeight + 3.0);
+    const FTransform BayTransform = GetComponentTransform();
+    const FVector Rail = BayTransform.InverseTransformPosition(LaunchPoint);
+    constexpr double DefaultSetback = 1350.0;
+    constexpr double ClearanceBehindFighter = 500.0;
     USceneComponent* Hinge = BlastDeflectors[DeckIndex];
+    double HingeX = Rail.X - DefaultSetback;
+    if (FighterHull && FighterHull->GetStaticMesh())
+    {
+        FBox FighterBounds = FighterHull->GetStaticMesh()->GetBoundingBox().TransformBy(
+            FighterHull->GetComponentTransform().GetRelativeTransform(BayTransform));
+        if (const auto* Fighter = Cast<AShipActor>(FighterHull->GetOwner()))
+        {
+            for (const UStaticMeshComponent* Store : Fighter->CarriedMissileMeshes)
+            {
+                if (IsValid(Store) && Store->IsVisible() && Store->GetStaticMesh())
+                    FighterBounds += Store->GetStaticMesh()->GetBoundingBox().TransformBy(
+                        Store->GetComponentTransform().GetRelativeTransform(BayTransform));
+            }
+        }
+        HingeX = FMath::Min(HingeX, FighterBounds.Min.X - ClearanceBehindFighter);
+        if (BlastDeflectorProgress[DeckIndex] > 0.f &&
+            FMath::IsNearlyEqual(Hinge->GetRelativeLocation().Y, Rail.Y, 0.1))
+        {
+            // Keep the raised plate from sliding forward under an advancing fighter.
+            HingeX = FMath::Min(HingeX, Hinge->GetRelativeLocation().X);
+        }
+    }
+    else if (FMath::IsNearlyEqual(Hinge->GetRelativeLocation().Y, Rail.Y, 0.1) &&
+        Hinge->GetRelativeLocation().X < HingeX)
+    {
+        // Keep the plate beneath its own scissor mechanism while it lowers.
+        HingeX = Hinge->GetRelativeLocation().X;
+    }
+
+    const FVector HingePosition(HingeX, Rail.Y, LaunchDeckHeight + 3.0);
     if (!Hinge->GetRelativeLocation().Equals(HingePosition, 0.1))
+    {
         Hinge->SetRelativeLocation(HingePosition);
+        UpdateDeflectorScissorLinks(DeckIndex);
+    }
 }
 
 bool UOrionLaunchBayComponent::GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt, double Turn) const
@@ -854,6 +1203,44 @@ bool UOrionLaunchBayComponent::GetLaunchPointCamera(const FVector& LaunchPoint, 
     return true;
 }
 
+void UOrionLaunchBayComponent::UpdateDeflectorScissorLinks(int32 Lane)
+{
+    if (!BlastDeflectors.IsValidIndex(Lane) ||
+        !BlastDeflectorScissorLinks.IsValidIndex((Lane + 1) * DeflectorLinkPartsPerLane - 1))
+        return;
+
+    const FTransform Hinge = BlastDeflectors[Lane]->GetRelativeTransform();
+    const FVector Base = Hinge.GetLocation();
+    const bool bRaised = BlastDeflectorProgress[Lane] > .04f;
+    int32 Part = Lane * DeflectorLinkPartsPerLane;
+    for (const double Side : {-1.0, 1.0})
+    {
+        for (const double Diagonal : {-1.0, 1.0})
+        {
+            // Two crossed actuators on each side of the lane. The lower pins
+            // stay in the deck well and the upper pins follow the tilted plate.
+            const double Y = Side * 725.0 + Diagonal * 15.0;
+            const FVector Lower = Base + FVector(-375.0 + 145.0 * Diagonal, Y, -68.0);
+            const FVector Upper = Hinge.TransformPosition(FVector(-375.0 - 145.0 * Diagonal, Y, -16.0));
+            const FVector Axis = Upper - Lower;
+            // A ram and overlapping sleeve carry each link through the
+            // changing length of the hinged plate's travel.
+            for (int32 Segment = 0; Segment < 2; ++Segment)
+            {
+                UStaticMeshComponent* Link = BlastDeflectorScissorLinks[Part++];
+                const bool bSleeve = Segment == 0;
+                const double SegmentStart = bSleeve ? 0.0 : 0.45;
+                const double SegmentEnd = bSleeve ? 0.62 : 1.0;
+                const double Width = bSleeve ? .29 : .19;
+                Link->SetRelativeTransform(FTransform(Axis.Rotation().Quaternion(),
+                    Lower + Axis * ((SegmentStart + SegmentEnd) * .5),
+                    FVector(Axis.Size() * (SegmentEnd - SegmentStart) / 100.0, Width, Width)));
+                Link->SetVisibility(bRaised);
+            }
+        }
+    }
+}
+
 void UOrionLaunchBayComponent::UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds)
 {
     for (int32 Index = 0; Index < BlastDeflectors.Num(); ++Index)
@@ -868,6 +1255,7 @@ void UOrionLaunchBayComponent::UpdateBlastDeflectors(uint8 PoweredLanes, float D
         Progress = Next;
         const float Pitch = -60.f * FMath::SmoothStep(0.f, 1.f, Progress);
         BlastDeflectors[Index]->SetRelativeRotation(FRotator(Pitch, 0, 0));
+        UpdateDeflectorScissorLinks(Index);
     }
 }
 
@@ -879,7 +1267,56 @@ void UOrionLaunchBayComponent::RefreshLightScale()
 
     LastLightScale = Scale;
     for (int32 Index = 0; Index < BayLights.Num(); ++Index)
-        BayLights[Index]->SetAttenuationRadius(AuthoredLightRadii[Index] * Scale);
+        if (UPointLightComponent* Light = BayLights[Index])
+            Light->SetAttenuationRadius(AuthoredLightRadii[Index] * Scale);
+}
+
+void UOrionLaunchBayComponent::InstallTransferDoorFloodlights(UInstancedStaticMeshComponent& Door,
+    const TArray<FTransform>& Instances)
+{
+    TransferDoorFloodlightLenses.Add(&Door);
+    for (const FTransform& Instance : Instances)
+    {
+        for (const float Face : {-1.f, 1.f})
+        {
+            for (int32 Station = 0; Station < 10; ++Station)
+            {
+                // Closed shutter mesh coordinates in centimetres. Keep the light
+                // just outside its lens and aimed down toward the apron.
+                const FVector Mount((Station - 4.5) * 594.0, Face * 89.0, 1372.0);
+                const FVector Aim = Instance.TransformVectorNoScale(FVector(0, Face, -.70));
+                auto* Light = NewObject<USpotLightComponent>(GetOwner());
+                Light->SetupAttachment(&Door);
+                Light->SetMobility(EComponentMobility::Movable);
+                Light->SetRelativeLocation(Instance.TransformPosition(Mount));
+                Light->SetRelativeRotation(Aim.Rotation());
+                Light->SetIntensity(18000.f);
+                Light->SetAttenuationRadius(1500.f);
+                Light->SetInnerConeAngle(25.f);
+                Light->SetOuterConeAngle(48.f);
+                Light->SetCastShadows(false);
+                Light->RegisterComponent();
+                TransferDoorFloodlights.Add(Light);
+            }
+        }
+    }
+}
+
+void UOrionLaunchBayComponent::RefreshTransferDoorFloodlights()
+{
+    const EOrionCorridorAlert Alert = GetEffectiveCorridorAlert();
+    FLinearColor Color(.83f, .91f, 1.f);
+    if (Alert == EOrionCorridorAlert::Yellow)
+        Color = FLinearColor(1.f, .58f, .055f);
+    else if (Alert == EOrionCorridorAlert::Red)
+        Color = FLinearColor(1.f, .038f, .028f);
+    for (UInstancedStaticMeshComponent* Door : TransferDoorFloodlightLenses)
+        Door->SetVectorParameterValueOnMaterials(TEXT("HatchLampColor"), FVector(Color.R, Color.G, Color.B) * 3.f);
+    for (USpotLightComponent* Light : TransferDoorFloodlights)
+    {
+        Light->SetIntensity(Alert == EOrionCorridorAlert::Normal ? 5200.f : 18000.f);
+        Light->SetLightColor(Color);
+    }
 }
 
 void UOrionLaunchBayComponent::SetTransferDoorOpening(float Opening)
@@ -901,14 +1338,14 @@ void UOrionLaunchBayComponent::SetLaunchAlert(bool bActive)
     RefreshCorridorAlerts();
     for (UInstancedStaticMeshComponent* Lens : AlertLenses)
         Lens->SetMaterial(0, bActive ? RedLens : WhiteLens);
-    int32 AlertIndex = 0;
-    for (const FOrionLaunchLight& Fixture : ActiveLayout->Lights)
+    for (int32 Index = 0; Index < BayLights.Num(); ++Index)
     {
-        if (!Fixture.bAlertLight)
-            continue;
-        UPointLightComponent* Light = AlertLights[AlertIndex++];
-        Light->SetIntensity(LaunchFixtureLumens(Fixture, bActive));
-        Light->SetLightColor(bActive ? FLinearColor(1.f, .03f, .02f) : FLinearColor::White);
+        const FOrionLaunchLight& Fixture = ActiveLayout->Lights[Index];
+        if (UPointLightComponent* Light = BayLights[Index]; Light && Fixture.bAlertLight)
+        {
+            Light->SetIntensity(LaunchFixtureLumens(Fixture, bActive));
+            Light->SetLightColor(bActive ? FLinearColor(1.f, .03f, .02f) : FLinearColor::White);
+        }
     }
 
     if (!ChaseRows.IsEmpty())
@@ -932,8 +1369,87 @@ bool UOrionLaunchBayComponent::SetCorridorSectionAlert(FName SectionId, EOrionCo
     return true;
 }
 
+EOrionCorridorAlert UOrionLaunchBayComponent::GetEffectiveCorridorAlert() const
+{
+    return bAlert ? EOrionCorridorAlert::Red : CorridorAlert;
+}
+
+void UOrionLaunchBayComponent::InstallReadyRoomBeacons(UInstancedStaticMeshComponent& Housing,
+    const TArray<FTransform>& Instances)
+{
+    ReadyRoomBeaconLenses.Add(&Housing);
+    for (const FTransform& Instance : Instances)
+    {
+        auto* Spot = NewObject<USpotLightComponent>(GetOwner());
+        Spot->SetupAttachment(&Housing);
+        Spot->SetMobility(EComponentMobility::Movable);
+        Spot->SetRelativeLocation(Instance.TransformPosition(FVector(28., 0., 0.)));
+        Spot->SetRelativeRotation(Instance.Rotator());
+        Spot->SetIntensity(950.f);
+        Spot->SetAttenuationRadius(16.f);
+        Spot->SetInnerConeAngle(16.f);
+        Spot->SetOuterConeAngle(37.f);
+        Spot->SetCastShadows(true);
+        Spot->SetLightColor(FLinearColor(1.f, .022f, .018f));
+        Spot->SetVisibility(false);
+        Spot->RegisterComponent();
+        ReadyRoomBeaconSpots.Add(Spot);
+        ReadyRoomBeaconOrientations.Add(Instance.GetRotation());
+    }
+}
+
+void UOrionLaunchBayComponent::RefreshReadyRoomBeacons()
+{
+    if (ReadyRoomBeaconSpots.IsEmpty())
+        return;
+
+    const bool bRed = GetEffectiveCorridorAlert() == EOrionCorridorAlert::Red;
+    for (UInstancedStaticMeshComponent* Housing : ReadyRoomBeaconLenses)
+        Housing->SetVectorParameterValueOnMaterials(TEXT("HatchLampColor"),
+            bRed ? FVector(.75, .018, .015) : FVector(.06, .004, .004));
+    FTimerManager& Timers = GetWorld()->GetTimerManager();
+    if (bRed)
+    {
+        if (!Timers.IsTimerActive(ReadyRoomBeaconTimer))
+        {
+            AdvanceReadyRoomBeacons();
+            Timers.SetTimer(ReadyRoomBeaconTimer, this, &UOrionLaunchBayComponent::AdvanceReadyRoomBeacons,
+                ReadyRoomBeaconStep, true);
+        }
+    }
+    else
+    {
+        Timers.ClearTimer(ReadyRoomBeaconTimer);
+        for (USpotLightComponent* Spot : ReadyRoomBeaconSpots)
+            Spot->SetVisibility(false);
+    }
+}
+
+void UOrionLaunchBayComponent::AdvanceReadyRoomBeacons()
+{
+    ReadyRoomBeaconYaw = FMath::UnwindDegrees(ReadyRoomBeaconYaw + 180.f * ReadyRoomBeaconStep);
+    for (int32 Index = 0; Index < ReadyRoomBeaconSpots.Num(); ++Index)
+    {
+        USpotLightComponent* Spot = ReadyRoomBeaconSpots[Index];
+        const float Angle = FMath::UnwindDegrees(ReadyRoomBeaconYaw + 55.f * (Index % 3));
+        // The opaque front shield conceals the rotor through the full revolution.
+        Spot->SetRelativeRotation(ReadyRoomBeaconOrientations[Index] * FRotator(-12.f, Angle, 0.f).Quaternion());
+        Spot->SetVisibility(true);
+    }
+}
+
 void UOrionLaunchBayComponent::RefreshCorridorAlerts()
 {
+    RefreshTransferDoorFloodlights();
+    RefreshReadyRoomBeacons();
+    if (const AActor* Carrier = GetOwner())
+    {
+        TArray<AActor*> Attached;
+        Carrier->GetAttachedActors(Attached, true, true);
+        for (AActor* Actor : Attached)
+            if (auto* Hatch = Cast<AOrionHatchActor>(Actor))
+                Hatch->SetHatchAlert(GetEffectiveCorridorAlert());
+    }
     for (const auto& Entry : Corridors)
     {
         if (!IsValid(Entry.Value))
@@ -954,6 +1470,534 @@ void UOrionLaunchBayComponent::AdvanceChase()
         ChaseRows[ActiveRow]->SetMaterial(0, PulseMarker);
 }
 
+AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrionQuartersPlacement& Placement)
+{
+    if (!Placement.RoomClass)
+        return nullptr;
+    const FTransform WorldRoom = Placement.Transform * GetComponentTransform();
+    auto* Room = GetWorld()->SpawnActorDeferred<AOrionOfficerQuarters>(
+        Placement.RoomClass, WorldRoom, GetOwner(), nullptr,
+        ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+    if (!Room)
+        return nullptr;
+    if (Placement.bUnfurnished)
+    {
+        Room->Furnishings.Reset();
+        Room->InteriorDoors.Reset();
+        Room->bHasMonitor = false;
+    }
+    else if (!Placement.Furnishings.IsEmpty())
+    {
+        Room->Furnishings = Placement.Furnishings;
+    }
+    AddOfficerCabinWallDetails(*Room, Placement);
+    const FName RoomType = Placement.RoomClass->GetFName();
+    const bool bJunior = RoomType == TEXT("BP_OrionJuniorOfficerQuarters_C");
+    if (bJunior || RoomType == TEXT("BP_OrionSeniorOfficerQuarters_C"))
+    {
+        const double CabinHalfWidth = bJunior ? 450.0 : 590.0;
+        const double CabinDepth = bJunior ? 920.0 : 1150.0;
+        const FTransform LayoutToRoom = GetComponentTransform().GetRelativeTransform(WorldRoom);
+        for (int32 Index = 0; Index < ActiveLayout->Lights.Num(); ++Index)
+        {
+            const FVector Local = LayoutToRoom.TransformPosition(ActiveLayout->Lights[Index].Position);
+            if (FMath::Abs(Local.X) < CabinHalfWidth && Local.Y > 20 && Local.Y < CabinDepth &&
+                Local.Z > 60 && Local.Z <= 352)
+            {
+                FixtureCabins.Add(Index, Room);
+                Room->CabinPointLights.Add(AcquireFixtureLight(Index));
+            }
+        }
+    }
+    Room->FinishSpawning(WorldRoom);
+    Room->AttachToComponent(RoomInteriorAnchor.Get(), FAttachmentTransformRules::KeepWorldTransform);
+    return Room;
+}
+
+UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
+{
+    if (UPointLightComponent* Existing = BayLights[Index])
+        return Existing;
+
+    const FOrionLaunchLight& Fixture = ActiveLayout->Lights[Index];
+    const bool bFlightDeck = IsLaunchBayFixture(Fixture) && Fixture.Position.Z < LaunchDeckHeight + 1800.0;
+    auto* Light = NewObject<UPointLightComponent>(GetOwner());
+    Light->SetupAttachment(this);
+    Light->SetMobility(EComponentMobility::Movable);
+    Light->SetRelativeLocation(Fixture.Position);
+    Light->SetIntensityUnits(ELightUnits::Lumens);
+    Light->SetIntensity(LaunchFixtureLumens(Fixture, bAlert) *
+        (Fixture.bAlertLight || bFlightDeck ? 1.f : FixtureDutyScale));
+    if (Fixture.bAlertLight && bAlert)
+        Light->SetLightColor(FLinearColor(1.f, .03f, .02f));
+    if (!Fixture.bAlertLight)
+        Light->SetSpecularScale(.35f);
+    Light->SetAttenuationRadius(AuthoredLightRadii[Index] * GetComponentScale().GetAbsMax());
+    Light->SetCastShadows(false);
+    Light->RegisterComponent();
+    BayLights[Index] = Light;
+    return Light;
+}
+
+void UOrionLaunchBayComponent::RefreshFixtureVisibility()
+{
+    UWorld* World = GetWorld();
+    if (!World || !ActiveLayout || GetNetMode() == NM_DedicatedServer ||
+        (BayLights.IsEmpty() && TransferDoorFloodlights.IsEmpty() && ReadyRoomBeaconSpots.IsEmpty()) ||
+        !GetOwner() || GetOwner()->IsHidden())
+        return;
+
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_OrionFixtureVisibility);
+    static TAutoConsoleVariable<int32> CullOffscreenFixtures(TEXT("ssw.Orion.CullOffscreenFixtures"), 1,
+        TEXT("Disable Orion layout lights whose influence stays outside local camera views."));
+
+    const FTransform Frame = GetComponentTransform();
+    const double Scale = Frame.GetScale3D().GetAbsMax();
+    struct FFixtureView
+    {
+        FVector Origin;
+        FConvexVolume Frustum;
+        bool bInsideCarrier = false;
+        bool bPerspective = true;
+        double LodFactor = 1.0;
+    };
+    TArray<FFixtureView, TInlineAllocator<2>> Views;
+    if (CullOffscreenFixtures.GetValueOnGameThread() != 0)
+    {
+        UGameViewportClient* Viewport = World->GetGameViewport();
+        if (Viewport && Viewport->Viewport)
+        {
+            for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+                if (const APlayerController* Controller = It->Get(); Controller && Controller->IsLocalController())
+                    if (const ULocalPlayer* Local = Controller->GetLocalPlayer())
+                    {
+                        FSceneViewProjectionData Projection;
+                        if (Local->GetProjectionData(Viewport->Viewport, Projection))
+                        {
+                            FFixtureView& View = Views.AddDefaulted_GetRef();
+                            View.Origin = Projection.ViewOrigin;
+                            View.bPerspective = Projection.IsPerspectiveProjection();
+                            View.LodFactor = Controller->LocalPlayerCachedLODDistanceFactor;
+                            const FVector LocalEye = Frame.InverseTransformPosition(View.Origin);
+                            View.bInsideCarrier = FMath::Abs(LocalEye.X) <= 112000.0 &&
+                                FMath::Abs(LocalEye.Y) <= 38500.0 && LocalEye.Z >= -14200.0 && LocalEye.Z <= 28900.0;
+                            GetViewFrustumBounds(View.Frustum, Projection.ComputeViewProjectionMatrix(), true);
+                        }
+                    }
+        }
+    }
+
+    const bool bStream = World->IsGameWorld() && StreamFixtures.GetValueOnGameThread() != 0 &&
+        CullOffscreenFixtures.GetValueOnGameThread() != 0;
+    if (bStream && Views.IsEmpty() && World->GetGameViewport())
+        return;
+
+    static const IConsoleVariable* MinimumScreenRadius = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MinScreenRadiusForLights"));
+    const double ScreenRadius = MinimumScreenRadius ? MinimumScreenRadius->GetFloat() : 0.0;
+    const auto CullSpotlight = [&Views, ScreenRadius](USpotLightComponent* Light)
+    {
+        if (!IsValid(Light)) return;
+        const FVector Centre = Light->GetComponentLocation();
+        const double Radius = FMath::Max(1.0, static_cast<double>(Light->AttenuationRadius));
+        const bool bInView = Views.IsEmpty() || Views.ContainsByPredicate([&](const FFixtureView& View)
+        {
+            const double DistanceSquared = FVector::DistSquared(View.Origin, Centre);
+            if (DistanceSquared <= FMath::Square(Radius + 500.)) return true;
+            if (!View.Frustum.IntersectSphere(Centre, Radius + 500.)) return false;
+            // Leave headroom around the renderer's local-light draw range.
+            const double ScreenFactor = FMath::Min(.0002, ScreenRadius / Radius) * View.LodFactor;
+            return !View.bPerspective || DistanceSquared * FMath::Square(ScreenFactor) < 1.44;
+        });
+        if (Light->bHiddenInGame == bInView) Light->SetHiddenInGame(!bInView);
+    };
+    for (USpotLightComponent* Light : TransferDoorFloodlights) CullSpotlight(Light);
+    for (USpotLightComponent* Light : ReadyRoomBeaconSpots) CullSpotlight(Light);
+    if (!bWalkCollisionEnabled) return;
+
+    const double Now = World->GetTimeSeconds();
+    int32 ActiveCount = 0;
+    for (int32 Index = 0; Index < BayLights.Num(); ++Index)
+    {
+        const FOrionLaunchLight& Fixture = ActiveLayout->Lights[Index];
+        const FVector Center = Frame.TransformPosition(Fixture.Position);
+        const double Radius = AuthoredLightRadii[Index] * Scale;
+        const FVector& P = Fixture.Position;
+        const bool bOpenBay = IsLaunchBayFixture(Fixture) ||
+            (P.X >= -61000.0 && P.X <= -42000.0 && FMath::Abs(FMath::Abs(P.Y) - 25937.4) <= 7000.0 &&
+                P.Z >= LaunchDeckHeight && P.Z <= LaunchDeckHeight + 3300.0);
+        const bool bInView = Views.IsEmpty() || Views.ContainsByPredicate([&](const FFixtureView& View)
+        {
+            const double DistanceSq = FVector::DistSquared(View.Origin, Center);
+            if (DistanceSq <= FMath::Square(Radius + 1600.0))
+                return true;
+            if (bStream && ((!View.bInsideCarrier && !bOpenBay) ||
+                DistanceSq > FMath::Square(Radius + (bOpenBay ? 45000.0 : 18000.0) * Scale)))
+                return false;
+            return View.Frustum.IntersectSphere(Center, Radius + 500.0);
+        });
+
+        if (!bStream || bInView)
+        {
+            UPointLightComponent* Light = AcquireFixtureLight(Index);
+            if (Light->bHiddenInGame == bInView)
+                Light->SetHiddenInGame(!bInView);
+            FixtureKeepUntil[Index] = Now + 1.5;
+        }
+        else if (UPointLightComponent* Light = BayLights[Index])
+        {
+            const TWeakObjectPtr<AOrionOfficerQuarters>* Cabin = FixtureCabins.Find(Index);
+            if (FixtureKeepUntil[Index] <= Now && !(Cabin && Cabin->IsValid()))
+            {
+                Light->DestroyComponent();
+                BayLights[Index] = nullptr;
+                FixtureCabins.Remove(Index);
+            }
+            else if (!Light->bHiddenInGame)
+                Light->SetHiddenInGame(true);
+        }
+        ActiveCount += BayLights[Index] != nullptr;
+    }
+
+    if (!bReportedFixtureVisibility && ActiveCount < BayLights.Num())
+    {
+        bReportedFixtureVisibility = true;
+        UE_LOG(LogTemp, Display, TEXT("[OrionFixtureVisibility] Instantiated %d of %d layout point lights"),
+            ActiveCount, BayLights.Num());
+    }
+}
+
+void UOrionLaunchBayComponent::RefreshWalkCollision()
+{
+    UWorld* World = GetWorld();
+    if (!World || !World->IsGameWorld() || WalkCollisionParts.IsEmpty())
+        return;
+
+    const FTransform Frame = GetComponentTransform();
+    bool bWalkingNearby = false;
+    for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+    {
+        const APlayerController* Controller = It->Get();
+        const ACharacter* Walker = Controller ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
+        if (!Walker || Walker->IsHidden())
+            continue;
+        const FVector Point = Frame.InverseTransformPosition(Walker->GetActorLocation());
+        if (FMath::Abs(Point.X) < 114000.0 && FMath::Abs(Point.Y) < 40000.0 &&
+            Point.Z > -16000.0 && Point.Z < 31000.0)
+        {
+            bWalkingNearby = true;
+            break;
+        }
+    }
+
+    Sim* Simulation = Sim::GetSim();
+    const Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    const bool bFlight = Pilot && Simulation->IsActive() &&
+        Pilot->GetFlightPhase() >= EOPSMode::ACTIVE;
+    const bool bEnable = bWalkingNearby || !bFlight;
+    if (bEnable == bWalkCollisionEnabled)
+        return;
+
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_OrionWalkCollisionTransition);
+    bWalkCollisionEnabled = bEnable;
+    if (!bEnable)
+    {
+        TArray<AActor*> InteriorActors;
+        for (AOrionOfficerQuarters* Room : OfficerRooms)
+        {
+            if (IsValid(Room))
+            {
+                InteriorActors.Add(Room);
+                Room->GetAttachedActors(InteriorActors, false, true);
+            }
+        }
+        for (AActor* Actor : InteriorActors)
+        {
+            if (!IsValid(Actor))
+                continue;
+            SuspendedRoomActors.Add({Actor, Actor->GetActorEnableCollision(), Actor->IsHidden(), Actor->IsActorTickEnabled()});
+            Actor->SetActorEnableCollision(false);
+            Actor->SetActorHiddenInGame(true);
+            Actor->SetActorTickEnabled(false);
+        }
+    }
+    for (USceneComponent* Anchor : {WalkInteriorAnchor.Get(), RoomInteriorAnchor.Get()})
+    {
+        if (!Anchor)
+            continue;
+        if (bEnable)
+        {
+            Anchor->SetAbsolute(false, false, false);
+            Anchor->SetRelativeTransform(FTransform::Identity);
+        }
+        else
+        {
+            const FTransform FrozenPose = Anchor->GetComponentTransform();
+            Anchor->SetAbsolute(true, true, true);
+            Anchor->SetWorldTransform(FrozenPose);
+        }
+    }
+    if (WalkInteriorAnchor)
+        WalkInteriorAnchor->SetHiddenInGame(!bEnable, true);
+    if (bEnable)
+    {
+        for (const FSuspendedRoomActor& Entry : SuspendedRoomActors)
+        {
+            if (AActor* Actor = Entry.Actor.Get())
+            {
+                Actor->SetActorEnableCollision(Entry.bCollisionEnabled);
+                Actor->SetActorHiddenInGame(Entry.bHidden);
+                Actor->SetActorTickEnabled(Entry.bTickEnabled);
+            }
+        }
+        SuspendedRoomActors.Reset();
+    }
+    FTimerManager& Timers = World->GetTimerManager();
+    for (const FTimerHandle Handle : {ChaseTimer, TerminalTimer, ReadyRoomBeaconTimer, AnnouncementTimer, AircraftBerthTimer})
+    {
+        if (bEnable)
+            Timers.UnPauseTimer(Handle);
+        else
+            Timers.PauseTimer(Handle);
+    }
+    if (!bEnable)
+        for (UPointLightComponent* Light : BayLights)
+            if (Light)
+                Light->SetHiddenInGame(true);
+    for (UInstancedStaticMeshComponent* Part : WalkCollisionParts)
+        if (IsValid(Part))
+            Part->SetCollisionEnabled(bEnable ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+}
+
+void UOrionLaunchBayComponent::UpdateInteriorRooms()
+{
+    if (!ActiveLayout || !GetWorld())
+        return;
+
+    const bool bWasWalking = bWalkCollisionEnabled;
+    RefreshWalkCollision();
+    RefreshFixtureVisibility();
+    if (!bWalkCollisionEnabled && !bWasWalking)
+        return;
+
+    TArray<FVector> LocalWalkers;
+    bool bNearGropos = false;
+    TSet<int32> Needed;
+    TSet<FIntVector> NeededSections;
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        const APlayerController* Controller = It->Get();
+        const ACharacter* Walker = Controller && Controller->IsLocalController()
+            ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
+        if (!Walker)
+            continue;
+
+        const FVector Point = GetComponentTransform().InverseTransformPosition(Walker->GetActorLocation());
+        if (bWalkCollisionEnabled) LocalWalkers.Add(Point);
+        bNearGropos |= FMath::Abs(Point.X + 72700.0) < 8500.0
+            && FMath::Abs(Point.Y) < 6500.0 && FMath::Abs(Point.Z - 3800.0) < 420.0;
+        const FIntPoint Cell = InteriorCell(Point);
+        const int32 MinZ = FMath::FloorToInt32((Point.Z - InteriorPreloadHeight) / InteriorVerticalSectionSize);
+        const int32 MaxZ = FMath::FloorToInt32((Point.Z + InteriorPreloadHeight) / InteriorVerticalSectionSize);
+        const int32 CenterLane = Point.Y < -600. ? -1 : Point.Y > 600. ? 1 : 0;
+        for (const FOrionRoomFrameSlice& Slice : ActiveLayout->InteriorFrameSlices)
+        {
+            if (Slice.HeightIndex < MinZ || Slice.HeightIndex > MaxZ)
+                continue;
+            const int32 Frame = Algo::UpperBound(Slice.FrameBoundaries, Point.X);
+            for (int32 X = -1; X <= 1; ++X)
+                for (int32 Y = -1; Y <= 1; ++Y)
+                {
+                    const FIntVector Key(Frame + X, CenterLane + Y, Slice.HeightIndex);
+                    if (InteriorSections.Contains(Key))
+                        NeededSections.Add(Key);
+                }
+        }
+        for (int32 X = -1; X <= 1; ++X)
+        {
+            for (int32 Y = -1; Y <= 1; ++Y)
+            {
+                if (const TArray<int32>* Indices = InteriorRoomCells.Find(Cell + FIntPoint(X, Y)))
+                {
+                    for (const int32 Index : *Indices)
+                    {
+                        const auto& Room = ActiveLayout->OfficerQuarters[Index];
+                        if (FMath::Abs(Room.Transform.GetLocation().Z - Point.Z) < InteriorPreloadHeight)
+                            Needed.Add(Index);
+                    }
+                }
+            }
+        }
+    }
+
+    AOrionMovingWalkway::RefreshSpines(*this, LocalWalkers, SpineWalkways);
+    UpdateDeck07Gropos(bNearGropos);
+
+    // Request the whole neighborhood now, but spread actor construction across updates.
+    int32 RemainingRoomInstalls = 2;
+    for (const FIntVector& Key : NeededSections)
+    {
+        const auto& Asset = InteriorSections.FindChecked(Key);
+        FActiveRoomSection& Section = ActiveInteriorSections.FindOrAdd(Key);
+        if (!Section.Handle)
+            Section.Handle = UAssetManager::GetStreamableManager().RequestAsyncLoad(Asset.ToSoftObjectPath());
+        if (!Section.Handle || !Section.Handle->HasLoadCompleted() || Section.NextRoom == INDEX_NONE)
+            continue;
+
+        const auto* Loaded = Asset.Get();
+        if (!Loaded)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("[Orion] Failed to stream room section %s"), *Asset.ToString());
+            Section.NextRoom = INDEX_NONE;
+            continue;
+        }
+        while (RemainingRoomInstalls > 0 && Loaded->Rooms.IsValidIndex(Section.NextRoom))
+        {
+            --RemainingRoomInstalls;
+            if (auto* Room = InstallInteriorRoom(Loaded->Rooms[Section.NextRoom++]))
+                Section.Rooms.Add(Room);
+        }
+        if (Section.NextRoom == Loaded->Rooms.Num())
+            Section.NextRoom = INDEX_NONE;
+    }
+    for (auto It = ActiveInteriorSections.CreateIterator(); It; ++It)
+    {
+        if (!NeededSections.Contains(It.Key()))
+        {
+            ReleaseInteriorSection(It.Value());
+            It.RemoveCurrent();
+        }
+    }
+
+    for (const int32 Index : Needed)
+    {
+        if (RemainingRoomInstalls == 0)
+            break;
+        if (StreamedInteriorRooms.FindRef(Index).IsValid())
+            continue;
+        --RemainingRoomInstalls;
+        if (auto* Room = InstallInteriorRoom(ActiveLayout->OfficerQuarters[Index]))
+            StreamedInteriorRooms.Add(Index, Room);
+    }
+
+    for (auto It = StreamedInteriorRooms.CreateIterator(); It; ++It)
+    {
+        if (!Needed.Contains(It.Key()))
+        {
+            if (auto* Room = It.Value().Get())
+                Room->Destroy();
+            It.RemoveCurrent();
+        }
+    }
+}
+
+void UOrionLaunchBayComponent::UpdateDeck07Gropos(bool bNearby)
+{
+    if (!bNearby)
+        return;
+
+    for (int32 Index = 0; Index < ActiveLayout->Deck07GroposMaps.Num(); ++Index)
+    {
+        const FVector Origin(-73750.0, Index == 0 ? -1500.0 : 1500.0, 3800.0);
+        const FTransform ShipPlacement = FTransform(Origin) * GetComponentTransform();
+        ULevelStreamingDynamic* Stream = Deck07GroposStreams.FindRef(Index);
+        if (!Deck07GroposStreams.Contains(Index))
+        {
+            bool bStarted = false;
+            Stream = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(GetWorld(),
+                ActiveLayout->Deck07GroposMaps[Index], ShipPlacement.GetTranslation(), ShipPlacement.Rotator(), bStarted);
+            Deck07GroposStreams.Add(Index, bStarted ? Stream : nullptr);
+        }
+
+        ULevel* Level = Stream && Stream->IsLevelVisible() ? Stream->GetLoadedLevel() : nullptr;
+        if (!Level || AttachedDeck07Gropos.Contains(Index))
+            continue;
+
+        for (AActor* Actor : Level->Actors)
+        {
+            USceneComponent* Root = IsValid(Actor) ? Actor->GetRootComponent() : nullptr;
+            if (!Root || Actor->IsEditorOnly())
+                continue;
+            Root->SetMobility(EComponentMobility::Movable);
+            const FTransform Local = Actor->GetActorTransform().GetRelativeTransform(Stream->LevelTransform);
+            Actor->SetActorTransform(Local * ShipPlacement, false, nullptr, ETeleportType::TeleportPhysics);
+            Actor->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+        }
+        AttachedDeck07Gropos.Add(Index);
+    }
+}
+
+void UOrionLaunchBayComponent::ReleaseInteriorSection(FActiveRoomSection& Section)
+{
+    for (const auto& Entry : Section.Rooms)
+        if (auto* Room = Entry.Get())
+            Room->Destroy();
+    if (Section.Handle && !Section.Handle->HasLoadCompleted())
+        Section.Handle->CancelHandle();
+    else if (Section.Handle)
+        Section.Handle->ReleaseHandle();
+    Section.Handle.Reset();
+}
+
+void UOrionLaunchBayComponent::PlayAmbientAnnouncement()
+{
+    if (!ActiveLayout)
+        return;
+
+    GetWorld()->GetTimerManager().SetTimer(AnnouncementTimer, this,
+        &UOrionLaunchBayComponent::PlayAmbientAnnouncement, FMath::FRandRange(55.f, 130.f), false);
+
+    const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+    const APawn* Pawn = Player && Player->IsLocalController() ? Player->GetPawn() : nullptr;
+    if (!Pawn || !Pawn->ActorHasTag(TEXT("OrionReadyingPawn")))
+        return;
+    Sim* Simulation = Sim::GetSim();
+    const Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    const Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
+    if (!Carrier || Carrier->GetNativePresentation() != GetOwner())
+        return;
+
+    const bool bIsArchon = FCStringAnsi::Stricmp(Carrier->GetObserverName(), "Archon") == 0;
+    if (bIsArchon && !ArchonAnnouncementBank)
+        ArchonAnnouncementBank = LoadObject<UArchonAnnouncementBank>(nullptr,
+            TEXT("/Game/Audio/Announcements/Archon/DA_ArchonAnnouncements.DA_ArchonAnnouncements"), nullptr, LOAD_NoWarn);
+
+    const TArray<TObjectPtr<USoundBase>>& Clips = bIsArchon && ArchonAnnouncementBank && !ArchonAnnouncementBank->Clips.IsEmpty()
+        ? ArchonAnnouncementBank->Clips : ActiveLayout->AmbientAnnouncements;
+
+    if (AnnouncementOrder.IsEmpty())
+    {
+        for (int32 Index = 0; Index < Clips.Num(); ++Index)
+            if (Clips[Index])
+                AnnouncementOrder.Add(Index);
+        for (int32 Index = AnnouncementOrder.Num() - 1; Index > 0; --Index)
+            AnnouncementOrder.Swap(Index, FMath::RandRange(0, Index));
+        if (AnnouncementOrder.Num() > 1 && AnnouncementOrder.Last() == LastAnnouncement)
+            AnnouncementOrder.Swap(0, AnnouncementOrder.Num() - 1);
+    }
+    if (AnnouncementOrder.IsEmpty())
+        return;
+    LastAnnouncement = AnnouncementOrder.Pop(EAllowShrinking::No);
+    if (Clips.IsValidIndex(LastAnnouncement))
+        SSWAudioRouting::Play2D(this, Clips[LastAnnouncement], EStarshatterAudioChannel::Voice, .23f);
+}
+
+void UOrionLaunchBayComponent::UpdateDutyLighting(uint64)
+{
+    const UGameInstance* Game = GetWorld()->GetGameInstance();
+    const UTimerSubsystem* Clock = Game ? Game->GetSubsystem<UTimerSubsystem>() : nullptr;
+    if (!ActiveLayout || !Clock || ActiveLayout->Lights.Num() != BayLights.Num())
+        return;
+    const int32 Hour = Clock->GetUniverseDateTime().GetHour();
+    FixtureDutyScale = Hour >= 6 && Hour < 18 ? 1.f : .55f;
+    for (int32 Index = 0; Index < BayLights.Num(); ++Index)
+    {
+        const FOrionLaunchLight& Fixture = ActiveLayout->Lights[Index];
+        const bool bFlightDeck = IsLaunchBayFixture(Fixture) && Fixture.Position.Z < LaunchDeckHeight + 1800.0;
+        if (IsValid(BayLights[Index]) && !Fixture.bAlertLight && !bFlightDeck)
+            BayLights[Index]->SetIntensity(LaunchFixtureLumens(Fixture, false) * FixtureDutyScale);
+    }
+}
+
 void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorld()->GetTimerManager().ClearTimer(AircraftBerthTimer);
@@ -961,11 +2005,40 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
         if (IsValid(Entry.Value))
             Entry.Value->DestroyComponent();
     ParkedAircraft.Reset();
+    if (UGameInstance* Game = GetWorld()->GetGameInstance())
+        if (UTimerSubsystem* Clock = Game->GetSubsystem<UTimerSubsystem>())
+            Clock->OnUniverseHour.RemoveAll(this);
     for (const auto& Entry : Corridors)
         if (IsValid(Entry.Value))
             Entry.Value->Destroy();
     Corridors.Reset();
+    for (AOrionMovingWalkway* Walkway : Deck11MovingWalkways)
+        if (IsValid(Walkway))
+            Walkway->Destroy();
+    Deck11MovingWalkways.Reset();
+    for (const auto& Pair : SpineWalkways)
+        if (auto* Walkway = Pair.Value.Get()) Walkway->Destroy();
+    SpineWalkways.Reset();
+    GetWorld()->GetTimerManager().ClearTimer(InteriorRoomTimer);
+    for (const auto& Entry : Deck07GroposStreams)
+        if (IsValid(Entry.Value))
+            Entry.Value->SetIsRequestingUnloadAndRemoval(true);
+    Deck07GroposStreams.Reset();
+    AttachedDeck07Gropos.Reset();
+    GetWorld()->GetTimerManager().ClearTimer(AnnouncementTimer);
+    for (const auto& Entry : StreamedInteriorRooms)
+        if (auto* Room = Entry.Value.Get())
+            Room->Destroy();
+    StreamedInteriorRooms.Reset();
+    for (auto& Entry : ActiveInteriorSections)
+        ReleaseInteriorSection(Entry.Value);
+    ActiveInteriorSections.Reset();
+    for (AOrionOfficerQuarters* Room : OfficerRooms)
+        if (IsValid(Room))
+            Room->Destroy();
+    OfficerRooms.Reset();
     GetWorld()->GetTimerManager().ClearTimer(ChaseTimer);
+    GetWorld()->GetTimerManager().ClearTimer(ReadyRoomBeaconTimer);
     if (auto* Zodiac = InspectionZodiac.Get())
         Zodiac->Destroy();
     for (AFlightDeckShield* Shield : LaunchShields)
@@ -997,5 +2070,9 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
         if (IsValid(Entry.Value))
             Entry.Value->Destroy();
     OfficerBerthPlates.Reset();
+    for (const auto& Entry : BerthKeypads)
+        if (IsValid(Entry.Value))
+            Entry.Value->Destroy();
+    BerthKeypads.Reset();
     Super::EndPlay(Reason);
 }

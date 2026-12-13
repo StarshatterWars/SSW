@@ -24,11 +24,11 @@ void AMuzzleFlashExplosionActor::SetFlashAppearance(const FString& FlashId,float
 {
  if(!GlowMaterial)return;
  const FString Id=FPaths::GetBaseFilename(FlashId).ToLower();FLinearColor Color=FLinearColor::White;
- if(Id==TEXT("flash1"))Color=FLinearColor(.15,1,.25);
- else if(Id==TEXT("flash2") || Id==TEXT("flash3"))Color=FLinearColor(.7,.2,1);
- else if(Id==TEXT("flash4") || Id==TEXT("flash6") || Id==TEXT("flash9"))Color=FLinearColor(1,.85,.1);
- else if(Id==TEXT("flash5"))Color=FLinearColor(1,.1,.05);
- else if(Id==TEXT("flash7"))Color=FLinearColor(.15,.4,1);
+ if(Id==TEXT("flash1"))Color=FLinearColor(.15f,1,.25f);
+ else if(Id==TEXT("flash2") || Id==TEXT("flash3"))Color=FLinearColor(.7f,.2f,1);
+ else if(Id==TEXT("flash4") || Id==TEXT("flash6") || Id==TEXT("flash9"))Color=FLinearColor(1,.85f,.1f);
+ else if(Id==TEXT("flash5"))Color=FLinearColor(1,.1f,.05f);
+ else if(Id==TEXT("flash7"))Color=FLinearColor(.15f,.4f,1);
  if (!GlowMID)
  {
   GlowMID=UMaterialInstanceDynamic::Create(GlowMaterial,this);

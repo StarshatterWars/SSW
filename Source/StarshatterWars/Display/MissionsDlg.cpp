@@ -6,8 +6,8 @@
 #include "ShipSystemIcon.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
-#include "Widgets/SNullWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
 void UMissionsDlg::SetDetails(FText InTitle, FText InBrief, FSimpleDelegate InAccept, FSimpleDelegate InDecline, FSimpleDelegate InClose)
@@ -21,6 +21,49 @@ void UMissionsDlg::SetDetails(FText InTitle, FText InBrief, FSimpleDelegate InAc
 
 TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
 {
+    const auto Readout = SNew(SScrollBox);
+    if (Supplement)
+    {
+        TArray<FString> Sections;
+        Brief.ToString().ParseIntoArray(Sections, TEXT("\n\n"), true);
+        for (const FString& Section : Sections)
+        {
+            FString Heading;
+            FString Body;
+            Section.Split(TEXT("\n"), &Heading, &Body);
+            if (Heading != TEXT("LOCATION") && Heading != TEXT("ASSIGNED SHIP") &&
+                Heading != TEXT("FLIGHT PLAN") && Heading != TEXT("BRIEFING") &&
+                Heading != TEXT("OBJECTIVES") && Heading != TEXT("SITUATION"))
+            {
+                Body = Section;
+                Heading.Reset();
+            }
+            auto Card = SNew(SVerticalBox);
+            if (!Heading.IsEmpty())
+                Card->AddSlot().AutoHeight().Padding(0, 0, 0, 5)
+                [
+                    SNew(STextBlock).Text(FText::FromString(Heading)).Font(MissionUIStyle::GetInfoLabelFont(13))
+                    .ColorAndOpacity(MissionUIStyle::InfoLabelText).AutoWrapText(true)
+                ];
+            Card->AddSlot().AutoHeight()
+            [
+                SNew(STextBlock).Text(FText::FromString(Body)).Font(MissionUIStyle::GetRowFont(15))
+                .ColorAndOpacity(MissionUIStyle::InfoValueText).AutoWrapText(true)
+            ];
+            Readout->AddSlot().Padding(0, 0, 8, 8)
+            [
+                SNew(SBorder).BorderBackgroundColor(MissionUIStyle::RowBG).Padding(11)[Card]
+            ];
+        }
+    }
+    else
+        Readout->AddSlot()[SNew(STextBlock).Text(Brief).Font(MissionUIStyle::GetRowFont(13)).AutoWrapText(true)];
+
+    auto Columns = SNew(SHorizontalBox);
+    Columns->AddSlot().FillWidth(Supplement ? .40f : 1.f).Padding(0, 0, Supplement ? 12.f : 0.f, 0)[Readout];
+    if (Supplement)
+        Columns->AddSlot().FillWidth(.60f)[Supplement.ToSharedRef()];
+
     return MissionUIStyle::MakeDataPane(
         SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
@@ -41,14 +84,7 @@ TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
                 + SVerticalBox::Slot().AutoHeight().Padding(0,4)[SNew(STextBlock).Text(MetadataStatus).Font(MissionUIStyle::GetRowFont(11)).ColorAndOpacity(FLinearColor(.4f,.8f,.9f)).AutoWrapText(true)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(16,0,0,0).VAlign(VAlign_Center)
             [SNew(STextBlock).Text(MetadataExpiry).Justification(ETextJustify::Right).Font(MissionUIStyle::GetRowFont(11)).ColorAndOpacity(FLinearColor(.65f,.75f,.8f))]]
-        + SVerticalBox::Slot().FillHeight(1)
-        [SNew(SVerticalBox)
-            + SVerticalBox::Slot().FillHeight(Supplement.IsValid() ? .35f : 1.f)
-                .Padding(0, 0, 0, Supplement.IsValid() ? 12 : 0)
-            [SNew(SScrollBox) + SScrollBox::Slot()
-                [SNew(STextBlock).Text(Brief).Font(MissionUIStyle::GetRowFont(13)).AutoWrapText(true)]]
-            + SVerticalBox::Slot().FillHeight(Supplement.IsValid() ? .65f : 0.f)
-            [Supplement.IsValid() ? Supplement.ToSharedRef() : SNullWidget::NullWidget]]
+        + SVerticalBox::Slot().FillHeight(1)[Columns]
         + SVerticalBox::Slot().AutoHeight().Padding(0, 10, 0, 0)
         [SNew(STextBlock)
             .Text_Lambda([this]() { return LaunchFeedback; })
@@ -74,7 +110,7 @@ TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
                 .IsEnabled_Lambda([this](){ return CanStartMission.IsBound() && CanStartMission.Execute(); })
                 .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Start this mission")))
                 .OnClicked_Lambda([Action=StartMission](){ Action.ExecuteIfBound(); return FReply::Handled(); })
-                [SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)] + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6,0)[SNew(STextBlock).Text(INVTEXT("MISSION")).Font(MissionUIStyle::GetRowFont(14))]]]
+                [SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Play)] + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6,0)[SNew(STextBlock).Text(INVTEXT("Start mission")).Font(MissionUIStyle::GetRowFont(14))]]]
         ]);
 }
 

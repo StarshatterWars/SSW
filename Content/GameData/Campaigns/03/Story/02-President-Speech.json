@@ -7,6 +7,8 @@
 	"storyPoints": 225,
 	"rowName": "None",
 	"id": 3002,
+	"briefingVoiceOver": "Protect Evacuation Transport. Intercept Hegemony Pursuit.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_02_President_Speech.VO_C03_02_President_Speech", "Omari": "/Game/Audio/Mission/Omari/VO_C03_02_President_Speech.VO_C03_02_President_Speech", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_02_President_Speech.VO_C03_02_President_Speech", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_02_President_Speech.VO_C03_02_President_Speech", "Lani": "/Game/Audio/Mission/Lani/VO_C03_02_President_Speech.VO_C03_02_President_Speech", "Asha": "/Game/Audio/Mission/Asha/VO_C03_02_President_Speech.VO_C03_02_President_Speech", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_02_President_Speech.VO_C03_02_President_Speech", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_02_President_Speech.VO_C03_02_President_Speech"},
 	"missionName": "Borova: Civilian Evacuation",
 	"maxPlayers": 0,
 	"missionRegion": "Borova",

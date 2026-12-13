@@ -13,7 +13,7 @@ internal sealed class PilotRecoveryWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Background = new SolidColorBrush(Color.FromRgb(11, 20, 32)); Foreground = Brushes.White;
         var panel = new DockPanel { Margin = new Thickness(20) }; Content = panel;
-        var intro = new TextBlock { Text = "Choose a checkpoint. Dates use your local time. Recovery replaces this pilot’s progress and its saved world, economy and skills. All current saves are backed up first.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) };
+        var intro = new TextBlock { Text = "Choose a checkpoint. Dates use your local time. Recovery replaces this pilot's progress and its saved world, economy and skills. All current saves are backed up first.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) };
         DockPanel.SetDock(intro, Dock.Top); panel.Children.Add(intro);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);

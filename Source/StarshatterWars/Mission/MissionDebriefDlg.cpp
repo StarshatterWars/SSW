@@ -791,9 +791,6 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
                 auto& Info=Players->GetMutablePlayerInfo();
                 const int32 CampaignId = bRegionalAssignment ? Campaign::SINGLE_MISSIONS : bTrainingAssignment ? Campaign::TRAINING_CAMPAIGN : bRecordCampaignMission ? CampaignPtr->GetCampaignId() : Campaign::SINGLE_MISSIONS;
                 const bool bFirstCompletion = Info.MarkMissionCompleted(CampaignId, MissionPtr->GetIdentity());
-                if (CampaignId == Campaign::TRAINING_CAMPAIGN && TrainingCompletion::Record(Info))
-                    if (auto* Pilot = PlayerCharacter::GetCurrentPlayer())
-                        Pilot->SetCampaigns(Info.CampaignCompleteMask);
                 if (bFirstCompletion && !SimPtr->IsNetworked())
                 {
                     const int32 Bonus = FMath::Max(MissionPtr->GetStoryPoints(),FMissionRewardCatalog::Get().Quote(CampaignId,MissionPtr->GetIdentity(),false,0,0).CompletionPoints);
@@ -822,6 +819,9 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
                     if(UTextBlock* Score=GetLabel(211))Score->SetText(FText::Format(INVTEXT("{0} POINTS  |  {1} CR  (BONUS {2} CR)"),FText::AsNumber(Points),FText::AsNumber(Quote.Total()),FText::AsNumber(Quote.Total()-Quote.Base)));
                     UE_LOG(LogTemp,Display,TEXT("[MissionReward] Campaign=%d Mission=%d Base=%lld Bonuses=%lld Total=%lld"),CampaignId,MissionPtr->GetIdentity(),Quote.Base,Quote.Total()-Quote.Base,Quote.Total());
                 }
+                if (!SimPtr->IsNetworked())
+                    if (auto* Pilot = PlayerCharacter::GetCurrentPlayer())
+                        Pilot->GrantBasicFlightTrainingRibbon(Info);
                 Players->MarkDirty();
                 if (!Players->SaveActivePlayerProgress()) { Failed(); return; }
                 PlayerWritten=true;

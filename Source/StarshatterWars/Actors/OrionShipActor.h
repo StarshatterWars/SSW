@@ -81,7 +81,8 @@ public:
     void PlayLaunchBayKlaxon();
     bool IsFighterTransferInProgress() const { return bFighterTransferInProgress; }
     bool IsAwaitingFighterBoarding(Ship& Fighter) const;
-    bool TryBoardFighter(Ship& Fighter, const FVector& WalkerPosition);
+    bool TryBoardFighter(Ship& Fighter, const FVector& WalkerPosition, bool bExecute = true);
+    bool IsFixedWalkSurface(const AActor* Surface) const;
     bool HoldsBoardingLaunch(Ship& Fighter) const;
     bool HasRecoveryBay(int32 DeckIndex) const override;
     FVector GetRecoveryDoorStop(int32 DeckIndex) const override;

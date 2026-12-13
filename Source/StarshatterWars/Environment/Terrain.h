@@ -114,7 +114,6 @@ protected:
 	Vec3B* terrain_normals;
 	List<TerrainLayer> layers;
 
-	Text              datapath;
 	double            scale;
 	double            mtnscale;
 	int               subdivisions;

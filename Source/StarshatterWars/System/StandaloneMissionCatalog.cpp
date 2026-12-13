@@ -14,13 +14,13 @@ bool Load(const FString& Directory,TArray<FS_CampaignMissionList>& Lists,TArray<
     for(const auto& Entry:Entries)
     {
         if(Entry.Id<=0 || Ids.Contains(Entry.Id) || Entry.Script!=FPaths::GetCleanFilename(Entry.Script) ||
-           !(Entry.Script.EndsWith(TEXT(".def")) || Entry.Script.EndsWith(TEXT(".json"))))
+           !Entry.Script.EndsWith(TEXT(".json"), ESearchCase::IgnoreCase))
         {Error=TEXT("Duplicate identity or unsafe standalone mission script: ")+Entry.Script;return false;}
-        Ids.Add(Entry.Id);const FString Path=Directory/FPaths::ChangeExtension(Entry.Script,TEXT("json"));
-        TArray<uint8> Bytes;bool bJson=false;
-        if(!SSWModFiles::ReadMission(Directory/Entry.Script,Bytes,bJson))
-        {bJson=true;if(!FFileHelper::LoadFileToArray(Bytes,*Path)){Error=TEXT("Cannot read standalone mission JSON: ")+Path;return false;}}
-        if(!bJson || Bytes.Num()>8*1024*1024){Error=TEXT("Expected bounded standalone mission JSON: ")+Path;return false;}
+        Ids.Add(Entry.Id);const FString Path=Directory/Entry.Script;
+        TArray<uint8> Bytes;
+        if(!SSWModFiles::Read(Path,Bytes) && !FFileHelper::LoadFileToArray(Bytes,*Path))
+        {Error=TEXT("Cannot read standalone mission JSON: ")+Path;return false;}
+        if(Bytes.Num()>8*1024*1024){Error=TEXT("Expected bounded standalone mission JSON: ")+Path;return false;}
         FString Text;FFileHelper::BufferToString(Text,Bytes.GetData(),Bytes.Num());FS_CampaignMission Row;
         if(!FJsonObjectConverter::JsonObjectStringToUStruct(Text,&Row) || Row.Element.IsEmpty())
         {Error=TEXT("Invalid standalone scenario: ")+Path;return false;}

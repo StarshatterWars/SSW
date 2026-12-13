@@ -166,18 +166,18 @@ FString Mission::GetBriefingCaptionText(bool bIncludeTemplateObjective) const
 #include "MissionShip.h"
 
 #include "Game.h"
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "FormatUtil.h"
 #include "Random.h"
 #include "Skin.h"
 #include "GameStructs.h"
+#include "StarshatterGameDataSubsystem.h"
+#include "Engine/GameInstance.h"
+#include "JsonObjectConverter.h"
 #include "FormattingUtils.h"
 #include "ShipDesignRegistry.h"
 
 #include "HAL/PlatformFilemanager.h"
-#include "Misc/Paths.h"
-#include "Misc/FileHelper.h"
 
 // Logging:
 DEFINE_LOG_CATEGORY_STATIC(LogStarshatterMission, Log, All);
@@ -693,22 +693,18 @@ Mission::Mission()
 }
 
 Mission::Mission(int identity, const char* fname, const char* pname)
-    : id(identity), type(0), team(1), start(33*3600), end(0), stardate(0),
+    : id(identity), SaveDirectory(pname ? ANSI_TO_TCHAR(pname) : TEXT("Missions/")),
+      type(0), team(1), start(33*3600), end(0), stardate(0),
       ok(false), active(false), complete(false), degrees(false), DisplayType(),
       star_system(nullptr), bTemplate(false), target(nullptr), ward(nullptr), current(nullptr)
 {
 	objective = "Mission Unspecified";
 	sitrep = "Mission Unknown";
 
-	if (fname)
+	if (fname && FCStringAnsi::Strlen(fname) < UE_ARRAY_COUNT(filename))
 		strcpy_s(filename, fname);
 	else
 		ZeroMemory(filename, sizeof(filename));
-
-	if (pname)
-		strcpy_s(path, pname);
-	else
-		strcpy_s(path, "Missions/");
 }
 
 Mission::~Mission()
@@ -994,17 +990,12 @@ Mission::ParseMission(const char* block)
 				}
 
 				else if (defname == "subtitles") {
-					Text        subtitles_path;
-					DataLoader* loader = DataLoader::GetLoader();
-					BYTE* sub_block = 0;
-
-					GetDefText(subtitles_path, def, filename);
-					loader->SetDataPath(0);
-					loader->LoadBuffer(subtitles_path, sub_block, true);
-
-					subtitles = Text("\n") + (const char*)sub_block;
-
-					loader->ReleaseBuffer(sub_block);
+                    Text subtitles_path;
+                    GetDefText(subtitles_path, def, filename);
+                    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData") / UTF8_TO_TCHAR(subtitles_path.data());
+                    FString Captions;
+                    if (FFileHelper::LoadFileToString(Captions, *Path))
+                        subtitles = Text("\n") + TCHAR_TO_UTF8(*Captions);
 				}
 
 				else if (defname == "start")
@@ -1070,40 +1061,34 @@ Mission::Save()
 {
 	Validate();
 
-	if (!filename[0] || !path[0]) {
+	if (!filename[0] || SaveDirectory.IsEmpty()) {
 		AddError("Mission error: no file");
-		return ok;
+		return false;
 	}
 
-	Text content = Serialize(nullptr, 0, false); // Save the edited definition even if a menu cutscene simulation is active.
-
-	if (content.length() < 8) {
-		AddError("Mission error: no serial");
-		return ok;
+	FString Json;
+	if (!BuildEditableJson(Json)) {
+		AddError("Mission error: cannot encode the edited definition");
+		return false;
 	}
 
 	// Preserve legacy behavior: missions are saved relative to the current working data root.
 	// Prefer UE-safe directory creation via IPlatformFile:
-	const FString BaseDir = FString(ANSI_TO_TCHAR(path));
 	IPlatformFile& PF = FPlatformFileManager::Get().GetPlatformFile();
 
-	if (!_stricmp(path, "mods/missions/")) {
+	if (SaveDirectory.Equals(TEXT("mods/missions/"), ESearchCase::IgnoreCase)) {
 		PF.CreateDirectoryTree(*(FString(TEXT("Mods"))));
 		PF.CreateDirectoryTree(*(FString(TEXT("Mods/Missions"))));
 	}
-	else if (!_stricmp(path, "multiplayer/")) {
+	else if (SaveDirectory.Equals(TEXT("multiplayer/"), ESearchCase::IgnoreCase)) {
 		PF.CreateDirectoryTree(*(FString(TEXT("Multiplayer"))));
 	}
 
-	char fname[256];
-	sprintf_s(fname, "%s%s", path, filename);
-
-	FILE* f = nullptr;
-	fopen_s(&f, fname, "w");
-	if (!f) { AddError("Mission error: cannot open output file"); return false; }
-	const bool written = fwrite(content.data(), content.length(), 1, f) == 1;
-	const bool closed = fclose(f) == 0;
-	if (!written || !closed) { AddError("Mission error: cannot write output file"); return false; }
+	const FString OutputPath = FPaths::Combine(SaveDirectory, FPaths::ChangeExtension(UTF8_TO_TCHAR(filename), TEXT("json")));
+	if (!FFileHelper::SaveStringToFile(Json, *OutputPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) {
+		AddError("Mission error: cannot write output file");
+		return false;
+	}
 	return ok;
 }
 
@@ -2103,6 +2088,20 @@ const char* Mission::GetRoleName(int32 role)
 		return "Misc";
 	}
 }
+bool Mission::BuildEditableJson(FString& Out)
+{
+    const Text Definition = Serialize(nullptr, 0, false);
+    auto* Reader = NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
+    FS_CampaignMission Row;
+    if (!Reader->ReadLegacyMissionText(Definition.data(), Row))
+        return false;
+
+    Row.Id = GetIdentity();
+    Row.BriefingVoiceOver = BriefingVoiceOver;
+    Row.BriefingVoiceOverAssets = BriefingVoiceOverAssets;
+    return FJsonObjectConverter::UStructToJsonObjectString(Row, Out);
+}
+
 // +--------------------------------------------------------------------+
 
 Text

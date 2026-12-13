@@ -7,6 +7,7 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 100,
+	"briefingVoiceOver": "Training Introduction.",
 	"missionName": "Campaign 01 - Intro",
 	"maxPlayers": 0,
 	"missionRegion": "Borova",

@@ -46,53 +46,6 @@
 
 namespace
 {
-bool LoadOrderOfBattleOverview(UDataTable& Table)
-{
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Systems/OrderOfBattleOverview.def");
-    TArray<FString> Lines;
-    if (!FFileHelper::LoadFileToStringArray(Lines, *Path) || Lines.IsEmpty() ||
-        Lines[0].TrimStartAndEnd() != TEXT("ORDER_OF_BATTLE_OVERVIEW"))
-    {
-        UE_LOG(LogTemp, Error, TEXT("Invalid OOB overview DEF: %s"), *Path);
-        return false;
-    }
-
-    FName Key;
-    FString RowText;
-    const auto AddForce = [&]()
-    {
-        if (Key.IsNone()) return RowText.IsEmpty();
-        FS_OOBForce Force;
-        const TCHAR* End = FS_OOBForce::StaticStruct()->ImportText(*RowText, &Force, &Table, PPF_None,
-            GWarn, TEXT("OrderOfBattleOverview"));
-        if (!End || *End || Force.Name != Key.ToString() || Table.GetRowMap().Contains(Key))
-        {
-            UE_LOG(LogTemp, Error, TEXT("Invalid or duplicate OOB overview force %s."), *Key.ToString());
-            return false;
-        }
-        Table.AddRow(Key, Force);
-        return true;
-    };
-
-    for (int32 Index = 1; Index < Lines.Num(); ++Index)
-    {
-        FString Line = Lines[Index].TrimStartAndEnd();
-        if (Line.IsEmpty() || Line.StartsWith(TEXT("//"))) continue;
-        if (Line.RemoveFromStart(TEXT("force:")))
-        {
-            if (!AddForce()) return false;
-            Key = FName(*Line.TrimStartAndEnd());
-            RowText.Reset();
-        }
-        else
-        {
-            Line.RemoveFromStart(TEXT("row:"));
-            RowText += Line.TrimStartAndEnd();
-        }
-    }
-    return AddForce() && !Table.GetRowMap().IsEmpty();
-}
-
 bool CheckTable(const UDataTable& Imported, const TCHAR* Name, bool bAllowEmpty)
 {
     const FString ActivePath = FString::Printf(TEXT("/Game/Game/%s.%s"), Name, Name);
@@ -221,53 +174,6 @@ bool SaveOutputTable(UDataTable& Imported, const TCHAR* Name, bool bStaged = tru
     return UPackage::SavePackage(Package, Staged, *Filename, Args);
 }
 
-bool ExportVerifiedShipCatalog(UDataTable& Legacy)
-{
-    const auto* Active = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
-    if (!Active || Active->GetRowStruct() != FShipDesign::StaticStruct() || Active->GetRowMap().IsEmpty())
-        return false;
-
-    const FString Verification = FPaths::ProjectSavedDir() / TEXT("ShipJsonRoundTrip.json");
-    const auto Verify = [&Verification](UDataTable& Source, FString& Json)
-    {
-        if (!DesignTableJson::Export(Source, Json) ||
-            !FFileHelper::SaveStringToFile(Json, *Verification, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-            return false;
-        auto* Imported = NewObject<UDataTable>();
-        return UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Imported, Verification) &&
-            DesignTableJson::Compare(Source, *Imported);
-    };
-
-    FString Json;
-    if (!Verify(Legacy, Json)) return false;
-    UE_LOG(LogTemp, Display, TEXT("Verified exact JSON round trip of %d legacy ship definitions"), Legacy.GetRowMap().Num());
-
-    auto* Catalog = DuplicateObject<UDataTable>(Active, GetTransientPackage());
-    int32 Added = 0;
-    Legacy.ForeachRow<FShipDesign>(TEXT("Include DEF-only ships"), [Catalog, &Added](FName Name, const FShipDesign& Row)
-    {
-        if (!Catalog->GetRowMap().Contains(Name))
-        {
-            Catalog->AddRow(Name, Row);
-            ++Added;
-        }
-    });
-
-    for (const auto& Pair : Catalog->GetRowMap())
-    {
-        auto& Row = *reinterpret_cast<FShipDesign*>(Pair.Value);
-        UStarshatterShipDesignSubsystem::CompleteLegacyBaseCost(Pair.Key, Row);
-        ShipDesignRegistry::CompleteLegacySkinMetadata(Pair.Key, Row.Skin);
-    }
-    if (!Verify(*Catalog, Json)) return false;
-
-    const FString Destination = FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json");
-    if (!FFileHelper::SaveStringToFile(Json, *Destination, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-        return false;
-    UE_LOG(LogTemp, Display, TEXT("Verified and wrote %d ship rows (%d active, %d DEF-only) to %s"),
-        Catalog->GetRowMap().Num(), Active->GetRowMap().Num(), Added, *Destination);
-    return true;
-}
 
 bool MeasureShipHullBounds()
 {
@@ -348,97 +254,9 @@ bool WriteShipAndWeaponJsonTables()
     return true;
 }
 
-bool ImportShipCargo(bool bPricesOnly = false)
-{
-    constexpr TCHAR TablePath[] = TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign");
-    const UDataTable* Active = LoadObject<UDataTable>(nullptr, TablePath);
-    if (!Active || Active->GetRowStruct() != FShipDesign::StaticStruct()) return false;
 
-    UDataTable* Updated = DuplicateObject<UDataTable>(Active, GetTransientPackage());
-    int32 UpdatedRows = 0;
-    for (const FName RowName : Updated->GetRowNames())
-    {
-        FShipDesign* Row = Updated->FindRow<FShipDesign>(RowName, TEXT("Import ship cargo"));
-        if (!Row) return false;
-
-        const FString Definition = ShipVisualCatalog::DefinitionName(Row->ShipName, Row->Model);
-        auto Profile = SSWFreightManifest::LoadProfile(Definition);
-        if (Profile.BaseCost <= 0 && Definition != RowName.ToString())
-            Profile.BaseCost = SSWFreightManifest::LoadProfile(RowName.ToString()).BaseCost;
-        if (Profile.BaseCost > 0)
-            Row->BaseCost = Profile.BaseCost;
-        if (bPricesOnly)
-        {
-            UpdatedRows += Profile.BaseCost > 0 ? 1 : 0;
-            continue;
-        }
-
-        if (Profile.Capacity.Tonnes <= 0.0 && Definition != RowName.ToString())
-            Profile = SSWFreightManifest::LoadProfile(RowName.ToString());
-
-        if (Profile.Capacity.Tonnes <= 0.0)
-        {
-            const uint32 ShipClasses = static_cast<uint32>(CLASSIFICATION::DROPSHIPS) |
-                (static_cast<uint32>(CLASSIFICATION::STARSHIPS) & ~static_cast<uint32>(CLASSIFICATION::FARCASTER));
-            if (static_cast<uint32>(Row->ShipType) & ShipClasses)
-            {
-                UE_LOG(LogTemp, Error, TEXT("Missing cargo capacity for ship row %s (DEF %s)."),
-                    *RowName.ToString(), *Definition);
-                return false;
-            }
-            continue;
-        }
-
-        if (!Profile.Options.IsEmpty())
-            Row->CargoManifest = MoveTemp(Profile.Options);
-        Row->CargoCapacity = Profile.Capacity;
-        ++UpdatedRows;
-    }
-    UE_LOG(LogTemp, Display, TEXT("Imported %s for %d design rows."),
-        bPricesOnly ? TEXT("base costs") : TEXT("cargo capacities"), UpdatedRows);
-    return UpdatedRows > 0 && SaveOutputTable(*Updated, TEXT("DT_ShipDesign"), false);
-}
 }
 
-bool USSWDesignIngestionCommandlet::ImportSingleShipDefinition(const FString& Definition)
-{
-    const auto Entries = ShipVisualCatalog::Entries();
-    const auto* Entry = Algo::FindByPredicate(Entries, [&Definition](const auto& Candidate)
-    {
-        return Definition.Equals(Candidate.Definition, ESearchCase::IgnoreCase);
-    });
-    if (!Entry)
-    {
-        UE_LOG(LogTemp, Error, TEXT("Unknown ship definition: %s"), *Definition);
-        return false;
-    }
-
-    constexpr TCHAR TablePath[] = TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign");
-    const UDataTable* Active = LoadObject<UDataTable>(nullptr, TablePath);
-    if (!Active || Active->GetRowStruct() != FShipDesign::StaticStruct())
-        return false;
-
-    auto* Context = NewObject<USSWGameInstance>();
-    auto* Ships = NewObject<UStarshatterShipDesignSubsystem>(Context);
-    auto* Imported = NewObject<UDataTable>(Ships);
-    Imported->RowStruct = FShipDesign::StaticStruct();
-    Ships->ShipDesignDataTable = Imported;
-
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Ships") /
-        (FString(Entry->Definition) + TEXT(".def"));
-    Ships->LoadShipDesign(TCHAR_TO_ANSI(*Path));
-
-    const FName RowName(Entry->Design);
-    const FShipDesign* Row = Imported->FindRow<FShipDesign>(RowName, TEXT("Import single ship"));
-    if (!Row)
-        return false;
-
-    UDataTable* Updated = DuplicateObject<UDataTable>(Active, GetTransientPackage());
-    Updated->AddRow(RowName, *Row);
-    UE_LOG(LogTemp, Display, TEXT("Imported %s with %.2f tonnes of cargo capacity."),
-        *RowName.ToString(), Row->CargoCapacity.Tonnes);
-    return SaveOutputTable(*Updated, TEXT("DT_ShipDesign"), false);
-}
 
 #endif
 
@@ -460,123 +278,22 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
         if(!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Table,FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json")))return 1;
         return SaveOutputTable(*Table,TEXT("DT_ShipDesign"),false)?0:1;
     }
-    if(FParse::Param(*Params,TEXT("SyncNativeSkinsJson")))
+
+
+    if (FParse::Param(*Params, TEXT("WriteOOBJsonTables")))
     {
-        auto* Table=NewObject<UDataTable>();
-        const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json");
-        if(!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Table,Path))return 1;
-        int32 Skins=0;
-        for(const auto& Pair:Table->GetRowMap())
-        {
-            auto& Row=*reinterpret_cast<FShipDesign*>(Pair.Value);
-            TArray<FShipSkin> Authored;
-            const FString Definition=ShipVisualCatalog::DefinitionName(Row.ShipName,Row.Model);
-            if(NativeSkinDefinition::LoadAuthoredSkins(Definition+TEXT(".def"),Authored))
-            {
-                for(const auto& Skin:Authored)
-                {
-                    auto* Existing=Row.Skin.FindByPredicate([&](const auto& S){return S.Name==Skin.Name;});
-                    if(!Existing){Row.Skin.Add(Skin);++Skins;continue;}
-                    // Keep explicit UE material choices when refreshing legacy metadata.
-                    auto Materials=Existing->Cells;
-                    *Existing=Skin;
-                    for(auto& Cell:Existing->Cells)for(const auto& Previous:Materials)
-                        if(Previous.MaterialName==Cell.MaterialName)Cell.UnrealMaterial=Previous.UnrealMaterial;
-                    ++Skins;
-                }
-            }
-        }
-        FString Json;
-        if(!DesignTableJson::Export(*Table,Json) || !FFileHelper::SaveStringToFile(Json,*Path,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))return 1;
-        UE_LOG(LogTemp,Display,TEXT("[NativeSkins] %d complete skin definitions stored in ships.json; no runtime DEF required"),Skins);
-        return 0;
-    }
-    if (FParse::Param(*Params,TEXT("ConvertMissionListsJson")))
-    {
-        auto* Context=NewObject<USSWGameInstance>();auto* Data=NewObject<UStarshatterGameDataSubsystem>(Context);
-        int32 Missions=0,Templates=0;
-        for(int32 I=0;I<=5;++I)
-        {
-            const FString Directory=FPaths::ProjectContentDir()/(I==0?FString(TEXT("GameData/Missions")):FString::Printf(TEXT("GameData/Campaigns/%02d"),I));
-            Data->LoadMissionList(Directory+TEXT("/"),false);Data->LoadTemplateList(Directory+TEXT("/"),false);
-            FString Error;TArray<FS_CampaignMissionList> ReadMissions;TArray<FS_CampaignTemplateList> ReadTemplates;
-            if(!MissionListJson::WriteMissions(Directory,Data->MissionListArray,Error) ||
-               !MissionListJson::WriteTemplates(Directory,Data->TemplateListArray,Error) ||
-               MissionListJson::ReadMissions(Directory,ReadMissions,Error)!=MissionListJson::EReadResult::Loaded ||
-               MissionListJson::ReadTemplates(Directory,ReadTemplates,Error)!=MissionListJson::EReadResult::Loaded)
-            {UE_LOG(LogTemp,Error,TEXT("[MissionListsJson] %s"),*Error);return 50;}
-            if(ReadMissions.Num()!=Data->MissionListArray.Num() || ReadTemplates.Num()!=Data->TemplateListArray.Num())return 51;
-            for(int32 N=0;N<ReadMissions.Num();++N)
-                if(!FS_CampaignMissionList::StaticStruct()->CompareScriptStruct(&ReadMissions[N],&Data->MissionListArray[N],0))return 52;
-            for(int32 N=0;N<ReadTemplates.Num();++N)
-                if(!FS_CampaignTemplateList::StaticStruct()->CompareScriptStruct(&ReadTemplates[N],&Data->TemplateListArray[N],0))return 53;
-            Missions+=ReadMissions.Num();Templates+=ReadTemplates.Num();
-        }
-        UE_LOG(LogTemp,Display,TEXT("[MissionListsJson] %d mission entries, %d template entries; full DEF/JSON parity PASS"),Missions,Templates);return 0;
-    }
-    if (FParse::Param(*Params,TEXT("ConvertAwardsJson")))
-    {
-        auto* Context=NewObject<USSWGameInstance>();
-        auto* Data=NewObject<UStarshatterGameDataSubsystem>(Context);
-        Data->RanksDataTable=NewObject<UDataTable>(Context);Data->RanksDataTable->RowStruct=FRankInfo::StaticStruct();
-        Data->MedalsDataTable=NewObject<UDataTable>(Context);Data->MedalsDataTable->RowStruct=FMedalInfo::StaticStruct();
-        Data->LoadAwardTables(false);
-        if (Data->RanksDataTable->GetRowMap().IsEmpty() || Data->MedalsDataTable->GetRowMap().IsEmpty()) return 40;
-        const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Awards/awards.json");
+        const FString Directory = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/OOB");
+        auto* Combined = NewObject<UDataTable>();
         FString Error;
-        if (!AwardsJsonCatalog::Export(Path,*Data->RanksDataTable,*Data->MedalsDataTable,Error))
-        { UE_LOG(LogTemp,Error,TEXT("[AwardsJson] %s"),*Error);return 41; }
-        auto* Ranks=NewObject<UDataTable>(Context);Ranks->RowStruct=FRankInfo::StaticStruct();
-        auto* Medals=NewObject<UDataTable>(Context);Medals->RowStruct=FMedalInfo::StaticStruct();
-        if (!AwardsJsonCatalog::Import(Path,*Ranks,*Medals,Error))
-        { UE_LOG(LogTemp,Error,TEXT("[AwardsJson] %s"),*Error);return 42; }
-        for (const auto* Pair : {Data->RanksDataTable,Data->MedalsDataTable})
+        if (!OOBJsonCatalog::ImportDirectory(*Combined, Directory, Error))
         {
-            const auto* Imported=Pair->GetRowStruct()==FRankInfo::StaticStruct()?Ranks:Medals;
-            if (Pair->GetRowMap().Num()!=Imported->GetRowMap().Num()) return 43;
-            for (const auto& Row:Pair->GetRowMap())
-            {
-                const auto* Other=Imported->GetRowMap().Find(Row.Key);
-                if (!Other || !Pair->GetRowStruct()->CompareScriptStruct(Row.Value,*Other,0)) return 44;
-            }
+            UE_LOG(LogTemp, Error, TEXT("[OOBJson] %s"), *Error);
+            return 54;
         }
-        UE_LOG(LogTemp,Display,TEXT("[AwardsJson] %d ranks, %d medals; every legacy field preserved"),Ranks->GetRowMap().Num(),Medals->GetRowMap().Num());
-        return 0;
+        return SaveOutputTable(*Combined, TEXT("DT_CombatGroup"), false) ? 0 : 55;
     }
-    if(FParse::Param(*Params,TEXT("ConvertOOBJson")) || FParse::Param(*Params,TEXT("WriteOOBJsonTables")))
+    if(FParse::Param(*Params,TEXT("WriteCampaignJsonTables")))
     {
-        const FString Base=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns"),Directory=Base/TEXT("OOB");
-        const bool Export=FParse::Param(*Params,TEXT("ConvertOOBJson"));
-        if(Export)IFileManager::Get().MakeDirectory(*Directory,true);
-        auto* Context=NewObject<USSWGameInstance>();auto* Roster=NewObject<USSWCombatGroupSubsystem>(Context);
-        auto* Expected=NewObject<UDataTable>();Expected->RowStruct=FS_CombatGroup::StaticStruct();
-        int32 Files=0,Units=0;
-        for(const TCHAR* Faction:{TEXT("Alliance"),TEXT("Dantari"),TEXT("Haiche"),TEXT("Hegemony"),TEXT("Pirates"),TEXT("Silessia"),TEXT("Solus"),TEXT("Zolons")})
-        {
-            auto* Part=NewObject<UDataTable>();Part->RowStruct=FS_CombatGroup::StaticStruct();Roster->CombatGroupDataTable=Part;
-            const FTCHARToUTF8 Def(*(Base/(FString(Faction)+TEXT(".def"))));Roster->LoadCombatRoster(Def.Get(),-1);
-            if(Part->GetRowMap().IsEmpty())return 50;
-            const FString Path=Directory/(FString(Faction)+TEXT(".json"));FString Json;
-            if(Export && (!DesignTableJson::Export(*Part,Json) || !FFileHelper::SaveStringToFile(Json,*Path,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)))return 51;
-            auto* Imported=NewObject<UDataTable>();
-            if(!DesignTableJson::Import(*Imported,*FS_CombatGroup::StaticStruct(),Path) || !DesignTableJson::Compare(*Part,*Imported))return 52;
-            for(const auto& Pair:Part->GetRowMap())
-            {
-                if(Expected->FindRowUnchecked(Pair.Key)){UE_LOG(LogTemp,Error,TEXT("Cross-faction duplicate OOB row %s"),*Pair.Key.ToString());return 53;}
-                const auto& Group=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);Expected->AddRow(Pair.Key,Group);Units+=Group.Unit.Num();
-            }
-            ++Files;
-        }
-        auto* Combined=NewObject<UDataTable>();FString Error;
-        if(!OOBJsonCatalog::ImportDirectory(*Combined,Directory,Error) || !DesignTableJson::Compare(*Expected,*Combined))
-        {UE_LOG(LogTemp,Error,TEXT("[OOBJson] %s"),*Error);return 54;}
-        if(!SaveOutputTable(*Combined,TEXT("DT_CombatGroup"),false))return 55;
-        UE_LOG(LogTemp,Display,TEXT("[OOBJson] PASS: %d factions, %d groups, %d unit rows; every reflected DEF field preserved; DT_CombatGroup saved"),Files,Combined->GetRowMap().Num(),Units);
-        return 0;
-    }
-    if(FParse::Param(*Params,TEXT("ConvertCampaignJson")) || FParse::Param(*Params,TEXT("WriteCampaignJsonTables")))
-    {
-        const bool Export=FParse::Param(*Params,TEXT("ConvertCampaignJson"));
         auto* Context=NewObject<USSWGameInstance>();
         auto* Data=NewObject<UStarshatterGameDataSubsystem>(Context);
         Data->CampaignDataTable=NewObject<UDataTable>(Context);Data->CampaignDataTable->RowStruct=FS_Campaign::StaticStruct();
@@ -586,69 +303,22 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
         for(int32 I=1;I<=5;++I)
         {
             const FString Directory=FPaths::ProjectContentDir()/FString::Printf(TEXT("GameData/Campaigns/%02d"),I);
-            const FTCHARToUTF8 Path(*(Directory/TEXT("campaign.def")));
-            Data->LoadCampaignData(Path.Get(),true,!Export);
+            const FTCHARToUTF8 Path(*(Directory/TEXT("campaign.json")));
+            Data->LoadCampaignData(Path.Get(), true);
             FS_Campaign* Row=nullptr;
             for(const auto& Pair:Data->CampaignDataTable->GetRowMap())
                 if(reinterpret_cast<FS_Campaign*>(Pair.Value)->Index==I-1)Row=reinterpret_cast<FS_Campaign*>(Pair.Value);
             if(!Row)return 30;
-            if(Export)
-            {
-                FString Error;const FS_Campaign Original=*Row;FS_Campaign RoundTrip=*Row;
-                if(!CampaignJsonCatalog::Export(Directory,Original,Error) || !CampaignJsonCatalog::Apply(Directory,RoundTrip,nullptr,nullptr,Error))
-                {UE_LOG(LogTemp,Error,TEXT("[CampaignJson] %s"),*Error);return 31;}
-                if(Original.Action.Num()!=RoundTrip.Action.Num() || Original.Zone.Num()!=RoundTrip.Zone.Num())return 32;
-                for(int32 N=0;N<Original.Action.Num();++N)
-                    if(!FS_CampaignAction::StaticStruct()->CompareScriptStruct(&Original.Action[N],&RoundTrip.Action[N],0))return 33;
-                for(int32 N=0;N<Original.Zone.Num();++N)
-                    if(!FS_CampaignZone::StaticStruct()->CompareScriptStruct(&Original.Zone[N],&RoundTrip.Zone[N],0))return 34;
-            }
+
             ++Campaigns;Actions+=Row->Action.Num();Zones+=Row->Zone.Num();
         }
-        UE_LOG(LogTemp,Display,TEXT("[CampaignJson] %d campaigns, %d actions, %d zones; %s"),Campaigns,Actions,Zones,Export?TEXT("DEF/JSON parity PASS"):TEXT("JSON ingestion complete"));
-        if(Export)return 0;
+        UE_LOG(LogTemp,Display,TEXT("[CampaignJson] %d campaigns, %d actions, %d zones"),Campaigns,Actions,Zones);
         return SaveOutputTable(*Data->CampaignDataTable,TEXT("DT_Campaign"),false) &&
             SaveOutputTable(*Data->CampaignActionDataTable,TEXT("DT_CampaignAction"),false) &&
             SaveOutputTable(*Data->ZonesDataTable,TEXT("DT_CampaignZone"),false)?0:35;
     }
-    if(FParse::Param(*Params,TEXT("ConvertCampaignHeadersJson")))
-    {
-        auto* Context=NewObject<USSWGameInstance>();auto* Data=NewObject<UStarshatterGameDataSubsystem>(Context);
-        Data->CampaignDataTable=NewObject<UDataTable>(Context);Data->CampaignDataTable->RowStruct=FS_Campaign::StaticStruct();
-        Data->CampaignActionDataTable=NewObject<UDataTable>(Context);Data->CampaignActionDataTable->RowStruct=FS_CampaignAction::StaticStruct();
-        Data->ZonesDataTable=NewObject<UDataTable>(Context);Data->ZonesDataTable->RowStruct=FS_CampaignZone::StaticStruct();
-        for(int32 I=1;I<=5;++I)
-        {
-            const FString Directory=FPaths::ProjectContentDir()/FString::Printf(TEXT("GameData/Campaigns/%02d"),I);
-            const auto File=StringCast<ANSICHAR>(*(Directory/TEXT("campaign.def")));
-            Data->LoadCampaignData(File.Get(),true,false);
-            const FS_Campaign* Source=nullptr;
-            for(const auto& Pair:Data->CampaignDataTable->GetRowMap())if(reinterpret_cast<const FS_Campaign*>(Pair.Value)->Index==I-1)Source=reinterpret_cast<const FS_Campaign*>(Pair.Value);
-            if(!Source)return 1;
-            FS_Campaign Header=*Source;
-            Header.Action.Reset();Header.Zone.Reset();Header.MissionList.Reset();Header.TemplateList.Reset();Header.Missions.Reset();Header.StoryMissions.Reset();Header.TemplateMissions.Reset();Header.ScriptedMissions.Reset();Header.ActionSize=0;
-            FString Json;
-            if(!FJsonObjectConverter::UStructToJsonObjectString(Header,Json) || !FFileHelper::SaveStringToFile(Json,*(Directory/TEXT("campaign.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))return 1;
-        }
-        return 0;
-    }
-    if (FParse::Param(*Params,TEXT("ConvertCareerEntryJson")))
-    {
-        auto* Data=NewObject<UStarshatterGameDataSubsystem>(NewObject<USSWGameInstance>());
-        for(const TCHAR* Relative:{TEXT("GameData/Campaigns/01/Scenes/FreeFlight.def"),TEXT("GameData/Tests/JanekTest.def")})
-        {
-            const FString Path=FPaths::ProjectContentDir()/Relative;FS_CampaignMission Row;FString Json;
-            if(!Data->ReadLooseMission(Path,Row,false) || !FJsonObjectConverter::UStructToJsonObjectString(Row,Json) ||
-                !FFileHelper::SaveStringToFile(Json,*FPaths::ChangeExtension(Path,TEXT("json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))return 1;
-        }
-        return 0;
-    }
-    if (FParse::Param(*Params, TEXT("ConvertMissionJson")))
-    {
-        auto* Context = NewObject<USSWGameInstance>();
-        auto* Data = NewObject<UStarshatterGameDataSubsystem>(Context);
-        return Data->ConvertPlayableMissionsToJson() ? 0 : 1;
-    }
+
+
     if(FParse::Param(*Params,TEXT("PreparePropulsionMeshes")))
     {
         auto* Catalog=NewObject<UDataTable>();
@@ -683,95 +353,8 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
         }
         UE_LOG(LogTemp,Display,TEXT("Propulsion mesh preparation: %d powered hull meshes retained, %d flags saved"),Retained,Updated);return 0;
     }
-    if (FParse::Param(*Params, TEXT("SyncPropulsionFromDefinitions")))
-    {
-        const FString Directory=FPaths::ProjectContentDir()/TEXT("GameData/Ships");
-        auto* Catalog=NewObject<UDataTable>();
-        if(!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Catalog,Directory/TEXT("ships.json")))return 1;
-        auto* Parser=NewObject<UStarshatterShipDesignSubsystem>(NewObject<UGameInstance>());
-        auto* Parsed=NewObject<UDataTable>();Parsed->RowStruct=FShipDesign::StaticStruct();Parser->ShipDesignDataTable=Parsed;
-        TMap<FName,FShipDesign> Sources;
-        TArray<FString> Files;IFileManager::Get().FindFiles(Files,*(Directory/TEXT("*.def")),true,false);
-        for(const auto& File:Files)
-        {
-            Parsed->EmptyTable();Parser->LoadShipDesign(TCHAR_TO_UTF8(*(Directory/File)));
-            for(const auto& Pair:Parsed->GetRowMap())
-            {
-                const auto& Row=*reinterpret_cast<const FShipDesign*>(Pair.Value);
-                Sources.Add(Pair.Key,Row);Sources.Add(FName(*FPaths::GetBaseFilename(File)),Row);
-            }
-        }
-        int32 Updated=0;
-        for(const auto& Pair:Catalog->GetRowMap())
-        {
-            auto& Row=*reinterpret_cast<FShipDesign*>(Pair.Value);
-            const bool HasPorts=Row.Drive.ContainsByPredicate([](const FShipDrive& Drive){return !Drive.Ports.IsEmpty();}) ||
-                Row.Thruster.ContainsByPredicate([](const auto& Thruster){return !Thruster.Ports.IsEmpty();});
-            if(!HasPorts)continue;
-            const auto* Source=Sources.Find(Pair.Key);
-            if(!Source || Source->Model!=Row.Model)
-            {
-                UE_LOG(LogTemp,Error,TEXT("Propulsion migration has no matching DEF model for %s"),*Pair.Key.ToString());return 1;
-            }
-            if(Row.Drive.Num()>Source->Drive.Num() || Row.Thruster.Num()>Source->Thruster.Num())
-            {UE_LOG(LogTemp,Error,TEXT("Propulsion system count mismatch for %s"),*Pair.Key.ToString());return 1;}
-            for(int32 I=0;I<Source->Drive.Num();++I)
-                if(Row.Drive.IsValidIndex(I)){Row.Drive[I].Ports=Source->Drive[I].Ports;Row.Drive[I].Type=Source->Drive[I].Type;}else Row.Drive.Add(Source->Drive[I]);
-            for(int32 I=0;I<Source->Thruster.Num();++I)
-                if(Row.Thruster.IsValidIndex(I)){Row.Thruster[I].Ports=Source->Thruster[I].Ports;Row.Thruster[I].Type=Source->Thruster[I].Type;}else Row.Thruster.Add(Source->Thruster[I]);
-            if(Row.Navlight.IsEmpty() && !Source->Navlight.IsEmpty())Row.Navlight=Source->Navlight;
-            ++Updated;
-        }
-        FString Json;
-        if(!DesignTableJson::Export(*Catalog,Json) || !FFileHelper::SaveStringToFile(Json,*(Directory/TEXT("ships.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))return 1;
-        if(!SaveOutputTable(*Catalog,TEXT("DT_ShipDesign"),false))return 1;
-        UE_LOG(LogTemp,Display,TEXT("Propulsion catalog synchronized: %d rows; other ship data preserved"),Updated);
-        return 0;
-    }
-    if (FParse::Param(*Params, TEXT("ExportShipJson")))
-    {
-        auto* Legacy = NewObject<UDataTable>();
-        Legacy->RowStruct = FShipDesign::StaticStruct();
-        auto* Parser = NewObject<UStarshatterShipDesignSubsystem>(NewObject<UGameInstance>());
-        auto* Individual = NewObject<UDataTable>();
-        Individual->RowStruct = FShipDesign::StaticStruct();
-        Parser->ShipDesignDataTable = Individual;
-        const FString Directory = FPaths::ProjectContentDir() / TEXT("GameData/Ships");
-        TArray<FString> Files;
-        IFileManager::Get().FindFiles(Files, *(Directory / TEXT("*.def")), true, false);
 
-        struct FSourceDesign { FName Key; FName FileKey; FShipDesign Design; };
-        TArray<FSourceDesign> Sources;
-        for (const FString& File : Files)
-        {
-            Individual->EmptyTable();
-            const FTCHARToUTF8 Path(*(Directory / File));
-            Parser->LoadShipDesign(Path.Get());
-            if (Individual->GetRowMap().Num() != 1)
-            {
-                UE_LOG(LogTemp, Error, TEXT("Expected one ship design in %s"), *File);
-                return 1;
-            }
-            for (const auto& Entry : Individual->GetRowMap())
-            {
-                const auto& Row = *reinterpret_cast<const FShipDesign*>(Entry.Value);
-                Legacy->AddRow(Entry.Key, Row);
-                Sources.Add({Entry.Key, FName(*FPaths::GetBaseFilename(File)), Row});
-            }
-        }
-        for (const auto& Source : Sources)
-        {
-            const auto* Canonical = Legacy->FindRow<FShipDesign>(Source.Key, TEXT("Ship JSON migration"), false);
-            if (!Canonical || Canonical->Model == Source.Design.Model) continue;
-            if (Legacy->GetRowMap().Contains(Source.FileKey))
-            {
-                UE_LOG(LogTemp, Error, TEXT("Conflicting ship variant key %s"), *Source.FileKey.ToString());
-                return 1;
-            }
-            Legacy->AddRow(Source.FileKey, Source.Design);
-        }
-        return ExportVerifiedShipCatalog(*Legacy) ? 0 : 1;
-    }
+
     if (FParse::Param(*Params, TEXT("WriteShipAndWeaponJsonTables")))
         return WriteShipAndWeaponJsonTables() ? 0 : 1;
 
@@ -803,9 +386,6 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
             SaveOutputTable(*Table, TEXT("DT_SystemDesign"), false) ? 0 : 1;
     }
 
-    FString ShipDefinition;
-    if (FParse::Value(*Params, TEXT("ShipDefinition="), ShipDefinition))
-        return ImportSingleShipDefinition(ShipDefinition) ? 0 : 1;
 
     if (FParse::Param(*Params, TEXT("WriteProductionFacilities")))
     {
@@ -848,10 +428,20 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
     {
         auto* Table = NewObject<UDataTable>();
         if (!ImportProductionRecipes(*Table)) return 2;
-        if (!ImportSingleShipDefinition(TEXT("ProcessingFacility")) ||
-            !ImportSingleShipDefinition(TEXT("AsteroidBase")) ||
-            !ImportSingleShipDefinition(TEXT("MiningStation")))
-            return 2;
+        auto* ImportedShips = NewObject<UDataTable>();
+        if (!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*ImportedShips,
+            FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json"))) return 2;
+        const auto* ActiveShips = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
+        if (!ActiveShips || ActiveShips->GetRowStruct() != FShipDesign::StaticStruct()) return 2;
+        auto* UpdatedShips = DuplicateObject<UDataTable>(ActiveShips, GetTransientPackage());
+        for (const TCHAR* Name : {TEXT("ProcessingFacility"), TEXT("AsteroidBase"), TEXT("MiningStation")})
+        {
+            const FName Key(Name);
+            const auto* Row = ImportedShips->FindRow<FShipDesign>(Key, TEXT("Write Janus production"));
+            if (!Row) return 2;
+            UpdatedShips->AddRow(Key, *Row);
+        }
+        if (!SaveOutputTable(*UpdatedShips, TEXT("DT_ShipDesign"), false)) return 2;
 
         auto* Context = NewObject<USSWGameInstance>();
         auto* Environment = NewObject<UStarshatterEnvironmentSubsystem>(Context);
@@ -881,11 +471,6 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
             SaveOutputTable(*Updated, TEXT("DT_GalaxyMap"), false) ? 0 : 2;
     }
 
-    if (FParse::Param(*Params, TEXT("ShipPricesOnly")))
-        return ImportShipCargo(true) ? 0 : 1;
-
-    if (FParse::Param(*Params, TEXT("ShipCargoOnly")))
-        return ImportShipCargo() ? 0 : 1;
 
     auto* Context = NewObject<USSWGameInstance>();
 
@@ -986,11 +571,11 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
     }
     if (!Campaign->ImportStoryMissions(*StoryMissions))
     {
-        UE_LOG(LogTemp, Error, TEXT("Story mission DEF validation failed."));
+        UE_LOG(LogTemp, Error, TEXT("Story mission JSON validation failed."));
         return 1;
     }
     Campaign->MultiplayerMissionsDataTable = Stage(TEXT("DT_MultiplayerMissions"));
-    Campaign->OrderOfBattleDataTable = Stage(TEXT("DT_OrderOfBattle"));
+    Campaign->OrderOfBattleDataTable = Stage(TEXT("DT_OrderOfBattle"), true);
     if (!Campaign->CampaignDataTable || !Campaign->CampaignActionDataTable || !Campaign->ZonesDataTable ||
         !Campaign->CutsceneDataTable || !Campaign->SingleMissionsDataTable || !Campaign->MultiplayerMissionsDataTable ||
         !Campaign->OrderOfBattleDataTable)
@@ -1006,7 +591,6 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
     Roster->CombatGroupDataTable = Stage(TEXT("DT_CombatGroup"));
     if (!Roster->CombatGroupDataTable) return 1;
     Roster->InitializeCombatRoster();
-    if (!LoadOrderOfBattleOverview(*Campaign->OrderOfBattleDataTable)) return 1;
 
     auto* Environment = NewObject<UStarshatterEnvironmentSubsystem>(Context);
     Environment->SSWInstance = Context;

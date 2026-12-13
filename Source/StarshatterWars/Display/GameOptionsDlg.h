@@ -27,6 +27,8 @@
 
 #include "GameOptionsDlg.generated.h"
 
+class USlider;
+
 class UButton;
 class UTextBlock;
 class UComboBoxString;
@@ -96,6 +98,13 @@ private:
     int32 AIDifficultyIndex = 0;
     int32 HudModeIndex = 0;
     int32 HudColorIndex = 0;
+    bool bRefreshingHudColor = false;
+
+    UPROPERTY(Transient)
+    TObjectPtr<USlider> HudHueSlider;
+
+    UFUNCTION()
+    void OnHudHueChanged(float Value);
     int32 FriendlyFireIndex = 0;
     int32 GridModeIndex = 0;
     int32 GunsightIndex = 0;

@@ -40,7 +40,6 @@
 #include "MiningCrystalCatalog.h"
 #include "Solid.h"
 #include "SimLight.h"
-#include "DataLoader.h"
 #include "Sound.h"
 
 // NOTE: Bitmap removed (render assets are Unreal-side in SSW_UE55).

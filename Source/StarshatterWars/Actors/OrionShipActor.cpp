@@ -1,5 +1,6 @@
 // Model defaults derived from Orion.def.
 #include "OrionShipActor.h"
+#include "Engine/StaticMeshActor.h"
 #include "OrionCrewPatrolComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
@@ -12,7 +13,9 @@
 #include "Engine/World.h"
 #include "FlightDeck.h"
 #include "FlightDeckShield.h"
+#include "FalconShipActor.h"
 #include "FighterActor.h"
+#include "ZodiacShipActor.h"
 #include "Materials/MaterialInterface.h"
 #include "OrionLaunchBayComponent.h"
 #include "OrionTransferShutter.h"
@@ -234,21 +237,47 @@ bool AOrionShipActor::IsAwaitingFighterBoarding(Ship& Fighter) const
     Sim* Simulation = Sim::GetSim();
     const Mission* CurrentMission = Simulation ? Simulation->GetMission() : nullptr;
     const auto* Visual = Cast<AFighterActor>(Fighter.GetNativePresentation());
+    const auto* Zodiac = Cast<AZodiacShipActor>(Visual);
+    const bool bCanBoard = Visual && (Visual->HasBoardingCanopy() || (Zodiac && Zodiac->HasRearBoarding()));
     FVector Start;
     FTransform Spawn;
     return CurrentMission && !CurrentMission->IsFreeFlight() &&
         (FighterTransferMission != CurrentMission || !bPilotBoarded) &&
-        Visual && Visual->HasBoardingCanopy() && ResolveReadyRoomSpawn(Spawn) && ResolveFighterStart(Fighter, Start);
+        bCanBoard && ResolveReadyRoomSpawn(Spawn) && ResolveFighterStart(Fighter, Start);
 }
 
-bool AOrionShipActor::TryBoardFighter(Ship& Fighter, const FVector& WalkerPosition)
+bool AOrionShipActor::IsFixedWalkSurface(const AActor* Surface) const
+{
+    // Generated deck meshes belong to the carrier. Baked deck meshes are attached static mesh actors.
+    return Surface == this || (Cast<AStaticMeshActor>(Surface) && Surface->IsAttachedTo(this));
+}
+
+bool AOrionShipActor::TryBoardFighter(Ship& Fighter, const FVector& WalkerPosition, bool bExecute)
 {
     if (!IsAwaitingFighterBoarding(Fighter))
         return false;
     const auto* Visual = CastChecked<AFighterActor>(Fighter.GetNativePresentation());
-    const FVector ToCockpit = WalkerPosition - Visual->FighterCockpitRoot->GetComponentLocation();
-    if (ToCockpit.SizeSquared2D() > FMath::Square(550.0) || FMath::Abs(ToCockpit.Z) > 450.0)
+    if (auto* Zodiac = Cast<AZodiacShipActor>(Fighter.GetNativePresentation()))
+    {
+        const FVector SeatDelta = WalkerPosition - Zodiac->GetPilotSeatAnchor().GetLocation();
+        if (!Zodiac->CanOperateRearRamp() || !Zodiac->IsRearRampOpen() ||
+            SeatDelta.SizeSquared2D() > FMath::Square(190.) || FMath::Abs(SeatDelta.Z) > 200.)
+            return false;
+        if (!bExecute)
+            return true;
+        if (!Zodiac->IsSwivelFacingFlight() || !Zodiac->RequestRearRamp(false))
+            return false;
+        bPilotBoarded = true;
+        return true;
+    }
+    const auto* Falcon = Cast<AFalconShipActor>(Visual);
+    const FVector BoardingPoint = Falcon ? Falcon->GetBoardingLadderAnchor().GetLocation()
+        : Visual->FighterCockpitRoot->GetComponentLocation();
+    const FVector ToBoardingPoint = WalkerPosition - BoardingPoint;
+    if (ToBoardingPoint.SizeSquared2D() > FMath::Square(550.0) || FMath::Abs(ToBoardingPoint.Z) > 450.0)
         return false;
+    if (!bExecute)
+        return true;
     bPilotBoarded = true;
     return true;
 }
@@ -360,15 +389,20 @@ void AOrionShipActor::Tick(float DeltaTime)
                 SSWWorldPresentation::ToUnrealAxes(Deck->StartPoint() - Deck->GetCarrier()->GetLocation());
             Component->SetPassageShield(LaunchBayPresentation->FindLaunchShield(Start));
         }
-        LaunchBayPresentation->AlignBlastDeflector(DeckIndex, ConvertDeckWorldToUE(Deck->StartPoint()));
+        const UStaticMeshComponent* LockedHull = nullptr;
         for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
         {
             const bool bLaunchSlot = Deck->State(Slot) == FlightDeck::LOCKED || Deck->State(Slot) == FlightDeck::LAUNCH;
             bLaunching |= bLaunchSlot;
             if (const Ship* Fighter = Deck->GetShip(Slot);
                 Fighter && bLaunchSlot && IsFighterAtLaunchPoint(*Deck, *Fighter))
+            {
                 PoweredLanes |= 1 << DeckIndex;
+                if (const auto* Visual = Cast<AFighterActor>(Fighter->GetNativePresentation()))
+                    LockedHull = Visual->HullMesh;
+            }
         }
+        LaunchBayPresentation->AlignBlastDeflector(DeckIndex, ConvertDeckWorldToUE(Deck->StartPoint()), LockedHull);
     }
     LaunchBayPresentation->UpdateBlastDeflectors(PoweredLanes, DeltaTime);
     LaunchBayPresentation->RefreshLightScale();
@@ -659,7 +693,8 @@ bool AOrionShipActor::IsFighterAtLaunchPoint(const FlightDeck& Deck, const Ship&
 
 bool AOrionShipActor::GetLaunchPointCamera(const FlightDeck& Deck, FVector& Eye, FVector& LookAt, double Turn) const
 {
-    return LaunchBayPresentation->GetLaunchPointCamera(ConvertDeckWorldToUE(Deck.StartPoint()), Eye, LookAt, Turn);
+    const FVector LaunchPoint = ConvertDeckWorldToUE(Deck.StartPoint());
+    return LaunchBayPresentation->GetLaunchPointCamera(LaunchPoint, Eye, LookAt, Turn);
 }
 
 FTransform AOrionShipActor::GetSquadronBriefingRoomTransform(bool bStarboard) const

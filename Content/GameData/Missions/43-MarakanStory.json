@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_R43_MarakanStory.VO_R43_MarakanStory"
-  },
-  "briefingVoiceOver": "Tantalus supplies the fleet. Guard the mining station and intercept Alpha before its weapons reach the refinery. Return when the line is secure.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 80,
   "rowName": "Mission_043",
   "id": 43,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R43_MarakanStory.VO_R43_MarakanStory"
+  },
+  "briefingVoiceOver": "Tantalus supplies the fleet. Guard the mining station and intercept Alpha before its weapons reach the refinery. Return when the line is secure.",
   "missionName": "Tantalus: Hold the Line",
   "maxPlayers": 0,
   "missionRegion": "Tantalus",
@@ -30,6 +30,8 @@
   "degrees": true,
   "once": true,
   "element": [
+    {"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Tantalus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -18000, "y": -18000, "z": 11400}},
+    {"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Tantalus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -50000, "y": -18000, "z": 6600}},
     {
       "name": "Iron Bastion",
       "carrier": "",
@@ -243,7 +245,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

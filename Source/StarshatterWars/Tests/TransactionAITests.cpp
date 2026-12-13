@@ -9,7 +9,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "Ship.h"
 #include "ShipDesign.h"
-#include "DataLoader.h"
 #include "Misc/ScopeExit.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWalletMarketDeltasTest,"Starshatter.Economy.Transactions.EscrowWalletDeltasAndPersistence",
@@ -205,8 +204,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCourierNativeReloadTest,"Starshatter.Economy.T
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FCourierNativeReloadTest::RunTest(const FString&)
 {
-    const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();
-    ON_SCOPE_EXIT {if(OwnLoader)DataLoader::Close();};
+
     class FPackageShip final : public Ship
     {
     public:

@@ -1,0 +1,35 @@
+{
+	"FileVersion": 3,
+	"Version": 2,
+	"VersionName": "1.0.1",
+	"FriendlyName": "Hyper PSO Precaching",
+	"Description": "Beginner-friendly PSO startup preparation with a customizable loading screen and automatic World Partition streaming improvements.",
+	"Category": "Rendering",
+	"CreatedBy": "Games By Hyper",
+	"CreatedByURL": "https://gamesbyhyper.com/",
+	"DocsURL": "https://gamesbyhyper.com/",
+	"MarketplaceURL": "https://www.fab.com/listings/60307822-2017-4aaf-acc6-e2c8682e8106",
+	"SupportURL": "https://gamesbyhyper.com/",
+	"EngineVersion": "5.8.0",
+	"CanContainContent": false,
+	"Installed": true,
+	"SupportedTargetPlatforms": [
+		"Win64"
+	],
+	"Modules": [
+		{
+			"Name": "HyperPSOPrecaching",
+			"Type": "Runtime",
+			"LoadingPhase": "PreLoadingScreen",
+			"PlatformAllowList": [
+				"Win64"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "CommonUI",
+			"Enabled": true
+		}
+	]
+}

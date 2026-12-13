@@ -17,11 +17,12 @@ def scenes():
     for folder in sorted((ROOT / "Content/GameData/Campaigns").iterdir()):
         if not folder.name.isdigit():
             continue
-        for source in sorted((folder / "Scenes").glob("*.def")):
-            text = source.read_text(encoding="utf-8-sig", errors="replace")
-            match = re.search(r'^\s*scene\s*:\s*"([^"]+)"', text, re.M | re.I)
-            if match and re.search(r'type\s*:\s*"?(?:BeginScene|EndScene)\b', text, re.I):
-                found.append((int(folder.name), match[1], source))
+        for source in sorted((folder / "Scenes").glob("*.json")):
+            mission = json.loads(source.read_text(encoding="utf-8-sig"))
+            scene = mission.get("scene")
+            if scene and any(event.get("eventType") in {"BEGIN_SCENE", "END_SCENE"}
+                             for event in mission.get("event", ())):
+                found.append((int(folder.name), scene, source))
     return found
 
 
@@ -51,9 +52,11 @@ def select_video_encoder(ffmpeg, requested):
 def is_news_report(source, campaign, scene):
     if not 2 <= campaign <= 5:
         return False
-    authored = source.read_text(encoding="utf-8-sig", errors="replace")
-    return scene in {"01-News-Start", "01-Campaign-Start", "01-Operation-Nightfall"} or bool(
-        re.search(r'(?i)\b(?:image\s*:\s*"?News\b|sound\s*:\s*"?News_)', authored)
+    mission = json.loads(source.read_text(encoding="utf-8-sig"))
+    return scene in {"01-News-Start", "01-Campaign-Start", "01-Operation-Nightfall"} or any(
+        event.get("eventImage", "").casefold() == "news" or
+        event.get("eventSound", "").casefold().startswith("news_")
+        for event in mission.get("event", ())
     )
 
 
@@ -105,7 +108,7 @@ def main():
     parser.add_argument("--source", type=Path, help="Standalone scene outside campaign progression")
     parser.add_argument("--movie-output", type=Path)
     parser.add_argument("--output-dir", type=Path, help="Write the selected campaign folders below a review directory")
-    parser.add_argument("--selection", type=Path, help="JSON rows containing campaign number and scene name or DEF stem")
+    parser.add_argument("--selection", type=Path, help="JSON rows containing campaign number and scene name or JSON filename stem")
     parser.add_argument("--input-revision", type=Path, help="Hash additional art inputs for --skip-existing")
     parser.add_argument("--user-dir", type=Path, help="Dedicated Unreal profile directory for sequential captures")
     parser.add_argument("--ue-arg", action="append", default=[], help="Extra Unreal switch; pass as --ue-arg=-Switch")
@@ -198,14 +201,13 @@ def render_scene(args, ffmpeg, number, scene, source, build_hash, destination):
     if news_report and not args.finish_capture:
         # The full opening ident is applied during encoding. Suppress the
         # legacy in-scene copy only for video capture.
-        authored = source.read_text(encoding="utf-8-sig")
-        without_ident, removed = re.subn(
-            r'^event:[^\n]*\bimage\s*:\s*"News"[^\n]*\n',
-            "", authored, flags=re.M | re.I,
-        )
-        if removed:
+        mission = json.loads(source.read_text(encoding="utf-8-sig"))
+        events = mission.get("event", [])
+        without_ident = [event for event in events if event.get("eventImage", "").casefold() != "news"]
+        if len(without_ident) != len(events):
+            mission["event"] = without_ident
             capture_source = run / source.name
-            capture_source.write_text(without_ident, encoding="utf-8")
+            capture_source.write_text(json.dumps(mission, indent=2) + "\n", encoding="utf-8")
     if capture_source:
         command.append(f"-SSWRenderSource={capture_source.as_posix()}")
     if not args.visible:

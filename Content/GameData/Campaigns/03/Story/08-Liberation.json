@@ -7,6 +7,8 @@
 	"storyPoints": 250,
 	"rowName": "None",
 	"id": 3008,
+	"briefingVoiceOver": "Protect Reconstruction Transport. Intercept Hegemony Rear Guard.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_08_Liberation.VO_C03_08_Liberation", "Omari": "/Game/Audio/Mission/Omari/VO_C03_08_Liberation.VO_C03_08_Liberation", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_08_Liberation.VO_C03_08_Liberation", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_08_Liberation.VO_C03_08_Liberation", "Lani": "/Game/Audio/Mission/Lani/VO_C03_08_Liberation.VO_C03_08_Liberation", "Asha": "/Game/Audio/Mission/Asha/VO_C03_08_Liberation.VO_C03_08_Liberation", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_08_Liberation.VO_C03_08_Liberation", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_08_Liberation.VO_C03_08_Liberation"},
 	"missionName": "Borova: Reconstruction Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Borova",

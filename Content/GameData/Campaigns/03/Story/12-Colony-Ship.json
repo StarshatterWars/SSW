@@ -7,6 +7,8 @@
 	"storyPoints": 325,
 	"rowName": "None",
 	"id": 3012,
+	"briefingVoiceOver": "Protect Far Horizon. Intercept Hegemony Interceptors.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship", "Omari": "/Game/Audio/Mission/Omari/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship", "Lani": "/Game/Audio/Mission/Lani/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship", "Asha": "/Game/Audio/Mission/Asha/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship"},
 	"missionName": "Silessia: Far Horizon Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Silessia",

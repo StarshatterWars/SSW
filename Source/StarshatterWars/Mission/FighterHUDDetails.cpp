@@ -1,5 +1,6 @@
 
 #include "FighterHUDDetails.h"
+#include "ContactImages.h"
 #include "OrionShipActor.h"
 #include "MiniHUDLayout.h"
 #include "MiningCrystalEquipment.h"
@@ -49,6 +50,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "InputCoreTypes.h"
 #include "Fonts/FontMeasure.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBox.h"
@@ -104,7 +106,11 @@ EShipSystemIcon StatusIcon(const FString& Label)
 }
 }
 
-SFighterHUDDetails::~SFighterHUDDetails()=default;
+SFighterHUDDetails::~SFighterHUDDetails()
+{
+    if (InformationMessageSubscription.IsValid())
+        RadioView::OnHUDMessagesChanged().Remove(InformationMessageSubscription);
+}
 
 namespace
 {
@@ -144,15 +150,8 @@ namespace
     }
     FString IconPath(Ship* P)
     {
-        if (P && P->Design())
-            if (const TCHAR* Icon = ShipVisualCatalog::DedicatedStationIcon(ANSI_TO_TCHAR(P->Design()->name)))
-                return Icon;
-        const FShipDesign* D = P && P->Design() ? ShipDesignRegistry::Find(P->Design()->name) : nullptr;
-        if (!D || D->HudIconName.IsEmpty()) return TEXT("/Game/UI/HUD/hud_icon.hud_icon");
-        FString Icon = D->HudIconName;
-        if (Icon.StartsWith(TEXT("/Game/"))) return Icon;
-        Icon.RemoveFromEnd(TEXT(".pcx"), ESearchCase::IgnoreCase);
-        return FString::Printf(TEXT("/Game/UI/Ships/%s/%s.%s"), *ShipVisualCatalog::IconFolder(D->ShipName), *Icon, *Icon);
+        return P && P->Design() ? ContactImages::ShipPath(ShipDesignRegistry::Find(P->Design()->name),
+            ANSI_TO_TCHAR(P->Design()->name), 0, false) : ContactImages::ShipPath(nullptr);
     }
 
     FLinearColor SensorContactColor(const SimContact* Contact, Ship* Observer)
@@ -253,9 +252,15 @@ void SFighterHUDDetails::Construct(const FArguments& A)
         ]
     ];
 
+    if (!NetworkController.IsValid())
+    {
+        InformationMessageSubscription = RadioView::OnHUDMessagesChanged().AddSP(this, &SFighterHUDDetails::UpdateInformationMessages);
+        UpdateInformationMessages();
+    }
 }
 void SFighterHUDDetails::Tick(const FGeometry& G, double Now, float Delta)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_FlightHUDTick);
     SCompoundWidget::Tick(G, Now, Delta);
     const FVector2D Size=G.GetLocalSize();
     InformationScale=FMath::Min(Size.X/1280.0,Size.Y/720.0);
@@ -268,7 +273,6 @@ void SFighterHUDDetails::Tick(const FGeometry& G, double Now, float Delta)
         }
         return;
     }
-    UpdateInformationMessages();
     bWarningFlash = FMath::Fmod(Now, 1.0) >= 0.5;
     if (Ship* Player = PlayerShip())
     {
@@ -309,6 +313,7 @@ void SFighterHUDDetails::LoadShipHUDIcon(const FString& Path, FString& Cached, T
 }
 void SFighterHUDDetails::Refresh()
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_FlightHUDReadouts);
     StatusRows.Reset(); MissionReadouts.Reset(); DamageRows.Reset(); Contacts.Reset();
     bAugmenterActive = false;
     TargetDisplayColor = FLinearColor::Yellow;
@@ -584,6 +589,7 @@ void SFighterHUDDetails::Refresh()
                 }
             }
         }
+        LoadShipHUDIcon(IconPath(T),TargetIconPath,TargetTexture,TargetBrush);
         TargetName = T->GetContactLabel();
         TargetClass = ANSI_TO_TCHAR(T->GetShipClassName());
         TargetSpeed = T->IsStatic() ? -1 : T->GetContactSpeed();
@@ -618,7 +624,7 @@ void SFighterHUDDetails::Refresh()
                     TargetMFDPreview->SetView(Asteroid->GetActorQuat(),
                         PlayerActor->GetActorLocation() - Asteroid->GetActorLocation(), PlayerActor->GetActorUpVector());
             }
-            ObjectData.ImagePath.Reset();
+            // Keep the asteroid icon as the fallback while the preview is unavailable.
         }
         else if (Waypoint && bObjectAvailable)
         {
@@ -644,10 +650,12 @@ void SFighterHUDDetails::Refresh()
                 TargetDepositValue = FText::Format(NSLOCTEXT("Asteroid", "DepositValuePerTonne", "{0} cr/t"),
                     FText::AsNumber(Deposit->GetValuePerTonne())).ToString();
             }
+            ObjectData.ImagePath = ContactImages::ObjectPath(ObjectData.Type,ObjectData.ImagePath);
             if (TargetIconPath != ObjectData.ImagePath)
             {
                 TargetIconPath = ObjectData.ImagePath;
                 TargetTexture.Reset(ObjectData.ImagePath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *ObjectData.ImagePath));
+                if (!TargetTexture.IsValid()) TargetTexture.Reset(ContactImages::Load(ContactImages::ObjectPath(ObjectData.Type)));
                 TargetBrush.SetResourceObject(TargetTexture.Get());
             }
         }
@@ -836,6 +844,7 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
     FSlateWindowElementList& E, int32 L, const FWidgetStyle& Style, bool Enabled) const
 {
     if (!ShowHUD.Get()) return L;
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_FlightHUDPaint);
     const FLinearColor InstrumentColor = SShipSystemIcon::GetHUDTint();
     const double LowerReadoutBaseline = 30.0;
     const double LowerReadoutRowHeight = 14.0;
@@ -875,12 +884,12 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
         SShipSystemIcon::PaintIcon(E,L+2,G,P,StatusIcon(Label),C,Scale*.72f);
         Box(P+FVector2D(26,5)*Scale,FVector2D(112,7)*Scale,FLinearColor(0.05f,0.1f,0.18f,0.8f));
         if (Percent >= 0) Box(P+FVector2D(26,5)*Scale,FVector2D(112*FMath::Clamp(Percent/100.0,0.0,1.0),7)*Scale,C);
-        for(int32 Tick=1;Tick<4;++Tick) Box(P+FVector2D(26+28*Tick,5)*Scale,FVector2D(Scale,7*Scale),FLinearColor(.01,.025,.04,.7));
+        for(int32 Tick=1;Tick<4;++Tick) Box(P+FVector2D(26+28*Tick,5)*Scale,FVector2D(Scale,7*Scale),FLinearColor(.01f,.025f,.04f,.7f));
         Text(P+FVector2D(145,0)*Scale,Percent>=0?FString::Printf(TEXT("%3.0f%%"),Percent):TEXT("—"),C,10);
     };
-    auto Icon = [&](FVector2D P, const FSlateBrush& B, bool Valid, double H)
+    auto Icon = [&](FVector2D P, const FSlateBrush& B, bool Valid, FLinearColor Tint)
     {
-        if (Valid) FSlateDrawElement::MakeBox(E,L+1,G.ToPaintGeometry(FVector2f(80*Scale,80*Scale),FSlateLayoutTransform(FVector2f(P))),&B,ESlateDrawEffect::None,H < 0 ? FLinearColor::White : ShipHealthColor(H));
+        if (Valid) FSlateDrawElement::MakeBox(E,L+1,G.ToPaintGeometry(FVector2f(80*Scale,80*Scale),FSlateLayoutTransform(FVector2f(P))),&B,ESlateDrawEffect::None,Tint);
     };
     auto Artwork = [&](int32 Index, FVector2D P, FVector2D D)
     {
@@ -1020,7 +1029,7 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
         for (double X : {-204.0, 120.0, 244.0, 366.0, 524.0})
             Box(P+FVector2D(X,2)*Scale,FVector2D(24*Scale,Scale),FLinearColor(.28f,.76f,.95f,.8f));
 
-        const FLinearColor Muted(.48,.72,.82,.95),White(.88,.96,1,1),Green(.25,1,.58,1);
+        const FLinearColor Muted(.48f,.72f,.82f,.95f),White(.88f,.96f,1,1),Green(.25f,1,.58f,1);
         const auto Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
         auto MiniText=[&](double X,double Y,FString Value,int SizeIn,FLinearColor Tint,double Width=0){
             const FSlateFontInfo Font=SizeIn>=20?FCoreStyle::GetDefaultFontStyle("Bold",FMath::Max(10,int(SizeIn*Scale))):MissionUIStyle::GetInfoLabelFont(FMath::Max(6,int(SizeIn*Scale)));
@@ -1033,7 +1042,7 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
             FSlateDrawElement::MakeText(E,L+2,G.ToPaintGeometry(FVector2f(430*Scale,30*Scale),FSlateLayoutTransform(FVector2f(P+FVector2D(X,Y)*Scale))),Value,Font,ESlateDrawEffect::None,Tint);
         };
         for (double X : {-12.0, 104.0, 228.0, 350.0, 510.0})
-            Box(P+FVector2D(X,18)*Scale,FVector2D(Scale,76*Scale),FLinearColor(.2,.4,.5,.35));
+            Box(P+FVector2D(X,18)*Scale,FVector2D(Scale,76*Scale),FLinearColor(.2f,.4f,.5f,.35f));
 
         MiniText(-204,9,TEXT("SHIP STATUS"),8,Muted);
         const int32 Emcon=HUDPlayer?HUDPlayer->GetEMCON():NetworkEmcon;
@@ -1045,7 +1054,7 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
             const double X=-204+94*(I/3),Y=24+18*(I%3);
             const FLinearColor Tint=Row.Label==TEXT("THRUST")?InstrumentColor:DamageColor(Row.Percent);
             SShipSystemIcon::PaintIcon(E,L+2,G,P+FVector2D(X,Y)*Scale,StatusIcon(Row.Label),Tint,Scale*.78f);
-            Box(P+FVector2D(X+23,Y+6)*Scale,FVector2D(36,3)*Scale,FLinearColor(.07,.16,.23,.9));
+            Box(P+FVector2D(X+23,Y+6)*Scale,FVector2D(36,3)*Scale,FLinearColor(.07f,.16f,.23f,.9f));
             if(Row.Percent>=0)Box(P+FVector2D(X+23,Y+6)*Scale,FVector2D(36*FMath::Clamp(Row.Percent/100.0,0.0,1.0),3)*Scale,Tint);
             MiniText(X+64,Y+3,FormatStatusReadout(Row.Label,Row.Percent,Row.Label==TEXT("THRUST")&&bAugmenterActive),7,Tint,28);
         }
@@ -1177,9 +1186,9 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
         MiniText(524,91,HomeCarrierReadout,10,Muted,124);
         if(JumpSeconds>0||ThreatLevel>0){
             const FString Alert=JumpSeconds>0?FString::Printf(TEXT("QUANTUM  %02d"),FMath::CeilToInt(JumpSeconds)):ThreatLevel==2?TEXT("MISSILE INBOUND"):TEXT("TARGET LOCK");
-            const FLinearColor AlertColor=JumpSeconds>0?InstrumentColor:ThreatLevel==2?FLinearColor(1,.22,.16,1):FLinearColor(1,.78,.25,1);
+            const FLinearColor AlertColor=JumpSeconds>0?InstrumentColor:ThreatLevel==2?FLinearColor(1,.22f,.16f,1):FLinearColor(1,.78f,.25f,1);
             const FVector2D AP(Size.X*.5-110*Scale,132*Scale),AD(220*Scale,26*Scale);
-            Box(AP,AD,FLinearColor(.03,.012,.01,.75));Box(AP,FVector2D(2*Scale,AD.Y),AlertColor);
+            Box(AP,AD,FLinearColor(.03f,.012f,.01f,.75f));Box(AP,FVector2D(2*Scale,AD.Y),AlertColor);
             FSlateDrawElement::MakeText(E,L+3,G.ToPaintGeometry(FVector2f(AD),FSlateLayoutTransform(FVector2f(AP+FVector2D(14,5)*Scale))),Alert,FCoreStyle::GetDefaultFontStyle("Bold",FMath::Max(9,int(11*Scale))),ESlateDrawEffect::None,AlertColor);
         }
 
@@ -1379,7 +1388,7 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
                 G.ToPaintGeometry(FVector2f((WrapWaypoint?140:176)*Scale,(WrapWaypoint?70:88)*Scale),FSlateLayoutTransform(FVector2f(P+FVector2D(WrapWaypoint?18:0,WrapWaypoint?40:22)*Scale))),
                 &TargetMFDPreview->GetBrush(),ESlateDrawEffect::None,TargetHull < 0 ? FLinearColor::White : ShipHealthColor(TargetHull));
         else if(TargetHull<0)
-            Icon(P+FVector2D(48,WrapWaypoint?40:24)*Scale,TargetBrush,TargetTexture.IsValid(),TargetHull);
+            Icon(P+FVector2D(48,WrapWaypoint?40:24)*Scale,TargetBrush,TargetTexture.IsValid(),TargetDisplayColor);
         TargetText(P+FVector2D(0,112)*Scale,
             bTargetTracking ? TargetClass + TEXT("   TRACKING") :
             bTargetLocked ? TargetClass + TEXT("   LOCKED") : TargetClass, TargetDisplayColor);
@@ -1822,7 +1831,17 @@ void SFighterHUDDetails::UpdateILSMode(int32 PlayerId, bool bInbound)
 
 void SFighterHUDDetails::UpdateInformationMessages()
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_FlightHUDMessagesChanged);
     TArray<FRadioHUDLine> Lines;RadioView::GetHUDMessages(Lines);
+    if (const TSharedPtr<FActiveTimerHandle> Timer = InformationExpiryTimer.Pin())
+        UnRegisterActiveTimer(Timer.ToSharedRef());
+    InformationExpiryTimer.Reset();
+    if (!Lines.IsEmpty())
+    {
+        const float UntilExpiry = static_cast<float>(FMath::Max(0.001, Lines[0].ExpiresAt - FPlatformTime::Seconds()));
+        InformationExpiryTimer = RegisterActiveTimer(UntilExpiry,
+            FWidgetActiveTimerDelegate::CreateSP(this, &SFighterHUDDetails::OnInformationExpiry));
+    }
     if (!Lines.IsEmpty())
     {
         if (bShowCaution) bRestoreCautionAfterMessages=true;
@@ -1844,11 +1863,18 @@ void SFighterHUDDetails::UpdateInformationMessages()
         InformationCaptions.Add(Line.Caption);InformationExpiry.Add(Line.ExpiresAt);
         InformationRows->AddSlot().AutoHeight().Padding(0,0,0,3)
         [ SNew(STextBlock).Text(FText::FromString(Line.Caption)).AutoWrapText(true)
-            .Font(MissionUIStyle::GetInfoLabelFont(12))
+            .Font(MissionUIStyle::GetCaptionFont(12))
             .ColorAndOpacity_Lambda([Expiry=Line.ExpiresAt,Source=Line.Source]{FLinearColor Color=Source==1?FLinearColor(0.35f,1.f,0.55f):Source==2?FLinearColor(1.f,0.78f,0.3f):HUDBlue;Color.A=FMath::Clamp(Expiry-FPlatformTime::Seconds(),0.0,1.0);return FSlateColor(Color);})
         ];
     }
     if(InformationScroll)InformationScroll->ScrollToEnd();
+}
+
+EActiveTimerReturnType SFighterHUDDetails::OnInformationExpiry(double, float)
+{
+    InformationExpiryTimer.Reset();
+    UpdateInformationMessages();
+    return EActiveTimerReturnType::Stop;
 }
 
 bool SFighterHUDDetails::CanUseCockpitShortcut(FName Action) const

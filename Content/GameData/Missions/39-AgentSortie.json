@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R39_AgentSortie.VO_R39_AgentSortie"},
+	"briefingVoiceOver": "Lieutenant Vesh Kar assigns this sortie from Ostara Transfer Station. Cover a loaded transport in Aram. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
 	"missionName": "Aram: Convoy Shield",
 	"maxPlayers": 0,
 	"missionRegion": "Aram",
@@ -29,8 +31,10 @@
 	"degrees": true,
 	"once": false,
 	"element": [
+		{"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Aram", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Aram", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
-			"name": "Home",
+			"name": "Iron Bastion",
 			"carrier": "",
 			"commander": "",
 			"squadron": "",
@@ -71,7 +75,7 @@
 		},
 		{
 			"name": "Squadron",
-			"carrier": "Home",
+			"carrier": "Iron Bastion",
 			"commander": "",
 			"squadron": "",
 			"text": "",
@@ -438,7 +442,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "Home",
+			"eventShip": "Iron Bastion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
@@ -513,7 +517,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_DESTROYED",
-			"eventShip": "Home",
+			"eventShip": "Iron Bastion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",

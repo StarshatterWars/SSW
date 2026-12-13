@@ -1,13 +1,13 @@
 
 #include "SSWRuntimeSubsystem.h"
 #include "MuzzleFlashExplosionActor.h"
-#include "CarrierActor.h"
-#include "FlightDeck.h"
-#include "Mission.h"
 #include "RuntimeShipVisualLifetime.h"
 #include "AgentCatalogSubsystem.h"
 #include "SurfaceFlightRoute.h"
 #include "BoltVisualPoolSubsystem.h"
+#include "CarrierActor.h"
+#include "FlightDeck.h"
+#include "Mission.h"
 #include "LocalGameStateSubsystem.h"
 #include "SSWSessionLobbyGameMode.h"
 #include "StarshatterEnvironmentSubsystem.h"
@@ -739,7 +739,9 @@ void USSWRuntimeSubsystem::UpdateWorld()
                     Builder->UpdateMissionSpace(ActiveRegion->GetLocation(), Observer, FocusBody,
                         (bCameraObserver && CamDir && CamDir->GetCamera())
                             ? ConvertLegacyShipLocationToUE(CamDir->GetCamera()->vpn())
-                            : FVector::ZeroVector, IsJanekSurface(ActiveRegion));
+                            : FVector::ZeroVector, IsJanekSurface(ActiveRegion),
+                        bCameraObserver && !FocusBody && ActiveRegion->GetTerrain()
+                            && ActiveRegion->GetTerrain()->HasHeightfield());
                 }
 
                 // Projection must precede final camera aim and viewport copy.
@@ -1560,10 +1562,9 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
     // Register even when no presentation builder exists, so the next
     // Begin/EndMissionPresentation can remove pre-mission visual proxies.
     MissionPresentationShips.AddUnique(ShipActor);
-    if (DesignName.Equals(TEXT("Asteroid Base"), ESearchCase::IgnoreCase) ||
-        DesignName.Equals(TEXT("Mining Station"), ESearchCase::IgnoreCase) ||
-        DesignName.Equals(TEXT("Processing Facility"), ESearchCase::IgnoreCase) ||
-        DesignName.Equals(TEXT("Shipyard"), ESearchCase::IgnoreCase))
+    // Use the authored hull scale in place of the actor or Blueprint default.
+    // The presentation conversion below only maps simulation metres to UE units.
+    if (FMath::IsFinite(Row->Scale) && Row->Scale > 0.0)
         ShipActor->SetActorScale3D(FVector(Row->Scale));
     ShipActor->SetPresentationUnitsPerMeter(UnitsPerMeter);
     // Bind measures navigation/collision bounds in simulation metres.
@@ -2232,6 +2233,8 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
                         if (Beam)
                             Beam->BeginSimulationBeam(WeaponName);
                     }
+                    if (Beam)
+                        ProjectileVisuals.Add(Shot, Beam);
                 }
                 if(Beam){Beam->SetPresentationClock(bPresentationPaused,TimeCompression);Beam->SetBeamPoints(Start,Position);
                     Beam->SetMiningContact(Shot->HasMiningContact(),Shot->GetMiningContactMineral(),Shot->GetMiningCrystal());}

@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_R209_MarakanCampaign2.VO_R209_MarakanCampaign2"
-  },
-  "briefingVoiceOver": "Kendra is exposed near Tal Vesta. Cover the ship and intercept Vanguard. The observatory and its civilian crews are outside your orders.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,
   "rowName": "Mission_209",
   "id": 209,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R209_MarakanCampaign2.VO_R209_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Kendra is exposed near Tal Vesta. Cover the ship and intercept Vanguard. The observatory and its civilian crews are outside your orders.",
   "missionName": "Meridian: Rescue the Screen",
   "maxPlayers": 0,
   "missionRegion": "Meridian",
@@ -30,6 +30,8 @@
   "degrees": true,
   "once": true,
   "element": [
+    {"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Meridian", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -17000, "z": 11400}},
+    {"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Meridian", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -17000, "z": 6600}},
     {
       "name": "Iron Bastion",
       "carrier": "",
@@ -220,7 +222,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

@@ -22,6 +22,8 @@
 =============================================================================*/
 
 #include "PlayerDlg.h"
+#include "OrionCharacterViewer.h"
+#include "PlayerWardrobeDlg.h"
 #include "PlatformAvatarWidget.h"
 #include "FractalVerseStatusWidget.h"
 #include "EconomyServiceStatusWidget.h"
@@ -60,6 +62,15 @@
 #include "Components/Image.h"
 #include "Components/ButtonSlot.h"
 #include "Components/Border.h"
+#include "Components/NativeWidgetHost.h"
+#include "Components/WidgetSwitcher.h"
+#include "Components/ScaleBox.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/SceneCapture2D.h"
+#include "Engine/World.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "GameFramework/PlayerController.h"
 
 // Helpers
 #include "FormattingUtils.h"
@@ -71,6 +82,8 @@
 #include "Sim.h"
 #include "TimerSubsystem.h"
 #include "SSWGameInstance.h"
+#include "SSWRuntimeSubsystem.h"
+#include "CampaignPresentationRules.h"
 #include "Ship.h"
 #include "SimRegion.h"
 #include "StarSystem.h"
@@ -187,6 +200,7 @@ void UPlayerDlg::NativeConstruct()
 
 void UPlayerDlg::NativeDestruct()
 {
+    ReleasePlayerView();
     if (DeletePlayerButton) DeletePlayerButton->OnClicked.RemoveAll(this);
     if (ApplyButton)        ApplyButton->OnClicked.RemoveAll(this);
     if (CancelButton)       CancelButton->OnClicked.RemoveAll(this);
@@ -206,6 +220,7 @@ void UPlayerDlg::ShowDlg()
 
 void UPlayerDlg::HideDlg()
 {
+    ReleasePlayerView();
     SetVisibility(ESlateVisibility::Collapsed);
 }
 
@@ -450,7 +465,23 @@ void UPlayerDlg::BuildStatsRows()
     txt_current_unit = MakeValueText();
     edt_signature = MakeEditBox(false);
 
-    AddStatRow(FText::FromString(TEXT("NAME")), edt_name);
+    txt_surname = MakeValueText();
+    txt_pilot_sex = MakeValueText();
+    txt_birth_date = MakeValueText();
+    AddStatRow(INVTEXT("GIVEN NAME"), edt_name);
+    AddStatRow(INVTEXT("SURNAME"), txt_surname);
+    AddStatRow(INVTEXT("SEX"), txt_pilot_sex);
+    AddStatRow(INVTEXT("DATE OF BIRTH"), txt_birth_date);
+    txt_home_system = MakeValueText();
+    AddStatRow(INVTEXT("HOME SYSTEM"), txt_home_system);
+    DantariJoinButton = WidgetTree->ConstructWidget<UButton>();
+    DantariJoinLabel = MakeValueText();
+    DantariJoinLabel->SetText(INVTEXT("Join the Dantari Separatists"));
+    DantariJoinButton->SetContent(DantariJoinLabel);
+    MissionUIStyle::ApplyActionButtonStyle(DantariJoinButton, TEXT("Blue"));
+    DantariJoinButton->OnClicked.AddUniqueDynamic(this, &UPlayerDlg::OnJoinDantariSeparatists);
+    DantariJoinButton->SetVisibility(ESlateVisibility::Collapsed);
+    StatsVBox->AddChildToVerticalBox(DantariJoinButton);
     AddStatRow(FText::FromString(TEXT("CALLSIGN")), edt_callsign);
     AddStatRow(FText::FromString(TEXT("CURRENT UNIT")), txt_current_unit);
     AddStatRow(FText::FromString(TEXT("SIGNATURE")), edt_signature);
@@ -613,7 +644,7 @@ bool UPlayerDlg::UpdatePlayerFromUI_Subsystem()
         SS->LoadPlayer();
 
     FS_PlayerGameInfo& Info = SS->GetMutablePlayerInfo();
-    if (edt_callsign)
+    if (edt_callsign && !Info.bCallsignFromPlatform)
         Info.Callsign = edt_callsign->GetText().ToString().TrimStartAndEnd();
 
 
@@ -660,9 +691,33 @@ void UPlayerDlg::RefreshUIFromSubsystem()
     if (edt_name)
     {
         edt_name->SetIsReadOnly(true);
-        edt_name->SetText(FText::FromString(Info.Name));
+        edt_name->SetText(FText::FromString(Info.PilotFirstName.IsEmpty() ? Info.Name : Info.PilotFirstName));
     }
-    if (edt_callsign)  edt_callsign->SetText(FText::FromString(Info.Callsign));
+    if (txt_surname)
+        txt_surname->SetText(FText::FromString(Info.PilotLastName));
+    if (txt_pilot_sex)
+        txt_pilot_sex->SetText(Info.PilotSex.IsNone() ? FText::GetEmpty() : FText::FromName(Info.PilotSex));
+    if (txt_birth_date)
+        txt_birth_date->SetText(Info.PilotDateOfBirth.GetTicks() > 0
+            ? FText::FromString(Info.PilotDateOfBirth.ToString(TEXT("%Y-%m-%d"))) : FText::GetEmpty());
+    if (txt_home_system)
+        txt_home_system->SetText(Info.HomeSystem.IsNone() ? FText::GetEmpty() : FText::FromName(Info.HomeSystem));
+    bConfirmDantariJoin = false;
+    if (DantariJoinLabel)
+        DantariJoinLabel->SetText(INVTEXT("Join the Dantari Separatists"));
+    if (DantariJoinButton)
+    {
+        const auto* Game = GetGameInstance();
+        const auto* Runtime = Game ? Game->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
+        const bool bEligible = MenuManager && Runtime && Runtime->GetGameMode() == EGameMode::MENU &&
+            CampaignPresentationRules::CanJoinDantariSeparatists(Info);
+        DantariJoinButton->SetVisibility(bEligible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+    }
+    if (edt_callsign)
+    {
+        edt_callsign->SetIsReadOnly(Info.bCallsignFromPlatform);
+        edt_callsign->SetText(FText::FromString(Info.Callsign));
+    }
     if (txt_current_unit)
     {
         FString UnitName = TEXT("UNASSIGNED");
@@ -741,6 +796,12 @@ void UPlayerDlg::OnApply()
 {
     if(!SaveSelectedPlayer()) return;
 
+    if (OnEmbeddedClose.IsBound())
+    {
+        OnEmbeddedClose.Execute();
+        return;
+    }
+
     if (manager)
         manager->ShowMenuDlg();
     else
@@ -750,6 +811,12 @@ void UPlayerDlg::OnApply()
 void UPlayerDlg::OnCancel()
 {
     RefreshUIFromSubsystem();
+
+    if (OnEmbeddedClose.IsBound())
+    {
+        OnEmbeddedClose.Execute();
+        return;
+    }
 
     if (manager)
         manager->ShowMenuDlg();
@@ -881,6 +948,27 @@ TSharedRef<SWidget> UPlayerDlg::RebuildWidget()
 {
     BuildModernShell();return Super::RebuildWidget();
 }
+static TSharedRef<SWidget> BuildPersonalArms(const FS_PlayerGameInfo& Pilot)
+{
+    auto PersonalArms=SNew(SVerticalBox);
+    PersonalArms->AddSlot().AutoHeight().Padding(0,0,0,8)
+        [SNew(STextBlock).Text(INVTEXT("PERSONAL ARMS")).Font(MissionUIStyle::GetHeaderFont(16))];
+    const bool bHasSidearm=Pilot.OwnedPersonalArms.Contains(TEXT("PersonalArms/OrionPPG"));
+    PersonalArms->AddSlot().AutoHeight()
+        [SNew(SHorizontalBox)
+            +SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Gun)]
+            +SHorizontalBox::Slot().FillWidth(1)
+                [SNew(STextBlock).Text(bHasSidearm
+                    ? (Pilot.bOrionSidearmInCabinSafe ? INVTEXT("Orion PPG Sidearm - Cabin safe") : INVTEXT("Orion PPG Sidearm"))
+                    : INVTEXT("No personal arms owned."))
+                    .Font(MissionUIStyle::GetRowFont(13))]];
+    PersonalArms->AddSlot().AutoHeight().Padding(0,8,0,0)
+        [SNew(STextBlock).Text(Pilot.CanOwnOrionSidearm()
+            ? INVTEXT("Sidearms are available through the Ship Store.")
+            : INVTEXT("Sidearms are restricted to Security, Command staff, and pilots.")).AutoWrapText(true)];
+    return PersonalArms;
+}
+
 void UPlayerDlg::BuildModernShell()
 {
     if(ModernShell || !WidgetTree) return;
@@ -894,20 +982,156 @@ void UPlayerDlg::BuildModernShell()
     Service->OnClicked.AddUniqueDynamic(this,&UPlayerDlg::OnServiceSection);
     Awards->OnClicked.AddUniqueDynamic(this,&UPlayerDlg::OnAwardsSection);
     Macros->OnClicked.AddUniqueDynamic(this,&UPlayerDlg::OnMacrosSection);
+    auto* Wardrobe = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("WARDROBE"));
+    Wardrobe->OnClicked.AddUniqueDynamic(this, &UPlayerDlg::OnWardrobeSection);
+    auto* PlayerView = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("LIVE VIEW"));
+    PlayerView->OnClicked.AddUniqueDynamic(this, &UPlayerDlg::OnPlayerViewSection);
+    auto* CharacterView = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("CHARACTER"));
+    CharacterView->OnClicked.AddUniqueDynamic(this, &UPlayerDlg::OnCharacterViewSection);
+    auto* Arms = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("PERSONAL ARMS"));
+    Arms->OnClicked.AddUniqueDynamic(this, &UPlayerDlg::OnPersonalArmsSection);
     ApplyButton=ModernMenuLayout::AddArrow(WidgetTree,Shell.Actions,ApplyButton.Get(),true);
     RootCanvas=WidgetTree->ConstructWidget<UCanvasPanel>();
     auto* Content=WidgetTree->ConstructWidget<UBorder>();Content->SetBrushColor(FLinearColor(0.015f,0.025f,0.038f,1));Content->SetPadding(FMargin(0));Content->SetContent(RootCanvas);
-    Shell.Body->AddChildToVerticalBox(Content)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    PlayerPages = WidgetTree->ConstructWidget<UWidgetSwitcher>();
+    PlayerPages->AddChild(Content);
+    auto* Catalog = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+    Catalog->SetContent(UPlayerWardrobeDlg::BuildCatalog());
+    PlayerPages->AddChild(Catalog);
+
+    auto* View = WidgetTree->ConstructWidget<UVerticalBox>();
+    PlayerViewPage = View;
+    PlayerViewStatus = WidgetTree->ConstructWidget<UTextBlock>();
+    PlayerViewStatus->SetText(INVTEXT("Live view is available during gameplay."));
+    PlayerViewStatus->SetJustification(ETextJustify::Center);
+    View->AddChildToVerticalBox(PlayerViewStatus);
+    auto* Frame = WidgetTree->ConstructWidget<UScaleBox>();
+    Frame->SetStretch(EStretch::ScaleToFit);
+    auto* PreviewSize = WidgetTree->ConstructWidget<USizeBox>();
+    PreviewSize->SetWidthOverride(640.f);
+    PreviewSize->SetHeightOverride(360.f);
+    PlayerViewImage = WidgetTree->ConstructWidget<UImage>();
+    PreviewSize->AddChild(PlayerViewImage);
+    Frame->AddChild(PreviewSize);
+    View->AddChildToVerticalBox(Frame)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    PlayerPages->AddChild(View);
+    PlayerPages->AddChild(WidgetTree->ConstructWidget<UNativeWidgetHost>());
+    auto* CharacterPage = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+    CharacterPage->SetContent(MakeOrionCharacterViewer(GetGameInstance()));
+    PlayerPages->AddChild(CharacterPage);
+    Shell.Body->AddChildToVerticalBox(PlayerPages)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     WidgetTree->RootWidget=Shell.Root;ModernShell=Shell.Root;
 }
 void UPlayerDlg::ScrollToSection(UWidget* Widget)
 {
+    if (PlayerPages) PlayerPages->SetActiveWidgetIndex(0);
     if(StatsScroll && Widget) StatsScroll->ScrollWidgetIntoView(Widget,true,EDescendantScrollDestination::TopOrLeft);
 }
 void UPlayerDlg::OnProfileSection() {ScrollToSection(edt_name);}
 void UPlayerDlg::OnServiceSection() {ScrollToSection(txt_created);}
 void UPlayerDlg::OnAwardsSection() {ScrollToSection(medals_grid);}
 void UPlayerDlg::OnMacrosSection() {if(MacroEdits.IsValidIndex(1)) ScrollToSection(MacroEdits[1]);}
+
+void UPlayerDlg::OnWardrobeSection()
+{
+    if (PlayerPages) PlayerPages->SetActiveWidgetIndex(1);
+}
+
+void UPlayerDlg::OnPersonalArmsSection()
+{
+    if (!PlayerPages)
+        return;
+    auto* Arms = Cast<UNativeWidgetHost>(PlayerPages->GetChildAt(3));
+    auto* Players = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (Arms && Players && Players->HasLoaded())
+    {
+        Arms->SetContent(BuildPersonalArms(Players->GetPlayerInfo()));
+        PlayerPages->SetActiveWidget(Arms);
+    }
+}
+
+void UPlayerDlg::OnPlayerViewSection()
+{
+    if (!PlayerPages || !PlayerViewPage)
+        return;
+    PlayerPages->SetActiveWidget(PlayerViewPage);
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().SetTimer(PlayerViewTimer, this, &UPlayerDlg::UpdatePlayerView, 0.1f, true);
+        UpdatePlayerView();
+    }
+}
+
+void UPlayerDlg::OnCharacterViewSection()
+{
+    if (PlayerPages)
+        PlayerPages->SetActiveWidgetIndex(4);
+}
+
+void UPlayerDlg::ReleasePlayerView()
+{
+    if (UWorld* World = GetWorld())
+        World->GetTimerManager().ClearTimer(PlayerViewTimer);
+    if (PlayerViewImage)
+        PlayerViewImage->SetBrush(FSlateBrush{});
+    if (IsValid(PlayerViewCapture))
+        PlayerViewCapture->Destroy();
+    PlayerViewCapture = nullptr;
+    PlayerViewTarget = nullptr;
+    if (PlayerViewStatus)
+        PlayerViewStatus->SetVisibility(ESlateVisibility::Visible);
+}
+
+void UPlayerDlg::UpdatePlayerView()
+{
+    if (!PlayerPages || !PlayerViewPage || !IsVisible() ||
+        PlayerPages->GetActiveWidget() != PlayerViewPage)
+    {
+        ReleasePlayerView();
+        return;
+    }
+
+    const APlayerController* PC = GetOwningPlayer();
+    const APlayerCameraManager* Camera = PC ? PC->PlayerCameraManager.Get() : nullptr;
+    UWorld* World = GetWorld();
+    if (!World || !World->IsGameWorld() || !Camera || !PC->GetPawn())
+    {
+        ReleasePlayerView();
+        return;
+    }
+
+    if (!IsValid(PlayerViewCapture))
+    {
+        FActorSpawnParameters Params;
+        Params.ObjectFlags |= RF_Transient;
+        PlayerViewCapture = World->SpawnActor<ASceneCapture2D>(Params);
+        if (!PlayerViewCapture)
+            return;
+
+        USceneCaptureComponent2D* Capture = PlayerViewCapture->GetCaptureComponent2D();
+        Capture->bCaptureEveryFrame = false;
+        Capture->bCaptureOnMovement = false;
+        Capture->CaptureSource = SCS_FinalColorLDR;
+
+        PlayerViewTarget = NewObject<UTextureRenderTarget2D>(this);
+        PlayerViewTarget->RenderTargetFormat = RTF_RGBA8_SRGB;
+        PlayerViewTarget->InitAutoFormat(640, 360);
+        Capture->TextureTarget = PlayerViewTarget;
+        FSlateBrush Brush;
+        Brush.SetResourceObject(PlayerViewTarget);
+        Brush.SetImageSize(FVector2D(640.f, 360.f));
+        PlayerViewImage->SetBrush(Brush);
+        PlayerViewStatus->SetVisibility(ESlateVisibility::Collapsed);
+    }
+
+    const FMinimalViewInfo& View = Camera->GetCameraCacheView();
+    PlayerViewCapture->SetActorLocationAndRotation(View.Location, View.Rotation);
+    USceneCaptureComponent2D* Capture = PlayerViewCapture->GetCaptureComponent2D();
+    Capture->FOVAngle = View.FOV;
+    Capture->PostProcessSettings = View.PostProcessSettings;
+    Capture->PostProcessBlendWeight = View.PostProcessBlendWeight;
+    Capture->CaptureScene();
+}
 
 void UPlayerDlg::BuildSavedPlayerControls()
 {
@@ -1028,6 +1252,42 @@ void UPlayerDlg::OnConfirmDeleteSavedPlayer()
     if(Deleted){SelectedSavedSlot.Reset();RefreshSavedPlayerList();}
     OnKeepSavedPlayer();if(SavedPlayerStatus) SavedPlayerStatus->SetText(FText::FromString(Deleted?TEXT("Saved game deleted"):TEXT("Unable to delete selected save")));
 }
+void UPlayerDlg::OnJoinDantariSeparatists()
+{
+    auto* Game = Cast<USSWGameInstance>(GetGameInstance());
+    auto* Players = GetPlayerSS();
+    const auto* Runtime = Game ? Game->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
+    if (!Players || !MenuManager || !Runtime || Runtime->GetGameMode() != EGameMode::MENU ||
+        !CampaignPresentationRules::CanJoinDantariSeparatists(Players->GetPlayerInfo()))
+        return;
+
+    if (!bConfirmDantariJoin)
+    {
+        bConfirmDantariJoin = true;
+        DantariJoinLabel->SetText(INVTEXT("Confirm transfer to the Dantari Separatists"));
+        return;
+    }
+
+    FS_PlayerGameInfo& Profile = Players->GetMutablePlayerInfo();
+    const FS_PlayerGameInfo Previous = Profile;
+    Profile.Empire = static_cast<int32>(EEMPIRE_NAME::Dantari);
+    Profile.Campaign = 0;
+    Profile.CampaignRowName = NAME_None;
+    Profile.PendingFleetDeploymentCampaign = 0;
+    if (!Players->SaveActivePlayerProgress())
+    {
+        Profile = Previous;
+        DantariJoinLabel->SetText(INVTEXT("Transfer could not be saved. Try again."));
+        bConfirmDantariJoin = false;
+        return;
+    }
+
+    Game->ClearCampaignAssignment();
+    if (auto* Pilot = PlayerCharacter::GetCurrentPlayer())
+        Pilot->FromPlayerInfo(Profile);
+    RefreshUIFromSubsystem();
+}
+
 void UPlayerDlg::OnKeepSavedPlayer()
 {
     if(DeleteSavedConfirmation) DeleteSavedConfirmation->SetVisibility(ESlateVisibility::Collapsed);
@@ -1091,6 +1351,10 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
     AddStat(INVTEXT("Callsign"), Display(Pilot.Callsign));
     AddStat(INVTEXT("Home system"),Display(Pilot.HomeSystem.IsNone()?TEXT("Janus"):Pilot.HomeSystem.ToString()));
     AddStat(INVTEXT("Home sector"),Display(Pilot.HomeRegion.IsNone()?TEXT("Janek"):Pilot.HomeRegion.ToString()));
+    AddStat(INVTEXT("University graduated from"), Pilot.PilotGraduatingInstitution.IsEmpty()
+        ? INVTEXT("Not specified") : FText::FromString(Pilot.PilotGraduatingInstitution));
+    AddStat(INVTEXT("Next of kin"), Pilot.PilotNextOfKin.IsEmpty()
+        ? INVTEXT("Not specified") : FText::FromString(Pilot.PilotNextOfKin));
     AddStat(INVTEXT("Faction"), EmpireEnum->IsValidEnumValue(Pilot.Empire)
         ? EmpireEnum->GetDisplayNameTextByValue(Pilot.Empire) : INVTEXT("Unassigned"));
     const TWeakObjectPtr<UGameInstance> WeakInstance(Instance);
@@ -1258,6 +1522,10 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
     Pages->AddSlot()[SNew(SScrollBox)+SScrollBox::Slot()[SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)[SNew(SEconomyServiceStatusPanel).GameInstance(Instance)]
         +SVerticalBox::Slot().AutoHeight()[SNew(SFractalVerseStatusPanel).GameInstance(Instance)]]];
+    Pages->AddSlot()[UPlayerWardrobeDlg::BuildCatalog()];
+    Pages->AddSlot()[BuildPersonalArms(Pilot)];
+    Pages->AddSlot()[MakeOrionCharacterViewer(Instance)];
+
     auto Tabs=SNew(SHorizontalBox);
     const auto AddTab=[&](int32 Index,EShipSystemIcon Icon,FText Caption)
     {
@@ -1272,6 +1540,9 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
     AddTab(0,EShipSystemIcon::Agent,INVTEXT("LOGBOOK"));
     AddTab(1,EShipSystemIcon::Radio,INVTEXT("CHAT MACROS"));
     AddTab(2,EShipSystemIcon::Sensor,INVTEXT("SERVER"));
+    AddTab(3,EShipSystemIcon::Appearance,INVTEXT("WARDROBE"));
+    AddTab(4,EShipSystemIcon::Gun,INVTEXT("PERSONAL ARMS"));
+    AddTab(5,EShipSystemIcon::Appearance,INVTEXT("CHARACTER"));
     return MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
         +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,12)
             [SNew(SHorizontalBox)

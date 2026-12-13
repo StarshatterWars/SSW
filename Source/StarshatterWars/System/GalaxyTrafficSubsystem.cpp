@@ -711,7 +711,7 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver,FGuid Selected)
     auto* Journey=Info.Traffic.Journeys.FindByPredicate([&](const auto& Trip)
     {
         if (bDeliver)
-            return Trip.Id==Haul.JourneyId && DockMatches(Trip.Destination);
+            return Trip.Id==Haul.JourneyId && DockMatches(Haul.DeliveryEndpoint.IsNone()?Trip.Destination:Haul.DeliveryEndpoint);
         return (!Selected.IsValid() || Trip.Id==Selected) && DockMatches(Trip.Origin) &&
             Endpoints.Contains(Trip.Destination) && IsRepairHaulOffer(Trip,Info,Story->GetPersistentFleet(),Craft->GetIFF());
     });
@@ -771,6 +771,66 @@ FText UGalaxyTrafficSubsystem::HandleRepairHaul(bool bDeliver,FGuid Selected)
     FSimDataEvents::Publish(Economy);
     return bDeliver ? FText::Format(INVTEXT("Repair supplies delivered. Paid {0} CR."),FText::AsNumber(Haul.Reward)) :
         INVTEXT("Repair freight loaded. Deliver it at the station shown in Contracts.");
+}
+
+FText UGalaxyTrafficSubsystem::DivertRepairHaul()
+{
+    Sim* Simulation = Sim::GetSim();
+    auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+    Ship* Craft = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    if (!Simulation || !Simulation->HasSimulationAuthority() || Simulation->IsNetworked() ||
+        !Craft || !Players || !Players->HasLoaded() || IsTransactionPending() || bPersistenceBlocked ||
+        bRepairHaulRequestInFlight)
+        return INVTEXT("Repair freight diversion is unavailable during the current transaction.");
+
+    auto& Info = Players->GetMutablePlayerInfo();
+    auto& Haul = Info.RepairHaul;
+    if (!Haul.IsActive() || Haul.HasPendingServiceRequest() || Haul.PlayerHold != Craft->GetCargoInventoryKey())
+        return INVTEXT("Use the ship carrying the booked repair freight, after any pending request settles.");
+    if (SSWEconomyAuthority::RequiresService() && Haul.ServiceWorld != Players->GetEconomy().NpcAuthorityWorldId)
+        return INVTEXT("This booking belongs to a different economy world.");
+
+    FName Endpoint = Haul.DeliveryEndpoint;
+    if (Endpoint.IsNone())
+        if (const auto* Trip = Info.Traffic.Journeys.FindByPredicate([&](const auto& Row) { return Row.Id == Haul.JourneyId; }))
+            Endpoint = Trip->Destination;
+    const auto* Original = Endpoints.Find(Endpoint);
+    if (!Original)
+        return INVTEXT("The booked destination is not charted in this session.");
+    const Ship* Station = Simulation->FindShip(TCHAR_TO_UTF8(*Original->Station.ToString()),
+        TCHAR_TO_UTF8(*Original->Region.ToString()));
+    const auto* Inventory = Players->GetEconomy().Inventories.Find(Original->Id);
+    const bool bConfirmedClosed = (Station && (Station->IsDead() || Station->IsDying())) ||
+        (Inventory && !Inventory->bOperational);
+    if (!bConfirmedClosed)
+        return INVTEXT("Diversion requires confirmed loss or closure of the booked destination.");
+
+    const FGalaxyTrafficEndpoint* Alternate = nullptr;
+    for (const auto& Pair : Endpoints)
+    {
+        const auto& Candidate = Pair.Value;
+        if (!Candidate.bPhysical || Candidate.Id == Original->Id || Candidate.System != Original->System)
+            continue;
+        Ship* Berth = StationAt(*Simulation, Candidate);
+        const auto* BerthInventory = Players->GetEconomy().Inventories.Find(Candidate.Id);
+        if (!Berth || !Berth->GetHangar() || (Berth->GetIFF() != 0 && Berth->GetIFF() != Craft->GetIFF()) ||
+            (BerthInventory && !BerthInventory->bOperational))
+            continue;
+        if (!Alternate || Candidate.Id.LexicalLess(Alternate->Id))
+            Alternate = &Candidate;
+    }
+    if (!Alternate)
+        return INVTEXT("No operational allied or neutral alternate berth was found in the destination system.");
+    const auto Previous = Haul;
+    if (!TrafficAI::DivertRepairHaul(Haul, *Original, *Alternate))
+        return INVTEXT("This booking cannot be diverted.");
+    if (!Players->SaveActivePlayerProgress())
+    {
+        Haul = Previous;
+        return INVTEXT("Could not save the diversion. The original booking is intact.");
+    }
+    return FText::Format(INVTEXT("Repair freight diverted to {0}. Use Set Route for the new berth."),
+        FText::FromName(Alternate->Station));
 }
 
 FText UGalaxyTrafficSubsystem::ReconcileServiceRepairHaul()
@@ -1300,6 +1360,8 @@ void UGalaxyTrafficSubsystem::PumpEconomyRequests()
             Input.Purchase=MakeUnique<FNativeStorePurchase>();Input.Purchase->Offer=Pending->Command.Offer;Input.Purchase->Dock=Pending->Command.Dock;
             Input.Purchase->Quantity=Pending->Command.Quantity;Input.Purchase->ExpectedTotal=Pending->Command.ExpectedTotal;Input.Purchase->Receipt=Pending->Command.Receipt;
             Input.Purchase->Stored=Players->GetPlayerInfo().StoredShipEquipment;Input.Purchase->Skins=Players->GetPlayerInfo().OwnedShipSkins;
+            Input.Purchase->PersonalArms=Players->GetPlayerInfo().OwnedPersonalArms;
+            Input.Purchase->DutyDepartment=Players->GetPlayerInfo().OrionDutyDepartment;
         }
         if(!EconomyWorker)EconomyWorker=MakeUnique<FNativeEconomyWorker>();const TWeakObjectPtr<UGalaxyTrafficSubsystem> Weak(this);
         if(EconomyWorker->Submit(MoveTemp(Input),[Weak](){AsyncTask(ENamedThreads::GameThread,[Weak](){if(auto* Owner=Weak.Get())Owner->EconomyWorkerCompleted();});}))

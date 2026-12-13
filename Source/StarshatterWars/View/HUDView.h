@@ -150,6 +150,16 @@ public:
     static void       SetGunsight(int s) { gunsight = s; }
     static bool       IsArcade() { return arcade; }
     static void       SetArcade(bool a) { arcade = a; }
+    static constexpr int FirstCustomHUDColor = 4;
+    static constexpr int CustomHUDHueCount = 360;
+    static constexpr int GrayHUDColor = FirstCustomHUDColor + CustomHUDHueCount;
+    static bool       IsCustomHUDColor(int ColorIndex)
+    {
+        return ColorIndex >= FirstCustomHUDColor && ColorIndex < FirstCustomHUDColor + CustomHUDHueCount;
+    }
+    static FColor     HUDPaletteColor(int ColorIndex);
+    static FColor     HUDPaletteTextColor(int ColorIndex);
+    static FColor     ConfiguredHUDColor();
     static int        DefaultColorSet() { return def_color_set; }
     static void       SetDefaultColorSet(int c) { def_color_set = c; }
     static FColor     GetStatusColor(SYSTEM_STATUS status);

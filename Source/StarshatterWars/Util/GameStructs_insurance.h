@@ -55,7 +55,7 @@ struct FHangarSystemCondition
 };
 
 UENUM(BlueprintType)
-enum class EShipStoreCategory : uint8 { Hulls, Skins, Components, Missiles, Drones };
+enum class EShipStoreCategory : uint8 { Hulls, Skins, Components, Missiles, Drones, Clothing, PersonalArms };
 
 USTRUCT(BlueprintType)
 struct FStoredShipEquipment

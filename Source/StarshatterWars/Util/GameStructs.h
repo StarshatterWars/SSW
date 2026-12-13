@@ -1423,16 +1423,65 @@ struct FOrionPilotRecord
 };
 
 USTRUCT(BlueprintType)
+struct FOrionPilotFaceHair
+{
+    GENERATED_BODY()
+
+    // Negative values inherit the authored MetaHuman preset.
+    UPROPERTY(SaveGame) float IrisHue = -1.f;
+    UPROPERTY(SaveGame) float SkinDetail = -1.f;
+    UPROPERTY(SaveGame) float HairMelanin = -1.f;
+    UPROPERTY(SaveGame) float HairRedness = -1.f;
+    UPROPERTY(SaveGame) bool bShaved = false;
+};
+
+USTRUCT(BlueprintType)
 struct FS_PlayerGameInfo : public FTableRowBase
 {
     GENERATED_BODY()
 
     UPROPERTY(SaveGame) TMap<FName, FOrionPilotRecord> OrionPilotRecords;
+    UPROPERTY(SaveGame) bool bOrionDutyJumpsuit = false;
+    UPROPERTY(SaveGame) FString PilotFirstName;
+    UPROPERTY(SaveGame) FString PilotLastName;
+    UPROPERTY(SaveGame) FName PilotSex;
+    UPROPERTY(SaveGame) FName PilotBodyPreset;
+    UPROPERTY(SaveGame) FOrionPilotFaceHair PilotFaceHair;
+    UPROPERTY(SaveGame) float PilotBodyHeight = 1.f;
+    UPROPERTY(SaveGame) float PilotBodyBuild = 1.f;
+    UPROPERTY(SaveGame) float PilotStamina = 100.f;
+    UPROPERTY(SaveGame) float PilotHealthFraction = 1.f;
+    UPROPERTY(SaveGame) float PilotStimLoad = 0.f;
+    UPROPERTY(SaveGame) float PilotFood = 100.f;
+    UPROPERTY(SaveGame) float PilotHydration = 100.f;
+    UPROPERTY(SaveGame) float PilotColdExposure = 0.f;
+    UPROPERTY(SaveGame) FName OrionSavedWalkShip;
+    UPROPERTY(SaveGame) FVector OrionSavedWalkPosition = FVector::ZeroVector;
+    UPROPERTY(SaveGame) FRotator OrionSavedWalkFacing = FRotator::ZeroRotator;
+    UPROPERTY(SaveGame) bool bOrionCarryItemIssued = false;
+    UPROPERTY(SaveGame) TArray<int32> OrionGroposTopScores;
+    UPROPERTY(SaveGame) bool bOrionCarryItemHolstered = true;
+    UPROPERTY(SaveGame) bool bOrionCarryWeaponSelected = false;
+    UPROPERTY(SaveGame) FName OrionDutyDepartment = TEXT("Flight");
+    UPROPERTY(BlueprintReadOnly, SaveGame) TSet<FName> OwnedPersonalArms;
+    UPROPERTY(SaveGame) bool bOrionSidearmInCabinSafe = false;
+
+    bool CanOwnOrionSidearm() const
+    {
+        return OrionDutyDepartment == TEXT("Security") || OrionDutyDepartment == TEXT("Command") ||
+            OrionDutyDepartment == TEXT("Flight");
+    }
+    UPROPERTY(SaveGame) bool bCallsignFromPlatform = false;
+    UPROPERTY(SaveGame) FDateTime PilotDateOfBirth;
+    UPROPERTY(BlueprintReadWrite, SaveGame) FString PilotGraduatingInstitution;
+    UPROPERTY(BlueprintReadWrite, SaveGame) FString PilotNextOfKin;
     UPROPERTY(BlueprintReadWrite, SaveGame) TArray<FPlayerHangarShip> HangarShips;
     UPROPERTY(SaveGame) TArray<FShipRentalContract> ShipRentals;
     UPROPERTY(BlueprintReadWrite, SaveGame) FGuid AssignedHangarHull;
     UPROPERTY(BlueprintReadWrite, SaveGame) FGuid SelectedHangarHull;
     UPROPERTY(BlueprintReadWrite, SaveGame) TSet<FName> OwnedShipSkins;
+    UPROPERTY(BlueprintReadWrite, SaveGame) TSet<FName> OwnedClothing;
+    UPROPERTY(BlueprintReadWrite, SaveGame) FName EquippedArmorVariant;
     UPROPERTY(BlueprintReadWrite, SaveGame) TArray<FStoredShipEquipment> StoredShipEquipment;
     UPROPERTY(BlueprintReadWrite, SaveGame) FName HomeSystem = TEXT("Janus");
     UPROPERTY(BlueprintReadWrite, SaveGame) FName HomeRegion = TEXT("Janek");

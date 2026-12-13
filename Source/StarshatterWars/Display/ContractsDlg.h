@@ -10,6 +10,7 @@ class STARSHATTERWARS_API UContractsDlg : public UBaseScreen
     GENERATED_BODY()
 
 public:
+    FGuid InitialRepairJourney;
     TFunction<FText(const FNavigationDestination&,bool)> OpenChart;
 
 protected:

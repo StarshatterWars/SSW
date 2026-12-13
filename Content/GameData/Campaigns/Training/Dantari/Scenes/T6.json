@@ -4,6 +4,8 @@
   "storyPoints": 0,
   "rowName": "Dantari_Training_106",
   "id": 106,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T6.VO_Dantari_T6"},
+  "briefingVoiceOver": "Take command of Mahan for the destroyer qualification. Locate and engage the opposing ship, Tarkis, during the exercise. Keep track of nearby traffic and positively identify the target before opening fire.",
   "missionName": "Destroyer Qualifications",
   "maxPlayers": 0,
   "missionRegion": "Trellis",

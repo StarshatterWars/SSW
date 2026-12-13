@@ -56,7 +56,6 @@ FNoiseData UCubeNoise::GetHeight(CustomNoise NoiseClass, const DVector& position
 double UCubeNoise::GetRiver(CustomNoise NoiseClass, DVector NoisePosition)
 {
 	return (1 - abs(NoiseClass.Fractal(NoisePosition * 0.0465743f, 4) * 2 - 1));
-	return NoiseMathUtils::Max((1 - abs(NoiseClass.Fractal(NoisePosition * 0.0465743f, 4) * 2 - 1)), (1 - abs(NoiseClass.Fractal(NoisePosition * 0.086743f, 4) * 2 - 1)));
 
 }
 

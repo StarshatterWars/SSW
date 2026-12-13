@@ -21,6 +21,7 @@ public:
     virtual void Destroyed() override;
 
     void InstallDoor();
+    AActor* GetInstalledDoor() const { return SpawnedDoor.Get(); }
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Orion Corridor")
     TObjectPtr<UMaterialInterface> StripeMaterial;
@@ -37,6 +38,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings")
     bool bHasDoubleDoor = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings")
+    bool bNormallyOpen = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion Corridor|Openings")
     bool bHasWindow = false;

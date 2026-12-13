@@ -7,6 +7,8 @@
 	"storyPoints": 325,
 	"rowName": "None",
 	"id": 4009,
+	"briefingVoiceOver": "Protect Sixth Fleet Picket. Intercept Hegemony Interceptors.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C04_09_Kolchev.VO_C04_09_Kolchev", "Omari": "/Game/Audio/Mission/Omari/VO_C04_09_Kolchev.VO_C04_09_Kolchev", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_09_Kolchev.VO_C04_09_Kolchev", "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_09_Kolchev.VO_C04_09_Kolchev", "Lani": "/Game/Audio/Mission/Lani/VO_C04_09_Kolchev.VO_C04_09_Kolchev", "Asha": "/Game/Audio/Mission/Asha/VO_C04_09_Kolchev.VO_C04_09_Kolchev", "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_09_Kolchev.VO_C04_09_Kolchev", "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_09_Kolchev.VO_C04_09_Kolchev"},
 	"missionName": "Kolchev: Fleet Picket",
 	"maxPlayers": 0,
 	"missionRegion": "Kolchev",

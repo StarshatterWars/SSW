@@ -22,10 +22,10 @@ bool FShipSkinCollectionTest::RunTest(const FString&)
     if(!TestTrue(TEXT("Weapon dependencies import"),UStarshatterWeaponDesignSubsystem::ImportJsonCatalog(*Weapons,FPaths::ProjectContentDir()/TEXT("GameData/Weapons/wep.json"))))return false;
     for(const auto& Pair:Weapons->GetRowMap())WeaponDesignRegistry::RegisterDesign(Pair.Key,*reinterpret_cast<const FWeaponDesign*>(Pair.Value));
     const auto Before=ShipDesignRegistry::GetAll();
-    ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Before)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value,false);};
+    ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Before)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
     auto* Ships=NewObject<UDataTable>();
     if(!TestTrue(TEXT("Native ship JSON imports"),UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Ships,FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json"))))return false;
-    for(const auto& Pair:Ships->GetRowMap())ShipDesignRegistry::RegisterDesign(Pair.Key,*reinterpret_cast<const FShipDesign*>(Pair.Value),false);
+    for(const auto& Pair:Ships->GetRowMap())ShipDesignRegistry::RegisterDesign(Pair.Key,*reinterpret_cast<const FShipDesign*>(Pair.Value));
     TArray<FShipSkinCatalogEntry> Entries;FString Error;
     if(!TestTrue(TEXT("Skin catalog imports"),ShipSkinCatalog::Load(FPaths::ProjectContentDir()/TEXT("GameData/Ships/skins.json"),Entries,Error)))return false;
     TestTrue(TEXT("Existing cosmetic variants retained"),Entries.Num()>=24);

@@ -48,18 +48,14 @@ const TSharedPtr<FJsonObject>& GetAllianceTaskForces()
     return Assignments;
 }
 
-void CollectFleetRows(CombatGroup& Group, int32 FriendlyIFF,
-    const FString& ParentFleet, const FString& ParentTaskForce, TArray<FTaskforceRow>& Rows)
+FString DirectTaskForce(CombatGroup& Group)
 {
-    if (Group.GetIFF() != FriendlyIFF)
-        return;
-
     const FString GroupName = UTF8_TO_TCHAR(Group.GetName().data());
-    const FString Fleet = Group.GetType() == ECOMBATGROUP_TYPE::FLEET
-        ? FString(UTF8_TO_TCHAR(Group.GetDescription())) : ParentFleet;
-    FString TaskForce = GroupName.StartsWith(TEXT("Task Force ")) ? GroupName : ParentTaskForce;
+    if (GroupName.StartsWith(TEXT("Task Force ")))
+        return GroupName;
+    FString TaskForce;
     const CombatGroup* Parent = Group.GetParent();
-    if (TaskForce.IsEmpty() && FriendlyIFF == 1 && Parent && Parent->GetType() == ECOMBATGROUP_TYPE::FLEET)
+    if (TaskForce.IsEmpty() && Group.GetIFF() == 1 && Parent && Parent->GetType() == ECOMBATGROUP_TYPE::FLEET)
     {
         const auto& Table = GetAllianceTaskForces();
         const FString Key = FString::Printf(TEXT("%d/%s/%d"), Parent->GetID(),
@@ -74,6 +70,21 @@ void CollectFleetRows(CombatGroup& Group, int32 FriendlyIFF,
             (*Entry)->TryGetStringField(TEXT("TaskForce"), TaskForce);
         }
     }
+
+    return TaskForce;
+}
+
+void CollectFleetRows(CombatGroup& Group, int32 FriendlyIFF,
+    const FString& ParentFleet, const FString& ParentTaskForce, TArray<FTaskforceRow>& Rows)
+{
+    if (Group.GetIFF() != FriendlyIFF)
+        return;
+
+    const FString GroupName = UTF8_TO_TCHAR(Group.GetName().data());
+    const FString Fleet = Group.GetType() == ECOMBATGROUP_TYPE::FLEET
+        ? FString(UTF8_TO_TCHAR(Group.GetDescription())) : ParentFleet;
+    const FString AssignedTaskForce = DirectTaskForce(Group);
+    const FString TaskForce = AssignedTaskForce.IsEmpty() ? ParentTaskForce : AssignedTaskForce;
 
     const bool bFleetGroup = Group.IsStarshipGroup() || Group.IsFighterGroup()
         || Group.GetType() == ECOMBATGROUP_TYPE::LCA_SQUADRON
@@ -224,4 +235,15 @@ EActiveTimerReturnType UTaskforceDlg::RefreshRows(double, float)
         Rows->AddSlot().AutoHeight()[FleetColumns(Row.Formation, Row.Unit, Row.Region, Row.Readiness)];
     }
     return EActiveTimerReturnType::Continue;
+}
+
+FString ResolveFleetTaskForce(CombatGroup* Group)
+{
+    for (; Group; Group = Group->GetParent())
+    {
+        FString Name = DirectTaskForce(*Group);
+        if (!Name.IsEmpty())
+            return Name;
+    }
+    return {};
 }

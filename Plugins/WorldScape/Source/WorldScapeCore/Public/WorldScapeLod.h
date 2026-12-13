@@ -1,5 +1,7 @@
 // Copyright 2021 IOLACORP STUDIO. All Rights Reserved
 
+#pragma once
+
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Components/SceneComponent.h"

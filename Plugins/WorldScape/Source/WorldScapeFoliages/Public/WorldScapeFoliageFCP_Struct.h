@@ -22,7 +22,7 @@ struct FWS_FCP_PoolingData
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Collision")
 	int32 BasePoolSize = 100;
 	UPROPERTY(EditAnywhere,BlueprintReadWrite, Category = "Collision")
-	float MinimalScale = 0.1;
+	float MinimalScale = 0.1f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Collision, meta=(ShowOnlyInnerProperties, SkipUCSModifiedProperties))
 	FBodyInstance BodyInstance;
 };

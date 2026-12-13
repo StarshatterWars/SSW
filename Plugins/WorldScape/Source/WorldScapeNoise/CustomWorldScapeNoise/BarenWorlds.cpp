@@ -115,9 +115,9 @@ FNoiseData UBarenWorldsNoise::GetHeight(CustomNoise NoiseClass, const DVector& p
 	const double PlanetaryTest = NoiseMathUtils::Lerp(0.7, ActualData.HeightNormalize * NoiseParameters->PlanetaryHeight, NoiseMathUtils::Clamp01(Icecapemask));
 
 	//ExtreamHills Gen
-	const double ExteameHillsNoisemesking2 = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome5::GetNoise(NoiseClass, ExteameHillswarpPosition * 310 / NoiseParameters->SurfaceDeformationScale, 3, 1.5, 0.8) * 1, 2) * 2 - .1);
+	const double ExteameHillsNoisemesking2 = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome5::GetNoise(NoiseClass, ExteameHillswarpPosition * 310 / NoiseParameters->SurfaceDeformationScale, 3, 1.5, 0.8f) * 1, 2) * 2 - .1);
 
-	const double ExteameHillsNoisemesking = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome5::GetNoise(NoiseClass, ExteameHillswarpPosition * 320 / NoiseParameters->SurfaceDeformationScale, NoiseParameters->ExteameHillsOctave, 2.2, 0.3) * NoiseParameters->ExteameHillsHeight, NoiseParameters->ExteameHillsHeightPower) * 0.8 + 0.2);
+	const double ExteameHillsNoisemesking = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome5::GetNoise(NoiseClass, ExteameHillswarpPosition * 320 / NoiseParameters->SurfaceDeformationScale, NoiseParameters->ExteameHillsOctave, 2.2f, 0.3f) * NoiseParameters->ExteameHillsHeight, NoiseParameters->ExteameHillsHeightPower) * 0.8 + 0.2);
 
 	const double ExtreamHillsVartiation = NoiseMathUtils::Clamp01(pow(NoiseClass.Fractal(ExteameHillswarpPosition * 1, 1, 1.5, 0.8) * 1, 3) * 2 + .2);
 	//Generating Mountain Mask and noise

@@ -59,10 +59,15 @@ FNativeEconomyResult FNativeEconomyWorker::Calculate(FNativeEconomyInput&& Input
         auto& Command=*Input.Purchase;Out.Purchase=MakeUnique<FNativeStorePurchaseResult>();auto& Reply=*Out.Purchase;Reply.Receipt=Command.Receipt;
         Reply.SourceStored=Command.Stored;Reply.SourceSkins=Command.Skins;
         FS_PlayerGameInfo Candidate;Candidate.Economy=MoveTemp(Out.State);Candidate.StoredShipEquipment=MoveTemp(Command.Stored);Candidate.OwnedShipSkins=MoveTemp(Command.Skins);
+        Reply.SourcePersonalArms=Command.PersonalArms;
+        Reply.SourceDutyDepartment=Command.DutyDepartment;
+        Candidate.OwnedPersonalArms=MoveTemp(Command.PersonalArms);
+        Candidate.OrionDutyDepartment=Command.DutyDepartment;
         if(Command.Quantity>0 && Command.Offer.Price>0 && Command.Offer.Price<=MAX_int64/Command.Quantity && Command.ExpectedTotal==Command.Offer.Price*Command.Quantity)
             Reply.bSucceeded=ShipStoreAI::Purchase(Candidate,Command.Offer,Command.Quantity,Command.Dock,true,Command.Receipt,[]{return true;},Reply.Reason);
         else Reply.Reason=INVTEXT("The purchase quote is invalid or changed. No credits were charged.");
-        Out.State=MoveTemp(Candidate.Economy);Reply.Stored=MoveTemp(Candidate.StoredShipEquipment);Reply.Skins=MoveTemp(Candidate.OwnedShipSkins);return Out;
+        Out.State=MoveTemp(Candidate.Economy);Reply.Stored=MoveTemp(Candidate.StoredShipEquipment);Reply.Skins=MoveTemp(Candidate.OwnedShipSkins);
+        Reply.PersonalArms=MoveTemp(Candidate.OwnedPersonalArms);return Out;
     }
     auto& State=Out.State;const double Now=State.EconomyClockSeconds;
     if(!FMath::IsFinite(Now) || Now<0)return Out;
@@ -100,10 +105,15 @@ bool FNativeEconomyWorker::CommitPurchase(FNativeEconomyResult&& Result,FS_Playe
         if(!FStoredShipEquipment::StaticStruct()->CompareScriptStruct(&Live.StoredShipEquipment[I],&Result.Purchase->SourceStored[I],0)){SameStores=false;break;}
     bool SameSkins=Live.OwnedShipSkins.Num()==Result.Purchase->SourceSkins.Num();
     if(SameSkins)for(const auto Id:Live.OwnedShipSkins)if(!Result.Purchase->SourceSkins.Contains(Id)){SameSkins=false;break;}
-    if(!SameStores || !SameSkins){Reason=INVTEXT("Local equipment or licenses changed during processing. Nothing was charged; please retry.");return false;}
+    bool SamePersonalArms=Live.OwnedPersonalArms.Num()==Result.Purchase->SourcePersonalArms.Num();
+    if(SamePersonalArms)for(const auto Id:Live.OwnedPersonalArms)
+        if(!Result.Purchase->SourcePersonalArms.Contains(Id)){SamePersonalArms=false;break;}
+    const bool SidearmAccessChanged=Live.OrionDutyDepartment!=Result.Purchase->SourceDutyDepartment;
+    if(!SameStores || !SameSkins || !SamePersonalArms || SidearmAccessChanged){Reason=INVTEXT("Local equipment or licenses changed during processing. Nothing was charged; please retry.");return false;}
     const auto Before=Live;FScopedSimDataChangeBatch Batch(Live.Economy);auto Reply=MoveTemp(Result.Purchase);
     if(!Commit(MoveTemp(Result),Live.Economy,Revision,Profile))return false;
     Live.StoredShipEquipment=MoveTemp(Reply->Stored);Live.OwnedShipSkins=MoveTemp(Reply->Skins);
+    Live.OwnedPersonalArms=MoveTemp(Reply->PersonalArms);
     if(!Save()){Live=Before;Reason=INVTEXT("Could not save the purchase. Credits and inventory restored.");return false;}
     Reason=Reply->Reason;return true;
 }

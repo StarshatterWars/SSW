@@ -5,6 +5,8 @@
 #include "HAL/FileManager.h"
 #include "Misc/ScopeExit.h"
 #include "MissionEditorDlg.h"
+#include "StarshatterGameDataSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "ShipDesignRegistry.h"
 #include "Mission.h"
 #include "MissionElement.h"
@@ -52,17 +54,21 @@ bool FMissionEditorActionsTest::RunTest(const FString& Parameters)
     ON_SCOPE_EXIT { ShipDesignRegistry::Clear();for(const auto& Pair:OriginalDesigns) ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value); };
     FShipDesign TestDesign;TestDesign.ShipName=TEXT("F11_AuditShip");TestDesign.ShipClass=TEXT("Fighter");TestDesign.Mass=20;TestDesign.Integrity=100;
     ShipDesignRegistry::RegisterDesign(FName(TEXT("F11_AuditShip")),TestDesign);
-    const FString Folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Automation/F11/"));
+    const FString Folder = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() /
+        TEXT("F11_MissionEditorRoundtripWithALongDirectoryNameForTheSavePathRegression/"));
     IFileManager::Get().MakeDirectory(*Folder,true);
-    const FString File=Folder+TEXT("roundtrip.def");
+    const FString File=Folder+TEXT("roundtrip.json");
     ON_SCOPE_EXIT { IFileManager::Get().Delete(*File); };
-    Mission Saved(911,"roundtrip.def",TCHAR_TO_ANSI(*Folder));Saved.SetName("Edited mission");
+    Mission Saved(911,"roundtrip.json",TCHAR_TO_ANSI(*Folder));Saved.SetName("Edited mission");
     auto* Pilot=new MissionElement;Pilot->SetShipDesign(ShipDesignRegistry::Find(FName(TEXT("F11_AuditShip"))));Pilot->SetName("Editor pilot");Pilot->SetPlayer(1);Pilot->SetRegion("");Saved.GetElements().append(Pilot);
     auto* Trigger=new MissionEvent;Trigger->id=19;Saved.GetEvents().append(Trigger);
     TestTrue(TEXT("Edited mission saves successfully"),Saved.Save());
     FString Written;TestTrue(TEXT("Mission output exists"),FFileHelper::LoadFileToString(Written,*File));
-    Mission Reloaded;const bool Parsed=Reloaded.ParseMission(TCHAR_TO_ANSI(*Written));
-    AddInfo(FString::Printf(TEXT("Roundtrip parser: %hs | saved: %s"),Reloaded.ErrorMessage().data(),*Written));
+    auto* Reader=NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
+    FS_CampaignMission Definition;
+    Mission Reloaded;
+    const bool Parsed=Reader->ReadLooseMission(File, Definition) && Reloaded.LoadFromCampaignMissionData(Definition);
+    TestEqual(TEXT("Saved mission identity survives reload"), Definition.Id, 911);
     TestTrue(TEXT("Reloaded mission definition is valid"),Parsed);
     TestEqual(TEXT("Saved edit survives reload"),FString(ANSI_TO_TCHAR(Reloaded.GetName())),FString("Edited mission"));
     TestTrue(TEXT("Package and persistent event ID survive reload"),Reloaded.GetElements().size()==1&&Reloaded.GetEvents().size()==1&&Reloaded.GetEvents()[0]->EventID()==19);

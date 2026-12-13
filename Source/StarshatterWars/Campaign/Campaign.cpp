@@ -44,7 +44,6 @@
 
 #include "Game.h"
 #include "Bitmap.h"
-#include "DataLoader.h"
 #include "FormatUtil.h"
 #include "GameScreen.h"
 #include "GameStructs.h"
@@ -212,16 +211,11 @@ void
 Campaign::Initialize()
 {
     Campaign* c = 0;
-    DataLoader* loader = DataLoader::GetLoader();
+    const FString Root = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns");
 
     for (int i = 1; i < 100; i++) {
-        char TempPath[256];
-        FCStringAnsi::Snprintf(TempPath, sizeof(TempPath), "Campaigns/%02d/", i);
-
-        loader->UseFileSystem(true);
-        loader->SetDataPath(TempPath);
-
-        if (loader->FindFile("campaign.json")) {
+        const FString Header = Root / FString::Printf(TEXT("%02d/campaign.json"), i);
+        if (IFileManager::Get().FileExists(*Header)) {
             char txt[256];
             FCStringAnsi::Snprintf(txt, sizeof(txt), "Dynamic Campaign %02d", i);
 
@@ -727,7 +721,7 @@ Mission* Campaign::GetMission(int32 Id)
                 Info->mission = Loaded;
             }
 
-            UE_LOG(LogCampaign, Log,
+            UE_LOG(LogCampaign, Verbose,
                 TEXT("[Campaign Static Mission] Id=%d Name='%s' Elements=%d Player=%s OK=%d"),
                 Id, ANSI_TO_TCHAR(Info->mission->GetName()),
                 Info->mission->GetElements().size(),
@@ -813,7 +807,7 @@ Campaign::CreateNewMission()
     }
 
     char NewScript[64];
-    FCStringAnsi::Snprintf(NewScript, sizeof(NewScript), "custom%03d.def", maxid + 1);
+    FCStringAnsi::Snprintf(NewScript, sizeof(NewScript), "custom%03d.json", maxid + 1);
 
     info = new MissionInfo;
     if (info) {

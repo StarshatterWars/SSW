@@ -73,35 +73,3 @@ FSkinMtlCell NativeSkinDefinition::ParseMaterial(TermStruct* Val, const char* Fn
 }
 
 
-bool NativeSkinDefinition::LoadAuthoredSkins(const FString& SourceFile,TArray<FShipSkin>& Skins)
-{
-    Skins.Reset();if(SourceFile.IsEmpty()) return false;
-    FString Contents;
-    TArray<FString> Candidates={SourceFile,FPaths::ProjectContentDir()/TEXT("GameData/Ships")/FPaths::GetCleanFilename(SourceFile)};
-    bool Loaded=false;
-    for(const auto& Path:Candidates) if(FFileHelper::LoadFileToString(Contents,*Path)) {Loaded=true;break;}
-    if(!Loaded) return false;
-    const auto Source=StringCast<ANSICHAR>(*SourceFile);
-    const auto InputBytes=StringCast<ANSICHAR>(*Contents);
-    Parser Input(new BlockReader(InputBytes.Get()));
-    while(Term* Value=Input.ParseTerm())
-    {
-        TermDef* Def=Value->isDef();
-        if(Def && Def->name()->value()=="skin" && Def->term() && Def->term()->isStruct())
-        {
-            FShipSkin Skin;Skin.SourceFile=SourceFile;
-            const auto* Fields=Def->term()->isStruct()->elements();
-            for(int32 I=0;I<Fields->size();++I)
-            {
-                TermDef* Field=Fields->at(I)->isDef();if(!Field) continue;
-                const Text& Key=Field->name()->value();
-                if(Key=="name") {class Text Name;if(GetDefText(Name,Field,Source.Get())) Skin.Name=ANSI_TO_TCHAR(Name.data());}
-                else if((Key=="mtl" || Key=="material") && Field->term() && Field->term()->isStruct())
-                    Skin.Cells.Add(ParseMaterial(Field->term()->isStruct(),Source.Get()));
-            }
-            if(!Skin.Name.IsEmpty() && !Skin.Cells.IsEmpty()) Skins.Add(MoveTemp(Skin));
-        }
-        delete Value;
-    }
-    return !Skins.IsEmpty();
-}

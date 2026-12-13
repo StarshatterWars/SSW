@@ -440,42 +440,6 @@ bool UStarshatterAssetRegistrySubsystem::InitRegistry()
         }
     }
 
-    // UI.MenuScreenClass
-    if (!Cache.Contains(TEXT("UI.CampaignScreenClass")))
-    {
-        if (!Settings->CampaignScreenClass.IsNull())
-        {
-            const FSoftObjectPath Path = Settings->CampaignScreenClass.ToSoftObjectPath();
-            Cache.Add(TEXT("UI.CampaignScreenClass"), TSoftObjectPtr<UObject>(Path));
-
-            UE_LOG(LogStarshatterAssetRegistry, Log, TEXT("[ASSETS] Bind UI.CampaignScreenClass -> %s"),
-                *Path.ToString());
-        }
-        else
-        {
-            UE_LOG(LogStarshatterAssetRegistry, Warning,
-                TEXT("[ASSETS] CampaignScreenClass is not set in Project Settings"));
-        }
-    }
-
-    // UI.MenuScreenClass
-    if (!Cache.Contains(TEXT("UI.CampaignSceneClass")))
-    {
-        if (!Settings->CampaignSceneClass.IsNull())
-        {
-            const FSoftObjectPath Path = Settings->CampaignSceneClass.ToSoftObjectPath();
-            Cache.Add(TEXT("UI.CampaignSceneClass"), TSoftObjectPtr<UObject>(Path));
-
-            UE_LOG(LogStarshatterAssetRegistry, Log, TEXT("[ASSETS] Bind UI.CampaignScreenClass -> %s"),
-                *Path.ToString());
-        }
-        else
-        {
-            UE_LOG(LogStarshatterAssetRegistry, Warning,
-                TEXT("[ASSETS] CampaignScreenClass is not set in Project Settings"));
-        }
-    }
-
     // UI.CampaignSelectScreenClass
     if (!Cache.Contains(TEXT("UI.CampaignSelectScreenClass")))
     {
@@ -1075,12 +1039,60 @@ bool UStarshatterAssetRegistrySubsystem::InitRegistry()
         Cache.Add(TEXT("UI.OpsRegionOOBPopupClass"), TSoftObjectPtr<UObject>(Path));
     }
 
+    if (!Cache.Contains(TEXT("UI.PilotAppearanceDlgClass")))
+    {
+        const FSoftObjectPath Path = Settings->PilotAppearanceDlgClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.PilotAppearanceDlg"))
+            : Settings->PilotAppearanceDlgClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.PilotAppearanceDlgClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
+    if (!Cache.Contains(TEXT("UI.PlayerWardrobePopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->PlayerWardrobePopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.PlayerWardrobeDlg"))
+            : Settings->PlayerWardrobePopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.PlayerWardrobePopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
     if (!Cache.Contains(TEXT("UI.OpsLoadoutPopupClass")))
     {
         const FSoftObjectPath Path = Settings->OpsLoadoutPopupClass.IsNull()
             ? FSoftObjectPath(TEXT("/Script/StarshatterWars.OpsLoadoutDlg"))
             : Settings->OpsLoadoutPopupClass.ToSoftObjectPath();
         Cache.Add(TEXT("UI.OpsLoadoutPopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
+    if (!Cache.Contains(TEXT("UI.TaskforcePopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->TaskforcePopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.TaskforceDlg"))
+            : Settings->TaskforcePopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.TaskforcePopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
+    if (!Cache.Contains(TEXT("UI.FleetOperationsPopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->FleetOperationsPopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.FleetOperationsDlg"))
+            : Settings->FleetOperationsPopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.FleetOperationsPopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
+    if (!Cache.Contains(TEXT("UI.CarrierOperationsPopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->CarrierOperationsPopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.CarrierOperationsDlg"))
+            : Settings->CarrierOperationsPopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.CarrierOperationsPopupClass"), TSoftObjectPtr<UObject>(Path));
+    }
+
+    if (!Cache.Contains(TEXT("UI.CarrierRecoveryPopupClass")))
+    {
+        const FSoftObjectPath Path = Settings->CarrierRecoveryPopupClass.IsNull()
+            ? FSoftObjectPath(TEXT("/Script/StarshatterWars.CarrierRecoveryDlg"))
+            : Settings->CarrierRecoveryPopupClass.ToSoftObjectPath();
+        Cache.Add(TEXT("UI.CarrierRecoveryPopupClass"), TSoftObjectPtr<UObject>(Path));
     }
 
     if (!Cache.Contains(TEXT("UI.OpsMissionPopupClass")))

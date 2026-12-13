@@ -41,6 +41,14 @@
 
 namespace
 {
+    FString FactionIntroductionMovie(const UIntelListObject* Item)
+    {
+        const auto* Briefing = Item ? FactionBriefingCatalog::Find(Item->FactionBriefingId) : nullptr;
+        return Briefing && !Briefing->IntroScene.IsEmpty()
+            ? URecordedCutsceneDlg::MoviePath(Briefing->CampaignId, Briefing->IntroScene)
+            : FString();
+    }
+
     class SIntelActionIcon final : public SShipSystemIcon
     {
     public:
@@ -721,7 +729,9 @@ void UCmdIntelDlg::SetSelectedIntelData(UIntelListObject* Item)
 {
     if (ReplayButton)
     {
-        bool bSeen=false;
+        const FString IntroMovie = FactionIntroductionMovie(Item);
+        const bool bHasIntro = !IntroMovie.IsEmpty() && IFileManager::Get().FileExists(*IntroMovie);
+        bool bSeen = bHasIntro;
         CombatEvent* Entry=Item?Item->EventPtr:nullptr;
         if (Entry && Entry->SceneFile() && *Entry->SceneFile())
         {
@@ -735,7 +745,8 @@ void UCmdIntelDlg::SetSelectedIntelData(UIntelListObject* Item)
                 bSeen |= IFileManager::Get().FileExists(*URecordedCutsceneDlg::MoviePath(
                     CampaignPtr->GetCampaignId(), UTF8_TO_TCHAR(Entry->SceneFile())));
         }
-        ReplayButton->SetVisibility(Entry && Entry->SceneFile() && *Entry->SceneFile()?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
+        ReplayButton->SetVisibility(bHasIntro || (Entry && Entry->SceneFile() && *Entry->SceneFile())
+            ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
         ReplayButton->SetIsEnabled(bSeen);
         MissionUIStyle::SetToolTip(ReplayButton, bSeen?INVTEXT("Replay this cutscene in a window"):INVTEXT("Available after the first viewing"));
     }
@@ -1080,11 +1091,16 @@ void UCmdIntelDlg::OnReplayClicked()
 {
     int32 Index = INDEX_NONE;
     const CombatEvent* Entry = GetSelectedEvent(Index);
-    if (!Entry || !Entry->SceneFile() || !*Entry->SceneFile() || !ReplayPage || !ReplayButton || !ReplayButton->GetIsEnabled()) return;
+    if (!ReplayPage || !ReplayButton || !ReplayButton->GetIsEnabled())
+        return;
 
+    const auto* Selected = IntelList ? Cast<UIntelListObject>(IntelList->GetSelectedItem()) : nullptr;
+    const FString IntroMovie = FactionIntroductionMovie(Selected);
     const int32 Number = CampaignPtr ? CampaignPtr->GetCampaignId() : 1;
-    const FString SceneName = UTF8_TO_TCHAR(Entry->SceneFile());
-    const FString Movie = URecordedCutsceneDlg::MoviePath(Number, SceneName);
+    const FString SceneName = Entry && Entry->SceneFile() ? UTF8_TO_TCHAR(Entry->SceneFile()) : TEXT("");
+    if (IntroMovie.IsEmpty() && SceneName.IsEmpty())
+        return;
+    const FString Movie = IntroMovie.IsEmpty() ? URecordedCutsceneDlg::MoviePath(Number, SceneName) : IntroMovie;
     CloseReplay();
     if (IFileManager::Get().FileExists(*Movie))
         if (auto* Recorded = CreateWidget<URecordedCutsceneDlg>(GetOwningPlayer()))
@@ -1098,6 +1114,9 @@ void UCmdIntelDlg::OnReplayClicked()
             }
             CloseReplay();
         }
+
+    if (!IntroMovie.IsEmpty())
+        return;
 
     auto* Data = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStarshatterGameDataSubsystem>() : nullptr;
     const FS_Campaign* Story = Data ? Data->GetCampaignByIndex1Based(Number) : nullptr;

@@ -18,7 +18,6 @@
 #include "StarSystem.h"
 
 #include "Game.h"
-#include "DataLoader.h"
 #include "SimLight.h"
 #include "Random.h"
 #include "SimModel.h"
@@ -294,43 +293,18 @@ PlanetRep::PlanetRep(const char* surface_name,
 	strncpy_s(name, sizeof(name), surface_name, _TRUNCATE);
 	name[31] = 0;
 
-	Bitmap* bmp_surf = 0;
-	Bitmap* bmp_spec = 0;
-	Bitmap* bmp_glow = 0;
-	Bitmap* bmp_ring = 0;
-	Bitmap* bmp_limb = 0;
-
-	DataLoader* loader = DataLoader::GetLoader();
-	loader->LoadTexture(surface_name, bmp_surf, Bitmap::BMP_SOLID, true);
-
-	if (glow_name && *glow_name) {
-		UE_LOG(LogTemp, Log, TEXT("PlanetRep: loading glow texture '%s'"), ANSI_TO_TCHAR(glow_name));
-		loader->LoadTexture(glow_name, bmp_glow, Bitmap::BMP_SOLID, true);
-	}
-
-	if (gloss_name && *gloss_name) {
-		UE_LOG(LogTemp, Log, TEXT("PlanetRep: loading gloss texture '%s'"), ANSI_TO_TCHAR(gloss_name));
-		loader->LoadTexture(gloss_name, bmp_spec, Bitmap::BMP_SOLID, true);
-	}
-
 	mtl_surf = new Material;
 
 	mtl_surf->Ka = FColor(192, 192, 192, 255);   // LightGray
 	mtl_surf->Kd = FColor::White;
-	mtl_surf->Ke = bmp_glow ? FColor::White : FColor::Black;
-	mtl_surf->Ks = bmp_spec ? FColor(192, 192, 192, 255) : FColor::Black;
+	mtl_surf->Ke = FColor::Black;
+	mtl_surf->Ks = FColor::Black;
 	mtl_surf->power = 25.0f;
-	mtl_surf->tex_diffuse = bmp_surf;
-	mtl_surf->tex_specular = bmp_spec;
-	mtl_surf->tex_emissive = bmp_glow;
+
+
+
 	mtl_surf->blend = Material::MTL_SOLID;
 
-	if (bmp_spec && Video::GetInstance()->IsSpecMapEnabled()) {
-		if (glow_name && strstr(glow_name, "light"))
-			strcpy_s(mtl_surf->shader, "SimplePix/PlanetSurfNightLight");
-		else if (glow_name)
-			strcpy_s(mtl_surf->shader, "SimplePix/PlanetSurf");
-	}
 
 	if (atmosphere != FColor::Black) {
 		mtl_limb = new Material;
@@ -339,10 +313,8 @@ PlanetRep::PlanetRep(const char* surface_name,
 
 		strcpy_s(mtl_limb->shader, "PlanetLimb");
 
-		UE_LOG(LogTemp, Log, TEXT("PlanetRep: loading atmospheric limb texture 'PlanetLimb.pcx'"));
-		loader->LoadTexture("PlanetLimb.pcx", bmp_limb, Bitmap::BMP_TRANSLUCENT, true);
 
-		mtl_limb->tex_diffuse = bmp_limb;
+
 		mtl_limb->blend = Material::MTL_TRANSLUCENT;
 	}
 
@@ -351,7 +323,6 @@ PlanetRep::PlanetRep(const char* surface_name,
 		radius = (float)maxrad;
 		ring_rad = (maxrad + minrad) / 2;
 
-		loader->LoadTexture(rngname, bmp_ring, Bitmap::BMP_SOLID, true);
 
 		mtl_ring = new Material;
 
@@ -360,7 +331,7 @@ PlanetRep::PlanetRep(const char* surface_name,
 		mtl_ring->Ks = FColor(128, 128, 128, 255);   // Gray
 		mtl_ring->Ke = FColor::Black;
 		mtl_ring->power = 30.0f;
-		mtl_ring->tex_diffuse = bmp_ring;
+
 		mtl_ring->blend = Material::MTL_TRANSLUCENT;
 	}
 

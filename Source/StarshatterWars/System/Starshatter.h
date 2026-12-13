@@ -38,7 +38,6 @@
 class Campaign;
 class Ship;
 class Mission;
-class DataLoader;
 class MusicManager;
 class SystemFont;
 
@@ -99,7 +98,7 @@ protected:
     static Starshatter* instance;
 
     // --- Legacy subsystems (to be migrated later) ---
-    DataLoader* loader = nullptr;
+
     MusicManager* music_dir = nullptr;
 
     // --- Fonts (can move later) ---

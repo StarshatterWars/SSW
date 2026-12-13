@@ -18,6 +18,24 @@ bool FPlayerProfileSaveTest::RunTest(const FString& Parameters)
     ON_SCOPE_EXIT {for(const FString& File:Files) UGameplayStatics::DeleteGameInSlot(File,0);};
     auto& Alpha=Players->GetMutablePlayerInfo();Alpha.Name=TEXT("Alpha");Alpha.Callsign=TEXT("One");Alpha.Rank=3;Alpha.MedalsMask=5;Alpha.ChatMacros={TEXT("Alpha macro")};
     Alpha.PendingFleetDeploymentCampaign=2;
+    Alpha.PilotBodyPreset=TEXT("Asha");
+    Alpha.PilotBodyHeight=1.03f;
+    Alpha.PilotBodyBuild=.97f;
+    Alpha.PilotFaceHair.IrisHue=.37f;
+    Alpha.PilotFaceHair.SkinDetail=.61f;
+    Alpha.PilotFaceHair.HairMelanin=.72f;
+    Alpha.PilotFaceHair.HairRedness=.49f;
+    Alpha.PilotFaceHair.bShaved=true;
+    Alpha.PilotStamina=83.f;
+    Alpha.PilotHealthFraction=.64f;
+    Alpha.PilotFood=76.f;
+    Alpha.PilotHydration=61.f;
+    Alpha.PilotColdExposure=12.f;
+    Alpha.OrionSavedWalkShip = TEXT("Orion");
+    Alpha.OrionSavedWalkPosition = FVector(360, -240, 1980);
+    Alpha.OrionSavedWalkFacing = FRotator(-12, 90, 0);
+    Alpha.bOrionCarryItemIssued = true;
+    Alpha.bOrionCarryItemHolstered = false;
     TestTrue(TEXT("Existing single-player save written to isolated fixture"),Players->SavePlayer(true));
     const auto AlphaData=Players->GetPlayerInfo();
     auto Saves=Players->GetSavedPlayers();
@@ -41,6 +59,18 @@ bool FPlayerProfileSaveTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Rejected operations leave current pilot unchanged"),FS_PlayerGameInfo::StaticStruct()->CompareScriptStruct(&BetaData,&Players->GetPlayerInfo(),0));
 
     TestTrue(TEXT("Load Alpha"),Players->LoadSavedPlayer(AlphaSlot));
+    const auto& FaceHair = Players->GetPlayerInfo().PilotFaceHair;
+    TestTrue(TEXT("Saved pilot face and hair changes reload"),
+        FMath::IsNearlyEqual(FaceHair.IrisHue,.37f)
+        && FMath::IsNearlyEqual(FaceHair.SkinDetail,.61f)
+        && FMath::IsNearlyEqual(FaceHair.HairMelanin,.72f)
+        && FMath::IsNearlyEqual(FaceHair.HairRedness,.49f)
+        && FaceHair.bShaved);
+    TestEqual(TEXT("Orion checkpoint uses ship-local position"),
+        Players->GetPlayerInfo().OrionSavedWalkPosition, FVector(360, -240, 1980));
+    TestTrue(TEXT("Held equipment survives profile reload"),
+        Players->GetPlayerInfo().bOrionCarryItemIssued && !Players->GetPlayerInfo().bOrionCarryItemHolstered);
+    TestEqual(TEXT("Pilot injury survives profile reload"),Players->GetPlayerInfo().PilotHealthFraction,.64f);
     TestEqual(TEXT("Unfinished fleet deployment survives pilot reload"),Players->GetPlayerInfo().PendingFleetDeploymentCampaign,2);
     TestTrue(TEXT("Complete profile, progress, awards and macros restored"),FS_PlayerGameInfo::StaticStruct()->CompareScriptStruct(&AlphaData,&Players->GetPlayerInfo(),0));
     Players->GetMutablePlayerInfo().Callsign=TEXT("Updated Alpha");

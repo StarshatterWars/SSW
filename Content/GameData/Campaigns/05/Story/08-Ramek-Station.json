@@ -7,6 +7,8 @@
 	"storyPoints": 325,
 	"rowName": "None",
 	"id": 5008,
+	"briefingVoiceOver": "Protect Alliance Cruiser. Intercept Ramek Defense Wing.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station", "Omari": "/Game/Audio/Mission/Omari/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station", "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station", "Lani": "/Game/Audio/Mission/Lani/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station", "Asha": "/Game/Audio/Mission/Asha/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station", "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station", "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station"},
 	"missionName": "Ramek: Fighter Suppression",
 	"maxPlayers": 0,
 	"missionRegion": "Ramek",

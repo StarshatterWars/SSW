@@ -1,8 +1,13 @@
 #include "PersonnelSlidingDoor.h"
+#include "../StarshatterWarsCharacter.h"
+#include "TimerManager.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/Character.h"
+#include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 
 APersonnelSlidingDoor::APersonnelSlidingDoor()
@@ -24,6 +29,7 @@ APersonnelSlidingDoor::APersonnelSlidingDoor()
     LeafCollision->SetMobility(EComponentMobility::Movable);
     LeafCollision->InitBoxExtent(FVector(87.0, 10.0, 105.0));
     LeafCollision->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    LeafCollision->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
     LeafCollision->SetGenerateOverlapEvents(false);
 
     LeafMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeafMesh"));
@@ -50,6 +56,7 @@ void APersonnelSlidingDoor::ConfigureDoubleDoor()
     LeftLeafCollision->InitBoxExtent(Extent);
     LeftLeafCollision->SetRelativeLocation(FVector(-Extent.X, 0, 0));
     LeftLeafCollision->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    LeftLeafCollision->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
     LeftLeafCollision->SetGenerateOverlapEvents(false);
     LeftLeafCollision->RegisterComponent();
 
@@ -80,12 +87,63 @@ void APersonnelSlidingDoor::FitLeaf(UStaticMesh* Mesh)
     }
 }
 
+void APersonnelSlidingDoor::ConfigureHatchMotion(
+    UStaticMesh* Right, UStaticMesh* Left, double LeafCenter, double InTravelDistance)
+{
+    if (!Right)
+        return;
+
+    bHatchThreshold = true;
+    TravelDistance = InTravelDistance;
+    if (Left && !LeftLeafCollision)
+        ConfigureDoubleDoor();
+
+    const auto Mount = [](UStaticMesh* Mesh, UStaticMeshComponent* Visual, UBoxComponent* Collision, double X)
+    {
+        if (!Collision || !Visual)
+            return;
+        Visual->SetStaticMesh(Mesh);
+        Collision->SetCollisionEnabled(Mesh ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+        if (!Mesh)
+            return;
+
+        const FBoxSphereBounds Bounds = Mesh->GetBounds();
+        const FVector Offset(X, 0, 0);
+        Collision->SetBoxExtent(Bounds.BoxExtent);
+        Collision->SetRelativeLocation(Offset + Bounds.Origin);
+        Visual->SetRelativeScale3D(FVector::OneVector);
+        Visual->SetRelativeLocation(-Bounds.Origin);
+    };
+    Mount(Right, LeafMesh, LeafCollision, LeafCenter);
+    Mount(Left, LeftLeafMesh, LeftLeafCollision, -LeafCenter);
+    Approach->SetBoxExtent(FVector(LeafCenter + Right->GetBounds().BoxExtent.X + 55, 320, 150));
+}
+
+void APersonnelSlidingDoor::SetHatchLeafVectorParameter(FName Parameter, const FVector& Color)
+{
+    LeafMesh->SetVectorParameterValueOnMaterials(Parameter, Color);
+    if (LeftLeafMesh && LeftLeafMesh->GetStaticMesh())
+        LeftLeafMesh->SetVectorParameterValueOnMaterials(Parameter, Color);
+}
+
 void APersonnelSlidingDoor::BeginPlay()
 {
     Super::BeginPlay();
     if (DeckStripeMaterial && DeckStripes.IsEmpty())
         SetDeckStripeMaterial(DeckStripeMaterial);
+    // Older door blueprints can override the native collision template.
+    LeafCollision->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
+    if (LeftLeafCollision)
+        LeftLeafCollision->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
     ClosedPosition = LeafCollision->GetRelativeLocation();
+    TargetPosition = ClosedPosition;
+    if (bStartOpen)
+    {
+        TargetPosition.X += TravelDistance;
+        LeafCollision->SetRelativeLocation(TargetPosition);
+        if (LeftLeafCollision)
+            LeftLeafCollision->SetRelativeLocation(FVector(-TargetPosition.X, TargetPosition.Y, TargetPosition.Z));
+    }
     Approach->OnComponentBeginOverlap.AddDynamic(this, &APersonnelSlidingDoor::OnApproachBegin);
     Approach->OnComponentEndOverlap.AddDynamic(this, &APersonnelSlidingDoor::OnApproachEnd);
     UpdateTarget();
@@ -150,22 +208,109 @@ void APersonnelSlidingDoor::OnApproachBegin(UPrimitiveComponent*, AActor* OtherA
     UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
     if (OtherActor && OtherActor->IsA<APawn>())
-        UpdateTarget();
+    {
+        if (UpdateTarget() && BerthKeypad.IsValid())
+            SetActorTickEnabled(true);
+    }
 }
 
 void APersonnelSlidingDoor::OnApproachEnd(UPrimitiveComponent*, AActor* OtherActor,
     UPrimitiveComponent*, int32)
 {
     if (OtherActor && OtherActor->IsA<APawn>())
-        UpdateTarget();
+    {
+        if (UpdateTarget() && BerthKeypad.IsValid())
+            SetActorTickEnabled(true);
+    }
 }
 
-void APersonnelSlidingDoor::UpdateTarget()
+void APersonnelSlidingDoor::ConfigureBerthAccess(const AActor& Keypad)
 {
-    TArray<AActor*> Pawns;
-    Approach->GetOverlappingActors(Pawns, APawn::StaticClass());
-    const bool bOpen = !Pawns.IsEmpty();
-    const FVector NewTarget = ClosedPosition + FVector(bOpen ? 205.0 : 0.0, 0.0, 0.0);
+    BerthKeypad = &Keypad;
+    bOpenOnApproach = false;
+    bStartOpen = false;
+    UpdateTarget();
+}
+
+void APersonnelSlidingDoor::AllowBerthEntry()
+{
+    if (!BerthKeypad.IsValid())
+        return;
+    bBerthEntryAuthorized = true;
+    UpdateTarget();
+    GetWorldTimerManager().SetTimer(BerthEntryTimer, this, &APersonnelSlidingDoor::ExpireBerthEntry, 5.f);
+}
+
+void APersonnelSlidingDoor::ExpireBerthEntry()
+{
+    bBerthEntryAuthorized = false;
+    UpdateTarget();
+}
+
+bool APersonnelSlidingDoor::UpdateTarget()
+{
+    if (const AActor* Keypad = BerthKeypad.Get())
+    {
+        const FVector TowardCorridor = Keypad->GetActorRightVector();
+        const FVector Threshold = GetActorLocation();
+        TArray<FOverlapResult> Occupants;
+        const FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionBerthApproach), false, this);
+        GetWorld()->OverlapMultiByObjectType(Occupants, Approach->GetComponentLocation(),
+            Approach->GetComponentQuat(), FCollisionObjectQueryParams(ECC_Pawn),
+            FCollisionShape::MakeBox(Approach->GetScaledBoxExtent()), Query);
+        const bool bExiting = Occupants.ContainsByPredicate([&](const FOverlapResult& Overlap)
+        {
+            const APawn* Pawn = Cast<APawn>(Overlap.GetActor());
+            return Pawn && FVector::DotProduct(Pawn->GetActorLocation() - Threshold, TowardCorridor) <= 5.0;
+        });
+        const bool bUndressedOccupant = Occupants.ContainsByPredicate([&](const FOverlapResult& Overlap)
+        {
+            const auto* Pilot = Cast<AStarshatterWarsCharacter>(Overlap.GetActor());
+            return Pilot && !Pilot->IsOrionPilotDressed()
+                && FVector::DotProduct(Pilot->GetActorLocation() - Threshold, TowardCorridor) <= 5.0;
+        });
+        SetDoorTarget(!bUndressedOccupant && (bBerthEntryAuthorized || bExiting));
+        return !Occupants.IsEmpty();
+    }
+    if (bOpenOnApproach)
+    {
+        TArray<AActor*> Pawns;
+        Approach->GetOverlappingActors(Pawns, APawn::StaticClass());
+        SetDoorTarget(!Pawns.IsEmpty());
+        return !Pawns.IsEmpty();
+    }
+    return false;
+}
+
+bool APersonnelSlidingDoor::CanInteract(const ACharacter& Character, double& DistanceSquared) const
+{
+    if (BerthKeypad.IsValid())
+        return false;
+    const FVector Center = GetActorTransform().TransformPosition(
+        bHatchThreshold ? FVector(0, 0, ClosedPosition.Z) : ClosedPosition);
+    const FVector Delta = Center - Character.GetActorLocation();
+    DistanceSquared = Delta.SizeSquared2D();
+    if (DistanceSquared > FMath::Square(175.0) || FMath::Abs(Delta.Z) > 140.0)
+        return false;
+
+    const FVector Facing = Character.GetControlRotation().Vector().GetSafeNormal2D();
+    if (FVector::DotProduct(Facing, Delta.GetSafeNormal2D()) < .2)
+        return false;
+
+    const FCollisionQueryParams Params(SCENE_QUERY_STAT(OrionSlidingDoorAccess), false, &Character);
+    FHitResult Hit;
+    return !GetWorld()->LineTraceSingleByChannel(Hit, Character.GetPawnViewLocation(), Center, ECC_Visibility, Params)
+        || Hit.GetActor() == this;
+}
+
+void APersonnelSlidingDoor::ToggleDoor()
+{
+    SetDoorTarget(TargetPosition.Equals(ClosedPosition, .1));
+}
+
+void APersonnelSlidingDoor::SetDoorTarget(bool bOpen)
+{
+    const FVector NewTarget = ClosedPosition + FVector(bOpen ? TravelDistance : 0.0, 0.0, 0.0);
     if (IsActorTickEnabled() && NewTarget.Equals(TargetPosition, 0.1))
         return;
 
@@ -179,6 +324,8 @@ void APersonnelSlidingDoor::UpdateTarget()
 void APersonnelSlidingDoor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    const bool bTrackBerthApproach = BerthKeypad.IsValid() && UpdateTarget();
+    const bool bWasMoving = !LeafCollision->GetRelativeLocation().Equals(TargetPosition, .1);
     const FVector Position = FMath::VInterpConstantTo(
         LeafCollision->GetRelativeLocation(), TargetPosition, DeltaSeconds, 580.0);
     LeafCollision->SetRelativeLocation(Position);
@@ -188,7 +335,8 @@ void APersonnelSlidingDoor::Tick(float DeltaSeconds)
     }
     if (Position.Equals(TargetPosition, 0.1))
     {
-        SetActorTickEnabled(false);
-        OnDoorFinished.Broadcast(!TargetPosition.Equals(ClosedPosition, .1));
+        SetActorTickEnabled(bTrackBerthApproach);
+        if (bWasMoving)
+            OnDoorFinished.Broadcast(!TargetPosition.Equals(ClosedPosition, .1));
     }
 }

@@ -142,6 +142,7 @@ public:
     void SetRank(int32 RankId);
     /** SSW rule: successful T3 completion grants an Ensign rank floor, without bonus score. */
     void CompleteFlightTraining();
+    bool GrantBasicFlightTrainingRibbon(FS_PlayerGameInfo& State);
     void SetPoints(int32 InPoints);
     void SetMedals(int32 InMask);
 

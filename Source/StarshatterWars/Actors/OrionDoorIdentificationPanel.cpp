@@ -1,5 +1,7 @@
 #include "OrionDoorIdentificationPanel.h"
+#include "PersonnelSlidingDoor.h"
 #include "OrionKeypadLockComponent.h"
+#include "../StarshatterWarsCharacter.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -124,6 +126,11 @@ void AOrionDoorIdentificationPanel::SetBerthIdentity(const FText& Name, const FT
             Line.Key->SetWorldSize(Line.Value * 24.0 / Width);
     }
 
+    ApplyDarkHousing(false);
+}
+
+void AOrionDoorIdentificationPanel::ApplyDarkHousing(bool bGlowSideStrips)
+{
     const auto Apply = [this](FName Slot, UMaterialInterface* Material)
     {
         const int32 Index = Housing->GetMaterialIndex(Slot);
@@ -138,6 +145,39 @@ void AOrionDoorIdentificationPanel::SetBerthIdentity(const FText& Name, const FT
     for (FName Slot : {FName(TEXT("Frame")), FName(TEXT("Trim")), FName(TEXT("Vent")), FName(TEXT("SideStrip"))})
         Apply(Slot, BodyMaterial);
     Apply(TEXT("Liner"), Face.LoadSynchronous());
+    if (bGlowSideStrips)
+    {
+        static const TSoftObjectPtr<UMaterialInterface> Glow(FSoftObjectPath(TEXT(
+            "/Game/Models/Orion/LaunchBay/Briefing/M_BriefingWallIndicator.M_BriefingWallIndicator")));
+        Apply(TEXT("SideStrip"), Glow.LoadSynchronous());
+        for (UStaticMeshComponent* Key : Keys)
+            Key->SetMaterial(0, BodyMaterial);
+    }
+}
+
+bool AOrionDoorIdentificationPanel::ConfigureSidearmSafe(const FString& Number)
+{
+    if (!KeypadLock->Configure(Number))
+        return false;
+    bAccessReadout = true;
+    RefreshReadout();
+    bSidearmSafe = true;
+    ControlledDoor.Reset();
+    ApplyDarkHousing(true);
+    return true;
+}
+
+bool AOrionDoorIdentificationPanel::ConfigureBerthAccess(APersonnelSlidingDoor& Door, const FString& Number)
+{
+    if (!KeypadLock->Configure(Number))
+        return false;
+    bAccessReadout = true;
+    RefreshReadout();
+    bSidearmSafe = false;
+    ControlledDoor = &Door;
+    ApplyDarkHousing(true);
+    Door.ConfigureBerthAccess(*this);
+    return true;
 }
 
 void AOrionDoorIdentificationPanel::SetEnteredDigits(const FString& Digits)
@@ -156,6 +196,11 @@ void AOrionDoorIdentificationPanel::RefreshReadout()
 
 void AOrionDoorIdentificationPanel::PressDigit(int32 Digit)
 {
+    EnterDigit(Digit, nullptr);
+}
+
+void AOrionDoorIdentificationPanel::EnterDigit(int32 Digit, APawn* Pawn)
+{
     if (!bAccessReadout || !KeyLabels.IsValidIndex(Digit))
         return;
 
@@ -167,11 +212,30 @@ void AOrionDoorIdentificationPanel::PressDigit(int32 Digit)
     if (KeypadLock->GetEntry().Len() != 4)
         return;
 
+    // Preserve the completed display and existing Blueprint signal after consumption.
     const FString Submitted = KeypadLock->GetEntry();
+    if (KeypadLock->IsConfigured())
+    {
+        const bool bAccepted = KeypadLock->TryUnlock([this, Pawn]()
+        {
+            if (bSidearmSafe)
+            {
+                auto* Pilot = Cast<AStarshatterWarsCharacter>(Pawn);
+                return IsValid(Pilot) && Pilot->TransferOrionSidearmAtSafe();
+            }
+            if (auto* Door = ControlledDoor.Get())
+            {
+                Door->AllowBerthEntry();
+                return Door->HasAuthorizedBerthEntry();
+            }
+            return false;
+        });
+        Readout->SetTextRenderColor(bAccepted ? FColor(125, 250, 170) : FColor(255, 105, 105));
+    }
     OnCodeEntered.Broadcast(Submitted);
 }
 
-bool AOrionDoorIdentificationPanel::TryPressAimedKey(const APawn& Pawn, const APlayerController& Player)
+bool AOrionDoorIdentificationPanel::TryPressAimedKey(APawn& Pawn, const APlayerController& Player, bool bExecute)
 {
     if (!bAccessReadout || FVector::DistSquared(Pawn.GetActorLocation(), GetActorLocation()) > FMath::Square(195.0))
         return false;
@@ -194,7 +258,9 @@ bool AOrionDoorIdentificationPanel::TryPressAimedKey(const APawn& Pawn, const AP
         FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionDoorKey), true, &Pawn);
         if (GetWorld()->LineTraceTestByChannel(Eye, Panel.TransformPosition(Contact), ECC_Visibility, Query))
             return false;
-        PressDigit(Digit);
+        if (!bExecute)
+            return true;
+        EnterDigit(Digit, &Pawn);
         return true;
     }
     return false;

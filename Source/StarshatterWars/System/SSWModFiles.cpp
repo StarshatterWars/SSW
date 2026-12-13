@@ -9,7 +9,7 @@
 
 namespace
 {
-    constexpr int32 HeaderSize = 20;
+    constexpr int32 SswModArchiveHeaderSize = 20;
     constexpr int32 RecordSize = 76;
     constexpr int32 MaxEntrySize = 64 * 1024 * 1024;
 
@@ -56,20 +56,20 @@ namespace
     bool ReadArchive(const FString& Filename, const FString& Key, TArray<uint8>& Out)
     {
         TUniquePtr<FArchive> File(IFileManager::Get().CreateFileReader(*Filename));
-        if (!File || File->TotalSize() < HeaderSize) return false;
-        uint8 Header[HeaderSize];
-        File->Serialize(Header, HeaderSize);
+        if (!File || File->TotalSize() < SswModArchiveHeaderSize) return false;
+        uint8 Header[SswModArchiveHeaderSize];
+        File->Serialize(Header, SswModArchiveHeaderSize);
         const uint32 Count = ReadWord(Header + 4);
         if (ReadWord(Header) != 0x10 || !Count || Count > MaxEntrySize / RecordSize) return false;
         TArray<uint8> Directory;
-        if (!ReadCompressed(*File, HeaderSize + int64(ReadWord(Header + 16)), ReadWord(Header + 12), Count * RecordSize, Directory)) return false;
+        if (!ReadCompressed(*File, SswModArchiveHeaderSize + int64(ReadWord(Header + 16)), ReadWord(Header + 12), Count * RecordSize, Directory)) return false;
         for (uint32 Index = 0; Index < Count; ++Index)
         {
             const uint8* Record = Directory.GetData() + Index * RecordSize;
             ANSICHAR Name[65] = {};
             FMemory::Memcpy(Name, Record, 64);
             if (RelativeKey(ANSI_TO_TCHAR(Name)).Equals(Key, ESearchCase::IgnoreCase))
-                return ReadCompressed(*File, HeaderSize + int64(ReadWord(Record + 72)), ReadWord(Record + 68), ReadWord(Record + 64), Out);
+                return ReadCompressed(*File, SswModArchiveHeaderSize + int64(ReadWord(Record + 72)), ReadWord(Record + 68), ReadWord(Record + 64), Out);
         }
         return false;
     }

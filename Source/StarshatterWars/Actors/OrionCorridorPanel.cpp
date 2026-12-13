@@ -1,5 +1,6 @@
 #include "OrionCorridorPanel.h"
 #include "PersonnelSlidingDoor.h"
+#include "OrionHatchActor.h"
 #include "OrionRoomNumberPlaque.h"
 
 #include "Components/StaticMeshComponent.h"
@@ -179,6 +180,22 @@ void AOrionCorridorPanel::InstallDoor()
     // An authored mount supplies position and rotation; the standard leaf keeps its size.
     const FTransform LocalMount(DoorMount.GetRotation().GetNormalized(), DoorMount.GetLocation());
     const FTransform WorldMount = LocalMount * GetActorTransform();
+    if (Class == APersonnelSlidingDoor::StaticClass() || Class == AOrionHatchActor::StaticClass())
+    {
+        const bool bBulkhead = bHasDoubleDoor && DoorLabel.ToString().Contains(TEXT("BULKHEAD"));
+        const EOrionHatchType Type = bBulkhead ? EOrionHatchType::Bulkhead
+            : bHasDoubleDoor ? EOrionHatchType::Double : EOrionHatchType::Single;
+        // Live panels are attached to the launch bay layout component. Review panels use layout coordinates.
+        const USceneComponent* LayoutRoot = GetRootComponent()->GetAttachParent();
+        const FVector LocalCenter = LayoutRoot
+            ? LayoutRoot->GetComponentTransform().InverseTransformPosition(WorldMount.GetLocation())
+            : WorldMount.GetLocation();
+        SpawnedDoor = AOrionHatchActor::InstallAtOpening(
+            *this, WorldMount, LocalCenter, Type, bHasDoubleDoor ? 356.0 : 178.0, 218.0, bNormallyOpen);
+        if (SpawnedDoor)
+            SpawnedDoor->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+        return;
+    }
     SpawnedDoor = GetWorld()->SpawnActorDeferred<AActor>(Class, WorldMount, this, nullptr,
         ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
     if (!SpawnedDoor)
@@ -191,6 +208,11 @@ void AOrionCorridorPanel::InstallDoor()
         if (bHasDoubleDoor)
         {
             SlidingDoor->ConfigureDoubleDoor();
+        }
+        if (bNormallyOpen)
+        {
+            SlidingDoor->bStartOpen = true;
+            SlidingDoor->bOpenOnApproach = false;
         }
         SlidingDoor->FitLeaf(Leaf);
     }

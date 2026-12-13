@@ -7,6 +7,8 @@
 	"storyPoints": 200,
 	"rowName": "None",
 	"id": 3001,
+	"briefingVoiceOver": "Protect Alliance Carrier. Intercept Hegemony Vanguard.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start", "Omari": "/Game/Audio/Mission/Omari/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start", "Lani": "/Game/Audio/Mission/Lani/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start", "Asha": "/Game/Audio/Mission/Asha/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start"},
 	"missionName": "Janus: Invasion Response",
 	"maxPlayers": 0,
 	"missionRegion": "Janek",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Courageous", "commander": "Alliance Carrier", "design": "Courageous", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -32000, "z": 2400}},
+		{"name": "Asher", "commander": "Alliance Carrier", "design": "Asher", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -32000, "z": -2400}},
 		{
 			"name": "Vanguard",
 			"carrier": "",

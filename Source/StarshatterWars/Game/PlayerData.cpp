@@ -24,7 +24,6 @@
 //#include "HUDView.h"
 //#include "MFD.h"
 
-#include "DataLoader.h"
 //#include "Encrypt.h"
 #include "ParseUtil.h"
 #include "FormatUtil.h"

@@ -16,7 +16,6 @@
 #include "CoreMinimal.h"
 
 // Forward declarations (legacy engine types):
-class DataLoader;
 
 class AudioConfig
 {

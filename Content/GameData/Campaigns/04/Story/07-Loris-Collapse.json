@@ -7,6 +7,8 @@
 	"storyPoints": 275,
 	"rowName": "None",
 	"id": 4007,
+	"briefingVoiceOver": "Protect Trade Convoy. Intercept Brotherhood Raiders.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse", "Omari": "/Game/Audio/Mission/Omari/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse", "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse", "Lani": "/Game/Audio/Mission/Lani/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse", "Asha": "/Game/Audio/Mission/Asha/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse", "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse", "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse"},
 	"missionName": "Loris: Trade Lane Defense",
 	"maxPlayers": 0,
 	"missionRegion": "Loris",

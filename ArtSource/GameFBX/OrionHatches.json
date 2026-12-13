@@ -1,0 +1,140 @@
+{
+  "meshes": {
+    "SM_OrionHatch_Single_Frame": {
+      "size_cm": [
+        179.0,
+        34.4,
+        231.0
+      ],
+      "triangles": 2052,
+      "collision_hulls": 5,
+      "clear_width_cm": 150.0,
+      "clear_height_cm": 210.0
+    },
+    "SM_OrionHatch_Single_Leaf": {
+      "size_cm": [
+        149.4,
+        16.2,
+        207.8
+      ],
+      "triangles": 4356,
+      "collision_hulls": 1,
+      "closed_x_cm": 0.0,
+      "slide_x_cm": 153.5
+    },
+    "SM_OrionHatch_Double_Frame": {
+      "size_cm": [
+        273.0,
+        37.2,
+        245.0
+      ],
+      "triangles": 2052,
+      "collision_hulls": 5,
+      "clear_width_cm": 240.0,
+      "clear_height_cm": 220.00000000000003
+    },
+    "SM_OrionHatch_Double_LeafL": {
+      "size_cm": [
+        119.0,
+        19.0,
+        217.8
+      ],
+      "triangles": 4356,
+      "collision_hulls": 1,
+      "closed_x_cm": -60.2,
+      "slide_x_cm": -123.5
+    },
+    "SM_OrionHatch_Double_LeafR": {
+      "size_cm": [
+        119.0,
+        19.0,
+        217.8
+      ],
+      "triangles": 4356,
+      "collision_hulls": 1,
+      "closed_x_cm": 60.2,
+      "slide_x_cm": 123.5
+    },
+    "SM_OrionHatch_Bulkhead_Frame": {
+      "size_cm": [
+        345.0,
+        42.0,
+        265.0
+      ],
+      "triangles": 2484,
+      "collision_hulls": 5,
+      "clear_width_cm": 300.0,
+      "clear_height_cm": 240.0
+    },
+    "SM_OrionHatch_Bulkhead_HullCollar": {
+      "size_cm": [
+        395.4,
+        42.6,
+        282.2
+      ],
+      "triangles": 324,
+      "collision_hulls": 3
+    },
+    "SM_OrionHatch_Bulkhead_PositionSignBoxes": {
+      "size_cm": [
+        164.0,
+        48.2,
+        12.7
+      ],
+      "triangles": 432,
+      "collision_hulls": 0,
+      "example": "11-01-P",
+      "mounts_cm": [
+        [
+          -69,
+          24.3,
+          252.6
+        ],
+        [
+          69,
+          -24.3,
+          252.6
+        ]
+      ]
+    },
+    "SM_OrionHatch_Bulkhead_LeafL": {
+      "size_cm": [
+        149.0,
+        23.8,
+        237.8
+      ],
+      "triangles": 4356,
+      "collision_hulls": 1,
+      "closed_x_cm": -75.2,
+      "slide_x_cm": -153.5
+    },
+    "SM_OrionHatch_Bulkhead_LeafR": {
+      "size_cm": [
+        149.0,
+        23.8,
+        237.8
+      ],
+      "triangles": 4356,
+      "collision_hulls": 1,
+      "closed_x_cm": 75.2,
+      "slide_x_cm": 153.5
+    }
+  },
+  "materials": {
+    "OrionBrushedTitanium": [
+      [
+        0.3,
+        0.325,
+        0.355
+      ],
+      0.39,
+      0.88
+    ]
+  },
+  "highlight": [
+    0.15,
+    0.3,
+    0.43,
+    1
+  ]
+}

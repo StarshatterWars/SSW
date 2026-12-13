@@ -1,4 +1,5 @@
 #include "OrionLiftActor.h"
+#include "../StarshatterWarsCharacter.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Components/InputComponent.h"
@@ -21,7 +22,9 @@ UOrionLiftControlWidget::UOrionLiftControlWidget()
     SetBlendMode(EWidgetBlendMode::Opaque);
     SetTintColorAndOpacity(FLinearColor(12.f, 12.f, 12.f, 1.f));
     SetDrawSize(FVector2D(520, 180));
-    SetTickWhenOffscreen(true);
+    SetTickWhenOffscreen(false);
+    SetManuallyRedraw(true);
+    SetTickMode(ETickMode::Disabled);
     SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SetGenerateOverlapEvents(false);
 }
@@ -87,10 +90,10 @@ UTextRenderComponent* AOrionLiftActor::AddLabel(USceneComponent* Parent, FVector
     return Label;
 }
 
-bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
+bool AOrionLiftActor::CallFromLanding(const ACharacter& Character, bool bExecute)
 {
     if (Stops.IsEmpty())
-        return Super::CallFromLanding(Character);
+        return Super::CallFromLanding(Character, bExecute);
 
     if (IsCabPassenger(&Character))
         return false;
@@ -105,11 +108,8 @@ bool AOrionLiftActor::CallFromLanding(const ACharacter& Character)
     });
     if (RequestedIndex == INDEX_NONE)
         return false;
-    if (IsIdle() && DestinationIndex != RequestedIndex)
-    {
-        DestinationIndex = RequestedIndex;
-        MoveTo(false);
-    }
+    if (bExecute && IsIdle() && DestinationIndex != RequestedIndex)
+        MoveToDeck(RequestedIndex);
     return true;
 }
 
@@ -122,9 +122,24 @@ bool AOrionLiftActor::SelectDeck(const ACharacter* Passenger, int32 Deck)
     if (Index == INDEX_NONE || Index == DestinationIndex)
         return false;
 
+    MoveToDeck(Index);
+    return true;
+}
+
+void AOrionLiftActor::MoveToDeck(int32 Index)
+{
     DestinationIndex = Index;
     MoveTo(false);
-    return true;
+    if (DeckPanel)
+        DeckPanel->RequestRenderUpdate();
+}
+
+void AOrionLiftActor::Tick(float DeltaSeconds)
+{
+    const bool bWasIdle = IsIdle();
+    Super::Tick(DeltaSeconds);
+    if (!bWasIdle && IsIdle() && DeckPanel)
+        DeckPanel->RequestRenderUpdate();
 }
 
 void AOrionLiftActor::InstallDeckPanel()
@@ -168,8 +183,7 @@ void AOrionLiftActor::InstallDeckPanel()
             .VAlign(VAlign_Center)
             .OnClicked_Lambda([this, Index]()
             {
-                const auto* Passenger = PanelPlayer.IsValid() ? Cast<ACharacter>(PanelPlayer->GetPawn()) : nullptr;
-                SelectDeck(Passenger, Stops[Index].Deck);
+                RequestAimedDeck(Stops[Index].Deck);
                 return FReply::Handled();
             })
             [
@@ -207,6 +221,7 @@ void AOrionLiftActor::InstallDeckPanel()
             + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
             [Buttons]
         ]);
+    Display->RequestRenderUpdate();
 }
 
 bool AOrionLiftActor::IsCabPassenger(const ACharacter* Character) const
@@ -226,33 +241,88 @@ bool AOrionLiftActor::IsCabPassenger(const ACharacter* Character) const
 
 void AOrionLiftActor::ClickDeckPanel()
 {
-    auto* Player = PanelPlayer.Get();
-    if (!Player || !DeckPanel || !PanelPointer || !IsIdle()
-        || !IsCabPassenger(Cast<ACharacter>(Player->GetPawn())))
-        return;
+    if (auto* Player = PanelPlayer.Get())
+    {
+        FVector Origin, Direction;
+        if (Player->DeprojectMousePositionToWorld(Origin, Direction))
+            PressDeckPanelAlongRay(*Player, Origin, Direction);
+    }
+}
 
-    FVector Origin, Direction;
-    if (!Player->DeprojectMousePositionToWorld(Origin, Direction))
-        return;
+bool AOrionLiftActor::TryPressAimedDeck(APlayerController& Player, bool bExecute)
+{
+    FVector Origin;
+    FRotator Rotation;
+    Player.GetPlayerViewPoint(Origin, Rotation);
+    return PressDeckPanelAlongRay(Player, Origin, Rotation.Vector(), bExecute);
+}
+
+bool AOrionLiftActor::PressDeckPanelAlongRay(
+    APlayerController& Player, const FVector& Origin, const FVector& Direction, bool bExecute)
+{
+    if (PanelPlayer.Get() != &Player || !DeckPanel || !PanelPointer || !IsIdle() ||
+        !IsCabPassenger(Cast<ACharacter>(Player.GetPawn())))
+        return false;
 
     // Hit the cab's own panel even when the chase camera is behind cabin trim.
     const FVector Normal = DeckPanel->GetForwardVector();
     const double Facing = FVector::DotProduct(Normal, Direction);
     if (Facing >= -UE_SMALL_NUMBER)
-        return;
+        return false;
     const double Distance = FVector::DotProduct(DeckPanel->GetComponentLocation() - Origin, Normal) / Facing;
     if (Distance <= 0)
-        return;
+        return false;
     const FVector Point = Origin + Direction * Distance;
     FVector2D Pixel;
     DeckPanel->GetLocalHitLocation(Point, Pixel);
     const FVector2D Size = DeckPanel->GetDrawSize();
     if (Pixel.X < 0 || Pixel.Y < 0 || Pixel.X >= Size.X || Pixel.Y >= Size.Y)
-        return;
+        return false;
+
+    if (!bExecute)
+        return true;
 
     FHitResult Hit(this, DeckPanel, Point, Normal);
     Hit.bBlockingHit = true;
+    TGuardValue<TOptional<FVector>> ClickPoint(ClickedPanelPoint, TOptional<FVector>(Point));
     PanelPointer->ClickAt(Hit);
+    return true;
+}
+
+void AOrionLiftActor::RequestAimedDeck(int32 Deck)
+{
+    ACharacter* Passenger = PanelPlayer.IsValid() ? Cast<ACharacter>(PanelPlayer->GetPawn()) : nullptr;
+    if (!IsCabPassenger(Passenger) || !IsIdle() || GetWorldTimerManager().IsTimerActive(DeckContactTimer))
+        return;
+
+    auto* Pilot = Cast<AStarshatterWarsCharacter>(Passenger);
+    if (!Pilot || !Pilot->HasOrionPilotBody())
+    {
+        SelectDeck(Passenger, Deck);
+        return;
+    }
+
+    if (!ClickedPanelPoint.IsSet() || !Pilot->PlayOrionPanelReachAt(ClickedPanelPoint.GetValue()))
+        return;
+
+    ReachingPilot = Pilot;
+    ContactPoint = ClickedPanelPoint.GetValue();
+    ContactDeck = Deck;
+    ContactDeadline = GetWorld()->GetTimeSeconds() + 1.15;
+    GetWorldTimerManager().SetTimer(DeckContactTimer, this, &AOrionLiftActor::CheckDeckContact, .02f, true);
+}
+
+void AOrionLiftActor::CheckDeckContact()
+{
+    auto* Pilot = ReachingPilot.Get();
+    if (Pilot && IsCabPassenger(Pilot) && IsIdle() && GetWorld()->GetTimeSeconds() <= ContactDeadline)
+    {
+        if (!Pilot->HasOrionPanelContact(ContactPoint))
+            return;
+        SelectDeck(Pilot, ContactDeck);
+    }
+    GetWorldTimerManager().ClearTimer(DeckContactTimer);
+    ReachingPilot.Reset();
 }
 
 void AOrionLiftActor::RefreshPanelInput()
@@ -290,6 +360,7 @@ void AOrionLiftActor::ReleasePanelInput()
 void AOrionLiftActor::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorldTimerManager().ClearTimer(PanelInputTimer);
+    GetWorldTimerManager().ClearTimer(DeckContactTimer);
     ReleasePanelInput();
     Super::EndPlay(Reason);
 }
@@ -324,6 +395,6 @@ void AOrionLiftActor::UpdateLandingGates()
         const bool bHere = !IsTraveling() && FMath::IsNearlyEqual(
             Platform->GetRelativeLocation().Z, Stops[Index].Height, .01);
         BoardingSigns[Index]->SetText(bHere ? INVTEXT("LIFT HERE  /  STEP INSIDE")
-            : IsTraveling() ? INVTEXT("LIFT IN TRANSIT") : INVTEXT("[ E ]  CALL LIFT"));
+            : IsTraveling() ? INVTEXT("LIFT IN TRANSIT") : FText::GetEmpty());
     }
 }

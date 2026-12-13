@@ -14,7 +14,6 @@
 #include "OrbitalRegion.h"
 #include "Ship.h"
 #include "Mission.h"
-#include "DataLoader.h"
 #include "ForcesKnowledge.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/StrongObjectPtr.h"
@@ -82,7 +81,7 @@ bool FCampaignFleetLiveTest::RunTest(const FString&)
 {
  const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Old)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
  FShipDesign Design;Design.ShipName=TEXT("Fleet test");Design.ShipType=int32(CLASSIFICATION::DESTROYER);Design.Integrity=1000;Design.Mass=200;Design.Scale=1;ShipDesignRegistry::RegisterDesign(FName(TEXT("Fleet test")),Design);
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
  TUniquePtr<Sim> Owned;if(!Sim::GetSim())Owned=MakeUnique<Sim>(nullptr);
  auto& Simulation=*Sim::GetSim();auto* OldMission=Simulation.mission;auto* OldRegion=Simulation.active_region;auto* OldSystem=Simulation.star_system;
  Mission Assignment(991);StarSystem System("Fleet fixture system",FVector::ZeroVector);OrbitalRegion Meta(&System,"Fleet fixture sector",0,1,1);

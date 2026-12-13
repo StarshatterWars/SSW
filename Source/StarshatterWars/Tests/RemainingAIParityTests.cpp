@@ -15,7 +15,6 @@
 #include "Physical.h"
 #include "Camera.h"
 #include "Game.h"
-#include "DataLoader.h"
 #include <type_traits>
 #include "TimerSubsystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
@@ -139,8 +138,7 @@ bool FRemainingRouteTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRemainingDeckTest,"Starshatter.AIParity.Remaining.DeckQueueBoundaries",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRemainingDeckTest::RunTest(const FString& Parameters)
 {
-    const bool OwnLoader=DataLoader::GetLoader()==nullptr; if(OwnLoader)DataLoader::Initialize();
-    ON_SCOPE_EXIT {if(OwnLoader)DataLoader::Close();};
+
     FRemainingDesigns Designs;auto* Design=Designs.Add(TEXT("RemainingFighter"),CLASSIFICATION::FIGHTER);auto* CarrierDesign=Designs.Add(TEXT("RemainingCarrier"),CLASSIFICATION::CARRIER);
     SimRegion Region(nullptr,"Deck fixture",SimRegion::REAL_SPACE);
     Ship* Carrier=new Ship("Carrier","",CarrierDesign,1,0,nullptr,false);Ship* First=new Ship("First","",Design,1,0,nullptr,false);Ship* Second=new Ship("Second","",Design,1,0,nullptr,false);
@@ -335,17 +333,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRecoveryNativeScaleTest,"Starshatter.AIParity.
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRecoveryNativeScaleTest::RunTest(const FString& Parameters)
 {
-    auto* Table=NewObject<UDataTable>();Table->RowStruct=FShipDesign::StaticStruct();
-    auto* Importer=NewObject<UStarshatterShipDesignSubsystem>(NewObject<UGameInstance>());Importer->ShipDesignDataTable=Table;
-    const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Ships/Orion.def");
-    const auto Ansi=StringCast<ANSICHAR>(*File);Importer->LoadShipDesign(Ansi.Get());
+    auto* Table=NewObject<UDataTable>();
+    if (!TestTrue(TEXT("Canonical ship data loads"), UStarshatterShipDesignSubsystem::ImportJsonCatalog(
+        *Table, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))) return false;
     const auto* Row=Table->FindRow<FShipDesign>(TEXT("Orion"),TEXT("Legacy deck coordinates"));
     if(!TestNotNull(TEXT("Real Orion definition parses"),Row) || !TestEqual(TEXT("All four decks parse"),Row->FlightDeck.Num(),4))return false;
-    TestTrue(TEXT("Legacy parser scales recovery start exactly once"),Row->FlightDeck[2].StartPoint.Equals(FVector(1220,0,-7800),0.001));
-    TestTrue(TEXT("Legacy parser scales revised launch spot exactly once"),Row->FlightDeck[0].Slots[0].Location.Equals(FVector(180,-80,3100),0.001));
+    TestTrue(TEXT("Recovery start is stored at the authored scale"),Row->FlightDeck[2].StartPoint.Equals(FVector(305,0,-1950) * 0.9362768173,0.001));
+    TestTrue(TEXT("Launch spot is stored at the authored scale"),Row->FlightDeck[0].Slots[0].Location.Equals(FVector(45 * 0.9362768173, -20 * 0.9362768173, 780.0), 0.001));
     FRemainingDesigns Designs;
-    const bool OwnLoader=DataLoader::GetLoader()==nullptr; if(OwnLoader)DataLoader::Initialize();
-    ON_SCOPE_EXIT {if(OwnLoader)DataLoader::Close();};
+
     Ship Carrier("Carrier","",Designs.Add(TEXT("RecoveryScaleCarrier"),CLASSIFICATION::CARRIER),1,0,nullptr,false);
     auto* World=UWorld::CreateWorld(EWorldType::EditorPreview,false);
     FScopedSSWTestWorldContext TestWorldContext1(World);

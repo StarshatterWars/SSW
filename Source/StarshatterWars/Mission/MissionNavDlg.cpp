@@ -1787,6 +1787,19 @@ TSharedPtr<SWidget> UMissionNavDlg::TakeTerminalMapSurface()
     return SlateSurface;
 }
 
+void UMissionNavDlg::SetMapPresentationActive(bool bActive)
+{
+    bMapPresentationActive = bActive;
+    if (SystemMapPanel)
+        SystemMapPanel->SetMissionBodyPreviewActive(bActive && IsVisible() && CurrentNavMode == EMissionNavMode::SYSTEM);
+}
+
+void UMissionNavDlg::SetVisibility(ESlateVisibility InVisibility)
+{
+    Super::SetVisibility(InVisibility);
+    SetMapPresentationActive(bMapPresentationActive);
+}
+
 void UMissionNavDlg::SetNavMode(EMissionNavMode NewMode)
 {
     CurrentNavMode = TerminalMode.Get(NewMode);
@@ -1827,6 +1840,7 @@ void UMissionNavDlg::SetNavMode(EMissionNavMode NewMode)
     {
         NavSwitcher->SetActiveWidgetIndex(static_cast<int32>(CurrentNavMode));
     }
+    SetMapPresentationActive(bMapPresentationActive);
 
     if (CurrentNavMode == EMissionNavMode::GALAXY && GalaxyMapPanel)
     {
@@ -3018,6 +3032,8 @@ void UMissionNavDlg::ClearLiveNavigation()
 
 void UMissionNavDlg::NativeDestruct()
 {
+    if (SystemMapPanel)
+        SystemMapPanel->SetMissionBodyPreviewActive(false);
     if (auto* S = Sim::GetSim()) S->OnMissionUnloading.Remove(MissionUnloadHandle);
     MissionUnloadHandle.Reset();
     if (bInMissionNavigation)
@@ -3035,7 +3051,7 @@ void UMissionNavDlg::NativeDestruct()
 void UMissionNavDlg::NativeTick(const FGeometry& Geometry, float DeltaSeconds)
 {
     Super::NativeTick(Geometry, DeltaSeconds);
-    if (!bInMissionNavigation) return;
+    if (!bInMissionNavigation || !bMapPresentationActive) return;
     LiveRefreshElapsed += DeltaSeconds;
     if (LiveRefreshElapsed >= 0.25f)
     {
@@ -3048,6 +3064,9 @@ void UMissionNavDlg::RefreshLiveNavigation()
 {
     auto* S = Sim::GetSim();
     Ship* Player = S && S->GetMission() ? S->GetPlayerShip() : nullptr;
+    if (TerminalMode.IsSet() && Player)
+        if (Ship* Carrier = Player->GetCarrier(); Carrier && !Carrier->IsDead() && Carrier->GetRegion())
+            Player = Carrier;
     if (!Player || Player->IsDead() || !Player->GetRegion()) { ClearLiveNavigation(); return; }
     MissionPtr = S->GetMission();
     SimRegion* PlayerRegion = Player->GetRegion();

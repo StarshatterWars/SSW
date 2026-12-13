@@ -13,7 +13,6 @@
 #include "StarSystem.h"
 #include "OrbitalRegion.h"
 #include "Mission.h"
-#include "DataLoader.h"
 #include "EconomyRuntime.h"
 #include "TransactionAI.h"
 #include "Serialization/JsonSerializer.h"
@@ -44,7 +43,8 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
  const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Old)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
  for(const auto& Pair:TArray<TPair<FName,int32>>{{TEXT("Falcon"),2},{TEXT("Zodiac"),8},{TEXT("Prospector"),8},{TEXT("Cutlass"),2},{TEXT("Courier"),16},{TEXT("Fixture base"),32768}})
  {FShipDesign D;D.ShipName=Pair.Key.ToString();D.ShipType=Pair.Value;D.Category=Pair.Value==16?EShipCategory::Transport:Pair.Value==32768?EShipCategory::Station:Pair.Value==8?EShipCategory::Shuttle:EShipCategory::Fighter;D.ShipEmpire=EShipEmpire::All;D.BaseCost=100;D.NavSys.AddDefaulted();D.NavSys.Last().DesignName=TEXT("Flight");D.CargoCapacity.Tonnes=100;D.Mass=20;D.Scale=1;D.Integrity=1000;ShipDesignRegistry::RegisterDesign(Pair.Key,D);}
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};TUniquePtr<Sim> Owned;
+
+    TUniquePtr<Sim> Owned;
  if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
  auto& S=*Sim::GetSim();auto* OldMission=S.mission;auto* OldRegion=S.active_region;auto* OldSystem=S.star_system;Mission Free(Mission::FreeFlightId);StarSystem System("Objective Janus",FVector::ZeroVector);OrbitalRegion Orbit(&System,"Objective Janek",0,1,1);auto* Region=new SimRegion(&S,&Orbit);S.regions.append(Region);S.mission=&Free;S.active_region=Region;S.star_system=&System;
  ON_SCOPE_EXIT{S.regions.remove(Region);S.mission=OldMission;S.active_region=OldRegion;S.star_system=OldSystem;delete Region;};

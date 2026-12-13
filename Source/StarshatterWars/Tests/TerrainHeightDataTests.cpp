@@ -2,7 +2,7 @@
 #include "Misc/AutomationTest.h"
 #include "Bitmap.h"
 #include "LegacyBitmapLoader.h"
-#include "DataLoader.h"
+#include "TerrainHeightmap.h"
 #include "Terrain.h"
 #include "TerrainPatch.h"
 #include "TerrainLayer.h"
@@ -41,12 +41,12 @@ bool FTerrainHeightDataTest::RunTest(const FString& Parameters)
     auto Invalid=Bytes;Invalid[128]=0xc0;TestFalse(TEXT("Zero-length PCX run is rejected"),LegacyBitmapLoader::DecodePCX(Invalid,W,H,Pixels));
     Invalid=Bytes;Invalid.SetNum(130);TestFalse(TEXT("Truncated PCX fails without pixel output"),LegacyBitmapLoader::DecodePCX(Invalid,W,H,Pixels));
     TestTrue(TEXT("Failed decode leaves empty result"),W==0&&H==0&&Pixels.IsEmpty());
-    DataLoader Loader;Loader.SetDataPath("Galaxy/Trocanther System/");Bitmap Imported;
-    TestTrue(TEXT("Real authored PCX loads through DataLoader"),Loader.LoadGameBitmap("volante_map.pcx",Imported)!=0);
-    TestTrue(TEXT("Real image retains CPU pixels without a renderer"),Imported.Width()>0&&Imported.Height()>0&&Imported.HiPixels()!=nullptr);
-    Loader.SetDataPath("Galaxy/Moons/");Bitmap PNG;
-    TestTrue(TEXT("Real PNG also decodes through Unreal image support"),Loader.LoadGameBitmap("ice_map.png",PNG)!=0);
-    TestTrue(TEXT("PNG CPU pixels retained"),PNG.HiPixels()!=nullptr);
+    const FString PCXPath = TerrainResources::ResolvePath(TEXT("Trocanther System/volante_map.pcx"));
+    const FString PNGPath = TerrainResources::ResolvePath(TEXT("Moons/ice_map.png"));
+    TestTrue(TEXT("Real authored PCX loads from a native file path"), LegacyBitmapLoader::Load(PCXPath, W, H, Pixels));
+    TestTrue(TEXT("Real image retains CPU pixels without a renderer"), W > 0 && H > 0 && !Pixels.IsEmpty());
+    TestTrue(TEXT("Real PNG also decodes through Unreal image support"), LegacyBitmapLoader::Load(PNGPath, W, H, Pixels));
+    TestTrue(TEXT("PNG CPU pixels retained"), !Pixels.IsEmpty());
 
     TArray<FColor> Gradient;Gradient.SetNum(17*17);
     for(int32 Y=0;Y<17;++Y)for(int32 X=0;X<17;++X)Gradient[Y*17+X]=FColor(uint8(X+Y),0,0,255);

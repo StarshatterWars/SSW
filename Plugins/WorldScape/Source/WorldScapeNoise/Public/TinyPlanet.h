@@ -72,32 +72,32 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		float MountainHeight = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainHeightPower = 1.2;
+		float MountainHeightPower = 1.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainScale = 0.15;
+		float MountainScale = 0.15f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		int MountainOctave = 8;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		float MountainLacunarity = 1.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainPersistence = 0.7;
+		float MountainPersistence = 0.7f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		float MountainWeight = 1.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainWeightScale = 0.0025;
+		float MountainWeightScale = 0.0025f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		float MountainWeightPower = 10;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillHeight = .1;
+		float HillHeight = .1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
 		float HillScale = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
 		int HillOctave = 8;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillLacunarity = 2.3;
+		float HillLacunarity = 2.3f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillPersistence = 0.4;
+		float HillPersistence = 0.4f;
 
 };
 

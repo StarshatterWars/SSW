@@ -21,8 +21,6 @@
 #include "TerrainLayer.h"
 #include "Sim.h"
 #include "Grid.h"
-#include "CameraManager.h"
-#include "HUDView.h"
 
 #include "Game.h"
 #include "Sound.h"
@@ -30,7 +28,6 @@
 #include "Sprite.h"
 #include "SimLight.h"
 #include "Bitmap.h"
-#include "DataLoader.h"
 #include "SimScene.h"
 #include "ParseUtil.h"
 
@@ -165,158 +162,19 @@ TerrainRegion::Update()
 
 	weather.Update();
 
-	// -----------------------------
-	// Set sky color
-	// -----------------------------
-	int base_hour = static_cast<int>(day_phase);
-
-	// Safety clamp so base_hour+1 stays in range [0..24]
-	if (base_hour < 0)  base_hour = 0;
-	if (base_hour > 23) base_hour = 23;
-
-	const float fraction = (float)(day_phase - base_hour);
-
-	// Lerp in linear space, then return to 8-bit color:
-	auto LerpFColor = [](const FColor& A, const FColor& B, float T) -> FColor
-		{
-			// Clamp to be safe:
-			T = FMath::Clamp(T, 0.0f, 1.0f);
-
-			const FLinearColor LA(A);
-			const FLinearColor LB(B);
-
-			// Use sRGB output for typical sky/art colors:
-			return (LA + (LB - LA) * T).ToFColor(/*bSRGB=*/true);
-		};
-
-	sky_color[24] = LerpFColor(sky_color[base_hour], sky_color[base_hour + 1], fraction);
-	sun_color[24] = LerpFColor(sun_color[base_hour], sun_color[base_hour + 1], fraction);
-	fog_color[24] = LerpFColor(fog_color[base_hour], fog_color[base_hour + 1], fraction);
-	ambient[24] = LerpFColor(ambient[base_hour], ambient[base_hour + 1], fraction);
-	overcast[24] = LerpFColor(overcast[base_hour], overcast[base_hour + 1], fraction);
-	cloud_color[24] = LerpFColor(cloud_color[base_hour], cloud_color[base_hour + 1], fraction);
-	shade_color[24] = LerpFColor(shade_color[base_hour], shade_color[base_hour + 1], fraction);
-
-	CameraManager* cam_dir = CameraManager::GetInstance();
-
-	double alt = 0.0;
-	double dim = 1.0;
-
-	if (cam_dir && cam_dir->GetCamera())
-		alt = cam_dir->GetCamera()->Pos().Y; // UE: FVector uses X/Y/Z
-
-	if (alt > 0.0) {
-		if (alt < TERRAIN_ALTITUDE_LIMIT) {
-			if (weather.Ceiling() > 0.0) {
-				fog_color[24] = overcast[24];
-				sky_color[24] = overcast[24];
-				dim = 0.125;
-			}
-			else {
-				// Scale factor (0..1)
-				const float Scale =
-					FMath::Clamp(1.0f - float(alt) / float(TERRAIN_ALTITUDE_LIMIT), 0.0f, 1.0f);
-
-				const FColor Base = sky_color[24];
-
-				sky_color[24] = FColor(
-					(uint8)FMath::Clamp(int32(Base.R * Scale), 0, 255),
-					(uint8)FMath::Clamp(int32(Base.G * Scale), 0, 255),
-					(uint8)FMath::Clamp(int32(Base.B * Scale), 0, 255),
-					Base.A
-				);
-			}
-		}
-		else {
-			sky_color[24] = FColor::Black;
-		}
-	}
-
-	system->SetSunlight(sun_color[24], dim);
-	system->SetBacklight(sky_color[24], dim);
-
-	HUDView* hud = HUDView::GetInstance();
-	if (hud) {
-		const FColor Night = hud->Ambient();
-
-		const float Scale = 0.15f;
-
-		const FColor Add(
-			(uint8)FMath::Clamp(int32(Night.R * Scale), 0, 255),
-			(uint8)FMath::Clamp(int32(Night.G * Scale), 0, 255),
-			(uint8)FMath::Clamp(int32(Night.B * Scale), 0, 255),
-			0
-		);
-
-		const FColor Base = sky_color[24];
-
-		sky_color[24] = FColor(
-			(uint8)FMath::Clamp(int32(Base.R) + int32(Add.R), 0, 255),
-			(uint8)FMath::Clamp(int32(Base.G) + int32(Add.G), 0, 255),
-			(uint8)FMath::Clamp(int32(Base.B) + int32(Add.B), 0, 255),
-			Base.A
-		);
-	}
-}
-
-// +--------------------------------------------------------------------+
-
-void
-TerrainRegion::LoadSkyColors(const char* bmp_name)
-{
-	Bitmap sky_colors_bmp;
-
-	DataLoader* loader = DataLoader::GetLoader();
-	loader->LoadGameBitmap(bmp_name, sky_colors_bmp);
-
-	int max_color = sky_colors_bmp.Width();
-
-	if (max_color > 24)
-		max_color = 24;
-
-	for (int i = 0; i < 25; i++) {
-		sun_color[i] = FColor::White;
-		sky_color[i] = FColor::Black;
-		fog_color[i] = FColor::White;
-		ambient[i] = FColor(64, 64, 64);
-		cloud_color[i] = FColor::White;
-		shade_color[i] = FColor(128, 128, 128);
-		overcast[i] = FColor::Black;
-	}
-
-	for (int i = 0; i < max_color; i++)
-		sky_color[i] = sky_colors_bmp.GetColor(i, 0);
-
-	if (sky_colors_bmp.Height() > 1) {
-		for (int i = 0; i < max_color; i++) {
-			fog_color[i] = sky_colors_bmp.GetColor(i, 1);
-		}
-	}
-
-	if (sky_colors_bmp.Height() > 2) {
-		for (int i = 0; i < max_color; i++)
-			ambient[i] = sky_colors_bmp.GetColor(i, 2);
-	}
-
-	if (sky_colors_bmp.Height() > 3) {
-		for (int i = 0; i < max_color; i++)
-			sun_color[i] = sky_colors_bmp.GetColor(i, 3);
-	}
-
-	if (sky_colors_bmp.Height() > 4) {
-		for (int i = 0; i < max_color; i++)
-			overcast[i] = sky_colors_bmp.GetColor(i, 4);
-	}
-
-	if (sky_colors_bmp.Height() > 5) {
-		for (int i = 0; i < max_color; i++)
-			cloud_color[i] = sky_colors_bmp.GetColor(i, 5);
-	}
-
-	if (sky_colors_bmp.Height() > 6) {
-		for (int i = 0; i < max_color; i++)
-			shade_color[i] = sky_colors_bmp.GetColor(i, 6);
-	}
+    // Sky and fog are rendered by the Unreal atmosphere. These colors serve the simulation.
+    ambient = system->GetSystemAmbient();
+    sun_color = star->GetColor();
+    const float Daylight = static_cast<float>(FMath::Clamp((dot + 0.15) / 0.65, 0.0, 1.0));
+    const bool bCloudDeck = weather.Ceiling() > 0.0;
+    const FLinearColor Background = FLinearColor(ambient);
+    sky_color = Background.ToFColor(true);
+    overcast = Background.Desaturate(1.f).ToFColor(true);
+    fog_color = (bCloudDeck ? FLinearColor(overcast) : Background).ToFColor(true);
+    cloud_color = FMath::Lerp(Background, FLinearColor::White, Daylight).ToFColor(true);
+    shade_color = Background.ToFColor(true);
+    system->SetSunlight(sun_color, Daylight * (bCloudDeck ? 0.125 : 1.0));
+    system->SetBacklight(sky_color, 1.0);
 }
 
 // +--------------------------------------------------------------------+

@@ -14,6 +14,5 @@ public:
 
 private:
 #if WITH_EDITOR
-    bool ImportSingleShipDefinition(const FString& Definition);
 #endif
 };

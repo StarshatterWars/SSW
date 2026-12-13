@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R10_Angels.VO_R10_Angels"},
+	"briefingVoiceOver": "The Dantari have broken the ceasefire and sent a carrier group into Korius sector. Antares is deploying with the Second Fleet to intercept. Drive the Dantari battle group out and protect Alliance and Korian ships so the talks have a chance to resume.",
 	"missionName": "10. Fiery the Angels Fell",
 	"maxPlayers": 0,
 	"missionRegion": "Korius",

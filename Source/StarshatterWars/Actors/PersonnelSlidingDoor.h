@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "PersonnelSlidingDoor.generated.h"
 
+class ACharacter;
 class UBoxComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
@@ -20,6 +21,20 @@ public:
     APersonnelSlidingDoor();
     void ConfigureDoubleDoor();
     void FitLeaf(UStaticMesh* Mesh);
+    void ConfigureBerthAccess(const AActor& Keypad);
+    void AllowBerthEntry();
+    bool HasAuthorizedBerthEntry() const { return bBerthEntryAuthorized; }
+    bool CanInteract(const ACharacter& Character, double& DistanceSquared) const;
+
+    UFUNCTION(BlueprintCallable, Category = "Orion|Door")
+    void ToggleDoor();
+    bool IsOpeningOrOpen() const { return !TargetPosition.Equals(ClosedPosition, .1); }
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion|Door")
+    bool bOpenOnApproach = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Orion|Door")
+    bool bStartOpen = false;
     virtual void Tick(float DeltaSeconds) override;
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Door")
@@ -33,6 +48,8 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    void ConfigureHatchMotion(UStaticMesh* Right, UStaticMesh* Left, double LeafCenter, double InTravelDistance);
+    void SetHatchLeafVectorParameter(FName Parameter, const FVector& Color);
 
 private:
     UPROPERTY(VisibleAnywhere, Category = "Door")
@@ -64,7 +81,15 @@ private:
     void OnApproachEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
         UPrimitiveComponent* OtherComponent, int32 BodyIndex);
 
-    void UpdateTarget();
+    bool UpdateTarget();
+    void ExpireBerthEntry();
+    TWeakObjectPtr<const AActor> BerthKeypad;
+    FTimerHandle BerthEntryTimer;
+    bool bBerthEntryAuthorized = false;
+    void SetDoorTarget(bool bOpen);
+
+    double TravelDistance = 205.0;
+    bool bHatchThreshold = false;
 
     FVector ClosedPosition;
     FVector TargetPosition;

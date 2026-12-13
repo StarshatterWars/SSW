@@ -9,7 +9,6 @@
 #include "Sim.h"
 #include "SimRegion.h"
 #include "SimDirector.h"
-#include "DataLoader.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/ScopeExit.h"
 #include "Misc/FileHelper.h"
@@ -21,10 +20,10 @@ namespace
 {
 struct FFlightTestEnvironment
 {
-    bool bOwnLoader=false;TUniquePtr<Sim> Owned;
+    TUniquePtr<Sim> Owned;
     FFlightTestEnvironment()
-    {bOwnLoader=!DataLoader::GetLoader();if(bOwnLoader)DataLoader::Initialize();if(!Sim::GetSim())Owned=MakeUnique<Sim>(nullptr);}
-    ~FFlightTestEnvironment(){Owned.Reset();if(bOwnLoader)DataLoader::Close();}
+    {if(!Sim::GetSim())Owned=MakeUnique<Sim>(nullptr);}
+    ~FFlightTestEnvironment(){Owned.Reset();}
 };
 FNativeFlightState FlightFixture()
 {

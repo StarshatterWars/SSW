@@ -35,7 +35,6 @@
 #include "GameStructs_UI.h"
 #include "SSWGameInstance.h"
 
-#include "DataLoader.h"
 
 #include "FontManagerSubsystem.h"
 #include "StarshatterAudioSubsystem.h"
@@ -114,11 +113,6 @@ void USSWBootSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
     UE_LOG(LogSSWBoot, Log, TEXT("[BOOT] Initialize"));
 
-    if (!DataLoader::GetLoader())
-    {
-        DataLoader::Initialize();
-    }
-
     Collection.InitializeDependency(UStarshatterAssetRegistrySubsystem::StaticClass());
     Collection.InitializeDependency(UFontManagerSubsystem::StaticClass());
     Collection.InitializeDependency(UStarshatterAudioSubsystem::StaticClass());
@@ -167,7 +161,6 @@ void USSWBootSubsystem::Initialize(FSubsystemCollectionBase& Collection)
             return;
         }
 
-        BootLegacyDataLoader(Ctx);
         BootSystemDesignLoader(Ctx);
         BootWeaponDesignLoader(Ctx);
         BootShipDesignLoader(Ctx);
@@ -207,7 +200,6 @@ void USSWBootSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
     if (BuildContext(Ctx))
     {
-        BootLegacyDataLoader(Ctx);
 
         BootFonts(Ctx);
         BootAudio(Ctx);
@@ -279,22 +271,6 @@ bool USSWBootSubsystem::BuildContext(FBootContext& OutCtx)
     return true;
 }
 
-void USSWBootSubsystem::BootLegacyDataLoader(const FBootContext& Ctx)
-{
-    if (!DataLoader::GetLoader())
-    {
-        UE_LOG(LogSSWBoot, Log, TEXT("[BOOT] Initializing legacy DataLoader."));
-        DataLoader::Initialize();
-    }
-
-    if (!DataLoader::GetLoader())
-    {
-        UE_LOG(LogSSWBoot, Error, TEXT("[BOOT] DataLoader initialization failed."));
-        return;
-    }
-
-    UE_LOG(LogSSWBoot, Log, TEXT("[BOOT] DataLoader ready."));
-}
 
 bool USSWBootSubsystem::BootAssets()
 {
@@ -340,7 +316,6 @@ bool USSWBootSubsystem::BootAssets()
         TEXT("Data.ZonesTable"),
 
         TEXT("UI.MenuScreenClass"),
-        TEXT("UI.CampaignScreenClass"),
         TEXT("UI.CampaignSelectScreenClass"),
         TEXT("UI.CampaignLoadClass"),
         TEXT("UI.MissionDebriefClass"),
@@ -352,7 +327,6 @@ bool USSWBootSubsystem::BootAssets()
         TEXT("UI.TacRefScreenClass"),
         TEXT("UI.CmdMessageDlgClass"),
         TEXT("UI.MissionScreenClass"),
-        TEXT("UI.CampaignSceneClass"),
         TEXT("UI.WeaponsScreenClass"),
         TEXT("UI.SingleMissionClass"),
         TEXT("UI.CustomMissionScreenClass"),
@@ -391,7 +365,12 @@ bool USSWBootSubsystem::BootAssets()
         TEXT("UI.OpsSectorMapPopupClass"),
         TEXT("UI.OpsPilotSortiePopupClass"),
         TEXT("UI.OpsRegionOOBPopupClass"),
+        TEXT("UI.TaskforcePopupClass"),
+        TEXT("UI.FleetOperationsPopupClass"),
+        TEXT("UI.CarrierOperationsPopupClass"),
+        TEXT("UI.CarrierRecoveryPopupClass"),
         TEXT("UI.OpsLoadoutPopupClass"),
+        TEXT("UI.PlayerWardrobePopupClass"),
         TEXT("UI.OpsMissionPopupClass"),
 
         TEXT("UI.Theme.MenuButton.Normal"),

@@ -67,8 +67,12 @@ class STARSHATTERWARS_API UMissionBriefingDlg : public UBaseScreen
 
 public:
     UMissionWeaponDlg* GetOrionLoadoutEditor() const { return MissionWepPanel; }
-    bool OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen);
+    bool OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen, class AOrionReadyRoomTerminal* Terminal = nullptr);
+    bool OpenOrionWardrobe(class AStarshatterWarsCharacter& Character);
+    bool TryLeaveGroundBriefing(class AStarshatterWarsCharacter& Character, bool bExecute);
     bool HandleOrionWalkthroughEscape(APlayerController& Player);
+    bool ToggleOrionInformation(APlayerController& Player);
+    bool IsOrionInformationOpen() const { return OrionInformationPopup.IsValid(); }
     bool HandleContactsRadioKey(const FKey& Key);
     void MoveContactsPanel(FVector2D PreviousCursor, FVector2D Cursor);
     UMissionBriefingDlg(const FObjectInitializer& ObjectInitializer);
@@ -159,6 +163,9 @@ protected:
     void CloseEngineering();
     TSharedPtr<SWidget> WeaponsPopup;
     TSharedPtr<SWidget> FlightPanelToolbar;
+    TSharedPtr<SWidget> OrionInformationButtons;
+    TSharedPtr<SWidget> OrionInformationPopup;
+    void CloseOrionInformation();
     void InstallFlightPanelToolbar();
     TSharedPtr<SWidget> ReferencePopup;
     TSharedPtr<SWidget> LiveOptionsPopup;
@@ -207,6 +214,7 @@ protected:
     void CloseMiningDrones();
     UPROPERTY(Transient) TObjectPtr<class UFlightLogbookDlg> PlayersWidget;
     void TogglePlayers();
+    UFlightLogbookDlg* CreatePlayerLogbook();
     void ClosePlayers();
     void ToggleSkills();
     void CloseSkills();
@@ -245,14 +253,21 @@ protected:
     UPROPERTY(Transient) TObjectPtr<class UFlightTacticalReferenceDlg> FlightReferenceWidget;
     UPROPERTY(Transient) TObjectPtr<class ULiveOptionsDlg> LiveOptionsWidget;
     void ToggleFlightReference();
+    void OpenFlightReference(const FString& RepairContext = {}, const FString& RepairFilter = {});
     void CloseFlightReference();
+    bool OpenOrionCabinLibrary(class AOrionReadyRoomTerminal* Terminal = nullptr);
+    void CloseOrionCabinLibrary();
+    TSharedPtr<SWidget> CabinLibraryPopup;
+    UPROPERTY(Transient) TObjectPtr<class UFlightTacticalReferenceDlg> CabinReference;
+    UPROPERTY(Transient) TObjectPtr<class UFlightLogbookDlg> CabinPlayer;
+    UPROPERTY(Transient) TObjectPtr<class UPlayerWardrobeDlg> CabinWardrobe;
     void ToggleLiveOptions();
     void CloseLiveOptions();
     bool CanOpenFlightPanel() const;
     bool CanOpenCameraAndRadio() const;
     void UpdateFlightPanelInput(TSharedPtr<SWidget> Focus = nullptr);
     void AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRef<SWidget> Content, const TCHAR* Title,
-        int32 Index, FSimpleDelegate Close, bool bWide = false);
+        int32 Index, FSimpleDelegate Close, bool bWide = false, double MaxViewportWidthFraction = 1.0);
     void RemoveFloatingPanel(TSharedPtr<SWidget>& Panel);
     TSharedPtr<class SConstraintCanvas> FlightPanelCanvas;
     int32 FlightPanelZ = 0;
@@ -280,6 +295,13 @@ protected:
     UPROPERTY(Transient) TObjectPtr<UInputAction> FlightOpsPanelAction;
     TSharedPtr<SWidget> FlightOpsPopup;
     void ToggleFlightOpsPopup();
+    void OpenFleetReportRecovery(const struct FFleetRadioReport& Report);
+    void OpenContracts(FGuid RepairJourney);
+    UPROPERTY(Transient) TObjectPtr<class UCarrierRecoveryDlg> FleetReportRecovery;
+    void ToggleFleetOperationsPopup();
+
+    UPROPERTY(Transient)
+    TObjectPtr<class UFleetOperationsDlg> FleetOperationsWidget;
     void CloseFlightOpsPopup();
     void ToggleObjectivesPopup();
     void CloseObjectivesPopup();
@@ -428,10 +450,6 @@ protected:
     TWeakObjectPtr<AActor> MissionPlayerCameraActor;
     TWeakObjectPtr<APawn> OrionReadyingPawn;
     TArray<TWeakObjectPtr<APawn>> OrionReadyingCrew;
-    TWeakObjectPtr<APawn> PreviousReadyingPawn;
-    bool bSuspendedReadyingFlightInput = false;
-    FBox MissionPlayerLocalBounds = FBox(ForceInit);
-    double MissionPlayerCameraSearchTime = 0;
     UPROPERTY(Transient) TObjectPtr<ULevelStreamingDynamic> OrionBriefingRoom;
     UPROPERTY(Transient) TObjectPtr<ULevelStreamingDynamic> OrionStarboardBriefingRoom;
     TWeakObjectPtr<ULevelSequencePlayer> OrionBriefingPlayer;
@@ -440,8 +458,15 @@ protected:
     bool bAttemptedOrionBriefing = false;
     bool bOrionBriefingPlaying = false;
     bool bOrionBriefingStarted = false;
+    bool bBriefingWaitingForSceneReveal = false;
     TWeakObjectPtr<class ALevelSequenceActor> OrionBriefingSequence;
     TWeakObjectPtr<AActor> OrionBriefingSeat;
+    TWeakObjectPtr<APawn> PreviousReadyingPawn;
+    bool bGroundBriefingReleased = false;
+    bool bGroundBriefingRoom = false;
+    bool bSuspendedReadyingFlightInput = false;
+    FBox MissionPlayerLocalBounds = FBox(ForceInit);
+    double MissionPlayerCameraSearchTime = 0;
     double MissionPlayerCameraDistance = 0;
     UPROPERTY(Transient) TObjectPtr<UInputAction> MissionCameraViewAction;
     void OnTargetZoom(const FInputActionValue& Value);

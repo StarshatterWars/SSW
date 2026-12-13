@@ -7,6 +7,8 @@
 	"storyPoints": 250,
 	"rowName": "None",
 	"id": 4004,
+	"briefingVoiceOver": "Protect Alliance Delegation. Intercept Rogue Interceptors.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador", "Omari": "/Game/Audio/Mission/Omari/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador", "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador", "Lani": "/Game/Audio/Mission/Lani/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador", "Asha": "/Game/Audio/Mission/Asha/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador", "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador", "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador"},
 	"missionName": "Tarsus: Diplomatic Escort",
 	"maxPlayers": 0,
 	"missionRegion": "Tarsus",

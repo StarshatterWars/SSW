@@ -82,7 +82,7 @@ internal sealed class EconomyServerManager:IDisposable
         string? exe=FindExecutable(game);if(exe is null)return new("NOT INSTALLED","The native economy package will be included with the verified live-economy build.",pinnedEndpoint);
         if(!ReadyPackage(exe))return new("INTEGRATION PENDING","The installed native economy package is incomplete or not verified for standby startup.",pinnedEndpoint);
         if(started is not null){
-            if(!started.HasExited)return new("STARTING","Loading the persistent local NPC economy…",pinnedEndpoint);
+            if(!started.HasExited)return new("STARTING","Loading the persistent local NPC economy...",pinnedEndpoint);
             started.Dispose();started=null;
         }
         if(startAttempts>=3)return new("START FAILED","The economy could not restart after three attempts. Its checkpoint is retained; inspect the service before retrying.",pinnedEndpoint);
@@ -91,7 +91,7 @@ internal sealed class EconomyServerManager:IDisposable
         var start=StartInfo(exe,stateDirectory,uri.Port);
         ++startAttempts;nextStartAttempt=DateTimeOffset.UtcNow.AddSeconds(Math.Min(60,5*startAttempts));
         Directory.CreateDirectory(stateDirectory);started=Process.Start(start)??throw new IOException("Native economy service could not start.");
-        return new("STARTING","Starting the persistent local NPC economy…",pinnedEndpoint);
+        return new("STARTING","Starting the persistent local NPC economy...",pinnedEndpoint);
     }
     internal static ProcessStartInfo StartInfo(string exe,string state,int port)
     {

@@ -66,8 +66,10 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
     Actor = World->SpawnActor<AExplosionActor>(Class, Position, FRotator::ZeroRotator, Params);
    }
    if(!Actor)continue;
-   Actor->SetActorScale3D(Actor->GetActorScale3D()*GetPresentationUnitsPerMeter(Region));
-   const float DisplayScale=State.ExplosionScale*(State.bMuzzleFlash?AMuzzleFlashExplosionActor::PresentationSize:1.f);
+   // Quantum's billboard and particle system share the ship-sized envelope.
+   const bool bQuantum = State.Type == EExplosionType::QUANTUM_FLASH;
+   Actor->SetActorScale3D(Actor->GetActorScale3D()*GetPresentationUnitsPerMeter(Region)*(bQuantum ? State.ExplosionScale : 1.f));
+   const float DisplayScale=(bQuantum ? 1.f : State.ExplosionScale)*(State.bMuzzleFlash?AMuzzleFlashExplosionActor::PresentationSize:1.f);
    if(auto* M=Cast<AMuzzleFlashExplosionActor>(Actor))M->SetFlashAppearance(State.FlashId,DisplayScale);
    ExplosionVisuals.Add(P.Key,Actor);Actor->PlayExplosion(DisplayScale,State.ParticleScale,State.Lifetime);
   }

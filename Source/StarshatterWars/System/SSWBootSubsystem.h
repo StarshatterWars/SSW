@@ -169,7 +169,6 @@ private:
     bool BootAssets();
     bool BootUI();
 
-    void BootLegacyDataLoader(const FBootContext& Ctx);
 
     void BootFonts(const FBootContext& Ctx);
     void BootAudio(const FBootContext& Ctx);

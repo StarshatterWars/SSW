@@ -26,6 +26,20 @@
 #include "Math/Vector.h"
 #include "GameStructs.h"
 
+struct FFleetRadioReport
+{
+    uint64 Sequence = 0;
+    int32 ShipId = 0;
+    FGuid HullId;
+    bool bAcknowledged = false;
+    FString ShipName;
+    FString System;
+    FString Sector;
+    FString TaskForce;
+    FString Message;
+    bool bRecovery = false;
+};
+
 // +--------------------------------------------------------------------+
 
 class SimElement;
@@ -51,12 +65,16 @@ public:
 	static void          Transmit(RadioMessage* msg);
 	static void          DiscardMessages();
 	static Text          TranslateVox(const char* phrase);
+    static TArray<FFleetRadioReport> IncomingFleetReports();
+    static bool AcknowledgeFleetReport(uint64 Sequence);
 
 	void                 SendRadioMessage(RadioMessage* msg);
 	void                 DisplayMessage(RadioMessage* msg);
 
 protected:
 	List<RadioMessage>   traffic;
+    TArray<FFleetRadioReport> FleetReports;
+    uint64 NextReportSequence = 1;
 
 	static RadioTraffic* radio_traffic;
 };

@@ -51,7 +51,6 @@ public:
     MissionTemplate(int32 id, const FString& filename = TEXT(""), const FString& path = TEXT(""));
     virtual ~MissionTemplate();
 
-    virtual bool           Load(const char* filename = 0, const char* path = 0);
 
     // accessors/mutators:
     virtual MissionElement* FindElement(const char* name);

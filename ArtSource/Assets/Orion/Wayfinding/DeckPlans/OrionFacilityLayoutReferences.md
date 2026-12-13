@@ -1,0 +1,24 @@
+# Orion facility layout references
+
+1. **Layout reference.** For every Orion room type, use Mongoose Publishing's *Babylon 5 Guide to the Station* alongside the Orion room catalog during room blockout. The page ranges below refer to the printed chapter numbers in the guide. They are research starting points. The layout rules are Orion design decisions.
+2. **Use asset-pack meshes as donors.** Remodel architecture, furniture, consoles, and major equipment in Blender to fit the Orion carrier aesthetic. Save the editable sources in ArtSource and import the refits as Orion assets. Tiny loose items such as cards and glasses can use their pack meshes.
+3. **Bolt fixed furnishings to walls or decks.** Use visible brackets, frames, plinths or pedestals as appropriate. Wall-mount fixtures where practical and use deck anchors for fixed seating and equipment. Preserve intentionally movable chairs and small loose props.
+4. **Reuse templates for repeating rooms.** Keep one editable Unreal level template per room type under /Game/Orion/Rooms. Place it through the JSON room index using its catalog ID, grid position, and 0, 90, 180 or 270 degrees of yaw at unit scale. Use a handed variant only when rotation cannot align the entrance or fixtures. Keep berth numbers, occupant names, and signage on the placement so copies can share the same layout.
+5. **Assign berthing by rank.** Chief Petty Officers and above receive a private berth. Enlisted personnel below Chief Petty Officer use shared berthing. Chief Petty Officers, Senior Chief Petty Officers, and Chief Warrant Officers get private cabins sized to the junior officer footprint. Master Chief Petty Officers use the senior quarters tier. Command cabins retain their existing tier.
+6. **Furnish for the room function.** Use a few complete furnishing groups with a clear purpose. Give each room a focal point and use built-in storage or wall equipment where it helps the space feel occupied. Leave door approaches, work clearances and circulation open.
+
+| Orion room types | Guide sections | Apply in Orion |
+| --- | --- | --- |
+| RT01, RT04–07 and RT19 · Berthing and lockers | Blue Sector, pp. 13–27. Green Sector, pp. 56–62. | Use a clear transition from corridor to private cabin. Put locker and washroom access near the entry so the bunk area stays clear. Use the existing Orion berth templates. |
+| RT02, RT08–11, RT28–29 and RT39 · Messes, lounges and clubs | Red Sector, pp. 28–55. The Garden, pp. 63–71. | Give each public room a recognizable entrance and gathering point. Keep the serving line and galley access clear of seating. Put the lounge and bar at the observation frontage where the hull permits. |
+| RT15–17, RT37 and RT48 · Duty, administration and security | Blue Sector, pp. 13–27. | Put a visible duty or security desk near the approach, with protected records and staff rooms behind it. |
+| RT22–26 · Laboratories and medical facilities | Blue Sector, pp. 13–27. | Use a shared treatment ward backed by an office, triage and stores. Route isolation patients through vestibules and provide staff access to the observation room. |
+| RT12–13, RT27, RT30–31, RT40–41 and RT56 · Command and briefing | Blue Sector, pp. 13–27. | Group briefing, plot and communications functions off a controlled approach. Keep traffic out of working console arcs and preserve views across the bridge. |
+| RT20–21, RT32–36 and RT49–55 · Maintenance, stores and engineering | Grey Sector, pp. 79–86. Yellow Sector, pp. 87–90. | Group workshops around service circulation. Put tool issue by the approach, with heavy repair and plant access deeper in the compartment. Size aisles to equipment movement. |
+| RT46–47 and RT57–60 · Flight control and launch bay support | Blue Sector, pp. 13–27. | Separate observation and control from service circulation. Preserve sightlines to the launch lanes and use Orion’s existing catwalk and bay envelope. |
+
+| RT03 and RT18 · Communal heads and crew support | Blue Sector, pp. 13–27. | Keep shared circulation clear of cubicle doors and give each shower its own enclosure. Place supplies and service access along the support wall. |
+| RT14 and RT38 · Training and physical conditioning | Red Sector, pp. 28–55. | Reserve the center for training, place equipment and storage along the perimeter, and keep the entry clear. |
+| RT42–45 · Armory and aviation ordnance | Blue Sector, pp. 13–27. Use Orion carrier requirements for the internal layout. | Provide controlled access and a continuous service route to staging. Keep public circulation outside the ordnance route. |
+
+Fit layouts to the 1 m Orion grid, existing hull and corridor walls, and fixed door openings. Give each room an editable level instance. Verify clearance and seat orientation after rotating a template. Check specialized carrier spaces against Orion’s fighter dimensions and operational paths.

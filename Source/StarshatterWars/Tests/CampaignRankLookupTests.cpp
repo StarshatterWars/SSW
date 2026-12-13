@@ -18,7 +18,7 @@ bool FCampaignRankLookupTest::RunTest(const FString& Parameters)
     Data->MedalsDataTable=NewObject<UDataTable>(Data);Data->MedalsDataTable->RowStruct=FMedalInfo::StaticStruct();
     Data->LoadAwardTables();UAwardInfoRegistry::Initialize(Data->RanksDataTable,Data->MedalsDataTable);
     FString Definition;
-    TestTrue(TEXT("Authored rank definitions exist"),FFileHelper::LoadFileToString(Definition,*(FPaths::ProjectContentDir()/TEXT("GameData/Awards/Awards.def"))));
+    TestTrue(TEXT("Authored rank definitions exist"),FFileHelper::LoadFileToString(Definition,*(FPaths::ProjectContentDir()/TEXT("GameData/Awards/awards.json"))));
     // Verify every loaded authored rank, including admiral grades omitted by the old implementation.
     int32 Found=0;
     for(int32 I=0;I<128;++I) if(const FRankInfo* Rank=UAwardInfoRegistry::FindRank(I))

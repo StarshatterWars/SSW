@@ -21,7 +21,6 @@
 
 #include "Game.h"
 // Bitmap removed: render assets are Unreal UTexture2D*
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "List.h"
 

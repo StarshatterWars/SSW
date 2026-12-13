@@ -35,7 +35,7 @@ public:
             {auto* E=ActiveModel->GetElements()[I];if(InRegion(E->GetRegion().data()))Add(E->GetLocation());for(int J=0;J<E->NavList().size();++J)if(InRegion(E->NavList()[J]->GetRegionName()))Add(E->NavList()[J]->GetLocation());}
             if(Found){Center=(Min+Max)*.5;Scale=FMath::Max(50.,FMath::Max((Max.X-Min.X)/FMath::Max(1.,Size.X*.8),(Max.Y-Min.Y)/FMath::Max(1.,Size.Y*.7)));}
         }
-        FSlateDrawElement::MakeBox(Out,Layer,G.ToPaintGeometry(),FCoreStyle::Get().GetBrush("WhiteBrush"),ESlateDrawEffect::None,FLinearColor(.015,.025,.04,1));
+        FSlateDrawElement::MakeBox(Out,Layer,G.ToPaintGeometry(),FCoreStyle::Get().GetBrush("WhiteBrush"),ESlateDrawEffect::None,FLinearColor(.015f,.025f,.04f,1));
         auto Line=[&](FVector2D A,FVector2D B,FLinearColor C){TArray<FVector2D> P{A,B};FSlateDrawElement::MakeLines(Out,Layer+1,G.ToPaintGeometry(),P,ESlateDrawEffect::None,C,true,1);};
         const double AuthoredSpacing = Source.IsValid() && Source->RegionGridSpacing
             ? Source->RegionGridSpacing() : 0.0;
@@ -67,7 +67,7 @@ public:
         for(int I=0;I<M->GetElements().size();++I)
         {
             auto* E=M->GetElements()[I];if(!InRegion(E->GetRegion().data()))continue;
-            const FLinearColor Color=I==Element?FLinearColor::Yellow:FLinearColor(.2,.8,1);
+            const FLinearColor Color=I==Element?FLinearColor::Yellow:FLinearColor(.2f,.8f,1);
             FVector2D Previous=Project(E->GetLocation(),Size);Line(Previous-FVector2D(6,0),Previous+FVector2D(6,0),Color);Line(Previous-FVector2D(0,6),Previous+FVector2D(0,6),Color);
             Label(Previous+FVector2D(8,0),ANSI_TO_TCHAR(E->GetName()),Color);
             for(int J=0;J<E->NavList().size();++J)

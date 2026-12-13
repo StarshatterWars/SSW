@@ -243,9 +243,7 @@ bool UAgentCatalogSubsystem::CanReplayTrainingTest(int32 MissionId,FName AgentId
     const auto* Players=Game->GetSubsystem<UStarshatterPlayerSubsystem>();
     const bool Completed=Game->GetTrainingAgent().IsCompleted(Key,MissionId) ||
         (Players && Players->GetPlayerInfo().HasCompletedMission(Campaign::TRAINING_CAMPAIGN,MissionId));
-    const auto Queue=Game->GetTrainingAgent().GetQueue(Key);
-    const bool QueueAvailable=Queue.IsEmpty() || (FStationServices::IsDocked() &&
-        !Queue.ContainsByPredicate([](const AgentAI::FAssignment& Item){return Item.MissionId<101 || Item.MissionId>107 || Item.bTestReplay;}));
+    const bool QueueAvailable = Game->GetTrainingAgent().CanQueueTestReplay(Key, MissionId, FStationServices::IsDocked());
     return Pilot->GetRank()>=FTrainingTestRules::RequiredRank(MissionId) && (Skill.IsNone() || (Skills && Skills->HasSkill(Skill))) && Completed && QueueAvailable;
 }
 
@@ -259,8 +257,6 @@ bool UAgentCatalogSubsystem::CanAccept(int32 MissionId, FName AgentId) const
     if(MissionId==FreeFlightAssignment::Id)
     {
         const auto* Progress=Game->GetSubsystem<UStarshatterPlayerSubsystem>();
-        const auto Queue=Game->GetTrainingAgent().GetQueue(AgentAI::PilotKey(*Pilot));
-        if(Queue.ContainsByPredicate([](const AgentAI::FAssignment& Assignment){return Assignment.MissionId!=FreeFlightAssignment::Id;}))return false;
         return Progress && Agent->MissionIds.Contains(MissionId) && FreeFlightAssignment::Unlocked(Pilot->GetRank(),Progress->GetPlayerInfo()) && FStationServices::IsDocked();
     }
     if(DynamicMissionAI::IsDynamic(MissionId))
@@ -425,9 +421,6 @@ FText UAgentCatalogSubsystem::GetTrainingRequirement(int32 Id) const
         const auto* Progress=Context?Context->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;
         if(!Progress || !FreeFlightAssignment::Unlocked(Character->GetRank(),Progress->GetPlayerInfo()))
             return INVTEXT("Complete T1–T4 before requesting independent flight.");
-        const auto Queue=Context->GetTrainingAgent().GetQueue(AgentAI::PilotKey(*Character));
-        if(Queue.ContainsByPredicate([](const AgentAI::FAssignment& Assignment){return Assignment.MissionId!=FreeFlightAssignment::Id;}))
-            return INVTEXT("Complete or abandon your current assignment before requesting Free Flight.");
         if(!FStationServices::IsDocked())return INVTEXT("Dock at a friendly base to request departure clearance.");
         return INVTEXT("Accept and start this clearance, then use Launch. Fly your active craft in the live universe. Repeatable; no mission rewards.");
     }

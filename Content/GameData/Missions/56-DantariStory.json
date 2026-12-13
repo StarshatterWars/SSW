@@ -4,6 +4,8 @@
   "storyPoints": 110,
   "rowName": "Mission_056",
   "id": 56,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R56_DantariStory.VO_R56_DantariStory"},
+  "briefingVoiceOver": "The Directorate observatory at Tal Vesta is feeding tracking data to Alliance ships. Kendra and Pelorat are exposed to an approaching relief flight. Break its fighter screen and protect the Separatist ships; avoid the civilian research structures. Keep Kendra safe, stop Vanguard, and return safely.",
   "missionName": "Meridian: The Observatory Screen",
   "maxPlayers": 0,
   "missionRegion": "Solus",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": true,
   "element": [
+    {"name": "Lanner", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -17000, "z": 11400}},
+    {"name": "Connel", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -17000, "z": 6600}},
     {
       "name": "Secession Tender",
       "carrier": "",
@@ -216,7 +220,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

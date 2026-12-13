@@ -12,7 +12,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMasslessBoltParityTest,"Starshatter.Weapons.Bo
 bool FMasslessBoltParityTest::RunTest(const FString&)
 {
  const auto Before=WeaponDesignRegistry::GetAll();ON_SCOPE_EXIT{WeaponDesignRegistry::Clear();for(const auto& P:Before)WeaponDesignRegistry::RegisterDesign(P.Key,P.Value);};
- auto* Loader=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/Wep.def");const auto Ansi=StringCast<ANSICHAR>(*File);Loader->LoadWeaponDesign(Ansi.Get());
+ auto* Loader=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());Loader->LoadWeaponDesigns();
  TSet<FName> Seen;int Bolts=0,Turrets=0;
  for(const auto& P:WeaponDesignRegistry::GetAll()){
   const auto& R=P.Value;const FName Name(R.Name);if(Seen.Contains(Name))continue;Seen.Add(Name);auto* D=WeaponDesignRegistry::FindLegacy(Name);if(!TestNotNull(*R.Name,D))continue;

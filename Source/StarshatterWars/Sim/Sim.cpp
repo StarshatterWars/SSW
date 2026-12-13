@@ -13,6 +13,7 @@
 */
 
 #include "Sim.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "NativeSimulationWorker.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "LedgerCommandAI.h"
@@ -114,7 +115,6 @@
 #include "ShipLoad.h"
 #include "Sprite.h"
 #include "SimLight.h"
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "MouseController.h"
 #include "PlayerCharacter.h"
@@ -381,7 +381,6 @@ Sim::Sim(MotionController* InCtrl)
 {
     MarketChangeHandle=FSimDataEvents::Changed().AddLambda([this](const FEconomyState& State){if(&ReadEconomy()==&State){bMarketDirty=true;bContractDirty=true;++EconomyRevision;}});
 	Drive::Initialize();
-	Explosion::Initialize();
 	FlightDeck::Initialize();
 	NavLight::Initialize();
 	SimShot::Initialize();
@@ -2946,6 +2945,7 @@ const FSSWProductionStock* Sim::GetProductionStock(const FSSWProductionFacility&
 
 void Sim::TickIndustry(double Seconds)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_LegacyIndustry);
     TrafficAI::TickLegacyIndustry(*this,Seconds);
 }
 
@@ -3366,12 +3366,16 @@ Sim::ExecFrame(double DeltaSeconds)
 			continue;
 		if (ExecRegion == active_region || ExecRegion->GetNumShips() == 0)
 			continue;
+        TRACE_CPUPROFILER_EVENT_SCOPE(SSW_InactiveRegionSimulation);
 		ExecRegion->ExecFrame(DeltaSeconds);
 		break;
 	}
 
 	if (active_region)
+    {
+        TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ActiveRegionSimulation);
 		active_region->ExecFrame(DeltaSeconds);
+    }
 
     EnsureTrainingSurfaceBase();
     if(mission && mission->IsFreeFlight() && bPlayerDocked)
@@ -3590,6 +3594,9 @@ Sim::ResolveHyperList()
 							// jump->loc is map-authored destination.
 							// Convert once when moving live sim object.
 							s->MoveTo(OtherHand(jump->loc) + Delta);
+                            if (HasSimulationAuthority())
+                                if (auto* Story = Campaign::GetCampaign())
+                                    FCampaignFleet::CaptureHull(*Story, *s);
 
 							s->ClearTrack();
 
@@ -3626,6 +3633,9 @@ Sim::ResolveHyperList()
 					// jump->loc is map-authored destination.
 					// Convert once here.
 					jumpship->MoveTo(OtherHand(jump->loc));
+                    if (HasSimulationAuthority())
+                        if (auto* Story = Campaign::GetCampaign())
+                            FCampaignFleet::CaptureHull(*Story, *jumpship);
 
                     // Reposition parked aircraft in the destination frame before
                     // activating the player's new sector and copying its camera.

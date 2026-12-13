@@ -36,17 +36,6 @@ static void SetCombatant(CombatGroup* g, Combatant* c)
 
 // +--------------------------------------------------------------------+
 
-Combatant::Combatant(const char* com_name, const char* fname, int team)
-	: name(com_name), iff(team), score(0), force(0)
-{
-	for (int i = 0; i < 6; i++)
-		target_factor[i] = 1;
-
-	target_factor[2] = 1000;
-
-	if (fname)
-		force = CombatGroup::LoadOrderOfBattle(fname, iff, this);
-}
 
 Combatant::Combatant(const char* com_name, CombatGroup* f)
 	: name(com_name), iff(0), score(0), force(f)

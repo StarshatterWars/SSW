@@ -40,7 +40,6 @@
 #include "GameStructs.h"
 
 // Legacy parsing / registry headers (kept for now)
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "Random.h"
 #include "FormatUtil.h"
@@ -123,7 +122,6 @@ public:
     // Combat groups (copy from GameData first)
     // =====================================================================
     void InitializeCombatRoster();
-    void LoadCombatRoster(const char* InFilename, int32 Team);
     void ReadCombatRosterData();
 
     // =====================================================================

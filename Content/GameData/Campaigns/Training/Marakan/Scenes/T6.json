@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T6.VO_Marakan_T6"
-  },
-  "briefingVoiceOver": "Take command of Mahan. Locate Tarkis and confirm its identity before you engage. Keep the surrounding traffic clear of the exercise.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
   "rowName": "Marakan_Training_106",
   "id": 106,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T6.VO_Marakan_T6"
+  },
+  "briefingVoiceOver": "Take command of Mahan. Locate Tarkis and confirm its identity before you engage. Keep the surrounding traffic clear of the exercise.",
   "missionName": "Destroyer Qualifications",
   "maxPlayers": 0,
   "missionRegion": "Ramek",

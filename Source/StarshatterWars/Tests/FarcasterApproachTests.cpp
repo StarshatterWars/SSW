@@ -15,7 +15,7 @@ bool FUnnamedFarcasterDesignTest::RunTest(const FString&)
     Gate.EndPoint = FVector(0, 0, 1000);
     Gate.ApproachPoints.Add(FVector(0, 0, -2000));
 
-    TUniquePtr<ShipDesign> Design(ShipDesignRegistry::ConvertToLegacyDesign(TEXT("Farcaster"), Row, false));
+    TUniquePtr<ShipDesign> Design(ShipDesignRegistry::ConvertToLegacyDesign(TEXT("Farcaster"), Row));
     if (!TestNotNull(TEXT("Converted gate"), Design.Get()) ||
         !TestNotNull(TEXT("Unnamed drive is provisioned"), Design->farcaster))
         return false;

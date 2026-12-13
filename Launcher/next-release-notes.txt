@@ -1,1 +1,1 @@
-Alpha Phase 6 begins with 100× fleet presentation in offline space flight. Simulation units remain in metres. Falcon launch camera handoff and live Quantum and Farcaster jumps were verified on Intel Iris Xe. The jump tests completed without Niagara tile-recache warnings.
+Alpha Phase 6 begins with 100x fleet presentation in offline space flight. Simulation units remain in metres. Falcon launch camera handoff and live Quantum and Farcaster jumps were verified on Intel Iris Xe. The jump tests completed without Niagara tile-recache warnings.

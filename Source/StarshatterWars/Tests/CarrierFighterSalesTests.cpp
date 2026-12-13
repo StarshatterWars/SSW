@@ -11,7 +11,6 @@
 #include "FlightDeck.h"
 #include "FlightOpsAccessRules.h"
 #include "Ship.h"
-#include "DataLoader.h"
 #include "EconomyRuntime.h"
 #include "PlayerSaveGame.h"
 #include "Kismet/GameplayStatics.h"
@@ -21,7 +20,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCarrierFighterSalesTest,"Starshatter.StationSe
 bool FCarrierFighterSalesTest::RunTest(const FString&)
 {
     const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Old)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
-    const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
     FShipDesign Hull;Hull.ShipName=TEXT("Stormhawk");Hull.DisplayName=TEXT("Stormhawk");Hull.ShipType=int32(CLASSIFICATION::FIGHTER);Hull.Category=EShipCategory::Fighter;Hull.ShipEmpire=EShipEmpire::Terellian;Hull.BaseCost=574000;Hull.Mass=20;Hull.Integrity=100;
     ShipDesignRegistry::RegisterDesign(FName(TEXT("Stormhawk")),Hull);
     for(const TCHAR* Name:{TEXT("Falcon"),TEXT("Eagle"),TEXT("Thunderbolt"),TEXT("Zodiac")})

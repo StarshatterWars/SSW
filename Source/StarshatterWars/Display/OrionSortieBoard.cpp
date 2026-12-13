@@ -98,6 +98,18 @@ TSoftClassPtr<ANpcPilotCharacter> ResolveOrionNpcPilotCharacter(FName Callsign)
     return AuthoredOrionRoster().Characters.FindRef(Callsign);
 }
 
+FName ResolveOrionNpcPilotCallsignForPresenter(const FString& Presenter)
+{
+    if (Presenter.IsEmpty())
+        return NAME_None;
+
+    const FString ClassName = FString::Printf(TEXT("BP_MH_OrionPilot_%s_C"), *Presenter);
+    for (const auto& Entry : AuthoredOrionRoster().Characters)
+        if (Entry.Value.ToSoftObjectPath().GetAssetName() == ClassName)
+            return Entry.Key;
+    return NAME_None;
+}
+
 FText ResolveOrionNpcPilotName(FName Callsign)
 {
     const FSortieRow* Row = AuthoredOrionRoster().Pilots.FindByPredicate([Callsign](const FSortieRow& Entry)

@@ -33,7 +33,6 @@ bool FHUDInformationPanelTest::RunTest(const FString& Parameters)
     RadioView::Message("Delta 2 is attacking target. This longer status message must wrap within the instruction frame.");
     TArray<FRadioHUDLine> Lines;RadioView::GetHUDMessages(Lines);
     TestTrue(TEXT("Legacy message lifetime retained"),Lines.Num()==1 && Lines[0].ExpiresAt-FPlatformTime::Seconds()>9.0);
-    HUD->UpdateInformationMessages();
     TestTrue(TEXT("Drone mission radio update opens the panel automatically"),HUD->bShowInformation);
     TestFalse(TEXT("Messages temporarily replace caution"),HUD->bShowCaution);
     HUD->ToggleInformationPanel();TestTrue(TEXT("Pilot cannot dismiss active messages"),HUD->bShowInformation);
@@ -49,17 +48,18 @@ bool FHUDInformationPanelTest::RunTest(const FString& Parameters)
         TArray64<uint8> PNG;FImageUtils::PNGCompressImageArray(1280,720,Pixels,PNG);const FString Folder=FPaths::ProjectSavedDir()/TEXT("Automation/FirstRunAndLogo");IFileManager::Get().MakeDirectory(*Folder,true);
         TestTrue(TEXT("Instruction HUD capture saved"),FFileHelper::SaveArrayToFile(PNG,*(Folder/TEXT("HUDInformation.png"))));
     }
-    RadioView::ClearMessages();HUD->UpdateInformationMessages();
+    RadioView::ClearMessages();
     TestFalse(TEXT("The game hides the panel when its message queue drains"),HUD->bShowInformation);
     TestTrue(TEXT("Caution returns after the queue drains"),HUD->bShowCaution);
-    RadioView::Message("Training control: engage the next drone.");HUD->UpdateInformationMessages();
+    RadioView::Message("Training control: engage the next drone.");
     TestTrue(TEXT("Later drone instructions reopen the panel"),HUD->bShowInformation);
     HUD->bShowInformation=false;HUD->bShowCaution=true;
-    RadioView::Message("NO MISSION ASSIGNED. CLEARANCE DECLINED.",2);HUD->UpdateInformationMessages();
+    RadioView::Message("NO MISSION ASSIGNED. CLEARANCE DECLINED.",2);
     TestTrue(TEXT("Clearance refusal opens Information panel"),HUD->bShowInformation);
     TestFalse(TEXT("Clearance refusal replaces caution panel"),HUD->bShowCaution);
     TestTrue(TEXT("Exact clearance message reaches visible information rows"),HUD->InformationCaptions.Contains(TEXT("NO MISSION ASSIGNED. CLEARANCE DECLINED.")));
-    RadioView::ClearMessages();HUD->UpdateInformationMessages();TestEqual(TEXT("Expired/cleared messages leave no stale rows"),HUD->InformationRows->GetChildren()->Num(),0);
+    RadioView::ClearMessages();TestEqual(TEXT("Cleared messages leave no stale rows"),HUD->InformationRows->GetChildren()->Num(),0);
+    TestFalse(TEXT("Empty HUD leaves no expiry timer running"),HUD->InformationExpiryTimer.IsValid());
     return true;
 }
 #endif

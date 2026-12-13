@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T2.VO_Marakan_T2"
-  },
-  "briefingVoiceOver": "The Isham range is cleared. Launch your Raptor from Manticore, identify the practice drones, and engage. Recover on flight control’s order.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
   "rowName": "Marakan_Training_102",
   "id": 102,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T2.VO_Marakan_T2"
+  },
+  "briefingVoiceOver": "The Isham range is cleared. Launch your Raptor from Manticore, identify the practice drones, and engage. Recover on flight control’s order.",
   "missionName": "Target Practice",
   "maxPlayers": 0,
   "missionRegion": "Garden",
@@ -30,6 +30,8 @@
   "degrees": false,
   "once": false,
   "element": [
+    {"name": "Rapier", "commander": "Manticore", "design": "Broadsword", "roleName": "ESCORT", "regionName": "Garden", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+    {"name": "Silas Cave", "commander": "Manticore", "design": "Tiger", "roleName": "ESCORT", "regionName": "Garden", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
     {
       "name": "Manticore",
       "carrier": "",

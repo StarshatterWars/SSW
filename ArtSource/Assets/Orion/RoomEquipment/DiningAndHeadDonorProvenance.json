@@ -1,0 +1,38 @@
+{
+  "DiningTable": {
+    "path": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Table_B",
+    "materials": {
+      "M_Table_B_Inst": "/Game/SciFiOrionMarsLivingQuarters/Materials/FurnitureMaterials/M_Table_B_Inst.M_Table_B_Inst"
+    }
+  },
+  "DiningTableCompact": {
+    "path": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Table_B_Small",
+    "materials": {
+      "M_Table_B_Inst": "/Game/SciFiOrionMarsLivingQuarters/Materials/FurnitureMaterials/M_Table_B_Inst.M_Table_B_Inst"
+    }
+  },
+  "HeadVanity": {
+    "path": "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BathShowerSink",
+    "materials": {
+      "MI_BathShowerSink": "/Game/SciFiOrionMarsLivingQuarters/Materials/BedroomMaterials/MI_BathShowerSink.MI_BathShowerSink"
+    }
+  },
+  "HeadShowerFixture": {
+    "path": "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_ShowerHeadFaucet",
+    "materials": {
+      "MI_BathShowerFaucet": "/Game/SciFiOrionMarsLivingQuarters/Materials/BedroomMaterials/MI_BathShowerFaucet.MI_BathShowerFaucet"
+    }
+  },
+  "HeadToilet": {
+    "path": "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomToliet",
+    "materials": {
+      "MI_BedRoomToliet_LidUp": "/Game/SciFiOrionMarsLivingQuarters/Materials/BedroomMaterials/MI_BedRoomToliet_LidUp.MI_BedRoomToliet_LidUp"
+    }
+  },
+  "HeadToilet_LidUp": {
+    "path": "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomToliet_LidUp",
+    "materials": {
+      "MI_BedRoomToliet_LidUp": "/Game/SciFiOrionMarsLivingQuarters/Materials/BedroomMaterials/MI_BedRoomToliet_LidUp.MI_BedRoomToliet_LidUp"
+    }
+  }
+}

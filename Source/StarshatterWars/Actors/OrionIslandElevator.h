@@ -51,7 +51,7 @@ public:
     AOrionIslandElevator();
     void Tick(float DeltaSeconds) override;
     void Configure(const FOrionLiftPlacement& Placement);
-    virtual bool CallFromLanding(const ACharacter& Character);
+    virtual bool CallFromLanding(const ACharacter& Character, bool bExecute = true);
 
 protected:
     void BeginPlay() override;

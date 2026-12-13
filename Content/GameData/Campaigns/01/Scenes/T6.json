@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 106,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T6.VO_C01_T6", "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T6.VO_C01_T6"},
+	"briefingVoiceOver": "You're in command of the destroyer Mahan in the Dante sector. Find and destroy the opposing ship, Tarkis. You have one hour to complete the exercise. Confirm your target before you fire.",
 	"missionName": "Advanced Starship Combat",
 	"maxPlayers": 0,
 	"missionRegion": "Dante",

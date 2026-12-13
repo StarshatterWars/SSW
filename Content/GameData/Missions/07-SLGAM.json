@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R07_SLGAM.VO_R07_SLGAM"},
+	"briefingVoiceOver": "Two freighters need a screen through the pirate corridor. Take Durham alongside Kingston and escort Golden Hart and Silver Stag from the Tulkas jump point to the Nero farcaster in Silessia. Clear hostile contacts, get both ships through, and head back to Borova.",
 	"missionName": "07. Send Lawyers, Guns, and Money",
 	"maxPlayers": 0,
 	"missionRegion": "Tulkas",

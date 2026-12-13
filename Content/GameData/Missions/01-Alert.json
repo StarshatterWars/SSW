@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R01_Alert.VO_R01_Alert"},
+	"briefingVoiceOver": "The reconnaissance ship Vasquez missed its check-in along the Hegemony border. Archon has brought the Third Fleet screen into Aram to find her. Search your patrol area for wreckage or a distress signal, defend the carrier group, and return safely.",
 	"missionName": "01. Red Alert",
 	"maxPlayers": 0,
 	"missionRegion": "Aram",

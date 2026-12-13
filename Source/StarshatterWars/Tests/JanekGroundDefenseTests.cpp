@@ -3,7 +3,6 @@
 #include "Misc/AutomationTest.h"
 #include "ScopedTestWorldContext.h"
 #include "Misc/ScopeExit.h"
-#include "DataLoader.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
@@ -39,24 +38,14 @@ bool FJanekGroundDefenseTest::RunTest(const FString&)
     const FString Data = FPaths::ProjectContentDir() / TEXT("GameData");
     auto* Instance = NewObject<UGameInstance>();
     auto* Weapons = NewObject<UStarshatterWeaponDesignSubsystem>(Instance);
-    const auto WeaponPath = StringCast<ANSICHAR>(*(Data / TEXT("Weapons/Wep.def")));
-    Weapons->LoadWeaponDesign(WeaponPath.Get());
+    Weapons->LoadWeaponDesigns();
     auto* Table = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     if (!TestNotNull(TEXT("Ship data table"), Table)) return false;
     const auto* Falcon = Table->FindRow<FShipDesign>(TEXT("Falcon"), TEXT("Janek target"), false);
     if (!TestNotNull(TEXT("Falcon target design"), Falcon)) return false;
     ShipDesignRegistry::RegisterDesign(FName(TEXT("JanekDefenseTarget")), *Falcon);
     Ship Target("Janek target", "", ShipDesignRegistry::FindLegacy(FName(TEXT("JanekDefenseTarget"))), 1, 0, nullptr, false);
-    const bool bOwnLoader = !DataLoader::GetLoader();
-    if (bOwnLoader) DataLoader::Initialize();
-    DataLoader* Loader = DataLoader::GetLoader();
-    const Text PreviousPath = Loader->GetDataPath();
-    const bool bPreviousFileSystem = Loader->IsFileSystemEnabled();
-    Loader->UseFileSystem(true);
-    ON_SCOPE_EXIT {
-        if (bOwnLoader) DataLoader::Close();
-        else { Loader->SetDataPath(PreviousPath.data()); Loader->UseFileSystem(bPreviousFileSystem); }
-    };
+
     StarSystem Janus("Janus System", FVector::ZeroVector);
     TArray<FS_Galaxy> Systems; TArray<FRegion> Regions; FString Error;
     if (!TestTrue(TEXT("Galaxy JSON loads"), GalaxyJsonCatalog::Load(Data / TEXT("Galaxy/galaxy.json"), Systems, Regions, Error))) return false;

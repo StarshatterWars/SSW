@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R06_SEAD.VO_R06_SEAD"},
+	"briefingVoiceOver": "A radical faction has taken a Force reconnaissance crew hostage at Shadow Canyon on Radix Prime. Two Zodiac craft are inbound for the rescue. Fly low in your Thunderbolt, keep emissions down, and disable the base's air defenses before the rescue craft arrive.",
 	"missionName": "06. Supression of Enemy Air Defense",
 	"maxPlayers": 0,
 	"missionRegion": "Shadow Canyon",

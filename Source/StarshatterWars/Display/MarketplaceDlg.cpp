@@ -564,15 +564,15 @@ TSharedRef<SWidget> UMarketplaceDlg::RebuildWidget()
                 .SortMode_Lambda([Table,Id](){return Table->RecordSort==Id?Table->RecordSortMode:EColumnSortMode::None;})
                 .OnSort_Lambda([Table](EColumnSortPriority::Type,const FName& Id,EColumnSortMode::Type Mode){Table->RecordSort=Id;Table->RecordSortMode=Mode;Table->SortRecords();}));
         };
-        Column("Item",INVTEXT("ITEM"),2.2);Column("Kind",History?INVTEXT("TRANSACTION"):INVTEXT("SIDE"),1.5);
-        Column("Quantity",History?INVTEXT("QUANTITY"):INVTEXT("REMAINING"),1.2);Column("Price",INVTEXT("CR / UNIT"),1);
+        Column("Item",INVTEXT("ITEM"),2.2f);Column("Kind",History?INVTEXT("TRANSACTION"):INVTEXT("SIDE"),1.5f);
+        Column("Quantity",History?INVTEXT("QUANTITY"):INVTEXT("REMAINING"),1.2f);Column("Price",INVTEXT("CR / UNIT"),1);
         if(!History)
         {
             Column("Market",INVTEXT("MARKET"),2);
             Column("Filled",INVTEXT("FILLED"),1);
-            Column("ReservedCargo",INVTEXT("HELD UNITS"),1.2);
+            Column("ReservedCargo",INVTEXT("HELD UNITS"),1.2f);
         }
-        Column("Credits",History?INVTEXT("CREDITS"):INVTEXT("ESCROW CR"),1.2);Column("Status",History?INVTEXT("UTC"):INVTEXT("STATUS"),1.8);
+        Column("Credits",History?INVTEXT("CREDITS"):INVTEXT("ESCROW CR"),1.2f);Column("Status",History?INVTEXT("UTC"):INVTEXT("STATUS"),1.8f);
         return SNew(SListView<FMarketRecordPtr>).ListItemsSource(History?&Table->History:&Table->Orders).HeaderRow(Columns)
             .SelectionMode(ESelectionMode::Single)
             .OnSelectionChanged_Lambda([Table,History](FMarketRecordPtr Row,ESelectInfo::Type)

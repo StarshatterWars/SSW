@@ -1,6 +1,5 @@
 #include "Starshatter.h"
 
-#include "DataLoader.h"
 #include "MusicManager.h"
 #include "Mission.h"
 
@@ -33,7 +32,7 @@ bool Starshatter::Init()
     UE_LOG(LogStarshatter, Log, TEXT("[Starshatter] Init"));
 
     // Keep minimal legacy initialization only if still required
-    loader = DataLoader::GetLoader();
+
 
     return true;
 }

@@ -94,11 +94,11 @@ public partial class MainWindow : Window
                 var connection=await economyServer.RefreshAsync(game,closing.Token);closing.Token.ThrowIfCancellationRequested();
                 EconomyAddress.Text="Address: "+connection.Endpoint;
                 var state=connection.Status;
-                EconomySummary.Text=connection.Label+"\n"+connection.Detail+(state is null?"":$"\nPing {connection.PingMs:0} ms · uptime {TimeSpan.FromSeconds(state.UptimeSeconds):g} · revision {state.Revision:N0}\nInventories {state.Inventories:N0} · active jobs {state.ActiveJobs:N0} · freight deliveries {state.DeliveredFreight:N0}\nCheckpoint: {(state.CheckpointReady?"READY":"BLOCKED")}");
+                EconomySummary.Text=connection.Label+"\n"+connection.Detail+(state is null?"":$"\nPing {connection.PingMs:0} ms - uptime {TimeSpan.FromSeconds(state.UptimeSeconds):g} - revision {state.Revision:N0}\nInventories {state.Inventories:N0} - active jobs {state.ActiveJobs:N0} - freight deliveries {state.DeliveredFreight:N0}\nCheckpoint: {(state.CheckpointReady?"READY":"BLOCKED")}");
             }catch(OperationCanceledException)when(closing.IsCancellationRequested){break;}
             catch(ObjectDisposedException)when(closing.IsCancellationRequested){break;}
             catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException or System.ComponentModel.Win32Exception)
-            {EconomySummary.Text="ECONOMY · DISCONNECTED\n"+ex.Message;}
+            {EconomySummary.Text="ECONOMY - DISCONNECTED\n"+ex.Message;}
             try{await Task.Delay(2000,closing.Token);}catch(OperationCanceledException){break;}
         }
     }
@@ -111,16 +111,16 @@ public partial class MainWindow : Window
             {
                 var config=JsonSerializer.Deserialize<LauncherSettings>(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"launcher.json"),closing.Token),JsonOptions);
                 var connection=await universeServer.RefreshAsync(config?.UniverseServer??new UniverseServerSettings(),game,closing.Token);
-                UniverseIndicator.Text="UNIVERSE · "+connection.Label;
+                UniverseIndicator.Text="UNIVERSE - "+connection.Label;
                 UniverseIndicator.Foreground=new System.Windows.Media.SolidColorBrush(connection.Status?.Online==true?System.Windows.Media.Color.FromRgb(100,215,160):System.Windows.Media.Color.FromRgb(172,196,213));
                 var state=connection.Status;
-                ServerSummary.Text=connection.Detail+(state is null?"":$"\n{state.Server} · {state.ConnectedClients}/{state.MaximumClients} clients · revision {state.Revision:N0}\nUniverse GMT: {state.UniverseUtc} · uptime {TimeSpan.FromSeconds(Math.Max(0,state.UptimeSeconds)):g}");
+                ServerSummary.Text=connection.Detail+(state is null?"":$"\n{state.Server} - {state.ConnectedClients}/{state.MaximumClients} clients - revision {state.Revision:N0}\nUniverse GMT: {state.UniverseUtc} - uptime {TimeSpan.FromSeconds(Math.Max(0,state.UptimeSeconds)):g}");
                 ServerPlayers.ItemsSource=state?.Players??[];
             }
             catch(OperationCanceledException) when(closing.IsCancellationRequested){break;}
             catch(ObjectDisposedException) when(closing.IsCancellationRequested){break;}
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or System.ComponentModel.Win32Exception)
-            {UniverseIndicator.Text="UNIVERSE · DISCONNECTED";ServerSummary.Text=ex.Message;}
+            {UniverseIndicator.Text="UNIVERSE - DISCONNECTED";ServerSummary.Text=ex.Message;}
             try{await Task.Delay(2000,closing.Token);}catch(OperationCanceledException){break;}
         }
     }
@@ -175,7 +175,7 @@ public partial class MainWindow : Window
         {
             var document=JsonSerializer.Deserialize<RoadmapDocument>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"roadmap.json")),JsonOptions);
             if(document?.Phases is not {Length:>0})throw new InvalidDataException("Empty roadmap");
-            RoadmapNotice.Text=$"Updated {document.Updated} · {document.Notice}";
+            RoadmapNotice.Text=$"Updated {document.Updated} - {document.Notice}";
             foreach(var phase in document.Phases)
             {
                 var body=new System.Windows.Controls.StackPanel();
@@ -284,7 +284,7 @@ public partial class MainWindow : Window
     {
         if (busy || game is null) return;
         SetBusy(true);
-        LaunchStatus.Text = "Checking installed game version…";
+        LaunchStatus.Text = "Checking installed game version...";
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(closing.Token);
         timeout.CancelAfter(TimeSpan.FromMinutes(3));
         try
@@ -316,7 +316,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            LaunchStatus.Text = provider == "EOS" ? "Signing in with Epic…" : "Checking the Steam session…";
+            LaunchStatus.Text = provider == "EOS" ? "Signing in with Epic..." : "Checking the Steam session...";
             if (provider == "EOS")
             {
                 string artifact = await PlatformSignIn.EpicAsync(game, sourceGame ?? game, timeout.Token);
@@ -373,14 +373,14 @@ public partial class MainWindow : Window
         {
             string root = Path.GetDirectoryName(game)!;
             using var installLock = new FileStream(Path.Combine(root, LocalInstaller.LockName), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-            LaunchStatus.Text = "Checking pilot recovery checkpoints…";
+            LaunchStatus.Text = "Checking pilot recovery checkpoints...";
             var available = await PilotRecovery.RunAsync(game, null, closing.Token);
             if (available.Checkpoints is not { Length: > 0 })
             { LaunchStatus.Text = "No complete, valid pilot recovery checkpoints were found."; return; }
             var dialog = new PilotRecoveryWindow(available.Checkpoints) { Owner = this };
             if (dialog.ShowDialog() != true || dialog.Selected is null) { LaunchStatus.Text = "Recovery cancelled. Saves were not changed."; return; }
             if (GameIsRunning()) throw new IOException("Close Starshatter Wars before restoring the checkpoint.");
-            LaunchStatus.Text = "Backing up saves, verifying the checkpoint and restoring the pilot…";
+            LaunchStatus.Text = "Backing up saves, verifying the checkpoint and restoring the pilot...";
             var restored = await PilotRecovery.RunAsync(game, dialog.Selected, closing.Token);
             LaunchStatus.Text = $"Pilot restored. Backup: {restored.Backup}";
             MessageBox.Show(this, $"Pilot save restored successfully.\n\nYour previous saves are backed up here:\n{restored.Backup}", "Recover Pilot Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -486,7 +486,7 @@ public partial class MainWindow : Window
                     TransferBar.IsIndeterminate = state.Total <= 0;
                     TransferBar.Value = state.Total > 0 ? 100.0 * state.Bytes / state.Total : 0;
                     LaunchStatus.Text = state.Stage == "Downloading SSW"
-                        ? $"{state.Stage} · {TransferBar.Value:0.0}% · {state.Bytes / 1073741824.0:0.00}/{state.Total / 1073741824.0:0.00} GiB"
+                        ? $"{state.Stage} - {TransferBar.Value:0.0}% - {state.Bytes / 1073741824.0:0.00}/{state.Total / 1073741824.0:0.00} GiB"
                         : state.Stage;
                 });
                 var notes = CreateReleaseNotesProgress();
@@ -541,9 +541,9 @@ public partial class MainWindow : Window
                 return;
             }
             if (GameIsRunning()) { LaunchStatus.Text = "Close Starshatter Wars before updating."; return; }
-            LaunchStatus.Text = "Waiting for the economy service to save and shut down�";
+            LaunchStatus.Text = "Waiting for the economy service to save and shut down...";
             await economyServer.StopForUpdateAsync(game, closing.Token);
-            LaunchStatus.Text = "Waiting for the universe server to shut down�";
+            LaunchStatus.Text = "Waiting for the universe server to shut down...";
             await universeServer.StopForUpdateAsync(closing.Token);
 
             using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
@@ -607,7 +607,7 @@ public partial class MainWindow : Window
         {
             // The release feed is optional when starting the launcher offline.
             if (!closing.IsCancellationRequested)
-                AvailableVersion.Text = "Latest build unavailable · check the localhost connection.";
+                AvailableVersion.Text = "Latest build unavailable - check the localhost connection.";
         }
         finally { refreshingPatchNotes = false; }
     }
@@ -616,7 +616,7 @@ public partial class MainWindow : Window
 
     private void ShowPatchNotes(string message)
     {
-        PatchNotes.Text = message;
+        PatchNotes.Text = ReleasePresentation.AsciiText(message);
         AboutPatch.Visibility = Visibility.Visible;
     }
 
@@ -674,7 +674,7 @@ public partial class MainWindow : Window
         {
             using Process? process = Process.Start(start);
             if (process is null) { LaunchStatus.Text = "Could not start the game."; return; }
-            LaunchStatus.Text = "Starting game…";
+            LaunchStatus.Text = "Starting game...";
             await Task.WhenAny(process.WaitForExitAsync(closing.Token), Task.Delay(TimeSpan.FromSeconds(6), closing.Token));
             closing.Token.ThrowIfCancellationRequested();
             bool running = GameIsRunning(includeServer: false);
@@ -714,7 +714,7 @@ public partial class MainWindow : Window
             or ArgumentException or UnauthorizedAccessException or OperationCanceledException)
         {
             if (closing.IsCancellationRequested) return;
-            source = "Web feed unavailable · showing bundled feed";
+            source = "Web feed unavailable - showing bundled feed";
         }
 
         try
@@ -723,9 +723,13 @@ public partial class MainWindow : Window
                 await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "feed.json"), closing.Token), JsonOptions);
             // Keep readable details underneath the optional browser. News must
             // never block installation or leave an empty panel if WebView stalls.
-            FeedStatus.Text = string.Join("\n\n", (feed?.Entries ?? []).OfType<FeedEntry>().Take(20)
-                .Select(entry => $"{entry.Title}\n{entry.Date} · {entry.Category}\n{entry.Body}"));
-            string html = RenderFeed(feed?.Entries ?? [], source);
+            var entries = (feed?.Entries ?? []).OfType<FeedEntry>().Take(20)
+                .Select(entry => new FeedEntry(ReleasePresentation.AsciiText(entry.Category),
+                    ReleasePresentation.AsciiText(entry.Title), ReleasePresentation.AsciiText(entry.Date),
+                    ReleasePresentation.AsciiText(entry.Body))).ToArray();
+            FeedStatus.Text = string.Join("\n\n", entries
+                .Select(entry => $"{entry.Title}\n{entry.Category} - {entry.Date}\n{entry.Body}"));
+            string html = RenderFeed(entries, source);
             var environment = await CoreWebView2Environment.CreateAsync(userDataFolder:
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StarshatterWars", "LauncherWebView"))
                 .WaitAsync(TimeSpan.FromSeconds(10), closing.Token);
@@ -782,7 +786,7 @@ public partial class MainWindow : Window
         html.Append("<small>").Append(WebUtility.HtmlEncode(source)).Append("</small>");
         foreach (FeedEntry entry in entries.OfType<FeedEntry>().Take(20))
         {
-            html.Append("<article><small>").Append(WebUtility.HtmlEncode(entry.Category)).Append(" · ")
+            html.Append("<article><small>").Append(WebUtility.HtmlEncode(entry.Category)).Append(" - ")
                 .Append(WebUtility.HtmlEncode(entry.Date)).Append("</small><h2>")
                 .Append(WebUtility.HtmlEncode(entry.Title)).Append("</h2><p>")
                 .Append(WebUtility.HtmlEncode(entry.Body)).Append("</p></article>");

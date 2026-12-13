@@ -7,6 +7,8 @@
 	"storyPoints": 250,
 	"rowName": "None",
 	"id": 2259,
+	"briefingVoiceOver": "Protect Relief Transport. Intercept Separatist Raiders.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution", "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution", "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution", "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution", "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution"},
 	"missionName": "Trellis: Humanitarian Escort",
 	"maxPlayers": 0,
 	"missionRegion": "Trellis",

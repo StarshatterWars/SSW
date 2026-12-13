@@ -60,11 +60,9 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
     WeaponImporter->LoadWeaponDesigns();
     const auto* MiningLaser = WeaponDesignRegistry::Find(FName(TEXT("Mining Laser")));
     if (TestNotNull(TEXT("Mining Laser definition is loaded"), MiningLaser))
-        TestEqual(TEXT("Mining Laser rate survives DEF ingestion"), MiningLaser->MiningTonnesPerSecond, 0.25f);
+        TestEqual(TEXT("Mining Laser rate matches the authored balance"), MiningLaser->MiningTonnesPerSecond, 0.25f);
     auto* SystemImporter = NewObject<UStarshatterSystemDesignSubsystem>(GameInstance);
     SystemImporter->LoadSystemDesigns();
-    auto* Importer=NewObject<UStarshatterShipDesignSubsystem>(GameInstance);
-    auto* Table=NewObject<UDataTable>();Table->RowStruct=FShipDesign::StaticStruct();Importer->ShipDesignDataTable=Table;
     const auto Options=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false);
     auto* World=UWorld::CreateWorld(EWorldType::EditorPreview,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);
     FScopedSSWTestWorldContext TestWorldContext1(World);
@@ -90,18 +88,12 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
             UnverifiedHulls.Add(FString(Entry.Definition) + TEXT(" (native hull mesh unavailable)"));
             continue;
         }
-        const FString Filename=FPaths::ProjectContentDir()/TEXT("GameData/Ships")/(FString(Entry.Definition)+TEXT(".def"));
-        if(!FPaths::FileExists(Filename))
-        {
-            UnverifiedHulls.Add(FString(Entry.Definition) + TEXT(" (definition missing)"));
-            continue;
-        }
-        const auto Ansi=StringCast<ANSICHAR>(*Filename);Importer->LoadShipDesign(Ansi.Get());
+
         const bool bZolonFleet = FString(Entry.Definition).StartsWith(TEXT("ZZ"));
         const FName DesignKey(Entry.Design);
         const auto* Row = bUseBootDesigns && bZolonFleet
             ? SavedShips.Find(DesignKey)
-            : Table->FindRow<FShipDesign>(DesignKey, TEXT("Fleet effects"), false);
+            : LiveCatalog->FindRow<FShipDesign>(DesignKey, TEXT("Fleet effects"), false);
         if (bZolonFleet)
             TestNotNull(FString(Entry.Definition) + TEXT(" design available for runtime validation"), Row);
         if (!Row)

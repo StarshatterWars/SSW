@@ -67,13 +67,13 @@ public:
 	const Text& ShadesLow()       const { return shades_low; }
 	const Text& EnvironmentTexture(int n) const;
 
-	FColor            SunColor()        const { return sun_color[24]; }
-	FColor            SkyColor()        const { return sky_color[24]; }
-	FColor            FogColor()        const { return fog_color[24]; }
-	FColor            Ambient()         const { return ambient[24]; }
-	FColor            Overcast()        const { return overcast[24]; }
-	FColor            CloudColor()      const { return cloud_color[24]; }
-	FColor            ShadeColor()      const { return shade_color[24]; }
+	FColor            SunColor()        const { return sun_color; }
+	FColor            SkyColor()        const { return sky_color; }
+	FColor            FogColor()        const { return fog_color; }
+	FColor            Ambient()         const { return ambient; }
+	FColor            Overcast()        const { return overcast; }
+	FColor            CloudColor()      const { return cloud_color; }
+	FColor            ShadeColor()      const { return shade_color; }
 
 	double            LateralScale()    const { return scale; }
 	double            MountainScale()   const { return mtnscale; }
@@ -90,7 +90,6 @@ public:
 	bool              IsEclipsed()      const { return eclipsed; }
 	void              SetEclipsed(bool e) { eclipsed = e; }
 
-	void              LoadSkyColors(const char* bmp_name);
 	void              AddLayer(double h, const char* tile, const char* detail = 0);
 
 protected:
@@ -116,13 +115,13 @@ protected:
 	Text              shades_high;
 	Text              shades_low;
 
-	FColor            sun_color[25];
-	FColor            sky_color[25];
-	FColor            fog_color[25];
-	FColor            ambient[25];
-	FColor            overcast[25];
-	FColor            cloud_color[25];
-	FColor            shade_color[25];
+	FColor            sun_color = FColor::White;
+	FColor            sky_color = FColor(64, 64, 64);
+	FColor            fog_color = FColor(64, 64, 64);
+	FColor            ambient = FColor(64, 64, 64);
+	FColor            overcast = FColor(64, 64, 64);
+	FColor            cloud_color = FColor::White;
+	FColor            shade_color = FColor(64, 64, 64);
 
 	double            scale;
 	double            mtnscale;

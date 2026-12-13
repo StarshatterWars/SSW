@@ -16,8 +16,11 @@
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "MissionUIStyle.h"
+#include "ILSOverlay.h"
+#include "RecoveryGuidance.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/Border.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
@@ -32,6 +35,7 @@
 #include "SSWRuntimeSubsystem.h"
 #include "CameraManager.h"  // Legacy CameraDirector port; owns cutscene camera behavior
 #include "Sim.h"
+#include "FlightDeck.h"
 #include "Orbital.h"
 #include "ShipActor.h"
 #include "Ship.h"
@@ -49,6 +53,7 @@
 #endif
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 
 UCampaignSceneDlg::UCampaignSceneDlg(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer)
@@ -136,6 +141,84 @@ void UCampaignSceneDlg::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
     }
 
     UpdatePanelFade(NowSeconds);
+}
+
+int32 UCampaignSceneDlg::NativePaint(const FPaintArgs& Args, const FGeometry& Geometry,
+    const FSlateRect& CullingRect, FSlateWindowElementList& Elements,
+    int32 LayerId, const FWidgetStyle& Style, bool bParentEnabled) const
+{
+    const int32 BaseLayer = Super::NativePaint(Args, Geometry, CullingRect, Elements, LayerId, Style, bParentEnabled);
+    if (!bSceneRunning || ResolveCampaignNumber() != 1 || ActiveSceneName != TEXT("Intro"))
+        return BaseLayer;
+
+    const CameraManager* Director = CameraManager::GetInstance();
+    const Ship* Shuttle = Director->GetMode() == CameraManager::MODE_CHASE ? Director->GetViewObject() : nullptr;
+    InboundSlot* Inbound = Shuttle ? Shuttle->GetInbound() : nullptr;
+    const FlightDeck* Deck = Inbound && Inbound->Cleared() ? Inbound->GetDeck() : nullptr;
+    const Ship* Carrier = Deck ? Deck->GetCarrier() : nullptr;
+    const auto* Runtime = GetGameInstance() ? GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
+    APlayerController* Controller = GetOwningPlayer();
+    if (!Carrier || !Controller || !Runtime || !Deck->IsRecoveryDeck())
+        return BaseLayer;
+
+    const FGeometry Screen = UWidgetLayoutLibrary::GetPlayerScreenWidgetGeometry(Controller);
+    const FVector Final = (Deck->EndPoint() - Deck->StartPoint()).GetSafeNormal();
+    const int32 GuidanceLayer = BaseLayer + 1;
+    const auto Project = [&](const FVector& Position, FVector2D& Point)
+    {
+        FVector WorldPoint;
+        FVector2D ScreenPoint;
+        if (!Runtime->GetCarrierVisualPoint(Carrier, Position, WorldPoint) ||
+            !UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, WorldPoint, ScreenPoint, true))
+            return false;
+        Point = Geometry.AbsoluteToLocal(Screen.LocalToAbsolute(ScreenPoint));
+        return !Point.ContainsNaN();
+    };
+    const auto OpacityAt = [&](const FVector& Position)
+    {
+        const double Ahead = (Position - Shuttle->GetLocation()) | Final;
+        return static_cast<float>(FMath::SmoothStep(45.0, 150.0, Ahead) *
+            (1.0 - FMath::SmoothStep(2700.0, 4200.0, Ahead)));
+    };
+    for (int32 Index = Deck->NumHoops() - 1; Index >= 0; --Index)
+    {
+        FVector Corners[4];
+        if (!Deck->GetILSHoopCorners(Index, Corners))
+            continue;
+        const float Opacity = OpacityAt((Corners[0] + Corners[2]) * 0.5);
+        if (Opacity <= 0.f)
+            continue;
+
+        FVector2D Points[4];
+        int32 Projected = 0;
+        for (const FVector& Corner : Corners)
+        {
+            if (!Project(Corner, Points[Projected]))
+                break;
+            ++Projected;
+        }
+        if (Projected != UE_ARRAY_COUNT(Points))
+            continue;
+
+        const FLinearColor Color(0.18f, 0.66f, 1.f, 0.82f * Opacity);
+        ILSOverlay::PaintHoop(Elements, GuidanceLayer, Geometry, Points, Color,
+            CinematicILSBrush.GetResourceObject() ? &CinematicILSBrush : nullptr);
+    }
+    for (int32 Index = 0; Index < 3; ++Index)
+    {
+        const FVector Position = RecoveryGuidance::Marker(Deck->StartPoint(), Deck->EndPoint(), Index);
+        const float Opacity = OpacityAt(Position);
+        FVector2D Point;
+        if (Opacity > 0.f && Project(Position, Point))
+        {
+            ILSOverlay::PaintMarker(Elements, GuidanceLayer + 1, Geometry, Point,
+                RecoveryGuidance::Name(Index), FLinearColor(0.35f, 0.78f, 1.f, Opacity));
+            // Markers share the final approach centreline. Call out the next
+            // one and hand over as it passes instead of stacking labels.
+            break;
+        }
+    }
+    return GuidanceLayer + 1;
 }
 
 UFont* UCampaignSceneDlg::GetRegularLimerickFont() const
@@ -229,7 +312,7 @@ void UCampaignSceneDlg::BuildRuntimeWidgets()
     const FSlateFontInfo HeaderFont = MissionUIStyle::GetLimerickFont(18);
     const FSlateFontInfo TitleFont = MissionUIStyle::GetLimerickFont(18);
     const FSlateFontInfo SubtitleFont = MissionUIStyle::GetLimerickFont(18);
-    const FSlateFontInfo CaptionFont = MissionUIStyle::GetLimerickFont(18);
+    const FSlateFontInfo CaptionFont = MissionUIStyle::GetCaptionFont();
 
     HeaderText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("HeaderText"));
     if (HeaderText)
@@ -335,6 +418,24 @@ void UCampaignSceneDlg::BuildRuntimeWidgets()
         UE_LOG(LogTemp, Error, TEXT("[SceneDlg] BuildRuntimeWidgets: failed to create CaptionTextBottom"));
     }
 
+    NewsIntroImage = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("NewsIntroImage"));
+    NewsIntroImage->SetVisibility(ESlateVisibility::Collapsed);
+    auto* IdentSlot = RuntimeOverlay->AddChildToOverlay(NewsIntroImage);
+    IdentSlot->SetHorizontalAlignment(HAlign_Center);
+    IdentSlot->SetVerticalAlignment(VAlign_Center);
+
+    NewsChannelId = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("NewsChannelId"));
+    NewsChannelId->SetText(NSLOCTEXT("CampaignCinematics", "NewsChannelId", "ISN"));
+    NewsChannelId->SetFont(MissionUIStyle::GetLimerickFont(22));
+    NewsChannelId->SetColorAndOpacity(FSlateColor(FLinearColor(1.f, 1.f, 1.f, .8f)));
+    NewsChannelId->SetShadowOffset(FVector2D(1.0, 1.0));
+    NewsChannelId->SetShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, .9f));
+    NewsChannelId->SetVisibility(ESlateVisibility::Collapsed);
+    auto* IdSlot = RuntimeOverlay->AddChildToOverlay(NewsChannelId);
+    IdSlot->SetHorizontalAlignment(HAlign_Right);
+    IdSlot->SetVerticalAlignment(VAlign_Bottom);
+    IdSlot->SetPadding(FMargin(0.f, 0.f, 48.f, 28.f));
+
     UE_LOG(LogTemp, Log, TEXT("[SceneDlg] Runtime widgets created"));
 }
 
@@ -356,6 +457,10 @@ void UCampaignSceneDlg::ResetSceneState()
     SceneStartRealSeconds = 0.0f;
     SceneDurationSeconds = 0.0f;
     bSceneRunning = false;
+    bPlayedNewsIntro = false;
+    NewsIntroStart = NewsIntroEnd = 0.f;
+    if (NewsIntroImage) NewsIntroImage->SetVisibility(ESlateVisibility::Collapsed);
+    if (NewsChannelId) NewsChannelId->SetVisibility(ESlateVisibility::Collapsed);
     bCutsceneTransitionStarted = false;
     bTrellisCameraSweepActive = false;
     TrellisSweepStartRealSeconds = 0.0f;
@@ -713,11 +818,14 @@ bool UCampaignSceneDlg::PrepareSceneCameraBeforeReveal()
 
 void UCampaignSceneDlg::BeginSceneByName(const FString& InSceneName, float InDurationSeconds)
 {
+    if (ResolveCampaignNumber() == 1 && InSceneName == TEXT("Intro") && !CinematicILSBrush.GetResourceObject())
+    {
+        CinematicILSBrush.SetResourceObject(LoadObject<UTexture2D>(nullptr, TEXT("/Game/UI/HUD/ILS.ILS")));
+        CinematicILSBrush.DrawAs = ESlateBrushDrawType::Image;
+    }
     UE_LOG(LogTemp, VeryVerbose,
         TEXT("[CUTSCENE TRACE] BeginSceneByName Widget=%s Scene='%s' Events=%d"),
         *GetNameSafe(this), *InSceneName, SortedEvents.Num());
-    for (TActorIterator<ACampaignSceneActor> It(GetWorld()); It; ++It)
-        It->SetScenePlaybackEnabled(true);
     ActiveSceneName = InSceneName;
     SceneStartRealSeconds = UGameplayStatics::GetRealTimeSeconds(GetWorld());
 
@@ -782,7 +890,41 @@ void UCampaignSceneDlg::BeginSceneByName(const FString& InSceneName, float InDur
     // campaign screen removes its loading cover. The first NativeTick is too
     // late and previously exposed a blank frame.
     OfflineCutsceneExport::Begin(GetWorld(),InSceneName);
-    ProcessPendingEvents(0.0f);
+    const int32 CampaignNumber = ResolveCampaignNumber();
+    const bool bNewsReport = CampaignNumber >= 2 && CampaignNumber <= 5
+        && (InSceneName == TEXT("01-News-Start") || InSceneName == TEXT("01-Campaign-Start")
+            || InSceneName == TEXT("01-Operation-Nightfall")
+            || SortedEvents.ContainsByPredicate([](const FS_MissionEvent& Event)
+            {
+                return (Event.EventType == MISSIONEVENT_TYPE::DISPLAY && Event.EventImage.Equals(TEXT("News"), ESearchCase::IgnoreCase))
+                    || (Event.EventType == MISSIONEVENT_TYPE::MESSAGE && Event.EventSound.StartsWith(TEXT("News_"), ESearchCase::IgnoreCase));
+            }));
+    if (bNewsReport && !OfflineCutsceneExport::IsRequested())
+    {
+        if (NewsChannelId) NewsChannelId->SetVisibility(ESlateVisibility::HitTestInvisible);
+        auto* Art = LoadObject<UTexture2D>(nullptr, TEXT("/Game/UI/Campaigns/ISN/T_ISNIdent.T_ISNIdent"));
+        auto* Bumper = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/Cutscenes/ISN_Bumper_Short.ISN_Bumper_Short"));
+        if (Art && Bumper && NewsIntroImage)
+        {
+            NewsIntroStart = UGameplayStatics::GetRealTimeSeconds(GetWorld());
+            NewsIntroEnd = NewsIntroStart + Bumper->GetDuration() + 0.25f;
+            SceneStartRealSeconds = NewsIntroEnd;
+            bPlayedNewsIntro = true;
+            NewsIntroImage->SetBrushFromTexture(Art, false);
+            NewsIntroImage->SetDesiredSizeOverride(FVector2D(1280.0, 853.3333));
+            NewsIntroImage->SetOpacity(0.f);
+            NewsIntroImage->SetVisibility(ESlateVisibility::HitTestInvisible);
+            if (NewsChannelId) NewsChannelId->SetVisibility(ESlateVisibility::Collapsed);
+            if (auto* Audio = SSWAudioRouting::Play2D(this, Bumper, EStarshatterAudioChannel::Music))
+                CutsceneAudioComponents.Add(Audio);
+        }
+    }
+    if (!bPlayedNewsIntro)
+    {
+        for (TActorIterator<ACampaignSceneActor> It(GetWorld()); It; ++It)
+            It->SetScenePlaybackEnabled(true);
+        ProcessPendingEvents(0.0f);
+    }
     Show();
 
     UE_LOG(LogTemp, Warning,
@@ -837,6 +979,10 @@ void UCampaignSceneDlg::ExecuteDisplayEvent(const FS_MissionEvent& Event)
     {
         PanelToken = Event.EventTarget.TrimStartAndEnd();
     }
+
+    if (bPlayedNewsIntro && Event.EventTime <= KINDA_SMALL_NUMBER
+        && (PanelToken.Equals(TEXT("News"), ESearchCase::IgnoreCase) || PanelToken.Equals(TEXT("Black"), ESearchCase::IgnoreCase)))
+        PanelToken.Reset();
 
     if (!PanelToken.IsEmpty())
     {
@@ -956,6 +1102,21 @@ void UCampaignSceneDlg::AdvanceSceneFromTimer(float NowSeconds)
     if (!bSceneRunning)
     {
         return;
+    }
+
+    if (NewsIntroEnd > 0.f)
+    {
+        if (NowSeconds < NewsIntroEnd)
+        {
+            const float Fade = FMath::Min((NowSeconds - NewsIntroStart) / 0.22f, (NewsIntroEnd - NowSeconds) / 0.25f);
+            NewsIntroImage->SetOpacity(FMath::Clamp(Fade, 0.f, 1.f));
+            return;
+        }
+        NewsIntroEnd = 0.f;
+        NewsIntroImage->SetVisibility(ESlateVisibility::Collapsed);
+        if (NewsChannelId) NewsChannelId->SetVisibility(ESlateVisibility::HitTestInvisible);
+        for (TActorIterator<ACampaignSceneActor> It(GetWorld()); It; ++It)
+            It->SetScenePlaybackEnabled(true);
     }
 
     const float Elapsed = NowSeconds - SceneStartRealSeconds;

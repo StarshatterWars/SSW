@@ -103,6 +103,9 @@ namespace
 ASSWSessionLobbyGameMode::ASSWSessionLobbyGameMode(){PlayerControllerClass=ASSWSessionLobbyController::StaticClass();DefaultPawnClass=ASpectatorPawn::StaticClass();GameStateClass=ASSWSessionGameState::StaticClass();GameSessionClass=AGameSession::StaticClass();PlayerStateClass=ASSWSessionPlayerState::StaticClass();HUDClass=ASSWSessionFlightHUD::StaticClass();bUseSeamlessTravel=true;}
 void ASSWSessionLobbyController::BeginPlay(){Super::BeginPlay();if(!IsLocalController())return;
  bAutoManageActiveCameraTarget = false;
+ if (auto* Instance = GetGameInstance())
+     if (const auto* Profile = Instance->GetSubsystem<UStarshatterPlayerSubsystem>(); Profile && Profile->HasLoaded())
+         ServerInitializePilotAppearance(FSSWPilotAppearanceState::FromProfile(Profile->GetPlayerInfo()));
  if (const auto* Instance = Cast<USSWGameInstance>(GetGameInstance()))
  {
      const FString Name = Instance->GetPlatformPilotName().TrimStartAndEnd().Left(64);
@@ -764,6 +767,7 @@ void ASSWSessionPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ASSWSessionPlayerState, bReady);
+    DOREPLIFETIME(ASSWSessionPlayerState, PilotAppearance);
 }
 
 void ASSWSessionPlayerState::OnRep_Ready()
@@ -1919,7 +1923,12 @@ void ASSWSessionLobbyGameMode::PostLogin(APlayerController* NewPlayer)
     if (!HasMatchEnded())
         GetWorldTimerManager().ClearTimer(DedicatedShutdownTimer);
     auto* Pilot = Cast<ASSWSessionLobbyController>(NewPlayer);
-    if (Pilot) SaveServerPilot(*Pilot, false);
+    if (Pilot)
+    {
+        if (auto* Player = Pilot->GetPlayerState<ASSWSessionPlayerState>())
+            LoadServerPilotAppearance(*Player);
+        SaveServerPilot(*Pilot, false);
+    }
     const auto* State = GetGameState<ASSWSessionGameState>();
     Sim* Simulation = Sim::GetSim();
     if (!Pilot || !State || !State->bMissionStartReady || !Simulation) return;
@@ -2115,4 +2124,58 @@ const TArray<FSSWReplicatedShipState>* ASSWSessionLobbyController::GetFlightCont
 {
     const auto* State = GetWorld()->GetGameState<ASSWSessionGameState>();
     return State ? &State->MissionShips : nullptr;
+}
+
+void ASSWSessionLobbyController::ServerInitializePilotAppearance_Implementation(const FSSWPilotAppearanceState& Appearance)
+{
+    auto* LobbyPlayerState = GetPlayerState<ASSWSessionPlayerState>();
+    if (!CanSendNetworkCommand() || !LobbyPlayerState || LobbyPlayerState->GetPilotAppearance().IsValid())
+        return;
+
+    const double Now = FPlatformTime::Seconds();
+    if (Now < NextAppearanceSubmissionTime)
+        return;
+    NextAppearanceSubmissionTime = Now + 2.0;
+
+    if (!Appearance.IsValid())
+        return;
+    if (GetNetMode() == NM_DedicatedServer)
+    {
+        auto* Mode = GetWorld()->GetAuthGameMode<ASSWSessionLobbyGameMode>();
+        if (!Mode || !Mode->SaveServerPilotAppearance(*LobbyPlayerState, Appearance))
+            return;
+    }
+    LobbyPlayerState->SetPilotAppearance(Appearance);
+}
+
+bool ASSWSessionPlayerState::SetPilotAppearance(const FSSWPilotAppearanceState& Appearance)
+{
+    if (!HasAuthority() || !Appearance.IsValid())
+        return false;
+    if (!(PilotAppearance == Appearance))
+    {
+        PilotAppearance = Appearance;
+        OnRep_PilotAppearance();
+        ForceNetUpdate();
+    }
+    return true;
+}
+
+void ASSWSessionPlayerState::OnRep_PilotAppearance()
+{
+    OnPilotAppearanceChanged.Broadcast();
+}
+
+void ASSWSessionPlayerState::CopyProperties(APlayerState* PlayerState)
+{
+    Super::CopyProperties(PlayerState);
+    if (auto* Destination = Cast<ASSWSessionPlayerState>(PlayerState))
+        Destination->SetPilotAppearance(PilotAppearance);
+}
+
+void ASSWSessionPlayerState::OverrideWith(APlayerState* PlayerState)
+{
+    Super::OverrideWith(PlayerState);
+    if (const auto* Previous = Cast<ASSWSessionPlayerState>(PlayerState))
+        SetPilotAppearance(Previous->PilotAppearance);
 }

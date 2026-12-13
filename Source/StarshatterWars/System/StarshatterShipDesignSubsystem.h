@@ -58,7 +58,6 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "Random.h"
 #include "FormatUtil.h"
@@ -92,13 +91,11 @@ public:
 	// ---------- load entry points ----------
 	// Scans directories and parses all design defs.
 	void LoadAll(bool bFull = false);
-	void LoadShipDesign(const char* InFilename);
 	void ResetCurrentShipArrays();
-	void LoadShipDesignTable(bool bUseLegacyFallbacks = true);
+	void LoadShipDesignTable();
     static bool ImportJsonCatalog(UDataTable& Table, const FString& Path);
-    static void CompleteLegacyBaseCost(FName Key, FShipDesign& Row);
 	void LoadStagedShipDesignTable(const UDataTable& StagedTable);
-	void EnsureViperLaser(bool bUseLegacyFallbacks = true);
+	void EnsureViperLaser();
 
 	const FShipDesign* GetDesignRowByName(const FString& DesignName) const;
 	const FShipDesign* GetDesignRow(const FName RowName) const;
@@ -147,9 +144,6 @@ private:
 	void ParseDeathSpiral(TermStruct* Val, const char* Fn);
 	void ParseMap(TermStruct* Val, const char* Fn);
 	void ParseSkin(TermStruct* Val, const char* Fn);
-
-
-
 
 
 	FExplosion ParseExplosion(TermStruct* Val, const char* Fn);

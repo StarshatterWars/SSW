@@ -61,6 +61,49 @@
 #include "StarshatterAssetRegistrySubsystem.h"
 #include "StarshatterShipDesignSubsystem.h"
 
+static UDataTable* ApplyAuthoredStoryMissions(UDataTable& Source, UObject* Owner)
+{
+    TMap<int32, FS_CampaignMission> Briefings;
+    for (int32 CampaignId = 2; CampaignId <= 5; ++CampaignId)
+    {
+        const FString Folder = FPaths::ProjectContentDir() /
+            FString::Printf(TEXT("GameData/Campaigns/%02d/Story"), CampaignId);
+        TArray<FString> Files;
+        IFileManager::Get().FindFiles(Files, *(Folder / TEXT("*.json")), true, false);
+        for (const FString& File : Files)
+        {
+            FString Text;
+            FS_CampaignMission Briefing;
+            if (!FFileHelper::LoadFileToString(Text, *(Folder / File)) ||
+                !FJsonObjectConverter::JsonObjectStringToUStruct(Text, &Briefing) ||
+                Briefing.Id <= 0 || Briefing.Element.IsEmpty() || Briefings.Contains(Briefing.Id))
+                continue;
+            Briefing.StoryCampaignId = CampaignId;
+            Briefings.Add(Briefing.Id, MoveTemp(Briefing));
+        }
+    }
+    if (Briefings.IsEmpty()) return &Source;
+
+    auto* RuntimeTable = DuplicateObject<UDataTable>(&Source, Owner);
+    RuntimeTable->SetFlags(RF_Transient);
+    int32 Linked = 0;
+    for (const auto& Entry : RuntimeTable->GetRowMap())
+    {
+        auto& Story = *reinterpret_cast<FS_CampaignMission*>(Entry.Value);
+        const auto* Briefing = Briefings.Find(Story.Id);
+        if (!Briefing || Briefing->StoryCampaignId != Story.StoryCampaignId ||
+            Briefing->MissionName != Story.MissionName)
+            continue;
+        Story.Element = Briefing->Element;
+        Story.Event = Briefing->Event;
+        Story.BriefingVoiceOver = Briefing->BriefingVoiceOver;
+        Story.BriefingVoiceOverAssets = Briefing->BriefingVoiceOverAssets;
+        ++Linked;
+    }
+    UE_LOG(LogTemp, Display, TEXT("[StoryMissions] Loaded briefing scripts for %d playable story missions."), Linked);
+    return RuntimeTable;
+}
+
 template<typename TEnum>
 static bool FStringToEnum(const FString& InString, TEnum& OutEnum, bool bCaseSensitive = true)
 {
@@ -426,6 +469,8 @@ void UStarshatterGameDataSubsystem::Initialize(FSubsystemCollectionBase& Collect
         UE_LOG(LogTemp, Error, TEXT("[StoryMissions] Data.StoryMissionTable must use FS_CampaignMission rows."));
         StoryMissionsDataTable = nullptr;
     }
+    if (StoryMissionsDataTable)
+        StoryMissionsDataTable = ApplyAuthoredStoryMissions(*StoryMissionsDataTable, this);
 
     // Dedicated authored single-mission table, separate from campaigns/cutscenes.
     SingleMissionsDataTable = Assets->GetDataTable(TEXT("Data.SingleMissionTable"), false);
@@ -1709,7 +1754,7 @@ void UStarshatterGameDataSubsystem::LoadMultiplayerMissions()
     for (const FString& File : MissionFiles)
     {
         // Optional catalog is not itself a scenario.
-        if (File.Equals(TEXT("Missions.def"), ESearchCase::IgnoreCase)) continue;
+        if (File.Equals(TEXT("missions.json"), ESearchCase::IgnoreCase)) continue;
         const FString FullPath = FPaths::Combine(MissionDir, File);
         const int32 Before = MissionArray.Num();
         UE_LOG(LogTemp, Warning, TEXT("[MPTRACE][05] Parsing file=%s"), *FullPath);
@@ -1777,13 +1822,13 @@ bool UStarshatterGameDataSubsystem::ReadCampaignJsonDirectory(const FString& Dir
     Reader->CampaignDataTable = NewObject<UDataTable>(Reader);
     Reader->CampaignDataTable->RowStruct = FS_Campaign::StaticStruct();
     const FTCHARToUTF8 Path(*(Directory / TEXT("campaign.json")));
-    Reader->LoadCampaignData(Path.Get(), true, true);
+    Reader->LoadCampaignData(Path.Get(), true);
     if (Reader->CampaignDataTable->GetRowMap().Num() != 1) return false;
     Out = *reinterpret_cast<const FS_Campaign*>(Reader->CampaignDataTable->GetRowMap().CreateConstIterator().Value());
     return true;
 }
 
-void UStarshatterGameDataSubsystem::LoadCampaignData(const char* fs, bool full, bool bPreferJson)
+void UStarshatterGameDataSubsystem::LoadCampaignData(const char* fs, bool full)
 {
 	if (!CampaignDataTable)
 	{
@@ -1795,620 +1840,25 @@ void UStarshatterGameDataSubsystem::LoadCampaignData(const char* fs, bool full, 
 	const FString CampaignDPath = ANSI_TO_TCHAR(fs);
     const FString JsonDirectory=FPaths::GetPath(CampaignDPath);
     CampaignPath=JsonDirectory+TEXT("/");
-    const bool bJsonActions=bPreferJson && FPaths::FileExists(JsonDirectory/TEXT("actions.json"));
-    const bool bJsonZones=bPreferJson && FPaths::FileExists(JsonDirectory/TEXT("zones.json"));
-    if(bPreferJson)
-    {
-        const FString HeaderPath=JsonDirectory/TEXT("campaign.json");
-        TArray<uint8> HeaderBytes;FString HeaderText;FS_Campaign Native;
-        if((!SSWModFiles::Read(HeaderPath,HeaderBytes) && !FFileHelper::LoadFileToArray(HeaderBytes,*HeaderPath)) || HeaderBytes.Num()>8*1024*1024)
-        {UE_LOG(LogTemp,Error,TEXT("Unreadable campaign JSON: %s"),*HeaderPath);return;}
-        FFileHelper::BufferToString(HeaderText,HeaderBytes.GetData(),HeaderBytes.Num());
-        if(!FJsonObjectConverter::JsonObjectStringToUStruct(HeaderText,&Native,0,0) || Native.Name.IsEmpty() || Native.Index<0)
-        {UE_LOG(LogTemp,Error,TEXT("Invalid campaign JSON: %s"),*HeaderPath);return;}
-        name=TCHAR_TO_UTF8(*Native.Name);
-        CombatantArray=Native.Combatant;CampaignActionArray.Reset();MissionArray.Reset();TemplateMissionArray.Reset();ScriptedMissionArray.Reset();ZoneArray.Reset();
-        LoadMissionList(CampaignPath,true);LoadTemplateList(CampaignPath,true);
-        LoadCutscene(CampaignPath);LoadTemplateMission(CampaignPath);LoadScriptedMission(CampaignPath);
-        Native.MissionList=MissionListArray;Native.TemplateList=TemplateListArray;Native.Missions=MissionArray;
-        Native.TemplateMissions=TemplateMissionArray;Native.ScriptedMissions=ScriptedMissionArray;
-        FString Error;
-        if(!CampaignJsonCatalog::Apply(JsonDirectory,Native,CampaignActionDataTable,ZonesDataTable,Error))
-        {UE_LOG(LogTemp,Error,TEXT("[CampaignJson] %s"),*Error);return;}
-        Native.bAvailable=true;Native.bCompleted=false;
-        CampaignDataTable->AddRow(FName(*Native.Name),Native);CampaignData=MoveTemp(Native);
-        return;
-    }
-
-
-	TArray<uint8> Bytes;
-	if (!SSWModFiles::Read(CampaignDPath, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *CampaignDPath))
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to load: %s"), *CampaignDPath);
-		return;
-	}
-
-	Bytes.Add(0); // null terminate for BlockReader
-
-	Parser parser(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* term = parser.ParseTerm();
-
-	if (!term) {
-		UE_LOG(LogTemp, Log, TEXT("WARNING: could not parse '%s'"), ANSI_TO_TCHAR(fs));
-		return;
-	}
-	else {
-		const FString CampaignPathStr = ANSI_TO_TCHAR(fs);
-		UE_LOG(LogTemp, Log, TEXT("Campaign file '%s'"), *CampaignPathStr);
-	}
-
-	FS_Campaign NewCampaignData;
-	FS_CutsceneList NewCutsceneList;
-
-	TArray<FString> OrdersArray;
-	OrdersArray.Empty();
-
-	CombatantArray.Empty();
-	CampaignActionArray.Empty();
-	MissionArray.Empty();
-	TemplateMissionArray.Empty();
-	ScriptedMissionArray.Empty();
-	ZoneArray.Empty();
-
-	do {
-		delete term;
-		term = parser.ParseTerm();
-
-		if (term) {
-			TermDef* def = term->isDef();
-			if (def) {
-
-				if (def->name()->value() == "name") {
-					GetDefText(name, def, filename);
-					NewCampaignData.Name = FString(name);
-				}
-				else if (def->name()->value() == "desc") {
-					GetDefText(description, def, filename);
-					NewCampaignData.Description = FString(description);
-				}
-				else if (def->name()->value() == "index") {
-					GetDefNumber(CampaignIndex, def, filename);
-					NewCampaignData.Index = CampaignIndex;
-				}
-				else if (def->name()->value() == "situation") {
-					GetDefText(situation, def, filename);
-					NewCampaignData.Situation = FString(situation);
-				}
-				else if (def->name()->value() == "system") {
-					GetDefText(system, def, filename);
-					NewCampaignData.System = FString(system);
-				}
-				else if (def->name()->value() == "region") {
-					GetDefText(region, def, filename);
-					NewCampaignData.Region = FString(region);
-				}
-				else if (def->name()->value() == "image") {
-					GetDefText(MainImage, def, filename);
-					NewCampaignData.MainImage = FString(MainImage);
-				}
-				else if (def->name()->value() == "date") {
-					GetDefText(start, def, filename);
-					NewCampaignData.Start = FString(start);
-				}
-				else if (def->name()->value() == "orders") {
-					GetDefText(orders, def, filename);
-					OrdersArray.Add(FString(orders));
-					NewCampaignData.Orders = OrdersArray;
-				}
-				else if (def->name()->value() == "scripted") {
-					if (def->term() && def->term()->isBool()) {
-						scripted = def->term()->isBool()->value();
-						NewCampaignData.bScripted = scripted;
-					}
-				}
-				else if (def->name()->value() == "sequential") {
-					if (def->term() && def->term()->isBool()) {
-						sequential = def->term()->isBool()->value();
-						NewCampaignData.bSequential = sequential;
-					}
-				}
-
-				else if (def->name()->value() == "available") {
-					if (def->term() && def->term()->isBool()) {
-						available = def->term()->isBool()->value();
-						NewCampaignData.bAvailable = available;
-					}
-				}
-
-				else if (def->name()->value() == "combatant_groups") {
-					GetDefNumber(CombatantSize, def, filename);
-					NewCampaignData.CombatantSize = CombatantSize;
-				}
-
-				else if (def->name()->value() == "action_groups") {
-					GetDefNumber(ActionSize, def, filename);
-					NewCampaignData.ActionSize = ActionSize;
-				}
-
-				else if (def->name()->value() == "action") {
-                    if(bJsonActions)continue;
-
-					TermStruct* ActionTerm = def->term()->isStruct();
-
-					NewCampaignData.ActionSize = ActionTerm->elements()->size();
-
-					if (NewCampaignData.ActionSize > 0)
-					{
-						ActionId = 0;
-						ActionType = "";
-						ActionSubtype = 0;
-						OppType = -1;
-						ActionTeam = 0;
-						ActionSource = "";
-						ActionLocation = FVector::Zero();
-
-						ActionSystem = "";
-						ActionRegion = "";
-						ActionFile = "";
-
-						ActionScene = "";
-						ActionText = "";
-
-						ActionCount = 1;
-						StartBefore = Game::TIME_NEVER;
-						StartAfter = 0;
-						MinRank = 0;
-						MaxRank = 100;
-						Delay = 0;
-						Probability = 100;
-
-						AssetType = "";
-						AssetId = 0;
-						TargetType = "";
-						TargetId = 0;
-						TargetIff = 0;
-
-						AssetKill = "";
-						TargetKill = "";
-
-						for (int ActionIdx = 0; ActionIdx < NewCampaignData.ActionSize; ActionIdx++)
-						{
-							ActionImage = "Empty";
-							ActionAudio = "";
-
-							NewCampaignAction.Campaign = NewCampaignData.Name;
-							TermDef* pdef = ActionTerm->elements()->at(ActionIdx)->isDef();
-
-							if (pdef->name()->value() == "id") {
-								GetDefNumber(ActionId, pdef, filename);
-								NewCampaignAction.Id = ActionId;
-								UE_LOG(LogTemp, Log, TEXT("action id: '%d'"), ActionId);
-							}
-							else if (pdef->name()->value() == "type") {
-								GetDefText(ActionType, pdef, filename);
-								//type = CombatAction::TypeFromName(txt);
-								NewCampaignAction.Type = FString(ActionType);
-								UE_LOG(LogTemp, Log, TEXT("action type: '%s'"), *FString(ActionType));
-							}
-							else if (pdef->name()->value() == "subtype") {
-								if (pdef->term()->isNumber()) {
-									GetDefNumber(ActionSubtype, pdef, filename);
-									NewCampaignAction.Subtype = ActionSubtype;
-								}
-								else if (pdef->term()->isText()) {
-									char txt[64];
-									GetDefText(txt, pdef, filename);
-
-									if (ActionType == ECombatActionType::MISSION_TEMPLATE) {
-										ActionSubtype = Mission::TypeFromName(txt);
-									}
-									else if (ActionType == ECombatActionType::COMBAT_EVENT) {
-										ActionSubtype = (int) CombatEvent::GetTypeFromName(txt);
-									}
-									if (ActionType == ECombatActionType::INTEL_EVENT) {
-										ActionSubtype = (int) Intel::GetIntelFromName(txt);
-									}
-									NewCampaignAction.Subtype = ActionSubtype;
-								}
-
-							}
-							else if (pdef->name()->value() == "opp_type") {
-								if (pdef->term()->isNumber()) {
-									GetDefNumber(OppType, pdef, filename);
-									NewCampaignAction.OppType = OppType;
-								}
-
-								else if (pdef->term()->isText()) {
-									char txt[64];
-									GetDefText(txt, pdef, filename);
-
-									if (ActionType == ECombatActionType::MISSION_TEMPLATE) {
-										OppType = Mission::TypeFromName(txt);
-									}
-								}
-							}
-							else if (pdef->name()->value() == "source") {
-								GetDefText(ActionSource, pdef, filename);
-								//source = CombatEvent::SourceFromName(txt);
-								NewCampaignAction.Source = FString(ActionSource);
-							}
-							else if (pdef->name()->value() == "team") {
-								GetDefNumber(ActionTeam, pdef, filename);
-								NewCampaignAction.Team = ActionTeam;
-							}
-							else if (pdef->name()->value() == "iff") {
-								GetDefNumber(ActionTeam, pdef, filename);
-								NewCampaignAction.Iff = ActionTeam;
-							}
-							else if (pdef->name()->value() == "count") {
-								GetDefNumber(ActionCount, pdef, filename);
-								NewCampaignAction.Count = ActionCount;
-							}
-							else if (pdef->name()->value().contains("before")) {
-								if (pdef->term()->isNumber()) {
-									GetDefNumber(StartBefore, pdef, filename);
-									NewCampaignAction.StartBefore = StartBefore;
-								}
-								else {
-									GetDefTime(StartBefore, pdef, filename);
-									StartBefore -= Game::ONE_DAY;
-									NewCampaignAction.StartBefore = StartBefore;
-								}
-							}
-							else if (pdef->name()->value().contains("after")) {
-								if (pdef->term()->isNumber()) {
-									GetDefNumber(StartAfter, pdef, filename);
-									NewCampaignAction.StartAfter = StartAfter;
-								}
-								else {
-									GetDefTime(StartAfter, pdef, filename);
-									StartAfter -= Game::ONE_DAY;
-									NewCampaignAction.StartAfter = StartAfter;
-								}
-							}
-							else if (pdef->name()->value() == "min_rank") {
-								if (pdef->term()->isNumber()) {
-									GetDefNumber(MinRank, pdef, filename);
-									NewCampaignAction.MinRank = MinRank;
-								}
-								else {
-									char rank_name[64];
-									GetDefText(rank_name, pdef, filename);
-									MinRank = PlayerData::RankFromName(rank_name);
-									NewCampaignAction.MinRank = MinRank;
-								}
-							}
-							else if (pdef->name()->value() == "max_rank") {
-								if (pdef->term()->isNumber()) {
-									GetDefNumber(MaxRank, pdef, filename);
-									NewCampaignAction.MaxRank = MaxRank;
-								}
-								else {
-									char rank_name[64];
-									GetDefText(rank_name, pdef, filename);
-									MaxRank = PlayerData::RankFromName(rank_name);
-									NewCampaignAction.MaxRank = MaxRank;
-								}
-							}
-							else if (pdef->name()->value() == "delay") {
-								GetDefNumber(Delay, pdef, filename);
-								NewCampaignAction.Delay = Delay;
-							}
-							else if (pdef->name()->value() == "probability") {
-								GetDefNumber(Probability, pdef, filename);
-								NewCampaignAction.Probability = Probability;
-							}
-							else if (pdef->name()->value() == "asset_type") {
-								GetDefText(AssetType, pdef, filename);
-								//asset_type = CombatGroup::TypeFromName(type_name);
-								NewCampaignAction.AssetType = FString(AssetType);
-							}
-							else if (pdef->name()->value() == "target_type") {
-								GetDefText(TargetType, pdef, filename);
-								NewCampaignAction.TargetType = FString(TargetType);
-								//target_type = CombatGroup::TypeFromName(type_name);
-							}
-							else if (pdef->name()->value() == "location" ||
-								pdef->name()->value() == "loc") {
-									GetDefVector(ActionLocation, pdef, filename);
-								NewCampaignAction.Location.X = ActionLocation.X;
-								NewCampaignAction.Location.Y = ActionLocation.Y;
-								NewCampaignAction.Location.Z = ActionLocation.Z;
-
-							}
-							else if (pdef->name()->value() == "system" ||
-								pdef->name()->value() == "sys") {
-								GetDefText(ActionSystem, pdef, filename);
-								NewCampaignAction.System = FString(ActionSystem);
-							}
-							else if (pdef->name()->value() == "region" ||
-								pdef->name()->value() == "rgn" ||
-								pdef->name()->value() == "zone") {
-								GetDefText(ActionRegion, pdef, filename);
-								NewCampaignAction.Region = FString(ActionRegion);
-							}
-							else if (pdef->name()->value() == "file") {
-								GetDefText(ActionFile, pdef, filename);
-								NewCampaignAction.Message = FString(ActionFile);
-							}
-							else if (pdef->name()->value() == "image") {
-								GetDefText(ActionImage, pdef, filename);
-								NewCampaignAction.Image = FString(ActionImage);
-							}
-							else if (pdef->name()->value() == "audio") {
-								GetDefText(ActionAudio, pdef, filename);
-								NewCampaignAction.Audio = FString(ActionAudio);
-							}
-							else if (pdef->name()->value() == "date") {
-								GetDefText(ActionDate, pdef, filename);
-								NewCampaignAction.Date = FString(ActionDate);
-							}
-							else if (pdef->name()->value() == "scene") {
-								GetDefText(ActionScene, pdef, filename);
-								NewCampaignAction.Scene = FString(ActionScene);
-							}
-							else if (pdef->name()->value() == "text") {
-								GetDefText(ActionText, pdef, filename);
-								NewCampaignAction.Title = FString(ActionText);
-							}
-							else if (pdef->name()->value() == "asset_id") {
-								GetDefNumber(AssetId, pdef, filename);
-								NewCampaignAction.AssetId = AssetId;
-							}
-							else if (pdef->name()->value() == "target_id") {
-								GetDefNumber(TargetId, pdef, filename);
-								NewCampaignAction.TargetId = TargetId;
-							}
-
-							else if (pdef->name()->value() == "target_iff") {
-								GetDefNumber(TargetIff, pdef, filename);
-								NewCampaignAction.TargetIff = TargetIff;
-							}
-							else if (pdef->name()->value() == "asset_kill") {
-								GetDefText(AssetKill, pdef, filename);
-								NewCampaignAction.AssetKill = FString(AssetKill);
-							}
-
-							else if (pdef->name()->value() == "target_kill") {
-								GetDefText(TargetKill, pdef, filename);
-								NewCampaignAction.TargetKill = FString(TargetKill);
-							}
-							else if (pdef->name()->value() == "req") {
-								TermStruct* val2 = pdef->term()->isStruct();
-								CampaignActionReqArray.Empty();
-								Action = 0;
-
-								ActionStatus = ECombatActionStatus::COMPLETE;
-								EIntel LocalIntelType = EIntel::KNOWN;
-
-								NotAction = false;
-
-								Combatant1 = "";
-								Combatant2 = "";
-
-								comp = 0;
-								score = 0;
-								intel = 0;
-								gtype = 0;
-								gid = 0;
-
-								FS_CampaignReq NewCampaignReq;
-								ECombatActionStatus AStatus = ECombatActionStatus::UNKNOWN;
-								for (int index = 0; index < val2->elements()->size(); index++) {
-									TermDef* pdef2 = val2->elements()->at(index)->isDef();
-
-									if (pdef2) {
-										if (pdef2->name()->value() == "action") {
-											GetDefNumber(Action, pdef2, filename);
-											NewCampaignReq.Action = Action;
-										}
-										else if (pdef2->name()->value() == "status") {
-											Text Buf;
-											GetDefText(Buf, pdef2, filename);
-
-											ECombatActionStatus AcStatus = ECombatActionStatus::UNKNOWN;
-											if (FStringToEnum<ECombatActionStatus>(FString(ANSI_TO_TCHAR(Buf)).ToUpper(), AcStatus, false))
-											{
-												UE_LOG(LogTemp, Log, TEXT("Converted to enum: %d"), (int32)AcStatus);
-											}
-											else
-											{
-												UE_LOG(LogTemp, Warning, TEXT("Invalid enum string: %s"), ANSI_TO_TCHAR(Buf));
-											}
-											NewCampaignReq.Status = AcStatus;
-										}
-										else if (pdef2->name()->value() == "not") {
-											GetDefBool(NotAction, pdef2, filename);
-											NewCampaignReq.NotAction = NotAction;
-										}
-
-										else if (pdef2->name()->value() == "c1") {
-											GetDefText(Combatant1, pdef2, filename);
-											NewCampaignReq.Combatant1 = FString(Combatant1);
-											//c1 = GetCombatant(txt);
-										}
-										else if (pdef2->name()->value() == "c2") {
-											GetDefText(Combatant2, pdef2, filename);
-											NewCampaignReq.Combatant2 = FString(Combatant2);
-											//c2 = GetCombatant(txt);
-										}
-										else if (pdef2->name()->value() == "comp") {
-											char txt[64];
-											GetDefText(txt, pdef2, filename);
-											//comp = CombatActionReq::CompFromName(txt);
-											NewCampaignReq.Comp = comp;
-
-										}
-										else if (pdef2->name()->value() == "score") {
-											GetDefNumber(score, pdef2, filename);
-											NewCampaignReq.Score = score;
-
-										}
-										else if (pdef2->name()->value() == "intel")
-										{
-											Text Intel = "";
-											GetDefText(Intel, pdef2, filename);
-
-											if (!FStringToEnum<EIntel>(FString(Intel).ToUpper(), LocalIntelType, false))
-												LocalIntelType = EIntel::KNOWN;
-
-											NewCampaignReq.Intel = LocalIntelType;
-										}
-										else if (pdef2->name()->value() == "group_type") {
-											char type_name[64];
-											GetDefText(type_name, pdef2, filename);
-											gtype = (int)CombatGroup::TypeFromName(type_name);
-											NewCampaignReq.GroupType = gtype;
-
-										}
-										else if (pdef2->name()->value() == "group_id") {
-											GetDefNumber(gid, pdef2, filename);
-											NewCampaignReq.GroupId = gid;
-										}
-									}
-								}
-								CampaignActionReqArray.Add(NewCampaignReq);
-							}
-						}
-						NewCampaignAction.Requirement = CampaignActionReqArray;
-						CampaignActionReqArray.Empty();
-						CampaignActionArray.Add(NewCampaignAction);
-					} 
-					NewCampaignData.Action = CampaignActionArray;
-					
-					if (CampaignActionDataTable)
-					{
-						const FString RowCampaignId = NewCampaignAction.Campaign.IsEmpty() ? TEXT("Default") : NewCampaignAction.Campaign;
-
-						const FName RowName(*FString::Printf(TEXT("%s.Action%03d"), *RowCampaignId, NewCampaignAction.Id));
-
-						if (!CampaignActionDataTable->GetRowMap().Contains(RowName))
-						{
-							CampaignActionDataTable->AddRow(RowName, NewCampaignAction);
-						}
-						else
-						{
-							UE_LOG(LogTemp, Warning, TEXT("DT_CampaignAction already has row '%s' - skipping duplicate"), *RowName.ToString());
-						}
-					}
-				}
-
-				else if (def->name()->value() == "combatant") {
-
-					TermStruct* CombatantTerm = def->term()->isStruct();
-
-					NewCampaignData.CombatantSize = CombatantTerm->elements()->size();
-
-					if (NewCampaignData.CombatantSize > 0)
-					{
-						// Add Unit Stuff Here
-
-						CombatantName = "";
-						EEMPIRE_NAME EName = EEMPIRE_NAME::Unknown;
-						CombatantSize = 0;
-						NewCombatUnit.Group.Empty();
-
-						for (int UnitIdx = 0; UnitIdx < NewCampaignData.CombatantSize; UnitIdx++)
-						{
-							def = CombatantTerm->elements()->at(UnitIdx)->isDef();
-
-							if (def->name()->value() == "name") {
-								GetDefText(CombatantName, def, filename);
-
-								if (FString(CombatantName).Equals(TEXT("Marakan Hegemony"),ESearchCase::IgnoreCase)) EName=EEMPIRE_NAME::Marakan;
-                                if (EName==EEMPIRE_NAME::Marakan || FStringToEnum<EEMPIRE_NAME>(FString(CombatantName).ToUpper(), EName, false))
-								{
-									UE_LOG(LogTemp, Log, TEXT("Converted to enum: %d"), static_cast<int32>(EName));
-								}
-								else
-								{
-									UE_LOG(LogTemp, Warning, TEXT("Invalid enum string"));
-								}
-
-								NewCombatUnit.Name = EName;
-							}
-							else if (def->name()->value() == "size") {
-								GetDefNumber(CombatantSize, def, filename);
-								NewCombatUnit.Size = CombatantSize;
-							}
-							else if (def->name()->value() == "group") {
-								//ParseGroup(def->term()->isStruct(), filename);
-								TermStruct* GroupTerm = def->term()->isStruct();
-
-								CombatantType = "";
-								ECOMBATGROUP_TYPE EType = ECOMBATGROUP_TYPE::NONE;
-
-								CombatantId = 0;
-
-								for (int i = 0; i < GroupTerm->elements()->size(); i++) {
-
-									TermDef* pdef = GroupTerm->elements()->at(i)->isDef();
-
-									if (pdef->name()->value() == ("type"))
-									{
-										GetDefText(CombatantType, pdef, filename);
-										if (FStringToEnum<ECOMBATGROUP_TYPE>(FString(CombatantType).ToUpper(), EType, false))
-										{
-											UE_LOG(LogTemp, Log, TEXT("Converted to enum: %d"), static_cast<int32>(EType));
-										}
-										else
-										{
-											UE_LOG(LogTemp, Warning, TEXT("Invalid enum string"));
-										}
-
-										NewGroupUnit.Type = EType;
-									}
-
-									else if (pdef->name()->value() == "id") {
-										GetDefNumber(CombatantId, pdef, filename);
-										NewGroupUnit.Id = CombatantId;
-										UE_LOG(LogTemp, Log, TEXT("%s: %d"), *FString(pdef->name()->value()), CombatantId);
-									}
-									else if (pdef->name()->value() == "req") {
-
-										TermStruct* val2 = pdef->term()->isStruct();
-									}
-								}
-								NewCombatUnit.Group.Add(NewGroupUnit);
-							}
-						}
-						CombatantArray.Add(NewCombatUnit);
-					}
-					NewCampaignData.Combatant = CombatantArray;
-				}
-			}
-		}
-
-	} while (term);
-
-    if(!bJsonZones)LoadZones(CampaignPath, FString(name));
-	LoadMissionList(CampaignPath, bPreferJson);
-	LoadTemplateList(CampaignPath, bPreferJson);
-	LoadCutscene(CampaignPath);
-	LoadTemplateMission(CampaignPath);
-	LoadScriptedMission(CampaignPath);
-
-	NewCampaignData.Zone = ZoneArray;
-	NewCampaignData.MissionList = MissionListArray;
-	NewCampaignData.TemplateList = TemplateListArray;
-	NewCampaignData.Missions = MissionArray;
-	NewCampaignData.TemplateMissions = TemplateMissionArray;
-	NewCampaignData.ScriptedMissions = ScriptedMissionArray;
-    if(bPreferJson)
-    {
-        FString Error;
-        if(!CampaignJsonCatalog::Apply(JsonDirectory,NewCampaignData,CampaignActionDataTable,ZonesDataTable,Error))
-        {UE_LOG(LogTemp,Error,TEXT("[CampaignJson] %s; campaign import rejected"),*Error);return;}
-    }
-	NewCampaignData.bAvailable = true;
-	NewCampaignData.bCompleted = false;
-
-	// define our data table struct
-	FName RowName = FName(FString(name));
-	CampaignData.RowName = RowName;
-
-	CampaignDataTable->AddRow(RowName, NewCampaignData);
-	CampaignData = NewCampaignData;
+    const FString HeaderPath=JsonDirectory/TEXT("campaign.json");
+    TArray<uint8> HeaderBytes;FString HeaderText;FS_Campaign Native;
+    if((!SSWModFiles::Read(HeaderPath,HeaderBytes) && !FFileHelper::LoadFileToArray(HeaderBytes,*HeaderPath)) || HeaderBytes.Num()>8*1024*1024)
+    {UE_LOG(LogTemp,Error,TEXT("Unreadable campaign JSON: %s"),*HeaderPath);return;}
+    FFileHelper::BufferToString(HeaderText,HeaderBytes.GetData(),HeaderBytes.Num());
+    if(!FJsonObjectConverter::JsonObjectStringToUStruct(HeaderText,&Native,0,0) || Native.Name.IsEmpty() || Native.Index<0)
+    {UE_LOG(LogTemp,Error,TEXT("Invalid campaign JSON: %s"),*HeaderPath);return;}
+    name=TCHAR_TO_UTF8(*Native.Name);
+    CombatantArray=Native.Combatant;CampaignActionArray.Reset();MissionArray.Reset();TemplateMissionArray.Reset();ScriptedMissionArray.Reset();ZoneArray.Reset();
+    LoadMissionList(CampaignPath);
+    LoadTemplateList(CampaignPath);
+    LoadCutscene(CampaignPath);LoadTemplateMission(CampaignPath);LoadScriptedMission(CampaignPath);
+    Native.MissionList=MissionListArray;Native.TemplateList=TemplateListArray;Native.Missions=MissionArray;
+    Native.TemplateMissions=TemplateMissionArray;Native.ScriptedMissions=ScriptedMissionArray;
+    FString Error;
+    if(!CampaignJsonCatalog::Apply(JsonDirectory,Native,CampaignActionDataTable,ZonesDataTable,Error))
+    {UE_LOG(LogTemp,Error,TEXT("[CampaignJson] %s"),*Error);return;}
+    Native.bAvailable=true;Native.bCompleted=false;
+    CampaignDataTable->AddRow(FName(*Native.Name),Native);CampaignData=MoveTemp(Native);
 }
 
 void UStarshatterGameDataSubsystem::ReadCombatRosterData()
@@ -2615,547 +2065,24 @@ const FS_Campaign* UStarshatterGameDataSubsystem::GetCampaignByIndex1Based(int32
 	return &AllCampaigns[*FoundArrayIndex];
 }
 
-void UStarshatterGameDataSubsystem::LoadZones(
-	const FString& Path,
-	const FString& CampaignId)
+
+
+// +--------------------------------------------------------------------+
+
+void UStarshatterGameDataSubsystem::LoadMissionList(FString Path)
 {
-	UE_LOG(LogTemp, Log, TEXT("UStarshatterGameDataSubsystem::LoadZones()"));
-
-	FString FileName = Path;
-	FileName.Append(TEXT("zones.def"));
-
-	UE_LOG(LogTemp, Log, TEXT("Loading Campaign Zone: %s"), *FileName);
-
-	if (!FPaths::FileExists(FileName))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Zones file not found: %s"), *FileName);
-		return;
-	}
-
-	const char* fn = TCHAR_TO_ANSI(*FileName);
-
-	TArray<uint8> Bytes;
-	if (!SSWModFiles::Read(FileName, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *FileName))
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to read zones file: %s"), *FileName);
-		return;
-	}
-	Bytes.Add(0);
-
-	Parser parser(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* term = parser.ParseTerm();
-
-	if (!term)
-		return;
-
-	{
-		TermText* file_type = term->isText();
-		if (!file_type || file_type->value() != "ZONES")
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Invalid Zone File %s"), *FileName);
-			delete term;
-			return;
-		}
-	}
-
-	int32 ZoneIndex = 0;
-
-	do
-	{
-		delete term;
-		term = parser.ParseTerm();
-
-		if (!term)
-			break;
-
-		TermDef* def = term->isDef();
-		if (!def || def->name()->value() != "zone")
-			continue;
-
-		if (!def->term() || !def->term()->isStruct())
-		{
-			UE_LOG(LogTemp, Warning, TEXT("zone struct missing in '%s'"), *FileName);
-			continue;
-		}
-
-		TermStruct* val = def->term()->isStruct();
-
-		// Reset per-zone
-		Text ParsedZoneRegion = "";
-		Text ParsedZoneSystem = "";
-
-		FS_CampaignZone NewCampaignZone;
-
-		for (int i = 0; i < val->elements()->size(); i++)
-		{
-			TermDef* pdef = val->elements()->at(i)->isDef();
-			if (!pdef)
-				continue;
-
-			const Text& Key = pdef->name()->value();
-
-			if (Key == "region")
-			{
-				GetDefText(ParsedZoneRegion, pdef, fn);
-				NewCampaignZone.Region = FString(ANSI_TO_TCHAR(ParsedZoneRegion.data())).TrimStartAndEnd();
-			}
-			else if (Key == "system")
-			{
-				GetDefText(ParsedZoneSystem, pdef, fn);
-				NewCampaignZone.System = FString(ANSI_TO_TCHAR(ParsedZoneSystem.data())).TrimStartAndEnd();
-			}
-		}
-
-		ZoneArray.Add(NewCampaignZone);
-		// If you are building DT_Zones here:
-		if (ZonesDataTable)
-		{
-			const FString RowCampaignId = CampaignId.IsEmpty() ? TEXT("Default") : CampaignId;
-
-			const FName RowName(*FString::Printf(TEXT("%s.Zone%03d"), *RowCampaignId, ZoneIndex));
-
-			if (!ZonesDataTable->GetRowMap().Contains(RowName))
-			{
-				ZonesDataTable->AddRow(RowName, NewCampaignZone);
-			}
-			else
-			{
-				UE_LOG(LogTemp, Warning, TEXT("DT_Zones already has row '%s' - skipping duplicate"), *RowName.ToString());
-			}
-		}
-
-		ZoneIndex++;
-	} while (term);
-
-	delete term; // defensive
+    FString Error;
+    if (MissionListJson::ReadMissions(Path, MissionListArray, Error) != MissionListJson::EReadResult::Loaded)
+        UE_LOG(LogTemp, Error, TEXT("[LoadMissionList] JSON missing or invalid in %s: %s"), *Path, *Error);
 }
 
 // +--------------------------------------------------------------------+
 
-void
-UStarshatterGameDataSubsystem::LoadMissionList(FString Path,bool bPreferJson)
+void UStarshatterGameDataSubsystem::LoadTemplateList(FString Path)
 {
-    if(bPreferJson)
-    {
-        FString Error;
-        const auto Result=MissionListJson::ReadMissions(Path,MissionListArray,Error);
-        if(Result==MissionListJson::EReadResult::Loaded)return;
-        UE_LOG(LogTemp,Error,TEXT("[LoadMissionList] JSON missing or invalid in %s: %s; DEF fallback rejected."),*Path,*Error);
-        return;
-    }
-    UE_LOG(LogTemp, Log, TEXT("[SMTRACE][CATALOG] LoadMissionList called path=%s"), *Path);
-	UE_LOG(LogTemp, Log, TEXT("UStarshatterGameDataSubsystem::LoadMissionList()"));
-	MissionListArray.Empty();
-
-	FString FileName = Path;
-	FileName.Append(TEXT("Missions.def"));
-
-	UE_LOG(LogTemp, Log, TEXT("Loading Mission List : %s"), *FileName);
-
-	if (!FPaths::FileExists(FileName))
-	{
-		UE_LOG(LogTemp, Log, TEXT("Mission List does not exist"));
-		return;
-	}
-
-	// Keep legacy fn for GetDef* helpers:
-	const char* fn = TCHAR_TO_ANSI(*FileName);
-
-	// ------------------------------------------------------------
-	// REPLACEMENT FOR DataLoader::LoadBuffer
-	// ------------------------------------------------------------
-	TArray<uint8> Bytes;
-	if (!SSWModFiles::Read(FileName, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *FileName))
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to read mission list file: %s"), *FileName);
-		return;
-	}
-	Bytes.Add(0); // null terminate for BlockReader
-
-	Parser parser(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* term = parser.ParseTerm();
-
-	if (!term)
-	{
-		return;
-	}
-	else
-	{
-		TermText* file_type = term->isText();
-		if (!file_type || file_type->value() != "MISSIONLIST")
-		{
-			UE_LOG(LogTemp, Log, TEXT("WARNING: invalid mission list file '%s'"), *FileName);
-			delete term;
-			return;
-		}
-	}
-
-	do
-	{
-		delete term; term = nullptr;
-		term = parser.ParseTerm();
-
-		if (term)
-		{
-			TermDef* def = term->isDef();
-			if (def && def->name()->value() == "mission")
-			{
-				if (!def->term() || !def->term()->isStruct())
-				{
-					UE_LOG(LogTemp, Log, TEXT("WARNING: mission struct missing in '%s'"), *FileName);
-				}
-				else
-				{
-					TermStruct* val = def->term()->isStruct();
-
-					FS_CampaignMissionList NewMissionList;
-
-					int   MissionId = 0;
-					Text  MLName;
-					Text  Desc;
-					Text  Script;
-					Text  Sitrep;
-					Text  Objective;
-					Text  System = "Unknown";
-					Text  Region = "Unknown";
-					Text  TypeName = "";
-					Text  MissionImage = "";
-					Text  MissionAudio = "";
-					Text  Start = "";
-					int   Type = 0;
-					EMissionSource Source = EMissionSource::Scripted;
-
-					ECOMBATGROUP_TYPE LocalGroupType = ECOMBATGROUP_TYPE::INTERCEPT_SQUADRON;
-					EMissionType LocalMissionType = EMissionType::PATROL;
-
-					for (int i = 0; i < val->elements()->size(); i++)
-					{
-						TermDef* pdef = val->elements()->at(i)->isDef();
-						if (!pdef) continue;
-
-						if (pdef->name()->value() == "id")
-						{
-							GetDefNumber(MissionId, pdef, fn);
-							NewMissionList.Id = MissionId;
-						}
-						else if (pdef->name()->value() == "min_rank")
-                        {
-                            GetDefNumber(NewMissionList.MinRank, pdef, fn);
-                        }
-                        else if (pdef->name()->value() == "name")
-						{
-							GetDefText(MLName, pdef, fn);
-							NewMissionList.Name = FString(MLName);
-						}
-						else if (pdef->name()->value() == "desc")
-						{
-							GetDefText(Desc, pdef, fn);
-							NewMissionList.Description = FString(Desc);
-						}
-						else if (pdef->name()->value() == "start")
-						{
-							GetDefText(Start, pdef, fn);
-							NewMissionList.Start = FString(Start);
-						}
-						else if (pdef->name()->value() == "system")
-						{
-							GetDefText(System, pdef, fn);
-							NewMissionList.System = FString(System);
-						}
-						else if (pdef->name()->value() == "region")
-						{
-							GetDefText(Region, pdef, fn);
-							NewMissionList.Region = FString(Region);
-						}
-						else if (pdef->name()->value() == "objective")
-						{
-							GetDefText(Objective, pdef, fn);
-							NewMissionList.Objective = FString(Objective);
-						}
-						else if (pdef->name()->value() == "image")
-						{
-							GetDefText(MissionImage, pdef, fn);
-							NewMissionList.MissionImage = FString(MissionImage);
-						}
-						else if (pdef->name()->value() == "audio")
-						{
-							GetDefText(MissionAudio, pdef, fn);
-							NewMissionList.MissionAudio = FString(MissionAudio);
-						}
-						else if (pdef->name()->value() == "sitrep")
-						{
-							GetDefText(Sitrep, pdef, fn);
-							FString SitrepText = FString(Sitrep);
-							SitrepText = SitrepText.Replace(TEXT("\n"), TEXT("\\n"));
-							NewMissionList.Sitrep = SitrepText;
-						}
-						else if (pdef->name()->value() == "script")
-						{
-							GetDefText(Script, pdef, fn);
-							NewMissionList.Script = FString(Script);
-						}
-						else if (pdef->name()->value() == "type")
-						{
-							GetDefText(TypeName, pdef, fn);
-							//Type = Mission::TypeFromName(typestr);
-							NewMissionList.TypeName = FString(TypeName);
-                            const FString Normalized = NormalizeCombatGroupType(FString(TypeName));
-                            if (FStringToEnum<EMissionType>(Normalized, LocalMissionType, false))
-                                NewMissionList.Type = static_cast<int32>(LocalMissionType);
-						}
-
-                        else if (pdef->name()->value() == "cutscene")
-                        {
-                            bool IsCutscene = false;
-                            GetDefBool(IsCutscene, pdef, fn);
-                            NewMissionList.DisplayType = IsCutscene ? EMissionDisplayType::CutsceneOnly : EMissionDisplayType::PlayerMission;
-                        }
-
-						// Preserve legacy defaults (set repeatedly in your original loop):
-						NewMissionList.Source = EMissionSource::Scripted;
-						NewMissionList.Available = true;
-						NewMissionList.Complete = false;
-						NewMissionList.Status = EMISSIONSTATUS::Available;
-					}
-
-					MissionListArray.Add(NewMissionList);
-				}
-			}
-		}
-
-	} while (term);
-
-	delete term; // defensive
-	// No Loader->ReleaseBuffer(block) needed (Bytes owns memory)
-}
-
-// +--------------------------------------------------------------------+
-
-void
-UStarshatterGameDataSubsystem::LoadTemplateList(FString Path,bool bPreferJson)
-{
-    if(bPreferJson)
-    {
-        FString Error;
-        const auto Result=MissionListJson::ReadTemplates(Path,TemplateListArray,Error);
-        if(Result==MissionListJson::EReadResult::Loaded)return;
-        UE_LOG(LogTemp,Error,TEXT("[LoadTemplateList] JSON missing or invalid in %s: %s; DEF fallback rejected."),*Path,*Error);
-        return;
-    }
-	UE_LOG(LogTemp, Log, TEXT("UStarshatterGameDataSubsystem::LoadTemplateList()"));
-
-	TemplateListArray.Empty();
-
-	FString FileName = Path;
-	FileName.Append(TEXT("Templates.def"));
-
-	UE_LOG(LogTemp, Log, TEXT("Loading Template List : %s"), *FileName);
-
-	if (!FPaths::FileExists(FileName))
-	{
-		UE_LOG(LogTemp, Log, TEXT("Template List does not exist"));
-		return;
-	}
-
-	// Keep legacy fn for GetDef* helpers:
-	const char* fn = TCHAR_TO_ANSI(*FileName);
-
-	// ------------------------------------------------------------
-	// REPLACEMENT FOR DataLoader::LoadBuffer
-	// ------------------------------------------------------------
-	TArray<uint8> Bytes;
-	if (!SSWModFiles::Read(FileName, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *FileName))
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to read template list file: %s"), *FileName);
-		return;
-	}
-	Bytes.Add(0); // null terminate for BlockReader
-
-	Parser parser(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* term = parser.ParseTerm();
-
-	if (!term)
-	{
-		return;
-	}
-	else
-	{
-		TermText* file_type = term->isText();
-		if (!file_type || file_type->value() != "TEMPLATELIST")
-		{
-			UE_LOG(LogTemp, Log, TEXT("WARNING: invalid template list file '%s'"), *FileName);
-			delete term;
-			return;
-		}
-	}
-
-	do
-	{
-		delete term;
-		term = parser.ParseTerm();
-
-		if (term)
-		{
-			TermDef* def = term->isDef();
-			if (def && def->name()->value() == "mission")
-			{
-				if (!def->term() || !def->term()->isStruct())
-				{
-					UE_LOG(LogTemp, Log, TEXT("WARNING: mission struct missing in '%s'"), *FileName);
-				}
-				else
-				{
-					TermStruct* val = def->term()->isStruct();
-
-					FS_CampaignTemplateList NewTemplateList;
-
-					Text  TLName = "";
-					Text  Script = "";
-					Text  Region = "";
-					int   id = 0;
-					int   msn_type = 0;
-
-					int   min_rank = 0;
-					int   max_rank = 0;
-					int   action_id = 0;
-					int   action_status = 0;
-					int   exec_once = 0;
-					int   start_before = Game::TIME_NEVER;
-					int   start_after = 0;
-
-					EMissionType MissionType = EMissionType::PATROL;
-					ECOMBATGROUP_TYPE TemplateGroupType = ECOMBATGROUP_TYPE::INTERCEPT_SQUADRON;
-
-					for (int i = 0; i < val->elements()->size(); i++)
-					{
-						TermDef* pdef = val->elements()->at(i)->isDef();
-						if (!pdef) continue;
-
-						if (pdef->name()->value() == "id")
-						{
-							GetDefNumber(id, pdef, fn);
-							NewTemplateList.Id = id;
-						}
-						else if (pdef->name()->value() == "name")
-						{
-							GetDefText(TLName, pdef, fn);
-							NewTemplateList.Name = FString(TLName);
-						}
-						else if (pdef->name()->value() == "script")
-						{
-							GetDefText(Script, pdef, fn);
-							NewTemplateList.Script = FString(Script);
-						}
-						else if (pdef->name()->value() == "rgn" || pdef->name()->value() == "region")
-						{
-							GetDefText(Region, pdef, fn);
-							NewTemplateList.Region = FString(Region);
-						}
-						else if (pdef->name()->value() == "type")
-						{
-							char typestr[64];
-							GetDefText(typestr, pdef, fn);
-
-							const FString NormalizedType =
-								NormalizeCombatGroupType(FString(typestr));
-
-							if (!FStringToEnum<EMissionType>(NormalizedType, MissionType, false))
-							{
-								MissionType = EMissionType::OTHER;
-
-								UE_LOG(LogTemp, Warning,
-									TEXT("[ParseMission] unknown type '%s' normalized to '%s' in '%s'"),
-									*FString(typestr),
-									*NormalizedType,
-									UTF8_TO_TCHAR(fn));
-							}
-
-							NewTemplateList.MissionType = MissionType;
-						}
-						else if (pdef->name()->value() == "group")
-						{
-							char typestr[64];
-							GetDefText(typestr, pdef, fn);
-
-							const FString NormalizedType =
-								NormalizeCombatGroupType(FString(typestr));
-							if (!FStringToEnum<ECOMBATGROUP_TYPE>(NormalizedType, TemplateGroupType, false))
-							{
-								TemplateGroupType = ECOMBATGROUP_TYPE::NONE;
-
-								UE_LOG(LogTemp, Warning,
-									TEXT("[ParseMission] unknown type '%s' normalized to '%s' in '%s'"),
-									*FString(typestr),
-									*NormalizedType,
-									UTF8_TO_TCHAR(fn));
-							}
-
-							NewTemplateList.GroupType = TemplateGroupType;
-						}
-						else if (pdef->name()->value() == "min_rank")
-						{
-							GetDefNumber(min_rank, pdef, fn);
-							NewTemplateList.MinRank = min_rank;
-						}
-						else if (pdef->name()->value() == "max_rank")
-						{
-							GetDefNumber(max_rank, pdef, fn);
-							NewTemplateList.MaxRank = max_rank;
-						}
-						else if (pdef->name()->value() == "action_id")
-						{
-							GetDefNumber(action_id, pdef, fn);
-							NewTemplateList.ActionId = action_id;
-						}
-						else if (pdef->name()->value() == "action_status")
-						{
-							GetDefNumber(action_status, pdef, fn);
-							NewTemplateList.ActionStatus = action_status;
-						}
-						else if (pdef->name()->value() == "exec_once")
-						{
-							if(pdef->term() && pdef->term()->isBool()) exec_once=pdef->term()->isBool()->value()?1:0;
-                            else GetDefNumber(exec_once,pdef,fn);
-							NewTemplateList.ExecOnce = exec_once;
-						}
-						else if (pdef->name()->value().contains("before"))
-						{
-							if (pdef->term() && pdef->term()->isNumber())
-							{
-								GetDefNumber(start_before, pdef, fn);
-								NewTemplateList.StartBefore = start_before;
-							}
-							else
-							{
-								GetDefTime(start_before, pdef, fn);
-								start_before -= Game::ONE_DAY;
-								NewTemplateList.StartBefore = start_before;
-							}
-						}
-						else if (pdef->name()->value().contains("after"))
-						{
-							if (pdef->term() && pdef->term()->isNumber())
-							{
-								GetDefNumber(start_after, pdef, fn);
-								NewTemplateList.StartAfter = start_after;
-							}
-							else
-							{
-								GetDefTime(start_after, pdef, fn);
-								start_after -= Game::ONE_DAY;
-								NewTemplateList.StartAfter = start_after;
-							}
-						}
-					}
-
-					TemplateListArray.Add(NewTemplateList);
-				}
-			}
-		}
-
-	} while (term);
-
-	delete term; 
+    FString Error;
+    if (MissionListJson::ReadTemplates(Path, TemplateListArray, Error) != MissionListJson::EReadResult::Loaded)
+        UE_LOG(LogTemp, Error, TEXT("[LoadTemplateList] JSON missing or invalid in %s: %s"), *Path, *Error);
 }
 
 // +--------------------------------------------------------------------+
@@ -3263,22 +2190,39 @@ void UStarshatterGameDataSubsystem::LoadScriptedMission(FString Name)
 
 // +--------------------------------------------------------------------+
 
-bool UStarshatterGameDataSubsystem::ReadLooseMission(const FString& Filename, FS_CampaignMission& Out, bool bPreferJson)
+bool UStarshatterGameDataSubsystem::ReadLooseMission(const FString& Filename, FS_CampaignMission& Out)
 {
-    const FString EffectivePath = bPreferJson && FPaths::FileExists(FPaths::ChangeExtension(Filename,TEXT("json"))) ? FPaths::ChangeExtension(Filename,TEXT("json")) : Filename;
+    const FString EffectivePath = FPaths::ChangeExtension(Filename, TEXT("json"));
     const int64 Size = IFileManager::Get().FileSize(*EffectivePath);
     if (Size <= 0 || Size > 4 * 1024 * 1024) return false;
 
     TGuardValue<bool> Standalone(bParsingStandaloneMission, true);
     TGuardValue<TArray<FS_CampaignMission>> Missions(MissionArray, {});
-    const auto Ansi = StringCast<ANSICHAR>(*Filename);
-    ParseMission(Ansi.Get(),bPreferJson);
+    const auto Ansi = StringCast<ANSICHAR>(*EffectivePath);
+    ParseMission(Ansi.Get());
     if (MissionArray.Num() != 1 || MissionArray[0].Element.IsEmpty()) return false;
     Out = MoveTemp(MissionArray[0]);
     return true;
 }
 
-void UStarshatterGameDataSubsystem::ParseMission(const char* fn, bool bPreferJson)
+bool UStarshatterGameDataSubsystem::ReadLegacyMissionText(const char* Definition, FS_CampaignMission& Out)
+{
+    if (!Definition || !*Definition)
+        return false;
+
+    TGuardValue<bool> Standalone(bParsingStandaloneMission, true);
+    TGuardValue<TArray<FS_CampaignMission>> Missions(MissionArray, {});
+    TGuardValue<TArray<FS_MissionElement>> Elements(MissionElementArray, {});
+    TGuardValue<TArray<FS_MissionEvent>> Events(MissionEventArray, {});
+    TGuardValue<double> EventTime(LastParsedMissionEventTime, 0.0);
+    ParseLegacyMission(Definition, "<mission editor>");
+    if (MissionArray.Num() != 1 || MissionArray[0].MissionName.IsEmpty())
+        return false;
+    Out = MoveTemp(MissionArray[0]);
+    return true;
+}
+
+void UStarshatterGameDataSubsystem::ParseMission(const char* fn)
 {
     if (bParsingStandaloneMission)
     {
@@ -3300,8 +2244,8 @@ void UStarshatterGameDataSubsystem::ParseMission(const char* fn, bool bPreferJso
     // JSON missions feed the existing campaign/table merge; malformed JSON fails closed.
     const FString JsonPath = FPaths::ChangeExtension(MissionPath, TEXT("json"));
     TArray<uint8> ModMissionBytes; bool bModJson=false;
-    const bool bModMission=bPreferJson && SSWModFiles::ReadMission(MissionPath,ModMissionBytes,bModJson);
-    if (bPreferJson && (bModMission ? bModJson : FPaths::FileExists(JsonPath)))
+    const bool bModMission=SSWModFiles::ReadMission(MissionPath,ModMissionBytes,bModJson);
+    if (bModMission ? bModJson : FPaths::FileExists(JsonPath))
     {
         TArray<uint8> JsonBytes=ModMissionBytes;
         if (!bModMission && !FFileHelper::LoadFileToArray(JsonBytes, *JsonPath)) return;
@@ -3312,7 +2256,7 @@ void UStarshatterGameDataSubsystem::ParseMission(const char* fn, bool bPreferJso
         if (!FJsonObjectConverter::JsonObjectStringToUStruct(Json, &Mission, 0, 0) ||
             Mission.MissionName.IsEmpty() || Mission.Element.IsEmpty())
         {
-            UE_LOG(LogTemp, Error, TEXT("[MissionJson] Invalid mission %s; refusing stale DEF fallback"), *JsonPath);
+            UE_LOG(LogTemp, Error, TEXT("[MissionJson] Invalid mission %s"), *JsonPath);
             return;
         }
         MissionElementArray = Mission.Element;
@@ -3327,41 +2271,21 @@ void UStarshatterGameDataSubsystem::ParseMission(const char* fn, bool bPreferJso
         }
         return;
     }
+    UE_LOG(LogTemp, Error, TEXT("[MissionJson] Required JSON missing: %s"), *JsonPath);
+}
 
-
-    if (bPreferJson && !bModMission)
-    {
-        UE_LOG(LogTemp, Error, TEXT("[MissionJson] Required JSON missing: %s; legacy import must be explicit."), *JsonPath);
-        return;
-    }
-
-	if (!bModMission && !FPaths::FileExists(MissionPath))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("MISSION file not found: %s"), *MissionPath);
-		return;
-	}
-
-	// Read raw bytes (preserves legacy parser expectations)
-	TArray<uint8> Bytes=ModMissionBytes;
-	if (!bModMission && !SSWModFiles::Read(MissionPath, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *MissionPath))
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to read MISSION file: %s"), *MissionPath);
-		return;
-	}
-
-	// Null-terminate for BlockReader / legacy parsing
-	Bytes.Add(0);
-
-	Parser parser(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* term = parser.ParseTerm();
+void UStarshatterGameDataSubsystem::ParseLegacyMission(const char* Definition, const char* fn)
+{
+    Parser parser(new BlockReader(Definition));
+    Term* term = parser.ParseTerm();
 
 	if (!term)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("WARNING: could not parse MISSION file '%s'"), *MissionPath);
+		UE_LOG(LogTemp, Warning, TEXT("WARNING: could not parse MISSION '%hs'"), fn);
 		return;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("MISSION file '%s'"), *MissionPath);
+	UE_LOG(LogTemp, Log, TEXT("MISSION source '%hs'"), fn);
 
 	FS_CampaignMission NewMission;
 
@@ -4639,7 +3563,7 @@ void UStarshatterGameDataSubsystem::ParseElement(TermStruct* Eval, const char* F
 
 // +--------------------------------------------------------------------+
 
-void UStarshatterGameDataSubsystem::ParseScriptedTemplate(const char* fn, bool bPreferJson)
+void UStarshatterGameDataSubsystem::ParseScriptedTemplate(const char* fn)
 {
 	UE_LOG(LogTemp, Log, TEXT("UStarshatterGameDataSubsystem::ParseScriptedTemplate()"));
 
@@ -4653,8 +3577,8 @@ void UStarshatterGameDataSubsystem::ParseScriptedTemplate(const char* fn, bool b
 	const FString ScriptPath = ANSI_TO_TCHAR(fn);
     const FString JsonPath = FPaths::ChangeExtension(ScriptPath, TEXT("json"));
     TArray<uint8> ModMissionBytes; bool bModJson=false;
-    const bool bModMission=bPreferJson && SSWModFiles::ReadMission(ScriptPath,ModMissionBytes,bModJson);
-    if (bPreferJson && (bModMission ? bModJson : FPaths::FileExists(JsonPath)))
+    const bool bModMission=SSWModFiles::ReadMission(ScriptPath,ModMissionBytes,bModJson);
+    if (bModMission ? bModJson : FPaths::FileExists(JsonPath))
     {
         TArray<uint8> Bytes=ModMissionBytes;
         if (!bModMission && !FFileHelper::LoadFileToArray(Bytes,*JsonPath)) return;
@@ -4667,243 +3591,12 @@ void UStarshatterGameDataSubsystem::ParseScriptedTemplate(const char* fn, bool b
         ScriptedMissionArray.Add(MoveTemp(Row));
         return;
     }
-
-
-    if (bPreferJson && !bModMission)
-    {
-        UE_LOG(LogTemp, Error, TEXT("[MissionJson] Required JSON missing: %s; legacy import must be explicit."), *JsonPath);
-        return;
-    }
-
-	if (!bModMission && !FPaths::FileExists(ScriptPath))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Scripted template file not found: %s"), *ScriptPath);
-		return;
-	}
-
-	// ---- UE-native raw bytes load (preserves legacy parser expectations) ----
-	TArray<uint8> Bytes=ModMissionBytes;
-	if (!bModMission && !SSWModFiles::Read(ScriptPath, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *ScriptPath))
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to read scripted template file: %s"), *ScriptPath);
-		return;
-	}
-
-	// Null-terminate for BlockReader/legacy char* parsing:
-	Bytes.Add(0);
-
-	Parser parser(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* term = parser.ParseTerm();
-
-	// Reset scratch arrays for this template parse:
-	MissionElementArray.Empty();
-	MissionEventArray.Empty();
-	MissionCallsignArray.Empty();
-	MissionOptionalArray.Empty();
-	MissionAliasArray.Empty();
-
-	if (!term)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("WARNING: could not parse '%s'"), *ScriptPath);
-		return;
-	}
-
-	UE_LOG(LogTemp, Log, TEXT("MISSIONTEMPLATE file '%s'"), *ScriptPath);
-
-	// ----------------------------
-	// Template-level locals
-	// ----------------------------
-	LastParsedMissionEventTime = 0.0;
-
-	Text  TargetName = "";
-	Text  WardName = "";
-	Text  MissionName = "";
-	Text  MissionSystem = "";
-	Text  MissionRegion = "";
-	Text  TemplateObjective = "";
-	Text  TemplateSitrep = "";
-	Text  TemplateStart = "";
-	Text  TemplateAfter = "";
-
-	int   TemplateType = 0;
-	int   MissionId = 0;
-	int   TemplateTeam = 0;
-	bool  TemplateDegrees = false;
-	bool  TemplateOnce = false;
-
-	EMissionSource TemplateSource = EMissionSource::Scripted;
-
-	EMissionType LocalMissionType = EMissionType::PATROL;
-	EMissionDisplayType DisplayType = EMissionDisplayType::PlayerMission;
-
-	FS_TemplateMission NewTemplateMission;
-
-	do
-	{
-		delete term;
-		term = parser.ParseTerm();
-
-		if (!term)
-			break;
-
-		TermDef* def = term->isDef();
-		if (!def)
-			continue;
-
-		const Text& Key = def->name()->value();
-
-		if (Key == "name")
-		{
-			GetDefText(MissionName, def, fn);
-			NewTemplateMission.MissionName = FString(MissionName);
-		}
-		else if (Key == "type")
-		{
-			char typestr[64];
-			GetDefText(typestr, def, fn);
-
-			const FString NormalizedType =
-				NormalizeCombatGroupType(FString(typestr));
-
-			if (!FStringToEnum<EMissionType>(NormalizedType, LocalMissionType, false))
-			{
-				LocalMissionType = EMissionType::OTHER;
-
-				UE_LOG(LogTemp, Warning,
-					TEXT("[ParseMission] unknown type '%s' normalized to '%s' in '%s'"),
-					*FString(typestr),
-					*NormalizedType,
-					UTF8_TO_TCHAR(fn));
-			}
-
-			NewTemplateMission.TemplateType = LocalMissionType;
-		}
-		else if (Key == "system")
-		{
-			GetDefText(MissionSystem, def, fn);
-			NewTemplateMission.MissionSystem = FString(MissionSystem);
-		}
-		else if (Key == "degrees")
-		{
-			GetDefBool(TemplateDegrees, def, fn);
-			NewTemplateMission.TemplateDegrees = TemplateDegrees;
-		}
-		else if (Key == "region")
-		{
-			GetDefText(MissionRegion, def, fn);
-			NewTemplateMission.MissionRegion = FString(MissionRegion);
-		}
-		else if (Key == "objective")
-		{
-			GetDefText(TemplateObjective, def, fn);
-			NewTemplateMission.TemplateObjective = FString(TemplateObjective);
-		}
-		else if (Key == "sitrep")
-		{
-			GetDefText(TemplateSitrep, def, fn);
-			NewTemplateMission.TemplateSitrep = FString(TemplateSitrep);
-		}
-		else if (Key == "id")
-		{
-			GetDefNumber(MissionId, def, fn);
-			NewTemplateMission.MissionId = MissionId;
-		}
-		else if (Key == "start")
-		{
-			GetDefText(TemplateStart, def, fn);
-			NewTemplateMission.TemplateStart = FString(TemplateStart);
-		}
-		else if (Key == "team")
-		{
-			GetDefNumber(TemplateTeam, def, fn);
-			NewTemplateMission.TemplateTeam = TemplateTeam;
-		}
-		else if (Key == "target")
-		{
-			GetDefText(TargetName, def, fn);
-			NewTemplateMission.TargetName = FString(TargetName);
-		}
-		else if (Key == "ward")
-		{
-			GetDefText(WardName, def, fn);
-			NewTemplateMission.WardName = FString(WardName);
-		}
-		else if (Key == "alias")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: alias struct missing in '%s'"), *ScriptPath);
-			}
-			else
-			{
-				ParseAlias(def->term()->isStruct(), fn);
-				NewTemplateMission.Alias = MissionAliasArray;
-			}
-		}
-		else if (Key == "callsign")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: callsign struct missing in '%s'"), *ScriptPath);
-			}
-			else
-			{
-				ParseCallsign(def->term()->isStruct(), fn);
-				NewTemplateMission.Callsign = MissionCallsignArray;
-			}
-		}
-		else if (Key == "optional")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: optional struct missing in '%s'"), *ScriptPath);
-			}
-			else
-			{
-				ParseOptional(def->term()->isStruct(), fn);
-				NewTemplateMission.Optional = MissionOptionalArray;
-			}
-		}
-		else if (Key == "element")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: element struct missing in '%s'"), *ScriptPath);
-			}
-			else
-			{
-				ParseElement(def->term()->isStruct(), fn);
-				NewTemplateMission.Element = MissionElementArray;
-			}
-		}
-		else if (Key == "event")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: event struct missing in '%s'"), *ScriptPath);
-			}
-			else
-			{
-				ParseEvent(def->term()->isStruct(), fn);
-				NewTemplateMission.Event = MissionEventArray;
-			}
-			NewTemplateMission.TemplateSource = EMissionSource::Scripted;
-		}
-
-	} while (term);
-
-	if (term)
-	{
-		delete term;
-		term = nullptr;
-	}
-
-	ScriptedMissionArray.Add(NewTemplateMission);
+    UE_LOG(LogTemp, Error, TEXT("[MissionJson] Required JSON missing: %s"), *JsonPath);
 }
 
 // +--------------------------------------------------------------------+
 
-void UStarshatterGameDataSubsystem::ParseMissionTemplate(const char* fn, bool bPreferJson)
+void UStarshatterGameDataSubsystem::ParseMissionTemplate(const char* fn)
 {
 	UE_LOG(LogTemp, Log, TEXT("UStarshatterGameDataSubsystem::ParseMissionTemplate()"));
 
@@ -4917,8 +3610,8 @@ void UStarshatterGameDataSubsystem::ParseMissionTemplate(const char* fn, bool bP
 	const FString TemplatePath = ANSI_TO_TCHAR(fn);
     const FString JsonPath = FPaths::ChangeExtension(TemplatePath, TEXT("json"));
     TArray<uint8> ModMissionBytes; bool bModJson=false;
-    const bool bModMission=bPreferJson && SSWModFiles::ReadMission(TemplatePath,ModMissionBytes,bModJson);
-    if (bPreferJson && (bModMission ? bModJson : FPaths::FileExists(JsonPath)))
+    const bool bModMission=SSWModFiles::ReadMission(TemplatePath,ModMissionBytes,bModJson);
+    if (bModMission ? bModJson : FPaths::FileExists(JsonPath))
     {
         TArray<uint8> Bytes=ModMissionBytes;
         if (!bModMission && !FFileHelper::LoadFileToArray(Bytes,*JsonPath)) return;
@@ -4931,267 +3624,7 @@ void UStarshatterGameDataSubsystem::ParseMissionTemplate(const char* fn, bool bP
         TemplateMissionArray.Add(MoveTemp(Row));
         return;
     }
-
-
-    if (bPreferJson && !bModMission)
-    {
-        UE_LOG(LogTemp, Error, TEXT("[MissionJson] Required JSON missing: %s; legacy import must be explicit."), *JsonPath);
-        return;
-    }
-
-	if (!bModMission && !FPaths::FileExists(TemplatePath))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Mission template file not found: %s"), *TemplatePath);
-		return;
-	}
-
-	// ---------------------------------------------------------
-	// UE-native raw bytes load (preserves legacy parser behavior)
-	// ---------------------------------------------------------
-	TArray<uint8> Bytes=ModMissionBytes;
-	if (!bModMission && !SSWModFiles::Read(TemplatePath, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *TemplatePath))
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to read mission template file: %s"), *TemplatePath);
-		return;
-	}
-
-	// Null-terminate for BlockReader/legacy char* parser:
-	Bytes.Add(0);
-
-	Parser parser(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* term = parser.ParseTerm();
-
-	// Reset scratch arrays for this template parse:
-	MissionElementArray.Empty();
-	MissionEventArray.Empty();
-	MissionCallsignArray.Empty();
-	MissionOptionalArray.Empty();
-	MissionAliasArray.Empty();
-
-	if (!term)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("WARNING: could not parse '%s'"), *TemplatePath);
-		return;
-	}
-
-	UE_LOG(LogTemp, Log, TEXT("MISSIONTEMPLATE file '%s'"), *TemplatePath);
-
-	LastParsedMissionEventTime = 0.0;
-
-	Text TargetName = "";
-	Text WardName = "";
-	Text MissionName = "";
-	Text MissionSystem = "";
-	Text MissionRegion = "";
-	Text TemplateObjective = "";
-	Text TemplateSitrep = "";
-	Text TemplateStart = "";
-	Text TemplateAfter = "";
-	Text LocalGroup = "";
-
-	int  TemplateType = 0;
-	int  TemplateTeam = 0;
-	int  MissionId = 0;
-	bool TemplateDegrees = false;
-	bool TemplateOnce = false;
-
-	ECOMBATGROUP_TYPE TemplateGroupType = ECOMBATGROUP_TYPE::INTERCEPT_SQUADRON;
-	EMissionType LocalMissionType = EMissionType::PATROL;
-
-	EMissionSource TemplateSource = EMissionSource::Template;
-	FS_TemplateMission NewTemplateMission;
-
-	do
-	{
-		delete term;
-		term = parser.ParseTerm();
-
-		if (!term)
-			break;
-
-		TermDef* def = term->isDef();
-		if (!def)
-			continue;
-
-		const Text& Key = def->name()->value();
-
-		if (Key == "name")
-		{
-			GetDefText(MissionName, def, fn);
-			NewTemplateMission.MissionName = FString(MissionName);
-		}
-		else if (Key == "type")
-		{
-			char typestr[64];
-			GetDefText(typestr, def, fn);
-
-			const FString NormalizedType =
-				NormalizeCombatGroupType(FString(typestr));
-
-			if (!FStringToEnum<EMissionType>(NormalizedType, LocalMissionType, false))
-			{
-				LocalMissionType = EMissionType::OTHER;
-
-				UE_LOG(LogTemp, Warning,
-					TEXT("[ParseMission] unknown type '%s' normalized to '%s' in '%s'"),
-					*FString(typestr),
-					*NormalizedType,
-					UTF8_TO_TCHAR(fn));
-			}
-
-			NewTemplateMission.TemplateType = LocalMissionType;
-		}
-		else if (Key == "system")
-		{
-			GetDefText(MissionSystem, def, fn);
-			NewTemplateMission.MissionSystem = FString(MissionSystem);
-		}
-		else if (Key == "degrees")
-		{
-			GetDefBool(TemplateDegrees, def, fn);
-			NewTemplateMission.TemplateDegrees = TemplateDegrees;
-		}
-		else if (Key == "exec_once")
-		{
-			GetDefBool(TemplateOnce, def, fn);
-			NewTemplateMission.TemplateOnce = TemplateOnce;
-		}
-		else if (Key == "region")
-		{
-			GetDefText(MissionRegion, def, fn);
-			NewTemplateMission.MissionRegion = FString(MissionRegion);
-		}
-		else if (Key == "objective")
-		{
-			GetDefText(TemplateObjective, def, fn);
-			NewTemplateMission.TemplateObjective = FString(TemplateObjective);
-		}
-		else if (Key == "sitrep")
-		{
-			GetDefText(TemplateSitrep, def, fn);
-			NewTemplateMission.TemplateSitrep = FString(TemplateSitrep);
-		}
-		else if (Key == "id")
-		{
-			GetDefNumber(MissionId, def, fn);
-			NewTemplateMission.MissionId = MissionId;
-		}
-		else if (Key == "start")
-		{
-			GetDefText(TemplateStart, def, fn);
-			NewTemplateMission.TemplateStart = FString(TemplateStart);
-		}
-		else if (Key == "after")
-		{
-			GetDefText(TemplateAfter, def, fn);
-			NewTemplateMission.TemplateAfter =  FString(TemplateAfter);
-		}
-		else if (Key == "team")
-		{
-			GetDefNumber(TemplateTeam, def, fn);
-			NewTemplateMission.TemplateTeam = TemplateTeam;
-		}
-		else if (Key == "target")
-		{
-			GetDefText(TargetName, def, fn);
-			NewTemplateMission.TargetName = FString(TargetName);
-		}
-		else if (Key == "ward")
-		{
-			GetDefText(WardName, def, fn);
-			NewTemplateMission.WardName = FString(WardName);
-		}
-		else if (Key == "group")
-		{
-			GetDefText(LocalGroup, def, fn);
-
-			const FString NormalizedType =
-				NormalizeCombatGroupType(FString(LocalGroup));
-			if (!FStringToEnum<ECOMBATGROUP_TYPE>(NormalizedType, TemplateGroupType, false))
-			{
-				TemplateGroupType = ECOMBATGROUP_TYPE::NONE;
-
-				UE_LOG(LogTemp, Warning,
-					TEXT("[ParseMission] unknown type '%s' normalized to '%s' in '%s'"),
-					*FString(LocalGroup),
-					*NormalizedType,
-					UTF8_TO_TCHAR(fn));
-			}
-
-			NewTemplateMission.TemplateGroup = TemplateGroupType;
-		}
-		else if (Key == "alias")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: alias struct missing in '%s'"), *TemplatePath);
-			}
-			else
-			{
-				ParseAlias(def->term()->isStruct(), fn);
-				NewTemplateMission.Alias = MissionAliasArray;
-			}
-		}
-		else if (Key == "callsign")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: callsign struct missing in '%s'"), *TemplatePath);
-			}
-			else
-			{
-				ParseCallsign(def->term()->isStruct(), fn);
-				NewTemplateMission.Callsign = MissionCallsignArray;
-			}
-		}
-		else if (Key == "optional")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: optional struct missing in '%s'"), *TemplatePath);
-			}
-			else
-			{
-				ParseOptional(def->term()->isStruct(), fn);
-				NewTemplateMission.Optional = MissionOptionalArray;
-			}
-		}
-		else if (Key == "element")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: element struct missing in '%s'"), *TemplatePath);
-			}
-			else
-			{
-				ParseElement(def->term()->isStruct(), fn);
-				NewTemplateMission.Element = MissionElementArray;
-			}
-		}
-		else if (Key == "event")
-		{
-			if (!def->term() || !def->term()->isStruct())
-			{
-				UE_LOG(LogTemp, Warning, TEXT("WARNING: event struct missing in '%s'"), *TemplatePath);
-			}
-			else
-			{
-				ParseEvent(def->term()->isStruct(), fn);
-				NewTemplateMission.Event = MissionEventArray;
-			}
-			NewTemplateMission.TemplateSource = EMissionSource::Template;
-
-		}
-
-	} while (term);
-
-	if (term)
-	{
-		delete term;
-		term = nullptr;
-	}
-
-	TemplateMissionArray.Add(NewTemplateMission);
+    UE_LOG(LogTemp, Error, TEXT("[MissionJson] Required JSON missing: %s"), *JsonPath);
 }
 
 // +--------------------------------------------------------------------+
@@ -5775,302 +4208,24 @@ void UStarshatterGameDataSubsystem::LoadAwardsJson()
         RankDefinitions.Num(), MedalDefinitions.Num());
 }
 
-void UStarshatterGameDataSubsystem::LoadAwardTables(bool bPreferJson)
+void UStarshatterGameDataSubsystem::LoadAwardTables()
 {
-	UE_LOG(LogTemp, Log, TEXT("UStarshatterGameDataSubsystem::LoadAwardTables()"));
+    if (bAwardTablesLoaded) return;
 
-	// ------------------------------------------------------------
-	// Load-once guard (prevents second-run DT mutation crashes)
-	// ------------------------------------------------------------
-	if (bAwardTablesLoaded)
-	{
-		UE_LOG(LogTemp, Log, TEXT("LoadAwardTables: already loaded; skipping."));
-		return;
-	}
-
-
-	// ------------------------------------------------------------
-	// Resolve file path
-	// ------------------------------------------------------------
-	FString AwardsPath = FPaths::ProjectContentDir();
-	AwardsPath /= TEXT("GameData/Awards/awards.def");
-
-	UE_LOG(LogTemp, Log, TEXT("Loading Awards file: %s"), *AwardsPath);
-
-	if (!RanksDataTable || !MedalsDataTable)
-	{
-		UE_LOG(LogTemp, Error, TEXT("LoadAwardTables: RanksDataTable or MedalsDataTable is null."));
-		return;
-	}
-
-	// Optional safety: verify row structs are correct
-	if (RanksDataTable->GetRowStruct() != FRankInfo::StaticStruct())
-	{
-		UE_LOG(LogTemp, Error, TEXT("LoadAwardTables: RanksDataTable RowStruct mismatch (expected FRankInfo)."));
-		return;
-	}
-
-	if (MedalsDataTable->GetRowStruct() != FMedalInfo::StaticStruct())
-	{
-		UE_LOG(LogTemp, Error, TEXT("LoadAwardTables: MedalsDataTable RowStruct mismatch (expected FMedalInfo)."));
-		return;
-	}
-
-    // Resolve JSON/DEF inside the highest-priority enabled mod before using
-    // the base JSON catalog. A legacy awards DEF mod therefore still overrides
-    // the new stock JSON rather than silently losing its changes.
-    TArray<uint8> ModBytes; bool bModJson = false;
-    const bool bModOverride = bPreferJson && SSWModFiles::ReadMission(AwardsPath, ModBytes, bModJson);
-    const FString JsonPath = FPaths::ChangeExtension(AwardsPath, TEXT("json"));
-    const bool bUseJson = bPreferJson && (bModOverride ? bModJson : FPaths::FileExists(JsonPath));
-    if (bUseJson)
+    auto* NewRanks = NewObject<UDataTable>(this);
+    NewRanks->RowStruct = FRankInfo::StaticStruct();
+    auto* NewMedals = NewObject<UDataTable>(this);
+    NewMedals->RowStruct = FMedalInfo::StaticStruct();
+    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Awards/awards.json");
+    FString Error;
+    if (!AwardsJsonCatalog::Import(Path, *NewRanks, *NewMedals, Error))
     {
-        auto* NewRanks = NewObject<UDataTable>(this); NewRanks->RowStruct = FRankInfo::StaticStruct();
-        auto* NewMedals = NewObject<UDataTable>(this); NewMedals->RowStruct = FMedalInfo::StaticStruct();
-        FString Error;
-        if (!AwardsJsonCatalog::Import(JsonPath, *NewRanks, *NewMedals, Error))
-        {
-            UE_LOG(LogTemp, Error, TEXT("LoadAwardTables: %s; existing tables retained"), *Error);
-            return;
-        }
-        RanksDataTable = NewRanks; MedalsDataTable = NewMedals;
-        bAwardTablesLoaded = true;
-        UE_LOG(LogTemp, Display, TEXT("[AwardsJson] Loaded %d ranks and %d medals from awards.json"),
-            RanksDataTable->GetRowMap().Num(), MedalsDataTable->GetRowMap().Num());
+        UE_LOG(LogTemp, Error, TEXT("[AwardsJson] %s"), *Error);
         return;
     }
-
-    // Keep source DataTable assets untouched in Editor and packaged play.
-    RanksDataTable = DuplicateObject<UDataTable>(RanksDataTable, this);
-    MedalsDataTable = DuplicateObject<UDataTable>(MedalsDataTable, this);
-
-	// ------------------------------------------------------------
-	// Load file bytes (UE-native)
-	// ------------------------------------------------------------
-	TArray<uint8> Bytes = MoveTemp(ModBytes);
-	if (!bModOverride && !SSWModFiles::Read(AwardsPath, Bytes) && !FFileHelper::LoadFileToArray(Bytes, *AwardsPath))
-	{
-		UE_LOG(LogTemp, Error, TEXT("LoadAwardTables: failed to read: %s"), *AwardsPath);
-		return;
-	}
-	Bytes.Add(0); // null terminate
-
-	const FTCHARToUTF8 Utf8Path(*AwardsPath);
-	const char* FileNameAnsi = Utf8Path.Get();
-
-	Parser ParserObj(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* TermPtr = ParserObj.ParseTerm();
-	if (!TermPtr)
-		return;
-
-	// ------------------------------------------------------------
-	// Header validation
-	// ------------------------------------------------------------
-	TermText* FileType = TermPtr->isText();
-	if (!FileType || FileType->value() != "AWARDS")
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Invalid Awards file header: %s"), *AwardsPath);
-		delete TermPtr;
-		return;
-	}
-
-	UE_LOG(LogTemp, Log, TEXT("Parsing awards.def into Rank + Medal tables..."));
-
-	int32 RankCount = 0;
-	int32 MedalCount = 0;
-
-	// ------------------------------------------------------------
-	// Parse entries
-	// ------------------------------------------------------------
-	while (true)
-	{
-		delete TermPtr;
-		TermPtr = ParserObj.ParseTerm();
-		if (!TermPtr)
-			break;
-
-		TermDef* Def = TermPtr->isDef();
-		if (!Def || Def->name()->value() != "award")
-			continue;
-
-		TermStruct* Val = (Def->term() ? Def->term()->isStruct() : nullptr);
-		if (!Val)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("WARNING: award structure missing in '%s'"), *AwardsPath);
-			continue;
-		}
-
-		// Scratch
-		Text   LocalType = "";
-		Text   LocalName = "";
-		Text   LocalAbrv = "";
-		Text   LocalDesc = "";
-		Text   LocalAwardText = "";
-
-		Text   LocalGrantSound = "";
-		Text   LocalSmall = "";
-		Text   LocalLarge = "";
-
-		int32  LocalId = 0;
-		int32  LocalGrant = 0;
-		int32  LocalTotalPoints = 0;
-
-		int32  LocalCampaignId = 0;
-		bool   bLocalCampaignComplete = false;
-		bool   bLocalDynamicCampaign = false;
-		bool   bLocalCeremony = true;
-
-		int32  LocalMinShipClass = 0;
-		int32  LocalMaxShipClass = MAX_int32;
-		FMedalInfo Eligibility;
-        Eligibility.bEligibilityConfigured = true;
-
-		for (int32 i = 0; i < (int32)Val->elements()->size(); ++i)
-		{
-			TermDef* PDef = Val->elements()->at(i)->isDef();
-			if (!PDef)
-				continue;
-
-			const Text& Key = PDef->name()->value();
-
-			if (Key == "type") { GetDefText(LocalType, PDef, FileNameAnsi); }
-			else if (Key == "id") { GetDefNumber(LocalId, PDef, FileNameAnsi); }
-			else if (Key == "name") { GetDefText(LocalName, PDef, FileNameAnsi); }
-			else if (Key == "abrv") { GetDefText(LocalAbrv, PDef, FileNameAnsi); }
-			else if (Key == "desc") { GetDefText(LocalDesc, PDef, FileNameAnsi); }
-			else if (Key == "award") { GetDefText(LocalAwardText, PDef, FileNameAnsi); }
-
-			else if (Key == "award_sound") { GetDefText(LocalGrantSound, PDef, FileNameAnsi); }
-
-			else if (Key == "small") { GetDefText(LocalSmall, PDef, FileNameAnsi); }
-			else if (Key == "large") { GetDefText(LocalLarge, PDef, FileNameAnsi); }
-
-			else if (Key == "grant") { GetDefNumber(LocalGrant, PDef, FileNameAnsi); }
-			else if (Key == "total_points") { GetDefNumber(LocalTotalPoints, PDef, FileNameAnsi); }
-			else if (Key == "min_rank") { GetDefNumber(Eligibility.MinRank, PDef, FileNameAnsi); }
-			else if (Key == "max_rank") { GetDefNumber(Eligibility.MaxRank, PDef, FileNameAnsi); }
-			else if (Key == "required_awards") { GetDefNumber(Eligibility.RequiredAwards, PDef, FileNameAnsi); }
-			else if (Key == "mission_points") { GetDefNumber(Eligibility.MissionPoints, PDef, FileNameAnsi); }
-			else if (Key == "total_missions") { GetDefNumber(Eligibility.TotalMissions, PDef, FileNameAnsi); }
-			else if (Key == "kills") { GetDefNumber(Eligibility.Kills, PDef, FileNameAnsi); }
-			else if (Key == "lost") { GetDefNumber(Eligibility.Lost, PDef, FileNameAnsi); }
-			else if (Key == "collision") { GetDefNumber(Eligibility.Collision, PDef, FileNameAnsi); }
-			else if (Key == "lottery") { GetDefNumber(Eligibility.Lottery, PDef, FileNameAnsi); }
-
-
-			else if (Key == "campaign_id") { GetDefNumber(LocalCampaignId, PDef, FileNameAnsi); }
-			else if (Key == "campaign_complete") { GetDefBool(bLocalCampaignComplete, PDef, FileNameAnsi); }
-			else if (Key == "dynamic_campaign") { GetDefBool(bLocalDynamicCampaign, PDef, FileNameAnsi); }
-			else if (Key == "ceremony") { GetDefBool(bLocalCeremony, PDef, FileNameAnsi); }
-            else if (Key == "eligibility_configured") { GetDefBool(Eligibility.bEligibilityConfigured, PDef, FileNameAnsi); }
-
-			else if (Key == "min_ship_class")
-			{
-				Text ClassName;
-				GetDefText(ClassName, PDef, FileNameAnsi);
-				LocalMinShipClass = Ship::ClassForName(ClassName);
-			}
-			else if (Key == "max_ship_class")
-			{
-				Text ClassName;
-				GetDefText(ClassName, PDef, FileNameAnsi);
-				LocalMaxShipClass = Ship::ClassForName(ClassName);
-			}
-		}
-
-		LocalType.setSensitive(false);
-		LocalName.setSensitive(false);
-
-		FString TypeStr = FString(LocalType).ToLower();
-
-		FString NameStr = FString(LocalName);
-		NameStr.ReplaceInline(TEXT("\r"), TEXT(""));
-		NameStr.ReplaceInline(TEXT("\n"), TEXT(""));
-		NameStr = NameStr.TrimStartAndEnd();
-
-		if (NameStr.IsEmpty())
-			continue;
-
-		const FName RowName(*NameStr);
-
-		if (TypeStr == TEXT("rank"))
-		{
-			FRankInfo RankRow;
-			RankRow.RankId = LocalId;
-			RankRow.Name = NameStr;
-			RankRow.Abrv = FString(LocalAbrv);
-			RankRow.Desc = FString(LocalDesc);
-			RankRow.AwardText = FString(LocalAwardText);
-
-			RankRow.SmallImageId = FString(LocalSmall);
-			RankRow.LargeImageId = FString(LocalLarge);
-            RankRow.SmallImage = AwardImageReference(TEXT("Ranks"), RankRow.SmallImageId);
-            RankRow.LargeImage = AwardImageReference(TEXT("Ranks"), RankRow.LargeImageId);
-			RankRow.GrantSoundId = FString(LocalGrantSound);
-
-			RankRow.GrantedShipClasses = LocalGrant;
-			RankRow.TotalPoints = LocalTotalPoints;
-
-			if (FRankInfo* Existing = RanksDataTable->FindRow<FRankInfo>(RowName, TEXT("LoadAwardTables"), false))
-			{
-				*Existing = RankRow;
-			}
-			else
-			{
-				RanksDataTable->AddRow(RowName, RankRow);
-			}
-			++RankCount;
-			continue;
-		}
-
-		if (TypeStr == TEXT("medal"))
-		{
-			FMedalInfo MedalRow = Eligibility;
-			MedalRow.TotalPoints = LocalTotalPoints;
-			MedalRow.MinShipClass = LocalMinShipClass;
-			MedalRow.MaxShipClass = LocalMaxShipClass;
-			MedalRow.bEligibilityConfigured = Eligibility.bEligibilityConfigured;
-			MedalRow.MedalId = LocalId;
-			MedalRow.Name = NameStr;
-			MedalRow.Desc = FString(LocalDesc);
-			MedalRow.AwardText = FString(LocalAwardText);
-			MedalRow.SmallImageId = FString(LocalSmall);
-			MedalRow.LargeImageId = FString(LocalLarge);
-            MedalRow.SmallImage = AwardImageReference(TEXT("Awards"), MedalRow.SmallImageId);
-            MedalRow.LargeImage = AwardImageReference(TEXT("Awards"), MedalRow.LargeImageId);
-			MedalRow.GrantSoundId = FString(LocalGrantSound);
-
-			MedalRow.CampaignId = LocalCampaignId;
-			MedalRow.bCampaignCompleteRequired = bLocalCampaignComplete;
-			MedalRow.bDynamicCampaignOnly = bLocalDynamicCampaign;
-			MedalRow.bCeremony = bLocalCeremony;
-
-
-			if (FMedalInfo* Existing = MedalsDataTable->FindRow<FMedalInfo>(RowName, TEXT("LoadAwardTables"), false))
-			{
-				*Existing = MedalRow;   // overwrite row data in place
-			}
-			else
-			{
-				MedalsDataTable->AddRow(RowName, MedalRow);
-			}
-			++MedalCount;
-			continue;
-		}
-
-		UE_LOG(LogTemp, Warning, TEXT("LoadAwardTables: unknown award type '%s' for '%s'"),
-			*TypeStr, *NameStr);
-	}
-
-	if (TermPtr)
-	{
-		delete TermPtr;
-		TermPtr = nullptr;
-	}
-
-	bAwardTablesLoaded = true;
-	UE_LOG(LogTemp, Log, TEXT("LoadAwardTables: complete. Ranks=%d Medals=%d"),
-		RankCount, MedalCount);
+    RanksDataTable = NewRanks;
+    MedalsDataTable = NewMedals;
+    bAwardTablesLoaded = true;
 }
 
 bool UStarshatterGameDataSubsystem::FillRankInfoFromTable(const UDataTable* RanksTable, int32 RankId, FRankInfo& OutRank)
@@ -8261,19 +6416,19 @@ bool UStarshatterGameDataSubsystem::RebuildCampaignOneTrainingMissions()
     for(const auto& Entry:ParsedList)
     {
         if(Entry.Id<101 || Entry.Id>107)continue;
-        const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes")/(Entry.Script+TEXT(".def"));
+        const FString Path=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes")/FPaths::ChangeExtension(Entry.Script,TEXT("json"));
         const int32 Count=MissionArray.Num();
         const auto Ansi=StringCast<ANSICHAR>(*Path);ParseMission(Ansi.Get());
         if(MissionArray.Num()!=Count+1)continue;
         FS_CampaignMission Mission=MissionArray.Last();
-        // The ID must come from the actual def, never from file order or array position.
+        // Preserve the authored mission ID independently of the load order.
         if(Mission.Id!=Entry.Id || Mission.MissionType!=EMissionType::TRAINING ||
             !Mission.Scene.Equals(Entry.Script,ESearchCase::IgnoreCase))continue;
         if(Mission.StartTime.IsEmpty())Mission.StartTime=Entry.Start;
         Mission.DisplayType=EMissionDisplayType::PlayerMission;
         Parsed.Add(Mission.Id,MoveTemp(Mission));
     }
-    const FString IntroPath=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/Intro.def");
+    const FString IntroPath=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/Intro.json");
     const int32 IntroCount=MissionArray.Num();
     const auto IntroAnsi=StringCast<ANSICHAR>(*IntroPath);ParseMission(IntroAnsi.Get());
     const bool bIntroParsed=MissionArray.Num()==IntroCount+1 && MissionArray.Last().Id==100 &&
@@ -8282,7 +6437,7 @@ bool UStarshatterGameDataSubsystem::RebuildCampaignOneTrainingMissions()
     if(bIntroParsed){Intro=MissionArray.Last();Intro.DisplayType=EMissionDisplayType::CutsceneOnly;}
     MissionArray=SavedMissions;MissionElementArray=SavedElements;MissionEventArray=SavedEvents;
     LastParsedMissionEventTime=SavedTime;bParsingStandaloneMission=SavedStandalone;
-    if(Parsed.Num()!=7 || !bIntroParsed){UE_LOG(LogTemp,Error,TEXT("[Campaign1Ingestion] Expected seven def IDs, parsed %d"),Parsed.Num());return false;}
+    if(Parsed.Num()!=7 || !bIntroParsed){UE_LOG(LogTemp,Error,TEXT("[Campaign1Ingestion] Expected seven training mission IDs, parsed %d"),Parsed.Num());return false;}
     FS_Campaign Updated=Before;
     Updated.MissionList=ParsedList;
     for(const auto& Pair:Parsed)
@@ -8306,70 +6461,7 @@ bool UStarshatterGameDataSubsystem::RebuildCampaignOneTrainingMissions()
 }
 
 
-bool UStarshatterGameDataSubsystem::ConvertPlayableMissionsToJson()
-{
-    TGuardValue<bool> Standalone(bParsingStandaloneMission, true);
-    TGuardValue<TArray<FS_CampaignMission>> Missions(MissionArray, {});
-    const auto SavedElements = MissionElementArray;
-    const auto SavedEvents = MissionEventArray;
-    const double SavedTime = LastParsedMissionEventTime;
-    TArray<FString> Files;
-    IFileManager::Get().FindFilesRecursive(Files, *(FPaths::ProjectContentDir() / TEXT("GameData")), TEXT("*.def"), true, false);
-    Files.Sort();
-    int32 Converted = 0;
-    bool bSuccess = true;
-    for (const FString& Path : Files)
-    {
-        FString Header;
-        if (!FFileHelper::LoadFileToString(Header, *Path)) { bSuccess=false; break; }
-        Header.TrimStartInline();
-        if (Header.StartsWith(TEXT("MISSION_TEMPLATE")))
-        {
-            const bool bScript = Path.Contains(TEXT("/Scripts/"));
-            auto& Rows = bScript ? ScriptedMissionArray : TemplateMissionArray;
-            const auto SavedRows = Rows;
-            Rows.Reset();
-            const auto Ansi = StringCast<ANSICHAR>(*Path);
-            if (bScript) ParseScriptedTemplate(Ansi.Get(),false); else ParseMissionTemplate(Ansi.Get(),false);
-            if (Rows.Num()!=1) { Rows=SavedRows; bSuccess=false; break; }
-            const FS_TemplateMission Original=Rows[0]; FS_TemplateMission RoundTrip; FString Json;
-            if (!FJsonObjectConverter::UStructToJsonObjectString(Original,Json) ||
-                !FJsonObjectConverter::JsonObjectStringToUStruct(Json,&RoundTrip,0,0) ||
-                !FS_TemplateMission::StaticStruct()->CompareScriptStruct(&Original,&RoundTrip,0) ||
-                !FFileHelper::SaveStringToFile(Json,*FPaths::ChangeExtension(Path,TEXT("json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-            { Rows=SavedRows; bSuccess=false; break; }
-            Rows.Reset();
-            if (bScript) ParseScriptedTemplate(Ansi.Get()); else ParseMissionTemplate(Ansi.Get());
-            const bool bEqual=Rows.Num()==1 && FS_TemplateMission::StaticStruct()->CompareScriptStruct(&Original,&Rows[0],0);
-            Rows=SavedRows;
-            if (!bEqual) { bSuccess=false; break; }
-            ++Converted; continue;
-        }
-        if (!Header.StartsWith(TEXT("MISSION")) || Header.StartsWith(TEXT("MISSIONLIST"))) continue;
-        MissionArray.Reset();
-        const auto Ansi = StringCast<ANSICHAR>(*Path);
-        ParseMission(Ansi.Get(), false);
-        if (MissionArray.Num()!=1) { bSuccess=false; break; }
-        const FS_CampaignMission Original = MissionArray[0];
-        if (Original.Element.IsEmpty()) continue;
-        FString Json;
-        FS_CampaignMission RoundTrip;
-        if (!FJsonObjectConverter::UStructToJsonObjectString(Original, Json) ||
-            !FJsonObjectConverter::JsonObjectStringToUStruct(Json, &RoundTrip, 0, 0) ||
-            !FS_CampaignMission::StaticStruct()->CompareScriptStruct(&Original, &RoundTrip, 0))
-        { UE_LOG(LogTemp,Error,TEXT("[MissionJson] Round-trip parity failed: %s"),*Path); bSuccess=false; break; }
-        const FString Output = FPaths::ChangeExtension(Path, TEXT("json"));
-        if (!FFileHelper::SaveStringToFile(Json, *Output, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { bSuccess=false; break; }
-        MissionArray.Reset();
-        ParseMission(Ansi.Get());
-        if (MissionArray.Num()!=1 || !FS_CampaignMission::StaticStruct()->CompareScriptStruct(&Original, &MissionArray[0], 0))
-        { bSuccess=false; break; }
-        ++Converted;
-    }
-    MissionElementArray=SavedElements; MissionEventArray=SavedEvents; LastParsedMissionEventTime=SavedTime;
-    UE_LOG(LogTemp,Display,TEXT("[MissionJson] %d missions/templates converted; DEF/JSON parity %s; JSON is the runtime content source"),Converted,bSuccess?TEXT("PASS"):TEXT("FAIL"));
-    return bSuccess && Converted>0;
-}
+
 
 
 int32 UStarshatterGameDataSubsystem::MergeStoryMissionRows(FS_Campaign& Campaign,const UDataTable& Stories)

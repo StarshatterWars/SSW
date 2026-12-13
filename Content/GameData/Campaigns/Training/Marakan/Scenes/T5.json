@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T5.VO_Marakan_T5"
-  },
-  "briefingVoiceOver": "Fleet Command entrusts you with Carlisle. Use the Isham drones to qualify on frigate weapons, then rendezvous with Manticore.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
   "rowName": "Marakan_Training_105",
   "id": 105,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T5.VO_Marakan_T5"
+  },
+  "briefingVoiceOver": "Fleet Command entrusts you with Carlisle. Use the Isham drones to qualify on frigate weapons, then rendezvous with Manticore.",
   "missionName": "Frigate Qualifications",
   "maxPlayers": 0,
   "missionRegion": "Senesca",
@@ -30,6 +30,8 @@
   "degrees": false,
   "once": false,
   "element": [
+    {"name": "Rapier", "commander": "Manticore", "design": "Broadsword", "roleName": "ESCORT", "regionName": "Garden", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+    {"name": "Silas Cave", "commander": "Manticore", "design": "Tiger", "roleName": "ESCORT", "regionName": "Garden", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
     {
       "name": "Manticore",
       "carrier": "",

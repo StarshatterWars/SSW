@@ -7,8 +7,8 @@
 class ACharacter;
 class UNiagaraComponent;
 class USoundBase;
+class UStaticMesh;
 class UStaticMeshComponent;
-class UTextRenderComponent;
 class UMaterialInterface;
 class UPointLightComponent;
 
@@ -28,10 +28,13 @@ class AOrionCabinControl : public AActor
 public:
     AOrionCabinControl();
     void Configure(EOrionCabinControl InFixture);
+    void ConfigureToilet(UStaticMeshComponent& Toilet);
     void ConfigureLights(const TArray<UStaticMeshComponent*>& Fixtures, const TArray<TObjectPtr<UPointLightComponent>>& RoomLights);
+    static bool SetRoomLightsFor(const ACharacter& Walker, bool bOn);
     bool IsLightSwitch() const { return Fixture == EOrionCabinControl::Lights; }
     bool AreLightsOn() const { return bLightsOn; }
     bool IsWaterRunning() const { return bWaterRunning; }
+    bool IsShower() const { return Fixture == EOrionCabinControl::Shower; }
     bool CanUse(const ACharacter& Character, double& DistanceSquared) const;
     void Use();
 
@@ -52,9 +55,6 @@ private:
     TObjectPtr<UStaticMeshComponent> SwitchButton;
 
     UPROPERTY()
-    TObjectPtr<UTextRenderComponent> SwitchLabel;
-
-    UPROPERTY()
     TObjectPtr<UMaterialInterface> LightOn;
 
     UPROPERTY()
@@ -65,6 +65,15 @@ private:
 
     UPROPERTY()
     TArray<TObjectPtr<UPointLightComponent>> CabinPointLights;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> ClosedToiletMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> OpenToiletMesh;
+
+    UPROPERTY()
+    TWeakObjectPtr<UStaticMeshComponent> ToiletMesh;
 
     bool bLightsOn = true;
     EOrionCabinControl Fixture = EOrionCabinControl::Toilet;

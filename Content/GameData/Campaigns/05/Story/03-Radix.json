@@ -7,6 +7,8 @@
 	"storyPoints": 275,
 	"rowName": "None",
 	"id": 5003,
+	"briefingVoiceOver": "Protect Alliance Picket. Intercept Hegemony Interceptors.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C05_03_Radix.VO_C05_03_Radix", "Omari": "/Game/Audio/Mission/Omari/VO_C05_03_Radix.VO_C05_03_Radix", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_03_Radix.VO_C05_03_Radix", "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_03_Radix.VO_C05_03_Radix", "Lani": "/Game/Audio/Mission/Lani/VO_C05_03_Radix.VO_C05_03_Radix", "Asha": "/Game/Audio/Mission/Asha/VO_C05_03_Radix.VO_C05_03_Radix", "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_03_Radix.VO_C05_03_Radix", "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_03_Radix.VO_C05_03_Radix"},
 	"missionName": "Radix: Crossroads Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Radix",

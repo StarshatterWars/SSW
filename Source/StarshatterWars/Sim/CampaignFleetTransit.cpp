@@ -13,6 +13,7 @@
 #include "FlightDeck.h"
 #include "Hangar.h"
 #include "DeckResumeState.h"
+#include "FlightOpsAccessRules.h"
 
 namespace CampaignFleetTransit
 {
@@ -100,13 +101,21 @@ bool BoardCarrier(Sim& Simulation,Ship& Carrier,FText& Reason)
     return true;
 }
 
-bool Start(Sim& Simulation,const FString& System,const FString& Region,FText& Reason)
+FText CampaignFleetTransit::DriveWaitReason(const Ship& Member)
 {
-    Ship* Pilot=Simulation.GetPlayerShip();
-    Ship* Carrier=Pilot?Pilot->GetCarrier():nullptr;
-    if(!Pilot || !Carrier || Carrier->IsStatic() || !Carrier->GetRegion() || Pilot->GetFlightPhase()>EOPSMode::ALERT)
-    {Reason=INVTEXT("Return aboard Orion before beginning fleet deployment.");return false;}
-    SimRegion* Current=Carrier->GetRegion();
+    const auto* Drive = Member.GetQuantumDrive();
+    if (!Drive) return INVTEXT("No quantum drive");
+    if (Drive->GetStatus() != SYSTEM_STATUS::NOMINAL) return INVTEXT("Quantum drive damaged");
+    if (!Drive->IsPowerOn()) return INVTEXT("Quantum drive offline");
+    if (Drive->GetEnergy() != Drive->GetCapacity()) return INVTEXT("Quantum drive charging");
+    if (Drive->ActiveState() != QuantumDrive::ACTIVE_READY) return INVTEXT("Quantum drive busy");
+    return FText::GetEmpty();
+}
+
+static bool DeployGroup(Sim& Simulation, Ship& Carrier, const TArray<Ship*>& Members,
+    const FString& System, const FString& Region, FText& Reason)
+{
+    SimRegion* Current=Carrier.GetRegion();
     if(Current->GetSystem() && System.Equals(UTF8_TO_TCHAR(Current->GetSystem()->GetName()),ESearchCase::IgnoreCase) &&
         Region.Equals(UTF8_TO_TCHAR(Current->GetName()),ESearchCase::IgnoreCase))
     {Reason=INVTEXT("Your group is already at its deployment sector.");return true;}
@@ -114,12 +123,13 @@ bool Start(Sim& Simulation,const FString& System,const FString& Region,FText& Re
     auto* Meta=Destination?Destination->GetOrbitalRegion():nullptr;
     if(!Meta || !Meta->Primary() || Meta->GetType()==Orbital::TERRAIN)
     {Reason=INVTEXT("The fleet destination is unavailable. Deployment orders remain accepted.");return false;}
-    const auto Members=Group(*Carrier);
     for(auto* Member:Members)
-        if(!Member->GetQuantumDrive() || Member->GetQuantumDrive()->ActiveState()!=QuantumDrive::ACTIVE_READY ||
-            !Member->GetQuantumDrive()->IsPowerOn() || Member->GetQuantumDrive()->GetStatus()!=SYSTEM_STATUS::NOMINAL ||
-            Member->GetQuantumDrive()->GetEnergy()!=Member->GetQuantumDrive()->GetCapacity())
-        {Reason=INVTEXT("A group quantum drive is busy or unavailable. Remain aboard and retry deployment.");return false;}
+        if (const FText Wait = CampaignFleetTransit::DriveWaitReason(*Member); !Wait.IsEmpty())
+        {
+            Reason = FText::Format(INVTEXT("{0} is holding deployment. {1}."),
+                FText::FromString(UTF8_TO_TCHAR(Member->GetName())), Wait);
+            return false;
+        }
     FVector Outward=(Meta->Location()-Meta->Primary()->Location()).GetSafeNormal();
     if(Outward.IsNearlyZero())Outward=FVector::ForwardVector;
     const FVector Arrival=Outward*200000.0;
@@ -127,7 +137,7 @@ bool Start(Sim& Simulation,const FString& System,const FString& Region,FText& Re
     for(auto* Member:Members)
     {
         auto* Drive=Member->GetQuantumDrive();
-        Drive->SetPointDestination(Destination,Arrival+OtherHand(Member->GetLocation()-Carrier->GetLocation()));
+        Drive->SetPointDestination(Destination,Arrival+OtherHand(Member->GetLocation()-Carrier.GetLocation()));
         if(!Drive->Engage())
         {
             for(auto* Prior:Started)Prior->CancelJump();
@@ -136,8 +146,36 @@ bool Start(Sim& Simulation,const FString& System,const FString& Region,FText& Re
         Started.Add(Drive);
     }
     for(auto* Member:Members){Member->SetThrottle(0);Member->SetVelocity(FVector::ZeroVector);Member->ArcadeStop();}
-    Reason=FText::FromString(FString::Printf(TEXT("Orion and its group are deploying to %s, %s. Remain aboard until the jump completes."),*Region,*System));
+    Reason=FText::FromString(FString::Printf(TEXT("%hs and its group are deploying to %s, %s."),Carrier.GetName(),*Region,*System));
     UE_LOG(LogTemp,Display,TEXT("[CampaignTransit] %d group ships departing for %s / %s"),Members.Num(),*System,*Region);
     return true;
+}
+
+bool Start(Sim& Simulation,const FString& System,const FString& Region,FText& Reason)
+{
+    Ship* Pilot=Simulation.GetPlayerShip();
+    Ship* Carrier=Pilot?Pilot->GetCarrier():nullptr;
+    if(!Pilot || !Carrier || Carrier->IsStatic() || !Carrier->GetRegion() || Pilot->GetFlightPhase()>EOPSMode::ALERT)
+    {Reason=INVTEXT("Return aboard Orion before beginning fleet deployment.");return false;}
+    return DeployGroup(Simulation,*Carrier,Group(*Carrier),System,Region,Reason);
+}
+
+bool StartCommandedGroup(Sim& Simulation, Ship& Carrier, const FString& System,
+    const FString& Region, FText& Reason)
+{
+    if (!Simulation.HasSimulationAuthority() || !FlightOpsAccessRules::CanCommand(Simulation.GetPlayerShip(), &Carrier)
+        || Carrier.IsStatic() || !Carrier.GetRegion())
+    {
+        Reason = INVTEXT("Carrier command authority is required to deploy this group.");
+        return false;
+    }
+
+    auto Members = Group(Carrier);
+    SimElement* Commander = Carrier.GetElement();
+    Members.RemoveAll([&](Ship* Member)
+    {
+        return Member != &Carrier && (!Commander || !Member->GetElement() || !Commander->CanCommand(Member->GetElement()));
+    });
+    return DeployGroup(Simulation, Carrier, Members, System, Region, Reason);
 }
 }

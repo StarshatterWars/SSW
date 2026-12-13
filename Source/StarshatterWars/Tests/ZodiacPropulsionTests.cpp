@@ -19,11 +19,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FZodiacPropulsionTest,"Starshatter.Fighters.Zod
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FZodiacPropulsionTest::RunTest(const FString& Parameters)
 {
-    auto* Table=NewObject<UDataTable>();Table->RowStruct=FShipDesign::StaticStruct();
-    auto* Importer=NewObject<UStarshatterShipDesignSubsystem>(NewObject<UGameInstance>());
-    Importer->ShipDesignDataTable=Table;
-    const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Ships/Zodiac.def");
-    const auto Ansi=StringCast<ANSICHAR>(*File);Importer->LoadShipDesign(Ansi.Get());
+    auto* Table=NewObject<UDataTable>();
+    if (!TestTrue(TEXT("Canonical ship data loads"), UStarshatterShipDesignSubsystem::ImportJsonCatalog(
+        *Table, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))) return false;
     const auto* Row=Table->FindRow<FShipDesign>(TEXT("Zodiac"),TEXT("Zodiac exhaust"));
     if(!TestNotNull(TEXT("Zodiac parses from definition"),Row))return false;
     if(!TestTrue(TEXT("Drive and maneuvering jets parsed"),!Row->Drive.IsEmpty()&&!Row->Thruster.IsEmpty()))return false;

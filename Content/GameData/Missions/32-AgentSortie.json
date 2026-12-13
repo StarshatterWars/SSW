@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R32_AgentSortie.VO_R32_AgentSortie"},
+	"briefingVoiceOver": "Lieutenant Lysa Corin assigns this sortie from Silessia Transfer Station. Investigate raiders disrupting the Silessia approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
 	"missionName": "Silessia: Silent Watch",
 	"maxPlayers": 0,
 	"missionRegion": "Silessia",
@@ -29,8 +31,10 @@
 	"degrees": true,
 	"once": false,
 	"element": [
+		{"name": "Courageous", "commander": "Orion", "design": "Courageous", "roleName": "ESCORT", "regionName": "Silessia", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Asher", "commander": "Orion", "design": "Asher", "roleName": "ESCORT", "regionName": "Silessia", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
-			"name": "Home",
+			"name": "Orion",
 			"carrier": "",
 			"commander": "",
 			"squadron": "",
@@ -71,7 +75,7 @@
 		},
 		{
 			"name": "Squadron",
-			"carrier": "Home",
+			"carrier": "Orion",
 			"commander": "",
 			"squadron": "",
 			"text": "",
@@ -353,7 +357,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "Home",
+			"eventShip": "Orion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
@@ -428,7 +432,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_DESTROYED",
-			"eventShip": "Home",
+			"eventShip": "Orion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",

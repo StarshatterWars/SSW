@@ -247,11 +247,11 @@ FNoiseData UTerraNoiseExample::GetHeight(CustomNoise NoiseClass, const DVector& 
 	//Reducing the temperature based on the altitude;
 	const double LatitudeVar = (pow(1 - (abs(asin(lattitude) / 3.1415926535897932384626433832795)) * 2 - 0.14, 1) ) + NoiseParameters->TemperatureOffset;
 	Data.Temperature = LatitudeVar - (Icecapemask2 * 0.1);
-	Data.Temperature = Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 1, 1.2);
+	Data.Temperature = Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 1, 1.2f);
 	Data.Temperature *= 0.8f + 0.2f * NoiseClass.Fractal(WarpedPosition * 0.001443, 6);
 	Data.Temperature *= pow(OceanTempMask, 1.2) * 1.4;
 	Data.Humidity = NoiseMathUtils::Lerp(Data.Humidity * pow(OceanTempMask / 1.2, 14), Data.Humidity, NoiseMathUtils::Clamp01(pow((NoiseParameters->OceanFloorWeight - 1.6) * 1.9, 3)));
-	Data.Humidity *= (- Data.HeightNormalize + 0.4) - (MountainMask * 0.175) + NoiseMathUtils::Clamp((((pow(RiverVienMaskArea, 2) * 4) - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 10, 1.2)) * pow(OceanTempMask, 50)) - (Data.Humidity) * 3, 0, 5) * Icecapemask;
+	Data.Humidity *= (- Data.HeightNormalize + 0.4) - (MountainMask * 0.175) + NoiseMathUtils::Clamp((((pow(RiverVienMaskArea, 2) * 4) - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 10, 1.2f)) * pow(OceanTempMask, 50)) - (Data.Humidity) * 3, 0, 5) * Icecapemask;
 	
 	Data.Temperature = NoiseMathUtils::Lerp(LatitudeVar * (OceanTempMask + 0.1), Data.Temperature, NoiseMathUtils::Clamp01((Data.HeightNormalize + 0.01) * 2000));
 

@@ -13,11 +13,16 @@ struct FCampaignFleetHull
  UPROPERTY(SaveGame) FString Name;
  UPROPERTY(SaveGame) FName Design;
  UPROPERTY(SaveGame) FString Assignment;
+ UPROPERTY(SaveGame) FString CurrentOrder;
+ UPROPERTY(SaveGame) FString OrderStatus;
+ UPROPERTY(SaveGame) FString OrderTarget;
+ UPROPERTY(SaveGame) FString OrderSector;
  UPROPERTY(SaveGame) FString System;
  UPROPERTY(SaveGame) FString Region;
  UPROPERTY(SaveGame) FVector Position=FVector::ZeroVector;
  UPROPERTY(SaveGame) int32 Faction=0;
  UPROPERTY(SaveGame) int32 Slot=0;
+ UPROPERTY(SaveGame) bool bRepairPriority=false;
  UPROPERTY(SaveGame) bool bDestroyed=false;
  UPROPERTY(SaveGame) bool bRepairing=false;
  UPROPERTY(SaveGame) bool bHero=false;

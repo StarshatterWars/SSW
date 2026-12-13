@@ -4,6 +4,8 @@
   "storyPoints": 0,
   "rowName": "Dantari_Training_103",
   "id": 103,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T3.VO_Dantari_T3"},
+  "briefingVoiceOver": "Today's atmospheric flight school starts at Telmera Starport. Take up a Raptor and fly the assigned training route. Follow the instructor's calls and return to base when the exercise is complete.",
   "missionName": "Atmospheric Flight School",
   "maxPlayers": 0,
   "missionRegion": "Telmera",

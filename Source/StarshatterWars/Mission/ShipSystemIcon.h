@@ -5,7 +5,7 @@
 #include "SimSystem.h"
 #include "Widgets/SLeafWidget.h"
 
-enum class EShipSystemIcon : uint8 { Engine, Weapon, Projectile, Shield, Navigation, Reactor, Thruster, Sensor, Computer, Deck, Jump, Auxiliary, Repair, PowerOff, PowerOn, Override, Replace, Up, Down, Gun, MediumRangeMissile, Refresh, Abort, Reference, Options, Ship, Fighter, Station, Building, Transport, Exit, Camera, Radio, Marketplace, Cargo, Production, ShipStore, Contracts, Gazetteer, PlanetMoon, Agent, Accept, Audio, Keyboard, Display, SettingsGear, Hangar, Insurance, Loadout, Skills, Mineral, Electronics, Medical, Liquid, Passengers, MissionPackage, Intel, Back, Joystick, Play, Awards, Wallet, Guilds, MiningDrone, Appearance, Mail, Stop };
+enum class EShipSystemIcon : uint8 { Engine, Weapon, Projectile, Shield, Navigation, Reactor, Thruster, Sensor, Computer, Deck, Jump, Auxiliary, Repair, PowerOff, PowerOn, Override, Replace, Up, Down, Gun, MediumRangeMissile, Refresh, Abort, Reference, Options, Ship, Fighter, Station, Building, Transport, Exit, Camera, Radio, Marketplace, Cargo, Production, ShipStore, Contracts, Gazetteer, PlanetMoon, Agent, Accept, Audio, Keyboard, Display, SettingsGear, Hangar, Insurance, Loadout, Skills, Mineral, Electronics, Medical, Liquid, Passengers, MissionPackage, Intel, Back, Joystick, Play, Awards, Wallet, Guilds, MiningDrone, Appearance, PressureGauge, Pulse, Thermometer, Meals, Snowflake, Mail, Stop };
 
 class SShipSystemIcon : public SLeafWidget
 {
@@ -84,6 +84,11 @@ public:
         case EShipSystemIcon::MissionPackage: Line({{2,4},{8,4},{8,9},{2,9},{2,4}}); Line({{14,4},{20,4},{20,9},{14,9},{14,4}}); Line({{8,15},{14,15},{14,20},{8,20},{8,15}}); Line({{5,10},{5,12},{17,12},{17,10}}); Line({{11,12},{11,15}}); break;
         case EShipSystemIcon::Mineral: Line({{4,7},{12,2},{20,8},{17,18},{7,21},{2,14},{4,7},{13,10},{12,2}}); Line({{13,10},{17,18}}); Line({{13,10},{7,21}}); break;
         case EShipSystemIcon::Electronics: Line({{5,5},{17,5},{17,17},{5,17},{5,5}}); Line({{8,1},{8,5}}); Line({{14,1},{14,5}}); Line({{8,17},{8,21}}); Line({{14,17},{14,21}}); Line({{1,8},{5,8}}); Line({{17,14},{21,14}}); Line({{9,9},{13,9},{13,13},{9,13},{9,9}}); break;
+        case EShipSystemIcon::PressureGauge: Line({{3,17},{3,12},{6,6},{11,4},{16,6},{19,12},{19,17},{3,17}}); Line({{11,14},{15,9}}); break;
+        case EShipSystemIcon::Pulse: Line({{1,12},{6,12},{9,6},{12,18},{15,10},{17,12},{21,12}}); break;
+        case EShipSystemIcon::Thermometer: Line({{9,12},{9,4},{11,2},{13,4},{13,12},{16,16},{14,20},{8,20},{6,16},{9,12}}); Line({{11,7},{11,16}}); break;
+        case EShipSystemIcon::Meals: Line({{3,3},{3,8},{6,10},{9,8},{9,3}}); Line({{6,3},{6,20}}); Line({{17,20},{17,3},{13,7},{13,12},{17,12}}); break;
+        case EShipSystemIcon::Snowflake: Line({{11,2},{11,20}}); Line({{3,6},{19,16}}); Line({{3,16},{19,6}}); Line({{8,4},{11,7},{14,4}}); Line({{8,18},{11,15},{14,18}}); break;
         case EShipSystemIcon::Medical: Line({{8,3},{14,3},{14,8},{20,8},{20,14},{14,14},{14,20},{8,20},{8,14},{2,14},{2,8},{8,8},{8,3}}); break;
         case EShipSystemIcon::Liquid: Line({{11,2},{18,12},{19,16},{16,20},{11,21},{6,20},{3,16},{4,12},{11,2}}); Line({{7,14},{7,17},{10,18}}); break;
         case EShipSystemIcon::Passengers: Line({{8,3},{14,3},{16,6},{14,10},{8,10},{6,6},{8,3}}); Line({{3,21},{4,15},{8,12},{14,12},{18,15},{19,21}}); break;

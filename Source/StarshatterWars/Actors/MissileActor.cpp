@@ -12,6 +12,10 @@ AMissileActor::AMissileActor()
     SetActorEnableCollision(false);
     MissileRoot = CreateDefaultSubobject<USceneComponent>(TEXT("MissileRoot"));
     SetRootComponent(MissileRoot);
+    ThrusterDetail = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ThrusterDetail"));
+    ThrusterDetail->SetupAttachment(MissileRoot);
+    ThrusterDetail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ThrusterDetail->SetCanEverAffectNavigation(false);
     TrailComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("TrailComponent"));
     TrailComponent->SetupAttachment(MissileRoot);
     TrailComponent->SetAutoActivate(false);
@@ -53,6 +57,38 @@ void AMissileActor::AlignImportedMeshes()
     }
 }
 
+void AMissileActor::UpdateThrusterDetail()
+{
+    if (!ThrusterDetail || GetNetMode() == NM_DedicatedServer) return;
+
+    static const TMap<FName, const TCHAR*> Variants = {
+        {TEXT("archer"), TEXT("Archer")}, {TEXT("javelin"), TEXT("Javelin")},
+        {TEXT("vector"), TEXT("Vector")}, {TEXT("hammer"), TEXT("Hammer")},
+        {TEXT("harpoon"), TEXT("Harpoon")}, {TEXT("rocket"), TEXT("Rocket")},
+        {TEXT("torpedo"), TEXT("Torpedo")}, {TEXT("SM_sam"), TEXT("SAM")}
+    };
+
+    TInlineComponentArray<UStaticMeshComponent*> Meshes(this);
+    for (const UStaticMeshComponent* Body : Meshes)
+    {
+        if (Body == ThrusterDetail || !Body->GetStaticMesh()) continue;
+        const UStaticMesh* Model = Body->GetStaticMesh();
+        const FString Package = Model->GetOutermost()->GetName();
+        if (!Package.StartsWith(TEXT("/Game/Models/Weapons/")) &&
+            Package != TEXT("/Game/Models/Ground/Gnd_sam1/SM_sam")) continue;
+        const TCHAR* const* Variant = Variants.Find(Model->GetFName());
+        if (!Variant) continue;
+
+        const FString Name = FString(TEXT("SM_Orion")) + *Variant + TEXT("Thruster");
+        const FString AssetPath = FString(TEXT("/Game/Models/Orion/Equipment/Ordnance/")) +
+            Name + TEXT(".") + Name;
+        ThrusterDetail->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *AssetPath));
+        ThrusterDetail->SetWorldTransform(Body->GetComponentTransform());
+        return;
+    }
+    ThrusterDetail->SetStaticMesh(nullptr);
+}
+
 void AMissileActor::PositionTrail()
 {
     if (!bAutoPositionTrail || !TrailComponent) return;
@@ -60,11 +96,18 @@ void AMissileActor::PositionTrail()
     TArray<UStaticMeshComponent*> Meshes;
     GetComponents(Meshes);
     for (const auto* Mesh : Meshes)
-        if (Mesh->GetStaticMesh())
+        if (Mesh->GetStaticMesh() && Mesh != ThrusterDetail)
             Bounds += Mesh->CalcBounds(Mesh->GetComponentTransform().GetRelativeTransform(GetActorTransform())).GetBox();
     if (Bounds.IsValid)
     {
-        TrailComponent->SetRelativeLocation(FVector(Bounds.Min.X,Bounds.GetCenter().Y,Bounds.GetCenter().Z));
+        FVector ExhaustLocation(Bounds.Min.X, Bounds.GetCenter().Y, Bounds.GetCenter().Z);
+        if (ThrusterDetail && ThrusterDetail->GetStaticMesh())
+        {
+            const FBox Nozzle = ThrusterDetail->CalcBounds(
+                ThrusterDetail->GetComponentTransform().GetRelativeTransform(GetActorTransform())).GetBox();
+            ExhaustLocation = FVector(Nozzle.Min.X, Nozzle.GetCenter().Y, Nozzle.GetCenter().Z);
+        }
+        TrailComponent->SetRelativeLocation(ExhaustLocation);
         if(bUseNativeExhaust)
         {
             // Fit the flame to the actual missile body, not a pack-wide scale.
@@ -83,6 +126,7 @@ void AMissileActor::OnConstruction(const FTransform& Transform)
     Super::OnConstruction(Transform);
     if(bUseNativeExhaust && NativeTrailSystem)TrailComponent->SetAsset(NativeTrailSystem);
     AlignImportedMeshes();
+    UpdateThrusterDetail();
     PositionTrail();
     if (!bInFlight && TrailComponent)
     {
@@ -99,6 +143,7 @@ void AMissileActor::BeginSimulationFlight(bool bIgnited)
     bInFlight = true;
     if(bUseNativeExhaust && NativeTrailSystem)TrailComponent->SetAsset(NativeTrailSystem);
     AlignImportedMeshes();
+    UpdateThrusterDetail();
     PositionTrail();
     if (bIgnited) IgniteSimulationTrail();
 }

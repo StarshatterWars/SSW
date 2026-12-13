@@ -29,7 +29,6 @@
 #include "Ship.h"
 
 #include "Game.h"
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "GameStructs.h"
 
@@ -160,80 +159,6 @@ CombatZone::MakeForce(int iff)
 
 // +--------------------------------------------------------------------+
 
-static List<CombatZone> zonelist;
-
-List<CombatZone>&
-CombatZone::Load(const char* filename)
-{
-	zonelist.clear();
-
-	DataLoader* loader = DataLoader::GetLoader();
-	BYTE* block = 0;
-
-	loader->LoadBuffer(filename, block, true);
-	Parser parser(new BlockReader((const char*)block));
-
-	Term* term = parser.ParseTerm();
-
-	if (!term) {
-		return zonelist;
-	}
-	else {
-		TermText* file_type = term->isText();
-		if (!file_type || file_type->value() != "ZONES") {
-			return zonelist;
-		}
-	}
-
-	do {
-		delete term; term = 0;
-		term = parser.ParseTerm();
-
-		if (term) {
-			TermDef* def = term->isDef();
-			if (def) {
-				if (def->name()->value() == "zone") {
-					if (!def->term() || !def->term()->isStruct()) {
-						UE_LOG(
-							LogStarshatterCombatZone,
-							Warning,
-							TEXT("Zone struct missing in '%s%s'"),
-							ANSI_TO_TCHAR(loader->GetDataPath()),
-							ANSI_TO_TCHAR(filename)
-						);
-					}
-					else {
-						TermStruct* val = def->term()->isStruct();
-
-						CombatZone* zone = new CombatZone();
-						char        rgn[64];
-						ZeroMemory(rgn, sizeof(rgn));
-
-						for (int i = 0; i < val->elements()->size(); i++) {
-							TermDef* pdef = val->elements()->at(i)->isDef();
-							if (pdef) {
-								if (pdef->name()->value() == "region") {
-									GetDefText(rgn, pdef, filename);
-									zone->AddRegion(rgn);
-								}
-								else if (pdef->name()->value() == "system") {
-									GetDefText(rgn, pdef, filename);
-									zone->system = rgn;
-								}
-							}
-						}
-
-						zonelist.append(zone);
-					}
-				}
-			}
-		}
-	} while (term);
-
-	loader->ReleaseBuffer(block);
-
-	return zonelist;
-}
 
 // +--------------------------------------------------------------------+
 

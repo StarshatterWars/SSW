@@ -7,6 +7,8 @@
 	"storyPoints": 425,
 	"rowName": "None",
 	"id": 5009,
+	"briefingVoiceOver": "Protect Strike Cruiser. Strike Garrison Military Laboratory.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station", "Omari": "/Game/Audio/Mission/Omari/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station", "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station", "Lani": "/Game/Audio/Mission/Lani/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station", "Asha": "/Game/Audio/Mission/Asha/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station", "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station", "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station"},
 	"missionName": "Garrison: Laboratory Strike",
 	"maxPlayers": 0,
 	"missionRegion": "Garrison",

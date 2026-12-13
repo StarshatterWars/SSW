@@ -308,7 +308,6 @@ void GridGenerationThread::GridThread_ComputeSpawn_StaticMesh( const FWS_Grid_Sp
 										if ( LocalSpawnCount >= SubSpawnCount )
 										{
 											return;
-											break;
 										}
 										break;
 									}

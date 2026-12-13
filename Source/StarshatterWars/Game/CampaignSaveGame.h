@@ -35,7 +35,6 @@ class CampaignPlan;
 class Combatant;
 class CombatGroup;
 class CombatZone;
-class DataLoader;
 class Mission;
 class PlayerCharacter;
 class StarSystem;

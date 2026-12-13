@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T4.VO_Marakan_T4"
-  },
-  "briefingVoiceOver": "Tiger Base assigns you a Cobra for the simulated refinery strike. Identify and destroy the marked ground targets, then recover at base.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
   "rowName": "Marakan_Training_104",
   "id": 104,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T4.VO_Marakan_T4"
+  },
+  "briefingVoiceOver": "Tiger Base assigns you a Cobra for the simulated refinery strike. Identify and destroy the marked ground targets, then recover at base.",
   "missionName": "Ground Strike",
   "maxPlayers": 0,
   "missionRegion": "Tiger Bay",

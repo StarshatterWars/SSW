@@ -83,20 +83,50 @@ const AgentAI::FAssignment* AgentAI::Request(FName Pilot, TConstArrayView<int32>
     OnJournalChanged().Broadcast(); return &Offer;
 }
 
-bool AgentAI::QueueTestReplay(FName Pilot,int32 MissionId,FName Issuer,TFunction<bool(int32)> HistoricalCompletion,bool bSuspendDockedTraining)
+bool AgentAI::QueueFreeFlight(FName Pilot, FName Issuer)
 {
-    if(MissionId<101 || MissionId>107 || Pilot.IsNone() ||
-       !(IsCompleted(Pilot,MissionId) || (HistoricalCompletion && HistoricalCompletion(MissionId)))) return false;
-    auto& Queue=Queues.FindOrAdd(Pilot);
-    if(!Queue.IsEmpty())
+    if (Pilot.IsNone() || Issuer.IsNone() || !HasMissionQueueSpace(Pilot) || GetQueue(Pilot).ContainsByPredicate([](const FAssignment& Item)
+        { return Item.MissionId == FreeFlightAssignment::Id; }))
+        return false;
+    FAssignment Clearance{FreeFlightAssignment::Id, EState::Accepted, Issuer};
+    Clearance.AcceptedUtc = FDateTime::UtcNow().ToUnixTimestamp();
+    Queues.FindOrAdd(Pilot).Add(Clearance);
+    if (auto* PilotOffers = Offers.Find(Pilot))
+        for (auto Offer = PilotOffers->CreateIterator(); Offer; ++Offer)
+            if (Offer.Value().MissionId == FreeFlightAssignment::Id)
+                Offer.RemoveCurrent();
+    OnJournalChanged().Broadcast();
+    return true;
+}
+
+bool AgentAI::CanQueueTestReplay(FName Pilot, int32 MissionId, bool bDocked) const
+{
+    if (Pilot.IsNone() || !IsTrainingMission(MissionId) || !HasMissionQueueSpace(Pilot))
+        return false;
+    const auto Queue = GetQueue(Pilot);
+    return Queue.IsEmpty() || (bDocked && !Queue.ContainsByPredicate([MissionId](const FAssignment& Item)
     {
-        if(!bSuspendDockedTraining || Queue.ContainsByPredicate([](const FAssignment& Item)
-            {return Item.MissionId<101 || Item.MissionId>107 || Item.bTestReplay;})) return false;
-        // Preserve unfinished lessons. Only docked commands may suspend them.
-        for(auto& Item:Queue) if(Item.State==EState::InProgress) Item.State=EState::Accepted;
-    }
-    FAssignment Replay{MissionId,EState::Accepted,Issuer};Replay.bTestReplay=true;
-    Replay.AcceptedUtc=FDateTime::UtcNow().ToUnixTimestamp(); Queue.Insert(Replay,0);OnJournalChanged().Broadcast();return true;
+        return Item.bTestReplay || Item.MissionId == MissionId ||
+            (Item.State == EState::InProgress && !IsTrainingMission(Item.MissionId) &&
+                Item.MissionId != FreeFlightAssignment::Id);
+    }));
+}
+
+bool AgentAI::QueueTestReplay(FName Pilot, int32 MissionId, FName Issuer,
+    TFunction<bool(int32)> HistoricalCompletion, bool bDocked)
+{
+    if (!CanQueueTestReplay(Pilot, MissionId, bDocked) ||
+        !(IsCompleted(Pilot, MissionId) || (HistoricalCompletion && HistoricalCompletion(MissionId))))
+        return false;
+    auto& Queue = Queues.FindOrAdd(Pilot);
+    if (!Queue.IsEmpty() && Queue[0].State == EState::InProgress)
+        Queue[0].State = EState::Accepted;
+    FAssignment Replay{MissionId, EState::Accepted, Issuer};
+    Replay.bTestReplay = true;
+    Replay.AcceptedUtc = FDateTime::UtcNow().ToUnixTimestamp();
+    Queue.Insert(Replay, 0);
+    OnJournalChanged().Broadcast();
+    return true;
 }
 
 bool AgentAI::Transition(FName Pilot, int32 MissionId, EState From, EState To)
@@ -109,6 +139,8 @@ bool AgentAI::Transition(FName Pilot, int32 MissionId, EState From, EState To)
 
 bool AgentAI::Accept(FName Pilot, int32 MissionId, TFunction<bool(int32)> HistoricalCompletion)
 {
+    if (!HasMissionQueueSpace(Pilot))
+        return false;
     if ((MissionId!=FreeFlightAssignment::Id && (IsCompleted(Pilot,MissionId) || (HistoricalCompletion && HistoricalCompletion(MissionId)))) || !ArcRequirement(Pilot,MissionId,HistoricalCompletion).IsEmpty() ||
         GetQueue(Pilot).ContainsByPredicate([MissionId](const auto& Item){return Item.MissionId==MissionId;})) return false;
     auto* PilotOffers = Offers.Find(Pilot);

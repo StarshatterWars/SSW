@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R09_Hounds.VO_R09_Hounds"},
+	"briefingVoiceOver": "Destroyer squadron Wolf has broken away from the main fleet into Paragon. Command believes it's a diversion, but the local traffic is still exposed. Positively identify the destroyers, stop them, and keep civilian shipping clear of the engagement.",
 	"missionName": "09. Hounds and Hunters",
 	"maxPlayers": 0,
 	"missionRegion": "Paragon",

@@ -16,7 +16,8 @@ bool FEconomyPurchaseWorkerTest::RunTest(const FString&)
     {
         FNativeEconomyInput In;In.State=Live.Economy;In.Revision=Revision;In.Profile=TEXT("Pilot/epoch1");In.Purchase=MakeUnique<FNativeStorePurchase>();
         auto& C=*In.Purchase;C.Offer.Id=TEXT("Missile/Test");C.Offer.Category=EShipStoreCategory::Missiles;C.Offer.Price=100;C.Quantity=3;C.ExpectedTotal=300;C.Dock=TEXT("Carrier / Orion");C.Receipt=Receipt;
-        C.Stored=Live.StoredShipEquipment;C.Skins=Live.OwnedShipSkins;return In;
+        C.Stored=Live.StoredShipEquipment;C.Skins=Live.OwnedShipSkins;
+        C.PersonalArms=Live.OwnedPersonalArms;C.DutyDepartment=Live.OrionDutyDepartment;return In;
     };
     FNativeEconomyWorker Worker;FEvent* Done=FPlatformProcess::GetSynchEventFromPool(false);ON_SCOPE_EXIT{FPlatformProcess::ReturnSynchEventToPool(Done);};
     int32 Notifications=0;bool GameThreadOnly=true;

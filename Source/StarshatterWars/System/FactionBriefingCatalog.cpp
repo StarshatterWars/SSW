@@ -25,6 +25,7 @@ const TArray<FFactionCampaignBriefing>& All()
             const int64 Enum=StaticEnum<EEMPIRE_NAME>()->GetValueByNameString(Empire);
             if(Enum==INDEX_NONE || Enum==int64(EEMPIRE_NAME::Unknown) || Enum==int64(EEMPIRE_NAME::NONE))return TArray<FFactionCampaignBriefing>();
             Row.Empire=EEMPIRE_NAME(Enum);Row.Id=FName(*Id);O->TryGetNumberField(TEXT("FirstMissionId"),Row.FirstMissionId);
+            O->TryGetStringField(TEXT("IntroScene"),Row.IntroScene);
             const TArray<TSharedPtr<FJsonValue>>* Required=nullptr;
             if(O->TryGetArrayField(TEXT("PrerequisiteMissionIds"),Required))for(const auto& R:*Required)Row.Prerequisites.Add(int32(R->AsNumber()));
             Ids.Add(Row.Id);Result.Add(MoveTemp(Row));

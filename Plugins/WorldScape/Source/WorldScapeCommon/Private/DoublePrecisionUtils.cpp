@@ -369,7 +369,6 @@ DVector4 DVector4::ReplicateVector(int ID) {
     default:
         // ID not valid
         return DVector4(0, 0, 0, 0);
-        break;
     }
 }
 
@@ -388,7 +387,6 @@ double DVector4::GetValueAt(int ID){
     default:
         // ID not valid
         return 0;
-        break;
     }
 
 }

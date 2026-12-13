@@ -91,7 +91,7 @@ bool FEngineNozzleFactionTest::RunTest(const FString&)
         TestEqual(TEXT("Drive thrust remains unchanged"),Drive->MaxThrust(),2500.f);
         TestEqual(TEXT("Legacy port remains unchanged"),Drive->GetPortScale(0),800.f);
         TArray<UPointLightComponent*> Lights;Actor->GetComponents(Lights);
-        for(auto* Light:Lights)TestTrue(TEXT("Idle glow uses same faction palette"),Light->GetLightColor().Equals(EnginePlumeTuning::Color(Empire,EDriveType::RED),.01));
+        for(auto* Light:Lights)TestTrue(TEXT("Idle glow uses same faction palette"),Light->GetLightColor().Equals(EnginePlumeTuning::Color(Empire,EDriveType::RED),.01f));
         Actor->UpdateSnapshotPropulsion(1,.1f,10,{},0xffffffff);
         const float LowPower=Actor->MainEngineVisualPower;
         Actor->UpdateSnapshotPropulsion(1.f/120.f,1,100,{},0xffffffff);

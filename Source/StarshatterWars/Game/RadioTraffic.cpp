@@ -14,6 +14,9 @@
 */
 
 #include "RadioTraffic.h"
+#include "../Display/TaskforceDlg.h"
+#include "SimRegion.h"
+#include "StarSystem.h"
 
 #include "RadioMessage.h"
 #include "RadioView.h"
@@ -354,6 +357,32 @@ RadioTraffic::DisplayMessage(RadioMessage* msg)
 	const char* path[8] = { "1", "1", "2", "3", "4", "5", "6", "7" };
 
 	RadioVox* vox = new RadioVox(vox_channel, path[vox_channel], DisplayText.c_str());
+    Sim* CurrentSim = Sim::GetSim();
+    const Ship* Player = CurrentSim ? CurrentSim->GetPlayerShip() : nullptr;
+    const Ship* Sender = msg->GetSender();
+    if (Player && Sender && Sender != Player && Sender->GetIFF() == Player->GetIFF())
+    {
+        FFleetRadioReport& Report = FleetReports.Emplace_GetRef();
+        Report.Sequence = NextReportSequence++;
+        const auto Action = msg->GetRadioAction();
+        Report.bRecovery = Action >= RadioMessageAction::CALL_INBOUND && Action <= RadioMessageAction::CALL_WAVE_OFF;
+        const Ship* Vessel = Report.bRecovery && dst_ship && dst_ship != Player && dst_ship->GetIFF() == Player->GetIFF()
+            && !dst_ship->IsStarship() ? dst_ship : Sender;
+        Report.ShipId = Vessel->GetIdentity();
+        Report.HullId = Vessel->GetHullId();
+        Report.ShipName = UTF8_TO_TCHAR(Vessel->GetName());
+        if (SimElement* Element = Vessel->GetElement())
+            Report.TaskForce = ResolveFleetTaskForce(Element->GetCombatGroup());
+        Report.Message = UTF8_TO_TCHAR(DisplayText.c_str());
+        if (SimRegion* Region = Vessel->GetRegion())
+        {
+            Report.Sector = UTF8_TO_TCHAR(Region->GetName());
+            if (const StarSystem* System = Region->GetSystem())
+                Report.System = UTF8_TO_TCHAR(System->GetName());
+        }
+        if (FleetReports.Num() > 128)
+            FleetReports.RemoveAt(0);
+    }
     const int HUDSource = msg->GetSender()
         ? (Sim::GetSim() && msg->GetSender() == Sim::GetSim()->GetPlayerShip() ? 1 : 2) : 0;
 
@@ -372,9 +401,29 @@ RadioTraffic::DisplayMessage(RadioMessage* msg)
 
 // +----------------------------------------------------------------------+
 
+bool RadioTraffic::AcknowledgeFleetReport(uint64 Sequence)
+{
+    if (!radio_traffic) return false;
+    auto* Report = radio_traffic->FleetReports.FindByPredicate([Sequence](const FFleetRadioReport& Entry)
+    {
+        return Entry.Sequence == Sequence;
+    });
+    if (!Report) return false;
+    Report->bAcknowledged = true;
+    return true;
+}
+
+TArray<FFleetRadioReport> RadioTraffic::IncomingFleetReports()
+{
+    return radio_traffic ? radio_traffic->FleetReports : TArray<FFleetRadioReport>();
+}
+
 void
 RadioTraffic::DiscardMessages()
 {
-	if (radio_traffic)
-		radio_traffic->traffic.destroy();
+    if (radio_traffic)
+    {
+        radio_traffic->traffic.destroy();
+        radio_traffic->FleetReports.Reset();
+    }
 }

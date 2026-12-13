@@ -10,7 +10,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "StaticMeshCompiler.h"
-#include "Materials/MaterialInstanceDynamic.h"
+#include "Components/ChildActorComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/AutomationTest.h"
@@ -60,10 +60,10 @@ bool FOrionCrewPatrolTest::RunTest(const FString&)
     {
         auto* Walker = CastChecked<ACharacter>(Crew[Index].Get());
         Walker->DispatchBeginPlay();
-        bool bHasRoleMaterial = false;
-        for (UMaterialInterface* Material : Walker->GetMesh()->GetMaterials())
-            bHasRoleMaterial |= Cast<UMaterialInstanceDynamic>(Material) != nullptr;
-        TestTrue(FString::Printf(TEXT("Crew %d has a role-colored uniform"), Index), bHasRoleMaterial);
+        const auto* Appearance = FindObjectFast<UChildActorComponent>(Walker, TEXT("OrionPilotAppearance"));
+        const AActor* Pilot = Appearance ? Appearance->GetChildActor() : nullptr;
+        TestTrue(FString::Printf(TEXT("Crew %d displays the Orion MetaHuman pilot"), Index),
+            IsValid(Pilot) && !Pilot->IsHidden() && !Walker->GetMesh()->IsVisible());
         auto* Movement = Walker->GetCharacterMovement();
         Movement->SetUpdatedComponent(Walker->GetCapsuleComponent());
         Movement->SetMovementMode(MOVE_Walking);

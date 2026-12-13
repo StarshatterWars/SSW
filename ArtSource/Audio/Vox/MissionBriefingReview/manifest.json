@@ -1,0 +1,4249 @@
+{
+  "approvedUnrealRoot": "/Game/Audio/Mission",
+  "assetField": "briefingVoiceOverAssets",
+  "speakers": [
+    {
+      "preset": "Zuri",
+      "callsign": "Delta 1",
+      "character": "Mara Venn",
+      "presentation": "female",
+      "audiateVoice": "Florence"
+    },
+    {
+      "preset": "Aera",
+      "callsign": "Aster",
+      "character": "Elena Vale",
+      "presentation": "female",
+      "audiateVoice": "Alice"
+    },
+    {
+      "preset": "Isaiah",
+      "callsign": "Flint",
+      "character": "Samir Ortega",
+      "presentation": "male",
+      "audiateVoice": "Brian (Premium)"
+    },
+    {
+      "preset": "Omari",
+      "callsign": "Forge",
+      "character": "Darius Cole",
+      "presentation": "male",
+      "audiateVoice": "Jamahal"
+    },
+    {
+      "preset": "Mateo",
+      "callsign": "Harbor",
+      "character": "Ilya Sen",
+      "presentation": "male",
+      "audiateVoice": "Mark"
+    },
+    {
+      "preset": "Jelena",
+      "callsign": "Wren",
+      "character": "Nadia Rios",
+      "presentation": "female",
+      "audiateVoice": "Cassidy"
+    },
+    {
+      "preset": "Lani",
+      "callsign": "Kite",
+      "character": "Amina Hale",
+      "presentation": "female",
+      "audiateVoice": "Brittney"
+    },
+    {
+      "preset": "Asha",
+      "callsign": "Aspen",
+      "character": "Asha Lane",
+      "presentation": "female",
+      "audiateVoice": "Sarah"
+    }
+  ],
+  "coverage": {
+    "from_objective": 82,
+    "authored": 66,
+    "no_briefing_objective": 60,
+    "runtime_objective": 42
+  },
+  "missions": [
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/FreeFlight.json",
+      "missionId": 900001,
+      "title": "Free Mode",
+      "source": "from_objective",
+      "narration": "Open Agents to request training assignments.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C01_FreeFlight.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/FreeFlightStation.json",
+      "missionId": 900001,
+      "title": "Station Free Mode",
+      "source": "from_objective",
+      "narration": "Contact an agent to choose an assignment.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C01_FreeFlightStation.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/FreeFlightSurface.json",
+      "missionId": 900001,
+      "title": "Janek Station",
+      "source": "from_objective",
+      "narration": "Contact your training agent for the next surface lesson.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C01_FreeFlightSurface.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/Intro.json",
+      "missionId": 100,
+      "title": "Campaign 01 - Intro",
+      "source": "from_objective",
+      "narration": "Training Introduction.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C01_Intro.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/T1.json",
+      "missionId": 101,
+      "title": "Carrier Qualifications",
+      "source": "authored",
+      "narration": "Pilots, today's sortie is carrier qualifications. After launch, raise your gear and follow your instructor through the flight-control and navigation checks.\n\nWhen directed, return to the carrier and follow recovery control's docking instructions.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C01_T1.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T1.VO_C01_T1",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T1.VO_C01_T1",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C01_T1.VO_C01_T1",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C01_T1.VO_C01_T1",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T1.VO_C01_T1",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T1.VO_C01_T1",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C01_T1.VO_C01_T1",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C01_T1.VO_C01_T1"
+      },
+      "batch": "01_Training",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C01_T1.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C01_T1.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C01_T1.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C01_T1.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C01_T1.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C01_T1.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C01_T1.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C01_T1.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/T2.json",
+      "missionId": 102,
+      "title": "Target Practice",
+      "source": "authored",
+      "narration": "The Third Fleet is participating in wargame exercises in the Janus system. The fleet carrier Archon has been detached to Janek orbit to practice spaceborne fighter operations.  As part of the exercise, you have been tasked with flying patrol patterns and destroying target drones in your sector. Follow Echo 1 off the deck.\n\nTraining - Practice spaceborne fighter operations.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C01_T2.wav",
+      "approvedAssetPaths": {
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T2.VO_C01_T2",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T2.VO_C01_T2",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C01_T2.VO_C01_T2",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C01_T2.VO_C01_T2",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T2.VO_C01_T2",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T2.VO_C01_T2",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C01_T2.VO_C01_T2",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C01_T2.VO_C01_T2"
+      },
+      "batch": "01_Training",
+      "reviewTakes": {
+        "Zuri": {
+          "wav": "Zuri/VO_C01_T2.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C01_T2.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C01_T2.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C01_T2.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C01_T2.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C01_T2.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C01_T2.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C01_T2.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/T3.json",
+      "missionId": 103,
+      "title": "Flight School",
+      "source": "authored",
+      "narration": "A shuttle will transfer you from Orion to the surface at Janek Station for flight training. The fighter assigned by your mission is prepared at the airbase. Begin the surface lesson there. Your assignment is the 18th Trellis Wing aboard the CV6-Orion. The Third Fleet is participating in wargame exercises in the Janus system. Your squadron, the Avengers, are on temporary detached duty to Janek Station.As part of the exercise, you have been tasked with practicing take offs and landings, flying patrol patterns and destroying target drones in your sector.\n\nTraining - Practice airborne fighter operations.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C01_T3.wav",
+      "approvedAssetPaths": {
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T3.VO_C01_T3",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T3.VO_C01_T3",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C01_T3.VO_C01_T3",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C01_T3.VO_C01_T3",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T3.VO_C01_T3",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T3.VO_C01_T3",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C01_T3.VO_C01_T3",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C01_T3.VO_C01_T3"
+      },
+      "batch": "01_Training",
+      "reviewTakes": {
+        "Zuri": {
+          "wav": "Zuri/VO_C01_T3.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C01_T3.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C01_T3.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C01_T3.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C01_T3.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C01_T3.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C01_T3.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C01_T3.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/T4.json",
+      "missionId": 104,
+      "title": "Ground Strike",
+      "source": "authored",
+      "narration": "Continue surface training at Janek Station. A shuttle will return you to Orion after this lesson. The Third Fleet is participating in wargame exercises in the Janus system. Your squadron, the Stallions, are on temporary detached duty to Janek Station.  As part of the exercise, you have been tasked with destroying support facilities for a simulated mining operation.\n\nTraining Strike - Destroy simulated mining operation.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C01_T4.wav",
+      "approvedAssetPaths": {
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T4.VO_C01_T4",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T4.VO_C01_T4",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C01_T4.VO_C01_T4",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C01_T4.VO_C01_T4",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T4.VO_C01_T4",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T4.VO_C01_T4",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C01_T4.VO_C01_T4",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C01_T4.VO_C01_T4"
+      },
+      "batch": "01_Training",
+      "reviewTakes": {
+        "Zuri": {
+          "wav": "Zuri/VO_C01_T4.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C01_T4.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C01_T4.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C01_T4.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C01_T4.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C01_T4.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C01_T4.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C01_T4.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/T5.json",
+      "missionId": 105,
+      "title": "Training Cruise",
+      "source": "authored",
+      "narration": "The Third Fleet is participating in wargame exercises in the Janus system. You will be in command of the Frigate Carlisle in Alystra sector.  After you destroy the target drones in that sector, rendevous with the Archon in Janek orbit to complete the exercise.\n\nTraining - Practice starship fleet operations.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C01_T5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/T6.json",
+      "missionId": 106,
+      "title": "Advanced Starship Combat",
+      "source": "authored",
+      "narration": "The Third Fleet is participating in wargame exercises in the Janus system. You will be in command of the Destroyer Mahan in Dante sector. You have been tasked with finding and destroying the enemy Wolf-class starship Shannon. You have one hour to complete this exercise.  Good luck!\n\nTraining - Practice advanced starship combat maneuvers.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C01_T6.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/01/Scenes/T7.json",
+      "missionId": 107,
+      "title": "Carrier Operations",
+      "source": "authored",
+      "narration": "The Third Fleet is participating in wargame exercises in the Janus system. The fleet carrier Archon has been detached to Alystra orbit to practice spaceborne fighter operations.\n\nTraining - Practice orbital carrier operations.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C01_T7.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/01-News-Start.json",
+      "missionId": 201,
+      "title": "Operation Highland Start",
+      "source": "from_objective",
+      "narration": "Operation Highland Briefing.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_01_News_Start.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/02-Coup-Failure.json",
+      "missionId": 202,
+      "title": "Coup Failure",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_02_Coup_Failure.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/03-Blockade-Broken.json",
+      "missionId": 203,
+      "title": "Blockade Broken",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_03_Blockade_Broken.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/04-Harmony-Risk.json",
+      "missionId": 204,
+      "title": "Harmony Risk",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/05-Foothill-Ridge.json",
+      "missionId": 205,
+      "title": "Foothill Ridge",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/06-Renser-Buildup.json",
+      "missionId": 206,
+      "title": "Renser Buildup",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/07-Research-Lab.json",
+      "missionId": 207,
+      "title": "Research Lab",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_07_Research_Lab.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/08-Renser-Accusation.json",
+      "missionId": 208,
+      "title": "Renser Accusation",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_08_Renser_Accusation.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/09-Senate-Resolution.json",
+      "missionId": 209,
+      "title": "Senate Resolution",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_09_Senate_Resolution.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/10-Renser-Arrival.json",
+      "missionId": 210,
+      "title": "Renser Arrival",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_10_Renser_Arrival.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/11-Dantari-Pullback.json",
+      "missionId": 211,
+      "title": "Dantari Pullback",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_11_Dantari_Pullback.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/12-Cease-Fire.json",
+      "missionId": 212,
+      "title": "Cease Fire",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_12_Cease_Fire.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/13-Renser-Invasion.json",
+      "missionId": 213,
+      "title": "Renser Invasion",
+      "source": "from_objective",
+      "narration": "Unspecified.",
+      "reviewStatus": "queued",
+      "fileName": "VO_C02_13_Renser_Invasion.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/Defeat1.json",
+      "missionId": 291,
+      "title": "Campaign 02 Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/Defeat2.json",
+      "missionId": 292,
+      "title": "Campaign 02 Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/M1-Catching-Up.json",
+      "missionId": 250,
+      "title": "Mail: Catching Up",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/M2-New-Digs.json",
+      "missionId": 251,
+      "title": "Mail: New Digs",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/M3-Why-Renser.json",
+      "missionId": 253,
+      "title": "Mail: Why Renser?",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Scenes/Victory.json",
+      "missionId": 299,
+      "title": "Campaign 2 Victory",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/02-Coup-Failure.json",
+      "missionId": 2252,
+      "title": "Solus: Directorate Courier",
+      "source": "from_objective",
+      "narration": "Protect Directorate Courier. Intercept Separatist Pursuit.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_Story_02_Coup_Failure.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_Story_02_Coup_Failure.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/06-Renser-Buildup.json",
+      "missionId": 2256,
+      "title": "Renser: Forward Picket",
+      "source": "from_objective",
+      "narration": "Protect Alliance Picket. Intercept Hegemony Scouts.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_06_Renser_Buildup.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_06_Renser_Buildup.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/08-Renser-Accusation.json",
+      "missionId": 2258,
+      "title": "Solus: Fleet Screen",
+      "source": "from_objective",
+      "narration": "Protect Stalwart. Intercept Hegemony Interceptors.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_Story_08_Renser_Accusation.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_Story_08_Renser_Accusation.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/09-Senate-Resolution.json",
+      "missionId": 2259,
+      "title": "Trellis: Humanitarian Escort",
+      "source": "from_objective",
+      "narration": "Protect Relief Transport. Intercept Separatist Raiders.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_Story_09_Senate_Resolution.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_09_Senate_Resolution.VO_C02_Story_09_Senate_Resolution"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_Story_09_Senate_Resolution.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/11-Dantari-Pullback.json",
+      "missionId": 2261,
+      "title": "Jalah: Withdrawal Screen",
+      "source": "from_objective",
+      "narration": "Protect Alliance Screen. Intercept Separatist Rear Guard.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_Story_11_Dantari_Pullback.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_Story_11_Dantari_Pullback.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/HarmonyStationScreen.json",
+      "missionId": 2205,
+      "title": "Harmony Station: Defense Screen",
+      "source": "from_objective",
+      "narration": "Protect Harmony Station. Intercept Kalon Strike.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_HarmonyStationScreen.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_HarmonyStationScreen.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/HighlandOpeningPatrol.json",
+      "missionId": 2203,
+      "title": "Highland: Courier Corridor",
+      "source": "from_objective",
+      "narration": "Protect Archon. Intercept Blockade Patrol.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_HighlandOpeningPatrol.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_HighlandOpeningPatrol.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/RenserArchonScreen.json",
+      "missionId": 2202,
+      "title": "Renser Invasion: Archon Screen",
+      "source": "from_objective",
+      "narration": "Protect Archon. Intercept Ironhelm and Mattock.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_RenserArchonScreen.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_RenserArchonScreen.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_RenserArchonScreen.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_RenserArchonScreen.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_RenserArchonScreen.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_RenserArchonScreen.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_RenserArchonScreen.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_RenserArchonScreen.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_RenserArchonScreen.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/ResearchLabRelief.json",
+      "missionId": 2201,
+      "title": "Research Lab: Relief Corridor",
+      "source": "from_objective",
+      "narration": "Protect Tal Vesta Stellar Observatory. Intercept Kendra and Pelorat.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_ResearchLabRelief.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_ResearchLabRelief.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_ResearchLabRelief.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_ResearchLabRelief.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_ResearchLabRelief.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_ResearchLabRelief.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_ResearchLabRelief.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_ResearchLabRelief.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_ResearchLabRelief.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Story/TrellisCorridor.json",
+      "missionId": 2204,
+      "title": "Trellis: Relief Corridor",
+      "source": "from_objective",
+      "narration": "Protect Trellis Docks. Intercept Trellis Raiders.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C02_TrellisCorridor.wav",
+      "approvedAssetPaths": {
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor",
+        "Aera": "/Game/Audio/Mission/Aera/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor"
+      },
+      "batch": "02_Campaign2_Story",
+      "reviewTakes": {
+        "Mateo": {
+          "wav": "Mateo/VO_C02_TrellisCorridor.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C02_TrellisCorridor.wav",
+          "voice": "Florence",
+          "status": "approved"
+        },
+        "Aera": {
+          "wav": "Aera/VO_C02_TrellisCorridor.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C02_TrellisCorridor.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C02_TrellisCorridor.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C02_TrellisCorridor.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C02_TrellisCorridor.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C02_TrellisCorridor.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/DS_Escort_03.json",
+      "missionId": 250,
+      "title": "Freight Escort",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/FS_Escort_01.json",
+      "missionId": 251,
+      "title": "Humanitarian Aid",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/FS_Escort_02.json",
+      "missionId": 252,
+      "title": "Harmony Run",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/FS_Patrol_01.json",
+      "missionId": 253,
+      "title": "Fighter Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/FS_Patrol_02.json",
+      "missionId": 254,
+      "title": "Fighter Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/FS_Patrol_03.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/FS_Patrol_HS.json",
+      "missionId": 256,
+      "title": "Harmony Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/IS_Escort_01.json",
+      "missionId": 257,
+      "title": "Humanitarian Aid",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/IS_Escort_02.json",
+      "missionId": 258,
+      "title": "Harmony Run",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/IS_Patrol_01.json",
+      "missionId": 259,
+      "title": "Fighter Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/IS_Patrol_02.json",
+      "missionId": 260,
+      "title": "Fighter Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/IS_Patrol_03.json",
+      "missionId": 261,
+      "title": "Fighter Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/02/Templates/IS_Patrol_HS.json",
+      "missionId": 262,
+      "title": "Harmony Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/01-Campaign-Start.json",
+      "missionId": 301,
+      "title": "Operation Shining Fortress Campaign Start",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/02-President-Speech.json",
+      "missionId": 302,
+      "title": "President Speeech",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/03-Titan-Destroyed.json",
+      "missionId": 303,
+      "title": "Titan Destroyed",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/04-Fort-Talden.json",
+      "missionId": 304,
+      "title": "Fort Talden Briefing",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/05-Grand-Concourse.json",
+      "missionId": 305,
+      "title": "Grand Concourse",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/06-Eleaan-Diplomats.json",
+      "missionId": 306,
+      "title": "Ele'aan Diplomats",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/07-Athenar.json",
+      "missionId": 307,
+      "title": "Athenar",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/08-Liberation.json",
+      "missionId": 308,
+      "title": "Liberation",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/09-Silessia.json",
+      "missionId": 309,
+      "title": "Silessia",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/10-Haiche.json",
+      "missionId": 310,
+      "title": "Haiche",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/11-Tantalus.json",
+      "missionId": 311,
+      "title": "Tantalus",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/12-Colony-Ship.json",
+      "missionId": 312,
+      "title": "Colony Ship",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/13-Marauder.json",
+      "missionId": 313,
+      "title": "Marauder",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/Defeat1.json",
+      "missionId": 390,
+      "title": "Campaign Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/Defeat2.json",
+      "missionId": 391,
+      "title": "Campaign Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/M1-Almost-Home.json",
+      "missionId": 350,
+      "title": "Mail: Almost Home",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/M2-Back-to-Borova.json",
+      "missionId": 351,
+      "title": "Mail: Back to Borova",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/M3-Down-for-Repairs.json",
+      "missionId": 352,
+      "title": "Mail: Down for Repairs",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scenes/Victory.json",
+      "missionId": 399,
+      "title": "Campaign 03 Victory",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scripts/FS_Defend_Titan.json",
+      "missionId": 0,
+      "title": "Fleet Defense",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scripts/FS_Patrol_Iron.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scripts/IS_Defend_Titan.json",
+      "missionId": 0,
+      "title": "Fleet Defense",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Scripts/IS_Patrol_Iron.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/01-Campaign-Start.json",
+      "missionId": 3001,
+      "title": "Janus: Invasion Response",
+      "source": "from_objective",
+      "narration": "Protect Alliance Carrier. Intercept Hegemony Vanguard.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_01_Campaign_Start.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_01_Campaign_Start.VO_C03_01_Campaign_Start"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_01_Campaign_Start.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_01_Campaign_Start.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_01_Campaign_Start.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_01_Campaign_Start.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_01_Campaign_Start.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_01_Campaign_Start.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_01_Campaign_Start.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_01_Campaign_Start.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/02-President-Speech.json",
+      "missionId": 3002,
+      "title": "Borova: Civilian Evacuation",
+      "source": "from_objective",
+      "narration": "Protect Evacuation Transport. Intercept Hegemony Pursuit.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_02_President_Speech.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_02_President_Speech.VO_C03_02_President_Speech",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_02_President_Speech.VO_C03_02_President_Speech",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_02_President_Speech.VO_C03_02_President_Speech",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_02_President_Speech.VO_C03_02_President_Speech",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_02_President_Speech.VO_C03_02_President_Speech",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_02_President_Speech.VO_C03_02_President_Speech",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_02_President_Speech.VO_C03_02_President_Speech",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_02_President_Speech.VO_C03_02_President_Speech"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_02_President_Speech.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_02_President_Speech.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_02_President_Speech.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_02_President_Speech.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_02_President_Speech.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_02_President_Speech.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_02_President_Speech.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_02_President_Speech.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/03-Titan-Destroyed.json",
+      "missionId": 3003,
+      "title": "Borova: Titan Withdrawal",
+      "source": "from_objective",
+      "narration": "Protect Titan Group Survivor. Intercept Hegemony Pursuit.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_03_Titan_Destroyed.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_03_Titan_Destroyed.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/06-Eleaan-Diplomats.json",
+      "missionId": 3006,
+      "title": "Borova: Diplomatic Passage",
+      "source": "from_objective",
+      "narration": "Protect Diplomatic Transport. Intercept Hegemony Interceptors.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_06_Eleaan_Diplomats.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_06_Eleaan_Diplomats.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/07-Athenar.json",
+      "missionId": 3007,
+      "title": "Pallas: Athenar Defense",
+      "source": "from_objective",
+      "narration": "Protect Alliance Destroyer. Intercept Hegemony Fighters.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_07_Athenar.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_07_Athenar.VO_C03_07_Athenar",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_07_Athenar.VO_C03_07_Athenar",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_07_Athenar.VO_C03_07_Athenar",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_07_Athenar.VO_C03_07_Athenar",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_07_Athenar.VO_C03_07_Athenar",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_07_Athenar.VO_C03_07_Athenar",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_07_Athenar.VO_C03_07_Athenar",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_07_Athenar.VO_C03_07_Athenar"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_07_Athenar.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_07_Athenar.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_07_Athenar.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_07_Athenar.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_07_Athenar.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_07_Athenar.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_07_Athenar.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_07_Athenar.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/08-Liberation.json",
+      "missionId": 3008,
+      "title": "Borova: Reconstruction Screen",
+      "source": "from_objective",
+      "narration": "Protect Reconstruction Transport. Intercept Hegemony Rear Guard.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_08_Liberation.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_08_Liberation.VO_C03_08_Liberation",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_08_Liberation.VO_C03_08_Liberation",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_08_Liberation.VO_C03_08_Liberation",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_08_Liberation.VO_C03_08_Liberation",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_08_Liberation.VO_C03_08_Liberation",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_08_Liberation.VO_C03_08_Liberation",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_08_Liberation.VO_C03_08_Liberation",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_08_Liberation.VO_C03_08_Liberation"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_08_Liberation.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_08_Liberation.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_08_Liberation.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_08_Liberation.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_08_Liberation.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_08_Liberation.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_08_Liberation.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_08_Liberation.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/12-Colony-Ship.json",
+      "missionId": 3012,
+      "title": "Silessia: Far Horizon Screen",
+      "source": "from_objective",
+      "narration": "Protect Far Horizon. Intercept Hegemony Interceptors.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_12_Colony_Ship.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_12_Colony_Ship.VO_C03_12_Colony_Ship"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_12_Colony_Ship.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_12_Colony_Ship.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_12_Colony_Ship.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_12_Colony_Ship.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_12_Colony_Ship.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_12_Colony_Ship.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_12_Colony_Ship.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_12_Colony_Ship.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Story/13-Marauder.json",
+      "missionId": 3013,
+      "title": "Vesta: Brotherhood Intercept",
+      "source": "from_objective",
+      "narration": "Protect Civilian Transport. Intercept Brotherhood Raiders.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C03_13_Marauder.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C03_13_Marauder.VO_C03_13_Marauder",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C03_13_Marauder.VO_C03_13_Marauder",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_13_Marauder.VO_C03_13_Marauder",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_13_Marauder.VO_C03_13_Marauder",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C03_13_Marauder.VO_C03_13_Marauder",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C03_13_Marauder.VO_C03_13_Marauder",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_13_Marauder.VO_C03_13_Marauder",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_13_Marauder.VO_C03_13_Marauder"
+      },
+      "batch": "Campaign_03_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C03_13_Marauder.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C03_13_Marauder.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C03_13_Marauder.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C03_13_Marauder.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C03_13_Marauder.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C03_13_Marauder.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C03_13_Marauder.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C03_13_Marauder.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Templates/FS_Patrol_01.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Templates/FS_Patrol_02.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Templates/FS_Patrol_03.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Templates/IS_Patrol_01.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Templates/IS_Patrol_02.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/03/Templates/IS_Patrol_03.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/01-Campaign-Start.json",
+      "missionId": 401,
+      "title": "Operation Firestorm Start",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/02-Borovan-Archaelith.json",
+      "missionId": 402,
+      "title": "Borovan Archaelith",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/03-Technite-Found.json",
+      "missionId": 403,
+      "title": "Technite Found",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/04-Zolon-Ambassador.json",
+      "missionId": 404,
+      "title": "Zolon Ambassador",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/05-Operation-Firestorm.json",
+      "missionId": 405,
+      "title": "Operation Firestorm",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/06-Strategy.json",
+      "missionId": 406,
+      "title": "Strategy",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/07-Loris-Collapse.json",
+      "missionId": 407,
+      "title": "Loris Collapse",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/08-Masil-Gannet.json",
+      "missionId": 408,
+      "title": "Masil Gannet",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/09-Kolchev.json",
+      "missionId": 409,
+      "title": "Kolchev",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/10-Korius.json",
+      "missionId": 410,
+      "title": "Korius",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/Defeat1.json",
+      "missionId": 490,
+      "title": "Campaign 04 Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/Defeat2.json",
+      "missionId": 491,
+      "title": "Campaign 04 Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/M1-New-Job.json",
+      "missionId": 450,
+      "title": "Mail: New Job",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/M2-Need-to-Know.json",
+      "missionId": 451,
+      "title": "MailL Need to Know",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scenes/Victory.json",
+      "missionId": 499,
+      "title": "Campaign 04 Victory",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scripts/Zolon_AS_Patrol.json",
+      "missionId": 0,
+      "title": "Zolon Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scripts/Zolon_Asher_Patrol.json",
+      "missionId": 0,
+      "title": "Zolon Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scripts/Zolon_BG_Patrol.json",
+      "missionId": 0,
+      "title": "Zolon Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scripts/Zolon_CVBG_Patrol.json",
+      "missionId": 0,
+      "title": "Zolon Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scripts/Zolon_DS_Patrol.json",
+      "missionId": 0,
+      "title": "Zolon Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scripts/Zolon_FS_Patrol.json",
+      "missionId": 0,
+      "title": "Zolon Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Scripts/Zolon_IS_Patrol.json",
+      "missionId": 0,
+      "title": "Zolon Patrol",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Story/01-Campaign-Start.json",
+      "missionId": 4001,
+      "title": "Aram: Outpost Approach",
+      "source": "from_objective",
+      "narration": "Protect Sixth Fleet Picket. Intercept Outpost Patrol.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C04_01_Campaign_Start.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start"
+      },
+      "batch": "Campaign_04_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C04_01_Campaign_Start.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C04_01_Campaign_Start.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C04_01_Campaign_Start.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C04_01_Campaign_Start.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C04_01_Campaign_Start.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C04_01_Campaign_Start.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C04_01_Campaign_Start.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C04_01_Campaign_Start.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Story/04-Zolon-Ambassador.json",
+      "missionId": 4004,
+      "title": "Tarsus: Diplomatic Escort",
+      "source": "from_objective",
+      "narration": "Protect Alliance Delegation. Intercept Rogue Interceptors.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C04_04_Zolon_Ambassador.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_04_Zolon_Ambassador.VO_C04_04_Zolon_Ambassador"
+      },
+      "batch": "Campaign_04_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C04_04_Zolon_Ambassador.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Story/05-Operation-Firestorm.json",
+      "missionId": 4005,
+      "title": "Tarsus: Rescue Screen",
+      "source": "from_objective",
+      "narration": "Protect Rescue Escort. Intercept Zolon Strike Flight.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C04_05_Operation_Firestorm.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_05_Operation_Firestorm.VO_C04_05_Operation_Firestorm"
+      },
+      "batch": "Campaign_04_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C04_05_Operation_Firestorm.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Story/07-Loris-Collapse.json",
+      "missionId": 4007,
+      "title": "Loris: Trade Lane Defense",
+      "source": "from_objective",
+      "narration": "Protect Trade Convoy. Intercept Brotherhood Raiders.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C04_07_Loris_Collapse.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_07_Loris_Collapse.VO_C04_07_Loris_Collapse"
+      },
+      "batch": "Campaign_04_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C04_07_Loris_Collapse.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Story/09-Kolchev.json",
+      "missionId": 4009,
+      "title": "Kolchev: Fleet Picket",
+      "source": "from_objective",
+      "narration": "Protect Sixth Fleet Picket. Intercept Hegemony Interceptors.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C04_09_Kolchev.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C04_09_Kolchev.VO_C04_09_Kolchev",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C04_09_Kolchev.VO_C04_09_Kolchev",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_09_Kolchev.VO_C04_09_Kolchev",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_09_Kolchev.VO_C04_09_Kolchev",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C04_09_Kolchev.VO_C04_09_Kolchev",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C04_09_Kolchev.VO_C04_09_Kolchev",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_09_Kolchev.VO_C04_09_Kolchev",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_09_Kolchev.VO_C04_09_Kolchev"
+      },
+      "batch": "Campaign_04_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C04_09_Kolchev.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C04_09_Kolchev.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C04_09_Kolchev.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C04_09_Kolchev.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C04_09_Kolchev.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C04_09_Kolchev.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C04_09_Kolchev.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C04_09_Kolchev.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Templates/FS_Patrol_01.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Templates/FS_Patrol_02.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Templates/FS_Patrol_03.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Templates/IS_Patrol_01.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Templates/IS_Patrol_02.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/04/Templates/IS_Patrol_03.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/01-Operation-Nightfall.json",
+      "missionId": 501,
+      "title": "Operation Nightfall Start",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/02-Garden.json",
+      "missionId": 502,
+      "title": "Garden",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/03-Radix.json",
+      "missionId": 503,
+      "title": "Radix",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/04-Politics.json",
+      "missionId": 504,
+      "title": "Politics",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/06-Geothermal-Platforms.json",
+      "missionId": 506,
+      "title": "Geothermal Platforms",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/07-Deadmans-Alley.json",
+      "missionId": 507,
+      "title": "Deadman's Alley",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/08-Ramek-Station.json",
+      "missionId": 508,
+      "title": "Ramek Station",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/09-Garrison-Station.json",
+      "missionId": 509,
+      "title": "Garrison Station",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/10-Trocanther-Biodomes.json",
+      "missionId": 510,
+      "title": "Trocanther Biodomes",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/12-Endgame.json",
+      "missionId": 512,
+      "title": "Endgame",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/15-Disappearance.json",
+      "missionId": 515,
+      "title": "Disappearance",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/Defeat1.json",
+      "missionId": 590,
+      "title": "Campaign 05 Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/Defeat2.json",
+      "missionId": 591,
+      "title": "Campaign 05 Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/Defeat3.json",
+      "missionId": 592,
+      "title": "Campaign 05 Defeat",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/M1-Incommunicado.json",
+      "missionId": 550,
+      "title": "Mail: Incommunicado",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/M2-Final-Message.json",
+      "missionId": 551,
+      "title": "Mail: Final Message",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Scenes/Victory.json",
+      "missionId": 599,
+      "title": "Campaign 05 Victory",
+      "source": "no_briefing_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Story/01-Operation-Nightfall.json",
+      "missionId": 5001,
+      "title": "Garrison: Nightfall Insertion",
+      "source": "from_objective",
+      "narration": "Protect Orion. Intercept Hegemony Picket.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C05_01_Operation_Nightfall.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall"
+      },
+      "batch": "Campaign_05_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C05_01_Operation_Nightfall.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Story/03-Radix.json",
+      "missionId": 5003,
+      "title": "Radix: Crossroads Screen",
+      "source": "from_objective",
+      "narration": "Protect Alliance Picket. Intercept Hegemony Interceptors.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C05_03_Radix.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C05_03_Radix.VO_C05_03_Radix",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C05_03_Radix.VO_C05_03_Radix",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_03_Radix.VO_C05_03_Radix",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_03_Radix.VO_C05_03_Radix",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C05_03_Radix.VO_C05_03_Radix",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C05_03_Radix.VO_C05_03_Radix",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_03_Radix.VO_C05_03_Radix",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_03_Radix.VO_C05_03_Radix"
+      },
+      "batch": "Campaign_05_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C05_03_Radix.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C05_03_Radix.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C05_03_Radix.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C05_03_Radix.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C05_03_Radix.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C05_03_Radix.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C05_03_Radix.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C05_03_Radix.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Story/08-Ramek-Station.json",
+      "missionId": 5008,
+      "title": "Ramek: Fighter Suppression",
+      "source": "from_objective",
+      "narration": "Protect Alliance Cruiser. Intercept Ramek Defense Wing.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C05_08_Ramek_Station.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_08_Ramek_Station.VO_C05_08_Ramek_Station"
+      },
+      "batch": "Campaign_05_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C05_08_Ramek_Station.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C05_08_Ramek_Station.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C05_08_Ramek_Station.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C05_08_Ramek_Station.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C05_08_Ramek_Station.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C05_08_Ramek_Station.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C05_08_Ramek_Station.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C05_08_Ramek_Station.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Story/09-Garrison-Station.json",
+      "missionId": 5009,
+      "title": "Garrison: Laboratory Strike",
+      "source": "from_objective",
+      "narration": "Protect Strike Cruiser. Strike Garrison Military Laboratory.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C05_09_Garrison_Station.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_09_Garrison_Station.VO_C05_09_Garrison_Station"
+      },
+      "batch": "Campaign_05_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C05_09_Garrison_Station.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C05_09_Garrison_Station.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C05_09_Garrison_Station.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C05_09_Garrison_Station.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C05_09_Garrison_Station.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C05_09_Garrison_Station.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C05_09_Garrison_Station.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C05_09_Garrison_Station.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Story/12-Endgame.json",
+      "missionId": 5012,
+      "title": "Volante: Endgame Screen",
+      "source": "from_objective",
+      "narration": "Protect Orion. Intercept Hegemony Rear Guard.",
+      "reviewStatus": "approved",
+      "fileName": "VO_C05_12_Endgame.wav",
+      "approvedAssetPaths": {
+        "Aera": "/Game/Audio/Mission/Aera/VO_C05_12_Endgame.VO_C05_12_Endgame",
+        "Omari": "/Game/Audio/Mission/Omari/VO_C05_12_Endgame.VO_C05_12_Endgame",
+        "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_12_Endgame.VO_C05_12_Endgame",
+        "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_12_Endgame.VO_C05_12_Endgame",
+        "Lani": "/Game/Audio/Mission/Lani/VO_C05_12_Endgame.VO_C05_12_Endgame",
+        "Asha": "/Game/Audio/Mission/Asha/VO_C05_12_Endgame.VO_C05_12_Endgame",
+        "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_12_Endgame.VO_C05_12_Endgame",
+        "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_12_Endgame.VO_C05_12_Endgame"
+      },
+      "batch": "Campaign_05_Story",
+      "reviewTakes": {
+        "Aera": {
+          "wav": "Aera/VO_C05_12_Endgame.wav",
+          "voice": "Alice",
+          "status": "approved"
+        },
+        "Omari": {
+          "wav": "Omari/VO_C05_12_Endgame.wav",
+          "voice": "Jamahal",
+          "status": "approved"
+        },
+        "Isaiah": {
+          "wav": "Isaiah/VO_C05_12_Endgame.wav",
+          "voice": "Brian (Premium)",
+          "status": "approved"
+        },
+        "Jelena": {
+          "wav": "Jelena/VO_C05_12_Endgame.wav",
+          "voice": "Cassidy",
+          "status": "approved"
+        },
+        "Lani": {
+          "wav": "Lani/VO_C05_12_Endgame.wav",
+          "voice": "Brittney",
+          "status": "approved"
+        },
+        "Asha": {
+          "wav": "Asha/VO_C05_12_Endgame.wav",
+          "voice": "Sarah",
+          "status": "approved"
+        },
+        "Mateo": {
+          "wav": "Mateo/VO_C05_12_Endgame.wav",
+          "voice": "Mark",
+          "status": "approved"
+        },
+        "Zuri": {
+          "wav": "Zuri/VO_C05_12_Endgame.wav",
+          "voice": "Florence",
+          "status": "approved"
+        }
+      }
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Templates/FS_Patrol_01.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Templates/FS_Patrol_02.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Templates/FS_Patrol_03.json",
+      "missionId": 0,
+      "title": "Fighter Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Templates/IS_Patrol_01.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 1",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Templates/IS_Patrol_02.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 2",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/05/Templates/IS_Patrol_03.json",
+      "missionId": 0,
+      "title": "Interceptor Patrol 3",
+      "source": "runtime_objective",
+      "narration": null,
+      "reviewStatus": "needs_objective",
+      "batch": "03_Dynamic"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Dantari/Scenes/T1.json",
+      "missionId": 101,
+      "title": "Carrier Qualifications",
+      "source": "authored",
+      "narration": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct training in the Solus sector of Solus. Training - Practice spaceborne fighter operations.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Dantari_T1.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Dantari/Scenes/T2.json",
+      "missionId": 102,
+      "title": "Target Practice",
+      "source": "authored",
+      "narration": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct training in the Solus sector of Solus. Training - Practice spaceborne fighter operations.\n\nDantari T2: Target Practice",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Dantari_T2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Dantari/Scenes/T3.json",
+      "missionId": 103,
+      "title": "Atmospheric Flight School",
+      "source": "authored",
+      "narration": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct surface training from Telmera Starport in Telmera. This facility is under Separatist control for this exercise. Training - Practice airborne fighter operations.\n\nDantari T3: Atmospheric Flight School",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Dantari_T3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Dantari/Scenes/T4.json",
+      "missionId": 104,
+      "title": "Ground Strike",
+      "source": "authored",
+      "narration": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct surface training from Telmera Starport in Telmera. This facility is under Separatist control for this exercise. Training Strike - Destroy simulated mining operation.\n\nDantari T4: Ground Strike",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Dantari_T4.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Dantari/Scenes/T5.json",
+      "missionId": 105,
+      "title": "Frigate Qualifications",
+      "source": "authored",
+      "narration": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct training in the Solus sector of Solus. Training - Practice starship fleet operations.\n\nDantari T5: Frigate Qualifications",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Dantari_T5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Dantari/Scenes/T6.json",
+      "missionId": 106,
+      "title": "Destroyer Qualifications",
+      "source": "authored",
+      "narration": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct training in the Solus sector of Solus. Training - Practice advanced starship combat maneuvers.\n\nDantari T6: Destroyer Qualifications",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Dantari_T6.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Dantari/Scenes/T7.json",
+      "missionId": 107,
+      "title": "Carrier Command Qualifications",
+      "source": "authored",
+      "narration": "Lt. Sera Vann of Separatist Flight Induction issues this assignment. Your carrier is Goliath, a Goliath-class ship. Conduct training in the Solus sector of Solus. Training - Practice orbital carrier operations.\n\nDantari T7: Carrier Command Qualifications",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Dantari_T7.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Marakan/Scenes/T1.json",
+      "missionId": 101,
+      "title": "Carrier Qualifications",
+      "source": "authored",
+      "narration": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct training in the Garden sector of Isham. Training - Practice spaceborne fighter operations.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Marakan_T1.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Marakan/Scenes/T2.json",
+      "missionId": 102,
+      "title": "Target Practice",
+      "source": "authored",
+      "narration": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct training in the Garden sector of Isham. Training - Practice spaceborne fighter operations.\n\nMarakan T2: Target Practice",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Marakan_T2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Marakan/Scenes/T3.json",
+      "missionId": 103,
+      "title": "Atmospheric Flight School",
+      "source": "authored",
+      "narration": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct surface training from Tiger Base in Tiger Bay. This facility is under Hegemony control for this exercise. Training - Practice airborne fighter operations.\n\nMarakan T3: Atmospheric Flight School",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Marakan_T3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Marakan/Scenes/T4.json",
+      "missionId": 104,
+      "title": "Ground Strike",
+      "source": "authored",
+      "narration": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct surface training from Tiger Base in Tiger Bay. This facility is under Hegemony control for this exercise. Training Strike - Destroy simulated mining operation.\n\nMarakan T4: Ground Strike",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Marakan_T4.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Marakan/Scenes/T5.json",
+      "missionId": 105,
+      "title": "Frigate Qualifications",
+      "source": "authored",
+      "narration": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct training in the Garden sector of Isham. Training - Practice starship fleet operations.\n\nMarakan T5: Frigate Qualifications",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Marakan_T5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Marakan/Scenes/T6.json",
+      "missionId": 106,
+      "title": "Destroyer Qualifications",
+      "source": "authored",
+      "narration": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct training in the Garden sector of Isham. Training - Practice advanced starship combat maneuvers.\n\nMarakan T6: Destroyer Qualifications",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Marakan_T6.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Campaigns/Training/Marakan/Scenes/T7.json",
+      "missionId": 107,
+      "title": "Carrier Command Qualifications",
+      "source": "authored",
+      "narration": "Cmdr. Varen Keth of Hegemony Flight Induction issues this assignment. Your carrier is Manticore, a Dragon-class ship. Conduct training in the Garden sector of Isham. Training - Practice orbital carrier operations.\n\nMarakan T7: Carrier Command Qualifications",
+      "reviewStatus": "queued",
+      "fileName": "VO_Training_Marakan_T7.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/01-Alert.json",
+      "missionId": null,
+      "title": "01. Red Alert",
+      "source": "from_objective",
+      "narration": "Search for evidence of the AFS Vasquez\\n* Defend the Archon Carrier Battle Group\\n* Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_01_Alert.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/02-Wings.json",
+      "missionId": null,
+      "title": "02. On Wings of Thunder",
+      "source": "from_objective",
+      "narration": "Disable or destroy inbound enemy units in the Loris sector\\n* Escort the Thunderbolts in strike package Condor\\n* Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_02_Wings.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/03-Honor.json",
+      "missionId": null,
+      "title": "03. Honor Guard",
+      "source": "from_objective",
+      "narration": "Escort the diplomatic shuttle from Telmera to Harmony Station\\n* Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_03_Honor.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/04-Sand.json",
+      "missionId": null,
+      "title": "04. A Line in the Sand",
+      "source": "from_objective",
+      "narration": "Destroy enemy mining operation\\n* Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_04_Sand.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/05-Execution.json",
+      "missionId": null,
+      "title": "05. Execution is Everything",
+      "source": "from_objective",
+      "narration": "Sweep the Lornas asteroid belt\\n* Escort the smugglers back to the fleet\\n* Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_05_Execution.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/06-SEAD.json",
+      "missionId": null,
+      "title": "06. Supression of Enemy Air Defense",
+      "source": "from_objective",
+      "narration": "SEAD - Destroy SAM and AAA near Shadow Canyon military base\\n* Avoid detection until the last possible moment\\n* Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_06_SEAD.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/07-SLGAM.json",
+      "missionId": null,
+      "title": "07. Send Lawyers, Guns, and Money",
+      "source": "from_objective",
+      "narration": "Escort the Golden Hart and Silver Stag to Silessia\\n* Disable or destroy any enemy units in Nero sector\\n* Return safely to Borovan space.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_07_SLGAM.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/08-Focus.json",
+      "missionId": null,
+      "title": "08. A Matter of Focus",
+      "source": "from_objective",
+      "narration": "Disable or destroy smugglers in the Solus sector\\n* Escort any civilian traffic out of the area.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_08_Focus.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/09-Hounds.json",
+      "missionId": null,
+      "title": "09. Hounds and Hunters",
+      "source": "from_objective",
+      "narration": "Destroy or disable destroyer squadron Wolf\\n* Protect civilian assets in Paragon system.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_09_Hounds.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/10-Angels.json",
+      "missionId": null,
+      "title": "10. Fiery the Angels Fell",
+      "source": "from_objective",
+      "narration": "Remove the Dantari battle group from Korius sector\\n* Protect Alliance and Korian assets in the combat zone.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_10_Angels.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/11-AgentSortie.json",
+      "missionId": null,
+      "title": "Solus: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Solus approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_11_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/12-AgentSortie.json",
+      "missionId": null,
+      "title": "Telmera: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Telmera. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_12_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/13-AgentSortie.json",
+      "missionId": null,
+      "title": "Paragon: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Paragon. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_13_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/14-AgentSortie.json",
+      "missionId": null,
+      "title": "Loris: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Loris approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_14_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/15-AgentSortie.json",
+      "missionId": null,
+      "title": "Janek: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Janek. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_15_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/16-AgentSortie.json",
+      "missionId": null,
+      "title": "Janek: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Janek. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_16_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/17-AgentSortie.json",
+      "missionId": null,
+      "title": "Janek: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Janek approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_17_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/18-AgentSortie.json",
+      "missionId": null,
+      "title": "Jarnell: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Jarnell. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_18_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/19-AgentSortie.json",
+      "missionId": null,
+      "title": "Jarnell: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Jarnell. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_19_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/20-AgentSortie.json",
+      "missionId": null,
+      "title": "Borova: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Borova approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_20_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/201-MarakanCampaign2.json",
+      "missionId": 201,
+      "title": "Solus: Seal the Dispatch",
+      "source": "authored",
+      "narration": "A Directorate courier is trying to carry emergency orders through our allied patrol. Escort Separatist Pursuit into position and break Vanguard's escort screen. Preserve the liaison ships; do not chase the courier into civilian traffic.\n\nProtect Separatist Pursuit. Intercept Vanguard. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_201_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/202-MarakanCampaign2.json",
+      "missionId": 202,
+      "title": "Renser: Forward Eyes",
+      "source": "authored",
+      "narration": "Our scouts have detected an Alliance picket watching the Renser approaches. Protect Hegemony Scouts while their records are relayed to command. Intercept Vanguard before it can fix our withdrawal vector.\n\nProtect Hegemony Scouts. Intercept Vanguard. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_202_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/203-MarakanCampaign2.json",
+      "missionId": 203,
+      "title": "Solus: Shield the Liaison",
+      "source": "authored",
+      "narration": "The accusations over Renser are bringing Stalwart forward. Our liaison interceptors must remain on station long enough to confirm the fleet movement. Screen them against Vanguard and keep a route clear for recovery.\n\nProtect Hegemony Interceptors. Intercept Vanguard. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_203_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/204-MarakanCampaign2.json",
+      "missionId": 204,
+      "title": "Trellis: Armed Passage",
+      "source": "authored",
+      "narration": "Alliance fighters are escorting a transport through the Trellis cordon. Protect our inspection flight and challenge the armed escort. Relief passengers and civilian crews are outside your engagement orders.\n\nProtect Separatist Raiders. Intercept Vanguard. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_204_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/205-MarakanCampaign2.json",
+      "missionId": 205,
+      "title": "Jalah: Cover the Withdrawal",
+      "source": "authored",
+      "narration": "The Dantari force is falling back toward Jalah. Hegemony liaison command has committed your flight to cover Separatist Rear Guard. Stop Vanguard from disrupting the withdrawal and bring our crews home.\n\nProtect Separatist Rear Guard. Intercept Vanguard. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_205_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/206-MarakanCampaign2.json",
+      "missionId": 206,
+      "title": "Kalon: Challenge the Screen",
+      "source": "authored",
+      "narration": "Harmony Station has become an anchor for Alliance support. Escort Kalon Strike into the approach lane, defeat Avengers and preserve the strike group. Civilian berths remain protected.\n\nProtect Kalon Strike. Intercept Avengers. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_206_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/207-MarakanCampaign2.json",
+      "missionId": 207,
+      "title": "Solus: Hold the Cordon",
+      "source": "authored",
+      "narration": "Archon is advancing into Solus behind an Alliance fighter screen. Protect Blockade Patrol and intercept Avengers before the cordon is scattered. The carrier itself is not your flight's objective.\n\nProtect Blockade Patrol. Intercept Avengers. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_207_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/208-MarakanCampaign2.json",
+      "missionId": 208,
+      "title": "Khaital: Ironhelm Relief",
+      "source": "authored",
+      "narration": "Archon and Stalwart are pressing our Khaital line. Ironhelm needs time to regroup under Mattock's cover. Break Vanguard's advance and keep the defensive group intact.\n\nProtect Ironhelm. Intercept Vanguard. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_208_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/209-MarakanCampaign2.json",
+      "missionId": 209,
+      "title": "Meridian: Rescue the Screen",
+      "source": "authored",
+      "narration": "Kendra is exposed near the Tal Vesta observatory as Alliance relief fighters arrive. Cover the ship and defeat Vanguard. Your orders concern the armed escort, not the civilian research complex.\n\nProtect Kendra. Intercept Vanguard. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_209_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/21-AgentSortie.json",
+      "missionId": null,
+      "title": "Borova: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Borova. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_21_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/210-MarakanCampaign2.json",
+      "missionId": 210,
+      "title": "Trellis: Close the Breach",
+      "source": "authored",
+      "narration": "The Alliance has opened a passage through the Trellis approaches. Support our patrol while it reforms the cordon, and defeat Avengers before they can widen the breach. Neutral vessels are to be left clear.\n\nProtect Trellis Raiders. Intercept Avengers. Recover safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_210_MarakanCampaign2.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/211-MarakanCampaign3.json",
+      "missionId": 211,
+      "title": "Janek: Forward Spear",
+      "source": "authored",
+      "narration": "The Janek forward screen is exposed while our spearhead reforms. Defend the picket, destroy the Alliance interception flight and recover before our carriers shift station. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Vanguard and recover to your carrier.\n\nProtect Hegemony Vanguard. Intercept Vanguard. Recover safely.\n\nThe first Hegemony formations are reaching Janek. Cover Hegemony Vanguard while it establishes a reliable picture of the Alliance defenses. Intercept Vanguard's fighters and preserve our forward force.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_211_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/212-MarakanCampaign3.json",
+      "missionId": 212,
+      "title": "Borova: Hold the Approach",
+      "source": "authored",
+      "narration": "Borova is the hinge of the advance. Hold the approach against an Alliance counterattack while the forward wing refuels; preserve the assigned defense flight. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Pursuit and recover to your carrier.\n\nProtect Hegemony Pursuit. Intercept Vanguard. Recover safely.\n\nThe Alliance withdrawal has left a crowded approach lane over Borova. Keep our pursuit flight together and defeat the armed Vanguard escort. Evacuation transports are not authorized targets.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_212_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/213-MarakanCampaign3.json",
+      "missionId": 213,
+      "title": "Borova: Turn the Counterstroke",
+      "source": "authored",
+      "narration": "Alliance scouts have located our Borova staging lane. Break the counterstroke and protect the ships forming the next sortie. Do not chase beyond the recovery corridor. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Pursuit and recover to your carrier.\n\nProtect Hegemony Pursuit. Intercept Vanguard. Recover safely.\n\nSurvivors of Titan's group are withdrawing behind an Alliance fighter screen. Cover Hegemony Pursuit against the counterattack. Do not let the pursuit separate our own crews from their recovery corridor.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_213_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/214-MarakanCampaign3.json",
+      "missionId": 214,
+      "title": "Borova: Diplomatic Cordon",
+      "source": "authored",
+      "narration": "Diplomatic traffic is crossing the contested Borova perimeter. Keep armed Alliance interceptors away from the protected liaison unit. Civilian traffic is not a target. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Interceptors and recover to your carrier.\n\nProtect Hegemony Interceptors. Intercept Vanguard. Recover safely.\n\nDiplomatic traffic is crossing the combat zone. Protect our interceptors while they enforce the military cordon, and defeat the armed Vanguard patrol. The diplomatic transport must remain outside your fire.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_214_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/215-MarakanCampaign3.json",
+      "missionId": 215,
+      "title": "Pallas: Hold the Spearhead",
+      "source": "authored",
+      "narration": "The Pallas spearhead is isolated from its escorts. Clear the Alliance fighter screen, keep the marked Hegemony unit alive and recover to the carrier. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Fighters and recover to your carrier.\n\nProtect Hegemony Fighters. Intercept Vanguard. Recover safely.\n\nThe Alliance destroyer screen is contesting the Athenar approach. Protect our supporting force at Pallas and break Vanguard's fighter attack. Keep our ships available for the next advance.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_215_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/216-MarakanCampaign3.json",
+      "missionId": 216,
+      "title": "Borova: Rearguard Vigil",
+      "source": "authored",
+      "narration": "A rear guard is buying time for the Borova withdrawal. Intercept the pursuing Alliance flights and prevent them from overrunning the protected element. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Rear Guard and recover to your carrier.\n\nProtect Hegemony Rear Guard. Intercept Vanguard. Recover safely.\n\nAlliance reconstruction traffic has moved into the contested orbit. Our rear guard must disengage before Vanguard pins it down. Cover the withdrawal and leave the unarmed reconstruction crews alone.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_216_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/217-MarakanCampaign3.json",
+      "missionId": 217,
+      "title": "Silessia: A Clear Corridor",
+      "source": "authored",
+      "narration": "Our Silessia passage is threatened by Alliance reconnaissance flights. Clear the corridor while the marked unit crosses, then return rather than pursuing into another sector. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Interceptors and recover to your carrier.\n\nProtect Hegemony Interceptors. Intercept Vanguard. Recover safely.\n\nFar Horizon is crossing a dangerous military corridor. Keep Hegemony Interceptors clear of the Alliance fighter screen while the neutral colony ship passes. Its passengers are not part of this war.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_217_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/218-MarakanCampaign3.json",
+      "missionId": 218,
+      "title": "Vesta: No Safe Harbor",
+      "source": "authored",
+      "narration": "Brotherhood raiders are exploiting the Vesta withdrawal. Defeat the pirate screen and protect the assigned Hegemony unit. This is a recovery action, not an attack on civilian shipping. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Supply Tender and recover to your carrier.\n\nProtect Hegemony Supply Tender. Intercept Brotherhood Raiders. Recover safely.\n\nBrotherhood raiders are exploiting the fighting around Vesta. Escort Hegemony Supply Tender, destroy the pirate flight and keep our supply route open. Nearby civilian transports are not targets.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_218_MarakanCampaign3.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/219-MarakanCampaign4.json",
+      "missionId": 219,
+      "title": "Aram: Outpost Relief",
+      "source": "authored",
+      "narration": "Aram outpost requests immediate relief. Protect its local defense force and stop the Alliance interception flight before it can pin down the relief ships. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Outpost Patrol and recover to your carrier.\n\nProtect Outpost Patrol. Intercept Vanguard. Recover safely.\n\nThe Sixth Fleet is probing the Aram outpost ahead of an invasion of Tarsus. Protect Outpost Patrol and defeat Vanguard before the picket can isolate our defenders.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_219_MarakanCampaign4.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/22-AgentSortie.json",
+      "missionId": null,
+      "title": "Athenar: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Athenar. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_22_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/220-MarakanCampaign4.json",
+      "missionId": 220,
+      "title": "Tarsus: The Ambassador's Wake",
+      "source": "authored",
+      "narration": "The ambassador route through Tarsus is compromised. Defend the liaison element against armed interceptors and keep the recovery lane clear. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Rogue Interceptors and recover to your carrier.\n\nProtect Rogue Interceptors. Intercept Vanguard. Recover safely.\n\nAlliance diplomatic traffic is moving through Tarsus under fighter escort. Keep our interceptors intact while command assesses the delegation. Engage Vanguard, and leave the diplomatic transport unharmed.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_220_MarakanCampaign4.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/221-MarakanCampaign4.json",
+      "missionId": 221,
+      "title": "Tarsus: An Unwelcome Ally",
+      "source": "authored",
+      "narration": "Unknown Zolon craft have entered the Tarsus engagement. Prioritize the alien attackers threatening the protected unit. Do not treat this as another routine Alliance patrol. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Supply Tender and recover to your carrier.\n\nProtect Hegemony Supply Tender. Intercept Zolon Strike Flight. Recover safely.\n\nA Zolon strike flight is attacking ships in the Tarsus approaches. Protect Hegemony Supply Tender and defeat the third-party attackers. Their hostility toward the Alliance does not make them friends of the Hegemony.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_221_MarakanCampaign4.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/222-MarakanCampaign4.json",
+      "missionId": 222,
+      "title": "Loris: Lifeline Under Fire",
+      "source": "authored",
+      "narration": "Loris supply tenders are exposed during the retreat. Escort the protected tender through the marked lane and destroy Brotherhood raiders before they reach it. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Supply Tender and recover to your carrier.\n\nProtect Hegemony Supply Tender. Intercept Brotherhood Raiders. Recover safely.\n\nThe collapse of the Loris front has exposed supply traffic to the Brotherhood. Escort Hegemony Supply Tender through the lane and destroy the raiders before they can turn the withdrawal into a rout.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_222_MarakanCampaign4.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/223-MarakanCampaign4.json",
+      "missionId": 223,
+      "title": "Kolchev: Preserve the Picket",
+      "source": "authored",
+      "narration": "The Kolchev picket must survive to warn the next defensive line. Defend the marked interceptors, defeat the Alliance screen and recover without sacrificing the picket. Your assigned craft is Raptor. Destroy the marked hostile flights, preserve Hegemony Interceptors and recover to your carrier.\n\nProtect Hegemony Interceptors. Intercept Vanguard. Recover safely.\n\nThe Sixth Fleet has reached Kolchev. Protect Hegemony Interceptors while our fleet picket reforms, and stop Vanguard from fixing the ships in place for a follow-on strike.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_223_MarakanCampaign4.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/224-MarakanCampaign5.json",
+      "missionId": 224,
+      "title": "Garrison: Night Watch",
+      "source": "authored",
+      "narration": "Zolon probes have appeared near Garrison. Defend the Hegemony picket and destroy the alien scouts before they fix the recovery route. The Zolons are the enemy; you remain a Hegemony pilot. Your assigned craft is Avenger. Destroy the marked hostile flights, preserve Hegemony Picket and recover to your carrier.\n\nProtect Hegemony Picket. Intercept Vanguard. Recover safely.\n\nAlliance carrier forces are entering the Garrison approaches. Cover Hegemony Picket and break Vanguard's advance fighters. Every surviving flight is needed for the defense of the homeward routes.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_224_MarakanCampaign5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/225-MarakanCampaign5.json",
+      "missionId": 225,
+      "title": "Radix: Crossroads Guard",
+      "source": "authored",
+      "narration": "Zolon strike craft are crossing Radix. Protect the interceptor screen holding the junction and stop the alien attack before it cuts our withdrawal route. Your assigned craft is Avenger. Destroy the marked hostile flights, preserve Hegemony Interceptors and recover to your carrier.\n\nProtect Hegemony Interceptors. Intercept Vanguard. Recover safely.\n\nRadix controls the routes between the forward front and our remaining bases. Protect Hegemony Interceptors and defeat the Alliance fighter screen before it can sever the crossing.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_225_MarakanCampaign5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/226-MarakanCampaign5.json",
+      "missionId": 226,
+      "title": "Ramek: Keep the Bay Open",
+      "source": "authored",
+      "narration": "Alien attackers are closing on Ramek. Keep the defense wing alive and the bay approach clear so damaged crews can recover. Break the Zolon attack and return to the carrier. Your assigned craft is Avenger. Destroy the marked hostile flights, preserve Ramek Defense Wing and recover to your carrier.\n\nProtect Ramek Defense Wing. Intercept Vanguard. Recover safely.\n\nAlliance cruisers are suppressing the Ramek defenses. Cover Ramek Defense Wing against Vanguard and preserve the recovery lane. Our damaged crews need a bay they can still reach.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_226_MarakanCampaign5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/227-MarakanCampaign5.json",
+      "missionId": 227,
+      "title": "Garrison: Last Laboratory Guard",
+      "source": "authored",
+      "narration": "Zolon forces threaten Garrison Military Laboratory during the evacuation of its technical staff. Defend the facility and defeat the alien strike screen; no attack on neutral rescuers is authorized. Your assigned craft is Avenger. Destroy the marked hostile flights, preserve Garrison Military Laboratory and recover to your carrier.\n\nProtect Garrison Military Laboratory. Intercept Vanguard. Recover safely.\n\nAn Alliance strike is closing on Garrison Military Laboratory. Keep its defenses intact and intercept Vanguard before the cruisers complete their attack. Hold only as long as our crews need to recover.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_227_MarakanCampaign5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/228-MarakanCampaign5.json",
+      "missionId": 228,
+      "title": "Volante: The Rear Guard",
+      "source": "authored",
+      "narration": "The Zolon pursuit has reached Volante. Protect the Hegemony rear guard, destroy the pursuing alien flights and preserve the final recovery corridor for surviving crews. Your assigned craft is Avenger. Destroy the marked hostile flights, preserve Hegemony Rear Guard and recover to your carrier.\n\nProtect Hegemony Rear Guard. Intercept Vanguard. Recover safely.\n\nThe Alliance has reached the Volante approaches. Protect Hegemony Rear Guard while Vendetta covers the final withdrawal. Break the Vanguard screen and keep a route open for the ships behind you.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_228_MarakanCampaign5.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/23-AgentSortie.json",
+      "missionId": null,
+      "title": "Athenar: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Athenar approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_23_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/24-AgentSortie.json",
+      "missionId": null,
+      "title": "Paragon: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Paragon. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_24_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/25-AgentSortie.json",
+      "missionId": null,
+      "title": "Thrale: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Thrale. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_25_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/26-AgentSortie.json",
+      "missionId": null,
+      "title": "Thrale: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Thrale approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_26_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/27-AgentSortie.json",
+      "missionId": null,
+      "title": "Solus: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Solus. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_27_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/28-AgentSortie.json",
+      "missionId": null,
+      "title": "Trellis: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Trellis. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_28_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/29-AgentSortie.json",
+      "missionId": null,
+      "title": "Kalon: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Kalon approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_29_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/30-AgentSortie.json",
+      "missionId": null,
+      "title": "Haiche: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Haiche. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_30_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/31-AgentSortie.json",
+      "missionId": null,
+      "title": "Haiche: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Haiche. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_31_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/32-AgentSortie.json",
+      "missionId": null,
+      "title": "Silessia: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Silessia approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_32_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/33-AgentSortie.json",
+      "missionId": null,
+      "title": "Silessia: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Silessia. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_33_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/34-AgentSortie.json",
+      "missionId": null,
+      "title": "Marak: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Marak. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_34_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/35-AgentSortie.json",
+      "missionId": null,
+      "title": "Marak: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Marak approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_35_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/36-AgentSortie.json",
+      "missionId": null,
+      "title": "Garrison: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Garrison. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_36_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/37-AgentSortie.json",
+      "missionId": null,
+      "title": "Loris: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Loris. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_37_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/38-AgentSortie.json",
+      "missionId": null,
+      "title": "Renser: Silent Watch",
+      "source": "from_objective",
+      "narration": "Investigate raiders disrupting the Renser approach lanes. Destroy the hostile patrol before it reaches local shipping. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_38_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/39-AgentSortie.json",
+      "missionId": null,
+      "title": "Aram: Convoy Shield",
+      "source": "from_objective",
+      "narration": "Cover a loaded transport in Aram. Defeat the attacking raiders while keeping the transport intact. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_39_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/40-AgentSortie.json",
+      "missionId": null,
+      "title": "Kolchev: Broken Spear",
+      "source": "from_objective",
+      "narration": "Intercept a pirate strike flight assembling near Kolchev. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_40_AgentSortie.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/41-MarakanStory.json",
+      "missionId": 41,
+      "title": "Aram: Watch on the Border",
+      "source": "authored",
+      "narration": "A missing Alliance reconnaissance ship has brought the carrier Archon into Aram. Hegemony Command considers this an armed incursion. Screen Orten while identifying and driving off the incoming Alliance patrol. Do not pursue the carrier beyond the border picket.\n\nProtect Orten. Intercept Delta. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_41_MarakanStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/42-MarakanStory.json",
+      "missionId": 42,
+      "title": "Loris: Wings of Iron",
+      "source": "authored",
+      "narration": "Alliance strike package Condor is closing on the supply freighter Ascentia. Those holds sustain the Loris garrison. Break the bomber attack and keep the freighter intact; the Alliance escort is a secondary threat.\n\nProtect Ascentia. Intercept Condor. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_42_MarakanStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/43-MarakanStory.json",
+      "missionId": 43,
+      "title": "Tantalus: Hold the Line",
+      "source": "authored",
+      "narration": "An Alliance strike is crossing the line above the Tantalus mining works. From the Hegemony side this is a raid on a working supply installation. Protect the station and intercept Alpha before its ordnance reaches the refinery.\n\nProtect Tantalus Mining Station. Intercept Alpha. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_43_MarakanStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/44-MarakanStory.json",
+      "missionId": 44,
+      "title": "Lornas: Deny the Hammer",
+      "source": "authored",
+      "narration": "The carrier Archon has launched Mustang against our destroyer Sidus. Keep the strike fighters off the ship while Sidus withdraws under Orinoco's screen. Hegemony command needs this force intact for the Renser defense.\n\nProtect Sidus. Intercept Mustang. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_44_MarakanStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/45-MarakanStory.json",
+      "missionId": 45,
+      "title": "Shadow Canyon: Unbroken Shield",
+      "source": "authored",
+      "narration": "Alliance flight Echo is attempting to suppress the defenses of Shadow Canyon. Hold the starbase perimeter, intercept the attackers and preserve the landing corridor for our returning crews.\n\nProtect Starbase. Intercept Echo. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_45_MarakanStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/46-MarakanStory.json",
+      "missionId": 46,
+      "title": "Paragon: Turn the Hunt",
+      "source": "authored",
+      "narration": "Alliance cruisers Wraith and Nemesis are hunting our Paragon screen. Take command of the counterattack, protect Parthan and force the leading cruiser out of the approach lane. Neutral shipping is to be left alone.\n\nProtect Parthan. Intercept Wraith. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_46_MarakanStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/47-MarakanStory.json",
+      "missionId": 47,
+      "title": "Korius: The Other Sky",
+      "source": "authored",
+      "narration": "Antares has committed a carrier group over Korius. Hegemony liaison command orders a fighter screen around Goliath while the allied Dantari force reorganizes. Contain the Alliance escort; the opposing carrier is not your primary target.\n\nProtect Goliath. Intercept Antares. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_47_MarakanStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/51-DantariStory.json",
+      "missionId": 51,
+      "title": "Solus: Hold the Blockade",
+      "source": "authored",
+      "narration": "Alliance forces have answered the Directorate appeal and Archon is entering the courier corridor. To the Separatist fleet this is foreign intervention. Support our blockade patrol and intercept the carrier's advancing fighter screen.\n\nProtect Blockade Patrol. Intercept Avengers. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_51_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/52-DantariStory.json",
+      "missionId": 52,
+      "title": "Solus: The Undelivered Order",
+      "source": "authored",
+      "narration": "A Directorate courier carries orders intended to consolidate the failed coup's aftermath. Stop the military dispatch before it reaches the Alliance liaison. Expect Vanguard to protect the courier.\n\nProtect Separatist Pursuit. Intercept Directorate Courier. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_52_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/53-DantariStory.json",
+      "missionId": 53,
+      "title": "Kalon: Challenge at Harmony",
+      "source": "authored",
+      "narration": "The Directorate is using Harmony Station to stage Alliance support. Escort Kalon Strike into the approach corridor and break the Avengers screen. Civilian berths are outside your engagement orders.\n\nProtect Kalon Strike. Intercept Avengers. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_53_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/54-DantariStory.json",
+      "missionId": 54,
+      "title": "Trellis: Close the Corridor",
+      "source": "authored",
+      "narration": "Alliance fighters have opened a relief corridor at Trellis. Our command claims the same route is moving Directorate war supplies. Interdict the armed escort while our strike group inspects the shipping lane.\n\nProtect Trellis Raiders. Intercept Avengers. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_54_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/55-DantariStory.json",
+      "missionId": 55,
+      "title": "Renser: Eyes Beyond the Border",
+      "source": "authored",
+      "narration": "Our Hegemony liaison reports an Alliance picket watching the Renser buildup. Cover the scouts as they recover their sensor records and disengage. This patrol is intelligence work, not an invasion of the picket line.\n\nProtect Hegemony Scouts. Intercept Vanguard. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_55_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/56-DantariStory.json",
+      "missionId": 56,
+      "title": "Meridian: The Observatory Screen",
+      "source": "authored",
+      "narration": "The Directorate observatory at Tal Vesta is feeding tracking data to Alliance ships. Kendra and Pelorat are exposed to an approaching relief flight. Break its fighter screen and protect the Separatist ships; avoid the civilian research structures.\n\nProtect Kendra. Intercept Vanguard. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_56_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/57-DantariStory.json",
+      "missionId": 57,
+      "title": "Solus: Words and Weapons",
+      "source": "authored",
+      "narration": "Accusations over Renser have hardened both fleets. Hold a defensive cordon around the liaison interceptors while the Alliance moves Stalwart into the area. Defeat the advance fighters and preserve our evidence relay.\n\nProtect Hegemony Interceptors. Intercept Vanguard. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_57_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/58-DantariStory.json",
+      "missionId": 58,
+      "title": "Trellis: A Dangerous Mandate",
+      "source": "authored",
+      "narration": "The Senate resolution gives the Alliance a mandate we do not recognize. Escort our inspection group through the Trellis approach and challenge the armed escort. The relief transport itself is not a combat objective.\n\nProtect Separatist Raiders. Intercept Vanguard. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_58_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/59-DantariStory.json",
+      "missionId": 59,
+      "title": "Jalah: Bring Them Home",
+      "source": "authored",
+      "narration": "The fleet is falling back to Jalah. Rear Guard must hold long enough for the scattered crews to return. Protect it from the Alliance fighter screen and keep the withdrawal route open.\n\nProtect Separatist Rear Guard. Intercept Vanguard. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_59_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    },
+    {
+      "missionFile": "Content/GameData/Missions/60-DantariStory.json",
+      "missionId": 60,
+      "title": "Khaital: The Price of Intervention",
+      "source": "authored",
+      "narration": "Archon and Stalwart are pressing into Khaital. The Dantari liaison flight must protect Ironhelm and Mattock while the defensive force reforms. Defeat the carrier's fighter screen without abandoning the withdrawal line.\n\nProtect Ironhelm. Intercept Vanguard. Return safely.",
+      "reviewStatus": "queued",
+      "fileName": "VO_Mission_60_DantariStory.wav",
+      "approvedAssetPaths": {},
+      "batch": "Later"
+    }
+  ],
+  "assetPathPattern": "/Game/Audio/Mission/{MetaHuman}/{AssetName}.{AssetName}"
+}

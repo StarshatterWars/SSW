@@ -10,7 +10,7 @@
 	"DocsURL": "https://qanga.gitbook.io/worldscape-plugin/",
 	"MarketplaceURL": "com.epicgames.launcher://ue/marketplace/product/1325c95bf60546738a5bb21e2262914d",
 	"SupportURL": "https://discord.gg/eWuFnPcskQ",
-	"EngineVersion": "5.7.0",
+	"EngineVersion": "5.8.0",
 	"CanContainContent": true,
 	"Installed": true,
 	"Modules": [

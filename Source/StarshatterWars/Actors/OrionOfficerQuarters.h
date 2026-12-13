@@ -6,8 +6,10 @@
 #include "OrionOfficerQuarters.generated.h"
 
 class AOrionReadyRoomTerminal;
-class AOrionSeatActor;
+class AOrionPoseAnchorActor;
 class UStaticMesh;
+class UCanvas;
+class UCanvasRenderTarget2D;
 class UPointLightComponent;
 class UStaticMeshComponent;
 class Ship;
@@ -38,12 +40,66 @@ class STARSHATTERWARS_API AOrionOfficerQuarters : public AActor
 public:
     AOrionOfficerQuarters();
     void RefreshDisplays(Ship* Pilot);
+    void ShowPlayerAwards(uint32 Mask);
+    void HidePlayerAwards();
+    void ShowPlayerSidearmSafe(FName BerthNumber);
+    void HidePlayerSidearmSafe();
+
+    UPROPERTY(EditAnywhere, Category="Orion|Climate")
+    float RoomTemperatureCelsius = 21.f;
+
+    UPROPERTY(EditAnywhere, Category="Orion|Climate")
+    FVector ClimateCenter = FVector::ZeroVector;
+
+    UPROPERTY(EditAnywhere, Category="Orion|Climate")
+    FVector ClimateHalfExtent = FVector::ZeroVector;
+
+    UPROPERTY(EditAnywhere, Category="Orion|Climate")
+    float RoomWetness = 0.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters|Awards")
+    FTransform AwardsCaseMount = FTransform(FRotator(0, 90, 0), FVector(270, 12, 153));
+
+private:
+    UFUNCTION()
+    void DrawAwardsCase(UCanvas* Canvas, int32 Width, int32 Height);
+
+    UFUNCTION()
+    void DrawGrandOrder(UCanvas* Canvas, int32 Width, int32 Height);
+
+    UPROPERTY(Transient)
+    TObjectPtr<UCanvasRenderTarget2D> AwardsDisplay;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UCanvasRenderTarget2D> GrandOrderDisplay;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> AwardsFixtures;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> PlayerSidearmSafe;
+
+    UPROPERTY(Transient)
+    TObjectPtr<class AOrionDoorIdentificationPanel> SidearmSafeKeypad;
+
+    uint32 DisplayedAwards = 0;
+
+public:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UPointLightComponent>> CabinPointLights;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     TArray<FOrionQuarterProp> Furnishings;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters|Bedding")
+    TObjectPtr<UMaterialInterface> MattressMaterial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters|Bedding")
+    TObjectPtr<UMaterialInterface> PillowMaterial;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Quarters|Bedding")
+    TObjectPtr<UStaticMesh> QuartersBedFrame;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     bool bJunior = false;
@@ -79,8 +135,10 @@ private:
     TArray<TObjectPtr<AOrionCabinetDoorActor>> Doors;
 
     UPROPERTY(Transient)
-    TArray<TObjectPtr<AOrionSeatActor>> Seats;
+    TArray<TObjectPtr<AOrionPoseAnchorActor>> PoseAnchors;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<class AOrionCabinControl>> HeadFixtures;
+
+    TArray<TWeakObjectPtr<UPointLightComponent>> SuppressedCabinLights;
 };

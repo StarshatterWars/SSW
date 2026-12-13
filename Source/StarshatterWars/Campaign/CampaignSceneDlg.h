@@ -56,6 +56,9 @@ public:
     virtual void NativeConstruct() override;
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+    virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
+        const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
+        int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 
     virtual FReply NativeOnKeyDown(
         const FGeometry& InGeometry,
@@ -156,6 +159,15 @@ protected:
 protected:
     UPROPERTY()
     UImage* ScenePanelImage = nullptr;
+    UPROPERTY(Transient)
+    FSlateBrush CinematicILSBrush;
+    UPROPERTY()
+    UImage* NewsIntroImage = nullptr;
+    UPROPERTY()
+    UTextBlock* NewsChannelId = nullptr;
+    float NewsIntroStart = 0.f;
+    float NewsIntroEnd = 0.f;
+    bool bPlayedNewsIntro = false;
 
     float PanelStartTime = 0.0f;
     float PanelFadeInTime = 0.0f;

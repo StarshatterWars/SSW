@@ -497,6 +497,14 @@ void ASystemSceneBuilder::BuildRuntimeStar(
         true);
 
     OutStarActor = StarActor;
+    if (StarActor)
+    {
+        // The star's render-only meshes use stellar scale and offset flare pivots.
+        // The system light is separate, so these meshes do not need distance fields.
+        TInlineComponentArray<UStaticMeshComponent*> StarMeshes(StarActor);
+        for (UStaticMeshComponent* Mesh : StarMeshes)
+            Mesh->SetAffectDistanceFieldLighting(false);
+    }
 
     RegisterSpawnedBody(
         StarName,
@@ -1170,7 +1178,7 @@ void UpdateJanekOrbitRendering(AWorldScapeRoot& Globe, bool bOrbit)
     }
 }
 
-void SetJanekPresentationRadius(AActor& Planet, double Radius)
+void SetJanekPresentationRadius(AActor& Planet, double Radius, bool bMissionSpace)
 {
     // WorldScape authors dimensions in centimetres. SSW mission space uses
     // one Unreal unit per metre and the system view uses a compressed scale.
@@ -1200,18 +1208,29 @@ void SetJanekPresentationRadius(AActor& Planet, double Radius)
         ScaleJanekOceanWaves(*Globe);
     }
 
-    // The renderer uses kilometres (100000 Unreal units), even in mission space.
-    const float RenderRadiusKm = static_cast<float>(Radius / 100000.0);
+    // Convert scene distances to the renderer units at the component boundary.
+    constexpr double WorldUnitsPerRenderKm = 100000.0;
+    constexpr double MissionUnitsPerMetre = 1.0;
+    const auto ToRenderKm = [](double WorldUnits)
+    {
+        return static_cast<float>(WorldUnits / WorldUnitsPerRenderKm);
+    };
+    const float RenderRadiusKm = ToRenderKm(Radius);
+    const double ProfileScale = bMissionSpace ? Radius / (5400000.0 * MissionUnitsPerMetre) : 0.0;
+    const auto MissionAltitudeToRenderKm = [&](double Metres)
+    {
+        return ToRenderKm(Metres * ProfileScale * MissionUnitsPerMetre);
+    };
     if (auto* Atmosphere = Planet.FindComponentByClass<USkyAtmosphereComponent>())
     {
         Atmosphere->SetBottomRadius(RenderRadiusKm);
-        Atmosphere->SetAtmosphereHeight(RenderRadiusKm * 0.025f);
+        Atmosphere->SetAtmosphereHeight(bMissionSpace ? MissionAltitudeToRenderKm(20000.0) : RenderRadiusKm * 0.025f);
     }
     if (auto* Clouds = Planet.FindComponentByClass<UVolumetricCloudComponent>())
     {
         Clouds->SetPlanetRadius(RenderRadiusKm);
-        Clouds->SetLayerBottomAltitude(RenderRadiusKm * (4.0f / 5400.0f));
-        Clouds->SetLayerHeight(RenderRadiusKm * (10.0f / 5400.0f));
+        Clouds->SetLayerBottomAltitude(bMissionSpace ? MissionAltitudeToRenderKm(4000.0) : RenderRadiusKm * (4.0f / 5400.0f));
+        Clouds->SetLayerHeight(bMissionSpace ? MissionAltitudeToRenderKm(10000.0) : RenderRadiusKm * (10.0f / 5400.0f));
         // Mission distances use one Unreal unit per metre. Include the globe's
         // orbital presentation range when setting the renderer's cloud cutoff.
         Clouds->SetTracingStartMaxDistance(1000.0f);
@@ -1290,7 +1309,7 @@ AActor* ASystemSceneBuilder::SpawnBodyActor(
     if (bJanekWorldScape)
     {
         Spawned->Tags.AddUnique(JanekWorldScapeTag);
-        SetJanekPresentationRadius(*Spawned, SafeRadius);
+        SetJanekPresentationRadius(*Spawned, SafeRadius, bMissionSpace);
         Spawned->FinishSpawning(FTransform(FRotator::ZeroRotator, WorldLocation));
         if (ParentActor) Spawned->AttachToActor(ParentActor, FAttachmentTransformRules::KeepWorldTransform);
         if (auto* Material = LoadObject<UMaterialInterface>(nullptr, JanekCloudMaterial);
@@ -1313,7 +1332,7 @@ AActor* ASystemSceneBuilder::SpawnBodyActor(
         {
             UE_LOG(LogTemp, Error, TEXT("WorldScape Janek cloud material unavailable. Enable the Volumetrics plugin."));
         }
-        SetJanekPresentationRadius(*Spawned, SafeRadius);
+        SetJanekPresentationRadius(*Spawned, SafeRadius, bMissionSpace);
     }
     else if (AGasGiantActor* GasGiant = Cast<AGasGiantActor>(Spawned))
     {
@@ -3041,7 +3060,7 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
         Grade->MinOceanHeight = FMath::Min(Globe->OceanHeight, Grade->Altitude - 20.0f);
         Grade->MaxOceanHeight = Grade->MinOceanHeight;
         Grade->UseBlending = false;
-        Grade->EdgeFalloff = JanekSurfaceGrade::EdgeFraction;
+        Grade->EdgeFalloff = static_cast<float>(JanekSurfaceGrade::EdgeFraction);
         // WorldScape evaluates descending priority, with the last override winning.
         // The runway must therefore follow the lake and the demo's terrain masks.
         Grade->Priority = JanekSurfaceGrade::RunwayPriority;
@@ -3128,7 +3147,7 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     return Globe;
 }
 
-void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const FVector& Observer, const Orbital* FocusBody, const FVector& CameraForwardUE, bool bSurfaceView)
+void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const FVector& Observer, const Orbital* FocusBody, const FVector& CameraForwardUE, bool bSurfaceView, bool bNativeTerrainView)
 {
     // Streaming teardown can detach this actor before the next presentation update.
     if (!IsValid(GetWorld()) || IsActorBeingDestroyed()) return;
@@ -3149,7 +3168,7 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
             BodyActor->Tags.AddUnique(TEXT("MissionNavigationTarget"));
             MissionBodyTransforms.Add(BodyActor, BodyActor->GetActorTransform());
             if (BodyActor->ActorHasTag(JanekWorldScapeTag))
-                SetJanekPresentationRadius(*BodyActor, 5400000.0);
+                SetJanekPresentationRadius(*BodyActor, 5400000.0, true);
             MissionBodyParents.Add(BodyActor, BodyActor->GetAttachParentActor());
             // Detach before changing any body scales: planets/moons must not
             // inherit their parent's new astronomical scale.
@@ -3181,10 +3200,11 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
                 RegionActor->SetActorHiddenInGame(true);
             }
     }
-    if (bSurfaceView)
+    if (bSurfaceView || bNativeTerrainView)
     {
         UpdateFocusedWorldScape(nullptr, FVector::ZeroVector, nullptr);
-        ConfigureJanekSurface(Observer);
+        if (bSurfaceView)
+            ConfigureJanekSurface(Observer);
         if (SurfaceHiddenActors.IsEmpty())
         {
             auto Hide = [this](AActor* Actor)
@@ -3438,7 +3458,7 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
         const FTransform Pose(Proxy->GetActorQuat(), Center);
         auto* Globe = GetWorld()->SpawnActorDeferred<AWorldScapeRoot>(Template, Pose, this);
         if (!Globe) return;
-        SetJanekPresentationRadius(*Globe, Radius);
+        SetJanekPresentationRadius(*Globe, Radius, true);
         Globe->WorldScapeNoise = Noise;
         Globe->Seed = static_cast<int32>(FCrc::StrCrc32(*Name) & MAX_int32);
         Globe->bOcean = bBorovaOrbit || Profile == TEXT("Temperate");
@@ -3571,7 +3591,7 @@ void ASystemSceneBuilder::EndMissionSpace()
         {
             if (auto* Globe = Cast<AWorldScapeRoot>(BodyActor))
                 UpdateJanekOrbitRendering(*Globe, false);
-            SetJanekPresentationRadius(*BodyActor, Entry.VisualRadiusUnits);
+            SetJanekPresentationRadius(*BodyActor, Entry.VisualRadiusUnits, false);
         }
     MissionBodyRadii.Empty(); MissionHiddenActors.Empty();
 }

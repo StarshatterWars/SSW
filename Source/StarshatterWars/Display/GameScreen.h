@@ -57,7 +57,6 @@ class RadioView;
 class TacticalView;
 class CameraView;
 class Bitmap;
-class DataLoader;
 class UOptionsScreen;
 
 UCLASS()
@@ -167,7 +166,6 @@ private:
     TacticalView* tac_view = nullptr;
     CameraView* cam_view = nullptr;
 
-    DataLoader* loader = nullptr;
 
     Bitmap* flare1 = nullptr;
     Bitmap* flare2 = nullptr;

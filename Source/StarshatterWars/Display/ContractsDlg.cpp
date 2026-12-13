@@ -174,8 +174,18 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
             FText::FromName(Offer.PickupSystem),FText::FromName(Offer.DeliveryStation),FText::FromName(Offer.DeliverySystem));
     };
     const auto RepairOfferComboPtr=MakeShared<TWeakPtr<SComboBox<TSharedPtr<FRepairHaulOffer>>>>();
+    if (InitialRepairJourney.IsValid())
+        if (auto* Instance = GetGameInstance())
+            if (const auto* Traffic = Instance->GetSubsystem<UGalaxyTrafficSubsystem>())
+                for (const auto& Offer : Traffic->GetRepairHaulOffers())
+                {
+                    auto Row = MakeShared<FRepairHaulOffer>(Offer);
+                    if (Offer.JourneyId == InitialRepairJourney) *RepairOfferSelected = Row;
+                    RepairOfferOptions->Add(MoveTemp(Row));
+                }
     auto RepairOffers=SNew(SComboBox<TSharedPtr<FRepairHaulOffer>>)
         .OptionsSource(&RepairOfferOptions.Get())
+        .InitiallySelectedItem(*RepairOfferSelected)
         .OnComboBoxOpening_Lambda([this,RepairOfferOptions,RepairOfferSelected,RepairOfferComboPtr]()
         {
             RepairOfferOptions->Reset();
@@ -432,6 +442,14 @@ TSharedRef<SWidget> UContractsDlg::RebuildWidget()
                 [SNew(SButton).Text(INVTEXT("Pick up booked repair freight")).OnClicked_Lambda([HandleRepairHaul](){return HandleRepairHaul(false);})]
                 + SHorizontalBox::Slot().AutoWidth()
                 [SNew(SButton).Text(INVTEXT("Deliver repair freight")).OnClicked_Lambda([HandleRepairHaul](){return HandleRepairHaul(true);})]
+                + SHorizontalBox::Slot().AutoWidth().Padding(8,0,0,0)
+                [SNew(SButton).Text(INVTEXT("Divert to alternate berth")).OnClicked_Lambda([this, RepairHaulFeedback]()
+                {
+                    if (auto* Instance = GetGameInstance())
+                        if (auto* Traffic = Instance->GetSubsystem<UGalaxyTrafficSubsystem>())
+                            *RepairHaulFeedback = Traffic->DivertRepairHaul();
+                    return FReply::Handled();
+                })]
                 + SHorizontalBox::Slot().AutoWidth().Padding(8,0,0,0)
                 [SNew(SButton).Text(INVTEXT("Show on Map")).OnClicked_Lambda([ChartRepairHaul](){return ChartRepairHaul(false);})]
                 + SHorizontalBox::Slot().AutoWidth().Padding(8,0,0,0)

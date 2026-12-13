@@ -16,6 +16,8 @@
 */
 
 #include "FlightOpsDlg.h"
+#include "StarshatterAssetRegistrySubsystem.h"
+#include "CarrierRecoveryDlg.h"
 #include "ShipInsuranceSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "FlightOpsPopup.h"
@@ -38,6 +40,8 @@
 #include "ShipDesign.h"
 #include "Hangar.h"
 #include "FlightDeck.h"
+#include "OrionShipActor.h"
+#include "SimRegion.h"
 #include "FlightPlanner.h"
 #include "Mission.h"
 #include "Instruction.h"
@@ -50,6 +54,53 @@
 DEFINE_LOG_CATEGORY_STATIC(LogFlightOpsDlg, Log, All);
 
 // +--------------------------------------------------------------------+
+
+FString DescribeFlightOpsLocation(Ship& Carrier, const Ship& Fighter)
+{
+    const bool bOrion = Cast<AOrionShipActor>(Carrier.GetNativePresentation()) != nullptr;
+    FString Approach;
+    ListIter<FlightDeck> Deck = Carrier.GetFlightDecks();
+    while (++Deck)
+    {
+        FlightDeck& Flight = *Deck.value();
+        const int32 Index = Flight.GetIndex();
+        const FString DeckName = !bOrion ? FString::Printf(TEXT("Flight deck %d"), Index + 1)
+            : Flight.IsRecoveryDeck() ? (Index == 2 ? TEXT("Port recovery bay") : TEXT("Starboard recovery bay"))
+            : (Index == 0 ? TEXT("Starboard") : TEXT("Port"));
+        for (int32 Slot = 0; Slot < Flight.NumSlots(); ++Slot)
+        {
+            const int32 State = Flight.State(Slot);
+            if (Flight.GetShip(Slot) != &Fighter || State == FlightDeck::CLEAR)
+                continue;
+            if (Flight.IsRecoveryDeck())
+                return FString::Printf(TEXT("%s / %s"), *DeckName,
+                    Flight.IsRecoveryTransferring(&Fighter) ? TEXT("taxi to bulkhead") : TEXT("rollout"));
+            const TCHAR* Position = bOrion && Flight.IsBeforeLaunchTaxi(&Fighter) ? TEXT("ready-room lift")
+                : bOrion && Flight.IsLaunchTaxiing(&Fighter) ? TEXT("taxi to launch")
+                : State == FlightDeck::LAUNCH ? TEXT("launching") : TEXT("launch position");
+            return FString::Printf(TEXT("%s / %s %d"), *DeckName, Position, Slot + 1);
+        }
+        if (!Flight.IsRecoveryDeck())
+            continue;
+        ListIter<InboundSlot> Entry = Flight.GetRecoveryQueue();
+        while (++Entry)
+        {
+            if (Entry.value()->GetShip() == &Fighter)
+            {
+                Approach = FString::Printf(TEXT("%s / %s"), *DeckName,
+                    Entry.value()->Final() ? TEXT("final approach") : TEXT("inbound"));
+                break;
+            }
+        }
+    }
+    if (!Approach.IsEmpty())
+        return Approach;
+    if (Fighter.GetFlightPhase() == EOPSMode::DOCKED)
+        return TEXT("Docked / berth unavailable");
+    if (const SimRegion* Region = Fighter.GetRegion())
+        return FString::Printf(TEXT("In flight / %s"), UTF8_TO_TCHAR(Region->GetName()));
+    return TEXT("Location unavailable");
+}
 
 UFlightOpsDlg::UFlightOpsDlg(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer)
@@ -102,6 +153,7 @@ void UFlightOpsDlg::NativeConstruct()
 void UFlightOpsDlg::NativeDestruct()
 {
     RuntimePanel.Reset();
+    RecoveryPanel = nullptr;
     delete FlightPlannerPtr;
     FlightPlannerPtr = nullptr;
 
@@ -331,9 +383,18 @@ TSharedRef<SWidget> UFlightOpsDlg::CreatePanelContent()
     if (auto* GI=GetGameInstance()) if(auto* Sales=GI->GetSubsystem<UShipInsuranceSubsystem>())
     { FText Reason; Sales->PrepareCarrierFighterSales(Reason); }
     if (PanelTitle) PanelTitle->SetVisibility(ESlateVisibility::Collapsed);
+    UClass* RecoveryClass = UCarrierRecoveryDlg::StaticClass();
+    if (UGameInstance* Instance = GetGameInstance())
+        if (auto* Registry = Instance->GetSubsystem<UStarshatterAssetRegistrySubsystem>())
+            if (UClass* Registered = Registry->GetWidgetClass(TEXT("UI.CarrierRecoveryPopupClass")).Get();
+                Registered && Registered->IsChildOf(RecoveryClass) && !Registered->HasAnyClassFlags(CLASS_Abstract))
+                RecoveryClass = Registered;
+    RecoveryPanel = CreateWidget<UCarrierRecoveryDlg>(GetOwningPlayer(), RecoveryClass);
+
     const TWeakObjectPtr<UFlightOpsDlg> Owner(this);
     return SAssignNew(RuntimePanel,SFlightOpsPopup)
         .ResolveCarrier([Owner](){return Owner.IsValid()?Owner->ResolveCarrier():nullptr;})
+        .RecoveryPanel(RecoveryPanel ? RecoveryPanel->TakeWidget() : SNullWidget::NullWidget)
         .CanOperate([Owner](){return Owner.IsValid() && Owner->CanIssueOrders();});
 }
 FText UFlightOpsDlg::GetPanelCaption() const{return FText::FromString(TEXT("FLIGHT OPERATIONS"));}

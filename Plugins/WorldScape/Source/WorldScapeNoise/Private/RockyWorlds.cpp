@@ -107,7 +107,7 @@ FNoiseData URockyWorldsNoise::GetHeight(CustomNoise NoiseClass, DVector position
 
 	}
 	// - Used to get the value of the land height to change the constant within the smoothstep funtion below this varible line.
-	const double landValue = NoiseMathUtils::Lerp(.98, .5 + ((L1 * -1 + 1) / 9), NoiseMathUtils::SmoothStepUE(0, 0.5, pow(Data.HeightNormalize, 0.5)));
+	const double landValue = NoiseMathUtils::Lerp(.98, .5 + ((L1 * -1 + 1) / 9), NoiseMathUtils::SmoothStepUE(0, 0.5, FMath::Sqrt(FMath::Max(0.0, Data.HeightNormalize))));
 	
 	// - applies the river onto the terrian along with making increased erosion or softening to terrian at higher elevation
 	double river = NoiseMathUtils::Lerp(NoiseMathUtils::SmoothStepUE(landValue, 1, RiverNoise), 0 , NoiseMathUtils::SmoothStepUE(.6,.73,ContentialNoise));

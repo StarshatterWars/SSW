@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R31_AgentSortie.VO_R31_AgentSortie"},
+	"briefingVoiceOver": "Envoy Oren Sal assigns this sortie from Haiche Transfer Station. Intercept a pirate strike flight assembling near Haiche. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
 	"missionName": "Haiche: Broken Spear",
 	"maxPlayers": 0,
 	"missionRegion": "Haiche",
@@ -29,8 +31,10 @@
 	"degrees": true,
 	"once": false,
 	"element": [
+		{"name": "Courageous", "commander": "Orion", "design": "Courageous", "roleName": "ESCORT", "regionName": "Haiche", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Asher", "commander": "Orion", "design": "Asher", "roleName": "ESCORT", "regionName": "Haiche", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
-			"name": "Home",
+			"name": "Orion",
 			"carrier": "",
 			"commander": "",
 			"squadron": "",
@@ -71,7 +75,7 @@
 		},
 		{
 			"name": "Squadron",
-			"carrier": "Home",
+			"carrier": "Orion",
 			"commander": "",
 			"squadron": "",
 			"text": "",
@@ -353,7 +357,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "Home",
+			"eventShip": "Orion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
@@ -428,7 +432,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_DESTROYED",
-			"eventShip": "Home",
+			"eventShip": "Orion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",

@@ -7,6 +7,8 @@
 	"storyPoints": 250,
 	"rowName": "None",
 	"id": 2261,
+	"briefingVoiceOver": "Protect Alliance Screen. Intercept Separatist Rear Guard.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback", "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback", "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback", "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback", "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_11_Dantari_Pullback.VO_C02_Story_11_Dantari_Pullback"},
 	"missionName": "Jalah: Withdrawal Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Jalah",

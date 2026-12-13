@@ -8,6 +8,7 @@
 */
 
 #include "PlayerCharacter.h"
+#include "TrainingCompletion.h"
 #include <map>
 #include <string>
 
@@ -111,7 +112,7 @@ FString FS_PlayerGameInfo::GetRankedDisplayName() const
     const bool bEnsignFloor = bStartedAsEnsign || bTrainingGraduate || HasCompletedMission(1, 103);
     const int32 DisplayRank = bEnsignFloor
         ? FMath::Max(Rank, UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : Rank;
-    return FString::Printf(TEXT("%s %s"), UAwardInfoRegistry::RankName(DisplayRank, static_cast<EEMPIRE_NAME>(Empire)), *Name);
+    return FString::Printf(TEXT("%s %s"), UAwardInfoRegistry::RankName(DisplayRank, static_cast<EEMPIRE_NAME>(Empire)), *(PilotLastName.IsEmpty() ? Name : PilotLastName));
 }
 
 int32 PlayerCharacter::GetRank() const
@@ -309,6 +310,33 @@ void PlayerCharacter::SetPoints(int32 InPoints)
     bDirty = true;
 }
 
+bool PlayerCharacter::GrantBasicFlightTrainingRibbon(FS_PlayerGameInfo& State)
+{
+    if (!TrainingCompletion::Record(State))
+        return false;
+    SetCampaigns(State.CampaignCompleteMask);
+    constexpr int32 Flag = TrainingCompletion::RibbonFlag;
+    if ((GetMedals() & Flag) || (State.MedalsMask & Flag))
+    {
+        State.MedalsMask |= Flag;
+        if (!(GetMedals() & Flag))
+            SetMedals(GetMedals() | Flag);
+        return false;
+    }
+    const FMedalInfo* Medal = UAwardInfoRegistry::FindMedal(Flag);
+    if (!Medal)
+        return false;
+
+    AddMedal(Flag);
+    State.MedalsMask |= Flag;
+    if (Medal->bCeremony && PendingAwardId == 0)
+    {
+        PendingAwardId = Flag;
+        bPendingAwardIsRank = false;
+    }
+    return true;
+}
+
 void PlayerCharacter::SetMedals(int32 InMask)
 {
     MedalsMask = InMask;
@@ -463,6 +491,8 @@ void PlayerCharacter::SetCampaignComplete(int32 CampaignId)
         return;
 
     CampaignCompleteMask |= (int64(1) << CampaignId);
+    if (CampaignId == 2 && GetEmpire() == EEMPIRE_NAME::Dantari)
+        SetEmpire(EEMPIRE_NAME::Terellian);
     bDirty = true;
 
     Save(); // legacy behavior

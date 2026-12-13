@@ -7,6 +7,8 @@
 	"storyPoints": 175,
 	"rowName": "None",
 	"id": 2204,
+	"briefingVoiceOver": "Protect Trellis Docks. Intercept Trellis Raiders.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor", "Aera": "/Game/Audio/Mission/Aera/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor", "Omari": "/Game/Audio/Mission/Omari/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor", "Lani": "/Game/Audio/Mission/Lani/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor", "Asha": "/Game/Audio/Mission/Asha/VO_C02_TrellisCorridor.VO_C02_TrellisCorridor"},
 	"missionName": "Trellis: Relief Corridor",
 	"maxPlayers": 0,
 	"missionRegion": "Trellis",

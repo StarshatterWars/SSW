@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T1.VO_Marakan_T1"
-  },
-  "briefingVoiceOver": "Flight Aspirant, report to Manticore. Take your Raptor through the Isham patrol pattern. Hold formation and recover when directed.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
   "rowName": "Marakan_Training_101",
   "id": 101,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T1.VO_Marakan_T1"
+  },
+  "briefingVoiceOver": "Flight Aspirant, report to Manticore. Take your Raptor through the Isham patrol pattern. Hold formation and recover when directed.",
   "missionName": "Carrier Qualifications",
   "maxPlayers": 0,
   "missionRegion": "Garden",
@@ -30,6 +30,8 @@
   "degrees": false,
   "once": false,
   "element": [
+    {"name": "Rapier", "commander": "Manticore", "design": "Broadsword", "roleName": "ESCORT", "regionName": "Garden", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+    {"name": "Silas Cave", "commander": "Manticore", "design": "Tiger", "roleName": "ESCORT", "regionName": "Garden", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
     {
       "name": "Manticore",
       "carrier": "",

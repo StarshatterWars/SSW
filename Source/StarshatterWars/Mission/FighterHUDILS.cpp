@@ -1,4 +1,5 @@
 #include "FighterHUDDetails.h"
+#include "ILSOverlay.h"
 #include "Ship.h"
 #include "ShipActor.h"
 #include "ExternalBerthGuidance.h"
@@ -110,9 +111,9 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
             const FVector Position=RecoveryGuidance::Marker(Deck->StartPoint(),Deck->EndPoint(),Marker);
             if(Project(Carrier,Position,Point))
             {
-                const TArray<FVector2D> Diamond={Point+FVector2D(0,-6),Point+FVector2D(6,0),Point+FVector2D(0,6),Point+FVector2D(-6,0),Point+FVector2D(0,-6)};
-                FSlateDrawElement::MakeLines(Elements,Layer+2,Geometry.ToPaintGeometry(),Diamond,ESlateDrawEffect::None,ILSColor,true,1.5f);
-                Label(Point,FString::Printf(TEXT("%s  %.1f km"),RecoveryGuidance::Name(Marker),FVector::Distance(Player->GetLocation(),Position)/1000.0));
+                ILSOverlay::PaintMarker(Elements,Layer+2,Geometry,Point,
+                    FString::Printf(TEXT("%s  %.1f km"),RecoveryGuidance::Name(Marker),FVector::Distance(Player->GetLocation(),Position)/1000.0),
+                    ILSColor);
             }
         }
         InboundSlot* Assigned=Player->GetInbound();
@@ -136,22 +137,8 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
             for (int32 Corner = 0; Corner < 4; ++Corner)
                 if (!Project(Carrier, Corners[Corner], Points[Corner])) { InFront = false; break; }
             if (!InFront) continue;
-            if (ILSTexture.IsValid())
-            {
-                const FVector2f UVs[4] = {FVector2f(0,1), FVector2f(1,1), FVector2f(1,0), FVector2f(0,0)};
-                TArray<FSlateVertex> Vertices;
-                for (int32 Corner = 0; Corner < 4; ++Corner)
-                    Vertices.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(
-                        Geometry.GetAccumulatedRenderTransform(), FVector2f(Points[Corner]), UVs[Corner], ILSColor.ToFColor(true)));
-                const TArray<SlateIndex> Indices = {0,1,2,0,2,3};
-                FSlateDrawElement::MakeCustomVerts(Elements, Layer+1,
-                    FSlateApplication::Get().GetRenderer()->GetResourceHandle(ILSBrush), Vertices, Indices, nullptr, 0, 0);
-            }
-            {
-                TArray<FVector2D> Outline = {Points[0],Points[1],Points[2],Points[3],Points[0]};
-                FSlateDrawElement::MakeLines(Elements, Layer+1, Geometry.ToPaintGeometry(), Outline,
-                    ESlateDrawEffect::None, ILSColor, true, 1.5f);
-            }
+            ILSOverlay::PaintHoop(Elements, Layer+1, Geometry, Points, ILSColor,
+                ILSTexture.IsValid() ? &ILSBrush : nullptr);
         }
         return HasHoops;
     };

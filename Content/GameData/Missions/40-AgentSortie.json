@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R40_AgentSortie.VO_R40_AgentSortie"},
+	"briefingVoiceOver": "Lieutenant Rekan Thol assigns this sortie from Kolchev Transfer Station. Intercept a pirate strike flight assembling near Kolchev. Destroy the flight before it can attack the local traffic corridor. Return safely to base.",
 	"missionName": "Kolchev: Broken Spear",
 	"maxPlayers": 0,
 	"missionRegion": "Kolchev",
@@ -29,8 +31,10 @@
 	"degrees": true,
 	"once": false,
 	"element": [
+		{"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Kolchev", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Kolchev", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
-			"name": "Home",
+			"name": "Iron Bastion",
 			"carrier": "",
 			"commander": "",
 			"squadron": "",
@@ -71,7 +75,7 @@
 		},
 		{
 			"name": "Squadron",
-			"carrier": "Home",
+			"carrier": "Iron Bastion",
 			"commander": "",
 			"squadron": "",
 			"text": "",
@@ -353,7 +357,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "Home",
+			"eventShip": "Iron Bastion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
@@ -428,7 +432,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_DESTROYED",
-			"eventShip": "Home",
+			"eventShip": "Iron Bastion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",

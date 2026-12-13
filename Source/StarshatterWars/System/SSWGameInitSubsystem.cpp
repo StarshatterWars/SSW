@@ -29,7 +29,6 @@
 #include "SSWGameInstance.h"
 #include "SSWRuntimeSubsystem.h"
 #include "StarshatterGameDataSubsystem.h"
-#include "DataLoader.h"
 #include "FontManager.h"
 #include "MusicController.h"
 #include "TimerSubsystem.h"
@@ -190,11 +189,8 @@ void USSWGameInitSubsystem::InitLegacyLoaderState()
         return;
 
     GI->CampaignData.SetNum(5);
-    GI->loader = DataLoader::GetLoader();
 
-    UE_LOG(LogSSWGameInit, Log,
-        TEXT("[GAMEINIT] Legacy loader state initialized. Loader=%p"),
-        GI->loader);
+
 }
 
 void USSWGameInitSubsystem::InitUniverseSave()

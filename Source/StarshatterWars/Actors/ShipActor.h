@@ -128,6 +128,8 @@ private:
     TSharedPtr<FNativeShipGeometry> NativeGeometry;
 public:
     void UpdateFromRuntimeShip(float DeltaTime);
+    void FitFleetShuttleBayDoor(UStaticMeshComponent& Facilities, UStaticMeshComponent& Panel, double OpeningHeight);
+    void UpdateFleetShuttleBayDoor(float DeltaTime);
     void HoldRecoveryPresentation();
     void ReleaseRecoveryPresentation() { bRecoveryPresentationHeld = false; }
     bool bRecoveryPresentationHeld = false;
@@ -846,6 +848,12 @@ private:
     void RefreshFuelPort();
     TMap<EShipFuelService, TWeakObjectPtr<class UProceduralMeshComponent>> FuelPortMeshes;
     TMap<EShipFuelService, FTransform> FuelPortPoses;
+    TWeakObjectPtr<UStaticMeshComponent> ShuttleBayDoor;
+    FVector ShuttleDoorCenter = FVector::ZeroVector;
+    FVector ShuttleDoorScale = FVector::OneVector;
+    FQuat ShuttleDoorRotation = FQuat::Identity;
+    float ShuttleDoorOpen = 0.f;
+    float ShuttleDoorHold = 0.f;
     TMap<USceneComponent*,FQuat> RuntimeTurretBaseRestRotations;
     Ship* RuntimeShip = nullptr;
 

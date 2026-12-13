@@ -6,21 +6,21 @@
   "FixedFrames": true,
   "CaptureCues": {
     "News_01_Campaign_Start": 0.30000001564621925,
-    "Quantum/Blockade Runner": 19.30000100657344,
+    "Quantum/Blockade Runner": 19.33333434164524,
     "Quantum/Edmonton": 22.033334482461214,
     "Quantum/Borealis": 25.23333464935422
   },
   "cinematic_finish": "contrast, subtle vignette and fades",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "8030cc53bdcee15dd7565a71e10eec0231e2e5003b81bd20d12b2fa8f4e43be3",
+  "render_inputs_sha256": "2dbf206c76ff391f17f7478d730dbf4171db68b1ff9b06e945520458b21340d2",
   "campaign": 2,
   "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.json",
   "source_sha256": "3a05f954a1b05860a51a06d10a969f70f306c9357f62f5345e4d71de718c869a",
-  "mp4_sha256": "24e88b9cfb771eb9346bfca83921897a66426ba90009b5f2d41c49d4332d8e4e",
+  "mp4_sha256": "00ab025dceab8e0698f42c25f1ca0b87a00d933cf7f764c18348c5d74c3af879",
   "captured_frames": 2685,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261213_094427",
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261213_113134",
   "evacuation_quantum_cues": {
-    "Blockade Runner": 19.30000100657344,
+    "Blockade Runner": 19.33333434164524,
     "Edmonton": 22.033334482461214,
     "Borealis": 25.23333464935422
   },

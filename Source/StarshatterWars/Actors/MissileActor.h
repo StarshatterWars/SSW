@@ -53,6 +53,10 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> ThrusterDetail;
+
     void AlignImportedMeshes();
+    void UpdateThrusterDetail();
     void PositionTrail();
 };

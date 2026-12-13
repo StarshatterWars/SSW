@@ -4,6 +4,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "FreeFlightHullRules.h"
+#include "StarshatterGameDataSubsystem.h"
+#include "Engine/GameInstance.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFreeFlightOwnedHullTest,"Starshatter.Player.OwnedFreeFlightHullSelection",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
@@ -23,9 +25,12 @@ bool FFreeFlightOwnedHullTest::RunTest(const FString&)
             FShipDesign Support; Support.ShipName=Name;
             ShipDesignRegistry::RegisterDesign(FName(Name),Support);
         }
-    FString Definition;
-    if(!TestTrue(TEXT("Career entry definition readable"),FFileHelper::LoadFileToString(Definition,*(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/FreeFlight.def")))))return false;
-    Mission Free(Mission::FreeFlightId);if(!TestTrue(TEXT("Career entry parses"),Free.ParseMission(TCHAR_TO_UTF8(*Definition))))return false;
+    auto* Data = NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
+    FS_CampaignMission Definition;
+    if (!TestTrue(TEXT("Career entry JSON loads"), Data->ReadLooseMission(
+        FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/01/Scenes/FreeFlight.json"), Definition))) return false;
+    Mission Free(Mission::FreeFlightId);
+    if (!TestTrue(TEXT("Career entry builds the runtime mission"), Free.LoadFromCampaignMissionData(Definition))) return false;
     FS_PlayerGameInfo Pilot;Pilot.Rank=PlayerCharacter::HullRankRequired(Miner.ShipType,Miner.ShipName);auto& Hull=Pilot.HangarShips.AddDefaulted_GetRef();Hull.HullId=FGuid::NewGuid();Hull.Design=TEXT("Prospector");Hull.Location=TEXT("Carrier / Archon");Pilot.SelectedHangarHull=Hull.HullId;
     TestTrue(TEXT("Owned starter selection applies"),FreeFlightHullRules::Apply(Free,Pilot));
     TestTrue(TEXT("Career entry uses selected mining shuttle"),Free.GetPlayer()->GetShipDesign()==ShipDesignRegistry::Find(FName(TEXT("Prospector"))));

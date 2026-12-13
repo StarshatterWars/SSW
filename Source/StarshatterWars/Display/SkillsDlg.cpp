@@ -12,6 +12,10 @@
 #include "MissionUIStyle.h"
 #include "ShipSystemIcon.h"
 #include "Engine/GameInstance.h"
+#include "Engine/Texture2D.h"
+#include "UObject/StrongObjectPtr.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/SCompoundWidget.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SSearchBox.h"
 #include "Widgets/Layout/SBox.h"
@@ -95,6 +99,54 @@ EShipSystemIcon CategoryIcon(FName Group)
     if (Group==TEXT("Spacecraft Command")) return EShipSystemIcon::Ship;
     return EShipSystemIcon::Agent;
 }
+class SSkillCategoryIcon : public SCompoundWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SSkillCategoryIcon) {}
+        SLATE_ARGUMENT(FName, Group)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& Args)
+    {
+        const FName Group = Args._Group;
+        static const TMap<FName, FString> IconNames = {
+            {NAME_None, TEXT("All")},
+            {TEXT("Command"), TEXT("Command")},
+            {TEXT("Engineering"), TEXT("Engineering")},
+            {TEXT("Gunnery"), TEXT("Gunnery")},
+            {TEXT("Industry"), TEXT("Industry")},
+            {TEXT("Logistics"), TEXT("Logistics")},
+            {TEXT("Medical"), TEXT("Medical")},
+            {TEXT("Mining"), TEXT("Mining")},
+            {TEXT("Missile Systems"), TEXT("MissileSystems")},
+            {TEXT("Navigation"), TEXT("Navigation")},
+            {TEXT("Security"), TEXT("Security")},
+            {TEXT("Sensors"), TEXT("Sensors")},
+            {TEXT("Spacecraft Command"), TEXT("SpacecraftCommand")},
+            {TEXT("Trade"), TEXT("Trade")},
+        };
+        if (const FString* Name = IconNames.Find(Group))
+        {
+            const FString Path = FString::Printf(TEXT("/Game/Game/Skills/Icons/T_Skill_%s.T_Skill_%s"), **Name, **Name);
+            Texture.Reset(LoadObject<UTexture2D>(nullptr, *Path, nullptr, LOAD_NoWarn));
+        }
+        if (!Texture.IsValid())
+        {
+            ChildSlot[SNew(SShipSystemIcon).Icon(Group.IsNone() ? EShipSystemIcon::Skills : CategoryIcon(Group))];
+            return;
+        }
+
+        Brush.DrawAs = ESlateBrushDrawType::Image;
+        Brush.SetImageSize(FVector2D(22.0, 22.0));
+        Brush.SetResourceObject(Texture.Get());
+        ChildSlot[SNew(SImage).Image(&Brush)];
+    }
+
+private:
+    TStrongObjectPtr<UTexture2D> Texture;
+    FSlateBrush Brush;
+};
+
 DECLARE_DELEGATE_TwoParams(FRequestSkillTraining,FName,int32);
 using FSkillItem = TSharedPtr<FSkillDefinition>;
 class SSkillRow : public SMultiColumnTableRow<FSkillItem>
@@ -105,7 +157,7 @@ public:
     { Item = Args._Item; Service = Args._Service;RequestTraining=Args._OnRequestTraining; SMultiColumnTableRow<FSkillItem>::Construct(FSuperRowType::FArguments().Style(&MissionUIStyle::FlightTableRowStyle()), Owner); }
     TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
     {
-        if (Column==TEXT("Group")) return SNew(SBox).Padding(6).ToolTip(MissionUIStyle::MakeToolTip(FText::FromName(Item->Group)))[SNew(SShipSystemIcon).Icon(CategoryIcon(Item->Group))];
+        if (Column==TEXT("Group")) return SNew(SBox).Padding(6).ToolTip(MissionUIStyle::MakeToolTip(FText::FromName(Item->Group)))[SNew(SSkillCategoryIcon).Group(Item->Group)];
         if(Column==TEXT("Levels"))
         {
             auto Marks=SNew(SHorizontalBox);
@@ -197,7 +249,7 @@ TSharedRef<SWidget> USkillsDlg::RebuildWidget()
             .ButtonColorAndOpacity_Lambda([Table,Group](){return Table->SelectedGroup==Group?MissionUIStyle::RowSelectedBG:MissionUIStyle::RowBG;})
             .OnClicked_Lambda([Table,Group](){Table->SelectedGroup=Group;Table->Selected.Reset();Table->PendingLevel=0;Table->Feedback=FText::GetEmpty();Table->Refresh();return FReply::Handled();})
             [SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-                [SNew(SShipSystemIcon).Icon(Group.IsNone()?EShipSystemIcon::Skills:CategoryIcon(Group))]
+                [SNew(SSkillCategoryIcon).Group(Group)]
                 +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(6,0)
                 [SNew(STextBlock).Text(Caption).Font(MissionUIStyle::GetRowFont(11)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)]]]];
     }
@@ -254,7 +306,7 @@ TSharedRef<SWidget> USkillsDlg::RebuildWidget()
             [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Purchase the standard skill book to unlock training for Levels I-V")))
                 .IsEnabled_Lambda([Table,Weak]() { FText Reason; return Table->Selected && Weak.IsValid() && Weak->CanPurchaseBook(Table->Selected->Name,Reason); })
                 .OnClicked_Lambda([Table,Weak]() { if (Table->Selected && Weak.IsValid()) Weak->PurchaseBook(Table->Selected->Name,Table->Feedback,[Table](bool,const FText& Why){Table->Feedback=Why;Table->Refresh();}); Table->Refresh(); return FReply::Handled(); })
-                [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Skills)]]
+                [SNew(SSkillCategoryIcon).Group(NAME_None)]]
             +SHorizontalBox::Slot().AutoWidth().Padding(8,0)
             [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([Table,Weak](){FText R;if(Table->Selected && Weak.IsValid())Weak->CanPurchaseAdvancedBook(Table->Selected->Name,R);return R;})))
                 .IsEnabled_Lambda([Table,Weak](){FText R;return Table->Selected && Weak.IsValid() && Weak->CanPurchaseAdvancedBook(Table->Selected->Name,R);})

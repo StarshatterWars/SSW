@@ -1,41 +1,41 @@
-# Starshatter Wars — Alpha completion roadmap
+# Starshatter Wars â€” Alpha completion roadmap
 
-Updated 2026-11-20. Branch abc. This records the requested scope; unchecked work is not declared complete. Preserve legacy simulation coordinates, AI, damage, energy, mission progression and dialogue unless an explicit requirement changes them. Do not modify Starshatter.cpp/.h. Deliver complete replacement files and assets in stage ZIPs.
+Phase order updated 2026-12-13. This records the requested scope; unchecked work is not declared complete. Preserve legacy simulation coordinates, AI, damage, energy, mission progression and dialogue unless an explicit requirement changes them. Do not modify Starshatter.cpp/.h. Deliver complete replacement files and assets in stage ZIPs.
 
-## Alpha Phase 1 — completion stages
+## Alpha Phase 1 â€” completion stages
 
 | Stage | Scope | Acceptance gate |
 |---|---|---|
 | A1.1 Fleet coverage and turrets | Inventory all remaining space ships/fighters and their source models; import missing visuals; native/BP class, hull, cockpit, gear, propulsion, weapons/hardpoints, turret bases and guns. Ground structures tracked for Phase 2. | Every space design resolves to the correct visible actor at legacy scale/orientation; all authored mounts present; every barrel fires from its muzzle; aim/range/timing/damage verified. No placeholders counted as completed models. |
-| A1.2 Campaign cinematics and moving briefings | Verify every Campaign 1–5 cutscene; legacy entry flow and loading gate; dialogue/VO, camera tracks, captions, environments, model scale; animated 3D mission briefing staging. | Every scene parses, required assets resolve, playback starts after readiness and ends/skips into the correct mission/hub; 3D briefings depict the selected mission and clean up actors/captures. |
+| A1.2 Campaign cinematics and moving briefings | Verify every Campaign 1â€“5 cutscene; legacy entry flow and loading gate; dialogue/VO, camera tracks, captions, environments, model scale; animated 3D mission briefing staging. | Every scene parses, required assets resolve, playback starts after readiness and ends/skips into the correct mission/hub; 3D briefings depict the selected mission and clean up actors/captures. |
 | A1.3 System/sector map and travel | Improve sector view with a spatial system-map presentation inspired by Star Citizen: hierarchy, readable orbit/route geometry, pan/zoom/focus and selection. EVE-inspired Farcaster activation/transit effects; integrate installed Procedural Vortex Generator for quantum tunnel. | Correct legacy positions, active campaign selection rules and route destinations; effects begin/end at simulation transitions, survive interruption and do not change travel timing or coordinates; scalable quality settings. |
-| A1.4 Multiplayer foundation | Native session and lobby work carried forward into Alpha 6. | See Alpha 6 for multiplayer acceptance. |
+| A1.4 Multiplayer foundation | Native session and lobby work carried forward into Alpha 12. | See Alpha 12 for multiplayer acceptance. |
 | A1.5 UI and integrated acceptance | Empty Mods screen using modern options shell. Campaign 1 missions 2 and 3 full playthroughs. Regress T1 launch/ILS/docking, IFF, weapons and debrief persistence. | T2/T3 objectives, drones, combat, success, debrief, save/reload and T3 Ensign promotion verified. No blocking regressions or unverified critical assets. |
 
 The earlier unresolved physical-waypoint render capture remains an open regression item. Green geometry and concise NAV labels exist; live-flight visibility is not yet verified.
 
-## Alpha Phase 2 — performance, space and surface
+## Alpha Phase 2 â€” performance, space and surface
 
 1. Measure CPU/game/render/GPU time, memory, streaming, simulation costs and scene captures with repeatable flights before optimization. Establish target hardware/resolution and budgets from those measurements. Reduce observed bottlenecks while preserving simulation results; add scalable visual quality and regression captures.
 2. Space beauty pass: stars, nebulae, planets/moons, lighting, atmosphere, exposure and consistent ship materials; correct celestial textures and scale.
 3. Planet-to-ground transitions for ground/group missions moved to the Alpha 3 terrestrial closeout.
 4. Surface mission areas moved to the Alpha 3 terrestrial closeout.
 5. New splash screen and startup/loading presentation using game assets.
-6. Convert selected Campaign 2–5 cutscene-only missions into playable story missions. Keep existing dialogue/story continuity and campaign ordering; each needs objectives, fail/success conditions, actors, scripting and save progression. The first batch contains 28 story missions across Campaigns 2–5. Live playthroughs remain to be verified.
+6. Convert selected Campaign 2â€“5 cutscene-only missions into playable story missions. Keep existing dialogue/story continuity and campaign ordering; each needs objectives, fail/success conditions, actors, scripting and save progression. The first batch contains 28 story missions across Campaigns 2â€“5. Live playthroughs remain to be verified.
 
 7. Full in-game asset coverage. Finish faction hulls and relay station, fighter cockpits and landing gear, and DEF-referenced debris and hulks. The tactical reference must show each assembled ship with its authored weapon mounts, turret bases, running lights, engine and thruster ports, at the current legacy scale. Inspect orientation and validate combat effects in a live mission before marking an asset complete.
 
-## Alpha 2 closeout — 2026-11-08
+## Alpha 2 closeout â€” 2026-11-08
 
 The Alpha 2 closeout includes the following checks:
 
 1. Deep optimization. Profile repeatable in-game runs, prioritize Unreal rendering, Niagara, scene captures and frame pacing, and verify improvements against gameplay regression checks.
-2. Playable story missions. Select mission-capable cutscenes from Campaigns 2–5, preserve their dialogue and story, and build objectives, success and failure conditions, debriefs and saved story progress. Keep dynamic missions under Campaigns.
+2. Playable story missions. Select mission-capable cutscenes from Campaigns 2â€“5, preserve their dialogue and story, and build objectives, success and failure conditions, debriefs and saved story progress. Keep dynamic missions under Campaigns.
 3. Run T3 (Flight School) at Janek Station as the ground-flight smoke test before closing Alpha 2. Verify the terrain and airbase, flight, and debrief.
 
 The editor ingestion comparison is a migration checkpoint. Keep startup ingestion active until the staged tables have been reviewed. Deferred scope above remains tracked separately from these two closeout workstreams.
 
-## Alpha 3 — terrestrial missions, 3D briefings and account sign-in
+## Alpha 3 â€” terrestrial missions, 3D briefings and account sign-in
 
 **Closed on 2026-11-09 at the project owner's direction.**
 
@@ -47,7 +47,7 @@ Account sign-in and saves are closed at the project owner's direction. Look and 
 
 Keep the current 1/100 presentation scale and legacy simulation coordinates for this milestone.
 
-## Alpha 4 — gameplay, economy, optimization and legacy completeness
+## Alpha 4 â€” gameplay, economy, optimization and legacy completeness
 
 **Closed after owner verification on 2026-11-20. Renumbered by the project owner on 2026-11-20.** This is the current additions and verification phase, including the documented EVE comparison work. Earlier Phase 5 build logs retain their historical names; they are evidence for this current phase, not proof of server completion.
 
@@ -65,15 +65,46 @@ Spawn the freighter at the source system transfer station with the requested min
 
 Verify a full trip with at least two farcaster hops, docking, a single delivery credit, and despawn. Include an unreachable supplier case to confirm the request remains pending.
 
-### Next addition — standalone Windows launcher
+### Next addition â€” standalone Windows launcher
 
-The launcher signs the player in through Epic Account Portal, checks the installed game version, applies required patches, and launches SSW automatically when sign-in and patching are complete. The game restores the authenticated session and selects the existing account’s pilot save without prompting for a second login.
+The launcher signs the player in through Epic Account Portal, checks the installed game version, applies required patches, and launches SSW automatically when sign-in and patching are complete. The game restores the authenticated session and selects the existing accountâ€™s pilot save without prompting for a second login.
 
-Distribute patches from a signed release manifest over HTTPS. Download only changed files, verify them before replacing the installed build, and preserve the prior working build and pilot saves if an update is interrupted or fails. The release host and signing key still need to be selected. Use Epic’s supported authentication handoff and keep player credentials out of command-line arguments and logs. [Epic launcher integration](https://dev.epicgames.com/docs/epic-online-services/accounts-and-social/eos-epic-account-services/auth-interface/integrate-a-third-party-launcher-with-egs)
+Distribute patches from a signed release manifest over HTTPS. Download only changed files, verify them before replacing the installed build, and preserve the prior working build and pilot saves if an update is interrupted or fails. The release host and signing key still need to be selected. Use Epicâ€™s supported authentication handoff and keep player credentials out of command-line arguments and logs. [Epic launcher integration](https://dev.epicgames.com/docs/epic-online-services/accounts-and-social/eos-epic-account-services/auth-interface/integrate-a-third-party-launcher-with-egs)
 
-## Alpha 5 — local dedicated FractalVerse server
+## Alpha 5 â€” FractalVerse foundations
 
-**Authorized to begin after the current pre-Phase 5 UI and direct JSON ingestion changes pass compilation and automated tests. Renumbered 2026-11-20. Not yet completed as a server integration phase.** StarServer remains the multiplayer match server. FractalVerse is a separate persistent universe server, initially local, with a future dedicated host using the same authority rules.
+**Closed.** The native economy adapters and initial simulation collision worker form the foundation for the local dedicated server in Phase 10. Full server integration remains open.
+
+## Alpha 6 â€” scale and optimization
+
+**Closed 2026-12-13 against the space combat target.** Build `20261213-093131Z` met the target of at least 95% of active frames within 1000/60 ms in two runs of mission 10, Fiery the Angels Fell. The automated client linked the local mission starter into the release objects and used published cooked content. Both runs used an i9-13900H and RTX 4090 Laptop GPU, offscreen rendering, 100% screen percentage, uncapped, VSync and dynamic resolution off, four seconds of warmup and 60 seconds of measured orbital flight.
+
+| Run | Frames | Peak ships / projectiles | Within budget | p95 | Final 30 s within budget | Worst frame |
+|---|---:|---:|---:|---:|---:|---:|
+| First | 4,507 | 14 / 26 | 98.269% | 15.816 ms | 96.599% | 71.083 ms |
+| Repeat | 4,559 | 14 / 27 | 98.267% | 15.647 ms | 96.444% | 71.632 ms |
+
+The original 1280x800 request was overridden. A repeat with the same settings returned a 1920x1080 screenshot and reported r.SetRes=1920x1080w. Do not use the original runs as a lower-resolution baseline.
+
+Two explicit 1920x1080 runs with both screen percentages at 100% averaged 74.86 and 74.66 FPS. They met budget on 97.818% and 97.745% of frames (p95 15.929 and 15.981 ms), including 95.716% and 95.329% in the last 30 seconds. The worst frames were 71.963 and 185.770 ms. The second run showed a CPU-side stall around 54.5 s without a GC callback. Its exact cause remains open.
+
+Local evidence is in `Saved/QA/Combat093131/CombatResults.json` and `Saved/QA/Combat093131/NativeResults.json`. These results cover one encounter on the discrete GPU. Integrated graphics, the unmodified installed client's combat performance, and fleet-wide scale checks remain unverified by this test. Preserve simulation timing and carry camera, attachment, launch, recovery, terrain and collision checks into the fit-outs.
+
+## Alpha 7 â€” Orion full fit-out
+
+**Current.** Complete all Orion decks, launch and recovery bays, flight elevators and connecting spaces. Use industrial blue-grey Alliance finishes. Verify walking, boarding, elevator alignment, door frames, collision and camera clearance throughout.
+
+## Alpha 8 â€” ground base build-out
+
+Fit out ground bases between the two carrier phases. Check terrain alignment, hangar access, collision and camera clearance. Verify ground launches and recovery in playable missions.
+
+## Alpha 9 â€” Manticore full fit-out
+
+Complete the Marakan carrier decks and flight operations spaces. Connect the angled recovery deck to the flight elevator. Apply the Orion fit-out checks to the Manticore layout with red, orange and black industrial finishes.
+
+## Alpha 10 â€” local dedicated server
+
+FractalVerse runs the persistent universe locally. StarServer handles arena sessions separately in Phase 12.
 
 - Native system records exist independently of UE levels: systems, stars, planets, moons, fixed stations, deposits, NPC craft and routes. Nearby presentation uses those records; unloading presentation must not reset state or destroy cargo.
 - Mining, manufacturing, transport, NPC market budgets, supply/demand, price history and shipyard output continue in unloaded systems. T1 is a temporary test fixture and must not be required by the universe.
@@ -83,15 +114,17 @@ Distribute patches from a signed release manifest over HTTPS. Download only chan
 - Shipyards exist only at selected capital/strategic worlds, accept material deliveries and build stocked hulls. Purchase and hangar fulfillment must consume actual stock and preserve rank, empire, skill and docking gates.
 - Multiplayer and Mod Editor access are temporarily disabled while the authoritative universe work is verified.
 
-Acceptance requires local FractalVerse/client operation, rejection of client-side state changes, unloaded-system mining-to-manufacturing-to-delivery, ship purchase fulfillment, failure/retry and restart recovery, and passing compilation and automated regression checks. Initial native model tests alone do not complete this phase. Phase 6 starts with scale normalization, followed by arena multiplayer. Future unnumbered Free Verse work remains deferred.
+Acceptance requires local FractalVerse/client operation, rejection of client-side state changes, unloaded-system mining-to-manufacturing-to-delivery, ship purchase fulfillment, failure/retry and restart recovery, and passing compilation and automated regression checks. Initial native model tests alone do not complete this phase.
 
-## Alpha 6 — scale normalization
+## Alpha 11 â€” player-owned stations and organizations
 
-Start the asset and presentation conversion with Falcon and Orion. Preserve legacy simulation distances and timing. Verify camera framing, launch and recovery, terrain contact, attachment points, and collision alignment before extending full scale to the fleet and mission environments.
+Player-owned stations and production facilities need acquisition, persistent ownership, upkeep, inventories, docking and service permissions, and logistics endpoints. Player organizations need membership, roles, shared wallets, hangars and station assets, transaction history and access controls. Organizations are separate from career guilds. All mutations must be server-authoritative. Expand docked production and market management here.
 
-## Alpha 6 — arena multiplayer
+Acceptance includes permission rejection, ownership and inventory persistence, shared-account audit trails, production and freight at owned facilities, and restart recovery without duplicated stock or credits.
 
-**Planned after scale normalization.** Existing multiplayer work is retained; its outstanding acceptance checks are not waived. StarServer remains the arena match server, separate from FractalVerse.
+## Alpha 12 â€” session-based arena battles
+
+StarServer hosts arena matches separately from the persistent FractalVerse server.
 
 Integrate Unreal Engine multiplayer across gameplay, building on the native session and lobby work. Use the legacy simulation on the authoritative host or server, with UE handling player ownership, input, and replication. Cover the galaxy and orbital state, flight controls, ships, weapons, damage, AI, objectives, mission flow, HUD, debrief, chat, and results. Verify standalone play as each system moves to the multiplayer architecture.
 
@@ -101,29 +134,27 @@ StarServer built as a Windows dedicated server on the UE 5.7.4 source engine. SS
 
 Remaining arena multiplayer verification includes a supported match with matching combat state and results on both clients, EOS and Steam create/join, reconnects, mission travel, and match-end server and EOS session cleanup.
 
-## Alpha 8 — Free Verse ownership and corporations
+## Alpha 13 â€” modding
 
-**Planned; added at the owner’s request on 2026-11-20.** Player-owned stations and production facilities need acquisition, persistent ownership, upkeep, inventories, docking and service permissions, and logistics endpoints. Player corporations need membership, roles, shared wallets, hangars and station assets, transaction history and access controls. Corporations are separate from career guilds. All mutations must be server-authoritative. Expand docked production and market management here.
+Restore mod support and the Mod Editor. Verify creation, packaging, loading, disabling and returning to the base game.
 
-Acceptance includes permission rejection, ownership and inventory persistence, shared-account audit trails, production and freight at owned facilities, and restart recovery without duplicated stock or credits.
+## Unscheduled â€” walkable station spaces
 
-## Alpha 9 — walkable hangars and station spaces
-
-**Planned after Alpha 6 scale normalization.** Begin with one hangar and fighter. Add walking, boarding/disembarking and station service access; verify human/ship scale, collision, cameras, spawn and exit safety before extending to carriers and stations. Walking must not bypass docking, ownership or service permissions.
+Extend walking, boarding and station services beyond the two carriers. Verify scale, collision, cameras and safe entry and exit. Preserve docking, ownership and service permissions.
 
 ## Faction content and cinematic scheduling
 
 Faction training and the documented Marakan and Dantari mission additions are included in the active Phase 4 closeout, subject to progression and regression checks. Zolons remain non-playable. Do not declare faction content complete based only on file presence.
 
-MP4 production and cinematic polish are a separate deferred workstream, with no rendering required for this build. Mod Editor remains deferred. No additional phase number is assigned to these workstreams here.
+MP4 production and cinematic polish are a separate deferred workstream, with no rendering required for this build. Mod Editor work is scheduled for Phase 13.
 
-## Phase 4 release status — 2026-11-20
+## Phase 4 release status â€” 2026-11-20
 
 The owner completed cooking and packaging. Build 20261120-053210Z is archived as Build/Windows.zip with the existing StarServer, custom icon and anti-cheat bootstrapper. All 145 archived files were verified against the signed manifest, and the verified release was published to the launcher feed. The owner confirmed the update and verified Phase 4 on 2026-11-20; Phase 4 is closed.
 
 Pre-Phase 5 work is direct JSON ingestion into native records with parity and regression testing. Retain the agreed campaign portions and galaxy/environment conversion for later. This migration is separate from Phase 5 local dedicated FractalVerse authority.
 
-## Phase 4 build checkpoint — 2026-11-20
+## Phase 4 build checkpoint â€” 2026-11-20
 
 Work included in this build:
 
@@ -158,13 +189,13 @@ The simulation remains the source of gameplay state. Unreal weapon/engine effect
 - Existing model, turret and cutscene tests must be rerun on the current build. Passing parser/structure checks will not be described as complete cinematic or flight playback.
 - Imported content and user-authored assets must be preserved. Missing source art is recorded as a dependency, not replaced with an unrelated ship.
 
-## Alpha 5 preparation checkpoint — 2026-11-20
+## Alpha 5 preparation checkpoint â€” 2026-11-20
 
-Phase 4 is verified and closed. Weapons and system/component designs now load JSON directly into native records in the normal boot path. Editor authoring and parity helpers retain their table interfaces. Ships still use their existing bridge; campaign and galaxy remain unchanged. The native comparison preserves all reflected fields, five component grades, names containing spaces and Recon Pod’s authored damage sentinel. Failed catalog reads preserve prior records.
+Phase 4 is verified and closed. Weapons and system/component designs now load JSON directly into native records in the normal boot path. Editor authoring and parity helpers retain their table interfaces. Ships still use their existing bridge; campaign and galaxy remain unchanged. The native comparison preserves all reflected fields, five component grades, names containing spaces and Recon Podâ€™s authored damage sentinel. Failed catalog reads preserve prior records.
 
 The in-flight Player Logbook has separate Logbook and Chat Macros tabs. Tactical Reference groups stations/platforms and transports/shuttles with filters and omits their redundant type prefixes. Editor compilation and 315 offline tests passed (192 success, 123 with warnings, zero failed or skipped). Windows client compilation is tracked separately in Saved/Logs/PrePhase5NativeCatalogClientBuild.log; owner cooking and packaging remain required.
 
-Launcher 1.0.17 adds an offline Roadmap tab from Launcher/roadmap.json, with 24 passing launcher checks and a rendered layout review. Alpha 8 covers player-owned stations and corporations; Alpha 9 covers walkable hangars after Alpha 7 resizing. These are planned features, not completed functionality. The current launcher/game stage label is Alpha 5; the available signed installation remains the last verified Alpha 4 package until the next owner package is published.
+Launcher 1.0.17 adds an offline Roadmap tab from Launcher/roadmap.json, with 24 passing launcher checks and a rendered layout review. Phase numbering at that checkpoint has since changed. At that checkpoint the launcher/game stage label was Alpha 5; the available signed installation remains the last verified Alpha 4 package until the next owner package is published.
 
 
 ### Future docked presentation
@@ -183,7 +214,7 @@ EVE reference: https://support.eveonline.com/hc/en-us/articles/203280701-Ship-SK
 
 Next pass: a JSON-only skin catalog (stable ID, readable name, compatible hulls, material-instance slot mappings and preview); pilot-owned unlock IDs; selected skin ID per owned hull; a Hangar Appearance selector with preview/apply/reset; persistence and later server validation of ownership/hull compatibility. NPC and authored mission skins continue using their existing skin names. Cosmetics never alter ship stats, fitted hardware or simulation damage. Preserve original materials for reset and do not modify shared master assets at runtime. Marketplace licensing can follow after the selection and save flow is verified.
 
-## Next sprint — repair manual and crafting reference
+## Next sprint â€” repair manual and crafting reference
 
 - Add a Repair Manual and Crafting tab to Tactical Reference. Show system assemblies, required parts and quantities, field repair and upgrade eligibility, typical work times, factory recipes, and per-unit cargo values.
 - Add direct entry points from Ship Repair and Fleet Repair. Open the manual on the selected component or shortage and carry through the ship or fleet context after closing it.

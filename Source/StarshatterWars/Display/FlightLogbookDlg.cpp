@@ -3,6 +3,7 @@
 #include "AgentAI.h"
 #include "Widgets/Layout/SBox.h"
 #include "PlayerDlg.h"
+#include "Engine/GameInstance.h"
 #include "ShipSystemIcon.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/SBoxPanel.h"

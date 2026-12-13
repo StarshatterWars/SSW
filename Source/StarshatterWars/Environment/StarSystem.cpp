@@ -28,7 +28,6 @@
 #include "Sound.h"
 #include "Solid.h"
 #include "SimLight.h"
-#include "DataLoader.h"
 #include "SimScene.h"
 
 #include "Misc/DateTime.h"
@@ -207,10 +206,6 @@ OrbitalRegion* StarSystem::LoadTerrainRegion(const FString& CatalogPath, const c
     if(!FFileHelper::LoadFileToString(Source,*CatalogPath) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Source),Root) ||
         !Root || !Root->TryGetNumberField(TEXT("schemaVersion"),Version) || Version!=1 || !Root->TryGetArrayField(TEXT("regions"),Rows))
     {UE_LOG(LogTemp,Error,TEXT("Invalid terrain JSON catalog: %s"),*CatalogPath);return nullptr;}
-    DataLoader* Loader=DataLoader::GetLoader();
-    const Text PreviousPath(Loader?Loader->GetDataPath():"");
-    if(Loader)Loader->SetDataPath("Galaxy/");
-    ON_SCOPE_EXIT{if(Loader)Loader->SetDataPath(PreviousPath.data());};
     FString SystemName=UTF8_TO_TCHAR(GetName());SystemName.RemoveFromEnd(TEXT(" System"));
     OrbitalRegion* Last=nullptr;
     for(const auto& Value:*Rows)
@@ -259,7 +254,6 @@ OrbitalRegion* StarSystem::LoadTerrainRegion(const FString& CatalogPath, const c
             (*Presentation)->TryGetStringField(TEXT("biomeProfile"),Region->biome_profile);
             (*Presentation)->TryGetStringField(TEXT("weatherProfile"),Region->weather_profile);
         }
-        FString Sky;if(Loader && Row->TryGetStringField(TEXT("sky_color"),Sky))Region->LoadSkyColors(TCHAR_TO_UTF8(*Sky));
         const TSharedPtr<FJsonObject>* Mining = nullptr;
         if (Row->TryGetObjectField(TEXT("mining"), Mining))
         {
@@ -323,10 +317,6 @@ void StarSystem::Create()
 
 void StarSystem::CreateBody(OrbitalBody& body)
 {
-	DataLoader* loader = DataLoader::GetLoader();
-	const FString DataPathString(datapath.data());
-	loader->SetDataPath(TCHAR_TO_ANSI(*DataPathString));
-
 	// stars:
 	if (body.type == Orbital::STAR) {
 		FVector starloc = OtherHand(body.loc);
@@ -582,8 +572,7 @@ void StarSystem::ExecFrame()
 
 		if (terrain) {
 			trgn = (TerrainRegion*)active_region;
-			FColor tmp = trgn->SkyColor();
-			Game::SetScreenColor(tmp);
+			Game::SetScreenColor(FColor::Black);
 
 			tvpn = (active_region->Location() - active_region->Primary()->Location());
 			tvpn.Normalize();

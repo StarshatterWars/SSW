@@ -4,6 +4,8 @@
   "storyPoints": 90,
   "rowName": "Mission_054",
   "id": 54,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R54_DantariStory.VO_R54_DantariStory"},
+  "briefingVoiceOver": "Alliance fighters have opened a relief corridor at Trellis. Our command claims the same route is moving Directorate war supplies. Interdict the armed escort while our strike group inspects the shipping lane. Keep Trellis Raiders safe, stop Avengers, and return safely.",
   "missionName": "Trellis: Close the Corridor",
   "maxPlayers": 0,
   "missionRegion": "Trellis",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": true,
   "element": [
+    {"name": "Lanner", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Trellis", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -12000, "z": 11400}},
+    {"name": "Connel", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Trellis", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -12000, "z": 6600}},
     {
       "name": "Secession Tender",
       "carrier": "",
@@ -216,7 +220,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

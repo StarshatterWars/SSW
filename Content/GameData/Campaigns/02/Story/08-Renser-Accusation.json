@@ -7,6 +7,8 @@
 	"storyPoints": 225,
 	"rowName": "None",
 	"id": 2258,
+	"briefingVoiceOver": "Protect Stalwart. Intercept Hegemony Interceptors.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation", "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation", "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation", "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation", "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_08_Renser_Accusation.VO_C02_Story_08_Renser_Accusation"},
 	"missionName": "Solus: Fleet Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Solus",

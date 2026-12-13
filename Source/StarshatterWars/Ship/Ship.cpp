@@ -107,7 +107,6 @@
 #include "Bitmap.h"
 #include "UIButton.h"
 #include "Sound.h"
-#include "DataLoader.h"
 
 #include "Parser.h"
 #include "Reader.h"
@@ -651,6 +650,13 @@ void Ship::SetCombatAllocation(FVector Shares)
     const double Total = Shares.X + Shares.Y + Shares.Z;
     if (Total <= UE_SMALL_NUMBER) return;
     CombatAllocation = Shares / Total;
+    for (int Index = 0; Index < reactors.size(); ++Index)
+        reactors[Index]->SetCombatAllocation(CombatAllocation);
+}
+
+void Ship::ResetCombatAllocation()
+{
+    CombatAllocation = FVector::ZeroVector;
     for (int Index = 0; Index < reactors.size(); ++Index)
         reactors[Index]->SetCombatAllocation(CombatAllocation);
 }
@@ -2174,6 +2180,11 @@ FString Ship::GetContactLabel() const
     if (ClassCode.IsEmpty()) return Name;
 
     FString Hull = FString(UTF8_TO_TCHAR(Registry())).TrimStartAndEnd();
+    // Persistent asset identifiers belong in inventory and registry panels.
+    FGuid RegistryId;
+    if (Hull.StartsWith(TEXT("SSW-"), ESearchCase::IgnoreCase) ||
+        FGuid::Parse(Hull, RegistryId))
+        return Name;
     if (ClassCode == TEXT("MSC") && Hull.StartsWith(TEXT("MS-"), ESearchCase::IgnoreCase))
         Hull.RightChopInline(3);
     if (Hull.StartsWith(ClassCode, ESearchCase::IgnoreCase))

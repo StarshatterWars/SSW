@@ -1,0 +1,15 @@
+{
+  "vertex_topology_sha256": "2f80640925ce2c907c4257f98ba9b9b169cd173d26ff1b84e03e843ca6996725",
+  "vertex_count": 264,
+  "face_count": 382,
+  "material_face_counts": [
+    202,
+    140,
+    40
+  ],
+  "dimensions_m": [
+    2.0098392963409424,
+    0.8337521553039551,
+    0.21738433837890625
+  ]
+}

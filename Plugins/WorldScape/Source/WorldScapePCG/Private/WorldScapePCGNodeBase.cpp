@@ -41,7 +41,7 @@ FPCGContext* FWorldScapePCGNodeBaseElement::Initialize(const FPCGDataCollection&
 {
 	FPCGContext* Context = new FPCGContext();
 	Context->InputData = InputData;
-	Context->SourceComponent = SourceComponent;
+	Context->ExecutionSource = SourceComponent.Get();
 	Context->Node = Node;
 	return Context;
 }
@@ -64,7 +64,7 @@ bool FWorldScapePCGNodeBaseElement::ExecuteWorldScapeLogic(FPCGContext* Context,
 	// Base implementation - just pass through the input data
 	// Derived classes should override this method
 
-	TArray<FPCGTaggedData> Inputs = Context->InputData.GetInputs();
+	TArray<FPCGTaggedData> Inputs = Context->InputData.GetAllInputs();
 	for (const FPCGTaggedData& Input : Inputs)
 	{
 		FPCGTaggedData& Output = Context->OutputData.TaggedData.Add_GetRef(Input);

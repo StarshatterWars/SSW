@@ -1,0 +1,26 @@
+{
+  "units": "IM3500 FBX source units",
+  "hull_length": 0.63821048,
+  "conforming_armour_panels": 21,
+  "collar_center_yz": [
+    0.0,
+    0
+  ],
+  "collar_outboard_face": -0.13400939655303956,
+  "donor_outboard_extent": 0.12200939655303955,
+  "clearance": 0.01200000000000001,
+  "approach_samples": 48,
+  "hull_ray_samples": [
+    -0.09580352902412415,
+    -0.10772320628166199,
+    -0.09655550122261047,
+    -0.10193681716918945,
+    -0.11028936505317688,
+    -0.10276871919631958,
+    -0.10193675756454468,
+    -0.11028936505317688,
+    -0.10276871919631958
+  ],
+  "collar_outer_radius": 0.024,
+  "collar_throat_radius": 0.012
+}

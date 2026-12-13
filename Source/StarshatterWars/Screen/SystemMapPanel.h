@@ -55,6 +55,7 @@ public:
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
     void EnableMissionBodyMeshes();
+    void SetMissionBodyPreviewActive(bool bActive);
     virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
     virtual int32 NativePaint(
@@ -295,6 +296,7 @@ protected:
     double MissionMapElevation = 38.0;
 
     TSharedPtr<class FMissionMapBodyPreview> MissionBodyPreview;
+    bool bMissionBodyPreviewActive = false;
     TSet<FString> PlanetsRenderedIn3D;
 
     // ------------------------------------------------------------

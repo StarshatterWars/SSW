@@ -1,0 +1,510 @@
+[
+  {
+    "name": "Briefing",
+    "side": "port",
+    "bounds_m": [
+      530.84,
+      546.84,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      546.84,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 1
+  },
+  {
+    "name": "Briefing",
+    "side": "starboard",
+    "bounds_m": [
+      530.84,
+      546.84,
+      9,
+      17.6
+    ],
+    "door_m": [
+      546.84,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 1
+  },
+  {
+    "name": "Planning",
+    "side": "port",
+    "bounds_m": [
+      553.16,
+      569.16,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      553.16,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 1
+  },
+  {
+    "name": "Planning",
+    "side": "starboard",
+    "bounds_m": [
+      553.16,
+      569.16,
+      9,
+      17.6
+    ],
+    "door_m": [
+      553.16,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 1
+  },
+  {
+    "name": "Crew admin",
+    "side": "port",
+    "bounds_m": [
+      200.84,
+      216.84,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      216.84,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 4
+  },
+  {
+    "name": "Crew admin",
+    "side": "starboard",
+    "bounds_m": [
+      200.84,
+      216.84,
+      9,
+      17.6
+    ],
+    "door_m": [
+      216.84,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 4
+  },
+  {
+    "name": "Training",
+    "side": "port",
+    "bounds_m": [
+      223.16,
+      239.16,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      223.16,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 4
+  },
+  {
+    "name": "Training",
+    "side": "starboard",
+    "bounds_m": [
+      223.16,
+      239.16,
+      9,
+      17.6
+    ],
+    "door_m": [
+      223.16,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 4
+  },
+  {
+    "name": "Duty offices",
+    "side": "port",
+    "bounds_m": [
+      53.84,
+      69.84,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      69.84,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 5
+  },
+  {
+    "name": "Duty offices",
+    "side": "starboard",
+    "bounds_m": [
+      53.84,
+      69.84,
+      9,
+      17.6
+    ],
+    "door_m": [
+      69.84,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 5
+  },
+  {
+    "name": "Records",
+    "side": "port",
+    "bounds_m": [
+      76.16,
+      92.16,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      76.16,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 5
+  },
+  {
+    "name": "Records",
+    "side": "starboard",
+    "bounds_m": [
+      76.16,
+      92.16,
+      9,
+      17.6
+    ],
+    "door_m": [
+      76.16,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 5
+  },
+  {
+    "name": "Crew dayrooms",
+    "side": "port",
+    "bounds_m": [
+      -58.16,
+      -42.16,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      -42.16,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 6
+  },
+  {
+    "name": "Crew dayrooms",
+    "side": "starboard",
+    "bounds_m": [
+      -58.16,
+      -42.16,
+      9,
+      17.6
+    ],
+    "door_m": [
+      -42.16,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 6
+  },
+  {
+    "name": "Quiet rooms",
+    "side": "port",
+    "bounds_m": [
+      -35.84,
+      -19.84,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      -35.84,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 6
+  },
+  {
+    "name": "Quiet rooms",
+    "side": "starboard",
+    "bounds_m": [
+      -35.84,
+      -19.84,
+      9,
+      17.6
+    ],
+    "door_m": [
+      -35.84,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 6
+  },
+  {
+    "name": "Service stores",
+    "side": "port",
+    "bounds_m": [
+      -125.16,
+      -113.16,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      -113.16,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 7
+  },
+  {
+    "name": "Service stores",
+    "side": "starboard",
+    "bounds_m": [
+      -125.16,
+      -113.16,
+      9,
+      17.6
+    ],
+    "door_m": [
+      -113.16,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 7
+  },
+  {
+    "name": "Maintenance",
+    "side": "port",
+    "bounds_m": [
+      -106.84,
+      -94.84,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      -106.84,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 7
+  },
+  {
+    "name": "Maintenance",
+    "side": "starboard",
+    "bounds_m": [
+      -106.84,
+      -94.84,
+      9,
+      17.6
+    ],
+    "door_m": [
+      -106.84,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 7
+  },
+  {
+    "name": "Mess section",
+    "side": "port",
+    "bounds_m": [
+      -452,
+      -443.16,
+      -35,
+      -4
+    ],
+    "door_m": [
+      -443.16,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 8
+  },
+  {
+    "name": "Mess section",
+    "side": "starboard",
+    "bounds_m": [
+      -452,
+      -443.16,
+      4,
+      35
+    ],
+    "door_m": [
+      -443.16,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 8
+  },
+  {
+    "name": "Mess section",
+    "side": "port",
+    "bounds_m": [
+      -436.84,
+      -428,
+      -35,
+      -4
+    ],
+    "door_m": [
+      -436.84,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 8
+  },
+  {
+    "name": "Mess section",
+    "side": "starboard",
+    "bounds_m": [
+      -436.84,
+      -428,
+      4,
+      35
+    ],
+    "door_m": [
+      -436.84,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 8
+  },
+  {
+    "name": "Crew support",
+    "side": "port",
+    "bounds_m": [
+      -669.16,
+      -653.16,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      -653.16,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 10
+  },
+  {
+    "name": "Crew support",
+    "side": "starboard",
+    "bounds_m": [
+      -669.16,
+      -653.16,
+      9,
+      17.6
+    ],
+    "door_m": [
+      -653.16,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 10
+  },
+  {
+    "name": "Service stores",
+    "side": "port",
+    "bounds_m": [
+      -646.84,
+      -630.84,
+      -17.6,
+      -9
+    ],
+    "door_m": [
+      -646.84,
+      -13.3
+    ],
+    "status": "proposal",
+    "frame": 10
+  },
+  {
+    "name": "Service stores",
+    "side": "starboard",
+    "bounds_m": [
+      -646.84,
+      -630.84,
+      9,
+      17.6
+    ],
+    "door_m": [
+      -646.84,
+      13.3
+    ],
+    "status": "proposal",
+    "frame": 10
+  },
+  {
+    "frame": 0,
+    "name": "Medical triage",
+    "side": "port",
+    "bounds_m": [
+      252,
+      268,
+      -12,
+      -3.16
+    ],
+    "door_m": [
+      260,
+      -3.16
+    ]
+  },
+  {
+    "frame": 0,
+    "name": "Medical triage",
+    "side": "starboard",
+    "bounds_m": [
+      252,
+      268,
+      3.16,
+      12
+    ],
+    "door_m": [
+      260,
+      3.16
+    ]
+  },
+  {
+    "frame": 0,
+    "name": "Crew services",
+    "side": "port",
+    "bounds_m": [
+      354,
+      370,
+      -12,
+      -3.16
+    ],
+    "door_m": [
+      362,
+      -3.16
+    ]
+  },
+  {
+    "frame": 0,
+    "name": "Crew services",
+    "side": "starboard",
+    "bounds_m": [
+      354,
+      370,
+      3.16,
+      12
+    ],
+    "door_m": [
+      362,
+      3.16
+    ]
+  }
+]

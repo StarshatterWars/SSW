@@ -7,6 +7,8 @@
   "storyPoints": 0,
   "rowName": "None",
   "id": 104,
+  "briefingVoiceOver": "Continue surface training at Janek Station. A shuttle will return you to Orion after this lesson. The Third Fleet is participating in wargame exercises in the Janus system. Your squadron, the Stallions, are on temporary detached duty to Janek Station.  As part of the exercise, you have been tasked with destroying support facilities for a simulated mining operation.\n\nTraining Strike - Destroy simulated mining operation.",
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T4.VO_C01_T4", "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T4.VO_C01_T4", "Aera": "/Game/Audio/Mission/Aera/VO_C01_T4.VO_C01_T4", "Omari": "/Game/Audio/Mission/Omari/VO_C01_T4.VO_C01_T4", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T4.VO_C01_T4", "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T4.VO_C01_T4", "Lani": "/Game/Audio/Mission/Lani/VO_C01_T4.VO_C01_T4", "Asha": "/Game/Audio/Mission/Asha/VO_C01_T4.VO_C01_T4"},
   "missionName": "Ground Strike",
   "maxPlayers": 0,
   "missionRegion": "Janek Station",

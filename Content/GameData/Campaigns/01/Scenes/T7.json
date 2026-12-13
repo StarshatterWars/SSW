@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 107,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T7.VO_C01_T7", "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T7.VO_C01_T7"},
+	"briefingVoiceOver": "Archon is on station in Alystra orbit for your carrier command qualification. Take the bridge and coordinate the fighter wings. Use the target drones to practice directing an engagement while you manage flight operations.",
 	"missionName": "Carrier Operations",
 	"maxPlayers": 0,
 	"missionRegion": "Alystra",

@@ -1,0 +1,20 @@
+{
+  "SM_OrionD11Workstation": {
+    "source": "SM_OfficeDesk_V2",
+    "dimensionsM": [
+      1.4249448776245117,
+      0.581700325012207,
+      0.7521127462387085
+    ],
+    "fabRedistribution": "unreviewed"
+  },
+  "SM_OrionD11ServiceRack": {
+    "source": "SM_CargoRack",
+    "dimensionsM": [
+      1.4323240518569946,
+      1.121268391609192,
+      2.0542409420013428
+    ],
+    "fabRedistribution": "unreviewed"
+  }
+}

@@ -36,6 +36,7 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
         return SNew(STextBlock).Text(FText::FromString(TEXT("Navigation map could not be created.")));
     }
     NavigationMap->SetInMissionNavigation(true);
+    NavigationMap->SetMapPresentationActive(bMapPresentationActive);
     NavigationMap->SetVisibility(ESlateVisibility::Visible);
     if (TerminalRegionView.IsSet())
     {
@@ -139,16 +140,23 @@ FText UNavigationDlg::BrowseChart(const FNavigationDestination& Destination,bool
 
 TSharedRef<SWidget> UNavigationDlg::MakeWallDisplay()
 {
-    WallNavigationRoot = CreatePanelContent();
+    const TSharedRef<SWidget> WallRoot = CreatePanelContent();
     if (NavigationMap)
         if (TSharedPtr<SWidget> Surface = NavigationMap->TakeTerminalMapSurface())
             return Surface.ToSharedRef();
-    return WallNavigationRoot.ToSharedRef();
+    return WallRoot;
+}
+
+void UNavigationDlg::SetMapPresentationActive(bool bActive)
+{
+    bMapPresentationActive = bActive;
+    if (NavigationMap)
+        NavigationMap->SetMapPresentationActive(bActive);
 }
 
 void UNavigationDlg::RefreshTerminalMap()
 {
-    if (IsValid(NavigationMap))
+    if (bMapPresentationActive && IsValid(NavigationMap))
         NavigationMap->RefreshFromMission();
 }
 

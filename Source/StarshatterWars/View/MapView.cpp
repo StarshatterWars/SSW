@@ -12,6 +12,9 @@
 */
 
 #include "MapView.h"
+#include "ContactImages.h"
+#include "ShipDesignRegistry.h"
+#include "Engine/Texture2D.h"
 
 #include "Galaxy.h"
 #include "StarSystem.h"
@@ -31,7 +34,6 @@
 #include "MenuView.h"
 
 #include "Game.h"
-#include "DataLoader.h"
 #include "EventDispatch.h"
 #include "Video.h"
 #include "UIButton.h"
@@ -62,19 +64,6 @@ const int VIEW_SYSTEM = 1;
 const int VIEW_REGION = 2;
 
 // +--------------------------------------------------------------------+
-
-static FORCEINLINE FColor ShadeTint(const FColor& Tint, uint8 Shade)
-{
-	// Shade is 0..255-ish. Original code used (Blue/2), so often 0..127.
-	const float S = (float)Shade / 255.0f;
-
-	return FColor(
-		(uint8)FMath::Clamp(FMath::RoundToInt(Tint.R * S), 0, 255),
-		(uint8)FMath::Clamp(FMath::RoundToInt(Tint.G * S), 0, 255),
-		(uint8)FMath::Clamp(FMath::RoundToInt(Tint.B * S), 0, 255),
-		Tint.A
-	);
-}
 
 FORCEINLINE FVector ToOtherHand(const FVector& V)
 {
@@ -2267,25 +2256,6 @@ MapView::GetMinRadius(int type)
 
 // +--------------------------------------------------------------------+
 
-static void ColorizeBitmap(Bitmap& img, const FColor& Tint)
-{
-	const int w = img.Width();
-	const int h = img.Height();
-
-	for (int y = 0; y < h; ++y) {
-		for (int x = 0; x < w; ++x) {
-			const FColor c = img.GetColor(x, y);
-
-			if (c != FColor::Black && c != FColor::White) {
-				const uint8 shade = (uint8)(c.B / 2);
-				img.SetColor(x, y, ShadeTint(Tint, shade));
-			}
-		}
-	}
-
-	img.AutoMask();
-}
-
 static FVector shipshape1[] = {
 	FVector(6.f,  0.f, 0.f),
 	FVector(-6.f,  4.f, 0.f),
@@ -2397,34 +2367,10 @@ void MapView::DrawShip(Ship& s, bool current, int rep)
 				const double THETA_OFFSET = PI + THETA_SLICE * 0.5;
 
 				int sprite_index = (int)((theta + THETA_OFFSET) * THETA_SLICE);
-				int nsprites = s.Design()->map_sprites.size();
-
-				if (nsprites > 0) {
-					sprite_index = sprite_index % nsprites;
-					if (sprite_index < 0)
-						sprite_index += nsprites;
-
-					Bitmap* map_sprite = s.Design()->map_sprites[sprite_index];
-
-					Bitmap bmp;
-					bmp.CopyBitmap(*map_sprite);
-					ColorizeBitmap(bmp, s.MarkerColor());
-
-					sprite_width = bmp.Width() / 2;
-					int h = bmp.Height() / 2;
-
-					DrawBitmap(
-						(int)shiploc.X - sprite_width,
-						(int)shiploc.Y - h,
-						(int)shiploc.X + sprite_width,
-						(int)shiploc.Y + h,
-						&bmp,
-						Video::BLEND_ALPHA
-					);
+				const FShipDesign* IconDesign = s.Design() ? ShipDesignRegistry::Find(s.Design()->name) : nullptr;
+				if (IconDesign && DrawMapContact(*IconDesign, sprite_index, shiploc, s.MarkerColor())) {
+				    sprite_width = 16;
 				}
-				// ------------------------------------------------
-				// Fallback shapes
-				// ------------------------------------------------
 				else {
 					if (s.IsStatic()) {
 						FillRect(
@@ -2565,40 +2511,9 @@ MapView::DrawElem(MissionElement& s, bool current, int rep)
 				const double THETA_OFFSET = PI / 2;
 
 				int sprite_index = (int)((theta + THETA_OFFSET) * THETA_SLICE);
-				int nsprites = 0;
-
-				if (s.GetShipDesign())
-					nsprites = s.GetShipDesign()->Map.Num();
-
-				if (nsprites > 0) {
-					if (sprite_index < 0 || sprite_index >= nsprites)
-						sprite_index = sprite_index % nsprites;
-
-					const FShipDesign* Design = s.GetShipDesign();
-
-					Bitmap* map_sprite = nullptr;
-
-					if (Design && Design->Map.IsValidIndex(sprite_index))
-					{
-						const FString& SpriteName = Design->Map[sprite_index].SpriteName;
-
-						//map_sprite = Bitmap::GetBitmap(TCHAR_TO_ANSI(*SpriteName));
-					    // TODO: resolve SpriteName through your actual bitmap/texture cache
-						// map_sprite = ...;
-					}
-
-					Bitmap bmp;
-					bmp.CopyBitmap(*map_sprite);
-					ColorizeBitmap(bmp, s.GetMarkerColor());
-					sprite_width = bmp.Width() / 2;
-					int h = bmp.Height() / 2;
-
-					DrawBitmap(shiploc.X - sprite_width,
-						shiploc.Y - h,
-						shiploc.X + sprite_width,
-						shiploc.Y + h,
-						&bmp,
-						Video::BLEND_ALPHA);
+				const FShipDesign* IconDesign = s.GetShipDesign();
+				if (IconDesign && DrawMapContact(*IconDesign, sprite_index, shiploc, s.GetMarkerColor())) {
+				    sprite_width = 16;
 				}
 				else {
 					theta -= PI / 2;
@@ -3073,30 +2988,9 @@ MapView::DrawCombatGroup(CombatGroup* group, int rep)
 					Print(shiploc.X - sprite_width, shiploc.Y + sprite_width + 2, buf);
 				}
 				else {
-					int sprite_index = 2;
-					int nsprites = 0;
-
-					if (unit->GetDesign())
-						nsprites = unit->GetDesign()->map_sprites.size();
-
-					if (nsprites) {
-						if (sprite_index < 0 || sprite_index >= nsprites)
-							sprite_index = sprite_index % nsprites;
-
-						Bitmap* map_sprite = unit->GetDesign()->map_sprites[sprite_index];
-
-						Bitmap bmp;
-						bmp.CopyBitmap(*map_sprite);
-						ColorizeBitmap(bmp, unit->MarkerColor());
-						sprite_width = bmp.Width() / 2;
-						int h = bmp.Height() / 2;
-
-						DrawBitmap(shiploc.X - sprite_width,
-							shiploc.Y - h,
-							shiploc.X + sprite_width,
-							shiploc.Y + h,
-							&bmp,
-							Video::BLEND_ALPHA);
+					const FShipDesign* IconDesign = unit->GetDesign() ? ShipDesignRegistry::Find(unit->GetDesign()->name) : nullptr;
+					if (IconDesign && DrawMapContact(*IconDesign, 2, shiploc, unit->MarkerColor())) {
+					    sprite_width = 16;
 					}
 					else {
 						if (unit->IsStatic()) {

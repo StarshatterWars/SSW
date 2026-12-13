@@ -156,17 +156,6 @@ for a in actors.get_all_level_actors():
             a.add_actor_world_offset(unreal.Vector(new-old,0,0),False,True)
             break
 
-# Seal both sides of the two superseded Deck 11 portals at the transfer void.
-for x in (-32500,-17000):
-    for side in (-1,1):
-        y0,y1=sorted((side*300,side*316))
-        block('Fighter transfer separation bulkhead',x-240,x+240,y0,y1,
-              floor,floor+265,wall,folder+'/Deck 11')
-        y0,y1=sorted((side*298,side*299))
-        red=unreal.load_asset('/Game/ThirdPerson/OrionWayfinding/Circulation/M_OrionDeckBandRed')
-        block('Fighter transfer separation stripe',x-240,x+240,y0,y1,
-              floor+98,floor+106,red,folder+'/Deck 11',False)
-
 for (group,material_path),transforms in decor.items():
     a=spawn(unreal.OrionLaunchFloorPanels,'Transverse finishes',(0,0,0),group)
     a.set_editor_property('tags',[unreal.Name('OrionDeckBand')])

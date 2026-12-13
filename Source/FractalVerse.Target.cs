@@ -5,7 +5,7 @@ public class FractalVerseTarget : TargetRules
     {
         Type = TargetType.Server;
         DefaultBuildSettings = BuildSettingsVersion.Latest;
-        IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_6;
+        IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
         ExtraModuleNames.Add("StarshatterWars");
         ProjectDefinitions.Add("SSW_FRACTALVERSE=1");
     }

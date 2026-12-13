@@ -1,0 +1,278 @@
+MISSION
+
+scene:  "01-Campaign-Start"
+name:   "Operation Shining Fortress Campaign Start"
+type:   "Patrol"
+system: "Janus"
+system: "Borova"
+system: "Jarnell"
+region: "Jarnell"
+stardate: 1155670000.0
+id: 301
+
+degrees: true
+
+element: {
+   name:      Camera
+   design:    CameraPod
+   mission:   Misc
+
+   intel:     Secret
+   count:     1
+   iff:       1
+   player:    1
+   loc:       (0, 0, 0)
+   rgn:       Jarnell
+}
+
+element: {
+   name:      "Archon"
+   design:    "Orion"
+   mission:   "Flight Ops"
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       1
+   region:    "Borova"
+   loc:       (0, 0, 0)
+   navpt:     { cmd: Vector, loc: (0, -70e3, 0), rgn: "Borova", speed: 600 }
+}
+
+element: {
+   name:      "Stalwart"
+   design:    "Courageous"
+   commander: "Archon"
+   mission:   "Fleet"
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       1
+   region:    "Borova"
+   loc:       (-2e3, 15e3, 0)
+   navpt:     { cmd: Vector, loc: (-8e3, -70e3, 0), rgn: "Borova", speed: 600 }
+}
+
+element: {
+   name:      "Gerson"
+   design:    "Asher"
+   commander: "Archon"
+   mission:   "Fleet"
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       1
+   region:    "Borova"
+   loc:       (12e3, 14e3, 0)
+   navpt:     { cmd: Vector, loc: (22e3, -70e3, 0), rgn: "Borova", speed: 600 }
+}
+
+element: {
+   name:      "Simmons"
+   design:    "Asher"
+   commander: "Archon"
+   mission:   "Fleet"
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       1
+   region:    "Borova"
+   loc:       (-14e3, -12e3, 0)
+   navpt:     { cmd: Vector, loc: (-24e3, -70e3, 0), rgn: "Borova", speed: 600 }
+}
+
+
+
+element: {
+   name:      Morningstar
+   design:    Broadsword
+   mission:   Fleet
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       2
+   region:    Janek
+   loc:       (2e3, 14e3, 0)
+   navpt:     { cmd: Vector, loc: (2e3, 70e3, 0), rgn: Janek, speed: 700 }
+   head:      180
+}
+
+element: {
+   name:      Crossbow
+   design:    Broadsword
+   mission:   Fleet
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       2
+   region:    Janek
+   loc:       (-10e3, -8e3, 0)
+   head:      180
+   navpt:     { cmd: Vector, loc: (-14e3, 70e3, 0), rgn: Janek, speed: 700 }
+}
+
+element: {
+   name:      Gunston
+   design:    Tiger
+   mission:   Fleet
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       2
+   region:    Janek
+   loc:       (8e3, -4e3, 0)
+   head:      180
+   navpt:     { cmd: Vector, loc: (12e3, 70e3, 0), rgn: Janek, speed: 700 }
+}
+
+
+
+
+element: {
+   name:      Ascendance
+   design:    Imperial
+   mission:   Fleet
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       2
+   region:    Danova
+   loc:       (2e3, 14e3, 0)
+   navpt:     { cmd: Vector, loc: (2e3, -70e3, 0), rgn: Danova, speed: 500 }
+}
+
+element: {
+   name:      Throne
+   design:    Imperial
+   mission:   Fleet
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       2
+   region:    Danova
+   loc:       (-10e3, -8e3, 0)
+   navpt:     { cmd: Vector, loc: (-14e3, -70e3, 0), rgn: Danova, speed: 500 }
+}
+
+element: {
+   name:      "Nels Berens"
+   design:    Volnaris
+   mission:   Fleet
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       2
+   region:    Danova
+   loc:       (8e3, -4e3, 0)
+   navpt:     { cmd: Vector, loc: (12e3, -70e3, 0), rgn: Danova, speed: 500 }
+}
+
+element: {
+   name:      "Sirocco"
+   design:    Tiger
+   mission:   Fleet
+
+   intel:     "Secret"
+   count:     1
+   command_ai:1
+   iff:       2
+   region:    Danova
+   loc:       (11e3, 9e3, 0)
+   navpt:     { cmd: Vector, loc: (16e3, -70e3, 0), rgn: Danova, speed: 500 }
+}
+
+
+
+
+
+element: {
+   name:      "Janek Patrol"
+   design:    "Asher"
+   mission:   "Patrol"
+   intel:     "Known"
+   count:     1
+   command_ai:1
+   iff:       1
+   playable:  false
+   region:    "Janek"
+   loc:       (3900,17800,210)
+   head:      180
+   navpt:     { cmd: Vector, loc: (3900,70000,210), rgn: "Janek", speed: 700 }
+}
+
+event: { type: BeginScene, time:   0, message: "Scene 1" }
+
+event: { type: Display,               image: "Black", color: 0xffffffff, fade: (0,5,1), rect: (0,0,0,0) }
+event: { type: Display,               image: "News",  color: 0xffffffff, fade: (1,4,1), rect: (0,0, -512,-128) }
+
+event: { type: Camera,                param: 3,  target: "body:Jarnell", vec: (1,0,1e7)            }
+event: { type: Camera,                param: 5,                          vec: (0.12, 0.015, 0.05)  }
+
+event: { type: Display,    time:   5, message: "Jarnell System", font: Limerick18,   color: 0xffffff80, fade: (1,7,1), rect: (20,20, 300,100) }
+event: { type: Display,               message: "Alliance Capitol",      font: Limerick12,   color: 0xffffff80, fade: (1,7,1), rect: (20,40, 300,100) }
+event: { type: Message,              sound: "News_01_Campaign_Start" }
+
+
+event: { type: Display,    time:  10, image: "Map", color: 0xffffffff, fade: (1,6,1), rect: (-280,-280,256,256) }
+
+
+event: { type: Camera,     time:  20, param: (6, 40),  target: "Morningstar", vec: (300,0,1200)           }
+event: { type: Display,               message: "Hegemony 24th DESRON",  font: Limerick18,   color: 0xffffff80, fade: (1,7,1), rect: (20,20, 300,100) }
+event: { type: Display,               message: "Entering Janek Orbit",  font: Limerick12,   color: 0xffffff80, fade: (1,7,1), rect: (20,40, 300,100) }
+
+
+event: { type: "Camera", time: 28.00, vec: (-1.25,0.12,2600), param: 3, target: "Janek Patrol" }
+event: { type: "Camera", time: 28.00, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Display", time: 28.00, message: "JANEK ORBIT / INTERCEPT FOOTAGE", font: Limerick18, color: 0xffffff80, rect: (36,34,900,110), fade: (0.2,2.25,0.3) }
+event: { type: "Fire Weapon", time: 28.40, param: -1, ship: "Morningstar", target: "Janek Patrol" }
+event: { type: "Damage", time: 28.62, vec: (-1,-0.02,0.2), param: (0,2), ship: "Janek Patrol", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 29.40, param: -1, ship: "Morningstar", target: "Janek Patrol" }
+event: { type: "Fire Weapon", time: 30.40, param: -1, ship: "Morningstar", target: "Janek Patrol" }
+event: { type: "Damage", time: 30.62, vec: (-1,0.02,0.34), param: (0,2), ship: "Janek Patrol", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 31.80, param: -1, ship: "Morningstar", target: "Janek Patrol" }
+event: { type: "Damage", time: 32.02, vec: (-1,-0.04,-0.3), param: (0,3), ship: "Janek Patrol", message: "Hull Impact" }
+event: { type: "Camera", time: 32.60, vec: (1.18,0.16,2250), param: 3, target: "Morningstar" }
+event: { type: "Camera", time: 32.60, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Fire Weapon", time: 32.90, param: -1, ship: "Janek Patrol", target: "Morningstar" }
+event: { type: "Damage", time: 33.12, vec: (1,-0.02,0.2), param: (0,2), ship: "Morningstar", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 33.90, param: -1, ship: "Janek Patrol", target: "Morningstar" }
+event: { type: "Damage", time: 34.12, vec: (1,0.03,-0.16), param: (0,2), ship: "Morningstar", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 35.00, param: -1, ship: "Janek Patrol", target: "Morningstar" }
+event: { type: "Fire Weapon", time: 36.50, param: -1, ship: "Janek Patrol", target: "Morningstar" }
+event: { type: "Damage", time: 36.72, vec: (1,-0.04,-0.3), param: (0,2), ship: "Morningstar", message: "Hull Impact" }
+event: { type: "Camera", time: 37.80, vec: (-1.58,0.09,1550), param: 3, target: "Janek Patrol" }
+event: { type: "Camera", time: 37.80, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Fire Weapon", time: 38.10, param: -1, ship: "Morningstar", target: "Janek Patrol" }
+event: { type: "Damage", time: 38.32, vec: (-1,-0.02,0.2), param: (0,3), ship: "Janek Patrol", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 39.30, param: -1, ship: "Morningstar", target: "Janek Patrol" }
+event: { type: "Damage", time: 39.52, vec: (-1,0.03,-0.16), param: (0,2), ship: "Janek Patrol", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 40.80, param: -1, ship: "Morningstar", target: "Janek Patrol" }
+event: { type: "Camera", time: 42.40, vec: (1.85,0.12,2700), param: 3, target: "Morningstar" }
+event: { type: "Camera", time: 42.40, vec: (0.08,0.004,-0.018), param: 5 }
+event: { type: "Fire Weapon", time: 42.60, param: -1, ship: "Janek Patrol", target: "Morningstar" }
+event: { type: "Damage", time: 42.82, vec: (1,-0.04,-0.3), param: (0,2), ship: "Morningstar", message: "Hull Impact" }
+event: { type: "Fire Weapon", time: 43.60, param: -1, ship: "Janek Patrol", target: "Morningstar" }
+event: { type: "Damage", time: 43.82, vec: (1,-0.02,0.2), param: (0,3), ship: "Morningstar", message: "Hull Impact" }
+
+event: { type: Camera,     time:  45, param: 3, target: "Ascendance", vec: (1.9,0.32,2550)           }
+event: { type: Display,               message: "Borovan Republic",      font: Limerick18,   color: 0xffffff80, fade: (1,7,1), rect: (20,20, 300,100) }
+
+
+event: { type: Camera,     time:  65, param: (6, 40),  target: "Archon",   vec: (0,0,1800) }
+event: { type: Display,               message: "Force:Space Fourth Fleet", font: Limerick18,   color: 0xffffff80, fade: (1,7,1), rect: (20,20, 300,100) }
+event: { type: Display,               message: "7th Carrier Group 'Titan'", font: Limerick12,  color: 0xffffff80, fade: (1,7,1), rect: (20,40, 300,100) }
+
+
+event: { type: EndScene,   time:  85, message: "Scene 1" }
+event: { type: Exit }
+
+// EOF

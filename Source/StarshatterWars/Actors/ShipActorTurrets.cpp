@@ -1,5 +1,6 @@
 #include "ShipActor.h"
 #include "Components/ChildActorComponent.h"
+#include "ImperialShipActor.h"
 #include "ShipWeaponMountComponent.h"
 #include "TurretActor.h"
 #include "TurretBaseActor.h"
@@ -95,7 +96,11 @@ void AShipActor::RebuildTurretActors()
     const FVector HullSize = HullMesh->GetStaticMesh()->GetBoundingBox().TransformBy(HullFrame).GetSize();
     const double Length = FMath::Max(HullSize.X, HullSize.Y);
     const double Beam = FMath::Min(HullSize.X, HullSize.Y);
-    const double Limit = FMath::Min(Length * MaxTurretLengthFraction, Beam * MaxTurretBeamFraction);
+    // The Imperial's deep hull and wide engine section overstate the space
+    // available at its individual gun mounts.
+    const double Limit = IsA<AImperialShipActor>()
+        ? FMath::Min(Length * .04, Beam * .13)
+        : FMath::Min(Length * MaxTurretLengthFraction, Beam * MaxTurretBeamFraction);
     if (Limit <= UE_DOUBLE_SMALL_NUMBER)
         return;
 

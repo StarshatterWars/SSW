@@ -4,29 +4,12 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Materials/MaterialInstanceDynamic.h"
 #include "../StarshatterWarsCharacter.h"
 
 namespace
 {
     constexpr double FlightDeckZ = -2034.1747;
     constexpr double MezzanineZ = FlightDeckZ + 1800.0;
-
-    FLinearColor CrewUniformColor(EOrionCrewRoute Duty, double Side)
-    {
-        switch (Duty)
-        {
-        case EOrionCrewRoute::Deck11:
-            return Side < 0.0 ? FLinearColor(FColor(230, 230, 225))     // Quality assurance
-                              : FLinearColor(FColor(125, 80, 47));      // Plane captain
-        case EOrionCrewRoute::Deck12:
-            return Side < 0.0 ? FLinearColor(FColor(244, 185, 32))      // Aircraft director
-                              : FLinearColor(FColor(43, 150, 60));      // Maintenance
-        case EOrionCrewRoute::EndStairs:
-            return FLinearColor(FColor(34, 99, 193));                   // Aircraft support
-        }
-        return FLinearColor::White;
-    }
 
     TArray<FVector> MakePatrol(double Side, EOrionCrewRoute Duty)
     {
@@ -99,17 +82,10 @@ APawn* UOrionCrewPatrolComponent::Spawn(USceneComponent& DeckFrame, UClass& Char
     Movement->SetMovementMode(MOVE_Walking);
     Movement->MaxWalkSpeed = 145.f;
 
-    // Manny's existing paint mask supplies a readable role color on the stand-in.
-    auto* Mesh = Crew->GetMesh();
-    const FHashedMaterialParameterInfo Tint(TEXT("Tint"));
-    const FLinearColor UniformColor = CrewUniformColor(Duty, Side);
-    for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
+    if (!Crew->UseOrionPilotAppearance())
     {
-        FLinearColor DefaultTint;
-        UMaterialInterface* Material = Mesh->GetMaterial(Slot);
-        if (Material && Material->GetVectorParameterValue(Tint, DefaultTint))
-            if (auto* Uniform = Mesh->CreateDynamicMaterialInstance(Slot))
-                Uniform->SetVectorParameterValue(TEXT("Tint"), UniformColor);
+        Crew->Destroy();
+        return nullptr;
     }
 
     auto* Patrol = NewObject<UOrionCrewPatrolComponent>(Crew);

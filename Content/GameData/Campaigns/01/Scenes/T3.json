@@ -7,6 +7,8 @@
   "storyPoints": 0,
   "rowName": "None",
   "id": 103,
+  "briefingVoiceOver": "A shuttle will transfer you from Orion to the surface at Janek Station for flight training. The fighter assigned by your mission is prepared at the airbase. Begin the surface lesson there. Your assignment is the 18th Trellis Wing aboard the CV6-Orion. The Third Fleet is participating in wargame exercises in the Janus system. Your squadron, the Avengers, are on temporary detached duty to Janek Station.As part of the exercise, you have been tasked with practicing take offs and landings, flying patrol patterns and destroying target drones in your sector.\n\nTraining - Practice airborne fighter operations.",
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T3.VO_C01_T3", "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T3.VO_C01_T3", "Aera": "/Game/Audio/Mission/Aera/VO_C01_T3.VO_C01_T3", "Omari": "/Game/Audio/Mission/Omari/VO_C01_T3.VO_C01_T3", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T3.VO_C01_T3", "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T3.VO_C01_T3", "Lani": "/Game/Audio/Mission/Lani/VO_C01_T3.VO_C01_T3", "Asha": "/Game/Audio/Mission/Asha/VO_C01_T3.VO_C01_T3"},
   "missionName": "Flight School",
   "maxPlayers": 0,
   "missionRegion": "Janek Station",

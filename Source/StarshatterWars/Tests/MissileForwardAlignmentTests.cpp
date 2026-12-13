@@ -27,8 +27,15 @@ bool FMissileForwardAlignmentTest::RunTest(const FString&)
         auto* Missile=World->SpawnActor<AMissileActor>(Class,Pose);
         if(!TestNotNull(TEXT("Saved missile spawns"),Missile))continue;
         TArray<UStaticMeshComponent*> Meshes;Missile->GetComponents(Meshes);int32 Bodies=0;
+        const UStaticMeshComponent* Nozzle = nullptr;
         for(auto* Mesh:Meshes)if(Mesh->GetStaticMesh()){
-            ++Bodies;
+            if (Mesh->GetFName() == TEXT("ThrusterDetail"))
+            {
+                Nozzle = Mesh;
+                TestEqual(TEXT("Thruster detail disables collision"), Mesh->GetCollisionEnabled(),
+                          ECollisionEnabled::NoCollision);
+            }
+            else ++Bodies;
             TestTrue(*(FString(Name)+TEXT(" nose agrees with actor forward")),Mesh->GetComponentTransform().TransformVector(FVector::RightVector).GetSafeNormal().Equals(Missile->GetActorForwardVector(),.0001));
             TestTrue(TEXT("Authored centre remains at attachment origin"),Mesh->GetRelativeLocation().IsNearlyZero(.001));
             const FTransform Before=Mesh->GetRelativeTransform();
@@ -36,6 +43,7 @@ bool FMissileForwardAlignmentTest::RunTest(const FString&)
             TestTrue(TEXT("Repeated construction does not compound -90 rotation"),Mesh->GetRelativeTransform().Equals(Before,.001));
         }
         TestTrue(TEXT("Actual body mesh checked"),Bodies>0);
+        TestNotNull(*(FString(Name) + TEXT(" uses its Orion thruster")), Nozzle);
         TestTrue(TEXT("Visual correction preserves actor pose and scale"),Missile->GetActorTransform().Equals(Pose,.001));
         TestTrue(TEXT("Exhaust remains behind missile centre"),Missile->TrailComponent->GetRelativeLocation().X<0);
         TestFalse(TEXT("Carried missile has no visible exhaust"),Missile->TrailComponent->IsVisible());

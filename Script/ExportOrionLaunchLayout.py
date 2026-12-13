@@ -16,6 +16,9 @@ def is_mounted_interior_sign(actor):
         or (folder in {"Orion Deck 11 starboard stairwell", "Orion Deck 11 port stairwell"} and label == "Deck 10 stairwell panel text")
         or (folder == "Orion frame corridor markings/Headers" and label == "Frame access header text")
         or (folder == "Orion Deck 11 corridor finishes/Frame headers" and label == "Deck 11 header text")
+        or (folder == "Orion Deck 11 approved room shells" and label.endswith(" / identifier"))
+        or (folder == "Orion Deck 10 replacement" and label in ("Deck 10 room identifier", "Deck 10 frame header"))
+        or (folder.startswith("Orion installed deck packs/") and label in ("Room identifier", "Frame identifier"))
         or (folder == "Orion interior consistency" and label == "Square wayfinding text")
         or (folder == "Orion accommodation position indicators" and label.endswith(" text"))
         or (folder == "Orion Deck 11 connector quarters" and label == "Officer quarters plate text")
@@ -93,8 +96,14 @@ def export_layout(player_start):
     beds = []
     seats = []
     popup_seats = defaultdict(list)
+    authored_poses = {"Sit": [], "Sleep": []}
+    furniture_poses = {"Sit": [], "Sleep": []}
     for actor in scene:
-        if isinstance(actor, unreal.OrionSeatActor):
+        if isinstance(actor, unreal.OrionPoseAnchorActor):
+            action = str(actor.get_editor_property("pose_action"))
+            if action in authored_poses:
+                authored_poses[action].append(actor.get_actor_transform())
+        if isinstance(actor, unreal.ChairActor):
             linked = actor.get_editor_property("linked_terminal")
             if linked:
                 popup_seats[linked.get_path_name()].append(actor.get_actor_transform())
@@ -162,7 +171,7 @@ def export_layout(player_start):
                 placement.set_editor_property("furnishings", props)
             quarters.append(placement)
             continue
-        if isinstance(actor, unreal.OrionSeatActor):
+        if isinstance(actor, unreal.ChairActor):
             if not actor.get_editor_property("linked_terminal"):
                 seats.append(actor.get_actor_transform())
             continue
@@ -220,6 +229,8 @@ def export_layout(player_start):
             transforms = [component.get_instance_transform(i, True) for i in range(count)]
             if floor_support:
                 add(component, transforms, walk=True, hidden=True)
+            elif actor.actor_has_tag(unreal.Name("OrionDeckPackWalls")):
+                add(component, transforms, walk=True)
             elif actor.actor_has_tag(unreal.Name("OrionDeckBand")):
                 add(component, transforms, door=actor.actor_has_tag(unreal.Name("OrionTransferDoorBand")))
             else:
@@ -238,14 +249,23 @@ def export_layout(player_start):
                 location.z -= 185
                 crew_doors.append(unreal.Transform(location=location))
             if not hidden or walk:
+                mesh = component.get_editor_property("static_mesh")
+                action = str(unreal.OrionPoseAnchorActor.get_furniture_pose(mesh))
+                if (not hidden and action in furniture_poses
+                        and not (action == "Sleep" and "bedframe" in mesh.get_name().lower())):
+                    center, extent = actor.get_actor_bounds(False)
+                    anchor = unreal.OrionPoseAnchorActor.get_furniture_pose_anchor(
+                        mesh, actor.get_actor_transform(), center.z - extent.z)
+                    furniture_poses[action].append(anchor)
                 door = ("recovery style transfer door " in label or
                         "closed fighter door backing" in label)
                 add(component, [actor.get_actor_transform()], markers.get(actor.get_path_name(), -1),
                     (actor.get_path_name() in lenses or "alert hallway strip" in label), walk, hidden, door)
         elif (isinstance(actor, unreal.OrionCorridorPanel)
-              and str(actor.get_folder_path()) in ("Orion corridor ceiling kit", "Orion live Deck 11 crossovers", "Orion frame corridor windows")):
+              and str(actor.get_folder_path()) in ("Orion corridor ceiling kit", "Orion live Deck 11 crossovers",
+                                                    "Orion frame corridor windows", "Orion corridor bulkheads")):
             live_crossover = str(actor.get_folder_path()) == "Orion live Deck 11 crossovers"
-            if live_crossover and (actor.get_editor_property("has_door")
+            if (live_crossover or str(actor.get_folder_path()) == "Orion corridor bulkheads") and (actor.get_editor_property("has_door")
                                    or actor.get_editor_property("has_double_door")):
                 mount = actor.get_editor_property("door_mount")
                 offset = mount.translation
@@ -253,7 +273,7 @@ def export_layout(player_start):
                 panel = unreal.OrionDoorPanelPlacement()
                 panel.set_editor_property("panel_class", actor.get_class())
                 panel.set_editor_property("transform", actor.get_actor_transform())
-                for key in ("door_type", "door_mount", "door_label", "stripe_material", "has_window", "has_double_door",
+                for key in ("door_type", "door_mount", "door_label", "stripe_material", "has_window", "has_double_door", "normally_open",
                             "has_picture", "picture_type", "show_deck_indicator", "deck_indicator_text"):
                     panel.set_editor_property(key, actor.get_editor_property(key))
                 door_panels.append(panel)
@@ -388,7 +408,8 @@ def export_layout(player_start):
     layout.set_editor_property("fighter_lift_positions", fighter_lifts)
     layout.set_editor_property("pilot_lift", pilot_lift)
     layout.set_editor_property("personnel_lifts", personnel_lifts)
-    layout.set_editor_property("officer_quarters", quarters)
+    from PackOrionInteriorSections import pack_interior
+    pack_interior(layout, quarters, interior_signs)
     assert len(crew_doors) == 20 + visible_doors, (len(crew_doors), visible_doors)
     unreal.log(f"ORION_PERSONNEL_DOORS_BAKED count={len(crew_doors)} authored={visible_doors}")
     cabinets = []
@@ -401,6 +422,14 @@ def export_layout(player_start):
         placement.set_editor_property('closed_collision_extent',collision)
         cabinets.append(placement)
     layout.set_editor_property("cabinet_doors", cabinets)
+    for action, target in (("Sit", seats), ("Sleep", beds)):
+        authored = authored_poses[action]
+        for anchor in furniture_poses[action]:
+            point = anchor.translation
+            if any((pose.translation - point).length() < 100 for pose in authored):
+                continue
+            target.append(anchor)
+    unreal.log(f"ORION_FURNITURE_POSES chairs={len(seats)} beds={len(beds)}")
     layout.set_editor_property("beds", beds)
     layout.set_editor_property("seats", seats)
     layout.set_editor_property("crew_bulkhead_doors", crew_doors)

@@ -26,7 +26,7 @@ function Get-DefaultReleaseNotes([string]$Root, [string]$Feed, [string]$Version)
     if ($LASTEXITCODE -ne 0) { return $heading }
     $notes = $heading
     foreach ($subject in $subjects | Where-Object { $_ -and $_ -notmatch '^Record verified Windows build ' }) {
-        $line = "`n• $subject"
+        $line = "`n- $subject"
         if ($notes.Length + $line.Length -le 500) { $notes += $line }
     }
     return $notes

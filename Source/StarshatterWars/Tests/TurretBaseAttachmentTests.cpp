@@ -24,7 +24,7 @@ bool FTurretBaseAttachmentTest::RunTest(const FString&)
     const auto Before=WeaponDesignRegistry::GetAll();const auto ShipsBefore=ShipDesignRegistry::GetAll();
     ON_SCOPE_EXIT{ShipDesignRegistry::Clear();WeaponDesignRegistry::Clear();for(const auto& P:Before)WeaponDesignRegistry::RegisterDesign(P.Key,P.Value);for(const auto& P:ShipsBefore)ShipDesignRegistry::RegisterDesign(P.Key,P.Value);};
     auto* Importer=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());
-    const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/Wep.def");const auto Ansi=StringCast<ANSICHAR>(*File);Importer->LoadWeaponDesign(Ansi.Get());
+    Importer->LoadWeaponDesigns();
     // Renamed DEF keys and old saved model references resolve identically.
     TestEqual(TEXT("LCA model alias"),TurretBaseCatalog::NativeClass(TEXT("LCATurretBase")).Get(),TurretBaseCatalog::NativeClass(TEXT("LCaTurretBase")).Get());
     TestEqual(TEXT("Blockade model alias"),TurretBaseCatalog::NativeClass(TEXT("BlockadeTurretBase")).Get(),TurretBaseCatalog::NativeClass(TEXT("mine_base")).Get());

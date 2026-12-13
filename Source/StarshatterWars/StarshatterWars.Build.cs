@@ -37,8 +37,11 @@ public class StarshatterWars : ModuleRules
         {
             "Niagara",
             "NiagaraCore",
+            "IKRig",
+            "AnimationCore",
             "GameplayTags",
             "PoseSearch",
+            "Mover",
             "RenderCore",
             "ImageCore",
             "PhysicsCore",
@@ -58,6 +61,13 @@ public class StarshatterWars : ModuleRules
             "WorldScapeNoise",
             "WorldScapeFoliages",
         });
+
+        bool bBriefingNarration = Target.Type != TargetType.Server &&
+            (Target.Platform == UnrealTargetPlatform.Win64 || Target.Platform == UnrealTargetPlatform.Linux ||
+             Target.Platform == UnrealTargetPlatform.LinuxArm64 || Target.Platform == UnrealTargetPlatform.Mac);
+        PrivateDefinitions.Add("WITH_SSW_BRIEFING_NARRATION=" + (bBriefingNarration ? "1" : "0"));
+        if (bBriefingNarration)
+            PrivateDependencyModuleNames.Add("TextToSpeech");
 
         // The supplied Vortex Pack currently declares Win64 and Mac support.
         if (Target.Platform == UnrealTargetPlatform.Win64 || Target.Platform == UnrealTargetPlatform.Mac)
@@ -102,6 +112,7 @@ public class StarshatterWars : ModuleRules
         {
             Path.Combine(ModuleDirectory, "System"),
             Path.Combine(ModuleDirectory, "Player"),
+            Path.Combine(ModuleDirectory, "Hyper"),
             Path.Combine(ModuleDirectory, "Planners"),
             Path.Combine(ModuleDirectory, "Environment"),
             Path.Combine(ModuleDirectory, "Screen"),

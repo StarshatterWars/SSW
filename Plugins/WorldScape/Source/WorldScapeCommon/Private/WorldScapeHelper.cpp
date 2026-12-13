@@ -77,7 +77,11 @@ FVector WorldScapeHelper::GetSeedOffset(int32 Seed) {
 
 float WorldScapeHelper::GetFalloff(double pos, double edgefalloff)
 {
-	return NoiseMathUtils::Clamp((0.5 / edgefalloff) - abs(0.5 - pos) / edgefalloff, 0., 1.);
+	if (edgefalloff <= 0.0)
+	{
+		return pos >= 0.0 && pos <= 1.0 ? 1.0f : 0.0f;
+	}
+	return NoiseMathUtils::Clamp((0.5 - abs(0.5 - pos)) / edgefalloff, 0., 1.);
 }
 
 

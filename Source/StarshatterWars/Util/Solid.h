@@ -92,7 +92,6 @@ public:
     virtual void   UpdateShadows(List<SimLight>& lights);
     List<Shadow>& GetShadows() { return shadows; }
 
-    bool           Load(const char* mag_file, double scale = 1.0);
     bool           Load(ModelFile* loader, double scale = 1.0);
     void           UseModel(SimModel* model);
     void           ClearModel();

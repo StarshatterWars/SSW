@@ -25,17 +25,17 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Temperature")
 		float TemperatureLandintensity = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Temperature")
-		float TemperatureLandPower = 1.3;
+		float TemperatureLandPower = 1.3f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Temperature")
-		float TemperatureWeight = -0.032;
+		float TemperatureWeight = -0.032f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Temperature")
-		float TemperatureNoiseScale1 = 0.001;
+		float TemperatureNoiseScale1 = 0.001f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Temperature")
-		float TemperatureNoiseOffset = 0.588;
+		float TemperatureNoiseOffset = 0.588f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
 		float PlanetaryHeight = 0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Temperature")
-		float TemperatureOffset2 = -0.115;
+		float TemperatureOffset2 = -0.115f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Temperature")
 		float TemperaturePolarSharpness = 2.0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
@@ -59,7 +59,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
 		float WarpScale2 = 3.0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
-		float Warp2Scale2 = 0.01;
+		float Warp2Scale2 = 0.01f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
 		float WarpIntensity2 = 900.0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
@@ -67,7 +67,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
 		float continentalwarpcale = 4.0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
-		float continentalwarp2Scale = 0.007;
+		float continentalwarp2Scale = 0.007f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General")
 		bool bIgnorePlanetaryHeightmap = false;
 
@@ -86,52 +86,52 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Beach")
 		float BeachMask = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Beach")
-		float BeachMaskOffset = 1.188;
+		float BeachMaskOffset = 1.188f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Beach")
-		float BeachMaskWeight = 0.428;
+		float BeachMaskWeight = 0.428f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Beach")
-		float BeachHeight = 0.001;
+		float BeachHeight = 0.001f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Beach")
-		float BeachScale = 0.2;
+		float BeachScale = 0.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Beach")
-		float BeachHeight2 = -0.0005;
+		float BeachHeight2 = -0.0005f;
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2")
-		float RiverVienScale = 0.028;
+		float RiverVienScale = 0.028f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2")
-		float RiverHeightScale = -0.004382;
+		float RiverHeightScale = -0.004382f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2")
-		float RiverSharpness = 59.275;
+		float RiverSharpness = 59.275f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2")
 		float RiverBumpiness = 4.0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2")
-		float RiverBumpinessIntensity = 0.4;
+		float RiverBumpinessIntensity = 0.4f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2")
-		float RiverBumpinessOffset = 1.071;
+		float RiverBumpinessOffset = 1.071f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2|RiverWarp")
 		float RiverWarpIntensity = 2.09f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2|RiverWarp")
-		float Warp3Scape = 1.41;
+		float Warp3Scape = 1.41f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2|RiverWarp")
-		float RiverWarpScale = 0.7;
+		float RiverWarpScale = 0.7f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2|RiverBranches")
-		float RiverBranchScale = 0.31;
+		float RiverBranchScale = 0.31f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River2|RiverBranches")
-		float RiverBranchSharpness = 8.664;
+		float RiverBranchSharpness = 8.664f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
 		float RiverMask = 9;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
-		float RiverMaskOffset = 3.48;
+		float RiverMaskOffset = 3.48f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
 		float RiverMaskWeight = 40;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
-		float RiverHeight = -0.1;
+		float RiverHeight = -0.1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
-		float RiverScale = 0.04;
+		float RiverScale = 0.04f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
-		float RiverScale2 = 0.01;
+		float RiverScale2 = 0.01f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
 		float RiverHeight2 = 0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|River")
@@ -140,9 +140,9 @@ public:
 		float RiverPow3 = 2;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
-		float OceanFloorHeight = 0.015;
+		float OceanFloorHeight = 0.015f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
-		float OceanFloorBaseHeight = -0.1;
+		float OceanFloorBaseHeight = -0.1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
 		float OceanFloorScale = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
@@ -150,9 +150,9 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
 		float OceanFloorLacunarity = 2.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
-		float OceanFloorPersistence = 0.4;
+		float OceanFloorPersistence = 0.4f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
-		float OceanFloorWeight = 2.1;
+		float OceanFloorWeight = 2.1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
 		int OceanFloorWeightOctave = 10;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ocean")
@@ -162,39 +162,39 @@ public:
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainHeight = 1.05;
+		float MountainHeight = 1.05f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainHeightOffset = 0.1;
+		float MountainHeightOffset = 0.1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		FVector MountainShift;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		float MountainHeightPower = 10.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainScale = 0.2;
+		float MountainScale = 0.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		int MountainOctave = 8;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainLacunarity = 2.6;
+		float MountainLacunarity = 2.6f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainPersistence = 0.35;
+		float MountainPersistence = 0.35f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainWeight = 1.45;
+		float MountainWeight = 1.45f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountainWeightScale = 0.0025;
+		float MountainWeightScale = 0.0025f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		float MountainWeightPower = 12;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountWarpScale = 0.9;
+		float MountWarpScale = 0.9f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
-		float MountWarp2Scale = 0.9;
+		float MountWarp2Scale = 0.9f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Mountain")
 		float MountainWarpInsesnity = 1;
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
-		float ExteameHillsHeight = 0.05;
+		float ExteameHillsHeight = 0.05f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
-		float ExteameHillsHeightOffset = 0.02;
+		float ExteameHillsHeightOffset = 0.02f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
 		float ExteameHillsHeightPower = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
@@ -202,49 +202,49 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
 		int ExteameHillsOctave = 4;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
-		float ExteameHillsLacunarity = 2.7;
+		float ExteameHillsLacunarity = 2.7f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
-		float ExteameHillsPersistence = 0.41;
+		float ExteameHillsPersistence = 0.41f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
-		float ExteameHillsWeight = 1.7;
+		float ExteameHillsWeight = 1.7f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
-		float ExteameHillsWeightScale = 0.0025;
+		float ExteameHillsWeightScale = 0.0025f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
 		float ExteameHillsWeightPower = 3;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
-		float ExteameHillsWarpScale = 0.06;
+		float ExteameHillsWarpScale = 0.06f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
 		float ExteameHillsWarp2Scale = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|ExteameHills")
 		float ExteameHillsWarpInsesnity = 3;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillHeight = .1;
+		float HillHeight = .1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
 		float HillScale = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
 		int HillOctave = 8;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillLacunarity = 2.3;
+		float HillLacunarity = 2.3f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillPersistence = 0.4;
+		float HillPersistence = 0.4f;
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill2")
-		float HillHeight2 = .1;
+		float HillHeight2 = .1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill2")
-		float HillScale2 = 0.8;
+		float HillScale2 = 0.8f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill2")
 		int HillOctave2 = 4;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill2")
-		float HillLacunarity2 = 2.3;
+		float HillLacunarity2 = 2.3f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill2")
-		float HillPersistence2 = 0.6;
+		float HillPersistence2 = 0.6f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill2")
 		float MaskScale = 3;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill2")
-		float MaskScaleIntesnity = 0.6;
+		float MaskScaleIntesnity = 0.6f;
 
 };
 

@@ -238,6 +238,7 @@
       "Empire": "Marakan",
       "CampaignId": 1,
       "Title": "Hegemony Flight Induction",
+      "IntroScene": "HegemonyFlightInduction",
       "Body": "Cmdr. Varen Keth assigns the pilot to Manticore. Surface exercises operate from Tiger Base. Complete lessons in order; advanced commands require rank and the appropriate ship-command skill.",
       "FirstMissionId": 101,
       "PrerequisiteMissionIds": [],

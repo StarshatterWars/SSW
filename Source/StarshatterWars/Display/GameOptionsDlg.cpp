@@ -13,6 +13,8 @@
 // UMG
 #include "Components/Button.h"
 #include "Components/ComboBoxString.h"
+#include "Components/Slider.h"
+#include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 
@@ -25,6 +27,34 @@
 #include "PlayerCharacter.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogGameOptionsDlg, Log, All);
+
+namespace
+{
+    struct FHUDColorPreset
+    {
+        const TCHAR* Name;
+        int32 Color;
+    };
+
+    constexpr FHUDColorPreset HUDColorPresets[] = {
+        {TEXT("RED"), HUDView::FirstCustomHUDColor},
+        {TEXT("ORANGE"), 2},
+        {TEXT("YELLOW"), HUDView::FirstCustomHUDColor + 60},
+        {TEXT("GREEN"), 0},
+        {TEXT("CYAN"), 1},
+        {TEXT("BLUE"), HUDView::FirstCustomHUDColor + 240},
+        {TEXT("MAGENTA"), HUDView::FirstCustomHUDColor + 300},
+        {TEXT("VIOLET"), HUDView::FirstCustomHUDColor + 270},
+        {TEXT("GRAY"), HUDView::GrayHUDColor},
+        {TEXT("WHITE"), 3},
+    };
+
+    constexpr int32 CustomHUDColorOption = UE_ARRAY_COUNT(HUDColorPresets);
+    constexpr int32 WhiteHUDColorOption = CustomHUDColorOption - 1;
+    constexpr int32 GrayHUDColorOption = CustomHUDColorOption - 2;
+    constexpr float HUDHueRange = .9f;
+    constexpr float GrayHUDSliderValue = .94f;
+}
 
 UGameOptionsDlg::UGameOptionsDlg(const FObjectInitializer& ObjectInitializer)
     : Super(ObjectInitializer)
@@ -189,6 +219,12 @@ void UGameOptionsDlg::BuildGameRows()
     AddLabeledRow(TEXT("AI DIFFICULTY"), AIDifficultyCombo, W);
     AddLabeledRow(TEXT("HUD MODE"), HudModeCombo, W);
     AddLabeledRow(TEXT("HUD COLOR"), HudColorCombo, W);
+    if (!HudHueSlider)
+    {
+        HudHueSlider = WidgetTree->ConstructWidget<USlider>(USlider::StaticClass(), TEXT("HudHueSlider"));
+        HudHueSlider->OnValueChanged.AddUniqueDynamic(this, &UGameOptionsDlg::OnHudHueChanged);
+    }
+    AddLabeledRow(TEXT("HUD HUE"), HudHueSlider, W);
     AddLabeledRow(TEXT("FRIENDLY FIRE"), FriendlyFireCombo, W);
     AddLabeledRow(TEXT("GRID MODE"), GridModeCombo, W);
     AddLabeledRow(TEXT("GUNSIGHT"), GunsightCombo, W);
@@ -283,14 +319,12 @@ void UGameOptionsDlg::BuildHudModeListIfNeeded()
 void UGameOptionsDlg::BuildHudColorListIfNeeded()
 {
     if (!HudColorCombo) return;
-    if (HudColorCombo->GetOptionCount() > 0) return;
+    if (HudColorCombo->FindOptionIndex(TEXT("CUSTOM")) != INDEX_NONE) return;
 
     HudColorCombo->ClearOptions();
-    HudColorCombo->AddOption(TEXT("GREEN"));
-    HudColorCombo->AddOption(TEXT("AMBER"));
-    HudColorCombo->AddOption(TEXT("CYAN"));
-    HudColorCombo->AddOption(TEXT("WHITE"));
-    HudColorCombo->SetSelectedIndex(0);
+    for (const FHUDColorPreset& Preset : HUDColorPresets)
+        HudColorCombo->AddOption(Preset.Name);
+    HudColorCombo->AddOption(TEXT("CUSTOM"));
 }
 
 void UGameOptionsDlg::BuildFriendlyFireListIfNeeded()
@@ -361,7 +395,33 @@ void UGameOptionsDlg::RefreshFromModel()
     if (LandingsCombo)     LandingsCombo->SetSelectedIndex(LandingModelIndex);
 
     if (HudModeCombo)      HudModeCombo->SetSelectedIndex(HudModeIndex);
-    if (HudColorCombo)     HudColorCombo->SetSelectedIndex(HudColorIndex);
+    {
+        TGuardValue<bool> Guard(bRefreshingHudColor, true);
+        if (HudColorCombo)
+        {
+            int32 PresetIndex = CustomHUDColorOption;
+            for (int32 Index = 0; Index < CustomHUDColorOption; ++Index)
+            {
+                if (HUDColorPresets[Index].Color == HudColorIndex)
+                {
+                    PresetIndex = Index;
+                    break;
+                }
+            }
+            HudColorCombo->SetSelectedIndex(PresetIndex);
+        }
+        if (HudHueSlider)
+        {
+            if (HudColorIndex == HUDColorPresets[WhiteHUDColorOption].Color)
+                HudHueSlider->SetValue(1.f);
+            else if (HudColorIndex == HUDView::GrayHUDColor)
+                HudHueSlider->SetValue(GrayHUDSliderValue);
+            else if (HUDView::IsCustomHUDColor(HudColorIndex))
+                HudHueSlider->SetValue(static_cast<float>(HudColorIndex - HUDView::FirstCustomHUDColor)
+                    / static_cast<float>(HUDView::CustomHUDHueCount - 1) * HUDHueRange);
+            HudHueSlider->SetSliderBarColor(FLinearColor(HUDView::HUDPaletteColor(HudColorIndex)));
+        }
+    }
     if (FriendlyFireCombo) FriendlyFireCombo->SetSelectedIndex(FriendlyFireIndex);
 
     if (FlyingStartCombo)  FlyingStartCombo->SetSelectedIndex(FlyingStartIndex);
@@ -386,7 +446,7 @@ void UGameOptionsDlg::PushToModel()
             Player->SetAILevel(AIDifficultyCombo->GetOptionCount() - AIDifficultyCombo->GetSelectedIndex() - 1);
 
         if (HudModeCombo)      Player->SetHUDMode(HudModeCombo->GetSelectedIndex());
-        if (HudColorCombo)     Player->SetHUDColor(HudColorCombo->GetSelectedIndex());
+        if (HudColorCombo)     Player->SetHUDColor(HudColorIndex);
         if (FriendlyFireCombo) Player->SetFriendlyFire(FriendlyFireCombo->GetSelectedIndex());
         if (GridModeCombo)     Player->SetGridMode(GridModeCombo->GetSelectedIndex());
         if (GunsightCombo)     Player->SetGunsight(GunsightCombo->GetSelectedIndex());
@@ -398,13 +458,13 @@ void UGameOptionsDlg::PushToModel()
     if (LandingsCombo)    Ship::SetLandingModel(LandingsCombo->GetSelectedIndex());
 
     if (HudModeCombo)  HUDView::SetArcade(HudModeCombo->GetSelectedIndex() > 0);
-    if (HudColorCombo) HUDView::SetDefaultColorSet(HudColorCombo->GetSelectedIndex());
+    if (HudColorCombo) HUDView::SetDefaultColorSet(HudColorIndex);
 
     if (FriendlyFireCombo)
         Ship::SetFriendlyFireLevel((float)FriendlyFireCombo->GetSelectedIndex() / 4.0f);
 
     if (HUDView* Hud = HUDView::GetInstance())
-        if (HudColorCombo) Hud->SetHUDColorSet(HudColorCombo->GetSelectedIndex());
+        if (HudColorCombo) Hud->SetHUDColorSet(HudColorIndex);
 
     bDirty = false;
 }
@@ -460,7 +520,59 @@ void UGameOptionsDlg::OnFlyingStartChanged(FString, ESelectInfo::Type) { bDirty 
 void UGameOptionsDlg::OnLandingsChanged(FString, ESelectInfo::Type) { bDirty = true; bClosed = false; }
 void UGameOptionsDlg::OnAIDifficultyChanged(FString, ESelectInfo::Type) { bDirty = true; bClosed = false; }
 void UGameOptionsDlg::OnHudModeChanged(FString, ESelectInfo::Type) { bDirty = true; bClosed = false; }
-void UGameOptionsDlg::OnHudColorChanged(FString, ESelectInfo::Type) { bDirty = true; bClosed = false; }
+void UGameOptionsDlg::OnHudColorChanged(FString, ESelectInfo::Type)
+{
+    if (bRefreshingHudColor || !HudColorCombo)
+        return;
+
+    const int32 Selected = HudColorCombo->GetSelectedIndex();
+    if (Selected == INDEX_NONE)
+        return;
+    if (Selected == CustomHUDColorOption && HudHueSlider)
+    {
+        OnHudHueChanged(HudHueSlider->GetValue());
+        return;
+    }
+    if (Selected < 0 || Selected >= CustomHUDColorOption)
+        return;
+    HudColorIndex = HUDColorPresets[Selected].Color;
+    if (HudHueSlider)
+    {
+        if (Selected == WhiteHUDColorOption)
+            HudHueSlider->SetValue(1.f);
+        else if (Selected == GrayHUDColorOption)
+            HudHueSlider->SetValue(GrayHUDSliderValue);
+        else if (HUDView::IsCustomHUDColor(HudColorIndex))
+            HudHueSlider->SetValue(static_cast<float>(HudColorIndex - HUDView::FirstCustomHUDColor)
+                / static_cast<float>(HUDView::CustomHUDHueCount - 1) * HUDHueRange);
+        HudHueSlider->SetSliderBarColor(FLinearColor(HUDView::HUDPaletteColor(HudColorIndex)));
+    }
+    bDirty = true;
+    bClosed = false;
+}
+
+void UGameOptionsDlg::OnHudHueChanged(float Value)
+{
+    if (bRefreshingHudColor)
+        return;
+
+    TGuardValue<bool> Guard(bRefreshingHudColor, true);
+    int32 Option = CustomHUDColorOption;
+    if (Value >= .98f)
+        Option = WhiteHUDColorOption;
+    else if (Value > HUDHueRange)
+        Option = GrayHUDColorOption;
+
+    const int32 Hue = FMath::RoundToInt(FMath::Clamp(Value / HUDHueRange, 0.f, 1.f)
+        * static_cast<float>(HUDView::CustomHUDHueCount - 1));
+    HudColorIndex = Option == CustomHUDColorOption ? HUDView::FirstCustomHUDColor + Hue : HUDColorPresets[Option].Color;
+    if (HudColorCombo)
+        HudColorCombo->SetSelectedIndex(Option);
+    if (HudHueSlider)
+        HudHueSlider->SetSliderBarColor(FLinearColor(HUDView::HUDPaletteColor(HudColorIndex)));
+    bDirty = true;
+    bClosed = false;
+}
 void UGameOptionsDlg::OnFriendlyFireChanged(FString, ESelectInfo::Type) { bDirty = true; bClosed = false; }
 void UGameOptionsDlg::OnGridModeChanged(FString, ESelectInfo::Type) { bDirty = true; bClosed = false; }
 void UGameOptionsDlg::OnGunsightChanged(FString, ESelectInfo::Type) { bDirty = true; bClosed = false; }

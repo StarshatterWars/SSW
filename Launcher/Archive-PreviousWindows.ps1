@@ -50,8 +50,11 @@ foreach ($package in $expired) {
     try {
         $entries = @($archive.Entries | Where-Object Name)
         if ($entries.Count -ne $files.Count) { throw "Backup has an unexpected file count: $zip" }
+        $prefix = $package.Name + '/'
+        $hasPackageRoot = !($entries | Where-Object { !$_.FullName.StartsWith($prefix, [StringComparison]::Ordinal) } | Select-Object -First 1)
         foreach ($file in $files) {
             $name = [IO.Path]::GetRelativePath($source, $file.FullName).Replace('\', '/')
+            if ($hasPackageRoot) { $name = $prefix + $name }
             $entry = $archive.GetEntry($name)
             if (!$entry -or $entry.Length -ne $file.Length) { throw "Backup is missing or incomplete: $name" }
             $stream = $entry.Open()

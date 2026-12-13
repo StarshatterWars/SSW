@@ -7,6 +7,8 @@
 	"storyPoints": 250,
 	"rowName": "None",
 	"id": 2201,
+	"briefingVoiceOver": "Protect Tal Vesta Stellar Observatory. Intercept Kendra and Pelorat.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief", "Aera": "/Game/Audio/Mission/Aera/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief", "Omari": "/Game/Audio/Mission/Omari/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief", "Lani": "/Game/Audio/Mission/Lani/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief", "Asha": "/Game/Audio/Mission/Asha/VO_C02_ResearchLabRelief.VO_C02_ResearchLabRelief"},
 	"missionName": "Research Lab: Relief Corridor",
 	"maxPlayers": 0,
 	"missionRegion": "Meridian",

@@ -1,6 +1,5 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
-#include "DataLoader.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
@@ -13,9 +12,14 @@ bool FFileEnumerationTest::RunTest(const FString& Parameters)
     IFileManager::Get().MakeDirectory(*(Root/TEXT("Sub")),true);
     FFileHelper::SaveStringToFile(TEXT("fixture"),*A);FFileHelper::SaveStringToFile(TEXT("fixture"),*B);FFileHelper::SaveStringToFile(TEXT("fixture"),*C);
     ON_SCOPE_EXIT {IFileManager::Get().Delete(*A);IFileManager::Get().Delete(*B);IFileManager::Get().Delete(*C);};
-    DataLoader Loader;Loader.SetDataPath(TCHAR_TO_ANSI(*(Root+TEXT("/"))));List<Text> Files;
-    TestEqual(TEXT("Recursive filter discovers root and nested tracks"),Loader.ListFiles("*.ogg",Files,true),2);
-    TestTrue(TEXT("Paths remain relative to requested data folder"),Files.size()==2&&FString(ANSI_TO_TCHAR(Files[0]->data()))==TEXT("Flight-loop.ogg")&&FString(ANSI_TO_TCHAR(Files[1]->data()))==TEXT("Sub/Combat-loop.ogg"));
-    Files.destroy();TestEqual(TEXT("Nonrecursive filter excludes child folder"),Loader.ListFiles("*.ogg",Files,false),1);Files.destroy();return true;
+    TArray<FString> Files;
+    IFileManager::Get().FindFilesRecursive(Files, *Root, TEXT("*.ogg"), true, false);
+    Files.Sort();
+    TestEqual(TEXT("Recursive filter discovers root and nested tracks"), Files.Num(), 2);
+    TestTrue(TEXT("Paths resolve to both authored locations"), Files.Contains(A) && Files.Contains(B));
+    Files.Reset();
+    IFileManager::Get().FindFiles(Files, *(Root / TEXT("*.ogg")), true, false);
+    TestEqual(TEXT("Nonrecursive filter excludes child folder"), Files.Num(), 1);
+    return true;
 }
 #endif

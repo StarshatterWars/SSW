@@ -66,9 +66,16 @@ def room_classes():
         'MEDBAY': [prop(BED,side*248,y,0,113,224,123,180)
                    for side in (-1,1) for y in (325,665)]
                   +[prop(CABINET,x,873,0,135,62,180) for x in (-258,258)],
-        'MEDICAL STORES': [prop(CABINET,side*297,y,0,92,135,183,side*90)
-                           for side in (-1,1) for y in (285,480,675)]
-                          +[prop(CRATE,x,862,0,84,67,76) for x in (-260,260)],
+        'MEDICAL STORES': [
+            prop('/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack',
+                 side*330,y,0,115,145,190,-90*side)
+            for side in (-1,1) for y in (230,420,610)
+        ] + [
+            prop('/Game/Models/Orion/RoomEquipment/SM_OrionFlightMaintenanceBench',
+                 -325,810,0,130,155,95,90),
+            prop('/Game/Models/Orion/Medbay/SM_OrionIsolationControlPanel',
+                 335,807,96,80,48,56,-90),
+        ],
     }
     assets = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
     result = {}

@@ -5,6 +5,9 @@
 #include "../AIAgent/TransactionAI.h"
 #include "../System/StarshatterPlayerSubsystem.h"
 #include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -17,10 +20,18 @@ AOrionRangeScore::AOrionRangeScore()
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("LaneOrigin")));
     Scoreboard = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Scoreboard"));
     Scoreboard->SetupAttachment(GetRootComponent());
-    Scoreboard->SetRelativeLocation(FVector(85, 0, 205));
+    ScoreboardHousing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ScoreboardHousing"));
+    ScoreboardHousing->SetupAttachment(GetRootComponent());
+    ScoreboardHousing->SetRelativeLocation(FVector(85, 0, 183));
+    ScoreboardHousing->SetRelativeScale3D(FVector(.08, 1.25, .68));
+    ScoreboardHousing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ScoreboardHousing->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+    ScoreboardHousing->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Models/Orion/Bridge/M_OrionCommandGunmetal.M_OrionCommandGunmetal")));
+    Scoreboard->SetRelativeLocation(FVector(80, 0, 211));
     Scoreboard->SetRelativeRotation(FRotator(0, 180, 0));
     Scoreboard->SetHorizontalAlignment(EHTA_Center);
-    Scoreboard->SetWorldSize(12.f);
+    Scoreboard->SetWorldSize(7.f);
     Scoreboard->SetTextRenderColor(FColor(125, 225, 245));
 }
 
@@ -54,10 +65,19 @@ bool AOrionRangeScore::AcceptsAim(FVector Direction) const
 void AOrionRangeScore::PublishScore()
 {
     const FText Hint = !IsComplete() ? INVTEXT("LMB  TRAINING SHOT")
-        : GetRedeemableCredits() > 0 ? INVTEXT("E  CLAIM CREDITS")
-        : bRedeemed ? INVTEXT("PAID  |  E  NEW ROUND") : INVTEXT("E  NEW ROUND");
-    Scoreboard->SetText(FText::Format(INVTEXT("GROPOS RANGE\nSHOTS {0}/{1}   HITS {2}   SCORE {3}\n{4}"),
-        FText::AsNumber(Shots), FText::AsNumber(ShotsPerRound), FText::AsNumber(Hits), FText::AsNumber(Score), Hint));
+        : HasUnclaimedScore() ? INVTEXT("E  RECORD ROUND")
+        : bRedeemed ? INVTEXT("RECORDED  |  E  NEW ROUND") : INVTEXT("E  NEW ROUND");
+
+    TArray<FString> TopScores;
+    if (const UGameInstance* Game = GetGameInstance())
+        if (const auto* Players = Game->GetSubsystem<UStarshatterPlayerSubsystem>(); Players && Players->HasLoaded())
+            for (const int32 Entry : Players->GetPlayerInfo().OrionGroposTopScores)
+                TopScores.Add(FText::AsNumber(Entry).ToString());
+    const FText Best = TopScores.IsEmpty() ? INVTEXT("NO RECORDED ROUNDS")
+        : FText::FromString(FString::Join(TopScores, TEXT("  /  ")));
+
+    Scoreboard->SetText(FText::Format(INVTEXT("GROPOS RANGE\nSHOTS {0}/{1}   HITS {2}   SCORE {3}\nPERSONAL TOP SCORES\n{4}\n{5}"),
+        FText::AsNumber(Shots), FText::AsNumber(ShotsPerRound), FText::AsNumber(Hits), FText::AsNumber(Score), Best, Hint));
     OnScoreChanged.Broadcast(Shots, Hits, Score);
 }
 
@@ -112,7 +132,7 @@ bool AOrionRangeScore::RedeemRound()
 bool AOrionRangeScore::RedeemRoundFor(UStarshatterPlayerSubsystem& Players)
 {
     const int32 Credits = GetRedeemableCredits();
-    if (Credits <= 0 || !Players.HasLoaded())
+    if (!HasUnclaimedScore() || !Players.HasLoaded())
     {
         return false;
     }
@@ -125,21 +145,30 @@ bool AOrionRangeScore::RedeemRoundFor(UStarshatterPlayerSubsystem& Players)
     }
 
     FEconomyState Before = Ledger;
-    if (!TransactionAI::ReconcileExternalBalance(Ledger, FEconomyLedger::Pilot(), Balance + Credits,
+    if (Credits > 0 && !TransactionAI::ReconcileExternalBalance(Ledger, FEconomyLedger::Pilot(), Balance + Credits,
         TEXT("Orion range qualification"), TEXT("Orion training range"), EWalletTransactionCategory::MissionReward,
         RoundReceipt, RoundReceipt))
     {
         return false;
     }
 
+    auto& TopScores = Players.GetMutablePlayerInfo().OrionGroposTopScores;
+    const TArray<int32> PreviousScores = TopScores;
+    TopScores.Add(Score);
+    TopScores.Sort(TGreater<int32>());
+    if (TopScores.Num() > 5)
+        TopScores.SetNum(5);
+
     if (!Players.SaveActivePlayerProgress())
     {
         Ledger = MoveTemp(Before);
+        TopScores = PreviousScores;
         return false;
     }
 
     RoundReceipt.Invalidate();
     bRedeemed = true;
-    PublishScore();
+    for (TActorIterator<AOrionRangeScore> It(GetWorld()); It; ++It)
+        It->PublishScore();
     return true;
 }

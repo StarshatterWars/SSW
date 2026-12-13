@@ -434,6 +434,8 @@ public:
     bool              IsStarship() const;
     FVector GetCombatAllocation() const;
     void SetCombatAllocation(FVector Shares);
+    void ResetCombatAllocation();
+    bool HasManualCombatAllocation() const { return !CombatAllocation.IsNearlyZero(); }
     bool              IsDropship() const;
     bool              IsStatic() const;
     bool              IsPlayer() const { return player_ship; }

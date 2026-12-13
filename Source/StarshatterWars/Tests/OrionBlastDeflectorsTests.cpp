@@ -1,12 +1,14 @@
 #include "OrionLaunchBayComponent.h"
 #include "../Actors/OrionLiftActor.h"
 #include "../Actors/OrionCorridorPanel.h"
+#include "../Actors/OrionHatchActor.h"
 #include "../Actors/PersonnelSlidingDoor.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Algo/Count.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
@@ -57,6 +59,23 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("Launch bay presentation"), Bay) ||
         !TestTrue(TEXT("Launch layout loads"), Bay->LoadLayout(*Orion->HullMesh)))
         return false;
+
+    int32 FrameBulkheads = 0;
+    for (TActorIterator<AOrionHatchActor> It(World); It; ++It)
+    {
+        if (It->GetOwner() != Orion || It->HatchType != EOrionHatchType::Bulkhead || It->DeckNumber != 11)
+            continue;
+        ++FrameBulkheads;
+        TestNotEqual(TEXT("F05 to F06 keeps the center passage open"),
+                     It->PositionCode.ToString(), FString(TEXT("11-05-C")));
+        TestTrue(TEXT("Deck 11 compartment hatch starts closed and opens on approach"),
+                 !It->bStartOpen && It->bOpenOnApproach);
+        // Open the leaves for the static clearance sweeps. PIE exercises proximity.
+        It->DispatchBeginPlay();
+        It->ToggleDoor();
+        It->Tick(1.f);
+    }
+    TestEqual(TEXT("Deck 11 has ten spine and twenty transversal bulkheads"), FrameBulkheads, 30);
 
     const auto Walk = [this, World, Bay](const TCHAR* Label, FVector From, FVector To)
     {
@@ -127,11 +146,16 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     {
         for (const double Side : {-1., 1.})
         {
-            FHitResult Guard;
-            TestTrue(TEXT("Retired crossover is sealed at the fighter-transfer opening"),
-                World->LineTraceSingleByChannel(Guard,
-                    Deck11Frame.TransformPosition(FVector(X, 0., -132.)),
-                    Deck11Frame.TransformPosition(FVector(X, 400. * Side, -132.)), ECC_Pawn));
+            Walk(TEXT("Former fighter-transfer separator is clear"),
+                 FVector(X, 150. * Side, -132.), FVector(X, 420. * Side, -132.));
+            for (const double Y : {250., 375., 500., 750., 1000., 1500., 2000.})
+            {
+                FHitResult Ground;
+                TestTrue(TEXT("Former separator approach has continuous Deck 11 support"),
+                    World->LineTraceSingleByChannel(Ground,
+                        Deck11Frame.TransformPosition(FVector(X, Y * Side, -220.)),
+                        Deck11Frame.TransformPosition(FVector(X, Y * Side, -260.)), ECC_Pawn));
+            }
         }
     }
     TestTrue(TEXT("Door panels are baked with the live layout"), Layout->DoorPanels.Num() >= 9);
@@ -155,7 +179,13 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
             TestEqual(TEXT("Closed sliding leaf blocks the pawn"), (*Leaf)->GetCollisionResponseToChannel(ECC_Pawn), ECR_Block);
         }
     }
-    TestEqual(TEXT("Every authored door panel owns one sliding door"), OwnedSlidingDoors, Layout->DoorPanels.Num());
+    const int32 ActivePanelCount = Algo::CountIf(Layout->DoorPanels, [](const FOrionDoorPanelPlacement& Panel)
+    {
+        const FString Label = Panel.DoorLabel.ToString();
+        return Label != TEXT("D11 / FORWARD BULKHEAD") && Label != TEXT("D11 / MIDSHIP BULKHEAD") &&
+               Label != TEXT("D11 / AFT BULKHEAD");
+    });
+    TestEqual(TEXT("Every active door panel owns one sliding door"), OwnedSlidingDoors, ActivePanelCount);
     const int32 ReadyRoomTerminalCount = Algo::CountIf(Layout->Terminals, [](const FOrionTerminalPlacement& Terminal)
     {
         return !Terminal.bDisplayOnly;
@@ -191,17 +221,78 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     TestEqual(TEXT("Section returns to yellow"), Guides->GetMaterial(0), Section->Section.YellowGuide.Get());
     Bay->SetCorridorAlert(EOrionCorridorAlert::Normal);
 
-    TArray<UStaticMeshComponent*> DoorPanels;
-    for (UStaticMeshComponent* Panel : TInlineComponentArray<UStaticMeshComponent*>(Orion))
-        if (Panel->GetStaticMesh() && Panel->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Spaceport_Door_")))
+    TArray<UInstancedStaticMeshComponent*> DoorPanels;
+    for (auto* Panel : TInlineComponentArray<UInstancedStaticMeshComponent*>(Orion))
+        if (Panel->GetStaticMesh() && Panel->GetStaticMesh()->GetName().StartsWith(TEXT("SM_OrionLaunchTransfer_")))
             DoorPanels.Add(Panel);
-    TestTrue(TEXT("Launch bulkhead uses Spaceport door panels"), !DoorPanels.IsEmpty());
+    if (!TestEqual(TEXT("Two bespoke transfer shutters load"), DoorPanels.Num(), 2))
+        return false;
+
+    TArray<USpotLightComponent*> Floodlights;
+    for (auto* Light : TInlineComponentArray<USpotLightComponent*>(Orion))
+        if (DoorPanels.Contains(Cast<UInstancedStaticMeshComponent>(Light->GetAttachParent())))
+            Floodlights.Add(Light);
+    TestEqual(TEXT("Each face has ten attached floodlights"), Floodlights.Num(), 40);
+    const auto CheckLampColor = [this, &Floodlights, &DoorPanels](const TCHAR* Label, const FLinearColor& Expected)
+    {
+        for (const USpotLightComponent* Light : Floodlights)
+            TestTrue(Label, Light->GetLightColor().Equals(Expected, .015f));
+        for (const UInstancedStaticMeshComponent* Panel : DoorPanels)
+        {
+            const int32 Slot = Panel->GetMaterialIndex(TEXT("AlertFloodLens"));
+            FLinearColor Emissive = FLinearColor::Black;
+            UMaterialInterface* Material = Panel->GetMaterial(Slot);
+            const bool bHasColor = Material && Material->GetVectorParameterValue(
+                FMaterialParameterInfo(TEXT("HatchLampColor")), Emissive);
+            TestTrue(TEXT("Emissive door lenses follow the floodlight color"),
+                bHasColor && FMath::IsNearlyEqual(Emissive.R, Expected.R * 3.f, .03f) &&
+                FMath::IsNearlyEqual(Emissive.G, Expected.G * 3.f, .03f) &&
+                FMath::IsNearlyEqual(Emissive.B, Expected.B * 3.f, .03f));
+        }
+    };
+    CheckLampColor(TEXT("Normal transfer lighting is cool white"), FLinearColor(.83f, .91f, 1.f));
+    Bay->SetCorridorAlert(EOrionCorridorAlert::Yellow);
+    CheckLampColor(TEXT("Yellow alert turns transfer floods amber"), FLinearColor(1.f, .58f, .055f));
+    Bay->SetLaunchAlert(true);
+    CheckLampColor(TEXT("Launch alert overrides amber with red"), FLinearColor(1.f, .038f, .028f));
+    Bay->SetLaunchAlert(false);
+    CheckLampColor(TEXT("Transfer floods return to amber after launch"), FLinearColor(1.f, .58f, .055f));
+    Bay->SetCorridorAlert(EOrionCorridorAlert::Normal);
+
+    const auto CheckDoorPassage = [this, World, &DoorPanels](bool bExpectBlocked)
+    {
+        for (const auto* Panel : DoorPanels)
+        {
+            FTransform Mount;
+            if (!TestTrue(TEXT("The shutter has a mounted mesh instance"), Panel->GetInstanceTransform(0, Mount, false)))
+                continue;
+            const FTransform Frame = Panel->GetAttachParent()->GetComponentTransform();
+            const FVector Entrance = Mount.TransformPosition(FVector(0., 0., 750.));
+            const FVector Across = Mount.TransformVectorNoScale(FVector(0., 430., 0.));
+            FHitResult Hit;
+            const bool bBlocked = World->SweepSingleByChannel(Hit, Frame.TransformPosition(Entrance - Across),
+                Frame.TransformPosition(Entrance + Across), Frame.GetRotation(), ECC_Pawn,
+                FCollisionShape::MakeCapsule(42.f, 96.f));
+            TestEqual(bExpectBlocked ? TEXT("Closed shutter blocks the transfer passage") :
+                TEXT("Open shutter clears the transfer passage"), bBlocked, bExpectBlocked);
+        }
+    };
+    CheckDoorPassage(true);
+    TArray<FVector> ClosedLightPositions;
+    for (const auto* Light : Floodlights)
+        ClosedLightPositions.Add(Light->GetComponentLocation());
     Bay->SetTransferDoorOpening(1.f);
-    for (const UStaticMeshComponent* Panel : DoorPanels)
-        TestEqual(TEXT("The open panel lowers below the deck"), Panel->GetRelativeLocation().Z, -1680.0);
+    for (const auto* Panel : DoorPanels)
+        TestEqual(TEXT("The open shutter lowers below the deck"), Panel->GetRelativeLocation().Z, -1680.0);
+    for (int32 Index = 0; Index < Floodlights.Num(); ++Index)
+        TestTrue(TEXT("Floodlight travels with the shutter"),
+            Floodlights[Index]->GetComponentLocation().Equals(ClosedLightPositions[Index] +
+                Bay->GetComponentTransform().TransformVector(FVector(0., 0., -1680.)), .1));
+    CheckDoorPassage(false);
     Bay->SetTransferDoorOpening(0.f);
-    for (const UStaticMeshComponent* Panel : DoorPanels)
-        TestTrue(TEXT("The closed panel returns to its mounted position"), Panel->GetRelativeLocation().IsNearlyZero());
+    for (const auto* Panel : DoorPanels)
+        TestTrue(TEXT("The closed shutter returns to its mounted position"), Panel->GetRelativeLocation().IsNearlyZero());
+    CheckDoorPassage(true);
 
     TArray<USceneComponent*> Hinges;
     for (auto* Plate : TInlineComponentArray<UStaticMeshComponent*>(Orion))
@@ -225,7 +316,7 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         Bay->AlignBlastDeflector(Lane, Launch);
         const FVector Hinge = Hinges[Lane]->GetRelativeLocation();
         TestTrue(TEXT("Deflector sits on the tube centerline just aft of the launch point"),
-            FMath::IsNearlyEqual(Hinge.Y, Rail.Y, 0.1) && FMath::IsNearlyEqual(Hinge.X, Rail.X - 1200.0, 0.1));
+            FMath::IsNearlyEqual(Hinge.Y, Rail.Y, 0.1) && FMath::IsNearlyEqual(Hinge.X, Rail.X - 1350.0, 0.1));
 
         FVector Eye, LookAt;
         if (TestTrue(TEXT("Launch camera is available"), Bay->GetLaunchPointCamera(Launch, Eye, LookAt)))
@@ -242,6 +333,19 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
             TestTrue(TEXT("Camera ends behind the launch point looking down the tube"),
                 LocalEye.X < Rail.X && LocalTarget.X > Rail.X && FMath::IsNearlyEqual(LocalTarget.Y, Rail.Y, 0.1));
         }
+        UStaticMeshComponent* FighterHull = NewObject<UStaticMeshComponent>(Orion);
+        FighterHull->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+        FighterHull->AttachToComponent(Bay, FAttachmentTransformRules::KeepRelativeTransform);
+        FighterHull->SetRelativeLocation(Rail);
+        FighterHull->SetRelativeScale3D(FVector(40.0, 5.0, 3.0));
+        FighterHull->RegisterComponent();
+        Bay->AlignBlastDeflector(Lane, Launch, FighterHull);
+        const double AftHingeX = Hinges[Lane]->GetRelativeLocation().X;
+        TestEqual(TEXT("Long fighter's deflector clears its aft hull by 500 cm"), AftHingeX, Rail.X - 2500.0);
+        Bay->AlignBlastDeflector(Lane, Launch);
+        TestEqual(TEXT("Deflector stays aft while the fighter launches"), Hinges[Lane]->GetRelativeLocation().X, AftHingeX);
+        FighterHull->DestroyComponent();
+
         const uint8 Powered = 1 << Lane;
         Bay->UpdateBlastDeflectors(Powered, 1.f);
         TestEqual(TEXT("Powered deflector passes through 30 degrees halfway through deployment"),

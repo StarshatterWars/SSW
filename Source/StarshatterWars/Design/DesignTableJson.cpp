@@ -43,8 +43,14 @@ namespace
         // DataTable export emits float values with six digits. Reinsert their
         // full precision, including values in nested components and arrays.
         for (TFieldIterator<FProperty> Property(&Type); Property; ++Property)
-            if (auto* Value = Object.Values.Find(Property->GetName()))
-                PreserveFloatValue(**Property, Property->ContainerPtrToValuePtr<void>(Data), *Value);
+        {
+            const FString Name = Property->GetName();
+            if (auto Value = Object.TryGetField(Name))
+            {
+                PreserveFloatValue(**Property, Property->ContainerPtrToValuePtr<void>(Data), Value);
+                Object.SetField(Name, Value);
+            }
+        }
     }
 #endif
 }

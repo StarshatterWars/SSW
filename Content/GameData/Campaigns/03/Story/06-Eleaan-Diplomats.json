@@ -7,6 +7,8 @@
 	"storyPoints": 250,
 	"rowName": "None",
 	"id": 3006,
+	"briefingVoiceOver": "Protect Diplomatic Transport. Intercept Hegemony Interceptors.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats", "Omari": "/Game/Audio/Mission/Omari/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats", "Lani": "/Game/Audio/Mission/Lani/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats", "Asha": "/Game/Audio/Mission/Asha/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_06_Eleaan_Diplomats.VO_C03_06_Eleaan_Diplomats"},
 	"missionName": "Borova: Diplomatic Passage",
 	"maxPlayers": 0,
 	"missionRegion": "Borova",

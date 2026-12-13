@@ -69,7 +69,6 @@ public:
 
 	void              Clear();
 
-	static List<CombatZone>& Load(const char* filename);
 
 private:
 	// attributes:

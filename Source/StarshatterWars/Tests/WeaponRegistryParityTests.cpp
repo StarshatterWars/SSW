@@ -199,7 +199,7 @@ bool FWeaponRegistryParityTest::RunTest(const FString&)
  WeaponDesignRegistry::RegisterDesign(FName(TEXT("FullParityFixture")),R);auto* D=WeaponDesignRegistry::FindLegacy(FName(TEXT("FullParityFixture")));if(!TestNotNull(TEXT("Converted fixture"),D))return false;Compare(R,*D);
  FVector Base(100,200,300);Weapon W(D,1,&Base);TestTrue(TEXT("Target mask permits requested class"),W.CanTarget(0x10));TestTrue(TEXT("High target-mask bit is retained"),W.CanTarget(0x80000000u));TestFalse(TEXT("Target mask rejects other class"),W.CanTarget(0x20));
  TestEqual(TEXT("Store attachments create individual rails"),W.GetTurretBarrelCount(),2);TestTrue(TEXT("First rail retains attachment"),W.GetTurretBarrelOffset(0)==Base+R.Attachments[0]);TestTrue(TEXT("Second rail retains attachment"),W.GetTurretBarrelOffset(1)==Base+R.Attachments[1]);
- auto* Loader=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/Wep.def");const auto Ansi=StringCast<ANSICHAR>(*File);Loader->LoadWeaponDesign(Ansi.Get());
+ auto* Loader=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());Loader->LoadWeaponDesigns();
  TSet<FName> Seen;
  for(const auto& P:WeaponDesignRegistry::GetAll()){if(P.Value.Name==R.Name)continue;const FName Name(P.Value.Name);if(Seen.Contains(Name))continue;Seen.Add(Name);const auto* Native=WeaponDesignRegistry::FindLegacy(Name);if(TestNotNull(*P.Value.Name,Native))Compare(P.Value,*Native);}
  const auto* Decoy=WeaponDesignRegistry::FindLegacy("Fighter Decoy");if(TestNotNull(TEXT("Decoy definition"),Decoy))TestEqual(TEXT("Decoy signature resolves fighter class"),Decoy->decoy_type,ShipDesign::ClassForName("Fighter"));

@@ -70,6 +70,7 @@
 #include "Thruster.h"
 #include "Sim.h"
 #include "FlightDeck.h"
+#include "FlightFacilityCatalog.h"
 #include "StarshatterAudioSubsystem.h"
 
 #include "Engine/StaticMesh.h"
@@ -672,8 +673,18 @@ namespace
             if (auto* BayHull = LoadObject<UStaticMesh>(nullptr, *(BayHullPackage + TEXT(".") + BayHullName)))
                 Hull->SetStaticMesh(BayHull);
         if (Hull->GetStaticMesh()->GetFName() == FName(*BayHullName))
-            MountFleetExteriorMesh(Ship, *Hull, CargoFacilitiesTag,
+        {
+            auto* Facilities = MountFleetExteriorMesh(Ship, *Hull, CargoFacilitiesTag,
                 FString::Printf(TEXT("/Game/Models/FleetFinish/CargoFacilities/SM_%s_CargoFacilities"), *Family));
+            const auto* Runtime = Ship.GetRuntimeShip();
+            const FName Key = Runtime && Runtime->Design()
+                ? FName(UTF8_TO_TCHAR(Runtime->Design()->name)) : FName(*Family);
+            FShipFlightDeck Bay;
+            if (Facilities && FlightFacilityCatalog::ResolveShuttleBay(Key, Bay))
+                if (auto* Panel = MountFleetExteriorMesh(Ship, *Hull, TEXT("FleetShuttleBayDoor"),
+                    TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_BayDoor_PositiveX")))
+                    Ship.FitFleetShuttleBayDoor(*Facilities, *Panel, Bay.BoundingBox.Y);
+        }
         if (Family == TEXT("IM3500")) Family = TEXT("CargoA");
         else if (Family == TEXT("IM4300")) Family = TEXT("CargoB");
         else if (Family == TEXT("IM2800")) Family = TEXT("CargoC");
@@ -684,6 +695,52 @@ namespace
             FString::Printf(TEXT("/Game/Models/FleetFinish/Insignia/SM_%s_FactionInsignia"), *Family)))
             ApplyFleetFactionInsignia(Ship, *Emblem);
     }
+}
+
+void AShipActor::FitFleetShuttleBayDoor(UStaticMeshComponent& Facilities, UStaticMeshComponent& Panel, double OpeningHeight)
+{
+    const FName Exit(TEXT("DeckExit")), Surface(TEXT("DeckSurface")), WidthMarker(TEXT("DeckWidth"));
+    const double UnitsZ = GetSimulationPartTransform(Facilities).GetScale3D().Z;
+    const FVector PanelSize = Panel.GetStaticMesh()->GetBounds().GetBox().GetSize();
+    if (!Facilities.DoesSocketExist(Exit) || !Facilities.DoesSocketExist(Surface)
+        || !Facilities.DoesSocketExist(WidthMarker) || UnitsZ <= UE_SMALL_NUMBER
+        || OpeningHeight <= UE_SMALL_NUMBER || PanelSize.GetMin() <= UE_SMALL_NUMBER)
+    {
+        Panel.SetVisibility(false);
+        return;
+    }
+    const FVector Sill = Facilities.GetSocketTransform(Exit, RTS_Component).GetLocation();
+    const FVector Pad = Facilities.GetSocketTransform(Surface, RTS_Component).GetLocation();
+    const FVector Side = Facilities.GetSocketTransform(WidthMarker, RTS_Component).GetLocation();
+    const double Height = OpeningHeight / UnitsZ;
+    const double Width = 2.0 * FMath::Abs(Side.Y - Pad.Y);
+    const double Outward = Sill.X > Pad.X ? 1.0 : -1.0;
+    // This borrowed Orion mesh has a hull-space pivot. The scaled moving panel
+    // can place that pivot far outside the freight bay's distance-field bounds.
+    Panel.SetAffectDistanceFieldLighting(false);
+    ShuttleBayDoor = &Panel;
+    ShuttleDoorCenter = Sill + FVector(-Outward * Height * 0.024, 0.0, Height * 0.5);
+    ShuttleDoorScale = FVector(Height * 0.06, Width * 1.018, Height * 1.018) / PanelSize;
+    ShuttleDoorRotation = FRotator(0.0, Outward > 0.0 ? 0.0 : 180.0, 0.0).Quaternion();
+    UpdateFleetShuttleBayDoor(0.f);
+}
+
+void AShipActor::UpdateFleetShuttleBayDoor(float DeltaTime)
+{
+    auto* Panel = ShuttleBayDoor.Get();
+    if (!Panel || !Panel->GetStaticMesh())
+        return;
+    const auto* Deck = RuntimeShip ? RuntimeShip->GetFlightDeck() : nullptr;
+    ShuttleDoorHold = Deck && Deck->NeedsSharedBayDoorsOpen()
+        ? 1.f : FMath::Max(0.f, ShuttleDoorHold - DeltaTime);
+    ShuttleDoorOpen = FMath::FInterpConstantTo(ShuttleDoorOpen,
+        ShuttleDoorHold > 0.f ? 1.f : 0.f, DeltaTime, 0.9f);
+    const auto Bounds = Panel->GetStaticMesh()->GetBounds();
+    const FVector Scale = ShuttleDoorScale * FVector(1.0, 1.0, FMath::Max(0.005, 1.0 - ShuttleDoorOpen));
+    const FVector Center = ShuttleDoorCenter + FVector(0.0, 0.0, ShuttleDoorOpen * ShuttleDoorScale.Z * Bounds.BoxExtent.Z);
+    Panel->SetRelativeTransform(FTransform(ShuttleDoorRotation,
+        Center - ShuttleDoorRotation.RotateVector(Bounds.Origin * Scale), Scale));
+    Panel->SetVisibility(ShuttleDoorOpen < 0.995f);
 }
 
 void AShipActor::OnConstruction(const FTransform& Transform)
@@ -839,6 +896,7 @@ AShipActor::Tick(float DeltaTime)
         UpdateFromRuntimeShip(DeltaTime);
         for (UNavLightComponent* Light : NavLights)
             if (Light) CullOrbitalShipLight(RuntimeShip, *Light);
+        UpdateFleetShuttleBayDoor(DeltaTime);
         UpdateTurretActors();
         UpdateMainEnginesFromRuntime(DeltaTime);
         UpdateEngineAudioFromRuntime(DeltaTime);

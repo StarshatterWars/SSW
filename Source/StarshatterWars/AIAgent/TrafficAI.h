@@ -20,6 +20,8 @@ class TrafficAI
 {
 public:
     static constexpr int64 RepairHaulReward=250;
+    static bool DivertRepairHaul(FRepairHaulAssignment&, const FGalaxyTrafficEndpoint& Original,
+        const FGalaxyTrafficEndpoint& Alternate);
     static bool ClaimRepairHaul(FGalaxyTrafficJourney&, FEconomyState&, FRepairHaulAssignment&, FName PlayerHold, FName DeliveryStation);
     static bool DeliverRepairHaul(FGalaxyTrafficJourney&, FEconomyState&, FRepairHaulAssignment&);
     static void LoseRepairHaul(FGalaxyTrafficJourney&, FEconomyState&, FRepairHaulAssignment&);

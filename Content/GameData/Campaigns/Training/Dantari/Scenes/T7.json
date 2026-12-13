@@ -4,6 +4,8 @@
   "storyPoints": 0,
   "rowName": "Dantari_Training_107",
   "id": 107,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T7.VO_Dantari_T7"},
+  "briefingVoiceOver": "The carrier Goliath is yours for this qualification. Take the bridge in Solus orbit, coordinate the fighter wings and direct the engagement against the training drones. Keep flight operations running throughout the exercise.",
   "missionName": "Carrier Command Qualifications",
   "maxPlayers": 0,
   "missionRegion": "Jalah",

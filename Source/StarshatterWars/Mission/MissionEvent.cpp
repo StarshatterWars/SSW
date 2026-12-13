@@ -623,7 +623,10 @@ MissionEvent::Execute(bool silent)
 
 					cam_dir->SetViewOrbital(0);
 
-					if (cam_dir->GetViewObject() != s_tgt) {
+					if (event_param[0] == 2) {
+						cam_dir->SetScriptedChaseView(s_tgt, event_point);
+					}
+					else if (cam_dir->GetViewObject() != s_tgt) {
 
 						if (event_param[0] == 6) {
 							s_tgt->DropCam(event_param[1], event_param[2]);

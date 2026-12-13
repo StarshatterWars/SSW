@@ -90,7 +90,7 @@ void UCutsceneReplayDlg::NativeConstruct()
             Added->SetHorizontalAlignment(Layouts[Index].H);Added->SetVerticalAlignment(Layouts[Index].V);Added->SetPadding(Layouts[Index].Padding);
         }
         ReplayViewport->SetEnableAdvancedFeatures(false); ReplayViewport->SetLightIntensity(3);
-        ReplayViewport->SetBackgroundColor(FLinearColor(.002,.004,.009,1));
+        ReplayViewport->SetBackgroundColor(FLinearColor(0.002f, 0.004f, 0.009f, 1.0f));
         ReplayViewport->SetShowFlag(TEXT("EyeAdaptation"),false);
     }
     for(auto* Text:{HeaderText,MessageTitleText,MessageSubtitleText,CaptionTextBottom})

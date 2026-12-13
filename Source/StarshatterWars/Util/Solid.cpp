@@ -23,7 +23,6 @@
 #include "Shadow.h"
 #include "SimLight.h"
 #include "SimProjector.h"
-#include "DataLoader.h"
 
 #include "CoreMinimal.h"
 
@@ -179,26 +178,6 @@ void Solid::SetLuminous(bool l)
 // --------------------------------------------------------------------
 // Loading / Model management
 // --------------------------------------------------------------------
-
-bool Solid::Load(const char* mag_file, double scale)
-{
-    ClearModel();
-
-    model = new SimModel;
-    own_model = true;
-
-    if (model->Load(mag_file, scale)) {
-        radius = model->GetRadius();
-
-        // ASCII-only, UE-native:
-        FCStringAnsi::Strncpy(name, model->GetName(), NAMELEN);
-
-        return true;
-    }
-
-    ClearModel();
-    return false;
-}
 
 bool Solid::Load(ModelFile* loader, double scale)
 {

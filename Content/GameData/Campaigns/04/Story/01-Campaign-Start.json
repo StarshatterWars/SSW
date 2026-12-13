@@ -7,6 +7,8 @@
 	"storyPoints": 225,
 	"rowName": "None",
 	"id": 4001,
+	"briefingVoiceOver": "Protect Sixth Fleet Picket. Intercept Outpost Patrol.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start", "Omari": "/Game/Audio/Mission/Omari/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start", "Jelena": "/Game/Audio/Mission/Jelena/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start", "Lani": "/Game/Audio/Mission/Lani/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start", "Asha": "/Game/Audio/Mission/Asha/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start", "Mateo": "/Game/Audio/Mission/Mateo/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start", "Zuri": "/Game/Audio/Mission/Zuri/VO_C04_01_Campaign_Start.VO_C04_01_Campaign_Start"},
 	"missionName": "Aram: Outpost Approach",
 	"maxPlayers": 0,
 	"missionRegion": "Aram",

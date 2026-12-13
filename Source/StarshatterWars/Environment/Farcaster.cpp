@@ -29,7 +29,6 @@
 #include "Solid.h"
 #include "SimLight.h"
 #include "Sound.h"
-#include "DataLoader.h"
 
 // Unreal minimal includes for FVector + random:
 #include "Math/Vector.h"

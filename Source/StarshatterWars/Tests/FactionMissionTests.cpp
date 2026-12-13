@@ -55,7 +55,7 @@ bool FCampaignHeaderInformationTest::RunTest(const FString&)
  auto* Data=NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());Data->CampaignDataTable=NewObject<UDataTable>();Data->CampaignDataTable->RowStruct=FS_Campaign::StaticStruct();
  for(int32 I=1;I<=5;++I)
  {
-  Data->CampaignDataTable->EmptyTable();const FString File=FPaths::ProjectContentDir()/FString::Printf(TEXT("GameData/Campaigns/%02d/campaign.def"),I);const FTCHARToUTF8 Name(*File);Data->LoadCampaignData(Name.Get(),true,false);
+  Data->CampaignDataTable->EmptyTable();const FString File=FPaths::ProjectContentDir()/FString::Printf(TEXT("GameData/Campaigns/%02d/campaign.json"),I);const FTCHARToUTF8 Name(*File);Data->LoadCampaignData(Name.Get(),true);
   if(!TestEqual(TEXT("Original campaign parses without changing its asset"),Data->CampaignDataTable->GetRowMap().Num(),1))return false;
   const auto& Row=*reinterpret_cast<const FS_Campaign*>(Data->CampaignDataTable->GetRowMap().CreateConstIterator().Value());auto H=MakeShared<FJsonObject>();
   H->SetNumberField(TEXT("CampaignId"),I);H->SetStringField(TEXT("Empire"),TEXT("Terellian"));H->SetStringField(TEXT("Name"),Row.Name);
@@ -82,6 +82,13 @@ bool FCampaignHeaderInformationTest::RunTest(const FString&)
   TestTrue(TEXT("Faction chapter uses explicit availability"),H->HasField(TEXT("Available")));
  }
  TestEqual(TEXT("Faction introductions are separate header variants"),FactionBriefingCatalog::All().Num(),7);
+ const auto* Introduction = FactionBriefingCatalog::Find(TEXT("MarakanTraining"));
+ if (TestNotNull(TEXT("Marakan has a training introduction"), Introduction))
+ {
+    TestEqual(TEXT("Marakan uses its own campaign movie"), Introduction->IntroScene, FString(TEXT("HegemonyFlightInduction")));
+    TestTrue(TEXT("Marakan intro media exists"), FPaths::FileExists(FPaths::ProjectContentDir() /
+        TEXT("Movies/Campaign01/HegemonyFlightInduction.mp4")));
+ }
  return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFactionStoryMissionTest,"Starshatter.Mission.FactionStoriesAndIsolation",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

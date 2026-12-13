@@ -2,7 +2,6 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "CarrierFlightDeckComponent.h"
-#include "DataLoader.h"
 #include "Engine/World.h"
 #include "FlightDeck.h"
 #include "Misc/AutomationTest.h"
@@ -23,10 +22,6 @@ bool FRecoveryBayLightingTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("Recovery lighting actor"), Lighting))
         return false;
 
-    const bool bOwnLoader = !DataLoader::GetLoader();
-    if (bOwnLoader)
-        DataLoader::Initialize();
-    ON_SCOPE_EXIT { if (bOwnLoader) DataLoader::Close(); };
 
     ShipDesign CarrierDesign;
     CarrierDesign.type = static_cast<int>(CLASSIFICATION::CARRIER);

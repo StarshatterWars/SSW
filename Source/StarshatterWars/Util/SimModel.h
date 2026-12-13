@@ -112,8 +112,6 @@ public:
 
 private:
     // Legacy MAG loaders (still implemented in .cpp)
-    bool LoadMag5(BYTE* block, int len, double scale);
-    bool LoadMag6(BYTE* block, int len, double scale);
 
 private:
     char            name[64]{};

@@ -12,7 +12,6 @@
 #include "Instruction.h"
 #include "StarSystem.h"
 #include "OrbitalRegion.h"
-#include "DataLoader.h"
 #include "Game.h"
 #include "DeckResumeState.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLiveWorldResumeTest,"Starshatter.Persistence.LiveMissionWorldDiskResume",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
@@ -20,7 +19,7 @@ bool FLiveWorldResumeTest::RunTest(const FString&)
 {
  const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Old)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
  FShipDesign Design;Design.ShipName=TEXT("Resume fixture hull");Design.Integrity=1000;Design.Mass=20;Design.Scale=1;Design.ShipType=2;ShipDesignRegistry::RegisterDesign(FName(TEXT("Resume fixture hull")),Design);
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
  TUniquePtr<Sim> Owned;if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
  auto& S=*Sim::GetSim();auto* OldMission=S.mission;auto* OldRegion=S.active_region;auto* OldSystem=S.star_system;
  Mission Assignment(101);Assignment.SetName("Resume mission fixture");StarSystem System("Resume Janus",FVector::ZeroVector);OrbitalRegion Meta(&System,"Resume sector",0,1,1);

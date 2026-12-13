@@ -454,13 +454,16 @@ RadioHandler::Inbound(RadioMessage* msg, Ship* ship)
                     ship->GetIFF(), nullptr, 0, 1);
 			if (hangar->FindSlot(inbound, squadron, slot)) {
 				int shortest_queue = 1000;
+                Sim* Simulation = Sim::GetSim();
+                const bool bPlayerRecovery = Simulation && Simulation->GetPlayerShip() == inbound;
 
 				for (int i = 0; i < ship->NumFlightDecks(); i++) {
 					FlightDeck* d = ship->GetFlightDeck(i);
 					if (d && d->IsRecoveryDeck() && d->NumSlots() > 0) {
 						int nwaiting = d->GetRecoveryQueue().size();
 
-						if (nwaiting < shortest_queue) {
+						if (nwaiting < shortest_queue ||
+                            (nwaiting == shortest_queue && bPlayerRecovery && d->HasRecoveryDoorStop())) {
 							deck = d;
 							shortest_queue = nwaiting;
 						}

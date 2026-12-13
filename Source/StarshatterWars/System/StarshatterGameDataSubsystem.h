@@ -54,7 +54,6 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 
 // Legacy parsing / registry headers (kept for now)
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "Random.h"
 #include "FormatUtil.h"
@@ -85,7 +84,6 @@ class CombatEvent;
 class CombatGroup;
 class CombatUnit;
 class CombatZone;
-class DataLoader;
 class Mission;
 class MissionTemplate;
 class TemplateList;
@@ -178,7 +176,7 @@ public:
     // =====================================================================
     // Campaigns (static load + DT hydration)
     // =====================================================================
-    void LoadCampaignData(const char* FileName, bool full = false, bool bPreferJson = true);
+    void LoadCampaignData(const char* FileName, bool full = false);
     static bool ReadCampaignJsonDirectory(const FString& Directory, FS_Campaign& Out);
 
     void ReadCombatRosterData();
@@ -194,11 +192,8 @@ public:
    // =====================================================================
     // Missions / templates
     // =====================================================================
-    void LoadZones(
-        const FString& Path,
-        const FString& CampaignId);
 
-    void LoadMissionList(FString Path, bool bPreferJson = true);
+    void LoadMissionList(FString Path);
     void LoadSingleMissions();
     bool ImportStoryMissions(UDataTable& Output);
     static int32 MergeStoryMissionRows(FS_Campaign& Campaign, const UDataTable& Stories);
@@ -210,7 +205,7 @@ public:
     const TArray<FS_CampaignMissionList>& GetSingleMissionCatalog() const { return SingleMissionCatalog; }
     const TArray<FS_CampaignMission>& GetSingleMissionScenarios() const { return SingleMissionScenarios; }
     const FS_CampaignMission* FindSingleMissionScenario(int32 MissionId) const;
-    void LoadTemplateList(FString Path, bool bPreferJson = true);
+    void LoadTemplateList(FString Path);
 
     void LoadCutscene(FString Name);
     /** Authoring migration: rebuild only scene rows, preserving playable missions. */
@@ -225,19 +220,20 @@ public:
     void BuildCombatRosterFromOrderOfBattle();
 
     // Mission parsing
-    void ParseMission(const char* filename, bool bPreferJson = true);
-    bool ConvertPlayableMissionsToJson();
-    bool ReadLooseMission(const FString& Filename, FS_CampaignMission& Out, bool bPreferJson = true);
+    void ParseMission(const char* filename);
+    bool ReadLooseMission(const FString& Filename, FS_CampaignMission& Out);
+    bool ReadLegacyMissionText(const char* Definition, FS_CampaignMission& Out);
     bool ParseMissionInstructionCommon(TermStruct* Val, const char* Fn, FS_MissionInstruction& OutInstr);
     void ParseNavpoint(TermStruct* val, const char* fn);
     void ParseObjective(TermStruct* val, const char* fn);
     void ParseInstruction(TermStruct* val, const char* fn);
     void ParseShip(TermStruct* val, const char* fn);
+    void ParseLegacyMission(const char* Definition, const char* Source);
     void ParseMissionLoadout(TermStruct* val, const char* fn);
     void ParseEvent(TermStruct* val, const char* fn);
     void ParseElement(TermStruct* val, const char* fn);
-    void ParseScriptedTemplate(const char* fn, bool bPreferJson = true);
-    void ParseMissionTemplate(const char* fname, bool bPreferJson = true);
+    void ParseScriptedTemplate(const char* fn);
+    void ParseMissionTemplate(const char* fname);
     void ParseAlias(TermStruct* val, const char* fn);
     void ParseRLoc(TermStruct* val, const char* fn);
     void ParseCallsign(TermStruct* val, const char* fn);
@@ -266,7 +262,7 @@ public:
 
     void LoadContentBundle();
     // Legacy conversion/parity adapter only. Gameplay calls LoadAwardsJson.
-    void LoadAwardTables(bool bPreferJson = true);
+    void LoadAwardTables();
     void LoadAwardsJson();
     UPROPERTY(Transient)
     TArray<FRankInfo> RankDefinitions;

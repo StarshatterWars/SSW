@@ -36,6 +36,7 @@
 // Minimal Unreal types used by this implementation:
 #include "Math/UnrealMathUtility.h"   // FMath::Sin/Cos/Abs, PI
 #include "Math/Vector.h"             // FVector
+#include "Math/RotationMatrix.h"
 
 // +----------------------------------------------------------------------+
 
@@ -807,6 +808,7 @@ void CameraManager::SetScriptedChaseView(Ship* target, const FVector& offset)
 	transition = 0;
 	SetViewObject(target, true, true);
 	scripted_chase_offset = offset;
+	scripted_chase_orientation.Reset();
 }
 
 void
@@ -822,6 +824,26 @@ CameraManager::Chase(double seconds)
 	const bool bScriptedChase = scripted_view_ship && scripted_chase_offset.IsSet();
 	auto* subject = bScriptedChase ? scripted_view_ship : ship;
 	camera.Clone(subject->GetCam());
+
+	if (bScriptedChase)
+	{
+		const FQuat Desired = FRotationMatrix::MakeFromXZ(camera.vpn(), camera.vup()).ToQuat();
+		if (scripted_chase_orientation.IsSet())
+		{
+			const double Arc = scripted_chase_orientation->AngularDistance(Desired);
+			const double Dt = FMath::Clamp(seconds, 0.0, 0.1);
+			const double Alpha = FMath::Min(1.0 - FMath::Exp(-Dt / .45),
+				FMath::DegreesToRadians(14.0) * Dt / FMath::Max(Arc, UE_DOUBLE_SMALL_NUMBER));
+			scripted_chase_orientation = FQuat::Slerp(*scripted_chase_orientation, Desired, Alpha);
+		}
+		else
+		{
+			scripted_chase_orientation = Desired;
+		}
+		const FVector Eye = camera.Pos();
+		camera.LookAt(Eye + scripted_chase_orientation->GetForwardVector(), Eye,
+			scripted_chase_orientation->GetUpVector());
+	}
 
 	FVector VelocityDir = camera.vpn();
 

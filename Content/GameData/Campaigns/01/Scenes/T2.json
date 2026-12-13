@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 102,
+	"briefingVoiceOver": "The Third Fleet is participating in wargame exercises in the Janus system. The fleet carrier Archon has been detached to Janek orbit to practice spaceborne fighter operations.  As part of the exercise, you have been tasked with flying patrol patterns and destroying target drones in your sector. Follow Echo 1 off the deck.\n\nTraining - Practice spaceborne fighter operations.",
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T2.VO_C01_T2", "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T2.VO_C01_T2", "Aera": "/Game/Audio/Mission/Aera/VO_C01_T2.VO_C01_T2", "Omari": "/Game/Audio/Mission/Omari/VO_C01_T2.VO_C01_T2", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T2.VO_C01_T2", "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T2.VO_C01_T2", "Lani": "/Game/Audio/Mission/Lani/VO_C01_T2.VO_C01_T2", "Asha": "/Game/Audio/Mission/Asha/VO_C01_T2.VO_C01_T2"},
 	"missionName": "Target Practice",
 	"maxPlayers": 0,
 	"missionRegion": "Janek",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Stalwart", "commander": "Archon", "design": "Courageous", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Gerson", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
 			"name": "Archon",
 			"carrier": "",

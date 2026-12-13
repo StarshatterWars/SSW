@@ -7,7 +7,7 @@ namespace StarshatterWarsLauncher;
 
 internal sealed record UniverseServerSettings(bool AutoStartLocal = true, string? PermanentStatusUrl = null, int Port = 17880, int CompatibleChangelist = 47537391);
 internal sealed record UniversePeer(string Name = "Pilot", double PingMs = -1)
-{ public string Ping => PingMs>=0?$"{PingMs:0} ms":"—"; }
+{ public string Ping => PingMs>=0?$"{PingMs:0} ms":"-"; }
 internal sealed record UniverseStatus(int Protocol = 1, bool Online = false, string Server = "FractalVerse", string? Instance = null,
     int ProcessId = 0, long Revision = 0, string? UniverseUtc = null, long ServerUtc = 0, double UptimeSeconds = 0,
     int MaximumClients = 8, int ConnectedClients = 0, UniversePeer[]? Players = null, bool CheckpointReady = false,
@@ -81,9 +81,9 @@ internal sealed class UniverseServerManager : IDisposable
         if(suspended)return new("UPDATING", "Universe server is stopped while game files are updated.");
         var cached=LocalStatus();
         if (cached is not null && IsFresh(cached,DateTimeOffset.UtcNow) && ProcessAlive(cached.ProcessId))
-        { localSelected=true;instance=cached.Instance;return new("ONLINE · LOCAL", "Persistent local FractalVerse",cached,true); }
+        { localSelected=true;instance=cached.Instance;return new("ONLINE - LOCAL", "Persistent local FractalVerse",cached,true); }
         if (started is not null && !started.HasExited)
-            return new("CONNECTING · LOCAL", "Starting FractalVerse and loading the universe…",null,true);
+            return new("CONNECTING - LOCAL", "Starting FractalVerse and loading the universe...",null,true);
         if (started is not null)
             return new("DISCONNECTED", "FractalVerse stopped. Its universe checkpoint is retained.",null,true);
         if (!settings.AutoStartLocal) return new("DISCONNECTED", "Local universe auto-start is disabled.");
@@ -100,7 +100,7 @@ internal sealed class UniverseServerManager : IDisposable
         start.Arguments=string.Join(" ",arguments.Select(UnrealArgument));
         started=Process.Start(start) ?? throw new IOException("FractalVerse could not start.");
         localSelected=true;
-        return new("CONNECTING · LOCAL", "Starting FractalVerse and loading the universe…",null,true);
+        return new("CONNECTING - LOCAL", "Starting FractalVerse and loading the universe...",null,true);
     }
     // Unreal reads its raw command line: quote option values, not the entire -key=value token.
     internal static string UnrealArgument(string argument)

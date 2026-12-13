@@ -1,0 +1,205 @@
+{
+  "Berth": {
+    "review_envelope_m": [
+      2.3001,
+      1.5411,
+      2.4
+    ],
+    "components": [
+      {
+        "mesh": "SM_BedFrameV001",
+        "topology_sha256": "986baa84d44b01448a93d842e4cb82993a40b7ab3c7593ccc02e647a8e2eb6a6",
+        "source_slots": [
+          "MI_BedroomBedFrame",
+          "M_BedFrameScreens"
+        ],
+        "face_count": 3540,
+        "finish_faces": {
+          "Orion | matte gunmetal": 1773,
+          "Orion | satin titanium": 1140,
+          "Orion | graphite": 619,
+          "Orion | slate woven upholstery": 0,
+          "Orion | warm equipment indicator": 8
+        }
+      },
+      {
+        "mesh": "SM_Mattress",
+        "topology_sha256": "9939782160bbf064d5c2aef412098c7cb0f768287cfcae1091ca911ad83f983a",
+        "source_slots": [
+          "MM_Mattress",
+          "MM_Duvet"
+        ],
+        "face_count": 498,
+        "finish_faces": {
+          "Orion | matte gunmetal": 0,
+          "Orion | satin titanium": 0,
+          "Orion | graphite": 0,
+          "Orion | slate woven upholstery": 498,
+          "Orion | warm equipment indicator": 0
+        }
+      },
+      {
+        "mesh": "SM_BedroomPillow",
+        "topology_sha256": "b28c4fa6ee7754b2de3263f32aabdb6002b4bb6ad5f532ba8bb46e8e8b901f86",
+        "source_slots": [
+          "MI_Pillow"
+        ],
+        "face_count": 904,
+        "finish_faces": {
+          "Orion | matte gunmetal": 0,
+          "Orion | satin titanium": 0,
+          "Orion | graphite": 0,
+          "Orion | slate woven upholstery": 904,
+          "Orion | warm equipment indicator": 0
+        }
+      }
+    ]
+  },
+  "Wardrobe": {
+    "review_envelope_m": [
+      0.9995,
+      0.7853,
+      2.872
+    ],
+    "components": [
+      {
+        "mesh": "SM_BedroomCloset",
+        "topology_sha256": "9000591c83f29d3378a4f45e0583fca2b6b819ba06aba365dc67d8dcc2c994b0",
+        "source_slots": [
+          "MI_Closet"
+        ],
+        "face_count": 503,
+        "finish_faces": {
+          "Orion | matte gunmetal": 396,
+          "Orion | satin titanium": 107,
+          "Orion | graphite": 0,
+          "Orion | slate woven upholstery": 0,
+          "Orion | warm equipment indicator": 0
+        }
+      },
+      {
+        "mesh": "SM_BedroomClosetDoor_V02",
+        "topology_sha256": "92656a78630cacfc4f6e8aa32589796eab41fc60cc95d6b7ba87244aaeaebf17",
+        "source_slots": [
+          "MI_MasterCurvatureInterWall_Inst",
+          "MI_GlassClosetDoor_V02"
+        ],
+        "face_count": 932,
+        "finish_faces": {
+          "Orion | matte gunmetal": 251,
+          "Orion | satin titanium": 483,
+          "Orion | graphite": 198,
+          "Orion | slate woven upholstery": 0,
+          "Orion | warm equipment indicator": 0
+        }
+      }
+    ]
+  },
+  "Chair": {
+    "review_envelope_m": [
+      0.6951,
+      0.7188,
+      1.0815
+    ],
+    "components": [
+      {
+        "mesh": "SM_Chair_D-B",
+        "topology_sha256": "26500e1d53bb6fcf9a5f9fb1691ca266df8a5231a2853a808742f719f94365b4",
+        "source_slots": [
+          "M_Chair_D_Black"
+        ],
+        "face_count": 1435,
+        "finish_faces": {
+          "Orion | matte gunmetal": 0,
+          "Orion | satin titanium": 0,
+          "Orion | graphite": 0,
+          "Orion | slate woven upholstery": 1435,
+          "Orion | warm equipment indicator": 0
+        }
+      }
+    ],
+    "deck_shoes": 1
+  },
+  "Settee": {
+    "review_envelope_m": [
+      2.0467,
+      0.893,
+      0.7771
+    ],
+    "components": [
+      {
+        "mesh": "SM_Sofa_LoveSeat_V008",
+        "topology_sha256": "cb63bd27db62a4c2f477e4e63b6ea82f81699ea4a24539ce5c82f8e60b298c5f",
+        "source_slots": [
+          "MI_leather_Sofa_Orange",
+          "M_Metal_Chrome"
+        ],
+        "face_count": 3818,
+        "finish_faces": {
+          "Orion | matte gunmetal": 0,
+          "Orion | satin titanium": 150,
+          "Orion | graphite": 0,
+          "Orion | slate woven upholstery": 3668,
+          "Orion | warm equipment indicator": 0
+        }
+      }
+    ],
+    "deck_plinth": {
+      "bounds_m": [
+        [
+          -1.7063417434692383,
+          -1.8494033813476562,
+          0.0
+        ],
+        [
+          0.38634175062179565,
+          -0.9104928970336914,
+          0.1420000046491623
+        ]
+      ],
+      "captured_leg_root_vertices": 57,
+      "mesh_after_trim": "46936204bd472783993fb2a52ced72e2ba232feaec8c78dbe2feb7ddbb4e846b",
+      "leg_cut_z_m": 0.12
+    }
+  },
+  "Gear locker": {
+    "review_envelope_m": [
+      0.7888,
+      0.6587,
+      2.1134
+    ],
+    "components": [
+      {
+        "mesh": "Fenris_ReadyRoom_Prop_ClosetInterior02_001",
+        "topology_sha256": "cf236a362b5ed9a0cd79a45e57c6c8a10fc8446cc197c42ab3f9851bc27c1b53",
+        "source_slots": [
+          "MI_Trimsheet_Opaque_GreyRed",
+          "MI_Trimsheet_Transparent_GreyRed"
+        ],
+        "face_count": 424,
+        "finish_faces": {
+          "Orion | matte gunmetal": 180,
+          "Orion | satin titanium": 244,
+          "Orion | graphite": 0,
+          "Orion | slate woven upholstery": 0,
+          "Orion | warm equipment indicator": 0
+        }
+      },
+      {
+        "mesh": "Fenris_ReadyRoom_Prop_ClosetDoor02_001",
+        "topology_sha256": "521a5d8d6626bfa899037d410cdf3314890717860820c2fff7b30d64cc54a7f0",
+        "source_slots": [
+          "MI_Trimsheet_Opaque_GreyRed.001"
+        ],
+        "face_count": 646,
+        "finish_faces": {
+          "Orion | matte gunmetal": 554,
+          "Orion | satin titanium": 92,
+          "Orion | graphite": 0,
+          "Orion | slate woven upholstery": 0,
+          "Orion | warm equipment indicator": 0
+        }
+      }
+    ]
+  }
+}

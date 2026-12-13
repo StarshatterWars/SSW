@@ -14,7 +14,6 @@
 #include "ShipDesignRegistry.h"
 #include "Hangar.h"
 #include "FlightDeck.h"
-#include "DataLoader.h"
 #include "GameStructs.h"
 #include "PlayerCharacter.h"
 #include "QuantumCameraPresentation.h"
@@ -145,10 +144,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FT3OwnedStormhawkBoardingTest, "Starshatter.Mis
 bool FT3OwnedStormhawkBoardingTest::RunTest(const FString&)
 {
     const auto DesignsBefore = ShipDesignRegistry::GetAll();
-    ON_SCOPE_EXIT { ShipDesignRegistry::Clear(); for (const auto& Pair : DesignsBefore) ShipDesignRegistry::RegisterDesign(Pair.Key, Pair.Value, false); };
-    const bool OwnLoader = !DataLoader::GetLoader();
-    if (OwnLoader) DataLoader::Initialize();
-    ON_SCOPE_EXIT { if (OwnLoader) DataLoader::Close(); };
+    ON_SCOPE_EXIT { ShipDesignRegistry::Clear(); for (const auto& Pair : DesignsBefore) ShipDesignRegistry::RegisterDesign(Pair.Key, Pair.Value); };
+
     if (Sim::GetSim()) { AddError(TEXT("Boarding test requires an idle simulation")); return false; }
     
     auto Simulation = MakeUnique<FTrainingBoardingSim>();
@@ -159,13 +156,13 @@ bool FT3OwnedStormhawkBoardingTest::RunTest(const FString&)
     FShipDesign Fighter;
     Fighter.ShipName = TEXT("Falcon"); Fighter.ShipType = int32(CLASSIFICATION::FIGHTER);
     Fighter.Category = EShipCategory::Fighter; Fighter.Integrity = 100; Fighter.Mass = 20; Fighter.Scale = 1;
-    ShipDesignRegistry::RegisterDesign(TEXT("Falcon"), Fighter, false);
-    Fighter.ShipName = TEXT("Stormhawk"); ShipDesignRegistry::RegisterDesign(TEXT("Stormhawk"), Fighter, false);
+    ShipDesignRegistry::RegisterDesign(FName(TEXT("Falcon")), Fighter);
+    Fighter.ShipName = TEXT("Stormhawk"); ShipDesignRegistry::RegisterDesign(FName(TEXT("Stormhawk")), Fighter);
     FShipDesign Carrier; Carrier.ShipName = TEXT("BoardingCarrierFixture"); Carrier.ShipType = int32(CLASSIFICATION::CARRIER);
     Carrier.Mass = 1000; Carrier.Integrity = 10000; Carrier.Scale = 1;
     for (const TCHAR* Name : {TEXT("Falcon"), TEXT("Stormhawk")})
     { FShipSquadron Squadron; Squadron.Name = Name; Squadron.DesignName = Name; Squadron.Count = Squadron.Avail = 1; Carrier.Squadron.Add(Squadron); }
-    ShipDesignRegistry::RegisterDesign(TEXT("BoardingCarrierFixture"), Carrier, false);
+    ShipDesignRegistry::RegisterDesign(FName(TEXT("BoardingCarrierFixture")), Carrier);
     auto* Base = Simulation->CreateShip("Orion", "", ShipDesignRegistry::FindLegacy(FName(TEXT("BoardingCarrierFixture"))), Region->GetName(), FVector::ZeroVector, 1);
     if (!TestNotNull(TEXT("Carrier created"), Base)) return false;
     Base->InitializeRuntimeHangarFromDesign();

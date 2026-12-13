@@ -36,7 +36,7 @@ bool FWorldScapeTestPCGNodeElement::ExecuteWorldScapeLogic(FPCGContext* Context,
 	}
 
 	// Process input data
-	TArray<FPCGTaggedData> Inputs = Context->InputData.GetInputs();
+	TArray<FPCGTaggedData> Inputs = Context->InputData.GetAllInputs();
 	for (const FPCGTaggedData& Input : Inputs)
 	{
 		const UPCGSpatialData* SpatialData = Cast<UPCGSpatialData>(Input.Data);

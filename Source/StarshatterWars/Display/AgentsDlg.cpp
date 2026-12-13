@@ -1,5 +1,8 @@
 
 #include "AgentsDlg.h"
+#include "RecordedCutsceneDlg.h"
+#include "HAL/FileManager.h"
+#include "UpcomingMissionsDlg.h"
 #include "MissionElement.h"
 #include "StationServices.h"
 #include "FreeFlightAssignment.h"
@@ -166,12 +169,28 @@ void UAgentsDlg::RefreshBoard()
         const int32 ActiveCampaign=PlayerState ? PlayerState->GetPlayerInfo().Campaign : 0;
         const bool bOperationAccepted=ActiveCampaign==Campaign::TRAINING_CAMPAIGN;
         const bool bLaterCampaign=ActiveCampaign>Campaign::TRAINING_CAMPAIGN;
+        if (bOrionOnly && bOperationAccepted && Officer->Class == EAgentClass::Training)
+        {
+            auto Eligible = Catalog->GetEligibleMissions(SelectedAgent);
+            Eligible.RemoveAll([this](int32 Id) { return !AgentAI::IsTrainingMission(Id) || !IsMissionInScope(Id); });
+            const auto* Existing = Agent.FindOffer(PilotId(), SelectedAgent);
+            if (!Eligible.IsEmpty() && (!Existing || !Eligible.Contains(Existing->MissionId)))
+                CommitAgentCommand(Game, [&]()
+                {
+                    return Agent.Request(PilotId(), Eligible, SelectedAgent, true, RegionalHistory(Game)) != nullptr;
+                }, Feedback);
+        }
         if (Officer->Class == EAgentClass::Training)
         {
             Board->AddSlot().AutoHeight().Padding(0,0,0,12)
                 [SNew(SButton).ContentPadding(FMargin(12,8))
                     .Text(FText::Format(bLaterCampaign ? INVTEXT("{0} - REFRESHER LESSONS") : bOperationAccepted ? INVTEXT("{0} - ACCEPTED") : INVTEXT("ACCEPT {0}"),FText::FromString(FactionTrainingCatalog::Title(Officer->Empire)).ToUpper()))
-                    .IsEnabled(!bOperationAccepted && PlayerState && PlayerState->GetPlayerInfo().Campaign==0 && CanLaunch.IsBound() && CanLaunch.Execute())
+                    .IsEnabled_Lambda([this, PlayerState]()
+                    {
+                        return PlayerState && PlayerState->GetPlayerInfo().Campaign == 0 &&
+                            (CanAcceptTraining.IsBound() ? CanAcceptTraining.Execute()
+                                : CanLaunch.IsBound() && CanLaunch.Execute());
+                    })
                     .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Accept the training campaign. This assignment is saved to your pilot; individual lessons remain gated by progression.")))
                     .OnClicked(FOnClicked::CreateWeakLambda(this,[this,Catalog]()
                     {
@@ -206,6 +225,21 @@ void UAgentsDlg::RefreshBoard()
                         + SHorizontalBox::Slot().AutoWidth().Padding(12,0,4,0).VAlign(VAlign_Center)
                         [SNew(STextBlock).Text(INVTEXT("NO EXPIRY")).Font(MissionUIStyle::GetRowFont(10)).ColorAndOpacity(FLinearColor(.65f,.75f,.8f))]];
             }
+        if (!bOrionOnly && Officer->MissionIds.Contains(FreeFlightAssignment::Id))
+        {
+            const bool bQueued = Agent.GetQueue(PilotId()).ContainsByPredicate([](const AgentAI::FAssignment& Item)
+                { return Item.MissionId == FreeFlightAssignment::Id; });
+            if (!bQueued)
+                Board->AddSlot().AutoHeight().Padding(0, 4, 0, 8)
+                [SNew(SButton).Text(INVTEXT("REQUEST FREE FLIGHT"))
+                    .IsEnabled(Catalog->CanAccept(FreeFlightAssignment::Id, SelectedAgent))
+                    .ToolTip(MissionUIStyle::MakeToolTip(Catalog->GetTrainingRequirement(FreeFlightAssignment::Id)))
+                    .OnClicked(FOnClicked::CreateWeakLambda(this, [this]()
+                    {
+                        OpenDetails(FreeFlightAssignment::Id, true);
+                        return FReply::Handled();
+                    }))];
+        }
         const FText Orders = Catalog->GetCampaignOrders(SelectedAgent);
         if (!Orders.IsEmpty())
         {
@@ -269,7 +303,7 @@ void UAgentsDlg::RefreshBoard()
             + SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)
             [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([this]()
                 {
-                    const auto* Game = Cast<USSWGameInstance>(GetGameInstance());
+                    auto* Game = Cast<USSWGameInstance>(GetGameInstance());
                     if (Game && Game->IsTrainingTestSession() && CanLaunch.IsBound() && CanLaunch.Execute()) return INVTEXT("Start the next Operation Live Fire lesson");
                     return CanLaunch.IsBound() && CanLaunch.Execute() ? INVTEXT("Open briefing for the next queued mission")
                         : INVTEXT("Dock before starting the next queued mission");
@@ -399,12 +433,25 @@ void UAgentsDlg::OpenDetails(int32 MissionId, bool bOffer)
                 CloseDetails(); RefreshBoard(); return;
             }
             Feedback=INVTEXT("This offer expired or is no longer available. Request a new assignment.");
+            if (!Instance->GetTrainingAgent().HasMissionQueueSpace(PilotId()))
+            {
+                Feedback = INVTEXT("Mission queue is full. Complete or decline an assignment to free a slot.");
+                CloseDetails();
+                RefreshBoard();
+                return;
+            }
             const bool bAccepted=CommitAgentCommand(Instance,[&]()
             {
-                return bReplay ? Instance->GetTrainingAgent().QueueTestReplay(PilotId(),MissionId,Issuer,
-                    [Players](int32 Id){return Players && Players->GetPlayerInfo().HasCompletedMission(Campaign::TRAINING_CAMPAIGN,Id);},
-                    FStationServices::IsDocked())
-                    : Catalog->CanAccept(MissionId,Issuer) && Instance->GetTrainingAgent().Accept(PilotId(),MissionId,RegionalHistory(Instance));
+                auto& Journal = Instance->GetTrainingAgent();
+                if (bReplay)
+                    return Journal.QueueTestReplay(PilotId(), MissionId, Issuer,
+                        [Players](int32 Id) { return Players && Players->GetPlayerInfo().HasCompletedMission(Campaign::TRAINING_CAMPAIGN, Id); },
+                        FStationServices::IsDocked());
+                if (!Catalog->CanAccept(MissionId, Issuer))
+                    return false;
+                if (MissionId == FreeFlightAssignment::Id)
+                    return Journal.QueueFreeFlight(PilotId(), Issuer);
+                return Journal.Accept(PilotId(), MissionId, RegionalHistory(Instance));
             },Feedback);
             if (!bAccepted) { CloseDetails(); RefreshBoard(); return; }
             Feedback=FText::GetEmpty();
@@ -461,14 +508,69 @@ void UAgentsDlg::OpenIntroduction(FName Id)
 {
     const auto* Brief=FactionBriefingCatalog::Find(Id);auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
     if(!Brief || !Players || !FactionBriefingCatalog::Available(*Brief,Players->GetPlayerInfo()) || !DetailLayer)return;
+    CloseDetails();
+    const FString Movie = Brief->IntroScene.IsEmpty() ? FString() :
+        URecordedCutsceneDlg::MoviePath(Brief->CampaignId, Brief->IntroScene);
+    const bool bHasMovie = !Movie.IsEmpty() && IFileManager::Get().FileExists(*Movie);
     DetailLayer->SetContent(SNew(SBorder).Padding(18).BorderImage(&FlightPanelStyle::Window())
         [SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,14)
             [SNew(SHorizontalBox)+SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Text(FText::FromString(Brief->Title.ToUpper())).Font(MissionUIStyle::GetHeaderFont(16))]
                 +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close briefing"))).OnClicked_Lambda([this](){CloseDetails();return FReply::Handled();})[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Back)]]]
+            + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 0, 0, 14)
+            [
+                SNew(SButton)
+                .Visibility(bHasMovie ? EVisibility::Visible : EVisibility::Collapsed)
+                .OnClicked_Lambda([this, Movie](){ PlayIntroductionMovie(Movie); return FReply::Handled(); })
+                [SNew(STextBlock).Text(INVTEXT("Play introduction")).Font(MissionUIStyle::GetRowFont(14))]
+            ]
             +SVerticalBox::Slot().FillHeight(1)[SNew(SScrollBox)+SScrollBox::Slot()[SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(14)).Text(FText::FromString(Brief->Body))]]]);
     DetailLayer->SetVisibility(EVisibility::Visible);
-    auto& Info=Players->GetMutablePlayerInfo();if(!Info.ViewedFactionBriefings.Contains(Id)){Info.ViewedFactionBriefings.Add(Id);Players->MarkDirty();}
+    auto& Info = Players->GetMutablePlayerInfo();
+    if (!Info.ViewedFactionBriefings.Contains(Id))
+    {
+        Info.ViewedFactionBriefings.Add(Id);
+        Players->MarkDirty();
+        if (bHasMovie)
+            PlayIntroductionMovie(Movie);
+    }
+}
+
+void UAgentsDlg::PlayIntroductionMovie(const FString& Filename)
+{
+    if (!DetailLayer || !GetOwningPlayer())
+        return;
+    IntroMovie = CreateWidget<URecordedCutsceneDlg>(GetOwningPlayer());
+    if (!IntroMovie)
+        return;
+    const TSharedRef<SWidget> MovieWidget = IntroMovie->TakeWidget();
+    if (!IntroMovie->LoadMovie(Filename))
+    {
+        IntroMovie = nullptr;
+        return;
+    }
+    DetailLayer->SetContent(SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+        [
+            SNew(SButton)
+            .ToolTipText(INVTEXT("Close introduction"))
+            .OnClicked_Lambda([this](){ CloseDetails(); return FReply::Handled(); })
+            [SNew(SPanelCloseIcon)]
+        ]
+        + SVerticalBox::Slot().FillHeight(1.0f)[MovieWidget]);
+}
+
+void UAgentsDlg::OpenUpcomingMissions()
+{
+    if (!DetailLayer || !GetOwningPlayer())
+        return;
+    CloseDetails();
+    UpcomingMissions = CreateWidget<UUpcomingMissionsDlg>(GetOwningPlayer());
+    if (!UpcomingMissions)
+        return;
+    UpcomingMissions->OnBack.BindUObject(this, &UAgentsDlg::CloseDetails);
+    DetailLayer->SetContent(UpcomingMissions->TakeWidget());
+    DetailLayer->SetVisibility(EVisibility::Visible);
 }
 
 void UAgentsDlg::CloseDetails()
@@ -478,7 +580,9 @@ void UAgentsDlg::CloseDetails()
         DetailLayer->SetContent(SNullWidget::NullWidget);
         DetailLayer->SetVisibility(EVisibility::Collapsed);
     }
+    IntroMovie = nullptr;
     Details = nullptr;
+    UpcomingMissions = nullptr;
 }
 
 bool UAgentsDlg::IsMissionInScope(int32 Id) const
@@ -506,7 +610,7 @@ void UAgentsDlg::RequestMission(bool bCampaign)
         {
             FText Why;Catalog->PrepareIndependentOffer(SelectedAgent,Why);Eligible=Catalog->GetEligibleMissions(SelectedAgent);
             const bool HasDynamic=Eligible.ContainsByPredicate([](int32 Id){return DynamicMissionAI::IsDynamic(Id);});
-            Eligible.RemoveAll([HasDynamic](int32 Id){return Id>=AgentMissionRules::CampaignBase || (HasDynamic && !DynamicMissionAI::IsDynamic(Id));});
+            Eligible.RemoveAll([HasDynamic](int32 Id){return Id==FreeFlightAssignment::Id || Id>=AgentMissionRules::CampaignBase || (HasDynamic && !DynamicMissionAI::IsDynamic(Id));});
             if(Eligible.IsEmpty() && !Why.IsEmpty())Feedback=Why;
         }
         Eligible.RemoveAll([this](int32 Id) { return !IsMissionInScope(Id); });
@@ -583,6 +687,22 @@ void UAgentsDlg::RefreshDirectory()
         if (!AgentSelection)
             for (const auto& Agent : AgentChoices) if (*Agent == TEXT("JanekFlightTraining")) AgentSelection = Agent;
         if (!AgentSelection && !AgentChoices.IsEmpty()) AgentSelection = AgentChoices[0];
+        if (bOrionOnly && Catalog)
+        {
+            const auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+            const auto* Pilot = PlayerCharacter::GetCurrentPlayer();
+            if (Players && Pilot && Players->GetPlayerInfo().Campaign == 0)
+            {
+                FName TrainingOfficer;
+                for (const auto& [Id, Officer] : Catalog->GetCatalog())
+                    if (Officer.Class == EAgentClass::Training && Officer.Empire == Pilot->GetEmpire() &&
+                        Officer.MissionIds.Contains(101) && Catalog->CanContact(Id) &&
+                        (TrainingOfficer.IsNone() || Id.LexicalLess(TrainingOfficer)))
+                        TrainingOfficer = Id;
+                if (!TrainingOfficer.IsNone())
+                    AgentSelection = MakeShared<FName>(TrainingOfficer);
+            }
+        }
         SelectedAgent = AgentSelection ? *AgentSelection : NAME_None;
         if (SystemPicker) { SystemPicker->RefreshOptions(); SystemPicker->SetSelectedItem(SystemSelection); }
         if (AgentPicker) { AgentPicker->RefreshOptions(); AgentPicker->SetSelectedItem(AgentSelection); }
@@ -609,6 +729,24 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
         return FText::Format(INVTEXT("{0} / REQUIRES {1}"), Label,
             FText::FromString(UTF8_TO_TCHAR(PlayerCharacter::RankName(Catalog->GetRequiredRank(Id)))));
     };
+    auto LevelFilters = SNew(SHorizontalBox).Visibility(bOrionOnly ? EVisibility::Collapsed : EVisibility::Visible);
+    for (int32 Level = 0; Level <= 4; ++Level)
+    {
+        LevelFilters->AddSlot().FillWidth(1.f).Padding(0, 0, Level == 4 ? 0 : 4, 0)
+        [
+            SNew(SButton).Text(Level == 0 ? INVTEXT("ALL LEVELS") : FText::Format(INVTEXT("LEVEL {0}"), FText::AsNumber(Level)))
+            .ButtonColorAndOpacity_Lambda([this, Level]()
+            {
+                return DirectoryLevel == Level ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f);
+            })
+            .OnClicked_Lambda([this, Level]()
+            {
+                DirectoryLevel = Level;
+                RefreshDirectory();
+                return FReply::Handled();
+            })
+        ];
+    }
     const auto Content = SNew(SOverlay)
         + SOverlay::Slot()
         [
@@ -630,27 +768,10 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                     + SHorizontalBox::Slot().FillWidth(1)
                     [SNew(SButton).Text(INVTEXT("EMPIRE-WIDE"))
                         .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Show neutral and own-empire agents throughout the galaxy")))
-    auto LevelFilters = SNew(SHorizontalBox).Visibility(bOrionOnly ? EVisibility::Collapsed : EVisibility::Visible);
-    for (int32 Level = 0; Level <= 4; ++Level)
-    {
-        LevelFilters->AddSlot().FillWidth(1.f).Padding(0, 0, Level == 4 ? 0 : 4, 0)
-        [
-            SNew(SButton).Text(Level == 0 ? INVTEXT("ALL LEVELS") : FText::Format(INVTEXT("LEVEL {0}"), FText::AsNumber(Level)))
-            .ButtonColorAndOpacity_Lambda([this, Level]()
-            {
-                return DirectoryLevel == Level ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f);
-            })
-            .OnClicked_Lambda([this, Level]()
-            {
-                DirectoryLevel = Level;
-                RefreshDirectory();
-                return FReply::Handled();
-            })
-        ];
-    }
                         .ButtonColorAndOpacity_Lambda([this]() { return DirectoryScope == EAgentDirectoryScope::EmpireWide ? FLinearColor(.08f,.35f,.45f) : FLinearColor(.08f,.12f,.16f); })
                         .OnClicked_Lambda([this]() { DirectoryScope=EAgentDirectoryScope::EmpireWide; RefreshDirectory(); return FReply::Handled(); })]
                 ]
+                + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, bOrionOnly ? 0 : 6)[LevelFilters]
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)
                 [
                     SNew(SHorizontalBox)
@@ -672,7 +793,6 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                             .OnGenerateWidget_Lambda([AgentLabel](TSharedPtr<FName> Item) { return SNew(STextBlock).Text(AgentLabel(*Item)).Font(MissionUIStyle::GetRowFont(14)); })
                             .OnSelectionChanged_Lambda([this](TSharedPtr<FName> Item,ESelectInfo::Type)
                             { if (bRefreshingDirectory) return; SelectedAgent=Item ? *Item : NAME_None; SelectDirectoryAgent(); })
-                + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, bOrionOnly ? 0 : 6)[LevelFilters]
                             [SNew(STextBlock).Text_Lambda([this,AgentLabel]() { return AgentLabel(SelectedAgent); }).Font(MissionUIStyle::GetHeaderFont(15))]]]
                 ]
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 12, 12)
@@ -685,7 +805,19 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                         D.Fact(INVTEXT("LEVEL"),FText::AsNumber(Agent->Level)).Fact(INVTEXT("PLANET"),FText::FromString(Agent->Planet)).Fact(INVTEXT("STATION"),FText::FromString(Agent->Station));return D;
                     })]
                 + SVerticalBox::Slot().AutoHeight()
-                [SNew(STextBlock).Text(bOrionOnly ? INVTEXT("ORION MISSIONS") : INVTEXT("MISSION QUEUE")).Font(MissionUIStyle::GetHeaderFont(15))]
+                [SNew(STextBlock).Text_Lambda([this]()
+                    {
+                        auto* Game = Cast<USSWGameInstance>(GetGameInstance());
+                        const int32 Count = Game ? Game->GetTrainingAgent().GetQueue(PilotId()).Num() : 0;
+                        return FText::Format(bOrionOnly ? INVTEXT("ORION MISSIONS ({0}/{1})") : INVTEXT("MISSION QUEUE ({0}/{1})"),
+                            Count, AgentAI::MissionQueueCapacity);
+                    }).Font(MissionUIStyle::GetHeaderFont(15))]
+                + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 5)
+                [SNew(SButton).Text(INVTEXT("Upcoming Missions")).OnClicked_Lambda([this]()
+                    {
+                        OpenUpcomingMissions();
+                        return FReply::Handled();
+                    })]
                 + SVerticalBox::Slot().FillHeight(1)
                 [SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(Board, SVerticalBox)]]
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 8)
@@ -736,7 +868,7 @@ FReply UAgentsDlg::NativeOnKeyDown(const FGeometry& Geometry, const FKeyEvent& E
 {
     if (Event.GetKey() == EKeys::Escape)
     {
-        if (Details) { CloseDetails(); return FReply::Handled(); }
+        if (Details || UpcomingMissions || IntroMovie) { CloseDetails(); return FReply::Handled(); }
         if (bStandaloneFrame) { RemoveFromParent(); return FReply::Handled(); }
     }
     return Super::NativeOnKeyDown(Geometry, Event);
@@ -758,5 +890,12 @@ void UAgentsDlg::NativeDestruct()
 void UAgentsDlg::NativeTick(const FGeometry& Geometry,float Delta)
 {
     Super::NativeTick(Geometry,Delta);
-    if(bJournalDirty){CloseDetails();RefreshBoard();}
+    if (bJournalDirty)
+    {
+        if (UpcomingMissions)
+            UpcomingMissions->RefreshMissions();
+        else
+            CloseDetails();
+        RefreshBoard();
+    }
 }

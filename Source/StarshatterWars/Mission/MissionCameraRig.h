@@ -1,8 +1,11 @@
 #pragma once
 
+#include "../Util/SSWColorGrade.h"
+
 #include "CoreMinimal.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "ShipActor.h"
 #include "FighterActor.h"
@@ -28,6 +31,20 @@
 // All close camera offsets use the displayed actor's frame (+X forward, +Z up).
 struct FMissionCameraRig
 {
+    void BeginBoardingBlend(const APlayerController& Controller)
+    {
+        if (const auto* Manager = Controller.PlayerCameraManager.Get())
+        {
+            BoardingOrigin = FTransform(Manager->GetCameraRotation(), Manager->GetCameraLocation());
+            BoardingFov = Manager->GetFOVAngle();
+            BoardingBlendRemaining = .45;
+        }
+    }
+
+    FTransform BoardingOrigin;
+    double BoardingFov = 90.0;
+    double BoardingBlendRemaining = 0.0;
+
     enum EMode { Cockpit, Virtual, Chase, Drop, Orbit, Overview, Target, Threat };
     enum { PanelCommand = 13, OverviewCommand, FirstLookCommand };
     static constexpr double LookYaw[] = {0, -60, 60, -120, 120, 0, 0};
@@ -74,7 +91,7 @@ struct FMissionCameraRig
     FVector HeldLaunchEyeLocal = FVector::ZeroVector;
     FQuat HeldLaunchRotationLocal = FQuat::Identity;
     bool bHeldDeckPoseValid = false;
-    double OrionLaunchTurnStart = -1.0;
+    double OrionLaunchTurnElapsed = -1.0;
     // Deck release is a presentation hand-off, not an instantaneous camera cut.
     bool bLaunchExitBlendActive = false;
     double LaunchExitBlendElapsed = 0.0;
@@ -260,7 +277,10 @@ struct FMissionCameraRig
         FlightDeck* Deck = Player->GetDock();
         // Once caught by a recovery deck, keep the last stable external pose.
         // Neither hull taxi/spotting nor a near-coincident deck look-at can shake it.
-        if (bRecoveryViewHeld || (Deck && Deck->IsRecoveryDeck() && Phase >= EOPSMode::DOCKING))
+        const bool bRecoveryTaxi = Deck && Deck->IsRecoveryTransferring(Player);
+        const bool bOrionRecoveryView = Deck && Phase >= EOPSMode::RECOVERY &&
+            Phase < EOPSMode::DOCKED && Deck->HasRecoveryDoorStop();
+        if (bRecoveryViewHeld || (Deck && Deck->IsRecoveryDeck() && Phase >= EOPSMode::DOCKING && !bRecoveryTaxi))
         {
             HoldRecoveryView(PC,CameraActor);
             return;
@@ -277,7 +297,7 @@ struct FMissionCameraRig
             }
             HeldLaunchDeck = Deck;
             HeldLaunchPlayer = Player;
-            OrionLaunchTurnStart = -1.0;
+            OrionLaunchTurnElapsed = -1.0;
             bLaunchExitBlendActive = false;
             LaunchExitBlendElapsed = 0.0;
         }
@@ -417,11 +437,11 @@ struct FMissionCameraRig
                 const FQuat CarrierRotation = Aim(ForwardPoint - Origin, CarrierUp, ShipRotation);
                 const FTransform CarrierFrame(CarrierRotation, Origin);
                 const auto* Orion = Cast<AOrionShipActor>(Carrier->GetNativePresentation());
-                const double Now = FPlatformTime::Seconds();
-                if (Orion && OrionLaunchTurnStart < 0.0 && Orion->IsFighterAtLaunchPoint(*ActiveDeck, *Player))
-                    OrionLaunchTurnStart = Now;
-                const double Turn = OrionLaunchTurnStart < 0.0 ? 0.0 :
-                    FMath::SmoothStep(0.0, 0.85, Now - OrionLaunchTurnStart);
+                if (Orion && OrionLaunchTurnElapsed < 0.0 && Orion->IsFighterAtLaunchPoint(*ActiveDeck, *Player))
+                    OrionLaunchTurnElapsed = 0.0;
+                const double RailBlend = FMath::SmoothStep(0.0, 1.0, OrionLaunchTurnElapsed);
+                if (OrionLaunchTurnElapsed >= 0.0)
+                    OrionLaunchTurnElapsed += FMath::Min(Dt, 1.0 / 30.0);
                 if (!bLaunchDeckHold || !bHeldDeckPoseValid || Orion)
                 {
                     const FBox FighterBounds = FocusActor == Visual ? LocalBounds : MissionTargetLocalBounds(Visual);
@@ -431,14 +451,15 @@ struct FMissionCameraRig
                         ? Visual->ChasePoint->GetComponentLocation() - Pose.GetLocation() : FVector::ZeroVector;
                     const double Back = FMath::Max(FMath::Abs(FVector::DotProduct(Chase, Forward)), FighterRadius * 3.0);
                     const double Height = FMath::Max(FMath::Abs(FVector::DotProduct(Chase, Up)), FighterRadius * 0.65);
-                    FVector LookAt = Target;
-                    if (!Orion || !Orion->GetLaunchPointCamera(*ActiveDeck, Eye, LookAt, Turn))
+                    Eye = Target - Forward * Back + Up * Height;
+                    if (Orion)
                     {
-                        Eye = Target - Forward * Back + Up * Height;
-                        if (Orion && !bLaunchDeckHold)
-                            Eye = Orion->FitLaunchCameraToReadyingRoom(Target, Eye);
+                        Eye = Orion->FitLaunchCameraToReadyingRoom(Target, Eye);
+                        FVector RailEye, RailLookAt;
+                        if (RailBlend > 0.0 && Orion->GetLaunchPointCamera(*ActiveDeck, RailEye, RailLookAt, 1.0))
+                            Eye = FMath::Lerp(Eye, RailEye, RailBlend);
                     }
-                    Rotation = Aim(LookAt - Eye, CarrierUp, ShipRotation);
+                    Rotation = Aim(Target - Eye, CarrierUp, ShipRotation);
                     HeldLaunchEyeLocal = CarrierFrame.InverseTransformPositionNoScale(Eye);
                     HeldLaunchRotationLocal = CarrierRotation.Inverse() * Rotation;
                     bHeldDeckPoseValid = true;
@@ -448,6 +469,16 @@ struct FMissionCameraRig
                     Eye = CarrierFrame.TransformPositionNoScale(HeldLaunchEyeLocal);
                     Rotation = CarrierRotation * HeldLaunchRotationLocal;
                 }
+            }
+            else if (bOrionRecoveryView)
+            {
+                const double Units = Visual->GetPresentationUnitsPerMeter();
+                FVector Target = Pose.GetLocation() + Forward * (12.0 * Units);
+                FVector RecoveryUp = Up;
+                Eye = Pose.GetLocation() - Forward * (28.0 * Units) + Up * (8.0 * Units);
+                if (const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr)
+                    Orion->GetRecoveryCamera(ActiveDeck->GetIndex(), Eye, Target, RecoveryUp);
+                Rotation = Aim(Target - Eye, RecoveryUp, ShipRotation);
             }
             else
             {
@@ -547,8 +578,8 @@ struct FMissionCameraRig
             Fill->SetMobility(EComponentMobility::Movable);
             Fill->SetUseInverseSquaredFalloff(false);
             Fill->SetLightFalloffExponent(2.0f);
-            Fill->SetIntensity(4.0f);
-            Fill->SetInverseExposureBlend(0.85f);
+            Fill->SetIntensity(0.65f);
+            Fill->SetInverseExposureBlend(0.0f);
             Fill->SetCastShadows(false);
             Fill->RegisterComponent();
             LaunchFill = Fill;
@@ -558,9 +589,13 @@ struct FMissionCameraRig
             Fill->SetVisibility(bUseLaunchFill);
             if (bUseLaunchFill)
             {
+                const FlightDeck* LaunchDeck = bLaunchDeckHold ? HeldLaunchDeck : Deck;
+                const Ship* LaunchCarrier = LaunchDeck ? LaunchDeck->GetCarrier() : nullptr;
+                Fill->SetIntensity(LaunchCarrier && Cast<AOrionShipActor>(LaunchCarrier->GetNativePresentation())
+                    ? 0.22f : 0.65f);
                 const double UnitsPerMeter = Visual->GetPresentationUnitsPerMeter();
-                Fill->SetRelativeLocation(FVector(90, 35, 45) * UnitsPerMeter);
-                Fill->SetAttenuationRadius(1200.0f * UnitsPerMeter);
+                Fill->SetRelativeLocation(FVector(24, 8, 12) * UnitsPerMeter);
+                Fill->SetAttenuationRadius(160.0f * UnitsPerMeter);
             }
         }
 
@@ -575,9 +610,24 @@ struct FMissionCameraRig
         } else if (CameraActor->GetAttachParentActor()) {
             CameraActor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
         }
+        double BoardingWeight = 1.0;
+        if (BoardingBlendRemaining > 0.0)
+        {
+            BoardingWeight = FMath::SmoothStep(0.0, .45, .45 - BoardingBlendRemaining);
+            Eye = FMath::Lerp(BoardingOrigin.GetLocation(), Eye, BoardingWeight);
+            Rotation = FQuat::Slerp(BoardingOrigin.GetRotation(), Rotation, BoardingWeight);
+            BoardingBlendRemaining = FMath::Max(0.0, BoardingBlendRemaining - Dt);
+        }
         CameraActor->SetActorLocationAndRotation(Eye, Rotation, false, nullptr, ETeleportType::TeleportPhysics);
-        const double Fov = bInternal ? (bWide ? 90.0 : 60.0) * Zoom : (bWide ? 95.0 : 65.0);
-        CameraActor->GetCameraComponent()->SetFieldOfView(float(FMath::Clamp(Fov, 25.0, 110.0)));
+        UCameraComponent* CameraComponent = CameraActor->GetCameraComponent();
+        const double FlightFov = bInternal ? (bWide ? 90.0 : 60.0) * Zoom : (bWide ? 95.0 : 65.0);
+        const double DeckBlend = bOnLaunchDeck ? 1.0 : bLaunchExitBlendActive
+            ? 1.0 - FMath::SmoothStep(0.0, 0.85, LaunchExitBlendElapsed) : 0.0;
+        CameraComponent->SetFieldOfView(float(FMath::Clamp(FMath::Lerp(BoardingFov, FMath::Lerp(FlightFov, 100.0, DeckBlend), BoardingWeight), 25.0, 110.0)));
+        CameraComponent->PostProcessSettings.bOverride_AutoExposureBias = !bSurfaceFlight && DeckBlend > 0.0;
+        CameraComponent->PostProcessSettings.AutoExposureBias = bSurfaceFlight ? 0.0f : float(-3.0 * DeckBlend);
+        SSWColorGrade::Apply(CameraComponent->PostProcessSettings);
+        CameraComponent->PostProcessBlendWeight = 1.0f;
         UpdateTacticalGrid(CameraActor, Player, Region, Center);
         if (PC->GetViewTarget() != CameraActor) PC->SetViewTarget(CameraActor);
     }

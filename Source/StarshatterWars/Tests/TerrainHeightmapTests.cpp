@@ -13,6 +13,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerrainHeightmapParityTest, "Starshatter.Data.
 bool FTerrainHeightmapParityTest::RunTest(const FString& Parameters)
 {
     const FString Root = FPaths::ProjectContentDir() / TEXT("GameData/Galaxy");
+    TestTrue(TEXT("Legacy system alias resolves the authored disk path"),
+        TerrainResources::ResolvePath(TEXT("Janus/Janek/terrain_big+.pcx")).EndsWith(TEXT("Janus System/Janek/terrain_big+.pcx")));
+    TestTrue(TEXT("Terrain paths stay within Galaxy"),
+        TerrainResources::ResolvePath(TEXT("../../Config/DefaultEngine.ini")).IsEmpty());
     TArray<FString> Maps;
     IFileManager::Get().FindFilesRecursive(Maps, *Root, TEXT("terrain*.pcx"), true, false);
     Maps.RemoveAll([](const FString& Path)

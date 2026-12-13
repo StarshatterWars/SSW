@@ -3,15 +3,49 @@
 #include "Bitmap.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
+#include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 
+FString TerrainResources::ResolvePath(const FString& GalaxyRelativePath)
+{
+    if (GalaxyRelativePath.IsEmpty() || !FPaths::IsRelative(GalaxyRelativePath))
+        return {};
+
+    const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("GameData/Galaxy"));
+    FString Relative = GalaxyRelativePath;
+    FPaths::NormalizeFilename(Relative);
+    if (!FPaths::CollapseRelativeDirectories(Relative))
+        return {};
+
+    const auto ExistingFile = [&Root](const FString& Resource)
+    {
+        const FString Candidate = Root / Resource;
+        if (!FPaths::IsUnderDirectory(Candidate, Root))
+            return FString();
+        if (IFileManager::Get().FileExists(*Candidate))
+            return Candidate;
+        if (FPaths::GetExtension(Candidate).IsEmpty() &&
+            IFileManager::Get().FileExists(*(Candidate + TEXT(".pcx"))))
+            return Candidate + TEXT(".pcx");
+        return FString();
+    };
+
+    FString Path = ExistingFile(Relative);
+    if (!Path.IsEmpty())
+        return Path;
+
+    FString System;
+    FString Resource;
+    if (Relative.Split(TEXT("/"), &System, &Resource) && !System.EndsWith(TEXT(" System")))
+        return ExistingFile(System + TEXT(" System/") + Resource);
+    return {};
+}
+
 bool TerrainHeightmap::Load(const FString& GalaxyRelativePath, Bitmap& Destination)
 {
-    const FString CatalogRoot = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("GameData/Galaxy"));
-    FString Path = CatalogRoot / GalaxyRelativePath;
-    if (!FPaths::IsRelative(GalaxyRelativePath) || !FPaths::CollapseRelativeDirectories(Path) ||
-        !FPaths::IsUnderDirectory(Path, CatalogRoot) || !FPaths::GetExtension(Path).Equals(TEXT("png"), ESearchCase::IgnoreCase))
+    const FString Path = TerrainResources::ResolvePath(GalaxyRelativePath);
+    if (Path.IsEmpty() || !FPaths::GetExtension(Path).Equals(TEXT("png"), ESearchCase::IgnoreCase))
         return false;
 
     TArray64<uint8> Compressed;

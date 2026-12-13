@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_R228_MarakanCampaign5.VO_R228_MarakanCampaign5"
-  },
-  "briefingVoiceOver": "The Zolon pursuit has reached Volante. Take your Avenger and protect Hegemony Rear Guard. Keep the final recovery corridor open for our surviving crews.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 150,
   "rowName": "Mission_228",
   "id": 228,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R228_MarakanCampaign5.VO_R228_MarakanCampaign5"
+  },
+  "briefingVoiceOver": "The Zolon pursuit has reached Volante. Take your Avenger and protect Hegemony Rear Guard. Keep the final recovery corridor open for our surviving crews.",
   "missionName": "Volante: The Rear Guard",
   "maxPlayers": 0,
   "missionRegion": "Volante",
@@ -30,6 +30,8 @@
   "degrees": true,
   "once": true,
   "element": [
+    {"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Volante", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -12000, "z": 11400}},
+    {"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Volante", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -12000, "z": 6600}},
     {
       "name": "Iron Bastion",
       "carrier": "",
@@ -220,7 +222,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

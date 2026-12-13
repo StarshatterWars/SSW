@@ -4,7 +4,6 @@
 #include "ScopedTestWorldContext.h"
 #include "Misc/ScopeExit.h"
 #include "Components/StaticMeshComponent.h"
-#include "DataLoader.h"
 #include "Debris.h"
 #include "DebrisActor.h"
 #include "Engine/World.h"
@@ -53,9 +52,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNativeDebrisTest, "Starshatter.VisualPass.Nati
 
 bool FNativeDebrisTest::RunTest(const FString&)
 {
-    const bool bOwnLoader = !DataLoader::GetLoader();
-    if (bOwnLoader) DataLoader::Initialize();
-    ON_SCOPE_EXIT { if (bOwnLoader) DataLoader::Close(); };
+
     TUniquePtr<FDeathSpiralSim> OwnedSim;
     if (!Sim::GetSim())
     {

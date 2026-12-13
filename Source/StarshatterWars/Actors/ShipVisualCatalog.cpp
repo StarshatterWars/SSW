@@ -159,6 +159,7 @@ UClass* ShipVisualCatalog::Resolve(const FString& DesignName, const FString& Mod
     if (DesignName.Equals(TEXT("Rockhopper"))) Names.AddUnique(TEXT("CargoA"));
     if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) Names.AddUnique(TEXT("Zodiac"));
     if (Names[0] == TEXT("AsteroidBase") || Names[0] == TEXT("MiningStation")) Names.AddUnique(TEXT("FreightXfer"));
+    if (DesignName.Equals(TEXT("BerentsMedical"))) Names.AddUnique(TEXT("Berents"));
     if (!ModelName.IsEmpty()) Names.AddUnique(ModelName);
     for (const FString& Name : Names)
     {
@@ -178,6 +179,12 @@ FString ShipVisualCatalog::IconFolder(const FString& DesignName)
     if (DesignName.Equals(TEXT("Shipyard"))) return TEXT("Station1");
     if (DesignName.Equals(TEXT("Prospector")) || DesignName.Equals(TEXT("CrewShuttle")) || DesignName.Equals(TEXT("ZodiacCargo"))) return TEXT("Zodiac");
     if (DesignName.Equals(TEXT("Rockhopper"))) return TEXT("CargoA");
+    if (DesignName.Equals(TEXT("BerentsMedical"))) return TEXT("Berents");
+    if (DesignName.Equals(TEXT("BaikalMedical"))) return TEXT("Baikal");
+    if (DesignName.Equals(TEXT("SpectreEW"))) return TEXT("Spectre");
+    if (DesignName.Equals(TEXT("VolnarisEW"))) return TEXT("Volnaris");
+    if (DesignName.Equals(TEXT("ZodiacSWACS")) || DesignName.Equals(TEXT("ZodiacAmbulance"))) return TEXT("Zodiac");
+    if (DesignName.Equals(TEXT("JackalSWACS")) || DesignName.Equals(TEXT("JackalAmbulance"))) return TEXT("Jackal");
     if (DesignName.Equals(TEXT("Asteroid Base"), ESearchCase::IgnoreCase) ||
         DesignName.Equals(TEXT("Mining Station"), ESearchCase::IgnoreCase)) return TEXT("Station1");
     for (const FEntry& Entry : Entries())

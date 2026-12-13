@@ -44,7 +44,6 @@
 #include "SimModel.h"
 #include "Bitmap.h"
 #include "Color.h"
-#include "DataLoader.h"
 
 // If you don't already have a log category, define a local one for this TU:
 DEFINE_LOG_CATEGORY_STATIC(LogShieldRep, Log, All);

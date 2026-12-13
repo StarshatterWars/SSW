@@ -87,6 +87,7 @@ namespace MissionUIStyle
 
     FSlateFontInfo GetSerpentineFont(int32 Size);
     FSlateFontInfo GetLimerickFont(int32 Size);
+    FSlateFontInfo GetCaptionFont(int32 Size = 14);
 
     // -----------------------------------------------------------------
     // Standard UI roles

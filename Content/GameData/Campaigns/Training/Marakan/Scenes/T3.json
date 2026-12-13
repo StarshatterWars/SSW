@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T3.VO_Marakan_T3"
-  },
-  "briefingVoiceOver": "Tiger Base has cleared your Raptor for atmospheric training. Follow the prescribed route and your instructor’s calls. Return to base on completion.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,
   "rowName": "Marakan_Training_103",
   "id": 103,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T3.VO_Marakan_T3"
+  },
+  "briefingVoiceOver": "Tiger Base has cleared your Raptor for atmospheric training. Follow the prescribed route and your instructor’s calls. Return to base on completion.",
   "missionName": "Atmospheric Flight School",
   "maxPlayers": 0,
   "missionRegion": "Tiger Bay",

@@ -992,7 +992,7 @@ void USingleMissionDlg::OnCreateMission()
     FString FullFilename;
     do
     {
-        ScriptFilename = FString::Printf(TEXT("custom%04d.def"), NextId);
+        ScriptFilename = FString::Printf(TEXT("custom%04d.json"), NextId);
         FullFilename = FPaths::Combine(CustomDir, ScriptFilename);
         if (!IFileManager::Get().FileExists(*FullFilename))
         {

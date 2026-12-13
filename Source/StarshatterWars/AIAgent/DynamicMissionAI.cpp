@@ -120,6 +120,9 @@ bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMi
 {
  auto J=Find(Read(P),Id);if(!J)return false;FString Text;
  if(!FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/FreeFlight.json"))) || !FJsonObjectConverter::JsonObjectStringToUStruct(Text,&Out))return false;
+ // The borrowed scene provides the layout. This assignment narrates its generated objectives.
+ Out.BriefingVoiceOver.Reset();
+ Out.BriefingVoiceOverAssets.Reset();
  Out.Id=Id;Out.RequiredEmpire=EEMPIRE_NAME(P.Empire);Out.NarrativeCampaignId=P.Empire==int32(EEMPIRE_NAME::Dantari)?2:0;Out.MissionName=J->GetStringField(TEXT("title"));Out.StoryCampaignId=0;Out.DisplayType=EMissionDisplayType::PlayerMission;Out.Objective=FString::Printf(TEXT("Independent %s assignment in %s. Return to %s. Base payment: %lld cr. Use a qualifying owned craft; campaign progress is not required."),*J->GetStringField(TEXT("kind")),*J->GetStringField(TEXT("region")),*J->GetStringField(TEXT("station")),Reward(P,Id));FString Status;J->TryGetStringField(TEXT("status"),Status);if(!Status.IsEmpty())Out.Objective+=TEXT("\n\n")+Status;Out.Sitrep=Out.Objective;
  auto Policy=Rule(J->GetStringField(TEXT("rule")));int32 Context=0;FString Brief;
  if(Policy && Policy->TryGetNumberField(TEXT("NarrativeCampaignId"),Context) && Context>0)

@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_R46_MarakanStory.VO_R46_MarakanStory"
-  },
-  "briefingVoiceOver": "Wraith and Nemesis are hunting the Paragon screen. Protect Parthan and drive Wraith out of the approach. Leave neutral shipping clear.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 110,
   "rowName": "Mission_046",
   "id": 46,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R46_MarakanStory.VO_R46_MarakanStory"
+  },
+  "briefingVoiceOver": "Wraith and Nemesis are hunting the Paragon screen. Protect Parthan and drive Wraith out of the approach. Leave neutral shipping clear.",
   "missionName": "Paragon: Turn the Hunt",
   "maxPlayers": 0,
   "missionRegion": "Paragon",
@@ -30,6 +30,8 @@
   "degrees": true,
   "once": true,
   "element": [
+    {"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Paragon", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -18000, "y": -18000, "z": 11400}},
+    {"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Paragon", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -50000, "y": -18000, "z": 6600}},
     {
       "name": "Iron Bastion",
       "carrier": "",
@@ -220,7 +222,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

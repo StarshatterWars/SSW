@@ -124,31 +124,31 @@
           "name": "Telmera",
           "radius": 480000,
           "grid": 20000,
-          "patch": "Solus/Telmera/terrain.pcx",
-          "patch_texture": "Solus/Telmera/terrain_big.pcx",
-          "apron": "Solus/Telmera/terrain_apron.pcx",
-          "apron_texture": "Solus/Telmera/terrain_apron_tex.pcx",
-          "sky_color": "Solus/Telmera/terrain_sky.pcx",
+          "patch": "Solus System/Telmera/terrain.pcx",
+          "patch_texture": "Solus System/Telmera/terrain_big+.pcx",
+          "apron": "Solus System/Telmera/terrain_apron.pcx",
+          "apron_texture": "Solus System/Telmera/terrain_apron_tex.pcx",
+          "sky_color": "Solus System/Telmera/terrain_sky.pcx",
           "layer": [
             {
-              "tile": "Solus/Telmera/Layer0.pcx",
+              "tile": "Solus System/Telmera/Layer0.pcx",
               "height": 0,
-              "detail": "Solus/Telmera/noise0.pcx"
+              "detail": "Solus System/Telmera/noise0.pcx"
             },
             {
-              "tile": "Solus/Telmera/Layer1.pcx",
+              "tile": "Solus System/Telmera/Layer1.pcx",
               "height": 3300,
-              "detail": "Solus/Telmera/noise0.pcx"
+              "detail": "Solus System/Telmera/noise0.pcx"
             },
             {
-              "tile": "Solus/Telmera/Layer2.pcx",
+              "tile": "Solus System/Telmera/Layer2.pcx",
               "height": 9500,
-              "detail": "Solus/Telmera/noise0.pcx"
+              "detail": "Solus System/Telmera/noise0.pcx"
             }
           ],
-          "clouds_high": "Solus/Telmera/terrain_cloud0.pcx",
-          "clouds_low": "Solus/Telmera/terrain_cloud1.pcx",
-          "shades_low": "Solus/Telmera/terrain_cloud1a.pcx",
+          "clouds_high": "Solus System/Telmera/terrain_cloud0.pcx",
+          "clouds_low": "Solus System/Telmera/terrain_cloud1.pcx",
+          "shades_low": "Solus System/Telmera/terrain_cloud1a.pcx",
           "clouds_alt_high": 17500,
           "clouds_alt_low": 12100,
           "scale": 1500,

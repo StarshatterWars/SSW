@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_R224_MarakanCampaign5.VO_R224_MarakanCampaign5"
-  },
-  "briefingVoiceOver": "Zolon scouts are probing Garrison. Launch your Avenger, protect the Hegemony picket, and intercept the scouts before they locate our recovery route.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 150,
   "rowName": "Mission_224",
   "id": 224,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R224_MarakanCampaign5.VO_R224_MarakanCampaign5"
+  },
+  "briefingVoiceOver": "Zolon scouts are probing Garrison. Launch your Avenger, protect the Hegemony picket, and intercept the scouts before they locate our recovery route.",
   "missionName": "Garrison: Night Watch",
   "maxPlayers": 0,
   "missionRegion": "Garrison",
@@ -30,6 +30,8 @@
   "degrees": true,
   "once": true,
   "element": [
+    {"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Garrison", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -12000, "z": 11400}},
+    {"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Garrison", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -12000, "z": 6600}},
     {
       "name": "Iron Bastion",
       "carrier": "",
@@ -220,7 +222,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

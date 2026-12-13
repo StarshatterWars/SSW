@@ -5,6 +5,7 @@
 
 class ACharacter;
 class UBoxComponent;
+class UWidgetComponent;
 
 USTRUCT(BlueprintType)
 struct FOrionCabinetDoorPlacement
@@ -38,6 +39,9 @@ public:
     void Tick(float DeltaSeconds) override;
     bool CanInteract(const ACharacter& Character, double& DistanceSquared) const;
     void ToggleDoor();
+    bool IsWardrobe() const;
+    void SetWardrobeIdentity(const FText& Name, const FText& Rank, const FText& Squadron);
+    bool IsOpeningOrOpen() const { return bWantsOpen; }
 
     UPROPERTY(EditAnywhere, Category = "Door")
     float SwingDegrees = 95.f;
@@ -66,6 +70,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Door")
     TObjectPtr<UStaticMeshComponent> Leaf;
+
+    UPROPERTY()
+    TObjectPtr<UWidgetComponent> WardrobePlate;
 
     FVector ClosedCenter = FVector::ZeroVector;
     bool bWantsOpen = false;

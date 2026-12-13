@@ -23,6 +23,7 @@ struct FSortieRow
 TArray<FSortieRow> ReadOrionSortieBoard(const Ship& Carrier, UGameInstance* Instance);
 TArray<FString> ReadOrionRosterSquadrons();
 TSoftClassPtr<class ANpcPilotCharacter> ResolveOrionNpcPilotCharacter(FName Callsign);
+FName ResolveOrionNpcPilotCallsignForPresenter(const FString& Presenter);
 FText ResolveOrionNpcPilotName(FName Callsign);
 FName ResolveOrionNpcPilotCallsign(const Ship& Fighter, UGameInstance* Instance);
 

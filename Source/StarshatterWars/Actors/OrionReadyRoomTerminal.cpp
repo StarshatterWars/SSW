@@ -1,10 +1,14 @@
 #include "OrionReadyRoomTerminal.h"
+#include "../StarshatterWarsCharacter.h"
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Components/BoxComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/WidgetComponent.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "SimSystem.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "MediaPlayer.h"
@@ -18,6 +22,7 @@
 #include "Engine/GameInstance.h"
 #include "Ship.h"
 #include "FlightDeck.h"
+#include "FlightOpsDlg.h"
 #include "DamagePanelData.h"
 #include "SimContact.h"
 #include "Rendering/DrawElements.h"
@@ -27,6 +32,8 @@
 #include "StarshatterAssetRegistrySubsystem.h"
 #include "ShipActor.h"
 #include "SimRegion.h"
+#include "Sim.h"
+#include "TimerManager.h"
 #include "StarSystem.h"
 #include "Weapon.h"
 #include "Engine/GameViewportClient.h"
@@ -137,6 +144,8 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     MonitorHousing->SetupAttachment(GetRootComponent());
     MonitorHousing->SetCollisionProfileName(TEXT("NoCollision"));
     MonitorHousing->SetCanEverAffectNavigation(false);
+    // The thin, non-uniformly scaled housing needs no distance-field contribution.
+    MonitorHousing->SetAffectDistanceFieldLighting(false);
     static const ConstructorHelpers::FObjectFinder<UStaticMesh> HousingMesh(
         TEXT("/Game/Models/Orion/LaunchBay/SM_OfficeDesk_Screen_16x9.SM_OfficeDesk_Screen_16x9"));
     MonitorHousing->SetStaticMesh(HousingMesh.Object);
@@ -169,7 +178,7 @@ AOrionReadyRoomTerminal::AOrionReadyRoomTerminal()
     // Keep the terminal readable under the mezzanine camera exposure.
     Display->SetTintColorAndOpacity(FLinearColor(32.f, 32.f, 32.f, 1.f));
     Display->SetRedrawTime(1.f);
-    Display->SetTickWhenOffscreen(true);
+    Display->SetTickWhenOffscreen(false);
     Display->SetManuallyRedraw(false);
     Display->SetWindowFocusable(false);
 
@@ -215,6 +224,11 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget
 void AOrionReadyRoomTerminal::BeginPlay()
 {
     Super::BeginPlay();
+    if (Screen >= EOrionReadyRoomScreen::BridgeRadar && Screen <= EOrionReadyRoomScreen::BridgeSensors)
+    {
+        bDisplayOnly = true;
+        bSelectableContent = false;
+    }
     if (DisplayRange > 0.f)
     {
         MonitorHousing->SetVisibility(false);
@@ -232,7 +246,17 @@ void AOrionReadyRoomTerminal::BeginPlay()
         StartFootage();
     }
     else
+    {
         UpdateLiveDisplay(nullptr);
+        if (!GetOwner() && GetNetMode() != NM_DedicatedServer &&
+            (Screen == EOrionReadyRoomScreen::System || Screen == EOrionReadyRoomScreen::Region ||
+             Screen == EOrionReadyRoomScreen::SectorOOB))
+        {
+            // Authored room monitors load before the mission's player ship is ready.
+            GetWorldTimerManager().SetTimer(StreamedMonitorRefresh,
+                FTimerDelegate::CreateWeakLambda(this, [this]() { UpdateLiveDisplay(nullptr); }), 1.f, true);
+        }
+    }
 }
 
 void AOrionReadyRoomTerminal::StartFootage()
@@ -241,8 +265,43 @@ void AOrionReadyRoomTerminal::StartFootage()
     if (GetNetMode() == NM_DedicatedServer || GUsingNullRHI)
         return;
 
+    Display->SetManuallyRedraw(true);
+    Display->SetTickMode(ETickMode::Disabled);
+    GetWorldTimerManager().SetTimer(FootageVisibilityTimer, this,
+        &AOrionReadyRoomTerminal::RefreshFootageVisibility, .25f, true);
+    RefreshFootageVisibility();
+}
+
+void AOrionReadyRoomTerminal::RefreshFootageVisibility()
+{
+    const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+    const APlayerCameraManager* Camera = Controller ? Controller->PlayerCameraManager : nullptr;
+    const float Range = DisplayRange > 0.f ? DisplayRange : 3000.f;
+    const FVector ToScreen = Camera ? Display->GetComponentLocation() - Camera->GetCameraLocation() : FVector::ZeroVector;
+    const bool bActive = !BriefingPage && Camera && Display->IsVisible()
+        && ToScreen.SizeSquared() <= FMath::Square(Range)
+        && FVector::DotProduct(ToScreen, Camera->GetCameraRotation().Vector()) > 0.0;
+    if (bFootageActive == bActive)
+        return;
+
+    bFootageActive = bActive;
+    Display->SetManuallyRedraw(!bActive);
+    Display->SetTickMode(bActive ? ETickMode::Enabled : ETickMode::Disabled);
+    if (!FootagePlayer && bActive)
+        OpenFootage();
+    else if (FootagePlayer && FootagePlayer->IsReady())
+    {
+        if (bActive)
+            FootagePlayer->Play();
+        else
+            FootagePlayer->Pause();
+    }
+}
+
+void AOrionReadyRoomTerminal::OpenFootage()
+{
     FootagePlayer = NewObject<UMediaPlayer>(this);
-    FootagePlayer->PlayOnOpen = true;
+    FootagePlayer->PlayOnOpen = false;
     FootagePlayer->SetLooping(false);
     FootagePlayer->SetNativeVolume(0.f);
     FootageTexture = NewObject<UMediaTexture>(this);
@@ -284,8 +343,11 @@ void AOrionReadyRoomTerminal::OnFootageOpened(FString Url)
     UE_LOG(LogTemp, Display, TEXT("Orion flight footage opened: %s"), *Url);
     FootagePlayer->SelectTrack(EMediaPlayerTrack::Audio, INDEX_NONE);
     FootagePlayer->SetLooping(false);
-    FootagePlayer->Play();
-    Display->RequestRedraw();
+    if (bFootageActive)
+    {
+        FootagePlayer->Play();
+        Display->RequestRenderUpdate();
+    }
 }
 
 void AOrionReadyRoomTerminal::OnFootageFailed(FString Url)
@@ -300,16 +362,32 @@ void AOrionReadyRoomTerminal::OnFootageFailed(FString Url)
     Display->SetSlateWidget(FrameWallDisplay(
         SNew(STextBlock).Text(INVTEXT("Flight footage unavailable"))
             .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 34))));
+    if (bFootageActive)
+        Display->RequestRenderUpdate();
+}
+
+void AOrionReadyRoomTerminal::SetCabinMap(bool bSector)
+{
+    if (!bCabinLibrary)
+        return;
+    Screen = bSector ? EOrionReadyRoomScreen::Region : EOrionReadyRoomScreen::System;
+    if (LiveMap) LiveMap->SetMapPresentationActive(false);
+    LiveMap = nullptr;
+    DisplayData.Reset();
+    UpdateLiveDisplay(nullptr);
 }
 
 void AOrionReadyRoomTerminal::CycleContent()
 {
+    GetWorldTimerManager().ClearTimer(FootageVisibilityTimer);
+    bFootageActive = false;
     if (FootagePlayer)
     {
         FootagePlayer->OnEndReached.RemoveDynamic(this, &AOrionReadyRoomTerminal::AdvanceWallClip);
         FootagePlayer->Close();
         FootagePlayer = nullptr;
     }
+    if (LiveMap) LiveMap->SetMapPresentationActive(false);
     LiveMap = nullptr;
     DisplayData.Reset();
     WallRows.Reset();
@@ -324,7 +402,9 @@ void AOrionReadyRoomTerminal::CycleContent()
     default: Screen = EOrionReadyRoomScreen::System; break;
     }
     if (Screen == EOrionReadyRoomScreen::Footage)
+    {
         StartFootage();
+    }
     else
         UpdateLiveDisplay(nullptr);
 }
@@ -425,14 +505,99 @@ void AOrionReadyRoomTerminal::UpdateLoadoutScreen(const Ship* Pilot)
     }
 }
 
+void AOrionReadyRoomTerminal::SetBriefingPage(const FText& Page)
+{
+    if (!BriefingPage)
+    {
+        if (LiveMap) LiveMap->SetMapPresentationActive(false);
+        DisplayBeforeBriefing = Display->GetSlateWidget();
+        Display->SetSlateWidget(FrameWallDisplay(
+            SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight().Padding(52.f, 40.f, 52.f, 28.f)
+            [
+                SNew(STextBlock).Text(INVTEXT("SQUADRON BRIEFING"))
+                .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 56))
+            ]
+            + SVerticalBox::Slot().FillHeight(1.f).VAlign(VAlign_Center).Padding(52.f, 0.f, 52.f, 40.f)
+            [
+                SAssignNew(BriefingPage, STextBlock)
+                .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 44))
+                .WrapTextAt(1120.f)
+            ]));
+    }
+    BriefingPage->SetText(Page);
+    Display->RequestRedraw();
+}
+
+void AOrionReadyRoomTerminal::ClearBriefingPage()
+{
+    if (!BriefingPage)
+        return;
+
+    Display->SetSlateWidget(MoveTemp(DisplayBeforeBriefing));
+    BriefingPage.Reset();
+    UpdateLiveDisplay(nullptr);
+}
+
+void AOrionReadyRoomTerminal::UpdateElectricalDamageEffect(Ship& Carrier)
+{
+    if (GetNetMode() == NM_DedicatedServer || GUsingNullRHI)
+        return;
+
+    bool bElectricalFault = false;
+    for (ListIter<SimSystem> System = Carrier.GetSystems(); ++System;)
+    {
+        if ((System->GetType() == SYSTEM_CATEGORY::POWER_SOURCE || System->GetType() == SYSTEM_CATEGORY::SENSOR) &&
+            (System->GetStatus() == SYSTEM_STATUS::CRITICAL || System->GetStatus() == SYSTEM_STATUS::DESTROYED))
+        {
+            bElectricalFault = true;
+            break;
+        }
+    }
+    if (bElectricalFault && !DamageSparks)
+    {
+        static const TSoftObjectPtr<UNiagaraSystem> Sparks(FSoftObjectPath(
+            TEXT("/Game/Advanced_Space_Fx_Pack1/FX/Sparks_Fuze/NS_Fuse_01.NS_Fuse_01")));
+        if (auto* Effect = Sparks.LoadSynchronous())
+            DamageSparks = UNiagaraFunctionLibrary::SpawnSystemAttached(Effect, GetRootComponent(), NAME_None,
+                FVector(10, 0, -20), FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false);
+    }
+    else if (!bElectricalFault && DamageSparks)
+    {
+        DamageSparks->DestroyComponent();
+        DamageSparks = nullptr;
+    }
+}
+
 void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
 {
-    if (DisplayRange > 0.f)
+    if (BriefingPage)
+        return;
+    // A room's live chart can own a separate 3D preview scene. Suspend it
+    // once the cockpit camera leaves the room, even while the carrier is loaded.
+    constexpr float ChartRange = 3000.f;
+    const bool bChart = Screen == EOrionReadyRoomScreen::System ||
+        Screen == EOrionReadyRoomScreen::Region || Screen == EOrionReadyRoomScreen::SectorOOB;
+    const float ActiveRange = DisplayRange > 0.f ? DisplayRange : (bChart ? ChartRange : 0.f);
+    const APlayerController* Controller = ActiveRange > 0.f ? GetWorld()->GetFirstPlayerController() : nullptr;
+    const APlayerCameraManager* Camera = Controller ? Controller->PlayerCameraManager : nullptr;
+    const bool bInRange = ActiveRange <= 0.f || (Camera &&
+        FVector::DistSquared(Camera->GetCameraLocation(), GetActorLocation()) <= FMath::Square(ActiveRange));
+    if (bChart)
     {
-        const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
-        const APlayerCameraManager* Camera = Controller ? Controller->PlayerCameraManager : nullptr;
-        const bool bInRange = Camera &&
-            FVector::DistSquared(Camera->GetCameraLocation(), GetActorLocation()) <= FMath::Square(DisplayRange);
+        Display->SetTickWhenOffscreen(false);
+        Display->SetManuallyRedraw(true);
+        const FVector FromCamera = Camera ? GetActorLocation() - Camera->GetCameraLocation() : FVector::ZeroVector;
+        const bool bActive = bInRange && Camera &&
+            FVector::DotProduct(FromCamera, Camera->GetCameraRotation().Vector()) > 0.0;
+        Display->SetTickMode(bActive ? ETickMode::Enabled : ETickMode::Disabled);
+        if (LiveMap)
+            LiveMap->SetMapPresentationActive(bActive);
+        if (!bActive)
+            return;
+    }
+    else if (DisplayRange > 0.f)
+    {
         Display->SetVisibility(bInRange);
         if (!bInRange)
             return;
@@ -442,11 +607,27 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     FString Data;
     const auto* Carrier = Cast<AShipActor>(GetOwner());
     Ship* CarrierShip = Carrier ? Carrier->GetRuntimeShip() : nullptr;
+    if (!CarrierShip && !Pilot &&
+        (Screen == EOrionReadyRoomScreen::System || Screen == EOrionReadyRoomScreen::Region ||
+         Screen == EOrionReadyRoomScreen::SectorOOB))
+    {
+        if (auto* Simulation = Sim::GetSim())
+            if (Ship* ActivePilot = Simulation->GetPlayerShip())
+                if (const auto* Presentation = ActivePilot->GetNativePresentation();
+                    Presentation && Presentation->GetWorld() == GetWorld())
+                {
+                    Pilot = ActivePilot;
+                    CarrierShip = Pilot->GetCarrier();
+                }
+    }
     Ship* Source = ((bDisplayOnly || bSelectableContent) && CarrierShip) ? CarrierShip : Pilot ? Pilot : CarrierShip;
     SimRegion* Region = Source ? Source->GetRegion() : nullptr;
     StarSystem* System = Region ? Region->GetSystem() : nullptr;
     switch (Screen)
     {
+    case EOrionReadyRoomScreen::ShipStore:
+        UpdateWallRows(INVTEXT("SHIP STORE"), {TEXT("D11-F07-P-17"), TEXT("E  Browse ship supplies")});
+        return;
     case EOrionReadyRoomScreen::Loadout:
         UpdateLoadoutScreen(Pilot);
         return;
@@ -526,32 +707,61 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
         return;
 
     case EOrionReadyRoomScreen::BridgeFlightOps:
-        Heading = TEXT("FLIGHT OPERATIONS");
-        if (CarrierShip)
+    {
+        TArray<FString> Rows;
+        if (!CarrierShip)
         {
+            Rows.Add(TEXT("Flight operations link offline"));
+        }
+        else
+        {
+            Ship* Fighter = Pilot != CarrierShip ? Pilot : nullptr;
             int32 Ready = 0, Queued = 0, Launching = 0, Inbound = 0;
             ListIter<FlightDeck> Deck = CarrierShip->GetFlightDecks();
             while (++Deck)
             {
-                FlightDeck* Flight = Deck.value();
-                Inbound += Flight->GetRecoveryQueue().size();
-                for (int32 Slot = 0; Slot < Flight->NumSlots(); ++Slot)
+                FlightDeck& Flight = *Deck.value();
+                Inbound += Flight.GetRecoveryQueue().size();
+                for (int32 Slot = 0; Slot < Flight.NumSlots(); ++Slot)
                 {
-                    Ready += Flight->State(Slot) == FlightDeck::READY;
-                    Queued += Flight->State(Slot) == FlightDeck::QUEUED || Flight->State(Slot) == FlightDeck::LOCKED;
-                    Launching += Flight->State(Slot) == FlightDeck::LAUNCH;
+                    const int32 State = Flight.State(Slot);
+                    Ready += State == FlightDeck::READY;
+                    Queued += State == FlightDeck::QUEUED || State == FlightDeck::LOCKED;
+                    Launching += State == FlightDeck::LAUNCH;
                 }
             }
-            Data = FString::Printf(TEXT("READY                  %02d\nQUEUED               %02d\nLAUNCHING       %02d\nINBOUND           %02d"),
-                                   Ready, Queued, Launching, Inbound);
+            if (Fighter)
+            {
+                Rows.Add(FString::Printf(TEXT("TRACKING  %s"), UTF8_TO_TCHAR(Fighter->GetName())));
+                Rows.Add(DescribeFlightOpsLocation(*CarrierShip, *Fighter));
+                if (Fighter->GetRegion() && Fighter->GetRegion() == CarrierShip->GetRegion())
+                    Rows.Add(FString::Printf(TEXT("RANGE FROM ORION  %.1f km"),
+                        FVector::Distance(Fighter->GetLocation(), CarrierShip->GetLocation()) / 1000.0));
+            }
+            else
+            {
+                Rows.Add(TEXT("No player aircraft tracked"));
+            }
+            Rows.Add(FString::Printf(TEXT("READY %02d    QUEUED %02d"), Ready, Queued));
+            Rows.Add(FString::Printf(TEXT("LAUNCHING %02d    INBOUND %02d"), Launching, Inbound));
         }
-        break;
+        UpdateWallRows(INVTEXT("FLIGHT OPERATIONS"), Rows);
+        return;
+    }
 
     case EOrionReadyRoomScreen::BridgeSystems:
         Heading = TEXT("SHIP SYSTEMS");
         if (CarrierShip)
-            Data = FString::Printf(TEXT("HULL INTEGRITY       %d%%\nSHIELD STRENGTH      %d%%\nREACTORS FITTED     %d"),
-                CarrierShip->GetHullStrength(), CarrierShip->GetShieldStrength(), CarrierShip->GetReactors().size());
+        {
+            auto& Queue = CarrierShip->RepairQueue();
+            const int32 Assigned = CarrierShip->AutoRepair() ? FMath::Min(Queue.size(), CarrierShip->RepairTeams()) : 0;
+            Data = FString::Printf(TEXT("HULL INTEGRITY       %d%%\nSHIELD STRENGTH      %d%%\nREACTORS FITTED     %d\n"
+                "DAMAGE CONTROL   %d ACTIVE / %d WAITING"),
+                CarrierShip->GetHullStrength(), CarrierShip->GetShieldStrength(), CarrierShip->GetReactors().size(),
+                Assigned, Queue.size() - Assigned);
+            if (Assigned && Queue[0])
+                Data += FString::Printf(TEXT("\n%hs   %.0f%% AVAILABLE"), Queue[0]->GetName(), Queue[0]->GetAvailability());
+        }
         break;
 
     case EOrionReadyRoomScreen::BridgeWeapons:
@@ -562,6 +772,18 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
             TArray<SSWDamagePanel::FCell> Cells;
             SSWDamagePanel::Build(CarrierShip, Cells);
             TArray<FString> Rows;
+            if (Screen == EOrionReadyRoomScreen::BridgeDamage)
+            {
+                UpdateElectricalDamageEffect(*CarrierShip);
+                Rows.Add(FString::Printf(TEXT("HULL %d%%   SHIELDS %d%%   REPAIR TEAMS %d"),
+                    CarrierShip->GetHullStrength(), CarrierShip->GetShieldStrength(), CarrierShip->RepairTeams()));
+                auto& Queue = CarrierShip->RepairQueue();
+                for (int32 Index = 0; Index < Queue.size(); ++Index)
+                    if (const auto* Repair = Queue[Index])
+                        Rows.Add(FString::Printf(TEXT("%hs / %.0f%% / %s"), Repair->GetName(), Repair->GetAvailability(),
+                            CarrierShip->AutoRepair() && Index < CarrierShip->RepairTeams()
+                            ? TEXT("TEAM WORKING") : TEXT("WAITING")));
+            }
             for (const auto& Cell : Cells)
             {
                 if (Cell.Status < 0 || (Cell.WeaponSlot > 0) != (Screen == EOrionReadyRoomScreen::BridgeWeapons))
@@ -721,7 +943,16 @@ void AOrionReadyRoomTerminal::ShowPrompt(UPrimitiveComponent*, AActor* Other, UP
         return;
 
     PromptPlayer = LocalPlayer;
-    Prompt = SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
+    const TWeakObjectPtr<APlayerController> PromptController(Player);
+    Prompt = SNew(SOverlay).Visibility_Lambda([PromptController]()
+    {
+        const auto* Controller = PromptController.Get();
+        if (!Controller)
+            return EVisibility::Collapsed;
+
+        const auto* Pilot = Cast<AStarshatterWarsCharacter>(Controller->GetPawn());
+        return Pilot && Pilot->IsOrionActionMenuOpen() ? EVisibility::Collapsed : EVisibility::HitTestInvisible;
+    })
         + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 40)
         [
             SNew(SBorder).Padding(FMargin(18, 8)).BorderBackgroundColor(FLinearColor(.025f, .045f, .06f, .95f))
@@ -749,6 +980,8 @@ void AOrionReadyRoomTerminal::ClearPrompt()
 
 void AOrionReadyRoomTerminal::EndPlay(const EEndPlayReason::Type Reason)
 {
+    GetWorldTimerManager().ClearTimer(StreamedMonitorRefresh);
+    GetWorldTimerManager().ClearTimer(FootageVisibilityTimer);
     ClearPrompt();
     if (FootagePlayer)
     {
@@ -779,7 +1012,7 @@ bool AOrionReadyRoomTerminal::Activate(APlayerController& Player, bool bSeatedAt
     UWidgetBlueprintLibrary::GetAllWidgetsOfClass(this, Screens, UMissionBriefingDlg::StaticClass(), false);
     for (UUserWidget* Widget : Screens)
         if (auto* Briefing = Cast<UMissionBriefingDlg>(Widget); Briefing && Briefing->GetOwningPlayer() == &Player)
-            if (Briefing->OpenOrionReadyRoomTerminal(Screen))
+            if (Briefing->OpenOrionReadyRoomTerminal(bCabinLibrary ? EOrionReadyRoomScreen::CabinLibrary : Screen, this))
             {
                 ClearPrompt();
                 return true;

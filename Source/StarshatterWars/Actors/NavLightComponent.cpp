@@ -15,8 +15,8 @@
     ========
     Implementation of NavLightComponent.
 
-    This component never ticks itself. The owning ship
-    calls AdvanceLight() each frame.
+    This component never ticks itself. The owning ship schedules
+    navigation light visibility when power or blink phase changes.
 */
 
 #include "NavLightComponent.h"

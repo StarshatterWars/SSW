@@ -7,6 +7,8 @@
 	"storyPoints": 225,
 	"rowName": "None",
 	"id": 2205,
+	"briefingVoiceOver": "Protect Harmony Station. Intercept Kalon Strike.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen", "Aera": "/Game/Audio/Mission/Aera/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen", "Omari": "/Game/Audio/Mission/Omari/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen", "Lani": "/Game/Audio/Mission/Lani/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen", "Asha": "/Game/Audio/Mission/Asha/VO_C02_HarmonyStationScreen.VO_C02_HarmonyStationScreen"},
 	"missionName": "Harmony Station: Defense Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Kalon",

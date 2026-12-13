@@ -208,7 +208,7 @@ FNoiseData UwarpedNoiseeExample::GetHeight(CustomNoise NoiseClass, const DVector
 	Data.HeightNormalize = Data.HeightNormalize - NoiseParameters->OverallLandHeight;
 	Data.HeightNormalize = Data.HeightNormalize + (pow(PlanetaryTest, NoiseParameters->PlanetaryHeightPower) * NoiseParameters->PlanetaryHeight);
 	//Reducing the temperature based on the altitude;
-	Data.Temperature = NoiseMathUtils::Clamp(Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 2, 1.2), 0.f, Data.Temperature);
+	Data.Temperature = NoiseMathUtils::Clamp(Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 2, 1.2f), 0.f, Data.Temperature);
 
 
 	//Random noise for foliage mask

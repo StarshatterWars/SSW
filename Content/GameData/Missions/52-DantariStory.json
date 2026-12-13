@@ -4,6 +4,8 @@
   "storyPoints": 70,
   "rowName": "Mission_052",
   "id": 52,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R52_DantariStory.VO_R52_DantariStory"},
+  "briefingVoiceOver": "A Directorate courier carries orders intended to consolidate the failed coup's aftermath. Stop the military dispatch before it reaches the Alliance liaison. Expect Vanguard to protect the courier. Keep Separatist Pursuit safe, stop Directorate Courier, and return safely.",
   "missionName": "Solus: The Undelivered Order",
   "maxPlayers": 0,
   "missionRegion": "Solus",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": true,
   "element": [
+    {"name": "Lanner", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -12000, "z": 11400}},
+    {"name": "Connel", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -12000, "z": 6600}},
     {
       "name": "Secession Tender",
       "carrier": "",
@@ -216,7 +220,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

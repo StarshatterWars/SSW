@@ -13915,6 +13915,40 @@
 		"UnitIndex": 0,
 		"Unit": [
 			{
+				"UnitName": "Dragon Mining One",
+				"UnitRegnum": "MAR-LCA-3191",
+				"UnitRegion": "",
+				"UnitClass": "LCA",
+				"UnitDesign": "Jackal",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Dragon Mining Two",
+				"UnitRegnum": "MAR-LCA-3192",
+				"UnitRegion": "",
+				"UnitClass": "LCA",
+				"UnitDesign": "Jackal",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
 				"UnitName": "Dragon Ambulance One",
 				"UnitRegnum": "MAR-LCA-3193",
 				"UnitRegion": "",
@@ -14288,6 +14322,357 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3701th Squadron [Dragon EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3701,
+		"Name": "Dragon EW Escort",
+		"DisplayName": "Dragon EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": 130000,
+			"Y": -180000,
+			"Z": 6000
+		},
+		"ParentType": "FLEET",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Dragon EW Escort",
+				"UnitRegnum": "MAR-DDEW-3701",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3702th Squadron [Serpent EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3702,
+		"Name": "Serpent EW Escort",
+		"DisplayName": "Serpent EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Volante",
+		"Location": {
+			"X": -390000,
+			"Y": 10000,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 2,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Serpent EW Escort",
+				"UnitRegnum": "MAR-DDEW-3702",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3709th Squadron [Black EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3709,
+		"Name": "Black EW Escort",
+		"DisplayName": "Black EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Trocanther",
+		"Location": {
+			"X": 130000,
+			"Y": -180000,
+			"Z": 6000
+		},
+		"ParentType": "FLEET",
+		"ParentId": 9,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Black EW Escort",
+				"UnitRegnum": "MAR-DDEW-3709",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3710th Squadron [Ghost EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3710,
+		"Name": "Ghost EW Escort",
+		"DisplayName": "Ghost EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Marak",
+		"Location": {
+			"X": 130000,
+			"Y": -180000,
+			"Z": 6000
+		},
+		"ParentType": "FLEET",
+		"ParentId": 10,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Ghost EW Escort",
+				"UnitRegnum": "MAR-DDEW-3710",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3703th Squadron [Gryphon EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3703,
+		"Name": "Gryphon EW Escort",
+		"DisplayName": "Gryphon EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Garrison",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 3,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Gryphon EW Escort",
+				"UnitRegnum": "MAR-DDEW-3703",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3704th Squadron [Manticore EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3704,
+		"Name": "Manticore EW Escort",
+		"DisplayName": "Manticore EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Lornas",
+		"Location": {
+			"X": -390000,
+			"Y": 10000,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 4,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Manticore EW Escort",
+				"UnitRegnum": "MAR-DDEW-3704",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3705th Squadron [Baldread EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3705,
+		"Name": "Baldread EW Escort",
+		"DisplayName": "Baldread EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Garden",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 5,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Baldread EW Escort",
+				"UnitRegnum": "MAR-DDEW-3705",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3706th Squadron [Cyclops EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3706,
+		"Name": "Cyclops EW Escort",
+		"DisplayName": "Cyclops EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Kolchev",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 6,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Cyclops EW Escort",
+				"UnitRegnum": "MAR-DDEW-3706",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
+				"UnitSkin": "",
+				"UnitLoc": {
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "3707th Squadron [Argus EW Escort]",
+		"Type": "DESTROYER_SQUADRON",
+		"Id": 3707,
+		"Name": "Argus EW Escort",
+		"DisplayName": "Argus EW Escort",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Loris",
+		"Location": {
+			"X": 0,
+			"Y": 0,
+			"Z": 0
+		},
+		"ParentType": "FLEET",
+		"ParentId": 7,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Argus EW Escort",
+				"UnitRegnum": "MAR-DDEW-3707",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "VolnarisEW",
 				"UnitSkin": "",
 				"UnitLoc": {
 					"X": 1000000000,

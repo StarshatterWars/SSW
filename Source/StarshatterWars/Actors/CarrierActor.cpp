@@ -9,6 +9,9 @@
 #include "Ship.h"
 #include "Hangar.h"
 #include "FlightDeck.h"
+#include "FighterActor.h"
+#include "ZodiacShipActor.h"
+#include "FighterLandingGearComponent.h"
 #include "ShipDesign.h"
 #include "CarrierFlightDeckComponent.h"
 #include "CarrierHangarComponent.h"
@@ -172,8 +175,11 @@ bool ACarrierActor::ResolveFighterStart(Ship& Fighter, FVector& Position) const
 {
     const auto* Frame = FighterStartFrame.Get();
     const FlightDeck* Deck = Fighter.GetDock();
+    const auto* Zodiac = Cast<AZodiacShipActor>(Fighter.GetNativePresentation());
+    const bool bCanStage = Fighter.GetClassification() == CLASSIFICATION::FIGHTER ||
+        (Fighter.GetClassification() == CLASSIFICATION::LCA && Zodiac && Zodiac->HasRearBoarding());
     if (!Frame || !Deck || !Deck->IsLaunchDeck() || Deck->GetCarrier() != GetCarrierSimulation() ||
-        Fighter.GetClassification() != CLASSIFICATION::FIGHTER || Fighter.GetFlightPhase() >= EOPSMode::LOCKED)
+        !bCanStage || Fighter.GetFlightPhase() >= EOPSMode::LOCKED)
         return false;
 
     for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
@@ -184,7 +190,44 @@ bool ACarrierActor::ResolveFighterStart(Ship& Fighter, FVector& Position) const
         {
             Position = Frame->GetComponentTransform().TransformPosition(*Start);
             if (const LandingGear* Gear = Fighter.GetGear())
-                Position += Frame->GetUpVector() * Gear->GetClearance() * GetPresentationUnitsPerMeter();
+            {
+                const FVector Up = Frame->GetUpVector();
+                TOptional<double> LowestWheel;
+                if (const auto* Visual = Cast<AFighterActor>(Fighter.GetNativePresentation()))
+                {
+                    const FVector Origin = Visual->GetActorLocation();
+                    auto IncludeGearMesh = [&](const UStaticMeshComponent* Mesh)
+                    {
+                        if (!Mesh || !Mesh->IsRegistered() || !Mesh->IsVisible() || !Mesh->GetStaticMesh())
+                            return;
+                        const FBoxSphereBounds& Bounds = Mesh->Bounds;
+                        const double Bottom = FVector::DotProduct(Bounds.Origin - Origin, Up) -
+                            FVector::DotProduct(Bounds.BoxExtent, Up.GetAbs());
+                        LowestWheel = LowestWheel.IsSet() ? FMath::Min(LowestWheel.GetValue(), Bottom) : Bottom;
+                    };
+                    if (Visual->GetLandingGearDeployment() >= 0.99f)
+                    {
+                        IncludeGearMesh(Visual->NoseGear);
+                        IncludeGearMesh(Visual->LeftGear);
+                        IncludeGearMesh(Visual->RightGear);
+                        for (const auto& Assembly : Visual->LandingGearActors)
+                        {
+                            const AActor* GearActor = Assembly ? Assembly->GetChildActor() : nullptr;
+                            if (!GearActor)
+                                continue;
+                            FVector Center, Extent;
+                            GearActor->GetActorBounds(false, Center, Extent, true);
+                            if (Extent.IsNearlyZero())
+                                continue;
+                            const double Bottom = FVector::DotProduct(Center - Origin, Up) -
+                                FVector::DotProduct(Extent, Up.GetAbs());
+                            LowestWheel = LowestWheel.IsSet() ? FMath::Min(LowestWheel.GetValue(), Bottom) : Bottom;
+                        }
+                    }
+                }
+                const double LegacyClearance = Gear->GetClearance() * GetPresentationUnitsPerMeter();
+                Position -= Up * LowestWheel.Get(LegacyClearance);
+            }
             return true;
         }
         break;

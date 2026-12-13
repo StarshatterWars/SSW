@@ -7,6 +7,8 @@
 	"storyPoints": 225,
 	"rowName": "None",
 	"id": 2256,
+	"briefingVoiceOver": "Protect Alliance Picket. Intercept Hegemony Scouts.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup", "Aera": "/Game/Audio/Mission/Aera/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup", "Omari": "/Game/Audio/Mission/Omari/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup", "Lani": "/Game/Audio/Mission/Lani/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup", "Asha": "/Game/Audio/Mission/Asha/VO_C02_06_Renser_Buildup.VO_C02_06_Renser_Buildup"},
 	"missionName": "Renser: Forward Picket",
 	"maxPlayers": 0,
 	"missionRegion": "Renser",

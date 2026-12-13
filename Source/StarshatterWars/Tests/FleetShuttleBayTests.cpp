@@ -1,10 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Camera.h"
 #include "Components/StaticMeshComponent.h"
-#include "DataLoader.h"
 #include "Engine/DataTable.h"
 #include "ExternalBerthGuidance.h"
 #include "FlightDeck.h"
+#include "LandingGear.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -26,10 +26,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFleetShuttleBayTest, "Starshatter.Facilities.F
 
 bool FFleetShuttleBayTest::RunTest(const FString&)
 {
-    const bool bOwnLoader = !DataLoader::GetLoader();
-    if (bOwnLoader)
-        DataLoader::Initialize();
-    ON_SCOPE_EXIT { if (bOwnLoader) DataLoader::Close(); };
+
     const FString DataRoot = FPaths::ProjectContentDir()/TEXT("GameData/Ships");
     FString Json;
     TArray<TSharedPtr<FJsonValue>> Bays;
@@ -59,6 +56,14 @@ bool FFleetShuttleBayTest::RunTest(const FString&)
     Designs->RowStruct = FShipDesign::StaticStruct();
     if (!TestTrue(TEXT("The current design table loads"), UStarshatterShipDesignSubsystem::ImportJsonCatalog(
         *Designs, DataRoot/TEXT("ships.json"))))
+        return false;
+    const FName ShuttleName(TEXT("Zodiac"));
+    const auto* ShuttleRow = Designs->FindRow<FShipDesign>(ShuttleName,TEXT("Fleet shuttle recovery"));
+    if (!TestNotNull(TEXT("Zodiac design"),ShuttleRow))
+        return false;
+    ShipDesignRegistry::RegisterDesign(ShuttleName,*ShuttleRow);
+    auto* ShuttleDesign = ShipDesignRegistry::FindLegacy(ShuttleName);
+    if (!TestNotNull(TEXT("Zodiac legacy flight model"),ShuttleDesign))
         return false;
 
     auto* World = UWorld::CreateWorld(EWorldType::EditorPreview,false);
@@ -107,6 +112,8 @@ bool FFleetShuttleBayTest::RunTest(const FString&)
             continue;
         TestTrue(TEXT("Live hull uses a derived shell with an internal bay aperture"),
             Visual->HullMesh->GetStaticMesh() && Visual->HullMesh->GetStaticMesh()->GetName().EndsWith(TEXT("_ShuttleBayHull")));
+        auto* Door = Visual->FindComponentByTag<UStaticMeshComponent>(TEXT("FleetShuttleBayDoor"));
+        TestTrue(*FString::Printf(TEXT("%s seals its idle bay"),*Name),Door && Door->IsVisible());
         Deck->Orient(&Runtime);
         const FVector Pad = Visual->GetSimulationPartTransform(*Facilities).TransformPosition(
             Facilities->GetSocketTransform(TEXT("DeckSurface"),RTS_Component).GetLocation());
@@ -139,6 +146,47 @@ bool FFleetShuttleBayTest::RunTest(const FString&)
             if (HasBerth)
                 TestTrue(TEXT("Cargo guidance and shuttle recovery use the same approach side"),
                     FVector::DotProduct(-Path.GetSafeNormal(),Outward)>.99);
+        }
+
+        Ship Shuttle("Recovery Zodiac","",ShuttleDesign,1,0,nullptr,false);
+        Camera InboundFrame;
+        InboundFrame.Clone(Runtime.GetCam());
+        InboundFrame.Yaw(Deck->Azimuth());
+        Shuttle.CloneCam(InboundFrame);
+        Shuttle.MoveTo(Deck->EndPoint()-Path.GetSafeNormal()*20.0);
+        Shuttle.SetFlightPhase(EOPSMode::APPROACH);
+        auto* Inbound = new InboundSlot(&Shuttle,Deck,0,1);
+        Deck->Inbound(Inbound);
+        Inbound->Clear(false);
+        TestFalse(TEXT("Uncleared approach keeps bay sealed"),Deck->NeedsSharedBayDoorsOpen());
+        TestFalse(TEXT("Uncleared shuttle cannot capture"),Deck->Dock(&Shuttle));
+        Inbound->Clear();
+        TestTrue(TEXT("Cleared final approach requests open doors"),Deck->NeedsSharedBayDoorsOpen());
+        Visual->UpdateFleetShuttleBayDoor(1.5f);
+        TestTrue(TEXT("Open bay door clears the aperture"),Door && !Door->IsVisible());
+        if (TestTrue(*FString::Printf(TEXT("%s captures a cleared Zodiac"),*Name),
+            Deck->Recover(&Shuttle) && Shuttle.GetFlightPhase() == EOPSMode::DOCKING))
+        {
+            const LandingGear* Gear = Shuttle.GetGear();
+            const double Clearance = Gear ? Gear->GetClearance() : 0.0;
+            const FVector Start = Shuttle.GetLocation();
+            const FVector Stop = Deck->GetMountLocation()+Runtime.GetCam().vup()*Clearance;
+            Deck->ExecFrame(2.0);
+            TestTrue(TEXT("Capture advances toward the deck stop without snapping to it"),
+                FVector::Dist(Shuttle.GetLocation(),Stop)<FVector::Dist(Start,Stop) && !Shuttle.GetLocation().Equals(Stop,.01));
+            const FVector CarrierDelta(30.,-17.,42.);
+            Runtime.MoveTo(Runtime.GetLocation()+CarrierDelta);
+            Runtime.SetVelocity(FVector(10.,0.,15.));
+            Deck->ExecFrame(3.0);
+            Deck->ExecFrame(.01);
+            TestEqual(TEXT("Zodiac completes docking"),Shuttle.GetFlightPhase(),EOPSMode::DOCKED);
+            TestTrue(TEXT("Zodiac reaches the deck stop on a moving freighter"),
+                Shuttle.GetLocation().Equals(Stop+CarrierDelta,.10) && Shuttle.GetVelocity().Equals(Runtime.GetVelocity(),.10));
+            TestTrue(TEXT("The parked shuttle keeps its single slot"),Deck->GetShip(0)==&Shuttle);
+            TestTrue(TEXT("The captured shuttle leaves the approach queue"),!Shuttle.GetInbound());
+            TestFalse(TEXT("Parked shuttle requests closed doors"),Deck->NeedsSharedBayDoorsOpen());
+            Visual->UpdateFleetShuttleBayDoor(2.f);
+            TestTrue(TEXT("Door seals after the shuttle parks"),Door && Door->IsVisible());
         }
         ++Counter;
     }

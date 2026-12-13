@@ -5,7 +5,7 @@
 		{
 			"id": 0,
 			"name": "",
-			"script": "Templates/IS_Patrol_01.def",
+			"script": "Templates/IS_Patrol_01.json",
 			"region": "",
 			"missionType": "PATROL",
 			"groupType": "INTERCEPT_SQUADRON",
@@ -22,7 +22,7 @@
 		{
 			"id": 0,
 			"name": "",
-			"script": "Templates/FS_Patrol_01.def",
+			"script": "Templates/FS_Patrol_01.json",
 			"region": "",
 			"missionType": "PATROL",
 			"groupType": "FIGHTER_SQUADRON",
@@ -39,7 +39,7 @@
 		{
 			"id": 0,
 			"name": "",
-			"script": "Templates/IS_Patrol_02.def",
+			"script": "Templates/IS_Patrol_02.json",
 			"region": "",
 			"missionType": "PATROL",
 			"groupType": "INTERCEPT_SQUADRON",
@@ -56,7 +56,7 @@
 		{
 			"id": 0,
 			"name": "",
-			"script": "Templates/FS_Patrol_02.def",
+			"script": "Templates/FS_Patrol_02.json",
 			"region": "",
 			"missionType": "PATROL",
 			"groupType": "FIGHTER_SQUADRON",
@@ -73,7 +73,7 @@
 		{
 			"id": 0,
 			"name": "",
-			"script": "Templates/IS_Patrol_03.def",
+			"script": "Templates/IS_Patrol_03.json",
 			"region": "",
 			"missionType": "PATROL",
 			"groupType": "INTERCEPT_SQUADRON",
@@ -90,7 +90,7 @@
 		{
 			"id": 0,
 			"name": "",
-			"script": "Templates/FS_Patrol_03.def",
+			"script": "Templates/FS_Patrol_03.json",
 			"region": "",
 			"missionType": "PATROL",
 			"groupType": "FIGHTER_SQUADRON",

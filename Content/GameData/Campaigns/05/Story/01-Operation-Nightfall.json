@@ -7,6 +7,8 @@
 	"storyPoints": 250,
 	"rowName": "None",
 	"id": 5001,
+	"briefingVoiceOver": "Protect Orion. Intercept Hegemony Picket.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall", "Omari": "/Game/Audio/Mission/Omari/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall", "Jelena": "/Game/Audio/Mission/Jelena/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall", "Lani": "/Game/Audio/Mission/Lani/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall", "Asha": "/Game/Audio/Mission/Asha/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall", "Mateo": "/Game/Audio/Mission/Mateo/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall", "Zuri": "/Game/Audio/Mission/Zuri/VO_C05_01_Operation_Nightfall.VO_C05_01_Operation_Nightfall"},
 	"missionName": "Garrison: Nightfall Insertion",
 	"maxPlayers": 0,
 	"missionRegion": "Garrison",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Courageous", "commander": "Orion", "design": "Courageous", "roleName": "ESCORT", "regionName": "Garrison", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -32000, "z": 2400}},
+		{"name": "Asher", "commander": "Orion", "design": "Asher", "roleName": "ESCORT", "regionName": "Garrison", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -32000, "z": -2400}},
 		{
 			"name": "Vanguard",
 			"carrier": "",

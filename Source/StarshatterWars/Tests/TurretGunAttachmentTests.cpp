@@ -18,7 +18,7 @@ bool FTurretGunAttachmentTest::RunTest(const FString&)
  const auto Before=WeaponDesignRegistry::GetAll();
  ON_SCOPE_EXIT{WeaponDesignRegistry::Clear();for(const auto& P:Before)WeaponDesignRegistry::RegisterDesign(P.Key,P.Value);};
  auto* Importer=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());
- const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/Wep.def");const auto Ansi=StringCast<ANSICHAR>(*File);Importer->LoadWeaponDesign(Ansi.Get());
+ Importer->LoadWeaponDesigns();
  const TMap<FName,int32> ExpectedBarrels={{FName(TEXT("Fighter Turret")),1},{FName(TEXT("LCA Turret")),2},{FName(TEXT("Blockade Cannon")),4},{FName(TEXT("Phalanx Cannon")),2},{FName(TEXT("Viking Cannon")),2},{FName(TEXT("Ursa Cannon")),1},{FName(TEXT("Orca Cannon")),2},{FName(TEXT("Orca Inverted")),2},{FName(TEXT("Orca 2 Cannon")),2},{FName(TEXT("Orca 2 Inverted")),2},{FName(TEXT("Vanguard")),2},{FName(TEXT("Helicon")),1},{FName(TEXT("Light-PDB")),1},{FName(TEXT("Rail-5")),2},{FName(TEXT("Rail-12")),2},{FName(TEXT("Rail-12 Inverted")),2},{FName(TEXT("Rail-15")),2},{FName(TEXT("Mag-18")),1},{FName(TEXT("Graser Turret")),1},{FName(TEXT("AAA Cannon")),2},{FName(TEXT("Quad AAA")),4}};
  TSet<FName> Seen;
  for(const auto& Pair:WeaponDesignRegistry::GetAll()){

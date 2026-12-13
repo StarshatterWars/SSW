@@ -133,7 +133,7 @@ void UMissionObjectiveDlg::BuildSituationLayout()
     PreviewStatusText->SetColorAndOpacity(FSlateColor(FLinearColor(0.7f, 0.75f, 0.8f)));
     PreviewStatusText->SetJustification(ETextJustify::Center);
     ShipColumn->AddChildToVerticalBox(PreviewStatusText);
-    PlayerCaptionText->SetFont(MissionUIStyle::GetInfoValueFont(18));
+    PlayerCaptionText->SetFont(MissionUIStyle::GetCaptionFont());
     PlayerCaptionText->SetColorAndOpacity(FSlateColor(FLinearColor(0.95f, 0.97f, 1.f)));
     PlayerCaptionText->SetAutoWrapText(true);
     PlayerCaptionText->SetJustification(ETextJustify::Center);

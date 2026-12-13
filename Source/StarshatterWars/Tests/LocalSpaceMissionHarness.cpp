@@ -1,0 +1,244 @@
+#if WITH_EDITOR && !UE_BUILD_SHIPPING
+
+#include "AgentCatalogSubsystem.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Containers/Ticker.h"
+#include "Engine/Engine.h"
+#include "HAL/PlatformMisc.h"
+#include "Misc/CoreDelegates.h"
+#include "StarshatterPlayerSubsystem.h"
+#include "Engine/World.h"
+#include "Engine/DataTable.h"
+#include "HAL/IConsoleManager.h"
+#include "MenuScreen.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Mission.h"
+#include "MissionBriefingDlg.h"
+#include "MissionElement.h"
+#include "MissionEvent.h"
+#include "RadioView.h"
+#include "SSWGameInstance.h"
+#include "SSWRuntimeSubsystem.h"
+#include "Sim.h"
+#include "SimElement.h"
+#include "Ship.h"
+#include "StarshatterGameDataSubsystem.h"
+
+namespace
+{
+void StartLocalSpaceMission(const TArray<FString>& Args, UWorld* World)
+{
+    int32 PerfMission = 0;
+    const bool bPerfGame = World && World->WorldType == EWorldType::Game &&
+        FParse::Value(FCommandLine::Get(), TEXT("SSWPerfMission="), PerfMission) && PerfMission > 0;
+    if (!World || (World->WorldType != EWorldType::PIE && !bPerfGame) || World->GetNetMode() != NM_Standalone ||
+        !FParse::Param(FCommandLine::Get(), TEXT("SSWPerfCapture")))
+        return;
+
+    auto* Game = Cast<USSWGameInstance>(World->GetGameInstance());
+    auto* Catalog = Game ? Game->GetSubsystem<UAgentCatalogSubsystem>() : nullptr;
+    auto* Runtime = Game ? Game->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
+    TArray<UUserWidget*> Widgets;
+    UWidgetBlueprintLibrary::GetAllWidgetsOfClass(World, Widgets, UMenuScreen::StaticClass(), false);
+    auto* Menu = Widgets.IsEmpty() ? nullptr : Cast<UMenuScreen>(Widgets[0]);
+    if (!Menu || !Catalog || !Runtime)
+    {
+        UE_LOG(LogTemp, Error, TEXT("[SpaceMissionQA] Menu or gameplay systems are unavailable."));
+        return;
+    }
+
+    const int32 AuthoredId = Args.IsEmpty() ? 213 : FCString::Atoi(*Args[0]);
+    if (AuthoredId <= 0 || AuthoredId >= 10000)
+        return;
+    const TGuardValue<bool> SkipPreparation(Menu->bSkipMissionPreparation, true);
+    const bool bSmoke = FParse::Param(FCommandLine::Get(), TEXT("SSWMissionSmoke"));
+    const bool bTraining = bSmoke && AuthoredId >= 101 && AuthoredId <= 107;
+    if (bTraining) Game->BeginTrainingTest();
+    const int32 MissionId = bTraining ? AuthoredId : Mission::RegionalAgentMissionOffset + AuthoredId;
+    Mission* Scenario = Catalog->GetMission(MissionId);
+    Campaign* Repository = Catalog->GetRepository(MissionId);
+    if ((bSmoke && AuthoredId >= 2000) ||
+        (AuthoredId == 2203 && FParse::Param(FCommandLine::Get(), TEXT("SSWStoryEndingQA"))))
+    {
+        const auto* Data = Game->GetSubsystem<UStarshatterGameDataSubsystem>();
+        const UDataTable* Stories = Data ? Data->GetStoryMissionsDataTable() : nullptr;
+        if (Stories)
+            for (const auto& Entry : Stories->GetRowMap())
+            {
+                const auto& Row = *reinterpret_cast<const FS_CampaignMission*>(Entry.Value);
+                if (Row.Id != AuthoredId) continue;
+                auto Model = MakeShared<Mission>(Row.Id);
+                if (Model->LoadFromCampaignMissionData(Row))
+                {
+                    Model->SetStoryMission(Row.StoryPoints);
+                    Game->TestFlightMission = MoveTemp(Model);
+                    Scenario = Game->TestFlightMission.Get();
+                }
+                break;
+            }
+    }
+    if (!Scenario || !Repository)
+    {
+        UE_LOG(LogTemp, Error, TEXT("[SpaceMissionQA] Authored mission %d is unavailable."), AuthoredId);
+        return;
+    }
+
+    Runtime->SetGameMode(EGameMode::PREP);
+    Menu->ShowStandaloneMissionDlg(Scenario, Repository);
+    if (auto* Briefing = Cast<UMissionBriefingDlg>(Menu->GetCurrentDialog()))
+    {
+        UE_LOG(LogTemp, Display, TEXT("[SpaceMissionQA] Starting %hs (%d)."), Scenario->GetName(), AuthoredId);
+        Briefing->OnCommit();
+    }
+}
+
+FAutoConsoleCommandWithWorldAndArgs StartSpaceMissionCommand(
+    TEXT("SSW.Test.StartLocalSpaceMission"), TEXT("Start an authored orbital assignment in standalone editor play for profiling."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&StartLocalSpaceMission));
+
+// The standalone game measurement excludes the Unreal Editor windows and editor world.
+static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnPostEngineInit().AddLambda([]
+{
+    int32 MissionId = 0;
+    if (GIsEditor || !FParse::Param(FCommandLine::Get(), TEXT("SSWPerfCapture")) ||
+        !FParse::Value(FCommandLine::Get(), TEXT("SSWPerfMission="), MissionId) || MissionId <= 0)
+        return;
+
+    double CaptureSeconds = 60.0;
+    double WarmupSeconds = 10.0;
+    FParse::Value(FCommandLine::Get(), TEXT("SSWPerfSeconds="), CaptureSeconds);
+    FParse::Value(FCommandLine::Get(), TEXT("SSWPerfWarmup="), WarmupSeconds);
+    const double ExpectedFlightSeconds = FMath::Clamp(CaptureSeconds, 5.0, 600.0) +
+        FMath::Clamp(WarmupSeconds, 0.0, 300.0) + 2.0;
+    const double Started = FPlatformTime::Seconds();
+    FTSTicker::GetCoreTicker().AddTicker(TEXT("SSWStandaloneBenchmark"), 0.5f,
+        [MissionId, ExpectedFlightSeconds, Started, FlightStarted = 0.0, bLaunched = false](float) mutable
+    {
+        const double Now = FPlatformTime::Seconds();
+        if (bLaunched)
+        {
+            Sim* Simulation = Sim::GetSim();
+            const Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+            if (FlightStarted == 0.0 && Pilot && Pilot->GetFlightPhase() == EOPSMode::ACTIVE && Pilot->GetRegion())
+                FlightStarted = Now;
+            if (FlightStarted > 0.0 && Now - FlightStarted >= ExpectedFlightSeconds)
+            {
+                FPlatformMisc::RequestExit(false);
+                return false;
+            }
+        }
+        else if (GEngine)
+        {
+            for (const FWorldContext& Context : GEngine->GetWorldContexts())
+            {
+                UWorld* World = Context.World();
+                if (!World || World->WorldType != EWorldType::Game || !World->HasBegunPlay())
+                    continue;
+                auto* Game = Cast<USSWGameInstance>(World->GetGameInstance());
+                auto* Players = Game ? Game->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+                if (!Players || !Players->HasLoaded())
+                    continue;
+                TArray<UUserWidget*> Widgets;
+                UWidgetBlueprintLibrary::GetAllWidgetsOfClass(World, Widgets, UMenuScreen::StaticClass(), false);
+                if (Widgets.IsEmpty())
+                    continue;
+                auto* Catalog = Game->GetSubsystem<UAgentCatalogSubsystem>();
+                if (!Catalog || !Catalog->GetMission(Mission::RegionalAgentMissionOffset + MissionId))
+                    continue;
+                StartLocalSpaceMission({FString::FromInt(MissionId)}, World);
+                bLaunched = true;
+                break;
+            }
+        }
+        if (Now - Started > FMath::Max(180.0, ExpectedFlightSeconds + 120.0))
+        {
+            UE_LOG(LogTemp, Error, TEXT("[SpaceMissionQA] Standalone mission %d did not complete the measurement."),
+                MissionId);
+            FPlatformMisc::RequestExitWithStatus(false, 2);
+            return false;
+        }
+        return true;
+    });
+});
+
+void ReadMissionSmokeState(const TArray<FString>& Args, UWorld* World)
+{
+    if (!World || World->WorldType != EWorldType::PIE || World->GetNetMode() != NM_Standalone ||
+        !FParse::Param(FCommandLine::Get(), TEXT("SSWMissionSmoke")))
+        return;
+    Sim* Simulation = Sim::GetSim();
+    Mission* Scenario = Simulation ? Simulation->GetMission() : nullptr;
+    if (!Scenario || !Simulation->IsActive()) return;
+    Ship* Pilot = Simulation->GetPlayerShip();
+
+    if (!Args.IsEmpty() && Args[0] == TEXT("launch") && Simulation->CanRequestPlayerCarrierLaunch())
+        Simulation->RequestPlayerCarrierLaunch();
+
+    TSet<FString> Staged;
+    for (ListIter<MissionEvent> Event = Simulation->GetEvents(); ++Event;)
+        if (Event->Event() == MissionEvent::SPAWN && !Event->IsComplete())
+            Staged.Add(UTF8_TO_TCHAR(Event->EventShip().data()));
+    TArray<FString> Missing;
+    for (ListIter<MissionElement> Authored = Scenario->GetElements(); ++Authored;)
+    {
+        if (Authored->Count() <= 0 || Authored->IsSquadron() || Authored->IsAlert()) continue;
+        FString Name = UTF8_TO_TCHAR(Authored->GetName().data());
+        if (Staged.Contains(Name)) continue;
+        SimElement* Live = Simulation->FindElement(Authored->GetName().data());
+        if (!Live || !Live->GetNumShips()) Missing.Add(MoveTemp(Name));
+    }
+    UE_LOG(LogTemp, Display,
+        TEXT("[MissionSmoke] Id=%d Player=%hs Visual=%d Flight=%d Clock=%.2f Complete=%d Missing=%s"),
+        Scenario->GetIdentity(), Pilot ? Pilot->GetName() : "", Pilot && Pilot->GetNativePresentation(),
+        Pilot ? static_cast<int32>(Pilot->GetFlightPhase()) : -1, Simulation->MissionClock(),
+        Simulation->IsComplete(), *FString::Join(Missing, TEXT("|")));
+}
+
+FAutoConsoleCommandWithWorldAndArgs MissionSmokeStateCommand(
+    TEXT("SSW.Test.MissionSmokeState"), TEXT("Inspect spawn and live play state in the local mission smoke pass."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&ReadMissionSmokeState));
+
+void RunStoryEndingFixture(const TArray<FString>& Args, UWorld* World)
+{
+    if (!World || World->WorldType != EWorldType::PIE || World->GetNetMode() != NM_Standalone ||
+        !FParse::Param(FCommandLine::Get(), TEXT("SSWStoryEndingQA")) || Args.Num() != 1)
+        return;
+    Sim* Simulation = Sim::GetSim();
+    Mission* Scenario = Simulation ? Simulation->GetMission() : nullptr;
+    if (!Scenario || !Simulation->GetPlayerShip() || Scenario->IsComplete())
+        return;
+    const int32 Id = Scenario->GetIdentity() % Mission::RegionalAgentMissionOffset;
+    if (Id == 8 && Args[0] == TEXT("transfer"))
+        Simulation->ProcessEventTrigger(MissionEvent::TRIGGER_NAVPT, 0, "Focus", 2);
+    else if (Id == 8 && Args[0] == TEXT("intercept"))
+        Simulation->ProcessEventTrigger(MissionEvent::TRIGGER_DESTROYED, 0, "Pickup");
+    else if (Id == 8 && Args[0] == TEXT("focus"))
+        Simulation->ProcessEventTrigger(MissionEvent::TRIGGER_DESTROYED, 0, "Focus");
+    else if (Id == 8 && Args[0] == TEXT("escape"))
+        Simulation->ProcessEventTrigger(MissionEvent::TRIGGER_JUMP, 0, "Pickup");
+    else if (Id == 9 && Args[0] == TEXT("wolves"))
+        for (const char* Name : {"Wolf", "Jackal", "Parthan", "Kyren"})
+            Simulation->ProcessEventTrigger(MissionEvent::TRIGGER_DESTROYED, 0, Name);
+    else if (Scenario->GetIdentity() == 2203 && (Args[0] == TEXT("blockade") || Args[0] == TEXT("archon")))
+    {
+        SimElement* Target = Simulation->FindElement(Args[0] == TEXT("blockade") ? "Blockade Patrol" : "Archon");
+        if (Target)
+            for (int Index = 1; Index <= Target->GetNumShips(); ++Index)
+                if (Ship* Vessel = Target->GetShip(Index)) Vessel->SetIntegrity(0);
+    }
+    else if (Args[0] == TEXT("captions"))
+    {
+        TArray<FRadioHUDLine> Captions;
+        RadioView::GetHUDMessages(Captions);
+        for (const auto& Caption : Captions)
+            UE_LOG(LogTemp, Display, TEXT("[StoryEndingQA] Visible radio caption: %s"), *Caption.Caption);
+    }
+}
+
+FAutoConsoleCommandWithWorldAndArgs StoryEndingFixtureCommand(
+    TEXT("SSW.Test.StoryEndingFixture"), TEXT("Drive authored mission triggers in isolated editor play."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunStoryEndingFixture));
+}
+
+#endif

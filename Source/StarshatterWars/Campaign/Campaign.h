@@ -42,7 +42,6 @@ class CombatEvent;
 class CombatGroup;
 class CombatUnit;
 class CombatZone;
-class DataLoader;
 class Mission;
 class MissionInfo;
 class MissionTemplate;

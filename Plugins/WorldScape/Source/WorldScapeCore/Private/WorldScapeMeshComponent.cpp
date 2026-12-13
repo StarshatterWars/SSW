@@ -431,9 +431,14 @@ public:
 			return;
 		}
 
-        const auto Views=Collector.GetViews();
-        const uint32 VisibilityMap=Collector.GetVisibilityMap();
-        if(Views.IsEmpty())return;
+		TConstArrayView<const FSceneView*> Views = Collector.GetViews();
+		const uint32 VisibilityMap = Collector.GetVisibilityMap();
+
+		if (VisibilityMap == 0 || Views.IsEmpty())
+		{
+			return;
+		}
+
 		for (int32 SegmentIndex = 0; SegmentIndex < Sections.Num(); ++SegmentIndex)
 		{
 			const FWorldScapeMeshProxySection* Section = Sections[SegmentIndex];
@@ -443,7 +448,7 @@ public:
 				
 				if (Section->RayTracingGeometry.IsValid())
 				{
-					check(Section->RayTracingGeometry.Initializer.IndexBuffer.IsValid());
+					check(Section->RayTracingGeometry.GetInitializer().IndexBuffer.IsValid());
 
 					FRayTracingInstance RayTracingInstance;
 					RayTracingInstance.Geometry = &Section->RayTracingGeometry;
@@ -459,7 +464,7 @@ public:
 					MeshBatch.Type = PT_TriangleList;
 					MeshBatch.DepthPriorityGroup = SDPG_World;
 					MeshBatch.bCanApplyViewModeOverrides = false;
-					MeshBatch.CastRayTracedShadow = false; // Assigned for each visible view below.
+					MeshBatch.CastRayTracedShadow = false;
 
 					FMeshBatchElement& BatchElement = MeshBatch.Elements[0];
 					BatchElement.IndexBuffer = &Section->IndexBuffer;
@@ -478,13 +483,17 @@ public:
 
 					RayTracingInstance.Materials.Add(MeshBatch);
 					
-					for(int32 ViewIndex=0;ViewIndex<Views.Num() && ViewIndex<32;++ViewIndex)
-                    {
-                        if(!Views[ViewIndex] || (VisibilityMap & (uint32(1)<<ViewIndex))==0)continue;
-                        FRayTracingInstance ViewInstance=RayTracingInstance;
-                        ViewInstance.Materials[0].CastRayTracedShadow=IsShadowCast(Views[ViewIndex]);
-                        Collector.AddRayTracingInstance(ViewIndex,MoveTemp(ViewInstance));
-                    }
+					for (int32 ViewIndex = 0; ViewIndex < Views.Num() && ViewIndex < 32; ViewIndex++)
+					{
+						if (!Views[ViewIndex] || (VisibilityMap & (uint32(1) << ViewIndex)) == 0)
+						{
+							continue;
+						}
+
+						FRayTracingInstance ViewInstance = RayTracingInstance;
+						ViewInstance.Materials[0].CastRayTracedShadow = IsShadowCast(Views[ViewIndex]);
+						Collector.AddRayTracingInstance(ViewIndex, ViewInstance);
+					}
 				}
 			}
 		}

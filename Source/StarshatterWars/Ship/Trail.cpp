@@ -23,7 +23,6 @@
 #include "Game.h"
 #include "SimLight.h"
 #include "Bitmap.h"
-#include "DataLoader.h"
 #include "Sound.h"
 
 // Unreal:

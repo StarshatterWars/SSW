@@ -156,9 +156,6 @@ public:
     TSoftClassPtr<UUserWidget> MenuScreenClass;
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
-    TSoftClassPtr<UUserWidget> CampaignScreenClass;
-
-    UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
     TSoftClassPtr<UUserWidget> CampaignSelectScreenClass;
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
@@ -253,9 +250,6 @@ public:
     TSoftClassPtr<UUserWidget> CampaignLoadScreenClass;
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
-    TSoftClassPtr<UUserWidget> CampaignSceneClass;
-
-    UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
     TSoftClassPtr<UUserWidget> QuitMenuClass;
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI", meta = (AllowAbstract = "false"))
@@ -310,14 +304,32 @@ public:
     UPROPERTY(EditAnywhere, Config, Category = "UI")
     TSoftClassPtr<UUserWidget> OpsRegionOOBPopupClass;
 
+    UPROPERTY(EditAnywhere, Config, Category = "UI", meta = (AllowAbstract = "false"))
+    TSoftClassPtr<UUserWidget> TaskforcePopupClass;
+
+    UPROPERTY(EditAnywhere, Config, Category = "UI", meta = (AllowAbstract = "false"))
+    TSoftClassPtr<UUserWidget> FleetOperationsPopupClass;
+
+    UPROPERTY(EditAnywhere, Config, Category = "UI", meta = (AllowAbstract = "false"))
+    TSoftClassPtr<UUserWidget> CarrierOperationsPopupClass;
+
+    UPROPERTY(EditAnywhere, Config, Category = "UI", meta = (AllowAbstract = "false"))
+    TSoftClassPtr<UUserWidget> CarrierRecoveryPopupClass;
+
     UPROPERTY(EditAnywhere, Config, Category = "UI")
     TSoftClassPtr<UUserWidget> OpsLoadoutPopupClass;
 
     UPROPERTY(EditAnywhere, Config, Category = "UI")
+    TSoftClassPtr<UUserWidget> PlayerWardrobePopupClass;
+
+    UPROPERTY(Config, EditAnywhere, Category = "UI")
+    TSoftClassPtr<UUserWidget> PilotAppearanceDlgClass;
+
+    UPROPERTY(EditAnywhere, Config, Category = "UI")
     TSoftClassPtr<UUserWidget> OpsMissionPopupClass;
     // ------------------------------------------------------------------
-// Optional UI Theme bindings (config-backed)
-// ------------------------------------------------------------------
+    // Optional UI Theme bindings (config-backed)
+    // ------------------------------------------------------------------
 
     UPROPERTY(EditAnywhere, config, Category = "Starshatter|UI Theme")
     TSoftObjectPtr<UTexture2D> MenuButton_Normal;

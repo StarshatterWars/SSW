@@ -17,6 +17,16 @@ namespace
         TEXT("Collisions"), TEXT("Points"), TEXT("CommandPoints") };
     constexpr const TCHAR* PilotDataSection = TEXT("Pilot");
 
+    FString ServerPilotRecordPath(const APlayerState& Player)
+    {
+        const auto& Id = Player.GetUniqueId();
+        if (!Id.IsValid())
+            return {};
+        const FString AccountKey = Id.IsV1() ? Id.GetV1()->ToString() : UE::Online::ToString(Id.GetV2());
+        const FString NetworkKey = Id.GetType().ToString() + TEXT(":") + AccountKey;
+        return FPaths::ProjectSavedDir() / TEXT("StarServer/Pilots") / (FMD5::HashAnsiString(*NetworkKey) + TEXT(".ini"));
+    }
+
     TArray<int64> Snapshot(const FString& Name)
     {
         ShipStats* Stats = ShipStats::Find(TCHAR_TO_ANSI(*Name));
@@ -69,14 +79,10 @@ void ASSWSessionLobbyGameMode::SaveServerPilot(ASSWSessionLobbyController& Pilot
     FServerPilotRecord Record;
     if (bFinish && !ServerPilots.RemoveAndCopyValue(&Pilot, Record)) return;
     const auto* Player = Pilot.GetPlayerState<APlayerState>();
-    if (!Player || !Player->GetUniqueId().IsValid()) return;
-    const auto& Id = Player->GetUniqueId();
-    const FString AccountKey = Id.IsV1() ? Id.GetV1()->ToString() : UE::Online::ToString(Id.GetV2());
-    const FString NetworkKey = Id.GetType().ToString() + TEXT(":") + AccountKey;
-    const FString Directory = FPaths::ProjectSavedDir() / TEXT("StarServer/Pilots");
+    const FString Path = Player ? ServerPilotRecordPath(*Player) : FString();
+    if (Path.IsEmpty()) return;
     auto& Files = IFileManager::Get();
-    if (!Files.MakeDirectory(*Directory, true)) return;
-    const FString Path = Directory / (FMD5::HashAnsiString(*NetworkKey) + TEXT(".ini"));
+    if (!Files.MakeDirectory(*FPaths::GetPath(Path), true)) return;
     const FString Temp = Path + TEXT(".tmp");
     FConfigFile File;
     if (Files.FileExists(*Path))
@@ -105,4 +111,60 @@ void ASSWSessionLobbyGameMode::SaveServerPilot(ASSWSessionLobbyController& Pilot
     }
     if (!File.Write(Temp) || !Files.Move(*Path, *Temp, true))
         UE_LOG(LogTemp, Warning, TEXT("[StarServer] Could not save pilot record %s"), *Path);
+}
+
+void ASSWSessionLobbyGameMode::LoadServerPilotAppearance(ASSWSessionPlayerState& Player)
+{
+    if (GetNetMode() != NM_DedicatedServer)
+        return;
+    const FString Path = ServerPilotRecordPath(Player);
+    if (Path.IsEmpty() || !IFileManager::Get().FileExists(*Path))
+        return;
+
+    FConfigFile Record;
+    Record.Read(Path);
+    FSSWPilotAppearanceState Appearance;
+    if (Appearance.ReadFromConfig(Record))
+        Player.SetPilotAppearance(Appearance);
+}
+
+bool ASSWSessionLobbyGameMode::SaveServerPilotAppearance(ASSWSessionPlayerState& Player,
+    const FSSWPilotAppearanceState& Appearance)
+{
+    if (GetNetMode() != NM_DedicatedServer || !Appearance.IsValid())
+        return false;
+    const FString Path = ServerPilotRecordPath(Player);
+    if (Path.IsEmpty())
+        return false;
+
+    auto& Files = IFileManager::Get();
+    if (!Files.MakeDirectory(*FPaths::GetPath(Path), true))
+        return false;
+
+    FConfigFile Record;
+    if (Files.FileExists(*Path))
+    {
+        Record.Read(Path);
+        if (Record.IsEmpty())
+            return false;
+
+        FSSWPilotAppearanceState Existing;
+        if (Existing.ReadFromConfig(Record))
+        {
+            // Preserve server-owned appearance when another connection already initialized it.
+            Player.SetPilotAppearance(Existing);
+            return false;
+        }
+        int32 ExistingVersion = 0;
+        if (Record.GetInt(TEXT("PilotAppearance"), TEXT("SchemaVersion"), ExistingVersion))
+            return false;
+    }
+
+    Appearance.WriteToConfig(Record);
+    const FString Temp = Path + TEXT(".appearance.tmp");
+    if (Record.Write(Temp) && Files.Move(*Path, *Temp, true))
+        return true;
+    Files.Delete(*Temp);
+    UE_LOG(LogTemp, Warning, TEXT("[StarServer] Could not save pilot appearance"));
+    return false;
 }

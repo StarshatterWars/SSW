@@ -1,0 +1,409 @@
+#include "OrionLocomotionAnimInstance.h"
+#include "OrionCharacterMovement.h"
+#include "StarshatterWarsCharacter.h"
+#include "Hyper/OrionMoverComponent.h"
+#include "MoverPoseSearchTrajectoryPredictor.h"
+
+#include "Animation/AnimInstanceProxy.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/Skeleton.h"
+#include "PoseSearch/PoseSearchDatabase.h"
+#include "PoseSearch/PoseSearchHistory.h"
+#include "PoseSearch/PoseSearchLibrary.h"
+#include "PoseSearch/PoseSearchSchema.h"
+#include "PoseSearch/PoseSearchTrajectoryLibrary.h"
+#include "Animation/AnimationPoseData.h"
+#include "AnimationRuntime.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+
+namespace
+{
+    enum EOrionClip
+    {
+        WalkForward, WalkRight, WalkBackward, WalkLeft,
+        JogForward, JogRight, JogBackward, JogLeft,
+        Idle, TurnLeft, TurnRight, TurnLeftWide, TurnRightWide, JumpStart, JumpApex, FallLoop, Land
+    };
+
+    const FName OrionLocomotionSlot(TEXT("DefaultSlot"));
+
+    UAnimSequence* LoadOrionLocomotionClip(const TCHAR* Name)
+    {
+        return LoadObject<UAnimSequence>(nullptr, *FString::Printf(
+            TEXT("/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_%s.MM_Unarmed_%s"),
+            Name, Name));
+    }
+}
+
+struct FOrionLocomotionProxy : FAnimInstanceProxy
+{
+    explicit FOrionLocomotionProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance) {}
+
+    void Initialize(UAnimInstance* Instance) override
+    {
+        FAnimInstanceProxy::Initialize(Instance);
+        RegisterSlotNodeWithAnimInstance(OrionLocomotionSlot);
+        PoseHistory.Initialize_AnyThread(12, .04f);
+    }
+
+    void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
+    {
+        FAnimInstanceProxy::PreUpdate(Instance, DeltaSeconds);
+        const auto* Character = Cast<ACharacter>(Instance->TryGetPawnOwner());
+        if (!Character)
+            return;
+
+        auto* Movement = Character->GetCharacterMovement();
+        const FVector Velocity = Character->GetVelocity();
+        const auto* Locomotion = CastChecked<UOrionLocomotionAnimInstance>(Instance);
+        const auto* Pilot = Cast<AStarshatterWarsCharacter>(Character);
+        const bool bSidearmAim = Pilot && Pilot->IsOrionAimingSidearm() && Movement->IsMovingOnGround();
+        AimWeight = FMath::FInterpConstantTo(AimWeight, bSidearmAim ? 1.f : 0.f, DeltaSeconds, 9.f);
+        AimPitch = FMath::Clamp(FRotator::NormalizeAxis(Character->GetControlRotation().Pitch), -65.0, 65.0);
+        if (const USkeletalMeshComponent* Mesh = Instance->GetSkelMeshComponent())
+            AimPitchAxis = Mesh->GetComponentTransform().InverseTransformVectorNoScale(Character->GetActorRightVector());
+        Database = Locomotion->LocomotionDatabase;
+        auto* Mover = Character->FindComponentByClass<UOrionMoverComponent>();
+        const bool bCrouching = Mover ? Mover->IsCrouching() : Movement->IsCrouching();
+        bSearchGroundPose = Database && Movement->IsMovingOnGround() && !bCrouching &&
+            (Velocity.SizeSquared2D() > FMath::Square(40.0) || !Movement->GetCurrentAcceleration().IsNearlyZero());
+        if (Database)
+        {
+            FTransformTrajectory Prediction;
+            if (Mover)
+            {
+                Locomotion->MoverTrajectoryPredictor->Setup(Mover);
+                UPoseSearchTrajectoryLibrary::PoseSearchGenerateTransformTrajectoryWithPredictor(
+                    TScriptInterface<IPoseSearchTrajectoryPredictorInterface>(Locomotion->MoverTrajectoryPredictor.Get()),
+                    DeltaSeconds, Trajectory, TrajectoryControllerYaw, Prediction);
+            }
+            else
+            {
+                Locomotion->MoverTrajectoryPredictor->Setup(nullptr);
+                UPoseSearchTrajectoryLibrary::PoseSearchGenerateTransformTrajectory(Instance, TrajectorySettings,
+                    DeltaSeconds, Trajectory, TrajectoryControllerYaw, Prediction);
+            }
+            PoseHistory.SetTrajectory(Prediction);
+        }
+        const float Yaw = static_cast<float>(Character->GetActorRotation().Yaw);
+        const FRotator Facing(0.0, Yaw, 0.0);
+        const FVector Local = Facing.UnrotateVector(Velocity);
+        const FVector Acceleration = Facing.UnrotateVector(Movement->GetCurrentAcceleration());
+        // Anticipate a direction change near rest using the movement component's acceleration.
+        const FVector Direction = (Local + Acceleration.GetClampedToMaxSize(1500) * .035).GetSafeNormal2D();
+        const FVector DesiredVelocity = Direction * Local.Size2D();
+        LocalVelocity = FMath::VInterpTo(LocalVelocity, DesiredVelocity, DeltaSeconds, 14.f);
+        const float TurnDelta = bInitialized ? FMath::FindDeltaAngleDegrees(LastYaw, Yaw) : 0.f;
+        LastYaw = Yaw;
+        bInitialized = true;
+
+        if (Movement->IsFalling())
+        {
+            AirTime = bWasFalling ? AirTime + DeltaSeconds : 0.f;
+            if (!bWasFalling)
+                bJumped = Velocity.Z > 0;
+            SpecialClip = bJumped && Velocity.Z > 100 ? JumpStart
+                : bJumped && Velocity.Z > -100 ? JumpApex : FallLoop;
+            if (SpecialClip == FallLoop)
+                if (auto* OrionMovement = Cast<UOrionCharacterMovement>(Movement);
+                    OrionMovement && OrionMovement->GetGroundDistance() < 26.f)
+                    SpecialClip = Land;
+            SpecialTime = SpecialClip == FallLoop ? AirTime : SpecialClip == Land ? 0.0 : AirTime * .5;
+            SpecialWeight = FMath::Min(1.f, SpecialWeight + DeltaSeconds * 10.f);
+        }
+        else if (bWasFalling)
+        {
+            SpecialClip = Land;
+            SpecialTime = 0;
+            SpecialWeight = 1;
+        }
+        else
+        {
+            SpecialTime += DeltaSeconds;
+            if (LocalVelocity.SizeSquared2D() < 900 && FMath::Abs(TurnDelta) > DeltaSeconds * 105.f && SpecialWeight < .05f)
+            {
+                const float RemainingYaw = static_cast<float>(FMath::FindDeltaAngleDegrees(
+                    static_cast<double>(Yaw), Character->GetControlRotation().Yaw));
+                const bool bWide = FMath::Abs(RemainingYaw) > 125.f;
+                SpecialClip = TurnDelta < 0 ? (bWide ? TurnLeftWide : TurnLeft)
+                                            : (bWide ? TurnRightWide : TurnRight);
+                SpecialTime = 0;
+                SpecialWeight = 1;
+            }
+            const auto& Assets = CastChecked<UOrionLocomotionAnimInstance>(Instance)->Clips;
+            if (Assets.IsValidIndex(SpecialClip) && Assets[SpecialClip])
+                SpecialWeight = FMath::Min(SpecialWeight, static_cast<float>(FMath::Clamp(
+                    (Assets[SpecialClip]->GetPlayLength() - SpecialTime) / .18, 0.0, 1.0)));
+        }
+        bWasFalling = Movement->IsFalling();
+
+        const double Speed = LocalVelocity.Size2D();
+        Phase = FMath::Fmod(Phase + DeltaSeconds * FMath::Clamp(Speed / 235.0, .4, 2.2), 1.0);
+    }
+
+    void UpdateAnimationNode(const FAnimationUpdateContext& Context) override
+    {
+        FAnimInstanceProxy::UpdateAnimationNode(Context);
+        float SlotWeight = 0, SourceWeight = 0, TotalWeight = 0;
+        GetSlotWeight(OrionLocomotionSlot, SlotWeight, SourceWeight, TotalWeight);
+        UpdateSlotNodeWeight(OrionLocomotionSlot, SlotWeight, 1.f);
+    }
+
+    bool Evaluate(FPoseContext& Output) override
+    {
+        const auto& Assets = CastChecked<UOrionLocomotionAnimInstance>(GetAnimInstanceObject())->Clips;
+        Output.ResetToRefPose();
+        if (Assets.Num() != Land + 1 || !Assets[Idle])
+            return true;
+
+        const auto Sample = [&Assets](int32 Index, double Time, bool bLoop, FPoseContext& Pose)
+        {
+            UAnimSequence* Clip = Assets[Index];
+            if (!Clip)
+                Clip = Assets[Idle];
+            const double Length = Clip->GetPlayLength();
+            const double Position = bLoop ? FMath::Fmod(Time * Length, Length) : FMath::Min(Time, Length);
+            FAnimationPoseData Data(Pose);
+            Clip->GetAnimationPose(Data, FAnimExtractContext(Position));
+        };
+        const auto Blend = [](FPoseContext& Pose, FPoseContext& Other, float OtherWeight)
+        {
+            FAnimationPoseData Source(Pose);
+            FAnimationPoseData Addition(Other);
+            FAnimationRuntime::BlendTwoPosesTogetherInPlace(Source, Addition, 1.f - OtherWeight);
+        };
+
+        const double Speed = LocalVelocity.Size2D();
+        Sample(Idle, Phase, true, Output);
+        if (Speed > 1.0)
+        {
+            const double Heading = FMath::Atan2(LocalVelocity.Y, LocalVelocity.X);
+            const double Sector = FMath::Fmod(Heading / (UE_DOUBLE_PI / 2.0) + 4.0, 4.0);
+            const int32 First = FMath::FloorToInt(Sector);
+            const int32 Next = (First + 1) % 4;
+            const float DirectionWeight = static_cast<float>(Sector - First);
+            const float JogWeight = static_cast<float>(FMath::Clamp((Speed - 230.0) / 270.0, 0.0, 1.0));
+            FPoseContext Walk(Output), Jog(Output), Side(Output);
+            Sample(WalkForward + First, Phase, true, Walk);
+            Sample(WalkForward + Next, Phase, true, Side);
+            Blend(Walk, Side, DirectionWeight);
+            if (JogWeight > 0.f)
+            {
+                Sample(JogForward + First, Phase, true, Jog);
+                Sample(JogForward + Next, Phase, true, Side);
+                Blend(Jog, Side, DirectionWeight);
+                Blend(Walk, Jog, JogWeight);
+            }
+            Blend(Output, Walk, static_cast<float>(FMath::Min(1.0, Speed / 60.0)));
+        }
+
+        UpdateMatchedPose(Output);
+        if (MatchedClip)
+        {
+            FPoseContext Matched(Output);
+            FAnimationPoseData MatchedData(Matched);
+            MatchedClip->GetAnimationPose(MatchedData, FAnimExtractContext(MatchedTime, true));
+            Blend(Output, Matched, MatchWeight);
+        }
+
+        if (SpecialWeight > 0.f && Assets[SpecialClip])
+        {
+            FPoseContext Special(Output);
+            Sample(SpecialClip, SpecialTime, SpecialClip == FallLoop, Special);
+            Blend(Output, Special, SpecialWeight);
+        }
+
+        if (Database && Database->Schema)
+        {
+            const USkeleton* SourceSkeleton = Output.Pose.GetBoneContainer().GetSkeletonAsset();
+            if (SourceSkeleton)
+            {
+                TArray<FBoneIndexType> HistoryBones;
+                for (const FBoneReference& Bone : Database->Schema->GetBoneReferences(Database->Schema->GetDefaultRole()))
+                {
+                    const int32 Index = SourceSkeleton->GetReferenceSkeleton().FindBoneIndex(Bone.BoneName);
+                    if (Index != INDEX_NONE)
+                        HistoryBones.AddUnique(static_cast<FBoneIndexType>(Index));
+                }
+
+                FCSPose<FCompactPose> ComponentSpace;
+                ComponentSpace.InitPose(Output.Pose);
+                UE::PoseSearch::FComponentSpacePoseProvider Provider(ComponentSpace);
+                const bool bInitialize = PoseHistory.IsEmpty();
+                PoseHistory.EvaluateComponentSpace_AnyThread(GetDeltaSeconds(), Provider, false,
+                    0.f, 0.f, 0.f, bInitialize, bInitialize, HistoryBones);
+            }
+        }
+
+        float SlotWeight = 0, SourceWeight = 0, TotalWeight = 0;
+        GetSlotWeight(OrionLocomotionSlot, SlotWeight, SourceWeight, TotalWeight);
+        if (SlotWeight > ZERO_ANIMWEIGHT_THRESH)
+        {
+            FPoseContext Slot(Output);
+            FAnimationPoseData Source(Output);
+            FAnimationPoseData Result(Slot);
+            SlotEvaluatePose(OrionLocomotionSlot, Source, SourceWeight, Result, SlotWeight, TotalWeight);
+            Output = Slot;
+        }
+        else if (AimWeight > ZERO_ANIMWEIGHT_THRESH)
+        {
+            ApplySidearmAim(Output);
+        }
+        return true;
+    }
+
+    void ApplySidearmAim(FPoseContext& Output) const
+    {
+        const auto* Pose = CastChecked<UOrionLocomotionAnimInstance>(GetAnimInstanceObject())->SidearmAimPose.Get();
+        const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+        if (!Pose || Pose->GetSkeleton() != Bones.GetSkeletonAsset())
+            return;
+
+        FPoseContext Aim(Output);
+        FAnimationPoseData AimData(Aim);
+        Pose->GetAnimationPose(AimData, FAnimExtractContext(0.0));
+        const auto& ReferenceBones = Bones.GetReferenceSkeleton();
+        const int32 Chest = ReferenceBones.FindBoneIndex(TEXT("spine_03"));
+        if (Chest == INDEX_NONE)
+            return;
+        const FCompactPoseBoneIndex UpperBody = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Chest));
+        if (UpperBody.GetInt() == INDEX_NONE)
+            return;
+        for (const FCompactPoseBoneIndex Bone : Output.Pose.ForEachBoneIndex())
+        {
+            if (Bone != UpperBody && !ReferenceBones.BoneIsChildOf(Bones.MakeMeshPoseIndex(Bone).GetInt(), Chest))
+                continue;
+            const FQuat Rotation = FQuat::Slerp(Output.Pose[Bone].GetRotation(),
+                Aim.Pose[Bone].GetRotation(), AimWeight).GetNormalized();
+            Output.Pose[Bone].SetRotation(Rotation);
+        }
+
+        FCSPose<FCompactPose> ComponentPose;
+        ComponentPose.InitPose(Output.Pose);
+        const FQuat Parent = ComponentPose.GetComponentSpaceTransform(Bones.GetParentBoneIndex(UpperBody)).GetRotation();
+        const FQuat Pitch(Parent.UnrotateVector(AimPitchAxis).GetSafeNormal(),
+            FMath::DegreesToRadians(-AimPitch * AimWeight));
+        Output.Pose[UpperBody].SetRotation((Pitch * Output.Pose[UpperBody].GetRotation()).GetNormalized());
+    }
+
+    void UpdateMatchedPose(FPoseContext& Output)
+    {
+        const float DeltaSeconds = GetDeltaSeconds();
+        SecondsUntilSearch -= DeltaSeconds;
+        if (MatchedClip)
+        {
+            const float Length = MatchedClip->GetPlayLength();
+            MatchedTime = bMatchedLoop && Length > 0.f
+                ? FMath::Fmod(MatchedTime + DeltaSeconds, Length) : FMath::Min(MatchedTime + DeltaSeconds, Length);
+        }
+
+        if (bSearchGroundPose && SecondsUntilSearch <= 0.f && !PoseHistory.IsEmpty())
+        {
+            SecondsUntilSearch = .10f;
+            const UObject* Contexts[] = {Output.GetAnimInstanceObject()};
+            const UE::PoseSearch::FRole Roles[] = {Database->Schema->GetDefaultRole()};
+            const UE::PoseSearch::IPoseHistory* Histories[] = {&PoseHistory};
+            const UObject* Databases[] = {Database};
+            FPoseSearchContinuingProperties Continuing;
+            Continuing.PlayingAsset = MatchedClip;
+            Continuing.PlayingAssetAccumulatedTime = MatchedTime;
+            Continuing.PlayingAssetDatabase = Database;
+            const UE::PoseSearch::FSearchResult Match = UPoseSearchLibrary::MotionMatch(
+                Contexts, Roles, Histories, Databases, Continuing, FPoseSearchFutureProperties(), FPoseSearchEvent());
+            if (Match.IsValid() && Match.IsAssetTimeValid() && !Match.bIsContinuingPoseSearch)
+            {
+                if (const auto* Sequence = Cast<UAnimSequence>(Match.GetCurrentResultAnimationAsset()))
+                {
+                    const bool bNewClip = MatchedClip != Sequence;
+                    MatchedClip = Sequence;
+                    // Keep the loop phase through small differences in successive matches.
+                    if (bNewClip || FMath::Abs(MatchedTime - Match.GetAssetTime()) > .20f)
+                        MatchedTime = Match.GetAssetTime();
+                    const auto* IndexedAsset = Match.GetSearchIndexAsset();
+                    bMatchedLoop = IndexedAsset && IndexedAsset->IsLooping();
+                    if (bNewClip)
+                        MatchWeight = 0.f;
+                }
+            }
+        }
+
+        const float TargetWeight = bSearchGroundPose && MatchedClip ? 1.f : 0.f;
+        MatchWeight = FMath::FInterpConstantTo(MatchWeight, TargetWeight, DeltaSeconds, 8.f);
+        if (TargetWeight == 0.f && MatchWeight <= 0.f)
+            MatchedClip = nullptr;
+    }
+
+    const UPoseSearchDatabase* Database = nullptr;
+    const UAnimSequence* MatchedClip = nullptr;
+    UE::PoseSearch::FPoseHistory PoseHistory;
+    FPoseSearchTrajectoryData TrajectorySettings;
+    FTransformTrajectory Trajectory;
+    float TrajectoryControllerYaw = 0.f;
+    float MatchedTime = 0.f;
+    float MatchWeight = 0.f;
+    float AimWeight = 0.f;
+    double AimPitch = 0.0;
+    FVector AimPitchAxis = FVector::RightVector;
+    float SecondsUntilSearch = 0.f;
+    bool bSearchGroundPose = false;
+    bool bMatchedLoop = false;
+
+    FVector LocalVelocity = FVector::ZeroVector;
+    double Phase = 0.0;
+    double AirTime = 0.0;
+    double SpecialTime = 0.0;
+    float SpecialWeight = 0.f;
+    float LastYaw = 0.f;
+    int32 SpecialClip = Idle;
+    bool bInitialized = false;
+    bool bJumped = false;
+    bool bWasFalling = false;
+};
+
+bool UOrionLocomotionAnimInstance::Install(USkeletalMeshComponent& Mesh)
+{
+    if (!Mesh.GetSkeletalMeshAsset() || Mesh.GetAnimClass() == StaticClass())
+        return false;
+
+    const UAnimSequence* Walk = LoadOrionLocomotionClip(TEXT("Walk_Fwd"));
+    const UAnimSequence* IdleClip = LoadObject<UAnimSequence>(nullptr,
+        TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle"));
+    if (!Walk || !IdleClip || Mesh.GetSkeletalMeshAsset()->GetSkeleton() != IdleClip->GetSkeleton())
+        return false;
+
+    Mesh.SetAnimInstanceClass(StaticClass());
+    return true;
+}
+
+void UOrionLocomotionAnimInstance::NativeInitializeAnimation()
+{
+    Super::NativeInitializeAnimation();
+    Clips.Reset();
+    MoverTrajectoryPredictor = NewObject<UMoverTrajectoryPredictor>(this);
+    SidearmAimPose = LoadObject<UAnimSequence>(nullptr,
+        TEXT("/Game/Models/Orion/Equipment/Animations/A_OrionPPGAim.A_OrionPPGAim"));
+    LocomotionDatabase = LoadObject<UPoseSearchDatabase>(nullptr,
+        TEXT("/Game/Orion/Movement/PSD_OrionLocomotion.PSD_OrionLocomotion"));
+    if (LocomotionDatabase && !LocomotionDatabase->Schema)
+        LocomotionDatabase = nullptr;
+    for (const TCHAR* Name : {TEXT("Walk_Fwd"), TEXT("Walk_Right"), TEXT("Walk_Bwd"), TEXT("Walk_Left"),
+                              TEXT("Jog_Fwd"), TEXT("Jog_Right"), TEXT("Jog_Bwd"), TEXT("Jog_Left")})
+        Clips.Add(LoadOrionLocomotionClip(Name));
+    Clips.Add(LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle")));
+    for (const TCHAR* Name : {TEXT("TurnLeft_90"), TEXT("TurnRight_90"), TEXT("TurnLeft_180"), TEXT("TurnRight_180"), TEXT("Jump_Start"),
+                              TEXT("Jump_Apex"), TEXT("Jump_Fall_Loop"), TEXT("Jump_Fall_Land")})
+        Clips.Add(LoadOrionLocomotionClip(Name));
+}
+
+FAnimInstanceProxy* UOrionLocomotionAnimInstance::CreateAnimInstanceProxy()
+{
+    return new FOrionLocomotionProxy(this);
+}
+
+void UOrionLocomotionAnimInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy)
+{
+    delete Proxy;
+}
+

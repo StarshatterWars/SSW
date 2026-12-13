@@ -14,6 +14,7 @@
 #include "Mission.h"
 #include "MissionElement.h"
 #include "Instruction.h"
+#include "RadioMessage.h"
 #include "ShipDesignRegistry.h"
 #include "Drive.h"
 #include "Power.h"
@@ -149,6 +150,21 @@ void FCampaignFleet::Destroy(Campaign& Story,FGuid Id)
  if(Row->bHero){Fleet.bHeroLost=true;Story.SetCampaignStatus(ECampaignStatus::FAILED);}
  Notify();
 }
+namespace
+{
+void CaptureFleetOrder(const Ship& Vessel, FCampaignFleetHull& Hull)
+{
+ const Instruction* Order=Vessel.GetRadioOrders();
+ const char* OrderName=Order && Order->GetRadioAction()!=RadioMessageAction::NONE
+    ? RadioMessage::ActionName(Order->GetRadioAction())
+    : Order ? Instruction::ActionName(Order->GetAction()) : "Mission assignment";
+ Hull.CurrentOrder=UTF8_TO_TCHAR(OrderName);
+ Hull.OrderStatus=Order ? UTF8_TO_TCHAR(Instruction::StatusName(Order->GetStatus())) : TEXT("");
+ Hull.OrderTarget=Order ? UTF8_TO_TCHAR(Order->GetTargetName()) : TEXT("");
+ Hull.OrderSector=Order ? UTF8_TO_TCHAR(Order->GetRegionName()) : TEXT("");
+}
+}
+
 void FCampaignFleet::Capture(Campaign& Story,Sim& Simulation)
 {
  Prepare(Story);auto& Fleet=Story.GetPersistentFleet();
@@ -171,6 +187,7 @@ void FCampaignFleet::Capture(Campaign& Story,Sim& Simulation)
    if(Row->bDestroyed)continue;
    if(Vessel->IsDead() || Vessel->IsDying()){Destroy(Story,Vessel->GetHullId());continue;}
    FOwnedHullCondition::Capture(*Vessel,Row->Condition);
+   CaptureFleetOrder(*Vessel,*Row);
    Row->Name=UTF8_TO_TCHAR(Vessel->GetName());Row->Position=OtherHand(Vessel->GetLocation());
    Row->Region=UTF8_TO_TCHAR(Vessel->GetRegion()->GetName());
    if(auto* Unit=Vessel->GetCombatUnit())Unit->SetRegion(Vessel->GetRegion()->GetName());
@@ -291,9 +308,10 @@ void FCampaignFleet::CaptureHull(Campaign& Story,Ship& Vessel)
  auto* Hull=Story.GetPersistentFleet().Hulls.Find(Vessel.GetHullId());if(!Hull || Hull->bDestroyed)return;
  if(Vessel.IsDead() || Vessel.IsDying()){Destroy(Story,Vessel.GetHullId());return;}
  Story.GetPersistentFleet().bDirty=true;FOwnedHullCondition::Capture(Vessel,Hull->Condition);
- Notify();
+ CaptureFleetOrder(Vessel,*Hull);
  Hull->Position=OtherHand(Vessel.GetLocation());
  if(auto* Region=Vessel.GetRegion()){Hull->Region=UTF8_TO_TCHAR(Region->GetName());if(auto* System=Region->GetSystem())Hull->System=UTF8_TO_TCHAR(System->GetName());}
+ Notify();
 }
 
 void FCampaignFleet::RestoreLocations(Campaign& Story)

@@ -7,6 +7,15 @@
 #include "OwnedHullCondition.h"
 #include "TransactionAI.h"
 #include "SSWGameInstance.h"
+#include "../StarshatterWarsCharacter.h"
+#include "../Actors/OrionShipActor.h"
+#include "Ship.h"
+#include "Sim.h"
+
+#include "Components/PrimitiveComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Logging/LogMacros.h"
@@ -15,6 +24,31 @@ DEFINE_LOG_CATEGORY_STATIC(LogStarshatterPlayerSubsystem, Log, All);
 
 namespace
 {
+    void CaptureOrionWalkPosition(UGameInstance* Game, FS_PlayerGameInfo& Profile)
+    {
+        if (!Game || !Game->GetWorld() || Game->GetWorld()->GetNetMode() != NM_Standalone)
+            return;
+        const APlayerController* Controller = Game->GetFirstLocalPlayerController();
+        const auto* Pilot = Controller ? Cast<AStarshatterWarsCharacter>(Controller->GetPawn()) : nullptr;
+        if (!Pilot || !Pilot->ActorHasTag(TEXT("OrionReadyingPawn"))
+            || !Pilot->GetActivePoseAction().IsNone() || !Pilot->GetCharacterMovement()->IsMovingOnGround())
+            return;
+
+        Sim* Simulation = Sim::GetSim();
+        const Ship* Fighter = Simulation ? Simulation->GetPlayerShip() : nullptr;
+        const Ship* Carrier = Fighter ? Fighter->GetCarrier() : nullptr;
+        const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
+        const auto* Base = Cast<UPrimitiveComponent>(Pilot->GetMovementBaseObject());
+        // A stopped lift still moves between decks. Save only while standing on the carrier's fixed geometry.
+        if (!Orion || !Base || !Orion->IsFixedWalkSurface(Base->GetOwner()))
+            return;
+
+        const FTransform ShipTransform = Orion->GetActorTransform();
+        Profile.OrionSavedWalkShip = FName(UTF8_TO_TCHAR(Carrier->GetObserverName()));
+        Profile.OrionSavedWalkPosition = ShipTransform.InverseTransformPositionNoScale(Pilot->GetActorLocation());
+        Profile.OrionSavedWalkFacing = ShipTransform.InverseTransformRotation(Controller->GetControlRotation().Quaternion()).Rotator();
+    }
+
     class FPlayerSlotIO final : public IPlayerProgressSlotIO
     {
     public:
@@ -232,6 +266,7 @@ bool UStarshatterPlayerSubsystem::SavePlayer(bool bForce)
     if (!bForce && !bDirty)
         return true;
 
+    CaptureOrionWalkPosition(GetGameInstance(), PlayerInfo);
     auto CandidateInfo=PlayerInfo;CandidateInfo.LocalStateRevision=FMath::Min(PlayerInfo.LocalStateRevision,MAX_int64-1)+1;
     const bool bOk = SaveGameInternal(SlotName, UserIndex, CandidateInfo, CURRENT_SAVE_VERSION);
     if (bOk)
@@ -271,6 +306,7 @@ bool UStarshatterPlayerSubsystem::SaveActivePlayerProgress()
     if (!RecoverPlayerProgress()) return false;
     if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
     FOwnedHullCondition::CaptureActive(PlayerInfo);
+    CaptureOrionWalkPosition(GetGameInstance(), PlayerInfo);
     // Preserve ownership: autosave only the active mutable profile, never SV_ snapshots.
     auto* Index = ReadPlayerIndex(false);
     if (!Index) return false;

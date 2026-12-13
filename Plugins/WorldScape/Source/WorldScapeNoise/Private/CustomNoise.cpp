@@ -1143,10 +1143,8 @@ float CustomNoise::Noise(const FVector& position, ENoiseType NoiseType, ECellula
     {
         case ENoiseType::Simplex:
             return OpenSimplexNoise(position);
-            break;
         case ENoiseType::Cellular:
             return CellularNoise(position, CellularDistanceType, CellularType);
-            break;
         default:
             return 0;
     }
@@ -1265,10 +1263,8 @@ double CustomNoise::Noise(const DVector& position, ENoiseType NoiseType, ECellul
     {
     case ENoiseType::Simplex:
         return OpenSimplexNoise(position);
-        break;
     case ENoiseType::Cellular:
         return CellularNoise(position, CellularDistanceType, CellularType);
-        break;
     default:
         return 0;
     }

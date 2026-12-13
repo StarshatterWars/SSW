@@ -156,7 +156,7 @@ bool FOrionBulkheadTest::RunTest(const FString&)
     const FVector StagedEye = HullFrame.InverseTransformPosition(Orion->FitLaunchCameraToReadyingRoom(
         HullFrame.TransformPosition(StagedTarget), HullFrame.TransformPosition(UnconstrainedEye)));
     TestTrue(TEXT("Staged camera stays inside the lift lane"),
-        StagedEye.Y > 580.0 && StagedEye.Y < StagedTarget.Y && StagedEye.Z > StagedTarget.Z);
+        StagedEye.Y > 606.0 && StagedEye.Y < StagedTarget.Y && StagedEye.Z > StagedTarget.Z);
     const FVector DeckTarget = HullFrame.TransformPosition(FVector(47, 800, 0));
     const FVector DeckEye = HullFrame.TransformPosition(FVector(47, 780, 10));
     TestTrue(TEXT("Deck camera retains its original framing"), Orion->FitLaunchCameraToReadyingRoom(DeckTarget, DeckEye).Equals(DeckEye));

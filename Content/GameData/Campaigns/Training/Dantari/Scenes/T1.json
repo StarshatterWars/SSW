@@ -4,6 +4,8 @@
   "storyPoints": 0,
   "rowName": "Dantari_Training_101",
   "id": 101,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T1.VO_Dantari_T1"},
+  "briefingVoiceOver": "Report to Goliath for your first carrier qualification. Take your Raptor out with your instructor and follow the assigned patrol pattern in Solus orbit. Hold formation and follow flight control on recovery.",
   "missionName": "Carrier Qualifications",
   "maxPlayers": 0,
   "missionRegion": "Solus",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": false,
   "element": [
+    {"name": "Lanner", "commander": "Goliath", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+    {"name": "Connel", "commander": "Goliath", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
     {
       "name": "Goliath",
       "carrier": "",

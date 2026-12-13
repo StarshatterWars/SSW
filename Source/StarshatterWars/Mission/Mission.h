@@ -76,6 +76,7 @@ public:
 
     virtual void            Validate();
     virtual bool            Save();
+    bool BuildEditableJson(FString& Out);
     virtual bool            ParseMission(const char* buffer);
     virtual void            SetPlayer(MissionElement* player_element);
     virtual MissionElement* GetPlayer();
@@ -88,11 +89,6 @@ public:
     static constexpr int RegionalAgentMissionOffset = 910000;
     bool IsRegionalAgentMission() const { return id > RegionalAgentMissionOffset && id < 1000000; }
     int               GetIdentity()     const { return id; }
-    FString           GetBriefingCaptionText(bool bIncludeTemplateObjective = true) const;
-    FString           GetBriefingVoiceOverAsset(const FString& SpeakerPreset) const;
-    FString           GetRadioBriefingSpeaker() const;
-    int32             GetBriefingCampaignId() const { return BriefingCampaignId; }
-    const FString&    GetBriefingUnlockScene() const { return BriefingUnlockScene; }
     const char*       FileName()        const { return filename; }
     const char*       GetName()         const { return name; }
     const char*       GetDescription()  const { return desc; }
@@ -101,6 +97,11 @@ public:
     const char*       GetSystem()       const { return system; }
     const char*       GetScriptName()   const { return script; }
     const char*       GetSubtitles()    const;
+    FString           GetBriefingCaptionText(bool bIncludeTemplateObjective = true) const;
+    FString           GetBriefingVoiceOverAsset(const FString& SpeakerPreset) const;
+    FString           GetRadioBriefingSpeaker() const;
+    int32             GetBriefingCampaignId() const { return BriefingCampaignId; }
+    const FString&    GetBriefingUnlockScene() const { return BriefingUnlockScene; }
     int               GetStart()        const { return start; }
     double            GetStardate()     const { return stardate; }
     int               GetMissionType()  const { return type; }
@@ -184,10 +185,6 @@ public:
 
 protected:
     const TCHAR* GetTemplateBriefingName() const;
-    FString           BriefingVoiceOver;
-    TMap<FString, FString> BriefingVoiceOverAssets;
-    int32             BriefingCampaignId = 0;
-    FString           BriefingUnlockScene;
     MissionElement* ParseElement(TermStruct* val);
     MissionEvent* ParseEvent(TermStruct* val);
     MissionShip* ParseShip(TermStruct* val, MissionElement* element);
@@ -197,7 +194,7 @@ protected:
 
     int               id;
     char              filename[64];
-    char              path[64];
+    FString           SaveDirectory;
     Text              region;
     Text              system;
     Text              name;
@@ -215,6 +212,10 @@ protected:
     EMissionDisplayType DisplayType;
     Text              objective;
     Text              sitrep;
+    FString           BriefingVoiceOver;
+    TMap<FString, FString> BriefingVoiceOverAssets;
+    int32             BriefingCampaignId = 0;
+    FString           BriefingUnlockScene;
     Text              errmsg;
     Text              subtitles;
     StarSystem*       star_system;

@@ -7,6 +7,8 @@
 	"storyPoints": 300,
 	"rowName": "None",
 	"id": 3013,
+	"briefingVoiceOver": "Protect Civilian Transport. Intercept Brotherhood Raiders.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_13_Marauder.VO_C03_13_Marauder", "Omari": "/Game/Audio/Mission/Omari/VO_C03_13_Marauder.VO_C03_13_Marauder", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_13_Marauder.VO_C03_13_Marauder", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_13_Marauder.VO_C03_13_Marauder", "Lani": "/Game/Audio/Mission/Lani/VO_C03_13_Marauder.VO_C03_13_Marauder", "Asha": "/Game/Audio/Mission/Asha/VO_C03_13_Marauder.VO_C03_13_Marauder", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_13_Marauder.VO_C03_13_Marauder", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_13_Marauder.VO_C03_13_Marauder"},
 	"missionName": "Vesta: Brotherhood Intercept",
 	"maxPlayers": 0,
 	"missionRegion": "Vesta",

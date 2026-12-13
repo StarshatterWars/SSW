@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 105,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T5.VO_C01_T5", "Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T5.VO_C01_T5"},
+	"briefingVoiceOver": "Third Fleet is running fleet exercises in the Janus system. You'll take command of the frigate Carlisle in Alystra sector. Destroy the target drones, then rendezvous with Archon in Janek orbit.",
 	"missionName": "Training Cruise",
 	"maxPlayers": 0,
 	"missionRegion": "Alystra",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Stalwart", "commander": "Archon", "design": "Courageous", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Gerson", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
 			"name": "Archon",
 			"carrier": "",

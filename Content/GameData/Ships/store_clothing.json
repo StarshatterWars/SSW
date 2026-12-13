@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "Items": [
+    {
+      "Id": "Clothing/OrionPilotJumpsuit",
+      "Name": "Orion Pilot Jumpsuit",
+      "Group": "Duty uniform",
+      "Included": true,
+      "PriceCredits": 0,
+      "Description": "Issued jumpsuit with boots."
+    },
+    {
+      "Id": "Clothing/OrionArmorGray",
+      "Name": "Orion Flight Armor (Gray)",
+      "Group": "Flight armor",
+      "Included": true,
+      "PriceCredits": 0,
+      "Description": "Gray finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorBlue",
+      "Name": "Orion Flight Armor (Blue)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 100,
+      "Description": "Blue finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorRed",
+      "Name": "Orion Flight Armor (Red)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 100,
+      "Description": "Red finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorGreen",
+      "Name": "Orion Flight Armor (Green)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 100,
+      "Description": "Green finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorWhite",
+      "Name": "Orion Flight Armor (White)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "White finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorYellow",
+      "Name": "Orion Flight Armor (Yellow)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "Yellow finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorPurple",
+      "Name": "Orion Flight Armor (Purple)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "Purple finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorOrange",
+      "Name": "Orion Flight Armor (Orange)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "Orange finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorCyan",
+      "Name": "Orion Flight Armor (Cyan)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "Cyan finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/OrionArmorBlack",
+      "Name": "Orion Flight Armor (Black)",
+      "Group": "Flight armor",
+      "Included": false,
+      "PriceCredits": 100,
+      "Description": "Black finish for Orion flight armor."
+    },
+    {
+      "Id": "Clothing/SciFiPack01",
+      "Name": "Sci-Fi Clothing 01",
+      "Group": "Pilot outfits",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "Complete outfit fitted to the Orion pilot. Equip from the cabin wardrobe."
+    },
+    {
+      "Id": "Clothing/SciFiPack02",
+      "Name": "Sci-Fi Clothing 02",
+      "Group": "Pilot outfits",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "Complete outfit fitted to the Orion pilot. Equip from the cabin wardrobe."
+    },
+    {
+      "Id": "Clothing/SciFiPack03",
+      "Name": "Sci-Fi Armor 03",
+      "Group": "Pilot outfits",
+      "Included": false,
+      "PriceCredits": 150,
+      "Description": "Complete outfit fitted to the Orion pilot. Equip from the cabin wardrobe."
+    }
+  ]
+}

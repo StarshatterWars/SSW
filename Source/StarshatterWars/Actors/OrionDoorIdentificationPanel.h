@@ -41,12 +41,14 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Orion Panel")
     void PressDigit(int32 Digit);
 
+    bool ConfigureSidearmSafe(const FString& BerthNumber);
+    bool ConfigureBerthAccess(class APersonnelSlidingDoor& Door, const FString& BerthNumber);
     void SetBerthIdentity(const FText& Name, const FText& Callsign, const FText& Number);
 
     UPROPERTY(BlueprintAssignable, Category = "Orion Panel")
     FOrionDoorCodeEntered OnCodeEntered;
 
-    bool TryPressAimedKey(const APawn& Pawn, const APlayerController& Player);
+    bool TryPressAimedKey(APawn& Pawn, const APlayerController& Player, bool bExecute = true);
 
 protected:
     void BeginPlay() override;
@@ -76,8 +78,13 @@ private:
     UPROPERTY()
     TArray<TObjectPtr<UTextRenderComponent>> KeyLabels;
 
+    friend class FOrionPlayerBerthTest;
+    bool bSidearmSafe = false;
+    void EnterDigit(int32 Digit, APawn* Pawn);
     void RefreshReadout();
 
     UPROPERTY(VisibleAnywhere, Category = "Orion Panel")
     TObjectPtr<class UOrionKeypadLockComponent> KeypadLock;
+    void ApplyDarkHousing(bool bGlowSideStrips);
+    TWeakObjectPtr<class APersonnelSlidingDoor> ControlledDoor;
 };

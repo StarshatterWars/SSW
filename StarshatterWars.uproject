@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.7",
+	"EngineAssociation": "{6A128769-4F50-2EDE-B460-519CB618CF74}",
 	"Category": "",
 	"Description": "",
 	"Modules": [
@@ -20,12 +20,41 @@
 			"Enabled": true
 		},
 		{
+			"Name": "MetaHumanCrowd",
+			"Enabled": true,
+			"TargetDenyList": ["Server"]
+		},
+		{
+			"Name": "TextToSpeech",
+			"Enabled": true,
+			"TargetDenyList": ["Server"],
+			"PlatformAllowList": ["Win64", "Linux", "LinuxArm64", "Mac"]
+		},
+		{
+			"Name": "MetaHumanCharacter",
+			"Enabled": true
+		},
+		{
+			"Name": "IKRig",
+			"Enabled": true
+		},
+		{
 			"Name": "CommonUI",
 			"Enabled": true
 		},
 		{
 			"Name": "ModelingToolsEditorMode",
 			"Enabled": true
+		},
+		{
+			"Name": "ModelContextProtocol",
+			"Enabled": true,
+			"TargetAllowList": ["Editor"]
+		},
+		{
+			"Name": "EditorToolset",
+			"Enabled": true,
+			"TargetAllowList": ["Editor"]
 		},
 		{
 			"Name": "RuntimeAudioImporter",

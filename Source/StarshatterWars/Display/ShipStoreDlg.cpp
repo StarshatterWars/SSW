@@ -59,7 +59,7 @@ struct FStoreView : TSharedFromThis<FStoreView>
     FGuid PendingRental;
     bool CanRent(FText& Why) const {return Selected && Tab==EShipStoreCategory::Hulls && Sales.IsValid() && Sales->CanRentHull(Selected->Offer.Design,Selected->HullId,RentalDays,Why);}
     void Rent(){FText Why;if(!CanRent(Why)){Feedback=Why;return;}if(PendingRental!=Selected->HullId){PendingRental=Selected->HullId;Feedback=FText::Format(INVTEXT("Click RENT again to confirm. {0}"),Why);return;}FOwnedActionSelection W;W.Action=EOwnedCommand::Rent;W.Design=Selected->Offer.Design;W.Hull=Selected->HullId;W.Days=RentalDays;Sales->RequestOwnedAction(W,[Weak=TWeakPtr<FStoreView>(AsShared())](bool,const FText& Why,FGuid){if(auto V=Weak.Pin()){V->Feedback=Why;V->Refresh();}},Feedback);PendingRental.Invalidate();Refresh();}
-    int32 BuyQuantity() const {return Tab==EShipStoreCategory::Hulls || Tab==EShipStoreCategory::Skins?1:Quantity;}
+    int32 BuyQuantity() const {return Tab==EShipStoreCategory::Hulls || Tab==EShipStoreCategory::Skins || Tab==EShipStoreCategory::Clothing || Tab==EShipStoreCategory::PersonalArms?1:Quantity;}
     void Refresh()
     {
         Visible.Reset();
@@ -76,6 +76,10 @@ struct FStoreView : TSharedFromThis<FStoreView>
             if(Store.IsValid())Row->Owned=Store->Stored(Row->Offer.Id);
             if(Row->Offer.Category==EShipStoreCategory::Skins && Players.IsValid())
                 Row->Owned=Players->GetPlayerInfo().OwnedShipSkins.Contains(Row->Offer.Id)?1:0;
+            if(Row->Offer.Category==EShipStoreCategory::Clothing && Players.IsValid())
+                Row->Owned=Players->GetPlayerInfo().OwnedClothing.Contains(Row->Offer.Id)?1:0;
+            if(Row->Offer.Category==EShipStoreCategory::PersonalArms && Players.IsValid())
+                Row->Owned=Players->GetPlayerInfo().OwnedPersonalArms.Contains(Row->Offer.Id)?1:0;
             if(Row->HullId.IsValid() && Sales.IsValid())
             {
                 auto* Offers=AvailableHulls.Find(Row->Offer.Design);
@@ -209,7 +213,7 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
             .OnSort_Lambda([Weak](EColumnSortPriority::Type,const FName& Id,EColumnSortMode::Type Mode){if(auto State=Weak.Pin()){State->SortColumn=Id;State->SortMode=Mode;State->Refresh();}}));
     };
     Column("Item",INVTEXT("ITEM"),2);Column("HullId",INVTEXT("HULL ID"),1.4f);Column("Group",INVTEXT("TYPE / HULL"),1.2f);Column("Grade",INVTEXT("GRADE"),.55f);
-    Column("Price",INVTEXT("BASE CR"),.8f);Column("Charges",INVTEXT("TAX / FEES"),.7f);Column("Total",INVTEXT("TOTAL CR"),.8f);Column("Owned",INVTEXT("AT DOCK"),.65f);Column("Access",INVTEXT("ACCESS / CATEGORY"),1.3f);
+    Column("Price",INVTEXT("BASE CR"),.8f);Column("Charges",INVTEXT("TAX / FEES"),.7f);Column("Total",INVTEXT("TOTAL CR"),.8f);Column("Owned",INVTEXT("OWNED"),.65f);Column("Access",INVTEXT("ACCESS / CATEGORY"),1.3f);
     auto List=SNew(SListView<FStoreRow>).ListItemsSource(&View->Visible).HeaderRow(Header).SelectionMode(ESelectionMode::Single)
         .OnGenerateRow_Lambda([](FStoreRow Row,const TSharedRef<STableViewBase>& Owner)->TSharedRef<ITableRow>{return SNew(SStoreRow,Owner).Entry(Row);})
         .OnSelectionChanged_Lambda([Weak](FStoreRow Row,ESelectInfo::Type){if(auto State=Weak.Pin()){State->Selected=Row;State->PendingRental.Invalidate();State->UpdatePreview();}});
@@ -222,9 +226,9 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
         .OnClicked_Lambda([View,Days](){View->RentalDays=Days;View->PendingRental.Invalidate();return FReply::Handled();})
         [SNew(STextBlock).Text(FText::Format(INVTEXT("{0}D"),FText::AsNumber(Days))).Font(MissionUIStyle::GetRowFont(11))]];
     auto Tabs=SNew(SHorizontalBox);
-    const TCHAR* Names[]={TEXT("HULLS"),TEXT("SKINS"),TEXT("COMPONENTS"),TEXT("MISSILES"),TEXT("DRONES")};
-    const EShipSystemIcon Icons[]={EShipSystemIcon::Ship,EShipSystemIcon::Appearance,EShipSystemIcon::Reactor,EShipSystemIcon::MediumRangeMissile,EShipSystemIcon::MiningDrone};
-    for(int32 Index=0;Index<5;++Index)
+    const TCHAR* Names[]={TEXT("HULLS"),TEXT("SKINS"),TEXT("COMPONENTS"),TEXT("MISSILES"),TEXT("DRONES"),TEXT("CLOTHING"),TEXT("PERSONAL ARMS")};
+    const EShipSystemIcon Icons[]={EShipSystemIcon::Ship,EShipSystemIcon::Appearance,EShipSystemIcon::Reactor,EShipSystemIcon::MediumRangeMissile,EShipSystemIcon::MiningDrone,EShipSystemIcon::Appearance,EShipSystemIcon::Gun};
+    for(int32 Index=0;Index<static_cast<int32>(UE_ARRAY_COUNT(Names));++Index)
         Tabs->AddSlot().FillWidth(1).Padding(2,0)[SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Names[Index])))
             .ButtonColorAndOpacity_Lambda([View,Index](){return int32(View->Tab)==Index?MissionUIStyle::RowSelectedBG:MissionUIStyle::RowBG;})
             .OnClicked_Lambda([View,Index](){View->Tab=EShipStoreCategory(Index);View->Selected.Reset();View->Refresh();View->UpdatePreview();return FReply::Handled();})
@@ -257,7 +261,7 @@ TSharedRef<SWidget> UShipStoreDlg::RebuildWidget()
         +SVerticalBox::Slot().AutoHeight().Padding(8,4)[SNew(SHorizontalBox)
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(STextBlock).Text(INVTEXT("QUANTITY")).Font(MissionUIStyle::GetRowFont(11))]
             +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SBox).WidthOverride(100)[SNew(SSpinBox<int32>).MinValue(1).MaxValue(1000)
-                .Value_Lambda([View](){return View->BuyQuantity();}).IsEnabled_Lambda([View](){return View->Tab!=EShipStoreCategory::Hulls && View->Tab!=EShipStoreCategory::Skins;})
+                .Value_Lambda([View](){return View->BuyQuantity();}).IsEnabled_Lambda([View](){return View->Tab!=EShipStoreCategory::Hulls && View->Tab!=EShipStoreCategory::Skins && View->Tab!=EShipStoreCategory::Clothing && View->Tab!=EShipStoreCategory::PersonalArms;})
                 .OnValueChanged_Lambda([View](int32 Value){View->Quantity=FMath::Clamp(Value,1,1000);})]]
             +SHorizontalBox::Slot().FillWidth(1)[SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11)).AutoWrapText(true)
                 .Text_Lambda([View](){FText Reason;View->CanBuy(Reason);

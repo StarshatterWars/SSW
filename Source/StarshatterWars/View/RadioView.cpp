@@ -38,6 +38,7 @@
 #include "MenuHistory.h"
 
 #include "Misc/ScopeLock.h"
+#include "Async/Async.h"
 #include "Misc/Char.h"
 #include "HAL/PlatformTime.h"
 #include "GameStructs.h"
@@ -70,6 +71,20 @@ static const int PAGE_SIZE = 9;
 
 static MenuHistory history;
 static TArray<FRadioHUDLine> RadioHUDLines;
+
+FSimpleMulticastDelegate& RadioView::OnHUDMessagesChanged()
+{
+    static FSimpleMulticastDelegate Changed;
+    return Changed;
+}
+
+static void NotifyHUDMessagesChanged()
+{
+    if (IsInGameThread())
+        RadioView::OnHUDMessagesChanged().Broadcast();
+    else
+        AsyncTask(ENamedThreads::GameThread, [] { RadioView::OnHUDMessagesChanged().Broadcast(); });
+}
 
 // ---------------------------------------------------------------------
 // Helpers
@@ -683,48 +698,56 @@ Menu* RadioView::GetRadioMenu(Ship* s)
 void RadioView::Message(const char* msg, int Source)
 {
     if (!msg || !*msg) return;
-    FScopeLock Lock(&sync);
-    if (RadioHUDLines.Num() >= MAX_MSG) RadioHUDLines.RemoveAt(0);
-    FRadioHUDLine Line;
-    Line.Caption = ANSI_TO_TCHAR(msg);
-    Line.Source = Source;
-    Line.ExpiresAt = FPlatformTime::Seconds() + 10.0;
-    RadioHUDLines.Add(MoveTemp(Line));
+    {
+        FScopeLock Lock(&sync);
+        if (RadioHUDLines.Num() >= MAX_MSG) RadioHUDLines.RemoveAt(0);
+        FRadioHUDLine Line;
+        Line.Caption = ANSI_TO_TCHAR(msg);
+        Line.Source = Source;
+        Line.ExpiresAt = FPlatformTime::Seconds() + 10.0;
+        RadioHUDLines.Add(MoveTemp(Line));
 
-    if (radio_view) {
-        int index = -1;
+        if (radio_view) {
+            int index = -1;
 
-        for (int i = 0; i < MAX_MSG; i++) {
-            if (radio_view->msg_time[i] <= 0) {
-                index = i;
-                break;
+            for (int i = 0; i < MAX_MSG; i++) {
+                if (radio_view->msg_time[i] <= 0) {
+                    index = i;
+                    break;
+                }
             }
-        }
 
-        if (index < 0) {
-            for (int i = 0; i < MAX_MSG - 1; i++) {
-                radio_view->msg_text[i] = radio_view->msg_text[i + 1];
-                radio_view->msg_time[i] = radio_view->msg_time[i + 1];
+            if (index < 0) {
+                for (int i = 0; i < MAX_MSG - 1; i++) {
+                    radio_view->msg_text[i] = radio_view->msg_text[i + 1];
+                    radio_view->msg_time[i] = radio_view->msg_time[i + 1];
+                }
+                index = MAX_MSG - 1;
             }
-            index = MAX_MSG - 1;
-        }
 
-        radio_view->msg_text[index] = msg;
-        radio_view->msg_time[index] = 10;
+            radio_view->msg_text[index] = msg;
+            radio_view->msg_time[index] = 10;
+        }
     }
+    NotifyHUDMessagesChanged();
 }
 
 void RadioView::ClearMessages()
 {
-    FScopeLock Lock(&sync);
-    RadioHUDLines.Reset();
+    bool bChanged;
+    {
+        FScopeLock Lock(&sync);
+        bChanged = !RadioHUDLines.IsEmpty();
+        RadioHUDLines.Reset();
 
-    if (radio_view) {
-        for (int i = 0; i < MAX_MSG; i++) {
-            radio_view->msg_text[i] = Text();
-            radio_view->msg_time[i] = 0;
+        if (radio_view) {
+            for (int i = 0; i < MAX_MSG; i++) {
+                radio_view->msg_text[i] = Text();
+                radio_view->msg_time[i] = 0;
+            }
         }
     }
+    if (bChanged) NotifyHUDMessagesChanged();
 }
 
 void RadioView::GetHUDMessages(TArray<FRadioHUDLine>& OutLines)

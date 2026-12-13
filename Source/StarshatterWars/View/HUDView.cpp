@@ -18,6 +18,8 @@
 */
 
 #include "HUDView.h"
+#include "ContactImages.h"
+#include "ShipDesignRegistry.h"
 
 // Unreal (minimal):
 #include "Math/Vector.h"               // FVector
@@ -166,32 +168,6 @@ static Bitmap chase_bottom;
 static Bitmap icon_ship;
 static Bitmap icon_target;
 
-static BYTE* hud_left_shade_air = 0;
-static BYTE* hud_right_shade_air = 0;
-static BYTE* hud_left_shade_fighter = 0;
-static BYTE* hud_right_shade_fighter = 0;
-static BYTE* hud_left_shade_starship = 0;
-static BYTE* hud_right_shade_starship = 0;
-static BYTE* instr_left_shade = 0;
-static BYTE* instr_right_shade = 0;
-static BYTE* warn_left_shade = 0;
-static BYTE* warn_right_shade = 0;
-static BYTE* lead_shade = 0;
-static BYTE* cross_shade = 0;
-static BYTE* cross1_shade = 0;
-static BYTE* cross2_shade = 0;
-static BYTE* cross3_shade = 0;
-static BYTE* cross4_shade = 0;
-static BYTE* fpm_shade = 0;
-static BYTE* hpm_shade = 0;
-static BYTE* pitch_ladder_pos_shade = 0;
-static BYTE* pitch_ladder_neg_shade = 0;
-static BYTE* chase_left_shade = 0;
-static BYTE* chase_right_shade = 0;
-static BYTE* chase_top_shade = 0;
-static BYTE* chase_bottom_shade = 0;
-static BYTE* icon_ship_shade = 0;
-static BYTE* icon_target_shade = 0;
 
 static Sprite* hud_left_sprite = 0;
 static Sprite* hud_right_sprite = 0;
@@ -226,14 +202,14 @@ static FColor standard_hud_colors[NUM_HUD_COLORS] = {
 	FColor(130,190,140),  // green
 	FColor(130,200,220),  // cyan
 	FColor(250,170, 80),  // orange
-	FColor(16, 16, 16)   // dark gray
+	FColor::White       // white
 };
 
 static FColor standard_txt_colors[NUM_HUD_COLORS] = {
 	FColor(150,200,170),  // green w/ green gray
 	FColor(220,220,180),  // cyan  w/ light yellow
 	FColor(220,220, 80),  // orange w/ yellow
-	FColor(32, 32, 32)   // dark gray
+	FColor::White       // white
 };
 
 static FColor night_vision_colors[NUM_HUD_COLORS] = {
@@ -255,7 +231,7 @@ static SYSTEM_STATUS tgt_status = SYSTEM_STATUS::NOMINAL;
 
 // +--------------------------------------------------------------------+
 
-static enum TXT {
+enum TXT {
 	MAX_CONTACT = 50,
 
 	TXT_CAUTION_TXT = 0,
@@ -681,7 +657,7 @@ HUDView::HUDView(Screen* InScreen)
 	mfd[2]->SetMode(EMFDMode::GAME);
 	
 	for (int mc = 0; mc < 3; mc++) {
-		mfd[mc]->SetHUDColor(standard_hud_colors[color]);
+		mfd[mc]->SetHUDColor(HUDPaletteColor(color));
 	}
 	
 	SetHUDColor(FColor::Black);
@@ -761,67 +737,6 @@ HUDView::~HUDView()
 	pitch_ladder_pos.ClearImage();
 	pitch_ladder_neg.ClearImage();
 
-	delete[] fpm_shade;
-	delete[] hpm_shade;
-	delete[] lead_shade;
-	delete[] cross_shade;
-	delete[] cross1_shade;
-	delete[] cross2_shade;
-	delete[] cross3_shade;
-	delete[] cross4_shade;
-	delete[] hud_left_shade_air;
-	delete[] hud_right_shade_air;
-	delete[] hud_left_shade_fighter;
-	delete[] hud_right_shade_fighter;
-	delete[] hud_left_shade_starship;
-	delete[] hud_right_shade_starship;
-	delete[] instr_left_shade;
-	delete[] instr_right_shade;
-	delete[] warn_left_shade;
-	delete[] warn_right_shade;
-	delete[] icon_ship_shade;
-	delete[] icon_target_shade;
-	delete[] chase_left_shade;
-	delete[] chase_right_shade;
-	delete[] chase_top_shade;
-	delete[] chase_bottom_shade;
-	delete[] pitch_ladder_pos_shade;
-	delete[] pitch_ladder_neg_shade;
-
-
-
-
-
-	fpm_shade = nullptr;
-	hpm_shade = nullptr;
-	cross_shade = nullptr;
-	cross1_shade = nullptr;
-	cross2_shade = nullptr;
-	cross3_shade = nullptr;
-	cross4_shade = nullptr;
-	hud_left_shade_air = nullptr;
-	hud_right_shade_air = nullptr;
-	hud_left_shade_fighter = nullptr;
-	hud_right_shade_fighter = nullptr;
-	hud_left_shade_starship = nullptr;
-	hud_right_shade_starship = nullptr;
-	instr_left_shade = nullptr;
-	instr_right_shade = nullptr;
-	warn_left_shade = nullptr;
-	warn_right_shade = nullptr;
-	icon_ship_shade = nullptr;
-	icon_target_shade = nullptr;
-	chase_left_shade = nullptr;
-	chase_right_shade = nullptr;
-	chase_top_shade = nullptr;
-	chase_bottom_shade = nullptr;
-	pitch_ladder_pos_shade = nullptr;
-	pitch_ladder_neg_shade = nullptr;
-
-
-
-
-
 	hud_view = nullptr;
 }
 
@@ -837,9 +752,9 @@ HUDView::OnWindowMove()
 	mfd[1]->SetRect(Rect(width - 136, height - 136, 128, 128));
 	mfd[2]->SetRect(Rect(8, 8, 128, 128));
 
-	mfd[0]->SetHUDColor(standard_hud_colors[color]);
-	mfd[1]->SetHUDColor(standard_hud_colors[color]);
-	mfd[2]->SetHUDColor(standard_hud_colors[color]);
+	mfd[0]->SetHUDColor(HUDPaletteColor(color));
+	mfd[1]->SetHUDColor(HUDPaletteColor(color));
+	mfd[2]->SetHUDColor(HUDPaletteColor(color));
 
 	hud_left_sprite->MoveTo(FVector((float)width / 2 - 128, (float)height / 2, 1));
 	hud_right_sprite->MoveTo(FVector((float)width / 2 + 128, (float)height / 2, 1));
@@ -853,7 +768,7 @@ HUDView::OnWindowMove()
 
 	for (int i = 0; i < TXT_LAST; i++) {
 		hud_text[i].font = HudFont;
-		hud_text[i].color = standard_txt_colors[color];
+		hud_text[i].color = HUDPaletteTextColor(color);
 	}
 
 	if (BigFont) {
@@ -916,7 +831,7 @@ HUDView::Update(SimObject* obj)
 	if (obj == target) {
 		target = nullptr;
 
-		ColorizeBitmap(icon_target, icon_target_shade, TextColor);
+		TargetIconTint = TextColor;
 	}
 
 	return SimObserver::Update(obj);
@@ -1934,7 +1849,7 @@ HUDView::DrawInstructions()
 		int n = TXT_CAUTION_TXT;
 
 		for (int i = first; i < last; i++) {
-			hud_text[n].color = standard_txt_colors[color];
+			hud_text[n].color = HUDPaletteTextColor(color);
 			DrawHUDText(n++, FormatInstruction(elem->GetInstruction(i)), r, DT_LEFT, HUD_MIXED_CASE);
 			r.y += 14;
 		}
@@ -1951,14 +1866,14 @@ HUDView::DrawInstructions()
 		for (int i = 0; i < nobj; i++) {
 			char desc[256] = { 0 };
 			snprintf(desc, sizeof(desc), "* %s", elem->GetObjective(i)->GetShortDescription());
-			hud_text[n].color = standard_txt_colors[color];
+			hud_text[n].color = HUDPaletteTextColor(color);
 			DrawHUDText(n++, desc, r, DT_LEFT, HUD_MIXED_CASE);
 			r.y += 14;
 		}
 	}
 
 	else {
-		hud_text[TXT_CAUTION_TXT].color = standard_txt_colors[color];
+		hud_text[TXT_CAUTION_TXT].color = HUDPaletteTextColor(color);
 		DrawHUDText(TXT_CAUTION_TXT, "No Instructions", r, DT_LEFT, HUD_MIXED_CASE);
 	}
 }
@@ -2378,10 +2293,12 @@ HUDView::SetShip(Ship* s)
 			else {
 				Observe(ship);
 
-				if (ship->Design()->hud_icon.Width()) {
-					TransferBitmap(ship->Design()->hud_icon, icon_ship, icon_ship_shade);
-					ColorizeBitmap(icon_ship, icon_ship_shade, TextColor);
-				}
+                if (ship->Design())
+                {
+                    const auto* Design = ShipDesignRegistry::Find(ship->Design()->name);
+                    icon_ship.SetTexture(ContactImages::Load(ContactImages::ShipPath(Design, ANSI_TO_TCHAR(ship->Design()->name),0,false)),Bitmap::BMP_TRANSLUCENT);
+                    ShipIconTint = TextColor;
+                }
 			}
 		}
 
@@ -2392,7 +2309,7 @@ HUDView::SetShip(Ship* s)
 				CycleHUDInst();
 	}
 
-	else if (ship && ship->Design()->hud_icon.Width()) {
+	else if (ship && ship->Design() && ship->Design()->integrity > 0) {
 		bool update = false;
 		SYSTEM_STATUS sstat = SYSTEM_STATUS::NOMINAL;
 		int integrity = (int)(ship->GetIntegrity() / ship->Design()->integrity * 100);
@@ -2407,7 +2324,7 @@ HUDView::SetShip(Ship* s)
 
 		if (update) {
 			SetStatusColor((SYSTEM_STATUS)ship_status);
-			ColorizeBitmap(icon_ship, icon_ship_shade, StatusColor);
+			ShipIconTint = StatusColor;
 		}
 	}
 
@@ -2472,14 +2389,18 @@ HUDView::SetTarget(SimObject* t)
 	if (update) {
 		if (target && target->GetType() == ESimObject::SHIP) {
 			Ship* tship = (Ship*)target;
-			TransferBitmap(tship->Design()->hud_icon, icon_target, icon_target_shade);
+			if (tship->Design())
+            {
+                const auto* Design = ShipDesignRegistry::Find(tship->Design()->name);
+                icon_target.SetTexture(ContactImages::Load(ContactImages::ShipPath(Design,ANSI_TO_TCHAR(tship->Design()->name),0,false)),Bitmap::BMP_TRANSLUCENT);
+            }
 		}
 		else {
 
 		}
 
 		SetStatusColor((SYSTEM_STATUS)tgt_status);
-		ColorizeBitmap(icon_target, icon_target_shade, StatusColor);
+		TargetIconTint = StatusColor;
 	}
 }
 
@@ -2524,88 +2445,22 @@ HUDView::Refresh()
 		return;
 	}
 
-	if (cockpit_hud_texture && cockpit_hud_texture->Width() == 512) {
-		Bitmap* hud_bmp = 0;
-
-		if (hud_sprite[0]) {
-			hud_bmp = hud_sprite[0]->Frame();
-			int bmp_w = hud_bmp->Width();
-			int bmp_h = hud_bmp->Height();
-
-			cockpit_hud_texture->BitBlt(0, 0, *hud_bmp, 0, 0, bmp_w, bmp_h);
-		}
-
-		if (hud_sprite[1]) {
-			hud_bmp = hud_sprite[1]->Frame();
-			int bmp_w = hud_bmp->Width();
-			int bmp_h = hud_bmp->Height();
-
-			cockpit_hud_texture->BitBlt(256, 0, *hud_bmp, 0, 0, bmp_w, bmp_h);
-		}
-
-		if (hud_sprite[6]) {
-			if (hud_sprite[6]->Hidden()) {
-				cockpit_hud_texture->FillRect(0, 384, 128, 512, FColor::Black);
-			}
-			else {
-				hud_bmp = hud_sprite[6]->Frame();
-				int bmp_w = hud_bmp->Width();
-				int bmp_h = hud_bmp->Height();
-
-				cockpit_hud_texture->BitBlt(0, 384, *hud_bmp, 0, 0, bmp_w, bmp_h);
-			}
-		}
-
-		if (hud_sprite[7]) {
-			if (hud_sprite[7]->Hidden()) {
-				cockpit_hud_texture->FillRect(128, 384, 256, 512, FColor::Black);
-			}
-			else {
-				hud_bmp = hud_sprite[7]->Frame();
-				int bmp_w = hud_bmp->Width();
-				int bmp_h = hud_bmp->Height();
-
-				cockpit_hud_texture->BitBlt(128, 384, *hud_bmp, 0, 0, bmp_w, bmp_h);
-			}
-		}
-
-		for (int i = 8; i < 32; i++) {
-			if (hud_sprite[i] && !hud_sprite[i]->Hidden()) {
-				Sprite* s = hud_sprite[i];
-
-				int cx = (int)s->GetLocation().X;
-				int cy = (int)s->GetLocation().Y;
-				int w2 = s->Width() / 2;
-				int h2 = s->Height() / 2;
-
-				DrawBitmap(cx - w2, cy - h2, cx + w2, cy + h2, s->Frame(), Video::BLEND_ALPHA);
-			}
-		}
-	}
-	else {
-		for (int i = 0; i < 32; i++) {
-			if (hud_sprite[i] && !hud_sprite[i]->Hidden()) {
-				Sprite* s = hud_sprite[i];
-
-				int cx = (int)s->GetLocation().X;
-				int cy = (int)s->GetLocation().Y;
-				int w2 = s->Width() / 2;
-				int h2 = s->Height() / 2;
-
-				DrawBitmap(cx - w2, cy - h2, cx + w2, cy + h2, s->Frame(), Video::BLEND_ALPHA);
-			}
-		}
-
-		Video* video = Video::GetInstance();
-
-		for (int i = 0; i < 31; i++) {
-			Sprite* s = pitch_ladder[i];
-
-			if (s && !s->Hidden()) {
-				s->Render2D(video);
-			}
-		}
-	}
+    // Cockpit displays have their own UE widgets. Paint screen icons only inside Slate.
+    if (HasPaint() && !cockpit_hud_texture)
+    {
+        auto PaintSprite = [this](Sprite* Item)
+        {
+            if (!Item || Item->Hidden() || !Item->Frame()) return;
+            Bitmap* Image = Item->Frame();
+            const auto Center = Item->GetLocation();
+            const int HalfW = Item->Width()/2, HalfH = Item->Height()/2;
+            const FColor Tint = Image == &icon_ship ? ShipIconTint : Image == &icon_target ? TargetIconTint :
+                Image == &lead ? TextColor : HudColor;
+            DrawTextureRect(Center.X-HalfW,Center.Y-HalfH,Center.X+HalfW,Center.Y+HalfH,Image->GetTexture(),Tint);
+        };
+        for (int I=0; I<32; ++I) PaintSprite(hud_sprite[I]);
+        for (int I=0; I<31; ++I) PaintSprite(pitch_ladder[I]);
+    }
 
 	//DrawStarSystem();
 	DrawMessages();
@@ -3142,59 +2997,53 @@ HUDView::Ambient() const
 		return FColor::Black;
 
 	// if we get this far, the night-vision aid is on
-	return night_vision_colors[color];
+	return night_vision_colors[(IsCustomHUDColor(color) || color == GrayHUDColor) ? NUM_HUD_COLORS - 1 : color];
 }
 
 FColor
 HUDView::CycleHUDColor()
 {
 	HUDSounds::PlaySound(HUDSounds::SND_HUD_MODE);
-	SetHUDColorSet(color + 1);
+	SetHUDColorSet((color + 1) % NUM_HUD_COLORS);
 	return HudColor;
+}
+
+FColor
+HUDView::HUDPaletteColor(int ColorIndex)
+{
+    if (ColorIndex == GrayHUDColor)
+        return FColor(160, 160, 160);
+    if (IsCustomHUDColor(ColorIndex))
+        return FLinearColor(static_cast<float>(ColorIndex - FirstCustomHUDColor), .8f, 1.f)
+            .HSVToLinearRGB().ToFColorSRGB();
+
+    return standard_hud_colors[FMath::Clamp(ColorIndex, 0, NUM_HUD_COLORS - 1)];
+}
+
+FColor
+HUDView::HUDPaletteTextColor(int ColorIndex)
+{
+    return IsCustomHUDColor(ColorIndex) || ColorIndex == GrayHUDColor ? HUDPaletteColor(ColorIndex)
+        : standard_txt_colors[FMath::Clamp(ColorIndex, 0, NUM_HUD_COLORS - 1)];
+}
+
+FColor
+HUDView::ConfiguredHUDColor()
+{
+    if (const HUDView* Active = GetInstance())
+        return Active->GetHUDColor();
+
+    return HUDPaletteColor(DefaultColorSet());
 }
 
 void
 HUDView::SetHUDColorSet(int c)
 {
-	color = c;
-	if (color > NUM_HUD_COLORS - 1) color = 0;
+    color = IsCustomHUDColor(c) || c == GrayHUDColor || (c >= 0 && c < NUM_HUD_COLORS) ? c : 0;
+    HudColor = HUDPaletteColor(color);
+    TextColor = HUDPaletteTextColor(color);
 
-	HudColor = standard_hud_colors[color];
-	TextColor = standard_txt_colors[color];
-
-	ColorizeBitmap(fpm, fpm_shade, HudColor, true);
-	ColorizeBitmap(hpm, hpm_shade, HudColor, true);
-	ColorizeBitmap(lead, lead_shade, DimColor(TextColor, 1.0f), true); // legacy txt_color * 1.25
-	ColorizeBitmap(cross, cross_shade, HudColor, true);
-	ColorizeBitmap(cross1, cross1_shade, HudColor, true);
-	ColorizeBitmap(cross2, cross2_shade, HudColor, true);
-	ColorizeBitmap(cross3, cross3_shade, HudColor, true);
-	ColorizeBitmap(cross4, cross4_shade, HudColor, true);
-
-	if (Game::MaxTexSize() > 128) {
-		ColorizeBitmap(hud_left_air, hud_left_shade_air, HudColor);
-		ColorizeBitmap(hud_right_air, hud_right_shade_air, HudColor);
-		ColorizeBitmap(hud_left_fighter, hud_left_shade_fighter, HudColor);
-		ColorizeBitmap(hud_right_fighter, hud_right_shade_fighter, HudColor);
-		ColorizeBitmap(hud_left_starship, hud_left_shade_starship, HudColor);
-		ColorizeBitmap(hud_right_starship, hud_right_shade_starship, HudColor);
-
-		ColorizeBitmap(instr_left, instr_left_shade, HudColor);
-		ColorizeBitmap(instr_right, instr_right_shade, HudColor);
-		ColorizeBitmap(warn_left, warn_left_shade, HudColor);
-		ColorizeBitmap(warn_right, warn_right_shade, HudColor);
-
-		ColorizeBitmap(pitch_ladder_pos, pitch_ladder_pos_shade, HudColor);
-		ColorizeBitmap(pitch_ladder_neg, pitch_ladder_neg_shade, HudColor);
-	}
-
-	ColorizeBitmap(icon_ship, icon_ship_shade, TextColor);
-	ColorizeBitmap(icon_target, icon_target_shade, TextColor);
-
-	ColorizeBitmap(chase_left, chase_left_shade, HudColor, true);
-	ColorizeBitmap(chase_right, chase_right_shade, HudColor, true);
-	ColorizeBitmap(chase_top, chase_top_shade, HudColor, true);
-	ColorizeBitmap(chase_bottom, chase_bottom_shade, HudColor, true);
+    ShipIconTint = TargetIconTint = TextColor;
 
 	Hoop::SetColor(HudColor);
 
@@ -3278,68 +3127,6 @@ HUDView::ClearMessages()
 			hud_view->msg_time[i] = 0;
 		}
 	}
-}
-
-// +--------------------------------------------------------------------+
-
-void
-HUDView::TransferBitmap(const Bitmap& src, Bitmap& img, uint8*& shades)
-{
-	delete[] shades;
-	shades = nullptr;
-
-	if (src.Width() != img.Width() || src.Height() != img.Height())
-		return;
-
-	img.CopyBitmap(src);
-	img.SetType(Bitmap::BMP_TRANSLUCENT);
-
-	const int w = img.Width();
-	const int h = img.Height();
-
-	shades = new uint8[w * h];
-
-	for (int y = 0; y < h; y++)
-		for (int x = 0; x < w; x++)
-			shades[y * w + x] = (uint8)(img.GetColor(x, y).R * 0.5f);
-}
-
-void
-HUDView::ColorizeBitmap(Bitmap& img, uint8* shades, FColor color, bool force_alpha)
-{
-	if (!shades) return;
-
-	const int max_tex_size = Game::MaxTexSize();
-
-	if (max_tex_size < 128)
-		Game::SetMaxTexSize(128);
-
-	if (hud_view && hud_view->cockpit_hud_texture && !force_alpha) {
-		img.FillColor(FColor::Black);
-		FColor* dst = img.HiPixels();
-		uint8* src = shades;
-
-		for (int y = 0; y < img.Height(); y++) {
-			for (int x = 0; x < img.Width(); x++) {
-				if (*src)
-					*dst = DimColor(color, (*src) / 200.0f);
-				else
-					*dst = FColor::Black;
-
-				dst++;
-				src++;
-			}
-		}
-		img.MakeTexture();
-	}
-	else {
-		img.FillColor(color);
-		img.CopyAlphaImage(img.Width(), img.Height(), shades);
-		img.MakeTexture();
-	}
-
-	if (max_tex_size < 128)
-		Game::SetMaxTexSize(max_tex_size);
 }
 
 // +--------------------------------------------------------------------+

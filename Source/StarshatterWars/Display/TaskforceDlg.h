@@ -3,6 +3,10 @@
 #include "Blueprint/UserWidget.h"
 #include "TaskforceDlg.generated.h"
 
+class CombatGroup;
+
+FString ResolveFleetTaskForce(CombatGroup* Group);
+
 class SVerticalBox;
 enum class EActiveTimerReturnType : uint8;
 

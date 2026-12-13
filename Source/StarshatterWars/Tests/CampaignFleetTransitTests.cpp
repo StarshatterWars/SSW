@@ -15,7 +15,6 @@
 #include "OrbitalBody.h"
 #include "OrbitalRegion.h"
 #include "Mission.h"
-#include "DataLoader.h"
 namespace
 {
 class FDeploymentSim:public Sim
@@ -34,7 +33,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampaignFleetTransitTest,"Starshatter.Agents.O
 bool FCampaignFleetTransitTest::RunTest(const FString&)
 {
  if(Sim::GetSim()){AddError(TEXT("Fleet deployment test requires an idle simulation"));return false;}
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
  auto Owned=MakeUnique<FDeploymentSim>();auto& S=*Owned;
  StarSystem Janus("Janus",FVector::ZeroVector),Solus("Solus",FVector(1e12,0,0));
  OrbitalBody Janek(&Janus,"Janek",Orbital::PLANET,6e24,5400000,0),Meridian(&Solus,"Meridian",Orbital::PLANET,6e24,5400000,0);

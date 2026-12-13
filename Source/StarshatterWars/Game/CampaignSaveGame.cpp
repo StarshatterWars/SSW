@@ -33,7 +33,6 @@
 #include "PlayerCharacter.h"
 
 #include "Game.h"
-#include "DataLoader.h"
 #include "ParseUtil.h"
 #include "FormatUtil.h"
 
@@ -235,13 +234,13 @@ CampaignSaveGame::Load(const char* SourceFilename)
     }
 
     const FTCHARToUTF8 Utf8(*Saved->SaveText);
-    DataLoader* loader = DataLoader::GetLoader();
+
     Parser parser(new BlockReader(Utf8.Get()));
     Term* term = parser.ParseTerm();
 
     if (!term) {
         UE_LOG(LogCampaignSaveGame, Error, TEXT("ERROR: could not parse save game '%s'"), ANSI_TO_TCHAR(SourceFilename));
-        loader->SetDataPath(0);
+
         return;
     }
     else {
@@ -249,7 +248,7 @@ CampaignSaveGame::Load(const char* SourceFilename)
         if (!file_type || file_type->value() != "SAVEGAME") {
             UE_LOG(LogCampaignSaveGame, Error, TEXT("ERROR: invalid save game file '%s'"), ANSI_TO_TCHAR(SourceFilename));
             term->print(10);
-            loader->SetDataPath(0);
+
             delete term;
             return;
         }
@@ -299,7 +298,6 @@ CampaignSaveGame::Load(const char* SourceFilename)
                                 campaign->Load();
                                 campaign->Prep(); // restore campaign to pristine state
 
-                                loader->SetDataPath(GetSaveDirectory() + "/");
                             }
                         }
                     }
@@ -346,8 +344,8 @@ CampaignSaveGame::Load(const char* SourceFilename)
 
                 else if (def->name()->value() == "combatant") {
                     if (!def->term() || !def->term()->isStruct()) {
-                        UE_LOG(LogCampaignSaveGame, Warning, TEXT("WARNING: combatant struct missing in '%s/%s'"),
-                            ANSI_TO_TCHAR(loader->GetDataPath()), ANSI_TO_TCHAR(SourceFilename));
+                        UE_LOG(LogCampaignSaveGame, Warning, TEXT("WARNING: combatant struct missing in '%s'"),
+                            ANSI_TO_TCHAR(SourceFilename));
                     }
                     else {
                         TermStruct* val = def->term()->isStruct();
@@ -391,8 +389,8 @@ CampaignSaveGame::Load(const char* SourceFilename)
 
                 else if (def->name()->value() == "event") {
                     if (!def->term() || !def->term()->isStruct()) {
-                        UE_LOG(LogCampaignSaveGame, Warning, TEXT("WARNING: event struct missing in '%s/%s'"),
-                            ANSI_TO_TCHAR(loader->GetDataPath()), ANSI_TO_TCHAR(SourceFilename));
+                        UE_LOG(LogCampaignSaveGame, Warning, TEXT("WARNING: event struct missing in '%s'"),
+                            ANSI_TO_TCHAR(SourceFilename));
                     }
                     else {
                         TermStruct* val = def->term()->isStruct();
@@ -457,7 +455,7 @@ CampaignSaveGame::Load(const char* SourceFilename)
                         }
 
                         if (campaign && type[0]) {
-                            loader->SetDataPath(campaign->Path());
+
 
                             CombatEvent* event = new CombatEvent(
                                 campaign,
@@ -486,8 +484,8 @@ CampaignSaveGame::Load(const char* SourceFilename)
 
                 else if (def->name()->value() == "action") {
                     if (!def->term() || !def->term()->isStruct()) {
-                        UE_LOG(LogCampaignSaveGame, Warning, TEXT("WARNING: action struct missing in '%s/%s'"),
-                            ANSI_TO_TCHAR(loader->GetDataPath()), ANSI_TO_TCHAR(SourceFilename));
+                        UE_LOG(LogCampaignSaveGame, Warning, TEXT("WARNING: action struct missing in '%s'"),
+                            ANSI_TO_TCHAR(SourceFilename));
                     }
                     else {
                         TermStruct* val = def->term()->isStruct();
@@ -581,7 +579,6 @@ CampaignSaveGame::Load(const char* SourceFilename)
             campaign->Prep(); // restore campaign to pristine state
             campaign->SetSaveGame(false);
 
-            loader->SetDataPath(GetSaveDirectory() + "/");
         }
 
         // start next campaign:
@@ -602,7 +599,6 @@ CampaignSaveGame::Load(const char* SourceFilename)
                     UE_LOG(LogCampaignSaveGame, Log, TEXT("Advanced to campaign %d '%s'"),
                         campaign->GetCampaignId(), ANSI_TO_TCHAR(campaign->GetName()));
 
-                    loader->SetDataPath(GetSaveDirectory() + "/");
                     found = true;
                 }
             }
@@ -619,14 +615,12 @@ CampaignSaveGame::Load(const char* SourceFilename)
                     UE_LOG(LogCampaignSaveGame, Log, TEXT("Completed full series, restarting at %d '%s'"),
                         campaign->GetCampaignId(), ANSI_TO_TCHAR(campaign->GetName()));
 
-                    loader->SetDataPath(GetSaveDirectory() + "/");
                     found = true;
                 }
             }
         }
     }
 
-    loader->SetDataPath(0);
 
     UE_LOG(LogCampaignSaveGame, Log, TEXT("SAVEGAME LOADED (%s)."), ANSI_TO_TCHAR(SourceFilename));
 }

@@ -29,7 +29,7 @@
 #include "SimProjector.h"
 #include "SimScene.h"
 #include "Bitmap.h"
-#include "DataLoader.h"
+#include "LegacyBitmapLoader.h"
 #include "Misc/ScopeExit.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -68,8 +68,6 @@ Terrain::Terrain(TerrainRegion* Trgn)
 	, detail_frame(0)
 	, fog_fade(0.0)
 {
-	datapath = "Galaxy/";
-
 	for (int i = 0; i < 6; i++)
 		env_texture[i] = nullptr;
 
@@ -173,13 +171,35 @@ Terrain::~Terrain()
 void
 Terrain::BuildTerrain()
 {
-	DataLoader* Loader = DataLoader::GetLoader();
+    if (!region)
+        return;
 
-    if(!Loader || !region)return;
-	// Text -> const char* for legacy loader API:
-	const Text PreviousPath = Loader->GetDataPath();
-	Loader->SetDataPath(datapath.data());
-	ON_SCOPE_EXIT { Loader->SetDataPath(PreviousPath.data()); };
+    const auto LoadTexture = [](const Text& Name, Bitmap*& Texture, int Type = Bitmap::BMP_SOLID, bool bOptional = false)
+    {
+        Texture = nullptr;
+        if (!Name.length() || IsRunningDedicatedServer())
+            return;
+        const FString Reference = UTF8_TO_TCHAR(Name.data());
+        const FString Path = TerrainResources::ResolvePath(Reference);
+        if (!Path.IsEmpty())
+            Texture = Bitmap::CheckCache(TCHAR_TO_UTF8(*Path));
+        if (Texture)
+            return;
+
+        int32 Width = 0;
+        int32 Height = 0;
+        TArray<FColor> Samples;
+        if (Path.IsEmpty() || !LegacyBitmapLoader::Load(Path, Width, Height, Samples))
+        {
+            if (!bOptional)
+                UE_LOG(LogTemp, Warning, TEXT("[Terrain] Missing terrain texture: %s"), *Reference);
+            return;
+        }
+        Texture = new Bitmap;
+        Texture->SetCPUImage(Width, Height, Samples.GetData(), Type);
+        Texture->SetFilename(TCHAR_TO_UTF8(*Path));
+        Bitmap::AddToCache(Texture);
+    };
 
     const FString Patch = UTF8_TO_TCHAR(region->PatchName().data());
     const FString Apron = UTF8_TO_TCHAR(region->ApronName().data());
@@ -195,31 +215,31 @@ Terrain::BuildTerrain()
         return;
     }
 
-	Loader->LoadTexture(region->PatchTexture(), terrain_texture);
-	Loader->LoadTexture(region->ApronTexture(), apron_texture);
+	LoadTexture(region->PatchTexture(), terrain_texture);
+	LoadTexture(region->ApronTexture(), apron_texture);
 
 	if (region->WaterTexture().length()) {
-		Loader->LoadTexture(region->WaterTexture(), water_texture);
+		LoadTexture(region->WaterTexture(), water_texture);
 
 		if (region->EnvironmentTexture(0).length() > 0) {
-			Loader->LoadTexture(region->EnvironmentTexture(0), env_texture[0]);
-			Loader->LoadTexture(region->EnvironmentTexture(1), env_texture[1]);
-			Loader->LoadTexture(region->EnvironmentTexture(2), env_texture[2]);
-			Loader->LoadTexture(region->EnvironmentTexture(3), env_texture[3]);
-			Loader->LoadTexture(region->EnvironmentTexture(4), env_texture[4]);
-			Loader->LoadTexture(region->EnvironmentTexture(5), env_texture[5]);
+			LoadTexture(region->EnvironmentTexture(0), env_texture[0]);
+			LoadTexture(region->EnvironmentTexture(1), env_texture[1]);
+			LoadTexture(region->EnvironmentTexture(2), env_texture[2]);
+			LoadTexture(region->EnvironmentTexture(3), env_texture[3]);
+			LoadTexture(region->EnvironmentTexture(4), env_texture[4]);
+			LoadTexture(region->EnvironmentTexture(5), env_texture[5]);
 		}
 	}
 
-	Loader->LoadTexture(region->CloudsHigh(), cloud_texture[0], Bitmap::BMP_TRANSLUCENT);
-	Loader->LoadTexture(region->CloudsLow(), cloud_texture[1], Bitmap::BMP_TRANSLUCENT);
-	Loader->LoadTexture(region->ShadesLow(), shade_texture[1], Bitmap::BMP_TRANSLUCENT);
+	LoadTexture(region->CloudsHigh(), cloud_texture[0], Bitmap::BMP_TRANSLUCENT);
+	LoadTexture(region->CloudsLow(), cloud_texture[1], Bitmap::BMP_TRANSLUCENT);
+	LoadTexture(region->ShadesLow(), shade_texture[1], Bitmap::BMP_TRANSLUCENT);
 
 	if (region->DetailTexture0().length())
-		Loader->LoadTexture(region->DetailTexture0(), noise_texture[0], Bitmap::BMP_TRANSLUCENT, false, true);
+		LoadTexture(region->DetailTexture0(), noise_texture[0], Bitmap::BMP_TRANSLUCENT, true);
 
 	if (region->DetailTexture1().length())
-		Loader->LoadTexture(region->DetailTexture1(), noise_texture[1], Bitmap::BMP_TRANSLUCENT, false, true);
+		LoadTexture(region->DetailTexture1(), noise_texture[1], Bitmap::BMP_TRANSLUCENT, true);
 
 	subdivisions = terrain_patch.Width() / PATCH_SIZE;
 	patch_size = terrain_patch.Width() / subdivisions;
@@ -249,10 +269,10 @@ Terrain::BuildTerrain()
 			Layer->max_height = 1.0e6;
 
 		if (Layer->tile_name.length())
-			Loader->LoadTexture(Layer->tile_name, Layer->tile_texture);
+			LoadTexture(Layer->tile_name, Layer->tile_texture);
 
 		if (Layer->detail_name.length())
-			Loader->LoadTexture(Layer->detail_name, Layer->detail_texture);
+			LoadTexture(Layer->detail_name, Layer->detail_texture);
 	}
 
 	patches = new TerrainPatch * [subdivisions * subdivisions];
@@ -423,10 +443,6 @@ Terrain::BuildNormals()
 void
 Terrain::Activate(SimScene& scene)
 {
-	StarSystem* System = region->System();
-	if (System)
-		datapath = System->GetDataPath();
-
 	region->GetWeather().Update();
 
 	if (!patches)

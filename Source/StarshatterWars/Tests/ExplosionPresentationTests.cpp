@@ -56,7 +56,7 @@ bool FExplosionPresentationTest::RunTest(const FString&)
  const auto RegistryBefore=WeaponDesignRegistry::GetAll();
  ON_SCOPE_EXIT{WeaponDesignRegistry::Clear();for(const auto& P:RegistryBefore)WeaponDesignRegistry::RegisterDesign(P.Key,P.Value);};
  auto* Importer=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());
- const FString WepFile=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/Wep.def");const auto WepAnsi=StringCast<ANSICHAR>(*WepFile);Importer->LoadWeaponDesign(WepAnsi.Get());
+ Importer->LoadWeaponDesigns();
  const auto* Delta=WeaponDesignRegistry::Find(FName(TEXT("Delta Cannon")));const auto* DeltaLegacy=WeaponDesignRegistry::FindLegacy(FName(TEXT("Delta Cannon")));
  if(TestNotNull(TEXT("Delta definition"),Delta) && TestNotNull(TEXT("Delta runtime design"),DeltaLegacy)){
   TestEqual(TEXT("Flash identity reaches runtime"),FString(ANSI_TO_TCHAR(DeltaLegacy->flash.data())),Delta->Flash);
@@ -105,7 +105,7 @@ bool FExplosionPresentationTest::RunTest(const FString&)
  TestNull(TEXT("NONE creates no fake blast"),AExplosionActor::NativeClass(EExplosionType::NONE).Get());
  TestNull(TEXT("Unknown type creates no fake blast"),AExplosionActor::NativeClass(static_cast<EExplosionType>(31)).Get());
  auto* Persistent=World->SpawnActor<AExplosionActor>();Persistent->PlayExplosion(1,1,-1);Persistent->AdvancePresentation(100);
- TestFalse(TEXT("Persistent effect retained"),Persistent->IsActorBeingDestroyed());Persistent->FinishSustained(.2);Persistent->AdvancePresentation(.3);
+ TestFalse(TEXT("Persistent effect retained"),Persistent->IsActorBeingDestroyed());Persistent->FinishSustained(.2f);Persistent->AdvancePresentation(.3);
  TestTrue(TEXT("Detached persistent effect expires"),Persistent->IsActorBeingDestroyed());
  FString Inventory;
  for(int I=1;I<=15;++I){const FString Path=FString::Printf(TEXT("/Game/Space_Explosion_Pack/Particles/P_Explosion%d.P_Explosion%d"),I,I);

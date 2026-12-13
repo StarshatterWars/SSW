@@ -134,7 +134,10 @@ private:
     TSharedPtr<SVerticalBox> InformationRows;
     TArray<FString> InformationCaptions;
     TArray<double> InformationExpiry;
+    FDelegateHandle InformationMessageSubscription;
+    TWeakPtr<FActiveTimerHandle> InformationExpiryTimer;
     void UpdateInformationMessages();
+    EActiveTimerReturnType OnInformationExpiry(double Now, float Delta);
     EMode Modes[2] = { EMode::Ship, EMode::FOV };
     TArray<FRow> StatusRows;
     TArray<SSWDamagePanel::FCell> DamageRows;

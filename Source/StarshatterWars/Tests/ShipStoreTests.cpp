@@ -60,6 +60,30 @@ bool FShipStoreTransactionTest::RunTest(const FString&)
     TestEqual(TEXT("Rolled back cargo transfer restores dock quantity"),ShipStoreAI::Stored(Pilot,Offer.Id,Dock),2);
     TestTrue(TEXT("Purchased spare drone can enter cargo"),ShipStoreAI::TransferMiningDrone(Pilot,Dock,TEXT("Ship/MiningTest"),1,true,[]{return true;},Why));
     TestEqual(TEXT("Cargo transfer consumes one stored drone"),ShipStoreAI::Stored(Pilot,Offer.Id,Dock),1);
+    FShipStoreOffer Clothing;
+    Clothing.Id=TEXT("Clothing/OrionArmorRed");
+    Clothing.Category=EShipStoreCategory::Clothing;
+    Clothing.Price=750;
+    const int64 BeforeClothing=Pilot.Economy.Wallets.FindRef(FEconomyLedger::Pilot());
+    TestFalse(TEXT("Clothing purchase rolls back on save failure"),ShipStoreAI::Purchase(Pilot,Clothing,1,Dock,true,FGuid::NewGuid(),[]{return false;},Why));
+    TestFalse(TEXT("Rolled back clothing is not owned"),Pilot.OwnedClothing.Contains(Clothing.Id));
+    TestTrue(TEXT("Clothing purchase goes to pilot inventory"),ShipStoreAI::Purchase(Pilot,Clothing,1,Dock,true,FGuid::NewGuid(),[]{return true;},Why));
+    TestTrue(TEXT("Pilot owns purchased clothing"),Pilot.OwnedClothing.Contains(Clothing.Id));
+    TestEqual(TEXT("Clothing is absent from dock storage"),ShipStoreAI::Stored(Pilot,Clothing.Id,Dock),0);
+    TestFalse(TEXT("Owned clothing cannot be purchased again"),ShipStoreAI::CanPurchase(Pilot,Clothing,1,Dock,true,Why));
+    TestEqual(TEXT("Clothing charges once"),Pilot.Economy.Wallets.FindRef(FEconomyLedger::Pilot()),BeforeClothing-Clothing.Price);
+    FShipStoreOffer Sidearm;
+    Sidearm.Id=TEXT("PersonalArms/OrionPPG");Sidearm.Category=EShipStoreCategory::PersonalArms;Sidearm.Price=150;
+    Pilot.OrionDutyDepartment=NAME_None;
+    TestFalse(TEXT("Unassigned personnel cannot buy a sidearm"),ShipStoreAI::CanPurchase(Pilot,Sidearm,1,Dock,true,Why));
+    Pilot.OrionDutyDepartment=TEXT("Security");
+    TestTrue(TEXT("Security can buy a sidearm"),ShipStoreAI::CanPurchase(Pilot,Sidearm,1,Dock,true,Why));
+    Pilot.OrionDutyDepartment=TEXT("Flight");
+    TestTrue(TEXT("Flight can buy a survival sidearm"),ShipStoreAI::CanPurchase(Pilot,Sidearm,1,Dock,true,Why));
+    Pilot.OrionDutyDepartment=TEXT("Command");
+    TestTrue(TEXT("Command can buy a sidearm"),ShipStoreAI::Purchase(Pilot,Sidearm,1,Dock,true,FGuid::NewGuid(),[]{return true;},Why));
+    TestFalse(TEXT("Sidearms cannot be purchased twice"),ShipStoreAI::CanPurchase(Pilot,Sidearm,1,Dock,true,Why));
+    Pilot.bOrionSidearmInCabinSafe=true;
     auto* Save=NewObject<UPlayerSaveGame>();Save->PlayerInfo=Pilot;TArray<uint8> Bytes;
     TestTrue(TEXT("Equipment and wallet serialize together"),UGameplayStatics::SaveGameToMemory(Save,Bytes));
     auto* Reload=Cast<UPlayerSaveGame>(UGameplayStatics::LoadGameFromMemory(Bytes));
@@ -67,11 +91,15 @@ bool FShipStoreTransactionTest::RunTest(const FString&)
     {
         TestEqual(TEXT("Drone quantity survives restart"),ShipStoreAI::Stored(Reload->PlayerInfo,Offer.Id,Dock),1);
         TestTrue(TEXT("Skin ownership survives restart"),Reload->PlayerInfo.OwnedShipSkins.Contains(Skin.Id));
+        TestTrue(TEXT("Clothing ownership survives restart"),Reload->PlayerInfo.OwnedClothing.Contains(Clothing.Id));
+        TestTrue(TEXT("Authorized sidearm ownership survives restart"),Reload->PlayerInfo.CanOwnOrionSidearm() &&
+            Reload->PlayerInfo.OwnedPersonalArms.Contains(Sidearm.Id));
+        TestTrue(TEXT("Stored sidearm remains in the cabin safe on reload"),Reload->PlayerInfo.bOrionSidearmInCabinSafe);
     }
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShipStoreTabsTest,"Starshatter.ShipStore.FiveTabsAndFinalPriceColumns",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShipStoreTabsTest,"Starshatter.ShipStore.SixTabsAndFinalPriceColumns",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FShipStoreTabsTest::RunTest(const FString&)
 {
@@ -87,7 +115,7 @@ bool FShipStoreTabsTest::RunTest(const FString&)
         if(auto* Children=Item->GetChildren())for(int32 Index=0;Index<Children->Num();++Index)Visit(Children->GetChildAt(Index),Depth+1);
     };
     Visit(Widget,0);
-    for(const TCHAR* Label:{TEXT("HULLS"),TEXT("SKINS"),TEXT("COMPONENTS"),TEXT("MISSILES"),TEXT("DRONES"),TEXT("BASE CR"),TEXT("TAX / FEES"),TEXT("TOTAL CR")})
+    for(const TCHAR* Label:{TEXT("HULLS"),TEXT("SKINS"),TEXT("COMPONENTS"),TEXT("MISSILES"),TEXT("DRONES"),TEXT("CLOTHING"),TEXT("PERSONAL ARMS"),TEXT("BASE CR"),TEXT("TAX / FEES"),TEXT("TOTAL CR")})
         TestTrue(*FString::Printf(TEXT("Store presents %s"),Label),Texts.Contains(Label));
     return true;
 }

@@ -11,15 +11,28 @@
 #include "OrionLaunchBayComponent.generated.h"
 
 class AFlightDeckShield;
+class ULevelStreamingDynamic;
+struct FStreamableHandle;
 class AOrionPoseAnchorActor;
 class AOrionCorridorPanel;
 class AZodiacShipActor;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
+class USpotLightComponent;
 class APersonnelSlidingDoor;
 class UStaticMesh;
 class UStaticMeshComponent;
+
+UCLASS()
+class STARSHATTERWARS_API UArchonAnnouncementBank : public UDataAsset
+{
+    GENERATED_BODY()
+
+public:
+    UPROPERTY(EditAnywhere, Category = "Announcements")
+    TArray<TObjectPtr<USoundBase>> Clips;
+};
 
 USTRUCT()
 struct FOrionAircraftBerth
@@ -170,6 +183,40 @@ struct FOrionQuartersPlacement
     bool bUnfurnished = false;
 };
 
+UCLASS(BlueprintType)
+class STARSHATTERWARS_API UOrionRoomSection : public UDataAsset
+{
+    GENERATED_BODY()
+
+public:
+    UPROPERTY(EditAnywhere, Category = "Orion")
+    TArray<FOrionQuartersPlacement> Rooms;
+};
+
+USTRUCT(BlueprintType)
+struct FOrionRoomSectionReference
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Orion")
+    FIntVector Cell = FIntVector::ZeroValue;
+
+    UPROPERTY(EditAnywhere, Category = "Orion")
+    TSoftObjectPtr<UOrionRoomSection> Asset;
+};
+
+USTRUCT(BlueprintType)
+struct FOrionRoomFrameSlice
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, Category = "Orion")
+    int32 HeightIndex = 0;
+
+    UPROPERTY(EditAnywhere, Category = "Orion")
+    TArray<double> FrameBoundaries;
+};
+
 USTRUCT(BlueprintType)
 struct FOrionDoorPanelPlacement
 {
@@ -206,6 +253,9 @@ struct FOrionDoorPanelPlacement
     bool bHasDoubleDoor = false;
 
     UPROPERTY(EditAnywhere, Category = "Corridor")
+    bool bNormallyOpen = false;
+
+    UPROPERTY(EditAnywhere, Category = "Corridor")
     bool bHasPicture = false;
 
     UPROPERTY(EditAnywhere, Category = "Corridor")
@@ -226,6 +276,9 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FOrionLaunchLight> Lights;
+
+    UPROPERTY(EditAnywhere, Category = "Orion|Announcements")
+    TArray<TObjectPtr<USoundBase>> AmbientAnnouncements;
 
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FOrionLaunchDecal> Decals;
@@ -271,6 +324,16 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Quarters")
     TArray<FOrionQuartersPlacement> OfficerQuarters;
+
+    UPROPERTY(EditAnywhere, Category = "Orion")
+    TArray<FOrionRoomSectionReference> InteriorSections;
+
+    // Ordered port, starboard. Empty until the compatible corridor openings are baked.
+    UPROPERTY(EditAnywhere, Category = "Launch Bay")
+    TArray<TSoftObjectPtr<UWorld>> Deck07GroposMaps;
+
+    UPROPERTY(EditAnywhere, Category = "Orion")
+    TArray<FOrionRoomFrameSlice> InteriorFrameSlices;
 };
 
 UCLASS(ClassGroup = (Carrier), Blueprintable, meta = (BlueprintSpawnableComponent))
@@ -287,11 +350,13 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Orion|Corridor")
     void SetCorridorAlert(EOrionCorridorAlert Alert);
 
+    EOrionCorridorAlert GetEffectiveCorridorAlert() const;
+
     UFUNCTION(BlueprintCallable, Category = "Orion|Corridor")
     bool SetCorridorSectionAlert(FName SectionId, EOrionCorridorAlert Alert);
     void SetTransferDoorOpening(float Opening);
     void RefreshLightScale();
-    void AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint);
+    void AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint, const UStaticMeshComponent* FighterHull = nullptr);
     bool GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt, double Turn = 0.0) const;
     void UpdateBlastDeflectors(uint8 PoweredLanes, float DeltaSeconds);
     AFlightDeckShield* FindLaunchShield(const FVector& LaunchStart);
@@ -308,6 +373,12 @@ private:
 
     void AdvanceChase();
     void RefreshCorridorAlerts();
+    void InstallTransferDoorFloodlights(UInstancedStaticMeshComponent& Door, const TArray<FTransform>& Instances);
+    void RefreshTransferDoorFloodlights();
+    void UpdateDeflectorScissorLinks(int32 Lane);
+    void InstallReadyRoomBeacons(UInstancedStaticMeshComponent& Housing, const TArray<FTransform>& Instances);
+    void RefreshReadyRoomBeacons();
+    void AdvanceReadyRoomBeacons();
 
     UPROPERTY(Transient)
     TMap<FName, TObjectPtr<AOrionCorridorSectionActor>> Corridors;
@@ -316,16 +387,46 @@ private:
     EOrionCorridorAlert CorridorAlert = EOrionCorridorAlert::Normal;
     void RefreshTerminalDisplays();
     void RefreshPlayerBerth();
+    void UpdateInteriorRooms();
+    void RefreshFixtureVisibility();
+    void RefreshWalkCollision();
+    UPointLightComponent* AcquireFixtureLight(int32 Index);
+    void UpdateDeck07Gropos(bool bNearby);
+
+    UPROPERTY(Transient)
+    TMap<int32, TObjectPtr<ULevelStreamingDynamic>> Deck07GroposStreams;
+    TSet<int32> AttachedDeck07Gropos;
+    AOrionOfficerQuarters* InstallInteriorRoom(const FOrionQuartersPlacement& Placement);
+    TMap<FIntPoint, TArray<int32>> InteriorRoomCells;
+    TMap<int32, TWeakObjectPtr<AOrionOfficerQuarters>> StreamedInteriorRooms;
+    struct FActiveRoomSection
+    {
+        TSharedPtr<FStreamableHandle> Handle;
+        TArray<TWeakObjectPtr<AOrionOfficerQuarters>> Rooms;
+        int32 NextRoom = 0;
+    };
+    void ReleaseInteriorSection(FActiveRoomSection& Section);
+    TMap<FIntVector, TSoftObjectPtr<UOrionRoomSection>> InteriorSections;
+    TMap<FIntVector, FActiveRoomSection> ActiveInteriorSections;
+    FTimerHandle InteriorRoomTimer;
     void SetPlayerBerth(int32 Rank, const FText& Name, const FText& Callsign);
     friend class FOrionPlayerBerthTest;
 
     UPROPERTY(Transient)
     TObjectPtr<class AOrionDoorIdentificationPanel> PlayerBerthPlate;
 
+    TWeakObjectPtr<AOrionOfficerQuarters> PlayerAwardsRoom;
+
     UPROPERTY(Transient)
     TMap<FName, TObjectPtr<AOrionDoorIdentificationPanel>> OfficerBerthPlates;
 
     FName PlayerBerthNumber;
+    TWeakObjectPtr<AOrionOfficerQuarters> PlayerSafeRoom;
+    AOrionOfficerQuarters* ResolvePlayerSidearmSafeRoom() const;
+    void InstallBerthKeypad(APersonnelSlidingDoor& Door, const FString& Number, const FTransform& LocalMount);
+
+    UPROPERTY(Transient)
+    TMap<FName, TObjectPtr<AOrionDoorIdentificationPanel>> BerthKeypads;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UInstancedStaticMeshComponent>> AlertLenses;
@@ -333,13 +434,57 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UInstancedStaticMeshComponent>> TransferDoors;
 
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UInstancedStaticMeshComponent>> TransferDoorFloodlightLenses;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<USpotLightComponent>> TransferDoorFloodlights;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UInstancedStaticMeshComponent>> ReadyRoomBeaconLenses;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<USpotLightComponent>> ReadyRoomBeaconSpots;
+
+    TArray<FQuat> ReadyRoomBeaconOrientations;
+    FTimerHandle ReadyRoomBeaconTimer;
+    TWeakObjectPtr<AZodiacShipActor> InspectionZodiac;
+    void InstallInspectionZodiac();
+    float ReadyRoomBeaconYaw = 0.f;
     float TransferDoorOpening = 0.f;
 
     UPROPERTY(Transient)
-    TArray<TObjectPtr<UPointLightComponent>> AlertLights;
+    TArray<TObjectPtr<UPointLightComponent>> BayLights;
 
     UPROPERTY(Transient)
-    TArray<TObjectPtr<UPointLightComponent>> BayLights;
+    TArray<TObjectPtr<UInstancedStaticMeshComponent>> WalkCollisionParts;
+    UPROPERTY(Transient)
+    TObjectPtr<USceneComponent> WalkInteriorAnchor;
+    UPROPERTY(Transient)
+    TObjectPtr<USceneComponent> RoomInteriorAnchor;
+    bool bWalkCollisionEnabled = true;
+    struct FSuspendedRoomActor
+    {
+        TWeakObjectPtr<AActor> Actor;
+        bool bCollisionEnabled;
+        bool bHidden;
+        bool bTickEnabled;
+    };
+    TArray<FSuspendedRoomActor> SuspendedRoomActors;
+
+    TArray<double> FixtureKeepUntil;
+    TMap<int32, TWeakObjectPtr<AOrionOfficerQuarters>> FixtureCabins;
+    float FixtureDutyScale = 1.f;
+    bool bReportedFixtureVisibility = false;
+
+    void UpdateDutyLighting(uint64 UniverseSeconds);
+    void PlayAmbientAnnouncement();
+    UPROPERTY(Transient)
+    TObjectPtr<UArchonAnnouncementBank> ArchonAnnouncementBank;
+
+    FTimerHandle AnnouncementTimer;
+    TArray<int32> AnnouncementOrder;
+    int32 LastAnnouncement = INDEX_NONE;
 
     TArray<float> AuthoredLightRadii;
     double LastLightScale = 0.0;
@@ -365,6 +510,9 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<USceneComponent>> BlastDeflectors;
 
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> BlastDeflectorScissorLinks;
+
     TArray<float> BlastDeflectorProgress;
 
     UPROPERTY(Transient)
@@ -378,6 +526,10 @@ private:
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<APersonnelSlidingDoor>> CrewDoors;
+
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<class AOrionMovingWalkway>> Deck11MovingWalkways;
+    TMap<int32, TWeakObjectPtr<AOrionMovingWalkway>> SpineWalkways;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionCorridorPanel>> InstalledDoorPanels;
@@ -397,6 +549,4 @@ private:
     int32 ActiveRow = INDEX_NONE;
     bool bAlert = false;
     bool bInstalled = false;
-    TWeakObjectPtr<AZodiacShipActor> InspectionZodiac;
-    void InstallInspectionZodiac();
 };

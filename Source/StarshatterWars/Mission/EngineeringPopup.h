@@ -78,7 +78,6 @@ public:
     {
         Embedded=Args._Embedded;
         ResolveShip = Args._ResolveShip;
-        if (Ship* Player = GetShip()) Player->SetCombatAllocation(Player->GetCombatAllocation());
         Close = Args._OnClose;
         if (Embedded)
         {

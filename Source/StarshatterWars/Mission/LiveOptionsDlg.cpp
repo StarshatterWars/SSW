@@ -268,16 +268,16 @@ TSharedRef<SWidget> ULiveOptionsDlg::RebuildWidget()
         }
     };
     AddRow(0, 0, TEXT("Escape _:1 F1 F2 F3 F4 _:.5 F5 F6 F7 F8 _:.5 F9 F10 F11 F12"));
-    AddRow(0, 1.4, TEXT("Tilde One Two Three Four Five Six Seven Eight Nine Zero Hyphen Equals BackSpace:2"));
-    AddRow(0, 2.4, TEXT("Tab:1.5 Q W E R T Y U I O P LeftBracket RightBracket Backslash:1.5"));
-    AddRow(0, 3.4, TEXT("CapsLock:1.75 A S D F G H J K L Semicolon Apostrophe Enter:2.25"));
-    AddRow(0, 4.4, TEXT("LeftShift:2.25 Z X C V B N M Comma Period Slash RightShift:2.75"));
-    AddRow(0, 5.4, TEXT("LeftControl:1.25 LeftCommand:1.25 LeftAlt:1.25 SpaceBar:6.25 RightAlt:1.25 RightCommand:1.25 Menu:1.25 RightControl:1.25"));
-    AddRow(15.35, 0, TEXT("PrintScreen ScrollLock Pause"));
-    AddRow(15.35, 1.4, TEXT("Insert Home PageUp"));
-    AddRow(15.35, 2.4, TEXT("Delete End PageDown"));
-    AddRow(16.35, 4.4, TEXT("Up"));
-    AddRow(15.35, 5.4, TEXT("Left Down Right"));
+    AddRow(0, 1.4f, TEXT("Tilde One Two Three Four Five Six Seven Eight Nine Zero Hyphen Equals BackSpace:2"));
+    AddRow(0, 2.4f, TEXT("Tab:1.5 Q W E R T Y U I O P LeftBracket RightBracket Backslash:1.5"));
+    AddRow(0, 3.4f, TEXT("CapsLock:1.75 A S D F G H J K L Semicolon Apostrophe Enter:2.25"));
+    AddRow(0, 4.4f, TEXT("LeftShift:2.25 Z X C V B N M Comma Period Slash RightShift:2.75"));
+    AddRow(0, 5.4f, TEXT("LeftControl:1.25 LeftCommand:1.25 LeftAlt:1.25 SpaceBar:6.25 RightAlt:1.25 RightCommand:1.25 Menu:1.25 RightControl:1.25"));
+    AddRow(15.35f, 0, TEXT("PrintScreen ScrollLock Pause"));
+    AddRow(15.35f, 1.4f, TEXT("Insert Home PageUp"));
+    AddRow(15.35f, 2.4f, TEXT("Delete End PageDown"));
+    AddRow(16.35f, 4.4f, TEXT("Up"));
+    AddRow(15.35f, 5.4f, TEXT("Left Down Right"));
     Settings->AddSlot().AutoHeight().Padding(16, 0, 0, 10)
     [
         SNew(SKeyboardScrollBox).Orientation(Orient_Horizontal)

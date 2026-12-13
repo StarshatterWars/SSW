@@ -16,7 +16,6 @@
 
 #include "Mouse.h"
 
-#include "DataLoader.h"
 #include "Screen.h"
 #include "Bitmap.h"
 #include "Video.h"
@@ -104,6 +103,8 @@ Mouse::SetState(int ax, int ay, int al, int ar, int aw)
 	w = aw;
 }
 
+// +--------------------------------------------------------------------+
+
 void
 Mouse::SetCursorPos(int ax, int ay)
 {
@@ -138,43 +139,6 @@ Mouse::SetCursor(CURSOR c)
 	return old;
 }
 
-// +--------------------------------------------------------------------+
-
-int
-Mouse::LoadCursor(CURSOR c, const char* name, HOTSPOT hs)
-{
-	int result = 0;
-
-	delete image[c];
-	image[c] = 0;
-
-	if (name && *name) {
-		image[c] = new Bitmap;
-		result = DataLoader::GetLoader()->LoadGameBitmap(name, *image[c], Bitmap::BMP_TRANSPARENT);
-
-		if (result) {
-			Bitmap* bmp = image[c];
-
-			if (bmp && bmp->HiPixels()) {
-#if PLATFORM_WINDOWS
-				image[c]->CopyAlphaRedChannel(
-					image[c]->Width(),
-					image[c]->Height(),
-					(LPDWORD)image[c]->HiPixels()
-				);
-#else
-				UE_LOG(LogMouse, VeryVerbose, TEXT("Mouse::LoadCursor: CopyAlphaRedChannel uses Win32 DWORD layout; skipped on this platform."));
-#endif
-			}
-
-			hotspot[c] = hs;
-		}
-	}
-
-	return result;
-}
-
-// +--------------------------------------------------------------------+
 
 
 

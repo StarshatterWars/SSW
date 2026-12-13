@@ -17,14 +17,13 @@
 #include "ShipActor.h"
 #include "ShipProbeComponent.h"
 #include "ShipDecoyComponent.h"
-#include "DataLoader.h"
 #include "Sensor.h"
 #include "SimContact.h"
 
 namespace {
 struct FOrdnanceCatalog {
  TMap<FName,FWeaponDesign> Before=WeaponDesignRegistry::GetAll();
- FOrdnanceCatalog(){auto* L=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Weapons/Wep.def");const auto Ansi=StringCast<ANSICHAR>(*File);L->LoadWeaponDesign(Ansi.Get());}
+ FOrdnanceCatalog(){auto* L=NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>());L->LoadWeaponDesigns();}
  ~FOrdnanceCatalog(){WeaponDesignRegistry::Clear();for(const auto& P:Before)WeaponDesignRegistry::RegisterDesign(P.Key,P.Value);}
 };
 class FArmedPulse : public SimShot {
@@ -65,7 +64,7 @@ bool FDroneProfilesParity::RunTest(const FString&){
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDroneCollisionParity,"Starshatter.Weapons.Drones.CollisionAndRecon",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FDroneCollisionParity::RunTest(const FString&){
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
  TUniquePtr<Sim> OwnedSim;if(!Sim::GetSim()){
  // This repository has no legacy Explosions.def; cosmetic explosions use UE assets.
  
@@ -122,7 +121,7 @@ bool FDroneSeekerParity::RunTest(const FString&){
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShipLauncherParity,"Starshatter.Weapons.Drones.SeparateShipLaunchers",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FShipLauncherParity::RunTest(const FString&){
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
  TUniquePtr<Sim> OwnedSim;if(!Sim::GetSim()){
  // This repository has no legacy Explosions.def; cosmetic explosions use UE assets.
  

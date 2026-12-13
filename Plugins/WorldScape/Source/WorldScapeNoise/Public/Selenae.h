@@ -40,36 +40,36 @@ public:
 		bool bIgnorePlanetaryHeightmap = false;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|surfaceFeature")
-		float surfaceFeature = 0.4;
+		float surfaceFeature = 0.4f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillHeight = .1;
+		float HillHeight = .1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
 		float HillScale = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
 		int HillOctave = 8;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillLacunarity = 2.3;
+		float HillLacunarity = 2.3f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Hill")
-		float HillPersistence = 0.4;
+		float HillPersistence = 0.4f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Deformations")
-		float SurfaceDeformationHeight = .1;
+		float SurfaceDeformationHeight = .1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Deformations")
 		float SurfaceDeformationScale = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Deformations")
 		int SurfaceDeformationOcative = 8;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Deformations")
-		float  SurfaceDeformationLacunarity = 2.3;
+		float  SurfaceDeformationLacunarity = 2.3f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Deformations")
-		float  SurfaceDeformationPersistence = 0.4;
+		float  SurfaceDeformationPersistence = 0.4f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ridge")
-		float RidgeHeight = .1;
+		float RidgeHeight = .1f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ridge")
 		float RidgeScale = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Ridge")
-		float RidgeShaprness = 2.3;
+		float RidgeShaprness = 2.3f;
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Moon")

@@ -1,5 +1,9 @@
 #pragma once
 #include "Widgets/SCompoundWidget.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
 #include "MissionUIStyle.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -9,6 +13,8 @@
 #include "Ship.h"
 #include "Hangar.h"
 #include "FlightOpsPreparation.h"
+#include "FlightOpsDlg.h"
+#include "OrionBerthMap.h"
 #include "Widgets/Input/SComboBox.h"
 #include "SimElement.h"
 #include "GameStructs.h"
@@ -23,9 +29,11 @@ public:
     SLATE_BEGIN_ARGS(SFlightOpsPopup) {}
         SLATE_ARGUMENT(TFunction<Ship*()>, ResolveCarrier)
         SLATE_ARGUMENT(TFunction<bool()>, CanOperate)
+        SLATE_ARGUMENT(TSharedPtr<SWidget>, RecoveryPanel)
     SLATE_END_ARGS()
     void Construct(const FArguments& Args) {
         Resolve=Args._ResolveCarrier; Operate=Args._CanOperate;
+        RecoveryPanel = Args._RecoveryPanel;
         ChildSlot.Padding(FMargin(0, 16, 0, 0))
         [
             SAssignNew(Root, SVerticalBox)
@@ -66,6 +74,9 @@ private:
     TSharedPtr<SComboBox<TSharedPtr<FString>>> ObjectiveCombo,LoadCombo;
     double NextRefresh=0;
     FString Signature;
+    enum class EView { FlightDeck, Recovery, Squadrons, BerthMap };
+    EView View = EView::FlightDeck;
+    TSharedPtr<SWidget> RecoveryPanel;
     Ship* Carrier()const{return Resolve?Resolve():nullptr;}
     Hangar* Bay()const{auto* C=Carrier();return C?C->GetHangar():nullptr;}
     const HangarSlot* Selected()const{auto* H=Bay();return H && SelectedSquad>=0 && SelectedSquad<H->NumSquadrons() && SelectedSlot>=0 && SelectedSlot<H->SquadronSize(SelectedSquad)?H->GetSlot(SelectedSquad,SelectedSlot):nullptr;}
@@ -196,11 +207,134 @@ private:
         Update(FFlightOpsPreparation::Objectives(Carrier(),MissionType),ObjectiveOptions,ObjectiveName,ObjectiveCombo);
         Update(FFlightOpsPreparation::Loadouts(Carrier(),SelectedSquad),LoadOptions,LoadName,LoadCombo);
     }
+    TSharedRef<SWidget> BuildSquadronPages(bool bOrion)
+    {
+        FString WingCommander = TEXT("Unassigned");
+        TMap<FString, FString> Commanders;
+        if (bOrion)
+        {
+            FString Json;
+            TSharedPtr<FJsonObject> Roster;
+            const TArray<TSharedPtr<FJsonValue>>* Officers = nullptr;
+            if (FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir() / TEXT("GameData/Ships/OrionCommandRoster.json")))
+                && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Roster)
+                && Roster && Roster->TryGetArrayField(TEXT("officers"), Officers))
+                for (const auto& Record : *Officers)
+                {
+                    const auto Person = Record->AsObject();
+                    if (!Person) continue;
+                    FString Billet, Name, Squad;
+                    Person->TryGetStringField(TEXT("billet"), Billet);
+                    Person->TryGetStringField(TEXT("name"), Name);
+                    if (Name.IsEmpty()) continue;
+                    if (Billet.Equals(TEXT("Air wing commander"), ESearchCase::IgnoreCase)) WingCommander = Name;
+                    if (Billet.Equals(TEXT("Squadron commander"), ESearchCase::IgnoreCase)
+                        && Person->TryGetStringField(TEXT("squadron"), Squad) && !Squad.IsEmpty())
+                        Commanders.Add(Squad.ToLower(), Name);
+                }
+        }
+        const auto Chart = SNew(SVerticalBox);
+        Chart->AddSlot().AutoHeight().Padding(8)[Label(TEXT("Wing Commander  /  ") + WingCommander)];
+        const auto Pages = SNew(SWidgetSwitcher);
+        Pages->AddSlot()[SNew(SScrollBox) + SScrollBox::Slot()[Chart]];
+        Hangar* HangarDeck = Bay();
+        for (int32 Index = 0; HangarDeck && Index < HangarDeck->NumSquadrons(); ++Index)
+        {
+            const FString Squadron = UTF8_TO_TCHAR(HangarDeck->SquadronName(Index).data());
+            const FString* Named = Commanders.Find(Squadron.ToLower());
+            const FString Commander = Named ? *Named : TEXT("Unassigned");
+            Chart->AddSlot().AutoHeight().Padding(28, 4)
+                [SNew(SButton).ButtonStyle(&ControlStyle())
+                    .OnClicked_Lambda([Weak = TWeakPtr<SWidgetSwitcher>(Pages), Index]
+                    { if (const auto Switcher = Weak.Pin()) Switcher->SetActiveWidgetIndex(Index + 1); return FReply::Handled(); })
+                    [Label(FString::Printf(TEXT("Squadron Commander  /  %s\n%s"), *Commander, *Squadron), true)]];
+            Pages->AddSlot()
+            [
+                SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight().Padding(8)
+                    [SNew(SButton).ButtonStyle(&ControlStyle())
+                        .OnClicked_Lambda([Weak = TWeakPtr<SWidgetSwitcher>(Pages)]
+                        { if (const auto Switcher = Weak.Pin()) Switcher->SetActiveWidgetIndex(0); return FReply::Handled(); })
+                        [Label(TEXT("Command Chart"), true)]]
+                + SVerticalBox::Slot().AutoHeight().Padding(8)[Label(Squadron + TEXT("  /  Squadron Commander  /  ") + Commander)]
+                + SVerticalBox::Slot().AutoHeight().Padding(8)
+                    [SNew(STextBlock).Text_Lambda([this, Index]
+                    {
+                        const auto* Current = Bay();
+                        if (!Current || Index >= Current->NumSquadrons()) return FText::GetEmpty();
+                        return FText::Format(INVTEXT("Assigned {0}   |   Ready {1}   |   Maintenance {2}   |   Lost {3}"),
+                            FText::AsNumber(Current->SquadronSize(Index)), FText::AsNumber(Current->NumShipsReady(Index)),
+                            FText::AsNumber(Current->NumShipsMaint(Index)), FText::AsNumber(Current->NumShipsDead(Index)));
+                    })]
+            ];
+        }
+        if (!HangarDeck || HangarDeck->NumSquadrons() == 0)
+            Chart->AddSlot().AutoHeight().Padding(8)[Label(TEXT("No assigned squadrons"))];
+        return Pages;
+    }
+
     void Rebuild() {
         Root->ClearChildren();Rows.Reset();Signature.Empty();
         LastCarrier=Carrier();auto* H=Bay();LastSquadrons=H?H->NumSquadrons():0;
         SelectedSquad=SelectedSlot=-1;SelectedSlots.Empty();
+        auto Views = SNew(SHorizontalBox);
+        const bool bOrion = IsOrionBerthMapCarrier(LastCarrier);
+        if (!bOrion && View == EView::BerthMap)
+            View = EView::FlightDeck;
+        const EView ViewsToShow[] = {EView::FlightDeck, EView::Recovery, EView::Squadrons, EView::BerthMap};
+        const TCHAR* Titles[] = {TEXT("Flight Deck"), TEXT("Carrier Recovery"), TEXT("Squadrons"), TEXT("Berth Map")};
+        for (int32 Index = 0; Index < (bOrion ? 4 : 3); ++Index)
+        {
+            const EView Tab = ViewsToShow[Index];
+            Views->AddSlot().AutoWidth().Padding(0, 0, 8, 0)
+            [
+                SNew(SButton).ButtonStyle(&ControlStyle()).IsEnabled(View != Tab)
+                .OnClicked_Lambda([this, Tab]()
+                {
+                    View = Tab;
+                    Rebuild();
+                    return FReply::Handled();
+                })
+                [Label(Titles[Index], true)]
+            ];
+        }
+        Root->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Views];
+        if (View == EView::Squadrons)
+        {
+            Root->AddSlot().FillHeight(1)[BuildSquadronPages(bOrion)];
+            return;
+        }
+        if (View == EView::BerthMap)
+        {
+            Root->AddSlot().FillHeight(1)[MakeOrionBerthMap(Resolve)];
+            return;
+        }
+        if (View == EView::Recovery)
+        {
+            Root->AddSlot().FillHeight(1)
+                [RecoveryPanel.IsValid() ? RecoveryPanel.ToSharedRef() : SNullWidget::NullWidget];
+            return;
+        }
         if(!H){Root->AddSlot().AutoHeight()[Label(TEXT("No carrier hangar available for this ship."))];return;}
+        Root->AddSlot().AutoHeight().Padding(0,0,0,10)
+        [
+            SNew(STextBlock)
+            .Text_Lambda([this]()
+            {
+                Ship* CurrentCarrier = Carrier();
+                const HangarSlot* Slot = Selected();
+                if (!CurrentCarrier || !Slot)
+                    return INVTEXT("Select an aircraft to see its location");
+                if (const Ship* Craft = CurrentCarrier->GetHangar()->GetShip(Slot))
+                    return FText::Format(INVTEXT("{0}  /  {1}"),
+                        FText::FromString(UTF8_TO_TCHAR(Craft->GetName())),
+                        FText::FromString(DescribeFlightOpsLocation(*CurrentCarrier, *Craft)));
+                return INVTEXT("Hangar inventory / no live berth assigned");
+            })
+            .ColorAndOpacity(FLinearColor(.52f, .79f, .93f))
+            .Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
+            .AutoWrapText(true)
+        ];
         TSharedPtr<SHorizontalBox> Filters;
         Root->AddSlot().AutoHeight().Padding(0,0,0,12)[SAssignNew(Filters,SHorizontalBox)];
         for(int32 I=-1;I<H->NumSquadrons()+2;++I){
@@ -262,6 +396,8 @@ private:
     void Refresh() {
         auto* H=Bay();
         if(Carrier()!=LastCarrier || (H?H->NumSquadrons():0)!=LastSquadrons){Filter=-1;Rebuild();return;}
+        if (View != EView::FlightDeck)
+            return;
         if(!H || !Rows)return;
         RefreshChoices();
         FString State=FString::Printf(TEXT("%d:%d:%d"),Filter,SelectedSquad,SelectedSlot);

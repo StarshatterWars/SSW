@@ -7,6 +7,7 @@
 class SBox;
 class SVerticalBox;
 class UMissionsDlg;
+class UUpcomingMissionsDlg;
 template<typename ItemType> class SComboBox;
 
 UCLASS(Blueprintable)
@@ -20,6 +21,7 @@ public:
     void SetOnTransitStarted(FSimpleDelegate Action) { OnTransitStarted = MoveTemp(Action); }
     void RefreshBoard();
     void SetOrionOnly() { bOrionOnly = true; }
+    void SetCanAcceptTraining(TDelegate<bool()> InCanAccept) { CanAcceptTraining = MoveTemp(InCanAccept); }
 
 protected:
     void NativeConstruct() override;
@@ -38,6 +40,8 @@ private:
     void OpenIntroduction(FName Id);
     void OpenDetails(int32 MissionId, bool bOffer);
     void CloseDetails();
+    void PlayIntroductionMovie(const FString& Filename);
+    void OpenUpcomingMissions();
     void RefreshDirectory();
     void SelectDirectoryAgent();
 
@@ -45,6 +49,7 @@ private:
     bool bJournalDirty=false;
     bool bStandaloneFrame = false;
     TDelegate<bool()> CanLaunch;
+    TDelegate<bool()> CanAcceptTraining;
     FSimpleDelegate OnTransitStarted;
     FText Feedback;
     FName SelectedAgent;
@@ -59,4 +64,6 @@ private:
     TSharedPtr<SVerticalBox> Board;
     TSharedPtr<SBox> DetailLayer;
     UPROPERTY(Transient) TObjectPtr<UMissionsDlg> Details;
+    UPROPERTY(Transient) TObjectPtr<class URecordedCutsceneDlg> IntroMovie;
+    UPROPERTY(Transient) TObjectPtr<UUpcomingMissionsDlg> UpcomingMissions;
 };

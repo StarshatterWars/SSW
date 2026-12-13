@@ -68,7 +68,7 @@ internal sealed class GamePatcher(HttpClient http)
         string installedVersion = File.Exists(versionPath) ? (await File.ReadAllTextAsync(versionPath, token)).Trim() : "";
         if (!freshInstall && IsBuildStamp(installedVersion) && IsBuildStamp(manifest.Version) &&
             string.CompareOrdinal(manifest.Version, installedVersion) < 0)
-            return $"Already on a newer build · {installedVersion}";
+            return $"Already on a newer build - {installedVersion}";
         if (!string.IsNullOrWhiteSpace(manifest.About))
             releaseNotes?.Report(manifest.About);
         long total = manifest.Files.Sum(file => file.Size);
@@ -119,7 +119,7 @@ internal sealed class GamePatcher(HttpClient http)
             if (archiveUrl is null) transfer?.Report(new("Downloaded SSW", total, total));
 
             if (!freshInstall && !changed && installedVersion == manifest.Version)
-                return $"Already up to date · {manifest.Version}";
+                return $"Already up to date - {manifest.Version}";
 
             // Keep pilot saves, mods, and local settings with the new install.
             CopySaved(Path.Combine(install, Saved), Path.Combine(stage, Saved), token);
@@ -128,7 +128,7 @@ internal sealed class GamePatcher(HttpClient http)
             await File.WriteAllTextAsync(Path.Combine(stage, ".ssw-version"), manifest.Version, token);
             token.ThrowIfCancellationRequested();
             if (gameIsRunning()) throw new IOException("Close Starshatter Wars before installing the update.");
-            progress.Report("Installing verified build…");
+            progress.Report("Installing verified build...");
             transfer?.Report(new("Installing SSW", 0, 1));
             LocalInstaller.Publish(install, stage, !freshInstall || overwrite);
             transfer?.Report(new("Installed SSW", 1, 1));
@@ -255,7 +255,7 @@ internal sealed class GamePatcher(HttpClient http)
         string stem = part.Split('.')[0].ToUpperInvariant();
         return stem is not ("CON" or "PRN" or "AUX" or "NUL") &&
             !(stem.Length == 4 && (stem.StartsWith("COM") || stem.StartsWith("LPT")) &&
-              "0123456789¹²³".Contains(stem[3]));
+              "0123456789\u00B9\u00B2\u00B3".Contains(stem[3]));
     }
 
     private async Task DownloadAsync(Uri uri, string destination, long size, CancellationToken token, Action<long>? progress)

@@ -4,15 +4,13 @@
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "Camera.h"
-#include "DataLoader.h"
 #include "Sim.h"
 #include "Misc/ScopeExit.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FExternalBerthGuidanceTest,"Starshatter.Facilities.ExternalBerthILS",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FExternalBerthGuidanceTest::RunTest(const FString&)
 {
-    const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();
-    ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+
     TUniquePtr<Sim> OwnedSim;if(!Sim::GetSim())OwnedSim=MakeUnique<Sim>(nullptr);
     ShipDesign Definition;Definition.type=static_cast<int>(CLASSIFICATION::STATION);Definition.radius=500;
     Ship Station("External berth fixture","",&Definition,1,0,nullptr,false);

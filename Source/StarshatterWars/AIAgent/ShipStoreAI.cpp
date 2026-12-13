@@ -19,12 +19,26 @@ bool ShipStoreAI::CanPurchase(const FS_PlayerGameInfo& Pilot,const FShipStoreOff
     if(!Authority || Dock.IsEmpty()){Reason=INVTEXT("Dock at a friendly store to purchase equipment.");return false;}
     if(Offer.Id.IsNone() || Offer.Category==EShipStoreCategory::Hulls || Offer.Price<=0 || Quantity<1 || Quantity>1000 || Offer.Price>MAX_int64/Quantity)
     {Reason=INVTEXT("Select a valid item and quantity (1–1,000).");return false;}
+    if(Offer.Category==EShipStoreCategory::PersonalArms)
+    {
+        if(!Pilot.CanOwnOrionSidearm())
+        {Reason=INVTEXT("Sidearms are restricted to Security, Command staff, and pilots.");return false;}
+        if(Quantity!=1 || Pilot.OwnedPersonalArms.Contains(Offer.Id))
+        {Reason=INVTEXT("This sidearm is purchased once per officer.");return false;}
+    }
     if(Offer.Category==EShipStoreCategory::Skins && (Quantity!=1 || Pilot.OwnedShipSkins.Contains(Offer.Id)))
     {Reason=INVTEXT("A skin license is purchased once per pilot.");return false;}
-    if(Offer.Category!=EShipStoreCategory::Skins && Stored(Pilot,Offer.Id,Dock)>MAX_int32-Quantity)
+    if(Offer.Category==EShipStoreCategory::Clothing && (Quantity!=1 || Pilot.OwnedClothing.Contains(Offer.Id)))
+    {Reason=INVTEXT("This clothing item is purchased once per pilot.");return false;}
+    if(Offer.Category!=EShipStoreCategory::Skins && Offer.Category!=EShipStoreCategory::Clothing && Stored(Pilot,Offer.Id,Dock)>MAX_int32-Quantity)
     {Reason=INVTEXT("This storage stack is full.");return false;}
     if(Pilot.Economy.Wallets.FindRef(FEconomyLedger::Pilot())<Offer.Price*Quantity)
     {Reason=INVTEXT("Insufficient credits for the quoted quantity.");return false;}
+    if(Offer.Category==EShipStoreCategory::Clothing)
+    {
+        Reason=FText::Format(INVTEXT("TOTAL: {0} CR. Adds one item to your wardrobe."),FText::AsNumber(Offer.Price));
+        return true;
+    }
     Reason=FText::Format(INVTEXT("TOTAL: {0} CR. Delivery to {1}; buying does not fit or equip the item."),
         FText::AsNumber(Offer.Price*Quantity),FText::FromString(Dock));return true;
 }
@@ -41,6 +55,8 @@ bool ShipStoreAI::Purchase(FS_PlayerGameInfo& Pilot,const FShipStoreOffer& Offer
     auto& Transaction=Pilot.Economy.Journal.Last();Transaction.Category=EWalletTransactionCategory::Market;
     Transaction.Item=Offer.Id;Transaction.Quantity=Quantity;Transaction.UnitPrice=double(Offer.Price);
     if(Offer.Category==EShipStoreCategory::Skins)Pilot.OwnedShipSkins.Add(Offer.Id);
+    else if(Offer.Category==EShipStoreCategory::Clothing)Pilot.OwnedClothing.Add(Offer.Id);
+    else if(Offer.Category==EShipStoreCategory::PersonalArms)Pilot.OwnedPersonalArms.Add(Offer.Id);
     else
     {
         // New items stack only with new items; damaged removed components retain their condition.
@@ -56,6 +72,10 @@ bool ShipStoreAI::Purchase(FS_PlayerGameInfo& Pilot,const FShipStoreOffer& Offer
         Row->Quantity+=Quantity;
     }
     if(!Persist()){Pilot=Before;Reason=INVTEXT("Purchase could not be saved. Credits and inventory restored.");return false;}
+    if(Offer.Category==EShipStoreCategory::Clothing)
+    {Reason=INVTEXT("Purchase saved in your pilot wardrobe.");return true;}
+    if(Offer.Category==EShipStoreCategory::PersonalArms)
+    {Reason=INVTEXT("Sidearm added to your personal inventory.");return true;}
     Reason=Offer.Category==EShipStoreCategory::Skins?INVTEXT("Skin license purchased. Apply it through Player Logbook → Skins."):
         INVTEXT("Purchase saved in local dock storage. Components are installed through Hangar → Fit.");
     return true;

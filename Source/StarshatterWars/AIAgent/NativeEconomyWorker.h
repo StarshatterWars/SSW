@@ -23,6 +23,8 @@ struct FNativeStorePurchase
     FGuid Receipt;
     TArray<FStoredShipEquipment> Stored;
     TSet<FName> Skins;
+    TSet<FName> PersonalArms;
+    FName DutyDepartment;
 };
 struct FNativeStorePurchaseResult
 {
@@ -33,6 +35,9 @@ struct FNativeStorePurchaseResult
     TSet<FName> Skins;
     TArray<FStoredShipEquipment> SourceStored;
     TSet<FName> SourceSkins;
+    TSet<FName> SourcePersonalArms;
+    TSet<FName> PersonalArms;
+    FName SourceDutyDepartment;
 };
 struct FNativeFleetRepairCommand
 {

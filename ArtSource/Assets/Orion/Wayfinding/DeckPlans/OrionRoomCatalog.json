@@ -1,0 +1,627 @@
+{
+  "schemaVersion": 1,
+  "coordinateSpace": "Orion LaunchBayPresentation local",
+  "units": "centimeters",
+  "grid": {
+    "cellSizeCm": 100,
+    "axes": ["X", "Y"],
+    "anchor": "Existing Orion deck grid",
+    "verticalDatum": "Existing deck floor elevation",
+    "fixedBoundaries": ["hull", "main walls", "corridor walls", "existing door openings"],
+    "fitRule": "Each template footprint uses whole grid cells. Its rotated bounds and door approach must fit the assigned clear area. Fit the interior partitions and furnishings to the fixed boundaries."
+  },
+  "rotation": "yaw about +Z in degrees; 0, 90, 180 or 270",
+  "scale": [
+    1,
+    1,
+    1
+  ],
+  "furnishingRules": {
+    "fixedProps": "Wall-mounted where practical; floor-fixed pieces use a deck-bolted plinth, pedestal or bracket in place of freestanding legs.",
+    "seatFacing": "Aim every chair at its assigned table, counter or workstation. Verify facing after layout rotation or a handed variant."
+  },
+  "roomTypes": [
+    {
+      "id": 1,
+      "name": "Enlisted berthing",
+      "level": "/Game/Orion/Rooms/RT01_Enlisted_berthing",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewBerths"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Crew mess",
+      "level": "/Game/Orion/Rooms/RT02_Crew_mess",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionCommonMess",
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11MessSection"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Communal head",
+      "level": "/Game/Orion/Rooms/RT03_Communal_head",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionCommunalHeadPort",
+        "/Game/Models/Orion/Quarters/BP_OrionCommunalHeadStarboard",
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11CommunalHead"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Junior officer berth",
+      "level": "/Game/Orion/Rooms/RT04_Junior_officer_berth",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionJuniorOfficerQuarters"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Senior officer berth",
+      "level": "/Game/Orion/Rooms/RT05_Senior_officer_berth",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionSeniorOfficerQuarters"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Deck 10 officer cabin",
+      "level": "/Game/Orion/Rooms/RT06_Deck_10_officer_cabin",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck10OfficerCabin"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Command stateroom",
+      "level": "/Game/Orion/Rooms/RT07_Command_stateroom",
+      "existingSources": []
+    },
+    {
+      "id": 8,
+      "name": "Crew dayroom",
+      "level": "/Game/Orion/Rooms/RT08_Crew_dayroom",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewDayrooms"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Rec lounge",
+      "level": "/Game/Orion/Rooms/RT09_Rec_lounge",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionRecLounge"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Shared officers’ club",
+      "level": "/Game/Orion/Rooms/RT10_Shared_officers_club",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck10OfficersClub"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Squadron club",
+      "level": "/Game/Orion/Rooms/RT11_Squadron_club",
+      "existingSources": []
+    },
+    {
+      "id": 12,
+      "name": "Briefing room",
+      "level": "/Game/Orion/Rooms/RT12_Briefing_room",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11Briefing",
+        "/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing",
+        "/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefingStarboard"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Tactical planning room",
+      "level": "/Game/Orion/Rooms/RT13_Tactical_planning_room",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Training room",
+      "level": "/Game/Orion/Rooms/RT14_Training_room",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11Training"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Duty office",
+      "level": "/Game/Orion/Rooms/RT15_Duty_office",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Crew administration",
+      "level": "/Game/Orion/Rooms/RT16_Crew_administration",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewAdmin"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Records room",
+      "level": "/Game/Orion/Rooms/RT17_Records_room",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11Records"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Crew support",
+      "level": "/Game/Orion/Rooms/RT18_Crew_support",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupport",
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Locker room",
+      "level": "/Game/Orion/Rooms/RT19_Locker_room",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11LockerRoom"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Maintenance shop",
+      "level": "/Game/Orion/Rooms/RT20_Maintenance_shop",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11Maintenance"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Service stores",
+      "level": "/Game/Orion/Rooms/RT21_Service_stores",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11ServiceStores"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Research lab",
+      "level": "/Game/Orion/Rooms/RT22_Research_lab",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck06ResearchLab"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Medbay",
+      "level": "/Game/Orion/Rooms/RT23_Medbay",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11Medbay"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Medical triage",
+      "level": "/Game/Orion/Rooms/RT24_Medical_triage",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11MedicalTriage"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Medical stores",
+      "level": "/Game/Orion/Rooms/RT25_Medical_stores",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11MedicalStores"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Quiet room",
+      "level": "/Game/Orion/Rooms/RT26_Quiet_room",
+      "existingSources": [
+        "/Game/Models/Orion/Quarters/BP_OrionDeck11QuietRooms"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Squadron ready room",
+      "level": "/Game/Orion/Rooms/RT27_Squadron_ready_room",
+      "existingSources": []
+    },
+    {
+      "id": 28,
+      "name": "Wardroom (officers’ mess)",
+      "level": "/Game/Orion/Rooms/RT28_Wardroom_officers_mess",
+      "existingSources": []
+    },
+    {
+      "id": 29,
+      "name": "Galley",
+      "level": "/Game/Orion/Rooms/RT29_Galley",
+      "existingSources": []
+    },
+    {
+      "id": 30,
+      "name": "Carrier operations and intelligence",
+      "level": "/Game/Orion/Rooms/RT30_Carrier_operations_and_intelligence",
+      "existingSources": []
+    },
+    {
+      "id": 31,
+      "name": "Navigation Plot / Chart Room",
+      "level": "/Game/Orion/Rooms/RT31_Navigation_Plot_Chart_Room",
+      "existingSources": []
+    },
+    {
+      "id": 32,
+      "name": "Fighter workshop",
+      "level": "/Game/Orion/Rooms/RT32_Fighter_workshop",
+      "existingSources": []
+    },
+    {
+      "id": 33,
+      "name": "Launch support shop",
+      "level": "/Game/Orion/Rooms/RT33_Launch_support_shop",
+      "existingSources": []
+    },
+    {
+      "id": 34,
+      "name": "Cargo receiving and cold storage",
+      "level": "/Game/Orion/Rooms/RT34_Cargo_receiving_and_cold_storage",
+      "existingSources": []
+    },
+    {
+      "id": 35,
+      "name": "Engineering machinery room",
+      "level": "/Game/Orion/Rooms/RT35_Engineering_machinery_room",
+      "existingSources": []
+    },
+    {
+      "id": 36,
+      "name": "Aft watch station",
+      "level": "/Game/Orion/Rooms/RT36_Aft_watch_station",
+      "existingSources": []
+    },
+    {
+      "id": 37,
+      "name": "Security office",
+      "level": "/Game/Orion/Rooms/RT37_Security_office",
+      "existingSources": []
+    },
+    {
+      "id": 38,
+      "name": "Gym / physical training room",
+      "level": "/Game/Orion/Rooms/RT38_Gym_physical_training_room",
+      "existingSources": []
+    },
+    {
+      "id": 39,
+      "name": "Enlisted Club (E-Club)",
+      "level": "/Game/Orion/Rooms/RT39_Enlisted_Club_E_Club",
+      "existingSources": []
+    },
+    {
+      "id": 40,
+      "name": "Main Bridge",
+      "level": "/Game/Orion/Rooms/RT40_Main_Bridge",
+      "existingSources": []
+    },
+    {
+      "id": 41,
+      "name": "Bridge Briefing Room",
+      "level": "/Game/Orion/Rooms/RT41_Bridge_Briefing_Room",
+      "existingSources": []
+    },
+    {
+      "id": 42,
+      "name": "Ship’s Armory (Small Arms)",
+      "level": "/Game/Orion/Rooms/RT42_Ship_s_Armory_Small_Arms",
+      "existingSources": []
+    },
+    {
+      "id": 43,
+      "name": "Aviation Ordnance Magazine",
+      "level": "/Game/Orion/Rooms/RT43_Aviation_Ordnance_Magazine",
+      "existingSources": []
+    },
+    {
+      "id": 44,
+      "name": "Aviation Ordnance Control",
+      "level": "/Game/Orion/Rooms/RT44_Aviation_Ordnance_Control",
+      "existingSources": []
+    },
+    {
+      "id": 45,
+      "name": "Aviation Ordnance Staging Room",
+      "level": "/Game/Orion/Rooms/RT45_Aviation_Ordnance_Staging_Room",
+      "existingSources": []
+    },
+    {
+      "id": 46,
+      "name": "Primary Flight Control (Pri-Fly)",
+      "level": "/Game/Orion/Rooms/RT46_Primary_Flight_Control_Pri_Fly",
+      "existingSources": []
+    },
+    {
+      "id": 47,
+      "name": "Carrier Air Traffic Control Center (CATCC)",
+      "level": "/Game/Orion/Rooms/RT47_Carrier_Air_Traffic_Control_Center_CATCC",
+      "existingSources": []
+    },
+    {
+      "id": 48,
+      "name": "Squadron Duty Office",
+      "level": "/Game/Orion/Rooms/RT48_Squadron_Duty_Office",
+      "existingSources": []
+    },
+    {
+      "id": 49,
+      "name": "Aviation Life Support Systems Shop (ALSS)",
+      "level": "/Game/Orion/Rooms/RT49_Aviation_Life_Support_Systems_Shop_ALSS",
+      "existingSources": []
+    },
+    {
+      "id": 50,
+      "name": "Fighter Engine Shop",
+      "level": "/Game/Orion/Rooms/RT50_Fighter_Engine_Shop",
+      "existingSources": []
+    },
+    {
+      "id": 51,
+      "name": "Fighter Airframe Shop",
+      "level": "/Game/Orion/Rooms/RT51_Fighter_Airframe_Shop",
+      "existingSources": []
+    },
+    {
+      "id": 52,
+      "name": "Fighter Avionics Shop",
+      "level": "/Game/Orion/Rooms/RT52_Fighter_Avionics_Shop",
+      "existingSources": []
+    },
+    {
+      "id": 53,
+      "name": "AIMD Production Control",
+      "level": "/Game/Orion/Rooms/RT53_AIMD_Production_Control",
+      "existingSources": []
+    },
+    {
+      "id": 54,
+      "name": "Aviation Parts and Tool Issue",
+      "level": "/Game/Orion/Rooms/RT54_Aviation_Parts_and_Tool_Issue",
+      "existingSources": []
+    },
+    {
+      "id": 55,
+      "name": "Flight Deck Rescue and Salvage",
+      "level": "/Game/Orion/Rooms/RT55_Flight_Deck_Rescue_and_Salvage",
+      "existingSources": []
+    },
+    {
+      "id": 56,
+      "name": "Communications Room",
+      "level": "/Game/Orion/Rooms/RT56_Communications_Room",
+      "existingSources": []
+      },
+      {
+        "id": 57,
+        "name": "Flight Deck Control Room",
+        "level": "/Game/Orion/Rooms/RT57_Flight_Deck_Control_Room",
+        "existingSources": []
+      },
+      {
+        "id": 58,
+        "name": "Launch Bay Center Island Machinery Room",
+        "level": "/Game/Orion/Rooms/RT58_Launch_Bay_Center_Island_Machinery_Room",
+        "existingSources": []
+      },
+      {
+        "id": 59,
+        "name": "Launch Bay Center Island Viewing Room",
+        "level": "/Game/Orion/Rooms/RT59_Launch_Bay_Center_Island_Viewing_Room",
+        "existingSources": []
+      },
+      {
+        "id": 60,
+        "name": "Launch Bay Mezzanine Control Area",
+        "level": "/Game/Orion/Rooms/RT60_Launch_Bay_Mezzanine_Control_Area",
+        "existingSources": []
+    }
+  ],
+  "decks": {
+    "1": {
+      "placements": []
+    },
+    "2": {
+      "placements": []
+    },
+    "3": {
+      "placements": []
+    },
+    "4": {
+      "placements": []
+    },
+    "5": {
+      "placements": []
+    },
+    "6": {
+      "placements": []
+    },
+    "7": {
+      "placements": []
+    },
+    "8": {
+      "placements": []
+    },
+    "9": {
+      "placements": []
+    },
+    "10": {
+      "placements": []
+    },
+    "11": {
+      "placements": [
+        {
+          "roomCode": "D11-BERTH-01",
+          "roomTypeId": 5,
+          "locationCm": [
+            -38000,
+            -300,
+            -234.1747139
+          ],
+          "yawDegrees": 180,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 0
+        },
+        {
+          "roomCode": "D11-BERTH-02",
+          "roomTypeId": 4,
+          "locationCm": [
+            -34400,
+            -300,
+            -234.1747139
+          ],
+          "yawDegrees": 180,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 1
+        },
+        {
+          "roomCode": "D11-BERTH-03",
+          "roomTypeId": 4,
+          "locationCm": [
+            -29300,
+            -300,
+            -234.1747139
+          ],
+          "yawDegrees": 180,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 2
+        },
+        {
+          "roomCode": "D11-BERTH-04",
+          "roomTypeId": 4,
+          "locationCm": [
+            -24700,
+            -300,
+            -234.1747139
+          ],
+          "yawDegrees": 180,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 3
+        },
+        {
+          "roomCode": "D11-BERTH-05",
+          "roomTypeId": 5,
+          "locationCm": [
+            -38000,
+            300,
+            -234.1747139
+          ],
+          "yawDegrees": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 4
+        },
+        {
+          "roomCode": "D11-BERTH-06",
+          "roomTypeId": 4,
+          "locationCm": [
+            -34400,
+            300,
+            -234.1747139
+          ],
+          "yawDegrees": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 5
+        },
+        {
+          "roomCode": "D11-BERTH-07",
+          "roomTypeId": 4,
+          "locationCm": [
+            -29300,
+            300,
+            -234.1747139
+          ],
+          "yawDegrees": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 6
+        },
+        {
+          "roomCode": "D11-BERTH-08",
+          "roomTypeId": 4,
+          "locationCm": [
+            -24700,
+            300,
+            -234.1747139
+          ],
+          "yawDegrees": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "legacyLayoutIndex": 7
+        }
+      ]
+    },
+    "12": {
+      "placements": []
+    },
+    "13": {
+      "placements": []
+    },
+    "14": {
+      "placements": []
+    }
+  },
+  "placementExample": {
+    "roomCode": "D11-F00-P-01",
+    "roomTypeId": 4,
+    "locationCm": [
+      0,
+      0,
+      0
+    ],
+    "yawDegrees": 90,
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  }
+}

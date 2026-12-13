@@ -1,0 +1,1407 @@
+{
+	"FileVersion": 3,
+	"Version": 40017,
+	"VersionName": "4.0.17",
+	"FriendlyName": "NeoStack AI",
+	"Description": "AI agents inside the Unreal Editor for asset editing, creation, project indexing, and workflow automation via Lua, MCP, and ACP.",
+	"Category": "Editor",
+	"CreatedBy": "Betide Studio",
+	"CreatedByURL": "https://betide.studio",
+	"DocsURL": "https://docs.neostack.dev",
+	"MarketplaceURL": "com.epicgames.launcher://ue/Fab/product/b4f03b65-7d8b-47f3-aeab-a23284295242",
+	"SupportURL": "https://neostack.dev/support",
+	"EngineVersion": "5.8.0",
+	"CanContainContent": false,
+	"Installed": true,
+	"HasExplicitPlatforms": true,
+	"SupportedTargetPlatforms": [
+		"Win64",
+		"Mac",
+		"Linux"
+	],
+	"Modules": [
+		{
+			"Name": "NSAI_MeshTerrainWater_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_MeshTerrain_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NeoStackAI",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "PostEngineInit",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_PCG_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Vegetation_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Niagara_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_ControlRig_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_EnhancedInput_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_GameplayAbilities_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_StateTree_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_SmartObjects_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_MetaSound_Integration",
+			"Type": "Editor",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_MovieRenderPipeline_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Composure_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_MediaCapture_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Python_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_IKRig_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_PoseSearch_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_GameplayBehaviors_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_GameplayBehaviorSmartObjects_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_GameplayInteractions_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_GeometryScripting_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Interchange_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_LiveLink_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Paper2D_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Water_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AudioCapture_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AudioGameplayVolume_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AudioModulation_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AudioMotorSim_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AudioSynesthesia_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AudioWidgets_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_SoundCueTemplates_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Soundscape_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_SoundUtilities_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Synthesis_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Avalanche_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_ActorModifier_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_ClonerEffector_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DynamicMaterial_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_PropertyAnimator_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_RemoteControl_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_NDisplay_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_SVGImporter_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Text3D_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DMMediaBridge_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AvalancheDataLink_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AvalancheSceneState_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AvalancheSequence_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_AvalancheTransition_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_SceneStateDataLink_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_RemoteControlComponents_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_RemoteControlProtocolDMX_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_RemoteControlProtocolMIDI_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_RemoteControlProtocolOSC_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DMXEngine_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DMXControlConsole_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DMXFixtures_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DMXProtocol_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_ChaosFracture_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_ChaosOutfit_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Chooser_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_EpicMCP_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_EpicToolsets_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DynamicWind_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_UAFLayering_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Mutable_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Mover_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_GameplayCameras_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_Dataflow_Integration",
+			"Type": "Editor",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_DataRegistry_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_EQS_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_MassAI_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_MetaHuman_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_WaveTable_Integration",
+			"Type": "Editor",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_PixelStreaming2_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_NaniteAssembly_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		},
+		{
+			"Name": "NSAI_VideoEncoding_Integration",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		}
+	],
+	"LocalizationTargets": [
+		{
+			"Name": "NeoStackAI",
+			"LoadingPolicy": "Editor",
+			"ConfigGenerationPolicy": "Never"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "CaptureData",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "FileSandbox",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ImgMedia",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "SkeletalMerging",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "UAF",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		},
+		{
+			"Name": "MovieSceneTextTrack",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayTagsEditor",
+			"Enabled": false
+		},
+		{
+			"Name": "SQLiteSupport",
+			"Enabled": true
+		},
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ProceduralMeshComponent",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Metasound",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "CommonUI",
+			"Enabled": true,
+			"Optional": true
+		},
+		{
+			"Name": "WorldPartitionHLODUtilities",
+			"Enabled": true,
+			"Optional": true
+		},
+		{
+			"Name": "ToolsetRegistry",
+			"Enabled": false
+		},
+		{
+			"Name": "ModelContextProtocol",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ActorModifier",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ActorModifierCore",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AudioCapture",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AudioGameplay",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AudioGameplayVolume",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AudioInsights",
+			"Enabled": false
+		},
+		{
+			"Name": "AudioModulation",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AudioMotorSim",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AudioSynesthesia",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AudioWidgets",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Avalanche",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AvalancheDataLink",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AvalancheSceneState",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ChaosClothAsset",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ChaosOutfitAsset",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Chooser",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DynamicWind",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GameplayCameras",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Mover",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Mutable",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "UAFLayering",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ClonerEffector",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ControlRig",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Dataflow",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DataLink",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DataRegistry",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DMXControlConsole",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DMXEngine",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DMXGDTF",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DMXFixtures",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DMXProtocol",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DynamicMaterial",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "DynamicMaterialMediaStreamBridge",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "EnhancedInput",
+			"Enabled": false
+		},
+		{
+			"Name": "EnvironmentQueryEditor",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Fracture",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "FullBodyIK",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GameplayAbilities",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GameplayBehaviors",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GameplayBehaviorSmartObjects",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GameplayInteractions",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GameplayStateTree",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GeometryMask",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GeometryProcessing",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "GeometryScripting",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "NaniteAssemblyEditorUtils",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "IKRig",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Interchange",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "LiveLink",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MassCrowd",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MassGameplay",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MediaIOFramework",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Composure",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MediaStream",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MetaHuman",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MetaHumanCharacter",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MetaHumanCoreTech",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MetaHumanSDK",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MIDIDevice",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MovieRenderPipeline",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "nDisplay",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Niagara",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "OSC",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Paper2D",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PCG",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PCGBiomeCore",
+			"Enabled": false
+		},
+		{
+			"Name": "PCGExternalDataInterop",
+			"Enabled": false
+		},
+		{
+			"Name": "PCGGeometryScriptInterop",
+			"Enabled": false
+		},
+		{
+			"Name": "PCGMeshPartitionInterop",
+			"Enabled": false
+		},
+		{
+			"Name": "PCGPythonInterop",
+			"Enabled": false
+		},
+		{
+			"Name": "ProceduralVegetationEditor",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PoseSearch",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PerformanceCaptureWorkflow",
+			"Enabled": false
+		},
+		{
+			"Name": "PropertyAnimator",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PropertyAnimatorCore",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PropertyBindingUtils",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "RemoteControl",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "RemoteControlComponents",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "RemoteControlProtocolDMX",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "RemoteControlProtocolMIDI",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "RemoteControlProtocolOSC",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "RigVM",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "SceneState",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "SceneStateDataLink",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "SmartObjects",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "SoundCueTemplates",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Soundscape",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "SoundUtilities",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "StateTree",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "StructUtils",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "SVGImporter",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Synthesis",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Text3D",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "Water",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "WaveTable",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "WorldConditions",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "ZoneGraph",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PixelStreaming2",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "PixelCapture",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MeshPartition",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MeshModelingToolset",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "MeshPartitionWater",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "AVCodecsCore",
+			"Enabled": false,
+			"Optional": true
+		},
+		{
+			"Name": "NVCodecs",
+			"Enabled": false
+		},
+		{
+			"Name": "AMFCodecs",
+			"Enabled": false
+		},
+		{
+			"Name": "VTCodecs",
+			"Enabled": false
+		}
+	]
+}

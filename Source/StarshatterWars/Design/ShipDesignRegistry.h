@@ -39,8 +39,7 @@ public:
     //-------------------------------------------------------------
     // Registration
     //-------------------------------------------------------------
-    static void RegisterDesign(const FName& RowName, const FShipDesign& Row, bool bRecoverLegacySkins = true);
-    static void CompleteLegacySkinMetadata(const FName& RowName, TArray<FShipSkin>& Skins);
+    static void RegisterDesign(const FName& RowName, const FShipDesign& Row);
     static void RegisterDesign(const FString& Name, const FShipDesign& Row);
 
     //-------------------------------------------------------------
@@ -77,7 +76,7 @@ private:
 
     friend class FNativeHullSkinTest;
     friend class FUnnamedFarcasterDesignTest;
-    static ShipDesign* ConvertToLegacyDesign(const FName& RowName, const FShipDesign& Row, bool bRecoverLegacySkins = true);
+    static ShipDesign* ConvertToLegacyDesign(const FName& RowName, const FShipDesign& Row);
     static void CopyStringToAnsi(char* Dest, int32 DestSize, const FString& Source);
     static void ResetShipComponents(ShipDesign* Legacy);
 

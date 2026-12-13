@@ -31,7 +31,9 @@ enum class EOrionReadyRoomScreen : uint8
     BridgeWeapons,
     BridgeDamage,
     BridgeSensors,
-    Wayfinding
+    Wayfinding,
+    CabinLibrary,
+    ShipStore
 };
 
 UCLASS()
@@ -46,6 +48,9 @@ public:
     static TSharedRef<SWidget> FrameDisplay(TSharedRef<SWidget> Content);
     bool Activate(APlayerController& Player, bool bSeatedAtTerminal = false);
     void UpdateLiveDisplay(Ship* Pilot);
+    void SetBriefingPage(const FText& Page);
+    void ClearBriefingPage();
+    void SetCabinMap(bool bSector);
     bool IsInRange(const APawn& Pawn) const;
 
     UPROPERTY(EditAnywhere, Category = "Terminal")
@@ -57,6 +62,8 @@ public:
     UPROPERTY(EditAnywhere, Category = "Terminal")
     bool bSelectableContent = false;
 
+    bool bCabinLibrary = false;
+
     UPROPERTY(EditAnywhere, Category = "Terminal", meta = (ClampMin = "0"))
     float DisplayRange = 0.f;
 
@@ -67,10 +74,16 @@ protected:
     void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
+    FTimerHandle StreamedMonitorRefresh;
+    FTimerHandle FootageVisibilityTimer;
+    UPROPERTY(Transient)
+    TObjectPtr<class UNiagaraComponent> DamageSparks;
+    void UpdateElectricalDamageEffect(Ship& Carrier);
     void ClearPrompt();
     TSharedRef<SWidget> FrameWallDisplay(TSharedRef<SWidget> Content);
     void StartFootage();
-
+    void RefreshFootageVisibility();
+    void OpenFootage();
     void PlayWallClip(bool bConcert);
     UFUNCTION() void AdvanceWallClip();
     bool bConcertClip = false;
@@ -88,6 +101,7 @@ private:
     TObjectPtr<class UMediaPlayer> FootagePlayer;
     UPROPERTY(Transient)
     TObjectPtr<class UMediaTexture> FootageTexture;
+    bool bFootageActive = false;
     TSharedPtr<struct FSlateBrush> FootageBrush;
     TSharedPtr<class SVerticalBox> SortieTable;
     FString SortiePageKey;
@@ -114,6 +128,8 @@ private:
 
     TSharedPtr<class SOrionBridgeRadar> BridgeRadar;
     TSharedPtr<STextBlock> DisplayData;
+    TSharedPtr<STextBlock> BriefingPage;
+    TSharedPtr<SWidget> DisplayBeforeBriefing;
     TSharedPtr<SWidget> Prompt;
     TSharedPtr<STextBlock> PromptText;
     TWeakObjectPtr<ULocalPlayer> PromptPlayer;

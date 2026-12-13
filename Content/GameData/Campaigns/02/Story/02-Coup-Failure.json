@@ -7,6 +7,8 @@
 	"storyPoints": 150,
 	"rowName": "None",
 	"id": 2252,
+	"briefingVoiceOver": "Protect Directorate Courier. Intercept Separatist Pursuit.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure", "Aera": "/Game/Audio/Mission/Aera/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure", "Omari": "/Game/Audio/Mission/Omari/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure", "Lani": "/Game/Audio/Mission/Lani/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure", "Asha": "/Game/Audio/Mission/Asha/VO_C02_Story_02_Coup_Failure.VO_C02_Story_02_Coup_Failure"},
 	"missionName": "Solus: Directorate Courier",
 	"maxPlayers": 0,
 	"missionRegion": "Solus",

@@ -3,9 +3,12 @@
 #include "CoreMinimal.h"
 #include "BaseScreen.h"
 #include "GameStructs.h"
+#include "TimerManager.h"
 #include "Components/ComboBoxString.h"
 #include "PlayerDlg.generated.h"
 
+class ASceneCapture2D;
+class UTextureRenderTarget2D;
 class UButton;
 class UEditableTextBox;
 class UImage;
@@ -14,6 +17,7 @@ class UScrollBox;
 class UHorizontalBox;
 class UVerticalBox;
 class UUniformGridPanel;
+class UWidgetSwitcher;
 
 class UMenuScreen;
 class UStarshatterPlayerSubsystem;
@@ -28,13 +32,19 @@ public:
     UPlayerDlg(const FObjectInitializer& ObjectInitializer);
 
     void InitializeDlg(UMenuScreen* InManager);
+    FSimpleDelegate OnEmbeddedClose;
     virtual TSharedRef<SWidget> RebuildWidget() override;
     void BuildModernShell();
     UFUNCTION() void OnProfileSection();
     UFUNCTION() void OnServiceSection();
     UFUNCTION() void OnAwardsSection();
     UFUNCTION() void OnMacrosSection();
+    UFUNCTION() void OnWardrobeSection();
+    UFUNCTION() void OnPersonalArmsSection();
     void ScrollToSection(UWidget* Widget);
+    UFUNCTION() void OnPlayerViewSection();
+    UFUNCTION() void OnCharacterViewSection();
+    void ReleasePlayerView();
     friend class FModernReferenceScreensTest;
     UPROPERTY(Transient) TObjectPtr<UWidget> ModernShell=nullptr;
 
@@ -48,6 +58,16 @@ public:
 
     void ShowDlg();
     void HideDlg();
+
+private:
+    void UpdatePlayerView();
+
+    UPROPERTY(Transient) TObjectPtr<UWidget> PlayerViewPage;
+    UPROPERTY(Transient) TObjectPtr<UImage> PlayerViewImage;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> PlayerViewStatus;
+    UPROPERTY(Transient) TObjectPtr<UTextureRenderTarget2D> PlayerViewTarget;
+    UPROPERTY(Transient) TObjectPtr<ASceneCapture2D> PlayerViewCapture;
+    FTimerHandle PlayerViewTimer;
 
 protected:
     // -------- Layout (runtime) --------
@@ -125,6 +145,9 @@ protected:
     UPROPERTY()
     TObjectPtr<UScrollBox> StatsScroll = nullptr;
 
+    UPROPERTY(Transient)
+    TObjectPtr<UWidgetSwitcher> PlayerPages;
+
     UPROPERTY()
     TObjectPtr<UVerticalBox> StatsVBox = nullptr;
 
@@ -135,6 +158,15 @@ protected:
     // -------- Stats widgets --------
     UPROPERTY()
     TObjectPtr<UEditableTextBox> edt_name = nullptr;
+
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> txt_surname;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> txt_pilot_sex;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> txt_birth_date;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> txt_home_system;
+    UPROPERTY(Transient) TObjectPtr<UButton> DantariJoinButton;
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> DantariJoinLabel;
+    UFUNCTION() void OnJoinDantariSeparatists();
+    bool bConfirmDantariJoin = false;
 
     UPROPERTY()
     TObjectPtr<UEditableTextBox> edt_callsign = nullptr;
@@ -163,6 +195,12 @@ protected:
     UPROPERTY()
     TObjectPtr<UTextBlock> txt_points = nullptr;
 
+    UPROPERTY(Transient)
+    TObjectPtr<UTextBlock> GuildAttributeBonuses;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UTextBlock> AwarenessValue;
+
     UPROPERTY()
     TObjectPtr<UImage> EmpireLogo = nullptr;
 
@@ -174,12 +212,6 @@ protected:
 
     UPROPERTY()
     TArray<TObjectPtr<UImage>> MedalImages;
-
-    UPROPERTY(Transient)
-    TObjectPtr<UTextBlock> GuildAttributeBonuses;
-
-    UPROPERTY(Transient)
-    TObjectPtr<UTextBlock> AwarenessValue;
 
     UPROPERTY()
     TArray<TObjectPtr<UEditableTextBox>> MacroEdits; // 10

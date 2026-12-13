@@ -64,19 +64,18 @@ struct FFontBootstrapDef
     FColor      Color;
 };
 
-// NOTE: Replace these with your real font assets and desired sizes.
+static constexpr char LegacyFontAsset[] = "/Engine/EngineFonts/Roboto.Roboto";
 static const FFontBootstrapDef GDefaultFonts[] =
 {
-    // Key         AssetPath                                 Size Flags Color
-    { "HUD",       "/Game/UI/Fonts/Roboto.Roboto",            16,  0,    FColor::White },
-    { "HUD_SMALL", "/Game/UI/Fonts/Roboto.Roboto",            12,  0,    FColor::White },
-    { "HUD_BIG",   "/Game/UI/Fonts/Roboto.Roboto",            24,  0,    FColor::White },
-    { "Limerick12", "/Game/UI/Fonts/Roboto.Roboto",           12,  0,    FColor::White },
-    { "Limerick18", "/Game/UI/Fonts/Roboto.Roboto",           18,  0,    FColor::White },
-    { "Verdana",    "/Game/UI/Fonts/Roboto.Roboto",           18,  0,    FColor::White },
-    { "Terminal",   "/Game/UI/Fonts/Roboto.Roboto",           12,  0,    FColor::White },
-    { "OCRB",       "/Game/UI/Fonts/Roboto.Roboto",           12,  0,    FColor::White },
-    { "GUI",        "/Game/UI/Fonts/Roboto.Roboto",           18,  0,    FColor::White },
+    { "HUD",        LegacyFontAsset, 16, 0, FColor::White },
+    { "HUD_SMALL",  LegacyFontAsset, 12, 0, FColor::White },
+    { "HUD_BIG",    LegacyFontAsset, 24, 0, FColor::White },
+    { "Limerick12", LegacyFontAsset, 12, 0, FColor::White },
+    { "Limerick18", LegacyFontAsset, 18, 0, FColor::White },
+    { "Verdana",    LegacyFontAsset, 18, 0, FColor::White },
+    { "Terminal",   LegacyFontAsset, 12, 0, FColor::White },
+    { "OCRB",       LegacyFontAsset, 12, 0, FColor::White },
+    { "GUI",        LegacyFontAsset, 18, 0, FColor::White },
 };
 
 // +--------------------------------------------------------------------+

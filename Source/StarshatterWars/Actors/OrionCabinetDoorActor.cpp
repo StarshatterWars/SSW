@@ -3,7 +3,14 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
+#include "Components/WidgetComponent.h"
+#include "MissionUIStyle.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
 
 AOrionCabinetDoorActor::AOrionCabinetDoorActor()
 {
@@ -20,6 +27,7 @@ AOrionCabinetDoorActor::AOrionCabinetDoorActor()
     ClosedBarrier->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     ClosedBarrier->SetCollisionResponseToAllChannels(ECR_Ignore);
     ClosedBarrier->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+    ClosedBarrier->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
     ClosedBarrier->SetGenerateOverlapEvents(false);
 }
 
@@ -62,6 +70,12 @@ bool AOrionCabinetDoorActor::CanInteract(const ACharacter& Character, double& Di
         || Hit.GetActor() == this;
 }
 
+bool AOrionCabinetDoorActor::IsWardrobe() const
+{
+    const UStaticMesh* Mesh = Leaf->GetStaticMesh();
+    return Mesh && Mesh->GetName().Contains(TEXT("ClosetDoor"));
+}
+
 void AOrionCabinetDoorActor::ToggleDoor()
 {
     SetDoorOpen(!bWantsOpen);
@@ -92,4 +106,58 @@ void AOrionCabinetDoorActor::Tick(float DeltaSeconds)
             ClosedBarrier->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
         OnDoorFinished.Broadcast(bWantsOpen);
     }
+}
+
+void AOrionCabinetDoorActor::SetWardrobeIdentity(const FText& Name, const FText& Rank, const FText& Squadron)
+{
+    if (!Leaf->GetStaticMesh() || Leaf->GetStaticMesh()->GetFName() != TEXT("SM_OrionCarrierClosetDoor"))
+        return;
+
+    if (!WardrobePlate)
+    {
+        WardrobePlate = NewObject<UWidgetComponent>(this, TEXT("WardrobeNameplate"));
+        WardrobePlate->SetupAttachment(Leaf);
+        WardrobePlate->SetRelativeLocation(FVector(32.2, 2.25, 191.0));
+        WardrobePlate->SetRelativeRotation(FRotator(0, 90, 0));
+        WardrobePlate->SetRelativeScale3D(FVector(.095));
+        WardrobePlate->SetDrawSize(FVector2D(450, 72));
+        WardrobePlate->SetBlendMode(EWidgetBlendMode::Opaque);
+        WardrobePlate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        WardrobePlate->SetWindowFocusable(false);
+        WardrobePlate->RegisterComponent();
+    }
+
+    const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
+    const FLinearColor Primary(.72f, .92f, 1.f);
+    const FLinearColor Secondary(.58f, .76f, .87f);
+    WardrobePlate->SetSlateWidget(
+        SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.22f, .36f, .44f)).Padding(2.f)
+        [
+            SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.035f, .073f, .097f))
+            .Padding(FMargin(13.f, 1.f))
+            [
+                SNew(SVerticalBox)
+                + SVerticalBox::Slot().FillHeight(1.f).VAlign(VAlign_Center)
+                [
+                    SNew(STextBlock).Text(Name).Font(MissionUIStyle::GetSerpentineFont(28))
+                    .Justification(ETextJustify::Center).ColorAndOpacity(Primary)
+                    .OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                ]
+                + SVerticalBox::Slot().FillHeight(.7f).VAlign(VAlign_Center)
+                [
+                    SNew(SHorizontalBox)
+                    + SHorizontalBox::Slot().FillWidth(.35f)
+                    [
+                        SNew(STextBlock).Text(Rank).Font(MissionUIStyle::GetSerpentineFont(17))
+                        .ColorAndOpacity(Secondary).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                    ]
+                    + SHorizontalBox::Slot().FillWidth(.65f)
+                    [
+                        SNew(STextBlock).Text(Squadron).Font(MissionUIStyle::GetSerpentineFont(17))
+                        .Justification(ETextJustify::Right).ColorAndOpacity(Secondary)
+                        .OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+                    ]
+                ]
+            ]
+        ]);
 }

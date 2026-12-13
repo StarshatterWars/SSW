@@ -133,27 +133,25 @@ void UMenuDlg::BuildModernMenu()
         auto* Border=WidgetTree->ConstructWidget<UBorder>();Border->SetBrush(FSlateColorBrush(FLinearColor::White));Border->SetBrushColor(Color);
         Border->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Border,X,Y,W,H);return Border;
     };
-    // Quiet contrast behind navigation; the space scene stays visible at left.
-    Panel(1052,124,772,738,FLinearColor(.006f,.015f,.026f,.93f));
-    Panel(1052,124,2,738,FLinearColor(.13f,.45f,.6f,.5f));
-    Panel(96,905,1728,1,FLinearColor(.2f,.48f,.6f,.6f));
-    Label(TEXT("FRACTAL DEV GAMES"),12,Muted,104,64,600,28);
-    Label(TEXT("STARSHATTER"),44,White,254,142,760,68,true);
-    Label(TEXT("WARS"),44,White,254,207,760,68,true);
-    Label(TEXT("COMMAND YOUR SHIP. LEAD YOUR FLEET."),15,Muted,104,814,880,28);
+    Panel(176,184,1568,2,FLinearColor(.2f,.48f,.6f,.6f));
+    Panel(176,850,1568,1,FLinearColor(.2f,.48f,.6f,.6f));
+    Label(TEXT("FRACTAL DEV GAMES"),13,Muted,305,96,650,24);
+    Label(TEXT("STARSHATTER WARS"),38,White,305,120,1020,52,true);
     // A real, silent attract movie inside a 16:9 frame; artwork remains behind
     // it until media opens, and survives missing/unsupported video codecs.
-    Panel(102,308,884,499,FLinearColor(.2f,.45f,.56f,.8f));
+    Panel(174,220,1028,580,FLinearColor(.2f,.45f,.56f,.8f));
     auto* Fallback=WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(),TEXT("SSWMenu_AttractFallback"));
     if(auto* Art=LoadObject<UTexture2D>(nullptr,TEXT("/Game/UI/Splash/SSW_OrionLaunch_1080p.SSW_OrionLaunch_1080p")))Fallback->SetBrushFromTexture(Art);
-    Fallback->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Fallback,104,310,880,495);
+    Fallback->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Fallback,176,222,1024,576);
     AttractPicture=WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(),TEXT("SSWMenu_AttractVideo"));
-    AttractPicture->SetVisibility(ESlateVisibility::Collapsed);Place(AttractPicture,104,310,880,495);
+    AttractPicture->SetVisibility(ESlateVisibility::Collapsed);Place(AttractPicture,176,222,1024,576);
     auto* Logo=WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(),TEXT("SSWMenu_CircularLogo"));
     if(auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/UI/Materials/M_UISSWCircularLogo.M_UISSWCircularLogo")))Logo->SetBrushFromMaterial(Material);
     else if(auto* Texture=LoadObject<UTexture2D>(nullptr,TEXT("/Game/UI/SSW_Circular.SSW_Circular")))Logo->SetBrushFromTexture(Texture);
-    Logo->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Logo,104,144,126,126);
-    Label(TEXT("OPERATIONS"),28,White,1100,205,664,48,true);
+    Logo->SetVisibility(ESlateVisibility::HitTestInvisible);Place(Logo,176,72,108,108);
+    Panel(1240,222,504,312,FLinearColor(.006f,.015f,.026f,.90f));
+    Panel(1240,222,2,312,FLinearColor(.13f,.45f,.6f,.55f));
+    Label(TEXT("OPERATIONS"),22,White,1272,244,440,36,true);
     auto NewButton=[this](const TCHAR* Name){return WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(),Name);};
     BtnStart=Start?Start:NewButton(TEXT("BtnStart"));BtnCampaign=nullptr;BtnMission=NewButton(TEXT("BtnMission"));
     if (BtnPlayer) BtnPlayer->SetVisibility(ESlateVisibility::Collapsed);
@@ -170,7 +168,7 @@ void UMenuDlg::BuildModernMenu()
         auto* Image=WidgetTree->ConstructWidget<UImage>();
         MissionUIStyle::SetActionIcon(Image,Icon,FLinearColor(.95f,.96f,1.f));
         auto* Size=WidgetTree->ConstructWidget<USizeBox>();
-        const float IconSize=Button==BtnStart?84.f:44.f;
+        const float IconSize=Button==BtnStart?62.f:36.f;
         Size->SetWidthOverride(IconSize);
         Size->SetHeightOverride(IconSize);
         Size->SetContent(Image);
@@ -183,30 +181,30 @@ void UMenuDlg::BuildModernMenu()
             Slot->SetVerticalAlignment(VAlign_Center);
         }
     };
-    PlaceAction(BtnStart,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Play_256x256.T_Play_256x256"),INVTEXT("Play"),1197,285,470);
-    PlaceAction(BtnMulti,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Friends_256x256.T_Friends_256x256"),INVTEXT("Multiplayer"),1100,520,208);
-    PlaceAction(BtnMission,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Gear_256x256.T_Gear_256x256"),INVTEXT("Mods"),1328,520,208);
-    PlaceAction(BtnQuit,TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_Icon_Exit1.T_Icon_Exit1"),INVTEXT("Exit to Windows"),1556,520,208);
-    // Compact, persistent campaign/pilot context; no opaque full-width slab.
-    Label(TEXT("ACTIVE CAMPAIGN"),12,Cyan,104,930,560,25);
-    CampaignIdentityText=Label(TEXT("NO ACTIVE CAMPAIGN"),19,White,104,960,580,32);
-    CampaignTimeText=Label(TEXT("Day 01 00:00:00"),12,Muted,104,1000,580,25);
-    Label(TEXT("UNIVERSE TIME"),12,Cyan,720,930,480,25)->SetJustification(ETextJustify::Center);
-    UniverseTimeText=Label(TEXT("--"),17,White,720,965,480,32);UniverseTimeText->SetJustification(ETextJustify::Center);
-    Label(TEXT("PILOT"),12,Cyan,1330,930,434,25)->SetJustification(ETextJustify::Right);
-    PlayerIdentityText=Label(TEXT("PLAYER NOT LOADED"),19,White,1330,960,434,32);PlayerIdentityText->SetJustification(ETextJustify::Right);
+    PlaceAction(BtnStart,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Play_256x256.T_Play_256x256"),INVTEXT("Play"),1332,280,320);
+    PlaceAction(BtnMulti,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Friends_256x256.T_Friends_256x256"),INVTEXT("Multiplayer"),1272,422,136);
+    PlaceAction(BtnMission,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Gear_256x256.T_Gear_256x256"),INVTEXT("Mods"),1424,422,136);
+    PlaceAction(BtnQuit,TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_Icon_Exit1.T_Icon_Exit1"),INVTEXT("Exit to Windows"),1576,422,136);
+    Label(TEXT("ACTIVE CAMPAIGN"),12,Cyan,1272,562,440,22);
+    CampaignIdentityText=Label(TEXT("NO ACTIVE CAMPAIGN"),19,White,1272,587,440,28);
+    CampaignTimeText=Label(TEXT("Day 01 00:00:00"),12,Muted,1272,616,440,22);
+    Label(TEXT("PILOT"),12,Cyan,1272,652,440,22);
+    PlayerIdentityText=Label(TEXT("PLAYER NOT LOADED"),19,White,1272,677,440,28);
+    UnitText=Label(TEXT("UNASSIGNED"),12,Muted,1272,706,440,22);
+    Label(TEXT("UNIVERSE TIME"),12,Cyan,1272,742,440,22);
+    UniverseTimeText=Label(TEXT("--"),17,White,1272,766,440,32);
     auto* UniverseStatus=WidgetTree->ConstructWidget<UNativeWidgetHost>();
     UniverseStatus->SetContent(SNew(SFractalVerseIndicator).GameInstance(GetGameInstance()));
-    Place(UniverseStatus,700,1004,520,40);
-    UnitText=Label(TEXT("UNASSIGNED"),12,Muted,1330,1000,434,25);UnitText->SetJustification(ETextJustify::Right);
-    DescriptionText=Label(TEXT(""),14,Muted,1100,666,664,54);
+    Place(UniverseStatus,1272,806,440,36);
+    DescriptionText=Label(TEXT(""),13,Muted,1272,480,440,52);
     DescriptionText->SetAutoWrapText(true);
     DescriptionText->SetJustification(ETextJustify::Center);
     const auto Release=SSWReleasePresentation::Read();
     const FString AlphaNotice=Release.Stage.ToUpper()+TEXT(" — ")+Release.Warning;
-    auto* Warning=Label(*AlphaNotice,12,FLinearColor(.95f,.73f,.37f),104,854,880,42);
+    auto* Warning=Label(*AlphaNotice,12,FLinearColor(.95f,.73f,.37f),176,875,1160,48);
     Warning->SetAutoWrapText(true);
-    VersionText=Label(TEXT(""),11,Muted,104,1040,1650,25);
+    VersionText=Label(TEXT(""),11,Muted,1376,875,368,25);
+    VersionText->SetJustification(ETextJustify::Right);
 }
 
 void UMenuDlg::ApplyModernActionStyles()
@@ -301,7 +299,7 @@ void UMenuDlg::RefreshIdentityLabels()
         }
     }
     PlayerIdentityText->SetText(FText::FromString(Name));
-    PlayerIdentityText->SetJustification(ETextJustify::Right);
+    PlayerIdentityText->SetJustification(ETextJustify::Left);
     CampaignIdentityText->SetText(FText::FromString(CampaignName));
     CampaignIdentityText->SetJustification(ETextJustify::Left);
     if (UnitText)
@@ -311,7 +309,7 @@ void UMenuDlg::RefreshIdentityLabels()
             if (CombatGroup* Group = Live->GetPlayerGroup())
                 UnitName = Group->GetDescription();
         UnitText->SetText(FText::FromString(UnitName));
-        UnitText->SetJustification(ETextJustify::Right);
+        UnitText->SetJustification(ETextJustify::Left);
     }
     RefreshClockLabels();
 }

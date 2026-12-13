@@ -6,6 +6,7 @@
 #include "StandaloneMissionCatalog.h"
 #include "TrainingTestRules.h"
 #include "AgentCatalogSubsystem.h"
+#include "StarshatterGameDataSubsystem.h"
 #include "PlayerCharacter.h"
 #include "Engine/GameInstance.h"
 #include "Misc/ScopeExit.h"
@@ -25,6 +26,18 @@ bool FAgentAssignmentTest::RunTest(const FString&)
 {
     AgentAI Agent;
     const FName Pilot(TEXT("Cadet")), OtherPilot(TEXT("Another Cadet"));
+    const FName QueuePilot(TEXT("Queue capacity pilot"));
+    for (const int32 Id : {800, 801, 802, 803, 804})
+    {
+        const int32 OfferIds[] = {Id};
+        TestNotNull(TEXT("A queue slot can be offered a mission"), Agent.Request(QueuePilot, OfferIds));
+        TestTrue(TEXT("Each of the five queue slots accepts a mission"), Agent.Accept(QueuePilot, Id));
+    }
+    const int32 Sixth[] = {805};
+    TestNotNull(TEXT("A full queue can still review offers"), Agent.Request(QueuePilot, Sixth));
+    TestFalse(TEXT("A sixth mission cannot be queued"), Agent.Accept(QueuePilot, Sixth[0]));
+    TestTrue(TEXT("Declining an assignment frees a slot"), Agent.Decline(QueuePilot, 804));
+    TestTrue(TEXT("The pending offer can use the freed slot"), Agent.Accept(QueuePilot, Sixth[0]));
     const int32 Eligible[] = {103, 101, 102};
     const auto* Offer = Agent.Request(Pilot, Eligible);
     if (!TestNotNull(TEXT("Eligible pilot receives an offer"), Offer)) return false;
@@ -84,9 +97,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFreeFlightStartTest, "Starshatter.Mission.Free
 
 bool FFreeFlightStartTest::RunTest(const FString&)
 {
-    FString Definition;
-    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/01/Scenes/FreeFlight.def");
-    if (!TestTrue(TEXT("Free Mode has a staged mission definition"), FFileHelper::LoadFileToString(Definition, *Path)))
+    auto* Data = NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
+    FS_CampaignMission Definition;
+    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/01/Scenes/FreeFlight.json");
+    if (!TestTrue(TEXT("Free Mode has a staged mission definition"), Data->ReadLooseMission(Path, Definition)))
         return false;
 
     auto* Ships = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
@@ -119,7 +133,7 @@ bool FFreeFlightStartTest::RunTest(const FString&)
             });
 
     Mission Model(Mission::FreeFlightId);
-    if (!TestTrue(TEXT("Free Mode definition passes the mission parser"), Model.ParseMission(TCHAR_TO_UTF8(*Definition))))
+    if (!TestTrue(TEXT("Free Mode definition passes the mission parser"), Model.LoadFromCampaignMissionData(Definition)))
         return false;
     const auto* Pilot = Model.GetPlayer();
     if (!TestNotNull(TEXT("Free Mode has a player"), Pilot)) return false;
@@ -130,16 +144,16 @@ bool FFreeFlightStartTest::RunTest(const FString&)
     const auto* Squadron = Model.FindElement(Pilot->GetSquadron());
     if (!TestNotNull(TEXT("The player's squadron is aboard a carrier"), Squadron)) return false;
     TestEqual(TEXT("Carrier is Archon as in T1"), FString(UTF8_TO_TCHAR(Squadron->GetCarrier().data())), FString(TEXT("Archon")));
-    TestTrue(TEXT("The free scene has no training script"), !Model.GetScriptName()[0] && Model.GetEvents().isEmpty());
-    FString TestDefinition;
-    if (!TestTrue(TEXT("Test Mission has its own staged definition"), FFileHelper::LoadFileToString(TestDefinition,
-        *(FPaths::ProjectContentDir() / TEXT("GameData/Tests/JanekTest.def"))))) return false;
+    TestTrue(TEXT("Orion mode has its own scene and no training events"), Definition.Scene == TEXT("FreeFlight") && Model.GetEvents().isEmpty());
+    FS_CampaignMission TestDefinition;
+    if (!TestTrue(TEXT("Test Mission has its own staged definition"), Data->ReadLooseMission(
+        FPaths::ProjectContentDir() / TEXT("GameData/Tests/JanekTest.json"), TestDefinition))) return false;
     Mission TestModel(Mission::TestFlightId);
-    if (!TestTrue(TEXT("Test scene passes the mission parser"), TestModel.ParseMission(TCHAR_TO_UTF8(*TestDefinition)))) return false;
+    if (!TestTrue(TEXT("Test scene passes the mission parser"), TestModel.LoadFromCampaignMissionData(TestDefinition))) return false;
     TestTrue(TEXT("Test scene is distinct from real training"), TestModel.IsTestFlight() && TestModel.IsFreeFlight());
     TestNotNull(TEXT("Test scene has the player fighter"), TestModel.GetPlayer());
     TestEqual(TEXT("Only carrier, squadron provisioning and player are authored"), TestModel.GetElements().size(), 3);
-    TestTrue(TEXT("Test environment has no instructor script or events"), !TestModel.GetScriptName()[0] && TestModel.GetEvents().isEmpty());
+    TestTrue(TEXT("Test environment has its own scene and no instructor events"), TestDefinition.Scene == TEXT("JanekTest") && TestModel.GetEvents().isEmpty());
     return true;
 }
 
@@ -296,6 +310,28 @@ bool FTrainingCareerReplayTest::RunTest(const FString&)
     TestEqual(TEXT("T4 returns to the front"),Queue[0].MissionId,104);
     TestTrue(TEXT("T4 can be started again"),Agent.Start(Pilot,104));
     TestFalse(TEXT("Uncompleted T2 cannot be replayed"),Agent.QueueTestReplay(Pilot,102,Issuer,History,true));
+
+    AgentAI Career;
+    const int32 OtherOrders[] = {910008};
+    TestNotNull(TEXT("Career offer available"), Career.Request(Pilot, OtherOrders, Issuer));
+    TestTrue(TEXT("Career offer accepted"), Career.Accept(Pilot, OtherOrders[0]));
+    const FName FlightOps(TEXT("OrionFlightOperations"));
+    TestTrue(TEXT("Free Flight queues behind existing orders without a random offer"),
+        Career.QueueFreeFlight(Pilot, FlightOps));
+    TestFalse(TEXT("Free Flight cannot be queued twice"), Career.QueueFreeFlight(Pilot, FlightOps));
+    TestFalse(TEXT("Free Flight cannot jump the queue"), Career.Start(Pilot, FreeFlightAssignment::Id));
+    TestTrue(TEXT("Docked replay can run ahead of accepted assignments"),
+        Career.QueueTestReplay(Pilot, 103, Issuer, History, true));
+    TestTrue(TEXT("The replay launches"), Career.Start(Pilot, 103));
+    TestTrue(TEXT("The replay resolves"), Career.Resolve(Pilot, 103, true));
+    const auto CareerQueue = Career.GetQueue(Pilot);
+    if (!TestEqual(TEXT("Both accepted orders are preserved"), CareerQueue.Num(), 2))
+        return false;
+    TestEqual(TEXT("Career mission returns to the front"), CareerQueue[0].MissionId, OtherOrders[0]);
+    TestEqual(TEXT("Free Flight retains its issuer"), CareerQueue[1].Issuer, FlightOps);
+    TestTrue(TEXT("Career mission can start"), Career.Start(Pilot, OtherOrders[0]));
+    TestFalse(TEXT("Replay cannot interrupt an active career mission"),
+        Career.QueueTestReplay(Pilot, 103, Issuer, History, true));
     return true;
 }
 #endif

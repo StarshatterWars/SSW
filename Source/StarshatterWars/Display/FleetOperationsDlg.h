@@ -1,16 +1,24 @@
 #pragma once
 
 #include "Blueprint/UserWidget.h"
+#include "RadioTraffic.h"
 #include "FleetOperationsDlg.generated.h"
 
+template <typename OptionType> class SComboBox;
 class Ship;
 class UTaskforceDlg;
 enum class RadioMessageAction : uint8;
-
 UCLASS(Blueprintable)
 class STARSHATTERWARS_API UFleetOperationsDlg : public UUserWidget
 {
     GENERATED_BODY()
+
+public:
+    TFunction<void(const FFleetRadioReport&)> OpenReportOnMap;
+    TFunction<void(const FFleetRadioReport&)> OpenRecovery;
+    TFunction<void(FGuid)> OpenRepairFreight;
+    TFunction<void(const FString&, const FString&)> OpenRepairManual;
+    void ShowCurrentShipRepair();
 
 protected:
     TSharedRef<SWidget> RebuildWidget() override;
@@ -27,8 +35,34 @@ private:
     FText DescribeOrderHistory() const;
     FText DescribeWatchlist() const;
     FReply ToggleWatchedShip();
+    TSet<FGuid> ReadWatchedHulls() const;
+    FString WatchlistConfigKey() const;
+    Ship* ResolvePowerShip() const;
+    FReply SetFleetPower(FVector Shares);
+    TSharedRef<SWidget> BuildFleetPowerView();
 
-    TSet<FGuid> WatchedHulls;
+    TSharedRef<SWidget> BuildReportsView();
+    TSharedRef<SWidget> BuildDamageControlView();
+    void RefreshReports();
+    FText DescribeDamageControl() const;
+    Ship* ResolveDamageShip() const;
+    FText DescribeShipParts() const;
+    bool bShowShipRepair = false;
+    FReply AdjustDamagePriority(int32 Direction);
+    TArray<TSharedPtr<FFleetRadioReport>> ReportOptions;
+    TWeakPtr<SComboBox<TSharedPtr<FFleetRadioReport>>> ReportCombo;
+    TSharedPtr<FFleetRadioReport> SelectedReport;
+    TOptional<FFleetRadioReport> DamageReport;
+    TWeakPtr<class SWidgetSwitcher> FleetViews;
+    TMap<int32, FString> LatestShipOrders;
+    FGuid FindRepairFreight() const;
+    FString DamageShipName;
+    FString DamageSystemName;
+    FText DamageFeedback;
+
+    FString ReportTaskForce;
+    bool bRecoveryReportsOnly = false;
+    bool bExcludeRecoveryReports = false;
 
     UPROPERTY(Transient)
     TObjectPtr<UTaskforceDlg> TaskforcePanel;

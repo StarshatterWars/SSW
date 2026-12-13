@@ -5,6 +5,7 @@
 #include "GameFramework/GameState.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "SSWPilotAppearanceState.h"
 #include "SSWSessionLobbyGameMode.generated.h"
 class Sim;
 class Ship;
@@ -142,6 +143,8 @@ enum class ESSWChatChannel : uint8
     Direct
 };
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FSSWPilotAppearanceChanged);
+
 UCLASS()
 class STARSHATTERWARS_API ASSWSessionPlayerState : public APlayerState
 {
@@ -155,6 +158,22 @@ public:
 
     UFUNCTION() void OnRep_Ready();
     virtual void OnRep_PlayerName() override;
+    virtual void CopyProperties(APlayerState* PlayerState) override;
+    virtual void OverrideWith(APlayerState* PlayerState) override;
+
+    UFUNCTION(BlueprintPure, Category = "Appearance")
+    FSSWPilotAppearanceState GetPilotAppearance() const { return PilotAppearance; }
+
+    UPROPERTY(BlueprintAssignable, Category = "Appearance")
+    FSSWPilotAppearanceChanged OnPilotAppearanceChanged;
+
+    bool SetPilotAppearance(const FSSWPilotAppearanceState& Appearance);
+
+private:
+    UPROPERTY(ReplicatedUsing = OnRep_PilotAppearance)
+    FSSWPilotAppearanceState PilotAppearance;
+
+    UFUNCTION() void OnRep_PilotAppearance();
 };
 
 USTRUCT(BlueprintType)
@@ -282,6 +301,11 @@ private:
     void ServerSetPlatformPilotName(const FString& DisplayName);
 
     UFUNCTION(Server, Reliable)
+    void ServerInitializePilotAppearance(const FSSWPilotAppearanceState& Appearance);
+
+    double NextAppearanceSubmissionTime = 0.0;
+
+    UFUNCTION(Server, Reliable)
     void ServerSendMissionChat(ESSWChatChannel Channel, const FString& Message, int64 RecipientShipId);
 
     UFUNCTION(Client, Reliable)
@@ -397,6 +421,8 @@ private:
     friend class ASSWSessionLobbyController;
     void TrackServerPilot(ASSWSessionLobbyController& Pilot, const Ship& Fighter);
     void SaveServerPilot(ASSWSessionLobbyController& Pilot, bool bFinish);
+    void LoadServerPilotAppearance(ASSWSessionPlayerState& Player);
+    bool SaveServerPilotAppearance(ASSWSessionPlayerState& Player, const FSSWPilotAppearanceState& Appearance);
     struct FServerPilotRecord
     {
         FString ShipName;

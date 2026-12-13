@@ -1,21 +1,9 @@
 #include "MissionBriefingDlg.h"
-#include "Framework/Application/SlateApplication.h"
-#include "Framework/Application/IInputProcessor.h"
-#include "MediaTexture.h"
-#include "MediaPlayer.h"
-#include "HAL/FileManager.h"
-#include "RecordedCutsceneDlg.h"
-#include "HAL/IConsoleManager.h"
-#include "MissionBriefingContent.h"
-#include "AudioRouting.h"
-#include "Components/AudioComponent.h"
-#include "Sound/SoundWave.h"
-#include "Brushes/SlateRoundedBoxBrush.h"
-#include "Slate/DeferredCleanupSlateBrush.h"
-#include "Widgets/Notifications/SProgressBar.h"
-#include "Widgets/Images/SImage.h"
-#include "Widgets/Layout/SBox.h"
-#include "Engine/Texture2D.h"
+#include "Rendering/DrawElements.h"
+#include "Widgets/SLeafWidget.h"
+#include "OrionSortieBoard.h"
+#include "NpcPilotCharacter.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "CombatDebugDamage.h"
 #include "MissionSceneIsolation.h"
@@ -92,11 +80,15 @@
 #include "WeaponsPopup.h"
 #include "ObjectivesDlg.h"
 #include "FlightOpsDlg.h"
+#include "CarrierOperationsDlg.h"
+#include "FleetOperationsDlg.h"
+#include "CarrierRecoveryDlg.h"
 #include "NavigationPopup.h"
 #include "NavigationDlg.h"
 #include "MissionCameraRig.h"
 #include "OrionShipActor.h"
 #include "OrionBedActor.h"
+#include "OrionCabinetDoorActor.h"
 #include "../StarshatterWarsCharacter.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -126,6 +118,7 @@
 #include "InputAction.h"
 #include "Engine/LocalPlayer.h"
 #include "SSWRuntimeSubsystem.h"
+#include "HyperPlanetClimate.h"
 #include "Game.h"
 #include "Sim.h"
 #include "TimerSubsystem.h"
@@ -148,21 +141,32 @@
 #include "ContractsDlg.h"
 #include "AgentsDlg.h"
 #include "FlightLogbookDlg.h"
+#include "PlayerWardrobeDlg.h"
+#include "OrionPilotWardrobeComponent.h"
+#include "PlayerDlg.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
 
 #include "MenuScreen.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Engine/LevelStreamingDynamic.h"
-#include "Camera/CameraActor.h"
-#include "TimerManager.h"
 #include "Engine/Level.h"
 #include "Animation/AnimSequence.h"
 #include "DefaultLevelSequenceInstanceData.h"
 #include "LevelSequenceActor.h"
 #include "LevelSequencePlayer.h"
+#include "Camera/CameraActor.h"
+#include "TimerManager.h"
 #include "Templates/UnrealTemplate.h"
 #include "Camera/CameraComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Misc/PackageName.h"
+#include "Components/PointLightComponent.h"
+#include "Components/WidgetComponent.h"
+#include "../Util/SSWColorGrade.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Misc/PackageName.h"
@@ -177,6 +181,8 @@
 #include "Shield.h"
 #include "HUDSounds.h"
 #include "HUDView.h"
+#include "Engine/Texture2D.h"
+#include "Widgets/Layout/SUniformGridPanel.h"
 #include "SimRegion.h"
 #include "MissionTargetOverlay.h"
 #include "FighterHUDPanels.h"
@@ -188,11 +194,24 @@
 #include "Widgets/SViewport.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Slate/DeferredCleanupSlateBrush.h"
+#include "RecordedCutsceneDlg.h"
+#include "HAL/FileManager.h"
+#include "MediaPlayer.h"
+#include "MediaTexture.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Styling/CoreStyle.h"
 
 #include "MissionObjectiveDlg.h"
+#include "MissionBriefingContent.h"
+#include "MissionText.h"
 #include "MissionPackageDlg.h"
 #include "MissionNavDlg.h"
 #include "MissionWeaponDlg.h"
@@ -201,6 +220,9 @@
 #include "Campaign.h"
 #include "Mission.h"
 #include "MissionInfo.h"
+#include "AudioRouting.h"
+#include "HAL/IConsoleManager.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "StarSystem.h"
 #include "FormatUtil.h"
 #include "Instruction.h"
@@ -1938,38 +1960,6 @@ void UMissionBriefingDlg::PrepareMissionSystem()
         *FocusName, Distance);
 }
 
-bool UMissionBriefingDlg::IsMissionCameraReady(APlayerController* PC, double Now)
-{
-    if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid())
-        UpdateMissionTargetCamera();
-
-    const bool bReadyingViewReady = PC && PC->PlayerCameraManager && OrionReadyingPawn.IsValid() &&
-        PC->GetPawn() == OrionReadyingPawn.Get() && PC->GetViewTarget() == OrionReadyingPawn.Get();
-    const bool bFlightViewReady = PC && PC->PlayerCameraManager &&
-        PC->GetViewTarget() == MissionPreviewCamera.Get() &&
-        PC->PlayerCameraManager->GetCameraLocation().Equals(MissionPreviewCamera->GetActorLocation(), 1.0f) &&
-        PC->PlayerCameraManager->GetCameraRotation().Equals(MissionPreviewCamera->GetActorRotation(), 0.1f) &&
-        FMath::IsNearlyEqual(PC->PlayerCameraManager->GetFOVAngle(),
-            MissionPreviewCamera->GetCameraComponent()->FieldOfView, 0.1f);
-    if (!bReadyingViewReady && !bFlightViewReady)
-    {
-        MissionCameraReadyChecks = 0;
-        MissionCameraStableSince = -1.0;
-        return false;
-    }
-    ++MissionCameraReadyChecks;
-    // Timer callbacks can catch up within one frame, so measure the warmup in real time.
-    if (MissionCameraStableSince < 0.0) MissionCameraStableSince = Now;
-    const double StableFor = Now - MissionCameraStableSince;
-    if (MissionCameraReadyChecks < 2 || StableFor < 1.5) return false;
-    if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid() && !bReadyingViewReady)
-    {
-        if (StableFor < 5.0) return false;
-        UE_LOG(LogTemp, Warning, TEXT("[MissionCamera] Revealing mission before player visual is ready"));
-    }
-    return true;
-}
-
 void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
 {
     UWorld* World = GetWorld();
@@ -2052,6 +2042,13 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
                     &UMissionBriefingDlg::CheckStoryFlightEnding, 0.5f, true);
         }
     }
+    if (bBriefingWaitingForSceneReveal)
+    {
+        bBriefingWaitingForSceneReveal = false;
+        if (auto* PC = GetOwningPlayer())
+            if (auto* Walker = Cast<AStarshatterWarsCharacter>(OrionReadyingPawn.Get()); Walker && PC->GetPawn() == Walker)
+                StartOrionBriefing(*PC, *Walker);
+    }
 }
 
 void UMissionBriefingDlg::CheckStoryFlightEnding()
@@ -2090,6 +2087,38 @@ void UMissionBriefingDlg::CheckStoryFlightEnding()
                 LiveSim && LiveSim->GetMission() == MissionPtr && !LiveSim->IsComplete())
                 MissionPtr->EndFromScript(Outcome);
         }), 8.0f, false);
+}
+
+bool UMissionBriefingDlg::IsMissionCameraReady(APlayerController* PC, double Now)
+{
+    if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid())
+        UpdateMissionTargetCamera();
+
+    const bool bReadyingViewReady = PC && PC->PlayerCameraManager && OrionReadyingPawn.IsValid() &&
+        PC->GetPawn() == OrionReadyingPawn.Get() && PC->GetViewTarget() == OrionReadyingPawn.Get();
+    const bool bFlightViewReady = PC && PC->PlayerCameraManager &&
+        PC->GetViewTarget() == MissionPreviewCamera.Get() &&
+        PC->PlayerCameraManager->GetCameraLocation().Equals(MissionPreviewCamera->GetActorLocation(), 1.0f) &&
+        PC->PlayerCameraManager->GetCameraRotation().Equals(MissionPreviewCamera->GetActorRotation(), 0.1f) &&
+        FMath::IsNearlyEqual(PC->PlayerCameraManager->GetFOVAngle(),
+            MissionPreviewCamera->GetCameraComponent()->FieldOfView, 0.1f);
+    if (!bReadyingViewReady && !bFlightViewReady)
+    {
+        MissionCameraReadyChecks = 0;
+        MissionCameraStableSince = -1.0;
+        return false;
+    }
+    ++MissionCameraReadyChecks;
+    // Timer callbacks can catch up within one frame, so measure the warmup in real time.
+    if (MissionCameraStableSince < 0.0) MissionCameraStableSince = Now;
+    const double StableFor = Now - MissionCameraStableSince;
+    if (MissionCameraReadyChecks < 2 || StableFor < 1.5) return false;
+    if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid() && !bReadyingViewReady)
+    {
+        if (StableFor < 5.0) return false;
+        UE_LOG(LogTemp, Warning, TEXT("[MissionCamera] Revealing mission before player visual is ready"));
+    }
+    return true;
 }
 
 namespace
@@ -2170,6 +2199,22 @@ private:
 
 namespace
 {
+const FButtonStyle& OrionSystemsTileStyle()
+{
+    static const FButtonStyle Style = FButtonStyle()
+        .SetNormal(FSlateRoundedBoxBrush(FLinearColor(.027f,.053f,.073f), FVector4(3,9,3,3),
+            FLinearColor(.15f,.28f,.34f), 1.f))
+        .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.047f,.148f,.18f), FVector4(3,9,3,3),
+            FLinearColor(.35f,.75f,.78f), 1.f))
+        .SetPressed(FSlateRoundedBoxBrush(FLinearColor(.065f,.22f,.25f), FVector4(3,9,3,3),
+            FLinearColor(.53f,.88f,.87f), 1.f))
+        .SetDisabled(FSlateRoundedBoxBrush(FLinearColor(.021f,.031f,.043f), FVector4(3,9,3,3),
+            FLinearColor(.08f,.13f,.17f), 1.f))
+        .SetNormalPadding(FMargin(0))
+        .SetPressedPadding(FMargin(0,1,0,0));
+    return Style;
+}
+
 bool IsLandingPresentationActive()
 {
     auto* Simulation = Sim::GetSim();
@@ -2181,7 +2226,7 @@ bool IsLandingPresentationActive()
 bool UMissionBriefingDlg::CanOpenFlightPanel() const
 {
     return bLiveMissionStarted && !bMissionCompleteHandedOff && GetWorld() && !GetWorld()->IsPaused()
-        && ((bOpeningStationService && FStationServices::IsDocked()) || (MissionPtr && MissionPtr->IsFreeFlight()) || !(Sim::GetSim() && Sim::GetSim()->HasPlayerDocked()))
+        && ((bOpeningOrionTerminal && GetOwningPlayer() && Cast<AStarshatterWarsCharacter>(GetOwningPlayer()->GetPawn())) || (bOpeningStationService && FStationServices::IsDocked()) || (MissionPtr && MissionPtr->IsFreeFlight()) || !(Sim::GetSim() && Sim::GetSim()->HasPlayerDocked()))
         && !TravelTransition && !MissionSceneCover
         && !(MissionQuitMenu && MissionQuitMenu->IsMenuShown());
 }
@@ -2198,102 +2243,75 @@ bool UMissionBriefingDlg::CanOpenCameraAndRadio() const
 
 void UMissionBriefingDlg::InstallFlightPanelToolbar()
 {
-    if (FlightPanelToolbar || !GetWorld() || !GetWorld()->GetGameViewport()) return;
+    if (FlightPanelToolbar || !MissionPtr || !GetWorld() || !GetWorld()->GetGameViewport()) return;
     FlightPanelCanvas = SNew(SConstraintCanvas).Visibility(EVisibility::SelfHitTestInvisible)
         .ForceVolatile(true);
     FlightPanelZ = 0;
-    auto Toolbar = SNew(SVerticalBox);
+
+    const auto InformationGrid = SNew(SUniformGridPanel).SlotPadding(FMargin(3.f))
+        .MinDesiredSlotWidth(51.f).MinDesiredSlotHeight(51.f);
+    OrionInformationButtons = InformationGrid;
+    int32 InformationButtonIndex = 0;
     using FToggle = void (UMissionBriefingDlg::*)();
     const auto QuantumPilot = []() -> const Ship*
     {
         Sim* Simulation = Sim::GetSim();
         return Simulation ? Simulation->GetPlayerShip() : nullptr;
     };
-    auto AddButton = [this, &Toolbar, QuantumPilot](const TCHAR* Label, EShipSystemIcon Icon, FToggle Toggle,
+    auto AddButton = [this, &InformationGrid, &InformationButtonIndex, QuantumPilot](const TCHAR* Label, EShipSystemIcon Icon, FToggle Toggle,
         const TSharedPtr<SWidget> UMissionBriefingDlg::* Panel, bool bRequiresLaunch = false)
     {
         const bool bQuantum = Toggle == &UMissionBriefingDlg::ToggleQuantumTravel;
-        TSharedPtr<SButton> Button;
-        const auto HoverTarget = MakeShared<TWeakPtr<SButton>>();
-        Toolbar->AddSlot().AutoHeight().Padding(0, 0, 0, 5)
-        [
-            SNew(SBox).WidthOverride(38).HeightOverride(38)
-            .RenderTransformPivot(FVector2D(0.f, .5f))
-            .RenderTransform_Lambda([this, Panel, Toggle, HoverTarget, Scale=1.f, LastTime=FPlatformTime::Seconds()]() mutable -> TOptional<FSlateRenderTransform>
+        constexpr int32 Columns = 12;
+        const int32 Index = InformationButtonIndex++;
+        const FText AccessibleLabel = FText::FromString(Label);
+        const auto Button = SNew(SButton).ButtonStyle(&OrionSystemsTileStyle())
+            .HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(8.f))
+            .ToolTip(MissionUIStyle::MakeToolTip(AccessibleLabel))
+            .IsEnabled_Lambda([this, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()
             {
-                const auto Widget = HoverTarget->Pin();
-                const bool bOpen = Panel ? (this->*Panel).IsValid() : FighterHUDDetails &&
-                    ((Toggle == &UMissionBriefingDlg::ToggleFlightCameraPanel && FighterHUDDetails->IsCameraPanelOpen()) ||
-                     (Toggle == &UMissionBriefingDlg::ToggleFighterRadio && FighterHUDDetails->IsRadioOpen()));
-                const double Now = FPlatformTime::Seconds();
-                const float Alpha = FMath::Clamp(float((Now - LastTime) / .12), 0.f, 1.f);
-                LastTime = Now;
-                const float Target = bOpen || (Widget && Widget->IsHovered()) ? 1.3f : 1.f;
-                Scale = FMath::FInterpConstantTo(Scale, Target, Alpha, .3f);
-                return FSlateRenderTransform(Scale);
-            })
-            .ToolTip(MissionUIStyle::MakeToolTip(TAttribute<FText>::CreateLambda([this, Label, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()
-            {
-                if (Toggle == &UMissionBriefingDlg::ToggleMarketplace && !CanOpenMarketplace()) return INVTEXT("Marketplace (available when docked)");
-                if (Toggle == &UMissionBriefingDlg::ToggleStationServices)
-                {
-                    if (!CanOpenStationServices()) return INVTEXT("Station Services (select a station or carrier to inspect)");
-                    return CanUseStationServices() ? INVTEXT("Station Services") : INVTEXT("Station Services (read-only until docked at the viewed facility)");
-                }
+                const auto* PC = GetOwningPlayer();
+                const bool bOnFoot = PC && Cast<AStarshatterWarsCharacter>(PC->GetPawn());
+                if (bRequiresLaunch && (bOnFoot || !CanOpenCameraAndRadio()))
+                    return false;
                 if (bQuantum)
                 {
                     const Ship* Pilot = QuantumPilot();
-                    if (Pilot && Pilot->GetQuantumDrive()) return INVTEXT("Quantum jump drive");
-                    return Pilot && Pilot->IsDropship()
-                        ? INVTEXT("Fighter not equipped") : INVTEXT("Ship not equipped");
+                    return !bOnFoot && Pilot && Pilot->GetQuantumDrive();
                 }
-                return bRequiresLaunch && !CanOpenCameraAndRadio()
-                    ? FText::Format(INVTEXT("{0} (available after launch)"), FText::FromString(Label))
-                    : FText::FromString(Label);
-            })))
+                if (Toggle == &UMissionBriefingDlg::ToggleMarketplace)
+                    return CanOpenMarketplace();
+                if (Toggle == &UMissionBriefingDlg::ToggleStationServices)
+                    return CanOpenStationServices();
+                return true;
+            })
+            .OnClicked_Lambda([this, Toggle, Panel, Label]()
+            {
+                // Keep the cursor owned by the information window while its child opens.
+                TGuardValue<bool> TerminalFrame(bOpeningOrionTerminal, true);
+                if (Toggle)
+                    (this->*Toggle)();
+                if (Panel && (this->*Panel).IsValid())
+                    PanelAttention.Acknowledge(FName(Label));
+                CloseOrionInformation();
+                return FReply::Handled();
+            })
             [
-                SAssignNew(Button, SButton).IsFocusable(false).ContentPadding(0).HAlign(HAlign_Center).VAlign(VAlign_Center)
-                .IsEnabled_Lambda([this, Toggle, bRequiresLaunch, bQuantum, QuantumPilot]()
-                {
-                    if (bQuantum)
-                    {
-                        const Ship* Pilot = QuantumPilot();
-                        return Pilot && Pilot->GetQuantumDrive();
-                    }
-                    if (Toggle == &UMissionBriefingDlg::ToggleMarketplace) return CanOpenMarketplace();
-                    if (Toggle == &UMissionBriefingDlg::ToggleStationServices) return CanOpenStationServices();
-                    return CanOpenFlightPanel() && Toggle && (!bRequiresLaunch || CanOpenCameraAndRadio());
-                })
-                .ButtonColorAndOpacity_Lambda([this, Panel, Label]()
-                {
-                    if(Panel && (this->*Panel).IsValid()){PanelAttention.Acknowledge(FName(Label));return FLinearColor(.25f,.75f,.95f);}
-                    if(PanelAttention.IsUnread(FName(Label)))
-                    {const float Glow=.75f+.15f*FMath::Sin(float(FPlatformTime::Seconds()*3));return FLinearColor(.1f,.8f*Glow,Glow);}
-                    return FLinearColor(.25f,.38f,.48f);
-                })
-                .OnClicked_Lambda([this, Toggle, Panel, Label]()
-                {
-                    if (Toggle) (this->*Toggle)();
-                    if(Panel && (this->*Panel).IsValid())PanelAttention.Acknowledge(FName(Label));
-                    return FReply::Handled();
-                })
-                [SNew(SOverlay)
-                    +SOverlay::Slot()[SNew(SShipSystemIcon).Icon(Icon)]
-                    +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(2)
-                    [SNew(SBox).WidthOverride(5).HeightOverride(5)
-                        .Visibility_Lambda([this,Label,Panel](){return PanelAttention.IsUnread(FName(Label)) && !(Panel && (this->*Panel).IsValid())?EVisibility::HitTestInvisible:EVisibility::Collapsed;})
-                        [SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FLinearColor(.2f,.9f,1))]]
-                ]
-            ]
-        ];
-        *HoverTarget = Button;
+                SNew(SBox).WidthOverride(25.f).HeightOverride(25.f)[SNew(SShipSystemIcon).Icon(Icon)]
+            ];
+#if WITH_ACCESSIBILITY
+        Button->SetAccessibleBehavior(EAccessibleBehavior::Custom, TAttribute<FText>(AccessibleLabel));
+#endif
+        InformationGrid->AddSlot(Index % Columns, Index / Columns)[Button];
     };
     AddButton(TEXT("Agents"), EShipSystemIcon::Agent, &UMissionBriefingDlg::ToggleAgents, &UMissionBriefingDlg::AgentsPopup);
     AddButton(TEXT("Camera"), EShipSystemIcon::Camera, &UMissionBriefingDlg::ToggleFlightCameraPanel, nullptr, true);
     AddButton(TEXT("Contacts"), EShipSystemIcon::Sensor, &UMissionBriefingDlg::ToggleContactsPanel, &UMissionBriefingDlg::ContactsPopup);
+    AddButton(TEXT("Cargo Manifest"), EShipSystemIcon::Cargo, &UMissionBriefingDlg::ToggleCargoManifest, &UMissionBriefingDlg::CargoManifestPopup);
     AddButton(TEXT("Contracts"), EShipSystemIcon::Contracts, &UMissionBriefingDlg::ToggleContracts, &UMissionBriefingDlg::ContractsPopup);
     AddButton(TEXT("Engineering"), EShipSystemIcon::Reactor, &UMissionBriefingDlg::ToggleEngineering, &UMissionBriefingDlg::EngineeringPopup);
-    AddButton(TEXT("Flight Ops"), EShipSystemIcon::Deck, &UMissionBriefingDlg::ToggleFlightOpsPopup, &UMissionBriefingDlg::FlightOpsPopup);
+    AddButton(TEXT("Carrier Operations"), EShipSystemIcon::Deck, &UMissionBriefingDlg::ToggleFlightOpsPopup, &UMissionBriefingDlg::FlightOpsPopup);
+    AddButton(TEXT("Fleet Operations"), EShipSystemIcon::Navigation, &UMissionBriefingDlg::ToggleFleetOperationsPopup, nullptr);
     AddButton(TEXT("Intel"), EShipSystemIcon::Intel, &UMissionBriefingDlg::ToggleIntelPopup, &UMissionBriefingDlg::IntelPopup);
     AddButton(TEXT("Marketplace"), EShipSystemIcon::Marketplace, &UMissionBriefingDlg::ToggleMarketplace, &UMissionBriefingDlg::MarketplacePopup);
     AddButton(TEXT("Mining Drones"), EShipSystemIcon::MiningDrone, &UMissionBriefingDlg::ToggleMiningDrones, &UMissionBriefingDlg::MiningDronesPopup);
@@ -2378,22 +2396,50 @@ void UMissionBriefingDlg::InstallFlightPanelToolbar()
     };
     AddRadioWindow(true, INVTEXT("Camera"));
     AddRadioWindow(false, INVTEXT("Radio"));
-    FlightPanelToolbar = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
+    FlightPanelToolbar = SNew(SOverlay)
+        .Visibility_Lambda([this]()
+        {
+            return MissionPtr && bLiveMissionStarted && !bMissionCompleteHandedOff
+                && MissionSystemLevel && MissionSystemLevel->IsLevelVisible()
+                && !MissionSceneCover && !TravelTransition
+                ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
+        })
         + SOverlay::Slot()[FlightPanelCanvas.ToSharedRef()]
         + SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(10, 0)
         [
             SNew(SBox).Visibility_Lambda([this]()
             {
-                return !OrionReadyingPawn.IsValid() && !IsLandingPresentationActive() &&
+                const APlayerController* Player = GetOwningPlayer();
+                const Ship* Pilot = Sim::GetSim() ? Sim::GetSim()->GetPlayerShip() : nullptr;
+                const Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
+                const bool bOrionWalkthroughStaging = Pilot && Pilot->GetDock() && Carrier &&
+                    Cast<AOrionShipActor>(Carrier->GetNativePresentation()) &&
+                    Pilot->GetFlightPhase() < EOPSMode::LOCKED;
+                return !bOrionWalkthroughStaging && !(Player && Cast<AStarshatterWarsCharacter>(Player->GetPawn())) &&
+                    !OrionReadyingPawn.IsValid() && !IsLandingPresentationActive() &&
                     (CanOpenFlightPanel() || CanOpenMarketplace()) ? EVisibility::Visible : EVisibility::Collapsed;
             })
-            [Toolbar]
+            [
+                SNew(SButton).ButtonStyle(&OrionSystemsTileStyle()).IsFocusable(false)
+                .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Systems")))
+                .ContentPadding(FMargin(11.f))
+                .OnClicked_Lambda([this]()
+                {
+                    if (auto* PC = GetOwningPlayer())
+                        ToggleOrionInformation(*PC);
+                    return FReply::Handled();
+                })
+                [
+                    SNew(SBox).WidthOverride(24.f).HeightOverride(24.f)
+                    [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Computer)]
+                ]
+            ]
         ];
     GetWorld()->GetGameViewport()->AddViewportWidgetContent(FlightPanelToolbar.ToSharedRef(), 1100);
 }
 
 void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRef<SWidget> Content,
-    const TCHAR* Caption, int32 Index, FSimpleDelegate Close, bool bWide)
+    const TCHAR* Caption, int32 Index, FSimpleDelegate Close, bool bWide, double MaxViewportWidthFraction)
 {
     const bool bTerminalFrame = bOpeningOrionTerminal;
     bWide |= bTerminalFrame;
@@ -2416,10 +2462,11 @@ void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRe
     {
         auto NewSlot = FlightPanelCanvas->AddSlot();
         NewSlot.Expose(WindowSlot).Alignment(FVector2D::ZeroVector).ZOrder(++FlightPanelZ).Offset(
-            TAttribute<FMargin>::CreateLambda([this, Position, bWide, bTerminalFrame]()
+            TAttribute<FMargin>::CreateLambda([this, Position, bWide, bTerminalFrame, MaxViewportWidthFraction]()
             {
                 const FVector2D View = FlightPanelCanvas->GetCachedGeometry().GetLocalSize();
-                const double Scale = FMath::Clamp(FMath::Min((View.X - 70) / Width, View.Y * .70 / Height), 0.0, 1.0);
+                const double AvailableWidth = FMath::Min(View.X - 70.0, View.X * MaxViewportWidthFraction);
+                const double Scale = FMath::Clamp(FMath::Min(AvailableWidth / Width, View.Y * .70 / Height), 0.0, 1.0);
                 const FVector2D Size = bWide
                     ? FVector2D(FMath::Clamp(View.X - 90.0, 0.0, 1760.0), FMath::Min(Height, View.Y * .70))
                     : FVector2D(Width, Height) * Scale;
@@ -2427,7 +2474,7 @@ void UMissionBriefingDlg::AddFloatingPanel(TSharedPtr<SWidget>& Panel, TSharedRe
                 {
                     const FVector2D NativeSize(AOrionReadyRoomTerminal::DisplayWidth, AOrionReadyRoomTerminal::DisplayHeight);
                     const double Fit = FMath::Clamp(FMath::Min(
-                        (View.X - 90.0) / NativeSize.X, View.Y * .85 / NativeSize.Y), 0.0, 1.0);
+                        FMath::Min(View.X - 90.0, View.X * MaxViewportWidthFraction) / NativeSize.X, View.Y * .85 / NativeSize.Y), 0.0, 1.0);
                     const FVector2D TerminalSize = NativeSize * Fit;
                     return FMargin((View.X - TerminalSize.X) * .5, (View.Y - TerminalSize.Y) * .5,
                         TerminalSize.X, TerminalSize.Y);
@@ -2460,7 +2507,7 @@ void UMissionBriefingDlg::UpdateFlightPanelInput(TSharedPtr<SWidget> Focus)
 {
     APlayerController* PC = GetOwningPlayer();
     if (!PC) return;
-    const bool bHasPanels = OrionSortiePopup || EngineeringPopup || WeaponsPopup || NavigationPopup || QuantumPopup ||
+    const bool bHasPanels = OrionInformationPopup || CabinLibraryPopup || OrionSortiePopup || EngineeringPopup || WeaponsPopup || NavigationPopup || QuantumPopup ||
         IntelPopup || MissionPopup || ObjectivesPopup || FlightOpsPopup || ContactsPopup || ReferencePopup || LiveOptionsPopup || CargoManifestPopup || MarketplacePopup || ProductionPopup || StationServicesPopup || ShipStorePopup || AgentsPopup || PlayersPopup || AwardsPopup || WalletPopup || GuildsPopup || MiningDronesPopup || SkillsPopup || HangarPopup || InsurancePopup || LoadoutsPopup || FittingPopup || ContractsPopup;
     if (!bHasPanels && !bFlightPanelInput) return;
 
@@ -3686,8 +3733,8 @@ bool UMissionBriefingDlg::StartLiveMission()
             MissionPtr->GetName(), Simulation->GetActiveRegion(), Simulation->GetPlayerShip());
         return false;
     }
+    bGroundBriefingReleased = false;
     Runtime->QueueFighterVisualWarmup(*MissionPtr);
-
     bLiveMissionStarted = true;
     if (!MissionPtr->IsFreeFlight() && CampaignPtr && (!bStandaloneMission || MissionPtr->IsStoryMission() || CampaignPtr->IsTraining()))
     {
@@ -4416,21 +4463,41 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
     FTransform Mezzanine;
     const FlightDeck* LaunchDeck = Player.GetDock();
-    if (!MissionPtr || !Orion || (!MissionPtr->IsFreeFlight() && !Orion->IsAwaitingFighterBoarding(Player)) ||
-        !LaunchDeck || !LaunchDeck->IsLaunchDeck() ||
-        Player.GetFlightPhase() >= EOPSMode::LOCKED || !Orion->ResolveReadyRoomSpawn(Mezzanine))
+    SimRegion* Region = Player.GetRegion();
+    const bool bGroundBase = MissionPtr && !MissionPtr->IsFreeFlight() &&
+        GetWorld()->GetNetMode() == NM_Standalone && Region && Region->GetTerrain() &&
+        Carrier && Carrier->GetRegion() == Region;
+    const bool bCarrierBoarding = Orion &&
+        (MissionPtr && (MissionPtr->IsFreeFlight() || Orion->IsAwaitingFighterBoarding(Player))) &&
+        Orion->ResolveReadyRoomSpawn(Mezzanine);
+    if (!LaunchDeck || !LaunchDeck->IsLaunchDeck() || Player.GetFlightPhase() >= EOPSMode::LOCKED ||
+        (!bCarrierBoarding && (!bGroundBase || bGroundBriefingReleased)))
     {
         CloseOrionReadyingRoom();
         return false;
     }
 
     if (OrionReadyingPawn.IsValid())
-        return PC.GetPawn() == OrionReadyingPawn.Get();
-
-    static const TSoftClassPtr<AStarshatterWarsCharacter> CharacterAsset(
-        FSoftObjectPath(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C")));
     {
-        if (bOrionBriefingPlaying && (!OrionBriefingPlayer.IsValid() || !OrionBriefingPlayer->IsPlaying()))
+        if (bGroundBriefingRoom && PC.GetPawn() == OrionReadyingPawn.Get() &&
+            PC.GetViewTarget() != OrionReadyingPawn.Get())
+            PC.SetViewTarget(OrionReadyingPawn.Get());
+
+        if (bOrionBriefingPlaying && OrionBriefingPlayer.IsValid())
+            if (UCameraComponent* Camera = OrionBriefingPlayer->GetActiveCameraComponent())
+            {
+                auto& Look = Camera->PostProcessSettings;
+                if (Camera->PostProcessBlendWeight != 1.f || !Look.bOverride_AutoExposureBias ||
+                    Look.AutoExposureBias != SSWColorGrade::OrionCameraExposureBias)
+                {
+                    Camera->PostProcessBlendWeight = 1.f;
+                    Look.bOverride_AutoExposureBias = true;
+                    Look.AutoExposureBias = SSWColorGrade::OrionCameraExposureBias;
+                    SSWColorGrade::ApplyOrionInterior(Look);
+                }
+            }
+        if (bOrionBriefingPlaying && OrionCaptionPages.IsEmpty() &&
+            (!OrionBriefingPlayer.IsValid() || !OrionBriefingPlayer->IsPlaying()))
         {
             bOrionBriefingPlaying = false;
             if (auto* Walker = Cast<AStarshatterWarsCharacter>(OrionReadyingPawn.Get()))
@@ -4449,7 +4516,11 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         return PC.GetPawn() == OrionReadyingPawn.Get();
     }
 
-    const FTransform BriefingOrigin = Orion->GetSquadronBriefingRoomTransform();
+    // Ground flight is still presented at one unit per metre. The preflight
+    // interior streams separately at character scale until the cockpit handoff.
+    const FTransform BriefingOrigin = bGroundBase
+        ? FTransform(FVector(0., 0., 180000.))
+        : Orion->GetSquadronBriefingRoomTransform();
     if (OrionBriefingRoom && !OrionBriefingOrigin.EqualsNoScale(BriefingOrigin, 0.01))
     {
         // The carrier can turn while the room instances are loading.
@@ -4471,7 +4542,7 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         OrionBriefingRoom = ULevelStreamingDynamic::LoadLevelInstance(GetWorld(),
             TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefing"),
             OrionBriefingOrigin.GetLocation(), OrionBriefingOrigin.Rotator(), bLoaded);
-        if (bLoaded)
+        if (bLoaded && Orion)
         {
             const FTransform StarboardOrigin = Orion->GetSquadronBriefingRoomTransform(true);
             bool bStarboardLoaded = false;
@@ -4479,7 +4550,7 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
                 TEXT("/Game/ThirdPerson/Maps/Rooms/OrionD12SquadronBriefingStarboard"),
                 StarboardOrigin.GetLocation(), StarboardOrigin.Rotator(), bStarboardLoaded);
         }
-        OrionBriefingLoadDeadline = GetWorld()->GetTimeSeconds() + 8.0;
+        OrionBriefingLoadDeadline = GetWorld()->GetTimeSeconds() + 30.0;
     }
 
     ALevelSequenceActor* Briefing = nullptr;
@@ -4497,6 +4568,25 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
                     continue;
                 if (Actor->ActorHasTag(TEXT("Briefing.PlayerSeat")))
                     Seat = Actor;
+                if (auto* Terminal = Cast<AOrionReadyRoomTerminal>(Actor))
+                {
+                    if (Terminal->bDisplayOnly)
+                    {
+                        Terminal->DisplayRange = 0.f;
+                        if (auto* Screen = Terminal->FindComponentByClass<UWidgetComponent>())
+                        {
+                            Screen->SetTintColorAndOpacity(FLinearColor(4.f, 4.f, 4.f, 1.f));
+                            Screen->SetBackgroundColor(FLinearColor(.014f, .025f, .04f, 1.f));
+                            Screen->SetRedrawTime(0.f);
+                        }
+                    }
+                    Terminal->UpdateLiveDisplay(&Player);
+                }
+                if (auto* Fixture = Actor->FindComponentByClass<UPointLightComponent>())
+                {
+                    Fixture->SetIntensity(FMath::Min(Fixture->Intensity, 265.f));
+                    Fixture->SetSpecularScale(.25f);
+                }
                 if (auto* Sequence = Cast<ALevelSequenceActor>(Actor))
                     Briefing = Sequence;
             }
@@ -4509,6 +4599,10 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
             Briefing = nullptr;
         }
     }
+
+    static const TSoftClassPtr<AStarshatterWarsCharacter> CharacterAsset(
+        FSoftObjectPath(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C")));
+    UClass* CharacterClass = CharacterAsset.LoadSynchronous();
     const auto* Defaults = CharacterClass ? CharacterClass->GetDefaultObject<AStarshatterWarsCharacter>() : nullptr;
     if (!Defaults)
         return false;
@@ -4518,10 +4612,51 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         : Mezzanine.GetLocation();
     FRotator SpawnRotation = Seat ? Seat->GetActorRotation() : Mezzanine.Rotator();
 
-    AOrionBedActor* Bed = Orion->ResolvePlayerBerthBed();
+    if (bGroundBase && (!Seat || !Briefing || !OrionBriefingRoom))
+    {
+        // A missing staged room must leave an otherwise flyable sortie accessible.
+        bGroundBriefingReleased = true;
+        CloseOrionReadyingRoom();
+        return false;
+    }
+
+    AOrionBedActor* Bed = Orion ? Orion->ResolvePlayerBerthBed() : nullptr;
     const auto* Capsule = Defaults->GetCapsuleComponent();
+    bool bRestoredWalkPosition = false;
+    FRotator RestoredViewRotation = FRotator::ZeroRotator;
+    if (Orion)
+    if (auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>())
+    {
+        const auto& Profile = Players->GetPlayerInfo();
+        const FName ShipName(UTF8_TO_TCHAR(Carrier->GetObserverName()));
+        if (!Profile.OrionSavedWalkShip.IsNone() && Profile.OrionSavedWalkShip == ShipName
+            && !Profile.OrionSavedWalkPosition.ContainsNaN() && !Profile.OrionSavedWalkFacing.ContainsNaN())
+        {
+            const FTransform ShipTransform = Orion->GetActorTransform();
+            const FVector Saved = ShipTransform.TransformPositionNoScale(Profile.OrionSavedWalkPosition);
+            const double HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+            const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(), HalfHeight);
+            const FVector Feet = Saved - FVector::UpVector * HalfHeight;
+            FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionRestoreWalk), false);
+            FHitResult Floor;
+            if (GetWorld()->LineTraceSingleByChannel(Floor, Feet + FVector::UpVector * 16.0,
+                    Feet - FVector::UpVector * 25.0, ECC_Pawn, Query)
+                && Orion->IsFixedWalkSurface(Floor.GetActor()) && Floor.ImpactNormal.Z >= 0.7)
+            {
+                const FVector Standing(Saved.X, Saved.Y, Floor.ImpactPoint.Z + HalfHeight + 3.0);
+                if (!GetWorld()->OverlapBlockingTestByChannel(Standing, FQuat::Identity, ECC_Pawn, Shape, Query))
+                {
+                    SpawnLocation = Standing;
+                    RestoredViewRotation = ShipTransform.TransformRotation(Profile.OrionSavedWalkFacing.Quaternion()).Rotator();
+                    SpawnRotation = FRotator(0.0, RestoredViewRotation.Yaw, 0.0);
+                    bRestoredWalkPosition = true;
+                }
+            }
+        }
+    }
+
     bool bStartInBed = false;
-    if (Bed)
+    if (!bRestoredWalkPosition && Bed)
     {
         const FTransform Anchor = Bed->GetActorTransform();
         const double HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
@@ -4548,9 +4683,40 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
     auto* Character = GetWorld()->SpawnActor<AStarshatterWarsCharacter>(CharacterClass, SpawnLocation, SpawnRotation, Spawn);
     if (!Character)
+    {
+        if (OrionBriefingRoom)
+        {
+            OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
+            OrionBriefingRoom = nullptr;
+        }
         return false;
+    }
 
+    Character->Tags.AddUnique(TEXT("OrionReadyingPawn"));
+    bGroundBriefingRoom = bGroundBase;
+    if (bGroundBriefingRoom)
+        Character->Tags.AddUnique(TEXT("GroundBriefing"));
     Character->ConfigureOrionWalkCamera();
+    Character->RestoreOrionPilotOutfit();
+
+    for (const FSortieRow& Row : ReadOrionSortieBoard(*Carrier, GetGameInstance()))
+    {
+        if (Row.bPlayer)
+        {
+            const FText PilotName = FText::FromString(Row.Pilot);
+            const FText Rank = FText::FromString(Row.Rank);
+            Character->SetOrionPilotInsignia(PilotName, Rank, FName(*Row.Squadron));
+            if (AActor* Cabin = Bed ? Bed->GetAttachParentActor() : nullptr)
+            {
+                TArray<AActor*> CabinActors;
+                Cabin->GetAttachedActors(CabinActors);
+                for (AActor* Actor : CabinActors)
+                    if (auto* Door = Cast<AOrionCabinetDoorActor>(Actor); Door && Door->IsWardrobe())
+                        Door->SetWardrobeIdentity(PilotName, Rank, FText::FromString(Row.Squadron));
+            }
+            break;
+        }
+    }
 
     PreviousReadyingPawn = PC.GetPawn();
     OrionReadyingPawn = Character;
@@ -4561,14 +4727,20 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
         return false;
     }
 
-    Orion->SpawnReadyingCrew(*CharacterClass, OrionReadyingCrew);
-    PC.SetControlRotation(SpawnRotation);
+    Character->RestoreOrionCarryItem();
+    if (Orion)
+        Orion->SpawnReadyingCrew(*CharacterClass, OrionReadyingCrew);
+    if (bRestoredWalkPosition)
+        Character->RestoreOrionStandingView(RestoredViewRotation);
+    else
+        PC.SetControlRotation(SpawnRotation);
     PC.SetViewTarget(Character);
     OrionBriefingSeat = Seat;
     OrionBriefingSequence = Briefing;
     if (bStartInBed)
-        Character->BeginPoseAction(TEXT("Sleep"), Bed->PoseAnimation, Bed->GetActorTransform(), true);
-    else if (Briefing && Seat && !MissionPtr->IsFreeFlight())
+        Character->BeginPoseAction(TEXT("Sleep"), Bed->PoseAnimation, Bed->GetActorTransform(), false,
+                                   Bed->PoseAnimation->GetPlayLength());
+    else if (!bRestoredWalkPosition && Briefing && Seat && !MissionPtr->IsFreeFlight())
         StartOrionBriefing(PC, *Character);
     if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC.GetLocalPlayer()))
     {
@@ -4579,10 +4751,141 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     if (MissionCameraRig) MissionCameraRig->RestoreVisibility(&PC);
     ClearMissionRotationInput();
     FInputModeGameAndUI Input;
+    if (UGameViewportClient* Viewport = GetWorld()->GetGameViewport())
+        Input.SetWidgetToFocus(Viewport->GetGameViewportWidget());
     Input.SetHideCursorDuringCapture(false);
     PC.SetInputMode(Input);
     PC.bShowMouseCursor = true;
     return true;
+}
+
+namespace
+{
+    void PlayBriefingLipSync(ANpcPilotCharacter& Presenter, UAudioComponent& Audio,
+        const FString& Speaker, const FString& RecordingPath)
+    {
+        const FString Name = FPackageName::GetShortName(FSoftObjectPath(RecordingPath).GetLongPackageName()) + TEXT("_Face");
+        const FString Package = TEXT("/Game/Audio/MissionLipSync/") + Speaker + TEXT("/") + Name;
+        if (!FPackageName::DoesPackageExist(Package)) return;
+        auto* Performance = LoadObject<UAnimSequence>(nullptr, *(Package + TEXT(".") + Name));
+        if (!Performance) return;
+
+        TArray<USkeletalMeshComponent*> Parts;
+        Presenter.GetComponents<USkeletalMeshComponent>(Parts, true);
+        for (USkeletalMeshComponent* Face : Parts)
+        {
+            const auto* Mesh = Face->GetSkeletalMeshAsset();
+            if (!Mesh || !Mesh->GetName().EndsWith(TEXT("_FaceMesh")) ||
+                Mesh->GetSkeleton() != Performance->GetSkeleton())
+                continue;
+            const auto OriginalMode = Face->GetAnimationMode();
+            Audio.OnAudioFinishedNative.AddWeakLambda(Face, [Face, OriginalMode](UAudioComponent*)
+            {
+                Face->SetAnimationMode(OriginalMode);
+            });
+            Face->PlayAnimation(Performance, false);
+            UE_LOG(LogTemp, Display, TEXT("[MissionBriefing] Playing facial animation %s"), *Package);
+            break;
+        }
+    }
+
+    FString PopulateOrionMissionBriefing(ULevel& Room, Ship& PlayerShip, AStarshatterWarsCharacter& PlayerCharacter,
+        const Mission& BriefingMission, bool bTraining, ANpcPilotCharacter*& Presenter)
+    {
+        SimElement* Flight = PlayerShip.GetElement();
+        FString SpeakerPreset;
+
+        AActor* Podium = nullptr;
+        TArray<AActor*> Seats;
+        for (AActor* Marker : Room.Actors)
+        {
+            if (!IsValid(Marker))
+                continue;
+            if (Marker->ActorHasTag(TEXT("Briefing.MissionPodium")))
+                Podium = Marker;
+            else if (Marker->ActorHasTag(TEXT("Briefing.MissionSeat")))
+                Seats.Add(Marker);
+        }
+        Seats.Sort([](const AActor& A, const AActor& B)
+        {
+            return A.GetFName().LexicalLess(B.GetFName());
+        });
+
+        static const TSoftObjectPtr<UAnimSequence> Seated(FSoftObjectPath(
+            TEXT("/Game/OrionWardrobe/Animation/MH_MM_Orion_SittingTalking.MH_MM_Orion_SittingTalking")));
+        static const TSoftObjectPtr<UAnimSequence> Standing(FSoftObjectPath(
+            TEXT("/Game/OrionWardrobe/Animation/MH_MM_Idle.MH_MM_Idle")));
+        UWorld* World = Room.GetWorld();
+        const FString RecordedPresenter = BriefingMission.GetRadioBriefingSpeaker();
+        const auto SpawnPresenter = [World, &Room, &SpeakerPreset, &Presenter, &BriefingMission, &RecordedPresenter](
+                AActor* Anchor, FName Callsign, bool bAtPodium)
+        {
+            auto CharacterClass = ResolveOrionNpcPilotCharacter(Callsign);
+            FString Preset = CharacterClass.ToSoftObjectPath().GetAssetName();
+            if (!(Preset.RemoveFromStart(TEXT("BP_MH_OrionPilot_")) && Preset.RemoveFromEnd(TEXT("_C"))))
+                Preset.Reset();
+            if (bAtPodium && !RecordedPresenter.IsEmpty() && BriefingMission.GetBriefingVoiceOverAsset(Preset).IsEmpty())
+            {
+                const FName RecordedCallsign = ResolveOrionNpcPilotCallsignForPresenter(RecordedPresenter);
+                if (!RecordedCallsign.IsNone())
+                {
+                    Callsign = RecordedCallsign;
+                    CharacterClass = ResolveOrionNpcPilotCharacter(Callsign);
+                    Preset = RecordedPresenter;
+                }
+            }
+            UClass* PilotClass = CharacterClass.LoadSynchronous();
+            if (!World || !Anchor || !PilotClass)
+                return false;
+            FActorSpawnParameters Params;
+            Params.OverrideLevel = &Room;
+            Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+            Params.bDeferConstruction = true;
+            const FTransform Transform = Anchor->GetActorTransform();
+            auto* Pilot = World->SpawnActor<ANpcPilotCharacter>(PilotClass, Transform, Params);
+            if (!Pilot)
+                return false;
+            Pilot->Callsign = Callsign;
+            Pilot->PresentationAnimation = (bAtPodium ? Standing : Seated).LoadSynchronous();
+            Pilot->AutoPossessAI = EAutoPossessAI::Disabled;
+            Pilot->SetActorEnableCollision(false);
+            Pilot->GetCharacterMovement()->GravityScale = 0.f;
+            Pilot->FinishSpawning(Transform);
+            if (bAtPodium)
+            {
+                Presenter = Pilot;
+                SpeakerPreset = MoveTemp(Preset);
+            }
+            return true;
+        };
+
+        if (bTraining)
+            SpawnPresenter(Podium, TEXT("Harbor"), true);
+
+        int32 NextSeat = 0;
+        for (int32 Index = 0; Flight && !Flight->IsSquadron() && Index < Flight->GetNumShips(); ++Index)
+        {
+            Ship* Member = Flight->GetShip(Index);
+            if (!Member || Member == &PlayerShip || Member->IsDead() || Member->IsDying())
+                continue;
+            const bool bAtPodium = !bTraining && Index == 0;
+            AActor* Anchor = bAtPodium ? Podium : Seats.IsValidIndex(NextSeat) ? Seats[NextSeat++] : nullptr;
+            const FName Callsign = ResolveOrionNpcPilotCallsign(*Member, PlayerCharacter.GetGameInstance());
+            if (!bTraining || Callsign != TEXT("Harbor"))
+                SpawnPresenter(Anchor, Callsign, bAtPodium);
+        }
+
+        if (!bTraining && Podium && Flight && !Flight->IsSquadron() && Flight->GetShip(0) == &PlayerShip)
+        {
+            const FVector Stand = Podium->GetActorLocation() +
+                FVector(0, 0, PlayerCharacter.GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+            PlayerCharacter.SetActorLocationAndRotation(Stand, Podium->GetActorRotation(), false, nullptr,
+                ETeleportType::TeleportPhysics);
+        }
+        else if (!Presenter && !RecordedPresenter.IsEmpty())
+            SpawnPresenter(Podium, NAME_None, true);
+        return SpeakerPreset;
+    }
 }
 
 void UMissionBriefingDlg::StartOrionBriefing(APlayerController& PC, AStarshatterWarsCharacter& Character)
@@ -4592,12 +4895,32 @@ void UMissionBriefingDlg::StartOrionBriefing(APlayerController& PC, AStarshatter
     auto* SequencePlayer = Briefing ? Briefing->GetSequencePlayer() : nullptr;
     if (bOrionBriefingStarted || !SequencePlayer || !Seat)
         return;
+    // A cinematic camera cut would interrupt the camera warmup used to dismiss the cover.
+    if (MissionSceneCover.IsValid())
+    {
+        bBriefingWaitingForSceneReveal = true;
+        return;
+    }
+    if (!Character.IsOrionPilotDressed() && !Character.RestoreOrionPilotOutfit())
+        return;
 
     static const TSoftObjectPtr<UAnimSequence> SeatAnimation(FSoftObjectPath(
         TEXT("/Game/ThirdPerson/Animations/Orion/SSW_A_chair_sit_01.SSW_A_chair_sit_01")));
     FTransform MeshSeat = Seat->GetActorTransform();
     MeshSeat.SetRotation((Seat->GetActorRotation() + FRotator(0.0, -90.0, 0.0)).Quaternion());
-    Character.BeginPoseAction(TEXT("SquadronBriefing"), SeatAnimation.LoadSynchronous(), MeshSeat, true);
+    Sim* Simulation = Sim::GetSim();
+    Ship* PlayerShip = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    SimElement* Flight = PlayerShip ? PlayerShip->GetElement() : nullptr;
+    const bool bTraining = CampaignPtr && CampaignPtr->IsTraining();
+    const bool bPlayerLeads = !bTraining && Flight && Flight->GetNumShips() > 0 && Flight->GetShip(0) == PlayerShip;
+    ANpcPilotCharacter* Presenter = nullptr;
+    FString SpeakerPreset = PlayerShip && MissionPtr && Briefing->GetLevel()
+        ? PopulateOrionMissionBriefing(*Briefing->GetLevel(), *PlayerShip, Character, *MissionPtr, bTraining, Presenter)
+        : FString();
+    if (SpeakerPreset.IsEmpty() && !Presenter && MissionPtr)
+        SpeakerPreset = MissionPtr->GetRadioBriefingSpeaker();
+    if (!bPlayerLeads)
+        Character.BeginPoseAction(TEXT("SquadronBriefing"), SeatAnimation.LoadSynchronous(), MeshSeat, false);
     auto* Data = NewObject<UDefaultLevelSequenceInstanceData>(Briefing);
     Data->TransformOrigin = OrionBriefingOrigin;
     Briefing->DefaultInstanceData = Data;
@@ -4606,10 +4929,14 @@ void UMissionBriefingDlg::StartOrionBriefing(APlayerController& PC, AStarshatter
     bOrionBriefingStarted = true;
     bOrionBriefingPlaying = true;
     Character.DisableInput(&PC);
+    if (bGroundBriefingRoom)
+        SequencePlayer->SetDisableCameraCuts(true);
     SequencePlayer->Play();
+    ShowOrionBriefingCaptions(SpeakerPreset);
+    if (Presenter && MissionPtr)
+        if (UAudioComponent* Audio = OrionBriefingAudio.Get())
+            PlayBriefingLipSync(*Presenter, *Audio, SpeakerPreset, MissionPtr->GetBriefingVoiceOverAsset(SpeakerPreset));
     UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Played the Deck 12 squadron sequence."));
-    if (MissionPtr)
-        ShowOrionBriefingCaptions(MissionPtr->GetRadioBriefingSpeaker());
 }
 
 void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset)
@@ -4640,7 +4967,7 @@ void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset
                 .Padding(FMargin(20, 12))
                 [
                     SAssignNew(OrionBriefingCaption, STextBlock)
-                    .Font(MissionUIStyle::GetInfoLabelFont(22))
+                    .Font(MissionUIStyle::GetCaptionFont())
                     .ColorAndOpacity(FLinearColor::White)
                     .AutoWrapText(true)
                     .Justification(ETextJustify::Center)
@@ -4717,9 +5044,25 @@ void UMissionBriefingDlg::ClearOrionBriefingCaptions()
     OrionCaptionIndex = 0;
 }
 
+bool UMissionBriefingDlg::TryLeaveGroundBriefing(AStarshatterWarsCharacter& Character, bool bExecute)
+{
+    Sim* Simulation = Sim::GetSim();
+    Ship* Fighter = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    if (!bGroundBriefingRoom || bOrionBriefingPlaying || !bOrionBriefingStarted ||
+        OrionReadyingPawn.Get() != &Character || !Fighter || Fighter->IsDead())
+        return false;
+
+    if (bExecute)
+        bGroundBriefingReleased = true;
+    return true;
+}
+
 void UMissionBriefingDlg::CloseOrionReadyingRoom()
 {
+    bGroundBriefingRoom = false;
     ClearOrionBriefingCaptions();
+    CloseOrionInformation();
+    CloseOrionCabinLibrary();
     for (const TWeakObjectPtr<APawn>& Crew : OrionReadyingCrew)
         if (APawn* Walker = Crew.Get())
             Walker->Destroy();
@@ -4729,16 +5072,13 @@ void UMissionBriefingDlg::CloseOrionReadyingRoom()
         OrionStarboardBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
         OrionStarboardBriefingRoom = nullptr;
     }
-    APawn* Character = OrionReadyingPawn.Get();
-    OrionReadyingPawn.Reset();
-    if (IsValid(Character))
-    {
     if (auto* Sequence = OrionBriefingPlayer.Get())
         Sequence->Stop();
     OrionBriefingPlayer.Reset();
     bOrionBriefingPlaying = false;
     bAttemptedOrionBriefing = false;
     bOrionBriefingStarted = false;
+    bBriefingWaitingForSceneReveal = false;
     OrionBriefingSeat.Reset();
     OrionBriefingSequence.Reset();
     if (OrionBriefingRoom)
@@ -4746,8 +5086,15 @@ void UMissionBriefingDlg::CloseOrionReadyingRoom()
         OrionBriefingRoom->SetIsRequestingUnloadAndRemoval(true);
         OrionBriefingRoom = nullptr;
     }
+    APawn* Character = OrionReadyingPawn.Get();
+    OrionReadyingPawn.Reset();
+    if (IsValid(Character))
+    {
         if (APlayerController* PC = GetOwningPlayer(); PC && PC->GetPawn() == Character)
         {
+            const auto* Walker = Cast<AStarshatterWarsCharacter>(Character);
+            if (Walker && Walker->HasBoardedOrionFighter() && MissionCameraRig)
+                MissionCameraRig->BeginBoardingBlend(*PC);
             PC->UnPossess();
             if (APawn* Previous = PreviousReadyingPawn.Get()) PC->Possess(Previous);
         }
@@ -5046,12 +5393,20 @@ namespace
 void UMissionBriefingDlg::ToggleFlightReference()
 {
     if (ReferencePopup) { CloseFlightReference(); return; }
+    OpenFlightReference();
+}
+
+void UMissionBriefingDlg::OpenFlightReference(const FString& RepairContext, const FString& RepairFilter)
+{
     if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
+    if (ReferencePopup) CloseFlightReference();
 
     ClearMissionRotationInput();
     FlightReferenceWidget = CreateWidget<UFlightTacticalReferenceDlg>(GetOwningPlayer(),
         ResolveFlightPopupClass<UFlightTacticalReferenceDlg>(GetGameInstance(), TEXT("UI.TacticalPopupClass")));
     if (!FlightReferenceWidget) return;
+    FlightReferenceWidget->RepairContext = RepairContext;
+    FlightReferenceWidget->RepairFilter = RepairFilter;
     AddFloatingPanel(ReferencePopup, FlightReferenceWidget->TakeWidget(), TEXT("Tactical Reference"), 1,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseFlightReference));
 }
@@ -5267,20 +5622,26 @@ void UMissionBriefingDlg::TogglePlayers()
     if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
 
     ClearMissionRotationInput();
-    PlayersWidget = CreateWidget<UFlightLogbookDlg>(GetOwningPlayer(),
-        ResolveFlightPopupClass<UFlightLogbookDlg>(GetGameInstance(), TEXT("UI.PlayersPopupClass")));
+    PlayersWidget = CreatePlayerLogbook();
     if (PlayersWidget)
-        {
-            PlayersWidget->OnOpenShipSkins=FSimpleDelegate::CreateUObject(this,&UMissionBriefingDlg::ToggleShipSkins);
-            PlayersWidget->OnOpenHangar = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleHangar);
-            PlayersWidget->OnOpenSkills = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleSkills);
-            PlayersWidget->OnOpenAwards = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleAwards);
-            PlayersWidget->OnOpenWallet = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleWallet);
-            PlayersWidget->OnOpenGuilds = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleGuilds);
-        }
-    if (PlayersWidget)
-        AddFloatingPanel(PlayersPopup, PlayersWidget->BuildPanelContent(GetGameInstance()), TEXT("Player Logbook"), 1,
+        AddFloatingPanel(PlayersPopup, PlayersWidget->TakeWidget(), TEXT("Player Logbook"), 1,
             FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ClosePlayers));
+}
+
+UFlightLogbookDlg* UMissionBriefingDlg::CreatePlayerLogbook()
+{
+    auto* Logbook = CreateWidget<UFlightLogbookDlg>(GetOwningPlayer(),
+        ResolveFlightPopupClass<UFlightLogbookDlg>(GetGameInstance(), TEXT("UI.PlayersPopupClass")));
+    if (Logbook)
+        {
+            Logbook->OnOpenShipSkins=FSimpleDelegate::CreateUObject(this,&UMissionBriefingDlg::ToggleShipSkins);
+            Logbook->OnOpenHangar = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleHangar);
+            Logbook->OnOpenSkills = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleSkills);
+            Logbook->OnOpenAwards = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleAwards);
+            Logbook->OnOpenWallet = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleWallet);
+            Logbook->OnOpenGuilds = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleGuilds);
+        }
+    return Logbook;
 }
 
 void UMissionBriefingDlg::ClosePlayers()
@@ -5490,12 +5851,28 @@ void UMissionBriefingDlg::OpenAgentsPanel(bool bOrionOnly)
     AgentsWidget = CreateWidget<UAgentsDlg>(GetOwningPlayer(), AgentClass);
     if (!AgentsWidget) return;
     AgentsWidget->SetMenuManager(manager);
-    if (bOrionOnly) AgentsWidget->SetOrionOnly();
-    AgentsWidget->SetCanLaunch(TDelegate<bool()>::CreateWeakLambda(this, [this]()
+    const auto CanUseOrionAssignments = [this]()
+    {
+        TGuardValue<bool> Terminal(bOpeningOrionTerminal, true);
+        const auto* PC = GetOwningPlayer();
+        auto* Simulation = Sim::GetSim();
+        const Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+        const Ship* Carrier = Pilot ? Pilot->GetCarrier() : nullptr;
+        return PC && Cast<AStarshatterWarsCharacter>(PC->GetPawn()) && CanOpenFlightPanel() &&
+            Pilot && Pilot->GetDock() && Pilot->GetFlightPhase() < EOPSMode::LOCKED &&
+            Carrier && !Carrier->IsDead() && Cast<AOrionShipActor>(Carrier->GetNativePresentation());
+    };
+    if (bOrionOnly)
+    {
+        AgentsWidget->SetOrionOnly();
+        AgentsWidget->SetCanAcceptTraining(TDelegate<bool()>::CreateWeakLambda(this, CanUseOrionAssignments));
+    }
+    AgentsWidget->SetCanLaunch(TDelegate<bool()>::CreateWeakLambda(this, [this, bOrionOnly, CanUseOrionAssignments]()
     {
         const Sim* Simulation = Sim::GetSim();
         return MissionPtr && MissionPtr->IsFreeFlight() &&
-            (CanOpenMarketplace() || (Simulation && FStationServices::IsDocked() && CanOpenFlightPanel()));
+            ((bOrionOnly && CanUseOrionAssignments()) || CanOpenMarketplace() ||
+                (Simulation && FStationServices::IsDocked() && CanOpenFlightPanel()));
     }));
     AddFloatingPanel(AgentsPopup, AgentsWidget->TakeWidget(), bOrionOnly ? TEXT("Orion Assignments") : TEXT("Agents"), 1,
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseAgents));
@@ -5510,12 +5887,19 @@ void UMissionBriefingDlg::CloseAgents()
 void UMissionBriefingDlg::ToggleContracts()
 {
     if (ContractsPopup) { CloseContracts(); return; }
+    OpenContracts({});
+}
+
+void UMissionBriefingDlg::OpenContracts(FGuid RepairJourney)
+{
     if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
+    if (ContractsPopup) CloseContracts();
 
     ClearMissionRotationInput();
     ContractsWidget = CreateWidget<UContractsDlg>(GetOwningPlayer(),
         ResolveFlightPopupClass<UContractsDlg>(GetGameInstance(), TEXT("UI.ContractsPopupClass")));
     if (!ContractsWidget) return;
+    ContractsWidget->InitialRepairJourney = RepairJourney;
     const TWeakObjectPtr<UMissionBriefingDlg> Briefing(this);
     ContractsWidget->OpenChart=[Briefing](const FNavigationDestination& Destination,bool bSetRoute)
     {
@@ -5572,7 +5956,28 @@ void UMissionBriefingDlg::ToggleEngineering()
     EngineeringPanelWidget->OnPanelClosed=FSimpleDelegate::CreateWeakLambda(this,[this](){CloseEngineering();});
     EngineeringPanelWidget->OnExitMenuRequested = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleMissionMenu);
     EngineeringPanelWidget->SetVisibility(ESlateVisibility::Visible);
-    AddFloatingPanel(EngineeringPopup, EngineeringPanelWidget->TakeWidget(), TEXT("Engineering"), 0, FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseEngineering));
+    const auto EngineeringContent = SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(6.f)
+        [
+            SNew(SButton).Text(INVTEXT("Ship repair and spares"))
+            .OnClicked_Lambda([this]()
+            {
+                if (!FleetOperationsWidget)
+                    ToggleFleetOperationsPopup();
+                if (FleetOperationsWidget)
+                {
+                    FleetOperationsWidget->ShowCurrentShipRepair();
+                    CloseEngineering();
+                }
+                return FReply::Handled();
+            })
+        ]
+        + SVerticalBox::Slot().FillHeight(1.f)
+        [
+            EngineeringPanelWidget->TakeWidget()
+        ];
+    AddFloatingPanel(EngineeringPopup, EngineeringContent, TEXT("Engineering"), 0,
+        FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseEngineering));
 }
 
 void UMissionBriefingDlg::CloseEngineering()
@@ -5662,28 +6067,91 @@ void UMissionBriefingDlg::CloseObjectivesPopup()
 
 void UMissionBriefingDlg::ToggleFlightOpsPopup()
 {
-    if (FlightOpsPopup) { CloseFlightOpsPopup(); return; }
+    if (FlightOpsPopup)
+    {
+        const bool bWasCarrierOperations = FlightOpsPanelWidget != nullptr;
+        CloseFlightOpsPopup();
+        if (bWasCarrierOperations) return;
+    }
     if (!CanOpenFlightPanel() || !FlightPanelCanvas) return;
     APlayerController* PC=GetOwningPlayer();
     if (!PC) return;
     ClearMissionRotationInput();
     if (MissionCameraRig) MissionCameraRig->LookX=MissionCameraRig->LookY=MissionCameraRig->RangeInput=0;
-    UClass* PanelClass = LoadClass<UFlightOpsDlg>(nullptr,
-        TEXT("/Game/Screens/inGame/WBP_FlightOps.WBP_FlightOps_C"));
-    FlightOpsPanelWidget = CreateWidget<UFlightOpsDlg>(PC, PanelClass ? PanelClass : UFlightOpsDlg::StaticClass());
+    FlightOpsPanelWidget = CreateWidget<UCarrierOperationsDlg>(PC,
+        ResolveFlightPopupClass<UCarrierOperationsDlg>(GetGameInstance(), TEXT("UI.CarrierOperationsPopupClass")));
     if (!FlightOpsPanelWidget) return;
     FlightOpsPanelWidget->OnPanelClosed = FSimpleDelegate::CreateWeakLambda(this, [this]() { CloseFlightOpsPopup(); });
     FlightOpsPanelWidget->OnExitMenuRequested = FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::ToggleMissionMenu);
     FlightOpsPanelWidget->SetVisibility(ESlateVisibility::Visible);
-    AddFloatingPanel(FlightOpsPopup, FlightOpsPanelWidget->TakeWidget(), TEXT("Flight Ops"), 4, FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseFlightOpsPopup));
+    AddFloatingPanel(FlightOpsPopup, FlightOpsPanelWidget->TakeWidget(), TEXT("Carrier Operations"), 4, FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseFlightOpsPopup));
+}
+
+void UMissionBriefingDlg::ToggleFleetOperationsPopup()
+{
+    if (FlightOpsPopup)
+    {
+        const bool bWasFleetOperations = FleetOperationsWidget != nullptr;
+        CloseFlightOpsPopup();
+        if (bWasFleetOperations) return;
+    }
+    if (!CanOpenFlightPanel() || !FlightPanelCanvas || !GetOwningPlayer()) return;
+    ClearMissionRotationInput();
+    if (MissionCameraRig) MissionCameraRig->LookX=MissionCameraRig->LookY=MissionCameraRig->RangeInput=0;
+    FleetOperationsWidget = CreateWidget<UFleetOperationsDlg>(GetOwningPlayer(),
+        ResolveFlightPopupClass<UFleetOperationsDlg>(GetGameInstance(), TEXT("UI.FleetOperationsPopupClass")));
+    if (!FleetOperationsWidget) return;
+    const TWeakObjectPtr<UMissionBriefingDlg> Briefing(this);
+    FleetOperationsWidget->OpenReportOnMap = [Briefing](const FFleetRadioReport& Report)
+    {
+        if (auto* Owner = Briefing.Get())
+        {
+            Owner->OpenNavigationPanel({});
+            if (Owner->NavigationPanelWidget)
+                Owner->NavigationPanelWidget->BrowseChart(
+                    {ENavigationDestinationKind::Sector, Report.System, Report.Sector, Report.Sector}, false);
+        }
+    };
+    FleetOperationsWidget->OpenRecovery = [Briefing](const FFleetRadioReport& Report)
+    {
+        if (auto* Owner = Briefing.Get()) Owner->OpenFleetReportRecovery(Report);
+    };
+    FleetOperationsWidget->OpenRepairManual = [Briefing](const FString& Context, const FString& Filter)
+    {
+        if (auto* Owner = Briefing.Get()) Owner->OpenFlightReference(Context, Filter);
+    };
+    FleetOperationsWidget->OpenRepairFreight = [Briefing](FGuid Journey)
+    {
+        if (auto* Owner = Briefing.Get()) Owner->OpenContracts(Journey);
+    };
+    AddFloatingPanel(FlightOpsPopup, FleetOperationsWidget->TakeWidget(), TEXT("Fleet Operations"), 4,
+        FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseFlightOpsPopup));
+}
+
+void UMissionBriefingDlg::OpenFleetReportRecovery(const FFleetRadioReport& Report)
+{
+    if (!CanOpenFlightPanel() || !FlightPanelCanvas || !GetOwningPlayer())
+        return;
+    CloseFlightOpsPopup();
+    FleetReportRecovery = CreateWidget<UCarrierRecoveryDlg>(GetOwningPlayer(),
+        ResolveFlightPopupClass<UCarrierRecoveryDlg>(GetGameInstance(), TEXT("UI.CarrierRecoveryPopupClass")));
+    if (FleetReportRecovery)
+    {
+        FleetReportRecovery->FocusReport = Report;
+        AddFloatingPanel(FlightOpsPopup, FleetReportRecovery->TakeWidget(), TEXT("Carrier Recovery"), 4,
+            FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseFlightOpsPopup));
+    }
 }
 
 void UMissionBriefingDlg::CloseFlightOpsPopup()
 {
+    FleetReportRecovery = nullptr;
     if (!FlightOpsPopup) return;
     RemoveFloatingPanel(FlightOpsPopup);
     if (FlightOpsPanelWidget) FlightOpsPanelWidget->RemoveFromParent();
     FlightOpsPanelWidget = nullptr;
+    if (FleetOperationsWidget) FleetOperationsWidget->RemoveFromParent();
+    FleetOperationsWidget = nullptr;
 }
 
 
@@ -5726,14 +6194,361 @@ void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
 
 bool UMissionBriefingDlg::HandleOrionWalkthroughEscape(APlayerController& Player)
 {
-    if (&Player != GetOwningPlayer() || !OrionReadyingPawn.IsValid() || Player.GetPawn() != OrionReadyingPawn.Get())
+    if (&Player != GetOwningPlayer())
         return false;
-    ToggleMissionMenu();
+    if (OrionInformationPopup)
+    {
+        CloseOrionInformation();
+        return true;
+    }
+    if (!OrionReadyingPawn.IsValid() || Player.GetPawn() != OrionReadyingPawn.Get())
+        return false;
+    if (CabinLibraryPopup)
+        CloseOrionCabinLibrary();
+    else
+        ToggleMissionMenu();
     return true;
 }
 
-bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen)
+namespace
 {
+class SOrionPulseTrace : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SOrionPulseTrace) {}
+        SLATE_ATTRIBUTE(float, Pulse)
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments& Args)
+    {
+        Pulse = Args._Pulse;
+        ForceVolatile(true);
+    }
+
+private:
+    FVector2D ComputeDesiredSize(float) const override { return FVector2D(260, 46); }
+
+    int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
+        FSlateWindowElementList& Elements, int32 Layer, const FWidgetStyle&, bool) const override
+    {
+        const FVector2D Size = Geometry.GetLocalSize();
+        const float BeatsPerSecond = Pulse.Get(68.f) / 60.f;
+        if (BeatsPerSecond <= 0.f)
+            return Layer;
+
+        const double Now = FPlatformTime::Seconds();
+        TArray<FVector2f> Points;
+        constexpr int32 PointCount = 241;
+        Points.Reserve(PointCount);
+        for (int32 Index = 0; Index < PointCount; ++Index)
+        {
+            const double Fraction = static_cast<double>(Index) / (PointCount - 1);
+            const double Phase = FMath::Frac((Now - 3.5 * (1.0 - Fraction)) * BeatsPerSecond);
+            const auto Peak = [Phase](double Center, double Width)
+            {
+                return FMath::Max(0.0, 1.0 - FMath::Abs(Phase - Center) / Width);
+            };
+            const double Signal = .12 * Peak(.16, .06) - .16 * Peak(.33, .035)
+                + .64 * Peak(.40, .04) - .24 * Peak(.47, .04) + .17 * Peak(.67, .10);
+            Points.Emplace(static_cast<float>(Size.X * Fraction), static_cast<float>(Size.Y * (.69 - Signal)));
+        }
+        FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), Points,
+            ESlateDrawEffect::None, FLinearColor(.25f, .92f, .87f), true, 1.5f);
+        return Layer;
+    }
+
+    TAttribute<float> Pulse;
+};
+}
+
+bool UMissionBriefingDlg::ToggleOrionInformation(APlayerController& Player)
+{
+    if (&Player != GetOwningPlayer())
+        return false;
+
+    if (OrionInformationPopup)
+    {
+        CloseOrionInformation();
+        return true;
+    }
+    if (!MissionPtr || !bLiveMissionStarted || bMissionCompleteHandedOff || !FlightPanelCanvas ||
+        !MissionSystemLevel || !MissionSystemLevel->IsLevelVisible() ||
+        !OrionInformationButtons || !GetWorld() || GetWorld()->IsPaused() || TravelTransition ||
+        MissionSceneCover || (MissionQuitMenu && MissionQuitMenu->IsMenuShown()))
+        return false;
+
+    const TWeakObjectPtr<AStarshatterWarsCharacter> Pilot = Cast<AStarshatterWarsCharacter>(Player.GetPawn());
+    using EVital = AStarshatterWarsCharacter::EOrionVital;
+    const TWeakObjectPtr<USSWRuntimeSubsystem> Runtime = GetGameInstance()
+        ? GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>() : nullptr;
+    const auto MakeVital = [Pilot, Runtime](EVital Vital, EShipSystemIcon Icon, const FText& Label, int32 FontSize)
+    {
+        return SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 3, 0)
+            [SNew(SShipSystemIcon).Icon(Icon)]
+            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+            [
+                SNew(STextBlock).Font(MissionUIStyle::GetInfoLabelFont(FontSize))
+                .Text_Lambda([Pilot, Runtime, Label, Vital]()
+                {
+                    if (Vital == EVital::Temperature && Runtime.IsValid())
+                    {
+                        if (const FPlanetClimateSample* Ground = Runtime->GetActiveGroundClimate())
+                            return FText::Format(INVTEXT("{0} {1} C"), Label, FMath::RoundToInt(Ground->TemperatureCelsius));
+                    }
+                    return Pilot.IsValid() ? FText::Format(INVTEXT("{0} {1}"), Label, Pilot->GetOrionVital(Vital)) : FText::GetEmpty();
+                })
+                .ToolTipText_Lambda([Runtime, Vital]()
+                {
+                    if (Vital != EVital::Temperature || !Runtime.IsValid())
+                        return FText::GetEmpty();
+                    const FPlanetClimateSample* Ground = Runtime->GetActiveGroundClimate();
+                    if (!Ground)
+                        return FText::GetEmpty();
+
+                    static const FText WeatherLabels[] = { INVTEXT("Clear"), INVTEXT("High clouds"),
+                        INVTEXT("Moderate clouds"), INVTEXT("Overcast"), INVTEXT("Fog"), INVTEXT("Storm") };
+                    static_assert(UE_ARRAY_COUNT(WeatherLabels) == Weather::NUM_STATES);
+                    const int32 TotalMinutes = FMath::FloorToInt(Ground->LocalHour * 60.);
+                    const FText Clock = FText::FromString(FString::Printf(TEXT("%02d:%02d"), TotalMinutes / 60, TotalMinutes % 60));
+                    return FText::Format(INVTEXT("{0} local  |  {1}  |  {2}"), Clock,
+                        WeatherLabels[Ground->WeatherState], FText::FromName(Ground->Biome));
+                })
+            ];
+    };
+    const auto MakeStaminaAid = [Pilot](FName Item, const FText& Label)
+    {
+        return SNew(SButton).ButtonStyle(&OrionSystemsTileStyle()).Text(Label).ContentPadding(FMargin(8.f, 3.f))
+            .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Uses one item from the active cargo hold. Repeated doses can cause sickness and injury.")))
+            .Visibility_Lambda([Pilot, Item]()
+            {
+                return Pilot.IsValid() && Pilot->CanUseOrionStaminaAid(Item) ? EVisibility::Visible : EVisibility::Collapsed;
+            })
+            .OnClicked_Lambda([Pilot, Item]()
+            {
+                if (Pilot.IsValid()) Pilot->UseOrionStaminaAid(Item);
+                return FReply::Handled();
+            });
+    };
+    const auto Content = SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(14.f, 12.f, 14.f, 0.f)
+        [
+            SNew(SBox).HeightOverride(2.f)
+            [
+                SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")))
+                .BorderBackgroundColor_Lambda([]() { return SShipSystemIcon::GetHUDTint(); })
+            ]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(14.f, 10.f, 14.f, 0.f)
+        [
+            SNew(SBorder).BorderImage(&FlightPanelStyle::Glass()).Padding(FMargin(10.f, 6.f))
+            .Visibility(Pilot.IsValid() ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+            [
+                SNew(SVerticalBox)
+                + SVerticalBox::Slot().AutoHeight()
+                [
+                    SNew(SHorizontalBox)
+                    + SHorizontalBox::Slot().FillWidth(1)[MakeVital(EVital::Pressure, EShipSystemIcon::PressureGauge, INVTEXT("BP"), 17)]
+                    + SHorizontalBox::Slot().FillWidth(1)[MakeVital(EVital::Pulse, EShipSystemIcon::Pulse, INVTEXT("Pulse"), 17)]
+                    + SHorizontalBox::Slot().FillWidth(1)[MakeVital(EVital::Temperature, EShipSystemIcon::Thermometer, INVTEXT("Temp"), 17)]
+                ]
+                + SVerticalBox::Slot().AutoHeight()
+                [
+                    SNew(SOrionPulseTrace).Pulse_Lambda([Pilot]() { return Pilot.IsValid() ? Pilot->GetOrionPulse() : 0.f; })
+                ]
+                + SVerticalBox::Slot().AutoHeight()
+                [
+                    SNew(SHorizontalBox)
+                    + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 10, 0)[MakeVital(EVital::Health, EShipSystemIcon::Medical, INVTEXT("Health"), 12)]
+                    + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 10, 0)[MakeVital(EVital::Stamina, EShipSystemIcon::Override, INVTEXT("Stamina"), 12)]
+                    + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 10, 0)[MakeVital(EVital::Hunger, EShipSystemIcon::Meals, INVTEXT("Hunger"), 12)]
+                    + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 10, 0)[MakeVital(EVital::Hydration, EShipSystemIcon::Liquid, INVTEXT("Hydration"), 12)]
+                    + SHorizontalBox::Slot().AutoWidth()[MakeVital(EVital::Cold, EShipSystemIcon::Snowflake, INVTEXT("Cold"), 12)]
+                ]
+            ]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(14.f, 6.f, 14.f, 0.f)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)
+            [MakeStaminaAid(TEXT("stim"), INVTEXT("USE FIELD STIM"))]
+            + SHorizontalBox::Slot().AutoWidth()
+            [MakeStaminaAid(TEXT("stamina pack"), INVTEXT("USE STAMINA PACK"))]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(12.f, 8.f, 12.f, 12.f)
+        [
+            OrionInformationButtons.ToSharedRef()
+        ];
+    const auto Window = SNew(SFlightPanelWindow)
+        .Title(Pilot.IsValid() ? INVTEXT("PERSONNEL SYSTEMS") : INVTEXT("FLIGHT SYSTEMS"))
+        .OnClose(FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseOrionInformation))
+        [Content];
+    const FVector2D NativeSize(718.f, Pilot.IsValid() ? 354.f : 216.f);
+    OrionInformationPopup = SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
+        [SNew(SBox).WidthOverride(NativeSize.X).HeightOverride(NativeSize.Y)[Window]];
+    FlightPanelCanvas->AddSlot()
+        .Anchors(FAnchors(.5f,.46f)).Alignment(FVector2D(.5f,.5f)).ZOrder(++FlightPanelZ)
+        .Offset(TAttribute<FMargin>::CreateLambda([this, NativeSize]()
+        {
+            const FVector2D View = FlightPanelCanvas->GetCachedGeometry().GetLocalSize();
+            const double Scale = FMath::Clamp(FMath::Min(View.X * .94 / NativeSize.X, View.Y * .82 / NativeSize.Y), 0., 1.);
+            return FMargin(0,0,NativeSize.X * Scale,NativeSize.Y * Scale);
+        }))
+        [OrionInformationPopup.ToSharedRef()];
+    UpdateFlightPanelInput(Window);
+    return true;
+}
+
+void UMissionBriefingDlg::CloseOrionInformation()
+{
+    RemoveFloatingPanel(OrionInformationPopup);
+}
+
+bool UMissionBriefingDlg::OpenOrionWardrobe(AStarshatterWarsCharacter& Character)
+{
+    const APlayerController* PC = GetOwningPlayer();
+    if (!PC || PC->GetPawn() != &Character || OrionReadyingPawn.Get() != &Character ||
+        !FlightPanelCanvas || !GetWorld() || GetWorld()->IsPaused() || bMissionCompleteHandedOff ||
+        TravelTransition || MissionSceneCover || (MissionQuitMenu && MissionQuitMenu->IsMenuShown()))
+        return false;
+
+    CloseOrionCabinLibrary();
+    TGuardValue<bool> TerminalFrame(bOpeningOrionTerminal, true);
+    CabinWardrobe = CreateWidget<UPlayerWardrobeDlg>(GetOwningPlayer(),
+        ResolveFlightPopupClass<UPlayerWardrobeDlg>(GetGameInstance(), TEXT("UI.PlayerWardrobePopupClass")));
+    if (!CabinWardrobe)
+        return false;
+    CabinWardrobe->ChangeOutfit = [Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)](bool bDutyJumpsuit)
+    {
+        return Pilot.IsValid() && Pilot->ChangeOrionPilotOutfit(bDutyJumpsuit);
+    };
+    if (const auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>())
+        CabinWardrobe->OwnedClothing = Players->GetPlayerInfo().OwnedClothing;
+    CabinWardrobe->ChangeArmor = [Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)](FName Variant)
+    {
+        return Pilot.IsValid() && Pilot->EquipOrionArmorVariant(Variant);
+    };
+    CabinWardrobe->ChangeBaseLayer = [Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)](bool)
+    {
+        return Pilot.IsValid() && Pilot->ChangeOrionPilotToBaseLayer();
+    };
+    CabinWardrobe->CanRemoveBoots =[Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)]()
+    {
+        return Pilot.IsValid() && Pilot->CanRemoveOrionWardrobeBoots();
+    };
+    CabinWardrobe->ChangeBoots = [Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)](bool bWear)
+    {
+        return Pilot.IsValid() && Pilot->SetOrionWardrobeBoots(bWear);
+    };
+    CabinWardrobe->ChangeHelmet = [Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)](bool bWear)
+    {
+        return Pilot.IsValid() && Pilot->SetOrionWardrobeHelmet(bWear);
+    };
+    CabinWardrobe->WearingBoots = [Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)]()
+    {
+        return Pilot.IsValid() && Pilot->PilotWardrobe->HasGarment(EOrionPilotGarment::Boots);
+    };
+    CabinWardrobe->WearingHelmet = [Pilot = TWeakObjectPtr<AStarshatterWarsCharacter>(&Character)]()
+    {
+        return Pilot.IsValid() && Pilot->PilotWardrobe->GetHelmetState() == EOrionPilotHelmetState::Worn;
+    };
+    AddFloatingPanel(CabinLibraryPopup, CabinWardrobe->TakeWidget(), TEXT("Wardrobe"), 1,
+        FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseOrionCabinLibrary), false, 0.5);
+    return true;
+}
+
+bool UMissionBriefingDlg::OpenOrionCabinLibrary(AOrionReadyRoomTerminal* Terminal)
+{
+    APlayerController* PC = GetOwningPlayer();
+    if (!PC || !OrionReadyingPawn.IsValid() || PC->GetPawn() != OrionReadyingPawn.Get() ||
+        !FlightPanelCanvas || !GetWorld() || GetWorld()->IsPaused() || bMissionCompleteHandedOff ||
+        TravelTransition || MissionSceneCover || (MissionQuitMenu && MissionQuitMenu->IsMenuShown()))
+        return false;
+    if (CabinLibraryPopup)
+        return true;
+
+    CabinPlayer = CreatePlayerLogbook();
+    if (!CabinPlayer)
+        return false;
+    const auto ReferenceHost = SNew(SBox);
+    const auto Pages = SNew(SWidgetSwitcher)
+        + SWidgetSwitcher::Slot()[CabinPlayer->TakeWidget()]
+        + SWidgetSwitcher::Slot()[ReferenceHost]
+        + SWidgetSwitcher::Slot()[SNew(STextBlock).Text(INVTEXT("Select a screen")).Font(MissionUIStyle::GetRowFont(14))];
+    Pages->SetActiveWidgetIndex(2);
+    const auto ShowMap = [this, Monitor = TWeakObjectPtr<AOrionReadyRoomTerminal>(Terminal)](bool bSector)
+    {
+        if (auto* Display = Monitor.Get())
+            Display->SetCabinMap(bSector);
+        TGuardValue<bool> TerminalFrame(bOpeningOrionTerminal, true);
+        OpenNavigationPanel(bSector);
+        return FReply::Handled();
+    };
+    const TWeakPtr<SWidgetSwitcher> WeakPages = Pages;
+    const TWeakPtr<SBox> WeakHost = ReferenceHost;
+    TGuardValue<bool> TerminalFrame(bOpeningOrionTerminal, true);
+    AddFloatingPanel(CabinLibraryPopup,
+        SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
+            [SNew(SButton).Text(INVTEXT("System")).OnClicked_Lambda([ShowMap]() { return ShowMap(false); })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
+            [SNew(SButton).Text(INVTEXT("Sector")).OnClicked_Lambda([ShowMap]() { return ShowMap(true); })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
+            [
+                SNew(SButton).Text(INVTEXT("Player")).OnClicked_Lambda([WeakPages, WeakHost]()
+                {
+                    if (const auto View = WeakPages.Pin())
+                    {
+                        if (const auto Host = WeakHost.Pin())
+                            Host->SetContent(SNullWidget::NullWidget);
+                        View->SetActiveWidgetIndex(0);
+                    }
+                    return FReply::Handled();
+                })
+            ]
+            + SHorizontalBox::Slot().AutoWidth()
+            [
+                SNew(SButton).Text(INVTEXT("Tactical Reference")).OnClicked_Lambda([WeakPages, WeakHost, Owner = TWeakObjectPtr<UMissionBriefingDlg>(this)]()
+                {
+                    auto* Screen = Owner.Get();
+                    const auto View = WeakPages.Pin();
+                    const auto Host = WeakHost.Pin();
+                    if (!Screen || !View || !Host)
+                        return FReply::Handled();
+                    if (!Screen->CabinReference)
+                        Screen->CabinReference = CreateWidget<UFlightTacticalReferenceDlg>(Screen->GetOwningPlayer(),
+                            ResolveFlightPopupClass<UFlightTacticalReferenceDlg>(Screen->GetGameInstance(), TEXT("UI.TacticalPopupClass")));
+                    if (Screen->CabinReference)
+                    {
+                        Host->SetContent(Screen->CabinReference->TakeWidget());
+                        View->SetActiveWidgetIndex(1);
+                    }
+                    return FReply::Handled();
+                })
+            ]
+        ]
+        + SVerticalBox::Slot().FillHeight(1.f)[Pages],
+        TEXT("Quarters Terminal"), 0,
+        FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseOrionCabinLibrary), true, 0.92);
+    return true;
+}
+
+void UMissionBriefingDlg::CloseOrionCabinLibrary()
+{
+    RemoveFloatingPanel(CabinLibraryPopup);
+    CabinReference = nullptr;
+    CabinPlayer = nullptr;
+    CabinWardrobe = nullptr;
+}
+
+bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Screen, AOrionReadyRoomTerminal* Terminal)
+{
+    if (Screen == EOrionReadyRoomScreen::CabinLibrary)
+        return OpenOrionCabinLibrary(Terminal);
+    TGuardValue<bool> TerminalFrame(bOpeningOrionTerminal, true);
     Sim* Simulation = Sim::GetSim();
     const Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
     const Ship* Carrier = Player ? Player->GetCarrier() : nullptr;
@@ -5742,9 +6557,12 @@ bool UMissionBriefingDlg::OpenOrionReadyRoomTerminal(EOrionReadyRoomScreen Scree
         !Cast<AOrionShipActor>(Carrier->GetNativePresentation()))
         return false;
 
-    TGuardValue<bool> TerminalFrame(bOpeningOrionTerminal, true);
     switch (Screen)
     {
+    case EOrionReadyRoomScreen::ShipStore:
+        if (!ShipStorePopup)
+            ToggleShipStore();
+        return ShipStorePopup.IsValid();
     case EOrionReadyRoomScreen::Loadout:
         if (MissionWepPanel)
         {
@@ -5801,7 +6619,11 @@ void UMissionBriefingDlg::CloseNavigationPopup()
 {
     if (!NavigationPopup) return;
     RemoveFloatingPanel(NavigationPopup);
-    if (NavigationPanelWidget) NavigationPanelWidget->RemoveFromParent();
+    if (NavigationPanelWidget)
+    {
+        NavigationPanelWidget->SetMapPresentationActive(false);
+        NavigationPanelWidget->RemoveFromParent();
+    }
     NavigationPanelWidget = nullptr;
 }
 

@@ -22,13 +22,16 @@ bool FFalconPropulsionTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Computer coverage"),F->Computer.Num(),S->Computer.Num());
     if(!TestTrue(TEXT("Reactor and drive exist"),!F->Power.IsEmpty()&&!F->Drive.IsEmpty()))return false;
     TestEqual(TEXT("Authored Falcon reactor output"),F->Power[0].Output,65.f);
+    constexpr double FalconScale = 0.067584481;
+    const FVector PortNozzle = FVector(-174.0741, 33.3333, 11.1111) * FalconScale;
+    const FVector StarboardNozzle(PortNozzle.X, -PortNozzle.Y, PortNozzle.Z);
     if (TestEqual(TEXT("Two Falcon exhaust nozzles"),F->Drive[0].Ports.Num(),2))
     {
-        TestTrue(TEXT("Port exhaust matches hull nozzle"),F->Drive[0].Ports[0].Location.Equals(FVector(-47.f,9.f,3.f),0.001));
-        TestTrue(TEXT("Starboard exhaust matches hull nozzle"),F->Drive[0].Ports[1].Location.Equals(FVector(-47.f,-9.f,3.f),0.001));
+        TestTrue(TEXT("Port exhaust matches hull nozzle"),F->Drive[0].Ports[0].Location.Equals(PortNozzle,0.001));
+        TestTrue(TEXT("Starboard exhaust matches hull nozzle"),F->Drive[0].Ports[1].Location.Equals(StarboardNozzle,0.001));
     }
     if (TestTrue(TEXT("Falcon RCS ports exist"),!F->Thruster.IsEmpty() && !F->Thruster[0].Ports.IsEmpty()))
-        TestTrue(TEXT("RCS shares the engine port scale convention"),F->Thruster[0].Ports[0].Location.Equals(FVector(0.f,-8.f,3.f),0.001));
+        TestTrue(TEXT("RCS shares the engine port scale convention"),F->Thruster[0].Ports[0].Location.Equals(FVector(0, -29.6296, 11.1111) * FalconScale,0.001));
     {
         const FShipDesign CachedFalcon = *F;
         ON_SCOPE_EXIT { Table->AddRow(TEXT("Falcon"), CachedFalcon); };
@@ -36,14 +39,14 @@ bool FFalconPropulsionTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("Definition reparse preserves runtime exhaust coordinates"),Importer->ReimportFalconFlightSystems());
         const auto* Reparsed = Table->FindRow<FShipDesign>(TEXT("Falcon"),TEXT("Reparsed exhaust"));
         if (TestNotNull(TEXT("Reparsed Falcon"),Reparsed) && !Reparsed->Drive.IsEmpty() && !Reparsed->Drive[0].Ports.IsEmpty())
-            TestTrue(TEXT("Startup LoadShipDesign scales Falcon nozzle exactly once"),Reparsed->Drive[0].Ports[0].Location.Equals(FVector(-47.f,9.f,3.f),0.001));
+            TestTrue(TEXT("Canonical JSON keeps the Falcon nozzle at the authored scale"),Reparsed->Drive[0].Ports[0].Location.Equals(PortNozzle,0.001));
         if (Reparsed && TestTrue(TEXT("Falcon landing gear definition exists"),!Reparsed->LandingGear.IsEmpty())
             && TestEqual(TEXT("Three authored gear entries"),Reparsed->LandingGear[0].GearItems.Num(),3))
         {
             const auto& Gear = Reparsed->LandingGear[0].GearItems;
-            TestTrue(TEXT("Legacy nose endpoint scaled once"),Gear[0].End.Equals(FVector(0,-28,120)*0.27,0.001));
-            TestTrue(TEXT("Legacy left endpoint scaled once"),Gear[1].End.Equals(FVector(-40,-37,-75)*0.27,0.001));
-            TestTrue(TEXT("Legacy right endpoint scaled once"),Gear[2].End.Equals(FVector(40,-37,-75)*0.27,0.001));
+            TestTrue(TEXT("Nose endpoint matches the fitted landing gear"),Gear[0].End.Equals(FVector(0,-28,120) * FalconScale,0.001));
+            TestTrue(TEXT("Legacy left endpoint scaled once"),Gear[1].End.Equals(FVector(-40,-37,-75) * FalconScale,0.001));
+            TestTrue(TEXT("Legacy right endpoint scaled once"),Gear[2].End.Equals(FVector(40,-37,-75) * FalconScale,0.001));
         }
     }
     F=Table->FindRow<FShipDesign>(TEXT("Falcon"),TEXT("Restored propulsion"));

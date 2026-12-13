@@ -58,11 +58,7 @@ template<class Row> bool Parse(const FString& Text,const TCHAR* Kind,TArray<Row>
 template<class Row> MissionListJson::EReadResult Read(const FString& Directory,const TCHAR* Kind,const TCHAR* Leaf,TArray<Row>& Out,FString& Error)
 {
     const FString Path=Directory/Leaf;TArray<uint8> Bytes;
-    bool bModJson=false;
-    const FString LegacyPath=Directory/(FCString::Strcmp(Kind,TEXT("missions"))==0?TEXT("Missions.def"):TEXT("Templates.def"));
-    const bool bModOverride=SSWModFiles::ReadMission(LegacyPath,Bytes,bModJson);
-    if(bModOverride && !bModJson){Error.Reset();return MissionListJson::EReadResult::Missing;}
-    if(!bModOverride && !SSWModFiles::Read(Path,Bytes))
+    if(!SSWModFiles::Read(Path,Bytes))
     {
         if(!FPaths::FileExists(Path)){Error.Reset();return MissionListJson::EReadResult::Missing;}
         if(!FFileHelper::LoadFileToArray(Bytes,*Path)){Error=TEXT("Cannot read ")+Path;return MissionListJson::EReadResult::Invalid;}

@@ -55,7 +55,7 @@ AOrionIslandElevator::AOrionIslandElevator()
     for (UTextRenderComponent* Label : { LowerCallLabel.Get(), UpperCallLabel.Get() })
     {
         Label->SetupAttachment(GetRootComponent());
-        Label->SetText(INVTEXT("[ E ] CALL LIFT"));
+        Label->SetText(FText::GetEmpty());
         Label->SetWorldSize(11.f);
         Label->SetHorizontalAlignment(EHTA_Center);
         Label->SetTextRenderColor(FColor(144, 221, 255));
@@ -148,7 +148,7 @@ void AOrionIslandElevator::AddControlPanel(USceneComponent* Parent, const FVecto
         FVector(2, Size.X - 8, Size.Y - 8), DisplayMaterial);
 }
 
-bool AOrionIslandElevator::CallFromLanding(const ACharacter& Character)
+bool AOrionIslandElevator::CallFromLanding(const ACharacter& Character, bool bExecute)
 {
     const auto ContainsCaller = [&Character](const UBoxComponent& CallZone)
     {
@@ -160,6 +160,8 @@ bool AOrionIslandElevator::CallFromLanding(const ACharacter& Character)
     if (Character.GetMovementBaseObject() == Platform || (!bUpper && !ContainsCaller(*LowerCall)))
         return false;
 
+    if (!bExecute)
+        return true;
     if (Phase == EPhase::Idle && bAtUpper != bUpper)
         MoveTo(bUpper);
     return true;
@@ -273,6 +275,6 @@ void AOrionIslandElevator::UpdateLandingGates()
     const bool bDocked = Phase != EPhase::Traveling;
     SetGate(*LowerGate, bDocked && !bAtUpper);
     SetGate(*UpperGate, bDocked && bAtUpper);
-    LowerCallLabel->SetText(bDocked && !bAtUpper ? INVTEXT("LIFT HERE") : INVTEXT("[ E ] CALL LIFT"));
-    UpperCallLabel->SetText(bDocked && bAtUpper ? INVTEXT("LIFT HERE") : INVTEXT("[ E ] CALL LIFT"));
+    LowerCallLabel->SetText(bDocked && !bAtUpper ? INVTEXT("LIFT HERE") : FText::GetEmpty());
+    UpperCallLabel->SetText(bDocked && bAtUpper ? INVTEXT("LIFT HERE") : FText::GetEmpty());
 }

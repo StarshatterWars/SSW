@@ -7,6 +7,7 @@
 
 class AOrionRangeTarget;
 class UTextRenderComponent;
+class UStaticMeshComponent;
 class UStarshatterPlayerSubsystem;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOrionRangeScoreChanged, int32, Shots, int32, Hits, int32, Score);
@@ -19,6 +20,7 @@ class STARSHATTERWARS_API AOrionRangeScore : public AActor
 public:
     AOrionRangeScore();
     bool IsComplete() const { return Shots >= ShotsPerRound; }
+    bool HasUnclaimedScore() const { return IsComplete() && Score > 0 && RoundReceipt.IsValid(); }
     bool AcceptsAim(FVector Direction) const;
     static AOrionRangeScore* FindFiringLane(const APawn& Pilot);
 
@@ -62,6 +64,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Orion|Range")
     TObjectPtr<UTextRenderComponent> Scoreboard;
+
+    UPROPERTY(VisibleAnywhere, Category = "Orion|Range")
+    TObjectPtr<UStaticMeshComponent> ScoreboardHousing;
 
     FGuid RoundReceipt;
     bool bRedeemed = false;

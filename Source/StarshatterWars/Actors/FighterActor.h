@@ -40,6 +40,8 @@ public:
     bool IsCockpitViewActive() const { return bCockpitViewActive; }
     void UseNetworkChaseView();
     bool HasBoardingCanopy() const;
+    float GetBoardingCanopyFraction() const { return BoardingCanopyFraction; }
+    virtual float GetVisualGearDeployment(float Deployment) const { return Deployment; }
     void SetBoardingCanopy(float OpenFraction);
     bool bCockpitViewActive = false;
     bool bNetworkChaseView = false;
@@ -83,6 +85,8 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") FVector BoardingCanopyPivot = FVector::ZeroVector;
     UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") FVector BoardingCanopyAxis = FVector::XAxisVector;
     UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") float BoardingCanopyAngle = 0.f;
+    float BoardingCanopyFraction = 0.f;
+
     UPROPERTY(EditDefaultsOnly, Category="Fighter|Canopy") FVector BoardingCanopySlide = FVector::ZeroVector;
     /** Called once in each concrete native constructor with its authored definitions. */
     void InitializeNativeFighterAttachments(const TCHAR* CockpitModel, float CockpitScale,

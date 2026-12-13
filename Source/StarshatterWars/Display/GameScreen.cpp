@@ -42,7 +42,6 @@
 #include "Components/Button.h"
 #include "MFDView.h"
 #include "Sensor.h"
-#include "DataLoader.h"
 
 #include "Components/Border.h"
 #include "InputCoreTypes.h"
@@ -262,7 +261,7 @@ void UGameScreen::Setup()
 {
     // Cache legacy singletons/pointers (raw):
     sim = Sim::GetSim();
-    loader = DataLoader::GetLoader();
+
     cam_dir = CameraManager::GetInstance();
     disp_view = DisplayView::GetInstance();
 
@@ -297,7 +296,7 @@ void UGameScreen::TearDown()
     sim = nullptr;
     cam_dir = nullptr;
     disp_view = nullptr;
-    loader = nullptr;
+
 
     bIsShown = false;
 }

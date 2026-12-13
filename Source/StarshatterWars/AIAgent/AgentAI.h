@@ -34,13 +34,17 @@ public:
     bool HasChosen(FName Pilot,int32 MissionId) const;
     const FAssignment* Find(FName Pilot) const;
     const FAssignment* FindOffer(FName Pilot, FName Issuer = NAME_None) const;
+    static constexpr int32 MissionQueueCapacity = 5;
     TConstArrayView<FAssignment> GetQueue(FName Pilot) const;
+    bool HasMissionQueueSpace(FName Pilot) const { return GetQueue(Pilot).Num() < MissionQueueCapacity; }
     const FAssignment* Request(FName Pilot, TConstArrayView<int32> EligibleMissions, FName Issuer = NAME_None, bool bRetryDeclined = false, TFunction<bool(int32)> HistoricalCompletion = {});
     bool IsCompleted(FName Pilot, int32 MissionId) const { const auto* History = Completed.Find(Pilot); return History && History->Contains(MissionId); }
     FText ArcRequirement(FName Pilot, int32 MissionId, TFunction<bool(int32)> HistoricalCompletion = {}) const;
     FText ArcStatus(FName Pilot, int32 MissionId, TFunction<bool(int32)> HistoricalCompletion = {}) const;
     bool Accept(FName Pilot, int32 MissionId, TFunction<bool(int32)> HistoricalCompletion = {});
-    bool QueueTestReplay(FName Pilot,int32 MissionId,FName Issuer, TFunction<bool(int32)> HistoricalCompletion = {}, bool bSuspendDockedTraining = false);
+    bool QueueFreeFlight(FName Pilot, FName Issuer);
+    bool CanQueueTestReplay(FName Pilot, int32 MissionId, bool bDocked) const;
+    bool QueueTestReplay(FName Pilot,int32 MissionId,FName Issuer, TFunction<bool(int32)> HistoricalCompletion = {}, bool bDocked = false);
     bool Decline(FName Pilot, int32 MissionId);
     bool Start(FName Pilot, int32 MissionId);
     bool Resolve(FName Pilot, int32 MissionId, bool bSucceeded);

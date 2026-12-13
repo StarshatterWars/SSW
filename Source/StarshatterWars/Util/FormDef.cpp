@@ -17,7 +17,8 @@
 
 #include "FormDef.h"
 #include "ParseUtil.h"
-#include "DataLoader.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Bitmap.h"
 #include "Game.h"
 
@@ -593,7 +594,6 @@ FormDef::GetControls() const
 // +----------------------------------------------------------------------+
 
 static char filename[64];
-static char path_name[64];
 
 void
 FormDef::Load(const char* fname)
@@ -602,19 +602,12 @@ FormDef::Load(const char* fname)
 
 	UE_LOG(LogFormDef, Log, TEXT("Loading Form '%s'"), ANSI_TO_TCHAR(fname));
 
-	FCStringAnsi::Sprintf(path_name, "Screens/");
-
-	// Load Design File:
-	DataLoader* loader = DataLoader::GetLoader();
-	loader->SetDataPath(path_name);
-
-	BYTE* block = nullptr;
-	int blocklen = loader->LoadBuffer(filename, block, true);
-
-	if (!block || blocklen < 4)
-		return;
-
-	Parser parser(new BlockReader((const char*)block, blocklen));
+    const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Screens") / UTF8_TO_TCHAR(filename);
+    FString Source;
+    if (!FFileHelper::LoadFileToString(Source, *Path) || Source.Len() < 4)
+        return;
+    const FTCHARToUTF8 Content(*Source);
+    Parser parser(new BlockReader(Content.Get(), Content.Length()));
 	Term* term = parser.ParseTerm();
 
 	if (!term) {
@@ -814,8 +807,6 @@ FormDef::Load(const char* fname)
 		}
 	} while (term);
 
-	loader->ReleaseBuffer(block);
-	loader->SetDataPath(0);
 }
 
 // +----------------------------------------------------------------------+

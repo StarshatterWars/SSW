@@ -1,0 +1,51 @@
+id,zone,line
+flightdeck_01,FlightDeck,"Flight control, the next recovery window is posted on the deck boards."
+flightdeck_02,FlightDeck,"Deck crews, check in with your section lead before moving to the next berth."
+flightdeck_03,FlightDeck,"Recovery crews, return portable deck lights to their charging racks."
+flightdeck_04,FlightDeck,"Flight deck supervisors, confirm your personnel count at watch turnover."
+flightdeck_05,FlightDeck,The port ready room is open for squadron check-in.
+flightdeck_06,FlightDeck,"Aircraft service crews, update the maintenance board when your bay is clear."
+flightdeck_07,FlightDeck,"Deck crews, route carts around the marked aircraft lanes."
+flightdeck_08,FlightDeck,Pilot equipment issue is open at the flight deck service counter.
+flightdeck_09,FlightDeck,"Flight deck watch, verify the status boards before handing over your station."
+flightdeck_10,FlightDeck,"Flight crews, check the sortie board before reporting to your aircraft."
+engineering_01,Engineering,"Engineering watch, record the coolant loop readings with your handover notes."
+engineering_02,Engineering,"Maintenance crews, mark any equipment awaiting inspection on the workshop board."
+engineering_03,Engineering,Tool issue is collecting overdue test sets at the end of this watch.
+engineering_04,Engineering,"Engineering stores, log returned components before shelving them."
+engineering_05,Engineering,"Service teams, remove unused ladders from the main passage."
+engineering_06,Engineering,"Workshop leads, confirm your next shift has the current work orders."
+engineering_07,Engineering,"Engineering watch, report any unmarked access panels to damage control."
+engineering_08,Engineering,"Technicians, clear the inspection bench after completing your checks."
+service_01,Service,"Cargo teams, label outgoing crates with their destination deck."
+service_02,Service,"Receiving staff, reconcile staged freight with the shift manifest."
+service_03,Service,"Supply crews, return empty transport bins to the service deck."
+service_04,Service,The freight lift is available for scheduled deliveries.
+service_05,Service,"Stores personnel, sign off received equipment before moving it to lockers."
+service_06,Service,Keep marked transfer bays open for incoming supply carts.
+service_07,Service,"Galley stores, confirm tomorrow's issue list with receiving."
+crew_01,Crew,"Off-watch personnel, please keep the central passage quiet."
+crew_02,Crew,The crew services desk is open for berth and locker requests.
+crew_03,Crew,"Mess staff, reset the serving stations before the next watch arrives."
+crew_04,Crew,Library terminals are available in the crew lounge.
+crew_05,Crew,Anyone collecting laundry should check the rack assigned to their section.
+crew_06,Crew,The galley has posted the next meal service on the crew boards.
+crew_07,Crew,Recreation equipment should be checked back in at the end of use.
+crew_08,Crew,Please keep personal gear clear of the berthing passage.
+medical_01,Medical,"Medical stores, confirm the consumables count at watch turnover."
+medical_02,Medical,Routine medical appointments can check in at the forward desk.
+medical_03,Medical,Keep stretchers parked in the marked recesses when they are out of use.
+medical_04,Medical,"Medical watch, update the duty board when a consultation room is available."
+medical_05,Medical,Please keep noise down outside the treatment rooms.
+shipwide_01,Shipwide,"Archon watch stations, confirm your section status at the next turnover."
+shipwide_02,Shipwide,"Department leads, check the duty board for revised relief times."
+shipwide_03,Shipwide,"Personnel moving between decks, allow room at the lift doors."
+shipwide_04,Shipwide,Report faulty corridor displays with the nearest frame number.
+shipwide_05,Shipwide,Anyone unfamiliar with this deck should follow the route signs at the lift lobby.
+shipwide_06,Shipwide,"Section leads, complete your handover notes before reporting off watch."
+shipwide_07,Shipwide,Use the nearest duty terminal for routine ship services requests.
+shipwide_08,Shipwide,Keep main passage junctions clear during watch changes.
+shipwide_09,Shipwide,"Security watch, update the visitor log at the next handover."
+shipwide_10,Shipwide,Visitors should check in at the duty desk before entering crew spaces.
+shipwide_11,Shipwide,Use the marked crew routes when service corridors are closed.
+shipwide_12,Shipwide,Lost equipment can be turned in at the nearest duty station.

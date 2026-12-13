@@ -211,7 +211,9 @@ void AFighterActor::ConfigureCockpitBlueprint()
         CockpitComponent->SetRelativeLocation(FVector::ZeroVector);
     }
     const float HullScale = Design ? Design->scale : GetActorScale3D().X;
-    const float CockpitScale = bUseAuthoredCockpitMount?AuthoredCockpitScale:(Design ? Design->cockpit_scale : 0.02f);
+    const float DefaultCockpitScale = AuthoredCockpitModel.IsEmpty() ? 0.02f : AuthoredCockpitScale;
+    const float CockpitScale = (bUseAuthoredCockpitMount || !Design)
+        ? DefaultCockpitScale : Design->cockpit_scale;
     if (FMath::IsFinite(HullScale) && FMath::IsFinite(CockpitScale)
         && HullScale > SMALL_NUMBER && CockpitScale > 0.f)
         CockpitComponent->SetRelativeScale3D(FVector(CockpitScale / HullScale));
@@ -228,8 +230,6 @@ void AFighterActor::UseNetworkChaseView()
         HullMesh->SetLightingChannels(true, true, false);
 }
 
-void AFighterActor::Tick(float DeltaTime)
-{
 bool AFighterActor::HasBoardingCanopy() const
 {
     return BoardingFixedHull && BoardingCanopyMesh && BoardingInteriorMesh && !bNetworkChaseView;
@@ -237,6 +237,7 @@ bool AFighterActor::HasBoardingCanopy() const
 
 void AFighterActor::SetBoardingCanopy(float OpenFraction)
 {
+    BoardingCanopyFraction = OpenFraction;
     if (!HasBoardingCanopy() || !HullMesh)
         return;
 
@@ -430,7 +431,7 @@ void AFighterActor::SynchronizeLandingGearMarkers()
 
 void AFighterActor::UpdateLandingGearPresentation(bool bForce)
 {
-    const float Deployment = GetLandingGearDeployment();
+    const float Deployment = GetVisualGearDeployment(GetLandingGearDeployment());
     const LandingGear* RuntimeGear = GetRuntimeShip() ? GetRuntimeShip()->GetGear() : nullptr;
     if (RuntimeGear && LastReportedGearState != int32(RuntimeGear->GetState()))
     {

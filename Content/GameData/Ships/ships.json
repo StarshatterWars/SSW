@@ -20439,8 +20439,8 @@
               "B": 0,
               "A": 1
             },
-            "Intensity": 3000,
-            "Radius": 200,
+            "Intensity": 650,
+            "Radius": 20,
             "Mode": "Blink",
             "BlinkInterval": 2.5,
             "PhaseOffset": 0.25
@@ -20464,8 +20464,8 @@
               "B": 0,
               "A": 1
             },
-            "Intensity": 3000,
-            "Radius": 200,
+            "Intensity": 650,
+            "Radius": 20,
             "Mode": "Blink",
             "BlinkInterval": 2.5,
             "PhaseOffset": 0
@@ -20489,8 +20489,8 @@
               "B": 1,
               "A": 1
             },
-            "Intensity": 2500,
-            "Radius": 200,
+            "Intensity": 550,
+            "Radius": 20,
             "Mode": "Blink",
             "BlinkInterval": 2.5,
             "PhaseOffset": 0
@@ -20514,8 +20514,8 @@
               "B": 1,
               "A": 1
             },
-            "Intensity": 2500,
-            "Radius": 200,
+            "Intensity": 550,
+            "Radius": 20,
             "Mode": "Blink",
             "BlinkInterval": 2.5,
             "PhaseOffset": 0
@@ -20539,8 +20539,8 @@
               "B": 1,
               "A": 1
             },
-            "Intensity": 2500,
-            "Radius": 200,
+            "Intensity": 550,
+            "Radius": 20,
             "Mode": "Blink",
             "BlinkInterval": 2.5,
             "PhaseOffset": 0
@@ -32026,7 +32026,7 @@
     "RepairTeams": 2,
     "ShipType": 2,
     "Hidden": false,
-    "Scale": 0.27000001072883606,
+    "Scale": 0.06758448060075095,
     "ExplosionScale": 0,
     "Mass": 14.5,
     "Vlimit": 290,
@@ -32036,7 +32036,7 @@
     "PitchRate": 0,
     "YawRate": 0,
     "TurnBank": 0.39269909262657166,
-    "CockpitScale": 0.019999999552965164,
+    "CockpitScale": 0.005006257511448466,
     "AutoRoll": 0,
     "CL": 0.013000000268220901,
     "CD": 0.07000000029802322,
@@ -32105,13 +32105,13 @@
     },
     "ChaseVec": {
       "X": 0,
-      "Y": -202.50000804662704,
-      "Z": 21.600000858306885
+      "Y": -50.688360451,
+      "Z": 5.406758448
     },
     "BridgeVec": {
       "X": 0,
-      "Y": 35.370001405477524,
-      "Z": 6.210000246763229
+      "Y": 8.853566959,
+      "Z": 1.554443054
     },
     "Power": [
       {
@@ -32148,7 +32148,7 @@
         "Location": {
           "X": 0,
           "Y": 0,
-          "Z": -130
+          "Z": -8.785982478
         },
         "Size": 16,
         "HullFactor": 0.8500000238418579,
@@ -32162,9 +32162,9 @@
             "PointName": "Drive_0",
             "SocketName": "",
             "Location": {
-              "X": -47.00000797112807,
-              "Y": 8.99999177455868,
-              "Z": 2.9999971723555348
+              "X": -11.76470741,
+              "Y": 2.252813872,
+              "Z": 0.750937936
             },
             "Rotation": {
               "Pitch": 0,
@@ -32189,9 +32189,9 @@
             "PointName": "Drive_1",
             "SocketName": "",
             "Location": {
-              "X": -47.00000797112807,
-              "Y": -8.99999177455868,
-              "Z": 2.9999971723555348
+              "X": -11.76470741,
+              "Y": -2.252813872,
+              "Z": 0.750937936
             },
             "Rotation": {
               "Pitch": 0,
@@ -32226,7 +32226,7 @@
         "DesignName": "Thruster",
         "Location": {
           "X": 0,
-          "Y": -52,
+          "Y": -3.514392991,
           "Z": 0
         },
         "Size": 32,
@@ -32238,8 +32238,8 @@
             "SocketName": "None",
             "Location": {
               "X": 0,
-              "Y": -7.999992459614759,
-              "Z": 2.9999971723555348
+              "Y": -2.002501162,
+              "Z": 0.750937936
             },
             "Rotation": {
               "Pitch": 0,
@@ -32267,8 +32267,8 @@
             "SocketName": "None",
             "Location": {
               "X": 0,
-              "Y": -5.9999943447110695,
-              "Z": 4.999995029767149
+              "Y": -1.501875871,
+              "Z": 1.251563162
             },
             "Rotation": {
               "Pitch": 0,
@@ -32296,8 +32296,8 @@
             "SocketName": "None",
             "Location": {
               "X": 0,
-              "Y": 5.9999943447110695,
-              "Z": 4.999995029767149
+              "Y": 1.501875871,
+              "Z": 1.251563162
             },
             "Rotation": {
               "Pitch": 0,
@@ -32325,8 +32325,8 @@
             "SocketName": "None",
             "Location": {
               "X": 0,
-              "Y": 7.999992459614759,
-              "Z": 2.9999971723555348
+              "Y": 2.002501162,
+              "Z": 0.750937936
             },
             "Rotation": {
               "Pitch": 0,
@@ -32353,8 +32353,8 @@
             "PointName": "port_aft",
             "SocketName": "None",
             "Location": {
-              "X": -44.00001105626461,
-              "Y": -2.9999971723555348,
+              "X": -11.013769539,
+              "Y": -0.750937936,
               "Z": 0
             },
             "Rotation": {
@@ -32382,8 +32382,8 @@
             "PointName": "port_aft",
             "SocketName": "None",
             "Location": {
-              "X": -44.00001105626461,
-              "Y": 2.9999971723555348,
+              "X": -11.013769539,
+              "Y": 0.750937936,
               "Z": 0
             },
             "Rotation": {
@@ -32411,9 +32411,9 @@
             "PointName": "port_top",
             "SocketName": "None",
             "Location": {
-              "X": -39.999989077249666,
-              "Y": -2.9999971723555348,
-              "Z": 4.800006084442373
+              "X": -10.012512513,
+              "Y": -0.750937936,
+              "Z": 1.201503353
             },
             "Rotation": {
               "Pitch": 90,
@@ -32440,9 +32440,9 @@
             "PointName": "port_top",
             "SocketName": "None",
             "Location": {
-              "X": -39.999989077249666,
-              "Y": 2.9999971723555348,
-              "Z": 4.800006084442373
+              "X": -10.012512513,
+              "Y": 0.750937936,
+              "Z": 1.201503353
             },
             "Rotation": {
               "Pitch": 90,
@@ -32469,9 +32469,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": -39.999989077249666,
-              "Y": -2.9999971723555348,
-              "Z": -2.4000030422211864
+              "X": -10.012512513,
+              "Y": -0.750937936,
+              "Z": -0.600751676
             },
             "Rotation": {
               "Pitch": -90,
@@ -32498,9 +32498,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": -39.999989077249666,
-              "Y": 2.9999971723555348,
-              "Z": -2.4000030422211864
+              "X": -10.012512513,
+              "Y": 0.750937936,
+              "Z": -0.600751676
             },
             "Rotation": {
               "Pitch": -90,
@@ -32527,8 +32527,8 @@
             "PointName": "port_top",
             "SocketName": "None",
             "Location": {
-              "X": -24.000004158020147,
-              "Y": -29.999997987747065,
+              "X": -6.007510189,
+              "Y": -7.509385931,
               "Z": 0
             },
             "Rotation": {
@@ -32556,8 +32556,8 @@
             "PointName": "port_top",
             "SocketName": "None",
             "Location": {
-              "X": -28.999999702771447,
-              "Y": -29.999997987747065,
+              "X": -7.259073479,
+              "Y": -7.509385931,
               "Z": 0
             },
             "Rotation": {
@@ -32585,8 +32585,8 @@
             "PointName": "port_top",
             "SocketName": "None",
             "Location": {
-              "X": -24.000004158020147,
-              "Y": 29.999997987747065,
+              "X": -6.007510189,
+              "Y": 7.509385931,
               "Z": 0
             },
             "Rotation": {
@@ -32614,8 +32614,8 @@
             "PointName": "port_top",
             "SocketName": "None",
             "Location": {
-              "X": -28.999999702771447,
-              "Y": 29.999997987747065,
+              "X": -7.259073479,
+              "Y": 7.509385931,
               "Z": 0
             },
             "Rotation": {
@@ -32643,9 +32643,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": -24.000004158020147,
-              "Y": -29.999997987747065,
-              "Z": -2.4000030422211864
+              "X": -6.007510189,
+              "Y": -7.509385931,
+              "Z": -0.600751676
             },
             "Rotation": {
               "Pitch": -90,
@@ -32672,9 +32672,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": -28.999999702771447,
-              "Y": -29.999997987747065,
-              "Z": -2.4000030422211864
+              "X": -7.259073479,
+              "Y": -7.509385931,
+              "Z": -0.600751676
             },
             "Rotation": {
               "Pitch": -90,
@@ -32701,9 +32701,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": -24.000004158020147,
-              "Y": 29.999997987747065,
-              "Z": -2.4000030422211864
+              "X": -6.007510189,
+              "Y": 7.509385931,
+              "Z": -0.600751676
             },
             "Rotation": {
               "Pitch": -90,
@@ -32730,9 +32730,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": -28.999999702771447,
-              "Y": 29.999997987747065,
-              "Z": -2.4000030422211864
+              "X": -7.259073479,
+              "Y": 7.509385931,
+              "Z": -0.600751676
             },
             "Rotation": {
               "Pitch": -90,
@@ -32759,9 +32759,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": 31.999996617634906,
-              "Y": -2.9999971723555348,
-              "Z": -1.5999930588401554
+              "X": 8.010011351,
+              "Y": -0.750937936,
+              "Z": -0.400498872
             },
             "Rotation": {
               "Pitch": -90,
@@ -32788,9 +32788,9 @@
             "PointName": "port_bottom",
             "SocketName": "None",
             "Location": {
-              "X": 31.999996617634906,
-              "Y": 2.9999971723555348,
-              "Z": -1.5999930588401554
+              "X": 8.010011351,
+              "Y": 0.750937936,
+              "Z": -0.400498872
             },
             "Rotation": {
               "Pitch": -90,
@@ -32817,9 +32817,9 @@
             "PointName": "port_left",
             "SocketName": "None",
             "Location": {
-              "X": -28.999999702771447,
-              "Y": -30.539998009204737,
-              "Z": 0.9999990574518449
+              "X": -7.259073479,
+              "Y": -7.644554893,
+              "Z": 0.250312645
             },
             "Rotation": {
               "Pitch": 0,
@@ -32846,9 +32846,9 @@
             "PointName": "port_left",
             "SocketName": "None",
             "Location": {
-              "X": -24.000004158020147,
-              "Y": -30.539998009204737,
-              "Z": 0.9999990574518449
+              "X": -6.007510189,
+              "Y": -7.644554893,
+              "Z": 0.250312645
             },
             "Rotation": {
               "Pitch": 0,
@@ -32875,9 +32875,9 @@
             "PointName": "port_right",
             "SocketName": "None",
             "Location": {
-              "X": -28.999999702771447,
-              "Y": 30.539998009204737,
-              "Z": 0.9999990574518449
+              "X": -7.259073479,
+              "Y": 7.644554893,
+              "Z": 0.250312645
             },
             "Rotation": {
               "Pitch": 0,
@@ -32904,9 +32904,9 @@
             "PointName": "port_right",
             "SocketName": "None",
             "Location": {
-              "X": -24.000004158020147,
-              "Y": 30.539998009204737,
-              "Z": 0.9999990574518449
+              "X": -6.007510189,
+              "Y": 7.644554893,
+              "Z": 0.250312645
             },
             "Rotation": {
               "Pitch": 0,
@@ -32947,9 +32947,9 @@
           {
             "Name": "Port",
             "Location": {
-              "X": -27.000001072883606,
-              "Y": -35.000102709138446,
-              "Z": 2.0000008185704843
+              "X": -6.75844806,
+              "Y": -8.76097655,
+              "Z": 0.500625967
             },
             "LocalRotation": {
               "Pitch": 0,
@@ -32964,7 +32964,7 @@
               "A": 1
             },
             "Intensity": 100,
-            "Radius": 10,
+            "Radius": 2.50313,
             "Mode": "Steady",
             "BlinkInterval": 1,
             "PhaseOffset": 0
@@ -32972,9 +32972,9 @@
           {
             "Name": "Starboard",
             "Location": {
-              "X": -27.000001072883606,
-              "Y": 35.000102709138446,
-              "Z": 2.0000008185704843
+              "X": -6.75844806,
+              "Y": 8.76097655,
+              "Z": 0.500625967
             },
             "LocalRotation": {
               "Pitch": 0,
@@ -32989,7 +32989,7 @@
               "A": 1
             },
             "Intensity": 100,
-            "Radius": 10,
+            "Radius": 2.50313,
             "Mode": "Steady",
             "BlinkInterval": 1,
             "PhaseOffset": 0
@@ -32997,9 +32997,9 @@
           {
             "Name": "Dorsal",
             "Location": {
-              "X": -23.00000587304453,
+              "X": -5.757197737,
               "Y": 0,
-              "Z": 5.9999943447110695
+              "Z": 1.501875871
             },
             "LocalRotation": {
               "Pitch": 0,
@@ -33014,7 +33014,7 @@
               "A": 1
             },
             "Intensity": 100,
-            "Radius": 10,
+            "Radius": 2.50313,
             "Mode": "Blink",
             "BlinkInterval": 1,
             "PhaseOffset": 0
@@ -33022,9 +33022,9 @@
           {
             "Name": "Ventral",
             "Location": {
-              "X": -23.00000587304453,
+              "X": -5.757197737,
               "Y": 0,
-              "Z": -3.9999962298073797
+              "Z": -1.001250581
             },
             "LocalRotation": {
               "Pitch": 0,
@@ -33039,7 +33039,7 @@
               "A": 1
             },
             "Intensity": 100,
-            "Radius": 10,
+            "Radius": 2.50313,
             "Mode": "Blink",
             "BlinkInterval": 1,
             "PhaseOffset": 0
@@ -33047,9 +33047,9 @@
           {
             "Name": "Tail",
             "Location": {
-              "X": -44.00001105626461,
+              "X": -11.013769539,
               "Y": 0,
-              "Z": 4.999995029767149
+              "Z": 1.251563162
             },
             "LocalRotation": {
               "Pitch": 0,
@@ -33064,7 +33064,7 @@
               "A": 1
             },
             "Intensity": 100,
-            "Radius": 10,
+            "Radius": 2.50313,
             "Mode": "Steady",
             "BlinkInterval": 1,
             "PhaseOffset": 0
@@ -33084,39 +33084,39 @@
             "ModelName": "GearNose1",
             "Start": {
               "X": 0,
-              "Y": -2.1600000858306885,
-              "Z": 24.300000965595245
+              "Y": -0.540675845,
+              "Z": 6.082603254
             },
             "End": {
               "X": 0,
-              "Y": -7.56000030040741,
-              "Z": 32.40000128746033
+              "Y": -1.892365457,
+              "Z": 8.110137672
             }
           },
           {
             "ModelName": "GearLeft1",
             "Start": {
-              "X": -5.400000214576721,
-              "Y": -4.590000182390213,
-              "Z": -21.33000084757805
+              "X": -1.351689612,
+              "Y": -1.14893617,
+              "Z": -5.339173967
             },
             "End": {
-              "X": -10.800000429153442,
-              "Y": -9.990000396966934,
-              "Z": -20.250000804662704
+              "X": -2.703379224,
+              "Y": -2.500625782,
+              "Z": -5.068836045
             }
           },
           {
             "ModelName": "GearRight1",
             "Start": {
-              "X": 5.400000214576721,
-              "Y": -4.590000182390213,
-              "Z": -21.33000084757805
+              "X": 1.351689612,
+              "Y": -1.14893617,
+              "Z": -5.339173967
             },
             "End": {
-              "X": 10.800000429153442,
-              "Y": -9.990000396966934,
-              "Z": -20.250000804662704
+              "X": 2.703379224,
+              "Y": -2.500625782,
+              "Z": -5.068836045
             }
           }
         ],
@@ -33133,7 +33133,7 @@
         "Location": {
           "X": 0,
           "Y": 0,
-          "Z": -32
+          "Z": -2.162703379
         },
         "Size": 16,
         "HullFactor": 0.5,
@@ -33156,14 +33156,14 @@
         "ExplosionType": 0,
         "Muzzles": [
           {
-            "X": -21,
+            "X": -1.419274093,
             "Y": 0,
-            "Z": 130
+            "Z": 8.785982478
           },
           {
-            "X": 21,
+            "X": 1.419274093,
             "Y": 0,
-            "Z": 130
+            "Z": 8.785982478
           }
         ],
         "SourceIndex": 0,
@@ -33186,14 +33186,14 @@
         "Abbrev": "STA-1",
         "DesignName": "",
         "Location": {
-          "X": -110,
-          "Y": -7,
-          "Z": -145
+          "X": -7.434292866,
+          "Y": -0.473091364,
+          "Z": -9.799749687
         },
         "Muzzle": {
-          "X": -110,
-          "Y": -7,
-          "Z": -145
+          "X": -7.434292866,
+          "Y": -0.473091364,
+          "Z": -9.799749687
         },
         "Size": 16,
         "HullFactor": 0.20000000298023224,
@@ -33215,14 +33215,14 @@
         "Abbrev": "STA-2",
         "DesignName": "",
         "Location": {
-          "X": -93,
-          "Y": -5,
-          "Z": -145
+          "X": -6.285356696,
+          "Y": -0.337922403,
+          "Z": -9.799749687
         },
         "Muzzle": {
-          "X": -93,
-          "Y": -5,
-          "Z": -145
+          "X": -6.285356696,
+          "Y": -0.337922403,
+          "Z": -9.799749687
         },
         "Size": 16,
         "HullFactor": 0.20000000298023224,
@@ -33244,14 +33244,14 @@
         "Abbrev": "STA-3",
         "DesignName": "",
         "Location": {
-          "X": 93,
-          "Y": -5,
-          "Z": -145
+          "X": 6.285356696,
+          "Y": -0.337922403,
+          "Z": -9.799749687
         },
         "Muzzle": {
-          "X": 93,
-          "Y": -5,
-          "Z": -145
+          "X": 6.285356696,
+          "Y": -0.337922403,
+          "Z": -9.799749687
         },
         "Size": 16,
         "HullFactor": 0.20000000298023224,
@@ -33272,14 +33272,14 @@
         "Abbrev": "STA-4",
         "DesignName": "",
         "Location": {
-          "X": 110,
-          "Y": -7,
-          "Z": -145
+          "X": 7.434292866,
+          "Y": -0.473091364,
+          "Z": -9.799749687
         },
         "Muzzle": {
-          "X": 110,
-          "Y": -7,
-          "Z": -145
+          "X": 7.434292866,
+          "Y": -0.473091364,
+          "Z": -9.799749687
         },
         "Size": 16,
         "HullFactor": 0.20000000298023224,
@@ -33502,7 +33502,7 @@
         "Location": {
           "X": 0,
           "Y": 0,
-          "Z": 100
+          "Z": 6.75844806
         },
         "Size": 25,
         "HullFactor": 0.25,
@@ -33519,7 +33519,7 @@
         "Location": {
           "X": 0,
           "Y": 0,
-          "Z": 60
+          "Z": 4.055068836
         },
         "Size": 16,
         "HullFactor": 0.10000000149011612,
@@ -33534,9 +33534,9 @@
         "DesignName": "Avionics",
         "Type": "AVIONICS",
         "Location": {
-          "X": 20,
+          "X": 1.351689612,
           "Y": 0,
-          "Z": 80
+          "Z": 5.406758448
         },
         "Size": 8,
         "HullFactor": 0.20000000298023224,
@@ -33549,9 +33549,9 @@
         "DesignName": "Flight",
         "Type": "FLIGHT",
         "Location": {
-          "X": -20,
+          "X": -1.351689612,
           "Y": 0,
-          "Z": 80
+          "Z": 5.406758448
         },
         "Size": 16,
         "HullFactor": 0.5,
@@ -33561,7 +33561,102 @@
     ],
     "Shield": [],
     "Squadron": [],
-    "DeathSpiral": [],
+    "DeathSpiral": [
+      {
+        "Time": 3,
+        "Explosions": [
+          {
+            "Time": 1.1,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 0.0,
+              "Y": 0.0,
+              "Z": -4.325406758
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 1.8,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 1.351689612,
+              "Y": 0.675844806,
+              "Z": -1.351689612
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "LARGE_EXPLOSION",
+            "Location": {
+              "X": 0.0,
+              "Y": 0.0,
+              "Z": -2.162703379
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "LARGE_BURST",
+            "Location": {
+              "X": 0.0,
+              "Y": 0.0,
+              "Z": -2.162703379
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          }
+        ],
+        "Debris": [
+          {
+            "ModelName": "DebrisX",
+            "Mass": 20,
+            "Speed": 190,
+            "Drag": 0.3,
+            "Location": {
+              "X": 0.067584481,
+              "Y": 0.0,
+              "Z": -0.135168961
+            },
+            "Count": 4,
+            "Life": 1.8,
+            "FireType": "NONE",
+            "FireLocations": [
+              {
+                "X": 0.067584481,
+                "Y": 0.067584481,
+                "Z": 0.067584481
+              }
+            ]
+          },
+          {
+            "ModelName": "DebrisX",
+            "Mass": 20,
+            "Speed": 220,
+            "Drag": 0.35,
+            "Location": {
+              "X": 0.0,
+              "Y": 0.0,
+              "Z": 0.202753442
+            },
+            "Count": 3,
+            "Life": 2.2,
+            "FireType": "NONE",
+            "FireLocations": [
+              {
+                "X": 0.067584481,
+                "Y": 0.067584481,
+                "Z": 0.067584481
+              }
+            ]
+          }
+        ],
+        "SourceFile": ""
+      }
+    ],
     "Map": [],
     "Skin": [
       {
@@ -33949,7 +34044,7 @@
         ]
       }
     ],
-    "CollisionRadius": 61.27863311767578
+    "CollisionRadius": 15.33883120968255
   },
   {
     "Row": "Farcaster",
@@ -55203,8 +55298,8 @@
               "B": 0,
               "A": 1
             },
-            "Intensity": 3000,
-            "Radius": 350,
+            "Intensity": 700,
+            "Radius": 22,
             "Mode": "Blink",
             "BlinkInterval": 0.5,
             "PhaseOffset": 0
@@ -55228,8 +55323,8 @@
               "B": 0,
               "A": 1
             },
-            "Intensity": 3000,
-            "Radius": 350,
+            "Intensity": 700,
+            "Radius": 22,
             "Mode": "Blink",
             "BlinkInterval": 0.5,
             "PhaseOffset": 0.25
@@ -55253,8 +55348,8 @@
               "B": 1,
               "A": 1
             },
-            "Intensity": 3000,
-            "Radius": 350,
+            "Intensity": 700,
+            "Radius": 22,
             "Mode": "Steady",
             "BlinkInterval": 0.5,
             "PhaseOffset": 0
@@ -55278,8 +55373,8 @@
               "B": 1,
               "A": 1
             },
-            "Intensity": 3000,
-            "Radius": 350,
+            "Intensity": 700,
+            "Radius": 22,
             "Mode": "Steady",
             "BlinkInterval": 0.5,
             "PhaseOffset": 0
@@ -55303,8 +55398,8 @@
               "B": 1,
               "A": 1
             },
-            "Intensity": 3000,
-            "Radius": 350,
+            "Intensity": 700,
+            "Radius": 22,
             "Mode": "Steady",
             "BlinkInterval": 0.5,
             "PhaseOffset": 0
@@ -107648,6 +107743,4295 @@
     ],
     "Skin": [],
     "CollisionRadius": 1125.1781005859375
+  },
+  {
+    "Row": "SpectreEW",
+    "ShipName": "SpectreEW",
+    "DisplayName": "Spectre EW Destroyer",
+    "Abrv": "DDEW",
+    "Description": "Spectre-class fleet electronic warfare and sensor escort.",
+    "Model": "Spectre",
+    "ShipClass": "Destroyer",
+    "ShipEmpire": "Terellian",
+    "Category": "CapitalShip",
+    "CockpitName": "",
+    "BeautyName": "",
+    "HudIconName": "SpectreHud",
+    "CargoManifest": [],
+    "CargoCapacity": {
+      "Tonnes": 560,
+      "LoadTonnesPerSecond": 0,
+      "UnloadTonnesPerSecond": 0,
+      "PassengerBerths": 0
+    },
+    "BaseCost": 2226200,
+    "ProductionRecipe": "None",
+    "Mesh": "None",
+    "PCS": 3,
+    "ACS": 1,
+    "Detet": 250000,
+    "RepairTeams": 2,
+    "ShipType": 512,
+    "Hidden": true,
+    "Scale": 2.5,
+    "ExplosionScale": 0,
+    "Mass": 22500,
+    "Vlimit": 300,
+    "Agility": 3,
+    "AirFactor": 0.10000000149011612,
+    "RollRate": 7,
+    "PitchRate": 0,
+    "YawRate": 0,
+    "TurnBank": 0.39269909262657166,
+    "CockpitScale": 1,
+    "AutoRoll": 0,
+    "CL": 0,
+    "CD": 0,
+    "Stall": 0,
+    "Drag": 2.499999936844688e-05,
+    "ArcadeDrag": 1,
+    "RollDrag": 5,
+    "PitchDrag": 5,
+    "YawDrag": 5,
+    "PrepTime": 30,
+    "AvoidTime": 0,
+    "AvoidFighter": 0,
+    "AvoidStrike": 0,
+    "AvoidTarget": 0,
+    "CommitRange": 0,
+    "SplashRadius": -1,
+    "Scuttle": 5000,
+    "RepairSpeed": 1,
+    "Integrity": 25000,
+    "Secret": false,
+    "RepairAuto": true,
+    "RepairScreen": true,
+    "WepScreen": true,
+    "Degrees": false,
+    "EFactor": [
+      0.10000000149011612,
+      0.30000001192092896,
+      1
+    ],
+    "Trans": {
+      "X": 300000,
+      "Y": 100000,
+      "Z": 300000
+    },
+    "Offset": [
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      }
+    ],
+    "Spin": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BeautyCam": {
+      "X": -16,
+      "Y": 4,
+      "Z": 1.2999999523162842
+    },
+    "ChaseVec": {
+      "X": 0,
+      "Y": -4500,
+      "Z": 425
+    },
+    "BridgeVec": {
+      "X": 0,
+      "Y": 800,
+      "Z": 150
+    },
+    "Power": [
+      {
+        "DesignName": "Fusion Reactor",
+        "PName": "Fusion Reactor",
+        "PAbrv": "FUSION",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 7,
+        "Output": 8000,
+        "Fuel": 0,
+        "Size": 48,
+        "Hull": 0.6000000238418579,
+        "Loc": {
+          "X": 0,
+          "Y": -48,
+          "Z": -180
+        }
+      },
+      {
+        "DesignName": "Auxilliary Reactor",
+        "PName": "Auxiliary Reactor",
+        "PAbrv": "AUX",
+        "Type": "AUXILIARY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 1500,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.5,
+        "Loc": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "DesignName": "Battery",
+        "PName": "Battery",
+        "PAbrv": "BTTY",
+        "Type": "BATTERY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 250,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.5,
+        "Loc": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ],
+    "Drive": [
+      {
+        "Name": "Plasma Drive",
+        "Abbrev": "DRIVE",
+        "DesignName": "Plasma Drive",
+        "Type": "PLASMA",
+        "Thrust": 4000,
+        "Augmenter": 0,
+        "DriveScale": 4,
+        "Location": {
+          "X": 0,
+          "Y": -20,
+          "Z": -480
+        },
+        "Size": 48,
+        "HullFactor": 0.30000001192092896,
+        "ExplosionType": 7,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bShowTrail": true,
+        "Ports": [
+          {
+            "PointName": "Drive_0",
+            "SocketName": "",
+            "Location": {
+              "X": -1575,
+              "Y": -57.5,
+              "Z": -15
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.15,
+            "TrailScale": 1.15,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_1",
+            "SocketName": "",
+            "Location": {
+              "X": -1575,
+              "Y": -57.5,
+              "Z": -77.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.15,
+            "TrailScale": 1.15,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_2",
+            "SocketName": "",
+            "Location": {
+              "X": -1575,
+              "Y": 57.5,
+              "Z": -15
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.15,
+            "TrailScale": 1.15,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_3",
+            "SocketName": "",
+            "Location": {
+              "X": -1575,
+              "Y": 57.5,
+              "Z": -77.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 1.15,
+            "TrailScale": 1.15,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Quantum": [
+      {
+        "DesignName": "Quantum Drive",
+        "Abbrev": "",
+        "Type": "QUANTUM",
+        "Capacity": 250000,
+        "Consumption": 1000,
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Size": 24,
+        "HullFactor": 0.30000001192092896,
+        "Countdown": 5,
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Farcaster": [],
+    "Thruster": [
+      {
+        "Type": "YELLOW",
+        "Thrust": 100,
+        "ThrusterScale": 1.5,
+        "DesignName": "Thruster",
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 128
+        },
+        "Size": 24,
+        "HullFactor": 0.30000001192092896,
+        "Ports": [
+          {
+            "Direction": "LEFT",
+            "PointName": "port_left",
+            "SocketName": "None",
+            "Location": {
+              "X": -1005,
+              "Y": -185,
+              "Z": 0
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 65,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "LEFT",
+            "PointName": "port_left",
+            "SocketName": "None",
+            "Location": {
+              "X": -915,
+              "Y": -185,
+              "Z": 0
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 65,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "LEFT",
+            "PointName": "port_left",
+            "SocketName": "None",
+            "Location": {
+              "X": 977.5,
+              "Y": -122.5,
+              "Z": 85
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 129,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "LEFT",
+            "PointName": "port_left",
+            "SocketName": "None",
+            "Location": {
+              "X": 1010,
+              "Y": -122.5,
+              "Z": 85
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 129,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "RIGHT",
+            "PointName": "port_right",
+            "SocketName": "None",
+            "Location": {
+              "X": -1005,
+              "Y": 185,
+              "Z": 0
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 130,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "RIGHT",
+            "PointName": "port_right",
+            "SocketName": "None",
+            "Location": {
+              "X": -915,
+              "Y": 185,
+              "Z": 0
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 130,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "RIGHT",
+            "PointName": "port_right",
+            "SocketName": "None",
+            "Location": {
+              "X": 977.5,
+              "Y": 122.5,
+              "Z": 85
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 66,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "RIGHT",
+            "PointName": "port_right",
+            "SocketName": "None",
+            "Location": {
+              "X": 1010,
+              "Y": 122.5,
+              "Z": 85
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 66,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -50,
+              "Y": -550,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 68,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -50,
+              "Y": -512.5,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 68,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -50,
+              "Y": 510,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 132,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -50,
+              "Y": 547.5,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 132,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -845,
+              "Y": -550,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 136,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -845,
+              "Y": -512.5,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 136,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -845,
+              "Y": 510,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 72,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -845,
+              "Y": 547.5,
+              "Z": -37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 72,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -1230,
+              "Y": -50,
+              "Z": 80
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 272,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -1230,
+              "Y": 50,
+              "Z": 80
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 272,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -1230,
+              "Y": -50,
+              "Z": -260
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 544,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -1230,
+              "Y": 50,
+              "Z": -260
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 544,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -312.5,
+              "Y": -530,
+              "Z": 37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1040,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -582.5,
+              "Y": -530,
+              "Z": 37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1040,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -312.5,
+              "Y": 530,
+              "Z": 37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2064,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -582.5,
+              "Y": 530,
+              "Z": 37.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2064,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -312.5,
+              "Y": -530,
+              "Z": -182.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2080,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -582.5,
+              "Y": -530,
+              "Z": -182.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2080,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -312.5,
+              "Y": 530,
+              "Z": -182.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1056,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -582.5,
+              "Y": 530,
+              "Z": -182.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1056,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": 957.5,
+              "Y": -80,
+              "Z": 157.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 528,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": 957.5,
+              "Y": 77.5,
+              "Z": 157.5
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 528,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": 957.5,
+              "Y": -80,
+              "Z": -180
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 288,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": 957.5,
+              "Y": 77.5,
+              "Z": -180
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 288,
+            "PortScale": 1.5,
+            "FlareScale": 1.5,
+            "TrailScale": 1.5,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          }
+        ],
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Navlight": [
+      {
+        "Name": "Navigation Lights",
+        "Abbrev": "NAV",
+        "DesignName": "Navigation Lights",
+        "Scale": 0.3499999940395355,
+        "Period": 2.4000000953674316,
+        "Beacons": [
+          {
+            "Name": "Starboard Aft",
+            "Location": {
+              "X": 245,
+              "Y": -12,
+              "Z": -180
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "GREEN",
+            "Color": {
+              "R": 0,
+              "G": 1,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 3200,
+            "Radius": 220,
+            "Mode": "Blink",
+            "BlinkInterval": 2.4000000953674316,
+            "PhaseOffset": 0.25
+          },
+          {
+            "Name": "Port Aft",
+            "Location": {
+              "X": -245,
+              "Y": -12,
+              "Z": -180
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "RED",
+            "Color": {
+              "R": 1,
+              "G": 0,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 3200,
+            "Radius": 220,
+            "Mode": "Blink",
+            "BlinkInterval": 2.4000000953674316,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Forward Dorsal",
+            "Location": {
+              "X": 0,
+              "Y": 65,
+              "Z": 320
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 2600,
+            "Radius": 200,
+            "Mode": "Blink",
+            "BlinkInterval": 2.4000000953674316,
+            "PhaseOffset": 0.5
+          },
+          {
+            "Name": "Rear Dorsal",
+            "Location": {
+              "X": 0,
+              "Y": 55,
+              "Z": -320
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 2600,
+            "Radius": 200,
+            "Mode": "Blink",
+            "BlinkInterval": 2.4000000953674316,
+            "PhaseOffset": 0
+          }
+        ],
+        "SourceFile": ""
+      }
+    ],
+    "FlightDeck": [],
+    "LandingGear": [],
+    "Weapon": [
+      {
+        "WeaponType": "XRay Laser",
+        "Name": "XRay Laser 1",
+        "Abbrev": "Laser-1",
+        "DesignName": "Beam Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": -36,
+          "Y": -9,
+          "Z": 400
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 7,
+        "Muzzles": [
+          {
+            "X": -36,
+            "Y": -9,
+            "Z": 467
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "XRay Laser",
+        "Name": "XRay Laser 2",
+        "Abbrev": "Laser-2",
+        "DesignName": "Beam Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 36,
+          "Y": -9,
+          "Z": 400
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 7,
+        "Muzzles": [
+          {
+            "X": 36,
+            "Y": -9,
+            "Z": 467
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "XRay Laser",
+        "Name": "XRay Laser 3",
+        "Abbrev": "Laser-3",
+        "DesignName": "Beam Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": -14,
+          "Y": -23,
+          "Z": 400
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 7,
+        "Muzzles": [
+          {
+            "X": -14,
+            "Y": -23,
+            "Z": 467
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "XRay Laser",
+        "Name": "XRay Laser 4",
+        "Abbrev": "Laser-4",
+        "DesignName": "Beam Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 14,
+          "Y": -23,
+          "Z": 400
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 7,
+        "Muzzles": [
+          {
+            "X": 14,
+            "Y": -23,
+            "Z": 467
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "Fusion Torpedo",
+        "Name": "Starboard Torpedo",
+        "Abbrev": "Torp-1",
+        "DesignName": "Missile Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": 192,
+            "Y": -32,
+            "Z": -120
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "Fusion Torpedo",
+        "Name": "Port Torpedo",
+        "Abbrev": "Torp-2",
+        "DesignName": "Missile Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -192,
+            "Y": -32,
+            "Z": -120
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "Phalanx Cannon",
+        "Name": "Port/Fwd Phalanx",
+        "Abbrev": "Fwd PDB 1",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "FWD PDB",
+        "Location": {
+          "X": -211,
+          "Y": -50,
+          "Z": -106
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "Phalanx Cannon",
+        "Name": "Stbd/Fwd Phalanx",
+        "Abbrev": "Fwd PDB 2",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "FWD PDB",
+        "Location": {
+          "X": 211,
+          "Y": -50,
+          "Z": -106
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "Phalanx Cannon",
+        "Name": "Port/Aft Phalanx",
+        "Abbrev": "Aft PDB 1",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "AFT PDB",
+        "Location": {
+          "X": -211,
+          "Y": -50,
+          "Z": -255
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 180,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "WeaponType": "Phalanx Cannon",
+        "Name": "Stbd/Aft Phalanx",
+        "Abbrev": "Aft PDB 2",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "AFT PDB",
+        "Location": {
+          "X": 211,
+          "Y": -50,
+          "Z": -255
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 180,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Hardpoint": [],
+    "Loadout": [],
+    "Sensor": [
+      {
+        "DesignName": "Sensor",
+        "Ranges": [
+          25000,
+          50000,
+          75000,
+          100000
+        ],
+        "Location": {
+          "X": 0,
+          "Y": -16,
+          "Z": 380
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "NavSys": [
+      {
+        "DesignName": "Computer",
+        "Location": {
+          "X": 0,
+          "Y": 16,
+          "Z": 60
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Computer": [
+      {
+        "Name": "Avionics Package",
+        "Abbrev": "HUD",
+        "DesignName": "Avionics",
+        "Type": "AVIONICS",
+        "Location": {
+          "X": 20,
+          "Y": 16,
+          "Z": 80
+        },
+        "Size": 16,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "Name": "Flight Computer",
+        "Abbrev": "Flight",
+        "DesignName": "Flight",
+        "Type": "FLIGHT",
+        "Location": {
+          "X": -20,
+          "Y": -16,
+          "Z": 80
+        },
+        "Size": 16,
+        "HullFactor": 0.20000000298023224,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Shield": [
+      {
+        "ShieldType": "GRAV_SHIELD",
+        "Name": "Grav Shield",
+        "Abbrev": "SHLD",
+        "DesignName": "Grav",
+        "ModelName": "Spectre_Shield",
+        "BoltHitSound": "shield_hit4",
+        "BeamHitSound": "shield_hit5",
+        "Factor": 0,
+        "Capacity": 0,
+        "Consumption": 0,
+        "Cutoff": 0,
+        "Curve": 0,
+        "DeflectionCost": 1,
+        "bShieldCapacitor": false,
+        "bShieldBubble": false,
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Size": 32,
+        "HullFactor": 0.699999988079071,
+        "ExplosionType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Squadron": [],
+    "DeathSpiral": [
+      {
+        "Time": 5,
+        "Explosions": [
+          {
+            "Time": 2,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": -50,
+              "Y": 50,
+              "Z": 0
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 1,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 60,
+              "Y": 40,
+              "Z": 190
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0.5,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 0,
+              "Y": -48,
+              "Z": -180
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 20,
+              "Y": 80,
+              "Z": -190
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "NUKE_EXPLOSION",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "LARGE_BURST",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          }
+        ],
+        "Debris": [
+          {
+            "ModelName": "Debris1A",
+            "Mass": 0,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "Count": 1,
+            "Life": 0,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "",
+            "Mass": 17000,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -450
+            },
+            "Count": 1,
+            "Life": 350,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "Debris1B",
+            "Mass": 0,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "Count": 1,
+            "Life": 0,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "",
+            "Mass": 13000,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 220,
+              "Y": 0,
+              "Z": 10
+            },
+            "Count": 1,
+            "Life": 380,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "Debris0A",
+            "Mass": 0,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "Count": 1,
+            "Life": 0,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "",
+            "Mass": 54,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -50
+            },
+            "Count": 25,
+            "Life": 45,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "Debris0B ",
+            "Mass": 0,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "Count": 1,
+            "Life": 0,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "",
+            "Mass": 43,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 60
+            },
+            "Count": 20,
+            "Life": 25,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "Debris0C",
+            "Mass": 0,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "Count": 1,
+            "Life": 0,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "",
+            "Mass": 32,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "Count": 10,
+            "Life": 35,
+            "FireType": "NONE",
+            "FireLocations": []
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Map": [
+      {
+        "SpriteName": "SpectreMap0",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "SpriteName": "SpectreMap1",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "SpriteName": "SpectreMap2",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "SpriteName": "SpectreMap3",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "SpriteName": "SpectreMap4",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "SpriteName": "SpectreMap5",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "SpriteName": "SpectreMap6",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      },
+      {
+        "SpriteName": "SpectreMap7",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Spectre.def"
+      }
+    ],
+    "Skin": [],
+    "CollisionRadius": 1665.10205078125
+  },
+  {
+    "Row": "VolnarisEW",
+    "ShipName": "VolnarisEW",
+    "DisplayName": "Volnaris EW Destroyer",
+    "Abrv": "MAR-DDEW",
+    "Description": "Volnaris-class fleet electronic warfare and sensor escort.",
+    "Model": "Volnaris",
+    "ShipClass": "Destroyer",
+    "ShipEmpire": "Marakan",
+    "Category": "CapitalShip",
+    "CockpitName": "",
+    "BeautyName": "",
+    "HudIconName": "VolnarisHud",
+    "CargoManifest": [],
+    "CargoCapacity": {
+      "Tonnes": 530,
+      "LoadTonnesPerSecond": 0,
+      "UnloadTonnesPerSecond": 0,
+      "PassengerBerths": 0
+    },
+    "BaseCost": 2221500,
+    "ProductionRecipe": "None",
+    "Mesh": "None",
+    "PCS": 3,
+    "ACS": 1,
+    "Detet": 250000,
+    "RepairTeams": 2,
+    "ShipType": 512,
+    "Hidden": true,
+    "Scale": 3,
+    "ExplosionScale": 0,
+    "Mass": 21100,
+    "Vlimit": 240,
+    "Agility": 2,
+    "AirFactor": 0.10000000149011612,
+    "RollRate": 7,
+    "PitchRate": 0,
+    "YawRate": 0,
+    "TurnBank": 0.39269909262657166,
+    "CockpitScale": 1,
+    "AutoRoll": 0,
+    "CL": 0,
+    "CD": 0,
+    "Stall": 0,
+    "Drag": 2.499999936844688e-05,
+    "ArcadeDrag": 1,
+    "RollDrag": 5,
+    "PitchDrag": 5,
+    "YawDrag": 5,
+    "PrepTime": 30,
+    "AvoidTime": 0,
+    "AvoidFighter": 0,
+    "AvoidStrike": 0,
+    "AvoidTarget": 0,
+    "CommitRange": 0,
+    "SplashRadius": -1,
+    "Scuttle": 5000,
+    "RepairSpeed": 1,
+    "Integrity": 20000,
+    "Secret": false,
+    "RepairAuto": true,
+    "RepairScreen": true,
+    "WepScreen": true,
+    "Degrees": false,
+    "EFactor": [
+      0.10000000149011612,
+      0.30000001192092896,
+      1
+    ],
+    "Trans": {
+      "X": 250000,
+      "Y": 100000,
+      "Z": 250000
+    },
+    "Offset": [
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      }
+    ],
+    "Spin": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BeautyCam": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ChaseVec": {
+      "X": 0,
+      "Y": -5400,
+      "Z": 510
+    },
+    "BridgeVec": {
+      "X": 0,
+      "Y": 960,
+      "Z": 180
+    },
+    "Power": [
+      {
+        "DesignName": "Fusion Reactor",
+        "PName": "Fusion Reactor",
+        "PAbrv": "FUSION",
+        "Type": "FUSION",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 7,
+        "Output": 7500,
+        "Fuel": 0,
+        "Size": 64,
+        "Hull": 0.800000011920929,
+        "Loc": {
+          "X": 0,
+          "Y": -40,
+          "Z": -220
+        }
+      },
+      {
+        "DesignName": "Auxilliary Reactor",
+        "PName": "Auxiliary Reactor",
+        "PAbrv": "AUX",
+        "Type": "AUXILIARY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 1200,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.6000000238418579,
+        "Loc": {
+          "X": 0,
+          "Y": 0,
+          "Z": -180
+        }
+      },
+      {
+        "DesignName": "Battery",
+        "PName": "Battery",
+        "PAbrv": "BTTY",
+        "Type": "BATTERY",
+        "SType": 0,
+        "EType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "ExplosionType": 0,
+        "Output": 100,
+        "Fuel": 0,
+        "Size": 0,
+        "Hull": 0.5,
+        "Loc": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      }
+    ],
+    "Drive": [
+      {
+        "Name": "Solar Drive",
+        "Abbrev": "DRIVE",
+        "DesignName": "Solar Drive",
+        "Type": "YELLOW",
+        "Thrust": 1000,
+        "Augmenter": 0,
+        "DriveScale": 5,
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": -240
+        },
+        "Size": 48,
+        "HullFactor": 0.5,
+        "ExplosionType": 7,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bShowTrail": true,
+        "Ports": [
+          {
+            "PointName": "Drive_0",
+            "SocketName": "",
+            "Location": {
+              "X": -1260,
+              "Y": 0,
+              "Z": -66
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 5,
+            "TrailScale": 5,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_1",
+            "SocketName": "",
+            "Location": {
+              "X": -1206,
+              "Y": 0,
+              "Z": -201
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 5,
+            "TrailScale": 5,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          },
+          {
+            "PointName": "Drive_2",
+            "SocketName": "",
+            "Location": {
+              "X": -1071,
+              "Y": 0,
+              "Z": -351
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "FlareScale": 5,
+            "TrailScale": 5,
+            "bShowFlare": true,
+            "bShowTrail": true,
+            "EngineColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "CurrentIntensity": 0
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Quantum": [
+      {
+        "DesignName": "Quantum Drive",
+        "Abbrev": "Q-Drive",
+        "Type": "QUANTUM",
+        "Capacity": 250000,
+        "Consumption": 1000,
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": -120
+        },
+        "Size": 24,
+        "HullFactor": 0.30000001192092896,
+        "Countdown": 5,
+        "SourceIndex": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Farcaster": [],
+    "Thruster": [
+      {
+        "Type": "YELLOW",
+        "Thrust": 100,
+        "ThrusterScale": 0.03999999910593033,
+        "DesignName": "Thruster",
+        "Location": {
+          "X": 0,
+          "Y": -52,
+          "Z": 0
+        },
+        "Size": 32,
+        "HullFactor": 0.800000011920929,
+        "Ports": [
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -477,
+              "Y": -72,
+              "Z": 12
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 64,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 477,
+              "Y": -72,
+              "Z": 12
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 128,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -477,
+              "Y": -72,
+              "Z": -165
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 128,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": 477,
+              "Y": -72,
+              "Z": -165
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 64,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 78,
+              "Y": 24,
+              "Z": -84
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 4,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 81,
+              "Y": 3,
+              "Z": -84
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 4,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -78,
+              "Y": 24,
+              "Z": -84
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 4,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -81,
+              "Y": 3,
+              "Z": -84
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 4,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": -9,
+              "Y": -69,
+              "Z": -84
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 4,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "FORE",
+            "PointName": "port_fore",
+            "SocketName": "None",
+            "Location": {
+              "X": 9,
+              "Y": -69,
+              "Z": -84
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 4,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": 78,
+              "Y": 24,
+              "Z": -237
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 8,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": 81,
+              "Y": 3,
+              "Z": -237
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 8,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -78,
+              "Y": 24,
+              "Z": -237
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 8,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -81,
+              "Y": 3,
+              "Z": -237
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 8,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": -9,
+              "Y": -69,
+              "Z": -237
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 8,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "AFT",
+            "PointName": "port_aft",
+            "SocketName": "None",
+            "Location": {
+              "X": 9,
+              "Y": -69,
+              "Z": -237
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 8,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": 480,
+              "Y": -54,
+              "Z": -24
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2064,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -480,
+              "Y": -54,
+              "Z": -24
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1040,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": 480,
+              "Y": -54,
+              "Z": -123
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2064,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -480,
+              "Y": -54,
+              "Z": -123
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1040,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": 480,
+              "Y": -87,
+              "Z": -24
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1056,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -480,
+              "Y": -87,
+              "Z": -24
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2080,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": 480,
+              "Y": -87,
+              "Z": -123
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1056,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -480,
+              "Y": -87,
+              "Z": -123
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2080,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": 117,
+              "Y": -42,
+              "Z": -375
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 256,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -117,
+              "Y": -42,
+              "Z": -375
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 256,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -117,
+              "Y": -69,
+              "Z": -375
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 512,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": 117,
+              "Y": -69,
+              "Z": -375
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 512,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": 117,
+              "Y": -15,
+              "Z": 381
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 512,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "TOP",
+            "PointName": "port_top",
+            "SocketName": "None",
+            "Location": {
+              "X": -117,
+              "Y": -15,
+              "Z": 381
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 512,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": -117,
+              "Y": -42,
+              "Z": 381
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 256,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "BOTTOM",
+            "PointName": "port_bottom",
+            "SocketName": "None",
+            "Location": {
+              "X": 117,
+              "Y": -42,
+              "Z": 381
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 256,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "RIGHT",
+            "PointName": "port_right",
+            "SocketName": "None",
+            "Location": {
+              "X": 501,
+              "Y": -75,
+              "Z": -33
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "RIGHT",
+            "PointName": "port_right",
+            "SocketName": "None",
+            "Location": {
+              "X": 501,
+              "Y": -75,
+              "Z": -114
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 2,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "LEFT",
+            "PointName": "port_left",
+            "SocketName": "None",
+            "Location": {
+              "X": -501,
+              "Y": -75,
+              "Z": -33
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          },
+          {
+            "Direction": "LEFT",
+            "PointName": "port_left",
+            "SocketName": "None",
+            "Location": {
+              "X": -501,
+              "Y": -75,
+              "Z": -114
+            },
+            "Rotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Fire": 1,
+            "PortScale": 0.03999999910593033,
+            "FlareScale": 0.03999999910593033,
+            "TrailScale": 0.03999999910593033,
+            "IntensityMultiplier": 1,
+            "AudioMultiplier": 1,
+            "ThrusterColor": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "bShowFlare": true,
+            "bShowTrail": true
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Navlight": [
+      {
+        "Name": "Navigation Lights",
+        "Abbrev": "NAV",
+        "DesignName": "Navigation Lights",
+        "Scale": 1,
+        "Period": 0.5,
+        "Beacons": [
+          {
+            "Name": "Port",
+            "Location": {
+              "X": -73.70999908447266,
+              "Y": -422.6400146484375,
+              "Z": 136.58999633789062
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "RED",
+            "Color": {
+              "R": 1,
+              "G": 0,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 1800,
+            "Radius": 160,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Starboard",
+            "Location": {
+              "X": -73.70999908447266,
+              "Y": 428.5199890136719,
+              "Z": 134.39999771118164
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "GREEN",
+            "Color": {
+              "R": 0,
+              "G": 1,
+              "B": 0,
+              "A": 1
+            },
+            "Intensity": 1800,
+            "Radius": 160,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0.25
+          },
+          {
+            "Name": "Dorsal",
+            "Location": {
+              "X": -270.15000915527344,
+              "Y": 314.49000549316406,
+              "Z": 443.46002197265625
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 1800,
+            "Radius": 160,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0
+          },
+          {
+            "Name": "Aft",
+            "Location": {
+              "X": -1800.2400512695312,
+              "Y": -13.590000629425049,
+              "Z": 25.739999771118164
+            },
+            "LocalRotation": {
+              "Pitch": 0,
+              "Yaw": 0,
+              "Roll": 0
+            },
+            "Type": "WHITE",
+            "Color": {
+              "R": 1,
+              "G": 1,
+              "B": 1,
+              "A": 1
+            },
+            "Intensity": 1800,
+            "Radius": 160,
+            "Mode": "Blink",
+            "BlinkInterval": 0.5,
+            "PhaseOffset": 0.25
+          }
+        ],
+        "SourceFile": ""
+      }
+    ],
+    "FlightDeck": [],
+    "LandingGear": [],
+    "Weapon": [
+      {
+        "WeaponType": "XRay Laser",
+        "Name": "XRay Laser 1",
+        "Abbrev": "Laser-1",
+        "DesignName": "Beam Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": -34,
+          "Y": -19,
+          "Z": 460
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 7,
+        "Muzzles": [
+          {
+            "X": -34,
+            "Y": -19,
+            "Z": 570
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "WeaponType": "XRay Laser",
+        "Name": "XRay Laser 2",
+        "Abbrev": "Laser-2",
+        "DesignName": "Beam Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 34,
+          "Y": -19,
+          "Z": 460
+        },
+        "Size": 32,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 7,
+        "Muzzles": [
+          {
+            "X": 34,
+            "Y": -19,
+            "Z": 570
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "WeaponType": "Fusion Torpedo",
+        "Name": "Torpedo Banks",
+        "Abbrev": "Torps",
+        "DesignName": "Missile Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": -32,
+          "Z": 400
+        },
+        "Size": 80,
+        "HullFactor": 0.20000000298023224,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 0,
+        "Muzzles": [
+          {
+            "X": -25,
+            "Y": 17,
+            "Z": 470
+          },
+          {
+            "X": 25,
+            "Y": 17,
+            "Z": 470
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "WeaponType": "Rail-12",
+        "Name": "PDB 1",
+        "Abbrev": "PDB 1",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": 45,
+          "Z": 340
+        },
+        "Size": 64,
+        "HullFactor": 0.800000011920929,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 6,
+        "Muzzles": [
+          {
+            "X": 4,
+            "Y": 11,
+            "Z": 75
+          },
+          {
+            "X": -4,
+            "Y": 11,
+            "Z": 75
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "WeaponType": "Rail-12",
+        "Name": "PDB 2",
+        "Abbrev": "PDB 2",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": 55,
+          "Z": 225
+        },
+        "Size": 64,
+        "HullFactor": 0.800000011920929,
+        "AzimuthRadians": 0,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 6,
+        "Muzzles": [
+          {
+            "X": 4,
+            "Y": 11,
+            "Z": 75
+          },
+          {
+            "X": -4,
+            "Y": 11,
+            "Z": 75
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "WeaponType": "Rail-12",
+        "Name": "PDB 3",
+        "Abbrev": "PDB 3",
+        "DesignName": "Bolt Weapon",
+        "GroupName": "",
+        "Location": {
+          "X": 0,
+          "Y": 55,
+          "Z": -255
+        },
+        "Size": 64,
+        "HullFactor": 0.800000011920929,
+        "AzimuthRadians": 3.141590118408203,
+        "ElevationRadians": 0,
+        "Aim": {
+          "bHasAzMax": false,
+          "AzMax": 0,
+          "bHasAzMin": false,
+          "AzMin": 0,
+          "bHasElMax": false,
+          "ElMax": 0,
+          "bHasElMin": false,
+          "ElMin": 0,
+          "bHasAzRest": false,
+          "AzRest": 0,
+          "bHasElRest": false,
+          "ElRest": 0
+        },
+        "ExplosionType": 6,
+        "Muzzles": [
+          {
+            "X": 4,
+            "Y": 11,
+            "Z": 75
+          },
+          {
+            "X": -4,
+            "Y": 11,
+            "Z": 75
+          }
+        ],
+        "SourceIndex": 1,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "bMuzzlesWereAuthoredInShipSpace": true,
+        "bMuzzlesResolved": false,
+        "bMuzzlesAreInShipSpace": false,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Hardpoint": [],
+    "Loadout": [],
+    "Sensor": [
+      {
+        "DesignName": "Sensor",
+        "Ranges": [
+          50000,
+          100000,
+          150000
+        ],
+        "Location": {
+          "X": 0,
+          "Y": -16,
+          "Z": 380
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 1,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "NavSys": [
+      {
+        "DesignName": "Computer",
+        "Location": {
+          "X": 0,
+          "Y": 16,
+          "Z": 60
+        },
+        "Size": 16,
+        "HullFactor": 0.10000000149011612,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Computer": [
+      {
+        "Name": "Avionics Package",
+        "Abbrev": "HUD",
+        "DesignName": "Avionics",
+        "Type": "AVIONICS",
+        "Location": {
+          "X": 20,
+          "Y": 16,
+          "Z": 80
+        },
+        "Size": 16,
+        "HullFactor": 0.5,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "Name": "Flight Computer",
+        "Abbrev": "Flight",
+        "DesignName": "Flight",
+        "Type": "FLIGHT",
+        "Location": {
+          "X": -20,
+          "Y": -16,
+          "Z": 80
+        },
+        "Size": 16,
+        "HullFactor": 0.20000000298023224,
+        "SourceIndex": 2,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Shield": [
+      {
+        "ShieldType": "GRAV_SHIELD",
+        "Name": "Grav Shield",
+        "Abbrev": "SHLD",
+        "DesignName": "Grav",
+        "ModelName": "",
+        "BoltHitSound": "shield_hit4",
+        "BeamHitSound": "shield_hit5",
+        "Factor": 0,
+        "Capacity": 0,
+        "Consumption": 0,
+        "Cutoff": 0,
+        "Curve": 0,
+        "DeflectionCost": 1,
+        "bShieldCapacitor": false,
+        "bShieldBubble": false,
+        "Location": {
+          "X": 0,
+          "Y": 0,
+          "Z": -60
+        },
+        "Size": 48,
+        "HullFactor": 0.699999988079071,
+        "ExplosionType": 0,
+        "Emcon1": -1,
+        "Emcon2": -1,
+        "Emcon3": -1,
+        "SourceIndex": 0,
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Squadron": [],
+    "DeathSpiral": [
+      {
+        "Time": 5,
+        "Explosions": [
+          {
+            "Time": 1.7999999523162842,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": -50,
+              "Y": 50,
+              "Z": 0
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0.699999988079071,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 60,
+              "Y": 40,
+              "Z": 190
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0.699999988079071,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 0,
+              "Y": -48,
+              "Z": -180
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0.30000001192092896,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": 20,
+              "Y": 80,
+              "Z": -190
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0.10000000149011612,
+            "Type": "SMALL_EXPLOSION",
+            "Location": {
+              "X": -30,
+              "Y": 30,
+              "Z": -90
+            },
+            "bFinal": false,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "NUKE_EXPLOSION",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          },
+          {
+            "Time": 0,
+            "Type": "LARGE_BURST",
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "bFinal": true,
+            "SourceFile": ""
+          }
+        ],
+        "Debris": [
+          {
+            "ModelName": "VolnarisDebris1",
+            "Mass": 25000,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -250
+            },
+            "Count": 1,
+            "Life": 365,
+            "FireType": "NONE",
+            "FireLocations": [
+              {
+                "X": 30,
+                "Y": 20,
+                "Z": 170
+              }
+            ]
+          },
+          {
+            "ModelName": "Debris0A",
+            "Mass": 45,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 20
+            },
+            "Count": 16,
+            "Life": 20,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "Debris0B",
+            "Mass": 24,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": -30
+            },
+            "Count": 12,
+            "Life": 35,
+            "FireType": "NONE",
+            "FireLocations": []
+          },
+          {
+            "ModelName": "Debris0C",
+            "Mass": 23,
+            "Speed": 0,
+            "Drag": 0,
+            "Location": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            },
+            "Count": 10,
+            "Life": 30,
+            "FireType": "NONE",
+            "FireLocations": []
+          }
+        ],
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Map": [
+      {
+        "SpriteName": "BroadMap0",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "SpriteName": "BroadMap1",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "SpriteName": "BroadMap2",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "SpriteName": "BroadMap3",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "SpriteName": "BroadMap4",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "SpriteName": "BroadMap5",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "SpriteName": "BroadMap6",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      },
+      {
+        "SpriteName": "BroadMap7",
+        "SourceFile": "../../../../../../SSW/Content/GameData/Ships/Volnaris.def"
+      }
+    ],
+    "Skin": [],
+    "CollisionRadius": 2242.404541015625
   },
   {
     "Row": "ZodiacSWACS",

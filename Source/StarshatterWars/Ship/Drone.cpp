@@ -28,7 +28,6 @@
 #include "SimLight.h"
 
 // Bitmap replaced with UE assets in the renderer layer (no include here)
-#include "DataLoader.h"
 #include "Sound.h"
 
 #include "GameStructs_System.h"

@@ -7,6 +7,8 @@
 	"storyPoints": 275,
 	"rowName": "None",
 	"id": 3007,
+	"briefingVoiceOver": "Protect Alliance Destroyer. Intercept Hegemony Fighters.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_07_Athenar.VO_C03_07_Athenar", "Omari": "/Game/Audio/Mission/Omari/VO_C03_07_Athenar.VO_C03_07_Athenar", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_07_Athenar.VO_C03_07_Athenar", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_07_Athenar.VO_C03_07_Athenar", "Lani": "/Game/Audio/Mission/Lani/VO_C03_07_Athenar.VO_C03_07_Athenar", "Asha": "/Game/Audio/Mission/Asha/VO_C03_07_Athenar.VO_C03_07_Athenar", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_07_Athenar.VO_C03_07_Athenar", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_07_Athenar.VO_C03_07_Athenar"},
 	"missionName": "Pallas: Athenar Defense",
 	"maxPlayers": 0,
 	"missionRegion": "Pallas",

@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOver": "Solus authorities have tracked a Brotherhood shipment to this approach lane. Intercept the smugglers before they transfer the cargo. If the pickup craft breaks away, stop it before it jumps. Keep civilian traffic clear of the fight.",
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R08_Focus.VO_R08_Focus"},
 	"missionName": "08. A Matter of Focus",
 	"maxPlayers": 0,
 	"missionRegion": "Solus",

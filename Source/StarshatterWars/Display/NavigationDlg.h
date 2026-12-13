@@ -15,12 +15,13 @@ class STARSHATTERWARS_API UNavigationDlg : public UInMissionPanelBase
 public:
     void SetTerminalView(bool bRegion) { TerminalRegionView = bRegion; }
     void RefreshTerminalMap();
+    void SetMapPresentationActive(bool bActive);
     TSharedRef<SWidget> MakeWallDisplay();
     FText BrowseChart(const FNavigationDestination& Destination,bool bSetRoute);
 
 private:
+    bool bMapPresentationActive = true;
     TOptional<bool> TerminalRegionView;
-    TSharedPtr<SWidget> WallNavigationRoot;
     FText ChartStatus;
 protected:
     // Retained for old Blueprint serialization; live content is always enabled.

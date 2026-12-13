@@ -88,6 +88,8 @@ public:
     void SetParentDlg(UMissionBriefingDlg* InParentDlg);
 
     void RefreshFromMission();
+    void SetMapPresentationActive(bool bActive);
+    virtual void SetVisibility(ESlateVisibility InVisibility) override;
     void SelectTerminalView(bool bRegion);
     TSharedPtr<SWidget> TakeTerminalMapSurface();
     void SetInMissionNavigation(bool Enabled) { bInMissionNavigation=Enabled; }
@@ -355,6 +357,7 @@ private:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MissionNav|State", meta = (AllowPrivateAccess = "true"))
     TOptional<EMissionNavMode> TerminalMode;
+    bool bMapPresentationActive = true;
     EMissionNavMode CurrentNavMode = EMissionNavMode::SYSTEM;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "MissionNav|State", meta = (AllowPrivateAccess = "true"))

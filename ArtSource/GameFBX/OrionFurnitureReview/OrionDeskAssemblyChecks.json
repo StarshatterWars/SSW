@@ -1,0 +1,11 @@
+{
+  "keyboard_above_console_mm": 19.91,
+  "keyboard_tilt_degrees": 9,
+  "screen_aspect": 1.7778,
+  "bulkhead_plane_m": 0.377,
+  "geometry": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "geometry_warnings": []
+}

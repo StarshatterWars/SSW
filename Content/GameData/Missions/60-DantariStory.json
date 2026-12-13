@@ -4,6 +4,8 @@
   "storyPoints": 50,
   "rowName": "Mission_060",
   "id": 60,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R60_DantariStory.VO_R60_DantariStory"},
+  "briefingVoiceOver": "Archon and Stalwart are pressing into Khaital. The Dantari liaison flight must protect Ironhelm and Mattock while the defensive force reforms. Defeat the carrier's fighter screen without abandoning the withdrawal line. Keep Ironhelm safe, stop Vanguard, and return safely.",
   "missionName": "Khaital: The Price of Intervention",
   "maxPlayers": 0,
   "missionRegion": "Lornas",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": true,
   "element": [
+    {"name": "Lanner", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Lornas", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -17000, "z": 11400}},
+    {"name": "Connel", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Lornas", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -17000, "z": 6600}},
     {
       "name": "Secession Tender",
       "carrier": "",
@@ -216,7 +220,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

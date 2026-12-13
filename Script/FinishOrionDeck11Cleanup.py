@@ -53,7 +53,6 @@ for actor in scene:
         f == kit and (actor.get_editor_property('hidden') or (back_of_lift and on_deck)))
     if isinstance(actor,unreal.OrionOfficerQuarters) and on_deck and (
             f == 'Orion Deck 11 room prefabs'
-            or (f == 'Orion Deck 11 connector quarters' and p.x < 0)
             or label == 'Deck 11 relocated officers mess'):
         tags = list(actor.tags)
         if unreal.Name('OrionUnfurnished') not in tags:

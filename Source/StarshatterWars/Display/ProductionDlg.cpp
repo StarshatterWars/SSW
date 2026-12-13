@@ -1,4 +1,5 @@
 #include "ProductionDlg.h"
+#include "ManufacturingAI.h"
 #include "ChangeDrivenPanel.h"
 #include "EconomyServiceSubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -352,7 +353,7 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
         const auto* GI = Game.Get();
         const auto* Service = GI ? GI->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
         const auto* Players = GI ? GI->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
-        if (!Service || !Service->HasCachedProjection() || !Players || !Players->HasLoaded())
+        if (!GI || (!bMining && (!Players || !Players->HasLoaded())))
         {
             const FString Error = Service ? Service->Status().Error : FString();
             Text->SetText(Error.IsEmpty() ? INVTEXT("WAITING FOR ECONOMY SERVER DATA") : FText::FromString(Error));
@@ -360,7 +361,9 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
             return;
         }
 
-        const auto& Economy = Players->GetPlayerInfo().Economy;
+        const FEconomyState EmptyEconomy;
+        const auto& Economy = Players && Players->HasLoaded() ? Players->GetPlayerInfo().Economy : EmptyEconomy;
+        bool bUsesInitialData = false;
         auto* Simulation = Sim::GetSim();
         auto* Region = Simulation ? Simulation->GetActiveRegion() : nullptr;
         const auto* System = Region ? Region->GetSystem() : nullptr;
@@ -391,16 +394,18 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                 for (const auto& Mine : Traffic->GetBackgroundMines())
                 {
                     const double* Remaining = Economy.BackgroundOreRemaining.Find(Mine.Id);
-                    if (!Remaining || !Matches(Mine.System)) continue;
+                    if (!Matches(Mine.System)) continue;
+                    const double Reserve = Remaining ? *Remaining : Mine.Reserve;
+                    bUsesInitialData |= !Remaining;
                     const FName Site = Mine.SurfaceRegion.IsNone() ? Mine.Region : Mine.SurfaceRegion;
                     const FName Hold = FEconomyRuntime::Warehouse(Mine.System.ToString(), Site.ToString(), TEXT("Ore"));
                     const auto* Output = Economy.Inventories.Find(Hold);
-                    if (!Output) continue;
-                    const double Extracted = FMath::Max(0.0, Mine.Reserve - *Remaining);
+                    const double Extracted = FMath::Max(0.0, Mine.Reserve - Reserve);
                     FText State = Extracted > UE_SMALL_NUMBER ? INVTEXT("EXTRACTING") : INVTEXT("SCHEDULED");
-                    if (!Output->bOperational) State = INVTEXT("OFFLINE");
-                    else if (*Remaining <= UE_SMALL_NUMBER) State = INVTEXT("DEPLETED");
-                    else if (FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
+                    if (!Remaining) State = INVTEXT("INITIAL PLAN");
+                    else if (Output && !Output->bOperational) State = INVTEXT("OFFLINE");
+                    else if (Reserve <= UE_SMALL_NUMBER) State = INVTEXT("DEPLETED");
+                    else if (Output && FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
                         State = INVTEXT("OUTPUT FULL");
                     FFreightCell SiteCell{FreightPlaceName(Site.ToString())};
                     if (!Mine.SurfaceRegion.IsNone())
@@ -411,7 +416,7 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                             SiteCell.Primary, Transfer);
                     }
                     Add({{FreightPlaceName(Mine.System.ToString())}, SiteCell,
-                        {CargoName(Mine.Item)}, {Tonnes(Extracted)}, {Tonnes(*Remaining)}, {State}});
+                        {CargoName(Mine.Item)}, {Tonnes(Extracted)}, {Tonnes(Reserve)}, {State}});
                 }
         }
         else
@@ -450,10 +455,17 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
             }
             return (*A)[1].Secondary.CompareTo((*B)[1].Secondary) < 0;
         });
-        Text->SetText(Rows->IsEmpty() ? INVTEXT("NO RECORDS IN THIS VIEW")
-            : FText::Format(INVTEXT("{0} ROWS � SNAPSHOT RECEIVED {1} GMT"), FText::AsNumber(Rows->Num()),
+        const bool bHasProjection = Service && Service->HasCachedProjection();
+        if (Rows->IsEmpty())
+            Text->SetText(INVTEXT("NO RECORDS IN THIS VIEW"));
+        else if (bUsesInitialData)
+            Text->SetText(INVTEXT("INCLUDES INITIAL CATALOG DATA"));
+        else if (bHasProjection)
+            Text->SetText(FText::Format(INVTEXT("{0} ROWS | SNAPSHOT RECEIVED {1} GMT"), FText::AsNumber(Rows->Num()),
                 FText::FromString(Service->ProjectionReceivedUtc().ToString(TEXT("%Y-%m-%d %H:%M:%S")))));
-        if (Service && Service->HasCachedProjection() && (!Service->IsReady() || !Service->Status().Error.IsEmpty()))
+        else
+            Text->SetText(INVTEXT("CACHED ECONOMY DATA"));
+        if (bHasProjection && (!Service->IsReady() || !Service->Status().Error.IsEmpty()))
             Text->SetText(FText::Format(INVTEXT("{0} | LAST KNOWN DATA"), Text->GetText()));
         View->RequestListRefresh();
     };
@@ -489,15 +501,33 @@ struct FRecipeLabels
     FName Image;
 };
 
-const FSSWProductionStock* GetLiveStock(const FSSWProductionFacility& Facility)
+TOptional<FSSWProductionStock> GetLiveStock(const FSSWProductionFacility& Facility, UGameInstance* Game)
 {
-    Sim* Simulation = Sim::GetSim();
-    return Simulation ? Simulation->GetProductionStock(Facility) : nullptr;
+    const auto* Players = Game ? Game->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (!Players || !Players->HasLoaded())
+    {
+        if (auto* Simulation = Sim::GetSim())
+            if (const auto* Stock = Simulation->GetProductionStock(Facility)) return *Stock;
+        return {};
+    }
+    const auto& Economy = Players->GetPlayerInfo().Economy;
+    const auto Input = FEconomyRuntime::Warehouse(Facility.System, Facility.Facility, TEXT("Input"));
+    const auto Output = FEconomyRuntime::Warehouse(Facility.System, Facility.Facility, TEXT("Output"));
+    if (!Economy.Inventories.Contains(Input) && !Economy.Inventories.Contains(Output)) return {};
+    FName Identity(*Facility.Facility);
+    if (Facility.bSurface)
+        for (const auto& Site : SSWProductionCatalog::Facilities())
+            if (Site.Value.System == Facility.System && Site.Value.Facility == Facility.Facility)
+            {
+                Identity = Site.Key;
+                break;
+            }
+    return ManufacturingAI::Describe(Economy, Identity, Input, Output);
 }
 
 FText GetProductionStatus(const FSSWProductionStock* Stock)
 {
-    if (!Stock) return INVTEXT("NO LIVE DATA");
+    if (!Stock) return INVTEXT("INITIAL PLAN | STOCK PENDING");
     if (Stock->RemainingSeconds > 0) return INVTEXT("PRODUCING");
     if (Stock->ReservedOutput > 0) return INVTEXT("OUTPUT BLOCKED");
     if (Stock->GetTonnes(FName(TEXT("Finished Goods Storage"))) > 0) return INVTEXT("OUTPUT READY");
@@ -518,7 +548,8 @@ FText GetFacilityStatus(const FSSWProductionFacility& Site)
             return Inventory->bOperational?FText::Format(INVTEXT("STORAGE: {0} / {1} T"),FText::AsNumber(FEconomyLedger::Used(*Inventory)),FText::AsNumber(Inventory->CapacityTonnes)):INVTEXT("OFFLINE");
         }
     }
-    return GetProductionStatus(GetLiveStock(Site));
+    const auto Stock = GetLiveStock(Site, nullptr);
+    return GetProductionStatus(Stock ? &Stock.GetValue() : nullptr);
 }
 
 class SProductionRow : public SMultiColumnTableRow<FFacilityPtr>
@@ -760,11 +791,11 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
             ]
             + SScrollBox::Slot().Padding(0, 6)
             [
-                SNew(SRecordDetails).EventDriven(true).SelectionRevision_Lambda([Selected](){return *Selected?GetTypeHash((*Selected)->Facility):0;}).Record_Lambda([Selected, RecipeLabels]()
+                SNew(SRecordDetails).EventDriven(true).SelectionRevision_Lambda([Selected](){return *Selected?GetTypeHash((*Selected)->Facility):0;}).Record_Lambda([Selected, RecipeLabels, Game = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
                 {
                     FRecordDetails D; D.Icon=EShipSystemIcon::Production;
                     if(!*Selected){D.Title=INVTEXT("SELECT A PRODUCTION FACILITY");D.Description=INVTEXT("Choose a facility above to inspect its storage, recipe and live production status.");return D;}
-                    const auto& Site=**Selected;const auto* Recipe=RecipeLabels->Find(Site.Recipe);const auto* Stock=GetLiveStock(Site);
+                    const auto& Site=**Selected;const auto* Recipe=RecipeLabels->Find(Site.Recipe);const auto Stock=GetLiveStock(Site, Game.Get());
                     D.Title=FText::FromString(Site.Facility);D.Status=GetFacilityStatus(Site);
                     D.Subtitle=FText::Format(INVTEXT("{0} / {1} / {2}"),FText::FromString(Site.System),FText::FromString(Site.Planet),FText::FromString(Site.Region));
                     D.Fact(INVTEXT("EMPIRE"),FText::FromString(Site.Empire)).Fact(INVTEXT("FACILITY"),Site.bSurface?INVTEXT("SURFACE"):INVTEXT("ORBITAL"));
@@ -841,12 +872,12 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
             SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(2).Padding(0, 0, 8, 0)
             [
-                FactoryColumn(INVTEXT("BLUEPRINT / MATERIALS"), TAttribute<FText>::CreateLambda([Selected, RecipeLabels]()
+                FactoryColumn(INVTEXT("BLUEPRINT / MATERIALS"), TAttribute<FText>::CreateLambda([Selected, RecipeLabels, Game = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
                 {
                     if (!*Selected) return FText::GetEmpty();
                     const auto* Recipe = RecipeLabels->Find((*Selected)->Recipe);
                     if (!Recipe) return INVTEXT("NO BLUEPRINT ASSIGNED");
-                    const auto* Stock = GetLiveStock(**Selected);
+                    const auto Stock = GetLiveStock(**Selected, Game.Get());
                     return FText::Format(INVTEXT("{0}\n\nINPUT PER BATCH\n{1}\n\nAVAILABLE INPUT\n{2}"),
                         FText::FromName((*Selected)->Recipe), Recipe->Minerals,
                         Stock ? FText::Format(INVTEXT("{0} t"), FText::AsNumber(Stock->GetTonnes(TEXT("Ore Storage"))))
@@ -855,7 +886,7 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
             ]
             + SHorizontalBox::Slot().FillWidth(1).Padding(0, 0, 8, 0)
             [
-                FactoryColumn(INVTEXT("OUTPUT"), TAttribute<FText>::CreateLambda([Selected, RecipeLabels]()
+                FactoryColumn(INVTEXT("OUTPUT"), TAttribute<FText>::CreateLambda([Selected, RecipeLabels, Game = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
                 {
                     if (!*Selected) return FText::GetEmpty();
                     const auto* Recipe = RecipeLabels->Find((*Selected)->Recipe);
@@ -865,11 +896,11 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
             ]
             + SHorizontalBox::Slot().FillWidth(1)
             [
-                FactoryColumn(INVTEXT("ACTIVE JOBS"), TAttribute<FText>::CreateLambda([Selected]()
+                FactoryColumn(INVTEXT("ACTIVE JOBS"), TAttribute<FText>::CreateLambda([Selected, Game = TWeakObjectPtr<UGameInstance>(GetGameInstance())]()
                 {
                     if (!*Selected) return FText::GetEmpty();
-                    const auto* Stock = GetLiveStock(**Selected);
-                    if (!Stock || Stock->RemainingSeconds <= 0) return GetProductionStatus(Stock);
+                    const auto Stock = GetLiveStock(**Selected, Game.Get());
+                    if (!Stock || Stock->RemainingSeconds <= 0) return GetProductionStatus(Stock ? &Stock.GetValue() : nullptr);
                     return FText::Format(INVTEXT("BATCH RUNNING\n\n{0} S ALLOCATED\nCOMPLETION IS AUTOMATIC"),
                         FText::AsNumber(FMath::CeilToInt(Stock->RemainingSeconds)));
                 }))
@@ -912,7 +943,7 @@ TSharedRef<SWidget> UProductionDlg::RebuildWidget()
             [SNew(SButton).IsEnabled_Lambda(HasEconomyDisplayData).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Transport — Read-only NPC transport across all systems")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]() { if(auto View=Weak.Pin())View->SetActiveWidgetIndex(4);return FReply::Handled(); }) [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Transport)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-            [SNew(SButton).IsEnabled_Lambda(HasEconomyDisplayData).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("NPC Mining — Regional crews and ore reserves")))
+            [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("NPC Mining — Regional crews and ore reserves")))
                 .OnClicked_Lambda([Weak=TWeakPtr<SWidgetSwitcher>(Screens)]()
                 { if (auto View = Weak.Pin()) View->SetActiveWidgetIndex(6); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Mineral)]]

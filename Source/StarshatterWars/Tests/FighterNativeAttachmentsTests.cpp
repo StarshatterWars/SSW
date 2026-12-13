@@ -202,7 +202,7 @@ bool FFighterNativeAttachmentsTest::RunTest(const FString& Parameters)
     UClass* FalconBP = LoadClass<AFighterActor>(nullptr, TEXT("/Game/Models/Falcon/BP_Falcon.BP_Falcon_C"));
     if (TestNotNull(TEXT("Actual Falcon Blueprint loads"), FalconBP))
     {
-        AFighterActor* LiveFalcon = World->SpawnActor<AFighterActor>(FalconBP);
+        AFalconShipActor* LiveFalcon = World->SpawnActor<AFalconShipActor>(FalconBP);
         if (TestNotNull(TEXT("Actual Falcon Blueprint spawns"), LiveFalcon))
         {
             UClass* FalconPit = LoadClass<AActor>(nullptr,TEXT("/Game/Models/Cockpits/Falcon/BP_FalconPit.BP_FalconPit_C"));
@@ -223,6 +223,18 @@ bool FFighterNativeAttachmentsTest::RunTest(const FString& Parameters)
             const auto ClosedFalcon = LiveFalcon->HullMesh->GetStaticMesh();
             TestTrue(TEXT("Falcon has all three boarding assets"), LiveFalcon->HasBoardingCanopy());
             LiveFalcon->SetBoardingCanopy(1.f);
+            LiveFalcon->Tick(0.f);
+            const FVector LadderFoot = LiveFalcon->GetBoardingLadderAnchor().GetLocation();
+            const FVector Approach = FVector::ForwardVector;
+            const FVector NearbyFeet = LadderFoot - Approach * 80.0;
+            TestTrue(TEXT("Walking directly into a deployed Falcon ladder selects boarding"),
+                LiveFalcon->IsBoardingLadderApproach(NearbyFeet, Approach));
+            TestFalse(TEXT("Walking across the foot of the ladder does not board"),
+                LiveFalcon->IsBoardingLadderApproach(NearbyFeet, FVector::RightVector));
+            TestFalse(TEXT("The deck above does not select boarding"),
+                LiveFalcon->IsBoardingLadderApproach(NearbyFeet + FVector::UpVector * 300.0, Approach));
+            TestFalse(TEXT("A distant approach does not select boarding"),
+                LiveFalcon->IsBoardingLadderApproach(LadderFoot - Approach * 150.0, Approach));
             TestNotEqual(TEXT("Opening substitutes the hull without fixed glass"), LiveFalcon->HullMesh->GetStaticMesh(), ClosedFalcon);
             bool bCanopyLifted = false;
             bool bInteriorExposed = false;

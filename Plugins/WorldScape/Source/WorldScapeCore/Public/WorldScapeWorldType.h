@@ -1,4 +1,6 @@
 // Copyright 2021 IOLACORP STUDIO. All Rights Reserved
+
+#pragma once
 #include "WorldScapeCommon/Public/DoublePrecisionUtils.h"
 #include "WorldScapeNoise/Public/NoiseData.h"
 

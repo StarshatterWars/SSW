@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 101,
+	"briefingVoiceOver": "Pilots, today's sortie is carrier qualifications. After launch, raise your gear and follow your instructor through the flight-control and navigation checks.\n\nWhen directed, return to the carrier and follow recovery control's docking instructions.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C01_T1.VO_C01_T1", "Zuri": "/Game/Audio/Mission/Zuri/VO_C01_T1.VO_C01_T1", "Aera": "/Game/Audio/Mission/Aera/VO_C01_T1.VO_C01_T1", "Omari": "/Game/Audio/Mission/Omari/VO_C01_T1.VO_C01_T1", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C01_T1.VO_C01_T1", "Jelena": "/Game/Audio/Mission/Jelena/VO_C01_T1.VO_C01_T1", "Lani": "/Game/Audio/Mission/Lani/VO_C01_T1.VO_C01_T1", "Asha": "/Game/Audio/Mission/Asha/VO_C01_T1.VO_C01_T1"},
 	"missionName": "Carrier Qualifications",
 	"maxPlayers": 0,
 	"missionRegion": "Janek",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Stalwart", "commander": "Archon", "design": "Courageous", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Gerson", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Janek", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
 			"name": "Archon",
 			"carrier": "",

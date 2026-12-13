@@ -34,7 +34,6 @@ class Combatant
 public:
 	static const char* TYPENAME() { return "Combatant"; }
 
-	Combatant(const char* com_name, const char* file_name, int iff);
 	Combatant(const char* com_name, CombatGroup* force);
 	~Combatant();
 

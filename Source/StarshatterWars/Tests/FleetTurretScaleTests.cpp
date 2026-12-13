@@ -69,7 +69,11 @@ bool FFleetTurretScaleTest::RunTest(const FString&)
             const auto Hull = Visual->HullMesh;
             const FVector Size = Hull->GetStaticMesh()->GetBoundingBox().TransformBy(
                 Hull->GetComponentTransform().GetRelativeTransform(FTransform(Visual->GetActorQuat(), Visual->GetActorLocation()))).GetSize();
-            const double Limit = FMath::Min(.07 * FMath::Max(Size.X, Size.Y), .22 * FMath::Min(Size.X, Size.Y));
+            const double Length = FMath::Max(Size.X, Size.Y);
+            const double Beam = FMath::Min(Size.X, Size.Y);
+            const double Limit = FName(Design) == TEXT("Imperial")
+                ? FMath::Min(.04 * Length, .13 * Beam)
+                : FMath::Min(.07 * Length, .22 * Beam);
             const double PartSize = (Mesh->GetStaticMesh()->GetBoundingBox().GetSize() * Mesh->GetComponentScale().GetAbs()).GetMax();
             TestTrue(*FString::Printf(TEXT("%s mounted part fits its hull"), Design), PartSize <= Limit + .01);
             ++CheckedParts;

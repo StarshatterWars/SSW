@@ -68,6 +68,7 @@ public:
     static void       Message(const char* msg, int Source = 0);
     static void       ClearMessages();
     static void GetHUDMessages(TArray<FRadioHUDLine>& OutLines);
+    static FSimpleMulticastDelegate& OnHUDMessagesChanged();
 
     virtual bool         Update(SimObject* obj) override;
     virtual const char* GetObserverName() const override;

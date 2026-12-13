@@ -1,4 +1,4 @@
-NEXT BUILD — 20 NOVEMBER 2026 (awaiting verification and user packaging)
+NEXT BUILD - 20 NOVEMBER 2026 (awaiting verification and user packaging)
 Carrier aircraft sales follow every eligible squadron in the carrier OOB. Mission-assigned aircraft are excluded from sale; stock and purchases persist. The Stormhawk training price remains 400,000 CR. T1 is now Carrier Qualifications. The training agent assigns the pilot to the 18th Trellis Wing aboard CV6-Orion.
 
 Ground lessons remain queued while Orion jumps to the Janek Airbase flight corridor. The pilot then launches, flies through the atmosphere and lands at Janek before starting the surface lesson. Continuous surface boundaries preserve velocity without the old control blackout. Recovered free-flight craft can be staged for departure again without replacing their fuel, cargo or damage.

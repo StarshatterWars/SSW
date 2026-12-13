@@ -19,9 +19,9 @@ public :
 	
 	float FoliagesCount = 100.0f;
 	FWorldScapeFoliagesContraint Elevation = FWorldScapeFoliagesContraint(-100, 1000, 50000, 200000);
-	FWorldScapeFoliagesContraintNormalized Temperature = FWorldScapeFoliagesContraintNormalized(0.35, 0.5, 0.85, 1);
-	FWorldScapeFoliagesContraintNormalized Humidity = FWorldScapeFoliagesContraintNormalized(0.35, 0.5, 0.95, 1);
-	FWorldScapeFoliagesContraintNormalized Slope = FWorldScapeFoliagesContraintNormalized(0, 0, 0.35, 0.5);
+	FWorldScapeFoliagesContraintNormalized Temperature = FWorldScapeFoliagesContraintNormalized(0.35f, 0.5, 0.85f, 1);
+	FWorldScapeFoliagesContraintNormalized Humidity = FWorldScapeFoliagesContraintNormalized(0.35f, 0.5, 0.95f, 1);
+	FWorldScapeFoliagesContraintNormalized Slope = FWorldScapeFoliagesContraintNormalized(0, 0, 0.35f, 0.5);
 
 
 	EFoliageWaterSpawn SpawnInWater = EFoliageWaterSpawn::Ignore;

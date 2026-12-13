@@ -22,8 +22,8 @@ FHIDEditorCommands::FHIDEditorCommands()
 
 void FHIDEditorCommands::RegisterCommands()
 {
-	UI_COMMAND(Generate, "Generate", "Generate The HeightMap Volume Data.", EUserInterfaceActionType::Button, FInputGesture(EModifierKey::Control, EKeys::G));
-	UI_COMMAND(CleanData, "CleanData", "Clean all generated data, Usefull to edit property without freeze .", EUserInterfaceActionType::Button, FInputGesture(EModifierKey::Control, EKeys::C));
+	UI_COMMAND(Generate, "Generate", "Generate The HeightMap Volume Data.", EUserInterfaceActionType::Button, FInputChord(EModifierKey::Control, EKeys::G));
+	UI_COMMAND(CleanData, "CleanData", "Clean all generated data, Usefull to edit property without freeze .", EUserInterfaceActionType::Button, FInputChord(EModifierKey::Control, EKeys::C));
 }
 
 

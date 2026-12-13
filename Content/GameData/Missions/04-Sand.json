@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R04_Sand.VO_R04_Sand"},
+	"briefingVoiceOver": "Hegemony crews are operating an illegal mine in the Tantalus sector of Haiche. Command is moving to secure the sector, and your strike is the first step. Destroy the mine's support facilities, then return to base.",
 	"missionName": "04. A Line in the Sand",
 	"maxPlayers": 0,
 	"missionRegion": "Haiche",
@@ -29,6 +31,8 @@
 	"degrees": true,
 	"once": false,
 	"element": [
+		{"name": "Stalwart", "commander": "Archon", "design": "Courageous", "roleName": "ESCORT", "regionName": "Haiche", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -9000, "y": -18000, "z": 2400}},
+		{"name": "Gerson", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Haiche", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -41000, "y": -18000, "z": -2400}},
 		{
 			"name": "Archon",
 			"carrier": "",

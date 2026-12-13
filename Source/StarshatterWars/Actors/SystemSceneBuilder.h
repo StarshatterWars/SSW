@@ -405,7 +405,7 @@ public:
     float DefaultRegionGridKm = 20000.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "System|Debug")
-    bool bEnableDebugLogs = true;
+    bool bEnableDebugLogs = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "System|Debug")
     bool bLogEveryTick = false;
@@ -478,7 +478,7 @@ protected:
     TObjectPtr<ACameraActor> SceneCameraActor = nullptr;
 
 public:
-    void UpdateMissionSpace(const FVector& SectorOrigin, const FVector& Observer, const Orbital* FocusBody = nullptr, const FVector& CameraForwardUE = FVector::ZeroVector, bool bSurfaceView = false);
+    void UpdateMissionSpace(const FVector& SectorOrigin, const FVector& Observer, const Orbital* FocusBody = nullptr, const FVector& CameraForwardUE = FVector::ZeroVector, bool bSurfaceView = false, bool bNativeTerrainView = false);
     bool GetFocusedMissionBodyWorldLocation(const Orbital* FocusBody, FVector& OutLocation, FString& OutName, AActor** OutActor = nullptr) const;
     void EndMissionSpace();
     class AWorldScapeRoot* ConfigureJanekSurface(const FVector& Observer);

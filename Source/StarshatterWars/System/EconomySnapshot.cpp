@@ -73,7 +73,8 @@ bool Decode(const TSharedPtr<FJsonObject>& Reply,FEconomyState& Economy,FGalaxyT
         FString Amount;if(!P.Value->TryGetString(Amount)||Amount.IsEmpty()||Amount.Len()>19){Reason=TEXT("Invalid exact NPC budget.");return false;}
         for(TCHAR C:Amount)if(C<'0'||C>'9'){Reason=TEXT("Invalid NPC budget digits.");return false;}
         uint64 Value=0;if(!LexTryParseString(Value,*Amount)||Value>uint64(MAX_int64)){Reason=TEXT("NPC budget overflow.");return false;}
-        if(!P.Key.StartsWith(TEXT("NPC/"))&&!P.Key.StartsWith(TEXT("Residents/"))){Reason=TEXT("Projection tried to write a player budget.");return false;}Exact.Add(FName(*P.Key),int64(Value));
+        const FStringView OwnerKey(*P.Key);
+        if(!OwnerKey.StartsWith(TEXT("NPC/"))&&!OwnerKey.StartsWith(TEXT("Residents/"))){Reason=TEXT("Projection tried to write a player budget.");return false;}Exact.Add(FName(*P.Key),int64(Value));
     }
     Copy->RemoveField(TEXT("wallets"));FEconomyState Decoded;FGalaxyTrafficState Journeys;
     FText Failure;

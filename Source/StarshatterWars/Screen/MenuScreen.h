@@ -105,7 +105,6 @@ public:
 
     // New campaign hub:
     void ShowCmpnScreen();
-    void HideCmpnScreen();
 
     bool bSkipMissionPreparation = false;
     void ShowMissionDlg();
@@ -159,7 +158,6 @@ public:
     UMenuDlg* GetMenuDlg() const { return MenuDlg; }
     ULoadDlg* GetLoadDlg() const { return LoadDlg; }
     UCmpLoadDlg* GetCmpLoadDlg() const { return CmpLoadDlg; }
-    UCmpnScreen* GetCmpnScreen() const { return CmpnScreen; }
 
     bool CloseTopmost();
 
@@ -202,15 +200,6 @@ protected:
 
     UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
     TSubclassOf<UCampaignSelectDlg> CmpSelectDlgClass;
-
-    UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
-    TSubclassOf<UCmdMissionsDlg> CmdMissionsDlgClass;
-
-    UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
-    TSubclassOf<UCmdDlg> CmdDlgClass;
-
-    UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
-    TSubclassOf<UCmpnScreen> CmpnScreenClass;
 
     UPROPERTY(EditDefaultsOnly, Category = "Menu|Classes")
     TSubclassOf<UMissionEditorDlg> MsnEditDlgClass;
@@ -310,15 +299,6 @@ protected:
 
     UPROPERTY(Transient)
     TObjectPtr<UMissionDebriefDlg> MissionDebriefDlg;
-
-    UPROPERTY()
-    TObjectPtr<UCmdMissionsDlg> CmdMissionsDlg;
-
-    UPROPERTY()
-    TObjectPtr<UCmdDlg> CmdDlg;
-
-    UPROPERTY()
-    TObjectPtr<UCmpnScreen> CmpnScreen;
 
     UPROPERTY()
     TObjectPtr<UCampaignSelectDlg> CmpSelectDlg;

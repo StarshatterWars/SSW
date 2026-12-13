@@ -281,7 +281,7 @@ FNoiseData UEarthNoise2Example::GetHeight(CustomNoise NoiseClass, const DVector&
 		double BeachlineTest = NoiseMathUtils::Clamp01(pow(((Data.HeightNormalize * -1) - NoiseParameters->CoastlineShift2) * 1730, 3) * 0.04) + NoiseMathUtils::Clamp01(pow(((Data.HeightNormalize - (Hills * 0.02)) - NoiseParameters->CoastlineShift) * 1730, 3) * 0.04);
 
 		//Generating Hill of hills
-		const double HillNoise = Hill_BiomeER::GetNoise(NoiseClass, WarpedPosition * 0.080, 8, 2.1, NoiseMathUtils::Clamp01(pow(NoiseClass.Noise_01(NoisePosition * .3) * NoiseParameters->MicroHillsMask, 2) + 0.1) * 1.2 * ((ExteameHillsNoise * ExteameHillsMask) * -1 + 1)) * -0.01 * NoiseMathUtils::Clamp01(BeachlineTest + 0.43);
+		const double HillNoise = Hill_BiomeER::GetNoise(NoiseClass, WarpedPosition * 0.080, 8, 2.1f, NoiseMathUtils::Clamp01(pow(NoiseClass.Noise_01(NoisePosition * .3) * NoiseParameters->MicroHillsMask, 2) + 0.1) * 1.2 * ((ExteameHillsNoise * ExteameHillsMask) * -1 + 1)) * -0.01 * NoiseMathUtils::Clamp01(BeachlineTest + 0.43);
 		const double HillNoise2 = Hill_BiomeER::GetNoise(NoiseClass, WarpedPosition * NoiseParameters->HillScale, NoiseParameters->HillOctave, NoiseParameters->HillLacunarity, NoiseParameters->HillPersistence) * NoiseParameters->HillHeight * NoiseMathUtils::Clamp01(BeachlineTest + 0.43);
 
 
@@ -302,11 +302,11 @@ FNoiseData UEarthNoise2Example::GetHeight(CustomNoise NoiseClass, const DVector&
 
 		// *** Postprocessing for temperature and humidity for both procedural and baked ***
 		Data.Temperature = LatitudeVar - (Icecapemask2 * 0.5);
-		Data.Temperature = Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 2, 1.45);
+		Data.Temperature = Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 2, 1.45f);
 		Data.Temperature *= NoiseClass.Fractal((WarpedPosition + (pow(ActualData.HeightNormalize, 0.5) * 3000)) * 0.002443, 6) + .4;
 		Data.Temperature *= pow(OceanTempMask, 1.2) * 1.4;
 		Data.Temperature += ((ActualData.Humidity * -1) + 1) / 4;
-		Data.Humidity *= NoiseMathUtils::Clamp01((-Data.HeightNormalize + 0.4) - (MountainMask * 0.175) + NoiseMathUtils::Clamp(((pow(RiverVienMaskArea, 2) * 4) - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 10, 1.2)) * (heightvar2 * 2) - (Data.Humidity) * 3, 0, 5)) * Icecapemask;
+		Data.Humidity *= NoiseMathUtils::Clamp01((-Data.HeightNormalize + 0.4) - (MountainMask * 0.175) + NoiseMathUtils::Clamp(((pow(RiverVienMaskArea, 2) * 4) - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 10, 1.2f)) * (heightvar2 * 2) - (Data.Humidity) * 3, 0, 5)) * Icecapemask;
 		Data.HeightNormalize = NoiseMathUtils::Lerp(NoiseMathUtils::Lerp(Data.HeightNormalize + ((OceanFloorNoise * NoiseMathUtils::Clamp01(Icecapemask + 0.15)) + MicroDunes * NoiseMathUtils::Clamp01(Icecapemask + 0.24)), Data.HeightNormalize, NoiseMathUtils::Clamp01(MountainMask * 6)), Data.HeightNormalize, pow(NoiseMathUtils::Clamp01(Data.Humidity + 0.993), 500) + MountainMask);
 		Data.Temperature = NoiseMathUtils::Lerp(LatitudeVar * (OceanTempMask + 0.1), Data.Temperature, NoiseMathUtils::Clamp01((Data.HeightNormalize + 0.01) * 2000));
 		

@@ -12,6 +12,83 @@
 #include "Components/VerticalBoxSlot.h"
 #include "InputCoreTypes.h"
 #include "MissionUIStyle.h"
+#include "Widgets/SCompoundWidget.h"
+
+namespace
+{
+class SPilotAppearancePreview final : public SCompoundWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SPilotAppearancePreview) {}
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments&, const TSharedRef<SWidget>& Preview,
+        TFunction<bool()> InCanInteract, TFunction<bool()> InCanShapeBody,
+        TFunction<void(FVector2D, bool)> InOnDrag, TFunction<void(float)> InOnZoom)
+    {
+        CanInteract = MoveTemp(InCanInteract);
+        CanShapeBody = MoveTemp(InCanShapeBody);
+        OnDrag = MoveTemp(InOnDrag);
+        OnZoom = MoveTemp(InOnZoom);
+        ChildSlot[Preview];
+    }
+
+    FReply OnMouseButtonDown(const FGeometry&, const FPointerEvent& Event) override
+    {
+        const FKey Button = Event.GetEffectingButton();
+        if (HasMouseCapture() || !CanInteract() ||
+            (Button != EKeys::RightMouseButton && (Button != EKeys::LeftMouseButton || !CanShapeBody())))
+            return FReply::Unhandled();
+
+        DragButton = Button;
+        return FReply::Handled().CaptureMouse(AsShared());
+    }
+
+    FReply OnMouseButtonUp(const FGeometry&, const FPointerEvent& Event) override
+    {
+        if (!HasMouseCapture() || DragButton != Event.GetEffectingButton())
+            return FReply::Unhandled();
+
+        DragButton = FKey();
+        return FReply::Handled().ReleaseMouseCapture();
+    }
+
+    FReply OnMouseMove(const FGeometry& Geometry, const FPointerEvent& Event) override
+    {
+        if (!HasMouseCapture() || !CanInteract())
+            return FReply::Unhandled();
+
+        const FVector2D Delta = Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()) -
+            Geometry.AbsoluteToLocal(Event.GetLastScreenSpacePosition());
+        OnDrag(Delta, DragButton == EKeys::RightMouseButton);
+        return FReply::Handled();
+    }
+
+    FReply OnMouseWheel(const FGeometry&, const FPointerEvent& Event) override
+    {
+        if (!CanInteract())
+            return FReply::Unhandled();
+
+        OnZoom(Event.GetWheelDelta());
+        return FReply::Handled();
+    }
+
+private:
+    TFunction<bool()> CanInteract;
+    TFunction<bool()> CanShapeBody;
+    TFunction<void(FVector2D, bool)> OnDrag;
+    TFunction<void(float)> OnZoom;
+    FKey DragButton;
+};
+}
+
+TSharedRef<SWidget> UPilotAppearanceDlg::WrapPreview(const TSharedRef<SWidget>& Preview,
+    TFunction<bool()> CanInteract, TFunction<bool()> CanShapeBody,
+    TFunction<void(FVector2D, bool)> OnDrag, TFunction<void(float)> OnZoom)
+{
+    return SNew(SPilotAppearancePreview, Preview, MoveTemp(CanInteract), MoveTemp(CanShapeBody),
+        MoveTemp(OnDrag), MoveTemp(OnZoom));
+}
 
 TSharedRef<SWidget> UPilotAppearanceDlg::RebuildWidget()
 {

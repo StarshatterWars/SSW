@@ -188,7 +188,7 @@ void UStarshatterShipDesignSubsystem::LoadStagedShipDesignTable(const UDataTable
     LoadShipDesignTable();
 }
 
-void UStarshatterShipDesignSubsystem::LoadShipDesignTable(bool bUseLegacyFallbacks)
+void UStarshatterShipDesignSubsystem::LoadShipDesignTable()
 {
 	if (!ShipDesignDataTable)
 	{
@@ -248,10 +248,9 @@ void UStarshatterShipDesignSubsystem::LoadShipDesignTable(bool bUseLegacyFallbac
 			Row->Hardpoint.Num(),
 			Row->Loadout.Num());
 
-        if (bUseLegacyFallbacks) CompleteLegacyBaseCost(RowName, *Row);
 
 		DesignsByName.Add(RowName, *Row);
-		ShipDesignRegistry::RegisterDesign(RowName, *Row, bUseLegacyFallbacks);
+		ShipDesignRegistry::RegisterDesign(RowName, *Row);
 
 		UE_LOG(LogTemp, Log,
 			TEXT("[SHIPDESIGN] Cached row '%s' Display='%s' Class='%s'"),
@@ -270,10 +269,10 @@ void UStarshatterShipDesignSubsystem::LoadShipDesignTable(bool bUseLegacyFallbac
 		TEXT("[SHIPDESIGN] ShipDesignRegistry now has %d rows"),
 		ShipDesignRegistry::Num());
 
-	EnsureViperLaser(bUseLegacyFallbacks);
+	EnsureViperLaser();
 }
 
-void UStarshatterShipDesignSubsystem::EnsureViperLaser(bool bUseLegacyFallbacks)
+void UStarshatterShipDesignSubsystem::EnsureViperLaser()
 {
 	const FName RowName(TEXT("Viper"));
 	FShipDesign* Row = DesignsByName.Find(RowName);
@@ -318,7 +317,7 @@ void UStarshatterShipDesignSubsystem::EnsureViperLaser(bool bUseLegacyFallbacks)
 			ShipDesignDataTable->AddRow(RowName, *Row);
 	}
 
-	ShipDesignRegistry::RegisterDesign(RowName, *Row, bUseLegacyFallbacks);
+	ShipDesignRegistry::RegisterDesign(RowName, *Row);
 
 	UE_LOG(LogTemp, Log, TEXT("[SHIPDESIGN] Added Laser Cannon to Viper and re-registered"));
 }
@@ -341,12 +340,12 @@ void UStarshatterShipDesignSubsystem::LoadAll(bool bFull)
         else
             ShipDesignDataTable = Imported;
         UE_LOG(LogTemp, Display, TEXT("[SHIPDESIGN] Imported %d ship designs from %s"), Imported->GetRowMap().Num(), *Path);
-        LoadShipDesignTable(false);
+        LoadShipDesignTable();
         return;
     }
 
     UE_LOG(LogTemp, Warning, TEXT("[SHIPDESIGN] Using the existing data table because %s could not be loaded"), *Path);
-    LoadShipDesignTable(false); // Recovery must not re-enter DEF price or skin loading.
+    LoadShipDesignTable(); // Recovery must not re-enter DEF price or skin loading.
 }
 
 bool UStarshatterShipDesignSubsystem::ImportJsonCatalog(UDataTable& Table, const FString& Path)
@@ -354,670 +353,6 @@ bool UStarshatterShipDesignSubsystem::ImportJsonCatalog(UDataTable& Table, const
     return DesignTableJson::Import(Table, *FShipDesign::StaticStruct(), Path);
 }
 
-void UStarshatterShipDesignSubsystem::CompleteLegacyBaseCost(FName Key, FShipDesign& Row)
-{
-    if (Row.BaseCost > 0) return;
-    const FString Definition = ShipVisualCatalog::DefinitionName(Row.ShipName, Row.Model);
-    Row.BaseCost = SSWFreightManifest::LoadProfile(Definition).BaseCost;
-    if (Row.BaseCost <= 0 && Definition != Key.ToString())
-        Row.BaseCost = SSWFreightManifest::LoadProfile(Key.ToString()).BaseCost;
-}
-
-void UStarshatterShipDesignSubsystem::LoadShipDesign(const char* InFilename)
-{
-	BeginDesignParse(InFilename);
-
-	if (!InFilename || !*InFilename)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("LoadShipDesign: null/empty filename"));
-		return;
-	}
-
-	const FString ShipFilePath = ANSI_TO_TCHAR(InFilename);
-	UE_LOG(LogTemp, Log, TEXT("Loading Ship Design Data: %s"), *ShipFilePath);
-
-	if (!FPaths::FileExists(ShipFilePath))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("LoadShipDesign: file not found: %s"), *ShipFilePath);
-		return;
-	}
-
-	TArray<uint8> Bytes;
-	if (!FFileHelper::LoadFileToArray(Bytes, *ShipFilePath))
-	{
-		UE_LOG(LogTemp, Error, TEXT("LoadShipDesign: failed to read: %s"), *ShipFilePath);
-		return;
-	}
-
-	Bytes.Add(0);
-
-	const FTCHARToUTF8 Utf8Path(*ShipFilePath);
-	const char* fn = Utf8Path.Get();
-
-	Parser ParserObj(new BlockReader(reinterpret_cast<const char*>(Bytes.GetData())));
-	Term* TermPtr = ParserObj.ParseTerm();
-
-	if (!TermPtr)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("LoadShipDesign: could not parse: %s"), *ShipFilePath);
-		return;
-	}
-
-	{
-		TermText* FileType = TermPtr->isText();
-		if (!FileType || FileType->value() != "SHIP")
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Invalid Ship File: %s"), *ShipFilePath);
-			delete TermPtr;
-			return;
-		}
-	}
-
-	delete TermPtr;
-	TermPtr = nullptr;
-
-	Text LocalShipName = "";
-	Text LocalDisplayName = "";
-	Text LocalDescription = "";
-	Text LocalAbrv = "";
-	Text LocalModelName = "";
-	Text LocalShipClass = "";
-	Text LocalShipEmpire = "";
-	Text LocalCockpitName = "";
-	Text LocalBeautyName = "";
-	Text LocalHudIconName = "";
-
-	int32 LocalPcs = 3;
-	int32 LocalAcs = 1;
-	float LocalIntegrity = 500.0f;
-	float LocalDetec = 250.0e3f;
-	float LocalScale = 1.0f;
-	float LocalExplosionScale = 0.0f;
-	float LocalMass = 0.0f;
-	int32 LocalShipType = 0;
-
-	float LocalVlimit = 8e3f;
-	float LocalAgility = 2e2f;
-	float LocalAirFactor = 0.1f;
-	float LocalRollRate = 0.0f;
-	float LocalPitchRate = 0.0f;
-	float LocalYawRate = 0.0f;
-	float LocalRollDrag = 0.0f;
-	float LocalPitchDrag = 0.0f;
-	float LocalYawDrag = 0.0f;
-	float LocalTransX = 0.0f;
-	float LocalTransY = 0.0f;
-	float LocalTransZ = 0.0f;
-	float LocalTurnBank = (float)(PI / 8);
-
-	float LocalCockpitScale = 1.0f;
-	float LocalAutoRoll = 0.0f;
-	float LocalCL = 0.0f;
-	float LocalCD = 0.0f;
-	float LocalStall = 0.0f;
-
-	float LocalPrepTime = 30.0f;
-	float LocalAvoidTime = 0.0f;
-	float LocalAvoidFighter = 0.0f;
-	float LocalAvoidStrike = 0.0f;
-	float LocalAvoidTarget = 0.0f;
-	float LocalCommitRange = 0.0f;
-	float LocalSplashRadius = -1.0f;
-	float LocalScuttle = 5e3f;
-	float LocalRepairSpeed = 1.0f;
-
-	int32 LocalRepairTeams = 2;
-	float LocalEFactor[3] = { 0.1f, 0.3f, 1.0f };
-
-	bool bLocalRepairAuto = true;
-	bool bLocalSecret = false;
-	bool bLocalRepairScreen = true;
-	bool bLocalWepScreen = true;
-	bool bLocalDegrees = false;
-	bool bLocalHidden = false;
-
-	FVector LocalSpin = FVector::ZeroVector;
-	FVector LocalBeautyCam = FVector::ZeroVector;
-	FVector LocalChaseVec = FVector(0.f, -100.f, 20.f);
-	FVector LocalBridgeVec = FVector::ZeroVector;
-
-	FShipDesign NewShipDesign;
-	ResetCurrentShipArrays();
-
-	while ((TermPtr = ParserObj.ParseTerm()) != nullptr)
-	{
-		TermDef* Def = TermPtr->isDef();
-
-		if (!Def)
-		{
-			delete TermPtr;
-			TermPtr = nullptr;
-			continue;
-		}
-
-		const Text& Key = Def->name()->value();
-
-		if (Key == "name")
-		{
-			GetDefText(LocalShipName, Def, fn);
-			NewShipDesign.ShipName = FString(LocalShipName);
-		}
-		else if (Key == "display_name")
-		{
-			GetDefText(LocalDisplayName, Def, fn);
-			NewShipDesign.DisplayName = FString(LocalDisplayName);
-		}
-		else if (Key == "production")
-		{
-			Text Recipe;
-			GetDefText(Recipe, Def, fn);
-			NewShipDesign.ProductionRecipe = FName(UTF8_TO_TCHAR(Recipe.data()));
-		}
-		else if (Key == "base_cost")
-		{
-			NewShipDesign.BaseCost = SSWFreightManifest::ReadBaseCost(*Def, fn);
-		}
-		else if (Key == "cargo_capacity")
-		{
-			SSWFreightManifest::ReadCapacity(NewShipDesign.CargoCapacity, *Def, fn);
-		}
-		else if (Key == "cargo_manifest")
-		{
-			SSWFreightManifest::AddOption(NewShipDesign.CargoManifest, *Def, fn);
-		}
-		else if (Key == "class")
-		{
-			GetDefText(LocalShipClass, Def, fn);
-			NewShipDesign.ShipClass = FString(LocalShipClass);
-
-			LocalShipType = UFormattingUtils::GetDesignClassFromName(LocalShipClass);
-
-			if (LocalShipType <= (int32)CLASSIFICATION::LCA)
-			{
-				bLocalRepairAuto = false;
-				bLocalRepairScreen = false;
-				bLocalWepScreen = false;
-			}
-
-			NewShipDesign.Category = DeriveShipCategoryFromClass(NewShipDesign.ShipClass);
-			NewShipDesign.ShipType = LocalShipType;
-			NewShipDesign.RepairAuto = bLocalRepairAuto;
-			NewShipDesign.RepairScreen = bLocalRepairScreen;
-			NewShipDesign.WepScreen = bLocalWepScreen;
-			NewShipDesign.Hidden = bLocalHidden;
-		}
-		else if (Key == "empire")
-		{
-			GetDefText(LocalShipEmpire, Def, fn);
-			NewShipDesign.ShipEmpire =
-				UFormattingUtils::GetShipEmpireFromString(FString(LocalShipEmpire));
-		}
-		else if (Key == "description")
-		{
-			GetDefText(LocalDescription, Def, fn);
-			NewShipDesign.Description = FString(LocalDescription);
-		}
-		else if (Key == "abrv")
-		{
-			GetDefText(LocalAbrv, Def, fn);
-			NewShipDesign.Abrv = FString(LocalAbrv);
-		}
-		else if (Key == "model")
-		{
-			GetDefText(LocalModelName, Def, fn);
-			NewShipDesign.Model = FString(LocalModelName);
-		}
-		else if (Key == "secret")
-		{
-			GetDefBool(bLocalSecret, Def, fn);
-			NewShipDesign.Secret = bLocalSecret;
-		}
-		else if (Key == "pcs")
-		{
-			GetDefNumber(LocalPcs, Def, fn);
-			NewShipDesign.PCS = LocalPcs;
-		}
-		else if (Key == "acs")
-		{
-			GetDefNumber(LocalAcs, Def, fn);
-			NewShipDesign.ACS = LocalAcs;
-		}
-		else if (Key == "detec")
-		{
-			GetDefNumber(LocalDetec, Def, fn);
-			NewShipDesign.Detet = LocalDetec;
-		}
-		else if (Key == "integrity")
-		{
-			GetDefNumber(LocalIntegrity, Def, fn);
-			NewShipDesign.Integrity = LocalIntegrity;
-		}
-		else if (Key == "scale")
-		{
-			GetDefNumber(LocalScale, Def, fn);
-			NewShipDesign.Scale = LocalScale;
-		}
-		else if (Key == "explosion_scale")
-		{
-			GetDefNumber(LocalExplosionScale, Def, fn);
-			NewShipDesign.ExplosionScale = LocalExplosionScale;
-		}
-		else if (Key == "mass")
-		{
-			GetDefNumber(LocalMass, Def, fn);
-			NewShipDesign.Mass = LocalMass;
-		}
-		else if (Key == "vlimit")
-		{
-			GetDefNumber(LocalVlimit, Def, fn);
-			NewShipDesign.Vlimit = LocalVlimit;
-		}
-		else if (Key == "agility")
-		{
-			GetDefNumber(LocalAgility, Def, fn);
-			NewShipDesign.Agility = LocalAgility;
-		}
-		else if (Key == "air_factor")
-		{
-			GetDefNumber(LocalAirFactor, Def, fn);
-			NewShipDesign.AirFactor = LocalAirFactor;
-		}
-		else if (Key == "roll_rate")
-		{
-			GetDefNumber(LocalRollRate, Def, fn);
-			NewShipDesign.RollRate = LocalRollRate;
-		}
-		else if (Key == "pitch_rate")
-		{
-			GetDefNumber(LocalPitchRate, Def, fn);
-			NewShipDesign.PitchRate = LocalPitchRate;
-		}
-		else if (Key == "yaw_rate")
-		{
-			GetDefNumber(LocalYawRate, Def, fn);
-			NewShipDesign.YawRate = LocalYawRate;
-		}
-		else if (Key == "yaw_drag")
-		{
-			GetDefNumber(LocalYawDrag, Def, fn);
-			NewShipDesign.YawDrag = LocalYawDrag;
-		}
-		else if (Key == "pitch_drag")
-		{
-			GetDefNumber(LocalPitchDrag, Def, fn);
-			NewShipDesign.PitchDrag = LocalPitchDrag;
-		}
-		else if (Key == "roll_drag")
-		{
-			GetDefNumber(LocalRollDrag, Def, fn);
-			NewShipDesign.RollDrag = LocalRollDrag;
-			}
-		else if (Key == "trans_x")
-		{
-			GetDefNumber(LocalTransX, Def, fn);
-			NewShipDesign.Trans.X = LocalTransX;
-		}
-		else if (Key == "trans_y")
-		{
-			GetDefNumber(LocalTransY, Def, fn);
-			NewShipDesign.Trans.Y = LocalTransY;
-		}
-		else if (Key == "trans_z")
-		{
-			GetDefNumber(LocalTransZ, Def, fn);
-			NewShipDesign.Trans.Z = LocalTransZ;
-		}
-		else if (Key == "turn_bank")
-		{
-			GetDefNumber(LocalTurnBank, Def, fn);
-			NewShipDesign.TurnBank = LocalTurnBank;
-		}
-		else if (Key == "cockpit_scale")
-		{
-			GetDefNumber(LocalCockpitScale, Def, fn);
-			NewShipDesign.CockpitScale = LocalCockpitScale;
-		}
-		else if (Key == "auto_roll")
-		{
-			GetDefNumber(LocalAutoRoll, Def, fn);
-			NewShipDesign.AutoRoll = LocalAutoRoll;
-		}
-		else if (Key == "CL")
-		{
-			GetDefNumber(LocalCL, Def, fn);
-			NewShipDesign.CL = LocalCL;
-		}
-		else if (Key == "CD")
-		{
-			GetDefNumber(LocalCD, Def, fn);
-			NewShipDesign.CD = LocalCD;
-		}
-		else if (Key == "stall")
-		{
-			GetDefNumber(LocalStall, Def, fn);
-			NewShipDesign.Stall = LocalStall;
-		}
-		else if (Key == "prep_time")
-		{
-			GetDefNumber(LocalPrepTime, Def, fn);
-			NewShipDesign.PrepTime = LocalPrepTime;
-		}
-		else if (Key == "avoid_time")
-		{
-			GetDefNumber(LocalAvoidTime, Def, fn);
-			NewShipDesign.AvoidTime = LocalAvoidTime;
-		}
-		else if (Key == "avoid_fighter")
-		{
-			GetDefNumber(LocalAvoidFighter, Def, fn);
-			NewShipDesign.AvoidFighter = LocalAvoidFighter;
-		}
-		else if (Key == "avoid_strike")
-		{
-			GetDefNumber(LocalAvoidStrike, Def, fn);
-			NewShipDesign.AvoidStrike = LocalAvoidStrike;
-		}
-		else if (Key == "avoid_target")
-		{
-			GetDefNumber(LocalAvoidTarget, Def, fn);
-			NewShipDesign.AvoidTarget = LocalAvoidTarget;
-		}
-		else if (Key == "commit_range")
-		{
-			GetDefNumber(LocalCommitRange, Def, fn);
-			NewShipDesign.CommitRange = LocalCommitRange;
-		}
-		else if (Key == "splash_radius")
-		{
-			GetDefNumber(LocalSplashRadius, Def, fn);
-			NewShipDesign.SplashRadius = LocalSplashRadius;
-		}
-		else if (Key == "scuttle")
-		{
-			GetDefNumber(LocalScuttle, Def, fn);
-			NewShipDesign.Scuttle = LocalScuttle;
-		}
-		else if (Key == "repair_speed")
-		{
-			GetDefNumber(LocalRepairSpeed, Def, fn);
-			NewShipDesign.RepairSpeed = LocalRepairSpeed;
-		}
-		else if (Key == "repair_teams")
-		{
-			GetDefNumber(LocalRepairTeams, Def, fn);
-			NewShipDesign.RepairTeams = LocalRepairTeams;
-		}
-		else if (Key == "cockpit_model")
-		{
-			GetDefText(LocalCockpitName, Def, fn);
-			NewShipDesign.CockpitName = FString(LocalCockpitName);
-		}
-		else if (Key == "spin")
-		{
-			FVector V = FVector::ZeroVector;
-			GetDefVec(V, Def, fn);
-			LocalSpin = V;
-			NewShipDesign.Spin = LocalSpin;
-		}
-		else if (Key == "offset_0")
-		{
-			FVector V = FVector::ZeroVector;
-			GetDefVec(V, Def, fn);
-			NewShipDesign.Offset[0] = V;
-		}
-		else if (Key == "offset_1")
-		{
-			FVector V = FVector::ZeroVector;
-			GetDefVec(V, Def, fn);
-			NewShipDesign.Offset[1] = V;
-		}
-		else if (Key == "offset_2")
-		{
-			FVector V = FVector::ZeroVector;
-			GetDefVec(V, Def, fn);
-			NewShipDesign.Offset[2] = V;
-		}
-		else if (Key == "offset_3")
-		{
-			FVector V = FVector::ZeroVector;
-			GetDefVec(V, Def, fn);
-			NewShipDesign.Offset[3] = V;
-		}
-		else if (Key == "beauty")
-		{
-			if (Def->term() && Def->term()->isArray())
-			{
-				FVector V = FVector::ZeroVector;
-				GetDefVec(V, Def, fn);
-				LocalBeautyCam = V;
-
-				if (bLocalDegrees)
-				{
-					LocalBeautyCam.X *= (float)DEGREES;
-					LocalBeautyCam.Y *= (float)DEGREES;
-				}
-
-				NewShipDesign.BeautyCam = LocalBeautyCam;
-			}
-			else
-			{
-				GetDefText(LocalBeautyName, Def, fn);
-				NewShipDesign.BeautyName = FString(LocalBeautyName);
-			}
-		}
-		else if (Key == "hud_icon")
-		{
-			GetDefText(LocalHudIconName, Def, fn);
-			NewShipDesign.HudIconName = FString(LocalHudIconName);
-		}
-		else if (Key == "emcon_1")
-		{
-			GetDefNumber(LocalEFactor[0], Def, fn);
-			NewShipDesign.EFactor[0] = LocalEFactor[0];
-		}
-		else if (Key == "emcon_2")
-		{
-			GetDefNumber(LocalEFactor[1], Def, fn);
-			NewShipDesign.EFactor[1] = LocalEFactor[1];
-		}
-		else if (Key == "emcon_3")
-		{
-			GetDefNumber(LocalEFactor[2], Def, fn);
-			NewShipDesign.EFactor[2] = LocalEFactor[2];
-		}
-		else if (Key == "chase")
-		{
-			FVector V = FVector::ZeroVector;
-			GetDefVec(V, Def, fn);
-			LocalChaseVec = V * LocalScale;
-			NewShipDesign.ChaseVec = LocalChaseVec;
-		}
-		else if (Key == "bridge")
-		{
-			FVector V = FVector::ZeroVector;
-			GetDefVec(V, Def, fn);
-			LocalBridgeVec = V * LocalScale;
-			NewShipDesign.BridgeVec = LocalBridgeVec;
-		}
-
-		else if (Key == "power" && Def->term() && Def->term()->isStruct())
-		{
-			ParsePower(Def->term()->isStruct(), fn);
-		}
-		else if ((Key == "main_drive" || Key == "drive") && Def->term() && Def->term()->isStruct())
-		{
-			ParseDrive(Def->term()->isStruct(), fn);
-		}
-		else if ((Key == "quantum" || Key == "quantum_drive") && Def->term() && Def->term()->isStruct())
-		{
-			ParseQuantumDrive(Def->term()->isStruct(), fn);
-		}
-		else if ((Key == "sender" || Key == "farcaster") && Def->term() && Def->term()->isStruct())
-		{
-			ParseFarcaster(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "thruster" && Def->term() && Def->term()->isStruct())
-		{
-			ParseThruster(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "navlight" && Def->term() && Def->term()->isStruct())
-		{
-            TGuardValue<float> DefinitionNavLightScale(CurrentShipScale, LocalScale);
-			ParseNavlight(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "flightdeck" && Def->term() && Def->term()->isStruct())
-		{
-            // Legacy definition scale is applied once, independently of Unreal actors.
-            TGuardValue<float> DefinitionDeckScale(CurrentShipScale, LocalScale);
-			ParseFlightDeck(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "gear" && Def->term() && Def->term()->isStruct())
-		{
-            // Legacy scales landing gear endpoints once by the definition scale.
-            TGuardValue<float> DefinitionGearScale(CurrentShipScale, LocalScale);
-			ParseLandingGear(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "weapon" && Def->term() && Def->term()->isStruct())
-		{
-			ParseWeapon(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "decoy" && Def->term() && Def->term()->isText())
-		{
-			Text Buf;
-			if (GetDefText(Buf, Def, fn))
-			{
-				CurrentShipDecoyWeaponType = FString(Buf);
-			}
-		}
-		else if (Key == "probe" && Def->term() && Def->term()->isText())
-		{
-			Text Buf;
-			if (GetDefText(Buf, Def, fn))
-			{
-				CurrentShipProbeWeaponType = FString(Buf);
-			}
-		}
-        else if ((Key == "decoy" || Key == "probe") && Def->term() && Def->term()->isStruct())
-        {
-            ParseWeapon(Def->term()->isStruct(),fn);
-        }
-		else if (Key == "hardpoint" && Def->term() && Def->term()->isStruct())
-		{
-			ParseHardPoint(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "loadout" && Def->term() && Def->term()->isStruct())
-		{
-			ParseLoadout(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "sensor" && Def->term() && Def->term()->isStruct())
-		{
-			ParseSensor(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "nav" && Def->term() && Def->term()->isStruct())
-		{
-			ParseNavsys(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "computer" && Def->term() && Def->term()->isStruct())
-		{
-			ParseComputer(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "shield" && Def->term() && Def->term()->isStruct())
-		{
-			ParseShield(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "squadron" && Def->term() && Def->term()->isStruct())
-		{
-			ParseSquadron(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "death_spiral" && Def->term() && Def->term()->isStruct())
-		{
-			ParseDeathSpiral(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "map" && Def->term() && Def->term()->isStruct())
-		{
-			ParseMap(Def->term()->isStruct(), fn);
-		}
-		else if (Key == "skin" && Def->term() && Def->term()->isStruct())
-		{
-			ParseSkin(Def->term()->isStruct(), fn);
-		}
-
-		delete TermPtr;
-		TermPtr = nullptr;
-	}
-
-	ResolveWeaponsForCurrentShip();
-	ValidateLoadoutsForCurrentShip();
-
-	NewShipDesign.Power = NewShipPowerArray;
-	NewShipDesign.Drive = NewShipDriveArray;
-	NewShipDesign.Quantum = NewShipQuantumArray;
-	NewShipDesign.Farcaster = NewShipFarcasterArray;
-	NewShipDesign.Thruster = NewShipThrusterArray;
-	NewShipDesign.Navlight = NewShipNavLightArray;
-	NewShipDesign.FlightDeck = NewShipFlightDeckArray;
-	NewShipDesign.LandingGear = NewShipLandingGearArray;
-	NewShipDesign.Weapon = NewShipWeaponArray;
-	NewShipDesign.Hardpoint = NewShipHardPointArray;
-	NewShipDesign.Loadout = NewShipLoadoutArray;
-	NewShipDesign.Sensor = NewShipSensorArray;
-	NewShipDesign.NavSys = NewShipNavSystemArray;
-	NewShipDesign.Computer = NewShipComputerArray;
-	NewShipDesign.Shield = NewShipShieldArray;
-	NewShipDesign.Squadron = NewShipSquadronArray;
-	NewShipDesign.DeathSpiral = NewShipDeathSpiralArray;
-	NewShipDesign.Map = NewShipMapSpriteArray;
-	NewShipDesign.Skin = NewShipSkinArray;
-
-	if (!ShipDesignDataTable)
-	{
-		UE_LOG(LogTemp, Error, TEXT("LoadShipDesign: ShipDesignDataTable is null"));
-		return;
-	}
-
-	if (!LocalShipName.length())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("LoadShipDesign: missing 'name' in '%s'"), *ShipFilePath);
-		return;
-	}
-
-	const FString ShipName = NewShipDesign.ShipName.TrimStartAndEnd();
-
-	if (ShipName.IsEmpty())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("LoadShipDesign: missing 'name' in '%s'"), *ShipFilePath);
-		return;
-	}
-
-    // Propulsion ports use scaled ship-local coordinates in every catalog row.
-    // Presentation removes this scale once, then applies the actual hull hierarchy.
-    const float PortScale = LocalScale > 0.f ? LocalScale : 1.f;
-    for (auto& Drive : NewShipDesign.Drive)
-        for (auto& Port : Drive.Ports) Port.Location *= PortScale;
-    for (auto& Thruster : NewShipDesign.Thruster)
-        for (auto& Port : Thruster.Ports) Port.Location *= PortScale;
-
-	const FName CleanRowName(*ShipName);
-
-	if (FShipDesign* Existing =
-		ShipDesignDataTable->FindRow<FShipDesign>(
-			CleanRowName,
-			TEXT("LoadShipDesign"),
-			false))
-	{
-		*Existing = NewShipDesign;
-	}
-	else
-	{
-		ShipDesignDataTable->AddRow(CleanRowName, NewShipDesign);
-	}
-
-	UE_LOG(LogTemp, Log,
-		TEXT("[SHIPDESIGN] Upsert OK: %s"),
-		*CleanRowName.ToString());
-
-	FinalizeDesignParse();
-}
 
 // +--------------------------------------------------------------------+
 
@@ -4887,7 +4222,9 @@ const FShipDesign* UStarshatterShipDesignSubsystem::GetDesignRowByName(const FSt
 bool UStarshatterShipDesignSubsystem::ReimportFighterEnginePorts()
 {
 #if WITH_EDITOR
-    UDataTable* PreviousTable=ShipDesignDataTable;
+    auto* Canonical = NewObject<UDataTable>();
+    if (!ImportJsonCatalog(*Canonical, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))
+        return false;
     UDataTable* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     if(!Table || Table->GetRowStruct()!=FShipDesign::StaticStruct())return false;
     TMap<FName,FShipDesign> Originals;
@@ -4897,13 +4234,10 @@ bool UStarshatterShipDesignSubsystem::ReimportFighterEnginePorts()
         if(!Row)return false;
         Originals.Add(FName(Name),*Row);
     }
-    ShipDesignDataTable=Table;
     bool bValid=true;
     for(const auto& Entry:Originals)
     {
-        const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Ships")/(Entry.Key.ToString()+TEXT(".def"));
-        const auto FileAnsi=StringCast<ANSICHAR>(*File);LoadShipDesign(FileAnsi.Get());
-        const auto* Parsed=Table->FindRow<FShipDesign>(Entry.Key,TEXT("Port ingestion"));
+        const auto* Parsed=Canonical->FindRow<FShipDesign>(Entry.Key,TEXT("Port ingestion"));
         UE_LOG(LogTemp,Display,TEXT("[FighterPorts] %s drive systems %d/%d thruster systems %d/%d"),*Entry.Key.ToString(),Entry.Value.Drive.Num(),Parsed?Parsed->Drive.Num():-1,Entry.Value.Thruster.Num(),Parsed?Parsed->Thruster.Num():-1);
         if(!Parsed || Parsed->Drive.IsEmpty() || Parsed->Thruster.IsEmpty() ||
             (!Entry.Value.Drive.IsEmpty() && Parsed->Drive.Num()!=Entry.Value.Drive.Num()) ||
@@ -4934,7 +4268,6 @@ bool UStarshatterShipDesignSubsystem::ReimportFighterEnginePorts()
         Table->AddRow(Entry.Key,Updated);
         if(!bValid)break;
     }
-    ShipDesignDataTable=PreviousTable;
     if(!bValid){for(const auto& Entry:Originals)Table->AddRow(Entry.Key,Entry.Value);return false;}
     Table->MarkPackageDirty();
     UE_LOG(LogTemp,Display,TEXT("[FighterPorts] Reingested engine/RCS ports for seven Alliance fighters; other design fields preserved"));
@@ -4947,15 +4280,14 @@ bool UStarshatterShipDesignSubsystem::ReimportFighterEnginePorts()
 bool UStarshatterShipDesignSubsystem::ReimportFalconFlightSystems()
 {
 #if WITH_EDITOR
-    UDataTable* Previous=ShipDesignDataTable;
+    auto* Canonical = NewObject<UDataTable>();
+    if (!ImportJsonCatalog(*Canonical, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))
+        return false;
     auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     const auto* Existing=Table?Table->FindRow<FShipDesign>(TEXT("Falcon"),TEXT("Falcon systems")):nullptr;
     if(!Existing)return false;
     const FShipDesign Original=*Existing;
-    ShipDesignDataTable=Table;
-    const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Ships/Falcon.def");
-    const auto Ansi=StringCast<ANSICHAR>(*File);LoadShipDesign(Ansi.Get());
-    const auto* Parsed=Table->FindRow<FShipDesign>(TEXT("Falcon"),TEXT("Falcon systems"));
+    const auto* Parsed=Canonical->FindRow<FShipDesign>(TEXT("Falcon"),TEXT("Falcon systems"));
     const bool Valid=Parsed && !Parsed->Power.IsEmpty() && Parsed->Power[0].Output>0 &&
         !Parsed->NavSys.IsEmpty() && !Parsed->Drive.IsEmpty() && !Parsed->Thruster.IsEmpty();
     FShipDesign Updated=Original;
@@ -4965,7 +4297,7 @@ bool UStarshatterShipDesignSubsystem::ReimportFalconFlightSystems()
         Updated.NavSys=Parsed->NavSys;Updated.Computer=Parsed->Computer;Updated.Sensor=Parsed->Sensor;
         Updated.LandingGear=Parsed->LandingGear;
     }
-    Table->AddRow(TEXT("Falcon"),Updated);ShipDesignDataTable=Previous;
+    Table->AddRow(TEXT("Falcon"),Updated);
     if(Valid)Table->MarkPackageDirty();
     return Valid;
 #else
@@ -4977,7 +4309,9 @@ bool UStarshatterShipDesignSubsystem::ReimportFalconFlightSystems()
 bool UStarshatterShipDesignSubsystem::ReimportMarakanFlightEffects()
 {
 #if WITH_EDITOR
-    UDataTable* Previous = ShipDesignDataTable;
+    auto* Canonical = NewObject<UDataTable>();
+    if (!ImportJsonCatalog(*Canonical, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))
+        return false;
     UDataTable* Table = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     if (!Table || Table->GetRowStruct()!=FShipDesign::StaticStruct()) return false;
     TMap<FName,FShipDesign> Originals;
@@ -4987,13 +4321,10 @@ bool UStarshatterShipDesignSubsystem::ReimportMarakanFlightEffects()
         if (!Row) return false;
         Originals.Add(FName(Name),*Row);
     }
-    ShipDesignDataTable=Table;
     bool Valid=true;
     for (const auto& Entry : Originals)
     {
-        const FString File=FPaths::ProjectContentDir()/TEXT("GameData/Ships")/(Entry.Key.ToString()+TEXT(".def"));
-        const auto Ansi=StringCast<ANSICHAR>(*File); LoadShipDesign(Ansi.Get());
-        const auto* Parsed=Table->FindRow<FShipDesign>(Entry.Key,TEXT("Marakan FX refresh"));
+        const auto* Parsed=Canonical->FindRow<FShipDesign>(Entry.Key,TEXT("Marakan FX refresh"));
         if (!Parsed || Parsed->Drive.Num()!=Entry.Value.Drive.Num() || Parsed->Thruster.IsEmpty() || Parsed->Navlight.IsEmpty()) {Valid=false;break;}
         FShipDesign Updated=Entry.Value;
         for (int32 D=0;D<Updated.Drive.Num();++D)
@@ -5005,7 +4336,6 @@ bool UStarshatterShipDesignSubsystem::ReimportMarakanFlightEffects()
         Updated.Navlight=Parsed->Navlight;
         Table->AddRow(Entry.Key,Updated);
     }
-    ShipDesignDataTable=Previous;
     if (!Valid) {for(const auto& Entry:Originals)Table->AddRow(Entry.Key,Entry.Value);return false;}
     Table->MarkPackageDirty();
     return true;

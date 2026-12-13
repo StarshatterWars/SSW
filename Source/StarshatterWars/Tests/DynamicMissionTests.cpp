@@ -33,7 +33,6 @@ bool FDynamicMissionOfferTest::RunTest(const FString&)
 #include "StarSystem.h"
 #include "OrbitalRegion.h"
 #include "Mission.h"
-#include "DataLoader.h"
 #include "Game.h"
 #include "TransactionAI.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIndependentSurveyFlowTest,"Starshatter.Agents.IndependentSurveyAcceptRestartComplete",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
@@ -41,7 +40,8 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
 {
  const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& Pair:Old)ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);};
  FShipDesign D;D.ShipName=TEXT("Falcon");D.ShipType=2;D.Category=EShipCategory::Fighter;D.ShipEmpire=EShipEmpire::All;D.BaseCost=100;D.CargoCapacity.Tonnes=1;D.Integrity=1000;D.Mass=20;D.Scale=1;ShipDesignRegistry::RegisterDesign(FName(TEXT("Falcon")),D);
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};TUniquePtr<Sim> Owned;
+
+    TUniquePtr<Sim> Owned;
  if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
  auto& S=*Sim::GetSim();auto* Previous=S.mission;auto* OldRegion=S.active_region;auto* OldSystem=S.star_system;
  Mission Free(Mission::FreeFlightId);Free.SetName("Independent fixture");StarSystem System("Independent Janus",FVector::ZeroVector);OrbitalRegion Orbit(&System,"Independent Janek",0,1,1);auto* Region=new SimRegion(&S,&Orbit);S.regions.append(Region);S.mission=&Free;S.active_region=Region;S.star_system=&System;
@@ -60,6 +60,12 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
  // Reload the job and journal after the first point is provisioned.
  P.AgentJournalJson=Journal.SaveJournal();TArray<uint8> Bytes;TestTrue(TEXT("Active independent job saves"),UGameplayStatics::SaveGameToMemory(Save,Bytes));auto* Reload=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Bytes));if(!TestNotNull(TEXT("Job reload"),Reload))return false;P=Reload->Pilot;TestTrue(TEXT("Journal reload"),Journal.RestoreJournal(P.AgentJournalJson));
  FS_CampaignMission Preview;if(!TestTrue(TEXT("Generated objective type is available"),DynamicMissionAI::Preview(P,Id,Preview)))return false;const int32 Count=Preview.MissionType==EMissionType::RECON?4:3;AddInfo(Preview.MissionName);
+ TestTrue(TEXT("Dynamic assignment uses its generated briefing text"), Preview.BriefingVoiceOver.IsEmpty());
+ TestTrue(TEXT("Dynamic assignment does not inherit the free-flight recording"), Preview.BriefingVoiceOverAssets.IsEmpty());
+ Mission Briefing(Id);
+ Briefing.SetObjective(TCHAR_TO_UTF8(*Preview.Objective));
+ Briefing.SetSituation(TCHAR_TO_UTF8(*Preview.Sitrep));
+ TestTrue(TEXT("The briefing caption includes the generated objective"), Briefing.GetBriefingCaptionText().Contains(Preview.Objective));
  for(int32 I=0;I<Count;++I){const double Angle=I*2*PI/Count;Craft->MoveTo(Origin+FVector(FMath::Cos(Angle)*18000,2000+I*750,FMath::Sin(Angle)*18000));DynamicMissionAI::Advance(S,P,Journal,Pilot,1);}
  TestTrue(TEXT("Actual point visits complete job after restart"),Journal.IsCompleted(Pilot,Id));const int64 Paid=TransactionAI::Balance(P.Economy);TestTrue(TEXT("Base and time bonus paid"),Paid>50000);DynamicMissionAI::Advance(S,P,Journal,Pilot,100);TestEqual(TEXT("Repeated tick cannot pay twice"),TransactionAI::Balance(P.Economy),Paid);TestEqual(TEXT("Campaign remains unassigned"),P.Campaign,0);return true;
 }

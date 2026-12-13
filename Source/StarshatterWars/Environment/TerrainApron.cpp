@@ -22,7 +22,6 @@
 
 #include "CameraView.h"
 #include "Bitmap.h"
-#include "DataLoader.h"
 #include "Game.h"
 #include "SimLight.h"
 #include "SimModel.h"

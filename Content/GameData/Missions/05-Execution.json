@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R05_Execution.VO_R05_Execution"},
+	"briefingVoiceOver": "Smugglers broke out of Solus impound and disappeared into the Lornas asteroid belt. Sweep the belt to confirm their position. Bring them back to the fleet for arrest if you can, and keep their ship from escaping.",
 	"missionName": "05. Execution is Everything",
 	"maxPlayers": 0,
 	"missionRegion": "Lornas",

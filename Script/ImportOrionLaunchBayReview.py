@@ -925,7 +925,10 @@ def build_bulkhead(level, position, dimensions, along_x, forward_sign, floor, me
     door_height = 16.5
     mezzanine_height = 18.0
     wall_edge = 102.0
-    glass = asset("/Game/ThirdPerson/OrionRecoveryLighting/M_OrionBoothTintedGlass")
+    armor_root = "/Game/Models/Orion/LaunchBay/TransferDoors/"
+    armor = asset(armor_root + "M_LaunchTransfer_OrionBlueGunmetalArmor")
+    recess = asset(armor_root + "M_LaunchTransfer_OrionBlueGunmetalRecess")
+    rib = asset(armor_root + "M_LaunchTransfer_OrionBlueGrayBrushedTitanium")
     place_mesh(prefix + " upper deck", cube,
                position(opening - 7, 0, floor + mezzanine_height - .35),
                dimensions((14, 2 * wall_edge, .70)), metal, collision=True)
@@ -958,20 +961,22 @@ def build_bulkhead(level, position, dimensions, along_x, forward_sign, floor, me
         place_mesh(prefix + side + " outboard wall return", cube,
                    position(opening - .60, sign * (wall_edge - .35), floor + mezzanine_height / 2),
                    dimensions((3.5, 1.20, mezzanine_height + .08)), metal, collision=True)
+        span = wall_edge / 10
         for index in range(10):
-            span = (wall_edge - 0.0) / 10
-            y = sign * (0.0 + (index + .5) * span)
-            place_mesh(prefix + side + " upper viewing glass", cube,
-                       position(opening - .45, y, floor + mezzanine_height + 2.25),
-                       dimensions((.10, span, 4.50)), glass, collision=True)
-            place_mesh(prefix + side + " viewing wall mullion", cube,
-                       position(opening - .45, sign * (0.0 + index * span), floor + mezzanine_height + 2.25),
-                       dimensions((.22, .16, 4.50)), metal)
-        for height in (.12, 4.40):
-            place_mesh(prefix + side + " viewing wall frame", cube,
-                       position(opening - .45, sign * (wall_edge + 0.0) / 2, floor + mezzanine_height + height),
-                       dimensions((.24, wall_edge - 0.0, .24)), metal)
-        # Join the ready-room roof edge to the bay ceiling and cap the glass ends.
+            y = sign * (index + .5) * span
+            z = floor + mezzanine_height + 2.25
+            label = prefix + side + " upper bulkhead"
+            place_mesh(label + " armor backing", cube, position(opening - .45, y, z),
+                       dimensions((.46, span + .03, 4.50)), armor, collision=True)
+            place_mesh(label + " recessed steel plate", cube, position(opening - .45, y, z),
+                       dimensions((.60, span - .48, 3.62)), recess)
+            place_mesh(label + " reinforcing web", cube,
+                       position(opening - .45, y - span / 2 + .2, z),
+                       dimensions((.79, .32, 4.50)), rib)
+            for offset in (-2.06, 2.06):
+                place_mesh(label + " reinforcing rail", cube, position(opening - .45, y, z + offset),
+                           dimensions((.76, span + .02, .21)), rib)
+        # Join the ready-room roof edge to the bay ceiling and cap the armored wall ends.
         place_mesh(prefix + side + " upper roof closure", cube,
                    position(opening - .45, sign * wall_edge / 2,
                             floor + (mezzanine_height + 4.45 + 40.60) / 2),
@@ -1557,14 +1562,14 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
             label = f"{side} mezzanine workstation {index}"
             mezz_prop(label + " desk", desk, 712, y, 1.75, .80, .96, yaw+180)
             mezz_prop(label + " chair", chair, 710.70, y, .60, .60, .93, yaw)
-            mezz_prop(label + " tablet", tablet, 711.93, y, .31, .23, .07, yaw, .96)
+            mezz_prop(label + " tablet", tablet, 711.93, y, .31, .23, .07, yaw+180, .96)
         for index, offset in enumerate((33, 61, 81), 1):
             y = direction * offset
             label = f"{side} mezzanine planning table {index}"
             mezz_prop(label, desk, 709.15, y, 1.80, .90, .96, yaw)
             for x, rotation in ((708.05, yaw), (710.25, yaw+180)):
                 mezz_prop(label + " chair", chair, x, y, .59, .60, .92, rotation)
-            mezz_prop(label + " tablet", tablet, 709.15, y, .34, .24, .07, yaw, .96)
+            mezz_prop(label + " tablet", tablet, 709.15, y, .34, .24, .07, yaw+180, .96)
 
     screen_type = unreal.OrionReadyRoomScreen
     for label, y, action in (("Loadout", -11, screen_type.LOADOUT),
@@ -1578,7 +1583,7 @@ def build_ready_room_review(position, dimensions, along_x, forward_sign, floor, 
         y -= 17.6
         # Flight operations stays on the mezzanine with a clear aisle behind the consoles.
         terminal = actors.spawn_actor_from_class(unreal.OrionReadyRoomTerminal,
-            position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw))
+            position(713.55, y, floor+19.55), unreal.Rotator(yaw=yaw+180))
         terminal.set_actor_label(prefix + label + " interaction")
         terminal.set_editor_property("screen", action)
         place_terminal_workstation(prefix + label, position, y, floor, yaw)

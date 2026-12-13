@@ -304,14 +304,14 @@ FNoiseData UearthTerra::GetHeight(CustomNoise NoiseClass, const DVector& positio
 		/// - initializes temperature from latitude and terrain topography with the added affect with humidity influnce from greenhouse like affects
 		const double Tempvar1 = (pow(LatitudeVar, 2) * 2.5) + NoiseParameters->TemperatureOffset;
 		Data.Temperature = Tempvar1 - (Icecapemask2 * 0.1);
-		Data.Temperature = Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 1, 1.2);
+		Data.Temperature = Data.Temperature - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 1, 1.2f);
 		Data.Temperature *= NoiseClass.Fractal((WarpedPosition + (pow(ActualData.HeightNormalize, 0.5) * 3000)) * 0.002443, 6) + .4;
 		Data.Temperature *= pow(OceanTempMask, 1.2) * 1.4;
 		Data.Temperature += NoiseMathUtils::Lerp(((ActualData.Humidity * 1.8) - 1) / 4, ((ActualData.Humidity * -1 * NoiseParameters->HumidityInflunce) + 1) / 4, NoiseMathUtils::Clamp01(pow(LatitudeVar + 0.7, 60)));
 
 		/// - makes heigher alltitude more humid due to humidity build up in the layer, still needs futher work in the future 
 		const double CloudLayer = NoiseMathUtils::Clamp01(pow((pow(Data.HeightNormalize / NoiseParameters->CloudLayerRunoff, NoiseParameters->CloudLayerRunoffsharpness)) * (-Data.HeightNormalize + NoiseParameters->CloudLayerMaxheight) * 6, 1) * 1200);
-		Data.Humidity *= NoiseMathUtils::Clamp01((-Data.HeightNormalize + 0.4 + (CloudLayer * NoiseParameters->CloudPercipitationIntensity - (PlanetDeformationPost * NoiseParameters->DeformationRunoffIntensity))) - (MountainMask * 0.175) + NoiseMathUtils::Clamp(((pow(RiverVienMaskArea, 2) * 4) - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 10, 1.2)) * (heightvar2 * 2) - (Data.Humidity) * 3, 0, 5)) * Icecapemask;
+		Data.Humidity *= NoiseMathUtils::Clamp01((-Data.HeightNormalize + 0.4 + (CloudLayer * NoiseParameters->CloudPercipitationIntensity - (PlanetDeformationPost * NoiseParameters->DeformationRunoffIntensity))) - (MountainMask * 0.175) + NoiseMathUtils::Clamp(((pow(RiverVienMaskArea, 2) * 4) - powf(NoiseMathUtils::Clamp01(Data.HeightNormalize - 0.01) * 10, 1.2f)) * (heightvar2 * 2) - (Data.Humidity) * 3, 0, 5)) * Icecapemask;
 
 
 		/// - Generatues sand dune patterns at near 0 humidity
@@ -321,7 +321,7 @@ FNoiseData UearthTerra::GetHeight(CustomNoise NoiseClass, const DVector& positio
 		Data.Humidity = NoiseMathUtils::Lerp(Data.HeightNormalize + 0.78, Data.Humidity, NoiseMathUtils::Clamp01((Data.HeightNormalize - NoiseParameters->TestOcean) * 2000000));
 
 		Data.Temperature = NoiseMathUtils::Lerp((pow(NoiseMathUtils::Clamp01(LatitudeVar - 0.2), 2) * 6) * (OceanTempMask + 0.1), Data.Temperature, NoiseMathUtils::Clamp01((Data.HeightNormalize + 0.01) * 2000));
-		Data.Temperature /= 1.8;
+		Data.Temperature /= 1.8f;
 	}
 	else
 	{

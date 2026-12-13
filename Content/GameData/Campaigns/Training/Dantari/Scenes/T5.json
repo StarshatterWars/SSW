@@ -4,6 +4,8 @@
   "storyPoints": 0,
   "rowName": "Dantari_Training_105",
   "id": 105,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_Dantari_T5.VO_Dantari_T5"},
+  "briefingVoiceOver": "You'll command the frigate Carlisle in Solus orbit. Use the target drones to practice bringing the ship and its weapons into an engagement. Once the range is clear, rendezvous with Goliath.",
   "missionName": "Frigate Qualifications",
   "maxPlayers": 0,
   "missionRegion": "Jalah",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": false,
   "element": [
+    {"name": "Lanner", "commander": "Goliath", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+    {"name": "Connel", "commander": "Goliath", "design": "Wolf", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
     {
       "name": "Goliath",
       "carrier": "",

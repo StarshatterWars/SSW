@@ -8,7 +8,7 @@ internal static class PilotRecovery
 {
     internal sealed record Checkpoint(string Slot, string Profile, string Pilot, DateTimeOffset SavedUtc, int Campaign, int Points)
     {
-        public string Label => $"{SavedUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss zzz}  ·  {(string.IsNullOrWhiteSpace(Pilot) ? "Unnamed pilot" : Pilot)}  ·  {Points:N0} points  ·  {Profile[^8..]}";
+        public string Label => $"{SavedUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss zzz}  -  {(string.IsNullOrWhiteSpace(Pilot) ? "Unnamed pilot" : Pilot)}  -  {Points:N0} points  -  {Profile[^8..]}";
     }
     internal sealed record Result(bool Success, Checkpoint[]? Checkpoints, string? Backup, string? Error);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);

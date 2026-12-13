@@ -45,7 +45,7 @@ namespace AwardPresentation
         Name=Label(TEXT(""),20,true);Name->SetJustification(ETextJustify::Center);Content->AddChildToVerticalBox(Name)->SetPadding(FMargin(0,16));
         Insignia=Tree->ConstructWidget<UImage>();auto* ImageBox=Tree->ConstructWidget<USizeBox>();ImageBox->SetWidthOverride(256);ImageBox->SetHeightOverride(256);auto* Fit=Tree->ConstructWidget<UScaleBox>();Fit->SetStretch(EStretch::ScaleToFit);Fit->SetContent(Insignia);ImageBox->SetContent(Fit);
         Content->AddChildToVerticalBox(ImageBox)->SetHorizontalAlignment(HAlign_Center);
-        Info=Label(TEXT(""),13,false);Info->SetJustification(ETextJustify::Center);Content->AddChildToVerticalBox(Info)->SetPadding(FMargin(32,24));
+        Info=Label(TEXT(""),13,false);Info->SetFont(MissionUIStyle::GetCaptionFont(13));Info->SetJustification(ETextJustify::Center);Content->AddChildToVerticalBox(Info)->SetPadding(FMargin(32,24));
         Box->AddChildToVerticalBox(Panel(Content))->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     }
     inline UWidget* Mount(UWidgetTree* Tree, UCanvasPanel* Canvas, UVerticalBox* Content)

@@ -64,7 +64,7 @@ void UMissionObjectivesDlg::SetMissionBriefing(const Mission& Mission,FText InTi
                 [
                     SAssignNew(NarrationCaption, STextBlock)
                     .Visibility_Lambda([this]() { return NarrationPages.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })
-                    .Font(MissionUIStyle::GetRowFont(16)).ColorAndOpacity(MissionUIStyle::InfoValueText).AutoWrapText(true)
+                    .Font(MissionUIStyle::GetCaptionFont()).ColorAndOpacity(MissionUIStyle::InfoValueText).AutoWrapText(true)
                 ]
                 + SVerticalBox::Slot().FillHeight(1)[SNew(SBorder).BorderImage(&FlightPanelStyle::Window()).Padding(0)[SNew(SBox).MinAspectRatio(16.f/9.f).MaxAspectRatio(16.f/9.f)[Scene]]]);
         }

@@ -1,8 +1,12 @@
 #include "NpcPilotCharacter.h"
+#include "../OrionLocomotionAnimInstance.h"
+#include "../OrionPilotRetargetAnimInstance.h"
+#include "Retargeter/IKRetargeter.h"
+#include "Engine/SkeletalMesh.h"
+#include "Components/CapsuleComponent.h"
 
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Engine/SkeletalMesh.h"
 #include "Components/TextRenderComponent.h"
 #include "OrionSortieBoard.h"
 
@@ -21,7 +25,10 @@ void ANpcPilotCharacter::BeginPlay()
         return Part->GetFName() == TEXT("Body") && Part->GetSkeletalMeshAsset();
     });
     if (!BodyPart)
+    {
+        UOrionLocomotionAnimInstance::Install(*GetMesh());
         return;
+    }
 
     USkeletalMeshComponent& Body = **BodyPart;
     const bool bFullFlightSuit = Meshes.ContainsByPredicate([](const USkeletalMeshComponent* Part)
@@ -40,6 +47,35 @@ void ANpcPilotCharacter::BeginPlay()
 
     if (PresentationAnimation && Body.GetSkeletalMeshAsset()->GetSkeleton() == PresentationAnimation->GetSkeleton())
         Body.PlayAnimation(PresentationAnimation, true);
+    else if (&Body == GetMesh())
+        UOrionLocomotionAnimInstance::Install(Body);
+    else if (!UOrionLocomotionAnimInstance::Install(Body))
+    {
+        static const TSoftObjectPtr<USkeletalMesh> Manny(FSoftObjectPath(
+            TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny.SKM_Manny")));
+        static const TSoftObjectPtr<UIKRetargeter> Retarget(FSoftObjectPath(
+            TEXT("/Game/OrionWardrobe/Animation/RTG_OrionMannyToPilot.RTG_OrionMannyToPilot")));
+        auto* DriverMesh = Manny.LoadSynchronous();
+        auto* Retargeter = Retarget.LoadSynchronous();
+        if (DriverMesh && Retargeter)
+        {
+            auto* Driver = NewObject<USkeletalMeshComponent>(this, TEXT("OrionLocomotionDriver"));
+            AddInstanceComponent(Driver);
+            Driver->SetupAttachment(GetCapsuleComponent());
+            Driver->SetSkeletalMeshAsset(DriverMesh);
+            Driver->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Driver->SetVisibility(false);
+            Driver->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            Driver->RegisterComponent();
+            if (UOrionLocomotionAnimInstance::Install(*Driver))
+            {
+                Body.AddTickPrerequisiteComponent(Driver);
+                Body.SetAnimInstanceClass(UOrionPilotRetargetAnimInstance::StaticClass());
+                if (auto* Anim = Cast<UOrionPilotRetargetAnimInstance>(Body.GetAnimInstance()))
+                    Anim->SetRetargetSource(Driver, Retargeter);
+            }
+        }
+    }
 
     const FText Name = ResolveOrionNpcPilotName(Callsign);
     static const FName ChestBone(TEXT("spine_05"));

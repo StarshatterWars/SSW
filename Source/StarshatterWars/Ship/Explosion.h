@@ -11,14 +11,13 @@
 
     OVERVIEW
     ========
-    Explosion Sprite class
+    Simulation events for Unreal explosion effects
 */
 
 #pragma once
 
 #include "Types.h"
 #include "SimObject.h"
-#include "Sound.h"
 
 // Minimal Unreal include for FVector:
 #include "Math/Vector.h"
@@ -26,9 +25,6 @@
 
 // +--------------------------------------------------------------------+
 
-class Solid;
-class ParticleManager;
-class SimSystem;
 class SimRegion;
 class Ship;
 
@@ -59,9 +55,6 @@ public:
 
     virtual ~Explosion();
 
-    static void       Initialize();
-    static void       Close();
-
     virtual void      ExecFrame(double seconds);
 
     FExplosionPresentation GetPresentation() const;
@@ -69,11 +62,6 @@ public:
     static void ClearPresentationEvents();
     void QueuePresentationEvent() const;
     static void QueueMuzzleFlash(const FVector& Position,const FVector& Direction,float FlashScale,SimRegion* Region,const Ship* Shooter,const FString& FlashId=FString());
-
-    ParticleManager*  GetParticles() { return particles; }
-
-    virtual void      Activate(SimScene& scene);
-    virtual void      Deactivate(SimScene& scene);
 
     // SimObserver interface:
     virtual bool         Update(SimObject* obj);
@@ -83,11 +71,6 @@ protected:
     uint64 PresentationSerial=0;
     float PresentationExplosionScale=1,PresentationParticleScale=1;
     EExplosionType               type;
-    ParticleManager*             particles;
-
-    float             scale;
-    float             scale1;
-    float             scale2;
 
     SimObject* source;
     FVector           mount_rel;

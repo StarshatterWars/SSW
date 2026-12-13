@@ -14,7 +14,7 @@ bool FVideoRuntimeApplyTest::RunTest(const FString& Parameters)
 {
     auto* Settings=GEngine?GEngine->GetGameUserSettings():nullptr;if(!TestNotNull(TEXT("Unreal runtime settings available"),Settings))return false;
     const FIntPoint Resolution=Settings->GetScreenResolution();const auto Mode=Settings->GetFullscreenMode();const int Shadows=Settings->GetShadowQuality(),Textures=Settings->GetTextureQuality();const float Gamma=GEngine->DisplayGamma;
-    const FString Path=FPaths::ProjectSavedDir()/TEXT("Starshatter/Config/video.cfg");TArray<uint8> OldFile;const bool Existed=FFileHelper::LoadFileToArray(OldFile,*Path);
+    const FString Path=FPaths::ProjectSavedDir()/TEXT("Starshatter/Config/video.cfg");TArray<uint8> OldFile;const bool Existed=IFileManager::Get().FileExists(*Path) && FFileHelper::LoadFileToArray(OldFile,*Path);
     TMap<FString,FString> CVars;for(const TCHAR* Name:{TEXT("r.LensFlareQuality"),TEXT("r.DetailMode"),TEXT("r.MaterialQualityLevel")})if(auto* V=IConsoleManager::Get().FindConsoleVariable(Name))CVars.Add(Name,V->GetString());
     ON_SCOPE_EXIT {
         Settings->SetScreenResolution(Resolution);Settings->SetFullscreenMode(Mode);Settings->SetShadowQuality(Shadows);Settings->SetTextureQuality(Textures);GEngine->DisplayGamma=Gamma;

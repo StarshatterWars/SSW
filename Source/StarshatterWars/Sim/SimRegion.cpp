@@ -1624,6 +1624,14 @@ SimRegion::CollideShips()
 	return;
 
 	List<Ship> kill_list;
+    const auto IsCapturedBy = [](const Ship* Craft, const Ship* Carrier)
+    {
+        const EOPSMode Phase = Craft->GetFlightPhase();
+        const FlightDeck* Deck = Craft->GetDock();
+        return (Phase == EOPSMode::DOCKING || Phase == EOPSMode::DOCKED) &&
+            Craft->GetCarrier() == Carrier && Deck && Deck->IsRecoveryDeck() &&
+            Deck->GetCarrier() == Carrier;
+    };
     if(CollisionFrame)CollisionFrame->PrepareShipPairs(*this);
     int32 PhysicalIndex=0;
 
@@ -1669,6 +1677,10 @@ SimRegion::CollideShips()
 			continue;
 
             if (ship->IsClearingLaunchCarrier(targ) || targ->IsClearingLaunchCarrier(ship))
+                continue;
+
+            // Once captured, the recovery deck owns the fighter's position.
+            if (IsCapturedBy(ship, targ) || IsCapturedBy(targ, ship))
                 continue;
 
 			// Snapshot was validated once; any collision response disables further rejections.

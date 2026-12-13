@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R03_Honor.VO_R03_Honor"},
+	"briefingVoiceOver": "The Alliance delegation has wrapped up its talks on Solus and is heading home through Harmony Station. Escort the diplomatic shuttle from Telmera through the farcaster to Kalon. Keep the delegation safe through docking, then return to base.",
 	"missionName": "03. Honor Guard",
 	"maxPlayers": 0,
 	"missionRegion": "Telmera",

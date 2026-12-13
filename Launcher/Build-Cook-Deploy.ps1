@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [string]$ProjectRoot = (Join-Path $PSScriptRoot '..'),
-    [string]$EngineRoot = 'C:/Program Files/Epic Games/UE_5.7',
+    [string]$EngineRoot = '',
     [string]$EditorCommand = '',
     [string]$StarServerPackage = '',
     [string]$EconomyServerPackage = '',
@@ -11,12 +11,26 @@ param(
     [string]$LauncherConfig = (Join-Path $PSScriptRoot 'launcher.localhost.json'),
     [ValidateLength(0,500)][string]$About = '',
     [switch]$PlanOnly,
+    [switch]$VerifyOnly,
     [switch]$KeepStaging
 )
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
 $projectPath=(Resolve-Path -LiteralPath $ProjectRoot).Path
 $projectFile=Join-Path $projectPath 'StarshatterWars.uproject'
+if (!$EngineRoot) {
+    $association = (Get-Content -LiteralPath $projectFile -Raw | ConvertFrom-Json).EngineAssociation
+    if ($association -match '^\{[0-9A-Fa-f-]{36}\}$') {
+        $registry = 'HKCU:/Software/Epic Games/Unreal Engine/Builds'
+        $EngineRoot = Get-ItemPropertyValue -LiteralPath $registry -Name $association -ErrorAction SilentlyContinue
+    }
+    elseif ($association -match '^\d+\.\d+(?:\.\d+)?$') {
+        $EngineRoot = Join-Path $env:ProgramFiles "Epic Games/UE_$association"
+    }
+    if (!$EngineRoot) {
+        throw "Unreal engine association '$association' is not registered. Register the engine or pass -EngineRoot."
+    }
+}
 $buildTool=Join-Path $EngineRoot 'Engine/Build/BatchFiles/Build.bat'
 $uatTool=Join-Path $EngineRoot 'Engine/Build/BatchFiles/RunUAT.bat'
 if(!$EditorCommand){$EditorCommand=Join-Path $EngineRoot 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'}
@@ -35,10 +49,11 @@ $sourceIcon=Join-Path $projectPath 'Application.ico'
 if(!(Test-Path -LiteralPath $sourceIcon -PathType Leaf)){throw 'The project Application.ico is missing.'}
 Write-Host 'STARSHATTER WARS - BUILD / TEST / COOK / PACKAGE / DEPLOY'
 Write-Host "Project: $projectPath"
+Write-Host "Engine:  $EngineRoot"
 Write-Host "Output:  $package"
-Write-Host 'Uses the installed client engine and the existing packaged StarServer.'
+Write-Host 'Uses the selected client engine and the existing packaged StarServer.'
 Write-Host 'Close Unreal Editor before starting. Any failed step stops publication.'
-if($PlanOnly){Write-Host 'PLAN ONLY: build Editor; run Starshatter tests; build/cook/package Development client; validate; record build; ZIP and publish. Nothing was built, committed or deployed.';return}
+if($PlanOnly){Write-Host 'PLAN ONLY: build Editor; run Starshatter tests; build/cook/package Development client; validate; record build; build or reuse launcher MSI; publish game feed; update local launcher. Nothing was built, committed or deployed.';return}
 [void][IO.Directory]::CreateDirectory($buildRoot)
 try {$pipelineLock=[IO.File]::Open((Join-Path $buildRoot '.build-cook-deploy.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)}
 catch {throw 'Another Build-Cook-Deploy run is already active.'}
@@ -55,6 +70,72 @@ function Assert-BuildChild([string]$Path) {
     if(!$resolved.StartsWith($buildRoot.TrimEnd('\','/')+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw "Unsafe build destination: $resolved"}
     return $resolved
 }
+
+function Prepare-LauncherInstaller {
+    $installed = Join-Path $env:LOCALAPPDATA 'Fractal Dev Games/Starshatter Wars Launcher/StarshatterWarsLauncher.exe'
+    $root = Assert-BuildChild (Join-Path $buildRoot 'LauncherInstaller')
+    $launcher = Join-Path $projectPath 'Launcher'
+    $files = @(& git -C $projectPath ls-files --cached --others --exclude-standard -- Launcher |
+        Where-Object { $_ -match '\.(cs|csproj|xaml|ico|png|json|rtf|txt)$' -or $_ -match '/(New-LauncherInstaller|New-LocalFeedServerBundle)\.ps1$' } |
+        ForEach-Object { Join-Path $projectPath $_ })
+    if($LASTEXITCODE -ne 0){throw 'Could not enumerate launcher build inputs.'}
+    $files += $LauncherConfig
+    $files += @('Content/Build/release-info.json','ArtSource/Audio/Music/Menu/SS_TGS_Menu-Loop.wav',
+        'ArtSource/Splash/SSW_OrionLaunch_UE_Splash_800x450.png') | ForEach-Object {Join-Path $projectPath $_}
+    $hashes = @($files | Sort-Object -Unique | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+        ForEach-Object { (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash })
+    $fingerprint = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
+        [Text.Encoding]::UTF8.GetBytes(($hashes -join '|'))))
+    $stamp = Join-Path $root 'deploy-launcher.json'
+    if(Test-Path -LiteralPath $stamp -PathType Leaf){
+        $cached = Get-Content -LiteralPath $stamp -Raw | ConvertFrom-Json
+        $msi = Join-Path $root "StarshatterWarsLauncher-$($cached.version)-x64.msi"
+        if($cached.fingerprint -eq $fingerprint -and (Test-Path -LiteralPath $msi -PathType Leaf) -and
+            (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash -eq $cached.sha256){
+            return [pscustomobject]@{Path=$msi;Version=$cached.version;Installed=$installed}
+        }
+    }
+    $versions = @([version](([xml](Get-Content -LiteralPath (Join-Path $launcher 'StarshatterWarsLauncher.csproj') -Raw)).Project.PropertyGroup.Version))
+    if(Test-Path -LiteralPath $root){
+        $versions += @(Get-ChildItem -LiteralPath $root -Filter 'StarshatterWarsLauncher-*-x64.msi' |
+            ForEach-Object {if($_.Name -match '^StarshatterWarsLauncher-(\d+\.\d+\.\d+)-x64\.msi$'){[version]$Matches[1]}})
+    }
+    if(Test-Path -LiteralPath $installed -PathType Leaf){
+        $versions += [version]([Diagnostics.FileVersionInfo]::GetVersionInfo($installed).FileVersion)
+    }
+    $highest = $versions | Sort-Object -Descending | Select-Object -First 1
+    $version = [version]::new($highest.Major,$highest.Minor,($highest.Build+1)).ToString()
+    $wix = @('Saved/WixTools/wix.exe','Saved/InstallerTools/wix.exe') |
+        ForEach-Object {Join-Path $projectPath $_} |
+        Where-Object {Test-Path -LiteralPath $_ -PathType Leaf} | Select-Object -First 1
+    if(!$wix){$wix=(Get-Command wix.exe -ErrorAction SilentlyContinue).Source}
+    if(!$wix){throw 'WiX is required to build the launcher installer before game publication.'}
+    & (Join-Path $launcher 'New-LauncherInstaller.ps1') -Wix $wix -Version $version -LauncherConfig $LauncherConfig *>&1 |
+        Tee-Object -FilePath (Join-Path $logRoot 'LauncherInstaller.log') | Out-Host
+    $msi = Join-Path $root "StarshatterWarsLauncher-$version-x64.msi"
+    $hash = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash
+    [IO.File]::WriteAllText($msi+'.sha256',($hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($msi)+[Environment]::NewLine))
+    [IO.File]::WriteAllText($stamp,(@{version=$version;fingerprint=$fingerprint;sha256=$hash}|ConvertTo-Json -Compress))
+    return [pscustomobject]@{Path=$msi;Version=$version;Installed=$installed}
+}
+
+function Update-InstalledLauncher($Launcher) {
+    if(!(Test-Path -LiteralPath $Launcher.Installed -PathType Leaf)){return 'Installer available'}
+    $target = [version]("$($Launcher.Version).0")
+    $version = [version]([Diagnostics.FileVersionInfo]::GetVersionInfo($Launcher.Installed).FileVersion)
+    if($version -ge $target){return 'Already current'}
+    if(Get-Process StarshatterWarsLauncher -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq $Launcher.Installed}){
+        return 'Deferred while launcher is open'
+    }
+    $installLog = Join-Path $logRoot 'LauncherUpgrade.log'
+    $msiArguments = @('/i',('"' + $Launcher.Path + '"'),'/quiet','/norestart','/L*v',('"' + $installLog + '"'))
+    $result = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32/msiexec.exe') -WindowStyle Hidden -Wait -PassThru -ArgumentList $msiArguments
+    if($result.ExitCode -notin @(0,3010)){throw "Launcher MSI upgrade failed with exit $($result.ExitCode). See $installLog"}
+    $newVersion = [version]([Diagnostics.FileVersionInfo]::GetVersionInfo($Launcher.Installed).FileVersion)
+    if($newVersion -lt $target){throw "Launcher version did not change. See $installLog"}
+    return 'Updated'
+}
+
 function Run-NativeStep([string]$Name,[string]$Command,[string[]]$Arguments) {
     Write-Host "`n=== $Name ==="
     $stepLog=Join-Path $logRoot ($Name.Replace(' ','-')+'.log')
@@ -83,7 +164,8 @@ try {
     Push-Location $projectPath
     try {
         Run-NativeStep '1 Build Editor' $buildTool @('StarshatterWarsEditor','Win64','Development',('-Project='+$projectFile),'-WaitMutex','-NoHotReloadFromIDE','-DisableAdaptiveUnity')
-        Run-NativeStep '2 Automated tests' $EditorCommand @($projectFile,'-unattended','-nop4','-nosplash','-nosound','-RenderOffscreen','-ddc=InstalledNoZenLocalFallback','-ini:EditorSettings:[/Script/UnrealEd.AnalyticsPrivacySettings]:bSendUsageData=False','-ExecCmds=Automation RunTests Starshatter','-TestExit=Automation Test Queue Empty',('-ReportExportPath='+$report),('-abslog='+(Join-Path $logRoot 'GameTests.log')))
+        # Use ordinary GPU Scene buffers for the many short-lived preview worlds in this test process.
+        Run-NativeStep '2 Automated tests' $EditorCommand @($projectFile,'-unattended','-nop4','-nosplash','-nosound','-RenderOffscreen','-ddc=InstalledNoZenLocalFallback','-ini:Engine:[ConsoleVariables]:r.GPUScene.UseReservedResources=0','-ini:EditorSettings:[/Script/UnrealEd.AnalyticsPrivacySettings]:bSendUsageData=False','-ExecCmds=Automation RunTests Starshatter','-TestExit=Automation Test Queue Empty',('-ReportExportPath='+$report),('-abslog='+(Join-Path $logRoot 'GameTests.log')))
         $testFile=Join-Path $report 'index.json'
         if(!(Test-Path -LiteralPath $testFile)){throw 'Tests did not produce a report. Cooking and deployment were stopped.'}
         $tests=Get-Content -LiteralPath $testFile -Raw|ConvertFrom-Json
@@ -130,6 +212,20 @@ try {
         $validation=@{Package=$fresh;StarServerPackage=$StarServerPackage;ProjectRoot=$projectPath;FeedRoot=$FeedRoot;PrivateKey=$PrivateKey;LauncherConfig=$LauncherConfig}
         $validated=& (Join-Path $PSScriptRoot 'Test-LauncherPackage.ps1') @validation
         & (Join-Path $PSScriptRoot 'Test-PackagedStartup.ps1') -Package $fresh -ReportDirectory (Join-Path $logRoot 'PackagedStartup') | Out-Host
+        if($VerifyOnly) {
+            $result=@{
+                version=$validated.Version
+                sourceCommit=$sourceCommit
+                testsPassed=$tests.succeeded
+                testsWithWarnings=$tests.succeededWithWarnings
+                clientSha256=$validated.ClientSha256
+                package=$fresh
+                verifiedUtc=[DateTime]::UtcNow.ToString('o')
+            }
+            [IO.File]::WriteAllText((Join-Path $logRoot 'verification.json'),($result|ConvertTo-Json))
+            Write-Host "Verified $($validated.Version) at $fresh. No installation, commit or publication requested."
+            return
+        }
         Write-Host "`n=== 4 Install fresh package at Build/Windows ==="
         [void](Assert-BuildChild $package);[void](Assert-BuildChild $previous)
         $hadPackage=Test-Path -LiteralPath $package
@@ -142,10 +238,20 @@ try {
         & git -C $projectPath diff --quiet HEAD -- Content/Build/build-version.json
         if($LASTEXITCODE -eq 1){& git -C $projectPath commit --only -F $message -- Content/Build/build-version.json;if($LASTEXITCODE -ne 0){throw 'The build passed but its metadata commit failed. Publication was stopped.'}}
         elseif($LASTEXITCODE -ne 0){throw 'Could not check the build metadata for its commit.'}
-        Write-Host "`n=== 6 ZIP and deploy to launcher ==="
+        Write-Host '=== 6 Build or reuse launcher installer ==='
+        $launcherInstaller=Prepare-LauncherInstaller
+        Write-Host "Launcher $($launcherInstaller.Version): $($launcherInstaller.Path)"
+        Write-Host '=== 7 ZIP and deploy to launcher ==='
         $publish=@{Package=$package;StarServerPackage=$StarServerPackage;Output=(Join-Path $buildRoot 'Windows.zip');FeedRoot=$FeedRoot;ProjectRoot=$projectPath;PrivateKey=$PrivateKey;LauncherConfig=$LauncherConfig;About=$About}
         & (Join-Path $PSScriptRoot 'Publish-LauncherBuild.ps1') @publish *>&1 | Tee-Object -FilePath (Join-Path $logRoot 'Publish.log') | Out-Host
-        $summary=@{version=$validated.Version;sourceCommit=$sourceCommit;buildCommit=(& git -C $projectPath rev-parse HEAD).Trim();testsPassed=$tests.succeeded;package=$package;previousPackage=$(if($hadPackage){$previous}else{$null});feed=[IO.Path]::GetFullPath($FeedRoot);completedUtc=[DateTime]::UtcNow.ToString('o')}
+        try {
+            $launcherUpdate=Update-InstalledLauncher $launcherInstaller
+        } catch {
+            $launcherUpdate='Upgrade failed'
+            Write-Warning "The game feed was published. $($_.Exception.Message)"
+        }
+        Write-Host "Launcher application: $launcherUpdate"
+        $summary=@{launcherInstaller=$launcherInstaller.Path;launcherVersion=$launcherInstaller.Version;launcherUpdate=$launcherUpdate;version=$validated.Version;sourceCommit=$sourceCommit;buildCommit=(& git -C $projectPath rev-parse HEAD).Trim();testsPassed=$tests.succeeded;package=$package;previousPackage=$(if($hadPackage){$previous}else{$null});feed=[IO.Path]::GetFullPath($FeedRoot);completedUtc=[DateTime]::UtcNow.ToString('o')}
         [IO.File]::WriteAllText((Join-Path $logRoot 'build-summary.json'),($summary|ConvertTo-Json -Depth 5))
         if(!$KeepStaging -and (Test-Path -LiteralPath $runRoot)) {
             $cleanup=Assert-BuildChild $runRoot

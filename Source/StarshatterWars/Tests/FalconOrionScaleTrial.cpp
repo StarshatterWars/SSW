@@ -6,7 +6,6 @@
 #include "Components/LightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/StaticMeshComponent.h"
-#include "DataLoader.h"
 #include "Engine/DataTable.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SceneCapture2D.h"
@@ -18,6 +17,7 @@
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
 #include "LandingGear.h"
+#include "Templates/UnrealTemplate.h"
 #include "OrionShipActor.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
@@ -123,6 +123,10 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
     const FVector Slot = ToUnrealAxes(OrionRow->FlightDeck[0].Slots[0].Location);
     Falcon->SetActorLocation(Slot);
     const FTransform FalconSimulationHull = Falcon->GetSimulationPartTransform(*Falcon->HullMesh);
+    const FVector FalconDimensions = Falcon->HullMesh->GetStaticMesh()->GetBoundingBox()
+        .TransformBy(FalconSimulationHull).GetSize();
+    TestTrue(TEXT("Falcon hull stays within 20 cm of the authored dimensions"),
+        FalconDimensions.Equals(FVector(24.0, 18.0, 4.5), 0.2));
     const FTransform OrionSimulationHull = Orion->GetSimulationPartTransform(*Orion->HullMesh);
     const FQuat HullHeading = Falcon->HullMesh->GetComponentQuat();
     const FVector Chase = Fighter.GetChaseLocation();
@@ -226,9 +230,7 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
 
     if (!TestNull(TEXT("Camera handoff requires an idle legacy simulation"), Sim::GetSim())) return false;
     {
-        const bool bOwnLoader = DataLoader::GetLoader() == nullptr;
-        if (bOwnLoader) DataLoader::Initialize();
-        ON_SCOPE_EXIT { if (bOwnLoader) DataLoader::Close(); };
+
         StarSystem System("Falcon scale trial", FVector::ZeroVector);
         FScaleTrialCamera FlightCamera(CameraManager::GetInstance());
         FScaleTrialSimulation FlightSimulation(System);
@@ -240,6 +242,11 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
             FlightDeck* LaunchDeck = Carrier.GetFlightDeck(0);
             if (!TestNotNull(TEXT("Orion authored launch deck"), LaunchDeck))
                 return false;
+            auto* OrionActor = Cast<AOrionShipActor>(Orion);
+            if (!TestNotNull(TEXT("Orion lift controller"), OrionActor))
+                return false;
+            TestFalse(TEXT("Live Orion starts on the normal launch deck"), OrionActor->bUseExperimentalLaunchLift);
+            TGuardValue<bool> EnableLiftForFixture(OrionActor->bUseExperimentalLaunchLift, true);
             int32 FalconSlot = -1, WingmanSlot = -1;
             if (!TestTrue(TEXT("Falcon and wingman fit Orion's deck queue"),
                 LaunchDeck->Spot(&Fighter, FalconSlot) && LaunchDeck->Spot(&Wingman, WingmanSlot)))
@@ -258,9 +265,7 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
             TestTrue(TEXT("Falcon rises with the lift"),
                 FVector::DotProduct(Fighter.GetLocation() - LiftStart, Carrier.GetCam().vup()) > 0);
             FVector LiftFloor, Threshold;
-            auto* OrionActor = Cast<AOrionShipActor>(Orion);
-            if (!TestNotNull(TEXT("Orion lift controller"), OrionActor) ||
-                !TestNotNull(TEXT("Falcon has landing gear"), Fighter.GetGear()) ||
+            if (!TestNotNull(TEXT("Falcon has landing gear"), Fighter.GetGear()) ||
                 !TestTrue(TEXT("Orion provides the raised lift plane"),
                     OrionActor->UpdateLaunchTransfer(false, 3.0, LiftFloor, Threshold)))
                 return false;
@@ -327,16 +332,22 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
     Quantum->SetActorScale3D(FVector(FullSizeUnitsPerMeter));
     Quantum->PlayExplosion();
     Quantum->NiagaraEffect->AdvanceSimulation(8, 1.f / 60.f);
-    Capture->ShowOnlyActorComponents(Quantum);
     TestTrue(TEXT("Quantum Niagara system receives the restored full-size scale"),
         Quantum->NiagaraSystem && FMath::IsNearlyEqual(Quantum->NiagaraEffect->GetComponentScale().X, 2.0, 0.0001));
     TArray<FColor> QuantumPixels;
+    const FVector QuantumEye = Quantum->GetActorLocation() + FVector(-100, 0, 15) * FullSizeUnitsPerMeter;
+    const FRotator QuantumView = (Quantum->GetActorLocation() - QuantumEye).Rotation();
+    Capture->ClearShowOnlyComponents();
+    TArray<FColor> EmptyQuantumPixels;
+    SaveView(TEXT("QuantumBaseline.png"), QuantumEye, QuantumView, &EmptyQuantumPixels);
+    TestFalse(TEXT("Capture a baseline for the quantum flash"), EmptyQuantumPixels.IsEmpty());
+    Capture->ShowOnlyActorComponents(Quantum);
     TestTrue(TEXT("Quantum flash scene is visible"),
-        SaveView(TEXT("Quantum.png"), ScaledCamera, ViewRotation, &QuantumPixels));
+        SaveView(TEXT("Quantum.png"), QuantumEye, QuantumView, &QuantumPixels));
     int32 ChangedPixels = 0;
-    for (int32 Index = 0; Index < FMath::Min(DeckPixels.Num(), QuantumPixels.Num()); ++Index)
+    for (int32 Index = 0; Index < FMath::Min(EmptyQuantumPixels.Num(), QuantumPixels.Num()); ++Index)
     {
-        const FColor Before = DeckPixels[Index];
+        const FColor Before = EmptyQuantumPixels[Index];
         const FColor After = QuantumPixels[Index];
         if (FMath::Abs(int32(Before.B) - int32(After.B)) > 30) ++ChangedPixels;
     }

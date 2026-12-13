@@ -15,32 +15,94 @@ bool FOOBJsonParityTest::RunTest(const FString&)
 {
  auto* Context=NewObject<USSWGameInstance>();auto* Parser=NewObject<USSWCombatGroupSubsystem>(Context);
  auto* Expected=NewObject<UDataTable>();Expected->RowStruct=FS_CombatGroup::StaticStruct();
+ TMap<FName,FS_CombatGroup> AddedSupport;
  const FString Base=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns");
  for(const TCHAR* Faction:{TEXT("Alliance"),TEXT("Dantari"),TEXT("Haiche"),TEXT("Hegemony"),TEXT("Pirates"),TEXT("Silessia"),TEXT("Solus"),TEXT("Zolons")})
  {
-  auto* Legacy=NewObject<UDataTable>();Legacy->RowStruct=FS_CombatGroup::StaticStruct();Parser->CombatGroupDataTable=Legacy;
-  const FTCHARToUTF8 Path(*(Base/(FString(Faction)+TEXT(".def"))));Parser->LoadCombatRoster(Path.Get(),-1);
   auto* Json=NewObject<UDataTable>();
   if(!TestTrue(Faction,DesignTableJson::Import(*Json,*FS_CombatGroup::StaticStruct(),Base/TEXT("OOB")/(FString(Faction)+TEXT(".json")))))return false;
-  // Authored correction: Sintar is a Tarsus region, not an unspecified inherited system.
-  for(const auto& Pair:Legacy->GetRowMap())
+  for(const auto& Pair:Json->GetRowMap())
   {
-   auto* Row=reinterpret_cast<FS_CombatGroup*>(Pair.Value);
-   if(Row->Id==8579)
+   const auto& Row=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
+   if(Row.Id==8579)
+    TestEqual(TEXT("Authored Sintar endpoint belongs to Tarsus"),Row.System,FString(TEXT("Tarsus")));
+  }
+  if (FCString::Strcmp(Faction,TEXT("Alliance"))==0)
+  {
+   const TPair<FName,int32> SupportRows[]={
+    {TEXT("3090th Freight [Orion Fleet Support]"),8},
+    {TEXT("8920th Station [Jarnell Fleet Repair Dock One]"),1},
+    {TEXT("8921th Station [Jarnell Fleet Repair Dock Two]"),1}};
+   for (const auto& Support : SupportRows)
    {
-    TestEqual(TEXT("Archived Sintar system was unspecified"),Row->System,FString());
-    const auto* Current=Json->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Sintar correction"),false);
-    if(!TestNotNull(TEXT("Sintar station identity retained"),Current))return false;
-    TestEqual(TEXT("Authored Sintar endpoint belongs to Tarsus"),Current->System,FString(TEXT("Tarsus")));
-    Row->System=TEXT("Tarsus");
+    const auto* Row=Json->FindRow<FS_CombatGroup>(Support.Key,TEXT("Authored support group"),false);
+    if (!TestNotNull(TEXT("Alliance support group resolves"),Row)) return false;
+    TestEqual(TEXT("Authored support unit count"),Row->Unit.Num(),Support.Value);
+    AddedSupport.Add(Support.Key,*Row);
+    Json->RemoveRow(Support.Key);
    }
   }
-  TestTrue(TEXT("All nested fields, exact keys, enums and coordinates round-trip"),DesignTableJson::Compare(*Legacy,*Json));
-  for(const auto& Pair:Legacy->GetRowMap())Expected->AddRow(Pair.Key,*reinterpret_cast<const FS_CombatGroup*>(Pair.Value));
+  if (FCString::Strcmp(Faction,TEXT("Hegemony"))==0)
+  {
+   const FName Key(TEXT("3190th Freight [Dragon Fleet Support]"));
+   const auto* Row=Json->FindRow<FS_CombatGroup>(Key,TEXT("Marakan LCA support"),false);
+   if (!TestNotNull(TEXT("Marakan support group resolves"),Row)) return false;
+   TestEqual(TEXT("Two mining and two ambulance LCA units"),Row->Unit.Num(),4);
+   AddedSupport.Add(Key,*Row);
+   Json->RemoveRow(Key);
+  }
+  const bool bAlliance = FCString::Strcmp(Faction, TEXT("Alliance")) == 0;
+  const bool bHegemony = FCString::Strcmp(Faction, TEXT("Hegemony")) == 0;
+  if (bAlliance || bHegemony)
+  {
+   const int32 MedicalBase = bAlliance ? 3400 : 3500;
+   const int32 EscortBase = bAlliance ? 3600 : 3700;
+   TArray<FName> NewSupportKeys;
+   for (const auto& Pair : Json->GetRowMap())
+   {
+    const auto& Group = *reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
+    if (Group.Type != ECOMBATGROUP_TYPE::FLEET) continue;
+    for (const int32 BaseId : {MedicalBase, EscortBase})
+    {
+     const bool bMedical = BaseId == MedicalBase;
+     const int32 SupportId = BaseId + Group.Id;
+     if (bMedical && bAlliance && Group.Id == 1)
+     {
+      const auto* Orion = AddedSupport.Find(TEXT("3090th Freight [Orion Fleet Support]"));
+      TestTrue(TEXT("Orion retains Sera Tavren as its medical frigate"), Orion &&
+       Orion->Unit.ContainsByPredicate([](const FS_CombatGroupUnit& Unit) {
+        return Unit.UnitRegnum == TEXT("TFH-3094") && Unit.UnitDesign == TEXT("BerentsMedical");
+       }));
+      continue;
+     }
+     const FString Name = Group.Name + (bMedical ? TEXT(" Fleet Medical") : TEXT(" EW Escort"));
+     const FName Key(*FString::Printf(TEXT("%dth %s [%s]"), SupportId,
+      bMedical ? TEXT("Freight") : TEXT("Squadron"), *Name));
+     const auto* Support = Json->FindRow<FS_CombatGroup>(Key, TEXT("Fleet medical and EW coverage"), false);
+     if (!TestNotNull(*Name, Support)) return false;
+     const FString Design = bMedical
+      ? (bAlliance ? TEXT("BerentsMedical") : TEXT("BaikalMedical"))
+      : (bAlliance ? TEXT("SpectreEW") : TEXT("VolnarisEW"));
+     TestTrue(*Name, Support->Id == SupportId && Support->ParentId == Group.Id &&
+      Support->ParentType == ECOMBATGROUP_TYPE::FLEET &&
+      Support->Region == Group.Region && Support->Unit.Num() == 1 &&
+      Support->Unit[0].UnitDesign == Design);
+     AddedSupport.Add(Key, *Support);
+     NewSupportKeys.Add(Key);
+    }
+   }
+   for (const FName& Key : NewSupportKeys) Json->RemoveRow(Key);
+  }
+  for(const auto& Pair:Json->GetRowMap())
+  {
+   if (!TestFalse(TEXT("Faction group keys are globally unique"), Expected->GetRowMap().Contains(Pair.Key))) return false;
+   Expected->AddRow(Pair.Key,*reinterpret_cast<const FS_CombatGroup*>(Pair.Value));
+  }
  }
  auto* Combined=NewObject<UDataTable>();FString Error;
+ for (const auto& Support : AddedSupport) Expected->AddRow(Support.Key,Support.Value);
  if(!TestTrue(TEXT("All factions merge through the standard DataTable bridge"),OOBJsonCatalog::ImportDirectory(*Combined,Base/TEXT("OOB"),Error))){AddError(Error);return false;}
- TestTrue(TEXT("Merged JSON matches all legacy groups"),DesignTableJson::Compare(*Expected,*Combined));
+ TestTrue(TEXT("Merged JSON matches all faction groups"),DesignTableJson::Compare(*Expected,*Combined));
  auto* Saved=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_CombatGroup.DT_CombatGroup"));
  if(TestNotNull(TEXT("Same saved combat-group table"),Saved))
  {
@@ -51,6 +113,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
    if(Row.Id==8579){TestTrue(TEXT("Historical Sintar reference is blank or corrected"),Row.System.IsEmpty() || Row.System==TEXT("Tarsus"));Row.System=TEXT("Tarsus");}
    Reference->AddRow(Pair.Key,Row);
   }
+  for (const auto& Support : AddedSupport) Reference->AddRow(Support.Key,Support.Value);
   TestTrue(TEXT("Saved table contains the converted OOBs, with the explicit Sintar endpoint correction"),DesignTableJson::Compare(*Expected,*Reference));
  }
  TMap<FName,FS_CombatGroup> Native;
@@ -61,7 +124,17 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   const auto* Original=Expected->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Native parity"),false);
   TestTrue(TEXT("Every native nested OOB field matches the former table"),Original && FS_CombatGroup::StaticStruct()->CompareScriptStruct(Original,&Pair.Value,0));Units+=Pair.Value.Unit.Num();
  }
- TestEqual(TEXT("All 967 authored unit rows retained"),Units,967);
+ TestEqual(TEXT("Historical roster plus Thrale and Lornas yards"),Units,1012+2);
+ for (const auto& Yard : {TPair<FName,FString>(TEXT("8907th Station [Organon Motives Repair Yard]"),TEXT("Thrale")),
+                          TPair<FName,FString>(TEXT("8908th Station [Lornas Fleet Yards]"),TEXT("Lornas"))})
+ {
+  const auto* Station=Native.Find(Yard.Key);
+  if (TestNotNull(*Yard.Key.ToString(),Station))
+  {
+   TestEqual(TEXT("Story yard region"),Station->Region,Yard.Value);
+   TestTrue(TEXT("Story yard has one shipyard unit"),Station->Unit.Num()==1 && Station->Unit[0].UnitDesign==TEXT("Shipyard"));
+  }
+ }
  const auto PreviousRegistry=CombatGroupRegistry::GetAll();ON_SCOPE_EXIT{CombatGroupRegistry::Clear();for(const auto& Pair:PreviousRegistry)CombatGroupRegistry::RegisterGroup(Pair.Key,Pair.Value);};
  Parser->CombatGroupDataTable=nullptr;Parser->LoadAll(false);
  TestNull(TEXT("Runtime OOB loading never resolves or creates a DataTable"),Parser->GetCombatGroupDataTable());

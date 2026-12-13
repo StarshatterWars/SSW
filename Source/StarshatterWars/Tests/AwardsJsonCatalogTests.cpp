@@ -19,9 +19,9 @@ bool FAwardsJsonParityTest::RunTest(const FString&)
     auto* Data = NewObject<UStarshatterGameDataSubsystem>(Context);
     Data->RanksDataTable = NewObject<UDataTable>(); Data->RanksDataTable->RowStruct = FRankInfo::StaticStruct();
     Data->MedalsDataTable = NewObject<UDataTable>(); Data->MedalsDataTable->RowStruct = FMedalInfo::StaticStruct();
-    Data->LoadAwardTables(false);
-    if (!TestTrue(TEXT("Legacy ranks loaded"), Data->RanksDataTable->GetRowMap().Num() > 0) ||
-        !TestTrue(TEXT("Legacy medals loaded"), Data->MedalsDataTable->GetRowMap().Num() > 0)) return false;
+    Data->LoadAwardTables();
+    if (!TestEqual(TEXT("Eleven authored ranks load"), Data->RanksDataTable->GetRowMap().Num(), 11) ||
+        !TestEqual(TEXT("Sixteen authored medals load"), Data->MedalsDataTable->GetRowMap().Num(), 16)) return false;
     auto* Ranks = NewObject<UDataTable>(); Ranks->RowStruct = FRankInfo::StaticStruct();
     auto* Medals = NewObject<UDataTable>(); Medals->RowStruct = FMedalInfo::StaticStruct();
     FString Error;

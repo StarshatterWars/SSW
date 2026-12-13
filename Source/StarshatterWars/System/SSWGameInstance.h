@@ -97,7 +97,6 @@ class UCampaignScreen;
 class UOperationsScreen;
 class UCampaignLoading;
 class UMissionLoading;
-class DataLoader;
 class UPlayerSaveGame;
 
 class ASystemOverview;
@@ -371,7 +370,6 @@ public:
 	AAwardInfoLoader* AwardData;
 	ACombatGroupLoader* CombatGroupData;
 
-	DataLoader* loader;
 
 	UMenuDlg* MainMenuDlg;
 	UCampaignScreen* CampaignScreen;

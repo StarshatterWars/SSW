@@ -29,7 +29,6 @@
 #include "GameFramework/Actor.h"
 #include "SimUniverse.h"
 #include "Galaxy.h"
-#include "DataLoader.h"
 #include "Sound.h"
 #include "Sim.h"
 #include "FormattingUtils.h"
@@ -47,6 +46,9 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "UObject/UObjectGlobals.h"
 #include "Misc/FileHelper.h"
+#include "Dom/JsonObject.h"
+#include "HAL/FileManager.h"
+#include "Serialization/JsonSerializer.h"
 #include "Misc/Paths.h"
 #include "Engine/Texture2D.h"
 #include "UObject/Package.h" // For data asset support
@@ -1278,29 +1280,9 @@ void USSWGameInstance::LoadCampaignUIBundle(const FString& CampaignFolder)
 		*ActiveCampaignUIBundle.CampaignFolder);
 
 	ActiveCampaignUIBundle.CampaignComplete =
-		LoadObject<UTexture2D>(nullptr, *CompleteTexturePath);
-
+		LoadObject<UTexture2D>(nullptr, *CompleteTexturePath, nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (!ActiveCampaignUIBundle.CampaignComplete)
-	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[CampaignUI] Failed to load campaign completion texture: %s"),
-			*CompleteTexturePath);
-
-		ActiveCampaignUIBundle.CampaignComplete =
-			LoadObject<UTexture2D>(nullptr,
-				TEXT("/Game/UI/Campaigns/01/campaign-complete.campaign-complete"));
-
-		if (ActiveCampaignUIBundle.CampaignComplete)
-		{
-			UE_LOG(LogTemp, Warning,
-				TEXT("[CampaignUI] Fallback loaded: /Game/UI/Campaigns/01/campaign-complete.campaign-complete"));
-		}
-		else
-		{
-			UE_LOG(LogTemp, Error,
-				TEXT("[CampaignUI] Failed to load fallback campaign completion texture"));
-		}
-	}
+		ActiveCampaignUIBundle.CampaignComplete = ActiveCampaignUIBundle.LoadTop;
 
 	UE_LOG(LogTemp, Log,
 		TEXT("[CampaignUI] Bundle loaded for folder '%s'"),
@@ -1479,6 +1461,88 @@ void USSWGameInstance::RequestUniverseAutosave()
 
 #include "Kismet/GameplayStatics.h"
 
+namespace
+{
+bool WriteAllianceShipLocations(const FCampaignFleetState& Fleet, const FString& Slot)
+{
+    constexpr int32 AllianceFaction = 1;
+    TArray<FGuid> HullIds;
+    Fleet.Hulls.GetKeys(HullIds);
+    HullIds.Sort([](const FGuid& A, const FGuid& B) { return A < B; });
+
+    TArray<TSharedPtr<FJsonValue>> Ships;
+    for (const FGuid& Id : HullIds)
+    {
+        const FCampaignFleetHull& Hull = Fleet.Hulls.FindChecked(Id);
+        if (Hull.Faction != AllianceFaction || Hull.bStatic)
+            continue;
+
+        auto Row = MakeShared<FJsonObject>();
+        Row->SetStringField(TEXT("hullId"), Id.ToString(EGuidFormats::DigitsWithHyphens));
+        Row->SetStringField(TEXT("name"), Hull.Name);
+        Row->SetStringField(TEXT("design"), Hull.Design.ToString());
+        Row->SetStringField(TEXT("assignment"), Hull.Assignment);
+        Row->SetStringField(TEXT("currentOrder"), Hull.CurrentOrder);
+        Row->SetStringField(TEXT("orderStatus"), Hull.OrderStatus);
+        Row->SetStringField(TEXT("orderTarget"), Hull.OrderTarget);
+        Row->SetStringField(TEXT("orderSector"), Hull.OrderSector);
+        Row->SetStringField(TEXT("readiness"), FCampaignFleet::Status(Hull));
+        Row->SetBoolField(TEXT("canMove"), FCampaignFleet::CanMove(Hull));
+        Row->SetBoolField(TEXT("repairPriority"), Hull.bRepairPriority);
+        Row->SetBoolField(TEXT("repairing"), Hull.bRepairing);
+        Row->SetBoolField(TEXT("conditionKnown"), Hull.Condition.bHasCondition);
+        if (Hull.Condition.bHasCondition)
+            Row->SetNumberField(TEXT("hullCondition"), Hull.Condition.HullCondition);
+        TArray<TSharedPtr<FJsonValue>> Systems;
+        for (const FHangarSystemCondition& Condition : Hull.Condition.SystemConditions)
+        {
+            auto System = MakeShared<FJsonObject>();
+            System->SetStringField(TEXT("name"), Condition.SystemName.ToString());
+            System->SetNumberField(TEXT("index"), Condition.SystemIndex);
+            System->SetNumberField(TEXT("availability"), Condition.Availability);
+            System->SetNumberField(TEXT("status"), Condition.Status);
+            Systems.Add(MakeShared<FJsonValueObject>(System));
+        }
+        Row->SetArrayField(TEXT("systems"), MoveTemp(Systems));
+        TArray<TSharedPtr<FJsonValue>> RepairQueue;
+        for (const int32 Index : Hull.Condition.RepairQueue)
+            RepairQueue.Add(MakeShared<FJsonValueNumber>(Index));
+        Row->SetArrayField(TEXT("repairQueue"), MoveTemp(RepairQueue));
+        Row->SetStringField(TEXT("system"), Hull.System);
+        Row->SetStringField(TEXT("sector"), Hull.Region);
+        Row->SetBoolField(TEXT("destroyed"), Hull.bDestroyed);
+        Row->SetBoolField(TEXT("transferred"), Hull.bTransferred);
+        auto Position = MakeShared<FJsonObject>();
+        Position->SetNumberField(TEXT("x"), Hull.Position.X);
+        Position->SetNumberField(TEXT("y"), Hull.Position.Y);
+        Position->SetNumberField(TEXT("z"), Hull.Position.Z);
+        Row->SetObjectField(TEXT("position"), Position);
+        Ships.Add(MakeShared<FJsonValueObject>(Row));
+    }
+
+    auto Document = MakeShared<FJsonObject>();
+    Document->SetNumberField(TEXT("schemaVersion"), 1);
+    Document->SetStringField(TEXT("generatedUtc"), FDateTime::UtcNow().ToIso8601());
+    Document->SetStringField(TEXT("positionFrame"), TEXT("sector-local map coordinates"));
+    Document->SetNumberField(TEXT("campaignId"), Fleet.CampaignId);
+    Document->SetStringField(TEXT("fleetId"), Fleet.FleetId.ToString(EGuidFormats::DigitsWithHyphens));
+    Document->SetArrayField(TEXT("ships"), MoveTemp(Ships));
+    FString Json;
+    if (!FJsonSerializer::Serialize(Document, TJsonWriterFactory<>::Create(&Json)))
+        return false;
+
+    IFileManager& Files = IFileManager::Get();
+    const FString Directory = FPaths::ProjectSavedDir() / TEXT("FleetLocations");
+    if (!Files.DirectoryExists(*Directory) && !Files.MakeDirectory(*Directory, true))
+        return false;
+
+    const FString Path = Directory / (FPaths::MakeValidFileName(Slot) + TEXT(".json"));
+    const FString Temporary = Path + TEXT(".tmp");
+    return FFileHelper::SaveStringToFile(Json, *Temporary, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)
+        && Files.Move(*Path, *Temporary, true);
+}
+}
+
 bool USSWGameInstance::SaveCampaign()
 {
 	if (!CampaignSave)
@@ -1510,6 +1574,8 @@ bool USSWGameInstance::SaveCampaign()
 
 	const bool bOK =
 		UGameplayStatics::SaveGameToSlot(CampaignSave, Slot, UserIndex);
+    if (bOK && CampaignSave->Fleet.bInitialized && !WriteAllianceShipLocations(CampaignSave->Fleet, Slot))
+        UE_LOG(LogTemp, Error, TEXT("Could not write the Alliance ship location JSON for %s"), *Slot);
 
 	UE_LOG(LogTemp, Warning,
 		TEXT("SaveCampaign: slot=%s ok=%d row=%s"),

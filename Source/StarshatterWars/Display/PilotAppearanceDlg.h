@@ -14,6 +14,9 @@ class STARSHATTERWARS_API UPilotAppearanceDlg : public UUserWidget
 
 public:
     void SetAppearancePanel(UWidget* Panel);
+    static TSharedRef<SWidget> WrapPreview(const TSharedRef<SWidget>& Preview,
+        TFunction<bool()> CanInteract, TFunction<bool()> CanShapeBody,
+        TFunction<void(FVector2D, bool)> OnDrag, TFunction<void(float)> OnZoom);
     FSimpleDelegate OnDone;
 
 protected:

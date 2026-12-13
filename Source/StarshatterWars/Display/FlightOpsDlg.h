@@ -51,6 +51,9 @@ class Sim;
 class SimElement;
 class Instruction;
 
+FString DescribeFlightOpsLocation(Ship& Carrier, const Ship& Fighter);
+
+
 // +--------------------------------------------------------------------+
 
 UCLASS(Blueprintable)
@@ -133,6 +136,9 @@ protected:
     // State:
 
     TSharedPtr<class SFlightOpsPopup> RuntimePanel;
+
+    UPROPERTY(Transient)
+    TObjectPtr<class UCarrierRecoveryDlg> RecoveryPanel;
     Ship* ShipPtr = nullptr;
     FlightPlanner* FlightPlannerPtr = nullptr;
 

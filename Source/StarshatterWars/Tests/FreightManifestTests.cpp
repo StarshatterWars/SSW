@@ -27,12 +27,16 @@ bool FFreightManifestTest::RunTest(const FString&)
     TestEqual(TEXT("Fractional cargo remains in the hold"), Miner.GetMinedOreTonnes(), 1.75);
     TestEqual(TEXT("Unloading returns the remaining tonnes"), Miner.UnloadMinedOre(10.0), 1.75);
     TestEqual(TEXT("Second unload cannot deliver cargo twice"), Miner.UnloadMinedOre(10.0), 0.0);
-    const auto Prospector = SSWFreightManifest::LoadProfile(TEXT("Prospector"));
-    TestEqual(TEXT("Prospector intake rate comes from its definition"), Prospector.Capacity.LoadTonnesPerSecond, 0.25);
-    TestEqual(TEXT("Prospector unload rate comes from its definition"), Prospector.Capacity.UnloadTonnesPerSecond, 1.0);
-
     const UDataTable* Table = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
     if (!TestNotNull(TEXT("Ship data table"), Table)) return false;
+
+    if (const auto* Prospector = Table->FindRow<FShipDesign>(TEXT("Prospector"), TEXT("Cargo test")))
+    {
+        TestEqual(TEXT("Prospector intake rate comes from its definition"), Prospector->CargoCapacity.LoadTonnesPerSecond, 0.25);
+        TestEqual(TEXT("Prospector unload rate comes from its definition"), Prospector->CargoCapacity.UnloadTonnesPerSecond, 1.0);
+    }
+    else
+        AddError(TEXT("Prospector definition is missing"));
 
     for (const TCHAR* Design : {TEXT("IM3500"), TEXT("IM4300"), TEXT("IM2800"), TEXT("IM1906"),
         TEXT("IM1912"), TEXT("Courier"), TEXT("Transport"), TEXT("QShip")})

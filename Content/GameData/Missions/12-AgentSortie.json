@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R12_AgentSortie.VO_R12_AgentSortie"},
+	"briefingVoiceOver": "A loaded transport is crossing Telmera while raiders are still active in the area. Meet the freighter, hold close enough to cover it, and defeat the attackers. Return to base once the transport is clear.",
 	"missionName": "Telmera: Convoy Shield",
 	"maxPlayers": 0,
 	"missionRegion": "Telmera",
@@ -29,8 +31,10 @@
 	"degrees": true,
 	"once": false,
 	"element": [
+		{"name": "Courageous", "commander": "Orion", "design": "Courageous", "roleName": "ESCORT", "regionName": "Telmera", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Asher", "commander": "Orion", "design": "Asher", "roleName": "ESCORT", "regionName": "Telmera", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
-			"name": "Home",
+			"name": "Orion",
 			"carrier": "",
 			"commander": "",
 			"squadron": "",
@@ -71,7 +75,7 @@
 		},
 		{
 			"name": "Squadron",
-			"carrier": "Home",
+			"carrier": "Orion",
 			"commander": "",
 			"squadron": "",
 			"text": "",
@@ -438,7 +442,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "Home",
+			"eventShip": "Orion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
@@ -513,7 +517,7 @@
 		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_DESTROYED",
-			"eventShip": "Home",
+			"eventShip": "Orion",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",

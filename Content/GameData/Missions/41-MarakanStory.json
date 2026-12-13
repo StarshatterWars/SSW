@@ -1,13 +1,13 @@
 {
-  "briefingVoiceOverAssets": {
-    "Mateo": "/Game/Audio/Mission/Mateo/VO_R41_MarakanStory.VO_R41_MarakanStory"
-  },
-  "briefingVoiceOver": "Archon has crossed into Aram. Shield Orten and drive off Delta. The border picket marks the limit of your pursuit.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 60,
   "rowName": "Mission_041",
   "id": 41,
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R41_MarakanStory.VO_R41_MarakanStory"
+  },
+  "briefingVoiceOver": "Archon has crossed into Aram. Shield Orten and drive off Delta. The border picket marks the limit of your pursuit.",
   "missionName": "Aram: Watch on the Border",
   "maxPlayers": 0,
   "missionRegion": "Aram",
@@ -30,6 +30,8 @@
   "degrees": true,
   "once": true,
   "element": [
+    {"name": "Alin Volnaris", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Aram", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 142000, "y": -228000, "z": 11400}},
+    {"name": "Pav Enke", "commander": "Iron Bastion", "design": "Volnaris", "roleName": "ESCORT", "regionName": "Aram", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 110000, "y": -228000, "z": 6600}},
     {
       "name": "Iron Bastion",
       "carrier": "",
@@ -266,7 +268,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

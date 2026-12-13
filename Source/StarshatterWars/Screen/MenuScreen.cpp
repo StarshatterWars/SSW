@@ -32,7 +32,6 @@
 #include "MissionsPanelDriver.h"
 #include "MultiplayerDlg.h"
 #include "CustomMissionDlg.h"
-#include "CmdMissionsDlg.h"
 #include "CampaignSelectDlg.h"
 #include "MissionEditorDlg.h"
 #include "MissionElementDlg.h"
@@ -52,8 +51,6 @@
 #include "OptionsScreen.h"
 #include "LoadDlg.h"
 #include "CmpLoadDlg.h"
-#include "CmdDlg.h"
-#include "CmpnScreen.h"
 #include "TacRefDlg.h"
 #include "Keyboard.h"
 
@@ -97,9 +94,6 @@ void UMenuScreen::InitializeMenu(UGameInstance* InGI)
     if (!CmpLoadDlgClass)
         CmpLoadDlgClass = Assets->GetWidgetClass(TEXT("UI.CampaignLoadClass"), true);
 
-    if (!CmpnScreenClass)
-        CmpnScreenClass = Assets->GetWidgetClass(TEXT("UI.CampaignScreenClass"), true);
-
     // Mission Editor is supplied by WBP_MissionEditorScreen, derived from UMissionEditorDlg.
     // Prefer the registry entry rather than an old Blueprint default.
     if (TSubclassOf<UMissionEditorDlg> RegisteredEditor =
@@ -113,13 +107,12 @@ void UMenuScreen::InitializeMenu(UGameInstance* InGI)
         MsnEditDlgClass = RegisteredEditor;
     }
 
-    UE_LOG(LogTemp, Warning, TEXT("[MenuScreen] Initialize: MenuDlgClass=%s Options=%s FirstTime=%s Exit=%s CmpLoad=%s CmpnScreen=%s"),
+    UE_LOG(LogTemp, Warning, TEXT("[MenuScreen] Initialize: MenuDlgClass=%s Options=%s FirstTime=%s Exit=%s CmpLoad=%s"),
         *GetNameSafe(MenuDlgClass.Get()),
         *GetNameSafe(OptionsScreenClass.Get()),
         *GetNameSafe(FirstTimeDlgClass.Get()),
         *GetNameSafe(ExitDlgClass.Get()),
-        *GetNameSafe(CmpLoadDlgClass.Get()),
-        *GetNameSafe(CmpnScreenClass.Get()));
+        *GetNameSafe(CmpLoadDlgClass.Get()));
 }
 
 static void ApplyUIFocus(APlayerController* PC, UUserWidget* FocusWidget)
@@ -175,9 +168,9 @@ TDialog* UMenuScreen::EnsureDialog(TSubclassOf<TDialog> ClassToSpawn, TObjectPtr
         return nullptr;
 
     Created->SetMenuManager(this);
-    Created->AddToViewport(10);
-    Created->SetVisibility(ESlateVisibility::Hidden);
+    Created->SetVisibility(ESlateVisibility::Collapsed);
     Created->SetIsEnabled(false);
+    Created->AddToViewport(10);
 
     Storage = Created;
     return Created;
@@ -243,9 +236,6 @@ void UMenuScreen::HideAll()
     HideDialog(CustomMissionDlg);
     HideDialog(MissionSelectDlg);
     HideDialog(CustomMissionDlg);
-    HideDialog(CmdMissionsDlg);
-    HideDialog(CmdDlg);
-    HideDialog(CmpnScreen);
     HideDialog(CmpSelectDlg);
 
     HideDialog(MissionBriefingDlg);
@@ -276,8 +266,6 @@ void UMenuScreen::Setup()
     EnsureDialog<UFirstTimeDlg>(FirstTimeDlgClass, FirstTimeDlg);
     EnsureDialog<UPlayerDlg>(PlayerDlgClass, PlayerDlg);
     EnsureDialog<UAwardShowDlg>(AwardDlgClass, AwardDlg);
-
-    EnsureDialog<UMissionBriefingDlg>(MissionScreenClass, MissionBriefingDlg);
 
     EnsureDialog<UMissionEditorDlg>(MsnEditDlgClass, MsnEditDlg);
     EnsureDialog<UMissionElementDlg>(MsnElemDlgClass, MsnElemDlg);
@@ -319,9 +307,6 @@ void UMenuScreen::TearDown()
     Destroy(reinterpret_cast<UBaseScreen*&>(MissionSelectDlg));
     Destroy(reinterpret_cast<UBaseScreen*&>(CustomMissionDlg));
     Destroy(reinterpret_cast<UBaseScreen*&>(CmpSelectDlg));
-    Destroy(reinterpret_cast<UBaseScreen*&>(CmdMissionsDlg));
-    Destroy(reinterpret_cast<UBaseScreen*&>(CmdDlg));
-    Destroy(reinterpret_cast<UBaseScreen*&>(CmpnScreen));
 
     Destroy(reinterpret_cast<UBaseScreen*&>(MsnEditDlg));
     Destroy(reinterpret_cast<UBaseScreen*&>(MsnElemDlg));
@@ -574,11 +559,6 @@ void UMenuScreen::ShowCmpnScreen()
 {
     // Redirect stale menu/Blueprint callbacks into the live career session.
     ReturnFromMissionBriefing();
-}
-
-void UMenuScreen::HideCmpnScreen()
-{
-    HideDialog(CmpnScreen);
 }
 
 void UMenuScreen::StartFreeFlight()

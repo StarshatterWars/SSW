@@ -50,6 +50,19 @@ bool TrafficAI::ApplyServiceRepairHaulReply(FEconomyState& Economy,FRepairHaulAs
             Hold->ReservedOutputTonnes=FMath::Max(0.0,Hold->ReservedOutputTonnes-Haul.ReservedMass);
     return true;
 }
+bool TrafficAI::DivertRepairHaul(FRepairHaulAssignment& Haul,
+    const FGalaxyTrafficEndpoint& Original, const FGalaxyTrafficEndpoint& Alternate)
+{
+    if (!Haul.IsActive() || Haul.HasPendingServiceRequest() || Original.System.IsNone() ||
+        Original.System != Alternate.System || Alternate.Id.IsNone() || Alternate.Station.IsNone() ||
+        !Alternate.bPhysical || Original.Id == Alternate.Id ||
+        (!Haul.DeliveryEndpoint.IsNone() && Haul.DeliveryEndpoint != Original.Id))
+        return false;
+    Haul.DeliveryEndpoint = Alternate.Id;
+    Haul.DeliveryStation = Alternate.Station;
+    return true;
+}
+
 bool TrafficAI::ClaimRepairHaul(FGalaxyTrafficJourney& Job, FEconomyState& Economy,
     FRepairHaulAssignment& Haul, FName PlayerHold, FName DeliveryStation)
 {
@@ -87,6 +100,7 @@ bool TrafficAI::ClaimRepairHaul(FGalaxyTrafficJourney& Job, FEconomyState& Econo
     Haul.PlayerHold=PlayerHold;
     Haul.Item=Job.Item;
     Haul.DeliveryStation=DeliveryStation;
+    Haul.DeliveryEndpoint=Job.Destination;
     Haul.Reward=RepairHaulReward;
     Haul.bDelivered=false;
     Haul.bFailed=false;

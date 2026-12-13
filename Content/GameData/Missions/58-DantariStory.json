@@ -4,6 +4,8 @@
   "storyPoints": 130,
   "rowName": "Mission_058",
   "id": 58,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R58_DantariStory.VO_R58_DantariStory"},
+  "briefingVoiceOver": "The Senate resolution gives the Alliance a mandate we do not recognize. Escort our inspection group through the Trellis approach and challenge the armed escort. The relief transport itself is not a combat objective. Keep Separatist Raiders safe, stop Vanguard, and return safely.",
   "missionName": "Trellis: A Dangerous Mandate",
   "maxPlayers": 0,
   "missionRegion": "Trellis",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": true,
   "element": [
+    {"name": "Lanner", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Trellis", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -12000, "z": 11400}},
+    {"name": "Connel", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Trellis", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -12000, "z": 6600}},
     {
       "name": "Secession Tender",
       "carrier": "",
@@ -216,7 +220,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

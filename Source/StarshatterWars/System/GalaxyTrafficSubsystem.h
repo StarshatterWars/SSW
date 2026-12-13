@@ -38,6 +38,7 @@ public:
     const TMap<FName,FGalaxyTrafficEndpoint>& GetChartEndpoints() const { return Endpoints; }
     FText HandleRepairHaul(bool bDeliver, FGuid Selected={});
     FText ReconcileServiceRepairHaul();
+    FText DivertRepairHaul();
     int32 GetFacilityCount()const{return Facilities.Num();}
     int32 GetBackgroundMineCount()const{return Mines.Num();}
     TConstArrayView<FNativeBackgroundMine> GetBackgroundMines() const { return Mines; }

@@ -1,4 +1,5 @@
 #include "FleetOperationsDlg.h"
+#include "ContactImages.h"
 
 #include "Campaign.h"
 #include "CampaignFleet.h"
@@ -7,17 +8,34 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "FleetRepairSubsystem.h"
+#include "GalaxyTrafficSubsystem.h"
 #include "FlightDeck.h"
 #include "FlightOpsAccessRules.h"
 #include "Instruction.h"
 #include "MissionUIStyle.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Power.h"
 #include "QuantumDrive.h"
 #include "RadioMessage.h"
 #include "RadioTraffic.h"
 #include "RepairAI.h"
 #include "Ship.h"
+#include "ShipDesignRegistry.h"
+#include "ShipVisualCatalog.h"
+#include "Engine/Texture2D.h"
+#include "UObject/StrongObjectPtr.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Sim.h"
 #include "SimElement.h"
+#include "SimRegion.h"
+#include "SimSystem.h"
+#include "SimComponent.h"
+#include "StarshatterSystemDesignSubsystem.h"
+#include "Sensor.h"
+#include "Drive.h"
+#include "Widgets/Input/SComboBox.h"
 #include "SSWGameInstance.h"
 #include "StarshatterAssetRegistrySubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -119,7 +137,8 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
 
     auto Tabs = SNew(SHorizontalBox);
     auto Views = SNew(SWidgetSwitcher);
-    const FText Titles[] = {INVTEXT("Task Forces"), INVTEXT("Orders"), INVTEXT("Transit & Formation"), INVTEXT("Fleet Readiness"), INVTEXT("Watchlist")};
+    FleetViews = Views;
+    const FText Titles[] = {INVTEXT("Task Forces"), INVTEXT("Orders"), INVTEXT("Transit & Formation"), INVTEXT("Fleet Readiness"), INVTEXT("Watchlist"), INVTEXT("Incoming Reports"), INVTEXT("Damage Control"), INVTEXT("Power")};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Titles); ++Index)
         Tabs->AddSlot().AutoWidth().Padding(3)
             [SNew(SButton).Text(Titles[Index]).OnClicked_Lambda([Views, Index]()
@@ -258,6 +277,9 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
         ]
     ];
 
+    Views->AddSlot()[BuildReportsView()];
+    Views->AddSlot()[BuildDamageControlView()];
+    Views->AddSlot()[BuildFleetPowerView()];
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(5)[Tabs]
         + SVerticalBox::Slot().FillHeight(1)[Views];
@@ -300,7 +322,10 @@ FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortCo
             Message->SetLocation(Player->GetLocation());
         RadioTraffic::Transmit(Message);
         ++Count;
-        Acknowledged += ReflectsOrder(*Member, Action, EscortTarget) ? 1 : 0;
+        const bool bConfirmed = ReflectsOrder(*Member, Action, EscortTarget);
+        Acknowledged += bConfirmed ? 1 : 0;
+        LatestShipOrders.Add(Member->GetIdentity(), FString::Printf(TEXT("%hs (%s)"), RadioMessage::ActionName(Action),
+            bConfirmed ? TEXT("acknowledged") : TEXT("awaiting confirmation")));
     }
     const FString OrderName = bEscortConvoy ? FString::Printf(TEXT("Escort %hs"), EscortTarget->GetName())
         : FString(UTF8_TO_TCHAR(RadioMessage::ActionName(Action)));
@@ -388,6 +413,34 @@ FReply UFleetOperationsDlg::PrioritizeRepair(FGuid HullId)
     return FReply::Handled();
 }
 
+FString UFleetOperationsDlg::WatchlistConfigKey() const
+{
+    const UGameInstance* Instance = GetGameInstance();
+    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (!Players || !Players->HasLoaded())
+        return {};
+    const FString ActiveSlot = Players->GetActiveSavedPlayerSlot();
+    return ActiveSlot.IsEmpty() ? Players->GetSlotName() : ActiveSlot;
+}
+
+TSet<FGuid> UFleetOperationsDlg::ReadWatchedHulls() const
+{
+    TSet<FGuid> Hulls;
+    const FString Key = WatchlistConfigKey();
+    if (GConfig && !Key.IsEmpty())
+    {
+        TArray<FString> Entries;
+        GConfig->GetArray(TEXT("Starshatter.FleetWatchlist"), *Key, Entries, GGameUserSettingsIni);
+        for (const FString& Entry : Entries)
+        {
+            FGuid Hull;
+            if (FGuid::Parse(Entry, Hull) && Hull.IsValid())
+                Hulls.Add(Hull);
+        }
+    }
+    return Hulls;
+}
+
 FReply UFleetOperationsDlg::ToggleWatchedShip()
 {
     Ship* Player = FleetPlayer();
@@ -397,7 +450,20 @@ FReply UFleetOperationsDlg::ToggleWatchedShip()
     {
         if (ShipInGroup != Selected || !ShipInGroup->GetHullId().IsValid()) continue;
         const FGuid Hull = ShipInGroup->GetHullId();
-        if (!WatchedHulls.Remove(Hull)) WatchedHulls.Add(Hull);
+        const FString Key = WatchlistConfigKey();
+        if (GConfig && !Key.IsEmpty())
+        {
+            TSet<FGuid> WatchedHulls = ReadWatchedHulls();
+            if (!WatchedHulls.Remove(Hull))
+                WatchedHulls.Add(Hull);
+
+            TArray<FString> Entries;
+            for (const FGuid& WatchedHull : WatchedHulls)
+                Entries.Add(WatchedHull.ToString());
+            Entries.Sort();
+            GConfig->SetArray(TEXT("Starshatter.FleetWatchlist"), *Key, Entries, GGameUserSettingsIni);
+            GConfig->Flush(false, GGameUserSettingsIni);
+        }
         break;
     }
     return FReply::Handled();
@@ -408,7 +474,8 @@ FText UFleetOperationsDlg::DescribeWatchlist() const
     Ship* Player = FleetPlayer();
     if (!Player) return INVTEXT("No fleet in the current sector.");
     auto Ships = CommandedGroup(*Player);
-    Ships.StableSort([this](const Ship& A, const Ship& B)
+    const TSet<FGuid> WatchedHulls = ReadWatchedHulls();
+    Ships.StableSort([&WatchedHulls](const Ship& A, const Ship& B)
     {
         return WatchedHulls.Contains(A.GetHullId()) && !WatchedHulls.Contains(B.GetHullId());
     });
@@ -448,11 +515,24 @@ FText UFleetOperationsDlg::DescribeTransit() const
     FString Lines = TEXT("GROUP DRIVE READINESS");
     for (Ship* Member : CommandedGroup(*Player))
     {
-        const auto* Drive = Member->GetQuantumDrive();
-        const bool bReady = Drive && Drive->IsPowerOn() && Drive->ActiveState() == QuantumDrive::ACTIVE_READY
-            && Drive->GetStatus() == SYSTEM_STATUS::NOMINAL && Drive->GetEnergy() == Drive->GetCapacity();
-        Lines += FString::Printf(TEXT("\n%hs  |  %s"), Member->GetName(),
-            bReady ? TEXT("Ready") : Drive ? TEXT("Busy, offline or charging") : TEXT("No quantum drive"));
+        const FText Wait = CampaignFleetTransit::DriveWaitReason(*Member);
+        const auto* Current = Member->GetRadioOrders();
+        const auto* Last = LatestShipOrders.Find(Member->GetIdentity());
+        Lines += FString::Printf(TEXT("\n%hs | %s | %s%s%s"), Member->GetName(),
+            Member == Player ? TEXT("Lead") : *FString::Printf(TEXT("Flight slot %d"), Member->GetElementIndex() + 1),
+            Wait.IsEmpty() ? TEXT("Ready") : *Wait.ToString(), Last ? TEXT(" | ") : TEXT(""), Last ? **Last : TEXT(""));
+        if (Current && Current->GetRadioAction() != RadioMessageAction::NONE)
+            Lines += FString::Printf(TEXT(" | Current: %hs (%s)"), RadioMessage::ActionName(Current->GetRadioAction()),
+                *StaticEnum<INSTRUCTION_STATUS>()->GetDisplayNameTextByValue(static_cast<int64>(Current->GetStatus())).ToString());
+    }
+    for (ListIter<FlightDeck> Deck = Player->GetFlightDecks(); ++Deck;)
+    {
+        if (!Deck->IsRecoveryDeck()) continue;
+        for (ListIter<InboundSlot> Entry = Deck->GetRecoveryQueue(); ++Entry;)
+            if (const Ship* Fighter = Entry->GetShip())
+                Lines += FString::Printf(TEXT("\n%hs | Recovery bay %d | %s | Rides carrier after landing"),
+                    Fighter->GetName(), Deck->GetIndex() + 1, Entry->Final() ? TEXT("Final approach")
+                    : Entry->Cleared() ? TEXT("Cleared") : TEXT("Waiting for clearance"));
     }
     return FText::FromString(Lines);
 }
@@ -508,4 +588,525 @@ FText UFleetOperationsDlg::DescribeReadiness() const
     Lines.Sort();
     return Lines.IsEmpty() ? INVTEXT("No allied fleet hulls are available.")
         : FText::FromString(FString::Join(Lines, TEXT("\n")));
+}
+
+void UFleetOperationsDlg::RefreshReports()
+{
+    ReportOptions.Reset();
+    const auto Reports = RadioTraffic::IncomingFleetReports();
+    for (int32 Index = Reports.Num() - 1; Index >= 0; --Index)
+    {
+        const FFleetRadioReport& Report = Reports[Index];
+        if ((bRecoveryReportsOnly && !Report.bRecovery) || (bExcludeRecoveryReports && Report.bRecovery)
+            || (!ReportTaskForce.IsEmpty() && !Report.TaskForce.Contains(ReportTaskForce)))
+            continue;
+        ReportOptions.Add(MakeShared<FFleetRadioReport>(Report));
+    }
+    if (SelectedReport)
+    {
+        const uint64 Sequence = SelectedReport->Sequence;
+        const auto* Updated = ReportOptions.FindByPredicate([Sequence](const TSharedPtr<FFleetRadioReport>& Report)
+        {
+            return Report->Sequence == Sequence;
+        });
+        SelectedReport = Updated ? *Updated : nullptr;
+    }
+    if (const auto Combo = ReportCombo.Pin())
+    {
+        Combo->RefreshOptions();
+        Combo->SetSelectedItem(SelectedReport);
+    }
+}
+
+TSharedRef<SWidget> UFleetOperationsDlg::BuildReportsView()
+{
+    ReportCombo.Reset();
+    RefreshReports();
+    TSharedPtr<SComboBox<TSharedPtr<FFleetRadioReport>>> Combo;
+    const TSharedRef<SWidget> View = SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+            [
+                SNew(SButton).Text_Lambda([this]()
+                {
+                    return bRecoveryReportsOnly ? INVTEXT("Reports: Recovery")
+                        : bExcludeRecoveryReports ? INVTEXT("Reports: Other") : INVTEXT("Reports: All");
+                })
+                .OnClicked_Lambda([this]()
+                {
+                    if (bRecoveryReportsOnly) { bRecoveryReportsOnly = false; bExcludeRecoveryReports = true; }
+                    else if (bExcludeRecoveryReports) bExcludeRecoveryReports = false;
+                    else bRecoveryReportsOnly = true;
+                    RefreshReports();
+                    return FReply::Handled();
+                })
+            ]
+            + SHorizontalBox::Slot().FillWidth(1).Padding(3)
+            [
+                SNew(SEditableTextBox).HintText(INVTEXT("Filter by task force"))
+                .Text_Lambda([this]() { return FText::FromString(ReportTaskForce); })
+                .OnTextChanged_Lambda([this](const FText& Text)
+                {
+                    ReportTaskForce = Text.ToString().TrimStartAndEnd();
+                    RefreshReports();
+                })
+            ]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SAssignNew(Combo, SComboBox<TSharedPtr<FFleetRadioReport>>)
+            .OptionsSource(&ReportOptions)
+            .OnComboBoxOpening_UObject(this, &UFleetOperationsDlg::RefreshReports)
+            .OnSelectionChanged_Lambda([this](TSharedPtr<FFleetRadioReport> Report, ESelectInfo::Type)
+            { SelectedReport = MoveTemp(Report); })
+            .OnGenerateWidget_Lambda([](TSharedPtr<FFleetRadioReport> Report) -> TSharedRef<SWidget>
+            {
+                return SNew(STextBlock).Text(Report ? FText::FromString((Report->bAcknowledged ? TEXT("[Acknowledged] ") : TEXT("")) + Report->Message) : FText::GetEmpty());
+            })
+            [SNew(STextBlock).Text_Lambda([this]()
+            { return SelectedReport ? FText::FromString(SelectedReport->Message) : INVTEXT("Select an incoming report"); })]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+            [
+                SNew(SButton).Text(INVTEXT("Target reporting ship"))
+                .IsEnabled_Lambda([this]() { return SelectedReport.IsValid() && FleetPlayer() && FleetPlayer()->GetRegion(); })
+                .OnClicked_Lambda([this]()
+                {
+                    Ship* Player = FleetPlayer();
+                    SimRegion* Region = Player ? Player->GetRegion() : nullptr;
+                    if (Region && SelectedReport && SelectedReport->Sector == UTF8_TO_TCHAR(Region->GetName()))
+                        for (ListIter<Ship> It = Region->GetShips(); ++It;)
+                            if (Ship* Vessel = It.value(); Vessel != Player && Vessel->GetIFF() == Player->GetIFF() &&
+                                !Vessel->IsDead() && !Vessel->IsDying() && Vessel->GetIdentity() == SelectedReport->ShipId &&
+                                SelectedReport->ShipName == UTF8_TO_TCHAR(Vessel->GetName()))
+                            { Player->SetTarget(Vessel); break; }
+                    return FReply::Handled();
+                })
+            ]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+            [
+                SNew(SButton).Text(INVTEXT("Show sector on map"))
+                .IsEnabled_Lambda([this]() { return OpenReportOnMap && SelectedReport && !SelectedReport->System.IsEmpty(); })
+                .OnClicked_Lambda([this]()
+                {
+                    if (OpenReportOnMap && SelectedReport)
+                        OpenReportOnMap(*SelectedReport);
+                    return FReply::Handled();
+                })
+            ]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+            [
+                SNew(SButton).Text_Lambda([this]()
+                {
+                    return SelectedReport && SelectedReport->bRecovery ? INVTEXT("Open ship recovery") : INVTEXT("Open ship damage control");
+                })
+                .IsEnabled_Lambda([this]() { return SelectedReport && (!SelectedReport->bRecovery || !!OpenRecovery); })
+                .OnClicked_Lambda([this]()
+                {
+                    if (!SelectedReport) return FReply::Handled();
+                    if (SelectedReport->bRecovery)
+                    {
+                        const auto Action = OpenRecovery;
+                        const FFleetRadioReport Report = *SelectedReport;
+                        if (Action) Action(Report);
+                    }
+                    else if (const auto Views = FleetViews.Pin())
+                    {
+                        DamageReport = *SelectedReport;
+                        DamageShipName = SelectedReport->ShipName;
+                        bShowShipRepair = true;
+                        DamageSystemName.Reset();
+                        Views->SetActiveWidgetIndex(6);
+                    }
+                    return FReply::Handled();
+                })
+            ]
+        ];
+    ReportCombo = Combo;
+    Combo->SetSelectedItem(SelectedReport);
+    return View;
+}
+
+FText UFleetOperationsDlg::DescribeDamageControl() const
+{
+    if (bShowShipRepair)
+        return DescribeShipParts();
+
+    Ship* Player = FleetPlayer();
+    if (!Player)
+        return INVTEXT("No live fleet damage-control data.");
+    FString Lines;
+    TMap<FName, int64> PartTotals;
+    const auto* Instance = GetGameInstance();
+    const auto* Catalog = Instance ? Instance->GetSubsystem<UStarshatterSystemDesignSubsystem>() : nullptr;
+    for (Ship* Vessel : CommandedGroup(*Player))
+    {
+        auto& Queue = Vessel->RepairQueue();
+        const FText DriveWait = CampaignFleetTransit::DriveWaitReason(*Vessel);
+        Lines += FString::Printf(TEXT("%hs | Transit: %s\n"), Vessel->GetName(),
+            DriveWait.IsEmpty() ? TEXT("Jump ready") : *DriveWait.ToString());
+        Lines += FString::Printf(TEXT("%hs  |  %d repair teams  |  %d jobs\n"),
+            Vessel->GetName(), Vessel->RepairTeams(), Queue.size());
+        for (int32 Index = 0; Index < Queue.size(); ++Index)
+            if (auto* System = Queue[Index])
+            {
+                if (Catalog)
+                    for (ListIter<SimComponent> Parts(System->GetComponents()); ++Parts;)
+                        if (const SimComponent* Component = Parts.value(); Component && Component->GetStatus() < SYSTEM_STATUS::NOMINAL)
+                            if (const auto Design = Catalog->FindComponentGrade(System->GetDesignKey(),
+                                Component->GetBaseName(), Component->GetLevel()))
+                                for (const auto& Part : Design->Subcomponents)
+                                    PartTotals.FindOrAdd(Part.Id) += Part.Quantity;
+
+                Lines += FString::Printf(TEXT("  %d. %hs  |  %.0f%% available  |  %s\n"), Index + 1,
+                    System->GetName(), System->GetAvailability(),
+                    Vessel->AutoRepair() && Index < Vessel->RepairTeams() ? TEXT("Assigned") : TEXT("Waiting"));
+                if (System == Vessel->GetQuantumDrive())
+                    Lines += TEXT("    Restores jump capability when nominal and charged.\n");
+                else if (System == Vessel->GetSensor())
+                    Lines += TEXT("    Restores sensor tracking for approach and recovery.\n");
+                else if (System == Vessel->GetMainDrive())
+                    Lines += TEXT("    Restores propulsion to hold formation.\n");
+            }
+    }
+    if (!PartTotals.IsEmpty())
+    {
+        Lines += TEXT("\nParts in damaged assemblies (installed quantities)\n");
+        TArray<FName> Ids;
+        PartTotals.GenerateKeyArray(Ids);
+        Ids.Sort(FNameLexicalLess());
+        for (FName Id : Ids)
+            if (const auto* Part = Catalog->FindSubcomponent(Id))
+                Lines += FString::Printf(TEXT("  %s x %lld\n"), *Part->Name, PartTotals[Id]);
+    }
+    return Lines.IsEmpty() ? INVTEXT("No live fleet damage-control entries.") : FText::FromString(Lines);
+}
+
+FText UFleetOperationsDlg::DescribeShipParts() const
+{
+    Ship* Player = FleetPlayer();
+    if (!Player)
+        return INVTEXT("No live ship damage-control data.");
+
+    Ship* Selected = ResolveDamageShip();
+    if (!Selected)
+        return INVTEXT("Enter the name of a ship in the commanded group.");
+
+    const auto* Instance = GetGameInstance();
+    const auto* Catalog = Instance ? Instance->GetSubsystem<UStarshatterSystemDesignSubsystem>() : nullptr;
+    FString Lines = FString::Printf(TEXT("%hs  |  %d repair teams  |  %d queued systems\n"),
+        Selected->GetName(), Selected->RepairTeams(), Selected->RepairQueue().size());
+    for (ListIter<SimSystem> Systems(Selected->GetSystems()); ++Systems;)
+    {
+        SimSystem* System = Systems.value();
+        if (!System || System->GetComponents().isEmpty())
+            continue;
+        Lines += FString::Printf(TEXT("\n%hs  |  %.0f%% available\n"), System->GetName(), System->GetAvailability());
+        for (ListIter<SimComponent> Components(System->GetComponents()); ++Components;)
+        {
+            const SimComponent* Component = Components.value();
+            if (!Component)
+                continue;
+            const bool bQueued = Selected->RepairQueue().contains(System);
+            Lines += FString::Printf(TEXT("  %hs  |  %.0f%%  |  %d assembly spares%s\n"), Component->Name(),
+                Component->Availability(), Component->SpareCount(), bQueued ? TEXT("  |  System queued") : TEXT(""));
+            if (!Catalog)
+                continue;
+            const auto Design = Catalog->FindComponentGrade(System->GetDesignKey(), Component->GetBaseName(), Component->GetLevel());
+            if (Design)
+            {
+                TArray<FString> Parts;
+                for (const auto& Requirement : Design->Subcomponents)
+                    if (const auto* Part = Catalog->FindSubcomponent(Requirement.Id))
+                        Parts.Add(FString::Printf(TEXT("%s x %d"), *Part->Name, Requirement.Quantity));
+                if (!Parts.IsEmpty())
+                    Lines += TEXT("    ") + FString::Join(Parts, TEXT(", ")) + TEXT("\n");
+            }
+        }
+    }
+    return FText::FromString(Lines);
+}
+
+FGuid UFleetOperationsDlg::FindRepairFreight() const
+{
+    const auto* Instance = GetGameInstance();
+    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    const auto* Traffic = Instance ? Instance->GetSubsystem<UGalaxyTrafficSubsystem>() : nullptr;
+    Ship* Player = FleetPlayer();
+    if (!Players || !Players->HasLoaded() || !Traffic || !Player) return {};
+    FGuid Hull;
+    for (const Ship* Member : CommandedGroup(*Player))
+        if (DamageShipName.Equals(UTF8_TO_TCHAR(Member->GetName()), ESearchCase::IgnoreCase)
+            && (!DamageReport || !DamageReport->HullId.IsValid() || DamageReport->HullId == Member->GetHullId()))
+            Hull = Member->GetHullId();
+    if (!Hull.IsValid()) return {};
+
+    const auto& Info = Players->GetPlayerInfo();
+    const auto Offers = Traffic->GetRepairHaulOffers();
+    for (const auto& Pair : Info.Economy.FleetRepairOrders)
+    {
+        const auto& Job = Pair.Value;
+        if (Job.HullId != Hull || Job.State != EFleetRepairState::Supplies) continue;
+        for (const auto& Trip : Info.Traffic.Journeys)
+            if (Trip.DestinationInventory == Job.Depot && Job.Materials.Contains(Trip.Item) &&
+                Offers.ContainsByPredicate([&Trip](const auto& Offer) { return Offer.JourneyId == Trip.Id; }))
+                return Trip.Id;
+    }
+    return {};
+}
+
+FReply UFleetOperationsDlg::AdjustDamagePriority(int32 Direction)
+{
+    Ship* Player = FleetPlayer();
+    if (!Player || !CanIssueOrders())
+        return FReply::Handled();
+    for (Ship* Vessel : CommandedGroup(*Player))
+    {
+        if (!DamageShipName.Equals(UTF8_TO_TCHAR(Vessel->GetName()), ESearchCase::IgnoreCase))
+            continue;
+        auto& Queue = Vessel->RepairQueue();
+        for (int32 Index = 0; Index < Queue.size(); ++Index)
+            if (auto* System = Queue[Index]; System && DamageSystemName.Equals(UTF8_TO_TCHAR(System->GetName()), ESearchCase::IgnoreCase))
+            {
+                if (Index + Direction >= 0 && Index + Direction < Queue.size())
+                {
+                    if (Direction < 0)
+                        Vessel->IncreaseRepairPriority(Index);
+                    else
+                        Vessel->DecreaseRepairPriority(Index);
+                    DamageFeedback = INVTEXT("Repair priority updated.");
+                }
+                else
+                    DamageFeedback = INVTEXT("This job is already at that end of the queue.");
+                return FReply::Handled();
+            }
+    }
+    DamageFeedback = INVTEXT("Enter a commanded ship and a system shown in its repair queue.");
+    return FReply::Handled();
+}
+
+void UFleetOperationsDlg::ShowCurrentShipRepair()
+{
+    DamageShipName.Reset();
+    DamageReport.Reset();
+    bShowShipRepair = true;
+    if (const auto Views = FleetViews.Pin())
+        Views->SetActiveWidgetIndex(6);
+}
+
+Ship* UFleetOperationsDlg::ResolveDamageShip() const
+{
+    Ship* Player = FleetPlayer();
+    if (!Player) return nullptr;
+    Ship* Selected = DamageShipName.IsEmpty() ? Player : nullptr;
+    for (Ship* Vessel : CommandedGroup(*Player))
+        if (DamageShipName.Equals(UTF8_TO_TCHAR(Vessel->GetName()), ESearchCase::IgnoreCase)
+            && (!DamageReport || (DamageReport->HullId.IsValid() ? DamageReport->HullId == Vessel->GetHullId()
+                : DamageReport->ShipId == Vessel->GetIdentity())))
+        {
+            Selected = Vessel;
+            break;
+        }
+    return Selected;
+}
+
+TSharedRef<SWidget> UFleetOperationsDlg::BuildDamageControlView()
+{
+    struct FDamageOutline
+    {
+        FString Path;
+        TStrongObjectPtr<UTexture2D> Texture;
+        FSlateBrush Brush;
+    };
+    const auto Outline = MakeShared<FDamageOutline>();
+    return SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+            [SNew(SButton).Text(INVTEXT("Fleet")).IsEnabled_Lambda([this] { return bShowShipRepair; })
+                .OnClicked_Lambda([this] { bShowShipRepair = false; return FReply::Handled(); })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+            [SNew(SButton).Text(INVTEXT("Ship")).IsEnabled_Lambda([this] { return !bShowShipRepair; })
+                .OnClicked_Lambda([this] { bShowShipRepair = true; return FReply::Handled(); })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+            [SNew(SButton).Text(INVTEXT("Repair Manual / Crafting"))
+                .IsEnabled_Lambda([this] { return !!OpenRepairManual; })
+                .OnClicked_Lambda([this]
+                {
+                    FString Context = bShowShipRepair ? TEXT("Ship Repair") : TEXT("Fleet Repair");
+                    if (!DamageShipName.IsEmpty()) Context += TEXT(" / ") + DamageShipName;
+                    FString Filter = DamageSystemName;
+                    // Copy the callback in case the owning panel changes during navigation.
+                    const auto Open = OpenRepairManual;
+                    if (Open) Open(Context, Filter);
+                    return FReply::Handled();
+                })]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().FillWidth(1).Padding(3)
+                [SNew(SEditableTextBox).HintText(INVTEXT("Ship name")).Text_Lambda([this]() { return FText::FromString(DamageShipName); }).OnTextChanged_Lambda(
+                    [this](const FText& Text) { DamageShipName = Text.ToString().TrimStartAndEnd(); DamageReport.Reset(); })]
+            + SHorizontalBox::Slot().FillWidth(1).Padding(3)
+                [SNew(SEditableTextBox).HintText(INVTEXT("Queued system")).OnTextChanged_Lambda(
+                    [this](const FText& Text) { DamageSystemName = Text.ToString().TrimStartAndEnd(); })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+                [SNew(SButton).Text(INVTEXT("Raise priority")).IsEnabled_UObject(this, &UFleetOperationsDlg::CanIssueOrders)
+                    .OnClicked_UObject(this, &UFleetOperationsDlg::AdjustDamagePriority, -1)]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+                [SNew(SButton).Text(INVTEXT("Lower priority")).IsEnabled_UObject(this, &UFleetOperationsDlg::CanIssueOrders)
+                    .OnClicked_UObject(this, &UFleetOperationsDlg::AdjustDamagePriority, 1)]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().FillWidth(1)
+                [SNew(STextBlock).Text_Lambda([this]() { return DamageFeedback; })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+                [SNew(SButton).Text(INVTEXT("Open repair freight"))
+                    .IsEnabled_Lambda([this]() { return OpenRepairFreight && !DamageShipName.IsEmpty(); })
+                    .OnClicked_Lambda([this]()
+                    {
+                        const FGuid Journey = FindRepairFreight();
+                        if (Journey.IsValid()) OpenRepairFreight(Journey);
+                        else DamageFeedback = INVTEXT("No available repair freight booking for this hull.");
+                        return FReply::Handled();
+                    })]
+            + SHorizontalBox::Slot().AutoWidth().Padding(3)
+                [SNew(SButton).Text(INVTEXT("Acknowledge report"))
+                    .IsEnabled_Lambda([this]() { return DamageReport && !DamageReport->bAcknowledged; })
+                    .OnClicked_Lambda([this]()
+                    {
+                        if (DamageReport && RadioTraffic::AcknowledgeFleetReport(DamageReport->Sequence))
+                        {
+                            DamageReport->bAcknowledged = true;
+                            DamageFeedback = INVTEXT("Report acknowledged.");
+                        }
+                        return FReply::Handled();
+                    })]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(SBox).HeightOverride(220.f)
+            .Visibility_Lambda([this] { return bShowShipRepair && ResolveDamageShip() ? EVisibility::Visible : EVisibility::Collapsed; })
+            [
+                SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                [
+                    SNew(SImage).Image_Lambda([this, Outline]() -> const FSlateBrush*
+                    {
+                        const Ship* Vessel = ResolveDamageShip();
+                        if (!Vessel || !Vessel->Design()) return nullptr;
+                        const auto* Design = ShipDesignRegistry::Find(Vessel->Design()->name);
+                        const FString Path = ContactImages::ShipPath(Design, ANSI_TO_TCHAR(Vessel->Design()->name), 0, false);
+                        if (Outline->Path != Path)
+                        {
+                            Outline->Path = Path;
+                            Outline->Texture.Reset(LoadObject<UTexture2D>(nullptr, *Path, nullptr, LOAD_NoWarn));
+                            if (!Outline->Texture.IsValid())
+                                Outline->Texture.Reset(LoadObject<UTexture2D>(nullptr, TEXT("/Game/UI/HUD/hud_icon.hud_icon")));
+                            Outline->Brush.SetResourceObject(Outline->Texture.Get());
+                            if (Outline->Texture.IsValid())
+                                Outline->Brush.SetImageSize(FVector2D(Outline->Texture->GetSizeX(), Outline->Texture->GetSizeY()));
+                        }
+                        return &Outline->Brush;
+                    })
+                ]
+            ]
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8, 0)
+        [
+            SNew(STextBlock)
+            .Visibility_Lambda([this] { return bShowShipRepair && ResolveDamageShip() ? EVisibility::Visible : EVisibility::Collapsed; })
+            .Text_Lambda([this]
+            {
+                const Ship* Vessel = ResolveDamageShip();
+                return Vessel ? FText::Format(INVTEXT("Hull integrity {0}%"), FText::AsNumber(Vessel->GetHullStrength())) : FText::GetEmpty();
+            })
+        ]
+        + SVerticalBox::Slot().FillHeight(1)
+            [SNew(SScrollBox) + SScrollBox::Slot().Padding(8)
+                [SNew(STextBlock).AutoWrapText(true).Text_UObject(this, &UFleetOperationsDlg::DescribeDamageControl)]];
+}
+
+Ship* UFleetOperationsDlg::ResolvePowerShip() const
+{
+    Ship* Player = FleetPlayer();
+    if (!Player)
+        return nullptr;
+    for (Ship* Member : CommandedGroup(*Player))
+        if (Member == Player->GetTarget() && !Member->IsDead() && !Member->IsDying())
+            return Member;
+    return Player->GetTarget() ? nullptr : Player;
+}
+
+FReply UFleetOperationsDlg::SetFleetPower(FVector Shares)
+{
+    if (CanIssueOrders())
+        if (Ship* Member = ResolvePowerShip())
+        {
+            if (Shares.IsNearlyZero())
+                Member->ResetCombatAllocation();
+            else
+                Member->SetCombatAllocation(Shares);
+        }
+    return FReply::Handled();
+}
+
+TSharedRef<SWidget> UFleetOperationsDlg::BuildFleetPowerView()
+{
+    const TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
+    const auto AddPreset = [this, &Buttons](const FText& Label, FVector Allocation)
+    {
+        Buttons->AddSlot().AutoWidth().Padding(3)
+        [
+            SNew(SButton).Text(Label)
+            .IsEnabled_Lambda([this]() { return CanIssueOrders() && ResolvePowerShip(); })
+            .OnClicked_UObject(this, &UFleetOperationsDlg::SetFleetPower, Allocation)
+        ];
+    };
+    AddPreset(INVTEXT("Auto"), FVector::ZeroVector);
+    AddPreset(INVTEXT("Balanced"), FVector(1));
+    AddPreset(INVTEXT("Engines"), FVector(6, 2, 2));
+    AddPreset(INVTEXT("Weapons"), FVector(2, 6, 2));
+    AddPreset(INVTEXT("Shields"), FVector(2, 2, 6));
+
+    return SNew(SVerticalBox)
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [
+            SNew(STextBlock).AutoWrapText(true).Text_Lambda([this]()
+            {
+                Ship* Member = ResolvePowerShip();
+                if (!Member)
+                    return INVTEXT("Target a ship under your command to change its power mode.");
+
+                const FVector Allocation = Member->GetCombatAllocation() * 100.0;
+                FString Status = Member->HasManualCombatAllocation()
+                    ? FString::Printf(TEXT("Manual  |  Engines %.0f%%  |  Weapons %.0f%%  |  Shields %.0f%%"),
+                        Allocation.X, Allocation.Y, Allocation.Z)
+                    : FString(TEXT("Auto  |  Reactor supplies subsystem demand"));
+                int32 Online = 0;
+                for (ListIter<PowerSource> Reactor = Member->GetReactors(); ++Reactor;)
+                    if (Reactor->IsPowerOn() && Reactor->GetRatedOutput() > 0.0)
+                        ++Online;
+                if (!Online)
+                    Status += TEXT("\nNo reactor is online.");
+                if (const QuantumDrive* Drive = Member->GetQuantumDrive(); Drive)
+                {
+                    if (!Drive->IsPowerOn())
+                        Status += TEXT("\nTransit blocked: quantum drive is offline.");
+                    else if (Drive->GetEnergy() < Drive->GetCapacity())
+                        Status += TEXT("\nTransit waiting: quantum drive is charging.");
+                }
+                return FText::FromString(FString::Printf(TEXT("%hs\n%s"), Member->GetName(), *Status));
+            })
+        ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [ Buttons ];
 }

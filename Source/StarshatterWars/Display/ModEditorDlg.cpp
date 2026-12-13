@@ -123,19 +123,13 @@ struct FModWorkspace
         if(!UModEditorDlg::CanUseDockedEditor())return;
         const FString Folder=SSWMissionMods::Directory()/TEXT("LocalAuthoring/Missions");
         if(!IFileManager::Get().MakeDirectory(*Folder,true)){Message=INVTEXT("COULD NOT CREATE THE LOCAL AUTHORING FOLDER.");return;}
-        const FString Path=Folder/(TEXT("Mission_")+FGuid::NewGuid().ToString(EGuidFormats::Digits)+TEXT(".def"));
-        FString Source;
-        if(UMenuScreen::HasLivePlayerSession())Source=UTF8_TO_TCHAR(Live->Serialize(nullptr,0,false).data());
-        else if(!FFileHelper::LoadFileToString(Source,*(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T1.def"))))
-        {Message=INVTEXT("THE STARTER MISSION COULD NOT BE READ.");return;}
-        if(!FFileHelper::SaveStringToFile(Source,*Path,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-        {Message=INVTEXT("COULD NOT SAVE THE MISSION COPY.");return;}
-        auto* GI=Instance.Get();auto* Data=GI?GI->GetSubsystem<UStarshatterGameDataSubsystem>():nullptr;
-        FS_CampaignMission Parsed; FString Json;
-        if(!Data || !Data->ReadLooseMission(Path,Parsed,false) || !FJsonObjectConverter::UStructToJsonObjectString(Parsed,Json) ||
-            !FFileHelper::SaveStringToFile(Json,*FPaths::ChangeExtension(Path,TEXT("json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-        {IFileManager::Get().Delete(*Path);Message=INVTEXT("COULD NOT CREATE JSON MISSION SOURCE.");return;}
-        IFileManager::Get().Delete(*Path);
+        const FString Path=Folder/(TEXT("Mission_")+FGuid::NewGuid().ToString(EGuidFormats::Digits)+TEXT(".json"));
+        FString Json;
+        const bool bHasSource = UMenuScreen::HasLivePlayerSession()
+            ? Live && Live->BuildEditableJson(Json)
+            : FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T1.json")));
+        if (!bHasSource || !FFileHelper::SaveStringToFile(Json, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+        {Message=INVTEXT("COULD NOT CREATE JSON MISSION SOURCE.");return;}
         Refresh();Message=INVTEXT("ISOLATED COPY CREATED IN LOCALAUTHORING. ENABLE THE PACK FOR THE NEXT GAME START. THE RUNNING MISSION HAS NOT CHANGED.");
     }
 };

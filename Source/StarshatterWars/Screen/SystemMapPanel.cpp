@@ -34,6 +34,7 @@
 #include "SystemMapPanel.h"
 
 #include "MissionUIStyle.h"
+#include "OfflineCutsceneExport.h"
 #include "FormattingUtils.h"
 #include "CombatGroupRegistry.h"
 #include "StarshatterEnvironmentSubsystem.h"
@@ -569,7 +570,19 @@ void USystemMapPanel::NativeConstruct()
 
 void USystemMapPanel::EnableMissionBodyMeshes()
 {
-    MissionBodyPreview = MakeShared<FMissionMapBodyPreview>();
+    // Film overlays can use the map's icons without running its live render targets.
+    if (!OfflineCutsceneExport::IsRequested())
+        MissionBodyPreview = MakeShared<FMissionMapBodyPreview>();
+}
+
+void USystemMapPanel::SetMissionBodyPreviewActive(bool bActive)
+{
+    if (bMissionBodyPreviewActive == bActive)
+        return;
+
+    bMissionBodyPreviewActive = bActive;
+    if (!bActive && MissionBodyPreview)
+        MissionBodyPreview->Clear();
 }
 
 void USystemMapPanel::NativeDestruct()
@@ -582,7 +595,7 @@ void USystemMapPanel::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
 
-    if (MissionBodyPreview && IsVisible())
+    if (MissionBodyPreview && bMissionBodyPreviewActive && IsVisible())
     {
         TArray<OrbitalBody*> Bodies;
         GetPlanetMapBodies(Bodies);

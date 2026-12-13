@@ -7,6 +7,8 @@
 	"storyPoints": 125,
 	"rowName": "None",
 	"id": 2203,
+	"briefingVoiceOver": "Protect Archon. Intercept Blockade Patrol.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol", "Aera": "/Game/Audio/Mission/Aera/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol", "Omari": "/Game/Audio/Mission/Omari/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol", "Lani": "/Game/Audio/Mission/Lani/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol", "Asha": "/Game/Audio/Mission/Asha/VO_C02_HighlandOpeningPatrol.VO_C02_HighlandOpeningPatrol"},
 	"missionName": "Highland: Courier Corridor",
 	"maxPlayers": 0,
 	"missionRegion": "Solus",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Stalwart", "commander": "Archon", "design": "Courageous", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -32000, "z": 2400}},
+		{"name": "Gerson", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Solus", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -32000, "z": -2400}},
 		{
 			"name": "Avengers",
 			"carrier": "",
@@ -241,5 +245,6 @@
 			"ship": []
 		}
 	],
-	"event": []
+	"event": [
+		{"eventType": "SPAWN", "eventId": 1, "eventShip": "Blockade Patrol", "eventTrigger": "TRIGGER_TIME", "eventTime": 20}]
 }

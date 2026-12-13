@@ -25,6 +25,18 @@ namespace CampaignPresentationRules
             (Event.EventTrigger != MISSIONEVENT_TRIGGER::TRIGGER_TIME &&
              Event.EventTrigger != MISSIONEVENT_TRIGGER::TRIGGER_EVENT);
     }
+    inline bool CanJoinDantariSeparatists(const FS_PlayerGameInfo& Player)
+    {
+        constexpr bool bDantariRecruitmentEnabled = false;
+        if (!bDantariRecruitmentEnabled || Player.Empire != static_cast<int32>(EEMPIRE_NAME::Terellian) ||
+            Player.IsCampaignComplete(2))
+            return false;
+        for (int32 Mission = 101; Mission <= 104; ++Mission)
+            if (!Player.HasCompletedMission(1, Mission))
+                return false;
+        return true;
+    }
+
     inline bool HasPassedFlightSchool(const FS_PlayerGameInfo& Player)
     {
         return Player.bTrainingGraduate || Player.HasCompletedMission(1, 103);

@@ -1,6 +1,7 @@
 #include "ShipStoreSubsystem.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "ShipSkinCatalog.h"
+#include "OrionArmorVariants.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "StarshatterSystemDesignSubsystem.h"
 #include "WeaponDesignRegistry.h"
@@ -66,8 +67,50 @@ bool UShipStoreSubsystem::RefreshCatalog(FText& Reason)
             Offer.Design=FName(*Weapon);
         }
         if(Offer.Id.IsNone() || Ids.Contains(Offer.Id)){Reason=INVTEXT("Duplicate equipment identity.");return false;}
-        Ids.Add(Offer.Id);Offer.Price=int64(Price);Candidate.Add(MoveTemp(Offer));
+        Ids.Add(Offer.Id);
+        Offer.Price=int64(Price);Candidate.Add(MoveTemp(Offer));
     }
+    Root.Reset();
+    Items=nullptr;
+    Version=0;
+    if(!FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("GameData/Ships/store_clothing.json"))) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Root) || !Root ||
+        !Root->TryGetNumberField(TEXT("schemaVersion"),Version) || Version!=1 || !Root->TryGetArrayField(TEXT("Items"),Items))
+    {Reason=INVTEXT("Clothing catalog is missing or invalid.");return false;}
+    for(const auto& Value:*Items)
+    {
+        const auto Object=Value->AsObject();
+        FString Id;
+        bool bIncluded=false;
+        double Price=0;
+        FShipStoreOffer Offer;
+        if(!Object || !Object->TryGetStringField(TEXT("Id"),Id) || Id.IsEmpty() ||
+            !Object->TryGetStringField(TEXT("Name"),Offer.Name) || Offer.Name.IsEmpty() ||
+            !Object->TryGetStringField(TEXT("Group"),Offer.Group) ||
+            !Object->TryGetStringField(TEXT("Description"),Offer.Description) ||
+            !Object->TryGetBoolField(TEXT("Included"),bIncluded) ||
+            !Object->TryGetNumberField(TEXT("PriceCredits"),Price) || !FMath::IsFinite(Price) ||
+            Price<(bIncluded?0:1) || Price>1.e9 || Price!=FMath::FloorToDouble(Price))
+        {Reason=INVTEXT("Clothing catalog contains an invalid item.");return false;}
+        Offer.Id=FName(*Id);
+        if(Offer.Id.IsNone() || Ids.Contains(Offer.Id))
+        {Reason=INVTEXT("Duplicate clothing identity.");return false;}
+        Ids.Add(Offer.Id);
+        if(bIncluded || !OrionArmorVariants::IsAvailable(Offer.Id))
+            continue;
+        Offer.Category=EShipStoreCategory::Clothing;
+        Offer.Price=int64(Price);
+        Candidate.Add(MoveTemp(Offer));
+    }
+    FShipStoreOffer Sidearm;
+    Sidearm.Id=TEXT("PersonalArms/OrionPPG");
+    Sidearm.Category=EShipStoreCategory::PersonalArms;
+    Sidearm.Name=TEXT("Orion PPG Sidearm");
+    Sidearm.Group=TEXT("Sidearms");
+    Sidearm.Access=TEXT("Security / Command / Flight");
+    Sidearm.Price=150;
+    Sidearm.Description=TEXT("Orion duty and flight-survival sidearm. Purchased into personal inventory.");
+    Candidate.Add(MoveTemp(Sidearm));
     Offers=MoveTemp(Candidate);Reason=FText::GetEmpty();return true;
 }
 

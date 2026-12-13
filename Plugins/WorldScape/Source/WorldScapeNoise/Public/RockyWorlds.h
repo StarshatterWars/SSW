@@ -22,11 +22,11 @@ class WORLDSCAPENOISE_API URockyWorlds : public UNoiseParameter
 	URockyWorlds();
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
-	float continentalwarp2Scale = 0.003;
+	float continentalwarp2Scale = 0.003f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics|Noise Settings")
 	int ContinentOctave = 7;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics|Noise Settings")
-	float continentLacunarity = 2.3;
+	float continentLacunarity = 2.3f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics|Noise Settings")
 	float continentPersistence = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
@@ -34,22 +34,22 @@ class WORLDSCAPENOISE_API URockyWorlds : public UNoiseParameter
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
 	float continentalwarpIntensity = 500;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
-	float IslandArc = 14.2;
+	float IslandArc = 14.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
 	float IslandArcSharpness = 30;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics|orogeny")
 	float Mask1 = 0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics|orogeny")
-	float Mask2 = 0.78;
+	float Mask2 = 0.78f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics|orogeny")
-	float OragneyVeinScale = 0.004;
+	float OragneyVeinScale = 0.004f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
-	float ConentialWeightPercentage = 0.55;
+	float ConentialWeightPercentage = 0.55f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
-	float ConentialMaskSharpness = 0.05;
+	float ConentialMaskSharpness = 0.05f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
-	float ContentialNoiseScale = 0.0015;
+	float ContentialNoiseScale = 0.0015f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hills")
 	float MicroHillsIntensity = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hills")
@@ -66,9 +66,9 @@ class WORLDSCAPENOISE_API URockyWorlds : public UNoiseParameter
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Orogeny")
-	float OrogenyWeightStart = 1.46;
+	float OrogenyWeightStart = 1.46f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Orogeny")
-	float OrogenyWeightRange = 0.17;
+	float OrogenyWeightRange = 0.17f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hotsots")
 	float HotSpotWeightStart = 0.5;
@@ -77,10 +77,10 @@ class WORLDSCAPENOISE_API URockyWorlds : public UNoiseParameter
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hotsots")
 	float HotSpotHeight = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hotsots")
-	float HotSpotNoiseScale = 0.03;
+	float HotSpotNoiseScale = 0.03f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Oceanic")
-	float OceanFloorHeight = -0.6;
+	float OceanFloorHeight = -0.6f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Oceanic")
 	float SubductionIntensity = 1.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Oceanic")
@@ -97,9 +97,9 @@ class WORLDSCAPENOISE_API URockyWorlds : public UNoiseParameter
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity")
 	float HadleyCellsTurbulance = 1.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity")
-	float TurbulantCellsScale = 0.0045;
+	float TurbulantCellsScale = 0.0045f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity")
-	float humidityMultiplier = 1.4;
+	float humidityMultiplier = 1.4f;
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "TestViews")
@@ -111,13 +111,13 @@ class WORLDSCAPENOISE_API URockyWorlds : public UNoiseParameter
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters")
 	bool GenCraters = false;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
-	float CraterFrequency = 1.2;
+	float CraterFrequency = 1.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
 	int CraterOctave = 3;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
 	float CraterLacunarity = 5.0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
-	float CraterPersistence = 0.2;
+	float CraterPersistence = 0.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
 	float CraterHeightMultiplier = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))

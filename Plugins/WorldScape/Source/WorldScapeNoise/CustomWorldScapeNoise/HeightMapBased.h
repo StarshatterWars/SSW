@@ -25,7 +25,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|HeightMap")
 	float MultiplyHeightAboveSeaLevel = 1.75;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|HeightMap")
-	float MultiplyHeightBelowSeaLevel = 1.8;
+	float MultiplyHeightBelowSeaLevel = 1.8f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|HeightMap")
 	float ExponetialFilterValue = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|HeightMap")
@@ -35,7 +35,7 @@ public:
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
-	float continentalwarp2Scale = 0.003;
+	float continentalwarp2Scale = 0.003f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
 	float continentalwarpScale = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Tectonics")
@@ -43,13 +43,13 @@ public:
 
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
-	float ContentialNoiseScale = 0.0015;
+	float ContentialNoiseScale = 0.0015f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
 	float MicroWarpScale  = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
 	float IceSheetThickness = 0.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
-	float IceSheetSoftness = 0.35;
+	float IceSheetSoftness = 0.35f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential")
 	float IceSheetTansitionOveride = 0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hills")
@@ -64,13 +64,13 @@ public:
 	float PuffyHillsScale = 1;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hills|masks")
-	float SharpHillMaskStart = 0.09;
+	float SharpHillMaskStart = 0.09f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hills|masks")
-	float SharpHillMaskEnd = 0.6;
+	float SharpHillMaskEnd = 0.6f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hills|masks")
 	float PuffyHillMaskStart = 0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hills|masks")
-	float PuffyHillMaskEnd = 0.3;
+	float PuffyHillMaskEnd = 0.3f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hotsots")
 	bool GenHotspots = false;
@@ -81,12 +81,12 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hotsots")
 	float HotSpotHeight = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Hotsots")
-	float HotSpotNoiseScale = 0.03;
+	float HotSpotNoiseScale = 0.03f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Mountains")
-	float MountainsIntensity = 0.11;
+	float MountainsIntensity = 0.11f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Mountains")
-	float MountainsBaseStart = 0.2;
+	float MountainsBaseStart = 0.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Crust Properties|Conential|Mountains")
 	float NoVienMaskAlpha = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Temperature")
@@ -94,13 +94,13 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Temperature")
 	float TemperatureAysemetry = 0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Temperature")
-	float TemperatureEquatorHeightCap = 0.52;
+	float TemperatureEquatorHeightCap = 0.52f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Temperature")
-	float TemperaturePolarHeightCap = 0.11;
+	float TemperaturePolarHeightCap = 0.11f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Temperature|Advanced")
-	float TemperatureNoiseAmount = 0.7;
+	float TemperatureNoiseAmount = 0.7f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Temperature|Advanced")
-	float PolarSmoothStepBeginning = -0.4;
+	float PolarSmoothStepBeginning = -0.4f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Temperature|Advanced")
 	float PolarSmoothStepend = 1;
 
@@ -113,9 +113,9 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity")
 	float HadleyCellsTurbulance = 1.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity")
-	float TurbulantCellsScale = 0.0045;
+	float TurbulantCellsScale = 0.0045f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity")
-	float humidityMultiplier = 1.4;
+	float humidityMultiplier = 1.4f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity")
 	float EquatorBiasAlpha = 1;
 
@@ -129,21 +129,21 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity|CellProperties")
 	float Cell2Power = 1.5;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Climate|Humidity|CellProperties")
-	float Cell2Intensity = 1.3;
+	float Cell2Intensity = 1.3f;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters")
 	bool GenCraters = false;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
-	float HeightOffsetCraters = -0.17;
+	float HeightOffsetCraters = -0.17f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
-	float CraterFrequency = 1.2;
+	float CraterFrequency = 1.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
 	int CraterOctave = 3;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
 	float CraterLacunarity = 5.0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
-	float CraterPersistence = 0.2;
+	float CraterPersistence = 0.2f;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))
 	float CraterHeightMultiplier = 1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "General|Craters", meta = (EditCondition = "GenCraters", EditConditionHides))

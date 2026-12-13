@@ -4,6 +4,8 @@
   "storyPoints": 80,
   "rowName": "Mission_053",
   "id": 53,
+  "briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R53_DantariStory.VO_R53_DantariStory"},
+  "briefingVoiceOver": "The Directorate is using Harmony Station to stage Alliance support. Escort Kalon Strike into the approach corridor and break the Avengers screen. Civilian berths are outside your engagement orders. Keep Kalon Strike safe, stop Avengers, and return safely.",
   "missionName": "Kalon: Challenge at Harmony",
   "maxPlayers": 0,
   "missionRegion": "Kalon",
@@ -26,6 +28,8 @@
   "degrees": false,
   "once": true,
   "element": [
+    {"name": "Lanner", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Kalon", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -14000, "y": -12000, "z": 11400}},
+    {"name": "Connel", "commander": "Secession Tender", "design": "Wolf", "roleName": "ESCORT", "regionName": "Kalon", "iFFCode": 2, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -46000, "y": -12000, "z": 6600}},
     {
       "name": "Secession Tender",
       "carrier": "",
@@ -216,7 +220,7 @@
       "holdTime": 0,
       "zoneLock": 0,
       "heading": 0,
-      "alert": true,
+      "alert": false,
       "playable": true,
       "rogue": false,
       "invulnerable": false,

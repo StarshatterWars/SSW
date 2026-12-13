@@ -7,6 +7,8 @@
 	"storyPoints": 300,
 	"rowName": "None",
 	"id": 3003,
+	"briefingVoiceOver": "Protect Titan Group Survivor. Intercept Hegemony Pursuit.",
+	"briefingVoiceOverAssets": {"Aera": "/Game/Audio/Mission/Aera/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed", "Omari": "/Game/Audio/Mission/Omari/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed", "Jelena": "/Game/Audio/Mission/Jelena/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed", "Lani": "/Game/Audio/Mission/Lani/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed", "Asha": "/Game/Audio/Mission/Asha/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed", "Mateo": "/Game/Audio/Mission/Mateo/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed", "Zuri": "/Game/Audio/Mission/Zuri/VO_C03_03_Titan_Destroyed.VO_C03_03_Titan_Destroyed"},
 	"missionName": "Borova: Titan Withdrawal",
 	"maxPlayers": 0,
 	"missionRegion": "Borova",

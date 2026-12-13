@@ -11,7 +11,6 @@ double UHeightMapVolumeData::ApplyTilingMethod(const double Value, const EHMTili
 	{
 	case EHMTilingMethod::Clamp:
 		return NoiseMathUtils::Clamp01(Value);
-		break;
 	case EHMTilingMethod::Mirror:
 		if ( ((int)floor(Value) % 2 != 0 && Value >= 0) || ((int)floor(Value) % 2 == 0 && Value < 0)  )
 		{
@@ -21,7 +20,6 @@ double UHeightMapVolumeData::ApplyTilingMethod(const double Value, const EHMTili
 		{
 			return abs(NoiseMathUtils::Frac(Value));
 		}
-		break;
 	case EHMTilingMethod::Wrap:
 		if (Value >= 0)
 		{
@@ -31,7 +29,6 @@ double UHeightMapVolumeData::ApplyTilingMethod(const double Value, const EHMTili
 		{
 			return 1 - abs(NoiseMathUtils::Frac(Value));
 		}
-		break;
 	}
 	return Value;
 }

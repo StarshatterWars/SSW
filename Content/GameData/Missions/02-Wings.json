@@ -7,6 +7,8 @@
 	"storyPoints": 0,
 	"rowName": "None",
 	"id": 0,
+	"briefingVoiceOverAssets": {"Zuri": "/Game/Audio/Mission/Zuri/VO_R02_Wings.VO_R02_Wings"},
+	"briefingVoiceOver": "Intelligence traced a Hegemony arms shipment to the freighter Ascentia in Loris. Heracles is sending in strike package Condor. Ranger, escort the Thunderbolts and clear hostile fighters from their route. Break off and return as soon as the strike is complete.",
 	"missionName": "02. On Wings of Thunder",
 	"maxPlayers": 0,
 	"missionRegion": "Loris",
@@ -29,6 +31,8 @@
 	"degrees": true,
 	"once": false,
 	"element": [
+		{"name": "FOrionhright", "commander": "Heracles", "design": "Courageous", "roleName": "ESCORT", "regionName": "Loris", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -18000, "z": 2400}},
+		{"name": "Arthur", "commander": "Heracles", "design": "Asher", "roleName": "ESCORT", "regionName": "Loris", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -18000, "z": -2400}},
 		{
 			"name": "Heracles",
 			"carrier": "",

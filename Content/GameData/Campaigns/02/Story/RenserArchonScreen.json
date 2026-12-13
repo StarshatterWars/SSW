@@ -7,6 +7,8 @@
 	"storyPoints": 400,
 	"rowName": "None",
 	"id": 2202,
+	"briefingVoiceOver": "Protect Archon. Intercept Ironhelm and Mattock.",
+	"briefingVoiceOverAssets": {"Mateo": "/Game/Audio/Mission/Mateo/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen", "Zuri": "/Game/Audio/Mission/Zuri/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen", "Aera": "/Game/Audio/Mission/Aera/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen", "Omari": "/Game/Audio/Mission/Omari/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen", "Isaiah": "/Game/Audio/Mission/Isaiah/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen", "Jelena": "/Game/Audio/Mission/Jelena/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen", "Lani": "/Game/Audio/Mission/Lani/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen", "Asha": "/Game/Audio/Mission/Asha/VO_C02_RenserArchonScreen.VO_C02_RenserArchonScreen"},
 	"missionName": "Renser Invasion: Archon Screen",
 	"maxPlayers": 0,
 	"missionRegion": "Khaital",
@@ -29,6 +31,8 @@
 	"degrees": false,
 	"once": false,
 	"element": [
+		{"name": "Gerson", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Khaital", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": 16000, "y": -32000, "z": 2400}},
+		{"name": "Simmons", "commander": "Archon", "design": "Asher", "roleName": "ESCORT", "regionName": "Khaital", "iFFCode": 1, "count": 1, "heading": 0, "commandAI": 0, "player": 0, "alert": false, "location": {"x": -16000, "y": -32000, "z": -2400}},
 		{
 			"name": "Vanguard",
 			"carrier": "",

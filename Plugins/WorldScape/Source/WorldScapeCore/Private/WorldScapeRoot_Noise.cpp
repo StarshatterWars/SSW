@@ -453,9 +453,7 @@ FNoiseData AWorldScapeRoot::GetNoise(const DVector& Position,
 			float VolumeSize = VolumeTransformList[j].GetScale3D().X * 50;
 
 			
-			//if ((PositionWorldTransformedPosition - VolumeTransformList[j].GetLocation()).Lenght() > VolumeSize * 5)
-			// Height-map volumes affect vertical columns, not spheres. Test their
-			// local footprint below; a high mountain must not bypass flattening.
+			// Height-map volumes use the local footprint below, even on high terrain.
 
 			//TODO : Make Double precision transformation
 			PositionTransformedPosition = VolumeTransformList[j].InverseTransformPositionNoScale(PositionWorldTransformedPosition.ToFVector());
@@ -840,8 +838,7 @@ FNoiseData AWorldScapeRoot::GetNoise_HOnly(const DVector& Position,
 
 			
 
-			// Height-map volumes affect vertical columns, not spheres. Test their
-			// local footprint below; a high mountain must not bypass flattening.
+			// Height-map volumes use the local footprint below, even on high terrain.
 
 			//TODO : Make Double precision transformation
 			PositionTransformedPosition = VolumeTransformList[j].InverseTransformPositionNoScale(PositionWorldTransformedPosition.ToFVector());

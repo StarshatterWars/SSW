@@ -110,9 +110,9 @@ FNoiseData UEarthNoiseFuntion::GetHeight(CustomNoise NoiseClass, const DVector& 
 	}
 
 	//ExtreamHills Gen
-	double ExteameHillsNoisemesking2 = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome1::GetNoise(NoiseClass, ExteameHillswarpPosition * 310, 3, 1.5, 0.8) * 1 , 2) * 2 - .1);
+	double ExteameHillsNoisemesking2 = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome1::GetNoise(NoiseClass, ExteameHillswarpPosition * 310, 3, 1.5, 0.8f) * 1 , 2) * 2 - .1);
 
-	 double ExteameHillsNoisemesking = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome1::GetNoise(NoiseClass, ExteameHillswarpPosition * 320, NoiseParameters->ExteameHillsOctave, 2.2, 0.3) * NoiseParameters->ExteameHillsHeight, NoiseParameters->ExteameHillsHeightPower) * 0.8 + 0.2);
+	 double ExteameHillsNoisemesking = NoiseMathUtils::Clamp01(pow(ExteameHills_Biome1::GetNoise(NoiseClass, ExteameHillswarpPosition * 320, NoiseParameters->ExteameHillsOctave, 2.2f, 0.3f) * NoiseParameters->ExteameHillsHeight, NoiseParameters->ExteameHillsHeightPower) * 0.8 + 0.2);
 
 	 double ExtreamHillsVartiation = NoiseMathUtils::Clamp01(pow(NoiseClass.Fractal( ExteameHillswarpPosition * 2, 1, 1.5, 0.8) * 1, 3) * 2 + .2);
 	//Generating Mountain Mask and noise

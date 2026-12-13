@@ -12,7 +12,6 @@
 #include "NavLightComponent.h"
 #include "Engine/World.h"
 #include "Components/StaticMeshComponent.h"
-#include "DataLoader.h"
 #include "Game.h"
 #include "Sim.h"
 #include "SimRegion.h"
@@ -37,13 +36,13 @@ namespace {class FTransitFixture : public Sim {public:FTransitFixture():Sim(null
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSurfaceTrainingTransitTest,"Starshatter.Travel.LiveCarrierSurfaceRoundTrip",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FSurfaceTrainingTransitTest::RunTest(const FString&)
 {
- const auto OldDesigns=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& P:OldDesigns)ShipDesignRegistry::RegisterDesign(P.Key,P.Value,false);};
- const bool OwnLoader=!DataLoader::GetLoader();if(OwnLoader)DataLoader::Initialize();ON_SCOPE_EXIT{if(OwnLoader)DataLoader::Close();};
+ const auto OldDesigns=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& P:OldDesigns)ShipDesignRegistry::RegisterDesign(P.Key,P.Value);};
+
  if(Sim::GetSim()){AddError(TEXT("Travel integration test requires an idle simulation"));return false;}
  auto Owned=MakeUnique<FTransitFixture>();
  auto& S=*Owned;auto* OldMission=S.mission;auto* OldRegion=S.active_region;auto* OldSystem=S.star_system;
  FShipDesign D;D.ShipName=TEXT("Surface Test");D.ShipType=2;D.Category=EShipCategory::Fighter;D.Integrity=100;D.Mass=20;D.Scale=1;
- ShipDesignRegistry::RegisterDesign(FName(TEXT("Surface Test")),D,false);auto* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("Surface Test")));
+ ShipDesignRegistry::RegisterDesign(FName(TEXT("Surface Test")),D);auto* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("Surface Test")));
  StarSystem System("Transit Fixture",FVector::ZeroVector);auto* Planet=new OrbitalBody(&System,"Planet",Orbital::PLANET,6e24,6e6,0);System.AddBody(Planet);
  auto* Orbital=new OrbitalRegion(&System,"Space",0,1000000,6300000,Planet);System.GetRegions().append(Orbital);
  auto* Site=new TerrainRegion(&System,"Surface",100000,Planet);Site->SetSurfaceSiteOffset(FVector(6000000,100000,200000));System.GetRegions().append(Site);
@@ -78,7 +77,7 @@ bool FOrionNavLightsTest::RunTest(const FString&)
 {
  auto* Table=NewObject<UDataTable>();if(!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Table,FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json")))return false;
  auto* Row=Table->FindRow<FShipDesign>(TEXT("Orion"),TEXT("Nav beacon audit"),false);if(!Row)return false;
- const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& P:Old)ShipDesignRegistry::RegisterDesign(P.Key,P.Value,false);};FShipDesign NavOnly=*Row;NavOnly.Weapon.Reset();NavOnly.Hardpoint.Reset();ShipDesignRegistry::RegisterDesign(FName(TEXT("Orion")),NavOnly,false);
+ const auto Old=ShipDesignRegistry::GetAll();ON_SCOPE_EXIT{ShipDesignRegistry::Clear();for(const auto& P:Old)ShipDesignRegistry::RegisterDesign(P.Key,P.Value);};FShipDesign NavOnly=*Row;NavOnly.Weapon.Reset();NavOnly.Hardpoint.Reset();ShipDesignRegistry::RegisterDesign(FName(TEXT("Orion")),NavOnly);
  const auto Options=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false);
  auto* World=UWorld::CreateWorld(EWorldType::EditorPreview,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);
     FScopedSSWTestWorldContext TestWorldContext1(World);ON_SCOPE_EXIT{World->DestroyWorld(false);};
