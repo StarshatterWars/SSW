@@ -1,0 +1,4 @@
+Afterglow — Quantum Flash
+Vocal: CHiAKi (DiffSinger)
+https://huggingface.co/chiakic/chiaki-diffsinger
+Stereo vocal stem. Instrumental mix gain 0.34003335

@@ -1,0 +1,3674 @@
+[
+  {
+    "start": 0.14,
+    "end": 0.481,
+    "singer": "Mina",
+    "syllable": "nun",
+    "note": 64,
+    "line": "눈을 감아 봐요",
+    "role": "lead"
+  },
+  {
+    "start": 0.5,
+    "end": 0.981,
+    "singer": "Mina",
+    "syllable": "eul",
+    "note": 67,
+    "line": "눈을 감아 봐요",
+    "role": "lead"
+  },
+  {
+    "start": 1,
+    "end": 1.481,
+    "singer": "Mina",
+    "syllable": "gam",
+    "note": 69,
+    "line": "눈을 감아 봐요",
+    "role": "lead"
+  },
+  {
+    "start": 1.018,
+    "end": 1.499,
+    "singer": "Ryu",
+    "syllable": "gam",
+    "note": 65,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 1.5,
+    "end": 1.981,
+    "singer": "Mina",
+    "syllable": "a",
+    "note": 67,
+    "line": "눈을 감아 봐요",
+    "role": "lead"
+  },
+  {
+    "start": 1.518,
+    "end": 1.999,
+    "singer": "Ryu",
+    "syllable": "a",
+    "note": 64,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 1.545,
+    "end": 2.026,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 67,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 2,
+    "end": 2.481,
+    "singer": "Mina",
+    "syllable": "bwa",
+    "note": 64,
+    "line": "눈을 감아 봐요",
+    "role": "lead"
+  },
+  {
+    "start": 2.018,
+    "end": 2.499,
+    "singer": "Ryu",
+    "syllable": "bwa",
+    "note": 60,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 2.045,
+    "end": 2.526,
+    "singer": "Sun",
+    "syllable": "bwa",
+    "note": 64,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 2.074,
+    "end": 2.555,
+    "singer": "Lola",
+    "syllable": "bwa",
+    "note": 67,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 2.5,
+    "end": 3.691,
+    "singer": "Mina",
+    "syllable": "yo",
+    "note": 62,
+    "line": "눈을 감아 봐요",
+    "role": "lead"
+  },
+  {
+    "start": 2.518,
+    "end": 3.641,
+    "singer": "Ryu",
+    "syllable": "yo",
+    "note": 59,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 2.545,
+    "end": 3.571,
+    "singer": "Sun",
+    "syllable": "yo",
+    "note": 62,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 2.574,
+    "end": 3.471,
+    "singer": "Lola",
+    "syllable": "yo",
+    "note": 65,
+    "line": "눈을 감아 봐요",
+    "role": "harmony"
+  },
+  {
+    "start": 4.18,
+    "end": 4.525,
+    "singer": "Lola",
+    "syllable": "blue",
+    "note": 64,
+    "line": "Blue ink on my left thumb",
+    "role": "lead"
+  },
+  {
+    "start": 4.55,
+    "end": 4.975,
+    "singer": "Lola",
+    "syllable": "ink",
+    "note": 64,
+    "line": "Blue ink on my left thumb",
+    "role": "lead"
+  },
+  {
+    "start": 5,
+    "end": 5.445,
+    "singer": "Lola",
+    "syllable": "on",
+    "note": 67,
+    "line": "Blue ink on my left thumb",
+    "role": "lead"
+  },
+  {
+    "start": 5.47,
+    "end": 5.965,
+    "singer": "Lola",
+    "syllable": "my",
+    "note": 69,
+    "line": "Blue ink on my left thumb",
+    "role": "lead"
+  },
+  {
+    "start": 5.488,
+    "end": 5.983,
+    "singer": "Mina",
+    "syllable": "my",
+    "note": 65,
+    "line": "Blue ink on my left thumb",
+    "role": "harmony"
+  },
+  {
+    "start": 5.99,
+    "end": 6.495,
+    "singer": "Lola",
+    "syllable": "left",
+    "note": 67,
+    "line": "Blue ink on my left thumb",
+    "role": "lead"
+  },
+  {
+    "start": 6.008,
+    "end": 6.513,
+    "singer": "Mina",
+    "syllable": "left",
+    "note": 64,
+    "line": "Blue ink on my left thumb",
+    "role": "harmony"
+  },
+  {
+    "start": 6.035,
+    "end": 6.54,
+    "singer": "Ryu",
+    "syllable": "left",
+    "note": 67,
+    "line": "Blue ink on my left thumb",
+    "role": "harmony"
+  },
+  {
+    "start": 6.52,
+    "end": 7.655,
+    "singer": "Lola",
+    "syllable": "thumb",
+    "note": 64,
+    "line": "Blue ink on my left thumb",
+    "role": "lead"
+  },
+  {
+    "start": 6.538,
+    "end": 7.605,
+    "singer": "Mina",
+    "syllable": "thumb",
+    "note": 60,
+    "line": "Blue ink on my left thumb",
+    "role": "harmony"
+  },
+  {
+    "start": 6.565,
+    "end": 7.535,
+    "singer": "Ryu",
+    "syllable": "thumb",
+    "note": 64,
+    "line": "Blue ink on my left thumb",
+    "role": "harmony"
+  },
+  {
+    "start": 6.594,
+    "end": 7.435,
+    "singer": "Sun",
+    "syllable": "thumb",
+    "note": 67,
+    "line": "Blue ink on my left thumb",
+    "role": "harmony"
+  },
+  {
+    "start": 8.22,
+    "end": 8.605,
+    "singer": "Ryu",
+    "syllable": "your",
+    "note": 60,
+    "line": "Your name on my sleeve",
+    "role": "lead"
+  },
+  {
+    "start": 8.63,
+    "end": 9.075,
+    "singer": "Ryu",
+    "syllable": "name",
+    "note": 65,
+    "line": "Your name on my sleeve",
+    "role": "lead"
+  },
+  {
+    "start": 9.1,
+    "end": 9.625,
+    "singer": "Ryu",
+    "syllable": "on",
+    "note": 67,
+    "line": "Your name on my sleeve",
+    "role": "lead"
+  },
+  {
+    "start": 9.118,
+    "end": 9.643,
+    "singer": "Sun",
+    "syllable": "on",
+    "note": 64,
+    "line": "Your name on my sleeve",
+    "role": "harmony"
+  },
+  {
+    "start": 9.65,
+    "end": 10.375,
+    "singer": "Ryu",
+    "syllable": "my",
+    "note": 69,
+    "line": "Your name on my sleeve",
+    "role": "lead"
+  },
+  {
+    "start": 9.668,
+    "end": 10.393,
+    "singer": "Sun",
+    "syllable": "my",
+    "note": 65,
+    "line": "Your name on my sleeve",
+    "role": "harmony"
+  },
+  {
+    "start": 9.695,
+    "end": 10.42,
+    "singer": "Lola",
+    "syllable": "my",
+    "note": 69,
+    "line": "Your name on my sleeve",
+    "role": "harmony"
+  },
+  {
+    "start": 10.4,
+    "end": 11.655,
+    "singer": "Ryu",
+    "syllable": "sleeve",
+    "note": 67,
+    "line": "Your name on my sleeve",
+    "role": "lead"
+  },
+  {
+    "start": 10.418,
+    "end": 11.605,
+    "singer": "Sun",
+    "syllable": "sleeve",
+    "note": 64,
+    "line": "Your name on my sleeve",
+    "role": "harmony"
+  },
+  {
+    "start": 10.445,
+    "end": 11.535,
+    "singer": "Lola",
+    "syllable": "sleeve",
+    "note": 67,
+    "line": "Your name on my sleeve",
+    "role": "harmony"
+  },
+  {
+    "start": 10.474,
+    "end": 11.435,
+    "singer": "Mina",
+    "syllable": "sleeve",
+    "note": 71,
+    "line": "Your name on my sleeve",
+    "role": "harmony"
+  },
+  {
+    "start": 12.22,
+    "end": 12.605,
+    "singer": "Sun",
+    "syllable": "last",
+    "note": 64,
+    "line": "Last night you said soon",
+    "role": "lead"
+  },
+  {
+    "start": 12.63,
+    "end": 13.075,
+    "singer": "Sun",
+    "syllable": "night",
+    "note": 67,
+    "line": "Last night you said soon",
+    "role": "lead"
+  },
+  {
+    "start": 13.1,
+    "end": 13.625,
+    "singer": "Sun",
+    "syllable": "you",
+    "note": 72,
+    "line": "Last night you said soon",
+    "role": "lead"
+  },
+  {
+    "start": 13.118,
+    "end": 13.643,
+    "singer": "Lola",
+    "syllable": "you",
+    "note": 69,
+    "line": "Last night you said soon",
+    "role": "harmony"
+  },
+  {
+    "start": 13.65,
+    "end": 14.375,
+    "singer": "Sun",
+    "syllable": "said",
+    "note": 71,
+    "line": "Last night you said soon",
+    "role": "lead"
+  },
+  {
+    "start": 13.668,
+    "end": 14.393,
+    "singer": "Lola",
+    "syllable": "said",
+    "note": 67,
+    "line": "Last night you said soon",
+    "role": "harmony"
+  },
+  {
+    "start": 13.695,
+    "end": 14.42,
+    "singer": "Mina",
+    "syllable": "said",
+    "note": 71,
+    "line": "Last night you said soon",
+    "role": "harmony"
+  },
+  {
+    "start": 14.4,
+    "end": 15.655,
+    "singer": "Sun",
+    "syllable": "soon",
+    "note": 67,
+    "line": "Last night you said soon",
+    "role": "lead"
+  },
+  {
+    "start": 14.418,
+    "end": 15.605,
+    "singer": "Lola",
+    "syllable": "soon",
+    "note": 64,
+    "line": "Last night you said soon",
+    "role": "harmony"
+  },
+  {
+    "start": 14.445,
+    "end": 15.535,
+    "singer": "Mina",
+    "syllable": "soon",
+    "note": 67,
+    "line": "Last night you said soon",
+    "role": "harmony"
+  },
+  {
+    "start": 14.474,
+    "end": 15.435,
+    "singer": "Ryu",
+    "syllable": "soon",
+    "note": 71,
+    "line": "Last night you said soon",
+    "role": "harmony"
+  },
+  {
+    "start": 16.22,
+    "end": 16.605,
+    "singer": "Mina",
+    "syllable": "how",
+    "note": 62,
+    "line": "How far can soon be",
+    "role": "lead"
+  },
+  {
+    "start": 16.63,
+    "end": 17.075,
+    "singer": "Mina",
+    "syllable": "far",
+    "note": 62,
+    "line": "How far can soon be",
+    "role": "lead"
+  },
+  {
+    "start": 17.1,
+    "end": 17.625,
+    "singer": "Mina",
+    "syllable": "can",
+    "note": 67,
+    "line": "How far can soon be",
+    "role": "lead"
+  },
+  {
+    "start": 17.118,
+    "end": 17.643,
+    "singer": "Ryu",
+    "syllable": "can",
+    "note": 64,
+    "line": "How far can soon be",
+    "role": "harmony"
+  },
+  {
+    "start": 17.65,
+    "end": 18.375,
+    "singer": "Mina",
+    "syllable": "soon",
+    "note": 69,
+    "line": "How far can soon be",
+    "role": "lead"
+  },
+  {
+    "start": 17.668,
+    "end": 18.393,
+    "singer": "Ryu",
+    "syllable": "soon",
+    "note": 65,
+    "line": "How far can soon be",
+    "role": "harmony"
+  },
+  {
+    "start": 17.695,
+    "end": 18.42,
+    "singer": "Sun",
+    "syllable": "soon",
+    "note": 69,
+    "line": "How far can soon be",
+    "role": "harmony"
+  },
+  {
+    "start": 18.4,
+    "end": 19.655,
+    "singer": "Mina",
+    "syllable": "be",
+    "note": 71,
+    "line": "How far can soon be",
+    "role": "lead"
+  },
+  {
+    "start": 18.418,
+    "end": 19.605,
+    "singer": "Ryu",
+    "syllable": "be",
+    "note": 67,
+    "line": "How far can soon be",
+    "role": "harmony"
+  },
+  {
+    "start": 18.445,
+    "end": 19.535,
+    "singer": "Sun",
+    "syllable": "be",
+    "note": 71,
+    "line": "How far can soon be",
+    "role": "harmony"
+  },
+  {
+    "start": 18.474,
+    "end": 19.435,
+    "singer": "Lola",
+    "syllable": "be",
+    "note": 64,
+    "line": "How far can soon be",
+    "role": "harmony"
+  },
+  {
+    "start": 20.22,
+    "end": 20.605,
+    "singer": "Ryu",
+    "syllable": "one",
+    "note": 64,
+    "line": "One sun turns to two",
+    "role": "lead"
+  },
+  {
+    "start": 20.63,
+    "end": 21.075,
+    "singer": "Ryu",
+    "syllable": "sun",
+    "note": 64,
+    "line": "One sun turns to two",
+    "role": "lead"
+  },
+  {
+    "start": 21.1,
+    "end": 21.625,
+    "singer": "Ryu",
+    "syllable": "turns",
+    "note": 67,
+    "line": "One sun turns to two",
+    "role": "lead"
+  },
+  {
+    "start": 21.118,
+    "end": 21.643,
+    "singer": "Sun",
+    "syllable": "turns",
+    "note": 64,
+    "line": "One sun turns to two",
+    "role": "harmony"
+  },
+  {
+    "start": 21.65,
+    "end": 22.375,
+    "singer": "Ryu",
+    "syllable": "to",
+    "note": 69,
+    "line": "One sun turns to two",
+    "role": "lead"
+  },
+  {
+    "start": 21.668,
+    "end": 22.393,
+    "singer": "Sun",
+    "syllable": "to",
+    "note": 65,
+    "line": "One sun turns to two",
+    "role": "harmony"
+  },
+  {
+    "start": 21.695,
+    "end": 22.42,
+    "singer": "Lola",
+    "syllable": "to",
+    "note": 69,
+    "line": "One sun turns to two",
+    "role": "harmony"
+  },
+  {
+    "start": 22.4,
+    "end": 23.655,
+    "singer": "Ryu",
+    "syllable": "two",
+    "note": 67,
+    "line": "One sun turns to two",
+    "role": "lead"
+  },
+  {
+    "start": 22.418,
+    "end": 23.605,
+    "singer": "Sun",
+    "syllable": "two",
+    "note": 64,
+    "line": "One sun turns to two",
+    "role": "harmony"
+  },
+  {
+    "start": 22.445,
+    "end": 23.535,
+    "singer": "Lola",
+    "syllable": "two",
+    "note": 67,
+    "line": "One sun turns to two",
+    "role": "harmony"
+  },
+  {
+    "start": 22.474,
+    "end": 23.435,
+    "singer": "Mina",
+    "syllable": "two",
+    "note": 71,
+    "line": "One sun turns to two",
+    "role": "harmony"
+  },
+  {
+    "start": 24.22,
+    "end": 24.605,
+    "singer": "Lola",
+    "syllable": "red",
+    "note": 60,
+    "line": "Red lights on the glass",
+    "role": "lead"
+  },
+  {
+    "start": 24.63,
+    "end": 25.075,
+    "singer": "Lola",
+    "syllable": "lights",
+    "note": 65,
+    "line": "Red lights on the glass",
+    "role": "lead"
+  },
+  {
+    "start": 25.1,
+    "end": 25.625,
+    "singer": "Lola",
+    "syllable": "on",
+    "note": 67,
+    "line": "Red lights on the glass",
+    "role": "lead"
+  },
+  {
+    "start": 25.118,
+    "end": 25.643,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 64,
+    "line": "Red lights on the glass",
+    "role": "harmony"
+  },
+  {
+    "start": 25.65,
+    "end": 26.375,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 69,
+    "line": "Red lights on the glass",
+    "role": "lead"
+  },
+  {
+    "start": 25.668,
+    "end": 26.393,
+    "singer": "Mina",
+    "syllable": "the",
+    "note": 65,
+    "line": "Red lights on the glass",
+    "role": "harmony"
+  },
+  {
+    "start": 25.695,
+    "end": 26.42,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 69,
+    "line": "Red lights on the glass",
+    "role": "harmony"
+  },
+  {
+    "start": 26.4,
+    "end": 27.655,
+    "singer": "Lola",
+    "syllable": "glass",
+    "note": 67,
+    "line": "Red lights on the glass",
+    "role": "lead"
+  },
+  {
+    "start": 26.418,
+    "end": 27.605,
+    "singer": "Mina",
+    "syllable": "glass",
+    "note": 64,
+    "line": "Red lights on the glass",
+    "role": "harmony"
+  },
+  {
+    "start": 26.445,
+    "end": 27.535,
+    "singer": "Ryu",
+    "syllable": "glass",
+    "note": 67,
+    "line": "Red lights on the glass",
+    "role": "harmony"
+  },
+  {
+    "start": 26.474,
+    "end": 27.435,
+    "singer": "Sun",
+    "syllable": "glass",
+    "note": 71,
+    "line": "Red lights on the glass",
+    "role": "harmony"
+  },
+  {
+    "start": 28.18,
+    "end": 28.525,
+    "singer": "Sun",
+    "syllable": "i",
+    "note": 64,
+    "line": "I shut my eyes and count",
+    "role": "lead"
+  },
+  {
+    "start": 28.55,
+    "end": 28.975,
+    "singer": "Sun",
+    "syllable": "shut",
+    "note": 67,
+    "line": "I shut my eyes and count",
+    "role": "lead"
+  },
+  {
+    "start": 29,
+    "end": 29.445,
+    "singer": "Sun",
+    "syllable": "my",
+    "note": 72,
+    "line": "I shut my eyes and count",
+    "role": "lead"
+  },
+  {
+    "start": 29.47,
+    "end": 29.965,
+    "singer": "Sun",
+    "syllable": "eyes",
+    "note": 71,
+    "line": "I shut my eyes and count",
+    "role": "lead"
+  },
+  {
+    "start": 29.488,
+    "end": 29.983,
+    "singer": "Lola",
+    "syllable": "eyes",
+    "note": 67,
+    "line": "I shut my eyes and count",
+    "role": "harmony"
+  },
+  {
+    "start": 29.99,
+    "end": 30.495,
+    "singer": "Sun",
+    "syllable": "and",
+    "note": 67,
+    "line": "I shut my eyes and count",
+    "role": "lead"
+  },
+  {
+    "start": 30.008,
+    "end": 30.513,
+    "singer": "Lola",
+    "syllable": "and",
+    "note": 64,
+    "line": "I shut my eyes and count",
+    "role": "harmony"
+  },
+  {
+    "start": 30.035,
+    "end": 30.54,
+    "singer": "Mina",
+    "syllable": "and",
+    "note": 67,
+    "line": "I shut my eyes and count",
+    "role": "harmony"
+  },
+  {
+    "start": 30.52,
+    "end": 31.655,
+    "singer": "Sun",
+    "syllable": "count",
+    "note": 64,
+    "line": "I shut my eyes and count",
+    "role": "lead"
+  },
+  {
+    "start": 30.538,
+    "end": 31.605,
+    "singer": "Lola",
+    "syllable": "count",
+    "note": 60,
+    "line": "I shut my eyes and count",
+    "role": "harmony"
+  },
+  {
+    "start": 30.565,
+    "end": 31.535,
+    "singer": "Mina",
+    "syllable": "count",
+    "note": 64,
+    "line": "I shut my eyes and count",
+    "role": "harmony"
+  },
+  {
+    "start": 30.594,
+    "end": 31.435,
+    "singer": "Ryu",
+    "syllable": "count",
+    "note": 67,
+    "line": "I shut my eyes and count",
+    "role": "harmony"
+  },
+  {
+    "start": 32.22,
+    "end": 32.605,
+    "singer": "Mina",
+    "syllable": "then",
+    "note": 62,
+    "line": "Then I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 32.63,
+    "end": 33.075,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 62,
+    "line": "Then I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 33.1,
+    "end": 33.625,
+    "singer": "Mina",
+    "syllable": "feel",
+    "note": 67,
+    "line": "Then I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 33.118,
+    "end": 33.643,
+    "singer": "Ryu",
+    "syllable": "feel",
+    "note": 64,
+    "line": "Then I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 33.65,
+    "end": 34.375,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "Then I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 33.668,
+    "end": 34.393,
+    "singer": "Ryu",
+    "syllable": "that",
+    "note": 65,
+    "line": "Then I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 33.695,
+    "end": 34.42,
+    "singer": "Sun",
+    "syllable": "that",
+    "note": 69,
+    "line": "Then I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 34.4,
+    "end": 35.655,
+    "singer": "Mina",
+    "syllable": "rush",
+    "note": 71,
+    "line": "Then I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 34.418,
+    "end": 35.605,
+    "singer": "Ryu",
+    "syllable": "rush",
+    "note": 67,
+    "line": "Then I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 34.445,
+    "end": 35.535,
+    "singer": "Sun",
+    "syllable": "rush",
+    "note": 71,
+    "line": "Then I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 34.474,
+    "end": 35.435,
+    "singer": "Lola",
+    "syllable": "rush",
+    "note": 64,
+    "line": "Then I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 36.2,
+    "end": 36.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 36.218,
+    "end": 36.573,
+    "singer": "Mina",
+    "syllable": "quan",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 36.245,
+    "end": 36.6,
+    "singer": "Ryu",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 36.58,
+    "end": 37.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 36.598,
+    "end": 37.043,
+    "singer": "Mina",
+    "syllable": "tum",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 36.625,
+    "end": 37.07,
+    "singer": "Ryu",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 36.654,
+    "end": 37.099,
+    "singer": "Sun",
+    "syllable": "tum",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 37.05,
+    "end": 39.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 37.068,
+    "end": 39.605,
+    "singer": "Mina",
+    "syllable": "flash",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 37.095,
+    "end": 39.7,
+    "singer": "Ryu",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 37.124,
+    "end": 39.435,
+    "singer": "Sun",
+    "syllable": "flash",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 40.22,
+    "end": 40.605,
+    "singer": "Ryu",
+    "syllable": "and",
+    "note": 72,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 40.238,
+    "end": 40.623,
+    "singer": "Sun",
+    "syllable": "and",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 40.63,
+    "end": 41.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 40.648,
+    "end": 41.093,
+    "singer": "Sun",
+    "syllable": "the",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 40.675,
+    "end": 41.12,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 41.1,
+    "end": 41.625,
+    "singer": "Ryu",
+    "syllable": "stars",
+    "note": 67,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 41.118,
+    "end": 41.643,
+    "singer": "Sun",
+    "syllable": "stars",
+    "note": 64,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 41.145,
+    "end": 41.67,
+    "singer": "Lola",
+    "syllable": "stars",
+    "note": 67,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 41.65,
+    "end": 42.375,
+    "singer": "Ryu",
+    "syllable": "fold",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 41.668,
+    "end": 42.393,
+    "singer": "Sun",
+    "syllable": "fold",
+    "note": 62,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 41.695,
+    "end": 42.42,
+    "singer": "Lola",
+    "syllable": "fold",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 41.724,
+    "end": 42.449,
+    "singer": "Mina",
+    "syllable": "fold",
+    "note": 59,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 42.4,
+    "end": 43.655,
+    "singer": "Ryu",
+    "syllable": "back",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 42.418,
+    "end": 43.605,
+    "singer": "Sun",
+    "syllable": "back",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 42.445,
+    "end": 43.535,
+    "singer": "Lola",
+    "syllable": "back",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 42.474,
+    "end": 43.435,
+    "singer": "Mina",
+    "syllable": "back",
+    "note": 62,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 44.18,
+    "end": 44.725,
+    "singer": "Sun",
+    "syllable": "one",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 44.198,
+    "end": 44.743,
+    "singer": "Lola",
+    "syllable": "one",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 44.225,
+    "end": 44.77,
+    "singer": "Mina",
+    "syllable": "one",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 44.75,
+    "end": 45.475,
+    "singer": "Sun",
+    "syllable": "blink",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 44.768,
+    "end": 45.493,
+    "singer": "Lola",
+    "syllable": "blink",
+    "note": 60,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 44.795,
+    "end": 45.52,
+    "singer": "Mina",
+    "syllable": "blink",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 45.5,
+    "end": 46.215,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 45.518,
+    "end": 46.233,
+    "singer": "Lola",
+    "syllable": "of",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 45.545,
+    "end": 46.26,
+    "singer": "Mina",
+    "syllable": "of",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 45.574,
+    "end": 46.289,
+    "singer": "Ryu",
+    "syllable": "of",
+    "note": 60,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 46.24,
+    "end": 47.655,
+    "singer": "Sun",
+    "syllable": "blue",
+    "note": 72,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 46.258,
+    "end": 47.605,
+    "singer": "Lola",
+    "syllable": "blue",
+    "note": 69,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 46.285,
+    "end": 47.535,
+    "singer": "Mina",
+    "syllable": "blue",
+    "note": 72,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 46.314,
+    "end": 47.435,
+    "singer": "Ryu",
+    "syllable": "blue",
+    "note": 65,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 48.22,
+    "end": 48.605,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 71,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 48.238,
+    "end": 48.623,
+    "singer": "Ryu",
+    "syllable": "i",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 48.63,
+    "end": 49.075,
+    "singer": "Mina",
+    "syllable": "fall",
+    "note": 69,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 48.648,
+    "end": 49.093,
+    "singer": "Ryu",
+    "syllable": "fall",
+    "note": 65,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 48.675,
+    "end": 49.12,
+    "singer": "Sun",
+    "syllable": "fall",
+    "note": 69,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 49.1,
+    "end": 49.625,
+    "singer": "Mina",
+    "syllable": "through",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 49.118,
+    "end": 49.643,
+    "singer": "Ryu",
+    "syllable": "through",
+    "note": 64,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 49.145,
+    "end": 49.67,
+    "singer": "Sun",
+    "syllable": "through",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 49.65,
+    "end": 50.375,
+    "singer": "Mina",
+    "syllable": "to",
+    "note": 62,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 49.668,
+    "end": 50.393,
+    "singer": "Ryu",
+    "syllable": "to",
+    "note": 59,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 49.695,
+    "end": 50.42,
+    "singer": "Sun",
+    "syllable": "to",
+    "note": 62,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 49.724,
+    "end": 50.449,
+    "singer": "Lola",
+    "syllable": "to",
+    "note": 55,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 50.4,
+    "end": 51.655,
+    "singer": "Mina",
+    "syllable": "you",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 50.418,
+    "end": 51.605,
+    "singer": "Ryu",
+    "syllable": "you",
+    "note": 64,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 50.445,
+    "end": 51.535,
+    "singer": "Sun",
+    "syllable": "you",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 50.474,
+    "end": 51.435,
+    "singer": "Lola",
+    "syllable": "you",
+    "note": 60,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 52.2,
+    "end": 52.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 52.218,
+    "end": 52.573,
+    "singer": "Mina",
+    "syllable": "quan",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 52.245,
+    "end": 52.6,
+    "singer": "Ryu",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 52.58,
+    "end": 53.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 52.598,
+    "end": 53.043,
+    "singer": "Mina",
+    "syllable": "tum",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 52.625,
+    "end": 53.07,
+    "singer": "Ryu",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 52.654,
+    "end": 53.099,
+    "singer": "Sun",
+    "syllable": "tum",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 53.05,
+    "end": 55.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 53.068,
+    "end": 55.605,
+    "singer": "Mina",
+    "syllable": "flash",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 53.095,
+    "end": 55.7,
+    "singer": "Ryu",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 53.124,
+    "end": 55.435,
+    "singer": "Sun",
+    "syllable": "flash",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 56.22,
+    "end": 56.605,
+    "singer": "Sun",
+    "syllable": "like",
+    "note": 72,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 56.238,
+    "end": 56.623,
+    "singer": "Lola",
+    "syllable": "like",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 56.63,
+    "end": 57.075,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 72,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 56.648,
+    "end": 57.093,
+    "singer": "Lola",
+    "syllable": "a",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 56.675,
+    "end": 57.12,
+    "singer": "Mina",
+    "syllable": "a",
+    "note": 72,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 57.1,
+    "end": 57.625,
+    "singer": "Sun",
+    "syllable": "roll",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 57.118,
+    "end": 57.643,
+    "singer": "Lola",
+    "syllable": "roll",
+    "note": 65,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 57.145,
+    "end": 57.67,
+    "singer": "Mina",
+    "syllable": "roll",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 57.65,
+    "end": 58.375,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 57.668,
+    "end": 58.393,
+    "singer": "Lola",
+    "syllable": "of",
+    "note": 64,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 57.695,
+    "end": 58.42,
+    "singer": "Mina",
+    "syllable": "of",
+    "note": 67,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 57.724,
+    "end": 58.449,
+    "singer": "Ryu",
+    "syllable": "of",
+    "note": 60,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 58.4,
+    "end": 59.655,
+    "singer": "Sun",
+    "syllable": "film",
+    "note": 65,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 58.418,
+    "end": 59.605,
+    "singer": "Lola",
+    "syllable": "film",
+    "note": 62,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 58.445,
+    "end": 59.535,
+    "singer": "Mina",
+    "syllable": "film",
+    "note": 65,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 58.474,
+    "end": 59.435,
+    "singer": "Ryu",
+    "syllable": "film",
+    "note": 59,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 60.22,
+    "end": 60.605,
+    "singer": "Mina",
+    "syllable": "all",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 60.238,
+    "end": 60.623,
+    "singer": "Ryu",
+    "syllable": "all",
+    "note": 64,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 60.63,
+    "end": 61.075,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 60.648,
+    "end": 61.093,
+    "singer": "Ryu",
+    "syllable": "that",
+    "note": 65,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 60.675,
+    "end": 61.12,
+    "singer": "Sun",
+    "syllable": "that",
+    "note": 69,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 61.1,
+    "end": 61.625,
+    "singer": "Mina",
+    "syllable": "time",
+    "note": 72,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 61.118,
+    "end": 61.643,
+    "singer": "Ryu",
+    "syllable": "time",
+    "note": 69,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 61.145,
+    "end": 61.67,
+    "singer": "Sun",
+    "syllable": "time",
+    "note": 72,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 61.65,
+    "end": 62.375,
+    "singer": "Mina",
+    "syllable": "we",
+    "note": 71,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 61.668,
+    "end": 62.393,
+    "singer": "Ryu",
+    "syllable": "we",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 61.695,
+    "end": 62.42,
+    "singer": "Sun",
+    "syllable": "we",
+    "note": 71,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 61.724,
+    "end": 62.449,
+    "singer": "Lola",
+    "syllable": "we",
+    "note": 64,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 62.4,
+    "end": 63.655,
+    "singer": "Mina",
+    "syllable": "lost",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 62.418,
+    "end": 63.605,
+    "singer": "Ryu",
+    "syllable": "lost",
+    "note": 64,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 62.445,
+    "end": 63.535,
+    "singer": "Sun",
+    "syllable": "lost",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 62.474,
+    "end": 63.435,
+    "singer": "Lola",
+    "syllable": "lost",
+    "note": 60,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 64.22,
+    "end": 64.605,
+    "singer": "Ryu",
+    "syllable": "in",
+    "note": 62,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 64.238,
+    "end": 64.623,
+    "singer": "Sun",
+    "syllable": "in",
+    "note": 59,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 64.63,
+    "end": 65.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 67,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 64.648,
+    "end": 65.093,
+    "singer": "Sun",
+    "syllable": "the",
+    "note": 64,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 64.675,
+    "end": 65.12,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 67,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 65.1,
+    "end": 65.625,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 65.118,
+    "end": 65.643,
+    "singer": "Sun",
+    "syllable": "light",
+    "note": 65,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 65.145,
+    "end": 65.67,
+    "singer": "Lola",
+    "syllable": "light",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 65.65,
+    "end": 66.375,
+    "singer": "Ryu",
+    "syllable": "we",
+    "note": 71,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 65.668,
+    "end": 66.393,
+    "singer": "Sun",
+    "syllable": "we",
+    "note": 67,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 65.695,
+    "end": 66.42,
+    "singer": "Lola",
+    "syllable": "we",
+    "note": 71,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 65.724,
+    "end": 66.449,
+    "singer": "Mina",
+    "syllable": "we",
+    "note": 64,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 66.4,
+    "end": 67.655,
+    "singer": "Ryu",
+    "syllable": "catch",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 66.418,
+    "end": 67.605,
+    "singer": "Sun",
+    "syllable": "catch",
+    "note": 65,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 66.445,
+    "end": 67.535,
+    "singer": "Lola",
+    "syllable": "catch",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 66.474,
+    "end": 67.435,
+    "singer": "Mina",
+    "syllable": "catch",
+    "note": 62,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 68.18,
+    "end": 68.725,
+    "singer": "Sun",
+    "syllable": "same",
+    "note": 64,
+    "line": "Same song strange town",
+    "role": "lead"
+  },
+  {
+    "start": 68.75,
+    "end": 69.475,
+    "singer": "Sun",
+    "syllable": "song",
+    "note": 64,
+    "line": "Same song strange town",
+    "role": "lead"
+  },
+  {
+    "start": 68.768,
+    "end": 69.493,
+    "singer": "Lola",
+    "syllable": "song",
+    "note": 60,
+    "line": "Same song strange town",
+    "role": "harmony"
+  },
+  {
+    "start": 69.5,
+    "end": 70.215,
+    "singer": "Sun",
+    "syllable": "strange",
+    "note": 67,
+    "line": "Same song strange town",
+    "role": "lead"
+  },
+  {
+    "start": 69.518,
+    "end": 70.233,
+    "singer": "Lola",
+    "syllable": "strange",
+    "note": 64,
+    "line": "Same song strange town",
+    "role": "harmony"
+  },
+  {
+    "start": 69.545,
+    "end": 70.26,
+    "singer": "Mina",
+    "syllable": "strange",
+    "note": 67,
+    "line": "Same song strange town",
+    "role": "harmony"
+  },
+  {
+    "start": 70.24,
+    "end": 71.655,
+    "singer": "Sun",
+    "syllable": "town",
+    "note": 69,
+    "line": "Same song strange town",
+    "role": "lead"
+  },
+  {
+    "start": 70.258,
+    "end": 71.605,
+    "singer": "Lola",
+    "syllable": "town",
+    "note": 65,
+    "line": "Same song strange town",
+    "role": "harmony"
+  },
+  {
+    "start": 70.285,
+    "end": 71.535,
+    "singer": "Mina",
+    "syllable": "town",
+    "note": 69,
+    "line": "Same song strange town",
+    "role": "harmony"
+  },
+  {
+    "start": 70.314,
+    "end": 71.435,
+    "singer": "Ryu",
+    "syllable": "town",
+    "note": 72,
+    "line": "Same song strange town",
+    "role": "harmony"
+  },
+  {
+    "start": 72.18,
+    "end": 72.725,
+    "singer": "Ryu",
+    "syllable": "my",
+    "note": 60,
+    "line": "My phone lights up",
+    "role": "lead"
+  },
+  {
+    "start": 72.75,
+    "end": 73.475,
+    "singer": "Ryu",
+    "syllable": "phone",
+    "note": 65,
+    "line": "My phone lights up",
+    "role": "lead"
+  },
+  {
+    "start": 72.768,
+    "end": 73.493,
+    "singer": "Sun",
+    "syllable": "phone",
+    "note": 62,
+    "line": "My phone lights up",
+    "role": "harmony"
+  },
+  {
+    "start": 73.5,
+    "end": 74.215,
+    "singer": "Ryu",
+    "syllable": "lights",
+    "note": 67,
+    "line": "My phone lights up",
+    "role": "lead"
+  },
+  {
+    "start": 73.518,
+    "end": 74.233,
+    "singer": "Sun",
+    "syllable": "lights",
+    "note": 64,
+    "line": "My phone lights up",
+    "role": "harmony"
+  },
+  {
+    "start": 73.545,
+    "end": 74.26,
+    "singer": "Lola",
+    "syllable": "lights",
+    "note": 67,
+    "line": "My phone lights up",
+    "role": "harmony"
+  },
+  {
+    "start": 74.24,
+    "end": 75.655,
+    "singer": "Ryu",
+    "syllable": "up",
+    "note": 69,
+    "line": "My phone lights up",
+    "role": "lead"
+  },
+  {
+    "start": 74.258,
+    "end": 75.605,
+    "singer": "Sun",
+    "syllable": "up",
+    "note": 65,
+    "line": "My phone lights up",
+    "role": "harmony"
+  },
+  {
+    "start": 74.285,
+    "end": 75.535,
+    "singer": "Lola",
+    "syllable": "up",
+    "note": 69,
+    "line": "My phone lights up",
+    "role": "harmony"
+  },
+  {
+    "start": 74.314,
+    "end": 75.435,
+    "singer": "Mina",
+    "syllable": "up",
+    "note": 72,
+    "line": "My phone lights up",
+    "role": "harmony"
+  },
+  {
+    "start": 76.18,
+    "end": 76.725,
+    "singer": "Lola",
+    "syllable": "your",
+    "note": 64,
+    "line": "Your voice cuts through",
+    "role": "lead"
+  },
+  {
+    "start": 76.75,
+    "end": 77.475,
+    "singer": "Lola",
+    "syllable": "voice",
+    "note": 67,
+    "line": "Your voice cuts through",
+    "role": "lead"
+  },
+  {
+    "start": 76.768,
+    "end": 77.493,
+    "singer": "Mina",
+    "syllable": "voice",
+    "note": 64,
+    "line": "Your voice cuts through",
+    "role": "harmony"
+  },
+  {
+    "start": 77.5,
+    "end": 78.215,
+    "singer": "Lola",
+    "syllable": "cuts",
+    "note": 72,
+    "line": "Your voice cuts through",
+    "role": "lead"
+  },
+  {
+    "start": 77.518,
+    "end": 78.233,
+    "singer": "Mina",
+    "syllable": "cuts",
+    "note": 69,
+    "line": "Your voice cuts through",
+    "role": "harmony"
+  },
+  {
+    "start": 77.545,
+    "end": 78.26,
+    "singer": "Ryu",
+    "syllable": "cuts",
+    "note": 72,
+    "line": "Your voice cuts through",
+    "role": "harmony"
+  },
+  {
+    "start": 78.24,
+    "end": 79.655,
+    "singer": "Lola",
+    "syllable": "through",
+    "note": 71,
+    "line": "Your voice cuts through",
+    "role": "lead"
+  },
+  {
+    "start": 78.258,
+    "end": 79.605,
+    "singer": "Mina",
+    "syllable": "through",
+    "note": 67,
+    "line": "Your voice cuts through",
+    "role": "harmony"
+  },
+  {
+    "start": 78.285,
+    "end": 79.535,
+    "singer": "Ryu",
+    "syllable": "through",
+    "note": 71,
+    "line": "Your voice cuts through",
+    "role": "harmony"
+  },
+  {
+    "start": 78.314,
+    "end": 79.435,
+    "singer": "Sun",
+    "syllable": "through",
+    "note": 64,
+    "line": "Your voice cuts through",
+    "role": "harmony"
+  },
+  {
+    "start": 80.22,
+    "end": 80.605,
+    "singer": "Mina",
+    "syllable": "and",
+    "note": 62,
+    "line": "And I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 80.63,
+    "end": 81.075,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 62,
+    "line": "And I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 81.1,
+    "end": 81.625,
+    "singer": "Mina",
+    "syllable": "feel",
+    "note": 67,
+    "line": "And I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 81.118,
+    "end": 81.643,
+    "singer": "Ryu",
+    "syllable": "feel",
+    "note": 64,
+    "line": "And I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 81.65,
+    "end": 82.375,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "And I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 81.668,
+    "end": 82.393,
+    "singer": "Ryu",
+    "syllable": "that",
+    "note": 65,
+    "line": "And I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 81.695,
+    "end": 82.42,
+    "singer": "Sun",
+    "syllable": "that",
+    "note": 69,
+    "line": "And I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 82.4,
+    "end": 83.655,
+    "singer": "Mina",
+    "syllable": "rush",
+    "note": 71,
+    "line": "And I feel that rush",
+    "role": "lead"
+  },
+  {
+    "start": 82.418,
+    "end": 83.605,
+    "singer": "Ryu",
+    "syllable": "rush",
+    "note": 67,
+    "line": "And I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 82.445,
+    "end": 83.535,
+    "singer": "Sun",
+    "syllable": "rush",
+    "note": 71,
+    "line": "And I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 82.474,
+    "end": 83.435,
+    "singer": "Lola",
+    "syllable": "rush",
+    "note": 64,
+    "line": "And I feel that rush",
+    "role": "harmony"
+  },
+  {
+    "start": 84.2,
+    "end": 84.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 84.218,
+    "end": 84.573,
+    "singer": "Mina",
+    "syllable": "quan",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 84.245,
+    "end": 84.6,
+    "singer": "Ryu",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 84.58,
+    "end": 85.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 84.598,
+    "end": 85.043,
+    "singer": "Mina",
+    "syllable": "tum",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 84.625,
+    "end": 85.07,
+    "singer": "Ryu",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 84.654,
+    "end": 85.099,
+    "singer": "Sun",
+    "syllable": "tum",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 85.05,
+    "end": 87.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 85.068,
+    "end": 87.605,
+    "singer": "Mina",
+    "syllable": "flash",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 85.095,
+    "end": 87.7,
+    "singer": "Ryu",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 85.124,
+    "end": 87.435,
+    "singer": "Sun",
+    "syllable": "flash",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 88.22,
+    "end": 88.605,
+    "singer": "Ryu",
+    "syllable": "and",
+    "note": 72,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 88.238,
+    "end": 88.623,
+    "singer": "Sun",
+    "syllable": "and",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 88.63,
+    "end": 89.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 88.648,
+    "end": 89.093,
+    "singer": "Sun",
+    "syllable": "the",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 88.675,
+    "end": 89.12,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 89.1,
+    "end": 89.625,
+    "singer": "Ryu",
+    "syllable": "stars",
+    "note": 67,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 89.118,
+    "end": 89.643,
+    "singer": "Sun",
+    "syllable": "stars",
+    "note": 64,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 89.145,
+    "end": 89.67,
+    "singer": "Lola",
+    "syllable": "stars",
+    "note": 67,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 89.65,
+    "end": 90.375,
+    "singer": "Ryu",
+    "syllable": "fold",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 89.668,
+    "end": 90.393,
+    "singer": "Sun",
+    "syllable": "fold",
+    "note": 62,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 89.695,
+    "end": 90.42,
+    "singer": "Lola",
+    "syllable": "fold",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 89.724,
+    "end": 90.449,
+    "singer": "Mina",
+    "syllable": "fold",
+    "note": 59,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 90.4,
+    "end": 91.655,
+    "singer": "Ryu",
+    "syllable": "back",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "lead"
+  },
+  {
+    "start": 90.418,
+    "end": 91.605,
+    "singer": "Sun",
+    "syllable": "back",
+    "note": 65,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 90.445,
+    "end": 91.535,
+    "singer": "Lola",
+    "syllable": "back",
+    "note": 69,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 90.474,
+    "end": 91.435,
+    "singer": "Mina",
+    "syllable": "back",
+    "note": 62,
+    "line": "And the stars fold back",
+    "role": "harmony"
+  },
+  {
+    "start": 92.18,
+    "end": 92.725,
+    "singer": "Sun",
+    "syllable": "one",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 92.198,
+    "end": 92.743,
+    "singer": "Lola",
+    "syllable": "one",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 92.225,
+    "end": 92.77,
+    "singer": "Mina",
+    "syllable": "one",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 92.75,
+    "end": 93.475,
+    "singer": "Sun",
+    "syllable": "blink",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 92.768,
+    "end": 93.493,
+    "singer": "Lola",
+    "syllable": "blink",
+    "note": 60,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 92.795,
+    "end": 93.52,
+    "singer": "Mina",
+    "syllable": "blink",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 93.5,
+    "end": 94.215,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 93.518,
+    "end": 94.233,
+    "singer": "Lola",
+    "syllable": "of",
+    "note": 64,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 93.545,
+    "end": 94.26,
+    "singer": "Mina",
+    "syllable": "of",
+    "note": 67,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 93.574,
+    "end": 94.289,
+    "singer": "Ryu",
+    "syllable": "of",
+    "note": 60,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 94.24,
+    "end": 95.655,
+    "singer": "Sun",
+    "syllable": "blue",
+    "note": 72,
+    "line": "One blink of blue",
+    "role": "lead"
+  },
+  {
+    "start": 94.258,
+    "end": 95.605,
+    "singer": "Lola",
+    "syllable": "blue",
+    "note": 69,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 94.285,
+    "end": 95.535,
+    "singer": "Mina",
+    "syllable": "blue",
+    "note": 72,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 94.314,
+    "end": 95.435,
+    "singer": "Ryu",
+    "syllable": "blue",
+    "note": 65,
+    "line": "One blink of blue",
+    "role": "harmony"
+  },
+  {
+    "start": 96.22,
+    "end": 96.605,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 71,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 96.238,
+    "end": 96.623,
+    "singer": "Ryu",
+    "syllable": "i",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 96.63,
+    "end": 97.075,
+    "singer": "Mina",
+    "syllable": "fall",
+    "note": 69,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 96.648,
+    "end": 97.093,
+    "singer": "Ryu",
+    "syllable": "fall",
+    "note": 65,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 96.675,
+    "end": 97.12,
+    "singer": "Sun",
+    "syllable": "fall",
+    "note": 69,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 97.1,
+    "end": 97.625,
+    "singer": "Mina",
+    "syllable": "through",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 97.118,
+    "end": 97.643,
+    "singer": "Ryu",
+    "syllable": "through",
+    "note": 64,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 97.145,
+    "end": 97.67,
+    "singer": "Sun",
+    "syllable": "through",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 97.65,
+    "end": 98.375,
+    "singer": "Mina",
+    "syllable": "to",
+    "note": 62,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 97.668,
+    "end": 98.393,
+    "singer": "Ryu",
+    "syllable": "to",
+    "note": 59,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 97.695,
+    "end": 98.42,
+    "singer": "Sun",
+    "syllable": "to",
+    "note": 62,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 97.724,
+    "end": 98.449,
+    "singer": "Lola",
+    "syllable": "to",
+    "note": 55,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 98.4,
+    "end": 99.655,
+    "singer": "Mina",
+    "syllable": "you",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "lead"
+  },
+  {
+    "start": 98.418,
+    "end": 99.605,
+    "singer": "Ryu",
+    "syllable": "you",
+    "note": 64,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 98.445,
+    "end": 99.535,
+    "singer": "Sun",
+    "syllable": "you",
+    "note": 67,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 98.474,
+    "end": 99.435,
+    "singer": "Lola",
+    "syllable": "you",
+    "note": 60,
+    "line": "I fall through to you",
+    "role": "harmony"
+  },
+  {
+    "start": 100.2,
+    "end": 100.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 100.218,
+    "end": 100.573,
+    "singer": "Mina",
+    "syllable": "quan",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 100.245,
+    "end": 100.6,
+    "singer": "Ryu",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 100.58,
+    "end": 101.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 100.598,
+    "end": 101.043,
+    "singer": "Mina",
+    "syllable": "tum",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 100.625,
+    "end": 101.07,
+    "singer": "Ryu",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 100.654,
+    "end": 101.099,
+    "singer": "Sun",
+    "syllable": "tum",
+    "note": 65,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 101.05,
+    "end": 103.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "lead"
+  },
+  {
+    "start": 101.068,
+    "end": 103.605,
+    "singer": "Mina",
+    "syllable": "flash",
+    "note": 72,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 101.095,
+    "end": 103.7,
+    "singer": "Ryu",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 101.124,
+    "end": 103.435,
+    "singer": "Sun",
+    "syllable": "flash",
+    "note": 69,
+    "line": "Quantum flash",
+    "role": "harmony"
+  },
+  {
+    "start": 104.22,
+    "end": 104.605,
+    "singer": "Sun",
+    "syllable": "like",
+    "note": 72,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 104.238,
+    "end": 104.623,
+    "singer": "Lola",
+    "syllable": "like",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 104.63,
+    "end": 105.075,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 72,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 104.648,
+    "end": 105.093,
+    "singer": "Lola",
+    "syllable": "a",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 104.675,
+    "end": 105.12,
+    "singer": "Mina",
+    "syllable": "a",
+    "note": 72,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 105.1,
+    "end": 105.625,
+    "singer": "Sun",
+    "syllable": "roll",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 105.118,
+    "end": 105.643,
+    "singer": "Lola",
+    "syllable": "roll",
+    "note": 65,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 105.145,
+    "end": 105.67,
+    "singer": "Mina",
+    "syllable": "roll",
+    "note": 69,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 105.65,
+    "end": 106.375,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 105.668,
+    "end": 106.393,
+    "singer": "Lola",
+    "syllable": "of",
+    "note": 64,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 105.695,
+    "end": 106.42,
+    "singer": "Mina",
+    "syllable": "of",
+    "note": 67,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 105.724,
+    "end": 106.449,
+    "singer": "Ryu",
+    "syllable": "of",
+    "note": 60,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 106.4,
+    "end": 107.655,
+    "singer": "Sun",
+    "syllable": "film",
+    "note": 65,
+    "line": "Like a roll of film",
+    "role": "lead"
+  },
+  {
+    "start": 106.418,
+    "end": 107.605,
+    "singer": "Lola",
+    "syllable": "film",
+    "note": 62,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 106.445,
+    "end": 107.535,
+    "singer": "Mina",
+    "syllable": "film",
+    "note": 65,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 106.474,
+    "end": 107.435,
+    "singer": "Ryu",
+    "syllable": "film",
+    "note": 59,
+    "line": "Like a roll of film",
+    "role": "harmony"
+  },
+  {
+    "start": 108.22,
+    "end": 108.605,
+    "singer": "Mina",
+    "syllable": "all",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 108.238,
+    "end": 108.623,
+    "singer": "Ryu",
+    "syllable": "all",
+    "note": 64,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 108.63,
+    "end": 109.075,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 108.648,
+    "end": 109.093,
+    "singer": "Ryu",
+    "syllable": "that",
+    "note": 65,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 108.675,
+    "end": 109.12,
+    "singer": "Sun",
+    "syllable": "that",
+    "note": 69,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 109.1,
+    "end": 109.625,
+    "singer": "Mina",
+    "syllable": "time",
+    "note": 72,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 109.118,
+    "end": 109.643,
+    "singer": "Ryu",
+    "syllable": "time",
+    "note": 69,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 109.145,
+    "end": 109.67,
+    "singer": "Sun",
+    "syllable": "time",
+    "note": 72,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 109.65,
+    "end": 110.375,
+    "singer": "Mina",
+    "syllable": "we",
+    "note": 71,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 109.668,
+    "end": 110.393,
+    "singer": "Ryu",
+    "syllable": "we",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 109.695,
+    "end": 110.42,
+    "singer": "Sun",
+    "syllable": "we",
+    "note": 71,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 109.724,
+    "end": 110.449,
+    "singer": "Lola",
+    "syllable": "we",
+    "note": 64,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 110.4,
+    "end": 111.655,
+    "singer": "Mina",
+    "syllable": "lost",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "lead"
+  },
+  {
+    "start": 110.418,
+    "end": 111.605,
+    "singer": "Ryu",
+    "syllable": "lost",
+    "note": 64,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 110.445,
+    "end": 111.535,
+    "singer": "Sun",
+    "syllable": "lost",
+    "note": 67,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 110.474,
+    "end": 111.435,
+    "singer": "Lola",
+    "syllable": "lost",
+    "note": 60,
+    "line": "All that time we lost",
+    "role": "harmony"
+  },
+  {
+    "start": 112.22,
+    "end": 112.605,
+    "singer": "Ryu",
+    "syllable": "in",
+    "note": 62,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 112.238,
+    "end": 112.623,
+    "singer": "Sun",
+    "syllable": "in",
+    "note": 59,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 112.63,
+    "end": 113.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 67,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 112.648,
+    "end": 113.093,
+    "singer": "Sun",
+    "syllable": "the",
+    "note": 64,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 112.675,
+    "end": 113.12,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 67,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 113.1,
+    "end": 113.625,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 113.118,
+    "end": 113.643,
+    "singer": "Sun",
+    "syllable": "light",
+    "note": 65,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 113.145,
+    "end": 113.67,
+    "singer": "Lola",
+    "syllable": "light",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 113.65,
+    "end": 114.375,
+    "singer": "Ryu",
+    "syllable": "we",
+    "note": 71,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 113.668,
+    "end": 114.393,
+    "singer": "Sun",
+    "syllable": "we",
+    "note": 67,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 113.695,
+    "end": 114.42,
+    "singer": "Lola",
+    "syllable": "we",
+    "note": 71,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 113.724,
+    "end": 114.449,
+    "singer": "Mina",
+    "syllable": "we",
+    "note": 64,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 114.4,
+    "end": 115.655,
+    "singer": "Ryu",
+    "syllable": "catch",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "lead"
+  },
+  {
+    "start": 114.418,
+    "end": 115.605,
+    "singer": "Sun",
+    "syllable": "catch",
+    "note": 65,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 114.445,
+    "end": 115.535,
+    "singer": "Lola",
+    "syllable": "catch",
+    "note": 69,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 114.474,
+    "end": 115.435,
+    "singer": "Mina",
+    "syllable": "catch",
+    "note": 62,
+    "line": "In the light we catch",
+    "role": "harmony"
+  },
+  {
+    "start": 116.14,
+    "end": 116.481,
+    "singer": "Ryu",
+    "syllable": "nun",
+    "note": 65,
+    "line": "눈을 떠 봐 이제",
+    "role": "lead"
+  },
+  {
+    "start": 116.5,
+    "end": 116.981,
+    "singer": "Ryu",
+    "syllable": "eul",
+    "note": 69,
+    "line": "눈을 떠 봐 이제",
+    "role": "lead"
+  },
+  {
+    "start": 117,
+    "end": 117.481,
+    "singer": "Ryu",
+    "syllable": "tteo",
+    "note": 72,
+    "line": "눈을 떠 봐 이제",
+    "role": "lead"
+  },
+  {
+    "start": 117.018,
+    "end": 117.499,
+    "singer": "Sun",
+    "syllable": "tteo",
+    "note": 69,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 117.5,
+    "end": 117.981,
+    "singer": "Ryu",
+    "syllable": "bwa",
+    "note": 69,
+    "line": "눈을 떠 봐 이제",
+    "role": "lead"
+  },
+  {
+    "start": 117.518,
+    "end": 117.999,
+    "singer": "Sun",
+    "syllable": "bwa",
+    "note": 65,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 117.545,
+    "end": 118.026,
+    "singer": "Lola",
+    "syllable": "bwa",
+    "note": 69,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 118,
+    "end": 118.481,
+    "singer": "Ryu",
+    "syllable": "i",
+    "note": 67,
+    "line": "눈을 떠 봐 이제",
+    "role": "lead"
+  },
+  {
+    "start": 118.018,
+    "end": 118.499,
+    "singer": "Sun",
+    "syllable": "i",
+    "note": 64,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 118.045,
+    "end": 118.526,
+    "singer": "Lola",
+    "syllable": "i",
+    "note": 67,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 118.074,
+    "end": 118.555,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 71,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 118.5,
+    "end": 119.691,
+    "singer": "Ryu",
+    "syllable": "je",
+    "note": 64,
+    "line": "눈을 떠 봐 이제",
+    "role": "lead"
+  },
+  {
+    "start": 118.518,
+    "end": 119.641,
+    "singer": "Sun",
+    "syllable": "je",
+    "note": 60,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 118.545,
+    "end": 119.571,
+    "singer": "Lola",
+    "syllable": "je",
+    "note": 64,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 118.574,
+    "end": 119.471,
+    "singer": "Mina",
+    "syllable": "je",
+    "note": 67,
+    "line": "눈을 떠 봐 이제",
+    "role": "harmony"
+  },
+  {
+    "start": 120.14,
+    "end": 120.481,
+    "singer": "Lola",
+    "syllable": "ne",
+    "note": 64,
+    "line": "네가 내 곁에 와",
+    "role": "lead"
+  },
+  {
+    "start": 120.5,
+    "end": 120.981,
+    "singer": "Lola",
+    "syllable": "ga",
+    "note": 67,
+    "line": "네가 내 곁에 와",
+    "role": "lead"
+  },
+  {
+    "start": 121,
+    "end": 121.481,
+    "singer": "Lola",
+    "syllable": "nae",
+    "note": 69,
+    "line": "네가 내 곁에 와",
+    "role": "lead"
+  },
+  {
+    "start": 121.018,
+    "end": 121.499,
+    "singer": "Mina",
+    "syllable": "nae",
+    "note": 65,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 121.5,
+    "end": 121.981,
+    "singer": "Lola",
+    "syllable": "gyeo",
+    "note": 67,
+    "line": "네가 내 곁에 와",
+    "role": "lead"
+  },
+  {
+    "start": 121.518,
+    "end": 121.999,
+    "singer": "Mina",
+    "syllable": "gyeo",
+    "note": 64,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 121.545,
+    "end": 122.026,
+    "singer": "Ryu",
+    "syllable": "gyeo",
+    "note": 67,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 122,
+    "end": 122.481,
+    "singer": "Lola",
+    "syllable": "te",
+    "note": 64,
+    "line": "네가 내 곁에 와",
+    "role": "lead"
+  },
+  {
+    "start": 122.018,
+    "end": 122.499,
+    "singer": "Mina",
+    "syllable": "te",
+    "note": 60,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 122.045,
+    "end": 122.526,
+    "singer": "Ryu",
+    "syllable": "te",
+    "note": 64,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 122.074,
+    "end": 122.555,
+    "singer": "Sun",
+    "syllable": "te",
+    "note": 67,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 122.5,
+    "end": 123.691,
+    "singer": "Lola",
+    "syllable": "wa",
+    "note": 69,
+    "line": "네가 내 곁에 와",
+    "role": "lead"
+  },
+  {
+    "start": 122.518,
+    "end": 123.641,
+    "singer": "Mina",
+    "syllable": "wa",
+    "note": 65,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 122.545,
+    "end": 123.571,
+    "singer": "Ryu",
+    "syllable": "wa",
+    "note": 69,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  },
+  {
+    "start": 122.574,
+    "end": 123.471,
+    "singer": "Sun",
+    "syllable": "wa",
+    "note": 72,
+    "line": "네가 내 곁에 와",
+    "role": "harmony"
+  }
+]

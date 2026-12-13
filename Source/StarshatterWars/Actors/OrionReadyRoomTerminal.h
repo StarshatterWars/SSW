@@ -70,6 +70,11 @@ private:
     void ClearPrompt();
     TSharedRef<SWidget> FrameWallDisplay(TSharedRef<SWidget> Content);
     void StartFootage();
+
+    void PlayWallClip(bool bConcert);
+    UFUNCTION() void AdvanceWallClip();
+    bool bConcertClip = false;
+    bool bConcertUnavailable = false;
     void CycleContent();
     void UpdateWallRows(const FText& Title, const TArray<FString>& Rows);
     UFUNCTION() void OnFootageOpened(FString Url);

@@ -237,6 +237,10 @@ void UAfterglowStage::OnAudio(const UAudioComponent* Source,const USoundWave* Wa
 {
     if (!Wave || Source!=Song || CastMembers.Num()!=4) return;
     const float T=Wave->Duration*Percent;
+    if (T==LastFrame) return;
+    for (USkeletalMeshComponent* Performer : CastMembers)
+        if (Performer)
+            if (auto* Dance=Cast<UAfterglowDance>(Performer->GetAnimInstance())) Dance->SongTime=T;
     if (T>=LastFrame && T-LastFrame<.025f) return;
     LastFrame=T;
     const auto& Parts=AfterglowCues();
@@ -263,7 +267,7 @@ void UAfterglowStage::OnAudio(const UAudioComponent* Source,const USoundWave* Wa
     {
         auto* Member=CastMembers[I].Get();
         if (!Member || !Member->WasRecentlyRendered(.25f)) continue;
-        if (auto* Dance=Cast<UAfterglowDance>(Member->GetAnimInstance())) Dance->SongTime=T;
+
         const auto& Cues=Parts[I];
         const int32 Index=Algo::UpperBoundBy(Cues,T,&FSingerCue::Start)-1;
         const FSingerCue* Cue=Cues.IsValidIndex(Index) && Cues[Index].End>T ? &Cues[Index] : nullptr;

@@ -1,0 +1,1178 @@
+[
+  {
+    "start": 0.14,
+    "end": 0.481,
+    "singer": "Mina",
+    "syllable": "nun",
+    "note": 64,
+    "line": "눈을 감아 봐요"
+  },
+  {
+    "start": 0.5,
+    "end": 0.981,
+    "singer": "Mina",
+    "syllable": "eul",
+    "note": 67,
+    "line": "눈을 감아 봐요"
+  },
+  {
+    "start": 1,
+    "end": 1.481,
+    "singer": "Mina",
+    "syllable": "gam",
+    "note": 69,
+    "line": "눈을 감아 봐요"
+  },
+  {
+    "start": 1.5,
+    "end": 1.981,
+    "singer": "Mina",
+    "syllable": "a",
+    "note": 67,
+    "line": "눈을 감아 봐요"
+  },
+  {
+    "start": 2,
+    "end": 2.481,
+    "singer": "Mina",
+    "syllable": "bwa",
+    "note": 64,
+    "line": "눈을 감아 봐요"
+  },
+  {
+    "start": 2.5,
+    "end": 3.691,
+    "singer": "Mina",
+    "syllable": "yo",
+    "note": 62,
+    "line": "눈을 감아 봐요"
+  },
+  {
+    "start": 4.18,
+    "end": 4.525,
+    "singer": "Lola",
+    "syllable": "blue",
+    "note": 64,
+    "line": "Blue ink on my left thumb"
+  },
+  {
+    "start": 4.55,
+    "end": 4.975,
+    "singer": "Lola",
+    "syllable": "ink",
+    "note": 64,
+    "line": "Blue ink on my left thumb"
+  },
+  {
+    "start": 5,
+    "end": 5.445,
+    "singer": "Lola",
+    "syllable": "on",
+    "note": 67,
+    "line": "Blue ink on my left thumb"
+  },
+  {
+    "start": 5.47,
+    "end": 5.965,
+    "singer": "Lola",
+    "syllable": "my",
+    "note": 69,
+    "line": "Blue ink on my left thumb"
+  },
+  {
+    "start": 5.99,
+    "end": 6.495,
+    "singer": "Lola",
+    "syllable": "left",
+    "note": 67,
+    "line": "Blue ink on my left thumb"
+  },
+  {
+    "start": 6.52,
+    "end": 7.655,
+    "singer": "Lola",
+    "syllable": "thumb",
+    "note": 64,
+    "line": "Blue ink on my left thumb"
+  },
+  {
+    "start": 8.22,
+    "end": 8.605,
+    "singer": "Ryu",
+    "syllable": "your",
+    "note": 60,
+    "line": "Your name on my sleeve"
+  },
+  {
+    "start": 8.63,
+    "end": 9.075,
+    "singer": "Ryu",
+    "syllable": "name",
+    "note": 65,
+    "line": "Your name on my sleeve"
+  },
+  {
+    "start": 9.1,
+    "end": 9.625,
+    "singer": "Ryu",
+    "syllable": "on",
+    "note": 67,
+    "line": "Your name on my sleeve"
+  },
+  {
+    "start": 9.65,
+    "end": 10.375,
+    "singer": "Ryu",
+    "syllable": "my",
+    "note": 69,
+    "line": "Your name on my sleeve"
+  },
+  {
+    "start": 10.4,
+    "end": 11.655,
+    "singer": "Ryu",
+    "syllable": "sleeve",
+    "note": 67,
+    "line": "Your name on my sleeve"
+  },
+  {
+    "start": 12.22,
+    "end": 12.605,
+    "singer": "Sun",
+    "syllable": "last",
+    "note": 64,
+    "line": "Last night you said soon"
+  },
+  {
+    "start": 12.63,
+    "end": 13.075,
+    "singer": "Sun",
+    "syllable": "night",
+    "note": 67,
+    "line": "Last night you said soon"
+  },
+  {
+    "start": 13.1,
+    "end": 13.625,
+    "singer": "Sun",
+    "syllable": "you",
+    "note": 72,
+    "line": "Last night you said soon"
+  },
+  {
+    "start": 13.65,
+    "end": 14.375,
+    "singer": "Sun",
+    "syllable": "said",
+    "note": 71,
+    "line": "Last night you said soon"
+  },
+  {
+    "start": 14.4,
+    "end": 15.655,
+    "singer": "Sun",
+    "syllable": "soon",
+    "note": 67,
+    "line": "Last night you said soon"
+  },
+  {
+    "start": 16.22,
+    "end": 16.605,
+    "singer": "Mina",
+    "syllable": "how",
+    "note": 62,
+    "line": "How far can soon be"
+  },
+  {
+    "start": 16.63,
+    "end": 17.075,
+    "singer": "Mina",
+    "syllable": "far",
+    "note": 62,
+    "line": "How far can soon be"
+  },
+  {
+    "start": 17.1,
+    "end": 17.625,
+    "singer": "Mina",
+    "syllable": "can",
+    "note": 67,
+    "line": "How far can soon be"
+  },
+  {
+    "start": 17.65,
+    "end": 18.375,
+    "singer": "Mina",
+    "syllable": "soon",
+    "note": 69,
+    "line": "How far can soon be"
+  },
+  {
+    "start": 18.4,
+    "end": 19.655,
+    "singer": "Mina",
+    "syllable": "be",
+    "note": 71,
+    "line": "How far can soon be"
+  },
+  {
+    "start": 20.22,
+    "end": 20.605,
+    "singer": "Ryu",
+    "syllable": "one",
+    "note": 64,
+    "line": "One sun turns to two"
+  },
+  {
+    "start": 20.63,
+    "end": 21.075,
+    "singer": "Ryu",
+    "syllable": "sun",
+    "note": 64,
+    "line": "One sun turns to two"
+  },
+  {
+    "start": 21.1,
+    "end": 21.625,
+    "singer": "Ryu",
+    "syllable": "turns",
+    "note": 67,
+    "line": "One sun turns to two"
+  },
+  {
+    "start": 21.65,
+    "end": 22.375,
+    "singer": "Ryu",
+    "syllable": "to",
+    "note": 69,
+    "line": "One sun turns to two"
+  },
+  {
+    "start": 22.4,
+    "end": 23.655,
+    "singer": "Ryu",
+    "syllable": "two",
+    "note": 67,
+    "line": "One sun turns to two"
+  },
+  {
+    "start": 24.22,
+    "end": 24.605,
+    "singer": "Lola",
+    "syllable": "red",
+    "note": 60,
+    "line": "Red lights on the glass"
+  },
+  {
+    "start": 24.63,
+    "end": 25.075,
+    "singer": "Lola",
+    "syllable": "lights",
+    "note": 65,
+    "line": "Red lights on the glass"
+  },
+  {
+    "start": 25.1,
+    "end": 25.625,
+    "singer": "Lola",
+    "syllable": "on",
+    "note": 67,
+    "line": "Red lights on the glass"
+  },
+  {
+    "start": 25.65,
+    "end": 26.375,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 69,
+    "line": "Red lights on the glass"
+  },
+  {
+    "start": 26.4,
+    "end": 27.655,
+    "singer": "Lola",
+    "syllable": "glass",
+    "note": 67,
+    "line": "Red lights on the glass"
+  },
+  {
+    "start": 28.18,
+    "end": 28.525,
+    "singer": "Sun",
+    "syllable": "i",
+    "note": 64,
+    "line": "I shut my eyes and count"
+  },
+  {
+    "start": 28.55,
+    "end": 28.975,
+    "singer": "Sun",
+    "syllable": "shut",
+    "note": 67,
+    "line": "I shut my eyes and count"
+  },
+  {
+    "start": 29,
+    "end": 29.445,
+    "singer": "Sun",
+    "syllable": "my",
+    "note": 72,
+    "line": "I shut my eyes and count"
+  },
+  {
+    "start": 29.47,
+    "end": 29.965,
+    "singer": "Sun",
+    "syllable": "eyes",
+    "note": 71,
+    "line": "I shut my eyes and count"
+  },
+  {
+    "start": 29.99,
+    "end": 30.495,
+    "singer": "Sun",
+    "syllable": "and",
+    "note": 67,
+    "line": "I shut my eyes and count"
+  },
+  {
+    "start": 30.52,
+    "end": 31.655,
+    "singer": "Sun",
+    "syllable": "count",
+    "note": 64,
+    "line": "I shut my eyes and count"
+  },
+  {
+    "start": 32.22,
+    "end": 32.605,
+    "singer": "Mina",
+    "syllable": "then",
+    "note": 62,
+    "line": "Then I feel that rush"
+  },
+  {
+    "start": 32.63,
+    "end": 33.075,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 62,
+    "line": "Then I feel that rush"
+  },
+  {
+    "start": 33.1,
+    "end": 33.625,
+    "singer": "Mina",
+    "syllable": "feel",
+    "note": 67,
+    "line": "Then I feel that rush"
+  },
+  {
+    "start": 33.65,
+    "end": 34.375,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "Then I feel that rush"
+  },
+  {
+    "start": 34.4,
+    "end": 35.655,
+    "singer": "Mina",
+    "syllable": "rush",
+    "note": 71,
+    "line": "Then I feel that rush"
+  },
+  {
+    "start": 36.2,
+    "end": 36.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 36.58,
+    "end": 37.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 37.05,
+    "end": 39.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 40.22,
+    "end": 40.605,
+    "singer": "Ryu",
+    "syllable": "and",
+    "note": 72,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 40.63,
+    "end": 41.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 69,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 41.1,
+    "end": 41.625,
+    "singer": "Ryu",
+    "syllable": "stars",
+    "note": 67,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 41.65,
+    "end": 42.375,
+    "singer": "Ryu",
+    "syllable": "fold",
+    "note": 65,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 42.4,
+    "end": 43.655,
+    "singer": "Ryu",
+    "syllable": "back",
+    "note": 69,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 44.18,
+    "end": 44.725,
+    "singer": "Sun",
+    "syllable": "one",
+    "note": 67,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 44.75,
+    "end": 45.475,
+    "singer": "Sun",
+    "syllable": "blink",
+    "note": 64,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 45.5,
+    "end": 46.215,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 46.24,
+    "end": 47.655,
+    "singer": "Sun",
+    "syllable": "blue",
+    "note": 72,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 48.22,
+    "end": 48.605,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 71,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 48.63,
+    "end": 49.075,
+    "singer": "Mina",
+    "syllable": "fall",
+    "note": 69,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 49.1,
+    "end": 49.625,
+    "singer": "Mina",
+    "syllable": "through",
+    "note": 67,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 49.65,
+    "end": 50.375,
+    "singer": "Mina",
+    "syllable": "to",
+    "note": 62,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 50.4,
+    "end": 51.655,
+    "singer": "Mina",
+    "syllable": "you",
+    "note": 67,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 52.2,
+    "end": 52.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 52.58,
+    "end": 53.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 53.05,
+    "end": 55.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 56.22,
+    "end": 56.605,
+    "singer": "Sun",
+    "syllable": "like",
+    "note": 72,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 56.63,
+    "end": 57.075,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 72,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 57.1,
+    "end": 57.625,
+    "singer": "Sun",
+    "syllable": "roll",
+    "note": 69,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 57.65,
+    "end": 58.375,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 58.4,
+    "end": 59.655,
+    "singer": "Sun",
+    "syllable": "film",
+    "note": 65,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 60.22,
+    "end": 60.605,
+    "singer": "Mina",
+    "syllable": "all",
+    "note": 67,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 60.63,
+    "end": 61.075,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 61.1,
+    "end": 61.625,
+    "singer": "Mina",
+    "syllable": "time",
+    "note": 72,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 61.65,
+    "end": 62.375,
+    "singer": "Mina",
+    "syllable": "we",
+    "note": 71,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 62.4,
+    "end": 63.655,
+    "singer": "Mina",
+    "syllable": "lost",
+    "note": 67,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 64.22,
+    "end": 64.605,
+    "singer": "Ryu",
+    "syllable": "in",
+    "note": 62,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 64.63,
+    "end": 65.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 67,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 65.1,
+    "end": 65.625,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 69,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 65.65,
+    "end": 66.375,
+    "singer": "Ryu",
+    "syllable": "we",
+    "note": 71,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 66.4,
+    "end": 67.655,
+    "singer": "Ryu",
+    "syllable": "catch",
+    "note": 69,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 68.18,
+    "end": 68.725,
+    "singer": "Sun",
+    "syllable": "same",
+    "note": 64,
+    "line": "Same song strange town"
+  },
+  {
+    "start": 68.75,
+    "end": 69.475,
+    "singer": "Sun",
+    "syllable": "song",
+    "note": 64,
+    "line": "Same song strange town"
+  },
+  {
+    "start": 69.5,
+    "end": 70.215,
+    "singer": "Sun",
+    "syllable": "strange",
+    "note": 67,
+    "line": "Same song strange town"
+  },
+  {
+    "start": 70.24,
+    "end": 71.655,
+    "singer": "Sun",
+    "syllable": "town",
+    "note": 69,
+    "line": "Same song strange town"
+  },
+  {
+    "start": 72.18,
+    "end": 72.725,
+    "singer": "Ryu",
+    "syllable": "my",
+    "note": 60,
+    "line": "My phone lights up"
+  },
+  {
+    "start": 72.75,
+    "end": 73.475,
+    "singer": "Ryu",
+    "syllable": "phone",
+    "note": 65,
+    "line": "My phone lights up"
+  },
+  {
+    "start": 73.5,
+    "end": 74.215,
+    "singer": "Ryu",
+    "syllable": "lights",
+    "note": 67,
+    "line": "My phone lights up"
+  },
+  {
+    "start": 74.24,
+    "end": 75.655,
+    "singer": "Ryu",
+    "syllable": "up",
+    "note": 69,
+    "line": "My phone lights up"
+  },
+  {
+    "start": 76.18,
+    "end": 76.725,
+    "singer": "Lola",
+    "syllable": "your",
+    "note": 64,
+    "line": "Your voice cuts through"
+  },
+  {
+    "start": 76.75,
+    "end": 77.475,
+    "singer": "Lola",
+    "syllable": "voice",
+    "note": 67,
+    "line": "Your voice cuts through"
+  },
+  {
+    "start": 77.5,
+    "end": 78.215,
+    "singer": "Lola",
+    "syllable": "cuts",
+    "note": 72,
+    "line": "Your voice cuts through"
+  },
+  {
+    "start": 78.24,
+    "end": 79.655,
+    "singer": "Lola",
+    "syllable": "through",
+    "note": 71,
+    "line": "Your voice cuts through"
+  },
+  {
+    "start": 80.22,
+    "end": 80.605,
+    "singer": "Mina",
+    "syllable": "and",
+    "note": 62,
+    "line": "And I feel that rush"
+  },
+  {
+    "start": 80.63,
+    "end": 81.075,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 62,
+    "line": "And I feel that rush"
+  },
+  {
+    "start": 81.1,
+    "end": 81.625,
+    "singer": "Mina",
+    "syllable": "feel",
+    "note": 67,
+    "line": "And I feel that rush"
+  },
+  {
+    "start": 81.65,
+    "end": 82.375,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "And I feel that rush"
+  },
+  {
+    "start": 82.4,
+    "end": 83.655,
+    "singer": "Mina",
+    "syllable": "rush",
+    "note": 71,
+    "line": "And I feel that rush"
+  },
+  {
+    "start": 84.2,
+    "end": 84.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 84.58,
+    "end": 85.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 85.05,
+    "end": 87.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 88.22,
+    "end": 88.605,
+    "singer": "Ryu",
+    "syllable": "and",
+    "note": 72,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 88.63,
+    "end": 89.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 69,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 89.1,
+    "end": 89.625,
+    "singer": "Ryu",
+    "syllable": "stars",
+    "note": 67,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 89.65,
+    "end": 90.375,
+    "singer": "Ryu",
+    "syllable": "fold",
+    "note": 65,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 90.4,
+    "end": 91.655,
+    "singer": "Ryu",
+    "syllable": "back",
+    "note": 69,
+    "line": "And the stars fold back"
+  },
+  {
+    "start": 92.18,
+    "end": 92.725,
+    "singer": "Sun",
+    "syllable": "one",
+    "note": 67,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 92.75,
+    "end": 93.475,
+    "singer": "Sun",
+    "syllable": "blink",
+    "note": 64,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 93.5,
+    "end": 94.215,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 94.24,
+    "end": 95.655,
+    "singer": "Sun",
+    "syllable": "blue",
+    "note": 72,
+    "line": "One blink of blue"
+  },
+  {
+    "start": 96.22,
+    "end": 96.605,
+    "singer": "Mina",
+    "syllable": "i",
+    "note": 71,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 96.63,
+    "end": 97.075,
+    "singer": "Mina",
+    "syllable": "fall",
+    "note": 69,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 97.1,
+    "end": 97.625,
+    "singer": "Mina",
+    "syllable": "through",
+    "note": 67,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 97.65,
+    "end": 98.375,
+    "singer": "Mina",
+    "syllable": "to",
+    "note": 62,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 98.4,
+    "end": 99.655,
+    "singer": "Mina",
+    "syllable": "you",
+    "note": 67,
+    "line": "I fall through to you"
+  },
+  {
+    "start": 100.2,
+    "end": 100.555,
+    "singer": "Lola",
+    "syllable": "quan",
+    "note": 69,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 100.58,
+    "end": 101.025,
+    "singer": "Lola",
+    "syllable": "tum",
+    "note": 72,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 101.05,
+    "end": 103.655,
+    "singer": "Lola",
+    "syllable": "flash",
+    "note": 76,
+    "line": "Quantum flash"
+  },
+  {
+    "start": 104.22,
+    "end": 104.605,
+    "singer": "Sun",
+    "syllable": "like",
+    "note": 72,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 104.63,
+    "end": 105.075,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 72,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 105.1,
+    "end": 105.625,
+    "singer": "Sun",
+    "syllable": "roll",
+    "note": 69,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 105.65,
+    "end": 106.375,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 67,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 106.4,
+    "end": 107.655,
+    "singer": "Sun",
+    "syllable": "film",
+    "note": 65,
+    "line": "Like a roll of film"
+  },
+  {
+    "start": 108.22,
+    "end": 108.605,
+    "singer": "Mina",
+    "syllable": "all",
+    "note": 67,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 108.63,
+    "end": 109.075,
+    "singer": "Mina",
+    "syllable": "that",
+    "note": 69,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 109.1,
+    "end": 109.625,
+    "singer": "Mina",
+    "syllable": "time",
+    "note": 72,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 109.65,
+    "end": 110.375,
+    "singer": "Mina",
+    "syllable": "we",
+    "note": 71,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 110.4,
+    "end": 111.655,
+    "singer": "Mina",
+    "syllable": "lost",
+    "note": 67,
+    "line": "All that time we lost"
+  },
+  {
+    "start": 112.22,
+    "end": 112.605,
+    "singer": "Ryu",
+    "syllable": "in",
+    "note": 62,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 112.63,
+    "end": 113.075,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 67,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 113.1,
+    "end": 113.625,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 69,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 113.65,
+    "end": 114.375,
+    "singer": "Ryu",
+    "syllable": "we",
+    "note": 71,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 114.4,
+    "end": 115.655,
+    "singer": "Ryu",
+    "syllable": "catch",
+    "note": 69,
+    "line": "In the light we catch"
+  },
+  {
+    "start": 116.14,
+    "end": 116.481,
+    "singer": "Ryu",
+    "syllable": "nun",
+    "note": 65,
+    "line": "눈을 떠 봐 이제"
+  },
+  {
+    "start": 116.5,
+    "end": 116.981,
+    "singer": "Ryu",
+    "syllable": "eul",
+    "note": 69,
+    "line": "눈을 떠 봐 이제"
+  },
+  {
+    "start": 117,
+    "end": 117.481,
+    "singer": "Ryu",
+    "syllable": "tteo",
+    "note": 72,
+    "line": "눈을 떠 봐 이제"
+  },
+  {
+    "start": 117.5,
+    "end": 117.981,
+    "singer": "Ryu",
+    "syllable": "bwa",
+    "note": 69,
+    "line": "눈을 떠 봐 이제"
+  },
+  {
+    "start": 118,
+    "end": 118.481,
+    "singer": "Ryu",
+    "syllable": "i",
+    "note": 67,
+    "line": "눈을 떠 봐 이제"
+  },
+  {
+    "start": 118.5,
+    "end": 119.691,
+    "singer": "Ryu",
+    "syllable": "je",
+    "note": 64,
+    "line": "눈을 떠 봐 이제"
+  },
+  {
+    "start": 120.14,
+    "end": 120.481,
+    "singer": "Lola",
+    "syllable": "ne",
+    "note": 64,
+    "line": "네가 내 곁에 와"
+  },
+  {
+    "start": 120.5,
+    "end": 120.981,
+    "singer": "Lola",
+    "syllable": "ga",
+    "note": 67,
+    "line": "네가 내 곁에 와"
+  },
+  {
+    "start": 121,
+    "end": 121.481,
+    "singer": "Lola",
+    "syllable": "nae",
+    "note": 69,
+    "line": "네가 내 곁에 와"
+  },
+  {
+    "start": 121.5,
+    "end": 121.981,
+    "singer": "Lola",
+    "syllable": "gyeo",
+    "note": 67,
+    "line": "네가 내 곁에 와"
+  },
+  {
+    "start": 122,
+    "end": 122.481,
+    "singer": "Lola",
+    "syllable": "te",
+    "note": 64,
+    "line": "네가 내 곁에 와"
+  },
+  {
+    "start": 122.5,
+    "end": 123.691,
+    "singer": "Lola",
+    "syllable": "wa",
+    "note": 69,
+    "line": "네가 내 곁에 와"
+  }
+]

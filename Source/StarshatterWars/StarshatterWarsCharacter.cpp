@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "StarshatterWarsCharacter.h"
+#include "Actors/OrionDeckGuide.h"
 #include "Actors/OrionDoorIdentificationPanel.h"
 #include "Actors/OrionCabinControl.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
@@ -99,6 +100,13 @@ void AStarshatterWarsCharacter::BeginPlay()
 
 void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
+    auto* Guide = FindComponentByClass<UOrionDeckGuide>();
+    if (!Guide)
+    {
+        Guide = NewObject<UOrionDeckGuide>(this);
+        Guide->RegisterComponent();
+    }
+    PlayerInputComponent->BindKey(EKeys::M, IE_Pressed, Guide, &UOrionDeckGuide::Toggle);
 	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AStarshatterWarsCharacter::UseReadyRoomTerminal);
 	PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AStarshatterWarsCharacter::ExitWalkthrough);
 	// Add Input Mapping Context
@@ -144,6 +152,7 @@ void AStarshatterWarsCharacter::RemoveGroundInputMapping()
 
 void AStarshatterWarsCharacter::UnPossessed()
 {
+    if (auto* Guide = FindComponentByClass<UOrionDeckGuide>()) Guide->Cancel();
 	RemoveGroundInputMapping();
 	Super::UnPossessed();
 }

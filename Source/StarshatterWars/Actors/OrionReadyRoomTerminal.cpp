@@ -243,7 +243,7 @@ void AOrionReadyRoomTerminal::StartFootage()
 
     FootagePlayer = NewObject<UMediaPlayer>(this);
     FootagePlayer->PlayOnOpen = true;
-    FootagePlayer->SetLooping(true);
+    FootagePlayer->SetLooping(false);
     FootagePlayer->SetNativeVolume(0.f);
     FootageTexture = NewObject<UMediaTexture>(this);
     FootageTexture->SetMediaPlayer(FootagePlayer);
@@ -259,7 +259,22 @@ void AOrionReadyRoomTerminal::StartFootage()
         [SNew(SImage).Image(FootageBrush.Get())]));
     FootagePlayer->OnMediaOpened.AddDynamic(this, &AOrionReadyRoomTerminal::OnFootageOpened);
     FootagePlayer->OnMediaOpenFailed.AddDynamic(this, &AOrionReadyRoomTerminal::OnFootageFailed);
-    const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("Movies/Menu/BattleAttract.mp4"));
+    FootagePlayer->OnEndReached.AddDynamic(this, &AOrionReadyRoomTerminal::AdvanceWallClip);
+    PlayWallClip(false);
+}
+
+void AOrionReadyRoomTerminal::AdvanceWallClip()
+{
+    if (FootagePlayer)
+        PlayWallClip(!bConcertClip && !bConcertUnavailable);
+}
+
+void AOrionReadyRoomTerminal::PlayWallClip(bool bConcert)
+{
+    bConcertClip = bConcert;
+    FrameTitle->SetText(bConcert ? INVTEXT("AFTERGLOW  /  LEAVE A LIGHT ON") : INVTEXT("FLIGHT FOOTAGE"));
+    const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() /
+        (bConcert ? TEXT("Movies/AfterGlow/LeaveALightOn.mp4") : TEXT("Movies/Menu/BattleAttract.mp4")));
     if (!IFileManager::Get().FileExists(*Path) || !FootagePlayer->OpenFile(Path))
         OnFootageFailed(Path);
 }
@@ -268,13 +283,19 @@ void AOrionReadyRoomTerminal::OnFootageOpened(FString Url)
 {
     UE_LOG(LogTemp, Display, TEXT("Orion flight footage opened: %s"), *Url);
     FootagePlayer->SelectTrack(EMediaPlayerTrack::Audio, INDEX_NONE);
-    FootagePlayer->SetLooping(true);
+    FootagePlayer->SetLooping(false);
     FootagePlayer->Play();
     Display->RequestRedraw();
 }
 
 void AOrionReadyRoomTerminal::OnFootageFailed(FString Url)
 {
+    if (FootagePlayer && bConcertClip)
+    {
+        bConcertUnavailable = true;
+        PlayWallClip(false);
+        return;
+    }
     UE_LOG(LogTemp, Warning, TEXT("Orion flight footage could not open %s"), *Url);
     Display->SetSlateWidget(FrameWallDisplay(
         SNew(STextBlock).Text(INVTEXT("Flight footage unavailable"))
@@ -285,6 +306,7 @@ void AOrionReadyRoomTerminal::CycleContent()
 {
     if (FootagePlayer)
     {
+        FootagePlayer->OnEndReached.RemoveDynamic(this, &AOrionReadyRoomTerminal::AdvanceWallClip);
         FootagePlayer->Close();
         FootagePlayer = nullptr;
     }
@@ -730,6 +752,7 @@ void AOrionReadyRoomTerminal::EndPlay(const EEndPlayReason::Type Reason)
     ClearPrompt();
     if (FootagePlayer)
     {
+        FootagePlayer->OnEndReached.RemoveDynamic(this, &AOrionReadyRoomTerminal::AdvanceWallClip);
         FootagePlayer->Close();
         Display->SetSlateWidget(nullptr);
     }
