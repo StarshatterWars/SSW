@@ -2,6 +2,7 @@
 #include "PanelCloseIcon.h"
 
 #include "MissionUIStyle.h"
+#include "FlightPanelStyle.h"
 #include "ShipSystemIcon.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -28,7 +29,7 @@ TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
             + SHorizontalBox::Slot().FillWidth(1)
             [SNew(STextBlock).Text(Title).Font(MissionUIStyle::GetHeaderFont(16)).AutoWrapText(true)]
             + SHorizontalBox::Slot().AutoWidth()
-            [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel"))).ButtonColorAndOpacity(FLinearColor(.55f, .09f, .07f))
+            [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel"))).ButtonColorAndOpacity(FlightPanelStyle::IsMarakan() ? FLinearColor(.55f, .09f, .07f) : FLinearColor(.18f, .28f, .38f))
                 .OnClicked_Lambda([Action = Close]() { Action.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SPanelCloseIcon)]]
         ]
@@ -68,7 +69,7 @@ TSharedRef<SWidget> UMissionsDlg::RebuildWidget()
                 .OnClicked_Lambda([Action = Accept]() { Action.ExecuteIfBound(); return FReply::Handled(); })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Accept)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(12, 0, 0, 0)
-            [SNew(SButton).ContentPadding(FMargin(16,8)).ButtonColorAndOpacity(FLinearColor(.05f,.28f,.38f))
+            [SNew(SButton).ContentPadding(FMargin(16,8)).ButtonColorAndOpacity(FlightPanelStyle::IsMarakan() ? FLinearColor(.48f, .17f, .07f) : FLinearColor(.12f, .30f, .43f))
                 .Visibility(StartMission.IsBound() ? EVisibility::Visible : EVisibility::Collapsed)
                 .IsEnabled_Lambda([this](){ return CanStartMission.IsBound() && CanStartMission.Execute(); })
                 .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Start this mission")))

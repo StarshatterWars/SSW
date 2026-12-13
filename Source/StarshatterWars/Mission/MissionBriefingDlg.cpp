@@ -1001,12 +1001,18 @@ void UMissionBriefingDlg::RefreshBriefingTabStyles()
         Style.Disabled = Style.Normal;
         Button->SetStyle(Style);
     };
+    const MissionElement* Pilot = MissionPtr && !MissionPtr->IsFreeFlight() ? MissionPtr->GetPlayer() : nullptr;
+    const bool bMarakan = MissionPtr && !MissionPtr->IsFreeFlight()
+        ? (Pilot ? Pilot->GetIFF() : MissionPtr->GetTeam()) == 2
+        : FlightPanelStyle::IsMarakan();
+    const TCHAR* ActiveColor = bMarakan ? TEXT("Orange") : TEXT("Blue");
+    const TCHAR* SecondaryColor = bMarakan ? TEXT("Red") : TEXT("Cyan");
     for (int32 Index = 0; Index < BriefingTabs.Num(); ++Index)
-        Style(BriefingTabs[Index], Index == static_cast<int32>(CurrentMode) ? TEXT("Blue") : TEXT("Cyan"));
+        Style(BriefingTabs[Index], Index == static_cast<int32>(CurrentMode) ? ActiveColor : SecondaryColor);
     if (BriefingFrame)
     {
-        Style(MissionButton, TEXT("Green"));
-        Style(ReturnButton, TEXT("Red"));
+        Style(MissionButton, ActiveColor);
+        Style(ReturnButton, SecondaryColor);
     }
 }
 
@@ -2130,7 +2136,7 @@ public:
             + SHorizontalBox::Slot().AutoWidth().Padding(4, 0, 0, 0)
             [
                 SNew(SBox).WidthOverride(36).HeightOverride(36)
-                [SNew(SButton).ButtonStyle(&Buttons.Red).ContentPadding(0)
+                [SNew(SButton).ButtonStyle(FlightPanelStyle::IsMarakan() ? &Buttons.Red : &Buttons.Cyan).ContentPadding(0)
                     .HAlign(HAlign_Center).VAlign(VAlign_Center)
                     .IsFocusable(false).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel")))
                     .OnClicked_Lambda([Close = Args._OnClose]() { Close.ExecuteIfBound(); return FReply::Handled(); })

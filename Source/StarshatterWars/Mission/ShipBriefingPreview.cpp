@@ -46,6 +46,7 @@
 #include "Input/Reply.h"
 #include "InputCoreTypes.h"
 #include "MissionUIStyle.h"
+#include "FlightPanelStyle.h"
 
 namespace
 {
@@ -393,6 +394,7 @@ TSharedRef<SWidget> UShipBriefingPreview::RebuildWidget()
         ControlsSlot->SetHorizontalAlignment(HAlign_Center);
         ControlsSlot->SetVerticalAlignment(VAlign_Bottom);
         ControlsSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 12.f));
+        const bool bMarakan = FlightPanelStyle::IsMarakan();
         auto AddControl = [this](const FText& Label, const TCHAR* IconName, const TCHAR* Color) {
             auto* Button = WidgetTree->ConstructWidget<UButton>();
             auto* Icon = WidgetTree->ConstructWidget<UImage>();
@@ -416,13 +418,13 @@ TSharedRef<SWidget> UShipBriefingPreview::RebuildWidget()
             PlaybackControls->AddChildToHorizontalBox(Size)->SetPadding(FMargin(5.f, 0.f));
             return Button;
         };
-        AddControl(NSLOCTEXT("MissionRehearsal", "Play", "Play"), TEXT("T_Play_256x256"), TEXT("Green"))
+        AddControl(NSLOCTEXT("MissionRehearsal", "Play", "Play"), TEXT("T_Play_256x256"), bMarakan ? TEXT("Orange") : TEXT("Blue"))
             ->OnClicked.AddDynamic(this, &UShipBriefingPreview::PlayRehearsal);
-        AddControl(NSLOCTEXT("MissionRehearsal", "Rewind", "Rewind"), TEXT("T_Play_Rev_256x256"), TEXT("Cyan"))
+        AddControl(NSLOCTEXT("MissionRehearsal", "Rewind", "Rewind"), TEXT("T_Play_Rev_256x256"), bMarakan ? TEXT("Red") : TEXT("Cyan"))
             ->OnClicked.AddDynamic(this, &UShipBriefingPreview::RewindRehearsal);
-        AddControl(NSLOCTEXT("MissionRehearsal", "Pause", "Pause"), TEXT("T_Pause_256x256"), TEXT("Blue"))
+        AddControl(NSLOCTEXT("MissionRehearsal", "Pause", "Pause"), TEXT("T_Pause_256x256"), bMarakan ? TEXT("Orange") : TEXT("Blue"))
             ->OnClicked.AddDynamic(this, &UShipBriefingPreview::PauseRehearsal);
-        AddControl(NSLOCTEXT("MissionRehearsal", "Stop", "Stop"), TEXT("T_Stop_256x256"), TEXT("Red"))
+        AddControl(NSLOCTEXT("MissionRehearsal", "Stop", "Stop"), TEXT("T_Stop_256x256"), bMarakan ? TEXT("Red") : TEXT("Cyan"))
             ->OnClicked.AddDynamic(this, &UShipBriefingPreview::StopRehearsal);
     }
     return Super::RebuildWidget();

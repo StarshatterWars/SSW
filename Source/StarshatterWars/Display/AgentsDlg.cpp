@@ -720,7 +720,7 @@ TSharedRef<SWidget> UAgentsDlg::RebuildWidget()
                     + SHorizontalBox::Slot().FillWidth(1)
                     [SNew(STextBlock).Text(INVTEXT("AGENTS")).Font(MissionUIStyle::GetHeaderFont(17))]
                     + SHorizontalBox::Slot().AutoWidth()
-                    [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel"))).ButtonColorAndOpacity(FLinearColor(.55f, .09f, .07f))
+                    [SNew(SButton).ContentPadding(FMargin(8)).HAlign(HAlign_Center).VAlign(VAlign_Center).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Close panel"))).ButtonColorAndOpacity(FlightPanelStyle::IsMarakan() ? FLinearColor(.55f, .09f, .07f) : FLinearColor(.18f, .28f, .38f))
                         .OnClicked(FOnClicked::CreateWeakLambda(this, [this]()
                         {
                             CloseDetails();
