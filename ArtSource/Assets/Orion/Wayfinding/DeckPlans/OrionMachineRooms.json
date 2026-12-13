@@ -1,0 +1,2396 @@
+[
+  {
+    "deck": 7,
+    "room": "D07-P-03",
+    "section": "DA_OrionRooms_P0_P0_P9",
+    "bounds_m": [
+      -685.0,
+      -15.0,
+      -682.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-04",
+    "section": "DA_OrionRooms_P0_P0_P9",
+    "bounds_m": [
+      -685.0,
+      3.0,
+      -682.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-05",
+    "section": "DA_OrionRooms_P1_P0_P9",
+    "bounds_m": [
+      -608.0,
+      -15.0,
+      -605.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-06",
+    "section": "DA_OrionRooms_P1_P0_P9",
+    "bounds_m": [
+      -608.0,
+      3.0,
+      -605.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-07",
+    "section": "DA_OrionRooms_P1_P0_P9",
+    "bounds_m": [
+      -571.0,
+      -15.0,
+      -568.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-08",
+    "section": "DA_OrionRooms_P1_P0_P9",
+    "bounds_m": [
+      -571.0,
+      3.0,
+      -568.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-09",
+    "section": "DA_OrionRooms_P1_P0_P9",
+    "bounds_m": [
+      -515.0,
+      -15.0,
+      -512.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-10",
+    "section": "DA_OrionRooms_P1_P0_P9",
+    "bounds_m": [
+      -515.0,
+      3.0,
+      -512.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-11",
+    "section": "DA_OrionRooms_P2_P0_P9",
+    "bounds_m": [
+      -454.0,
+      -15.0,
+      -450.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-12",
+    "section": "DA_OrionRooms_P2_P0_P9",
+    "bounds_m": [
+      -454.0,
+      3.0,
+      -450.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-13",
+    "section": "DA_OrionRooms_P2_P0_P9",
+    "bounds_m": [
+      -394.0,
+      -15.0,
+      -390.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-14",
+    "section": "DA_OrionRooms_P2_P0_P9",
+    "bounds_m": [
+      -394.0,
+      3.0,
+      -390.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-15",
+    "section": "DA_OrionRooms_P2_P0_P9",
+    "bounds_m": [
+      -361.0,
+      -15.0,
+      -358.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-16",
+    "section": "DA_OrionRooms_P2_P0_P9",
+    "bounds_m": [
+      -361.0,
+      3.0,
+      -358.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-17",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -301.0,
+      -15.0,
+      -298.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-18",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -301.0,
+      3.0,
+      -298.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-19",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -267.0,
+      -15.0,
+      -264.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-20",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -267.0,
+      3.0,
+      -264.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-21",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -229.0,
+      -15.0,
+      -226.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-22",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -229.0,
+      3.0,
+      -226.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-23",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -195.0,
+      -15.0,
+      -192.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-24",
+    "section": "DA_OrionRooms_P3_P0_P9",
+    "bounds_m": [
+      -195.0,
+      3.0,
+      -192.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-25",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -136.0,
+      -15.0,
+      -132.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-26",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -136.0,
+      3.0,
+      -132.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-27",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -100.0,
+      -15.0,
+      -96.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-28",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -100.0,
+      3.0,
+      -96.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-29",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -67.0,
+      -15.0,
+      -64.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-30",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -67.0,
+      3.0,
+      -64.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-31",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -25.0,
+      -15.0,
+      -22.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-32",
+    "section": "DA_OrionRooms_P4_P0_P9",
+    "bounds_m": [
+      -25.0,
+      3.0,
+      -22.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-33",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      98.0,
+      -15.0,
+      101.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-34",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      98.0,
+      3.0,
+      101.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-35",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      160.0,
+      -15.0,
+      163.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-36",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      160.0,
+      3.0,
+      163.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-37",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      187.0,
+      -15.0,
+      191.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-38",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      187.0,
+      3.0,
+      191.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-39",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      207.0,
+      -15.0,
+      211.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-40",
+    "section": "DA_OrionRooms_P6_P0_P9",
+    "bounds_m": [
+      207.0,
+      3.0,
+      211.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-41",
+    "section": "DA_OrionRooms_P7_P0_P9",
+    "bounds_m": [
+      251.0,
+      -15.0,
+      254.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-42",
+    "section": "DA_OrionRooms_P7_P0_P9",
+    "bounds_m": [
+      251.0,
+      3.0,
+      254.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-43",
+    "section": "DA_OrionRooms_P7_P0_P9",
+    "bounds_m": [
+      282.0,
+      -15.0,
+      285.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-44",
+    "section": "DA_OrionRooms_P7_P0_P9",
+    "bounds_m": [
+      282.0,
+      3.0,
+      285.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-45",
+    "section": "DA_OrionRooms_P7_P0_P9",
+    "bounds_m": [
+      313.0,
+      -15.0,
+      316.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-46",
+    "section": "DA_OrionRooms_P7_P0_P9",
+    "bounds_m": [
+      313.0,
+      3.0,
+      316.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-47",
+    "section": "DA_OrionRooms_P8_P0_P9",
+    "bounds_m": [
+      361.0,
+      -15.0,
+      364.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-48",
+    "section": "DA_OrionRooms_P8_P0_P9",
+    "bounds_m": [
+      361.0,
+      3.0,
+      364.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-49",
+    "section": "DA_OrionRooms_P8_P0_P9",
+    "bounds_m": [
+      391.0,
+      -15.0,
+      394.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-50",
+    "section": "DA_OrionRooms_P8_P0_P9",
+    "bounds_m": [
+      391.0,
+      3.0,
+      394.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-51",
+    "section": "DA_OrionRooms_P8_P0_P9",
+    "bounds_m": [
+      420.0,
+      -15.0,
+      424.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-52",
+    "section": "DA_OrionRooms_P8_P0_P9",
+    "bounds_m": [
+      420.0,
+      3.0,
+      424.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-53",
+    "section": "DA_OrionRooms_P9_P0_P9",
+    "bounds_m": [
+      481.0,
+      -15.0,
+      485.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-54",
+    "section": "DA_OrionRooms_P9_P0_P9",
+    "bounds_m": [
+      481.0,
+      3.0,
+      485.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-55",
+    "section": "DA_OrionRooms_P9_P0_P9",
+    "bounds_m": [
+      510.0,
+      -15.0,
+      513.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-56",
+    "section": "DA_OrionRooms_P9_P0_P9",
+    "bounds_m": [
+      510.0,
+      3.0,
+      513.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-57",
+    "section": "DA_OrionRooms_P9_P0_P9",
+    "bounds_m": [
+      533.0,
+      -15.0,
+      536.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-58",
+    "section": "DA_OrionRooms_P9_P0_P9",
+    "bounds_m": [
+      533.0,
+      3.0,
+      536.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-P-59",
+    "section": "DA_OrionRooms_P10_P0_P9",
+    "bounds_m": [
+      579.0,
+      -15.0,
+      582.0,
+      -3.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 7,
+    "room": "D07-S-60",
+    "section": "DA_OrionRooms_P10_P0_P9",
+    "bounds_m": [
+      579.0,
+      3.0,
+      582.0,
+      15.0
+    ],
+    "floor_m": 38.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-01",
+    "section": "DA_OrionRooms_P0_P0_P7",
+    "bounds_m": [
+      -721.0,
+      -15.0,
+      -718.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-02",
+    "section": "DA_OrionRooms_P0_P0_P7",
+    "bounds_m": [
+      -721.0,
+      3.0,
+      -718.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-03",
+    "section": "DA_OrionRooms_P0_P0_P7",
+    "bounds_m": [
+      -685.0,
+      -15.0,
+      -682.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-04",
+    "section": "DA_OrionRooms_P0_P0_P7",
+    "bounds_m": [
+      -685.0,
+      3.0,
+      -682.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-05",
+    "section": "DA_OrionRooms_P1_P0_P7",
+    "bounds_m": [
+      -609.0,
+      -15.0,
+      -605.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-06",
+    "section": "DA_OrionRooms_P1_P0_P7",
+    "bounds_m": [
+      -609.0,
+      3.0,
+      -605.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-07",
+    "section": "DA_OrionRooms_P1_P0_P7",
+    "bounds_m": [
+      -571.0,
+      -15.0,
+      -568.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-08",
+    "section": "DA_OrionRooms_P1_P0_P7",
+    "bounds_m": [
+      -571.0,
+      3.0,
+      -568.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-09",
+    "section": "DA_OrionRooms_P1_P0_P7",
+    "bounds_m": [
+      -515.0,
+      -15.0,
+      -512.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-10",
+    "section": "DA_OrionRooms_P1_P0_P7",
+    "bounds_m": [
+      -515.0,
+      3.0,
+      -512.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-11",
+    "section": "DA_OrionRooms_P2_P0_P7",
+    "bounds_m": [
+      -454.0,
+      -15.0,
+      -450.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-12",
+    "section": "DA_OrionRooms_P2_P0_P7",
+    "bounds_m": [
+      -454.0,
+      3.0,
+      -450.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-13",
+    "section": "DA_OrionRooms_P2_P0_P7",
+    "bounds_m": [
+      -394.0,
+      -15.0,
+      -390.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-14",
+    "section": "DA_OrionRooms_P2_P0_P7",
+    "bounds_m": [
+      -394.0,
+      3.0,
+      -390.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-15",
+    "section": "DA_OrionRooms_P2_P0_P7",
+    "bounds_m": [
+      -361.0,
+      -15.0,
+      -358.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-16",
+    "section": "DA_OrionRooms_P2_P0_P7",
+    "bounds_m": [
+      -361.0,
+      3.0,
+      -358.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-17",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -301.0,
+      -15.0,
+      -298.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-18",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -301.0,
+      3.0,
+      -298.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-19",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -268.0,
+      -15.0,
+      -264.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-20",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -268.0,
+      3.0,
+      -264.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-21",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -229.0,
+      -15.0,
+      -226.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-22",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -229.0,
+      3.0,
+      -226.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-23",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -195.0,
+      -15.0,
+      -192.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-24",
+    "section": "DA_OrionRooms_P3_P0_P7",
+    "bounds_m": [
+      -195.0,
+      3.0,
+      -192.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-25",
+    "section": "DA_OrionRooms_P4_P0_P7",
+    "bounds_m": [
+      -136.0,
+      -15.0,
+      -132.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-26",
+    "section": "DA_OrionRooms_P4_P0_P7",
+    "bounds_m": [
+      -136.0,
+      3.0,
+      -132.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-27",
+    "section": "DA_OrionRooms_P4_P0_P7",
+    "bounds_m": [
+      -100.0,
+      -15.0,
+      -96.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-28",
+    "section": "DA_OrionRooms_P4_P0_P7",
+    "bounds_m": [
+      -100.0,
+      3.0,
+      -96.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-29",
+    "section": "DA_OrionRooms_P4_P0_P7",
+    "bounds_m": [
+      -67.0,
+      -15.0,
+      -64.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-30",
+    "section": "DA_OrionRooms_P4_P0_P7",
+    "bounds_m": [
+      -67.0,
+      3.0,
+      -64.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-31",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      98.0,
+      -15.0,
+      101.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-32",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      98.0,
+      3.0,
+      101.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-33",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      160.0,
+      -15.0,
+      163.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-34",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      160.0,
+      3.0,
+      163.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-35",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      187.0,
+      -15.0,
+      191.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-36",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      187.0,
+      3.0,
+      191.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-37",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      207.0,
+      -15.0,
+      211.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-38",
+    "section": "DA_OrionRooms_P6_P0_P7",
+    "bounds_m": [
+      207.0,
+      3.0,
+      211.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-39",
+    "section": "DA_OrionRooms_P7_P0_P7",
+    "bounds_m": [
+      251.0,
+      -15.0,
+      254.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-40",
+    "section": "DA_OrionRooms_P7_P0_P7",
+    "bounds_m": [
+      251.0,
+      3.0,
+      254.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-41",
+    "section": "DA_OrionRooms_P7_P0_P7",
+    "bounds_m": [
+      282.0,
+      -15.0,
+      285.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-42",
+    "section": "DA_OrionRooms_P7_P0_P7",
+    "bounds_m": [
+      282.0,
+      3.0,
+      285.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-43",
+    "section": "DA_OrionRooms_P7_P0_P7",
+    "bounds_m": [
+      312.0,
+      -15.0,
+      316.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-44",
+    "section": "DA_OrionRooms_P7_P0_P7",
+    "bounds_m": [
+      312.0,
+      3.0,
+      316.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-45",
+    "section": "DA_OrionRooms_P8_P0_P7",
+    "bounds_m": [
+      361.0,
+      -15.0,
+      364.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-46",
+    "section": "DA_OrionRooms_P8_P0_P7",
+    "bounds_m": [
+      361.0,
+      3.0,
+      364.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-47",
+    "section": "DA_OrionRooms_P8_P0_P7",
+    "bounds_m": [
+      391.0,
+      -15.0,
+      394.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-48",
+    "section": "DA_OrionRooms_P8_P0_P7",
+    "bounds_m": [
+      391.0,
+      3.0,
+      394.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-49",
+    "section": "DA_OrionRooms_P8_P0_P7",
+    "bounds_m": [
+      420.0,
+      -15.0,
+      424.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-50",
+    "section": "DA_OrionRooms_P8_P0_P7",
+    "bounds_m": [
+      420.0,
+      3.0,
+      424.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-51",
+    "section": "DA_OrionRooms_P9_P0_P7",
+    "bounds_m": [
+      481.0,
+      -15.0,
+      485.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-52",
+    "section": "DA_OrionRooms_P9_P0_P7",
+    "bounds_m": [
+      481.0,
+      3.0,
+      485.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-53",
+    "section": "DA_OrionRooms_P9_P0_P7",
+    "bounds_m": [
+      510.0,
+      -15.0,
+      513.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-54",
+    "section": "DA_OrionRooms_P9_P0_P7",
+    "bounds_m": [
+      510.0,
+      3.0,
+      513.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-55",
+    "section": "DA_OrionRooms_P9_P0_P7",
+    "bounds_m": [
+      533.0,
+      -15.0,
+      536.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-56",
+    "section": "DA_OrionRooms_P9_P0_P7",
+    "bounds_m": [
+      533.0,
+      3.0,
+      536.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-P-57",
+    "section": "DA_OrionRooms_P10_P0_P7",
+    "bounds_m": [
+      578.0,
+      -15.0,
+      582.0,
+      -3.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 8,
+    "room": "D08-S-58",
+    "section": "DA_OrionRooms_P10_P0_P7",
+    "bounds_m": [
+      578.0,
+      3.0,
+      582.0,
+      15.0
+    ],
+    "floor_m": 28.25,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-01",
+    "section": "DA_OrionRooms_P0_P0_P4",
+    "bounds_m": [
+      -721.0,
+      -15.0,
+      -718.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-02",
+    "section": "DA_OrionRooms_P0_P0_P4",
+    "bounds_m": [
+      -721.0,
+      3.0,
+      -718.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-03",
+    "section": "DA_OrionRooms_P0_P0_P4",
+    "bounds_m": [
+      -685.0,
+      -15.0,
+      -682.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-04",
+    "section": "DA_OrionRooms_P0_P0_P4",
+    "bounds_m": [
+      -685.0,
+      3.0,
+      -682.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-05",
+    "section": "DA_OrionRooms_P1_P0_P4",
+    "bounds_m": [
+      -609.0,
+      -15.0,
+      -605.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-06",
+    "section": "DA_OrionRooms_P1_P0_P4",
+    "bounds_m": [
+      -609.0,
+      3.0,
+      -605.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-07",
+    "section": "DA_OrionRooms_P1_P0_P4",
+    "bounds_m": [
+      -571.0,
+      -15.0,
+      -568.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-08",
+    "section": "DA_OrionRooms_P1_P0_P4",
+    "bounds_m": [
+      -571.0,
+      3.0,
+      -568.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-11",
+    "section": "DA_OrionRooms_P2_P0_P4",
+    "bounds_m": [
+      -454.0,
+      -15.0,
+      -450.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-12",
+    "section": "DA_OrionRooms_P2_P0_P4",
+    "bounds_m": [
+      -454.0,
+      3.0,
+      -450.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-13",
+    "section": "DA_OrionRooms_P2_P0_P4",
+    "bounds_m": [
+      -394.0,
+      -15.0,
+      -390.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-14",
+    "section": "DA_OrionRooms_P2_P0_P4",
+    "bounds_m": [
+      -394.0,
+      3.0,
+      -390.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-15",
+    "section": "DA_OrionRooms_P2_P0_P4",
+    "bounds_m": [
+      -361.0,
+      -15.0,
+      -358.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-16",
+    "section": "DA_OrionRooms_P2_P0_P4",
+    "bounds_m": [
+      -361.0,
+      3.0,
+      -358.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-17",
+    "section": "DA_OrionRooms_P3_P0_P4",
+    "bounds_m": [
+      -301.0,
+      -15.0,
+      -298.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-18",
+    "section": "DA_OrionRooms_P3_P0_P4",
+    "bounds_m": [
+      -301.0,
+      3.0,
+      -298.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-19",
+    "section": "DA_OrionRooms_P3_P0_P4",
+    "bounds_m": [
+      -268.0,
+      -15.0,
+      -264.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-20",
+    "section": "DA_OrionRooms_P3_P0_P4",
+    "bounds_m": [
+      -268.0,
+      3.0,
+      -264.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-21",
+    "section": "DA_OrionRooms_P3_P0_P4",
+    "bounds_m": [
+      -229.0,
+      -15.0,
+      -226.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-22",
+    "section": "DA_OrionRooms_P3_P0_P4",
+    "bounds_m": [
+      -229.0,
+      3.0,
+      -226.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-25",
+    "section": "DA_OrionRooms_P4_P0_P4",
+    "bounds_m": [
+      -136.0,
+      -15.0,
+      -132.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-26",
+    "section": "DA_OrionRooms_P4_P0_P4",
+    "bounds_m": [
+      -136.0,
+      3.0,
+      -132.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-27",
+    "section": "DA_OrionRooms_P4_P0_P4",
+    "bounds_m": [
+      -100.0,
+      -15.0,
+      -96.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-28",
+    "section": "DA_OrionRooms_P4_P0_P4",
+    "bounds_m": [
+      -100.0,
+      3.0,
+      -96.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-29",
+    "section": "DA_OrionRooms_P4_P0_P4",
+    "bounds_m": [
+      -67.0,
+      -15.0,
+      -64.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-30",
+    "section": "DA_OrionRooms_P4_P0_P4",
+    "bounds_m": [
+      -67.0,
+      3.0,
+      -64.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-31",
+    "section": "DA_OrionRooms_P6_P0_P4",
+    "bounds_m": [
+      98.0,
+      -15.0,
+      101.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-32",
+    "section": "DA_OrionRooms_P6_P0_P4",
+    "bounds_m": [
+      98.0,
+      3.0,
+      101.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-35",
+    "section": "DA_OrionRooms_P6_P0_P4",
+    "bounds_m": [
+      187.0,
+      -15.0,
+      191.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-36",
+    "section": "DA_OrionRooms_P6_P0_P4",
+    "bounds_m": [
+      187.0,
+      3.0,
+      191.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-37",
+    "section": "DA_OrionRooms_P6_P0_P4",
+    "bounds_m": [
+      207.0,
+      -15.0,
+      211.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-38",
+    "section": "DA_OrionRooms_P6_P0_P4",
+    "bounds_m": [
+      207.0,
+      3.0,
+      211.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-39",
+    "section": "DA_OrionRooms_P7_P0_P4",
+    "bounds_m": [
+      251.0,
+      -15.0,
+      254.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-40",
+    "section": "DA_OrionRooms_P7_P0_P4",
+    "bounds_m": [
+      251.0,
+      3.0,
+      254.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-41",
+    "section": "DA_OrionRooms_P7_P0_P4",
+    "bounds_m": [
+      282.0,
+      -15.0,
+      285.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-42",
+    "section": "DA_OrionRooms_P7_P0_P4",
+    "bounds_m": [
+      282.0,
+      3.0,
+      285.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-43",
+    "section": "DA_OrionRooms_P7_P0_P4",
+    "bounds_m": [
+      312.0,
+      -15.0,
+      316.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-44",
+    "section": "DA_OrionRooms_P7_P0_P4",
+    "bounds_m": [
+      312.0,
+      3.0,
+      316.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-45",
+    "section": "DA_OrionRooms_P8_P0_P4",
+    "bounds_m": [
+      361.0,
+      -15.0,
+      364.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-46",
+    "section": "DA_OrionRooms_P8_P0_P4",
+    "bounds_m": [
+      361.0,
+      3.0,
+      364.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-49",
+    "section": "DA_OrionRooms_P8_P0_P4",
+    "bounds_m": [
+      420.0,
+      -15.0,
+      424.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-50",
+    "section": "DA_OrionRooms_P8_P0_P4",
+    "bounds_m": [
+      420.0,
+      3.0,
+      424.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-51",
+    "section": "DA_OrionRooms_P9_P0_P4",
+    "bounds_m": [
+      481.0,
+      -15.0,
+      485.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-52",
+    "section": "DA_OrionRooms_P9_P0_P4",
+    "bounds_m": [
+      481.0,
+      3.0,
+      485.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-53",
+    "section": "DA_OrionRooms_P9_P0_P4",
+    "bounds_m": [
+      510.0,
+      -15.0,
+      513.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-54",
+    "section": "DA_OrionRooms_P9_P0_P4",
+    "bounds_m": [
+      510.0,
+      3.0,
+      513.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-55",
+    "section": "DA_OrionRooms_P9_P0_P4",
+    "bounds_m": [
+      533.0,
+      -15.0,
+      536.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-56",
+    "section": "DA_OrionRooms_P9_P0_P4",
+    "bounds_m": [
+      533.0,
+      3.0,
+      536.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-P-57",
+    "section": "DA_OrionRooms_P10_P0_P4",
+    "bounds_m": [
+      578.0,
+      -15.0,
+      582.0,
+      -3.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 9,
+    "room": "D09-S-58",
+    "section": "DA_OrionRooms_P10_P0_P4",
+    "bounds_m": [
+      578.0,
+      3.0,
+      582.0,
+      15.0
+    ],
+    "floor_m": 18.3,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 12,
+    "room": "D12-S-10",
+    "section": "DA_OrionLaunchBay",
+    "bounds_m": [
+      474.0,
+      65.0,
+      477.0,
+      75.0
+    ],
+    "floor_m": -6.541747139,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 14,
+    "room": "D14-P-01",
+    "section": "DA_OrionRooms_P0_N1_N14",
+    "bounds_m": [
+      -805.0,
+      -59.0,
+      -802.0,
+      -49.0
+    ],
+    "floor_m": -55.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 14,
+    "room": "D14-P-05",
+    "section": "DA_OrionRooms_P10_N1_N14",
+    "bounds_m": [
+      787.0,
+      -59.0,
+      790.0,
+      -49.0
+    ],
+    "floor_m": -55.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 14,
+    "room": "D14-S-07",
+    "section": "DA_OrionRooms_P0_P1_N14",
+    "bounds_m": [
+      -805.0,
+      49.0,
+      -802.0,
+      59.0
+    ],
+    "floor_m": -55.0,
+    "side": 1,
+    "access": "sealed"
+  },
+  {
+    "deck": 14,
+    "room": "D14-S-11",
+    "section": "DA_OrionRooms_P10_P1_N14",
+    "bounds_m": [
+      787.0,
+      49.0,
+      790.0,
+      59.0
+    ],
+    "floor_m": -55.0,
+    "side": 1,
+    "access": "sealed"
+  }
+]
