@@ -193,189 +193,189 @@
       "faction": "Marakan",
       "type": "rank",
       "id": 0,
-      "text": "Welcome to Hegemony flight training, Cadet. Learn your duties, fly where your instructor leads, and bring your wingmates home.",
+      "text": "Welcome to the Marakan fleet, Flight Aspirant. Your instructor will take you through the wing trials.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_0.VO_Ceremony_Marakan_Rank_0"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 1,
-      "text": "Hegemony Fleet Command grants you a commission as Ensign. You have passed the trials. Now prove your judgment in service to the fleet.",
+      "text": "By order of Fleet Command, you are commissioned as Wing Subaltern. Take your place on the flight line.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_1.VO_Ceremony_Marakan_Rank_1"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 2,
-      "text": "Your record has earned you promotion to Lieutenant. Set the example for the junior pilots of your flight. Congratulations.",
+      "text": "Fleet Command promotes you to Wing Centurion. You will lead a fighter element and mentor newly commissioned pilots.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_2.VO_Ceremony_Marakan_Rank_2"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 3,
-      "text": "Your promotion to Lieutenant Commander marks your entry into the command ranks. The crews placed under your care will look to you for judgment as much as courage.",
+      "text": "Fleet Command promotes you to Lance Prefect. You will command a small ship or a detached combat element.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_3.VO_Ceremony_Marakan_Rank_3"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 4,
-      "text": "Congratulations on your promotion to Commander. As you take on larger assignments, the fleet will count on your leadership and your judgment.",
+      "text": "Fleet Command promotes you to Void Prefect. You will command a larger warship and be responsible for its readiness.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_4.VO_Ceremony_Marakan_Rank_4"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 5,
-      "text": "By order of Hegemony Fleet Command, you are promoted to Captain. You have earned the trust of the officers and crews you may now lead.",
+      "text": "Fleet Command promotes you to Ship Legate. You will command a capital ship and its embarked units.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_5.VO_Ceremony_Marakan_Rank_5"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 6,
-      "text": "You are hereby promoted to Commodore. The Hegemony fleet entrusts you with the command of its squadrons and the safety of the crews who serve in them.",
+      "text": "Fleet Command promotes you to Flotilla Legate. You will direct a flotilla and coordinate its squadrons.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_6.VO_Ceremony_Marakan_Rank_6"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 7,
-      "text": "Your promotion to Vice Admiral recognizes the discipline and judgment you have shown over a long record of service. Congratulations.",
+      "text": "Fleet Command promotes you to Fleet Praetor. You will command an independent task force and direct its operations.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_7.VO_Ceremony_Marakan_Rank_7"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 8,
-      "text": "You have been promoted to Admiral. The Hegemony fleet places its trust in your ability to lead through the decisions ahead.",
+      "text": "Fleet Command promotes you to High Praetor. You will command major formations across an operational theater.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_8.VO_Ceremony_Marakan_Rank_8"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 9,
-      "text": "By order of Hegemony Fleet Command, you are promoted to Fleet Admiral. Lead with the same resolve and care that brought you here.",
+      "text": "Fleet Command appoints you War Marshal. You will lead the fleet in every active theater and answer for its readiness.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_9.VO_Ceremony_Marakan_Rank_9"
     },
     {
       "faction": "Marakan",
       "type": "rank",
       "id": 10,
-      "text": "You are hereby appointed Grand Admiral. The Hegemony fleet places its highest command in your hands. You have earned its trust.",
+      "text": "By decree of Fleet Command, you are appointed Grand War Marshal. The officers and crews of the Marakan fleet look to your leadership.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Rank_10.VO_Ceremony_Marakan_Rank_10"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 1,
-      "text": "By order of Hegemony Fleet Command, I present the Operation Nightfall award for your service during Operation Nightfall.",
+      "text": "Fleet Command presents the Core Defense Clasp. For service defending the Marakan Core Theater during Operation Nightfall.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_1.VO_Ceremony_Marakan_Medal_1"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 2,
-      "text": "By order of Hegemony Fleet Command, I present the Operation Firestorm award for your combat service during Operation Firestorm.",
+      "text": "Fleet Command presents the Crimson Siege Clasp. For combat service during the Firestorm campaign.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_2.VO_Ceremony_Marakan_Medal_2"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 4,
-      "text": "By order of Hegemony Fleet Command, I present the Operation Shining Fortress award for your service during Operation Shining Fortress.",
+      "text": "Fleet Command presents the Iron Bastion Clasp. For service during the Shining Fortress campaign.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_4.VO_Ceremony_Marakan_Medal_4"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 8,
-      "text": "By order of Hegemony Fleet Command, I present the Basic Flight Training award for successful completion of all four basic flight training exercises.",
+      "text": "Fleet Command presents the Wing Trial Seal. For completing all four required flight-training exercises.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_8.VO_Ceremony_Marakan_Medal_8"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 16,
-      "text": "By order of Hegemony Fleet Command, I present the Operation Highland award for your service in the Solus and Renser campaign.",
+      "text": "Fleet Command presents the Trellis Watch Clasp. For service in the Solus and Renser theater during the Highland campaign.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_16.VO_Ceremony_Marakan_Medal_16"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 32,
-      "text": "By order of Hegemony Fleet Command, I present the Order of the Red Flame award for sacrifice in the line of duty.",
+      "text": "Fleet Command presents the Blood Ember. For sacrifice sustained in the line of duty.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_32.VO_Ceremony_Marakan_Medal_32"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 64,
-      "text": "By order of Hegemony Fleet Command, I present the Flight Medal award for extraordinary achievement in flight.",
+      "text": "Fleet Command presents the Copper Talon. For exceptional achievement in flight.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_64.VO_Ceremony_Marakan_Medal_64"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 128,
-      "text": "By order of Hegemony Fleet Command, I present the Command Medal award for exceptional leadership in starship command.",
+      "text": "Fleet Command presents the Banner of the Legate. For exceptional leadership in warship command.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_128.VO_Ceremony_Marakan_Medal_128"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 256,
-      "text": "By order of Hegemony Fleet Command, I present the Distinguished Service Cross award for extraordinary heroism in action.",
+      "text": "Fleet Command presents the Obsidian Spear. For extraordinary heroism in action.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_256.VO_Ceremony_Marakan_Medal_256"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 512,
-      "text": "By order of Hegemony Fleet Command, I present the Gold Star award for distinguished service in the face of the enemy.",
+      "text": "Fleet Command presents the Gilded Crest. For distinguished service in the face of the enemy.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_512.VO_Ceremony_Marakan_Medal_512"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 1024,
-      "text": "By order of Hegemony Fleet Command, I present the Order of the Wounded Lion award for sacrifice and courage in combat.",
+      "text": "Fleet Command presents the Order of the Broken Blade. For sacrifice and courage in combat.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_1024.VO_Ceremony_Marakan_Medal_1024"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 2048,
-      "text": "By order of Hegemony Fleet Command, I present the Command Shield award for outstanding leadership under fire.",
+      "text": "Fleet Command presents the Ward of the Fleet. For outstanding leadership under fire.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_2048.VO_Ceremony_Marakan_Medal_2048"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 4096,
-      "text": "By order of Hegemony Fleet Command, I present the Silver Comet award for extraordinary courage at great personal risk.",
+      "text": "Fleet Command presents the Cinder Lance. For extraordinary courage at grave personal risk.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_4096.VO_Ceremony_Marakan_Medal_4096"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 8192,
-      "text": "By order of Hegemony Fleet Command, I present the White Star award for exceptional gallantry in space.",
+      "text": "Fleet Command presents the Ivory Talon. For exceptional gallantry in space.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_8192.VO_Ceremony_Marakan_Medal_8192"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 16384,
-      "text": "By order of Hegemony Fleet Command, I present the Golden Meteor award for exceptional bravery and self-sacrifice above and beyond duty.",
+      "text": "Fleet Command presents the Crucible of Valor. For exceptional bravery and sacrifice beyond the call of duty.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_16384.VO_Ceremony_Marakan_Medal_16384"
     },
     {
       "faction": "Marakan",
       "type": "medal",
       "id": 32768,
-      "text": "Hegemony Fleet Command recognizes your service across every major campaign theater. You have earned the fleet's highest campaign distinction.",
+      "text": "Fleet Command presents the Grand Seal of the Fleet. For distinguished service across the fleet’s major campaign theaters.",
       "sound": "/Game/Audio/Awards/Marakan/VO_Ceremony_Marakan_Medal_32768.VO_Ceremony_Marakan_Medal_32768"
     }
   ]

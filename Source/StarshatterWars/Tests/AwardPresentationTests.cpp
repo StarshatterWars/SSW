@@ -6,6 +6,11 @@
 #include "MissionAwardDlg.h"
 #include "AwardShowDlg.h"
 #include "AwardsJsonCatalog.h"
+#include "AwardInfoRegistry.h"
+#include "AwardCeremonyVoice.h"
+#include "FlightPanelStyle.h"
+#include "PlayerCharacter.h"
+#include "Sound/SoundBase.h"
 #include "Misc/Paths.h"
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
@@ -99,6 +104,70 @@ bool FAwardPresentationTest::RunTest(const FString&)
         TestTrue(TEXT("Fresh Enter or Escape dismisses the mission award"), Mission->GetVisibility() == ESlateVisibility::Collapsed);
     }
 
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMarakanAwardsPresentationTest, "Starshatter.Mission.MarakanAwardPresentation",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMarakanAwardsPresentationTest::RunTest(const FString&)
+{
+    constexpr EEMPIRE_NAME Marakan = EEMPIRE_NAME::Marakan;
+    TArray<FRankInfo> AllianceRanks;
+    TArray<FMedalInfo> AllianceMedals;
+    FString Error;
+    if (!TestTrue(TEXT("Alliance award list loads"), AwardsJsonCatalog::Load(
+        FPaths::ProjectContentDir() / TEXT("GameData/Awards/awards.json"), AllianceRanks, AllianceMedals, Error)))
+        return false;
+
+    const auto CheckMedia = [this](bool bRank, int32 Id, const auto& Faction, const auto& Alliance)
+    {
+        const auto& Name = Faction.Name;
+        TestNotEqual(TEXT("Marakan has a distinct name"), Name, Alliance.Name);
+        TestNotEqual(TEXT("Marakan has distinct artwork"), Faction.LargeImage.ToString(), Alliance.LargeImage.ToString());
+        TestNotNull(*FString::Printf(TEXT("%s insignia loads"), *Name), Faction.LargeImage.LoadSynchronous());
+        TestNotNull(*FString::Printf(TEXT("%s small insignia loads"), *Name), Faction.SmallImage.LoadSynchronous());
+        const auto* Recording = AwardCeremonyVoice::Find(EEMPIRE_NAME::Marakan, bRank, Id);
+        if (TestNotNull(*FString::Printf(TEXT("%s has a ceremony recording"), *Name), Recording))
+        {
+            TestTrue(TEXT("Caption uses the new name"), Recording->Caption.Contains(Name));
+            if (const auto* Sound = Recording->Sound.LoadSynchronous())
+                TestTrue(TEXT("The complete recording loads"), Sound->GetDuration() > 3.0f);
+            else
+                AddError(FString::Printf(TEXT("Could not load the Marakan recording for %s"), *Name));
+        }
+    };
+
+    for (const auto& Alliance : AllianceRanks)
+        if (const auto* Rank = UAwardInfoRegistry::FindRank(Alliance.RankId, Marakan))
+        {
+            TestEqual(TEXT("Save rank threshold stays valid"), Rank->TotalPoints, Alliance.TotalPoints);
+            CheckMedia(true, Alliance.RankId, *Rank, Alliance);
+        }
+        else
+            AddError(FString::Printf(TEXT("Missing Marakan rank %d"), Alliance.RankId));
+    for (const auto& Alliance : AllianceMedals)
+        if (const auto* Medal = UAwardInfoRegistry::FindMedal(Alliance.MedalId, Marakan))
+        {
+            TestEqual(TEXT("Save medal flag stays valid"), Medal->MedalId, Alliance.MedalId);
+            TestEqual(TEXT("Campaign requirement stays valid"), Medal->CampaignId, Alliance.CampaignId);
+            CheckMedia(false, Alliance.MedalId, *Medal, Alliance);
+        }
+        else
+            AddError(FString::Printf(TEXT("Missing Marakan medal %d"), Alliance.MedalId));
+
+    PlayerCharacter FactionTestPilot;
+    auto* PreviousPilot = PlayerCharacter::GetCurrentPlayer();
+    ON_SCOPE_EXIT { PlayerCharacter::SetCurrentPlayer(PreviousPilot); };
+    PlayerCharacter::SetCurrentPlayer(&FactionTestPilot);
+    FactionTestPilot.SetEmpire(EEMPIRE_NAME::Terellian);
+    const auto& AlliancePanel = FlightPanelStyle::Window();
+    FactionTestPilot.SetEmpire(Marakan);
+    const auto& MarakanPanel = FlightPanelStyle::Window();
+    TestNotNull(TEXT("Both themes use the tilted panel frame"), MarakanPanel.GetResourceObject());
+    TestEqual(TEXT("Panel frame retains the angled corners when resized"), MarakanPanel.DrawAs, ESlateBrushDrawType::Box);
+    TestTrue(TEXT("Alliance uses cool steel"), AlliancePanel.TintColor.GetSpecifiedColor().B > AlliancePanel.TintColor.GetSpecifiedColor().R);
+    TestTrue(TEXT("Marakan uses warm iron"), MarakanPanel.TintColor.GetSpecifiedColor().R > MarakanPanel.TintColor.GetSpecifiedColor().B);
     return true;
 }
 #endif

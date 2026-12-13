@@ -704,13 +704,13 @@ void UPlayerDlg::RefreshUIFromSubsystem()
         const bool bEnsignFloor = Info.bStartedAsEnsign || Info.bTrainingGraduate || Info.HasCompletedMission(1, 103);
         const int32 RankId = bEnsignFloor
             ? FMath::Max(Info.Rank, UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : Info.Rank;
-        const FRankInfo* Rank = UAwardInfoRegistry::FindRank(RankId);
+        const FRankInfo* Rank = UAwardInfoRegistry::FindRank(RankId, static_cast<EEMPIRE_NAME>(Info.Empire));
         UTexture2D* Texture = Rank ? Rank->SmallImage.LoadSynchronous() : nullptr;
         img_rank->SetBrushFromTexture(Texture, true);
         SetImageTextureFixed64(img_rank, Texture);
         img_rank->SetVisibility(Texture ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
     }
-    ApplyMedalsMask((uint32)Info.MedalsMask);
+    ApplyMedalsMask(static_cast<uint32>(Info.MedalsMask), static_cast<EEMPIRE_NAME>(Info.Empire));
 
     // ------------------------------------------------------------
     // Macros
@@ -757,16 +757,11 @@ void UPlayerDlg::OnCancel()
         HideDlg();
 }
 
-void UPlayerDlg::ApplyMedalsMask(uint32 MedalsMask)
+void UPlayerDlg::ApplyMedalsMask(uint32 MedalsMask, EEMPIRE_NAME Empire)
 {
     // Safety
     if (MedalImages.Num() == 0)
         return;
-
-    UStarshatterGameDataSubsystem* GD = nullptr;
-    if (UWorld* W = GetWorld())
-        if (UGameInstance* GI = W->GetGameInstance())
-            GD = GI->GetSubsystem<UStarshatterGameDataSubsystem>();
 
     // ------------------------------------------------------------
     // Clear all 16 slots first
@@ -787,12 +782,6 @@ void UPlayerDlg::ApplyMedalsMask(uint32 MedalsMask)
         }
     }
 
-    if (!GD)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("[ApplyMedalsMask] GameDataSubsystem missing."));
-        return;
-    }
-
     // ------------------------------------------------------------
     // For each of the 16 possible medal flags
     // ------------------------------------------------------------
@@ -806,8 +795,8 @@ void UPlayerDlg::ApplyMedalsMask(uint32 MedalsMask)
         if ((MedalsMask & MedalFlag) == 0)
             continue;
 
-        FMedalInfo Row;
-        if (!GD->GetMedalInfoByFlag(MedalFlag, Row))
+        const FMedalInfo* Row = UAwardInfoRegistry::FindMedal(MedalFlag, Empire);
+        if (!Row)
         {
             UE_LOG(LogTemp, Warning,
                 TEXT("[ApplyMedalsMask] Owned medal flag %u but no row found."),
@@ -816,11 +805,8 @@ void UPlayerDlg::ApplyMedalsMask(uint32 MedalsMask)
         }
 
         UTexture2D* Tex = nullptr;
-
-        if (Row.SmallImage.IsValid())
-            Tex = Row.SmallImage.Get();
-        else if (!Row.SmallImage.IsNull())
-            Tex = Row.SmallImage.LoadSynchronous();
+        if (!Row->SmallImage.IsNull())
+            Tex = Row->SmallImage.LoadSynchronous();
 
         if (UImage* Img = MedalImages[XSlot])
         {
@@ -1219,10 +1205,11 @@ TSharedRef<SWidget> UPlayerDlg::BuildFlightStatistics(UGameInstance* Instance)
         for (uint32 Bit = 0; Bit < 32; ++Bit)
         {
             const uint32 Flag = 1u << Bit;
-            FMedalInfo Medal;
-            if ((Medals & Flag) && Data->GetMedalInfoByFlag(Flag, Medal) && !Medal.Name.IsEmpty())
-                Rows->AddSlot().AutoHeight().Padding(0, 3)
-                    [SNew(STextBlock).Text(Display(Medal.Name)).Font(MissionUIStyle::GetRowFont(12))];
+            if ((Medals & Flag) != 0)
+                if (const auto* Medal = UAwardInfoRegistry::FindMedal(Flag, static_cast<EEMPIRE_NAME>(Pilot.Empire));
+                    Medal && !Medal->Name.IsEmpty())
+                    Rows->AddSlot().AutoHeight().Padding(0, 3)
+                        [SNew(STextBlock).Text(Display(Medal->Name)).Font(MissionUIStyle::GetRowFont(12))];
         }
 
     if (!Pilot.CompletedMissions.IsEmpty())

@@ -282,8 +282,8 @@ void UMissionAwardDlg::ShowPlayer()
     {
         const int32 PendingId = P->GetPendingAwardId();
         const bool bPendingIsRank = P->IsPendingAwardRank();
-        const FMedalInfo* Medal = bPendingIsRank ? nullptr : UAwardInfoRegistry::FindMedal(PendingId);
-        const FRankInfo* RankInfo = bPendingIsRank ? UAwardInfoRegistry::FindRank(PendingId) : nullptr;
+        const FMedalInfo* Medal = bPendingIsRank ? nullptr : UAwardInfoRegistry::FindMedal(PendingId, P->GetEmpire());
+        const FRankInfo* RankInfo = bPendingIsRank ? UAwardInfoRegistry::FindRank(PendingId, P->GetEmpire()) : nullptr;
         CeremonyAudio = AwardCeremonyVoice::Play(this, P->GetEmpire(), bPendingIsRank, PendingId);
         if (lbl_name)
         {

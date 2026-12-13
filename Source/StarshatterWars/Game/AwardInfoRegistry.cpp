@@ -28,7 +28,41 @@
 
 
 #include "AwardInfoRegistry.h"
+#include "AwardsJsonCatalog.h"
 #include "Logging/LogMacros.h"
+#include "Misc/Paths.h"
+
+namespace
+{
+struct FMarakanAwards
+{
+    TMap<int32, FRankInfo> Ranks;
+    TMap<int32, FMedalInfo> Medals;
+};
+
+const FMarakanAwards& MarakanAwards()
+{
+    static const FMarakanAwards Catalog = []
+    {
+        TArray<FRankInfo> Ranks;
+        TArray<FMedalInfo> Medals;
+        FMarakanAwards Result;
+        FString Error;
+        if (AwardsJsonCatalog::Load(FPaths::ProjectContentDir() / TEXT("GameData/Awards/marakan.json"),
+            Ranks, Medals, Error))
+        {
+            for (auto& Row : Ranks) Result.Ranks.Add(Row.RankId, MoveTemp(Row));
+            for (auto& Row : Medals) Result.Medals.Add(Row.MedalId, MoveTemp(Row));
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("[MarakanAwards] %s"), *Error);
+        }
+        return Result;
+    }();
+    return Catalog;
+}
+}
 
 TArray<FRankInfo> UAwardInfoRegistry::OwnedRanks;
 TArray<FMedalInfo> UAwardInfoRegistry::OwnedMedals;
@@ -110,8 +144,11 @@ void UAwardInfoRegistry::BuildCaches()
 
 // -------------------- Ranks --------------------
 
-const FRankInfo* UAwardInfoRegistry::FindRank(int32 RankId)
+const FRankInfo* UAwardInfoRegistry::FindRank(int32 RankId, EEMPIRE_NAME Empire)
 {
+    if (Empire == EEMPIRE_NAME::Marakan)
+        if (const auto* Rank = MarakanAwards().Ranks.Find(RankId))
+            return Rank;
     return FindByKey<FRankInfo, int32>(RankById, RankId);
 }
 
@@ -133,37 +170,40 @@ int32 UAwardInfoRegistry::RankForPoints(int32 Points, int32 UnloadedFallback)
     return Result;
 }
 
-const TCHAR* UAwardInfoRegistry::RankName(int32 RankId)
+const TCHAR* UAwardInfoRegistry::RankName(int32 RankId, EEMPIRE_NAME Empire)
 {
-    if (const FRankInfo* Row = FindRank(RankId))
+    if (const FRankInfo* Row = FindRank(RankId, Empire))
         return SafeStr(Row->Name, TEXT("Cadet"));
     return TEXT("Cadet");
 }
 
-const TCHAR* UAwardInfoRegistry::RankAbrv(int32 RankId)
+const TCHAR* UAwardInfoRegistry::RankAbrv(int32 RankId, EEMPIRE_NAME Empire)
 {
-    if (const FRankInfo* Row = FindRank(RankId))
+    if (const FRankInfo* Row = FindRank(RankId, Empire))
         return SafeStr(Row->Abrv, TEXT(""));
     return TEXT("");
 }
 
-const TCHAR* UAwardInfoRegistry::RankDescription(int32 RankId)
+const TCHAR* UAwardInfoRegistry::RankDescription(int32 RankId, EEMPIRE_NAME Empire)
 {
-    if (const FRankInfo* Row = FindRank(RankId))
+    if (const FRankInfo* Row = FindRank(RankId, Empire))
         return SafeStr(Row->Desc, TEXT(""));
     return TEXT("");
 }
 
 // -------------------- Medals --------------------
 
-const FMedalInfo* UAwardInfoRegistry::FindMedal(int32 MedalId)
+const FMedalInfo* UAwardInfoRegistry::FindMedal(int32 MedalId, EEMPIRE_NAME Empire)
 {
+    if (Empire == EEMPIRE_NAME::Marakan)
+        if (const auto* Medal = MarakanAwards().Medals.Find(MedalId))
+            return Medal;
     return FindByKey<FMedalInfo, int32>(MedalById, MedalId);
 }
 
-const TCHAR* UAwardInfoRegistry::MedalName(int32 MedalId)
+const TCHAR* UAwardInfoRegistry::MedalName(int32 MedalId, EEMPIRE_NAME Empire)
 {
-    if (const FMedalInfo* Row = FindMedal(MedalId))
+    if (const FMedalInfo* Row = FindMedal(MedalId, Empire))
         return SafeStr(Row->Name, TEXT(""));
     return TEXT("");
 }
@@ -174,9 +214,9 @@ const TCHAR* UAwardInfoRegistry::MedalAbrv(int32 /*MedalId*/)
     return TEXT("");
 }
 
-const TCHAR* UAwardInfoRegistry::MedalDescription(int32 MedalId)
+const TCHAR* UAwardInfoRegistry::MedalDescription(int32 MedalId, EEMPIRE_NAME Empire)
 {
-    if (const FMedalInfo* Row = FindMedal(MedalId))
+    if (const FMedalInfo* Row = FindMedal(MedalId, Empire))
         return SafeStr(Row->Desc, TEXT(""));
     return TEXT("");
 }

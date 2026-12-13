@@ -10,28 +10,17 @@ namespace FlightPanelStyle
     inline constexpr float RightPanelTop = 16.f;
     inline constexpr float RightPanelBottom = .67f;
     inline constexpr float RightPanelInset = 16.f;
+    bool IsMarakan();
+
     inline FLinearColor DividerColor()
     {
-        return FLinearColor(.18f, .45f, .63f, .65f);
+        return IsMarakan() ? FLinearColor(.62f, .22f, .13f, .82f)
+            : FLinearColor(.18f, .45f, .63f, .65f);
     }
 
-    inline const FSlateRoundedBoxBrush& Glass()
-    {
-        static const FSlateRoundedBoxBrush Brush(FLinearColor(.012f, .024f, .038f, .82f), 10.f);
-        return Brush;
-    }
-
-    inline const FSlateRoundedBoxBrush& Window()
-    {
-        static const FSlateRoundedBoxBrush Brush(FLinearColor(.017f, .032f, .049f, 1.f), 8.f);
-        return Brush;
-    }
-
-    inline const FSlateRoundedBoxBrush& TitleBar()
-    {
-        static const FSlateRoundedBoxBrush Brush(FLinearColor(.045f, .088f, .125f, 1.f), 6.f);
-        return Brush;
-    }
+    const FSlateBrush& Glass();
+    const FSlateBrush& Window();
+    const FSlateBrush& TitleBar();
 
     inline void PaintGlass(FSlateWindowElementList& Elements, int32 Layer, const FGeometry& Geometry,
         FVector2D Origin, FVector2D Size)

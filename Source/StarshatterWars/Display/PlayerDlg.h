@@ -91,7 +91,7 @@ protected:
     UFUNCTION()
     void OnCancel();
 
-    void ApplyMedalsMask(uint32 MedalsMask);
+    void ApplyMedalsMask(uint32 MedalsMask, EEMPIRE_NAME Empire);
 
     void Debug_ShowAllMedals();
 

@@ -175,6 +175,7 @@ void UAwardShowDlg::ShowDialog()
         Previous->Stop();
     CeremonyAudio.Reset();
     const PlayerCharacter* Pilot = PlayerCharacter::GetCurrentPlayer();
+    const EEMPIRE_NAME Empire = Pilot ? Pilot->GetEmpire() : EEMPIRE_NAME::Terellian;
     const int32 Id = Rank >= 0 ? Rank : Medal;
     if (Pilot && Id >= 0)
     {
@@ -183,7 +184,7 @@ void UAwardShowDlg::ShowDialog()
             lbl_info->SetText(FText::FromString(AwardCeremonyVoice::Find(Pilot->GetEmpire(), Rank >= 0, Id)->Caption));
     }
     if (!CeremonyAudio.IsValid() && Rank >= 0)
-        if (const FRankInfo* Row = UAwardInfoRegistry::FindRank(Rank))
+        if (const FRankInfo* Row = UAwardInfoRegistry::FindRank(Rank, Empire))
             if (USoundBase* Sound = Row->GrantSound.LoadSynchronous())
                 CeremonyAudio = SSWAudioRouting::Play2D(this, Sound, EStarshatterAudioChannel::Voice);
 
@@ -204,6 +205,8 @@ void UAwardShowDlg::SetMedal(int32 InMedal)
 
 void UAwardShowDlg::ShowAward()
 {
+    const auto* Pilot = PlayerCharacter::GetCurrentPlayer();
+    const EEMPIRE_NAME Empire = Pilot ? Pilot->GetEmpire() : EEMPIRE_NAME::Terellian;
     if (Rank >= 0)
     {
         if (lbl_name)
@@ -214,14 +217,14 @@ void UAwardShowDlg::ShowAward()
 
         if (lbl_info)
         {
-            const FRankInfo* Row = UAwardInfoRegistry::FindRank(Rank);
+            const FRankInfo* Row = UAwardInfoRegistry::FindRank(Rank, Empire);
             lbl_info->SetText(Row && !Row->AwardText.IsEmpty() ? FText::FromString(Row->AwardText)
                 : FText::FromString(PlayerCharacter::RankDescription(Rank)));
         }
 
         if (img_rank)
         {
-            if(const auto* Row=UAwardInfoRegistry::FindRank(Rank))
+            if(const auto* Row=UAwardInfoRegistry::FindRank(Rank, Empire))
                 if(auto* Texture=Row->LargeImage.LoadSynchronous())img_rank->SetBrushFromTexture(Texture, true);
             img_rank->SetVisibility(ESlateVisibility::Visible);
         }
@@ -236,7 +239,7 @@ void UAwardShowDlg::ShowAward()
 
         if (img_rank)
         {
-            if(const auto* Row=UAwardInfoRegistry::FindMedal(Medal))
+            if(const auto* Row=UAwardInfoRegistry::FindMedal(Medal, Empire))
                 if(auto* Texture=Row->LargeImage.LoadSynchronous())img_rank->SetBrushFromTexture(Texture, true);
             img_rank->SetVisibility(ESlateVisibility::Visible);
         }

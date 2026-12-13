@@ -111,7 +111,7 @@ FString FS_PlayerGameInfo::GetRankedDisplayName() const
     const bool bEnsignFloor = bStartedAsEnsign || bTrainingGraduate || HasCompletedMission(1, 103);
     const int32 DisplayRank = bEnsignFloor
         ? FMath::Max(Rank, UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : Rank;
-    return FString::Printf(TEXT("%s %s"), UAwardInfoRegistry::RankName(DisplayRank), *Name);
+    return FString::Printf(TEXT("%s %s"), UAwardInfoRegistry::RankName(DisplayRank, static_cast<EEMPIRE_NAME>(Empire)), *Name);
 }
 
 int32 PlayerCharacter::GetRank() const
@@ -150,8 +150,8 @@ FString PlayerCharacter::AwardName() const
         return FString();
 
     const TCHAR* T = bPendingAwardIsRank
-        ? UAwardInfoRegistry::RankName(PendingAwardId)
-        : UAwardInfoRegistry::MedalName(PendingAwardId);
+        ? UAwardInfoRegistry::RankName(PendingAwardId, GetEmpire())
+        : UAwardInfoRegistry::MedalName(PendingAwardId, GetEmpire());
 
     return FString(T ? T : TEXT(""));
 }
@@ -163,15 +163,15 @@ FString PlayerCharacter::AwardDesc() const
 
     if (bPendingAwardIsRank)
     {
-        if (const FRankInfo* Row = UAwardInfoRegistry::FindRank(PendingAwardId); Row && !Row->AwardText.IsEmpty())
+        if (const FRankInfo* Row = UAwardInfoRegistry::FindRank(PendingAwardId, GetEmpire()); Row && !Row->AwardText.IsEmpty())
             return Row->AwardText;
     }
-    else if (const FMedalInfo* Row = UAwardInfoRegistry::FindMedal(PendingAwardId); Row && !Row->AwardText.IsEmpty())
+    else if (const FMedalInfo* Row = UAwardInfoRegistry::FindMedal(PendingAwardId, GetEmpire()); Row && !Row->AwardText.IsEmpty())
         return Row->AwardText;
 
     const TCHAR* T = bPendingAwardIsRank
-        ? UAwardInfoRegistry::RankDescription(PendingAwardId)
-        : UAwardInfoRegistry::MedalDescription(PendingAwardId);
+        ? UAwardInfoRegistry::RankDescription(PendingAwardId, GetEmpire())
+        : UAwardInfoRegistry::MedalDescription(PendingAwardId, GetEmpire());
 
     return FString(T ? T : TEXT(""));
 }
@@ -486,9 +486,27 @@ void PlayerCharacter::SetGunsight(int32 InOnOff) { bGunSight = (InOnOff != 0); b
 // Legacy static rank/medal helpers (compile-safe stubs)
 // ------------------------------------------------------------------
 
-namespace {const char* AwardText(int Kind,int Id,const TCHAR* Text) {static std::map<std::pair<int,int>,std::string> Cache;auto& Value=Cache[{Kind,Id}];const std::string NewValue=TCHAR_TO_UTF8(Text?Text:TEXT(""));if(Value!=NewValue)Value=NewValue;return Value.c_str();}}
-const char* PlayerCharacter::RankName(int32 Id) {return AwardText(0,Id,UAwardInfoRegistry::RankName(Id));}
-const char* PlayerCharacter::RankAbrv(int32 Id) {return AwardText(1,Id,UAwardInfoRegistry::RankAbrv(Id));}
+namespace
+{
+EEMPIRE_NAME AwardDisplayEmpire()
+{
+    const PlayerCharacter* Player = PlayerCharacter::GetCurrentPlayer();
+    return Player ? Player->GetEmpire() : EEMPIRE_NAME::Terellian;
+}
+
+const char* AwardText(int Kind, int Id, const TCHAR* Text)
+{
+    static std::map<std::pair<int, int>, std::string> Cache;
+    const int FactionKind = AwardDisplayEmpire() == EEMPIRE_NAME::Marakan ? Kind + 5 : Kind;
+    auto& Value = Cache[{FactionKind, Id}];
+    const std::string NewValue = TCHAR_TO_UTF8(Text ? Text : TEXT(""));
+    if (Value != NewValue)
+        Value = NewValue;
+    return Value.c_str();
+}
+}
+const char* PlayerCharacter::RankName(int32 Id) {return AwardText(0,Id,UAwardInfoRegistry::RankName(Id, AwardDisplayEmpire()));}
+const char* PlayerCharacter::RankAbrv(int32 Id) {return AwardText(1,Id,UAwardInfoRegistry::RankAbrv(Id, AwardDisplayEmpire()));}
 
 int32 PlayerCharacter::RankFromName(const char* InNameAnsi)
 {
@@ -500,9 +518,9 @@ int32 PlayerCharacter::RankFromName(const FString& InName)
     return UAwardInfoRegistry::RankFromName(InName);
 }
 
-const char* PlayerCharacter::RankDescription(int32 Id) {return AwardText(2,Id,UAwardInfoRegistry::RankDescription(Id));}
-const char* PlayerCharacter::MedalName(int32 Id) {return AwardText(3,Id,UAwardInfoRegistry::MedalName(Id));}
-const char* PlayerCharacter::MedalDescription(int32 Id) {return AwardText(4,Id,UAwardInfoRegistry::MedalDescription(Id));}
+const char* PlayerCharacter::RankDescription(int32 Id) {return AwardText(2,Id,UAwardInfoRegistry::RankDescription(Id, AwardDisplayEmpire()));}
+const char* PlayerCharacter::MedalName(int32 Id) {return AwardText(3,Id,UAwardInfoRegistry::MedalName(Id, AwardDisplayEmpire()));}
+const char* PlayerCharacter::MedalDescription(int32 Id) {return AwardText(4,Id,UAwardInfoRegistry::MedalDescription(Id, AwardDisplayEmpire()));}
 
 
 int32 PlayerCharacter::HullRankRequired(int32 Mask,const FString& Design)

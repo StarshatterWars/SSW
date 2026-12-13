@@ -11,6 +11,8 @@
 */
 
 #include "MissionUIStyle.h"
+#include "FlightPanelStyle.h"
+#include "PlayerCharacter.h"
 #include "Widgets/SToolTip.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Brushes/SlateNoResource.h"
@@ -31,6 +33,52 @@
 #include "Components/TextBlock.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
+
+namespace
+{
+FSlateBrush MakePanelBrush(const FLinearColor& Tint)
+{
+    static const TStrongObjectPtr<UTexture2D> Panel(LoadObject<UTexture2D>(nullptr,
+        TEXT("/Game/UI/Marakan/TiltedPanel.TiltedPanel")));
+    if (!Panel.IsValid())
+        return FSlateColorBrush(Tint);
+
+    FSlateBrush Brush;
+    Brush.SetResourceObject(Panel.Get());
+    Brush.DrawAs = ESlateBrushDrawType::Box;
+    Brush.ImageSize = FVector2D(128.0, 128.0);
+    Brush.Margin = FMargin(.25f);
+    Brush.TintColor = FSlateColor(Tint);
+    return Brush;
+}
+}
+
+bool FlightPanelStyle::IsMarakan()
+{
+    const auto* Pilot = PlayerCharacter::GetCurrentPlayer();
+    return Pilot && Pilot->GetEmpire() == EEMPIRE_NAME::Marakan;
+}
+
+const FSlateBrush& FlightPanelStyle::Glass()
+{
+    static const auto Alliance = MakePanelBrush(FLinearColor(.012f, .024f, .038f, .82f));
+    static const auto Marakan = MakePanelBrush(FLinearColor(.082f, .030f, .025f, .93f));
+    return IsMarakan() ? Marakan : Alliance;
+}
+
+const FSlateBrush& FlightPanelStyle::Window()
+{
+    static const auto Alliance = MakePanelBrush(FLinearColor(.035f, .051f, .069f, 1.f));
+    static const auto Marakan = MakePanelBrush(FLinearColor(.099f, .040f, .027f, 1.f));
+    return IsMarakan() ? Marakan : Alliance;
+}
+
+const FSlateBrush& FlightPanelStyle::TitleBar()
+{
+    static const auto Alliance = MakePanelBrush(FLinearColor(.045f, .088f, .125f, 1.f));
+    static const auto Marakan = MakePanelBrush(FLinearColor(.28f, .067f, .045f, 1.f));
+    return IsMarakan() ? Marakan : Alliance;
+}
 
 namespace MissionUIStyle
 {
@@ -66,23 +114,24 @@ namespace MissionUIStyle
 
     const FTableRowStyle& FlightTableRowStyle()
     {
-        static const FTableRowStyle Style = []()
+        const auto Style = [](const FLinearColor& SelectedTint, const FLinearColor& HoverTint)
         {
             FTableRowStyle Row = FCoreStyle::Get().GetWidgetStyle<FTableRowStyle>("TableView.Row");
-            const FSlateColorBrush Selected(RowSelectedBG);
-            const FSlateColorBrush Hovered(FLinearColor(0.20f, 0.34f, 0.56f));
+            const FSlateColorBrush Selected(SelectedTint);
+            const FSlateColorBrush Hovered(HoverTint);
             Row.SetActiveBrush(Selected).SetInactiveBrush(Selected)
                 .SetActiveHoveredBrush(Hovered).SetInactiveHoveredBrush(Hovered);
             return Row;
-        }();
-        return Style;
+        };
+        static const auto Alliance = Style(RowSelectedBG, FLinearColor(.20f, .34f, .56f));
+        static const auto Marakan = Style(FLinearColor(.28f, .08f, .052f), FLinearColor(.42f, .16f, .086f));
+        return FlightPanelStyle::IsMarakan() ? Marakan : Alliance;
     }
 
     TSharedRef<SWidget> MakeDataPane(TSharedRef<SWidget> Content, FMargin Padding)
     {
         return SNew(SBorder).Padding(Padding)
-            .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-            .BorderBackgroundColor(PanelBG.CopyWithNewOpacity(1.0f))
+            .BorderImage_Lambda([] { return &FlightPanelStyle::Window(); })
             [Content];
     }
 

@@ -19,18 +19,18 @@ public:
     static void Reset();
 
     // Ranks
-    static const FRankInfo* FindRank(int32 RankId);
+    static const FRankInfo* FindRank(int32 RankId, EEMPIRE_NAME Empire = EEMPIRE_NAME::Terellian);
     static int32 RankFromName(const FString& Name);
     static int32 RankForPoints(int32 Points, int32 UnloadedFallback = 0);
-    static const TCHAR* RankName(int32 RankId);
-    static const TCHAR* RankAbrv(int32 RankId);
-    static const TCHAR* RankDescription(int32 RankId);
+    static const TCHAR* RankName(int32 RankId, EEMPIRE_NAME Empire = EEMPIRE_NAME::Terellian);
+    static const TCHAR* RankAbrv(int32 RankId, EEMPIRE_NAME Empire = EEMPIRE_NAME::Terellian);
+    static const TCHAR* RankDescription(int32 RankId, EEMPIRE_NAME Empire = EEMPIRE_NAME::Terellian);
 
     // Medals
-    static const FMedalInfo* FindMedal(int32 MedalId);
-    static const TCHAR* MedalName(int32 MedalId);
-    static const TCHAR* MedalAbrv(int32 MedalId);          // optional if medals don’t have abrv
-    static const TCHAR* MedalDescription(int32 MedalId);
+    static const FMedalInfo* FindMedal(int32 MedalId, EEMPIRE_NAME Empire = EEMPIRE_NAME::Terellian);
+    static const TCHAR* MedalName(int32 MedalId, EEMPIRE_NAME Empire = EEMPIRE_NAME::Terellian);
+    static const TCHAR* MedalAbrv(int32 MedalId);          // optional if medals do not have abrv
+    static const TCHAR* MedalDescription(int32 MedalId, EEMPIRE_NAME Empire = EEMPIRE_NAME::Terellian);
     static void ForEachMedal(TFunctionRef<void(const FMedalInfo&)> Fn);
 
 private:

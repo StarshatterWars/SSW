@@ -185,7 +185,7 @@ TArray<FSortieRow> ReadOrionSortieBoard(const Ship& Carrier, UGameInstance* Inst
                     Row.Callsign = Pilot.Callsign;
                 const bool bEnsign = Pilot.bStartedAsEnsign || Pilot.bTrainingGraduate || Pilot.HasCompletedMission(1, 103);
                 const int32 Rank = bEnsign ? FMath::Max(Pilot.Rank, UAwardInfoRegistry::RankFromName(TEXT("Ensign"))) : Pilot.Rank;
-                Row.Rank = UAwardInfoRegistry::RankName(Rank);
+                Row.Rank = UAwardInfoRegistry::RankName(Rank, static_cast<EEMPIRE_NAME>(Pilot.Empire));
             }
         }
     }
