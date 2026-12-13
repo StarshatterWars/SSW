@@ -631,7 +631,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Please wait",
+			"eventMessage": "Welcome to training mission one, basic spaceflight. You are flying on my wing today. Wait for me to launch first. Once your fighter reaches launch position aboard Archon, the engines will throttle up and the magnetic catapult will send you clear of the bay.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -639,7 +639,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-01",
+			"eventSound": "Train-01-Alliance-01",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -706,7 +706,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Raise your landing gear",
+			"eventMessage": "Once you are clear of the carrier, raise your landing gear. Accelerate to five hundred meters per second and follow me through the first waypoint, ahead and to our right.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -714,7 +714,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-02",
+			"eventSound": "Train-01-Alliance-02",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -781,7 +781,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Basic controls",
+			"eventMessage": "You can fly with a joystick, mouse, or keyboard. The standard fighter controls roll the ship with lateral input. If you prefer spacecraft controls, switch your steering mode to swap roll and yaw.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -789,7 +789,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-03",
+			"eventSound": "Train-01-Alliance-03",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -856,7 +856,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Mouse steering",
+			"eventMessage": "Enable mouse steering if you want to fly with the mouse. While steering, the pointer is reserved for flight. Turn mouse steering off to use your HUD controls again.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -864,7 +864,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-04",
+			"eventSound": "Train-01-Alliance-04",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -931,7 +931,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Navigation system",
+			"eventMessage": "The next waypoint is the small white circled cross on your HUD. If you lose your bearings, engage Auto Nav to line up with the next waypoint.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -939,7 +939,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-05",
+			"eventSound": "Train-01-Alliance-05",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -1006,7 +1006,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Disengage autonav",
+			"eventMessage": "Disengage Auto Nav. Fly the waypoints manually and match the planned speed shown on the right side of your HUD.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -1014,7 +1014,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-06",
+			"eventSound": "Train-01-Alliance-06",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -1081,7 +1081,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Throttle and augmenter",
+			"eventMessage": "Use the throttle to control your speed. The main engine augmenter gives you a short burst of acceleration, but it burns fuel quickly. Save it for when you need it. If you overshoot your target speed, reduce throttle and use the retro thrusters to slow down.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -1089,7 +1089,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-07",
+			"eventSound": "Train-01-Alliance-07",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -1156,7 +1156,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Lateral thrusters",
+			"eventMessage": "Use lateral thrusters to translate while you keep the fighter pointed at the next waypoint. You can move up, down, or sideways without turning the nose.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -1164,7 +1164,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-08",
+			"eventSound": "Train-01-Alliance-08",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
@@ -1231,7 +1231,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Return to base",
+			"eventMessage": "Time to return to Archon. Request inbound clearance before you begin your approach. When flight control clears you, the HUD switches to the instrument landing display. Line up with the approach hoops.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -1239,7 +1239,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-09",
+			"eventSound": "Train-01-Alliance-09",
 			"triggerShip": "Delta",
 			"triggerTarget": "",
 			"eventId": 100,
@@ -1306,7 +1306,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Docking procedure",
+			"eventMessage": "Approach Archon at about two hundred and fifty meters per second. Cut throttle and use retro thrust if you need to slow down. Lower your landing gear at the second or third approach hoop. Get below one hundred meters per second before docking and stay clear of the bay walls.",
 			"eventCaption": "",
 			"eventFade":
 			{
@@ -1314,7 +1314,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventSound": "Train-01-10",
+			"eventSound": "Train-01-Alliance-10",
 			"triggerShip": "",
 			"triggerTarget": "",
 			"eventId": 0,
