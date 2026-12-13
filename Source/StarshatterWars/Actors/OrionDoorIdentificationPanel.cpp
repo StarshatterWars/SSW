@@ -148,7 +148,7 @@ void AOrionDoorIdentificationPanel::SetEnteredDigits(const FString& Digits)
     }
     FString Display = EnteredDigits;
     Display.AppendChars(TEXT("----"), 4 - Display.Len());
-    Readout->SetText(FText::FromString(Display));
+    Readout->SetText(FText::AsCultureInvariant(Display));
 }
 
 void AOrionDoorIdentificationPanel::PressDigit(int32 Digit)

@@ -63,11 +63,33 @@ struct FAfterglowDanceProxy final : public FAnimInstanceProxy
         };
         const double Hook = FMath::Max(FMath::SmoothStep(35.f,37.f,T)-FMath::SmoothStep(67.f,69.f,T),
             FMath::SmoothStep(83.f,85.f,T)-FMath::SmoothStep(115.f,117.f,T));
-        const double Phase = PI*T + (.32-.28*Hook)*Singer;
-        const double Sway = FMath::Sin(Phase);
-        const double Bounce = .5-.5*FMath::Cos(4.*Phase);
-        const double Shift = (2.1+1.6*Hook)*Sway;
-        const double Down = .6+(1.2+Hook)*Bounce;
+        // The pose follows the shared song clock. Phrase offsets, held poses and
+        // release times differ per singer without accumulating timing drift.
+        constexpr double Delay[] = {0.,.092,-.051,.143};
+        constexpr double Energy[] = {.84,.92,1.13,1.04};
+        constexpr int32 Lines[] = {1,0,1,3,2,1,0,2,3,3,0,1,2,0,3,2,1,2,0,1,3,3,0,1,2,0,3,2,1,0,3};
+        const int32 Slot = FMath::Clamp(Singer,0,3);
+        const int32 Line = FMath::Clamp(int32(T/4.f),0,30);
+        const double BarTime = double(T)-4.*Line;
+        const bool Solo = Lines[Line]==Slot;
+        const auto Shape=[](double Clock,double In,double Top,double Hold,double Out)
+        {
+            return FMath::SmoothStep(In,Top,Clock)*(1.-FMath::SmoothStep(Hold,Out,Clock));
+        };
+        const double Local = T-Delay[Slot]*(1.-.68*Hook);
+        const double Phrase = FMath::Fmod(Local+8.,8.);
+        const double Beat = FMath::Fmod(Local+2.,1.);
+        const double Breath = FMath::Sin(Local*(1.45+.075*Slot)+Slot);
+        const double Ease = Shape(BarTime,0.,.56,3.34,4.);
+        const double Turn = Solo ? 0. : FMath::Clamp((Lines[Line]-Slot)*5.4,-12.,12.)*
+            Shape(BarTime,.05,.65,1.17+Slot*.19,2.06+Slot*.19);
+        const double Slow = Shape(Phrase,.08,.89,1.53,2.42)-Shape(Phrase,2.55,3.3,3.9,4.7)
+            +.66*Shape(Phrase,4.86,5.42,5.7,6.12)-.81*Shape(Phrase,6.17,6.78,7.15,7.98);
+        const double Sway=Energy[Slot]*FMath::Lerp(Slow,.76*FMath::Sin(PI*Local)+.21*Slow,Hook);
+        const double Accent=Shape(Beat,0.,.13,.17,.44)+.59*Shape(Beat,.51,.64,.7,.93);
+        const double Bounce=Accent*(.45+.55*Hook)+.16*(1.+Breath);
+        const double Shift=(2.85+1.25*Hook)*Sway;
+        const double Down=.55+(1.1+Hook)*Bounce+.42*FMath::Abs(Sway);
         const auto Pelvis=Index(TEXT("pelvis"));
         if (Pelvis.IsValid())
             Pose[Pelvis].AddToTranslation(ParentRotation(Pelvis).UnrotateVector(FVector(Shift,0,-Down)));
@@ -96,9 +118,14 @@ struct FAfterglowDanceProxy final : public FAnimInstanceProxy
             Aim(Calf,Foot,FVector(Side*1.1+(Offset.X-Shift)*.53,-Knee-1.3+Offset.Y*.53,-49.4+Bend*.53));
             if (FootBone.IsValid()) Rotate(Foot,Previous*ParentRotation(FootBone).Inverse());
         }
-        Rotate(TEXT("spine_01"),FRotator(-2.8*Sway,4.*Sway,1.6*Bounce).Quaternion());
-        Rotate(TEXT("spine_03"),FRotator(-1.6*Sway,4.*Sway,1.).Quaternion());
-        Rotate(TEXT("head"),FRotator(3.2*Sway,-6.*Sway,-2.*Bounce).Quaternion());
+        const double Lean = (Slot==0 ? .65 : 1.) * (Solo ? 1. : .85);
+        const double Nod = Shape(BarTime,.13,.32,.39,.71)+.55*Shape(BarTime,2.59,2.78,2.84,3.28);
+        Rotate(TEXT("spine_01"),FRotator(-3.3*Sway,3.8*Sway+.19*Turn,1.6*Bounce).Quaternion());
+        Rotate(TEXT("spine_03"),FRotator(-1.6*Sway,2.*Sway,1.+1.2*Breath).Quaternion());
+        Rotate(TEXT("clavicle_l"),FRotator(1.7*Breath+.7*Accent,0.,0.).Quaternion());
+        Rotate(TEXT("clavicle_r"),FRotator(-1.3*Breath-Accent,0.,0.).Quaternion());
+        Rotate(TEXT("head"),FRotator(3.1*Sway+Lean*Ease*(Slot%2 ? 2.2 : -1.8),
+            -5.*Sway+.81*Turn,Lean*(4.*Nod-1.4*Breath-1.8*Ease)).Quaternion());
         for (int Side : {-1,1})
         {
             const bool Left = Side>0;
@@ -129,14 +156,22 @@ struct FAfterglowDanceProxy final : public FAnimInstanceProxy
                     Rotate(Joint,FQuat(Across,-.93));
                 continue;
             }
-            const double Cycle = PI*.5*T + (Side<0 ? PI : 0.) + Singer*.42*(1.-Hook);
-            const double Rise = FMath::SmoothStep(-.38,.93,FMath::Sin(Cycle));
-            const double Reach = Hook*FMath::SmoothStep(.18,.96,FMath::Sin(Cycle));
-            const double Out = .5+.5*FMath::Cos(Cycle);
-            Aim(Left ? TEXT("upperarm_l") : TEXT("upperarm_r"), Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"),
-                FVector(Side*(5.+6.*Out),3.+9.*Rise+4.*Reach,-22.+13.*Rise+24.*Reach));
-            Aim(Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"), Left ? TEXT("hand_l") : TEXT("hand_r"),
-                FVector(-Side*(4.+12.*Rise-14.*Reach),10.+6.*Out, -18.+31.*Rise+8.*Reach));
+            // Left and right arms alternate between a relaxed hand, a chest
+            // gesture and a reach. Sustain the refrain before settling.
+            const double GestureTime = FMath::Fmod(Phrase+(Left ? .0 : 4.)+8.,8.);
+            const double Point = Shape(GestureTime,.15,.92,1.48,2.45);
+            const double Open = Shape(GestureTime,2.65,3.32,3.64,4.52);
+            const double Echo = Shape(GestureTime,5.23,5.77,6.15,7.53);
+            const double Strength = (.74+.2*Hook+.22*Ease*(Solo ? 1. : 0.))*Energy[Slot];
+            const double Reach = Hook*Shape(GestureTime,.62,1.22,1.61,2.24);
+            const double Draw = Strength*(Point+.79*Open+.36*Echo);
+            const double Sweep = Open*(Slot%2 ? .73 : 1.)+.24*Echo;
+            const FVector Upper(Side*(4.+7.*Sweep+1.3*Sway),1.5+11.*Draw+5.*Reach,-23.+14.*Draw+22.*Reach);
+            const FVector Lower(-Side*(3.+10.*Draw-11.*Reach-10.*Sweep),10.+6.*Sweep+2.*Breath,-19.+32.*Draw+9.*Reach);
+            Aim(Left ? TEXT("upperarm_l") : TEXT("upperarm_r"),Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"),Upper);
+            Aim(Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"),Left ? TEXT("hand_l") : TEXT("hand_r"),Lower);
+            Rotate(Left ? TEXT("hand_l") : TEXT("hand_r"),
+                FRotator(Side*(5.*Sway+8.*Open),Side*(8.*Point-6.*Echo),5.*Breath).Quaternion());
         }
         return true;
     }

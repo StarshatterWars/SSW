@@ -270,7 +270,8 @@ void UAfterglowStage::OnAudio(const UAudioComponent* Source,const USoundWave* Wa
         const bool Lead=Cue && !Cue->bHarmony;
         const float Attack=Cue ? FMath::Clamp((T-Cue->Start-(Cue->bClosed?.045f:0.f))/.064f,0.f,1.f) : 0.f;
         const float Open=Cue ? (Lead ? 1.f : .81f)*Attack*FMath::Clamp((Cue->End-T)/.09f,0.f,1.f) : 0.f;
-        const float Blink=FMath::Max(0.f,1.f-FMath::Abs(FMath::Fmod(T+.87f*I,3.9f)-1.7f)*12.f);
+        const float BlinkCycle=FMath::Fmod(T+.87f*I+.21f*FMath::Sin(T*.75f+I),3.35f+I*.31f);
+        const float Blink=FMath::SmoothStep(1.51f,1.59f,BlinkCycle)*(1.f-FMath::SmoothStep(1.60f,1.73f,BlinkCycle));
         Member->SetMorphTarget(TEXT("jawOpen"),Open*(.42f+.10f*FMath::Sin(18*T)));
         Member->SetMorphTarget(TEXT("mouthFunnel"),Cue && Cue->bRounded ? Open*.42f:0.f);
         Member->SetMorphTarget(TEXT("eyeBlinkLeft"),Blink);
@@ -278,7 +279,8 @@ void UAfterglowStage::OnAudio(const UAudioComponent* Source,const USoundWave* Wa
         Member->SetMorphTarget(TEXT("mouthSmileLeft"),Lead?.14f:.24f);
         Member->SetMorphTarget(TEXT("mouthSmileRight"),Lead?.14f:.24f);
         Member->SetRelativeLocation(StageTop + UAfterglowDance::StagePosition(T,I));
-        Member->SetRelativeRotation(FRotator(0.,180.+(Lead?3.:7.)*FMath::Sin(T*PI+I*.35f),0.));
+        const double Facing = 2.5*FMath::Sin(T*1.36+I*.95)+1.3*FMath::Sin(T*.69+I);
+        Member->SetRelativeRotation(FRotator(0.,180.+Facing,0.));
     }
 }
 
