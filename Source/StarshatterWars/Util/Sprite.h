@@ -42,8 +42,6 @@ public:
 	virtual ~Sprite();
 
 	// operations
-	virtual void   Render(Video* video, DWORD flags);
-	virtual void   Render2D(Video* video);
 	virtual void   Update();
 	virtual void   Scale(double scale);
 	virtual void   Rescale(double scale);

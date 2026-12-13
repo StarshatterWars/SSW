@@ -29,7 +29,11 @@
 #include "Math/Color.h"
 #include "Math/Vector.h"
 
-static VertexSet vset4(4);
+#include "HUDView.h"
+#include "Engine/Texture2D.h"
+#include "Rendering/DrawElements.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Styling/CoreStyle.h"
 
 // +--------------------------------------------------------------------+
 
@@ -312,663 +316,169 @@ bool View::ClipLine(double& x1, double& y1, double& x2, double& y2)
     return true;
 }
 
-void
-View::DrawLine(int x1, int y1, int x2, int y2, const FColor& color, int blend)
+namespace
 {
-    if (!screen || !screen->GetVideo()) return;
-
-    if (ClipLine(x1, y1, x2, y2)) {
-        float points[4];
-
-        points[0] = (float)(rect.x + x1);
-        points[1] = (float)(rect.y + y1);
-        points[2] = (float)(rect.x + x2);
-        points[3] = (float)(rect.y + y2);
-
-        Video* video = screen->GetVideo();
-        video->DrawScreenLines(1, points, color, blend);
-    }
+HUDView* ActiveViewPaint()
+{
+    HUDView* Hud = HUDView::GetInstance();
+    return Hud && Hud->HasPaint() ? Hud : nullptr;
 }
 
-// +--------------------------------------------------------------------+
-
-void
-View::DrawRect(int x1, int y1, int x2, int y2, const FColor& color, int blend)
+void PaintViewBox(const Rect& Bounds, int X1, int Y1, int X2, int Y2,
+                  const FSlateBrush& Brush, FColor Color)
 {
-    if (!screen || !screen->GetVideo()) return;
-
-    sort(x1, x2);
-    sort(y1, y2);
-
-    if (x1 > rect.w || x2 < 0 || y1 > rect.h || y2 < 0)
-        return;
-
-    float points[16];
-
-    points[0] = (float)(rect.x + x1);
-    points[1] = (float)(rect.y + y1);
-    points[2] = (float)(rect.x + x2);
-    points[3] = (float)(rect.y + y1);
-
-    points[4] = (float)(rect.x + x2);
-    points[5] = (float)(rect.y + y1);
-    points[6] = (float)(rect.x + x2);
-    points[7] = (float)(rect.y + y2);
-
-    points[8] = (float)(rect.x + x2);
-    points[9] = (float)(rect.y + y2);
-    points[10] = (float)(rect.x + x1);
-    points[11] = (float)(rect.y + y2);
-
-    points[12] = (float)(rect.x + x1);
-    points[13] = (float)(rect.y + y2);
-    points[14] = (float)(rect.x + x1);
-    points[15] = (float)(rect.y + y1);
-
-    Video* video = screen->GetVideo();
-    video->DrawScreenLines(4, points, color, blend);
+    auto* Hud = ActiveViewPaint();
+    if (!Hud || X1 == X2 || Y1 == Y2) return;
+    const FVector2f Origin(Bounds.x + FMath::Min(X1,X2), Bounds.y + FMath::Min(Y1,Y2));
+    const FVector2f Size(FMath::Abs(X2-X1), FMath::Abs(Y2-Y1));
+    FSlateDrawElement::MakeBox(Hud->GetPaintContext()->OutDrawElements, Hud->GetPaintLayer(),
+        Hud->GetPaintGeometry()->ToPaintGeometry(Size,FSlateLayoutTransform(Origin)),
+        &Brush, ESlateDrawEffect::None, FLinearColor(Color));
+}
 }
 
-void
-View::DrawRect(const Rect& r, const FColor& color, int blend)
+void View::DrawLine(int X1,int Y1,int X2,int Y2,const FColor& Color,int Blend)
 {
-    DrawRect(r.x, r.y, r.x + r.w, r.y + r.h, color, blend);
+    if (!ActiveViewPaint() || !ClipLine(X1,Y1,X2,Y2)) return;
+    const FVector Points[] = {FVector(X1,Y1,0),FVector(X2,Y2,0)};
+    DrawLines(2,Points,Color,Blend);
 }
 
-// +--------------------------------------------------------------------+
-
-void
-View::FillRect(int x1, int y1, int x2, int y2, const FColor& color, int blend)
+void View::DrawRect(int X1,int Y1,int X2,int Y2,const FColor& Color,int Blend)
 {
-    if (!screen)
-        return;
-
-    Video* video = screen->GetVideo();
-    if (!video)
-        return;
-
-    sort(x1, x2);
-    sort(y1, y2);
-
-    if (x1 > rect.w || x2 < 0 || y1 > rect.h || y2 < 0)
-        return;
-
-    vset4.space = VertexSet::SCREEN_SPACE;
-
-    for (int i = 0; i < 4; i++) {
-        // VertexSet::diffuse is FColor* in your UE port:
-        vset4.diffuse[i] = color;
-
-        // If specular is DWORD*, keep it DWORD:
-        // (If specular is also FColor*, change this to FColor::Black)
-        vset4.specular[i] = FColor::Black;
-    }
-
-    vset4.s_loc[0].X = (float)(rect.x + x1) - 0.5f;
-    vset4.s_loc[0].Y = (float)(rect.y + y1) - 0.5f;
-    vset4.s_loc[0].Z = 0.0f;
-    vset4.rw[0] = 1.0f;
-    vset4.tu[0] = 0.0f;
-    vset4.tv[0] = 0.0f;
-
-    vset4.s_loc[1].X = (float)(rect.x + x2) - 0.5f;
-    vset4.s_loc[1].Y = (float)(rect.y + y1) - 0.5f;
-    vset4.s_loc[1].Z = 0.0f;
-    vset4.rw[1] = 1.0f;
-    vset4.tu[1] = 1.0f;
-    vset4.tv[1] = 0.0f;
-
-    vset4.s_loc[2].X = (float)(rect.x + x2) - 0.5f;
-    vset4.s_loc[2].Y = (float)(rect.y + y2) - 0.5f;
-    vset4.s_loc[2].Z = 0.0f;
-    vset4.rw[2] = 1.0f;
-    vset4.tu[2] = 1.0f;
-    vset4.tv[2] = 1.0f;
-
-    vset4.s_loc[3].X = (float)(rect.x + x1) - 0.5f;
-    vset4.s_loc[3].Y = (float)(rect.y + y2) - 0.5f;
-    vset4.s_loc[3].Z = 0.0f;
-    vset4.rw[3] = 1.0f;
-    vset4.tu[3] = 0.0f;
-    vset4.tv[3] = 1.0f;
-
-    Poly poly(0);
-    poly.nverts = 4;
-    poly.vertex_set = &vset4;
-    poly.verts[0] = 0;
-    poly.verts[1] = 1;
-    poly.verts[2] = 2;
-    poly.verts[3] = 3;
-
-    video->DrawScreenPolys(1, &poly, blend);
+    const FVector Points[] = {FVector(X1,Y1,0),FVector(X2,Y1,0),FVector(X2,Y2,0),FVector(X1,Y2,0)};
+    DrawPoly(4,Points,Color,Blend);
 }
 
-void
-View::FillRect(const Rect& r, const FColor& color, int blend)
+void View::DrawRect(const Rect& R,const FColor& Color,int Blend)
 {
-    FillRect(r.x, r.y, r.x + r.w, r.y + r.h, color, blend);
+    DrawRect(R.x,R.y,R.x+R.w,R.y+R.h,Color,Blend);
 }
 
-// +--------------------------------------------------------------------+
-
-void
-View::DrawLines(int nPts, const FVector* pts, const FColor& color, int blend)
+void View::FillRect(int X1,int Y1,int X2,int Y2,const FColor& Color,int)
 {
-    if (nPts < 2 || nPts > 16)
-        return;
-
-    if (!screen || !screen->GetVideo())
-        return;
-
-    float f[64];
-    int   n = 0;
-
-    for (int i = 0; i < nPts - 1; i++) {
-        f[n++] = (float)rect.x + (float)pts[i].X;
-        f[n++] = (float)rect.y + (float)pts[i].Y;
-        f[n++] = (float)rect.x + (float)pts[i + 1].X;
-        f[n++] = (float)rect.y + (float)pts[i + 1].Y;
-    }
-
-    Video* video = screen->GetVideo();
-    video->DrawScreenLines(nPts - 1, f, color, blend);
+    if (ActiveViewPaint()) PaintViewBox(rect,X1,Y1,X2,Y2,*FCoreStyle::Get().GetBrush("WhiteBrush"),Color);
 }
 
-void
-View::DrawPoly(int nPts, const FVector* pts, const FColor& color, int blend)
+void View::FillRect(const Rect& R,const FColor& Color,int Blend)
 {
-    if (nPts < 3 || nPts > 8)
-        return;
-
-    if (!screen || !screen->GetVideo())
-        return;
-
-    float f[32];
-    int   n = 0;
-
-    for (int i = 0; i < nPts - 1; i++) {
-        f[n++] = (float)rect.x + (float)pts[i].X;
-        f[n++] = (float)rect.y + (float)pts[i].Y;
-        f[n++] = (float)rect.x + (float)pts[i + 1].X;
-        f[n++] = (float)rect.y + (float)pts[i + 1].Y;
-    }
-
-    f[n++] = (float)rect.x + (float)pts[nPts - 1].X;
-    f[n++] = (float)rect.y + (float)pts[nPts - 1].Y;
-    f[n++] = (float)rect.x + (float)pts[0].X;
-    f[n++] = (float)rect.y + (float)pts[0].Y;
-
-    Video* video = screen->GetVideo();
-    video->DrawScreenLines(nPts, f, color, blend);
+    FillRect(R.x,R.y,R.x+R.w,R.y+R.h,Color,Blend);
 }
 
-void
-View::FillPoly(int nPts, const FVector* pts, const FColor& color, int blend)
+void View::DrawLines(int Count,const FVector* Points,const FColor& Color,int)
 {
-    if (nPts < 3 || nPts > 4)
-        return;
-
-    if (!screen)
-        return;
-
-    Video* video = screen->GetVideo();
-    if (!video)
-        return;
-
-    vset4.space = VertexSet::SCREEN_SPACE;
-
-    for (int i = 0; i < nPts; i++) {
-        // VertexSet::diffuse is FColor*
-        vset4.diffuse[i] = color;
-
-        // Screen-space vertex position
-        vset4.s_loc[i].X = (float)(rect.x + (int)pts[i].X) - 0.5f;
-        vset4.s_loc[i].Y = (float)(rect.y + (int)pts[i].Y) - 0.5f;
-        vset4.s_loc[i].Z = 0.0f;
-
-        vset4.rw[i] = 1.0f;
-        vset4.tu[i] = 0.0f;
-        vset4.tv[i] = 0.0f;
-
-        if (vset4.specular)
-            vset4.specular[i] = FColor::Black;
-    }
-
-    Poly poly(0);
-    poly.nverts = nPts;
-    poly.vertex_set = &vset4;
-
-    poly.verts[0] = 0;
-    poly.verts[1] = 1;
-    poly.verts[2] = 2;
-    poly.verts[3] = 3;
-
-    video->DrawScreenPolys(1, &poly, blend);
+    auto* Hud = ActiveViewPaint();
+    if (!Hud || !Points || Count < 2) return;
+    TArray<FVector2D> Path;
+    Path.Reserve(Count);
+    for (int I=0; I<Count; ++I) Path.Emplace(rect.x+Points[I].X,rect.y+Points[I].Y);
+    FSlateDrawElement::MakeLines(Hud->GetPaintContext()->OutDrawElements, Hud->GetPaintLayer(),
+        Hud->GetPaintGeometry()->ToPaintGeometry(), Path, ESlateDrawEffect::None, FLinearColor(Color), true, 1.f);
 }
 
-// +--------------------------------------------------------------------+
-
-void
-View::DrawBitmap(int x1, int y1, int x2, int y2, Bitmap* img, int blend)
+void View::DrawPoly(int Count,const FVector* Points,const FColor& Color,int Blend)
 {
-    Rect clip_rect;
-    clip_rect.w = rect.w;
-    clip_rect.h = rect.h;
-
-    ClipBitmap(x1, y1, x2, y2, img, FColor::White, blend, clip_rect);
+    if (!ActiveViewPaint() || !Points || Count < 2) return;
+    TArray<FVector> Closed(Points,Count);
+    Closed.Add(Points[0]);
+    DrawLines(Closed.Num(),Closed.GetData(),Color,Blend);
 }
 
-void
-View::FadeBitmap(int x1, int y1, int x2, int y2, Bitmap* img, const FColor& c, int blend)
+void View::FillPoly(int Count,const FVector* Points,const FColor& Color,int)
 {
-    Rect clip_rect;
-    clip_rect.w = rect.w;
-    clip_rect.h = rect.h;
-
-    ClipBitmap(x1, y1, x2, y2, img, c, blend, clip_rect);
+    auto* Hud = ActiveViewPaint();
+    if (!Hud || !Points || Count < 3 || Count > MAX_uint16) return;
+    const auto Transform = Hud->GetPaintGeometry()->GetAccumulatedRenderTransform();
+    const auto Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FCoreStyle::Get().GetBrush("WhiteBrush"));
+    TArray<FSlateVertex> Vertices;
+    TArray<SlateIndex> Indices;
+    Vertices.Reserve(Count);
+    Indices.Reserve((Count-2)*3);
+    for (int I=0; I<Count; ++I)
+    {
+        const FVector2f Pos(rect.x+Points[I].X,rect.y+Points[I].Y);
+        Vertices.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Transform,Pos,FVector2f(.5f,.5f),Color));
+        if (I>=2) { Indices.Add(0); Indices.Add(I-1); Indices.Add(I); }
+    }
+    FSlateDrawElement::MakeCustomVerts(Hud->GetPaintContext()->OutDrawElements,Hud->GetPaintLayer(),Handle,Vertices,Indices,nullptr,0,0);
 }
 
-void
-View::ClipBitmap(int x1, int y1, int x2, int y2, Bitmap* img, const FColor& c, int blend, const Rect& clip_rect)
+void View::DrawTextureRect(int X1,int Y1,int X2,int Y2,UTexture2D* Texture,FColor Tint,float Radians)
 {
-    if (!screen || !img)
+    if (!Texture || !ActiveViewPaint()) return;
+    FSlateBrush Brush;
+    Brush.SetResourceObject(Texture);
+    if (FMath::IsNearlyZero(Radians))
+    {
+        PaintViewBox(rect,X1,Y1,X2,Y2,Brush,Tint);
         return;
-
-    Video* video = screen->GetVideo();
-    if (!video)
-        return;
-
-    Rect clip = clip_rect;
-
-    // clip the clip rect to the window rect:
-    if (clip.x < 0) {
-        clip.w -= clip.x;
-        clip.x = 0;
     }
-
-    if (clip.x + clip.w > rect.w) {
-        clip.w -= (clip.x + clip.w - rect.w);
-    }
-
-    if (clip.y < 0) {
-        clip.h -= clip.y;
-        clip.y = 0;
-    }
-
-    if (clip.y + clip.h > rect.h) {
-        clip.h -= (clip.y + clip.h - rect.h);
-    }
-
-    // now clip the bitmap to the validated clip rect:
-    sort(x1, x2);
-    sort(y1, y2);
-
-    if (x1 > clip.x + clip.w || x2 < clip.x || y1 > clip.y + clip.h || y2 < clip.y)
-        return;
-
-    vset4.space = VertexSet::SCREEN_SPACE;
-
-    // VertexSet::diffuse is FColor* in your UE port:
-    for (int i = 0; i < 4; i++) {
-        vset4.diffuse[i] = c;
-
-        if (vset4.specular)
-            vset4.specular[i] = FColor::Black;
-    }
-
-    float u1 = 0.0f;
-    float u2 = 1.0f;
-    float v1 = 0.0f;
-    float v2 = 1.0f;
-
-    const float iw = (float)(x2 - x1);
-    const float ih = (float)(y2 - y1);
-
-    const int x3 = clip.x + clip.w;
-    const int y3 = clip.y + clip.h;
-
-    if (iw <= 0.0f || ih <= 0.0f)
-        return;
-
-    if (x1 < clip.x) {
-        u1 = (clip.x - x1) / iw;
-        x1 = clip.x;
-    }
-
-    if (x2 > x3) {
-        u2 = 1.0f - (x2 - x3) / iw;
-        x2 = x3;
-    }
-
-    if (y1 < clip.y) {
-        v1 = (clip.y - y1) / ih;
-        y1 = clip.y;
-    }
-
-    if (y2 > y3) {
-        v2 = 1.0f - (y2 - y3) / ih;
-        y2 = y3;
-    }
-
-    vset4.s_loc[0].X = (float)(rect.x + x1) - 0.5f;
-    vset4.s_loc[0].Y = (float)(rect.y + y1) - 0.5f;
-    vset4.s_loc[0].Z = 0.0f;
-    vset4.rw[0] = 1.0f;
-    vset4.tu[0] = u1;
-    vset4.tv[0] = v1;
-
-    vset4.s_loc[1].X = (float)(rect.x + x2) - 0.5f;
-    vset4.s_loc[1].Y = (float)(rect.y + y1) - 0.5f;
-    vset4.s_loc[1].Z = 0.0f;
-    vset4.rw[1] = 1.0f;
-    vset4.tu[1] = u2;
-    vset4.tv[1] = v1;
-
-    vset4.s_loc[2].X = (float)(rect.x + x2) - 0.5f;
-    vset4.s_loc[2].Y = (float)(rect.y + y2) - 0.5f;
-    vset4.s_loc[2].Z = 0.0f;
-    vset4.rw[2] = 1.0f;
-    vset4.tu[2] = u2;
-    vset4.tv[2] = v2;
-
-    vset4.s_loc[3].X = (float)(rect.x + x1) - 0.5f;
-    vset4.s_loc[3].Y = (float)(rect.y + y2) - 0.5f;
-    vset4.s_loc[3].Z = 0.0f;
-    vset4.rw[3] = 1.0f;
-    vset4.tu[3] = u1;
-    vset4.tv[3] = v2;
-
-    Material mtl;
-    mtl.tex_diffuse = img;
-
-    Poly poly(0);
-    poly.nverts = 4;
-    poly.vertex_set = &vset4;
-    poly.material = &mtl;
-    poly.verts[0] = 0;
-    poly.verts[1] = 1;
-    poly.verts[2] = 2;
-    poly.verts[3] = 3;
-
-    video->SetRenderState(Video::TEXTURE_WRAP, 0);
-    video->DrawScreenPolys(1, &poly, blend);
-    video->SetRenderState(Video::TEXTURE_WRAP, 1);
+    auto* Hud = ActiveViewPaint();
+    const FVector2f Origin(rect.x + X1, rect.y + Y1);
+    const FVector2f Size(X2-X1, Y2-Y1);
+    FSlateDrawElement::MakeRotatedBox(Hud->GetPaintContext()->OutDrawElements, Hud->GetPaintLayer(),
+        Hud->GetPaintGeometry()->ToPaintGeometry(Size, FSlateLayoutTransform(Origin)),
+        &Brush, ESlateDrawEffect::None, Radians, TOptional<FVector2D>(),
+        FSlateDrawElement::RelativeToElement, FLinearColor(Tint));
 }
 
-// +--------------------------------------------------------------------+
-
-void
-View::TileBitmap(int x1, int y1, int x2, int y2, Bitmap* img, int blend)
+void View::DrawBitmap(int X1,int Y1,int X2,int Y2,Bitmap* Image,int)
 {
-    if (!screen)
-        return;
-
-    Video* video = screen->GetVideo();
-    if (!video)
-        return;
-
-    if (!img || !img->Width() || !img->Height())
-        return;
-
-    vset4.space = VertexSet::SCREEN_SPACE;
-
-    // VertexSet::diffuse is FColor* in your UE port:
-    for (int i = 0; i < 4; i++) {
-        vset4.diffuse[i] = FColor::White;
-
-        if (vset4.specular)
-            vset4.specular[i] = FColor::Black;
-    }
-
-    // Tile scale based on window rect vs bitmap size (original intent):
-    const float xscale = (float)rect.w / (float)img->Width();
-    const float yscale = (float)rect.h / (float)img->Height();
-
-    vset4.s_loc[0].X = (float)(rect.x + x1) - 0.5f;
-    vset4.s_loc[0].Y = (float)(rect.y + y1) - 0.5f;
-    vset4.s_loc[0].Z = 0.0f;
-    vset4.rw[0] = 1.0f;
-    vset4.tu[0] = 0.0f;
-    vset4.tv[0] = 0.0f;
-
-    vset4.s_loc[1].X = (float)(rect.x + x2) - 0.5f;
-    vset4.s_loc[1].Y = (float)(rect.y + y1) - 0.5f;
-    vset4.s_loc[1].Z = 0.0f;
-    vset4.rw[1] = 1.0f;
-    vset4.tu[1] = xscale;
-    vset4.tv[1] = 0.0f;
-
-    vset4.s_loc[2].X = (float)(rect.x + x2) - 0.5f;
-    vset4.s_loc[2].Y = (float)(rect.y + y2) - 0.5f;
-    vset4.s_loc[2].Z = 0.0f;
-    vset4.rw[2] = 1.0f;
-    vset4.tu[2] = xscale;
-    vset4.tv[2] = yscale;
-
-    vset4.s_loc[3].X = (float)(rect.x + x1) - 0.5f;
-    vset4.s_loc[3].Y = (float)(rect.y + y2) - 0.5f;
-    vset4.s_loc[3].Z = 0.0f;
-    vset4.rw[3] = 1.0f;
-    vset4.tu[3] = 0.0f;
-    vset4.tv[3] = yscale;
-
-    Material mtl;
-    mtl.tex_diffuse = img;
-
-    Poly poly(0);
-    poly.nverts = 4;
-    poly.vertex_set = &vset4;
-    poly.material = &mtl;
-    poly.verts[0] = 0;
-    poly.verts[1] = 1;
-    poly.verts[2] = 2;
-    poly.verts[3] = 3;
-
-    video->DrawScreenPolys(1, &poly, blend);
+    if (Image) DrawTextureRect(X1,Y1,X2,Y2,Image->GetTexture(),FColor::White);
 }
 
-
-// +--------------------------------------------------------------------+
-
-static float ellipse_pts[256];
-
-void
-View::DrawEllipse(int x1, int y1, int x2, int y2, const FColor& color, int blend)
+void View::FadeBitmap(int X1,int Y1,int X2,int Y2,Bitmap* Image,const FColor& Tint,int)
 {
-    Video* video = screen ? screen->GetVideo() : 0;
-    if (!video) return;
-
-    sort(x1, x2);
-    sort(y1, y2);
-
-    if (x1 > rect.w || x2 < 0 || y1 > rect.h || y2 < 0)
-        return;
-
-    double w2 = (x2 - x1) / 2.0;
-    double h2 = (y2 - y1) / 2.0;
-    double cx = rect.x + x1 + w2;
-    double cy = rect.y + y1 + h2;
-    double r = w2;
-    int    ns = 4;
-    int    np = 0;
-
-    if (h2 > r) r = h2;
-    if (r > 2 * ns) ns = (int)(r / 2);
-    if (ns > 64) ns = 64;
-
-    double theta = 0;
-    double dt = (PI / 2) / ns;
-
-    // quadrant 1 (lower right):
-    if (cx < (rect.x + rect.w) && cy < (rect.y + rect.h)) {
-        theta = 0;
-        np = 0;
-
-        for (int i = 0; i < ns; i++) {
-            double ex1 = x1 + w2 + cos(theta) * w2;
-            double ey1 = y1 + h2 + sin(theta) * h2;
-
-            theta += dt;
-
-            double ex2 = x1 + w2 + cos(theta) * w2;
-            double ey2 = y1 + h2 + sin(theta) * h2;
-
-            if (ClipLine(ex1, ey1, ex2, ey2)) {
-                ellipse_pts[np++] = (float)(rect.x + ex1);
-                ellipse_pts[np++] = (float)(rect.y + ey1);
-                ellipse_pts[np++] = (float)(rect.x + ex2);
-                ellipse_pts[np++] = (float)(rect.y + ey2);
-            }
-        }
-
-        video->DrawScreenLines(np / 4, ellipse_pts, color, blend);
-    }
-
-    // quadrant 2 (lower left):
-    if (cx > rect.x && cy < (rect.y + rect.h)) {
-        theta = 90 * DEGREES;
-        np = 0;
-
-        for (int i = 0; i < ns; i++) {
-            double ex1 = x1 + w2 + cos(theta) * w2;
-            double ey1 = y1 + h2 + sin(theta) * h2;
-
-            theta += dt;
-
-            double ex2 = x1 + w2 + cos(theta) * w2;
-            double ey2 = y1 + h2 + sin(theta) * h2;
-
-            if (ClipLine(ex1, ey1, ex2, ey2)) {
-                ellipse_pts[np++] = (float)(rect.x + ex1);
-                ellipse_pts[np++] = (float)(rect.y + ey1);
-                ellipse_pts[np++] = (float)(rect.x + ex2);
-                ellipse_pts[np++] = (float)(rect.y + ey2);
-            }
-        }
-
-        video->DrawScreenLines(np / 4, ellipse_pts, color, blend);
-    }
-
-    // quadrant 3 (upper left):
-    if (cx > rect.x && cy > rect.y) {
-        theta = 180 * DEGREES;
-        np = 0;
-
-        for (int i = 0; i < ns; i++) {
-            double ex1 = x1 + w2 + cos(theta) * w2;
-            double ey1 = y1 + h2 + sin(theta) * h2;
-
-            theta += dt;
-
-            double ex2 = x1 + w2 + cos(theta) * w2;
-            double ey2 = y1 + h2 + sin(theta) * h2;
-
-            if (ClipLine(ex1, ey1, ex2, ey2)) {
-                ellipse_pts[np++] = (float)(rect.x + ex1);
-                ellipse_pts[np++] = (float)(rect.y + ey1);
-                ellipse_pts[np++] = (float)(rect.x + ex2);
-                ellipse_pts[np++] = (float)(rect.y + ey2);
-            }
-        }
-
-        video->DrawScreenLines(np / 4, ellipse_pts, color, blend);
-    }
-
-    // quadrant 4 (upper right):
-    if (cx < (rect.x + rect.w) && cy > rect.y) {
-        theta = 270 * DEGREES;
-        np = 0;
-
-        for (int i = 0; i < ns; i++) {
-            double ex1 = x1 + w2 + cos(theta) * w2;
-            double ey1 = y1 + h2 + sin(theta) * h2;
-
-            theta += dt;
-
-            double ex2 = x1 + w2 + cos(theta) * w2;
-            double ey2 = y1 + h2 + sin(theta) * h2;
-
-            if (ClipLine(ex1, ey1, ex2, ey2)) {
-                ellipse_pts[np++] = (float)(rect.x + ex1);
-                ellipse_pts[np++] = (float)(rect.y + ey1);
-                ellipse_pts[np++] = (float)(rect.x + ex2);
-                ellipse_pts[np++] = (float)(rect.y + ey2);
-            }
-        }
-
-        video->DrawScreenLines(np / 4, ellipse_pts, color, blend);
-    }
+    if (Image) DrawTextureRect(X1,Y1,X2,Y2,Image->GetTexture(),Tint);
 }
 
-void
-View::FillEllipse(int x1, int y1, int x2, int y2, const FColor& color, int blend)
+void View::ClipBitmap(int X1,int Y1,int X2,int Y2,Bitmap* Image,const FColor& Tint,int Blend,const Rect& Clip)
 {
-    Video* video = screen ? screen->GetVideo() : 0;
-    if (!video) return;
-
-    sort(x1, x2);
-    sort(y1, y2);
-
-    if (x1 > rect.w || x2 < 0 || y1 > rect.h || y2 < 0)
-        return;
-
-    double w2 = (x2 - x1) / 2.0;
-    double h2 = (y2 - y1) / 2.0;
-    double cx = x1 + w2;
-    double cy = y1 + h2;
-    double r = w2;
-    int    ns = 4;
-
-    if (h2 > r) r = h2;
-    if (r > 2 * ns) ns = (int)(r / 2);
-    if (ns > 64) ns = 64;
-
-    double theta = -PI / 2;
-    double dt = PI / ns;
-
-    for (int i = 0; i < ns; i++) {
-        double ex1 = cos(theta) * w2;
-        double ey1 = sin(theta) * h2;
-
-        theta += dt;
-
-        double ex2 = cos(theta) * w2;
-        double ey2 = sin(theta) * h2;
-
-        FVector pts[4];
-
-        pts[0].X = (float)(cx - ex1);
-        pts[0].Y = (float)(cy + ey1);
-
-        pts[1].X = (float)(cx + ex1);
-        pts[1].Y = (float)(cy + ey1);
-
-        pts[2].X = (float)(cx + ex2);
-        pts[2].Y = (float)(cy + ey2);
-
-        pts[3].X = (float)(cx - ex2);
-        pts[3].Y = (float)(cy + ey2);
-
-        if (pts[0].X > rect.w && pts[3].X > rect.w) continue;
-        if (pts[1].X < 0 && pts[2].X < 0) continue;
-        if (pts[0].Y > rect.h) return;
-        if (pts[2].Y < 0) continue;
-
-        if (pts[0].X < 0) pts[0].X = 0;
-        if (pts[3].X < 0) pts[3].X = 0;
-        if (pts[1].X > rect.w) pts[1].X = (float)rect.w;
-        if (pts[2].X > rect.w) pts[2].X = (float)rect.w;
-
-        if (pts[0].Y < 0) pts[0].Y = 0;
-        if (pts[1].Y < 0) pts[1].Y = 0;
-        if (pts[2].Y > rect.h) pts[2].Y = (float)rect.h;
-        if (pts[3].Y > rect.h) pts[3].Y = (float)rect.h;
-
-        FillPoly(4, pts, color, blend);
-    }
+    auto* Hud = ActiveViewPaint();
+    if (!Hud || !Image) return;
+    auto& Elements = Hud->GetPaintContext()->OutDrawElements;
+    const Rect R = ClipRect(Clip);
+    Elements.PushClip(FSlateClippingZone(Hud->GetPaintGeometry()->ToPaintGeometry(
+        FVector2f(R.w,R.h),FSlateLayoutTransform(FVector2f(R.x,R.y)))));
+    FadeBitmap(X1,Y1,X2,Y2,Image,Tint,Blend);
+    Elements.PopClip();
 }
 
-// +--------------------------------------------------------------------+
+void View::TileBitmap(int X1,int Y1,int X2,int Y2,Bitmap* Image,int)
+{
+    if (!ActiveViewPaint() || !Image || !Image->GetTexture()) return;
+    FSlateBrush Brush;
+    Brush.SetResourceObject(Image->GetTexture());
+    Brush.ImageSize = FVector2D(Image->Width(),Image->Height());
+    Brush.Tiling = ESlateBrushTileType::Both;
+    PaintViewBox(rect,X1,Y1,X2,Y2,Brush,FColor::White);
+}
+
+namespace
+{
+void ViewEllipsePoints(FVector (&Points)[48],int X1,int Y1,int X2,int Y2)
+{
+    for (int I=0; I<48; ++I)
+    {
+        const double Angle = I * UE_TWO_PI / 48;
+        Points[I] = FVector(.5*(X1+X2+(X2-X1)*FMath::Cos(Angle)),.5*(Y1+Y2+(Y2-Y1)*FMath::Sin(Angle)),0);
+    }
+}
+}
+void View::DrawEllipse(int X1,int Y1,int X2,int Y2,const FColor& Color,int Blend)
+{
+    if (!ActiveViewPaint()) return;
+    FVector Points[48];
+    ViewEllipsePoints(Points,X1,Y1,X2,Y2);
+    DrawPoly(48,Points,Color,Blend);
+}
+void View::FillEllipse(int X1,int Y1,int X2,int Y2,const FColor& Color,int Blend)
+{
+    if (!ActiveViewPaint()) return;
+    FVector Points[48];
+    ViewEllipsePoints(Points,X1,Y1,X2,Y2);
+    FillPoly(48,Points,Color,Blend);
+}
 
 void View::ExecFrame()
 { 

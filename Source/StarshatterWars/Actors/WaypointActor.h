@@ -19,7 +19,7 @@ public:
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Navigation|Appearance") TObjectPtr<class UTextRenderComponent> WaypointLabel;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Navigation|Appearance") bool bShowWorldLabel=false;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Navigation|Appearance",meta=(ClampMin="10")) float MarkerHeight=240;
-    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Navigation|Appearance",meta=(ClampMin="5")) float MarkerWidth=100;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Navigation|Appearance",meta=(ClampMin="5")) float MarkerWidth=240;
 private:
     UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> MarkerMaterial;
     void RebuildMarker();

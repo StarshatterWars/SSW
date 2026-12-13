@@ -78,6 +78,7 @@
 class Screen;
 class Window;     
 class Bitmap;
+class UTexture2D;
 class SystemFont;
 class FontManager;
 class SimProjector;
@@ -172,6 +173,7 @@ public:
     void FillRect(int x1, int y1, int x2, int y2, const FColor& color, int blend = 0);
     void FillRect(const Rect& r, const FColor& color, int alpha = 0);
 
+    void DrawTextureRect(int X1, int Y1, int X2, int Y2, UTexture2D* Texture, FColor Tint, float Radians = 0.f);
     void DrawBitmap(int x1, int y1, int x2, int y2, Bitmap* img, int blend = 0);
     void FadeBitmap(int x1, int y1, int x2, int y2, Bitmap* img, const FColor& c, int blend);
     void ClipBitmap(int x1, int y1, int x2, int y2, Bitmap* img, const FColor& c, int blend, const Rect& clip);

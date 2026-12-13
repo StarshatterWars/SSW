@@ -50,10 +50,10 @@ bool FTerrainHeightDataTest::RunTest(const FString& Parameters)
 
     TArray<FColor> Gradient;Gradient.SetNum(17*17);
     for(int32 Y=0;Y<17;++Y)for(int32 X=0;X<17;++X)Gradient[Y*17+X]=FColor(uint8(X+Y),0,0,255);
-    Bitmap HeightMap;HeightMap.SetCPUImage(17,17,Gradient.GetData(),Bitmap::BMP_SOLID,false);
+    Bitmap HeightMap;HeightMap.SetCPUImage(17,17,Gradient.GetData(),Bitmap::BMP_SOLID);
     Bitmap Copy;Copy.CopyBitmap(HeightMap);HeightMap.SetColor(0,0,FColor(99,0,0));
     TestEqual(TEXT("Bitmap copies retain independent CPU pixels"),Copy.GetColor(0,0).R,uint8(0));
-    HeightMap.SetCPUImage(17,17,Gradient.GetData(),Bitmap::BMP_SOLID,false);
+    HeightMap.SetCPUImage(17,17,Gradient.GetData(),Bitmap::BMP_SOLID);
     FAuditHeightTerrain Terrain;Terrain.GetLayers().append(new TerrainLayer);
     FAuditHeightPatch Patch(&Terrain,&HeightMap);
     TestEqual(TEXT("Mirrored X height and mountain scale match legacy"),Patch.Sample(0,0),32.f);

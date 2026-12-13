@@ -232,85 +232,6 @@ void Bitmap::ClearToTransparent()
     DrawEnd(Canvas);
 }
 
-void Bitmap::UploadBGRA(const void* SrcBGRA8, int SrcW, int SrcH, bool bHasAlpha, bool bSRGB)
-{
-    if (!SrcBGRA8 || SrcW < 1 || SrcH < 1)
-        return;
-
-    width = SrcW;
-    height = SrcH;
-    mapsize = width * height;
-
-    EnsureRenderTarget();
-    if (!RenderTarget)
-        return;
-
-    UTexture2D* TempTex = UTexture2D::CreateTransient(SrcW, SrcH, PF_B8G8R8A8);
-    if (!TempTex)
-        return;
-
-    Texture = TempTex;
-    TextureGuard.Reset(Texture);
-    TempTex->SRGB = bSRGB;
-    TempTex->NeverStream = true;
-#if WITH_EDITORONLY_DATA
-    TempTex->MipGenSettings = TMGS_NoMipmaps;
-#endif
-
-    if (!TempTex->GetPlatformData() || TempTex->GetPlatformData()->Mips.Num() < 1)
-        return;
-
-    FTexture2DMipMap& Mip = TempTex->GetPlatformData()->Mips[0];
-    void* Data = Mip.BulkData.Lock(LOCK_READ_WRITE);
-    {
-        const int32 NumBytes = SrcW * SrcH * 4;
-        FMemory::Memcpy(Data, SrcBGRA8, NumBytes);
-    }
-    Mip.BulkData.Unlock();
-
-    #define UpdateResource UpdateResource
-    TempTex->UpdateResource();
-
-    FCanvas* Canvas = nullptr;
-    DrawBegin(Canvas);
-    if (!Canvas)
-        return;
-
-    // Clear RT:
-    {
-        FCanvasTileItem ClearTile(FVector2D(0.f, 0.f), FVector2D((float)SrcW, (float)SrcH), FColor::Transparent);
-        ClearTile.BlendMode = SE_BLEND_Opaque;
-        Canvas->DrawItem(ClearTile);
-    }
-
-    // Draw temp texture into RT:
-    if (TempTex->GetResource()) {
-        FCanvasTileItem Tile(
-            FVector2D(0.f, 0.f),
-            TempTex->GetResource(),
-            FVector2D((float)SrcW, (float)SrcH),
-            FLinearColor::White
-        );
-        Tile.BlendMode = bHasAlpha ? SE_BLEND_Translucent : SE_BLEND_Opaque;
-        Canvas->DrawItem(Tile);
-    }
-
-    DrawEnd(Canvas);
-
-    // GPU-first: drop CPU buffers by default
-    if (ownpix) {
-        delete[] pix;   pix = nullptr;
-        delete[] hipix; hipix = nullptr;
-    }
-    ownpix = false;
-
-    alpha_loaded = bHasAlpha;
-}
-
-// +--------------------------------------------------------------------+
-// Non-drawing internals (GPU-first)
-// +--------------------------------------------------------------------+
-
 void Bitmap::ClearImage()
 {
     if (ownpix) {
@@ -358,156 +279,24 @@ void Bitmap::SetTexture(UTexture2D* InTexture, int t)
     type=t;texture=true;alpha_loaded=t!=BMP_SOLID;
 }
 
-void Bitmap::SetCPUImage(int w,int h,const FColor* pixels,int t,bool upload)
+void Bitmap::SetCPUImage(int w,int h,const FColor* pixels,int t)
 {
     if(!pixels || w<1 || h<1 || int64(w)*h>16*1024*1024){ClearImage();return;}
     TArray<FColor> Copy;Copy.Append(pixels,w*h); // Handles aliased source buffers.
-    if(upload && FApp::CanEverRender())CopyHighColorImage(w,h,reinterpret_cast<DWORD*>(Copy.GetData()),t);
-    if(ownpix){delete[] pix;delete[] hipix;}
+    ClearImage();
     pix=nullptr;hipix=new FColor[w*h];ownpix=true;
     FMemory::Memcpy(hipix,Copy.GetData(),int64(w)*h*sizeof(FColor));
     width=w;height=h;mapsize=w*h;type=t;
     alpha_loaded=t!=BMP_SOLID;
 }
 
-void Bitmap::CopyBitmap(const Bitmap& rhs)
+void Bitmap::CopyBitmap(const Bitmap& Source)
 {
-    if(rhs.HiPixels()){SetCPUImage(rhs.Width(),rhs.Height(),rhs.HiPixels(),rhs.Type());return;}
-
-    type = rhs.type;
-    width = rhs.width;
-    height = rhs.height;
-    mapsize = rhs.mapsize;
-    alpha_loaded = rhs.alpha_loaded;
-    texture = rhs.texture;
-
-    // GPU-first: copy rhs RT by blitting
-    RenderTarget = nullptr;
-    EnsureRenderTarget();
-    if (!RenderTarget) return;
-
-    ClearToTransparent();
-    BitBlt(0, 0, rhs, 0, 0, width, height, true);
-
-    // Drop CPU buffers
-    if (ownpix) {
-        delete[] pix;   pix = nullptr;
-        delete[] hipix; hipix = nullptr;
-    }
-    ownpix = false;
-}
-
-void Bitmap::CopyImage(int w, int h, BYTE* p, int t)
-{
-    type = t;
-
-    if (!p || w < 1 || h < 1) {
-        ClearImage();
-        return;
-    }
-
-    // Expand 8-bit indices to grayscale BGRA (palette support can be added later).
-    TArray<uint8> BGRA;
-    BGRA.SetNumUninitialized(w * h * 4);
-
-    const bool bHasAlpha = (t == BMP_TRANSLUCENT);
-
-    for (int i = 0; i < w * h; ++i) {
-        const uint8 idx = p[i];
-        BGRA[i * 4 + 0] = idx;                      // B
-        BGRA[i * 4 + 1] = idx;                      // G
-        BGRA[i * 4 + 2] = idx;                      // R
-        BGRA[i * 4 + 3] = bHasAlpha ? idx : 255;    // A (best-effort)
-    }
-
-    UploadBGRA(BGRA.GetData(), w, h, bHasAlpha, true);
-}
-
-void Bitmap::CopyImage(int w, int h, ColorIndex* p, int t)
-{
-    // Convenience overload to fix “cannot convert ColorIndex* to BYTE*”
-    CopyImage(w, h, (BYTE*)p, t);
-}
-
-void Bitmap::CopyHighColorImage(int w, int h, DWORD* p, int t)
-{
-    type = t;
-
-    if (!p || w < 1 || h < 1) {
-        ClearImage();
-        return;
-    }
-
-    // Assumption: p is packed BGRA8 (PF_B8G8R8A8).
-    // If your source is actually ARGB/RGBA, add a swizzle here.
-    const bool bHasAlpha = (t == BMP_TRANSLUCENT) || (t == BMP_TRANSPARENT);
-    UploadBGRA((const void*)p, w, h, bHasAlpha, true);
-}
-
-void Bitmap::CopyAlphaImage(int w, int h, BYTE* a)
-{
-    if (!a || w < 1 || h < 1)
-        return;
-
-    // Best-effort only if we still have CPU hi buffer:
-    if (hipix && ownpix && width == w && height == h) {
-        type = BMP_TRANSLUCENT;
-        alpha_loaded = true;
-
-        for (int i = 0; i < mapsize; ++i) {
-            hipix[i].A = a[i];
-        }
-
-        UploadBGRA(hipix, w, h, true, true);
-        return;
-    }
-
-    UE_LOG(LogTemp, Warning, TEXT("Bitmap::CopyAlphaImage: no CPU hi buffer (GPU-first). No-op for %hs"), filename);
-}
-
-void Bitmap::CopyAlphaRedChannel(int w, int h, DWORD* p)
-{
-    if (!p || w < 1 || h < 1)
-        return;
-
-    if (hipix && ownpix && width == w && height == h) {
-        type = BMP_TRANSLUCENT;
-        alpha_loaded = true;
-
-        const uint8* Bytes = reinterpret_cast<const uint8*>(p); // BGRA bytes
-        for (int i = 0; i < mapsize; ++i) {
-            const uint8 R = Bytes[i * 4 + 2]; // BGRA => R at +2
-            hipix[i].A = R;
-        }
-
-        UploadBGRA(hipix, w, h, true, true);
-        return;
-    }
-
-    UE_LOG(LogTemp, Warning, TEXT("Bitmap::CopyAlphaRedChannel: no CPU hi buffer (GPU-first). No-op for %hs"), filename);
-}
-
-void Bitmap::AutoMask(DWORD mask)
-{
-    // Best-effort only if we still have CPU hi buffer:
-    if (!(hipix && ownpix) || mapsize < 1) {
-        UE_LOG(LogTemp, Warning, TEXT("Bitmap::AutoMask: no CPU hi buffer (GPU-first). No-op for %hs"), filename);
-        return;
-    }
-
-    type = BMP_TRANSLUCENT;
-    alpha_loaded = true;
-
-    const uint8 MaskB = (uint8)((mask >> 0) & 0xff);
-    const uint8 MaskG = (uint8)((mask >> 8) & 0xff);
-    const uint8 MaskR = (uint8)((mask >> 16) & 0xff);
-
-    for (int i = 0; i < mapsize; ++i) {
-        const FColor& C = hipix[i];
-        hipix[i].A = (C.R == MaskR && C.G == MaskG && C.B == MaskB) ? 0 : 255;
-    }
-
-    UploadBGRA(hipix, width, height, true, true);
+    if (this == &Source) return;
+    if (Source.HiPixels())
+        SetCPUImage(Source.Width(), Source.Height(), Source.HiPixels(), Source.Type());
+    else
+        SetTexture(Source.GetTexture(), Source.Type());
 }
 
 void Bitmap::FillColor(FColor c)
@@ -590,19 +379,6 @@ void Bitmap::ScaleTo(int NewW, int NewH)
     }
 
     DrawEnd(Canvas);
-}
-
-void Bitmap::MakeIndexed()
-{
-    UE_LOG(LogTemp, Warning, TEXT("Bitmap::MakeIndexed: palette/indexed not supported in GPU-first Bitmap (%hs)."), filename);
-}
-
-void Bitmap::MakeHighColor()
-{
-    // Already hi-color on GPU. If we only have CPU pix and no RT, expand/upload.
-    if (!RenderTarget && pix && width > 0 && height > 0) {
-        CopyImage(width, height, pix, type);
-    }
 }
 
 void Bitmap::MakeTexture()
@@ -725,84 +501,6 @@ void Bitmap::SetColor(int i, FColor c)
 
 // +--------------------------------------------------------------------+
 // BitBlt (GPU-first)
-// +--------------------------------------------------------------------+
-
-void Bitmap::BitBlt(int x, int y, const Bitmap& srcBmp, int sx, int sy, int w, int h, bool blend)
-{
-    if (w < 1 || h < 1)
-        return;
-
-    if (x >= width || y >= height)
-        return;
-
-    if (sx >= srcBmp.Width() || sy >= srcBmp.Height())
-        return;
-
-    EnsureRenderTarget();
-    if (!RenderTarget) return;
-
-    // Prefer GPU path: src must have RT
-    if (!srcBmp.RenderTarget) {
-        UE_LOG(LogTemp, Warning, TEXT("Bitmap::BitBlt: src has no RenderTarget (GPU-first). dst=%hs"), filename);
-        return;
-    }
-
-    // Compute clipped regions
-    int dstX = x;
-    int dstY = y;
-    int srcX = sx;
-    int srcY = sy;
-    int bltW = w;
-    int bltH = h;
-
-    // Clip left/top
-    if (dstX < 0) { srcX += -dstX; bltW -= -dstX; dstX = 0; }
-    if (dstY < 0) { srcY += -dstY; bltH -= -dstY; dstY = 0; }
-
-    // Clip right/bottom against dst
-    bltW = FMath::Min(bltW, width - dstX);
-    bltH = FMath::Min(bltH, height - dstY);
-
-    // Clip right/bottom against src
-    bltW = FMath::Min(bltW, srcBmp.Width() - srcX);
-    bltH = FMath::Min(bltH, srcBmp.Height() - srcY);
-
-    if (bltW < 1 || bltH < 1)
-        return;
-
-    FCanvas* Canvas = nullptr;
-    DrawBegin(Canvas);
-    if (!Canvas) return;
-
-    UTexture* SrcTex = srcBmp.RenderTarget;
-    FTexture* SrcRes = (SrcTex ? SrcTex->GetResource() : nullptr);
-    if (!SrcRes) {
-        DrawEnd(Canvas);
-        return;
-    }
-
-    const float U0 = (float)srcX / (float)srcBmp.Width();
-    const float V0 = (float)srcY / (float)srcBmp.Height();
-    const float U1 = (float)(srcX + bltW) / (float)srcBmp.Width();
-    const float V1 = (float)(srcY + bltH) / (float)srcBmp.Height();
-
-    FCanvasTileItem Tile(FVector2D((float)dstX, (float)dstY), SrcRes, FVector2D((float)bltW, (float)bltH), FLinearColor::White);
-    Tile.UV0 = FVector2D(U0, V0);
-    Tile.UV1 = FVector2D(U1, V1);
-
-    const bool bSrcHasAlpha = srcBmp.alpha_loaded || srcBmp.type == BMP_TRANSLUCENT || srcBmp.type == BMP_TRANSPARENT;
-    const bool bDoAlpha = blend || bSrcHasAlpha;
-    Tile.BlendMode = bDoAlpha ? SE_BLEND_Translucent : SE_BLEND_Opaque;
-
-    Canvas->DrawItem(Tile);
-    DrawEnd(Canvas);
-
-    alpha_loaded = alpha_loaded || bDoAlpha;
-    //last_modified = GetRealTime();
-}
-
-// +--------------------------------------------------------------------+
-// ClipLine (unchanged from original logic; uses UE math only)
 // +--------------------------------------------------------------------+
 
 bool Bitmap::ClipLine(int& x1, int& y1, int& x2, int& y2)
@@ -1144,45 +842,6 @@ void Bitmap::DrawEllipsePoints(int x0, int y0, int x, int y, FColor c, BYTE quad
 // Default bitmap + cache (kept structurally; GPU-first adjustments)
 // +--------------------------------------------------------------------+
 
-Bitmap* Bitmap::Default()
-{
-    static Bitmap def;
-
-    if (!def.width) {
-        def.width = def.height = 64;
-        def.mapsize = 64 * 64;
-        def.type = BMP_SOLID;
-
-        // Procedural grayscale like original default, but upload as BGRA.
-        TArray<uint8> BGRA;
-        BGRA.SetNumUninitialized(64 * 64 * 4);
-
-        for (int y = 0; y < 64; y++) {
-            for (int x = 0; x < 64; x++) {
-                const double dx = (x - 32.0);
-                const double dy = (y - 32.0);
-                double distance = FMath::Sqrt(dx * dx + dy * dy);
-                if (distance > 31.0) distance = 31.0;
-
-                uint8 v = (uint8)(24 + (uint8)distance);
-                if (x == 0 || y == 0) v = 255;
-                else if (x == 32 || y == 32) v = 251;
-
-                const int i = (y * 64 + x) * 4;
-                BGRA[i + 0] = v;
-                BGRA[i + 1] = v;
-                BGRA[i + 2] = v;
-                BGRA[i + 3] = 255;
-            }
-        }
-
-        def.UploadBGRA(BGRA.GetData(), 64, 64, false, true);
-    }
-
-    return &def;
-}
-
-// Use global namespace to avoid any UE name collisions:
 static ::List<Bitmap> bitmap_cache;
 
 Bitmap* Bitmap::GetBitmapByID(HANDLE bmp_id)

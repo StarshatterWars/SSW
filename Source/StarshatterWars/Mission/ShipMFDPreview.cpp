@@ -68,7 +68,7 @@ bool FShipMFDPreview::SetDesign(const FShipDesign* Design)
 
 bool FShipMFDPreview::SetStation(const AActor& Station)
 {
-    const FString NextKey = TEXT("Station:") + Station.GetClass()->GetPathName();
+    const FString NextKey = TEXT("Station:") + Station.GetClass()->GetPathName() + TEXT("/") + Station.GetName();
     if (Key == NextKey && IsReady())
     {
         RefreshStaticCapture();

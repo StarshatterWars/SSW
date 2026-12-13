@@ -59,10 +59,65 @@ void AWaypointActor::SetArrivalHullRadius(double HullRadius)
 }
 
 FString AWaypointActor::CompactLabel() const{if (!NamedLocationType.IsEmpty()) return Description; return SectorName.IsEmpty()?FString::Printf(TEXT("NAV %02d"),WaypointIndex):FString::Printf(TEXT("NAV %02d\n%s"),WaypointIndex,*SectorName);}
-void AWaypointActor::BuildPlumbob(TArray<FVector>& V,TArray<int32>& T,TArray<FVector>& N,TArray<FVector2D>& UV,TArray<FLinearColor>& C,double H,double W){
- V.Reset();T.Reset();N.Reset();UV.Reset();C.Reset();const FVector Rim[]={FVector(W*.5,0,0),FVector(0,W*.5,0),FVector(-W*.5,0,0),FVector(0,-W*.5,0)};
- for(int Side=0;Side<2;++Side)for(int I=0;I<4;++I){const FVector A(0,0,(Side==0?1:-1)*H*.5),B=Rim[I],D=Rim[(I+1)%4];const FVector P[]={A,Side==0?B:D,Side==0?D:B};const FVector Normal=FVector::CrossProduct(P[1]-P[0],P[2]-P[0]).GetSafeNormal();const int Start=V.Num();const double Shade=.55+.12*I;
- for(int J=0;J<3;++J){V.Add(P[J]);N.Add(Normal);UV.Add(J==0?FVector2D(.5,0):J==1?FVector2D(0,1):FVector2D(1,1));C.Add(FLinearColor(Shade,Shade,Shade,1));T.Add(Start+J);}}
+void AWaypointActor::BuildPlumbob(TArray<FVector>& V, TArray<int32>& T, TArray<FVector>& N,
+    TArray<FVector2D>& UV, TArray<FLinearColor>& C, double H, double W)
+{
+    // Each face of the central box opens into one straight arm of the navigation cross.
+    constexpr int32 VertexCount = 6 * 4 * (4 + 3);
+    V.Reset(VertexCount);
+    T.Reset(6 * 4 * (6 + 3));
+    N.Reset(VertexCount);
+    UV.Reset(VertexCount);
+    C.Reset(VertexCount);
+    const FVector Radius(W * .5, W * .5, H * .5);
+    constexpr double ArmHalfWidth = .155;
+    constexpr double Shoulder = .68;
+    const FVector Core = Radius * ArmHalfWidth;
+    for (int32 Axis = 0; Axis < 3; ++Axis)
+    {
+        const int32 U = (Axis + 1) % 3;
+        const int32 B = (Axis + 2) % 3;
+        for (int32 Sign : {-1, 1})
+        {
+            FVector Tip = FVector::ZeroVector;
+            Tip[Axis] = Sign * Radius[Axis];
+            FVector Rim[4];
+            for (int32 I = 0; I < 4; ++I)
+            {
+                Rim[I][Axis] = Sign * Core[Axis];
+                Rim[I][U] = (I == 0 || I == 3) ? -Core[U] : Core[U];
+                Rim[I][B] = (I < 2 ? -Sign : Sign) * Core[B];
+            }
+            for (int32 I = 0; I < 4; ++I)
+            {
+                const FVector& A = Rim[I];
+                const FVector& D = Rim[(I + 1) % 4];
+                const FVector Offset = Tip * (Shoulder - ArmHalfWidth);
+                const FVector OuterA = A + Offset;
+                const FVector OuterD = D + Offset;
+                const float Shade = .55f + .12f * I;
+                const FLinearColor Color(Shade, Shade, Shade, 1);
+                const FVector SideNormal = FVector::CrossProduct(D - A, Offset).GetSafeNormal();
+                const int32 Base = V.Num();
+                V.Append({A, D, OuterD, OuterA});
+                UV.Append({FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1)});
+                N.Append({SideNormal, SideNormal, SideNormal, SideNormal});
+                C.Append({Color, Color, Color, Color});
+                T.Append({Base, Base+1, Base+2, Base, Base+2, Base+3});
+
+                const FVector Normal = FVector::CrossProduct(OuterA - Tip, OuterD - Tip).GetSafeNormal();
+                const int32 Start = V.Num();
+                V.Append({Tip, OuterA, OuterD});
+                UV.Append({FVector2D(.5, 0), FVector2D(0, 1), FVector2D(1, 1)});
+                for (int32 J = 0; J < 3; ++J)
+                {
+                    N.Add(Normal);
+                    C.Add(Color);
+                    T.Add(Start + J);
+                }
+            }
+        }
+    }
 }
 void AWaypointActor::RebuildMarker(){TArray<FVector> V,N;TArray<int32>T;TArray<FVector2D>UV;TArray<FLinearColor>C;TArray<FProcMeshTangent>Tangents;BuildPlumbob(V,T,N,UV,C,MarkerHeight,MarkerWidth);WaypointMarker->CreateMeshSection_LinearColor(0,V,T,N,UV,C,Tangents,false);WaypointLabel->SetRelativeLocation(FVector(0,0,-MarkerHeight*.5-44));WaypointMesh->SetVisibility(false);WaypointMesh->SetHiddenInGame(true);}
 void AWaypointActor::OnConstruction(const FTransform& T){Super::OnConstruction(T);RebuildMarker();RefreshAppearance(!IsHidden());}

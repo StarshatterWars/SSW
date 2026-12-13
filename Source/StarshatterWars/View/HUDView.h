@@ -145,8 +145,6 @@ public:
     static HUDView*   GetInstance() { return hud_view; }
     static void       Message(const char* fmt, ...);
     static void       ClearMessages();
-    static void       TransferBitmap(const Bitmap& src, Bitmap& img, BYTE*& shades);
-    static void       ColorizeBitmap(Bitmap& img, BYTE* shades, FColor color, bool force_alpha = false);
 
     static int        GetGunsight() { return gunsight; }
     static void       SetGunsight(int s) { gunsight = s; }
@@ -178,6 +176,8 @@ public:
 
 public:
     // Bind a paint context for this frame (HUDView remains non-UObject).
+    FColor ShipIconTint = FColor::White;
+    FColor TargetIconTint = FColor::White;
     void BeginPaint(
         FPaintContext& InContext,
         const FGeometry& InGeometry,

@@ -7,4 +7,9 @@ class STARSHATTERWARS_API AShipyardActor : public AProductionActor
     GENERATED_BODY()
 public:
     AShipyardActor();
+    virtual void BindRuntimeShip(Ship* InShip) override;
+    static FString YardVariant(const FString& Name);
+    UPROPERTY(VisibleAnywhere, Category="Shipyard")
+    TObjectPtr<class UInstancedStaticMeshComponent> CargoPods;
+    void ApplyYardVisual(const FString& Name);
 };

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 /*
     Project Starshatter Wars
@@ -267,7 +267,7 @@ protected:
     // Sprite system (NEW)
     // ------------------------------------------------------------
 
-    UTexture2D* GetShipMapSprite(const FString& ShipName, const FString& SpriteName);
+    UTexture2D* GetShipMapSprite(const FShipDesign& Design, const FString& SiteName = {});
     int32 ComputeFacingIndex(float YawRadians) const;
     const FShipDesign* ResolveShipDesignForElement(MissionElement* Element) const;
 

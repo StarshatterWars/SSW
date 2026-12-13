@@ -3611,3 +3611,26 @@ MapView::OnLButtonUp(int32 x, int32 y)
 
 	return active_window->OnLButtonUp(x, y);
 }
+
+bool MapView::DrawMapContact(const FShipDesign& Design, int32 Facing, const FVector& Point, FColor Tint)
+{
+    const FString Authored = ContactImages::AuthoredMapPath(Design, Facing);
+    if (!Authored.IsEmpty())
+    {
+        auto* Cached = ContactTextures.Find(Authored);
+        if (!Cached || Cached->IsStale())
+            Cached = &ContactTextures.Add(Authored, ContactImages::Load(Authored));
+        if (UTexture2D* Original = Cached->Get())
+        {
+            // The authored sprite already includes this heading.
+            DrawTextureRect(Point.X-16,Point.Y-16,Point.X+16,Point.Y+16,Original,Tint,0.f);
+            return true;
+        }
+    }
+    const FString Path = ContactImages::ShipPath(&Design, {}, Facing);
+    TWeakObjectPtr<UTexture2D>& Texture = ContactTextures.FindOrAdd(Path);
+    if (!Texture.IsValid()) Texture = ContactImages::Load(Path);
+    if (!Texture.IsValid()) return false;
+    DrawTextureRect(Point.X-16,Point.Y-16,Point.X+16,Point.Y+16,Texture.Get(),Tint, (Facing-2) * (PI/4.f));
+    return true;
+}

@@ -18,6 +18,8 @@
 */
 
 #pragma once
+struct FShipDesign;
+class UTexture2D;
 
 #include "Math/Vector.h"               // FVector
 #include "Math/Color.h"                // FColor
@@ -60,6 +62,8 @@ const int EID_MAP_CLICK = 1000;
 
 class MapView : public View, public EventTarget, public SimObserver
 {
+    bool DrawMapContact(const FShipDesign& Design, int32 Facing, const FVector& Point, FColor Tint);
+    TMap<FString,TWeakObjectPtr<UTexture2D>> ContactTextures;
 public:
     MapView(View* InParent, ActiveWindow* InActiveWindow);
     virtual ~MapView();

@@ -680,6 +680,7 @@
 			"asteroidType": "Stony",
 			"productionSites": [
 				"Jarnell Fleet Construction Yard",
+				"Adonis Orbital Shipworks",
 				"Adonis Orbital Concentrator",
 				"Adonis Alloy Works"
 			]
@@ -2562,6 +2563,7 @@
 			],
 			"asteroidType": "Carbonaceous",
 			"productionSites": [
+				"Organon Motives Repair Yard",
 				"Hera Orbital Concentrator",
 				"Hera Mineral Processing Works"
 			]
@@ -3067,7 +3069,6 @@
 			],
 			"asteroidType": "Stony",
 			"productionSites": [
-				"Janek Orbital Shipworks",
 				"Dante Orbital Concentrator",
 				"Janek Orbital Materials Works"
 			]
@@ -5088,6 +5089,7 @@
 			],
 			"asteroidType": "Metallic",
 			"productionSites": [
+				"Lornas Fleet Yards",
 				"Renser Ship Assembly Works",
 				"Renser Orbital Concentrator",
 				"Renser Materials Works"

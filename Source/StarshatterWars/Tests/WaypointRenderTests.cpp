@@ -55,7 +55,7 @@ public:
             if(Pixel.G>3)++BrightEdges;
             Output.Add(Pixel.ToFColor(true));
         }
-        Test->TestTrue(TEXT("Green plumbob is actually rendered"),Green>100);
+        Test->TestTrue(TEXT("Green six-point waypoint is rendered"),Green>100);
         Test->TestTrue(TEXT("Edge traces are brighter than facet fill"),BrightEdges>25);
         Test->AddInfo(FString::Printf(TEXT("Marker green pixels=%d, bright edge pixels=%d"),Green,BrightEdges));
         const FString Folder=FPaths::ProjectSavedDir()/TEXT("Review");IFileManager::Get().MakeDirectory(*Folder,true);

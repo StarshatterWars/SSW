@@ -9154,16 +9154,16 @@
 		]
 	},
 	{
-		"Row": "8902nd Station [Janek Orbital Shipworks]",
+		"Row": "8902nd Station [Adonis Orbital Shipworks]",
 		"Type": "STATION",
 		"Id": 8902,
-		"Name": "Janek Orbital Shipworks",
-		"DisplayName": "8902nd Station [Janek Orbital Shipworks]",
+		"Name": "Adonis Orbital Shipworks",
+		"DisplayName": "8902nd Station [Adonis Orbital Shipworks]",
 		"Intel": "KNOWN",
 		"Iff": 1,
 		"EmpireId": "Terellian",
 		"System": "",
-		"Region": "Janek",
+		"Region": "Adonis",
 		"Location":
 		{
 			"X": 190000,
@@ -9175,8 +9175,49 @@
 		"UnitIndex": 0,
 		"Unit": [
 			{
-				"UnitName": "Janek Orbital Shipworks",
+				"UnitName": "Adonis Orbital Shipworks",
 				"UnitRegnum": "SY-8902",
+				"UnitRegion": "",
+				"UnitClass": "Station",
+				"UnitDesign": "Shipyard",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
+		"Row": "8907th Station [Organon Motives Repair Yard]",
+		"Type": "STATION",
+		"Id": 8907,
+		"Name": "Organon Motives Repair Yard",
+		"DisplayName": "8907th Station [Organon Motives Repair Yard]",
+		"Intel": "KNOWN",
+		"Iff": 1,
+		"EmpireId": "Terellian",
+		"System": "",
+		"Region": "Thrale",
+		"Location":
+		{
+			"X": 190000,
+			"Y": 82000,
+			"Z": 34000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Organon Motives Repair Yard",
+				"UnitRegnum": "SY-8907",
 				"UnitRegion": "",
 				"UnitClass": "Station",
 				"UnitDesign": "Shipyard",

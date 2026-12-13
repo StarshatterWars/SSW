@@ -13854,6 +13854,47 @@
 		]
 	},
 	{
+		"Row": "8908th Station [Lornas Fleet Yards]",
+		"Type": "STATION",
+		"Id": 8908,
+		"Name": "Lornas Fleet Yards",
+		"DisplayName": "8908th Station [Lornas Fleet Yards]",
+		"Intel": "KNOWN",
+		"Iff": 2,
+		"EmpireId": "Marakan",
+		"System": "",
+		"Region": "Lornas",
+		"Location":
+		{
+			"X": 190000,
+			"Y": 82000,
+			"Z": 34000
+		},
+		"ParentType": "FORCE",
+		"ParentId": 1,
+		"UnitIndex": 0,
+		"Unit": [
+			{
+				"UnitName": "Lornas Fleet Yards",
+				"UnitRegnum": "SY-8908",
+				"UnitRegion": "",
+				"UnitClass": "Station",
+				"UnitDesign": "Shipyard",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			}
+		]
+	},
+	{
 		"Row": "3190th Freight [Dragon Fleet Support]",
 		"Type": "FREIGHT",
 		"Id": 3190,

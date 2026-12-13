@@ -90,16 +90,9 @@ public:
     void        ClearImage();
 
     // Copy/blit:
-    void        BitBlt(int x, int y, const Bitmap& srcImage, int sx, int sy, int w, int h, bool blend = false);
     void        CopyBitmap(const Bitmap& rhs);
     void        SetTexture(UTexture2D* InTexture, int t = BMP_SOLID);
-    void        SetCPUImage(int w,int h,const FColor* pixels,int t=BMP_SOLID,bool upload=true);
-    void        CopyImage(int w, int h, BYTE* p, int t = BMP_SOLID);
-    void        CopyImage(int w, int h, ColorIndex* p, int t = BMP_SOLID); // convenience overload
-    void        CopyHighColorImage(int w, int h, DWORD* p, int t = BMP_SOLID);
-    void        CopyAlphaImage(int w, int h, BYTE* p);
-    void        CopyAlphaRedChannel(int w, int h, DWORD* p);
-    void        AutoMask(DWORD mask = 0);
+    void        SetCPUImage(int w,int h,const FColor* pixels,int t=BMP_SOLID);
 
     // CPU surface API (legacy; may be null in GPU-first mode):
     virtual BYTE* GetSurface();
@@ -121,8 +114,6 @@ public:
 
     // Resampling/format:
     void        ScaleTo(int w, int h);
-    void        MakeIndexed();
-    void        MakeHighColor();
     void        MakeTexture();
 
     // Texture state:
@@ -137,7 +128,6 @@ public:
     DWORD       LastModified() const { return last_modified; }
 
     // Cache/utility:
-    static Bitmap* Default();
 
     static Bitmap* GetBitmapByID(HANDLE bmp_id);
     static Bitmap* CheckCache(const char* filename);
@@ -156,7 +146,6 @@ protected:
     void        DrawBegin(FCanvas*& OutCanvas);
     void        DrawEnd(FCanvas*& InOutCanvas);
     void        ClearToTransparent();
-    void        UploadBGRA(const void* SrcBGRA8, int SrcW, int SrcH, bool bHasAlpha, bool bSRGB);
 
     // CPU staging for texture upload (optional path):
     void        EnsureHiPixels();

@@ -25,7 +25,7 @@ public:
     FPresentationTerrain():Terrain(nullptr){
         layers.append(new TerrainLayer);subdivisions=1;patch_size=16;scale=1;
         TArray<FColor> Colors;Colors.SetNum(17*17);for(int I=0;I<Colors.Num();++I)Colors[I]=FColor(uint8(I%17+I/17),0,0);
-        Bitmap Image;Image.SetCPUImage(17,17,Colors.GetData(),Bitmap::BMP_SOLID,false);
+        Bitmap Image;Image.SetCPUImage(17,17,Colors.GetData(),Bitmap::BMP_SOLID);
         patches=new TerrainPatch*[1];patches[0]=new TerrainPatch(this,&Image,Rect(0,0,16,16),FVector::ZeroVector,FVector(16,2,16));
     }
 };}

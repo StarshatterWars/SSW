@@ -10,7 +10,6 @@
 #include "FontManager.h"     // You said this only resolves reliably when included in .h; move if needed.
 #include "Ship.h"
 
-// Optional: if you still rely on these HUD helpers (PrepareBitmap/ColorizeBitmap/MarkerColor)
 #include "HUDView.h"
 
 // If you have Game::GetText in UE, include your wrapper; otherwise replace calls with literal strings.
@@ -30,10 +29,6 @@ Bitmap MFDView::SensorFWD;
 Bitmap MFDView::SensorHSD;
 Bitmap MFDView::Sensor3D;
 
-uint8* MFDView::SensorFOVShade = nullptr;
-uint8* MFDView::SensorFWDShade = nullptr;
-uint8* MFDView::SensorHSDShade = nullptr;
-uint8* MFDView::Sensor3DShade = nullptr;
 
 void MFDView::Initialize()
 {
@@ -55,10 +50,6 @@ void MFDView::Close()
     SensorHSD.ClearImage();
     Sensor3D.ClearImage();
 
-    delete[] SensorFOVShade; SensorFOVShade = nullptr;
-    delete[] SensorFWDShade; SensorFWDShade = nullptr;
-    delete[] SensorHSDShade; SensorHSDShade = nullptr;
-    delete[] Sensor3DShade;  Sensor3DShade = nullptr;
 
     bInitialized = false;
 }
@@ -97,10 +88,6 @@ void MFDView::SetHUDColor(const FColor& InHudColor)
     this->HudColor = InHudColor;
 
     // Legacy colorizes the bitmaps via shade tables:
-    if (SensorFOVShade) HUDView::ColorizeBitmap(SensorFOV, SensorFOVShade, InHudColor);
-    if (SensorFWDShade) HUDView::ColorizeBitmap(SensorFWD, SensorFWDShade, InHudColor);
-    if (SensorHSDShade) HUDView::ColorizeBitmap(SensorHSD, SensorHSDShade, InHudColor);
-    if (Sensor3DShade)  HUDView::ColorizeBitmap(Sensor3D, Sensor3DShade, InHudColor);
 }
 
 void MFDView::SetColor(const FColor& InHudColor, const FColor& InTextColor)
@@ -109,10 +96,6 @@ void MFDView::SetColor(const FColor& InHudColor, const FColor& InTextColor)
     TextColor = InTextColor;
 
     // Legacy colorizes the bitmaps via shade tables:
-    if (SensorFOVShade) HUDView::ColorizeBitmap(SensorFOV, SensorFOVShade, InHudColor);
-    if (SensorFWDShade) HUDView::ColorizeBitmap(SensorFWD, SensorFWDShade, InHudColor);
-    if (SensorHSDShade) HUDView::ColorizeBitmap(SensorHSD, SensorHSDShade, InHudColor);
-    if (Sensor3DShade)  HUDView::ColorizeBitmap(Sensor3D, Sensor3DShade, InHudColor);
 }
 
 void MFDView::SetText3DColor(const FColor& InColor)
@@ -207,7 +190,7 @@ void MFDView::Draw()
         if(Frame && Frame->GetTexture())
         {
             const int32 X=RectPx.x+RectPx.w/2,Y=RectPx.y+RectPx.h/2;
-            DrawBitmap(X-Frame->Width()/2,Y-Frame->Height()/2,X+Frame->Width()/2,Y+Frame->Height()/2,Frame);
+            DrawTextureRect(X-Frame->Width()/2,Y-Frame->Height()/2,X+Frame->Width()/2,Y+Frame->Height()/2,Frame->GetTexture(),HudColor);
         }
     }
 
@@ -406,8 +389,7 @@ void MFDView::DrawSensorLabels(const char* MfdModeLabel)
     }
 }
 
-// UE native MFD primitives (FSlateDrawElement). Falls back to the legacy
-// View/Bitmap path only when no HUD paint context is bound this frame.
+// MFD primitives draw only during a Slate paint pass.
 static FLinearColor MFDToLinear(const FColor& C)
 {
     return FLinearColor(C.R / 255.f, C.G / 255.f, C.B / 255.f, C.A / 255.f);
@@ -453,8 +435,6 @@ static void MFDLine(View* V, Bitmap* Tex, int X1, int Y1, int X2, int Y2, const 
             Pts, ESlateDrawEffect::None, MFDToLinear(C), true, 1.f);
         return;
     }
-    if (Tex) Tex->DrawLine(X1, Y1, X2, Y2, C);
-    else if (V) V->DrawLine(X1, Y1, X2, Y2, C);
 }
 static void MFDFill(View* V, Bitmap* Tex, int X1, int Y1, int X2, int Y2, const FColor& C)
 {
@@ -471,8 +451,6 @@ static void MFDFill(View* V, Bitmap* Tex, int X1, int Y1, int X2, int Y2, const 
             ESlateDrawEffect::None, MFDToLinear(C));
         return;
     }
-    if (Tex) Tex->FillRect(X1, Y1, X2, Y2, C);
-    else if (V) V->FillRect(X1, Y1, X2, Y2, C);
 }
 static void MFDEllipse(View* V, Bitmap* Tex, int X1, int Y1, int X2, int Y2, const FColor& C)
 {
@@ -498,8 +476,6 @@ static void MFDEllipse(View* V, Bitmap* Tex, int X1, int Y1, int X2, int Y2, con
             Pts, ESlateDrawEffect::None, MFDToLinear(C), true, 1.f);
         return;
     }
-    if (Tex) Tex->DrawEllipse(X1, Y1, X2, Y2, C);
-    else if (V) V->DrawEllipse(X1, Y1, X2, Y2, C);
 }
 static void MFDCross(View* V, Bitmap* Tex, int X, int Y)
 {

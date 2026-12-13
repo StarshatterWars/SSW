@@ -1,5 +1,7 @@
 
 #include "ContactsDlg.h"
+#include "ContactImages.h"
+#include "FighterHUDDetails.h"
 #include "RecordDetails.h"
 #include "FlightPanelStyle.h"
 #include "MissionUIStyle.h"
@@ -48,7 +50,28 @@ struct FContactRowData {
     bool Enemy = false;
     FLinearColor Color = FLinearColor::Yellow;
     TStrongObjectPtr<UTexture2D> Icon;
-    bool IconLoadAttempted = false;
+    FString FacilityName, FacilityImage;
+    void ResolveFacility(const FString& Label)
+    {
+        if (FacilityName == Label) return;
+        FacilityName = Label;
+        FacilityImage = ContactImages::NamedFacility(Label);
+    }
+    FString IconKey;
+    void SetIcon(const FString& Path, const FString& Fallback)
+    {
+        if (IconKey == Path && Brush.IsValid()) return;
+        IconKey = Path;
+        const FString ListIcon = ContactImages::ListPath(Path);
+        Icon.Reset(ContactImages::Load(ListIcon));
+        if (!Icon.IsValid() && ListIcon != Path) Icon.Reset(ContactImages::Load(Path));
+        if (!Icon.IsValid() && Path != Fallback) Icon.Reset(ContactImages::Load(Fallback));
+        if (!Icon.IsValid()) Icon.Reset(ContactImages::Load(TEXT("/Game/UI/HUD/hud_icon.hud_icon")));
+        if (!Brush.IsValid()) Brush = MakeShared<FSlateBrush>();
+        Brush->SetResourceObject(Icon.Get());
+        Brush->ImageSize = FVector2D(64,64);
+        Brush->DrawAs = ESlateBrushDrawType::Image;
+    }
     TSharedPtr<FSlateBrush> Brush;
 };
 using FContactRow = TSharedPtr<FContactRowData>;
@@ -80,9 +103,9 @@ public:
                                 .OnClicked_Lambda([this,Row](){ Select(Row); return FReply::Handled(); })
                                 [SNew(SHorizontalBox)
                                     +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,8,0)
-                                    [SNew(SBox).WidthOverride(48).HeightOverride(48)
-                                        [SNew(SImage).ColorAndOpacity(FLinearColor::White)
-                                        .Image_Lambda([Row](){return Row->Brush.IsValid()?Row->Brush.Get():FCoreStyle::Get().GetBrush("WhiteBrush");})]]
+                                    [SNew(SBox).WidthOverride(64).HeightOverride(64)
+                                        [SNew(SImage).ColorAndOpacity_Lambda([Row](){return FSlateColor(Row->Color);})
+                                        .Image_Lambda([Row](){return Row->Brush.IsValid()?Row->Brush.Get():FCoreStyle::Get().GetBrush("NoBrush");})]]
                                     +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
                                     [SNew(STextBlock).Font(MissionUIStyle::GetInfoValueFont(16)).ColorAndOpacity_Lambda([Row](){return Row->Color;}).AutoWrapText(true)
                                     .Text_Lambda([this,Row](){return FText::FromString(FString::Printf(TEXT("%s%s\n%s  |  %s"),
@@ -179,59 +202,19 @@ private:
                 Row->Range=FVector::Distance(Data->GetLocation(),Player->GetLocation())/1000.0;
                 const int Team=Player->GetIFF();
                 Row->Enemy=Data->GetIFF()>0 && Data->GetIFF()!=Team;
-                if(Data->GetIFF()>0)Row->Color=Row->Enemy?FLinearColor::Red:FLinearColor(0.25f,0.65f,1,1);
-                if(!Row->IconLoadAttempted){
-                    Row->IconLoadAttempted = true;
-                    FString Path;
-                    if(const FShipDesign* D = Data->Design() ? ShipDesignRegistry::Find(Data->Design()->name) : nullptr){
-                        if(!D->HudIconName.IsEmpty()){
-                            FString Icon = D->HudIconName;
-                            if(Icon.StartsWith(TEXT("/Game/"))) Path = Icon;
-                            else { Icon.RemoveFromEnd(TEXT(".pcx"), ESearchCase::IgnoreCase);
-                                   Path = FString::Printf(TEXT("/Game/UI/Ships/%s/%s.%s"), *ShipVisualCatalog::IconFolder(D->ShipName), *Icon, *Icon); }
-                        }
-                    }
-                    if(Path.IsEmpty()){
-                        const FString ShipName = Row->Type;
-                        Path = FString::Printf(TEXT("/Game/UI/Ships/%s/%s.%s"), *ShipName, *ShipName, *ShipName);
-                    }
-                    const TCHAR* StationIcon = Data->Design()
-                        ? ShipVisualCatalog::DedicatedStationIcon(ANSI_TO_TCHAR(Data->Design()->name)) : nullptr;
-                    if (StationIcon)
-                        Path = StationIcon;
-                    else if (Data->GetClassification() == CLASSIFICATION::STARBASE)
-                        Path = AirbaseContactIcon;
-                    else if (Data->GetClassification() == CLASSIFICATION::STATION)
-                        Path = StationContactIcon;
-                    else if (Data->GetClassification() == CLASSIFICATION::FARCASTER)
-                        Path = TEXT("/Game/UI/Ships/Farcaster/FarcasterHud.FarcasterHud");
-                    Row->Icon.Reset(LoadObject<UTexture2D>(nullptr, *Path));
-                    if(Row->Icon.IsValid()){
-                        Row->Brush = MakeShared<FSlateBrush>();
-                        Row->Brush->SetResourceObject(Row->Icon.Get());
-                        Row->Brush->ImageSize = FVector2D(48,48);
-                        Row->Brush->DrawAs = ESlateBrushDrawType::Image;
-                    }
-                }
+                Row->Color=SFighterHUDDetails::IdentificationColor(Data->GetIFF(),Team);
+                const FString Key = Data->Design() ? FString(ANSI_TO_TCHAR(Data->Design()->name)) : Row->Type;
+                const FShipDesign* Design = ShipDesignRegistry::Find(Key);
+                Row->ResolveFacility(Data->IsStatic() ? Row->Name : FString());
+                Row->SetIcon(Row->FacilityImage.IsEmpty() ? ContactImages::ShipPath(Design,Key) : Row->FacilityImage, Row->bBase ? StationContactIcon : TEXT("/Game/UI/HUD/hud_icon.hud_icon"));
             } else {
                 FMissionObjectData Object;
                 if(!ReadMissionObject(Actor,Player,Region,Object))continue;
                 Row->Name=Object.Name;Row->Type=Object.Type;Row->Range=Object.RangeKm;
                 Row->bBase = Object.ImagePath == AirbaseContactIcon || Object.ImagePath == StationContactIcon;
-                if (!Row->IconLoadAttempted) {
-                    Row->IconLoadAttempted = true;
-                    FString ImagePath = Object.ImagePath;
-                    if (ImagePath.IsEmpty() && Cast<AWaypointActor>(Actor))
-                        ImagePath = TEXT("/Game/UI/HUD/lead.lead");
-                    if (!ImagePath.IsEmpty())
-                        Row->Icon.Reset(LoadObject<UTexture2D>(nullptr, *ImagePath));
-                    if (Row->Icon.IsValid()) {
-                        Row->Brush = MakeShared<FSlateBrush>();
-                        Row->Brush->SetResourceObject(Row->Icon.Get());
-                        Row->Brush->ImageSize = FVector2D(48,48);
-                        Row->Brush->DrawAs = ESlateBrushDrawType::Image;
-                    }
-                }
+                Row->Color = FLinearColor::White;
+                Row->ResolveFacility(Cast<AWaypointActor>(Actor) ? Row->Name : FString());
+                Row->SetIcon(Row->FacilityImage.IsEmpty() ? ContactImages::ObjectPath(Object.Type,Object.ImagePath) : Row->FacilityImage,ContactImages::ObjectPath(Object.Type));
             }
             if(!EnemiesOnly || Row->Enemy)Updated.Add(Row);
         }

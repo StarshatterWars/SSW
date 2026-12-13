@@ -31,6 +31,6 @@ bool TerrainHeightmap::Load(const FString& GalaxyRelativePath, Bitmap& Destinati
         const uint8 Height = static_cast<uint8>((uint32(Samples[Index]) + 128) / 257);
         Pixels[Index] = FColor(Height, Height, Height);
     }
-    Destination.SetCPUImage(Image.SizeX, Image.SizeY, Pixels.GetData(), Bitmap::BMP_SOLID, false);
+    Destination.SetCPUImage(Image.SizeX, Image.SizeY, Pixels.GetData(), Bitmap::BMP_SOLID);
     return true;
 }

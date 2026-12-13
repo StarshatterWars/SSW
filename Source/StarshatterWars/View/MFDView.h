@@ -93,10 +93,6 @@ private:
     static Bitmap Sensor3D;
 
     // If you still use shade tables, keep pointers; otherwise leave null.
-    static uint8* SensorFOVShade;
-    static uint8* SensorFWDShade;
-    static uint8* SensorHSDShade;
-    static uint8* Sensor3DShade;
 
 private:
     Rect      RectPx;

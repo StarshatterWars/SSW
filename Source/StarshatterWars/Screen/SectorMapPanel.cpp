@@ -20,6 +20,7 @@
 
 
 #include "SectorMapPanel.h"
+#include "ContactImages.h"
 #include "FighterHUDDetails.h"
 #include "ShipVisualCatalog.h"
 #include "MissionNavDlg.h"
@@ -1167,44 +1168,31 @@ void USectorMapPanel::DrawMissionElement(
     bool bDrewSprite = false;
 
     const FShipDesign* Design = ResolveShipDesignForElement(Element);
-    if (Design && Design->Map.Num() > 0)
+    if (Design)
     {
-        const int32 FacingIndex = 0;
-
-        if (Design->Map.IsValidIndex(FacingIndex))
+        UTexture2D* SpriteTex = const_cast<USectorMapPanel*>(this)->GetShipMapSprite(*Design);
+        if (SpriteTex)
         {
-            const FString ShipName = Design->ShipName;
-            const FString SpriteName = Design->Map[FacingIndex].SpriteName;
+            FSlateBrush Brush;
+            Brush.SetResourceObject(SpriteTex);
 
-            if (!ShipName.IsEmpty() && !SpriteName.IsEmpty())
-            {
-                UTexture2D* SpriteTex =
-                    const_cast<USectorMapPanel*>(this)->GetShipMapSprite(ShipName, SpriteName);
+            float SpriteSize = GetElementSpriteSize(Element, Rep);
 
-                if (SpriteTex)
-                {
-                    FSlateBrush Brush;
-                    Brush.SetResourceObject(SpriteTex);
+            Brush.ImageSize = FVector2D(SpriteSize, SpriteSize);
 
-                    float SpriteSize = GetElementSpriteSize(Element, Rep);
+            const FVector2D DrawPos =
+                ScreenPos - (Brush.ImageSize * 0.5f);
 
-                    Brush.ImageSize = FVector2D(SpriteSize, SpriteSize);
+            FSlateDrawElement::MakeBox(
+                OutDrawElements,
+                BaseLayerId + 1,
+                AllottedGeometry.ToPaintGeometry(FVector2f(Brush.ImageSize), FSlateLayoutTransform(FVector2f(DrawPos))),
+                &Brush,
+                ESlateDrawEffect::None,
+                GetMapIFFColor(Element));
 
-                    const FVector2D DrawPos =
-                        ScreenPos - (Brush.ImageSize * 0.5f);
-
-                    FSlateDrawElement::MakeBox(
-                        OutDrawElements,
-                        BaseLayerId + 1,
-                        AllottedGeometry.ToPaintGeometry(FVector2f(Brush.ImageSize), FSlateLayoutTransform(FVector2f(DrawPos))),
-                        &Brush,
-                        ESlateDrawEffect::None,
-                        GetMapIFFColor(Element));
-
-                    bDrewSprite = true;
-                    HalfSize = SpriteSize * 0.5f;
-                }
-            }
+            bDrewSprite = true;
+            HalfSize = SpriteSize * 0.5f;
         }
     }
 
@@ -1451,7 +1439,7 @@ void USectorMapPanel::DrawOperationsGroup(
         for (const FS_CombatGroupUnit& Unit : Candidate->Unit)
         {
             const FShipDesign* Found = ShipDesignRegistry::Find(Unit.UnitDesign);
-            if (Found && Found->Map.Num() > 0)
+            if (Found)
             {
                 Design = Found;
                 break;
@@ -1460,8 +1448,7 @@ void USectorMapPanel::DrawOperationsGroup(
         if (!Design)
             Pending.Append(CombatGroupRegistry::FindByParent(Candidate->Type, Candidate->Id));
     }
-    UTexture2D* Texture = Design ? const_cast<USectorMapPanel*>(this)->GetShipMapSprite(
-        Design->ShipName, Design->Map[0].SpriteName) : nullptr;
+    UTexture2D* Texture = Design ? const_cast<USectorMapPanel*>(this)->GetShipMapSprite(*Design,Group->Name) : nullptr;
     if (Texture)
     {
         HalfSize = 16.0f;
@@ -2199,27 +2186,24 @@ const FShipDesign* USectorMapPanel::ResolveShipDesignForElement(MissionElement* 
     return Element->GetShipDesign();
 }
 
-UTexture2D* USectorMapPanel::GetShipMapSprite(
-    const FString& ShipName,
-    const FString& SpriteName)
+UTexture2D* USectorMapPanel::GetShipMapSprite(const FShipDesign& Design, const FString& SiteName)
 {
-    const FString Key = ShipName + TEXT("_") + SpriteName;
-
-    if (UTexture2D** Found = MapSpriteCache.Find(Key))
+    const FString Authored = ContactImages::AuthoredMapPath(Design, 0);
+    if (!Authored.IsEmpty())
     {
-        return *Found;
+        if (!MapSpriteCache.Contains(Authored))
+            MapSpriteCache.Add(Authored, ContactImages::Load(Authored));
+        if (UTexture2D* Original = MapSpriteCache.FindRef(Authored)) return Original;
     }
+    FString Key;
+    if (Design.ShipName == TEXT("Shipyard") && !SiteName.IsEmpty())
+        Key = ContactImages::NamedFacility(SiteName);
+    if (Key.IsEmpty()) Key = ContactImages::ShipPath(&Design);
+    if (UTexture2D** Found = MapSpriteCache.Find(Key)) return *Found;
+    UTexture2D* Tex = ContactImages::Load(Key);
 
-    const FString Path = FString::Printf(
-        TEXT("/Game/UI/Ships/%s/%s.%s"),
-        *ShipVisualCatalog::IconFolder(ShipName),
-        *SpriteName,
-        *SpriteName);
-
-    UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, *Path);
-
+    if (!Tex) Tex = ContactImages::Load(TEXT("/Game/UI/HUD/hud_icon.hud_icon"));
     MapSpriteCache.Add(Key, Tex);
-
     return Tex;
 }
 
@@ -2533,11 +2517,8 @@ void USectorMapPanel::DrawLiveNavigation(FSlateWindowElementList& Elements,
         {
             if (const FShipDesign* Design = ShipDesignRegistry::Find(DesignKey))
             {
-                if (Design->Map.Num() > 0)
                 {
-                    const FString SpriteName = Design->Map[0].SpriteName;
-                    UTexture2D* Tex = const_cast<USectorMapPanel*>(this)->GetShipMapSprite(
-                        Design->ShipName, SpriteName);
+                    UTexture2D* Tex = const_cast<USectorMapPanel*>(this)->GetShipMapSprite(*Design,Contact.Name);
                     if (Tex)
                     {
                         const float SpriteSize = 64.f * IconScale;
