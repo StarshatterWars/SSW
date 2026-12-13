@@ -871,19 +871,17 @@ void UMissionBriefingDlg::BuildBriefingChrome()
 
     UHorizontalBox* Tabs = WidgetTree->ConstructWidget<UHorizontalBox>();
     Column->AddChildToVerticalBox(Tabs)->SetPadding(FMargin(0.f, 12.f));
-    auto AddTab = [this, Tabs](UButton*& Button, UTextBlock*& Caption, const TCHAR* Label)
+    auto AddTab = [this, Tabs](const TCHAR* IconName, const FText& Label)
     {
-        if (!Button) Button = WidgetTree->ConstructWidget<UButton>();
-        Button->RemoveFromParent();
-        Button->SetVisibility(ESlateVisibility::Visible);
-        if (!Caption) Caption = WidgetTree->ConstructWidget<UTextBlock>();
-        Caption->RemoveFromParent();
-        Caption->SetText(FText::FromString(Label));
-        Caption->SetFont(MissionUIStyle::GetHeaderFont(22));
-        Caption->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-        Caption->SetJustification(ETextJustify::Center);
-        Button->SetContent(Caption);
-        if (UButtonSlot* Cell = Cast<UButtonSlot>(Caption->Slot))
+        UButton* Button = WidgetTree->ConstructWidget<UButton>();
+        UImage* Icon = WidgetTree->ConstructWidget<UImage>();
+        const FString IconPath = FString::Printf(
+            TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/%s.%s"), IconName, IconName);
+        MissionUIStyle::SetActionIcon(Icon, *IconPath, FLinearColor::White);
+        Icon->SetDesiredSizeOverride(FVector2D(32.f, 32.f));
+        Button->SetContent(Icon);
+        MissionUIStyle::SetToolTip(Button, Label);
+        if (UButtonSlot* Cell = Cast<UButtonSlot>(Icon->Slot))
         {
             Cell->SetPadding(FMargin(10.f, 4.f));
             Cell->SetHorizontalAlignment(HAlign_Center);
@@ -892,16 +890,13 @@ void UMissionBriefingDlg::BuildBriefingChrome()
         UHorizontalBoxSlot* Cell = Tabs->AddChildToHorizontalBox(Button);
         Cell->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
         Cell->SetPadding(FMargin(0.f, 0.f, 10.f, 0.f));
-    };
-    BriefingTabs.Empty();
-    for (const TCHAR* Label : { TEXT("SITREP"), TEXT("PACKAGE"), TEXT("NAVIGATION") })
-    {
-        UButton* Button = nullptr;
-        UTextBlock* Caption = nullptr;
-        AddTab(Button, Caption, Label);
         Button->OnHovered.AddUniqueDynamic(this, &UMissionBriefingDlg::HandleBriefingTabHovered);
         BriefingTabs.Add(Button);
-    }
+    };
+    BriefingTabs.Reset();
+    AddTab(TEXT("T_Briefing_256x256"), NSLOCTEXT("MissionBriefing", "SituationTabTip", "Situation report"));
+    AddTab(TEXT("T_Cubes_256x256"), NSLOCTEXT("MissionBriefing", "PackageTabTip", "Mission package"));
+    AddTab(TEXT("T_GPS1_256x256"), NSLOCTEXT("MissionBriefing", "NavigationTabTip", "Navigation"));
     BriefingTabs[0]->OnClicked.AddUniqueDynamic(this, &UMissionBriefingDlg::OpenBriefingSituation);
     BriefingTabs[1]->OnClicked.AddUniqueDynamic(this, &UMissionBriefingDlg::OpenBriefingPackage);
     BriefingTabs[2]->OnClicked.AddUniqueDynamic(this, &UMissionBriefingDlg::OpenBriefingNavigation);

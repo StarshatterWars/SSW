@@ -1,9 +1,11 @@
 #include "MissionObjectivesDlg.h"
 #include "ShipBriefingPreview.h"
+#include "ShipSystemIcon.h"
 #include "MissionUIStyle.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Text/STextBlock.h"
 #include "FlightPanelStyle.h"
@@ -27,23 +29,9 @@ void UMissionObjectivesDlg::SetMissionBriefing(const Mission& Mission,FText InTi
         Rehearsal=CreateWidget<UShipBriefingPreview>(PC);
         if(Rehearsal)
         {
-            Rehearsal->UseExternalPlaybackControls();auto Scene=Rehearsal->TakeWidget();
-            Rehearsal->SetMissionScene(const_cast<class Mission*>(&Mission));Rehearsal->SetPreviewActive(true);
-            const TWeakObjectPtr<UShipBriefingPreview> Preview(Rehearsal);
-            auto Controls=SNew(SHorizontalBox);
-            auto Add=[&](const FText& Label,void(UShipBriefingPreview::*Action)())
-            {
-                Controls->AddSlot().AutoWidth().Padding(0, 0, 7, 0)
-                [
-                    SNew(SButton).ContentPadding(FMargin(12, 6))
-                    .OnClicked_Lambda([Preview,Action](){if(Preview.IsValid())(Preview.Get()->*Action)();return FReply::Handled();})
-                    [SNew(STextBlock).Text(Label).Font(MissionUIStyle::GetRowFont(14))]
-                ];
-            };
-            Add(INVTEXT("Restart"),&UShipBriefingPreview::RewindRehearsal);
-            Add(INVTEXT("Play"),&UShipBriefingPreview::PlayRehearsal);
-            Add(INVTEXT("Pause"),&UShipBriefingPreview::PauseRehearsal);
-            Add(INVTEXT("Stop"),&UShipBriefingPreview::StopRehearsal);
+            auto Scene = Rehearsal->TakeWidget();
+            Rehearsal->SetMissionScene(const_cast<class Mission*>(&Mission));
+            Rehearsal->SetPreviewActive(true);
             SetSupplement(SNew(SVerticalBox)
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
                 [
@@ -54,15 +42,21 @@ void UMissionObjectivesDlg::SetMissionBriefing(const Mission& Mission,FText InTi
                     [
                         SNew(SButton).ContentPadding(FMargin(12, 6))
                         .Visibility(NarrationScript.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible)
+                        .ToolTipText_Lambda([this]()
+                        {
+                            if (!NarrationPages.IsEmpty()) return INVTEXT("Stop briefing");
+                            return NarrationRecording.IsEmpty() ? INVTEXT("Show captions") : INVTEXT("Play briefing");
+                        })
                         .OnClicked_Lambda([this]() { ToggleNarration(); return FReply::Handled(); })
                         [
-                            SNew(STextBlock)
-                            .Text_Lambda([this]()
+                            SNew(SWidgetSwitcher).WidgetIndex_Lambda([this]()
                             {
-                                if (!NarrationPages.IsEmpty()) return INVTEXT("Stop briefing");
-                                return NarrationRecording.IsEmpty() ? INVTEXT("Show captions") : INVTEXT("Play briefing");
+                                if (!NarrationPages.IsEmpty()) return 2;
+                                return NarrationRecording.IsEmpty() ? 0 : 1;
                             })
-                            .Font(MissionUIStyle::GetRowFont(14))
+                            + SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Intel)]
+                            + SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Audio)]
+                            + SWidgetSwitcher::Slot()[SNew(SShipSystemIcon).Icon(EShipSystemIcon::Stop)]
                         ]
                     ]
                 ]
@@ -72,8 +66,7 @@ void UMissionObjectivesDlg::SetMissionBriefing(const Mission& Mission,FText InTi
                     .Visibility_Lambda([this]() { return NarrationPages.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })
                     .Font(MissionUIStyle::GetRowFont(16)).ColorAndOpacity(MissionUIStyle::InfoValueText).AutoWrapText(true)
                 ]
-                + SVerticalBox::Slot().FillHeight(1)[SNew(SBorder).BorderImage(&FlightPanelStyle::Window()).Padding(0)[SNew(SBox).MinAspectRatio(16.f/9.f).MaxAspectRatio(16.f/9.f)[Scene]]]
-                + SVerticalBox::Slot().AutoHeight()[Controls]);
+                + SVerticalBox::Slot().FillHeight(1)[SNew(SBorder).BorderImage(&FlightPanelStyle::Window()).Padding(0)[SNew(SBox).MinAspectRatio(16.f/9.f).MaxAspectRatio(16.f/9.f)[Scene]]]);
         }
     }
     SetDetails(MoveTemp(InTitle),BriefingText,MoveTemp(OnAccept),MoveTemp(OnDecline),MoveTemp(OnClose));

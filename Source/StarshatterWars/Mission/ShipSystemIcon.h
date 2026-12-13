@@ -5,7 +5,7 @@
 #include "SimSystem.h"
 #include "Widgets/SLeafWidget.h"
 
-enum class EShipSystemIcon : uint8 { Engine, Weapon, Projectile, Shield, Navigation, Reactor, Thruster, Sensor, Computer, Deck, Jump, Auxiliary, Repair, PowerOff, PowerOn, Override, Replace, Up, Down, Gun, MediumRangeMissile, Refresh, Abort, Reference, Options, Ship, Fighter, Station, Building, Transport, Exit, Camera, Radio, Marketplace, Cargo, Production, ShipStore, Contracts, Gazetteer, PlanetMoon, Agent, Accept, Audio, Keyboard, Display, SettingsGear, Hangar, Insurance, Loadout, Skills, Mineral, Electronics, Medical, Liquid, Passengers, MissionPackage, Intel, Back, Joystick, Play, Awards, Wallet, Guilds, MiningDrone, Appearance, Mail };
+enum class EShipSystemIcon : uint8 { Engine, Weapon, Projectile, Shield, Navigation, Reactor, Thruster, Sensor, Computer, Deck, Jump, Auxiliary, Repair, PowerOff, PowerOn, Override, Replace, Up, Down, Gun, MediumRangeMissile, Refresh, Abort, Reference, Options, Ship, Fighter, Station, Building, Transport, Exit, Camera, Radio, Marketplace, Cargo, Production, ShipStore, Contracts, Gazetteer, PlanetMoon, Agent, Accept, Audio, Keyboard, Display, SettingsGear, Hangar, Insurance, Loadout, Skills, Mineral, Electronics, Medical, Liquid, Passengers, MissionPackage, Intel, Back, Joystick, Play, Awards, Wallet, Guilds, MiningDrone, Appearance, Mail, Stop };
 
 class SShipSystemIcon : public SLeafWidget
 {
@@ -72,6 +72,7 @@ public:
         {
         case EShipSystemIcon::MiningDrone: Line({{7,7},{15,7},{15,15},{7,15},{7,7}}); Line({{2,2},{7,7},{2,7},{2,2},{7,2},{7,7}}); Line({{20,2},{15,7},{20,7},{20,2},{15,2},{15,7}}); Line({{2,20},{7,15},{2,15},{2,20},{7,20},{7,15}}); Line({{20,20},{15,15},{20,15},{20,20},{15,20},{15,15}}); break;
         case EShipSystemIcon::Awards: Line({{5,2},{10,2},{12,8},{7,10},{5,2}}); Line({{12,2},{17,2},{15,10},{10,8},{12,2}}); Line({{7,9},{15,9},{18,15},{15,21},{7,21},{4,15},{7,9}}); Line({{11,12},{12,14},{15,15},{12,16},{11,19},{10,16},{7,15},{10,14},{11,12}}); break;
+        case EShipSystemIcon::Stop: Line({{5,5},{17,5},{17,17},{5,17},{5,5}}); break;
         case EShipSystemIcon::Play: Line({{6,3},{19,11},{6,19},{6,3}}); break;
         case EShipSystemIcon::Joystick: Line({{3,16},{19,16},{20,20},{2,20},{3,16}}); Line({{11,16},{11,8},{8,5},{8,2},{13,2},{15,5},{13,8},{11,8}}); break;
         case EShipSystemIcon::Back: Line({{12,3},{4,11},{12,19}}); Line({{4,11},{20,11}}); break;
