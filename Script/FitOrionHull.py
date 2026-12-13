@@ -26,6 +26,8 @@ def finish(name,color,glow):
         c=edit.create_material_expression(mat,u.MaterialExpressionConstant3Vector,-300,i*220)
         c.set_editor_property('constant',u.LinearColor(*value,1))
         assert edit.connect_material_property(c,'',pin)
+    edit.set_material_usage(mat,u.MaterialUsage.MATUSAGE_NANITE)
+    edit.set_material_usage(mat,u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     edit.recompile_material(mat)
     assert assets.save_loaded_asset(mat,False)
     return mat

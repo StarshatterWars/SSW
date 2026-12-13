@@ -4,7 +4,11 @@ a=u.get_editor_subsystem(u.EditorAssetSubsystem)
 e=u.MaterialEditingLibrary
 folder='/Game/Models/Orion/Windows'
 name='M_OrionSeal'
-tex=a.load_asset('/Game/OrionWardrobe/Insignia/T_CV6_Orion_Patch')
+# The wardrobe patch can stream down to 32 px. Give the 27 m hull decal its own mip chain.
+url=folder+'/T_OrionHullSeal'
+tex=a.load_asset(url) if a.does_asset_exist(url) else a.duplicate_asset('/Game/OrionWardrobe/Insignia/T_CV6_Orion_Patch',url)
+tex.set_editor_properties(dict(never_stream=True,max_texture_size=1024))
+assert a.save_loaded_asset(tex,False)
 mat=a.load_asset(folder+'/'+name) if a.does_asset_exist(folder+'/'+name) else u.AssetToolsHelpers.get_asset_tools().create_asset(name,folder,u.Material,u.MaterialFactoryNew())
 e.delete_all_material_expressions(mat)
 mat.set_editor_properties(dict(blend_mode=u.BlendMode.BLEND_TRANSLUCENT,material_domain=u.MaterialDomain.MD_DEFERRED_DECAL))

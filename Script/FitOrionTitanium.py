@@ -149,6 +149,8 @@ glow=custom('Retain exterior running lights',rgb,[('Glow',emissive,'RGB'),('Mask
 for expr,channel in [(color,property.MP_BASE_COLOR),(rough,property.MP_ROUGHNESS),(metal,property.MP_METALLIC),(relief,property.MP_NORMAL),(glow,property.MP_EMISSIVE_COLOR)]:
     connect(expr,'',channel)
 connect(orm,'R',property.MP_AMBIENT_OCCLUSION)
+edit.set_material_usage(material,unreal.MaterialUsage.MATUSAGE_NANITE)
+edit.set_material_usage(material,unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
 edit.recompile_material(material)
 if globals().get('INSTALL',False):
     layout=assets.load_asset(root+'/LaunchBay/DA_OrionLaunchBay')
