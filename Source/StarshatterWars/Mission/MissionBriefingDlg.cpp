@@ -4619,8 +4619,10 @@ void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset
     if (!Viewport || !MissionPtr)
         return;
 
-    OrionCaptionPages = MissionBriefingContent::CaptionPages(
-        MissionText::Resolve(MissionPtr->GetBriefingCaptionText(), CampaignPtr, MissionPtr->GetStart()));
+    const FString RecordingPath = MissionPtr->GetBriefingVoiceOverAsset(SpeakerPreset);
+    const bool bTemplateRecording = RecordingPath.Contains(TEXT("/VO_Template_"));
+    OrionCaptionPages = MissionBriefingContent::CaptionPages(MissionText::Resolve(
+        MissionPtr->GetBriefingCaptionText(!bTemplateRecording), CampaignPtr, MissionPtr->GetStart()));
     if (OrionCaptionPages.IsEmpty())
         return;
 
@@ -4646,7 +4648,6 @@ void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset
         ];
     Viewport->AddViewportWidgetContent(OrionBriefingCaptionOverlay.ToSharedRef(), 1150);
 
-    const FString RecordingPath = MissionPtr->GetBriefingVoiceOverAsset(SpeakerPreset);
     if (!RecordingPath.IsEmpty())
     {
         const TSoftObjectPtr<USoundWave> Recording{FSoftObjectPath(RecordingPath)};
@@ -4659,7 +4660,7 @@ void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset
                     TotalReadSeconds += MissionBriefingContent::CaptionReadSeconds(Page);
                 OrionRecordedCaptionScale = Wave->GetDuration() / TotalReadSeconds;
                 OrionRecordedCaptionPages = OrionCaptionPages.Num();
-                if (RecordingPath.Contains(TEXT("/VO_Template_")))
+                if (bTemplateRecording)
                 {
                     const FString Objective = MissionText::Resolve(UTF8_TO_TCHAR(MissionPtr->GetObjective()),
                         CampaignPtr, MissionPtr->GetStart());
@@ -4671,6 +4672,11 @@ void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset
             }
     }
 
+    if (bTemplateRecording)
+    {
+        OrionCaptionPages = MissionBriefingContent::CaptionPages(
+            MissionText::Resolve(MissionPtr->GetBriefingCaptionText(), CampaignPtr, MissionPtr->GetStart()));
+    }
     AdvanceOrionBriefingCaption();
 }
 

@@ -88,7 +88,7 @@ public:
     static constexpr int RegionalAgentMissionOffset = 910000;
     bool IsRegionalAgentMission() const { return id > RegionalAgentMissionOffset && id < 1000000; }
     int               GetIdentity()     const { return id; }
-    FString           GetBriefingCaptionText() const;
+    FString           GetBriefingCaptionText(bool bIncludeTemplateObjective = true) const;
     FString           GetBriefingVoiceOverAsset(const FString& SpeakerPreset) const;
     FString           GetRadioBriefingSpeaker() const;
     int32             GetBriefingCampaignId() const { return BriefingCampaignId; }

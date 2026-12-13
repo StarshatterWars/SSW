@@ -120,7 +120,7 @@ FString Mission::GetRadioBriefingSpeaker() const
     return {};
 }
 
-FString Mission::GetBriefingCaptionText() const
+FString Mission::GetBriefingCaptionText(bool bIncludeTemplateObjective) const
 {
     const FString Authored = BriefingVoiceOver.TrimStartAndEnd();
     if (!Authored.IsEmpty())
@@ -129,7 +129,13 @@ FString Mission::GetBriefingCaptionText() const
         !GetRadioBriefingSpeaker().IsEmpty())
     {
         FString Transcript;
-        if (Briefing->TryGetStringField(TEXT("text"), Transcript)) return Transcript;
+        if (Briefing->TryGetStringField(TEXT("text"), Transcript))
+        {
+            const FString Objective = FString(UTF8_TO_TCHAR(GetObjective())).TrimStartAndEnd();
+            if (bIncludeTemplateObjective && !Objective.IsEmpty() && !Transcript.Contains(Objective))
+                Transcript += TEXT("\n\n") + Objective;
+            return Transcript;
+        }
     }
     FString Situation = FString(UTF8_TO_TCHAR(GetSituation())).TrimStartAndEnd();
     const FString Objective = FString(UTF8_TO_TCHAR(GetObjective())).TrimStartAndEnd();
