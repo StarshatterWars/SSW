@@ -35,6 +35,7 @@ for i in range(1,15):
     for r in rooms[n]['rooms']:
         if r.get('door') and r.get('authored_room_actors') and r.get('plan_status')!='proposal':
             label='GROPOS' if i==7 and r['door'][0]==-727 else r['name']
+            if r.get('galley'):label+=' + galley'
             stops.append([label+'  '+r['code'],*r['door']])
     if i in (8,9):
         for side,label in [(-1,'Port'),(1,'Starboard')]:

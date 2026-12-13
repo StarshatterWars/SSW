@@ -1,0 +1,582 @@
+[
+  {
+    "number": 1,
+    "frame": 1,
+    "code": "D08-P-57",
+    "room_type": "Recreation lockers",
+    "door": [
+      573,
+      -3
+    ]
+  },
+  {
+    "number": 2,
+    "frame": 1,
+    "code": "D08-P-55",
+    "room_type": "Quiet rooms",
+    "door": [
+      527,
+      -3
+    ]
+  },
+  {
+    "number": 3,
+    "frame": 1,
+    "code": "D08-P-53",
+    "room_type": "Crew lounge",
+    "door": [
+      504,
+      -3
+    ]
+  },
+  {
+    "number": 4,
+    "frame": 1,
+    "code": "D08-S-58",
+    "room_type": "Recreation lockers",
+    "door": [
+      573,
+      3
+    ]
+  },
+  {
+    "number": 5,
+    "frame": 1,
+    "code": "D08-S-56",
+    "room_type": "Quiet rooms",
+    "door": [
+      527,
+      3
+    ]
+  },
+  {
+    "number": 6,
+    "frame": 1,
+    "code": "D08-S-54",
+    "room_type": "Crew lounge",
+    "door": [
+      504,
+      3
+    ]
+  },
+  {
+    "number": 7,
+    "frame": 2,
+    "code": "D08-P-51",
+    "room_type": "Communal heads",
+    "door": [
+      476,
+      -3
+    ]
+  },
+  {
+    "number": 8,
+    "frame": 2,
+    "code": "D08-P-49",
+    "room_type": "Crew berths",
+    "door": [
+      415,
+      -3
+    ]
+  },
+  {
+    "number": 9,
+    "frame": 2,
+    "code": "D08-S-52",
+    "room_type": "Communal heads",
+    "door": [
+      476,
+      3
+    ]
+  },
+  {
+    "number": 10,
+    "frame": 2,
+    "code": "D08-S-50",
+    "room_type": "Crew berths",
+    "door": [
+      415,
+      3
+    ]
+  },
+  {
+    "number": 11,
+    "frame": 3,
+    "code": "D08-P-47",
+    "room_type": "Medbay",
+    "door": [
+      385,
+      -3
+    ]
+  },
+  {
+    "number": 12,
+    "frame": 3,
+    "code": "D08-P-45",
+    "room_type": "Crew services",
+    "door": [
+      355,
+      -3
+    ]
+  },
+  {
+    "number": 13,
+    "frame": 3,
+    "code": "D08-P-43",
+    "room_type": "Recreation lockers",
+    "door": [
+      307,
+      -3
+    ]
+  },
+  {
+    "number": 14,
+    "frame": 3,
+    "code": "D08-P-41",
+    "room_type": "Quiet rooms",
+    "door": [
+      276,
+      -3
+    ]
+  },
+  {
+    "number": 15,
+    "frame": 3,
+    "code": "D08-S-48",
+    "room_type": "Medbay",
+    "door": [
+      385,
+      3
+    ]
+  },
+  {
+    "number": 16,
+    "frame": 3,
+    "code": "D08-S-46",
+    "room_type": "Crew services",
+    "door": [
+      355,
+      3
+    ]
+  },
+  {
+    "number": 17,
+    "frame": 3,
+    "code": "D08-S-44",
+    "room_type": "Recreation lockers",
+    "door": [
+      307,
+      3
+    ]
+  },
+  {
+    "number": 18,
+    "frame": 3,
+    "code": "D08-S-42",
+    "room_type": "Quiet rooms",
+    "door": [
+      276,
+      3
+    ]
+  },
+  {
+    "number": 19,
+    "frame": 4,
+    "code": "D08-P-39",
+    "room_type": "Crew lounge",
+    "door": [
+      245,
+      -3
+    ]
+  },
+  {
+    "number": 20,
+    "frame": 4,
+    "code": "D08-P-37",
+    "room_type": "Communal heads",
+    "door": [
+      202,
+      -3
+    ]
+  },
+  {
+    "number": 21,
+    "frame": 4,
+    "code": "D08-P-35",
+    "room_type": "Crew berths",
+    "door": [
+      182,
+      -3
+    ]
+  },
+  {
+    "number": 22,
+    "frame": 4,
+    "code": "D08-P-33",
+    "room_type": "Medbay",
+    "door": [
+      154,
+      -3
+    ]
+  },
+  {
+    "number": 23,
+    "frame": 4,
+    "code": "D08-S-40",
+    "room_type": "Crew lounge",
+    "door": [
+      245,
+      3
+    ]
+  },
+  {
+    "number": 24,
+    "frame": 4,
+    "code": "D08-S-38",
+    "room_type": "Communal heads",
+    "door": [
+      202,
+      3
+    ]
+  },
+  {
+    "number": 25,
+    "frame": 4,
+    "code": "D08-S-36",
+    "room_type": "Crew berths",
+    "door": [
+      182,
+      3
+    ]
+  },
+  {
+    "number": 26,
+    "frame": 4,
+    "code": "D08-S-34",
+    "room_type": "Medbay",
+    "door": [
+      154,
+      3
+    ]
+  },
+  {
+    "number": 27,
+    "frame": 5,
+    "code": "D08-P-31",
+    "room_type": "Crew services",
+    "door": [
+      92,
+      -3
+    ]
+  },
+  {
+    "number": 28,
+    "frame": 5,
+    "code": "D08-S-32",
+    "room_type": "Crew services",
+    "door": [
+      92,
+      3
+    ]
+  },
+  {
+    "number": 29,
+    "frame": 6,
+    "code": "D08-P-29",
+    "room_type": "Crew lounge",
+    "door": [
+      -73,
+      -3
+    ]
+  },
+  {
+    "number": 30,
+    "frame": 6,
+    "code": "D08-S-30",
+    "room_type": "Crew lounge",
+    "door": [
+      -73,
+      3
+    ]
+  },
+  {
+    "number": 31,
+    "frame": 7,
+    "code": "D08-P-27",
+    "room_type": "Communal heads",
+    "door": [
+      -105,
+      -3
+    ]
+  },
+  {
+    "number": 32,
+    "frame": 7,
+    "code": "D08-P-25",
+    "room_type": "Crew berths",
+    "door": [
+      -141,
+      -3
+    ]
+  },
+  {
+    "number": 33,
+    "frame": 7,
+    "code": "D08-P-23",
+    "room_type": "Medbay",
+    "door": [
+      -201,
+      -3
+    ]
+  },
+  {
+    "number": 34,
+    "frame": 7,
+    "code": "D08-P-21",
+    "room_type": "Crew services",
+    "door": [
+      -235,
+      -3
+    ]
+  },
+  {
+    "number": 35,
+    "frame": 7,
+    "code": "D08-S-28",
+    "room_type": "Communal heads",
+    "door": [
+      -105,
+      3
+    ]
+  },
+  {
+    "number": 36,
+    "frame": 7,
+    "code": "D08-S-26",
+    "room_type": "Crew berths",
+    "door": [
+      -141,
+      3
+    ]
+  },
+  {
+    "number": 37,
+    "frame": 7,
+    "code": "D08-S-24",
+    "room_type": "Medbay",
+    "door": [
+      -201,
+      3
+    ]
+  },
+  {
+    "number": 38,
+    "frame": 7,
+    "code": "D08-S-22",
+    "room_type": "Crew services",
+    "door": [
+      -235,
+      3
+    ]
+  },
+  {
+    "number": 39,
+    "frame": 8,
+    "code": "D08-P-19",
+    "room_type": "Recreation lockers",
+    "door": [
+      -273,
+      -3
+    ]
+  },
+  {
+    "number": 40,
+    "frame": 8,
+    "code": "D08-P-17",
+    "room_type": "Quiet rooms",
+    "door": [
+      -307,
+      -3
+    ]
+  },
+  {
+    "number": 41,
+    "frame": 8,
+    "code": "D08-P-15",
+    "room_type": "Crew lounge",
+    "door": [
+      -367,
+      -3
+    ]
+  },
+  {
+    "number": 42,
+    "frame": 8,
+    "code": "D08-P-13",
+    "room_type": "Communal heads",
+    "door": [
+      -399,
+      -3
+    ]
+  },
+  {
+    "number": 43,
+    "frame": 8,
+    "code": "D08-S-20",
+    "room_type": "Recreation lockers",
+    "door": [
+      -273,
+      3
+    ]
+  },
+  {
+    "number": 44,
+    "frame": 8,
+    "code": "D08-S-18",
+    "room_type": "Quiet rooms",
+    "door": [
+      -307,
+      3
+    ]
+  },
+  {
+    "number": 45,
+    "frame": 8,
+    "code": "D08-S-16",
+    "room_type": "Crew lounge",
+    "door": [
+      -367,
+      3
+    ]
+  },
+  {
+    "number": 46,
+    "frame": 8,
+    "code": "D08-S-14",
+    "room_type": "Communal heads",
+    "door": [
+      -399,
+      3
+    ]
+  },
+  {
+    "number": 47,
+    "frame": 9,
+    "code": "D08-P-11",
+    "room_type": "Crew berths",
+    "door": [
+      -459,
+      -3
+    ]
+  },
+  {
+    "number": 48,
+    "frame": 9,
+    "code": "D08-P-09",
+    "room_type": "Medbay",
+    "door": [
+      -521,
+      -3
+    ]
+  },
+  {
+    "number": 49,
+    "frame": 9,
+    "code": "D08-S-12",
+    "room_type": "Crew berths",
+    "door": [
+      -459,
+      3
+    ]
+  },
+  {
+    "number": 50,
+    "frame": 9,
+    "code": "D08-S-10",
+    "room_type": "Medbay",
+    "door": [
+      -521,
+      3
+    ]
+  },
+  {
+    "number": 51,
+    "frame": 10,
+    "code": "D08-P-07",
+    "room_type": "Crew services",
+    "door": [
+      -577,
+      -3
+    ]
+  },
+  {
+    "number": 52,
+    "frame": 10,
+    "code": "D08-P-05",
+    "room_type": "Recreation lockers",
+    "door": [
+      -614,
+      -3
+    ]
+  },
+  {
+    "number": 53,
+    "frame": 10,
+    "code": "D08-P-03",
+    "room_type": "Quiet rooms",
+    "door": [
+      -691,
+      -3
+    ]
+  },
+  {
+    "number": 54,
+    "frame": 10,
+    "code": "D08-P-01",
+    "room_type": "Crew lounge",
+    "door": [
+      -727,
+      -3
+    ]
+  },
+  {
+    "number": 55,
+    "frame": 10,
+    "code": "D08-S-08",
+    "room_type": "Crew services",
+    "door": [
+      -577,
+      3
+    ]
+  },
+  {
+    "number": 56,
+    "frame": 10,
+    "code": "D08-S-06",
+    "room_type": "Recreation lockers",
+    "door": [
+      -614,
+      3
+    ]
+  },
+  {
+    "number": 57,
+    "frame": 10,
+    "code": "D08-S-04",
+    "room_type": "Quiet rooms",
+    "door": [
+      -691,
+      3
+    ]
+  },
+  {
+    "number": 58,
+    "frame": 10,
+    "code": "D08-S-02",
+    "room_type": "Crew lounge",
+    "door": [
+      -727,
+      3
+    ]
+  }
+]

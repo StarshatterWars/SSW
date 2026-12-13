@@ -1,0 +1,522 @@
+[
+  {
+    "number": 1,
+    "frame": 1,
+    "code": "D10-F01-P-01",
+    "room_type": "Officers quarters",
+    "door": [
+      606,
+      -3
+    ]
+  },
+  {
+    "number": 2,
+    "frame": 1,
+    "code": "D10-F01-P-02",
+    "room_type": "Medbay",
+    "door": [
+      550,
+      -3
+    ]
+  },
+  {
+    "number": 3,
+    "frame": 1,
+    "code": "D10-F01-S-01",
+    "room_type": "Officers quarters",
+    "door": [
+      606,
+      3
+    ]
+  },
+  {
+    "number": 4,
+    "frame": 1,
+    "code": "D10-F01-S-02",
+    "room_type": "Medbay",
+    "door": [
+      550,
+      3
+    ]
+  },
+  {
+    "number": 5,
+    "frame": 2,
+    "code": "D10-F02-P-03",
+    "room_type": "Officers quarters",
+    "door": [
+      496,
+      -3
+    ]
+  },
+  {
+    "number": 6,
+    "frame": 2,
+    "code": "D10-F02-P-04",
+    "room_type": "Officers club",
+    "door": [
+      411,
+      -3
+    ]
+  },
+  {
+    "number": 7,
+    "frame": 2,
+    "code": "D10-F02-S-03",
+    "room_type": "Officers quarters",
+    "door": [
+      496,
+      3
+    ]
+  },
+  {
+    "number": 8,
+    "frame": 2,
+    "code": "D10-F02-S-04",
+    "room_type": "Officers club",
+    "door": [
+      411,
+      3
+    ]
+  },
+  {
+    "number": 9,
+    "frame": 3,
+    "code": "D10-F03-P-05",
+    "room_type": "Officers mess + galley",
+    "door": [
+      383,
+      -3
+    ]
+  },
+  {
+    "number": 10,
+    "frame": 3,
+    "code": "D10-F03-P-06",
+    "room_type": "Crew lounge",
+    "door": [
+      301,
+      -3
+    ]
+  },
+  {
+    "number": 11,
+    "frame": 3,
+    "code": "D10-F03-S-05",
+    "room_type": "Officers mess + galley",
+    "door": [
+      383,
+      3
+    ]
+  },
+  {
+    "number": 12,
+    "frame": 3,
+    "code": "D10-F03-S-06",
+    "room_type": "Crew lounge",
+    "door": [
+      301,
+      3
+    ]
+  },
+  {
+    "number": 13,
+    "frame": 4,
+    "code": "D10-F04-P-07",
+    "room_type": "Quiet rooms",
+    "door": [
+      267,
+      -3
+    ]
+  },
+  {
+    "number": 14,
+    "frame": 4,
+    "code": "D10-F04-P-08",
+    "room_type": "Duty offices",
+    "door": [
+      186,
+      -3
+    ]
+  },
+  {
+    "number": 15,
+    "frame": 4,
+    "code": "D10-F04-P-09",
+    "room_type": "Officers quarters",
+    "door": [
+      155,
+      -3
+    ]
+  },
+  {
+    "number": 16,
+    "frame": 4,
+    "code": "D10-F04-S-07",
+    "room_type": "Quiet rooms",
+    "door": [
+      267,
+      3
+    ]
+  },
+  {
+    "number": 17,
+    "frame": 4,
+    "code": "D10-F04-S-08",
+    "room_type": "Duty offices",
+    "door": [
+      186,
+      3
+    ]
+  },
+  {
+    "number": 18,
+    "frame": 4,
+    "code": "D10-F04-S-09",
+    "room_type": "Officers quarters",
+    "door": [
+      155,
+      3
+    ]
+  },
+  {
+    "number": 19,
+    "frame": 5,
+    "code": "D10-F05-P-10",
+    "room_type": "Crew services",
+    "door": [
+      97,
+      -3
+    ]
+  },
+  {
+    "number": 20,
+    "frame": 5,
+    "code": "D10-F05-S-10",
+    "room_type": "Crew services",
+    "door": [
+      97,
+      3
+    ]
+  },
+  {
+    "number": 21,
+    "frame": 6,
+    "code": "D10-F06-P-11",
+    "room_type": "Stores",
+    "door": [
+      15,
+      -3
+    ]
+  },
+  {
+    "number": 22,
+    "frame": 6,
+    "code": "D10-F06-P-12",
+    "room_type": "Quiet rooms",
+    "door": [
+      -15,
+      -3
+    ]
+  },
+  {
+    "number": 23,
+    "frame": 6,
+    "code": "D10-F06-S-11",
+    "room_type": "Stores",
+    "door": [
+      15,
+      3
+    ]
+  },
+  {
+    "number": 24,
+    "frame": 6,
+    "code": "D10-F06-S-12",
+    "room_type": "Quiet rooms",
+    "door": [
+      -15,
+      3
+    ]
+  },
+  {
+    "number": 25,
+    "frame": 7,
+    "code": "D10-F07-P-13",
+    "room_type": "Communal heads",
+    "door": [
+      -82,
+      -3
+    ]
+  },
+  {
+    "number": 26,
+    "frame": 7,
+    "code": "D10-F07-P-14",
+    "room_type": "Workshops",
+    "door": [
+      -166,
+      -42
+    ]
+  },
+  {
+    "number": 27,
+    "frame": 7,
+    "code": "D10-F07-P-15",
+    "room_type": "Stores",
+    "door": [
+      -213,
+      -42
+    ]
+  },
+  {
+    "number": 28,
+    "frame": 7,
+    "code": "D10-F07-P-16",
+    "room_type": "Crew berths",
+    "door": [
+      -266,
+      -42
+    ]
+  },
+  {
+    "number": 29,
+    "frame": 7,
+    "code": "D10-F07-P-17",
+    "room_type": "Communal heads",
+    "door": [
+      -320,
+      -42
+    ]
+  },
+  {
+    "number": 30,
+    "frame": 7,
+    "code": "D10-F07-P-18",
+    "room_type": "Crew berths",
+    "door": [
+      -353,
+      -42
+    ]
+  },
+  {
+    "number": 31,
+    "frame": 7,
+    "code": "D10-F07-S-13",
+    "room_type": "Communal heads",
+    "door": [
+      -82,
+      3
+    ]
+  },
+  {
+    "number": 32,
+    "frame": 7,
+    "code": "D10-F07-S-14",
+    "room_type": "Workshops",
+    "door": [
+      -166,
+      42
+    ]
+  },
+  {
+    "number": 33,
+    "frame": 7,
+    "code": "D10-F07-S-15",
+    "room_type": "Stores",
+    "door": [
+      -213,
+      42
+    ]
+  },
+  {
+    "number": 34,
+    "frame": 7,
+    "code": "D10-F07-S-16",
+    "room_type": "Crew berths",
+    "door": [
+      -266,
+      42
+    ]
+  },
+  {
+    "number": 35,
+    "frame": 7,
+    "code": "D10-F07-S-17",
+    "room_type": "Communal heads",
+    "door": [
+      -320,
+      42
+    ]
+  },
+  {
+    "number": 36,
+    "frame": 7,
+    "code": "D10-F07-S-18",
+    "room_type": "Crew berths",
+    "door": [
+      -353,
+      42
+    ]
+  },
+  {
+    "number": 37,
+    "frame": 8,
+    "code": "D10-F08-P-19",
+    "room_type": "Crew services",
+    "door": [
+      -459,
+      -3
+    ]
+  },
+  {
+    "number": 38,
+    "frame": 8,
+    "code": "D10-F08-S-19",
+    "room_type": "Crew services",
+    "door": [
+      -459,
+      3
+    ]
+  },
+  {
+    "number": 39,
+    "frame": 9,
+    "code": "D10-F09-P-20",
+    "room_type": "Crew berths",
+    "door": [
+      -521,
+      -3
+    ]
+  },
+  {
+    "number": 40,
+    "frame": 9,
+    "code": "D10-F09-P-21",
+    "room_type": "Communal heads",
+    "door": [
+      -551,
+      -3
+    ]
+  },
+  {
+    "number": 41,
+    "frame": 9,
+    "code": "D10-F09-S-20",
+    "room_type": "Crew berths",
+    "door": [
+      -521,
+      3
+    ]
+  },
+  {
+    "number": 42,
+    "frame": 9,
+    "code": "D10-F09-S-21",
+    "room_type": "Communal heads",
+    "door": [
+      -551,
+      3
+    ]
+  },
+  {
+    "number": 43,
+    "frame": 10,
+    "code": "D10-F10-P-22",
+    "room_type": "Crew berths",
+    "door": [
+      -592,
+      -3
+    ]
+  },
+  {
+    "number": 44,
+    "frame": 10,
+    "code": "D10-F10-P-23",
+    "room_type": "Stores",
+    "door": [
+      -623,
+      -3
+    ]
+  },
+  {
+    "number": 45,
+    "frame": 10,
+    "code": "D10-F10-P-24",
+    "room_type": "Workshops",
+    "door": [
+      -690,
+      -3
+    ]
+  },
+  {
+    "number": 46,
+    "frame": 10,
+    "code": "D10-F10-P-25",
+    "room_type": "Stores",
+    "door": [
+      -736,
+      -3
+    ]
+  },
+  {
+    "number": 47,
+    "frame": 10,
+    "code": "D10-F10-P-26",
+    "room_type": "Crew berths",
+    "door": [
+      -778,
+      -3
+    ]
+  },
+  {
+    "number": 48,
+    "frame": 10,
+    "code": "D10-F10-S-22",
+    "room_type": "Crew berths",
+    "door": [
+      -592,
+      3
+    ]
+  },
+  {
+    "number": 49,
+    "frame": 10,
+    "code": "D10-F10-S-23",
+    "room_type": "Stores",
+    "door": [
+      -623,
+      3
+    ]
+  },
+  {
+    "number": 50,
+    "frame": 10,
+    "code": "D10-F10-S-24",
+    "room_type": "Workshops",
+    "door": [
+      -690,
+      3
+    ]
+  },
+  {
+    "number": 51,
+    "frame": 10,
+    "code": "D10-F10-S-25",
+    "room_type": "Stores",
+    "door": [
+      -736,
+      3
+    ]
+  },
+  {
+    "number": 52,
+    "frame": 10,
+    "code": "D10-F10-S-26",
+    "room_type": "Crew berths",
+    "door": [
+      -778,
+      3
+    ]
+  }
+]

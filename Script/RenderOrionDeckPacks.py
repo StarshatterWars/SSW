@@ -108,7 +108,7 @@ def diagram(size,deck,point,areas,visible,whole_ship=False):
         rd.rectangle(box_for(point,bounds),fill=(*c,115 if reserved else 180),outline=(*c,255),width=3)
     image.paste(room_layer,mask=ImageChops.multiply(deck_mask,room_layer.getchannel('A')))
     routes=polygon_mask(size,CORRIDORS[str(deck)],point)
-    if deck!=12:
+    if deck not in (11,12):
         routes=ImageChops.multiply(routes,deck_mask)
     image.paste(ROUTE,mask=routes)
     placement=PLACEMENTS.get(str(deck),{})
@@ -179,7 +179,7 @@ def master(deck,wall=None):
     ink(d,(120,1425),'MAJOR ROOM AREAS',47,TEXT,True)
     for i,(number,(name,_,reserved)) in enumerate(areas):
         row,col=divmod(i,2)
-        x,y=120+col*1810,1504+row*94
+        x,y=120+col*1810,1504+row*(87 if len(areas)>10 else 94)
         d.rounded_rectangle((x,y,x+1740,y+81),radius=16,fill=PANEL)
         d.rectangle((x+30,y+24,x+59,y+53),fill=ROOM_COLORS[function(name)])
         ink(d,(x+80,y+20),f'{number:02d}  {name}',38,TEXT,True)

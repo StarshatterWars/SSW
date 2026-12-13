@@ -1,0 +1,532 @@
+[
+  {
+    "number": 1,
+    "frame": 1,
+    "code": "D11-F01-P-03",
+    "room_type": "Planning",
+    "door": [
+      552.48,
+      -13.3
+    ]
+  },
+  {
+    "number": 2,
+    "frame": 1,
+    "code": "D11-F01-P-01",
+    "room_type": "Briefing",
+    "door": [
+      547.52,
+      -13.3
+    ]
+  },
+  {
+    "number": 3,
+    "frame": 1,
+    "code": "D11-F01-S-04",
+    "room_type": "Planning",
+    "door": [
+      552.48,
+      13.3
+    ]
+  },
+  {
+    "number": 4,
+    "frame": 1,
+    "code": "D11-F01-S-02",
+    "room_type": "Briefing",
+    "door": [
+      547.52,
+      13.3
+    ]
+  },
+  {
+    "number": 5,
+    "frame": 2,
+    "code": "11-P-MS01",
+    "room_type": "Medical Stores",
+    "door": [
+      455.5,
+      -24.08
+    ]
+  },
+  {
+    "number": 6,
+    "frame": 2,
+    "code": "11-P-MB01",
+    "room_type": "Medbay",
+    "door": [
+      444.5,
+      -24.08
+    ]
+  },
+  {
+    "number": 7,
+    "frame": 2,
+    "code": "11-S-MS01",
+    "room_type": "Medical Stores",
+    "door": [
+      455.5,
+      24.08
+    ]
+  },
+  {
+    "number": 8,
+    "frame": 2,
+    "code": "11-S-MB01",
+    "room_type": "Medbay",
+    "door": [
+      444.5,
+      24.08
+    ]
+  },
+  {
+    "number": 9,
+    "frame": 3,
+    "code": "D11-F00-P-31",
+    "room_type": "Crew services",
+    "door": [
+      362.0,
+      -3.08
+    ]
+  },
+  {
+    "number": 10,
+    "frame": 3,
+    "code": "11-P-LR01",
+    "room_type": "Locker Room",
+    "door": [
+      334.5,
+      -24.08
+    ]
+  },
+  {
+    "number": 11,
+    "frame": 3,
+    "code": "11-P-CH01",
+    "room_type": "Communal Head",
+    "door": [
+      323.5,
+      -24.08
+    ]
+  },
+  {
+    "number": 12,
+    "frame": 3,
+    "code": "D11-F00-S-32",
+    "room_type": "Crew services",
+    "door": [
+      362.0,
+      3.08
+    ]
+  },
+  {
+    "number": 13,
+    "frame": 3,
+    "code": "11-S-LR01",
+    "room_type": "Locker Room",
+    "door": [
+      334.5,
+      24.08
+    ]
+  },
+  {
+    "number": 14,
+    "frame": 3,
+    "code": "11-S-CH01",
+    "room_type": "Communal Head",
+    "door": [
+      323.5,
+      24.08
+    ]
+  },
+  {
+    "number": 15,
+    "frame": 4,
+    "code": "D11-F00-P-29",
+    "room_type": "Medical triage",
+    "door": [
+      260.0,
+      -3.08
+    ]
+  },
+  {
+    "number": 16,
+    "frame": 4,
+    "code": "D11-F04-P-07",
+    "room_type": "Training",
+    "door": [
+      222.48,
+      -13.3
+    ]
+  },
+  {
+    "number": 17,
+    "frame": 4,
+    "code": "D11-F04-P-05",
+    "room_type": "Crew admin",
+    "door": [
+      217.52,
+      -13.3
+    ]
+  },
+  {
+    "number": 18,
+    "frame": 4,
+    "code": "D11-F00-S-30",
+    "room_type": "Medical triage",
+    "door": [
+      260.0,
+      3.08
+    ]
+  },
+  {
+    "number": 19,
+    "frame": 4,
+    "code": "D11-F04-S-08",
+    "room_type": "Training",
+    "door": [
+      222.48,
+      13.3
+    ]
+  },
+  {
+    "number": 20,
+    "frame": 4,
+    "code": "D11-F04-S-06",
+    "room_type": "Crew admin",
+    "door": [
+      217.52,
+      13.3
+    ]
+  },
+  {
+    "number": 21,
+    "frame": 5,
+    "code": "D11-F05-P-11",
+    "room_type": "Records",
+    "door": [
+      75.48,
+      -13.3
+    ]
+  },
+  {
+    "number": 22,
+    "frame": 5,
+    "code": "D11-F05-P-09",
+    "room_type": "Duty offices",
+    "door": [
+      70.52,
+      -13.3
+    ]
+  },
+  {
+    "number": 23,
+    "frame": 5,
+    "code": "D11-F05-S-12",
+    "room_type": "Records",
+    "door": [
+      75.48,
+      13.3
+    ]
+  },
+  {
+    "number": 24,
+    "frame": 5,
+    "code": "D11-F05-S-10",
+    "room_type": "Duty offices",
+    "door": [
+      70.52,
+      13.3
+    ]
+  },
+  {
+    "number": 25,
+    "frame": 6,
+    "code": "D11-F06-P-15",
+    "room_type": "Warbirds Squadron Bar",
+    "door": [
+      -36.52,
+      -13.3
+    ]
+  },
+  {
+    "number": 26,
+    "frame": 6,
+    "code": "D11-F06-P-13",
+    "room_type": "Avengers Squadron Bar",
+    "door": [
+      -41.48,
+      -13.3
+    ]
+  },
+  {
+    "number": 27,
+    "frame": 6,
+    "code": "D11-F06-S-16",
+    "room_type": "Starlifters Squadron Bar",
+    "door": [
+      -36.52,
+      13.3
+    ]
+  },
+  {
+    "number": 28,
+    "frame": 6,
+    "code": "D11-F06-S-14",
+    "room_type": "Stallions Squadron Bar",
+    "door": [
+      -41.48,
+      13.3
+    ]
+  },
+  {
+    "number": 29,
+    "frame": 7,
+    "code": "D11-F07-P-19",
+    "room_type": "Maintenance",
+    "door": [
+      -106.92,
+      -14.9
+    ]
+  },
+  {
+    "number": 30,
+    "frame": 7,
+    "code": "D11-F07-P-17",
+    "room_type": "Ship Store",
+    "door": [
+      -113.08,
+      -14.9
+    ]
+  },
+  {
+    "number": 31,
+    "frame": 7,
+    "code": "11-P04",
+    "room_type": "Junior officer quarters",
+    "door": [
+      -246.11,
+      -3.08
+    ]
+  },
+  {
+    "number": 32,
+    "frame": 7,
+    "code": "D11-F07-S-20",
+    "room_type": "Maintenance",
+    "door": [
+      -106.92,
+      14.9
+    ]
+  },
+  {
+    "number": 33,
+    "frame": 7,
+    "code": "D11-F07-S-18",
+    "room_type": "Service stores",
+    "door": [
+      -113.08,
+      14.9
+    ]
+  },
+  {
+    "number": 34,
+    "frame": 7,
+    "code": "11-S04",
+    "room_type": "Junior officer quarters",
+    "door": [
+      -246.11,
+      3.08
+    ]
+  },
+  {
+    "number": 35,
+    "frame": 8,
+    "code": "11-P03",
+    "room_type": "Junior officer quarters",
+    "door": [
+      -292.11,
+      -3.08
+    ]
+  },
+  {
+    "number": 36,
+    "frame": 8,
+    "code": "11-P02",
+    "room_type": "Junior officer quarters",
+    "door": [
+      -343.11,
+      -3.08
+    ]
+  },
+  {
+    "number": 37,
+    "frame": 8,
+    "code": "11-P01",
+    "room_type": "Senior officer quarters",
+    "door": [
+      -379.11,
+      -3.08
+    ]
+  },
+  {
+    "number": 38,
+    "frame": 8,
+    "code": "D11-F08-P-23",
+    "room_type": "Mess section + galley",
+    "door": [
+      -436.92,
+      -13.3
+    ]
+  },
+  {
+    "number": 39,
+    "frame": 8,
+    "code": "11-P-OM01",
+    "room_type": "Officers mess via F08 port",
+    "door": [
+      -436.92,
+      -13.3
+    ]
+  },
+  {
+    "number": 40,
+    "frame": 8,
+    "code": "D11-F08-P-21",
+    "room_type": "Orion Officers Club",
+    "door": [
+      -443.08,
+      -13.3
+    ]
+  },
+  {
+    "number": 41,
+    "frame": 8,
+    "code": "11-S03",
+    "room_type": "Junior officer quarters",
+    "door": [
+      -292.11,
+      3.08
+    ]
+  },
+  {
+    "number": 42,
+    "frame": 8,
+    "code": "11-S02",
+    "room_type": "Junior officer quarters",
+    "door": [
+      -343.11,
+      3.08
+    ]
+  },
+  {
+    "number": 43,
+    "frame": 8,
+    "code": "11-S01",
+    "room_type": "Senior officer quarters",
+    "door": [
+      -379.11,
+      3.08
+    ]
+  },
+  {
+    "number": 44,
+    "frame": 8,
+    "code": "D11-F08-S-24",
+    "room_type": "Mess section + galley",
+    "door": [
+      -436.92,
+      13.3
+    ]
+  },
+  {
+    "number": 45,
+    "frame": 8,
+    "code": "D11-F08-S-22",
+    "room_type": "Mess section + galley",
+    "door": [
+      -443.08,
+      13.3
+    ]
+  },
+  {
+    "number": 46,
+    "frame": 9,
+    "code": "11-P-CS01",
+    "room_type": "Crew Support",
+    "door": [
+      -467.0,
+      -24.08
+    ]
+  },
+  {
+    "number": 47,
+    "frame": 9,
+    "code": "11-P-CB01",
+    "room_type": "Crew Berths",
+    "door": [
+      -493.0,
+      -24.08
+    ]
+  },
+  {
+    "number": 48,
+    "frame": 9,
+    "code": "11-S-CS01",
+    "room_type": "Crew Support",
+    "door": [
+      -467.0,
+      24.08
+    ]
+  },
+  {
+    "number": 49,
+    "frame": 9,
+    "code": "11-S-CB01",
+    "room_type": "Crew Berths",
+    "door": [
+      -493.0,
+      24.08
+    ]
+  },
+  {
+    "number": 50,
+    "frame": 10,
+    "code": "D11-F10-P-27",
+    "room_type": "Service stores",
+    "door": [
+      -647.52,
+      -13.3
+    ]
+  },
+  {
+    "number": 51,
+    "frame": 10,
+    "code": "D11-F10-P-25",
+    "room_type": "Crew support",
+    "door": [
+      -652.48,
+      -13.3
+    ]
+  },
+  {
+    "number": 52,
+    "frame": 10,
+    "code": "D11-F10-S-28",
+    "room_type": "Service stores",
+    "door": [
+      -647.52,
+      13.3
+    ]
+  },
+  {
+    "number": 53,
+    "frame": 10,
+    "code": "D11-F10-S-26",
+    "room_type": "Crew support",
+    "door": [
+      -652.48,
+      13.3
+    ]
+  }
+]

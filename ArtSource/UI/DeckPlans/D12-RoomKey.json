@@ -1,0 +1,102 @@
+[
+  {
+    "number": 1,
+    "frame": 2,
+    "code": "D12-P-09",
+    "room_type": "Environmental service stores",
+    "door": [
+      466,
+      -65
+    ]
+  },
+  {
+    "number": 2,
+    "frame": 2,
+    "code": "D12-P-03",
+    "room_type": "Environmental plant",
+    "door": [
+      440,
+      -65
+    ]
+  },
+  {
+    "number": 3,
+    "frame": 2,
+    "code": "D12-P-07",
+    "room_type": "Aviation equipment store",
+    "door": [
+      415,
+      -65
+    ]
+  },
+  {
+    "number": 4,
+    "frame": 2,
+    "code": "D12-P-02",
+    "room_type": "Maintenance",
+    "door": [
+      390,
+      -65
+    ]
+  },
+  {
+    "number": 5,
+    "frame": 2,
+    "code": "D12-S-10",
+    "room_type": "Deck crew support",
+    "door": [
+      466,
+      65
+    ]
+  },
+  {
+    "number": 6,
+    "frame": 2,
+    "code": "D12-S-06",
+    "room_type": "Service stores",
+    "door": [
+      440,
+      65
+    ]
+  },
+  {
+    "number": 7,
+    "frame": 2,
+    "code": "D12-S-08",
+    "room_type": "Aircrew equipment workshop",
+    "door": [
+      415,
+      65
+    ]
+  },
+  {
+    "number": 8,
+    "frame": 2,
+    "code": "D12-S-05",
+    "room_type": "Laundry",
+    "door": [
+      390,
+      65
+    ]
+  },
+  {
+    "number": 9,
+    "frame": 3,
+    "code": "D12-P-01",
+    "room_type": "Power distribution",
+    "door": [
+      348,
+      -65
+    ]
+  },
+  {
+    "number": 10,
+    "frame": 3,
+    "code": "D12-S-04",
+    "room_type": "Uniform issue",
+    "door": [
+      348,
+      65
+    ]
+  }
+]

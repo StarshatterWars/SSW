@@ -1,0 +1,162 @@
+[
+  {
+    "number": 1,
+    "frame": 1,
+    "code": "D14-P-06",
+    "room_type": "Refrigerated stores",
+    "door": [
+      820,
+      -49
+    ]
+  },
+  {
+    "number": 2,
+    "frame": 1,
+    "code": "D14-P-05",
+    "room_type": "Freight office",
+    "door": [
+      779,
+      -49
+    ]
+  },
+  {
+    "number": 3,
+    "frame": 1,
+    "code": "D14-P-14",
+    "room_type": "Cargo inspection",
+    "door": [
+      759,
+      -49
+    ]
+  },
+  {
+    "number": 4,
+    "frame": 1,
+    "code": "D14-P-04",
+    "room_type": "Cargo receiving",
+    "door": [
+      738,
+      -49
+    ]
+  },
+  {
+    "number": 5,
+    "frame": 1,
+    "code": "D14-S-12",
+    "room_type": "Refrigerated stores",
+    "door": [
+      820,
+      49
+    ]
+  },
+  {
+    "number": 6,
+    "frame": 1,
+    "code": "D14-S-11",
+    "room_type": "Freight office",
+    "door": [
+      779,
+      49
+    ]
+  },
+  {
+    "number": 7,
+    "frame": 1,
+    "code": "D14-S-16",
+    "room_type": "Cargo inspection",
+    "door": [
+      759,
+      49
+    ]
+  },
+  {
+    "number": 8,
+    "frame": 1,
+    "code": "D14-S-10",
+    "room_type": "Cargo receiving",
+    "door": [
+      738,
+      49
+    ]
+  },
+  {
+    "number": 9,
+    "frame": 10,
+    "code": "D14-P-03",
+    "room_type": "Damage control stores",
+    "door": [
+      -733,
+      -49
+    ]
+  },
+  {
+    "number": 10,
+    "frame": 10,
+    "code": "D14-P-02",
+    "room_type": "Engineering workshop",
+    "door": [
+      -773,
+      -49
+    ]
+  },
+  {
+    "number": 11,
+    "frame": 10,
+    "code": "D14-P-13",
+    "room_type": "Engineering spares",
+    "door": [
+      -793,
+      -49
+    ]
+  },
+  {
+    "number": 12,
+    "frame": 10,
+    "code": "D14-P-01",
+    "room_type": "Engineering crew services",
+    "door": [
+      -813,
+      -49
+    ]
+  },
+  {
+    "number": 13,
+    "frame": 10,
+    "code": "D14-S-09",
+    "room_type": "Damage control stores",
+    "door": [
+      -733,
+      49
+    ]
+  },
+  {
+    "number": 14,
+    "frame": 10,
+    "code": "D14-S-08",
+    "room_type": "Engineering workshop",
+    "door": [
+      -773,
+      49
+    ]
+  },
+  {
+    "number": 15,
+    "frame": 10,
+    "code": "D14-S-15",
+    "room_type": "Engineering spares",
+    "door": [
+      -793,
+      49
+    ]
+  },
+  {
+    "number": 16,
+    "frame": 10,
+    "code": "D14-S-07",
+    "room_type": "Engineering crew services",
+    "door": [
+      -813,
+      49
+    ]
+  }
+]

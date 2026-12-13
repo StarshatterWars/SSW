@@ -74,6 +74,19 @@ def area_list(deck):
         bounds = (-667,-623,-43,43) if deck==3 and name.startswith('Command offices') else bounds[:4]
         grouped.append((LABELS.get(name,name),bounds,deck not in (1,2,3,8,9)))
     grouped.extend(ADDITIONS.get(deck,()))
+    if deck==11:
+        return [('Flight Ops mezzanine',(701,715,-102,102),False),
+                ('Briefing and planning',(530,570,-18,18),False),
+                ('Medbay and medical stores',(440,460,-34,34),False),
+                ('Locker rooms and crew services',(319,362,-34,34),False),
+                ('Training, administration and triage',(200,260,-18,18),False),
+                ('Duty offices and records',(54,92,-18,18),False),
+                ('Squadron bars',(-58,-20,-18,18),False),
+                ('Ship Store and maintenance',(-125,-95,-19,19),False),
+                ('Officer cabins',(-380,-246,-14,14),False),
+                ('Officers Club and mess',(-452,-428,-18,18),False),
+                ('Crew berths and support',(-497,-463,-34,34),False),
+                ('Aft support and stores',(-669,-631,-18,18),False)]
     if deck==12:
         grouped[:2]=[('Uniform issue, laundry and crew support',(337,477,65,75),False),
                      ('Power, maintenance and environmental services',(337,477,-75,-65),False)]
@@ -242,7 +255,7 @@ def draw_plan(deck, wall):
     for index,(label,_,reserved) in enumerate(areas):
         col,row=divmod(index,rows)
         x=145+col*1800
-        y=1624+row*105
+        y=1624+row*(81 if rows>5 else 105)
         draw.rounded_rectangle((x,y,x+63,y+57),radius=11,fill=background if reserved else accent,outline=accent,width=4)
         ink(draw,(x+31,y+28),str(index+1),35,text if reserved else background,True,'mm')
         size=52

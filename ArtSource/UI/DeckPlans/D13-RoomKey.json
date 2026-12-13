@@ -1,0 +1,62 @@
+[
+  {
+    "number": 1,
+    "frame": 1,
+    "code": "D13-P-06",
+    "room_type": "Maintenance",
+    "door": [
+      640,
+      -122
+    ]
+  },
+  {
+    "number": 2,
+    "frame": 1,
+    "code": "D13-P-05",
+    "room_type": "Equipment store",
+    "door": [
+      607,
+      -122
+    ]
+  },
+  {
+    "number": 3,
+    "frame": 1,
+    "code": "D13-P-04",
+    "room_type": "Launch support shop",
+    "door": [
+      575,
+      -122
+    ]
+  },
+  {
+    "number": 4,
+    "frame": 1,
+    "code": "D13-S-03",
+    "room_type": "Maintenance",
+    "door": [
+      640,
+      122
+    ]
+  },
+  {
+    "number": 5,
+    "frame": 1,
+    "code": "D13-S-02",
+    "room_type": "Equipment store",
+    "door": [
+      607,
+      122
+    ]
+  },
+  {
+    "number": 6,
+    "frame": 1,
+    "code": "D13-S-01",
+    "room_type": "Launch support shop",
+    "door": [
+      575,
+      122
+    ]
+  }
+]

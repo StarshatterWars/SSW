@@ -138,6 +138,36 @@ void AOrionOfficerQuarters::BeginPlay()
         }
     }
 
+    // The partition is 46 cm behind the serving counter. Keep the hatch and staff door clear.
+    if (GetNetMode() != NM_DedicatedServer && Furnishings.ContainsByPredicate([](const FOrionQuarterProp& Prop)
+        { return Prop.Mesh && Prop.Mesh->GetFName() == TEXT("SM_OrionGalleyRange"); }))
+    {
+        const auto* Counter = Furnishings.FindByPredicate([](const FOrionQuarterProp& Prop)
+            { return Prop.Mesh && Prop.Mesh->GetFName() == TEXT("SM_OrionMessServingLine"); });
+        if (Counter)
+        {
+            const FVector Center = Counter->Mesh->GetBounds().TransformBy(Counter->Transform).Origin;
+            const bool bCompact = Center.Y < 630.;
+            const double Width = bCompact ? 192. : 304.;
+            const FTransform Mount(FRotator(0., 90., 0.),
+                FVector(bCompact ? -289. : -450., Center.Y + 37., bCompact ? 230. : 198.),
+                FVector(Width / (AOrionReadyRoomTerminal::DisplayWidth * .21)));
+            const FTransform WorldMount = Mount * GetActorTransform();
+            auto* Feed = GetWorld()->SpawnActorDeferred<AOrionReadyRoomTerminal>(
+                AOrionReadyRoomTerminal::StaticClass(), WorldMount, GetOwner(), nullptr,
+                ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+            if (Feed)
+            {
+                Feed->Screen = EOrionReadyRoomScreen::Footage;
+                Feed->bDisplayOnly = true;
+                Feed->DisplayRange = bCompact ? 1340.f : 1750.f;
+                Feed->FinishSpawning(WorldMount);
+                Feed->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+                Displays.Add(Feed);
+            }
+        }
+    }
+
     for (int32 Index = 0; bHasMonitor && Index < (bJunior ? 2 : 1); ++Index)
     {
         FTransform Mount = MapConsole;

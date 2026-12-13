@@ -91,7 +91,7 @@ for deck in floors:
             continue
         slots=[(sign*306,mid,-90*sign) for mid in (790,572,360,151) for sign in (1,-1)]
         if kind=='desk': slots=[(-260,490,180)]
-        if kind=='chair': slots=[(-260,396,0)]
+        if kind=='chair': slots=[(-260,396,-90)]
         for px,py,yaw in slots:
             f=fitted_prop(path,px,py,0,w,d,h,yaw)
             b=box(f)
