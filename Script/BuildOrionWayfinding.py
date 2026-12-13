@@ -36,6 +36,12 @@ for i in range(1,15):
         if r.get('door') and r.get('authored_room_actors') and r.get('plan_status')!='proposal':
             label='GROPOS' if i==7 and r['door'][0]==-727 else r['name']
             stops.append([label+'  '+r['code'],*r['door']])
+    # Lower-deck infill rooms are fixed placements, absent from the older streamed index.
+    if i in (12,13,14):
+        fixed={12:{7,8,9,10},13:{4,5,6},14:{13,14,15,16}}
+        for r in pack[n]['rooms']:
+            if int(r['code'].split('-')[-1]) in fixed[i] and not any(s[0].endswith(r['code']) for s in stops):
+                stops.append([r['name']+'  '+r['code'],*r['door']])
     if i in (8,9):
         for side,label in [(-1,'Port'),(1,'Starboard')]:
             for x in ([467.24,493.26] if i==8 else [531.24,557.26]):

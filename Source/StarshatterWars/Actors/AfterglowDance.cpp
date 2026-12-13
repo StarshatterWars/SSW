@@ -46,7 +46,7 @@ static FConcertArm SampleArm(double Time,int32 Member,bool Left,double Chorus)
         {1,2,6,7,6,3,4,0,1,9,3,4,3,5,2,1},
         {8,0,3,4,4,3,1,0,8,1,2,6,7,6,5,1}
     };
-    const double Clock=Time+.071*FMath::Sin(Time*1.53+Member)+.044*FMath::Sin(Time*2.87+Member*.7);
+    const double Clock=Time+(Left ? -.10 : .09)*FMath::Sin(.94*Time+Member)+.071*FMath::Sin(Time*1.53+Member)+.044*FMath::Sin(Time*2.87+Member*.7);
     const auto Curve=[&](FVector FConcertArm::*Channel,double Lag)
     {
         const double U=(Clock-Lag)*2.+64.;
@@ -60,7 +60,9 @@ static FConcertArm SampleArm(double Time,int32 Member,bool Left,double Chorus)
                 PoseKeys[Paths[Hook][I%16]].*Channel,Chorus);
         };
         const FVector A=Sample(K-1), B=Sample(K), C=Sample(K+1), D=Sample(K+2);
-        return FMath::CubicInterp(B,(C-A)*.38,C,(D-B)*.38,T);
+        // A uniform cubic B-spline carries velocity and acceleration through each key.
+        const double R=1.-T;
+        return (A*(R*R*R)+B*(4.-6.*T*T+3.*T*T*T)+C*(4.-6.*R*R+3.*R*R*R)+D*(T*T*T))/6.;
     };
     return {Curve(&FConcertArm::Upper,0.),Curve(&FConcertArm::Lower,.085),Curve(&FConcertArm::Wrist,.16)};
 }
@@ -172,14 +174,18 @@ struct FAfterglowDanceProxy final : public FAnimInstanceProxy
         }
         const double Lean = (Slot==0 ? .65 : 1.) * (.85 + (Solo ? .15*Ease : 0.));
         const double Shoulder=FMath::Sin(PI*(Local-.115)+Slot*.23);
+        const double Counter=FMath::Sin(PI*(Local-.24)+Slot*.23);
+        const double Reach=FMath::Sin(Local*1.51+Slot*1.83+.45*Roll);
+        const double Drift=FMath::Sin(Local*2.12+Slot*1.25-.35*Shoulder);
         const double Look=FMath::Sin(Local*1.12+2.*Slot)+.45*FMath::Sin(Local*2.17+Slot);
 
-        Rotate(TEXT("spine_02"),FRotator(-1.6*Shoulder,5.*Roll,1.7*Breath).Quaternion());
+        Rotate(TEXT("spine_02"),FRotator(-2.4*Shoulder,4.*Shoulder+2.6*Reach,1.7*Breath+1.4*Drift).Quaternion());
         const double Nod = Shape(BarTime,.13,.32,.39,.71)+.55*Shape(BarTime,2.59,2.78,2.84,3.28);
         Rotate(TEXT("spine_01"),FRotator(-3.3*Sway,3.8*Sway+.19*Turn,1.6*Bounce).Quaternion());
-        Rotate(TEXT("spine_03"),FRotator(-1.6*Sway,2.*Sway,1.+1.2*Breath).Quaternion());
-        Rotate(TEXT("clavicle_l"),FRotator(1.7*Breath+.7*Accent,0.,0.).Quaternion());
-        Rotate(TEXT("clavicle_r"),FRotator(-1.3*Breath-Accent,0.,0.).Quaternion());
+        Rotate(TEXT("spine_03"),FRotator(-1.7*Counter,2.*Counter,1.+1.2*Breath-.8*Drift).Quaternion());
+        Rotate(TEXT("clavicle_l"),FRotator(2.*Breath+2.8*Counter+1.1*Accent,3.*Reach,0.).Quaternion());
+        Rotate(TEXT("clavicle_r"),FRotator(-1.6*Breath+2.4*Counter-Accent,2.7*Reach,0.).Quaternion());
+        Rotate(TEXT("neck_01"),FRotator(1.8*Drift,-2.2*Reach,1.2*Counter).Quaternion());
         Rotate(TEXT("head"),FRotator(3.1*Sway+Lean*Ease*(Slot%2 ? 2.2 : -1.8),
             -3.*Sway+.81*Turn+3.7*Look,Lean*(4.*Nod-1.4*Breath-1.8*Ease)).Quaternion());
         for (int Side : {-1,1})
@@ -214,9 +220,15 @@ struct FAfterglowDanceProxy final : public FAnimInstanceProxy
             }
             const auto Arm=SampleArm(Local,Slot,Left,Hook);
             const double Lead=Solo ? Ease : 0.;
-            const double EnergyScale=.78+.16*Energy[Slot]+.06*Lead;
+            // Let one arm fall naturally while the other phrases the line.
+            const double Focus=FMath::Sin(.94*Local+1.65*Slot+.32*Reach);
+            const double Release=(Singer==0 ? .32 : .83)*FMath::SmoothStep(-.32,.65,Side*Focus)*(1.-.4*Hook);
+            const double EnergyScale=(.76+.16*Energy[Slot]+.08*Lead)*(1.-.71*Release);
             FVector Upper=FMath::Lerp(FVector(4.,1.,-24.),Arm.Upper,EnergyScale);
-            FVector Lower=Arm.Lower;
+            FVector Lower=FMath::Lerp(Arm.Lower,FVector(-3.,6.+3.*Counter,-22.),Release);
+            Upper.Y+=2.6*Side*Counter-1.6*Reach;
+            Lower.Z+=1.6*Drift-1.2*Side*Shoulder;
+            Lower.X+=2.4*Reach;
             Upper.X=Side*(Upper.X+.9*Shoulder);
             Upper.Y+=1.1*Breath+.8*Lead;
             Lower.X=Side*(Lower.X+.75*Weight);
@@ -224,7 +236,27 @@ struct FAfterglowDanceProxy final : public FAnimInstanceProxy
             Aim(Left ? TEXT("upperarm_l") : TEXT("upperarm_r"),Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"),Upper);
             Aim(Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"),Left ? TEXT("hand_l") : TEXT("hand_r"),Lower);
             Rotate(Left ? TEXT("hand_l") : TEXT("hand_r"),
-                FRotator(Side*Arm.Wrist.X,Side*Arm.Wrist.Y,Arm.Wrist.Z+2.*Breath).Quaternion());
+                FRotator(Side*(Arm.Wrist.X+5.*Counter),Side*(Arm.Wrist.Y+4.*Drift),Arm.Wrist.Z+4.*Breath).Quaternion());
+
+            // Curl toward the palm in hand space. The little finger closes first.
+            static const FName Fingers[2][4][2]={
+                {{TEXT("index_01_r"),TEXT("index_02_r")},{TEXT("middle_01_r"),TEXT("middle_02_r")},
+                 {TEXT("ring_01_r"),TEXT("ring_02_r")},{TEXT("pinky_01_r"),TEXT("pinky_02_r")}},
+                {{TEXT("index_01_l"),TEXT("index_02_l")},{TEXT("middle_01_l"),TEXT("middle_02_l")},
+                 {TEXT("ring_01_l"),TEXT("ring_02_l")},{TEXT("pinky_01_l"),TEXT("pinky_02_l")}}
+            };
+            const auto HandIndex=Index(Left ? TEXT("hand_l") : TEXT("hand_r"));
+            if (!HandIndex.IsValid()) continue;
+            FQuat Rest=FQuat::Identity;
+            for (auto J=HandIndex; J.IsValid(); J=Pose.GetParentBoneIndex(J))
+                Rest=Bones.GetRefPoseTransform(J).GetRotation()*Rest;
+            const FVector Axis=(ParentRotation(HandIndex)*Pose[HandIndex].GetRotation()*Rest.Inverse()).RotateVector(FVector::RightVector);
+            for (int32 Digit=0;Digit<4;++Digit)
+            {
+                const double Curl=.085+.049*Digit+.16*Release+.055*FMath::Sin(3.2*Local+.22*Digit+Side);
+                Rotate(Fingers[Left][Digit][0],FQuat(Axis,Side*Curl));
+                Rotate(Fingers[Left][Digit][1],FQuat(Axis,Side*Curl*1.45));
+            }
         }
         return true;
     }
