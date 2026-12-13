@@ -76,5 +76,8 @@ private:
     UPROPERTY()
     TArray<TObjectPtr<UTextRenderComponent>> KeyLabels;
 
-    FString EnteredDigits;
+    void RefreshReadout();
+
+    UPROPERTY(VisibleAnywhere, Category = "Orion Panel")
+    TObjectPtr<class UOrionKeypadLockComponent> KeypadLock;
 };

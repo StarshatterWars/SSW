@@ -2,7 +2,13 @@
 
 #include "Engine/GameViewportClient.h"
 #include "Components/SceneComponent.h"
+#include "Components/WidgetComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Camera/CameraTypes.h"
+#include "Engine/World.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
@@ -58,11 +64,18 @@ public:
     SLATE_BEGIN_ARGS(SOrionPinballPlayfield) {}
     SLATE_END_ARGS()
 
-    void Construct(const FArguments&, APinballMachineActor* Actor) { Machine = Actor; }
-    FVector2D ComputeDesiredSize(float) const override { return FVector2D(780, 660); }
-    bool SupportsKeyboardFocus() const override { return true; }
+    void Construct(const FArguments&, APinballMachineActor* Actor, bool bOnTable)
+    {
+        Machine = Actor;
+        bSurface = bOnTable;
+        Board.SetResourceObject(Actor->ActiveBoard.Get());
+        Board.DrawAs = ESlateBrushDrawType::Image;
+    }
+    FVector2D ComputeDesiredSize(float) const override { return bSurface ? FVector2D(420, 1000) : FVector2D(780, 660); }
+    bool SupportsKeyboardFocus() const override { return !bSurface; }
     void OnFocusLost(const FFocusEvent&) override
     {
+        if (bSurface) return;
         if (APinballMachineActor* Actor = Machine.Get())
         {
             Actor->bFlipper[0] = Actor->bFlipper[1] = false;
@@ -78,15 +91,16 @@ public:
         FSlateWindowElementList& Output, int32 Layer, const FWidgetStyle&, bool) const override
     {
         const APinballMachineActor* Actor = Machine.Get();
-        if (!Actor)
+        if (!Actor || (!bSurface && !Actor->bZoomed))
             return Layer;
 
         const auto& Style = FCoreStyle::Get();
         const FSlateBrush* White = Style.GetBrush("WhiteBrush");
         const FVector2D Size = Geometry.GetLocalSize();
-        const double Scale = FMath::Min(Size.X / 780., Size.Y / 660.);
-        const FVector2D Offset = (Size - FVector2D(780, 660) * Scale) * .5;
-        const FVector2D FieldOffset(20, 20);
+        const FVector2D Design = ComputeDesiredSize(1.f);
+        const double Scale = FMath::Min(Size.X / Design.X, Size.Y / Design.Y);
+        const FVector2D Offset = (Size - Design * Scale) * .5;
+        const FVector2D FieldOffset = bSurface ? FVector2D(0, 182) : FVector2D(20, 20);
         const FLinearColor Ink(.54f, .88f, .92f);
         const FLinearColor Active(1.f, .57f, .18f);
         const auto At = [&](FVector2D Pos, FVector2D Extent)
@@ -115,12 +129,23 @@ public:
         };
 
         FSlateDrawElement::MakeBox(Output, Layer, Geometry.ToPaintGeometry(), White, ESlateDrawEffect::None, FLinearColor(0, 0, 0, .92f));
-        FSlateDrawElement::MakeBox(Output, Layer + 1, At({0, 0}, {780, 660}), White, ESlateDrawEffect::None, FLinearColor(.028f, .062f, .094f));
+        FSlateDrawElement::MakeBox(Output, Layer + 1, At({0, 0}, Design), White, ESlateDrawEffect::None, FLinearColor(.028f, .062f, .094f));
         FSlateDrawElement::MakeBox(Output, Layer + 1, At(FieldOffset, FieldSize), White, ESlateDrawEffect::None, FLinearColor(.016f, .12f, .15f));
+        if (Actor->ActiveBoard)
+            FSlateDrawElement::MakeBox(Output, Layer + 1, At(FieldOffset, FieldSize), &Board,
+                ESlateDrawEffect::None, FLinearColor::White);
+        const FLinearColor Shadow(.003f,.009f,.025f);
         for (const auto& Rail : Rails)
-            Line({FVector2f(Rail.Start), FVector2f(Rail.End)}, Ink, 3.f);
+        {
+            Line({FVector2f(Rail.Start), FVector2f(Rail.End)}, Shadow, 7.f);
+            Line({FVector2f(Rail.Start), FVector2f(Rail.End)}, Ink, 2.5f);
+        }
         for (int32 I = 0; I < UE_ARRAY_COUNT(Targets); ++I)
+        {
+            Ring(Targets[I], 22, Shadow, 10.f);
             Ring(Targets[I], 22, Actor->bTargetHit[I] ? Ink : Active, 4.f);
+            Ring(Targets[I], 14, Actor->bTargetHit[I] ? Ink : Active, 2.f);
+        }
         for (FVector2D Kicker : Kickers)
             Ring(Kicker, 19, Ink, 3.f);
         const bool bGateLit = Actor->bTargetHit[0] && Actor->bTargetHit[1] && Actor->bTargetHit[2];
@@ -128,11 +153,28 @@ public:
         for (int32 Side = 0; Side < 2; ++Side)
             Line({FVector2f(Pivots[Side]), FVector2f(Actor->FlipperTip(Side))}, Active, 10.f);
         if (Actor->Balls > 0)
-            Ring(Actor->Ball, PinballBallRadius, FLinearColor::White, 4.f);
+        {
+            Ring(Actor->Ball, PinballBallRadius, Shadow, 5.f);
+            Ring(Actor->Ball, 3.5, FLinearColor::White, 7.f);
+        }
         if (Actor->bCharging)
             Line({{388.f, 600.f}, {388.f, 600.f - static_cast<float>(Actor->Charge) * 38.f}}, Active, 6.f);
 
-        Label({464, 48}, TEXT("ORION SORTIE"), 28, Ink);
+        if (bSurface)
+        {
+            Label({30, 20}, TEXT("QUANTUM DRIVE"), 27, Ink);
+            Label({30, 74}, FString::Printf(TEXT("%07d    BALLS %d"), Actor->Score, Actor->Balls), 20, FLinearColor::White);
+            Label({30, 126}, Actor->Balls == 0 ? TEXT("GAME OVER    F2 REPLAY") :
+                (Actor->bPaused ? TEXT("PAUSED    F3 RESUME") : Actor->bTilted ? TEXT("TILT") :
+                 Actor->NudgeHeat > 1. ? TEXT("TILT WARNING") :
+                 bGateLit ? TEXT("SHOOT THE LAUNCH GATE") : TEXT("HIT ALL THREE BEACONS")), 16, Active);
+            Label({30, 822}, TEXT("SPACE   HOLD TO LAUNCH"), 16, Ink);
+            Label({30, 862}, TEXT("Z   /      FLIPPERS"), 16, Ink);
+            Label({30, 902}, TEXT("X   .   UP      NUDGE"), 16, Ink);
+            Label({30, 942}, TEXT("TAB   ZOOM      ESC   EXIT"), 16, Active);
+            return Layer + 3;
+        }
+        Label({464, 48}, TEXT("QUANTUM DRIVE"), 23, Ink);
         Label({466, 119}, FString::Printf(TEXT("SCORE  %07d"), Actor->Score), 21, FLinearColor::White);
         Label({466, 164}, FString::Printf(TEXT("BEST   %07d"), Actor->BestScore), 16, Ink);
         Label({466, 217}, FString::Printf(TEXT("BALLS %d    SORTIES %d"), Actor->Balls, Actor->Sorties), 16, Ink);
@@ -141,7 +183,12 @@ public:
             Label({466, 338}, TEXT("GAME OVER  •  ENTER TO REPLAY"), 13, Active);
         Label({466, 452}, TEXT("HOLD SPACE TO CHARGE"), 14, Ink);
         Label({466, 482}, TEXT("RELEASE TO LAUNCH"), 14, Ink);
-        Label({466, 526}, TEXT("A / D OR LEFT / RIGHT  •  FLIPPERS"), 12, Ink);
+        Label({466, 526}, TEXT("Z / SLASH   OR   A / D    FLIPPERS"), 12, Ink);
+        Label({466, 550}, TEXT("X   .   UP    NUDGE      F3   PAUSE"), 12, Ink);
+        if (Actor->Balls > 0 && (Actor->bTilted || Actor->bPaused || Actor->NudgeHeat > 1.))
+            Label({466, 365}, Actor->bPaused ? TEXT("PAUSED") :
+                (Actor->bTilted ? TEXT("TILT") : TEXT("TILT WARNING")), 17, Active);
+        Label({466, 610}, TEXT("TAB   TABLE VIEW"), 13, Ink);
         Label({466, 573}, TEXT("ESC  •  LEAVE CABINET"), 14, Ink);
         return Layer + 3;
     }
@@ -159,9 +206,36 @@ private:
             if (bDown)
                 Actor->Close();
         }
-        else if (Button == EKeys::A || Button == EKeys::Left || Button == EKeys::Gamepad_LeftShoulder)
+        else if (Button == EKeys::Tab || Button == EKeys::Gamepad_FaceButton_Left)
+        {
+            if (bDown && !Event.IsRepeat())
+                Actor->ToggleZoom();
+        }
+        else if (Button == EKeys::F2)
+        {
+            if (bDown && !Event.IsRepeat())
+                Actor->StartGame();
+        }
+        else if (Button == EKeys::F3)
+        {
+            if (bDown && !Event.IsRepeat() && Actor->Balls > 0)
+            {
+                Actor->bPaused = !Actor->bPaused;
+                Actor->bFlipper[0] = Actor->bFlipper[1] = Actor->bCharging = false;
+                Actor->Charge = 0.;
+            }
+        }
+        else if (Actor->bPaused || Actor->bTilted)
+            return FReply::Handled();
+        else if (Button == EKeys::X || Button == EKeys::Period || Button == EKeys::Up)
+        {
+            if (bDown && !Event.IsRepeat())
+                Actor->Nudge(Button == EKeys::Up ? FVector2D(0.,-135.) :
+                    FVector2D(Button == EKeys::X ? 105. : -105.,0.));
+        }
+        else if (Button == EKeys::Z || Button == EKeys::A || Button == EKeys::Left || Button == EKeys::Gamepad_LeftShoulder)
             Actor->bFlipper[0] = bDown;
-        else if (Button == EKeys::D || Button == EKeys::Right || Button == EKeys::Gamepad_RightShoulder)
+        else if (Button == EKeys::Slash || Button == EKeys::D || Button == EKeys::Right || Button == EKeys::Gamepad_RightShoulder)
             Actor->bFlipper[1] = bDown;
         else if (Button == EKeys::SpaceBar || Button == EKeys::Gamepad_FaceButton_Bottom)
         {
@@ -180,15 +254,90 @@ private:
         return FReply::Handled();
     }
 
+    bool bSurface = false;
+    FSlateBrush Board;
     TWeakObjectPtr<APinballMachineActor> Machine;
 };
 
 APinballMachineActor::APinballMachineActor()
 {
+    BoardTexture = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(TEXT(
+        "/Game/ThirdPerson/OrionRecreation/T_QuantumDriveBoard.T_QuantumDriveBoard")));
     RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("CabinetOrigin"));
     PrimaryActorTick.bCanEverTick = true;
     PrimaryActorTick.bStartWithTickEnabled = false;
     ResetBall();
+}
+
+bool APinballMachineActor::SelectTable(APlayerController& Player)
+{
+    FVector View;
+    FRotator Facing;
+    Player.GetPlayerViewPoint(View, Facing);
+    FHitResult Hit;
+    const FCollisionQueryParams Params(SCENE_QUERY_STAT(QuantumDrive), false, Player.GetPawn());
+    if (!GetWorld()->LineTraceSingleByChannel(Hit, View, View + Facing.Vector() * 550., ECC_Visibility, Params))
+        return false;
+    auto* Component = Cast<UStaticMeshComponent>(Hit.GetComponent());
+    if (!Component || !Component->GetStaticMesh() ||
+        Component->GetStaticMesh()->GetFName() != TEXT("SM_Pinball_Machine"))
+        return false;
+
+    // Orion batches identical furnishings. The actor origin is the whole lounge.
+    FTransform Cabinet = Component->GetComponentTransform();
+    if (auto* Instances = Cast<UInstancedStaticMeshComponent>(Component))
+        if (!Instances->GetInstanceTransform(Hit.Item, Cabinet, true))
+            return false;
+    MountPlayfield(Cabinet);
+    AttachToComponent(Component, FAttachmentTransformRules::KeepWorldTransform);
+    return true;
+}
+
+void APinballMachineActor::MountPlayfield(const FTransform& Transform)
+{
+    SetActorTransform(Transform);
+    // Glass endpoints in SM_Pinball_Machine local centimetres.
+    const FVector Front(68.45, 0., 88.64);
+    const FVector Back(-59.39, 0., 106.02);
+    const FVector Slope = Back - Front;
+    TableScreen = NewObject<UWidgetComponent>(this);
+    TableScreen->SetupAttachment(RootComponent);
+    TableScreen->SetRelativeLocation((Front + Back) * .5 + FVector(0., 0., .65));
+    TableScreen->SetRelativeRotation(FRotator(FMath::RadiansToDegrees(FMath::Atan2(-Slope.X, Slope.Z)), 0., 0.));
+    TableScreen->SetDrawSize(FVector2D(840., 2000.));
+    TableScreen->SetRelativeScale3D(FVector(1., 52.4 / 840., (Slope.Size() - 1.) / 2000.));
+    TableScreen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    TableScreen->SetGenerateOverlapEvents(false);
+    TableScreen->SetCastShadow(false);
+    TableScreen->SetWindowFocusable(false);
+    TableScreen->SetSlateWidget(SNew(SOrionPinballPlayfield, this, true));
+    TableScreen->RegisterComponent();
+    TableScreen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void APinballMachineActor::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
+{
+    const FTransform Table = GetActorTransform();
+    const FVector Focus = Table.TransformPosition(FVector(5., 0., 97.));
+    OutResult.Location = Table.TransformPosition(FVector(81., 0., 255.));
+    OutResult.Rotation = FRotationMatrix::MakeFromXZ(Focus - OutResult.Location, Table.GetUnitAxis(EAxis::Z)).Rotator();
+    int32 Width = 0, Height = 0;
+    if (Controller.IsValid())
+        Controller->GetViewportSize(Width, Height);
+    const double Aspect = Height > 0 ? double(Width) / Height : 16. / 9.;
+    OutResult.FOV = FMath::RadiansToDegrees(2. * FMath::Atan(.444 * Aspect));
+    OutResult.bConstrainAspectRatio = false;
+}
+
+void APinballMachineActor::ToggleZoom()
+{
+    if (!TableScreen)
+        return;
+    bZoomed = !bZoomed;
+    TableScreen->SetVisibility(!bZoomed);
+    TableScreen->SetComponentTickEnabled(!bZoomed);
+    if (Screen.IsValid())
+        Screen->Invalidate(EInvalidateWidgetReason::Paint);
 }
 
 bool APinballMachineActor::Open(APlayerController* Player)
@@ -200,7 +349,12 @@ bool APinballMachineActor::Open(APlayerController* Player)
     Controller = Player;
     Viewport = Local->ViewportClient;
     bPreviousCursor = Player->bShowMouseCursor;
-    Screen = SNew(SOrionPinballPlayfield, this);
+    ActiveBoard = BoardTexture.LoadSynchronous();
+    PreviousView = Player->GetViewTarget();
+    bZoomed = !SelectTable(*Player);
+    if (!bZoomed)
+        Player->SetViewTarget(this);
+    Screen = SNew(SOrionPinballPlayfield, this, false);
     Viewport->AddViewportWidgetContent(Screen.ToSharedRef(), 1100);
     FInputModeUIOnly Mode;
     Mode.SetWidgetToFocus(Screen);
@@ -220,9 +374,20 @@ void APinballMachineActor::Close()
         Client->RemoveViewportWidgetContent(Closing.ToSharedRef());
     if (APlayerController* Player = Controller.Get())
     {
+        if (Player->GetViewTarget() == this)
+            Player->SetViewTarget(PreviousView.IsValid() ? PreviousView.Get() : Player->GetPawn());
         Player->SetInputMode(FInputModeGameOnly());
         Player->bShowMouseCursor = bPreviousCursor;
     }
+    PreviousView.Reset();
+    if (TableScreen)
+    {
+        TableScreen->SetSlateWidget(nullptr);
+        TableScreen->DestroyComponent();
+        TableScreen = nullptr;
+        DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+    }
+    ActiveBoard = nullptr;
     Controller.Reset();
     Viewport.Reset();
     bFlipper[0] = bFlipper[1] = bCharging = false;
@@ -237,6 +402,8 @@ void APinballMachineActor::EndPlay(const EEndPlayReason::Type Reason)
 
 void APinballMachineActor::StartGame()
 {
+    bPaused = bFlipper[0] = bFlipper[1] = false;
+    FlipperTravel[0] = FlipperTravel[1] = Accumulator = 0.;
     Score = Sorties = 0;
     Balls = 3;
     for (bool& Hit : bTargetHit)
@@ -246,10 +413,26 @@ void APinballMachineActor::StartGame()
 
 void APinballMachineActor::ResetBall()
 {
+    bTilted = false;
+    NudgeHeat = 0.;
     Ball = Plunger;
     Velocity = FVector2D::ZeroVector;
     bInPlay = bCharging = bEnteredField = false;
     Charge = 0;
+}
+
+void APinballMachineActor::Nudge(FVector2D Impulse)
+{
+    if (!bEnteredField || !bInPlay || bTilted || bPaused)
+        return;
+    NudgeHeat += 1.;
+    if (NudgeHeat > 2.25)
+    {
+        bTilted = true;
+        bFlipper[0] = bFlipper[1] = false;
+        return;
+    }
+    Velocity += Impulse;
 }
 
 void APinballMachineActor::Launch()
@@ -263,7 +446,7 @@ FVector2D APinballMachineActor::FlipperTip(int32 Side) const
 {
     const double Angle = FMath::Lerp(.32, -.58, FlipperTravel[Side]);
     const double Direction = Side == 0 ? 1. : -1.;
-    return Pivots[Side] + 65. * FVector2D(Direction * FMath::Cos(Angle), FMath::Sin(Angle));
+    return Pivots[Side] + 51. * FVector2D(Direction * FMath::Cos(Angle), FMath::Sin(Angle));
 }
 
 void APinballMachineActor::Tick(float DeltaSeconds)
@@ -275,8 +458,10 @@ void APinballMachineActor::Tick(float DeltaSeconds)
         Step(StepSeconds);
         Accumulator -= StepSeconds;
     }
-    if (Screen.IsValid())
+    if (bZoomed && Screen.IsValid())
         Screen->Invalidate(EInvalidateWidgetReason::Paint);
+    else if (TableScreen && TableScreen->GetSlateWidget().IsValid())
+        TableScreen->GetSlateWidget()->Invalidate(EInvalidateWidgetReason::Paint);
 }
 
 void APinballMachineActor::HitTarget(int32 Index)
@@ -292,6 +477,9 @@ void APinballMachineActor::HitTarget(int32 Index)
 
 void APinballMachineActor::Step(double Dt)
 {
+    if (bPaused)
+        return;
+    NudgeHeat = FMath::Max(0., NudgeHeat - Dt * .85);
     for (int32 Side = 0; Side < 2; ++Side)
         FlipperTravel[Side] = FMath::FInterpConstantTo(FlipperTravel[Side], bFlipper[Side] ? 1. : 0., Dt, 18.);
     if (bCharging)
@@ -314,12 +502,12 @@ void APinballMachineActor::Step(double Dt)
         Deflect(Ball, Velocity, NearestOnRail(Ball, Rail.Start, Rail.End), PinballBallRadius + 2., .84);
     for (int32 I = 0; I < UE_ARRAY_COUNT(Targets); ++I)
         if (Deflect(Ball, Velocity, Targets[I], PinballBallRadius + 22., 1.12))
-            HitTarget(I);
+            if (!bTilted) HitTarget(I);
     for (const FVector2D Kicker : Kickers)
         if (Deflect(Ball, Velocity, Kicker, PinballBallRadius + 19., 1.18))
         {
             Velocity += (Ball - Kicker).GetSafeNormal() * 210.;
-            Score += 160;
+            if (!bTilted) Score += 160;
         }
     for (int32 Side = 0; Side < 2; ++Side)
     {
@@ -332,7 +520,7 @@ void APinballMachineActor::Step(double Dt)
     }
 
     const bool bGateLit = bTargetHit[0] && bTargetHit[1] && bTargetHit[2];
-    if (bGateLit && bEnteredField && FVector2D::DistSquared(Ball, LaunchGate) < FMath::Square(26.))
+    if (!bTilted && bGateLit && bEnteredField && FVector2D::DistSquared(Ball, LaunchGate) < FMath::Square(26.))
     {
         Score += 3000 + Sorties * 750;
         ++Sorties;

@@ -1,4 +1,5 @@
 #include "OrionDoorIdentificationPanel.h"
+#include "OrionKeypadLockComponent.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -10,6 +11,7 @@
 
 AOrionDoorIdentificationPanel::AOrionDoorIdentificationPanel()
 {
+    KeypadLock = CreateDefaultSubobject<UOrionKeypadLockComponent>(TEXT("KeypadLock"));
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Mount")));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> WallPanel(TEXT(
         "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel"));
@@ -140,15 +142,16 @@ void AOrionDoorIdentificationPanel::SetBerthIdentity(const FText& Name, const FT
 
 void AOrionDoorIdentificationPanel::SetEnteredDigits(const FString& Digits)
 {
-    EnteredDigits.Reset();
-    for (TCHAR Digit : Digits)
-    {
-        if (Digit >= TEXT('0') && Digit <= TEXT('9') && EnteredDigits.Len() < 4)
-            EnteredDigits.AppendChar(Digit);
-    }
-    FString Display = EnteredDigits;
+    KeypadLock->SetEntry(Digits);
+    RefreshReadout();
+}
+
+void AOrionDoorIdentificationPanel::RefreshReadout()
+{
+    FString Display = KeypadLock->GetEntry();
     Display.AppendChars(TEXT("----"), 4 - Display.Len());
     Readout->SetText(FText::AsCultureInvariant(Display));
+    Readout->SetTextRenderColor(FColor(124, 231, 247));
 }
 
 void AOrionDoorIdentificationPanel::PressDigit(int32 Digit)
@@ -156,13 +159,16 @@ void AOrionDoorIdentificationPanel::PressDigit(int32 Digit)
     if (!bAccessReadout || !KeyLabels.IsValidIndex(Digit))
         return;
 
-    FString Digits = EnteredDigits.Len() < 4 ? EnteredDigits : FString();
-    Digits.AppendChar(TEXT('0') + Digit);
-    SetEnteredDigits(Digits);
+    if (!KeypadLock->AppendDigit(Digit))
+        return;
+    RefreshReadout();
     for (int32 Index = 0; Index < KeyLabels.Num(); ++Index)
         KeyLabels[Index]->SetTextRenderColor(Index == Digit ? FColor(124, 231, 247) : FColor(220, 230, 240));
-    if (EnteredDigits.Len() == 4)
-        OnCodeEntered.Broadcast(EnteredDigits);
+    if (KeypadLock->GetEntry().Len() != 4)
+        return;
+
+    const FString Submitted = KeypadLock->GetEntry();
+    OnCodeEntered.Broadcast(Submitted);
 }
 
 bool AOrionDoorIdentificationPanel::TryPressAimedKey(const APawn& Pawn, const APlayerController& Player)

@@ -17,18 +17,37 @@ public:
     APinballMachineActor();
     bool Open(APlayerController* Player);
     void Close();
+    virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
     friend class SOrionPinballPlayfield;
     friend class FOrionPinballTest;
+    bool SelectTable(APlayerController& Player);
+    void MountPlayfield(const FTransform& Transform);
+    void ToggleZoom();
     void Step(double Dt);
+
+    UPROPERTY(Transient)
+    TObjectPtr<class UWidgetComponent> TableScreen;
+    TWeakObjectPtr<AActor> PreviousView;
+    bool bZoomed = false;
     void Launch();
+    void Nudge(FVector2D Impulse);
+    double NudgeHeat = 0.;
+    bool bTilted = false;
+    bool bPaused = false;
     void ResetBall();
     void StartGame();
     void HitTarget(int32 Index);
     FVector2D FlipperTip(int32 Side) const;
+
+    UPROPERTY()
+    TSoftObjectPtr<class UTexture2D> BoardTexture;
+
+    UPROPERTY(Transient)
+    TObjectPtr<class UTexture2D> ActiveBoard;
 
     TSharedPtr<SWidget> Screen;
     TWeakObjectPtr<APlayerController> Controller;
