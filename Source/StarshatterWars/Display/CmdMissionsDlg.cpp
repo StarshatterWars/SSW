@@ -791,7 +791,7 @@ namespace
     const FLinearColor CmdText(0.94f, 0.97f, 1.f, 1.f);
     const FLinearColor CmdMuted(0.71f, 0.81f, 0.88f, 1.f);
     const FLinearColor CmdAccent(0.29f, 0.68f, 0.89f, 1.f);
-    UTextBlock* MissionText(UWidgetTree* Tree, const FString& Initial, const FLinearColor& Color, const FName Name = NAME_None)
+    UTextBlock* MakeMissionLabel(UWidgetTree* Tree, const FString& Initial, const FLinearColor& Color, const FName Name = NAME_None)
     {
         UTextBlock* Text = Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
         Text->SetText(FText::FromString(Initial));
@@ -817,7 +817,7 @@ namespace
         MissionLine(Parent, Card, 14.f);
         UVerticalBox* Contents = Tree->ConstructWidget<UVerticalBox>();
         Card->SetContent(Contents);
-        UTextBlock* Heading = MissionText(Tree, FString(Header), CmdAccent);
+        UTextBlock* Heading = MakeMissionLabel(Tree, FString(Header), CmdAccent);
         FSlateFontInfo HeadingFont = Heading->GetFont();
         HeadingFont.Size = 13;
         HeadingFont.TypefaceFontName = FName(TEXT("Bold"));
@@ -880,7 +880,7 @@ void UCmdMissionsDlg::BuildModernMissionsLayout()
     MainSlot->SetAnchors(FAnchors(0.f, 0.f, 1.f, 1.f));
     MainSlot->SetOffsets(FMargin(0.f));
     MainSlot->SetZOrder(0);
-    NativeMissionCount = MissionText(WidgetTree, TEXT("AVAILABLE MISSIONS"), CmdMuted);
+    NativeMissionCount = MakeMissionLabel(WidgetTree, TEXT("AVAILABLE MISSIONS"), CmdMuted);
     MissionLine(Page, NativeMissionCount, 14.f);
 
     UHorizontalBox* Columns = WidgetTree->ConstructWidget<UHorizontalBox>();
@@ -903,7 +903,7 @@ void UCmdMissionsDlg::BuildModernMissionsLayout()
     RosterCard->SetContent(RosterScroll);
     UVerticalBox* RosterContents = WidgetTree->ConstructWidget<UVerticalBox>();
     RosterScroll->AddChild(RosterContents);
-    MissionLine(RosterContents, MissionText(WidgetTree, TEXT("AVAILABLE ASSIGNMENTS"), CmdAccent));
+    MissionLine(RosterContents, MakeMissionLabel(WidgetTree, TEXT("AVAILABLE ASSIGNMENTS"), CmdAccent));
     NativeMissionRows = WidgetTree->ConstructWidget<UVerticalBox>();
     MissionLine(RosterContents, NativeMissionRows, 0.f);
 
@@ -917,25 +917,25 @@ void UCmdMissionsDlg::BuildModernMissionsLayout()
     DetailScroll->AddChild(Details);
 
     UVerticalBox* Identity = MissionCard(WidgetTree, Details, TEXT("MISSION DETAILS"));
-    MissionNameText = MissionText(WidgetTree, TEXT("SELECT A MISSION"), CmdText);
+    MissionNameText = MakeMissionLabel(WidgetTree, TEXT("SELECT A MISSION"), CmdText);
     FSlateFontInfo NameFont = MissionNameText->GetFont();
     NameFont.Size = 23;
     NameFont.TypefaceFontName = FName(TEXT("Bold"));
     MissionNameText->SetFont(NameFont);
     MissionLine(Identity, MissionNameText, 16.f);
-    MissionTypeText = MissionText(WidgetTree, TEXT(""), CmdMuted); MissionLine(Identity, MissionTypeText);
-    MissionStatusText = MissionText(WidgetTree, TEXT(""), CmdMuted); MissionLine(Identity, MissionStatusText);
-    MissionStartText = MissionText(WidgetTree, TEXT(""), CmdMuted); MissionLine(Identity, MissionStartText, 0.f);
+    MissionTypeText = MakeMissionLabel(WidgetTree, TEXT(""), CmdMuted); MissionLine(Identity, MissionTypeText);
+    MissionStatusText = MakeMissionLabel(WidgetTree, TEXT(""), CmdMuted); MissionLine(Identity, MissionStatusText);
+    MissionStartText = MakeMissionLabel(WidgetTree, TEXT(""), CmdMuted); MissionLine(Identity, MissionStartText, 0.f);
 
     UVerticalBox* Location = MissionCard(WidgetTree, Details, TEXT("LOCATION"));
-    MissionSystemText = MissionText(WidgetTree, TEXT(""), CmdText); MissionLine(Location, MissionSystemText);
-    MissionRegionText = MissionText(WidgetTree, TEXT(""), CmdMuted); MissionLine(Location, MissionRegionText, 0.f);
+    MissionSystemText = MakeMissionLabel(WidgetTree, TEXT(""), CmdText); MissionLine(Location, MissionSystemText);
+    MissionRegionText = MakeMissionLabel(WidgetTree, TEXT(""), CmdMuted); MissionLine(Location, MissionRegionText, 0.f);
 
     UVerticalBox* Objectives = MissionCard(WidgetTree, Details, TEXT("FORCES"));
-    MissionObjectiveText = MissionText(WidgetTree, TEXT(""), CmdText); MissionLine(Objectives, MissionObjectiveText, 0.f);
+    MissionObjectiveText = MakeMissionLabel(WidgetTree, TEXT(""), CmdText); MissionLine(Objectives, MissionObjectiveText, 0.f);
 
     UVerticalBox* Sitrep = MissionCard(WidgetTree, Details, TEXT("SITUATION REPORT"));
-    MissionSitrepText = MissionText(WidgetTree, TEXT(""), CmdText); MissionLine(Sitrep, MissionSitrepText, 0.f);
+    MissionSitrepText = MakeMissionLabel(WidgetTree, TEXT(""), CmdText); MissionLine(Sitrep, MissionSitrepText, 0.f);
     UE_LOG(LogTemp, Log, TEXT("[CmdMissionsDlg] Modern Missions layout attached to CanvasRoot (independent roster/detail scrollboxes)"));
 }
 
@@ -949,7 +949,7 @@ void UCmdMissionsDlg::RefreshModernMissionRows()
         NativeMissionCount->SetText(FText::FromString(FString::Printf(TEXT("%d MISSIONS"), Count)));
     if (!Count)
     {
-        MissionLine(NativeMissionRows, MissionText(WidgetTree, TEXT("No missions available"), CmdMuted));
+        MissionLine(NativeMissionRows, MakeMissionLabel(WidgetTree, TEXT("No missions available"), CmdMuted));
         return;
     }
     for (int32 Index = 0; Index < Count; ++Index)
@@ -973,11 +973,11 @@ void UCmdMissionsDlg::RefreshModernMissionRows()
             ButtonContentSlot->SetHorizontalAlignment(HAlign_Fill);
             ButtonContentSlot->SetVerticalAlignment(VAlign_Center);
         }
-        MissionLine(Content, MissionText(WidgetTree,
+        MissionLine(Content, MakeMissionLabel(WidgetTree,
             Item->MissionName, Item->MissionStatus == TEXT("Completed") ? FLinearColor(0.2f, 1.f, 0.35f)
                 : Item->MissionStatus.StartsWith(TEXT("Locked")) ? FLinearColor(1.f, 0.2f, 0.2f) : CmdText), 0.f);
         if (CampaignPtr && !CampaignPtr->IsMissionRankUnlocked(Item->MissionId))
-            MissionLine(Content, MissionText(WidgetTree, CampaignPtr->MissionRankRequirement(Item->MissionId), CmdMuted), 0.f);
+            MissionLine(Content, MakeMissionLabel(WidgetTree, CampaignPtr->MissionRankRequirement(Item->MissionId), CmdMuted), 0.f);
         MissionLine(NativeMissionRows, Button, 8.f);
         UCmdMissionRowProxy* Proxy = NewObject<UCmdMissionRowProxy>(this);
         Proxy->Owner = this;

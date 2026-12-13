@@ -675,8 +675,8 @@ FlightDeck::ExecFrame(double Seconds)
                 {
                     SlotShip->MoveTo(ToWorld(Slot->recovery_start));
                 }
-                else if (auto* RecoveryOrion = Cast<AOrionShipActor>(carrier->GetNativePresentation());
-                         RecoveryOrion && RecoveryOrion->HasRecoveryBay(index) && !SlotShip->IsDying() && !SlotShip->IsDead())
+                else if (auto* RecoveryCarrier = Cast<ACarrierActor>(carrier->GetNativePresentation());
+                         RecoveryCarrier && RecoveryCarrier->HasRecoveryBay(index) && !SlotShip->IsDying() && !SlotShip->IsDead())
                 {
                     constexpr double TaxiSpeed = 12.0;
                     constexpr double ShutterSeconds = OrionTransferShutter::TravelSeconds;
@@ -684,8 +684,8 @@ FlightDeck::ExecFrame(double Seconds)
                     // and both taxi anchors are in simulation metres.
                     const double GearHeight = Slot->clearance * SlotShip->Design()->scale;
                     const FVector GearOffset(0, 0, GearHeight);
-                    const FVector Hold = RecoveryOrion->GetRecoveryDoorStop(index) - GearOffset;
-                    const FVector Elevator = RecoveryOrion->GetRecoveryElevatorStop(index) - GearOffset;
+                    const FVector Hold = RecoveryCarrier->GetRecoveryDoorStop(index) - GearOffset;
+                    const FVector Elevator = RecoveryCarrier->GetRecoveryElevatorStop(index) - GearOffset;
                     const FVector TaxiHeading = (Elevator - Hold).GetSafeNormal2D();
                     const FVector EntryHeading = Slot->recovery_heading.IsNearlyZero() ? TaxiHeading : Slot->recovery_heading;
                     const double EntryYaw = FMath::Atan2(EntryHeading.Y, EntryHeading.X);
@@ -712,7 +712,7 @@ FlightDeck::ExecFrame(double Seconds)
 
                     const double Opening = FMath::Clamp(FMath::Min(Now - HoldSeconds,
                         ParkAt + ShutterSeconds - Now) / ShutterSeconds, 0.0, 1.0);
-                    RecoveryOrion->SetRecoveryTransferDoors(index, static_cast<float>(Opening));
+                    RecoveryCarrier->SetRecoveryTransferDoors(index, static_cast<float>(Opening));
                     // Keep the craft visible on the elevator until the shutter is closed.
                     if (Now < ParkAt + ShutterSeconds)
                         break;
@@ -1184,8 +1184,8 @@ FlightDeck::Clear(int slotIndex)
 	Ship* s = slots[slotIndex].ship;
     if (slots[slotIndex].recovery_transfer)
     {
-        if (auto* Orion = Cast<AOrionShipActor>(carrier ? carrier->GetNativePresentation() : nullptr))
-            Orion->CloseRecoveryTransferDoor(index);
+        if (auto* CarrierActor = Cast<ACarrierActor>(carrier ? carrier->GetNativePresentation() : nullptr))
+            CarrierActor->CloseRecoveryTransferDoor(index);
         slots[slotIndex].recovery_transfer = false;
     }
 	slots[slotIndex].ship = nullptr;
@@ -1432,7 +1432,7 @@ FlightDeck::Dock(Ship* s)
         slots[slotIndex].recovery_heading = FVector(Heading | Frame.vpn(), Heading | Frame.vrt(), 0.0).GetSafeNormal();
     }
     if (slots[slotIndex].recovery_transfer)
-        CastChecked<AOrionShipActor>(carrier->GetNativePresentation())->SetRecoveryTransferDoors(index, 0.f);
+        CastChecked<ACarrierActor>(carrier->GetNativePresentation())->SetRecoveryTransferDoors(index, 0.f);
 
 	return true;
 }
@@ -1493,8 +1493,8 @@ FlightDeck::Inbound(InboundSlot*& s)
 
 bool FlightDeck::HasRecoveryDoorStop() const
 {
-    const auto* Orion = carrier ? Cast<AOrionShipActor>(carrier->GetNativePresentation()) : nullptr;
-    return IsRecoveryDeck() && Orion && Orion->HasRecoveryBay(index);
+    const auto* CarrierActor = carrier ? Cast<ACarrierActor>(carrier->GetNativePresentation()) : nullptr;
+    return IsRecoveryDeck() && CarrierActor && CarrierActor->HasRecoveryBay(index);
 }
 
 bool FlightDeck::IsRecoveryTransferring(const Ship* Fighter) const

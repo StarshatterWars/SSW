@@ -83,12 +83,12 @@ public:
     bool IsAwaitingFighterBoarding(Ship& Fighter) const;
     bool TryBoardFighter(Ship& Fighter, const FVector& WalkerPosition);
     bool HoldsBoardingLaunch(Ship& Fighter) const;
-    bool HasRecoveryBay(int32 DeckIndex) const;
-    FVector GetRecoveryDoorStop(int32 DeckIndex) const;
-    FVector GetRecoveryElevatorStop(int32 DeckIndex) const;
+    bool HasRecoveryBay(int32 DeckIndex) const override;
+    FVector GetRecoveryDoorStop(int32 DeckIndex) const override;
+    FVector GetRecoveryElevatorStop(int32 DeckIndex) const override;
     bool GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const;
-    void SetRecoveryTransferDoors(int32 DeckIndex, float Fraction);
-    void CloseRecoveryTransferDoor(int32 DeckIndex);
+    void SetRecoveryTransferDoors(int32 DeckIndex, float Fraction) override;
+    void CloseRecoveryTransferDoor(int32 DeckIndex) override;
 
 protected:
     virtual void BeginPlay() override;

@@ -31,6 +31,12 @@ public:
     /** Converts a simulation world position via the carrier's rotated and scaled UE hull frame. */
     FVector ConvertDeckWorldToUE(const FVector& LegacyWorld) const;
 
+    virtual bool HasRecoveryBay(int32 DeckIndex) const { return false; }
+    virtual FVector GetRecoveryDoorStop(int32 DeckIndex) const { return FVector::ZeroVector; }
+    virtual FVector GetRecoveryElevatorStop(int32 DeckIndex) const { return FVector::ZeroVector; }
+    virtual void SetRecoveryTransferDoors(int32 DeckIndex, float Fraction) {}
+    virtual void CloseRecoveryTransferDoor(int32 DeckIndex) {}
+
     bool ResolveFighterStart(Ship& Fighter, FVector& Position) const;
     bool ResolveStagedFighterPosition(Ship& Fighter, const FVector& LaunchPosition, FVector& Position) const;
 

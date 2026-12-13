@@ -834,8 +834,25 @@ CameraManager::Chase(double seconds)
 	}
 
 	const bool bAuthoredOffset = bScriptedChase && !scripted_chase_offset->IsNearlyZero();
-	const FVector Chase = bAuthoredOffset
+	FVector Chase = bAuthoredOffset
 		? scripted_chase_offset.GetValue() : subject->GetChaseLocation();
+	if (bScriptedChase)
+	{
+		InboundSlot* Inbound = subject->GetInbound();
+		const FlightDeck* Deck = Inbound ? Inbound->GetDeck() : nullptr;
+		const Ship* Carrier = Deck ? Deck->GetCarrier() : nullptr;
+		const auto* CarrierActor = Carrier ? Cast<ACarrierActor>(Carrier->GetNativePresentation()) : nullptr;
+		if (CarrierActor && CarrierActor->HasRecoveryBay(Deck->GetIndex()))
+		{
+			const FVector Final = (Deck->EndPoint() - Deck->StartPoint()).GetSafeNormal();
+			const double ToThreshold = (Deck->StartPoint() - subject->GetLocation()) | Final;
+			const double BayBlend = 1.0 - FMath::SmoothStep(900.0, 1700.0, ToThreshold);
+			// Bring the camera below the bay roof before crossing the sill. Once
+			// on final, use the deck heading so arrest does not jerk the offset.
+			Chase = FMath::Lerp(Chase, FVector(8.0, -95.0, 12.0), BayBlend);
+			VelocityDir = FMath::Lerp(VelocityDir, Final, BayBlend).GetSafeNormal();
+		}
+	}
 	const FVector Bridge = subject->GetBridgeLocation();
 
 	const FVector Cpos =
