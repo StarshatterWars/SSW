@@ -64,7 +64,7 @@ const char* FormatGameTime();
 namespace
 {
 // The cue supplies a hull-relative aim point in fractions of the ship's radius.
-// Cast across the ship so the blast starts at the actual hull surface.
+// X selects the side, with zero using the camera-facing side. The ray resolves the actual hull surface.
 void PlayScriptedHullImpact(Sim& Simulation, Ship& Craft, const FVector& Cue, float Strength)
 {
     if (!Simulation.HasSimulationAuthority() || Craft.IsDead() || Craft.IsDying() ||
@@ -74,7 +74,13 @@ void PlayScriptedHullImpact(Sim& Simulation, Ship& Craft, const FVector& Cue, fl
     const double HullRadius = Craft.GetRadius();
     if (!FMath::IsFinite(HullRadius) || HullRadius <= 0.0) return;
     const Camera& Pose = Craft.GetCam();
-    const FVector Outward = (Cue.X < 0.0 ? -1.0 : 1.0) * Pose.vrt();
+    const FVector Right = Pose.vrt();
+    double Side = Cue.X;
+    if (FMath::IsNearlyZero(Side))
+        if (auto* Director = CameraManager::GetInstance())
+            if (const Camera* View = Director->GetCamera())
+                Side = FVector::DotProduct(Right, View->Pos() - Craft.GetLocation());
+    const FVector Outward = (Side < 0.0 ? -1.0 : 1.0) * Right;
     const FVector AlongHull = (Pose.vup() * Cue.Y + Pose.vpn() * Cue.Z) * HullRadius;
     const double Reach = 2.0 * HullRadius;
     const FVector Origin = Craft.GetLocation() + AlongHull + Reach * Outward;
@@ -88,10 +94,13 @@ void PlayScriptedHullImpact(Sim& Simulation, Ship& Craft, const FVector& Cue, fl
         return;
 
     const FVector Velocity = Craft.GetVelocity();
-    const float Scale = FMath::Clamp(Strength, .2f, 3.f);
-    Simulation.CreateExplosion(Impact, Velocity, EExplosionType::HULL_FLASH, .32f * Scale, Scale, Craft.GetRegion());
-    Simulation.CreateExplosion(Impact, Velocity + Outward * (HullRadius * .45),
+    const FVector VisibleImpact = Impact + Outward * (HullRadius * .01);
+    const float Scale = FMath::Clamp(Strength, .2f, 12.f);
+    Simulation.CreateExplosion(VisibleImpact, Velocity, EExplosionType::HULL_FLASH, .32f * Scale, Scale, Craft.GetRegion());
+    Simulation.CreateExplosion(VisibleImpact, Velocity + Outward * (HullRadius * .45),
         EExplosionType::HULL_BURST, .5f * Scale, Scale, Craft.GetRegion(), &Craft);
+    Simulation.CreateExplosion(VisibleImpact, Velocity + Outward * (HullRadius * .12),
+        EExplosionType::SMALL_EXPLOSION, Scale, .5f * Scale, Craft.GetRegion());
     UE_LOG(LogTempMissionEvent, Display, TEXT("Scripted hull impact on '%hs' at %s"), Craft.GetName(), *Impact.ToCompactString());
 }
 }

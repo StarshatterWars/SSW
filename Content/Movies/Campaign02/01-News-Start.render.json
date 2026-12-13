@@ -6,28 +6,42 @@
   "FixedFrames": true,
   "CaptureCues": {
     "News_01_Campaign_Start": 0.30000001564621925,
-    "Quantum/Blockade Runner": 19.33333434164524
+    "Quantum/Blockade Runner": 19.30000100657344,
+    "Quantum/Edmonton": 22.033334482461214,
+    "Quantum/Borealis": 25.23333464935422
   },
-  "cinematic_finish": "contrast, subtle vignette and fades; ISN on documentary clips",
+  "cinematic_finish": "contrast, subtle vignette and fades",
   "video_encoder": "h264_nvenc",
-  "render_inputs_sha256": "aa9d8969d51590c24c3aa6127095b572d548c283742f9534723c547207aabcb2",
+  "render_inputs_sha256": "8030cc53bdcee15dd7565a71e10eec0231e2e5003b81bd20d12b2fa8f4e43be3",
   "campaign": 2,
-  "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.def",
-  "source_sha256": "369c7a6f26be2b538798ee6ba8fc2167aaa1f08ad00971f4af8a9361b49c9ed7",
-  "mp4_sha256": "f48f5a2cf93ba0953fa1881acc0a8c7f2e2535c7ed22909d46ca02d386375290",
+  "source_def": "D:\\SSW\\Content\\GameData\\Campaigns\\02\\Scenes\\01-News-Start.json",
+  "source_sha256": "3a05f954a1b05860a51a06d10a969f70f306c9357f62f5345e4d71de718c869a",
+  "mp4_sha256": "24e88b9cfb771eb9346bfca83921897a66426ba90009b5f2d41c49d4332d8e4e",
   "captured_frames": 2685,
-  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261212_085354",
-  "optical_finish": "Four incoming bolts and hull impacts at 8.63, 10.37, 13.33 and 15.67 seconds",
-  "isn_bumper": {
-    "duration": 8.766666666666667,
-    "audio_duration": 8.504,
-    "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
-    "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
-    "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
-    "art_sha256": "7091fdfdbe79fda3156aea9ce3a969a4dffa7b7ca99c75b7eef3c36eaf6291a5",
-    "start": 5.4,
-    "appearance": "Transparent stamped-metal wordmark on matte navy"
+  "render_directory": "D:\\SSW\\Saved\\CutsceneRenders\\Campaign02\\01-News-Start\\20261213_094427",
+  "evacuation_quantum_cues": {
+    "Blockade Runner": 19.30000100657344,
+    "Edmonton": 22.033334482461214,
+    "Borealis": 25.23333464935422
   },
+  "scripted_courier_impacts": [
+    3.22,
+    5.42,
+    8.64,
+    10.36,
+    11.52,
+    13.32,
+    15.65,
+    16.46
+  ],
+  "observatory_orbit_cues": [
+    52.55,
+    72.55
+  ],
+  "audio_finish": "Original news narration with native weapon, impact and quantum sounds timed to the evacuation",
+  "optical_finish": "Hull impacts and localized quantum flashes timed to captured ship departures",
+  "isn_corner_bug": "lower left",
+  "broadcast_finish": "Operation Highland",
   "campaign_title": {
     "text": "Operation Highland",
     "duration": 5.4
@@ -40,10 +54,13 @@
     "quote": "The call for help is through.\nThe blockade is still in place.",
     "attribution": "ISN field report  /  Trellis"
   },
-  "isn_corner_bug": "lower left",
-  "broadcast_finish": "Operation Highland",
-  "replacement_picture": {
-    "sha256": "28f2d5864772ea1ce9f54b486e2ac9bf2ff7ab2399427fb6b1c69f7d5bc9838d",
-    "seconds": 6.35
+  "isn_bumper": {
+    "duration": 8.766666666666667,
+    "appearance": "Transparent stamped-metal wordmark on matte navy",
+    "audio_duration": 8.504,
+    "audio": "ArtSource/Audio/ISN-Bumper-Short-On-Beat.wav",
+    "wav_sha256": "e60f78fba0df55b524a6fdc5e594deeebdaa9044de2c8329b56309cff07e7ceb",
+    "art": "ArtSource/CAMPAIGNS/02/News-Transparent.png",
+    "art_sha256": "7091fdfdbe79fda3156aea9ce3a969a4dffa7b7ca99c75b7eef3c36eaf6291a5"
   }
 }

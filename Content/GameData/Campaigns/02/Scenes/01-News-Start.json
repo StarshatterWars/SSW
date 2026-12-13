@@ -795,9 +795,9 @@
 			"instr": "",
 			"intel": "LOCATED",
 			"location": {
-				"x": 212000,
-				"y": -290000,
-				"z": 0
+				"x": -116700,
+				"y": -93100,
+				"z": 300
 			},
 			"deck": 1,
 			"iFFCode": 1,
@@ -813,14 +813,14 @@
 			"alert": false,
 			"playable": false,
 			"rogue": false,
-			"invulnerable": false,
+			"invulnerable": true,
 			"rLoc": [],
 			"loadout": [],
 			"instruction": [],
 			"navpoint": [
 				{
 					"formation": 0,
-					"speed": 500,
+					"speed": 1000,
 					"priority": 1,
 					"eMCON": 0,
 					"orderName": "Vector",
@@ -832,9 +832,70 @@
 					"objectiveType": "",
 					"action": "Vector",
 					"objectiveLocation": {
-						"x": -120000,
-						"y": -170000,
-						"z": 0
+						"x": -116700,
+						"y": -172000,
+						"z": 300
+					},
+					"arrivalRadius": 5000,
+					"rLoc": []
+				}
+			],
+			"ship": []
+		},
+		{
+			"name": "Borealis",
+			"carrier": "",
+			"commander": "",
+			"squadron": "",
+			"text": "",
+			"path": "",
+			"design": "IM4300",
+			"skinName": "",
+			"roleName": "PATROL",
+			"regionName": "Trellis",
+			"instr": "",
+			"intel": "LOCATED",
+			"location": {
+				"x": -123900,
+				"y": -92800,
+				"z": -500
+			},
+			"deck": 1,
+			"iFFCode": 1,
+			"count": 1,
+			"maintCount": 0,
+			"deadCount": 0,
+			"player": 0,
+			"commandAI": 1,
+			"respawns": 0,
+			"holdTime": 0,
+			"zoneLock": 0,
+			"heading": 0,
+			"alert": false,
+			"playable": false,
+			"rogue": false,
+			"invulnerable": true,
+			"rLoc": [],
+			"loadout": [],
+			"instruction": [],
+			"navpoint": [
+				{
+					"formation": 0,
+					"speed": 1000,
+					"priority": 1,
+					"eMCON": 0,
+					"orderName": "Vector",
+					"statusName": "",
+					"orderRegionName": "Trellis",
+					"objectiveName": "",
+					"objectiveDesc": "",
+					"objectiveInfo": "",
+					"objectiveType": "",
+					"action": "Vector",
+					"objectiveLocation": {
+						"x": -123900,
+						"y": -172000,
+						"z": -500
 					},
 					"arrivalRadius": 5000,
 					"rLoc": []
@@ -857,6 +918,76 @@
 				"x": 0,
 				"y": 0,
 				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 0,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "News",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 1,
+				"y": 4,
+				"z": 1
 			},
 			"eventSound": "",
 			"triggerShip": "",
@@ -985,76 +1116,6 @@
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 0.01,
-			"eventPoint": {
-				"x": 0.11999999731779099,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				5,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
 			"eventType": "HOLD",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "Kitts",
@@ -1195,18 +1256,18 @@
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "DISPLAY",
+			"eventType": "CAMERA",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
 			"eventTarget": "",
-			"eventImage": "News",
+			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
 			"eventFade": {
-				"x": 1,
-				"y": 4,
-				"z": 1
+				"x": 0,
+				"y": 0,
+				"z": 0
 			},
 			"eventSound": "",
 			"triggerShip": "",
@@ -1225,11 +1286,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 0,
+			"eventTime": 0.01,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
+				"x": 0.11999999731779099,
+				"y": 0.009999999776482582,
+				"z": 0.019999999552965164
 			},
 			"eventRect": {
 				"x": 0,
@@ -1238,7 +1299,7 @@
 				"w": 0
 			},
 			"eventParam": [
-				0,
+				5,
 				0,
 				0,
 				0,
@@ -1261,7 +1322,7 @@
 				0,
 				0
 			],
-			"eventNParams": 0,
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
@@ -1295,7 +1356,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 5,
+			"eventTime": 0.04,
 			"eventPoint": {
 				"x": 0,
 				"y": 0,
@@ -1365,7 +1426,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 5,
+			"eventTime": 0.04,
 			"eventPoint": {
 				"x": 0,
 				"y": 0,
@@ -1475,6 +1536,426 @@
 			"triggerNParams": 0
 		},
 		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Trellis Sector",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 2.1,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Blockade Runner",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 2.1,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 2.1,
+			"eventPoint": {
+				"x": 2.06,
+				"y": 0.24,
+				"z": 1550
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 2.1,
+			"eventPoint": {
+				"x": -0.047,
+				"y": 0,
+				"z": -0.02
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Kitts",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 2.98,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Blockade Runner",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 3.22,
+			"eventPoint": {
+				"x": 0,
+				"y": 0.04,
+				"z": 0.16
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				12,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
@@ -1545,6 +2026,146 @@
 			"triggerNParams": 0
 		},
 		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Lovo",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 5.18,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Blockade Runner",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 5.42,
+			"eventPoint": {
+				"x": 0,
+				"y": 0.03,
+				"z": -0.27
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				11,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
 			"eventType": "CAMERA",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
@@ -1577,9 +2198,9 @@
 			},
 			"eventTime": 7,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
+				"x": 1.58,
+				"y": 0.18,
+				"z": 1150
 			},
 			"eventRect": {
 				"x": 0,
@@ -1588,8 +2209,8 @@
 				"w": 0
 			},
 			"eventParam": [
-				6,
-				15,
+				3,
+				0,
 				0,
 				0,
 				0,
@@ -1611,17 +2232,17 @@
 				0,
 				0
 			],
-			"eventNParams": 2,
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "DISPLAY",
+			"eventType": "CAMERA",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Trellis Sector",
+			"eventMessage": "",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -1647,9 +2268,9 @@
 			},
 			"eventTime": 7,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
+				"x": 0.027,
+				"y": 0.002,
+				"z": -0.008
 			},
 			"eventRect": {
 				"x": 0,
@@ -1658,7 +2279,7 @@
 				"w": 0
 			},
 			"eventParam": [
-				0,
+				5,
 				0,
 				0,
 				0,
@@ -1681,217 +2302,7 @@
 				0,
 				0
 			],
-			"eventNParams": 0,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "DISPLAY",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "Blockade Runner",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 7,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 0,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "MESSAGE",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "Special couriers ran the Trellis blockade\\nto deliver the message",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 9,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 0,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "MESSAGE",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "to the Force outpost\\nin the nearby Janek system.",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 12.56,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 0,
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
@@ -1997,7 +2408,7 @@
 			},
 			"eventTime": 8.64,
 			"eventPoint": {
-				"x": -1,
+				"x": 0,
 				"y": 0.03999999910593033,
 				"z": 0.1599999964237213
 			},
@@ -2009,7 +2420,7 @@
 			},
 			"eventParam": [
 				0,
-				2,
+				11,
 				0,
 				0,
 				0,
@@ -2032,6 +2443,76 @@
 				0
 			],
 			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "MESSAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "Special couriers ran the Trellis blockade\\nto deliver the message",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 9,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
 			"triggerNParams": 0
 		},
 		{
@@ -2137,7 +2618,7 @@
 			},
 			"eventTime": 10.36,
 			"eventPoint": {
-				"x": -1,
+				"x": 0,
 				"y": 0.05999999865889549,
 				"z": -0.18000000715255737
 			},
@@ -2149,7 +2630,7 @@
 			},
 			"eventParam": [
 				0,
-				2,
+				11,
 				0,
 				0,
 				0,
@@ -2172,6 +2653,356 @@
 				0
 			],
 			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Kitts",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 11.28,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Blockade Runner",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 11.52,
+			"eventPoint": {
+				"x": 0,
+				"y": 0.04,
+				"z": -0.27
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				11,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 12.35,
+			"eventPoint": {
+				"x": 0.95,
+				"y": 0.2,
+				"z": 1370
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 12.35,
+			"eventPoint": {
+				"x": 0.036,
+				"y": -0.001,
+				"z": -0.01
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "MESSAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "to the Force outpost\\nin the nearby Janek system.",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 12.56,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
 			"triggerNParams": 0
 		},
 		{
@@ -2277,7 +3108,7 @@
 			},
 			"eventTime": 13.32,
 			"eventPoint": {
-				"x": 1,
+				"x": 0,
 				"y": 0.029999999329447746,
 				"z": 0.33000001311302185
 			},
@@ -2289,7 +3120,7 @@
 			},
 			"eventParam": [
 				0,
-				2,
+				12,
 				0,
 				0,
 				0,
@@ -2417,7 +3248,7 @@
 			},
 			"eventTime": 15.65,
 			"eventPoint": {
-				"x": -1,
+				"x": 0,
 				"y": 0.019999999552965164,
 				"z": -0.3199999928474426
 			},
@@ -2429,7 +3260,357 @@
 			},
 			"eventParam": [
 				0,
+				12,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 2,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 16.1,
+			"eventPoint": {
+				"x": 2.35,
+				"y": 0.19,
+				"z": 1880
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
 				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 16.1,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "MESSAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "The official government of this system\\nhas been cut off by the illegal blockade",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 16.18,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "FIRE_WEAPON",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Lovo",
+			"eventSource": "",
+			"eventTarget": "Blockade Runner",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 16.22,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				-1,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DAMAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "Blockade Runner",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Hull Impact",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 16.46,
+			"eventPoint": {
+				"x": 0,
+				"y": 0.07,
+				"z": 0.12
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				12,
 				0,
 				0,
 				0,
@@ -2525,11 +3706,81 @@
 			"triggerNParams": 0
 		},
 		{
+			"eventType": "MESSAGE",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "of the Trellis Farcaster,\\\" said\\nAdministrator Lars of the Directorate.",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 19.64,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
 			"eventType": "CAMERA",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "Kitts",
+			"eventTarget": "Edmonton",
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
@@ -2555,11 +3806,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 20,
+			"eventTime": 19.9,
 			"eventPoint": {
-				"x": 2.25,
-				"y": 0.2199999988079071,
-				"z": 1800
+				"x": 1.36,
+				"y": 0.26,
+				"z": 2830
 			},
 			"eventRect": {
 				"x": 0,
@@ -2625,10 +3876,10 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 20,
+			"eventTime": 19.9,
 			"eventPoint": {
-				"x": 0.03500000014901161,
-				"y": 0.003000000026077032,
+				"x": 0,
+				"y": 0,
 				"z": 0
 			},
 			"eventRect": {
@@ -2665,13 +3916,13 @@
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "DISPLAY",
+			"eventType": "JUMP",
 			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
+			"eventShip": "Edmonton",
 			"eventSource": "",
-			"eventTarget": "",
+			"eventTarget": "Janek",
 			"eventImage": "",
-			"eventMessage": "Dantari Separatists",
+			"eventMessage": "",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -2695,7 +3946,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 20,
+			"eventTime": 20.0,
 			"eventPoint": {
 				"x": 0,
 				"y": 0,
@@ -2735,13 +3986,13 @@
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "DISPLAY",
+			"eventType": "CAMERA",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "",
+			"eventTarget": "Borealis",
 			"eventImage": "",
-			"eventMessage": "Destroyer Squadron 'Kitts'",
+			"eventMessage": "",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -2765,11 +4016,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 20,
+			"eventTime": 23.05,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 0
+				"x": 2.18,
+				"y": 0.27,
+				"z": 2820
 			},
 			"eventRect": {
 				"x": 0,
@@ -2778,7 +4029,7 @@
 				"w": 0
 			},
 			"eventParam": [
-				0,
+				3,
 				0,
 				0,
 				0,
@@ -2801,18 +4052,18 @@
 				0,
 				0
 			],
-			"eventNParams": 0,
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "MESSAGE",
+			"eventType": "CAMERA",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
 			"eventMessage": "",
-			"eventCaption": "The official government of this system\\nhas been cut off by the illegal blockade",
+			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
 				"y": 0,
@@ -2835,7 +4086,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 16.18,
+			"eventTime": 23.05,
 			"eventPoint": {
 				"x": 0,
 				"y": 0,
@@ -2848,7 +4099,7 @@
 				"w": 0
 			},
 			"eventParam": [
-				0,
+				5,
 				0,
 				0,
 				0,
@@ -2871,18 +4122,18 @@
 				0,
 				0
 			],
-			"eventNParams": 0,
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
-			"eventType": "MESSAGE",
+			"eventType": "JUMP",
 			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
+			"eventShip": "Borealis",
 			"eventSource": "",
-			"eventTarget": "",
+			"eventTarget": "Janek",
 			"eventImage": "",
 			"eventMessage": "",
-			"eventCaption": "of the Trellis Farcaster,\\\" said\\nAdministrator Lars of the Directorate.",
+			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
 				"y": 0,
@@ -2905,7 +4156,7 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 19.64,
+			"eventTime": 23.15,
 			"eventPoint": {
 				"x": 0,
 				"y": 0,
@@ -3089,7 +4340,7 @@
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "Lovo",
+			"eventTarget": "Kitts",
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
@@ -3115,11 +4366,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 25.7,
+			"eventTime": 27.05,
 			"eventPoint": {
-				"x": 2.059999942779541,
-				"y": 0.1599999964237213,
-				"z": 1100
+				"x": 2.25,
+				"y": 0.2199999988079071,
+				"z": 1800
 			},
 			"eventRect": {
 				"x": 0,
@@ -3185,151 +4436,11 @@
 				"y": 0,
 				"z": 0
 			},
-			"eventTime": 25.7,
+			"eventTime": 27.05,
 			"eventPoint": {
-				"x": 0.04500000178813934,
-				"y": 0.0020000000949949026,
+				"x": 0.03500000014901161,
+				"y": 0.003000000026077032,
 				"z": 0
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				5,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "body:Trellis",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 30,
-			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 100000000
-			},
-			"eventRect": {
-				"x": 0,
-				"y": 0,
-				"z": 0,
-				"w": 0
-			},
-			"eventParam": [
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"triggerParam": [
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			],
-			"eventNParams": 1,
-			"triggerNParams": 0
-		},
-		{
-			"eventType": "CAMERA",
-			"eventTrigger": "TRIGGER_TIME",
-			"eventShip": "",
-			"eventSource": "",
-			"eventTarget": "",
-			"eventImage": "",
-			"eventMessage": "",
-			"eventCaption": "",
-			"eventFade": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventSound": "",
-			"triggerShip": "",
-			"triggerTarget": "",
-			"eventId": 0,
-			"eventChance": 0,
-			"eventDelay": 0,
-			"eventScale": 1,
-			"eventRotator": {
-				"pitch": 0,
-				"yaw": 0,
-				"roll": 0
-			},
-			"eventOffset": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"eventTime": 30,
-			"eventPoint": {
-				"x": -0.15000000596046448,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
 			},
 			"eventRect": {
 				"x": 0,
@@ -3371,7 +4482,287 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Trellis",
+			"eventMessage": "Dantari Separatists",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 27.05,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Destroyer Squadron 'Kitts'",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 27.05,
+			"eventPoint": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Trellis Docks",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 30,
+			"eventPoint": {
+				"x": 0.55,
+				"y": 0.31,
+				"z": 3800
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 30,
+			"eventPoint": {
+				"x": 0.09,
+				"y": -0.003,
+				"z": -0.022
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "DISPLAY",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "Trellis Docks",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -3579,7 +4970,147 @@
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "body:Jalah",
+			"eventTarget": "Trellis-Solus",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 34.25,
+			"eventPoint": {
+				"x": 2.51,
+				"y": 0.31,
+				"z": 2980
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 34.25,
+			"eventPoint": {
+				"x": -0.105,
+				"y": 0,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Jalah-Trellis",
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
@@ -3607,9 +5138,9 @@
 			},
 			"eventTime": 37.85,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 80000000
+				"x": 1.7,
+				"y": 0.25,
+				"z": 2600
 			},
 			"eventRect": {
 				"x": 0,
@@ -3677,9 +5208,9 @@
 			},
 			"eventTime": 37.85,
 			"eventPoint": {
-				"x": 0.11999999731779099,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
+				"x": -0.095,
+				"y": -0.006,
+				"z": -0.054
 			},
 			"eventRect": {
 				"x": 0,
@@ -3721,7 +5252,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Jalah",
+			"eventMessage": "Jalah-Trellis Farcaster",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -3925,6 +5456,146 @@
 			"triggerNParams": 0
 		},
 		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Lovo",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 44.05,
+			"eventPoint": {
+				"x": 0.52,
+				"y": 0.15,
+				"z": 1500
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 44.05,
+			"eventPoint": {
+				"x": 0.095,
+				"y": 0.001,
+				"z": -0.028
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
@@ -3992,6 +5663,146 @@
 				0
 			],
 			"eventNParams": 0,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Lovo",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 49.0,
+			"eventPoint": {
+				"x": 2.059999942779541,
+				"y": 0.1599999964237213,
+				"z": 1100
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 49.0,
+			"eventPoint": {
+				"x": 0.04500000178813934,
+				"y": 0.0020000000949949026,
+				"z": 0
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
 			"triggerNParams": 0
 		},
 		{
@@ -4097,9 +5908,9 @@
 			},
 			"eventTime": 52.55,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 2000
+				"x": 0.78,
+				"y": 0.27,
+				"z": 1750
 			},
 			"eventRect": {
 				"x": 0,
@@ -4167,9 +5978,9 @@
 			},
 			"eventTime": 52.55,
 			"eventPoint": {
-				"x": -0.12999999523162842,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
+				"x": 0.115,
+				"y": 0.001,
+				"z": -0.012
 			},
 			"eventRect": {
 				"x": 0,
@@ -4517,9 +6328,9 @@
 			},
 			"eventTime": 60.5,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 2000
+				"x": 2.07,
+				"y": 0.18,
+				"z": 2600
 			},
 			"eventRect": {
 				"x": 0,
@@ -4587,9 +6398,9 @@
 			},
 			"eventTime": 60.5,
 			"eventPoint": {
-				"x": -0.12999999523162842,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
+				"x": 0.08,
+				"y": 0.007,
+				"z": -0.045
 			},
 			"eventRect": {
 				"x": 0,
@@ -4909,7 +6720,7 @@
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "body:Meridian",
+			"eventTarget": "Edmonton",
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
@@ -4937,9 +6748,9 @@
 			},
 			"eventTime": 68.5,
 			"eventPoint": {
-				"x": 60,
-				"y": 0,
-				"z": 100000
+				"x": 0.6,
+				"y": 0.19,
+				"z": 1300
 			},
 			"eventRect": {
 				"x": 0,
@@ -5007,9 +6818,9 @@
 			},
 			"eventTime": 68.5,
 			"eventPoint": {
-				"x": 0.14000000059604645,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
+				"x": -0.1,
+				"y": -0.004,
+				"z": -0.015
 			},
 			"eventRect": {
 				"x": 0,
@@ -5051,7 +6862,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Meridian",
+			"eventMessage": "Evacuation Convoy, Edmonton",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -5217,9 +7028,9 @@
 			},
 			"eventTime": 72.55,
 			"eventPoint": {
-				"x": 0,
-				"y": 0,
-				"z": 2000
+				"x": 2.36,
+				"y": 0.13,
+				"z": 1425
 			},
 			"eventRect": {
 				"x": 0,
@@ -5287,9 +7098,9 @@
 			},
 			"eventTime": 72.55,
 			"eventPoint": {
-				"x": -0.12999999523162842,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
+				"x": -0.098,
+				"y": 0.005,
+				"z": 0.008
 			},
 			"eventRect": {
 				"x": 0,
@@ -5605,6 +7416,146 @@
 			"triggerNParams": 0
 		},
 		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Trellis Docks",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 80.55,
+			"eventPoint": {
+				"x": 2.6,
+				"y": 0.2,
+				"z": 3150
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 80.55,
+			"eventPoint": {
+				"x": -0.064,
+				"y": 0.004,
+				"z": -0.026
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
 			"eventType": "MESSAGE",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
@@ -5675,13 +7626,153 @@
 			"triggerNParams": 0
 		},
 		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "Kitts",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 82.65,
+			"eventPoint": {
+				"x": 2.68,
+				"y": 0.31,
+				"z": 2200
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				3,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
+			"eventType": "CAMERA",
+			"eventTrigger": "TRIGGER_TIME",
+			"eventShip": "",
+			"eventSource": "",
+			"eventTarget": "",
+			"eventImage": "",
+			"eventMessage": "",
+			"eventCaption": "",
+			"eventFade": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventSound": "",
+			"triggerShip": "",
+			"triggerTarget": "",
+			"eventId": 0,
+			"eventChance": 0,
+			"eventDelay": 0,
+			"eventScale": 1,
+			"eventRotator": {
+				"pitch": 0,
+				"yaw": 0,
+				"roll": 0
+			},
+			"eventOffset": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"eventTime": 82.65,
+			"eventPoint": {
+				"x": -0.065,
+				"y": 0.003,
+				"z": -0.032
+			},
+			"eventRect": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 0
+			},
+			"eventParam": [
+				5,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"triggerParam": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"eventNParams": 1,
+			"triggerNParams": 0
+		},
+		{
 			"eventType": "DISPLAY",
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Solus System",
+			"eventMessage": "Janek System",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -5751,7 +7842,7 @@
 			"eventSource": "",
 			"eventTarget": "",
 			"eventImage": "",
-			"eventMessage": "Capitol",
+			"eventMessage": "Blockade Runner",
 			"eventCaption": "",
 			"eventFade": {
 				"x": 0,
@@ -5889,7 +7980,7 @@
 			"eventTrigger": "TRIGGER_TIME",
 			"eventShip": "",
 			"eventSource": "",
-			"eventTarget": "body:Solus",
+			"eventTarget": "Blockade Runner",
 			"eventImage": "",
 			"eventMessage": "",
 			"eventCaption": "",
@@ -5917,9 +8008,9 @@
 			},
 			"eventTime": 85.5,
 			"eventPoint": {
-				"x": 60,
-				"y": 0,
-				"z": 10000000
+				"x": 1.92,
+				"y": 0.18,
+				"z": 1420
 			},
 			"eventRect": {
 				"x": 0,
@@ -5987,9 +8078,9 @@
 			},
 			"eventTime": 85.5,
 			"eventPoint": {
-				"x": 0.14000000059604645,
-				"y": 0.009999999776482582,
-				"z": 0.019999999552965164
+				"x": -0.072,
+				"y": 0.003,
+				"z": -0.012
 			},
 			"eventRect": {
 				"x": 0,
@@ -6095,5 +8186,5 @@
 			"triggerNParams": 0
 		}
 	],
-	"briefingVoiceOver": ""
+	"briefingVoiceOver": "Operation Highland Briefing."
 }

@@ -14,7 +14,6 @@
 #include "MissionElement.h"
 #include "ShipDesign.h"
 #include "FlightDeck.h"
-#include "DataLoader.h"
 #include <limits>
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetVisualPhaseTest,"Starshatter.Campaign.Cinematics.VisualRotationPreservesAnchors",
@@ -53,8 +52,8 @@ bool FCinematicAuthoredContinuityTest::RunTest(const FString&)
 {
     auto* Instance=NewObject<UGameInstance>();auto* Data=NewObject<UStarshatterGameDataSubsystem>(Instance);
     FS_CampaignMission Intro,News;
-    if(!TestTrue(TEXT("Intro parses through normal mission ingestion"),Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/Intro.def"),Intro)) ||
-       !TestTrue(TEXT("News parses through normal mission ingestion"),Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/02/Scenes/01-News-Start.def"),News)))return false;
+    if(!TestTrue(TEXT("Intro parses through normal mission ingestion"),Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/Intro.json"),Intro)) ||
+       !TestTrue(TEXT("News parses through normal mission ingestion"),Data->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/02/Scenes/01-News-Start.json"),News)))return false;
     const auto* Proteus=Intro.Element.FindByPredicate([](const auto& Item){return Item.Name==TEXT("Proteus");});
     if(TestNotNull(TEXT("Intro shuttle retained"),Proteus))
     {
@@ -97,34 +96,52 @@ bool FCinematicAuthoredContinuityTest::RunTest(const FString&)
             TestEqual(TEXT("Departure and completion require real docking"),Event.EventTrigger,MISSIONEVENT_TRIGGER::TRIGGER_DOCK);
             TestEqual(TEXT("Departure tracks the actual shuttle"),Event.TriggerShip,FString(TEXT("Proteus")));
         }
-    TestTrue(TEXT("Observatory shot exists when its first title appears"),News.Event.ContainsByPredicate([](const auto& Event)
-        {return Event.EventType==MISSIONEVENT_TYPE::CAMERA && FMath::IsNearlyEqual(Event.EventTime,52.55,.001) && Event.EventTarget==TEXT("Tal Vesta Stellar Observatory");}));
+    for (double Time : {52.55, 72.55})
+    {
+        TestTrue(TEXT("Observatory is the focus of each university shot"), News.Event.ContainsByPredicate([Time](const auto& Event)
+            {return Event.EventType == MISSIONEVENT_TYPE::CAMERA && FMath::IsNearlyEqual(Event.EventTime, Time, .001) &&
+                Event.EventTarget == TEXT("Tal Vesta Stellar Observatory") && Event.EventParam[0] == 3;}));
+        TestTrue(TEXT("The camera orbits the university during the shot"), News.Event.ContainsByPredicate([Time](const auto& Event)
+            {return Event.EventType == MISSIONEVENT_TYPE::CAMERA && FMath::IsNearlyEqual(Event.EventTime, Time, .001) &&
+                Event.EventParam[0] == 5 && FMath::Abs(Event.EventPoint.X) > .08;}));
+    }
+    double LastJump = 0;
+    for (const TCHAR* Ship : {TEXT("Blockade Runner"), TEXT("Edmonton"), TEXT("Borealis")})
+    {
+        const auto* Jump = News.Event.FindByPredicate([Ship](const auto& Event)
+            {return Event.EventType == MISSIONEVENT_TYPE::JUMP && Event.EventShip == Ship;});
+        if (!TestNotNull(FString::Printf(TEXT("%s has a quantum cue"), Ship), Jump))
+            continue;
+        TestTrue(TEXT("Evacuation jumps are staggered and bound for Janek"),
+            Jump->EventTarget == TEXT("Janek") && Jump->EventTime > LastJump + 2.0);
+        LastJump = Jump->EventTime;
+    }
     for(double Time:{60.50,68.50,72.55,85.50})
         TestTrue(FString::Printf(TEXT("New shot at %.2f replaces stale location title"),Time),News.Event.ContainsByPredicate([Time](const auto& Event)
             {return Event.EventType==MISSIONEVENT_TYPE::DISPLAY && FMath::IsNearlyEqual(Event.EventTime,Time,.001) && !Event.EventMessage.IsEmpty();}));
-    for (const bool bPreferJson : {false, true})
     {
         FS_CampaignMission ImpactScene;
-        if (!TestTrue(TEXT("Blockade runner impacts parse in the requested format"), Data->ReadLooseMission(
-            FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/02/Scenes/01-News-Start.def"), ImpactScene, bPreferJson)))
-            continue;
+        if (!TestTrue(TEXT("Blockade runner impacts parse from JSON"), Data->ReadLooseMission(
+            FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/02/Scenes/01-News-Start.json"), ImpactScene)))
+            return false;
         int32 BlockadeImpacts = 0;
         for (const auto& Event : ImpactScene.Event)
             if (Event.EventType == MISSIONEVENT_TYPE::DAMAGE && Event.EventMessage == TEXT("Hull Impact"))
             {
                 ++BlockadeImpacts;
                 TestEqual(TEXT("Impact follows the courier hull"), Event.EventShip, FString(TEXT("Blockade Runner")));
+                TestTrue(TEXT("The camera-facing hull receives the impact"), FMath::IsNearlyZero(Event.EventPoint.X));
                 TestTrue(TEXT("Timed hull cue is cosmetic and precedes the jump"), Event.EventNParams == 2 &&
-                    Event.EventParam[0] == 0 && Event.EventParam[1] > 0 && Event.EventPoint.X != 0 && Event.EventTime < 17.3);
+                    Event.EventParam[0] == 0 && Event.EventParam[1] > 0 && Event.EventTime < 17.3);
             }
-        TestEqual(TEXT("Four blockade runner impacts"), BlockadeImpacts, 4);
+        TestEqual(TEXT("Eight blockade runner impacts"), BlockadeImpacts, 8);
 
-        for (const TCHAR* ScenePath : {TEXT("03/Scenes/01-Campaign-Start.def"), TEXT("04/Scenes/01-Campaign-Start.def"),
-            TEXT("05/Scenes/01-Operation-Nightfall.def")})
+        for (const TCHAR* ScenePath : {TEXT("03/Scenes/01-Campaign-Start.json"), TEXT("04/Scenes/01-Campaign-Start.json"),
+            TEXT("05/Scenes/01-Operation-Nightfall.json")})
         {
             FS_CampaignMission CombatScene;
             if (!TestTrue(FString::Printf(TEXT("Combat intro parses: %s"), ScenePath), Data->ReadLooseMission(
-                FPaths::ProjectContentDir() / TEXT("GameData/Campaigns") / ScenePath, CombatScene, bPreferJson)))
+                FPaths::ProjectContentDir() / TEXT("GameData/Campaigns") / ScenePath, CombatScene)))
                 continue;
             int32 Volleys = 0;
             for (const auto& Event : CombatScene.Event)
@@ -170,8 +187,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCinematicShuttleDockLifecycleTest,"Starshatter
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FCinematicShuttleDockLifecycleTest::RunTest(const FString&)
 {
-    const bool OwnLoader=DataLoader::GetLoader()==nullptr;if(OwnLoader)DataLoader::Initialize();
-    ON_SCOPE_EXIT {if(OwnLoader)DataLoader::Close();};
+
     ShipDesign CarrierDesign,ShuttleDesign;
     CarrierDesign.type=static_cast<int>(CLASSIFICATION::CARRIER);
     ShuttleDesign.type=static_cast<int>(CLASSIFICATION::LCA);

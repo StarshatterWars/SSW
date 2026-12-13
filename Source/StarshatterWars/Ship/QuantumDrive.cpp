@@ -278,7 +278,11 @@ QuantumDrive::Jump()
 		if (subtype == HYPER)
 			sim->CreateExplosion(ship->GetLocation(), FVector::ZeroVector, EExplosionType::HYPER_FLASH, 1, 1, ship->GetRegion());
 		else
-			sim->CreateExplosion(ship->GetLocation(), FVector::ZeroVector, EExplosionType::QUANTUM_FLASH, 1, 0, ship->GetRegion());
+		{
+			// The departure envelope must read at the scale of the jumping hull.
+			const float FlashScale = static_cast<float>(FMath::Clamp(ship->GetRadius() / 110.0, 1.0, 18.0));
+			sim->CreateExplosion(ship->GetLocation(), FVector::ZeroVector, EExplosionType::QUANTUM_FLASH, FlashScale, 0, ship->GetRegion());
+		}
 
 		sim->RequestHyperJump(ship, dst_rgn, bPointDestination ? dst_loc : esc_vec,0,nullptr,nullptr,bPointDestination);
 

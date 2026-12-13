@@ -2137,8 +2137,15 @@ void USSWRuntimeSubsystem::UpdateAsteroidVisuals()
 
 void USSWRuntimeSubsystem::PresentCutsceneCombatFrame(const Sim& CutsceneSim, double Seconds)
 {
-    if (SimInstance == &CutsceneSim)
-        UpdateCombatVisuals(Seconds, false);
+    if (SimInstance != &CutsceneSim)
+        return;
+
+    // A scene can own the simulation clock while the menu runtime is paused.
+    // Advance its camera using the same step as the scene's ships and effects.
+    if (CamDir)
+        CamDir->ExecFrame(Seconds);
+    UpdateCombatVisuals(Seconds, false);
+    SyncLegacyCameraView();
 }
 
 void USSWRuntimeSubsystem::ClearCutsceneCombat(const Sim& CutsceneSim)
