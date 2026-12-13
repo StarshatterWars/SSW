@@ -70,6 +70,7 @@ def free(rect,occupied):
     x,y,a,b=rect
     return all(x>=k+16 or a<=i-16 or y>=l+16 or b<=j-16 for i,j,k,l in occupied)
 
+inventory={}
 changes=[]
 checked=set()
 for deck in floors:
@@ -103,6 +104,9 @@ for deck in floors:
         p.set_editor_property('furnishings',items)
         changes.append((obj,key,group))
     assert len(items)>=4,room['code']
+    inventory[room['code']]=dict(section=obj.get_path_name(),room_class=p.get_editor_property('room_class').get_path_name(),
+        origin_cm=[x*100,y*100,round(floors[deck],3)],
+        contents=[f.get_editor_property('mesh').get_path_name() for f in items])
 assert len(checked)==32
 saved=set()
 for obj,key,group in changes:
@@ -111,3 +115,6 @@ for obj,key,group in changes:
         assert assets.save_loaded_asset(obj,False)
         saved.add(obj.get_path_name())
 u.log(f"LowerChecked rooms={len(checked)} updated={len(changes)} assets={len(saved)}")
+
+# Snapshot both streamed and fixed placements for the ArtSource room index.
+(root/'Saved/OrionLowerRooms.json').write_text(json.dumps(inventory,indent=2))

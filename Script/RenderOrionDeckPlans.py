@@ -74,6 +74,17 @@ def area_list(deck):
         bounds = (-667,-623,-43,43) if deck==3 and name.startswith('Command offices') else bounds[:4]
         grouped.append((LABELS.get(name,name),bounds,deck not in (1,2,3,8,9)))
     grouped.extend(ADDITIONS.get(deck,()))
+    if deck==12:
+        grouped[:2]=[('Uniform issue, laundry and crew support',(337,477,65,75),False),
+                     ('Power, maintenance and environmental services',(337,477,-75,-65),False)]
+    if deck==13:
+        grouped[0]=('Starboard launch support and maintenance',(564,651,122,132),False)
+        grouped.append(('Port launch support and maintenance',(564,651,-132,-122),False))
+    if deck==14:
+        grouped[1:]=[('Port cargo receiving, inspection and stores',(727,831,-59,-49),False),
+                     ('Starboard cargo receiving, inspection and stores',(727,831,49,59),False),
+                     ('Port engineering and damage control',(-824,-722,-59,-49),False),
+                     ('Starboard engineering and damage control',(-824,-722,49,59),False)]
     return grouped
 
 FLIGHT_DECKS = [
@@ -171,6 +182,17 @@ def draw_plan(deck, wall):
             routes.polygon([point(*q) for q in hole],fill=0)
     im.paste((118,218,214),(0,0,W,H),route_mask)
     draw=ImageDraw.Draw(im)
+    if deck in (12,13,14):
+        pack=json.loads((OUTPUT/'OrionDeckPackPlacement.json').read_text())[str(deck)]
+        for route in pack['routes']:
+            draw.polygon([point(*p) for p in route['outline']],fill=(118,218,214))
+        for room in pack['rooms']:
+            a,b,c,e=room['bounds']
+            x,y=point(a,b)
+            xx,yy=point(c,e)
+            draw.rectangle((min(x,xx),min(y,yy),max(x,xx),max(y,yy)),outline=text,width=2)
+            x,y=point(*room['door'])
+            draw.line((x-4,y,x+4,y),fill=text,width=4)
     placed=[]
     for index,((x0,y0,x1,y1),reserved) in enumerate(area_boxes,1):
         px,py=(x0+x1)//2,(y0+y1)//2
