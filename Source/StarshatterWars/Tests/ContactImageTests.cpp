@@ -108,6 +108,7 @@ bool FAllianceShipyardVisualTest::RunTest(const FString&)
                     Site.Region == TEXT("Jarnell") ? TEXT("SM_Jarnell") :
                     Site.Region == TEXT("Thrale") ? TEXT("SM_Thrale") : TEXT("SM_AllianceOrbitalYard");
                 TestEqual(Site.Facility,Hull->GetStaticMesh()->GetName(),Expected);
+                TestEqual(TEXT("Maintenance bot pair"),Actor->MaintenanceBots->GetInstanceCount(),2);
                 TestEqual(TEXT("Service craft pair"),Actor->CargoPods->GetInstanceCount(),2);
                 TestEqual(TEXT("Yard material slots"),Hull->GetNumMaterials(),6);
                 const auto Bounds = Hull->CalcBounds(Hull->GetRelativeTransform());
@@ -129,6 +130,7 @@ bool FAllianceShipyardVisualTest::RunTest(const FString&)
             TestEqual(Dock,Hull->GetStaticMesh()->GetName(),FString(TEXT("SM_AllianceRepair")));
         }
         Actor->ApplyYardVisual(TEXT("Imperial Marak Naval Yard"));
+        TestEqual(TEXT("Rebinding clears bots"),Actor->MaintenanceBots->GetInstanceCount(),0);
         TestEqual(TEXT("Rebinding clears dock traffic"),Actor->CargoPods->GetInstanceCount(),0);
         TestTrue(TEXT("Rebinding clears Alliance mesh"),Hull->GetStaticMesh()==Original);
     }

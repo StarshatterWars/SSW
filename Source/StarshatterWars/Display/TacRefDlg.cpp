@@ -28,6 +28,9 @@
 =============================================================================*/
 
 #include "TacRefDlg.h"
+#include "Components/UniformGridPanel.h"
+#include "Components/UniformGridSlot.h"
+#include "Engine/Texture2D.h"
 #include "Components/NativeWidgetHost.h"
 #include "ShipSystemIcon.h"
 #include "Brushes/SlateColorBrush.h"
@@ -886,7 +889,7 @@ void UTacRefDlg::BuildGazetteer(UVerticalBox& Body)
         ->OnClicked.AddUniqueDynamic(this, &UTacRefDlg::HandleGazetteerSystems);
     AddSection(TEXT("Factions and field guide"), EShipSystemIcon::Gazetteer)
         ->OnClicked.AddUniqueDynamic(this, &UTacRefDlg::HandleGazetteerFactions);
-    AddSection(TEXT("Major figures"), EShipSystemIcon::Agent)
+    AddSection(TEXT("People"), EShipSystemIcon::Agent)
         ->OnClicked.AddUniqueDynamic(this, &UTacRefDlg::HandleGazetteerFigures);
 
     auto* MapColumn = WidgetTree->ConstructWidget<UVerticalBox>();
@@ -899,6 +902,9 @@ void UTacRefDlg::BuildGazetteer(UVerticalBox& Body)
     GazetteerMapTitle = WidgetTree->ConstructWidget<UTextBlock>();
     GazetteerMapTitle->SetFont(MissionUIStyle::GetHeaderFont(22));
     MapColumn->AddChildToVerticalBox(GazetteerMapTitle)->SetPadding(FMargin(0,0,0,10));
+    GazetteerGallery = WidgetTree->ConstructWidget<UUniformGridPanel>();
+    GazetteerGallery->SetSlotPadding(FMargin(3.f));
+    MapColumn->AddChildToVerticalBox(GazetteerGallery)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     GazetteerMap = WidgetTree->ConstructWidget<USystemMapPanel>();
     if (GazetteerMap)
     {
@@ -938,7 +944,7 @@ void UTacRefDlg::BuildGazetteer(UVerticalBox& Body)
 
     GazetteerSelector = Entries;
     Entries->OnSelectionChanged.AddUniqueDynamic(this, &UTacRefDlg::HandleGazetteerEntry);
-    LoadGazetteer(GazetteerTitles, GazetteerEntries);
+    LoadGazetteer(GazetteerTitles, GazetteerEntries, &GazetteerImages, &GazetteerCells);
     HandleGazetteerSystems();
 }
 
@@ -982,8 +988,10 @@ void UTacRefDlg::SelectGazetteerSection(EGazetteerSection Section)
     HandleGazetteerEntry(GazetteerSelector->GetSelectedOption(), ESelectInfo::Direct);
 }
 
-void UTacRefDlg::LoadGazetteer(TArray<FString>& Titles, TMap<FString, FString>& Entries)
+void UTacRefDlg::LoadGazetteer(TArray<FString>& Titles, TMap<FString, FString>& Entries, TMap<FString,TArray<FString>>* Images, TMap<FString,int32>* Cells)
 {
+    if (Images) Images->Reset();
+    if (Cells) Cells->Reset();
     Titles.Reset();
     Entries.Reset();
     const FString Path = FPaths::ProjectContentDir() / TEXT("GameData/Lore/BlueDrift.json");
@@ -1019,6 +1027,10 @@ void UTacRefDlg::LoadGazetteer(TArray<FString>& Titles, TMap<FString, FString>& 
             UE_LOG(LogTemp, Warning, TEXT("Malformed or duplicate Gazetteer entry at index %d in %s"), ParsedTitles.Num(), *Path);
             return;
         }
+        TArray<FString> Art;
+        int32 Cell = INDEX_NONE;
+        if (Images && (*Entry)->TryGetStringArrayField(TEXT("Images"), Art)) Images->Add(Title,MoveTemp(Art));
+        if (Cells && (*Entry)->TryGetNumberField(TEXT("PortraitCell"),Cell) && Cell >= 0 && Cell < 9) Cells->Add(Title,Cell);
         ParsedTitles.Add(Title);
         ParsedEntries.Add(MoveTemp(Title), MoveTemp(Body));
     }
@@ -1161,7 +1173,40 @@ void UTacRefDlg::HandleGazetteerEntry(FString Entry, ESelectInfo::Type)
     const FString* Lore = GazetteerEntries.Find(Entry);
     if (!Lore) return;
     const FString SystemName = GetGazetteerSystemName(Entry);
-    GazetteerMapColumn->SetVisibility(SystemName.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
+    GazetteerGallery->ClearChildren();
+    const TArray<FString>* Art = GazetteerImages.Find(Entry);
+    if (SystemName.IsEmpty() && Art)
+    {
+        for (const FString& Path : *Art)
+        {
+            if (!Path.StartsWith(TEXT("/Game/UI/"))) continue;
+            auto* Tex = LoadObject<UTexture2D>(nullptr,*Path,nullptr,LOAD_NoWarn);
+            if (!Tex) continue;
+            auto* Image = WidgetTree->ConstructWidget<UImage>();
+            FSlateBrush Brush;
+            Brush.SetResourceObject(Tex);
+            Brush.ImageSize = FVector2D(Tex->GetSizeX(),Tex->GetSizeY());
+            if (const int32* Cell = GazetteerCells.Find(Entry))
+            {
+                const FVector2f Corner(float(*Cell % 3)/3.f,float(*Cell / 3)/3.f);
+                Brush.SetUVRegion(FBox2f(Corner+FVector2f(.003f,.003f),Corner+FVector2f(.330f,.330f)));
+                Brush.ImageSize = FVector2D(412,412);
+            }
+            Image->SetBrush(Brush);
+            auto* Fit = WidgetTree->ConstructWidget<UScaleBox>();
+            Fit->SetStretch(EStretch::ScaleToFit);
+            Fit->AddChild(Image);
+            int32 Index = GazetteerGallery->GetChildrenCount();
+            auto* SlotEntry = GazetteerGallery->AddChildToUniformGrid(Fit,Index/2,Index%2);
+            SlotEntry->SetHorizontalAlignment(HAlign_Fill);
+            SlotEntry->SetVerticalAlignment(VAlign_Fill);
+        }
+    }
+    const bool bHasArt = GazetteerGallery->GetChildrenCount() > 0;
+    GazetteerGallery->SetVisibility(bHasArt ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+    if (GazetteerMap) GazetteerMap->SetVisibility(SystemName.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
+    if (bHasArt) GazetteerMapTitle->SetText(FText::FromString(GetGazetteerDisplayName(Entry)));
+    GazetteerMapColumn->SetVisibility(SystemName.IsEmpty() && !bHasArt ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
     if (!SystemName.IsEmpty())
     {
         GazetteerMapTitle->SetText(FText::FromString(SystemName.ToUpper()));

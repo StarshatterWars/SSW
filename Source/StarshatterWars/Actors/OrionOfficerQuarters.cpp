@@ -1,4 +1,5 @@
 #include "OrionOfficerQuarters.h"
+#include "AfterglowStage.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -47,6 +48,22 @@ void AOrionOfficerQuarters::RebuildFurnishings()
 void AOrionOfficerQuarters::BeginPlay()
 {
     Super::BeginPlay();
+    const FOrionQuarterProp* Stage = Furnishings.FindByPredicate([](const FOrionQuarterProp& Prop)
+    {
+        return Prop.Mesh && Prop.Mesh->GetFName() == TEXT("SM_OrionCommonRoomStage");
+    });
+    if (Stage)
+    {
+        const FBoxSphereBounds StageBounds = Stage->Mesh->GetBounds().TransformBy(Stage->Transform);
+        const FVector StageTop = StageBounds.Origin + FVector(0., 0., StageBounds.BoxExtent.Z);
+        if (GetNetMode() != NM_DedicatedServer && GetClass()->GetFName() == TEXT("BP_OrionMainOfficersClub_C"))
+        {
+            auto* Show = NewObject<UAfterglowStage>(this);
+            AddInstanceComponent(Show);
+            Show->RegisterComponent();
+            Show->SetStage(StageTop);
+        }
+    }
     for (const FOrionCabinetDoorPlacement& Placement : InteriorDoors)
     {
         const FTransform WorldHinge = Placement.Hinge * GetActorTransform();

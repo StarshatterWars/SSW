@@ -1,4 +1,5 @@
 #include "OptionsScreen.h"
+#include "MusicManager.h"
 #include "CreditsContent.h"
 /*=============================================================================
     Project:        Starshatter Wars
@@ -270,6 +271,7 @@ void UOptionsScreen::StandardizeTopTabs()
 
 void UOptionsScreen::SetActiveTab(UButton* ActiveButton)
 {
+    if (ActiveButton != BtnCredits) MusicManager::ClearScreenMusic(this);
     UButton* Tabs[] = { BtnAudio, BtnControls, BtnGame, BtnJoystick, BtnKeyboard, BtnVideo, BtnCredits };
     for (int32 Index=0; Index<UE_ARRAY_COUNT(Tabs); ++Index)
         if (Tabs[Index] && Tabs[Index]==ActiveButton) ActiveTabIndex=Index;
@@ -521,6 +523,7 @@ void UOptionsScreen::ReloadCredits()
 
 void UOptionsScreen::ShowCreditsDlg()
 {
+    MusicManager::SetScreenMusic(this, MusicMode::CREDITS);
     if (!CreditsPage) BuildCreditsPage();
     if (!CreditsPage) return;
     SetActiveTab(BtnCredits);
@@ -558,6 +561,7 @@ void UOptionsScreen::ApplyOptions()
 
 void UOptionsScreen::CancelOptions()
 {
+    MusicManager::ClearScreenMusic(this);
     UE_LOG(LogOptionsScreen, Log, TEXT("[Options] CancelOptions()"));
 
     if (auto* Page=Cast<UAudioDlg>(AudioDlg)) Page->Cancel();

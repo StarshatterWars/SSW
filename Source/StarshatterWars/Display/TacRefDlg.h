@@ -65,7 +65,7 @@ public:
     static FString GetGazetteerDisplayName(const FString& Entry);
     static FString GetGazetteerSystemName(const FString& Entry);
     static FString BuildGazetteerDetails(const FString& Entry, const UGameInstance* Instance);
-    static void LoadGazetteer(TArray<FString>& Titles, TMap<FString, FString>& Entries);
+    static void LoadGazetteer(TArray<FString>& Titles, TMap<FString, FString>& Entries, TMap<FString, TArray<FString>>* Images = nullptr, TMap<FString,int32>* Cells = nullptr);
     static void BuildShipTexts(const FShipDesign& Design, FString& Caption, FString& Stats, FString& Description);
     UTacRefDlg(const FObjectInitializer& ObjectInitializer);
 
@@ -105,6 +105,9 @@ public:
     UPROPERTY(Transient) TObjectPtr<UWidget> GazetteerMapColumn;
     TArray<FString> GazetteerTitles;
     TMap<FString, FString> GazetteerEntries;
+    TMap<FString,TArray<FString>> GazetteerImages;
+    TMap<FString,int32> GazetteerCells;
+    UPROPERTY(Transient) TObjectPtr<class UUniformGridPanel> GazetteerGallery;
     void RefreshCategoryStyles();
     friend class FModernReferenceScreensTest;
     UPROPERTY(Transient) TObjectPtr<UWidget> ModernShell=nullptr;

@@ -16,6 +16,7 @@
 */
 
 #include "AwardShowDlg.h"
+#include "MusicManager.h"
 #include "AwardCeremonyVoice.h"
 #include "AwardPresentation.h"
 #include "Components/AudioComponent.h"
@@ -156,6 +157,7 @@ void UAwardShowDlg::SetManager(UBaseScreen* InManager)
 
 void UAwardShowDlg::ShowDialog()
 {
+    MusicManager::SetScreenMusic(this, MusicMode::PROMOTION);
     EnsureUi();
     SetVisibility(ESlateVisibility::Visible);
 
@@ -258,6 +260,7 @@ void UAwardShowDlg::ShowAward()
 
 void UAwardShowDlg::OnCloseClicked()
 {
+    MusicManager::ClearScreenMusic(this);
     if (UAudioComponent* Audio = CeremonyAudio.Get())
         Audio->Stop();
     CeremonyAudio.Reset();

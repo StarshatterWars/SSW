@@ -25,6 +25,7 @@
 #include "ThreadSync.h"
 
 class MusicTrack;
+class UUserWidget;
 
 class MusicManager
 {
@@ -33,6 +34,8 @@ public:
     ~MusicManager();
 
     void                ExecFrame();
+    static void SetScreenMusic(UUserWidget* Screen, MusicMode Mode);
+    static void ClearScreenMusic(UUserWidget* Screen);
     void                ScanTracks();
 
     MusicMode           CheckMode(MusicMode InMode);
@@ -56,6 +59,9 @@ protected:
 
 protected:
     MusicMode           mode;
+    TWeakObjectPtr<UUserWidget> MusicScreen;
+    MusicMode ScreenMode = MusicMode::NONE;
+    MusicMode ReturnMode = MusicMode::NONE;
     MuisicTransition    transition;
 
     MusicTrack* track;

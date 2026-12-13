@@ -3,6 +3,7 @@
 #include "ScopedTestWorldContext.h"
 #include "PlayerDlg.h"
 #include "TacRefDlg.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "Blueprint/WidgetTree.h"
@@ -33,8 +34,18 @@ bool FGazetteerJsonTest::RunTest(const FString&)
 {
     TArray<FString> Titles;
     TMap<FString, FString> Entries;
-    UTacRefDlg::LoadGazetteer(Titles, Entries);
-    if (!TestEqual(TEXT("All lore entries load"), Titles.Num(), 44)) return false;
+    TMap<FString,TArray<FString>> Images;
+    TMap<FString,int32> Cells;
+    UTacRefDlg::LoadGazetteer(Titles, Entries, &Images, &Cells);
+    TestEqual(TEXT("Nine individual portraits"),Cells.Num(),9);
+    for (const auto& Title : Titles)
+    {
+        if (Title.StartsWith(TEXT("Figure ")) || Title.StartsWith(TEXT("Major Figures")))
+            TestTrue(Title, Images.Contains(Title) && !Images[Title].IsEmpty());
+    }
+    for (const auto& Pair : Images)
+        for (const auto& Path : Pair.Value) TestNotNull(*Path,LoadObject<UTexture2D>(nullptr,*Path));
+    if (!TestEqual(TEXT("All lore entries load"), Titles.Num(), 60)) return false;
     TestEqual(TEXT("Every title has a unique entry"), Entries.Num(), Titles.Num());
     TestEqual(TEXT("Field guide remains first"), Titles[0], FString(TEXT("Field Guide — The Blue Drift")));
     TestTrue(TEXT("Rich text survives JSON ingestion"), Entries.FindChecked(Titles[0]).Contains(TEXT("<HUD_Muted>FORCE:INTEL")));
@@ -88,10 +99,10 @@ bool FModernReferenceScreensTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Gazetteer has three icon buttons"), Reference->GazetteerSectionButtons.Num(), 3);
     TestEqual(TEXT("Systems are selected first"), Reference->GazetteerSelector->GetSelectedOption(), FString(TEXT("System — Janus")));
     Reference->HandleGazetteerFactions();
-    TestEqual(TEXT("Factions and field guide have their own list"), Reference->GazetteerSelector->GetOptionCount(), 6);
+    TestEqual(TEXT("Factions and field guide have their own list"), Reference->GazetteerSelector->GetOptionCount(), 21);
     TestTrue(TEXT("Lore without a system hides the map"), Reference->GazetteerMapColumn->GetVisibility() == ESlateVisibility::Collapsed);
     Reference->HandleGazetteerFigures();
-    TestEqual(TEXT("Figures have their own list"), Reference->GazetteerSelector->GetOptionCount(), 10);
+    TestEqual(TEXT("Figures have their own list"), Reference->GazetteerSelector->GetOptionCount(), 11);
     Reference->SetGazetteerVisible(false);
     Reference->ActiveCategory=EShipCategory::CapitalShip;
     Reference->bPopulatingReference=true;Reference->PopulateShipDropdown();Reference->bPopulatingReference=false;

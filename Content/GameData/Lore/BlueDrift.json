@@ -139,43 +139,219 @@
     },
     {
       "Title": "Major Figures",
-      "Body": "<HUD_Muted>FORCE:INTEL  /  PERSONNEL AND DIPLOMATIC FILES</>\n\nThese profiles cover the people who shape the war, from heads of government to commanders and diplomats. The files describe their roles in campaign briefings and correspondence. Reports can reflect incomplete intelligence or outcomes that depend on the campaign.\n\n"
+      "Body": "<HUD_Muted>FORCE:INTEL  /  PERSONNEL AND DIPLOMATIC FILES</>\n\nThese profiles cover the people who shape the war, from heads of government to commanders and diplomats. The files describe their roles in campaign briefings and correspondence. Reports can reflect incomplete intelligence or outcomes that depend on the campaign.\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ]
     },
     {
       "Title": "Figure — President Valmar",
-      "Body": "<HUD_Muted>TERELLIAN ALLIANCE  /  PRESIDENT</>\n\nValmar directs Alliance policy as the Solus civil war becomes a confrontation with the Hegemony. During Highland he orders the next phase against Renser following the Solusan cease-fire. Later presidential addresses set out the political case for Shining Fortress and the expansion of the war in Firestorm.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Shining Fortress, Firestorm</>\n\n"
+      "Body": "<HUD_Muted>TERELLIAN ALLIANCE  /  PRESIDENT</>\n\nValmar directs Alliance policy as the Solus civil war becomes a confrontation with the Hegemony. During Highland he orders the next phase against Renser following the Solusan cease-fire. Later presidential addresses set out the political case for Shining Fortress and the expansion of the war in Firestorm.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Shining Fortress, Firestorm</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 0
     },
     {
       "Title": "Figure — President Marish",
-      "Body": "<HUD_Muted>INDEPENDENT SYSTEM OF SOLUS  /  PRESIDENT</>\n\nMarish leads the Solusan government during the civil war. Security personnel evacuate him after an attack on the presidential palace in Telmera City. In Highland's cease-fire account, he signs the agreement with Separatist leader Ayn Toran while Alliance Fleet Admiral Evars observes.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Telmera City reports</>\n\n"
+      "Body": "<HUD_Muted>INDEPENDENT SYSTEM OF SOLUS  /  PRESIDENT</>\n\nMarish leads the Solusan government during the civil war. Security personnel evacuate him after an attack on the presidential palace in Telmera City. In Highland's cease-fire account, he signs the agreement with Separatist leader Ayn Toran while Alliance Fleet Admiral Evars observes.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Telmera City reports</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 1
     },
     {
       "Title": "Figure — Masil Gannet",
-      "Body": "<HUD_Muted>DANTARI SEPARATISTS  /  SENATOR AND SEPARATIST LEADER</>\n\nGannet presses for alignment between Solus and the Hegemony's Renser Prefecture. The Separatists under his leadership seize fleet units and hold Trellis and Jalah. Reports place his origins on Adantar in the Korius system. His reported return in Firestorm makes him the subject of an Alliance apprehension order.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, The Return of Masil Gannet</>\n\n"
+      "Body": "<HUD_Muted>DANTARI SEPARATISTS  /  SENATOR AND SEPARATIST LEADER</>\n\nGannet presses for alignment between Solus and the Hegemony's Renser Prefecture. The Separatists under his leadership seize fleet units and hold Trellis and Jalah. Reports place his origins on Adantar in the Korius system. His reported return in Firestorm makes him the subject of an Alliance apprehension order.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, The Return of Masil Gannet</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 2
     },
     {
       "Title": "Figure — Ayn Toran",
-      "Body": "<HUD_Muted>DANTARI SEPARATISTS  /  NEGOTIATOR AND LEADER</>\n\nToran succeeds Gannet as leader of the Separatist movement in Highland's cease-fire account. Toran signs alongside President Marish at the repaired presidential palace in Telmera City, ending that phase of the conflict.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Solus cease-fire</>\n\n"
+      "Body": "<HUD_Muted>DANTARI SEPARATISTS  /  NEGOTIATOR AND LEADER</>\n\nToran succeeds Gannet as leader of the Separatist movement in Highland's cease-fire account. Toran signs alongside President Marish at the repaired presidential palace in Telmera City, ending that phase of the conflict.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Solus cease-fire</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 3
     },
     {
       "Title": "Figure — Fleet Admiral A. Evars",
-      "Body": "<HUD_Muted>TERELLIAN ALLIANCE  /  FORCE:SPACE THEATER COMMAND</>\n\nEvars authorizes humanitarian traffic to the inner Solus worlds after the Trellis minefields are cleared. Theater command also prioritizes relief for researchers in the Meridian sector. Evars witnesses the Solusan cease-fire signing in Telmera City.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Trellis Corridor</>\n\n"
+      "Body": "<HUD_Muted>TERELLIAN ALLIANCE  /  FORCE:SPACE THEATER COMMAND</>\n\nEvars authorizes humanitarian traffic to the inner Solus worlds after the Trellis minefields are cleared. Theater command also prioritizes relief for researchers in the Meridian sector. Evars witnesses the Solusan cease-fire signing in Telmera City.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Trellis Corridor</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 4
     },
     {
       "Title": "Figure — Councilor Auris",
-      "Body": "<HUD_Muted>ELE'AAN FUSION  /  AMBASSADOR</>\n\nAuris represents the Ele'aan Fusion in Alliance diplomacy. Highland correspondence records his concern about an invasion of Renser. Later messages connect his delegation to assessments of Zolon involvement and to the dispute over the Borovan Archaelith. Those accounts are personal correspondence and should be read alongside official briefings.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Need to Know, Final Message</>\n\n"
+      "Body": "<HUD_Muted>ELE'AAN FUSION  /  AMBASSADOR</>\n\nAuris represents the Ele'aan Fusion in Alliance diplomacy. Highland correspondence records his concern about an invasion of Renser. Later messages connect his delegation to assessments of Zolon involvement and to the dispute over the Borovan Archaelith. Those accounts are personal correspondence and should be read alongside official briefings.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Highland, Need to Know, Final Message</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 5
     },
     {
       "Title": "Figure — Sara",
-      "Body": "<HUD_Muted>ELE'AAN CONSULATE  /  DIPLOMATIC SUPPORT</>\n\nSara accompanies the consulate's fact-finding mission to Borova and writes privately to the player pilot. Her letters offer a civilian view of the war and raise questions about the consulate's role. By Nightfall her correspondence has become a source of direct claims about the missing Archaelith.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Back to Borova, Need to Know, Final Message</>\n\n"
+      "Body": "<HUD_Muted>ELE'AAN CONSULATE  /  DIPLOMATIC SUPPORT</>\n\nSara accompanies the consulate's fact-finding mission to Borova and writes privately to the player pilot. Her letters offer a civilian view of the war and raise questions about the consulate's role. By Nightfall her correspondence has become a source of direct claims about the missing Archaelith.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Back to Borova, Need to Know, Final Message</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 6
     },
     {
       "Title": "Figure — Zolon Ambassador to Tarsus",
-      "Body": "<HUD_Muted>ZOLON EMPIRE  /  DIPLOMATIC REPRESENTATIVE</>\n\nAlliance intelligence reports that the Zolon representative at Tarsus offered assistance during Firestorm. The campaign record identifies the ambassador by office. The episode gives pilots one of their few direct glimpses of Zolon diplomacy before the Nightfall confrontation.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Firestorm, Zolon Ambassador</>\n\n"
+      "Body": "<HUD_Muted>ZOLON EMPIRE  /  DIPLOMATIC REPRESENTATIVE</>\n\nAlliance intelligence reports that the Zolon representative at Tarsus offered assistance during Firestorm. The campaign record identifies the ambassador by office. The episode gives pilots one of their few direct glimpses of Zolon diplomacy before the Nightfall confrontation.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Firestorm, Zolon Ambassador</>\n\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 7
     },
     {
       "Title": "Figure — Emperor Marak I",
-      "Body": "<HUD_Muted>MARAKAN HEGEMONY  /  HISTORICAL FIGURE</>\n\nThe Nightfall record traces the Hegemony's imperial lineage to Marak I. His place in the setting is historical. The campaign presents the fate of his descendants and their political order through its possible Nightfall outcomes.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Nightfall, endgame briefings</>\n"
+      "Body": "<HUD_Muted>MARAKAN HEGEMONY  /  HISTORICAL FIGURE</>\n\nThe Nightfall record traces the Hegemony's imperial lineage to Marak I. His place in the setting is historical. The campaign presents the fate of his descendants and their political order through its possible Nightfall outcomes.\n\n<HUD_Label>CAMPAIGN RECORD:</> <HUD_Value>Nightfall, endgame briefings</>\n",
+      "Images": [
+        "/Game/UI/People/T_People"
+      ],
+      "PortraitCell": 8
+    },
+    {
+      "Title": "Figure — Afterglow",
+      "Body": "<HUD_Muted>TERELLIAN ALLIANCE  /  MUSIC</>\n\nLola, Mina, Ryu and Sun trade lead vocals in Afterglow, a four-member K-pop group. Their song “Leave a Light On” follows two people keeping time together across a long posting.\n\n<HUD_Label>ABOARD ORION</>\nThe group plays the port officers club on Deck 11, D11-F08-P. The first verse opens with two knocks against the glass. By the second chorus, the room usually knocks back.\n\n<HUD_Label>ALLIANCE TOUR</>\nOrion • Jarnell • Borova • Thralis\n\n<HUD_Label>PORTRAITS</>\nLola and Mina above, Ryu and Sun below.\n\n<HUD_Label>RECORDING</>\nVocal: CHiAKi (DiffSinger)",
+      "Images": [
+        "/Game/UI/People/T_Singer0",
+        "/Game/UI/People/T_Singer1",
+        "/Game/UI/People/T_Singer2",
+        "/Game/UI/People/T_Singer3"
+      ]
+    },
+    {
+      "Title": "Field Guide — Jarnell Fleet Construction Yard",
+      "Body": "<HUD_Muted>JARNELL  /  TERELLIAN ALLIANCE</>\n\nFour berths flank a central command tower. The two longer inner cradles carry the heaviest work. Fleet records also refer to the Jarnell fleet yards as Force Yards.",
+      "Images": [
+        "/Game/UI/People/T_Jarnell"
+      ]
+    },
+    {
+      "Title": "Field Guide — Lornas Fleet Yards",
+      "Body": "<HUD_Muted>LORNAS • RENSER  /  MARAKAN HEGEMONY</>\n\nAn outer reserve facility among the Lornas asteroids. A single offset spine feeds the five open service arms. Renser Ship Assembly Works is a separate station.",
+      "Images": [
+        "/Game/UI/People/T_Lornas"
+      ]
+    },
+    {
+      "Title": "Field Guide — Organon Motives Repair Yard",
+      "Body": "<HUD_Muted>THRALE • THRALIS  /  TERELLIAN ALLIANCE</>\n\nFour service rings surround a single berth. Correspondence from Captain Jonas Devlin places Magellan IV at Organon Motives while the crew waited for drive parts.",
+      "Images": [
+        "/Game/UI/People/T_Thrale"
+      ]
+    },
+    {
+      "Title": "Field Guide — Alliance Fleet Repair Docks",
+      "Body": "<HUD_Muted>JARNELL  /  TERELLIAN ALLIANCE</>\n\nRepair Docks One and Two use a long overhead service spine. Their open undersides give work pods access to the ventral hull.",
+      "Images": [
+        "/Game/UI/People/T_AllianceRepair"
+      ]
+    },
+    {
+      "Title": "Field Guide — Alliance Orbital Shipworks",
+      "Body": "<HUD_Muted>ADONIS • JARNELL AND MARANER • BOROVA</>\n\nAdonis Orbital Shipworks and Maraner Aerospace Works operate twin-berth stations. Janek retains its materials works and transfer station.",
+      "Images": [
+        "/Game/UI/People/T_AllianceYard"
+      ]
+    },
+    {
+      "Title": "Field Guide — Work Pod",
+      "Body": "<HUD_Muted>FLEET SERVICES  /  CARGO HANDLING</>\n\nA five-metre utility craft with sliding handling arms beneath a forward cockpit. Aboard Orion, the port and starboard cargo receiving rooms on Deck 14 each house one.",
+      "Images": [
+        "/Game/UI/People/T_CargoPod"
+      ]
+    },
+    {
+      "Title": "Field Guide — Maintenance Bot",
+      "Body": "<HUD_Muted>FLEET SERVICES  /  MAINTENANCE</>\n\nThe small inspection bot has a swivelling camera beneath a blue and orange shell. Paired manipulators reach into spaces too narrow for a crewed work pod.",
+      "Images": [
+        "/Game/UI/People/T_MaintenanceBot"
+      ]
+    },
+    {
+      "Title": "Field Guide — Biodomes and mine",
+      "Body": "Two enclosed habitat variants share a base design with the larger mining complex. The low connecting gallery links sealed structures.",
+      "Images": [
+        "/Game/UI/Contact/List_BioDome",
+        "/Game/UI/Contact/List_BioDome2",
+        "/Game/UI/Contact/List_Fact01",
+        "/Game/UI/Contact/List_BioTrail"
+      ]
+    },
+    {
+      "Title": "Field Guide — City districts",
+      "Body": "Four urban layouts combine residential blocks and service towers in different densities.",
+      "Images": [
+        "/Game/UI/Contact/List_City00",
+        "/Game/UI/Contact/List_City01",
+        "/Game/UI/Contact/List_City02",
+        "/Game/UI/Contact/List_City03"
+      ]
+    },
+    {
+      "Title": "Field Guide — Civic and support buildings",
+      "Body": "Administrative facilities include the Senate, barracks and multistorey office blocks.",
+      "Images": [
+        "/Game/UI/Contact/List_Senate",
+        "/Game/UI/Contact/List_Barracks",
+        "/Game/UI/Contact/List_Bldg01",
+        "/Game/UI/Contact/List_Bldg04"
+      ]
+    },
+    {
+      "Title": "Field Guide — Surface buildings",
+      "Body": "Low-profile service buildings include paired roof variants, workshops and sheltered entrances.",
+      "Images": [
+        "/Game/UI/Contact/List_Bldg00",
+        "/Game/UI/Contact/List_Bldg02",
+        "/Game/UI/Contact/List_Bldg03",
+        "/Game/UI/Contact/List_Bldg05"
+      ]
+    },
+    {
+      "Title": "Field Guide — Desert sites",
+      "Body": "Desert settlements mix compact modules with industrial drilling sites.",
+      "Images": [
+        "/Game/UI/Contact/List_Dsrt00",
+        "/Game/UI/Contact/List_Dsrt01",
+        "/Game/UI/Contact/List_Dsrt02",
+        "/Game/UI/Contact/List_Dsrt05"
+      ]
+    },
+    {
+      "Title": "Field Guide — Production facilities",
+      "Body": "Large reactor halls and processing towers are common landmarks around production sites.",
+      "Images": [
+        "/Game/UI/Contact/List_Fact00",
+        "/Game/UI/Contact/List_Fact02",
+        "/Game/UI/Contact/List_Fact03",
+        "/Game/UI/Contact/List_Fact04"
+      ]
+    },
+    {
+      "Title": "Field Guide — Utility structures",
+      "Body": "Platform, cooling plant, reactor and tank profiles used by surface installations.",
+      "Images": [
+        "/Game/UI/Contact/List_Platform",
+        "/Game/UI/Contact/List_Cool00",
+        "/Game/UI/Contact/List_Reac01",
+        "/Game/UI/Contact/List_Tank00"
+      ]
+    },
+    {
+      "Title": "Field Guide — Waypoints",
+      "Body": "The rotating green cross marks the navigation point in space. Its six tips indicate the three axes.",
+      "Images": [
+        "/Game/UI/Contact/List_Waypoint"
+      ]
     }
   ]
 }
+

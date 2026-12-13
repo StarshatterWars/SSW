@@ -11,5 +11,7 @@ public:
     static FString YardVariant(const FString& Name);
     UPROPERTY(VisibleAnywhere, Category="Shipyard")
     TObjectPtr<class UInstancedStaticMeshComponent> CargoPods;
+    UPROPERTY(VisibleAnywhere, Category="Shipyard")
+    TObjectPtr<UInstancedStaticMeshComponent> MaintenanceBots;
     void ApplyYardVisual(const FString& Name);
 };

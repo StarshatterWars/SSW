@@ -12,6 +12,7 @@
 */
 
 #include "MissionDebriefDlg.h"
+#include "MusicManager.h"
 #include "MissionText.h"
 #include "GuildCareerProgression.h"
 #include "TrainingCompletion.h"
@@ -354,6 +355,7 @@ void UMissionDebriefDlg::HandleCancel()
 
 void UMissionDebriefDlg::Show()
 {
+    MusicManager::SetScreenMusic(this, MusicMode::DEBRIEFING);
     const bool bNeedRefresh = (GetVisibility() != ESlateVisibility::Visible);
 
     SetVisibility(ESlateVisibility::Visible);
@@ -517,6 +519,7 @@ void UMissionDebriefDlg::Show()
 
 void UMissionDebriefDlg::Hide()
 {
+    MusicManager::ClearScreenMusic(this);
     bIsShown = false;
     SetVisibility(ESlateVisibility::Collapsed);
 }

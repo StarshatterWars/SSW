@@ -17,6 +17,7 @@
 */
 
 #include "MusicManager.h"
+#include "Blueprint/UserWidget.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Sound/SoundBase.h"
 #include "Misc/Paths.h"
@@ -111,6 +112,9 @@ void MusicManager::ExecFrame()
 
     if (no_music)
         return;
+
+    if (ScreenMode != MusicMode::NONE && (!MusicScreen.IsValid() || !MusicScreen->IsVisible()))
+        ClearScreenMusic(MusicScreen.Get());
 
     AutoThreadSync a(sync);
 
@@ -265,6 +269,27 @@ const char* MusicManager::GetModeName(MusicMode InMode)
 
 // +-------------------------------------------------------------------+
 
+void MusicManager::SetScreenMusic(UUserWidget* Screen, MusicMode InMode)
+{
+    auto* Manager = GetInstance();
+    if (!Manager || !IsValid(Screen) || Manager->no_music) return;
+    if (Manager->ScreenMode == MusicMode::NONE)
+        Manager->ReturnMode = Manager->mode == MusicMode::INTRO ? MusicMode::MENU : Manager->mode;
+    Manager->MusicScreen = Screen;
+    Manager->ScreenMode = InMode;
+    SetMode(InMode);
+}
+
+void MusicManager::ClearScreenMusic(UUserWidget* Screen)
+{
+    auto* Manager = GetInstance();
+    if (!Manager || Manager->ScreenMode == MusicMode::NONE || Manager->MusicScreen.Get() != Screen) return;
+    const bool bRestore = Manager->mode == Manager->ScreenMode;
+    Manager->MusicScreen.Reset();
+    Manager->ScreenMode = MusicMode::NONE;
+    if (bRestore) SetMode(Manager->ReturnMode);
+}
+
 void MusicManager::SetMode(MusicMode InMode)
 {
     if (!IsInGameThread())
@@ -275,6 +300,18 @@ void MusicManager::SetMode(MusicMode InMode)
 
     if (!music_manager || music_manager->no_music)
         return;
+
+    // Repeated state updates should not interrupt a visible modal screen.
+    if (music_manager->ScreenMode != MusicMode::NONE && InMode != music_manager->ScreenMode)
+    {
+        if (InMode == MusicMode::MENU || InMode == MusicMode::BRIEFING)
+        {
+            music_manager->ReturnMode = InMode;
+            return;
+        }
+        music_manager->MusicScreen.Reset();
+        music_manager->ScreenMode = MusicMode::NONE;
+    }
 
     AutoThreadSync a(music_manager->sync);
 

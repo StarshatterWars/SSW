@@ -1,0 +1,1506 @@
+[
+  {
+    "start": 0.14,
+    "end": 0.481,
+    "singer": "Mina",
+    "syllable": "bul",
+    "note": 64,
+    "line": "불빛을 남겨 줘"
+  },
+  {
+    "start": 0.5,
+    "end": 0.981,
+    "singer": "Mina",
+    "syllable": "bi",
+    "note": 67,
+    "line": "불빛을 남겨 줘"
+  },
+  {
+    "start": 1,
+    "end": 1.481,
+    "singer": "Mina",
+    "syllable": "cheul",
+    "note": 71,
+    "line": "불빛을 남겨 줘"
+  },
+  {
+    "start": 1.5,
+    "end": 1.981,
+    "singer": "Mina",
+    "syllable": "nam",
+    "note": 69,
+    "line": "불빛을 남겨 줘"
+  },
+  {
+    "start": 2,
+    "end": 2.481,
+    "singer": "Mina",
+    "syllable": "gyeo",
+    "note": 67,
+    "line": "불빛을 남겨 줘"
+  },
+  {
+    "start": 2.5,
+    "end": 3.691,
+    "singer": "Mina",
+    "syllable": "jwo",
+    "note": 69,
+    "line": "불빛을 남겨 줘"
+  },
+  {
+    "start": 4.0,
+    "end": 4.356,
+    "singer": "Lola",
+    "syllable": "One",
+    "note": 64,
+    "line": "One light in the window"
+  },
+  {
+    "start": 4.375,
+    "end": 4.731,
+    "singer": "Lola",
+    "syllable": "light",
+    "note": 67,
+    "line": "One light in the window"
+  },
+  {
+    "start": 4.75,
+    "end": 5.231,
+    "singer": "Lola",
+    "syllable": "in",
+    "note": 69,
+    "line": "One light in the window"
+  },
+  {
+    "start": 5.25,
+    "end": 5.981,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 67,
+    "line": "One light in the window"
+  },
+  {
+    "start": 6.0,
+    "end": 6.481,
+    "singer": "Lola",
+    "syllable": "win",
+    "note": 64,
+    "line": "One light in the window"
+  },
+  {
+    "start": 6.5,
+    "end": 7.656,
+    "singer": "Lola",
+    "syllable": "dow",
+    "note": 62,
+    "line": "One light in the window"
+  },
+  {
+    "start": 8.0,
+    "end": 8.481,
+    "singer": "Mina",
+    "syllable": "Two",
+    "note": 60,
+    "line": "Two knocks on the glass"
+  },
+  {
+    "start": 8.5,
+    "end": 8.981,
+    "singer": "Mina",
+    "syllable": "knocks",
+    "note": 62,
+    "line": "Two knocks on the glass"
+  },
+  {
+    "start": 9.0,
+    "end": 9.731,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 64,
+    "line": "Two knocks on the glass"
+  },
+  {
+    "start": 9.75,
+    "end": 10.481,
+    "singer": "Mina",
+    "syllable": "the",
+    "note": 67,
+    "line": "Two knocks on the glass"
+  },
+  {
+    "start": 10.5,
+    "end": 11.656,
+    "singer": "Mina",
+    "syllable": "glass",
+    "note": 64,
+    "line": "Two knocks on the glass"
+  },
+  {
+    "start": 12.0,
+    "end": 12.356,
+    "singer": "Sun",
+    "syllable": "Three",
+    "note": 64,
+    "line": "Three days out of Jarnell"
+  },
+  {
+    "start": 12.375,
+    "end": 12.731,
+    "singer": "Sun",
+    "syllable": "days",
+    "note": 67,
+    "line": "Three days out of Jarnell"
+  },
+  {
+    "start": 12.75,
+    "end": 13.231,
+    "singer": "Sun",
+    "syllable": "out",
+    "note": 69,
+    "line": "Three days out of Jarnell"
+  },
+  {
+    "start": 13.25,
+    "end": 13.981,
+    "singer": "Sun",
+    "syllable": "of",
+    "note": 71,
+    "line": "Three days out of Jarnell"
+  },
+  {
+    "start": 14.0,
+    "end": 14.481,
+    "singer": "Sun",
+    "syllable": "Jar",
+    "note": 69,
+    "line": "Three days out of Jarnell"
+  },
+  {
+    "start": 14.5,
+    "end": 15.656,
+    "singer": "Sun",
+    "syllable": "nell",
+    "note": 67,
+    "line": "Three days out of Jarnell"
+  },
+  {
+    "start": 16.0,
+    "end": 16.356,
+    "singer": "Ryu",
+    "syllable": "How",
+    "note": 62,
+    "line": "How did they go so fast"
+  },
+  {
+    "start": 16.375,
+    "end": 16.731,
+    "singer": "Ryu",
+    "syllable": "did",
+    "note": 64,
+    "line": "How did they go so fast"
+  },
+  {
+    "start": 16.75,
+    "end": 17.231,
+    "singer": "Ryu",
+    "syllable": "they",
+    "note": 62,
+    "line": "How did they go so fast"
+  },
+  {
+    "start": 17.25,
+    "end": 17.981,
+    "singer": "Ryu",
+    "syllable": "go",
+    "note": 59,
+    "line": "How did they go so fast"
+  },
+  {
+    "start": 18.0,
+    "end": 18.481,
+    "singer": "Ryu",
+    "syllable": "so",
+    "note": 60,
+    "line": "How did they go so fast"
+  },
+  {
+    "start": 18.5,
+    "end": 19.656,
+    "singer": "Ryu",
+    "syllable": "fast",
+    "note": 62,
+    "line": "How did they go so fast"
+  },
+  {
+    "start": 20.0,
+    "end": 20.231,
+    "singer": "Mina",
+    "syllable": "I",
+    "note": 64,
+    "line": "I wrote my name in the steam"
+  },
+  {
+    "start": 20.25,
+    "end": 20.731,
+    "singer": "Mina",
+    "syllable": "wrote",
+    "note": 64,
+    "line": "I wrote my name in the steam"
+  },
+  {
+    "start": 20.75,
+    "end": 20.981,
+    "singer": "Mina",
+    "syllable": "my",
+    "note": 67,
+    "line": "I wrote my name in the steam"
+  },
+  {
+    "start": 21.0,
+    "end": 21.481,
+    "singer": "Mina",
+    "syllable": "name",
+    "note": 69,
+    "line": "I wrote my name in the steam"
+  },
+  {
+    "start": 21.5,
+    "end": 21.981,
+    "singer": "Mina",
+    "syllable": "in",
+    "note": 69,
+    "line": "I wrote my name in the steam"
+  },
+  {
+    "start": 22.0,
+    "end": 22.481,
+    "singer": "Mina",
+    "syllable": "the",
+    "note": 67,
+    "line": "I wrote my name in the steam"
+  },
+  {
+    "start": 22.5,
+    "end": 23.656,
+    "singer": "Mina",
+    "syllable": "steam",
+    "note": 64,
+    "line": "I wrote my name in the steam"
+  },
+  {
+    "start": 24.0,
+    "end": 24.231,
+    "singer": "Lola",
+    "syllable": "You",
+    "note": 64,
+    "line": "You drew a heart with your sleeve"
+  },
+  {
+    "start": 24.25,
+    "end": 24.731,
+    "singer": "Lola",
+    "syllable": "drew",
+    "note": 67,
+    "line": "You drew a heart with your sleeve"
+  },
+  {
+    "start": 24.75,
+    "end": 24.981,
+    "singer": "Lola",
+    "syllable": "a",
+    "note": 69,
+    "line": "You drew a heart with your sleeve"
+  },
+  {
+    "start": 25.0,
+    "end": 25.481,
+    "singer": "Lola",
+    "syllable": "heart",
+    "note": 71,
+    "line": "You drew a heart with your sleeve"
+  },
+  {
+    "start": 25.5,
+    "end": 25.981,
+    "singer": "Lola",
+    "syllable": "with",
+    "note": 69,
+    "line": "You drew a heart with your sleeve"
+  },
+  {
+    "start": 26.0,
+    "end": 26.481,
+    "singer": "Lola",
+    "syllable": "your",
+    "note": 67,
+    "line": "You drew a heart with your sleeve"
+  },
+  {
+    "start": 26.5,
+    "end": 27.656,
+    "singer": "Lola",
+    "syllable": "sleeve",
+    "note": 69,
+    "line": "You drew a heart with your sleeve"
+  },
+  {
+    "start": 28.0,
+    "end": 28.231,
+    "singer": "Ryu",
+    "syllable": "Wait",
+    "note": 67,
+    "line": "Wait for the lights to go low"
+  },
+  {
+    "start": 28.25,
+    "end": 28.731,
+    "singer": "Ryu",
+    "syllable": "for",
+    "note": 69,
+    "line": "Wait for the lights to go low"
+  },
+  {
+    "start": 28.75,
+    "end": 28.981,
+    "singer": "Ryu",
+    "syllable": "the",
+    "note": 71,
+    "line": "Wait for the lights to go low"
+  },
+  {
+    "start": 29.0,
+    "end": 29.481,
+    "singer": "Ryu",
+    "syllable": "lights",
+    "note": 72,
+    "line": "Wait for the lights to go low"
+  },
+  {
+    "start": 29.5,
+    "end": 29.981,
+    "singer": "Ryu",
+    "syllable": "to",
+    "note": 71,
+    "line": "Wait for the lights to go low"
+  },
+  {
+    "start": 30.0,
+    "end": 30.481,
+    "singer": "Ryu",
+    "syllable": "go",
+    "note": 69,
+    "line": "Wait for the lights to go low"
+  },
+  {
+    "start": 30.5,
+    "end": 31.656,
+    "singer": "Ryu",
+    "syllable": "low",
+    "note": 67,
+    "line": "Wait for the lights to go low"
+  },
+  {
+    "start": 32.0,
+    "end": 32.356,
+    "singer": "Sun",
+    "syllable": "Then",
+    "note": 69,
+    "line": "Then let the whole ship know"
+  },
+  {
+    "start": 32.375,
+    "end": 32.731,
+    "singer": "Sun",
+    "syllable": "let",
+    "note": 71,
+    "line": "Then let the whole ship know"
+  },
+  {
+    "start": 32.75,
+    "end": 33.231,
+    "singer": "Sun",
+    "syllable": "the",
+    "note": 72,
+    "line": "Then let the whole ship know"
+  },
+  {
+    "start": 33.25,
+    "end": 33.981,
+    "singer": "Sun",
+    "syllable": "whole",
+    "note": 74,
+    "line": "Then let the whole ship know"
+  },
+  {
+    "start": 34.0,
+    "end": 34.481,
+    "singer": "Sun",
+    "syllable": "ship",
+    "note": 71,
+    "line": "Then let the whole ship know"
+  },
+  {
+    "start": 34.5,
+    "end": 35.656,
+    "singer": "Sun",
+    "syllable": "know",
+    "note": 69,
+    "line": "Then let the whole ship know"
+  },
+  {
+    "start": 36.0,
+    "end": 36.356,
+    "singer": "Sun",
+    "syllable": "Leave",
+    "note": 76,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 36.375,
+    "end": 36.731,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 36.75,
+    "end": 37.231,
+    "singer": "Sun",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 37.25,
+    "end": 37.981,
+    "singer": "Sun",
+    "syllable": "on",
+    "note": 69,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 38.0,
+    "end": 38.481,
+    "singer": "Sun",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 38.5,
+    "end": 39.656,
+    "singer": "Sun",
+    "syllable": "on",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 40.0,
+    "end": 40.356,
+    "singer": "Lola",
+    "syllable": "I",
+    "note": 72,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 40.375,
+    "end": 40.731,
+    "singer": "Lola",
+    "syllable": "can",
+    "note": 71,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 40.75,
+    "end": 41.231,
+    "singer": "Lola",
+    "syllable": "see",
+    "note": 69,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 41.25,
+    "end": 41.981,
+    "singer": "Lola",
+    "syllable": "it",
+    "note": 67,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 42.0,
+    "end": 42.481,
+    "singer": "Lola",
+    "syllable": "from",
+    "note": 69,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 42.5,
+    "end": 43.656,
+    "singer": "Lola",
+    "syllable": "here",
+    "note": 72,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 44.0,
+    "end": 44.356,
+    "singer": "Mina",
+    "syllable": "Leave",
+    "note": 76,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 44.375,
+    "end": 44.731,
+    "singer": "Mina",
+    "syllable": "a",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 44.75,
+    "end": 45.231,
+    "singer": "Mina",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 45.25,
+    "end": 45.981,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 69,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 46.0,
+    "end": 46.481,
+    "singer": "Mina",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 46.5,
+    "end": 47.656,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 48.0,
+    "end": 48.356,
+    "singer": "Ryu",
+    "syllable": "Make",
+    "note": 72,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 48.375,
+    "end": 48.731,
+    "singer": "Ryu",
+    "syllable": "a",
+    "note": 71,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 48.75,
+    "end": 49.231,
+    "singer": "Ryu",
+    "syllable": "mile",
+    "note": 69,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 49.25,
+    "end": 49.981,
+    "singer": "Ryu",
+    "syllable": "dis",
+    "note": 67,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 50.0,
+    "end": 50.481,
+    "singer": "Ryu",
+    "syllable": "ap",
+    "note": 64,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 50.5,
+    "end": 51.656,
+    "singer": "Ryu",
+    "syllable": "pear",
+    "note": 67,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 52.0,
+    "end": 52.356,
+    "singer": "Lola",
+    "syllable": "Turn",
+    "note": 69,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 52.375,
+    "end": 52.731,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 69,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 52.75,
+    "end": 53.231,
+    "singer": "Lola",
+    "syllable": "dark",
+    "note": 72,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 53.25,
+    "end": 53.981,
+    "singer": "Lola",
+    "syllable": "in",
+    "note": 71,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 54.0,
+    "end": 54.481,
+    "singer": "Lola",
+    "syllable": "to",
+    "note": 69,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 54.5,
+    "end": 55.656,
+    "singer": "Lola",
+    "syllable": "day",
+    "note": 67,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 56.0,
+    "end": 56.356,
+    "singer": "Sun",
+    "syllable": "Send",
+    "note": 67,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 56.375,
+    "end": 56.731,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 69,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 56.75,
+    "end": 57.231,
+    "singer": "Sun",
+    "syllable": "flash",
+    "note": 72,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 57.25,
+    "end": 57.981,
+    "singer": "Sun",
+    "syllable": "back",
+    "note": 74,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 58.0,
+    "end": 58.481,
+    "singer": "Sun",
+    "syllable": "my",
+    "note": 72,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 58.5,
+    "end": 59.656,
+    "singer": "Sun",
+    "syllable": "way",
+    "note": 69,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 60.0,
+    "end": 60.356,
+    "singer": "Ryu",
+    "syllable": "Leave",
+    "note": 76,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 60.375,
+    "end": 60.731,
+    "singer": "Ryu",
+    "syllable": "a",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 60.75,
+    "end": 61.231,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 61.25,
+    "end": 61.981,
+    "singer": "Ryu",
+    "syllable": "on",
+    "note": 69,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 62.0,
+    "end": 62.481,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 62.5,
+    "end": 63.656,
+    "singer": "Ryu",
+    "syllable": "on",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 64.0,
+    "end": 64.356,
+    "singer": "Mina",
+    "syllable": "I",
+    "note": 72,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 64.375,
+    "end": 64.731,
+    "singer": "Mina",
+    "syllable": "am",
+    "note": 71,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 64.75,
+    "end": 65.231,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 69,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 65.25,
+    "end": 65.981,
+    "singer": "Mina",
+    "syllable": "my",
+    "note": 67,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 66.0,
+    "end": 66.481,
+    "singer": "Mina",
+    "syllable": "way",
+    "note": 69,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 66.5,
+    "end": 67.656,
+    "singer": "Mina",
+    "syllable": "home",
+    "note": 69,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 68.0,
+    "end": 68.356,
+    "singer": "Ryu",
+    "syllable": "Shift",
+    "note": 57,
+    "line": "Shift ends boots off count four"
+  },
+  {
+    "start": 68.375,
+    "end": 68.731,
+    "singer": "Ryu",
+    "syllable": "ends",
+    "note": 60,
+    "line": "Shift ends boots off count four"
+  },
+  {
+    "start": 68.75,
+    "end": 69.231,
+    "singer": "Ryu",
+    "syllable": "boots",
+    "note": 60,
+    "line": "Shift ends boots off count four"
+  },
+  {
+    "start": 69.25,
+    "end": 69.981,
+    "singer": "Ryu",
+    "syllable": "off",
+    "note": 64,
+    "line": "Shift ends boots off count four"
+  },
+  {
+    "start": 70.0,
+    "end": 70.481,
+    "singer": "Ryu",
+    "syllable": "count",
+    "note": 62,
+    "line": "Shift ends boots off count four"
+  },
+  {
+    "start": 70.5,
+    "end": 71.656,
+    "singer": "Ryu",
+    "syllable": "four",
+    "note": 60,
+    "line": "Shift ends boots off count four"
+  },
+  {
+    "start": 72.0,
+    "end": 72.356,
+    "singer": "Lola",
+    "syllable": "Meet",
+    "note": 60,
+    "line": "Meet me by the lift door"
+  },
+  {
+    "start": 72.375,
+    "end": 72.731,
+    "singer": "Lola",
+    "syllable": "me",
+    "note": 62,
+    "line": "Meet me by the lift door"
+  },
+  {
+    "start": 72.75,
+    "end": 73.231,
+    "singer": "Lola",
+    "syllable": "by",
+    "note": 64,
+    "line": "Meet me by the lift door"
+  },
+  {
+    "start": 73.25,
+    "end": 73.981,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 67,
+    "line": "Meet me by the lift door"
+  },
+  {
+    "start": 74.0,
+    "end": 74.481,
+    "singer": "Lola",
+    "syllable": "lift",
+    "note": 64,
+    "line": "Meet me by the lift door"
+  },
+  {
+    "start": 74.5,
+    "end": 75.656,
+    "singer": "Lola",
+    "syllable": "door",
+    "note": 62,
+    "line": "Meet me by the lift door"
+  },
+  {
+    "start": 76.0,
+    "end": 76.356,
+    "singer": "Mina",
+    "syllable": "First",
+    "note": 64,
+    "line": "First one there gets the floor"
+  },
+  {
+    "start": 76.375,
+    "end": 76.731,
+    "singer": "Mina",
+    "syllable": "one",
+    "note": 67,
+    "line": "First one there gets the floor"
+  },
+  {
+    "start": 76.75,
+    "end": 77.231,
+    "singer": "Mina",
+    "syllable": "there",
+    "note": 69,
+    "line": "First one there gets the floor"
+  },
+  {
+    "start": 77.25,
+    "end": 77.981,
+    "singer": "Mina",
+    "syllable": "gets",
+    "note": 67,
+    "line": "First one there gets the floor"
+  },
+  {
+    "start": 78.0,
+    "end": 78.481,
+    "singer": "Mina",
+    "syllable": "the",
+    "note": 64,
+    "line": "First one there gets the floor"
+  },
+  {
+    "start": 78.5,
+    "end": 79.656,
+    "singer": "Mina",
+    "syllable": "floor",
+    "note": 62,
+    "line": "First one there gets the floor"
+  },
+  {
+    "start": 80.0,
+    "end": 80.356,
+    "singer": "Sun",
+    "syllable": "One",
+    "note": 67,
+    "line": "One two three give me more"
+  },
+  {
+    "start": 80.375,
+    "end": 80.731,
+    "singer": "Sun",
+    "syllable": "two",
+    "note": 69,
+    "line": "One two three give me more"
+  },
+  {
+    "start": 80.75,
+    "end": 81.231,
+    "singer": "Sun",
+    "syllable": "three",
+    "note": 71,
+    "line": "One two three give me more"
+  },
+  {
+    "start": 81.25,
+    "end": 81.981,
+    "singer": "Sun",
+    "syllable": "give",
+    "note": 72,
+    "line": "One two three give me more"
+  },
+  {
+    "start": 82.0,
+    "end": 82.481,
+    "singer": "Sun",
+    "syllable": "me",
+    "note": 74,
+    "line": "One two three give me more"
+  },
+  {
+    "start": 82.5,
+    "end": 83.656,
+    "singer": "Sun",
+    "syllable": "more",
+    "note": 76,
+    "line": "One two three give me more"
+  },
+  {
+    "start": 84.0,
+    "end": 84.356,
+    "singer": "Sun",
+    "syllable": "Leave",
+    "note": 76,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 84.375,
+    "end": 84.731,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 84.75,
+    "end": 85.231,
+    "singer": "Sun",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 85.25,
+    "end": 85.981,
+    "singer": "Sun",
+    "syllable": "on",
+    "note": 69,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 86.0,
+    "end": 86.481,
+    "singer": "Sun",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 86.5,
+    "end": 87.656,
+    "singer": "Sun",
+    "syllable": "on",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 88.0,
+    "end": 88.356,
+    "singer": "Lola",
+    "syllable": "I",
+    "note": 72,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 88.375,
+    "end": 88.731,
+    "singer": "Lola",
+    "syllable": "can",
+    "note": 71,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 88.75,
+    "end": 89.231,
+    "singer": "Lola",
+    "syllable": "see",
+    "note": 69,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 89.25,
+    "end": 89.981,
+    "singer": "Lola",
+    "syllable": "it",
+    "note": 67,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 90.0,
+    "end": 90.481,
+    "singer": "Lola",
+    "syllable": "from",
+    "note": 69,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 90.5,
+    "end": 91.656,
+    "singer": "Lola",
+    "syllable": "here",
+    "note": 72,
+    "line": "I can see it from here"
+  },
+  {
+    "start": 92.0,
+    "end": 92.356,
+    "singer": "Mina",
+    "syllable": "Leave",
+    "note": 76,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 92.375,
+    "end": 92.731,
+    "singer": "Mina",
+    "syllable": "a",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 92.75,
+    "end": 93.231,
+    "singer": "Mina",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 93.25,
+    "end": 93.981,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 69,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 94.0,
+    "end": 94.481,
+    "singer": "Mina",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 94.5,
+    "end": 95.656,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 96.0,
+    "end": 96.356,
+    "singer": "Ryu",
+    "syllable": "Make",
+    "note": 72,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 96.375,
+    "end": 96.731,
+    "singer": "Ryu",
+    "syllable": "a",
+    "note": 71,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 96.75,
+    "end": 97.231,
+    "singer": "Ryu",
+    "syllable": "mile",
+    "note": 69,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 97.25,
+    "end": 97.981,
+    "singer": "Ryu",
+    "syllable": "dis",
+    "note": 67,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 98.0,
+    "end": 98.481,
+    "singer": "Ryu",
+    "syllable": "ap",
+    "note": 64,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 98.5,
+    "end": 99.656,
+    "singer": "Ryu",
+    "syllable": "pear",
+    "note": 67,
+    "line": "Make a mile disappear"
+  },
+  {
+    "start": 100.0,
+    "end": 100.356,
+    "singer": "Lola",
+    "syllable": "Turn",
+    "note": 69,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 100.375,
+    "end": 100.731,
+    "singer": "Lola",
+    "syllable": "the",
+    "note": 69,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 100.75,
+    "end": 101.231,
+    "singer": "Lola",
+    "syllable": "dark",
+    "note": 72,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 101.25,
+    "end": 101.981,
+    "singer": "Lola",
+    "syllable": "in",
+    "note": 71,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 102.0,
+    "end": 102.481,
+    "singer": "Lola",
+    "syllable": "to",
+    "note": 69,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 102.5,
+    "end": 103.656,
+    "singer": "Lola",
+    "syllable": "day",
+    "note": 67,
+    "line": "Turn the dark into day"
+  },
+  {
+    "start": 104.0,
+    "end": 104.356,
+    "singer": "Sun",
+    "syllable": "Send",
+    "note": 67,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 104.375,
+    "end": 104.731,
+    "singer": "Sun",
+    "syllable": "a",
+    "note": 69,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 104.75,
+    "end": 105.231,
+    "singer": "Sun",
+    "syllable": "flash",
+    "note": 72,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 105.25,
+    "end": 105.981,
+    "singer": "Sun",
+    "syllable": "back",
+    "note": 74,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 106.0,
+    "end": 106.481,
+    "singer": "Sun",
+    "syllable": "my",
+    "note": 72,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 106.5,
+    "end": 107.656,
+    "singer": "Sun",
+    "syllable": "way",
+    "note": 69,
+    "line": "Send a flash back my way"
+  },
+  {
+    "start": 108.0,
+    "end": 108.356,
+    "singer": "Ryu",
+    "syllable": "Leave",
+    "note": 76,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 108.375,
+    "end": 108.731,
+    "singer": "Ryu",
+    "syllable": "a",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 108.75,
+    "end": 109.231,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 109.25,
+    "end": 109.981,
+    "singer": "Ryu",
+    "syllable": "on",
+    "note": 69,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 110.0,
+    "end": 110.481,
+    "singer": "Ryu",
+    "syllable": "light",
+    "note": 72,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 110.5,
+    "end": 111.656,
+    "singer": "Ryu",
+    "syllable": "on",
+    "note": 74,
+    "line": "Leave a light on light on"
+  },
+  {
+    "start": 112.0,
+    "end": 112.356,
+    "singer": "Mina",
+    "syllable": "I",
+    "note": 72,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 112.375,
+    "end": 112.731,
+    "singer": "Mina",
+    "syllable": "am",
+    "note": 71,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 112.75,
+    "end": 113.231,
+    "singer": "Mina",
+    "syllable": "on",
+    "note": 69,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 113.25,
+    "end": 113.981,
+    "singer": "Mina",
+    "syllable": "my",
+    "note": 67,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 114.0,
+    "end": 114.481,
+    "singer": "Mina",
+    "syllable": "way",
+    "note": 69,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 114.5,
+    "end": 115.656,
+    "singer": "Mina",
+    "syllable": "home",
+    "note": 69,
+    "line": "I am on my way home"
+  },
+  {
+    "start": 116.14,
+    "end": 116.481,
+    "singer": "Lola",
+    "syllable": "gin",
+    "note": 69,
+    "line": "긴 밤을 건너서"
+  },
+  {
+    "start": 116.5,
+    "end": 116.981,
+    "singer": "Lola",
+    "syllable": "ba",
+    "note": 72,
+    "line": "긴 밤을 건너서"
+  },
+  {
+    "start": 117,
+    "end": 117.481,
+    "singer": "Lola",
+    "syllable": "meul",
+    "note": 71,
+    "line": "긴 밤을 건너서"
+  },
+  {
+    "start": 117.5,
+    "end": 117.981,
+    "singer": "Lola",
+    "syllable": "geon",
+    "note": 69,
+    "line": "긴 밤을 건너서"
+  },
+  {
+    "start": 118,
+    "end": 118.481,
+    "singer": "Lola",
+    "syllable": "neo",
+    "note": 67,
+    "line": "긴 밤을 건너서"
+  },
+  {
+    "start": 118.5,
+    "end": 119.691,
+    "singer": "Lola",
+    "syllable": "seo",
+    "note": 64,
+    "line": "긴 밤을 건너서"
+  },
+  {
+    "start": 120.14,
+    "end": 120.481,
+    "singer": "Sun",
+    "syllable": "ne",
+    "note": 64,
+    "line": "네게 돌아갈게"
+  },
+  {
+    "start": 120.5,
+    "end": 120.981,
+    "singer": "Sun",
+    "syllable": "ge",
+    "note": 67,
+    "line": "네게 돌아갈게"
+  },
+  {
+    "start": 121,
+    "end": 121.481,
+    "singer": "Sun",
+    "syllable": "do",
+    "note": 69,
+    "line": "네게 돌아갈게"
+  },
+  {
+    "start": 121.5,
+    "end": 121.981,
+    "singer": "Sun",
+    "syllable": "ra",
+    "note": 72,
+    "line": "네게 돌아갈게"
+  },
+  {
+    "start": 122,
+    "end": 122.481,
+    "singer": "Sun",
+    "syllable": "gal",
+    "note": 71,
+    "line": "네게 돌아갈게"
+  },
+  {
+    "start": 122.5,
+    "end": 123.691,
+    "singer": "Sun",
+    "syllable": "kke",
+    "note": 69,
+    "line": "네게 돌아갈게"
+  }
+]

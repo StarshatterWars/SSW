@@ -17,6 +17,7 @@
 
 
 #include "MissionAwardDlg.h"
+#include "MusicManager.h"
 #include "AwardCeremonyVoice.h"
 #include "MenuScreen.h"
 #include "AwardPresentation.h"
@@ -273,6 +274,7 @@ void UMissionAwardDlg::ShowDialog()
 
 void UMissionAwardDlg::ShowPlayer()
 {
+    MusicManager::SetScreenMusic(this, MusicMode::PROMOTION);
     PlayerCharacter* P = PlayerCharacter::GetCurrentPlayer();
 
     if (UAudioComponent* Previous = CeremonyAudio.Get())
@@ -339,6 +341,7 @@ void UMissionAwardDlg::ShowPlayer()
 
 void UMissionAwardDlg::OnCloseClicked()
 {
+    MusicManager::ClearScreenMusic(this);
     if (UAudioComponent* Audio = CeremonyAudio.Get())
         Audio->Stop();
     CeremonyAudio.Reset();
