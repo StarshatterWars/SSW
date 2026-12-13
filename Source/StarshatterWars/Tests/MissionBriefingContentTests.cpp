@@ -27,6 +27,49 @@ bool FMissionBriefingContentTest::RunTest(const FString&)
         MissionText::Expand(TEXT("$RANKING, $NAME. 500 $"), Tokens), FString(TEXT("$RANKING, Alex $GROUP. 500 $")));
     Model.SetDescription("Report to $GROUP at $TIME.");
     TestFalse(TEXT("The shared briefing body expands authored placeholders"), MissionBriefingContent::Build(Model).Contains(TEXT("$")));
+
+    using MissionBriefingContent::LoadingArtworkPackage;
+    TestTrue(TEXT("Opening Highland replay retains its original phase"), LoadingArtworkPackage(2, false,
+        TEXT("01-News-Start"), true, true).EndsWith(TEXT("/Map_Blockade")));
+    TestTrue(TEXT("Renser buildup story stays in the relief phase"), LoadingArtworkPackage(2, false,
+        TEXT("06-Renser-Buildup"), true, true).EndsWith(TEXT("/Map_Relief")));
+    TestTrue(TEXT("Renser invasion story selects the third map"), LoadingArtworkPackage(2, false,
+        TEXT("13-Renser-Invasion"), false, false).EndsWith(TEXT("/Map_Renser")));
+    TestTrue(TEXT("Generated Highland mission follows the blockade"), LoadingArtworkPackage(2, false,
+        FString(), true, false).EndsWith(TEXT("/Map_Relief")));
+    TestTrue(TEXT("Generated Highland mission follows the Renser offensive"), LoadingArtworkPackage(2, false,
+        FString(), true, true).EndsWith(TEXT("/Map_Renser")));
+    for (int32 Campaign = 3; Campaign <= 5; ++Campaign)
+    {
+        const FString Folder = FString::Printf(TEXT("/Game/UI/Campaigns/%02d/"), Campaign);
+        TestEqual(TEXT("Marakan operation has its own map"), LoadingArtworkPackage(Campaign, true,
+            FString(), false, false), Folder + TEXT("Map_Marakan"));
+        TestEqual(TEXT("Alliance operation uses the established map"), LoadingArtworkPackage(Campaign, false,
+            FString(), false, false), Folder + TEXT("Map"));
+    }
+    TestTrue(TEXT("No campaign uses the Terellian flight card"), LoadingArtworkPackage(0, false,
+        FString(), false, false).EndsWith(TEXT("/Loading_Terellian")));
+    TestTrue(TEXT("Marakan free fight uses the Hegemony flight card"), LoadingArtworkPackage(0, true,
+        FString(), false, false).EndsWith(TEXT("/Loading_Marakan")));
+    using MissionBriefingContent::LoadingArtworkCompanions;
+    TestEqual(TEXT("The blockade rotates the fleet and opening approach cards"),
+        LoadingArtworkCompanions(2, false, TEXT("/Game/UI/Campaigns/02/Map_Blockade")).Num(), 2);
+    const TArray<FString> RenserCards{TEXT("/Game/UI/MissionCards/C02_Fleet")};
+    TestTrue(TEXT("The Renser phase has its own map and the Campaign 2 fleet card"),
+        LoadingArtworkCompanions(2, false, TEXT("/Game/UI/Campaigns/02/Map_Renser")) == RenserCards);
+    const TArray<FString> GarrisonCards{TEXT("/Game/UI/Campaigns/05/Card_Garrison"), TEXT("/Game/UI/Splash/Loading_Marakan")};
+    TestTrue(TEXT("A story briefing includes its site artwork in the appropriate faction rotation"),
+        LoadingArtworkCompanions(5, true, FString(), TEXT("09-Garrison-Station")) == GarrisonCards);
+    for (int32 Campaign = 1; Campaign <= 5; ++Campaign)
+    {
+        const TArray<FString> AllianceCards{FString::Printf(TEXT("/Game/UI/MissionCards/C%02d_Fleet"), Campaign)};
+        const TArray<FString> MarakanCards{TEXT("/Game/UI/Splash/Loading_Marakan")};
+        TestTrue(TEXT("Each Alliance campaign draws from its own fleet artwork"),
+            LoadingArtworkCompanions(Campaign, false, FString()) == AllianceCards);
+        TestTrue(TEXT("Marakan maps rotate with the Marakan faction card"),
+            LoadingArtworkCompanions(Campaign, true, FString()) == MarakanCards);
+    }
+    TestTrue(TEXT("Free flight keeps its faction card"), LoadingArtworkCompanions(0, false, FString()).IsEmpty());
     return true;
 }
 #endif

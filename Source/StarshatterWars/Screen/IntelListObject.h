@@ -19,6 +19,7 @@ class STARSHATTERWARS_API UIntelListObject : public UObject
 	GENERATED_BODY()
 
 public:
+	static bool IsMailArtwork(const FString& Image);
 
 	UPROPERTY() FString NewsTitle;
 	UPROPERTY() FString NewsLocation;

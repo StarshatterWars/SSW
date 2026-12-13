@@ -1882,7 +1882,8 @@ FReply UCampaignSceneDlg::NativeOnKeyDown(
     const FKeyEvent& InKeyEvent)
 {
     // UI-only input mode may consume keys before Enhanced Input sees them.
-    if (InKeyEvent.GetKey() == EKeys::Delete && bSceneRunning && !bCutsceneTransitionStarted)
+    if ((InKeyEvent.GetKey() == EKeys::Escape || InKeyEvent.GetKey() == EKeys::Delete) &&
+        bSceneRunning && !bCutsceneTransitionStarted)
     {
         OnCutsceneExit();
         return FReply::Handled();

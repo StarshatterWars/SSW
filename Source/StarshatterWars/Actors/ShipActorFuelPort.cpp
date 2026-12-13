@@ -61,12 +61,15 @@ void AShipActor::RefreshFuelPort()
     for (const auto& Entry : FuelPortMeshes)
         if (auto* Mesh = Entry.Value.Get()) Mesh->SetVisibility(false);
     const auto* Vessel = GetRuntimeShip();
-    if (!Vessel || !HullMesh || !HullMesh->GetStaticMesh()) return;
-    const FName DesignName(UTF8_TO_TCHAR(Vessel->Design() ? Vessel->Design()->name : ""));
+    const ShipDesign* Design = Vessel ? Vessel->Design() : PreparedLaunchDesign;
+    if (!Design || !HullMesh || !HullMesh->GetStaticMesh()) return;
+    const FName DesignName(UTF8_TO_TCHAR(Design->name));
     if (DesignName == TEXT("CameraPod") || DesignName.ToString().StartsWith(TEXT("Hulk-"))) return;
-    const auto Type = Vessel->GetClassification();
-    const bool bFlightCraft = Vessel->IsDropship() || Type == CLASSIFICATION::SWACS;
-    if (!bFlightCraft && (!Vessel->IsStarship() || Type == CLASSIFICATION::STATION || Type == CLASSIFICATION::FARCASTER))
+    const auto Type = static_cast<CLASSIFICATION>(Design->type);
+    const uint32 TypeMask = static_cast<uint32>(Type);
+    const bool bFlightCraft = (TypeMask & static_cast<uint32>(CLASSIFICATION::DROPSHIPS)) || Type == CLASSIFICATION::SWACS;
+    if (!bFlightCraft && (!(TypeMask & static_cast<uint32>(CLASSIFICATION::STARSHIPS)) ||
+        Type == CLASSIFICATION::STATION || Type == CLASSIFICATION::FARCASTER))
         return;
 
     const bool bOrion = IsA<AOrionShipActor>();

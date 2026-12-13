@@ -2077,9 +2077,22 @@ void AShipActor::UpdateCutsceneNavMovement(float DeltaTime)
     GetRootComponent()->SetRelativeRotation(Direction.Rotation());
 }
 
+void AShipActor::PrepareLaunchVisual(const ShipDesign& Design)
+{
+    PreparedLaunchDesign = &Design;
+    InitializeSnapshotPropulsion(&Design);
+    RefreshFuelPort();
+    CreateEngineAudioComponents();
+}
+
 void AShipActor::BindRuntimeShip(Ship* InShip)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_BindShipVisual);
+    const bool bMatchingLaunchVisual = InShip && PreparedLaunchDesign == InShip->Design();
+    const UStaticMesh* PreparedHull = bMatchingLaunchVisual && HullMesh ? HullMesh->GetStaticMesh().Get() : nullptr;
+    if (PreparedLaunchDesign)
+        SnapshotVisualDesign = nullptr;
+    PreparedLaunchDesign = nullptr;
     EnsureHullAttachmentHierarchy();
     if (RuntimeShip != InShip)
     {
@@ -2107,7 +2120,8 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
     }
     if (GIsEditor) NativeGeometry.Reset();
     if(InShip) InShip->BindNativePresentation(this);
-    RefreshFuelPort();
+    const bool bUsePreparedVisual = PreparedHull && HullMesh && HullMesh->GetStaticMesh().Get() == PreparedHull;
+    if (!bUsePreparedVisual) RefreshFuelPort();
     if (auto* Emblem = FindComponentByTag<UStaticMeshComponent>(TEXT("FleetFactionInsignia")))
         ApplyFleetFactionInsignia(*this, *Emblem);
 
@@ -2169,8 +2183,11 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
     {
         // Older visual Blueprints can have empty FX overrides. Preserve any
         // authored assignments, and supply the game's existing exhaust systems.
-        ConfigurePropulsionAssets(MainDrive);
-        CreateEngineAudioComponents();
+        if (!bUsePreparedVisual)
+        {
+            ConfigurePropulsionAssets(MainDrive);
+            CreateEngineAudioComponents();
+        }
     }
     else
     {
@@ -2178,15 +2195,25 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
             if (Audio) Audio->Stop();
     }
 
-    BuildNavLightsFromRuntime();
-    BuildMainEnginesFromRuntime();
-    BuildThrustersFromRuntime();
+    if (bUsePreparedVisual)
+    {
+        for (ListIter<NavLight> Light = RuntimeShip->navlights; ++Light;)
+            if (Light.value()) Light->OnEnabledChanged.BindUObject(this, &AShipActor::RequestNavLightUpdate);
+        RequestNavLightUpdate();
+    }
+    else
+    {
+        BuildNavLightsFromRuntime();
+        BuildMainEnginesFromRuntime();
+        BuildThrustersFromRuntime();
+    }
 
     // Build presentation weapon stations from the authoritative design row,
     // then bind live simulation Weapon objects to those stations.
     if (RuntimeShip && RuntimeShip->Design())
     {
-        ConfigureWeaponHardpointsFromShipDef(ANSI_TO_TCHAR(RuntimeShip->Design()->name));
+        if (!bUsePreparedVisual)
+            ConfigureWeaponHardpointsFromShipDef(ANSI_TO_TCHAR(RuntimeShip->Design()->name));
         BindRuntimeWeaponsToMounts();
         ConfigureRuntimeTurretBases();
         RebuildTurretActors();
@@ -2646,6 +2673,7 @@ void AShipActor::InitializeSnapshotPropulsion(const ShipDesign* Design)
     if (HullMesh)
         ApplyFleetRoleMarkings(*HullMesh, Design, nullptr);
     ConfigureWeaponHardpointsFromShipDef(UTF8_TO_TCHAR(Design->name));
+    if (PreparedLaunchDesign) ConfigureRuntimeTurretBases();
     RebuildTurretActors();
     const int32 MainIndex = Design->main_drive;
     const Drive* MainDrive = Design->drives.size() > 0

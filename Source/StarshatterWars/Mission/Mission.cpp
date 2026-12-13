@@ -118,6 +118,9 @@ bool Mission::LoadMissionCommon(
 		sitrep =
 			TCHAR_TO_ANSI(*InData.Sitrep);
 
+        BriefingCampaignId = InData.StoryCampaignId > 0 ? InData.StoryCampaignId : InData.NarrativeCampaignId;
+        BriefingUnlockScene = InData.StoryUnlockScene;
+
 		type =
 			static_cast<int32>(
 				InData.MissionType);

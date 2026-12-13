@@ -196,8 +196,11 @@ void AShipActor::ConfigureRuntimeTurretBases()
     for(int32 Index=0;Index<NativeWeaponHardpoints.Num();++Index)
     {
         auto* Mount=Cast<UShipWeaponMountComponent>(NativeWeaponHardpoints[Index].Get());
-        if(!Mount || Mount->bLoadoutHardpoint || !Mount->RuntimeWeapon || !Mount->RuntimeWeapon->Design())continue;
-        const FName Type(ANSI_TO_TCHAR(Mount->RuntimeWeapon->Design()->name.data()));
+        if (!Mount || Mount->bLoadoutHardpoint) continue;
+        const WeaponDesign* Weapon = Mount->RuntimeWeapon ? Mount->RuntimeWeapon->Design() : nullptr;
+        const FName Type = Weapon ? FName(ANSI_TO_TCHAR(Weapon->name.data())) :
+            PreparedLaunchDesign && !Mount->AllowedWeaponTypes.IsEmpty() ? Mount->AllowedWeaponTypes[0] : NAME_None;
+        if (Type.IsNone()) continue;
         FString Model;float Scale;TurretBaseCatalog::Definition(Type,Model,Scale);
         UTurretBaseComponent* Base=nullptr;
         for(const auto& Point:AuthoredTurretPointComponents)

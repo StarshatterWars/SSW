@@ -5,7 +5,7 @@
 #include "SimSystem.h"
 #include "Widgets/SLeafWidget.h"
 
-enum class EShipSystemIcon : uint8 { Engine, Weapon, Projectile, Shield, Navigation, Reactor, Thruster, Sensor, Computer, Deck, Jump, Auxiliary, Repair, PowerOff, PowerOn, Override, Replace, Up, Down, Gun, MediumRangeMissile, Refresh, Abort, Reference, Options, Ship, Fighter, Station, Building, Transport, Exit, Camera, Radio, Marketplace, Cargo, Production, ShipStore, Contracts, Gazetteer, PlanetMoon, Agent, Accept, Audio, Keyboard, Display, SettingsGear, Hangar, Insurance, Loadout, Skills, Mineral, Electronics, Medical, Liquid, Passengers, MissionPackage, Intel, Back, Joystick, Play, Awards, Wallet, Guilds, MiningDrone, Appearance };
+enum class EShipSystemIcon : uint8 { Engine, Weapon, Projectile, Shield, Navigation, Reactor, Thruster, Sensor, Computer, Deck, Jump, Auxiliary, Repair, PowerOff, PowerOn, Override, Replace, Up, Down, Gun, MediumRangeMissile, Refresh, Abort, Reference, Options, Ship, Fighter, Station, Building, Transport, Exit, Camera, Radio, Marketplace, Cargo, Production, ShipStore, Contracts, Gazetteer, PlanetMoon, Agent, Accept, Audio, Keyboard, Display, SettingsGear, Hangar, Insurance, Loadout, Skills, Mineral, Electronics, Medical, Liquid, Passengers, MissionPackage, Intel, Back, Joystick, Play, Awards, Wallet, Guilds, MiningDrone, Appearance, Mail };
 
 class SShipSystemIcon : public SLeafWidget
 {
@@ -75,6 +75,10 @@ public:
         case EShipSystemIcon::Play: Line({{6,3},{19,11},{6,19},{6,3}}); break;
         case EShipSystemIcon::Joystick: Line({{3,16},{19,16},{20,20},{2,20},{3,16}}); Line({{11,16},{11,8},{8,5},{8,2},{13,2},{15,5},{13,8},{11,8}}); break;
         case EShipSystemIcon::Back: Line({{12,3},{4,11},{12,19}}); Line({{4,11},{20,11}}); break;
+        case EShipSystemIcon::Mail:
+            Line({{3,5},{19,5},{20,6},{20,16},{19,17},{3,17},{2,16},{2,6},{3,5}});
+            Line({{3,6},{11,12},{19,6}});
+            Line({{3,16},{8,11}}); Line({{19,16},{14,11}}); break;
         case EShipSystemIcon::Intel: Line({{3,3},{19,3},{19,19},{3,19},{3,3}}); Line({{6,6},{10,6},{10,10},{6,10},{6,6}}); Line({{13,6},{16,6}}); Line({{13,9},{16,9}}); Line({{6,13},{16,13}}); Line({{6,16},{16,16}}); break;
         case EShipSystemIcon::MissionPackage: Line({{2,4},{8,4},{8,9},{2,9},{2,4}}); Line({{14,4},{20,4},{20,9},{14,9},{14,4}}); Line({{8,15},{14,15},{14,20},{8,20},{8,15}}); Line({{5,10},{5,12},{17,12},{17,10}}); Line({{11,12},{11,15}}); break;
         case EShipSystemIcon::Mineral: Line({{4,7},{12,2},{20,8},{17,18},{7,21},{2,14},{4,7},{13,10},{12,2}}); Line({{13,10},{17,18}}); Line({{13,10},{7,21}}); break;

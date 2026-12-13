@@ -8,10 +8,14 @@
 #include "Components/Border.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/NativeWidgetHost.h"
 #include "Components/SizeBox.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "MissionUIStyle.h"
+#include "ShipSystemIcon.h"
 
 
 void UIntelLVElement::NativeOnListItemObjectSet(UObject* ListItemObject)
@@ -19,6 +23,15 @@ void UIntelLVElement::NativeOnListItemObjectSet(UObject* ListItemObject)
 	IntelList = Cast<UIntelListObject>(ListItemObject);
 	if (!IntelList)
 		return;
+
+	if (ReportIcon)
+	{
+		EShipSystemIcon Icon = EShipSystemIcon::Intel;
+		if (UIntelListObject::IsMailArtwork(IntelList->NewsImage)) Icon = EShipSystemIcon::Mail;
+		else if (!IntelList->NewsAudio.IsEmpty() && !IntelList->NewsAudio.Equals(TEXT("Empty"), ESearchCase::IgnoreCase))
+			Icon = EShipSystemIcon::Radio;
+		ReportIcon->SetContent(SNew(SShipSystemIcon).Icon(Icon));
+	}
 
 	if (NewsTitleText)
 		NewsTitleText->SetText(FText::FromString((IntelList->NewsVisited ? TEXT("") : TEXT("NEW  |  ")) + IntelList->NewsTitle));
@@ -91,8 +104,15 @@ TSharedRef<SWidget> UIntelLVElement::RebuildWidget()
         SelectionBorder = WidgetTree->ConstructWidget<UBorder>();
         SelectionBorder->SetPadding(FMargin(16.f, 12.f));
         Row->SetContent(SelectionBorder);
+        UHorizontalBox* Headline = WidgetTree->ConstructWidget<UHorizontalBox>();
+        SelectionBorder->SetContent(Headline);
+        ReportIcon = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+        ReportIcon->SetVisibility(ESlateVisibility::HitTestInvisible);
+        auto* IconSlot = Headline->AddChildToHorizontalBox(ReportIcon);
+        IconSlot->SetVerticalAlignment(VAlign_Top);
+        IconSlot->SetPadding(FMargin(0, 2, 12, 0));
         UVerticalBox* Contents = WidgetTree->ConstructWidget<UVerticalBox>();
-        SelectionBorder->SetContent(Contents);
+        Headline->AddChildToHorizontalBox(Contents)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
         auto AddText = [this, Contents](int32 FontSize)->UTextBlock*
         {
             UTextBlock* Text = WidgetTree->ConstructWidget<UTextBlock>();
@@ -104,6 +124,7 @@ TSharedRef<SWidget> UIntelLVElement::RebuildWidget()
         };
         NewsVisited = nullptr;
         NewsTitleText = AddText(20);
+        NewsTitleText->SetFont(MissionUIStyle::GetSerpentineFont(20));
         NewsSourceText = AddText(15);
         NewsLocationText = AddText(15);
         NewsDateText = AddText(14);

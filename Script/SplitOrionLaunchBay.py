@@ -133,6 +133,32 @@ def clear_center_island_room(obj, floor):
     print(f"ORION_ISLAND preserved exterior, trimmed {removed} room and access faces")
 
 
+def clear_recovery_airspace(obj):
+    """Trim the superseded hangar lining back to the authored recovery shell."""
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    hangar = next(i for i, slot in enumerate(obj.material_slots) if slot.name == "Hangar")
+    removed = 0
+    for lane in (-259.374, 259.374):
+        for start, end, half_width in ((-603.0, -436.0, 78.0), (-436.0, -335.0, 34.0)):
+            bounds = ((start, end), (lane - half_width, lane + half_width), (-20.31, 19.10))
+            for axis, limits in enumerate(bounds):
+                normal = Vector(tuple(float(i == axis) for i in range(3)))
+                for limit in limits:
+                    bmesh.ops.bisect_plane(mesh, geom=[*mesh.verts, *mesh.edges, *mesh.faces],
+                                           dist=.00001, plane_co=normal * limit, plane_no=normal)
+            interior = [face for face in mesh.faces if face.material_index == hangar and
+                        all(lo + .0001 < face.calc_center_median()[axis] < hi - .0001
+                            for axis, (lo, hi) in enumerate(bounds))]
+            removed += len(interior)
+            bmesh.ops.delete(mesh, geom=interior, context="FACES_ONLY")
+    bmesh.ops.delete(mesh, geom=[vertex for vertex in mesh.verts if not vertex.link_faces], context="VERTS")
+    mesh.to_mesh(obj.data)
+    mesh.free()
+    obj.data.update()
+    print(f"ORION_RECOVERY trimmed {removed} obsolete hangar faces from both bay volumes")
+
+
 def tile_mesh(obj, name):
     pitch, color = PARTS[name]
     uv = obj.data.uv_layers.new(name="SurfaceTile", do_init=False)
@@ -368,6 +394,7 @@ def main():
     hull.name = "OrionHullWithoutLaunchInterior"
     hull.data.transform(transform @ hull.matrix_world)
     hull.matrix_world = Matrix.Identity(4)
+    clear_recovery_airspace(hull)
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     for obj in [hull, *meshes]:

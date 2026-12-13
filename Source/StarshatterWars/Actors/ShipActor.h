@@ -112,6 +112,7 @@ public:
     virtual void Tick(float DeltaTime) override;
 
     virtual void BindRuntimeShip(Ship* InShip);
+    void PrepareLaunchVisual(const ShipDesign& Design);
     void RefreshRuntimePresentationRegion(SimRegion* ActiveRegion, Ship* Pilot);
     int32 QueryNativeHullRay(const Camera& Frame,const FVector& Origin,const FVector& Direction,double Length,FVector& Hit,Weapon*& HitWeapon);
     int32 QueryNativeHullOverlap(const Camera& Frame,AShipActor& Other,const Camera& OtherFrame);
@@ -581,6 +582,7 @@ public:
     void PresentMainEngineEffects(float DeltaTime, float RawPower, float ThrottleRequest, float Throttle, bool bAlive);
     void ConfigurePropulsionAssets(const Drive* MainDrive);
     const ShipDesign* SnapshotVisualDesign = nullptr;
+    const ShipDesign* PreparedLaunchDesign = nullptr;
     TArray<FName> SnapshotCarriedStores;
     bool bSnapshotStoresInitialized = false;
     uint32 SnapshotNavLights = 0;

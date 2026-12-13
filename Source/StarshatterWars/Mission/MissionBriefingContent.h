@@ -9,6 +9,70 @@
 // Shared by agent offers and the live Mission panel.
 namespace MissionBriefingContent
 {
+    inline FString LoadingArtworkPackage(int32 CampaignId, bool bMarakan, const FString& UnlockScene,
+        bool bBlockadeBroken, bool bRenserOperation)
+    {
+        if (CampaignId == 1)
+            return TEXT("/Game/UI/Splash/SSW_OrionLaunch_1080p");
+        if (CampaignId == 2)
+        {
+            const TCHAR* Phase = TEXT("Blockade");
+            if (UnlockScene.Equals(TEXT("13-Renser-Invasion"), ESearchCase::IgnoreCase) ||
+                UnlockScene.Equals(TEXT("M3-Why-Renser"), ESearchCase::IgnoreCase) ||
+                (UnlockScene.IsEmpty() && bRenserOperation))
+                Phase = TEXT("Renser");
+            else if ((UnlockScene.IsEmpty() && bBlockadeBroken) ||
+                (!UnlockScene.IsEmpty() && !UnlockScene.StartsWith(TEXT("01-")) && !UnlockScene.StartsWith(TEXT("02-"))))
+                Phase = TEXT("Relief");
+            return FString::Printf(TEXT("/Game/UI/Campaigns/02/Map_%s"), Phase);
+        }
+        if (CampaignId >= 3 && CampaignId <= 5)
+            return FString::Printf(TEXT("/Game/UI/Campaigns/%02d/%s"), CampaignId, bMarakan ? TEXT("Map_Marakan") : TEXT("Map"));
+        return bMarakan ? TEXT("/Game/UI/Splash/Loading_Marakan") : TEXT("/Game/UI/Splash/Loading_Terellian");
+    }
+
+    inline TArray<FString> LoadingArtworkCompanions(int32 CampaignId, bool bMarakan, const FString& OperationMap,
+        const FString& UnlockScene = FString())
+    {
+        if (CampaignId < 1 || CampaignId > 5) return {};
+        static constexpr struct
+        {
+            int32 Campaign;
+            const TCHAR* Scene;
+            const TCHAR* Artwork;
+        } StoryCards[] = {
+            {2, TEXT("04-Harmony-Risk"), TEXT("Harmony")},
+            {2, TEXT("07-Research-Lab"), TEXT("Meridian")},
+            {2, TEXT("13-Renser-Invasion"), TEXT("Manticore")},
+            {3, TEXT("04-Fort-Talden"), TEXT("FortTalden")},
+            {3, TEXT("12-Colony-Ship"), TEXT("ColonyShip")},
+            {3, TEXT("13-Marauder"), TEXT("Marauder")},
+            {4, TEXT("03-Technite-Found"), TEXT("MiningOutpost")},
+            {4, TEXT("04-Zolon-Ambassador"), TEXT("ZolonAmbassador")},
+            {5, TEXT("06-Geothermal-Platforms"), TEXT("GeothermalPlatform")},
+            {5, TEXT("08-Ramek-Station"), TEXT("Ramek")},
+            {5, TEXT("09-Garrison-Station"), TEXT("Garrison")},
+            {5, TEXT("10-Trocanther-Biodomes"), TEXT("Trocanther")},
+        };
+        TArray<FString> Cards;
+        for (const auto& Entry : StoryCards)
+            if (Entry.Campaign == CampaignId && UnlockScene.Equals(Entry.Scene, ESearchCase::IgnoreCase))
+            {
+                Cards.Add(FString::Printf(TEXT("/Game/UI/Campaigns/%02d/Card_%s"), CampaignId, Entry.Artwork));
+                break;
+            }
+        if (bMarakan)
+        {
+            Cards.Add(LoadingArtworkPackage(0, true, FString(), false, false));
+            return Cards;
+        }
+
+        Cards.Add(FString::Printf(TEXT("/Game/UI/MissionCards/C%02d_Fleet"), CampaignId));
+        if (CampaignId == 2 && OperationMap.EndsWith(TEXT("/Map_Blockade")))
+            Cards.Add(TEXT("/Game/UI/MissionCards/C02_BlockadeApproach"));
+        return Cards;
+    }
+
     inline FString Build(const Mission& Model)
     {
         const auto Text = [](const char* Value) { return FString(UTF8_TO_TCHAR(Value ? Value : "")).TrimStartAndEnd(); };

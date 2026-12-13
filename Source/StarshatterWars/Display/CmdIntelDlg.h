@@ -57,6 +57,7 @@ public:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+	virtual FReply NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
 
 public:
 	void SetManager(UCmpnScreen* InManager);
@@ -80,7 +81,7 @@ private:
     UFUNCTION() void OnReplayClicked();
     UFUNCTION() void CloseReplay();
     UPROPERTY(Transient) TObjectPtr<UButton> ReplayButton;
-    UPROPERTY(Transient) TObjectPtr<class URecordedCutsceneDlg> ReplayPanel;
+    UPROPERTY(Transient) TObjectPtr<UBaseScreen> ReplayPanel;
     UPROPERTY(Transient) TObjectPtr<UVerticalBox> ReplayPage;
     bool bReportSubpanels = false;
     bool bRefreshingIntelList = false;

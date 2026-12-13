@@ -40,6 +40,7 @@ class AExplosionActor;
 class SimShot; class SimRegion; class AWaypointActor;
 class UStaticMesh;
 class Ship;
+class ShipDesign;
 class AActor;
 
 class ASSWCameraManager;
@@ -135,6 +136,9 @@ public:
     double GetPresentationUnitsPerMeter(SimRegion* Region) const;
     bool GetCarrierVisualPoint(const Ship* Carrier, const FVector& SimPoint, FVector& OutPoint) const;
     void BeginMissionPresentation(ASystemSceneBuilder* Builder, Mission* Scenario = nullptr);
+    void QueueFighterVisualWarmup(Mission& Scenario);
+    void AdvanceFighterVisualWarmup();
+    TOptional<float> GetFighterVisualWarmupProgress() const;
     void EndMissionPresentation();
     void SetSelectedJumpRoute(const TArray<FString>& Route) { SelectedJumpRoute = Route; }
     const TArray<FString>& GetSelectedJumpRoute() const { return SelectedJumpRoute; }
@@ -176,6 +180,30 @@ private:
     TArray<TObjectPtr<UObject>> MissionWeaponPresentationAssets;
     UPROPERTY(Transient)
     TMap<FName, TObjectPtr<UClass>> MissionShipPresentationClasses;
+    struct FFighterVisualRequest
+    {
+        const ShipDesign* Design = nullptr;
+        FName ClassKey;
+        double HullScale = 1.0;
+    };
+    struct FSuspendedFighterActor
+    {
+        TWeakObjectPtr<AActor> Actor;
+        TArray<TWeakObjectPtr<UActorComponent>> TickingComponents;
+        bool bHidden = false;
+        bool bCollision = false;
+        bool bTicking = false;
+    };
+    struct FPreparedFighterVisual
+    {
+        TWeakObjectPtr<AShipActor> Actor;
+        const ShipDesign* Design = nullptr;
+        double UnitsPerMeter = 0.0;
+        TArray<FSuspendedFighterActor> SuspendedActors;
+    };
+    TArray<FFighterVisualRequest> FighterVisualRequests;
+    TArray<FPreparedFighterVisual> PreparedFighterVisuals;
+    int32 FighterVisualRequestsCompleted = 0;
     UPROPERTY(Transient) TObjectPtr<UStaticMesh> ProjectileFallbackMesh;
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UStaticMesh>> ProjectileMeshes;
     TWeakObjectPtr<ASystemSceneBuilder> MissionPresentationBuilder;

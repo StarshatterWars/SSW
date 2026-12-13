@@ -112,11 +112,21 @@ void AFighterActor::OnConstruction(const FTransform& Transform)
     Super::OnConstruction(Transform);
     ConfigureCockpitBlueprint();
     SynchronizeLandingGearMarkers();
+    PresentedCockpitVisibility.Reset();
     UpdateCockpitPresentation();
+}
+
+void AFighterActor::BindRuntimeShip(Ship* InShip)
+{
+    Super::BindRuntimeShip(InShip);
+    ConfigureCockpitBlueprint();
+    PresentedCockpitVisibility.Reset();
+    PresentedGearDeployment = -1.0f;
 }
 
 void AFighterActor::ConfigureCockpitBlueprint()
 {
+    CockpitHullScale = GetActorScale3D().X;
     if (!CockpitComponent || bNetworkChaseView) return;
     const Ship* Runtime = GetRuntimeShip();
     const bool IsFalcon = AuthoredCockpitModel.Equals(TEXT("FalconPit"),ESearchCase::IgnoreCase)
@@ -211,6 +221,7 @@ void AFighterActor::ConfigureCockpitBlueprint()
 void AFighterActor::UseNetworkChaseView()
 {
     bNetworkChaseView = true;
+    PresentedCockpitVisibility.Reset();
     FighterCockpitRoot->SetHiddenInGame(true, true);
     CockpitComponent->SetChildActorClass(nullptr);
     if (HullMesh)
@@ -327,7 +338,11 @@ void AFighterActor::Tick(float DeltaTime)
     Super::Tick(DeltaTime);
     UpdateNpcPilot();
     UpdateLandingGearPresentation();
-    if (GetRuntimeShip()) ConfigureCockpitBlueprint();
+    if (GetRuntimeShip() && CockpitHullScale != GetActorScale3D().X)
+    {
+        ConfigureCockpitBlueprint();
+        PresentedCockpitVisibility.Reset();
+    }
     UpdateCockpitPresentation();
 }
 
@@ -336,6 +351,8 @@ void AFighterActor::UpdateCockpitPresentation()
     const Ship* Runtime = GetRuntimeShip();
     const bool Visible = !bNetworkChaseView && (ShowsParkedCabin() || (Runtime && !Runtime->HasNetworkPilot() &&
         Sim::GetSim() && Runtime == Sim::GetSim()->GetPlayerShip() && bCockpitViewActive));
+    if (PresentedCockpitVisibility.IsSet() && PresentedCockpitVisibility.GetValue() == Visible) return;
+    PresentedCockpitVisibility = Visible;
     for (USceneComponent* Mount : {FighterCockpitRoot.Get(), FighterLandingGearRoot.Get(), FighterLaunchRoot.Get()})
     {
         if (Mount->GetAttachParent() != PointRoot)
@@ -408,10 +425,10 @@ void AFighterActor::SynchronizeLandingGearMarkers()
             Gear->SetChildActorClass(LandingGearBlueprintClasses[Index]);
         ApplyMainGearBlueprint(Gear,Index);
     }
-    UpdateLandingGearPresentation();
+    UpdateLandingGearPresentation(true);
 }
 
-void AFighterActor::UpdateLandingGearPresentation()
+void AFighterActor::UpdateLandingGearPresentation(bool bForce)
 {
     const float Deployment = GetLandingGearDeployment();
     const LandingGear* RuntimeGear = GetRuntimeShip() ? GetRuntimeShip()->GetGear() : nullptr;
@@ -421,6 +438,15 @@ void AFighterActor::UpdateLandingGearPresentation()
         UE_LOG(LogTemp, Display, TEXT("[FighterGear] Actor=%s State=%d Deployment=%.3f Components=%d"),
             *GetName(), LastReportedGearState, Deployment, LandingGearActors.Num());
     }
+    // Native fighter, shuttle and generic Blueprint gear use these three stations.
+    const uint8 Visibility = RuntimeGear
+        ? uint8(int32(RuntimeGear->IsGearVisible(0)) | (int32(RuntimeGear->IsGearVisible(1)) << 1) |
+            (int32(RuntimeGear->IsGearVisible(2)) << 2))
+        : 7;
+    if (!bForce && LandingGearActors.Num() <= 3 && PresentedGearDeployment == Deployment && PresentedGearVisibility == Visibility)
+        return;
+    PresentedGearDeployment = Deployment;
+    PresentedGearVisibility = Visibility;
     // Blueprints based on the generic FighterShipActor have their own gear
     // assemblies, rather than the concrete native design's LandingGearActors.
     if (RuntimeGear && LandingGearActors.IsEmpty())

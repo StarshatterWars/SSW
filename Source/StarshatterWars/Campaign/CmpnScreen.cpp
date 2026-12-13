@@ -563,9 +563,9 @@ void UCmpnScreen::ExecFrame(double DeltaTime)
     if (bInCutscene && bExitLatch)
     {
         TimeTilChange = 0.25;
-        HideCmpSceneDlg();
+        bWaitForMissionQuitRelease = bExitPressed;
         SetFieldOfView(DesiredFieldOfView);
-        ShowCmdDlg();
+        CmpSceneDlg->OnCutsceneExit();
     }
     else if (TimeTilChange <= 0.0 && bExitLatch)
     {

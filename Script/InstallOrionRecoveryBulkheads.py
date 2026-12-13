@@ -56,8 +56,8 @@ body = mesh.get_editor_property("body_setup")
 geometry = body.get_editor_property("agg_geom")
 assert len(geometry.get_editor_property("convex_elems")) + len(geometry.get_editor_property("box_elems")) == 3
 bounds = mesh.get_bounds()
-assert abs(bounds.box_extent.x * 2 - 7600) < 2
-assert abs(bounds.box_extent.z * 2 - 2660) < 2
+assert abs(bounds.box_extent.x * 2 - 15800) < 2
+assert abs(bounds.box_extent.z * 2 - 4010) < 2
 assert assets.save_loaded_asset(mesh, False)
 
 layout = assets.load_asset(LAYOUT)

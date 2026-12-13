@@ -512,11 +512,20 @@ protected:
 
     UFUNCTION()
     void HandleMissionSystemLevelShown();
+    void PrepareMissionSystem();
+    void FailMissionStartup();
     void RevealMissionSunWhenCameraReady();
+    void ResumeMissionLoadingGC();
+    void CloseMissionLoadingMovie();
+    bool IsMissionCameraReady(APlayerController* PC, double Now);
+    FTimerHandle MissionSystemPrepareTimer;
     FTimerHandle MissionSunRevealTimer;
     TArray<TWeakObjectPtr<AActor>> MissionSunHiddenActors;
     int32 MissionCameraReadyChecks = 0;
     double MissionCameraStableSince = -1.0;
+    double MissionSceneFadeSince = -1.0;
+    float MissionLoadProgress = 0.f;
+    bool bOwnsMissionLoadingGCPause = false;
 
     UPROPERTY(Transient)
     TObjectPtr<ULevelStreamingDynamic> MissionSystemLevel = nullptr;
@@ -525,6 +534,10 @@ protected:
     TWeakObjectPtr<AActor> PreviousMissionViewTarget;
     FString MissionSystemPackage;
     TSharedPtr<SWidget> MissionSceneCover;
+    UPROPERTY(Transient) TObjectPtr<class UMediaPlayer> MissionLoadingPlayer;
+    UPROPERTY(Transient) TObjectPtr<class UMediaTexture> MissionLoadingTexture;
+    TSharedPtr<class IInputProcessor> MissionLoadingMovieInput;
+    bool bMissionLoadingMovieSkipped = false;
     TArray<TWeakObjectPtr<AActor>> PreviewHiddenActors;
     void BuildMenuButtons();
     void RefreshMenuSelection();

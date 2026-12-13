@@ -52,6 +52,7 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Fighter|Meshes") TObjectPtr<UStaticMeshComponent> Cockpit;
 
     virtual void OnConstruction(const FTransform& Transform) override;
+    virtual void BindRuntimeShip(Ship* InShip) override;
     virtual void Tick(float DeltaTime) override;
     const ANpcPilotActor* GetAssignedNpcPilot() const;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Fighter|Components") TObjectPtr<USceneComponent> FighterCockpitRoot;
@@ -86,13 +87,17 @@ protected:
     /** Called once in each concrete native constructor with its authored definitions. */
     void InitializeNativeFighterAttachments(const TCHAR* CockpitModel, float CockpitScale,
         const FVector& CockpitPosition, const TArray<FFighterLandingGearDefinition>& Definitions);
-    void UpdateLandingGearPresentation();
+    void UpdateLandingGearPresentation(bool bForce = false);
     void ConfigureCockpitBlueprint();
     void UpdateCockpitPresentation();
     virtual bool ShowsParkedCabin() const { return false; }
     int32 LastReportedGearState = INDEX_NONE;
 
 private:
+    TOptional<bool> PresentedCockpitVisibility;
+    double CockpitHullScale = 0.0;
+    float PresentedGearDeployment = -1.0f;
+    uint8 PresentedGearVisibility = 0;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     UPROPERTY(Transient) TObjectPtr<ANpcPilotActor> AssignedNpcPilot;
     void UpdateNpcPilot();

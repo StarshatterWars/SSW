@@ -1,4 +1,17 @@
 #include "MissionBriefingDlg.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "MediaTexture.h"
+#include "MediaPlayer.h"
+#include "HAL/FileManager.h"
+#include "RecordedCutsceneDlg.h"
+#include "HAL/IConsoleManager.h"
+#include "MissionBriefingContent.h"
+#include "Slate/DeferredCleanupSlateBrush.h"
+#include "Widgets/Notifications/SProgressBar.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBox.h"
+#include "Engine/Texture2D.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "CombatDebugDamage.h"
 #include "MissionSceneIsolation.h"
@@ -1570,6 +1583,47 @@ void UMissionBriefingDlg::HandleSimulationUnloading()
     CloseEmptySectorPreview(true);
 }
 
+static TAutoConsoleVariable<int32> CVarPauseMissionLoadingGC(
+    TEXT("ssw.Mission.PauseGCWhileLoading"), 1,
+    TEXT("Defer regular garbage collection while the standalone mission loading cover is active."),
+    ECVF_Default);
+
+void UMissionBriefingDlg::ResumeMissionLoadingGC()
+{
+    if (!bOwnsMissionLoadingGCPause) return;
+    bOwnsMissionLoadingGCPause = false;
+    if (GEngine) GEngine->ResumeGarbageCollection();
+}
+
+namespace
+{
+class FMissionLoadingMovieInput final : public IInputProcessor
+{
+public:
+    explicit FMissionLoadingMovieInput(FSimpleDelegate InSkip) : Skip(MoveTemp(InSkip)) {}
+    void Tick(float, FSlateApplication&, TSharedRef<ICursor>) override {}
+    bool HandleKeyDownEvent(FSlateApplication&, const FKeyEvent& Event) override
+    {
+        if (Event.GetKey() != EKeys::Escape || Event.IsRepeat()) return false;
+        Skip.ExecuteIfBound();
+        return true;
+    }
+
+private:
+    FSimpleDelegate Skip;
+};
+}
+
+void UMissionBriefingDlg::CloseMissionLoadingMovie()
+{
+    if (MissionLoadingMovieInput && FSlateApplication::IsInitialized())
+        FSlateApplication::Get().UnregisterInputPreProcessor(MissionLoadingMovieInput);
+    MissionLoadingMovieInput.Reset();
+    if (MissionLoadingPlayer) MissionLoadingPlayer->Close();
+    MissionLoadingPlayer = nullptr;
+    MissionLoadingTexture = nullptr;
+}
+
 void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
 {
     if (bClosingMissionPreview) return;
@@ -1611,6 +1665,7 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
     SelectedMissionTargetLocalBounds = FBox(ForceInit);
     if (UWorld* World = GetWorld())
     {
+        World->GetTimerManager().ClearTimer(MissionSystemPrepareTimer);
         World->GetTimerManager().ClearTimer(MissionSunRevealTimer);
         World->GetTimerManager().ClearTimer(StoryFlightEndingTimer);
     }
@@ -1619,6 +1674,8 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
     MissionSunHiddenActors.Empty();
     MissionCameraReadyChecks = 0;
     MissionCameraStableSince = -1.0;
+    MissionSceneFadeSince = -1.0;
+    MissionLoadProgress = 0.f;
     if (IsValid(MissionPreviewCamera))
     {
         if (APlayerController* PC = GetOwningPlayer())
@@ -1644,6 +1701,7 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
         MissionSystemLevel = nullptr;
     }
     MissionSystemPackage.Empty();
+    ResumeMissionLoadingGC();
     if (MissionSceneCover.IsValid())
     {
         if (UWorld* World = GetWorld())
@@ -1651,6 +1709,7 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
                 Viewport->RemoveViewportWidgetContent(MissionSceneCover.ToSharedRef());
         MissionSceneCover.Reset();
     }
+    CloseMissionLoadingMovie();
     for (const TWeakObjectPtr<AActor>& Actor : PreviewHiddenActors)
     {
         if (Actor.IsValid()) Actor->SetActorHiddenInGame(false);
@@ -1660,9 +1719,37 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
 
 void UMissionBriefingDlg::HandleMissionSystemLevelShown()
 {
+    if (UWorld* World = GetWorld(); World && MissionSystemLevel)
+    {
+        MissionLoadProgress = .45f;
+        World->GetTimerManager().SetTimer(MissionSystemPrepareTimer, this,
+            &UMissionBriefingDlg::PrepareMissionSystem, .05f, false);
+    }
+}
+
+void UMissionBriefingDlg::FailMissionStartup()
+{
+    UE_LOG(LogTemp, Error, TEXT("[MissionBriefing] Live mission startup failed; returning to main menu"));
+    if (auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>())
+    {
+        Runtime->SetPaused(true);
+        Runtime->EndMissionPresentation();
+    }
+    CloseEmptySectorPreview();
+    if (manager) manager->ShowMenuDlg();
+    if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 12.f, FColor::Red,
+        TEXT("Unable to start the live scene. Your pilot save has been kept. See the startup log."));
+}
+
+void UMissionBriefingDlg::PrepareMissionSystem()
+{
     UWorld* World = GetWorld();
     APlayerController* PC = GetOwningPlayer();
-    if (!World || !PC || !MissionSystemLevel) return;
+    if (!World || !PC || !MissionSystemLevel)
+    {
+        ResumeMissionLoadingGC();
+        return;
+    }
 
     // Some authored system maps contain an unconfigured builder. Resolve the
     // selected mission explicitly before looking for its star or Sim regions.
@@ -1714,6 +1801,7 @@ void UMissionBriefingDlg::HandleMissionSystemLevelShown()
     if (!StarMesh)
     {
         UE_LOG(LogTemp, Warning, TEXT("[MissionBriefing] No mission SM_Star mesh to frame"));
+        FailMissionStartup();
         return;
     }
 
@@ -1786,27 +1874,23 @@ void UMissionBriefingDlg::HandleMissionSystemLevelShown()
     }
     if (!StartLiveMission())
     {
-        UE_LOG(LogTemp, Error, TEXT("[MissionBriefing] Live mission startup failed; returning to main menu"));
-        if (auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>())
-        {
-            Runtime->SetPaused(true);
-            Runtime->EndMissionPresentation();
-        }
-        CloseEmptySectorPreview();
-        if (manager) manager->ShowMenuDlg();
-        if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 12.f, FColor::Red,
-            TEXT("Unable to start the live scene. Your pilot save has been kept. See the startup log."));
+        FailMissionStartup();
         return;
     }
-    const double Radius = Bounds.BoxExtent.GetMax();
+    MissionLoadProgress = .85f;
+    const double Radius = FMath::Max(1.0, Bounds.BoxExtent.GetMax());
     int32 Width = 0, Height = 0;
     PC->GetViewportSize(Width, Height);
-    if (Radius <= KINDA_SMALL_NUMBER || Width <= 0 || Height <= 0) return;
+    if (Width <= 0) Width = 1920;
 
     if (!IsValid(MissionPreviewCamera))
     {
         MissionPreviewCamera = World->SpawnActor<AMissionViewCamera>();
-        if (!MissionPreviewCamera) return;
+        if (!MissionPreviewCamera)
+        {
+            FailMissionStartup();
+            return;
+        }
         PreviousMissionViewTarget = PC->GetViewTarget();
     }
     UCameraComponent* Camera = MissionPreviewCamera->GetCameraComponent();
@@ -1849,16 +1933,8 @@ void UMissionBriefingDlg::HandleMissionSystemLevelShown()
         *FocusName, Distance);
 }
 
-void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
+bool UMissionBriefingDlg::IsMissionCameraReady(APlayerController* PC, double Now)
 {
-    UWorld* World = GetWorld();
-    APlayerController* PC = GetOwningPlayer();
-    if (!World) return;
-    if (!MissionSystemLevel || !IsValid(MissionPreviewCamera))
-    {
-        World->GetTimerManager().ClearTimer(MissionSunRevealTimer);
-        return;
-    }
     if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid())
         UpdateMissionTargetCamera();
 
@@ -1866,35 +1942,73 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
         PC->GetPawn() == OrionReadyingPawn.Get() && PC->GetViewTarget() == OrionReadyingPawn.Get();
     const bool bFlightViewReady = PC && PC->PlayerCameraManager &&
         PC->GetViewTarget() == MissionPreviewCamera.Get() &&
-        PC->PlayerCameraManager->GetCameraLocation().Equals(
-            MissionPreviewCamera->GetActorLocation(), 1.0f) &&
-        PC->PlayerCameraManager->GetCameraRotation().Equals(
-            MissionPreviewCamera->GetActorRotation(), 0.1f) &&
+        PC->PlayerCameraManager->GetCameraLocation().Equals(MissionPreviewCamera->GetActorLocation(), 1.0f) &&
+        PC->PlayerCameraManager->GetCameraRotation().Equals(MissionPreviewCamera->GetActorRotation(), 0.1f) &&
         FMath::IsNearlyEqual(PC->PlayerCameraManager->GetFOVAngle(),
             MissionPreviewCamera->GetCameraComponent()->FieldOfView, 0.1f);
-    const bool bReady = bReadyingViewReady || bFlightViewReady;
-    MissionCameraReadyChecks = bReady ? MissionCameraReadyChecks + 1 : 0;
-    // Allow 1.5 seconds of stable camera time for the fully rendered scene to settle.
-    // Measure elapsed time, since timer callbacks can catch up within one frame.
-    if (!bReady)
+    if (!bReadyingViewReady && !bFlightViewReady)
     {
+        MissionCameraReadyChecks = 0;
         MissionCameraStableSince = -1.0;
-        return;
+        return false;
     }
-    const double Now = World->GetRealTimeSeconds();
+    ++MissionCameraReadyChecks;
+    // Timer callbacks can catch up within one frame, so measure the warmup in real time.
     if (MissionCameraStableSince < 0.0) MissionCameraStableSince = Now;
-    if (MissionCameraReadyChecks < 2 || Now - MissionCameraStableSince < 1.5) return;
+    const double StableFor = Now - MissionCameraStableSince;
+    if (MissionCameraReadyChecks < 2 || StableFor < 1.5) return false;
     if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid() && !bReadyingViewReady)
     {
-        // A missing presentation actor must not leave the loading cover up forever.
-        if (Now - MissionCameraStableSince < 5.0) return;
+        if (StableFor < 5.0) return false;
         UE_LOG(LogTemp, Warning, TEXT("[MissionCamera] Revealing mission before player visual is ready"));
     }
-    if (bLiveMissionStarted)
+    return true;
+}
+
+void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
+{
+    UWorld* World = GetWorld();
+    if (World && MissionSystemLevel)
+        if (auto* Instance = GetGameInstance())
+            if (auto* Runtime = Instance->GetSubsystem<USSWRuntimeSubsystem>(); Runtime && Runtime->GetFighterVisualWarmupProgress())
+            {
+                Runtime->AdvanceFighterVisualWarmup();
+                return;
+            }
+    if (!World || !MissionSystemLevel)
     {
-        if (auto* Timer = GetGameInstance()->GetSubsystem<UTimerSubsystem>()) Timer->StartMissionRun(true);
-        if (auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>()) Runtime->SetPaused(false);
+        ResumeMissionLoadingGC();
+        if (World) World->GetTimerManager().ClearTimer(MissionSunRevealTimer);
+        return;
     }
+    if (!IsValid(MissionPreviewCamera))
+    {
+        FailMissionStartup();
+        return;
+    }
+
+    const double Now = World->GetRealTimeSeconds();
+    if (MissionSceneFadeSince >= 0.0)
+    {
+        const float Fade = FMath::Clamp(static_cast<float>((Now - MissionSceneFadeSince) / .45), 0.f, 1.f);
+        if (MissionSceneCover.IsValid()) MissionSceneCover->SetRenderOpacity(1.f - Fade);
+        if (Fade < 1.f) return;
+    }
+    else if (!IsMissionCameraReady(GetOwningPlayer(), Now))
+    {
+        return;
+    }
+    else
+    {
+        ResumeMissionLoadingGC();
+        if (MissionSceneCover.IsValid())
+        {
+            MissionLoadProgress = 1.f;
+            MissionSceneFadeSince = Now;
+            return;
+        }
+    }
+
     for (const TWeakObjectPtr<AActor>& Actor : MissionSunHiddenActors)
         if (Actor.IsValid()) Actor->SetActorHiddenInGame(false);
     MissionSunHiddenActors.Empty();
@@ -1903,10 +2017,15 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
         if (UGameViewportClient* Viewport = World->GetGameViewport())
             Viewport->RemoveViewportWidgetContent(MissionSceneCover.ToSharedRef());
         MissionSceneCover.Reset();
+        UE_LOG(LogTemp, Display, TEXT("[MissionBriefing] Loading card dismissed."));
     }
+    CloseMissionLoadingMovie();
     World->GetTimerManager().ClearTimer(MissionSunRevealTimer);
+
     if (bLiveMissionStarted)
     {
+        if (auto* Timer = GetGameInstance()->GetSubsystem<UTimerSubsystem>()) Timer->StartMissionRun(true);
+        if (auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>()) Runtime->SetPaused(false);
         if (MissionPtr && MissionPtr->IsStoryMission())
         {
             bool bHasScriptedEnding = false;
@@ -3553,6 +3672,8 @@ bool UMissionBriefingDlg::StartLiveMission()
             MissionPtr->GetName(), Simulation->GetActiveRegion(), Simulation->GetPlayerShip());
         return false;
     }
+    Runtime->QueueFighterVisualWarmup(*MissionPtr);
+
     bLiveMissionStarted = true;
     if (!MissionPtr->IsFreeFlight() && CampaignPtr && (!bStandaloneMission || MissionPtr->IsStoryMission() || CampaignPtr->IsTraining()))
     {
@@ -3614,13 +3735,233 @@ void UMissionBriefingDlg::OnCommit()
 
 
     CloseEmptySectorPreview();
-    // Keep the world rendering behind an opaque Slate cover so materials,
-    // exposure and the nebula can settle without showing their startup frames.
+    // Keep the mission scene behind the loading screen until its camera is ready.
+    bMissionLoadingMovieSkipped = false;
+    const TWeakObjectPtr<UMissionBriefingDlg> WeakBriefing(this);
+    TSharedRef<SWidget> LoadingArtwork = SNullWidget::NullWidget;
+    const auto* Game = Cast<USSWGameInstance>(GetGameInstance());
+    const auto* Players = Game ? Game->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    const bool bFreeFlight = MissionPtr->IsFreeFlight();
+    const MissionElement* PilotElement = MissionPtr->GetPlayer();
+    const bool bMarakan = bFreeFlight && Players
+        ? Players->GetPlayerInfo().Empire == static_cast<int32>(EEMPIRE_NAME::Marakan)
+        : (PilotElement ? PilotElement->GetIFF() : MissionPtr->GetTeam()) == 2;
+    int32 CampaignId = 0;
+    if (!bFreeFlight)
+    {
+        CampaignId = MissionPtr->GetBriefingCampaignId();
+        if (!CampaignId && CampaignPtr)
+        {
+            const MissionInfo* TrainingInfo = bStandaloneMission && CampaignPtr->IsTraining()
+                ? CampaignPtr->GetMissionInfo(MissionPtr->GetIdentity()) : nullptr;
+            if (!bStandaloneMission || (TrainingInfo && TrainingInfo->mission == MissionPtr))
+                CampaignId = CampaignPtr->GetCampaignId();
+        }
+    }
+    const auto* Save = Game && Game->CampaignSave && Game->CampaignSave->CampaignIndex == CampaignId
+        ? Game->CampaignSave : nullptr;
+    const bool bBlockadeBroken = CampaignId == 2 && Save && Save->HasPlayedScene(TEXT("03-Blockade-Broken"));
+    const bool bRenserOperation = CampaignId == 2 && Save &&
+        (Save->HasPlayedScene(TEXT("M3-Why-Renser")) || Save->HasPlayedScene(TEXT("13-Renser-Invasion")));
+    FString ArtworkPackage = MissionBriefingContent::LoadingArtworkPackage(CampaignId, bMarakan,
+        MissionPtr->GetBriefingUnlockScene(), bBlockadeBroken, bRenserOperation);
+    TArray<TSharedPtr<FDeferredCleanupSlateBrush>> ArtworkBrushes;
+    const auto AddArtwork = [&ArtworkBrushes](const FString& Package, bool bCropOrionTitle = false)
+    {
+        const FString Asset = Package + TEXT(".") + FPackageName::GetShortName(Package);
+        UTexture2D* Texture = LoadObject<UTexture2D>(nullptr, *Asset, nullptr, LOAD_NoWarn);
+        if (!Texture) return;
+        FSlateBrush Artwork;
+        Artwork.DrawAs = ESlateBrushDrawType::Image;
+        Artwork.ImageType = ESlateBrushImageType::FullColor;
+        Artwork.SetResourceObject(Texture);
+        if (bCropOrionTitle)
+        {
+            constexpr float TitleBand = 0.182f;
+            constexpr float SideInset = TitleBand * .5f;
+            Artwork.SetImageSize(FVector2D(1920, 1080));
+            Artwork.SetUVRegion(FBox2f(FVector2f(SideInset, TitleBand), FVector2f(1.f - SideInset, 1.f)));
+        }
+        else
+        {
+            Artwork.SetImageSize(FVector2D(Texture->GetSizeX(), Texture->GetSizeY()));
+        }
+        ArtworkBrushes.Add(FDeferredCleanupSlateBrush::CreateBrush(Artwork));
+    };
+    AddArtwork(ArtworkPackage, CampaignId == 1);
+    for (const FString& Companion : MissionBriefingContent::LoadingArtworkCompanions(CampaignId, bMarakan, ArtworkPackage,
+        MissionPtr->GetBriefingUnlockScene()))
+        AddArtwork(Companion);
+    if (ArtworkBrushes.IsEmpty() && CampaignId != 0)
+    {
+        ArtworkPackage = MissionBriefingContent::LoadingArtworkPackage(0, bMarakan, FString(), false, false);
+        AddArtwork(ArtworkPackage);
+    }
+    UE_LOG(LogTemp, Log, TEXT("[MissionBriefing] Loading artwork: %s (mission %d campaign %d Marakan %d cards %d)"),
+        *ArtworkPackage, MissionPtr->GetIdentity(), CampaignId, bMarakan, ArtworkBrushes.Num());
+    if (ArtworkBrushes.Num())
+    {
+        const double StartedAt = FPlatformTime::Seconds();
+        LoadingArtwork = SNew(SScaleBox)
+            .Stretch(EStretch::ScaleToFit)
+            [
+                SNew(SImage).Image_Lambda([Brushes = MoveTemp(ArtworkBrushes), StartedAt, WeakBriefing]
+                {
+                    if (const auto* Briefing = WeakBriefing.Get(); Briefing && Briefing->bMissionLoadingMovieSkipped)
+                        return Brushes[0]->GetSlateBrush();
+                    constexpr double SecondsPerCard = 4.0;
+                    const int64 Step = FMath::FloorToInt64((FPlatformTime::Seconds() - StartedAt) / SecondsPerCard);
+                    return Brushes[Step % Brushes.Num()]->GetSlateBrush();
+                })
+            ];
+    }
+    TSharedRef<SWidget> LoadingMovie = SNullWidget::NullWidget;
+    const FString& VideoScene = MissionPtr->GetBriefingUnlockScene();
+    if (CampaignId > 0 && !VideoScene.IsEmpty())
+    {
+        const FString VideoPath = URecordedCutsceneDlg::MoviePath(CampaignId, VideoScene);
+        if (IFileManager::Get().FileExists(*VideoPath))
+        {
+            MissionLoadingPlayer = NewObject<UMediaPlayer>(this);
+            MissionLoadingPlayer->PlayOnOpen = true;
+            MissionLoadingTexture = NewObject<UMediaTexture>(this);
+            MissionLoadingTexture->SetMediaPlayer(MissionLoadingPlayer);
+            MissionLoadingTexture->UpdateResource();
+            if (MissionLoadingPlayer->OpenFile(VideoPath))
+            {
+                FSlateBrush Video;
+                Video.DrawAs = ESlateBrushDrawType::Image;
+                Video.ImageType = ESlateBrushImageType::FullColor;
+                Video.SetResourceObject(MissionLoadingTexture);
+                Video.SetImageSize(FVector2D(1920, 1080));
+                const auto Brush = FDeferredCleanupSlateBrush::CreateBrush(Video);
+                LoadingMovie = SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                    [SNew(SImage).Image_Lambda([Brush] { return Brush->GetSlateBrush(); })];
+                if (FSlateApplication::IsInitialized())
+                {
+                    MissionLoadingMovieInput = MakeShared<FMissionLoadingMovieInput>(
+                        FSimpleDelegate::CreateWeakLambda(this, [this]
+                        {
+                            bMissionLoadingMovieSkipped = true;
+                            CloseMissionLoadingMovie();
+                        }));
+                    FSlateApplication::Get().RegisterInputPreProcessor(MissionLoadingMovieInput);
+                }
+                UE_LOG(LogTemp, Log, TEXT("[MissionBriefing] Requested loading video: %s"), *VideoPath);
+            }
+            else
+            {
+                CloseMissionLoadingMovie();
+            }
+        }
+    }
+    const FText MissionName = ToTextFromUtf8(MissionPtr->GetName());
+    const FString RegionName = ToTextFromUtf8(MissionPtr->GetRegion()).ToString().TrimStartAndEnd();
+    const FText Destination = FText::FromString(RegionName.IsEmpty() || RegionName.Equals(SystemName, ESearchCase::IgnoreCase)
+        ? SystemName : SystemName + TEXT("  \u00b7  ") + RegionName);
+    const auto ShowLoadingMovie = [WeakBriefing]
+    {
+        const auto* Briefing = WeakBriefing.Get();
+        return Briefing && Briefing->MissionLoadingPlayer && Briefing->MissionLoadingPlayer->IsPlaying()
+            && Briefing->MissionLoadingTexture && Briefing->MissionLoadingTexture->GetWidth() > 2;
+    };
+    const auto FighterWarmup = [WeakBriefing]() -> TOptional<float>
+    {
+        if (const auto* Briefing = WeakBriefing.Get())
+            if (const auto* Instance = Briefing->GetGameInstance())
+                if (const auto* Runtime = Instance->GetSubsystem<USSWRuntimeSubsystem>())
+                    return Runtime->GetFighterVisualWarmupProgress();
+        return {};
+    };
+    const FLinearColor Accent(0.33f, 0.76f, 0.97f);
     MissionSceneCover = SNew(SBorder)
         .Visibility(EVisibility::HitTestInvisible)
+        .Padding(0)
         .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-        .BorderBackgroundColor(FLinearColor::Black);
+        .BorderBackgroundColor(FLinearColor(0.007f, 0.011f, 0.021f))
+        [
+            SNew(SOverlay)
+            + SOverlay::Slot()
+            [
+                SNew(SBox).Visibility_Lambda([ShowLoadingMovie]
+                    { return ShowLoadingMovie() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })[LoadingArtwork]
+            ]
+            + SOverlay::Slot()
+            [
+                SNew(SBox).Visibility_Lambda([ShowLoadingMovie]
+                    { return ShowLoadingMovie() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[LoadingMovie]
+            ]
+            + SOverlay::Slot().VAlign(VAlign_Bottom)
+            [
+                SNew(SBorder)
+                .Padding(FMargin(42.f, 20.f, 42.f, 27.f))
+                .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+                .BorderBackgroundColor(FLinearColor(0.009f, 0.019f, 0.034f, 0.96f))
+                [
+                    SNew(SVerticalBox)
+                    + SVerticalBox::Slot().AutoHeight()
+                    [
+                        SNew(STextBlock).Text(Destination)
+                        .Font(MissionUIStyle::GetInfoLabelFont(16)).ColorAndOpacity(Accent)
+                    ]
+                    + SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 12.f)
+                    [
+                        SNew(STextBlock).Text(MissionName).AutoWrapText(true)
+                        .Font(MissionUIStyle::GetHeaderFont(34)).ColorAndOpacity(FLinearColor::White)
+                    ]
+                    + SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
+                    [
+                        SNew(STextBlock)
+                        .Font(MissionUIStyle::GetInfoValueFont(15))
+                        .ColorAndOpacity(FLinearColor(0.69f, 0.78f, 0.87f))
+                        .Text_Lambda([WeakBriefing, FighterWarmup]
+                        {
+                            const auto* Briefing = WeakBriefing.Get();
+                            const float Progress = Briefing ? Briefing->MissionLoadProgress : 0.f;
+                            if (Progress >= 1.f)
+                                return NSLOCTEXT("MissionLoading", "Ready", "Ready to enter");
+                            if (FighterWarmup())
+                                return NSLOCTEXT("MissionLoading", "FighterVisuals", "Preparing fighter visuals");
+                            if (Progress >= .85f)
+                                return NSLOCTEXT("MissionLoading", "View", "Preparing the flight view");
+                            if (Progress > 0.f)
+                                return NSLOCTEXT("MissionLoading", "Mission", "Preparing the mission");
+                            return NSLOCTEXT("MissionLoading", "Load", "Loading the star system");
+                        })
+                    ]
+                    + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+                    [
+                        SNew(SBox).MinDesiredWidth(360.f).HeightOverride(5.f)
+                        [
+                            SNew(SProgressBar)
+                            .FillColorAndOpacity(Accent)
+                            .Percent_Lambda([WeakBriefing, FighterWarmup]() -> TOptional<float>
+                            {
+                                if (const auto Warmup = FighterWarmup())
+                                    return FMath::Lerp(.65f, .85f, Warmup.GetValue());
+                                if (const auto* Briefing = WeakBriefing.Get(); Briefing && Briefing->MissionLoadProgress > 0.f)
+                                    return Briefing->MissionLoadProgress;
+                                return {};
+                            })
+                        ]
+                    ]
+                    + SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)
+                    [
+                        SNew(STextBlock).Text(NSLOCTEXT("MissionLoading", "SkipVideo", "Esc · Skip video"))
+                        .Font(MissionUIStyle::GetLimerickFont(13)).ColorAndOpacity(Accent)
+                        .Visibility_Lambda([ShowLoadingMovie]
+                            { return ShowLoadingMovie() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+                    ]
+                ]
+            ]
+        ];
     Viewport->AddViewportWidgetContent(MissionSceneCover.ToSharedRef(), 999);
+    if (World->GetNetMode() == NM_Standalone && GEngine && CVarPauseMissionLoadingGC.GetValueOnGameThread() &&
+        !GEngine->IsGarbageCollectionPaused())
+    {
+        GEngine->PauseGarbageCollection();
+        bOwnsMissionLoadingGCPause = true;
+    }
     bool bLoadStarted = false;
     MissionSystemLevel = ULevelStreamingDynamic::LoadLevelInstance(
         World, PackagePath, FVector::ZeroVector, FRotator::ZeroRotator, bLoadStarted);

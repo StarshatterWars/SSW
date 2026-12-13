@@ -17,6 +17,7 @@
 class UTextBlock;
 class UCheckBox;
 class UBorder;
+class UNativeWidgetHost;
 
 
 UCLASS()
@@ -39,6 +40,7 @@ private:
 	UPROPERTY(meta = (BindWidgetOptional)) UCheckBox* NewsVisited;
 
 	UPROPERTY(meta = (BindWidgetOptional)) UBorder* SelectionBorder = nullptr;
+	UPROPERTY(Transient) TObjectPtr<UNativeWidgetHost> ReportIcon;
 
 protected:
 	void ApplySelectionVisual();

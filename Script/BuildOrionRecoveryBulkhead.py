@@ -9,6 +9,8 @@ OUTPUT = ROOT / "ArtSource/GameFBX/OrionRecoveryBulkhead"
 NAME = "SM_OrionRecoveryShutterBulkhead"
 OPENING_WIDTH = 60.0
 OPENING_HEIGHT = 19.2
+HALF_BAY_WIDTH = 79.0
+BAY_CEILING_HEIGHT = 40.0
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.unit_settings.system = "METRIC"
 bpy.context.preferences.filepaths.save_version = 0
@@ -63,7 +65,7 @@ def mirror_range(sign, a, b):
 
 
 for sign in (-1, 1):
-    x0,x1 = mirror_range(sign, 30.0, 38.0)
+    x0,x1 = mirror_range(sign, OPENING_WIDTH / 2, HALF_BAY_WIDTH)
     jamb = (x0,x1,-2.65,2.65,-.10,19.2)
     block("Hull jamb", jamb, armor)
     block(f"UCX_{NAME}_{len(collisions):02}", jamb, collision=True)
@@ -76,8 +78,11 @@ for sign in (-1, 1):
         x0,x1 = mirror_range(sign,32.5,36.75)
         for height in (1.25,7.0,12.75):
             block("Jamb reinforcement plate", (x0,x1,y0,y1,height,height+4.8), armor)
+        for span in (43., 56., 69.):
+            x0,x1 = mirror_range(sign, span, span + .42)
+            block("Outer bulkhead panel seam", (x0,x1,y0,y1,.30,19.2), recess)
 
-header = (-38.0,38.0,-2.65,2.65,19.2,26.5)
+header = (-HALF_BAY_WIDTH,HALF_BAY_WIDTH,-2.65,2.65,OPENING_HEIGHT,BAY_CEILING_HEIGHT)
 block("Continuous load header", header, armor)
 block(f"UCX_{NAME}_{len(collisions):02}", header, collision=True)
 block("Upper shutter pocket", (-30.4,30.4,-1.1,1.1,19.2,20.5), recess)
@@ -100,6 +105,8 @@ bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
 vertices = [frame.matrix_world @ v.co for v in frame.data.vertices]
 assert all(abs(v.x) >= OPENING_WIDTH/2-.001 or v.z >= OPENING_HEIGHT-.001 for v in vertices)
 assert min(v.x for v in vertices) == -max(v.x for v in vertices)
+assert max(v.x for v in vertices) == HALF_BAY_WIDTH
+assert max(v.z for v in vertices) == BAY_CEILING_HEIGHT
 assert len(collisions) == 3
 for part in collisions:
     part.select_set(True)

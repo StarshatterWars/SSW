@@ -1,6 +1,7 @@
 #include "CmdIntelDlg.h"
 #include "MissionText.h"
 #include "RecordedCutsceneDlg.h"
+#include "CutsceneReplayDlg.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "CampaignSave.h"
 #include "FactionBriefingCatalog.h"
@@ -29,6 +30,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "AudioRouting.h"
 #include "Engine/Texture2D.h"
+#include "Misc/PackageName.h"
+#include "HAL/FileManager.h"
 
 #include "IntelListObject.h"
 #include "IntelLVElement.h"
@@ -204,15 +207,13 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
 		ColumnsSlot->SetZOrder(10);
 	}
 
-	auto MakeText = [this](const FString& Value, int32 Size, const FLinearColor& Color)->UTextBlock*
+	auto MakeText = [this](const FString& Value, int32 Size, const FLinearColor& Color, bool bHeading = false)->UTextBlock*
 	{
 		UTextBlock* Text = WidgetTree->ConstructWidget<UTextBlock>();
 		Text->SetText(FText::FromString(Value));
 		Text->SetColorAndOpacity(FSlateColor(Color));
 		Text->SetAutoWrapText(true);
-		FSlateFontInfo Font = Text->GetFont();
-		Font = MissionUIStyle::GetRowFont(FMath::Min(Size,16));
-		Text->SetFont(Font);
+		Text->SetFont(bHeading ? MissionUIStyle::GetSerpentineFont(Size) : MissionUIStyle::GetLimerickFont(Size));
 		return Text;
 	};
 
@@ -232,7 +233,7 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
 		LeftSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 		LeftSlot->SetPadding(FMargin(0.f, 0.f, 8.f, 0.f));
 	}
-	LeftContents->AddChildToVerticalBox(MakeText(TEXT("INTEL"), 18, FLinearColor(0.95f, 0.97f, 1.f)));
+	LeftContents->AddChildToVerticalBox(MakeText(TEXT("INTEL"), 18, FLinearColor(0.95f, 0.97f, 1.f), true));
 	IntelCountText = MakeText(TEXT("0 REPORTS"), 14, FLinearColor(0.71f, 0.81f, 0.88f));
 	LeftContents->AddChildToVerticalBox(IntelCountText)->SetPadding(FMargin(0.f, 4.f, 0.f, 12.f));
 	// Replace the Blueprint list with a native virtualized report list.
@@ -257,7 +258,7 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
 	RightOutline->SetBrushColor(FlightPanelStyle::DividerColor());
 	UBorder* RightCard = WidgetTree->ConstructWidget<UBorder>();
 	RightCard->SetPadding(FMargin(16.f));
-	RightCard->SetBrushColor(FLinearColor(0.08f, 0.08f, 0.08, 0.96f));
+	RightCard->SetBrushColor(FLinearColor(0.08f, 0.08f, 0.08f, 0.96f));
 	UScrollBox* RightScroll = WidgetTree->ConstructWidget<UScrollBox>();
 	UVerticalBox* RightContents = WidgetTree->ConstructWidget<UVerticalBox>();
 	RightScroll->AddChild(RightContents);
@@ -268,12 +269,15 @@ void UCmdIntelDlg::BuildTwoPanelLayout()
 		RightSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 		RightSlot->SetPadding(FMargin(8.f, 0.f, 0.f, 0.f));
 	}
-	RightContents->AddChildToVerticalBox(MakeText(TEXT("REPORT"), 18, FLinearColor(0.95f, 0.97f, 1.f)))->SetPadding(FMargin(0.f, 0.f, 0.f, 12.f));
-	if (!IntelNameText) IntelNameText = MakeText(TEXT("SELECT A REPORT"), 22, FLinearColor(0.95f, 0.97f, 1.f));
+	RightContents->AddChildToVerticalBox(MakeText(TEXT("REPORT"), 18, FLinearColor(0.95f, 0.97f, 1.f), true))->SetPadding(FMargin(0.f, 0.f, 0.f, 12.f));
+	if (!IntelNameText) IntelNameText = MakeText(TEXT("SELECT A REPORT"), 22, FLinearColor(0.95f, 0.97f, 1.f), true);
+	IntelNameText->SetFont(MissionUIStyle::GetSerpentineFont(22));
 	if (!IntelSourceText) IntelSourceText = MakeText(TEXT(""), 13, FLinearColor(0.71f, 0.81f, 0.88f));
 	if (!IntelLocationText) IntelLocationText = MakeText(TEXT(""), 13, FLinearColor(0.71f, 0.81f, 0.88f));
 	if (!IntelDateText) IntelDateText = MakeText(TEXT(""), 13, FLinearColor(0.71f, 0.81f, 0.88f));
 	if (!IntelMessageText) IntelMessageText = MakeText(TEXT(""), 13, FLinearColor(0.95f, 0.97f, 1.f));
+	for (UTextBlock* Caption : {IntelSourceText, IntelLocationText, IntelDateText, IntelMessageText})
+		Caption->SetFont(MissionUIStyle::GetLimerickFont(13));
 	if (!IntelImage) IntelImage = WidgetTree->ConstructWidget<UImage>();
 	IntelImage->SetVisibility(ESlateVisibility::Collapsed);
 
@@ -727,6 +731,9 @@ void UCmdIntelDlg::SetSelectedIntelData(UIntelListObject* Item)
                 ? Save->HasPlayedScene(UTF8_TO_TCHAR(Entry->SceneFile())) : false;
             // The training introduction is available as the training archive's first entry.
             bSeen |= CampaignPtr && CampaignPtr->GetCampaignId()==1;
+            if (CampaignPtr)
+                bSeen |= IFileManager::Get().FileExists(*URecordedCutsceneDlg::MoviePath(
+                    CampaignPtr->GetCampaignId(), UTF8_TO_TCHAR(Entry->SceneFile())));
         }
         ReplayButton->SetVisibility(Entry && Entry->SceneFile() && *Entry->SceneFile()?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
         ReplayButton->SetIsEnabled(bSeen);
@@ -896,6 +903,9 @@ void UCmdIntelDlg::OnSaveClicked()
 
 FString UCmdIntelDlg::GetIntelImageAssetPath(const FString& IntelImageName) const
 {
+	if (UIntelListObject::IsMailArtwork(IntelImageName))
+		return TEXT("/Game/UI/Intel/Mail.Mail");
+
 	if (IntelImageName.IsEmpty() ||
 		IntelImageName.Equals(TEXT("Empty"), ESearchCase::IgnoreCase))
 	{
@@ -917,6 +927,9 @@ FString UCmdIntelDlg::GetIntelImageAssetPath(const FString& IntelImageName) cons
     FString ImageToken = IntelImageName;
     ImageToken.ReplaceInline(TEXT("\\"), TEXT("/"));
     const FString ImageName = FPaths::GetBaseFilename(ImageToken);
+    const FString IntelPackage = FString::Printf(TEXT("/Game/UI/Intel/%s/%s"), *CampaignFolder, *ImageName);
+    if (FPackageName::DoesPackageExist(IntelPackage))
+        return IntelPackage + TEXT(".") + ImageName;
 
 	const FString AssetPath = FString::Printf(
 		TEXT("/Game/UI/Campaigns/%s/%s.%s"),
@@ -1053,24 +1066,52 @@ void UCmdIntelDlg::BackToIntelList()
     if (ReportPages) ReportPages->SetActiveWidgetIndex(0);
 }
 
+FReply UCmdIntelDlg::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
+{
+    if (ReplayPanel && Event.GetKey() == EKeys::Escape)
+    {
+        CloseReplay();
+        return FReply::Handled();
+    }
+    return Super::NativeOnPreviewKeyDown(Geometry, Event);
+}
+
 void UCmdIntelDlg::OnReplayClicked()
 {
-    int32 Index=INDEX_NONE;CombatEvent* Entry=GetSelectedEvent(Index);
-    if(!Entry || !ReplayPage || !ReplayButton || !ReplayButton->GetIsEnabled())return;
-    auto* Data=GetGameInstance()?GetGameInstance()->GetSubsystem<UStarshatterGameDataSubsystem>():nullptr;
-    const int32 Number=CampaignPtr?CampaignPtr->GetCampaignId():1;
-    const FS_Campaign* Story=Data?Data->GetCampaignByIndex1Based(Number):nullptr;
-    if(!Story)return;
-    for(const auto& Scene:Story->Missions)
-        if(Scene.Scene.Equals(UTF8_TO_TCHAR(Entry->SceneFile()),ESearchCase::IgnoreCase))
+    int32 Index = INDEX_NONE;
+    const CombatEvent* Entry = GetSelectedEvent(Index);
+    if (!Entry || !Entry->SceneFile() || !*Entry->SceneFile() || !ReplayPage || !ReplayButton || !ReplayButton->GetIsEnabled()) return;
+
+    const int32 Number = CampaignPtr ? CampaignPtr->GetCampaignId() : 1;
+    const FString SceneName = UTF8_TO_TCHAR(Entry->SceneFile());
+    const FString Movie = URecordedCutsceneDlg::MoviePath(Number, SceneName);
+    CloseReplay();
+    if (IFileManager::Get().FileExists(*Movie))
+        if (auto* Recorded = CreateWidget<URecordedCutsceneDlg>(GetOwningPlayer()))
         {
+            ReplayPage->AddChildToVerticalBox(Recorded)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+            ReplayPanel = Recorded;
+            if (Recorded->LoadMovie(Movie))
+            {
+                ReportPages->SetActiveWidgetIndex(2);
+                return;
+            }
             CloseReplay();
-            ReplayPanel=CreateWidget<URecordedCutsceneDlg>(GetOwningPlayer());
-            if(!ReplayPanel)return;
-            ReplayPage->AddChildToVerticalBox(ReplayPanel)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-            ReplayPanel->TakeWidget();ReplayPanel->LoadMovie(URecordedCutsceneDlg::MoviePath(Number,Scene.Scene));
-            ReportPages->SetActiveWidgetIndex(2);return;
         }
+
+    auto* Data = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStarshatterGameDataSubsystem>() : nullptr;
+    const FS_Campaign* Story = Data ? Data->GetCampaignByIndex1Based(Number) : nullptr;
+    if (!Story) return;
+    const FS_CampaignMission* Scene = Story->Missions.FindByPredicate([&SceneName](const FS_CampaignMission& Candidate)
+        { return Candidate.Scene.Equals(SceneName, ESearchCase::IgnoreCase); });
+    if (!Scene) return;
+    if (auto* Scripted = CreateWidget<UCutsceneReplayDlg>(GetOwningPlayer()))
+    {
+        ReplayPage->AddChildToVerticalBox(Scripted)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        Scripted->LoadReplay(*Scene, Number);
+        ReplayPanel = Scripted;
+        ReportPages->SetActiveWidgetIndex(2);
+    }
 }
 void UCmdIntelDlg::CloseReplay()
 {

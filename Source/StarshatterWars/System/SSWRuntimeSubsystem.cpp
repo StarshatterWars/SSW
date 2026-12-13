@@ -14,6 +14,7 @@
 #include "WeaponBlueprintResolver.h"
 #include "WeaponDesignRegistry.h"
 #include "DynamicRHI.h"
+#include "FighterActor.h"
 #include "MissionElement.h"
 #include "ShipVisualCatalog.h"
 #include "JanekStationShipActor.h"
@@ -1508,12 +1509,37 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
         ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
     RuntimeShipVisualLifetime::ConfigureSpawn(Params,*World);
-    AShipActor* ShipActor =
-        World->SpawnActor<AShipActor>(
-            BPClass,
-            SpawnLoc,
-            FRotator::ZeroRotator,
-            Params);
+    const double UnitsPerMeter = GetPresentationUnitsPerMeter(RuntimeShip->GetRegion());
+    AShipActor* ShipActor = nullptr;
+    for (int32 Index = PreparedFighterVisuals.Num() - 1; Index >= 0; --Index)
+    {
+        auto& Prepared = PreparedFighterVisuals[Index];
+        AShipActor* Candidate = Prepared.Actor.Get();
+        if (!Candidate)
+        {
+            PreparedFighterVisuals.RemoveAtSwap(Index);
+            continue;
+        }
+        if (Prepared.Design != Design || Candidate->GetClass() != BPClass || Prepared.UnitsPerMeter != UnitsPerMeter)
+            continue;
+
+        TRACE_CPUPROFILER_EVENT_SCOPE(SSW_UseWarmFighter);
+        Candidate->SetActorLocation(SpawnLoc, false, nullptr, ETeleportType::TeleportPhysics);
+        for (const FSuspendedFighterActor& State : Prepared.SuspendedActors)
+            if (AActor* Part = State.Actor.Get())
+            {
+                Part->SetActorEnableCollision(State.bCollision);
+                Part->SetActorTickEnabled(State.bTicking);
+                Part->SetActorHiddenInGame(State.bHidden);
+                for (const auto& Component : State.TickingComponents)
+                    if (UActorComponent* Ticking = Component.Get()) Ticking->SetComponentTickEnabled(true);
+            }
+        ShipActor = Candidate;
+        PreparedFighterVisuals.RemoveAtSwap(Index);
+        break;
+    }
+    if (!ShipActor)
+        ShipActor = World->SpawnActor<AShipActor>(BPClass, SpawnLoc, FRotator::ZeroRotator, Params);
 
     if (!ShipActor)
     {
@@ -1539,7 +1565,7 @@ USSWRuntimeSubsystem::SpawnVisualForRuntimeShip(Ship* RuntimeShip)
         DesignName.Equals(TEXT("Processing Facility"), ESearchCase::IgnoreCase) ||
         DesignName.Equals(TEXT("Shipyard"), ESearchCase::IgnoreCase))
         ShipActor->SetActorScale3D(FVector(Row->Scale));
-    ShipActor->SetPresentationUnitsPerMeter(GetPresentationUnitsPerMeter(RuntimeShip->GetRegion()));
+    ShipActor->SetPresentationUnitsPerMeter(UnitsPerMeter);
     // Bind measures navigation/collision bounds in simulation metres.
     ShipActor->BindRuntimeShip(RuntimeShip);
     auto* Janek = bJanekAirbase ? Cast<AJanekStationShipActor>(ShipActor) : nullptr;
@@ -1786,6 +1812,94 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
     }
 }
 
+void USSWRuntimeSubsystem::QueueFighterVisualWarmup(Mission& Scenario)
+{
+    if (!GetWorld() || GetWorld()->GetNetMode() != NM_Standalone || GUsingNullRHI ||
+        !SimInstance || !SimInstance->GetActiveRegion())
+        return;
+
+    constexpr int32 ReservePerDesign = 4;
+    constexpr int32 MaximumReserve = 24;
+    TMap<const ShipDesign*, int32> Queued;
+    for (ListIter<MissionElement> Element = Scenario.GetElements(); ++Element;)
+    {
+        if (FighterVisualRequests.Num() >= MaximumReserve) break;
+        const FShipDesign* Row = Element->GetShipDesign();
+        if (!Row || Element->Count() <= 0 || !Element->IsSquadron() || !Element->IsDropship()) continue;
+        const FName Key(*Row->ShipName);
+        UClass* Class = MissionShipPresentationClasses.FindRef(Key);
+        if (!Class)
+        {
+            Class = ShipVisualCatalog::Resolve(Row->ShipName, Row->Model);
+            if (Class) MissionShipPresentationClasses.Add(Key, Class);
+        }
+        // The Zodiac initializes its walkable cabin when bound to a live ship.
+        if (!Class || !Class->IsChildOf(AFighterActor::StaticClass()) || Class->IsChildOf(AZodiacShipActor::StaticClass()))
+            continue;
+        const ShipDesign* Design = ShipDesignRegistry::FindLegacy(Key);
+        if (!Design) continue;
+        int32& Count = Queued.FindOrAdd(Design);
+        const int32 ToQueue = FMath::Min3(Element->Count(), ReservePerDesign - Count, MaximumReserve - FighterVisualRequests.Num());
+        for (int32 Index = 0; Index < ToQueue; ++Index)
+            FighterVisualRequests.Add({Design, Key, Row->Scale});
+        Count += ToQueue;
+    }
+}
+
+TOptional<float> USSWRuntimeSubsystem::GetFighterVisualWarmupProgress() const
+{
+    if (FighterVisualRequestsCompleted >= FighterVisualRequests.Num() || !SimInstance || !SimInstance->GetActiveRegion())
+        return {};
+    return float(FighterVisualRequestsCompleted) / FighterVisualRequests.Num();
+}
+
+void USSWRuntimeSubsystem::AdvanceFighterVisualWarmup()
+{
+    if (FighterVisualRequestsCompleted >= FighterVisualRequests.Num() || !GetWorld() ||
+        !SimInstance || !SimInstance->GetActiveRegion())
+        return;
+
+    TRACE_CPUPROFILER_EVENT_SCOPE(SSW_WarmFighter);
+    const FFighterVisualRequest& Request = FighterVisualRequests[FighterVisualRequestsCompleted++];
+    const double UnitsPerMeter = GetPresentationUnitsPerMeter(SimInstance->GetActiveRegion());
+    FActorSpawnParameters Params;
+    Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    RuntimeShipVisualLifetime::ConfigureSpawn(Params, *GetWorld());
+    if (UClass* Class = MissionShipPresentationClasses.FindRef(Request.ClassKey))
+        if (AShipActor* Actor = GetWorld()->SpawnActor<AShipActor>(Class, FVector::ZeroVector, FRotator::ZeroRotator, Params))
+        {
+            if (FMath::IsFinite(Request.HullScale) && Request.HullScale > 0.f)
+                Actor->SetActorScale3D(FVector(Request.HullScale));
+            Actor->SetPresentationUnitsPerMeter(UnitsPerMeter);
+            Actor->PrepareLaunchVisual(*Request.Design);
+
+            auto& Prepared = PreparedFighterVisuals.AddDefaulted_GetRef();
+            Prepared.Actor = Actor;
+            Prepared.Design = Request.Design;
+            Prepared.UnitsPerMeter = UnitsPerMeter;
+            TArray<AActor*> Parts{Actor};
+            Actor->GetAttachedActors(Parts, false, true);
+            for (AActor* Part : Parts)
+                if (IsValid(Part))
+                {
+                    auto& State = Prepared.SuspendedActors.AddDefaulted_GetRef();
+                    State.Actor = Part;
+                    State.bHidden = Part->IsHidden();
+                    State.bCollision = Part->GetActorEnableCollision();
+                    State.bTicking = Part->IsActorTickEnabled();
+                    Part->SetActorHiddenInGame(true);
+                    Part->SetActorEnableCollision(false);
+                    Part->SetActorTickEnabled(false);
+                    for (UActorComponent* Component : TInlineComponentArray<UActorComponent*>(Part))
+                        if (Component && Component->IsComponentTickEnabled())
+                        {
+                            State.TickingComponents.Add(Component);
+                            Component->SetComponentTickEnabled(false);
+                        }
+                }
+        }
+}
+
 void USSWRuntimeSubsystem::BeginMissionPresentation(ASystemSceneBuilder* Builder, Mission* Scenario)
 {
     EndMissionPresentation();
@@ -1845,6 +1959,11 @@ void USSWRuntimeSubsystem::EndMissionPresentation()
     SelectedJumpRoute.Reset();
     MissionWeaponPresentationAssets.Reset();
     MissionShipPresentationClasses.Reset();
+    FighterVisualRequests.Reset();
+    FighterVisualRequestsCompleted = 0;
+    for (const FPreparedFighterVisual& Prepared : PreparedFighterVisuals)
+        if (AShipActor* Actor = Prepared.Actor.Get()) Actor->Destroy();
+    PreparedFighterVisuals.Reset();
     if(auto* Surface=NativeTerrain.Get())Surface->Destroy();NativeTerrain.Reset();
     ClearMissionWaypoints();
     ClearProjectileVisuals();
