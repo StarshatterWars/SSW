@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R45_MarakanStory.VO_R45_MarakanStory"
+  },
+  "briefingVoiceOver": "Hold Shadow Canyon’s starbase. Intercept Echo and keep the landing corridor open for our returning crews. That field must remain operational.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

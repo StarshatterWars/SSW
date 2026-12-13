@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R213_MarakanCampaign3.VO_R213_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "Alliance scouts have found the Borova staging lane. Launch your Raptor, shield Hegemony Pursuit, and stop Vanguard. Hold to the recovery corridor.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

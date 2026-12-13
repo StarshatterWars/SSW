@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R205_MarakanCampaign2.VO_R205_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Our Dantari allies are falling back toward Jalah. Shield Separatist Rear Guard and turn Vanguard aside. Bring our crews home.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

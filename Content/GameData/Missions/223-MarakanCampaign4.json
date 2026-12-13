@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R223_MarakanCampaign4.VO_R223_MarakanCampaign4"
+  },
+  "briefingVoiceOver": "Kolchev’s picket must reach the next line. Take your Raptor, protect Hegemony Interceptors, and turn Vanguard aside. Recover with the picket intact.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 125,

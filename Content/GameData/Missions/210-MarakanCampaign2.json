@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R210_MarakanCampaign2.VO_R210_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "The Alliance has opened a breach at Trellis. Cover Trellis Raiders while the cordon reforms. Defeat Avengers and keep neutral traffic clear.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

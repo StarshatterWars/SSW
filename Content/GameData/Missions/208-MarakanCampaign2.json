@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R208_MarakanCampaign2.VO_R208_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Archon and Stalwart are pressing Khaital. Give Ironhelm time to regroup under Mattock’s cover. Break Vanguard’s advance and recover safely.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

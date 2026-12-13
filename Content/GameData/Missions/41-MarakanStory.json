@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R41_MarakanStory.VO_R41_MarakanStory"
+  },
+  "briefingVoiceOver": "Archon has crossed into Aram. Shield Orten and drive off Delta. The border picket marks the limit of your pursuit.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 60,

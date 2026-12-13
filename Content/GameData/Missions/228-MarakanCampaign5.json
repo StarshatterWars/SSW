@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R228_MarakanCampaign5.VO_R228_MarakanCampaign5"
+  },
+  "briefingVoiceOver": "The Zolon pursuit has reached Volante. Take your Avenger and protect Hegemony Rear Guard. Keep the final recovery corridor open for our surviving crews.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 150,

@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R222_MarakanCampaign4.VO_R222_MarakanCampaign4"
+  },
+  "briefingVoiceOver": "Loris is withdrawing under fire. Launch your Raptor and escort Hegemony Supply Tender. Break the Brotherhood attack before the raiders reach the convoy.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 125,

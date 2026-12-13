@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R44_MarakanStory.VO_R44_MarakanStory"
+  },
+  "briefingVoiceOver": "Mustang is closing on Sidus. Break the strike and cover the destroyer’s withdrawal under Orinoco’s screen. Fleet Command requires both ships intact.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 90,

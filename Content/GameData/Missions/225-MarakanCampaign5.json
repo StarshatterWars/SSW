@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R225_MarakanCampaign5.VO_R225_MarakanCampaign5"
+  },
+  "briefingVoiceOver": "Radix holds the withdrawal route. Take your Avenger and protect Hegemony Interceptors at the junction. Break the Zolon strike and return to the carrier.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 150,

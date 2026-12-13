@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R42_MarakanStory.VO_R42_MarakanStory"
+  },
+  "briefingVoiceOver": "The Loris garrison depends on Ascentia. Break Condor’s attack and see the freighter through. The Alliance escort is a secondary concern.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 70,

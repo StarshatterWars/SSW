@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T6.VO_Marakan_T6"
+  },
+  "briefingVoiceOver": "Take command of Mahan. Locate Tarkis and confirm its identity before you engage. Keep the surrounding traffic clear of the exercise.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,

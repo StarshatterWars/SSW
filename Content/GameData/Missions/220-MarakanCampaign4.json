@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R220_MarakanCampaign4.VO_R220_MarakanCampaign4"
+  },
+  "briefingVoiceOver": "The ambassador’s route through Tarsus has been compromised. Take your Raptor, shield Rogue Interceptors, and stop Vanguard. Keep the recovery lane open.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 125,

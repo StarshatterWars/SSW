@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T7.VO_Marakan_T7"
+  },
+  "briefingVoiceOver": "The bridge of Manticore is yours for this trial. Direct the fighter wings against Isham’s training drones and keep the deck operating.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,

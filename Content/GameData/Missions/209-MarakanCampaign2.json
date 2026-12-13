@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R209_MarakanCampaign2.VO_R209_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Kendra is exposed near Tal Vesta. Cover the ship and intercept Vanguard. The observatory and its civilian crews are outside your orders.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R219_MarakanCampaign4.VO_R219_MarakanCampaign4"
+  },
+  "briefingVoiceOver": "Aram has requested relief. Take your Raptor and defend Outpost Patrol. Turn Vanguard aside before it can pin down our relief ships.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 125,

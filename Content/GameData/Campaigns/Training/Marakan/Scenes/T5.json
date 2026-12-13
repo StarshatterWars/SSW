@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T5.VO_Marakan_T5"
+  },
+  "briefingVoiceOver": "Fleet Command entrusts you with Carlisle. Use the Isham drones to qualify on frigate weapons, then rendezvous with Manticore.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,

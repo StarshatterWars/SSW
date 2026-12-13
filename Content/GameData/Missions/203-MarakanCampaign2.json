@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R203_MarakanCampaign2.VO_R203_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Stalwart is moving toward Renser. Screen Hegemony Interceptors while they confirm the fleet movement. Break Vanguard’s approach and preserve our recovery lane.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

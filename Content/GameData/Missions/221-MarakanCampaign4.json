@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R221_MarakanCampaign4.VO_R221_MarakanCampaign4"
+  },
+  "briefingVoiceOver": "Zolon craft have entered Tarsus. Take your Raptor and intercept their strike flight before it reaches Hegemony Supply Tender. Recover to the carrier.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 125,

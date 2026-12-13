@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R43_MarakanStory.VO_R43_MarakanStory"
+  },
+  "briefingVoiceOver": "Tantalus supplies the fleet. Guard the mining station and intercept Alpha before its weapons reach the refinery. Return when the line is secure.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 80,

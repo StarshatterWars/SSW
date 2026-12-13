@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R224_MarakanCampaign5.VO_R224_MarakanCampaign5"
+  },
+  "briefingVoiceOver": "Zolon scouts are probing Garrison. Launch your Avenger, protect the Hegemony picket, and intercept the scouts before they locate our recovery route.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 150,

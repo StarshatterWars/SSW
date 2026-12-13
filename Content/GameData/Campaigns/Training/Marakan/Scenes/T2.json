@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T2.VO_Marakan_T2"
+  },
+  "briefingVoiceOver": "The Isham range is cleared. Launch your Raptor from Manticore, identify the practice drones, and engage. Recover on flight control’s order.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,

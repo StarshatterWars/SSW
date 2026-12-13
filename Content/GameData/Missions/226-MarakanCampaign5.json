@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R226_MarakanCampaign5.VO_R226_MarakanCampaign5"
+  },
+  "briefingVoiceOver": "Ramek is under Zolon attack. Launch your Avenger, protect Ramek Defense Wing, and keep the bay approach open for damaged crews.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 150,

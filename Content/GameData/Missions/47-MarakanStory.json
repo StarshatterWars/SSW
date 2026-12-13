@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R47_MarakanStory.VO_R47_MarakanStory"
+  },
+  "briefingVoiceOver": "Screen Goliath while our Dantari allies regroup over Korius. Contain Antares and its escort. Preserve our formation and return safely.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 120,

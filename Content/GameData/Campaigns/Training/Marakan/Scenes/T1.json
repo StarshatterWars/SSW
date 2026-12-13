@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_Marakan_T1.VO_Marakan_T1"
+  },
+  "briefingVoiceOver": "Flight Aspirant, report to Manticore. Take your Raptor through the Isham patrol pattern. Hold formation and recover when directed.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 0,

@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R207_MarakanCampaign2.VO_R207_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Archon is advancing into Solus. Protect Blockade Patrol and intercept Avengers. Keep the cordon intact and leave the carrier to Fleet Command.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

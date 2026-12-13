@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R206_MarakanCampaign2.VO_R206_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Harmony Station is sustaining the Alliance screen. Escort Kalon Strike into position and defeat Avengers. Civilian berths are under Fleet Command’s protection.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

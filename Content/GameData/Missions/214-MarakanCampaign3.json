@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R214_MarakanCampaign3.VO_R214_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "Diplomatic traffic is crossing Borova. Take your Raptor and protect Hegemony Interceptors from Vanguard. Keep civilian ships clear of the engagement.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

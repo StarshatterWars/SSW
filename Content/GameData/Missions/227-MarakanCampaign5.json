@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R227_MarakanCampaign5.VO_R227_MarakanCampaign5"
+  },
+  "briefingVoiceOver": "Garrison Military Laboratory is evacuating its staff. Take your Avenger, defend the facility, and stop the Zolon strike. Protect neutral rescue crews.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 150,

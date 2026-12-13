@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R216_MarakanCampaign3.VO_R216_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "Our rear guard buys time at Borova. Take your Raptor and drive Vanguard off Hegemony Rear Guard. Preserve the withdrawal.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

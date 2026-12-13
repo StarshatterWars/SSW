@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R217_MarakanCampaign3.VO_R217_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "The Silessia passage is contested. Take your Raptor, cover Hegemony Interceptors, and intercept Vanguard. Recover once our ships are through.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

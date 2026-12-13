@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R202_MarakanCampaign2.VO_R202_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "Our scouts hold the records Fleet Command requires. Cover Hegemony Scouts and intercept Vanguard before the Alliance can trace their withdrawal.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

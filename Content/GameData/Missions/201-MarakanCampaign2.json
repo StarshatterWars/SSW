@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R201_MarakanCampaign2.VO_R201_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "A Directorate courier is carrying emergency orders. Shield Separatist Pursuit and break Vanguard’s screen. Keep the chase clear of civilian traffic.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

@@ -13,6 +13,7 @@
 #include "TrainingTestRules.h"
 #include "Campaign.h"
 #include "Misc/PackageName.h"
+#include "Sound/SoundWave.h"
 #include "MissionArcRules.h"
 #include "AgentAI.h"
 #include "MissionRewardRules.h"
@@ -27,6 +28,24 @@
 #include "Engine/DataTable.h"
 #include "Serialization/JsonSerializer.h"
 #include "JsonObjectConverter.h"
+
+namespace
+{
+void CheckMarakanBriefing(FAutomationTestBase& Test, const Mission& Model, const FS_CampaignMission& Row)
+{
+    if (Row.RequiredEmpire != EEMPIRE_NAME::Marakan)
+        return;
+
+    Test.TestEqual(Row.MissionName + TEXT(" uses Mateo for the briefing"),
+        Model.GetRadioBriefingSpeaker(), FString(TEXT("Mateo")));
+    Test.TestEqual(Row.MissionName + TEXT(" uses the recorded transcript for captions"),
+        Model.GetBriefingCaptionText(), Row.BriefingVoiceOver);
+    const FString Recording = Model.GetBriefingVoiceOverAsset(TEXT("Mateo"));
+    auto* Audio = Recording.IsEmpty() ? nullptr : LoadObject<USoundWave>(nullptr, *Recording);
+    Test.TestTrue(Row.MissionName + TEXT(" resolves to a playable recording"), Audio && Audio->GetDuration() > 4.f);
+}
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampaignHeaderInformationTest,"Starshatter.Campaign.HeaderInformationJsonParity",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FCampaignHeaderInformationTest::RunTest(const FString&)
 {
@@ -94,6 +113,7 @@ bool FFactionStoryMissionTest::RunTest(const FString&)
   bool Routed=false;for(const auto& Pair:Agents->GetCatalog())if(Pair.Value.MissionIds.Contains(Row.Id)){Routed=true;TestEqual(TEXT("Story officer belongs to correct empire"),Pair.Value.Empire,Row.RequiredEmpire);TestEqual(TEXT("Officer uses mission system"),Pair.Value.System,Row.MissionSystem);}
   TestTrue(TEXT("New story has an issuing officer"),Routed);
   Mission Model(910000+Row.Id);if(!TestTrue(TEXT("New story provisions through real mission loader"),Model.LoadFromCampaignMissionData(Row)))continue;
+  CheckMarakanBriefing(*this, Model, Row);
   TestNotNull(TEXT("Opposed-side player is provisioned"),Model.GetPlayer());
   const auto* Player=Row.Element.FindByPredicate([](const auto& E){return E.Player>0;});if(!TestNotNull(TEXT("Explicit player element"),Player))continue;
   TestEqual(TEXT("Faction player uses opposing fleet IFF"),Player->IFFCode,2);
@@ -142,6 +162,7 @@ bool FFactionTrainingNativeTest::RunTest(const FString&)
    const auto* P=M.Element.FindByPredicate([](const auto& E){return E.Player>0;});if(TestNotNull(TEXT("Lesson provisions player"),P)){TestEqual(TEXT("Training player uses faction IFF"),P->IFFCode,2);TestNotNull(TEXT("Assigned hull resolves"),ShipDesignRegistry::Find(FName(*P->Design)));}
    for(const auto& E:M.Element)if(!E.Design.IsEmpty())TestNotNull(*FString::Printf(TEXT("Native training design %s"),*E.Design),ShipDesignRegistry::Find(FName(*E.Design)));
    Mission Model(M.Id);TestTrue(TEXT("Actual native mission loader provisions lesson"),Model.LoadFromCampaignMissionData(M));TestNotNull(TEXT("Native mission has player craft"),Model.GetPlayer());
+   CheckMarakanBriefing(*this, Model, M);
    const int32 Ids[]={M.Id};Journal.Request(Pilot,Ids,TEXT("Faction instructor"));TestTrue(TEXT("Lesson accepted"),Journal.Accept(Pilot,M.Id));TestTrue(TEXT("Lesson started"),Journal.Start(Pilot,M.Id));TestTrue(TEXT("Lesson completed"),Journal.Resolve(Pilot,M.Id,true));
    AgentAI Reload;TestTrue(TEXT("Training progression survives restart"),Reload.RestoreJournal(Journal.SaveJournal()));Journal=MoveTemp(Reload);TestTrue(TEXT("Completed lesson retained"),Journal.IsCompleted(Pilot,M.Id));
    if(M.Id==105)

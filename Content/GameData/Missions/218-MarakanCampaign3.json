@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R218_MarakanCampaign3.VO_R218_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "Brotherhood raiders are closing on our Vesta withdrawal. Take your Raptor, shield Hegemony Supply Tender, and clear the route for recovery.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

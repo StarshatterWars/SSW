@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R46_MarakanStory.VO_R46_MarakanStory"
+  },
+  "briefingVoiceOver": "Wraith and Nemesis are hunting the Paragon screen. Protect Parthan and drive Wraith out of the approach. Leave neutral shipping clear.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 110,

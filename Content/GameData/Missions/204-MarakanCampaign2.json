@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R204_MarakanCampaign2.VO_R204_MarakanCampaign2"
+  },
+  "briefingVoiceOver": "An armed Alliance escort is testing the Trellis cordon. Protect Separatist Raiders and intercept Vanguard. Leave the relief transport and its passengers clear.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 75,

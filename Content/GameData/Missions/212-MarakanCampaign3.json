@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R212_MarakanCampaign3.VO_R212_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "Borova is the hinge of our advance. Take your Raptor, protect Hegemony Pursuit, and break Vanguard’s counterattack while our wing refuels.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

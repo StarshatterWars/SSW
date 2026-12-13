@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R215_MarakanCampaign3.VO_R215_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "Our spearhead stands isolated at Pallas. Launch your Raptor, protect Hegemony Fighters, and break Vanguard’s screen. Return to the carrier on completion.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,

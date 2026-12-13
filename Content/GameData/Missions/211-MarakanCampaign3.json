@@ -1,4 +1,8 @@
 {
+  "briefingVoiceOverAssets": {
+    "Mateo": "/Game/Audio/Mission/Mateo/VO_R211_MarakanCampaign3.VO_R211_MarakanCampaign3"
+  },
+  "briefingVoiceOver": "Janek’s forward screen is exposed. Take your Raptor, cover Hegemony Vanguard, and intercept the Alliance flight. Recover before the carriers shift station.",
   "storyCampaignId": 0,
   "storyUnlockScene": "",
   "storyPoints": 100,
