@@ -552,15 +552,25 @@
   {
     "number": 56,
     "frame": 10,
+    "code": "D07-P-61",
+    "room_type": "GROPOS Obstacle Course",
+    "door": [
+      -713.5,
+      -3
+    ]
+  },
+  {
+    "number": 57,
+    "frame": 10,
     "code": "D07-P-01",
-    "room_type": "GROPOS",
+    "room_type": "GROPOS Weapons Center",
     "door": [
       -727,
       -3
     ]
   },
   {
-    "number": 57,
+    "number": 58,
     "frame": 10,
     "code": "D07-S-08",
     "room_type": "Crew services",
@@ -570,7 +580,7 @@
     ]
   },
   {
-    "number": 58,
+    "number": 59,
     "frame": 10,
     "code": "D07-S-06",
     "room_type": "Supply stores",
@@ -580,7 +590,7 @@
     ]
   },
   {
-    "number": 59,
+    "number": 60,
     "frame": 10,
     "code": "D07-S-04",
     "room_type": "Duty offices",
@@ -590,10 +600,20 @@
     ]
   },
   {
-    "number": 60,
+    "number": 61,
+    "frame": 10,
+    "code": "D07-S-62",
+    "room_type": "GROPOS Obstacle Course",
+    "door": [
+      -713.5,
+      3
+    ]
+  },
+  {
+    "number": 62,
     "frame": 10,
     "code": "D07-S-02",
-    "room_type": "GROPOS",
+    "room_type": "GROPOS Weapons Center",
     "door": [
       -727,
       3

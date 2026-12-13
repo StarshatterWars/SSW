@@ -40,9 +40,12 @@ bool FOrionPinballTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Drain consumes a ball"), Machine->Balls, 2);
     TestFalse(TEXT("Drain holds the next ball at the plunger"), Machine->bInPlay);
 
+    TestEqual(TEXT("Three beacon bonus doubled by gate"),Machine->Score,5100);
+    Machine->Step(1./240.);
+    TestEqual(TEXT("No repeated drain"),Machine->Balls,2);
     Machine->StartGame();
     TestEqual(TEXT("Replay restores three balls"), Machine->Balls, 3);
-    TestEqual(TEXT("Replay retains the session best"), Machine->BestScore, 4500);
+    TestEqual(TEXT("Replay retains the session best"), Machine->BestScore, 5100);
     Machine->Nudge(FVector2D(105.,0.));
     TestTrue(TEXT("Plunger lane ignores nudges"), Machine->Velocity.IsNearlyZero());
     Machine->bInPlay = Machine->bEnteredField = true;
@@ -60,6 +63,54 @@ bool FOrionPinballTest::RunTest(const FString& Parameters)
         Machine->Step(1. / 240.);
     TestEqual(TEXT("Center drain between lowered flippers"), Machine->Balls, 2);
     TestFalse(TEXT("Tilt clears on next ball"), Machine->bTilted);
+    Machine->StartGame();
+    Machine->bInPlay=Machine->bEnteredField=true;
+    Machine->SaveSeconds=4.;
+    Machine->SkillSeconds=1.;
+    Machine->HitTarget(1);
+    TestEqual(TEXT("Skill shot"),Machine->Score,3000);
+    Machine->Drain();
+    TestEqual(TEXT("Ball saved once"),Machine->Balls,3);
+    Machine->bInPlay=Machine->bEnteredField=true;
+    Machine->Drain();
+    TestEqual(TEXT("Saved relaunch drains normally"),Machine->Balls,2);
+    TestEqual(TEXT("Bonus carried across save"),Machine->Score,3600);
+    Machine->StartGame();
+    Machine->bInPlay=Machine->bEnteredField=true;
+    for(int32 Run=0;Run<4;++Run)
+    {
+        for(int32 I=0;I<3;++I) Machine->HitTarget(I);
+        Machine->Ball=FVector2D(286,80);
+        Machine->Step(1./240.);
+    }
+    TestEqual(TEXT("One extra ball after three sorties"),Machine->Balls,4);
+    Machine->SaveSeconds=3.;
+    for(int32 I=0;I<3;++I) Machine->Nudge(FVector2D(10.,0.));
+    const int32 TiltScore=Machine->Score;
+    Machine->Drain();
+    TestEqual(TEXT("Tilt forfeits bonus"),Machine->Score,TiltScore);
+    TestEqual(TEXT("Tilt cancels save"),Machine->Balls,3);
+    TestEqual(TEXT("Drain resets clean run"),Machine->CleanSorties,0);
+    Machine->StartGame();
+    Machine->bInPlay=Machine->bEnteredField=true;
+    Machine->CleanSorties=5;
+    for(int32 I=0;I<3;++I) Machine->HitTarget(I);
+    Machine->Ball=FVector2D(191.,400.);
+    Machine->Step(1./240.);
+    TestTrue(TEXT("Final gate is timed"),Machine->AceSeconds>3.9);
+    Machine->AceSeconds=.001;
+    Machine->Step(1./240.);
+    TestTrue(TEXT("Expired gate loses run"),!Machine->bAce && Machine->CleanSorties==0 && !Machine->bTargetHit[0]);
+    TestEqual(TEXT("Timed-out attempt retains beacon points"),Machine->Score,1500);
+    const int32 BeforeAce=Machine->Score;
+    for(int32 Run=0;Run<6;++Run)
+    {
+        for(int32 I=0;I<3;++I) Machine->HitTarget(I);
+        Machine->Ball=FVector2D(286,80);
+        Machine->Step(1./240.);
+        TestEqual(TEXT("Ace only on final gate"),Machine->bAce,Run==5);
+    }
+    TestEqual(TEXT("Ace scoring with six launches"),Machine->Score-BeforeAce,138250);
     Machine->ActiveBoard = Machine->BoardTexture.LoadSynchronous();
     TestNotNull(TEXT("Quantum Drive playfield texture"), Machine->ActiveBoard.Get());
     const FTransform Cabinet(FRotator(0., 90., 0.), FVector(46724., -19267., 2825.));

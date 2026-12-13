@@ -32,7 +32,7 @@ def frame_plan(i,f,station,local,context,mirror=1,wall=None):
         x,_=point(station,0)
         for y in range(65,height-65,22):pen.line((x,y,x,y+10),fill=MUTED,width=2)
     for r in local:
-        if i in (10,11) and r.get('bounds'):
+        if (i in (10,11) or r.get('sublevel') or r.get('source')=='OrionRecreation') and r.get('bounds'):
             a,b,c,e=r['bounds']
             pen.rectangle((*point(a if mirror>0 else c,b),*point(c if mirror>0 else a,e)),outline=color,width=2)
     entries=[(r['number'],r['code'],r['name'],r['door']) for r in local]
@@ -73,12 +73,11 @@ def generate(i):
     if i==10:stations[0]=572
     for j,x in p.REROUTES.get(i,{}).items():stations[j-1]=x
     def frame(x):return min(range(10),key=lambda f:abs(stations[f]-x))+1
-    rows=[dict(r) for r in deck['rooms'] if r.get('door') and r.get('authored_room_actors')]
+    rows=[dict(r) for r in deck['rooms'] if r.get('door') and (r.get('authored_room_actors') or r.get('sublevel'))]
     for r in rows:
         r['frame']=int(r['code'][5:7]) if i==10 else frame(r['door'][0])
         if r.get('shared_entry'):r['name']+=' via F08 port'
         if 'galley' in r:r['name']+=' + galley'
-        if i==7 and r['door'][0]==-727:r['name']='GROPOS'
     rows.sort(key=lambda r:(r['frame'],r['side'],-r['door'][0]))
     for n,r in enumerate(rows,1):r['number']=n
     key=[dict(number=r['number'],frame=r['frame'],code=r['code'],room_type=r['name'],door=r['door']) for r in rows]
@@ -87,6 +86,7 @@ def generate(i):
         local=[r for r in rows if r['frame']==f]
         context=[a for a in deck.get('named_areas',[]) if a.get('center_xy_m') and frame(a['center_xy_m'][0])==f] if i>=12 else []
         p.save(frame_plan(i,f,station,local,context),f'D{i:02d}-F{f:02d}.png')
+    if i in (7,8,9):p.save(p.master(i),f'D{i:02d}-Master.png')
     if i<=10:
         for side in ('Port','Starboard'):
             wall=frame_plan(i,0,0,rows,[],1 if side=='Port' else -1,side)

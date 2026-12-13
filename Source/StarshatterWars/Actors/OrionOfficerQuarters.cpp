@@ -1,4 +1,5 @@
 #include "OrionOfficerQuarters.h"
+#include "OrionCasinoCrew.h"
 #include "AfterglowStage.h"
 
 #include "Components/StaticMeshComponent.h"
@@ -48,6 +49,15 @@ void AOrionOfficerQuarters::RebuildFurnishings()
 void AOrionOfficerQuarters::BeginPlay()
 {
     Super::BeginPlay();
+    const auto* RingTable=Furnishings.FindByPredicate([](const FOrionQuarterProp& P)
+        { return P.Mesh && P.Mesh->GetFName()==TEXT("SM_GameTable"); });
+    if (GetNetMode()==NM_Standalone && RingTable)
+    {
+        auto* Crew=NewObject<UOrionCasinoCrew>(this);
+        Crew->BankSide=RingTable->Transform.TransformPosition(RingTable->Mesh->GetBounds().Origin).Y<0?-1.:1.;
+        AddInstanceComponent(Crew);
+        Crew->RegisterComponent();
+    }
     const FOrionQuarterProp* Stage = Furnishings.FindByPredicate([](const FOrionQuarterProp& Prop)
     {
         return Prop.Mesh && Prop.Mesh->GetFName() == TEXT("SM_OrionCommonRoomStage");

@@ -41,6 +41,18 @@ private:
     void ResetBall();
     void StartGame();
     void HitTarget(int32 Index);
+    void Drain();
+    FString BallStatus() const;
+    double SaveSeconds=0.;
+    double SkillSeconds=0.;
+    int32 Bonus=0;
+    int32 Multiplier=1;
+    int32 LastBonus=0;
+    bool bSaved=false;
+    bool bExtraBall=false;
+    int32 CleanSorties=0;
+    double AceSeconds=0.;
+    bool bAce=false;
     FVector2D FlipperTip(int32 Side) const;
 
     UPROPERTY()

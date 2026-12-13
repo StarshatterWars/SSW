@@ -66,12 +66,7 @@ def function(label):
     return 'Crew and recreation'
 
 def deck_areas(deck):
-    areas=area_list(deck)
-    if deck==8:
-        areas += [('Upper port recreation lounge',(505,546,-164,-144),False),
-                  ('Upper starboard recreation lounge',(505,546,144,164),False)] if not any(
-                      'lounge' in name.lower() for name,_,_ in areas) else []
-    return areas
+    return area_list(deck)
 
 def box_for(point,bounds):
     x0,x1,y0,y1=bounds
@@ -114,7 +109,11 @@ def diagram(size,deck,point,areas,visible,whole_ship=False):
     placement=PLACEMENTS.get(str(deck),{})
     image.paste((90,146,174),mask=polygon_mask(size,placement.get('routes',[]),point))
     d=ImageDraw.Draw(image)
-    for room in placement.get('rooms',[]):
+    rooms=placement.get('rooms',[])
+    if deck in (7,8,9):
+        index=json.loads((Path(__file__).resolve().parents[1]/'ArtSource/Assets/Orion/Wayfinding/DeckPlans/OrionRoomIndex.json').read_text(encoding='utf8'))
+        rooms=[r for r in index['decks'][str(deck)]['rooms'] if r.get('bounds') and r.get('door')]
+    for room in rooms:
         a,b,c,e=room['bounds']
         d.rectangle(box_for(point,(a,c,b,e)),fill=ROOM_COLORS[function(room['name'])])
         if not whole_ship:

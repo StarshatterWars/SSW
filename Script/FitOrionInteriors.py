@@ -222,6 +222,7 @@ for deck in (11,12,13,14,6,7,8,9,10):
     d=index[str(deck)]
     actors={a['actor']:a for a in d['authored_room_actors']}
     for r in d['rooms']:
+        if r.get('sublevel') or r.get('source')=='OrionRecreation':continue
         squadron=r['name'].endswith(' Squadron Bar')
         if globals().get('MESS_ONLY') and not (r.get('galley') or squadron):continue
         if not r.get('authored_room_actors'):continue

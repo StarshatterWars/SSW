@@ -16,6 +16,9 @@ void FOrionTongits::Deal(FRandomStream& Random)
         bOpened[P] = bDrawBlocked[P] = false;
     }
     Seat = Winner == INDEX_NONE ? Random.RandRange(0, 2) : Winner;
+    PreviousWinner=Winner;
+    SidePot+=6;
+    for (int32& Chips:Net) Chips=-2;
     Winner = INDEX_NONE;
     for (uint8 Card = 0; Card < 52; ++Card)
         Stock.Add(Card);
@@ -163,15 +166,36 @@ bool FOrionTongits::Meld(TConstArrayView<uint8> Cards)
     return LayMeld(Cards);
 }
 
+bool FOrionTongits::Secret(TConstArrayView<uint8> Cards)
+{
+    if (Phase!=EPhase::Play || Cards.Num()!=4 || !IsMeld(TArray<uint8>(Cards)) ||
+        Cards[0]%13!=Cards[1]%13) return false;
+    for (uint8 Card:Cards) if (!Hands[Seat].Contains(Card)) return false;
+    Table.Add({Seat,TArray<uint8>(Cards),true});
+    for (uint8 Card:Cards) Hands[Seat].RemoveSingle(Card);
+    bOpened[Seat]=true;
+    if (Hands[Seat].IsEmpty()) FinishRound(Seat,TEXT("Tongits"));
+    return true;
+}
+
+bool FOrionTongits::CallTongits()
+{
+    if (Phase!=EPhase::Play || UnmatchedPoints(Hands[Seat])!=0) return false;
+    FinishRound(Seat,TEXT("Tongits"));
+    return true;
+}
+
 bool FOrionTongits::Sapaw(int32 MeldIndex, uint8 Card)
 {
     if (Phase != EPhase::Play || !Table.IsValidIndex(MeldIndex) || !Hands[Seat].Contains(Card))
         return false;
     FMeld& Target = Table[MeldIndex];
+    if (Target.bSecret) return false;
     TArray<uint8> Extended = Target.Cards;
     Extended.Add(Card);
     if (!IsMeld(Extended))
         return false;
+    if (Target.Seat!=Seat && Card%13==0) ++Target.OutsideAces;
     Target.Cards = MoveTemp(Extended);
     Hands[Seat].RemoveSingle(Card);
     bDrawBlocked[Target.Seat] = true;
@@ -222,6 +246,7 @@ bool FOrionTongits::CallDraw()
     Fighters.Reset();
     Seat = (Seat + 1) % 3;
     Phase = EPhase::Challenge;
+    while (Phase==EPhase::Challenge && !CanFight()) AnswerDraw(false);
     return true;
 }
 
@@ -233,7 +258,7 @@ bool FOrionTongits::AnswerDraw(bool bFight)
         Fighters.Add(Seat);
     Seat = (Seat + 1) % 3;
     if (Seat != Caller)
-        return true;
+        return CanFight() || AnswerDraw(false);
 
     int32 BestSeat = Caller;
     int32 BestPoints = UnmatchedPoints(Hands[Caller]);
@@ -260,21 +285,47 @@ void FOrionTongits::FinishRound(int32 InWinner, const TCHAR* How)
     else
     {
         ++Wins[Winner];
-        Result = FString::Printf(TEXT("%s won by %s."), Names[Winner], How);
+        int32 Ranks[13]={};
+        for (uint8 Card:Hands[Winner]) ++Ranks[Card%13];
+        int32 Aces=Ranks[0],Secrets=0;
+        for (int32 Count:Ranks) if (Count==4) ++Secrets;
+        for (const auto& Group:Table)
+        {
+            if (Group.Seat!=Winner) continue;
+            if (Group.bSecret) ++Secrets;
+            for (uint8 Card:Group.Cards) if (Card%13==0) ++Aces;
+            Aces-=Group.OutsideAces;
+        }
+        const int32 Base=(!FCString::Strcmp(How,TEXT("Tongits")) || !Fighters.IsEmpty())?3:1;
+        const int32 Each=Base+Aces+3*Secrets;
+        for (int32 P=0;P<3;++P)
+        {
+            if (P==Winner) continue;
+            const int32 Payment=Each+(bOpened[P]?0:1);
+            Net[P]-=Payment;
+            Net[Winner]+=Payment;
+        }
+        const int32 Prize=Winner==PreviousWinner?SidePot:0;
+        Net[Winner]+=Prize;
+        SidePot-=Prize;
+        Result=FString::Printf(TEXT("%s won by %s. Base %d   Aces %d   Secret fours %d   Pot won %d"),
+            Names[Winner],How,Base,Aces,Secrets,Prize);
+        for (int32 P=0;P<3;++P)
+            if (P!=Winner && !bOpened[P]) Result+=FString::Printf(TEXT("   Sunog %s"),Names[P]);
     }
 }
 
-bool FOrionTongits::PlayCrewTurn()
+bool FOrionTongits::PlayCrewTurn(int32 FightLimit, int32 DrawLimit)
 {
     if (Seat == 0 || Phase == EPhase::Finished)
         return false;
     if (Phase == EPhase::Challenge)
-        return AnswerDraw(CanFight() && UnmatchedPoints(Hands[Seat]) <= 15);
+        return AnswerDraw(CanFight() && UnmatchedPoints(Hands[Seat]) <= FightLimit);
 
     auto& Hand = Hands[Seat];
     if (Phase == EPhase::Draw)
     {
-        if (UnmatchedPoints(Hand) <= 7 && CallDraw())
+        if (UnmatchedPoints(Hand) <= DrawLimit && CallDraw())
             return true;
 
         bool bDiscardTaken = false;
@@ -299,7 +350,8 @@ bool FOrionTongits::PlayCrewTurn()
         for (uint32 Mask : Melds)
             if (FMath::CountBits(Mask) > FMath::CountBits(Biggest))
                 Biggest = Mask;
-        Meld(CardsForMask(Hand, Biggest));
+        const auto Group=CardsForMask(Hand,Biggest);
+        if (!Secret(Group)) Meld(Group);
     }
     for (int32 Index = Hand.Num() - 1; Index >= 0 && Phase == EPhase::Play; --Index)
         for (int32 Group = 0; Group < Table.Num(); ++Group)

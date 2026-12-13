@@ -147,8 +147,12 @@ public:
             Ring(Targets[I], 14, Actor->bTargetHit[I] ? Ink : Active, 2.f);
         }
         for (FVector2D Kicker : Kickers)
-            Ring(Kicker, 19, Ink, 3.f);
+        {
+            Ring(Kicker,19,Shadow,9.f);
+            Ring(Kicker,19,Ink,3.f);
+        }
         const bool bGateLit = Actor->bTargetHit[0] && Actor->bTargetHit[1] && Actor->bTargetHit[2];
+        Ring(LaunchGate,26,Shadow,9.f);
         Ring(LaunchGate, 26, bGateLit ? Active : Ink * .56f, 4.f);
         for (int32 Side = 0; Side < 2; ++Side)
             Line({FVector2f(Pivots[Side]), FVector2f(Actor->FlipperTip(Side))}, Active, 10.f);
@@ -168,6 +172,7 @@ public:
                 (Actor->bPaused ? TEXT("PAUSED    F3 RESUME") : Actor->bTilted ? TEXT("TILT") :
                  Actor->NudgeHeat > 1. ? TEXT("TILT WARNING") :
                  bGateLit ? TEXT("SHOOT THE LAUNCH GATE") : TEXT("HIT ALL THREE BEACONS")), 16, Active);
+            Label({30, 798}, Actor->BallStatus(), 13, Active);
             Label({30, 822}, TEXT("SPACE   HOLD TO LAUNCH"), 16, Ink);
             Label({30, 862}, TEXT("Z   /      FLIPPERS"), 16, Ink);
             Label({30, 902}, TEXT("X   .   UP      NUDGE"), 16, Ink);
@@ -181,6 +186,10 @@ public:
         Label({466, 288}, bGateLit ? TEXT("SHOOT THE LAUNCH GATE") : TEXT("HIT ALL THREE BEACONS"), 15, Active);
         if (Actor->Balls == 0)
             Label({466, 338}, TEXT("GAME OVER  •  ENTER TO REPLAY"), 13, Active);
+        Label({466, 251}, Actor->BallStatus(), 13, Ink);
+        if (Actor->Balls>0 && !Actor->bAce)
+            Label({466, 320}, FString::Printf(TEXT("ACE RUN   %d / 6"),Actor->CleanSorties), 13, Ink);
+        Label({466, 409}, Actor->bExtraBall ? TEXT("EXTRA BALL EARNED") : TEXT("3 SORTIES   /   EXTRA BALL"), 13, Active);
         Label({466, 452}, TEXT("HOLD SPACE TO CHARGE"), 14, Ink);
         Label({466, 482}, TEXT("RELEASE TO LAUNCH"), 14, Ink);
         Label({466, 526}, TEXT("Z / SLASH   OR   A / D    FLIPPERS"), 12, Ink);
@@ -404,7 +413,11 @@ void APinballMachineActor::StartGame()
 {
     bPaused = bFlipper[0] = bFlipper[1] = false;
     FlipperTravel[0] = FlipperTravel[1] = Accumulator = 0.;
-    Score = Sorties = 0;
+    Score = Sorties = Bonus = LastBonus = 0;
+    Multiplier=1;
+    bSaved=bExtraBall=bAce=false;
+    CleanSorties=0;
+    AceSeconds=0.;
     Balls = 3;
     for (bool& Hit : bTargetHit)
         Hit = false;
@@ -414,6 +427,7 @@ void APinballMachineActor::StartGame()
 void APinballMachineActor::ResetBall()
 {
     bTilted = false;
+    SaveSeconds=SkillSeconds=0.;
     NudgeHeat = 0.;
     Ball = Plunger;
     Velocity = FVector2D::ZeroVector;
@@ -429,6 +443,9 @@ void APinballMachineActor::Nudge(FVector2D Impulse)
     if (NudgeHeat > 2.25)
     {
         bTilted = true;
+        SaveSeconds=SkillSeconds=0.;
+        Bonus=0;
+        Multiplier=1;
         bFlipper[0] = bFlipper[1] = false;
         return;
     }
@@ -437,6 +454,8 @@ void APinballMachineActor::Nudge(FVector2D Impulse)
 
 void APinballMachineActor::Launch()
 {
+    if (bInPlay || Balls<=0 || bPaused) return;
+    LastBonus=0;
     Velocity = {0, -FMath::Lerp(890., 1500., Charge)};
     bInPlay = true;
     bCharging = false;
@@ -466,13 +485,56 @@ void APinballMachineActor::Tick(float DeltaSeconds)
 
 void APinballMachineActor::HitTarget(int32 Index)
 {
+    if (bTilted) return;
+    if (SkillSeconds>0. && Index==1)
+    {
+        Score+=2500;
+        Bonus+=500;
+    }
+    SkillSeconds=0.;
     if (!bTargetHit[Index])
     {
         bTargetHit[Index] = true;
         Score += 500;
+        Bonus += 100;
+        if (CleanSorties==5 && !bAce && bTargetHit[0] && bTargetHit[1] && bTargetHit[2])
+            AceSeconds=4.;
     }
     else
         Score += 60;
+}
+
+FString APinballMachineActor::BallStatus() const
+{
+    if (bAce) return TEXT("ORION ACE   +100000");
+    if (AceSeconds>0.) return FString::Printf(TEXT("ACE GATE    %.1f s"),AceSeconds);
+    if (!bInPlay && LastBonus) return FString::Printf(TEXT("DRAIN BONUS   +%d"),LastBonus);
+    if (!bInPlay && bSaved) return TEXT("BALL SAVED   /   RELAUNCH");
+    if (bTilted) return TEXT("BONUS LOST");
+    if (SkillSeconds>0.) return TEXT("SKILL SHOT   /   CENTER BEACON");
+    if (SaveSeconds>0.) return FString::Printf(TEXT("BALL SAVE    %.1f s"),SaveSeconds);
+    return FString::Printf(TEXT("BONUS   %d x %d"),Bonus,Multiplier);
+}
+
+void APinballMachineActor::Drain()
+{
+    if (!bEnteredField) { ResetBall(); return; }
+    if (AceSeconds>0.) for (bool& Hit:bTargetHit) Hit=false;
+    CleanSorties=0;
+    AceSeconds=0.;
+    if (SaveSeconds>0. && !bTilted && !bSaved)
+    {
+        bSaved=true;
+        ResetBall();
+        return;
+    }
+    LastBonus=bTilted ? 0 : Bonus*Multiplier;
+    Score+=LastBonus;
+    Bonus=0;
+    Multiplier=1;
+    bSaved=false;
+    --Balls;
+    ResetBall();
 }
 
 void APinballMachineActor::Step(double Dt)
@@ -487,6 +549,14 @@ void APinballMachineActor::Step(double Dt)
     if (!bInPlay)
         return;
 
+    if (AceSeconds>0. && (AceSeconds-=Dt)<=0.)
+    {
+        CleanSorties=0;
+        AceSeconds=0.;
+        for (bool& Hit:bTargetHit) Hit=false;
+    }
+    SaveSeconds=FMath::Max(0.,SaveSeconds-Dt);
+    SkillSeconds=FMath::Max(0.,SkillSeconds-Dt);
     Velocity.Y += 720. * Dt;
     Velocity *= FMath::Pow(.985, Dt);
     if (Velocity.SizeSquared() > FMath::Square(1600.))
@@ -507,7 +577,7 @@ void APinballMachineActor::Step(double Dt)
         if (Deflect(Ball, Velocity, Kicker, PinballBallRadius + 19., 1.18))
         {
             Velocity += (Ball - Kicker).GetSafeNormal() * 210.;
-            if (!bTilted) Score += 160;
+            if (!bTilted) { Score += 160; Bonus+=25; }
         }
     for (int32 Side = 0; Side < 2; ++Side)
     {
@@ -524,16 +594,31 @@ void APinballMachineActor::Step(double Dt)
     {
         Score += 3000 + Sorties * 750;
         ++Sorties;
+        ++CleanSorties;
+        if (!bAce && CleanSorties==6 && AceSeconds>0.)
+        {
+            bAce=true;
+            Score+=100000;
+            AceSeconds=0.;
+        }
+        Multiplier=FMath::Min(5,Multiplier+1);
+        if (Sorties==3 && !bExtraBall)
+        {
+            bExtraBall=true;
+            ++Balls;
+        }
         for (bool& Hit : bTargetHit)
             Hit = false;
     }
-    if (Ball.X < 350.)
-        bEnteredField = true;
-    if (Ball.Y > FieldSize.Y + 20.)
+    if (!bEnteredField && Ball.X < 350.)
     {
-        if (bEnteredField)
-            --Balls;
-        ResetBall();
+        bEnteredField=true;
+        if (!bSaved)
+        {
+            SaveSeconds=5.;
+            SkillSeconds=2.5;
+        }
     }
+    if (Ball.Y > FieldSize.Y + 20.) Drain();
     BestScore = FMath::Max(BestScore, Score);
 }

@@ -33,10 +33,12 @@ for i in range(1,15):
     n=str(i)
     stops=[]
     for r in rooms[n]['rooms']:
-        if r.get('door') and r.get('authored_room_actors') and r.get('plan_status')!='proposal':
-            label='GROPOS' if i==7 and r['door'][0]==-727 else r['name']
+        if r.get('door') and (r.get('authored_room_actors') or r.get('sublevel')) and r.get('plan_status')!='proposal':
+            label=r['name']
             if r.get('galley'):label+=' + galley'
             stops.append([label+'  '+r['code'],*r['door']])
+    for area in rooms[n].get('named_areas',[]):
+        if area.get('source')=='OrionShops':stops.append([area['name'],*area['door']])
     if i in (8,9):
         for side,label in [(-1,'Port'),(1,'Starboard')]:
             for x in ([467.24,493.26] if i==8 else [531.24,557.26]):

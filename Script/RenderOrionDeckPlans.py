@@ -74,6 +74,17 @@ def area_list(deck):
         bounds = (-667,-623,-43,43) if deck==3 and name.startswith('Command offices') else bounds[:4]
         grouped.append((LABELS.get(name,name),bounds,deck not in (1,2,3,8,9)))
     grouped.extend(ADDITIONS.get(deck,()))
+    if deck==7:
+        for side,prefix in ((-1,'Port'),(1,'Starboard')):
+            for title,a,b in (('Weapons Center',-745,-718),('Obstacle Course',-718,-709)):
+                grouped.append((prefix+' GROPOS '+title,(a,b,min(3*side,27*side),max(3*side,27*side)),False))
+    if deck in (8,9):
+        grouped=grouped[4:]
+        index=json.loads((OUTPUT/'OrionRoomIndex.json').read_text(encoding='utf8'))
+        for r in index['decks'][str(deck)]['rooms']:
+            if r.get('source')=='OrionRecreation':
+                a,b,c,d=r['bounds']
+                grouped.append((('Port ' if r['side']<0 else 'Starboard ')+r['name'],(a,c,b,d),False))
     if deck==11:
         return [('Flight Ops mezzanine',(701,715,-102,102),False),
                 ('Briefing and planning',(530,570,-18,18),False),

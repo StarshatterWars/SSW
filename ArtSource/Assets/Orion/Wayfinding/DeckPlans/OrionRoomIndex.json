@@ -7738,54 +7738,6 @@
       "status": "reserved",
       "rooms": [
         {
-          "code": "D07-P-01",
-          "name": "Training",
-          "side": -1,
-          "bounds": [
-            -736.0,
-            -15.0,
-            -718.0,
-            -3.0
-          ],
-          "door": [
-            -727,
-            -3
-          ],
-          "source": "OrionDeckPackPlacement",
-          "authored_room_actors": [
-            "BP_OrionDeck11Training_C_32"
-          ],
-          "loose_contents": [],
-          "inventory_status": "authored_room_match",
-          "template_candidates": [
-            "Orion.Room.Deck11Training"
-          ]
-        },
-        {
-          "code": "D07-S-02",
-          "name": "Training",
-          "side": 1,
-          "bounds": [
-            -736.0,
-            3.0,
-            -718.0,
-            15.0
-          ],
-          "door": [
-            -727,
-            3
-          ],
-          "source": "OrionDeckPackPlacement",
-          "authored_room_actors": [
-            "BP_OrionDeck11Training_C_33"
-          ],
-          "loose_contents": [],
-          "inventory_status": "authored_room_match",
-          "template_candidates": [
-            "Orion.Room.Deck11Training"
-          ]
-        },
-        {
           "code": "D07-P-03",
           "name": "Duty offices",
           "side": -1,
@@ -9176,6 +9128,102 @@
           "template_candidates": [
             "Orion.Room.Deck11ServiceStores"
           ]
+        },
+        {
+          "code": "D07-P-01",
+          "name": "GROPOS Weapons Center",
+          "side": -1,
+          "door": [
+            -727,
+            -3
+          ],
+          "bounds": [
+            -745,
+            -27,
+            -718,
+            -3
+          ],
+          "source": "Deck07GroposMaps",
+          "sublevel": "/Game/Orion/Rooms/OrionDeck07GroposReview",
+          "origin_cm": [
+            -73750,
+            -1500,
+            3800
+          ],
+          "entrance_label": "WEAPONS CENTER",
+          "plan_status": "installed"
+        },
+        {
+          "code": "D07-P-61",
+          "name": "GROPOS Obstacle Course",
+          "side": -1,
+          "door": [
+            -713.5,
+            -3
+          ],
+          "bounds": [
+            -718,
+            -27,
+            -709,
+            -3
+          ],
+          "source": "Deck07GroposMaps",
+          "sublevel": "/Game/Orion/Rooms/OrionDeck07GroposReview",
+          "origin_cm": [
+            -73750,
+            -1500,
+            3800
+          ],
+          "entrance_label": "OBSTACLE COURSE",
+          "plan_status": "installed"
+        },
+        {
+          "code": "D07-S-02",
+          "name": "GROPOS Weapons Center",
+          "side": 1,
+          "door": [
+            -727,
+            3
+          ],
+          "bounds": [
+            -745,
+            3,
+            -718,
+            27
+          ],
+          "source": "Deck07GroposMaps",
+          "sublevel": "/Game/Orion/Rooms/OrionDeck07GroposStarboardReview",
+          "origin_cm": [
+            -73750,
+            1500,
+            3800
+          ],
+          "entrance_label": "WEAPONS CENTER",
+          "plan_status": "installed"
+        },
+        {
+          "code": "D07-S-62",
+          "name": "GROPOS Obstacle Course",
+          "side": 1,
+          "door": [
+            -713.5,
+            3
+          ],
+          "bounds": [
+            -718,
+            3,
+            -709,
+            27
+          ],
+          "source": "Deck07GroposMaps",
+          "sublevel": "/Game/Orion/Rooms/OrionDeck07GroposStarboardReview",
+          "origin_cm": [
+            -73750,
+            1500,
+            3800
+          ],
+          "entrance_label": "OBSTACLE COURSE",
+          "plan_status": "installed"
         }
       ],
       "authored_room_actors": [
@@ -9266,30 +9314,6 @@
           "template_id": "Orion.Room.CommunalHeadStarboard",
           "class": "/Game/Models/Orion/Quarters/BP_OrionCommunalHeadStarboard.BP_OrionCommunalHeadStarboard_C",
           "contents": [],
-          "seat_anchors": 0,
-          "interior_doors": 0
-        },
-        {
-          "label": "D07-P-01 furnishings",
-          "folder": "Orion installed deck packs/Deck 07",
-          "actor": "BP_OrionDeck11Training_C_32",
-          "origin_cm": [
-            -72700.0,
-            -400.0,
-            3800.0
-          ],
-          "template_id": "Orion.Room.Deck11Training",
-          "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
-          "contents": [
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 4
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
-              "count": 4
-            }
-          ],
           "seat_anchors": 0,
           "interior_doors": 0
         },
@@ -10217,30 +10241,6 @@
           "seat_anchors": 0,
           "interior_doors": 0,
           "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P10_P0_P9.DA_OrionRooms_P10_P0_P9"
-        },
-        {
-          "label": "D07-S-02 furnishings",
-          "folder": "Orion installed deck packs/Deck 07",
-          "actor": "BP_OrionDeck11Training_C_33",
-          "origin_cm": [
-            -72700.0,
-            400.0,
-            3800.0
-          ],
-          "template_id": "Orion.Room.Deck11Training",
-          "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
-          "contents": [
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 4
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
-              "count": 4
-            }
-          ],
-          "seat_anchors": 0,
-          "interior_doors": 0
         },
         {
           "label": "D07-S-04 furnishings",
@@ -12580,31 +12580,203 @@
         },
         {
           "code": "D08-REC-P",
-          "name": "Port Rec Deck",
+          "name": "Games arcade",
           "side": -1,
-          "source": "authored_room_actors",
+          "door": [
+            480,
+            -179
+          ],
+          "bounds": [
+            464,
+            -195,
+            496,
+            -179
+          ],
+          "source": "OrionRecreation",
           "authored_room_actors": [
             "BP_OrionRecLounge_C_0"
           ],
-          "template_candidates": [
-            "Orion.Room.RecLounge"
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-P2",
+          "name": "Fleet bar",
+          "side": -1,
+          "door": [
+            512,
+            -179
           ],
-          "inventory_status": "authored_room_match",
-          "loose_contents": []
+          "bounds": [
+            496,
+            -195,
+            528,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-P2"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-P3",
+          "name": "Billiards",
+          "side": -1,
+          "door": [
+            544,
+            -179
+          ],
+          "bounds": [
+            528,
+            -195,
+            560,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-P3"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-P4",
+          "name": "Card casino",
+          "side": -1,
+          "door": [
+            576,
+            -179
+          ],
+          "bounds": [
+            560,
+            -195,
+            592,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-P4"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-P5",
+          "name": "Crew lounge",
+          "side": -1,
+          "door": [
+            608,
+            -179
+          ],
+          "bounds": [
+            592,
+            -195,
+            624,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-P5"
+          ],
+          "plan_status": "installed"
         },
         {
           "code": "D08-REC-S",
-          "name": "Starboard Rec Deck",
+          "name": "Games arcade",
           "side": 1,
-          "source": "authored_room_actors",
+          "door": [
+            480,
+            179
+          ],
+          "bounds": [
+            464,
+            179,
+            496,
+            195
+          ],
+          "source": "OrionRecreation",
           "authored_room_actors": [
             "BP_OrionRecLounge_C_1"
           ],
-          "template_candidates": [
-            "Orion.Room.RecLounge"
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-S2",
+          "name": "Fleet bar",
+          "side": 1,
+          "door": [
+            512,
+            179
           ],
-          "inventory_status": "authored_room_match",
-          "loose_contents": []
+          "bounds": [
+            496,
+            179,
+            528,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-S2"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-S3",
+          "name": "Billiards",
+          "side": 1,
+          "door": [
+            544,
+            179
+          ],
+          "bounds": [
+            528,
+            179,
+            560,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-S3"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-S4",
+          "name": "Card casino",
+          "side": 1,
+          "door": [
+            576,
+            179
+          ],
+          "bounds": [
+            560,
+            179,
+            592,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-S4"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D08-REC-S5",
+          "name": "Crew lounge",
+          "side": 1,
+          "door": [
+            608,
+            179
+          ],
+          "bounds": [
+            592,
+            179,
+            624,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D08-REC-S5"
+          ],
+          "plan_status": "installed"
         }
       ],
       "authored_room_actors": [
@@ -14815,6 +14987,494 @@
           "room_code": "D08-REC-S",
           "room_type_id": 9,
           "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P7.DA_OrionRooms_P9_P1_P7"
+        },
+        {
+          "actor": "D08-REC-P2",
+          "label": "D08-REC-P2 Fleet bar",
+          "origin_cm": [
+            51200,
+            -18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P7.DA_OrionRooms_P9_N1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 78
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 120
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 22
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 30
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D08-REC-P3",
+          "label": "D08-REC-P3 Billiards",
+          "origin_cm": [
+            54400,
+            -18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P7.DA_OrionRooms_P9_N1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Cue_Stand.SM_Pool_Cue_Stand",
+              "count": 4
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Rack.SM_Pool_Rack",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Table.SM_Pool_Table",
+              "count": 8
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D08-REC-P4",
+          "label": "D08-REC-P4 Card casino",
+          "origin_cm": [
+            57600,
+            -18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P7.DA_OrionRooms_P9_N1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 60
+            },
+            {
+              "asset": "/Engine/BasicShapes/Plane.Plane",
+              "count": 29
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 30
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 7
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 6
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_01.SM_Poker_Chip_Stack_01",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_03.SM_Poker_Chip_Stack_03",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Table.SM_Poker_Table",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_ArcadeMachine.SM_ArcadeMachine",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Chair.SM_Chair",
+              "count": 36
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_GameTable.SM_GameTable",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Register.SM_Register",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D08-REC-P5",
+          "label": "D08-REC-P5 Crew lounge",
+          "origin_cm": [
+            60800,
+            -18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P7.DA_OrionRooms_P9_N1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 12
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 10
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 24
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Foosball.SM_Foosball",
+              "count": 2
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D08-REC-S2",
+          "label": "D08-REC-S2 Fleet bar",
+          "origin_cm": [
+            51200,
+            18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P7.DA_OrionRooms_P9_P1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 78
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 120
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 22
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 30
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D08-REC-S3",
+          "label": "D08-REC-S3 Billiards",
+          "origin_cm": [
+            54400,
+            18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P7.DA_OrionRooms_P9_P1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Cue_Stand.SM_Pool_Cue_Stand",
+              "count": 4
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Rack.SM_Pool_Rack",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Table.SM_Pool_Table",
+              "count": 8
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D08-REC-S4",
+          "label": "D08-REC-S4 Card casino",
+          "origin_cm": [
+            57600,
+            18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P7.DA_OrionRooms_P9_P1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 60
+            },
+            {
+              "asset": "/Engine/BasicShapes/Plane.Plane",
+              "count": 29
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 30
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 7
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 6
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_01.SM_Poker_Chip_Stack_01",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_03.SM_Poker_Chip_Stack_03",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Table.SM_Poker_Table",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_ArcadeMachine.SM_ArcadeMachine",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Chair.SM_Chair",
+              "count": 36
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_GameTable.SM_GameTable",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Register.SM_Register",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D08-REC-S5",
+          "label": "D08-REC-S5 Crew lounge",
+          "origin_cm": [
+            60800,
+            18700,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P7.DA_OrionRooms_P9_P1_P7",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 12
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 10
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 24
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Foosball.SM_Foosball",
+              "count": 2
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
         }
       ],
       "named_areas": []
@@ -16323,32 +16983,204 @@
           ]
         },
         {
-          "code": "D09-REC-P",
-          "name": "Port Rec Deck",
+          "code": "D09-REC-P1",
+          "name": "Crew lounge",
           "side": -1,
-          "source": "authored_room_actors",
+          "door": [
+            480,
+            -179
+          ],
+          "bounds": [
+            464,
+            -195,
+            496,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-P1"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-P2",
+          "name": "Billiards",
+          "side": -1,
+          "door": [
+            512,
+            -179
+          ],
+          "bounds": [
+            496,
+            -195,
+            528,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-P2"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-P",
+          "name": "Games arcade",
+          "side": -1,
+          "door": [
+            544,
+            -179
+          ],
+          "bounds": [
+            528,
+            -195,
+            560,
+            -179
+          ],
+          "source": "OrionRecreation",
           "authored_room_actors": [
             "BP_OrionRecLounge_C_2"
           ],
-          "template_candidates": [
-            "Orion.Room.RecLounge"
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-P4",
+          "name": "Fleet bar",
+          "side": -1,
+          "door": [
+            576,
+            -179
           ],
-          "inventory_status": "authored_room_match",
-          "loose_contents": []
+          "bounds": [
+            560,
+            -195,
+            592,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-P4"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-P5",
+          "name": "Card casino",
+          "side": -1,
+          "door": [
+            608,
+            -179
+          ],
+          "bounds": [
+            592,
+            -195,
+            624,
+            -179
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-P5"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-S1",
+          "name": "Crew lounge",
+          "side": 1,
+          "door": [
+            480,
+            179
+          ],
+          "bounds": [
+            464,
+            179,
+            496,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-S1"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-S2",
+          "name": "Billiards",
+          "side": 1,
+          "door": [
+            512,
+            179
+          ],
+          "bounds": [
+            496,
+            179,
+            528,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-S2"
+          ],
+          "plan_status": "installed"
         },
         {
           "code": "D09-REC-S",
-          "name": "Starboard Rec Deck",
+          "name": "Games arcade",
           "side": 1,
-          "source": "authored_room_actors",
+          "door": [
+            544,
+            179
+          ],
+          "bounds": [
+            528,
+            179,
+            560,
+            195
+          ],
+          "source": "OrionRecreation",
           "authored_room_actors": [
             "BP_OrionRecLounge_C_3"
           ],
-          "template_candidates": [
-            "Orion.Room.RecLounge"
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-S4",
+          "name": "Fleet bar",
+          "side": 1,
+          "door": [
+            576,
+            179
           ],
-          "inventory_status": "authored_room_match",
-          "loose_contents": []
+          "bounds": [
+            560,
+            179,
+            592,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-S4"
+          ],
+          "plan_status": "installed"
+        },
+        {
+          "code": "D09-REC-S5",
+          "name": "Card casino",
+          "side": 1,
+          "door": [
+            608,
+            179
+          ],
+          "bounds": [
+            592,
+            179,
+            624,
+            195
+          ],
+          "source": "OrionRecreation",
+          "authored_room_actors": [
+            "D09-REC-S5"
+          ],
+          "plan_status": "installed"
         }
       ],
       "authored_room_actors": [
@@ -18623,6 +19455,494 @@
           "room_code": "D09-REC-S",
           "room_type_id": 9,
           "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P4.DA_OrionRooms_P9_P1_P4"
+        },
+        {
+          "actor": "D09-REC-P1",
+          "label": "D09-REC-P1 Crew lounge",
+          "origin_cm": [
+            48000,
+            -18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P4.DA_OrionRooms_P9_N1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 12
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 10
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 24
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Foosball.SM_Foosball",
+              "count": 2
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D09-REC-P2",
+          "label": "D09-REC-P2 Billiards",
+          "origin_cm": [
+            51200,
+            -18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P4.DA_OrionRooms_P9_N1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Cue_Stand.SM_Pool_Cue_Stand",
+              "count": 4
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Rack.SM_Pool_Rack",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Table.SM_Pool_Table",
+              "count": 8
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D09-REC-P4",
+          "label": "D09-REC-P4 Fleet bar",
+          "origin_cm": [
+            57600,
+            -18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P4.DA_OrionRooms_P9_N1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 78
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 120
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 22
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 30
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D09-REC-P5",
+          "label": "D09-REC-P5 Card casino",
+          "origin_cm": [
+            60800,
+            -18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_N1_P4.DA_OrionRooms_P9_N1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 60
+            },
+            {
+              "asset": "/Engine/BasicShapes/Plane.Plane",
+              "count": 29
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 30
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 7
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 6
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_01.SM_Poker_Chip_Stack_01",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_03.SM_Poker_Chip_Stack_03",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Table.SM_Poker_Table",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_ArcadeMachine.SM_ArcadeMachine",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Chair.SM_Chair",
+              "count": 36
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_GameTable.SM_GameTable",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Register.SM_Register",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D09-REC-S1",
+          "label": "D09-REC-S1 Crew lounge",
+          "origin_cm": [
+            48000,
+            18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P4.DA_OrionRooms_P9_P1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 12
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 10
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 24
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Foosball.SM_Foosball",
+              "count": 2
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D09-REC-S2",
+          "label": "D09-REC-S2 Billiards",
+          "origin_cm": [
+            51200,
+            18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P4.DA_OrionRooms_P9_P1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 28
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Cue_Stand.SM_Pool_Cue_Stand",
+              "count": 4
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Rack.SM_Pool_Rack",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Pool_Table.SM_Pool_Table",
+              "count": 8
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D09-REC-S4",
+          "label": "D09-REC-S4 Fleet bar",
+          "origin_cm": [
+            57600,
+            18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P4.DA_OrionRooms_P9_P1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 78
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionCoffeeStation.SM_OrionCoffeeStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionHotSign.SM_OrionHotSign",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionVendingDrinks.SM_OrionVendingDrinks",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionWasteBin.SM_OrionWasteBin",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 120
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 22
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 30
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "D09-REC-S5",
+          "label": "D09-REC-S5 Card casino",
+          "origin_cm": [
+            60800,
+            18700,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P1_P4.DA_OrionRooms_P9_P1_P4",
+          "contents": [
+            {
+              "asset": "/Engine/BasicShapes/Cube.Cube",
+              "count": 60
+            },
+            {
+              "asset": "/Engine/BasicShapes/Plane.Plane",
+              "count": 29
+            },
+            {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionLoungeTable.SM_OrionLoungeTable",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/LaunchBay/Briefing/SM_OrionBriefingWallPanel.SM_OrionBriefingWallPanel",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Quarters/SM_OrionCabinBottle.SM_OrionCabinBottle",
+              "count": 30
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 6
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionWatchMug.SM_OrionWatchMug",
+              "count": 7
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Arcade_Machine.SM_Arcade_Machine",
+              "count": 6
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Chair.SM_Chair",
+              "count": 8
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_01.SM_Poker_Chip_Stack_01",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Chip_Stack_03.SM_Poker_Chip_Stack_03",
+              "count": 18
+            },
+            {
+              "asset": "/Game/PoolArcadeAndBar/Meshes/SM_Poker_Table.SM_Poker_Table",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_ArcadeMachine.SM_ArcadeMachine",
+              "count": 5
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Chair.SM_Chair",
+              "count": 36
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_GameTable.SM_GameTable",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_OrionMWRHandbook.SM_OrionMWRHandbook",
+              "count": 1
+            },
+            {
+              "asset": "/Game/ThirdPerson/OrionRecreation/SM_Register.SM_Register",
+              "count": 1
+            }
+          ]
         }
       ],
       "named_areas": []
@@ -28361,6 +29681,294 @@
           ],
           "floor_z_cm": -5500,
           "loose_contents": []
+        },
+        {
+          "id": "Portparking",
+          "source": "OrionShops",
+          "name": "Port fighter parking",
+          "center_xy_m": [
+            10,
+            -59
+          ],
+          "door": [
+            10,
+            -34
+          ],
+          "floor_z_cm": -5500,
+          "review_size_m": [
+            240,
+            50
+          ],
+          "islands": [
+            [
+              "parking",
+              -80,
+              -59,
+              6,
+              "DA_OrionRooms_P4_N1_N14"
+            ],
+            [
+              "parking",
+              -24,
+              -59,
+              6,
+              "DA_OrionRooms_P5_N1_N14"
+            ],
+            [
+              "parking",
+              32,
+              -59,
+              6,
+              "DA_OrionRooms_P5_N1_N14"
+            ],
+            [
+              "parking",
+              88,
+              -59,
+              6,
+              "DA_OrionRooms_P6_N1_N14"
+            ]
+          ]
+        },
+        {
+          "id": "Portmaintenance",
+          "source": "OrionShops",
+          "name": "Port fighter workshop",
+          "center_xy_m": [
+            237.5,
+            -59
+          ],
+          "door": [
+            237.5,
+            -34
+          ],
+          "floor_z_cm": -5500,
+          "review_size_m": [
+            215,
+            50
+          ],
+          "islands": [
+            [
+              "maintenance",
+              156,
+              -59,
+              20,
+              "DA_OrionRooms_P6_N1_N14"
+            ],
+            [
+              "maintenance",
+              187.5,
+              -59,
+              20,
+              "DA_OrionRooms_P6_N1_N14"
+            ],
+            [
+              "maintenance",
+              287.5,
+              -59,
+              20,
+              "DA_OrionRooms_P7_N1_N14"
+            ],
+            [
+              "maintenance",
+              320,
+              -59,
+              20,
+              "DA_OrionRooms_P7_N1_N14"
+            ]
+          ]
+        },
+        {
+          "id": "Portmachine",
+          "source": "OrionShops",
+          "name": "Port machine shop",
+          "center_xy_m": [
+            454,
+            -59
+          ],
+          "door": [
+            454,
+            -34
+          ],
+          "floor_z_cm": -5500,
+          "review_size_m": [
+            218,
+            50
+          ],
+          "islands": [
+            [
+              "machine",
+              371,
+              -59,
+              24,
+              "DA_OrionRooms_P8_N1_N14"
+            ],
+            [
+              "machine",
+              404,
+              -59,
+              24,
+              "DA_OrionRooms_P8_N1_N14"
+            ],
+            [
+              "machine",
+              504,
+              -59,
+              24,
+              "DA_OrionRooms_P9_N1_N14"
+            ],
+            [
+              "machine",
+              538,
+              -59,
+              24,
+              "DA_OrionRooms_P9_N1_N14"
+            ]
+          ]
+        },
+        {
+          "id": "Starboardparking",
+          "source": "OrionShops",
+          "name": "Starboard fighter parking",
+          "center_xy_m": [
+            10,
+            59
+          ],
+          "door": [
+            10,
+            34
+          ],
+          "floor_z_cm": -5500,
+          "review_size_m": [
+            240,
+            50
+          ],
+          "islands": [
+            [
+              "parking",
+              -80,
+              59,
+              6,
+              "DA_OrionRooms_P4_P1_N14"
+            ],
+            [
+              "parking",
+              -24,
+              59,
+              6,
+              "DA_OrionRooms_P5_P1_N14"
+            ],
+            [
+              "parking",
+              32,
+              59,
+              6,
+              "DA_OrionRooms_P5_P1_N14"
+            ],
+            [
+              "parking",
+              88,
+              59,
+              6,
+              "DA_OrionRooms_P6_P1_N14"
+            ]
+          ]
+        },
+        {
+          "id": "Starboardmaintenance",
+          "source": "OrionShops",
+          "name": "Starboard fighter workshop",
+          "center_xy_m": [
+            237.5,
+            59
+          ],
+          "door": [
+            237.5,
+            34
+          ],
+          "floor_z_cm": -5500,
+          "review_size_m": [
+            215,
+            50
+          ],
+          "islands": [
+            [
+              "maintenance",
+              156,
+              59,
+              20,
+              "DA_OrionRooms_P6_P1_N14"
+            ],
+            [
+              "maintenance",
+              187.5,
+              59,
+              20,
+              "DA_OrionRooms_P6_P1_N14"
+            ],
+            [
+              "maintenance",
+              287.5,
+              59,
+              20,
+              "DA_OrionRooms_P7_P1_N14"
+            ],
+            [
+              "maintenance",
+              320,
+              59,
+              20,
+              "DA_OrionRooms_P7_P1_N14"
+            ]
+          ]
+        },
+        {
+          "id": "Starboardmachine",
+          "source": "OrionShops",
+          "name": "Starboard machine shop",
+          "center_xy_m": [
+            454,
+            59
+          ],
+          "door": [
+            454,
+            34
+          ],
+          "floor_z_cm": -5500,
+          "review_size_m": [
+            218,
+            50
+          ],
+          "islands": [
+            [
+              "machine",
+              371,
+              59,
+              24,
+              "DA_OrionRooms_P8_P1_N14"
+            ],
+            [
+              "machine",
+              404,
+              59,
+              24,
+              "DA_OrionRooms_P8_P1_N14"
+            ],
+            [
+              "machine",
+              504,
+              59,
+              24,
+              "DA_OrionRooms_P9_P1_N14"
+            ],
+            [
+              "machine",
+              538,
+              59,
+              24,
+              "DA_OrionRooms_P9_P1_N14"
+            ]
+          ]
         }
       ],
       "floor_z_cm": -5500
