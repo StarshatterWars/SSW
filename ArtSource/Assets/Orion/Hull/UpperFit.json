@@ -1,0 +1,1698 @@
+[
+  {
+    "deck": 1,
+    "area": "Command-Gallery",
+    "fit": "observe",
+    "center_m": [
+      30,
+      -29,
+      173.6
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P5_N1_P43",
+    "props": 3
+  },
+  {
+    "deck": 1,
+    "area": "Command-Gallery",
+    "fit": "observe",
+    "center_m": [
+      30,
+      29,
+      173.6
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P5_P1_P43",
+    "props": 3
+  },
+  {
+    "deck": 1,
+    "area": "Command-Gallery",
+    "fit": "watch",
+    "center_m": [
+      48,
+      -29,
+      173.6
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_N1_P43",
+    "props": 12
+  },
+  {
+    "deck": 1,
+    "area": "Command-Gallery",
+    "fit": "watch",
+    "center_m": [
+      48,
+      29,
+      173.6
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_P1_P43",
+    "props": 12
+  },
+  {
+    "deck": 1,
+    "area": "Command-Gallery",
+    "fit": "observe",
+    "center_m": [
+      66,
+      -29,
+      173.6
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P5_N1_P43",
+    "props": 3
+  },
+  {
+    "deck": 1,
+    "area": "Command-Gallery",
+    "fit": "observe",
+    "center_m": [
+      66,
+      29,
+      173.6
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P5_P1_P43",
+    "props": 3
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "watch",
+    "center_m": [
+      -709,
+      -12,
+      204.5
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_N1_P51",
+    "props": 12
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "watch",
+    "center_m": [
+      -709,
+      12,
+      204.5
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_P1_P51",
+    "props": 12
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "brief",
+    "center_m": [
+      -709,
+      -12,
+      197
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P0_N1_P49",
+    "props": 16
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "brief",
+    "center_m": [
+      -709,
+      12,
+      197
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P0_P1_P49",
+    "props": 16
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "observe",
+    "center_m": [
+      -709,
+      -22,
+      204.5
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P0_N1_P51",
+    "props": 3
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "observe",
+    "center_m": [
+      -709,
+      22,
+      204.5
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P0_P1_P51",
+    "props": 3
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "watch",
+    "center_m": [
+      -709,
+      -22,
+      197
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_N1_P49",
+    "props": 12
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "watch",
+    "center_m": [
+      -709,
+      22,
+      197
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_P1_P49",
+    "props": 12
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "watch",
+    "center_m": [
+      -693,
+      -12,
+      204.5
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_N1_P51",
+    "props": 12
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "watch",
+    "center_m": [
+      -693,
+      12,
+      204.5
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_P1_P51",
+    "props": 12
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "brief",
+    "center_m": [
+      -693,
+      -12,
+      197
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P0_N1_P49",
+    "props": 16
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "brief",
+    "center_m": [
+      -693,
+      12,
+      197
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P0_P1_P49",
+    "props": 16
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "observe",
+    "center_m": [
+      -693,
+      -22,
+      204.5
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P0_N1_P51",
+    "props": 3
+  },
+  {
+    "deck": 1,
+    "area": "Observatory",
+    "fit": "observe",
+    "center_m": [
+      -693,
+      22,
+      204.5
+    ],
+    "halfsize_m": [
+      4,
+      2.3
+    ],
+    "section": "DA_OrionRooms_P0_P1_P51",
+    "props": 3
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "watch",
+    "center_m": [
+      -693,
+      -22,
+      197
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_N1_P49",
+    "props": 12
+  },
+  {
+    "deck": 2,
+    "area": "Aft watch",
+    "fit": "watch",
+    "center_m": [
+      -693,
+      22,
+      197
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P0_P1_P49",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "brief",
+    "center_m": [
+      -606,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "brief",
+    "center_m": [
+      -606,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -606,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -606,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -590,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -590,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -590,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -590,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -574,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -574,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -574,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -574,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "brief",
+    "center_m": [
+      -558,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "brief",
+    "center_m": [
+      -558,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -558,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -558,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -542,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -542,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -542,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -542,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -526,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -526,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -526,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -526,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "brief",
+    "center_m": [
+      -510,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "brief",
+    "center_m": [
+      -510,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -510,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -510,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -494,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "watch",
+    "center_m": [
+      -494,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -494,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Navigation and communications",
+    "fit": "relay",
+    "center_m": [
+      -494,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "brief",
+    "center_m": [
+      -400,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "brief",
+    "center_m": [
+      -400,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -400,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -400,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -384,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -384,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -384,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -384,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -368,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -368,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -368,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -368,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "brief",
+    "center_m": [
+      -352,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "brief",
+    "center_m": [
+      -352,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -352,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -352,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -336,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -336,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -336,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -336,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -320,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P3_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -320,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P3_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -320,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P3_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -320,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P3_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "brief",
+    "center_m": [
+      -304,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P3_N1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "brief",
+    "center_m": [
+      -304,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P3_P1_P27",
+    "props": 16
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -304,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P3_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -304,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P3_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -288,
+      -10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P3_N1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "watch",
+    "center_m": [
+      -288,
+      10,
+      109
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P3_P1_P27",
+    "props": 12
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -288,
+      -20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P3_N1_P27",
+    "props": 5
+  },
+  {
+    "deck": 4,
+    "area": "Carrier operations and intelligence",
+    "fit": "relay",
+    "center_m": [
+      -288,
+      20,
+      109
+    ],
+    "halfsize_m": [
+      4,
+      1.8
+    ],
+    "section": "DA_OrionRooms_P3_P1_P27",
+    "props": 5
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      6,
+      -24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      6,
+      -11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      6,
+      11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      6,
+      24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      22,
+      -24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      22,
+      -11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      22,
+      11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      22,
+      24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      39,
+      -24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      39,
+      -11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      39,
+      11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      39,
+      24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      56,
+      -24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      56,
+      -11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      56,
+      11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      56,
+      24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      72,
+      -24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 12
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      72,
+      -11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "brief",
+    "center_m": [
+      72,
+      11,
+      145.45
+    ],
+    "halfsize_m": [
+      4,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 16
+  },
+  {
+    "deck": 3,
+    "area": "Fleet operations",
+    "fit": "watch",
+    "center_m": [
+      72,
+      24,
+      145.45
+    ],
+    "halfsize_m": [
+      5,
+      2.1
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 12
+  }
+]

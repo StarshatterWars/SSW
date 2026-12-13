@@ -80,3 +80,62 @@ bool FOrionGalleyTest::RunTest(const FString&)
     return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "OrionRegistryLighting.h"
+#include "OrionHatchActor.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionAccessTest, "Starshatter.Orion.RegistryAndAccess",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionAccessTest::RunTest(const FString&)
+{
+    const auto* Layout=LoadObject<UOrionLaunchBayLayout>(nullptr,TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay"));
+    if (!TestNotNull(TEXT("Layout"),Layout)) return false;
+    UWorld* World=UWorld::CreateWorld(EWorldType::Game,false);
+    auto* Owner=World->SpawnActor<AActor>();
+    auto* Root=NewObject<USceneComponent>(Owner);
+    Owner->SetRootComponent(Root);
+    Root->RegisterComponent();
+    int32 Names=0,Outer=0,Entries=0,Seals=0;
+    for (const auto& G:Layout->MeshGroups)
+    {
+        if (!G.Mesh) continue;
+        if (G.Mesh->GetFName()==TEXT("SM_OrionHatch_Single_Frame") && !G.bWalkCollision)
+            Outer+=G.Transforms.Num();
+        if (G.Mesh->GetFName()!=TEXT("SM_OrionRegistry")) continue;
+        Names+=G.Transforms.Num();
+        auto* Piece=NewObject<UInstancedStaticMeshComponent>(Owner);
+        Piece->SetupAttachment(Root);
+        Piece->SetStaticMesh(G.Mesh);
+        OrionRegistry::Install(*Root,*Piece);
+        Piece->RegisterComponent();
+        TestTrue(TEXT("Registry receives light channel 2"),Piece->LightingChannels.bChannel2);
+    }
+    TInlineComponentArray<USpotLightComponent*> Lights(Owner);
+    TestEqual(TEXT("Four registry lights"),Lights.Num(),4);
+    for (auto* Light:Lights)
+    {
+        TestTrue(TEXT("Exterior only"),Light->LightingChannels.bChannel2 && !Light->LightingChannels.bChannel0);
+        TestFalse(TEXT("No movable shadow cost"),Light->CastShadows!=0);
+    }
+    for (const auto& Mark:Layout->Decals)
+        if (Mark.Material && Mark.Material->GetFName()==TEXT("M_OrionSeal")) ++Seals;
+    for (const auto& Sign:Layout->InteriorSigns)
+    {
+        if (!Sign.Text.ToString().StartsWith(TEXT("EVA AIRLOCK"))) continue;
+        const FVector Pos=Sign.Transform.GetLocation();
+        const auto* Inner=Layout->CrewBulkheadDoors.FindByPredicate([&](const FTransform& T)
+        { return FVector::Dist2D(Pos,T.GetLocation())<20. && FMath::Abs(Pos.Z-T.GetLocation().Z-159.)<1.; });
+        if (!TestNotNull(TEXT("Inner pressure hatch"),Inner)) continue;
+        auto* Hatch=AOrionHatchActor::InstallAtOpening(*Owner,*Inner,Inner->GetLocation(),EOrionHatchType::Single,174.,210.,false);
+        if (TestNotNull(TEXT("Spawn personnel hatch"),Hatch)) ++Entries;
+    }
+    TestEqual(TEXT("Registry sides"),Names,2);
+    TestEqual(TEXT("Seal sides"),Seals,2);
+    TestTrue(TEXT("Exterior hatches"),Outer>=104);
+    TestEqual(TEXT("EVA entry hatches"),Entries,14);
+    World->DestroyWorld(false);
+    return true;
+}
+#endif

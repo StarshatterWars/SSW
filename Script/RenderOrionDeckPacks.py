@@ -110,7 +110,7 @@ def diagram(size,deck,point,areas,visible,whole_ship=False):
     image.paste((90,146,174),mask=polygon_mask(size,placement.get('routes',[]),point))
     d=ImageDraw.Draw(image)
     rooms=placement.get('rooms',[])
-    if deck in (7,8,9):
+    if deck in (4,5,6,7,8,9):
         index=json.loads((Path(__file__).resolve().parents[1]/'ArtSource/Assets/Orion/Wayfinding/DeckPlans/OrionRoomIndex.json').read_text(encoding='utf8'))
         rooms=[r for r in index['decks'][str(deck)]['rooms'] if r.get('bounds') and r.get('door')]
     for room in rooms:

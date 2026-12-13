@@ -542,6 +542,16 @@
   {
     "number": 55,
     "frame": 10,
+    "code": "D07-EVA-P1",
+    "room_type": "EVA airlock",
+    "door": [
+      -640.0,
+      -140.967
+    ]
+  },
+  {
+    "number": 56,
+    "frame": 10,
     "code": "D07-P-03",
     "room_type": "Duty offices",
     "door": [
@@ -550,7 +560,7 @@
     ]
   },
   {
-    "number": 56,
+    "number": 57,
     "frame": 10,
     "code": "D07-P-61",
     "room_type": "GROPOS Obstacle Course",
@@ -560,7 +570,7 @@
     ]
   },
   {
-    "number": 57,
+    "number": 58,
     "frame": 10,
     "code": "D07-P-01",
     "room_type": "GROPOS Weapons Center",
@@ -570,7 +580,7 @@
     ]
   },
   {
-    "number": 58,
+    "number": 59,
     "frame": 10,
     "code": "D07-S-08",
     "room_type": "Crew services",
@@ -580,7 +590,7 @@
     ]
   },
   {
-    "number": 59,
+    "number": 60,
     "frame": 10,
     "code": "D07-S-06",
     "room_type": "Supply stores",
@@ -590,7 +600,17 @@
     ]
   },
   {
-    "number": 60,
+    "number": 61,
+    "frame": 10,
+    "code": "D07-EVA-S1",
+    "room_type": "EVA airlock",
+    "door": [
+      -640.0,
+      140.967
+    ]
+  },
+  {
+    "number": 62,
     "frame": 10,
     "code": "D07-S-04",
     "room_type": "Duty offices",
@@ -600,7 +620,7 @@
     ]
   },
   {
-    "number": 61,
+    "number": 63,
     "frame": 10,
     "code": "D07-S-62",
     "room_type": "GROPOS Obstacle Course",
@@ -610,7 +630,7 @@
     ]
   },
   {
-    "number": 62,
+    "number": 64,
     "frame": 10,
     "code": "D07-S-02",
     "room_type": "GROPOS Weapons Center",

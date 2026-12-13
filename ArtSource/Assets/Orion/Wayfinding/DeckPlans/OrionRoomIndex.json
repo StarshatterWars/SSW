@@ -745,8 +745,190 @@
     "4": {
       "number": 4,
       "status": "reserved",
-      "rooms": [],
-      "authored_room_actors": [],
+      "rooms": [
+        {
+          "code": "D04-EVA-P1",
+          "name": "EVA airlock",
+          "side": -1,
+          "source": "OrionEVA",
+          "door": [
+            -590.0,
+            -39.773
+          ],
+          "bounds": [
+            -593.0,
+            -46.0731,
+            -587.0,
+            -39.77309999999999
+          ],
+          "authored_room_actors": [
+            "EVA-D04-EVA-P1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D04-EVA-S1",
+          "name": "EVA airlock",
+          "side": 1,
+          "source": "OrionEVA",
+          "door": [
+            -590.0,
+            39.344
+          ],
+          "bounds": [
+            -593.0,
+            39.3437,
+            -587.0,
+            45.643699999999995
+          ],
+          "authored_room_actors": [
+            "EVA-D04-EVA-S1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D04-EVA-P2",
+          "name": "EVA airlock",
+          "side": -1,
+          "source": "OrionEVA",
+          "door": [
+            -338.0,
+            -39.773
+          ],
+          "bounds": [
+            -341.0,
+            -46.0732,
+            -335.0,
+            -39.773199999999996
+          ],
+          "authored_room_actors": [
+            "EVA-D04-EVA-P2"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D04-EVA-S2",
+          "name": "EVA airlock",
+          "side": 1,
+          "source": "OrionEVA",
+          "door": [
+            -338.0,
+            39.344
+          ],
+          "bounds": [
+            -341.0,
+            39.34389999999999,
+            -335.0,
+            45.643899999999995
+          ],
+          "authored_room_actors": [
+            "EVA-D04-EVA-S2"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        }
+      ],
+      "authored_room_actors": [
+        {
+          "actor": "EVA-D04-EVA-P1",
+          "label": "D04-EVA-P1 EVA airlock",
+          "origin_cm": [
+            -59000.0,
+            -3977.3099999999995,
+            10900
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D04-EVA-S1",
+          "label": "D04-EVA-S1 EVA airlock",
+          "origin_cm": [
+            -59000.0,
+            3934.37,
+            10900
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D04-EVA-P2",
+          "label": "D04-EVA-P2 EVA airlock",
+          "origin_cm": [
+            -33800.0,
+            -3977.3199999999997,
+            10900
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D04-EVA-S2",
+          "label": "D04-EVA-S2 EVA airlock",
+          "origin_cm": [
+            -33800.0,
+            3934.3899999999994,
+            10900
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        }
+      ],
       "named_areas": [
         {
           "id": "Navigation",
@@ -2222,6 +2404,48 @@
           "template_candidates": [
             "Orion.Room.Deck11Planning"
           ]
+        },
+        {
+          "code": "D05-EVA-P1",
+          "name": "EVA airlock",
+          "side": -1,
+          "source": "OrionEVA",
+          "door": [
+            -206.0,
+            -64.984
+          ],
+          "bounds": [
+            -209.0,
+            -71.28429999999999,
+            -203.0,
+            -64.98429999999999
+          ],
+          "authored_room_actors": [
+            "EVA-D05-EVA-P1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D05-EVA-S1",
+          "name": "EVA airlock",
+          "side": 1,
+          "source": "OrionEVA",
+          "door": [
+            -206.0,
+            64.984
+          ],
+          "bounds": [
+            -209.0,
+            64.98420000000002,
+            -203.0,
+            71.28420000000001
+          ],
+          "authored_room_actors": [
+            "EVA-D05-EVA-S1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
         }
       ],
       "authored_room_actors": [
@@ -3786,6 +4010,54 @@
           ],
           "seat_anchors": 0,
           "interior_doors": 0
+        },
+        {
+          "actor": "EVA-D05-EVA-P1",
+          "label": "D05-EVA-P1 EVA airlock",
+          "origin_cm": [
+            -20600.0,
+            -6498.429999999999,
+            7200
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D05-EVA-S1",
+          "label": "D05-EVA-S1 EVA airlock",
+          "origin_cm": [
+            -20600.0,
+            6498.420000000001,
+            7200
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
         }
       ],
       "named_areas": [],
@@ -5186,6 +5458,48 @@
           "template_candidates": [
             "Orion.Room.Deck06ResearchLab"
           ]
+        },
+        {
+          "code": "D06-EVA-P1",
+          "name": "EVA airlock",
+          "side": -1,
+          "source": "OrionEVA",
+          "door": [
+            -190.0,
+            -85.136
+          ],
+          "bounds": [
+            -193.0,
+            -91.4359,
+            -187.0,
+            -85.1359
+          ],
+          "authored_room_actors": [
+            "EVA-D06-EVA-P1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D06-EVA-S1",
+          "name": "EVA airlock",
+          "side": 1,
+          "source": "OrionEVA",
+          "door": [
+            -190.0,
+            85.136
+          ],
+          "bounds": [
+            -193.0,
+            85.1358,
+            -187.0,
+            91.4358
+          ],
+          "authored_room_actors": [
+            "EVA-D06-EVA-S1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
         }
       ],
       "authored_room_actors": [
@@ -7728,6 +8042,54 @@
           "seat_anchors": 0,
           "interior_doors": 0,
           "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P10_P0_P12.DA_OrionRooms_P10_P0_P12"
+        },
+        {
+          "actor": "EVA-D06-EVA-P1",
+          "label": "D06-EVA-P1 EVA airlock",
+          "origin_cm": [
+            -19000.0,
+            -8513.59,
+            5100
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D06-EVA-S1",
+          "label": "D06-EVA-S1 EVA airlock",
+          "origin_cm": [
+            -19000.0,
+            8513.58,
+            5100
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
         }
       ],
       "named_areas": [],
@@ -9224,6 +9586,48 @@
           ],
           "entrance_label": "OBSTACLE COURSE",
           "plan_status": "installed"
+        },
+        {
+          "code": "D07-EVA-P1",
+          "name": "EVA airlock",
+          "side": -1,
+          "source": "OrionEVA",
+          "door": [
+            -640.0,
+            -140.967
+          ],
+          "bounds": [
+            -643.0,
+            -147.2674,
+            -637.0,
+            -140.9674
+          ],
+          "authored_room_actors": [
+            "EVA-D07-EVA-P1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D07-EVA-S1",
+          "name": "EVA airlock",
+          "side": 1,
+          "source": "OrionEVA",
+          "door": [
+            -640.0,
+            140.967
+          ],
+          "bounds": [
+            -643.0,
+            140.9672,
+            -637.0,
+            147.2672
+          ],
+          "authored_room_actors": [
+            "EVA-D07-EVA-S1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
         }
       ],
       "authored_room_actors": [
@@ -11166,6 +11570,54 @@
           "seat_anchors": 0,
           "interior_doors": 0,
           "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P10_P0_P9.DA_OrionRooms_P10_P0_P9"
+        },
+        {
+          "actor": "EVA-D07-EVA-P1",
+          "label": "D07-EVA-P1 EVA airlock",
+          "origin_cm": [
+            -64000.0,
+            -14096.74,
+            3800
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D07-EVA-S1",
+          "label": "D07-EVA-S1 EVA airlock",
+          "origin_cm": [
+            -64000.0,
+            14096.72,
+            3800
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
         }
       ],
       "named_areas": [],
@@ -12777,6 +13229,48 @@
             "D08-REC-S5"
           ],
           "plan_status": "installed"
+        },
+        {
+          "code": "D08-EVA-P1",
+          "name": "EVA airlock",
+          "side": -1,
+          "source": "OrionEVA",
+          "door": [
+            401.0,
+            -193.367
+          ],
+          "bounds": [
+            398.0,
+            -199.6665,
+            404.0,
+            -193.3665
+          ],
+          "authored_room_actors": [
+            "EVA-D08-EVA-P1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D08-EVA-S1",
+          "name": "EVA airlock",
+          "side": 1,
+          "source": "OrionEVA",
+          "door": [
+            401.0,
+            193.367
+          ],
+          "bounds": [
+            398.0,
+            193.3665,
+            404.0,
+            199.6665
+          ],
+          "authored_room_actors": [
+            "EVA-D08-EVA-S1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
         }
       ],
       "authored_room_actors": [
@@ -15475,6 +15969,54 @@
               "count": 1
             }
           ]
+        },
+        {
+          "actor": "EVA-D08-EVA-P1",
+          "label": "D08-EVA-P1 EVA airlock",
+          "origin_cm": [
+            40100.0,
+            -19336.65,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D08-EVA-S1",
+          "label": "D08-EVA-S1 EVA airlock",
+          "origin_cm": [
+            40100.0,
+            19336.65,
+            2825
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
         }
       ],
       "named_areas": []
@@ -17181,6 +17723,48 @@
             "D09-REC-S5"
           ],
           "plan_status": "installed"
+        },
+        {
+          "code": "D09-EVA-P1",
+          "name": "EVA airlock",
+          "side": -1,
+          "source": "OrionEVA",
+          "door": [
+            395.0,
+            -197.39
+          ],
+          "bounds": [
+            392.0,
+            -203.6902,
+            398.0,
+            -197.3902
+          ],
+          "authored_room_actors": [
+            "EVA-D09-EVA-P1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
+        },
+        {
+          "code": "D09-EVA-S1",
+          "name": "EVA airlock",
+          "side": 1,
+          "source": "OrionEVA",
+          "door": [
+            395.0,
+            197.39
+          ],
+          "bounds": [
+            392.0,
+            197.3902,
+            398.0,
+            203.6902
+          ],
+          "authored_room_actors": [
+            "EVA-D09-EVA-S1"
+          ],
+          "plan_status": "installed",
+          "outer_hatch": "locked"
         }
       ],
       "authored_room_actors": [
@@ -19892,6 +20476,54 @@
             },
             {
               "asset": "/Game/ThirdPerson/OrionRecreation/SM_Register.SM_Register",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D09-EVA-P1",
+          "label": "D09-EVA-P1 EVA airlock",
+          "origin_cm": [
+            39500.0,
+            -19739.02,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "actor": "EVA-D09-EVA-S1",
+          "label": "D09-EVA-S1 EVA airlock",
+          "origin_cm": [
+            39500.0,
+            19739.02,
+            1830
+          ],
+          "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
+          "contents": [
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionCabinExtinguisherBox",
               "count": 1
             }
           ]

@@ -332,6 +332,16 @@
   {
     "number": 34,
     "frame": 7,
+    "code": "D06-EVA-P1",
+    "room_type": "EVA airlock",
+    "door": [
+      -190.0,
+      -85.136
+    ]
+  },
+  {
+    "number": 35,
+    "frame": 7,
     "code": "D06-P-23",
     "room_type": "Medbay",
     "door": [
@@ -340,7 +350,7 @@
     ]
   },
   {
-    "number": 35,
+    "number": 36,
     "frame": 7,
     "code": "D06-P-21",
     "room_type": "Crew services",
@@ -350,7 +360,7 @@
     ]
   },
   {
-    "number": 36,
+    "number": 37,
     "frame": 7,
     "code": "D06-S-26",
     "room_type": "Crew berths",
@@ -360,7 +370,17 @@
     ]
   },
   {
-    "number": 37,
+    "number": 38,
+    "frame": 7,
+    "code": "D06-EVA-S1",
+    "room_type": "EVA airlock",
+    "door": [
+      -190.0,
+      85.136
+    ]
+  },
+  {
+    "number": 39,
     "frame": 7,
     "code": "D06-S-24",
     "room_type": "Medbay",
@@ -370,7 +390,7 @@
     ]
   },
   {
-    "number": 38,
+    "number": 40,
     "frame": 7,
     "code": "D06-S-22",
     "room_type": "Crew services",
@@ -380,7 +400,7 @@
     ]
   },
   {
-    "number": 39,
+    "number": 41,
     "frame": 8,
     "code": "D06-P-19",
     "room_type": "Research lab",
@@ -390,7 +410,7 @@
     ]
   },
   {
-    "number": 40,
+    "number": 42,
     "frame": 8,
     "code": "D06-P-17",
     "room_type": "Service stores",
@@ -400,7 +420,7 @@
     ]
   },
   {
-    "number": 41,
+    "number": 43,
     "frame": 8,
     "code": "D06-P-15",
     "room_type": "Medical triage",
@@ -410,7 +430,7 @@
     ]
   },
   {
-    "number": 42,
+    "number": 44,
     "frame": 8,
     "code": "D06-P-13",
     "room_type": "Communal heads",
@@ -420,7 +440,7 @@
     ]
   },
   {
-    "number": 43,
+    "number": 45,
     "frame": 8,
     "code": "D06-S-20",
     "room_type": "Research lab",
@@ -430,7 +450,7 @@
     ]
   },
   {
-    "number": 44,
+    "number": 46,
     "frame": 8,
     "code": "D06-S-18",
     "room_type": "Service stores",
@@ -440,7 +460,7 @@
     ]
   },
   {
-    "number": 45,
+    "number": 47,
     "frame": 8,
     "code": "D06-S-16",
     "room_type": "Medical triage",
@@ -450,7 +470,7 @@
     ]
   },
   {
-    "number": 46,
+    "number": 48,
     "frame": 8,
     "code": "D06-S-14",
     "room_type": "Communal heads",
@@ -460,7 +480,7 @@
     ]
   },
   {
-    "number": 47,
+    "number": 49,
     "frame": 9,
     "code": "D06-P-11",
     "room_type": "Crew berths",
@@ -470,7 +490,7 @@
     ]
   },
   {
-    "number": 48,
+    "number": 50,
     "frame": 9,
     "code": "D06-P-09",
     "room_type": "Medbay",
@@ -480,7 +500,7 @@
     ]
   },
   {
-    "number": 49,
+    "number": 51,
     "frame": 9,
     "code": "D06-S-12",
     "room_type": "Crew berths",
@@ -490,7 +510,7 @@
     ]
   },
   {
-    "number": 50,
+    "number": 52,
     "frame": 9,
     "code": "D06-S-10",
     "room_type": "Medbay",
@@ -500,7 +520,7 @@
     ]
   },
   {
-    "number": 51,
+    "number": 53,
     "frame": 10,
     "code": "D06-P-07",
     "room_type": "Crew services",
@@ -510,7 +530,7 @@
     ]
   },
   {
-    "number": 52,
+    "number": 54,
     "frame": 10,
     "code": "D06-P-05",
     "room_type": "Research lab",
@@ -520,7 +540,7 @@
     ]
   },
   {
-    "number": 53,
+    "number": 55,
     "frame": 10,
     "code": "D06-P-03",
     "room_type": "Service stores",
@@ -530,7 +550,7 @@
     ]
   },
   {
-    "number": 54,
+    "number": 56,
     "frame": 10,
     "code": "D06-P-01",
     "room_type": "Medical triage",
@@ -540,7 +560,7 @@
     ]
   },
   {
-    "number": 55,
+    "number": 57,
     "frame": 10,
     "code": "D06-S-08",
     "room_type": "Crew services",
@@ -550,7 +570,7 @@
     ]
   },
   {
-    "number": 56,
+    "number": 58,
     "frame": 10,
     "code": "D06-S-06",
     "room_type": "Research lab",
@@ -560,7 +580,7 @@
     ]
   },
   {
-    "number": 57,
+    "number": 59,
     "frame": 10,
     "code": "D06-S-04",
     "room_type": "Service stores",
@@ -570,7 +590,7 @@
     ]
   },
   {
-    "number": 58,
+    "number": 60,
     "frame": 10,
     "code": "D06-S-02",
     "room_type": "Medical triage",

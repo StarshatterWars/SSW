@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "OrionRegistryLighting.h"
 #include "OrionTransferShutter.h"
 #include "OrionDoorIdentificationPanel.h"
 #include "AwardInfoRegistry.h"
@@ -187,6 +188,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Part->SetVisibility(!Group.bHidden);
         Part->SetCanEverAffectNavigation(false);
         Part->SetStaticMesh(Group.Mesh);
+        OrionRegistry::Install(*this, *Part);
         for (int32 Slot = 0; Slot < Group.Materials.Num(); ++Slot)
             Part->SetMaterial(Slot, Group.Materials[Slot]);
         TArray<FTransform> CollidableTransforms;

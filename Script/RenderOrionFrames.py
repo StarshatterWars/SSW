@@ -32,7 +32,7 @@ def frame_plan(i,f,station,local,context,mirror=1,wall=None):
         x,_=point(station,0)
         for y in range(65,height-65,22):pen.line((x,y,x,y+10),fill=MUTED,width=2)
     for r in local:
-        if (i in (10,11) or r.get('sublevel') or r.get('source')=='OrionRecreation') and r.get('bounds'):
+        if (i in (10,11) or r.get('sublevel') or r.get('source') in ('OrionRecreation','OrionEVA')) and r.get('bounds'):
             a,b,c,e=r['bounds']
             pen.rectangle((*point(a if mirror>0 else c,b),*point(c if mirror>0 else a,e)),outline=color,width=2)
     entries=[(r['number'],r['code'],r['name'],r['door']) for r in local]
@@ -86,7 +86,7 @@ def generate(i):
         local=[r for r in rows if r['frame']==f]
         context=[a for a in deck.get('named_areas',[]) if a.get('center_xy_m') and frame(a['center_xy_m'][0])==f] if i>=12 else []
         p.save(frame_plan(i,f,station,local,context),f'D{i:02d}-F{f:02d}.png')
-    if i in (7,8,9):p.save(p.master(i),f'D{i:02d}-Master.png')
+    if i in (5,6,7,8,9):p.save(p.master(i),f'D{i:02d}-Master.png')
     if i<=10:
         for side in ('Port','Starboard'):
             wall=frame_plan(i,0,0,rows,[],1 if side=='Port' else -1,side)

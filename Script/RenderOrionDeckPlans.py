@@ -85,6 +85,12 @@ def area_list(deck):
             if r.get('source')=='OrionRecreation':
                 a,b,c,d=r['bounds']
                 grouped.append((('Port ' if r['side']<0 else 'Starboard ')+r['name'],(a,c,b,d),False))
+    if 4<=deck<=9:
+        data=json.loads((OUTPUT/'OrionRoomIndex.json').read_text(encoding='utf8'))
+        for room in data['decks'][str(deck)]['rooms']:
+            if room.get('source')=='OrionEVA':
+                a,b,c,d=room['bounds']
+                grouped.append((room['code']+' airlock',(a,c,b,d),False))
     if deck==11:
         return [('Flight Ops mezzanine',(701,715,-102,102),False),
                 ('Briefing and planning',(530,570,-18,18),False),
