@@ -88,6 +88,9 @@ public:
     static constexpr int RegionalAgentMissionOffset = 910000;
     bool IsRegionalAgentMission() const { return id > RegionalAgentMissionOffset && id < 1000000; }
     int               GetIdentity()     const { return id; }
+    FString           GetBriefingCaptionText() const;
+    FString           GetBriefingVoiceOverAsset(const FString& SpeakerPreset) const;
+    FString           GetRadioBriefingSpeaker() const;
     int32             GetBriefingCampaignId() const { return BriefingCampaignId; }
     const FString&    GetBriefingUnlockScene() const { return BriefingUnlockScene; }
     const char*       FileName()        const { return filename; }
@@ -180,6 +183,9 @@ public:
     bool LoadFromTemplateMissionData(const FS_TemplateMission& InTemplate);
 
 protected:
+    const TCHAR* GetTemplateBriefingName() const;
+    FString           BriefingVoiceOver;
+    TMap<FString, FString> BriefingVoiceOverAssets;
     int32             BriefingCampaignId = 0;
     FString           BriefingUnlockScene;
     MissionElement* ParseElement(TermStruct* val);

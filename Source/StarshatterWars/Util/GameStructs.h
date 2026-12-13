@@ -3118,6 +3118,12 @@ struct FS_CampaignMission : public FTableRowBase {
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	FString Sitrep;
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
+	FString BriefingVoiceOver;
+
+	/** Approved Unreal SoundWave object paths, keyed by briefing MetaHuman preset. */
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
+	TMap<FString, FString> BriefingVoiceOverAssets;
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	FString StartTime;
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	FString StartAfter;

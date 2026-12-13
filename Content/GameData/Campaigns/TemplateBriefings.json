@@ -1,0 +1,86 @@
+{
+  "DestroyShip": {
+    "text": "Your target is the ship marked in your mission orders. Confirm its identity, destroy it, and report back once the sector is clear.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_DestroyShip.VO_Template_DestroyShip"
+    }
+  },
+  "ClearMinefield": {
+    "text": "Hostile mines are blocking the route. Clear the marked minefield, then report when the approach is safe for friendly traffic.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_ClearMinefield.VO_Template_ClearMinefield"
+    }
+  },
+  "Patrol": {
+    "text": "Traffic control needs eyes on the local approach. Fly the assigned patrol and clear hostile aircraft that move against you. Confirm the sector is safe before you report in.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Patrol.VO_Template_Patrol"
+    }
+  },
+  "Sweep": {
+    "text": "Hostile flights have been crossing the local routes. Sweep the assigned area and clear the contacts you encounter. Keep the approach open for the crews behind you.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Sweep.VO_Template_Sweep"
+    }
+  },
+  "Intercept": {
+    "text": "A hostile flight has been reported in the area. Scramble in your assigned craft, identify the marked group, and stop it before it can threaten the route.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Intercept.VO_Template_Intercept"
+    }
+  },
+  "Escort": {
+    "text": "A transport is crossing an exposed stretch of space. Fly close escort, defeat the attackers, and stay with the transport until it reaches the end of its route.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Escort.VO_Template_Escort"
+    }
+  },
+  "Defend": {
+    "text": "A friendly transport is exposed to an incoming attack. Hold close enough to protect it and clear the approaching hostiles. Keep the transport intact.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Defend.VO_Template_Defend"
+    }
+  },
+  "Strike": {
+    "text": "Hostile aircraft are operating inside the assigned sector. Move into the engagement area and clear the marked flight. Confirm the area is secure before you report in.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Strike.VO_Template_Strike"
+    }
+  },
+  "Survey": {
+    "text": "The navigation office needs a fresh survey of this sector. Fly each marked point and finish the scan before you move to the next. Return with the completed survey.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Survey.VO_Template_Survey"
+    }
+  },
+  "Recon": {
+    "text": "Command needs current sensor readings before it sends anyone else through. Fly the marked reconnaissance points and get close enough to log each contact. Return with your report.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Recon.VO_Template_Recon"
+    }
+  },
+  "Courier": {
+    "text": "A sealed dispatch is ready for pickup. Dock at the departure point to load it, then carry it to the destination listed in your orders. Keep it aboard until you dock for delivery.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Courier.VO_Template_Courier"
+    }
+  },
+  "Rescue": {
+    "text": "A disabled shuttle has survivors aboard. Close to rescue range, take the crew aboard, and deliver them to the receiving dock listed in your orders.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Rescue.VO_Template_Rescue"
+    }
+  },
+  "Freight": {
+    "text": "The destination is waiting on a cargo shipment. Load the specified freight at the pickup dock and carry it to the receiving facility. Dock with the full load to complete delivery.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_Freight.VO_Template_Freight"
+    }
+  },
+  "OreDelivery": {
+    "text": "The refinery needs a shipment of ore. Check the required cargo and tonnage in your orders, fill your hold, and deliver the load to the receiving refinery.",
+    "voiceOverAssets": {
+      "Zuri": "/Game/Audio/Mission/Zuri/VO_Template_OreDelivery.VO_Template_OreDelivery"
+    }
+  }
+}

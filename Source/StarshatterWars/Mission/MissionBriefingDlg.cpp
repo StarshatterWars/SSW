@@ -7,6 +7,10 @@
 #include "RecordedCutsceneDlg.h"
 #include "HAL/IConsoleManager.h"
 #include "MissionBriefingContent.h"
+#include "AudioRouting.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundWave.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Slate/DeferredCleanupSlateBrush.h"
 #include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/Images/SImage.h"
@@ -2026,6 +2030,15 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
     {
         if (auto* Timer = GetGameInstance()->GetSubsystem<UTimerSubsystem>()) Timer->StartMissionRun(true);
         if (auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>()) Runtime->SetPaused(false);
+        Sim* Simulation = Sim::GetSim();
+        const Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+        if (MissionPtr && Pilot && Pilot->GetFlightPhase() >= EOPSMode::LAUNCH &&
+            !OrionReadyingPawn.IsValid() && !bOrionBriefingStarted)
+        {
+            const FString Speaker = MissionPtr->GetRadioBriefingSpeaker();
+            if (!Speaker.IsEmpty() || (!MissionPtr->IsFreeFlight() && !MissionPtr->IsStoryMission()))
+                ShowOrionBriefingCaptions(Speaker);
+        }
         if (MissionPtr && MissionPtr->IsStoryMission())
         {
             bool bHasScriptedEnding = false;
@@ -4594,10 +4607,112 @@ void UMissionBriefingDlg::StartOrionBriefing(APlayerController& PC, AStarshatter
     Character.DisableInput(&PC);
     SequencePlayer->Play();
     UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Played the Deck 12 squadron sequence."));
+    if (MissionPtr)
+        ShowOrionBriefingCaptions(MissionPtr->GetRadioBriefingSpeaker());
+}
+
+void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset)
+{
+    ClearOrionBriefingCaptions();
+    UWorld* World = GetWorld();
+    UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
+    if (!Viewport || !MissionPtr)
+        return;
+
+    OrionCaptionPages = MissionBriefingContent::CaptionPages(
+        MissionText::Resolve(MissionPtr->GetBriefingCaptionText(), CampaignPtr, MissionPtr->GetStart()));
+    if (OrionCaptionPages.IsEmpty())
+        return;
+
+    static const FSlateRoundedBoxBrush CaptionBox(
+        FLinearColor(0.01f, 0.02f, 0.04f, 0.92f), 0.f, FLinearColor(0.35f, 0.49f, 0.57f), 1.f);
+    OrionBriefingCaptionOverlay = SNew(SOverlay)
+        .Visibility(EVisibility::HitTestInvisible)
+        + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(32, 0, 32, 56)
+        [
+            SNew(SBox).MaxDesiredWidth(860)
+            [
+                SNew(SBorder)
+                .BorderImage(&CaptionBox)
+                .Padding(FMargin(20, 12))
+                [
+                    SAssignNew(OrionBriefingCaption, STextBlock)
+                    .Font(MissionUIStyle::GetInfoLabelFont(22))
+                    .ColorAndOpacity(FLinearColor::White)
+                    .AutoWrapText(true)
+                    .Justification(ETextJustify::Center)
+                ]
+            ]
+        ];
+    Viewport->AddViewportWidgetContent(OrionBriefingCaptionOverlay.ToSharedRef(), 1150);
+
+    const FString RecordingPath = MissionPtr->GetBriefingVoiceOverAsset(SpeakerPreset);
+    if (!RecordingPath.IsEmpty())
+    {
+        const TSoftObjectPtr<USoundWave> Recording{FSoftObjectPath(RecordingPath)};
+        if (USoundWave* Wave = Recording.LoadSynchronous(); Wave && Wave->GetDuration() > 0.f)
+            if (UAudioComponent* Audio = SSWAudioRouting::Play2D(this, Wave, EStarshatterAudioChannel::Voice))
+            {
+                OrionBriefingAudio = Audio;
+                float TotalReadSeconds = 0.f;
+                for (const FString& Page : OrionCaptionPages)
+                    TotalReadSeconds += MissionBriefingContent::CaptionReadSeconds(Page);
+                OrionRecordedCaptionScale = Wave->GetDuration() / TotalReadSeconds;
+                OrionRecordedCaptionPages = OrionCaptionPages.Num();
+                if (RecordingPath.Contains(TEXT("/VO_Template_")))
+                {
+                    const FString Objective = MissionText::Resolve(UTF8_TO_TCHAR(MissionPtr->GetObjective()),
+                        CampaignPtr, MissionPtr->GetStart());
+                    OrionCaptionPages.Append(MissionBriefingContent::CaptionPages(Objective));
+                }
+                AdvanceOrionBriefingCaption();
+                UE_LOG(LogTemp, Display, TEXT("[MissionBriefing] Playing recorded briefing %s"), *RecordingPath);
+                return;
+            }
+    }
+
+    AdvanceOrionBriefingCaption();
+}
+
+void UMissionBriefingDlg::AdvanceOrionBriefingCaption()
+{
+    if (!OrionCaptionPages.IsValidIndex(OrionCaptionIndex))
+    {
+        ClearOrionBriefingCaptions();
+        return;
+    }
+    const FString& Page = OrionCaptionPages[OrionCaptionIndex++];
+    if (OrionBriefingCaption.IsValid())
+        OrionBriefingCaption->SetText(FText::FromString(Page));
+    float Seconds = MissionBriefingContent::CaptionReadSeconds(Page);
+    if (OrionRecordedCaptionScale > 0.f && OrionCaptionIndex <= OrionRecordedCaptionPages)
+        Seconds *= OrionRecordedCaptionScale;
+    GetWorld()->GetTimerManager().SetTimer(OrionCaptionTimer, this,
+        &UMissionBriefingDlg::AdvanceOrionBriefingCaption, Seconds, false);
+}
+
+void UMissionBriefingDlg::ClearOrionBriefingCaptions()
+{
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(OrionCaptionTimer);
+        if (UGameViewportClient* Viewport = World->GetGameViewport(); Viewport && OrionBriefingCaptionOverlay.IsValid())
+            Viewport->RemoveViewportWidgetContent(OrionBriefingCaptionOverlay.ToSharedRef());
+    }
+    OrionBriefingCaptionOverlay.Reset();
+    OrionBriefingCaption.Reset();
+    if (UAudioComponent* Audio = OrionBriefingAudio.Get())
+        Audio->Stop();
+    OrionBriefingAudio.Reset();
+    OrionRecordedCaptionScale = 0.f;
+    OrionRecordedCaptionPages = 0;
+    OrionCaptionPages.Reset();
+    OrionCaptionIndex = 0;
 }
 
 void UMissionBriefingDlg::CloseOrionReadyingRoom()
 {
+    ClearOrionBriefingCaptions();
     for (const TWeakObjectPtr<APawn>& Crew : OrionReadyingCrew)
         if (APawn* Walker = Crew.Get())
             Walker->Destroy();

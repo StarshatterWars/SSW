@@ -404,6 +404,17 @@ protected:
     bool UpdateOrionReadyingRoom(APlayerController& PC, Ship& Player);
     void CloseOrionReadyingRoom();
     void StartOrionBriefing(APlayerController& PC, class AStarshatterWarsCharacter& Character);
+    void ShowOrionBriefingCaptions(const FString& SpeakerPreset);
+    void AdvanceOrionBriefingCaption();
+    void ClearOrionBriefingCaptions();
+    TSharedPtr<SWidget> OrionBriefingCaptionOverlay;
+    TSharedPtr<class STextBlock> OrionBriefingCaption;
+    TWeakObjectPtr<class UAudioComponent> OrionBriefingAudio;
+    float OrionRecordedCaptionScale = 0.f;
+    int32 OrionRecordedCaptionPages = 0;
+    TArray<FString> OrionCaptionPages;
+    int32 OrionCaptionIndex = 0;
+    FTimerHandle OrionCaptionTimer;
     void BindMissionCameraInput();
     void OnMissionCameraCommand(const FInputActionValue& Value, int32 Command);
     void ExecuteMissionCameraCommand(int32 Command);

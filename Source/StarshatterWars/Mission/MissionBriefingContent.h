@@ -73,6 +73,33 @@ namespace MissionBriefingContent
         return Cards;
     }
 
+    inline TArray<FString> CaptionPages(const FString& Script)
+    {
+        TArray<FString> Words;
+        Script.ParseIntoArrayWS(Words);
+        TArray<FString> Pages;
+        FString Page;
+        for (const FString& Word : Words)
+        {
+            if (!Page.IsEmpty() && Page.Len() + Word.Len() + 1 > 115)
+            {
+                Pages.Add(MoveTemp(Page));
+                Page.Reset();
+            }
+            if (!Page.IsEmpty())
+                Page += TEXT(" ");
+            Page += Word;
+        }
+        if (!Page.IsEmpty())
+            Pages.Add(MoveTemp(Page));
+        return Pages;
+    }
+
+    inline float CaptionReadSeconds(const FString& Page)
+    {
+        return FMath::Clamp(static_cast<float>(Page.Len()) / 16.f, 2.5f, 8.f);
+    }
+
     inline FString Build(const Mission& Model)
     {
         const auto Text = [](const char* Value) { return FString(UTF8_TO_TCHAR(Value ? Value : "")).TrimStartAndEnd(); };

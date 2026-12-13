@@ -14,6 +14,136 @@
 */
 
 #include "Mission.h"
+#include "MissionElement.h"
+#include "CombatGroup.h"
+#include "Misc/FileHelper.h"
+#include "Misc/PackageName.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+TSharedPtr<FJsonObject> FindTemplateBriefing(const TCHAR* Name)
+{
+    if (!Name) return {};
+    static const TSharedPtr<FJsonObject> Catalog = []
+    {
+        FString Json;
+        TSharedPtr<FJsonObject> Data;
+        const FString File = FPaths::ProjectContentDir() / TEXT("GameData/Campaigns/TemplateBriefings.json");
+        if (FFileHelper::LoadFileToString(Json, *File))
+            FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Data);
+        return Data;
+    }();
+    const TSharedPtr<FJsonObject>* Briefing = nullptr;
+    return Catalog && Catalog->TryGetObjectField(Name, Briefing) ? *Briefing : nullptr;
+}
+}
+
+const TCHAR* Mission::GetTemplateBriefingName() const
+{
+    if (IsFreeFlight() || IsStoryMission() ||
+        (GetSource() != EMissionSource::Dynamic && !IsTemplate() && !IsRegionalAgentMission()))
+        return nullptr;
+
+    const FString Objective = UTF8_TO_TCHAR(GetObjective());
+    const FString Orders = FString(UTF8_TO_TCHAR(GetName())) + TEXT(" ") + Objective;
+    MissionElement* Target = GetTarget();
+    const CombatGroup* TargetGroup = Target ? Target->GetCombatGroup() : nullptr;
+    if (Orders.Contains(TEXT("minefield")) || (TargetGroup && TargetGroup->GetType() == ECOMBATGROUP_TYPE::MINEFIELD))
+        return TEXT("ClearMinefield");
+
+    // Regional offers identify the contract type before any live targets have spawned.
+    if (IsRegionalAgentMission())
+    {
+        if (Objective.StartsWith(TEXT("Independent Strike assignment"))) return TEXT("Strike");
+        if (Objective.StartsWith(TEXT("Independent Defend assignment"))) return TEXT("Defend");
+        if (Objective.StartsWith(TEXT("Independent OreDelivery assignment"))) return TEXT("OreDelivery");
+    }
+
+    const auto Role = static_cast<EMissionType>(GetMissionType());
+    if (Role == EMissionType::ASSAULT || (Target && Orders.Contains(TEXT("destroy")) && Role != EMissionType::STRIKE))
+        return TEXT("DestroyShip");
+    if (Orders.Contains(TEXT("rescue"))) return TEXT("Rescue");
+    if (Orders.Contains(TEXT("survey"))) return TEXT("Survey");
+    if (Orders.Contains(TEXT("courier")) || Orders.Contains(TEXT("dispatch"))) return TEXT("Courier");
+    if ((Orders.Contains(TEXT(" ore ")) || Orders.Contains(TEXT(" ore."))) &&
+        (Role == EMissionType::CARGO || Role == EMissionType::TRANSPORT)) return TEXT("OreDelivery");
+
+    switch (Role)
+    {
+    case EMissionType::PATROL: case EMissionType::AIR_PATROL: return TEXT("Patrol");
+    case EMissionType::SWEEP: case EMissionType::AIR_SWEEP: return TEXT("Sweep");
+    case EMissionType::INTERCEPT: case EMissionType::AIR_INTERCEPT: return TEXT("Intercept");
+    case EMissionType::ESCORT: case EMissionType::ESCORT_FREIGHT:
+    case EMissionType::ESCORT_SHUTTLE: return TEXT("Escort");
+    case EMissionType::DEFEND:
+        return Orders.Contains(TEXT("transport")) || Orders.Contains(TEXT("freighter")) ? TEXT("Defend") : nullptr;
+    case EMissionType::STRIKE:
+        return Orders.Contains(TEXT("aircraft")) || Orders.Contains(TEXT("flight")) ? TEXT("Strike") : nullptr;
+    case EMissionType::SCOUT: case EMissionType::RECON: case EMissionType::INTEL: return TEXT("Recon");
+    case EMissionType::CARGO: case EMissionType::TRANSPORT: return TEXT("Freight");
+    default: return nullptr;
+    }
+}
+
+FString Mission::GetBriefingVoiceOverAsset(const FString& SpeakerPreset) const
+{
+    if (const FString* Path = BriefingVoiceOverAssets.Find(SpeakerPreset))
+        return *Path;
+    if (!BriefingVoiceOverAssets.IsEmpty() || !BriefingVoiceOver.IsEmpty() || SpeakerPreset.IsEmpty())
+        return {};
+    if (const auto Briefing = FindTemplateBriefing(GetTemplateBriefingName()))
+    {
+        const TSharedPtr<FJsonObject>* Recordings = nullptr;
+        FString Path;
+        if (Briefing->TryGetObjectField(TEXT("voiceOverAssets"), Recordings) &&
+            (*Recordings)->TryGetStringField(SpeakerPreset, Path) &&
+            FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path))) return Path;
+    }
+    return FString();
+}
+
+FString Mission::GetRadioBriefingSpeaker() const
+{
+    static const TCHAR* Presenters[] = {
+        TEXT("Aera"), TEXT("Asha"), TEXT("Isaiah"), TEXT("Jelena"),
+        TEXT("Lani"), TEXT("Mateo"), TEXT("Omari"), TEXT("Zuri")
+    };
+    const uint32 First = static_cast<uint32>(GetIdentity()) % UE_ARRAY_COUNT(Presenters);
+    for (uint32 Offset = 0; Offset < UE_ARRAY_COUNT(Presenters); ++Offset)
+    {
+        const FString Speaker = Presenters[(First + Offset) % UE_ARRAY_COUNT(Presenters)];
+        if (!GetBriefingVoiceOverAsset(Speaker).IsEmpty())
+            return Speaker;
+    }
+    return {};
+}
+
+FString Mission::GetBriefingCaptionText() const
+{
+    const FString Authored = BriefingVoiceOver.TrimStartAndEnd();
+    if (!Authored.IsEmpty())
+        return Authored;
+    if (const auto Briefing = FindTemplateBriefing(GetTemplateBriefingName()); Briefing && BriefingVoiceOverAssets.IsEmpty() &&
+        !GetRadioBriefingSpeaker().IsEmpty())
+    {
+        FString Transcript;
+        if (Briefing->TryGetStringField(TEXT("text"), Transcript)) return Transcript;
+    }
+    FString Situation = FString(UTF8_TO_TCHAR(GetSituation())).TrimStartAndEnd();
+    const FString Objective = FString(UTF8_TO_TCHAR(GetObjective())).TrimStartAndEnd();
+    if (Situation.Equals(TEXT("Mission Unknown"), ESearchCase::IgnoreCase))
+        Situation.Reset();
+    if (!Objective.IsEmpty() && !Situation.Contains(Objective))
+    {
+        if (!Situation.IsEmpty())
+            Situation += TEXT("\n\n");
+        Situation += Objective;
+    }
+    return Situation;
+}
+
 #include "CampaignPresentationRules.h"
 
 #include "MissionEvent.h"
@@ -118,6 +248,8 @@ bool Mission::LoadMissionCommon(
 		sitrep =
 			TCHAR_TO_ANSI(*InData.Sitrep);
 
+        BriefingVoiceOver = InData.BriefingVoiceOver;
+        BriefingVoiceOverAssets = InData.BriefingVoiceOverAssets;
         BriefingCampaignId = InData.StoryCampaignId > 0 ? InData.StoryCampaignId : InData.NarrativeCampaignId;
         BriefingUnlockScene = InData.StoryUnlockScene;
 
