@@ -4,6 +4,7 @@
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/CoreDelegates.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -23,6 +24,8 @@
 #include "Sim.h"
 #include "SimElement.h"
 #include "Ship.h"
+#include "OrionShipActor.h"
+#include "FalconShipActor.h"
 #include "StarshatterGameDataSubsystem.h"
 
 namespace
@@ -113,13 +116,44 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
         FMath::Clamp(WarmupSeconds, 0.0, 300.0) + 2.0;
     const double Started = FPlatformTime::Seconds();
     FTSTicker::GetCoreTicker().AddTicker(TEXT("SSWStandaloneBenchmark"), 0.5f,
-        [MissionId, ExpectedFlightSeconds, Started, FlightStarted = 0.0, bLaunched = false](float) mutable
+        [MissionId, ExpectedFlightSeconds, Started, FlightStarted = 0.0, bLaunched = false, LastPhase = -1, Sample = 0, bReturning = false](float) mutable
     {
         const double Now = FPlatformTime::Seconds();
         if (bLaunched)
         {
             Sim* Simulation = Sim::GetSim();
-            const Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+            Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+            if (Pilot && FParse::Param(FCommandLine::Get(), TEXT("SSWCarrierReview")))
+            {
+                const int32 Phase = int32(Pilot->GetFlightPhase());
+                const bool Transition = Phase != LastPhase;
+                ++Sample;
+                if (Transition || Sample % 6 == 0)
+                {
+                    UE_LOG(LogTemp, Display, TEXT("[CarrierQA] sample=%d phase=%d launch=%d inbound=%d auto=%d location=%s"),
+                        Sample,Phase,Simulation->CanRequestPlayerCarrierLaunch(), Pilot->GetInbound()!=nullptr,
+                        Pilot->IsAutoLandEngaged(), *Pilot->GetLocation().ToCompactString());
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                        FPaths::ProjectSavedDir()/FString::Printf(TEXT("Carrier_%04d_%d.png"),Sample,Phase)),true,false);
+                }
+                LastPhase = Phase;
+                // This review starts at the boarding ladder, skipping the walk from quarters.
+                if (!FlightStarted && Sample > 15 && Pilot->GetCarrier())
+                {
+                    auto* Orion = Cast<AOrionShipActor>(Pilot->GetCarrier()->GetNativePresentation());
+                    auto* Falcon = Cast<AFalconShipActor>(Pilot->GetNativePresentation());
+                    if (Orion && Falcon && Orion->IsAwaitingFighterBoarding(*Pilot) &&
+                        Orion->TryBoardFighter(*Pilot, Falcon->GetBoardingLadderAnchor().GetLocation()))
+                        UE_LOG(LogTemp, Display, TEXT("[CarrierQA] boarded Falcon"));
+                }
+                if (!FlightStarted && Simulation->CanRequestPlayerCarrierLaunch())
+                    Simulation->RequestPlayerCarrierLaunch();
+                if (FlightStarted && Now - FlightStarted > 15. && !bReturning && Pilot->CanRequestAutoLand())
+                {
+                    bReturning = Pilot->SetAutoLand(true);
+                    UE_LOG(LogTemp,Display,TEXT("[CarrierQA] requested return accepted=%d"),bReturning);
+                }
+            }
             if (FlightStarted == 0.0 && Pilot && Pilot->GetFlightPhase() == EOPSMode::ACTIVE && Pilot->GetRegion())
                 FlightStarted = Now;
             if (FlightStarted > 0.0 && Now - FlightStarted >= ExpectedFlightSeconds)
@@ -137,6 +171,12 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
                     continue;
                 auto* Game = Cast<USSWGameInstance>(World->GetGameInstance());
                 auto* Players = Game ? Game->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+                if (FParse::Param(FCommandLine::Get(), TEXT("SSWCarrierReview")) && ++Sample % 20 == 0)
+                {
+                    UE_LOG(LogTemp, Display, TEXT("[CarrierQA] waiting for menu, profile loaded=%d"), Players && Players->HasLoaded());
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                        FPaths::ProjectSavedDir()/TEXT("CarrierStartup.png")), true, false);
+                }
                 if (!Players || !Players->HasLoaded())
                     continue;
                 TArray<UUserWidget*> Widgets;
@@ -144,7 +184,9 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
                 if (Widgets.IsEmpty())
                     continue;
                 auto* Catalog = Game->GetSubsystem<UAgentCatalogSubsystem>();
-                if (!Catalog || !Catalog->GetMission(Mission::RegionalAgentMissionOffset + MissionId))
+                const bool bTraining = MissionId >= 101 && MissionId <= 107 &&
+                    FParse::Param(FCommandLine::Get(), TEXT("SSWMissionSmoke"));
+                if (!Catalog || (!bTraining && !Catalog->GetMission(Mission::RegionalAgentMissionOffset + MissionId)))
                     continue;
                 StartLocalSpaceMission({FString::FromInt(MissionId)}, World);
                 bLaunched = true;
