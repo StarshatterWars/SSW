@@ -216,6 +216,16 @@ public partial class MainWindow : Window
         {StoreStatus.Text="The browser could not open. Please try again.";}
     }
 
+    private void Website_Click(object sender, RoutedEventArgs e)
+    {
+        const string homepage = "https://starshatterwars.com/";
+        try { Process.Start(new ProcessStartInfo(homepage) { UseShellExecute = true }); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            MessageBox.Show(this, $"Open {homepage} in your browser.", "Starshatter Wars", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
     private void Music_Click(object sender, RoutedEventArgs e)
     {
         if (musicEnabled) StopMusic();

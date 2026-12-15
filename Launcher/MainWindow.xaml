@@ -66,6 +66,10 @@
                         ToolTip="Servers" AutomationProperties.Name="Servers" Margin="6,0,0,0">
                     <Path Style="{StaticResource LauncherButtonGlyph}" Data="M2,2 H18 V8 H2 Z M2,11 H18 V17 H2 Z M5,5 H7 M5,14 H7 M12,5 H15 M12,14 H15"/>
                 </Button>
+                <Button x:Name="WebsiteButton" Style="{StaticResource LauncherIconButton}" Click="Website_Click"
+                        ToolTip="Open starshatterwars.com in your browser" AutomationProperties.Name="Starshatter Wars website" Margin="6,0,0,0">
+                    <Path Style="{StaticResource LauncherButtonGlyph}" Data="M10,1 A9,9 0 1 1 10,19 A9,9 0 1 1 10,1 M10,1 C4,5 4,15 10,19 C16,15 16,5 10,1 M1,10 H19 M3,5 H17 M3,15 H17"/>
+                </Button>
                 <Button x:Name="RoadmapTabButton" Style="{StaticResource LauncherIconButton}" Click="RoadmapTab_Click"
                         ToolTip="Roadmap" AutomationProperties.Name="Roadmap" Margin="6,0,0,0">
                     <Path Style="{StaticResource LauncherButtonGlyph}" Data="M2,4 L7,2 L13,4 L18,2 V16 L13,18 L7,16 L2,18 Z M7,2 V16 M13,4 V18"/>
