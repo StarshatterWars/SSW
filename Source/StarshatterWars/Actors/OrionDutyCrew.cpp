@@ -1,4 +1,6 @@
 #include "OrionDutyCrew.h"
+#include "OrionPilotWardrobeComponent.h"
+#include "Engine/StaticMesh.h"
 #include "NpcPilotCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -72,8 +74,42 @@ USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
     return Body;
 }
 
+static USkeletalMeshComponent* DressForBay(AActor& Person, OrionDeckRoles::EJob Job)
+{
+    auto* Body = FindObjectFast<USkeletalMeshComponent>(&Person, TEXT("Body"));
+    auto* Face = FindObjectFast<USkeletalMeshComponent>(&Person, TEXT("Face"));
+    if (!Body || !Face) return nullptr;
+    const FString Path = TEXT("/Game/OrionWardrobe/Equipment/");
+    auto* Suit = LoadObject<USkeletalMesh>(nullptr, *(Path + TEXT("SKM_OrionFlightArmorBody")));
+    auto* Boots = LoadObject<USkeletalMesh>(nullptr, *(Path + TEXT("SKM_OrionFlightBoots")));
+    auto* Helmet = LoadObject<UStaticMesh>(nullptr, *(Path + TEXT("SM_OrionFlightHelmet")));
+    auto* Material = LoadObject<UMaterialInterface>(nullptr,
+        *(Path + TEXT("M_OrionFlightArmor") + OrionDeckRoles::For(Job).Colour));
+    auto* Liner = LoadObject<UMaterialInterface>(nullptr, *(Path + TEXT("M_OrionFlightArmorBlack")));
+    if (!Material || !Suit || !Boots || !Helmet || !Liner) return nullptr;
+    // The modular shell leaves the waist and joints open over the MetaHuman body.
+    for (int32 Slot = 0; Slot < Body->GetNumMaterials(); ++Slot)
+        Body->SetMaterial(Slot, Liner);
+    Body->SetVisibility(true);
+    auto* Gear = NewObject<UOrionPilotWardrobeComponent>(&Person);
+    Person.AddInstanceComponent(Gear);
+    Gear->RegisterComponent();
+    Gear->BindPoseSource(Body);
+    if (!Gear->SetGarment(EOrionPilotGarment::FlightArmor, Suit) ||
+        !Gear->SetGarment(EOrionPilotGarment::Boots, Boots) ||
+        !Gear->SetWornHelmetMesh(Helmet, Face)) return nullptr;
+    Gear->SetGarmentMaterial(EOrionPilotGarment::FlightArmor, Material);
+    TInlineComponentArray<USkeletalMeshComponent*> Parts(&Person);
+    for (auto* Part : Parts)
+        if (Part->GetSkeletalMeshAsset() && Part->GetSkeletalMeshAsset()->GetName().EndsWith(TEXT("_Outfits")))
+            Part->SetVisibility(false);
+    if (auto* Tape = FindObjectFast<USceneComponent>(&Person, TEXT("PilotNameTape")))
+        Tape->SetVisibility(false);
+    return Body;
+}
+
 USkeletalMeshComponent* OrionDutyCrew::Staff(USceneComponent& Frame, const FTransform& Local,
-    const TCHAR* Name, const TCHAR* Pack, bool bGreen)
+    const TCHAR* Name, const TCHAR* Pack, TOptional<OrionDeckRoles::EJob> Job)
 {
     auto* Type = LoadClass<ANpcPilotCharacter>(nullptr, *FString::Printf(
         TEXT("/Game/OrionWardrobe/Assembled/MH_OrionPilot_%s/BP_MH_OrionPilot_%s.BP_MH_OrionPilot_%s_C"), Name, Name, Name));
@@ -100,7 +136,7 @@ USkeletalMeshComponent* OrionDutyCrew::Staff(USceneComponent& Frame, const FTran
     Person->AttachToComponent(&Frame, FAttachmentTransformRules::KeepWorldTransform);
     Person->SetActorRelativeTransform(Local, false, nullptr, ETeleportType::TeleportPhysics);
     auto* Driver = FindObjectFast<USkeletalMeshComponent>(Person, TEXT("OrionLocomotionDriver"));
-    auto* Body = Driver ? Dress(*Person, bGreen) : nullptr;
+    auto* Body = Driver ? (Job ? DressForBay(*Person, Job.GetValue()) : Dress(*Person, false)) : nullptr;
     if (Body)
     {
         // Authored station marks are feet, +X forward. Manny's clips face +Y.

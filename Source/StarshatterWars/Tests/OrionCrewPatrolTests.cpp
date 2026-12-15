@@ -1,6 +1,12 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "OrionCrewPatrolComponent.h"
 #include "OrionDutyCrew.h"
+#include "OrionPilotWardrobeComponent.h"
+#include "OrionOpsManual.h"
+#include "AfterglowDance.h"
+#include "AfterglowStage.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/AudioComponent.h"
 #include "OrionOfficerQuarters.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/SkeletalMesh.h"
@@ -29,9 +35,88 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 
+static FAutoConsoleCommandWithWorld OrionConcertReview(TEXT("Orion.ConcertReview"),
+    TEXT("Run the main O-Club performance in Entry using the real proximity and audio callbacks."),
+    FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+    {
+        if (!World || !World->IsGameWorld() || !World->GetMapName().EndsWith(TEXT("Entry"))) return;
+        auto* PC = World->GetFirstPlayerController();
+        auto* Type = LoadClass<AOrionOfficerQuarters>(nullptr,
+            TEXT("/Game/Models/Orion/Quarters/BP_OrionMainOfficersClub.BP_OrionMainOfficersClub_C"));
+        if (!PC || !Type) return;
+        auto* Section = LoadObject<UOrionRoomSection>(nullptr,
+            TEXT("/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P2_N1_N1"));
+        const auto* Placement = Section ? Section->Rooms.FindByPredicate([Type](const FOrionQuartersPlacement& P)
+            { return P.RoomClass.Get() == Type; }) : nullptr;
+        if (!Placement) { UE_LOG(LogTemp,Error,TEXT("[ConcertQA] Missing room placement")); return; }
+        auto* Club = World->SpawnActorDeferred<AOrionOfficerQuarters>(Type, FTransform::Identity, nullptr,
+            nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (!Club) return;
+        if (!Placement->Furnishings.IsEmpty()) Club->Furnishings = Placement->Furnishings;
+        Club->FinishSpawning(FTransform::Identity);
+        if (!Club->FindComponentByClass<UAfterglowStage>())
+        {
+            UE_LOG(LogTemp,Error,TEXT("[ConcertQA] Stage missing from %d furnishings"),Club->Furnishings.Num());
+            return;
+        }
+        const auto* Stage = Club->Furnishings.FindByPredicate([](const auto& P)
+            { return P.Mesh && P.Mesh->GetFName() == TEXT("SM_OrionCommonRoomStage"); });
+        if (!Stage) return;
+        const auto Bounds = Stage->Mesh->GetBounds().TransformBy(Stage->Transform);
+        const FVector Top = Bounds.Origin + FVector(0,0,Bounds.BoxExtent.Z);
+        const FVector Eye = Top + FVector(0,-314,124);
+        auto* Cam = World->SpawnActor<ACameraActor>(Eye, (Top + FVector(0,0,100)-Eye).Rotation());
+        if (!Cam) return;
+        Cam->GetCameraComponent()->SetFieldOfView(70);
+        PC->SetViewTarget(Cam);
+        UE_LOG(LogTemp,Display,TEXT("[ConcertQA] watching %s"),*Top.ToString());
+        FTimerHandle Probe;
+        World->GetTimerManager().SetTimer(Probe, FTimerDelegate::CreateWeakLambda(Club,
+            [Club, Next = 1, Previous = -1.f, Samples = 0, Ended = false]() mutable
+        {
+            if (Ended) return;
+            TInlineComponentArray<USkeletalMeshComponent*> Members(Club);
+            TInlineComponentArray<USpotLightComponent*> Spots(Club);
+            TInlineComponentArray<UAudioComponent*> Audio(Club);
+            int32 Seen = 0, Mic = 0, Playing = 0;
+            float Clock = -1;
+            for (auto* Sound : Audio) Playing += Sound->IsPlaying() ? 1 : 0;
+            for (auto* Member : Members)
+            {
+                auto* Dance = Cast<UAfterglowDance>(Member->GetAnimInstance());
+                if (!Dance) continue;
+                Clock = Dance->SongTime;
+                ++Seen;
+                for (const USceneComponent* Child : Member->GetAttachChildren())
+                    if (Child && Child->ComponentHasTag(TEXT("AfterglowMic"))) ++Mic;
+                UE_LOG(LogTemp,Display,TEXT("[ConcertPose] %d %.3f %d %.3f %.1f %.1f %.1f %d"),
+                    Dance->SingerIndex, Clock, Member->WasRecentlyRendered(.4f), Member->GetMorphTarget(TEXT("jawOpen")),
+                    Member->GetRelativeLocation().X,Member->GetSocketLocation(TEXT("hand_l")).Z,
+                    Member->GetSocketLocation(TEXT("hand_r")).Z, Playing);
+            }
+            if (Seen == 0 && Samples > 0)
+            {
+                UE_LOG(LogTemp,Display,TEXT("[ConcertQA] ended at %.3f samples=%d playing=%d lights=%d"), Previous,Samples,Playing,Spots.Num());
+                Ended = true;
+                return;
+            }
+            if (!Seen) return;
+            ++Samples;
+            if (Clock >= Next || Clock < Previous || Seen != 4)
+            {
+                UE_LOG(LogTemp,Display,TEXT("[ConcertQA] time=%.3f previous=%.3f members=%d mic=%d audio=%d lights=%d power=%.2f"),
+                    Clock,Previous,Seen,Mic,Playing,Spots.Num(),Spots.Num()?Spots[0]->Intensity:0.f);
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                    FPaths::ProjectSavedDir()/FString::Printf(TEXT("Concert_%03d.png"),Next)),false,false);
+                Next += 3;
+            }
+            Previous = Clock;
+        }), .1f, true);
+    }));
+
 // Repeatable visual check in a disposable -game /Engine/Maps/Entry world.
 static FAutoConsoleCommandWithWorld OrionDutyReview(TEXT("Orion.DutyReview"),
-    TEXT("Capture the starboard club and a green deck uniform in Entry."),
+    TEXT("Capture the starboard club and a helmeted flight director in Entry."),
     FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
     {
         if (!World || !World->IsGameWorld() || !World->GetMapName().EndsWith(TEXT("Entry"))) return;
@@ -63,7 +148,7 @@ static FAutoConsoleCommandWithWorld OrionDutyReview(TEXT("Orion.DutyReview"),
         World->GetTimerManager().SetTimer(Signal, FTimerDelegate::CreateWeakLambda(Room, [Room]()
         {
             auto* Driver = OrionDutyCrew::Staff(*Room->GetRootComponent(), FTransform(FVector(-590,465,0)),
-                TEXT("Isaiah"), TEXT("Aircraft_Marshalling_Animation"), true);
+                TEXT("Isaiah"), TEXT("Aircraft_Marshalling_Animation"), OrionDeckRoles::EJob::Director);
             if (Driver) Driver->PlayAnimation(LoadObject<UAnimSequence>(nullptr,
                 TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_AllClear_Loop")), true);
         }), 8.f, false);
@@ -83,6 +168,17 @@ static FAutoConsoleCommandWithWorld OrionDutyReview(TEXT("Orion.DutyReview"),
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
                 FPaths::ProjectSavedDir()/TEXT("DutyInstruments.png")), false, false);
         }), 15.f, false);
+        FTimerHandle Manual, Page;
+        World->GetTimerManager().SetTimer(Manual, FTimerDelegate::CreateWeakLambda(Room, [World]()
+        {
+            if (auto* Viewport = World->GetGameViewport())
+                Viewport->AddViewportWidgetContent(SNew(SBox).Padding(36)[OrionOpsManual::Build()], 2000);
+        }), 17.f, false);
+        World->GetTimerManager().SetTimer(Page, FTimerDelegate::CreateWeakLambda(Room, []()
+        {
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectSavedDir()/TEXT("DutyManual.png")), true, false);
+        }), 19.f, false);
     }));
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionDutyStationTest, "Starshatter.Presentation.Orion.DutyStations",
@@ -107,23 +203,39 @@ bool FOrionDutyStationTest::RunTest(const FString&)
         TestEqual(Prop, Count, FName(Prop) == TEXT("SM_CrashCymbalStand") ? 2 : 1);
     }
     TestNotNull(TEXT("Club track"), LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/Afterglow/QuantumFlash")));
+    OrionOpsManual::Build()->SlatePrepass(1.f);
+    for (const auto& Role : OrionDeckRoles::Roles)
+        TestNotNull(Role.Colour, LoadObject<UMaterialInterface>(nullptr,
+            *(FString(TEXT("/Game/OrionWardrobe/Equipment/M_OrionFlightArmor")) + Role.Colour)));
     const TCHAR* Crew[] = {TEXT("Isaiah"), TEXT("Omari"), TEXT("Aera"), TEXT("Omari")};
     const TCHAR* Parts[] = {TEXT("Piano/AS_Piano_Stand"), TEXT("Drum/AS_Drum_V1"), TEXT("Singing/AS_Singing_V1")};
     for (int32 I = 0; I < 4; ++I)
     {
-        const bool Green = I == 3;
+        const bool bDirector = I == 3;
         auto* Source = OrionDutyCrew::Staff(*Room->GetRootComponent(), FTransform::Identity, Crew[I],
-            Green ? TEXT("Aircraft_Marshalling_Animation") : TEXT("Musician_Concert_Animation"), Green);
+            bDirector ? TEXT("Aircraft_Marshalling_Animation") : TEXT("Musician_Concert_Animation"),
+            bDirector ? TOptional<OrionDeckRoles::EJob>(OrionDeckRoles::EJob::Director) : TOptional<OrionDeckRoles::EJob>());
         if (!TestNotNull(Crew[I], Source)) continue;
         AActor* Person = Source->GetOwner();
         TestFalse(TEXT("Cosmetic crew have no collision"), Person->GetActorEnableCollision());
-        for (const TCHAR* Garment : {TEXT("Crew_Shirt_Combat"), TEXT("Crew_Pants_Cargo"), TEXT("Crew_OrionDutyBoots")})
+        if (bDirector)
+        {
+            auto* Gear = Person->FindComponentByClass<UOrionPilotWardrobeComponent>();
+            TestTrue(TEXT("Director helmet worn"), Gear && Gear->GetHelmetState() == EOrionPilotHelmetState::Worn);
+            bool Yellow = false;
+            TInlineComponentArray<USkeletalMeshComponent*> Uniform(Person);
+            for (auto* Part : Uniform)
+                if (Part->IsVisible() && Part->LeaderPoseComponent.IsValid() && Part->GetMaterial(0) &&
+                    Part->GetMaterial(0)->GetName() == TEXT("M_OrionFlightArmorYellow")) Yellow = true;
+            TestTrue(TEXT("Director wears yellow"), Yellow);
+        }
+        else for (const TCHAR* Garment : {TEXT("Crew_Shirt_Combat"), TEXT("Crew_Pants_Cargo"), TEXT("Crew_OrionDutyBoots")})
         {
             auto* Mesh = FindObjectFast<USkeletalMeshComponent>(Person, FName(Garment));
             TestTrue(Garment, Mesh && Mesh->LeaderPoseComponent.IsValid() && Mesh->GetMaterial(0));
         }
         TArray<FString> Paths;
-        if (Green)
+        if (bDirector)
         {
             for (const TCHAR* Signal : {TEXT("StandBy"), TEXT("StartEngine"), TEXT("StraightAhead"),
                 TEXT("AllClear"), TEXT("SlowDown"), TEXT("NormalStop")})

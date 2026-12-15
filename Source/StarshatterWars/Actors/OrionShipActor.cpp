@@ -470,7 +470,7 @@ void AOrionShipActor::UpdateDeckSignals()
             const FVector Approach = Mark - (bLaunch ? FVector(2200,0,0) : FVector(0,2200,0));
             const FTransform Pose(FRotator(0, (Approach - Spot).Rotation().Yaw, 0), Spot);
             Station.Driver = OrionDutyCrew::Staff(*Frame, Pose, Index % 2 ? TEXT("Isaiah") : TEXT("Omari"),
-                TEXT("Aircraft_Marshalling_Animation"), true);
+                TEXT("Aircraft_Marshalling_Animation"), OrionDeckRoles::EJob::Director);
         }
         if (!Clip || !Station.Driver.IsValid())
         {

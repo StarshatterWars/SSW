@@ -1,4 +1,6 @@
 #include "OrionLaunchBayComponent.h"
+#include "OrionDutyCrew.h"
+#include "NpcPilotCharacter.h"
 #include "OrionRegistryLighting.h"
 #include "AudioRouting.h"
 #include "OrionTransferShutter.h"
@@ -1924,6 +1926,8 @@ void UOrionLaunchBayComponent::UpdateDeck07Gropos(bool bNearby)
             const FTransform Local = Actor->GetActorTransform().GetRelativeTransform(Stream->LevelTransform);
             Actor->SetActorTransform(Local * ShipPlacement, false, nullptr, ETeleportType::TeleportPhysics);
             Actor->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+            if (auto* Marine = Cast<ANpcPilotCharacter>(Actor))
+                OrionDutyCrew::Dress(*Marine, true);
         }
         AttachedDeck07Gropos.Add(Index);
     }

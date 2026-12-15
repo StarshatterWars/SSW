@@ -105,7 +105,7 @@ void AOrionOfficerQuarters::UpdateClubBand()
         const FString Path = FString(TEXT("/Game/Musician_Concert_Animation/Animations/")) + OrionClub::Clips[I];
         auto* Clip = LoadObject<UAnimSequence>(nullptr, *Path);
         auto* Driver = Clip ? OrionDutyCrew::Staff(*GetRootComponent(), FTransform(OrionClub::Marks[I]),
-            OrionClub::Players[I], TEXT("Musician_Concert_Animation"), false) : nullptr;
+            OrionClub::Players[I], TEXT("Musician_Concert_Animation")) : nullptr;
         if (!Driver) { StopClubBand(); return; }
         auto* Member = Driver->GetOwner();
         BandMembers[I] = Member;

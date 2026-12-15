@@ -84,6 +84,10 @@ public:
     UFUNCTION() void HandleRepairManualClicked();
     UPROPERTY(Transient) TObjectPtr<UButton> RepairManualButton;
     UPROPERTY(Transient) TObjectPtr<UWidget> RepairManualPanel;
+    UFUNCTION() void HandleOrionOpsClicked();
+    UPROPERTY(Transient) TObjectPtr<UButton> OrionOpsButton;
+    UPROPERTY(Transient) TObjectPtr<UWidget> OrionOpsPanel;
+    void ShowManual(UWidget* Panel, UButton* Button);
     enum class EGazetteerSection : uint8 { Systems, Factions, Figures };
     static EGazetteerSection GetGazetteerSection(const FString& LoreTitle);
     void SelectGazetteerSection(EGazetteerSection Section);

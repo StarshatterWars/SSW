@@ -1,6 +1,7 @@
 #include "FlightTacticalReferenceDlg.h"
 #include "CreditsContent.h"
 #include "RepairManual.h"
+#include "OrionOpsManual.h"
 #include "MissionUIStyle.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Text/SRichTextBlock.h"
@@ -103,7 +104,8 @@ TSharedRef<SWidget> UFlightTacticalReferenceDlg::RebuildWidget()
     auto Pages=SNew(SWidgetSwitcher)+SWidgetSwitcher::Slot()[Reference]+SWidgetSwitcher::Slot()[Forces ? Forces->TakeWidget() : SNullWidget::NullWidget]+SWidgetSwitcher::Slot()[Credits]
         +SWidgetSwitcher::Slot()[MakeManual(TEXT("TerrelianSpaceCommand.txt"))]
         +SWidgetSwitcher::Slot()[MakeManual(TEXT("EconomicsAndTrading.txt"))]
-        +SWidgetSwitcher::Slot()[RepairManual::Build(GetGameInstance(), RepairContext, RepairFilter)];
+        +SWidgetSwitcher::Slot()[RepairManual::Build(GetGameInstance(), RepairContext, RepairFilter)]
+        +SWidgetSwitcher::Slot()[OrionOpsManual::Build()];
     const auto OpenPublication=[Weak=TWeakPtr<SWidgetSwitcher>(Pages),Preview=TWeakObjectPtr<UShipBriefingPreview>(Preview)](int32 Page)
     {
         if(auto View=Weak.Pin())View->SetActiveWidgetIndex(Page);
@@ -138,6 +140,9 @@ TSharedRef<SWidget> UFlightTacticalReferenceDlg::RebuildWidget()
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Wallet)]]
             + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
             [SNew(SButton).Text(INVTEXT("Repair Manual / Crafting"))
-                .OnClicked_Lambda([OpenPublication](){return OpenPublication(5);})]]
+                .OnClicked_Lambda([OpenPublication](){return OpenPublication(5);})]
+            + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
+            [SNew(SButton).Text(INVTEXT("Orion Ops Manual"))
+                .OnClicked_Lambda([OpenPublication](){return OpenPublication(6);})]]
         + SVerticalBox::Slot().FillHeight(1)[Pages];
 }

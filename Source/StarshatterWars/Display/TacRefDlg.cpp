@@ -62,6 +62,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/DataTable.h"
 #include "RepairManual.h"
+#include "OrionOpsManual.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
@@ -849,6 +850,13 @@ void UTacRefDlg::BuildModernShell()
     ManualHost->SetVisibility(ESlateVisibility::Collapsed);
     Shell.Body->AddChildToVerticalBox(ManualHost)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
     RepairManualPanel = ManualHost;
+    OrionOpsButton = ModernMenuLayout::AddButton(WidgetTree, Shell.Actions, nullptr, TEXT("Orion Ops Manual"));
+    OrionOpsButton->OnClicked.AddUniqueDynamic(this, &UTacRefDlg::HandleOrionOpsClicked);
+    auto* OpsHost = WidgetTree->ConstructWidget<UNativeWidgetHost>();
+    OpsHost->SetContent(OrionOpsManual::Build());
+    OpsHost->SetVisibility(ESlateVisibility::Collapsed);
+    Shell.Body->AddChildToVerticalBox(OpsHost)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    OrionOpsPanel = OpsHost;
     WidgetTree->RootWidget=Shell.Root;ModernShell=Shell.Root;RefreshCategoryStyles();
 }
 void UTacRefDlg::RefreshCategoryStyles()
@@ -1058,6 +1066,8 @@ UWidget* UTacRefDlg::MakeReferenceComboItem(FString Item)
 void UTacRefDlg::SetGazetteerVisible(bool bVisible)
 {
     if (!GazetteerPanel) return;
+    if (OrionOpsPanel) OrionOpsPanel->SetVisibility(ESlateVisibility::Collapsed);
+    ModernMenuLayout::SetSelected(OrionOpsButton, false);
     if (RepairManualPanel) RepairManualPanel->SetVisibility(ESlateVisibility::Collapsed);
     ModernMenuLayout::SetSelected(RepairManualButton, false);
     GazetteerPanel->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
@@ -1072,14 +1082,24 @@ void UTacRefDlg::SetGazetteerVisible(bool bVisible)
 
 void UTacRefDlg::HandleRepairManualClicked()
 {
-    if (!RepairManualPanel) return;
+    ShowManual(RepairManualPanel, RepairManualButton);
+}
+
+void UTacRefDlg::HandleOrionOpsClicked()
+{
+    ShowManual(OrionOpsPanel, OrionOpsButton);
+}
+
+void UTacRefDlg::ShowManual(UWidget* Panel, UButton* SelectedButton)
+{
+    if (!Panel) return;
     SetGazetteerVisible(false);
     EquipmentPanel->SetVisibility(ESlateVisibility::Collapsed);
     EquipmentSelectors->SetVisibility(ESlateVisibility::Collapsed);
     for (UButton* Button : {StationButton, ShipButton, FighterButton, TransportButton, BuildingButton, WeaponButton})
         ModernMenuLayout::SetSelected(Button, false);
-    RepairManualPanel->SetVisibility(ESlateVisibility::Visible);
-    ModernMenuLayout::SetSelected(RepairManualButton, true);
+    Panel->SetVisibility(ESlateVisibility::Visible);
+    ModernMenuLayout::SetSelected(SelectedButton, true);
 }
 
 void UTacRefDlg::HandleGazetteerClicked()

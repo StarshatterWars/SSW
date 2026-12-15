@@ -21,7 +21,7 @@ void UOrionCasinoCrew::Seat(int32 Index, double Side)
     const FVector Points[] = {{958,Side*354,0},{1222,Side*354,0},{-1315,Side*480,0}};
     const FTransform Pose(FRotator(0,Index?90:-90,0),Points[Index]);
     if (auto* Driver = OrionDutyCrew::Staff(*GetOwner()->GetRootComponent(), Pose,
-        Names[Index], TEXT("Casino_Animation"), false))
+        Names[Index], TEXT("Casino_Animation")))
     {
         Seats[Index].Guest = Driver->GetOwner();
         Seats[Index].Driver = Driver;
