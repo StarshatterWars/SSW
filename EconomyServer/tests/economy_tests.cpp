@@ -15,6 +15,31 @@ int main(int argc,char** argv){try{
     if(argc!=2&&!writeReference&&!writeRestart&&!compare)
         throw std::runtime_error("Invalid economy test arguments");
     const auto catalog=ssw::Catalog::load(argv[1]);
+    if(argc==2){
+        auto previous=catalog;
+        const auto yard=std::find_if(previous.facilities.begin(),previous.facilities.end(),
+            [](const auto& entry){return entry.second.kind=="Shipyard";});
+        check(yard!=previous.facilities.end(),"Shipyard fixture exists");
+        const auto site=yard->second;
+        previous.facilities.erase(yard);
+        ssw::World legacy(previous), upgraded(catalog);
+        auto snapshot=legacy.state();
+        snapshot["wallets"]["NPC/"+site.id]=123;
+        const auto base=site.system+"/"+site.name;
+        check(!snapshot["inventories"].contains(base+"/Input"),"Legacy world predates shipyard");
+        upgraded.restore(snapshot);
+        const auto restored=upgraded.state();
+        const auto& holds=restored.at("inventories");
+        check(holds.at(base+"/Input").at("stock").empty() && holds.at(base+"/Output").at("hullStorage")==true,
+              "New shipyard restores empty warehouses and hull storage");
+        auto unchanged=restored;
+        unchanged["inventories"].erase(base+"/Input");
+        unchanged["inventories"].erase(base+"/Output");
+        check(unchanged==snapshot,"Existing world and NPC balances preserved");
+        upgraded.restore(restored);
+        check(upgraded.state()==restored,"Catalog migration is idempotent");
+        upgraded.advance(120);
+    }
     if(writeReference||writeRestart){
         ssw::World world(catalog);
         world.advance(writeReference?21600:10800);
