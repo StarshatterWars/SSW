@@ -67,6 +67,34 @@ static FConcertArm SampleArm(double Time,int32 Member,bool Left,double Chorus)
     return {Curve(&FConcertArm::Upper,0.),Curve(&FConcertArm::Lower,.085),Curve(&FConcertArm::Wrist,.16)};
 }
 
+// Use directions, not donor bone lengths. Sample on the song clock so seeking and
+// re-entering the club give the same pose without ticking four extra source meshes.
+#include "AfterglowGestures.inl"
+
+template <int32 Count>
+void BlendVocalTake(const int8 (&Samples)[Count][6], double Seconds, double Weight,
+    FVector& Upper, FVector& Lower)
+{
+    const double Frame = FMath::Clamp(Seconds*12., 0., double(Count-1));
+    const int32 A = FMath::Min(int32(Frame), Count-2);
+    const auto Read = [&](int32 Offset)
+    {
+        const auto Axis = [&](int32 I)
+        {
+            const int8* V = Samples[I] + Offset;
+            return FVector(V[0], V[1], V[2]).GetSafeNormal();
+        };
+        return FMath::Lerp(Axis(A), Axis(A+1), Frame-A).GetSafeNormal();
+    };
+    const auto Blend = [Weight](FVector& Current, const FVector& Target)
+    {
+        const FQuat Change = FQuat::FindBetweenNormals(Current.GetSafeNormal(), Target);
+        Current = FQuat::Slerp(FQuat::Identity, Change, Weight).RotateVector(Current);
+    };
+    Blend(Upper, Read(0));
+    Blend(Lower, Read(3));
+}
+
 struct FAfterglowDanceProxy final : public FAnimInstanceProxy
 {
     explicit FAfterglowDanceProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance) {}
@@ -233,6 +261,22 @@ struct FAfterglowDanceProxy final : public FAnimInstanceProxy
             Upper.Y+=1.1*Breath+.8*Lead;
             Lower.X=Side*(Lower.X+.75*Weight);
             Lower.Y+=1.5*FMath::Sin(Local*2.31+Side);
+            // All three takes were recorded with the mic on the right. Keep the
+            // mic solve, feet, facial cues and ensemble choreography independent.
+            if (Solo && Left && Ease > 0.)
+            {
+                const double Amount = Ease * (.76 - .19*Hook);
+                switch ((Line + 2*Slot) % 4)
+                {
+                    case 0: BlendVocalTake(Vocal1, BarTime, Amount, Upper, Lower); break;
+                    case 1: BlendVocalTake(Vocal1, BarTime + 3.83, Amount, Upper, Lower); break;
+                    case 2: BlendVocalTake(Vocal3, BarTime + .4, Amount, Upper, Lower); break;
+                    default:
+                        BlendVocalTake(Vocal4, BarTime - 1.25,
+                            Amount*Shape(BarTime,1.24,1.62,2.09,2.46), Upper, Lower);
+                        break;
+                }
+            }
             Aim(Left ? TEXT("upperarm_l") : TEXT("upperarm_r"),Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"),Upper);
             Aim(Left ? TEXT("lowerarm_l") : TEXT("lowerarm_r"),Left ? TEXT("hand_l") : TEXT("hand_r"),Lower);
             Rotate(Left ? TEXT("hand_l") : TEXT("hand_r"),

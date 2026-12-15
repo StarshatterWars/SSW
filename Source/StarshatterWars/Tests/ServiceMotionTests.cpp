@@ -1,6 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "AfterglowStage.h"
+#include "AfterglowDance.h"
+#include "Engine/World.h"
+#include "ScopedTestWorldContext.h"
+#include "Misc/ScopeExit.h"
 #include "GameFramework/Actor.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -11,6 +15,48 @@
 #include "MaterialExpressionIO.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInterface.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAfterglowMotionTest, "Starshatter.Orion.AfterglowGestures",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FAfterglowMotionTest::RunTest(const FString&)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
+    FScopedSSWTestWorldContext Context(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); };
+    auto* Host = World->SpawnActor<AActor>();
+    const auto Paths = UAfterglowStage::PerformanceAssets();
+    const float Lines[] = {4.f,0.f,16.f,12.f};
+    for (int32 I = 0; I < 4; ++I)
+    {
+        auto* Mesh = NewObject<USkeletalMeshComponent>(Host);
+        Mesh->SetSkeletalMeshAsset(Cast<USkeletalMesh>(Paths[I].TryLoad()));
+        Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        Mesh->RegisterComponent();
+        auto Wrist = [&](float Seconds)
+        {
+            UAfterglowDance::SampleConcertPose(Mesh, Seconds, I);
+            return Mesh->GetSocketTransform(TEXT("hand_l"), RTS_Component).GetLocation();
+        };
+        const FVector Start = Wrist(Lines[I]);
+        FVector Previous = Start;
+        double Travel = 0.;
+        double Largest = 0.;
+        for (int32 Step = 1; Step <= 120; ++Step)
+        {
+            const FVector Current = Wrist(Lines[I]+Step/30.f);
+            const double Delta = FVector::Dist(Previous, Current);
+            Largest = FMath::Max(Delta, Largest);
+            Travel += Delta;
+            Previous = Current;
+        }
+        AddInfo(FString::Printf(TEXT("Singer %d wrist travel %.1f cm, peak step %.1f cm"), I, Travel, Largest));
+        TestTrue(TEXT("Free arm moves through the solo"), Travel > 15.);
+        TestTrue(TEXT("No single-frame wrist teleport"), Largest < 30.);
+        TestTrue(TEXT("Seeking to the line restores the pose"), Wrist(Lines[I]).Equals(Start,.05));
+        Mesh->DestroyComponent();
+    }
+    return !HasAnyErrors();
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAfterglowContentTest,"Starshatter.Orion.Afterglow",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FAfterglowContentTest::RunTest(const FString&)
