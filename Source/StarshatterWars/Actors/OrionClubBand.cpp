@@ -22,6 +22,10 @@ namespace OrionClub
     UStaticMeshComponent* Prop(USceneComponent& Parent, const TCHAR* Path, FVector Point,
         FVector Size = FVector::ZeroVector, FName Socket = NAME_None, FRotator Rotation = FRotator::ZeroRotator)
     {
+        // Instrument pivots differ. Reverse the assets about their bounds centers, keeping
+        // the keys and pedal on their marks. Hand props retain the socket orientation.
+        if (Socket.IsNone() && FCString::Strstr(Path, TEXT("/KoTJ_MusicalInstruments/")))
+            Rotation.Yaw += 180.;
         auto* Asset = LoadObject<UStaticMesh>(nullptr, Path);
         if (!Asset) return nullptr;
         auto* Part = NewObject<UStaticMeshComponent>(Parent.GetOwner());
@@ -85,7 +89,7 @@ void AOrionOfficerQuarters::UpdateClubBand()
     if (auto* Audio = ClubMusic.Get())
     {
         Audio->SetVolumeMultiplier(Volume);
-        if (!Audio->IsPlaying())
+        if (GetWorld()->AllowAudioPlayback() && !Audio->IsPlaying())
         {
             StopClubBand();
             NextPerformance = Now + 8.;

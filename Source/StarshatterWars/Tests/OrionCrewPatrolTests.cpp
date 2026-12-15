@@ -9,6 +9,7 @@
 #include "Engine/PointLight.h"
 #include "Components/PointLightComponent.h"
 #include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/GameViewportClient.h"
 #include "TimerManager.h"
@@ -42,18 +43,18 @@ static FAutoConsoleCommandWithWorld OrionDutyReview(TEXT("Orion.DutyReview"),
         if (!Room) return;
         Room->InstallClubBand();
         const FVector Eye(-360,490,162);
-        for (double Y : {255., 725.})
+        for (double Y : {255., 725., 490.})
         {
-            auto* Light = World->SpawnActor<APointLight>(FVector(-600,Y,250), FRotator::ZeroRotator);
+            auto* Light = World->SpawnActor<APointLight>(FVector(Y == 490. ? -1190. : -600.,Y,260), FRotator::ZeroRotator);
             if (!Light) continue;
             auto* Bulb = CastChecked<UPointLightComponent>(Light->GetLightComponent());
             Bulb->SetMobility(EComponentMobility::Movable);
-            Bulb->SetIntensity(2400.f);
+            Bulb->SetIntensity(Y == 490. ? 950.f : 1350.f);
         }
         auto* Cam = World->SpawnActor<ACameraActor>(Eye, (FVector(-870,490,100)-Eye).Rotation());
         if (!Cam) return;
         PC->SetViewTarget(Cam);
-        FTimerHandle Capture, Signal, Detail;
+        FTimerHandle Capture, Signal, Detail, Reverse, ReverseCapture;
         World->GetTimerManager().SetTimer(Capture, FTimerDelegate::CreateWeakLambda(Room, []()
         {
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
@@ -70,7 +71,18 @@ static FAutoConsoleCommandWithWorld OrionDutyReview(TEXT("Orion.DutyReview"),
         {
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
                 FPaths::ProjectSavedDir()/TEXT("DutySignal.png")), false, false);
-        }), 11.f, false);
+        }), 12.f, false);
+        World->GetTimerManager().SetTimer(Reverse, FTimerDelegate::CreateWeakLambda(Cam, [Cam]()
+        {
+            const FVector Behind(-1150,490,295);
+            Cam->SetActorLocationAndRotation(Behind, (FVector(-906,490,89)-Behind).Rotation());
+            Cam->GetCameraComponent()->SetFieldOfView(105.f);
+        }), 13.f, false);
+        World->GetTimerManager().SetTimer(ReverseCapture, FTimerDelegate::CreateWeakLambda(Room, []()
+        {
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectSavedDir()/TEXT("DutyInstruments.png")), false, false);
+        }), 15.f, false);
     }));
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionDutyStationTest, "Starshatter.Presentation.Orion.DutyStations",
