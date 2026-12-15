@@ -1,5 +1,17 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "OrionCrewPatrolComponent.h"
+#include "OrionDutyCrew.h"
+#include "OrionOfficerQuarters.h"
+#include "Animation/AnimSequence.h"
+#include "Engine/SkeletalMesh.h"
+#include "Materials/MaterialInterface.h"
+#include "Sound/SoundWave.h"
+#include "Engine/PointLight.h"
+#include "Components/PointLightComponent.h"
+#include "Camera/CameraActor.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/GameViewportClient.h"
+#include "TimerManager.h"
 #include "OrionLaunchBayComponent.h"
 #include "OrionShipActor.h"
 #include "ScopedTestWorldContext.h"
@@ -15,6 +27,112 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
+
+// Repeatable visual check in a disposable -game /Engine/Maps/Entry world.
+static FAutoConsoleCommandWithWorld OrionDutyReview(TEXT("Orion.DutyReview"),
+    TEXT("Capture the starboard club and a green deck uniform in Entry."),
+    FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+    {
+        if (!World || !World->IsGameWorld() || !World->GetMapName().EndsWith(TEXT("Entry"))) return;
+        auto* PC = World->GetFirstPlayerController();
+        auto* Type = LoadClass<AOrionOfficerQuarters>(nullptr,
+            TEXT("/Game/Models/Orion/Quarters/BP_OrionDeck10OfficersClub.BP_OrionDeck10OfficersClub_C"));
+        if (!PC || !Type) return;
+        auto* Room = World->SpawnActor<AOrionOfficerQuarters>(Type, FTransform::Identity);
+        if (!Room) return;
+        Room->InstallClubBand();
+        const FVector Eye(-360,490,162);
+        for (double Y : {255., 725.})
+        {
+            auto* Light = World->SpawnActor<APointLight>(FVector(-600,Y,250), FRotator::ZeroRotator);
+            if (!Light) continue;
+            auto* Bulb = CastChecked<UPointLightComponent>(Light->GetLightComponent());
+            Bulb->SetMobility(EComponentMobility::Movable);
+            Bulb->SetIntensity(2400.f);
+        }
+        auto* Cam = World->SpawnActor<ACameraActor>(Eye, (FVector(-870,490,100)-Eye).Rotation());
+        if (!Cam) return;
+        PC->SetViewTarget(Cam);
+        FTimerHandle Capture, Signal, Detail;
+        World->GetTimerManager().SetTimer(Capture, FTimerDelegate::CreateWeakLambda(Room, []()
+        {
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectSavedDir()/TEXT("DutyBand.png")), false, false);
+        }), 6.f, false);
+        World->GetTimerManager().SetTimer(Signal, FTimerDelegate::CreateWeakLambda(Room, [Room]()
+        {
+            auto* Driver = OrionDutyCrew::Staff(*Room->GetRootComponent(), FTransform(FVector(-590,465,0)),
+                TEXT("Isaiah"), TEXT("Aircraft_Marshalling_Animation"), true);
+            if (Driver) Driver->PlayAnimation(LoadObject<UAnimSequence>(nullptr,
+                TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_AllClear_Loop")), true);
+        }), 8.f, false);
+        World->GetTimerManager().SetTimer(Detail, FTimerDelegate::CreateWeakLambda(Room, []()
+        {
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectSavedDir()/TEXT("DutySignal.png")), false, false);
+        }), 11.f, false);
+    }));
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionDutyStationTest, "Starshatter.Presentation.Orion.DutyStations",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionDutyStationTest::RunTest(const FString&)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
+    FScopedSSWTestWorldContext Context(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); };
+    auto* Room = World->SpawnActor<AOrionOfficerQuarters>();
+    if (!TestNotNull(TEXT("Stage room"), Room)) return false;
+    Room->InstallClubBand();
+    Room->InstallClubBand();
+    TInlineComponentArray<UStaticMeshComponent*> Props(Room);
+    for (const TCHAR* Prop : {TEXT("SM_Synthesizer"), TEXT("SM_KickDrum"), TEXT("SM_CrashCymbalStand")})
+    {
+        int32 Count = 0;
+        for (const auto* Part : Props)
+            if (Part->GetStaticMesh() && Part->GetStaticMesh()->GetFName() == FName(Prop))
+                ++Count;
+        TestEqual(Prop, Count, FName(Prop) == TEXT("SM_CrashCymbalStand") ? 2 : 1);
+    }
+    TestNotNull(TEXT("Club track"), LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/Afterglow/QuantumFlash")));
+    const TCHAR* Crew[] = {TEXT("Isaiah"), TEXT("Omari"), TEXT("Aera"), TEXT("Omari")};
+    const TCHAR* Parts[] = {TEXT("Piano/AS_Piano_Stand"), TEXT("Drum/AS_Drum_V1"), TEXT("Singing/AS_Singing_V1")};
+    for (int32 I = 0; I < 4; ++I)
+    {
+        const bool Green = I == 3;
+        auto* Source = OrionDutyCrew::Staff(*Room->GetRootComponent(), FTransform::Identity, Crew[I],
+            Green ? TEXT("Aircraft_Marshalling_Animation") : TEXT("Musician_Concert_Animation"), Green);
+        if (!TestNotNull(Crew[I], Source)) continue;
+        AActor* Person = Source->GetOwner();
+        TestFalse(TEXT("Cosmetic crew have no collision"), Person->GetActorEnableCollision());
+        for (const TCHAR* Garment : {TEXT("Crew_Shirt_Combat"), TEXT("Crew_Pants_Cargo"), TEXT("Crew_OrionDutyBoots")})
+        {
+            auto* Mesh = FindObjectFast<USkeletalMeshComponent>(Person, FName(Garment));
+            TestTrue(Garment, Mesh && Mesh->LeaderPoseComponent.IsValid() && Mesh->GetMaterial(0));
+        }
+        TArray<FString> Paths;
+        if (Green)
+        {
+            for (const TCHAR* Signal : {TEXT("StandBy"), TEXT("StartEngine"), TEXT("StraightAhead"),
+                TEXT("AllClear"), TEXT("SlowDown"), TEXT("NormalStop")})
+                Paths.Add(FString::Printf(TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_%s_Loop"), Signal));
+        }
+        else Paths.Add(FString(TEXT("/Game/Musician_Concert_Animation/Animations/")) + Parts[I]);
+        for (const FString& Path : Paths)
+        {
+            auto* Clip = LoadObject<UAnimSequence>(nullptr, *Path);
+            TestTrue(Path, Clip && Clip->GetPlayLength() > 0 &&
+                Clip->GetSkeleton() == Source->GetSkeletalMeshAsset()->GetSkeleton());
+            if (Clip)
+            {
+                Source->PlayAnimation(Clip, true);
+                TestTrue(TEXT("Station plays"), Source->IsPlaying());
+            }
+        }
+        Person->Destroy();
+    }
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionCrewPatrolTest, "Starshatter.Presentation.Orion.CrewPatrol",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -60,10 +178,13 @@ bool FOrionCrewPatrolTest::RunTest(const FString&)
     {
         auto* Walker = CastChecked<ACharacter>(Crew[Index].Get());
         Walker->DispatchBeginPlay();
-        const auto* Appearance = FindObjectFast<UChildActorComponent>(Walker, TEXT("OrionPilotAppearance"));
-        const AActor* Pilot = Appearance ? Appearance->GetChildActor() : nullptr;
+        auto* Appearance = FindObjectFast<UChildActorComponent>(Walker, TEXT("OrionPilotAppearance"));
+        AActor* Pilot = Appearance ? Appearance->GetChildActor() : nullptr;
         TestTrue(FString::Printf(TEXT("Crew %d displays the Orion MetaHuman pilot"), Index),
             IsValid(Pilot) && !Pilot->IsHidden() && !Walker->GetMesh()->IsVisible());
+        auto* Shirt = Pilot ? FindObjectFast<USkeletalMeshComponent>(Pilot, TEXT("Crew_Shirt_Combat")) : nullptr;
+        TestTrue(TEXT("Crew route selects duty colour"), Shirt && Shirt->GetMaterial(0) &&
+            Shirt->GetMaterial(0)->GetName().EndsWith(Index % 3 == 1 ? TEXT("_Green") : TEXT("_Blue")));
         auto* Movement = Walker->GetCharacterMovement();
         Movement->SetUpdatedComponent(Walker->GetCapsuleComponent());
         Movement->SetMovementMode(MOVE_Walking);
