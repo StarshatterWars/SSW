@@ -1,5 +1,11 @@
 // Model defaults derived from Orion.def.
 #include "OrionShipActor.h"
+#include "OrionDutyCrew.h"
+#include "Animation/AnimSequence.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "TimerManager.h"
 #include "Engine/StaticMeshActor.h"
 #include "OrionCrewPatrolComponent.h"
 #include "Components/AudioComponent.h"
@@ -371,6 +377,111 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
     bPlayerLaunchAlert = bLaunchAlert;
 }
 
+void AOrionShipActor::FMarshaller::Release()
+{
+    if (Driver.IsValid()) Driver->GetOwner()->Destroy();
+    *this = FMarshaller{};
+}
+
+void AOrionShipActor::EndPlay(const EEndPlayReason::Type Reason)
+{
+    GetWorldTimerManager().ClearTimer(SignalTimer);
+    for (auto& Station : Marshals) Station.Release();
+    Super::EndPlay(Reason);
+}
+
+void AOrionShipActor::UpdateDeckSignals()
+{
+    const auto* PC = GetWorld()->GetFirstPlayerController();
+    const auto* Camera = PC ? PC->PlayerCameraManager.Get() : nullptr;
+    const double Now = GetWorld()->GetTimeSeconds();
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        auto& Station = Marshals[Index];
+        auto* Deck = GetCarrierFlightDeck(Index);
+        const bool bLaunch = Index < 2;
+        if (!Camera || IsHidden() || !Deck || (bLaunch ? !Deck->IsLaunchDeck() : !HasRecoveryBay(Index)))
+        {
+            Station.Release();
+            continue;
+        }
+
+        USceneComponent* Frame = bLaunch ? static_cast<USceneComponent*>(LaunchBayPresentation.Get())
+                                        : static_cast<USceneComponent*>(RecoveryBays[Index - 2].Mesh.Get());
+        const FTransform& Transform = Frame->GetComponentTransform();
+        const double Side = Index == 2 ? -1. : 1.;
+        const FVector Mark = bLaunch ? Transform.InverseTransformPosition(ConvertDeckWorldToUE(Deck->StartPoint()))
+                                    : FVector(Side * RecoveryLaneCenterCm, RecoveryHoldYCm, RecoveryDeckCm);
+        const FVector Eye = Transform.InverseTransformPosition(Camera->GetCameraLocation());
+        if (FVector::DistSquared(Eye, Mark) > FMath::Square(16500.))
+        {
+            Station.Release();
+            continue;
+        }
+
+        FName Signal;
+        if (!bLaunch && Deck->GetRecoveryQueue().size())
+        {
+            if (auto* Arrival = Deck->GetRecoveryQueue().at(0))
+                Signal = Arrival->Final() ? TEXT("SlowDown") :
+                    Arrival->Cleared() ? TEXT("StraightAhead") : TEXT("StandBy");
+        }
+        for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
+        {
+            auto* Fighter = Deck->GetShip(Slot);
+            if (!Fighter) continue;
+            const int State = Deck->State(Slot);
+            if (bLaunch)
+            {
+                if (State == FlightDeck::LAUNCH) { Signal = TEXT("AllClear"); break; }
+                if (State == FlightDeck::LOCKED)
+                {
+                    Signal = IsFighterAtLaunchPoint(*Deck, *Fighter) ? TEXT("AllClear") : TEXT("StraightAhead");
+                    break;
+                }
+                if (State == FlightDeck::QUEUED)
+                    Signal = Deck->IsLaunchTaxiing(Fighter) ? TEXT("StraightAhead") : TEXT("StartEngine");
+                else if (Signal.IsNone() && State == FlightDeck::READY) Signal = TEXT("StandBy");
+            }
+            else if (State == FlightDeck::DOCKING)
+            {
+                const double Y = Transform.InverseTransformPosition(ConvertDeckWorldToUE(Fighter->GetLocation())).Y;
+                Signal = Y < RecoveryHoldYCm - 350. ? TEXT("SlowDown") :
+                    Y > RecoveryHoldYCm + 350. ? TEXT("AllClear") : TEXT("NormalStop");
+                break;
+            }
+        }
+        if (!Signal.IsNone()) Station.ClearUntil = Now + 2.;
+        if (Signal.IsNone())
+        {
+            if (Now >= Station.ClearUntil) Station.Release();
+            continue;
+        }
+        if (Now < Station.RetryAt || (Station.Driver.IsValid() && Station.Signal == Signal)) continue;
+        const FString Path = FString::Printf(
+            TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_%s_Loop"), *Signal.ToString());
+        auto* Clip = LoadObject<UAnimSequence>(nullptr, *Path);
+        if (Clip && !Station.Driver.IsValid())
+        {
+            // Work outside the taxi lane, facing back along the approaching fighter's path.
+            const FVector Spot = bLaunch ?
+                FVector(Mark.X + 700., Mark.Y + (Mark.Y > 0. ? -1100. : 1100.), RecoveryDeckCm) :
+                Mark + FVector(Side * 1200., 850., 0.);
+            const FVector Approach = Mark - (bLaunch ? FVector(2200,0,0) : FVector(0,2200,0));
+            const FTransform Pose(FRotator(0, (Approach - Spot).Rotation().Yaw, 0), Spot);
+            Station.Driver = OrionDutyCrew::Staff(*Frame, Pose, Index % 2 ? TEXT("Isaiah") : TEXT("Omari"),
+                TEXT("Aircraft_Marshalling_Animation"), true);
+        }
+        if (!Clip || !Station.Driver.IsValid())
+        {
+            Station.RetryAt = Now + 20.;
+            continue;
+        }
+        Station.Driver->PlayAnimation(Clip, true);
+        Station.Signal = Signal;
+    }
+}
+
 void AOrionShipActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
@@ -453,6 +564,8 @@ void AOrionShipActor::BeginPlay()
         SetActorScale3D(FVector(OrionHullScale));
     ConfigureBulkhead();
     Super::BeginPlay();
+    if (GetNetMode() != NM_DedicatedServer && !bUseExperimentalLaunchLift)
+        GetWorldTimerManager().SetTimer(SignalTimer, this, &AOrionShipActor::UpdateDeckSignals, .2f, true);
     if (GetNetMode() != NM_DedicatedServer && !bUseExperimentalLaunchLift &&
         RecoveryCutHull && HullMesh->GetStaticMesh() == RecoveryCutHull)
         if (LaunchBayPresentation->LoadLayout(*HullMesh))

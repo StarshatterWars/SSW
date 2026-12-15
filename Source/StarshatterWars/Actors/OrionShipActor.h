@@ -99,6 +99,18 @@ protected:
 private:
     void ConfigureBulkhead();
     void UpdateFighterTransfer(float DeltaTime);
+    void EndPlay(const EEndPlayReason::Type Reason) override;
+    void UpdateDeckSignals();
+    FTimerHandle SignalTimer;
+    struct FMarshaller
+    {
+        TWeakObjectPtr<class USkeletalMeshComponent> Driver;
+        FName Signal;
+        double RetryAt = 0;
+        double ClearUntil = 0;
+        void Release();
+    };
+    FMarshaller Marshals[4];
     const Mission* FighterTransferMission = nullptr;
     bool bPreparingLaunch = false;
     bool bPlayerLaunchAlert = false;
