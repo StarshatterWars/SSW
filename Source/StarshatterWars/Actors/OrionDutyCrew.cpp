@@ -5,6 +5,9 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/Texture2D.h"
+#include "Misc/PackageName.h"
 
 USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
 {
@@ -17,13 +20,14 @@ USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
     auto* Body = *Found;
     const TCHAR* Colour = bGreen ? TEXT("Green") : TEXT("Blue");
     const FString Equipment = TEXT("/Game/OrionWardrobe/Equipment/");
-    const FString MeshPath = TEXT("/Game/Outfits/Shirt_Combat_Pants_Cargo/Shirt_Combat_Pants_Cargo/Mesh/SKM_");
+
     const TCHAR* Names[] = {TEXT("Shirt_Combat"), TEXT("Pants_Cargo"), TEXT("OrionDutyBoots")};
     USkeletalMesh* Meshes[3];
     UMaterialInterface* Materials[3] = {};
     for (int32 I = 0; I < 3; ++I)
     {
-        const FString Path = I == 2 ? Equipment + TEXT("SKM_OrionDutyBoots") : MeshPath + Names[I];
+        const FString Path = I == 0 ? Equipment + TEXT("SKM_OrionCrewShirt") :
+            I == 1 ? Equipment + TEXT("SKM_OrionCrewPants") : Equipment + TEXT("SKM_OrionDutyBoots");
         Meshes[I] = LoadObject<USkeletalMesh>(nullptr, *Path);
         if (!Meshes[I]) return nullptr;
         if (I == 2) continue;
@@ -34,7 +38,21 @@ USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
     for (auto* Part : Parts)
         if (Part->GetSkeletalMeshAsset() && Part->GetSkeletalMeshAsset()->GetName().EndsWith(TEXT("_Outfits")))
             Part->SetVisibility(false);
+    // The Fab body mask leaves only exposed skin. Use the wearer's own baked textures.
+    const FString SkinPath = FPackageName::GetLongPackagePath(Body->GetSkeletalMeshAsset()->GetOutermost()->GetName())
+        + TEXT("/Baked/T_Body_");
+    auto* Skin = LoadObject<UMaterialInterface>(nullptr, *(Equipment + TEXT("M_OrionDutySkin")));
+    auto* Albedo = LoadObject<UTexture2D>(nullptr, *(SkinPath + TEXT("BC")));
+    auto* Normal = LoadObject<UTexture2D>(nullptr, *(SkinPath + TEXT("N")));
+    if (Skin && Albedo && Normal)
+    {
+        auto* Instance = Body->CreateDynamicMaterialInstance(0, Skin);
+        Instance->SetTextureParameterValue(TEXT("DutyBC"), Albedo);
+        Instance->SetTextureParameterValue(TEXT("DutyN"), Normal);
+    }
     Body->SetVisibility(true);
+    if (auto* Tape = FindObjectFast<USceneComponent>(&Actor, TEXT("PilotNameTape")))
+        Tape->SetVisibility(false);
     for (int32 I = 0; I < 3; ++I)
     {
         const FName Label(*(FString(TEXT("Crew_")) + Names[I]));
