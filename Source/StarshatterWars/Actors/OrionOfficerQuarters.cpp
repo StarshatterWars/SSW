@@ -559,6 +559,8 @@ void AOrionOfficerQuarters::RefreshDisplays(Ship* Pilot)
 
 void AOrionOfficerQuarters::EndPlay(const EEndPlayReason::Type Reason)
 {
+    GetWorldTimerManager().ClearTimer(BandTimer);
+    StopClubBand();
     for (AOrionReadyRoomTerminal* Display : Displays)
         if (IsValid(Display))
             Display->Destroy();

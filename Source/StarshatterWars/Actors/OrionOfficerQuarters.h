@@ -124,6 +124,17 @@ protected:
     void BeginPlay() override;
     void EndPlay(const EEndPlayReason::Type Reason) override;
 
+public:
+    void InstallClubBand();
+
+private:
+    void UpdateClubBand();
+    void StopClubBand();
+    FTimerHandle BandTimer;
+    TWeakObjectPtr<AActor> BandMembers[3];
+    TWeakObjectPtr<class UAudioComponent> ClubMusic;
+    double NextPerformance = 0.;
+
 private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UStaticMeshComponent>> FurnishingComponents;

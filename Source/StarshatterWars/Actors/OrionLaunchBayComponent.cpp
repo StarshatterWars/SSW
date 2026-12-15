@@ -1511,6 +1511,9 @@ AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrio
     }
     Room->FinishSpawning(WorldRoom);
     Room->AttachToComponent(RoomInteriorAnchor.Get(), FAttachmentTransformRules::KeepWorldTransform);
+    if (RoomType == TEXT("BP_OrionDeck10OfficersClub_C") && Placement.Transform.GetLocation().Y > 0.
+        && !Placement.bUnfurnished && GetNetMode() != NM_DedicatedServer)
+        Room->InstallClubBand();
     return Room;
 }
 
