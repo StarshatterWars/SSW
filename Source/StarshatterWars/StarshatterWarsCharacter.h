@@ -171,6 +171,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Pilot")
     bool UseOrionPilotAppearance();
+    bool UseOrionCrewAppearance();
     bool ChangeOrionPilotOutfit(bool bDutyJumpsuit);
     bool RestoreOrionPilotOutfit();
     bool SetOrionWardrobeBoots(bool bWear);

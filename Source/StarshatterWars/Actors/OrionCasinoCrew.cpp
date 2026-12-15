@@ -1,5 +1,5 @@
 #include "OrionCasinoCrew.h"
-#include "NpcPilotCharacter.h"
+#include "OrionDutyCrew.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -17,36 +17,15 @@ void UOrionCasinoCrew::BeginPlay()
 void UOrionCasinoCrew::Seat(int32 Index, double Side)
 {
     const TCHAR* Names[] = {TEXT("Aera"),TEXT("Isaiah"),TEXT("Omari")};
-    const auto* Name = Names[Index];
-    auto* Type = LoadClass<ANpcPilotCharacter>(nullptr,*FString::Printf(
-        TEXT("/Game/OrionWardrobe/Assembled/MH_OrionPilot_%s/BP_MH_OrionPilot_%s.BP_MH_OrionPilot_%s_C"),Name,Name,Name));
-    auto* Source = LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Casino_Animation/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"));
-    if (!Type || !Source) return;
+
     const FVector Points[] = {{958,Side*354,0},{1222,Side*354,0},{-1315,Side*480,0}};
-    FActorSpawnParameters Params;
-    Params.Owner=GetOwner();
-    Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    Params.bDeferConstruction=true;
-    const FTransform Pose=FTransform(FRotator(0,Index?90:-90,0),Points[Index])*GetOwner()->GetActorTransform();
-    auto* Pilot=GetWorld()->SpawnActor<ANpcPilotCharacter>(Type,Pose,Params);
-    if (!Pilot) return;
-    Pilot->AutoPossessAI=EAutoPossessAI::Disabled;
-    Pilot->SetActorEnableCollision(false);
-    Pilot->FinishSpawning(Pose);
-    Pilot->SetActorTransform(Pose,false,nullptr,ETeleportType::TeleportPhysics);
-    Pilot->GetCharacterMovement()->DisableMovement();
-    Pilot->GetCharacterMovement()->SetComponentTickEnabled(false);
-    Pilot->AttachToActor(GetOwner(),FAttachmentTransformRules::KeepWorldTransform);
-    TInlineComponentArray<USkeletalMeshComponent*> Meshes(Pilot);
-    for (auto* Mesh:Meshes)
+    const FTransform Pose(FRotator(0,Index?90:-90,0),Points[Index]);
+    if (auto* Driver = OrionDutyCrew::Staff(*GetOwner()->GetRootComponent(), Pose,
+        Names[Index], TEXT("Casino_Animation"), false))
     {
-        if (Mesh->GetFName()!=TEXT("OrionLocomotionDriver")) continue;
-        Mesh->SetSkeletalMeshAsset(Source);
-        Seats[Index].Guest=Pilot;
-        Seats[Index].Driver=Mesh;
-        return;
+        Seats[Index].Guest = Driver->GetOwner();
+        Seats[Index].Driver = Driver;
     }
-    Pilot->Destroy();
 }
 
 void UOrionCasinoCrew::UpdateSeats()

@@ -1,4 +1,6 @@
 #include "OrionCrewPatrolComponent.h"
+#include "OrionDutyCrew.h"
+#include "Components/ChildActorComponent.h"
 
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -82,7 +84,15 @@ APawn* UOrionCrewPatrolComponent::Spawn(USceneComponent& DeckFrame, UClass& Char
     Movement->SetMovementMode(MOVE_Walking);
     Movement->MaxWalkSpeed = 145.f;
 
-    if (!Crew->UseOrionPilotAppearance())
+    if (!Crew->UseOrionCrewAppearance())
+    {
+        Crew->Destroy();
+        return nullptr;
+    }
+
+    auto* Appearance = FindObjectFast<UChildActorComponent>(Crew, TEXT("OrionPilotAppearance"));
+    if (!Appearance || !Appearance->GetChildActor() ||
+        !OrionDutyCrew::Dress(*Appearance->GetChildActor(), Duty == EOrionCrewRoute::Deck12))
     {
         Crew->Destroy();
         return nullptr;

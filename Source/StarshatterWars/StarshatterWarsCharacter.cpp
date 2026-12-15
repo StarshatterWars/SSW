@@ -255,6 +255,12 @@ void AStarshatterWarsCharacter::ToggleOrionRadialMenu(bool bEquipment)
         OrionAnimationMenu->Open(bEquipment);
 }
 
+bool AStarshatterWarsCharacter::UseOrionCrewAppearance()
+{
+    UOrionLocomotionAnimInstance::Install(*GetMesh());
+    return ApplyOrionPilotOutfit(true);
+}
+
 bool AStarshatterWarsCharacter::UseOrionPilotAppearance()
 {
     UOrionLocomotionAnimInstance::Install(*GetMesh());
