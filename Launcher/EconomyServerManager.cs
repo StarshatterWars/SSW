@@ -9,13 +9,35 @@ internal sealed record EconomyConnection(string Label,string Detail,string Endpo
 internal sealed class EconomyServerManager:IDisposable
 {
     internal static string StateDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Fractal Dev Games","FractalEconomy","LocalEconomy");
-    private readonly HttpClient http=new(){Timeout=TimeSpan.FromSeconds(3),MaxResponseContentBufferSize=65536};
+    private readonly HttpClient http=new(new HttpClientHandler { AllowAutoRedirect=false }){Timeout=TimeSpan.FromSeconds(3),MaxResponseContentBufferSize=65536};
     private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web);
     private readonly string? settingsFile;
     private readonly string stateDirectory;
     internal EconomyServerManager(string? settingsFile=null,string? stateDirectory=null){this.settingsFile=settingsFile;this.stateDirectory=stateDirectory??StateDirectory;}
     private Process? started;
     private string? pinnedEndpoint;
+    private string? pinnedWorld;
+    private long lastRevision=-1;
+    private string? CheckWorld(EconomyStatus status)
+    {
+        string link=Path.Combine(stateDirectory,"client-world.json");
+        if(File.Exists(link))
+        {
+            try
+            {
+                if(new FileInfo(link).Length>16384)return "Invalid world link.";
+                using var json=JsonDocument.Parse(File.ReadAllText(link));
+                var expected=json.RootElement.GetProperty("worldId").GetString();
+                if(string.IsNullOrWhiteSpace(expected) || expected!=status.WorldId)return "The service does not match this pilot's saved world.";
+            }
+            catch(Exception ex)when(ex is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException or KeyNotFoundException)
+            {return "Cannot verify the pilot's saved world.";}
+        }
+        if(pinnedWorld!=null && pinnedWorld!=status.WorldId)return "The server changed worlds during this session.";
+        if(status.Revision<lastRevision)return "The server reported an older world revision.";
+        if(status.NpcAuthorityActive) { pinnedWorld=status.WorldId; lastRevision=status.Revision; }
+        return null;
+    }
     private bool suspended;
     private readonly SemaphoreSlim lifecycle=new(1,1);
     private int startAttempts;
@@ -70,9 +92,10 @@ internal sealed class EconomyServerManager:IDisposable
         try{
             var began=Stopwatch.GetTimestamp();var text=await http.GetStringAsync(pinnedEndpoint+"/status",token);var status=JsonSerializer.Deserialize<EconomyStatus>(text,Json);
             if(status is not null&&IsFresh(status,DateTimeOffset.UtcNow)){
+                if(CheckWorld(status) is string reason)return new("WORLD BLOCKED",reason,pinnedEndpoint);
                 if(status.CheckpointReady && status.UptimeSeconds>=60) { startAttempts=0; nextStartAttempt=default; }
                 string label=!status.CheckpointReady?"CHECKPOINT BLOCKED":status.NpcAuthorityActive&&!string.IsNullOrEmpty(status.WorldId)?"ONLINE":"AWAITING HANDOFF";
-                return new(label,status.NpcAuthorityActive?"NPC economy is advanced by this service.":"Service is available; the live NPC handoff has not been activated.",pinnedEndpoint,status,Stopwatch.GetElapsedTime(began).TotalMilliseconds);
+                return new(label,!status.CheckpointReady?"Waiting for a healthy checkpoint.":status.NpcAuthorityActive?"NPC economy is advanced by this service.":"Service is available; the live NPC handoff has not been activated.",pinnedEndpoint,status,Stopwatch.GetElapsedTime(began).TotalMilliseconds);
             }
             return new("INVALID HEARTBEAT","The endpoint answered with incompatible or stale status. No replacement service is started.",pinnedEndpoint);
         }catch(OperationCanceledException)when(token.IsCancellationRequested){throw;}
@@ -84,7 +107,7 @@ internal sealed class EconomyServerManager:IDisposable
         if(!settings.IsLocal)return new("DISCONNECTED","Remote economy unavailable. No local replacement is started.",pinnedEndpoint);
         if(!settings.AutoStartLocalEconomy)return new("DISCONNECTED","Local economy auto-start is disabled.",pinnedEndpoint);
         bool linux=WslEconomy.Selected(stateDirectory);
-        if(linux && WslEconomy.Busy())return new("STARTING","Waiting for the existing local authority.",pinnedEndpoint);
+        if(linux && WslEconomy.Busy())return new("STARTING","Waiting for the existing economy service to load its checkpoint.",pinnedEndpoint);
         if(linux && !WslEconomy.Verified(stateDirectory))return new("PACKAGE ERROR","WSL package verification failed. Windows fallback disabled.",pinnedEndpoint);
         string? exe=FindExecutable(game);if(!linux && exe is null)return new("NOT INSTALLED","The native economy package will be included with the verified live-economy build.",pinnedEndpoint);
         if(!linux && !ReadyPackage(exe!))return new("INTEGRATION PENDING","The installed native economy package is incomplete or not verified for standby startup.",pinnedEndpoint);
@@ -117,9 +140,9 @@ internal sealed class EconomyServerManager:IDisposable
         var settings=ServiceEndpoints.Load(settingsFile);if(!settings.IsLocal)return;
         // A shutdown saves the entire world before replying. The short polling
         // timeout is unsuitable here, especially on the first, cold checkpoint.
-        using var shutdownClient = new HttpClient { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 65536 };
+        using var shutdownClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect=false }) { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 65536 };
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(90));
+        deadline.CancelAfter(TimeSpan.FromSeconds(240));
         try
         {
             EconomyStatus? status;
@@ -136,6 +159,7 @@ internal sealed class EconomyServerManager:IDisposable
 
             if (status is null || !IsFresh(status, DateTimeOffset.UtcNow))
                 throw new IOException("Cannot verify the running economy service before updating.");
+            if (CheckWorld(status) is string reason) throw new IOException(reason);
             bool linux = WslEconomy.Selected(stateDirectory) &&
                 await WslEconomy.MatchesAsync(stateDirectory,status.ProcessId,deadline.Token);
             string? exe = FindExecutable(game);
@@ -158,7 +182,7 @@ internal sealed class EconomyServerManager:IDisposable
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
-            throw new IOException("The economy service did not finish saving and shut down within 90 seconds. Game files were not replaced.");
+            throw new IOException("The economy service did not finish saving and shut down within 240 seconds. Game files were not replaced.");
         }
     }
     public void Dispose(){http.Dispose();started?.Dispose();}

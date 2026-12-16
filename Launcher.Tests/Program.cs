@@ -70,6 +70,7 @@ internal static class Program
             task.GetAwaiter().GetResult();
         }
         void Check(bool valid, string name) { if (!valid) throw new Exception(name); Console.WriteLine("PASS " + name); checks++; }
+        CompleteUi(NetworkChecks.Run(Check),60);
         if(Environment.GetEnvironmentVariable("SSW_TEST_WSL_DIR") is {Length:>0} package)
         {
             string root=Directory.CreateTempSubdirectory("SSW WSL ").FullName;
@@ -87,16 +88,29 @@ internal static class Program
             ServiceEndpoints.Save($"http://127.0.0.1:{port}",true,0,settings);
             using var manager=new EconomyServerManager(settings,state);
             using var observer=new EconomyServerManager(settings,state);
+            string? snapshot=Environment.GetEnvironmentVariable("SSW_TEST_COPY_WORLD");
+            if(snapshot!=null)
+            {
+                Directory.CreateDirectory(state);
+                foreach(string name in new[]{"client-world.json","economy.json","economy.json.live"})
+                    File.Copy(Path.Combine(snapshot,name),Path.Combine(state,name));
+            }
             Check(!WslEconomy.Busy() && WslEconomy.Verified(state),"WSL fixture ready");
             async Task Exercise()
             {
                 async Task<EconomyStatus> Ready(EconomyServerManager m)
                 {
                     EconomyConnection? c=null;
-                    for(int i=0;i<60;++i)
+                    var startup=System.Diagnostics.Stopwatch.StartNew();
+                    while(startup.Elapsed.TotalSeconds<240)
                     {
                         c=await m.RefreshAsync(null,CancellationToken.None);
-                        if(c.Status is {CheckpointReady:true} status)return status;
+                        if(c.Status is {CheckpointReady:true} status)
+                        {
+                            Console.WriteLine($"WSL ready in {startup.Elapsed.TotalSeconds:F1}s, revision {status.Revision}, {status.Inventories} inventories");
+                            return status;
+                        }
+                        if(c.Label is "WORLD BLOCKED" or "START FAILED" or "PACKAGE ERROR")throw new Exception(c.Detail);
                         await Task.Delay(200);
                     }
                     throw new Exception("WSL startup failed: "+c?.Label+" "+c?.Detail);
@@ -104,6 +118,7 @@ internal static class Program
                 try
                 {
                     var first=await Ready(manager);
+                    if(snapshot!=null)Check(first.NpcAuthorityActive && first.Inventories>0,"Imported private copy is active with inventories");
                     var same=await Ready(observer);
                     Check(first.ProcessId==same.ProcessId && first.WorldId==same.WorldId && WslEconomy.Busy(),"Two managers share one WSL authority");
                     using var duplicate=System.Diagnostics.Process.Start(WslEconomy.StartInfo(state,port))!;
@@ -112,11 +127,17 @@ internal static class Program
                     await observer.StopForUpdateAsync(null,CancellationToken.None);
                     Check(!WslEconomy.Busy(),"WSL checkpoint and singleton release");
                     var next=await Ready(manager);
-                    Check(first.WorldId==next.WorldId && next.Revision>=first.Revision,"WSL restart retained the original world");
+                    Check(first.WorldId==next.WorldId && next.Revision>=first.Revision && next.EconomySeconds>=first.EconomySeconds,"WSL restart retained the original world");
+                    if(snapshot!=null)
+                    {
+                        var samples=await Task.WhenAll(Enumerable.Range(0,16).Select(i=>(i%2==0?observer:manager).RefreshAsync(null,CancellationToken.None)));
+                        Check(samples.Where((_,i)=>i%2==1).All(x=>x.Status?.ProcessId==next.ProcessId),"Concurrent refreshes keep the same Linux PID");
+                        Check(samples.Where((_,i)=>i%2==0).All(x=>x.Label=="UPDATING"),"Suspended launcher stays stopped");
+                    }
                 }
                 finally { await manager.StopForUpdateAsync(null,CancellationToken.None); }
             }
-            CompleteUi(Exercise(),120);
+            CompleteUi(Exercise(),900);
             File.AppendAllText(Path.Combine(linux,"FractalEconomy"),"changed");
             Check(!WslEconomy.Verified(state),"Changed Linux package blocked");
             Directory.Delete(root,true);
