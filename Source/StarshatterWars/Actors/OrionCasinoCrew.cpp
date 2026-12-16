@@ -1,5 +1,7 @@
 #include "OrionCasinoCrew.h"
 #include "OrionDutyCrew.h"
+#include "OrionOfficerQuarters.h"
+#include "Engine/StaticMesh.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -18,8 +20,43 @@ void UOrionCasinoCrew::Seat(int32 Index, double Side)
 {
     const TCHAR* Names[] = {TEXT("Aera"),TEXT("Isaiah"),TEXT("Omari")};
 
-    const FVector Points[] = {{958,Side*354,0},{1222,Side*354,0},{-1315,Side*480,0}};
-    const FTransform Pose(FRotator(0,Index?90:-90,0),Points[Index]);
+    // OrionDutyCrew::Staff accepts +X forward and does the Manny conversion once.
+    // The recreation chairs face mesh +Y. Use their actual instance transforms.
+    const auto* Room = Cast<AOrionOfficerQuarters>(GetOwner());
+    if (!Room) return;
+    const bool bStanding = Index == 2;
+    const FName Model = bStanding ? TEXT("SM_ArcadeMachine") : TEXT("SM_Chair");
+    const FVector Marks[] = {{958,Side*354,0},{1222,Side*354,0},{-1425,Side*480,0}};
+    const FOrionQuarterProp* Fixture = nullptr;
+    double Nearest = FMath::Square(55.);
+    for (const auto& Prop : Room->Furnishings)
+    {
+        if (!Prop.Mesh || Prop.Mesh->GetFName() != Model) continue;
+        const FVector Center = Prop.Transform.TransformPosition(Prop.Mesh->GetBounds().Origin);
+        const double Distance = FVector::DistSquared2D(Center, Marks[Index]);
+        if (Distance < Nearest)
+        {
+            Nearest = Distance;
+            Fixture = &Prop;
+        }
+    }
+    if (!Fixture) return;
+    const auto& Transform = Fixture->Transform;
+    const FBoxSphereBounds Bounds = Fixture->Mesh->GetBounds();
+    FVector Position = Transform.TransformPosition(Bounds.Origin);
+    Position.Z -= Bounds.BoxExtent.Z * FMath::Abs(Transform.GetScale3D().Z);
+    FVector Forward = Transform.GetUnitAxis(EAxis::Y);
+    if (bStanding)
+    {
+        Forward = Transform.GetUnitAxis(EAxis::X);
+        Position -= Forward * 110.;
+    }
+    else
+    {
+        // The seated clips have a 74 cm pelvis and a 94 cm hand height.
+        Position.Z -= 12.;
+    }
+    const FTransform Pose(Forward.Rotation(),Position);
     if (auto* Driver = OrionDutyCrew::Staff(*GetOwner()->GetRootComponent(), Pose,
         Names[Index], TEXT("Casino_Animation")))
     {
