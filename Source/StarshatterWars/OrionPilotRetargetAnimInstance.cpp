@@ -29,7 +29,7 @@ namespace
         }
 
         void Warp(FCSPose<FCompactPose>& Pose, const FBoneContainer& Bones,
-                  const FVector& Direction, double StrideScale) const
+                  const FVector& Direction, double StrideScale, double HipShift) const
         {
             if (!Thigh.IsValidToEvaluate(Bones) || !Calf.IsValidToEvaluate(Bones) ||
                 !Foot.IsValidToEvaluate(Bones))
@@ -43,7 +43,7 @@ namespace
             FTransform Ankle = Pose.GetComponentSpaceTransform(AnkleIndex);
             const double Span = FVector::DotProduct(Ankle.GetLocation() - Hip.GetLocation(), Direction);
             const double Shift = FMath::Clamp(Span * (StrideScale - 1.0), -10.0, 10.0);
-            const FVector Goal = Ankle.GetLocation() + Shift * Direction;
+            const FVector Goal = Ankle.GetLocation() + Shift * Direction - FVector::UpVector * HipShift;
             const FQuat FootRotation = Ankle.GetRotation();
             AnimationCore::SolveTwoBoneIK(Hip, Knee, Ankle, Knee.GetLocation(), Goal, false, 1.0, 1.0);
             Ankle.SetRotation(FootRotation);
@@ -109,6 +109,7 @@ namespace
             if (!Movement || !Walker->GetActivePoseAction().IsNone() ||
                 !Movement->IsMovingOnGround() || DeltaSeconds <= UE_SMALL_NUMBER)
             {
+                WalkFilterAlpha = 0.;
                 PreviousLocation.Reset();
                 StrideScale = 1.0;
                 AnimationSpeed = 0.0;
@@ -118,6 +119,8 @@ namespace
             const FVector Location = Walker->GetActorLocation();
             const FVector Velocity = Walker->GetVelocity();
             const double Speed = Velocity.Size2D();
+            WalkFilterAlpha = Speed > 45. && Speed < 220. && !Movement->IsCrouching() &&
+                Movement->GetMaxSpeed() <= 200.f ? 1. - FMath::Exp(-5. * DeltaSeconds) : 0.;
             const double MeasuredDistance = PreviousLocation ? FVector::Dist2D(Location, *PreviousLocation) : 0.0;
             PreviousLocation = Location;
             const double NominalDistance = Speed * DeltaSeconds;
@@ -206,13 +209,30 @@ namespace
                     BlendArm(LeftReachBones);
             }
 
-            if (FMath::Abs(StrideScale - 1.0) > .015 || CarryWeight > UE_SMALL_NUMBER || ReachTarget.IsSet())
+            if (WalkFilterAlpha <= 0.)
+                WalkHeight.Reset();
+            if (WalkFilterAlpha > 0. || FMath::Abs(StrideScale - 1.0) > .015 || CarryWeight > UE_SMALL_NUMBER || ReachTarget.IsSet())
             {
                 FCSPose<FCompactPose> ComponentPose;
                 ComponentPose.InitPose(Output.Pose);
-                if (FMath::Abs(StrideScale - 1.0) > .015)
+                const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+                double HipShift = 0.;
+                // Damp the two vertical peaks of each walk cycle. Keep the ankle
+                // targets at their authored height when solving the knees.
+                if (WalkFilterAlpha > 0. && CarryBones[3].IsValidToEvaluate(Bones))
+                {
+                    const auto Index = CarryBones[3].GetCompactPoseIndex(Bones);
+                    FTransform Pelvis = ComponentPose.GetComponentSpaceTransform(Index);
+                    const double Z = Pelvis.GetLocation().Z;
+                    WalkHeight = FMath::Lerp(WalkHeight.Get(Z), Z, WalkFilterAlpha);
+                    HipShift = FMath::Clamp(WalkHeight.GetValue() - Z, -2.5, 2.5);
+                    Pelvis.AddToTranslation(FVector::UpVector * HipShift);
+                    const FBoneTransform Adjusted[] = {FBoneTransform(Index, Pelvis)};
+                    ComponentPose.LocalBlendCSBoneTransforms(Adjusted, 1.f);
+                }
+                if (FMath::Abs(StrideScale - 1.0) > .015 || FMath::Abs(HipShift) > UE_SMALL_NUMBER)
                     for (const auto& Leg : Legs)
-                        Leg.Warp(ComponentPose, Output.Pose.GetBoneContainer(), StrideDirection, StrideScale);
+                        Leg.Warp(ComponentPose, Bones, StrideDirection, StrideScale, HipShift);
                 ApplyHelmetCarry(ComponentPose, Output.Pose.GetBoneContainer());
                 ApplyPanelContact(ComponentPose, Output.Pose.GetBoneContainer());
                 FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(ComponentPose, Output.Pose);
@@ -303,6 +323,8 @@ namespace
         TOptional<FVector> PreviousLocation;
         FVector StrideDirection = FVector::ForwardVector;
         double AnimationSpeed = 0.0;
+        TOptional<double> WalkHeight;
+        double WalkFilterAlpha = 0.;
         double StrideScale = 1.0;
     };
 }

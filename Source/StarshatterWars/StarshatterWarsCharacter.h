@@ -243,6 +243,18 @@ private:
     void ToggleOrionPrecisionWalk();
     void BeginOrionSprint();
     void EndOrionSprint();
+    void SwitchOrionShoulder();
+    void DodgeOrion();
+    void ToggleOrionJetpack();
+    double OrionNextDodgeTime = 0.;
+    float OrionShoulder = 0.f;
+    float OrionZoomDistance = 200.f;
+    bool bOrionRearView = false;
+    void ZoomOrionIn();
+    void ZoomOrionOut();
+    void BeginOrionRearView();
+    void EndOrionRearView();
+    TOptional<FVector> OrionFollowPivot;
     double OrionCameraClearFraction = 1.0;
     TWeakObjectPtr<APlayerController> OrionCloseViewController;
     TArray<TWeakObjectPtr<AActor>> OrionCloseViewHiddenActors;

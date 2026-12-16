@@ -2,9 +2,9 @@
 
 namespace
 {
-// Values authored on Hyper's CH_Base_Mover_FP, kept in Unreal cm/s.
-constexpr float WalkSpeed = 200.f;
-constexpr float RunSpeed = 500.f;
+// Orion deck speeds in cm/s. Shift temporarily overrides the selected gait.
+constexpr float WalkSpeed = 155.f;
+constexpr float RunSpeed = 420.f;
 constexpr float SprintSpeed = 700.f;
 constexpr float WalkAcceleration = 1000.f;
 constexpr float RunAcceleration = 1150.f;

@@ -6,6 +6,34 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "../OrionCharacterMovement.h"
 
+void AStarshatterWarsCharacter::SwitchOrionShoulder()
+{
+    if (bUseOrionWalkCamera && !bOrionFirstPerson && Controller && !Controller->IsLookInputIgnored() && GetActivePoseAction().IsNone())
+        OrionShoulder = OrionShoulder > 0.f ? -35.f : 35.f;
+}
+
+void AStarshatterWarsCharacter::ZoomOrionIn()
+{
+    if (bUseOrionWalkCamera && !bOrionFirstPerson && Controller && !Controller->IsLookInputIgnored() && GetActivePoseAction().IsNone())
+        OrionZoomDistance = FMath::Max(125.f, OrionZoomDistance - 25.f);
+}
+
+void AStarshatterWarsCharacter::ZoomOrionOut()
+{
+    if (bUseOrionWalkCamera && !bOrionFirstPerson && Controller && !Controller->IsLookInputIgnored() && GetActivePoseAction().IsNone())
+        OrionZoomDistance = FMath::Min(400.f, OrionZoomDistance + 25.f);
+}
+
+void AStarshatterWarsCharacter::BeginOrionRearView()
+{
+    bOrionRearView = bUseOrionWalkCamera && !bOrionFirstPerson && Controller && !Controller->IsLookInputIgnored() && GetActivePoseAction().IsNone();
+}
+
+void AStarshatterWarsCharacter::EndOrionRearView()
+{
+    bOrionRearView = false;
+}
+
 void AStarshatterWarsCharacter::ToggleOrionPerspective()
 {
     SetOrionFirstPerson(!bOrionFirstPerson);
@@ -16,6 +44,8 @@ void AStarshatterWarsCharacter::SetOrionFirstPerson(bool bEnabled)
     if (!bUseOrionWalkCamera)
         return;
 
+    EndOrionRearView();
+    OrionFollowPivot.Reset();
     bOrionFirstPerson = bEnabled;
     OrionCameraClearFraction = 1.0;
     if (auto* Movement = Cast<UOrionCharacterMovement>(GetCharacterMovement()))

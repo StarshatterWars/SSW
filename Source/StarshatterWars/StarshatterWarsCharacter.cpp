@@ -699,12 +699,13 @@ void AStarshatterWarsCharacter::ConfigureOrionWalkCamera()
             for (const bool bStop : {false, true})
                 OrionGaitClips.Add(LoadOrionGaitClip(bStop, bJog));
     }
+    OrionFollowPivot.Reset();
     OrionCameraClearFraction = 1.0;
-    CameraBoom->TargetArmLength = 265.f;
+    CameraBoom->TargetArmLength = 200.f;
     CameraBoom->ProbeChannel = ECC_GameTraceChannel1;
-    CameraBoom->TargetOffset.Z = 62.0;
-    CameraBoom->SocketOffset = FVector(0, 0, 8);
-    CameraBoom->ProbeSize = 11.f;
+    CameraBoom->TargetOffset = FVector(0, 0, 80);
+    CameraBoom->SocketOffset = FVector::ZeroVector;
+    CameraBoom->ProbeSize = 12.f;
     // Walking resolves collision in CalcCamera. The boom handles it during sleep.
     CameraBoom->bDoCollisionTest = false;
     CameraBoom->bEnableCameraLag = false;
@@ -713,6 +714,7 @@ void AStarshatterWarsCharacter::ConfigureOrionWalkCamera()
 void AStarshatterWarsCharacter::RestoreOrionStandingView(const FRotator& PreferredView)
 {
     AOrionCabinControl::SetRoomLightsFor(*this, true);
+    OrionFollowPivot.Reset();
     OrionCameraClearFraction = 1.0;
 
     auto* PC = Cast<APlayerController>(GetController());
@@ -802,13 +804,29 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
         return;
     }
 
-    const FRotator Aim = CameraBoom->GetTargetRotation();
+    FRotator Aim = CameraBoom->GetTargetRotation();
     const FName Pose = GetActivePoseAction();
+    if (bOrionRearView && Pose.IsNone() && Controller && !Controller->IsLookInputIgnored())
+        Aim.Yaw = FRotator::NormalizeAxis(Aim.Yaw + 180.0);
+    CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength,
+        Pose.IsNone() ? OrionZoomDistance : 200.f, DeltaTime, 18.f);
     const float TargetWeight = Pose == TEXT("Sit") || Pose == TEXT("SquadronBriefing") ? 1.f : 0.f;
+    CameraBoom->SocketOffset.Y = FMath::FInterpTo(CameraBoom->SocketOffset.Y,
+        Pose.IsNone() ? double(OrionShoulder) : 0., double(DeltaTime), 18.);
     OrionSeatedCameraWeight = FMath::FInterpConstantTo(OrionSeatedCameraWeight, TargetWeight, DeltaTime, 2.5f);
     const double Seated = FMath::SmoothStep(0.f, 1.f, OrionSeatedCameraWeight);
-    const FVector Pivot = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset
+    FVector Pivot = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset
         - FVector::UpVector * (26.0 * Seated);
+    // Hyper follows at 18/s. Smooth only horizontal motion, before sweeping
+    // the camera, and snap immediately after a teleport or a pose change.
+    if (OrionFollowPivot.IsSet() && Pose.IsNone() && DeltaTime > 0.f &&
+        FVector::DistSquared(Pivot, OrionFollowPivot.GetValue()) < FMath::Square(100.0))
+    {
+        const FVector Lag = (OrionFollowPivot.GetValue() - Pivot).GetSafeNormal2D()
+            * FMath::Min(35.0, FVector::Dist2D(OrionFollowPivot.GetValue(), Pivot) * FMath::Exp(-18.f * DeltaTime));
+        Pivot += Lag;
+    }
+    OrionFollowPivot = Pivot;
     // Give steep views extra room above the pilot, without moving the aim.
     const double Overhead = FMath::GetMappedRangeValueClamped(
         FVector2D(0.0, 65.0), FVector2D(0.0, 26.0), FMath::Abs(Aim.Pitch));
@@ -866,6 +884,7 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
         FMath::Lerp(OrionCameraClearFraction, TargetFraction, Alpha));
     OutResult.Location = Safe + Arm * OrionCameraClearFraction;
     OutResult.Rotation = Aim;
+    OutResult.FOV = 90.f;
     // Keep the near-plane corners inside the swept sphere at corridor FOVs.
     OutResult.PerspectiveNearClipPlane = 4.f;
     const double CloseThreshold = OrionCloseViewHiddenActors.IsEmpty() ? 90.0 : 115.0;
@@ -1122,7 +1141,8 @@ void AStarshatterWarsCharacter::UpdateOrionGait(float DeltaTime)
 
     const FVector Current = GetActorLocation() - OrionBeltOffset;
     const double Speed = GetVelocity().Size2D();
-    const bool bHasInput = Movement->GetCurrentAcceleration().SizeSquared2D() > 100.0;
+    const bool bHasInput = OrionMover ? !GetLastMovementInputVector().IsNearlyZero()
+        : Movement->GetCurrentAcceleration().SizeSquared2D() > 100.0;
     const double Moved = bOrionGaitTracking ? FVector::Dist2D(Current, OrionLastGaitLocation) : 0.0;
     OrionLastGaitLocation = Current;
     if (!bOrionGaitTracking)
@@ -1480,11 +1500,26 @@ void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* Playe
     }
     PlayerInputComponent->BindKey(EKeys::M, IE_Pressed, Guide, &UOrionDeckGuide::Toggle);
 	PlayerInputComponent->BindKey(FInputChord(EKeys::F10), IE_Pressed, this, &AStarshatterWarsCharacter::ToggleOrionFrameTimings);
-	PlayerInputComponent->BindKey(FInputChord(EKeys::B), IE_Pressed, this, &AStarshatterWarsCharacter::ToggleOrionAnimationMenu);
+	PlayerInputComponent->BindKey(FInputChord(EKeys::L), IE_Pressed, this, &AStarshatterWarsCharacter::ToggleOrionAnimationMenu);
 	PlayerInputComponent->BindKey(EKeys::E, IE_Pressed, this, &AStarshatterWarsCharacter::UseReadyRoomTerminal);
     PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AStarshatterWarsCharacter::FireOrionGroundShot).bConsumeInput = false;
     PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &AStarshatterWarsCharacter::StartOrionGroundAim).bConsumeInput = false;
     PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Released, this, &AStarshatterWarsCharacter::StopOrionGroundAim).bConsumeInput = false;
+    PlayerInputComponent->BindKey(EKeys::Q, IE_Pressed, this, &AStarshatterWarsCharacter::SwitchOrionShoulder);
+    PlayerInputComponent->BindKey(EKeys::B, IE_Pressed, this, &AStarshatterWarsCharacter::BeginOrionRearView);
+    PlayerInputComponent->BindKey(EKeys::B, IE_Released, this, &AStarshatterWarsCharacter::EndOrionRearView);
+    PlayerInputComponent->BindKey(EKeys::F, IE_Pressed, this, &AStarshatterWarsCharacter::UseReadyRoomTerminal);
+    PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Left, IE_Pressed, this, &AStarshatterWarsCharacter::UseReadyRoomTerminal);
+    PlayerInputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &AStarshatterWarsCharacter::ExitWalkthrough);
+    PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Right, IE_Pressed, this, &AStarshatterWarsCharacter::DodgeOrion);
+    PlayerInputComponent->BindKey(EKeys::X, IE_Pressed, this, &AStarshatterWarsCharacter::DodgeOrion);
+    PlayerInputComponent->BindKey(EKeys::J, IE_Pressed, this, &AStarshatterWarsCharacter::ToggleOrionJetpack);
+    PlayerInputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &AStarshatterWarsCharacter::ZoomOrionIn).bConsumeInput = false;
+    PlayerInputComponent->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &AStarshatterWarsCharacter::ZoomOrionOut).bConsumeInput = false;
+    PlayerInputComponent->BindKey(EKeys::MiddleMouseButton, IE_Pressed, this, &AStarshatterWarsCharacter::BeginOrionRearView);
+    PlayerInputComponent->BindKey(EKeys::MiddleMouseButton, IE_Released, this, &AStarshatterWarsCharacter::EndOrionRearView);
+    PlayerInputComponent->BindKey(EKeys::Gamepad_LeftThumbstick, IE_Pressed, this, &AStarshatterWarsCharacter::StartOrionCrouch);
+    PlayerInputComponent->BindKey(EKeys::Gamepad_LeftThumbstick, IE_Released, this, &AStarshatterWarsCharacter::StopOrionCrouch);
     PlayerInputComponent->BindKey(EKeys::LeftControl, IE_Pressed, this, &AStarshatterWarsCharacter::StartOrionCrouch);
     PlayerInputComponent->BindKey(EKeys::LeftControl, IE_Released, this, &AStarshatterWarsCharacter::StopOrionCrouch);
     PlayerInputComponent->BindKey(EKeys::H, IE_Pressed, this, &AStarshatterWarsCharacter::ToggleOrionCarryItem);
@@ -1495,22 +1530,24 @@ void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
-			ActiveMappingContext = DefaultMappingContext;
-			if (!ActiveMappingContext)
-				ActiveMappingContext = LoadObject<UInputMappingContext>(nullptr,
-					TEXT("/Game/ThirdPerson/Input/IMC_Default.IMC_Default"));
-            if (ActiveMappingContext)
-                ActiveMappingContext = DuplicateObject<UInputMappingContext>(ActiveMappingContext, this);
-            else
-                ActiveMappingContext = NewObject<UInputMappingContext>(this);
+            // Register the authored mapping directly. Duplicating a migrated IMC
+            // can discard its original move/look/jump mappings during PostLoad.
+            if (!DefaultMappingContext)
+                DefaultMappingContext = LoadObject<UInputMappingContext>(nullptr,
+                    TEXT("/Game/ThirdPerson/Input/IMC_Default.IMC_Default"));
+            if (DefaultMappingContext)
+                Subsystem->AddMappingContext(DefaultMappingContext, 1199);
+            ActiveMappingContext = NewObject<UInputMappingContext>(this);
             OrionInformationAction = NewObject<UInputAction>(this);
             ActiveMappingContext->MapKey(OrionInformationAction, EKeys::I);
             OrionPerspectiveAction = NewObject<UInputAction>(this);
             OrionPrecisionWalkAction = NewObject<UInputAction>(this);
             OrionSprintAction = NewObject<UInputAction>(this);
             ActiveMappingContext->MapKey(OrionPerspectiveAction, EKeys::V);
+            ActiveMappingContext->MapKey(OrionPerspectiveAction, EKeys::Gamepad_Special_Left);
             ActiveMappingContext->MapKey(OrionPrecisionWalkAction, EKeys::CapsLock);
             ActiveMappingContext->MapKey(OrionSprintAction, EKeys::LeftShift);
+            ActiveMappingContext->MapKey(OrionSprintAction, EKeys::Gamepad_RightThumbstick);
             Subsystem->AddMappingContext(ActiveMappingContext, 1200);
 		}
 	}
@@ -1554,7 +1591,13 @@ void AStarshatterWarsCharacter::RemoveGroundInputMapping()
 {
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		if (auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
-			if (ActiveMappingContext) Input->RemoveMappingContext(ActiveMappingContext);
+        {
+            if (ActiveMappingContext)
+            {
+                Input->RemoveMappingContext(ActiveMappingContext);
+                if (DefaultMappingContext) Input->RemoveMappingContext(DefaultMappingContext);
+            }
+        }
 	ActiveMappingContext = nullptr;
 }
 
@@ -1852,7 +1895,8 @@ public:
 
     FReply OnPreviewKeyDown(const FGeometry&, const FKeyEvent& Event) override
     {
-        if (Event.GetKey() == EKeys::Escape || Event.GetKey() == EKeys::E)
+        if (Event.GetKey() == EKeys::Escape || Event.GetKey() == EKeys::E ||
+            Event.GetKey() == EKeys::F || Event.GetKey() == EKeys::Gamepad_FaceButton_Left)
         {
             Dismiss.ExecuteIfBound();
             return FReply::Handled();
@@ -1861,15 +1905,26 @@ public:
         if (Event.GetKey() != EKeys::Tab || Buttons.IsEmpty())
             return FReply::Unhandled();
 
-        const auto Focused = FSlateApplication::Get().GetUserFocusedWidget(Event.GetUserIndex());
+        return Cycle(Event.GetUserIndex(), Event.IsShiftDown());
+    }
+
+    FReply OnMouseWheel(const FGeometry&, const FPointerEvent& Event) override
+    {
+        return Cycle(Event.GetUserIndex(), Event.GetWheelDelta() < 0.f);
+    }
+
+    FReply Cycle(int32 User, bool bReverse)
+    {
+        if (Buttons.IsEmpty()) return FReply::Unhandled();
+        const auto Focused = FSlateApplication::Get().GetUserFocusedWidget(User);
         const int32 Current = Buttons.IndexOfByPredicate([&](const TSharedRef<SButton>& Button)
         {
             return &Button.Get() == Focused.Get();
         });
         const int32 Next = Current == INDEX_NONE
-            ? (Event.IsShiftDown() ? Buttons.Num() - 1 : 0)
-            : (Current + Buttons.Num() + (Event.IsShiftDown() ? -1 : 1)) % Buttons.Num();
-        FSlateApplication::Get().SetUserFocus(Event.GetUserIndex(), Buttons[Next], EFocusCause::Navigation);
+            ? (bReverse ? Buttons.Num() - 1 : 0)
+            : (Current + Buttons.Num() + (bReverse ? -1 : 1)) % Buttons.Num();
+        FSlateApplication::Get().SetUserFocus(User, Buttons[Next], EFocusCause::Navigation);
         return FReply::Handled();
     }
 

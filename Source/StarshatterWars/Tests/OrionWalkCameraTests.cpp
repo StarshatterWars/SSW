@@ -6,11 +6,106 @@
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "../OrionCharacterMovement.h"
+#include "../OrionLocomotionAnimInstance.h"
+#include "../Hyper/OrionMoverComponent.h"
+#include "Engine/GameViewportClient.h"
+#include "InputKeyEventArgs.h"
+#include "TimerManager.h"
+#include "../Display/QuitMissionMenu.h"
+#include "Components/Button.h"
+#include "Components/TextBlock.h"
+#include "Blueprint/WidgetTree.h"
+#include "../OrionPilotRetargetAnimInstance.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "ScopedTestWorldContext.h"
+
+// Run with -game /Engine/Maps/Entry. No campaign, player profile or ship is required.
+static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
+    TEXT("Exercise the possessed Orion pawn on a flat test deck."),
+    FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+    {
+        if (!World || World->WorldType != EWorldType::Game || World->GetNetMode() != NM_Standalone ||
+            !World->GetMapName().EndsWith(TEXT("Entry"))) return;
+        auto* PC = World->GetFirstPlayerController();
+        auto* Type = LoadClass<AStarshatterWarsCharacter>(nullptr,
+            TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
+        if (!PC || !Type) return;
+        auto* Floor = World->SpawnActor<AActor>();
+        auto* Deck = NewObject<UBoxComponent>(Floor);
+        Floor->SetRootComponent(Deck);
+        Deck->SetBoxExtent(FVector(20000, 2000, 20));
+        Deck->SetCollisionProfileName(TEXT("BlockAll"));
+        Deck->RegisterComponent();
+        Deck->SetWorldLocation(FVector(0,0,-20));
+        auto* Pawn = World->SpawnActor<AStarshatterWarsCharacter>(Type, FVector(1000,0,110), FRotator::ZeroRotator);
+        if (!Pawn) return;
+        PC->Possess(Pawn);
+        Pawn->ConfigureOrionWalkCamera();
+        Pawn->RestoreOrionPilotOutfit();
+        Pawn->SetOrionFirstPerson(false);
+        PC->SetInputMode(FInputModeGameOnly());
+        PC->ResetIgnoreMoveInput();
+        PC->ResetIgnoreLookInput();
+        FTimerHandle Clock;
+        World->GetTimerManager().SetTimer(Clock, FTimerDelegate::CreateWeakLambda(Pawn,
+            [PC,Pawn,World,Start=World->GetTimeSeconds(),Next=1]() mutable
+        {
+            const double Time = World->GetTimeSeconds() - Start;
+            if (Time < Next || Next > 27) return;
+            const auto Key = [PC](FKey Button, bool bDown)
+            {
+                PC->InputKey(FInputKeyEventArgs(nullptr, FInputDeviceId::CreateFromInternalId(0),
+                    Button, bDown ? IE_Pressed : IE_Released, bDown ? 1.f : 0.f, false, FPlatformTime::Cycles64()));
+            };
+            if (Next == 1 || Next == 11) Key(EKeys::W, Next == 1);
+            if (Next >= 2 && Next <= 5) Key(EKeys::V, Next % 2 == 0);
+            if (Next == 5 || Next == 6) Key(EKeys::CapsLock, Next == 5);
+            if (Next == 6 || Next == 7) Key(EKeys::MouseScrollDown, Next == 6);
+            if (Next == 7 || Next == 8) Key(EKeys::B, Next == 7);
+            if (Next == 16 || Next == 17) Key(EKeys::Q, Next == 16);
+            if (Next == 17 || Next == 18) Key(EKeys::X, Next == 17);
+            if (Next == 18 || Next == 19) Key(EKeys::LeftControl, Next == 18);
+            if (Next == 19 || Next == 20) Key(EKeys::SpaceBar, Next == 19);
+            if (Next == 21 || Next == 22) Key(EKeys::J, Next == 21);
+            if (Next == 23) Pawn->Tags.AddUnique(TEXT("JetpackEquipped"));
+            if (Next >= 23 && Next <= 26) Key(EKeys::J, Next % 2 == 1);
+            if (Next == 8 || Next == 11) Key(EKeys::LeftShift, Next == 8);
+            FMinimalViewInfo View;
+            static_cast<AActor*>(Pawn)->CalcCamera(1.f/60.f, View);
+            UE_LOG(LogTemp, Display, TEXT("GaitReview t=%d mover=%d speed=%.1f x=%.1f z=%.2f camera=%.2f distance=%.1f yaw=%.1f side=%.1f mode=%d"),
+                Next, Pawn->FindComponentByClass<UOrionMoverComponent>() != nullptr,
+                Pawn->GetVelocity().Size2D(), Pawn->GetActorLocation().X, Pawn->GetActorLocation().Z,
+                View.Location.Z, FVector::Dist(View.Location,Pawn->GetActorLocation()), View.Rotation.Yaw, View.Location.Y, int32(Pawn->GetCharacterMovement()->MovementMode));
+            if (Next == 12 || Next == 14)
+            {
+                const bool bSit = Next == 12;
+                auto* Clip = LoadObject<UAnimSequence>(nullptr, bSit
+                    ? TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_SittingTalking.MM_Orion_SittingTalking")
+                    : TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop.MM_Orion_ClimbingToTop"));
+                const bool bStarted = Pawn->BeginPoseAction(bSit ? TEXT("Sit") : TEXT("BoardFalcon"),
+                    Clip, Pawn->GetMesh()->GetComponentTransform(), bSit, 0.f);
+                UE_LOG(LogTemp, Display, TEXT("GaitReview pose=%d started=%d moverSuspended=%d"), Next,
+                    bStarted, !Pawn->FindComponentByClass<UOrionMoverComponent>());
+            }
+            if (Next == 13 || Next == 15) Pawn->EndPoseAction();
+            if (Next == 27)
+            {
+                auto* Class = LoadClass<UQuitMissionMenu>(nullptr, TEXT("/Game/Screens/Mission/WBP_QuitMissionMenu.WBP_QuitMissionMenu_C"));
+                if (auto* Menu = CreateWidget<UQuitMissionMenu>(PC, Class))
+                {
+                    Menu->AddToViewport(2000);
+                    auto* Exit = Cast<UButton>(Menu->WidgetTree->FindWidget(TEXT("ExitWindowsBtn")));
+                    auto* Label = Exit ? Cast<UTextBlock>(Exit->GetContent()) : nullptr;
+                    UE_LOG(LogTemp, Display, TEXT("GaitReview exit=%s"), Label ? *Label->GetText().ToString() : TEXT("missing"));
+                }
+            }
+            ++Next;
+        }), .1f, true);
+    }));
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionWalkCameraCollisionTest, "Starshatter.Presentation.Orion.WalkCamera",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -51,7 +146,7 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
 
     FMinimalViewInfo Free;
     static_cast<AActor*>(Pilot)->CalcCamera(.2f, Free);
-    TestTrue(TEXT("Camera reaches its normal distance"), FMath::IsNearlyEqual(Free.Location.X, -265.0, 1.0));
+    TestTrue(TEXT("Camera reaches its normal distance"), FMath::IsNearlyEqual(Free.Location.X, -200.0, 1.0));
     auto* Door = World->SpawnActor<APersonnelSlidingDoor>(
         FVector(-130, 0, 70), FRotator(0, 90, 0));
     if (!TestNotNull(TEXT("Personnel door"), Door))
@@ -75,9 +170,15 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
     if (TestNotNull(TEXT("Player uses native Hyper gait adapter"), Movement))
     {
         Movement->SetMovementMode(MOVE_Walking);
-        TestEqual(TEXT("Hyper run gait"), Movement->GetMaxSpeed(), 500.f);
+        TestEqual(TEXT("Spawn walking"), Movement->GetMaxSpeed(), 155.f);
+        Movement->SetPrecisionWalk(false);
+        TestEqual(TEXT("Toggle run"), Movement->GetMaxSpeed(), 420.f);
+        Movement->SetSprintInput(true);
+        TestEqual(TEXT("Sprint from run"), Movement->GetMaxSpeed(), 700.f);
+        Movement->SetSprintInput(false);
+        TestEqual(TEXT("Release sprint returns to run"), Movement->GetMaxSpeed(), 420.f);
         Movement->SetPrecisionWalk(true);
-        TestEqual(TEXT("Hyper precision walk gait"), Movement->GetMaxSpeed(), 200.f);
+        TestEqual(TEXT("Hyper precision walk gait"), Movement->GetMaxSpeed(), 155.f);
         Movement->SetSprintInput(true);
         TestEqual(TEXT("Hyper sprint gait"), Movement->GetMaxSpeed(), 700.f);
         Movement->SetMovementMode(MOVE_None);
@@ -122,13 +223,54 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
             OrionPilot->SetOrionFirstPerson(false);
             static_cast<AActor*>(OrionPilot)->CalcCamera(1.f / 60.f, Free);
             TestTrue(TEXT("Orion mode MetaHuman third-person camera returns behind the pilot"),
-                Free.Location.X < OrionPilot->GetActorLocation().X - 200.);
+                Free.Location.X < OrionPilot->GetActorLocation().X - 199.);
             TestTrue(TEXT("Switching camera does not replace the MetaHuman body"), OrionPilot->HasOrionPilotBody());
             TestTrue(TEXT("MetaHuman can draw the Orion carry item"), OrionPilot->SetOrionCarryItemHolstered(false));
             TestTrue(TEXT("MetaHuman can stow the carry item"), OrionPilot->SetOrionCarryItemHolstered(true));
 
             if (OrionMovement)
             {
+                USkeletalMeshComponent* Driver = OrionPilot->GetMesh();
+                TestTrue(TEXT("Reinstalling the locomotion driver succeeds"), UOrionLocomotionAnimInstance::Install(*Driver));
+                auto* SprintClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Run_Fwd"));
+                TestTrue(TEXT("Forward sprint is available for the locomotion driver"),
+                    SprintClip && Driver->GetSkeletalMeshAsset() && SprintClip->GetSkeleton() == Driver->GetSkeletalMeshAsset()->GetSkeleton());
+                TArray<USkeletalMeshComponent*> Meshes;
+                OrionPilot->GetComponents(Meshes, true);
+                USkeletalMeshComponent* Body = nullptr;
+                for (auto* Part : Meshes)
+                    if (Cast<UOrionPilotRetargetAnimInstance>(Part->GetAnimInstance())) Body = Part;
+                if (TestNotNull(TEXT("Retargeted gait body"), Body))
+                {
+                    OrionMovement->SetMovementMode(MOVE_Walking);
+                    for (const float Speed : {155.f, 420.f, 700.f})
+                    {
+                        OrionMovement->SetPrecisionWalk(Speed < 200.f);
+                        OrionMovement->SetSprintInput(Speed > 500.f);
+                        OrionMovement->Velocity = OrionPilot->GetActorForwardVector() * Speed;
+                        OrionMovement->UpdateComponentVelocity();
+                        double Low = 1.e9, High = -1.e9;
+                        for (int Frame = 0; Frame < 120; ++Frame)
+                        {
+                            for (auto* Part : {Driver, Body})
+                            {
+                                Part->TickAnimation(1.f / 60.f, false);
+                                Part->RefreshBoneTransforms();
+                            }
+                            if (Frame < 30) continue;
+                            const double Height = Body->GetSocketLocation(TEXT("pelvis")).Z;
+                            Low = FMath::Min(Low, Height);
+                            High = FMath::Max(High, Height);
+                        }
+                        if (Speed == 155.f)
+                            TestTrue(TEXT("Steady walk vertical travel stays below 3.5 cm"), High - Low < 3.5);
+                        AddInfo(FString::Printf(TEXT("GroundGait %.0f cm/s pelvis travel %.2f cm"), Speed, High - Low));
+                        TestTrue(TEXT("Gait animates the pelvis"), High - Low > .1);
+                    }
+                    OrionMovement->StopMovementImmediately();
+                    OrionMovement->SetSprintInput(false);
+                    OrionMovement->SetPrecisionWalk(true);
+                }
                 auto* Floor = World->SpawnActor<AActor>();
                 auto* Deck = NewObject<UBoxComponent>(Floor);
                 Floor->SetRootComponent(Deck);

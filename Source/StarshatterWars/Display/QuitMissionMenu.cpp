@@ -1,5 +1,6 @@
 #include "QuitMissionMenu.h"
 #include "MenuScreen.h"
+#include "../StarshatterWarsCharacter.h"
 #include "MissionUIStyle.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
@@ -24,6 +25,7 @@ UQuitMissionMenu::UQuitMissionMenu(const FObjectInitializer& ObjectInitializer) 
 void UQuitMissionMenu::BuildGeneratedContent()
 {
     if (!WidgetTree) return;
+    const bool bOnFoot = Cast<AStarshatterWarsCharacter>(GetOwningPlayerPawn()) != nullptr;
     UVerticalBox* Container = Cast<UVerticalBox>(WidgetTree->FindWidget(TEXT("VerticalBox_0")));
     if (!Container)
     {
@@ -48,7 +50,7 @@ void UQuitMissionMenu::BuildGeneratedContent()
 
     if (TitleText)
     {
-        TitleText->SetText(FText::FromString(TEXT("MISSION CONTROL  /  LIVE")));
+        TitleText->SetText(FText::FromString(bOnFoot ? TEXT("GROUND CONTROL  /  LIVE") : TEXT("MISSION CONTROL  /  LIVE")));
         TitleText->SetJustification(ETextJustify::Left);
         TitleText->SetColorAndOpacity(FSlateColor(FLinearColor(0.53f, 0.84f, 0.96f, 1.0f)));
     }
@@ -94,7 +96,7 @@ void UQuitMissionMenu::BuildGeneratedContent()
     };
     MakeButton(AcceptBtn, TEXT("AcceptBtn"), TEXT("ACCEPT MISSION RESULTS"));
     MakeButton(AbortBtn, TEXT("AbortBtn"), TEXT("ABORT MISSION"));
-    MakeButton(ResumeBtn, TEXT("ResumeBtn"), TEXT("RESUME MISSION"));
+    MakeButton(ResumeBtn, TEXT("ResumeBtn"), bOnFoot ? TEXT("RESUME ON FOOT") : TEXT("RESUME MISSION"));
     if (ControlsBtn) ControlsBtn->SetVisibility(ESlateVisibility::Collapsed);
     else if (UWidget* Controls = WidgetTree->FindWidget(TEXT("ControlsBtn")))
         Controls->SetVisibility(ESlateVisibility::Collapsed);
@@ -129,6 +131,18 @@ void UQuitMissionMenu::BuildGeneratedContent()
     MakeIconButton(ExitWindowsBtn, TEXT("ExitWindowsBtn"),
         TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_Icon_Exit1.T_Icon_Exit1"),
         NSLOCTEXT("QuitMissionMenu", "ExitTooltip", "Exit to Windows"));
+    if (bOnFoot)
+    {
+        ExitWindowsBtn->ClearChildren();
+        auto* QuitLabel = WidgetTree->ConstructWidget<UTextBlock>();
+        QuitLabel->SetText(INVTEXT("QUIT TO WINDOWS"));
+        QuitLabel->SetFont(RowFont);
+        QuitLabel->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+        QuitLabel->SetVisibility(ESlateVisibility::HitTestInvisible);
+        auto* QuitSlot = CastChecked<UButtonSlot>(ExitWindowsBtn->AddChild(QuitLabel));
+        QuitSlot->SetHorizontalAlignment(HAlign_Center);
+        QuitSlot->SetVerticalAlignment(VAlign_Center);
+    }
     if (!StatusText) StatusText = Cast<UTextBlock>(WidgetTree->FindWidget(TEXT("StatusText")));
     if (!StatusText)
     {

@@ -24,7 +24,7 @@ namespace
     {
         WalkForward, WalkRight, WalkBackward, WalkLeft,
         JogForward, JogRight, JogBackward, JogLeft,
-        Idle, TurnLeft, TurnRight, TurnLeftWide, TurnRightWide, JumpStart, JumpApex, FallLoop, Land
+        Idle, TurnLeft, TurnRight, TurnLeftWide, TurnRightWide, JumpStart, JumpApex, FallLoop, Land, SprintForward
     };
 
     const FName OrionLocomotionSlot(TEXT("DefaultSlot"));
@@ -67,8 +67,12 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         Database = Locomotion->LocomotionDatabase;
         auto* Mover = Character->FindComponentByClass<UOrionMoverComponent>();
         const bool bCrouching = Mover ? Mover->IsCrouching() : Movement->IsCrouching();
+        // The shared pose database includes running clips. Never let a search
+        // replace the walk loop or the dedicated forward sprint.
+        const double GroundSpeed = Velocity.Size2D();
         bSearchGroundPose = Database && Movement->IsMovingOnGround() && !bCrouching &&
-            (Velocity.SizeSquared2D() > FMath::Square(40.0) || !Movement->GetCurrentAcceleration().IsNearlyZero());
+            GroundSpeed > 250.0 && GroundSpeed < 490.0 && Movement->GetMaxSpeed() > 250.f &&
+            Movement->GetMaxSpeed() < 490.f;
         if (Database)
         {
             FTransformTrajectory Prediction;
@@ -140,7 +144,12 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         bWasFalling = Movement->IsFalling();
 
         const double Speed = LocalVelocity.Size2D();
-        Phase = FMath::Fmod(Phase + DeltaSeconds * FMath::Clamp(Speed / 235.0, .4, 2.2), 1.0);
+        // Advance by stride distance, keeping one phase through gait changes.
+        const double Cadence = Speed < 155.0 ? Speed / 155.0 :
+            Speed < 420.0 ? FMath::Lerp(1.0, 1.48, (Speed - 155.0) / 265.0) :
+            FMath::Lerp(1.48, 1.92, FMath::Clamp((Speed - 420.0) / 280.0, 0.0, 1.0));
+        Phase = FMath::Fmod(Phase + DeltaSeconds * Cadence, 1.0);
+        IdleTime += DeltaSeconds;
     }
 
     void UpdateAnimationNode(const FAnimationUpdateContext& Context) override
@@ -155,7 +164,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
     {
         const auto& Assets = CastChecked<UOrionLocomotionAnimInstance>(GetAnimInstanceObject())->Clips;
         Output.ResetToRefPose();
-        if (Assets.Num() != Land + 1 || !Assets[Idle])
+        if (Assets.Num() != SprintForward + 1 || !Assets[Idle])
             return true;
 
         const auto Sample = [&Assets](int32 Index, double Time, bool bLoop, FPoseContext& Pose)
@@ -176,7 +185,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         };
 
         const double Speed = LocalVelocity.Size2D();
-        Sample(Idle, Phase, true, Output);
+        Sample(Idle, IdleTime, true, Output);
         if (Speed > 1.0)
         {
             const double Heading = FMath::Atan2(LocalVelocity.Y, LocalVelocity.X);
@@ -184,7 +193,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
             const int32 First = FMath::FloorToInt(Sector);
             const int32 Next = (First + 1) % 4;
             const float DirectionWeight = static_cast<float>(Sector - First);
-            const float JogWeight = static_cast<float>(FMath::Clamp((Speed - 230.0) / 270.0, 0.0, 1.0));
+            const float JogWeight = static_cast<float>(FMath::Clamp((Speed - 175.0) / 195.0, 0.0, 1.0));
             FPoseContext Walk(Output), Jog(Output), Side(Output);
             Sample(WalkForward + First, Phase, true, Walk);
             Sample(WalkForward + Next, Phase, true, Side);
@@ -194,6 +203,13 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
                 Sample(JogForward + First, Phase, true, Jog);
                 Sample(JogForward + Next, Phase, true, Side);
                 Blend(Jog, Side, DirectionWeight);
+                if (Speed > 450.0 && LocalVelocity.X > 0.0 && Assets[SprintForward])
+                {
+                    FPoseContext Sprint(Output);
+                    Sample(SprintForward, Phase, true, Sprint);
+                    const double Forward = FMath::SmoothStep(.55, .95, LocalVelocity.X / Speed);
+                    Blend(Jog, Sprint, float(Forward * FMath::SmoothStep(450.0, 650.0, Speed)));
+                }
                 Blend(Walk, Jog, JogWeight);
             }
             Blend(Output, Walk, static_cast<float>(FMath::Min(1.0, Speed / 60.0)));
@@ -351,6 +367,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
     bool bMatchedLoop = false;
 
     FVector LocalVelocity = FVector::ZeroVector;
+    double IdleTime = 0.0;
     double Phase = 0.0;
     double AirTime = 0.0;
     double SpecialTime = 0.0;
@@ -364,8 +381,10 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
 
 bool UOrionLocomotionAnimInstance::Install(USkeletalMeshComponent& Mesh)
 {
-    if (!Mesh.GetSkeletalMeshAsset() || Mesh.GetAnimClass() == StaticClass())
+    if (!Mesh.GetSkeletalMeshAsset())
         return false;
+    if (Mesh.GetAnimClass() == StaticClass())
+        return true;
 
     const UAnimSequence* Walk = LoadOrionLocomotionClip(TEXT("Walk_Fwd"));
     const UAnimSequence* IdleClip = LoadObject<UAnimSequence>(nullptr,
@@ -395,6 +414,9 @@ void UOrionLocomotionAnimInstance::NativeInitializeAnimation()
     for (const TCHAR* Name : {TEXT("TurnLeft_90"), TEXT("TurnRight_90"), TEXT("TurnLeft_180"), TEXT("TurnRight_180"), TEXT("Jump_Start"),
                               TEXT("Jump_Apex"), TEXT("Jump_Fall_Loop"), TEXT("Jump_Fall_Land")})
         Clips.Add(LoadOrionLocomotionClip(Name));
+    auto* Sprint = LoadObject<UAnimSequence>(nullptr,
+        TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Run_Fwd.MM_Run_Fwd"));
+    Clips.Add(Sprint && Clips[Idle] && Sprint->GetSkeleton() == Clips[Idle]->GetSkeleton() ? Sprint : nullptr);
 }
 
 FAnimInstanceProxy* UOrionLocomotionAnimInstance::CreateAnimInstanceProxy()

@@ -5,6 +5,10 @@
 #include "Backends/MoverStandaloneLiaison.h"
 #include "DefaultMovementSet/Settings/CommonLegacyMovementSettings.h"
 #include "Engine/World.h"
+#include "MovementMode.h"
+#include "DefaultMovementSet/Settings/StanceSettings.h"
+#include "DefaultMovementSet/LayeredMoves/BasicLayeredMoves.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "MoverDataModelTypes.h"
 #include "Misc/CommandLine.h"
@@ -12,13 +16,16 @@
 
 namespace
 {
-TAutoConsoleVariable<int32> OrionMoverEnabled(TEXT("ssw.Orion.Mover"), 0,
+TAutoConsoleVariable<int32> OrionMoverEnabled(TEXT("ssw.Orion.Mover"), 1,
     TEXT("Use the native Mover backend for local Orion on-foot movement."));
 }
 
 UOrionMoverComponent::UOrionMoverComponent()
 {
     BackendClass = UMoverStandaloneLiaisonComponent::StaticClass();
+    // The stance modifier needs a shared settings instance to resize the capsule.
+    if (auto* Walking = MovementModes.FindRef(DefaultModeNames::Walking).Get())
+        Walking->SharedSettingsClasses.AddUnique(UStanceSettings::StaticClass());
 }
 
 void UOrionMoverComponent::BeginPlay()
@@ -35,7 +42,16 @@ void UOrionMoverComponent::ProduceInput(int32 DeltaTimeMS, FMoverInputCmdContext
         return;
 
     auto& Inputs = Cmd->InputCollection.FindOrAddMutableDataByType<FCharacterDefaultInputs>();
-    const FVector Direction = Pilot->ConsumeMovementInputVector().GetClampedToMaxSize(1.0);
+    FVector Direction = Pilot->ConsumeMovementInputVector().GetClampedToMaxSize(1.0);
+    if (IsFlying())
+    {
+        // A fitted pack follows view pitch. Never carry flight into a change of outfit.
+        if (!Pilot->ActorHasTag(TEXT("JetpackEquipped")))
+            QueueNextMode(DefaultModeNames::Falling);
+        const FRotator View = Pilot->GetControlRotation();
+        const FVector Forward = FRotator(0., View.Yaw, 0.).Vector();
+        Direction += (View.Vector() - Forward) * FVector::DotProduct(Direction, Forward);
+    }
     Inputs.SetMoveInput(EMoveInputType::DirectionalIntent, Direction);
     Inputs.ControlRotation = Pilot->GetControlRotation();
 
@@ -48,7 +64,7 @@ void UOrionMoverComponent::ProduceInput(int32 DeltaTimeMS, FMoverInputCmdContext
 
     if (auto* Settings = FindSharedSettings_Mutable<UCommonLegacyMovementSettings>())
     {
-        Settings->MaxSpeed = Movement->GetMaxSpeed();
+        Settings->MaxSpeed = IsCrouching() ? FMath::Min(125.f, Movement->GetMaxSpeed()) : Movement->GetMaxSpeed();
         Settings->Acceleration = Movement->GetMaxAcceleration();
         Settings->Deceleration = Movement->BrakingDecelerationWalking;
         Settings->JumpUpwardsSpeed = Movement->JumpZVelocity;
@@ -69,7 +85,7 @@ void UOrionMoverComponent::MirrorCharacterState(const FMoverSyncState&, const FM
     if (bHasFloor && Movement->IsFalling())
         static_cast<ACharacter*>(Pilot)->Landed(FloorHit);
     Movement->Velocity = GetVelocity();
-    Movement->SetMovementMode(bGrounded ? MOVE_Walking : MOVE_Falling);
+    Movement->SetMovementMode(IsFlying() ? MOVE_Flying : bGrounded ? MOVE_Walking : MOVE_Falling);
     Movement->UpdateComponentVelocity();
     UPrimitiveComponent* Base = GetMovementBase();
     if (!Base && bHasFloor)
@@ -104,10 +120,44 @@ void AStarshatterWarsCharacter::StopOrionMover()
 {
     if (OrionMover)
     {
+        // UE 5.8 clears its backend reference in EndPlay, before UninitializeComponent
+        // can tear down the standalone simulation. Stop its ticks before the blackboard goes away.
+        if (auto* Backend = FindComponentByClass<UMoverStandaloneLiaisonComponent>();
+            Backend && Backend->GetOuter() == OrionMover.Get())
+            Backend->DestroyComponent();
         OrionMover->DestroyComponent();
         OrionMover = nullptr;
         GetCharacterMovement()->SetComponentTickEnabled(true);
     }
+}
+
+void AStarshatterWarsCharacter::ToggleOrionJetpack()
+{
+    if (!OrionMover || IsMoveInputIgnored() || !GetActivePoseAction().IsNone() || OrionMover->IsCrouching())
+        return;
+    if (!OrionMover->IsFlying() && !ActorHasTag(TEXT("JetpackEquipped")))
+    {
+        if (auto* PC = Cast<APlayerController>(GetController()))
+            PC->ClientMessage(TEXT("No jetpack equipped."));
+        return;
+    }
+    OrionMover->QueueNextMode(OrionMover->IsFlying() ? DefaultModeNames::Falling : DefaultModeNames::Flying);
+}
+
+void AStarshatterWarsCharacter::DodgeOrion()
+{
+    if (!OrionMover || !OrionMover->IsOnGround() || IsMoveInputIgnored() || OrionMover->IsCrouching() ||
+        !GetActivePoseAction().IsNone() || GetWorld()->GetTimeSeconds() < OrionNextDodgeTime)
+        return;
+    FVector Direction = GetLastMovementInputVector().GetSafeNormal2D();
+    if (Direction.IsNearlyZero())
+        Direction = -GetActorForwardVector().GetSafeNormal2D();
+    auto Step = MakeShared<FLayeredMove_LinearVelocity>();
+    Step->Velocity = Direction * 620.;
+    Step->DurationMs = 240.f;
+    Step->MixMode = EMoveMixMode::OverrideVelocity;
+    OrionMover->QueueLayeredMove(Step);
+    OrionNextDodgeTime = GetWorld()->GetTimeSeconds() + .85;
 }
 
 void AStarshatterWarsCharacter::StartOrionCrouch()

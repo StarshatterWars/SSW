@@ -22,7 +22,7 @@ public:
 private:
     bool UsesHyperGait() const;
     bool bHyperGaitsEnabled = false;
-    bool bPrecisionWalk = false;
+    bool bPrecisionWalk = true;
     bool bSprintInput = false;
     uint64 GroundDistanceFrame = MAX_uint64;
     float GroundDistance = 0.f;

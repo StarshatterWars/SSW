@@ -227,7 +227,7 @@ void UOrionAnimationMenu::NativeDestruct()
 
 FReply UOrionAnimationMenu::NativeOnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event)
 {
-    if (Event.GetKey() == EKeys::Escape || Event.GetKey() == EKeys::B || Event.GetKey() == EKeys::G)
+    if (Event.GetKey() == EKeys::Escape || Event.GetKey() == EKeys::Q || Event.GetKey() == EKeys::L || Event.GetKey() == EKeys::G)
     {
         Close();
         return FReply::Handled();
