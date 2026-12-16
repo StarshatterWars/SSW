@@ -1,0 +1,42 @@
+[
+  {
+    "station": "Ready",
+    "side": "Port",
+    "origin_cm": [
+      68400,
+      -8600,
+      -2034.1747139
+    ],
+    "yaw": 180
+  },
+  {
+    "station": "Recovery",
+    "side": "Port",
+    "origin_cm": [
+      -45100,
+      -28200,
+      -2034.1747139
+    ],
+    "yaw": 0
+  },
+  {
+    "station": "Ready",
+    "side": "Starboard",
+    "origin_cm": [
+      68400,
+      8600,
+      -2034.1747139
+    ],
+    "yaw": 180
+  },
+  {
+    "station": "Recovery",
+    "side": "Starboard",
+    "origin_cm": [
+      -45100,
+      28200,
+      -2034.1747139
+    ],
+    "yaw": 0
+  }
+]

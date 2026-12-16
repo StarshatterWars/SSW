@@ -419,6 +419,31 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     FixtureKeepUntil.SetNumZeroed(Layout->Lights.Num());
     for (const FOrionLaunchLight& Fixture : Layout->Lights)
         AuthoredLightRadii.Add(Fixture.bAlertLight ? FMath::Max(7200.f, Fixture.Radius) : Fixture.Radius);
+    // Index the actual placard faces once in ship space. Only match thin panels
+    // immediately behind a label. Keep free-standing wayfinding text unchanged.
+    struct FPlateFace { FVector Center; FVector Normal; double Width, Height; };
+    TMultiMap<int32,FPlateFace> Plates;
+    for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
+    {
+        if (Group.bHidden || !Group.Mesh || Group.Mesh->GetFName() != TEXT("Cube"))
+            continue;
+        for (const FTransform& T : Group.Transforms)
+        {
+            const FVector Size = T.GetScale3D().GetAbs() * 100.;
+            const double Depth = FMath::Min(Size.X, Size.Y);
+            const double Width = FMath::Max(Size.X, Size.Y);
+            if (Depth > 20. || Width < 70. || Width > 650. || Size.Z < 14. || Size.Z > 120.)
+                continue;
+            const FVector Axis = T.GetUnitAxis(Size.X < Size.Y ? EAxis::X : EAxis::Y);
+            for (const double Side : {-1., 1.})
+            {
+                const FVector Normal = Axis * Side;
+                const FVector Center = T.GetLocation() + Normal * Depth * .5;
+                Plates.Add(FMath::FloorToInt(Center.X / 100.), FPlateFace{Center,Normal,Width,Size.Z});
+            }
+        }
+    }
+    int32 FittedLabels = 0;
     for (const FOrionInteriorSign& Sign : Layout->InteriorSigns)
     {
         auto* Label = NewObject<UTextRenderComponent>(GetOwner());
@@ -428,11 +453,45 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Label->SetWorldSize(Sign.Size);
         Label->SetHorizontalAlignment(EHTA_Center);
         Label->SetVerticalAlignment(EVRTA_TextCenter);
+        const FVector Origin = Sign.Transform.GetLocation();
+        const FVector Forward = Sign.Transform.GetUnitAxis(EAxis::X);
+        const int32 Cell = FMath::FloorToInt(Origin.X / 100.);
+        const FPlateFace* Closest = nullptr;
+        double Best = 18. * 18.;
+        for (int32 Bucket = Cell-1; Bucket <= Cell+1; ++Bucket)
+        {
+            for (auto It = Plates.CreateConstKeyIterator(Bucket); It; ++It)
+            {
+                const FPlateFace& Face = It.Value();
+                const double D = FVector::DistSquared(Origin, Face.Center);
+                if (D < Best && FVector::DotProduct(Forward, Face.Normal) > .999 &&
+                    FVector::DotProduct(Origin-Face.Center, Forward) >= -.5)
+                {
+                    Closest = &Face;
+                    Best = D;
+                }
+            }
+        }
+        if (Closest)
+        {
+            // UE reports the full multiline extent. Anchor the top explicitly,
+            // leaving 6% side margins and 12% top/bottom padding.
+            Label->SetVerticalAlignment(EVRTA_TextTop);
+            const FVector Scale = Sign.Transform.GetScale3D().GetAbs();
+            const FVector Size = Label->GetTextLocalSize() * Scale;
+            const double Fit = FMath::Min(Closest->Width * .88 / FMath::Max(1., Size.Y),
+                                          Closest->Height * .76 / FMath::Max(1., Size.Z));
+            Label->SetWorldSize(Sign.Size * FMath::Min(1.35, Fit));
+            const double HalfHeight = Label->GetTextLocalSize().Z * Scale.Z * .5;
+            Label->SetRelativeLocation(Closest->Center + Forward * .8 + FVector::UpVector * HalfHeight);
+            ++FittedLabels;
+        }
         Label->SetTextRenderColor(FColor(144, 221, 255));
         Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Label->SetCastShadow(false);
         Label->RegisterComponent();
     }
+    UE_LOG(LogTemp, Verbose, TEXT("Fitted %d interior placards"), FittedLabels);
     for (const FOrionLaunchDecal& Marking : Layout->Decals)
     {
         auto* Decal = NewObject<UDecalComponent>(GetOwner());

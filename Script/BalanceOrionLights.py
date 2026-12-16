@@ -6,6 +6,11 @@ src=root/'ArtSource/Assets/Orion/Wayfinding/DeckPlans'
 decks=json.loads((src/'OrionRoomIndex.json').read_text(encoding='utf8'))['decks']
 layout=u.load_asset('/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay')
 original=list(layout.get_editor_property('lights'))
+# The lower service rooms use three short-range pools across the beam.
+# Limit the maintenance pass to these rooms, leaving other decks untouched.
+lower_only = '-LowerServiceLights' in u.SystemLibrary.get_command_line()
+verify = '-VerifyServiceLights' in u.SystemLibrary.get_command_line()
+panels = {}
 replace=set()
 extra=[]
 def place(x,y,z,flux,radius):
@@ -13,6 +18,7 @@ def place(x,y,z,flux,radius):
     light.set_editor_properties(dict(position=u.Vector(x,y,z),intensity=flux,radius=radius))
     extra.append(light)
 for i in range(6,15):
+    if (lower_only or verify) and i not in (6,7,12,13,14):continue
     deck=decks[str(i)]
     z=deck['floor_z_cm']
     existing=[]
@@ -26,7 +32,27 @@ for i in range(6,15):
         a,b,c,d=[x*100 for x in room['bounds']]
         if c-a>2500 or d-b>1600:continue
         cx,cy=(a+c)*.5,(b+d)*.5
-        inside=[j for j,x,y,f in existing if a+5<x<c-5 and b+5<y<d-5 and 0<f<5000]
+        service = i >= 12 or (i in (6,7) and room['name'] in ('Service stores','Supply stores'))
+        if (lower_only or verify) and not service:
+            continue
+        if service and not globals().get('DINING_ONLY'):
+            # Only own the previous pair and the replacement trio. Preserve other
+            # fixtures, including alarms and larger bay lights sharing this deck.
+            width = c-a
+            assert (width,d-b) in ((1600,1000),(2200,1000),(1800,1200)), room['code']
+            # Keep the end panels inboard of the Deck 7 service partitions.
+            span = 450 if i == 7 else width*.32
+            for j,x,y,f in existing:
+                offset = abs(x-cx)
+                if abs(y-cy) < 1 and abs(original[j].get_editor_property('position').z-z-276) < 1:
+                    if (abs(offset-width*.235)<1 and f==890) or (offset<1 and f==10500) or (abs(offset-span)<1 and f==13500):
+                        replace.add(j)
+            for column in (-1,0,1):
+                x = cx+column*span
+                place(x,cy,z+276,13500 if column else 10500,760 if width>=1800 else 655)
+                panels.setdefault((i,room['side'],int(cx//10000)),[]).append((x,cy,z))
+            continue
+        inside=[j for j,x,y,f in existing if a+5<x<c-5 and b+5<y<d-5 and 0<f<=11200]
         dining=room.get('galley') or room['name'].endswith(' Squadron Bar')
         if not dining and (globals().get('DINING_ONLY') or len(inside)>4):continue
         replace.update(inside)
@@ -55,6 +81,126 @@ for i in range(6,15):
     u.log(f'RoomLighting {i} {len(extra)-start} sources')
 lights=[v for j,v in enumerate(original) if j not in replace]+extra
 u.log(f'LightBalance {len(original)} old {len(replace)} replaced {len(lights)} final')
-if globals().get('APPLY',False):
+
+# Group the non-colliding housings and diffusers locally for visibility culling.
+groups = list(layout.get_editor_property('mesh_groups'))
+if panels:
+    cube = u.load_asset('/Engine/BasicShapes/Cube')
+    trim = u.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
+    lens = u.load_asset('/Game/Models/Orion/Corridors/M_OrionCeilingLens_Emissive')
+    assert cube and trim and lens
+    generated = []
+    def panel_key(t):
+        return tuple(round(n,2) for n in (*t.translation.to_tuple(),*t.scale3d.to_tuple()))
+    def group_key(g):
+        if g.get_editor_property('mesh') != cube or g.get_editor_property('walk_collision'):
+            return None
+        materials = list(g.get_editor_property('materials'))
+        if materials not in ([trim],[lens]):
+            return None
+        return (materials[0].get_path_name(),tuple(panel_key(t) for t in g.get_editor_property('transforms')))
+    for points in panels.values():
+        for material,height,scale in ((trim,326,(3.25,.64,.16)),(lens,316,(3.02,.43,.04))):
+            group = u.OrionLaunchMeshGroup()
+            transforms = [u.Transform(location=u.Vector(x,y,z+height),scale=u.Vector(*scale)) for x,y,z in points]
+            group.set_editor_properties(dict(mesh=cube,materials=[material],transforms=transforms,
+                                             chase_row=-1,walk_collision=False))
+            generated.append(group)
+    keys = {group_key(g) for g in generated}
+    retained = [g for g in groups if group_key(g) not in keys]
+    if verify:
+        assert len(groups)-len(retained)==len(generated) and all(
+            sum(group_key(g)==k for g in groups)==1 for k in keys)
+        def signature(light):
+            return (*[round(v,1) for v in light.get_editor_property('position').to_tuple()],
+                    light.get_editor_property('intensity'),light.get_editor_property('radius'))
+        assert len(extra)==150 and sorted(signature(original[j]) for j in replace)==sorted(map(signature,extra))
+        u.log('LOWER_SERVICE_VERIFIED 50 rooms, 150 lights with ceiling panels')
+    groups = retained + generated
+# Bring existing room fixtures up to working levels without changing global exposure.
+# Emergency lights and stage lighting remain independent. Cabin switches still
+# own the final on/off state. Legacy Deck 11 plans use door-local footprints.
+def balance_rooms():
+    audit = {}
+    primary = set()
+    for number,deck in decks.items():
+        z = deck['floor_z_cm']
+        candidates = []
+        for light in lights:
+            p = light.get_editor_property('position')
+            if light.get_editor_property('alert_light') or not 180 < p.z-z < 400:
+                continue
+            if int(number) <= 3:
+                # Upper command decks have fixture surveys but no room polygons.
+                if light.get_editor_property('intensity') in (530,1660,2650,3200):
+                    light.set_editor_property('intensity',8500)
+                continue
+            candidates.append((p.x,p.y,light))
+        for room in deck['rooms']:
+            name = room['name'].lower()
+            if room.get('bounds'):
+                a,b,c,d = [v*100 for v in room['bounds']]
+            else:
+                x,y = room['door']
+                cy = (y + room['side']*4)*100
+                a,b,c,d = x*100-400,cy-400,x*100+400,cy+400
+            cx,cy = (a+c)/2,(b+d)/2
+            local = [l for x,y,l in candidates if a<x<c and b<y<d]
+            soft = any(w in name for w in ('berth','quiet','quarters','bar','lounge','club'))
+            # Three previously unlit footprints. The stage gets a soft house
+            # light rather than a change to the music-driven rig.
+            if not local:
+                assert name in ('gropos obstacle course','orion officers club'),room['code']
+                for y in (cy-(d-b)*.24,cy+(d-b)*.24):
+                    fill = u.OrionLaunchLight()
+                    fill.set_editor_properties(dict(position=u.Vector(cx,y,z+278),
+                        intensity=3200 if soft else 11500,radius=655 if soft else 900))
+                    lights.append(fill)
+                    local.append(fill)
+            if number == '5' and len(local)==1 and c-a>=1700:
+                # The single central lamp cannot reach both ends of an 18 m room.
+                for x in (cx-560,cx+560):
+                    fill = u.OrionLaunchLight()
+                    fill.set_editor_properties(dict(position=u.Vector(x,cy,z+276),intensity=11200,radius=760))
+                    lights.append(fill)
+                    local.append(fill)
+            for item in local:
+                if id(item) in primary:
+                    continue
+                primary.add(id(item))
+                f = item.get_editor_property('intensity')
+                if f>=5000 or name=='orion officers club':
+                    continue
+                if 'cinema' in name:
+                    target = 2900
+                elif 'airlock' in name:
+                    target = 5300
+                elif room.get('galley') or len(local)>4:
+                    target = 5500 if not soft else 3600
+                elif soft:
+                    target = 5900
+                else:
+                    target = 11200 if len(local)<=3 else 8500
+                item.set_editor_property('intensity',max(f,target))
+            audit[room['code']] = dict(name=room['name'],floor_cm=z,
+                fixtures=[dict(position_cm=[round(v,2) for v in l.get_editor_property('position').to_tuple()],
+                               lumens=l.get_editor_property('intensity'),radius_cm=l.get_editor_property('radius'))
+                          for l in local])
+    assert len(audit)==sum(len(v['rooms']) for v in decks.values())
+    return audit
+
+if not globals().get('DINING_ONLY') and (verify or lower_only or globals().get('APPLY')):
+    before = [(l.get_editor_property('intensity'),l.get_editor_property('radius')) for l in lights]
+    audit = balance_rooms()
+    report = src/'OrionRoomLights.json'
+    if verify:
+        assert before==[(l.get_editor_property('intensity'),l.get_editor_property('radius')) for l in lights]
+        assert json.loads(report.read_text(encoding='utf-8'))==audit
+    else:
+        report.write_text(json.dumps(audit,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+    u.log(f'ORION_ROOMS_LIT {len(audit)} surveyed rooms. Total layout fixtures {len(lights)}')
+if not verify and (globals().get('APPLY',False) or lower_only):
     layout.set_editor_property('lights',lights)
+    if panels:
+        layout.set_editor_property('mesh_groups',groups)
     assert u.get_editor_subsystem(u.EditorAssetSubsystem).save_loaded_asset(layout,False)
