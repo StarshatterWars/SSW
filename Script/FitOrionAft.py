@@ -19,10 +19,17 @@ def bake():
     vent=load('/Game/Models/Orion/LaunchBay/Briefing/M_BriefingWallVent')
     trim=load('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
     lens=load('/Game/Models/Orion/Corridors/M_OrionCeilingLens_Emissive')
-    eq='/Game/Models/Orion/Equipment/LowerDeckIndustrial/SM_Orion'
-    models=[load(eq+n) for n in ('ServicePump','CargoCrate','PartsCase')]
-    models.extend(load('/Game/Models/Orion/RoomEquipment/SM_Orion'+n) for n in ('FlightMaintenanceBench','ServiceRack'))
-    assert all([steel,vent,trim,lens,cube,*models])
+    rack=load('/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack')
+    stations={
+        'Drive overhaul':('RotorStand','FittingBench','DriveServiceUnit'),
+        'Electrical service':('CableStation','PowerRegulator','FittingBench'),
+        'Fabrication':('FittingBench','FabricationCabinet','RotorStand'),
+        'Motor repair':('DriveServiceUnit','CableStation','FittingBench'),
+    }
+    shop={n:load('/Game/Models/Orion/Equipment/MachineShop/SM_Orion'+n)
+          for row in stations.values() for n in row}
+    assert all([steel,vent,trim,lens,cube,rack,*shop.values()])
+    shops=[]
     previous=json.loads(plan.read_text()) if plan.exists() else {}
     def key(v):
         return tuple(round(c,1) for c in (v.x,v.y,v.z))
@@ -84,24 +91,21 @@ def bake():
                     part(x,face+s*.04,.16,w,.08,.32,trim)
                     part(x,face+s*.05,2.92,w,.10,.24,trim)
                     part(x+s*w/2+s*.04,y,1.1,.08,depth,.15,trim)
+                    purpose=list(stations)[(2*col+row+int(s==side))%len(stations)]
+                    shops.append(dict(type=purpose,center_m=[x,face],aisle_side=s))
                     for k in (-1,0,1):
                         at=x+k*w*.31
                         part(at,face+s*.08,2.32,3.6,.16,.74,vent)
                         part(at,face+s*.16,2.87,2.4,.06,.055,lens)
                         part(at-2.6,face+s*.11,1.75,.32,.22,3.5,trim)
-                        # Service bays face the aisle, with freestanding pumps and racks.
-                        typ=(col+row+k+s)%3
-                        yaw=90*s
-                        if typ==0:
-                            part(at,face+s*1.3,.76,1.85,2.2,1.52,None,True,models[0],yaw)
-                        elif typ==1:
-                            part(at,face+s*1.2,.55,1.5,1.6,1.1,None,True,models[1],yaw)
-                            part(at,face+s*1.2,1.32,.85,1.1,.44,None,True,models[2],yaw)
-                        else:
-                            part(at,face+s*.99,.475,1.12,1.55,.95,None,True,models[3],yaw)
-                            part(at,face+s*.99,1.11,.6,.9,.32,None,True,models[2],yaw)
+                        # All six meshes use UE +Y toward the aisle (Blender -Y).
+                        # Keep the authored dimensions and rotate around the actual footprint.
+                        model=shop[stations[purpose][k+1]]
+                        e=model.get_bounds().box_extent*.01
+                        part(at,face+s*(.32+e.y),e.z,2*e.x,2*e.y,2*e.z,
+                             None,True,model,0 if s>0 else 180)
                     for dy in (-5,0,5):
-                        part(x+s*(w/2+.9),y+dy,1.05,1.04,1.24,2.1,None,True,models[4],180 if s>0 else 0)
+                        part(x+s*(w/2+.9),y+dy,1.05,1.04,1.24,2.1,None,True,rack,180 if s>0 else 0)
                 for edge in (c,d):
                     for j in range(4):lamp(a+(b-a)*j/4,side*edge)
                     lamp(b,side*edge)
@@ -127,7 +131,7 @@ def bake():
     for obj in sections.values():assert assets.save_loaded_asset(obj,False)
     layout.set_editor_property('lights',lights)
     assert assets.save_loaded_asset(layout,False)
-    plan.write_text(json.dumps(dict(deck=11,frame=10,area='Aft engineering service galleries',sealed_bounds_m=banks,sections=names,fixture_cm=sorted(points)),indent=2)+'\n')
+    plan.write_text(json.dumps(dict(deck=11,frame=10,area='Aft machine shops and engineering galleries',shops=shops,sealed_bounds_m=banks,sections=names,fixture_cm=sorted(points)),indent=2)+'\n')
     u.log('AftFit '+str((names,len(points),sum(map(len,groups.values())))))
 
 bake()

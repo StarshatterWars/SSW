@@ -1,0 +1,14 @@
+{
+  "project": "ProximaIII",
+  "export": "Unreal FBX, LOD0 without collision",
+  "source": [
+    "/Game/SciFiResearchCenter/UndergroundFacility/Meshes/SM_Machine",
+    "/Game/SciFiResearchCenter/UndergroundFacility/Meshes/SM_CableBox",
+    "/Game/Hyper/ResourcePack/Props/bench_vice_01/Mesh/SM_bench_vice_01",
+    "/Game/Hyper/ResourcePack/Props/ratchet_wrench/Mesh/SM_ratchet_wrench",
+    "/Game/Hyper/ResourcePack/Raw_Resources/Gearwheel/SM_Gearwheel",
+    "/Game/SciFiMegaBundle/UndergroundQuarry/Meshes/Props/SM_Generator_2",
+    "/Game/SciFiMegaBundle/UndergroundQuarry/Meshes/Props/SM_Generator5",
+    "/Game/SciFiMegaBundle/UndergroundQuarry/Meshes/Props/SM_Generator8"
+  ]
+}

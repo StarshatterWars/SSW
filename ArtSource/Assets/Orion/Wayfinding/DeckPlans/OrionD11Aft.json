@@ -1,7 +1,361 @@
 {
   "deck": 11,
   "frame": 10,
-  "area": "Aft engineering service galleries",
+  "area": "Aft machine shops and engineering galleries",
+  "shops": [
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -792.0,
+        -61.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -792.0,
+        -36.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -792.0,
+        -97.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -792.0,
+        -73.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -792.0,
+        -138.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -792.0,
+        -109.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -735.5,
+        -61.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -735.5,
+        -36.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -735.5,
+        -97.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -735.5,
+        -73.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -735.5,
+        -138.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -735.5,
+        -109.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -672.5,
+        -61.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -672.5,
+        -36.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -672.5,
+        -97.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -672.5,
+        -73.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -672.5,
+        -138.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -672.5,
+        -109.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -612.5,
+        -61.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -612.5,
+        -36.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -612.5,
+        -97.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -612.5,
+        -73.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -792.0,
+        36.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -792.0,
+        61.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -792.0,
+        73.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -792.0,
+        97.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -792.0,
+        109.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -792.0,
+        138.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -735.5,
+        36.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -735.5,
+        61.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -735.5,
+        73.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -735.5,
+        97.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -735.5,
+        109.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -735.5,
+        138.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -672.5,
+        36.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -672.5,
+        61.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Electrical service",
+      "center_m": [
+        -672.5,
+        73.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -672.5,
+        97.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -672.5,
+        109.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -672.5,
+        138.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Fabrication",
+      "center_m": [
+        -612.5,
+        36.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -612.5,
+        61.0
+      ],
+      "aisle_side": 1
+    },
+    {
+      "type": "Motor repair",
+      "center_m": [
+        -612.5,
+        73.0
+      ],
+      "aisle_side": -1
+    },
+    {
+      "type": "Drive overhaul",
+      "center_m": [
+        -612.5,
+        97.0
+      ],
+      "aisle_side": 1
+    }
+  ],
   "sealed_bounds_m": [
     [
       -811.0,

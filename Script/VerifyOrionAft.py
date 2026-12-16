@@ -17,6 +17,8 @@ def verify():
             found.append(k)
     assert len(found)==len(expected)==252 and set(found)==expected
     props=0
+    machines={}
+    seen=set()
     boxes=[]
     for name in data['sections']:
         sec=u.load_asset('/Game/Models/Orion/LaunchBay/InteriorSections/'+name)
@@ -30,9 +32,24 @@ def verify():
             if not p.get_editor_property('collision'):continue
             b=m.get_bounds()
             t=p.get_editor_property('transform')
+            if '/Equipment/MachineShop/' in m.get_path_name():
+                name=m.get_name()
+                machines[name]=machines.get(name,0)+1
+                c=origin+t.transform_location(b.origin)
+                station=min(data['shops'],key=lambda r:abs(c.x-100*r['center_m'][0])+abs(c.y-100*r['center_m'][1]))
+                s=station['aisle_side']
+                assert abs((c.y-100*station['center_m'][1])*s-b.box_extent.y-32)<.1
+                assert (t.transform_location(u.Vector(0,1,0))-t.translation).y*s>.999
+                assert (t.scale3d-u.Vector(1,1,1)).length()<.001
+                assert abs(c.z-b.box_extent.z-origin.z)<.1
+                assert all(m.get_material(i).get_path_name().startswith('/Game/Models/Orion/') for i in range(len(m.static_materials)))
+                assert all(abs(c.x-x)>b.box_extent.x+dx or abs(c.y-y)>b.box_extent.y+dy for x,y,dx,dy in seen)
+                seen.add((c.x,c.y,b.box_extent.x,b.box_extent.y))
             corners=[origin+t.transform_location(b.origin+b.box_extent*u.Vector(x,y,0)) for x in (-1,1) for y in (-1,1)]
             boxes.append((min(c.x for c in corners),min(c.y for c in corners),max(c.x for c in corners),max(c.y for c in corners)))
-    assert props==1406
+    assert len(machines)==6 and len(seen)==132 and len(data['shops'])==44
+    u.log('Aft shop hardware '+str(machines))
+    assert props==1318
     samples=set()
     for s in (-1,1):
         for y in (30,67,103,144):
