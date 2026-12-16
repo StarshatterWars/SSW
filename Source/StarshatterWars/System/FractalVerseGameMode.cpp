@@ -8,6 +8,7 @@
 #include "InputMappingContext.h"
 #include "StarshatterInputBindings.h"
 #include "FractalVerseSubsystem.h"
+#include "EconomyServiceSubsystem.h"
 #include "FractalVerseIdentity.h"
 #include "FractalVerseStatusWidget.h"
 #include "SSWGameInstance.h"
@@ -237,6 +238,43 @@ void AFractalVerseController::ClientShip_Implementation(const FFractalVerseShipV
 void AFractalVerseController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+#if WITH_EDITOR
+    // A read-only flight fixture. Never issue a pilot identity, controls or a simulation ship.
+    if (FParse::Param(FCommandLine::Get(), TEXT("SSWSpectatorTrace")))
+    {
+        auto* State = GetWorld()->GetGameState<ASSWSessionGameState>();
+        if (!State) return;
+        if (HasAuthority())
+        {
+            const auto* Economy = GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+            const int64 Utc = Economy ? Economy->WorldUtc() : 0;
+            const double T = GetWorld()->GetTimeSeconds();
+            if (Utc <= 0 || (!State->MissionShips.IsEmpty() && T-State->MissionShips[0].SampleSeconds < .099)) return;
+            FSSWReplicatedShipState Sample;
+            Sample.ObjectId = 910001;
+            Sample.Design = TEXT("Falcon");
+            Sample.Region = TEXT("Borova");
+            Sample.SampleSeconds = T;
+            Sample.VisualPosition = FVector(100.*T, 120.*FMath::Sin(T*.4), 0.);
+            Sample.Velocity = FVector(48.*FMath::Cos(T*.4),0.,100.);
+            Sample.Heading = Sample.Velocity.GetSafeNormal();
+            Sample.Up = FVector(0.,1.,0.);
+            State->MissionShips = {Sample};
+            State->ForceNetUpdate();
+            UE_LOG(LogTemp, Display, TEXT("[TraceSource] %lld %.6f"), Utc, T);
+        }
+        else if (IsLocalController() && !State->MissionShips.IsEmpty() && State->MissionShips[0].ObjectId == 910001)
+        {
+            if (ConnectionReview && GetGameInstance()->GetGameViewportClient())
+            {
+                GetGameInstance()->GetGameViewportClient()->RemoveViewportWidgetContent(ConnectionReview.ToSharedRef());
+                ConnectionReview.Reset();
+            }
+            UpdateFlightView(*State, State->MissionShips[0], DeltaSeconds);
+        }
+        return;
+    }
+#endif
     if (!HasAuthority())
     {
         TickFlightProbe();

@@ -279,6 +279,9 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
 {
     if (!HasAuthority() || BoundSimulation != &Simulation || Now < NextSnapshotTime) return;
     NextSnapshotTime = Now + 0.1;
+#if WITH_EDITOR
+    if (!Simulation.GetMission() && FParse::Param(FCommandLine::Get(), TEXT("SSWSpectatorTrace"))) return;
+#endif
     if (!Simulation.GetMission())
     {
         if (!MissionShips.IsEmpty() || !MissionProjectiles.IsEmpty()) ClearMissionState();
@@ -1625,6 +1628,15 @@ void ASSWSessionLobbyController::UpdateFlightView(
         Actor->UpdateSnapshotPropulsion(DeltaTime, ShipState.DrivePower, ShipState.Throttle,
             ShipState.ThrusterBurns, ShipState.EnabledNavLights, ShipState.bDriveOnline);
         Actor->UpdateSnapshotStores(ShipState.CarriedStores);
+#if WITH_EDITOR
+        if (ShipState.ObjectId == 910001 && FParse::Param(FCommandLine::Get(), TEXT("SSWSpectatorTrace")))
+        {
+            const FVector Hull = Actor->GetActorLocation(), Camera = FlightCamera->GetActorLocation();
+            UE_LOG(LogTemp, Display, TEXT("[FlightTrace] %.6f %.6f %.6f %.3f %.3f %.3f %.3f %.3f %.3f %d %d"),
+                FPlatformTime::Seconds(), PresentationTime, ShipState.SampleSeconds, Hull.X, Hull.Y, Camera.X, Camera.Y,
+                RenderPosition.X, RenderPosition.Y, int(bSnapShip), int(bSnapCamera));
+        }
+#endif
     }
     TSet<int64> LiveBolts;
     for(const auto& Shot:State.MissionProjectiles)
