@@ -1,5 +1,8 @@
 using System.Diagnostics;
 using System.IO;
+#if SSW_PACKAGE_PROBE
+using System.Windows.Threading;
+#endif
 
 namespace StarshatterWarsLauncher;
 
@@ -23,6 +26,29 @@ internal static class GameClient
         };
         bool career = args[0] == "--profile-career";
         bool profile = career || args[0] == "--profile-orion";
+        if (career)
+        {
+            // Use the launcher's normal Epic handoff. An unattended profile must
+            // never open an account portal or silently switch to a local pilot.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+            try
+            {
+                string game = Path.Combine(package, "StarshatterWars.exe");
+                // EOS initialization, login, ticks and release require a single thread.
+                // The probe runs before the normal WPF dispatcher loop starts.
+                var frame = new DispatcherFrame();
+                var login = Dispatcher.CurrentDispatcher.InvokeAsync(() =>
+                    PlatformSignIn.EpicAsync(game, executable, timeout.Token, allowPortal: false)).Task.Unwrap();
+                _ = login.ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);
+                Dispatcher.PushFrame(frame);
+                string artifact = login.GetAwaiter().GetResult();
+                start.ArgumentList.Add("-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=EOS");
+                start.ArgumentList.Add("-SSWLauncherProvider=EOS");
+                start.ArgumentList.Add("-EOSArtifactNameOverride=" + artifact);
+            }
+            catch (OperationCanceledException) { return 6; }
+            catch (InvalidOperationException) { return 5; }
+        }
         if (profile)
         {
             using var manager = new EconomyServerManager();

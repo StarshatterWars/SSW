@@ -19,7 +19,7 @@ internal static class PlatformSignIn
             name == EosLibrary ? eosLibrary : name == SteamLibrary ? steamLibrary : 0);
     }
 
-    public static async Task<string> EpicAsync(string game, string sourceGame, CancellationToken cancellation)
+    public static async Task<string> EpicAsync(string game, string sourceGame, CancellationToken cancellation, bool allowPortal = true)
     {
         string install = Path.GetDirectoryName(game)!;
         string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -63,7 +63,7 @@ internal static class PlatformSignIn
             nint auth = EOS_Platform_GetAuthInterface(platform);
             if (auth == 0) throw new InvalidOperationException("Epic authentication is unavailable.");
             int result = await Login(auth, platform, PersistentAuth, cancellation);
-            if (result != 0) result = await Login(auth, platform, AccountPortal, cancellation);
+            if (result != 0 && allowPortal) result = await Login(auth, platform, AccountPortal, cancellation);
             if (result != 0) throw new InvalidOperationException($"Epic sign-in did not complete ({result}).");
             return artifact;
         }
