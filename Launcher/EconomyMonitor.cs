@@ -69,5 +69,12 @@ internal sealed class EconomyMonitor : IDisposable
         }
     }
 
+    internal static bool UsesPrivateLink(EconomyConnection game, string directory) =>
+        game.Endpoint == "http://127.0.0.1:18981" && File.Exists(Path.Combine(directory, "monitor.url"));
+
+    internal static string LinkMessage(EconomyConnection game) => game.Label == "DISCONNECTED"
+        ? "Game link closed. Open SSW Economy Admin on the desktop and leave it running, then retry Play."
+        : $"Game link {game.Label}";
+
     public void Dispose() { http.Dispose(); client.Dispose(); }
 }

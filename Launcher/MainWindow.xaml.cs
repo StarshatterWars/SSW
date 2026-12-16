@@ -94,12 +94,12 @@ public partial class MainWindow : Window
             try{
                 var connection=await economyServer.RefreshAsync(game,closing.Token);closing.Token.ThrowIfCancellationRequested();
                 var directory = Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL");
-                if (connection.Endpoint=="http://127.0.0.1:18981" && File.Exists(Path.Combine(directory,"monitor.url")))
+                if (EconomyMonitor.UsesPrivateLink(connection, directory))
                 {
                     remoteMonitor ??= new EconomyMonitor(directory, EconomyServerManager.StateDirectory);
                     var remote = await remoteMonitor.InspectAsync(closing.Token);
                     closing.Token.ThrowIfCancellationRequested();
-                    connection = remote with { Detail = $"Game link {connection.Label}   |   {remote.Detail}" };
+                    connection = remote with { Detail = $"{EconomyMonitor.LinkMessage(connection)}   |   {remote.Detail}" };
                 }
                 EconomyAddress.Text="Address: "+connection.Endpoint;
                 var state=connection.Status;
@@ -660,6 +660,12 @@ public partial class MainWindow : Window
             LaunchStatus.Text=$"Loading the economy checkpoint ({startup.Elapsed.TotalSeconds:0}s)...";
             await Task.Delay(1000,closing.Token);
             economy=await economyServer.RefreshAsync(game,closing.Token);
+        }
+        if (economy.Label == "DISCONNECTED" && EconomyMonitor.UsesPrivateLink(economy,
+            Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL")))
+        {
+            LaunchStatus.Text = EconomyMonitor.LinkMessage(economy);
+            return;
         }
         if(economy.Status is null || !economy.Status.CheckpointReady){LaunchStatus.Text="Economy service unavailable: "+economy.Detail;return;}
         string directory = Path.GetDirectoryName(game)!;

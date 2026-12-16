@@ -71,6 +71,9 @@ internal static class Program
         }
         void Check(bool valid, string name) { if (!valid) throw new Exception(name); Console.WriteLine("PASS " + name); checks++; }
         CompleteUi(NetworkChecks.Run(Check),60);
+        var closedLink = new EconomyConnection("DISCONNECTED", "", "http://127.0.0.1:18981");
+        Check(EconomyMonitor.LinkMessage(closedLink).Contains("SSW Economy Admin"), "Closed game link directs the operator to the desktop console");
+        Check(!EconomyMonitor.LinkMessage(closedLink with { Label = "WORLD BLOCKED" }).Contains("Admin"), "World identity errors stay distinct from a closed link");
         if (Environment.GetEnvironmentVariable("SSW_TEST_NL_MONITOR") == "1")
         {
             using var probe = new EconomyMonitor(Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL"), EconomyServerManager.StateDirectory);
