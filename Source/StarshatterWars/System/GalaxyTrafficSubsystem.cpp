@@ -1030,7 +1030,13 @@ void UGalaxyTrafficSubsystem::RunManagement()
             TrafficAI::PatrolAllowed(Simulation->GetMission()->IsFreeFlight(), Instance->IsTrainingTestSession(),
                 Simulation->IsNetworked(), Director && Director->InCutscene()))
         {
-            if (Sectors.IsEmpty() || LastMission != Simulation->GetMission()) BuildGraph(*Simulation);
+            if (Sectors.IsEmpty() || LastMission != Simulation->GetMission())
+            {
+                BuildGraph(*Simulation);
+                // Acknowledge the local mission immediately. Otherwise Tick wakes
+                // management every frame until the remote traffic snapshot arrives.
+                LastMission = Simulation->GetMission();
+            }
             auto& Traffic = Players->GetMutablePlayerInfo().Traffic;
             for (auto& Journey : Traffic.Journeys)
             {

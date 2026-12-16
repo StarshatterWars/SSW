@@ -19,6 +19,8 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/DecalComponent.h"
+#include "Components/LocalLightComponent.h"
+#include "WorldScapeRoot.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PostProcessComponent.h"
@@ -1576,13 +1578,107 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
     return Light;
 }
 
+void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye)
+{
+    // Only the single local corridor view acquires this override. Keep the
+    // previous scalability setting and respect higher-priority console edits.
+    static int32 ActiveSpines = 0;
+    static const FName SpineTag(TEXT("SSWOrionSpine"));
+    static auto* Indirect = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
+    if (Indirect && bSpineLighting != (Eye != nullptr))
+    {
+        if (Eye)
+        {
+            if (++ActiveSpines == 1 && Indirect->GetInt() != 0 &&
+                (Indirect->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
+                Indirect->Set(0, ECVF_SetByGameOverride, SpineTag);
+        }
+        else if (--ActiveSpines == 0)
+            Indirect->Unset(ECVF_SetByGameOverride, SpineTag);
+    }
+    const auto Restore = [](ULocalLightComponent* Light)
+    {
+        Light->ComponentTags.Remove(TEXT("OrionSpineHidden"));
+        Light->SetHiddenInGame(false);
+    };
+    if (!Eye)
+    {
+        if (!bSpineLighting) return;
+        for (const auto& Weak : SuppressedLights)
+            if (auto* Light = Weak.Get()) Restore(Light);
+        if (auto* Terrain = CachedOrbitTerrain.Get())
+        {
+            Terrain->bFreezeGeneration = false;
+            UE_LOG(LogTemp, Display, TEXT("[Orion] Resumed orbital terrain generation"));
+        }
+        CachedOrbitTerrain.Reset();
+        SuppressedLights.Reset();
+        SpineLightCache.Reset();
+        NextLightDiscovery = 0.;
+        bSpineLighting = false;
+        return;
+    }
+
+    bSpineLighting = true;
+    const double Now = GetWorld()->GetTimeSeconds();
+    if (Now >= NextLightDiscovery)
+    {
+        // Keep a weak list across movement samples. Newly streamed fixtures
+        // and new arrivals are discovered without a per-frame world scan.
+        NextLightDiscovery = Now + 2.;
+        // Keep the last orbital mesh while the local camera is enclosed.
+        // Leave multiplayer, ongoing generation and existing freezes alone.
+        if (!CachedOrbitTerrain.IsValid() && GetNetMode() == NM_Standalone)
+            for (TActorIterator<AWorldScapeRoot> It(GetWorld()); It; ++It)
+                if (It->ActorHasTag(TEXT("JanekWorldScape")) && It->bOverridePlayerPosition &&
+                    !It->bFreezeGeneration && It->WorldScapeLodInGeneration.IsEmpty() &&
+                    !It->WorldScapeLod.IsEmpty())
+                {
+                    CachedOrbitTerrain = *It;
+                    It->bFreezeGeneration = true;
+                    UE_LOG(LogTemp, Display, TEXT("[Orion] Cached orbital terrain for enclosed corridor"));
+                    break;
+                }
+        SpineLightCache.Reset();
+        for (TActorIterator<AShipActor> It(GetWorld()); It; ++It)
+            for (auto* Light : TInlineComponentArray<ULocalLightComponent*>(*It))
+                if (Light && Light->IsRegistered()) SpineLightCache.Add(Light);
+    }
+    for (auto It = SuppressedLights.CreateIterator(); It; ++It)
+    {
+        auto* Light = It->Get();
+        if (!Light) { It.RemoveCurrent(); continue; }
+        if (FVector::DistSquared(Light->GetComponentLocation(), *Eye) <
+            FMath::Square(2500. + Light->AttenuationRadius))
+        {
+            Restore(Light);
+            It.RemoveCurrent();
+        }
+    }
+    for (const auto& Weak : SpineLightCache)
+    {
+        auto* Light = Weak.Get();
+        if (!Light || !Light->IsVisible() || Light->bHiddenInGame || Light->Intensity <= 0.f) continue;
+        if (FVector::DistSquared(Light->GetComponentLocation(), *Eye) >
+            FMath::Square(2800. + Light->AttenuationRadius))
+        {
+            Light->ComponentTags.AddUnique(TEXT("OrionSpineHidden"));
+            Light->SetHiddenInGame(true);
+            SuppressedLights.Add(Weak);
+        }
+    }
+}
+
 void UOrionLaunchBayComponent::RefreshFixtureVisibility()
 {
     UWorld* World = GetWorld();
     if (!World || !ActiveLayout || GetNetMode() == NM_DedicatedServer ||
         (InteriorLumenMeshes.IsEmpty() && BayLights.IsEmpty() && TransferDoorFloodlights.IsEmpty() && ReadyRoomBeaconSpots.IsEmpty()) ||
         !GetOwner() || GetOwner()->IsHidden())
+    {
+        RefreshSpineLighting(nullptr);
         return;
+    }
 
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_OrionFixtureVisibility);
     static TAutoConsoleVariable<int32> CullOffscreenFixtures(TEXT("ssw.Orion.CullOffscreenFixtures"), 1,
@@ -1627,7 +1723,32 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     const bool bStream = World->IsGameWorld() && StreamFixtures.GetValueOnGameThread() != 0 &&
         CullOffscreenFixtures.GetValueOnGameThread() != 0;
     if (bStream && Views.IsEmpty() && World->GetGameViewport())
+    {
+        RefreshSpineLighting(nullptr);
         return;
+    }
+
+    // Limit the short light range to a single camera in the enclosed
+    // spine. Hangars, exterior views and split-screen use normal ranges.
+    static TAutoConsoleVariable<int32> SpineCull(TEXT("ssw.Orion.SpineLightCulling"), 1,
+        TEXT("Cull distant ship lamps while viewing the enclosed travelator spine."));
+    bool bSpine = false;
+    if (bStream && Views.Num() == 1 && Views[0].bInsideCarrier && bWalkCollisionEnabled &&
+        SpineCull.GetValueOnGameThread() != 0)
+    {
+        for (const auto& Entry : DeckBeltCells)
+        {
+            const auto* Belt = Entry.Value.Get();
+            if (!Belt) continue;
+            const FVector P = Belt->GetActorTransform().InverseTransformPosition(Views[0].Origin);
+            if (FMath::Abs(P.X) < 2300. && FMath::Abs(P.Y) < 285. && P.Z > -10. && P.Z < 310.)
+            {
+                bSpine = true;
+                break;
+            }
+        }
+    }
+    RefreshSpineLighting(bSpine ? &Views[0].Origin : nullptr);
 
     // Lumen scene membership is independent of the main view. Limit it to
     // on-screen interior geometry without touching visibility or collision.
@@ -1704,6 +1825,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         const bool bInView = Views.IsEmpty() || Views.ContainsByPredicate([&](const FFixtureView& View)
         {
             const double DistanceSq = FVector::DistSquared(View.Origin, Center);
+            if (bSpine && DistanceSq > FMath::Square(Radius + 2800.)) return false;
             if (DistanceSq <= FMath::Square(Radius + 1600.0))
                 return true;
             if (bStream && ((!View.bInsideCarrier && !bOpenBay) ||
@@ -2108,6 +2230,7 @@ void UOrionLaunchBayComponent::UpdateDutyLighting(uint64)
 
 void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    RefreshSpineLighting(nullptr);
     if (bCullingInteriorLumen)
     {
         SetDeckCaptureBudget(false);

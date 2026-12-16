@@ -7,6 +7,17 @@
 #include "StarshatterGameDataSubsystem.h"
 #include "Engine/GameInstance.h"
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFreeFlightClockOwnerTest,"Starshatter.Player.FreeFlightClockOwner",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FFreeFlightClockOwnerTest::RunTest(const FString&)
+{
+    TestFalse(TEXT("The default object cannot advance the galaxy"),
+        GetDefault<UStarshatterGameDataSubsystem>()->IsTickable());
+    auto* Preview = NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
+    TestTrue(TEXT("A preview instance without a runtime retains its fallback"), Preview->IsTickable());
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFreeFlightOwnedHullTest,"Starshatter.Player.OwnedFreeFlightHullSelection",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FFreeFlightOwnedHullTest::RunTest(const FString&)

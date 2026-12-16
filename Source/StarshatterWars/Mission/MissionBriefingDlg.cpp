@@ -3843,6 +3843,13 @@ void UMissionBriefingDlg::OnCommit()
             Artwork.SetImageSize(FVector2D(1920, 1080));
             Artwork.SetUVRegion(FBox2f(FVector2f(SideInset, TitleBand), FVector2f(1.f - SideInset, 1.f)));
         }
+        else if (Package == TEXT("/Game/UI/Splash/Loading_Terellian") ||
+                 Package == TEXT("/Game/UI/Splash/Loading_Marakan"))
+        {
+            // Both emblems are part of a 16:9 composition. Texture storage
+            // dimensions must not determine the shape of the crest.
+            Artwork.SetImageSize(FVector2D(1920, 1080));
+        }
         else
         {
             Artwork.SetImageSize(FVector2D(Texture->GetSizeX(), Texture->GetSizeY()));
@@ -3863,9 +3870,18 @@ void UMissionBriefingDlg::OnCommit()
     if (ArtworkBrushes.Num())
     {
         const double StartedAt = FPlatformTime::Seconds();
+        const bool bFactionCard = ArtworkBrushes.Num() == 1 &&
+            (ArtworkPackage == TEXT("/Game/UI/Splash/Loading_Terellian") ||
+             ArtworkPackage == TEXT("/Game/UI/Splash/Loading_Marakan"));
         LoadingArtwork = SNew(SScaleBox)
             .Stretch(EStretch::ScaleToFit)
+            .HAlign(HAlign_Center)
+            .VAlign(VAlign_Center)
             [
+                SNew(SBox)
+                .WidthOverride(bFactionCard ? FOptionalSize(1920.f) : FOptionalSize())
+                .HeightOverride(bFactionCard ? FOptionalSize(1080.f) : FOptionalSize())
+                [
                 SNew(SImage).Image_Lambda([Brushes = MoveTemp(ArtworkBrushes), StartedAt, WeakBriefing]
                 {
                     if (const auto* Briefing = WeakBriefing.Get(); Briefing && Briefing->bMissionLoadingMovieSkipped)
@@ -3874,6 +3890,7 @@ void UMissionBriefingDlg::OnCommit()
                     const int64 Step = FMath::FloorToInt64((FPlatformTime::Seconds() - StartedAt) / SecondsPerCard);
                     return Brushes[Step % Brushes.Num()]->GetSlateBrush();
                 })
+                ]
             ];
     }
     TSharedRef<SWidget> LoadingMovie = SNullWidget::NullWidget;

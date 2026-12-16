@@ -22,6 +22,8 @@
 #include "../Display/QuitMissionMenu.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
+#include "Components/TextRenderComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Blueprint/WidgetTree.h"
 #include "../OrionPilotRetargetAnimInstance.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -439,6 +441,29 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                 Bay->RegisterComponent();
                 Belt->AttachToComponent(Bay, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
                 Belt->SetDeckNumber(11);
+                const TInlineComponentArray<UTextRenderComponent*> Markers(Belt);
+                TestEqual(TEXT("Deck and direction flank each destination arrow"), Markers.Num(), 4);
+                for (const auto* Mark : Markers)
+                {
+                    const FVector At = Mark->GetRelativeLocation();
+                    const double Side = FMath::Abs(At.Y - FMath::Sign(At.X) * 61.);
+                    const double HalfWidth = Mark->GetTextLocalSize().Y * .5;
+                    TestTrue(TEXT("Caption fits between arrow shaft and border"),
+                        FMath::IsNearlyEqual(FMath::Abs(At.X), 1555.) &&
+                        HalfWidth > 0. && Side - HalfWidth > 11. && Side + HalfWidth < 42.);
+                }
+                int32 Lanes = 0;
+                for (const auto* Part : TInlineComponentArray<UInstancedStaticMeshComponent*>(Belt))
+                    if (Part->GetInstanceCount() == 116) ++Lanes;
+                TestEqual(TEXT("The two cached lanes keep all 232 treads"), Lanes, 2);
+                for (int32 Deck = 6; Deck <= 10; ++Deck)
+                {
+                    auto* Other = World->SpawnActor<AOrionMovingWalkway>();
+                    Other->SetDeckNumber(Deck);
+                    for (const auto* Mark : TInlineComponentArray<UTextRenderComponent*>(Other))
+                        TestTrue(TEXT("Floor lettering stays within a lane"), Mark->GetTextLocalSize().Y <= 76.1);
+                    Other->Destroy();
+                }
                 for (const double Yaw : {0., 90., 179.})
                 {
                     Carrier->SetActorLocationAndRotation(FVector(15000., -8100., 3120.), FRotator(0., Yaw, 0.));

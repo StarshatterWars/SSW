@@ -882,7 +882,8 @@ bool ShipLightAffectsLocalView(const Ship* Vessel, const UPointLightComponent& L
 
 void CullOrbitalShipLight(const Ship* Vessel, UPointLightComponent& Light)
 {
-    const bool bHidden = !Light.IsVisible() || !ShipLightAffectsLocalView(Vessel, Light);
+    const bool bHidden = !Light.IsVisible() || Light.ComponentHasTag(TEXT("OrionSpineHidden")) ||
+        !ShipLightAffectsLocalView(Vessel, Light);
     if (Light.bHiddenInGame != bHidden) Light.SetHiddenInGame(bHidden);
 }
 }
@@ -916,9 +917,16 @@ AShipActor::Tick(float DeltaTime)
             }
         }
         UpdateFromRuntimeShip(bUnseen ? 0.f : DeltaTime);
-        if (bUnseen) return;
+        // Even a reduced-rate ship must retire its light proxies when it
+        // leaves the view. Continue to test the light volumes at that cadence.
         for (UNavLightComponent* Light : NavLights)
             if (Light) CullOrbitalShipLight(RuntimeShip, *Light);
+        if (bUnseen)
+        {
+            for (UPointLightComponent* Light : RuntimeIdleEngineLights)
+                if (Light) CullOrbitalShipLight(RuntimeShip, *Light);
+            return;
+        }
         UpdateFleetShuttleBayDoor(DeltaTime);
         UpdateTurretActors();
         UpdateMainEnginesFromRuntime(DeltaTime);

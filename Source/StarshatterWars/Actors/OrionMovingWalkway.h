@@ -29,7 +29,8 @@ private:
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<UInstancedStaticMeshComponent> RailTrim;
 
-    TArray<FTransform> TreadTransforms;
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UInstancedStaticMeshComponent> ReturnTreads;
     void UpdateTreads();
 
     UPROPERTY(EditAnywhere, Category="Walkway", meta=(ClampMin="0"))

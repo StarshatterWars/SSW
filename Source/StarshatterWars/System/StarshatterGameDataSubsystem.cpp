@@ -384,7 +384,13 @@ void UStarshatterGameDataSubsystem::Tick(float DeltaTime)
 
 bool UStarshatterGameDataSubsystem::IsTickable() const
 {
-	return true;
+    // FTickableGameObject registers the class default object as well. It has
+    // no runtime owner and would advance every system without a focus region.
+    if (IsTemplate()) return false;
+    const UGameInstance* Instance = GetGameInstance();
+    if (!Instance) return false;
+    const auto* Runtime = Instance->GetSubsystem<USSWRuntimeSubsystem>();
+    return !Runtime || !Runtime->IsRuntimeRunning();
 }
 
 TStatId UStarshatterGameDataSubsystem::GetStatId() const

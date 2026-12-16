@@ -391,6 +391,12 @@ private:
     void RefreshPlayerBerth();
     void UpdateInteriorRooms();
     void RefreshFixtureVisibility();
+    void RefreshSpineLighting(const FVector* Eye);
+    TArray<TWeakObjectPtr<class ULocalLightComponent>> SpineLightCache;
+    TSet<TWeakObjectPtr<class ULocalLightComponent>> SuppressedLights;
+    double NextLightDiscovery = 0.;
+    bool bSpineLighting = false;
+    TWeakObjectPtr<class AWorldScapeRoot> CachedOrbitTerrain;
     TArray<TWeakObjectPtr<UStaticMeshComponent>> InteriorLumenMeshes;
     bool bCullingInteriorLumen = false;
     void RefreshWalkCollision();

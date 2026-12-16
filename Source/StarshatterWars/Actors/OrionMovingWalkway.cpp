@@ -39,6 +39,18 @@ AOrionMovingWalkway::AOrionMovingWalkway()
     static const ConstructorHelpers::FObjectFinder<UStaticMesh> TreadAsset(
         TEXT("/Game/Models/Orion/Corridors/SM_OrionMovingWalkwayTread.SM_OrionMovingWalkwayTread"));
     Treads->SetStaticMesh(TreadAsset.Object);
+    ReturnTreads = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ReturnTreads"));
+    ReturnTreads->SetupAttachment(RootComponent);
+    ReturnTreads->SetCollisionProfileName(TEXT("NoCollision"));
+    ReturnTreads->SetStaticMesh(TreadAsset.Object);
+    for (auto* Lane : {Treads.Get(), ReturnTreads.Get()})
+    {
+        Lane->SetGenerateOverlapEvents(false);
+        Lane->SetCanEverAffectNavigation(false);
+        // The housing supplies the stationary surface for indirect lighting.
+        Lane->SetAffectDynamicIndirectLighting(false);
+        Lane->SetAffectDistanceFieldLighting(false);
+    }
 
     RailTrim = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("DeckColorTrim"));
     RailTrim->SetupAttachment(RootComponent);
@@ -50,7 +62,7 @@ AOrionMovingWalkway::AOrionMovingWalkway()
     for (int32 Side : {-1, 1})
     {
         for (int32 Index = 0; Index < TreadsPerLane; ++Index)
-            Treads->AddInstance(FTransform(FVector(FirstTreadCenter + TreadPitch * Index, LaneCenter * Side, -3.0)));
+            (Side < 0 ? Treads : ReturnTreads)->AddInstance(FTransform(FVector(FirstTreadCenter + TreadPitch * Index, LaneCenter * Side, -3.0)));
 
         const bool bPort = Side < 0;
         for (const bool bInner : {false, true})
@@ -91,14 +103,10 @@ void AOrionMovingWalkway::UpdateTreads()
         return;
 
     const double Phase = FMath::Fmod(double(GetWorld()->GetTimeSeconds()) * BeltSpeed, TreadPitch);
-    TreadTransforms.SetNum(TreadsPerLane * 2);
-    for (int32 Index = 0; Index < TreadsPerLane; ++Index)
-    {
-        const double X = FirstTreadCenter + Index * TreadPitch;
-        TreadTransforms[Index] = FTransform(FVector(X + Phase, -LaneCenter, -3.0));
-        TreadTransforms[Index + TreadsPerLane] = FTransform(FVector(X + TreadPitch - Phase, LaneCenter, -3.0));
-    }
-    Treads->BatchUpdateInstancesTransforms(0, TreadTransforms, false, true, true);
+    // The instances never change relative to their lane. Slide each batch
+    // by at most one tread pitch without rebuilding its instance buffer.
+    Treads->SetRelativeLocation(FVector(Phase, 0., 0.), false, nullptr, ETeleportType::TeleportPhysics);
+    ReturnTreads->SetRelativeLocation(FVector(TreadPitch - Phase, 0., 0.), false, nullptr, ETeleportType::TeleportPhysics);
 }
 
 void AOrionMovingWalkway::Tick(float DeltaSeconds)
@@ -126,13 +134,32 @@ void AOrionMovingWalkway::SetDeckNumber(int32 Deck)
         Bay->RegisterDeckBelt(*this);
     for (const double Direction : {-1., 1.})
     {
-        auto* Mark = NewObject<UTextRenderComponent>(this);
-        Mark->SetupAttachment(RootComponent);
-        Mark->SetRelativeLocation(FVector(-Direction * 1590., -Direction * LaneCenter, 2.));
-        Mark->SetRelativeRotation(FRotationMatrix::MakeFromXZ(FVector::UpVector, FVector(Direction,0.,0.)).Rotator());
-        Mark->SetHorizontalAlignment(EHTA_Center);
-        Mark->SetVerticalAlignment(EVRTA_TextCenter);
-        Mark->SetTextRenderColor(FColor(183,232,255));
+        const auto AddCaption = [this, Direction](const FString& Text, double Along, double Across, double MaxWidth)
+        {
+            auto* Mark = NewObject<UTextRenderComponent>(this);
+            Mark->SetupAttachment(RootComponent);
+            Mark->SetRelativeLocation(FVector(-Direction * Along, Direction * Across, 1.));
+            Mark->SetRelativeRotation(FRotationMatrix::MakeFromXZ(FVector::UpVector, FVector(Direction,0.,0.)).Rotator());
+            Mark->SetHorizontalAlignment(EHTA_Center);
+            Mark->SetVerticalAlignment(EVRTA_TextCenter);
+            Mark->SetTextRenderColor(FColor(183,232,255));
+            Mark->SetText(FText::AsCultureInvariant(Text));
+            Mark->SetWorldSize(9.f);
+            const double Width = Mark->GetTextLocalSize().Y;
+            if (Width > MaxWidth) Mark->SetWorldSize(float(9. * MaxWidth / Width));
+            Mark->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Mark->SetCastShadow(false);
+            Mark->RegisterComponent();
+        };
+        // Deck 11 has 104 cm decals at (+/-1555, +/-61). The destination
+        // is printed on the panel. Use the two blank spaces beside its arrow.
+        const TCHAR* Travel = Direction > 0. ? TEXT("FWD") : TEXT("AFT");
+        if (Deck == 11)
+        {
+            AddCaption(TEXT("D11"), 1555., -61. - 26., 23.);
+            AddCaption(Travel, 1555., -61. + 26., 23.);
+            continue;
+        }
         const FVector Local = GetRootComponent()->GetRelativeLocation();
         const bool Fwd = Direction > 0.;
         const TCHAR* Label = TEXT("");
@@ -143,14 +170,9 @@ void AOrionMovingWalkway::SetDeckNumber(int32 Deck)
         case 8: Label = Fwd ? TEXT("UPPER REC / ARCADE") : TEXT("CREW LOUNGE"); break;
         case 9: Label = Fwd ? TEXT("LOWER REC / ARCADE") : TEXT("QUIET ROOMS"); break;
         case 10: Label = Fwd ? TEXT("QUARTERS / MEDBAY") : TEXT("ENGINEERING / BERTHS"); break;
-        case 11: Label = Fwd ? TEXT("FLIGHT OPS") : TEXT("ENGINEERING"); break;
         }
-        const FString Caption = FString::Printf(TEXT("D%02d  %s  %s"), Deck, Fwd?TEXT("FWD"):TEXT("AFT"), Label);
-        Mark->SetText(FText::AsCultureInvariant(Caption));
-        Mark->SetWorldSize(FMath::Min(11.f, 175.f / Caption.Len()));
-        Mark->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Mark->SetCastShadow(false);
-        Mark->RegisterComponent();
+        AddCaption(FString::Printf(TEXT("D%02d  %s"), Deck, Travel), 1540., -LaneCenter, 76.);
+        AddCaption(Label, 1555., -LaneCenter, 76.);
     }
     const TCHAR* Color = Deck <= 6 ? TEXT("Green") : Deck <= 8 ? TEXT("Yellow") :
         Deck <= 10 ? TEXT("Orange") : TEXT("Red");
