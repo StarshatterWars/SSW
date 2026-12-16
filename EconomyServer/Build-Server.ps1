@@ -32,7 +32,7 @@ if($LASTEXITCODE -ne 0){throw 'Unreal/native HTTP lifecycle regression failed. N
 $destination=Join-Path $root ('Build/EconomyServerStaging/'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($destination)
 Copy-Item -LiteralPath (Join-Path $build 'Release/FractalEconomy.exe') -Destination $destination
-foreach($relative in @('Cargo/cargo.json','Cargo/recipes.json','Cargo/background_mining.json','Cargo/economy.json','Cargo/transaction_fees.json','Production/facilities.json','Production/carrier_fighter_sales.json','Galaxy/galaxy.json','Ships/ships.json','Ships/commerce.json')){
+foreach($relative in @('Campaigns/OOB/Alliance.json','Campaigns/OOB/Hegemony.json','Cargo/cargo.json','Cargo/recipes.json','Cargo/background_mining.json','Cargo/economy.json','Cargo/transaction_fees.json','Production/facilities.json','Production/carrier_fighter_sales.json','Galaxy/galaxy.json','Ships/ships.json','Ships/commerce.json')){
  $target=Join-Path $destination ('GameData/'+$relative)
  [void][IO.Directory]::CreateDirectory((Split-Path $target))
  Copy-Item -LiteralPath (Join-Path $root ('Content/GameData/'+$relative)) -Destination $target

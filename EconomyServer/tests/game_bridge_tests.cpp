@@ -8,11 +8,12 @@
 #include <fstream>
 namespace {int checks=0;void check(bool v,const char* why){if(!v)throw std::runtime_error(why);++checks;}}
 int main(int argc,char** argv){try{
-    if(argc!=3)throw std::runtime_error("Catalog and actual UE fixture required");auto catalog=ssw::Catalog::load(argv[1]);auto fixture=ssw::read_json(argv[2]);
+    if(argc!=3)throw std::runtime_error("Catalog and actual UE fixture required");
+    auto catalog=ssw::Catalog::load(argv[1]);auto fixture=ssw::read_json(argv[2]);
     ssw::World world(catalog);auto seed=world.state();seed["worldId"]="ue-integration-world";world.restore(seed);
     const auto request=ssw::json{{"action","bootstrap_npc"},{"format","SSW-UE-NPC-1"},{"sourceId","isolated-UE-fixture"},{"handoffId","actual-UE-wire"},{"snapshot",fixture}};
     auto accepted=world.execute(request);check(accepted.at("ok"),"Actual UE snapshot accepted");auto projection=world.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
-    for (const auto* ship : {"Orion", "Manticore"}) {
+    for (const auto* ship : {"Alliance/69", "Hegemony/7A4"}) {
         const auto& posts = projection.at("crewRoutines").at(ship);
         check(posts.size()==6,"Paired watch posts");
         for (const auto& row : posts)

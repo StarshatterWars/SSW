@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Supply a tested native Release executable. Never include live state or credentials.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+binary=$(realpath "$1")
+target=$(realpath -m "$2")
+[[ -x "$binary" && ! -e "$target" ]] || { echo "Choose an executable and a new archive path" >&2; exit 1; }
+"$binary" --version
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+install -m755 "$binary" "$stage/FractalEconomy"
+files=(
+    Campaigns/OOB/Alliance.json
+    Campaigns/OOB/Hegemony.json
+    Cargo/cargo.json
+    Cargo/recipes.json
+    Cargo/background_mining.json
+    Cargo/economy.json
+    Cargo/transaction_fees.json
+    Production/facilities.json
+    Production/carrier_fighter_sales.json
+    Galaxy/galaxy.json
+    Ships/ships.json
+    Ships/commerce.json
+)
+for asset in "${files[@]}"; do
+    install -Dm644 "$root/Content/GameData/$asset" "$stage/GameData/$asset"
+done
+for license in JSON-LICENSE.MIT HTTPLIB-LICENSE manifest.json; do
+    install -Dm644 "$root/EconomyServer/third_party/$license" "$stage/Licenses/$license"
+done
+cd "$stage"
+find FractalEconomy GameData Licenses -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+tar -czf "$target" FractalEconomy GameData Licenses SHA256SUMS

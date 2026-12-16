@@ -43,6 +43,20 @@ std::string Catalog::item(const std::string& authored) const {
 }
 Catalog Catalog::load(const std::filesystem::path& root){
     Catalog result;
+    for (const std::string faction : {"Alliance","Hegemony"}) {
+        const auto groups=read_json(root/"Campaigns"/"OOB"/(faction+".json"));
+        for (const auto& group : groups) {
+            if (!group.contains("Unit") || !group.at("Unit").is_array()) continue;
+            for (const auto& unit : group.at("Unit")) {
+                if (unit.value("UnitClass","")!="Carrier") continue;
+                const auto name=unit.value("UnitName","");
+                if (name!="Orion" && name!="Manticore") continue;
+                const auto registry=unit.value("UnitRegnum","");
+                require(!registry.empty() && result.watch_hulls.emplace(name,faction+"/"+registry).second,
+                    "Missing or duplicate watch carrier in OOB");
+            }
+        }
+    }
     for(const auto& row:read_json(root/"Cargo/cargo.json")){
         Good good;good.id=row.at("Name");good.tonnes=row.at("Size").get<double>();require(std::isfinite(good.tonnes)&&good.tonnes>=0,"Invalid cargo mass");good.credits=row.at("Value");good.illicit=row.value("bIllicit",false);good.consumable=row.value("bCivilianConsumable",false)||row.value("Type",std::string())=="FinishedGoods";good.whole=row.value("Unit",std::string("t"))!="t";good.preview_quantity=row.value("PreviewQuantity",0.0);
         const std::map<std::string,int> rarities={{"Common",0},{"Uncommon",1},{"Rare",2},{"Exotic",3},{"Legendary",4}};const auto rarity=rarities.find(row.value("Rarity",std::string("Common")));good.rarity=rarity==rarities.end()?0:rarity->second;
@@ -270,7 +284,8 @@ void World::production(double now){
             repairShortages[item]+=std::max(0.0,amount.get<double>()-quantity(name,item));
     }
     for(const auto& [key,f]:catalog_.facilities){
-        if(f.kind=="Storage")continue;const auto input=warehouse(f,false),output=warehouse(f,true);
+        if(f.kind=="Storage")continue;
+        const auto input=warehouse(f,false),output=warehouse(f,true);
         if(!state_["inventories"].at(input).at("active").get<bool>()||
            !state_["inventories"].at(output).at("active").get<bool>())continue;
         auto recipes=f.recipes;
@@ -284,7 +299,8 @@ void World::production(double now){
         std::stable_partition(recipes.begin(),recipes.end(),repairNeeded);
         while(lanes[key]<f.lanes){bool started=false;
             for(const auto& recipe_id:recipes){
-                if(recipe_id.starts_with("Make_ship_part_")&&!repairNeeded(recipe_id))continue;const auto& r=catalog_.recipes.at(recipe_id);if(!contains(f.activities,r.activity))continue;
+                if(recipe_id.starts_with("Make_ship_part_")&&!repairNeeded(recipe_id))continue;
+                const auto& r=catalog_.recipes.at(recipe_id);if(!contains(f.activities,r.activity))continue;
                 if(pending.contains({key,recipe_id}))continue;
                 if(std::any_of(r.inputs.begin(),r.inputs.end(),[&](const auto& material){
                     return available(input,material.item)+epsilon<material.quantity;
@@ -343,7 +359,8 @@ void World::freight(double now){
         state_["wallets"][seller]=state_["wallets"][seller].get<std::int64_t>()+price;t["status"]="Delivered";t["finishedAt"]=now;state_["deliveredFreight"]=state_["deliveredFreight"].get<std::size_t>()+1;
         state_["events"].push_back({{"type","FreightUnloaded"},{"journey",t["id"]},{"destination",destination},{"item",item},{"quantity",n},{"at",now}});
     }
-    if(now+epsilon<state_["nextDispatch"].get<double>())return;state_["nextDispatch"]=now+60;
+    if(now+epsilon<state_["nextDispatch"].get<double>())return;
+    state_["nextDispatch"]=now+60;
     std::vector<std::string> sources;for(const auto& [key,inv]:state_["inventories"].items())if(inv["active"].get<bool>()&&!inv["stock"].empty()&&(key.ends_with("/Ore")||key.ends_with("/Output")))sources.push_back(key);
     // Lunar ore has a fixed destination for each local leg. Only the planetary warehouse
     // participates as an ordinary upstream supplier for industry.
@@ -357,7 +374,8 @@ void World::freight(double now){
         lunar.try_emplace(surface+"/Ore",LocalLeg{station+"/Ore",surface,station,120.0});
         lunar.try_emplace(station+"/Ore",LocalLeg{planet+"/Ore",station,planet,180.0});
     }
-    if(sources.empty())return;const auto cursor=state_["dispatchCursor"].get<std::size_t>(),budget=std::min<std::size_t>(32,sources.size());
+    if(sources.empty())return;
+    const auto cursor=state_["dispatchCursor"].get<std::size_t>(),budget=std::min<std::size_t>(32,sources.size());
     std::map<std::pair<std::string,std::string>,std::vector<std::string>> routes;
     const auto routeFor = [&](const std::string& from, const std::string& to) -> const std::vector<std::string>& {
         auto [entry, inserted] = routes.try_emplace({from, to});
@@ -454,7 +472,8 @@ void World::sample_market(double now){
     for(const auto& market:catalog_.markets){const std::string system=market.at("Name"),hold=system+"/NPC Market/Stock",residents="Residents/"+system;const double scale=std::clamp(market.value("DemandScale",1.0),.1,10.0);
         if(!state_["wallets"].contains(residents))state_["wallets"][residents]=20000000;
         if(hour>prior)state_["wallets"][residents]=std::min(std::int64_t{100000000},state_["wallets"][residents].get<std::int64_t>()+(hour-prior)*50000);
-        if(!state_["inventories"].contains(hold))continue;auto& inv=state_["inventories"][hold];if(!inv["active"].get<bool>())continue;
+        if(!state_["inventories"].contains(hold))continue;
+        auto& inv=state_["inventories"][hold];if(!inv["active"].get<bool>())continue;
         auto& desired=inv["desired"];if(!desired.is_object())desired=json::object();
         const auto exclusive=market.value("ExclusiveSupply",json::array());
         const bool allowsIllicit=market.value("bIllicitTrade",false);
@@ -837,7 +856,8 @@ json World::execute(const json& command){
                     const std::string source=t["source"],destination=t["destination"],item=t["item"],buyer=t["buyer"];
                     if(t["status"]=="Pickup")state_["inventories"][source]["reservedPickup"][item]=std::max(0.0,state_["inventories"][source]["reservedPickup"].value(item,0.0)-t["quantity"].get<double>());
                     const double mass=t["quantity"].get<double>()*catalog_.goods.at(item).tonnes;auto& dst=state_["inventories"][destination];dst["reservedOutput"]=std::max(0.0,dst["reservedOutput"].get<double>()-mass);
-                    if(t.contains("hold"))state_["inventories"][t.at("hold").get<std::string>()]["stock"]=json::object();state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+t["credits"].get<std::int64_t>();t["status"]="Lost";t["finishedAt"]=state_.at("clock");
+                    if(t.contains("hold"))state_["inventories"][t.at("hold").get<std::string>()]["stock"]=json::object();
+                    state_["wallets"][buyer]=state_["wallets"][buyer].get<std::int64_t>()+t["credits"].get<std::int64_t>();t["status"]="Lost";t["finishedAt"]=state_.at("clock");
                 }else if(command.value("phase",std::string())==t["status"].get<std::string>()){t["observedUntil"]=state_["clock"].get<double>()+5;t["arrived"]=command.value("arrived",false);if(t["arrived"].get<bool>())t["due"]=std::min(t["due"].get<double>(),state_["clock"].get<double>()+1);}
             }
         }else if(action=="create_account"){
@@ -892,14 +912,16 @@ void World::checkpoint(const std::filesystem::path& path) const {
 #endif
     }
     const auto payload=state_.dump();json envelope={{"schema",1},{"checksum",digest(payload)},{"payload",state_}};
-    if(!path.parent_path().empty())std::filesystem::create_directories(path.parent_path());auto temporary=path;temporary+=".tmp";auto backup=path;backup+=".bak";
+    if(!path.parent_path().empty())std::filesystem::create_directories(path.parent_path());
+    auto temporary=path;temporary+=".tmp";auto backup=path;backup+=".bak";
     {std::ofstream out(temporary,std::ios::binary|std::ios::trunc);require(bool(out),"Cannot create economy checkpoint");out<<envelope.dump();out.flush();require(bool(out),"Cannot write economy checkpoint");}
 #ifdef _WIN32
     HANDLE file=CreateFileW(temporary.c_str(),GENERIC_WRITE,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);require(file!=INVALID_HANDLE_VALUE,"Cannot flush checkpoint");const bool flushed=FlushFileBuffers(file)!=FALSE;CloseHandle(file);require(flushed,"Checkpoint flush failed");
     if(std::filesystem::exists(path))require(ReplaceFileW(path.c_str(),temporary.c_str(),backup.c_str(),REPLACEFILE_IGNORE_MERGE_ERRORS,nullptr,nullptr)!=FALSE,"Atomic checkpoint replacement failed");
     else require(MoveFileExW(temporary.c_str(),path.c_str(),MOVEFILE_WRITE_THROUGH)!=FALSE,"Atomic checkpoint creation failed");
 #else
-    if(std::filesystem::exists(path))std::filesystem::copy_file(path,backup,std::filesystem::copy_options::overwrite_existing);std::filesystem::rename(temporary,path);
+    if(std::filesystem::exists(path))std::filesystem::copy_file(path,backup,std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::rename(temporary,path);
 #endif
 }
 bool World::load_checkpoint(const std::filesystem::path& path){

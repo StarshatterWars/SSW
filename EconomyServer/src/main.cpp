@@ -15,6 +15,40 @@
 #include <bcrypt.h>
 #else
 #include <unistd.h>
+#ifdef __linux__
+#include <sys/file.h>
+#include <sys/stat.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <fcntl.h>
+struct LocalAuthority {
+    int socket_fd = -1;
+    int directory_fd = -1;
+    LocalAuthority(const LocalAuthority&) = delete;
+    explicit LocalAuthority(const std::filesystem::path& directory) {
+        sockaddr_un address{};
+        address.sun_family=AF_UNIX;
+#ifdef SSW_ECONOMY_TEST_SERVICE
+        const std::string name="ssw-test-";
+#else
+        const std::string name="ssw-live-";
+#endif
+        const auto id=name+std::to_string(geteuid());
+        std::copy(id.begin(),id.end(),address.sun_path+1);
+        socket_fd=socket(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0);
+        directory_fd=open(directory.c_str(),O_DIRECTORY|O_RDONLY|O_CLOEXEC);
+        if (socket_fd<0 || directory_fd<0 ||
+            bind(socket_fd,reinterpret_cast<const sockaddr*>(&address),
+                static_cast<socklen_t>(offsetof(sockaddr_un,sun_path)+1+id.size()))!=0 ||
+            flock(directory_fd,LOCK_EX|LOCK_NB)!=0) {
+            if(socket_fd>=0) close(socket_fd);
+            if(directory_fd>=0) close(directory_fd);
+            throw std::runtime_error("Economy authority or state directory unavailable");
+        }
+    }
+    ~LocalAuthority(){close(directory_fd);close(socket_fd);}
+};
+#endif
 #endif
 namespace {
 using clock_type=std::chrono::steady_clock;
@@ -65,6 +99,9 @@ int run(int argc,char** argv){
         const wchar_t* writer_name=L"Local\\SSW-NPCEconomy-Writer-v1";
 #endif
         HANDLE instance=CreateMutexW(nullptr,FALSE,mutex_name);if(!instance||GetLastError()==ERROR_ALREADY_EXISTS)throw std::runtime_error("An economy authority is already running in this Windows session");
+#endif
+#ifdef __linux__
+        const LocalAuthority authority(state_directory);
 #endif
         const auto checkpoint=state_directory/"economy.json";
         ssw::World world(ssw::Catalog::load(data));const bool restored=world.load_checkpoint(checkpoint);if(world.state().value("worldId",std::string()).empty()){auto identified=world.state();identified["worldId"]=token();world.restore(identified);world.checkpoint(checkpoint);}if(!restored){if(await_bootstrap){auto standby=world.state();standby["npcAuthorityActive"]=false;world.restore(standby);}world.checkpoint(checkpoint);}
@@ -162,5 +199,10 @@ int wmain(int argc,wchar_t** argv){
     return run(argc,pointers.data());
 }
 #else
-int main(int argc,char** argv){return run(argc,argv);}
+int main(int argc,char** argv){
+#ifdef __linux__
+    umask(0077);
+#endif
+    return run(argc,argv);
+}
 #endif

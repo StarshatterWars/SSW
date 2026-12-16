@@ -184,7 +184,8 @@ void set_trade_price(json& trade, std::int64_t unit, int gst)
 json external_trade(json& world,const Catalog& catalog,const json& command){
     const std::string action=command.at("action"),actor=command.at("actor");
     require(actor.starts_with("Pilot/")&&actor.size()<=128,"Trusted player principal required");
-    if(!world.contains("externalTrades"))world["externalTrades"]=json::object();auto& trades=world["externalTrades"];
+    if(!world.contains("externalTrades"))world["externalTrades"]=json::object();
+    auto& trades=world["externalTrades"];
     if(action=="prepare_external_trade" || action=="queue_external_order" || action=="prepare_hull_trade"){
         const std::string id=command.at("tradeId");
         require(!id.empty()&&id.size()<=128&&!trades.contains(id)&&trades.size()<100000,"Invalid, reused or exhausted trade identifier");

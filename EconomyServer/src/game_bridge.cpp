@@ -154,8 +154,9 @@ json project_game(const Catalog& c,const json& s){
     // This is a projection of the persisted world clock. No extra worker or
     // mutations of the ledger are required for a shift change or a reconnect.
     json watches = json::object();
-    for (bool manticore : {false, true}) {
-        auto& posts = watches[manticore ? "Manticore" : "Orion"];
+    for (const auto& [carrier, hull] : c.watch_hulls) {
+        const bool manticore = carrier == "Manticore";
+        auto& posts = watches[hull];
         for (int post = 0; post < 6; ++post) {
             json row = {{"reliefs", json::array()}};
             for (int relief = 0; relief < 3; ++relief) {

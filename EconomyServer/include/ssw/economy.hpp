@@ -25,6 +25,7 @@ struct Facility {std::string id,name,system,region,recipe,kind="Factory";double 
 };
 struct Mine {std::string id,system,region,item;double reserve=0,rate=0,capacity=0;std::string surface,planet_warehouse;};
 struct Catalog {
+    std::map<std::string,std::string> watch_hulls;
     std::map<std::string,Good> goods;
     std::map<std::string,std::int64_t> hull_prices;
     std::map<std::string,std::int64_t> carrier_training_prices;

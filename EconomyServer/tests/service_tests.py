@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             duplicate = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
             check(duplicate.returncode != 0, "Duplicate authority rejected")
             check((root / "world Unicode \u00e9\u0394" / "authority.key").read_text() == key, "Duplicate cannot replace authority key")
-            if sys.platform == "win32":
+            if sys.platform in ("win32","linux"):
                 other = command.copy()
                 other[other.index("--state") + 1] = str(root / "other")
                 other[other.index("--port") + 1] = str(port + 1 if port < 65535 else port - 1)
