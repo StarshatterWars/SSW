@@ -254,6 +254,7 @@ bool FEconomyWorldLinkTest::RunTest(const FString&)
 #endif
 void UEconomyServiceSubsystem::RetryProjection(const FString& Reason)
 {
+    UE_LOG(LogTemp,Warning,TEXT("[Economy] NPC update deferred: %.160s"),*Reason);
     ProjectionFailures=FMath::Min(ProjectionFailures+1,4);
     NextProjectionAt=FPlatformTime::Seconds()+double(1 << ProjectionFailures);
     Cached.Error=Reason;
@@ -365,6 +366,7 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
         // Cached projections can be rebuilt, but the pilot/world pin must be durable before trading.
         if(Before.NpcAuthorityWorldId!=World&&!P->SaveActivePlayerProgress()){Local=Before;Self->Cached.Error=TEXT("Could not save the pilot economy link. No trades enabled.");return;}
         Self->ProjectedRevision=int64(Revision);Self->ProjectionProfile=Bound;Self->JourneyIds=MoveTemp(Ids);Self->bProjectionReady=true;Self->Cached.Error.Reset();
+        UE_LOG(LogTemp,Display,TEXT("[Economy] NPC projection applied at revision %lld"),Self->ProjectedRevision);
         Self->ProjectionDocument=MoveTemp(Reply);
         Self->ProjectionFailures=0;Self->NextProjectionAt=FPlatformTime::Seconds()+60.0;
         Self->LastProjectionUtc=FDateTime::UtcNow();

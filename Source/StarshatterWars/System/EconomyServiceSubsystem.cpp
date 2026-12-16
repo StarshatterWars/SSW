@@ -3,6 +3,7 @@
 #include "GalaxyTrafficSubsystem.h"
 #include "FractalVerseSubsystem.h"
 #include "HttpModule.h"
+#include "Async/Async.h"
 #include "Containers/Ticker.h"
 #include "Interfaces/IHttpResponse.h"
 #include "Engine/GameInstance.h"
@@ -19,10 +20,33 @@
 namespace
 {
 constexpr int32 MaxReplyBytes=16*1024*1024;
-TSharedPtr<FJsonObject> Decode(FHttpResponsePtr Response)
+constexpr int32 MaxNpcReplyBytes=128*1024*1024;
+// The UE 5.8 shared JSON key pool hashes Len() bytes of UTF-16 keys.
+// Inventory IDs share long prefixes. Keep distinct IDs in the object's own map
+// while still pooling recurring small property names.
+struct FNpcJsonPolicy : FJsonSerializerPolicy_JsonObject
+{
+    static void AddValueToObject(FStackState& State, const FString& Key, FValue& Value)
+    {
+#if !UE_JSONOBJECT_LEGACY_STRING_KEYS
+        if (Key.Len() > 24 || State.Object->Values.Num() >= 256)
+        {
+            State.Object->Values.Add(UE::FSharedString(FStringView(Key)), Value);
+            return;
+        }
+#endif
+        FJsonSerializerPolicy_JsonObject::AddValueToObject(State, Key, Value);
+    }
+};
+TSharedPtr<FJsonObject> Decode(FHttpResponsePtr Response, int32 Limit=MaxReplyBytes)
 {
     TSharedPtr<FJsonObject> Root;
-    if(!Response||Response->GetContent().Num()>MaxReplyBytes||!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Response->GetContentAsString()),Root))return nullptr;
+    if(!Response||Response->GetContent().Num()>Limit)return nullptr;
+    const auto Reader=TJsonReaderFactory<>::Create(Response->GetContentAsString());
+    const bool Valid=Limit==MaxNpcReplyBytes
+        ? TJsonSerializer<FNpcJsonPolicy>::Deserialize(Reader,Root)
+        : FJsonSerializer::Deserialize(Reader,Root);
+    if(!Valid)return nullptr;
     return Root;
 }
 bool Count(const TSharedPtr<FJsonObject>& Root,const TCHAR* Name,int32& Out)
@@ -128,10 +152,29 @@ bool UEconomyServiceSubsystem::Command(TSharedRef<FJsonObject> Body,FReply Compl
     Request->SetTimeout(bProjection?65.f+5.f*ProjectionFailures:5.f);
     Request->SetHeader(TEXT("Authorization"),TEXT("Bearer ")+Key);Request->SetHeader(TEXT("Content-Type"),TEXT("application/json"));Request->SetContentAsString(Payload);Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);Requests.Add(Request);
     Request->OnProcessRequestComplete().BindLambda([Weak,bProjection,Reply=MoveTemp(Completed)](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success)mutable{
-        auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);auto Root=Decode(Response);bool Accepted=false;
-        const bool Good=Success&&Response&&Response->GetResponseCode()==200&&Root&&Root->TryGetBoolField(TEXT("ok"),Accepted)&&Accepted;
+        auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);
+        const bool HttpOk=Success&&Response&&Response->GetResponseCode()==200;
+        auto Complete=[Weak,bProjection,Success,HttpOk,Reply=MoveTemp(Reply)](TSharedPtr<FJsonObject> Root) mutable {
+        auto* Owner=Weak.Get();if(!Owner||Owner->bStopping)return;
+        bool Accepted=false;
+        const bool Good=HttpOk&&Root&&Root->TryGetBoolField(TEXT("ok"),Accepted)&&Accepted;
         FString Error;if(!Good){if(Root)Root->TryGetStringField(TEXT("error"),Error);if(Error.IsEmpty())Error=TEXT("Economy response unavailable; reconcile the receipt before retrying an exchange.");}
-        if(!Success&&!bProjection)Self->Disconnected(Error);if(Reply)Reply(Good,MoveTemp(Root),Error);
+        if(!Success&&!bProjection)Owner->Disconnected(Error);if(Reply)Reply(Good,MoveTemp(Root),Error);
+        };
+        if(bProjection && HttpOk && Response->GetContent().Num()>1024*1024)
+        {
+            UE_LOG(LogTemp,Display,TEXT("[Economy] Decoding %d bytes of NPC data"),Response->GetContent().Num());
+            AsyncTask(ENamedThreads::AnyBackgroundThreadNormalTask,[Response,Complete=MoveTemp(Complete)]() mutable {
+                const double DecodeStart=FPlatformTime::Seconds();
+                auto Document=Decode(Response,MaxNpcReplyBytes);
+                UE_LOG(LogTemp,Display,TEXT("[Economy] NPC JSON decoded=%d elapsed=%.3fs"),Document.IsValid()?1:0,FPlatformTime::Seconds()-DecodeStart);
+                AsyncTask(ENamedThreads::GameThread,[Document=MoveTemp(Document),Complete=MoveTemp(Complete)]() mutable {
+                    Complete(MoveTemp(Document));
+                });
+            });
+            return;
+        }
+        Complete(Decode(Response));
     });
     if(!Request->ProcessRequest()){Requests.Remove(Request);Reason=TEXT("The economy request could not start.");return false;}return true;
 }
