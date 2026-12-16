@@ -33329,6 +33329,10 @@
             {
               "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
               "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             }
           ],
           "seat_anchors": 0,
@@ -33505,6 +33509,10 @@
             {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 2
             }
           ],
           "seat_anchors": 0,
@@ -33618,6 +33626,14 @@
             {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionAircraftTug.SM_OrionAircraftTug",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionMissileCrate.SM_OrionMissileCrate",
+              "count": 2
             }
           ],
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11ServiceStores.BP_OrionDeck11ServiceStores_C"
@@ -33672,6 +33688,14 @@
             },
             {
               "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionAircraftTug.SM_OrionAircraftTug",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
               "count": 1
             }
           ],
@@ -34124,6 +34148,14 @@
             {
               "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
               "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionMissileCrate.SM_OrionMissileCrate",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             }
           ],
           "seat_anchors": 0,
@@ -34298,6 +34330,14 @@
             },
             {
               "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionMissileCrate.SM_OrionMissileCrate",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
               "count": 1
             }
           ],
@@ -35297,6 +35337,10 @@
             {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             }
           ],
           "seat_anchors": 0,
@@ -35338,6 +35382,10 @@
             {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             }
           ],
           "seat_anchors": 0,
@@ -35555,6 +35603,10 @@
             {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             }
           ],
           "seat_anchors": 0,
@@ -35596,6 +35648,10 @@
             {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 4
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             }
           ],
           "seat_anchors": 0,

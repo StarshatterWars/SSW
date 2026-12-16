@@ -1,0 +1,358 @@
+{
+  "D12-P-07": {
+    "room": "Aviation equipment store",
+    "placements": [
+      {
+        "model": "AircraftTug",
+        "origin_cm": [
+          40580.0,
+          -6922.0,
+          -654.17
+        ],
+        "local_yaw": 90,
+        "local_bounds_cm": [
+          807.22,
+          78.76,
+          0.0,
+          1032.78,
+          765.24,
+          172.98
+        ]
+      },
+      {
+        "model": "MissileCrate",
+        "origin_cm": [
+          42416.0,
+          -6925.0,
+          -654.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -957.47,
+          184.08,
+          0.0,
+          -874.53,
+          665.92,
+          97.99
+        ]
+      },
+      {
+        "model": "MissileCrate",
+        "origin_cm": [
+          42292.0,
+          -6925.0,
+          -654.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -833.47,
+          184.08,
+          0.0,
+          -750.53,
+          665.92,
+          97.99
+        ]
+      }
+    ]
+  },
+  "D12-S-08": {
+    "room": "Aircrew equipment workshop",
+    "placements": [
+      {
+        "model": "AircraftTug",
+        "origin_cm": [
+          40580.0,
+          6922.0,
+          -654.17
+        ],
+        "local_yaw": 90,
+        "local_bounds_cm": [
+          -1032.78,
+          78.76,
+          0.0,
+          -807.22,
+          765.24,
+          172.98
+        ]
+      },
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          42410.0,
+          6926.0,
+          -654.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          766.14,
+          227.41,
+          0.0,
+          1053.86,
+          624.59,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D12-S-06": {
+    "room": "Service stores",
+    "placements": [
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          43089.0,
+          7027.0,
+          -654.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -1054.86,
+          328.41,
+          0.0,
+          -767.14,
+          725.59,
+          173.71
+        ]
+      },
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          44856.0,
+          6962.0,
+          -654.17
+        ],
+        "local_yaw": 90,
+        "local_bounds_cm": [
+          657.41,
+          318.14,
+          0.0,
+          1054.59,
+          605.86,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D12-P-02": {
+    "room": "Maintenance",
+    "placements": [
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          39831.0,
+          -6927.0,
+          -654.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -974.86,
+          228.41,
+          0.0,
+          -687.14,
+          625.59,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D13-S-01": {
+    "room": "Launch support shop",
+    "placements": [
+      {
+        "model": "MissileCrate",
+        "origin_cm": [
+          56580.0,
+          12625.0,
+          -2034.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -961.47,
+          184.08,
+          0.0,
+          -878.53,
+          665.92,
+          97.99
+        ]
+      },
+      {
+        "model": "MissileCrate",
+        "origin_cm": [
+          56720.0,
+          12625.0,
+          -2034.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -821.47,
+          184.08,
+          0.0,
+          -738.53,
+          665.92,
+          97.99
+        ]
+      },
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          58411.0,
+          12727.0,
+          -2034.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          767.14,
+          328.41,
+          0.0,
+          1054.86,
+          725.59,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D13-P-04": {
+    "room": "Launch support shop",
+    "placements": [
+      {
+        "model": "MissileCrate",
+        "origin_cm": [
+          56580.0,
+          -12625.0,
+          -2034.17
+        ],
+        "local_yaw": 180,
+        "local_bounds_cm": [
+          878.53,
+          184.08,
+          0.0,
+          961.47,
+          665.92,
+          97.99
+        ]
+      },
+      {
+        "model": "MissileCrate",
+        "origin_cm": [
+          56720.0,
+          -12625.0,
+          -2034.17
+        ],
+        "local_yaw": 180,
+        "local_bounds_cm": [
+          738.53,
+          184.08,
+          0.0,
+          821.47,
+          665.92,
+          97.99
+        ]
+      },
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          58411.0,
+          -12627.0,
+          -2034.17
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -1054.86,
+          228.41,
+          0.0,
+          -767.14,
+          625.59,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D14-P-04": {
+    "room": "Cargo receiving",
+    "placements": [
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          74656.0,
+          -5372.0,
+          -5500.0
+        ],
+        "local_yaw": 90,
+        "local_bounds_cm": [
+          -1054.59,
+          328.14,
+          0.0,
+          -657.41,
+          615.86,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D14-S-10": {
+    "room": "Cargo receiving",
+    "placements": [
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          72944.0,
+          5372.0,
+          -5500.0
+        ],
+        "local_yaw": 90,
+        "local_bounds_cm": [
+          -1054.59,
+          328.14,
+          0.0,
+          -657.41,
+          615.86,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D14-P-03": {
+    "room": "Damage control stores",
+    "placements": [
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          -74211.0,
+          -5417.0,
+          -5500.0
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          767.14,
+          318.41,
+          0.0,
+          1054.86,
+          715.59,
+          173.71
+        ]
+      }
+    ]
+  },
+  "D14-S-09": {
+    "room": "Damage control stores",
+    "placements": [
+      {
+        "model": "SupplyCrate",
+        "origin_cm": [
+          -74211.0,
+          5427.0,
+          -5500.0
+        ],
+        "local_yaw": 0,
+        "local_bounds_cm": [
+          -1054.86,
+          328.41,
+          0.0,
+          -767.14,
+          725.59,
+          173.71
+        ]
+      }
+    ]
+  }
+}
