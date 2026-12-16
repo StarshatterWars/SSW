@@ -1,5 +1,6 @@
 #include "ssw/economy.hpp"
 #include "ssw/game_bridge.hpp"
+#include "ssw/crew_routines.hpp"
 #include <iostream>
 #include <algorithm>
 #include <cmath>
@@ -11,6 +12,18 @@ int main(int argc,char** argv){try{
     ssw::World world(catalog);auto seed=world.state();seed["worldId"]="ue-integration-world";world.restore(seed);
     const auto request=ssw::json{{"action","bootstrap_npc"},{"format","SSW-UE-NPC-1"},{"sourceId","isolated-UE-fixture"},{"handoffId","actual-UE-wire"},{"snapshot",fixture}};
     auto accepted=world.execute(request);check(accepted.at("ok"),"Actual UE snapshot accepted");auto projection=world.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
+    for (const auto* ship : {"Orion", "Manticore"}) {
+        const auto& posts = projection.at("crewRoutines").at(ship);
+        check(posts.size()==6,"Paired watch posts");
+        for (const auto& row : posts)
+            check(row.at("reliefs").size()==3 && row.at("dwell")>0 && row.at("active")<3,"Active watch and reliefs");
+    }
+    for(int t=0;t<86400;t+=60) for (int post=0;post<6;++post) {
+        int occupied=0;
+        for (int relief=0;relief<3;++relief)
+            occupied+=ssw::crew::plan(t,post,relief,false).onDuty?1:0;
+        check(occupied==1,"One crew member on duty at each station through handover");
+    }
     check(!projection["economy"]["wallets"].contains("Pilot"),"Player wallet never enters service projection");
     check(!projection["economy"]["inventories"].contains("Pilot/Cargo"),"Player cargo never enters service projection");
     bool exact=false;for(const auto& [owner,balance]:projection["economy"]["wallets"].items()){(void)owner;if(balance=="9007199254740993")exact=true;}check(exact,"Real UE serialization retains int64 credits above double precision");

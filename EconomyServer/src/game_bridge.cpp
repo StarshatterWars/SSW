@@ -1,4 +1,5 @@
 #include "ssw/game_bridge.hpp"
+#include "ssw/crew_routines.hpp"
 #include "ssw/external_trade.hpp"
 #include <algorithm>
 #include <cctype>
@@ -21,24 +22,24 @@ json amounts(const Catalog& c,const json& rows){json result=json::array();for(co
 json ue_amounts(const Catalog& c,const json& rows){json result=json::array();for(const auto& row:rows){const auto item=row.at("item").get<std::string>();result.push_back({{"item",item},{"quantity",row.at("quantity")},{"unitTonnes",c.goods.at(item).tonnes},{"bWholeUnits",c.goods.at(item).whole}});}return result;}
 Facility facility(const Catalog& c,const std::string& key,const json& row){Facility f;f.id=key;f.name=text(row,"facility");f.system=text(row,"system");f.region=text(row,"region");f.recipe=text(row,"recipe");f.capacity=number(row,"capacityTonnes");f.lanes=static_cast<int>(number(row,"productionLanes",1));f.activities=field(row,"allowedActivities",json::array({"Manufacturing","Refining"})).get<std::vector<std::string>>();f.recipes=field(row,"automatedRecipes",json::array()).get<std::vector<std::string>>();f.recipes.insert(f.recipes.begin(),f.recipe);f.kind=text(row,"facilityType","Factory");f.surface=flag(row,"bSurface");need(!f.name.empty()&&!f.system.empty()&&c.links.contains(f.system)&&f.capacity>0&&std::isfinite(f.capacity)&&f.lanes>=1&&f.lanes<=16,"Invalid ground/facility definition");if(f.kind!="Storage")for(const auto& r:f.recipes)need(c.recipes.contains(r),"Unmapped facility recipe: "+r);return f;}
 }
-void restore_game_facilities(Catalog& c,const json& state){for(const auto& [key,row]:state.value("gameFacilities",json::object()).items())c.facilities[key]=facility(c,key,row);}
+void restore_game_facilities(Catalog& c,const json& state){for(const auto sourceRows=state.value("gameFacilities",json::object()); const auto& [key,row]:sourceRows.items())c.facilities[key]=facility(c,key,row);}
 void register_game_sites(Catalog& c,json& state,const json& payload){
     auto& definitions=state["gameFacilities"];if(!definitions.is_object())definitions=json::object();
     auto& archive=state["gameArchive"];if(!archive.is_object())archive=json::object();auto sites=field(archive,"groundFactories",json::object());
-    for(const auto& [key,row]:payload.value("facilities",json::object()).items()){
+    for(const auto sourceRows=payload.value("facilities",json::object()); const auto& [key,row]:sourceRows.items()){
         need(key.starts_with("Ground/"),"Only discovered ground sites can be registered");const auto f=facility(c,key,row);c.facilities[key]=f;definitions[key]=row;
         for(const auto& suffix:(f.kind=="Storage"?std::vector<std::string>{"/Stock"}:std::vector<std::string>{"/Input","/Output"})){
             const auto hold=f.system+"/"+f.name+suffix;auto& inv=state["inventories"][hold];
             if(inv.is_null()){const auto owner=account(hold);inv={{"owner",owner},{"system",f.system},{"capacity",f.capacity},{"active",true},{"reservedOutput",0.0},{"reservedPickup",json::object()},{"stock",json::object()},{"hullStorage",f.kind=="Shipyard"}};if(!state["wallets"].contains(owner))state["wallets"][owner]=10000000;}
         }
     }
-    for(const auto& [key,row]:payload.value("sites",json::object()).items()){need(definitions.contains(key),"Ground site has no valid production profile");sites[key]=row;}put(archive,"groundFactories",sites);
+    for(const auto sourceRows=payload.value("sites",json::object()); const auto& [key,row]:sourceRows.items()){need(definitions.contains(key),"Ground site has no valid production profile");sites[key]=row;}put(archive,"groundFactories",sites);
     for(const auto& id:payload.value("offline",json::array())){const auto found=c.facilities.find(id.get<std::string>());if(found==c.facilities.end())continue;const auto& f=found->second;for(const auto& suffix:(f.kind=="Storage"?std::vector<std::string>{"/Stock"}:std::vector<std::string>{"/Input","/Output"}))state["inventories"][f.system+"/"+f.name+suffix]["active"]=false;}
 }
 json import_game(Catalog& c,const json& seed,const json& payload){
     need(payload.value("schema",0)==1&&payload.contains("economy")&&payload.contains("traffic"),"Incomplete UE NPC snapshot");
     auto out=seed;const auto& e=payload.at("economy");const auto& traffic=payload.at("traffic");
-    out["gameArchive"]=e;out["gameTrafficArchive"]=traffic;out["gameFacilities"]=json::object();for(const auto& [key,row]:payload.value("facilities",json::object()).items())if(key.starts_with("Ground/"))out["gameFacilities"][key]=row;restore_game_facilities(c,out);
+    out["gameArchive"]=e;out["gameTrafficArchive"]=traffic;out["gameFacilities"]=json::object();for(const auto sourceRows=payload.value("facilities",json::object()); const auto& [key,row]:sourceRows.items())if(key.starts_with("Ground/"))out["gameFacilities"][key]=row;restore_game_facilities(c,out);
     const double clock=number(e,"economyClockSeconds");need(std::isfinite(clock)&&clock>=0,"Invalid UE economy clock");out["clock"]=clock;out["epochUtc"]=payload.value("utc",0.0)-clock;out["lastConsumption"]=clock;out["incomeHour"]=static_cast<std::int64_t>(std::floor(clock/3600));out["nextPulse"]=clock+60;out["nextMarket"]=clock+60;out["nextDispatch"]=clock+8;
     out["jobs"]=json::array();out["journeys"]=json::array();out["hullStock"]=json::array();out["history"]=json::object();
     for(auto& [key,inv]:out["inventories"].items()){(void)key;inv["stock"]=json::object();inv["reservedPickup"]=json::object();inv["reservedOutput"]=0.0;}
@@ -48,22 +49,22 @@ json import_game(Catalog& c,const json& seed,const json& payload){
         const double capacity=number(row,"capacityTonnes"),reserved=number(row,"reservedOutputTonnes");need(std::isfinite(capacity)&&capacity>=0&&std::isfinite(reserved)&&reserved>=0,"Invalid UE inventory capacity");
         auto owner=text(row,"tradingOwner");if(owner.empty()||owner=="None")owner=wallets.contains("Civilian industry")&&money(wallets.at("Civilian industry"))>0?"NPC/LegacyIndustry":account(key);need(owner.starts_with("NPC/"),"Non-NPC business owner in UE inventory");
         auto inv=json{{"owner",owner},{"system",text(row,"system")},{"capacity",std::max(capacity,1.e-9)},{"active",flag(row,"bOperational",true)&&capacity>0},{"reservedOutput",reserved},{"reservedPickup",json::object()},{"stock",json::object()},{"unitMass",json::object()},{"ue",row},{"market",flag(row,"bMarket")},{"supplyOnly",flag(row,"bSupplyOnly")},{"hullStorage",flag(row,"bHullStorage")},{"desired",field(row,"desiredStock",json::object())}};
-        inv["desired"]=json::object();for(const auto& [item,value]:field(row,"desiredStock",json::object()).items())inv["desired"][c.item(item)]=value;
+        inv["desired"]=json::object();for(const auto sourceRows=field(row,"desiredStock",json::object()); const auto& [item,value]:sourceRows.items())inv["desired"][c.item(item)]=value;
         for(const auto& stack:field(row,"items",json::array())){const auto item=c.item(text(stack,"type"));const double count=number(stack,"quantity");need(std::isfinite(count)&&count>=0,"Invalid UE stock quantity");const double unit_mass=number(stack,"unitTonnes",c.goods.at(item).tonnes);need(std::isfinite(unit_mass)&&unit_mass>=0,"Invalid source unit mass");inv["unitMass"][item]=unit_mass;inv["stock"][item]=inv["stock"].value(item,0.0)+count;}
         out["inventories"][key]=std::move(inv);
     }
     for(const auto& [key,f]:c.facilities){(void)key;for(const auto& suffix:(f.kind=="Storage"?std::vector<std::string>{"/Stock"}:std::vector<std::string>{"/Input","/Output"})){
         const auto hold=f.system+"/"+f.name+suffix;if(!out["inventories"].contains(hold))out["inventories"][hold]={{"owner",account(hold)},{"system",f.system},{"capacity",f.capacity},{"active",true},{"reservedOutput",0.0},{"reservedPickup",json::object()},{"stock",json::object()}};
     }}
-    for(const auto& [id,r]:field(e,"reservations",json::object()).items()){
+    for(const auto sourceRows=field(e,"reservations",json::object()); const auto& [id,r]:sourceRows.items()){
         (void)id;const std::string hold=text(r,"inventory"),item=c.item(text(r,"item"));need(text(r,"owner")=="Civilian industry"&&out["inventories"].contains(hold),"Unmapped NPC pickup reservation");auto& inv=out["inventories"][hold];inv["reservedPickup"][item]=inv["reservedPickup"].value(item,0.0)+number(r,"quantity");
     }
     if(wallets.contains("Civilian industry"))out["wallets"]["NPC/LegacyIndustry"]=money(wallets.at("Civilian industry"));
     for(const auto& [key,value]:wallets.items())if(key.starts_with("NPC/")||key.starts_with("Residents/"))out["wallets"][key]=money(value);
     for(const auto& [key,inv]:out["inventories"].items()){(void)key;const auto owner=inv.at("owner").get<std::string>();if(!out["wallets"].contains(owner))out["wallets"][owner]=10000000;}
-    for(const auto& [id,value]:field(e,"backgroundOreRemaining",json::object()).items())if(out["mines"].contains(id)){const double remaining=value;need(std::isfinite(remaining)&&remaining>=0,"Invalid remaining deposit");out["mines"][id]["remaining"]=remaining;}
+    for(const auto sourceRows=field(e,"backgroundOreRemaining",json::object()); const auto& [id,value]:sourceRows.items())if(out["mines"].contains(id)){const double remaining=value;need(std::isfinite(remaining)&&remaining>=0,"Invalid remaining deposit");out["mines"][id]["remaining"]=remaining;}
     for(auto& [id,m]:out["mines"].items()){m["lastAt"]=number(field(e,"backgroundMineLastCycle",json::object()),id,clock);m["due"]=std::max(clock,number(field(e,"backgroundMineDeadlines",json::object()),id,clock+60));if(m["due"].get<double>()==clock)out["nextPulse"]=clock;}
-    for(const auto& [key,row]:field(e,"regionalMarkets",json::object()).items()){
+    for(const auto sourceRows=field(e,"regionalMarkets",json::object()); const auto& [key,row]:sourceRows.items()){
         (void)key;const auto system=text(row,"system"),item=c.item(text(row,"item"));auto& h=out["history"][system+"/"+item];h=json::array();
         for(const auto& sample:field(row,"samples",json::array()))h.push_back({{"at",number(sample,"timestampUtc")-out["epochUtc"].get<double>()},{"price",number(sample,"price")},{"supply",number(sample,"supply")},{"demand",number(sample,"demand")}});
         out["consumption"][system+"/"+item]={{"initial",std::max(1.0,number(row,"initialSupply",1))},{"remainder",number(row,"consumptionRemainder")}};
@@ -88,7 +89,7 @@ json import_game(Catalog& c,const json& seed,const json& payload){
         out["journeys"].push_back({{"id",id},{"source",source},{"destination",destination},{"hold",hold},{"buyer",price>0?buyer:dst.at("owner").get<std::string>()},{"seller",price>0?seller:src.at("owner").get<std::string>()},{"item",item},{"quantity",count},{"credits",price},{"status",pickup?"Pickup":phase=="Blocked"?"Stranded":"Transit"},{"route",route},{"due",clock+std::max(.01,number(row,"remaining"))},{"ue",row}});
     }
     const auto used=field(e,"usedHullStock",json::object());
-    for(const auto& [id,row]:field(e,"serializedHulls",json::object()).items()){
+    for(const auto sourceRows=field(e,"serializedHulls",json::object()); const auto& [id,row]:sourceRows.items()){
         json hull={{"id",id},{"design",text(row,"design")},{"inventory",text(row,"inventory")},{"ue",row}};
         if(used.contains(id))hull["used"]=used.at(id);
         out["hullStock"].push_back(std::move(hull));
@@ -150,6 +151,24 @@ json project_game(const Catalog& c,const json& s){
         markets[key]={{"system",key.substr(0,slash)},{"item",key.substr(slash+1)},{"samples",samples}};
     }put(e,"regionalMarkets",markets);
     put(e,"inventories",inventories);put(e,"wallets",wallets);put(e,"jobs",jobs);put(e,"serializedHulls",serial);put(e,"usedHullStock",used);put(e,"reservations",reservations);put(e,"backgroundOreRemaining",remaining);put(e,"economyClockSeconds",s.at("clock"));
-    return {{"ok",true},{"worldId",s.at("worldId")},{"revision",s.at("revision")},{"economy",e},{"traffic",{{"journeys",trips},{"clock",s.at("clock")}}}};
+    // This is a projection of the persisted world clock. No extra worker or
+    // mutations of the ledger are required for a shift change or a reconnect.
+    json watches = json::object();
+    for (bool manticore : {false, true}) {
+        auto& posts = watches[manticore ? "Manticore" : "Orion"];
+        for (int post = 0; post < 6; ++post) {
+            json row = {{"reliefs", json::array()}};
+            for (int relief = 0; relief < 3; ++relief) {
+                const auto duty = crew::plan(static_cast<std::int64_t>(clock), post, relief, manticore);
+                row["reliefs"].push_back(crew::names[static_cast<unsigned>(duty.activity)]);
+                if (duty.onDuty) {
+                    row["active"] = relief;
+                    row["dwell"] = duty.dwell;
+                }
+            }
+            posts.push_back(std::move(row));
+        }
+    }
+    return {{"ok",true},{"worldId",s.at("worldId")},{"revision",s.at("revision")},{"crewRoutines",watches},{"economy",e},{"traffic",{{"journeys",trips},{"clock",s.at("clock")}}}};
 }
 }
