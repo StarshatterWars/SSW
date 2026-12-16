@@ -131,18 +131,6 @@ void UQuitMissionMenu::BuildGeneratedContent()
     MakeIconButton(ExitWindowsBtn, TEXT("ExitWindowsBtn"),
         TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_Icon_Exit1.T_Icon_Exit1"),
         NSLOCTEXT("QuitMissionMenu", "ExitTooltip", "Exit to Windows"));
-    if (bOnFoot)
-    {
-        ExitWindowsBtn->ClearChildren();
-        auto* QuitLabel = WidgetTree->ConstructWidget<UTextBlock>();
-        QuitLabel->SetText(INVTEXT("QUIT TO WINDOWS"));
-        QuitLabel->SetFont(RowFont);
-        QuitLabel->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-        QuitLabel->SetVisibility(ESlateVisibility::HitTestInvisible);
-        auto* QuitSlot = CastChecked<UButtonSlot>(ExitWindowsBtn->AddChild(QuitLabel));
-        QuitSlot->SetHorizontalAlignment(HAlign_Center);
-        QuitSlot->SetVerticalAlignment(VAlign_Center);
-    }
     if (!StatusText) StatusText = Cast<UTextBlock>(WidgetTree->FindWidget(TEXT("StatusText")));
     if (!StatusText)
     {

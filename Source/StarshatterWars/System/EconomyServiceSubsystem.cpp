@@ -87,7 +87,12 @@ void UEconomyServiceSubsystem::Poll()
     const double Began=FPlatformTime::Seconds();
     if(bStopping||bPolling||!Address.bValid||Began<NextHeartbeatAt)return;bPolling=true;
     const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);
-    auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/status"));Request->SetVerb(TEXT("GET"));Request->SetTimeout(5.f+2.f*HeartbeatFailures);Request->SetHeader(TEXT("Cache-Control"),TEXT("no-store"));
+    auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/status"));Request->SetVerb(TEXT("GET"));
+    // Blocking map transitions can stall delivery even on a healthy loopback link.
+    // Keep network inactivity bounded independently of the total callback budget.
+    Request->SetActivityTimeout(8.f);
+    Request->SetTimeout(20.f);
+    Request->SetHeader(TEXT("Cache-Control"),TEXT("no-store"));
     Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);Requests.Add(Request);
     Request->OnProcessRequestComplete().BindLambda([Weak,Began](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success){
         auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);Self->bPolling=false;

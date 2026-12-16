@@ -1,5 +1,4 @@
 #include "QuitView.h"
-#include "../StarshatterWarsCharacter.h"
 #include "MenuScreen.h"
 #include "Engine/Texture2D.h"
 #include "MissionUIStyle.h"
@@ -162,8 +161,7 @@ void QuitView::ShowMenu()
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Labels); ++Index)
     {
         const uintptr_t Action = Actions[Index];
-        const bool bGroundQuit = Action == ExitWindows && Cast<AStarshatterWarsCharacter>(PC->GetPawn());
-        const bool bIcon = Action == MainMenu || (Action == ExitWindows && !bGroundQuit);
+        const bool bIcon = Action == MainMenu || Action == ExitWindows;
         auto Brush = MakeShared<FSlateBrush>();
         if (bIcon)
         {
@@ -182,7 +180,7 @@ void QuitView::ShowMenu()
             : StaticCastSharedRef<SWidget>(SNew(STextBlock)
                 .Justification(ETextJustify::Left)
                 .ColorAndOpacity(XTextColor)
-                .Text(FText::FromString(bGroundQuit ? TEXT("QUIT TO WINDOWS") : Labels[Index]))
+                .Text(FText::FromString(Labels[Index]))
                 .Font(MissionUIStyle::GetHeaderFont(15)));
         const TSharedRef<SButton> Button = SNew(SButton)
             .ButtonStyle(&PauseButtonStyles[Index])
@@ -193,7 +191,7 @@ void QuitView::ShowMenu()
             .HAlign(bIcon ? HAlign_Center : HAlign_Left)
             .OnClicked_Lambda([this, Action]() { ExecuteAction(Action); return FReply::Handled(); })
             [Label];
-        if (bIcon || bGroundQuit)
+        if (bIcon)
             Footer->AddSlot().FillWidth(1.0f).Padding(2, 0)[Button];
         else
             Items->AddSlot().HAlign(HAlign_Fill).AutoHeight().Padding(12, 5)[Button];

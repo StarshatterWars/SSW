@@ -386,21 +386,17 @@ TSharedRef<SWidget> USSWGameInstance::BuildPlatformSignInContent()
                     + SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)
                     [SAssignNew(PlatformSignInStatus, STextBlock).AutoWrapText(true)
                         .Text(NSLOCTEXT("SSWSignIn", "Prompt", "Sign in to continue."))]
-                    + SVerticalBox::Slot().AutoHeight().Padding(0, 16, 0, 0)
+                    + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 16, 0, 0)
                     [
                         SNew(SButton).ButtonStyle(&ExitStyle.Get())
+                        .ToolTip(MissionUIStyle::MakeToolTip(NSLOCTEXT("SSWSignIn", "Quit", "Exit to Windows")))
                         .HAlign(HAlign_Center).ContentPadding(FMargin(12, 10))
                         .OnClicked_Lambda([this, ExitStyle, ExitNormal, ExitPressed] {
                             UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, true);
                             return FReply::Handled();
                         })
                         [
-                            SNew(SHorizontalBox)
-                            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)
-                            [SNew(SImage).Image_Lambda([Power] { return Power->GetSlateBrush(); })]
-                            + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-                            [SNew(STextBlock).Text(NSLOCTEXT("SSWSignIn", "Quit", "Exit to Windows"))
-                                .Font(MissionUIStyle::GetInfoValueFont(16))]
+                            SNew(SImage).Image_Lambda([Power] { return Power->GetSlateBrush(); })
                         ]
                     ]
                 ]
