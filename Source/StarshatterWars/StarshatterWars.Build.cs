@@ -11,6 +11,11 @@ public class StarshatterWars : ModuleRules
 
         bUseRTTI = true;
 
+        // UAT reads this receipt when staging. Match the headless cook profile
+        // without applying the profile to the editor, client or arena server.
+        if (Target.Type == TargetType.Server && Target.Name == "FractalVerse")
+            AdditionalPropertiesForReceipt.Add("CustomConfig", "FractalVerse");
+
         PublicDependencyModuleNames.AddRange(new string[]
         {
             "Core",

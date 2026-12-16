@@ -1,4 +1,6 @@
 #include "TravelVortexActor.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "ProceduralMeshComponent.h"
 #include "KismetProceduralMeshLibrary.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -13,8 +15,17 @@ ATravelVortexActor::ATravelVortexActor()
     TunnelMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);TunnelMesh->SetCastShadow(false);
     TunnelMesh->SetGenerateOverlapEvents(false);TunnelMesh->SetCanEverAffectNavigation(false);
 #if PLATFORM_WINDOWS || PLATFORM_MAC
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Plasma(TEXT("/ProceduralVortexTunnel/Materials/M_PlasmaVortex.M_PlasmaVortex"));
-    PackMaterial=Plasma.Object;
+    // Server cooks construct the editor CDO. Keep the client-only plasma
+    // material and its editor texture dependency out of headless packages.
+    FString CookPlatform;
+    const bool bServerCook = IsRunningCookCommandlet() &&
+        FParse::Value(FCommandLine::Get(), TEXT("TargetPlatform="), CookPlatform) &&
+        CookPlatform.EndsWith(TEXT("Server"));
+    if (!IsRunningDedicatedServer() && !bServerCook)
+    {
+        static ConstructorHelpers::FObjectFinder<UMaterialInterface> Plasma(TEXT("/ProceduralVortexTunnel/Materials/M_PlasmaVortex.M_PlasmaVortex"));
+        PackMaterial=Plasma.Object;
+    }
 #endif
     SetActorHiddenInGame(true);
 }

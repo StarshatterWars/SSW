@@ -1,16 +1,19 @@
 param(
-    [string]$EngineRoot = 'D:\UnrealEngine\UnrealEngine-5.7.4',
-    [string]$Cooker = 'C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+    [string]$EngineRoot = 'C:\UE\UnrealEngine-5.8.4',
+    [string]$Cooker = '',
+    [string]$ArchiveRoot = '',
+    [switch]$SkipCompiledTarget
 )
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $ProjectFile = Join-Path $ProjectRoot 'StarshatterWars.uproject'
-$ArchiveRoot = Join-Path $ProjectRoot 'Build/FractalVerse'
-$CookRoot = Join-Path $ProjectRoot 'Saved/Cooked/FractalVerse/WindowsServer'
-$StageRoot = Join-Path $ProjectRoot 'Saved/StagedBuilds/FractalVerse'
+if (!$ArchiveRoot) { $ArchiveRoot = Join-Path $ProjectRoot 'Build/FractalVerse' }
+if (!$Cooker) { $Cooker = Join-Path $EngineRoot 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe' }
+if (!(Test-Path -LiteralPath $Cooker)) { throw "Missing server cooker $Cooker" }
+$CookRoot = Join-Path $ProjectRoot 'Saved/Cooked/FractalVerse58/WindowsServer'
+$StageRoot = Join-Path $ProjectRoot 'Saved/StagedBuilds/FractalVerse58'
 $LogPath = Join-Path $ProjectRoot ('Saved/Logs/FractalVersePackage-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
-# Use the installed editor for cooking so the owner's installed-engine client
-# editor module is not overwritten by a source-engine editor build.
+# Build and cook with the same engine. Keep the Phase 5 cook separate.
 $Options = @(
     'BuildCookRun', ('-project=' + $ProjectFile), '-target=FractalVerse',
     '-server', '-noclient', '-serverplatform=Win64', '-serverconfig=Development',
@@ -19,12 +22,14 @@ $Options = @(
     ('-CookOutputDir=' + $CookRoot), ('-unrealexe=' + $Cooker),
     '-map=/Game/Maps/Transition', '-SkipCookingEditorContent', '-nodebuginfo',
     '-nobootstrapexe', '-unattended', '-utf8output', '-nop4',
-    '-AdditionalCookerOptions=-NullRHI -CookProcessCount=1 -CustomConfig=FractalVerse -DisablePlugins=Landmass -SkipSoftReferences'
+    '-AdditionalCookerOptions=-NullRHI -DisablePython -CookProcessCount=1 -CustomConfig=FractalVerse -DisablePlugins=Landmass -SkipSoftReferences'
 )
 Push-Location $ProjectRoot
 try {
-    & (Join-Path $EngineRoot 'Engine/Build/BatchFiles/Build.bat') FractalVerse Win64 Development $ProjectFile -WaitMutex -MaxParallelActions=4 -NoHotReloadFromIDE
-    if ($LASTEXITCODE -ne 0) { throw 'FractalVerse server compilation failed.' }
+    if (!$SkipCompiledTarget) {
+        & (Join-Path $EngineRoot 'Engine/Build/BatchFiles/Build.bat') FractalVerse Win64 Development $ProjectFile -WaitMutex -MaxParallelActions=4 -NoHotReloadFromIDE
+        if ($LASTEXITCODE -ne 0) { throw 'FractalVerse server compilation failed.' }
+    }
     & (Join-Path $EngineRoot 'Engine/Build/BatchFiles/RunUAT.bat') @Options 2>&1 | Tee-Object -FilePath $LogPath
     if ($LASTEXITCODE -ne 0) { throw ('Server cooking or packaging failed. See ' + $LogPath) }
     $Executable = Join-Path $ArchiveRoot 'WindowsServer/StarshatterWars/Binaries/Win64/FractalVerse.exe'
