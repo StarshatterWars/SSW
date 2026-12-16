@@ -44,11 +44,15 @@ struct FNativeFleetRepairCommand
     FCampaignFleetState Fleet;
     FFleetRepairContext Context;
     FFleetRepairPolicy Policy;
+    void CaptureServiceInputs(const FEconomyState& Live, FEconomyState& Snapshot);
 };
 struct FNativeFleetRepairReply
 {
     FCampaignFleetState Source,Fleet;
     FFleetRepairStep Step;
+    bool bOrdersOnly = false;
+    FString ServiceWorld;
+    int64 ServiceRevision = 0;
 };
 struct FNativeEconomyInput
 {

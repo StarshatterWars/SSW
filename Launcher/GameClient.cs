@@ -21,10 +21,28 @@ internal static class GameClient
             WorkingDirectory = package, UseShellExecute = false,
             CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden
         };
+        bool career = args[0] == "--profile-career";
+        bool profile = career || args[0] == "--profile-orion";
+        if (profile)
+        {
+            using var manager = new EconomyServerManager();
+            var link = Task.Run(() => EconomyMonitor.ConnectForPlayAsync(manager, executable,
+                Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL"), default)).GetAwaiter().GetResult();
+            if (link.Status is not { CheckpointReady: true }) return 4;
+            start.CreateNoWindow = false;
+            start.WindowStyle = ProcessWindowStyle.Normal;
+        }
+        var mode = profile ? new[] {
+            "-windowed", "-ResX=1280", "-ResY=720", "-SSWLogging", "-statnamedevents",
+            "-trace=cpu,frame,gpu,bookmark", "-tracefile=" + Path.Combine(report, "Orion.utrace")
+        } : new[] { "-unattended", "-NullRHI", "-ExecCmds=quit" };
+        foreach (var arg in mode) start.ArgumentList.Add(arg);
         foreach (var arg in new[] {
-            "-unattended", "-nosplash", "-nosound", "-NullRHI", "-ExecCmds=quit",
+            "-nosplash", "-nosound",
             "-UserDir=" + Path.Combine(report, "IsolatedUser"),
-            "-abslog=" + Path.Combine(report, "PackagedStartup.log"),
+            "-abslog=" + Path.Combine(report, "PackagedStartup.log")
+        }) start.ArgumentList.Add(arg);
+        if (!career) foreach (var arg in new[] {
             "-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=NULL",
             "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False"
         }) start.ArgumentList.Add(arg);

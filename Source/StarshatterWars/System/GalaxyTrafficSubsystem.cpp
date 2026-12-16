@@ -1125,7 +1125,7 @@ void UGalaxyTrafficSubsystem::EconomyWorkerCompleted()
             const auto& Context=Request.Repair->Context;
             auto* Fleet=Request.LiveFleet();
             auto* Service=GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
-            if (Fleet && Service && SSWEconomyOwnership::MatchesNpc(Result->State,Players->GetEconomy()))
+            if (Fleet && Service && Result->Repair->bOrdersOnly)
             {
                 TGuardValue<bool> Applying(bApplyingWorkerResult,true);
                 bSaved=FNativeEconomyWorker::CommitRepair(MoveTemp(*Result),Players->GetEconomy(),*Fleet,
@@ -1337,7 +1337,10 @@ void UGalaxyTrafficSubsystem::PumpEconomyRequests()
             if(Reason.IsEmpty())Reason=INVTEXT("Profile, dock, funds, stock or quote changed. Nothing exchanged.");
             auto Rejected=MoveTemp(*Pending);PendingCommands.Remove(Id);RequestQueue.Start(Id);RequestQueue.Finish(Id,false,Reason);OnTransactionQueueChanged.Broadcast();Rejected.Complete(false,Reason);continue;
         }
-        FNativeEconomyInput Input;Input.State=Players->GetEconomy();Input.Revision=EconomyMutationRevision;Input.Profile=EconomyProfileToken();
+        FNativeEconomyInput Input;
+        const bool ServiceRepair = Pending->Repair && SSWEconomyAuthority::RequiresService();
+        if (!ServiceRepair) Input.State=Players->GetEconomy();
+        Input.Revision=EconomyMutationRevision;Input.Profile=EconomyProfileToken();
         if(Pending->Skill)
         {
             Input.Skill=MakeUnique<FNativeSkillCommand>(*Pending->Skill);Input.Skill->Source=Players->GetPlayerInfo().Skills;Input.Skill->SourceQueue=Players->GetPlayerInfo().SkillQueue;
@@ -1348,11 +1351,8 @@ void UGalaxyTrafficSubsystem::PumpEconomyRequests()
         else if(Pending->Repair)
         {
             Input.Repair=MakeUnique<FNativeFleetRepairCommand>(*Pending->Repair);
-            if (SSWEconomyAuthority::RequiresService())
-            {
-                Input.Repair->Context.bServiceSupplies=true;
-                Input.Repair->Context.ServiceWorld=Players->GetEconomy().NpcAuthorityWorldId;
-            }
+            if (ServiceRepair)
+                Input.Repair->CaptureServiceInputs(Players->GetEconomy(), Input.State);
         }
         else if(Pending->Market)Input.Market=MakeUnique<FNativeMarketCommand>(*Pending->Market);
         else

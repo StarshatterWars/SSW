@@ -77,6 +77,9 @@ bool UFleetRepairSubsystem::Process(float)
  bProcessing=true;bWakeAgain=false;
  FCampaignFleet::Prepare(*Story);
  if(Simulation)FCampaignFleet::Capture(*Story,*Simulation);
+ // Prepare/Capture broadcast synchronously. This job already includes those
+ // changes. Keep wakeups arriving after the snapshot was taken.
+ bWakeAgain=false;
  auto& Fleet=Story->GetPersistentFleet();if(!Fleet.bInitialized || Fleet.bHeroLost){bProcessing=false;return false;}
  FFleetRepairContext Context;Context.Now=double(Timer->GetUniverseTimeSeconds());
  if(const auto* Systems=Game->GetSubsystem<UStarshatterSystemDesignSubsystem>())Context.SystemDesigns=Systems->GetDesignsByName();

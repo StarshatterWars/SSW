@@ -13,7 +13,7 @@ public partial class App : Application
     {
         var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
 #if SSW_PACKAGE_PROBE
-        if (args.FirstOrDefault() == "--verify-package")
+        if (args.FirstOrDefault() is "--verify-package" or "--profile-orion" or "--profile-career")
             Environment.Exit(GameClient.VerifyPackage(args));
 #endif
         if (args.FirstOrDefault() != WslEconomy.Guard) return;

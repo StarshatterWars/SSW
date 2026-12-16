@@ -22,6 +22,31 @@ public:
     void Abandon()override{{FScopeLock Lock(&Owner.Mutex);Owner.bBusy=false;}delete this;}
 private:FNativeEconomyWorker& Owner;FNativeEconomyInput Input;TFunction<void()> Completed;
 };
+void FNativeFleetRepairCommand::CaptureServiceInputs(const FEconomyState& Live, FEconomyState& Snapshot)
+{
+    Context.bServiceSupplies = true;
+    Context.ServiceWorld = Live.NpcAuthorityWorldId;
+    Snapshot.NpcAuthorityWorldId = Live.NpcAuthorityWorldId;
+    Snapshot.NpcAuthorityRevision = Live.NpcAuthorityRevision;
+    Snapshot.FleetRepairOrders = Live.FleetRepairOrders;
+    // Service depots and shipyards are read-only. Include existing orders even
+    // when their hull has moved since the last assessment.
+    const auto Include = [&](FName Id)
+    {
+        if (!Snapshot.Inventories.Contains(Id))
+            if (const auto* Store = Live.Inventories.Find(Id))
+                Snapshot.Inventories.Add(Id, *Store);
+    };
+    for (FName Id : Context.AuthorizedShipyards) Include(Id);
+    for (const auto& Pair : Snapshot.FleetRepairOrders) Include(Pair.Value.Depot);
+    TSet<FName> Systems{Context.SupplySystem};
+    for (const auto& Pair : Fleet.Hulls)
+        if (!Pair.Value.System.IsEmpty()) Systems.Add(FName(*Pair.Value.System));
+    for (FName System : Systems) Include(RepairAI::Depot(Fleet, Context.AlliedFaction, System));
+    for (const auto& Pair : Live.Reservations)
+        if (Snapshot.Inventories.Contains(Pair.Value.Inventory)) Snapshot.Reservations.Add(Pair.Key, Pair.Value);
+}
+
 FNativeEconomyWorker::FNativeEconomyWorker()
 {Pool=FQueuedThreadPool::Allocate();if(!Pool->Create(1,0,TPri_BelowNormal,TEXT("SSW Economy"))){delete Pool;Pool=nullptr;}}
 FNativeEconomyWorker::~FNativeEconomyWorker(){if(Pool){Pool->Destroy();delete Pool;}}
@@ -47,6 +72,9 @@ FNativeEconomyResult FNativeEconomyWorker::Calculate(FNativeEconomyInput&& Input
     if(Input.Repair)
     {
         Out.Repair=MakeUnique<FNativeFleetRepairReply>();auto& Reply=*Out.Repair;
+        Reply.bOrdersOnly = Input.Repair->Context.bServiceSupplies;
+        Reply.ServiceWorld = Out.State.NpcAuthorityWorldId;
+        Reply.ServiceRevision = Out.State.NpcAuthorityRevision;
         Reply.Source=Input.Repair->Fleet;Reply.Fleet=MoveTemp(Input.Repair->Fleet);
         Reply.Step=RepairAI::Advance(Reply.Fleet,Out.State,Input.Repair->Context,Input.Repair->Policy);return Out;
     }
@@ -163,8 +191,27 @@ bool FNativeEconomyWorker::CommitRepair(FNativeEconomyResult&& Result,FEconomySt
     if(!Result.Repair || Result.bCommitted || Result.Revision!=Revision || Result.Profile!=Profile ||
         !FCampaignFleetState::StaticStruct()->CompareScriptStruct(&Fleet,&Result.Repair->Source,0))
     {Reason=INVTEXT("Fleet, profile or supplies changed; repair work will be reassessed.");return false;}
+    if (Result.Repair->bOrdersOnly && (Result.Repair->ServiceWorld != Live.NpcAuthorityWorldId ||
+        Result.Repair->ServiceRevision != Live.NpcAuthorityRevision))
+    { Reason=INVTEXT("The supply projection changed. Repairs will be reassessed."); return false; }
     auto Reply=MoveTemp(Result.Repair);
     if(!Reply->Step.bChanged){Result.bCommitted=true;return true;}
+    if (Reply->bOrdersOnly)
+    {
+        // Never commit the partial snapshot or worker changes to server stock.
+        auto Previous = MoveTemp(Live.FleetRepairOrders);
+        Live.FleetRepairOrders = MoveTemp(Result.State.FleetRepairOrders);
+        if (!Save())
+        {
+            Live.FleetRepairOrders = MoveTemp(Previous);
+            Reason = INVTEXT("Could not save repair orders. Nothing consumed.");
+            return false;
+        }
+        Result.bCommitted = true;
+        Fleet = MoveTemp(Reply->Fleet);
+        FSimDataEvents::Publish(Live);
+        return true;
+    }
     const auto Before=Live;FScopedSimDataChangeBatch Batch(Live);
     if(!Commit(MoveTemp(Result),Live,Revision,Profile))return false;
     if(!Save()){Live=Before;Reason=INVTEXT("Could not save fleet repair supplies and work. Nothing consumed.");return false;}

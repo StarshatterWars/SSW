@@ -353,6 +353,38 @@ bool FFleetRepairServiceDebitTest::RunTest(const FString&)
  TestEqual(TEXT("The same paid order completes"),Work.State,EFleetRepairState::Completed);
  return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FServiceRepairIsolationTest,"Starshatter.Domains.Repair.ServiceSnapshotIsolation",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FServiceRepairIsolationTest::RunTest(const FString&)
+{
+ FRepairFixture F;
+ F.Economy.NpcAuthorityWorldId=TEXT("repair-world");
+ F.Economy.NpcAuthorityRevision=42;
+ const FName Unrelated(TEXT("Unrelated freight"));
+ F.Economy.Inventories.FindOrAdd(Unrelated);
+ auto Calculate=[&]()
+ {
+  FNativeEconomyInput Input;Input.Profile=TEXT("pilot");Input.Revision=1;
+  Input.Repair=MakeUnique<FNativeFleetRepairCommand>();
+  Input.Repair->Fleet=F.Fleet;Input.Repair->Context=F.Context;Input.Repair->Policy=F.Policy;
+  Input.Repair->CaptureServiceInputs(F.Economy,Input.State);
+  TestFalse(TEXT("Unrelated freight omitted"),Input.State.Inventories.Contains(Unrelated));
+  return FNativeEconomyWorker::Calculate(MoveTemp(Input));
+ };
+ auto Result=Calculate();FText Reason;
+ auto Commit=[&](bool Save){return FNativeEconomyWorker::CommitRepair(MoveTemp(Result),F.Economy,F.Fleet,1,TEXT("pilot"),[Save](){return Save;},Reason);};
+ ++F.Economy.NpcAuthorityRevision;
+ TestFalse(TEXT("Stale projection rejected"),Commit(true));
+ Result=Calculate();
+ TestFalse(TEXT("Failed persistence rejected"),Commit(false));
+ TestTrue(TEXT("Rollback leaves orders untouched"),F.Economy.FleetRepairOrders.IsEmpty());
+ Result=Calculate();
+ Result.State.Inventories.FindOrAdd(TEXT("Unexpected"));
+ TestTrue(TEXT("Service order saved"),Commit(true));
+ TestFalse(TEXT("Repair order recorded"),F.Economy.FleetRepairOrders.IsEmpty());
+ TestTrue(TEXT("Live inventory retained"),F.Economy.Inventories.Contains(Unrelated));
+ TestFalse(TEXT("Worker cannot overwrite server stock"),F.Economy.Inventories.Contains(TEXT("Unexpected")));
+ return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFleetRepairWorkerTest,"Starshatter.Domains.Repair.WorkerIsolationRollbackAndStaleFleet",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FFleetRepairWorkerTest::RunTest(const FString&)
 {
