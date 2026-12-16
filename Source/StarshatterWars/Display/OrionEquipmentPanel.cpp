@@ -161,7 +161,7 @@ namespace OrionEquipment
             else State->Message=INVTEXT("Unable to equip. Check pilot access and the cabin safe.");
         });
         Action(INVTEXT("Close"),Close);
-        return SNew(SBox).WidthOverride(760).HeightOverride(480)
+        return SNew(SBox).WidthOverride(760).HeightOverride(560)
         [MissionUIStyle::MakeDataPane(SNew(SVerticalBox)
             +SVerticalBox::Slot().AutoHeight().Padding(6,8)[SNew(STextBlock).Text(INVTEXT("CV6 ORION   /   PERSONAL EQUIPMENT")).Font(MissionUIStyle::GetHeaderFont(20))]
             +SVerticalBox::Slot().AutoHeight()[Slots]

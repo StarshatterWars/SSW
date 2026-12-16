@@ -64,6 +64,18 @@ namespace
     TAutoConsoleVariable<int32> StreamFixtures(TEXT("ssw.Orion.StreamFixtures"), 1,
         TEXT("Create carrier layout lights as local cameras enter the areas they illuminate."));
 
+    // Deck 11 in ship-local cm. The forward end narrows before the EVA perimeter.
+    constexpr bool IsEnclosedAftShop(double X, double Y, double Z)
+    {
+        const double Across = Y < 0. ? -Y : Y;
+        return X > -81500. && X < -58700. && Across > 2650. &&
+            Across < (X < -64400. ? 14000. : 10600.) && Z > -231. && Z < 110.;
+    }
+
+    static_assert(IsEnclosedAftShop(-78800, -6700, -80) && IsEnclosedAftShop(-65500, 6700, -80));
+    static_assert(!IsEnclosedAftShop(-70400, 14400, -80) && !IsEnclosedAftShop(-63000, 12000, -80));
+    static_assert(!IsEnclosedAftShop(-70400, 6700, 280) && !IsEnclosedAftShop(-70400, 6700, -440));
+
     bool IsLaunchBayFixture(const FOrionLaunchLight& Fixture)
     {
         const FVector& Point = Fixture.Position;
@@ -1729,13 +1741,17 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     }
 
     // Limit the short light range to a single camera in the enclosed
-    // spine. Hangars, exterior views and split-screen use normal ranges.
+    // spine or aft shop aisles. Hangars, exterior views and split-screen use normal ranges.
     static TAutoConsoleVariable<int32> SpineCull(TEXT("ssw.Orion.SpineLightCulling"), 1,
-        TEXT("Cull distant ship lamps while viewing the enclosed travelator spine."));
+        TEXT("Cull distant ship lamps while viewing enclosed travelator or machine shop aisles."));
+    static TAutoConsoleVariable<int32> AftShopCull(TEXT("ssw.Orion.AftShopLightCulling"), 1,
+        TEXT("Use enclosed-corridor lighting inside the Deck 11 machine shop aisles."));
     bool bSpine = false;
     if (bStream && Views.Num() == 1 && Views[0].bInsideCarrier && bWalkCollisionEnabled &&
         SpineCull.GetValueOnGameThread() != 0)
     {
+        const FVector Eye = Frame.InverseTransformPosition(Views[0].Origin);
+        bSpine = AftShopCull.GetValueOnGameThread() != 0 && IsEnclosedAftShop(Eye.X, Eye.Y, Eye.Z);
         for (const auto& Entry : DeckBeltCells)
         {
             const auto* Belt = Entry.Value.Get();
