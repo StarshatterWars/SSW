@@ -67,7 +67,7 @@ static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
             [PC,Pawn,World,SideView,Start=World->GetTimeSeconds(),Next=1]() mutable
         {
             const double Time = World->GetTimeSeconds() - Start;
-            if (Time < Next || Next > 32) return;
+            if (Time < Next || Next > 43) return;
             const auto Key = [PC](FKey Button, bool bDown)
             {
                 PC->InputKey(FInputKeyEventArgs(nullptr, FInputDeviceId::CreateFromInternalId(0),
@@ -100,27 +100,36 @@ static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
                     if (Part == Pawn->GetMesh() || Cast<UOrionPilotRetargetAnimInstance>(Part->GetAnimInstance()))
                         Part->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
             }
-            if (Next >= 17 && Next <= 24)
+            if (Next == 32 || Next == 33) Key(EKeys::C, Next == 32);
+            if (Next == 34 || Next == 35 || Next == 36 || Next == 37) Key(EKeys::P, Next % 2 == 0);
+            if (Next == 37 || Next == 38) Key(EKeys::Hyphen, Next == 37);
+            if (Next == 37 || Next == 42) Key(EKeys::W, Next == 37);
+            if (Next >= 38 && Next <= 41) Key(EKeys::RightShift, Next % 2 == 0);
+            if (Next >= 32)
+                UE_LOG(LogTemp, Display, TEXT("GroundQA t=%d prone=%d lean=%.2f"), Next, Pawn->IsOrionProne(), Pawn->GetOrionLean());
+            if ((Next >= 17 && Next <= 24) || (Next >= 32 && Next <= 37))
             {
-                if (SideView && Next <= 21)
+                if (SideView && (Next <= 21 || Next >= 32))
                 {
-                    const FVector Focus(Pawn->GetActorLocation().X, 0., 85.);
+                    const FVector Focus(Pawn->GetActorLocation().X, 0., Pawn->IsOrionProne() ? 45. : 85.);
                     const FVector Eye = Focus + FVector(130., -390., 5.);
                     SideView->SetActorLocationAndRotation(Eye, (Focus - Eye).Rotation());
                     PC->SetViewTarget(SideView);
                     FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() /
                         FString::Printf(TEXT("CrouchQA%d.png"), Next)), false, false);
                 }
-                if (SideView && Next == 22) PC->SetViewTarget(Pawn);
+                if (SideView && (Next == 22 || Next == 37)) PC->SetViewTarget(Pawn);
                 TArray<USkeletalMeshComponent*> Parts;
                 Pawn->GetComponents(Parts, true);
                 for (auto* Part : Parts)
                 {
                     if (Part != Pawn->GetMesh() && !Cast<UOrionPilotRetargetAnimInstance>(Part->GetAnimInstance())) continue;
-                    UE_LOG(LogTemp, Display, TEXT("CrouchQA t=%d body=%d head=%.1f hip=%.1f foot=%.1f capsule=%.1f"),
+                    UE_LOG(LogTemp, Display, TEXT("CrouchQA t=%d body=%d head=%.1f hip=%.1f foot=%.1f forward=%.1f capsule=%.1f"),
                         Next, Part != Pawn->GetMesh(), Part->GetSocketLocation(TEXT("head")).Z,
                         Part->GetSocketLocation(TEXT("pelvis")).Z, FMath::Min(Part->GetSocketLocation(TEXT("foot_l")).Z,
-                        Part->GetSocketLocation(TEXT("foot_r")).Z), Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+                        Part->GetSocketLocation(TEXT("foot_r")).Z),
+                        FVector::DotProduct(Part->GetSocketLocation(TEXT("head")) - Part->GetSocketLocation(TEXT("pelvis")),
+                            Pawn->GetActorForwardVector()), Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
                 }
             }
             if (Next == 24 || Next == 25) Key(EKeys::SpaceBar, Next == 24);
@@ -146,7 +155,7 @@ static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
                     bStarted, !Pawn->FindComponentByClass<UOrionMoverComponent>());
             }
             if (Next == 13 || Next == 15) Pawn->EndPoseAction();
-            if (Next == 32)
+            if (Next == 43)
             {
                 auto* Class = LoadClass<UQuitMissionMenu>(nullptr, TEXT("/Game/Screens/Mission/WBP_QuitMissionMenu.WBP_QuitMissionMenu_C"));
                 if (auto* Menu = CreateWidget<UQuitMissionMenu>(PC, Class))
@@ -225,6 +234,27 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
     {
         Movement->SetMovementMode(MOVE_Walking);
         TestEqual(TEXT("Spawn walking"), Movement->GetMaxSpeed(), 155.f);
+        Movement->StepPace(-1);
+        TestTrue(TEXT("Pace trim"), FMath::IsNearlyEqual(Movement->GetMaxSpeed(),139.5f));
+        Movement->StepPace(1);
+        Movement->SetSprintInput(true);
+        Movement->SetExhaustion(0.f);
+        TestEqual(TEXT("Exhausted sprint falls back to walking"), Movement->GetMaxSpeed(), 155.f);
+        Movement->SetExhaustion(14.f);
+        TestEqual(TEXT("Recovery hysteresis"), Movement->GetMaxSpeed(), 155.f);
+        Movement->SetExhaustion(15.f);
+        TestEqual(TEXT("Recovered sprint"), Movement->GetMaxSpeed(), 700.f);
+        Movement->SetSprintInput(false);
+        FOrionDeckMotion Deck;
+        const FVector Local(200,40,0);
+        const FTransform Moved(FRotator(0,30,0), FVector(12,8,25));
+        Deck.Measure(Pilot, NAME_None, FTransform::Identity, Local, FVector::RightVector, .1);
+        TestTrue(TEXT("A moving rotating base contributes no foot travel"), Deck.Measure(Pilot, NAME_None, Moved,
+            Moved.TransformPosition(Local), FVector::RightVector,.1) < .01);
+        TestTrue(TEXT("Deck-local stride"), FMath::IsNearlyEqual(Deck.Measure(Pilot, NAME_None, Moved,
+            Moved.TransformPosition(Local + FVector(10,0,0)), FVector::RightVector,.1),10.,.01));
+        TestEqual(TEXT("Changing supports resets stride"),Deck.Measure(nullptr, NAME_None, FTransform::Identity,
+            Local, FVector::RightVector,.1),0.);
         Movement->SetPrecisionWalk(false);
         TestEqual(TEXT("Toggle run"), Movement->GetMaxSpeed(), 420.f);
         Movement->SetSprintInput(true);

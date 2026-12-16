@@ -27,12 +27,13 @@ float UOrionCharacterMovement::GetMaxSpeed() const
 {
     if (!UsesHyperGait())
         return Super::GetMaxSpeed();
-    return bSprintInput ? SprintSpeed : bPrecisionWalk ? WalkSpeed : RunSpeed;
+    if (bSprintInput && !bExhausted) return SprintSpeed;
+    return (bPrecisionWalk || bExhausted ? WalkSpeed : RunSpeed) * (1.f + Pace * .1f);
 }
 
 float UOrionCharacterMovement::GetMaxAcceleration() const
 {
     if (!UsesHyperGait())
         return Super::GetMaxAcceleration();
-    return bSprintInput ? SprintAcceleration : bPrecisionWalk ? WalkAcceleration : RunAcceleration;
+    return bSprintInput && !bExhausted ? SprintAcceleration : bPrecisionWalk || bExhausted ? WalkAcceleration : RunAcceleration;
 }

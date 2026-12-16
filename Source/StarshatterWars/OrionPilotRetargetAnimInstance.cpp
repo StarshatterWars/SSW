@@ -10,6 +10,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "SSWCharacterActor.h"
+#include "StarshatterWarsCharacter.h"
 #include "Hyper/OrionMoverComponent.h"
 #include "TwoBoneIK.h"
 #include "AnimNodes/AnimNode_RetargetPoseFromMesh.h"
@@ -87,6 +88,10 @@ namespace
             const USkeletalMeshComponent* Source = Retarget.SourceMeshComponent.Get();
             const auto* Walker = Source ? Cast<ASSWCharacterActor>(Source->GetOwner()) : nullptr;
             const auto* Movement = Walker ? Walker->GetCharacterMovement() : nullptr;
+            const auto* LocalPilot = Cast<AStarshatterWarsCharacter>(Walker);
+            Lean = LocalPilot && GetSkelMeshComponent() ? LocalPilot->GetOrionLean() : 0.f;
+            if (!FMath::IsNearlyZero(Lean))
+                LeanAxis = GetSkelMeshComponent()->GetComponentTransform().InverseTransformVectorNoScale(LocalPilot->GetActorForwardVector());
             const auto* Wardrobe = Walker ? Walker->FindComponentByClass<UOrionPilotWardrobeComponent>() : nullptr;
             const bool bAllowLayer = Walker && Walker->GetActivePoseAction().IsNone();
             const bool bWristWhileSeated = Walker && bReachBothArms && Walker->GetActivePoseAction() == TEXT("Sit");
@@ -111,7 +116,7 @@ namespace
                 !Movement->IsMovingOnGround() || DeltaSeconds <= UE_SMALL_NUMBER)
             {
                 WalkFilterAlpha = 0.;
-                PreviousLocation.Reset();
+                DeckMotion.bReady = false;
                 StrideScale = 1.0;
                 AnimationSpeed = 0.0;
                 return;
@@ -123,8 +128,9 @@ namespace
             const auto* Mover = Walker->FindComponentByClass<UOrionMoverComponent>();
             WalkFilterAlpha = Speed > 45. && Speed < 220. && !(Mover ? Mover->IsCrouching() : Movement->IsCrouching()) &&
                 Movement->GetMaxSpeed() <= 200.f ? 1. - FMath::Exp(-5. * DeltaSeconds) : 0.;
-            const double MeasuredDistance = PreviousLocation ? FVector::Dist2D(Location, *PreviousLocation) : 0.0;
-            PreviousLocation = Location;
+            const auto* Pilot = Cast<AStarshatterWarsCharacter>(Walker);
+            const double MeasuredDistance = DeckMotion.Sample(*Walker,
+                Pilot ? Location - Pilot->GetOrionBeltOffset() : Location, DeltaSeconds);
             const double NominalDistance = Speed * DeltaSeconds;
             // Limit correction on teleports and moving bases. A filtered gait speed lets
             // the leg reach catch up to measured movement during starts and stops.
@@ -147,6 +153,7 @@ namespace
             const FAnimationCacheBonesContext Context(this);
             Retarget.CacheBones_AnyThread(Context);
             const FBoneContainer& Bones = GetRequiredBones();
+            Spine.Initialize(Bones);
             for (auto& Leg : Legs)
                 Leg.CacheBones(Bones);
             for (FBoneReference& Bone : CarryBones)
@@ -213,7 +220,7 @@ namespace
 
             if (WalkFilterAlpha <= 0.)
                 WalkHeight.Reset();
-            if (WalkFilterAlpha > 0. || FMath::Abs(StrideScale - 1.0) > .015 || CarryWeight > UE_SMALL_NUMBER || ReachTarget.IsSet())
+            if (!FMath::IsNearlyZero(Lean) || WalkFilterAlpha > 0. || FMath::Abs(StrideScale - 1.0) > .015 || CarryWeight > UE_SMALL_NUMBER || ReachTarget.IsSet())
             {
                 FCSPose<FCompactPose> ComponentPose;
                 ComponentPose.InitPose(Output.Pose);
@@ -235,6 +242,14 @@ namespace
                 if (FMath::Abs(StrideScale - 1.0) > .015 || FMath::Abs(HipShift) > UE_SMALL_NUMBER)
                     for (const auto& Leg : Legs)
                         Leg.Warp(ComponentPose, Bones, StrideDirection, StrideScale, HipShift);
+                if (!FMath::IsNearlyZero(Lean) && Spine.IsValidToEvaluate(Bones))
+                {
+                    const auto Index = Spine.GetCompactPoseIndex(Bones);
+                    FTransform Upper = ComponentPose.GetComponentSpaceTransform(Index);
+                    Upper.SetRotation(FQuat(LeanAxis, FMath::DegreesToRadians(-13.f * Lean)) * Upper.GetRotation());
+                    const FBoneTransform Adjusted[] = {FBoneTransform(Index, Upper)};
+                    ComponentPose.LocalBlendCSBoneTransforms(Adjusted, 1.f);
+                }
                 ApplyHelmetCarry(ComponentPose, Output.Pose.GetBoneContainer());
                 ApplyPanelContact(ComponentPose, Output.Pose.GetBoneContainer());
                 FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(ComponentPose, Output.Pose);
@@ -322,7 +337,10 @@ namespace
             { FBoneReference(TEXT("thigh_l")), FBoneReference(TEXT("calf_l")), FBoneReference(TEXT("foot_l")) },
             { FBoneReference(TEXT("thigh_r")), FBoneReference(TEXT("calf_r")), FBoneReference(TEXT("foot_r")) }
         };
-        TOptional<FVector> PreviousLocation;
+        float Lean = 0.f;
+        FVector LeanAxis = FVector::ForwardVector;
+        FBoneReference Spine = FBoneReference(TEXT("spine_02"));
+        FOrionDeckMotion DeckMotion;
         FVector StrideDirection = FVector::ForwardVector;
         double AnimationSpeed = 0.0;
         TOptional<double> WalkHeight;

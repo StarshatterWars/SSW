@@ -25,7 +25,7 @@ namespace
         WalkForward, WalkRight, WalkBackward, WalkLeft,
         JogForward, JogRight, JogBackward, JogLeft,
         Idle, TurnLeft, TurnRight, TurnLeftWide, TurnRightWide, JumpStart, JumpApex, FallLoop, Land, SprintForward,
-        CrouchIdle, CrouchForward, CrouchRight, CrouchBackward, CrouchLeft, CrouchEntry, CrouchExit, ClipCount
+        CrouchIdle, CrouchForward, CrouchRight, CrouchBackward, CrouchLeft, CrouchEntry, CrouchExit, Prone, ClipCount
     };
 
     const FName OrionLocomotionSlot(TEXT("DefaultSlot"));
@@ -71,6 +71,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         // The shared pose database includes running clips. Never let a search
         // replace the walk loop or the dedicated forward sprint.
         const double GroundSpeed = Velocity.Size2D();
+        ProneWeight = FMath::FInterpConstantTo(ProneWeight, Pilot && Pilot->IsOrionProne() ? 1.f : 0.f, DeltaSeconds, 2.5f);
         bLowering = bCrouching;
         CrouchAmount = FMath::FInterpConstantTo(CrouchAmount, bCrouching ? 1.f : 0.f, DeltaSeconds, 3.5f);
         // Hyper's authored crouch walks travel 300 cm/s before root translation is removed.
@@ -102,7 +103,9 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         const float Yaw = static_cast<float>(Character->GetActorRotation().Yaw);
         const FRotator Facing(0.0, Yaw, 0.0);
         const FVector Local = Facing.UnrotateVector(Velocity);
-        const FVector Acceleration = Facing.UnrotateVector(Movement->GetCurrentAcceleration());
+        const FVector Acceleration = Facing.UnrotateVector(Mover
+            ? Character->GetLastMovementInputVector().GetClampedToMaxSize(1.) * Movement->GetMaxAcceleration()
+            : Movement->GetCurrentAcceleration());
         // Anticipate a direction change near rest using the movement component's acceleration.
         const FVector Direction = (Local + Acceleration.GetClampedToMaxSize(1500) * .035).GetSafeNormal2D();
         const FVector DesiredVelocity = Direction * Local.Size2D();
@@ -272,6 +275,17 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
             Blend(Output, Low, CrouchAmount);
         }
 
+        if (ProneWeight > 0.f && Assets[Prone])
+        {
+            FPoseContext Ground(Output);
+            Sample(Prone, IdleTime / Assets[Prone]->GetPlayLength(), true, Ground);
+            // The retargeted belly loop faces opposite the locomotion set.
+            auto& GroundRoot = Ground.Pose[FCompactPoseBoneIndex(0)];
+            GroundRoot.SetRotation(FQuat(FVector::UpVector, UE_PI) * GroundRoot.GetRotation());
+            GroundRoot.AddToTranslation(FVector(0., 0., 5.));
+            Blend(Output, Ground, ProneWeight);
+        }
+
         if (Database && Database->Schema)
         {
             const USkeleton* SourceSkeleton = Output.Pose.GetBoneContainer().GetSkeletonAsset();
@@ -410,6 +424,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
     FVector LocalVelocity = FVector::ZeroVector;
     double CrouchTime = 0.;
     float CrouchAmount = 0.f;
+    float ProneWeight = 0.f;
     bool bLowering = false;
     double IdleTime = 0.0;
     double Phase = 0.0;
@@ -462,7 +477,7 @@ void UOrionLocomotionAnimInstance::NativeInitializeAnimation()
         TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Run_Fwd.MM_Run_Fwd"));
     Clips.Add(Sprint && Clips[Idle] && Sprint->GetSkeleton() == Clips[Idle]->GetSkeleton() ? Sprint : nullptr);
     for (const TCHAR* Name : {TEXT("Crouch_Idle"), TEXT("Crouch_Walk_Fwd"), TEXT("Crouch_Walk_Right"),
-        TEXT("Crouch_Walk_Bwd"), TEXT("Crouch_Walk_Left"), TEXT("Crouch_Entry"), TEXT("Crouch_Exit")})
+        TEXT("Crouch_Walk_Bwd"), TEXT("Crouch_Walk_Left"), TEXT("Crouch_Entry"), TEXT("Crouch_Exit"), TEXT("Prone")})
         Clips.Add(LoadOrionLocomotionClip(Name));
 }
 

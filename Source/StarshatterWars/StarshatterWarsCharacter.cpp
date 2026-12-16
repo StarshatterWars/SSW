@@ -548,6 +548,8 @@ bool AStarshatterWarsCharacter::BeginPoseAction(FName Action, UAnimSequence* Ani
         PoseAnchor.AddToTranslation(Across * (AisleSide < 0.0 ? -15.0 : 15.0)
             - PoseAnchor.GetRotation().GetForwardVector() * 10.0 - FVector::UpVector * 21.0);
     }
+    if (bOrionProne) return false;
+    ResetGroundInput();
     StopOrionMover();
     StopOrionGaitTransition();
     if (!Super::BeginPoseAction(Action, Animation, PoseAnchor, bLoop, PoseTime))
@@ -805,7 +807,8 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
         return;
     }
 
-    FRotator Aim = CameraBoom->GetTargetRotation();
+    FRotator Aim = CameraBoom->GetTargetRotation() + FreeLookOffset;
+    Aim.Roll += OrionLean * 4.;
     const FName Pose = GetActivePoseAction();
     if (bOrionRearView && Pose.IsNone() && Controller && !Controller->IsLookInputIgnored())
         Aim.Yaw = FRotator::NormalizeAxis(Aim.Yaw + 180.0);
@@ -818,7 +821,7 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     const double Seated = FMath::SmoothStep(0.f, 1.f, OrionSeatedCameraWeight);
     const bool bLow = OrionMover ? OrionMover->IsCrouching() : GetCharacterMovement()->IsCrouching();
     FVector Pivot = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset
-        - FVector::UpVector * (26.0 * Seated + (bLow ? 30.0 : 0.0));
+        - FVector::UpVector * (26.0 * Seated + (bOrionProne ? 65. : bLow ? 30.0 : 0.0)) + GetActorRightVector() * (OrionLean * 15.);
     // Hyper follows at 18/s. Smooth only horizontal motion, before sweeping
     // the camera, and snap immediately after a teleport or a pose change.
     if (OrionFollowPivot.IsSet() && Pose.IsNone() && DeltaTime > 0.f &&
@@ -984,6 +987,7 @@ void AStarshatterWarsCharacter::Tick(float DeltaTime)
     UpdateOrionMover();
     if (bUseOrionWalkCamera && IsLocallyControlled())
     {
+        UpdateGroundView(DeltaTime);
         UpdateOrionTraversal(DeltaTime);
         UpdateFalconBoarding(DeltaTime);
         UpdateZodiacSeating();
@@ -1137,6 +1141,7 @@ void AStarshatterWarsCharacter::UpdateOrionGait(float DeltaTime)
         (!OrionGaitMontage && Anim->IsAnyMontagePlaying()))
     {
         StopOrionGaitTransition();
+        OrionDeckMotion.bReady = false;
         bOrionGaitTracking = false;
         bOrionGaitStarted = false;
         return;
@@ -1146,8 +1151,7 @@ void AStarshatterWarsCharacter::UpdateOrionGait(float DeltaTime)
     const double Speed = GetVelocity().Size2D();
     const bool bHasInput = OrionMover ? !GetLastMovementInputVector().IsNearlyZero()
         : Movement->GetCurrentAcceleration().SizeSquared2D() > 100.0;
-    const double Moved = bOrionGaitTracking ? FVector::Dist2D(Current, OrionLastGaitLocation) : 0.0;
-    OrionLastGaitLocation = Current;
+    const double Moved = OrionDeckMotion.Sample(*this, Current, DeltaTime);
     if (!bOrionGaitTracking)
     {
         bOrionGaitTracking = true;
@@ -1508,6 +1512,11 @@ void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* Playe
     PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AStarshatterWarsCharacter::FireOrionGroundShot).bConsumeInput = false;
     PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &AStarshatterWarsCharacter::StartOrionGroundAim).bConsumeInput = false;
     PlayerInputComponent->BindKey(EKeys::RightMouseButton, IE_Released, this, &AStarshatterWarsCharacter::StopOrionGroundAim).bConsumeInput = false;
+    PlayerInputComponent->BindKey(EKeys::P, IE_Pressed, this, &AStarshatterWarsCharacter::ToggleOrionProne);
+    PlayerInputComponent->BindKey(EKeys::RightControl, IE_Pressed, this, &AStarshatterWarsCharacter::ToggleCrouchLatch);
+    PlayerInputComponent->BindKey(EKeys::RightShift, IE_Pressed, this, &AStarshatterWarsCharacter::ToggleSprintLatch);
+    PlayerInputComponent->BindKey(EKeys::Equals, IE_Pressed, this, &AStarshatterWarsCharacter::AdjustPaceUp);
+    PlayerInputComponent->BindKey(EKeys::Hyphen, IE_Pressed, this, &AStarshatterWarsCharacter::AdjustPaceDown);
     PlayerInputComponent->BindKey(EKeys::Q, IE_Pressed, this, &AStarshatterWarsCharacter::SwitchOrionShoulder);
     PlayerInputComponent->BindKey(EKeys::B, IE_Pressed, this, &AStarshatterWarsCharacter::BeginOrionRearView);
     PlayerInputComponent->BindKey(EKeys::B, IE_Released, this, &AStarshatterWarsCharacter::EndOrionRearView);
@@ -1613,7 +1622,7 @@ void AStarshatterWarsCharacter::UnPossessed()
     HideHyperConditionOverlay();
     CloseOrionActionMenu();
     HideOrionInteraction();
-    EndOrionSprint();
+    ResetGroundInput();
     SetOrionCloseView(false);
     HideOrionFrameTimings();
     StopOrionGaitTransition();
@@ -1640,9 +1649,10 @@ void AStarshatterWarsCharacter::NotifyHit(UPrimitiveComponent* MyComp, AActor* O
 void AStarshatterWarsCharacter::Move(const FInputActionValue& Value)
 {
 	// input is a Vector2D
+    if (bOrionProne) return;
     const FVector2D MovementVector = Value.Get<FVector2D>();
     if (auto* Movement = Cast<UOrionCharacterMovement>(GetCharacterMovement()); bUseOrionWalkCamera && Movement)
-        Movement->SetSprintInput(bOrionSprintHeld && MovementVector.Y > .6f && GetActivePoseAction().IsNone());
+        Movement->SetSprintInput((bOrionSprintHeld || bSprintLatch) && MovementVector.Y > .6f && GetActivePoseAction().IsNone());
 
 	if (Controller != nullptr)
 	{
@@ -1656,7 +1666,7 @@ void AStarshatterWarsCharacter::Move(const FInputActionValue& Value)
 		// get right vector 
 		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
-        if (MovementVector.Y > 0.6f && !bOrionSprintHeld
+        if (MovementVector.Y > 0.6f && !bOrionSprintHeld && !bSprintLatch
             && TryAutoBoardFalcon((ForwardDirection * MovementVector.Y + RightDirection * MovementVector.X).GetSafeNormal2D()))
             return;
 
@@ -1670,6 +1680,12 @@ void AStarshatterWarsCharacter::Look(const FInputActionValue& Value)
 {
 	// input is a Vector2D
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
+    if (bUseOrionWalkCamera && bFreeLook)
+    {
+        FreeLookOffset.Yaw = FMath::Clamp(FreeLookOffset.Yaw + LookAxisVector.X, -110., 110.);
+        FreeLookOffset.Pitch = FMath::Clamp(FreeLookOffset.Pitch - LookAxisVector.Y, -55., 55.);
+        return;
+    }
 
 	if (Controller != nullptr)
 	{

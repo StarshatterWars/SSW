@@ -5,6 +5,7 @@
 #include "Backends/MoverStandaloneLiaison.h"
 #include "DefaultMovementSet/Settings/CommonLegacyMovementSettings.h"
 #include "Engine/World.h"
+#include "Components/CapsuleComponent.h"
 #include "MovementMode.h"
 #include "DefaultMovementSet/Settings/StanceSettings.h"
 #include "DefaultMovementSet/LayeredMoves/BasicLayeredMoves.h"
@@ -52,6 +53,7 @@ void UOrionMoverComponent::ProduceInput(int32 DeltaTimeMS, FMoverInputCmdContext
 
     auto& Inputs = Cmd->InputCollection.FindOrAddMutableDataByType<FCharacterDefaultInputs>();
     FVector Direction = Pilot->ConsumeMovementInputVector().GetClampedToMaxSize(1.0);
+    if (Pilot->IsOrionProne()) Direction = FVector::ZeroVector;
     if (IsFlying())
     {
         // A fitted pack follows view pitch. Never carry flight into a change of outfit.
@@ -67,7 +69,8 @@ void UOrionMoverComponent::ProduceInput(int32 DeltaTimeMS, FMoverInputCmdContext
     const auto* Movement = Pilot->GetCharacterMovement();
     Inputs.OrientationIntent = Movement->bUseControllerDesiredRotation
         ? Inputs.ControlRotation.Vector().GetSafeNormal2D() : Direction.GetSafeNormal2D();
-    Inputs.bIsJumpPressed = Pilot->bPressedJump;
+    if (Pilot->IsOrionProne()) Inputs.OrientationIntent = FVector::ZeroVector;
+    Inputs.bIsJumpPressed = Pilot->bPressedJump && !Pilot->IsOrionProne();
     Inputs.bIsJumpJustPressed = Inputs.bIsJumpPressed && !bPreviousJump;
     bPreviousJump = Inputs.bIsJumpPressed;
 
@@ -171,7 +174,7 @@ void AStarshatterWarsCharacter::DodgeOrion()
 
 void AStarshatterWarsCharacter::StartOrionCrouch()
 {
-    if (!bUseOrionWalkCamera || !IsLocallyControlled() || IsMoveInputIgnored() || !GetActivePoseAction().IsNone())
+    if (bOrionProne || !bUseOrionWalkCamera || !IsLocallyControlled() || IsMoveInputIgnored() || !GetActivePoseAction().IsNone())
         return;
     bOrionCrouchHeld = true;
     if (OrionMover)
@@ -187,11 +190,49 @@ void AStarshatterWarsCharacter::StartOrionCrouch()
 
 void AStarshatterWarsCharacter::StopOrionCrouch()
 {
-    if (!bOrionCrouchHeld)
+    if (bCrouchLatch || !bOrionCrouchHeld)
         return;
     bOrionCrouchHeld = false;
     if (OrionMover)
         OrionMover->UnCrouch();
     else
         UnCrouch();
+}
+void AStarshatterWarsCharacter::ToggleCrouchLatch()
+{
+    if (bOrionProne || IsMoveInputIgnored() || !GetActivePoseAction().IsNone()) return;
+    bCrouchLatch = !bCrouchLatch;
+    if (bCrouchLatch) StartOrionCrouch();
+    else StopOrionCrouch();
+}
+
+void AStarshatterWarsCharacter::ToggleOrionProne()
+{
+    if (!OrionMover || !OrionMover->IsOnGround() || IsMoveInputIgnored() || !GetActivePoseAction().IsNone()) return;
+    auto* Settings = OrionMover->FindSharedSettings_Mutable<UStanceSettings>();
+    if (!Settings) return;
+    const auto* Capsule = GetCapsuleComponent();
+    const FVector Feet = GetActorLocation() - FVector::UpVector * Capsule->GetScaledCapsuleHalfHeight();
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionProneClearance), false, this);
+    if (bOrionProne)
+    {
+        const auto* DefaultCapsule = GetClass()->GetDefaultObject<ACharacter>()->GetCapsuleComponent();
+        const float Half = DefaultCapsule->GetUnscaledCapsuleHalfHeight();
+        if (GetWorld()->OverlapBlockingTestByChannel(Feet + FVector::UpVector * Half, FQuat::Identity,
+            Capsule->GetCollisionObjectType(), FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(),Half), Query)) return;
+        bOrionProne = false;
+        Settings->CrouchHalfHeight = OrionLowHalfHeight;
+        Settings->CrouchedEyeHeight = 29.f;
+        OrionMover->UnCrouch();
+        return;
+    }
+    if (OrionMover->IsCrouching() || bOrionCrouchHeld || GetVelocity().Size2D() > 5.) return;
+    if (GetWorld()->OverlapBlockingTestByChannel(Feet + FVector::UpVector * 43., GetActorQuat(),
+        Capsule->GetCollisionObjectType(), FCollisionShape::MakeBox(FVector(108,45,40)), Query)) return;
+    Settings->CrouchHalfHeight = FMath::Max(45.f, Capsule->GetUnscaledCapsuleRadius());
+    Settings->CrouchedEyeHeight = -13.f;
+    bOrionProne = true;
+    bSprintLatch = false;
+    EndOrionSprint();
+    OrionMover->Crouch();
 }

@@ -1,4 +1,5 @@
 #include "../StarshatterWarsCharacter.h"
+#include "../OrionCharacterMovement.h"
 
 #include "Engine/GameInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -87,6 +88,8 @@ void AStarshatterWarsCharacter::UpdateOrionVitals()
     const float DexterityEfficiency = 1.f - 0.01f * GuildCareerProgression::Attributes(Profile).Dexterity;
     const float StaminaChange = bResting ? 2.5f : 1.1f - 4.3f * Exertion * DexterityEfficiency;
     Profile.PilotStamina = FMath::Clamp(Profile.PilotStamina + StaminaChange - ThermalStaminaPenalty, 0.f, 100.f);
+    if (auto* Gait = Cast<UOrionCharacterMovement>(GetCharacterMovement()))
+        Gait->SetExhaustion(Profile.PilotStamina);
     const float Fatigue = (100.f - Profile.PilotStamina) * .01f;
     const float Injury = 1.f - HyperHealth->GetHealthFraction();
     const float RestingPulse = bResting ? 58.f : 68.f;

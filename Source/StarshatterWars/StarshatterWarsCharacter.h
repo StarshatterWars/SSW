@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "SSWCharacterActor.h"
 #include "Logging/LogMacros.h"
+#include "Hyper/OrionDeckMotion.h"
 #include "StarshatterWarsCharacter.generated.h"
 
 class AOrionPoseAnchorActor;
@@ -99,6 +100,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Orion|Camera")
     void SetOrionFirstPerson(bool bEnabled);
+    bool IsOrionProne() const { return bOrionProne; }
+    float GetOrionLean() const { return OrionLean; }
+    FVector GetOrionBeltOffset() const { return OrionBeltOffset; }
 
     virtual FVector GetPawnViewLocation() const override;
     enum class EOrionVital : uint8 { Pressure, Pulse, Temperature, Health, Stamina, Hunger, Hydration, Cold };
@@ -241,7 +245,20 @@ private:
     bool BuildOrionFirstPersonView(FMinimalViewInfo& View);
     void ToggleOrionPerspective();
     void ToggleOrionPrecisionWalk();
+    void AdjustPaceUp();
+    void AdjustPaceDown();
+    void ToggleSprintLatch();
+    void ToggleCrouchLatch();
+    void ToggleOrionProne();
+    void UpdateGroundView(float DeltaTime);
+    void ResetGroundInput();
     void BeginOrionSprint();
+    bool bSprintLatch = false;
+    bool bCrouchLatch = false;
+    bool bOrionProne = false;
+    bool bFreeLook = false;
+    FRotator FreeLookOffset = FRotator::ZeroRotator;
+    float OrionLean = 0.f;
     void EndOrionSprint();
     void SwitchOrionShoulder();
     void DodgeOrion();
@@ -307,7 +324,7 @@ private:
     void SaveOrionCarrySelection();
     FVector OrionBeltOffset = FVector::ZeroVector;
 
-    FVector OrionLastGaitLocation = FVector::ZeroVector;
+    FOrionDeckMotion OrionDeckMotion;
     double OrionGaitDistance = 0.0;
     bool bOrionGaitStarted = false;
     float OrionGaitElapsed = 0.f;

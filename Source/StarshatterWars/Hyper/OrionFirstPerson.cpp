@@ -1,6 +1,7 @@
 #include "../StarshatterWarsCharacter.h"
 
 #include "Camera/CameraComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Camera/CameraTypes.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -79,7 +80,9 @@ bool AStarshatterWarsCharacter::BuildOrionFirstPersonView(FMinimalViewInfo& View
         return false;
 
     View.Location = GetPawnViewLocation();
-    View.Rotation = CameraBoom->GetTargetRotation();
+    View.Rotation = CameraBoom->GetTargetRotation() + FreeLookOffset;
+    View.Rotation.Roll += OrionLean * 9.;
+    View.Location += GetActorRightVector() * (OrionLean * 15.);
     View.FOV = 90.f;
     View.PerspectiveNearClipPlane = 3.f;
     return true;
@@ -93,7 +96,7 @@ void AStarshatterWarsCharacter::ToggleOrionPrecisionWalk()
 
 void AStarshatterWarsCharacter::BeginOrionSprint()
 {
-    bOrionSprintHeld = true;
+    if (!bOrionProne) bOrionSprintHeld = true;
 }
 
 void AStarshatterWarsCharacter::EndOrionSprint()
@@ -101,4 +104,45 @@ void AStarshatterWarsCharacter::EndOrionSprint()
     bOrionSprintHeld = false;
     if (auto* Movement = Cast<UOrionCharacterMovement>(GetCharacterMovement()))
         Movement->SetSprintInput(false);
+}
+
+void AStarshatterWarsCharacter::AdjustPaceUp()
+{
+    if (bUseOrionWalkCamera && !IsMoveInputIgnored())
+        if (auto* Move = Cast<UOrionCharacterMovement>(GetCharacterMovement())) Move->StepPace(1);
+}
+void AStarshatterWarsCharacter::AdjustPaceDown()
+{
+    if (bUseOrionWalkCamera && !IsMoveInputIgnored())
+        if (auto* Move = Cast<UOrionCharacterMovement>(GetCharacterMovement())) Move->StepPace(-1);
+}
+void AStarshatterWarsCharacter::ToggleSprintLatch()
+{
+    if (bOrionProne || IsMoveInputIgnored() || !GetActivePoseAction().IsNone()) return;
+    bSprintLatch = !bSprintLatch;
+    if (!bSprintLatch) EndOrionSprint();
+}
+
+void AStarshatterWarsCharacter::ResetGroundInput()
+{
+    bSprintLatch = bCrouchLatch = bFreeLook = bOrionRearView = false;
+    StopOrionCrouch();
+    EndOrionSprint();
+    FreeLookOffset = FRotator::ZeroRotator;
+    OrionLean = 0.f;
+    OrionDeckMotion.bReady = false;
+}
+
+void AStarshatterWarsCharacter::UpdateGroundView(float DeltaTime)
+{
+    auto* PC = Cast<APlayerController>(Controller);
+    const bool bAllowed = PC && !PC->IsLookInputIgnored() && GetActivePoseAction().IsNone() && !IsOrionActionMenuOpen();
+    bFreeLook = bAllowed && PC->IsInputKeyDown(EKeys::LeftAlt);
+    if (!bFreeLook) FreeLookOffset = FMath::RInterpTo(FreeLookOffset, FRotator::ZeroRotator, DeltaTime, 16.f);
+    const float Input = bAllowed && !bOrionProne ?
+        float(PC->IsInputKeyDown(EKeys::C)) - float(PC->IsInputKeyDown(EKeys::Z)) : 0.f;
+    // Lean stays inside the capsule. Deck reactions are visual only.
+    const float Reaction = bAllowed && !bOrionProne && OrionDeckMotion.bReady && GetCharacterMovement()->IsMovingOnGround()
+        ? FMath::Clamp(float(-OrionDeckMotion.SideLoad / 4000.), -.22f, .22f) : 0.f;
+    OrionLean = FMath::FInterpTo(OrionLean, FMath::Clamp(Input + Reaction, -1.f, 1.f), DeltaTime, 12.f);
 }
