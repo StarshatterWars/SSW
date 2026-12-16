@@ -1035,6 +1035,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1059,6 +1097,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1083,6 +1159,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1107,6 +1221,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1131,6 +1283,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1155,6 +1345,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1179,6 +1407,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1203,6 +1469,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1371,6 +1675,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1395,6 +1737,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1419,6 +1799,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1443,6 +1861,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1467,6 +1923,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1491,6 +1985,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1515,6 +2047,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1539,6 +2109,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1707,6 +2315,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1731,6 +2377,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1755,6 +2439,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1779,6 +2501,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -1803,6 +2563,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1827,6 +2625,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -1995,6 +2831,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -2019,6 +2893,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -2043,6 +2955,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -2067,6 +3017,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -2091,6 +3079,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -2115,6 +3141,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11CrewSupportCompact"
+          ],
+          "wall_stations": [
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                76.08,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -2139,6 +3203,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -2163,6 +3265,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11DutyOffices"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": -90,
+              "pivot_cm": [
+                -855.23,
+                895.88,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -2331,6 +3471,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -2355,6 +3533,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Training"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": 90,
+              "pivot_cm": [
+                829.0,
+                176.0,
+                0.0
+              ]
+            },
+            {
+              "model": "TransitBench",
+              "yaw": -90,
+              "pivot_cm": [
+                -829.0,
+                824.0,
+                0.0
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": 0,
+              "pivot_cm": [
+                842.92,
+                724.08,
+                -7.02
+              ]
+            }
           ]
         },
         {
@@ -2379,6 +3595,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -2403,6 +3657,44 @@
           "inventory_status": "authored_room_match",
           "template_candidates": [
             "Orion.Room.Deck11Planning"
+          ],
+          "wall_stations": [
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                275.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                104.12,
+                3.99
+              ]
+            },
+            {
+              "model": "StraightConsole",
+              "yaw": -180,
+              "pivot_cm": [
+                -842.92,
+                923.92,
+                -7.02
+              ]
+            },
+            {
+              "model": "ServiceRack",
+              "yaw": 90,
+              "pivot_cm": [
+                855.23,
+                752.12,
+                3.99
+              ]
+            }
           ]
         },
         {
@@ -2576,6 +3868,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -2585,7 +3885,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P0_P0_P18.DA_OrionRooms_P0_P0_P18"
         },
         {
           "label": "D05-P-05 furnishings",
@@ -2600,6 +3901,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -2613,7 +3922,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P1_P0_P18.DA_OrionRooms_P1_P0_P18"
         },
         {
           "label": "D05-P-07 furnishings",
@@ -2628,6 +3938,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -2637,7 +3959,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P1_P0_P18.DA_OrionRooms_P1_P0_P18"
         },
         {
           "label": "D05-P-09 furnishings",
@@ -2652,6 +3975,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -2661,7 +3992,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P1_P0_P18.DA_OrionRooms_P1_P0_P18"
         },
         {
           "label": "D05-P-11 furnishings",
@@ -2748,6 +4080,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -2757,7 +4097,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-P-19 furnishings",
@@ -2772,6 +4113,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -2785,7 +4134,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-P-21 furnishings",
@@ -2800,6 +4150,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -2809,7 +4171,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-P-23 furnishings",
@@ -2824,6 +4187,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -2833,7 +4204,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-P-25 furnishings",
@@ -2920,6 +4292,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -2929,7 +4309,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P4_P0_P18.DA_OrionRooms_P4_P0_P18"
         },
         {
           "label": "D05-P-33 furnishings",
@@ -2944,6 +4325,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -2953,7 +4346,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P6_P0_P18.DA_OrionRooms_P6_P0_P18"
         },
         {
           "label": "D05-P-35 furnishings",
@@ -2968,6 +4362,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -2977,7 +4379,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P6_P0_P18.DA_OrionRooms_P6_P0_P18"
         },
         {
           "label": "D05-P-37 furnishings",
@@ -3064,6 +4467,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -3073,7 +4484,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P7_P0_P18.DA_OrionRooms_P7_P0_P18"
         },
         {
           "label": "D05-P-45 furnishings",
@@ -3088,6 +4500,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -3101,7 +4521,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P7_P0_P18.DA_OrionRooms_P7_P0_P18"
         },
         {
           "label": "D05-P-47 furnishings",
@@ -3116,6 +4537,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3125,7 +4558,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P8_P0_P18.DA_OrionRooms_P8_P0_P18"
         },
         {
           "label": "D05-P-49 furnishings",
@@ -3140,6 +4574,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3149,7 +4591,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P8_P0_P18.DA_OrionRooms_P8_P0_P18"
         },
         {
           "label": "D05-P-51 furnishings",
@@ -3236,6 +4679,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -3245,7 +4696,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P0_P18.DA_OrionRooms_P9_P0_P18"
         },
         {
           "label": "D05-P-59 furnishings",
@@ -3260,6 +4712,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -3273,7 +4733,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P10_P0_P18.DA_OrionRooms_P10_P0_P18"
         },
         {
           "label": "D05-S-02 furnishings",
@@ -3312,6 +4773,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -3321,7 +4790,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P0_P0_P18.DA_OrionRooms_P0_P0_P18"
         },
         {
           "label": "D05-S-06 furnishings",
@@ -3336,6 +4806,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -3349,7 +4827,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P1_P0_P18.DA_OrionRooms_P1_P0_P18"
         },
         {
           "label": "D05-S-08 furnishings",
@@ -3364,6 +4843,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3373,7 +4864,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P1_P0_P18.DA_OrionRooms_P1_P0_P18"
         },
         {
           "label": "D05-S-10 furnishings",
@@ -3388,6 +4880,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3397,7 +4897,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P1_P0_P18.DA_OrionRooms_P1_P0_P18"
         },
         {
           "label": "D05-S-12 furnishings",
@@ -3484,6 +4985,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -3493,7 +5002,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-S-20 furnishings",
@@ -3508,6 +5018,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -3521,7 +5039,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-S-22 furnishings",
@@ -3536,6 +5055,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3545,7 +5076,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-S-24 furnishings",
@@ -3560,6 +5092,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3569,7 +5109,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P3_P0_P18.DA_OrionRooms_P3_P0_P18"
         },
         {
           "label": "D05-S-26 furnishings",
@@ -3656,6 +5197,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -3665,7 +5214,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P4_P0_P18.DA_OrionRooms_P4_P0_P18"
         },
         {
           "label": "D05-S-34 furnishings",
@@ -3680,6 +5230,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3689,7 +5251,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P6_P0_P18.DA_OrionRooms_P6_P0_P18"
         },
         {
           "label": "D05-S-36 furnishings",
@@ -3704,6 +5267,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3713,7 +5284,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P6_P0_P18.DA_OrionRooms_P6_P0_P18"
         },
         {
           "label": "D05-S-38 furnishings",
@@ -3800,6 +5372,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -3809,7 +5389,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P7_P0_P18.DA_OrionRooms_P7_P0_P18"
         },
         {
           "label": "D05-S-46 furnishings",
@@ -3824,6 +5405,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -3837,7 +5426,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P7_P0_P18.DA_OrionRooms_P7_P0_P18"
         },
         {
           "label": "D05-S-48 furnishings",
@@ -3852,6 +5442,18 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11CrewSupportCompact.BP_OrionDeck11CrewSupportCompact_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3861,7 +5463,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P8_P0_P18.DA_OrionRooms_P8_P0_P18"
         },
         {
           "label": "D05-S-50 furnishings",
@@ -3876,6 +5479,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11DutyOffices.BP_OrionDeck11DutyOffices_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 2
             },
@@ -3885,7 +5496,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P8_P0_P18.DA_OrionRooms_P8_P0_P18"
         },
         {
           "label": "D05-S-52 furnishings",
@@ -3972,6 +5584,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Training.BP_OrionDeck11Training_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 4
             },
@@ -3981,7 +5601,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P9_P0_P18.DA_OrionRooms_P9_P0_P18"
         },
         {
           "label": "D05-S-60 furnishings",
@@ -3996,6 +5617,14 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Planning.BP_OrionDeck11Planning_C",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
+              "count": 2
+            },
+            {
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
+              "count": 2
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
               "count": 1
             },
@@ -4009,7 +5638,8 @@
             }
           ],
           "seat_anchors": 0,
-          "interior_doors": 0
+          "interior_doors": 0,
+          "section": "/Game/Models/Orion/LaunchBay/InteriorSections/DA_OrionRooms_P10_P0_P18.DA_OrionRooms_P10_P0_P18"
         },
         {
           "actor": "EVA-D05-EVA-P1",

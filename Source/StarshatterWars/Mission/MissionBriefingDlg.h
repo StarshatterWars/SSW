@@ -423,6 +423,7 @@ protected:
     void NextMissionTarget();
     void CycleMissionTarget(int32 Direction);
     void UpdateMissionTargetCamera();
+    TSharedPtr<class FStationPA> StationPA;
     bool UpdateOrionReadyingRoom(APlayerController& PC, Ship& Player);
     void CloseOrionReadyingRoom();
     void StartOrionBriefing(APlayerController& PC, class AStarshatterWarsCharacter& Character);

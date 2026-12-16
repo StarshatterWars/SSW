@@ -221,6 +221,7 @@
 #include "Mission.h"
 #include "MissionInfo.h"
 #include "AudioRouting.h"
+#include "StationPA.h"
 #include "HAL/IConsoleManager.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "StarSystem.h"
@@ -1655,6 +1656,7 @@ void UMissionBriefingDlg::CloseEmptySectorPreview(bool bPreserveSimulation)
 {
     if (bClosingMissionPreview) return;
     TGuardValue<bool> ClosingGuard(bClosingMissionPreview, true);
+    StationPA.Reset();
     CloseOrionReadyingRoom();
     // Close callbacks/input before their Ship* and MissionEvent* sources die.
     ClearTravelPresentation();
@@ -5153,6 +5155,7 @@ void UMissionBriefingDlg::UpdateMissionTargetCamera()
     Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
     if (!Player || !Region || !Region->GetShips().contains(Player) || Player->IsDead())
     {
+        StationPA.Reset();
         CloseOrionReadyingRoom();
         if (MissionCameraRig)
         {
@@ -5161,7 +5164,12 @@ void UMissionBriefingDlg::UpdateMissionTargetCamera()
         }
         return;
     }
-    if (UpdateOrionReadyingRoom(*PC, *Player))
+    const bool bWalking = UpdateOrionReadyingRoom(*PC, *Player);
+    const bool bDocked = Player->GetDock() && Player->GetFlightPhase() < EOPSMode::LOCKED;
+    FStationPA::Update(StationPA, *World, bDocked && PC->IsLocalController() ? Player->GetCarrier() : nullptr,
+        bGroundBriefingRoom, bWalking && OrionReadyingPawn.IsValid() && PC->GetPawn()==OrionReadyingPawn.Get(),
+        bOrionBriefingPlaying);
+    if (bWalking)
     {
         if (MissionCameraRig)
             MissionCameraRig->HideOverviewCompass();

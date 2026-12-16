@@ -17,17 +17,22 @@ for path in base.glob('Sci Fi */fbx/*.fbx'):
  out=Path(bpy.path.abspath(os.getcwd()))/'ArtSource/GameFBX/OrionEquipment/Logistics'
  out.mkdir(exist_ok=True,parents=True)
  mats={}
+ settings={}
  def material(m):
-  r,g,b=(m.diffuse_color[:3] if m else (.3,.3,.3))
-  if r>g*1.4 and r>b*1.4:key='Amber'
-  elif g>r*1.4 or b>r*1.4:key='Blue'
-  elif r<.15:key='Rubber'
-  elif r<.32:key='Gunmetal'
-  elif r>.68:key='Steel'
-  else:key='Titanium'
+  import hashlib,json
+  assert m
+  n=next((node for node in m.node_tree.nodes if node.type=='BSDF_PRINCIPLED'),None) if m.use_nodes else None
+  assert not n or not n.inputs['Base Color'].is_linked
+  rgb=n.inputs['Base Color'].default_value[:3] if n else m.diffuse_color[:3]
+  pbr=[round(v,7) for v in (*rgb,n.inputs['Metallic'].default_value if n else m.metallic,n.inputs['Roughness'].default_value if n else m.roughness)]
+  key='Fab_'+hashlib.sha256(json.dumps(pbr).encode()).hexdigest()[:12]
   if key not in mats:
-   mats[key]=bpy.data.materials.new('Logistics'+key)
-   mats[key].diffuse_color=dict(Amber=(.85,.32,.025,1.),Blue=(.05,.19,.32,1.),Rubber=(.032,.04,.05,1.),Gunmetal=(.1,.145,.18,1.),Steel=(.58,.64,.69,1.),Titanium=(.27,.36,.45,1.))[key]
+   mat=bpy.data.materials.new(key)
+   mat.diffuse_color=(*rgb,1)
+   mat.metallic=pbr[3]
+   mat.roughness=pbr[4]
+   mats[key]=mat
+   settings[key]=pbr
   return mats[key]
  bpy.ops.object.select_all(action='DESELECT')
  for o in obs:
@@ -60,3 +65,5 @@ for path in base.glob('Sci Fi */fbx/*.fbx'):
   bpy.ops.object.mode_set(mode='OBJECT')
  bpy.ops.export_scene.fbx(filepath=str(out/(name+'.fbx')),use_selection=True,object_types={'MESH'},axis_forward='-Y',axis_up='Z',apply_unit_scale=True,mesh_smooth_type='FACE',bake_anim=False)
  print('EXPORTED',name,o.dimensions,len(o.data.loop_triangles),[m.name for m in o.data.materials],flush=True)
+ import json
+ (out/(name+'.json')).write_text(json.dumps({m.name:settings[m.name] for m in o.data.materials},indent=2)+'\n',encoding='utf8')

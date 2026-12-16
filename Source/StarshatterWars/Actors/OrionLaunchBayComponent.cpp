@@ -2279,7 +2279,9 @@ void UOrionLaunchBayComponent::PlayAmbientAnnouncement()
         return;
 
     const bool bIsArchon = FCStringAnsi::Stricmp(Carrier->GetObserverName(), "Archon") == 0;
-    if (bIsArchon && !ArchonAnnouncementBank)
+    // Mission playback owns the other station banks. Keep Archon on its dedicated voice.
+    if (!bIsArchon) return;
+    if (!ArchonAnnouncementBank)
         ArchonAnnouncementBank = LoadObject<UArchonAnnouncementBank>(nullptr,
             TEXT("/Game/Audio/Announcements/Archon/DA_ArchonAnnouncements.DA_ArchonAnnouncements"), nullptr, LOAD_NoWarn);
 

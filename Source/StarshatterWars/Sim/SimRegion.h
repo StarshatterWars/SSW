@@ -111,9 +111,9 @@ public:
     // Region data:
     const char*     GetName() const { return name; }
     int             GetType() const { return type; }
-    StarSystem*     GetSystem() { return star_system; }
+    StarSystem*     GetSystem() const { return star_system; }
     OrbitalRegion*  GetOrbitalRegion() { return orbital_region; }
-    Terrain*        GetTerrain() { return terrain; }
+    Terrain*        GetTerrain() const { return terrain; }
 
     FVector         GetLocation() const;
 

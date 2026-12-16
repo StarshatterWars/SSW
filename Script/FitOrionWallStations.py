@@ -1,6 +1,6 @@
-"""Fit usable wall stations into open bays in Orion's baked Deck 6-14 room sections.
+"""Fit usable wall stations into open bays in Orion's baked Deck 5-14 room sections.
 
-Run via Unreal Python with -OrionFitWrite to apply. Without the flag this checks
+Use -OrionCommandOnly to select Deck 5. Run via Unreal Python with -OrionFitWrite to apply. Without the flag this checks
 the saved inventory and reports candidate changes without saving any assets.
 """
 from collections import Counter
@@ -79,11 +79,19 @@ counts = Counter()
 inspected = Counter()
 reviews = {}
 report = []
-for deck in range(6,15):
+for deck in ([5] if '-OrionCommandOnly' in u.SystemLibrary.get_command_line() else range(5,15)):
     data = doc['decks'][str(deck)]
     actors = {a['actor']:a for a in data['authored_room_actors']}
     for room in data['rooms']:
         kinds = recipe(room['name'])
+        if deck == 5:
+            kinds = {
+                'Briefing': ['StraightConsole', 'TransitBench'],
+                'Planning': ['StraightConsole', 'ServiceRack', 'StraightConsole', 'ServiceRack'],
+                'Duty offices': ['StraightConsole', 'ServiceRack', 'ServiceRack', 'StraightConsole'],
+                'Crew services': ['TransitBench', 'StraightConsole', 'TransitBench', 'ServiceRack'],
+                'Training': ['StraightConsole', 'TransitBench', 'TransitBench', 'StraightConsole'],
+            }.get(room['name'], [])
         if not kinds or not room.get('authored_room_actors') or room.get('sublevel') or not room.get('bounds'):
             continue
         actor = actors[room['authored_room_actors'][0]]
