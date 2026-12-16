@@ -1,0 +1,1335 @@
+{
+  "source": "13d45e87d",
+  "build": "20261216-041041Z",
+  "scope": "Static reference evidence and separate isolated SSW editor observations. No reference games launched.",
+  "eve": {
+    "version": "24.02",
+    "build": 3714173,
+    "tool": "xdis Python 2.7 reader",
+    "coverage": "Selected modules only. Call candidates reflect decoded instructions, names are metadata. Neither demonstrates execution.",
+    "modules": [
+      {
+        "id": "E00",
+        "member": "eveAssets/assetSearching.pyj",
+        "pycSHA256": "36b48708fea8af2b27a3a5471795ace0a7b111587f21e1a66c8839fdd28bb84e",
+        "indexed": 8,
+        "checks": []
+      },
+      {
+        "id": "E01",
+        "member": "eveAssets/assetSearchUtil.pyj",
+        "pycSHA256": "bf2ead7561d16d5a1e8247e1540b6e8ad205dc630e53127596babcd0bdd058a9",
+        "indexed": 61,
+        "checks": [
+          {
+            "method": "MatchMinimumQuantity",
+            "sourceLine": 169,
+            "directCallCandidates": [
+              "append",
+              "int"
+            ],
+            "names": []
+          },
+          {
+            "method": "MatchMaximumQuantity",
+            "sourceLine": 181,
+            "directCallCandidates": [
+              "append",
+              "int"
+            ],
+            "names": []
+          }
+        ]
+      },
+      {
+        "id": "E02",
+        "member": "evefleet/fleetAdvertObject.pyj",
+        "pycSHA256": "7f553c741df394f501bb291962253a3b76fc70eed57db0d1a6c80de33f40b475",
+        "indexed": 62,
+        "checks": []
+      },
+      {
+        "id": "E03",
+        "member": "evefleet/watchListOrder.pyj",
+        "pycSHA256": "f882b61846f345d73be23f688929dd201c2812b155ebe4477ac33641a8d84212",
+        "indexed": 13,
+        "checks": [
+          {
+            "method": "UpdateNumColumns",
+            "sourceLine": 19,
+            "directCallCandidates": [
+              "extend",
+              "get"
+            ],
+            "names": [
+              "fleet_watchlist_twoColumns",
+              "_column1",
+              "_column2"
+            ]
+          },
+          {
+            "method": "UpdateOrder",
+            "sourceLine": 30,
+            "directCallCandidates": [
+              "_AddToIdx",
+              "_GetAdjustedIdx"
+            ],
+            "names": [
+              "_column2",
+              "_column1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E04",
+        "member": "eveplanet/client/routeReplace.pyj",
+        "pycSHA256": "d47c3c2614447bfe12884cdf2840d61c708367d088557a39426c21c078d293c6",
+        "indexed": 11,
+        "checks": []
+      },
+      {
+        "id": "E05",
+        "member": "shipfitting/multiFitMenu.pyj",
+        "pycSHA256": "981d57924e6dd41f92203be3744086ab46fcb9ea49c2d6e03ac60d899bd410af",
+        "indexed": 3,
+        "checks": []
+      },
+      {
+        "id": "E06",
+        "member": "eve/client/script/environment/fittingSvc.pyj",
+        "pycSHA256": "7a5a0f90a1d1efd8b79dbbba09156bcc926d12969dbe34659b050351b8d88a1c",
+        "indexed": 102,
+        "checks": []
+      },
+      {
+        "id": "E07",
+        "member": "eve/client/script/parklife/fleetSvc.pyj",
+        "pycSHA256": "13cc1024edd33c40e6bd0dd4fd9c2911a2565f89fd30af4027927dfab5ab9691",
+        "indexed": 244,
+        "checks": [
+          {
+            "method": "SetDamageUpdates",
+            "sourceLine": 515,
+            "directCallCandidates": [
+              "RegisterForDamageUpdates"
+            ],
+            "names": [
+              "isDamageUpdates",
+              "RegisterForDamageUpdates"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E08",
+        "member": "eve/client/script/ui/shared/agencyNew/ui/contentPagesUI/fleetupUI/fleetRegisterController.pyj",
+        "pycSHA256": "68725efb0911a58137309894a89fc7e55f6c772cbea4540c2cd0440988e7baed",
+        "indexed": 6,
+        "checks": []
+      },
+      {
+        "id": "E09",
+        "member": "eve/client/script/ui/shared/bookmarks/bookmarkLocationWindow.pyj",
+        "pycSHA256": "4dc6920d179f461cc8b5a19db97bb93acfa35eb4b9e062331c74f2787ffc7ce4",
+        "indexed": 18,
+        "checks": []
+      },
+      {
+        "id": "E10",
+        "member": "eve/client/script/ui/shared/bookmarks/bookmarkSvc.pyj",
+        "pycSHA256": "8b0c60f51afc7ca2092126897c77070aeaf268f0a4472446a4225a8b28698cd6",
+        "indexed": 73,
+        "checks": [
+          {
+            "method": "GetPersonalAndSharedFolders",
+            "sourceLine": 113,
+            "directCallCandidates": [
+              "GetFolders",
+              "add",
+              "set"
+            ],
+            "names": []
+          },
+          {
+            "method": "RemoveExpiredBookmarks",
+            "sourceLine": 186,
+            "directCallCandidates": [
+              "GetWallclockTime",
+              "items"
+            ],
+            "names": [
+              "expiry",
+              "locationID"
+            ]
+          },
+          {
+            "method": "OnSharedBookmarksFolderUpdated",
+            "sourceLine": 222,
+            "directCallCandidates": [
+              "LogInfo",
+              "RefreshUIOnUpdate",
+              "_AddBookmarksToCache",
+              "_AddSubfolderToCache",
+              "_RemoveBookmarksFromCache",
+              "_RemoveSubfolderFromCache",
+              "_UpdateFolderInCache",
+              "_UpdateSubfolderName"
+            ],
+            "names": [
+              "BOOKMARKS_UPDATED",
+              "FOLDER_UPDATED",
+              "_UpdateFolderInCache",
+              "SUBFOLDER_UPDATED",
+              "_UpdateSubfolderName",
+              "RefreshUIOnUpdate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E11",
+        "member": "eve/client/script/ui/shared/bookmarks/linkedBookmarkFolderWindow.pyj",
+        "pycSHA256": "75ccb1d1aac69f37fe5b53e22ff5f83e8fae6459be93b244c9e1b3b9c23b19de",
+        "indexed": 11,
+        "checks": [
+          {
+            "method": "AddAccessGroupRow",
+            "sourceLine": 258,
+            "directCallCandidates": [
+              "AddRow",
+              "access_group_link",
+              "max"
+            ],
+            "names": []
+          },
+          {
+            "method": "AddFolder",
+            "sourceLine": 281,
+            "directCallCandidates": [
+              "Close",
+              "GetService"
+            ],
+            "names": []
+          }
+        ]
+      },
+      {
+        "id": "E12",
+        "member": "eve/client/script/ui/shared/fitting/multiFitWnd.pyj",
+        "pycSHA256": "c6aa7080cbee0bb09b7964ad5b14878ef6f068edc3fa5541185133b1132ff7df",
+        "indexed": 53,
+        "checks": [
+          {
+            "method": "_GetMaxAvailabeAndMissingForFullFit",
+            "sourceLine": 449,
+            "directCallCandidates": [
+              "GetMaxAvailabeAndMissingForFullFit",
+              "GetService",
+              "GetValue",
+              "iteritems"
+            ],
+            "names": [
+              "equipmentLocationCombo",
+              "GetQtyInLocationByTypeIDs",
+              "GetMaxAvailabeAndMissingForFullFit"
+            ]
+          },
+          {
+            "method": "RefreshOnItemChanged_throttled",
+            "sourceLine": 662,
+            "directCallCandidates": [
+              "RefreshInventory"
+            ],
+            "names": []
+          }
+        ]
+      },
+      {
+        "id": "E13",
+        "member": "eve/client/script/ui/shared/fittingScreen/ghostFittingSvc.pyj",
+        "pycSHA256": "bee2edc86af001eca5a6abecb7dc680e49cb56e205eec73a2ec5ad1377072cdf",
+        "indexed": 133,
+        "checks": [
+          {
+            "method": "TryExitSimulation",
+            "sourceLine": 700,
+            "directCallCandidates": [
+              "GetService"
+            ],
+            "names": [
+              "IsShipSimulated"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E14",
+        "member": "eve/client/script/ui/shared/fittingScreen/shipFittingSimulationButton.pyj",
+        "pycSHA256": "1b252b22abe221adea5c1b1e6043de032d177db547d69be1c64f3da0af63f55f",
+        "indexed": 10,
+        "checks": []
+      },
+      {
+        "id": "E15",
+        "member": "eve/client/script/ui/shared/fleet/fleetbroadcast.pyj",
+        "pycSHA256": "68fd190c2dce9d58257690e63434d254d2af2d056ecfbec30470f7c974dea14e",
+        "indexed": 47,
+        "checks": [
+          {
+            "method": "LoadAllHistory",
+            "sourceLine": 133,
+            "directCallCandidates": [
+              "GetByLabel",
+              "LoadBroadcastHistory",
+              "LoadLootHistory",
+              "LoadMemberHistory",
+              "extend"
+            ],
+            "names": [
+              "LoadBroadcastHistory",
+              "LoadMemberHistory",
+              "LoadLootHistory"
+            ]
+          },
+          {
+            "method": "OnFleetBroadcastFilterChange",
+            "sourceLine": 297,
+            "directCallCandidates": [
+              "RefreshBroadcastHistory"
+            ],
+            "names": [
+              "RefreshBroadcastHistory"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E16",
+        "member": "eve/client/script/ui/shared/fleet/fleetBroadcastCont.pyj",
+        "pycSHA256": "d6e14f896cc19ffd15d9609b716b4095da66786020db8a3abacfc0f33c1d0e3f",
+        "indexed": 25,
+        "checks": []
+      },
+      {
+        "id": "E17",
+        "member": "eve/client/script/ui/shared/fleet/fleetCompositionWnd.pyj",
+        "pycSHA256": "548a0b5fb5868fac6adb28e49414e9c24c809f09fe509d944d25153bed716b82",
+        "indexed": 14,
+        "checks": [
+          {
+            "method": "OnFilterEdit",
+            "sourceLine": 225,
+            "directCallCandidates": [
+              "LoadComposition"
+            ],
+            "names": []
+          }
+        ]
+      },
+      {
+        "id": "E18",
+        "member": "eve/client/script/ui/shared/fleet/fleetfinder.pyj",
+        "pycSHA256": "d0e32e7d7c59bfa1e64d4c0850d4294cf229fc00244c3f8c7dd43980e8303500",
+        "indexed": 33,
+        "checks": []
+      },
+      {
+        "id": "E19",
+        "member": "eve/client/script/ui/shared/fleet/fleetFormations.pyj",
+        "pycSHA256": "70b9174d4436c8ca1f649a87cb518ab01d7a20dc1ce149215ebbffb9bec05c98",
+        "indexed": 44,
+        "checks": [
+          {
+            "method": "OnFormationSelected",
+            "sourceLine": 141,
+            "directCallCandidates": [
+              "Set",
+              "ShowHideSizeSelection",
+              "ShowHideSpacingSelection"
+            ],
+            "names": [
+              "FLEET_FORMATION_SETTING",
+              "formationSizeSelection",
+              "ShowHideSpacingSelection",
+              "formationSpacingSelection"
+            ]
+          },
+          {
+            "method": "OnFormationSizeSelected",
+            "sourceLine": 146,
+            "directCallCandidates": [
+              "Set"
+            ],
+            "names": [
+              "FLEET_FORMATION_SIZE_SETTING"
+            ]
+          },
+          {
+            "method": "OnFormationSpacingSelected",
+            "sourceLine": 149,
+            "directCallCandidates": [
+              "Set"
+            ],
+            "names": [
+              "FLEET_FORMATION_SPACING_SETTING"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E20",
+        "member": "eve/client/script/ui/shared/fleet/fleetJoinRequestWnd.pyj",
+        "pycSHA256": "da098f7f1ab198c72db34b545774d64663b7e50b6ec9f1696efbd958e90e193c",
+        "indexed": 5,
+        "checks": []
+      },
+      {
+        "id": "E21",
+        "member": "eve/client/script/ui/shared/fleet/fleetWatchList.pyj",
+        "pycSHA256": "b92c28a7525d34deaeb857255d439ca44e8c0b185677219efc058eb5dcdad482",
+        "indexed": 75,
+        "checks": [
+          {
+            "method": "OnFleetBroadcast_Local",
+            "sourceLine": 115,
+            "directCallCandidates": [
+              "AddBroadcastIcon"
+            ],
+            "names": [
+              "fleetBroadcastConst",
+              "iconsByBroadcastType",
+              "AddBroadcastIcon",
+              "broadcastLabel"
+            ]
+          },
+          {
+            "method": "SetDamageUpdates",
+            "sourceLine": 197,
+            "directCallCandidates": [
+              "FleetSvc",
+              "UpdateAll",
+              "UpdateColumnDisplay"
+            ],
+            "names": [
+              "SetDamageUpdates",
+              "UpdateColumnDisplay",
+              "UpdateAll"
+            ]
+          },
+          {
+            "method": "OnFleetWatchlistColorChanged",
+            "sourceLine": 311,
+            "directCallCandidates": [
+              "UpdateAll"
+            ],
+            "names": [
+              "UpdateAll"
+            ]
+          },
+          {
+            "method": "UpdateDamage",
+            "sourceLine": 571,
+            "directCallCandidates": [
+              "GetService",
+              "HideDamageDisplay",
+              "SetShipIconDisplay",
+              "UpdateDamage"
+            ],
+            "names": [
+              "IsDamageUpdates",
+              "HideDamageDisplay",
+              "UpdateDamage",
+              "SpColorMorphTo",
+              "eveColor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E22",
+        "member": "eve/client/script/ui/shared/infoPanels/infoPanelRoute.pyj",
+        "pycSHA256": "773d0a730b152c416d3badc9ffbbb927025d09cbdb110c29c8e29cac252656f3",
+        "indexed": 71,
+        "checks": [
+          {
+            "method": "OnRadioBtnRouteType",
+            "sourceLine": 283,
+            "directCallCandidates": [
+              "GetService"
+            ],
+            "names": [
+              "SetAutopilotRouteType"
+            ]
+          },
+          {
+            "method": "OnCheckBoxAvoidSystems",
+            "sourceLine": 320,
+            "directCallCandidates": [
+              "Get",
+              "GetService",
+              "prompt_player_fsd_dialog"
+            ],
+            "names": [
+              "SetSystemAvoidance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E23",
+        "member": "eve/client/script/ui/shared/neocom/contracts/contracts.pyj",
+        "pycSHA256": "07386f49bc912285e28a30e6727b8ccd33c350e7ef266ad055beac6463c5f191",
+        "indexed": 83,
+        "checks": [
+          {
+            "method": "GetRouteSecurityWarning",
+            "sourceLine": 370,
+            "directCallCandidates": [
+              "FormatGenericList",
+              "GetSecurityClassText",
+              "GetService",
+              "add",
+              "append",
+              "get_modified_security_class",
+              "len",
+              "set"
+            ],
+            "names": [
+              "GetNoRouteFoundText"
+            ]
+          },
+          {
+            "method": "DeliverCourierContractFromItemID",
+            "sourceLine": 1044,
+            "directCallCandidates": [
+              "CompleteContract",
+              "GetBasicContractInfoFromItemID",
+              "UserError"
+            ],
+            "names": [
+              "GetBasicContractInfoFromItemID",
+              "contractID",
+              "CompleteContract"
+            ]
+          },
+          {
+            "method": "FindCourierContractFromItemID",
+            "sourceLine": 1052,
+            "directCallCandidates": [
+              "GetBasicContractInfoFromItemID",
+              "ShowContract",
+              "UserError"
+            ],
+            "names": [
+              "GetBasicContractInfoFromItemID",
+              "ShowContract",
+              "contractID"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E24",
+        "member": "eve/client/script/ui/shared/neocom/contracts/contractsDetailsWnd.pyj",
+        "pycSHA256": "3934a0411b5ed4a0fec8d23b78e46dbf884c68c40f4b167f7d3eb76c1268f5f1",
+        "indexed": 42,
+        "checks": []
+      },
+      {
+        "id": "E25",
+        "member": "eve/client/script/ui/shared/neocom/contracts/contractsearch.pyj",
+        "pycSHA256": "f89766f78aaebde2b7ccae338c56d0ab441b47f708eb859dc5f0064a2a1763a8",
+        "indexed": 98,
+        "checks": []
+      },
+      {
+        "id": "E26",
+        "member": "eve/client/script/ui/shared/neocom/contracts/createContractWnd.pyj",
+        "pycSHA256": "3880d437c996b4bb79562a88451ad6cfe06c47806cdf60b5bce403b9b47a1978",
+        "indexed": 103,
+        "checks": [
+          {
+            "method": "CopyContract",
+            "sourceLine": 223,
+            "directCallCandidates": [
+              "FindItemToSellInHangar",
+              "FindMissingBlueprints",
+              "FindMissingTypesAndQty",
+              "Get",
+              "GetMissingTypesTxt",
+              "GetSellAndRequestedItems",
+              "GetService",
+              "dict",
+              "itervalues",
+              "new"
+            ],
+            "names": [
+              "contract",
+              "CopyContractObject",
+              "GetItemsInDockableLocation",
+              "FindMissingTypesAndQty",
+              "FindMissingBlueprints",
+              "GetMissingTypesTxt"
+            ]
+          },
+          {
+            "method": "GetDurationAndExpireTimes",
+            "sourceLine": 527,
+            "directCallCandidates": [
+              "Get",
+              "append",
+              "getattr"
+            ],
+            "names": []
+          }
+        ]
+      },
+      {
+        "id": "E27",
+        "member": "eve/client/script/ui/shared/neocom/journal.pyj",
+        "pycSHA256": "6eec879b2f3a2e9d0878b5b5bd586fb2a6204774e02544e439e63c6cd6f771c5",
+        "indexed": 70,
+        "checks": []
+      },
+      {
+        "id": "E28",
+        "member": "eve/client/script/ui/shared/neocom/wallet/panels/personal/personalTransactionsPanel.pyj",
+        "pycSHA256": "6ab6834d0162dcfc9c38d23766e295517251b9faa5a7adf01f4d2f229491d181",
+        "indexed": 3,
+        "checks": []
+      },
+      {
+        "id": "E29",
+        "member": "eve/client/script/ui/station/repairshop/base_repairshop.pyj",
+        "pycSHA256": "c27fd14c578a2b5215e2b1bb96319f6f041b7f170278ab3071947e68c3e180e4",
+        "indexed": 28,
+        "checks": [
+          {
+            "method": "DisplayRepairQuote",
+            "sourceLine": 255,
+            "directCallCandidates": [
+              "DisplayButtons",
+              "GetActiveShip",
+              "GetByLabel",
+              "GetFromClass",
+              "GetName",
+              "GetService",
+              "HideButtons",
+              "SetHint",
+              "SetLabel",
+              "Show",
+              "append",
+              "ceil"
+            ],
+            "names": [
+              "GetRepairQuotes",
+              "damage",
+              "costToRepairOneUnitOfDamage",
+              "avgDamageLabel"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "nexus": {
+    "target": "nexus_DX9.exe",
+    "sha256": "02dff4b7a9f32c03734dcfad4432e67a5ba06f7f55ff7f015abef4dd10566497",
+    "provider": "Ghidra 12.2",
+    "overview": "ev_e9f6066e1b6f934b0a3fed72acc4e429b9bb178ce9bab18a793013cbb42b1e08",
+    "strings": "ev_3902ee2cb80c271487c7b2d4d5b2b6d554f53bbd55518d0643cb84299c16248c",
+    "trace": [
+      {
+        "query": "debcap_CREW_LEVEL_UPGRADES",
+        "trace": "ev_d978f092fb2e488b4b8f4913bb88d7e74b13d49fb2d47f1dfa10b5829d57b096",
+        "uses": [
+          {
+            "string": "0x743030",
+            "reference": "0x54f0dd",
+            "fn": "0x54f020"
+          }
+        ]
+      },
+      {
+        "query": "Objective_%u_%u_fail",
+        "trace": "ev_524ea2f97e075832fb31b5f71b8e4477a6086bbf1ce0f3784c3824db97c3994a",
+        "uses": [
+          {
+            "string": "0x7431e4",
+            "reference": "0x5503b3",
+            "fn": "0x5501b0"
+          }
+        ]
+      },
+      {
+        "query": "debcap_Evacuated",
+        "trace": "ev_e2f4640b586bc6ee63273dc0237b0cf8630aa2e8bfd502aee896f0e6655095a5",
+        "uses": [
+          {
+            "string": "0x742fe8",
+            "reference": "0x54e986",
+            "fn": "0x54e7c0"
+          }
+        ]
+      },
+      {
+        "query": "fltt_SquadronAvail",
+        "trace": "ev_ac9402a4f2ef37f18645d85a9ba0800985cad0b416b1db9497c9299574489258",
+        "uses": [
+          {
+            "string": "0x743f6c",
+            "reference": "0x5594d2",
+            "fn": "0x559480"
+          },
+          {
+            "string": "0x743f6c",
+            "reference": "0x5857c2",
+            "fn": "0x585770"
+          }
+        ]
+      },
+      {
+        "query": "fltcap_SISkillPoints",
+        "trace": "ev_bd0f34dc9ec4d29b3175dfc187c403d862fb884d03fbbd60d44d9d97fb1c25c0",
+        "uses": [
+          {
+            "string": "0x745708",
+            "reference": "0x568a3f",
+            "fn": "0x568720"
+          }
+        ]
+      },
+      {
+        "query": "uAddMedal",
+        "trace": "ev_98d76ea9e35d201db8be249f0eb7cc1f9e0f223af4a51732048b19997107fbd0",
+        "uses": [
+          {
+            "string": "0x739444",
+            "reference": "0x4d7ec0",
+            "fn": "0x4d7ec0"
+          }
+        ]
+      },
+      {
+        "query": "SetObjectivePrimary",
+        "trace": "ev_a5f9e06cca3bf8d027da6b3ab8d77bcc3b99f010cd336c2120bd03b22df74a0e",
+        "uses": [
+          {
+            "string": "0x73bf88",
+            "reference": "0x4e6050",
+            "fn": "0x4e6050"
+          }
+        ]
+      },
+      {
+        "query": "transferSquadron",
+        "trace": "ev_5e2b969b5618b48e954d870b2097ecaa91b89d3ec6c3b87bb5b1f0036b024f74",
+        "uses": [
+          {
+            "string": "0x73c7fc",
+            "reference": "0x4e8eb0",
+            "fn": "0x4e8eb0"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "entry": "0x54f020",
+        "refs": "ev_860b3c99aee179e76cf10a76a09ef5d4e28cb368a97f4afda1415a7eadbd3001",
+        "incoming": [
+          [
+            "0x54d6b0",
+            "0x54d6ed",
+            "UNCONDITIONAL_CALL"
+          ]
+        ],
+        "analysis": "ev_4b9d9af1b092f5a2d02c2360af3ede62aa7aca4a3e8d0bd1889f1077b8a5ab43",
+        "labels": [
+          [
+            "0x54f0dd",
+            "debcap_CREW_LEVEL_UPGRADES"
+          ],
+          [
+            "0x54f484",
+            "debcap_MEDALS"
+          ],
+          [
+            "0x54f4ab",
+            "debcap_MEDALS"
+          ],
+          [
+            "0x54f4f3",
+            "debcap_MEDALS"
+          ],
+          [
+            "0x54f4fa",
+            "debcap_MEDALS"
+          ],
+          [
+            "0x54f6e8",
+            "medal_desc_%02u"
+          ],
+          [
+            "0x54f9fc",
+            "debcap_HERO RANK UPGRADES"
+          ],
+          [
+            "0x54fa23",
+            "debcap_HERO RANK UPGRADES"
+          ],
+          [
+            "0x54fa6b",
+            "debcap_HERO RANK UPGRADES"
+          ],
+          [
+            "0x54fa72",
+            "debcap_HERO RANK UPGRADES"
+          ]
+        ]
+      },
+      {
+        "entry": "0x5501b0",
+        "refs": "ev_b988bd3922505cbc54e19fac0d57a49d8a1ea18987f617d131f8e11bc6637ff2",
+        "incoming": [
+          [
+            "0x54da10",
+            "0x54dbf4",
+            "UNCONDITIONAL_CALL"
+          ]
+        ],
+        "analysis": "ev_615ff3b7fa12cc2f83c119f7be9ea1627b50a241471c0910c8b2c484c2efb2d4",
+        "labels": [
+          [
+            "0x550253",
+            "Objective_%u_%u"
+          ],
+          [
+            "0x5502d5",
+            "Objective_%u_%u_succ"
+          ],
+          [
+            "0x5503b3",
+            "Objective_%u_%u_fail"
+          ]
+        ]
+      },
+      {
+        "entry": "0x54e7c0",
+        "refs": "ev_e2be40663aa02a3caf432ee6f2b8f8cc0021d5bf6ec73cf1f438fddb2e0e338f",
+        "incoming": [
+          [
+            "0x54e230",
+            "0x54e379",
+            "UNCONDITIONAL_CALL"
+          ],
+          [
+            "0x54e230",
+            "0x54e728",
+            "UNCONDITIONAL_CALL"
+          ]
+        ],
+        "analysis": "ev_b6fe11e2bfa10e1212f452e3225b772166fcc44d6ac36e91f9fcfa9f595875d6",
+        "labels": [
+          [
+            "0x54e813",
+            "debcap_EvacFmt"
+          ],
+          [
+            "0x54e885",
+            "debcap_ShipDest"
+          ],
+          [
+            "0x54e986",
+            "debcap_Evacuated"
+          ]
+        ]
+      },
+      {
+        "entry": "0x559480",
+        "refs": "ev_4e7e8e85cab91f3def9b42231239a0f64cefba66e2b790e87ef9805ac73cb94e",
+        "incoming": [
+          [
+            null,
+            "0x744b30",
+            "DATA"
+          ]
+        ]
+      },
+      {
+        "entry": "0x585770",
+        "refs": "ev_f94051a176ceea5a870bd8fa1b2c71c44abe560555c2e0e96cd65f793766e7d2",
+        "incoming": [
+          [
+            null,
+            "0x74804c",
+            "DATA"
+          ]
+        ]
+      },
+      {
+        "entry": "0x568720",
+        "refs": "ev_6bbf66b4abb12e026a4c661e509785b1a095b8b98fc03e4352fffd4ec2afdc8f",
+        "incoming": [
+          [
+            "0x568480",
+            "0x568654",
+            "UNCONDITIONAL_CALL"
+          ]
+        ],
+        "analysis": "ev_52e890264b12eec200c10fc77f54374c89cb7412dc7fa1f20dba9ee0809375cf",
+        "labels": [
+          [
+            "0x568755",
+            "Captain"
+          ],
+          [
+            "0x568a3f",
+            "fltcap_SISkillPoints"
+          ],
+          [
+            "0x568abb",
+            "fltcap_SIEngineering"
+          ],
+          [
+            "0x568b2a",
+            "fltcap_SIMilitary"
+          ],
+          [
+            "0x568b9f",
+            "fltcap_SIScience"
+          ],
+          [
+            "0x568c14",
+            "fltcap_SISkillPtAvail"
+          ],
+          [
+            "0x568c8e",
+            "fltcap_SIMedals"
+          ]
+        ]
+      }
+    ]
+  },
+  "starCitizen": {
+    "build": "PTU 5.0.204.47090",
+    "file": "Data\\Libs\\Config\\defaultProfile.xml",
+    "sha256": "b0fbd5b347a68a3143a29b1994d2642c7459e166e6df8b9a37599180c9010e19",
+    "centralCRC": 2762284325,
+    "standardCRC": 2318715889,
+    "integrity": "Provisional. Size and tree verified, standard CRC32 mismatch unresolved.",
+    "nodes": 1515,
+    "attributes": 8324,
+    "observations": [
+      {
+        "node": 843,
+        "action": "moveforward",
+        "key": "w",
+        "activation": "hold"
+      },
+      {
+        "node": 851,
+        "action": "jump",
+        "key": "space",
+        "activation": "press"
+      },
+      {
+        "node": 852,
+        "action": "jump_hold",
+        "key": "space",
+        "activation": ""
+      },
+      {
+        "node": 853,
+        "action": "jump_release",
+        "key": "space",
+        "activation": ""
+      },
+      {
+        "node": 854,
+        "action": "crouch",
+        "key": "c",
+        "activation": "hold_toggle"
+      },
+      {
+        "node": 861,
+        "action": "prone",
+        "key": "lctrl",
+        "activation": "press"
+      },
+      {
+        "node": 866,
+        "action": "sprint",
+        "key": "lshift",
+        "activation": "hold_toggle"
+      },
+      {
+        "node": 867,
+        "action": "walk",
+        "key": "",
+        "activation": "tap"
+      },
+      {
+        "node": 868,
+        "action": "leanleft",
+        "key": "q",
+        "activation": "hold"
+      },
+      {
+        "node": 869,
+        "action": "leanright",
+        "key": "e",
+        "activation": "hold"
+      },
+      {
+        "node": 922,
+        "action": "fixed_speed_increment",
+        "key": "mwheel_up",
+        "activation": "press"
+      },
+      {
+        "node": 923,
+        "action": "fixed_speed_decrement",
+        "key": "mwheel_down",
+        "activation": "press"
+      },
+      {
+        "node": 949,
+        "action": "free_thirdperson_camera",
+        "key": "z",
+        "activation": "hold"
+      }
+    ]
+  },
+  "ssw": {
+    "test": "Orion.GaitReview, Entry, NullRHI",
+    "units": "seconds, cm, cm/s, degrees. Inputs take effect after each sample.",
+    "samples": [
+      {
+        "t": "1",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "1000.0",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "215.4",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "2",
+        "mover": "1",
+        "speed": "155.0",
+        "x": "1144.7",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "222.6",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "3",
+        "mover": "1",
+        "speed": "155.0",
+        "x": "1299.7",
+        "z": "92.15",
+        "camera": "156.15",
+        "distance": "64.0",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "4",
+        "mover": "1",
+        "speed": "155.0",
+        "x": "1454.7",
+        "z": "92.15",
+        "camera": "156.15",
+        "distance": "64.0",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "5",
+        "mover": "1",
+        "speed": "155.0",
+        "x": "1609.7",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "222.6",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "6",
+        "mover": "1",
+        "speed": "420.0",
+        "x": "2002.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "235.0",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "7",
+        "mover": "1",
+        "speed": "420.0",
+        "x": "2422.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "258.7",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "8",
+        "mover": "1",
+        "speed": "420.0",
+        "x": "2842.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "219.2",
+        "yaw": "180.0",
+        "side": "-0.0",
+        "mode": "1"
+      },
+      {
+        "t": "9",
+        "mover": "1",
+        "speed": "700.0",
+        "x": "3501.6",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "272.0",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "10",
+        "mover": "1",
+        "speed": "700.0",
+        "x": "4201.8",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "272.0",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "11",
+        "mover": "1",
+        "speed": "700.0",
+        "x": "4901.8",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "272.0",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "12",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4921.5",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "238.8",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "13",
+        "mover": "0",
+        "speed": "0.0",
+        "x": "4921.5",
+        "z": "92.15",
+        "camera": "146.15",
+        "distance": "145.4",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "0"
+      },
+      {
+        "t": "14",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4921.5",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "238.8",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "15",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4921.5",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "238.8",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "16",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4921.5",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "238.8",
+        "yaw": "0.0",
+        "side": "0.0",
+        "mode": "1"
+      },
+      {
+        "t": "17",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4921.5",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      },
+      {
+        "t": "18",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      },
+      {
+        "t": "19",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "57.15",
+        "camera": "137.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      },
+      {
+        "t": "20",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "291.25",
+        "camera": "371.25",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "3"
+      },
+      {
+        "t": "21",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      },
+      {
+        "t": "22",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      },
+      {
+        "t": "23",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      },
+      {
+        "t": "24",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "5"
+      },
+      {
+        "t": "25",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "5"
+      },
+      {
+        "t": "26",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      },
+      {
+        "t": "27",
+        "mover": "1",
+        "speed": "0.0",
+        "x": "4753.1",
+        "z": "92.15",
+        "camera": "172.15",
+        "distance": "241.4",
+        "yaw": "0.0",
+        "side": "35.0",
+        "mode": "1"
+      }
+    ]
+  }
+}
