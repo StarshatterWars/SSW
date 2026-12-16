@@ -1028,7 +1028,10 @@ ShipAI::FindObjectiveFormation()
     m.Rotate(0, 0, lead->GetCompassHeading() - PI);
     // Legacy Point * Matrix is a row-vector product. Matrix * FVector
     // in the port has different semantics, so spell out the original product.
-    const FVector& f = formation_delta;
+    const auto* Orders = ship->GetRadioOrders();
+    const bool bGroupFlight = Orders && Orders->GetFormation() >= INSTRUCTION_FORMATION::DIAMOND &&
+        ship->GetFlightPhase() == EOPSMode::ACTIVE && lead->GetFlightPhase() == EOPSMode::ACTIVE;
+    const FVector f = formation_delta * (bGroupFlight ? Orders->GetIntervalScale() : 1.);
     obj_w += FVector(m(0,0)*f.X + m(1,0)*f.Y + m(2,0)*f.Z,
                      m(0,1)*f.X + m(1,1)*f.Y + m(2,1)*f.Z,
                      m(0,2)*f.X + m(1,2)*f.Y + m(2,2)*f.Z);

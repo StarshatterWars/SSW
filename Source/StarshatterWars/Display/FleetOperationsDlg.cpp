@@ -199,6 +199,9 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
     ];
 
     auto Formations = SNew(SHorizontalBox);
+    Formations->AddSlot().AutoWidth().Padding(3)
+        [SNew(SButton).Text_Lambda([this](){ return FText::Format(INVTEXT("Next spacing {0}x"), FText::AsNumber(FormationInterval)); })
+        .OnClicked_Lambda([this](){ FormationInterval = FormationInterval >= 2. ? 1. : FormationInterval + .5; return FReply::Handled(); })];
     AddOrder(*Formations, INVTEXT("Diamond"), RadioMessageAction::GO_DIAMOND);
     AddOrder(*Formations, INVTEXT("Spread"), RadioMessageAction::GO_SPREAD);
     AddOrder(*Formations, INVTEXT("Box"), RadioMessageAction::GO_BOX);
@@ -263,6 +266,20 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
     auto Broadcasts = SNew(SHorizontalBox);
     Broadcasts->AddSlot().AutoWidth().Padding(3)
         [SNew(SButton).Text(INVTEXT("Toggle pin for targeted ship")).OnClicked_UObject(this, &UFleetOperationsDlg::ToggleWatchedShip)];
+    Broadcasts->AddSlot().AutoWidth().Padding(3)
+        [SNew(SButton).Text(INVTEXT("Forget absent pins")).OnClicked_Lambda([this]()
+        {
+            Ship* Commander = FleetPlayer();
+            const FString Key = WatchlistConfigKey();
+            if (!Commander || !GConfig || Key.IsEmpty()) return FReply::Handled();
+            TSet<FGuid> Present;
+            for (Ship* Member : CommandedGroup(*Commander)) Present.Add(Member->GetHullId());
+            TArray<FString> Kept;
+            for (const auto& Id : ReadWatchedHulls()) if (Present.Contains(Id)) Kept.Add(Id.ToString());
+            GConfig->SetArray(TEXT("Starshatter.FleetWatchlist"), *Key, Kept, GGameUserSettingsIni);
+            GConfig->Flush(false, GGameUserSettingsIni);
+            return FReply::Handled();
+        })];
     AddOrder(*Broadcasts, INVTEXT("Rally"), RadioMessageAction::MOVE_PATROL);
     AddOrder(*Broadcasts, INVTEXT("Request cover"), RadioMessageAction::COVER_ME);
     AddOrder(*Broadcasts, INVTEXT("Attack priority target"), RadioMessageAction::ATTACK);
@@ -320,9 +337,21 @@ FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortCo
             Message->AddTarget(AttackTarget);
         if (Action == RadioMessageAction::MOVE_PATROL)
             Message->SetLocation(Player->GetLocation());
+        const uint32 Before = Member->GetRadioOrders() ? Member->GetRadioOrders()->GetOrderRevision() : 0;
         RadioTraffic::Transmit(Message);
         ++Count;
         const bool bConfirmed = ReflectsOrder(*Member, Action, EscortTarget);
+        auto* Active = Member->GetRadioOrders();
+        const bool bShape = Action == RadioMessageAction::GO_BOX || Action == RadioMessageAction::GO_DIAMOND ||
+            Action == RadioMessageAction::GO_TRAIL || Action == RadioMessageAction::GO_SPREAD;
+        if (bShape && bConfirmed && Active) Active->SetIntervalScale(FormationInterval);
+        const bool bTrack = !bShape && bConfirmed && Active && Active->GetRadioAction() == Action &&
+            Active->GetOrderRevision() != Before && Active->GetStatus() <= INSTRUCTION_STATUS::ACTIVE;
+        Issued.Insert(FIssuedOrder{Member->GetHullId(), Member->GetIdentity(), Active ? Active->GetOrderRevision() : 0, Action,
+            FString::Printf(TEXT("%s UTC  %hs  %hs  %s"), *FDateTime::UtcNow().ToString(TEXT("%H:%M:%S")),
+                Member->GetName(), RadioMessage::ActionName(Action), bConfirmed ? TEXT("acknowledged") : TEXT("sent")),
+            bTrack ? FString() : FString(TEXT("no completion report"))}, 0);
+        if (Issued.Num() > 64) Issued.Pop();
         Acknowledged += bConfirmed ? 1 : 0;
         LatestShipOrders.Add(Member->GetIdentity(), FString::Printf(TEXT("%hs (%s)"), RadioMessage::ActionName(Action),
             bConfirmed ? TEXT("acknowledged") : TEXT("awaiting confirmation")));
@@ -423,9 +452,9 @@ FString UFleetOperationsDlg::WatchlistConfigKey() const
     return ActiveSlot.IsEmpty() ? Players->GetSlotName() : ActiveSlot;
 }
 
-TSet<FGuid> UFleetOperationsDlg::ReadWatchedHulls() const
+TArray<FGuid> UFleetOperationsDlg::ReadWatchedHulls() const
 {
-    TSet<FGuid> Hulls;
+    TArray<FGuid> Hulls;
     const FString Key = WatchlistConfigKey();
     if (GConfig && !Key.IsEmpty())
     {
@@ -435,7 +464,7 @@ TSet<FGuid> UFleetOperationsDlg::ReadWatchedHulls() const
         {
             FGuid Hull;
             if (FGuid::Parse(Entry, Hull) && Hull.IsValid())
-                Hulls.Add(Hull);
+                Hulls.AddUnique(Hull);
         }
     }
     return Hulls;
@@ -453,14 +482,14 @@ FReply UFleetOperationsDlg::ToggleWatchedShip()
         const FString Key = WatchlistConfigKey();
         if (GConfig && !Key.IsEmpty())
         {
-            TSet<FGuid> WatchedHulls = ReadWatchedHulls();
+            TArray<FGuid> WatchedHulls = ReadWatchedHulls();
             if (!WatchedHulls.Remove(Hull))
-                WatchedHulls.Add(Hull);
+                WatchedHulls.AddUnique(Hull);
 
             TArray<FString> Entries;
             for (const FGuid& WatchedHull : WatchedHulls)
                 Entries.Add(WatchedHull.ToString());
-            Entries.Sort();
+
             GConfig->SetArray(TEXT("Starshatter.FleetWatchlist"), *Key, Entries, GGameUserSettingsIni);
             GConfig->Flush(false, GGameUserSettingsIni);
         }
@@ -474,13 +503,19 @@ FText UFleetOperationsDlg::DescribeWatchlist() const
     Ship* Player = FleetPlayer();
     if (!Player) return INVTEXT("No fleet in the current sector.");
     auto Ships = CommandedGroup(*Player);
-    const TSet<FGuid> WatchedHulls = ReadWatchedHulls();
-    Ships.StableSort([&WatchedHulls](const Ship& A, const Ship& B)
+    const TArray<FGuid> WatchedHulls = ReadWatchedHulls();
+    TMap<FGuid, int32> Rank;
+    for (int32 Index = 0; Index < WatchedHulls.Num(); ++Index) Rank.Add(WatchedHulls[Index], Index);
+    Ships.StableSort([&Rank](const Ship& A, const Ship& B)
     {
-        return WatchedHulls.Contains(A.GetHullId()) && !WatchedHulls.Contains(B.GetHullId());
+        const auto* Left = Rank.Find(A.GetHullId());
+        const auto* Right = Rank.Find(B.GetHullId());
+        return Left && (!Right || *Left < *Right);
     });
 
     TArray<FString> Rows;
+    for (const FGuid& Id : WatchedHulls)
+        Rows.Add(FString::Printf(TEXT("[Pinned] %s  |  Unavailable"), *Id.ToString().Left(8)));
     for (Ship* Member : Ships)
     {
         int64 Ammo = 0;
@@ -489,10 +524,12 @@ FText UFleetOperationsDlg::DescribeWatchlist() const
         const Instruction* Order = Member->GetRadioOrders();
         const FString OrderName = Order && Order->GetRadioAction() != RadioMessageAction::NONE
             ? UTF8_TO_TCHAR(RadioMessage::ActionName(Order->GetRadioAction())) : TEXT("Mission assignment");
-        Rows.Add(FString::Printf(TEXT("%s%hs  |  Hull %d%%  |  Fuel %d%%  |  Ammo %lld  |  %s"),
+        const int32* Pin = Rank.Find(Member->GetHullId());
+        FString& Row = Pin ? Rows[*Pin] : Rows.AddDefaulted_GetRef();
+        Row = FString::Printf(TEXT("%s%hs  |  Hull %d%%  |  Fuel %d%%  |  Ammo %lld  |  %s"),
             WatchedHulls.Contains(Member->GetHullId()) ? TEXT("[Pinned] ") : TEXT(""),
             Member->GetName(), FMath::Clamp(Member->GetHullStrength(), 0, 100),
-            Member->GetFuelLevel(), Ammo, *OrderName));
+            Member->GetFuelLevel(), Ammo, *OrderName);
     }
     return FText::FromString(FString::Join(Rows, TEXT("\n")));
 }
@@ -501,9 +538,29 @@ FText UFleetOperationsDlg::DescribeOrderHistory() const
 {
     if (EscortStatus.IsEmpty() && OrderHistory.IsEmpty())
         return INVTEXT("No orders sent from this screen.");
+    TArray<FString> Details;
+    Ship* Commander = FleetPlayer();
+    TMap<int32, Ship*> Members;
+    if (Commander) for (Ship* Member : CommandedGroup(*Commander)) Members.Add(Member->GetIdentity(), Member);
+    for (auto& Event : Issued)
+    {
+        Ship* Member = Members.FindRef(Event.Identity);
+        if (Member && Member->GetHullId() != Event.Hull) Member = nullptr;
+        const auto* Current = Member ? Member->GetRadioOrders() : nullptr;
+        if (Event.Outcome.IsEmpty() && Current)
+        {
+            if (Current->GetOrderRevision() != Event.Revision || Current->GetRadioAction() != Event.Action)
+                Event.Outcome = TEXT("superseded");
+            else if (Current->GetStatus() > INSTRUCTION_STATUS::ACTIVE)
+                Event.Outcome = StaticEnum<INSTRUCTION_STATUS>()->GetNameStringByValue(int64(Current->GetStatus()));
+        }
+        Details.Add(Event.Label + TEXT("  /  ") + (Event.Outcome.IsEmpty() ?
+            (Current ? FString(TEXT("tracking")) : FString(TEXT("unavailable"))) : Event.Outcome));
+    }
+    if (!Details.IsEmpty()) Details.Insert(TEXT("ORDER LOG"), 0);
     return FText::FromString(EscortStatus.ToString() +
         (EscortStatus.IsEmpty() || OrderHistory.IsEmpty() ? FString() : TEXT("\n")) +
-        FString::Join(OrderHistory, TEXT("\n")));
+        FString::Join(OrderHistory, TEXT("\n")) + TEXT("\n") + FString::Join(Details, TEXT("\n")));
 }
 
 FText UFleetOperationsDlg::DescribeTransit() const
@@ -563,7 +620,10 @@ FText UFleetOperationsDlg::DescribeReadiness() const
             for (const auto& Pair : Info.Economy.FleetRepairOrders)
             {
                 const auto& Job = Pair.Value;
-                if (Job.FleetId != Fleet.FleetId || Job.HullId != Hull.HullId || Job.State != EFleetRepairState::Supplies)
+                if (Job.FleetId != Fleet.FleetId || Job.HullId != Hull.HullId || Job.IsFinished()) continue;
+                if (Job.DurationSeconds > 0)
+                    Repair += FString::Printf(TEXT("\n    %.1f min work remaining, excluding delays"), FMath::Max(0., Job.DurationSeconds - Job.WorkedSeconds) / 60.);
+                if (Job.State != EFleetRepairState::Supplies)
                     continue;
 
                 for (const auto& Material : Job.Materials)

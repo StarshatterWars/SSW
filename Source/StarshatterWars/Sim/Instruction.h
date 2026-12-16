@@ -70,6 +70,9 @@ public:
 	INSTRUCTION_FORMATION       GetFormation()   const { return formation; }
 
 	RadioMessageAction          GetRadioAction()  const { return RadioAction; }
+    uint32 GetOrderRevision() const { return OrderRevision; }
+    double GetIntervalScale() const { return Interval; }
+    void SetIntervalScale(double Value) { Interval = FMath::Clamp(Value, 1., 2.); }
 
 	int          GetSpeed()       const { return speed; }
 	int          GetEMCON()       const { return emcon; }
@@ -91,9 +94,9 @@ public:
 	void         SetLocation(const FVector& l);
 	void         SetAction(EInstruction s) { action = s; }
 	void         SetStatus(INSTRUCTION_STATUS s);
-	void         SetFormation(INSTRUCTION_FORMATION s) { formation = s; }
+	void         SetFormation(INSTRUCTION_FORMATION s) { formation = s; Interval = 1.; ++OrderRevision; }
 
-	void         SetRadioAction(RadioMessageAction ra) { RadioAction = ra; }
+	void         SetRadioAction(RadioMessageAction ra) { RadioAction = ra; ++OrderRevision; }
 	void         SetSpeed(int s) { speed = s; }
 	void         SetEMCON(int e) { emcon = e; }
 	void         SetWeaponsFree(int f) { wep_free = f; }
@@ -119,6 +122,8 @@ protected:
 	INSTRUCTION_STATUS      status;
 
 	RadioMessageAction		RadioAction;
+    uint32 OrderRevision = 0;
+    double Interval = 1.;
 	
 	int        speed;
 

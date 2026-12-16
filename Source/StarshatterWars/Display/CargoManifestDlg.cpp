@@ -89,6 +89,49 @@ namespace
         FText ServiceMessage;
         TWeakObjectPtr<UGameInstance> Instance;
         FString SelectedName;
+        FText Inspection;
+
+        FReply Inspect()
+        {
+            Inspection = INVTEXT("Cargo or contract no longer available.");
+            Ship* Craft = CargoShip();
+            if (!Craft || SelectedName.IsEmpty()) return FReply::Handled();
+            const auto& State = Sim::GetSim()->ReadEconomy();
+            const FName Item(*SelectedName);
+            const FName Hold = Craft->GetCargoInventoryKey();
+            const FName Source = Compartment.IsEmpty() ? Hold : FStationServices::Inventory(*Compartment);
+            if (FEconomyLedger::Quantity(State, Source, Item) <= 0) return FReply::Handled();
+            if (SelectedName.StartsWith(TEXT("Courier/")))
+            {
+                const FName Id(*SelectedName.Mid(8));
+                const auto* Contract = State.Contracts.Find(Id);
+                if (Source == Hold && Contract && Contract->State == EContractState::InProgress &&
+                    Contract->Acceptor == Sim::TrainingContractPilot && Contract->Terms.Type == ESSWContractType::Courier)
+                {
+                    const auto& T = Contract->Terms;
+                    Inspection = FText::Format(INVTEXT("{0}  |  In progress  |  {1} to {2}  |  Reward {3} CR  |  Collateral {4} CR  |  Due {5} UTC"),
+                        FText::FromString(T.Title), FText::FromName(T.PickupStationId), FText::FromName(T.DestinationStationId),
+                        FText::AsNumber(T.RewardCredits), FText::AsNumber(T.CollateralCredits), FText::FromString(Contract->DeliverBy.ToIso8601()));
+                }
+                return FReply::Handled();
+            }
+            TSet<FName> Local;
+            if (FStationServices::IsDocked())
+                for (const TCHAR* Bin : {TEXT("Player Storage"), TEXT("Player Input"), TEXT("Player Output")})
+                    Local.Add(FStationServices::Inventory(Bin));
+            double Aboard = 0., Dock = 0., Other = 0.;
+            for (const auto& Pair : State.Inventories)
+            {
+                if (Pair.Value.Owner != FEconomyLedger::Pilot()) continue;
+                const double Amount = FEconomyLedger::Quantity(State, Pair.Key, Item);
+                if (Pair.Key == Hold) Aboard += Amount;
+                else if (Local.Contains(Pair.Key)) Dock += Amount;
+                else Other += Amount;
+            }
+            Inspection = FText::Format(INVTEXT("Personal inventory  |  Aboard {0}  |  Current dock {1}  |  Elsewhere {2}"),
+                FText::AsNumber(Aboard), FText::AsNumber(Dock), FText::AsNumber(Other));
+            return FReply::Handled();
+        }
         double Quantity=1,Maximum=0,InputMaximum=0;
 
         void UpdateLimits()
@@ -126,6 +169,7 @@ namespace
 
         void Refresh()
         {
+            Inspection = FText::GetEmpty();
             UpdateLimits();
             const Ship* Pilot = CargoShip();
             TArray<FS_Cargo> Current;
@@ -223,7 +267,7 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
         .OnSelectionChanged_Lambda([Table](FCargoItem Item,ESelectInfo::Type)
         {
             if(Item && Table->SelectedName!=Item->Name)
-            {Table->SelectedName=Item->Name;Table->Quantity=FMath::Min(1.0,Item->Quantity);}
+            {Table->Inspection=FText::GetEmpty();Table->SelectedName=Item->Name;Table->Quantity=FMath::Min(1.0,Item->Quantity);}
             Table->UpdateLimits();
         })
         .OnGenerateRow_Lambda([Table](FCargoItem Item, const TSharedRef<STableViewBase>& Owner)
@@ -262,6 +306,15 @@ TSharedRef<SWidget> UCargoManifestDlg::RebuildWidget()
         + SVerticalBox::Slot().FillHeight(1).Padding(20, 0)
         [MissionUIStyle::MakeDataPane(List, FMargin(0))]
         + SVerticalBox::Slot().AutoHeight().Padding(20,8)
+        [SNew(SHorizontalBox)
+            + SHorizontalBox::Slot().AutoWidth()
+            [SNew(SButton).Text_Lambda([Table]() { return Table->SelectedName.StartsWith(TEXT("Courier/")) ?
+                INVTEXT("View contract") : INVTEXT("Check stock"); })
+                .IsEnabled_Lambda([Table]() { return !Table->SelectedName.IsEmpty(); })
+                .OnClicked_Lambda([Table]() { return Table->Inspect(); })]
+            + SHorizontalBox::Slot().FillWidth(1).Padding(8,0)
+            [SNew(STextBlock).AutoWrapText(true).Font(Font).Text_Lambda([Table]() { return Table->Inspection; })]]
+        + SVerticalBox::Slot().AutoHeight().Padding(20,4)
         [SNew(SBox).MaxDesiredHeight(190)[MissionUIStyle::MakeDataPane(SNew(SScrollBox)+SScrollBox::Slot()
             [SNew(SRecordDetails).EventDriven(true).SelectionRevision_Lambda([Table](){return GetTypeHash(Table->SelectedName);}).Record_Lambda([Table]() {
                 FRecordDetails D;D.Icon=EShipSystemIcon::Cargo;

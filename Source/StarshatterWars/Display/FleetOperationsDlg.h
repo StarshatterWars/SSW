@@ -35,7 +35,7 @@ private:
     FText DescribeOrderHistory() const;
     FText DescribeWatchlist() const;
     FReply ToggleWatchedShip();
-    TSet<FGuid> ReadWatchedHulls() const;
+    TArray<FGuid> ReadWatchedHulls() const;
     FString WatchlistConfigKey() const;
     Ship* ResolvePowerShip() const;
     FReply SetFleetPower(FVector Shares);
@@ -67,6 +67,17 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UTaskforceDlg> TaskforcePanel;
 
+    struct FIssuedOrder
+    {
+        FGuid Hull;
+        int32 Identity;
+        uint32 Revision;
+        RadioMessageAction Action;
+        FString Label;
+        FString Outcome;
+    };
+    mutable TArray<FIssuedOrder> Issued;
+    double FormationInterval = 1.;
     TArray<FString> OrderHistory;
     FString DestinationSystem;
     FString DestinationRegion;

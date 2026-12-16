@@ -16,6 +16,7 @@
 */
 
 #include "MissionNavDlg.h"
+#include "PilotChart.h"
 #include "FighterHUDDetails.h"
 #include "Game.h"
 #include "Sim.h"
@@ -617,7 +618,8 @@ FText UMissionNavDlg::PlanRoute(const FNavigationDestination& Destination)
     const FString Origin=UTF8_TO_TCHAR(Player->GetRegion()->GetSystem()->GetName());
     const auto Route=FindShortestGalaxyRoute(Origin,Destination.System);
     if (Route.IsEmpty())
-        return INVTEXT("No jump route reaches this destination.");
+        return FPilotChart(GetGameInstance()).Avoid.IsEmpty() ? INVTEXT("No jump route reaches this destination.") :
+            INVTEXT("No route with current exclusions. Search ! to review avoided systems.");
     if (Route.Num()>1)
     {
         Runtime->SetSelectedJumpRoute(Route);
@@ -731,6 +733,7 @@ TArray<FString> UMissionNavDlg::FindShortestGalaxyRoute(
         return EmptyRoute;
     }
 
+    const FPilotChart Pilot(IsLiveChart() ? GetGameInstance() : nullptr);
     TQueue<FString> Frontier;
     TSet<FString> Visited;
     TMap<FString, FString> CameFrom;
@@ -762,7 +765,7 @@ TArray<FString> UMissionNavDlg::FindShortestGalaxyRoute(
 
         for (const FString& Neighbor : NeighborNames)
         {
-            if (Neighbor.IsEmpty() || !NodeMap.Contains(Neighbor) || Visited.Contains(Neighbor))
+            if (Neighbor.IsEmpty() || !NodeMap.Contains(Neighbor) || Visited.Contains(Neighbor) || Pilot.Blocks(Neighbor))
             {
                 continue;
             }

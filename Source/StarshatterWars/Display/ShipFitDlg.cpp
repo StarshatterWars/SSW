@@ -34,6 +34,7 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
     if (!HullEntry) return SNew(STextBlock).Text(INVTEXT("Select a hull in Hangar."));
     const auto Selected = MakeShared<int32>(INDEX_NONE);
     const auto Grade = MakeShared<int32>(3);
+    const auto FleetPlan = MakeShared<bool>(false);
     const auto PlannedGrades = MakeShared<TMap<int32, int32>>();
     const auto Feedback = MakeShared<FText>();
     const auto Slots = SNew(SVerticalBox);
@@ -114,6 +115,11 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
             ]
             + SHorizontalBox::Slot().AutoWidth()
             [
+                SNew(SButton).Text_Lambda([FleetPlan]() { return *FleetPlan ? INVTEXT("Scope: matched hulls") : INVTEXT("Scope: this hull"); })
+                .OnClicked_Lambda([FleetPlan]() { *FleetPlan = !*FleetPlan; return FReply::Handled(); })
+            ]
+            + SHorizontalBox::Slot().AutoWidth()
+            [
                 SNew(SButton).Text(INVTEXT("Clear fit plan"))
                 .OnClicked_Lambda([PlannedGrades]() { PlannedGrades->Reset(); return FReply::Handled(); })
             ]
@@ -121,7 +127,7 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [
             SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetRowFont(12))
-            .Text_Lambda([Weak, Id = Hull, PlannedGrades, Instance = TWeakObjectPtr<UGameInstance>(Instance)]()
+            .Text_Lambda([Weak, Id = Hull, PlannedGrades, FleetPlan, Instance = TWeakObjectPtr<UGameInstance>(Instance)]()
             {
                 const auto* Entry = Weak.IsValid() ? Weak->FindShip(Id) : nullptr;
                 auto* Store = Instance.IsValid() ? Instance->GetSubsystem<UShipStoreSubsystem>() : nullptr;
@@ -134,12 +140,40 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
                     if (Slot.Level != Planned.Value)
                         ++Required.FindOrAdd(ShipStoreAI::ComponentId(Slot.SystemDesign, Slot.Component, Planned.Value));
                 }
+                int32 Hulls = 1;
+                if (*FleetPlan && !Entry->Location.IsEmpty())
+                {
+                    for (const auto& Other : Weak->GetShips())
+                    {
+                        if (Other.HullId == Id || Other.Design != Entry->Design || Other.Location != Entry->Location ||
+                            Other.bSold || Other.bLost || Other.RentalId.IsValid() || Other.bAssigned) continue;
+                        bool bMatches = true;
+                        for (const auto& P : *PlannedGrades)
+                        {
+                            if (!Entry->Components.IsValidIndex(P.Key) || !Other.Components.IsValidIndex(P.Key))
+                            { bMatches = false; break; }
+                            const auto& A = Entry->Components[P.Key];
+                            const auto& B = Other.Components[P.Key];
+                            if (A.SystemDesign != B.SystemDesign || A.Component != B.Component ||
+                                A.SystemIndex != B.SystemIndex || A.ComponentIndex != B.ComponentIndex)
+                            { bMatches = false; break; }
+                        }
+                        if (!bMatches) continue;
+                        ++Hulls;
+                        for (const auto& P : *PlannedGrades)
+                        {
+                            const auto& Slot = Other.Components[P.Key];
+                            if (Slot.Level != P.Value)
+                                ++Required.FindOrAdd(ShipStoreAI::ComponentId(Slot.SystemDesign, Slot.Component, P.Value));
+                        }
+                    }
+                }
                 if (Required.IsEmpty()) return INVTEXT("All planned grades are installed.");
                 TArray<FName> Items;
                 Required.GetKeys(Items);
                 Items.Sort(FNameLexicalLess());
                 TArray<FString> Lines;
-                Lines.Add(TEXT("FIT PLAN  /  SHIP STORE PICKUP LIST"));
+                Lines.Add(FString::Printf(TEXT("FIT PLAN  /  %d HULLS  /  STOCK ESTIMATE ONLY  /  Validate power and fit aboard each hull"), Hulls));
                 for (FName Item : Items)
                 {
                     const int32 Quantity = Required.FindChecked(Item);

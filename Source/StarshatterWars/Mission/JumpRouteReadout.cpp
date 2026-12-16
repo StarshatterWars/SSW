@@ -1,4 +1,6 @@
 #include "JumpRouteReadout.h"
+#include "PilotChart.h"
+#include "ShipActor.h"
 #include "Sim.h"
 #include "Ship.h"
 #include "SimRegion.h"
@@ -26,11 +28,22 @@ FJumpRouteReadout FJumpRouteModel::Build(Sim& Simulation, Ship& Player, const TA
     if (Result.Systems.IsEmpty() && !Selected.IsEmpty())
     {
         const auto* Environment = UStarshatterEnvironmentSubsystem::Get();
+        const auto* Actor = Player.GetNativePresentation();
+        const FPilotChart Pilot(Actor ? Actor->GetGameInstance() : nullptr);
+        TArray<StarSystem*> Allowed;
         if (Environment)
-            for (auto* Destination : Environment->GetRuntimeStarSystems())
+            for (auto* System : Environment->GetRuntimeStarSystems())
+                if (System && (System == CurrentSystem || !Pilot.Blocks(UTF8_TO_TCHAR(System->GetName())))) Allowed.Add(System);
+        for (auto* Destination : Allowed)
                 if (Destination && Selected.Last().Equals(UTF8_TO_TCHAR(Destination->GetName()), ESearchCase::IgnoreCase))
-                    for (auto* Step : TransportAI::FindJumpRoute(CurrentSystem, Destination, Environment->GetRuntimeStarSystems()))
+                    for (auto* Step : TransportAI::FindJumpRoute(CurrentSystem, Destination, Allowed))
                         Result.Systems.Add(UTF8_TO_TCHAR(Step->GetName()));
+        if (Result.Systems.IsEmpty())
+        {
+            Result.Systems.Add(Current);
+            Result.Status = TEXT("Selected route unavailable");
+            return Result;
+        }
     }
     if (Result.Systems.IsEmpty())
     {

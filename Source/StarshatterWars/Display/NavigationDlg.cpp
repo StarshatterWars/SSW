@@ -17,6 +17,8 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SSearchBox.h"
+#include "PilotChart.h"
+#include "SSWRuntimeSubsystem.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SNullWidget.h"
 
@@ -56,17 +58,20 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
             SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(1)
             [
-                SNew(SSearchBox).HintText(INVTEXT("Search systems, planets, moons, sectors or stations"))
+                SNew(SSearchBox).HintText(INVTEXT("Search, * for bookmarks or ! for avoided systems"))
                 .OnTextChanged_Lambda([Chart,Results](const FText& Input)
                 {
                     Results->ClearChildren();
                     const FString Query=Input.ToString().TrimStartAndEnd();
                     Results->SetVisibility(Query.IsEmpty()?EVisibility::Collapsed:EVisibility::Visible);
                     if (!Chart.IsValid() || !Chart->NavigationMap || Query.IsEmpty()) return;
+                    const FPilotChart Pilot(Chart->GetGameInstance());
                     int32 Count=0;
                     for (const auto& Destination : Chart->NavigationMap->GetChartDestinations())
                     {
-                        if (!Destination.Matches(Query)) continue;
+                        if (Query == TEXT("*") ? !Pilot.Marks.Contains(FPilotChart::Key(Destination)) :
+                            Query == TEXT("!") ? Destination.Kind != ENavigationDestinationKind::System || !Pilot.Blocks(Destination.System)
+                            : !Destination.Matches(Query)) continue;
                         Results->AddSlot()
                         [
                             SNew(SButton).HAlign(HAlign_Left)
@@ -78,12 +83,34 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
                             })
                             [SNew(STextBlock).Text(FText::FromString(Destination.Label()))]
                         ];
-                        if (++Count==20) break;
+                        if (++Count==20 && Query!=TEXT("*") && Query!=TEXT("!")) break;
                     }
                     if (Count==0)
                         Results->AddSlot()[SNew(STextBlock).Text(INVTEXT("No charted locations match."))];
                 })
             ]
+            + SHorizontalBox::Slot().AutoWidth().Padding(4,0)
+            [SNew(SButton).Text(INVTEXT("Toggle bookmark")).OnClicked_Lambda([Chart]()
+            {
+                if (Chart.IsValid() && Chart->NavigationMap)
+                    Chart->ChartStatus = FPilotChart(Chart->GetGameInstance()).Toggle(Chart->NavigationMap->GetChartSelection(), false);
+                return FReply::Handled();
+            })]
+            + SHorizontalBox::Slot().AutoWidth()
+            [SNew(SButton).Text(INVTEXT("Avoid / allow system")).OnClicked_Lambda([Chart]()
+            {
+                if (Chart.IsValid() && Chart->NavigationMap)
+                {
+                    auto* Instance = Chart->GetGameInstance();
+                    FPilotChart Pilot(Instance);
+                    const auto Selection = Chart->NavigationMap->GetChartSelection();
+                    Chart->ChartStatus = Pilot.Toggle(Selection, true);
+                    if (Instance && Pilot.Blocks(Selection.System))
+                        if (auto* Runtime = Instance->GetSubsystem<USSWRuntimeSubsystem>())
+                            if (Runtime->GetSelectedJumpRoute().Find(Selection.System) > 0) Runtime->SetSelectedJumpRoute({});
+                }
+                return FReply::Handled();
+            })]
             + SHorizontalBox::Slot().AutoWidth().Padding(8,0,0,0)
             [
                 SNew(SButton).Text(INVTEXT("Set Route")).ButtonStyle(&FooterButtonStyle)
