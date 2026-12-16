@@ -61,11 +61,22 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         return false;
 
     int32 FrameBulkheads = 0;
+    TSet<FString> ExpectedShopDoors;
+    for (int32 Shop = 1; Shop <= 7; ++Shop)
+    {
+        ExpectedShopDoors.Add(FString::Printf(TEXT("11-10-P%d"), Shop));
+        ExpectedShopDoors.Add(FString::Printf(TEXT("11-10-S%d"), Shop));
+    }
     for (TActorIterator<AOrionHatchActor> It(World); It; ++It)
     {
         if (It->GetOwner() != Orion || It->HatchType != EOrionHatchType::Bulkhead || It->DeckNumber != 11)
             continue;
-        ++FrameBulkheads;
+        const FString Position = It->PositionCode.ToString();
+        if (Position.StartsWith(TEXT("11-10-")) && Position.Len() > 7)
+            TestEqual(*FString::Printf(TEXT("Unique Deck 11 aft shop door %s"), *Position),
+                ExpectedShopDoors.Remove(Position), 1);
+        else
+            ++FrameBulkheads;
         TestNotEqual(TEXT("F05 to F06 keeps the center passage open"),
                      It->PositionCode.ToString(), FString(TEXT("11-05-C")));
         TestTrue(TEXT("Deck 11 compartment hatch starts closed and opens on approach"),
@@ -75,6 +86,7 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         It->ToggleDoor();
         It->Tick(1.f);
     }
+    TestEqual(TEXT("All seven port and seven starboard aft shop doors installed"), ExpectedShopDoors.Num(), 0);
     TestEqual(TEXT("Deck 11 has ten spine and twenty transversal bulkheads"), FrameBulkheads, 30);
 
     const auto Walk = [this, World, Bay](const TCHAR* Label, FVector From, FVector To)
