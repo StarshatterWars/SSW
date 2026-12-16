@@ -111,6 +111,7 @@ Instruction::Instruction(const Instruction& instr)
     hold_time(instr.hold_time)
 {
 	SetTarget(instr.target);
+    FollowContact(instr.RouteAnchor, instr.AnchorOffset);
 }
 
 Instruction::~Instruction()
@@ -141,6 +142,7 @@ Instruction::operator=(const Instruction& n)
 	hold_time = n.hold_time;
 
 	SetTarget(n.target);
+    FollowContact(n.RouteAnchor, n.AnchorOffset);
 	return *this;
 }
 
@@ -150,12 +152,22 @@ FVector
 Instruction::GetLocation() const
 {
 	Instruction* pThis = (Instruction*)this;
-	return pThis->rloc.Location();
+	if (RouteAnchor && RouteAnchor->GetRegion() == region)
+        pThis->rloc.SetBaseLocation(OtherHand(RouteAnchor->GetLocation()) + AnchorOffset);
+    return pThis->rloc.Location();
+}
+
+void Instruction::FollowContact(SimObject* Contact, FVector Offset)
+{
+    RouteAnchor = Contact;
+    AnchorOffset = Offset;
+    if (Contact) Observe(Contact);
 }
 
 void
 Instruction::SetLocation(const FVector& l)
 {
+    RouteAnchor = nullptr;
 	rloc.SetBaseLocation(l);
 	rloc.SetReferenceLoc(0);
 	rloc.SetDistance(0);
@@ -237,7 +249,8 @@ Instruction::ClearTarget()
 bool
 Instruction::Update(SimObject* obj)
 {
-	if (target == obj)
+	if (RouteAnchor == obj) RouteAnchor = nullptr;
+    if (target == obj)
 		target = 0;
 
 	return SimObserver::Update(obj);

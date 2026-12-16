@@ -17,6 +17,7 @@
 
 #include "MissionNavDlg.h"
 #include "PilotChart.h"
+#include "FlightEditAccess.h"
 #include "FighterHUDDetails.h"
 #include "Game.h"
 #include "Sim.h"
@@ -289,6 +290,7 @@ void UMissionNavDlg::NativeConstruct()
     {
         SectorMapPanel->SetLiveNavigation(true);
         SectorMapPanel->OnLiveContactSelected.BindUObject(this, &UMissionNavDlg::HandleLiveContactSelected);
+        SectorMapPanel->OnRouteDrop.BindUObject(this, &UMissionNavDlg::DropNav);
         SectorMapPanel->OnLiveRouteClick.BindUObject(this, &UMissionNavDlg::HandleLiveRouteClick);
     }
 
@@ -605,6 +607,12 @@ void UMissionNavDlg::BrowseDestination(const FNavigationDestination& Destination
             }
 }
 
+bool UMissionNavDlg::CanEditFlightPlan() const
+{
+    auto* Simulation = Sim::GetSim();
+    return IsLiveChart() && Simulation && FlightEditAccess::Live(Simulation->GetPlayerShip());
+}
+
 FText UMissionNavDlg::PlanRoute(const FNavigationDestination& Destination)
 {
     auto* Simulation=Sim::GetSim();
@@ -615,6 +623,7 @@ FText UMissionNavDlg::PlanRoute(const FNavigationDestination& Destination)
         Destination.System.IsEmpty())
         return INVTEXT("Route planning is unavailable.");
 
+    if (!CanEditFlightPlan()) return INVTEXT("Only a qualified flight lead can change the route.");
     const FString Origin=UTF8_TO_TCHAR(Player->GetRegion()->GetSystem()->GetName());
     const auto Route=FindShortestGalaxyRoute(Origin,Destination.System);
     if (Route.IsEmpty())
@@ -3045,6 +3054,7 @@ void UMissionNavDlg::NativeDestruct()
         if (SectorMapPanel)
         {
             SectorMapPanel->OnLiveContactSelected.Unbind();
+            SectorMapPanel->OnRouteDrop.Unbind();
             SectorMapPanel->OnLiveRouteClick.Unbind();
         }
     }
@@ -3145,8 +3155,10 @@ void UMissionNavDlg::RefreshLiveNavigation()
         Waypoint.PlanIndex = Number - 1;
         Waypoint.Label = FString::Printf(TEXT("%sNAV %d %hs"),
             Waypoint.PlanIndex == SelectedLiveWaypoint ? TEXT("> ") : TEXT(""), Number, Point->GetDescription());
+        if (auto* Anchor = Point->GetRouteAnchor()) Waypoint.Label += FString::Printf(TEXT(" / %hs"), Anchor->GetName());
         Waypoint.bNext = Point == Player->GetNextNavPoint();
     }
+    if (SectorMapPanel) SectorMapPanel->bRouteEditable = CanEditFlightPlan();
     if (SectorMapPanel) SectorMapPanel->SetLiveNavigationData(LiveContacts, Waypoints);
     if (GetCurrentObjectType() >= EMissionNavObjectType::Station) BuildLiveObjects(GetCurrentObjectType());
 }
@@ -3231,11 +3243,13 @@ static Instruction* LiveNavAt(Ship* Player, int32 Index)
 
 void UMissionNavDlg::HandleLiveRouteClick(int32 Index, FVector2D MapPoint, bool bAdd, bool bMove)
 {
+    if (!CanEditFlightPlan()) return;
     Sim* Simulation = Sim::GetSim();
     Ship* Player = Simulation ? Simulation->GetPlayerShip() : nullptr;
     if (!bInMissionNavigation || !Player || Player->IsDead() || Player->IsDying() || !Player->GetRegion()) return;
     if (Index != INDEX_NONE)
     {
+        SelectedNavIdentity = LiveNavAt(Player, Index);
         SelectedLiveWaypoint = Index;
         RefreshLiveNavigation();
         return;
@@ -3255,14 +3269,53 @@ void UMissionNavDlg::HandleLiveRouteClick(int32 Index, FVector2D MapPoint, bool 
         if (Instruction* Point = LiveNavAt(Player, SelectedLiveWaypoint))
         {
             if (Point->GetRegion() != Region) return;
-            Point->SetLocation(FVector(MapPoint.X, MapPoint.Y, Point->GetLocation().Z));
+            if (Point != SelectedNavIdentity) return;
+            const FVector NewLocation(MapPoint.X, MapPoint.Y, Point->GetLocation().Z);
+            if (auto* Anchor = Point->GetRouteAnchor())
+                Point->FollowContact(Anchor, NewLocation - OtherHand(Anchor->GetLocation()));
+            else Point->SetLocation(NewLocation);
             RefreshLiveNavigation();
         }
     }
 }
 
-void UMissionNavDlg::AddLiveNavPoint(FVector Location)
+bool UMissionNavDlg::IsPlacing() const { return SectorMapPanel && SectorMapPanel->bPlaceNav; }
+void UMissionNavDlg::TogglePlacement()
 {
+    if (SectorMapPanel && CanEditFlightPlan()) SectorMapPanel->bPlaceNav = !SectorMapPanel->bPlaceNav;
+}
+
+void UMissionNavDlg::DropNav(int32 Index, FVector2D Position, uint32 Anchor, bool bDelete)
+{
+    if (!CanEditFlightPlan() || !SectorMapPanel || Position.ContainsNaN()) return;
+    auto* Player = Sim::GetSim()->GetPlayerShip();
+    auto* Region = Player->GetRegion();
+    if (!Region || SectorMapPanel->GetViewedSectorName() != UTF8_TO_TCHAR(Region->GetName())) return;
+    if (Index == INDEX_NONE)
+    {
+        if (!Anchor) HandleLiveRouteClick(INDEX_NONE, Position, true, false);
+        else for (const auto& Contact : LiveContacts)
+        {
+            if (Contact.Id != Anchor || !Contact.bLocal || Contact.bPlayer) continue;
+            Ship* Vessel = Sim::GetSim()->FindShip(TCHAR_TO_UTF8(*Contact.Name), Region->GetName());
+            if (!Vessel || Vessel == Player || Vessel->IsDead() || Vessel->IsDying() || uint32(Vessel->GetIdentity()) != Anchor) return;
+            const FVector Offset = (Player->GetLocation() - Vessel->GetLocation()).GetSafeNormal() *
+                FMath::Max(2500., Vessel->GetNavigationHullRadius() * 2.);
+            InsertRoutePoint(OtherHand(Vessel->GetLocation() + Offset), Vessel);
+            return;
+        }
+        return;
+    }
+    if (Index != SelectedLiveWaypoint || !SelectedNavIdentity || LiveNavAt(Player, Index) != SelectedNavIdentity) return;
+    if (bDelete) DeleteSelectedLiveNavPoint();
+    else HandleLiveRouteClick(INDEX_NONE, Position, false, true);
+}
+
+void UMissionNavDlg::AddLiveNavPoint(FVector Location) { InsertRoutePoint(Location, nullptr); }
+
+void UMissionNavDlg::InsertRoutePoint(FVector Location, Ship* Anchor)
+{
+    if (!CanEditFlightPlan()) return;
     if (!bInMissionNavigation) return;
     Sim* S = Sim::GetSim();
     Ship* Player = S ? S->GetPlayerShip() : nullptr;
@@ -3278,6 +3331,7 @@ void UMissionNavDlg::AddLiveNavPoint(FVector Location)
         Nav->SetSpeed(Prior->GetSpeed());
         Nav->SetTarget(Prior->GetTarget());
     }
+    if (Anchor) Nav->FollowContact(Anchor, Location - OtherHand(Anchor->GetLocation()));
     Player->AddNavPoint(Nav, Prior);
     SelectedLiveWaypoint = INDEX_NONE;
     RefreshLiveNavigation();
@@ -3285,12 +3339,14 @@ void UMissionNavDlg::AddLiveNavPoint(FVector Location)
 
 void UMissionNavDlg::DeleteSelectedLiveNavPoint()
 {
+    if (!CanEditFlightPlan()) return;
     if (!bInMissionNavigation) return;
     Sim* S = Sim::GetSim();
     Ship* Player = S ? S->GetPlayerShip() : nullptr;
     if (!Player) return;
     Instruction* Nav = LiveNavAt(Player, SelectedLiveWaypoint);
-    if (!Nav) return;
+    if (!Nav || Nav != SelectedNavIdentity) return;
+    SelectedNavIdentity = nullptr;
     Player->DelNavPoint(Nav);
     SelectedLiveWaypoint = INDEX_NONE;
     RefreshLiveNavigation();
@@ -3298,6 +3354,7 @@ void UMissionNavDlg::DeleteSelectedLiveNavPoint()
 
 void UMissionNavDlg::ClearLiveFlightPlan()
 {
+    if (!CanEditFlightPlan()) return;
     if (!bInMissionNavigation) return;
     Sim* S = Sim::GetSim();
     Ship* Player = S ? S->GetPlayerShip() : nullptr;
@@ -3308,6 +3365,7 @@ void UMissionNavDlg::ClearLiveFlightPlan()
 
 void UMissionNavDlg::SetLiveNavAction(int32 WaypointIndex, EInstruction Action)
 {
+    if (!CanEditFlightPlan()) return;
     if (Instruction* Nav = LiveNavAt(Sim::GetSim() ? Sim::GetSim()->GetPlayerShip() : nullptr, WaypointIndex))
     {
         Nav->SetAction(Action);
@@ -3317,6 +3375,7 @@ void UMissionNavDlg::SetLiveNavAction(int32 WaypointIndex, EInstruction Action)
 
 void UMissionNavDlg::SetLiveNavSpeed(int32 WaypointIndex, int32 Speed)
 {
+    if (!CanEditFlightPlan()) return;
     if (Instruction* Nav = LiveNavAt(Sim::GetSim() ? Sim::GetSim()->GetPlayerShip() : nullptr, WaypointIndex))
     {
         Nav->SetSpeed(Speed);
@@ -3326,6 +3385,7 @@ void UMissionNavDlg::SetLiveNavSpeed(int32 WaypointIndex, int32 Speed)
 
 void UMissionNavDlg::SetLiveNavHold(int32 WaypointIndex, float HoldSeconds)
 {
+    if (!CanEditFlightPlan()) return;
     if (Instruction* Nav = LiveNavAt(Sim::GetSim() ? Sim::GetSim()->GetPlayerShip() : nullptr, WaypointIndex))
     {
         Nav->SetHoldTime(HoldSeconds);
@@ -3335,6 +3395,7 @@ void UMissionNavDlg::SetLiveNavHold(int32 WaypointIndex, float HoldSeconds)
 
 void UMissionNavDlg::SetLiveNavFormation(int32 WaypointIndex, int32 Formation)
 {
+    if (!CanEditFlightPlan()) return;
     if (Instruction* Nav = LiveNavAt(Sim::GetSim() ? Sim::GetSim()->GetPlayerShip() : nullptr, WaypointIndex))
     {
         Nav->SetFormation((INSTRUCTION_FORMATION)Formation);

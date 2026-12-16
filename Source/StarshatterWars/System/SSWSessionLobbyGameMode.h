@@ -107,6 +107,7 @@ struct FSSWReplicatedShipState
     UPROPERTY(BlueprintReadOnly) int32 ShieldStrength = 0;
     UPROPERTY(BlueprintReadOnly) int32 FuelPercent = 0;
     UPROPERTY(BlueprintReadOnly) float Throttle = 0;
+    UPROPERTY() bool bDriveOnline = false;
     UPROPERTY() float DrivePower = 0;
     UPROPERTY() TArray<uint8> ThrusterBurns;
     UPROPERTY() uint32 EnabledNavLights = 0;

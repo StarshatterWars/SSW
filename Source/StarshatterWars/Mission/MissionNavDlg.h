@@ -99,6 +99,10 @@ public:
 
     void HandleGalaxySystemActivated(const FString& InSystemName);
     TArray<FNavigationDestination> GetChartDestinations() const;
+    bool CanEditFlightPlan() const;
+    void TogglePlacement();
+    bool IsPlacing() const;
+    void DropNav(int32 Index, FVector2D Position, uint32 Anchor, bool bDelete);
     FNavigationDestination GetChartSelection() const;
     void BrowseDestination(const FNavigationDestination& Destination);
     FText PlanRoute(const FNavigationDestination& Destination);
@@ -396,7 +400,9 @@ public:
 	// Live nav editing (legacy MapView ship menu)
 	UFUNCTION(BlueprintCallable, Category = "MissionNav|Edit")
 	void AddLiveNavPoint(FVector Location);
+    void InsertRoutePoint(FVector Location, class Ship* Anchor);
     void HandleLiveRouteClick(int32 Index, FVector2D MapPoint, bool bAdd, bool bMove);
+    class Instruction* SelectedNavIdentity = nullptr;
     int32 SelectedLiveWaypoint = INDEX_NONE;
 
 	UFUNCTION(BlueprintCallable, Category = "MissionNav|Edit")

@@ -131,11 +131,21 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
             SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
             [
-                SNew(STextBlock).Text(INVTEXT("Click waypoint to select   |   Shift+click to add   |   Alt+click to move"))
+                SNew(STextBlock).AutoWrapText(true).Text_Lambda([Chart]() { return Chart.IsValid() && Chart->NavigationMap && Chart->NavigationMap->CanEditFlightPlan() ?
+                    INVTEXT("Drag to move  |  Ctrl+ship to follow  |  Ctrl+point to delete  |  Shift+click to add") :
+                    INVTEXT("Route locked. Requires a qualified flight lead."); })
+            ]
+            + SHorizontalBox::Slot().AutoWidth()
+            [
+                SNew(SButton).ButtonStyle(&FooterButtonStyle)
+                .IsEnabled_Lambda([Chart]() { return Chart.IsValid() && Chart->NavigationMap && Chart->NavigationMap->CanEditFlightPlan(); })
+                .Text_Lambda([Chart]() { return Chart.IsValid() && Chart->NavigationMap && Chart->NavigationMap->IsPlacing() ? INVTEXT("Cancel placement") : INVTEXT("Place waypoint"); })
+                .OnClicked_Lambda([Chart]() { if (Chart.IsValid() && Chart->NavigationMap) Chart->NavigationMap->TogglePlacement(); return FReply::Handled(); })
             ]
             + SHorizontalBox::Slot().AutoWidth()
             [
                 SNew(SButton).ButtonStyle(&FooterButtonStyle).ContentPadding(FMargin(16, 5))
+                .IsEnabled_Lambda([Chart]() { return Chart.IsValid() && Chart->NavigationMap && Chart->NavigationMap->CanEditFlightPlan(); })
                 .OnClicked_Lambda([Map = TWeakObjectPtr<UMissionNavDlg>(NavigationMap)]()
                 {
                     if (Map.IsValid()) Map->DeleteSelectedLiveNavPoint();

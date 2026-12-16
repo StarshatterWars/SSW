@@ -732,7 +732,7 @@ public:
     void GetCarriedStoreTypes(TArray<FName>& OutTypes) const;
     void UpdateSnapshotStores(const TArray<FName>& CarriedStores);
     void UpdateSnapshotPropulsion(float DeltaTime, float DrivePower, float Throttle,
-        TConstArrayView<uint8> PortBurns, uint32 EnabledNavLights = 0);
+        TConstArrayView<uint8> PortBurns, uint32 EnabledNavLights = 0, bool bDriveOnline = true);
 
     UFUNCTION(BlueprintPure, Category = "Ship|FX")
     bool AreThrustersActive() const;

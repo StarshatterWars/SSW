@@ -92,6 +92,8 @@ public:
 	// mutators:
 	void         SetRegion(SimRegion* r) { region = r; }
 	void         SetLocation(const FVector& l);
+    void FollowContact(SimObject* Contact, FVector Offset);
+    SimObject* GetRouteAnchor() const { return RouteAnchor; }
 	void         SetAction(EInstruction s) { action = s; }
 	void         SetStatus(INSTRUCTION_STATUS s);
 	void         SetFormation(INSTRUCTION_FORMATION s) { formation = s; Interval = 1.; ++OrderRevision; }
@@ -117,6 +119,8 @@ protected:
 	Text       rgn_name;
 	SimRegion* region;
 	RLoc       rloc;
+    SimObject* RouteAnchor = nullptr;
+    FVector AnchorOffset = FVector::ZeroVector;
 	EInstruction		action;
 	INSTRUCTION_FORMATION	formation;
 	INSTRUCTION_STATUS      status;

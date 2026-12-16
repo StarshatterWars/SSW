@@ -11,35 +11,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
-namespace
-{
-    class FWardrobeDrag : public FDragDropOperation
-    {
-    public:
-        DRAG_DROP_OPERATOR_TYPE(FWardrobeDrag, FDragDropOperation)
-
-        static TSharedRef<FWardrobeDrag> New(const FText& Label, TFunction<bool()> Equip,
-            const TSharedRef<STextBlock>& Status)
-        {
-            auto Operation = MakeShared<FWardrobeDrag>();
-            Operation->Label = Label;
-            Operation->Equip = MoveTemp(Equip);
-            Operation->Target = Status;
-            Operation->Construct();
-            return Operation;
-        }
-
-        TSharedPtr<SWidget> GetDefaultDecorator() const override
-        {
-            return SNew(SBorder).Padding(FMargin(12, 6))
-                [SNew(STextBlock).Text(Label).Font(MissionUIStyle::GetRowFont(13))];
-        }
-
-        FText Label;
-        TFunction<bool()> Equip;
-        TWeakPtr<STextBlock> Target;
-    };
-}
+#include "OrionSlotDrag.h"
 
 TSharedRef<SWidget> UPlayerWardrobeDlg::RebuildWidget()
 {
@@ -97,7 +69,7 @@ TSharedRef<SWidget> UPlayerWardrobeDlg::BuildCatalog(const TFunction<bool(bool)>
                 .AllowDragDrop(true)
                 .OnSlateButtonDragDetected_Lambda([Change, Status, bEquip, Label](const FGeometry&, const FPointerEvent&)
                 {
-                    return FReply::Handled().BeginDragDrop(FWardrobeDrag::New(Label,
+                    return FReply::Handled().BeginDragDrop(FOrionSlotDrag::New(Label,
                         [Change, bEquip]() { return Change(bEquip); }, Status));
                 })
                 .OnClicked_Lambda([Change, Status, bEquip]()
@@ -160,10 +132,11 @@ TSharedRef<SWidget> UPlayerWardrobeDlg::BuildCatalog(const TFunction<bool(bool)>
                     return IsWorn() ? MissionUIStyle::RowSelectedBG : MissionUIStyle::RowBG;
                 })
                 .AllowDragDrop(true)
-                .OnSlateButtonDragDetected_Lambda([Change, Status, Wear](const FGeometry&, const FPointerEvent&)
+                .OnSlateButtonDragDetected_Lambda([Change, Status, Wear, IsWorn, CanRemove, Remove](const FGeometry&, const FPointerEvent&)
                 {
-                    return FReply::Handled().BeginDragDrop(FWardrobeDrag::New(Wear,
-                        [Change]() { return Change(true); }, Status));
+                    return FReply::Handled().BeginDragDrop(FOrionSlotDrag::New(IsWorn() ? Remove : Wear,
+                        [Change, IsWorn, CanRemove, WasWorn = IsWorn()]()
+                        { return IsWorn() == WasWorn && (!WasWorn || !CanRemove || CanRemove()) && Change(!WasWorn); }, Status));
                 })
                 .OnClicked_Lambda([Change, IsWorn, Status]()
                 {
@@ -197,8 +170,8 @@ TSharedRef<SWidget> UPlayerWardrobeDlg::BuildCatalog(const TFunction<bool(bool)>
                 { return *Highlight ? MissionUIStyle::RowSelectedBG : MissionUIStyle::RowBG; })
                 .OnSlateButtonDragEnter_Lambda([Highlight, Status](const FGeometry&, const FDragDropEvent& Event)
                 {
-                    const auto Operation = Event.GetOperationAs<FWardrobeDrag>();
-                    *Highlight = Operation && Operation->Target.Pin() == Status;
+                    const auto Operation = Event.GetOperationAs<FOrionSlotDrag>();
+                    *Highlight = Operation && Operation->Matches(Status);
                 })
                 .OnSlateButtonDragLeave_Lambda([Highlight](const FDragDropEvent&) { *Highlight = false; })
                 .OnSlateButtonDragOver_Lambda([Highlight](const FGeometry&, const FDragDropEvent&)
@@ -206,8 +179,8 @@ TSharedRef<SWidget> UPlayerWardrobeDlg::BuildCatalog(const TFunction<bool(bool)>
                 .OnSlateButtonDrop_Lambda([Highlight, Status](const FGeometry&, const FDragDropEvent& Event)
                 {
                     *Highlight = false;
-                    const auto Operation = Event.GetOperationAs<FWardrobeDrag>();
-                    if (!Operation || Operation->Target.Pin() != Status || !Operation->Equip)
+                    const auto Operation = Event.GetOperationAs<FOrionSlotDrag>();
+                    if (!Operation || !Operation->Matches(Status))
                         return FReply::Unhandled();
                     const auto Equip = MoveTemp(Operation->Equip);
                     Status->SetText(Equip()

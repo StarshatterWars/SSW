@@ -101,6 +101,10 @@ public:
     FOnLiveContactSelected OnLiveContactSelected;
     DECLARE_DELEGATE_FourParams(FOnLiveRouteClick, int32, FVector2D, bool, bool);
     FOnLiveRouteClick OnLiveRouteClick;
+    DECLARE_DELEGATE_FourParams(FRouteDrop, int32, FVector2D, uint32, bool);
+    FRouteDrop OnRouteDrop;
+    bool bPlaceNav = false;
+    bool bRouteEditable = false;
     void SetLiveNavigation(bool Enabled);
     void SetLiveNavigationData(const TArray<FLiveNavigationContact>& Contacts,
         const TArray<FLiveNavigationWaypoint>& Waypoints);
@@ -309,6 +313,10 @@ protected:
     void ZoomAt(float Factor, const FVector2D& Anchor, const FVector2D& PanelSize);
     virtual void NativeOnMouseCaptureLost(const FCaptureLostEvent& Event) override;
 
+    int32 DragNav = INDEX_NONE;
+    FVector2D NavStart = FVector2D::ZeroVector;
+    FVector2D NavCursor = FVector2D::ZeroVector;
+    FString DragSector;
     bool bDraggingMap = false;
     bool bOrbitingMap = false;
     double MapYaw = 0.0;

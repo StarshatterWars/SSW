@@ -42,6 +42,7 @@
 #include "TurretBaseCatalog.h"
 #include "FighterActor.h"
 #include "FighterExhaustTuning.h"
+#include "FighterIdleGlow.h"
 #include "EnginePlumeTuning.h"
 #include "ShipDesignRegistry.h"
 #include "CombatGroup.h"
@@ -2750,14 +2751,14 @@ void AShipActor::InitializeSnapshotPropulsion(const ShipDesign* Design)
 }
 
 void AShipActor::UpdateSnapshotPropulsion(float DeltaTime, float DrivePower, float Throttle,
-    TConstArrayView<uint8> PortBurns, uint32 EnabledNavLights)
+    TConstArrayView<uint8> PortBurns, uint32 EnabledNavLights, bool bDriveOnline)
 {
     if (SnapshotNavLights != EnabledNavLights)
     {
         SnapshotNavLights = EnabledNavLights;
         RequestNavLightUpdate();
     }
-    PresentMainEngineEffects(DeltaTime, DrivePower, Throttle, Throttle, true);
+    PresentMainEngineEffects(DeltaTime, bDriveOnline ? DrivePower : 0.f, Throttle, Throttle, bDriveOnline);
     PresentThrusterEffects(FMath::Clamp(DrivePower, 0.0f, 1.0f), nullptr, PortBurns, false);
 }
 
@@ -2801,7 +2802,8 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
     const int32 PortCount = MainDrive->NumPorts();
     const ShipDesign* VisualDesign = RuntimeShip ? RuntimeShip->Design() : SnapshotVisualDesign;
     const bool bOrionCore = VisualDesign && FCStringAnsi::Stricmp(VisualDesign->name, "Orion") == 0;
-    UStaticMesh* CoreMesh = bOrionCore
+    const bool bFighterCore = VisualDesign && FighterIdleGlow::Applies(VisualDesign->type);
+    UStaticMesh* CoreMesh = bOrionCore || bFighterCore
         ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")) : nullptr;
     UMaterialInterface* CoreMaterial = CoreMesh
         ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive")) : nullptr;
@@ -2892,6 +2894,7 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
                     GlowMaterial->SetVectorParameterValue(TEXT("GlowColor"), GlowColor);
                     GlowMaterial->SetScalarParameterValue(TEXT("GlowIntensity"), 2.2f);
                 }
+                if (bFighterCore) Core->SetVisibility(false);
                 Core->RegisterComponent();
                 RuntimeEngineCoreGlows.Add(Core);
             }
@@ -2978,13 +2981,16 @@ void AShipActor::UpdateMainEnginesFromRuntime(float DeltaTime)
     const float SpoolPower = RuntimeShip->GetFlightPhase() == EOPSMode::LOCKED
         ? FMath::Clamp(ThrottleRequest / 100.f, 0.f, 1.f) : 0.f;
     const float RawPower = FMath::Max(SpoolPower, FMath::Clamp(MainDrive->GetVisualPower(),0.0f,1.5f));
-    PresentMainEngineEffects(DeltaTime, RawPower, ThrottleRequest, Throttle,
-        !RuntimeShip->IsDead() && !RuntimeShip->IsDying());
+    const bool bFighter = RuntimeShip->Design() && FighterIdleGlow::Applies(RuntimeShip->Design()->type);
+    const bool bOnline = !RuntimeShip->IsDead() && !RuntimeShip->IsDying() &&
+        (!bFighter || FighterIdleGlow::Powered(RuntimeShip->GetFlightPhase(), MainDrive->GetStatus(), MainDrive->IsPowerOn()));
+    PresentMainEngineEffects(DeltaTime, bOnline ? RawPower : 0.f, ThrottleRequest, Throttle, bOnline);
 }
 
 void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float ThrottleRequest,
     float Throttle, bool bAlive)
 {
+    if (!bAlive) MainEngineVisualPower = 0.f;
     const float RequestAlpha = EnginePlumeTuning::Power(RawPower);
 
     constexpr float IdleThreshold = 0.005f;

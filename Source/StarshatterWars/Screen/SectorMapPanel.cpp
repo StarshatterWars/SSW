@@ -404,6 +404,12 @@ FReply USectorMapPanel::NativeOnMouseButtonDown(
 
         if (bLiveNavigation)
         {
+            if (bRouteEditable && bPlaceNav && Scale > UE_SMALL_NUMBER)
+            {
+                bPlaceNav = false;
+                OnRouteDrop.ExecuteIfBound(INDEX_NONE, UnprojectMapOffset(LocalPoint - Center) / Scale, 0, false);
+                return FReply::Handled();
+            }
             if (Scale > UE_SMALL_NUMBER && (InMouseEvent.IsShiftDown() || InMouseEvent.IsAltDown()))
             {
                 OnLiveRouteClick.ExecuteIfBound(INDEX_NONE, UnprojectMapOffset(LocalPoint - Center) / Scale,
@@ -426,6 +432,18 @@ FReply USectorMapPanel::NativeOnMouseButtonDown(
             if (WaypointIndex != INDEX_NONE)
             {
                 OnLiveRouteClick.ExecuteIfBound(WaypointIndex, FVector2D::ZeroVector, false, false);
+                if (bRouteEditable)
+                {
+                    if (InMouseEvent.IsControlDown())
+                        OnRouteDrop.ExecuteIfBound(WaypointIndex, FVector2D::ZeroVector, 0, true);
+                    else
+                    {
+                        DragNav = WaypointIndex;
+                        NavStart = NavCursor = LocalPoint;
+                        DragSector = ViewedSectorName;
+                        return FReply::Handled().CaptureMouse(TakeWidget());
+                    }
+                }
                 return FReply::Handled();
             }
 
@@ -441,6 +459,11 @@ FReply USectorMapPanel::NativeOnMouseButtonDown(
             if (Hit)
             {
                 const uint32 Id = Hit->Id;
+                if (bRouteEditable && InMouseEvent.IsControlDown() && !Hit->bPlayer && Hit->bLocal)
+                {
+                    OnRouteDrop.ExecuteIfBound(INDEX_NONE, FVector2D(Hit->Location.X, Hit->Location.Y), Id, false);
+                    return FReply::Handled();
+                }
                 SelectLiveContact(Id, false);
                 OnLiveContactSelected.ExecuteIfBound(Id);
             }
@@ -506,6 +529,20 @@ FReply USectorMapPanel::NativeOnMouseButtonUp(
         return FReply::Handled().ReleaseMouseCapture();
     }
 
+    if (DragNav != INDEX_NONE && InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
+    {
+        const int32 Index = DragNav;
+        DragNav = INDEX_NONE;
+        const auto Size = InGeometry.GetLocalSize();
+        const FVector2D Local = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+        const double Radius = GetDisplayRadius();
+        const double Scale = Radius > 0 ? FMath::Min(Size.X, Size.Y) * .5 * ZoomScale / Radius : 0.;
+        if (bLiveNavigation && bRouteEditable && DragSector == ViewedSectorName && Scale > UE_SMALL_NUMBER &&
+            InGeometry.IsUnderLocation(InMouseEvent.GetScreenSpacePosition()) && (Local - NavStart).SizeSquared() > 25.)
+            OnRouteDrop.ExecuteIfBound(Index, UnprojectMapOffset(Local - Size * .5 - PanOffset) / Scale, 0, false);
+        Invalidate(EInvalidateWidget::Paint);
+        return FReply::Handled().ReleaseMouseCapture();
+    }
     return Super::NativeOnMouseButtonUp(InGeometry, InMouseEvent);
 }
 
@@ -513,6 +550,12 @@ FReply USectorMapPanel::NativeOnMouseMove(
     const FGeometry& InGeometry,
     const FPointerEvent& InMouseEvent)
 {
+    if (DragNav != INDEX_NONE)
+    {
+        NavCursor = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+        Invalidate(EInvalidateWidget::Paint);
+        return FReply::Handled();
+    }
     if (bOrbitingMap)
     {
         const FVector2D Delta = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition())
@@ -568,6 +611,7 @@ void USectorMapPanel::NativeOnMouseCaptureLost(const FCaptureLostEvent& Event)
 {
     bDraggingMap = false;
     bOrbitingMap = false;
+    DragNav = INDEX_NONE;
     Super::NativeOnMouseCaptureLost(Event);
 }
 
@@ -2488,7 +2532,7 @@ void USectorMapPanel::DrawLiveNavigation(FSlateWindowElementList& Elements,
     for (const auto& Waypoint : LiveWaypoints)
     {
         if (Waypoint.Sector != ViewedSectorName) { HasPrevious = false; continue; }
-        const FVector2D Position = Project(Waypoint.Location);
+        const FVector2D Position = DragNav == Waypoint.PlanIndex ? NavCursor : Project(Waypoint.Location);
         const FLinearColor Color = Waypoint.bNext ? FLinearColor::White : FLinearColor(0.25f, 0.65f, 1);
         if (HasPrevious) Line({Previous, Position}, Color);
         const float WP = 8.f * FMath::Clamp(ZoomScale / 12.f, 0.35f, 3.5f);

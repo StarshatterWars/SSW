@@ -1,4 +1,5 @@
 #include "ShipInsuranceSubsystem.h"
+#include "FlightEditAccess.h"
 #include "EconomyServiceSubsystem.h"
 #include "EconomyAuthority.h"
 #include "OwnedCommandAI.h"
@@ -364,6 +365,8 @@ bool UShipInsuranceSubsystem::ValidateFitting(FGuid Hull, int32 Slot, int32 Leve
     auto* Craft = Simulation ? Simulation->GetPlayerShip() : nullptr;
     const auto* Entry = FindShip(Hull);
     const auto* Catalog = GetGameInstance()->GetSubsystem<UStarshatterSystemDesignSubsystem>();
+    if (!FlightEditAccess::Live(Craft))
+    { Result = INVTEXT("Fitting requires a flight lead qualified for this ship class."); return false; }
     if (!Craft || !Entry || Entry->RentalId.IsValid() || !Catalog || !CanModifyHull(Hull) || !Entry->Components.IsValidIndex(Slot))
     { Result = INVTEXT("Dock with this hull to fit a component."); return false; }
     const auto* Base=Craft->GetCarrier();
@@ -487,6 +490,8 @@ bool UShipInsuranceSubsystem::CanRefitHull(FGuid Hull, FText* Reason) const
     const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
     auto* Simulation = Sim::GetSim();
     const auto* Craft = Simulation ? Simulation->GetPlayerShip() : nullptr;
+    if (!FlightEditAccess::Live(Craft))
+        return Denied(INVTEXT("Fitting requires a flight lead qualified for this ship class."));
     if (!Players || !Craft || !CanModifyHull(Hull) || (FindShip(Hull) && FindShip(Hull)->RentalId.IsValid()))
         return Denied(INVTEXT("Dock with an available owned hull to refit components."));
     if (Players->GetPlayerInfo().AssignedHangarHull != Hull)

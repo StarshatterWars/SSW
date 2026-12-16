@@ -1,4 +1,5 @@
 #include "ShipFitDlg.h"
+#include "OrionSlotDrag.h"
 #include "OwnedCommandAI.h"
 #include "ShipStoreSubsystem.h"
 #include "ShipStoreAI.h"
@@ -41,11 +42,49 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
     const auto Weak = TWeakObjectPtr<UShipInsuranceSubsystem>(Service);
     for (int32 Index = 0; Index < HullEntry->Components.Num(); ++Index)
     {
+        const TWeakPtr<SWidget> Panel = Slots;
+        const auto Hover = MakeShared<bool>(false);
         Slots->AddSlot().AutoHeight().Padding(0, 2)
         [
             SNew(SButton).HAlign(HAlign_Fill)
-            .ButtonColorAndOpacity_Lambda([Selected, Index]()
-            { return *Selected == Index ? MissionUIStyle::RowSelectedBG : MissionUIStyle::RowBG; })
+            .AllowDragDrop(true)
+            .OnSlateButtonDragEnter_Lambda([Panel, Hover](const FGeometry&, const FDragDropEvent& Event)
+            {
+                auto Op = Event.GetOperationAs<FOrionSlotDrag>();
+                *Hover = Op && Op->Matches(Panel.Pin());
+            })
+            .OnSlateButtonDragLeave_Lambda([Hover](const FDragDropEvent&){ *Hover = false; })
+            .OnSlateButtonDragOver_Lambda([Hover](const FGeometry&, const FDragDropEvent&)
+            { return *Hover ? FReply::Handled() : FReply::Unhandled(); })
+            .OnSlateButtonDrop_Lambda([Panel, Hover, Weak, Id = Hull, Index, Selected, Grade, PlannedGrades, Feedback,
+                Original = HullEntry->Components[Index]](const FGeometry&, const FDragDropEvent& Event)
+            {
+                *Hover = false;
+                auto Op = Event.GetOperationAs<FOrionSlotDrag>();
+                if (!Op || !Op->Matches(Panel.Pin())) return FReply::Unhandled();
+                const int32 Level = Op->SlotValue;
+                Op->Equip = nullptr;
+                const auto* Current = Weak.IsValid() ? Weak->FindShip(Id) : nullptr;
+                *Feedback = INVTEXT("Slot changed. Reopen the fitting screen.");
+                if (!Current || !Current->Components.IsValidIndex(Index)) return FReply::Handled();
+                const auto& Part = Current->Components[Index];
+                if (Part.ItemId != Original.ItemId || Part.SystemDesign != Original.SystemDesign ||
+                    Part.Component != Original.Component || Part.ComponentIndex != Original.ComponentIndex ||
+                    Part.SystemIndex != Original.SystemIndex) return FReply::Handled();
+                if (!Weak->CanRefitHull(Id, &*Feedback)) return FReply::Handled();
+                if (Part.Level == Level) PlannedGrades->Remove(Index);
+                else
+                {
+                    if (!Weak->ValidateFitting(Id, Index, Level, *Feedback)) return FReply::Handled();
+                    PlannedGrades->Add(Index, Level);
+                }
+                *Selected = Index;
+                *Grade = Level;
+                *Feedback = INVTEXT("Plan updated. Confirm the refit to use stock.");
+                return FReply::Handled();
+            })
+            .ButtonColorAndOpacity_Lambda([Selected, Index, Hover]()
+            { return *Hover || *Selected == Index ? MissionUIStyle::RowSelectedBG : MissionUIStyle::RowBG; })
             .OnClicked_Lambda([Selected, Index]() { *Selected = Index; return FReply::Handled(); })
             [
                 SNew(STextBlock).Font(MissionUIStyle::GetRowFont(12))
@@ -67,6 +106,15 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
         Grades->AddSlot().FillWidth(1).Padding(2)
         [
             SNew(SButton).Text(FText::FromString(Names[Level - 1]))
+            .AllowDragDrop(true)
+            .ToolTipText(INVTEXT("Drag a grade onto an installed slot to plan a refit."))
+            .OnSlateButtonDragDetected_Lambda([Slots, Level, Weak, Id = Hull, Feedback](const FGeometry&, const FPointerEvent&)
+            {
+                if (!Weak.IsValid() || !Weak->CanRefitHull(Id, &*Feedback)) return FReply::Unhandled();
+                auto Op = FOrionSlotDrag::New(FText::Format(INVTEXT("Grade {0}"), FText::AsNumber(Level)), [](){return true;}, Slots);
+                Op->SlotValue = Level;
+                return FReply::Handled().BeginDragDrop(Op);
+            })
             .ButtonColorAndOpacity_Lambda([Grade, Level]()
             { return *Grade == Level ? MissionUIStyle::RowSelectedBG : MissionUIStyle::RowBG; })
             .OnClicked_Lambda([Grade, Level]() { *Grade = Level; return FReply::Handled(); })
@@ -105,7 +153,7 @@ TSharedRef<SWidget> UShipFitDlg::RebuildWidget()
                 .OnClicked_Lambda([Weak, Id = Hull, Selected, Grade, PlannedGrades]()
                 {
                     const auto* Entry = Weak.IsValid() ? Weak->FindShip(Id) : nullptr;
-                    if (Entry && Entry->Components.IsValidIndex(*Selected))
+                    if (Entry && Weak->CanRefitHull(Id) && Entry->Components.IsValidIndex(*Selected))
                     {
                         if (Entry->Components[*Selected].Level == *Grade) PlannedGrades->Remove(*Selected);
                         else PlannedGrades->Add(*Selected, *Grade);

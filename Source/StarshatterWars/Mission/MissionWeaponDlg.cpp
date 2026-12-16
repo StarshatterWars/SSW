@@ -19,6 +19,7 @@
 */
 
 #include "MissionWeaponDlg.h"
+#include "FlightEditAccess.h"
 #include "OwnedCommandAI.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -891,7 +892,12 @@ void UMissionWeaponDlg::HandleLoadoutSelectionChanged(UObject* Item)
 bool UMissionWeaponDlg::CanEditLoadout() const
 {
     auto* Simulation = Sim::GetSim();
-    if (!Simulation || Simulation->GetMission() != ResolveMission()) return true;
+    if (!Simulation || Simulation->GetMission() != ResolveMission())
+    {
+        auto* Element = ResolvePlayerElement();
+        return FlightEditAccess::Allowed(ResolvePlayerShipDesign(), Element && Element->GetPlayerIndex() == 1);
+    }
+    if (!FlightEditAccess::Live(Simulation->GetPlayerShip())) return false;
     const auto* Domain=GetGameInstance()?GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>():nullptr;
     if(Domain && Domain->IsTransactionPending())return false;
     auto* Craft = Simulation->GetPlayerShip();

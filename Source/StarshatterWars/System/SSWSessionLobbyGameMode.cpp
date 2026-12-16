@@ -1,4 +1,5 @@
 #include "SSWSessionLobbyGameMode.h"
+#include "FighterIdleGlow.h"
 #include "BoltWeaponActor.h"
 #include "MissileActor.h"
 #include "MissileFlightPresentation.h"
@@ -238,7 +239,12 @@ FSSWReplicatedShipState ASSWSessionGameState::MakeShipState(const Ship& PilotShi
     SSWNetworkShipControls::CarriedStores(const_cast<Ship&>(PilotShip),State.CarriedStores);
     State.RespawnsRemaining = PilotShip.GetRespawnCount();
     if (const Drive* MainDrive = PilotShip.GetMainDrive())
-        State.DrivePower = MainDrive->GetVisualPower();
+    {
+        State.bDriveOnline = !PilotShip.IsDead() && !PilotShip.IsDying() &&
+            (!FighterIdleGlow::Applies(int32(PilotShip.GetClassification())) ||
+                FighterIdleGlow::Powered(PilotShip.GetFlightPhase(), MainDrive->GetStatus(), MainDrive->IsPowerOn()));
+        State.DrivePower = State.bDriveOnline ? MainDrive->GetVisualPower() : 0.f;
+    }
     if (const Thruster* Jets = PilotShip.GetThruster())
     {
         State.ThrusterBurns.Reserve(Jets->GetNumThrusters());
@@ -1598,7 +1604,7 @@ void ASSWSessionLobbyController::UpdateFlightView(
             bSnapShip ? ShipState.VisualPosition : FMath::Lerp(CurrentPosition, ShipState.VisualPosition, Blend),
             bSnapShip ? Rotation.Quaternion() : FQuat::Slerp(Actor->GetActorQuat(), Rotation.Quaternion(), Blend));
         Actor->UpdateSnapshotPropulsion(DeltaTime, ShipState.DrivePower, ShipState.Throttle,
-            ShipState.ThrusterBurns, ShipState.EnabledNavLights);
+            ShipState.ThrusterBurns, ShipState.EnabledNavLights, ShipState.bDriveOnline);
         Actor->UpdateSnapshotStores(ShipState.CarriedStores);
     }
     TSet<int64> LiveBolts;
