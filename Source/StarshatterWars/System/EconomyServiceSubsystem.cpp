@@ -63,7 +63,8 @@ void UEconomyServiceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
     bExternalRequired=SSWEconomyAuthority::RequiresService();
     if(!Address.bValid){Disconnected(Address.Error);return;}
     PollHandle=FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateWeakLambda(this,[this](float){Poll();return !bStopping;}),2.0f);
-    Poll();
+    // Let the core ticker issue the first heartbeat after engine startup.
+    // During map loading the HTTP manager may not tick for several seconds.
 }
 void UEconomyServiceSubsystem::Deinitialize()
 {
