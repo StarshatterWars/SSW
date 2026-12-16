@@ -1,0 +1,33 @@
+[Unit]
+Description=SSW private economy and NPC service (SG1 staging)
+After=local-fs.target
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+User=ssw-economy
+Group=ssw-economy
+WorkingDirectory=/opt/ssw/sg1
+StateDirectory=ssw-economy
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/ssw/sg1/FractalEconomy --data /opt/ssw/sg1/GameData --state /var/lib/ssw-economy/standby --port 17881 --await-bootstrap
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=240
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
