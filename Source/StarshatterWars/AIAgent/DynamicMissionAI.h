@@ -12,6 +12,7 @@ public:
  static bool Generate(FS_PlayerGameInfo&,const FDynamicAgentContext&,int64 Now,FText& Reason);
  static TArray<int32> Offers(const FS_PlayerGameInfo&,FName Agent,int64 Now);
  static bool CanUse(const FS_PlayerGameInfo&,int32 Id,FText& Reason);
+ static FString RescueReport(const FS_PlayerGameInfo&, int32 Id);
  static FText Title(const FS_PlayerGameInfo&,int32 Id);
  static bool Preview(const FS_PlayerGameInfo&,int32 Id,FS_CampaignMission& Out);
  static int32 Points(const FS_PlayerGameInfo&,int32 Id);

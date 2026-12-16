@@ -1,5 +1,8 @@
 #include "OrionCrewPatrolComponent.h"
 #include "OrionDutyCrew.h"
+#include "EconomyServiceSubsystem.h"
+#include "Engine/GameInstance.h"
+#include "../../../EconomyServer/include/ssw/crew_routines.hpp"
 #include "Components/ChildActorComponent.h"
 
 #include "Components/CapsuleComponent.h"
@@ -100,6 +103,7 @@ APawn* UOrionCrewPatrolComponent::Spawn(USceneComponent& DeckFrame, UClass& Char
 
     auto* Patrol = NewObject<UOrionCrewPatrolComponent>(Crew);
     Crew->AddInstanceComponent(Patrol);
+    Patrol->Post = int32(Duty) * 2 + (Side > 0. ? 1 : 0);
     Patrol->Frame = &DeckFrame;
     Patrol->Route = MoveTemp(RoutePoints);
     Patrol->RegisterComponent();
@@ -123,9 +127,29 @@ void UOrionCrewPatrolComponent::TickComponent(float DeltaTime, ELevelTick TickTy
     {
         if (Stop == 0 || Stop == Route.Num() - 1)
         {
-            // Pause at a duty point before returning on the same route.
+            // Resolve once per arrival. Never query the service in the movement loop.
+            if (Wait == 0.f)
+            {
+                FString Activity;
+                auto* GI = GetWorld()->GetGameInstance();
+                const auto* Service = GI ? GI->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
+                if (!Service || !Service->ReadCrewDuty(TEXT("Alliance/69"), Post, Activity, DutySeconds))
+                {
+                    for (int32 Relief = 0; Relief < 3; ++Relief)
+                    {
+                        const auto Duty = ssw::crew::plan(int64(GetWorld()->GetTimeSeconds()), Post, Relief, false);
+                        if (!Duty.onDuty) continue;
+                        Activity = UTF8_TO_TCHAR(ssw::crew::names[static_cast<unsigned>(Duty.activity)]);
+                        DutySeconds = float(Duty.dwell);
+                        break;
+                    }
+                }
+                if (!CurrentDuty.IsNone()) Crew.Tags.Remove(CurrentDuty);
+                CurrentDuty = FName(*(TEXT("Watch.") + Activity));
+                Crew.Tags.AddUnique(CurrentDuty);
+            }
             Wait += DeltaTime;
-            if (Wait < 3.f)
+            if (Wait < DutySeconds)
                 return;
             Wait = 0.f;
             Direction = -Direction;

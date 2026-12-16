@@ -262,9 +262,18 @@ private:
                     {
                         const auto* Current = Bay();
                         if (!Current || Index >= Current->NumSquadrons()) return FText::GetEmpty();
-                        return FText::Format(INVTEXT("Assigned {0}   |   Ready {1}   |   Maintenance {2}   |   Lost {3}"),
+                        int32 Airborne = 0, Returning = 0;
+                        for (int32 SlotIndex = 0; SlotIndex < Current->SquadronSize(Index); ++SlotIndex)
+                        {
+                            const auto* Slot = Current->GetSlot(Index, SlotIndex);
+                            if (!Slot) continue;
+                            const int State = Current->GetState(Slot);
+                            Airborne += State == Hangar::ACTIVE;
+                            Returning += State == Hangar::APPROACH || State == Hangar::RECOVERY;
+                        }
+                        return FText::Format(INVTEXT("Assigned {0}  |  Stored {1}  |  Maintenance {2}  |  Lost {3}  |  Flying {4}  |  Returning {5}"),
                             FText::AsNumber(Current->SquadronSize(Index)), FText::AsNumber(Current->NumShipsReady(Index)),
-                            FText::AsNumber(Current->NumShipsMaint(Index)), FText::AsNumber(Current->NumShipsDead(Index)));
+                            FText::AsNumber(Current->NumShipsMaint(Index)), FText::AsNumber(Current->NumShipsDead(Index)), FText::AsNumber(Airborne), FText::AsNumber(Returning));
                     })]
             ];
         }

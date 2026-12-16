@@ -380,3 +380,22 @@ void UEconomyServiceSubsystem::ObserveTraffic()
         FString Why;Command(Body,{},Why);
     });
 }
+
+bool UEconomyServiceSubsystem::ReadCrewDuty(const FString& Carrier, int32 Post, FString& Activity, float& Dwell) const
+{
+    const TSharedPtr<FJsonObject>* Ships = nullptr;
+    const TArray<TSharedPtr<FJsonValue>>* Posts = nullptr;
+    if (!IsReady() || !ProjectionDocument ||
+        !ProjectionDocument->TryGetObjectField(TEXT("crewRoutines"), Ships) || !Ships || !Ships->IsValid() ||
+        !(*Ships)->TryGetArrayField(Carrier, Posts) || !Posts || !Posts->IsValidIndex(Post)) return false;
+    const auto Entry = (*Posts)[Post]->AsObject();
+    int32 Active = -1;
+    double Duration = 0.;
+    const TArray<TSharedPtr<FJsonValue>>* Reliefs = nullptr;
+    if (!Entry || !Entry->TryGetNumberField(TEXT("active"), Active) ||
+        !Entry->TryGetNumberField(TEXT("dwell"), Duration) || !FMath::IsFinite(Duration) || Duration < 1. || Duration > 30. ||
+        !Entry->TryGetArrayField(TEXT("reliefs"), Reliefs) || !Reliefs || !Reliefs->IsValidIndex(Active) ||
+        !(*Reliefs)[Active]->TryGetString(Activity)) return false;
+    Dwell = float(Duration);
+    return true;
+}

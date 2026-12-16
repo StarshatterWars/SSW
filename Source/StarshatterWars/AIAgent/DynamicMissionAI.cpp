@@ -113,6 +113,20 @@ bool DynamicMissionAI::CanUse(const FS_PlayerGameInfo& P,int32 Id,FText& Reason)
   if(!Local){Reason=INVTEXT("This assignment is outside its authorized campaign systems.");return false;}
  }
  return Hull(P,R,Reason)!=nullptr;}
+FString DynamicMissionAI::RescueReport(const FS_PlayerGameInfo& P, int32 Id)
+{
+    if (!IsDynamic(Id)) return {};
+    const auto Job = Find(Read(P), Id);
+    FString Kind, Source, Vessel, Destination;
+    if (!Job || !Job->TryGetStringField(TEXT("kind"), Kind) || Kind != TEXT("Rescue")) return {};
+    if (!Job->TryGetStringField(TEXT("rescueSource"), Source)) return TEXT("Rescue pickup unconfirmed. Headcount unknown.");
+    Job->TryGetStringField(TEXT("rescueVessel"), Vessel);
+    Job->TryGetStringField(TEXT("destination"), Destination);
+    const bool Delivered = Job->GetIntegerField(TEXT("state")) == 2;
+    return FString::Printf(TEXT("%s to %s. %s. Headcount unknown."), *Source, *Vessel,
+        Delivered ? *(TEXT("Delivered to ") + Destination) : TEXT("Pickup confirmed, delivery unconfirmed"));
+}
+
 FText DynamicMissionAI::Title(const FS_PlayerGameInfo& P,int32 Id){auto J=Find(Read(P),Id);return J?FText::FromString(J->GetStringField(TEXT("title"))):FText::GetEmpty();}
 int32 DynamicMissionAI::Points(const FS_PlayerGameInfo& P,int32 Id){auto J=Find(Read(P),Id);return J?J->GetIntegerField(TEXT("score")):0;}
 int64 DynamicMissionAI::Reward(const FS_PlayerGameInfo& P,int32 Id){auto J=Find(Read(P),Id);return J?int64(J->GetNumberField(TEXT("credits"))):0;}
@@ -232,7 +246,10 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
      const FString Name=Prefix+TEXT("Survivors");auto* Shuttle=S.FindShip(TCHAR_TO_UTF8(*Name));
      if(!Shuttle){auto* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("Zodiac")));if(Design)Shuttle=S.CreateShip(TCHAR_TO_UTF8(*Name),"",Design,Region->GetName(),OtherHand(Origin+FVector(14000,0,8000)),0);if(Shuttle)Shuttle->StopScriptedMotion();}
      if(Shuttle)J->SetStringField(TEXT("status"),FString::Printf(TEXT("Recover survivors from %s within 750 m. Current range %.2f km."),*Name,FVector::Distance(Here,Shuttle->GetLocation())/1000));
-     if(Shuttle && FVector::DistSquared(Here,Shuttle->GetLocation())<FMath::Square(750.0) && Craft->LoadCourierPackage(Package(Id),Tonnes)){J->SetNumberField(TEXT("stage"),1);S.DestroyShip(Shuttle);}
+     if(Shuttle && FVector::DistSquared(Here,Shuttle->GetLocation())<FMath::Square(750.0) && Craft->LoadCourierPackage(Package(Id),Tonnes)){J->SetNumberField(TEXT("stage"),1);
+      J->SetStringField(TEXT("rescueSource"),Name);
+      J->SetStringField(TEXT("rescueVessel"),UTF8_TO_TCHAR(Craft->GetName()));
+      S.DestroyShip(Shuttle);}
     }
     else if(!Dock.IsEmpty() && Dock==J->GetStringField(TEXT("startDock")) && Craft->LoadCourierPackage(Package(Id),Tonnes))J->SetNumberField(TEXT("stage"),1);
     else J->SetStringField(TEXT("status"),TEXT("Dock at the pickup carrier to load the sealed dispatch."));
@@ -280,7 +297,11 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    if(!TransactionAI::ReconcileExternalBalance(Candidate,FEconomyLedger::Pilot(),Balance+Base+Bonus+Return,FName(*J->GetStringField(TEXT("title"))),TEXT("Independent agent assignment"),EWalletTransactionCategory::MissionReward,Receipt(Id),Receipt(Id)))continue;
    if(!Journal.Resolve(Pilot,Id,true))continue;P.Economy=MoveTemp(Candidate);Craft->ApplyCargoInventoryToManifest(P.Economy);J->SetNumberField(TEXT("state"),2);P.MarkMissionCompleted(Campaign::SINGLE_MISSIONS,Id);
    if(auto* Character=PlayerCharacter::GetCurrentPlayer();Character && AgentAI::PilotKey(*Character)==Pilot){Character->AddPoints(J->GetIntegerField(TEXT("score")));P.PlayerPoints=Character->GetPoints();P.Rank=Character->GetRank();}else P.PlayerPoints=int32(FMath::Clamp(int64(P.PlayerPoints)+J->GetIntegerField(TEXT("score")),0LL,int64(MAX_int32)));
-   Release();J->SetStringField(TEXT("status"),TEXT("Completed. Credits and score recorded."));Critical=true;
+   Release();
+   const FString Completion = Kind == TEXT("Rescue")
+       ? FString::Printf(TEXT("Rescue delivered to %s. Headcount unknown. Credits and score recorded."), *J->GetStringField(TEXT("destination")))
+       : FString(TEXT("Completed. Credits and score recorded."));
+   J->SetStringField(TEXT("status"),Completion);Critical=true;
   }
   Critical|=OldStage!=J->GetIntegerField(TEXT("stage")) || OldState!=J->GetIntegerField(TEXT("state"));
  }

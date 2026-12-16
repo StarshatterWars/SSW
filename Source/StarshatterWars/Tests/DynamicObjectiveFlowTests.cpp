@@ -85,6 +85,7 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
   {
    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
    if(Rescue){auto* Survivor=S.FindShip(TCHAR_TO_UTF8(*FString::Printf(TEXT("Job%d-Survivors"),Id)));if(TestNotNull(TEXT("Real rescue shuttle spawns"),Survivor)){Craft->MoveTo(Survivor->GetLocation());DynamicMissionAI::Advance(S,P,Journal,Pilot,1);}}
+   if (Rescue) TestTrue(TEXT("Saved rescue source and pickup"), DynamicMissionAI::RescueReport(P,Id).Contains(TEXT("Pickup confirmed")));
    TestTrue(TEXT("Package occupies physical cargo hold"),Craft->HasCourierPackage(FName(*FString::Printf(TEXT("Dynamic courier %d"),Id))));
    Craft->SetCarrier(nullptr,nullptr);Craft->SetFlightPhase(EOPSMode::ACTIVE);DynamicMissionAI::Advance(S,P,Journal,Pilot,1);TestFalse(TEXT("Travel alone is not delivery"),Journal.IsCompleted(Pilot,Id));
    Craft->SetCarrier(Drop,nullptr);Craft->SetFlightPhase(EOPSMode::DOCKED);DynamicMissionAI::Advance(S,P,Journal,Pilot,1);TestFalse(TEXT("Delivered sealed package is removed"),Craft->HasCourierPackage(FName(*FString::Printf(TEXT("Dynamic courier %d"),Id))));
@@ -98,6 +99,14 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
    if(Ward && Kind==TEXT("Escort"))Ward->MoveTo(FVector(25000,1000,7000));DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
   }
   TestTrue(FString(Key)+TEXT(" completes through simulation objective handler"),Journal.IsCompleted(Pilot,Id));const int64 Paid=TransactionAI::Balance(P.Economy);TestTrue(TEXT("Completion credits paid and bond refunded"),Paid>1000000);TestEqual(TEXT("Promotion points awarded"),P.PlayerPoints,25);
+  if (Rescue)
+  {
+   FS_PlayerGameInfo Restored;
+   Restored.DynamicAssignmentsJson = P.DynamicAssignmentsJson;
+   const FString Report = DynamicMissionAI::RescueReport(Restored,Id);
+   TestTrue(TEXT("Rescue delivery survives journal reload without a guessed count"),
+       Report.Contains(TEXT("Delivered to")) && Report.Contains(TEXT("Headcount unknown")));
+  }
   DynamicMissionAI::Advance(S,P,Journal,Pilot,100);TestEqual(TEXT("Repeated tick cannot duplicate payment"),TransactionAI::Balance(P.Economy),Paid);TestEqual(TEXT("Repeated tick cannot duplicate points"),P.PlayerPoints,25);
  }
  return true;

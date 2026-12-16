@@ -591,7 +591,7 @@ void UCmdDlg::OpenOperationsShipRoster()
         OperationsCampaignMissions->SetVisibility(ESlateVisibility::Collapsed);
     if (OperationsModeText)
         OperationsModeText->SetText(INVTEXT("SHIP ROSTER"));
-    OperationsShipRoster->SetContent(MakeOrionCommandRoster());
+    OperationsShipRoster->SetContent(MakeOrionCommandRoster(GetGameInstance()));
     OperationsShipRoster->SetVisibility(ESlateVisibility::Visible);
     RefreshOperationsTabStyles();
 }

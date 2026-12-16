@@ -18,6 +18,8 @@ struct FMissionDebriefRecord
     UPROPERTY(SaveGame,BlueprintReadOnly) bool bStoryCompleted = false;
     UPROPERTY(SaveGame,BlueprintReadOnly) FString Outcome;
     UPROPERTY(SaveGame,BlueprintReadOnly) FString Evidence;
+    UPROPERTY(SaveGame) TArray<FString> ObjectiveResults;
+    UPROPERTY(SaveGame) TArray<FString> OrionAircraft;
     UPROPERTY(SaveGame,BlueprintReadOnly) int32 Points = 0;
     UPROPERTY(SaveGame,BlueprintReadOnly) FDateTime RecordedAt;
 };

@@ -40,6 +40,7 @@
 #include "MenuScreen.h"
 #include "MissionAwardDlg.h"
 #include "CampaignSave.h"
+#include "DynamicMissionAI.h"
 #include "SSWGameInstance.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "Components/Border.h"
@@ -141,6 +142,37 @@ void UDebriefRowWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
         RowColumns[I]->SetVisibility(I<Count ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
         if (auto* LayoutSlot=Cast<UHorizontalBoxSlot>(RowColumns[I]->Slot)) LayoutSlot->SetSize(DebriefFill(Weights[Count-2][I]));
     }
+}
+
+static TArray<FString> DescribeFlightResults(Mission* Scenario, SimElement* Element)
+{
+    TArray<FString> Lines;
+    if (!Element) return Lines;
+    for (int32 Index = 0; Index < Element->NumObjectives(); ++Index)
+    {
+        Instruction* Obj = Element->GetObjective(Index);
+        if (!Obj) continue;
+        FString Description = UTF8_TO_TCHAR(Obj->GetDescription());
+        const auto State = Obj->GetStatus();
+        if (State == INSTRUCTION_STATUS::PENDING || State == INSTRUCTION_STATUS::NONE)
+            Description += TEXT(" (pending)");
+        const FString Target = UTF8_TO_TCHAR(Obj->GetTargetName());
+        const bool bSuccess = State == INSTRUCTION_STATUS::COMPLETE;
+        if (Scenario && Scenario->IsStoryMission() && (bSuccess || State == INSTRUCTION_STATUS::FAILED))
+        {
+            FText Narrative;
+            if (Scenario->GetIdentity()==2203 && Obj->GetAction()==EInstruction::Defend && Target==TEXT("Archon"))
+                Narrative = bSuccess ? NSLOCTEXT("SSW.Debrief","2203.Archon.Complete","Archon retained its protective screen in the courier corridor.")
+                                     : NSLOCTEXT("SSW.Debrief","2203.Archon.Failed","The flight could not maintain Archon's protective screen.");
+            if (Scenario->GetIdentity()==2201 && Obj->GetAction()==EInstruction::Defend && Target==TEXT("Tal Vesta Stellar Observatory"))
+                Narrative = bSuccess ? NSLOCTEXT("SSW.Debrief","2201.Observatory.Complete","The flight secured the observatory during the relief operation.")
+                                     : NSLOCTEXT("SSW.Debrief","2201.Observatory.Failed","The flight failed to secure the observatory during relief.");
+            if (!Narrative.IsEmpty()) Description += TEXT("  ") + Narrative.ToString();
+        }
+        Lines.Add(FString::Printf(TEXT("%s %d  /  %s"), Obj->GetPriority()==Instruction::SECONDARY ?
+            TEXT("Secondary") : TEXT("Primary"), Index+1, *Description));
+    }
+    return Lines;
 }
 
 void UMissionDebriefDlg::EnsureUi()
@@ -441,17 +473,9 @@ void UMissionDebriefDlg::Show()
 
         if (SimPtr && SimPtr->GetPlayerElement())
         {
-            Text T;
-            SimElement* PlayerElem = SimPtr->GetPlayerElement();
-
-            for (int i = 0; i < PlayerElem->NumObjectives(); i++)
-            {
-                Instruction* Obj = PlayerElem->GetObjective(i);
-                T += Text("* ") + Obj->GetDescription() + Text("\n");
-                bFoundObjectives = true;
-            }
-
-            Objectives->SetText(FText::FromString(ANSI_TO_TCHAR(T.data())));
+            const auto Lines = DescribeFlightResults(MissionPtr, SimPtr->GetPlayerElement());
+            Objectives->SetText(FText::FromString(FString::Join(Lines, TEXT("\n"))));
+            bFoundObjectives = !Lines.IsEmpty();
         }
 
         if (!bFoundObjectives)
@@ -738,6 +762,12 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
         OutcomeWidget->SetColorAndOpacity(FSlateColor(DebriefResult.bSuccess
             ? FLinearColor(0.2f,1.f,0.4f) : FLinearColor(1.f,0.75f,0.2f)));
     }
+    if (MissionPtr && GetGameInstance())
+        if (auto* Players = GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>())
+        {
+            const FString Rescue = DynamicMissionAI::RescueReport(Players->GetPlayerInfo(), MissionPtr->GetIdentity());
+            if (!Rescue.IsEmpty()) DebriefResult.Reason += TEXT("\n") + Rescue;
+        }
     if (EvidenceWidget) EvidenceWidget->SetText(FText::FromString(DebriefResult.Reason));
     if (MissionPtr)
     {
@@ -747,6 +777,16 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
     if (!SimPtr || !MissionPtr || (RecordedMission==MissionPtr && RecordedStartTime==SimPtr->StartTime())) return;
     bTrainingReplayDebrief=TrainingReplay::IsActive(Cast<USSWGameInstance>(GetGameInstance()),MissionPtr->GetIdentity());
     const bool bStoryMission = MissionPtr->IsStoryMission();
+    const auto ObjectiveResults = DescribeFlightResults(MissionPtr, Flight);
+    TArray<FString> Aircraft;
+    if (auto* Orion = ShipStats::Find("Orion"); Orion && Stats && Orion->GetIFF() == Stats->GetIFF())
+        for (int32 Index = 0; Index < ShipStats::NumStats(); ++Index)
+        {
+            auto* Unit = ShipStats::GetStats(Index);
+            if (Unit && Unit != Stats && Unit->GetIFF() == Orion->GetIFF() &&
+                (Unit->GetShipClass() == int32(CLASSIFICATION::FIGHTER) || Unit->GetShipClass() == int32(CLASSIFICATION::ATTACK)))
+                Aircraft.AddUnique(UTF8_TO_TCHAR(Unit->GetName()));
+        }
     // Snapshot before CommitMission clears ShipStats. Save evidence and score separately.
     if (auto* GI=Cast<USSWGameInstance>(GetGameInstance()); GI && !GI->IsTrainingTestSession() && !bTrainingReplayDebrief)
     {
@@ -843,6 +883,8 @@ void UMissionDebriefDlg::RefreshOutcomeAndRecord(int32 Points)
             }
             Record.bStoryMission = bStoryMission;
             Record.bStoryCompleted = bStoryMission && DebriefResult.bSuccess;
+            Record.ObjectiveResults = ObjectiveResults;
+            Record.OrionAircraft = Aircraft;
             Record.Outcome=DebriefResult.Outcome; Record.Evidence=DebriefResult.Reason;
             Record.Points=Points; Record.RecordedAt=FDateTime::UtcNow();
             Save->MissionDebriefs.Add(Record);

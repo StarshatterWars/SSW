@@ -1,4 +1,7 @@
 #include "OrionCommandRoster.h"
+#include "SSWGameInstance.h"
+#include "CampaignSave.h"
+#include "StarshatterPlayerSubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Texture2D.h"
 #include "Misc/FileHelper.h"
@@ -63,8 +66,20 @@ TSharedRef<SHorizontalBox> RosterRow(const TArray<FText>& Cells, bool bHeader = 
 }
 }
 
-TSharedRef<SWidget> MakeOrionCommandRoster()
+TSharedRef<SWidget> MakeOrionCommandRoster(UGameInstance* Instance)
 {
+    TMap<FString, FString> LastFlight;
+    const auto* GI = Cast<USSWGameInstance>(Instance);
+    const auto* Players = Instance ? Instance->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (GI && GI->CampaignSave && Players && Players->HasLoaded())
+    {
+        for (const auto& Record : GI->CampaignSave->MissionDebriefs)
+        {
+            if (Record.Pilot != Players->GetPlayerInfo().Name ||
+                (!Record.PilotProfileSlot.IsEmpty() && Record.PilotProfileSlot != Players->GetActiveSavedPlayerSlot())) continue;
+            for (const auto& Craft : Record.OrionAircraft) LastFlight.Add(Craft, Record.MissionName);
+        }
+    }
     FString Data;
     TSharedPtr<FJsonObject> Root;
     const TSharedPtr<FJsonObject>* Divisions = nullptr;
@@ -154,6 +169,12 @@ TSharedRef<SWidget> MakeOrionCommandRoster()
             const FString Squadron = Officer->GetStringField(TEXT("squadron"));
             if (!Squadron.IsEmpty())
                 Billet += TEXT(" / ") + Squadron;
+            FString Assignment;
+            if (Officer->TryGetStringField(TEXT("aircraft_assignment"), Assignment) && !Assignment.IsEmpty())
+            {
+                Billet += TEXT("\n") + Assignment;
+                if (const auto* Sortie = LastFlight.Find(Assignment)) Billet += TEXT(" / Aircraft last logged on ") + *Sortie;
+            }
             const FString Berth = Officer->GetStringField(TEXT("berth_id"));
             Section->AddSlot().AutoHeight()[RosterRow({
                 FText::FromString(Officer->GetStringField(TEXT("name"))),

@@ -30,4 +30,7 @@ private:
     int32 Stop = 1;
     int32 Direction = 1;
     float Wait = 0.f;
+    float DutySeconds = 3.f;
+    int32 Post = 0;
+    FName CurrentDuty;
 };

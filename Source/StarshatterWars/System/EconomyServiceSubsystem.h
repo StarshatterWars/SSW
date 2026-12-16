@@ -31,6 +31,7 @@ public:
     FDateTime ProjectionReceivedUtc()const{return LastProjectionUtc;}
     bool HasCachedProjection() const;
     bool RequiresExternal()const{return bExternalRequired;}
+    bool ReadCrewDuty(const FString& Carrier, int32 Post, FString& Activity, float& Dwell) const;
     bool IsReady()const{return Cached.bConnected&&Cached.bCheckpointReady&&Cached.bNpcAuthorityActive&&bProjectionReady;}
     FString Summary()const;
     using FReply=TFunction<void(bool,TSharedPtr<FJsonObject>,const FString&)>;

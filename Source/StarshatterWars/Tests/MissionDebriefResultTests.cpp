@@ -89,6 +89,8 @@ bool FMissionDebriefResultTest::RunTest(const FString&)
     auto* Save=NewObject<UCampaignSave>();
     FMissionDebriefRecord Record; Record.MissionId=101; Record.Outcome=TEXT("SUCCESS");
     Record.Evidence=TEXT("5/5 waypoints; safely docked"); Record.Points=100; Record.Pilot=TEXT("Fixture");
+    Record.ObjectiveResults = {TEXT("Primary complete"), TEXT("Secondary failed"), TEXT("Pending")};
+    Record.OrionAircraft.Add(TEXT("Delta 1"));
     Save->MissionDebriefs.Add(Record); Save->RecordCompletedMission(101);
     TArray<uint8> Data;
     TestTrue(TEXT("Debrief evidence serializes through Unreal SaveGame"),UGameplayStatics::SaveGameToMemory(Save,Data));
@@ -96,6 +98,8 @@ bool FMissionDebriefResultTest::RunTest(const FString&)
     if (TestNotNull(TEXT("Debrief save reloads"),Loaded) && TestEqual(TEXT("One result persists"),Loaded->MissionDebriefs.Num(),1))
     {
         TestEqual(TEXT("Success persists separately from points"),Loaded->MissionDebriefs[0].Outcome,Record.Outcome);
+        TestTrue(TEXT("Separate outcomes persist"), Loaded->MissionDebriefs[0].ObjectiveResults == Record.ObjectiveResults);
+        TestTrue(TEXT("Assignment evidence persists"), Loaded->MissionDebriefs[0].OrionAircraft == Record.OrionAircraft);
         TestEqual(TEXT("Evidence persists"),Loaded->MissionDebriefs[0].Evidence,Record.Evidence);
         TestEqual(TEXT("Docking score preserved"),Loaded->MissionDebriefs[0].Points,100);
         TestTrue(TEXT("Successful assignment persists"),Loaded->CompletedMissionIds.Contains(101));
