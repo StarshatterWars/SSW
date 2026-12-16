@@ -1,4 +1,5 @@
 #include "NativeEconomyWorker.h"
+#include "Async/Async.h"
 #include "PerformanceCapture.h"
 #include "EconomyAI.h"
 #include "EconomyRuntime.h"
@@ -51,6 +52,15 @@ FNativeEconomyWorker::FNativeEconomyWorker()
 {Pool=FQueuedThreadPool::Allocate();if(!Pool->Create(1,0,TPri_BelowNormal,TEXT("SSW Economy"))){delete Pool;Pool=nullptr;}}
 FNativeEconomyWorker::~FNativeEconomyWorker(){if(Pool){Pool->Destroy();delete Pool;}}
 bool FNativeEconomyWorker::IsBusy()const{FScopeLock Lock(&Mutex);return bBusy;}
+void FNativeEconomyWorker::QueueProjection(TUniqueFunction<void()> Work)
+{
+    check(IsInGameThread());
+    // Projection owns its inputs and posts its own completion. It never
+    // consumes the result slot used by player transactions.
+    if(Pool)AsyncPool(*Pool,MoveTemp(Work));
+    else AsyncTask(ENamedThreads::AnyBackgroundThreadNormalTask,MoveTemp(Work));
+}
+
 bool FNativeEconomyWorker::Submit(FNativeEconomyInput&& Input,TFunction<void()> Completed)
 {
     FScopeLock Lock(&Mutex);if(!Pool || bBusy || Result)return false;bBusy=true;

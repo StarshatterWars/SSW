@@ -1,3 +1,4 @@
+#include "Async/Async.h"
 #include "EconomyServiceSubsystem.h"
 #include "EconomyAuthority.h"
 #include "EconomySnapshot.h"
@@ -9,6 +10,7 @@
 #include "CargoCatalogSubsystem.h"
 #include "SimDataEvents.h"
 #include "Engine/GameInstance.h"
+#include "Engine/World.h"
 #include "HAL/PlatformFileManager.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -270,7 +272,7 @@ bool UEconomyServiceSubsystem::HasCachedProjection() const
 
 void UEconomyServiceSubsystem::SynchronizeNpc()
 {
-    if(!bExternalRequired||bSyncPending||bStopping||!Cached.bConnected||!Cached.bCheckpointReady)return;
+    if(IsEngineExitRequested()||!bExternalRequired||bSyncPending||bStopping||!Cached.bConnected||!Cached.bCheckpointReady)return;
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();auto* Traffic=GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>();
     if(!Players||!Players->HasLoaded()||!Traffic)return;
     const auto Bound=SnapshotProfileKey(Players);if(ProjectionProfile!=Bound){bProjectionReady=false;ProjectedRevision=-1;ProjectedOffline.Reset();}if(Cached.Revision<ProjectedRevision){bProjectionReady=false;ProjectedRevision=-1;}
@@ -345,32 +347,124 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
                 Self->OnStatusChanged.Broadcast();
                 return;
             }
-            Reply=MergeProjection(Self->ProjectionDocument,**Patch);
-            double MergedRevision=0;
-            FString MergedWorld;
-            if(!Reply->TryGetNumberField(TEXT("revision"),MergedRevision)||MergedRevision!=Revision||
-               !Reply->TryGetStringField(TEXT("worldId"),MergedWorld)||MergedWorld!=World)
-            {
-                Self->ProjectionDocument.Reset();
-                Self->RetryProjection(TEXT("Economy delta could not be applied. Requesting a fresh snapshot."));
-                return;
-            }
         }
-        FEconomyState Npc;FGalaxyTrafficState Trips;TMap<FGuid,FString> Ids;FString Why;
-        if(!SSWEconomySnapshot::Decode(Reply,Npc,Trips,Ids,Why)){Self->ProjectionDocument.Reset();Self->bProjectionReady=false;Self->RetryProjection(Why);return;}
-        if(!PinWorld(LinkPath,World)){Self->RetryProjection(TEXT("Could not persist the economy world link."));return;}
-        const auto Before=P->GetEconomy();auto& Local=P->GetEconomy();const auto RemoteSites=SSWEconomySnapshot::SitesSignature(Npc);SSWEconomyOwnership::ApplyNpcProjection(Local,Npc);
-        for(const auto& Pair:Before.GroundFactories)if(!Local.GroundFactories.Contains(Pair.Key))Local.GroundFactories.Add(Pair.Key,Pair.Value);
-        if(!Before.NpcAuthorityWorldId.IsEmpty())for(FName Id:Before.OfflineFacilities)if(!Self->ProjectedOffline.Contains(Id))Local.OfflineFacilities.Add(Id);
-        Self->ProjectedOffline=Npc.OfflineFacilities;Self->SiteSignature=RemoteSites;Local.NpcAuthorityWorldId=World;Local.NpcAuthorityRevision=int64(Revision);
-        // Cached projections can be rebuilt, but the pilot/world pin must be durable before trading.
-        if(Before.NpcAuthorityWorldId!=World&&!P->SaveActivePlayerProgress()){Local=Before;Self->Cached.Error=TEXT("Could not save the pilot economy link. No trades enabled.");return;}
-        Self->ProjectedRevision=int64(Revision);Self->ProjectionProfile=Bound;Self->JourneyIds=MoveTemp(Ids);Self->bProjectionReady=true;Self->Cached.Error.Reset();
-        UE_LOG(LogTemp,Display,TEXT("[Economy] NPC projection applied at revision %lld"),Self->ProjectedRevision);
-        Self->ProjectionDocument=MoveTemp(Reply);
-        Self->ProjectionFailures=0;Self->NextProjectionAt=FPlatformTime::Seconds()+60.0;
-        Self->LastProjectionUtc=FDateTime::UtcNow();
-        T->ApplyExternalTraffic(MoveTemp(Trips));FSimDataEvents::Publish(Local);Self->OnStatusChanged.Broadcast();Self->RecoverPendingTrades();Self->ObserveTraffic();
+
+        // Only one projection may be in flight. A small delta still needs a
+        // full conversion. Share the immutable base, never the live player.
+        Self->bSyncPending=true;
+        auto Base=Self->ProjectionDocument;
+        auto Delta=Patch?*Patch:TSharedPtr<FJsonObject>();
+        const double CaptureStart=FPlatformTime::Seconds();
+        TSharedPtr<SSWEconomyOwnership::FInventoryIndex> Index=MakeShared<SSWEconomyOwnership::FInventoryIndex>(P->GetEconomy());
+        UE_LOG(LogTemp,Display,TEXT("[Economy] NPC identity capture %.2f ms"),1000.*(FPlatformTime::Seconds()-CaptureStart));
+        T->QueueNpcProjection(
+            [Weak,Bound,World,LinkPath,ProcessId,BaseRevision,Revision,Base,Delta,Index,Reply=MoveTemp(Reply)]() mutable
+        {
+            const double Started=FPlatformTime::Seconds();
+            auto Document=Delta?MergeProjection(Base,*Delta):MoveTemp(Reply);
+            double MergedRevision=0;
+            FString MergedWorld,Why;
+            FEconomyState Decoded;
+            FGalaxyTrafficState Trips;
+            TMap<FGuid,FString> Ids;
+            if(!Document->TryGetNumberField(TEXT("revision"),MergedRevision)||MergedRevision!=Revision||
+               !Document->TryGetStringField(TEXT("worldId"),MergedWorld)||MergedWorld!=World)
+                Why=TEXT("Economy delta could not be applied. Requesting a fresh snapshot.");
+            else if(!SSWEconomySnapshot::Decode(Document,Decoded,Trips,Ids,Why)&&Why.IsEmpty())
+                Why=TEXT("Invalid NPC snapshot.");
+            Index->Classify();
+            auto Filtered=SSWEconomyOwnership::ExtractNpc(Decoded);
+            const auto Signature=SSWEconomySnapshot::SitesSignature(Decoded);
+            UE_LOG(LogTemp,Display,TEXT("[Economy] NPC preparation worker %.2f ms"),1000.*(FPlatformTime::Seconds()-Started));
+
+            AsyncTask(ENamedThreads::GameThread,
+                [Weak,Bound,World,LinkPath,ProcessId,BaseRevision,Revision,Signature,Why,Index,
+                 Prior=MoveTemp(Base),Document=MoveTemp(Document),Npc=MoveTemp(Filtered),
+                 Trips=MoveTemp(Trips),Ids=MoveTemp(Ids)]() mutable
+            {
+                const double Begin=FPlatformTime::Seconds();
+                auto* Owner=Weak.Get();
+                if(!Owner||Owner->bStopping)return;
+                Owner->bSyncPending=false;
+                const auto* ReceivingWorld=Owner->GetWorld();
+                if(IsEngineExitRequested() || !ReceivingWorld || ReceivingWorld->bIsTearingDown) return;
+                auto* Player=Owner->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+                auto* Traffic=Owner->GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>();
+                if(!Player||!Player->HasLoaded()||!Traffic||SnapshotProfileKey(Player)!=Bound||
+                   Owner->Cached.WorldId!=World||Owner->Cached.ProcessId!=ProcessId||
+                   !Owner->Cached.bConnected||!Owner->Cached.bCheckpointReady||!Owner->Cached.bNpcAuthorityActive||
+                   Owner->ProjectedRevision!=BaseRevision||Owner->ProjectionDocument!=Prior)
+                {
+                    UE_LOG(LogTemp,Display,TEXT("[Economy] Discarded superseded snapshot connected=%d ready=%d active=%d base=%lld current=%lld"),
+                        Owner->Cached.bConnected,Owner->Cached.bCheckpointReady,Owner->Cached.bNpcAuthorityActive,BaseRevision,Owner->ProjectedRevision);
+                    if(Traffic)Traffic->QueueNpcProjection([Stale=MoveTemp(Document),Unused=MoveTemp(Npc)]() mutable {Stale.Reset();Unused=FEconomyState{};});
+                    return;
+                }
+                if(!Why.IsEmpty())
+                {
+                    Owner->ProjectionDocument.Reset();
+                    Owner->bProjectionReady=false;
+                    Owner->RetryProjection(Why);
+                    return;
+                }
+                if(!PinWorld(LinkPath,World)){Owner->RetryProjection(TEXT("Could not persist the economy world link."));return;}
+
+                auto& Local=Player->GetEconomy();
+                if(!Index->Matches(Local))
+                {
+                    Owner->RetryProjection(TEXT("Inventory ownership changed while receiving the NPC update."));
+                    return;
+                }
+                // A full rollback copy is needed only on first binding.
+                TUniquePtr<FEconomyState> Backup;
+                if(Local.NpcAuthorityWorldId!=World)Backup=MakeUnique<FEconomyState>(Local);
+                auto Sites=MoveTemp(Local.GroundFactories);
+                auto Offline=MoveTemp(Local.OfflineFacilities);
+                auto RemoteOffline=Npc.OfflineFacilities;
+                const double BeforeSwap=FPlatformTime::Seconds();
+                SSWEconomyOwnership::ApplyFilteredNpc(Local,MoveTemp(Npc),*Index);
+                const double AfterSwap=FPlatformTime::Seconds();
+                for(auto& Pair:Sites)if(!Local.GroundFactories.Contains(Pair.Key))Local.GroundFactories.Add(Pair.Key,MoveTemp(Pair.Value));
+                if(!Local.NpcAuthorityWorldId.IsEmpty())for(FName Id:Offline)if(!Owner->ProjectedOffline.Contains(Id))Local.OfflineFacilities.Add(Id);
+                Local.NpcAuthorityWorldId=World;
+                Local.NpcAuthorityRevision=int64(Revision);
+                if(Backup&&!Player->SaveActivePlayerProgress())
+                {
+                    Local=MoveTemp(*Backup);
+                    Owner->Cached.Error=TEXT("Could not save the pilot economy link. No trades enabled.");
+                    return;
+                }
+                Owner->ProjectedOffline=MoveTemp(RemoteOffline);
+                Owner->SiteSignature=Signature;
+                Owner->ProjectedRevision=int64(Revision);
+                Owner->ProjectionProfile=Bound;
+                Owner->JourneyIds=MoveTemp(Ids);
+                Owner->bProjectionReady=true;
+                Owner->Cached.Error.Reset();
+                Owner->ProjectionDocument=MoveTemp(Document);
+                // Releasing a superseded JSON tree can traverse millions of values.
+                Traffic->QueueNpcProjection([Index,Old=MoveTemp(Prior),Retired=MoveTemp(Npc)]() mutable
+                {
+                    Index.Reset();
+                    Old.Reset();
+                    Retired=FEconomyState{};
+                });
+                Owner->ProjectionFailures=0;
+                Owner->NextProjectionAt=FPlatformTime::Seconds()+60.0;
+                Owner->LastProjectionUtc=FDateTime::UtcNow();
+                const double Applied=FPlatformTime::Seconds();
+                Traffic->ApplyExternalTraffic(MoveTemp(Trips));
+                const double AfterTraffic=FPlatformTime::Seconds();
+                FSimDataEvents::Publish(Local);
+                Owner->OnStatusChanged.Broadcast();
+                Owner->RecoverPendingTrades();
+                Owner->ObserveTraffic();
+                UE_LOG(LogTemp,Display,TEXT("[Economy] NPC pre=%.2f swap=%.2f post=%.2f traffic=%.2f inventories=%d jobs=%d"),
+                    (BeforeSwap-Begin)*1000.,(AfterSwap-BeforeSwap)*1000.,(Applied-AfterSwap)*1000.,(AfterTraffic-Applied)*1000.,Local.Inventories.Num(),Local.Jobs.Num());
+                UE_LOG(LogTemp,Display,TEXT("[Economy] NPC projection applied at revision %lld merge=%.2f ms notify=%.2f ms"),
+                    Owner->ProjectedRevision,1000.*(Applied-Begin),1000.*(FPlatformTime::Seconds()-Applied));
+            });
+        });
     },Reason)){bSyncPending=false;RetryProjection(Reason);}
 }
 void UEconomyServiceSubsystem::ObserveTraffic()
@@ -381,6 +475,12 @@ void UEconomyServiceSubsystem::ObserveTraffic()
         Body->SetStringField(TEXT("worldId"),Cached.WorldId);Body->SetStringField(TEXT("journey"),*Native);Body->SetBoolField(TEXT("lost"),Lost);Body->SetBoolField(TEXT("arrived"),Arrived);Body->SetStringField(TEXT("phase"),Phase==EGalaxyTrafficPhase::Loading||Phase==EGalaxyTrafficPhase::Waiting?TEXT("Pickup"):TEXT("Transit"));
         FString Why;Command(Body,{},Why);
     });
+}
+
+bool UEconomyServiceSubsystem::SupportsFreightLookup() const
+{
+    bool Enabled=false;
+    return IsReady() && ProjectionDocument && ProjectionDocument->TryGetBoolField(TEXT("freightLookup"),Enabled) && Enabled;
 }
 
 bool UEconomyServiceSubsystem::ReadCrewDuty(const FString& Carrier, int32 Post, FString& Activity, float& Dwell) const

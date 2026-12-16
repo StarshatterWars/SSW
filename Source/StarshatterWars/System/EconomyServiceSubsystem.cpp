@@ -172,7 +172,7 @@ bool UEconomyServiceSubsystem::Command(TSharedRef<FJsonObject> Body,FReply Compl
         FString Error;if(!Good){if(Root)Root->TryGetStringField(TEXT("error"),Error);if(Error.IsEmpty())Error=TEXT("Economy response unavailable; reconcile the receipt before retrying an exchange.");}
         if(!Success&&!bProjection)Owner->Disconnected(Error);if(Reply)Reply(Good,MoveTemp(Root),Error);
         };
-        if(bProjection && HttpOk && Response->GetContent().Num()>1024*1024)
+        if(bProjection && HttpOk)
         {
             UE_LOG(LogTemp,Display,TEXT("[Economy] Decoding %d bytes of NPC data"),Response->GetContent().Num());
             AsyncTask(ENamedThreads::AnyBackgroundThreadNormalTask,[Response,Complete=MoveTemp(Complete)]() mutable {

@@ -1,3 +1,4 @@
+#include "JsonObjectConverter.h"
 #include "ProductionDlg.h"
 #include "ManufacturingAI.h"
 #include "ChangeDrivenPanel.h"
@@ -187,8 +188,16 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
 {
     const TWeakObjectPtr<UGameInstance> Game(Instance);
     const auto Rows = MakeShared<TArray<FFreightRow>>();
-    const auto Range = MakeShared<int32>(0);
-    const auto ShowAllStatuses = MakeShared<bool>(false);
+    const auto Range = MakeShared<int32>(2);
+    struct FFreightView
+    {
+        int32 Window=0, Generation=0;
+        int64 Cursor=0;
+        bool Pending=false;
+        FString Error, World;
+        FGalaxyTrafficState Page;
+    };
+    const auto Query=MakeShared<FFreightView>();
     const auto Names = MakeShared<FGeneratedShipNames>();
     FString NameError;
     Names->Load(FPaths::ProjectContentDir()/TEXT("GameData/Ships/generated_ship_names.json"),NameError);
@@ -202,7 +211,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
         .OnGenerateRow_Lambda([](FFreightRow Row, const TSharedRef<STableViewBase>& Owner)
         { return SNew(SFreightRow, Owner).Cells(Row); });
     auto Status = SNew(STextBlock);
-    const auto Refresh = [Game, Rows, Range, ShowAllStatuses, Names, WeakList=TWeakPtr<SListView<FFreightRow>>(List), WeakStatus=TWeakPtr<STextBlock>(Status)]()
+    const auto Refresh = [Game, Rows, Range, Query, Names, WeakList=TWeakPtr<SListView<FFreightRow>>(List), WeakStatus=TWeakPtr<STextBlock>(Status)]()
     {
         const auto View = WeakList.Pin();
         const auto Text = WeakStatus.Pin();
@@ -234,15 +243,25 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                 FString SystemName, Rest;
                 return Inventory.ToString().Split(TEXT("/"), &SystemName, &Rest) && Nearby.Contains(FName(*SystemName));
             };
-            TArray<FFreightRow> History;
+            const bool Remote=Query->Window!=0 || (*Range==0 && Service->SupportsFreightLookup() && !Query->World.IsEmpty());
+            if(Query->Pending||!Query->Error.IsEmpty()||(Remote&&Query->World!=Service->Status().WorldId))
+            {
+                Text->SetText(Query->Pending?INVTEXT("RETRIEVING TRANSPORT RECORDS..."):
+                    Query->Error.IsEmpty()?INVTEXT("WORLD CHANGED - REFRESH"):FText::FromString(Query->Error));
+                View->RequestListRefresh();
+                return;
+            }
             int32 InTransit = 0;
-            for (const auto& Trip : Players->GetPlayerInfo().Traffic.Journeys)
+            for (const auto& Trip : (Remote?Query->Page:Players->GetPlayerInfo().Traffic).Journeys)
             {
                 if (!Trip.IsCargo() || Trip.bPatrol) continue;
                 const bool bHistorical = Trip.Phase == EGalaxyTrafficPhase::Completed || Trip.Phase == EGalaxyTrafficPhase::Lost;
-                if (bHistorical && !*ShowAllStatuses) continue;
-                if (*Range == 1 && (Sector.IsNone() || (Trip.CurrentSector != Sector && !Trip.Route.Contains(Sector) && !Trip.ServerRoute.Contains(Sector)))) continue;
-                if (*Range == 2 && !InNearbySystem(Trip.SourceInventory) && !InNearbySystem(Trip.DestinationInventory)) continue;
+                if (bHistorical != (Query->Window!=0)) continue;
+                if (*Range == 1 && (!System || (!Trip.SourceInventory.ToString().StartsWith(LocalSystem+TEXT("/")) &&
+                    !Trip.DestinationInventory.ToString().StartsWith(LocalSystem+TEXT("/")) && !Trip.ServerRoute.Contains(FName(*LocalSystem)) &&
+                    Trip.CurrentSector!=Sector && !Trip.Route.Contains(Sector)))) continue;
+                if (*Range == 2 && !InNearbySystem(Trip.SourceInventory) && !InNearbySystem(Trip.DestinationInventory) &&
+                    !Trip.ServerRoute.ContainsByPredicate([&](FName Hop){return Nearby.Contains(Hop)||InNearbySystem(Hop);})) continue;
                 const FText Phases[] = {INVTEXT("WAITING"), INVTEXT("LOADING"), INVTEXT("IN TRANSIT"), INVTEXT("UNLOADING"), INVTEXT("COMPLETE"), INVTEXT("LOST"), INVTEXT("BLOCKED")};
                 const int32 Phase = static_cast<int32>(Trip.Phase);
                 FGuid DisplayedId;
@@ -275,8 +294,7 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                     }
                 }
                 InTransit += Trip.Phase == EGalaxyTrafficPhase::Traveling ? 1 : 0;
-                auto& DestinationRows = bHistorical ? History : *Rows;
-                DestinationRows.Add(MakeShared<TArray<FFreightCell>>(TArray<FFreightCell>{
+                Rows->Add(MakeShared<TArray<FFreightCell>>(TArray<FFreightCell>{
                     {Name.IsEmpty() ? INVTEXT("Freighter") : FText::FromString(Name), {}, {}},
                     {CargoName, {}, {}},
                     {FText::Format(INVTEXT("{0} {0}|plural(one=unit,other=units) · {1} t"),
@@ -286,11 +304,16 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
                     {Phase >= 0 && Phase < UE_ARRAY_COUNT(Phases) ? Phases[Phase] : INVTEXT("UNKNOWN"), {}, {}}
                 }));
             }
-            const FText Counts = Rows->IsEmpty() ? INVTEXT("NO ACTIVE NPC TRANSPORT IN THIS VIEW")
-                : FText::Format(INVTEXT("{0} IN TRANSIT · {1} ACTIVE"), FText::AsNumber(InTransit), FText::AsNumber(Rows->Num()));
-            Rows->Append(MoveTemp(History));
-            Text->SetText(FText::Format(INVTEXT("{0} · SNAPSHOT RECEIVED {1} GMT"), Counts,
-                FText::FromString(Service->ProjectionReceivedUtc().ToString(TEXT("%Y-%m-%d %H:%M:%S")))));
+            if (Remote)
+                Text->SetText(FText::Format(Query->Window == 0 ? INVTEXT("{0} ACTIVE ON THIS PAGE") :
+                    INVTEXT("{0} HISTORICAL RECORDS ON THIS PAGE"), FText::AsNumber(Rows->Num())));
+            else
+            {
+                const FText Counts = Rows->IsEmpty() ? INVTEXT("NO ACTIVE NPC TRANSPORT IN THIS VIEW")
+                    : FText::Format(INVTEXT("{0} IN TRANSIT · {1} ACTIVE"), FText::AsNumber(InTransit), FText::AsNumber(Rows->Num()));
+                Text->SetText(FText::Format(INVTEXT("{0} · SNAPSHOT RECEIVED {1} GMT"), Counts,
+                    FText::FromString(Service->ProjectionReceivedUtc().ToString(TEXT("%Y-%m-%d %H:%M:%S")))));
+            }
         }
         else
         {
@@ -302,19 +325,81 @@ TSharedRef<SWidget> MakeNpcFreightPanel(UGameInstance* Instance)
             Text->SetText(FText::Format(INVTEXT("{0} | LAST KNOWN DATA"), Text->GetText()));
         View->RequestListRefresh();
     };
-    Header->AddColumn(SHeaderRow::Column(TEXT("6")).FillWidth(1.2f)
-        [SNew(SButton).ContentPadding(FMargin(4, 0))
-            .Text_Lambda([ShowAllStatuses]() { return *ShowAllStatuses ? INVTEXT("STATUS: ALL") : INVTEXT("STATUS: ACTIVE"); })
-            .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Toggle active transports and all transport history")))
-            .OnClicked_Lambda([ShowAllStatuses, Refresh]() { *ShowAllStatuses = !*ShowAllStatuses; Refresh(); return FReply::Handled(); })]);
+    Header->AddColumn(SHeaderRow::Column(TEXT("6")).FillWidth(1.2f).DefaultLabel(INVTEXT("STATUS")));
+    const auto Fetch=[Game,Range,Query,Refresh](bool Next)
+    {
+        auto* GI=Game.Get();
+        auto* Service=GI?GI->GetSubsystem<UEconomyServiceSubsystem>():nullptr;
+        const int32 Ticket=++Query->Generation;
+        Query->Error.Reset();
+        Query->Pending=false;
+        Query->World.Reset();
+        Query->Page.Journeys.Reset();
+        if(!Next)Query->Cursor=0;
+        if(Query->Window==0 && (*Range!=0 || !Service || !Service->SupportsFreightLookup())){Refresh();return;}
+        if(!Service||!Service->SupportsFreightLookup())
+        {
+            Query->Error=TEXT("FREIGHT HISTORY UNAVAILABLE ON THIS SERVER");
+            Refresh();return;
+        }
+        const TCHAR* Windows[]={TEXT("active"),TEXT("day"),TEXT("week"),TEXT("archive")};
+        auto Body=MakeShared<FJsonObject>();
+        Query->World=Service->Status().WorldId;
+        Body->SetStringField(TEXT("action"),TEXT("freight_lookup"));
+        Body->SetStringField(TEXT("worldId"),Query->World);
+        Body->SetStringField(TEXT("window"),Windows[Query->Window]);
+        if(Next)Body->SetNumberField(TEXT("cursor"),double(Query->Cursor));
+        if(*Range!=0)
+        {
+            auto* Simulation=Sim::GetSim();
+            auto* Region=Simulation?Simulation->GetActiveRegion():nullptr;
+            auto* System=Region?Region->GetSystem():nullptr;
+            if(!System){Query->Error=TEXT("CURRENT SYSTEM UNAVAILABLE");Refresh();return;}
+            TArray<TSharedPtr<FJsonValue>> Scope;
+            Scope.Add(MakeShared<FJsonValueString>(UTF8_TO_TCHAR(System->GetName())));
+            if(*Range==2)
+                if(const auto* Env=UStarshatterEnvironmentSubsystem::Get())
+                    for(auto* Other:Env->GetRuntimeStarSystems())
+                        if(Other&&Other!=System&&System->HasLinkTo(Other))
+                            Scope.Add(MakeShared<FJsonValueString>(UTF8_TO_TCHAR(Other->GetName())));
+            Body->SetArrayField(TEXT("systems"),Scope);
+        }
+        Query->Pending=true;
+        Refresh();
+        FString Reason;
+        if(!Service->Command(Body,[Query,Ticket,Refresh](bool Ok,TSharedPtr<FJsonObject> Reply,const FString& Error)
+        {
+            if(Query->Generation!=Ticket)return;
+            Query->Pending=false;
+            FString World;
+            double Cursor=0;
+            const TArray<TSharedPtr<FJsonValue>>* Records=nullptr;
+            if(Ok&&Reply&&Reply->TryGetStringField(TEXT("worldId"),World)&&World==Query->World&&
+                Reply->TryGetNumberField(TEXT("cursor"),Cursor)&&Cursor>=0&&Cursor<=9007199254740991.&&
+                Reply->TryGetArrayField(TEXT("journeys"),Records)&&Records->Num()<=100&&
+                FJsonObjectConverter::JsonObjectToUStruct(Reply.ToSharedRef(),FGalaxyTrafficState::StaticStruct(),&Query->Page,0,0))
+                Query->Cursor=int64(Cursor);
+            else Query->Error=Error.IsEmpty()?TEXT("INVALID TRANSPORT RESPONSE"):Error;
+            Refresh();
+        },Reason)){Query->Pending=false;Query->Error=Reason;Refresh();}
+    };
     Refresh();
     auto Filters = SNew(SHorizontalBox);
-    const FText FilterLabels[] = {INVTEXT("SHOW ALL"), INVTEXT("CURRENT REGION"), INVTEXT("WITHIN 1 JUMP")};
+    const TCHAR* Labels[]={TEXT("ACTIVE"),TEXT("24 HOURS"),TEXT("7 DAYS"),TEXT("ARCHIVE")};
+    for(int32 W=0;W<4;++W)
+        Filters->AddSlot().AutoWidth().Padding(3,0)
+        [SNew(SButton).Text(FText::FromString(Labels[W]))
+            .ButtonColorAndOpacity_Lambda([Query,W](){return Query->Window==W?FLinearColor(.18f,.52f,.82f):FLinearColor::White;})
+            .OnClicked_Lambda([Query,Fetch,W](){Query->Window=W;Fetch(false);return FReply::Handled();})];
+    Filters->AddSlot().AutoWidth().Padding(4,0,16,0)
+        [SNew(SButton).Text(INVTEXT("OLDER")).IsEnabled_Lambda([Query](){return Query->Cursor>0&&!Query->Pending;})
+            .OnClicked_Lambda([Fetch](){Fetch(true);return FReply::Handled();})];
+    const FText FilterLabels[] = {INVTEXT("SHOW ALL"), INVTEXT("CURRENT SYSTEM"), INVTEXT("WITHIN 1 JUMP")};
     const EShipSystemIcon FilterIcons[] = {EShipSystemIcon::Gazetteer, EShipSystemIcon::Navigation, EShipSystemIcon::Jump};
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(FilterLabels); ++Index)
         Filters->AddSlot().AutoWidth().Padding(0, 0, 8, 0)
-        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FilterLabels[Index])).OnClicked_Lambda([Range, Refresh, Index]()
-            { *Range = Index; Refresh(); return FReply::Handled(); })
+        [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(FilterLabels[Index])).OnClicked_Lambda([Range, Fetch, Index]()
+            { *Range = Index; Fetch(false); return FReply::Handled(); })
             [SNew(SShipSystemIcon).Icon(FilterIcons[Index])]];
     auto Panel = SNew(SChangeDrivenPanel).OnChanged(FSimpleDelegate::CreateLambda(Refresh))
         [SNew(SVerticalBox)

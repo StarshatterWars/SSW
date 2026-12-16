@@ -32,6 +32,7 @@ public:
     bool LoadEconomyCatalogs();
     void AdvanceServerWorld(FFractalVerseWorld&, double Seconds);
     bool QuiesceForExternal(FString&);
+    void QueueNpcProjection(TUniqueFunction<void()> Work);
     void ApplyExternalTraffic(FGalaxyTrafficState&&);
     void ReportExternalTraffic(TFunctionRef<void(FGuid,bool,bool,EGalaxyTrafficPhase)>);
     TArray<FRepairHaulOffer> GetRepairHaulOffers() const;

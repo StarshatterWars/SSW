@@ -127,6 +127,15 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         // Keep directional smoothing, but don't let it delay the first stride.
         // Match the walk blend to acceleration and keep the softer stop.
         const bool bMoving = GroundSpeed > 1.;
+        // Start a forward walk at the left support pose nearest the idle stance.
+        // Hyper Walk_F starts about 21 cm ahead of that planted foot.
+        // When the camera turns before the capsule, forward input can look lateral
+        // in actor space for the first movement update.
+        if (bMoving && MoveWeight == 0.f && GroundSpeed <= 175. &&
+            (Direction.X > .9 || (Mover && FVector::DotProduct(Velocity.GetSafeNormal2D(),
+                FRotator(0., Character->GetControlRotation().Yaw, 0.).Vector()) > .9)) &&
+            !Movement->IsFalling() && !bWasFalling && !bCrouching)
+            Phase = 21. / 823.85;
         MoveWeight = FMath::FInterpConstantTo(MoveWeight, bMoving ? 1.f : 0.f,
             static_cast<float>(GaitDt), bMoving ? 12.f : 6.f);
         const float TurnDelta = bInitialized ? FMath::FindDeltaAngleDegrees(LastYaw, Yaw) : 0.f;

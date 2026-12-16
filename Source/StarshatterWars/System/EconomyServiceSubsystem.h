@@ -34,6 +34,7 @@ public:
     bool RequiresExternal()const{return bExternalRequired;}
     int64 WorldUtc() const { return int64(ServerClock.Read(FPlatformTime::Seconds())); }
     bool ReadCrewDuty(const FString& Carrier, int32 Post, FString& Activity, float& Dwell) const;
+    bool SupportsFreightLookup() const;
     bool IsReady()const{return Cached.bConnected&&Cached.bCheckpointReady&&Cached.bNpcAuthorityActive&&bProjectionReady;}
     FString Summary()const;
     using FReply=TFunction<void(bool,TSharedPtr<FJsonObject>,const FString&)>;

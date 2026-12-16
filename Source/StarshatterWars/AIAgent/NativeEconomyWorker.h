@@ -95,6 +95,7 @@ class STARSHATTERWARS_API FNativeEconomyWorker
 public:
     FNativeEconomyWorker();
     ~FNativeEconomyWorker();
+    void QueueProjection(TUniqueFunction<void()> Work);
     bool Submit(FNativeEconomyInput&&,TFunction<void()> Completed);
     TUniquePtr<FNativeEconomyResult> TakeResult();
     bool IsBusy()const;

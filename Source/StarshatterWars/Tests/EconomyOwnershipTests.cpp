@@ -25,6 +25,17 @@ bool FEconomyOwnershipBoundaryTest::RunTest(const FString&)
     TestFalse(TEXT("NPC export contains no pilot hold"),OnlyNpc.Inventories.Contains(TEXT("Pilot/Cargo")));
     TestFalse(TEXT("NPC export contains no pilot wallet"),OnlyNpc.Wallets.Contains(TEXT("Pilot")));
     TestTrue(TEXT("NPC export contains no pilot jobs or blueprints"),OnlyNpc.Jobs.IsEmpty()&&OnlyNpc.Blueprints.IsEmpty());
+    SSWEconomyOwnership::FInventoryIndex Index(Local);
+    Index.Classify();
+    TestTrue(TEXT("Balance changes preserve the ownership index"),Index.Matches(PlayerMutation));
+    TestTrue(TEXT("Reservations preserve the ownership index"),Index.Matches(NpcMutation));
+    NpcMutation.Inventories.FindChecked(TEXT("Old/NPC/Stock")).TradingOwner=TEXT("NPC/Replacement");
+    TestFalse(TEXT("Detect changed trading identity"),Index.Matches(NpcMutation));
+    NpcMutation=Local;
+    NpcMutation.Inventories.FindChecked(TEXT("Old/NPC/Stock")).Owner=FEconomyLedger::Pilot();
+    TestFalse(TEXT("Detect transfer to pilot"),Index.Matches(NpcMutation));
+    NpcMutation.Inventories.Remove(TEXT("Old/NPC/Stock"));
+    TestFalse(TEXT("Detect removal during conversion"),Index.Matches(NpcMutation));
     SSWEconomyOwnership::ApplyNpcProjection(Local,Remote);
     TestEqual(TEXT("Remote view cannot reset player balance"),Local.Wallets.FindRef(TEXT("Pilot")),425000LL);
     TestTrue(TEXT("Item IDs, quantities and ownership remain exact"),FEconomyInventory::StaticStruct()->CompareScriptStruct(&Original,&Local.Inventories.FindChecked(TEXT("Pilot/Cargo")),0));

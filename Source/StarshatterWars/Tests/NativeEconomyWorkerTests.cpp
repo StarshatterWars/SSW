@@ -18,7 +18,16 @@ bool FNativeEconomyWorkerTest::RunTest(const FString&)
     const auto Request=[&](uint64 Revision)
     {FNativeEconomyInput In;In.State=Live;In.Revision=Revision;In.Profile=TEXT("Pilot A");In.NowUtc=1000;In.bInventoryChanged=true;In.Mines.Add({Deposit,TEXT("Janus"),TEXT("Belt"),Ore,20,1,100});return In;};
     FEvent* Done=FPlatformProcess::GetSynchEventFromPool(false);ON_SCOPE_EXIT{FPlatformProcess::ReturnSynchEventToPool(Done);};
+    std::atomic<bool> ProjectionOffThread{false};
     FNativeEconomyWorker Worker;
+    Worker.QueueProjection([Done,&ProjectionOffThread]()
+    {
+        ProjectionOffThread.store(!IsInGameThread());
+        Done->Trigger();
+    });
+    if(!TestTrue(TEXT("Remote projection finishes"),Done->Wait(10000)))return false;
+    TestTrue(TEXT("Remote projection runs off the game thread"),ProjectionOffThread.load());
+    TestFalse(TEXT("Projection leaves the local result slot free"),Worker.TakeResult().IsValid());
     std::atomic<int32> DataNotifications{0};const auto Handle=FSimDataEvents::Changed().AddLambda([&](const FEconomyState&){++DataNotifications;});ON_SCOPE_EXIT{FSimDataEvents::Changed().Remove(Handle);};
     TestTrue(TEXT("Dedicated worker accepts native snapshot"),Worker.Submit(Request(3),[Done](){Done->Trigger();}));
     if(!TestTrue(TEXT("Native calculation completes"),Done->Wait(10000)))return false;

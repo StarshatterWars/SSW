@@ -1404,27 +1404,67 @@ bool UGalaxyTrafficSubsystem::QuiesceForExternal(FString& Reason)
     if(auto* Simulation=Sim::GetSim())BuildGraph(*Simulation);
     return true;
 }
+void UGalaxyTrafficSubsystem::QueueNpcProjection(TUniqueFunction<void()> Work)
+{
+    check(IsInGameThread());
+    if(!EconomyWorker)EconomyWorker=MakeUnique<FNativeEconomyWorker>();
+    EconomyWorker->QueueProjection(MoveTemp(Work));
+}
+
 void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incoming)
 {
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();if(!Players||!Players->HasLoaded())return;
     auto* Simulation=Sim::GetSim();if(Simulation&&(Sectors.IsEmpty()||LastMission!=Simulation->GetMission())){BuildGraph(*Simulation);LastMission=Simulation->GetMission();}
     auto& Current=Players->GetMutablePlayerInfo().Traffic;
-    const auto Endpoint=[this,Players](FName Inventory)->const FGalaxyTrafficEndpoint*{
-        const auto Key=Inventory.ToString();const FGalaxyTrafficEndpoint* Transfer=nullptr;
-        const auto* Store=Players->GetEconomy().Inventories.Find(Inventory);
-        const bool bFleetDepot=Key.StartsWith(TEXT("Fleet Repair/")) || Key.StartsWith(TEXT("Fleet Supply/"));
-        for(const auto& P:Endpoints)
-        {
-            const auto& E=P.Value;if(!E.Station.IsNone()&&Key.StartsWith(E.System.ToString()+TEXT("/")+E.Station.ToString()+TEXT("/")))return &E;
-            if((Key.StartsWith(E.System.ToString()+TEXT("/")) || (bFleetDepot && Store && Store->System==E.System)) &&
-                Ship::IsTransferStationName(E.Station.ToString())&&(!Transfer||E.Id.LexicalLess(Transfer->Id)))Transfer=&E;
-        }
-        return Transfer;
+    // Stable for this handoff only. Preserve station precedence and fleet depot fallbacks.
+    struct FStationPrefix
+    {
+        const FGalaxyTrafficEndpoint* Entry;
+        FString SystemPath;
+        FString StationPath;
+        bool bTransfer;
     };
+    TArray<FStationPrefix> Prefixes;
+    Prefixes.Reserve(Endpoints.Num());
+    for (const auto& Pair : Endpoints)
+    {
+        const auto& E = Pair.Value;
+        const FString SystemPath = E.System.ToString() + TEXT("/");
+        const FString Station = E.Station.ToString();
+        Prefixes.Add(FStationPrefix{&E, SystemPath, SystemPath + Station + TEXT("/"),
+            Ship::IsTransferStationName(Station)});
+    }
+    TMap<FName, const FGalaxyTrafficEndpoint*> Resolved;
+    const auto Endpoint = [&Resolved, &Prefixes, Players](FName Inventory) -> const FGalaxyTrafficEndpoint*
+    {
+        if (const auto* Cached = Resolved.Find(Inventory)) return *Cached;
+        auto& Result = Resolved.Add(Inventory, nullptr);
+        const FString Key = Inventory.ToString();
+        const bool bFleetDepot = Key.StartsWith(TEXT("Fleet Repair/")) || Key.StartsWith(TEXT("Fleet Supply/"));
+        const auto* Store = bFleetDepot ? Players->GetEconomy().Inventories.Find(Inventory) : nullptr;
+        for (const auto& Prefix : Prefixes)
+        {
+            const auto* E = Prefix.Entry;
+            if (!E->Station.IsNone() && Key.StartsWith(Prefix.StationPath))
+            {
+                Result = E;
+                break;
+            }
+            if (Prefix.bTransfer && (Key.StartsWith(Prefix.SystemPath) || (Store && Store->System == E->System)) &&
+                (!Result || E->Id.LexicalLess(Result->Id))) Result = E;
+        }
+        return Result;
+    };
+    TMap<FGuid,int32> Previous;
+    Previous.Reserve(Current.Journeys.Num());
+    for(int32 Row=Current.Journeys.Num()-1;Row>=0;--Row)
+        Previous.Add(Current.Journeys[Row].Id,Row);
     for(auto& J:Incoming.Journeys)
     {
-        if(const auto* Old=Current.Journeys.FindByPredicate([&](const auto& Row){return Row.Id==J.Id;}))
-        {J.HullId=Old->HullId;J.ShipName=Old->ShipName;J.CurrentSector=Old->CurrentSector;J.RouteIndex=Old->RouteIndex;J.Route=Old->Route;J.Origin=Old->Origin;J.Destination=Old->Destination;}
+        if(const auto* Row=Previous.Find(J.Id))
+        {
+            const auto* Old=&Current.Journeys[*Row];
+            J.HullId=Old->HullId;J.ShipName=Old->ShipName;J.CurrentSector=Old->CurrentSector;J.RouteIndex=Old->RouteIndex;J.Route=Old->Route;J.Origin=Old->Origin;J.Destination=Old->Destination;}
         if (!J.ServerRoute.IsEmpty() && J.ServerRoute[0].ToString().Contains(TEXT("/"))) continue;
         if(const auto* From=Endpoint(J.SourceInventory))if(const auto* To=Endpoint(J.DestinationInventory))
         {J.Origin=From->Id;J.Destination=To->Id;if(J.Route.IsEmpty())J.Route=TrafficAI::Route(Sectors,From->Sector,To->Sector);if(J.CurrentSector.IsNone())J.CurrentSector=From->Sector;}

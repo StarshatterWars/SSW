@@ -8,13 +8,17 @@ bool IsNpcOwner(const FEconomyState& State,FName Owner)
 {return Owner==FEconomyRuntime::IndustryOwner()&&!FEconomyLedger::IsPlayerOwner(State,Owner);}
 namespace
 {
-bool IsProjectedInventory(const FEconomyState& State,FName Key,const FEconomyInventory& Inventory)
+bool IsProjectedKey(FName Key)
 {
     // The gameplay fleet owns the physical squadron slots. The economy server settles their sale.
     const auto Name=Key.ToString();
-    return IsNpcOwner(State,Inventory.Owner)&&
+    return
         !Name.StartsWith(TEXT("Fuel/Service/")) &&
         !(Name.StartsWith(TEXT("Fleet/"))&&Name.Contains(TEXT("/Squadron Sales/")));
+}
+bool IsProjectedInventory(const FEconomyState& State,FName Key,const FEconomyInventory& Inventory)
+{
+    return IsNpcOwner(State,Inventory.Owner)&&IsProjectedKey(Key);
 }
 TSet<FName> Accounts(const FEconomyState& State)
 {
@@ -55,31 +59,101 @@ bool MatchesNpc(const FEconomyState& A,const FEconomyState& B)
     const auto Left=ExtractNpc(A),Right=ExtractNpc(B);
     return FEconomyState::StaticStruct()->CompareScriptStruct(&Left,&Right,0);
 }
+FInventoryIndex::FInventoryIndex(const FEconomyState& Local)
+{
+    bIndustryOwned=IsNpcOwner(Local,FEconomyRuntime::IndustryOwner());
+    Rows.Reserve(Local.Inventories.Num());
+    for(const auto& P:Local.Inventories)
+        Rows.Add(FIdentity{P.Key,P.Value.Owner,P.Value.TradingOwner,P.Value.System});
+}
+void FInventoryIndex::Classify()
+{
+    const FName Industry=FEconomyRuntime::IndustryOwner();
+    Projected.Reserve(Rows.Num());
+    TSet<FName> Systems;
+    for(const auto& Row:Rows)
+    {
+        if(!bIndustryOwned||Row.Owner!=Industry||!IsProjectedKey(Row.Key))
+        {
+            Retained.Add(Row.Key);
+            continue;
+        }
+        Projected.Add(Row.Key);
+        Accounts.Add(Industry);
+        Accounts.Add(Row.TradingOwner.IsNone()?EconomyAI::NPCAccount(Row.Key):Row.TradingOwner);
+        Systems.Add(Row.System);
+    }
+    for(FName System:Systems)Accounts.Add(FName(*(TEXT("Residents/")+System.ToString())));
+}
+bool FInventoryIndex::Matches(const FEconomyState& Local) const
+{
+    if(Rows.Num()!=Local.Inventories.Num()||bIndustryOwned!=IsNpcOwner(Local,FEconomyRuntime::IndustryOwner()))return false;
+    int32 I=0;
+    for(const auto& P:Local.Inventories)
+    {
+        const auto& R=Rows[I++];
+        if(R.Key!=P.Key||R.Owner!=P.Value.Owner||R.TradingOwner!=P.Value.TradingOwner||R.System!=P.Value.System)return false;
+    }
+    return true;
+}
 void ApplyNpcProjection(FEconomyState& Local,const FEconomyState& Remote)
 {
-    const auto PriorAccounts=Accounts(Local);const auto Incoming=ExtractNpc(Remote);TSet<FName> PriorNpcInventories;
-    for(const auto& P:Local.Inventories)if(IsProjectedInventory(Local,P.Key,P.Value))PriorNpcInventories.Add(P.Key);
-    for(auto It=Local.Inventories.CreateIterator();It;++It)if(PriorNpcInventories.Contains(It.Key()))It.RemoveCurrent();
-    for(const auto& P:Incoming.Inventories)if(!Local.Inventories.Contains(P.Key))Local.Inventories.Add(P.Key,P.Value);
-    for(FName Account:PriorAccounts)if(!FEconomyLedger::IsPlayerOwner(Local,Account))Local.Wallets.Remove(Account);
-    for(const auto& P:Incoming.Wallets)if(!FEconomyLedger::IsPlayerOwner(Local,P.Key))Local.Wallets.Add(P.Key,P.Value);
-    for(auto It=Local.Reservations.CreateIterator();It;++It)if(PriorNpcInventories.Contains(It.Value().Inventory)&&IsNpcOwner(Local,It.Value().Owner))It.RemoveCurrent();
-    for(const auto& P:Incoming.Reservations)if(!Local.Reservations.Contains(P.Key))Local.Reservations.Add(P.Key,P.Value);
+    FInventoryIndex Index(Local);
+    Index.Classify();
+    ApplyFilteredNpc(Local,ExtractNpc(Remote),Index);
+}
+void ApplyFilteredNpc(FEconomyState& Local,FEconomyState&& Incoming,const FInventoryIndex& Index)
+{
+    const auto& PriorNpcInventories=Index.Projected;
+    for(FName Key:Index.Retained)
+        Incoming.Inventories.Add(Key,MoveTemp(Local.Inventories.FindChecked(Key)));
+    Swap(Local.Inventories,Incoming.Inventories);
+    Incoming.Wallets.Remove(FEconomyLedger::Pilot());
+    for(FName Id:Local.PlayerAccounts)Incoming.Wallets.Remove(Id);
+    for(const auto& P:Local.Wallets)
+        if(FEconomyLedger::IsPlayerOwner(Local,P.Key)||(!Index.Accounts.Contains(P.Key)&&!Incoming.Wallets.Contains(P.Key)))
+            Incoming.Wallets.Add(P.Key,P.Value);
+    Swap(Local.Wallets,Incoming.Wallets);
+    for(auto& P:Local.Reservations)
+        if(!PriorNpcInventories.Contains(P.Value.Inventory)||!IsNpcOwner(Local,P.Value.Owner))
+            Incoming.Reservations.Add(P.Key,MoveTemp(P.Value));
+    Swap(Local.Reservations,Incoming.Reservations);
     Local.Jobs.RemoveAll([&](const auto& Job){return IsNpcOwner(Local,Job.Owner);});
-    for(const auto& Job:Incoming.Jobs)if(!Local.Jobs.ContainsByPredicate([&](const auto& Existing){return Existing.Id==Job.Id;}))Local.Jobs.Add(Job);
-    for(auto It=Local.Blueprints.CreateIterator();It;++It)if(IsNpcOwner(Local,It.Value().Owner))It.RemoveCurrent();
-    for(const auto& P:Incoming.Blueprints)if(!Local.Blueprints.Contains(P.Key))Local.Blueprints.Add(P.Key,P.Value);
-    for(auto It=Local.MarketOrders.CreateIterator();It;++It)if(IsNpcOwner(Local,It.Value().Owner))It.RemoveCurrent();
-    for(const auto& P:Incoming.MarketOrders)if(!Local.MarketOrders.Contains(P.Key))Local.MarketOrders.Add(P.Key,P.Value);
-    for(auto It=Local.SerializedHulls.CreateIterator();It;++It)if(!It.Value().bWithdrawn&&PriorNpcInventories.Contains(It.Value().Inventory))
-    {Local.UsedHullStock.Remove(It.Key());It.RemoveCurrent();}
-    for(const auto& P:Incoming.SerializedHulls)if(!Local.SerializedHulls.Contains(P.Key))Local.SerializedHulls.Add(P.Key,P.Value);
-    for(const auto& P:Incoming.UsedHullStock)if(!Local.UsedHullStock.Contains(P.Key))Local.UsedHullStock.Add(P.Key,P.Value);
-    Local.IndustryPolicies=Incoming.IndustryPolicies;Local.RecipeActivities=Incoming.RecipeActivities;
-    Local.OfflineFacilities=Incoming.OfflineFacilities;Local.GroundFactories=Incoming.GroundFactories;
+    TSet<FGuid> JobIds;
+    JobIds.Reserve(Local.Jobs.Num()+Incoming.Jobs.Num());
+    for(const auto& Job:Local.Jobs)JobIds.Add(Job.Id);
+    for(auto& Job:Incoming.Jobs)
+    {
+        bool bDuplicate=false;
+        JobIds.Add(Job.Id,&bDuplicate);
+        if(!bDuplicate)Local.Jobs.Add(MoveTemp(Job));
+    }
+    for(auto& P:Local.Blueprints)
+        if(!IsNpcOwner(Local,P.Value.Owner))Incoming.Blueprints.Add(P.Key,MoveTemp(P.Value));
+    for(auto& P:Local.MarketOrders)
+        if(!IsNpcOwner(Local,P.Value.Owner))Incoming.MarketOrders.Add(P.Key,MoveTemp(P.Value));
+    for(auto& P:Local.UsedHullStock)
+    {
+        const auto* Hull=Local.SerializedHulls.Find(P.Key);
+        if(!Hull||Hull->bWithdrawn||!PriorNpcInventories.Contains(Hull->Inventory))
+            Incoming.UsedHullStock.Add(P.Key,MoveTemp(P.Value));
+    }
+    for(auto& P:Local.SerializedHulls)
+        if(P.Value.bWithdrawn||!PriorNpcInventories.Contains(P.Value.Inventory))
+            Incoming.SerializedHulls.Add(P.Key,MoveTemp(P.Value));
+    Swap(Local.Blueprints,Incoming.Blueprints);
+    Swap(Local.MarketOrders,Incoming.MarketOrders);
+    Swap(Local.SerializedHulls,Incoming.SerializedHulls);
+    Swap(Local.UsedHullStock,Incoming.UsedHullStock);
+    Swap(Local.IndustryPolicies,Incoming.IndustryPolicies);
+    Swap(Local.RecipeActivities,Incoming.RecipeActivities);
+    Swap(Local.OfflineFacilities,Incoming.OfflineFacilities);
+    Swap(Local.GroundFactories,Incoming.GroundFactories);
     Local.EconomyClockSeconds=Incoming.EconomyClockSeconds;
-    Local.RegionalMarkets=Incoming.RegionalMarkets;
-    Local.BackgroundOreRemaining=Incoming.BackgroundOreRemaining;Local.BackgroundMineDeadlines=Incoming.BackgroundMineDeadlines;Local.BackgroundMineLastCycle=Incoming.BackgroundMineLastCycle;
+    Swap(Local.RegionalMarkets,Incoming.RegionalMarkets);
+    Swap(Local.BackgroundOreRemaining,Incoming.BackgroundOreRemaining);
+    Swap(Local.BackgroundMineDeadlines,Incoming.BackgroundMineDeadlines);
+    Swap(Local.BackgroundMineLastCycle,Incoming.BackgroundMineLastCycle);
     Local.NextBackgroundMineAt=Incoming.NextBackgroundMineAt;Local.LastBackgroundMineAt=Incoming.LastBackgroundMineAt;
     Local.NextRegionalPriceAt=Incoming.NextRegionalPriceAt;Local.LastRegionalPriceAt=Incoming.LastRegionalPriceAt;
     // Clock, policy and facility lifecycle activation belong to the verified connection/handoff, not a display merge.
