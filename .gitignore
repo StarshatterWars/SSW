@@ -52,6 +52,15 @@ Plugins/**/Binaries/*
 # Builds
 Build/*
 
+# QA
+QA/*
+
+# Launcher Tests
+Launcher.Tests/*
+
+# Tests
+Script/*
+
 # Whitelist PakBlacklist-<BuildConfiguration>.txt files
 !Build/*/
 Build/*/**
