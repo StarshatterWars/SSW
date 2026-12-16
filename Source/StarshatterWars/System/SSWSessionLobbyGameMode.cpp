@@ -304,6 +304,7 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
             Ship* PilotShip = Ships.value();
             if (!PilotShip) continue;
             FSSWReplicatedShipState State = MakeShipState(*PilotShip);
+            State.SampleSeconds = Now;
             if (const FString* PilotName = PilotNames.Find(State.ObjectId))
                 State.PilotName = *PilotName;
             ListIter<SimSystem> Systems = PilotShip->GetSystems();
@@ -1563,11 +1564,28 @@ void ASSWSessionLobbyController::UpdateFlightView(
     }
     if (ArenaBarrier) ArenaBarrier->SetActorHiddenInGame(!bInArena);
 
-    const FVector Forward = ToUE(Fighter.Heading).GetSafeNormal();
-    const FVector Up = ToUE(Fighter.Up).GetSafeNormal();
+    const double PresentationTime = GetWorld()->GetTimeSeconds();
+    // Both chase camera and hull sample the same track. Networked presentation
+    // uses one Unreal unit per simulation metre. Never write this to physics.
+    const auto TrackFor = [&](const FSSWReplicatedShipState& Sample) -> FViewTrack&
+    {
+        auto& Track = FlightTracks.FindOrAdd(Sample.ObjectId);
+        if (Track.Sector != Sample.Region)
+        {
+            Track = FViewTrack{};
+            Track.Sector = Sample.Region;
+        }
+        if (Track.Location.Feed(Sample.SampleSeconds, PresentationTime, Sample.VisualPosition, ToUE(Sample.Velocity),
+            [](const FVector& A, const FVector& B) { return FVector::DistSquared(A, B); }))
+            Track.Facing = FRotationMatrix::MakeFromXZ(ToUE(Sample.Heading), ToUE(Sample.Up)).ToQuat();
+        return Track;
+    };
+    const auto& PilotTrack = TrackFor(Fighter);
+    const FVector Forward = PilotTrack.Facing.GetForwardVector();
+    const FVector Up = PilotTrack.Facing.GetUpVector();
     if (ClientSceneBuilder.IsValid() && Fighter.Region == State.ArenaSector)
         ClientSceneBuilder->UpdateMissionSpace(State.ArenaOrbitalOrigin, ToUE(Fighter.Position));
-    const FVector Eye = Fighter.VisualPosition - Forward * (130.0 * ChaseZoom) + Up * 32.0;
+    const FVector Eye = PilotTrack.Location.Read(PresentationTime) - Forward * (130.0 * ChaseZoom) + Up * 32.0;
     const FRotator View = FRotationMatrix::MakeFromXZ(Forward, Up).Rotator();
     const FVector CameraPosition = FlightCamera->GetActorLocation();
     const bool bSnapCamera = FVector::DistSquared(CameraPosition, Eye) > SnapDistanceSquared;
@@ -1582,7 +1600,9 @@ void ASSWSessionLobbyController::UpdateFlightView(
         if (ShipState.bRetired || ShipState.bDestroyed || ShipState.Region != Fighter.Region) continue;
         Visible.Add(ShipState.ObjectId);
         auto& Actor = RemoteFighters.FindOrAdd(ShipState.ObjectId);
-        const FRotator Rotation = FRotationMatrix::MakeFromXZ(ToUE(ShipState.Heading), ToUE(ShipState.Up)).Rotator();
+        const auto& Track = TrackFor(ShipState);
+        const FVector RenderPosition = Track.Location.Read(PresentationTime);
+        const FRotator Rotation = Track.Facing.Rotator();
         if (!Actor)
         {
             const FShipDesign* Row = ShipDesignRegistry::Find(ShipState.Design);
@@ -1591,16 +1611,16 @@ void ASSWSessionLobbyController::UpdateFlightView(
 
             FActorSpawnParameters Spawn;
             Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-            Actor = GetWorld()->SpawnActor<AShipActor>(VisualClass, ShipState.VisualPosition, Rotation, Spawn);
+            Actor = GetWorld()->SpawnActor<AShipActor>(VisualClass, RenderPosition, Rotation, Spawn);
             if (!Actor) continue;
             Actor->SetActorEnableCollision(false);
             if (auto* Visual = Cast<AFighterActor>(Actor.Get())) Visual->UseNetworkChaseView();
             Actor->InitializeSnapshotPropulsion(ShipDesign::GetDesignName(TCHAR_TO_UTF8(*ShipState.Design)));
         }
         const FVector CurrentPosition = Actor->GetActorLocation();
-        const bool bSnapShip = FVector::DistSquared(CurrentPosition, ShipState.VisualPosition) > SnapDistanceSquared;
+        const bool bSnapShip = FVector::DistSquared(CurrentPosition, RenderPosition) > SnapDistanceSquared;
         Actor->SetActorLocationAndRotation(
-            bSnapShip ? ShipState.VisualPosition : FMath::Lerp(CurrentPosition, ShipState.VisualPosition, Blend),
+            bSnapShip ? RenderPosition : FMath::Lerp(CurrentPosition, RenderPosition, Blend),
             bSnapShip ? Rotation.Quaternion() : FQuat::Slerp(Actor->GetActorQuat(), Rotation.Quaternion(), Blend));
         Actor->UpdateSnapshotPropulsion(DeltaTime, ShipState.DrivePower, ShipState.Throttle,
             ShipState.ThrusterBurns, ShipState.EnabledNavLights, ShipState.bDriveOnline);
@@ -1671,6 +1691,8 @@ void ASSWSessionLobbyController::UpdateFlightView(
             if(It.Value()) It.Value()->Destroy();
             It.RemoveCurrent();
         }
+    for (auto It = FlightTracks.CreateIterator(); It; ++It)
+        if (!Visible.Contains(It.Key())) It.RemoveCurrent();
     for (auto It = RemoteFighters.CreateIterator(); It; ++It)
     {
         if (Visible.Contains(It.Key())) continue;

@@ -61,3 +61,6 @@ if(MSVC)
 else()
   target_compile_options(EconomyBridgeTests PRIVATE -Wall -Wextra -Werror -Wpedantic)
 endif()
+
+add_executable(PredictionTests tests/prediction_tests.cpp)
+add_test(NAME PredictionTests COMMAND PredictionTests)

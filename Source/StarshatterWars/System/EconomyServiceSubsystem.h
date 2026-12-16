@@ -3,6 +3,7 @@
 #include "EconomyServiceEndpoint.h"
 #include "Interfaces/IHttpRequest.h"
 #include "Containers/Ticker.h"
+#include "SharedPrediction.h"
 #include "EconomyServiceSubsystem.generated.h"
 class FJsonObject;
 struct FNativeMarketCommand;
@@ -31,6 +32,7 @@ public:
     FDateTime ProjectionReceivedUtc()const{return LastProjectionUtc;}
     bool HasCachedProjection() const;
     bool RequiresExternal()const{return bExternalRequired;}
+    int64 WorldUtc() const { return int64(ServerClock.Read(FPlatformTime::Seconds())); }
     bool ReadCrewDuty(const FString& Carrier, int32 Post, FString& Activity, float& Dwell) const;
     bool IsReady()const{return Cached.bConnected&&Cached.bCheckpointReady&&Cached.bNpcAuthorityActive&&bProjectionReady;}
     FString Summary()const;
@@ -56,6 +58,7 @@ private:
     int32 PendingTradeCursor=0, PendingIndustryCursor=0;
     bool bIndustryPending=false;
     FString ProjectionProfile,SiteSignature;
+    ssw::prediction::Clock ServerClock;
     TSharedPtr<FJsonObject> ProjectionDocument;
     TMap<FGuid,FString> JourneyIds;
     TSet<FName> ProjectedOffline;

@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "SSWPilotAppearanceState.h"
+#include "SharedPrediction.h"
 #include "SSWSessionLobbyGameMode.generated.h"
 class Sim;
 class Ship;
@@ -96,6 +97,7 @@ struct FSSWReplicatedShipState
     UPROPERTY(BlueprintReadOnly) int32 IFF = 0;
     UPROPERTY(BlueprintReadOnly) FVector Position = FVector::ZeroVector;
     UPROPERTY(BlueprintReadOnly) FVector Velocity = FVector::ZeroVector;
+    UPROPERTY() double SampleSeconds = 0.;
     UPROPERTY(BlueprintReadOnly) FVector VisualPosition = FVector::ZeroVector;
     UPROPERTY(BlueprintReadOnly) FString Design;
     UPROPERTY(BlueprintReadOnly) FVector Heading = FVector::ForwardVector;
@@ -375,6 +377,13 @@ private:
     UPROPERTY(Transient) TObjectPtr<ACameraActor> LobbyCamera;
     UPROPERTY(Transient) TObjectPtr<AActor> ArenaBarrier;
     TSharedPtr<SFighterHUDDetails> FlightMiniHUD;
+    struct FViewTrack
+    {
+        FString Sector;
+        ssw::prediction::Track<FVector> Location;
+        FQuat Facing = FQuat::Identity;
+    };
+    TMap<int64, FViewTrack> FlightTracks;
     UPROPERTY(Transient) TMap<int64, TObjectPtr<AShipActor>> RemoteFighters;
     UPROPERTY(Transient) TMap<int64, TObjectPtr<class ABoltWeaponActor>> RemoteBolts;
     UPROPERTY(Transient) TMap<int64, TObjectPtr<AActor>> RemoteMissiles;

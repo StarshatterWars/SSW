@@ -4,6 +4,7 @@
 #include "Tickable.h"
 #include "FractalVerseAuthority.h"
 #include "FractalVerseFlightGate.h"
+#include "SharedPrediction.h"
 #include "FractalVerseSubsystem.generated.h"
 
 class IFileHandle;
@@ -65,6 +66,7 @@ private:
     TSharedPtr<class Mission> FlightWorld;
     TMap<FName,FString> ProvisionErrors;
 
+    ssw::prediction::Clock RemoteClock;
     FFractalVerseStatus Remote;
     FFractalVersePilotView RemotePilot;
     FFractalVerseShipView RemoteShip;

@@ -1,4 +1,5 @@
 #include "TimerSubsystem.h"
+#include "EconomyServiceSubsystem.h"
 #include "FractalVerseSubsystem.h"
 #include "SSWGameInstance.h"
 #include "SSWRuntimeSubsystem.h"
@@ -177,13 +178,17 @@ FText UTimerSubsystem::GetMissionTimerTextMMSS() const
 		FString::Printf(TEXT("%02d:%02d"), Minutes, Seconds));
 }
 
-uint64 UTimerSubsystem::GetGmtUniverseSeconds(int64 BaseUnixSeconds)
+static uint64 UniverseAtUtc(int64 BaseUnixSeconds, const FDateTime& Now)
 {
-    const FDateTime Now = FDateTime::UtcNow();
     const int32 Year = Now.GetYear() + 200;
     const int32 Day = FMath::Min(Now.GetDay(), FDateTime::DaysInMonth(Year, Now.GetMonth()));
     const FDateTime Shifted(Year, Now.GetMonth(), Day, Now.GetHour(), Now.GetMinute(), Now.GetSecond());
     return static_cast<uint64>(FMath::Max<int64>(0, Shifted.ToUnixTimestamp() - BaseUnixSeconds));
+}
+
+uint64 UTimerSubsystem::GetGmtUniverseSeconds(int64 BaseUnixSeconds)
+{
+    return UniverseAtUtc(BaseUnixSeconds, FDateTime::UtcNow());
 }
 
 uint64 UTimerSubsystem::GetUniverseTimeSeconds() const
@@ -211,9 +216,20 @@ void UTimerSubsystem::OnClockTick()
 	const double DeltaUniverse = TimeStepSeconds * TimeScale;
 	const uint64 AddSeconds = (uint64)FMath::Max(1.0, FMath::RoundToDouble(DeltaUniverse));
 
-    UniverseTimeSeconds += AddSeconds;
-    if (bTrackUniverseGmt)
-        UniverseTimeSeconds = FMath::Max(UniverseTimeSeconds, GetGmtUniverseSeconds(UniverseBaseUnixSeconds));
+    const auto* Economy = GetGameInstance() ? GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
+    const int64 Utc = Economy ? Economy->WorldUtc() : 0;
+    if (bTrackUniverseGmt && Utc > 0 && UniverseBaseUnixSeconds > 0)
+    {
+        const uint64 Next = UniverseAtUtc(UniverseBaseUnixSeconds, FDateTime::FromUnixTimestamp(Utc));
+        if (Next <= UniverseTimeSeconds) return;
+        UniverseTimeSeconds = Next;
+    }
+    else
+    {
+        UniverseTimeSeconds += AddSeconds;
+        if (bTrackUniverseGmt)
+            UniverseTimeSeconds = FMath::Max(UniverseTimeSeconds, GetGmtUniverseSeconds(UniverseBaseUnixSeconds));
+    }
     }
 
 	OnUniverseSecond.Broadcast(UniverseTimeSeconds);

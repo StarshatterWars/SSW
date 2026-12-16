@@ -1,4 +1,5 @@
 #include "FractalVerseSubsystem.h"
+#include "EconomyServiceSubsystem.h"
 #include "Sim.h"
 #include "Ship.h"
 #include "SimShot.h"
@@ -112,7 +113,13 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 FFractalVerseStatus UFractalVerseSubsystem::Status() const
 {
-    if (Role!=EFractalVerseRole::Server) return Remote;
+    if (Role!=EFractalVerseRole::Server)
+    {
+        auto Estimated = Remote;
+        if (LastReceived > 0 && Remote.ServerUtc > 0)
+            Estimated.UniverseSeconds += FMath::Max<int64>(0, int64(RemoteClock.Read(FPlatformTime::Seconds())) - Remote.ServerUtc);
+        return Estimated;
+    }
     auto State=Authority.Status(bPersistenceReady);
     State.UptimeSeconds=FMath::Max(0.0,FPlatformTime::Seconds()-StartedAt);
     if (auto* World=GetWorld()) for(auto Iter=World->GetPlayerControllerIterator();Iter;++Iter)
@@ -254,9 +261,17 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
     if (Accumulator < 1) return;
     const double Step = FMath::Min(Accumulator, 5.0);
     Accumulator -= Step;
-    Authority.SynchronizeClock(FDateTime::UtcNow().ToUnixTimestamp());
-    if (auto* Traffic = GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>())
-        Authority.Advance(Step, [Traffic](FFractalVerseWorld& State, double Seconds) { Traffic->AdvanceServerWorld(State, Seconds); });
+    const auto* Economy = GetGameInstance()->GetSubsystem<UEconomyServiceSubsystem>();
+    const int64 ExternalUtc = Economy ? Economy->WorldUtc() : 0;
+    // Keep the saved calendar epoch. Once connected, never integrate the host
+    // wall clock on top of the service heartbeat.
+    const int64 Now = ExternalUtc > 0 ? ExternalUtc : FDateTime::UtcNow().ToUnixTimestamp();
+    const int64 PreviousUtc = Authority.Read().LastServerUtc;
+    Authority.SynchronizeClock(Now);
+    // Pause traffic when the heartbeat expires. Bound catch-up on reconnect.
+    const double TrafficStep = ExternalUtc > 0 ? FMath::Clamp(double(Now - PreviousUtc), 0., 5.) : Step;
+    if (auto* Traffic = GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>(); Traffic && TrafficStep > 0.)
+        Authority.Advance(TrafficStep, [Traffic](FFractalVerseWorld& State, double Seconds) { Traffic->AdvanceServerWorld(State, Seconds); });
     SaveElapsed += Step;
     if (SaveElapsed >= 300) { SaveElapsed = 0; Save(); }
 }
@@ -273,7 +288,10 @@ void UFractalVerseSubsystem::ReceiveStatus(const FFractalVerseStatus& State)
         !FMath::IsFinite(State.EconomySeconds) || State.EconomySeconds < 0 || State.Revision < 0) return;
     if (State.UniverseBaseUtc<=0 || State.UniverseSeconds<0 || State.ServerUtc<=0) return;
     if (!bAcceptRecoveredSnapshot && Remote.Universe == State.Universe && (State.Revision < Remote.Revision ||
-        State.UniverseSeconds < Remote.UniverseSeconds || State.UniverseBaseUtc!=Remote.UniverseBaseUtc)) return;
+        State.ServerUtc < Remote.ServerUtc || State.UniverseSeconds < Remote.UniverseSeconds || State.UniverseBaseUtc!=Remote.UniverseBaseUtc)) return;
+    if (bAcceptRecoveredSnapshot || Remote.Universe != State.Universe) RemoteClock = {};
+    if (Remote.ServerUtc != State.ServerUtc || RemoteClock.Stamp == 0.)
+        RemoteClock.Feed(double(State.ServerUtc), FPlatformTime::Seconds(), 0.);
     Remote = State; bAcceptRecoveredSnapshot=false;
     LastReceived=FPlatformTime::Seconds();
     UE_LOG(LogTemp, Display, TEXT("[FractalVerseClient] Confirmed revision %lld clock %.1f inventories %d journeys %d jobs %d saved=%d universe=%lld/%lld"),

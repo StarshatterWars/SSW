@@ -31,7 +31,7 @@ bool Count(const TSharedPtr<FJsonObject>& Root,const TCHAR* Name,int32& Out)
 bool UEconomyServiceSubsystem::ShouldCreateSubsystem(UObject* Outer)const
 {
     return Super::ShouldCreateSubsystem(Outer)&&(!IsRunningCommandlet()||FParse::Param(FCommandLine::Get(),TEXT("SSWIntegrationEconomy")))&&UFractalVerseSubsystem::ProcessRole()!=EFractalVerseRole::Client&&
-        (!FApp::IsUnattended()||FParse::Param(FCommandLine::Get(),TEXT("SSWIntegrationEconomy")));
+        (!FApp::IsUnattended()||UFractalVerseSubsystem::ProcessRole()==EFractalVerseRole::Server||FParse::Param(FCommandLine::Get(),TEXT("SSWIntegrationEconomy")));
 }
 void UEconomyServiceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -89,6 +89,9 @@ void UEconomyServiceSubsystem::Poll()
             Self->bProjectionReady=false;
         }
         Next.bNpcAuthorityActive&=!Next.WorldId.IsEmpty();
+        if (Next.WorldId != Self->Cached.WorldId) Self->ServerClock = {};
+        if (Next.bNpcAuthorityActive && Checkpoint)
+            Self->ServerClock.Feed(NowUtc, FPlatformTime::Seconds(), RoundTrip);
         if(Self->Cached.bConnected&&Self->Cached.WorldId==Next.WorldId)
             Next.Error=Self->Cached.Error;
         if(!Checkpoint)Next.Error=TEXT("Economy persistence is unavailable. Mutating requests are suspended.");

@@ -26,6 +26,18 @@ with tempfile.TemporaryDirectory(prefix='SSW UE cross process ') as folder:
     def call(path, body=None, key=None):
         req=urllib.request.Request(f'http://127.0.0.1:{port}{path}',data=None if body is None else json.dumps(body).encode(),headers={'Content-Type':'application/json','X-SSW-Authority':key or ''})
         with urllib.request.urlopen(req,timeout=10) as reply: return json.load(reply)
+    clock_test = sys.argv[4] if len(sys.argv) > 4 else None
+    samples = []
+    def sample_clock(count, world):
+        for index in range(count):
+            if index:
+                time.sleep(2)
+            sent = time.monotonic()
+            heartbeat = call('/status')
+            now = time.monotonic()
+            check(heartbeat['worldId'] == world and heartbeat['checkpointReady']
+                  and heartbeat['npcAuthorityActive'], 'Clock tied to active persisted world')
+            samples.append(f"{heartbeat['serverUtc']} {now} {now-sent}\n")
     def start(log):
         process=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT)
         for _ in range(400):
@@ -48,9 +60,16 @@ with tempfile.TemporaryDirectory(prefix='SSW UE cross process ') as folder:
             check('9007199254740993' in projection['economy']['wallets'].values(),'Exact int64 budget survives HTTP')
             check(len(projection['traffic']['journeys'])==1,'Active loaded freight survives handoff')
             check(len(projection['economy']['jobs'])==1,'Active production survives handoff')
+            if clock_test:
+                sample_clock(3, status['worldId'])
             call('/shutdown',{},key); check(process.wait(timeout=20)==0,'Durable graceful shutdown')
+            if clock_test:
+                time.sleep(10)
             process,restarted=start(log); key=(root/'state/authority.key').read_text()
             check(restarted['npcAuthorityActive'] and restarted['worldId']==status['worldId'],'Restart resumes same world')
+            if clock_test:
+                sample_clock(2, status['worldId'])
+                subprocess.run([clock_test, '--samples'], input=''.join(samples), text=True, check=True, timeout=10)
             check(call('/v1/commands',request,key)==accepted,'Restart recovers same activation receipt')
             projection=call('/v1/commands',{'action':'npc_projection','worldId':status['worldId']},key)
             check(len(projection['traffic']['journeys'])==1,'Restart retains shipment without duplicating it')
