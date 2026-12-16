@@ -719,6 +719,19 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             InstallFrameBulkhead(FVector(X, -950., MountZ), 0., Prefix + TEXT("P"));
             InstallFrameBulkhead(FVector(X, 950., MountZ), 0., Prefix + TEXT("S"));
         }
+        // FitOrionAft.py authors the jambs between the sealed machinery banks.
+        // Leave the outer galleries and the EVA crossing unobstructed.
+        for (int32 Side : {-1, 1})
+        {
+            int32 Shop = 0;
+            for (double X : {-77450., -71150., -64850., -59150.})
+                for (double Y : {6700., 10300.})
+                {
+                    if (X > -64100. && Y > 6700.) continue;
+                    const FString Code = FString::Printf(TEXT("11-10-%c%d"), Side < 0 ? 'P' : 'S', ++Shop);
+                    InstallFrameBulkhead(FVector(X, Y * Side, Deck11FloorZ + 105.), 90., Code);
+                }
+        }
         // The rerouted Frame 07 and 08 crossings are 330 m apart.
         InstallFrameBulkhead(FVector(-27500., 0., Deck11FloorZ + 105.), 90., TEXT("11-07A-C"));
 
@@ -1533,6 +1546,10 @@ AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrio
     else if (!Placement.Furnishings.IsEmpty())
     {
         Room->Furnishings = Placement.Furnishings;
+        // Native furnishing batches share the quarters actor, but have no cabin
+        // console mount. Its identity transform would put a terminal on the floor.
+        if (Room->GetClass() == AOrionOfficerQuarters::StaticClass() && Room->MapConsole.Equals(FTransform::Identity))
+            Room->bHasMonitor = false;
     }
     AddOfficerCabinWallDetails(*Room, Placement);
     const FName RoomType = Placement.RoomClass->GetFName();
