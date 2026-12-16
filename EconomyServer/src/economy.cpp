@@ -911,10 +911,10 @@ void World::checkpoint(const std::filesystem::path& path) const {
         HANDLE fence=CreateFileW(live.c_str(),GENERIC_WRITE,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);require(fence!=INVALID_HANDLE_VALUE,"Cannot open live recovery fence");const bool durable=FlushFileBuffers(fence)!=FALSE;CloseHandle(fence);require(durable,"Cannot flush live recovery fence");
 #endif
     }
-    const auto payload=state_.dump();json envelope={{"schema",1},{"checksum",digest(payload)},{"payload",state_}};
+    const auto payload=state_.dump(); // Serialize once. A second JSON tree costs gigabytes on a live world.
     if(!path.parent_path().empty())std::filesystem::create_directories(path.parent_path());
     auto temporary=path;temporary+=".tmp";auto backup=path;backup+=".bak";
-    {std::ofstream out(temporary,std::ios::binary|std::ios::trunc);require(bool(out),"Cannot create economy checkpoint");out<<envelope.dump();out.flush();require(bool(out),"Cannot write economy checkpoint");}
+    {std::ofstream out(temporary,std::ios::binary|std::ios::trunc);require(bool(out),"Cannot create economy checkpoint");out<<"{\"checksum\":\""<<digest(payload)<<"\",\"payload\":"<<payload<<",\"schema\":1}";out.flush();require(bool(out),"Cannot write economy checkpoint");}
 #ifdef _WIN32
     HANDLE file=CreateFileW(temporary.c_str(),GENERIC_WRITE,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);require(file!=INVALID_HANDLE_VALUE,"Cannot flush checkpoint");const bool flushed=FlushFileBuffers(file)!=FALSE;CloseHandle(file);require(flushed,"Checkpoint flush failed");
     if(std::filesystem::exists(path))require(ReplaceFileW(path.c_str(),temporary.c_str(),backup.c_str(),REPLACEFILE_IGNORE_MERGE_ERRORS,nullptr,nullptr)!=FALSE,"Atomic checkpoint replacement failed");
@@ -927,7 +927,7 @@ void World::checkpoint(const std::filesystem::path& path) const {
 bool World::load_checkpoint(const std::filesystem::path& path){
     auto backup=path;backup+=".bak";auto live=path;live+=".live";
     if(!std::filesystem::exists(path)&&!std::filesystem::exists(backup)){require(!std::filesystem::exists(live),"Live checkpoints are missing; refusing to reset persistent stock");return false;}
-    for(const auto& candidate:{path,backup})try{if(candidate==backup&&std::filesystem::exists(live))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");const auto envelope=read_json(candidate);const auto payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");restore(payload);return true;}catch(const std::exception&){}
+    for(const auto& candidate:{path,backup})try{if(candidate==backup&&std::filesystem::exists(live))throw std::runtime_error("Live NPC checkpoint needs receipt-aware recovery; refusing older stock");auto envelope=read_json(candidate);auto& payload=envelope.at("payload");require(candidate!=backup||!payload.value("npcAuthorityActive",false),"Live authority cannot roll back settled receipts");require(envelope.at("schema")==1&&envelope.at("checksum")==digest(payload.dump()),"Checkpoint checksum/schema mismatch");restore(std::move(payload));return true;}catch(const std::exception&){}
     throw std::runtime_error("No valid economy checkpoint; refusing to reset persistent stock");
 }
 }

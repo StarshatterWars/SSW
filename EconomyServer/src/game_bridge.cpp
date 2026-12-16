@@ -106,7 +106,7 @@ json project_game(const Catalog& c,const json& s){
     for(const auto& [key,inv]:s.at("inventories").items()){
         auto row=inv.value("ue",json::object());put(row,"id",field(row,"id",uid(s,"Inventory/"+key)));put(row,"owner","Civilian industry");put(row,"tradingOwner",inv.at("owner"));put(row,"system",inv.at("system"));put(row,"capacityTonnes",inv.at("capacity"));put(row,"reservedOutputTonnes",inv.at("reservedOutput"));put(row,"bOperational",inv.at("active"));
         put(row,"bMarket",inv.value("market",key.ends_with("/Output")||key.ends_with("/NPC Market/Stock")));put(row,"bSupplyOnly",inv.value("supplyOnly",!key.ends_with("/NPC Market/Stock")));put(row,"bHullStorage",inv.value("hullStorage",flag(row,"bHullStorage",false)));
-        auto items=json::array();for(const auto& [item,count]:inv.at("stock").items())if(count.get<double>()>1.e-9){auto identity=uid(s,key+"/"+item);for(const auto& old:field(row,"items",json::array()))if(c.item(text(old,"type"))==item){identity=text(old,"id",identity);break;}items.push_back({{"id",identity},{"type",item},{"quantity",count},{"unitTonnes",inv.value("unitMass",json::object()).value(item,c.goods.at(item).tonnes)}});}put(row,"items",items);
+        auto items=json::array();for(const auto& [item,count]:inv.at("stock").items())if(count.get<double>()>1.e-9){auto identity=uid(s,key+"/"+item);for(const auto& old:field(row,"items",json::array()))if(c.item(text(old,"type"))==item){identity=text(old,"id",identity);break;}items.push_back({{"id",identity},{"type",item},{"quantity",count},{"unitTonnes",inv.value("unitMass",json::object()).value(item,c.goods.at(item).tonnes)}});}put(row,"items",std::move(items));
         for(const auto& [item,count]:inv.at("reservedPickup").items())if(count.get<double>()>1.e-9){const auto id=uid(s,"Reservation/"+key+"/"+item);reservations[id]={{"id",id},{"inventory",key},{"owner","Civilian industry"},{"item",item},{"quantity",count}};}
         auto asks=json::object(),bids=json::object();
         const auto addPrice=[&](const std::string& item){
@@ -119,7 +119,7 @@ json project_game(const Catalog& c,const json& s){
             if(count.get<double>()>reserved.value(item,0.0))addPrice(item);
         if(const auto desired=inv.find("desired");desired!=inv.end())
             for(const auto& [item,target]:desired->items())if(target.get<double>()>0)addPrice(item);
-        put(row,"askPrices",asks);put(row,"bidPrices",bids);inventories[key]=std::move(row);
+        put(row,"askPrices",std::move(asks));put(row,"bidPrices",std::move(bids));inventories[key]=std::move(row);
     }
     for(const auto& [key,value]:s.at("wallets").items())if(key.starts_with("NPC/")||key.starts_with("Residents/"))wallets[key]=std::to_string(value.get<std::int64_t>());
     for(const auto& job:s.at("jobs")){if(job.contains("playerEscrowId"))continue;auto row=job.value("ue",json::object());const auto& f=c.facilities.at(job.at("facility").get<std::string>());put(row,"id",field(row,"id",uid(s,job.at("id"))));put(row,"owner",job.value("owner",std::string("Civilian industry")));put(row,"facility",f.surface?f.id:f.name);put(row,"recipe",job.at("recipe"));put(row,"input",job.value("input",f.system+"/"+f.name+"/Input"));put(row,"output",job.value("output",f.system+"/"+f.name+"/Output"));put(row,"state",job.at("status")=="Paused"?json("Running"):job.at("status"));put(row,"lane",job.value("lane",0));put(row,"materials",ue_amounts(c,job.at("materials")));put(row,"products",ue_amounts(c,job.at("products")));put(row,"duration",job.value("duration",c.recipes.at(job.at("recipe").get<std::string>()).seconds));put(row,"remaining",job.at("status")=="Running"?std::max(0.0,job.at("due").get<double>()-s.at("clock").get<double>()):job.value("remaining",0.0));put(row,"completionAt",job.at("status")=="Paused"?json(0):job.at("due"));jobs.push_back(row);}
@@ -149,8 +149,8 @@ json project_game(const Catalog& c,const json& s){
         const auto slash=key.find('/');if(slash==std::string::npos)continue;auto samples=json::array();
         for(std::size_t i=series.size()>12?series.size()-12:0;i<series.size();++i){const auto& sample=series[i];samples.push_back({{"timestampUtc",static_cast<std::int64_t>(s.value("epochUtc",0.0)+sample.at("at").get<double>())},{"price",sample.at("price")},{"supply",sample.at("supply")},{"demand",sample.value("demand",0.0)}});}
         markets[key]={{"system",key.substr(0,slash)},{"item",key.substr(slash+1)},{"samples",samples}};
-    }put(e,"regionalMarkets",markets);
-    put(e,"inventories",inventories);put(e,"wallets",wallets);put(e,"jobs",jobs);put(e,"serializedHulls",serial);put(e,"usedHullStock",used);put(e,"reservations",reservations);put(e,"backgroundOreRemaining",remaining);put(e,"economyClockSeconds",s.at("clock"));
+    }put(e,"regionalMarkets",std::move(markets));
+    put(e,"inventories",std::move(inventories));put(e,"wallets",std::move(wallets));put(e,"jobs",std::move(jobs));put(e,"serializedHulls",std::move(serial));put(e,"usedHullStock",std::move(used));put(e,"reservations",std::move(reservations));put(e,"backgroundOreRemaining",std::move(remaining));put(e,"economyClockSeconds",s.at("clock"));
     // This is a projection of the persisted world clock. No extra worker or
     // mutations of the ledger are required for a shift change or a reconnect.
     json watches = json::object();
@@ -170,6 +170,11 @@ json project_game(const Catalog& c,const json& s){
             posts.push_back(std::move(row));
         }
     }
-    return {{"ok",true},{"worldId",s.at("worldId")},{"revision",s.at("revision")},{"crewRoutines",watches},{"economy",e},{"traffic",{{"journeys",trips},{"clock",s.at("clock")}}}};
+    json result={{"ok",true},{"worldId",s.at("worldId")},{"revision",s.at("revision")}};
+    result["crewRoutines"]=std::move(watches);
+    result["economy"]=std::move(e);
+    result["traffic"]["journeys"]=std::move(trips);
+    result["traffic"]["clock"]=s.at("clock");
+    return result;
 }
 }
