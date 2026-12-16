@@ -1,3 +1,4 @@
+#include <set>
 #include "ssw/game_bridge.hpp"
 #include "ssw/crew_routines.hpp"
 #include "ssw/external_trade.hpp"
@@ -101,9 +102,57 @@ std::string projected_hull_id(const json& state, const json& hull)
 {
     return text(hull.value("ue",json::object()),"hullId",uid(state,hull.at("id")));
 }
+static json freight_row(const Catalog& c,const json& s,const json& trip){
+    const double clock=s.at("clock").get<double>();
+        auto row=trip.value("ue",json::object());const auto state=trip.at("status").get<std::string>();put(row,"id",field(row,"id",uid(s,trip.at("id"))));put(row,"nativeId",trip.at("id"));put(row,"serverRoute",trip.at("route"));put(row,"phase",state=="Pickup"?"Loading":state=="Transit"?"Traveling":state=="Stranded"?"Blocked":state=="Delivered"||state=="Returned"?"Completed":"Lost");put(row,"sourceInventory",trip.at("source"));put(row,"destinationInventory",trip.at("destination"));put(row,"hold",trip.value("hold",std::string()));put(row,"item",trip.at("item"));put(row,"quantity",trip.at("quantity"));put(row,"unitTonnes",c.goods.at(trip.at("item").get<std::string>()).tonnes);put(row,"remaining",std::max(0.0,trip.at("due").get<double>()-clock));put(row,"tradeCredits",trip.at("credits"));put(row,"bTradeSettled",state=="Delivered");
+    put(row,"lastTransitionAt",trip.value("finishedAt",0.0));
+    return row;
+}
+
+// Walk the retained ledger newest creation first. A cursor points to the
+// next older position, so newly appended trips do not shift later pages.
+json freight_page(const Catalog& c,const json& s,const json& query){
+    const auto& trips=s.at("journeys");
+    const auto window=query.at("window").get<std::string>();
+    need(window=="active"||window=="day"||window=="week"||window=="archive","Invalid freight window");
+    auto systems=query.value("systems",json::array());
+    need(systems.is_array()&&systems.size()<=128,"Invalid freight scope");
+    std::set<std::string> scope;
+    for(const auto& system:systems)scope.insert(lower(system.get<std::string>()));
+    const auto matches=[&](const std::string& location){
+        return scope.contains(lower(location.substr(0,location.find('/'))));
+    };
+    auto cursor=query.value("cursor",trips.size());
+    need(cursor<=trips.size(),"Freight history changed. Refresh the list.");
+    const double now=s.at("clock").get<double>();
+    const double cutoff=now-(window=="day"?86400.:604800.);
+    auto rows=json::array();
+    while(cursor && rows.size()<100){
+        const auto& trip=trips.at(--cursor);
+        const auto& status=trip.at("status");
+        const bool active=status=="Pickup"||status=="Transit"||status=="Stranded";
+        if(active!=(window=="active")||trip.contains("playerHauler"))continue;
+        if(!active&&window!="archive"&&trip.value("finishedAt",trip.at("due").get<double>())<cutoff)continue;
+        if(!scope.empty()&&!matches(trip.at("source"))&&!matches(trip.at("destination"))&&
+           !std::any_of(trip.at("route").begin(),trip.at("route").end(),matches))continue;
+        rows.push_back(freight_row(c,s,trip));
+    }
+    return {{"ok",true},{"worldId",s.at("worldId")},{"clock",now},{"cursor",cursor},{"journeys",std::move(rows)}};
+}
 json project_game(const Catalog& c,const json& s){
     auto e=s.value("gameArchive",json::object());auto inventories=json::object(),wallets=json::object(),jobs=json::array(),trips=json::array(),serial=json::object(),remaining=json::object(),reservations=json::object();
+    // Spent freight holds stay in the authority save. Avoid serializing
+    // empty retired holds into every client world snapshot.
+    std::set<std::string> liveHolds;
+    for(const auto& t:s.at("journeys")){
+        const auto& status=t.at("status");
+        if(status=="Pickup"||status=="Transit"||status=="Stranded")
+            liveHolds.insert(t.value("hold",std::string()));
+    }
     for(const auto& [key,inv]:s.at("inventories").items()){
+        if(key.starts_with("Traffic/Freight/")&&!liveHolds.contains(key)&&!inv.contains("ue")&&
+           inv.at("reservedOutput")==0&&inv.at("reservedPickup").empty()&&
+           std::all_of(inv.at("stock").begin(),inv.at("stock").end(),[](const json& qty){return qty==0;}))continue;
         auto row=inv.value("ue",json::object());put(row,"id",field(row,"id",uid(s,"Inventory/"+key)));put(row,"owner","Civilian industry");put(row,"tradingOwner",inv.at("owner"));put(row,"system",inv.at("system"));put(row,"capacityTonnes",inv.at("capacity"));put(row,"reservedOutputTonnes",inv.at("reservedOutput"));put(row,"bOperational",inv.at("active"));
         put(row,"bMarket",inv.value("market",key.ends_with("/Output")||key.ends_with("/NPC Market/Stock")));put(row,"bSupplyOnly",inv.value("supplyOnly",!key.ends_with("/NPC Market/Stock")));put(row,"bHullStorage",inv.value("hullStorage",flag(row,"bHullStorage",false)));
         auto items=json::array();for(const auto& [item,count]:inv.at("stock").items())if(count.get<double>()>1.e-9){auto identity=uid(s,key+"/"+item);for(const auto& old:field(row,"items",json::array()))if(c.item(text(old,"type"))==item){identity=text(old,"id",identity);break;}items.push_back({{"id",identity},{"type",item},{"quantity",count},{"unitTonnes",inv.value("unitMass",json::object()).value(item,c.goods.at(item).tonnes)}});}put(row,"items",std::move(items));
@@ -124,9 +173,7 @@ json project_game(const Catalog& c,const json& s){
     for(const auto& [key,value]:s.at("wallets").items())if(key.starts_with("NPC/")||key.starts_with("Residents/"))wallets[key]=std::to_string(value.get<std::int64_t>());
     for(const auto& job:s.at("jobs")){if(job.contains("playerEscrowId"))continue;auto row=job.value("ue",json::object());const auto& f=c.facilities.at(job.at("facility").get<std::string>());put(row,"id",field(row,"id",uid(s,job.at("id"))));put(row,"owner",job.value("owner",std::string("Civilian industry")));put(row,"facility",f.surface?f.id:f.name);put(row,"recipe",job.at("recipe"));put(row,"input",job.value("input",f.system+"/"+f.name+"/Input"));put(row,"output",job.value("output",f.system+"/"+f.name+"/Output"));put(row,"state",job.at("status")=="Paused"?json("Running"):job.at("status"));put(row,"lane",job.value("lane",0));put(row,"materials",ue_amounts(c,job.at("materials")));put(row,"products",ue_amounts(c,job.at("products")));put(row,"duration",job.value("duration",c.recipes.at(job.at("recipe").get<std::string>()).seconds));put(row,"remaining",job.at("status")=="Running"?std::max(0.0,job.at("due").get<double>()-s.at("clock").get<double>()):job.value("remaining",0.0));put(row,"completionAt",job.at("status")=="Paused"?json(0):job.at("due"));jobs.push_back(row);}
     const double clock=s.at("clock").get<double>();
-    const auto projectTrip = [&](const json& trip) {
-        auto row=trip.value("ue",json::object());const auto state=trip.at("status").get<std::string>();put(row,"id",field(row,"id",uid(s,trip.at("id"))));put(row,"nativeId",trip.at("id"));put(row,"serverRoute",trip.at("route"));put(row,"phase",state=="Pickup"?"Loading":state=="Transit"?"Traveling":state=="Stranded"?"Blocked":state=="Delivered"||state=="Returned"?"Completed":"Lost");put(row,"sourceInventory",trip.at("source"));put(row,"destinationInventory",trip.at("destination"));put(row,"hold",trip.value("hold",std::string()));put(row,"item",trip.at("item"));put(row,"quantity",trip.at("quantity"));put(row,"unitTonnes",c.goods.at(trip.at("item").get<std::string>()).tonnes);put(row,"remaining",std::max(0.0,trip.at("due").get<double>()-clock));put(row,"tradeCredits",trip.at("credits"));put(row,"bTradeSettled",state=="Delivered");trips.push_back(std::move(row));
-    };
+    const auto projectTrip = [&](const json& trip) { trips.push_back(freight_row(c,s,trip)); };
     constexpr double freightHistorySeconds=3600;
     constexpr std::size_t freightHistoryLimit=100;
     std::vector<std::pair<double,const json*>> recentFreight;
@@ -171,6 +218,7 @@ json project_game(const Catalog& c,const json& s){
         }
     }
     json result={{"ok",true},{"worldId",s.at("worldId")},{"revision",s.at("revision")}};
+    result["freightLookup"]=true;
     result["crewRoutines"]=std::move(watches);
     result["economy"]=std::move(e);
     result["traffic"]["journeys"]=std::move(trips);

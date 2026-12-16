@@ -13,6 +13,32 @@ int main(int argc,char** argv){try{
     ssw::World world(catalog);auto seed=world.state();seed["worldId"]="ue-integration-world";world.restore(seed);
     const auto request=ssw::json{{"action","bootstrap_npc"},{"format","SSW-UE-NPC-1"},{"sourceId","isolated-UE-fixture"},{"handoffId","actual-UE-wire"},{"snapshot",fixture}};
     auto accepted=world.execute(request);check(accepted.at("ok"),"Actual UE snapshot accepted");auto projection=world.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
+    const auto query=[&](const char* window){return world.execute({{"action","freight_lookup"},{"window",window},{"worldId","ue-integration-world"}});};
+    check(query("active").at("journeys").size()==1,"Active freight lookup");
+    check(query("day").at("journeys").empty()&&query("week").at("journeys").empty()&&query("archive").at("journeys").empty(),"Open freight excluded from history");
+    check(world.execute({{"action","freight_lookup"},{"window","active"},{"systems",{"MissingSystem"}}}).at("journeys").empty(),"Freight scope");
+    {
+        auto history=world.state();
+        history["clock"]=1000000.;
+        auto trip=history.at("journeys").at(0);
+        trip["status"]="Delivered";
+        history["journeys"]=ssw::json::array();
+        for(int i=0;i<103;++i){
+            trip["id"]="Freight/"+std::to_string(i);
+            trip["finishedAt"]=1000000.-(i==0?86400.:i==1?604800.:604801.);
+            history["journeys"].push_back(trip);
+        }
+        const auto page=[&](const char* window,size_t cursor=103){
+            return ssw::freight_page(catalog,history,{{"window",window},{"cursor",cursor}});
+        };
+        check(page("day").at("journeys").size()==1,"One day inclusive cutoff");
+        check(page("week").at("journeys").size()==2,"One week inclusive cutoff");
+        const auto first=page("archive");
+        check(first.at("journeys").size()==100&&first.at("cursor")==3,"Archive page size");
+        const auto last=page("archive",first.at("cursor").get<size_t>());
+        check(last.at("journeys").size()==3&&last.at("cursor")==0,"Archive continuation");
+    }
+    check(world.state().at("revision")==projection.at("revision"),"Lookups do not change the economy");
     for (const auto* ship : {"Alliance/69", "Hegemony/7A4"}) {
         const auto& posts = projection.at("crewRoutines").at(ship);
         check(posts.size()==6,"Paired watch posts");

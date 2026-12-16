@@ -168,6 +168,7 @@ int run(int argc,char** argv){
             if(action=="create_account"||action=="buy"){respond(response,{{"ok",false},{"error","Player wallets and cargo belong to the player domain; use prepared external trades"}},400);return;}
             std::unique_lock lock(mutex);
             if(stopping.load()){respond(response,{{"ok",false},{"error","Service draining"}},503);return;}
+            if(action=="freight_lookup"){auto page=world.execute(command);lock.unlock();respond(response,page);return;}
             if(action=="npc_projection"){
                 if(!display_waiting && command.value("waitForDisplayChange",false) && command.contains("sinceRevision") &&
                     command.at("sinceRevision")==world.state().at("revision")){

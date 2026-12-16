@@ -494,6 +494,7 @@ json World::execute(const json& command){
     const std::string action=command.at("action");
     if(action=="bootstrap_npc")return bootstrap(command);
     if(command.contains("worldId"))require(command.at("worldId")==state_.value("worldId",std::string()),"Economy world identity changed; refusing cross-world replay");
+    if(action=="freight_lookup")return freight_page(catalog_,state_,command);
     if(action=="npc_projection")return project_game(catalog_,state_);
     const auto is_repair_material=[&](const std::string& item,double quantity){
         if(item.starts_with("ship_part_"))return catalog_.goods.at(item).whole&&std::floor(quantity)==quantity;
