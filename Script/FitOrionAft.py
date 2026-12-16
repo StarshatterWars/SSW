@@ -20,6 +20,8 @@ def bake():
     trim=load('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
     lens=load('/Game/Models/Orion/Corridors/M_OrionCeilingLens_Emissive')
     rack=load('/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack')
+    flange=load('/Game/Models/Orion/CommonRooms/SM_OrionTableMount')
+    assert flange
     stations={
         'Drive overhaul':('RotorStand','FittingBench','DriveServiceUnit'),
         'Electrical service':('CableStation','PowerRegulator','FittingBench'),
@@ -105,7 +107,12 @@ def bake():
                         part(at,face+s*(.32+e.y),e.z,2*e.x,2*e.y,2*e.z,
                              None,True,model,0 if s>0 else 180)
                     for dy in (-5,0,5):
-                        part(x+s*(w/2+.9),y+dy,1.05,1.04,1.24,2.1,None,True,rack,180 if s>0 else 0)
+                        # Four steel foot plates. Each flange has a 24 mm bearing face and four studs.
+                        rx=x+s*(w/2+.9)
+                        for dx in (-.44,.44):
+                            for offset in (-.53,.53):
+                                part(rx+dx,y+dy+offset,.02125,.42,.57,.0425,None,False,flange)
+                        part(rx,y+dy,1.074,1.04,1.24,2.1,None,True,rack,180 if s>0 else 0)
                 for edge in (c,d):
                     for j in range(4):lamp(a+(b-a)*j/4,side*edge)
                     lamp(b,side*edge)

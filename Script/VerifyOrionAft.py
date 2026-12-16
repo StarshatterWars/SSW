@@ -20,6 +20,8 @@ def verify():
     machines={}
     seen=set()
     boxes=[]
+    feet=[]
+    racks=[]
     for name in data['sections']:
         sec=u.load_asset('/Game/Models/Orion/LaunchBay/InteriorSections/'+name)
         rooms=[r for r in sec.get_editor_property('rooms') if r.get_editor_property('transform').translation.x==-71100]
@@ -29,6 +31,17 @@ def verify():
             props+=1
             m=p.get_editor_property('mesh')
             assert m
+            if m.get_name() in ('SM_OrionTableMount','SM_OrionServiceRack'):
+                tr=p.get_editor_property('transform')
+                bound=m.get_bounds()
+                point=origin+tr.transform_location(bound.origin)
+                bottom=point.z-bound.box_extent.z*tr.scale3d.z-origin.z
+                if m.get_name()=='SM_OrionTableMount':
+                    assert abs(bottom)<.02
+                    feet.append(point)
+                else:
+                    assert abs(bottom-2.4)<.02
+                    racks.append(point)
             if not p.get_editor_property('collision'):continue
             b=m.get_bounds()
             t=p.get_editor_property('transform')
@@ -49,7 +62,9 @@ def verify():
             boxes.append((min(c.x for c in corners),min(c.y for c in corners),max(c.x for c in corners),max(c.y for c in corners)))
     assert len(machines)==6 and len(seen)==132 and len(data['shops'])==44
     u.log('Aft shop hardware '+str(machines))
-    assert props==1318
+    assert len(racks)==132 and len(feet)==528 and props==1846
+    for r in racks:
+        assert sum(abs(abs(f.x-r.x)-44)<.1 and abs(abs(f.y-r.y)-53)<.1 for f in feet)==4
     samples=set()
     for s in (-1,1):
         for y in (30,67,103,144):
