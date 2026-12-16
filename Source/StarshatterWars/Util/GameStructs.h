@@ -1435,6 +1435,16 @@ struct FOrionPilotFaceHair
     UPROPERTY(SaveGame) bool bShaved = false;
 };
 
+// Pilot-local equipment presets. References do not grant items or bypass the cabin safe.
+USTRUCT()
+struct FOrionEquipmentPreset
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame) bool bSidearm = false;
+    UPROPERTY(SaveGame) bool bWorkLight = false;
+    UPROPERTY(SaveGame) bool bDutyMarker = false;
+};
+
 USTRUCT(BlueprintType)
 struct FS_PlayerGameInfo : public FTableRowBase
 {
@@ -1458,6 +1468,8 @@ struct FS_PlayerGameInfo : public FTableRowBase
     UPROPERTY(SaveGame) FName OrionSavedWalkShip;
     UPROPERTY(SaveGame) FVector OrionSavedWalkPosition = FVector::ZeroVector;
     UPROPERTY(SaveGame) FRotator OrionSavedWalkFacing = FRotator::ZeroRotator;
+    UPROPERTY(SaveGame) TArray<FOrionEquipmentPreset> OrionEquipmentPresets;
+    UPROPERTY(SaveGame) FOrionEquipmentPreset OrionEquippedModules;
     UPROPERTY(SaveGame) bool bOrionCarryItemIssued = false;
     UPROPERTY(SaveGame) TArray<int32> OrionGroposTopScores;
     UPROPERTY(SaveGame) bool bOrionCarryItemHolstered = true;

@@ -20,6 +20,99 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "StarshatterPlayerSubsystem.h"
+#include "Components/PointLightComponent.h"
+#include "Materials/MaterialInterface.h"
+
+namespace OrionKit
+{
+    const FName ModuleTag(TEXT("Orion.Equipment.Module"));
+
+    void RemoveModules(UMeshComponent* Item)
+    {
+        if (!Item) return;
+        TArray<USceneComponent*> Children;
+        Item->GetChildrenComponents(false, Children);
+        for (auto* Child : Children)
+            if (Child && Child->ComponentHasTag(ModuleTag))
+                Child->DestroyComponent();
+    }
+
+    void UpdateModules(UMeshComponent* Item, const FOrionEquipmentPreset& Kit, bool bStowed)
+    {
+        RemoveModules(Item);
+        if (!Kit.bDutyMarker && !Kit.bWorkLight) return;
+        const FBoxSphereBounds Bounds = Item->CalcBounds(FTransform::Identity);
+        const FVector Edge = Bounds.Origin + FVector(0,Bounds.BoxExtent.Y,0);
+        if (Kit.bDutyMarker)
+        {
+            auto* Mesh = LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+            auto* Finish = LoadObject<UMaterialInterface>(nullptr,
+                TEXT("/Game/Models/Orion/Equipment/LowerDeckIndustrial/OrionIndustrialMarker.OrionIndustrialMarker"));
+            if (Mesh && Finish)
+            {
+                auto* Badge = NewObject<UStaticMeshComponent>(Item->GetOwner(), NAME_None, RF_Transient);
+                Badge->ComponentTags.Add(ModuleTag);
+                Badge->SetStaticMesh(Mesh);
+                Badge->SetMaterial(0, Finish);
+                Badge->SetCastShadow(false);
+                Badge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Badge->SetCanEverAffectNavigation(false);
+                Badge->SetupAttachment(Item);
+                Badge->SetRelativeLocation(Edge);
+                Badge->SetRelativeScale3D(FVector(.038,.006,.017));
+                Badge->RegisterComponent();
+            }
+        }
+        if (Kit.bWorkLight && !bStowed && !Kit.bSidearm)
+        {
+            auto* Light = NewObject<UPointLightComponent>(Item->GetOwner(), NAME_None, RF_Transient);
+            Light->ComponentTags.Add(ModuleTag);
+            Light->SetupAttachment(Item);
+            Light->SetRelativeLocation(Edge);
+            Light->SetIntensityUnits(ELightUnits::Lumens);
+            Light->SetIntensity(320.f);
+            Light->SetAttenuationRadius(320.f);
+            Light->SetCastShadows(false);
+            Light->RegisterComponent();
+        }
+    }
+}
+
+bool AStarshatterWarsCharacter::ApplyOrionEquipmentPreset(const FOrionEquipmentPreset& Preset)
+{
+    auto* Players = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    if (!Players || !Players->HasLoaded() || !CanChooseOrionCarryItem() ||
+        (Preset.bSidearm && (Preset.bWorkLight || !CanCarryOrionSidearm()))) return false;
+    auto& Profile = Players->GetMutablePlayerInfo();
+    const auto Old = Profile.OrionEquippedModules;
+    const bool bIssued = Profile.bOrionCarryItemIssued;
+    const bool bWeapon = Profile.bOrionCarryWeaponSelected;
+    const bool bStowed = Profile.bOrionCarryItemHolstered;
+    Profile.OrionEquippedModules = Preset;
+    if (!ConfigureOrionCarryItem(true, Preset.bSidearm))
+    {
+        Profile.OrionEquippedModules = Old;
+        return false;
+    }
+    Profile.bOrionCarryItemIssued = true;
+    Profile.bOrionCarryWeaponSelected = Preset.bSidearm;
+    Profile.bOrionCarryItemHolstered = true;
+    Players->MarkDirty();
+    if (Players->SaveActivePlayerProgress()) return true;
+    Profile.OrionEquippedModules = Old;
+    Profile.bOrionCarryItemIssued = bIssued;
+    Profile.bOrionCarryWeaponSelected = bWeapon;
+    Profile.bOrionCarryItemHolstered = bStowed;
+    if (!bIssued || !ConfigureOrionCarryItem(bStowed,bWeapon))
+    {
+        OrionKit::RemoveModules(OrionCarryItem);
+        OrionCarryItem->DestroyComponent();
+        OrionCarryItem = nullptr;
+        bOrionCarryWeaponSelected = bWeapon;
+        bOrionCarryItemHolstered = bStowed;
+    }
+    return false;
+}
 
 bool AStarshatterWarsCharacter::SetOrionCarryItemHolstered(bool bHolstered)
 {
@@ -73,7 +166,15 @@ bool AStarshatterWarsCharacter::ConfigureOrionCarryItem(bool bHolstered, bool bW
     }
 
     if (bReplaceItem && OrionCarryItem)
+    {
+        OrionKit::RemoveModules(OrionCarryItem);
         OrionCarryItem->DestroyComponent();
+    }
+    if (auto* Players = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr)
+    {
+        const auto& Kit = Players->GetPlayerInfo().OrionEquippedModules;
+        OrionKit::UpdateModules(Item,Kit.bSidearm == bWeapon ? Kit : FOrionEquipmentPreset(),bHolstered);
+    }
     OrionCarryItem = Item;
     if (bHolstered || !bWeapon)
         StopOrionGroundAim();
@@ -164,6 +265,7 @@ bool AStarshatterWarsCharacter::TransferOrionSidearmAtSafe()
         ConfigureOrionCarryItem(bWasHolstered, bWasWeapon);
     else if (OrionCarryItem)
     {
+        OrionKit::RemoveModules(OrionCarryItem);
         OrionCarryItem->DestroyComponent();
         OrionCarryItem = nullptr;
         bOrionCarryWeaponSelected = bWasWeapon;

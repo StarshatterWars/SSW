@@ -89,6 +89,7 @@ public:
     bool CanCarryOrionSidearm() const;
     bool TransferOrionSidearmAtSafe();
     bool ChooseOrionCarryItem(bool bWeapon);
+    bool ApplyOrionEquipmentPreset(const struct FOrionEquipmentPreset& Preset);
     bool IsOrionAimingSidearm() const;
 
     UFUNCTION(BlueprintCallable, Category = "Character|Actions")

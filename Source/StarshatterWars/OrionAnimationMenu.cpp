@@ -1,4 +1,5 @@
 #include "OrionAnimationMenu.h"
+#include "Display/OrionEquipmentPanel.h"
 
 #include "Animation/AnimSequence.h"
 #include "Engine/Texture2D.h"
@@ -254,6 +255,7 @@ TSharedRef<SWidget> UOrionAnimationMenu::RebuildWidget()
     auto* Character = Cast<ASSWCharacterActor>(GetOwningPlayerPawn());
     const bool bSeated = Character && Character->GetActivePoseAction() == TEXT("Sit");
     TArray<FWheelSlice> Segments;
+    auto Host=SNew(SBox);
     const auto MakeLabel = [](const FText& Label, const TArray<TObjectPtr<UTexture2D>>& Frames,
         float FramesPerSecond, UTexture2D* Icon) -> TSharedRef<SWidget>
     {
@@ -297,6 +299,15 @@ TSharedRef<SWidget> UOrionAnimationMenu::RebuildWidget()
     {
         if (const auto* Pilot = Cast<AStarshatterWarsCharacter>(Character))
         {
+            const TWeakPtr<SBox> WeakHost=Host;
+            Segments.Add({MakeLabel(LOCTEXT("Kit","Loadouts"),{},1.f,nullptr),
+                FOnClicked::CreateWeakLambda(this,[this,WeakHost]()
+                {
+                    if (auto Box=WeakHost.Pin())
+                        Box->SetContent(OrionEquipment::BuildPanel(Cast<AStarshatterWarsCharacter>(GetOwningPlayerPawn()),
+                            [Weak=TWeakObjectPtr<UOrionAnimationMenu>(this)](){if(Weak.IsValid()) Weak->Close();}));
+                    return FReply::Handled();
+                }),true});
             for (const bool bWeapon : {true, false})
             {
                 const FText Label = bWeapon ? LOCTEXT("Sidearm", "PPG sidearm") : LOCTEXT("CarryTool", "Service tool");
@@ -377,15 +388,15 @@ TSharedRef<SWidget> UOrionAnimationMenu::RebuildWidget()
     }
 
     const int32 ActionsPerRing = !bEquipmentWheel && Character ? FMath::Clamp(Character->EmoteSlicesPerRing, 3, 12) : 8;
-    return SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
-        .HAlign(HAlign_Center).VAlign(VAlign_Center)
-        [SNew(SOrionActionWheel).Slices(MoveTemp(Segments)).SlicesPerRing(ActionsPerRing)
+    Host->SetContent(SNew(SOrionActionWheel).Slices(MoveTemp(Segments)).SlicesPerRing(ActionsPerRing)
             .Caption(bEquipmentWheel ? LOCTEXT("Equipment", "Weapons & tools") : LOCTEXT("Emotes", "Emotes"))
             .OnClose(FOnClicked::CreateWeakLambda(this, [this]()
             {
                 Close();
                 return FReply::Handled();
-            }))];
+            })));
+    return SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
+        .HAlign(HAlign_Center).VAlign(VAlign_Center)[Host];
 }
 
 #undef LOCTEXT_NAMESPACE
