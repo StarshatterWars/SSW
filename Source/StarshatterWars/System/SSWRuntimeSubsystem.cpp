@@ -2041,6 +2041,7 @@ void USSWRuntimeSubsystem::ClearProjectileVisuals()
         if(Pool) Pool->Release(Actor);
         else Actor->Destroy();
     }
+    ReleasePoses.Reset();
     ProjectileVisuals.Empty(); ProjectileMeshes.Empty(); ProjectileFallbackMesh=nullptr;
 }
 void USSWRuntimeSubsystem::UpdateDebrisVisuals()
@@ -2164,11 +2165,11 @@ void USSWRuntimeSubsystem::ClearCutsceneCombat(const Sim& CutsceneSim)
 void USSWRuntimeSubsystem::UpdateCombatVisuals(double Seconds, bool bPresentationPaused)
 {
     UpdateDebrisVisuals();
-    UpdateProjectileVisuals(bPresentationPaused);
+    UpdateProjectileVisuals(Seconds, bPresentationPaused);
     UpdateExplosionVisuals(Seconds, bPresentationPaused);
 }
 
-void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
+void USSWRuntimeSubsystem::UpdateProjectileVisuals(double Seconds, bool bPresentationPaused)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ProjectileVisuals);
     UWorld* World=GetWorld();
@@ -2202,7 +2203,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
             }
             return Result;
         };
-        const FVector Position=VisualPoint(Shot->GetLocation());
+        FVector Position=VisualPoint(Shot->GetLocation());
         auto MountProjectileClass = [Owner, Shot]() -> UClass*
         {
             if (AShipActor* Shooter = Owner ? Owner->GetNativePresentation() : nullptr; IsValid(Shooter))
@@ -2276,9 +2277,34 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
         Alive.Add(Shot);
         AActor* ExistingVisual = ProjectileVisuals.FindRef(Shot).Get();
         const WeaponDesign* ShotDesign = Shot->GetDesign();
-        const FRotator MissileRotation = FRotationMatrix::MakeFromXZ(
+        FRotator MissileRotation = FRotationMatrix::MakeFromXZ(
             ConvertLegacyShipLocationToUE(Shot->GetHeading()),
             ConvertLegacyShipLocationToUE(Shot->GetCam().vup())).Rotator();
+        // The visible hull trails the sim pose while turning. Keep the mesh
+        // in the same displayed frame during release, then fade the last offset.
+        if (Shot->IsReleasingFromRack() && Owner)
+        {
+            if (const auto* Hull = Owner->GetNativePresentation(); IsValid(Hull) && !Hull->IsHidden())
+            {
+                const auto SimRotation = FRotationMatrix::MakeFromXZ(
+                    ConvertLegacyShipLocationToUE(Owner->GetCam().vpn()),
+                    ConvertLegacyShipLocationToUE(Owner->GetCam().vup())).ToQuat();
+                const FVector Origin = GetVisualSpawnLocationForRuntimeShip(Owner);
+                auto& Pose = ReleasePoses.FindOrAdd(Shot);
+                Pose.Rotation = (Hull->GetActorQuat() * SimRotation.Inverse()).GetNormalized();
+                Pose.Offset = Hull->GetActorLocation() + Pose.Rotation.RotateVector(Position - Origin) - Position;
+                Pose.Weight = 1.;
+            }
+        }
+        if (auto* Pose = ReleasePoses.Find(Shot))
+        {
+            if (!Shot->IsReleasingFromRack() && !bPresentationPaused)
+                Pose->Weight = FMath::Max(0., Pose->Weight - FMath::Max(0., Seconds) / .18);
+            const double Blend = FMath::SmoothStep(0., 1., Pose->Weight);
+            Position += Pose->Offset * Blend;
+            MissileRotation = (FQuat::Slerp(FQuat::Identity, Pose->Rotation, Blend) * MissileRotation.Quaternion()).Rotator();
+            if (Pose->Weight <= 0.) ReleasePoses.Remove(Shot);
+        }
         if (!ExistingVisual && ProjectileVisuals.Num() < 512 && ShotDesign)
         {
             UClass* MissileClass = MountProjectileClass();
@@ -2336,6 +2362,8 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(bool bPresentationPaused)
         }
         if (Visual) Visual->SetActorLocationAndRotation(Position, MissileRotation);
     }
+    for (auto It = ReleasePoses.CreateIterator(); It; ++It)
+        if (!Alive.Contains(It.Key())) It.RemoveCurrent();
     for(auto It=ProjectileVisuals.CreateIterator();It;++It)if(!Alive.Contains(It.Key()))
     {
         if(auto* Actor=It.Value().Get())

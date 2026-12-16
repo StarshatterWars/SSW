@@ -1,5 +1,5 @@
 #include "SSWSessionLobbyGameMode.h"
-#include "FighterIdleGlow.h"
+#include "DriveGlow.h"
 #include "BoltWeaponActor.h"
 #include "MissileActor.h"
 #include "MissileFlightPresentation.h"
@@ -241,8 +241,7 @@ FSSWReplicatedShipState ASSWSessionGameState::MakeShipState(const Ship& PilotShi
     if (const Drive* MainDrive = PilotShip.GetMainDrive())
     {
         State.bDriveOnline = !PilotShip.IsDead() && !PilotShip.IsDying() &&
-            (!FighterIdleGlow::Applies(int32(PilotShip.GetClassification())) ||
-                FighterIdleGlow::Powered(PilotShip.GetFlightPhase(), MainDrive->GetStatus(), MainDrive->IsPowerOn()));
+            DriveGlow::Powered(MainDrive->GetStatus(), MainDrive->IsPowerOn());
         State.DrivePower = State.bDriveOnline ? MainDrive->GetVisualPower() : 0.f;
     }
     if (const Thruster* Jets = PilotShip.GetThruster())

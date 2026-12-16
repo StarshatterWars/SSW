@@ -173,8 +173,15 @@ private:
     TMap<class Asteroid*,TWeakObjectPtr<AActor>> AsteroidVisuals;
     UPROPERTY(Transient) TMap<int32, TObjectPtr<UStaticMesh>> AsteroidVariantMeshes;
     void PreloadMissionWeaponPresentation(Mission& Scenario);
-    void UpdateProjectileVisuals(bool bPresentationPaused);
+    void UpdateProjectileVisuals(double Seconds, bool bPresentationPaused);
     void ClearProjectileVisuals();
+    struct FReleasePose
+    {
+        FVector Offset = FVector::ZeroVector;
+        FQuat Rotation = FQuat::Identity;
+        double Weight = 1.;
+    };
+    TMap<SimShot*, FReleasePose> ReleasePoses;
     TMap<SimShot*, TWeakObjectPtr<AActor>> ProjectileVisuals;
     UPROPERTY(Transient)
     TArray<TObjectPtr<UObject>> MissionWeaponPresentationAssets;

@@ -42,7 +42,7 @@
 #include "TurretBaseCatalog.h"
 #include "FighterActor.h"
 #include "FighterExhaustTuning.h"
-#include "FighterIdleGlow.h"
+#include "DriveGlow.h"
 #include "EnginePlumeTuning.h"
 #include "ShipDesignRegistry.h"
 #include "CombatGroup.h"
@@ -894,7 +894,29 @@ AShipActor::Tick(float DeltaTime)
 
     if (RuntimeShip)
     {
-        UpdateFromRuntimeShip(DeltaTime);
+        // Only slow presentation for distant, unseen traffic. Never gate the
+        // authoritative flight model or carrier deck transforms on a camera.
+        auto* LiveSim = Sim::GetSim();
+        Ship* Pilot = LiveSim ? LiveSim->GetPlayerShip() : nullptr;
+        const bool bUnseen = Pilot && Pilot != RuntimeShip && HullMesh && HullMesh->GetStaticMesh() &&
+            bRuntimeVisualInitialized && !bRecoveryPresentationHeld && !RuntimeShip->IsDying() &&
+            RuntimeShip->GetFlightPhase() == EOPSMode::ACTIVE && !RuntimeShip->NumFlightDecks() &&
+            FVector::DistSquared(Pilot->GetLocation(), RuntimeShip->GetLocation()) > FMath::Square(5000.) &&
+            GetWorld()->GetTimeSeconds() - HullMesh->GetLastRenderTimeOnScreen() > .35;
+        if (bUnseen != bReducedVisualRate)
+        {
+            if (bUnseen) NormalVisualInterval = GetActorTickInterval();
+            SetActorTickInterval(bUnseen ? FMath::Max(.1f, NormalVisualInterval) : NormalVisualInterval);
+            bReducedVisualRate = bUnseen;
+            if (bUnseen)
+            {
+                PresentMainEngineEffects(1.f, 0.f, 0.f, 0.f, false);
+                PresentThrusterEffects(0.f, nullptr, {}, false);
+                if (EngineAudioComponent) EngineAudioComponent->Stop();
+            }
+        }
+        UpdateFromRuntimeShip(bUnseen ? 0.f : DeltaTime);
+        if (bUnseen) return;
         for (UNavLightComponent* Light : NavLights)
             if (Light) CullOrbitalShipLight(RuntimeShip, *Light);
         UpdateFleetShuttleBayDoor(DeltaTime);
@@ -2801,9 +2823,7 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
 
     const int32 PortCount = MainDrive->NumPorts();
     const ShipDesign* VisualDesign = RuntimeShip ? RuntimeShip->Design() : SnapshotVisualDesign;
-    const bool bOrionCore = VisualDesign && FCStringAnsi::Stricmp(VisualDesign->name, "Orion") == 0;
-    const bool bFighterCore = VisualDesign && FighterIdleGlow::Applies(VisualDesign->type);
-    UStaticMesh* CoreMesh = bOrionCore || bFighterCore
+    UStaticMesh* CoreMesh = VisualDesign
         ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")) : nullptr;
     UMaterialInterface* CoreMaterial = CoreMesh
         ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive")) : nullptr;
@@ -2892,9 +2912,9 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
                 if (auto* GlowMaterial = Core->CreateDynamicMaterialInstance(0, CoreMaterial))
                 {
                     GlowMaterial->SetVectorParameterValue(TEXT("GlowColor"), GlowColor);
-                    GlowMaterial->SetScalarParameterValue(TEXT("GlowIntensity"), 2.2f);
+                    GlowMaterial->SetScalarParameterValue(TEXT("GlowIntensity"), 0.f);
                 }
-                if (bFighterCore) Core->SetVisibility(false);
+                Core->SetVisibility(false);
                 Core->RegisterComponent();
                 RuntimeEngineCoreGlows.Add(Core);
             }
@@ -2931,6 +2951,8 @@ void AShipActor::ClearRuntimeMainEngines()
 
     RuntimeMainEngineEmitters.Empty();
     RuntimeMainEngineBaseScales.Empty();
+    NozzleIntensity = 0.f;
+    MainEngineVisualPower = 0.f;
     PresentedEnginePower = PresentedEngineThrottleRequest = PresentedEngineThrottle = -1.f;
     PresentedEngineEmissiveBoost = -1.f;
 
@@ -2968,6 +2990,7 @@ void AShipActor::UpdateMainEnginesFromRuntime(float DeltaTime)
 
     if (!MainDrive)
     {
+        PresentMainEngineEffects(DeltaTime, 0.f, 0.f, 0.f, false);
         return;
     }
 
@@ -2981,9 +3004,8 @@ void AShipActor::UpdateMainEnginesFromRuntime(float DeltaTime)
     const float SpoolPower = RuntimeShip->GetFlightPhase() == EOPSMode::LOCKED
         ? FMath::Clamp(ThrottleRequest / 100.f, 0.f, 1.f) : 0.f;
     const float RawPower = FMath::Max(SpoolPower, FMath::Clamp(MainDrive->GetVisualPower(),0.0f,1.5f));
-    const bool bFighter = RuntimeShip->Design() && FighterIdleGlow::Applies(RuntimeShip->Design()->type);
     const bool bOnline = !RuntimeShip->IsDead() && !RuntimeShip->IsDying() &&
-        (!bFighter || FighterIdleGlow::Powered(RuntimeShip->GetFlightPhase(), MainDrive->GetStatus(), MainDrive->IsPowerOn()));
+        DriveGlow::Powered(MainDrive->GetStatus(), MainDrive->IsPowerOn());
     PresentMainEngineEffects(DeltaTime, bOnline ? RawPower : 0.f, ThrottleRequest, Throttle, bOnline);
 }
 
@@ -3049,13 +3071,17 @@ void AShipActor::PresentMainEngineEffects(float DeltaTime, float RawPower, float
         ? FMath::Lerp(.32f, .85f, MainEngineVisualPower)
         : FMath::Lerp(1.1f, 3.2f, MainEngineVisualPower);
     const bool bEmissiveChanged = !bCacheParameters || PresentedEngineEmissiveBoost != EmissiveBoost;
-    for (UStaticMeshComponent* Core : RuntimeEngineCoreGlows)
+    const float NextIntensity = DriveGlow::Step(NozzleIntensity, bAlive, MainEngineVisualPower, DeltaTime);
+    if (NextIntensity != NozzleIntensity)
     {
-        if (Core->IsVisible() != bAlive)
-            Core->SetVisibility(bAlive);
-        if (bPowerChanged)
+        NozzleIntensity = NextIntensity;
+        for (UStaticMeshComponent* Core : RuntimeEngineCoreGlows)
+        {
+            if (!Core) continue;
+            if (Core->IsVisible() != (NozzleIntensity > 0.f)) Core->SetVisibility(NozzleIntensity > 0.f);
             if (auto* Material = Cast<UMaterialInstanceDynamic>(Core->GetMaterial(0)))
-                Material->SetScalarParameterValue(TEXT("GlowIntensity"), 2.2f + 3.8f * MainEngineVisualPower);
+                Material->SetScalarParameterValue(TEXT("GlowIntensity"), NozzleIntensity);
+        }
     }
     const bool bRequestChanged = !bCacheParameters || PresentedEngineThrottleRequest != ThrottleRequest;
     const bool bThrottleChanged = !bCacheParameters || PresentedEngineThrottle != Throttle;

@@ -444,6 +444,9 @@ public:
 
     UPROPERTY(Transient)
     float MainEngineVisualPower = 0.0f;
+    float NozzleIntensity = 0.f;
+    bool bReducedVisualRate = false;
+    float NormalVisualInterval = 0.f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ship|FX")
     TObjectPtr<UNiagaraSystem> MainEngineEmitterSystem = nullptr;
