@@ -12,6 +12,10 @@ public partial class App : Application
     public App()
     {
         var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
+#if SSW_PACKAGE_PROBE
+        if (args.FirstOrDefault() == "--verify-package")
+            Environment.Exit(GameClient.VerifyPackage(args));
+#endif
         if (args.FirstOrDefault() != WslEconomy.Guard) return;
         if (args.Length != 3 || !string.Equals(args[1], EconomyServerManager.StateDirectory, StringComparison.OrdinalIgnoreCase))
             Environment.Exit(2);

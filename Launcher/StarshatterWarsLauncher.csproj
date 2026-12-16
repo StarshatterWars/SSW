@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <DefineConstants Condition="'$(SSWPackageProbe)' == 'true'">$(DefineConstants);SSW_PACKAGE_PROBE</DefineConstants>
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>

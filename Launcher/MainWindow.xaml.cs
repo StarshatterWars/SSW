@@ -699,7 +699,7 @@ public partial class MainWindow : Window
 
         try
         {
-            using Process? process = Process.Start(start);
+            using Process? process = GameClient.Start(start);
             if (process is null) { LaunchStatus.Text = "Could not start the game."; return; }
             LaunchStatus.Text = "Starting game...";
             await Task.WhenAny(process.WaitForExitAsync(closing.Token), Task.Delay(TimeSpan.FromSeconds(6), closing.Token));
