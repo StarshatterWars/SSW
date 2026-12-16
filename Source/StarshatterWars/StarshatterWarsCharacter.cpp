@@ -36,6 +36,7 @@
 #include "OrionArmorVariants.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "OrionAnimationMenu.h"
+#include "Hyper/OrionMoverComponent.h"
 #include "Retargeter/IKRetargeter.h"
 #include "OrionShipActor.h"
 #include "OrionReadyRoomTerminal.h"
@@ -815,8 +816,9 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
         Pose.IsNone() ? double(OrionShoulder) : 0., double(DeltaTime), 18.);
     OrionSeatedCameraWeight = FMath::FInterpConstantTo(OrionSeatedCameraWeight, TargetWeight, DeltaTime, 2.5f);
     const double Seated = FMath::SmoothStep(0.f, 1.f, OrionSeatedCameraWeight);
+    const bool bLow = OrionMover ? OrionMover->IsCrouching() : GetCharacterMovement()->IsCrouching();
     FVector Pivot = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset
-        - FVector::UpVector * (26.0 * Seated);
+        - FVector::UpVector * (26.0 * Seated + (bLow ? 30.0 : 0.0));
     // Hyper follows at 18/s. Smooth only horizontal motion, before sweeping
     // the camera, and snap immediately after a teleport or a pose change.
     if (OrionFollowPivot.IsSet() && Pose.IsNone() && DeltaTime > 0.f &&
@@ -1130,7 +1132,8 @@ void AStarshatterWarsCharacter::UpdateOrionGait(float DeltaTime)
 {
     UCharacterMovementComponent* Movement = GetCharacterMovement();
     UAnimInstance* Anim = GetMesh()->GetAnimInstance();
-    if (!Movement->IsMovingOnGround() || !GetActivePoseAction().IsNone() || !Anim ||
+    if (!Movement->IsMovingOnGround() || (OrionMover ? OrionMover->IsCrouching() : Movement->IsCrouching()) ||
+        !GetActivePoseAction().IsNone() || !Anim ||
         (!OrionGaitMontage && Anim->IsAnyMontagePlaying()))
     {
         StopOrionGaitTransition();

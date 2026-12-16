@@ -10,6 +10,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "SSWCharacterActor.h"
+#include "Hyper/OrionMoverComponent.h"
 #include "TwoBoneIK.h"
 #include "AnimNodes/AnimNode_RetargetPoseFromMesh.h"
 
@@ -119,7 +120,8 @@ namespace
             const FVector Location = Walker->GetActorLocation();
             const FVector Velocity = Walker->GetVelocity();
             const double Speed = Velocity.Size2D();
-            WalkFilterAlpha = Speed > 45. && Speed < 220. && !Movement->IsCrouching() &&
+            const auto* Mover = Walker->FindComponentByClass<UOrionMoverComponent>();
+            WalkFilterAlpha = Speed > 45. && Speed < 220. && !(Mover ? Mover->IsCrouching() : Movement->IsCrouching()) &&
                 Movement->GetMaxSpeed() <= 200.f ? 1. - FMath::Exp(-5. * DeltaSeconds) : 0.;
             const double MeasuredDistance = PreviousLocation ? FVector::Dist2D(Location, *PreviousLocation) : 0.0;
             PreviousLocation = Location;

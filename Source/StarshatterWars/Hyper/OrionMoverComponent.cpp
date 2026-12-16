@@ -16,6 +16,7 @@
 
 namespace
 {
+constexpr float OrionLowHalfHeight = 75.f;
 TAutoConsoleVariable<int32> OrionMoverEnabled(TEXT("ssw.Orion.Mover"), 1,
     TEXT("Use the native Mover backend for local Orion on-foot movement."));
 }
@@ -31,6 +32,14 @@ UOrionMoverComponent::UOrionMoverComponent()
 void UOrionMoverComponent::BeginPlay()
 {
     Super::BeginPlay();
+    // The moving crouch is taller than the crouched idle. Reserve clearance
+    // for the animated head and keep the eye inside that shape.
+    if (auto* Stance = FindSharedSettings_Mutable<UStanceSettings>())
+    {
+        Stance->CrouchHalfHeight = OrionLowHalfHeight;
+        Stance->CrouchedEyeHeight = 29.f;
+        Stance->CrouchingMaxSpeed = 125.f;
+    }
     OnPostFinalize.AddDynamic(this, &UOrionMoverComponent::MirrorCharacterState);
 }
 
@@ -172,7 +181,7 @@ void AStarshatterWarsCharacter::StartOrionCrouch()
     }
 
     GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
-    GetCharacterMovement()->SetCrouchedHalfHeight(55.f);
+    GetCharacterMovement()->SetCrouchedHalfHeight(OrionLowHalfHeight);
     Crouch();
 }
 

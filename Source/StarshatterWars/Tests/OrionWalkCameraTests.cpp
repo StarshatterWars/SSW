@@ -2,6 +2,11 @@
 #include "../StarshatterWarsCharacter.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraTypes.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "UnrealClient.h"
 #include "PersonnelSlidingDoor.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -50,12 +55,19 @@ static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
         PC->SetInputMode(FInputModeGameOnly());
         PC->ResetIgnoreMoveInput();
         PC->ResetIgnoreLookInput();
+        ACameraActor* SideView = nullptr;
+        if (FParse::Param(FCommandLine::Get(), TEXT("GaitShots")))
+        {
+            SideView = World->SpawnActor<ACameraActor>();
+            SideView->GetCameraComponent()->SetFieldOfView(48.f);
+            PC->ConsoleCommand(TEXT("viewmode unlit"));
+        }
         FTimerHandle Clock;
         World->GetTimerManager().SetTimer(Clock, FTimerDelegate::CreateWeakLambda(Pawn,
-            [PC,Pawn,World,Start=World->GetTimeSeconds(),Next=1]() mutable
+            [PC,Pawn,World,SideView,Start=World->GetTimeSeconds(),Next=1]() mutable
         {
             const double Time = World->GetTimeSeconds() - Start;
-            if (Time < Next || Next > 27) return;
+            if (Time < Next || Next > 32) return;
             const auto Key = [PC](FKey Button, bool bDown)
             {
                 PC->InputKey(FInputKeyEventArgs(nullptr, FInputDeviceId::CreateFromInternalId(0),
@@ -68,11 +80,53 @@ static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
             if (Next == 7 || Next == 8) Key(EKeys::B, Next == 7);
             if (Next == 16 || Next == 17) Key(EKeys::Q, Next == 16);
             if (Next == 17 || Next == 18) Key(EKeys::X, Next == 17);
-            if (Next == 18 || Next == 19) Key(EKeys::LeftControl, Next == 18);
-            if (Next == 19 || Next == 20) Key(EKeys::SpaceBar, Next == 19);
-            if (Next == 21 || Next == 22) Key(EKeys::J, Next == 21);
-            if (Next == 23) Pawn->Tags.AddUnique(TEXT("JetpackEquipped"));
-            if (Next >= 23 && Next <= 26) Key(EKeys::J, Next % 2 == 1);
+            if (Next == 18 || Next == 20) Key(EKeys::LeftControl, Next == 18);
+            if (Next == 19 || Next == 23) Key(EKeys::W, Next == 19);
+            if (Next == 19)
+            {
+                auto* Beam = World->SpawnActor<AActor>();
+                auto* Roof = NewObject<UBoxComponent>(Beam);
+                Beam->SetRootComponent(Roof);
+                Roof->SetBoxExtent(FVector(140, 150, 10));
+                Roof->SetCollisionProfileName(TEXT("BlockAll"));
+                Roof->RegisterComponent();
+                Roof->SetWorldLocation(FVector(Pawn->GetActorLocation().X + 100.,0,170));
+            }
+            if (Next == 16)
+            {
+                TArray<USkeletalMeshComponent*> Parts;
+                Pawn->GetComponents(Parts, true);
+                for (auto* Part : Parts)
+                    if (Part == Pawn->GetMesh() || Cast<UOrionPilotRetargetAnimInstance>(Part->GetAnimInstance()))
+                        Part->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            }
+            if (Next >= 17 && Next <= 24)
+            {
+                if (SideView && Next <= 21)
+                {
+                    const FVector Focus(Pawn->GetActorLocation().X, 0., 85.);
+                    const FVector Eye = Focus + FVector(130., -390., 5.);
+                    SideView->SetActorLocationAndRotation(Eye, (Focus - Eye).Rotation());
+                    PC->SetViewTarget(SideView);
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() /
+                        FString::Printf(TEXT("CrouchQA%d.png"), Next)), false, false);
+                }
+                if (SideView && Next == 22) PC->SetViewTarget(Pawn);
+                TArray<USkeletalMeshComponent*> Parts;
+                Pawn->GetComponents(Parts, true);
+                for (auto* Part : Parts)
+                {
+                    if (Part != Pawn->GetMesh() && !Cast<UOrionPilotRetargetAnimInstance>(Part->GetAnimInstance())) continue;
+                    UE_LOG(LogTemp, Display, TEXT("CrouchQA t=%d body=%d head=%.1f hip=%.1f foot=%.1f capsule=%.1f"),
+                        Next, Part != Pawn->GetMesh(), Part->GetSocketLocation(TEXT("head")).Z,
+                        Part->GetSocketLocation(TEXT("pelvis")).Z, FMath::Min(Part->GetSocketLocation(TEXT("foot_l")).Z,
+                        Part->GetSocketLocation(TEXT("foot_r")).Z), Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+                }
+            }
+            if (Next == 24 || Next == 25) Key(EKeys::SpaceBar, Next == 24);
+            if (Next == 26 || Next == 27) Key(EKeys::J, Next == 26);
+            if (Next == 28) Pawn->Tags.AddUnique(TEXT("JetpackEquipped"));
+            if (Next >= 28 && Next <= 31) Key(EKeys::J, Next % 2 == 0);
             if (Next == 8 || Next == 11) Key(EKeys::LeftShift, Next == 8);
             FMinimalViewInfo View;
             static_cast<AActor*>(Pawn)->CalcCamera(1.f/60.f, View);
@@ -92,7 +146,7 @@ static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
                     bStarted, !Pawn->FindComponentByClass<UOrionMoverComponent>());
             }
             if (Next == 13 || Next == 15) Pawn->EndPoseAction();
-            if (Next == 27)
+            if (Next == 32)
             {
                 auto* Class = LoadClass<UQuitMissionMenu>(nullptr, TEXT("/Game/Screens/Mission/WBP_QuitMissionMenu.WBP_QuitMissionMenu_C"));
                 if (auto* Menu = CreateWidget<UQuitMissionMenu>(PC, Class))

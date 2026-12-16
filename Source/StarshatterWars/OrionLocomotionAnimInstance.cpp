@@ -24,7 +24,8 @@ namespace
     {
         WalkForward, WalkRight, WalkBackward, WalkLeft,
         JogForward, JogRight, JogBackward, JogLeft,
-        Idle, TurnLeft, TurnRight, TurnLeftWide, TurnRightWide, JumpStart, JumpApex, FallLoop, Land, SprintForward
+        Idle, TurnLeft, TurnRight, TurnLeftWide, TurnRightWide, JumpStart, JumpApex, FallLoop, Land, SprintForward,
+        CrouchIdle, CrouchForward, CrouchRight, CrouchBackward, CrouchLeft, CrouchEntry, CrouchExit, ClipCount
     };
 
     const FName OrionLocomotionSlot(TEXT("DefaultSlot"));
@@ -70,6 +71,13 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         // The shared pose database includes running clips. Never let a search
         // replace the walk loop or the dedicated forward sprint.
         const double GroundSpeed = Velocity.Size2D();
+        bLowering = bCrouching;
+        CrouchAmount = FMath::FInterpConstantTo(CrouchAmount, bCrouching ? 1.f : 0.f, DeltaSeconds, 3.5f);
+        // Hyper's authored crouch walks travel 300 cm/s before root translation is removed.
+        if (CrouchAmount > 0.f)
+            CrouchTime += DeltaSeconds * GroundSpeed / 300.;
+        else
+            CrouchTime = 0.;
         bSearchGroundPose = Database && Movement->IsMovingOnGround() && !bCrouching &&
             GroundSpeed > 250.0 && GroundSpeed < 490.0 && Movement->GetMaxSpeed() > 250.f &&
             Movement->GetMaxSpeed() < 490.f;
@@ -164,7 +172,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
     {
         const auto& Assets = CastChecked<UOrionLocomotionAnimInstance>(GetAnimInstanceObject())->Clips;
         Output.ResetToRefPose();
-        if (Assets.Num() != SprintForward + 1 || !Assets[Idle])
+        if (Assets.Num() != ClipCount || !Assets[Idle])
             return true;
 
         const auto Sample = [&Assets](int32 Index, double Time, bool bLoop, FPoseContext& Pose)
@@ -229,6 +237,39 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
             FPoseContext Special(Output);
             Sample(SpecialClip, SpecialTime, SpecialClip == FallLoop, Special);
             Blend(Output, Special, SpecialWeight);
+        }
+
+        if (CrouchAmount > 0.f && Assets[CrouchIdle])
+        {
+            FPoseContext Low(Output);
+            const int32 Transition = bLowering ? CrouchEntry : CrouchExit;
+            if (CrouchAmount < 1.f && Assets[Transition])
+            {
+                const float Position = bLowering ? CrouchAmount : 1.f - CrouchAmount;
+                Sample(Transition, Position * Assets[Transition]->GetPlayLength(), false, Low);
+            }
+            else
+                Sample(CrouchIdle, IdleTime / Assets[CrouchIdle]->GetPlayLength(), true, Low);
+
+            if (Speed > 1.)
+            {
+                const double Sector = FMath::Fmod(FMath::Atan2(LocalVelocity.Y, LocalVelocity.X) / (UE_DOUBLE_PI / 2.) + 4., 4.);
+                const int32 Index = FMath::FloorToInt(Sector);
+                const auto SampleStep = [&](int32 Direction, FPoseContext& Pose)
+                {
+                    const int32 Clip = CrouchForward + Direction;
+                    if (Assets[Clip])
+                        Sample(Clip, CrouchTime / Assets[Clip]->GetPlayLength(), true, Pose);
+                    else
+                        Sample(CrouchIdle, 0., true, Pose);
+                };
+                FPoseContext Step(Output), Side(Output);
+                SampleStep(Index, Step);
+                SampleStep((Index + 1) % 4, Side);
+                Blend(Step, Side, float(Sector - Index));
+                Blend(Low, Step, float(FMath::SmoothStep(4., 75., Speed)));
+            }
+            Blend(Output, Low, CrouchAmount);
         }
 
         if (Database && Database->Schema)
@@ -367,6 +408,9 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
     bool bMatchedLoop = false;
 
     FVector LocalVelocity = FVector::ZeroVector;
+    double CrouchTime = 0.;
+    float CrouchAmount = 0.f;
+    bool bLowering = false;
     double IdleTime = 0.0;
     double Phase = 0.0;
     double AirTime = 0.0;
@@ -417,6 +461,9 @@ void UOrionLocomotionAnimInstance::NativeInitializeAnimation()
     auto* Sprint = LoadObject<UAnimSequence>(nullptr,
         TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Run_Fwd.MM_Run_Fwd"));
     Clips.Add(Sprint && Clips[Idle] && Sprint->GetSkeleton() == Clips[Idle]->GetSkeleton() ? Sprint : nullptr);
+    for (const TCHAR* Name : {TEXT("Crouch_Idle"), TEXT("Crouch_Walk_Fwd"), TEXT("Crouch_Walk_Right"),
+        TEXT("Crouch_Walk_Bwd"), TEXT("Crouch_Walk_Left"), TEXT("Crouch_Entry"), TEXT("Crouch_Exit")})
+        Clips.Add(LoadOrionLocomotionClip(Name));
 }
 
 FAnimInstanceProxy* UOrionLocomotionAnimInstance::CreateAnimInstanceProxy()
