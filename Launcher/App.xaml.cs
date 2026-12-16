@@ -9,5 +9,13 @@ namespace StarshatterWarsLauncher;
 /// </summary>
 public partial class App : Application
 {
+    public App()
+    {
+        var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
+        if (args.FirstOrDefault() != WslEconomy.Guard) return;
+        if (args.Length != 3 || !string.Equals(args[1], EconomyServerManager.StateDirectory, StringComparison.OrdinalIgnoreCase))
+            Environment.Exit(2);
+        Environment.Exit(WslEconomy.Run(args));
+    }
 }
 

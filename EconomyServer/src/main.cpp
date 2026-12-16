@@ -16,7 +16,11 @@
 #else
 #include <unistd.h>
 #ifdef __linux__
+#include <csignal>
 #include <sys/file.h>
+static_assert(std::atomic<bool>::is_always_lock_free);
+static std::atomic<bool> termination_requested{false};
+static void request_termination(int) { termination_requested.store(true, std::memory_order_relaxed); }
 #include <sys/stat.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -120,12 +124,23 @@ int run(int argc,char** argv){
         http.set_socket_options([](socket_t socket){int yes=1;setsockopt(socket,SOL_SOCKET,SO_EXCLUSIVEADDRUSE,reinterpret_cast<const char*>(&yes),sizeof(yes));});
 #endif
         const auto authorized=[&](const httplib::Request& request,httplib::Response& response){if(request.get_header_value("X-SSW-Authority")!=key&&request.get_header_value("Authorization")!="Bearer "+key){respond(response,{{"ok",false},{"error","Local gameplay-authority key required"}},403);return false;}return true;};
+        http.Get("/livez",[&](const httplib::Request&,httplib::Response& response){
+            const bool live=!stopping.load();
+            respond(response,{{"live",live}},live?200:503);
+        });
+        http.Get("/readyz",[&](const httplib::Request&,httplib::Response& response){
+            std::lock_guard lock(mutex);
+            const bool active=world.state().value("npcAuthorityActive",false);
+            const bool ready=active && persistence_error.empty() && !stopping.load();
+            respond(response,{{"ready",ready},{"checkpointReady",persistence_error.empty()},{"active",active}},ready?200:503);
+        });
         http.Get("/status",[&](const httplib::Request&,httplib::Response& response){std::lock_guard lock(mutex);auto status=world.status();status["handoffProtocol"]=1;status["processId"]=process_id();status["serverUtc"]=utc();status["uptimeSeconds"]=std::chrono::duration<double>(clock_type::now()-began).count();status["checkpointReady"]=persistence_error.empty();status["persistenceError"]=persistence_error;status["authorityScope"]="NPC inventories, production and transport; player assets remain in player records";respond(response,status);});
         http.Get("/v1/snapshot",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);respond(response,world.state());});
         http.Post("/v1/commands",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;try{const auto command=ssw::json::parse(request.body);
             const auto action=command.value("action",std::string());
             if(action=="create_account"||action=="buy"){respond(response,{{"ok",false},{"error","Player wallets and cargo belong to the player domain; use prepared external trades"}},400);return;}
             std::unique_lock lock(mutex);
+            if(stopping.load()){respond(response,{{"ok",false},{"error","Service draining"}},503);return;}
             if(action=="npc_projection"){
                 if(!display_waiting && command.value("waitForDisplayChange",false) && command.contains("sinceRevision") &&
                     command.at("sinceRevision")==world.state().at("revision")){
@@ -181,7 +196,27 @@ int run(int argc,char** argv){
             const double wait=std::clamp(world.next_deadline()-world.state().at("clock").get<double>(),.05,30.0);wake.wait_for(lock,std::chrono::duration<double>(wait));
         }});
         std::cout<<"FractalEconomy ready on 127.0.0.1:"<<port<<"; restored="<<restored<<"; no Unreal runtime\n"<<std::flush;
+#ifdef __linux__
+        // Signal handlers only set a lock-free flag. Drain requests on a normal thread.
+        std::jthread drain([&](std::stop_token done){
+            while(!done.stop_requested() && !stopping.load()){
+                if(termination_requested.load() && http.is_running()){
+                    stopping=true;
+                    wake.notify_all();
+                    projection_changed.notify_all();
+                    http.stop();
+                    return;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            }
+        });
+#endif
         const bool listening=http.listen_after_bind();stopping=true;wake.notify_all();scheduler.join();
+#ifdef __linux__
+        drain.request_stop();
+        drain.join();
+        if(termination_requested.load()) world.checkpoint(checkpoint);
+#endif
         if(!listening)throw std::runtime_error("Economy HTTP service stopped unexpectedly");
 #ifdef _WIN32
         if(writer)CloseHandle(writer);CloseHandle(instance);
@@ -202,6 +237,8 @@ int wmain(int argc,wchar_t** argv){
 int main(int argc,char** argv){
 #ifdef __linux__
     umask(0077);
+    std::signal(SIGTERM,request_termination);
+    std::signal(SIGINT,request_termination);
 #endif
     return run(argc,argv);
 }

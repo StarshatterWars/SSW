@@ -130,6 +130,12 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             process = subprocess.Popen(standby_command, stdout=log, stderr=subprocess.STDOUT)
             pending = ready(process, port)
             pending_key = (root / "standby" / "authority.key").read_text()
+            check(request(port, "/livez")["live"], "Standby process is live")
+            try:
+                request(port, "/readyz")
+                raise AssertionError("Standby accepted readiness")
+            except urllib.error.HTTPError as error:
+                check(error.code == 503 and not json.load(error)["ready"], "No readiness before handoff")
             check(not pending["npcAuthorityActive"], "Launcher standby does not claim live NPC authority")
             time.sleep(.2)
             check(request(port, "/status")["economySeconds"] == 0, "Standby cannot advance a second universe")
@@ -155,6 +161,7 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             except urllib.error.HTTPError as error:
                 check(error.code == 400 and not request(port, "/status")["npcAuthorityActive"], "Failed handoff remains standby")
             activated = request(port, "/v1/commands", pending_key, activate)
+            check(request(port, "/readyz")["ready"], "Active checkpointed world ready")
             check(activated["worldId"] == pending["worldId"], "Handoff pins the advertised persistent world")
             check(request(port, "/v1/commands", pending_key, activate) == activated, "Activation response can be recovered after a lost reply")
             check(request(port, "/status")["npcAuthorityActive"], "Checkpointed activation is advertised")
@@ -223,7 +230,11 @@ with tempfile.TemporaryDirectory(prefix="SSW native service ") as folder:
             projected = request(port, "/v1/commands", pending_key, {"action": "npc_projection", "worldId": activated["worldId"]})
             check(not any(row["nativeId"] == shipment for row in projected["traffic"]["journeys"]),
                   "A player-owned booking no longer spawns an NPC freighter")
-            request(port, "/shutdown", pending_key, {})
+            if sys.platform == "linux":
+                process.terminate()
+                check(process.wait(timeout=20) == 0, "SIGTERM drains and saves cleanly")
+            else:
+                request(port, "/shutdown", pending_key, {})
             check(process.wait(timeout=20) == 0, "Activated service stops with a complete checkpoint")
             process = subprocess.Popen(standby_command, stdout=log, stderr=subprocess.STDOUT)
             recovered = ready(process, port)

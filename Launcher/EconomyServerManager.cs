@@ -70,17 +70,24 @@ internal sealed class EconomyServerManager:IDisposable
         try{
             var began=Stopwatch.GetTimestamp();var text=await http.GetStringAsync(pinnedEndpoint+"/status",token);var status=JsonSerializer.Deserialize<EconomyStatus>(text,Json);
             if(status is not null&&IsFresh(status,DateTimeOffset.UtcNow)){
+                if(status.CheckpointReady && status.UptimeSeconds>=60) { startAttempts=0; nextStartAttempt=default; }
                 string label=!status.CheckpointReady?"CHECKPOINT BLOCKED":status.NpcAuthorityActive&&!string.IsNullOrEmpty(status.WorldId)?"ONLINE":"AWAITING HANDOFF";
                 return new(label,status.NpcAuthorityActive?"NPC economy is advanced by this service.":"Service is available; the live NPC handoff has not been activated.",pinnedEndpoint,status,Stopwatch.GetElapsedTime(began).TotalMilliseconds);
             }
             return new("INVALID HEARTBEAT","The endpoint answered with incompatible or stale status. No replacement service is started.",pinnedEndpoint);
         }catch(OperationCanceledException)when(token.IsCancellationRequested){throw;}
-        catch(Exception ex)when(ex is HttpRequestException or TaskCanceledException or JsonException){ }
+        catch(HttpRequestException ex) when(ex.InnerException is System.Net.Sockets.SocketException
+            {SocketErrorCode:System.Net.Sockets.SocketError.ConnectionRefused}) { }
+        catch(Exception ex)when(ex is HttpRequestException or TaskCanceledException or JsonException)
+        {return new("UNRESPONSIVE","Could not verify the existing service. No second authority started.",pinnedEndpoint);}
         token.ThrowIfCancellationRequested();if(suspended)return new("UPDATING","Economy auto-start is suspended.",pinnedEndpoint);
         if(!settings.IsLocal)return new("DISCONNECTED","Remote economy unavailable. No local replacement is started.",pinnedEndpoint);
         if(!settings.AutoStartLocalEconomy)return new("DISCONNECTED","Local economy auto-start is disabled.",pinnedEndpoint);
-        string? exe=FindExecutable(game);if(exe is null)return new("NOT INSTALLED","The native economy package will be included with the verified live-economy build.",pinnedEndpoint);
-        if(!ReadyPackage(exe))return new("INTEGRATION PENDING","The installed native economy package is incomplete or not verified for standby startup.",pinnedEndpoint);
+        bool linux=WslEconomy.Selected(stateDirectory);
+        if(linux && WslEconomy.Busy())return new("STARTING","Waiting for the existing local authority.",pinnedEndpoint);
+        if(linux && !WslEconomy.Verified(stateDirectory))return new("PACKAGE ERROR","WSL package verification failed. Windows fallback disabled.",pinnedEndpoint);
+        string? exe=FindExecutable(game);if(!linux && exe is null)return new("NOT INSTALLED","The native economy package will be included with the verified live-economy build.",pinnedEndpoint);
+        if(!linux && !ReadyPackage(exe!))return new("INTEGRATION PENDING","The installed native economy package is incomplete or not verified for standby startup.",pinnedEndpoint);
         if(started is not null){
             if(!started.HasExited)return new("STARTING","Loading the persistent local NPC economy...",pinnedEndpoint);
             started.Dispose();started=null;
@@ -88,8 +95,8 @@ internal sealed class EconomyServerManager:IDisposable
         if(startAttempts>=3)return new("START FAILED","The economy could not restart after three attempts. Its checkpoint is retained; inspect the service before retrying.",pinnedEndpoint);
         if(DateTimeOffset.UtcNow<nextStartAttempt)return new("RECONNECTING","Waiting before restarting the same persistent economy. No replacement world is created.",pinnedEndpoint);
         var uri=new Uri(pinnedEndpoint);if(uri.Host is not ("127.0.0.1" or "localhost")||uri.Scheme!="http"||uri.AbsolutePath!="/")return new("LOCAL START UNAVAILABLE","Bundled local service requires an HTTP IPv4 localhost endpoint without a path prefix.",pinnedEndpoint);
-        var start=StartInfo(exe,stateDirectory,uri.Port);
-        ++startAttempts;nextStartAttempt=DateTimeOffset.UtcNow.AddSeconds(Math.Min(60,5*startAttempts));
+        var start=linux ? WslEconomy.StartInfo(stateDirectory,uri.Port) : StartInfo(exe!,stateDirectory,uri.Port);
+        ++startAttempts;nextStartAttempt=DateTimeOffset.UtcNow.AddSeconds(Math.Min(60,Math.Pow(2,startAttempts)+Random.Shared.NextDouble()));
         Directory.CreateDirectory(stateDirectory);started=Process.Start(start)??throw new IOException("Native economy service could not start.");
         return new("STARTING","Starting the persistent local NPC economy...",pinnedEndpoint);
     }
@@ -129,18 +136,25 @@ internal sealed class EconomyServerManager:IDisposable
 
             if (status is null || !IsFresh(status, DateTimeOffset.UtcNow))
                 throw new IOException("Cannot verify the running economy service before updating.");
+            bool linux = WslEconomy.Selected(stateDirectory) &&
+                await WslEconomy.MatchesAsync(stateDirectory,status.ProcessId,deadline.Token);
             string? exe = FindExecutable(game);
-            if (exe is null)
+            if (!linux && exe is null)
                 throw new IOException("The economy service is running outside the selected installation. Stop it before updating.");
-            using var process = Process.GetProcessById(status.ProcessId);
-            if (!string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
+            using var process = linux ? null : Process.GetProcessById(status.ProcessId);
+            if (process is not null && !string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
                 throw new IOException("The economy process does not match this installation.");
             string key = (await File.ReadAllTextAsync(Path.Combine(stateDirectory, "authority.key"), deadline.Token)).Trim();
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.EconomyEndpoint + "/shutdown");
             request.Headers.Authorization = new("Bearer", key);
             using var response = await shutdownClient.SendAsync(request, deadline.Token);
             response.EnsureSuccessStatusCode();
-            await process.WaitForExitAsync(deadline.Token);
+            if (process is not null) await process.WaitForExitAsync(deadline.Token);
+            else
+            {
+                while (WslEconomy.Busy() || await WslEconomy.MatchesAsync(stateDirectory,status.ProcessId,deadline.Token))
+                    await Task.Delay(100,deadline.Token);
+            }
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {

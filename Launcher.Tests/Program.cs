@@ -11,6 +11,8 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        var args=Environment.GetCommandLineArgs().Skip(1).ToArray();
+        if(args.FirstOrDefault()==WslEconomy.Guard) Environment.Exit(WslEconomy.Run(args));
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         int checks = 0;
         foreach(string endpoint in new[]{"http://127.0.0.1:17881","http://localhost:17881","https://economy.example.com/ssw","https://[::1]:17881"})
@@ -54,12 +56,12 @@ internal static class Program
             Console.WriteLine("PASS Latest build refreshes from signed uncached manifest and signature");
             checks++;
         }
-        void CompleteUi(Task task)
+        void CompleteUi(Task task,int timeout=10)
         {
             var watch=System.Diagnostics.Stopwatch.StartNew();
             while(!task.IsCompleted)
             {
-                if(watch.Elapsed.TotalSeconds>10)throw new TimeoutException("Launcher UI task did not complete");
+                if(watch.Elapsed.TotalSeconds>timeout)throw new TimeoutException("Launcher UI task did not complete");
                 var frame=new System.Windows.Threading.DispatcherFrame();
                 System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,new Action(()=>frame.Continue=false));
                 System.Windows.Threading.Dispatcher.PushFrame(frame);
@@ -68,6 +70,57 @@ internal static class Program
             task.GetAwaiter().GetResult();
         }
         void Check(bool valid, string name) { if (!valid) throw new Exception(name); Console.WriteLine("PASS " + name); checks++; }
+        if(Environment.GetEnvironmentVariable("SSW_TEST_WSL_DIR") is {Length:>0} package)
+        {
+            string root=Directory.CreateTempSubdirectory("SSW WSL ").FullName;
+            string state=Path.Combine(root,"World éΔ"),linux=WslEconomy.Root(state);
+            foreach(var file in Directory.EnumerateFiles(package,"*",SearchOption.AllDirectories))
+            {
+                var dest=Path.Combine(linux,Path.GetRelativePath(package,file));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                File.Copy(file,dest);
+            }
+            File.WriteAllText(linux+".sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(linux,"SHA256SUMS")))));
+            string settings=Path.Combine(root,"services.json");
+            var probe=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
+            probe.Start();int port=((System.Net.IPEndPoint)probe.LocalEndpoint).Port;probe.Stop();
+            ServiceEndpoints.Save($"http://127.0.0.1:{port}",true,0,settings);
+            using var manager=new EconomyServerManager(settings,state);
+            using var observer=new EconomyServerManager(settings,state);
+            Check(!WslEconomy.Busy() && WslEconomy.Verified(state),"WSL fixture ready");
+            async Task Exercise()
+            {
+                async Task<EconomyStatus> Ready(EconomyServerManager m)
+                {
+                    EconomyConnection? c=null;
+                    for(int i=0;i<60;++i)
+                    {
+                        c=await m.RefreshAsync(null,CancellationToken.None);
+                        if(c.Status is {CheckpointReady:true} status)return status;
+                        await Task.Delay(200);
+                    }
+                    throw new Exception("WSL startup failed: "+c?.Label+" "+c?.Detail);
+                }
+                try
+                {
+                    var first=await Ready(manager);
+                    var same=await Ready(observer);
+                    Check(first.ProcessId==same.ProcessId && first.WorldId==same.WorldId && WslEconomy.Busy(),"Two managers share one WSL authority");
+                    using var duplicate=System.Diagnostics.Process.Start(WslEconomy.StartInfo(state,port))!;
+                    await duplicate.WaitForExitAsync();
+                    Check(duplicate.ExitCode==3,"Duplicate guard refused before Linux startup");
+                    await observer.StopForUpdateAsync(null,CancellationToken.None);
+                    Check(!WslEconomy.Busy(),"WSL checkpoint and singleton release");
+                    var next=await Ready(manager);
+                    Check(first.WorldId==next.WorldId && next.Revision>=first.Revision,"WSL restart retained the original world");
+                }
+                finally { await manager.StopForUpdateAsync(null,CancellationToken.None); }
+            }
+            CompleteUi(Exercise(),120);
+            File.AppendAllText(Path.Combine(linux,"FractalEconomy"),"changed");
+            Check(!WslEconomy.Verified(state),"Changed Linux package blocked");
+            Directory.Delete(root,true);
+        }
         if(Environment.GetEnvironmentVariable("SSW_TEST_NATIVE_EXE") is {Length:>0} nativeSource){
             string liveFixture=Path.Combine(Path.GetTempPath(),"SSW launcher native "+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(liveFixture);
             EconomyServerManager? manager=null;
@@ -75,7 +128,7 @@ internal static class Program
                 string client=Path.Combine(liveFixture,"StarshatterWars.exe");File.WriteAllText(client,"test placeholder, never executed");
                 string nativeDir=Path.Combine(liveFixture,"EconomyServer");Directory.CreateDirectory(nativeDir);
                 string nativeExe=Path.Combine(nativeDir,"FractalEconomy.exe");File.Copy(nativeSource,nativeExe);
-                foreach(string relative in new[]{"Cargo/cargo.json","Cargo/recipes.json","Cargo/background_mining.json","Cargo/economy.json","Cargo/transaction_fees.json","Production/facilities.json","Galaxy/galaxy.json","Ships/ships.json","Ships/commerce.json"}){
+                foreach(string relative in new[]{"Campaigns/OOB/Alliance.json","Campaigns/OOB/Hegemony.json","Production/carrier_fighter_sales.json","Cargo/cargo.json","Cargo/recipes.json","Cargo/background_mining.json","Cargo/economy.json","Cargo/transaction_fees.json","Production/facilities.json","Galaxy/galaxy.json","Ships/ships.json","Ships/commerce.json"}){
                     string target=Path.Combine(nativeDir,"GameData",relative);Directory.CreateDirectory(Path.GetDirectoryName(target)!);File.Copy(Path.Combine(Environment.CurrentDirectory,"Content","GameData",relative),target);
                 }
                 var files=Directory.GetFiles(nativeDir,"*",SearchOption.AllDirectories).Select(file=>new{path=Path.GetRelativePath(nativeDir,file).Replace('\\','/'),sha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))),length=new FileInfo(file).Length}).ToArray();
