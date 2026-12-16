@@ -218,6 +218,27 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
     FMinimalViewInfo Free;
     static_cast<AActor*>(Pilot)->CalcCamera(.2f, Free);
     TestTrue(TEXT("Camera reaches its normal distance"), FMath::IsNearlyEqual(Free.Location.X, -200.0, 1.0));
+    TestTrue(TEXT("Shipboard jump is limited to a short hop"),
+        Pilot->GetCharacterMovement()->JumpZVelocity > 0.f && Pilot->GetCharacterMovement()->JumpZVelocity <= 350.f);
+    // Simulate the capsule rising under thin geometry missed by the custom channel.
+    Blocker->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Blocker->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    Blocker->SetBoxExtent(FVector(45., 130., 2.));
+    Blocker->SetWorldLocation(FVector(-155., 0., 110.));
+    Blocker->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    const FVector JumpOrigin = Pilot->GetActorLocation();
+    Pilot->SetActorLocation(JumpOrigin + FVector(0., 0., 60.));
+    FMinimalViewInfo JumpView;
+    static_cast<AActor*>(Pilot)->CalcCamera(1.f / 60.f, JumpView);
+    TestTrue(TEXT("Jump camera stays in front of or below an overhead panel"),
+        JumpView.Location.Z <= 96. || JumpView.Location.X > -110.);
+    Pilot->SetActorLocation(JumpOrigin);
+    Blocker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Blocker->SetBoxExtent(FVector(10, 200, 160));
+    Blocker->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Blocker->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
+    Blocker->SetWorldLocation(FVector(-130, 0, 60));
+    static_cast<AActor*>(Pilot)->CalcCamera(.2f, Free);
     auto* Door = World->SpawnActor<APersonnelSlidingDoor>(
         FVector(-130, 0, 70), FRotator(0, 90, 0));
     if (!TestNotNull(TEXT("Personnel door"), Door))

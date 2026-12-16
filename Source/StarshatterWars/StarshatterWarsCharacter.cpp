@@ -2,6 +2,9 @@
 
 #include "StarshatterWarsCharacter.h"
 #include "HyperDamageComponent.h"
+#include "Engine/Engine.h"
+#include "HAL/PlatformMemoryHelpers.h"
+#include "UObject/GarbageCollection.h"
 #include "HyperHealthComponent.h"
 #include "OrionPilotAppearance.h"
 #include "TimerManager.h"
@@ -692,6 +695,8 @@ AStarshatterWarsCharacter::AStarshatterWarsCharacter(const FObjectInitializer& O
 void AStarshatterWarsCharacter::ConfigureOrionWalkCamera()
 {
     bUseOrionWalkCamera = true;
+    // A 62.5 cm jump at standard gravity. Mover reads this setting each step.
+    GetCharacterMovement()->JumpZVelocity = 350.f;
     InitializeOrionHealthProfile();
     if (!GetWorldTimerManager().IsTimerActive(OrionVitalsTimer))
         GetWorldTimerManager().SetTimer(OrionVitalsTimer, this, &AStarshatterWarsCharacter::UpdateOrionVitals, 1.f, true);
@@ -816,10 +821,36 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
         return;
     }
 
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(OrionWalkCamera), false, this);
+    if (const auto* Appearance = OrionPilotAppearance.Get())
+        if (const AActor* Pilot = Appearance->GetChildActor())
+            Params.AddIgnoredActor(Pilot);
+
+    // The raised spring pivot can already be above a thin overhead. Check the
+    // final view from inside the capsule, including lean and first-person views.
+    const auto ConstrainView = [&]()
+    {
+        const FVector Start = GetCapsuleComponent()->GetComponentLocation();
+        const FVector Ray = OutResult.Location - Start;
+        const double Length = Ray.Size();
+        if (Length < UE_SMALL_NUMBER) return;
+        const auto Probe = FCollisionShape::MakeSphere(CameraBoom->ProbeSize);
+        double Limit = 1.;
+        for (const ECollisionChannel Channel : {CameraBoom->ProbeChannel.GetValue(), ECC_Camera, ECC_Visibility})
+        {
+            FHitResult Obstacle;
+            if (GetWorld()->SweepSingleByChannel(Obstacle, Start, OutResult.Location, FQuat::Identity,
+                Channel, Probe, Params) && !Obstacle.bStartPenetrating)
+                Limit = FMath::Min(Limit, FMath::Max(0., Obstacle.Time - 2. / Length));
+        }
+        OutResult.Location = Start + Ray * Limit;
+    };
+
     if (BuildOrionFirstPersonView(OutResult))
     {
         if (!ApplyOrionSightView(DeltaTime, OutResult))
             SetOrionCloseView(true);
+        ConstrainView();
         return;
     }
 
@@ -870,13 +901,6 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     if (ArmLength <= UE_SMALL_NUMBER)
         return;
 
-    FCollisionQueryParams Params(SCENE_QUERY_STAT(OrionWalkCamera), false, this);
-    if (const auto* Appearance = OrionPilotAppearance.Get())
-    {
-        if (const AActor* Pilot = Appearance->GetChildActor())
-            Params.AddIgnoredActor(Pilot);
-    }
-
     FHitResult Hit;
     const bool bHardBlocked = GetWorld()->SweepSingleByChannel(Hit, Safe, Desired, FQuat::Identity,
         CameraBoom->ProbeChannel, FCollisionShape::MakeSphere(CameraBoom->ProbeSize), Params);
@@ -909,7 +933,9 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     // Keep the near-plane corners inside the swept sphere at corridor FOVs.
     OutResult.PerspectiveNearClipPlane = 4.f;
     const double CloseThreshold = OrionCloseViewHiddenActors.IsEmpty() ? 90.0 : 115.0;
-    if (!ApplyOrionSightView(DeltaTime, OutResult))
+    const bool bSight = ApplyOrionSightView(DeltaTime, OutResult);
+    ConstrainView();
+    if (!bSight)
         SetOrionCloseView(FVector::DistSquared(Pivot, OutResult.Location) < FMath::Square(CloseThreshold));
 }
 
@@ -965,6 +991,32 @@ void AStarshatterWarsCharacter::SetOrionCloseView(bool bEnabled, bool bShowCarry
 
 namespace
 {
+    // Only postpone starting a routine pass. Forced collections and pending
+    // incremental work must still run, even when the player never stops.
+    void ScheduleOrionCollection()
+    {
+        if (!GEngine || IsIncrementalPurgePending() || IsIncrementalReachabilityAnalysisPending())
+            return;
+        const double Interval = GEngine->GetTimeBetweenGarbageCollectionPasses();
+        const double Now = FPlatformTime::Seconds();
+        const double Age = Now - GetLastGCTime();
+        if (Interval < 30. || Age < Interval - 2. || Age >= Interval + 20.)
+            return;
+
+        // Shared by local players on the game thread. Avoid polling the OS every frame.
+        static double NextCheck = 0.;
+        static bool bHasHeadroom = false;
+        if (Now >= NextCheck)
+        {
+            const auto Memory = PlatformMemoryHelpers::GetFrameMemoryStats();
+            bHasHeadroom = Memory.AvailablePhysical > 2048ull * 1024 * 1024 &&
+                Memory.AvailablePhysical > Memory.TotalPhysical / 10;
+            NextCheck = Now + .25;
+        }
+        if (bHasHeadroom)
+            GEngine->DelayGarbageCollection();
+    }
+
     const FName OrionDistanceCurve(TEXT("Distance"));
 
     UAnimSequence* LoadOrionGaitClip(bool bStop, bool bJog)
@@ -997,12 +1049,26 @@ namespace
     }
 }
 
+double AStarshatterWarsCharacter::OrionWalkDeparturePhase(const FVector& TravelDirection) const
+{
+    // Hyper Walk_F's first contact is 41 cm ahead of the capsule. Match
+    // the phase to the visible idle ankle projected onto the new heading.
+    if (!HasOrionPilotBody()) return 21. / 823.85;
+    static const FName Foot(TEXT("foot_l"));
+    const FVector Offset = PilotSleepBody->GetSocketLocation(Foot) - GetActorLocation();
+    const double Lead = FVector::DotProduct(Offset, TravelDirection);
+    if (Lead >= 17. || Lead <= -12.) return 21. / 823.85;
+    return FMath::Clamp(41. - Lead, 21., 45.) / 823.85;
+}
+
 void AStarshatterWarsCharacter::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
     UpdateOrionMover();
     if (bUseOrionWalkCamera && IsLocallyControlled())
     {
+        if (GetVelocity().SizeSquared2D() > 1. && GetWorld()->IsGameWorld())
+            ScheduleOrionCollection();
         UpdateGroundView(DeltaTime);
         UpdateOrionTraversal(DeltaTime);
         UpdateFalconBoarding(DeltaTime);

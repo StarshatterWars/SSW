@@ -172,6 +172,7 @@ public:
     UFUNCTION(BlueprintPure, Category = "Orion|Pilot")
     bool HasOrionPanelContact(FVector Point) const;
 
+    double OrionWalkDeparturePhase(const FVector& TravelDirection) const;
     bool HasOrionPilotBody() const { return IsValid(PilotSleepBody); }
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Pilot")

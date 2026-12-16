@@ -124,6 +124,10 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         // advanced, so never accumulate delayed animation steps.
         const double GaitDt = FMath::Clamp(double(DeltaSeconds), 0., 1. / 15.);
         LocalVelocity = FMath::Lerp(LocalVelocity, DesiredVelocity, 1. - FMath::Exp(-16. * GaitDt));
+        // Limit the change in pose weight on abrupt walk/run switches. Keep
+        // phase distance and sampled poses on the same blend during the switch.
+        const float DesiredJog = float(FMath::SmoothStep(175., 370., LocalVelocity.Size2D()));
+        JogWeight = FMath::FInterpConstantTo(JogWeight, DesiredJog, float(GaitDt), 6.f);
         // Keep directional smoothing, but don't let it delay the first stride.
         // Match the walk blend to acceleration and keep the softer stop.
         const bool bMoving = GroundSpeed > 1.;
@@ -135,7 +139,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
             (Direction.X > .9 || (Mover && FVector::DotProduct(Velocity.GetSafeNormal2D(),
                 FRotator(0., Character->GetControlRotation().Yaw, 0.).Vector()) > .9)) &&
             !Movement->IsFalling() && !bWasFalling && !bCrouching)
-            Phase = 21. / 823.85;
+            Phase = Pilot ? Pilot->OrionWalkDeparturePhase(Velocity.GetSafeNormal2D()) : 21. / 823.85;
         MoveWeight = FMath::FInterpConstantTo(MoveWeight, bMoving ? 1.f : 0.f,
             static_cast<float>(GaitDt), bMoving ? 12.f : 6.f);
         const float TurnDelta = bInitialized ? FMath::FindDeltaAngleDegrees(LastYaw, Yaw) : 0.f;
@@ -194,7 +198,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
             const double RunSpan = FMath::Lerp(853.04, Forward >= 0. ? 1287.29 : 792.97, FMath::Abs(Forward));
             const double FastSpan = FMath::Lerp(RunSpan, 1441.76,
                 FMath::SmoothStep(.55, .95, Forward) * FMath::SmoothStep(450., 650., Speed));
-            const double Span = FMath::Lerp(WalkSpan, FastSpan, FMath::SmoothStep(175., 370., Speed));
+            const double Span = FMath::Lerp(WalkSpan, FastSpan, double(JogWeight));
             Phase = FMath::Fmod(Phase + GaitDt * GroundSpeed / Span, 1.);
         }
         IdleTime += DeltaSeconds;
@@ -241,7 +245,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
             const int32 First = FMath::FloorToInt(Sector);
             const int32 Next = (First + 1) % 4;
             const float DirectionWeight = static_cast<float>(Sector - First);
-            const float JogWeight = static_cast<float>(FMath::SmoothStep(175., 370., Speed));
+
             FPoseContext Walk(Output), Jog(Output), Side(Output);
             Sample(WalkForward + First, Phase, true, Walk);
             Sample(WalkForward + Next, Phase, true, Side);
@@ -465,6 +469,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
     bool bLowering = false;
     double IdleTime = 0.0;
     float MoveWeight = 0.f;
+    float JogWeight = 0.f;
     double Phase = 0.0;
     double AirTime = 0.0;
     double SpecialTime = 0.0;
