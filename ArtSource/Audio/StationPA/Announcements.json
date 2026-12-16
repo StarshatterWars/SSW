@@ -1,0 +1,35 @@
+{
+  "Orion": [
+    "Good morning, Orion. First watch has the ship. The forward mess is now serving breakfast.",
+    "Flight deck personnel, the port ready room is open. Collect your duty roster from the watch supervisor.",
+    "Engineering to deck eleven. The aft machine shop has finished its shift inspection. Normal service has resumed.",
+    "Attention all hands. Personal messages from home are available at the communications desk.",
+    "Deck twelve, your supply delivery is ready for collection. Please bring your section manifest.",
+    "Alliance recreation reminds you that tonight's screening starts at nineteen hundred. Both theaters will be open.",
+    "Orion medical, please call the duty office. A member of the relief crew has left a bag at reception.",
+    "The starboard observation gallery is open. The next planetary sunrise is in twelve minutes.",
+    "All hands, a reminder from the captain. Leave the passageways clear for the night shift. Thank you, Orion."
+  ],
+  "Manticore": [
+    "Attention aboard Manticore. The watch has changed. Section chiefs, acknowledge the new duty roster.",
+    "By order of the ship's master, the central gallery is reserved for the returning crews.",
+    "Stewards of the lower decks, the quartermaster is ready to receive your stores reports.",
+    "To the crew of Manticore. The last courier has brought letters from the home systems. Collect yours at the purser's desk.",
+    "The port lift has returned to service. The aft passage is open to all ranks.",
+    "Honor guard, report to the reception gallery in dress uniform. The delegation arrives at the next bell.",
+    "The ship's archivist requests the return of all borrowed star charts before the end of this watch.",
+    "Engineering reports a change in the pitch of the drive. The sound is expected during the scheduled power transfer.",
+    "Night watch, take your stations. May the stars guide Manticore, and may our people find us worthy."
+  ],
+  "GroundBase": [
+    "Welcome to the station. Arriving passengers, please follow the blue floor lights to the reception hall.",
+    "The next shuttle to the outer settlement departs from platform two in five minutes.",
+    "Weather service update. Crosswinds are easing. The observation terrace is open again.",
+    "Cargo services, a delivery from orbit is waiting at the covered loading bay. Please bring a manifest.",
+    "Visitors for the science annex, your guide is waiting under the clock in the main concourse.",
+    "Attention station personnel. The west cafeteria is closed for cleaning. Hot meals are available in the east hall.",
+    "Would the owner of a silver flight case please contact the information desk near arrivals.",
+    "Ground transport to the residential district is boarding now. Please have your travel pass ready.",
+    "Evening shift, the last orbital shuttle has arrived. Welcome home, and thank you for traveling through the station."
+  ]
+}
