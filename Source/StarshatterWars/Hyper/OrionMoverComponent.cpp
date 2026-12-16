@@ -12,6 +12,9 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "MoverDataModelTypes.h"
+#include "MoverSimulationTypes.h"
+#include "MoveLibrary/BasedMovementUtils.h"
+#include "MoveLibrary/MoverBlackboard.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 
@@ -42,11 +45,18 @@ void UOrionMoverComponent::BeginPlay()
         Stance->CrouchingMaxSpeed = 125.f;
     }
     OnPostFinalize.AddDynamic(this, &UOrionMoverComponent::MirrorCharacterState);
-    OnPostMovement.AddDynamic(this, &UOrionMoverComponent::CarryRider);
 }
 
-void UOrionMoverComponent::CarryRider(const FMoverTimeStep& TimeStep, FMoverSyncState& Sync, FMoverAuxStateContext&)
+void UOrionMoverComponent::OnPostSimulate(const FMoverTimeStep& TimeStep, const FMoverTickStartData& Start, FMoverTickEndData& End)
 {
+    Super::OnPostSimulate(TimeStep, Start, End);
+    ApplyDeckCarry(TimeStep, End);
+}
+
+void UOrionMoverComponent::ApplyDeckCarry(const FMoverTimeStep& TimeStep, FMoverTickEndData& End)
+{
+    // Write directly to the state that the standalone liaison will cache.
+    FMoverSyncState& Sync = End.SyncState;
     if (!IsInGameThread() || Sync.MovementMode != DefaultModeNames::Walking || TimeStep.StepMs <= 0.f)
         return;
     auto* Pilot = Cast<AStarshatterWarsCharacter>(GetOwner());
@@ -60,9 +70,26 @@ void UOrionMoverComponent::CarryRider(const FMoverTimeStep& TimeStep, FMoverSync
     Pilot->MoveWithOrionBelt(TimeStep.StepMs * .001f);
     const FVector Delta = Pilot->GetActorLocation() - Before;
     if (!Delta.IsNearlyZero())
+    {
+        // WalkingMode preserves the last contact point for an idle rider on
+        // a moving base. Advance that anchor too, or based movement undoes
+        // the entire belt step when it reconciles with the carrier.
+        if (auto* Board = State->GetMovementBase() ? GetSimBlackboard_Mutable() : nullptr)
+        {
+            FRelativeBaseInfo Base;
+            if (Board->TryGet(CommonBlackboard::LastFoundDynamicMovementBase, Base) &&
+                Base.MovementBase.Get() == State->GetMovementBase() &&
+                Base.BoneName == State->GetMovementBaseBoneName())
+            {
+                Base.ContactLocalPosition += Base.Rotation.UnrotateVector(Delta);
+                Board->Set(CommonBlackboard::LastFoundDynamicMovementBase, Base);
+            }
+        }
+        End.MovementEndState.bEndedWithNoChanges = false;
         State->SetTransforms_WorldSpace(State->GetLocation_WorldSpace() + Delta,
             State->GetOrientation_WorldSpace(), State->GetVelocity_WorldSpace(),
             State->GetAngularVelocityDegrees_WorldSpace(), State->GetMovementBase(), State->GetMovementBaseBoneName());
+    }
 }
 
 void UOrionMoverComponent::ProduceInput(int32 DeltaTimeMS, FMoverInputCmdContext* Cmd)

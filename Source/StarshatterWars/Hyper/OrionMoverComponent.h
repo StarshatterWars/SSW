@@ -18,8 +18,8 @@ protected:
 private:
     UFUNCTION()
     void MirrorCharacterState(const FMoverSyncState& SyncState, const FMoverAuxStateContext& AuxState);
-    UFUNCTION()
-    void CarryRider(const FMoverTimeStep& TimeStep, FMoverSyncState& Sync, FMoverAuxStateContext& Aux);
+    void OnPostSimulate(const FMoverTimeStep& TimeStep, const FMoverTickStartData& Start, FMoverTickEndData& End) override;
+    void ApplyDeckCarry(const FMoverTimeStep& TimeStep, FMoverTickEndData& End);
     friend class FOrionWalkCameraCollisionTest;
     bool bPreviousJump = false;
 };

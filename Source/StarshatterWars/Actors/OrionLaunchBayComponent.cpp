@@ -89,6 +89,31 @@ namespace
         return {FMath::FloorToInt32(Point.X / InteriorSectionSize), FMath::FloorToInt32(Point.Y / InteriorSectionSize)};
     }
 
+    // The renderer owns a global capture budget. Share one tagged override
+    // across local carrier views and release it on exit or world teardown.
+    void SetDeckCaptureBudget(bool bActive)
+    {
+        static int32 Users = 0;
+        static const FName Tag(TEXT("SSWOrionDeck"));
+        static IConsoleVariable* Budget = IConsoleManager::Get().FindConsoleVariable(
+            TEXT("r.LumenScene.SurfaceCache.CardCapturesPerFrame"));
+        if (!Budget) return;
+        if (bActive)
+        {
+            if (++Users == 1 && Budget->GetInt() > 32 &&
+                (Budget->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
+                Budget->Set(32, ECVF_SetByGameOverride, Tag);
+        }
+        else if (--Users == 0)
+            Budget->Unset(ECVF_SetByGameOverride, Tag);
+    }
+
+    FIntVector DeckCell(const FVector& Point)
+    {
+        const FIntPoint XY = InteriorCell(Point);
+        return FIntVector(XY.X, XY.Y, FMath::FloorToInt32(Point.Z / InteriorVerticalSectionSize));
+    }
+
     void AddOfficerCabinWallDetails(AOrionOfficerQuarters& Room, const FOrionQuartersPlacement& Placement)
     {
         const FName RoomType = Placement.RoomClass->GetFName();
@@ -330,6 +355,9 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             }
         }
         Part->AddInstances(CollidableTransforms, false, false, false);
+        if (Part->GetAttachParent() == WalkInteriorAnchor.Get() && Part->bAffectDynamicIndirectLighting &&
+            !Part->bAffectIndirectLightingWhileHidden && GetNetMode() != NM_DedicatedServer)
+            InteriorLumenMeshes.Add(Part);
         Part->RegisterComponent();
         if (Group.bTransferDoor)
         {
@@ -1516,6 +1544,10 @@ AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrio
     if (RoomType == TEXT("BP_OrionDeck10OfficersClub_C") && Placement.Transform.GetLocation().Y > 0.
         && !Placement.bUnfurnished && GetNetMode() != NM_DedicatedServer)
         Room->InstallClubBand();
+    if (GetNetMode() != NM_DedicatedServer)
+        for (UStaticMeshComponent* Mesh : TInlineComponentArray<UStaticMeshComponent*>(Room))
+            if (Mesh->GetStaticMesh() && Mesh->bAffectDynamicIndirectLighting && !Mesh->bAffectIndirectLightingWhileHidden)
+                InteriorLumenMeshes.Add(Mesh);
     return Room;
 }
 
@@ -1548,7 +1580,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
 {
     UWorld* World = GetWorld();
     if (!World || !ActiveLayout || GetNetMode() == NM_DedicatedServer ||
-        (BayLights.IsEmpty() && TransferDoorFloodlights.IsEmpty() && ReadyRoomBeaconSpots.IsEmpty()) ||
+        (InteriorLumenMeshes.IsEmpty() && BayLights.IsEmpty() && TransferDoorFloodlights.IsEmpty() && ReadyRoomBeaconSpots.IsEmpty()) ||
         !GetOwner() || GetOwner()->IsHidden())
         return;
 
@@ -1596,6 +1628,45 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         CullOffscreenFixtures.GetValueOnGameThread() != 0;
     if (bStream && Views.IsEmpty() && World->GetGameViewport())
         return;
+
+    // Lumen scene membership is independent of the main view. Limit it to
+    // on-screen interior geometry without touching visibility or collision.
+    static TAutoConsoleVariable<int32> VisibleInterior(TEXT("ssw.Orion.VisibleInteriorLumen"), 1,
+        TEXT("Limit interior indirect lighting to recently visible meshes aboard Orion."));
+    const bool bCull = VisibleInterior.GetValueOnGameThread() != 0 && World->IsGameWorld() &&
+        Views.ContainsByPredicate([](const FFixtureView& View) { return View.bInsideCarrier; });
+    if (bCull || bCullingInteriorLumen)
+    {
+        TRACE_CPUPROFILER_EVENT_SCOPE(SSW_OrionVisibleLumen);
+        int32 Contributors = 0;
+        const double Now = World->GetTimeSeconds();
+        for (int32 Index = InteriorLumenMeshes.Num() - 1; Index >= 0; --Index)
+        {
+            UStaticMeshComponent* Mesh = InteriorLumenMeshes[Index].Get();
+            if (!Mesh)
+            {
+                InteriorLumenMeshes.RemoveAtSwap(Index, 1, EAllowShrinking::No);
+                continue;
+            }
+            // A short grace period avoids rebuilding the proxy on every
+            // occlusion query change. A visible instance keeps its whole batch.
+            const double Last = Mesh->GetLastRenderTimeOnScreen();
+            const bool bContributes = !bCull || (Mesh->IsVisible() && !Mesh->bHiddenInGame &&
+                Now - Last < .45 && Views.ContainsByPredicate([Mesh](const FFixtureView& View)
+                {
+                    return View.Frustum.IntersectBox(Mesh->Bounds.Origin, Mesh->Bounds.BoxExtent + FVector(50.));
+                }));
+            Contributors += bContributes ? 1 : 0;
+            if (Mesh->bAffectDynamicIndirectLighting != bContributes)
+                Mesh->SetAffectDynamicIndirectLighting(bContributes);
+        }
+        if (bCull != bCullingInteriorLumen)
+        {
+            SetDeckCaptureBudget(bCull);
+            UE_LOG(LogTemp, Display, TEXT("Orion indirect lighting enabled on %d of %d interior components"), Contributors, InteriorLumenMeshes.Num());
+        }
+        bCullingInteriorLumen = bCull;
+    }
 
     static const IConsoleVariable* MinimumScreenRadius = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MinScreenRadiusForLights"));
     const double ScreenRadius = MinimumScreenRadius ? MinimumScreenRadius->GetFloat() : 0.0;
@@ -1771,6 +1842,36 @@ void UOrionLaunchBayComponent::RefreshWalkCollision()
     for (UInstancedStaticMeshComponent* Part : WalkCollisionParts)
         if (IsValid(Part))
             Part->SetCollisionEnabled(bEnable ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+}
+
+// A ship-local broad phase. Cell membership only changes when the interior
+// streams in or out. Translating or rotating the carrier requires no reindex.
+void UOrionLaunchBayComponent::RegisterDeckBelt(AOrionMovingWalkway& Belt)
+{
+    const FBox Zone = FBox(FVector(-1450., -132., -7.), FVector(1450., 132., 137.))
+        .TransformBy(Belt.GetActorTransform().GetRelativeTransform(GetComponentTransform()));
+    const FIntVector Min = DeckCell(Zone.Min), Max = DeckCell(Zone.Max);
+    for (int32 X = Min.X; X <= Max.X; ++X)
+        for (int32 Y = Min.Y; Y <= Max.Y; ++Y)
+            for (int32 Z = Min.Z; Z <= Max.Z; ++Z)
+            {
+                const FIntVector Cell(X, Y, Z);
+                for (auto It = DeckBeltCells.CreateKeyIterator(Cell); It; ++It)
+                    if (!It.Value().IsValid()) It.RemoveCurrent();
+                DeckBeltCells.AddUnique(Cell, TWeakObjectPtr<AOrionMovingWalkway>(&Belt));
+            }
+}
+
+FVector UOrionLaunchBayComponent::DeckCarryAt(const FVector& WorldPosition, float Seconds) const
+{
+    const FIntVector Cell = DeckCell(GetComponentTransform().InverseTransformPosition(WorldPosition));
+    for (auto It = DeckBeltCells.CreateConstKeyIterator(Cell); It; ++It)
+        if (const auto* Belt = It.Value().Get())
+        {
+            const FVector Step = Belt->GetRiderOffset(WorldPosition, Seconds);
+            if (!Step.IsNearlyZero()) return Step;
+        }
+    return FVector::ZeroVector;
 }
 
 void UOrionLaunchBayComponent::UpdateInteriorRooms()
@@ -2007,6 +2108,13 @@ void UOrionLaunchBayComponent::UpdateDutyLighting(uint64)
 
 void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (bCullingInteriorLumen)
+    {
+        SetDeckCaptureBudget(false);
+        bCullingInteriorLumen = false;
+    }
+    InteriorLumenMeshes.Reset();
+    DeckBeltCells.Reset();
     GetWorld()->GetTimerManager().ClearTimer(AircraftBerthTimer);
     for (const auto& Entry : ParkedAircraft)
         if (IsValid(Entry.Value))

@@ -1,4 +1,5 @@
 #include "OrionMovingWalkway.h"
+#include "OrionLaunchBayComponent.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -109,7 +110,7 @@ void AOrionMovingWalkway::Tick(float DeltaSeconds)
 FVector AOrionMovingWalkway::GetRiderOffset(const FVector& WorldLocation, float DeltaSeconds) const
 {
     const FVector Local = GetActorTransform().InverseTransformPosition(WorldLocation);
-    if (FMath::Abs(Local.X) >= 1450.0 || FMath::Abs(FMath::Abs(Local.Y) - LaneCenter) > 50.0)
+    if (Local.Z < -7. || Local.Z > 137. || FMath::Abs(Local.X) >= 1450.0 || FMath::Abs(FMath::Abs(Local.Y) - LaneCenter) > 50.0)
         return FVector::ZeroVector;
 
     const double Direction = Local.Y < 0.0 ? 1.0 : -1.0;
@@ -121,6 +122,8 @@ FVector AOrionMovingWalkway::GetRiderOffset(const FVector& WorldLocation, float 
 
 void AOrionMovingWalkway::SetDeckNumber(int32 Deck)
 {
+    if (auto* Bay = Cast<UOrionLaunchBayComponent>(GetRootComponent()->GetAttachParent()))
+        Bay->RegisterDeckBelt(*this);
     for (const double Direction : {-1., 1.})
     {
         auto* Mark = NewObject<UTextRenderComponent>(this);

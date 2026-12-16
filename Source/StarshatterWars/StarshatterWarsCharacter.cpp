@@ -10,6 +10,7 @@
 #include "FalconShipActor.h"
 #include "ZodiacShipActor.h"
 #include "Actors/OrionMovingWalkway.h"
+#include "Actors/OrionLaunchBayComponent.h"
 #include "Actors/OrionDeckGuide.h"
 #include "Util/SSWColorGrade.h"
 #include "Animation/AnimSingleNodeInstance.h"
@@ -471,6 +472,20 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
     if (PilotBody)
     {
         PilotBody->AddTickPrerequisiteComponent(SourceMesh);
+        // The face copies neck and head bones from the retargeted body.
+        // Keep both on the same frame even when only the armor is visible.
+        PilotBody->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        PilotBody->bEnableUpdateRateOptimizations = false;
+        for (USkeletalMeshComponent* Part : TInlineComponentArray<USkeletalMeshComponent*>(Pilot))
+        {
+            if (Part != PilotBody && (Part->GetFName() == TEXT("Face") ||
+                (Part->GetSkeletalMeshAsset() && Part->GetSkeletalMeshAsset()->GetName().EndsWith(TEXT("_FaceMesh")))))
+            {
+                Part->AddTickPrerequisiteComponent(PilotBody);
+                Part->bEnableUpdateRateOptimizations = false;
+                Part->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            }
+        }
         PilotBody->SetAnimInstanceClass(UOrionPilotRetargetAnimInstance::StaticClass());
         if (auto* Anim = Cast<UOrionPilotRetargetAnimInstance>(PilotBody->GetAnimInstance()))
         {
@@ -1481,26 +1496,33 @@ void AStarshatterWarsCharacter::MoveWithOrionBelt(float DeltaSeconds)
         GetLocalRole() == ROLE_SimulatedProxy || !GetActivePoseAction().IsNone())
         return;
 
-    // Mover can defer overlap events until after OnPostMovement. Query the
-    // rider point instead of relying on last frame's capsule overlap list.
     const FVector Before = GetActorLocation();
-    TArray<FOverlapResult> Nearby;
-    GetWorld()->OverlapMultiByObjectType(Nearby, Before, FQuat::Identity,
-        FCollisionObjectQueryParams(ECC_WorldDynamic), FCollisionShape::MakeSphere(2.f),
-        FCollisionQueryParams(SCENE_QUERY_STAT(OrionRiderZone), false, this));
-    for (const FOverlapResult& Result : Nearby)
+    FVector Offset = FVector::ZeroVector;
+    const USceneComponent* Base = GetMovementBase();
+    while (Base && !Base->IsA<UOrionLaunchBayComponent>())
+        Base = Base->GetAttachParent();
+    if (const auto* Bay = Cast<UOrionLaunchBayComponent>(Base))
     {
-        const auto* Belt = Cast<AOrionMovingWalkway>(Result.GetActor());
-        if (!Belt) continue;
-        const FVector Offset = Belt->GetRiderOffset(Before, DeltaSeconds);
-        if (Offset.IsNearlyZero())
-            continue;
-
-        FHitResult Hit;
-        Movement->SafeMoveUpdatedComponent(Offset, Movement->UpdatedComponent->GetComponentQuat(), true, Hit);
-        OrionBeltOffset += GetActorLocation() - Before;
-        break;
+        Offset = Bay->DeckCarryAt(Before, DeltaSeconds);
     }
+    else
+    {
+        // Standalone walkways and the first step before Mover binds a deck.
+        TArray<FOverlapResult> Nearby;
+        GetWorld()->OverlapMultiByObjectType(Nearby, Before, FQuat::Identity,
+            FCollisionObjectQueryParams(ECC_WorldDynamic), FCollisionShape::MakeSphere(2.f),
+            FCollisionQueryParams(SCENE_QUERY_STAT(OrionRiderZone), false, this));
+        for (const FOverlapResult& Result : Nearby)
+            if (const auto* Belt = Cast<AOrionMovingWalkway>(Result.GetActor()))
+            {
+                Offset = Belt->GetRiderOffset(Before, DeltaSeconds);
+                if (!Offset.IsNearlyZero()) break;
+            }
+    }
+    if (Offset.IsNearlyZero()) return;
+    FHitResult Hit;
+    Movement->SafeMoveUpdatedComponent(Offset, Movement->UpdatedComponent->GetComponentQuat(), true, Hit);
+    OrionBeltOffset += GetActorLocation() - Before;
 }
 
 void AStarshatterWarsCharacter::BeginPlay()

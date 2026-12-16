@@ -31,6 +31,9 @@
 #include "Misc/ScopeExit.h"
 #include "ScopedTestWorldContext.h"
 
+#include "../Actors/OrionLaunchBayComponent.h"
+#include "MoverSimulationTypes.h"
+
 // Run with -game /Engine/Maps/Entry. No campaign, player profile or ship is required.
 static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
     TEXT("Exercise the possessed Orion pawn on a flat test deck."),
@@ -402,17 +405,17 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                 const bool TickEnabled = OrionMovement->IsComponentTickEnabled();
                 OrionMovement->SetComponentTickEnabled(false);
                 FMoverTimeStep Time; Time.StepMs = 20.f;
-                FMoverAuxStateContext Aux;
                 for (double Sign : {-1., 1.})
                 {
                     const FVector Start = Origin + FVector(0., -78. * Sign, 0.);
                     OrionPilot->SetActorLocation(Start);
                     OrionPilot->GetCapsuleComponent()->UpdateOverlaps();
-                    FMoverSyncState Sync;
+                    FMoverTickEndData OutputState;
+                    auto& Sync = OutputState.SyncState;
                     Sync.MovementMode = DefaultModeNames::Walking;
                     auto& State = Sync.SyncStateCollection.FindOrAddMutableDataByType<FMoverDefaultSyncState>();
                     State.SetTransforms_WorldSpace(Start, FRotator::ZeroRotator, FVector::ZeroVector, FVector::ZeroVector);
-                    for (int32 Frame=0; Frame<25; ++Frame) TestMover->CarryRider(Time, Sync, Aux);
+                    for (int32 Frame=0; Frame<25; ++Frame) TestMover->ApplyDeckCarry(Time, OutputState);
                     AddInfo(FString::Printf(TEXT("Rider carry %.2f overlap=%d grounded=%d pose=%s"), (OrionPilot->GetActorLocation()-Start).X,
                         OrionPilot->IsOverlappingActor(Belt), OrionMovement->IsMovingOnGround(), *OrionPilot->GetActivePoseAction().ToString()));
                     TestTrue(TEXT("Idle rider travels 90 cm in half a second"), State.GetLocation_WorldSpace().Equals(Start + FVector(Sign*90.,0,0), .1));
@@ -420,15 +423,40 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                     const FVector Against(-Sign*155.,0.,0.);
                     OrionPilot->AddActorWorldOffset(Against*.02);
                     State.SetTransforms_WorldSpace(OrionPilot->GetActorLocation(), FRotator::ZeroRotator, Against, FVector::ZeroVector);
-                    TestMover->CarryRider(Time, Sync, Aux);
+                    TestMover->ApplyDeckCarry(Time, OutputState);
                     TestTrue(TEXT("Counterwalking retains relative speed"), State.GetVelocity_WorldSpace().Equals(Against,.01) &&
                         State.GetLocation_WorldSpace().Equals(Start + FVector(Sign*90.5,0,0), .1));
                     Sync.MovementMode = DefaultModeNames::Falling;
                     const FVector BeforeJump = OrionPilot->GetActorLocation();
-                    TestMover->CarryRider(Time, Sync, Aux);
+                    TestMover->ApplyDeckCarry(Time, OutputState);
                     TestTrue(TEXT("No belt carry while airborne"), OrionPilot->GetActorLocation().Equals(BeforeJump,.01));
                 }
+                // A carrier transform change must not reindex the belt, which
+                // spans both sides of a local cell boundary at the origin.
+                auto* Carrier = World->SpawnActor<AActor>();
+                auto* Bay = NewObject<UOrionLaunchBayComponent>(Carrier);
+                Carrier->SetRootComponent(Bay);
+                Bay->RegisterComponent();
+                Belt->AttachToComponent(Bay, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+                Belt->SetDeckNumber(11);
+                for (const double Yaw : {0., 90., 179.})
+                {
+                    Carrier->SetActorLocationAndRotation(FVector(15000., -8100., 3120.), FRotator(0., Yaw, 0.));
+                    const FTransform Frame = Bay->GetComponentTransform();
+                    for (double Sign : {-1., 1.})
+                    {
+                        const FVector Rider = Frame.TransformPosition(FVector(Sign * 700., -78. * Sign, 95.));
+                        const FVector Expected = Frame.TransformVectorNoScale(FVector(Sign * 90., 0., 0.));
+                        TestTrue(TEXT("Local belt follows the ship and lane direction"),
+                            Bay->DeckCarryAt(Rider, .5f).Equals(Expected, .01));
+                        TestTrue(TEXT("The next deck gets no belt motion"),
+                            Bay->DeckCarryAt(Rider + FVector(0., 0., 280.), .5f).IsNearlyZero());
+                    }
+                }
                 Belt->Destroy();
+                TestTrue(TEXT("Unloaded deck has no stale belt"), Bay->DeckCarryAt(
+                    Bay->GetComponentTransform().TransformPosition(FVector(0., 78., 95.)), .5f).IsNearlyZero());
+                Carrier->Destroy();
                 OrionPilot->SetActorLocation(Origin);
                 OrionMovement->SetComponentTickEnabled(TickEnabled);
                 auto* Floor = World->SpawnActor<AActor>();

@@ -343,6 +343,8 @@ class STARSHATTERWARS_API UOrionLaunchBayComponent : public USceneComponent
 
 public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
+    void RegisterDeckBelt(class AOrionMovingWalkway& Belt);
+    FVector DeckCarryAt(const FVector& WorldPosition, float Seconds) const;
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
     class AOrionBedActor* ResolvePlayerBerthBed();
     void SetLaunchAlert(bool bActive);
@@ -389,6 +391,8 @@ private:
     void RefreshPlayerBerth();
     void UpdateInteriorRooms();
     void RefreshFixtureVisibility();
+    TArray<TWeakObjectPtr<UStaticMeshComponent>> InteriorLumenMeshes;
+    bool bCullingInteriorLumen = false;
     void RefreshWalkCollision();
     UPointLightComponent* AcquireFixtureLight(int32 Index);
     void UpdateDeck07Gropos(bool bNearby);
@@ -530,6 +534,7 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<class AOrionMovingWalkway>> Deck11MovingWalkways;
     TMap<int32, TWeakObjectPtr<AOrionMovingWalkway>> SpineWalkways;
+    TMultiMap<FIntVector, TWeakObjectPtr<AOrionMovingWalkway>> DeckBeltCells;
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<AOrionCorridorPanel>> InstalledDoorPanels;
