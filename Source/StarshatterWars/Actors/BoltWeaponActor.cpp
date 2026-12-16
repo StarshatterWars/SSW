@@ -74,7 +74,9 @@ ABoltWeaponActor::ABoltWeaponActor()
     CoreFX->SetRelativeScale3D(FVector(0.01f));
     static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Energy(
         TEXT("/Game/RocketThrusterExhaustFX/FX/NS_RocketExhaust_Energy.NS_RocketExhaust_Energy"));
-    if (Energy.Succeeded()) { CoreSystem = Energy.Object; CoreFX->SetAsset(CoreSystem); }
+    // Bind Niagara on instances in ApplyPresentationDefaults. Binding it here
+    // makes cooked Blueprints depend on transient native curve templates.
+    if (Energy.Succeeded()) CoreSystem = Energy.Object;
 
     TrailFX = CreateDefaultSubobject<UNiagaraComponent>(TEXT("TrailFX"));
     TrailFX->SetupAttachment(Root);
@@ -83,7 +85,7 @@ ABoltWeaponActor::ABoltWeaponActor()
     TrailFX->SetRelativeScale3D(FVector(0.015f));
     static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Exhaust(
         TEXT("/Game/RocketThrusterExhaustFX/FX/NS_RocketExhaust_Blue.NS_RocketExhaust_Blue"));
-    if (Exhaust.Succeeded()) { BoltSystem = Exhaust.Object; TrailFX->SetAsset(BoltSystem); }
+    if (Exhaust.Succeeded()) BoltSystem = Exhaust.Object;
 }
 
 ABoltWeaponActor* ABoltWeaponActor::SpawnBolt(UObject* WorldContextObject,

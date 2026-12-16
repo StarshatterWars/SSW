@@ -28,7 +28,8 @@ AMissileActor::AMissileActor()
     static ConstructorHelpers::FObjectFinder<UNiagaraSystem> Exhaust(
         TEXT("/Game/Effects/Engines/NS_SSW_Nozzle_OrangeYellow.NS_SSW_Nozzle_OrangeYellow"));
     NativeTrailSystem=Exhaust.Object;
-    if (NativeTrailSystem) TrailComponent->SetAsset(NativeTrailSystem);
+    // OnConstruction and BeginSimulationFlight bind the system per instance.
+    // Keep its curve interface out of the native class default object.
     }
     TrailComponent->SetAutoDestroy(false);
     TrailComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
