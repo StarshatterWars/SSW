@@ -73,8 +73,55 @@ internal sealed class EconomyMonitor : IDisposable
         game.Endpoint == "http://127.0.0.1:18981" && File.Exists(Path.Combine(directory, "monitor.url"));
 
     internal static string LinkMessage(EconomyConnection game) => game.Label == "DISCONNECTED"
-        ? "Game link closed. Open SSW Economy Admin on the desktop and leave it running, then retry Play."
+        ? "Play connects automatically. SSW Economy Admin is optional."
         : $"Game link {game.Label}";
+
+    // Only the enrolled operator profile has this adapter. The game and MSI
+    // contain no world credentials, adapter payload or private host address.
+    internal static async Task<EconomyConnection> ConnectForPlayAsync(EconomyServerManager manager,
+        string? game, string directory, CancellationToken token)
+    {
+        var current = await manager.RefreshAsync(game, token);
+        if (!UsesPrivateLink(current, directory) || current.Label != "DISCONNECTED") return current;
+        try
+        {
+            var interpreter = File.ReadAllText(Path.Combine(directory, "python.path")).Trim();
+            if (!Path.IsPathFullyQualified(interpreter) || !File.Exists(interpreter) ||
+                !Path.GetFileName(interpreter).Equals("python.exe", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Missing private link interpreter.");
+            using var monitor = new EconomyMonitor(directory, EconomyServerManager.StateDirectory);
+            var verified = await monitor.InspectAsync(token);
+            if (verified.Status is not { CheckpointReady: true, NpcAuthorityActive: true })
+                return new(verified.Label, verified.Detail, current.Endpoint);
+
+            var script = Path.Combine(directory, "economy_link.py");
+            using var file = File.OpenRead(script);
+            const string expected = "5BB2E2EFE8E40F5F92BCF0D2B9CDD271150414C4C384C41B1E270C0CFDA1E23C";
+            if (Convert.ToHexString(SHA256.HashData(file)) != expected)
+                throw new InvalidDataException("Private link version mismatch.");
+            var start = new ProcessStartInfo(interpreter) { UseShellExecute = false, CreateNoWindow = true,
+                WorkingDirectory = directory };
+            foreach (var arg in new[] { "-I", "-B", script, "--host", new Uri(monitor.address).Host, "--idle-seconds", "180" })
+                start.ArgumentList.Add(arg);
+            token.ThrowIfCancellationRequested();
+            using var helper = Process.Start(start);
+            var timer = Stopwatch.StartNew();
+            do
+            {
+                await Task.Delay(500, token);
+                current = await manager.RefreshAsync(game, token);
+                if (current.Status != null || current.Label is not ("DISCONNECTED" or "UNRESPONSIVE"))
+                    return current;
+            } while (timer.Elapsed < TimeSpan.FromSeconds(25) && helper is { HasExited: false });
+            return new("LINK FAILED", "Remote server verified. Open SSW Economy Admin to reconnect.", current.Endpoint);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
+            or System.ComponentModel.Win32Exception or CryptographicException or JsonException or KeyNotFoundException
+            or InvalidOperationException)
+        {
+            return new("LINK FAILED", $"Open SSW Economy Admin to reconnect. {ex.Message}", current.Endpoint);
+        }
+    }
 
     public void Dispose() { http.Dispose(); client.Dispose(); }
 }

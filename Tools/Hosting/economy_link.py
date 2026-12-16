@@ -183,6 +183,7 @@ class Local(BaseHTTPRequestHandler):
                 return self.deny(404)
             start = time.monotonic()
             code, result = self.server.link.request(self.path, data)
+            self.server.last_activity = time.monotonic()
             if self.server.trace:
                 label = "projection" if data and message.get("action") == "npc_projection" else self.path
                 with self.server.trace.open("a", encoding="ascii") as log:
@@ -250,6 +251,7 @@ def main():
     parser.add_argument("--host", required=True)
     parser.add_argument("--trace", type=Path)
     parser.add_argument("--duration", type=int)
+    parser.add_argument("--idle-seconds", type=int)
     args = parser.parse_args()
     if args.server:
         state = Path("/var/lib/ssw-economy/live")
@@ -272,6 +274,13 @@ def main():
             if not status["npcAuthorityActive"] or not status["checkpointReady"]:
                 raise ValueError("Expected an active checkpointed world")
             enable_local(server, state, args.trace)
+        if args.idle_seconds and not args.server:
+            # Only the launcher/client link expires. Never stop the world.
+            server.last_activity = time.monotonic()
+            server.timeout = 1
+            while time.monotonic() - server.last_activity < args.idle_seconds:
+                server.handle_request()
+            return
         if args.duration:
             threading.Timer(args.duration, server.shutdown).start()
         server.serve_forever()

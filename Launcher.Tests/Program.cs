@@ -72,7 +72,7 @@ internal static class Program
         void Check(bool valid, string name) { if (!valid) throw new Exception(name); Console.WriteLine("PASS " + name); checks++; }
         CompleteUi(NetworkChecks.Run(Check),60);
         var closedLink = new EconomyConnection("DISCONNECTED", "", "http://127.0.0.1:18981");
-        Check(EconomyMonitor.LinkMessage(closedLink).Contains("SSW Economy Admin"), "Closed game link directs the operator to the desktop console");
+        Check(EconomyMonitor.LinkMessage(closedLink).Contains("SSW Economy Admin"), "Closed game link explains automatic Play and optional console");
         Check(!EconomyMonitor.LinkMessage(closedLink with { Label = "WORLD BLOCKED" }).Contains("Admin"), "World identity errors stay distinct from a closed link");
         if (Environment.GetEnvironmentVariable("SSW_TEST_NL_MONITOR") == "1")
         {
@@ -83,6 +83,21 @@ internal static class Program
                 Check(result.Status is { CheckpointReady:true, NpcAuthorityActive:true }, $"Direct HTTPS {result.Label} {result.Detail} {result.PingMs:0} ms");
             }
             CompleteUi(CheckRemote(),15);
+            if (Environment.GetEnvironmentVariable("SSW_TEST_NL_LINK") == "1")
+            {
+                async Task CheckPlay()
+                {
+                    var directory = Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL");
+                    using var manager = new EconomyServerManager();
+                    for (int i = 0; i < 2; ++i)
+                    {
+                        var connection = await EconomyMonitor.ConnectForPlayAsync(manager, null, directory, default);
+                        Check(connection.Status is { CheckpointReady: true, NpcAuthorityActive: true },
+                            $"Play link {i + 1} verified: {connection.Label} {connection.Detail}");
+                    }
+                }
+                CompleteUi(CheckPlay(),50);
+            }
         }
         if(Environment.GetEnvironmentVariable("SSW_TEST_WSL_DIR") is {Length:>0} package)
         {

@@ -4,7 +4,9 @@ The operator laptop uses mutual TLS on 443. SSH is for maintenance only. Keep po
 
 ## Operator
 
-Start SSW Economy Admin before the launcher and leave the window open while playing. The desktop shortcut requests the local game link after the first verified heartbeat. Refresh checks the remote process directly. Pausing monitoring does not stop the service. Closing the window disconnects the laptop only. The launcher checks the remote status separately when the local service endpoint is http://127.0.0.1:18981 and a monitor.url profile is present. A healthy remote response alone cannot authorize game launch.
+On an enrolled operator laptop, press Play in the launcher. When the private link is closed it verifies the remote checkpoint over HTTPS, starts the local adapter without a window and waits for the normal game heartbeat. A running link is reused. The adapter expires after 180 seconds without successful requests from the launcher or client. It never starts or stops the remote economy. SSW Economy Admin is optional for monitoring and manual connection. If a manual console owns the link, leave it running during play.
+
+To enable this on an enrolled laptop, place the matching economy_link.py in the private profile and write the absolute Python 3.13 python.exe path to python.path. The launcher checks the adapter SHA-256 before starting it. Update the digest in EconomyMonitor.cs whenever the adapter changes. Keep the private profile out of the release. The launcher checks remote status separately when the local endpoint is http://127.0.0.1:18981 and monitor.url is present. A healthy remote response alone cannot authorize game launch.
 
 The private profile lives under LocalAppData in Fractal Dev Games/SSW/NL. Keep client.key, client.crt, server.crt, monitor.url and base.json out of installers and version control. The operator uses Python 3.13 with Tk and zstandard 0.26.0 under packages. Renew both private test certificates before expiry. Never disable certificate checks.
 

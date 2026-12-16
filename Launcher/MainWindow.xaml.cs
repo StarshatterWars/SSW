@@ -653,19 +653,15 @@ public partial class MainWindow : Window
     private async Task LaunchAsync(string provider, string? artifact = null, uint steamAppId = 0, ulong steamAccount = 0)
     {
         if (game is null) return;
-        var economy = await economyServer.RefreshAsync(game, closing.Token);
+        LaunchStatus.Text = "Connecting to the economy service...";
+        var economy = await EconomyMonitor.ConnectForPlayAsync(economyServer, game,
+            Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL"), closing.Token);
         var startup=Stopwatch.StartNew();
         while (startup.Elapsed < TimeSpan.FromMinutes(4) && economy.Label is ("STARTING" or "RECONNECTING"))
         {
             LaunchStatus.Text=$"Loading the economy checkpoint ({startup.Elapsed.TotalSeconds:0}s)...";
             await Task.Delay(1000,closing.Token);
             economy=await economyServer.RefreshAsync(game,closing.Token);
-        }
-        if (economy.Label == "DISCONNECTED" && EconomyMonitor.UsesPrivateLink(economy,
-            Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL")))
-        {
-            LaunchStatus.Text = EconomyMonitor.LinkMessage(economy);
-            return;
         }
         if(economy.Status is null || !economy.Status.CheckpointReady){LaunchStatus.Text="Economy service unavailable: "+economy.Detail;return;}
         string directory = Path.GetDirectoryName(game)!;
