@@ -71,6 +71,16 @@ internal static class Program
         }
         void Check(bool valid, string name) { if (!valid) throw new Exception(name); Console.WriteLine("PASS " + name); checks++; }
         CompleteUi(NetworkChecks.Run(Check),60);
+        if (Environment.GetEnvironmentVariable("SSW_TEST_NL_MONITOR") == "1")
+        {
+            using var probe = new EconomyMonitor(Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL"), EconomyServerManager.StateDirectory);
+            async Task CheckRemote()
+            {
+                var result = await probe.InspectAsync(default);
+                Check(result.Status is { CheckpointReady:true, NpcAuthorityActive:true }, $"Direct HTTPS {result.Label} {result.Detail} {result.PingMs:0} ms");
+            }
+            CompleteUi(CheckRemote(),15);
+        }
         if(Environment.GetEnvironmentVariable("SSW_TEST_WSL_DIR") is {Length:>0} package)
         {
             string root=Directory.CreateTempSubdirectory("SSW WSL ").FullName;

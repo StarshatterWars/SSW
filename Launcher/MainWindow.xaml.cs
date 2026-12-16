@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private readonly LocalFeedServer localFeedServer = new();
     private readonly UniverseServerManager universeServer = new();
     private readonly EconomyServerManager economyServer = new();
+    private EconomyMonitor? remoteMonitor;
 
     public MainWindow()
     {
@@ -73,7 +74,7 @@ public partial class MainWindow : Window
             await PrepareLocalFeedServerAsync();
             if (!closing.IsCancellationRequested) await Task.WhenAll(LoadFeedAsync(), LoadPatchNotesAsync());
         };
-        Closed += (_, _) => { closing.Cancel(); localFeedServer.Dispose(); universeServer.Dispose(); economyServer.Dispose(); music.Close(); NewsView.Dispose(); };
+        Closed += (_, _) => { closing.Cancel(); localFeedServer.Dispose(); universeServer.Dispose(); economyServer.Dispose(); remoteMonitor?.Dispose(); music.Close(); NewsView.Dispose(); };
         Activated += async (_, _) =>
         {
             if (IsLoaded && !busy && !closing.IsCancellationRequested) await LoadPatchNotesAsync();
@@ -92,12 +93,20 @@ public partial class MainWindow : Window
         {
             try{
                 var connection=await economyServer.RefreshAsync(game,closing.Token);closing.Token.ThrowIfCancellationRequested();
+                var directory = Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL");
+                if (connection.Endpoint=="http://127.0.0.1:18981" && File.Exists(Path.Combine(directory,"monitor.url")))
+                {
+                    remoteMonitor ??= new EconomyMonitor(directory, EconomyServerManager.StateDirectory);
+                    var remote = await remoteMonitor.InspectAsync(closing.Token);
+                    closing.Token.ThrowIfCancellationRequested();
+                    connection = remote with { Detail = $"Game link {connection.Label}   |   {remote.Detail}" };
+                }
                 EconomyAddress.Text="Address: "+connection.Endpoint;
                 var state=connection.Status;
                 EconomySummary.Text=connection.Label+"\n"+connection.Detail+(state is null?"":$"\nPing {connection.PingMs:0} ms - uptime {TimeSpan.FromSeconds(state.UptimeSeconds):g} - revision {state.Revision:N0}\nInventories {state.Inventories:N0} - active jobs {state.ActiveJobs:N0} - freight deliveries {state.DeliveredFreight:N0}\nCheckpoint: {(state.CheckpointReady?"READY":"BLOCKED")}");
             }catch(OperationCanceledException)when(closing.IsCancellationRequested){break;}
             catch(ObjectDisposedException)when(closing.IsCancellationRequested){break;}
-            catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException or System.ComponentModel.Win32Exception)
+            catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException or System.ComponentModel.Win32Exception or System.Security.Cryptography.CryptographicException or InvalidDataException)
             {EconomySummary.Text="ECONOMY - DISCONNECTED\n"+ex.Message;}
             try{await Task.Delay(2000,closing.Token);}catch(OperationCanceledException){break;}
         }

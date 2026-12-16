@@ -4,7 +4,8 @@ using System.Net.Http;
 using System.Text.Json;
 namespace StarshatterWarsLauncher;
 internal sealed record EconomyStatus(int Protocol=0,string Server="",int HandoffProtocol=0,bool Online=false,bool CheckpointReady=false,bool NpcAuthorityActive=false,
-    string? WorldId=null,int ProcessId=0,long ServerUtc=0,long Revision=0,double UptimeSeconds=0,double EconomySeconds=0,int Inventories=0,int ActiveJobs=0,int DeliveredFreight=0);
+    string? WorldId=null,int ProcessId=0,long ServerUtc=0,long Revision=0,double UptimeSeconds=0,double EconomySeconds=0,int Inventories=0,int ActiveJobs=0,int DeliveredFreight=0,
+    bool WorldBusy=false,double SnapshotAgeSeconds=0);
 internal sealed record EconomyConnection(string Label,string Detail,string Endpoint,EconomyStatus? Status=null,double PingMs=-1);
 internal sealed class EconomyServerManager:IDisposable
 {
@@ -137,7 +138,9 @@ internal sealed class EconomyServerManager:IDisposable
     }
     private async Task StopCoreAsync(string? game,CancellationToken token)
     {
-        var settings=ServiceEndpoints.Load(settingsFile);if(!settings.IsLocal)return;
+        var settings=ServiceEndpoints.Load(settingsFile);
+        // A private relay is loopback too. A game update must not stop an externally managed world.
+        if(!settings.IsLocal || !settings.AutoStartLocalEconomy)return;
         // A shutdown saves the entire world before replying. The short polling
         // timeout is unsuitable here, especially on the first, cold checkpoint.
         using var shutdownClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect=false }) { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = 65536 };

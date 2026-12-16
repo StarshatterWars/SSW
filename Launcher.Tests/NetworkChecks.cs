@@ -18,6 +18,10 @@ internal static class NetworkChecks
             string url="http://127.0.0.1:"+((IPEndPoint)server.LocalEndpoint).Port;
             ServiceEndpoints.Save(url,false,0,settings);
             using var m=new EconomyServerManager(settings,root);
+            using (var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2)))
+                await m.StopForUpdateAsync(null,deadline.Token);
+            check(!server.Pending(),"Game update leaves an externally managed loopback service alone");
+            m.ResumeAutoStart();
             async Task<EconomyConnection> Reply(string body,int code=200,bool stall=false)
             {
                 using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(8));
