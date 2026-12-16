@@ -124,10 +124,11 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         // advanced, so never accumulate delayed animation steps.
         const double GaitDt = FMath::Clamp(double(DeltaSeconds), 0., 1. / 15.);
         LocalVelocity = FMath::Lerp(LocalVelocity, DesiredVelocity, 1. - FMath::Exp(-16. * GaitDt));
-        // Crossfade out of idle over time. A fast input can pass 60 cm/s
-        // in two frames, long before a foot can reach its first contact.
-        MoveWeight = FMath::FInterpConstantTo(MoveWeight, DesiredVelocity.Size2D() > 1. ? 1.f : 0.f,
-            static_cast<float>(GaitDt), 6.f);
+        // Keep directional smoothing, but don't let it delay the first stride.
+        // Match the walk blend to acceleration and keep the softer stop.
+        const bool bMoving = GroundSpeed > 1.;
+        MoveWeight = FMath::FInterpConstantTo(MoveWeight, bMoving ? 1.f : 0.f,
+            static_cast<float>(GaitDt), bMoving ? 12.f : 6.f);
         const float TurnDelta = bInitialized ? FMath::FindDeltaAngleDegrees(LastYaw, Yaw) : 0.f;
         LastYaw = Yaw;
         bInitialized = true;
@@ -155,7 +156,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
         else
         {
             SpecialTime += DeltaSeconds;
-            if (LocalVelocity.SizeSquared2D() < 900 && FMath::Abs(TurnDelta) > DeltaSeconds * 105.f && SpecialWeight < .05f)
+            if (!bMoving && LocalVelocity.SizeSquared2D() < 900 && FMath::Abs(TurnDelta) > DeltaSeconds * 105.f && SpecialWeight < .05f)
             {
                 const float RemainingYaw = static_cast<float>(FMath::FindDeltaAngleDegrees(
                     static_cast<double>(Yaw), Character->GetControlRotation().Yaw));
@@ -165,6 +166,8 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
                 SpecialTime = 0;
                 SpecialWeight = 1;
             }
+            if (bMoving && SpecialClip >= TurnLeft && SpecialClip <= TurnRightWide)
+                SpecialWeight = FMath::Min(SpecialWeight, 1.f - MoveWeight);
             const auto& Assets = CastChecked<UOrionLocomotionAnimInstance>(Instance)->Clips;
             if (Assets.IsValidIndex(SpecialClip) && Assets[SpecialClip])
                 SpecialWeight = FMath::Min(SpecialWeight, static_cast<float>(FMath::Clamp(
@@ -183,7 +186,7 @@ struct FOrionLocomotionProxy : FAnimInstanceProxy
             const double FastSpan = FMath::Lerp(RunSpan, 1441.76,
                 FMath::SmoothStep(.55, .95, Forward) * FMath::SmoothStep(450., 650., Speed));
             const double Span = FMath::Lerp(WalkSpan, FastSpan, FMath::SmoothStep(175., 370., Speed));
-            Phase = FMath::Fmod(Phase + GaitDt * Speed / Span, 1.);
+            Phase = FMath::Fmod(Phase + GaitDt * GroundSpeed / Span, 1.);
         }
         IdleTime += DeltaSeconds;
     }

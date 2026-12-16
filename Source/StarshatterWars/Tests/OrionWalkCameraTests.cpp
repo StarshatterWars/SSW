@@ -358,7 +358,8 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                         OrionMovement->UpdateComponentVelocity();
                         double Low = 1.e9, High = -1.e9, PeakStep = 0.;
                         int PeakFrame = 0;
-                        FVector PreviousFoot[2]{};
+                        FVector PreviousFoot[2] = {Body->GetSocketLocation(TEXT("foot_l")), Body->GetSocketLocation(TEXT("foot_r"))};
+                        double StartFootTravel = 0.;
                         for (int Frame = 0; Frame < 360; ++Frame)
                         {
                             for (auto* Part : {Driver, Body})
@@ -370,7 +371,8 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                             {
                                 const FVector Foot = Body->GetSocketLocation(Side ? TEXT("foot_r") : TEXT("foot_l"));
                                 const double Step = FVector::Dist(PreviousFoot[Side], Foot);
-                                if (Frame > 0 && Step > PeakStep)
+                                if (Frame < 5) StartFootTravel += Step;
+                                if (Step > PeakStep)
                                 {
                                     PeakStep = Step;
                                     PeakFrame = Frame;
@@ -383,7 +385,11 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                             High = FMath::Max(High, Height);
                         }
                         if (Speed == 155.f)
+                        {
+                            AddInfo(FString::Printf(TEXT("First five walk frames, combined foot travel %.2f cm"), StartFootTravel));
+                            TestTrue(TEXT("Walk moves the feet during the first five frames"), StartFootTravel > 1.);
                             TestTrue(TEXT("Steady walk vertical travel stays below 3.5 cm"), High - Low < 3.5);
+                        }
                         if (Speed == 420.f)
                             TestTrue(TEXT("Steady run vertical travel stays below 4 cm"), High - Low < 4.);
                         if (Speed == 700.f)
