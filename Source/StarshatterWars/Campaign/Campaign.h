@@ -181,6 +181,7 @@ public:
     Mission* GetMission();
     Mission* GetMission(int id);
     Mission* GetMissionByFile(const char* filename);
+    MissionInfo* FindMissionMetadata(int id);
     MissionInfo* GetMissionInfo(int id);
     MissionInfo* FindMissionTemplate(int msn_type, CombatGroup* player_group);
     const FS_CampaignMission* FindCampaignMissionById(int32 id) const;

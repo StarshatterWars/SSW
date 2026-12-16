@@ -149,7 +149,12 @@ bool UEconomyServiceSubsystem::Command(TSharedRef<FJsonObject> Body,FReply Compl
     FString Payload;if(!FJsonSerializer::Serialize(Body,TJsonWriterFactory<>::Create(&Payload))){Reason=TEXT("The economy request could not be encoded.");return false;}
     const TWeakObjectPtr<UEconomyServiceSubsystem> Weak(this);auto Request=FHttpModule::Get().CreateRequest();Request->SetURL(Address.Url+TEXT("/v1/commands"));Request->SetVerb(TEXT("POST"));
     const bool bProjection=Action==TEXT("npc_projection");
-    Request->SetTimeout(bProjection?65.f+5.f*ProjectionFailures:5.f);
+    // A command can wait behind a durable world save. Match the link's
+    // response window without retrying a transaction or delaying heartbeats.
+    constexpr float CommandWindow = 75.f;
+    const float Deadline = bProjection ? FMath::Max(CommandWindow,65.f+5.f*ProjectionFailures) : CommandWindow;
+    Request->SetActivityTimeout(Deadline);
+    Request->SetTimeout(Deadline + 5.f);
     Request->SetHeader(TEXT("Authorization"),TEXT("Bearer ")+Key);Request->SetHeader(TEXT("Content-Type"),TEXT("application/json"));Request->SetContentAsString(Payload);Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);Requests.Add(Request);
     Request->OnProcessRequestComplete().BindLambda([Weak,bProjection,Reply=MoveTemp(Completed)](FHttpRequestPtr Finished,FHttpResponsePtr Response,bool Success)mutable{
         auto* Self=Weak.Get();if(!Self||Self->bStopping)return;Self->Requests.Remove(Finished);

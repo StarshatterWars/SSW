@@ -289,7 +289,7 @@ bool UAgentCatalogSubsystem::CanAccept(int32 MissionId, FName AgentId) const
         {
             auto* Active = Campaign::GetCampaign();
             if (!Active || Active->GetCampaignId() != CampaignId || !Active->IsActive() || !IsCampaignIssuer(AgentId, CampaignId)) return false;
-            const auto* Info = Active->GetMissionInfo(OriginalId);
+            const auto* Info = Active->FindMissionMetadata(OriginalId);
             if (!Info || Active->IsCutsceneMission(OriginalId) || !IsStoryUnlocked(*Active, OriginalId)) return false;
             const auto* Action = Info->action_id ? Active->FindAction(Info->action_id) : nullptr;
             const auto* Group = Active->GetPlayerGroup();
@@ -318,11 +318,11 @@ FText UAgentCatalogSubsystem::GetMissionTitle(int32 MissionId) const
     int32 CampaignId, OriginalId;
     if (AgentMissionRules::Decode(MissionId, CampaignId, OriginalId))
         if (auto* Active = Campaign::GetCampaign(); Active && Active->GetCampaignId() == CampaignId)
-            if (const auto* Info = Active->GetMissionInfo(OriginalId)) return FText::FromString(UTF8_TO_TCHAR(Info->name.data()));
+            if (const auto* Info = Active->FindMissionMetadata(OriginalId)) return FText::FromString(UTF8_TO_TCHAR(Info->name.data()));
     if (const auto* Scenario = FindScenario(MissionId)) return FText::FromString(Scenario->MissionName);
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance()))
         if (auto* Training = Game->GetAgentTrainingCampaign())
-            if (const auto* Info = Training->GetMissionInfo(MissionId)) return FText::FromString(UTF8_TO_TCHAR(Info->name.data()));
+            if (const auto* Info = Training->FindMissionMetadata(MissionId)) return FText::FromString(UTF8_TO_TCHAR(Info->name.data()));
     return FText::GetEmpty();
 }
 

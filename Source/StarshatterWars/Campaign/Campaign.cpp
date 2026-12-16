@@ -863,15 +863,8 @@ Campaign::DeleteMission(int id)
     }
 }
 
-MissionInfo* Campaign::GetMissionInfo(int id)
+MissionInfo* Campaign::FindMissionMetadata(int id)
 {
-    if (id < 0)
-    {
-        UE_LOG(LogCampaign, Error,
-            TEXT("ERROR - Campaign::GetMissionInfo(%d) invalid mission id"), id);
-        return 0;
-    }
-
     MissionInfo* m = 0;
 
     for (int i = 0; !m && i < missions.size(); i++)
@@ -885,6 +878,19 @@ MissionInfo* Campaign::GetMissionInfo(int id)
     if (!m)
         for (int32 Index=0; Index<story_missions.size(); ++Index)
             if (story_missions[Index] && story_missions[Index]->id==id) { m=story_missions[Index]; break; }
+    return m;
+}
+
+MissionInfo* Campaign::GetMissionInfo(int id)
+{
+    if (id < 0)
+    {
+        UE_LOG(LogCampaign, Error,
+            TEXT("ERROR - Campaign::GetMissionInfo(%d) invalid mission id"), id);
+        return 0;
+    }
+
+    MissionInfo* m = FindMissionMetadata(id);
     if (m)
     {
         if (!m->mission)
