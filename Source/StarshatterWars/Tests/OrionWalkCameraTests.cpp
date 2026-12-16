@@ -13,6 +13,9 @@
 #include "../OrionCharacterMovement.h"
 #include "../OrionLocomotionAnimInstance.h"
 #include "../Hyper/OrionMoverComponent.h"
+#include "../Actors/OrionMovingWalkway.h"
+#include "MoverDataModelTypes.h"
+#include "MovementMode.h"
 #include "Engine/GameViewportClient.h"
 #include "InputKeyEventArgs.h"
 #include "TimerManager.h"
@@ -316,9 +319,15 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
             {
                 USkeletalMeshComponent* Driver = OrionPilot->GetMesh();
                 TestTrue(TEXT("Reinstalling the locomotion driver succeeds"), UOrionLocomotionAnimInstance::Install(*Driver));
-                auto* SprintClip = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Run_Fwd"));
-                TestTrue(TEXT("Forward sprint is available for the locomotion driver"),
-                    SprintClip && Driver->GetSkeletalMeshAsset() && SprintClip->GetSkeleton() == Driver->GetSkeletalMeshAsset()->GetSkeleton());
+                for (const TCHAR* Gait : {TEXT("Walk_F"), TEXT("Walk_RR"), TEXT("Walk_B"), TEXT("Walk_LL"),
+                    TEXT("Run_F"), TEXT("Run_RR"), TEXT("Run_B"), TEXT("Run_LL"), TEXT("Sprint_F")})
+                {
+                    const FString Path = FString::Printf(TEXT("/Game/Orion/Movement/Gaits/AS_Hyper_%s"), Gait);
+                    auto* Clip = LoadObject<UAnimSequence>(nullptr, *Path);
+                    TestTrue(FString::Printf(TEXT("Hyper %s has a playable in-place loop on the driver skeleton"), Gait),
+                        Clip && Clip->GetPlayLength() > 0.f && Clip->bForceRootLock && !Clip->bEnableRootMotion &&
+                        Driver->GetSkeletalMeshAsset() && Clip->GetSkeleton() == Driver->GetSkeletalMeshAsset()->GetSkeleton());
+                }
                 TArray<USkeletalMeshComponent*> Meshes;
                 OrionPilot->GetComponents(Meshes, true);
                 USkeletalMeshComponent* Body = nullptr;
@@ -327,19 +336,41 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                 if (TestNotNull(TEXT("Retargeted gait body"), Body))
                 {
                     OrionMovement->SetMovementMode(MOVE_Walking);
+                    // Start the transition from a settled idle after the sidearm exercise.
+                    OrionMovement->StopMovementImmediately();
+                    OrionMovement->UpdateComponentVelocity();
+                    for (int Frame = 0; Frame < 60; ++Frame)
+                        for (auto* Part : {Driver, Body})
+                        {
+                            Part->TickAnimation(1.f / 60.f, false);
+                            Part->RefreshBoneTransforms();
+                        }
                     for (const float Speed : {155.f, 420.f, 700.f})
                     {
                         OrionMovement->SetPrecisionWalk(Speed < 200.f);
                         OrionMovement->SetSprintInput(Speed > 500.f);
                         OrionMovement->Velocity = OrionPilot->GetActorForwardVector() * Speed;
                         OrionMovement->UpdateComponentVelocity();
-                        double Low = 1.e9, High = -1.e9;
-                        for (int Frame = 0; Frame < 120; ++Frame)
+                        double Low = 1.e9, High = -1.e9, PeakStep = 0.;
+                        int PeakFrame = 0;
+                        FVector PreviousFoot[2]{};
+                        for (int Frame = 0; Frame < 360; ++Frame)
                         {
                             for (auto* Part : {Driver, Body})
                             {
                                 Part->TickAnimation(1.f / 60.f, false);
                                 Part->RefreshBoneTransforms();
+                            }
+                            for (int32 Side = 0; Side < 2; ++Side)
+                            {
+                                const FVector Foot = Body->GetSocketLocation(Side ? TEXT("foot_r") : TEXT("foot_l"));
+                                const double Step = FVector::Dist(PreviousFoot[Side], Foot);
+                                if (Frame > 0 && Step > PeakStep)
+                                {
+                                    PeakStep = Step;
+                                    PeakFrame = Frame;
+                                }
+                                PreviousFoot[Side] = Foot;
                             }
                             if (Frame < 30) continue;
                             const double Height = Body->GetSocketLocation(TEXT("pelvis")).Z;
@@ -348,13 +379,58 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
                         }
                         if (Speed == 155.f)
                             TestTrue(TEXT("Steady walk vertical travel stays below 3.5 cm"), High - Low < 3.5);
+                        if (Speed == 420.f)
+                            TestTrue(TEXT("Steady run vertical travel stays below 4 cm"), High - Low < 4.);
+                        if (Speed == 700.f)
+                            TestTrue(TEXT("Sprint retains lift without bounding"), High - Low < 6.);
                         AddInfo(FString::Printf(TEXT("GroundGait %.0f cm/s pelvis travel %.2f cm"), Speed, High - Low));
+                        AddInfo(FString::Printf(TEXT("Foot travel at %.0f cm/s max %.2f cm/frame at frame %d"), Speed, PeakStep, PeakFrame));
+                        TestTrue(TEXT("No discontinuous foot jumps at 60 Hz"), PeakStep > .1 && PeakStep < 10. + Speed / 30.);
                         TestTrue(TEXT("Gait animates the pelvis"), High - Low > .1);
                     }
                     OrionMovement->StopMovementImmediately();
                     OrionMovement->SetSprintInput(false);
                     OrionMovement->SetPrecisionWalk(true);
                 }
+                // Exercise the same post-movement callback with character ticking off.
+                auto* TestMover = NewObject<UOrionMoverComponent>(OrionPilot);
+                const FVector Origin = OrionPilot->GetActorLocation();
+                auto* Belt = World->SpawnActor<AOrionMovingWalkway>(Origin - FVector(0,0,95), FRotator::ZeroRotator);
+                Belt->DispatchBeginPlay();
+                OrionMovement->SetUpdatedComponent(OrionPilot->GetCapsuleComponent());
+                OrionMovement->SetMovementMode(MOVE_Walking);
+                const bool TickEnabled = OrionMovement->IsComponentTickEnabled();
+                OrionMovement->SetComponentTickEnabled(false);
+                FMoverTimeStep Time; Time.StepMs = 20.f;
+                FMoverAuxStateContext Aux;
+                for (double Sign : {-1., 1.})
+                {
+                    const FVector Start = Origin + FVector(0., -78. * Sign, 0.);
+                    OrionPilot->SetActorLocation(Start);
+                    OrionPilot->GetCapsuleComponent()->UpdateOverlaps();
+                    FMoverSyncState Sync;
+                    Sync.MovementMode = DefaultModeNames::Walking;
+                    auto& State = Sync.SyncStateCollection.FindOrAddMutableDataByType<FMoverDefaultSyncState>();
+                    State.SetTransforms_WorldSpace(Start, FRotator::ZeroRotator, FVector::ZeroVector, FVector::ZeroVector);
+                    for (int32 Frame=0; Frame<25; ++Frame) TestMover->CarryRider(Time, Sync, Aux);
+                    AddInfo(FString::Printf(TEXT("Rider carry %.2f overlap=%d grounded=%d pose=%s"), (OrionPilot->GetActorLocation()-Start).X,
+                        OrionPilot->IsOverlappingActor(Belt), OrionMovement->IsMovingOnGround(), *OrionPilot->GetActivePoseAction().ToString()));
+                    TestTrue(TEXT("Idle rider travels 90 cm in half a second"), State.GetLocation_WorldSpace().Equals(Start + FVector(Sign*90.,0,0), .1));
+                    TestTrue(TEXT("Carry does not animate an idle rider"), State.GetVelocity_WorldSpace().IsNearlyZero());
+                    const FVector Against(-Sign*155.,0.,0.);
+                    OrionPilot->AddActorWorldOffset(Against*.02);
+                    State.SetTransforms_WorldSpace(OrionPilot->GetActorLocation(), FRotator::ZeroRotator, Against, FVector::ZeroVector);
+                    TestMover->CarryRider(Time, Sync, Aux);
+                    TestTrue(TEXT("Counterwalking retains relative speed"), State.GetVelocity_WorldSpace().Equals(Against,.01) &&
+                        State.GetLocation_WorldSpace().Equals(Start + FVector(Sign*90.5,0,0), .1));
+                    Sync.MovementMode = DefaultModeNames::Falling;
+                    const FVector BeforeJump = OrionPilot->GetActorLocation();
+                    TestMover->CarryRider(Time, Sync, Aux);
+                    TestTrue(TEXT("No belt carry while airborne"), OrionPilot->GetActorLocation().Equals(BeforeJump,.01));
+                }
+                Belt->Destroy();
+                OrionPilot->SetActorLocation(Origin);
+                OrionMovement->SetComponentTickEnabled(TickEnabled);
                 auto* Floor = World->SpawnActor<AActor>();
                 auto* Deck = NewObject<UBoxComponent>(Floor);
                 Floor->SetRootComponent(Deck);

@@ -49,6 +49,7 @@
 #include "Ship.h"
 #include "Sim.h"
 #include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/LocalPlayer.h"
@@ -1136,7 +1137,9 @@ void AStarshatterWarsCharacter::UpdateOrionGait(float DeltaTime)
 {
     UCharacterMovementComponent* Movement = GetCharacterMovement();
     UAnimInstance* Anim = GetMesh()->GetAnimInstance();
-    if (!Movement->IsMovingOnGround() || (OrionMover ? OrionMover->IsCrouching() : Movement->IsCrouching()) ||
+    // Mover already eases through idle, walking, jogging and sprinting.
+    // Its input can be consumed on a different tick than this montage driver.
+    if (OrionMover || !Movement->IsMovingOnGround() || Movement->IsCrouching() ||
         !GetActivePoseAction().IsNone() || !Anim ||
         (!OrionGaitMontage && Anim->IsAnyMontagePlaying()))
     {
@@ -1467,17 +1470,29 @@ bool AStarshatterWarsCharacter::AttachEquipment(USceneComponent* Equipment, ESSW
 
 void AStarshatterWarsCharacter::ApplyOrionBeltMovement(float DeltaSeconds, FVector, FVector)
 {
+    if (!OrionMover)
+        MoveWithOrionBelt(DeltaSeconds);
+}
+
+void AStarshatterWarsCharacter::MoveWithOrionBelt(float DeltaSeconds)
+{
     auto* Movement = GetCharacterMovement();
     if (!Movement || !Movement->UpdatedComponent || !Movement->IsMovingOnGround() ||
         GetLocalRole() == ROLE_SimulatedProxy || !GetActivePoseAction().IsNone())
         return;
 
-    TArray<AActor*> NearbyWalkways;
-    GetOverlappingActors(NearbyWalkways, AOrionMovingWalkway::StaticClass());
-    for (const AActor* Actor : NearbyWalkways)
+    // Mover can defer overlap events until after OnPostMovement. Query the
+    // rider point instead of relying on last frame's capsule overlap list.
+    const FVector Before = GetActorLocation();
+    TArray<FOverlapResult> Nearby;
+    GetWorld()->OverlapMultiByObjectType(Nearby, Before, FQuat::Identity,
+        FCollisionObjectQueryParams(ECC_WorldDynamic), FCollisionShape::MakeSphere(2.f),
+        FCollisionQueryParams(SCENE_QUERY_STAT(OrionRiderZone), false, this));
+    for (const FOverlapResult& Result : Nearby)
     {
-        const FVector Before = GetActorLocation();
-        const FVector Offset = CastChecked<AOrionMovingWalkway>(Actor)->GetRiderOffset(Before, DeltaSeconds);
+        const auto* Belt = Cast<AOrionMovingWalkway>(Result.GetActor());
+        if (!Belt) continue;
+        const FVector Offset = Belt->GetRiderOffset(Before, DeltaSeconds);
         if (Offset.IsNearlyZero())
             continue;
 

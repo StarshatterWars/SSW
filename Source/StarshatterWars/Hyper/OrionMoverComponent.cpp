@@ -42,6 +42,27 @@ void UOrionMoverComponent::BeginPlay()
         Stance->CrouchingMaxSpeed = 125.f;
     }
     OnPostFinalize.AddDynamic(this, &UOrionMoverComponent::MirrorCharacterState);
+    OnPostMovement.AddDynamic(this, &UOrionMoverComponent::CarryRider);
+}
+
+void UOrionMoverComponent::CarryRider(const FMoverTimeStep& TimeStep, FMoverSyncState& Sync, FMoverAuxStateContext&)
+{
+    if (!IsInGameThread() || Sync.MovementMode != DefaultModeNames::Walking || TimeStep.StepMs <= 0.f)
+        return;
+    auto* Pilot = Cast<AStarshatterWarsCharacter>(GetOwner());
+    auto* State = Sync.SyncStateCollection.FindMutableDataByType<FMoverDefaultSyncState>();
+    if (!Pilot || !State)
+        return;
+
+    // Carry even a stationary rider. Record only the swept displacement in
+    // Mover's output so the next step starts here without adding gait velocity.
+    const FVector Before = Pilot->GetActorLocation();
+    Pilot->MoveWithOrionBelt(TimeStep.StepMs * .001f);
+    const FVector Delta = Pilot->GetActorLocation() - Before;
+    if (!Delta.IsNearlyZero())
+        State->SetTransforms_WorldSpace(State->GetLocation_WorldSpace() + Delta,
+            State->GetOrientation_WorldSpace(), State->GetVelocity_WorldSpace(),
+            State->GetAngularVelocityDegrees_WorldSpace(), State->GetMovementBase(), State->GetMovementBaseBoneName());
 }
 
 void UOrionMoverComponent::ProduceInput(int32 DeltaTimeMS, FMoverInputCmdContext* Cmd)

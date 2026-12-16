@@ -295,6 +295,8 @@ private:
 
     UFUNCTION()
     void ApplyOrionBeltMovement(float DeltaSeconds, FVector OldLocation, FVector OldVelocity);
+    friend class UOrionMoverComponent;
+    void MoveWithOrionBelt(float DeltaSeconds);
 
     struct FMountedEquipment
     {
