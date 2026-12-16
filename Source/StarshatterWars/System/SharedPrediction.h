@@ -31,13 +31,16 @@ struct Clock
 template<class Vector>
 struct Track
 {
-    double Sent = -1., Received = 0., TransitBaseline = 0., Late = 0.;
+    double Sent = -1., Received = 0., TransitBaseline = 0., Late = 0., Jitter = 0.;
     Vector Position{}, Velocity{}, Residual{};
     Vector Read(double Now) const
     {
-        const double Age = std::clamp(Now - Received, 0., .30);
+        // Keep the short stop on a stable connection. When packets bunch up,
+        // allow one delayed sample plus missed updates before holding position.
+        const double Horizon = .30 + std::clamp((Jitter - .04) * 2.5, 0., .40);
+        const double Age = std::clamp(Now - Received, 0., Horizon);
         const double T = std::clamp(Age / .18, 0., 1.);
-        return Position + Velocity * std::min(.30, Age + Late) + Residual * (1. - T*T*(3. - 2.*T));
+        return Position + Velocity * std::min(Horizon, Age + Late) + Residual * (1. - T*T*(3. - 2.*T));
     }
     template<class Distance>
     bool Feed(double Stamp, double Now, Vector Point, Vector Speed, Distance SquaredDistance)
@@ -49,7 +52,9 @@ struct Track
         // delay above the fastest arrival, allowing slow drift between clocks.
         const double Transit = Now - Stamp;
         TransitBaseline = Snap ? Transit : std::min(Transit, TransitBaseline + .002 * (Now - Received));
-        Late = std::clamp(Transit - TransitBaseline, 0., .10);
+        Late = std::clamp(Transit - TransitBaseline, 0., .25);
+        // Decay the peak rather than flickering between deadlines every sample.
+        Jitter = Snap ? 0. : std::max(Late, Jitter - .01 * (Now - Received));
         Residual = Snap ? Point - Point : Previous - (Point + Speed * Late);
         Position = Point;
         Velocity = Speed;

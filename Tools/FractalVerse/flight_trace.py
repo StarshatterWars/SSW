@@ -1,5 +1,8 @@
 from pathlib import Path
 import subprocess as sp,time,json,sys,re
+severe = '--severe' in sys.argv[3:]
+delay_min, delay_max, loss = (150,350,15) if severe else (80,160,5)
+baseline = 'dup' if severe else 'clean'
 root=Path(__file__).resolve().parents[2]
 run=root/'Saved/FlightWSL'/time.strftime('%H%M%S')
 run.mkdir(parents=True)
@@ -27,14 +30,15 @@ try:
   assert procs[0].poll()==None
   time.sleep(1)
  else: raise RuntimeError('no host')
- for n,args in [('clean',[]),('lag',['-PktIncomingLagMin=80','-PktIncomingLagMax=160','-PktIncomingLoss=5'])]:
+ for n,args in [(baseline,['-PktDup=5','-PktLoss=5'] if severe else []),
+                ('lag',[f'-PktIncomingLagMin={delay_min}',f'-PktIncomingLagMax={delay_max}',f'-PktIncomingLoss={loss}'])]:
   launch(n,['127.0.0.1:18983?FractalVerseProtocol=1','-game','-SSWFractalVerseClient','-RenderOffscreen','-windowed','-ResX=640','-ResY=360','-NoVSync','-ExecCmds=t.MaxFPS 60',*args])
   time.sleep(3)
  for i in range(175):
   if (run/'stop').exists():break
   assert all(p.poll() is None for p in procs),[p.poll() for p in procs]
   if i%5==0:
-   counts=[read(n).count(tag) for n,tag in [('host','[TraceSource]'),('clean','[FlightTrace]'),('lag','[FlightTrace]')]]
+   counts=[read(n).count(tag) for n,tag in [('host','[TraceSource]'),(baseline,'[FlightTrace]'),('lag','[FlightTrace]')]]
    print(i,counts,flush=True)
    if min(counts[1:])>0:
     if 'begin' not in globals():begin=i
@@ -60,12 +64,14 @@ import sys,json,math,statistics as st
 from pathlib import Path
 d=run
 results={}
-for n in ['clean','lag']:
+for n in [baseline,'lag']:
  lines=(d/(n+'.log')).read_text(errors='replace').splitlines()
  a=[list(map(float,l.split('[FlightTrace] ')[1].split())) for l in lines if '[FlightTrace] ' in l]
  if n=='lag':
-  for setting in ['PktIncomingLagMin set to 80','PktIncomingLagMax set to 160','PktIncomingLoss set to 5']:
+  for setting in [f'PktIncomingLagMin set to {delay_min}',f'PktIncomingLagMax set to {delay_max}',f'PktIncomingLoss set to {loss}']:
    assert any(setting in l for l in lines)
+ elif severe:
+  assert all(any(setting in line for line in lines) for setting in ['PktDup set to 5','PktLoss set to 5'])
  a=[r for r in a if r[0]-a[0][0]>5]
  def pct(x):return round(sorted(x)[int(len(x)*.95)],3)
  pairs=list(zip(a,a[1:]))
@@ -79,3 +85,4 @@ print(json.dumps(results,indent=2))
 (d/'results.json').write_text(json.dumps(results,indent=2))
 for out in results.values():
  assert out['duration']>60 and out['snaps']==0 and not out['ship']['backwards'] and not out['camera']['backwards']
+ assert out['ship']['p95_speed_error'] < 10., 'Sustained ship speed error above 10 m/s'
