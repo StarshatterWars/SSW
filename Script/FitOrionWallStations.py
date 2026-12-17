@@ -17,6 +17,9 @@ doc = json.loads(index_path.read_text(encoding='utf8'))
 sealed = json.loads((plans / 'OrionMachineRooms.json').read_text())
 infill = '-OrionInfill' in u.SystemLibrary.get_command_line()
 station_key='return_stations' if infill else 'wall_stations'
+workpods = '-OrionDutyDesks' in u.SystemLibrary.get_command_line()
+if workpods:
+    station_key='duty_desks'
 write = '-OrionFitWrite' in u.SystemLibrary.get_command_line()
 assets = u.EditorAssetLibrary
 V = u.Vector
@@ -71,6 +74,11 @@ for kind in front:
     models[kind] = u.load_asset(path)
     assert models[kind], kind
 
+if workpods:
+    ops = '/Game/OrionMarsOperations/Meshes/Furniture/SM_'
+    for kind, suffix in [('Desk','OfficeDesk_V2'),('Seat','ChairV4'),('Tablet','TabletComputer')]:
+        models[kind] = u.load_asset(ops+suffix)
+        assert models[kind]
 layout = u.load_asset('/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay')
 by_pos = {}
 sections = {}
@@ -135,6 +143,8 @@ for deck in ([5] if '-OrionCommandOnly' in u.SystemLibrary.get_command_line() el
             if deck < 6 or room['name'].lower() in ('briefing','training','officers club','crew mess','officers mess'):
                 continue
             kinds = ['screen']
+        if workpods and (deck != 5 or room['name'].lower() not in ('duty offices','records','planning','crew admin')):
+            continue
         if not kinds or not room.get('authored_room_actors') or room.get('sublevel') or not room.get('bounds'):
             continue
         actor = actors[room['authored_room_actors'][0]]
@@ -189,7 +199,37 @@ for deck in ([5] if '-OrionCommandOnly' in u.SystemLibrary.get_command_line() el
                        for item in items), room['code']
         if old: continue
         stations = []
-        for n,kind in enumerate(kinds):
+        if workpods:
+            # A seated operator looks toward the cross aisle. Reserve the
+            # chair pullback, desk and side approach as one footprint.
+            for side in (-1,1):
+                for end in (-1,1):
+                    y = cy + end*240
+                    for dx in (345, 490, 260, 600):
+                        x = cx + side*dx
+                        area = (x-168, y-200 if end<0 else y-82,
+                                x+168, y+200 if end>0 else y+82)
+                        if not (left+45<area[0] and area[2]<right-45 and low+45<area[1] and area[3]<high-45
+                                and clear(area,occupied)):
+                            continue
+                        for kind,dy,z,w,d,h,yaw in (
+                                ('Desk',0,0,218,85,84,90*end-90),
+                                ('Seat',96,0,62,62,100,90-90*end),
+                                ('Tablet',23,84,32,23,4,90*end-90)):
+                            mesh = models[kind]
+                            b = mesh.get_bounds()
+                            e = b.box_extent
+                            tform = u.Transform(rotation=u.Rotator(yaw=yaw), scale=V(w/2/e.x,d/2/e.y,h/2/e.z))
+                            tform.translation = V(x,y+end*dy,z+h/2)-tform.transform_location(b.origin)
+                            piece = u.OrionQuarterProp()
+                            piece.set_editor_properties(dict(mesh=mesh,transform=tform,collision=h>=30))
+                            assert clear(footprint(piece),occupied)
+                            items.append(piece)
+                            stations.append(dict(model=kind,yaw=yaw,pivot_cm=[round(v,2) for v in tform.translation.to_tuple()]))
+                            counts[deck] += 1
+                        occupied.append(area)
+                        break
+        for n,kind in enumerate([] if workpods else kinds):
             mesh = models[kind]
             b = mesh.get_bounds()
             for side in ((-1,1) if n%2==0 else (1,-1)):

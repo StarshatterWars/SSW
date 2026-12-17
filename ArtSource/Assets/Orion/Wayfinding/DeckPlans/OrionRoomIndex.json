@@ -1355,7 +1355,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-06",
@@ -1465,7 +1548,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-P-07",
@@ -1822,7 +1988,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-10",
@@ -1941,7 +2190,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-P-11",
@@ -2743,7 +3075,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-20",
@@ -2853,7 +3268,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-P-21",
@@ -3210,7 +3708,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-24",
@@ -3329,7 +3910,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-P-25",
@@ -4378,7 +5042,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-36",
@@ -4497,7 +5244,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-P-37",
@@ -5299,7 +6129,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-46",
@@ -5409,7 +6322,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-P-47",
@@ -5766,7 +6762,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-50",
@@ -5885,7 +6964,90 @@
               ]
             }
           ],
-          "branch": "Command"
+          "branch": "Command",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                382.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                490.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-P-51",
@@ -6687,7 +7849,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-S-60",
@@ -6797,7 +8042,90 @@
               ]
             }
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "duty_desks": [
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                -382.49,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                -490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                -490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": -180,
+              "pivot_cm": [
+                597.51,
+                302.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 180,
+              "pivot_cm": [
+                490.0,
+                133.07,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": -180,
+              "pivot_cm": [
+                490.0,
+                236.77,
+                84.01
+              ]
+            },
+            {
+              "model": "Desk",
+              "yaw": 0,
+              "pivot_cm": [
+                237.49,
+                697.5,
+                0.08
+              ]
+            },
+            {
+              "model": "Seat",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                866.93,
+                -0.21
+              ]
+            },
+            {
+              "model": "Tablet",
+              "yaw": 0,
+              "pivot_cm": [
+                345.0,
+                763.23,
+                84.01
+              ]
+            }
+          ]
         },
         {
           "code": "D05-EVA-P1",
@@ -7025,8 +8353,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -7107,8 +8443,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -7283,8 +8627,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -7365,8 +8717,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -7582,8 +8942,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -7758,8 +9126,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -7840,8 +9216,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8016,8 +9400,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8122,8 +9514,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8204,8 +9604,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8380,8 +9788,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8462,8 +9878,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8679,8 +10103,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8855,8 +10287,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -8937,8 +10377,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 2
+              "count": 5
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
@@ -9113,8 +10561,16 @@
               "count": 2
             },
             {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_ChairV4.SM_ChairV4",
+              "count": 3
+            },
+            {
               "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
+              "count": 4
+            },
+            {
+              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_TabletComputer.SM_TabletComputer",
+              "count": 3
             },
             {
               "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",

@@ -48,6 +48,17 @@ for sign in (-1,1):
     for x in (-598,-566,-534,-502,-392,-360,-328,-296):
         add(4,'Watch supervisors','plot',x,sign*4.9,109,3.6,2.5)
 
+    # Paired watch consoles between the supervisors and the relay banks.
+    # Leave the centre 5 m clear for the bridge and Ops through routes.
+    for x in (-606,-590,-574,-558,-542,-526,-510,-494,-400,-384,-368,-352,-336,-320,-304,-288):
+        add(4,'Watch coordination','wing',x,sign*15.2,109,3.6,2.5)
+    for x in (-586,-550,-518,-376,-344,-312):
+        add(4,'Section control','plot',x,sign*4.9,109,3.6,2.5)
+    for x in (6,27,51,72):
+        add(3,'Fleet watch','wing',x,sign*5.5,145.45,3.6,2.5)
+    for x in (6,22,39,56,72):
+        add(3,'Signals consoles','wing',x,sign*17.5,145.45,3.6,2.5)
+
 # ChairV4's measured local front is -Y. Repair the baked bridge seats about
 # their bounds centers, including layouts already rotated by an earlier pass.
 from math import degrees,atan2
@@ -116,6 +127,15 @@ def meeting(x,y):
         for s in (-1,1):
             fit('seat',x+dx,y+117*s,0,62,62,100,-90*s)
             fit('tablet',x+dx,y+39*s,80,32,23,4,180 if s<0 else 0)
+
+# Relocate the first watch desk aft of the approach from frame 580.
+for entry in units:
+    x,y,z=entry['center_m']
+    if entry['area']=='Section control' and x==-582:
+        _,rows=section((bisect_right(bounds[int(z//4)],x*100),1 if y>0 else -1,int(z//4)))
+        rows[:]=[r for r in rows if (r.get_editor_property('transform').translation-V(x*100,y*100,z*100)).length()>.1]
+        lights[:]=[b for b in lights if (b.get_editor_property('position')-V(x*100,y*100,z*100+350)).length()>.1]
+units[:]=[r for r in units if not (r['area']=='Section control' and r['center_m'][0]==-582)]
 
 for section_data in units:
     x,y,z=section_data['center_m']
@@ -244,6 +264,28 @@ grid=[g for g in grid if not (g.get_editor_property('mesh')==cube and len(g.get_
 platform=u.OrionLaunchMeshGroup()
 platform.set_editor_properties(dict(mesh=cube,transforms=steps,materials=[mat],walk_collision=True))
 grid.append(platform)
+# Deck 13 fighter apron. Reuse the existing fixture grid, with overlapping
+# pools along the tow route. Do not change the launch tunnel or alert lights.
+apron = []
+for lamp in lights:
+    c=lamp.get_editor_property('position')
+    if (66800 <= c.x <= 71400 and 4400 <= abs(c.y) <= 7600 and -1710 <= c.z <= -1650
+            and not lamp.get_editor_property('alert_light')
+            and lamp.get_editor_property('intensity') in (3850,4300,15750)):
+        lamp.set_editor_properties(dict(intensity=15750,radius=1440))
+        apron.append(c)
+assert any(abs(c.x-69150)<1 and abs(c.y-7500)<1 for c in apron)
+# High cross-lighting reaches the parked aircraft above the low service grid.
+for sign in (-1,1):
+    for x in (68200,69900):
+        for y in (1650,3650,5350):
+            pos=V(x,sign*y,-1190)
+            lamp=next((b for b in lights if (b.get_editor_property('position')-pos).length()<.2),None)
+            if lamp is None:
+                lamp=u.OrionLaunchLight()
+                lights.append(lamp)
+            lamp.set_editor_properties(dict(position=pos,intensity=82000,radius=2190))
+u.log('Apron fixtures '+str(len(apron)))
 for obj,rooms in groups.values():
     obj.set_editor_property('rooms',rooms)
     assert assets.save_loaded_asset(obj,False)

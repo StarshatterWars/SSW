@@ -1777,7 +1777,7 @@ void UMissionNavDlg::RefreshDetailPanel()
 
 void UMissionNavDlg::SelectTerminalView(bool bRegion)
 {
-    TerminalMode = bRegion ? EMissionNavMode::SECTOR : EMissionNavMode::SYSTEM;
+    PrepareTerminalView(bRegion);
     if (TopButtonRow) TopButtonRow->SetVisibility(ESlateVisibility::Collapsed);
     if (RightPanelBorder) RightPanelBorder->SetVisibility(ESlateVisibility::Collapsed);
     if (UHorizontalBoxSlot* MapSlot = LeftPanelBorder ? Cast<UHorizontalBoxSlot>(LeftPanelBorder->Slot) : nullptr)
@@ -1854,17 +1854,21 @@ void UMissionNavDlg::SetNavMode(EMissionNavMode NewMode)
     }
     SetMapPresentationActive(bMapPresentationActive);
 
-    if (CurrentNavMode == EMissionNavMode::GALAXY && GalaxyMapPanel)
+    // Passive wall charts must never interrupt a held movement key.
+    if (!TerminalMode.IsSet())
     {
-        GalaxyMapPanel->SetFocus();
-    }
-    else if (CurrentNavMode == EMissionNavMode::SYSTEM && SystemMapPanel)
-    {
-        SystemMapPanel->SetFocus();
-    }
-    else if (CurrentNavMode == EMissionNavMode::SECTOR && SectorMapPanel)
-    {
-        SectorMapPanel->SetFocus();
+        if (CurrentNavMode == EMissionNavMode::GALAXY && GalaxyMapPanel)
+        {
+            GalaxyMapPanel->SetFocus();
+        }
+        else if (CurrentNavMode == EMissionNavMode::SYSTEM && SystemMapPanel)
+        {
+            SystemMapPanel->SetFocus();
+        }
+        else if (CurrentNavMode == EMissionNavMode::SECTOR && SectorMapPanel)
+        {
+            SectorMapPanel->SetFocus();
+        }
     }
 
     RefreshNavModeSelection();

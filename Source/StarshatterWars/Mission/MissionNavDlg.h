@@ -90,6 +90,7 @@ public:
     void RefreshFromMission();
     void SetMapPresentationActive(bool bActive);
     virtual void SetVisibility(ESlateVisibility InVisibility) override;
+    void PrepareTerminalView(bool bRegion) { TerminalMode = bRegion ? EMissionNavMode::SECTOR : EMissionNavMode::SYSTEM; }
     void SelectTerminalView(bool bRegion);
     TSharedPtr<SWidget> TakeTerminalMapSurface();
     void SetInMissionNavigation(bool Enabled) { bInMissionNavigation=Enabled; }

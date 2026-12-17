@@ -42,8 +42,8 @@ TSharedRef<SWidget> UNavigationDlg::CreatePanelContent()
     NavigationMap->SetVisibility(ESlateVisibility::Visible);
     if (TerminalRegionView.IsSet())
     {
+        NavigationMap->PrepareTerminalView(TerminalRegionView.GetValue());
         auto Map = NavigationMap->TakeWidget();
-        NavigationMap->RefreshFromMission();
         NavigationMap->SelectTerminalView(TerminalRegionView.GetValue());
         return SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Map];
     }
