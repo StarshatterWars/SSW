@@ -165,6 +165,63 @@ fit(case,[],[(x,i*y,32,110,80,64) for x in (55350,60850) for i in sides for y in
 for i in sides:
     for x in (57000,62500):
         for dx in (-900,900):wash(V(x+dx,i*9510,z+815))
+# D14's inboard edge faces vacuum across the gap to the main hull.
+# Keep the recovery transfer and the lift clear. Height is relative to D13.
+low=-5500.-z
+banks=[(-60100,-42800),(-37800,-34300)]
+fit(cube,[steel],[((a+b)/2,i*14620,low+59,b-a,18,118) for i in sides for a,b in banks],True)
+fit(cube,[guide],[((a+b)/2,i*14620,low+120,b-a,19,3) for i in sides for a,b in banks])
+fit(cube,[lens],[(x,i*15400,low+1180,470,46,9) for i in sides for x in range(-59100,-43000,860)])
+# Light the D12 equipment passage on both sides of the original floor joint.
+high=-654.1747139-z
+columns=list(range(48200,63400,820))
+fit(cube,[steel],[(55675,i*8520,high+190,15500,18,380) for i in sides],True)
+fit(cube,[metal],[(x,i*8500,high+189,30,22,378) for i in sides for x in columns])
+fit(cube,[navy],[(55675,i*8508,high+120,15500,10,20) for i in sides])
+fit(cube,[lens],[(x,i*y,high+337,410,36,9) for i in sides for x in columns for y in (6370,7910)])
+fit(cube,[vent],[(x,i*8508,high+235,340,10,86) for i in sides for x in columns[1::2]])
+fit(pipe,[trim,steel,metal,trim],[(x,i*8230,high+321,818,140,24) for i in sides for x in columns])
+for i in sides:
+    for x in columns:
+        for y in (6370,7910):
+            at=V(x,i*y,z+high+302)
+            current=[a for a in lights if (get(a,'position')-at).length()<.1]
+            if apply and not current:
+                a=u.OrionLaunchLight()
+                a.set_editor_properties(dict(position=at,intensity=5700,radius=1060))
+                lights.append(a)
+            else:assert len(current)==1
+# Equipment alcoves have an 18 cm backing wall and open cross passages at each end.
+alcoves=(55900,57000,58100,59200)
+fit(cube,[steel],[(x,i*5890,high+190,850,18,380) for i in sides for x in alcoves],True)
+fit(cube,[trim],[(x+dx,i*5930,high+102,116,62,204) for i in sides for x in alcoves for dx in (-280,280)],True)
+fit(cube,[vent],[(x,i*5901,high+128,305,6,128) for i in sides for x in alcoves])
+fit(cube,[lens],[(x,i*5910,high+265,400,12,6) for i in sides for x in alcoves])
+rack=u.load_asset('/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Engineering/Fenris_Engineering_Prop_ServerRack11_001')
+b=rack.get_bounds()
+modules=[]
+for i in sides:
+    for x in alcoves:
+        for dx in (-280,280):
+            for tier in range(6):
+                t=u.Transform(rotation=u.Rotator(yaw=i*90),scale=V(12,104,28)/(b.box_extent*2))
+                t.translation=V(x+dx,i*5966,z+high+26+tier*30)-t.transform_location(b.origin)
+                modules.append(t)
+old=[g for g in groups if get(g,'mesh')==rack and len(get(g,'transforms'))==len(modules) and (get(g,'transforms')[0].translation-modules[0].translation).length()<1]
+if apply:
+    for g in old:groups.remove(g)
+    g=u.OrionLaunchMeshGroup()
+    g.set_editor_properties(dict(mesh=rack,transforms=modules,walk_collision=False,chase_row=-1))
+    groups.append(g)
+else:assert len(old)==1
+# Cross-light the landing gear and rear fuselage from outside the wing shadow.
+for i in sides:
+    for x in (-58200,-53800,-49400,-45000,-36200):
+        for dx in (-900,900):
+            wash(V(x+dx,i*15250,-5120))
+            wash(V(x+dx,i*17000,-4600))
+    for x in (57000,62500):
+        for dx in (-850,850):wash(V(x+dx,i*8350,z+330))
 if apply:
     for g in matching:groups.remove(g)
     g=u.OrionLaunchMeshGroup()

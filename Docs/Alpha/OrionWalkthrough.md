@@ -65,3 +65,16 @@ Editor build 20261217-181841Z applies Deck 11 corridor direct lighting, local li
 - To regenerate the lower floor extensions, run SurveyOrionSeams.py in Unreal, BuildOrionLowerDecks.py in Python and ExportOrionSeams.py in Blender twice with -- -D12 and -- -D13. Apply FitOrionSeams.py in Unreal with -FitSeams and the respective deck flag. Source sections reference original hull contours, with the installed geometry subtracted. Decks remain separate collision meshes.
 - Use full editor -ExecutePythonScript for CheckOrionLowerDecks.py. A physics control must pass before accepting any trace. Look for both final counts and no Python errors. D12 passed 437/437 and D13 passed 363/363, with 18 opening probes clear. The survey is a triangle centroid test, not continuous walk coverage.
 - Transfer tugs use the same carrier signal timer and follow the deployed nose assembly. Verify fork alignment during moving launch and recovery in game. Do not infer that from parking inventory automation.
+
+## Alpha 7 editor 20261217-210409Z
+
+Final rendered suite passed 521/521, with one reserved virtual graphics memory warning. Launcher 85/85, admin 8/8, local economy and prediction 6/6. Launcher walks used an isolated editor client at 1920×1080, 100% screen percentage, six cores and 72 FPS cap. Each lower-deck sample covers two short walks. The bridge sample uses -OrionWindowsOnly with -OrionWalkDeck=2. Two longer D2 runs stopped at the thermal cutoff before completing the window route.
+
+| Walk | Frames at or below 16.67 ms | Mean FPS | Worst leg p95 ms |
+| --- | --- | --- | --- |
+| D02 forward window promenade | 327/379 | 63.25 | 18.40 |
+| D12 equipment passage | 568/573 | 71.8–72.0 | 15.21 |
+| D13 ready apron | 570/574 | 72.0 | 15.00 |
+| D14 port service aisle | 567/572 | 71.94 | 15.02 |
+
+The original D14 probe at minus 142 m was outside the hull. The inboard skin at the test location lies at minus 145.34 m. The corrected route starts at minus 149.5 m and has an inboard barrier. Deck 2 stays below the 95% target on the window promenade. Retest the packaged client and moving tug coupling before public rollout. The launcher editor runs logged experimental toolset startup failures and Epic social overlay errors. No release package created.

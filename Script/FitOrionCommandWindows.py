@@ -137,14 +137,16 @@ lights=list(get(layout,'lights'))
 positions=[(x,side*y,z) for side in (-1,1) for x in range(1850,7900,600)
            for y,z in ((3130,16796),(3140,17596))]
 positions.extend((x,y,16796) for x in (1750,7970) for y in range(-2600,2601,650))
+positions.extend((x,side*y,19980) for side in (-1,1) for x in range(-71400,-68300,600) for y in (4700,5500))
 for xyz in positions:
     at=V(*xyz)
     existing=[f for f in lights if (get(f,'position')-at).length()<.1]
-    if not existing and apply:
-        lamp=u.OrionLaunchLight()
-        lamp.set_editor_properties(dict(position=at,intensity=1150,radius=760))
-        lights.append(lamp)
-    else:assert len(existing)==1 and get(existing[0],'intensity')==1150
+    if apply:
+        assert len(existing)<=1
+        lamp=existing[0] if existing else u.OrionLaunchLight()
+        lamp.set_editor_properties(dict(position=at,intensity=3200,radius=910))
+        if not existing:lights.append(lamp)
+    else:assert len(existing)==1 and get(existing[0],'intensity')==3200
 if apply:
     layout.set_editor_properties(dict(mesh_groups=groups,lights=lights))
     assert assets.save_loaded_asset(layout,False)

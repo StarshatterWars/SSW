@@ -1921,7 +1921,9 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
             && Eye.Z >= -2035. && Eye.Z < -1080.;
         const bool bLowerParking = Eye.X >= -60500. && Eye.X <= -34000. && Y >= 13500. && Y <= 33500.
             && Eye.Z >= -5501. && Eye.Z < -3400.;
-        bSpine = bApron || bLowerParking || IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
+        const bool bEquipmentPassage = Eye.X >= 32200. && Eye.X <= 63500. && Y >= 5900. && Y <= 8550.
+            && Eye.Z >= -655. && Eye.Z < -267.;
+        bSpine = bEquipmentPassage || bApron || bLowerParking || IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
             (AftShopCull.GetValueOnGameThread() != 0 && IsEnclosedAftShop(Eye.X, Eye.Y, Eye.Z));
         for (const auto& Entry : DeckBeltCells)
         {

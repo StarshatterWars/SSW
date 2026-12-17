@@ -23,9 +23,10 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             !FParse::Value(FCommandLine::Get(), TEXT("UserDir="), User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         int32 Deck = 0;
         if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && Deck != 2 && Deck != 12 && Deck != 13 && Deck != 14) return;
+        const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
         const bool Bays = Deck == 12 || Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Deck, Bays, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
+            [Deck, Bays, WindowsOnly, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -58,10 +59,11 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 if (!Bay.IsValid()) return true;
             }
             if (!Start) Start=Now;
-            const int T=int(Now-Start);
+            const int Elapsed=int(Now-Start);
             // Leave teleport, room streaming and screenshots outside the walking samples.
             const int Duration = Deck == 2 ? 13 : 5;
             const int SlotLength = Duration + 8;
+            const int T = Elapsed + (WindowsOnly && Elapsed >= 7 ? 2 * SlotLength : 0);
             const int Leg = (T-7) / SlotLength;
             const int Phase = (T-7) % SlotLength;
             const int ReviewTime = T-7-2*SlotLength;
@@ -144,7 +146,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 if (Phase==0)
                 {
                     if (Deck==12) Place(57000.,Leg==0 ? 7200. : -8200.,-654.1747,Leg==0 ? -90. : 90.);
-                    else if (Deck==14) Place(Leg==0 ? -53800. : -49400.,-14200.,-5500.,-90.);
+                    else if (Deck==14) Place(Leg==0 ? -53800. : -49400.,-14950.,-5500.,-90.);
                     else if (Bays) Place(57000.,Leg==0 ? 7540. : -7540.,-2034.1747,Leg==0 ? 90. : -90.);
                     else if (Deck==2) Place(-70100., Side*2640.,19700.,-Side*90.);
                     else
