@@ -40,7 +40,23 @@ assert len(panels)==18
 
 # Only replace this generator's three complete groups, identified by their anchors.
 lens=u.load_asset('/Game/Models/Orion/Corridors/M_OrionCeilingLens_Emissive')
-assert lens
+old_lens=lens
+folder='/Game/Models/Orion/Corridors'
+name='M_OrionWatchDiffuser'
+path=folder+'/'+name
+assets=u.get_editor_subsystem(u.EditorAssetSubsystem)
+if not assets.does_asset_exist(path) and save:
+    mat=u.AssetToolsHelpers.get_asset_tools().create_asset(name,folder,u.Material,u.MaterialFactoryNew())
+    mat.set_editor_property('shading_model',u.MaterialShadingModel.MSM_UNLIT)
+    mat.set_editor_property('used_with_instanced_static_meshes',True)
+    lib=u.MaterialEditingLibrary
+    node=lib.create_material_expression(mat,u.MaterialExpressionConstant3Vector,-300,0)
+    node.set_editor_property('constant',u.LinearColor(.21,.245,.28,1.))
+    assert lib.connect_material_property(node,'',u.MaterialProperty.MP_EMISSIVE_COLOR)
+    lib.recompile_material(mat)
+    assert assets.save_loaded_asset(mat,False)
+lens=assets.load_asset(path) if assets.does_asset_exist(path) else old_lens
+assert lens and (not check or lens!=old_lens)
 cases, lenses, mounts = [], [], []
 def overhead(x,y,top,hanging):
     z=top-hanging
@@ -60,7 +76,7 @@ specs=((steel,panels,True),(trim,rails,False),(edge,caps,False),
 for material,ts,solid in specs:
     matches=[]
     for g in groups:
-        if get(g,'mesh')!=cube or list(get(g,'materials'))!=[material]:continue
+        if get(g,'mesh')!=cube or list(get(g,'materials')) not in ([[material],[old_lens]] if material==lens and not check else [[material]]):continue
         prev=list(get(g,'transforms'))
         if len(prev)==len(ts) and (prev[0].translation-ts[0].translation).length()<.1:
             matches.append(g)
@@ -113,6 +129,9 @@ for mat,ts,solid in specs:
 adjusted=0
 for f in lights:
     v=get(f,'position')
+    if not get(f,'alert_light') and abs(v.z-20050)<1 and v.x in (-70900,-69300) and abs(v.y) in (1200,2200):
+        if check:assert get(f,'intensity')==5400
+        f.set_editor_property('intensity',5400)
     if get(f,'alert_light') or abs(v.z+1758)>2 or abs(abs(v.y)-12700)>2:continue
     if any(abs(abs(v.x-x)-704)<2 for x in (57500,60700,64000)):
         if check:assert get(f,'intensity')==9800 and get(f,'radius')==660

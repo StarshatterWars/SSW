@@ -8,7 +8,7 @@ targets = []
 for side in (-1, 1):
     # Cover the gap between operations desks and the outboard circulation route.
     for x in (-71700, -70100, -68500):
-        targets.append(((x, side * 2380, 20030), 6900, 1450))
+        targets.append(((x, side * 2380, 20030), 3150, 1100))
     # Light the corridor-facing placard from above eye level, below the lintel ceiling.
     for x in (57500, 60700, 64000):
         targets.append(((x, side * 12020, -1754.174714), 1450, 510))
@@ -43,7 +43,7 @@ def check_deck(deck):
         samples = [ue.Vector(x, s * y, z) for s in (-1, 1)
                    for x in range(-71700, -68499, 50)
                    for y, z in ((2200, 19790), (2500, 19700))]
-        radius = 1450
+        radius = 1100
     else:
         samples = []
         for sign in layout.get_editor_property('interior_signs'):

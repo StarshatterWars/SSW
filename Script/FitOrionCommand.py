@@ -280,7 +280,7 @@ for section_data in units:
     at=pt+V(0,0,350)
     lights[:]=[b for b in lights if (b.get_editor_property('position')-at).length()>.1]
     if z!=72:
-        bulb.set_editor_properties(dict(position=at,intensity=9400 if kind!='relay' else 7200,
+        bulb.set_editor_properties(dict(position=at,intensity=5400 if section_data['area']=='Aft watch' else (9400 if kind!='relay' else 7200),
                                         radius=1360 if kind!='relay' else 1110))
         lights.append(bulb)
 # Keep the middle of gallery crossings and the command plot legible.
