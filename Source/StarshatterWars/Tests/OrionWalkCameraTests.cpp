@@ -564,3 +564,4 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
     return !HasAnyErrors();
 }
 #endif
+#include "OrionDeckProbe.inl"

@@ -60,6 +60,22 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
         !TestTrue(TEXT("Launch layout loads"), Bay->LoadLayout(*Orion->HullMesh)))
         return false;
 
+    // Exercise the same single leaf used at the command offices and D13 shops.
+    auto* Probe = AOrionHatchActor::InstallAtOpening(*Orion, FTransform(FVector(0,0,500000)),
+        FVector(-52100,300,7305), EOrionHatchType::Single, 174., 210., false);
+    if (!TestNotNull(TEXT("Single hatch"), Probe)) return false;
+    auto* LeafVisual = FindObjectFast<UStaticMeshComponent>(Probe, TEXT("LeafMesh"));
+    if (!TestNotNull(TEXT("Single leaf"), LeafVisual)) return false;
+    Probe->ToggleDoor();
+    Probe->Tick(.1f);
+    TestFalse(TEXT("Moving leaf remains visible"), LeafVisual->bHiddenInGame);
+    Probe->Tick(.5f);
+    TestTrue(TEXT("Stowed leaf cannot render on either wall face"), LeafVisual->bHiddenInGame);
+    Probe->ToggleDoor();
+    Probe->Tick(.5f);
+    TestFalse(TEXT("Closed leaf is visible again"), LeafVisual->bHiddenInGame);
+    Probe->Destroy();
+
     int32 FrameBulkheads = 0;
     TSet<FString> ExpectedShopDoors;
     for (int32 Shop = 1; Shop <= 7; ++Shop)
@@ -174,6 +190,13 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     int32 OwnedSlidingDoors = 0;
     for (TActorIterator<APersonnelSlidingDoor> It(World); It; ++It)
     {
+        if (const auto* Hatch = Cast<AOrionHatchActor>(*It); Hatch && Hatch->HatchType == EOrionHatchType::Single)
+        {
+            for (const auto* Box : TInlineComponentArray<UBoxComponent*>(*It))
+                if (Box->GetFName() == TEXT("LeafCollision"))
+                    TestTrue(TEXT("Single leaf clears both faces of an 18 cm pocket"),
+                        FMath::Abs(Box->GetRelativeLocation().Y) + Box->GetUnscaledBoxExtent().Y <= 4.01);
+        }
         auto* Panel = Cast<AOrionCorridorPanel>(It->GetOwner());
         if (!Panel)
         {

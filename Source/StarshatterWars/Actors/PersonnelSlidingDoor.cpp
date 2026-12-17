@@ -102,7 +102,7 @@ void APersonnelSlidingDoor::ConfigureHatchMotion(
     if (Left && !LeftLeafCollision)
         ConfigureDoubleDoor();
 
-    const auto Mount = [](UStaticMesh* Mesh, UStaticMeshComponent* Visual, UBoxComponent* Collision, double X)
+    const auto Mount = [bSingle = !Left](UStaticMesh* Mesh, UStaticMeshComponent* Visual, UBoxComponent* Collision, double X)
     {
         if (!Collision || !Visual)
             return;
@@ -113,10 +113,21 @@ void APersonnelSlidingDoor::ConfigureHatchMotion(
 
         const FBoxSphereBounds Bounds = Mesh->GetBounds();
         const FVector Offset(X, 0, 0);
-        Collision->SetBoxExtent(Bounds.BoxExtent);
-        Collision->SetRelativeLocation(Offset + Bounds.Origin);
-        Visual->SetRelativeScale3D(FVector::OneVector);
-        Visual->SetRelativeLocation(-Bounds.Origin);
+        // Centre single personnel leaves in the 18 cm wall. Include both
+        // recessed faces and hardware in the 8 cm moving envelope.
+        FVector Half = Bounds.BoxExtent;
+        FVector Center = Offset + Bounds.Origin;
+        FVector Scale = FVector::OneVector;
+        if (bSingle)
+        {
+            Half.Y = FMath::Min(Half.Y, 4.0);
+            Center.Y = 0.;
+            Scale.Y = Half.Y / FMath::Max(Bounds.BoxExtent.Y, 1.e-6);
+        }
+        Collision->SetBoxExtent(Half);
+        Collision->SetRelativeLocation(Center);
+        Visual->SetRelativeScale3D(Scale);
+        Visual->SetRelativeLocation(-Bounds.Origin * Scale);
     };
     Mount(Right, LeafMesh, LeafCollision, LeafCenter);
     Mount(Left, LeftLeafMesh, LeftLeafCollision, -LeafCenter);
@@ -144,6 +155,8 @@ void APersonnelSlidingDoor::BeginPlay()
     if (bStartOpen)
     {
         TargetPosition.X += TravelDistance;
+        if (bHatchThreshold && !LeftLeafCollision)
+            LeafMesh->SetHiddenInGame(true);
         LeafCollision->SetRelativeLocation(TargetPosition);
         if (LeftLeafCollision)
             LeftLeafCollision->SetRelativeLocation(FVector(-TargetPosition.X, TargetPosition.Y, TargetPosition.Z));
@@ -416,8 +429,14 @@ void APersonnelSlidingDoor::SetDoorTarget(bool bOpen)
     if (IsActorTickEnabled() && NewTarget.Equals(TargetPosition, 0.1))
         return;
 
+    // Render the leaf only while it occupies the opening. Do not let the
+    // fully stowed mesh draw through recessed wall skins on either side.
+    if (!bOpen && bHatchThreshold && !LeftLeafCollision)
+        LeafMesh->SetHiddenInGame(false);
     TargetPosition = NewTarget;
     const bool bMoves = !LeafCollision->GetRelativeLocation().Equals(TargetPosition, 0.1);
+    if (!bMoves && bOpen && bHatchThreshold && !LeftLeafCollision)
+        LeafMesh->SetHiddenInGame(true);
     SetActorTickEnabled(bMoves);
     if (bMoves)
         OnDoorMoving.Broadcast(bOpen);
@@ -437,6 +456,8 @@ void APersonnelSlidingDoor::Tick(float DeltaSeconds)
     }
     if (Position.Equals(TargetPosition, 0.1))
     {
+        if (bHatchThreshold && !LeftLeafCollision)
+            LeafMesh->SetHiddenInGame(IsOpeningOrOpen());
         SetActorTickEnabled(bTrackBerthApproach);
         if (bWasMoving)
             OnDoorFinished.Broadcast(!TargetPosition.Equals(ClosedPosition, .1));
