@@ -45,11 +45,13 @@ for i in range(6,15):
             for j,x,y,f in existing:
                 offset = abs(x-cx)
                 if abs(y-cy) < 1 and abs(original[j].get_editor_property('position').z-z-276) < 1:
-                    if (abs(offset-width*.235)<1 and f==890) or (offset<1 and f==10500) or (abs(offset-span)<1 and f==13500):
+                    if (abs(offset-width*.235)<1 and f==890) or (offset<1 and f==10500) or (abs(offset-span)<1 and (f==13500 or (i==13 and f==9800))):
                         replace.add(j)
             for column in (-1,0,1):
                 x = cx+column*span
-                place(x,cy,z+276,13500 if column else 10500,760 if width>=1800 else 655)
+                flank = i == 13 and column != 0
+                place(x,cy,z+276,9800 if flank else (13500 if column else 10500),
+                      660 if flank else (760 if width>=1800 else 655))
                 panels.setdefault((i,room['side'],int(cx//10000)),[]).append((x,cy,z))
             continue
         inside=[j for j,x,y,f in existing if a+5<x<c-5 and b+5<y<d-5 and 0<f<=11200]
