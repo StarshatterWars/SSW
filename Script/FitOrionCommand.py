@@ -12,6 +12,9 @@ cells={tuple(getattr(r.get_editor_property('cell'),k) for k in 'xyz') for r in r
 folder='/Game/Models/Orion/LaunchBay/InteriorSections'
 path=root/'ArtSource/Assets/Orion/Hull/UpperFit.json'
 units=json.loads(path.read_text())
+options=u.SystemLibrary.get_command_line().split()
+watch_only='-OrionWatchOnly' in options
+preview='-OrionCommandPreview' in options
 groups={}
 V=u.Vector
 lights=list(layout.get_editor_property('lights'))
@@ -137,8 +140,15 @@ for entry in units:
         lights[:]=[b for b in lights if (b.get_editor_property('position')-V(x*100,y*100,z*100+350)).length()>.1]
 units[:]=[r for r in units if not (r['area']=='Section control' and r['center_m'][0]==-582)]
 
+watch_sections=set()
 for section_data in units:
     x,y,z=section_data['center_m']
+    if ((section_data['area']=='Aft watch' and abs(y)==22) or
+        (section_data['area']=='Fleet operations' and abs(y)==11 and x in (22,56))):
+        section_data['fit']='signals'
+        watch_sections.add(section_data['section'])
+    elif watch_only:
+        continue
     side=1 if y>0 else -1
     level=int(z//4)
     if level not in bounds:
@@ -151,7 +161,20 @@ for section_data in units:
     rooms[:]=[r for r in rooms if (r.get_editor_property('transform').translation-pt).length()>.1]
     items=[]
     kind=section_data['fit']
-    if kind in ('plot','wing'):
+    if kind=='signals':
+        # A clear centre aisle separates the two operators. Keep the tall
+        # equipment at the ends of the bank, behind the screen sightline.
+        gaze=-90*side
+        for sign in (-1,1):
+            dx=sign*155
+            fit('rack',sign*330,-36*side,0,100,96,192,gaze-90)
+            fit('foot',dx,0,0,172,82,5)
+            fit('desk',dx,0,5,196,94,85,gaze-90)
+            fit('pilot',dx,112*side,0,70,100,136,gaze)
+            screen(dx,-18*side,90,gaze,True)
+            for offset in (-39,0,39):
+                fit('controls',dx+offset,23*side,90,36,16,6,gaze-90)
+    elif kind in ('plot','wing'):
         # Low, paired Fenris displays with deck plates and a shared central panel.
         gaze=-90*side if kind=='plot' else 90*side
         direction=1 if gaze>0 else -1
@@ -286,11 +309,17 @@ for sign in (-1,1):
                 lights.append(lamp)
             lamp.set_editor_properties(dict(position=pos,intensity=82000,radius=2190))
 u.log('Apron fixtures '+str(len(apron)))
+assert len(watch_sections)==4
 for obj,rooms in groups.values():
+    if watch_only:
+        assert obj.get_name() in watch_sections
+    if preview:continue
     obj.set_editor_property('rooms',rooms)
     assert assets.save_loaded_asset(obj,False)
     u.log('UpperSection '+obj.get_name())
-layout.set_editor_properties(dict(interior_sections=refs,interior_frame_slices=slices,lights=lights,mesh_groups=grid))
-assert assets.save_loaded_asset(layout,False)
-path.write_text(json.dumps(units,indent=2)+'\n')
+if not preview:
+    if not watch_only:
+        layout.set_editor_properties(dict(interior_sections=refs,interior_frame_slices=slices,lights=lights,mesh_groups=grid))
+        assert assets.save_loaded_asset(layout,False)
+    path.write_text(json.dumps(units,indent=2)+'\n')
 u.log('UpperFit done '+str((len(units),sum(r['props'] for r in units))))

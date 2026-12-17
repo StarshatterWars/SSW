@@ -31,6 +31,7 @@ def verify(items):
     return len(seats)
 
 total = count = 0
+signals = set()
 for r in units:
     assert r['section'] in sections, r
     section = assets.load_asset('/Game/Models/Orion/LaunchBay/InteriorSections/'+r['section'])
@@ -40,6 +41,27 @@ for r in units:
     assert len(rooms)==1,r
     props = rooms[0].get_editor_property('furnishings')
     assert len(props)==r['props'],r
+    if r['fit']=='signals':
+        location=tuple(r['center_m'])
+        assert location not in signals and len(props)==18,r
+        signals.add(location)
+        # Measure actual transformed bounds, including the protruding displays.
+        sides = {-1: [], 1: []}
+        for p in props:
+            mesh=p.get_editor_property('mesh')
+            t=p.get_editor_property('transform')
+            b=mesh.get_bounds()
+            sign=1 if t.transform_location(b.origin).x>0 else -1
+            sides[sign].append(mesh.get_name())
+            for x in (-1,1):
+                for y in (-1,1):
+                    v=t.transform_location(b.origin+b.box_extent*u.Vector(x,y,0))
+                    assert 55 <= sign*v.x <= 400.1 and abs(v.y)<=260.1,(r,mesh.get_name(),v)
+        for names in sides.values():
+            assert len(names)==9 and sum(n in chairs for n in names)==1,r
+            assert sum(n in targets for n in names)==1,r
+            assert sum('Screen' in n for n in names)==1,r
+            assert sum('ServiceRack' in n for n in names)==1,r
     count += verify((p.get_editor_property('mesh'),p.get_editor_property('transform')) for p in props)
     total += len(props)
 bridge = []
@@ -52,5 +74,7 @@ for g in layout.get_editor_property('mesh_groups'):
         if 16560<v.z<16700 and 5200<v.x<7900 and abs(v.y)<1900:
             bridge.append((m,t))
 assert verify(bridge)==20
+assert signals=={(x,side*y,z) for side in (-1,1) for x,y,z in
+                 [(-709,22,197),(-693,22,197),(22,11,145.45),(56,11,145.45)]}
 assert set(r['deck'] for r in units)==set(range(1,6))
 u.log(f'UpperFit verified {len(units)} placements, {total} props, {count+20} seat directions')
