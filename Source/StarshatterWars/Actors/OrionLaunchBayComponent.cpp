@@ -1915,7 +1915,13 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         SpineCull.GetValueOnGameThread() != 0)
     {
         const FVector Eye = Frame.InverseTransformPosition(Views[0].Origin);
-        bSpine = IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
+        // Enclosed parking aisles use the same direct lighting as the adjoining shops.
+        const double Y = FMath::Abs(Eye.Y);
+        const bool bApron = Eye.X >= 54700. && Eye.X <= 66500. && Y >= 7000. && Y <= 10700.
+            && Eye.Z >= -2035. && Eye.Z < -1080.;
+        const bool bLowerParking = Eye.X >= -60500. && Eye.X <= -34000. && Y >= 13500. && Y <= 33500.
+            && Eye.Z >= -5501. && Eye.Z < -3400.;
+        bSpine = bApron || bLowerParking || IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
             (AftShopCull.GetValueOnGameThread() != 0 && IsEnclosedAftShop(Eye.X, Eye.Y, Eye.Z));
         for (const auto& Entry : DeckBeltCells)
         {

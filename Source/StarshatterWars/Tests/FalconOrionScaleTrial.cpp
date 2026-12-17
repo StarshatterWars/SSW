@@ -170,7 +170,13 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
         Capture->CaptureScene();
         FlushRenderingCommands();
         TArray<FColor> Pixels;
-        if (!Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels)) return false;
+        auto* Resource = Target->GameThread_GetRenderTargetResource();
+        if (!Resource)
+        {
+            AddError(TEXT("Falcon scale captures require a rendering device. Run without -nullrhi."));
+            return false;
+        }
+        if (!Resource->ReadPixels(Pixels)) return false;
         const bool bHasGeometry = Pixels.ContainsByPredicate([](const FColor& Pixel)
             { return Pixel.R > 10 || Pixel.G > 10 || Pixel.B > 10; });
         TArray64<uint8> PNG;

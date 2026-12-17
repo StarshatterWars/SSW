@@ -21,6 +21,7 @@
 #include "FlightDeckShield.h"
 #include "FalconShipActor.h"
 #include "FighterActor.h"
+#include "FighterLandingGearComponent.h"
 #include "ZodiacShipActor.h"
 #include "Materials/MaterialInterface.h"
 #include "OrionLaunchBayComponent.h"
@@ -79,6 +80,9 @@ AOrionShipActor::AOrionShipActor()
     LaunchBayPresentation->SetupAttachment(HullMesh);
     LaunchBayPresentation->SetRelativeRotation(FRotator(0, 90, 0));
     LaunchBayPresentation->SetRelativeScale3D(FVector(1.0 / (100.0 * OrionHullScale)));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Tractor(
+        TEXT("/Game/Models/Orion/Equipment/Logistics/SM_OrionAircraftTug.SM_OrionAircraftTug"));
+    TowTractorMesh = Tractor.Object;
     OriginalOrionHull = OriginalHull.Object;
     CutOrionHull = CutHull.Object;
 
@@ -386,12 +390,86 @@ void AOrionShipActor::FMarshaller::Release()
 void AOrionShipActor::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorldTimerManager().ClearTimer(SignalTimer);
+    for (auto& Pair : ActiveTugs)
+        if (auto* Tug = Pair.Value.Get()) Tug->DestroyComponent();
+    ActiveTugs.Reset();
     for (auto& Station : Marshals) Station.Release();
     Super::EndPlay(Reason);
 }
 
+// The deck owns the trajectory. Couple the towbarless fork to the deployed
+// nose assembly once and let attachment propagation follow turns between samples.
+void AOrionShipActor::RefreshDeckTugs()
+{
+    TSet<TWeakObjectPtr<USceneComponent>, DefaultKeyFuncs<TWeakObjectPtr<USceneComponent>>, TInlineSetAllocator<8>> Needed;
+    if (TowTractorMesh && !IsHidden())
+    for (int32 Lane = 0; Lane < 4; ++Lane)
+    {
+        auto* Deck = GetCarrierFlightDeck(Lane);
+        if (!Deck) continue;
+        for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
+        {
+            auto* Fighter = Deck->GetShip(Slot);
+            if (!Fighter || Fighter->IsDying() || Fighter->IsDead()) continue;
+            FVector Start;
+            const bool bBoardedTaxi = Deck->State(Slot) == FlightDeck::READY && bFighterTransferInProgress
+                && FighterTransferProgress > 0.f && FighterTransferProgress < 1.f
+                && ResolveFighterStart(*Fighter, Start);
+            if (!bBoardedTaxi && !Deck->IsLaunchTaxiing(Fighter) && !Deck->IsRecoveryTransferring(Fighter)) continue;
+            auto* Visual = Cast<AFighterActor>(Fighter->GetNativePresentation());
+            if (!Visual || Visual->IsHidden() || Visual->GetLandingGearDeployment() < .99f ||
+                Visual->LandingGearActors.Num() != 3) continue;
+            auto* Nose = Visual->LandingGearActors[0].Get();
+            auto* Left = Visual->LandingGearActors[1].Get();
+            auto* Right = Visual->LandingGearActors[2].Get();
+            if (!Nose || !Left || !Right || !Nose->IsRegistered() || !Nose->GetChildActor()) continue;
+            const TWeakObjectPtr<USceneComponent> Key(Nose);
+            Needed.Add(Key);
+            if (ActiveTugs.FindRef(Key).IsValid()) continue;
+            const FVector Up = LaunchBayPresentation->GetUpVector();
+            const FVector Axle = Nose->GetComponentLocation();
+            const FVector Rear = (Left->GetComponentLocation() + Right->GetComponentLocation()) * .5;
+            const FVector Ahead = FVector::VectorPlaneProject(Axle - Rear, Up).GetSafeNormal();
+            if (Ahead.IsNearlyZero()) continue;
+            const double Scale = LaunchBayPresentation->GetComponentScale().GetAbsMax();
+            // Project the actual tire vertices' local bounds onto deck up, independent of carrier roll.
+            double Bottom = 0.;
+            TInlineComponentArray<UStaticMeshComponent*> Parts(Nose->GetChildActor());
+            for (auto* Part : Parts)
+                if (Part->IsVisible() && Part->GetStaticMesh())
+                {
+                    const FBox Bounds = Part->GetStaticMesh()->GetBoundingBox();
+                    const FTransform& World = Part->GetComponentTransform();
+                    const FVector LocalUp = World.InverseTransformVectorNoScale(Up) * World.GetScale3D();
+                    Bottom = FMath::Min(Bottom, FVector::DotProduct(World.TransformPosition(Bounds.GetCenter()) - Axle, Up)
+                        - FVector::DotProduct(Bounds.GetExtent(), LocalUp.GetAbs()));
+                }
+            if (Bottom >= 0.) continue;
+            auto* Tug = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+            Tug->SetMobility(EComponentMobility::Movable);
+            Tug->SetStaticMesh(TowTractorMesh);
+            Tug->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Tug->SetCanEverAffectNavigation(false);
+            Tug->SetupAttachment(Nose);
+            Tug->SetAbsolute(false, false, true);
+            Tug->RegisterComponent();
+            // The open fork spans local X 260..343 cm. Seat the wheel between the two arms.
+            Tug->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(-Ahead, Up).ToQuat(),
+                Axle + Up * Bottom + Ahead * (302. * Scale), FVector(Scale)));
+            ActiveTugs.Add(Key, Tug);
+        }
+    }
+    for (auto It = ActiveTugs.CreateIterator(); It; ++It)
+        if (!Needed.Contains(It.Key()) || !It.Value().IsValid())
+        {
+            if (auto* Tug = It.Value().Get()) Tug->DestroyComponent();
+            It.RemoveCurrent();
+        }
+}
+
 void AOrionShipActor::UpdateDeckSignals()
 {
+    RefreshDeckTugs();
     const auto* PC = GetWorld()->GetFirstPlayerController();
     const auto* Camera = PC ? PC->PlayerCameraManager.Get() : nullptr;
     const double Now = GetWorld()->GetTimeSeconds();

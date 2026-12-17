@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "../StarshatterWarsCharacter.h"
+#include "../Util/PerformanceCapture.h"
 #include "../Hyper/OrionMoverComponent.h"
 #include "../Actors/OrionMovingWalkway.h"
 #include "../Actors/OrionLaunchBayComponent.h"
@@ -21,10 +22,10 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         if (!FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) ||
             !FParse::Value(FCommandLine::Get(), TEXT("UserDir="), User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         int32 Deck = 0;
-        if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && Deck != 2 && Deck != 13 && Deck != 14) return;
-        const bool Bays = Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
+        if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && Deck != 2 && Deck != 12 && Deck != 13 && Deck != 14) return;
+        const bool Bays = Deck == 12 || Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Deck, Bays, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Samples=TArray<double>()](float) mutable {
+            [Deck, Bays, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -70,7 +71,12 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             if (Moving)
             {
                 if (!FApp::HasFocus()) ++Miss;
-                if (Previous>0.) Samples.Add(1000.*(Now-Previous));
+                if (Previous>0.)
+                {
+                    Samples.Add(1000.*(Now-Previous));
+                    const auto Timing = SSWPerformanceCapture::ReadFrameTimings();
+                    Work += FVector(Timing.GameMs, Timing.RenderMs, Timing.GpuMs);
+                }
                 Previous=Now;
             }
             else if (Samples.Num())
@@ -81,6 +87,9 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 for (double Ms:Samples) { Total+=Ms; Good+=Ms<=1000./60.; }
                 UE_LOG(LogTemp,Display,TEXT("OrionBudget t=%d frames=%d fps=%.2f p95=%.2f max=%.2f good=%d unfocused=%d"),
                     T,Samples.Num(),1000.*Samples.Num()/Total,Samples[FMath::CeilToInt(.95*Samples.Num())-1],Samples.Last(),Good,Miss);
+                Work /= Samples.Num();
+                UE_LOG(LogTemp,Display,TEXT("OrionWork mean game=%.2f render=%.2f GPU=%.2f ms"),Work.X,Work.Y,Work.Z);
+                Work = FVector::ZeroVector;
                 Previous=0.; Miss=0; Samples.Reset();
             }
             if (Last==T) return true;
@@ -134,7 +143,8 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 const int Side = (Deck==2 ? Leg==0 : Leg<3) ? 1 : -1;
                 if (Phase==0)
                 {
-                    if (Deck==14) Place(Leg==0 ? -53800. : -49400.,-14200.,-5500.,-90.);
+                    if (Deck==12) Place(57000.,Leg==0 ? 7200. : -8200.,-654.1747,Leg==0 ? -90. : 90.);
+                    else if (Deck==14) Place(Leg==0 ? -53800. : -49400.,-14200.,-5500.,-90.);
                     else if (Bays) Place(57000.,Leg==0 ? 7540. : -7540.,-2034.1747,Leg==0 ? 90. : -90.);
                     else if (Deck==2) Place(-70100., Side*2640.,19700.,-Side*90.);
                     else

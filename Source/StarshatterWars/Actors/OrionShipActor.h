@@ -101,6 +101,10 @@ private:
     void UpdateFighterTransfer(float DeltaTime);
     void EndPlay(const EEndPlayReason::Type Reason) override;
     void UpdateDeckSignals();
+    void RefreshDeckTugs();
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> TowTractorMesh;
+    TMap<TWeakObjectPtr<USceneComponent>, TWeakObjectPtr<UStaticMeshComponent>> ActiveTugs;
     FTimerHandle SignalTimer;
     struct FMarshaller
     {

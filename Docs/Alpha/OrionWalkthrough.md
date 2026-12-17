@@ -57,3 +57,11 @@ Editor build 20261217-181841Z applies Deck 11 corridor direct lighting, local li
 - [ ] Performance remains below target. Starboard 48.81 FPS with p95 26.44 ms, port 44.45 FPS with p95 34.92 ms. Only 18 of 371 measured frames met 16.67 ms. Character materials were still loading in the captures.
 - [ ] Inspect edge joins in game. SurveyOrionSeams.py exports installed layout triangles. Run BuildOrionSeams.py with Shapely 2.2 and NumPy, ExportOrionSeams.py in Blender, then FitOrionSeams.py with -FitSeams in Unreal. The strips cover exterior edges within 2 m on D01–11 and D14. The D12 and D13 internal platforms are separate. This is not a watertight hull certification.
 - [ ] Check all service spaces, parking clearances, tug alignment and aircraft transfer paths. Reapply OrionReadyBays.py with -FitReadyBays after regenerating the berth inventory.
+
+## Editor 20261217-203801Z
+
+- Full rendered Starshatter suite passed 521/521. SixTabsAndFinalPriceColumns recorded a reserved virtual graphics resource warning (258 GB against a 256 GB budget).
+- The two D12 stair turn landings are 30 cm below the deck. Retain the 69145–70155 cm by |9160–9720| cm apertures. The crew round trip failed without both openings and passed after correction.
+- To regenerate the lower floor extensions, run SurveyOrionSeams.py in Unreal, BuildOrionLowerDecks.py in Python and ExportOrionSeams.py in Blender twice with -- -D12 and -- -D13. Apply FitOrionSeams.py in Unreal with -FitSeams and the respective deck flag. Source sections reference original hull contours, with the installed geometry subtracted. Decks remain separate collision meshes.
+- Use full editor -ExecutePythonScript for CheckOrionLowerDecks.py. A physics control must pass before accepting any trace. Look for both final counts and no Python errors. D12 passed 437/437 and D13 passed 363/363, with 18 opening probes clear. The survey is a triangle centroid test, not continuous walk coverage.
+- Transfer tugs use the same carrier signal timer and follow the deployed nose assembly. Verify fork alignment during moving launch and recovery in game. Do not infer that from parking inventory automation.
