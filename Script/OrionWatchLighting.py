@@ -32,3 +32,34 @@ if save and changed:
     layout.set_editor_property('lights', lights)
     assert ue.EditorAssetLibrary.save_loaded_asset(layout, False)
 ue.log(f'WATCH_LIGHTS targets={len(targets)} changed={changed} save={save}')
+
+# Check the saved asset in a new process. Never validate the in-memory edits.
+def check_deck(deck):
+    assert not save and not changed, "Reload the saved layout before verification"
+    sources = [ue.Vector(*xyz) for xyz, _, _ in targets if (xyz[2] > 0) == (deck == 2)]
+    assert len(sources) == 6
+    if deck == 2:
+        # Check the work surfaces and a continuous path past both banks.
+        samples = [ue.Vector(x, s * y, z) for s in (-1, 1)
+                   for x in range(-71700, -68499, 50)
+                   for y, z in ((2200, 19790), (2500, 19700))]
+        radius = 1450
+    else:
+        samples = []
+        for sign in layout.get_editor_property('interior_signs'):
+            text = str(sign.get_editor_property('text'))
+            if text.startswith(('D13-S-', 'D13-P-')):
+                tr = sign.get_editor_property('transform')
+                normal = tr.rotation.rotator().get_forward_vector()
+                lamp = min(sources, key=lambda a: (a - tr.translation).length())
+                assert (lamp - tr.translation).dot(normal) > 0, text
+                samples.append(tr.translation)
+        assert len(samples) == 6, samples
+        radius = 510
+    distances = [min((v - p).length() for p in sources) for v in samples]
+    assert max(distances) < radius
+    ue.log(f'LIGHT_CHECK deck={deck} samples={len(samples)} max_cm={max(distances):.1f} radius_cm={radius}')
+
+for deck in (2, 13):
+    if f'-CheckWatchDeck{deck}' in ue.SystemLibrary.get_command_line().split():
+        check_deck(deck)
