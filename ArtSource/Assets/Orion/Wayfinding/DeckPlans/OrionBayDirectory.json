@@ -1,0 +1,882 @@
+{
+  "D14-P-F1-01": {
+    "inventory": "D14-P-F1-01",
+    "squadron": "Stallions",
+    "slot": 1,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -58200.0,
+      -17000.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-02": {
+    "inventory": "D14-P-F1-02",
+    "squadron": "Stallions",
+    "slot": 2,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -53800.0,
+      -17000.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-03": {
+    "inventory": "D14-P-F1-03",
+    "squadron": "Stallions",
+    "slot": 3,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -49400.0,
+      -17000.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-04": {
+    "inventory": "D14-P-F1-04",
+    "squadron": "Stallions",
+    "slot": 4,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -45000.0,
+      -17000.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-05": {
+    "inventory": "D14-P-F1-05",
+    "squadron": "Stallions",
+    "slot": 5,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -40600.0,
+      -17000.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-06": {
+    "inventory": "D14-P-F1-06",
+    "squadron": "Stallions",
+    "slot": 6,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -36200.0,
+      -17000.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-07": {
+    "inventory": "D14-P-F1-07",
+    "squadron": "Stallions",
+    "slot": 7,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -58200.0,
+      -24200.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-08": {
+    "inventory": "D14-P-F1-08",
+    "squadron": "Stallions",
+    "slot": 8,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -53800.0,
+      -24200.0,
+      -5274.6
+    ]
+  },
+  "D13-P-F1-01": {
+    "inventory": "D14-P-F1-09",
+    "squadron": "Stallions",
+    "slot": 9,
+    "aircraft": "Falcon",
+    "center_cm": [
+      57000.0,
+      -9800.0,
+      -1808.7
+    ]
+  },
+  "D13-P-F1-02": {
+    "inventory": "D14-P-F1-10",
+    "squadron": "Stallions",
+    "slot": 10,
+    "aircraft": "Falcon",
+    "center_cm": [
+      62500.0,
+      -9800.0,
+      -1808.7
+    ]
+  },
+  "D13-S-F1-01": {
+    "inventory": "D14-P-F1-11",
+    "squadron": "Stallions",
+    "slot": 11,
+    "aircraft": "Falcon",
+    "center_cm": [
+      57000.0,
+      9800.0,
+      -1808.7
+    ]
+  },
+  "D13-S-F1-02": {
+    "inventory": "D14-P-F1-12",
+    "squadron": "Stallions",
+    "slot": 12,
+    "aircraft": "Falcon",
+    "center_cm": [
+      62500.0,
+      9800.0,
+      -1808.7
+    ]
+  },
+  "D14-P-F1-13": {
+    "inventory": "D14-P-F1-13",
+    "squadron": "Stallions",
+    "slot": 13,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -58200.0,
+      -31400.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-14": {
+    "inventory": "D14-P-F1-14",
+    "squadron": "Stallions",
+    "slot": 14,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -53800.0,
+      -31400.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-15": {
+    "inventory": "D14-P-F1-15",
+    "squadron": "Stallions",
+    "slot": 15,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -49400.0,
+      -31400.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F1-16": {
+    "inventory": "D14-P-F1-16",
+    "squadron": "Stallions",
+    "slot": 16,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -45000.0,
+      -31400.0,
+      -5274.6
+    ]
+  },
+  "D14-P-F2-01": {
+    "inventory": "D14-P-F2-01",
+    "squadron": "Avengers",
+    "slot": 5,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -56900.0,
+      -17000.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-02": {
+    "inventory": "D14-P-F2-02",
+    "squadron": "Avengers",
+    "slot": 6,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -53800.0,
+      -17000.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-03": {
+    "inventory": "D14-P-F2-03",
+    "squadron": "Avengers",
+    "slot": 7,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -49400.0,
+      -17000.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-04": {
+    "inventory": "D14-P-F2-04",
+    "squadron": "Avengers",
+    "slot": 8,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -45000.0,
+      -17000.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-05": {
+    "inventory": "D14-P-F2-05",
+    "squadron": "Avengers",
+    "slot": 9,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -40600.0,
+      -31400.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-06": {
+    "inventory": "D14-P-F2-06",
+    "squadron": "Avengers",
+    "slot": 10,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -36200.0,
+      -17000.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-07": {
+    "inventory": "D14-P-F2-07",
+    "squadron": "Avengers",
+    "slot": 11,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -56900.0,
+      -24200.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-08": {
+    "inventory": "D14-P-F2-08",
+    "squadron": "Avengers",
+    "slot": 12,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -53800.0,
+      -24200.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-09": {
+    "inventory": "D14-P-F2-09",
+    "squadron": "Avengers",
+    "slot": 13,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -49400.0,
+      -24200.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-10": {
+    "inventory": "D14-P-F2-10",
+    "squadron": "Avengers",
+    "slot": 14,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -45000.0,
+      -24200.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-11": {
+    "inventory": "D14-P-F2-11",
+    "squadron": "Avengers",
+    "slot": 15,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -36200.0,
+      -31400.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-12": {
+    "inventory": "D14-P-F2-12",
+    "squadron": "Avengers",
+    "slot": 16,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -36200.0,
+      -24200.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-13": {
+    "inventory": "D14-P-F2-13",
+    "squadron": "Avengers",
+    "slot": 17,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -56900.0,
+      -31400.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-14": {
+    "inventory": "D14-P-F2-14",
+    "squadron": "Avengers",
+    "slot": 18,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -53800.0,
+      -31400.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-15": {
+    "inventory": "D14-P-F2-15",
+    "squadron": "Avengers",
+    "slot": 19,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -49400.0,
+      -31400.0,
+      -3903.4
+    ]
+  },
+  "D14-P-F2-16": {
+    "inventory": "D14-P-F2-16",
+    "squadron": "Avengers",
+    "slot": 20,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -45000.0,
+      -31400.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F1-01": {
+    "inventory": "D14-S-F1-01",
+    "squadron": "Stallions",
+    "slot": 17,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -58200.0,
+      17000.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-02": {
+    "inventory": "D14-S-F1-02",
+    "squadron": "Stallions",
+    "slot": 18,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -53800.0,
+      17000.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-03": {
+    "inventory": "D14-S-F1-03",
+    "squadron": "Stallions",
+    "slot": 19,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -49400.0,
+      17000.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-04": {
+    "inventory": "D14-S-F1-04",
+    "squadron": "Stallions",
+    "slot": 20,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -45000.0,
+      17000.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-05": {
+    "inventory": "D14-S-F1-05",
+    "squadron": "Stallions",
+    "slot": 21,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -40600.0,
+      17000.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-06": {
+    "inventory": "D14-S-F1-06",
+    "squadron": "Stallions",
+    "slot": 22,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -36200.0,
+      17000.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-07": {
+    "inventory": "D14-S-F1-07",
+    "squadron": "Stallions",
+    "slot": 23,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -58200.0,
+      24200.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-08": {
+    "inventory": "D14-S-F1-08",
+    "squadron": "Stallions",
+    "slot": 24,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -53800.0,
+      24200.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-09": {
+    "inventory": "D14-S-F1-09",
+    "squadron": "Stallions",
+    "slot": 25,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -49400.0,
+      24200.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-10": {
+    "inventory": "D14-S-F1-10",
+    "squadron": "Stallions",
+    "slot": 26,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -45000.0,
+      24200.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-11": {
+    "inventory": "D14-S-F1-11",
+    "squadron": "Stallions",
+    "slot": 27,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -40600.0,
+      24200.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-12": {
+    "inventory": "D14-S-F1-12",
+    "squadron": "Stallions",
+    "slot": 28,
+    "aircraft": "Falcon",
+    "center_cm": [
+      -36200.0,
+      24200.0,
+      -5274.6
+    ]
+  },
+  "D14-S-F1-13": {
+    "inventory": "D14-S-F1-13",
+    "squadron": "Avengers",
+    "slot": 1,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -58200.0,
+      31400.0,
+      -5138.4
+    ]
+  },
+  "D14-S-F1-14": {
+    "inventory": "D14-S-F1-14",
+    "squadron": "Avengers",
+    "slot": 2,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -53800.0,
+      31400.0,
+      -5138.4
+    ]
+  },
+  "D14-S-F1-15": {
+    "inventory": "D14-S-F1-15",
+    "squadron": "Avengers",
+    "slot": 3,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -49400.0,
+      31400.0,
+      -5138.4
+    ]
+  },
+  "D14-S-F1-16": {
+    "inventory": "D14-S-F1-16",
+    "squadron": "Avengers",
+    "slot": 4,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -45000.0,
+      31400.0,
+      -5138.4
+    ]
+  },
+  "D14-S-F2-01": {
+    "inventory": "D14-S-F2-01",
+    "squadron": "Avengers",
+    "slot": 21,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -56900.0,
+      17000.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-02": {
+    "inventory": "D14-S-F2-02",
+    "squadron": "Avengers",
+    "slot": 22,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -53800.0,
+      17000.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-03": {
+    "inventory": "D14-S-F2-03",
+    "squadron": "Avengers",
+    "slot": 23,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -49400.0,
+      17000.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-04": {
+    "inventory": "D14-S-F2-04",
+    "squadron": "Avengers",
+    "slot": 24,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -45000.0,
+      17000.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-05": {
+    "inventory": "D14-S-F2-05",
+    "squadron": "Avengers",
+    "slot": 25,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -40600.0,
+      31400.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-06": {
+    "inventory": "D14-S-F2-06",
+    "squadron": "Avengers",
+    "slot": 26,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -36200.0,
+      17000.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-07": {
+    "inventory": "D14-S-F2-07",
+    "squadron": "Avengers",
+    "slot": 27,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -56900.0,
+      24200.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-08": {
+    "inventory": "D14-S-F2-08",
+    "squadron": "Avengers",
+    "slot": 28,
+    "aircraft": "Stormhawk",
+    "center_cm": [
+      -53800.0,
+      24200.0,
+      -3903.4
+    ]
+  },
+  "D14-S-F2-09": {
+    "inventory": "D14-S-F2-09",
+    "squadron": "Warbirds",
+    "slot": 1,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -49400.0,
+      24200.0,
+      -4005.4
+    ]
+  },
+  "D14-S-F2-10": {
+    "inventory": "D14-S-F2-10",
+    "squadron": "Warbirds",
+    "slot": 2,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -45000.0,
+      24200.0,
+      -4005.4
+    ]
+  },
+  "D14-S-F2-11": {
+    "inventory": "D14-S-F2-11",
+    "squadron": "Warbirds",
+    "slot": 3,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -36200.0,
+      31400.0,
+      -4005.4
+    ]
+  },
+  "D14-S-F2-12": {
+    "inventory": "D14-S-F2-12",
+    "squadron": "Warbirds",
+    "slot": 4,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -36200.0,
+      24200.0,
+      -4005.4
+    ]
+  },
+  "D14-S-F2-13": {
+    "inventory": "D14-S-F2-13",
+    "squadron": "Warbirds",
+    "slot": 5,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -56900.0,
+      31400.0,
+      -4005.4
+    ]
+  },
+  "D14-S-F2-14": {
+    "inventory": "D14-S-F2-14",
+    "squadron": "Warbirds",
+    "slot": 6,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -53800.0,
+      31400.0,
+      -4005.4
+    ]
+  },
+  "D14-S-F2-15": {
+    "inventory": "D14-S-F2-15",
+    "squadron": "Warbirds",
+    "slot": 7,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -49400.0,
+      31400.0,
+      -4005.4
+    ]
+  },
+  "D14-S-F2-16": {
+    "inventory": "D14-S-F2-16",
+    "squadron": "Warbirds",
+    "slot": 8,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -45000.0,
+      31400.0,
+      -4005.4
+    ]
+  },
+  "D14-P-Z1-01": {
+    "inventory": "D14-P-Z1-01",
+    "squadron": "Starlifters",
+    "slot": 1,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      18412.6,
+      -11614.9,
+      -4775.8
+    ]
+  },
+  "D14-P-Z1-02": {
+    "inventory": "D14-P-Z1-02",
+    "squadron": "Starlifters",
+    "slot": 2,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      27412.6,
+      -11614.9,
+      -4775.8
+    ]
+  },
+  "D14-P-Z1-03": {
+    "inventory": "D14-P-Z1-03",
+    "squadron": "Starlifters",
+    "slot": 3,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      36412.6,
+      -11614.9,
+      -4775.8
+    ]
+  },
+  "D14-P-Z1-04": {
+    "inventory": "D14-P-Z1-04",
+    "squadron": "Starlifters",
+    "slot": 4,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      45412.6,
+      -11614.9,
+      -4775.8
+    ]
+  },
+  "D14-P-Z1-05": {
+    "inventory": "D14-P-Z1-05",
+    "squadron": "Starlifters",
+    "slot": 5,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      54412.6,
+      -11614.9,
+      -4775.8
+    ]
+  },
+  "D14-S-Z1-01": {
+    "inventory": "D14-S-Z1-01",
+    "squadron": "Starlifters",
+    "slot": 6,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      18412.6,
+      11585.1,
+      -4775.8
+    ]
+  },
+  "D14-S-Z1-02": {
+    "inventory": "D14-S-Z1-02",
+    "squadron": "Starlifters",
+    "slot": 7,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      27412.6,
+      11585.1,
+      -4775.8
+    ]
+  },
+  "D14-S-Z1-03": {
+    "inventory": "D14-S-Z1-03",
+    "squadron": "Starlifters",
+    "slot": 8,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      36412.6,
+      11585.1,
+      -4775.8
+    ]
+  },
+  "D14-S-Z1-04": {
+    "inventory": "D14-S-Z1-04",
+    "squadron": "Starlifters",
+    "slot": 9,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      45412.6,
+      11585.1,
+      -4775.8
+    ]
+  },
+  "D14-S-Z1-05": {
+    "inventory": "D14-S-Z1-05",
+    "squadron": "Starlifters",
+    "slot": 10,
+    "aircraft": "Zodiac",
+    "center_cm": [
+      54412.6,
+      11585.1,
+      -4775.8
+    ]
+  },
+  "D14-P-R1-01": {
+    "inventory": "D14-P-R1-01",
+    "squadron": "Warbirds",
+    "slot": 9,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -8000.0,
+      -6100.0,
+      -5240.4
+    ]
+  },
+  "D14-P-R1-02": {
+    "inventory": "D14-P-R1-02",
+    "squadron": "Warbirds",
+    "slot": 10,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -2400.0,
+      -6100.0,
+      -5240.4
+    ]
+  },
+  "D14-P-R1-03": {
+    "inventory": "D14-P-R1-03",
+    "squadron": "Warbirds",
+    "slot": 11,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      3200.0,
+      -6100.0,
+      -5240.4
+    ]
+  },
+  "D14-S-R1-01": {
+    "inventory": "D14-S-R1-01",
+    "squadron": "Warbirds",
+    "slot": 12,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -8000.0,
+      6100.0,
+      -5240.4
+    ]
+  },
+  "D14-S-R1-02": {
+    "inventory": "D14-S-R1-02",
+    "squadron": "Warbirds",
+    "slot": 13,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      -2400.0,
+      6100.0,
+      -5240.4
+    ]
+  },
+  "D14-S-R1-03": {
+    "inventory": "D14-S-R1-03",
+    "squadron": "Warbirds",
+    "slot": 14,
+    "aircraft": "Thunderbolt",
+    "center_cm": [
+      3200.0,
+      6100.0,
+      -5240.4
+    ]
+  }
+}

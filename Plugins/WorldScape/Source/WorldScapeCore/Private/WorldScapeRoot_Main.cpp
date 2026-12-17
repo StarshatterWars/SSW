@@ -718,6 +718,16 @@ void AWorldScapeRoot::UpdateFoliageData()
 // ----------------------------------------------------------------------------
 void AWorldScapeRoot::CleanComponents()
 {
+	// A rebuild can happen mid-generation. Workers borrow the old LODs and
+	// their triangle arrays, so drain them before changing any source data.
+	for (auto* Task : LodGenerationThreadPool)
+	{
+		if (!Task->Cancel())
+			Task->EnsureCompletion();
+		delete Task;
+	}
+	LodGenerationThreadPool.Reset();
+
 	if (GenerationType == EWorldScapeType::Planet)
 	{
 		PlanetScaleCode = PlanetScale;
@@ -1787,17 +1797,16 @@ void AWorldScapeRoot::UpdatePosition()
 // ----------------------------------------------------------------------------
 void AWorldScapeRoot::CheckForLodGeneration()
 {
-	bool DoneGenerating = true;
-	
-	for (const TPair<UWorldScapeLod*, bool>& Pair : WorldScapeLodInGeneration)
-	{
-		if (!Pair.Value)
-		{
-			DoneGenerating = false;
-			break;
-		}
-	}
-	if (DoneGenerating)
+	// Poll without blocking normal frames. Only the game thread accesses
+	// the generation map, including while new tasks are being scheduled.
+	for (auto* Task : LodGenerationThreadPool)
+		if (!Task->IsDone())
+			return;
+
+	for (auto* Task : LodGenerationThreadPool)
+		delete Task;
+	LodGenerationThreadPool.Reset();
+
 	{
 		bool updateMaterial = false;
 
@@ -1809,8 +1818,6 @@ void AWorldScapeRoot::CheckForLodGeneration()
 				updateMaterial = true;
 			}
 		}
-		LodGenerationThreadPool.Empty();
-
 		TransformKeeper->UpdateBounds();
 		WorldScapeLodInGeneration.Empty();
 

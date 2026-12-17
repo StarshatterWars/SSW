@@ -12,7 +12,8 @@ inline void Install(USceneComponent& Root, UInstancedStaticMeshComponent& Part)
     const UStaticMesh* Mesh = Part.GetStaticMesh();
     if (!Mesh) return;
     const bool bLetters = Mesh->GetFName() == TEXT("SM_OrionRegistry");
-    if (bLetters || Mesh->GetFName() == TEXT("OrionHullTwoDorsalWindows"))
+    if (bLetters || Mesh->GetFName() == TEXT("OrionHullTwoDorsalWindows") ||
+        Mesh->GetFName() == TEXT("OrionHullCommandWindows"))
         Part.SetLightingChannels(true, false, true);
     if (!bLetters || Root.GetNetMode() == NM_DedicatedServer) return;
     for (const double Side : {-1., 1.})

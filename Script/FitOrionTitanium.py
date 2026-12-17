@@ -155,7 +155,7 @@ edit.recompile_material(material)
 if globals().get('INSTALL',False):
     layout=assets.load_asset(root+'/LaunchBay/DA_OrionLaunchBay')
     groups=list(layout.get_editor_property('mesh_groups'))
-    hull,=[g for g in groups if g.get_editor_property('mesh') and g.get_editor_property('mesh').get_name()=='OrionHullTwoDorsalWindows']
+    hull,=[g for g in groups if g.get_editor_property('mesh') and g.get_editor_property('mesh').get_name() in ('OrionHullTwoDorsalWindows','OrionHullCommandWindows')]
     slots=list(hull.get_editor_property('materials'))
     assert slots[0].get_name() in ('M_OrionHullAztecMatteInterior','M_OrionTitanium')
     slots[0]=material

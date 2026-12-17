@@ -344,7 +344,7 @@ def export_layout(player_start):
                if key[-1] and not any('/M_OrionDeckBand' in material for material in key[1])) == 10
     assert all(len(group) == 2 for key, group in groups.items() if key[2] >= 0)
     assert any(any(name in key[0] for name in ("SM_OrionHullForwardWindows", "SM_OrionHullThreeLevelBridge",
-                                               "OrionHullDeck14SeamRepair", "OrionHullTwoDorsalWindows")) for key in groups)
+                                               "OrionHullDeck14SeamRepair", "OrionHullTwoDorsalWindows", "OrionHullCommandWindows")) for key in groups)
     assert any("/OrionMarsOperations/" in key[0] and "OfficeDesk" in key[0] for key in groups), "furnishings not loaded"
     base_materials = set()
     for path in sorted(materials_seen):

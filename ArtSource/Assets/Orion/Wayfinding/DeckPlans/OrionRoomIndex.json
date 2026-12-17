@@ -58051,15 +58051,6 @@
                 299.81,
                 0.06
               ]
-            },
-            {
-              "model": "ServiceRack",
-              "yaw": 90,
-              "pivot_cm": [
-                1055.23,
-                158.12,
-                3.99
-              ]
             }
           ],
           "branch": "Flight"
@@ -58149,15 +58140,6 @@
                 -1055.66,
                 299.81,
                 0.06
-              ]
-            },
-            {
-              "model": "ServiceRack",
-              "yaw": 90,
-              "pivot_cm": [
-                1055.23,
-                158.12,
-                3.99
               ]
             },
             {
@@ -58334,15 +58316,7 @@
               "count": 2
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
-              "count": 3
-            },
-            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
-              "count": 1
-            },
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 1
             }
           ],
@@ -58436,19 +58410,11 @@
               "count": 5
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
-              "count": 4
-            },
-            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
               "count": 2
             },
             {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionVerticalDisplay.SM_OrionVerticalDisplay",
-              "count": 1
-            },
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 1
             }
           ],
@@ -58509,15 +58475,7 @@
               "count": 1
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
-              "count": 2
-            },
-            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
-              "count": 1
-            },
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 1
             }
           ],
@@ -58548,15 +58506,7 @@
               "count": 2
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
-              "count": 2
-            },
-            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
-              "count": 2
-            },
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
               "count": 2
             },
             {
@@ -58611,16 +58561,8 @@
               "count": 3
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
-              "count": 2
-            },
-            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
               "count": 2
-            },
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
-              "count": 1
             }
           ],
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Maintenance.BP_OrionDeck11Maintenance_C"

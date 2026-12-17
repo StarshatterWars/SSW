@@ -71,13 +71,20 @@ namespace OrionDutyCrew
                 { return Prop.Mesh && Prop.Mesh->GetFName() == Name; });
         };
         const double Side = Anchor.Y > 0. ? 1. : -1.;
+        // Watch duty belongs to the staffed bank, independent of storage furniture.
+        const auto Near = [](double A, double B) { return FMath::Abs(A-B) < 1.; };
+        const bool bWatchBank =
+            (Near(Anchor.Z,19700.) && Near(FMath::Abs(Anchor.Y),2200.) &&
+                (Near(Anchor.X,-70900.) || Near(Anchor.X,-69300.))) ||
+            (Near(Anchor.Z,14545.) && Near(FMath::Abs(Anchor.Y),1100.) &&
+                (Near(Anchor.X,2200.) || Near(Anchor.X,5600.)));
         if (Anchor.Equals(FVector(-55800,2000,10900), 1.) && Find(TEXT("Fenris_Engineering_Prop_ServerRack05_001")))
         {
             // Work at the end of the bank. The keypad reach is 49 cm at 127 cm height.
             Post.Pose = FTransform(FRotator(0,90,0), FVector(-310,30,0));
             Post.Activity = EActivity::Inspect;
         }
-        else if (Find(TEXT("SM_OrionServiceRack")) && Find(TEXT("Fenris_Bridge_Prop_Seat01_01")) &&
+        else if (bWatchBank && Find(TEXT("Fenris_Bridge_Prop_Seat01_01")) &&
                  Find(TEXT("SM_OfficeDesk_V2")) && Find(TEXT("Fenris_Bridge_Prop_Monitor03_Screen_001")))
         {
             const auto* Seat = Find(TEXT("Fenris_Bridge_Prop_Seat01_01"));

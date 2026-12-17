@@ -24,6 +24,11 @@ grid=list(layout.get_editor_property('mesh_groups'))
 ops='/Game/OrionMarsOperations/Meshes/Furniture/SM_'
 eq='/Game/Models/Orion/RoomEquipment/SM_Orion'
 models={k:assets.load_asset(p) for k,p in dict(desk=ops+'OfficeDesk_V2',seat=ops+'ChairV4',tablet=ops+'TabletComputer',monitor='/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Bridge/Fenris_Bridge_Prop_Monitor02_001',rack=eq+'ServiceRack',bench=eq+'TransitBench',table='/Game/Models/Orion/CommonRooms/SM_OrionEnlistedTable',foot='/Game/Models/Orion/CommonRooms/SM_OrionTableMount',display=eq+'VerticalDisplay').items()}
+for key,suffix in [('liner','InnerOfficeWalls/SM_InterWall_Side_Full_Solid'),
+                   ('ops','ControlDesk/SM_ControlDeskStriaght'),
+                   ('input','ControlDesk/SM_ControlPanel_A')]:
+    models[key]=assets.load_asset('/Game/OrionMarsOperations/Meshes/'+suffix)
+    assert models[key]
 fenris='/Game/VattalusAssets/FenrisFrigate/Models/StaticVariant/Rooms/Bridge/Fenris_Bridge_Prop_'
 for key,name in dict(pilot='Seat01_01',glass='Monitor02_Screen_001',
                      wide='Monitor03_001',wideglass='Monitor03_Screen_001',
@@ -153,6 +158,8 @@ for section_data in units:
         (section_data['area']=='Fleet operations' and abs(y)==11 and x in (22,56))):
         section_data['fit']='signals'
         selected.add(section_data['section'])
+    elif section_data['area']=='Aft watch' and abs(y)==12:
+        selected.add(section_data['section'])
     elif core_only:
         selected.add(section_data['section'])
     elif watch_only:
@@ -192,12 +199,10 @@ for section_data in units:
                         base+=h
                 assert base==234
     elif kind=='signals':
-        # A clear centre aisle separates the two operators. Keep the tall
-        # equipment at the ends of the bank, behind the screen sightline.
+        # Leave both ends open for the command watch. No cargo cages beside operators.
         gaze=-90*side
         for sign in (-1,1):
             dx=sign*155
-            fit('rack',sign*330,-36*side,0,100,96,192,gaze-90)
             fit('foot',dx,0,0,172,82,5)
             fit('desk',dx,0,5,196,94,85,gaze-90)
             fit('pilot',dx,112*side,0,70,100,136,gaze)
@@ -260,6 +265,17 @@ for section_data in units:
         for dx in (-282,-140,140,282):
             fit('rack',dx,0,0,104,124,210,90*side)
         fit('display',0,0,0,92,31,185,90*side)
+    if section_data['area']=='Aft watch':
+        # Fit a wall console on the end opposite the shared cross passage.
+        end=-1 if x==-709 else 1
+        section_data['halfsize_m']=[10,3]
+        section_data['function']=('Watch briefing' if end<0 else 'Mission planning') if kind=='brief' else ('Signals' if end<0 else 'Fleet coordination')
+        fit('liner',end*985,0,0,6,368,268,180 if end>0 else 0)
+        items[-1].set_editor_properties(dict(collision=False,materials=[assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel')]))
+        fit('ops',end*935,0,0,71,200,111,180 if end>0 else 0)
+        if kind=='signals':
+            for shift in (-155,155):
+                fit('input',shift,-28*side,90,18,15,1.6,180 if side<0 else 0)
     assert items,kind
     for item in items:
         m=item.get_editor_property('mesh')

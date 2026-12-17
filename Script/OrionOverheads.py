@@ -57,6 +57,18 @@ for side in (-1,1):
         fit('grilles',x,0,16,322,80,4)
     for y in (-650,350,530):
         fit('ribs',0,y,9,3650,18,10)
+    # Suspended steel bulkheads catch the corridor light above the open aisles.
+    # Keep 2.84 m headroom and leave the central lift shaft clear.
+    def screen(x,y,w,d):
+        fit('ribs',x,y-cy,222,w,d,444)
+        fit('panels',x,y-cy,432,w+2,d+2,22)
+        fit('panels',x,y-cy,73,w+2,d+2,10)
+    for x in range(-1600,1601,400):
+        for y in (600,3120):
+            screen(x,y,395,18)
+    for x in (-1800,1800):
+        for y in (920,1540,2160,2780):
+            screen(x,y,18,615)
 for r in shops['rooms']:
     room=r['code']
     side=r['side']
@@ -99,15 +111,18 @@ path=plans/'OrionOverheads.json'
 lights=list(get(layout,'lights'))
 wash=[(x,s*y,20065) for s in (-1,1) for x in (-71600,-70300,-69000) for y in (3470,4820)]
 wash.extend([(-72450,y,20065) for y in (-2260,-1010,1010,2260)])
-for xyz in wash:
+# The outboard wall lies at roughly 71 m. The old wash ended at 65.7 m.
+wall=[(x,s*6000,20100) for s in (-1,1) for x in (-71600,-70100,-68600)]
+for xyz in wash+wall:
+    intensity,radius=(4100,2800) if xyz in wall else (2450,1750)
     pos=V(*xyz)
     found=[f for f in lights if (get(f,'position')-pos).length()<.1]
     assert len(found)<=1
     if not write:
-        assert found and get(found[0],'intensity')==2450 and get(found[0],'radius')==1750
+        assert found and get(found[0],'intensity')==intensity and get(found[0],'radius')==radius
     elif not found:
         lamp=u.OrionLaunchLight()
-        lamp.set_editor_properties(dict(position=pos,intensity=2450,radius=1750))
+        lamp.set_editor_properties(dict(position=pos,intensity=intensity,radius=radius))
         lights.append(lamp)
 if write:
     layout.set_editor_property('lights',lights)

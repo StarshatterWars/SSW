@@ -70,5 +70,13 @@ for deck in decks.values():
         assert (x,y,z) not in seen,room['code']
         seen.add((x,y,z))
         out.append(f'{{{{{x},{y},{sill}}}, {{{a},{b},{z}}}, {{{nx},{ny},0}}, {rank}, TEXT("{duty}"), TEXT("{room["branch"]}")}}, // {room["code"]} {room["name"]}')
+# The watch rooms use the same clearance as command duty offices.
+for r in json.loads((root/'ArtSource/Assets/Orion/Hull/UpperFit.json').read_text()):
+    if r['area']!='Aft watch':continue
+    a,b,z=[round(v*100) for v in r['center_m']]
+    nx=-1 if a < -70100 else 1
+    x,y=-70100+nx*200,(1 if b>0 else -1)*(1100 if abs(b)==1200 else 2400)
+    rank,duty=rules['duty offices']
+    out.append(f'{{{{{x},{y},{z}}}, {{{a},{b},{z}}}, {{{nx},0,0}}, {rank}, TEXT("{duty}"), TEXT("Command")}}, // D02 F10 {r["function"]}')
 (root/'Source/StarshatterWars/Actors/OrionDoorRules.inl').write_text('\n'.join(out)+'\n',encoding='utf8')
 index.write_text(json.dumps(document,indent=2,ensure_ascii=False)+'\n',encoding='utf8')

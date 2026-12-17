@@ -101,7 +101,10 @@ for code,(obj,key,group,p) in targets.items():
                 for side,n in ((-1,'RotorStand'),(1,'DriveServiceUnit')):
                     added.append(machine(n,side*295,222,side))
                 added.append(machine('FabricationCabinet',-300,507,-1))
-    fs=base[:]
+    # Rolling cages belong in the equipment store, away from work and dining areas.
+    removed=[f for f in base if model(f) in ('SM_OrionServiceRack','SM_CargoRack') and code!='D13-S-02']
+    if verify:assert not removed,code
+    fs=[f for f in base if f not in removed]
     for f in added:
         b=bounds(f)
         for other in fs:
@@ -119,7 +122,7 @@ for code,(obj,key,group,p) in targets.items():
     u.log(f'SHOP_CHECK {code} {roles[code]} props={len(fs)} aisle_cm=320')
     row=next(r for r in rooms if r['code']==code)
     record=next(a for a in index['13']['authored_room_actors'] if a['actor']==row['authored_room_actors'][0])
-    if added:
+    if added or removed:
         record['contents']=[dict(asset=a,count=n) for a,n in sorted(Counter(map(asset,fs)).items())]
         row['wall_stations']=[w for w in row.get('wall_stations',[]) if any(model(f).endswith(w['model']) for f in fs)]
         p.set_editor_property('furnishings',fs)

@@ -19,25 +19,34 @@ get = lambda o, name: o.get_editor_property(name)
 groups = list(get(layout,'mesh_groups'))
 lights = list(get(layout,'lights'))
 panels, rails, caps, records = [], [], [], []
-def panel(deck, room, x,y,z,length,h):
-    records.append(dict(deck=deck,room=room,center_cm=[x,y,z+h/2],size_cm=[18,length,h]))
+def panel(deck, room, x,y,z,length,h,along_x=False):
+    records.append(dict(deck=deck,room=room,center_cm=[x,y,z+h/2],size_cm=[length,18,h] if along_x else [18,length,h]))
     def box(dst,dx,dy,dz,w,l,height):
+        if along_x:dx,dy,w,l=dy,dx,l,w
         dst.append(u.Transform(location=V(x+dx,y+dy,z+dz),scale=V(w/100,l/100,height/100)))
     box(panels,0,0,h/2,18,length,h)
     for dz,height in ((10,20),(112,10),(h-7,14)):
-        box(rails,0,0,dz,19,length-8,height)
+        box(rails,0,0,min(dz,h-5),19,length-8,height)
     for side in (-1,1):
         box(caps,0,side*(length/2-2),h/2,20,4,h)
+# Open cross-passage to both stair approaches, between the two banks.
+# Each watch room has its own inward-facing 3 m bulkhead opening.
 for side in (-1,1):
-    for x in (-71480,-70370,-68720):
-        panel(2,'Aft watch',x,side*2160,19700,540,254)
+    for outer,jamb in ((-71900,-70300),(-68300,-69900)):
+        mid=(outer+jamb)/2
+        for y in (600,1650,3120):
+            panel(2,'Aft watch',mid,side*y,19700,1582,284,True)
+        panel(2,'Aft watch',outer,side*1860,19700,2538,284)
+        for lo,hi in ((591,950),(1250,2250),(2550,3129)):
+            panel(2,'Aft watch',jamb,side*(lo+hi)/2,19700,hi-lo,284)
+        for y in (1100,2400):
+            panel(2,'Aft watch lintel',jamb,side*y,19940,300,44)
 shops=json.loads((plans/'OrionDeckPackPlacement.json').read_text())['13']
 for r in shops['rooms']:
     x,y=r['door']
     for offset in (-430,430):
         panel(13,r['code'],x*100+offset,y*100+r['side']*500,shops['floor'],360,248)
-assert len(panels)==18
-
+assert len(panels)==48
 # Only replace this generator's three complete groups, identified by their anchors.
 lens=u.load_asset('/Game/Models/Orion/Corridors/M_OrionCeilingLens_Emissive')
 old_lens=lens
@@ -74,15 +83,21 @@ for side in (-1,1):
 specs=((steel,panels,True),(trim,rails,False),(edge,caps,False),
        (trim,cases,False),(lens,lenses,False),(edge,mounts,False))
 for material,ts,solid in specs:
+    # Old layouts started with the short screen at the port watch desk.
+    counts={len(ts)}
+    if not check and (ts is panels or ts is rails or ts is caps):
+        counts.update(n * len(ts) // len(panels) for n in (18,38))
     matches=[]
     for g in groups:
         if get(g,'mesh')!=cube or list(get(g,'materials')) not in ([[material],[old_lens]] if material==lens and not check else [[material]]):continue
         prev=list(get(g,'transforms'))
-        if len(prev)==len(ts) and (prev[0].translation-ts[0].translation).length()<.1:
+        if len(prev) in counts and ((prev[0].translation-ts[0].translation).length()<.1 or
+                (not check and len(prev)!=len(ts) and abs(prev[0].translation.x+71480)<1)):
             matches.append(g)
     assert len(matches)<=1
     if check:
         assert len(matches)==1 and get(matches[0],'walk_collision')==solid
+        assert len(get(matches[0],"transforms"))==len(ts)
         for a,b in zip(get(matches[0],'transforms'),ts):
             assert (a.translation-b.translation).length()<.1 and (a.scale3d-b.scale3d).length()<.001
     for g in matches:groups.remove(g)
@@ -110,11 +125,18 @@ for g in groups:
     for t in get(g,'transforms'):
         if abs(t.translation.x)>48000 or abs(t.scale3d.x)>100:inspect(m,t,'structure')
 rooms_checked=0
+watch_checked=0
 batches=[get(layout,'officer_quarters')]
 batches.extend(get(get(ref,'asset'),'rooms') for ref in get(layout,'interior_sections'))
 for rooms in batches:
     for room in rooms:
         t=get(room,'transform')
+        if check and any((t.translation-V(x,side*y,z)).length()<1
+                         for side in (-1,1) for x,y,z in
+                         ((-70900,2200,19700),(-69300,2200,19700),(2200,1100,14545),(5600,1100,14545))):
+            items=get(room,'furnishings')
+            assert items and not any(get(f,'mesh').get_name()=='SM_OrionServiceRack' for f in items)
+            watch_checked+=1
         if not (abs(t.translation.z-19700)<2 or abs(t.translation.z+2034)<2):continue
         if abs(t.translation.z+2034)<2 and any(abs(t.translation.x-r['door'][0]*100)<1 and abs(t.translation.y-r['door'][1]*100)<1 for r in shops['rooms']):rooms_checked+=1
         fs=get(room,'furnishings') or get(u.get_default_object(get(room,'room_class')),'furnishings')
@@ -126,8 +148,20 @@ for mat,ts,solid in specs:
     group.set_editor_properties(dict(mesh=cube,materials=[mat],transforms=ts,walk_collision=solid))
     groups.append(group)
 u.log(f'PARTITIONS ceiling={len(cases)} rooms={rooms_checked} total={len(records)}')
+# Light the public stair approaches without affecting the bridge or flight deck.
+for x in range(-71700,-67499,300):
+    for side in (-1,1):
+        at=V(x,side*440,19972)
+        old=[f for f in lights if (get(f,'position')-at).length()<.1]
+        if check:assert len(old)==1 and get(old[0],'intensity')==679
+        if not old:
+            lamp=u.OrionLaunchLight()
+            lamp.set_editor_properties(dict(position=at,intensity=679,radius=1000))
+            lights.append(lamp)
 if save:
+    layout.set_editor_property('lights',lights)
     layout.set_editor_property("mesh_groups",groups)
     assert u.EditorAssetLibrary.save_loaded_asset(layout,False)
     (plans/'OrionWatchPartitions.json').write_text(json.dumps(records,indent=2)+'\n')
+if check:assert watch_checked==8,watch_checked
 if check:assert json.loads((plans/'OrionWatchPartitions.json').read_text())==records

@@ -138,7 +138,14 @@ def install(verify_only):
             for slot, bounds in enumerate(stalls, 1):
                 key = f"D14-{code}-F{tier}-{slot:02}"
                 mesh = meshes[DATA["assignments"][key]["design"]]
-                park(key, bounds, floor, 180 if mirror>0 else 0, samples[mesh])
+                # Four live inventory slots are staged in the Deck 13 ready bays.
+                if code=='P' and tier==1 and 9<=slot<=12:
+                    ready_side=-1 if slot<11 else 1
+                    x=570 if slot%2 else 625
+                    park(key,(x-25,ready_side*98-15,x+25,ready_side*98+15),-2034.1747139,
+                         180 if ready_side>0 else 0,samples[mesh])
+                else:
+                    park(key, bounds, floor, 180 if mirror>0 else 0, samples[mesh])
             aisles = bank["taxi_aisles"] if tier == 1 else bank["upper_taxi_aisles"]
             for footprint in aisles+[bank["fighter_lift_footprint"]]:
                 reserved.append(volume(cube, box_transform(footprint, floor, floor+740)))

@@ -871,6 +871,20 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
     }
 
+    // The stair cross-passage stays public. Only the eight watch rooms have hatches.
+    for (int Side : {-1, 1})
+        for (int X : {-70300, -69900})
+            for (int Y : {1100, 2400})
+            {
+                const FVector Center(X, Side * Y, 19805.);
+                const FTransform Mount(FRotator(0., X < -70100 ? 90. : -90., 0.), Center);
+                if (auto* Hatch = AOrionHatchActor::InstallAtOpening(*GetOwner(),
+                    Mount * GetComponentTransform(), Center, EOrionHatchType::Bulkhead, 300., 240., false))
+                {
+                    Hatch->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
+                    CrewDoors.Add(Hatch);
+                }
+            }
     for (const FTransform& Placement : Layout->CrewBulkheadDoors)
     {
         const FTransform WorldMount = Placement * GetComponentTransform();
@@ -1048,6 +1062,13 @@ void UOrionLaunchBayComponent::InstallInspectionZodiac()
     InspectionZodiac = Zodiac;
 }
 
+static void RemoveParkedAirframe(UStaticMeshComponent* Aircraft)
+{
+    while (!Aircraft->GetAttachChildren().IsEmpty())
+        Aircraft->GetChildComponent(0)->DestroyComponent();
+    Aircraft->DestroyComponent();
+}
+
 void UOrionLaunchBayComponent::RefreshAircraftBerths()
 {
     const auto* CarrierActor = Cast<AShipActor>(GetOwner());
@@ -1079,11 +1100,38 @@ void UOrionLaunchBayComponent::RefreshAircraftBerths()
             Aircraft->SetCanEverAffectNavigation(false);
             Aircraft->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
             Aircraft->RegisterComponent();
+            const auto& Gear = ActiveLayout->FalconParkingGear;
+            if (Berth.Design == FName(TEXT("Falcon")) && Gear.Num() == 3 && Gear[0] && Gear[1] && Gear[2])
+            {
+                // The stored berth sits on the belly. Lift it by the deployed gear clearance.
+                const double Ground = -37. + Gear[0]->GetBoundingBox().Min.Z;
+                const double Lift = (Berth.Mesh->GetBoundingBox().Min.Z - Ground) * Berth.Transform.GetScale3D().Z;
+                Aircraft->AddRelativeLocation(FVector(0., 0., Lift));
+                // Falcon hull coordinates have the nose along local -Y.
+                const FVector Axles[] = {{0., -120., 0.}, {-40., 75., 0.}, {40., 75., 0.}};
+                for (int32 Wheel = 0; Wheel < 3; ++Wheel)
+                {
+                    UStaticMeshComponent* Leg = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+                    Leg->SetupAttachment(Aircraft);
+                    Leg->SetMobility(EComponentMobility::Movable);
+                    Leg->SetStaticMesh(Gear[Wheel]);
+                    Leg->SetRelativeLocation(Axles[Wheel] + FVector(0., 0., Ground - Gear[Wheel]->GetBoundingBox().Min.Z));
+                    Leg->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    Leg->SetCanEverAffectNavigation(false);
+                    Leg->RegisterComponent();
+                }
+            }
             ParkedAircraft.Add(Berth.BerthId, Aircraft);
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+            if (FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")))
+                UE_LOG(LogTemp, Display, TEXT("OrionParked %s slot=%d %s %s"),
+                    *Berth.Squadron.ToString(), Berth.Slot, *Berth.Design.ToString(),
+                    *Berth.Transform.GetLocation().ToString());
+#endif
         }
         else if (!bOccupied && Aircraft)
         {
-            Aircraft->DestroyComponent();
+            RemoveParkedAirframe(Aircraft);
             ParkedAircraft.Remove(Berth.BerthId);
         }
     }
@@ -2494,7 +2542,7 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     GetWorld()->GetTimerManager().ClearTimer(AircraftBerthTimer);
     for (const auto& Entry : ParkedAircraft)
         if (IsValid(Entry.Value))
-            Entry.Value->DestroyComponent();
+            RemoveParkedAirframe(Entry.Value);
     ParkedAircraft.Reset();
     if (UGameInstance* Game = GetWorld()->GetGameInstance())
         if (UTimerSubsystem* Clock = Game->GetSubsystem<UTimerSubsystem>())

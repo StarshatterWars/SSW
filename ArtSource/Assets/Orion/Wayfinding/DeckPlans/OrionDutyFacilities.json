@@ -1,0 +1,552 @@
+[
+  {
+    "id": "D01-PFB",
+    "deck": 1,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      8250,
+      -900,
+      17360
+    ]
+  },
+  {
+    "id": "D01-PFH",
+    "deck": 1,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      7700,
+      -900,
+      17360
+    ]
+  },
+  {
+    "id": "D01-SFB",
+    "deck": 1,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      7750,
+      900,
+      17360
+    ]
+  },
+  {
+    "id": "D01-SFH",
+    "deck": 1,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      8300,
+      900,
+      17360
+    ]
+  },
+  {
+    "id": "D01-PAB",
+    "deck": 1,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      -69750,
+      -1500,
+      20450
+    ]
+  },
+  {
+    "id": "D01-PAH",
+    "deck": 1,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      -70300,
+      -1500,
+      20450
+    ]
+  },
+  {
+    "id": "D01-SAB",
+    "deck": 1,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      -70250,
+      1500,
+      20450
+    ]
+  },
+  {
+    "id": "D01-SAH",
+    "deck": 1,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      -69700,
+      1500,
+      20450
+    ]
+  },
+  {
+    "id": "D02-PFB",
+    "deck": 2,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      10750,
+      -2000,
+      16560
+    ]
+  },
+  {
+    "id": "D02-PFH",
+    "deck": 2,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      10200,
+      -2000,
+      16560
+    ]
+  },
+  {
+    "id": "D02-SFB",
+    "deck": 2,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      10250,
+      2000,
+      16560
+    ]
+  },
+  {
+    "id": "D02-SFH",
+    "deck": 2,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      10800,
+      2000,
+      16560
+    ]
+  },
+  {
+    "id": "D02-PAB",
+    "deck": 2,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      -70550,
+      -3400,
+      19700
+    ]
+  },
+  {
+    "id": "D02-PAH",
+    "deck": 2,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      -71100,
+      -3400,
+      19700
+    ]
+  },
+  {
+    "id": "D02-SAB",
+    "deck": 2,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      -71050,
+      3400,
+      19700
+    ]
+  },
+  {
+    "id": "D02-SAH",
+    "deck": 2,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      -70500,
+      3400,
+      19700
+    ]
+  },
+  {
+    "id": "D03-PFB",
+    "deck": 3,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      8450,
+      -2200,
+      14545
+    ]
+  },
+  {
+    "id": "D03-PFH",
+    "deck": 3,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      7900,
+      -2200,
+      14545
+    ]
+  },
+  {
+    "id": "D03-SFB",
+    "deck": 3,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      7950,
+      2200,
+      14545
+    ]
+  },
+  {
+    "id": "D03-SFH",
+    "deck": 3,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      8500,
+      2200,
+      14545
+    ]
+  },
+  {
+    "id": "D04-PFB",
+    "deck": 4,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      11750,
+      -1300,
+      10900
+    ]
+  },
+  {
+    "id": "D04-PFH",
+    "deck": 4,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      11200,
+      -1300,
+      10900
+    ]
+  },
+  {
+    "id": "D04-SFB",
+    "deck": 4,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      11250,
+      1300,
+      10900
+    ]
+  },
+  {
+    "id": "D04-SFH",
+    "deck": 4,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      11800,
+      1300,
+      10900
+    ]
+  },
+  {
+    "id": "D05-PFB",
+    "deck": 5,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      6600,
+      -1800,
+      7200
+    ]
+  },
+  {
+    "id": "D05-SFB",
+    "deck": 5,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      6600,
+      1800,
+      7200
+    ]
+  },
+  {
+    "id": "D06-PFB",
+    "deck": 6,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      6600,
+      -1800,
+      5100
+    ]
+  },
+  {
+    "id": "D06-SFB",
+    "deck": 6,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      6600,
+      1800,
+      5100
+    ]
+  },
+  {
+    "id": "D07-PFB",
+    "deck": 7,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      6600,
+      -1800,
+      3800
+    ]
+  },
+  {
+    "id": "D07-SFB",
+    "deck": 7,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      6600,
+      1800,
+      3800
+    ]
+  },
+  {
+    "id": "D08-PFB",
+    "deck": 8,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      6600,
+      -1800,
+      2825
+    ]
+  },
+  {
+    "id": "D08-SFB",
+    "deck": 8,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      6600,
+      1800,
+      2825
+    ]
+  },
+  {
+    "id": "D09-PFB",
+    "deck": 9,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      6600,
+      -1800,
+      1830
+    ]
+  },
+  {
+    "id": "D09-SFB",
+    "deck": 9,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      6600,
+      1800,
+      1830
+    ]
+  },
+  {
+    "id": "D10-PFB",
+    "deck": 10,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      6600,
+      -1700,
+      185.8252861
+    ]
+  },
+  {
+    "id": "D10-SFB",
+    "deck": 10,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      6600,
+      1700,
+      185.8252861
+    ]
+  },
+  {
+    "id": "D11-PFB",
+    "deck": 11,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      5900,
+      -2100,
+      -234.1747139
+    ]
+  },
+  {
+    "id": "D11-SFB",
+    "deck": 11,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      5900,
+      2100,
+      -234.1747139
+    ]
+  },
+  {
+    "id": "D12-PFB",
+    "deck": 12,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      37250,
+      -6800,
+      -654.1747139
+    ]
+  },
+  {
+    "id": "D12-PFH",
+    "deck": 12,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      36700,
+      -6800,
+      -654.1747139
+    ]
+  },
+  {
+    "id": "D12-SFB",
+    "deck": 12,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      36750,
+      6800,
+      -654.1747139
+    ]
+  },
+  {
+    "id": "D12-SFH",
+    "deck": 12,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      37300,
+      6800,
+      -654.1747139
+    ]
+  },
+  {
+    "id": "D13-PFB",
+    "deck": 13,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      54850,
+      -12200,
+      -2034.1747139
+    ]
+  },
+  {
+    "id": "D13-PFH",
+    "deck": 13,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      54300,
+      -12200,
+      -2034.1747139
+    ]
+  },
+  {
+    "id": "D13-SFB",
+    "deck": 13,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      54350,
+      12200,
+      -2034.1747139
+    ]
+  },
+  {
+    "id": "D13-SFH",
+    "deck": 13,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      54900,
+      12200,
+      -2034.1747139
+    ]
+  },
+  {
+    "id": "D14-PAB",
+    "deck": 14,
+    "type": "Break room",
+    "side": -1,
+    "sill_cm": [
+      -74750,
+      -5200,
+      -5500
+    ]
+  },
+  {
+    "id": "D14-PAH",
+    "deck": 14,
+    "type": "Head",
+    "side": -1,
+    "sill_cm": [
+      -75300,
+      -5200,
+      -5500
+    ]
+  },
+  {
+    "id": "D14-SAB",
+    "deck": 14,
+    "type": "Break room",
+    "side": 1,
+    "sill_cm": [
+      -75250,
+      5200,
+      -5500
+    ]
+  },
+  {
+    "id": "D14-SAH",
+    "deck": 14,
+    "type": "Head",
+    "side": 1,
+    "sill_cm": [
+      -74700,
+      5200,
+      -5500
+    ]
+  }
+]

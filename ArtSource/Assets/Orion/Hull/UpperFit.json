@@ -137,11 +137,12 @@
       197
     ],
     "halfsize_m": [
-      4,
-      2.6
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_N1_P49",
-    "props": 16
+    "props": 18,
+    "function": "Watch briefing"
   },
   {
     "deck": 2,
@@ -153,11 +154,12 @@
       197
     ],
     "halfsize_m": [
-      4,
-      2.6
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_P1_P49",
-    "props": 16
+    "props": 18,
+    "function": "Watch briefing"
   },
   {
     "deck": 1,
@@ -201,11 +203,12 @@
       197
     ],
     "halfsize_m": [
-      5,
-      2.1
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_N1_P49",
-    "props": 18
+    "props": 20,
+    "function": "Signals"
   },
   {
     "deck": 2,
@@ -217,11 +220,12 @@
       197
     ],
     "halfsize_m": [
-      5,
-      2.1
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_P1_P49",
-    "props": 18
+    "props": 20,
+    "function": "Signals"
   },
   {
     "deck": 1,
@@ -265,11 +269,12 @@
       197
     ],
     "halfsize_m": [
-      4,
-      2.6
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_N1_P49",
-    "props": 16
+    "props": 18,
+    "function": "Mission planning"
   },
   {
     "deck": 2,
@@ -281,11 +286,12 @@
       197
     ],
     "halfsize_m": [
-      4,
-      2.6
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_P1_P49",
-    "props": 16
+    "props": 18,
+    "function": "Mission planning"
   },
   {
     "deck": 1,
@@ -329,11 +335,12 @@
       197
     ],
     "halfsize_m": [
-      5,
-      2.1
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_N1_P49",
-    "props": 18
+    "props": 20,
+    "function": "Fleet coordination"
   },
   {
     "deck": 2,
@@ -345,11 +352,12 @@
       197
     ],
     "halfsize_m": [
-      5,
-      2.1
+      10,
+      3
     ],
     "section": "DA_OrionRooms_P0_P1_P49",
-    "props": 18
+    "props": 20,
+    "function": "Fleet coordination"
   },
   {
     "deck": 4,
@@ -1469,7 +1477,7 @@
       2.6
     ],
     "section": "DA_OrionRooms_P5_N1_P36",
-    "props": 18
+    "props": 16
   },
   {
     "deck": 3,
@@ -1485,7 +1493,7 @@
       2.6
     ],
     "section": "DA_OrionRooms_P5_P1_P36",
-    "props": 18
+    "props": 16
   },
   {
     "deck": 3,
@@ -1597,7 +1605,7 @@
       2.6
     ],
     "section": "DA_OrionRooms_P5_N1_P36",
-    "props": 18
+    "props": 16
   },
   {
     "deck": 3,
@@ -1613,7 +1621,7 @@
       2.6
     ],
     "section": "DA_OrionRooms_P5_P1_P36",
-    "props": 18
+    "props": 16
   },
   {
     "deck": 3,

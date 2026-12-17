@@ -431,3 +431,11 @@
 {{75900,-4900,-5500}, {75900,-4900,-5500}, {0,-1,0}, 0, TEXT(""), TEXT("Logistics")}, // D14-P-14 Cargo inspection
 {{-79300,4900,-5500}, {-79300,4900,-5500}, {0,1,0}, 0, TEXT(""), TEXT("Engineering")}, // D14-S-15 Engineering spares
 {{75900,4900,-5500}, {75900,4900,-5500}, {0,1,0}, 0, TEXT(""), TEXT("Logistics")}, // D14-S-16 Cargo inspection
+{{-70300,-1100,19700}, {-70900,-1200,19700}, {-1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Watch briefing
+{{-70300,1100,19700}, {-70900,1200,19700}, {-1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Watch briefing
+{{-70300,-2400,19700}, {-70900,-2200,19700}, {-1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Signals
+{{-70300,2400,19700}, {-70900,2200,19700}, {-1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Signals
+{{-69900,-1100,19700}, {-69300,-1200,19700}, {1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Mission planning
+{{-69900,1100,19700}, {-69300,1200,19700}, {1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Mission planning
+{{-69900,-2400,19700}, {-69300,-2200,19700}, {1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Fleet coordination
+{{-69900,2400,19700}, {-69300,2200,19700}, {1,0,0}, 2, TEXT("Command"), TEXT("Command")}, // D02 F10 Fleet coordination

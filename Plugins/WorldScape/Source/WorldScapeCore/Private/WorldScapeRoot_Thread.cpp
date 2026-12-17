@@ -618,7 +618,7 @@ void LodGenerationThread::DoWork()
 
 		OffSetHelper = OldRelativePosition - RelativePosition;
 	}
-	if (IsValid(RootRef) && IsValid(WorldScapeLodRef) && RootRef->WorldScapeLodInGeneration.Contains(WorldScapeLodRef))
+	if (IsValid(RootRef) && IsValid(WorldScapeLodRef))
 	{
 		WorldScapeLodRef->SetRelativePosition(RelativePosition);
 	}
@@ -641,12 +641,6 @@ void LodGenerationThread::DoWork()
 		if (AltitudeLod < 0) AltitudeLod = 0;
 
 		WorldScapeLodRef->SetMeshLod(Lod + AltitudeLod);
-
-		if (RootRef->WorldScapeLodInGeneration.Contains(WorldScapeLodRef))
-		{
-			RootRef->WorldScapeLodInGeneration[WorldScapeLodRef] = true;
-		}
-
 	}
 
 	MainPatch.CleanData();

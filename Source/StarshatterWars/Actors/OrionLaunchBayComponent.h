@@ -275,6 +275,10 @@ public:
     UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
     TArray<FOrionAircraftBerth> AircraftBerths;
 
+    UPROPERTY(EditAnywhere, Category = "Aircraft Parking")
+    TArray<TObjectPtr<UStaticMesh>> FalconParkingGear;
+
+
     UPROPERTY(EditAnywhere, Category = "Launch Bay")
     TArray<FOrionLaunchLight> Lights;
 

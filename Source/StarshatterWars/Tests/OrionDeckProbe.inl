@@ -20,8 +20,11 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         FString User;
         if (!FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) ||
             !FParse::Value(FCommandLine::Get(), TEXT("UserDir="), User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
+        int32 Deck = 0;
+        if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && Deck != 2 && Deck != 13 && Deck != 14) return;
+        const bool Bays = Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Samples=TArray<double>()](float) mutable {
+            [Deck, Bays, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -55,7 +58,16 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             }
             if (!Start) Start=Now;
             const int T=int(Now-Start);
-            if ((T>=16 && T<30) || (T>=41 && T<55) || (T>=66 && T<80))
+            // Leave teleport, room streaming and screenshots outside the walking samples.
+            const int Duration = Deck == 2 ? 13 : 5;
+            const int SlotLength = Duration + 8;
+            const int Leg = (T-7) / SlotLength;
+            const int Phase = (T-7) % SlotLength;
+            const int ReviewTime = T-7-2*SlotLength;
+            const bool Moving = Deck ? (((Deck!=2 || Leg<2) && Phase >= 4 && Phase < Duration + 3) ||
+                (Deck==2 && ReviewTime>=14 && ReviewTime<20)) :
+                ((T>=16 && T<30) || (T>=41 && T<55) || (T>=66 && T<80));
+            if (Moving)
             {
                 if (!FApp::HasFocus()) ++Miss;
                 if (Previous>0.) Samples.Add(1000.*(Now-Previous));
@@ -96,6 +108,48 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 UE_LOG(LogTemp,Display,TEXT("OrionResolution %s"),*Size.ToString());
                 PC->ConsoleCommand(TEXT("r.ScreenPercentage"));
                 PC->ConsoleCommand(TEXT("r.DynamicRes.OperationMode"));
+            }
+            if (Deck && T>=7)
+            {
+                if (Deck==2 && Leg>=2)
+                {
+                    const int Review = ReviewTime;
+                    if (Review==0) Place(-70430.,5400.,19700.,90.);
+                    if (Review==5) Place(3600.,3150.,16560.,90.);
+                    if (Review==10) Place(3100.,3200.,16560.,0.);
+                    if (Review==13) Key(EKeys::W,true);
+                    if (Review==20) Key(EKeys::W,false);
+                    if (Review==1 || Review==6)
+                        PC->SetControlRotation(B.TransformRotation(FRotator(9.,90.,0.).Quaternion()).Rotator());
+                    if (Review==4 || Review==9 || Review==21)
+                        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/FString::Printf(TEXT("Deck2_Window%d.png"), Review)),true,false);
+                    if (Review>=22) { PC->ConsoleCommand(TEXT("quit")); return false; }
+                    return true;
+                }
+                if (Leg >= (Bays ? 2 : 6))
+                {
+                    PC->ConsoleCommand(TEXT("quit"));
+                    return false;
+                }
+                const int Side = (Deck==2 ? Leg==0 : Leg<3) ? 1 : -1;
+                if (Phase==0)
+                {
+                    if (Deck==14) Place(Leg==0 ? -53800. : -49400.,-14200.,-5500.,-90.);
+                    else if (Bays) Place(57000.,Leg==0 ? 7540. : -7540.,-2034.1747,Leg==0 ? 90. : -90.);
+                    else if (Deck==2) Place(-70100., Side*2640.,19700.,-Side*90.);
+                    else
+                    {
+                        constexpr double Centers[] = {57500.,60700.,64000.};
+                        Place(Centers[Leg%3],Side*13090.,-2034.1747,-Side*90.);
+                    }
+                }
+                if (Phase==3) Key(EKeys::W,true);
+                if (Phase==Duration+3) Key(EKeys::W,false);
+                if (Phase==Duration+4 && Bays) Look(Deck==14 ? -30. : Leg==0 ? 21. : -21.);
+                if (Phase==Duration+4 && !Bays) Look(Deck==2 ? 0. : Side*62.);
+                if (Phase==Duration+3 || Phase==Duration+6)
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/FString::Printf(TEXT("Deck%d_Leg%d_%d.png"),Deck,Leg,Phase)),true,false);
+                return true;
             }
             if (T==7) Place(-78800,-6700,-234.1747,0);
             if (T==32) Place(-70400,3100,-234.1747,90);

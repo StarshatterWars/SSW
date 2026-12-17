@@ -49,3 +49,11 @@ Editor build 20261217-181841Z applies Deck 11 corridor direct lighting, local li
 - [ ] Inspect the dark far wall in Deck 2 aft watch from player height.
 - [ ] Check Deck 13 ceiling highlights and sign readability from the approaches in game.
 - [ ] Verify frame times in the foreground after cooling. Complete deck sign-off before deployment.
+
+## Phase 7 command spaces and fighter apron, editor 20261217-201945Z
+
+- [x] Door permissions, bridge lift stops, bulkhead, parking inventory, recovery lighting and watch crew automation passed.
+- [x] Checked both Deck 13 ready approaches through the launcher at native 1080p. Both finished grounded at local Z -1942.025 cm. The new ceiling, landing gear and floor plates were visible.
+- [ ] Performance remains below target. Starboard 48.81 FPS with p95 26.44 ms, port 44.45 FPS with p95 34.92 ms. Only 18 of 371 measured frames met 16.67 ms. Character materials were still loading in the captures.
+- [ ] Inspect edge joins in game. SurveyOrionSeams.py exports installed layout triangles. Run BuildOrionSeams.py with Shapely 2.2 and NumPy, ExportOrionSeams.py in Blender, then FitOrionSeams.py with -FitSeams in Unreal. The strips cover exterior edges within 2 m on D01–11 and D14. The D12 and D13 internal platforms are separate. This is not a watertight hull certification.
+- [ ] Check all service spaces, parking clearances, tug alignment and aircraft transfer paths. Reapply OrionReadyBays.py with -FitReadyBays after regenerating the berth inventory.
