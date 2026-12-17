@@ -125,12 +125,14 @@ protected:
     void EndPlay(const EEndPlayReason::Type Reason) override;
 
 public:
+    bool HasPlacedFurnishings() const;
     void InstallClubBand();
 
 private:
     void UpdateClubBand();
     void StopClubBand();
     FTimerHandle BandTimer;
+    TSharedPtr<struct FStreamableHandle> BandAssets;
     TWeakObjectPtr<AActor> BandMembers[3];
     TWeakObjectPtr<class UAudioComponent> ClubMusic;
     double NextPerformance = 0.;

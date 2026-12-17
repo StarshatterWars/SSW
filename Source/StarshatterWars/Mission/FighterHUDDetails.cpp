@@ -1441,7 +1441,6 @@ int32 SFighterHUDDetails::OnPaint(const FPaintArgs& Args, const FGeometry& G, co
         const FVector2D D = FVector2D(FlightPanelStyle::CenterPanelWidth,124) * Scale;
         const FVector2D P((Size.X - D.X) * 0.5, Size.Y - D.Y);
         FlightPanelStyle::PaintGlass(E, L + 1, G, P, D);
-        FlightPanelStyle::PaintHeader(E, L + 2, G, P, FlightPanelStyle::CenterPanelWidth, Scale, TEXT("INFORMATION"), InstrumentColor);
     }
     if (Game::IsTimeCompressed() && !IsRadioOpen())
         Text(FVector2D(Size.X-248*Scale,34*Scale),

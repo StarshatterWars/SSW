@@ -1,5 +1,6 @@
 """Fit usable wall stations into open bays in Orion's baked Deck 5-14 room sections.
 
+Use -OrionPartitions for permanent sight screens on Decks 6-14.
 Use -OrionCommandOnly to select Deck 5. Run via Unreal Python with -OrionFitWrite to apply. Without the flag this checks
 the saved inventory and reports candidate changes without saving any assets.
 """
@@ -14,6 +15,8 @@ plans = root / 'ArtSource/Assets/Orion/Wayfinding/DeckPlans'
 index_path = plans / 'OrionRoomIndex.json'
 doc = json.loads(index_path.read_text(encoding='utf8'))
 sealed = json.loads((plans / 'OrionMachineRooms.json').read_text())
+infill = '-OrionInfill' in u.SystemLibrary.get_command_line()
+station_key='return_stations' if infill else 'wall_stations'
 write = '-OrionFitWrite' in u.SystemLibrary.get_command_line()
 assets = u.EditorAssetLibrary
 V = u.Vector
@@ -39,6 +42,10 @@ def footprint(item):
 
 def recipe(label):
     label = label.lower()
+    if label in ('communal heads','communal head','locker room'):
+        return ['Locker','Locker','TransitBench','TransitBench']
+    if label in ('officers quarters','crew berths'):
+        return ['Locker','Locker','TransitBench','VerticalDisplay']
     if label in ('medical triage', 'medbay'):
         return ['TransitBench', 'ClinicalDisposalBin']
     if label in ('crew lounge', 'quiet rooms', 'recreation lockers', 'crew services', 'deck crew support',
@@ -55,10 +62,13 @@ def recipe(label):
 # Native interaction axis for the imported mesh in degrees. Cases have bilateral access.
 front = {'TransitBench':90, 'FlightMaintenanceBench':90, 'ServiceRack':90,
          'StraightConsole':180, 'ClinicalDisposalBin':90, 'PartsCase':90, 'CargoCrate':90}
+front.update(VerticalDisplay=90,Locker=90)
 models = {}
 for kind in front:
     sub = 'Equipment/LowerDeckIndustrial' if kind in ('PartsCase','CargoCrate') else 'RoomEquipment'
-    models[kind] = u.load_asset('/Game/Models/Orion/' + sub + '/SM_Orion' + kind)
+    path = ('/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomCloset'
+            if kind=='Locker' else '/Game/Models/Orion/' + sub + '/SM_Orion' + kind)
+    models[kind] = u.load_asset(path)
     assert models[kind], kind
 
 layout = u.load_asset('/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay')
@@ -74,6 +84,13 @@ for ref in prop(layout,'interior_sections'):
         pos = prop(row,'transform').translation
         by_pos[tuple(round(v) for v in (pos.x,pos.y,pos.z))] = (section,i,row)
 
+partition_mode = '-OrionPartitions' in u.SystemLibrary.get_command_line()
+panels = []
+if partition_mode:
+    import sys
+    sys.path.insert(0, str(root / 'Script'))
+    from OrionPartitions import screens
+    sys.path.pop(0)
 changed = set()
 counts = Counter()
 inspected = Counter()
@@ -91,7 +108,33 @@ for deck in ([5] if '-OrionCommandOnly' in u.SystemLibrary.get_command_line() el
                 'Duty offices': ['StraightConsole', 'ServiceRack', 'ServiceRack', 'StraightConsole'],
                 'Crew services': ['TransitBench', 'StraightConsole', 'TransitBench', 'ServiceRack'],
                 'Training': ['StraightConsole', 'TransitBench', 'TransitBench', 'StraightConsole'],
-            }.get(room['name'], [])
+            }.get(room['name'], kinds)
+        if infill:
+            # Place paired work/issue stations on the return walls. The lateral
+            # aisle and approach to the door are already reserved below.
+            label = room['name'].lower()
+            if label in ('training','planning','duty offices','crew services','research lab','crew admin'):
+                kinds = ['StraightConsole','ServiceRack','VerticalDisplay','StraightConsole',
+                         'ServiceRack','VerticalDisplay']
+            elif label in ('medbay','medical triage','maintenance','workshops','supply stores'):
+                kinds = ['ServiceRack','FlightMaintenanceBench' if label in ('maintenance','workshops') else 'StraightConsole',
+                         'VerticalDisplay','ServiceRack']
+            elif label in ('communal heads','communal head','locker room'):
+                kinds = ['Locker','TransitBench','Locker','Locker','TransitBench','Locker']
+            elif label in ('service stores','stores','records','medical stores','crew support'):
+                kinds = ['ServiceRack','PartsCase','ServiceRack','StraightConsole']
+            elif label in ('officers quarters','crew berths','junior officer quarters','senior officer quarters'):
+                kinds = ['Locker','TransitBench','Locker','StraightConsole']
+            elif label=='briefing':
+                kinds = ['VerticalDisplay','StraightConsole','VerticalDisplay','TransitBench']
+            elif label in ('crew lounge','recreation lockers','quiet rooms','games arcade','billiards','fleet bar','card casino'):
+                kinds = ['TransitBench','VerticalDisplay','TransitBench','TransitBench']
+            else:
+                kinds = []
+        if partition_mode:
+            if deck < 6 or room['name'].lower() in ('briefing','training','officers club','crew mess','officers mess'):
+                continue
+            kinds = ['screen']
         if not kinds or not room.get('authored_room_actors') or room.get('sublevel') or not room.get('bounds'):
             continue
         actor = actors[room['authored_room_actors'][0]]
@@ -118,10 +161,27 @@ for deck in ([5] if '-OrionCommandOnly' in u.SystemLibrary.get_command_line() el
         mx,my = (left+right)/2,(low+high)/2
         cross = min(abs(door.x-left),abs(door.x-right)) < min(abs(door.y-low),abs(door.y-high))
         cx,cy = (mx,door.y) if cross else (door.x,my)
+        solid_count = len(occupied)
         occupied.extend([(cx-105,low,cx+105,high),(left,cy-105,right,cy+105),
                          (door.x-180,door.y-180,door.x+180,door.y+180)])
         inspected[deck] += 1
-        old = room.get('wall_stations',[])
+        if partition_mode:
+            if len(room['authored_room_actors']) != 1:
+                continue
+            planned = screens((left,low,right,high), (door.x,door.y), occupied[:solid_count])
+            previous = room.get('partitions_local_cm', [])
+            if previous:
+                assert previous == [list(map(round, area)) for area in planned], room['code']
+            for a,b,c,d in planned:
+                assert clear((a,b,c,d),occupied) and d-b == 18
+                center = t.transform_location(V((a+c)/2,(b+d)/2,0))
+                panels.append((center, t.rotation.rotator().yaw, c-a, room['code']))
+                counts[deck] += 1
+            if planned:
+                room['partitions_local_cm'] = [list(map(round, area)) for area in planned]
+            continue
+        occupied.extend(tuple(area) for area in room.get('partitions_local_cm', []))
+        old = room.get(station_key,[])
         for entry in old:
             assert any(prop(item,'mesh') == models[entry['model']] and
                        (prop(item,'transform').translation - V(*entry['pivot_cm'])).length()<.2 and
@@ -137,19 +197,32 @@ for deck in ([5] if '-OrionCommandOnly' in u.SystemLibrary.get_command_line() el
                 transform = u.Transform(rotation=u.Rotator(yaw=yaw))
                 ex,ey = (b.box_extent.y,b.box_extent.x) if yaw%180 else (b.box_extent.x,b.box_extent.y)
                 x = (right if side>0 else left) - side*(ex+44)
+                # Infill across the beam, using free space at the rear first.
+                if infill:
+                    yaw=(270 if side>0 else 90)-front[kind]
+                    transform=u.Transform(rotation=u.Rotator(yaw=yaw))
+                    ex,ey=(b.box_extent.y,b.box_extent.x) if yaw%180 else (b.box_extent.x,b.box_extent.y)
                 for dy in (.23,.77,.35,.65,.14,.86):
-                    y = low + (high-low)*dy
-                    if not (low+38+ey < y < high-38-ey): continue
-                    # Include the standing operator, not just the model bounds.
-                    area = (x-ex-18-(98 if side>0 else 0), y-ey-22,
-                            x+ex+18+(98 if side<0 else 0), y+ey+22)
+                    if infill:
+                        x=left+(right-left)*dy
+                        y=(high if side>0 else low)-side*(ey+48)
+                        if not left+45+ex < x < right-45-ex: continue
+                        area=(x-ex-30,y-ey-24-(115 if side>0 else 0),
+                              x+ex+30,y+ey+24+(115 if side<0 else 0))
+                    else:
+                        y = low + (high-low)*dy
+                        if not (low+38+ey < y < high-38-ey): continue
+                        area = (x-ex-18-(98 if side>0 else 0), y-ey-22,
+                                x+ex+18+(98 if side<0 else 0), y+ey+22)
                     if not clear(area, occupied): continue
                     transform.translation = V(x,y,b.box_extent.z)-transform.transform_location(b.origin)
                     piece = u.OrionQuarterProp()
                     piece.set_editor_properties(dict(mesh=mesh,transform=transform,collision=True))
                     bounds = footprint(piece)
                     assert bounds and clear(bounds,occupied) and left<bounds[0]<bounds[2]<right
-                    assert -side*math.cos(math.radians(yaw+front[kind])) > .999
+                    assert low<bounds[1]<bounds[3]<high
+                    axis=math.sin if infill else math.cos
+                    assert -side*axis(math.radians(yaw+front[kind])) > .999
                     pivot = transform.translation
                     stations.append(dict(model=kind,yaw=yaw,pivot_cm=[round(v,2) for v in (pivot.x,pivot.y,pivot.z)]))
                     items.append(piece)
@@ -162,7 +235,7 @@ for deck in ([5] if '-OrionCommandOnly' in u.SystemLibrary.get_command_line() el
         if not stations: continue
         row.set_editor_property('furnishings',items)
         changed.add(section)
-        room['wall_stations'] = stations
+        room[station_key] = stations
         actor['contents'] = [dict(asset=k,count=v) for k,v in sorted(Counter(prop(item,'mesh').get_path_name() for item in items).items())]
         actor['section'] = section.get_path_name()
         report.append((deck,room['code'],room['name'],len(stations)))
@@ -175,3 +248,41 @@ if write and changed:
         section.set_editor_property('rooms',sections[section])
         assert assets.save_loaded_asset(section,False)
     index_path.write_text(json.dumps(doc,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
+
+if partition_mode:
+    # The shell loads before the section handles. The screens remain visible
+    # even when nearby room furnishings are evicted.
+    assert panels
+    cube = assets.load_asset('/Engine/BasicShapes/Cube')
+    groups = list(prop(layout, 'mesh_groups'))
+    layers = [
+        ('/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel', 120, 240, 18, True),
+        ('/Game/Models/Orion/CommonRooms/M_OrionVendingNavy', 111, 12, 18.6, False),
+        ('/Game/Models/Orion/CommonRooms/M_OrionVendingGunmetal', 7, 14, 20, False),
+    ]
+    added = 0
+    for path, z, height, thickness, collision in layers:
+        mat = assets.load_asset(path)
+        assert mat and cube
+        def key(mount):
+            pos = mount.translation
+            return tuple(round(v, 2) for v in (pos.x,pos.y,pos.z,mount.rotation.rotator().yaw,
+                                               mount.scale3d.x,mount.scale3d.y,mount.scale3d.z))
+        existing = {key(m) for g in groups if prop(g,'mesh') == cube and
+                    list(prop(g,'materials')) == [mat] and prop(g,'walk_collision') == collision
+                    for m in prop(g,'transforms')}
+        mounts = [u.Transform(location=center+V(0,0,z), rotation=u.Rotator(yaw=yaw),
+                              scale=V(width/100,thickness/100,height/100))
+                  for center,yaw,width,code in panels]
+        assert len({key(m) for m in mounts}) == len(mounts)
+        missing = [m for m in mounts if key(m) not in existing]
+        if missing:
+            group = u.OrionLaunchMeshGroup()
+            group.set_editor_properties(dict(mesh=cube,transforms=missing,materials=[mat],walk_collision=collision))
+            groups.append(group)
+            added += len(missing)
+    u.log(f'ORION SCREENS {dict(counts)} rooms={len(set(r[3] for r in panels))} new_instances={added}')
+    if write and added:
+        layout.set_editor_property('mesh_groups',groups)
+        assert assets.save_loaded_asset(layout,False)
+        index_path.write_text(json.dumps(doc,indent=2,ensure_ascii=False)+'\n',encoding='utf8')

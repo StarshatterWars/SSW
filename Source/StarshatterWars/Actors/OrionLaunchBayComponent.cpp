@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "OrionDuty.h"
 #include "OrionDutyCrew.h"
 #include "NpcPilotCharacter.h"
 #include "OrionRegistryLighting.h"
@@ -449,7 +450,20 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         auto* Label = NewObject<UTextRenderComponent>(GetOwner());
         Label->SetupAttachment(this);
         Label->SetRelativeTransform(Sign.Transform);
-        Label->SetText(Sign.Text);
+        const FString Original = Sign.Text.ToString();
+        const FName Branch = FOrionDoorRule::SignBranch(Sign.Transform.GetLocation(), Original);
+        const FColor* Tint = FOrionDoorRule::BranchTint(Branch);
+        FString Caption = Original;
+        if (Tint)
+        {
+            const FString Name = Branch.ToString().ToUpper();
+            int32 End = 0;
+            if (Caption.FindChar('\n', End))
+                Caption.InsertAt(End, FString(TEXT("  /  ")) + Name);
+            else if (!Caption.Contains(Name))
+                Caption = Name + TEXT("  /  ") + Caption;
+        }
+        Label->SetText(Tint ? FText::FromString(Caption) : Sign.Text);
         Label->SetWorldSize(Sign.Size);
         Label->SetHorizontalAlignment(EHTA_Center);
         Label->SetVerticalAlignment(EVRTA_TextCenter);
@@ -486,7 +500,11 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             Label->SetRelativeLocation(Closest->Center + Forward * .8 + FVector::UpVector * HalfHeight);
             ++FittedLabels;
         }
-        Label->SetTextRenderColor(FColor(144, 221, 255));
+        else if (Tint && Caption.Len() > Original.Len())
+        {
+            Label->SetWorldSize(Sign.Size * FMath::Max(1, Original.Len()) / Caption.Len());
+        }
+        Label->SetTextRenderColor(Tint ? *Tint : FColor(144, 221, 255));
         Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Label->SetCastShadow(false);
         Label->RegisterComponent();
@@ -2152,38 +2170,98 @@ void UOrionLaunchBayComponent::UpdateInteriorRooms()
     AOrionMovingWalkway::RefreshSpines(*this, LocalWalkers, SpineWalkways);
     UpdateDeck07Gropos(bNearGropos);
 
-    // Request the whole neighborhood now, but spread actor construction across updates.
-    int32 RemainingRoomInstalls = 2;
+    const double Now = GetWorld()->GetTimeSeconds();
+    constexpr int32 MaxWarmSections = 16;
+    while (!WarmSections.IsEmpty() && WarmSections[0].Expires <= Now)
+        WarmSections.RemoveAt(0, 1, EAllowShrinking::No);
+
     for (const FIntVector& Key : NeededSections)
     {
         const auto& Asset = InteriorSections.FindChecked(Key);
         FActiveRoomSection& Section = ActiveInteriorSections.FindOrAdd(Key);
         if (!Section.Handle)
-            Section.Handle = UAssetManager::GetStreamableManager().RequestAsyncLoad(Asset.ToSoftObjectPath());
-        if (!Section.Handle || !Section.Handle->HasLoadCompleted() || Section.NextRoom == INDEX_NONE)
+        {
+            const int32 Cached = WarmSections.IndexOfByPredicate(
+                [&Key](const FWarmSection& Entry) { return Entry.Key == Key; });
+            if (Cached != INDEX_NONE)
+            {
+                Section.Handle = MoveTemp(WarmSections[Cached].Handle);
+                WarmSections.RemoveAt(Cached, 1, EAllowShrinking::No);
+                UE_LOG(LogTemp, Verbose, TEXT("[Orion] Reusing room section %s"), *Key.ToString());
+            }
+            else
+                Section.Handle = UAssetManager::GetStreamableManager().RequestAsyncLoad(Asset.ToSoftObjectPath());
+        }
+        if (Section.bQueued || !Section.Handle || !Section.Handle->HasLoadCompleted())
             continue;
-
+        Section.bQueued = true;
         const auto* Loaded = Asset.Get();
         if (!Loaded)
         {
             UE_LOG(LogTemp, Warning, TEXT("[Orion] Failed to stream room section %s"), *Asset.ToString());
-            Section.NextRoom = INDEX_NONE;
             continue;
         }
-        while (RemainingRoomInstalls > 0 && Loaded->Rooms.IsValidIndex(Section.NextRoom))
+        Section.Rooms.SetNum(Loaded->Rooms.Num());
+        for (int32 I = 0; I < Loaded->Rooms.Num(); ++I)
+            Section.Pending.Add(I);
+    }
+
+    // Prefer the nearest doorway on this deck over finishing a distant frame.
+    // Keep the old two-room ceiling, yielding after one expensive installation.
+    int32 RemainingRoomInstalls = 2;
+    const double Deadline = FPlatformTime::Seconds() + .002;
+    while (RemainingRoomInstalls > 0 && !LocalWalkers.IsEmpty())
+    {
+        double BestScore = TNumericLimits<double>::Max();
+        FActiveRoomSection* BestSection = nullptr;
+        const UOrionRoomSection* BestAsset = nullptr;
+        int32 BestSlot = INDEX_NONE;
+        for (const auto& Key : NeededSections)
         {
-            --RemainingRoomInstalls;
-            if (auto* Room = InstallInteriorRoom(Loaded->Rooms[Section.NextRoom++]))
-                Section.Rooms.Add(Room);
+            auto& Section = ActiveInteriorSections.FindChecked(Key);
+            if (Section.Pending.IsEmpty()) continue;
+            const auto* Loaded = InteriorSections.FindChecked(Key).Get();
+            if (!Loaded) continue;
+            for (int32 Slot = 0; Slot < Section.Pending.Num(); ++Slot)
+            {
+                const FVector Anchor = Loaded->Rooms[Section.Pending[Slot]].Transform.GetLocation();
+                for (const FVector& Walker : LocalWalkers)
+                {
+                    const double Score = FVector::DistSquared2D(Anchor, Walker)
+                        + FMath::Square(12. * FMath::Max(0., FMath::Abs(Walker.Z - Anchor.Z) - 140.));
+                    if (Score < BestScore)
+                    {
+                        BestScore = Score;
+                        BestSection = &Section;
+                        BestAsset = Loaded;
+                        BestSlot = Slot;
+                    }
+                }
+            }
         }
-        if (Section.NextRoom == Loaded->Rooms.Num())
-            Section.NextRoom = INDEX_NONE;
+        if (!BestSection) break;
+        const int32 Index = BestSection->Pending[BestSlot];
+        BestSection->Pending.RemoveAtSwap(BestSlot, 1, EAllowShrinking::No);
+        BestSection->Rooms[Index] = InstallInteriorRoom(BestAsset->Rooms[Index]);
+        --RemainingRoomInstalls;
+        if (FPlatformTime::Seconds() >= Deadline)
+        {
+            RemainingRoomInstalls = 0;
+            break;
+        }
     }
     for (auto It = ActiveInteriorSections.CreateIterator(); It; ++It)
     {
         if (!NeededSections.Contains(It.Key()))
         {
-            ReleaseInteriorSection(It.Value());
+            auto& Section = It.Value();
+            if (Section.bQueued && Section.Handle && InteriorSections.FindChecked(It.Key()).Get())
+            {
+                if (WarmSections.Num() >= MaxWarmSections)
+                    WarmSections.RemoveAt(0, 1, EAllowShrinking::No);
+                WarmSections.Add(FWarmSection{It.Key(), MoveTemp(Section.Handle), Now + 60.});
+            }
+            ReleaseInteriorSection(Section);
             It.RemoveCurrent();
         }
     }
@@ -2246,6 +2324,61 @@ void UOrionLaunchBayComponent::UpdateDeck07Gropos(bool bNearby)
         }
         AttachedDeck07Gropos.Add(Index);
     }
+}
+
+bool UOrionLaunchBayComponent::IsDoorInteriorReady(const FVector& WorldSill, const FVector& WorldWalker) const
+{
+    if (!ActiveLayout || (InteriorSections.IsEmpty() && InteriorRoomCells.IsEmpty()))
+        return true;
+    const FVector Sill = GetComponentTransform().InverseTransformPosition(WorldSill);
+    const FVector Walker = GetComponentTransform().InverseTransformPosition(WorldWalker);
+    const auto* Rule = FOrionDoorRule::Find(Sill);
+    if (!Rule || !Rule->IsEntry(Walker))
+        return true;
+    const FVector Anchor = Rule->Room;
+    // Non-sectioned placements use the same installation budget.
+    if (const auto* Indices = InteriorRoomCells.Find(InteriorCell(Anchor)))
+    {
+        for (int32 Index : *Indices)
+        {
+            if (ActiveLayout->OfficerQuarters[Index].Transform.GetLocation().Equals(Anchor, 2.))
+            {
+                const auto* Room = StreamedInteriorRooms.FindRef(Index).Get();
+                if (!Room || !Room->HasPlacedFurnishings())
+                    return false;
+            }
+        }
+    }
+    const int32 Height = FMath::FloorToInt32(Anchor.Z / InteriorVerticalSectionSize);
+    for (const auto& Slice : ActiveLayout->InteriorFrameSlices)
+    {
+        if (Slice.HeightIndex != Height)
+            continue;
+        const int32 Lane = Anchor.Y < -600. ? -1 : Anchor.Y > 600. ? 1 : 0;
+        const FIntVector Key(Algo::UpperBound(Slice.FrameBoundaries, Anchor.X), Lane, Height);
+        const auto* Asset = InteriorSections.Find(Key);
+        if (!Asset)
+            break;
+        const auto* Section = ActiveInteriorSections.Find(Key);
+        if (!Section || !Section->Handle || !Section->Handle->HasLoadCompleted())
+            return false;
+        const auto* Loaded = Asset->Get();
+        if (!Loaded)
+            return false;
+        for (int32 Index = 0; Index < Loaded->Rooms.Num(); ++Index)
+        {
+            const FVector Offset = Loaded->Rooms[Index].Transform.GetLocation() - Anchor;
+            if (Offset.SizeSquared() > FMath::Square(2.))
+                continue;
+            if (!Section->Rooms.IsValidIndex(Index))
+                return false;
+            const auto* Room = Section->Rooms[Index].Get();
+            if (!Room || !Room->HasPlacedFurnishings())
+                return false;
+        }
+        break;
+    }
+    return true;
 }
 
 void UOrionLaunchBayComponent::ReleaseInteriorSection(FActiveRoomSection& Section)
@@ -2365,6 +2498,7 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     for (auto& Entry : ActiveInteriorSections)
         ReleaseInteriorSection(Entry.Value);
     ActiveInteriorSections.Reset();
+    WarmSections.Reset();
     for (AOrionOfficerQuarters* Room : OfficerRooms)
         if (IsValid(Room))
             Room->Destroy();

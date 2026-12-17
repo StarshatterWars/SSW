@@ -1,5 +1,9 @@
 #include "OrionCrewPatrolComponent.h"
 #include "OrionDutyCrew.h"
+#include "OrionRoute.h"
+#include "OrionDuty.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "EconomyServiceSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "../../../EconomyServer/include/ssw/crew_routines.hpp"
@@ -57,7 +61,23 @@ APawn* UOrionCrewPatrolComponent::Spawn(USceneComponent& DeckFrame, UClass& Char
     if (!World || !Defaults)
         return nullptr;
 
+    bool bRecorded = false;
     TArray<FVector> RoutePoints = MakePatrol(Side, Duty);
+#if !UE_BUILD_SHIPPING && !UE_SERVER
+    // Opt-in rehearsal. Keep assigned watches and the regular route on invalid recordings.
+    FString Take;
+    if (Duty==EOrionCrewRoute::Deck11 && Side>0 && World->GetNetMode()==NM_Standalone &&
+        FParse::Value(FCommandLine::Get(),TEXT("OrionPatrolRoute="),Take))
+    {
+        TArray<FVector> Recorded;
+        if (OrionRoute::Patrol(Take,Recorded))
+        {
+            bRecorded = true;
+            RoutePoints=MoveTemp(Recorded);
+            UE_LOG(LogTemp,Display,TEXT("Rehearsing Orion patrol %s with %d waypoints"),*Take,RoutePoints.Num());
+        }
+    }
+#endif
     const FTransform Transform = DeckFrame.GetComponentTransform();
     const FVector Entry = Transform.TransformPosition(RoutePoints[0]);
     const FVector Heading = Transform.TransformVectorNoScale(RoutePoints[1] - RoutePoints[0]);
@@ -101,10 +121,16 @@ APawn* UOrionCrewPatrolComponent::Spawn(USceneComponent& DeckFrame, UClass& Char
         return nullptr;
     }
 
+    auto* Posting = NewObject<UOrionDuty>(Crew);
+    Posting->Department = Duty == EOrionCrewRoute::Deck12 ? TEXT("Engineering") : TEXT("Security");
+    Crew->AddInstanceComponent(Posting);
+    Posting->RegisterComponent();
+
     auto* Patrol = NewObject<UOrionCrewPatrolComponent>(Crew);
     Crew->AddInstanceComponent(Patrol);
     Patrol->Post = int32(Duty) * 2 + (Side > 0. ? 1 : 0);
     Patrol->Frame = &DeckFrame;
+    Patrol->bRehearsing = bRecorded;
     Patrol->Route = MoveTemp(RoutePoints);
     Patrol->RegisterComponent();
     Movement->AddTickPrerequisiteComponent(Patrol);
@@ -161,6 +187,10 @@ void UOrionCrewPatrolComponent::TickComponent(float DeltaTime, ELevelTick TickTy
     const FVector Heading = Delta.GetSafeNormal2D();
     const FVector LookAhead = Feet + Heading * 45.0;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(OrionCrewRoute), true, &Crew);
+    if (bRehearsing && GetWorld()->SweepTestByObjectType(Crew.GetActorLocation(),
+        Crew.GetActorLocation() + Heading * 90., FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeSphere(Crew.GetCapsuleComponent()->GetScaledCapsuleRadius()), Query))
+        return;
     FHitResult Floor;
     if (GetWorld()->LineTraceSingleByChannel(Floor, LookAhead + FVector(0, 0, 65),
         LookAhead - FVector(0, 0, 65), ECC_Pawn, Query) && Floor.ImpactNormal.Z >= .7)

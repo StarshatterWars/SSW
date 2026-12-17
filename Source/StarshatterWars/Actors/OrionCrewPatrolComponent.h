@@ -27,6 +27,7 @@ private:
 
     TWeakObjectPtr<USceneComponent> Frame;
     TArray<FVector> Route;
+    bool bRehearsing = false;
     int32 Stop = 1;
     int32 Direction = 1;
     float Wait = 0.f;

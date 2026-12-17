@@ -22,6 +22,7 @@ destination='/Game/ThirdPerson/OrionWayfinding/DeckPacks'
 quarter_dir='/Game/Models/Orion/Quarters'
 cube=assets.load_asset('/Engine/BasicShapes/Cube')
 plane=assets.load_asset('/Engine/BasicShapes/Plane')
+BULKHEAD_CM=18.0
 wall=assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel')
 trim=assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal')
 lens=assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorGuideNormal')
@@ -245,11 +246,11 @@ for key,row in data.items():
         angle=math.atan2(y1-y0,x1-x0)
         yaw=math.degrees(angle)
         bottom=210 if entry['lintel'] else 0
-        colliders[wall.get_path_name()].append(transform((x,y,floor+(height+bottom)/2),(length,16,height-bottom),yaw))
+        colliders[wall.get_path_name()].append(transform((x,y,floor+(height+bottom)/2),(length,BULKHEAD_CM,height-bottom),yaw))
         if entry['band']:
             for side in (-1,1):
                 décor[accent.get_path_name()].append(transform(
-                    (x-side*8.8*math.sin(angle),y+side*8.8*math.cos(angle),floor+103),(length,1,8),yaw))
+                    (x-side*(BULKHEAD_CM/2+.8)*math.sin(angle),y+side*(BULKHEAD_CM/2+.8)*math.cos(angle),floor+103),(length,1,8),yaw))
     for x0,y0,x1,y1 in row['ceilings']:
         décor[trim.get_path_name()].append(transform(((x0+x1)*50,(y0+y1)*50,floor+height+3),
             ((x1-x0)*100,(y1-y0)*100,6)))

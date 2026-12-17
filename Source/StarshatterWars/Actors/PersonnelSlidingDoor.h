@@ -19,6 +19,8 @@ class STARSHATTERWARS_API APersonnelSlidingDoor : public AActor
 
 public:
     APersonnelSlidingDoor();
+    FText EntryFeedback(const APawn& Pawn) const;
+    bool DebugEntry(APawn& Pawn);
     void ConfigureDoubleDoor();
     void FitLeaf(UStaticMesh* Mesh);
     void ConfigureBerthAccess(const AActor& Keypad);
@@ -81,10 +83,13 @@ private:
     void OnApproachEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
         UPrimitiveComponent* OtherComponent, int32 BodyIndex);
 
+    const struct FOrionDoorRule* EntryRule(const APawn& Pawn) const;
+    TWeakObjectPtr<APawn> DebugVisitor;
     bool UpdateTarget();
     void ExpireBerthEntry();
     TWeakObjectPtr<const AActor> BerthKeypad;
     FTimerHandle BerthEntryTimer;
+    FTimerHandle InteriorRetryTimer;
     bool bBerthEntryAuthorized = false;
     void SetDoorTarget(bool bOpen);
 

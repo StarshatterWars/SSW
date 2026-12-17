@@ -124,6 +124,20 @@ void AOrionOfficerQuarters::RebuildFurnishings()
     }
 }
 
+bool AOrionOfficerQuarters::HasPlacedFurnishings() const
+{
+    int32 Count = 0;
+    for (const UStaticMeshComponent* Part : FurnishingComponents)
+    {
+        if (!IsValid(Part) || !Part->IsRegistered() || !Part->GetStaticMesh()
+            || !Part->GetStaticMesh()->HasValidRenderData())
+            return false;
+        const auto* Instances = Cast<UInstancedStaticMeshComponent>(Part);
+        Count += Instances ? Instances->GetInstanceCount() : 1;
+    }
+    return Count == Furnishings.Num();
+}
+
 void AOrionOfficerQuarters::BeginPlay()
 {
     Super::BeginPlay();
@@ -560,6 +574,7 @@ void AOrionOfficerQuarters::RefreshDisplays(Ship* Pilot)
 void AOrionOfficerQuarters::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorldTimerManager().ClearTimer(BandTimer);
+    BandAssets.Reset();
     StopClubBand();
     for (AOrionReadyRoomTerminal* Display : Displays)
         if (IsValid(Display))

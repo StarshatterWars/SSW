@@ -14,6 +14,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Sound/SoundWave.h"
+#include "Sound/SoundAttenuation.h"
 #include "StarshatterAudioSettings.h"
 #include "TimerManager.h"
 #include "Misc/FileHelper.h"
@@ -91,6 +92,8 @@ TArray<FSoftObjectPath> UAfterglowStage::PerformanceAssets()
 void UAfterglowStage::SetStage(const FVector& Top)
 {
     StageTop = Top;
+    // Loading a room must not start the music. Only CheckAudience may do that.
+    WarmPerformance = UAssetManager::GetStreamableManager().RequestAsyncLoad(PerformanceAssets());
     BuildBackdrop();
     GetWorld()->GetTimerManager().SetTimer(Proximity,this,&UAfterglowStage::CheckAudience,.5f,true,.15f);
 }
@@ -157,13 +160,26 @@ void UAfterglowStage::SetBandColors(float Time,float Beat,float Chorus)
     }
 }
 
+namespace
+{
+    bool AtClub(const USceneComponent* Root, const FVector& Stage, double Radius)
+    {
+        const auto* PC = Root->GetWorld()->GetFirstPlayerController();
+        const auto* Camera = PC ? PC->PlayerCameraManager.Get() : nullptr;
+        if (!Camera || Root->GetOwner()->IsHidden()) return false;
+        const FVector Eye = Root->GetComponentTransform().InverseTransformPosition(Camera->GetCameraLocation());
+        // Main O-Club bounds in its own frame, plus the short entrance recess.
+        // The stage backs onto another compartment well inside the sound radius.
+        const bool bInside = Eye.X >= -442. && Eye.X <= 442. && Eye.Y >= -430. && Eye.Y <= 954.;
+        const bool bEntrance = Eye.X >= -620. && Eye.X < -442. && FMath::Abs(Eye.Y - 500.) <= 140.;
+        return (bInside || bEntrance) && Eye.Z >= 0. && Eye.Z < 345.
+            && FVector::DistSquared2D(Eye, Stage) < Radius * Radius;
+    }
+}
+
 void UAfterglowStage::CheckAudience()
 {
-    const auto* Player = GetWorld()->GetFirstPlayerController();
-    const auto* Camera = Player ? Player->PlayerCameraManager.Get() : nullptr;
-    const FVector Center = GetOwner()->GetActorTransform().TransformPosition(StageTop);
-    const FVector Offset = Camera ? Camera->GetCameraLocation()-Center : FVector(0,0,10000);
-    if (GetOwner()->IsHidden() || FMath::Abs(Offset.Z)>325. || Offset.SizeSquared2D()>FMath::Square(1700.))
+    if (!AtClub(GetOwner()->GetRootComponent(), StageTop, 1250.))
     {
         if (Pending || Song || CastMembers.Num()) Leave();
         bPlayed = false;
@@ -175,7 +191,7 @@ void UAfterglowStage::CheckAudience()
         if (const auto* Settings = UStarshatterAudioSettings::Get())
             Song->SetVolumeMultiplier(.66f * Settings->GetMusicVolume() * Settings->GetMasterVolume());
     }
-    if (bPlayed || Pending || Offset.SizeSquared2D()>FMath::Square(1350.)) return;
+    if (bPlayed || Pending || !AtClub(GetOwner()->GetRootComponent(), StageTop, 1100.)) return;
     bPlayed = true;
     Pending = UAssetManager::GetStreamableManager().RequestAsyncLoad(PerformanceAssets(),
         FStreamableDelegate::CreateUObject(this,&UAfterglowStage::Perform));
@@ -184,6 +200,8 @@ void UAfterglowStage::CheckAudience()
 void UAfterglowStage::Perform()
 {
     if (Song || !CastMembers.IsEmpty()) return;
+    // A stream request may finish after the listener walks away.
+    if (!AtClub(GetOwner()->GetRootComponent(), StageTop, 1250.)) { Leave(); bPlayed = false; return; }
     const auto Assets = PerformanceAssets();
     auto* Wave = Cast<USoundWave>(Assets.Last().ResolveObject());
     if (!Wave || GetOwner()->IsHidden() || CueCount()==0) { Leave(); return; }
@@ -226,6 +244,13 @@ void UAfterglowStage::Perform()
     Song->SetupAttachment(GetOwner()->GetRootComponent());
     Song->SetRelativeLocation(StageTop+FVector(0,0,140));
     Song->SetSound(Wave);
+    // Keep the stereo mix. Let the audio mixer fade continuously between audience checks.
+    Song->bOverrideAttenuation = true;
+    auto& Falloff = Song->AttenuationOverrides;
+    Falloff.bAttenuate = true;
+    Falloff.bSpatialize = false;
+    Falloff.AttenuationShapeExtents = FVector(450., 0., 0.);
+    Falloff.FalloffDistance = 650.f;
     Song->RegisterComponent();
     Song->OnAudioPlaybackPercentNative.AddUObject(this,&UAfterglowStage::OnAudio);
     const auto* Settings=UStarshatterAudioSettings::Get();
@@ -309,6 +334,7 @@ void UAfterglowStage::Leave()
 void UAfterglowStage::EndPlay(const EEndPlayReason::Type Reason)
 {
     GetWorld()->GetTimerManager().ClearTimer(Proximity);
+    WarmPerformance.Reset();
     Leave();
     Super::EndPlay(Reason);
 }

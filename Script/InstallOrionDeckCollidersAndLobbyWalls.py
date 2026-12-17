@@ -41,7 +41,7 @@ for deck, z in heights.items():
             wall = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(x,side*3408,z+159))
             wall.set_actor_label(f'Deck {deck} {name} freight lobby wall')
             wall.set_folder_path(unreal.Name(folder))
-            wall.set_actor_scale3d(unreal.Vector(.16,7.76,3.18))
+            wall.set_actor_scale3d(unreal.Vector(.18,7.76,3.18))
             wall.static_mesh_component.set_static_mesh(cube)
             wall.static_mesh_component.set_material(0, matte)
             wall.static_mesh_component.set_collision_profile_name('BlockAll')

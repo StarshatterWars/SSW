@@ -198,8 +198,8 @@ def end_bulkhead(label, x, y, scale_x, scale_y):
 
 for x in future_portals:
     for side in (-1,1):
-        end_bulkhead('Sealed future deck connection',x*100,side*308,4.8,.16)
-end_bulkhead('Aft deck spine closure',-73708,0,.16,6.32)
+        end_bulkhead('Sealed future deck connection',x*100,side*308,4.8,.18)
+end_bulkhead('Aft deck spine closure',-73708,0,.18,6.32)
 
 # Move the authored rooms as assemblies, including their interactive actors.
 cabin_moves = {20000:-38000,24000:-34400,32000:-29300,40000:-24700}
@@ -336,7 +336,7 @@ for actor in actors.get_all_level_actors():
 
 for original in cabin_moves:
     for side in (-1,1):
-        end_bulkhead('Sealed former officer berth entrance',original,side*300,1.9,.16)
+        end_bulkhead('Sealed former officer berth entrance',original,side*300,1.9,.18)
 for x0,x1 in ((-46000,-43600),(-43200,-40800)):
     end_bulkhead('Officers mess inboard wall',(x0+x1)/2,-400,(x1-x0)/100,.18)
 for x in (-46000,-40800):
@@ -354,7 +354,7 @@ def mess_join(label, z, height):
 mess_join('Officers mess doorway threshold',deck_z-9,.18)
 mess_join('Officers mess doorway overhead',deck_z+307.5,.85)
 for x in (-43600,-43200):
-    end_bulkhead('Officers mess doorway return',x,-350,.16,1)
+    end_bulkhead('Officers mess doorway return',x,-350,.18,1)
 unreal.log(f'ORION_OFFICERS_RELOCATED cabins={relocated_cabins} mess_parts={moved_mess_parts}')
 
 dress_walls()

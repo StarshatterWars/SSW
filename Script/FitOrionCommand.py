@@ -36,6 +36,18 @@ for sign in (-1,1):
     add(5,'Flight planning and briefing','planning',627.75,sign*15,72,8,6.6)
     add(5,'Crew support','support',647,sign*15,72,8,6.6)
 
+# Banks around the plot face across the ship. Forward operators retain an
+# unobstructed centreline between the entry, projector and flight stations.
+for sign in (-1,1):
+    for x,y in ((30,7.8),(40,6.0),(49,5.6)):
+        add(2,'Combat information centre','plot',x,sign*y,165.6,3.6,2.5)
+    for x in (35,46):
+        add(2,'Flight control and signals','wing',x,sign*14,165.6,3.7,2.6)
+    for x in (16,39,62):
+        add(3,'Fleet coordination','plot',x,sign*5.5,145.45,3.6,2.5)
+    for x in (-598,-566,-534,-502,-392,-360,-328,-296):
+        add(4,'Watch supervisors','plot',x,sign*4.9,109,3.6,2.5)
+
 # ChairV4's measured local front is -Y. Repair the baked bridge seats about
 # their bounds centers, including layouts already rotated by an earlier pass.
 from math import degrees,atan2
@@ -119,7 +131,19 @@ for section_data in units:
     rooms[:]=[r for r in rooms if (r.get_editor_property('transform').translation-pt).length()>.1]
     items=[]
     kind=section_data['fit']
-    if kind=='watch':
+    if kind in ('plot','wing'):
+        # Low, paired Fenris displays with deck plates and a shared central panel.
+        gaze=-90*side if kind=='plot' else 90*side
+        direction=1 if gaze>0 else -1
+        for dx in (-138,138):
+            fit('foot',dx,0,0,204,87,5)
+            fit('desk',dx,0,5,232,96,85,gaze-90)
+            fit('pilot',dx,-112*direction,0,70,100,136,gaze)
+            screen(dx,18*direction,90,gaze,True)
+            for shift in (-42,0,42):
+                fit('controls',dx+shift,-23*direction,90,38,16,6,gaze-90)
+        fit('display',0,0,0,34,42,119,gaze-90)
+    elif kind=='watch':
         for dx in (-280,0,280):
             fit('desk',dx,0,0,218,85,84,90*side-90)
             fit('seat',dx,-96*side,0,62,62,100,90*side)
@@ -177,11 +201,36 @@ for section_data in units:
     rooms.append(p)
     section_data['section']=obj.get_name()
     section_data['props']=len(items)
+    # Replace previous fixtures in place. One broad light per group, with
+    # overlapping edge coverage on the main circulation lanes.
     bulb=u.OrionLaunchLight()
     at=pt+V(0,0,350)
-    bulb.set_editor_properties(dict(position=at,intensity=1660,radius=905))
     lights[:]=[b for b in lights if (b.get_editor_property('position')-at).length()>.1]
-    if z!=72:lights.append(bulb)  # Deck 5 already has two lights per room.
+    if z!=72:
+        bulb.set_editor_properties(dict(position=at,intensity=9400 if kind!='relay' else 7200,
+                                        radius=1360 if kind!='relay' else 1110))
+        lights.append(bulb)
+# Keep the middle of gallery crossings and the command plot legible.
+fills=[]
+for s in (-1,1):
+    fills.extend([(x,s*5,204.5) for x in (-713,-701,-689)])
+    fills.extend([(x,s*5,197) for x in (-713,-701,-689)])
+    fills.extend([(x,s*27,173.6) for x in (21,39,57,75)])
+    fills.extend([(x,s*14,165.6) for x in (58,71)])
+    fills.extend([(x,s*15,72) for x in (627.75,647)])
+fills.extend([(x,0,173.6) for x in (18,81)])
+fills.extend([(x,0,165.6) for x in (20,49,76)])
+# The dorsal passage is on the bridge sill, one tier above fleet ops.
+fills.extend([(x,0,165.6) for x in range(-665,14,14)])
+fills.extend([(x,0,145.45) for x in (4,28,51,74)])
+fills.extend([(x,0,109) for x in (-613,-582,-550,-518,-406,-376,-344,-312)])
+for x,y,z in fills:
+    pt=V(100*x,100*y,100*z+(276 if z==72 else 338))
+    lamp=next((b for b in lights if (b.get_editor_property('position')-pt).length()<.2),None)
+    if lamp is None:
+        lamp=u.OrionLaunchLight()
+        lights.append(lamp)
+    lamp.set_editor_properties(dict(position=pt,intensity=8400,radius=1275))
 # The third bridge tier has an inset skin 131 cm above the base floor.
 # Raise a central operations platform to its sill with eight steps at each end.
 mat=assets.load_asset('/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel')

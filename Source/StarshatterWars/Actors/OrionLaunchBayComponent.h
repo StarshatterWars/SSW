@@ -345,6 +345,7 @@ public:
     bool LoadLayout(UStaticMeshComponent& SourceHull);
     void RegisterDeckBelt(class AOrionMovingWalkway& Belt);
     FVector DeckCarryAt(const FVector& WorldPosition, float Seconds) const;
+    bool IsDoorInteriorReady(const FVector& WorldSill, const FVector& WorldWalker) const;
     bool ResolveReadyRoomSpawn(FTransform& Spawn) const;
     class AOrionBedActor* ResolvePlayerBerthBed();
     void SetLaunchAlert(bool bActive);
@@ -413,11 +414,21 @@ private:
     {
         TSharedPtr<FStreamableHandle> Handle;
         TArray<TWeakObjectPtr<AOrionOfficerQuarters>> Rooms;
-        int32 NextRoom = 0;
+        TArray<int32> Pending;
+        bool bQueued = false;
     };
     void ReleaseInteriorSection(FActiveRoomSection& Section);
     TMap<FIntVector, TSoftObjectPtr<UOrionRoomSection>> InteriorSections;
     TMap<FIntVector, FActiveRoomSection> ActiveInteriorSections;
+    // Keep successful stream handles only. Actors, timers, lights and collisions
+    // still leave the world when a section leaves the active neighborhood.
+    struct FWarmSection
+    {
+        FIntVector Key;
+        TSharedPtr<FStreamableHandle> Handle;
+        double Expires;
+    };
+    TArray<FWarmSection> WarmSections;
     FTimerHandle InteriorRoomTimer;
     void SetPlayerBerth(int32 Rank, const FText& Name, const FText& Callsign);
     friend class FOrionPlayerBerthTest;

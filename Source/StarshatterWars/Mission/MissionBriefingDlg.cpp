@@ -573,7 +573,8 @@ void UMissionBriefingDlg::UpdateLiveMission()
         GetWorld() && !GetWorld()->IsPaused())
     {
         APlayerController* PC = GetOwningPlayer();
-        if (PC && PC->WasInputKeyJustPressed(EKeys::X) &&
+        if (PC && (!PC->GetPawn() || !PC->GetPawn()->ActorHasTag(TEXT("OrionReadyingPawn"))) &&
+            PC->WasInputKeyJustPressed(EKeys::X) &&
             (PC->IsInputKeyDown(EKeys::LeftShift) || PC->IsInputKeyDown(EKeys::RightShift)))
         {
             Sim* Simulation = Sim::GetSim();

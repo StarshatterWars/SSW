@@ -67,7 +67,7 @@ def category_for(mesh, t, collision):
     if mesh.get_name()!="Cube":
         return None
     p,s=t.translation,t.scale3d
-    if abs(abs(p.y)-300)<1 and collision and abs(s.y-.16)<.002:
+    if abs(abs(p.y)-300)<1 and collision and min(abs(s.y-.16),abs(s.y-.18))<.002:
         if abs(p.z-3967)<1:
             return "collision"
         if abs(p.x+72700)<1 and abs(p.z-4072)<1:

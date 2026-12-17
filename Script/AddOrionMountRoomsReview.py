@@ -52,11 +52,11 @@ def build_room(room):
     box('deck', 0, 0, -(height-.18)/2, (width, depth, .18), deck)
     box('ceiling', 0, 0, (height-.18)/2, (width, depth, .18))
     for edge in (-1, 1):
-        box('side bulkhead', edge*(width-.16)/2, 0, 0, (.16, depth, height-.36))
-    box('equipment bulkhead', 0, -access*(depth-.16)/2, 0, (width-.32, .16, height-.36))
+        box('side bulkhead', edge*(width-.18)/2, 0, 0, (.18, depth, height-.36))
+    box('equipment bulkhead', 0, -access*(depth-.18)/2, 0, (width-.36, .18, height-.36))
     for edge in (-1, 1):
-        box('entrance jamb', edge*2.42, access*(depth-.16)/2, 0, (2.84, .16, height-.36))
-    box('entrance lintel', 0, access*(depth-.16)/2, 1.20, (2, .16, .84))
+        box('entrance jamb', edge*2.42, access*(depth-.18)/2, 0, (2.84, .18, height-.36))
+    box('entrance lintel', 0, access*(depth-.18)/2, 1.20, (2, .18, .84))
     box('control station', 0, -access*2.8, -.96, (2.8, 1, 1.32))
 
     actor = spawn(unreal.TextRenderActor, label, x, y+access*(depth/2+.02), z+1.10,

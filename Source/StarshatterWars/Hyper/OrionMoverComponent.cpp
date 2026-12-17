@@ -1,4 +1,5 @@
 #include "OrionMoverComponent.h"
+#include "PersonnelSlidingDoor.h"
 
 #include "../OrionCharacterMovement.h"
 #include "../StarshatterWarsCharacter.h"
@@ -206,6 +207,16 @@ void AStarshatterWarsCharacter::ToggleOrionJetpack()
 
 void AStarshatterWarsCharacter::DodgeOrion()
 {
+#if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
+    const auto* PC = Cast<APlayerController>(GetController());
+    if (PC && (PC->IsInputKeyDown(EKeys::LeftShift) || PC->IsInputKeyDown(EKeys::RightShift))
+        && !IsMoveInputIgnored() && GetActivePoseAction().IsNone())
+    {
+        auto* Door = Cast<APersonnelSlidingDoor>(ResolveOrionCabinInteraction());
+        if (Door && !Door->EntryFeedback(*this).IsEmpty())
+            return;
+    }
+#endif
     if (!OrionMover || !OrionMover->IsOnGround() || IsMoveInputIgnored() || OrionMover->IsCrouching() ||
         !GetActivePoseAction().IsNone() || GetWorld()->GetTimeSeconds() < OrionNextDodgeTime)
         return;

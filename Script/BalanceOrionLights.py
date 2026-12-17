@@ -169,6 +169,15 @@ def balance_rooms():
                     continue
                 primary.add(id(item))
                 f = item.get_editor_property('intensity')
+                # Open MWR bays extend beyond cabin-scale lamps. Retain the
+                # existing fixture count, cinema and performance light programs.
+                if number in ('8','9') and name in ('card casino','fleet bar','billiards','games arcade','crew lounge'):
+                    wide = c-a > 2500
+                    target = 11900 if wide else 8200
+                    item.set_editor_property('intensity',max(f,target))
+                    if wide:
+                        item.set_editor_property('radius',max(item.get_editor_property('radius'),1510))
+                    continue
                 if f>=5000 or name=='orion officers club':
                     continue
                 if 'cinema' in name:

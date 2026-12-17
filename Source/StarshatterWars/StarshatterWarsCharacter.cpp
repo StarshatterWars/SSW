@@ -28,6 +28,8 @@
 #include "OrionLiftActor.h"
 #include "OrionCabinetDoorActor.h"
 #include "PersonnelSlidingDoor.h"
+#include "FlightPanelStyle.h"
+#include "MissionUIStyle.h"
 #include "OrionBedActor.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/SkeletalMesh.h"
@@ -1375,6 +1377,22 @@ AActor* AStarshatterWarsCharacter::ResolveOrionCabinInteraction() const
 
 void AStarshatterWarsCharacter::UpdateOrionInteraction()
 {
+#if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
+    const auto* PC = Cast<APlayerController>(GetController());
+    if (PC && PC->WasInputKeyJustPressed(EKeys::X) &&
+        (PC->IsInputKeyDown(EKeys::LeftShift) || PC->IsInputKeyDown(EKeys::RightShift))
+        && !OrionCasinoGame.IsValid() && !TongitsPanel.IsValid() && GetActivePoseAction().IsNone())
+    {
+        if (auto* Hatch = Cast<APersonnelSlidingDoor>(ResolveOrionCabinInteraction()))
+        {
+            if (Hatch->DebugEntry(*this))
+            {
+                ShowOrionInteraction(INVTEXT("Command override • single passage"));
+                return;
+            }
+        }
+    }
+#endif
     const double Now = FPlatformTime::Seconds();
     const bool bTimedFeedback = OrionInteractionWidget.IsValid()
         && OrionInteractionExpiry < TNumericLimits<double>::Max();
@@ -1407,6 +1425,11 @@ void AStarshatterWarsCharacter::ShowOrionInteraction(const FText& Text, double D
     if (!bUseOrionWalkCamera || !Viewport)
         return;
 
+    // Aboard ship the flight HUD is hidden. Reuse its information panel
+    // geometry, glass and caption font without sending a ship radio message.
+    const bool bDenied = Text.ToString().StartsWith(TEXT("ACCESS DENIED"));
+    if (OrionInteractionText.ToString().StartsWith(TEXT("ACCESS DENIED")) != bDenied)
+        HideOrionInteraction();
     OrionInteractionText = Text;
     OrionInteractionExpiry = Duration > 0.0 ? FPlatformTime::Seconds() + Duration : TNumericLimits<double>::Max();
     if (OrionInteractionWidget.IsValid())
@@ -1414,6 +1437,26 @@ void AStarshatterWarsCharacter::ShowOrionInteraction(const FText& Text, double D
 
     OrionInteractionPlayer = LocalPlayer;
     const TWeakObjectPtr<AStarshatterWarsCharacter> Character(this);
+    if (bDenied)
+    {
+        OrionInteractionWidget = SNew(SBox)
+            .HAlign(HAlign_Center).VAlign(VAlign_Bottom).Visibility(EVisibility::HitTestInvisible)
+            [
+                SNew(SBox).WidthOverride(FlightPanelStyle::CenterPanelWidth).HeightOverride(124.f)
+                [
+                    SNew(SBorder).BorderImage(&FlightPanelStyle::Glass()).Padding(12.f)
+                    .VAlign(VAlign_Center)
+                    [
+                        SNew(STextBlock).AutoWrapText(true).Font(MissionUIStyle::GetCaptionFont(12))
+                        .Text_Lambda([Character]() {
+                            return Character.IsValid() ? Character->OrionInteractionText : FText::GetEmpty();
+                        })
+                    ]
+                ]
+            ];
+        Viewport->AddViewportWidgetForPlayer(LocalPlayer, OrionInteractionWidget.ToSharedRef(), 95);
+        return;
+    }
     OrionInteractionWidget = SNew(SBox)
         .HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0, 0, 0, 96))
         .Visibility(EVisibility::HitTestInvisible)
@@ -1564,7 +1607,7 @@ void AStarshatterWarsCharacter::MoveWithOrionBelt(float DeltaSeconds)
 
     const FVector Before = GetActorLocation();
     FVector Offset = FVector::ZeroVector;
-    const USceneComponent* Base = GetMovementBase();
+    const USceneComponent* Base = Cast<UPrimitiveComponent>(GetMovementBaseObject());
     while (Base && !Base->IsA<UOrionLaunchBayComponent>())
         Base = Base->GetAttachParent();
     if (const auto* Bay = Cast<UOrionLaunchBayComponent>(Base))
@@ -1627,6 +1670,10 @@ void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* Playe
     PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Left, IE_Pressed, this, &AStarshatterWarsCharacter::UseReadyRoomTerminal);
     PlayerInputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &AStarshatterWarsCharacter::ExitWalkthrough);
     PlayerInputComponent->BindKey(EKeys::Gamepad_FaceButton_Right, IE_Pressed, this, &AStarshatterWarsCharacter::DodgeOrion);
+#if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
+    PlayerInputComponent->BindKey(FInputChord(EKeys::X, true, false, false, false), IE_Pressed,
+        this, &AStarshatterWarsCharacter::DodgeOrion);
+#endif
     PlayerInputComponent->BindKey(EKeys::X, IE_Pressed, this, &AStarshatterWarsCharacter::DodgeOrion);
     PlayerInputComponent->BindKey(EKeys::J, IE_Pressed, this, &AStarshatterWarsCharacter::ToggleOrionJetpack);
     PlayerInputComponent->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &AStarshatterWarsCharacter::ZoomOrionIn).bConsumeInput = false;
@@ -2462,6 +2509,16 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
             }
             else
             {
+                if (SlidingDoor && !SlidingDoor->IsOpeningOrOpen())
+                {
+                    const FText Message = SlidingDoor->EntryFeedback(*this);
+                    if (!Message.IsEmpty())
+                    {
+                        if (bExecute) ShowOrionInteraction(Message, 2.5);
+                        if (Offer(EOrionAction::Cabin, Message)) return Message;
+                        return FText::GetEmpty();
+                    }
+                }
                 const bool bOpen = SlidingDoor ? SlidingDoor->IsOpeningOrOpen() : HingedDoor && HingedDoor->IsOpeningOrOpen();
                 if (bExecute)
                 {

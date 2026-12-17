@@ -23,6 +23,7 @@ private:
     FVector StageTop = FVector::ZeroVector;
     FTimerHandle Proximity;
     TSharedPtr<FStreamableHandle> Pending;
+    TSharedPtr<FStreamableHandle> WarmPerformance;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> Song;
     UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> CastMembers;
     UPROPERTY(Transient) TArray<TObjectPtr<USpotLightComponent>> StageLights;

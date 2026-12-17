@@ -1,4 +1,8 @@
 #include "PersonnelSlidingDoor.h"
+#include "OrionLaunchBayComponent.h"
+#include "OrionDuty.h"
+#include "SSWBootSubsystem.h"
+#include "PlayerCharacter.h"
 #include "../StarshatterWarsCharacter.h"
 #include "TimerManager.h"
 
@@ -247,6 +251,53 @@ void APersonnelSlidingDoor::ExpireBerthEntry()
     UpdateTarget();
 }
 
+const FOrionDoorRule* APersonnelSlidingDoor::EntryRule(const APawn& Pawn) const
+{
+    const auto* Bay = Cast<UOrionLaunchBayComponent>(GetRootComponent()->GetAttachParent());
+    if (!Bay || BerthKeypad.IsValid()) return nullptr;
+    const auto* Rule = FOrionDoorRule::Find(GetRootComponent()->GetRelativeLocation());
+    return Rule && Rule->IsEntry(Bay->GetComponentTransform().InverseTransformPosition(Pawn.GetActorLocation()))
+        ? Rule : nullptr;
+}
+
+FText APersonnelSlidingDoor::EntryFeedback(const APawn& Pawn) const
+{
+    const auto* Rule = EntryRule(Pawn);
+    if (!Rule) return FText::GetEmpty();
+    if (DebugVisitor.Get() != &Pawn && !Rule->Allows(Pawn))
+    {
+        int32 Rank;
+        FName Posting;
+        FOrionDoorRule::Credentials(Pawn, Rank, Posting);
+        FString Reason(TEXT("ACCESS DENIED"));
+        if (Posting != FName(Rule->Department))
+            Reason += FString::Printf(TEXT("\nRequires %s duty. Your posting is %s."), Rule->Department,
+                Posting.IsNone() ? TEXT("unassigned") : *Posting.ToString());
+        if (Rank < Rule->MinimumRank)
+            Reason += FString::Printf(TEXT("\nMinimum rank is %s."), UTF8_TO_TCHAR(PlayerCharacter::RankName(Rule->MinimumRank)));
+        return FText::FromString(Reason);
+    }
+    const auto* Bay = CastChecked<UOrionLaunchBayComponent>(GetRootComponent()->GetAttachParent());
+    return Bay->IsDoorInteriorReady(GetActorLocation(), Pawn.GetActorLocation())
+        ? FText::GetEmpty() : INVTEXT("Preparing compartment…");
+}
+
+bool APersonnelSlidingDoor::DebugEntry(APawn& Pawn)
+{
+#if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
+    const auto* Rule = EntryRule(Pawn);
+    if (Rule && *Rule->Department && bOpenOnApproach && GetNetMode() == NM_Standalone &&
+        Pawn.IsPlayerControlled() && Pawn.IsLocallyControlled() && Approach->IsOverlappingActor(&Pawn)
+        && GetDefault<USSWDiagnosticsSettings>()->bEnableCombatDebugMode)
+    {
+        DebugVisitor = &Pawn;
+        UpdateTarget();
+        return true;
+    }
+#endif
+    return false;
+}
+
 bool APersonnelSlidingDoor::UpdateTarget()
 {
     if (const AActor* Keypad = BerthKeypad.Get())
@@ -276,6 +327,46 @@ bool APersonnelSlidingDoor::UpdateTarget()
     {
         TArray<AActor*> Pawns;
         Approach->GetOverlappingActors(Pawns, APawn::StaticClass());
+        if (!Pawns.Contains(DebugVisitor.Get())) DebugVisitor.Reset();
+        const auto* Bay = Cast<UOrionLaunchBayComponent>(GetRootComponent()->GetAttachParent());
+        const auto* Rule = Bay ? FOrionDoorRule::Find(GetRootComponent()->GetRelativeLocation()) : nullptr;
+        bool bWatchCrossing = false;
+        if (Rule && *Rule->Department)
+        {
+            // A turn in the corridor need not produce an overlap-end event.
+            Pawns.RemoveAll([&](const AActor* Actor)
+            {
+                const auto& Visitor = *CastChecked<APawn>(Actor);
+                if (Rule->Allows(Visitor)) return false;
+                const FVector Local = Bay->GetComponentTransform().InverseTransformPosition(Visitor.GetActorLocation());
+                const double Depth = FVector::DotProduct(Local - FVector(Rule->Sill), Rule->Inward);
+                if (DebugVisitor.Get() == &Visitor && Depth > 0.) DebugVisitor.Reset();
+                // Keep the moving leaf clear of the departing capsule.
+                if (DebugVisitor.Get() == &Visitor || !Rule->IsEntry(Local)
+                    || (Depth > -65. && !TargetPosition.Equals(ClosedPosition, .1)))
+                {
+                    bWatchCrossing = true;
+                    return false;
+                }
+                return true;
+            });
+        }
+        if (Bay && !Pawns.IsEmpty() && TargetPosition.Equals(ClosedPosition, .1)
+            && !Pawns.ContainsByPredicate([&](const AActor* Pawn)
+            {
+                return Bay->IsDoorInteriorReady(GetActorLocation(), Pawn->GetActorLocation());
+            }))
+        {
+            // Only retry pending approaches. Never block on loading or poll idle doors.
+            GetWorldTimerManager().SetTimer(InteriorRetryTimer,
+                FTimerDelegate::CreateWeakLambda(this, [this]() { UpdateTarget(); }), .1f, false);
+            return true;
+        }
+        if (bWatchCrossing)
+            GetWorldTimerManager().SetTimer(InteriorRetryTimer,
+                FTimerDelegate::CreateWeakLambda(this, [this]() { UpdateTarget(); }), .1f, false);
+        else
+            GetWorldTimerManager().ClearTimer(InteriorRetryTimer);
         SetDoorTarget(!Pawns.IsEmpty());
         return !Pawns.IsEmpty();
     }
@@ -297,6 +388,10 @@ bool APersonnelSlidingDoor::CanInteract(const ACharacter& Character, double& Dis
     if (FVector::DotProduct(Facing, Delta.GetSafeNormal2D()) < .2)
         return false;
 
+    // At contact the pawn camera can be behind the jamb or the sliding leaf.
+    // A blocked walker still needs an explanation and a usable debug target.
+    if (bHatchThreshold && DistanceSquared <= FMath::Square(85.) && Approach->IsOverlappingActor(&Character))
+        return true;
     const FCollisionQueryParams Params(SCENE_QUERY_STAT(OrionSlidingDoorAccess), false, &Character);
     FHitResult Hit;
     return !GetWorld()->LineTraceSingleByChannel(Hit, Character.GetPawnViewLocation(), Center, ECC_Visibility, Params)
@@ -305,7 +400,14 @@ bool APersonnelSlidingDoor::CanInteract(const ACharacter& Character, double& Dis
 
 void APersonnelSlidingDoor::ToggleDoor()
 {
-    SetDoorTarget(TargetPosition.Equals(ClosedPosition, .1));
+    if (BerthKeypad.IsValid()) return;
+    if (!IsOpeningOrOpen() && Cast<UOrionLaunchBayComponent>(GetRootComponent()->GetAttachParent())
+        && FOrionDoorRule::Find(GetRootComponent()->GetRelativeLocation()))
+    {
+        UpdateTarget();
+        return;
+    }
+    SetDoorTarget(!IsOpeningOrOpen());
 }
 
 void APersonnelSlidingDoor::SetDoorTarget(bool bOpen)

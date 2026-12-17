@@ -142,7 +142,7 @@ for deck in range(5,11):
     z=heights[deck]
     for side in (-1,1):
         for offset in (2450,2950):
-            wall_box('Aft frame link wall',(-56500,side*offset,z+172.5),(16400,16,345))
+            wall_box('Aft frame link wall',(-56500,side*offset,z+172.5),(16400,18,345))
             face=offset+(10 if offset==2450 else -10)
             box(palette[deck],(-56500,side*face,z+102),(16400,1,8))
         box(trim,(-56500,side*2700,z+350),(16400,516,12))

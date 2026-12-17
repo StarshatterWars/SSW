@@ -8,9 +8,12 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Sound/SoundWave.h"
+#include "Sound/SoundAttenuation.h"
 #include "TimerManager.h"
 
 namespace OrionClub
@@ -48,6 +51,25 @@ namespace OrionClub
 void AOrionOfficerQuarters::InstallClubBand()
 {
     if (BandTimer.IsValid()) return;
+    if (GetWorld()->IsGameWorld() && GetNetMode() != NM_DedicatedServer)
+    {
+        TArray<FSoftObjectPath> Paths;
+        const auto AddPackage = [&Paths](const FString& Package)
+        {
+            Paths.Emplace(Package + TEXT(".") + FPaths::GetCleanFilename(Package));
+        };
+        AddPackage(TEXT("/Game/Audio/Afterglow/QuantumFlash"));
+        AddPackage(TEXT("/Game/KoTJ_MusicalInstruments/Meshes/SM_DrumSticks"));
+        AddPackage(TEXT("/Game/Musician_Concert_Animation/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple"));
+        for (int32 I = 0; I < 3; ++I)
+        {
+            const TCHAR* Performer = OrionClub::Players[I];
+            Paths.Emplace(FString::Printf(TEXT("/Game/OrionWardrobe/Assembled/MH_OrionPilot_%s/BP_MH_OrionPilot_%s.BP_MH_OrionPilot_%s_C"),
+                Performer, Performer, Performer));
+            AddPackage(FString(TEXT("/Game/Musician_Concert_Animation/Animations/")) + OrionClub::Clips[I]);
+        }
+        BandAssets = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
+    }
     auto& Root = *GetRootComponent();
     const TCHAR* Platform = TEXT("/Game/Models/Orion/CommonRooms/SM_OrionCommonRoomStage");
     if (auto* Stage = OrionClub::Prop(Root, Platform, {-870,490,0}, {470,785,18}))
@@ -78,7 +100,7 @@ void AOrionOfficerQuarters::UpdateClubBand()
     const auto* Camera = PC ? PC->PlayerCameraManager.Get() : nullptr;
     const FVector Local = Camera ? GetActorTransform().InverseTransformPosition(Camera->GetCameraLocation())
                                  : FVector(0,0,10000);
-    if (IsHidden() || Local.Z < -40. || Local.Z > 345. || Local.Y < -180. || Local.Y > 1100. || FMath::Abs(Local.X) > 1200.)
+    if (IsHidden() || Local.Z < 0. || Local.Z > 345. || Local.Y < -110. || Local.Y > 1100. || FMath::Abs(Local.X) > 1200.)
     {
         StopClubBand();
         return;
@@ -96,7 +118,7 @@ void AOrionOfficerQuarters::UpdateClubBand()
         }
         return;
     }
-    if (Now < NextPerformance) return;
+    if (Now < NextPerformance || (BandAssets && !BandAssets->HasLoadCompleted())) return;
     NextPerformance = Now + 20.;
     auto* Song = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/Afterglow/QuantumFlash"));
     if (!Song) return;
@@ -127,6 +149,12 @@ void AOrionOfficerQuarters::UpdateClubBand()
     Audio->SetupAttachment(GetRootComponent());
     Audio->SetRelativeLocation(OrionClub::Marks[2] + FVector(0,0,135));
     Audio->SetSound(Song);
+    Audio->bOverrideAttenuation = true;
+    auto& Falloff = Audio->AttenuationOverrides;
+    Falloff.bAttenuate = true;
+    Falloff.bSpatialize = false;
+    Falloff.AttenuationShapeExtents = FVector(450., 0., 0.);
+    Falloff.FalloffDistance = 900.f;
     Audio->SetVolumeMultiplier(Volume);
     Audio->RegisterComponent();
     ClubMusic = Audio;

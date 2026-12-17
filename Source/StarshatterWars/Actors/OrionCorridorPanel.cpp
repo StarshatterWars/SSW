@@ -1,6 +1,7 @@
 #include "OrionCorridorPanel.h"
 #include "PersonnelSlidingDoor.h"
 #include "OrionHatchActor.h"
+#include "OrionDuty.h"
 #include "OrionRoomNumberPlaque.h"
 
 #include "Components/StaticMeshComponent.h"
@@ -154,7 +155,14 @@ void AOrionCorridorPanel::UpdateDoorPlaques()
         }
         Text->SetRelativeTransform(FTransform(Rotation * FQuat(FVector::UpVector, UE_HALF_PI),
             Anchor + Rotation.RotateVector(FVector(0, 5.5f, 0))));
-        Text->SetText(Label);
+        const FName Branch = FOrionDoorRule::SignBranch(FVector::ZeroVector, Label.ToString());
+        const FColor* Tint = FOrionDoorRule::BranchTint(Branch);
+        Text->SetTextRenderColor(Tint ? *Tint : PlaqueDefaults->LetterColor);
+        Text->SetText(Tint ? FText::FromString(Branch.ToString().ToUpper() + TEXT("  /  ") + Label.ToString()) : Label);
+        Text->SetWorldSize(AOrionRoomNumberPlaque::PlaqueTextSize);
+        const FVector Extent = Text->GetTextLocalSize();
+        Text->SetWorldSize(AOrionRoomNumberPlaque::PlaqueTextSize *
+            FMath::Min3(1., 246. / FMath::Max(1., Extent.Y), 24. / FMath::Max(1., Extent.Z)));
     }
 }
 

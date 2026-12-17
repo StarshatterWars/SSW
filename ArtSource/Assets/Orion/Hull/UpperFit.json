@@ -1822,5 +1822,517 @@
     ],
     "section": "DA_OrionRooms_P10_P1_P18",
     "props": 32
+  },
+  {
+    "deck": 2,
+    "area": "Combat information centre",
+    "fit": "plot",
+    "center_m": [
+      30,
+      -7.8,
+      165.6
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_N1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Combat information centre",
+    "fit": "plot",
+    "center_m": [
+      40,
+      -6.0,
+      165.6
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_N1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Combat information centre",
+    "fit": "plot",
+    "center_m": [
+      49,
+      -5.6,
+      165.6
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_N1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Flight control and signals",
+    "fit": "wing",
+    "center_m": [
+      35,
+      -14,
+      165.6
+    ],
+    "halfsize_m": [
+      3.7,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_N1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Flight control and signals",
+    "fit": "wing",
+    "center_m": [
+      46,
+      -14,
+      165.6
+    ],
+    "halfsize_m": [
+      3.7,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_N1_P41",
+    "props": 17
+  },
+  {
+    "deck": 3,
+    "area": "Fleet coordination",
+    "fit": "plot",
+    "center_m": [
+      16,
+      -5.5,
+      145.45
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 17
+  },
+  {
+    "deck": 3,
+    "area": "Fleet coordination",
+    "fit": "plot",
+    "center_m": [
+      39,
+      -5.5,
+      145.45
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 17
+  },
+  {
+    "deck": 3,
+    "area": "Fleet coordination",
+    "fit": "plot",
+    "center_m": [
+      62,
+      -5.5,
+      145.45
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_N1_P36",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -598,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -566,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -534,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -502,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -392,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -360,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -328,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P2_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -296,
+      -4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P3_N1_P27",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Combat information centre",
+    "fit": "plot",
+    "center_m": [
+      30,
+      7.8,
+      165.6
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_P1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Combat information centre",
+    "fit": "plot",
+    "center_m": [
+      40,
+      6.0,
+      165.6
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_P1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Combat information centre",
+    "fit": "plot",
+    "center_m": [
+      49,
+      5.6,
+      165.6
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_P1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Flight control and signals",
+    "fit": "wing",
+    "center_m": [
+      35,
+      14,
+      165.6
+    ],
+    "halfsize_m": [
+      3.7,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_P1_P41",
+    "props": 17
+  },
+  {
+    "deck": 2,
+    "area": "Flight control and signals",
+    "fit": "wing",
+    "center_m": [
+      46,
+      14,
+      165.6
+    ],
+    "halfsize_m": [
+      3.7,
+      2.6
+    ],
+    "section": "DA_OrionRooms_P5_P1_P41",
+    "props": 17
+  },
+  {
+    "deck": 3,
+    "area": "Fleet coordination",
+    "fit": "plot",
+    "center_m": [
+      16,
+      5.5,
+      145.45
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 17
+  },
+  {
+    "deck": 3,
+    "area": "Fleet coordination",
+    "fit": "plot",
+    "center_m": [
+      39,
+      5.5,
+      145.45
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 17
+  },
+  {
+    "deck": 3,
+    "area": "Fleet coordination",
+    "fit": "plot",
+    "center_m": [
+      62,
+      5.5,
+      145.45
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P5_P1_P36",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -598,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -566,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -534,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -502,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P1_P1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -392,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -360,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -328,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P2_P1_P27",
+    "props": 17
+  },
+  {
+    "deck": 4,
+    "area": "Watch supervisors",
+    "fit": "plot",
+    "center_m": [
+      -296,
+      4.9,
+      109
+    ],
+    "halfsize_m": [
+      3.6,
+      2.5
+    ],
+    "section": "DA_OrionRooms_P3_P1_P27",
+    "props": 17
   }
 ]

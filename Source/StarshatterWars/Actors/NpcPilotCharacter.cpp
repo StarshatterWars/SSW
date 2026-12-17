@@ -1,4 +1,5 @@
 #include "NpcPilotCharacter.h"
+#include "OrionDuty.h"
 #include "../OrionLocomotionAnimInstance.h"
 #include "../OrionPilotRetargetAnimInstance.h"
 #include "Retargeter/IKRetargeter.h"
@@ -12,6 +13,9 @@
 
 ANpcPilotCharacter::ANpcPilotCharacter()
 {
+    auto* Posting = CreateDefaultSubobject<UOrionDuty>(TEXT("PilotDuty"));
+    Posting->Department = TEXT("Flight");
+    Posting->Rank = 1;
     AutoPossessPlayer = EAutoReceiveInput::Disabled;
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 }

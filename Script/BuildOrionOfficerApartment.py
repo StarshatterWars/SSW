@@ -98,7 +98,7 @@ for x in (2.,6.,10.):
         prop('floor','Apartment deck panel',x,y,-.05,4,3.6,.05)
         prop('ceiling','Apartment ceiling panel',x,y,3.04,3.98,3.58,.20,False)
 for side in (-1,1):
-    block('Side bulkhead',(6,side*3.58,1.6),(12,.16,3.2))
+    block('Side bulkhead',(6,side*3.58,1.6),(12,.18,3.2))
     block('Entry wall',(0,side*2.3,1.6),(.18,2.64,3.2))
     for x in (1.,3.,5.,7.,9.,11.):
         prop('wall','Cabin lining',x,side*3.46,.04,1.98,.12,2.88,False)

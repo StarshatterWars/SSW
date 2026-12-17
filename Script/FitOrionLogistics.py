@@ -103,8 +103,9 @@ for code, entries in targets.items():
     actor=next(a for a in index[deck]['authored_room_actors'] if a['actor']==room['authored_room_actors'][0])
     contents=[v for v in actor['contents'] if not v['asset'].startswith(prefix)]
     contents.extend(dict(asset=k,count=v) for k,v in sorted(Counter(map(path,additions)).items()))
-    assert not verify or contents==actor['contents'],code
-    actor['contents']=contents
+    assert not verify or sorted(contents,key=lambda v:v['asset'])==sorted(actor['contents'],key=lambda v:v['asset']),code
+    if not verify:
+        actor['contents']=contents
 
 # Flight staging and recovery share the launch sill datum, below the
 # service room floor. Park outboard of the through lanes and elevator pads.
