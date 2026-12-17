@@ -125,29 +125,9 @@ for mat,ts,solid in specs:
     group=u.OrionLaunchMeshGroup()
     group.set_editor_properties(dict(mesh=cube,materials=[mat],transforms=ts,walk_collision=solid))
     groups.append(group)
-# Narrow the flanking light pools while keeping the main shop aisle bright.
-adjusted=0
-for f in lights:
-    v=get(f,'position')
-    if not get(f,'alert_light') and abs(v.z-20050)<1 and v.x in (-70900,-69300) and abs(v.y) in (1200,2200):
-        if check:assert get(f,'intensity')==5400
-        f.set_editor_property('intensity',5400)
-    if get(f,'alert_light') or abs(v.z+1758)>2 or abs(abs(v.y)-12700)>2:continue
-    if any(abs(abs(v.x-x)-704)<2 for x in (57500,60700,64000)):
-        if check:assert get(f,'intensity')==9800 and get(f,'radius')==660
-        f.set_editor_properties(dict(intensity=9800,radius=660))
-        adjusted+=1
-u.log(f'PARTITIONS ceiling={len(cases)} rooms={rooms_checked} total={len(records)} flank_lights={adjusted}')
-assert adjusted==12
-report=plans/'OrionRoomLights.json'
-audit=json.loads(report.read_text(encoding='utf8'))
-for r in shops['rooms']:
-    for lamp in audit[r['code']]['fixtures']:
-        if abs(lamp['position_cm'][0]-r['door'][0]*100)>700:
-            lamp.update(lumens=9800.,radius_cm=660.)
+u.log(f'PARTITIONS ceiling={len(cases)} rooms={rooms_checked} total={len(records)}')
 if save:
-    layout.set_editor_properties(dict(mesh_groups=groups,lights=lights))
+    layout.set_editor_property("mesh_groups",groups)
     assert u.EditorAssetLibrary.save_loaded_asset(layout,False)
-    report.write_text(json.dumps(audit,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
     (plans/'OrionWatchPartitions.json').write_text(json.dumps(records,indent=2)+'\n')
 if check:assert json.loads((plans/'OrionWatchPartitions.json').read_text())==records

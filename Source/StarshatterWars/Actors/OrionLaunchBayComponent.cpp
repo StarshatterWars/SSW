@@ -77,6 +77,19 @@ namespace
     static_assert(!IsEnclosedAftShop(-70400, 14400, -80) && !IsEnclosedAftShop(-63000, 12000, -80));
     static_assert(!IsEnclosedAftShop(-70400, 6700, 280) && !IsEnclosedAftShop(-70400, 6700, -440));
 
+    // Share the Deck 11 corridor lighting only inside the watch and shop footprints.
+    constexpr bool IsWatchOrShop(double X, double Y, double Z)
+    {
+        const double Across = Y < 0. ? -Y : Y;
+        if (X > -71900. && X < -68300. && Across > 800. && Across < 2900. && Z > 19700. && Z < 20428.)
+            return true;
+        if (Across <= 12200. || Across >= 13200. || Z <= LaunchDeckHeight || Z >= LaunchDeckHeight + 334.)
+            return false;
+        return (X > 56400. && X < 58600.) || (X > 59600. && X < 61800.) || (X > 62900. && X < 65100.);
+    }
+    static_assert(IsWatchOrShop(-70900, -2200, 19860) && IsWatchOrShop(57500, 12700, -1874));
+    static_assert(!IsWatchOrShop(57500, 11000, -1874) && !IsWatchOrShop(59000, -12700, -1874));
+
     bool IsLaunchBayFixture(const FOrionLaunchLight& Fixture)
     {
         const FVector& Point = Fixture.Position;
@@ -593,7 +606,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     // The review map uses a PostProcessVolume. Live ship layouts spawn inside
     // the mission world, so carry the same look in bounds that move with Orion.
     const auto AddWalkthroughExposure = [this](const FVector& Center, const FVector& HalfExtent,
-                                               float ExposureBias, float Priority)
+                                               float ExposureBias, float Priority, float Blend = 240.f)
     {
         auto* Bounds = NewObject<UBoxComponent>(GetOwner(), NAME_None, RF_Transient);
         Bounds->SetupAttachment(this);
@@ -608,7 +621,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Exposure->SetupAttachment(Bounds);
         Exposure->bUnbound = false;
         Exposure->Priority = Priority;
-        Exposure->BlendRadius = 240.f;
+        Exposure->BlendRadius = Blend;
         Exposure->Settings.bOverride_AutoExposureBias = true;
         Exposure->Settings.AutoExposureBias = ExposureBias;
         SSWColorGrade::ApplyOrionInterior(Exposure->Settings);
@@ -616,6 +629,12 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     };
     AddWalkthroughExposure(FVector(79900., 0., 97.), FVector(13450., 10200., 2130.), -1.35f, 51.f);
     AddWalkthroughExposure(FVector(-5100., 0., -59.), FVector(71650., 10000., 174.), -.85f, 50.f);
+    for (const double Side : {-1., 1.})
+    {
+        AddWalkthroughExposure(FVector(-70100., Side * 1850., 20064.), FVector(1800., 1050., 364.), -.85f, 50.f, 80.f);
+        for (const double X : {57500., 60700., 64000.})
+            AddWalkthroughExposure(FVector(X, Side * 12700., LaunchDeckHeight + 167.), FVector(1100., 500., 167.), -.85f, 50.f, 80.f);
+    }
 
     ActiveLayout = Layout;
     if (UGameInstance* Game = GetWorld()->GetGameInstance())
@@ -1848,7 +1867,8 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         SpineCull.GetValueOnGameThread() != 0)
     {
         const FVector Eye = Frame.InverseTransformPosition(Views[0].Origin);
-        bSpine = AftShopCull.GetValueOnGameThread() != 0 && IsEnclosedAftShop(Eye.X, Eye.Y, Eye.Z);
+        bSpine = IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
+            (AftShopCull.GetValueOnGameThread() != 0 && IsEnclosedAftShop(Eye.X, Eye.Y, Eye.Z));
         for (const auto& Entry : DeckBeltCells)
         {
             const auto* Belt = Entry.Value.Get();

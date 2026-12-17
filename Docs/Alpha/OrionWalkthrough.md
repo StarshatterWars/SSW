@@ -38,3 +38,14 @@ Launcher-started Unreal Development game, isolated career copy, foreground, soun
 - Saved/Review17B/PackagedStartup.log
 - Saved/Review17B/IsolatedUser/Saved/Logs/OrionReview*.png
 - Saved/Review17C/IsolatedUser/Saved/Logs/OrionReview*.png
+
+## Deck 11 corridor lighting follow-up
+
+Editor build 20261217-181841Z applies Deck 11 corridor direct lighting, local light culling and -0.85 exposure compensation to Deck 2 aft watch and the six Deck 13 shops. The flight apron retains its existing lighting.
+
+- [x] All 15 targeted Unreal tests passed without warnings.
+- [x] Checked 260 watch samples, six shop sign positions and 467 room lighting records.
+- [x] Checked overhead pipe and grille clearance. Reviewed editor previews one at a time.
+- [ ] Inspect the dark far wall in Deck 2 aft watch from player height.
+- [ ] Check Deck 13 ceiling highlights and sign readability from the approaches in game.
+- [ ] Verify frame times in the foreground after cooling. Complete deck sign-off before deployment.

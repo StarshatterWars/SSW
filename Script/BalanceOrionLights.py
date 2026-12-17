@@ -44,14 +44,21 @@ for i in range(6,15):
             span = 450 if i == 7 else width*.32
             for j,x,y,f in existing:
                 offset = abs(x-cx)
-                if abs(y-cy) < 1 and abs(original[j].get_editor_property('position').z-z-276) < 1:
-                    if (abs(offset-width*.235)<1 and f==890) or (offset<1 and f==10500) or (abs(offset-span)<1 and (f==13500 or (i==13 and f==9800))):
-                        replace.add(j)
+                height=original[j].get_editor_property('position').z-z
+                if abs(y-cy) >= 1:continue
+                if i==13 and ((abs(height-272)<1 and f==679) or (abs(height-228)<1 and f==4200)):
+                    replace.add(j)
+                elif abs(height-276)<1 and ((abs(offset-width*.235)<1 and f==890) or (offset<1 and f==10500) or (abs(offset-span)<1 and (f==13500 or (i==13 and f==9800)))):
+                    replace.add(j)
+            if i==13:
+                for offset in range(-900,901,300):
+                    place(cx+offset,cy,z+272,679,1000)
             for column in (-1,0,1):
                 x = cx+column*span
-                flank = i == 13 and column != 0
-                place(x,cy,z+276,9800 if flank else (13500 if column else 10500),
-                      660 if flank else (760 if width>=1800 else 655))
+                if i==13:
+                    place(cx+column*795,cy,z+228,4200,1000)
+                else:
+                    place(x,cy,z+276,13500 if column else 10500,760 if width>=1800 else 655)
                 panels.setdefault((i,room['side'],int(cx//10000)),[]).append((x,cy,z))
             continue
         inside=[j for j,x,y,f in existing if a+5<x<c-5 and b+5<y<d-5 and 0<f<=11200]
@@ -116,8 +123,8 @@ if panels:
         def signature(light):
             return (*[round(v,1) for v in light.get_editor_property('position').to_tuple()],
                     light.get_editor_property('intensity'),light.get_editor_property('radius'))
-        assert len(extra)==150 and sorted(signature(original[j]) for j in replace)==sorted(map(signature,extra))
-        u.log('LOWER_SERVICE_VERIFIED 50 rooms, 150 lights with ceiling panels')
+        assert len(extra)==192 and sorted(signature(original[j]) for j in replace)==sorted(map(signature,extra))
+        u.log('LOWER_SERVICE_VERIFIED 50 rooms, 192 lights with ceiling panels')
     groups = retained + generated
 # Bring existing room fixtures up to working levels without changing global exposure.
 # Emergency lights and stage lighting remain independent. Cabin switches still
@@ -180,7 +187,7 @@ def balance_rooms():
                     if wide:
                         item.set_editor_property('radius',max(item.get_editor_property('radius'),1510))
                     continue
-                if f>=5000 or name=='orion officers club':
+                if f>=5000 or name=='orion officers club' or (number=='13' and f in (4200,679)):
                     continue
                 if 'cinema' in name:
                     target = 2900

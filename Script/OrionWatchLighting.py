@@ -8,11 +8,18 @@ targets = []
 for side in (-1, 1):
     # Cover the gap between operations desks and the outboard circulation route.
     for x in (-71700, -70100, -68500):
-        targets.append(((x, side * 2380, 20030), 3150, 1100))
+        targets.append(((x, side * 2380, 20030), 4200, 1000))
     # Light the corridor-facing placard from above eye level, below the lintel ceiling.
     for x in (57500, 60700, 64000):
         targets.append(((x, side * 12020, -1754.174714), 1450, 510))
 
+# Reuse the corridor wash cadence along both rows and the existing overhead anchor points.
+for side in (-1,1):
+    for y in (1200,2200):
+        for x in (-70900,-69300):
+            targets.append(((x,side*y,20050),4200,1000))
+        for x in range(-71600,-68599,300):
+            targets.append(((x,side*y,19972),679,1000))
 changed = 0
 for xyz, intensity, radius in targets:
     pos = ue.Vector(*xyz)
@@ -37,13 +44,13 @@ ue.log(f'WATCH_LIGHTS targets={len(targets)} changed={changed} save={save}')
 def check_deck(deck):
     assert not save and not changed, "Reload the saved layout before verification"
     sources = [ue.Vector(*xyz) for xyz, _, _ in targets if (xyz[2] > 0) == (deck == 2)]
-    assert len(sources) == 6
+    assert len(sources) == (58 if deck == 2 else 6)
     if deck == 2:
         # Check the work surfaces and a continuous path past both banks.
         samples = [ue.Vector(x, s * y, z) for s in (-1, 1)
                    for x in range(-71700, -68499, 50)
                    for y, z in ((2200, 19790), (2500, 19700))]
-        radius = 1100
+        radius = 1000
     else:
         samples = []
         for sign in layout.get_editor_property('interior_signs'):
