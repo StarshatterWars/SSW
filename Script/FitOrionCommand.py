@@ -14,6 +14,8 @@ path=root/'ArtSource/Assets/Orion/Hull/UpperFit.json'
 units=json.loads(path.read_text())
 options=u.SystemLibrary.get_command_line().split()
 watch_only='-OrionWatchOnly' in options
+core_only='-OrionCoreOnly' in options
+assert not (watch_only and core_only)
 preview='-OrionCommandPreview' in options
 groups={}
 V=u.Vector
@@ -140,13 +142,19 @@ for entry in units:
         lights[:]=[b for b in lights if (b.get_editor_property('position')-V(x*100,y*100,z*100+350)).length()>.1]
 units[:]=[r for r in units if not (r['area']=='Section control' and r['center_m'][0]==-582)]
 
-watch_sections=set()
+selected=set()
 for section_data in units:
     x,y,z=section_data['center_m']
+    if core_only and (x,y,z)!=(-558,20,109):
+        continue
+    if (x,y,z)==(-558,20,109) and not watch_only:
+        section_data.update(area='Computer core',fit='core')
     if ((section_data['area']=='Aft watch' and abs(y)==22) or
         (section_data['area']=='Fleet operations' and abs(y)==11 and x in (22,56))):
         section_data['fit']='signals'
-        watch_sections.add(section_data['section'])
+        selected.add(section_data['section'])
+    elif core_only:
+        selected.add(section_data['section'])
     elif watch_only:
         continue
     side=1 if y>0 else -1
@@ -161,7 +169,29 @@ for section_data in units:
     rooms[:]=[r for r in rooms if (r.get_editor_property('transform').translation-pt).length()>.1]
     items=[]
     kind=section_data['fit']
-    if kind=='signals':
+    if kind=='core':
+        # The Fenris animated status lamps sit on local +X. Rotate the
+        # banks towards the 1.5 m service lane. One collider per bank.
+        engineering=fenris.replace('Bridge','Engineering')+'ServerRack'
+        blades=(('11',23),('09',14),('05',27),('02',12))
+        for n,_ in blades:
+            models[n]=assets.load_asset(engineering+n+'_001')
+            assert models[n],n
+        models['case']=assets.load_asset('/Engine/BasicShapes/Cube')
+        graphite=assets.load_asset('/Game/Models/Orion/RoomEquipment/M_OrionGraphite')
+        assert graphite
+        for bank in (-1,1):
+            fit('case',0,bank*121,0,748,78,240)
+            items[-1].set_editor_property('materials',[graphite])
+            for column in range(6):
+                base=6
+                for tier in range(3):
+                    for n,h in blades:
+                        fit(n,(column-2.5)*124,bank*106,base,62,123,h-.4,-90*bank)
+                        items[-1].set_editor_property('collision',False)
+                        base+=h
+                assert base==234
+    elif kind=='signals':
         # A clear centre aisle separates the two operators. Keep the tall
         # equipment at the ends of the bank, behind the screen sightline.
         gaze=-90*side
@@ -309,16 +339,16 @@ for sign in (-1,1):
                 lights.append(lamp)
             lamp.set_editor_properties(dict(position=pos,intensity=82000,radius=2190))
 u.log('Apron fixtures '+str(len(apron)))
-assert len(watch_sections)==4
+if watch_only or core_only:
+    assert len(selected)==(1 if core_only else 4)
+    assert {obj.get_name() for obj,rooms in groups.values()}==selected
 for obj,rooms in groups.values():
-    if watch_only:
-        assert obj.get_name() in watch_sections
     if preview:continue
     obj.set_editor_property('rooms',rooms)
     assert assets.save_loaded_asset(obj,False)
     u.log('UpperSection '+obj.get_name())
 if not preview:
-    if not watch_only:
+    if not (watch_only or core_only):
         layout.set_editor_properties(dict(interior_sections=refs,interior_frame_slices=slices,lights=lights,mesh_groups=grid))
         assert assets.save_loaded_asset(layout,False)
     path.write_text(json.dumps(units,indent=2)+'\n')

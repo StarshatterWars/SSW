@@ -32,6 +32,7 @@ def verify(items):
 
 total = count = 0
 signals = set()
+cores = []
 for r in units:
     assert r['section'] in sections, r
     section = assets.load_asset('/Game/Models/Orion/LaunchBay/InteriorSections/'+r['section'])
@@ -41,6 +42,28 @@ for r in units:
     assert len(rooms)==1,r
     props = rooms[0].get_editor_property('furnishings')
     assert len(props)==r['props'],r
+    if r['fit']=='core':
+        cores.append(r['center_m'])
+        slots=set()
+        walls=set()
+        for p in props:
+            mesh=p.get_editor_property('mesh')
+            t=p.get_editor_property('transform')
+            b=mesh.get_bounds()
+            c=t.transform_location(b.origin)
+            bank=1 if c.y>0 else -1
+            for x in (-1,1):
+                for y in (-1,1):
+                    v=t.transform_location(b.origin+b.box_extent*u.Vector(x,y,0))
+                    assert 74.99<=bank*v.y<=160.01 and abs(v.x)<=374.01,v
+            if p.get_editor_property('collision'):
+                assert mesh.get_name()=='Cube'
+                walls.add(bank)
+            else:
+                assert 'ServerRack' in mesh.get_name()
+                assert t.transform_direction(u.Vector(1,0,0)).y*bank<-.99
+                slots.add((bank,round(c.x),round(c.z)))
+        assert len(props)==146 and len(slots)==144 and walls=={-1,1}
     if r['fit']=='signals':
         location=tuple(r['center_m'])
         assert location not in signals and len(props)==18,r
@@ -74,6 +97,7 @@ for g in layout.get_editor_property('mesh_groups'):
         if 16560<v.z<16700 and 5200<v.x<7900 and abs(v.y)<1900:
             bridge.append((m,t))
 assert verify(bridge)==20
+assert cores==[[-558,20,109]]
 assert signals=={(x,side*y,z) for side in (-1,1) for x,y,z in
                  [(-709,22,197),(-693,22,197),(22,11,145.45),(56,11,145.45)]}
 assert set(r['deck'] for r in units)==set(range(1,6))

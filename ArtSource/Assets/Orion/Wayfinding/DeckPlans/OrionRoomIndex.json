@@ -941,6 +941,21 @@
       ],
       "named_areas": [
         {
+          "id": "ComputerCore",
+          "name": "Computer core",
+          "center_xy_m": [
+            -558,
+            20
+          ],
+          "review_size_m": [
+            8,
+            3.6
+          ],
+          "floor_z_cm": 10900,
+          "loose_contents": [],
+          "branch": "Command"
+        },
+        {
           "id": "Navigation",
           "name": "Navigation and communications",
           "center_xy_m": [

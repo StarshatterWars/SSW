@@ -593,8 +593,8 @@
   },
   {
     "deck": 4,
-    "area": "Navigation and communications",
-    "fit": "relay",
+    "area": "Computer core",
+    "fit": "core",
     "center_m": [
       -558,
       20,
@@ -605,7 +605,7 @@
       1.8
     ],
     "section": "DA_OrionRooms_P1_P1_P27",
-    "props": 5
+    "props": 146
   },
   {
     "deck": 4,
