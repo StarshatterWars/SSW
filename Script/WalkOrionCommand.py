@@ -57,11 +57,20 @@ def tick(dt):
             for room in unreal.GameplayStatics.get_all_actors_of_class(world,unreal.OrionOfficerQuarters):
                 delta=state["frame"].inverse_transform_location(room.get_actor_location())-unreal.Vector(*centre)
                 if delta.length()>2:continue
+                target=room
                 for c in room.get_components_by_class(unreal.StaticMeshComponent):
                     if c.get_editor_property("static_mesh"):
                         ready+=c.get_instance_count() if isinstance(c,unreal.InstancedStaticMeshComponent) else 1
-            assert state["time"]<16,(centre,ready,expected)
+            assert state["time"]<45,(centre,ready,expected)
             if ready<expected:return
+            staff = [person for person in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.NpcPilotCharacter)
+                     if person.get_attach_parent_actor()==target]
+            assert len(staff)<=1, (centre,staff)
+            if not staff:return
+            driver = next(c for c in staff[0].get_components_by_class(unreal.SkeletalMeshComponent)
+                          if c.get_name()=='OrionLocomotionDriver')
+            assert driver.is_playing(), (centre,driver)
+            unreal.log(f"ORION_NPC_ACTIVE {centre} {staff[0].get_name()}")
             unreal.log(f"ORION_BANK_LOADED {centre} {ready}")
         loc=state['frame'].inverse_transform_location(pawn.get_actor_location())
         dx,dy=x-loc.x,y-loc.y

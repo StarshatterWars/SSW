@@ -8,6 +8,7 @@
 #include "OrionIslandElevator.h"
 #include "OrionReadyRoomTerminal.h"
 #include "OrionOfficerQuarters.h"
+#include "OrionDutyCrew.h"
 #include "OrionLaunchBayComponent.generated.h"
 
 class AFlightDeckShield;
@@ -430,6 +431,7 @@ private:
     };
     TArray<FWarmSection> WarmSections;
     FTimerHandle InteriorRoomTimer;
+    TArray<OrionDutyCrew::FPost> WatchPosts;
     void SetPlayerBerth(int32 Rank, const FText& Name, const FText& Callsign);
     friend class FOrionPlayerBerthTest;
 

@@ -1649,6 +1649,9 @@ AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrio
     }
     Room->FinishSpawning(WorldRoom);
     Room->AttachToComponent(RoomInteriorAnchor.Get(), FAttachmentTransformRules::KeepWorldTransform);
+    if (GetNetMode() != NM_DedicatedServer && !Placement.bUnfurnished &&
+        Room->GetClass() == AOrionOfficerQuarters::StaticClass())
+        OrionDutyCrew::RegisterPost(*Room, Placement.Transform.GetLocation(), WatchPosts);
     if (RoomType == TEXT("BP_OrionDeck10OfficersClub_C") && Placement.Transform.GetLocation().Y > 0.
         && !Placement.bUnfurnished && GetNetMode() != NM_DedicatedServer)
         Room->InstallClubBand();
@@ -2167,6 +2170,7 @@ void UOrionLaunchBayComponent::UpdateInteriorRooms()
         }
     }
 
+    OrionDutyCrew::UpdatePosts(WatchPosts, LocalWalkers, GetWorld()->GetTimeSeconds());
     AOrionMovingWalkway::RefreshSpines(*this, LocalWalkers, SpineWalkways);
     UpdateDeck07Gropos(bNearGropos);
 
@@ -2457,6 +2461,8 @@ void UOrionLaunchBayComponent::UpdateDutyLighting(uint64)
 
 void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+    for (auto& Post : WatchPosts) Post.Release();
+    WatchPosts.Reset();
     RefreshSpineLighting(nullptr);
     if (bCullingInteriorLumen)
     {
