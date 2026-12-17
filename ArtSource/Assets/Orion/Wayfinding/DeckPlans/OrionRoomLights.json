@@ -12219,7 +12219,7 @@
     ]
   },
   "D13-S-01": {
-    "name": "Launch support shop",
+    "name": "Fighter launch prep",
     "floor_cm": -2034.1747139,
     "fixtures": [
       {
@@ -12252,7 +12252,7 @@
     ]
   },
   "D13-S-02": {
-    "name": "Equipment store",
+    "name": "Fighter equipment store",
     "floor_cm": -2034.1747139,
     "fixtures": [
       {
@@ -12285,7 +12285,7 @@
     ]
   },
   "D13-S-03": {
-    "name": "Maintenance",
+    "name": "Fighter workshop",
     "floor_cm": -2034.1747139,
     "fixtures": [
       {
@@ -12318,7 +12318,7 @@
     ]
   },
   "D13-P-04": {
-    "name": "Launch support shop",
+    "name": "Fighter launch prep",
     "floor_cm": -2034.1747139,
     "fixtures": [
       {
@@ -12351,7 +12351,7 @@
     ]
   },
   "D13-P-05": {
-    "name": "Equipment store",
+    "name": "Lower deck crew mess",
     "floor_cm": -2034.1747139,
     "fixtures": [
       {
@@ -12384,7 +12384,7 @@
     ]
   },
   "D13-P-06": {
-    "name": "Maintenance",
+    "name": "Fighter workshop",
     "floor_cm": -2034.1747139,
     "fixtures": [
       {

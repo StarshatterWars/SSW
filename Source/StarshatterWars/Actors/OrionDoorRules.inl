@@ -409,12 +409,12 @@
 {{41500,6500,-654}, {41500,6500,-654}, {0,1,0}, 0, TEXT(""), TEXT("Engineering")}, // D12-S-08 Aircrew equipment workshop
 {{46600,-6500,-654}, {46600,-6500,-654}, {0,-1,0}, 0, TEXT(""), TEXT("Engineering")}, // D12-P-09 Environmental service stores
 {{46600,6500,-654}, {46600,6500,-654}, {0,1,0}, 0, TEXT(""), TEXT("Logistics")}, // D12-S-10 Deck crew support
-{{57500,12200,-2034}, {57500,12200,-2034}, {0,1,0}, 0, TEXT(""), TEXT("Flight")}, // D13-S-01 Launch support shop
-{{60700,12200,-2034}, {60700,12200,-2034}, {0,1,0}, 0, TEXT(""), TEXT("Logistics")}, // D13-S-02 Equipment store
-{{64000,12200,-2034}, {64000,12200,-2034}, {0,1,0}, 0, TEXT(""), TEXT("Engineering")}, // D13-S-03 Maintenance
-{{57500,-12200,-2034}, {57500,-12200,-2034}, {0,-1,0}, 0, TEXT(""), TEXT("Flight")}, // D13-P-04 Launch support shop
-{{60700,-12200,-2034}, {60700,-12200,-2034}, {0,-1,0}, 0, TEXT(""), TEXT("Logistics")}, // D13-P-05 Equipment store
-{{64000,-12200,-2034}, {64000,-12200,-2034}, {0,-1,0}, 0, TEXT(""), TEXT("Engineering")}, // D13-P-06 Maintenance
+{{57500,12200,-2034}, {57500,12200,-2034}, {0,1,0}, 0, TEXT(""), TEXT("Flight")}, // D13-S-01 Fighter launch prep
+{{60700,12200,-2034}, {60700,12200,-2034}, {0,1,0}, 0, TEXT(""), TEXT("Logistics")}, // D13-S-02 Fighter equipment store
+{{64000,12200,-2034}, {64000,12200,-2034}, {0,1,0}, 0, TEXT(""), TEXT("Engineering")}, // D13-S-03 Fighter workshop
+{{57500,-12200,-2034}, {57500,-12200,-2034}, {0,-1,0}, 0, TEXT(""), TEXT("Flight")}, // D13-P-04 Fighter launch prep
+{{60700,-12200,-2034}, {60700,-12200,-2034}, {0,-1,0}, 0, TEXT(""), TEXT("Logistics")}, // D13-P-05 Lower deck crew mess
+{{64000,-12200,-2034}, {64000,-12200,-2034}, {0,-1,0}, 0, TEXT(""), TEXT("Engineering")}, // D13-P-06 Fighter workshop
 {{-81300,-4900,-5500}, {-81300,-4900,-5500}, {0,-1,0}, 0, TEXT(""), TEXT("Engineering")}, // D14-P-01 Engineering crew services
 {{-77300,-4900,-5500}, {-77300,-4900,-5500}, {0,-1,0}, 1, TEXT("Engineering"), TEXT("Engineering")}, // D14-P-02 Engineering workshop
 {{-73300,-4900,-5500}, {-73300,-4900,-5500}, {0,-1,0}, 1, TEXT("Engineering"), TEXT("Engineering")}, // D14-P-03 Damage control stores

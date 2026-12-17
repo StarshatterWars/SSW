@@ -58021,7 +58021,7 @@
       "rooms": [
         {
           "code": "D13-S-01",
-          "name": "Launch support shop",
+          "name": "Fighter launch prep",
           "side": 1,
           "bounds": [
             564.0,
@@ -58066,7 +58066,7 @@
         },
         {
           "code": "D13-S-02",
-          "name": "Equipment store",
+          "name": "Fighter equipment store",
           "side": 1,
           "bounds": [
             596.0,
@@ -58120,7 +58120,7 @@
         },
         {
           "code": "D13-S-03",
-          "name": "Maintenance",
+          "name": "Fighter workshop",
           "side": 1,
           "bounds": [
             629.0,
@@ -58212,7 +58212,7 @@
             "Orion.Room.Deck11Maintenance"
           ],
           "code": "D13-P-04",
-          "name": "Launch support shop",
+          "name": "Fighter launch prep",
           "side": -1,
           "bounds": [
             564.0,
@@ -58224,7 +58224,8 @@
             575,
             -122
           ],
-          "branch": "Flight"
+          "branch": "Flight",
+          "wall_stations": []
         },
         {
           "source": "OrionDeckPackPlacement",
@@ -58237,7 +58238,7 @@
             "Orion.Room.Deck11ServiceStores"
           ],
           "code": "D13-P-05",
-          "name": "Equipment store",
+          "name": "Lower deck crew mess",
           "side": -1,
           "bounds": [
             596.0,
@@ -58249,7 +58250,8 @@
             607,
             -122
           ],
-          "branch": "Logistics"
+          "branch": "Logistics",
+          "wall_stations": []
         },
         {
           "source": "OrionDeckPackPlacement",
@@ -58262,7 +58264,7 @@
             "Orion.Room.Deck11Maintenance"
           ],
           "code": "D13-P-06",
-          "name": "Maintenance",
+          "name": "Fighter workshop",
           "side": -1,
           "bounds": [
             629.0,
@@ -58274,7 +58276,8 @@
             640,
             -122
           ],
-          "branch": "Engineering"
+          "branch": "Engineering",
+          "wall_stations": []
         }
       ],
       "authored_room_actors": [
@@ -58291,8 +58294,12 @@
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11Maintenance.BP_OrionDeck11Maintenance_C",
           "contents": [
             {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionMessTable.SM_OrionMessTable",
-              "count": 2
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionMissileCrate.SM_OrionMissileCrate",
+              "count": 3
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             },
             {
               "asset": "/Game/Models/Orion/Equipment/LowerDeckIndustrial/SM_OrionCargoCrate.SM_OrionCargoCrate",
@@ -58304,6 +58311,18 @@
             },
             {
               "asset": "/Game/Models/Orion/Equipment/LowerDeckIndustrial/SM_OrionServicePump.SM_OrionServicePump",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionCableStation.SM_OrionCableStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionFittingBench.SM_OrionFittingBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionPowerRegulator.SM_OrionPowerRegulator",
               "count": 1
             },
             {
@@ -58323,31 +58342,7 @@
               "count": 1
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
-              "count": 3
-            },
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
-            },
-            {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
-              "count": 1
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
-              "count": 9
-            },
-            {
-              "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionMissileCrate.SM_OrionMissileCrate",
-              "count": 3
-            },
-            {
-              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
               "count": 1
             }
           ],
@@ -58425,6 +58420,18 @@
               "count": 2
             },
             {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionDriveServiceUnit.SM_OrionDriveServiceUnit",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionFabricationCabinet.SM_OrionFabricationCabinet",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionRotorStand.SM_OrionRotorStand",
+              "count": 1
+            },
+            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionFlightMaintenanceBench.SM_OrionFlightMaintenanceBench",
               "count": 5
             },
@@ -58441,23 +58448,7 @@
               "count": 1
             },
             {
-              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
-            },
-            {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
-              "count": 1
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomCloset.SM_BedroomCloset",
-              "count": 1
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
-              "count": 1
-            },
-            {
-              "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
               "count": 1
             }
           ],
@@ -58478,8 +58469,12 @@
           "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
           "contents": [
             {
-              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionMessTable.SM_OrionMessTable",
-              "count": 2
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionMissileCrate.SM_OrionMissileCrate",
+              "count": 3
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
+              "count": 1
             },
             {
               "asset": "/Game/Models/Orion/Equipment/LowerDeckIndustrial/SM_OrionCargoCrate.SM_OrionCargoCrate",
@@ -58491,6 +58486,18 @@
             },
             {
               "asset": "/Game/Models/Orion/Equipment/LowerDeckIndustrial/SM_OrionServicePump.SM_OrionServicePump",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionCableStation.SM_OrionCableStation",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionFittingBench.SM_OrionFittingBench",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionPowerRegulator.SM_OrionPowerRegulator",
               "count": 1
             },
             {
@@ -58510,31 +58517,7 @@
               "count": 1
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
-              "count": 3
-            },
-            {
-              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
-            },
-            {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
-              "count": 1
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
-              "count": 9
-            },
-            {
-              "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
-              "count": 1
-            },
-            {
-              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionMissileCrate.SM_OrionMissileCrate",
-              "count": 3
-            },
-            {
-              "asset": "/Game/Models/Orion/Equipment/Logistics/SM_OrionSupplyCrate.SM_OrionSupplyCrate",
               "count": 1
             }
           ],
@@ -58553,6 +58536,10 @@
           "section": "/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay",
           "contents": [
             {
+              "asset": "/Game/Models/Orion/CommonRooms/SM_OrionMessTable.SM_OrionMessTable",
+              "count": 4
+            },
+            {
               "asset": "/Game/Models/Orion/Equipment/LowerDeckIndustrial/SM_OrionCargoCrate.SM_OrionCargoCrate",
               "count": 3
             },
@@ -58561,20 +58548,20 @@
               "count": 2
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionFlightMaintenanceBench.SM_OrionFlightMaintenanceBench",
-              "count": 3
-            },
-            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack.SM_OrionServiceRack",
-              "count": 6
+              "count": 2
             },
             {
-              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole.SM_OrionStraightConsole",
-              "count": 1
+              "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench.SM_OrionTransitBench",
+              "count": 2
             },
             {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
-              "count": 4
+              "count": 2
+            },
+            {
+              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
+              "count": 16
             }
           ],
           "class": "/Game/Models/Orion/Quarters/BP_OrionDeck11ServiceStores.BP_OrionDeck11ServiceStores_C"
@@ -58608,6 +58595,18 @@
               "count": 2
             },
             {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionDriveServiceUnit.SM_OrionDriveServiceUnit",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionFabricationCabinet.SM_OrionFabricationCabinet",
+              "count": 1
+            },
+            {
+              "asset": "/Game/Models/Orion/Equipment/MachineShop/SM_OrionRotorStand.SM_OrionRotorStand",
+              "count": 1
+            },
+            {
               "asset": "/Game/Models/Orion/RoomEquipment/SM_OrionFlightMaintenanceBench.SM_OrionFlightMaintenanceBench",
               "count": 3
             },
@@ -58620,23 +58619,7 @@
               "count": 2
             },
             {
-              "asset": "/Game/OrionMarsOperations/Meshes/Furniture/SM_OfficeDesk_V2.SM_OfficeDesk_V2",
-              "count": 1
-            },
-            {
               "asset": "/Game/OrionMarsOperations/Meshes/IndustrProps/SM_CargoRack.SM_CargoRack",
-              "count": 1
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/BedroomMeshes/SM_BedroomCloset.SM_BedroomCloset",
-              "count": 1
-            },
-            {
-              "asset": "/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Chair_Dinning.SM_Chair_Dinning",
-              "count": 1
-            },
-            {
-              "asset": "/Game/ScifiInteriorBundle/ScifiInteriorPack/Meshes/SM_Crate_B.SM_Crate_B",
               "count": 1
             }
           ],
