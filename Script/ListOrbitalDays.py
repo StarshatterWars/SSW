@@ -37,7 +37,7 @@ def rows():
 
 def register():
     lines = ["# SSW planetary and lunar days", "",
-             "Terellian Normal (TN) follows Earth's Gregorian calendar with 24-hour days and leap years. The campaign clock stays on TN everywhere. In these tables, year means the local orbital period measured in TN days. Local seasons and daylight follow the body.", "",
+             "Terellian Normal (TN) follows Earth's Gregorian calendar with 24-hour days and leap years. The campaign clock stays on TN everywhere. In these tables, year means the local orbital period measured in TN days. Local seasons and daylight follow the body. Jarnell anchors TN with a 24-hour mean solar day, a 365.2425-day mean Gregorian year and 23.44 degrees of axial tilt.", "",
              "The main catalog has 67 planets and 77 moons in 21 systems. Each row shows the spin period relative to the stars, mean noon-to-noon day, moon orbit around its planet and year around the star. Hours and days use 3,600 and 86,400 seconds respectively. The local clock displays 24 subdivisions regardless of the length of the day.", "",
              "The solar day uses relative angular rates. Eccentric motion changes the instantaneous rate. Synchronized moons rotate once per orbit, including retrograde Altos and Hermes. The rotation estimates for Athenar and Pallas use the median of the five nearest Terran planets in log mass and log radius.", "",
              "Tarsus I and II match Tarsus and Theramin by mass, radius and orbit. Source-only labels are included for comparison. They do not add bodies to the live map. Density flags use a broad 100 to 30,000 kg/m^3 screening range for review. Sizes and masses were left unchanged.", ""]
@@ -67,6 +67,12 @@ def register():
         backward = locked and body.get("retro", False)
         rate = (-1 if backward else 1)/spin - (-1 if planet.get("retro") else 1)/year
         solar = f"{1/abs(rate)/3600:,.3f}" if rate else "stationary"
+        if key == ("Jarnell", "Jarnell"):
+            # One mean Gregorian year and one mean solar day in Terellian Normal.
+            assert math.isclose(year, 365.2425 * 86400, abs_tol=.001)
+            assert math.isclose(1/abs(rate), 86400, abs_tol=.001)
+            assert math.isclose(body["tilt"], math.radians(23.44))
+            assert math.isclose(body["eccentricity"], .0167)
         notes = []
         if locked:
             notes.append("synchronized" + (", retrograde" if backward else ""))

@@ -125,8 +125,10 @@
         "glow_high_res": "Jarnell/jarnell_lights.jpg",
         "radius": 5800000,
         "mass": 4.98e+24,
-        "orbit": 140000000000.0,
-        "rotation": 27,
+        "orbit": 149874421999.51816,
+        "tilt": 0.40910517666747087,
+        "yearSeconds": 31556952.0,
+        "rotation": 23.934469647842615,
         "tscale": 1,
         "atmosphere": [
           100,
@@ -162,8 +164,8 @@
             "inclination": 17.16
           }
         ],
-        "eccentricity": 0.157,
-        "inclination": 12.54
+        "eccentricity": 0.0167,
+        "inclination": 0
       },
       {
         "name": "Caladan",

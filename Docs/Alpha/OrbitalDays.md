@@ -1,6 +1,6 @@
 # SSW planetary and lunar days
 
-Terellian Normal (TN) follows Earth's Gregorian calendar with 24-hour days and leap years. The campaign clock stays on TN everywhere. In these tables, year means the local orbital period measured in TN days. Local seasons and daylight follow the body.
+Terellian Normal (TN) follows Earth's Gregorian calendar with 24-hour days and leap years. The campaign clock stays on TN everywhere. In these tables, year means the local orbital period measured in TN days. Local seasons and daylight follow the body. Jarnell anchors TN with a 24-hour mean solar day, a 365.2425-day mean Gregorian year and 23.44 degrees of axial tilt.
 
 The main catalog has 67 planets and 77 moons in 21 systems. Each row shows the spin period relative to the stars, mean noon-to-noon day, moon orbit around its planet and year around the star. Hours and days use 3,600 and 86,400 seconds respectively. The local clock displays 24 subdivisions regardless of the length of the day.
 
@@ -16,8 +16,8 @@ Tarsus I and II match Tarsus and Theramin by mass, radius and orbit. Source-only
 | Synad | Adonis | 30.000 | 30.266 | 1.06150 | 142.430 |  |
 | Olan | Adonis | 19.000 | 19.106 | 2.06637 | 142.430 |  |
 | Amnia | Adonis | 19.000 | 19.106 | 4.48796 | 142.430 | check density 1.38e+05 kg/m^3 |
-| Jarnell | Valtala | 27.000 | 27.092 | - | 329.748 |  |
-| Lanora | Jarnell | 25.853 | 25.938 | 1.07722 | 329.748 | synchronized |
+| Jarnell | Valtala | 23.934 | 24.000 | - | 365.242 |  |
+| Lanora | Jarnell | 25.853 | 25.930 | 1.07722 | 365.242 | synchronized |
 | Caladan | Valtala | 32.000 | 32.075 | - | 567.263 |  |
 | Malta | Caladan | 22.182 | 22.218 | 0.92426 | 567.263 | synchronized, check density 3.84e+04 kg/m^3 |
 | Dawn | Valtala | 27.300 | 27.318 | - | 1,774.753 |  |
