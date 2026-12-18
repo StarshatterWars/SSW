@@ -101,6 +101,7 @@ private:
     void UpdateFighterTransfer(float DeltaTime);
     void EndPlay(const EEndPlayReason::Type Reason) override;
     void UpdateDeckSignals();
+    friend class FFalconOrionScaleTrial;
     void RefreshDeckTugs();
     UPROPERTY()
     TObjectPtr<UStaticMesh> TowTractorMesh;

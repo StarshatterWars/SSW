@@ -2012,8 +2012,8 @@ FVector USSWRuntimeSubsystem::GetVisualSpawnLocationForRuntimeShip(Ship* Runtime
     if (RuntimeShip && RuntimeShip->GetFlightPhase() == EOPSMode::DOCKING)
         if (const FlightDeck* Deck = RuntimeShip->GetDock(); Deck && Deck->IsRecoveryTransferring(RuntimeShip))
             if (const Ship* Carrier = Deck->GetCarrier())
-                if (const auto* Visual = Cast<ACarrierActor>(Carrier->GetNativePresentation()))
-                    return Visual->ConvertDeckWorldToUE(RuntimeShip->GetLocation());
+                if (auto* Visual = Cast<ACarrierActor>(Carrier->GetNativePresentation()))
+                    return Visual->ConvertDeckFighterToUE(RuntimeShip);
     const FVector LaunchPosition = GetRegionVisualLocationForRuntimeShip(RuntimeShip);
     if (RuntimeShip && RuntimeShip->GetCarrier())
         if (const auto* Visual = Cast<ACarrierActor>(RuntimeShip->GetCarrier()->GetNativePresentation()))

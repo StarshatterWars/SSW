@@ -617,7 +617,16 @@ void UVideoDlg::BuildVideoRows()
     {
         auto* Combo = AddCombo(Quality.Label);
         for (const TCHAR* Level : {TEXT("LOW"), TEXT("MEDIUM"), TEXT("HIGH"), TEXT("EPIC"), TEXT("CINEMATIC")})
-            Combo->AddOption(Level);
+        {
+            if (Quality.Write == &UGameUserSettings::SetGlobalIlluminationQuality)
+                Combo->AddOption(FString(Level) + (FCString::Strcmp(Level, TEXT("LOW")) == 0 ? TEXT(" - DIRECT") : TEXT(" - LUMEN")));
+            else
+                Combo->AddOption(Level);
+        }
+        if (Quality.Write == &UGameUserSettings::SetGlobalIlluminationQuality)
+            MissionUIStyle::SetToolTip(Combo, INVTEXT("Low uses direct light and ambient fill. Medium uses Lumen irradiance volumes. High and above use more detailed Lumen lighting. Enclosed Orion passages use direct lighting."));
+        if (Quality.Write == &UGameUserSettings::SetReflectionQuality)
+            MissionUIStyle::SetToolTip(Combo, INVTEXT("Low and Medium disable Lumen reflections. High and above allow Lumen reflections."));
         QualityCombos.Add(Combo);
     }
 

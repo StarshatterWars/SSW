@@ -1,4 +1,5 @@
 #include "CarrierActor.h"
+#include "OrionLaunchBayComponent.h"
 
 #include "Components/SceneComponent.h"
 #include "Dom/JsonObject.h"
@@ -192,6 +193,19 @@ bool ACarrierActor::ResolveFighterStart(Ship& Fighter, FVector& Position) const
             if (const LandingGear* Gear = Fighter.GetGear())
             {
                 const FVector Up = Frame->GetUpVector();
+                // Standard wheel stations are authored at the contact patch. Actor bounds
+                // can include hidden helpers and the towing vehicle itself.
+                if (Frame->IsA<UOrionLaunchBayComponent>())
+                    if (const auto* Visual = Cast<AFighterActor>(Fighter.GetNativePresentation());
+                        Visual && Visual->GetLandingGearDeployment() >= .99f && Visual->LandingGearActors.Num()==3)
+                        if (auto* Nose = Visual->LandingGearActors[0].Get(); Nose && Nose->IsRegistered())
+                        {
+                            // Start markers sit 4 cm below the finished flight deck.
+                            constexpr double FinishCm = 4.;
+                            Position += Up * (FinishCm * Frame->GetComponentScale().Z -
+                                FVector::DotProduct(Nose->GetComponentLocation()-Visual->GetActorLocation(),Up));
+                            return true;
+                        }
                 TOptional<double> LowestWheel;
                 if (const auto* Visual = Cast<AFighterActor>(Fighter.GetNativePresentation()))
                 {
@@ -237,14 +251,35 @@ bool ACarrierActor::ResolveFighterStart(Ship& Fighter, FVector& Position) const
 
 bool ACarrierActor::ResolveStagedFighterPosition(Ship& Fighter, const FVector& LaunchPosition, FVector& Position) const
 {
-    if (FighterTransferProgress >= 1.f || !ResolveFighterStart(Fighter, Position))
+    if ((FighterTransferProgress >= 1.f && (!FighterStartFrame.IsValid() || !FighterStartFrame->IsA<UOrionLaunchBayComponent>())) ||
+        !ResolveFighterStart(Fighter, Position))
         return false;
-    Position = FMath::Lerp(Position, LaunchPosition, FMath::SmoothStep(0.f, 1.f, FighterTransferProgress));
+    FVector Travel = LaunchPosition - Position;
+    // The Orion starting pads and rails share a deck. Preserve the contact height until launch.
+    if (const auto* Frame = FighterStartFrame.Get(); Frame && Frame->IsA<UOrionLaunchBayComponent>())
+        Travel = FVector::VectorPlaneProject(Travel,Frame->GetUpVector());
+    Position += Travel * FMath::SmoothStep(0.f, 1.f, FighterTransferProgress);
     return true;
 }
 
 FVector ACarrierActor::ConvertDeckFighterToUE(Ship* Fighter)
 {
+    if (Fighter && Fighter->GetFlightPhase()==EOPSMode::DOCKING)
+    {
+        FVector Position = ConvertDeckWorldToUE(Fighter->GetLocation());
+        const auto* Deck = Fighter->GetDock();
+        const auto* Visual = Cast<AFighterActor>(Fighter->GetNativePresentation());
+        if (FighterStartFrame.IsValid() && FighterStartFrame->IsA<UOrionLaunchBayComponent>() &&
+            Deck && Deck->IsRecoveryTransferring(Fighter) && Visual && Visual->GetLandingGearDeployment()>=.99f &&
+            Visual->LandingGearActors.Num()==3 && Visual->LandingGearActors[0])
+        {
+            const auto Up = GetActorUpVector();
+            const auto Floor = GetRecoveryDoorStop(Deck->GetIndex()).Z * GetPresentationUnitsPerMeter();
+            const auto Patch = Visual->LandingGearActors[0]->GetComponentLocation()-Visual->GetActorLocation();
+            Position += Up * (Floor-FVector::DotProduct(Position-GetActorLocation()+Patch,Up));
+        }
+        return Position;
+    }
     FVector Start;
     if (Fighter && ResolveStagedFighterPosition(*Fighter, ConvertDeckWorldToUE(Fighter->GetLocation()), Start))
         return Start;

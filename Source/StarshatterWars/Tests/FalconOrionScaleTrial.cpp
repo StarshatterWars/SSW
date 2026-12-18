@@ -19,6 +19,10 @@
 #include "LandingGear.h"
 #include "Templates/UnrealTemplate.h"
 #include "OrionShipActor.h"
+#include "OrionTowComponent.h"
+#include "OrionLaunchBayComponent.h"
+#include "FighterActor.h"
+#include "FighterLandingGearComponent.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -240,6 +244,79 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
         StarSystem System("Falcon scale trial", FVector::ZeroVector);
         FScaleTrialCamera FlightCamera(CameraManager::GetInstance());
         FScaleTrialSimulation FlightSimulation(System);
+        auto* TugCarrier = CastChecked<AOrionShipActor>(Orion);
+        auto* Airframe = CastChecked<AFighterActor>(Falcon);
+        Carrier.BindNativePresentation(Orion);
+        Fighter.BindNativePresentation(Falcon);
+        ON_SCOPE_EXIT { Carrier.BindNativePresentation(nullptr); Fighter.BindNativePresentation(nullptr); };
+        if (!TestTrue(TEXT("Production flight deck installed"),TugCarrier->LaunchBayPresentation->LoadLayout(*TugCarrier->HullMesh))) return false;
+        Capture->ClearShowOnlyComponents();
+        Capture->ShowOnlyActorComponents(Falcon,true);
+        Capture->ShowOnlyActorComponents(Orion,true);
+        TugCarrier->LaunchBayPresentation->SetTransferDoorOpening(1.f);
+        TugCarrier->LoadFighterStartPoints(TEXT("Orion.json"), *TugCarrier->LaunchBayPresentation);
+        auto CheckTow = [&](const TCHAR* Stage, bool bExpected)
+        {
+            Falcon->SetActorLocation(TugCarrier->ConvertDeckFighterToUE(&Fighter));
+            AddInfo(FString::Printf(TEXT("Stage %s pos %s carrier=%s flight=%d gear=%.2f"), Stage,
+                *Falcon->GetActorLocation().ToString(),*GetNameSafe(Carrier.GetNativePresentation()),int(Fighter.GetFlightPhase()),Airframe->GetLandingGearDeployment()));
+            TugCarrier->RefreshDeckTugs();
+            if (!TestEqual(Stage, TugCarrier->ActiveTugs.Num(), int32(bExpected)) || !bExpected) return;
+            auto* Tug = TugCarrier->ActiveTugs.CreateConstIterator().Value().Get();
+            if (!TestNotNull(TEXT("Tug presentation"), Tug)) return;
+            auto* Motion = CastChecked<UOrionTowComponent>(Tug);
+            Motion->Advance(1.f);
+            auto* Nose = Airframe->LandingGearActors[0].Get();
+            TestTrue(TEXT("Tractor is coupled to the deployed nose assembly"), Tug->GetAttachParent() == Nose);
+            TestTrue(TEXT("Tug is visible"), Tug->IsVisible() && !Tug->bHiddenInGame);
+            TestTrue(TEXT("Tractor cannot push the player capsule"), Tug->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
+            const FVector LocalAxle = Tug->GetComponentTransform().InverseTransformPosition(Nose->GetComponentLocation());
+            AddInfo(FString::Printf(TEXT("%s fork %s world %s"), Stage, *LocalAxle.ToString(), *Tug->GetComponentLocation().ToString()));
+            TestTrue(TEXT("Nose remains centered between fork arms"), FMath::Abs(LocalAxle.X-302.)<1. && FMath::Abs(LocalAxle.Y)<1. && FMath::Abs(LocalAxle.Z)<.1);
+            TArray<UStaticMeshComponent*> Rolling;
+            TArray<FQuat> Initial;
+            const FVector Up=TugCarrier->LaunchBayPresentation->GetUpVector();
+            const FVector Floor=TugCarrier->LaunchBayPresentation->GetComponentTransform().TransformPosition(FVector(0,0,-2034.1747));
+            TestTrue(TEXT("Nose on deck"), FMath::Abs(FVector::DotProduct(Nose->GetComponentLocation()-Floor,Up))<.5);
+            for (auto* Parent : {static_cast<AActor*>(TugCarrier), Airframe->LandingGearActors[0]->GetChildActor(),
+                    Airframe->LandingGearActors[1]->GetChildActor(), Airframe->LandingGearActors[2]->GetChildActor()})
+                for (auto* Part : TInlineComponentArray<UStaticMeshComponent*>(Parent))
+                    if (Part->IsAttachedTo(Tug) || (Parent!=Orion && GetNameSafe(Part->GetStaticMesh()).Contains(TEXT("GearWheel"))))
+                    {
+                        Rolling.Add(Part);
+                        Initial.Add(Part->GetRelativeRotation().Quaternion());
+                        Capture->ShowOnlyComponent(Part);
+                    }
+            TestEqual(TEXT("Four tractor wheels and three gear wheels"),Rolling.Num(),7);
+            const FVector Origin=Falcon->GetActorLocation();
+            const FVector CarrierOrigin=Orion->GetActorLocation();
+            const FVector Travel=Tug->GetForwardVector()*50.;
+            Orion->SetActorLocation(CarrierOrigin+Travel);
+            Falcon->SetActorLocation(Origin+Travel);
+            Motion->Advance(.05f);
+            for (int32 i=0;i<Rolling.Num();++i)
+                TestTrue(TEXT("No rotation from carrier translation"),Initial[i].Equals(Rolling[i]->GetRelativeRotation().Quaternion(),.001));
+            Orion->SetActorLocation(CarrierOrigin);
+            Motion->Advance(.05f);
+            for (int32 i=0;i<Rolling.Num();++i)
+            {
+                auto* Wheel=Rolling[i];
+                const double Radius=Wheel->GetStaticMesh()->GetBoundingBox().GetExtent().Z*Wheel->GetComponentScale().Z;
+                const double Angle=Initial[i].AngularDistance(Wheel->GetRelativeRotation().Quaternion());
+                TestTrue(*FString::Printf(TEXT("%s rolls 50 cm (%.2f)"),*GetNameSafe(Wheel->GetStaticMesh()),Radius*Angle),
+                    FMath::Abs(Radius*Angle-50.)<.2);
+            }
+            Falcon->SetActorLocation(Origin);
+            Motion->Advance(.05f);
+            for (int32 i=0;i<Rolling.Num();++i)
+                TestTrue(TEXT("Reversing unwinds each wheel"),Initial[i].Equals(Rolling[i]->GetRelativeRotation().Quaternion(),.001));
+            Capture->ShowOnlyComponent(Tug);
+            const FVector Focus = Nose->GetComponentLocation();
+            const FVector Eye = Focus + FVector(460., -1250., 245.);
+            TestTrue(TEXT("Transfer view rendered"), SaveView(Stage,Eye,(Focus-Eye).Rotation()));
+            Capture->RemoveShowOnlyComponent(Tug);
+            for (auto* Wheel:Rolling) Capture->RemoveShowOnlyComponent(Wheel);
+        };
         {
             SimRegion LaunchRegion(&FlightSimulation, "Orion launch trial", SimRegion::REAL_SPACE);
             Carrier.SetRegion(&LaunchRegion);
@@ -258,6 +335,23 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
                 LaunchDeck->Spot(&Fighter, FalconSlot) && LaunchDeck->Spot(&Wingman, WingmanSlot)))
                 return false;
             ON_SCOPE_EXIT { LaunchDeck->Clear(FalconSlot); LaunchDeck->Clear(WingmanSlot); };
+            {
+                TGuardValue<bool> ProductionPath(OrionActor->bUseExperimentalLaunchLift, false);
+                TGuardValue<bool> Transferring(OrionActor->bFighterTransferInProgress, true);
+                TGuardValue<float> Progress(OrionActor->FighterTransferProgress, 0.f);
+                Airframe->SynchronizeLandingGearMarkers();
+                CheckTow(TEXT("Awaiting boarding"),false);
+                TGuardValue<float> Elapsed(OrionActor->FighterTransferElapsed, 2.f);
+                OrionActor->FighterTransferProgress = .2f;
+                CheckTow(TEXT("TowLaunchEarly.png"),true);
+                const FVector Early = Falcon->GetActorLocation();
+                OrionActor->FighterTransferProgress = .8f;
+                CheckTow(TEXT("TowLaunchLate.png"),true);
+                TestTrue(TEXT("Boarded fighter moved toward the rail"), FVector::Dist(Early,Falcon->GetActorLocation())>100.);
+                OrionActor->FighterTransferProgress = 1.f;
+                CheckTow(TEXT("Tug leaves before launch"),false);
+                for (auto* Tow : TInlineComponentArray<UOrionTowComponent*>(TugCarrier)) Tow->Advance(1.f);
+            }
             const FVector FalconDeckSpot = Fighter.GetLocation();
             const FVector WingmanDeckSpot = Wingman.GetLocation();
             if (!TestTrue(TEXT("Launch requests enter the normal deck queue"),
@@ -282,6 +376,43 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
             LaunchDeck->ExecFrame(7.0);
             TestTrue(TEXT("Falcon hands off at the authored deck spot"),
                 Fighter.GetFlightPhase() == EOPSMode::LOCKED && Fighter.GetLocation().Equals(FalconDeckSpot, 0.1));
+        }
+        {
+            SimRegion RecoveryRegion(&FlightSimulation, "Orion recovery trial", SimRegion::REAL_SPACE);
+            Carrier.SetRegion(&RecoveryRegion);
+            ON_SCOPE_EXIT { Carrier.SetRegion(nullptr); };
+            FlightDeck* Recovery = Carrier.GetFlightDeck(2);
+            if (!TestNotNull(TEXT("Orion recovery deck"), Recovery)) return false;
+            InboundSlot Arrival(&Fighter,Recovery,0,0);
+            Fighter.SetFlightPhase(EOPSMode::ACTIVE);
+            Fighter.SetInbound(&Arrival);
+            ON_SCOPE_EXIT { Fighter.SetInbound(nullptr); Fighter.SetCarrier(nullptr,nullptr); };
+            Arrival.Clear();
+            Fighter.GetGear()->SetState(LandingGear::GEAR_DOWN);
+            Fighter.GetGear()->ExecFrame(0);
+            Airframe->SynchronizeLandingGearMarkers();
+            const auto Stop = TugCarrier->GetRecoveryDoorStop(2);
+            const auto Direction = (TugCarrier->GetRecoveryElevatorStop(2)-Stop).GetSafeNormal();
+            const FVector Entry = Stop - Direction*48.;
+            const auto& Frame = Carrier.GetCam();
+            Fighter.MoveTo(Carrier.GetLocation()+Frame.vpn()*Entry.X+Frame.vrt()*Entry.Y+Frame.vup()*Entry.Z);
+            Fighter.SetVelocity(Carrier.GetVelocity());
+            CheckTow(TEXT("No tug before capture"), false);
+            if (!TestTrue(TEXT("Recovery accepts cleared Falcon"),Recovery->Dock(&Fighter))) return false;
+            ON_SCOPE_EXIT { Recovery->Clear(0); TugCarrier->RefreshDeckTugs(); };
+            AddInfo(FString::Printf(TEXT("Recovery index=%d bay=%d stop=%d transfer=%d hull=%s dead=%d state=%d"),Recovery->GetIndex(),TugCarrier->HasRecoveryBay(2),Recovery->HasRecoveryDoorStop(),Recovery->IsRecoveryTransferring(&Fighter),*GetNameSafe(Orion->HullMesh->GetStaticMesh()),int(Fighter.IsDead()||Fighter.IsDying()),Recovery->State(0)));
+            Recovery->ExecFrame(.2);
+            const FVector Held=Fighter.GetLocation();
+            for (int32 Step=0; Step<10; ++Step) Recovery->ExecFrame(.2);
+            TestTrue(TEXT("Arresting hold is stationary"),Held.Equals(Fighter.GetLocation(),.01));
+            for (int32 Step=0; Step<30; ++Step) Recovery->ExecFrame(.2);
+            CheckTow(TEXT("TowRecoveryEarly.png"),true);
+            const FVector Early = Falcon->GetActorLocation();
+            for (int32 Step=0; Step<15; ++Step) Recovery->ExecFrame(.2);
+            CheckTow(TEXT("TowRecoveryLate.png"),true);
+            TestTrue(TEXT("Recovery moved fighter toward elevator"), FVector::Dist(Early,Falcon->GetActorLocation())>10.);
+            Recovery->Clear(0);
+            CheckTow(TEXT("Tug released on deck clearance"),false);
         }
         FlightDeck Deck;
         Deck.SetLaunchDeck();

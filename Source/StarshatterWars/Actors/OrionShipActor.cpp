@@ -1,5 +1,6 @@
 // Model defaults derived from Orion.def.
 #include "OrionShipActor.h"
+#include "OrionTowComponent.h"
 #include "OrionDutyCrew.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/PlayerCameraManager.h"
@@ -81,7 +82,7 @@ AOrionShipActor::AOrionShipActor()
     LaunchBayPresentation->SetRelativeRotation(FRotator(0, 90, 0));
     LaunchBayPresentation->SetRelativeScale3D(FVector(1.0 / (100.0 * OrionHullScale)));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Tractor(
-        TEXT("/Game/Models/Orion/Equipment/Logistics/SM_OrionAircraftTug.SM_OrionAircraftTug"));
+        TEXT("/Game/Models/Orion/Tow/TugFrame.TugFrame"));
     TowTractorMesh = Tractor.Object;
     OriginalOrionHull = OriginalHull.Object;
     CutOrionHull = CutHull.Object;
@@ -413,7 +414,7 @@ void AOrionShipActor::RefreshDeckTugs()
             if (!Fighter || Fighter->IsDying() || Fighter->IsDead()) continue;
             FVector Start;
             const bool bBoardedTaxi = Deck->State(Slot) == FlightDeck::READY && bFighterTransferInProgress
-                && FighterTransferProgress > 0.f && FighterTransferProgress < 1.f
+                && FighterTransferElapsed > 0.f && FighterTransferProgress < 1.f
                 && ResolveFighterStart(*Fighter, Start);
             if (!bBoardedTaxi && !Deck->IsLaunchTaxiing(Fighter) && !Deck->IsRecoveryTransferring(Fighter)) continue;
             auto* Visual = Cast<AFighterActor>(Fighter->GetNativePresentation());
@@ -432,20 +433,14 @@ void AOrionShipActor::RefreshDeckTugs()
             const FVector Ahead = FVector::VectorPlaneProject(Axle - Rear, Up).GetSafeNormal();
             if (Ahead.IsNearlyZero()) continue;
             const double Scale = LaunchBayPresentation->GetComponentScale().GetAbsMax();
-            // Project the actual tire vertices' local bounds onto deck up, independent of carrier roll.
-            double Bottom = 0.;
-            TInlineComponentArray<UStaticMeshComponent*> Parts(Nose->GetChildActor());
-            for (auto* Part : Parts)
-                if (Part->IsVisible() && Part->GetStaticMesh())
-                {
-                    const FBox Bounds = Part->GetStaticMesh()->GetBoundingBox();
-                    const FTransform& World = Part->GetComponentTransform();
-                    const FVector LocalUp = World.InverseTransformVectorNoScale(Up) * World.GetScale3D();
-                    Bottom = FMath::Min(Bottom, FVector::DotProduct(World.TransformPosition(Bounds.GetCenter()) - Axle, Up)
-                        - FVector::DotProduct(Bounds.GetExtent(), LocalUp.GetAbs()));
-                }
-            if (Bottom >= 0.) continue;
-            auto* Tug = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+            // The deployed assembly origin is the tire contact, including at exactly zero clearance.
+            TArray<UStaticMeshComponent*> Gear;
+            for (auto* Assembly : {Nose, Left, Right})
+                if (auto* Child = Assembly->GetChildActor())
+                    for (auto* Part : TInlineComponentArray<UStaticMeshComponent*>(Child))
+                        if (Part->IsVisible() && Part->GetStaticMesh()) Gear.Add(Part);
+            if (Gear.IsEmpty()) continue;
+            auto* Tug = NewObject<UOrionTowComponent>(this, NAME_None, RF_Transient);
             Tug->SetMobility(EComponentMobility::Movable);
             Tug->SetStaticMesh(TowTractorMesh);
             Tug->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -455,14 +450,15 @@ void AOrionShipActor::RefreshDeckTugs()
             Tug->RegisterComponent();
             // The open fork spans local X 260..343 cm. Seat the wheel between the two arms.
             Tug->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(-Ahead, Up).ToQuat(),
-                Axle + Up * Bottom + Ahead * (302. * Scale), FVector(Scale)));
+                Axle + Ahead * (302. * Scale), FVector(Scale)));
+            Tug->Couple(LaunchBayPresentation, Gear);
             ActiveTugs.Add(Key, Tug);
         }
     }
     for (auto It = ActiveTugs.CreateIterator(); It; ++It)
         if (!Needed.Contains(It.Key()) || !It.Value().IsValid())
         {
-            if (auto* Tug = It.Value().Get()) Tug->DestroyComponent();
+            if (auto* Tug = Cast<UOrionTowComponent>(It.Value().Get())) Tug->Release();
             It.RemoveCurrent();
         }
 }

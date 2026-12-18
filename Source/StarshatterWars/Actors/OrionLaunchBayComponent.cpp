@@ -1867,6 +1867,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         FVector Origin;
         FConvexVolume Frustum;
         bool bInsideCarrier = false;
+        bool bForwardBridge = false;
         bool bPerspective = true;
         double LodFactor = 1.0;
     };
@@ -1888,6 +1889,8 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                             View.bPerspective = Projection.IsPerspectiveProjection();
                             View.LodFactor = Controller->LocalPlayerCachedLODDistanceFactor;
                             const FVector LocalEye = Frame.InverseTransformPosition(View.Origin);
+                            View.bForwardBridge = LocalEye.X >= 1600. && LocalEye.X <= 8000. &&
+                                FMath::Abs(LocalEye.Y) <= 3900. && LocalEye.Z >= 16560. && LocalEye.Z <= 17890.;
                             View.bInsideCarrier = FMath::Abs(LocalEye.X) <= 112000.0 &&
                                 FMath::Abs(LocalEye.Y) <= 38500.0 && LocalEye.Z >= -14200.0 && LocalEye.Z <= 28900.0;
                             GetViewFrustumBounds(View.Frustum, Projection.ComputeViewProjectionMatrix(), true);
@@ -2014,6 +2017,14 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         const bool bInView = Views.IsEmpty() || Views.ContainsByPredicate([&](const FFixtureView& View)
         {
             const double DistanceSq = FVector::DistSquared(View.Origin, Center);
+            // The gallery and lower bridge see one another. Reject lights whose entire
+            // influence is beyond both levels, leaving the window view and GI intact.
+            if (bStream && View.bForwardBridge)
+            {
+                static const FBox CommandSpace(FVector(1300., -4150., 16500.), FVector(8900., 4150., 18000.));
+                if (CommandSpace.ComputeSquaredDistanceToPoint(P) > FMath::Square(double(AuthoredLightRadii[Index])))
+                    return false;
+            }
             if (bSpine && DistanceSq > FMath::Square(Radius + 2800.)) return false;
             if (DistanceSq <= FMath::Square(Radius + 1600.0))
                 return true;
