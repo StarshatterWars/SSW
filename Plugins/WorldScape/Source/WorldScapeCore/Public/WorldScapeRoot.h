@@ -1810,7 +1810,7 @@ public:
 	FNoiseData GetNoise(const DVector& Position, const  bool Water = false, const bool IgnoreWorldBorder = false);
 	FNoiseData GetNoise(const DVector& Position,
 		const  TArray<FNoiseVolumeData>& NoiseVolumeListVar, const TArray<FHeightMapVolumeDataCopy>& VolumeListVar, const TArray<FTerrainHoleVolumeData>& TerrainHoleListVar,
-		const  TArray<FTransform>& VolumeTransformList, const bool Water = false, const bool IgnoreWorldBorder = false);
+		const  TArray<FTransform>& VolumeTransformList, const bool Water = false, const bool IgnoreWorldBorder = false, struct FWSRockyCache* MeshCache = nullptr);
 
 	FNoiseData GetNoise_HOnly(const DVector& Position,
 		const  TArray<FNoiseVolumeData>& NoiseVolumeListVar, const TArray<FHeightMapVolumeDataCopy>& VolumeListVar, const TArray<FTerrainHoleVolumeData>& TerrainHoleListVar,
@@ -2066,7 +2066,7 @@ public:
 	void SetPointPosition();
 
 	//Step 3
-	void CalculateNoise();
+	void CalculateNoise(bool bReuse=true);
 	void CalculateNormal(LodData &PatchData, int32 PatchID = 0);
 
 	int32 Lod;

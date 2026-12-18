@@ -194,7 +194,7 @@ FNoiseData AWorldScapeRoot::GetNoise_WSVolume( const FVector& Location , const F
 // TEST reference pass
 FNoiseData AWorldScapeRoot::GetNoise(const DVector& Position,
 	const TArray<FNoiseVolumeData>& NoiseVolumeListVar, const TArray<FHeightMapVolumeDataCopy>& VolumeListVar, const TArray<FTerrainHoleVolumeData>& TerrainHoleListVar,
-	const TArray<FTransform>& VolumeTransformList, const bool Water, const bool IgnoreWorldBorder)
+	const TArray<FTransform>& VolumeTransformList, const bool Water, const bool IgnoreWorldBorder, FWSRockyCache* MeshCache)
 {
 
 
@@ -333,7 +333,8 @@ FNoiseData AWorldScapeRoot::GetNoise(const DVector& Position,
 		}
 		else
 		{
-			Data = WorldScapeNoise->GetNoise(PlanetNoise, Position + NoiseOffset + SeedOffset, PlanetLocation, NoiseScale, NoiseIntensity, PlanetScaleCode, bFlatWorld, lattitude, NoisePosition, TempData,UsePlanetary);
+			const auto Evaluate=[&]() { return WorldScapeNoise->GetNoise(PlanetNoise, Position + NoiseOffset + SeedOffset, PlanetLocation, NoiseScale, NoiseIntensity, PlanetScaleCode, bFlatWorld, lattitude, NoisePosition, TempData,UsePlanetary); };
+            Data = MeshCache ? MeshCache->Sample(Position.ToFVector(),Evaluate) : Evaluate();
 
 		}
 	}

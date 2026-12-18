@@ -1043,9 +1043,10 @@ void AWorldScapeRoot::CreateInstancedMesh(FFoliagesSector* Sector, const UWorldS
 			// CYFOLIAGE
 			//Sector->HimcMesh[i]->SetMobility(EComponentMobility::Static);
 			Sector->HimcMesh[i]->SetMobility(Foliage_MobilityType);
-			Sector->HimcMesh[i]->SetCustomPrimitiveDataFloat(2, GetNoise(Sector->Position).Humidity);
-			Sector->HimcMesh[i]->SetCustomPrimitiveDataFloat(1, GetNoise(Sector->Position).Temperature);
-			Sector->HimcMesh[i]->SetCustomPrimitiveDataFloat(0, GetNoise(Sector->Position).HeightNormalize);
+			const FNoiseData SectorNoise=GetNoise(Sector->Position);
+			Sector->HimcMesh[i]->SetCustomPrimitiveDataFloat(2, SectorNoise.Humidity);
+			Sector->HimcMesh[i]->SetCustomPrimitiveDataFloat(1, SectorNoise.Temperature);
+			Sector->HimcMesh[i]->SetCustomPrimitiveDataFloat(0, SectorNoise.HeightNormalize);
 #if WITH_EDITOR
 			if (UWorldScapeEditorUtils::IsInViewPort() && bStaticCollisionInEditor)
 			{
@@ -1180,9 +1181,10 @@ void AWorldScapeRoot::CreateInstancedMesh(FFoliagesSector* Sector, const UWorldS
 		Sector->HimcMesh[id]->SetStaticMesh(FoliagesAsset->StaticMesh);
 		Sector->HimcMesh[id]->SetFlags(RF_Transactional | RF_Transient);
 		Sector->HimcMesh[id]->SetMobility(Foliage_MobilityType);
-		Sector->HimcMesh[id]->SetCustomPrimitiveDataFloat(2, GetNoise(Sector->Position).Humidity);
-		Sector->HimcMesh[id]->SetCustomPrimitiveDataFloat(1, GetNoise(Sector->Position).Temperature);
-		Sector->HimcMesh[id]->SetCustomPrimitiveDataFloat(0, GetNoise(Sector->Position).HeightNormalize);
+		const FNoiseData SectorNoise=GetNoise(Sector->Position);
+			Sector->HimcMesh[id]->SetCustomPrimitiveDataFloat(2, SectorNoise.Humidity);
+		Sector->HimcMesh[id]->SetCustomPrimitiveDataFloat(1, SectorNoise.Temperature);
+		Sector->HimcMesh[id]->SetCustomPrimitiveDataFloat(0, SectorNoise.HeightNormalize);
 #if WITH_EDITOR
 		if (UWorldScapeEditorUtils::IsInViewPort() && bStaticCollisionInEditor)
 		{

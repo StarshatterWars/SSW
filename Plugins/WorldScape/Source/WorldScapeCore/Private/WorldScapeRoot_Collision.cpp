@@ -330,7 +330,7 @@ ColisionGeneration::ColisionGeneration(UWorldScapeLod* pWorldScapeLod, AWorldSca
 	bFlatWorld = pFlatWorld;
 
 	double ChunkSize = Size * TriResolution;
-	WorldScapeLodRef->SetData(MainPatch, ChunkSize, -1);
+	WorldScapeLodRef->LodSize = ChunkSize;
 
 	SetPointPosition();
 
@@ -338,7 +338,7 @@ ColisionGeneration::ColisionGeneration(UWorldScapeLod* pWorldScapeLod, AWorldSca
 
 	if (IsValid(RootRef) && IsValid(WorldScapeLodRef))
 	{
-		WorldScapeLodRef->SetData(MainPatch, ChunkSize, 0);
+		WorldScapeLodRef->SetData(MoveTemp(MainPatch), ChunkSize, 0);
 		WorldScapeLodRef->SetRelativePosition(RelativePosition);
 	}
 }

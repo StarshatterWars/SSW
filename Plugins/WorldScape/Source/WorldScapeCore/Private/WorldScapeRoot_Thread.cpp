@@ -1,5 +1,36 @@
 // Copyright 2021 IOLACORP STUDIO. All Rights Reserved
 #include "WorldScapeRoot.h"
+#include "RockyWorlds.h"
+
+static TAutoConsoleVariable<int32> CVarWSReuseTerrain(TEXT("ws.ReuseTerrain"),1,
+    TEXT("Reuse exact near-field RockyWorlds samples across moving LOD meshes"));
+
+static FWSRockyCache* BeginTerrainReuse(AWorldScapeRoot& Root,UWorldScapeLod& Mesh,int32 Level,int32 Count)
+{
+    if (!Root.SurfaceClimateTable || Level<0 || Level>=4 || Root.bFlatWorld || Mesh.WaterBody ||
+        Root.bUsePlanetaryHeightMap || !CVarWSReuseTerrain.GetValueOnAnyThread()) return nullptr;
+    const auto* Noise=Cast<URockyWorldsNoise>(Root.WorldScapeNoise);
+    if (!Noise || Noise->GetClass()!=URockyWorldsNoise::StaticClass() || !Noise->NoiseParameters) return nullptr;
+    const auto& P=*Noise->NoiseParameters;
+    // Snapshot the RockyWorlds scalar inputs once per patch, including editor overrides.
+    TArray<double> Inputs={double(Root.Seed),Root.NoiseScale,Root.NoiseIntensity,Root.PlanetScaleCode,
+        Root.NoiseOffset.X,Root.NoiseOffset.Y,Root.NoiseOffset.Z,
+        P.continentalwarp2Scale, double(P.ContinentOctave), P.continentLacunarity, P.continentPersistence,
+        P.continentalwarpScale, P.continentalwarpIntensity, P.IslandArc, P.IslandArcSharpness,
+        P.Mask1, P.Mask2, P.OragneyVeinScale, P.ConentialWeightPercentage,
+        P.ConentialMaskSharpness, P.ContentialNoiseScale, P.MicroHillsIntensity, P.BigHillsScale,
+        P.BigHillsSoftness, P.MicroHillsScale, P.PuffyHillsIntensity, P.PuffyHillsScale,
+        P.OrogenyWeightStart, P.OrogenyWeightRange, P.HotSpotWeightStart, P.HotSpotWeightRange,
+        P.HotSpotHeight, P.HotSpotNoiseScale, P.OceanFloorHeight, P.SubductionIntensity,
+        P.SeaFloorSpreadingIntensity, P.TemperatureOffset, P.TemperatureAysemetry, P.ElevationClimateShadow,
+        P.HadleyCellsAmount, P.HadleyCellsTurbulance, P.TurbulantCellsScale, P.humidityMultiplier,
+        P.HeightTester, double(P.ShowOceanElvation), double(P.GenCraters), P.CraterFrequency,
+        double(P.CraterOctave), P.CraterLacunarity, P.CraterPersistence, P.CraterHeightMultiplier,
+        P.CraterSize, P.CraterRimHeight, P.CraterRimOctaveLimit, double(P.CraterRimPower),
+        P.CraterWarp, P.CraterNoiseSize};
+    Mesh.RockyCache.Begin(MoveTemp(Inputs),Count);
+    return &Mesh.RockyCache;
+}
 
 //ChunkGeneration Thread Functions
 
@@ -33,10 +64,15 @@ LodGenerationThread::LodGenerationThread(UWorldScapeLod* pWorldScapeLod, AWorldS
 }
 
 
-void LodGenerationThread::CalculateNoise()
+void LodGenerationThread::CalculateNoise(bool bReuse)
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(WS_Mesh_CalculateNoise);
 	
+    if (!IsValid(RootRef) || !IsValid(WorldScapeLodRef)) return;
+    FWSRockyCache* Cache=bReuse ? BeginTerrainReuse(*RootRef,*WorldScapeLodRef,Lod,MainPatch.Vertices.Num()) : nullptr;
+    MainPatch.VertexColors.Reserve(MainPatch.Vertices.Num());
+    PatchA.VertexColors.Reserve(PatchA.Vertices.Num());
+    PatchB.VertexColors.Reserve(PatchB.Vertices.Num());
 	DVector VertexNormal;
 
 	//FVector NoisePosition;
@@ -76,7 +112,8 @@ void LodGenerationThread::CalculateNoise()
 
 
 		VertexNormal = MainPatch.Vertices[i] + RelativePosition + OffSetHelper;
-		Data = RootRef->GetGroundNoise(VertexNormal, NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray, WorldScapeLodRef->WaterBody);
+		Data = RootRef->GetNoise(WorldScapeWorld::GetHeightZeroPosition(VertexNormal,RootRef->PlanetScaleCode,RootRef->bFlatWorld),
+            NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray, WorldScapeLodRef->WaterBody,false,Cache);
 		if (bFlatWorld)
 		{
 			MainPatch.Vertices[i] = (DVector(0, 0, 1) * Data.Height + OffSetHelper + MainPatch.Vertices[i]).ToFVector();
@@ -102,7 +139,8 @@ void LodGenerationThread::CalculateNoise()
 		FNoiseData Data;
 
 		VertexNormal = PatchA.Vertices[i] + RelativePosition + OffSetHelper;
-		Data = RootRef->GetGroundNoise(VertexNormal, NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray, WorldScapeLodRef->WaterBody);
+		Data = RootRef->GetNoise(WorldScapeWorld::GetHeightZeroPosition(VertexNormal,RootRef->PlanetScaleCode,RootRef->bFlatWorld),
+            NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray, WorldScapeLodRef->WaterBody,false,Cache);
 		if (bFlatWorld)
 		{
 			PatchA.Vertices[i] = (DVector(0, 0, 1) * Data.Height + PatchA.Vertices[i] + OffSetHelper).ToFVector();
@@ -127,7 +165,8 @@ void LodGenerationThread::CalculateNoise()
 		FNoiseData Data;
 
 		VertexNormal = PatchB.Vertices[i] + RelativePosition + OffSetHelper;
-		Data = RootRef->GetGroundNoise(VertexNormal, NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray, WorldScapeLodRef->WaterBody);
+		Data = RootRef->GetNoise(WorldScapeWorld::GetHeightZeroPosition(VertexNormal,RootRef->PlanetScaleCode,RootRef->bFlatWorld),
+            NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray, WorldScapeLodRef->WaterBody,false,Cache);
 		if (bFlatWorld)
 		{
 			PatchB.Vertices[i] = (DVector(0, 0, 1) * Data.Height + PatchB.Vertices[i] + OffSetHelper).ToFVector();
@@ -154,6 +193,8 @@ void LodGenerationThread::CalculateNormal(LodData& PatchData, int32 PatchID)
 
 	TArray<FVector> Normals;
 	TArray<FWorldScapeMeshTangent> Tangents;
+    Normals.Reserve(PatchData.Vertices.Num());
+    if (!WorldScapeLodRef->WaterBody) Tangents.Reserve(PatchData.Vertices.Num());
 	if (WorldScapeLodRef->WaterBody)
 	{
 		FVector Normal;
@@ -348,17 +389,12 @@ void LodGenerationThread::CalculateNormal(LodData& PatchData, int32 PatchID)
 				Normals.Add(FVector(0));
 				Tangents.Add(FWorldScapeMeshTangent(TangentX, false));
 			}
-			TArray<int32> TrianglesList;
-			int32 TriCount = 0;
 			if (IsValid(WorldScapeLodRef))
-			{
-				if (PatchID == 0) TrianglesList = WorldScapeLodRef->Triangles;
-				else if (PatchID == 1) TrianglesList = WorldScapeLodRef->TrianglesPatchA;
-				else if (PatchID == 2) TrianglesList = WorldScapeLodRef->TrianglesPatchB;
-
-				TriCount = TrianglesList.Num();
-
-				for (int32 i = 0; i < TriCount; i += 3)
+            {
+                const auto& TrianglesList = PatchID==0 ? WorldScapeLodRef->Triangles :
+                    (PatchID==1 ? WorldScapeLodRef->TrianglesPatchA : WorldScapeLodRef->TrianglesPatchB);
+                const int32 TriCount=TrianglesList.Num();
+                for (int32 i = 0; i < TriCount; i += 3)
 				{
 
 					FVector a, b, c;
@@ -392,8 +428,8 @@ void LodGenerationThread::CalculateNormal(LodData& PatchData, int32 PatchID)
 
 		}
 	}
-	PatchData.Normals = Normals;
-	PatchData.Tangents = Tangents;
+	PatchData.Normals = MoveTemp(Normals);
+	PatchData.Tangents = MoveTemp(Tangents);
 }
 
 void LodGenerationThread::SetPointPosition()
@@ -594,7 +630,7 @@ void LodGenerationThread::DoWork()
 	//Size = (float)(FMath::Max((double)RootRef->HeightAnchor, AltitudeMultiplier) * (double)Size * (1. / (double)RootRef->HeightAnchor));
 
 	double ChunkSize = Size * pow(2, Lod) * TriResolution;
-	WorldScapeLodRef->SetData(MainPatch, ChunkSize, -1);
+	WorldScapeLodRef->LodSize = ChunkSize;
 
 	SetPointPosition();
 
@@ -631,9 +667,9 @@ void LodGenerationThread::DoWork()
 
 	if (IsValid(RootRef) && IsValid(WorldScapeLodRef))
 	{
-		WorldScapeLodRef->SetData(MainPatch, ChunkSize, 0);
-		WorldScapeLodRef->SetData(PatchA, ChunkSize, 1);
-		WorldScapeLodRef->SetData(PatchB, ChunkSize, 2);
+		WorldScapeLodRef->SetData(MoveTemp(MainPatch), ChunkSize, 0);
+		WorldScapeLodRef->SetData(MoveTemp(PatchA), ChunkSize, 1);
+		WorldScapeLodRef->SetData(MoveTemp(PatchB), ChunkSize, 2);
 		WorldScapeLodRef->SnappedAngle = HardenNormal;
 
 		int AltitudeLod = (int)round(log2(PlayerDistanceToGround) - log2(RootRef->HeightAnchor));
@@ -654,3 +690,44 @@ void LodGenerationThread::DoWorkMain()
 	if (this)
 		delete this;
 }
+#if WITH_DEV_AUTOMATION_TESTS
+bool WSCompareTerrainReuse(AWorldScapeRoot& Root,FString& Result)
+{
+    auto* Mesh=NewObject<UWorldScapeLod>(&Root);
+    Mesh->WaterBody=false;
+    Mesh->LodSize=384.;
+    double Time[2]{};
+    int32 Hits=0, Samples=0;
+    bool Match=true;
+    const double Radius=Root.PlanetScaleCode;
+    for (int32 Step=0;Step<4;++Step)
+    {
+        const DVector Location(Step*6.,0.,Radius);
+        Mesh->SetRelativePosition(Location);
+        LodData Reference;
+        for (int32 Mode=0;Mode<2;++Mode)
+        {
+            LodGenerationThread Job(Mesh,&Root,Location,DVector(0,0,0),FVector2D(0,0),Radius,0,3.f,128,10.,FVector::UpVector,false,false);
+            Job.SetPointPosition();
+            Job.RelativePosition.Normalize();
+            Job.RelativePosition=Job.RelativePosition*Radius;
+            Job.OffSetHelper=Location-Job.RelativePosition;
+            const double Start=FPlatformTime::Seconds();
+            Job.CalculateNoise(Mode!=0);
+            if (Step>0) Time[Mode]+=FPlatformTime::Seconds()-Start;
+            if (Mode==0) Reference=MoveTemp(Job.MainPatch);
+            else
+            {
+                if (Step>0) { Hits+=Mesh->RockyCache.Hits; Samples+=Mesh->RockyCache.Samples; }
+                if (Reference.Vertices.Num()!=Job.MainPatch.Vertices.Num() ||
+                    Reference.VertexColors!=Job.MainPatch.VertexColors) return false;
+                for (int32 I=0;I<Reference.Vertices.Num();++I)
+                    Match &= Reference.Vertices[I].ToFVector()==Job.MainPatch.Vertices[I].ToFVector();
+            }
+        }
+    }
+    Result=FString::Printf(TEXT("Terrain reuse: 3 moving meshes, %.2f ms uncached, %.2f ms cached, %d/%d hits, %lld bytes"),
+        Time[0]*1000.,Time[1]*1000.,Hits,Samples,(long long)Mesh->RockyCache.Slots.GetAllocatedSize());
+    return Match && Samples>0 && Hits>Samples/2;
+}
+#endif

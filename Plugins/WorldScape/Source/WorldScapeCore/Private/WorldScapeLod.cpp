@@ -288,36 +288,31 @@ void UWorldScapeLod::SetData(LodData data, double pSize, int Patch)
 	LodSize = pSize;
 	
 	TArray<FVector> FVerticeList;
-	for (int i = 0; i < data.Vertices.Num(); i++) 
+    FVerticeList.Reserve(data.Vertices.Num());
+    for (const auto& V:data.Vertices) FVerticeList.Add(V.ToFVector());
+    if (Patch == 1)
 	{
-		if (data.Vertices.IsValidIndex(i))
-		{
-			FVerticeList.Add(data.Vertices[i].ToFVector());
-		}	
-	}
-	if (Patch == 1) 
-	{
-		VerticesNormalPA = data.Normals;
-		VerticesColorPA = data.VertexColors;
-		VerticesPA = FVerticeList;
-		UVPA = data.UV;
-		TangentsPA = data.Tangents;
+		VerticesNormalPA = MoveTemp(data.Normals);
+		VerticesColorPA = MoveTemp(data.VertexColors);
+		VerticesPA = MoveTemp(FVerticeList);
+		UVPA = MoveTemp(data.UV);
+		TangentsPA = MoveTemp(data.Tangents);
 	}
 	else if (Patch == 2) 
 	{
-		VerticesNormalPB = data.Normals;
-		VerticesColorPB = data.VertexColors;
-		VerticesPB = FVerticeList;
-		UVPB = data.UV;
-		TangentsPB = data.Tangents;
+		VerticesNormalPB = MoveTemp(data.Normals);
+		VerticesColorPB = MoveTemp(data.VertexColors);
+		VerticesPB = MoveTemp(FVerticeList);
+		UVPB = MoveTemp(data.UV);
+		TangentsPB = MoveTemp(data.Tangents);
 	}
 	else if (Patch == 0) 
 	{
-		Normals = data.Normals;
-		VertexColors = data.VertexColors;
-		Vertices = FVerticeList;
-		UV = data.UV;
-		Tangents = data.Tangents;
+		Normals = MoveTemp(data.Normals);
+		VertexColors = MoveTemp(data.VertexColors);
+		Vertices = MoveTemp(FVerticeList);
+		UV = MoveTemp(data.UV);
+		Tangents = MoveTemp(data.Tangents);
 	}
 }
 

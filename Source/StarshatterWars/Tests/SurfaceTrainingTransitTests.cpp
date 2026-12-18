@@ -152,6 +152,9 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  // Test T4's authored route against the live planet, not only an analytic hill.
  const auto* Defaults=Class->GetDefaultObject<AWorldScapeRoot>();
  Globe->NoiseIntensity=Defaults->NoiseIntensity * Globe->PlanetScale / Defaults->PlanetScale;
+ FString CacheReport;
+ TestTrue(TEXT("Moving WorldScape mesh preserves positions and colours with reuse"),WSCompareTerrainReuse(*Globe,CacheReport));
+ AddInfo(CacheReport);
  // Exercise the actual scene placement on the Janek asset using its authored port and station.
  FNamedBodyLocation Port;
  Port.Name=TEXT("Janek Port"); Port.Type=ELocationType::City; Port.Population=13142857;

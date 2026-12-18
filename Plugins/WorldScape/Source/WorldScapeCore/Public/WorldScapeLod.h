@@ -25,6 +25,7 @@
 #if WITH_EDITOR
 #include "Editor.h"
 #endif
+#include "WSRockyCache.h"
 #include "WorldScapeLod.generated.h"
 
 //#define DEBUGPCore true
@@ -44,6 +45,7 @@ public:
 
 	
 	double LodSize;
+	FWSRockyCache RockyCache;
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Code")
 	UWorldScapeMeshComponent* Mesh;
