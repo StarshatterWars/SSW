@@ -112,8 +112,9 @@ with tempfile.TemporaryDirectory() as temp:
                     assert routes[name] == {owners[d] for r in exits if owners[r] == name
                                             for d in exits[r] if owners[d] != name}
                 assert "Trellis" in exits["Navara"] and "Trellis" not in exits["Janek"]
-                assert "Nero" in exits["Lornas"] and "Lornas" not in exits["Nero"]
-                assert "Trellis" in exits["Khaital"] and "Khaital" not in exits["Trellis"]
+                assert "Nero" in exits["Lornas"] and "Lornas" in exits["Nero"]
+                assert "Trellis" in exits["Khaital"] and "Khaital" in exits["Trellis"]
+                assert all(origin in exits[d] for origin in exits for d in exits[origin])
                 assert "Kolchev" not in routes["Kolchev"] and "Korius" in routes["Kolchev"]
                 print(sum(map(len,routes.values())), "directed system routes verified")
                 print(len(systems),"systems",count,"bodies",regions,"regions")

@@ -3527,7 +3527,8 @@
 									"link": [
 										"Navara",
 										"Lornas",
-										"Nero"
+										"Nero",
+										"Khaital"
 									],
 									"size": 480000,
 									"orbit": 120000000,
@@ -3709,7 +3710,8 @@
 				"Borova",
 				"Janus",
 				"Solus",
-				"Loris"
+				"Loris",
+				"Renser"
 			],
 			"stellar": [
 				{
@@ -4246,7 +4248,8 @@
 										"Tulkas",
 										"Navara",
 										"Trellis",
-										"Casalle"
+										"Casalle",
+										"Lornas"
 									],
 									"size": 480000,
 									"orbit": 15000000,
@@ -9332,7 +9335,8 @@
 			"link": [
 				"Navara",
 				"Lornas",
-				"Nero"
+				"Nero",
+				"Khaital"
 			],
 			"size": 480000,
 			"orbit": 120000000,
@@ -9397,7 +9401,8 @@
 				"Tulkas",
 				"Navara",
 				"Trellis",
-				"Casalle"
+				"Casalle",
+				"Lornas"
 			],
 			"size": 480000,
 			"orbit": 15000000,
