@@ -16,6 +16,9 @@ namespace
 
     struct FClimate
     {
+        FPlanetSurvey Survey;
+        double EquilibriumK=0.;
+        double Response=0.;
         double Temperature = -42.;
         double Humidity = .02;
         HyperBiomes::FPalette Palette;
@@ -57,6 +60,16 @@ namespace
                         !Row->TryGetNumberField(TEXT("humidity"), Climate.Humidity) ||
                         !Row->TryGetArrayField(TEXT("biomes"), Allowed) || Allowed->IsEmpty())
                         continue;
+                    FString Code;
+                    if (Row->TryGetStringField(TEXT("planetClass"), Code))
+                    {
+                        const int64 Id=StaticEnum<EPlanetSurveyClass>()->GetValueByNameString(Code);
+                        if (Id!=INDEX_NONE) Climate.Survey.Classification=static_cast<EPlanetSurveyClass>(Id);
+                    }
+                    Climate.Survey.MeanCelsius=Climate.Temperature;
+                    Row->TryGetNumberField(TEXT("relativeFlux"),Climate.Survey.RelativeFlux);
+                    Row->TryGetNumberField(TEXT("equilibriumK"),Climate.EquilibriumK);
+                    Row->TryGetNumberField(TEXT("thermalResponse"),Climate.Response);
                     for (const auto& Biome : *Allowed)
                     {
                         const FName Name(*Biome->AsString());
@@ -88,6 +101,12 @@ namespace
         static const FCatalog Catalog;
         return Catalog;
     }
+}
+
+FPlanetSurvey UHyperClimateLibrary::GetPlanetSurvey(const FString& SystemName,const FString& BodyName)
+{
+    const FClimate* Climate=GetClimateCatalog().Bodies.Find(ClimateKey(SystemName,BodyName));
+    return Climate ? Climate->Survey : FPlanetSurvey{};
 }
 
 TOptional<FVector> HyperPlanetClimate::PredictContact(const FVector& Location, const FVector& Velocity,
@@ -182,7 +201,10 @@ HyperPlanetClimate::FSolarYear HyperPlanetClimate::SolarYear(const OrbitalBody* 
     const double TiltSin = FMath::Sin(Body->Tilt());
     const double Longitude = FMath::Atan2(Along,Position.X) + (TiltSin<0. ? UE_PI : 0.);
     const double Declination = FMath::Asin(FMath::Clamp(FMath::Abs(TiltSin)*FMath::Sin(Longitude),-1.,1.));
-    return {Longitude,Declination,Year};
+    // Instantaneous flux divided by orbit-mean flux. Reuse the Kepler solution.
+    const double E=Planet->Eccentricity();
+    const double Ratio=FMath::Square(Planet->Orbit())*FMath::Sqrt(1.-E*E)/Position.SizeSquared();
+    return {Longitude,Declination,Year,Ratio};
 }
 
 FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView Body, FStringView Site,
@@ -254,7 +276,10 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
     // distinct. The simulation weather remains authoritative for visibility.
     const double Season = FMath::Sin(Year.Declination);
     const double Day = FMath::Cos((Result.LocalHour - 14.) / 24. * UE_TWO_PI);
-    Result.TemperatureCelsius = LongTermTemp + Day * 4. + Season * Latitude * .11;
+    // Damped radiative response affects local weather, never static biome placement.
+    const double OrbitalDelta=Profile->Response * Profile->EquilibriumK *
+        (FMath::Sqrt(FMath::Sqrt(Year.FluxRatio))-1.);
+    Result.TemperatureCelsius = LongTermTemp + Day * 4. + Season * Latitude * .11 + OrbitalDelta;
     Result.Humidity = LongTermHumidity;
     const auto Family=HyperBiomes::Match(Result.Biome);
     if (!Family.HasSurfaceWeather())

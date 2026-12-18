@@ -334,6 +334,8 @@ bool FSSWKeplerSeasons::RunTest(const FString&)
     TestEqual(TEXT("Zero tilt has no seasonal declination"),SolarYear(&Outer,Year).Declination,0.);
     Inner.SetOrbitShape(.5,71.);
     const auto Early=SolarYear(&Inner,Year*.125);
+    TestTrue(TEXT("Inverse square heating at periapsis and apoapsis"),
+        FMath::IsNearlyEqual(SolarYear(&Inner,0.).FluxRatio/SolarYear(&Inner,Year*.5).FluxRatio,9.,1.e-5));
     TestTrue(TEXT("Faster near periapsis"), Early.Longitude>UE_HALF_PI);
     TestTrue(TEXT("Year repeats"),FMath::IsNearlyEqual(Early.Longitude,
         SolarYear(&Inner,Year*1.125).Longitude,1.e-6));
@@ -426,6 +428,10 @@ bool FSSWHyperCatalog::RunTest(const FString&)
             Gas|=Name==TEXT("GasGiant");
             Barren|=Name==TEXT("Barren");
         }
+        const auto Survey=UHyperClimateLibrary::GetPlanetSurvey(Row->GetStringField(TEXT("system")),Row->GetStringField(TEXT("body")));
+        if (Survey.Classification==EPlanetSurveyClass::Unknown || Survey.RelativeFlux<=0. ||
+            Survey.MeanCelsius<=-273.15 || !FMath::IsFinite(Survey.MeanCelsius) ||
+            (Survey.Classification==EPlanetSurveyClass::J)!=Gas) return false;
         ++Bodies;
         const auto Table=HyperPlanetClimate::BuildSurfaceTable(Row->GetStringField(TEXT("system")),Row->GetStringField(TEXT("body")));
         if (Gas) { if (Table) return false; continue; }
@@ -435,6 +441,9 @@ bool FSSWHyperCatalog::RunTest(const FString&)
         ++Surface;
     }
     AddInfo(FString::Printf(TEXT("Hyper catalog: %d bodies mapped, %d solid surfaces"),Bodies,Surface));
+    const auto Home=UHyperClimateLibrary::GetPlanetSurvey(TEXT("Jarnell System"),TEXT("Jarnell"));
+    TestTrue(TEXT("Class M reference world"),Home.Classification==EPlanetSurveyClass::M &&
+        Home.MeanCelsius==15. && Home.RelativeFlux==1.);
     return Bodies>0 && Surface>0;
 }
 #endif

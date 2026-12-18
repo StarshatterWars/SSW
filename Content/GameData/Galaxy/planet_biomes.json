@@ -5,480 +5,1096 @@
       "system": "Athenar",
       "body": "Athenar",
       "bodyType": "planet",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -14.7,
+      "humidity": 0.15,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.609369482,
+      "equilibriumK": 225.2996,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Athenar",
       "body": "Nike",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -34.59,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.609369482,
+      "equilibriumK": 238.5649,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Athenar",
       "body": "Pallas",
       "bodyType": "planet",
-      "temperatureCelsius": 1,
-      "humidity": 0.52,
+      "temperatureCelsius": -87.75,
+      "humidity": 0.04,
       "biomes": [
-        "Tundra",
-        "Alpine",
-        "Forest"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.127067022,
+      "equilibriumK": 152.2469,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.52,
+        "potential": [
+          "Tundra",
+          "Alpine",
+          "Forest"
+        ]
+      }
     },
     {
       "system": "Black",
       "body": "Blackout",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -26.76,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.693298043,
+      "equilibriumK": 246.3862,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Amina",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -90.15,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.412593016,
+      "equilibriumK": 182.9992,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "ice",
+        "bondAlbedo": 0.55,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Bolus",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 52.75,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.122297951,
+      "equilibriumK": 325.9027,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Borova",
       "bodyType": "planet",
-      "temperatureCelsius": 16,
-      "humidity": 0.69,
+      "temperatureCelsius": 67.78,
+      "humidity": 0.15,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Aquatic",
-        "Alpine"
-      ]
+        "Desert"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 2.122297951,
+      "equilibriumK": 307.781,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.69,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Aquatic",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Dana I",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -72.41,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.597379243,
+      "equilibriumK": 200.7388,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "ice",
+        "bondAlbedo": 0.55,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Dana II",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -72.41,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.597379243,
+      "equilibriumK": 200.7388,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "ice",
+        "bondAlbedo": 0.55,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Danova",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -62.08,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.597379243,
+      "equilibriumK": 211.0663,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Folla",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -90.15,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.412593016,
+      "equilibriumK": 182.9992,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "ice",
+        "bondAlbedo": 0.55,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Kalan",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 52.75,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.122297951,
+      "equilibriumK": 325.9027,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Mara",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -56.75,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.412593016,
+      "equilibriumK": 216.4048,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Maraner",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 227.38,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 11.808380106,
+      "equilibriumK": 500.5344,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Talistar",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 418.58,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 43.071593407,
+      "equilibriumK": 691.726,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Vanna",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -56.75,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.412593016,
+      "equilibriumK": 216.4048,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Borova",
       "body": "Zhalisal",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -80.74,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.412593016,
+      "equilibriumK": 192.4141,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Garrison",
       "body": "Garrison",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 6.99,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.158607892,
+      "equilibriumK": 280.137,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Garrison",
       "body": "Korul",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -83.08,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.392851529,
+      "equilibriumK": 190.0699,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Garrison",
       "body": "Nerasil",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -111.09,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.129754991,
+      "equilibriumK": 162.0568,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Garrison",
       "body": "Rhofar",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 68.82,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.572880193,
+      "equilibriumK": 341.9725,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Aquilae",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -104.65,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.151668148,
+      "equilibriumK": 168.5039,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Benares",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -133.73,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.071080412,
+      "equilibriumK": 139.4196,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Corvus",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -104.65,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.151668148,
+      "equilibriumK": 168.5039,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Cygnus",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -123.33,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.151668148,
+      "equilibriumK": 149.8235,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Eiller",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -6.39,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.952641714,
+      "equilibriumK": 266.7588,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Haiche",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": -11.97,
+      "humidity": 0.15,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.952641714,
+      "equilibriumK": 249.1821,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Kala",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -133.73,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.071080412,
+      "equilibriumK": 139.4196,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Haiche",
       "body": "Tal Amin",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -149.19,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.071080412,
+      "equilibriumK": 123.9635,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Alin",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -69.27,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.200966407,
+      "equilibriumK": 170.7344,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Garden",
       "bodyType": "planet",
-      "temperatureCelsius": 25,
-      "humidity": 0.76,
+      "temperatureCelsius": -6.7,
+      "humidity": 0.15,
       "biomes": [
-        "Forest",
-        "Wetland",
-        "Grassland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.700693943,
+      "equilibriumK": 233.304,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.76,
+        "potential": [
+          "Forest",
+          "Wetland",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Maia",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -47.91,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.321970616,
+      "equilibriumK": 192.0853,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Orpheus",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -69.27,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.200966407,
+      "equilibriumK": 170.7344,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Ramek",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -112.41,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.200966407,
+      "equilibriumK": 160.7449,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Relay",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": -109.98,
+      "humidity": 0.04,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.12904031,
+      "equilibriumK": 151.17,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Senesca",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -92.3,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.321970616,
+      "equilibriumK": 180.8466,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Tarawa",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -47.91,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.321970616,
+      "equilibriumK": 192.0853,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Isham",
       "body": "Tenebrus",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -120.27,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.200966407,
+      "equilibriumK": 152.8796,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "ice",
+        "bondAlbedo": 0.55,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Alystra",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -98.15,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.28232656,
+      "equilibriumK": 175.0025,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Cassandra",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -54.12,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.28232656,
+      "equilibriumK": 185.8781,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Dante",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": 103.09,
+      "humidity": 0.0,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "N",
+      "relativeFlux": 4.349021995,
+      "equilibriumK": 364.2355,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Fenris",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -76.33,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.28232656,
+      "equilibriumK": 196.8223,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Hermes",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 116.78,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 4.349021995,
+      "equilibriumK": 389.9278,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Ilon",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 161.52,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 6.715913738,
+      "equilibriumK": 434.673,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Janek",
       "bodyType": "planet",
-      "temperatureCelsius": 16,
+      "temperatureCelsius": 15.41,
       "humidity": 0.69,
       "biomes": [
         "Grassland",
@@ -486,76 +1102,178 @@
         "Wetland",
         "Aquatic",
         "Alpine"
-      ]
+      ],
+      "planetClass": "M",
+      "relativeFlux": 1.174210742,
+      "equilibriumK": 255.4112,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.4,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.69,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Aquatic",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Lanos",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 7.93,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.174210742,
+      "equilibriumK": 281.0754,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Janus",
       "body": "Navara",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -76.33,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.28232656,
+      "equilibriumK": 196.8223,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Adonis",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": 56.96,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 3.574362979,
+      "equilibriumK": 330.108,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Amnia",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 98.12,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 3.574362979,
+      "equilibriumK": 371.2667,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Caladan",
       "bodyType": "planet",
-      "temperatureCelsius": 25,
-      "humidity": 0.76,
+      "temperatureCelsius": -19.3,
+      "humidity": 0.15,
       "biomes": [
-        "Forest",
-        "Wetland",
-        "Grassland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.561151498,
+      "equilibriumK": 220.704,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.76,
+        "potential": [
+          "Forest",
+          "Wetland",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Dawn",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -130.83,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.123483741,
+      "equilibriumK": 142.3177,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Jarnell",
       "bodyType": "planet",
-      "temperatureCelsius": 15,
+      "temperatureCelsius": 15.0,
       "humidity": 0.69,
       "biomes": [
         "Grassland",
@@ -565,1107 +1283,2552 @@
         "Alpine",
         "Desert",
         "Tundra"
-      ]
+      ],
+      "planetClass": "M",
+      "relativeFlux": 1.0,
+      "equilibriumK": 255.0,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.69,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Aquatic",
+          "Alpine",
+          "Desert",
+          "Tundra"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Kara",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -113.09,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.123483741,
+      "equilibriumK": 160.0622,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Kash",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -113.09,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.123483741,
+      "equilibriumK": 160.0622,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Lanora",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -3.14,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.0,
+      "equilibriumK": 270.014,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Malta",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -39.45,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.561151498,
+      "equilibriumK": 233.6987,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Olan",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 98.12,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 3.574362979,
+      "equilibriumK": 371.2667,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Soma",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -88.84,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.123483741,
+      "equilibriumK": 151.162,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Synad",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 98.12,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 3.574362979,
+      "equilibriumK": 371.2667,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Jarnell",
       "body": "Tarina",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -88.84,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.123483741,
+      "equilibriumK": 151.162,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Anatoly",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -101.72,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.259978478,
+      "equilibriumK": 171.4315,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Anya",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -102.26,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.160434845,
+      "equilibriumK": 170.8878,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Dmitri",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -78.61,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.160434845,
+      "equilibriumK": 161.3856,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Dva",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -35.07,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.60439849,
+      "equilibriumK": 238.0769,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Ilya",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 53.29,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.136262883,
+      "equilibriumK": 326.4375,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Kolchev",
       "bodyType": "planet",
-      "temperatureCelsius": 1,
-      "humidity": 0.52,
+      "temperatureCelsius": -15.16,
+      "humidity": 0.15,
       "biomes": [
-        "Tundra",
-        "Alpine",
-        "Forest"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.60439849,
+      "equilibriumK": 224.8387,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.52,
+        "potential": [
+          "Tundra",
+          "Alpine",
+          "Forest"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Odin",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -35.07,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.60439849,
+      "equilibriumK": 238.0769,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Vlad",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -102.26,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.160434845,
+      "equilibriumK": 170.8878,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Kolchev",
       "body": "Volova",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -121.21,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.160434845,
+      "equilibriumK": 151.9431,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Korius",
       "body": "Adantar",
       "bodyType": "moon",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": -17.1,
+      "humidity": 0.15,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.876498866,
+      "equilibriumK": 244.0463,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Korius",
       "body": "Alita",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -11.89,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.876498866,
+      "equilibriumK": 261.2608,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Korius",
       "body": "Covana",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 64.74,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.452155565,
+      "equilibriumK": 337.8884,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Korius",
       "body": "Korius",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
+      "temperatureCelsius": 6.73,
       "humidity": 0.58,
       "biomes": [
         "Grassland",
         "Forest",
         "Wetland",
         "Alpine"
-      ]
+      ],
+      "planetClass": "M",
+      "relativeFlux": 0.876498866,
+      "equilibriumK": 246.7334,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Korius",
       "body": "Moneta",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 64.74,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.452155565,
+      "equilibriumK": 337.8884,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Korius",
       "body": "Rhomin",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -40.85,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.876498866,
+      "equilibriumK": 232.2973,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Ansel",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 62.55,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.389281818,
+      "equilibriumK": 335.7014,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Casalle",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -116.18,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.182742767,
+      "equilibriumK": 156.9699,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Demeter",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -96.61,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.182742767,
+      "equilibriumK": 176.5413,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Duna",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": 25.34,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 2.389281818,
+      "equilibriumK": 298.4855,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Kaius",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 62.55,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 2.389281818,
+      "equilibriumK": 335.7014,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Loris",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": -33.5,
+      "humidity": 0.04,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.663597695,
+      "equilibriumK": 227.6463,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Loris I",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -29.45,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.663597695,
+      "equilibriumK": 243.7039,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Loris II",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -29.45,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.663597695,
+      "equilibriumK": 243.7039,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Loris",
       "body": "Thoraine",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -96.61,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.182742767,
+      "equilibriumK": 176.5413,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Marak",
       "body": "Manarkan",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 42.64,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.870806884,
+      "equilibriumK": 315.7865,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Marak",
       "body": "Marak",
       "bodyType": "planet",
-      "temperatureCelsius": 1,
-      "humidity": 0.52,
+      "temperatureCelsius": 58.23,
+      "humidity": 0.15,
       "biomes": [
-        "Tundra",
-        "Alpine",
-        "Forest"
-      ]
+        "Desert"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 1.870806884,
+      "equilibriumK": 298.2273,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.52,
+        "potential": [
+          "Tundra",
+          "Alpine",
+          "Forest"
+        ]
+      }
     },
     {
       "system": "Museum",
       "body": "Mausoleum",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -26.77,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.693207903,
+      "equilibriumK": 246.3782,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Nephrys",
       "body": "Nergal",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -57.14,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.409622326,
+      "equilibriumK": 216.0142,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Ostara",
       "body": "Aram",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": -94.87,
+      "humidity": 0.04,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.188898954,
+      "equilibriumK": 166.2807,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Ostara",
       "body": "Ur",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -95.14,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.188898954,
+      "equilibriumK": 178.0097,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Aklan",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -121.43,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.099677117,
+      "equilibriumK": 151.7173,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Altos",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 118.87,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 4.443285538,
+      "equilibriumK": 392.0238,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Aramis",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 6.75,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.154646042,
+      "equilibriumK": 279.8972,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Atlan",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -138.25,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.099677117,
+      "equilibriumK": 134.8979,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Azlan",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -121.43,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.099677117,
+      "equilibriumK": 151.7173,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Bryn Mawr",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -66.43,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.343569691,
+      "equilibriumK": 206.7236,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Dorrath",
       "bodyType": "planet",
-      "temperatureCelsius": 1,
-      "humidity": 0.52,
+      "temperatureCelsius": 130.23,
+      "humidity": 0.0,
       "biomes": [
-        "Tundra",
-        "Alpine",
-        "Forest"
-      ]
+        "Barren"
+      ],
+      "planetClass": "N",
+      "relativeFlux": 4.443285538,
+      "equilibriumK": 370.2254,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.52,
+        "potential": [
+          "Tundra",
+          "Alpine",
+          "Forest"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Olan",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -121.43,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.099677117,
+      "equilibriumK": 151.7173,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Paragon",
       "bodyType": "planet",
-      "temperatureCelsius": 17,
+      "temperatureCelsius": 24.33,
       "humidity": 0.58,
       "biomes": [
         "Grassland",
         "Forest",
         "Wetland",
         "Alpine"
-      ]
+      ],
+      "planetClass": "M",
+      "relativeFlux": 1.154646042,
+      "equilibriumK": 264.3336,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Porthos",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 6.75,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.154646042,
+      "equilibriumK": 279.8972,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Paragon",
       "body": "Synad",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -121.43,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.099677117,
+      "equilibriumK": 151.7173,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Ariadne",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 17.51,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.342747606,
+      "equilibriumK": 290.6598,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Cavenda",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -87.28,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.359262565,
+      "equilibriumK": 185.87,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Galen",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 109.44,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 4.030755548,
+      "equilibriumK": 382.5894,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Oberon",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -42.58,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.359262565,
+      "equilibriumK": 197.4209,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Radix",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
+      "temperatureCelsius": 10.36,
       "humidity": 0.19,
       "biomes": [
         "Desert",
-        "Grassland",
         "Alpine"
-      ]
+      ],
+      "planetClass": "H",
+      "relativeFlux": 1.342747606,
+      "equilibriumK": 271.5082,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Senna",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": 96.23,
+      "humidity": 0.0,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "N",
+      "relativeFlux": 4.030755548,
+      "equilibriumK": 357.3806,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Titania",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -42.58,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.359262565,
+      "equilibriumK": 197.4209,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Radix",
       "body": "Trump",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 109.44,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 4.030755548,
+      "equilibriumK": 382.5894,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Asur",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -92.42,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.200718143,
+      "equilibriumK": 180.7311,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Florina",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -69.32,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.200718143,
+      "equilibriumK": 170.6817,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Garana",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 172.54,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 7.422972925,
+      "equilibriumK": 445.6879,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Khaital",
       "bodyType": "planet",
-      "temperatureCelsius": 1,
-      "humidity": 0.52,
+      "temperatureCelsius": -102.37,
+      "humidity": 0.04,
       "biomes": [
-        "Tundra",
-        "Alpine",
-        "Forest"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.084863281,
+      "equilibriumK": 137.6322,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.52,
+        "potential": [
+          "Tundra",
+          "Alpine",
+          "Forest"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Malinus",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -92.42,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.200718143,
+      "equilibriumK": 180.7311,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Marisol",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -112.45,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.200718143,
+      "equilibriumK": 160.6952,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Renser",
       "bodyType": "planet",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": 502.12,
+      "humidity": 0.0,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "N",
+      "relativeFlux": 71.734963816,
+      "equilibriumK": 742.1179,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Renser",
       "body": "Rhomindal",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -169.62,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.021611264,
+      "equilibriumK": 103.5277,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Nero",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -193.78,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.007467652,
+      "equilibriumK": 79.3747,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Prosenar",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -154.65,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.059354666,
+      "equilibriumK": 118.5005,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Proson I",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -114.14,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.059354666,
+      "equilibriumK": 125.8647,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Proson II",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -114.14,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.059354666,
+      "equilibriumK": 125.8647,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Silessia",
       "bodyType": "planet",
-      "temperatureCelsius": 16,
-      "humidity": 0.69,
+      "temperatureCelsius": -66.83,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Aquatic",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.212704699,
+      "equilibriumK": 173.1747,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.69,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Aquatic",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Tannis",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -89.78,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.212704699,
+      "equilibriumK": 183.371,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Vesta",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -182.47,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.020349388,
+      "equilibriumK": 90.6764,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Vesta I",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -143.69,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.020349388,
+      "equilibriumK": 96.3115,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Vesta II",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -143.69,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.020349388,
+      "equilibriumK": 96.3115,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Silessia",
       "body": "Vesta III",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -186.91,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.020349388,
+      "equilibriumK": 86.2396,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "ice",
+        "bondAlbedo": 0.55,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Alar",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 22.79,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.443063618,
+      "equilibriumK": 295.9428,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Archimedes",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -92.58,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.199996701,
+      "equilibriumK": 180.5685,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Flor",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -69.47,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.199996701,
+      "equilibriumK": 170.5281,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Jalah",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -92.01,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.324087173,
+      "equilibriumK": 181.1431,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Kalon",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 22.79,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 1.443063618,
+      "equilibriumK": 295.9428,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Meridian",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": 135.99,
+      "humidity": 0.0,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "N",
+      "relativeFlux": 6.146408843,
+      "equilibriumK": 397.1364,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Ovid",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -92.58,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.199996701,
+      "equilibriumK": 180.5685,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Solus",
       "bodyType": "planet",
-      "temperatureCelsius": 16,
-      "humidity": 0.69,
+      "temperatureCelsius": 39.49,
+      "humidity": 0.19,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Aquatic",
+        "Desert",
         "Alpine"
-      ]
+      ],
+      "planetClass": "H",
+      "relativeFlux": 1.443063618,
+      "equilibriumK": 279.487,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.69,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Aquatic",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Solus",
       "body": "Trellis",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -112.6,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.199996701,
+      "equilibriumK": 160.5506,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Tarsus",
       "body": "Tarsus",
       "bodyType": "planet",
-      "temperatureCelsius": 18,
-      "humidity": 0.53,
+      "temperatureCelsius": -15.53,
+      "humidity": 0.15,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.600450851,
+      "equilibriumK": 224.4706,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.53,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Tarsus",
       "body": "Tarsus I",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": -40.03,
+      "humidity": 0.04,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "K",
+      "relativeFlux": 0.590701345,
+      "equilibriumK": 221.1192,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Tarsus",
       "body": "Tarsus II",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -99.17,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.17235706,
+      "equilibriumK": 173.9777,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Tarsus",
       "body": "Theramin",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -98.22,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.176149845,
+      "equilibriumK": 174.927,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Aenia",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -86.08,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.13275971,
+      "equilibriumK": 153.9241,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Galad",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": 143.83,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 5.687246837,
+      "equilibriumK": 416.9768,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Hera",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -101.34,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.262305531,
+      "equilibriumK": 171.8139,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Penelope",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -110.16,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.13275971,
+      "equilibriumK": 162.987,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Persephone",
       "bodyType": "moon",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -110.16,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.13275971,
+      "equilibriumK": 162.987,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Pollux",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
-      "humidity": 0.19,
+      "temperatureCelsius": 128.35,
+      "humidity": 0.0,
       "biomes": [
-        "Desert",
-        "Grassland",
-        "Alpine"
-      ]
+        "Barren"
+      ],
+      "planetClass": "N",
+      "relativeFlux": 5.687246837,
+      "equilibriumK": 389.5022,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Thrale",
       "bodyType": "planet",
-      "temperatureCelsius": 1,
+      "temperatureCelsius": -4.23,
       "humidity": 0.52,
       "biomes": [
         "Tundra",
         "Alpine",
-        "Forest"
-      ]
+        "Grassland"
+      ],
+      "planetClass": "L",
+      "relativeFlux": 0.730783939,
+      "equilibriumK": 235.7694,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.52,
+        "potential": [
+          "Tundra",
+          "Alpine",
+          "Forest"
+        ]
+      }
     },
     {
       "system": "Thralis",
       "body": "Zeus",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -128.23,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.13275971,
+      "equilibriumK": 144.9182,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Trocanther",
       "body": "Echo",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -42.51,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.359734178,
+      "equilibriumK": 197.4857,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Trocanther",
       "body": "Liriope",
       "bodyType": "moon",
-      "temperatureCelsius": 17,
-      "humidity": 0.58,
+      "temperatureCelsius": -42.51,
+      "humidity": 0.04,
       "biomes": [
-        "Grassland",
-        "Forest",
-        "Wetland",
-        "Alpine"
-      ]
+        "Tundra"
+      ],
+      "planetClass": "P",
+      "relativeFlux": 0.359734178,
+      "equilibriumK": 197.4857,
+      "thermalResponse": 0.18,
+      "climateInputs": {
+        "surface": "wet",
+        "bondAlbedo": 0.3,
+        "greenhouseK": 33.15,
+        "thermalResponse": 0.18,
+        "moisture": 0.58,
+        "potential": [
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Alpine"
+        ]
+      }
     },
     {
       "system": "Trocanther",
       "body": "Narcissus",
       "bodyType": "planet",
-      "temperatureCelsius": -120,
-      "humidity": 0,
+      "temperatureCelsius": -87.22,
+      "humidity": 0.0,
       "biomes": [
         "GasGiant"
-      ]
+      ],
+      "planetClass": "J",
+      "relativeFlux": 0.359734178,
+      "equilibriumK": 185.931,
+      "thermalResponse": 0.12,
+      "climateInputs": {
+        "surface": "gas",
+        "bondAlbedo": 0.45,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.12,
+        "moisture": 0,
+        "potential": [
+          "GasGiant"
+        ]
+      }
     },
     {
       "system": "Trocanther",
       "body": "Path",
       "bodyType": "planet",
-      "temperatureCelsius": -42,
+      "temperatureCelsius": -114.98,
       "humidity": 0.02,
       "biomes": [
         "Barren"
-      ]
+      ],
+      "planetClass": "D",
+      "relativeFlux": 0.117742581,
+      "equilibriumK": 158.1684,
+      "thermalResponse": 0.8,
+      "climateInputs": {
+        "surface": "rock",
+        "bondAlbedo": 0.12,
+        "greenhouseK": 0.0,
+        "thermalResponse": 0.8,
+        "moisture": 0.02,
+        "potential": [
+          "Barren"
+        ]
+      }
     },
     {
       "system": "Trocanther",
       "body": "Volante",
       "bodyType": "planet",
-      "temperatureCelsius": 33,
+      "temperatureCelsius": 0.57,
       "humidity": 0.19,
       "biomes": [
         "Desert",
-        "Grassland",
         "Alpine"
-      ]
+      ],
+      "planetClass": "H",
+      "relativeFlux": 1.159349504,
+      "equilibriumK": 261.7206,
+      "thermalResponse": 0.45,
+      "climateInputs": {
+        "surface": "dry",
+        "bondAlbedo": 0.33,
+        "greenhouseK": 12.0,
+        "thermalResponse": 0.45,
+        "moisture": 0.19,
+        "potential": [
+          "Desert",
+          "Grassland",
+          "Alpine"
+        ]
+      }
     }
   ],
   "sites": [

@@ -4,6 +4,25 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "HyperClimateData.generated.h"
 
+UENUM(BlueprintType)
+enum class EPlanetSurveyClass : uint8
+{
+    Unknown, D, H, J, K, L, M, N, P
+};
+
+USTRUCT(BlueprintType)
+struct FPlanetSurvey
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    EPlanetSurveyClass Classification=EPlanetSurveyClass::Unknown;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double MeanCelsius=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double RelativeFlux=0.;
+};
+
 // Persist names, never Blueprint ordinals. The upper three bits are SSW extensions.
 UENUM(BlueprintType, meta=(Bitflags, UseEnumValuesAsMaskValuesInEditor="true"))
 enum class EHyperBiome : uint8
@@ -67,6 +86,9 @@ class UHyperClimateLibrary : public UBlueprintFunctionLibrary
 {
     GENERATED_BODY()
 public:
+    UFUNCTION(BlueprintPure, Category="Climate")
+    static FPlanetSurvey GetPlanetSurvey(const FString& SystemName,const FString& BodyName);
+
     // Longitude advances from the northward equinox in radians.
     UFUNCTION(BlueprintPure, Category="Climate")
     static EHyperSeason SeasonAt(double SolarLongitudeRadians, double LatitudeDegrees);

@@ -35,6 +35,7 @@ namespace HyperPlanetClimate
         double Longitude = 0.;
         double Declination = 0.;
         double Seconds = 0.;
+        double FluxRatio = 1.;
     };
     FSolarYear SolarYear(const OrbitalBody* Body, double Stardate);
 

@@ -32,6 +32,7 @@
 */
 
 #include "SystemMapPanel.h"
+#include "HyperClimateData.h"
 
 #include "MissionUIStyle.h"
 #include "OfflineCutsceneExport.h"
@@ -2034,8 +2035,8 @@ int32 USystemMapPanel::NativePaint(
         }
         const float Width = FMath::Max(1.0f, FMath::Min(260.0f,
             static_cast<float>(PanelSize.X) * 0.5f - 24.0f));
-        const float BodyHeight = FocusedMoon ? 80.0f
-            : 104.0f + FMath::Max(1, BodyNames.Num()) * 20.0f;
+        const float BodyHeight = FocusedMoon ? 98.0f
+            : 124.0f + FMath::Max(1, BodyNames.Num()) * 20.0f;
         const float RegionHeight = RegionLines.IsEmpty() ? 0.0f
             : 54.0f + RegionLines.Num() * 24.0f;
         const float Height = FMath::Max(BodyHeight, RegionHeight);
@@ -2060,13 +2061,27 @@ int32 USystemMapPanel::NativePaint(
         DrawInfoLine(BoxTitle, 12.0f, 16,
             EmpireColor);
         DrawInfoLine(EmpireName, 38.0f, 11, EmpireColor);
+        float ListTop=70.f;
+        if (DisplayBody)
+        {
+            const FPlanetSurvey Survey=UHyperClimateLibrary::GetPlanetSurvey(
+                UTF8_TO_TCHAR(CachedRuntimeSystem->GetName()),BodyName);
+            if (Survey.Classification!=EPlanetSurveyClass::Unknown)
+            {
+                const FString Code=StaticEnum<EPlanetSurveyClass>()->GetNameStringByValue(
+                    static_cast<int64>(Survey.Classification));
+                DrawInfoLine(FString::Printf(TEXT("CLASS %s   /   %.0f C"),*Code,Survey.MeanCelsius),
+                    60.f,11,FLinearColor(.72f,.87f,1.f));
+                ListTop+=20.f;
+            }
+        }
         if (!FocusedMoon)
         {
-        DrawInfoLine(ListTitle, 70.0f, 11, FLinearColor(0.65f, 0.78f, 0.92f));
+        DrawInfoLine(ListTitle, ListTop, 11, FLinearColor(0.65f, 0.78f, 0.92f));
         if (BodyNames.IsEmpty())
-            DrawInfoLine(TEXT("None"), 94.0f, 11, FLinearColor::White);
+            DrawInfoLine(TEXT("None"), ListTop + 24.f, 11, FLinearColor::White);
         for (int32 Index = 0; Index < BodyNames.Num(); ++Index)
-            DrawInfoLine(TEXT("- ") + BodyNames[Index], 94.0f + Index * 20.0f, 11,
+            DrawInfoLine(TEXT("- ") + BodyNames[Index], ListTop + 24.f + Index * 20.0f, 11,
                 FLinearColor::White);
     }
         if (!RegionLines.IsEmpty())
