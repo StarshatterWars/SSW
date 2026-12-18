@@ -104,6 +104,39 @@ bool FJanekFullMaterialTest::RunTest(const FString&)
  TestNotNull(TEXT("Runway grade heightmap is retained"),LoadObject<UObject>(nullptr,TEXT("/Game/Models/Universe/Planets/Janek/HM_Janek.HM_Janek")));
  return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWFoliageWindowTest,"Starshatter.Terrain.FoliageWindow",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWFoliageWindowTest::RunTest(const FString&)
+{
+    FWSFoliageWindow Window;
+    constexpr double LayerSize[]={48,100,42,380,75,380,210,210,210};
+    int32 Stationary=0, Moving=0, Jobs=0;
+    for (int32 Frame=0;Frame<1200;++Frame)
+    {
+        const double X=Frame<600 ? 0. : (Frame-599)*.5;
+        int32 Work=0;
+        for (int32 I=0;I<UE_ARRAY_COUNT(LayerSize);++I)
+            Work+=Window.Visit(I,FVector(X,0,5400000),5.,LayerSize[I]);
+        if (Frame<600) Stationary+=Work;
+        else { Moving+=Work; Jobs+=Work>0; }
+    }
+    AddInfo(FString::Printf(TEXT("Window 600 stationary steps: %d layer visits. 300 m traversal: %d layer visits in %d jobs."),Stationary,Moving,Jobs));
+    TestEqual(TEXT("One visit per layer while stationary"),Stationary,9);
+    TestTrue(TEXT("Only crossed cells rescan"),Moving>0 && Moving<45 && Jobs<=Moving);
+    TestFalse(TEXT("Above foliage threshold"),Window.Visit(0,FVector::ZeroVector,96.,48.));
+    TestTrue(TEXT("Descend into same layer"),Window.Visit(0,FVector::ZeroVector,95.,48.));
+    TestTrue(TEXT("Negative tie matches WorldScape round"),Window.Visit(0,FVector(-24,0,0),5.,48.));
+    TestFalse(TEXT("Negative cell reused"),Window.Visit(0,FVector(-25,0,0),5.,48.));
+    Window.Reset();
+    TestTrue(TEXT("Regeneration invalidates empty cells"),Window.Visit(0,FVector(-25,0,0),5.,48.));
+    for (const FVector& Axis:{FVector::UpVector,FVector::DownVector,FVector::RightVector,FVector::LeftVector,FVector::ForwardVector,FVector::BackwardVector})
+    {
+        const auto Address=FWSPlanetSector::Locate(Axis,5400000.);
+        TestTrue(TEXT("Six face centres agree at every altitude"),Address.Face!=0 && Address.U==1024 && Address.V==1024 &&
+            Address==FWSPlanetSector::Locate(Axis*6000000.,5400000.));
+    }
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJanekWaterClearanceTest,"Starshatter.Terrain.JanekGradeWaterClearance",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FJanekWaterClearanceTest::RunTest(const FString&)
 {
@@ -201,6 +234,34 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  TestTrue(TEXT("Janek has outer districts"),CityCount>4);
  TestTrue(TEXT("Janek has a satellite town"),TownCount>1);
  AddInfo(FString::Printf(TEXT("Janek preview placed %d city districts and %d town districts"),CityCount,TownCount));
+ const auto PortSector=FWSPlanetSector::Locate(Table.PortCentre,5400000.);
+ TestTrue(TEXT("Stable Janek Port address"),PortSector==FWSPlanetSector{2,11,326,1511});
+ const auto StationSector=FWSPlanetSector::Locate(Runway,5400000.);
+ TestTrue(TEXT("Stable runway address"),StationSector==FWSPlanetSector{3,11,985,1001});
+ const auto DistrictComponents=Globe->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SurfaceSettlements"));
+ // Launch the actual worker over protected terrain. A completed empty
+ // sector is still a result and should not start a new task every tick.
+ Globe->bGenerateFoliages=true;
+ Globe->PlayerPos=Table.PortCentre;
+ Globe->PlayerDistanceToGround=5.f;
+ Globe->UpdateFoliageData();
+ Globe->FoliageHandleTick();
+ TestTrue(TEXT("Initial surface demand launches a worker"),Globe->FoliageGenerationInProgress);
+ const double Deadline=FPlatformTime::Seconds()+8.;
+ while (Globe->FoliageGenerationInProgress && FPlatformTime::Seconds()<Deadline)
+ {
+    FPlatformProcess::Sleep(.001f);
+    Globe->FoliageHandleTick();
+ }
+ TestFalse(TEXT("Finished sector worker retired"),Globe->FoliageGenerationInProgress);
+ for (int32 Frame=0;Frame<60;++Frame) Globe->FoliageHandleTick();
+ TestFalse(TEXT("Idle sector does not redispatch"),Globe->FoliageGenerationInProgress);
+ Globe->PlayerPos+=FVector(520,0,0);
+ Globe->FoliageHandleTick();
+ TestTrue(TEXT("Crossing a streaming cell schedules new work"),Globe->FoliageGenerationInProgress);
+ Globe->CleanFoliage();
+ for (auto* District:DistrictComponents)
+    TestTrue(TEXT("Vegetation teardown preserves city instances"),IsValid(District) && District->IsRegistered());
  auto* Catalog=NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
  FS_CampaignMission T4;
  if(!TestTrue(TEXT("T4 JSON loads for live-planet route check"),Catalog->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T4.json"),T4)))return false;

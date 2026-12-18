@@ -69,6 +69,7 @@ class UWorldScape_GridDataAsset;
 #include <WorldScapeEditor/Public/PCUtils.h>
 #endif
 
+#include "WSFoliageWindow.h"
 #include "WorldScapeRoot.generated.h"
 
 
@@ -2026,6 +2027,8 @@ public:
 
 	TArray<FAsyncTask<LodGenerationThread>*> LodGenerationThreadPool;
 	FAsyncTask<FoliageGenerationThread>* FoliageGenerationThreadPool = nullptr;
+    FWSFoliageWindow FoliageWindow;
+    bool bResumeSurfaceFoliage=false;
 	
 	
 };

@@ -207,6 +207,7 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
 		BiTangent = RootRef->GetBiTangentFromECEFPoint(Sector.Position.ToFVector());
 		// Get a cluster of points
 		TArray<DVector> PointsList;
+        PointsList.Reserve(FMath::Clamp(int32(ActiveFoliage->FoliagesCount),0,65536));
 		if (ActiveFoliage->bUsePoissonDisc) 
 		{
 			TArray< FPoissonObject> GeneratedPoints;
@@ -264,8 +265,6 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
             if (!bFlatWorld && RootRef->SurfaceClimateTable &&
                 RootRef->SurfaceClimateTable->IsProtected(Normal.ToFVector()*PlanetScaleCode))
                 continue;
-			Tangent = RootRef->GetTangentFromECEFPoint(PointPosition.ToFVector());
-			BiTangent = RootRef->GetBiTangentFromECEFPoint(PointPosition.ToFVector());
 			FNoiseData NoiseData = RootRef->GetGroundNoise(PointPosition, NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray);
 			
 			VirtualPos = WorldScapeWorld::GetVirtualPosition(PointPosition, PlanetScaleCode, bFlatWorld);
@@ -304,7 +303,7 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
 						continue;
 					}
 
-					FFoliageMaskVolumeData ActualVolume = FoliageMaskListVar[h];
+					const auto& ActualVolume = FoliageMaskListVar[h];
 					float VolumeSize = ActualVolume.VolumeLocation.GetScale3D().X * 100;
 
 					//if ((PositionWorldTransformedPosition - ActualVolume.VolumeLocation.GetLocation()).Lenght() > VolumeSize * 1.74)
@@ -398,7 +397,19 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
 				{
 					continue;
 				}
-				FVector FoliageNormal;
+				const bool Filter=Climate && !bFlatWorld && Kind!=FWSBiomeRules::EKind::Other;
+                FWSBiomeRules::FFields Fields{};
+                float Draw=0.f;
+                if (Filter)
+                {
+                    const FVector Surface=Normal.ToFVector()*PlanetScaleCode;
+                    Fields=Climate->Rules.Fields(Surface,NoiseData.Humidity);
+                    Draw=Climate->Rules.Draw(Surface,Kind);
+                    if (!Climate->Rules.NeedsSlope(Fields,Kind,NoiseData.Temperature,NoiseData.Height,Draw)) continue;
+                }
+                Tangent=RootRef->GetTangentFromECEFPoint(PointsList[p].ToFVector());
+                BiTangent=RootRef->GetBiTangentFromECEFPoint(PointsList[p].ToFVector());
+                FVector FoliageNormal;
 				float NoiseDataAHeight = RootRef->GetGroundNoise((PointPosition + Tangent * 100), NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray).Height;
 				float NoiseDataBHeight = RootRef->GetGroundNoise((PointPosition + BiTangent * 100), NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray).Height;
 				PNA = PointPosition + Tangent * 100;
@@ -427,8 +438,8 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
 				{
 					continue;
 				}
-				if (Climate && !bFlatWorld && !Climate->Rules.Accept(Normal.ToFVector()*PlanetScaleCode,
-                    Kind,NoiseData.Temperature,NoiseData.Humidity,NoiseData.Height,Slope)) continue;
+				if (Filter && Draw>=Climate->Rules.EvaluateFields(Fields,NoiseData.Temperature,
+                    NoiseData.Height,Slope).Density(Kind)) continue;
 
                 // Cluster Case
 				if (ActiveFoliage->GetClass() == UWorldScapeFoliagesCluster::StaticClass())
@@ -1253,15 +1264,13 @@ void FoliageGenerationThread::DoWork()
 
 	if (!IsValid(RootRef))
 	{
-		RootRef->FoliageGenerationInProgress = false;
 		return;
 	}
 
 	
 	//Focus generating foliage with bigger sector size
 	VegetationList.Sort([](const FVegetation& Veg1, const FVegetation& Veg2) {
-		if (Veg1.IsActor && !Veg2.IsActor )
-			return true;
+		if (Veg1.IsActor!=Veg2.IsActor) return Veg1.IsActor;
 	 return  Veg1.SectorSize > Veg2.SectorSize;
 	});
 	
@@ -1277,7 +1286,6 @@ void FoliageGenerationThread::DoWork()
 		const int32 FI = VegetationList[i].FoliageIndex;
 
 		if (!IsValid(RootRef)) {
-			RootRef->FoliageGenerationInProgress = false;
 			return;
 		}
 			
@@ -1362,11 +1370,10 @@ void FoliageGenerationThread::DoWork()
 				{
 					if (IsValid(RootRef) && RootRef->FoliageDataToSpawn.IsValidIndex(FLI))
 					{
-						RootRef->FoliageDataToSpawn[FLI].ActiveFoliageSector.Enqueue(FoliageSectorList[j]);
+						RootRef->FoliageDataToSpawn[FLI].ActiveFoliageSector.Enqueue(MoveTemp(FoliageSectorList[j]));
 					}
 					else
 					{
-						RootRef->FoliageGenerationInProgress = false;
 						return;
 					}
 
@@ -1379,11 +1386,10 @@ void FoliageGenerationThread::DoWork()
 				{
 					if (IsValid(RootRef) && RootRef->FoliageDataToSpawn.IsValidIndex(FLI))
 					{
-						RootRef->FoliageDataToSpawn[FLI].ActiveFoliageSector.Enqueue(FoliageSectorList[j]);
+						RootRef->FoliageDataToSpawn[FLI].ActiveFoliageSector.Enqueue(MoveTemp(FoliageSectorList[j]));
 					}
 					else
 					{
-						RootRef->FoliageGenerationInProgress = false;
 						return;
 					}
 				}
@@ -1394,14 +1400,12 @@ void FoliageGenerationThread::DoWork()
 
 	if (!IsValid(RootRef)) 
 	{
-		RootRef->FoliageGenerationInProgress = false;
 		return;
 	}
 	RootRef->FoliageCountLeft = 0;
 	RootRef->FoliageSectorLeft = 0;
 	RootRef->FoliageLeft = 0;
 	VegetationList.Empty();
-	RootRef->FoliageGenerationInProgress = false;
 }
 
 FoliageGenerationThread::FoliageGenerationThread(AWorldScapeRoot* pRoot, const double& pPlanetScale, const bool& pFlatWorld,const  DVector& pPlayerPosition, const TArray<FVegetation>& pVegetationList, const double& pPlayerDistanceToGround) 
@@ -1411,6 +1415,23 @@ FoliageGenerationThread::FoliageGenerationThread(AWorldScapeRoot* pRoot, const d
 	PlanetScaleCode = pPlanetScale;
 	bFlatWorld = pFlatWorld;
 	PlayerPos = pPlayerPosition;
-	VegetationList = pVegetationList;
+	// Only coordinates and layer identity are read on the worker. Leave actor,
+    // material, instance and transform arrays on the game thread.
+    VegetationList.Reserve(pVegetationList.Num());
+    for (const auto& Source:pVegetationList)
+    {
+        const auto& Cells=pRoot->FoliageWindow.Cells;
+        if (Cells.IsValidIndex(Source.FoliageListIndex) && !Cells[Source.FoliageListIndex].Changed) continue;
+        auto& Dest=VegetationList.AddDefaulted_GetRef();
+        Dest.FoliageCollectionIndex=Source.FoliageCollectionIndex;
+        Dest.FoliageListIndex=Source.FoliageListIndex;
+        Dest.FoliageIndex=Source.FoliageIndex;
+        Dest.SectorSize=Source.SectorSize;
+        Dest.IsActor=Source.IsActor;
+        Dest.IsCluster=Source.IsCluster;
+        Dest.ActiveFoliageSector.Reserve(Source.ActiveFoliageSector.Num());
+        for (const auto& Active:Source.ActiveFoliageSector)
+            Dest.ActiveFoliageSector.Emplace(Active.Position,Active.Size);
+    }
 	PlayerDistanceToGround = pPlayerDistanceToGround;
 }

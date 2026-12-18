@@ -467,21 +467,23 @@ void AWorldScapeRoot::Tick(float DeltaTime) {
 
 			UpdatePosition();
 
-			if (bGenerateFoliages)
-			{
-				if (!RebaseInProgress) {
-					FoliageHandleTick();
-
-				}
-			}
-			else
-			{
-				for (int32 i = 0; i < FoliageDataList.Num(); i++)
-				{
-					FoliageDataList[i].ActiveFoliageSector.Empty();
-					FoliageDataToSpawn[i].ActiveFoliageSector.Empty();
-				}
-			}
+            if (bGenerateFoliages)
+            {
+                if (bResumeSurfaceFoliage)
+                {
+                    bResumeSurfaceFoliage=false;
+                    if (FoliageDataList.IsEmpty()) UpdateFoliageData();
+                }
+                if (!RebaseInProgress) FoliageHandleTick();
+            }
+            else
+            {
+                bResumeSurfaceFoliage=true;
+                // Wait for an in-flight producer without stalling this frame.
+                if ((!FoliageDataList.IsEmpty() || FoliageGenerationThreadPool) &&
+                    (!FoliageGenerationThreadPool || FoliageGenerationThreadPool->IsDone()))
+                    CleanFoliage();
+            }
 
 			CheckForLodGeneration();
 		}
@@ -560,6 +562,15 @@ void AWorldScapeRoot::Tick(float DeltaTime) {
 // ----------------------------------------------------------------------------
 void AWorldScapeRoot::CleanFoliage()
 {
+    // The worker writes to the queues below. Join only for explicit teardown.
+    if (FoliageGenerationThreadPool)
+    {
+        if (!FoliageGenerationThreadPool->Cancel()) FoliageGenerationThreadPool->EnsureCompletion();
+        delete FoliageGenerationThreadPool;
+        FoliageGenerationThreadPool=nullptr;
+    }
+    FoliageWindow.Reset();
+    FoliagesList.Reset();
 	FoliageGenerationDone = false;
 	FoliageGenerationInProgress = false;
 
@@ -612,13 +623,9 @@ void AWorldScapeRoot::CleanFoliage()
 		}
 	}
 
-	TArray<UActorComponent*> Components;
-	GetComponents(UInstancedStaticMeshComponent::StaticClass(), Components, true); // TODO
-
-	for (UActorComponent* HISMC : Components)// TODO
-	{
-		HISMC->DestroyComponent();
-	}
+    // Sector components and pooled meshes above are the owned foliage.
+    // Cities, airfields and child actors can have their own unrelated ISMs.
+    InstancedMeshs.Reset();
 }
 // ----------------------------------------------------------------------------
 void AWorldScapeRoot::UpdateFoliageData()
@@ -986,7 +993,7 @@ void AWorldScapeRoot::GenerateBaseMesh()
 // ----------------------------------------------------------------------------
 void AWorldScapeRoot::CreateInstancedMesh(FFoliagesSector* Sector, const UWorldScapeFoliagesInterface* Foliage) {
 
-	if (Foliage == nullptr && Sector == nullptr)
+	if (Foliage == nullptr || Sector == nullptr)
 	{
 		return;
 	}
@@ -1541,7 +1548,11 @@ void AWorldScapeRoot::CheckForHeightmapModifier()
 	}
 
 
-	if (Regen) HMIForceUpdate = true;
+	if (Regen)
+    {
+        HMIForceUpdate=true;
+        if (SurfaceClimateTable && bGenerateFoliages) ForceRegenerateFoliage=true;
+    }
 }
 // ----------------------------------------------------------------------------
 void AWorldScapeRoot::UpdatePosition()
@@ -2016,7 +2027,7 @@ void AWorldScapeRoot::FoliageHandleTick()
 					{
 						ActualSector.FoliageSpawned = true;
 						ActualSector.VegetationTransformArray.Empty();
-						FoliageDataList[i].ActiveFoliageSector.Add(ActualSector);
+						FoliageDataList[i].ActiveFoliageSector.Add(MoveTemp(ActualSector));
 					}
 				}
 			}
@@ -2099,34 +2110,33 @@ void AWorldScapeRoot::FoliageHandleTick()
 			}
 		}
 	}
-	if (!FoliageGenerationInProgress)
-	{
-		
-		if (FoliageDataList.Num() > 0)
-		{
-			FoliageGenerationInProgress = true;
+    // Only the game thread owns the task flag. Do not drop completed sectors
+    // when the one-millisecond game-thread upload budget expires.
+    if (FoliageGenerationThreadPool)
+    {
+        if (!FoliageGenerationThreadPool->IsDone()) return;
+        delete FoliageGenerationThreadPool;
+        FoliageGenerationThreadPool=nullptr;
+        FoliageGenerationInProgress=false;
+    }
+    if (FoliageDataList.IsEmpty()) return;
+    for (const auto& Pending:FoliageDataToSpawn)
+        if (!Pending.ActiveFoliageSector.IsEmpty()) return;
 
+    if (SurfaceClimateTable && !bFlatWorld)
+    {
+        bool Changed=false;
+        for (const auto& Layer:FoliageDataList)
+            Changed|=FoliageWindow.Visit(Layer.FoliageListIndex,PlayerPosSurface,PlayerDistanceToGround,Layer.SectorSize);
+        if (!Changed) return;
+        FoliageWindow.Sector=FWSPlanetSector::Locate(PlayerPosSurface,PlanetScaleCode);
+    }
+    else FoliageWindow.Reset();
 
-			for (int i = 0; i < FoliageDataToSpawn.Num(); i++) {
-				if (FoliageDataToSpawn.IsValidIndex(i)) FoliageDataToSpawn[i].ActiveFoliageSector.Empty();
-			}
-
-			if (FoliageGenerationThreadPool != nullptr)
-			{
-
-				if (FoliageGenerationThreadPool->IsWorkDone() && FoliageGenerationThreadPool->IsDone())
-				{
-					delete FoliageGenerationThreadPool;
-				}
-				else
-				{
-					return;
-				}
-			}
-			FoliageGenerationThreadPool = new FAsyncTask <FoliageGenerationThread>(this, PlanetScaleCode, bFlatWorld, PlayerPos, FoliageDataList, PlayerDistanceToGround);
-			FoliageGenerationThreadPool->StartBackgroundTask();
-		}
-	}
+    FoliageGenerationInProgress=true;
+    FoliageGenerationThreadPool=new FAsyncTask<FoliageGenerationThread>(this,PlanetScaleCode,bFlatWorld,
+        PlayerPos,FoliageDataList,PlayerDistanceToGround);
+    FoliageGenerationThreadPool->StartBackgroundTask();
 }
 
 // -----------------------------------------------------------------

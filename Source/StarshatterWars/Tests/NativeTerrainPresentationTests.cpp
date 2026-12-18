@@ -249,4 +249,41 @@ bool FSSWSectorBiomes::RunTest(const FString&)
     TestFalse(TEXT("Open terrain remains available"),Table.IsProtected(Site+FVector(4000.,0.,0.)));
     return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWSlopeBound,"Starshatter.Terrain.HabitatSlopeBound",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FSSWSlopeBound::RunTest(const FString&)
+{
+    FRandomStream Stream(8452);
+    int32 Screened=0,Compared=0;
+    for (int32 Mask=0;Mask<32;++Mask)
+    {
+        FWSBiomeRules Rules;
+        Rules.Seed=Mask+19;
+        Rules.bForest=(Mask&1)!=0; Rules.bMeadow=(Mask&2)!=0; Rules.bMarsh=(Mask&4)!=0;
+        Rules.bUpland=(Mask&8)!=0; Rules.bDry=(Mask&16)!=0;
+        for (int32 I=0;I<192;++I)
+        {
+            const FVector Point=Stream.VRand()*5400000.;
+            const float H=Stream.FRand(), T=Stream.FRand(), Height=Stream.FRandRange(-300.f,3200.f);
+            const auto Fields=Rules.Fields(Point,H);
+            for (uint8 Id=1;Id<=uint8(FWSBiomeRules::EKind::Lichen);++Id)
+            {
+                const auto Kind=FWSBiomeRules::EKind(Id);
+                const float Draw=Rules.Draw(Point,Kind);
+                const bool Sample=Rules.NeedsSlope(Fields,Kind,T,Height,Draw);
+                for (float Slope:{0.f,.001f,.01f,.04f,.09f,.25f,.5f,1.f,Stream.FRand()})
+                {
+                    const bool Reference=Rules.Accept(Point,Kind,T,H,Height,Slope);
+                    const bool Filtered=Sample && Draw<Rules.EvaluateFields(Fields,T,Height,Slope).Density(Kind);
+                    if (Filtered!=Reference) { AddError(TEXT("Slope bound changed a species decision")); return false; }
+                    ++Compared;
+                    Screened+=!Sample;
+                }
+            }
+        }
+    }
+    AddInfo(FString::Printf(TEXT("Habitat slope screening: %d of %d synthetic decisions skip both height queries"),Screened,Compared));
+    return Screened>0;
+}
 #endif

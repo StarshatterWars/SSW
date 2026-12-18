@@ -62,17 +62,29 @@ struct FWSBiomeRules
         return FMath::Lerp(FMath::Lerp(Row(0,0),Row(1,0),Y),FMath::Lerp(Row(0,1),Row(1,1),Y),Z);
     }
 
+    struct FFields { float Water,Soil,Clearing; };
+    FFields Fields(const FVector& Point,float Moisture) const
+    {
+        return {FMath::Clamp(Moisture+.54f*(Field(Point,SectorMetres,17)-.5f),0.f,1.f),
+            Field(Point,176.,53),FMath::SmoothStep(.38f,.7f,Field(Point,83.,113))};
+    }
+
     FPatch Evaluate(const FVector& Point,float Warmth,float Moisture,float Height,float Slope) const
     {
+        return EvaluateFields(Fields(Point,Moisture),Warmth,Height,Slope);
+    }
+
+    FPatch EvaluateFields(const FFields& F,float Warmth,float Height,float Slope,bool Upper=false) const
+    {
         const auto Unit=[](float A){return FMath::Clamp(A,0.f,1.f);};
-        const float Water=Unit(Moisture+.54f*(Field(Point,SectorMetres,17)-.5f));
+        const float Water=F.Water;
         const float Highland=Unit(Height/2800.f+Slope*2.f);
         const float Cold=Unit((.52f-Warmth)*4.f);
         const float Woody=FMath::SmoothStep(.36f,.72f,Water);
         const float Swamp=FMath::SmoothStep(.68f,.91f,Water)*Unit(1.f-Highland*5.f);
         const float Alpine=FMath::Max(Cold,FMath::SmoothStep(.33f,.83f,Highland));
         const float Arid=1.f-FMath::SmoothStep(.11f,.42f,Water);
-        const float Productive=(1.f-Alpine)*(1.f-Swamp)*(1.f-Arid);
+        const float Productive=(1.f-Alpine)*(Upper ? 1.f : 1.f-Swamp)*(1.f-Arid);
         FPatch P{};
         P.Forest=bForest ? Woody*Productive : 0.f;
         P.Meadow=bMeadow ? (1.f-Woody)*Productive : 0.f;
@@ -81,19 +93,31 @@ struct FWSBiomeRules
         P.Dry=bDry ? Arid*(1.f-Alpine)*(1.f-Swamp) : 0.f;
         // Omitted habitats leave unpopulated ground. Never renormalize a
         // trace of forest into full cover on a planet without grasslands.
-        const float Soil=Field(Point,176.,53);
+        const float Soil=F.Soil;
         P.Outcrop=FMath::SmoothStep(.49f,.85f,1.f-Soil+Slope*1.7f);
         P.WetHollow=Unit(Water+.7f*(Soil-.5f)-Slope*2.f);
-        P.Clearing=FMath::SmoothStep(.38f,.7f,Field(Point,83.,113));
+        P.Clearing=F.Clearing;
         P.Canopy=(1.f-P.Clearing)*(1.f-P.Outcrop);
         return P;
     }
 
-    bool Accept(const FVector& Point, EKind Kind, float T,float H,float Height,float Slope) const
+    float Draw(const FVector& Point,EKind Kind) const
     {
-        if (Kind==EKind::Other) return true;
-        const FPatch P=Evaluate(Point,T,H,Height,Slope);
         const FIntVector Site(FMath::FloorToInt(Point.X*4.),FMath::FloorToInt(Point.Y*4.),FMath::FloorToInt(Point.Z*4.));
-        return Cell(Site,Seed^Mix(uint32(Kind))) < P.Density(Kind);
+        return Cell(Site,Seed^Mix(uint32(Kind)));
+    }
+
+    // Slope increases exposure and reduces wetness. Removing the swamp penalty
+    // from productive land gives a conservative bound as marsh transitions to
+    // woodland. Rock and lichen can increase with slope and always get sampled.
+    bool NeedsSlope(const FFields& F,EKind Kind,float T,float Height,float Random) const
+    {
+        if (Kind==EKind::Other || Kind==EKind::Stone || Kind==EKind::Lichen) return true;
+        return Random<EvaluateFields(F,T,Height,0.f,true).Density(Kind);
+    }
+
+    bool Accept(const FVector& Point,EKind Kind,float T,float H,float Height,float Slope) const
+    {
+        return Kind==EKind::Other || Draw(Point,Kind)<Evaluate(Point,T,H,Height,Slope).Density(Kind);
     }
 };
