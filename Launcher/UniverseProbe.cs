@@ -8,7 +8,7 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest")) return 2;
+        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates")) return 2;
         var project = Path.GetFullPath("StarshatterWars.uproject");
         string folder = Path.GetFullPath(args[2]);
         string engine = Path.GetFullPath(args[3]);
@@ -18,14 +18,20 @@ internal static class UniverseProbe
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);
-        using var link = args[1]=="guest" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
+        using var link = args[1] is "guest" or "gates" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
-        else { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
+        else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
             "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython","-corelimit=2","-NoLiveCoding",
             "-UserDir="+Path.Combine(folder,"User"),"-abslog="+Path.Combine(folder,"client.log")})
             start.ArgumentList.Add(argument);
-        if (args[1]=="guest")
+        if (args[1]=="gates")
+        {
+            foreach(var arg in new[]{"-NullRHI","-unattended","-NoSound","-ExecCmds=Automation RunTests Starshatter.Travel.LiveGate",
+                "-TestExit=Automation Test Queue Empty","-ReportExportPath="+Path.Combine(folder,"report")})
+                start.ArgumentList.Add(arg);
+        }
+        else if (args[1]=="guest")
         {
             foreach(var arg in new[]{"-NullRHI","-unattended","-ExecCmds=t.MaxFPS 10"}) start.ArgumentList.Add(arg);
         }
