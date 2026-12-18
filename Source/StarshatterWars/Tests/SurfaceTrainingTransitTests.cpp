@@ -117,7 +117,16 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  const int32 Before=Globe->Foliages.Num();
  TestTrue(TEXT("All Hyper forest meshes resolve"),HyperForest::Install(*Globe));
  HyperForest::Install(*Globe);
- TestEqual(TEXT("One forest collection after reentry"),Globe->Foliages.Num(),Before+1);
+ if (TestEqual(TEXT("One forest collection after reentry"),Globe->Foliages.Num(),Before+1))
+ {
+     TestEqual(TEXT("Five Hyper spawners and three independent Fab scans"),Globe->Foliages.Last()->FoliageList.Num(),8);
+     for (auto* Entry:Globe->Foliages.Last()->FoliageList)
+     {
+         const auto* Layer=Cast<UWorldScapeFoliagesAsset>(Entry);
+         TestTrue(TEXT("Visual scatter stays off flight collision and underwater terrain"),
+             Layer && !Layer->bCollision && !Layer->bGenerateOnServer && Layer->SpawnInWater==EFoliageWaterSpawn::OutsideWater);
+     }
+ }
  TestTrue(TEXT("Perimeter beyond pavement"),JanekSurfaceGrade::BaseExclusionHalfWidth>JanekSurfaceGrade::HalfWidth);
  const FVector Site(0,0,5400542);
  auto* Data=NewObject<UHeightMapVolumeData>(Globe);Data->BaseWidth=Data->BaseHeight=2;

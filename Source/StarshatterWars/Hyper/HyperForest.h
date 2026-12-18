@@ -19,11 +19,16 @@ namespace HyperForest
         if (!Globe.SurfaceClimateTable || !Globe.SurfaceClimateTable->bVegetated ||
             Globe.GetNetMode()==NM_DedicatedServer) return false;
         static const FName Name(TEXT("HyperForest"));
-        for (auto* Existing:Globe.Foliages)
-            if (Existing && Existing->GetFName()==Name) return true;
         static constexpr FLayer Layers[]={
 #include "HyperForestLayers.inl"
+            // Independent Fab scans, separate from the advanced graph references.
+            {TEXT("/Game/TerrainScans/wjwwdbj/wjwwdbj_tier_2/StaticMeshes/wjwwdbj_tier_2.wjwwdbj_tier_2"),210.f,7.f},
+            {TEXT("/Game/TerrainScans/wfstchwaw/wfstchwaw_tier_2/StaticMeshes/wfstchwaw_tier_2.wfstchwaw_tier_2"),210.f,6.f},
+            {TEXT("/Game/TerrainScans/vimrfjsaw/vimrfjsaw_tier_2/StaticMeshes/vimrfjsaw_tier_2.vimrfjsaw_tier_2"),210.f,10.f},
         };
+        for (auto* Existing:Globe.Foliages)
+            if (Existing && Existing->GetFName()==Name)
+                return Existing->FoliageList.Num()==UE_ARRAY_COUNT(Layers);
         auto* Collection=NewObject<UWorldScapeFoliagesCollection>(&Globe,Name);
         for (const auto& Entry:Layers)
         {
