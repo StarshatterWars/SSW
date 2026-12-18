@@ -21,15 +21,6 @@
 #include "Screen.h"
 #include "Video.h"
 
-/**
- * 
- */
-
-void              FlushKeys();
-void              BufferKey(int vkey);
-int               GetKey();
-int               GetKeyPlus(int& key, int& shift);
-
 static inline FVector OtherHand(
 	const FVector& V)
 {
@@ -104,8 +95,7 @@ public:
 	static int        MaxTexSize();
 	static int        MaxTexAspect();
 
-	virtual bool      ResizeVideo();
-	virtual bool      ResetVideo();
+
 
 	static Game*	  GetInstance();
 	

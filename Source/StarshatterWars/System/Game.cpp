@@ -11,7 +11,6 @@
 #include "Game.h"
 #include "Screen.h"
 #include "Video.h"
-#include "Keyboard.h"
 #include "HAL/PlatformTime.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
@@ -67,13 +66,6 @@ int    Game::DefaultTrackUpdate = 500;      // legacy default (tune later)
 int    Game::DefaultTrackLength = 20;     // frames or samples (tune)
 double Game::DefaultTrackAge = 10.0;   // seconds (tune)
 double Game::SensorThreshold = 0.25;    // legacy default; set to whatever you used before
-
-const int MAX_KEY_BUF = 512;
-static int vkbuf[MAX_KEY_BUF];
-static int vkshiftbuf[MAX_KEY_BUF];
-static int vkins = 0;
-static int vkext = 0;
-
 
 Game::Game()
 {
@@ -299,78 +291,3 @@ Game::SetGammaLevel(int g)
 			game->video->SetGammaLevel(g);
 	}
 }
-
-void
-FlushKeys()
-{
-	Keyboard::FlushKeys();
-	vkins = vkext = 0;
-}
-
-void
-BufferKey(int vkey)
-{
-	if (vkey < 1) return;
-
-	int shift = 0;
-
-	if (Keyboard::KeyDown(VK_SHIFT))
-		shift |= 1;
-
-	if (Keyboard::KeyDown(VK_CONTROL))
-		shift |= 2;
-
-	if (Keyboard::KeyDown(VK_MENU))
-		shift |= 4;
-
-	vkbuf[vkins] = vkey;
-	vkshiftbuf[vkins++] = shift;
-
-	if (vkins >= MAX_KEY_BUF)
-		vkins = 0;
-
-	if (vkins == vkext) {
-		vkext++;
-		if (vkext >= MAX_KEY_BUF)
-			vkext = 0;
-	}
-}
-
-int
-GetKey()
-{
-	if (vkins == vkext) return 0;
-
-	int result = vkbuf[vkext++];
-	if (vkext >= MAX_KEY_BUF)
-		vkext = 0;
-
-	return result;
-}
-
-int
-GetKeyPlus(int& key, int& shift)
-{
-	if (vkins == vkext) return 0;
-
-	key = vkbuf[vkext];
-	shift = vkshiftbuf[vkext++];
-
-	if (vkext >= MAX_KEY_BUF)
-		vkext = 0;
-
-	return key;
-}
-
-bool
-Game::ResetVideo()
-{
-	return true;
-}
-
-bool
-Game::ResizeVideo()
-{
-	return true;
-}
-

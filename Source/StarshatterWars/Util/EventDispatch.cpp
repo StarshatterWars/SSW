@@ -12,15 +12,6 @@
 
 #include "EventDispatch.h"
 #include "Mouse.h"
-#include "Keyboard.h"
-
-#include "HAL/Platform.h" // for VK_* on Windows builds (via Platform.h / Windows platform headers)
-
-// +--------------------------------------------------------------------+
-
-int GetKeyPlus(int& key, int& shift);
-
-// +--------------------------------------------------------------------+
 
 EventDispatch* EventDispatch::dispatcher = nullptr;
 
@@ -137,7 +128,7 @@ EventDispatch::Dispatch()
 	mouse_x = mx;
 	mouse_y = my;
 
-	// Keyboard Events:
+	// Transfer focus on a pointer click. Unreal handles queued keyboard input.
 
 	if (click_tgt && click_tgt != key_tgt) {
 		if (key_tgt)
@@ -156,43 +147,6 @@ EventDispatch::Dispatch()
 
 			if (focus)
 				focus->SetFocus();
-		}
-	}
-
-	if (key_tgt && key_tgt->IsEnabled()) {
-		int key = 0;
-		int shift = 0;
-
-		while (GetKeyPlus(key, shift)) {
-			if (key == VK_ESCAPE) {
-				key_tgt->KillFocus();
-				focus = nullptr;
-				break;
-			}
-
-			else if (key == VK_TAB && focus) {
-				int key_index = clients.index(focus) + 1;
-
-				if (shift & 1)
-					key_index -= 2;
-
-				if (key_index >= clients.size())
-					key_index = 0;
-				else if (key_index < 0)
-					key_index = clients.size() - 1;
-
-				if (focus)
-					focus->KillFocus();
-
-				focus = clients[key_index];
-
-				if (focus)
-					focus->SetFocus();
-
-				break;
-			}
-
-			key_tgt->OnKeyDown(key, shift);
 		}
 	}
 
