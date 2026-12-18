@@ -13,6 +13,8 @@ internal static class GameClient
         start.ArgumentList.Add(link.Address);
         start.ArgumentList.Add("-SSWFractalVerseClient");
         start.ArgumentList.Add("-FractalVerseSignIn");
+        // Practice uses BasicProfile only. The EOS friends overlay requires friends_list.
+        start.ArgumentList.Add("-ini:Engine:[/Script/OnlineSubsystemEOS.EOSSettings]:bEnableSocialOverlay=False");
     }
 
     internal static Process? Start(ProcessStartInfo start) => Process.Start(start);

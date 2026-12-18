@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace StarshatterWarsLauncher;
 
-internal sealed record UniverseServerSettings(bool AutoStartLocal = true, string? PermanentStatusUrl = null, int Port = 17880, int CompatibleChangelist = 47537391, bool UseWslUbuntu = false);
+internal sealed record UniverseServerSettings(bool AutoStartLocal = false, string? PermanentStatusUrl = null, int Port = 17880, int CompatibleChangelist = 47537391, bool UseWslUbuntu = false);
 internal sealed record UniversePeer(string Name = "Pilot", double PingMs = -1)
 { public string Ping => PingMs>=0?$"{PingMs:0} ms":"-"; }
 internal sealed record UniverseStatus(int Protocol = 1, bool Online = false, string Server = "FractalVerse", string? Instance = null,
@@ -49,6 +49,14 @@ internal sealed class UniverseServerManager : IDisposable
     }
     private string? wslWorld;
     private bool usingWsl;
+    private bool startRequested;
+
+    public void RequestLocalStart()
+    {
+        if (suspended) return;
+        if (started is { HasExited:true }) { started.Dispose(); started=null; }
+        startRequested=true;
+    }
 
     internal static ProcessStartInfo WslStart(params string[] args)
     {
@@ -158,10 +166,21 @@ internal sealed class UniverseServerManager : IDisposable
         }
         token.ThrowIfCancellationRequested();
         if(suspended)return new("UPDATING", "Universe server is stopped while game files are updated.");
-        if(settings.UseWslUbuntu && settings.PermanentStatusUrl is {Length:>0} && !localSelected)
-            return new("RECONNECTING","Permanent universe unavailable. WSL fallback disabled.");
+        if(settings.PermanentStatusUrl is {Length:>0} && !localSelected && (settings.UseWslUbuntu || !settings.AutoStartLocal))
+            return new("RECONNECTING","Permanent universe unavailable. Local fallback disabled.");
+        // Reading a WSL UNC path can boot Ubuntu, even if no server is running.
+        // Only touch it after the user explicitly starts or attaches this session.
+        if (startRequested && string.IsNullOrEmpty(settings.PermanentStatusUrl))
+        {
+            startRequested=false;
+            settings=settings with {AutoStartLocal=true};
+        }
         if(usingWsl || (settings.UseWslUbuntu && !localSelected))
+        {
+            if(!usingWsl && !settings.AutoStartLocal)
+                return new("MANUAL","Start or connect to the local FractalVerse server when ready.");
             return await RefreshWslAsync(settings, token);
+        }
         var cached=LocalStatus();
         if (cached is not null && IsFresh(cached,DateTimeOffset.UtcNow) && ProcessAlive(cached.ProcessId))
         { localSelected=true;instance=cached.Instance;return new("ONLINE - LOCAL", "Persistent local FractalVerse",cached,true); }
@@ -198,6 +217,7 @@ internal sealed class UniverseServerManager : IDisposable
     public async Task StopForUpdateAsync(CancellationToken token)
     {
         suspended=true;
+        startRequested=false;
         if (usingWsl && wslWorld is not null)
         {
             // Ubuntu PIDs are never Windows process identifiers.

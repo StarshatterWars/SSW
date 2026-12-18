@@ -114,6 +114,7 @@
                 </StackPanel></Border>
                 <Border Background="#172B3B" BorderBrush="#2B495D" BorderThickness="1" Padding="14"><StackPanel>
                     <TextBlock Text="GAMEPLAY - FRACTALVERSE" FontWeight="SemiBold" Foreground="#80D9F6"/>
+                    <Button x:Name="StartUniverse" Visibility="Collapsed" Click="StartUniverse_Click" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="12,5" Background="#254768" Foreground="White" Content="Start or connect to FractalVerse" ToolTip="Start the local gameplay server or reuse a running instance."/>
                     <Button x:Name="JoinFlight" Visibility="Collapsed" Click="JoinFlight_Click" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="12,5" Background="#254768" Foreground="White" Content="Join FractalVerse flight · Epic" ToolTip="Join the Ubuntu development server. Keep this launcher open during flight."/>
                     <TextBlock x:Name="ServerSummary" Foreground="#ACC4D5" TextWrapping="Wrap" Margin="0,8,0,12" Text="No gameplay server connection."/>
                     <Grid Background="#203747" Margin="0,0,0,1">

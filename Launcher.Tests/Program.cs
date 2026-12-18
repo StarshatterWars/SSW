@@ -14,13 +14,14 @@ internal static class Program
         using var config = JsonDocument.Parse(File.ReadAllText("Launcher/launcher.localhost.json"));
         var settings = config.RootElement.GetProperty("universeServer")
             .Deserialize<UniverseServerSettings>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        if (settings is not { UseWslUbuntu:true, AutoStartLocal:true, PermanentStatusUrl:null })
+        if (settings is not { UseWslUbuntu:true, AutoStartLocal:false, PermanentStatusUrl:null })
             throw new Exception("Expected the WSL development profile");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         UniverseStatus? first = null;
         for (int pass=0; pass<2; ++pass)
         {
             using var manager = new UniverseServerManager();
+            manager.RequestLocalStart();
             while (true)
             {
                 var result = await manager.RefreshAsync(settings,null,timeout.Token);
@@ -251,6 +252,18 @@ internal static class Program
             File.WriteAllText(manifest,"invalid");Check(!EconomyServerManager.ReadyPackage(nativeExe),"Malformed package metadata fails closed without breaking the launcher monitor");
         }finally{Directory.Delete(nativePackage,true);}
 
+        using (var idle = new UniverseServerManager())
+        {
+            var manual = new UniverseServerSettings(UseWslUbuntu:true);
+            Check(!manual.AutoStartLocal,"FractalVerse requires an explicit start by default");
+            foreach (var file in new[]{"launcher.localhost.json","launcher.json"})
+            {
+                using var profile=JsonDocument.Parse(File.ReadAllText(Path.Combine("Launcher",file)));
+                Check(!profile.RootElement.GetProperty("universeServer").GetProperty("autoStartLocal").GetBoolean(),"Manual server startup in "+file);
+            }
+            for(int i=0;i<2;i++)
+                Check(idle.RefreshAsync(manual,null,CancellationToken.None).GetAwaiter().GetResult().Label=="MANUAL","Idle poll leaves Ubuntu stopped");
+        }
         Check(UniverseServerManager.IsFresh(serverState,serverNow),"Fresh server heartbeat is online");
         Check(!UniverseServerManager.IsFresh(serverState,serverNow.AddSeconds(11)),"Stale heartbeat is disconnected");
         Check(!UniverseServerManager.IsFresh(serverState with {Protocol=2},serverNow),"Wrong server protocol rejected");

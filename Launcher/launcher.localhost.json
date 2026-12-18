@@ -12,7 +12,7 @@
   },
   "universeServer": {
     "useWslUbuntu": true,
-    "autoStartLocal": true,
+    "autoStartLocal": false,
     "permanentStatusUrl": null,
     "port": 17880,
     "compatibleChangelist": 47537391

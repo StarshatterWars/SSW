@@ -118,6 +118,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private void StartUniverse_Click(object sender,RoutedEventArgs e)
+    {
+        if (busy) return;
+        StartUniverse.Visibility=Visibility.Collapsed;
+        ServerSummary.Text="Connecting to FractalVerse...";
+        universeServer.RequestLocalStart();
+    }
+
     private async Task MonitorUniverseAsync()
     {
         while (!closing.IsCancellationRequested)
@@ -127,6 +135,8 @@ public partial class MainWindow : Window
                 var config=JsonSerializer.Deserialize<LauncherSettings>(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"launcher.json"),closing.Token),JsonOptions);
                 var connection=await universeServer.RefreshAsync(config?.UniverseServer??new UniverseServerSettings(),game,closing.Token);
                 readyFlightPort=connection.Label=="ONLINE - WSL" && connection.Status?.CheckpointReady==true ? config?.UniverseServer?.Port : null;
+                StartUniverse.Visibility=connection.Label is "MANUAL" or "DISCONNECTED" &&
+                    string.IsNullOrEmpty(config?.UniverseServer?.PermanentStatusUrl) ? Visibility.Visible : Visibility.Collapsed;
                 JoinFlight.Visibility=readyFlightPort.HasValue ? Visibility.Visible : Visibility.Collapsed;
                 UniverseIndicator.Text="UNIVERSE - "+connection.Label;
                 UniverseIndicator.Foreground=new System.Windows.Media.SolidColorBrush(connection.Status?.Online==true?System.Windows.Media.Color.FromRgb(100,215,160):System.Windows.Media.Color.FromRgb(172,196,213));
@@ -137,7 +147,7 @@ public partial class MainWindow : Window
             catch(OperationCanceledException) when(closing.IsCancellationRequested){break;}
             catch(ObjectDisposedException) when(closing.IsCancellationRequested){break;}
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or System.ComponentModel.Win32Exception)
-            {readyFlightPort=null; JoinFlight.Visibility=Visibility.Collapsed; UniverseIndicator.Text="UNIVERSE - DISCONNECTED";ServerSummary.Text=ex.Message;}
+            {readyFlightPort=null; StartUniverse.Visibility=Visibility.Visible; JoinFlight.Visibility=Visibility.Collapsed; UniverseIndicator.Text="UNIVERSE - DISCONNECTED";ServerSummary.Text=ex.Message;}
             try{await Task.Delay(2000,closing.Token);}catch(OperationCanceledException){break;}
         }
     }
