@@ -267,8 +267,15 @@ void EnsureUniverseGates(Sim& Simulation, ShipDesign* Fixture)
         Ship* Left = Find(A,B,Pair.Key);
         Ship* Right = Find(B,A,Reverse);
         if (!Available(Left,Right) || !Available(Right,Left)) continue;
-        auto* D1 = Fixture ? Fixture : ShipDesignRegistry::FindLegacy(First.Design);
-        auto* D2 = Fixture ? Fixture : ShipDesignRegistry::FindLegacy(Second.Design);
+        auto ResolveHull = [Fixture](const FString& Name) -> ShipDesign*
+        {
+            if (Fixture) return Fixture;
+            if (auto* Exact = ShipDesignRegistry::FindLegacy(Name)) return Exact;
+            // Farcaster2 is the model key. The cooked Type II row is named Marakan.
+            return Name==TEXT("Farcaster2") ? ShipDesignRegistry::FindLegacy("Marakan") : nullptr;
+        };
+        auto* D1 = ResolveHull(First.Design);
+        auto* D2 = ResolveHull(Second.Design);
         if ((!Left && (!D1 || !D1->farcasters.size())) || (!Right && (!D2 || !D2->farcasters.size()))) continue;
         if (!Left) Left = Install(A,Pair.Key,First,D1);
         if (!Right) Right = Install(B,Reverse,Second,D2);

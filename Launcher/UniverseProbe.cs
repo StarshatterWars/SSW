@@ -22,6 +22,16 @@ internal static class UniverseProbe
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);
+        if (args[1]=="gates" && Environment.GetEnvironmentVariable("SSW_PROBE_LIVE_GATES")=="1")
+        {
+            using var manager = new EconomyServerManager();
+            var connection = Task.Run(()=>EconomyMonitor.ConnectForPlayAsync(manager, null,
+                Path.Combine(Path.GetDirectoryName(ServiceEndpoints.SettingsPath)!, "NL"), CancellationToken.None)).GetAwaiter().GetResult();
+            File.WriteAllText(Path.Combine(folder,"link.log"),connection.Label);
+            if (connection.Status is not { CheckpointReady:true, NpcAuthorityActive:true }) return 5;
+            start.ArgumentList.Add("-SSWIntegrationEconomy");
+            start.ArgumentList.Add("-SSWLiveGateAudit");
+        }
         if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
         using var link = walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);

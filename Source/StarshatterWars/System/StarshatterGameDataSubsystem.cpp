@@ -6249,6 +6249,8 @@ const FShipDesign* UStarshatterGameDataSubsystem::ResolveDesign(const FString& D
 
 	const FShipDesign* DesignRow =
 		ShipDesignSubsystem->FindDesign(FName(*DesignName));
+	if (!DesignRow && DesignName.Equals(TEXT("Farcaster2"),ESearchCase::IgnoreCase))
+		DesignRow = ShipDesignSubsystem->FindDesign(FName(TEXT("Marakan")));
 
 	if (!DesignRow)
 	{

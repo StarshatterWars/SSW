@@ -3,6 +3,9 @@
 #include "Misc/ScopeExit.h"
 #include "Farcaster.h"
 #include "Galaxy.h"
+#include "CampaignFleetTransit.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "OrbitalRegion.h"
 #include "QuantumDrive.h"
 #include "QuantumTravel.h"
@@ -57,11 +60,57 @@ bool FLiveGateTransitTest::RunTest(const FString&)
     ShipDesign* GateDesign = ShipDesignRegistry::FindLegacy("Farcaster");
     if (!TestNotNull(TEXT("Falcon design loaded"),Design) ||
         !TestNotNull(TEXT("Farcaster design loaded"),GateDesign)) return false;
+    if (FParse::Param(FCommandLine::Get(),TEXT("SSWLiveGateAudit")))
+    {
+        if (!TestFalse(TEXT("Authenticated universe catalog received"),CampaignFleetTransit::HasGateVersion(FString()))) return false;
+        if (!TestTrue(TEXT("Isolated simulation"),Simulation->GetRegions().size()==0)) return false;
+        for (ListIter<StarSystem> Sys=Catalog->GetSystemList(); ++Sys;)
+            for (ListIter<OrbitalRegion> Meta=Sys->GetAllRegions(); ++Meta;)
+                Simulation->GetRegions().append(new SimRegion(Simulation,Meta.value()));
+        CampaignFleetTransit::EnsureUniverseGates(*Simulation);
+        TArray<Ship*> Endpoints;
+        TSet<SimRegion*> Reached;
+        for (ListIter<SimRegion> Sector=Simulation->GetRegions(); ++Sector;)
+            for (ListIter<Ship> Gate=Sector->GetShips(); ++Gate;)
+                if (Gate->GetFarcaster()) Endpoints.Add(Gate.value());
+        ON_SCOPE_EXIT {
+            for (Ship* Gate : Endpoints) Gate->GetFarcaster()->SetDest(nullptr);
+            Simulation->GetRegions().destroy();
+        };
+        TestEqual(TEXT("Live endpoint count"),Endpoints.Num(),374);
+        Ship* Traveler = nullptr;
+        int32 Transfers = 0;
+        for (Ship* Entry : Endpoints)
+        {
+            const Ship* Exit=Entry->GetFarcaster()->GetDest();
+            if (!Exit || !QuantumTravel::CanTransfer(Entry->GetRegion(),Exit->GetRegion(),Entry,Exit) ||
+                !QuantumTravel::CanTransfer(Exit->GetRegion(),Entry->GetRegion(),Exit,Entry))
+            {
+                AddError(FString::Printf(TEXT("Invalid gate %hs"),Entry->GetName()));
+                continue;
+            }
+            Reached.Add(Entry->GetRegion());
+            if (!Traveler) Traveler = new Ship("Gate audit Falcon","",Design,1,0,nullptr,false);
+            auto* Origin = Entry->GetRegion();
+            auto* Target = Exit->GetRegion();
+            if (Traveler->GetRegion()!=Origin) Origin->TransferObject(Traveler);
+            Traveler->MoveTo(Entry->GetLocation());
+            Simulation->RequestHyperJump(Traveler,Target,QuantumTravel::FarcasterMapLocation(Exit->GetLocation()),
+                0,Entry,const_cast<Ship*>(Exit),false);
+            Simulation->ResolveHyperList();
+            if (Traveler->GetRegion()==Target && Traveler->GetLocation().Equals(Exit->GetLocation(),1.) &&
+                !Origin->GetShips().contains(Traveler) && Target->GetShips().contains(Traveler)) ++Transfers;
+            else AddError(FString::Printf(TEXT("Transfer failed: %hs"),Entry->GetName()));
+        }
+        TestEqual(TEXT("Verified Falcon arrivals"),Transfers,374);
+        TestEqual(TEXT("Live connected regions"),Reached.Num(),166);
+        AddInfo(FString::Printf(TEXT("Authenticated live gate audit: %d endpoints in %d regions"),Endpoints.Num(),Reached.Num()));
+    }
     auto RoundTrip = [&](const char* From, const char* To)
     {
         StarSystem* Source = Catalog->FindSystemByRegion(From);
         StarSystem* Target = Catalog->FindSystemByRegion(To);
-        if (!Source || !Target || Source == Target) { AddError(TEXT("Missing gate systems")); return; }
+        if (!Source || !Target) { AddError(TEXT("Missing gate systems")); return; }
         OrbitalRegion* First = Source->FindRegion(From);
         OrbitalRegion* Second = Target->FindRegion(To);
         if (!First || !Second) { AddError(TEXT("Missing gate regions")); return; }
@@ -92,7 +141,7 @@ bool FLiveGateTransitTest::RunTest(const FString&)
         A.SetPlayerShip(Pilot);
         auto Cross = [&](SimRegion& Origin, SimRegion& Destination, FRuntimeGateHull& Entry, FRuntimeGateHull& Exit)
         {
-            Simulation->RequestHyperJump(Pilot,&Destination,FVector::ZeroVector,0,nullptr,nullptr,false);
+            if (Source!=Target) Simulation->RequestHyperJump(Pilot,&Destination,FVector::ZeroVector,0,nullptr,nullptr,false);
             Simulation->ResolveHyperList();
             TestTrue(TEXT("No gate bypass"),Pilot->GetRegion()==&Origin);
             const FVector Axis = Pilot->GetHeading().GetSafeNormal();
@@ -116,6 +165,9 @@ bool FLiveGateTransitTest::RunTest(const FString&)
         };
         if (Cross(A,B,Left,Right)) Cross(B,A,Right,Left);
     };
+    RoundTrip("Janek","Alystra");
+    RoundTrip("Alystra","Navara");
+    RoundTrip("Navara","Trellis");
     RoundTrip("Nero","Lornas");
     RoundTrip("Trellis","Khaital");
     return !HasAnyErrors();

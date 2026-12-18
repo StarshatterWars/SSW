@@ -94,9 +94,11 @@ internal sealed class EconomyMonitor : IDisposable
             if (verified.Status is not { CheckpointReady: true, NpcAuthorityActive: true })
                 return new(verified.Label, verified.Detail, current.Endpoint);
 
-            var script = Path.Combine(directory, "economy_link.py");
+            var next = Path.Combine(directory, "economy_link_fv2.py");
+            bool universe = File.Exists(next);
+            var script = universe ? next : Path.Combine(directory, "economy_link.py");
             using var file = File.OpenRead(script);
-            const string expected = "5BB2E2EFE8E40F5F92BCF0D2B9CDD271150414C4C384C41B1E270C0CFDA1E23C";
+            string expected = universe ? "83A0EADD7411B66A97EBC1339318DEC9ACB54D22D56632DBC0616DC997E93AD0" : "5BB2E2EFE8E40F5F92BCF0D2B9CDD271150414C4C384C41B1E270C0CFDA1E23C";
             if (Convert.ToHexString(SHA256.HashData(file)) != expected)
                 throw new InvalidDataException("Private link version mismatch.");
             var start = new ProcessStartInfo(interpreter) { UseShellExecute = false, CreateNoWindow = true,
