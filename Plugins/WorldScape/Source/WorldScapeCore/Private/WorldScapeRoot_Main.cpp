@@ -1566,19 +1566,22 @@ void AWorldScapeRoot::UpdatePosition()
 		DoCollision = bGenerateCollisionInEditor;
 	}
 #endif
-	PlayerWorldPos = PlayerPos;
-	PlayerPos = WorldToECEF(PlayerPos).ToFVector();
+    // Resolve the actual observer before sampling. A flight camera can be
+    // kilometres from the pawn and only one of these locations drives LODs.
+    if (bOverridePlayerPosition) PlayerPos = OverridedPlayerPosition;
+    PlayerWorldPos = PlayerPos;
+    const DVector ObserverECEF = WorldToECEF(PlayerWorldPos);
+    PlayerPos = ObserverECEF.ToFVector();
 
-	const FNoiseData Data;
-	FNoiseData NoiseData;
-	bool NormalChanged = false;
-
-
-	PlayerDistanceToGround = GetPawnDistanceFromGround(PlayerWorldPos.ToFVector());
-	PlayerAltitude = GetPawnAltitude(PlayerWorldPos.ToFVector());
-	NoiseData = GetGroundNoise(WorldToECEF(PlayerWorldPos));
-	TemperatureAtPlayerPosition = NoiseData.Temperature;
-	HumidityAtPlayerPosition = NoiseData.Humidity;
+    bool NormalChanged = false;
+    FNoiseData NoiseData = GetGroundNoise(ObserverECEF);
+    // Only limited flat maps need a second, border-independent height query.
+    PlayerDistanceToGround = (bFlatWorld && bLimitFlatWorldSize)
+        ? GetPawnDistanceFromGround(ObserverECEF, true)
+        : WorldScapeWorld::GetPawnDistanceFromGround(ObserverECEF, bFlatWorld, NoiseData, PlanetScaleCode);
+    PlayerAltitude = GetPawnAltitude(PlayerWorldPos.ToFVector());
+    TemperatureAtPlayerPosition = NoiseData.Temperature;
+    HumidityAtPlayerPosition = NoiseData.Humidity;
 
 	PlayerPositionNormal = WorldScapeWorld::GetUpVectorSnapped(PlayerPos, GridAngle, bFlatWorld).ToFVector();
 
@@ -1590,7 +1593,7 @@ void AWorldScapeRoot::UpdatePosition()
 	int32 AltitudeMultiplier = pow(2, round(NoiseMathUtils::Max(0.f, log2(PlayerDistanceToGround / HeightAnchor))));
 
 #if WITH_EDITOR
-	if (bProjectPosition)
+	if (bProjectPosition && !bOverridePlayerPosition)
 	{
 		if (UWorldScapeEditorUtils::IsInViewPort() && AltitudeMultiplier >= 8)
 		{
@@ -1605,19 +1608,7 @@ void AWorldScapeRoot::UpdatePosition()
 	}
 #endif
 
-	if (bOverridePlayerPosition)
-	{
-		PlayerWorldPos = OverridedPlayerPosition;
-		PlayerPos = WorldToECEF(OverridedPlayerPosition).ToFVector();
-		PlayerDistanceToGround = GetPawnDistanceFromGround(PlayerWorldPos.ToFVector());
-		PlayerAltitude = GetPawnAltitude(PlayerWorldPos.ToFVector());
-		NoiseData = GetGroundNoise(WorldToECEF(PlayerWorldPos));
-		TemperatureAtPlayerPosition = NoiseData.Temperature;
-		HumidityAtPlayerPosition = NoiseData.Humidity;
-		PlayerPositionNormal = WorldScapeWorld::GetUpVectorSnapped(PlayerPos, GridAngle, bFlatWorld).ToFVector();
-		AltitudeMultiplier = pow(2, round(NoiseMathUtils::Max(0.f, log2(PlayerDistanceToGround / HeightAnchor))));
-	}
-	else
+	if (!bOverridePlayerPosition)
 	{
 		if (bFlatWorld && bLimitFlatWorldSize)
 		{
@@ -1666,7 +1657,7 @@ void AWorldScapeRoot::UpdatePosition()
 	}
 	
 	if (DoCollision)
-		CollisionLodHandler(PlayerPositionNormal, AltitudeMultiplier, NormalChanged, Data.Height);
+		CollisionLodHandler(PlayerPositionNormal, AltitudeMultiplier, NormalChanged, NoiseData.Height);
 	else if (CollisionLods.Num() > 0)
 	{
 		for (int32 i = 0; i < CollisionLods.Num(); i++)

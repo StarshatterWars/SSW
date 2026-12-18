@@ -268,7 +268,12 @@ class WORLDSCAPECORE_API AWorldScapeRoot : public AActor
 	GENERATED_BODY()
 
 public:
-	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCollisionLodsUpdate, UWorldScapeLod*, WorldscapeLod);
+	// Configure before FinishSpawning. Empty for ordinary WorldScape actors.
+    TSharedPtr<const struct FWSClimateTable, ESPMode::ThreadSafe> SurfaceClimateTable;
+    // Optional local pilot look-ahead, owned and consumed on the game thread.
+    TOptional<FVector> PredictedContact;
+
+    DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCollisionLodsUpdate, UWorldScapeLod*, WorldscapeLod);
 	UPROPERTY(BlueprintAssignable, BlueprintCallable, Category = "WS")
 	FOnCollisionLodsUpdate OnCollisionLodsUpdate;
 

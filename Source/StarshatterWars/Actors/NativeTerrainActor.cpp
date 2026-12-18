@@ -1,6 +1,8 @@
 #include "NativeTerrainActor.h"
 #include "ProceduralMeshComponent.h"
 #include "Terrain.h"
+#include "WorldScapeRoot.h"
+#include "HyperSurfaceWeather.h"
 #include "TerrainRegion.h"
 #include "Materials/MaterialInterface.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -68,12 +70,31 @@ void ANativeTerrainActor::SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere, floa
     }
 }
 
+void ANativeTerrainActor::ReleaseMissionCloud()
+{
+    if (auto* Layer=MissionCloud.Get())
+    {
+        Layer->SetLayerBottomAltitude(OriginalBase);
+        Layer->SetLayerHeight(OriginalDepth);
+        Layer->SetViewSampleCountScale(OriginalSamples);
+        Layer->SetVisibility(bOriginalVisible);
+    }
+    MissionCloud.Reset();
+}
+
+void ANativeTerrainActor::EndPlay(const EEndPlayReason::Type Reason)
+{
+    ReleaseMissionCloud();
+    Super::EndPlay(Reason);
+}
+
 void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Observer,
-    const FVector& RegionOrigin, double Seconds)
+    const FVector& RegionOrigin, double Seconds, AWorldScapeRoot* Live)
 {
     const TerrainRegion* Region = Model ? Model->GetRegion() : nullptr;
     if (!Region)
     {
+        ReleaseMissionCloud();
         ClimateRegion = nullptr;
         ClimateRefresh = 0.;
         Climate = FPlanetClimateSample();
@@ -91,7 +112,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
 
     const bool bNewRegion = ClimateRegion != Region;
     ClimateRefresh -= Seconds;
-    if (bNewRegion || ClimateRefresh <= 0.0)
+    if (bNewRegion || ClimateRefresh <= 0.0 || Region->GetWeather().State()!=Climate.WeatherState)
     {
         ClimateRefresh = .5;
         ClimateRegion = Region;
@@ -102,6 +123,35 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             Model->Height(Observer.X, Observer.Z + GradientStep) - SurfaceElevationMetres);
         Climate = HyperPlanetClimate::Sample(*Region, FVector2D(Observer.X, Observer.Z),
             SurfaceElevationMetres, Gradient.Size() / GradientStep);
+        if (Live && Live->SurfaceClimateTable &&
+            Live->PlayerWorldPos.ToFVector().Equals(Live->OverridedPlayerPosition,2000.))
+            HyperSurfaceWeather::ApplyLocalClimate(Climate, Live->TemperatureAtPlayerPosition, Live->HumidityAtPlayerPosition);
+
+        auto* Layer=Live ? Live->FindComponentByClass<UVolumetricCloudComponent>() : nullptr;
+        if (Layer!=MissionCloud.Get())
+        {
+            ReleaseMissionCloud();
+            if (Layer)
+            {
+                MissionCloud=Layer;
+                OriginalBase=Layer->LayerBottomAltitude;
+                OriginalDepth=Layer->LayerHeight;
+                OriginalSamples=Layer->ViewSampleCountScale;
+                bOriginalVisible=Layer->IsVisible();
+            }
+        }
+        if (Layer)
+        {
+            const auto Sky=HyperSurfaceWeather::CloudLayer(Climate,Region->GetWeather().Ceiling());
+            Layer->SetVisibility(bOriginalVisible && Sky.bVisible);
+            if (Sky.bVisible)
+            {
+                const float KmPerMetre=Layer->PlanetRadius / 5400000.f;
+                Layer->SetLayerBottomAltitude(Sky.BaseMetres*KmPerMetre);
+                Layer->SetLayerHeight(Sky.DepthMetres*KmPerMetre);
+                Layer->SetViewSampleCountScale(OriginalSamples*Sky.SampleScale);
+            }
+        }
         if (GroundMaterial)
             GroundMaterial->SetVectorParameterValue(TEXT("BiomeTint"), Climate.GroundTint);
     }

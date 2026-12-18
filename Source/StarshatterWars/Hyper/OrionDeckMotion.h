@@ -13,18 +13,8 @@ struct FOrionDeckMotion
     bool bHaveVelocity = false;
     double SideLoad = 0.;
 
-    double Sample(const ACharacter& Walker, const FVector& WorldPosition, float DeltaSeconds)
-    {
-        const auto* Support = Walker.GetMovementBaseInterfaceData();
-        const FName CurrentBone = Walker.GetBasedMovement().BoneName;
-        FVector Origin;
-        FQuat Rotation;
-        const bool bBased = Walker.GetMovementBaseObject() && Support &&
-            MovementBaseUtility::GetMovementBaseTransform(Support, CurrentBone, Origin, Rotation);
-        return Measure(bBased ? Walker.GetMovementBaseObject() : nullptr, CurrentBone,
-            bBased ? FTransform(Rotation, Origin) : FTransform::Identity,
-            WorldPosition, Walker.GetActorRightVector(), DeltaSeconds);
-    }
+    double Sample(const ACharacter& Walker, const FVector& WorldPosition, float DeltaSeconds);
+    double SampleContact(USceneComponent* Support, const FVector& Position, const FVector& Right, double Dt);
 
     double Measure(UObject* Object, FName CurrentBone, const FTransform& Frame,
                    const FVector& Position, const FVector& Right, double Dt)
@@ -51,5 +41,8 @@ struct FOrionDeckMotion
         return Distance;
     }
 private:
+    TWeakObjectPtr<USceneComponent> ShipFrame;
+    TWeakObjectPtr<USceneComponent> PreviousSupport;
+    TWeakObjectPtr<USceneComponent> SupportFrame;
     FVector LastWorld = FVector::ZeroVector;
 };

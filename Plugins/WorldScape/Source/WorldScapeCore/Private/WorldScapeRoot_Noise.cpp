@@ -1,5 +1,6 @@
 // Copyright 2021 IOLACORP STUDIO. All Rights Reserved
 #include "WorldScapeRoot.h"
+#include "WSClimateTable.h"
 
 
 FNoiseData AWorldScapeRoot::GetGroundNoise(const FVector& Position, const bool Water, const bool IgnoreWorldBorder)
@@ -379,7 +380,18 @@ FNoiseData AWorldScapeRoot::GetNoise(const DVector& Position,
 	}
 	
 
-	if (!(TerrainHoleListVar.Num() > 0 || VolumeListVar.Num() > 0 || NoiseVolumeListVar.Num() > 0))
+	// Apply before authored volumes so local overrides still take priority.
+    if (SurfaceClimateTable && !Water && !bFlatWorld)
+    {
+        const float Pole = float(FMath::Abs(PositionNormal.Z));
+        const FVector2f Climate = SurfaceClimateTable->Sample(
+            float(Data.Temperature) - Pole * Pole * .24f, float(Data.Humidity),
+            float(Data.Height) / 3000.f);
+        Data.Temperature = Climate.X;
+        Data.Humidity = Climate.Y;
+    }
+
+    if (!(TerrainHoleListVar.Num() > 0 || VolumeListVar.Num() > 0 || NoiseVolumeListVar.Num() > 0))
 	{
 		return Data;
 	}

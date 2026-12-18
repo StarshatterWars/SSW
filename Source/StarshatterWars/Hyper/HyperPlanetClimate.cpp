@@ -1,4 +1,5 @@
 #include "HyperPlanetClimate.h"
+#include "WSClimateTable.h"
 
 #include "TerrainRegion.h"
 #include "Dom/JsonObject.h"
@@ -92,13 +93,72 @@ namespace
             }
         }
     };
+    const FCatalog& GetClimateCatalog()
+    {
+        static const FCatalog Catalog;
+        return Catalog;
+    }
+}
+
+TOptional<FVector> HyperPlanetClimate::PredictContact(const FVector& Location, const FVector& Velocity,
+    double CellWidth, double Altitude)
+{
+    if (CellWidth <= 0. || Velocity.ContainsNaN() || Location.ContainsNaN() || !FMath::IsFinite(Altitude))
+        return {};
+    const FVector Along(Velocity.X, Velocity.Y, 0.);
+    const double Speed = Along.Size();
+    // Never drop the live collision anchor. Add at most one neighbouring patch.
+    if (Speed < 5. || Altitude > 1500. + FMath::Clamp(-Velocity.Z,0.,1000.) * 2.) return {};
+    const double Lead = FMath::Min(Speed * 2., CellWidth);
+    if (Lead < CellWidth * .6) return {};
+    return Location + Along * (Lead / Speed) + FVector(0,0,FMath::Clamp(Velocity.Z * Lead / Speed,-CellWidth,0.));
+}
+
+TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::BuildSurfaceTable(
+    FStringView System, FStringView Body)
+{
+    check(IsInGameThread());
+    const FString Key = ClimateKey(System,Body);
+    const FClimate* Profile = GetClimateCatalog().Bodies.Find(Key);
+    if (!Profile || Profile->AllowedBiomes.Contains(TEXT("GasGiant"))) return {};
+    static TMap<FString,TWeakPtr<const FWSClimateTable,ESPMode::ThreadSafe>> Tables;
+    if (auto Existing = Tables.FindRef(Key).Pin()) return Existing;
+    auto Table = MakeShared<FWSClimateTable,ESPMode::ThreadSafe>();
+    Table->bVegetated = Profile->AllowedBiomes.Contains(TEXT("Forest")) ||
+        Profile->AllowedBiomes.Contains(TEXT("Grassland")) || Profile->AllowedBiomes.Contains(TEXT("Wetland"));
+    constexpr int32 N = FWSClimateTable::N;
+    // Fold Hyper's allowed climate profiles into a small per-body transfer table.
+    // Static terrain deliberately excludes local time, weather and seasonal changes.
+    for (int32 Z=0;Z<N;++Z)
+    for (int32 Y=0;Y<N;++Y)
+    for (int32 X=0;X<N;++X)
+    {
+        const double Relief = double(Z)/(N-1);
+        const double Temp = Profile->Temperature + (double(X)/(N-1)-.5)*36. - 19.5*Relief;
+        const double Wet = FMath::Clamp(Profile->Humidity+(double(Y)/(N-1)-.5)*.85,0.,1.);
+        const FVector Input(Temp/30.,Wet,Relief);
+        double Total=0.;
+        FVector Weighted=FVector::ZeroVector;
+        for (const auto& Biome : Biomes)
+        {
+            if (!Profile->AllowedBiomes.Contains(FName(Biome.Name))) continue;
+            const double Weight=FMath::Exp(-3.5*FVector::DistSquared(Input,Biome.Climate));
+            Weighted+=Biome.Climate*Weight;
+            Total+=Weight;
+        }
+        const FVector Climate=Total>UE_SMALL_NUMBER ? FMath::Lerp(Input,Weighted/Total,.45) : Input;
+        Table->Values[X+N*(Y+N*Z)] = FVector2f(float(FMath::Clamp(.5+Climate.X*.5,0.,1.)),
+            float(FMath::Clamp(Climate.Y,0.,1.)));
+    }
+    Tables.Add(Key,Table);
+    return Table;
 }
 
 FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView Body, FStringView Site,
     const FVector2D& SurfaceMetres, double ElevationMetres, double Slope,
     double LocalHour, double Stardate, Weather::STATE WeatherState)
 {
-    static const FCatalog Catalog;
+    const FCatalog& Catalog = GetClimateCatalog();
     static const FClimate Barren;
     const FString Key = ClimateKey(System, Body);
     const FClimate* Profile = Catalog.Bodies.Find(Key);

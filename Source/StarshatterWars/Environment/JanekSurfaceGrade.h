@@ -6,6 +6,8 @@ namespace JanekSurfaceGrade
 {
     constexpr double SoilHeight = -2.0;
     constexpr double HalfWidth = 12000.0;
+    // Include the perimeter and canopy overhang without extending the graded pad.
+    constexpr double BaseExclusionHalfWidth = HalfWidth + 150.0;
     constexpr double EdgeFraction = 0.15;
     constexpr int32 RunwayPriority = -1000;
     constexpr int32 LakePriority = -900;

@@ -19,6 +19,9 @@
 #include "JanekRunwayClearanceComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "WorldScapeRoot.h"
+#include "WSClimateTable.h"
+#include "HyperForest.h"
+#include "HyperPlanetClimate.h"
 #include "HeightMapVolume.h"
 #include "FoliageMaskVolume.h"
 #include "TerrainRegion.h"
@@ -1129,7 +1132,27 @@ void ScaleJanekOceanWaves(AWorldScapeRoot& Globe)
     const UMaterialInterface* Ocean = Globe.OceanMaterial.DefaultMaterial;
     if (!Ocean || Globe.MaterialOceanInstances.IsEmpty()) return;
 
+    // Both the active pilot and presentation camera request the same waves.
+    // Reapply only when WorldScape replaces a ring material or the radius changes.
+    struct FWaveState
+    {
+        TWeakObjectPtr<AWorldScapeRoot> Root;
+        TWeakObjectPtr<const UMaterialInterface> Material;
+        TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> Rings;
+        double Scale = 0.;
+    };
+    static FWaveState Last;
     const double Scale = Globe.PlanetScale / DemoPlanetRadius;
+    bool bSame = Last.Root.Get()==&Globe && Last.Scale==Scale && Last.Material.Get()==Ocean &&
+        Last.Rings.Num()==Globe.MaterialOceanInstances.Num();
+    for (int32 I=0; bSame && I<Last.Rings.Num(); ++I)
+        bSame = Last.Rings[I].Get() == Globe.MaterialOceanInstances[I];
+    if (bSame) return;
+    Last.Root = &Globe;
+    Last.Scale = Scale;
+    Last.Material = Ocean;
+    Last.Rings.Reset();
+    for (UMaterialInstanceDynamic* Ring : Globe.MaterialOceanInstances) Last.Rings.Add(Ring);
     for (const FName Parameter : {FName(TEXT("B")), FName(TEXT("B_2")), FName(TEXT("BWaveheight2"))})
     {
         float DemoAmplitude = 0.0f;
@@ -1309,6 +1332,8 @@ AActor* ASystemSceneBuilder::SpawnBodyActor(
     if (bJanekWorldScape)
     {
         Spawned->Tags.AddUnique(JanekWorldScapeTag);
+        if (auto* Globe = Cast<AWorldScapeRoot>(Spawned))
+            Globe->SurfaceClimateTable = HyperPlanetClimate::BuildSurfaceTable(LastResolvedName,BodyName);
         SetJanekPresentationRadius(*Spawned, SafeRadius, bMissionSpace);
         Spawned->FinishSpawning(FTransform(FRotator::ZeroRotator, WorldLocation));
         if (ParentActor) Spawned->AttachToActor(ParentActor, FAttachmentTransformRules::KeepWorldTransform);
@@ -3026,6 +3051,7 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     Globe->TerrainCastDynamicShadow = false;
     Globe->TerrainFarShadow = false;
     Globe->bGenerateCollision = true;
+    if (NeedsSurfaceGrade) HyperForest::Install(*Globe);
     Globe->bGenerateFoliages = true;
     Globe->bEnableVolumes = true;
     Globe->SetActorHiddenInGame(false);
@@ -3076,7 +3102,7 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
 
     if (!JanekRunwayFoliageMask.IsValid())
     {
-        const FTransform Pose(FQuat::Identity, WorldSite, FVector(JanekSurfaceGrade::HalfWidth / 50.0));
+        const FTransform Pose(FQuat::Identity, WorldSite, FVector(JanekSurfaceGrade::BaseExclusionHalfWidth / 50.0));
         auto* Mask = GetWorld()->SpawnActorDeferred<AFoliageMaskVolume>(AFoliageMaskVolume::StaticClass(),
             Pose, this, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if (Mask)
@@ -3142,7 +3168,7 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
             Globe->AddInstanceComponent(Clearance);
             Clearance->RegisterComponent();
         }
-        Clearance->Protect(WorldSite,JanekSurfaceGrade::HalfWidth);
+        Clearance->Protect(WorldSite,JanekSurfaceGrade::BaseExclusionHalfWidth);
     }
     return Globe;
 }
@@ -3253,6 +3279,7 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
             // flight path and sends it behind the observer when the bearing flips.
             if (auto* Globe = Cast<AWorldScapeRoot>(BodyActor); Globe && Globe->bGenerateCollision)
             {
+                Globe->PredictedContact.Reset();
                 Globe->bGenerateCollision = false;
                 Globe->bGenerateFoliages = false;
                 if(auto* Clearance=Globe->FindComponentByClass<UJanekRunwayClearanceComponent>())Clearance->StopProtection();
@@ -3460,6 +3487,23 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
         if (!Globe) return;
         SetJanekPresentationRadius(*Globe, Radius, true);
         Globe->WorldScapeNoise = Noise;
+        if (!bBorovaOrbit)
+        {
+            Globe->SurfaceClimateTable = HyperPlanetClimate::BuildSurfaceTable(LastResolvedName,Name);
+            if (Globe->SurfaceClimateTable && (Planet || Moon))
+            {
+                const auto& Sites=Planet ? Planet->Locations : Moon->Locations;
+                if (!Sites.IsEmpty())
+                {
+                    auto Local=MakeShared<FWSClimateTable,ESPMode::ThreadSafe>(*Globe->SurfaceClimateTable);
+                    for (const auto& Site: Sites)
+                        if (!Site.Position.IsNearlyZero())
+                            Local->ProtectedSites.Add(MissionOrbitalToUE(Site.Position).GetSafeNormal()*Radius);
+                    Globe->SurfaceClimateTable=Local;
+                }
+            }
+        }
+        if (!bCinematic) HyperForest::Install(*Globe);
         Globe->Seed = static_cast<int32>(FCrc::StrCrc32(*Name) & MAX_int32);
         Globe->bOcean = bBorovaOrbit || Profile == TEXT("Temperate");
         if (bBorovaOrbit)
@@ -3485,6 +3529,7 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
                 Atmosphere->SetRayleighScattering(FLinearColor(0.105f, 0.215f, 0.41f));
             }
         }
+        Globe->PredictedContact.Reset();
         Globe->bGenerateCollision = false;
         Globe->bGenerateFoliages = false;
         Globe->bOverridePlayerPosition = true;
@@ -3531,6 +3576,11 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
     {
         Globe->SetActorLocationAndRotation(Center, Proxy->GetActorQuat());
         Globe->OverridedPlayerPosition = Eye;
+        // Keep the existing sector cache through small altitude oscillations.
+        // Protected sites are masked in body coordinates before sector placement.
+        const bool bCanScatter = !bCinematic && Globe->SurfaceClimateTable &&
+            Globe->SurfaceClimateTable->bVegetated && Altitude < (Globe->bGenerateFoliages ? 1800. : 1200.);
+        if (Globe->bGenerateFoliages != bCanScatter) Globe->bGenerateFoliages = bCanScatter;
         if (bBorovaOrbit)
         {
             if (auto* Surface = Cast<UMaterialInstanceDynamic>(Globe->TerrainMaterial.DefaultMaterial))
@@ -3562,6 +3612,7 @@ void ASystemSceneBuilder::EndMissionSpace()
     bMissionSpace = false;
     if (auto* Globe = Cast<AWorldScapeRoot>(BodyActorMap.FindRef(TEXT("Janek"))))
     {
+        Globe->PredictedContact.Reset();
         Globe->bGenerateCollision = false;
         Globe->bGenerateFoliages = false;
         Globe->bOverridePlayerPosition = false;

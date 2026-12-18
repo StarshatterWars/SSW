@@ -275,6 +275,28 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
         TestEqual(TEXT("Recovered sprint"), Movement->GetMaxSpeed(), 700.f);
         Movement->SetSprintInput(false);
         FOrionDeckMotion Deck;
+        {
+            auto* ShipRoot=NewObject<USceneComponent>(Pilot);
+            ShipRoot->ComponentTags.Add(TEXT("OrionShipFrame"));
+            auto* Tile=NewObject<USceneComponent>(Pilot);
+            Tile->SetupAttachment(ShipRoot);
+            auto* LiftRoot=NewObject<USceneComponent>(Pilot);
+            LiftRoot->ComponentTags.Add(TEXT("OrionLiftFrame"));
+            LiftRoot->SetupAttachment(ShipRoot);
+            LiftRoot->SetWorldLocation(FVector(100,0,0));
+            FOrionDeckMotion Foot;
+            const auto Sample=[&](USceneComponent* Base,double X,double Z) {
+                return Foot.SampleContact(Base,FVector(X,0,Z),FVector::RightVector,.05);
+            };
+            Sample(ShipRoot,85,0);
+            TestEqual(TEXT("Tile change preserves stride"),Sample(Tile,90,0),5.);
+            TestEqual(TEXT("Boarding preserves stride"),Sample(LiftRoot,95,0),5.);
+            LiftRoot->SetWorldLocation(FVector(105,0,50));
+            TestEqual(TEXT("Lift movement is not walking"),Sample(LiftRoot,100,50),0.);
+            TestEqual(TEXT("Exit preserves stride"),Sample(Tile,105,50),5.);
+            TestEqual(TEXT("Airborne transition resets contact"),Sample(nullptr,109,55),0.);
+            TestEqual(TEXT("Landing resets contact"),Sample(Tile,112,50),0.);
+        }
         const FVector Local(200,40,0);
         const FTransform Moved(FRotator(0,30,0), FVector(12,8,25));
         Deck.Measure(Pilot, NAME_None, FTransform::Identity, Local, FVector::RightVector, .1);

@@ -37,4 +37,14 @@ The connection between these particular labels and the public Genesis presentati
 
 For SSW, use HyperPlanetClimate.cpp's biome weights, slope and elevation as inputs for deterministic ground cells. Key each cell by system, body, integer surface coordinates and generation revision. Keep changing weather and lighting outside the static placement seed. Exclude runways and authored bases before placement. Build candidate transforms on workers from immutable snapshots. Install grouped instances on the game thread with a frame budget. Warm collision along the predicted landing path first, then decorative instances. Evict after leaving a wider radius and discard stale worker results. Verify identical placement on return, no runway collisions, bounded memory during repeated flyovers and no change to space-only missions.
 
-This is a feasibility review. The new lift handoff and planet cell cache have not been implemented or benchmarked.
+## First implementation, December 18
+
+Orion measures foot displacement relative to the tagged ship frame or elevator cab. A support change on the same ship reprojects the previous contact at the current transform. Mover retains ownership of capsule movement and collision.
+
+The shared per-body climate table feeds WorldScape temperature and humidity before authored overrides. Hyper's local weather uses the live surface channels on Janek. The mission still selects the weather state. A bounded predicted position requests collision ahead of the observer while retaining current coverage. The spherical sector cache and instancing belong to WorldScape.
+
+Hyper's basic forest PCG graph supplies five mesh selectors. Run Script/StageHyperTerrain.py to stage the donor packages through the importer, then Script/BakeHyperForest.py as an SSW Unreal Python commandlet to regenerate the C++ selector list. The SSW sampler replaces the planar Landscape sampler. Sector sizes and candidate limits are SSW settings. New Fab assets always enter the importer project first. Verify their materials, size and package dependencies there before migrating them to SSW.
+
+Janek's vegetation mask and late-instance check extend 150 m beyond the 12 km half-width grading area. Other focused bodies protect a 1.5 km radius around known site directions. These distances are design choices. Verify them during flyovers, especially near large installations.
+
+Remaining validation includes memory growth on repeated approaches, actual frame times, door-to-lift travel in a live session and matching the advanced graph's original Megascans references.

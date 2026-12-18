@@ -1,0 +1,5 @@
+    {TEXT("/Game/Hyper/ResourcePack/Raw_Resources/Stick/Meshes/SM_wooden_stick.SM_wooden_stick"),48.f,18.f},
+    {TEXT("/Game/Hyper/ResourcePack/Environments/Foliage/Ferns/SM_Fern_03.SM_Fern_03"),100.f,115.f},
+    {TEXT("/Game/Hyper/ResourcePack/Food/Mushroom/Mesh/SM_Mushroom_Cluster.SM_Mushroom_Cluster"),42.f,14.f},
+    {TEXT("/Game/Hyper/ResourcePack/Environments/Trees/ScotsPineTall_01/SM_ScotsPineTall_01.SM_ScotsPineTall_01"),380.f,210.f},
+    {TEXT("/Game/Hyper/ResourcePack/Environments/Foliage/grass_medium_01/Mesh/SM_grass_medium_01_grass_medium_01_large_a_LOD0.SM_grass_medium_01_grass_medium_01_large_a_LOD0"),75.f,185.f},

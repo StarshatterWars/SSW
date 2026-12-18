@@ -79,6 +79,7 @@ AOrionShipActor::AOrionShipActor()
         TEXT("/Game/Models/Orion/Bulkhead/SM_Orion_BayDoor_NegativeX.SM_Orion_BayDoor_NegativeX"));
     LaunchBayPresentation = CreateDefaultSubobject<UOrionLaunchBayComponent>(TEXT("LaunchBayPresentation"));
     LaunchBayPresentation->SetupAttachment(HullMesh);
+    LaunchBayPresentation->ComponentTags.AddUnique(TEXT("OrionShipFrame"));
     LaunchBayPresentation->SetRelativeRotation(FRotator(0, 90, 0));
     LaunchBayPresentation->SetRelativeScale3D(FVector(1.0 / (100.0 * OrionHullScale)));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Tractor(

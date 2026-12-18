@@ -68,6 +68,7 @@
 #include "Terrain.h"
 #include "TerrainRegion.h"
 #include "WorldScapeRoot.h"
+#include "HyperPlanetClimate.h"
 #include "SimContact.h"
 #include "WaypointArrival.h"
 #include "Engine/World.h"
@@ -531,6 +532,14 @@ void USSWRuntimeSubsystem::UpdateWorld()
             const FVector Observer = Pilot ? ConvertLegacyShipLocationToUE(Pilot->GetLocation()) : FVector::ZeroVector;
             auto* Surface = Builder->ConfigureJanekSurface(Observer);
             Region->GetTerrain()->SetLiveSurface(Surface, GetVisualLocationForRegion(Region, FVector::ZeroVector));
+            if (Surface)
+            {
+                const FVector PilotWorld = Builder->GetActorLocation() + Observer;
+                Surface->PredictedContact = Pilot ? HyperPlanetClimate::PredictContact(PilotWorld,
+                    ConvertLegacyShipLocationToUE(Pilot->GetVelocity()),
+                    double(Surface->CollisionResolution)*Surface->CollisionTriangleSize,
+                    FVector::Dist(PilotWorld,Surface->GetActorLocation())-Surface->PlanetScale) : TOptional<FVector>();
+            }
             if (Surface && !bSurfaceFlightPlanPrepared)
                 PrepareSurfaceFlightPlan(Region);
             return Surface;
@@ -592,7 +601,7 @@ void USSWRuntimeSubsystem::UpdateWorld()
                     ? CamDir->GetViewObject() : SimInstance->GetPlayerShip();
                 const FVector Observer = ObserverShip ? ObserverShip->GetLocation() : FVector::ZeroVector;
                 const FVector RegionOrigin = GetVisualLocationForRegion(Region, FVector::ZeroVector);
-                Surface->UpdateSurfaceClimate(Region->GetTerrain(), Observer, RegionOrigin, Seconds);
+                Surface->UpdateSurfaceClimate(Region->GetTerrain(), Observer, RegionOrigin, Seconds, LiveJanek);
                 const TerrainRegion* TerrainDefinition = Region->GetTerrain() ? Region->GetTerrain()->GetRegion() : nullptr;
                 Surface->SetSurfaceSky(TerrainDefinition != nullptr, !LiveJanek,
                     TerrainDefinition ? static_cast<float>(TerrainDefinition->SurfaceSunIntensity()) : 4.f);

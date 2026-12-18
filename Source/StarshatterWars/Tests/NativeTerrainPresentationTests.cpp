@@ -2,6 +2,8 @@
 #include "Misc/AutomationTest.h"
 #include "ScopedTestWorldContext.h"
 #include "NativeTerrainActor.h"
+#include "WSClimateTable.h"
+#include "HyperSurfaceWeather.h"
 #include "JanekRunwayClearanceComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -166,6 +168,40 @@ bool FGroundClimateCycleTest::RunTest(const FString&)
     TestEqual(TEXT("A weather transition does not change the underlying biome"), StormMidnight.Biome, ClearNoon.Biome);
     TestTrue(TEXT("Noon and midnight have different ambient temperatures"),
         ClearNoon.TemperatureCelsius > StormMidnight.TemperatureCelsius);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHyperSurfaceCacheTest,"Starshatter.Terrain.HyperWorldScape",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FHyperSurfaceCacheTest::RunTest(const FString&)
+{
+    FWSClimateTable Local;
+    Local.ProtectedSites.Add(FVector(10000,0,0));
+    TestTrue(TEXT("Base perimeter protected"),Local.IsProtected(FVector(10000,1500,0)));
+    TestFalse(TEXT("Terrain beyond perimeter remains available"),Local.IsProtected(FVector(10000,1501,0)));
+    FPlanetClimateSample WeatherSample;
+    WeatherSample.Biome=TEXT("Forest");
+    WeatherSample.WeatherState=Weather::STORM;
+    WeatherSample.TemperatureCelsius=2;
+    HyperSurfaceWeather::ApplyLocalClimate(WeatherSample,0,1);
+    TestTrue(TEXT("Cold terrain changes the storm to snow"),WeatherSample.Precipitation==ESurfacePrecipitation::Snow);
+    const auto Clouds=HyperSurfaceWeather::CloudLayer(WeatherSample,1500.);
+    TestTrue(TEXT("Clouds follow the mission ceiling"),Clouds.bVisible && Clouds.BaseMetres==1500.f);
+    WeatherSample.Biome=TEXT("Barren");
+    TestFalse(TEXT("No clouds on barren bodies"),HyperSurfaceWeather::CloudLayer(WeatherSample,1500.).bVisible);
+    const auto Wet=HyperPlanetClimate::BuildSurfaceTable(TEXT("Janus"),TEXT("Janek"));
+    const auto Dry=HyperPlanetClimate::BuildSurfaceTable(TEXT("Janus"),TEXT("Dante"));
+    if (!TestTrue(TEXT("Both planetary profiles loaded"),Wet.IsValid() && Dry.IsValid())) return false;
+    TestTrue(TEXT("One immutable table per body"),Wet==HyperPlanetClimate::BuildSurfaceTable(TEXT("Janus System"),TEXT("Janek")));
+    TestFalse(TEXT("Unknown body retains donor defaults"),HyperPlanetClimate::BuildSurfaceTable(TEXT("Unknown"),TEXT("None")).IsValid());
+    TestTrue(TEXT("Wetter regions on Janek"),Wet->Sample(.5f,.5f,0).Y>Dry->Sample(.5f,.5f,0).Y);
+    TestTrue(TEXT("Cooler highlands"),Wet->Sample(.5f,.5f,1).X<Wet->Sample(.5f,.5f,0).X);
+    TestTrue(TEXT("Stable cell boundary"),Wet->Sample(.49999f,.25f,.75f).Equals(Wet->Sample(.50001f,.25f,.75f),.001f));
+    TestTrue(TEXT("Lookup clamps extremes"),Wet->Sample(2,-1,3)==Wet->Sample(1,0,1));
+    const auto Ahead=HyperPlanetClimate::PredictContact(FVector::ZeroVector,FVector(300,0,-25),200,300);
+    TestTrue(TEXT("One predicted patch along descending approach"),Ahead.IsSet() && Ahead->X==200 && Ahead->Z<0);
+    TestFalse(TEXT("No extra patch in orbit"),HyperPlanetClimate::PredictContact(FVector::ZeroVector,FVector(900,0,0),200,50000).IsSet());
+    TestFalse(TEXT("No extra patch while parked"),HyperPlanetClimate::PredictContact(FVector::ZeroVector,FVector::ZeroVector,200,0).IsSet());
     return true;
 }
 #endif

@@ -28,6 +28,8 @@
 #include "HeightMapVolume.h"
 #include "HeightMapVolumeData.h"
 #include "JanekSurfaceGrade.h"
+#include "HyperForest.h"
+#include "HyperPlanetClimate.h"
 #include "SurfaceFlightRoute.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "Terrain.h"
@@ -111,6 +113,12 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  auto* Globe=Class?World->SpawnActor<AWorldScapeRoot>(Class):nullptr;
  if(!TestNotNull(TEXT("Janek WorldScape instance"),Globe))return false;
  Globe->bGenerateWorldScape=false;Globe->bEnableVolumes=true;Globe->PlanetScale=5400000;Globe->PlanetScaleCode=5400000;
+ Globe->SurfaceClimateTable=HyperPlanetClimate::BuildSurfaceTable(TEXT("Janus"),TEXT("Janek"));
+ const int32 Before=Globe->Foliages.Num();
+ TestTrue(TEXT("All Hyper forest meshes resolve"),HyperForest::Install(*Globe));
+ HyperForest::Install(*Globe);
+ TestEqual(TEXT("One forest collection after reentry"),Globe->Foliages.Num(),Before+1);
+ TestTrue(TEXT("Perimeter beyond pavement"),JanekSurfaceGrade::BaseExclusionHalfWidth>JanekSurfaceGrade::HalfWidth);
  const FVector Site(0,0,5400542);
  auto* Data=NewObject<UHeightMapVolumeData>(Globe);Data->BaseWidth=Data->BaseHeight=2;
  Data->StoredHeightMapData.Init(0,4);Data->StoredWaterHeightMapData.Init(0,4);Data->bIgnoreHeightMap=false;Data->bIgnoreOceanHeightMap=false;

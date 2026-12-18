@@ -19,7 +19,7 @@ public:
     ANativeTerrainActor();
     void SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere = true, float SunIntensity = 4.0f);
     void UpdateTerrain(Terrain* Model,const FVector& Observer,const FVector& RegionOrigin);
-    void UpdateSurfaceClimate(Terrain* Model, const FVector& Observer, const FVector& RegionOrigin, double Seconds);
+    void UpdateSurfaceClimate(Terrain* Model, const FVector& Observer, const FVector& RegionOrigin, double Seconds, class AWorldScapeRoot* Live = nullptr);
     const FPlanetClimateSample* GetSurfaceClimate(const TerrainRegion* Region) const
     {
         return Region && ClimateRegion == Region ? &Climate : nullptr;
@@ -35,6 +35,11 @@ private:
     const TerrainRegion* ClimateRegion = nullptr;
     FPlanetClimateSample Climate;
     ESurfacePrecipitation ActivePrecipitation = ESurfacePrecipitation::None;
+    TWeakObjectPtr<UVolumetricCloudComponent> MissionCloud;
+    float OriginalBase = 0, OriginalDepth = 0, OriginalSamples = 1;
+    bool bOriginalVisible = false;
+    void ReleaseMissionCloud();
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     double ClimateRefresh = 0.;
     double SurfaceElevationMetres = 0.;
     FVector SurfaceSunDirection = FVector(1., 0., 1.).GetSafeNormal();

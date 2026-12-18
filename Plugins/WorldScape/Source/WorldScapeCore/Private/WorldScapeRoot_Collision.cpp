@@ -208,7 +208,16 @@ void AWorldScapeRoot::CollisionLodHandler(FVector HardenNormal, double AltitudeM
 
 
 
-	CheckCollisionDeletion(HardenNormal, ResetCollisions);
+	if (PredictedContact.IsSet())
+    {
+        const DVector Ahead = WorldToECEF(PredictedContact.GetValue());
+        const double MinSeparationSq = FMath::Square(Offset * .6);
+        if (!CollisionActorList.ContainsByPredicate([&](const DVector& P)
+            { return FVector::DistSquared(P.ToFVector(), Ahead.ToFVector()) < MinSeparationSq; }))
+            CollisionActorList.Add(Ahead);
+    }
+
+    CheckCollisionDeletion(HardenNormal, ResetCollisions);
 
 	double AltitudeMultiplierL;
 	FNoiseData Data;

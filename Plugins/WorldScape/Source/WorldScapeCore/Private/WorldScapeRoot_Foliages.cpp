@@ -2,6 +2,7 @@
 //#include "AsyncTreeDifferences.h"
 //#include "GenerateMips.h"
 #include "WorldScapeRoot.h"
+#include "WSClimateTable.h"
 #include "PoissonDiscSampling.h"
 #include "Async/ParallelFor.h"
 //ChunkGeneration Thread Functions
@@ -257,6 +258,9 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
 			DVector VirtualPos;
 			
 			Normal = WorldScapeWorld::GetUpVector(PointPosition, bFlatWorld);
+            if (!bFlatWorld && RootRef->SurfaceClimateTable &&
+                RootRef->SurfaceClimateTable->IsProtected(Normal.ToFVector()*PlanetScaleCode))
+                continue;
 			Tangent = RootRef->GetTangentFromECEFPoint(PointPosition.ToFVector());
 			BiTangent = RootRef->GetBiTangentFromECEFPoint(PointPosition.ToFVector());
 			FNoiseData NoiseData = RootRef->GetGroundNoise(PointPosition, NoiseVolumeListVar, VolumeListVar, TerrainHoleVolumeListVar, VolumeTransformArray);

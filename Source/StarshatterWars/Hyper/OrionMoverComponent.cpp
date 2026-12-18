@@ -295,3 +295,64 @@ void AStarshatterWarsCharacter::ToggleOrionProne()
     EndOrionSprint();
     OrionMover->Crouch();
 }
+
+// Mover owns the capsule and its velocity. Use the same physical contact for
+// gait without replaying carrier motion or treating each floor tile as a lift.
+double FOrionDeckMotion::Sample(const ACharacter& Walker, const FVector& Position, float Seconds)
+{
+    auto* Object = Walker.GetMovementBaseObject();
+    const FName ContactBone = Walker.GetBasedMovement().BoneName;
+    if (ContactBone.IsNone())
+        if (auto* Component = Cast<USceneComponent>(Object))
+            return SampleContact(Component, Position, Walker.GetActorRightVector(), Seconds);
+
+    PreviousSupport.Reset();
+    ShipFrame.Reset();
+    SupportFrame.Reset();
+    FVector Origin;
+    FQuat Rotation;
+    const auto* Support = Walker.GetMovementBaseInterfaceData();
+    const bool bBased = Object && Support &&
+        MovementBaseUtility::GetMovementBaseTransform(Support, ContactBone, Origin, Rotation);
+    return Measure(bBased ? Object : nullptr, ContactBone,
+        bBased ? FTransform(Rotation, Origin) : FTransform::Identity,
+        Position, Walker.GetActorRightVector(), Seconds);
+}
+
+double FOrionDeckMotion::SampleContact(USceneComponent* Contact, const FVector& Position,
+    const FVector& Right, double Dt)
+{
+    if (!Contact)
+    {
+        PreviousSupport.Reset();
+        SupportFrame.Reset();
+        ShipFrame.Reset();
+        return Measure(nullptr,NAME_None,FTransform::Identity,Position,Right,Dt);
+    }
+    if (Contact != PreviousSupport.Get() || !SupportFrame.IsValid() || ShipFrame.IsStale())
+    {
+        USceneComponent* Lift = nullptr;
+        USceneComponent* Ship = nullptr;
+        for (auto* Parent = Contact; Parent; Parent = Parent->GetAttachParent())
+        {
+            if (Parent->ComponentHasTag(TEXT("OrionLiftFrame"))) Lift = Parent;
+            if (Parent->ComponentHasTag(TEXT("OrionShipFrame"))) { Ship = Parent; break; }
+        }
+        auto* Next = Ship ? (Lift ? Lift : Ship) : Contact;
+        auto* Old = SupportFrame.Get();
+        // Crossing the cab threshold is a contact change on the same vessel.
+        // Express the previous footprint in the new frame at this instant.
+        if (bReady && Ship && Ship == ShipFrame.Get() && Old && Old != Next && Base.Get()==Old)
+        {
+            const FVector Foot = Old->GetComponentTransform().TransformPositionNoScale(Last);
+            Last = Next->GetComponentTransform().InverseTransformPositionNoScale(Foot);
+            Base = Next;
+            bHaveVelocity = false;
+        }
+        PreviousSupport = Contact;
+        ShipFrame = Ship;
+        SupportFrame = Next;
+    }
+    auto* Frame = SupportFrame.Get();
+    return Measure(Frame, NAME_None, Frame->GetComponentTransform(), Position, Right, Dt);
+}

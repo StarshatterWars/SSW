@@ -45,6 +45,8 @@ modules = {
     "solar": "SM_SolarPanel",
 }
 mesh_by_kind = {kind: assets.load_asset(f"{donor}/{name}") for kind, name in modules.items()}
+mesh_by_kind["tower"] = assets.load_asset("/Game/SciFiMegaBundle/SciFiEnvrionment/Meshes/SM_GrandTower1")
+mesh_by_kind["relay"] = assets.load_asset("/Game/SciFiMegaBundle/ScFiHangarArea/Meshes/SM_RTower")
 assert all(isinstance(mesh, ue.StaticMesh) for mesh in mesh_by_kind.values())
 
 # A cooked game cannot compile missing instance shader permutations on demand.
@@ -62,7 +64,7 @@ for parent in parents:
 
 # Choose modules in ordinary metres. The airfield actor mounts each group as
 # instances of the same native Unreal mesh.
-instances = {kind: [] for kind in modules}
+instances = {kind: [] for kind in mesh_by_kind}
 
 
 def place(kind, x, y, z, yaw=0., scale=(1., 1., 1.)):
@@ -96,8 +98,11 @@ def building(x, y, wide, deep, storeys, gates=(), glazed=False):
 building(-22., -75., 7, 6, 3, (1, 2, 3, 4))
 building(-20., -22., 6, 5, 2, (1, 2, 3))
 building(-18., 35., 6, 5, 2, glazed=True)
-building(3., 58., 3, 3, 4, glazed=True)
-place("antenna", 3., 58., 16.55)
+# Proxima's 20 m footing clears the solar array and the operations block.
+place("tower", 3., 66., 0.)
+place("antenna", 3., 66., 35.)
+place("relay", -1., 66., 35., 90.)
+place("relay", 7., 66., 35., -90.)
 place("antenna", -18., 35., 8.55, 90., (.7, .7, .7))
 for y in range(-50, 27, 12):
     place("tank", 15., y, 0., 0., (1.5, 1.5, 1.25))

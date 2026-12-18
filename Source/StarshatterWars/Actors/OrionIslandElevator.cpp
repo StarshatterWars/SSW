@@ -18,6 +18,7 @@ AOrionIslandElevator::AOrionIslandElevator()
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Shaft")));
     Platform = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Platform"));
     Platform->SetupAttachment(GetRootComponent());
+    Platform->ComponentTags.AddUnique(TEXT("OrionLiftFrame"));
     Platform->SetMobility(EComponentMobility::Movable);
     Platform->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 
