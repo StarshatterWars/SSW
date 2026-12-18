@@ -157,14 +157,16 @@ bool FOrbitalWeatherRenderTest::RunTest(const FString&)
         FlushRenderingCommands();
         FAssetCompilingManager::Get().FinishAllCompilation();
         if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
-        const FString Folder=FPaths::ProjectSavedDir()/TEXT("JanekWeather");
+        const bool bLongCapture = FParse::Param(FCommandLine::Get(),TEXT("SSWJanekLinkedIn"));
+        const int32 FrameCount = bLongCapture ? 864 : 192;
+        const FString Folder=FPaths::ProjectSavedDir()/(bLongCapture ? TEXT("JanekLinkedIn") : TEXT("JanekWeather"));
         IFileManager::Get().MakeDirectory(*Folder,true);
         const OrbitalWeather::FInput Janek{FCrc::StrCrc32(TEXT("Janus/Janek")),5400000.,0.,
             UE_DOUBLE_TWO_PI/72000.,Climate.MeanHumidity,Climate.MeanCelsius,0.,FVector(-.35,-1.,.1).GetSafeNormal(),false};
-        for (int32 Frame=0; Frame<192; ++Frame)
+        for (int32 Frame=0; Frame<FrameCount; ++Frame)
         {
             auto Snapshot=Janek;
-            Snapshot.Time=Frame*900.;
+            Snapshot.Time=Frame*(172800./FrameCount);
             auto FrameData=OrbitalWeather::Raster(Snapshot);
             const FUpdateTextureRegion2D Region(0,0,0,0,OrbitalWeather::Width,OrbitalWeather::Height);
             Texture->UpdateTextureRegions(0,1,&Region,OrbitalWeather::Width*4,4,FrameData.GetData());
