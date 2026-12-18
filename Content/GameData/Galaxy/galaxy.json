@@ -392,7 +392,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Ice",
 							"region": [
 								{
 									"name": "Caladan",
@@ -457,7 +457,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Barren"
+							"worldScapeProfile": "Ice"
 						},
 						{
 							"name": "Dawn",
@@ -670,7 +670,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Terran",
+									"planetType": "Ice",
 									"region": [
 										{
 											"name": "Tarina",
@@ -688,7 +688,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Ice"
 								}
 							],
 							"locations": [],
@@ -804,7 +804,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Talistar",
@@ -855,7 +855,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Maraner",
@@ -874,7 +874,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Borova",
@@ -1507,7 +1507,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Ice",
 							"region": [
 								{
 									"name": "Athenar",
@@ -1585,7 +1585,7 @@
 							],
 							"population": 370000000,
 							"production": "precision optics and medical instruments",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Ice"
 						},
 						{
 							"name": "Pallas",
@@ -1617,7 +1617,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Ice",
 							"region": [
 								{
 									"name": "Pallas",
@@ -1639,7 +1639,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Barren"
+							"worldScapeProfile": "Ice"
 						}
 					]
 				}
@@ -1742,7 +1742,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Dorrath",
@@ -1994,7 +1994,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Bryn",
@@ -2013,7 +2013,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Atlan",
@@ -2262,7 +2262,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Pollux",
@@ -2327,7 +2327,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Thrale",
@@ -2748,7 +2748,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Ilon",
@@ -2799,7 +2799,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Dante",
@@ -3263,7 +3263,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Meridian",
@@ -3282,7 +3282,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Solus",
@@ -3314,7 +3314,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Solus",
@@ -3437,7 +3437,7 @@
 							],
 							"population": 780000000,
 							"production": "biotech, pharmaceuticals and refined food",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Jalah",
@@ -3786,7 +3786,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Ice",
 							"region": [
 								{
 									"name": "Silessia",
@@ -3864,7 +3864,7 @@
 							],
 							"population": 280000000,
 							"production": "freight handling equipment and marine exports",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Ice"
 						},
 						{
 							"name": "Prosenar",
@@ -3982,7 +3982,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Barren",
+									"planetType": "Ice",
 									"region": [
 										{
 											"name": "Proson II",
@@ -4000,7 +4000,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Ice"
 								}
 							],
 							"locations": [],
@@ -4137,7 +4137,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Barren",
+									"planetType": "Ice",
 									"region": [
 										{
 											"name": "Vesta II",
@@ -4155,7 +4155,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Ice"
 								},
 								{
 									"name": "Vesta III",
@@ -4238,7 +4238,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Nero",
@@ -4368,7 +4368,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Haiche",
@@ -4847,7 +4847,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Garana",
@@ -4866,7 +4866,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Rhomindal",
@@ -4898,7 +4898,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Rhomindal",
@@ -4917,7 +4917,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Renser",
@@ -5013,7 +5013,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "GasGiant",
 							"region": [
 								{
 									"name": "Marisol",
@@ -5168,7 +5168,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "GasGiant"
 						},
 						{
 							"name": "Khaital",
@@ -5200,7 +5200,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Ice",
 							"region": [
 								{
 									"name": "Khaital",
@@ -5221,7 +5221,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Ice"
 						}
 					]
 				}
@@ -5328,7 +5328,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "GasGiant",
 							"region": [
 								{
 									"name": "Duna",
@@ -5438,7 +5438,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "GasGiant"
 						},
 						{
 							"name": "Loris",
@@ -5470,7 +5470,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Loris",
@@ -5593,7 +5593,7 @@
 							],
 							"population": 195000000,
 							"production": "ore concentrates and replacement machinery",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Casalle",
@@ -5844,7 +5844,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Aram",
@@ -5926,7 +5926,7 @@
 							],
 							"population": 106000000,
 							"production": "water filters, solar glass and ceramics",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						}
 					]
 				}
@@ -6033,7 +6033,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Ilya",
@@ -6564,7 +6564,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Moneta",
@@ -6642,7 +6642,7 @@
 							],
 							"population": 310000000,
 							"production": "industrial controls and packaged provisions",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Rhomin",
@@ -6702,7 +6702,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Barren",
+									"planetType": "Terran",
 									"region": [
 										{
 											"name": "Korius",
@@ -6720,7 +6720,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Temperate"
 								},
 								{
 									"name": "Adantar",
@@ -6876,7 +6876,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Ice",
 							"region": [
 								{
 									"name": "Tarsus",
@@ -6908,7 +6908,7 @@
 							],
 							"population": 212000000,
 							"production": "reactor housings and refractory metals",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Ice"
 						},
 						{
 							"name": "Theramin",
@@ -7207,7 +7207,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Senna",
@@ -7304,7 +7304,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Radix",
@@ -7382,7 +7382,7 @@
 							],
 							"population": 174000000,
 							"production": "mineral concentrates and excavation equipment",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Cavenda",
@@ -7505,7 +7505,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Barren",
+									"planetType": "Ice",
 									"region": [
 										{
 											"name": "Titania",
@@ -7523,7 +7523,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Ice"
 								}
 							],
 							"locations": [],
@@ -7786,7 +7786,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Barren",
+									"planetType": "Ice",
 									"region": [
 										{
 											"name": "Maia",
@@ -7804,7 +7804,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Ice"
 								}
 							],
 							"locations": [],
@@ -7928,7 +7928,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Barren",
+									"planetType": "Ice",
 									"region": [
 										{
 											"name": "Orpheus",
@@ -7946,7 +7946,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Ice"
 								},
 								{
 									"name": "Tenebrus",
@@ -8029,7 +8029,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Relay",
@@ -8054,7 +8054,7 @@
 							"locations": [],
 							"population": 0,
 							"production": "",
-							"worldScapeProfile": "Temperate"
+							"worldScapeProfile": "Barren"
 						}
 					]
 				}
@@ -8340,7 +8340,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Rhofar",
@@ -8391,7 +8391,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Garrison",
@@ -8493,7 +8493,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Nerasil",
@@ -8618,7 +8618,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Volcanic",
 							"region": [
 								{
 									"name": "Volante",
@@ -8768,7 +8768,7 @@
 										"a": 255
 									},
 									"bodyType": "Moon",
-									"planetType": "Barren",
+									"planetType": "Ice",
 									"region": [
 										{
 											"name": "Echo",
@@ -8786,7 +8786,7 @@
 									"locations": [],
 									"population": 0,
 									"production": "",
-									"worldScapeProfile": "Barren"
+									"worldScapeProfile": "Ice"
 								}
 							],
 							"locations": [],
@@ -8824,7 +8824,7 @@
 								"a": 255
 							},
 							"bodyType": "Planet",
-							"planetType": "Terran",
+							"planetType": "Barren",
 							"region": [
 								{
 									"name": "Path",

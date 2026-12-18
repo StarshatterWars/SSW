@@ -474,7 +474,8 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
 
     auto* Context = NewObject<USSWGameInstance>();
 
-    if (FParse::Param(*Params, TEXT("WriteWorldTables")))
+    const bool bVerifyWorldTables = FParse::Param(*Params, TEXT("VerifyWorldTables"));
+    if (bVerifyWorldTables || FParse::Param(*Params, TEXT("WriteWorldTables")))
     {
         auto* Environment = NewObject<UStarshatterEnvironmentSubsystem>(Context);
         Environment->SSWInstance = Context;
@@ -483,7 +484,9 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
         Environment->RegionsDataTable = NewObject<UDataTable>(Context);
         Environment->RegionsDataTable->RowStruct = FRegion::StaticStruct();
         if (!Environment->LoadGalaxyMap()) return 1;
-        const auto SaveWorlds = [](const auto& Authored, const TCHAR* Name, const auto& RowType)
+        // Keep stable row keys for existing asset references. The JSON catalog
+        // owns the entire row, including nested moons and non-city installations.
+        const auto SaveWorlds = [bVerifyWorldTables](const auto& Authored, const TCHAR* Name, const auto& RowType)
         {
             using FBody = typename TDecay<decltype(RowType)>::Type;
             const FString Path = FString::Printf(TEXT("/Game/Game/%s.%s"), Name, Name);
@@ -491,25 +494,35 @@ int32 USSWDesignIngestionCommandlet::Main(const FString& Params)
             if (!Active || Active->GetRowStruct() != FBody::StaticStruct() || Authored.IsEmpty()) return false;
             auto* Updated = DuplicateObject<UDataTable>(Active, GetTransientPackage());
             TSet<FString> Applied;
+            int32 Changed = 0;
             for (const auto& Pair : Updated->GetRowMap())
             {
                 auto& Row = *reinterpret_cast<FBody*>(Pair.Value);
                 const FString Key = Row.Name.TrimStartAndEnd();
-                if (const FBody* Source = Authored.Find(Key))
+                const FBody* Source = Authored.Find(Key);
+                if (!Source || Applied.Contains(Key))
                 {
-                    Row.Orbit=Source->Orbit;Row.Inclination=Source->Inclination;Row.Eccentricity=Source->Eccentricity;
-                    Row.Population = Source->Population;
-                    Row.Production = Source->Production;
-                    Row.WorldScapeProfile = Source->WorldScapeProfile;
-                    Row.Locations.RemoveAll([](const FNamedBodyLocation& Site) { return Site.Type == ELocationType::City; });
-                    for (const auto& Site : Source->Locations)
-                        if (Site.Type == ELocationType::City) Row.Locations.Add(Site);
-                    Applied.Add(Key);
+                    UE_LOG(LogTemp,Error,TEXT("%s unmatched or duplicate row %s"),Name,*Key);
+                    return false;
                 }
+                if (!FBody::StaticStruct()->CompareScriptStruct(&Row, Source, 0))
+                {
+                    ++Changed;
+                    Row = *Source;
+                }
+                Applied.Add(Key);
             }
             for (const auto& Pair : Authored)
-                if (!Applied.Contains(Pair.Key)) Updated->AddRow(FName(*Pair.Key), Pair.Value);
-            return SaveOutputTable(*Updated, Name, false);
+            {
+                if (Applied.Contains(Pair.Key)) continue;
+                if (Updated->GetRowMap().Contains(FName(*Pair.Key))) return false;
+                Updated->AddRow(FName(*Pair.Key), Pair.Value);
+                ++Changed;
+            }
+            UE_LOG(LogTemp,Display,TEXT("[WorldTables] %s rows=%d differences=%d"),Name,Authored.Num(),Changed);
+            if (Updated->GetRowMap().Num()!=Authored.Num()) return false;
+            if (Changed==0) return true;
+            return !bVerifyWorldTables && SaveOutputTable(*Updated, Name, false);
         };
         return SaveWorlds(Environment->PlanetMapByName, TEXT("DT_Planets"), FPlanet{})
             && SaveWorlds(Environment->MoonMapByName, TEXT("DT_Moons"), FMoon{}) ? 0 : 2;
