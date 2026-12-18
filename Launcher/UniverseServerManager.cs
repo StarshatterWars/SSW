@@ -5,12 +5,12 @@ using System.Text.Json;
 
 namespace StarshatterWarsLauncher;
 
-internal sealed record UniverseServerSettings(bool AutoStartLocal = true, string? PermanentStatusUrl = null, int Port = 17880, int CompatibleChangelist = 47537391);
+internal sealed record UniverseServerSettings(bool AutoStartLocal = true, string? PermanentStatusUrl = null, int Port = 17880, int CompatibleChangelist = 47537391, bool UseWslUbuntu = false);
 internal sealed record UniversePeer(string Name = "Pilot", double PingMs = -1)
 { public string Ping => PingMs>=0?$"{PingMs:0} ms":"-"; }
 internal sealed record UniverseStatus(int Protocol = 1, bool Online = false, string Server = "FractalVerse", string? Instance = null,
     int ProcessId = 0, long Revision = 0, string? UniverseUtc = null, long ServerUtc = 0, double UptimeSeconds = 0,
-    int MaximumClients = 8, int ConnectedClients = 0, UniversePeer[]? Players = null, bool CheckpointReady = false,
+    int MaximumClients = 64, int ConnectedClients = 0, UniversePeer[]? Players = null, bool CheckpointReady = false,
     long LastCheckpointUtc = 0, int Inventories = 0, int Journeys = 0, int Jobs = 0);
 internal sealed record UniverseConnection(string Label, string Detail, UniverseStatus? Status = null, bool Local = false);
 
@@ -28,11 +28,11 @@ internal sealed class UniverseServerManager : IDisposable
     private bool suspended;
     public void ResumeAutoStart() => suspended=false;
     internal static bool IsFresh(UniverseStatus state, DateTimeOffset now) => state.Protocol == 1 && state.Online &&
-        state.MaximumClients == 8 && state.ConnectedClients >= 0 && state.ConnectedClients <= 8 &&
+        state.MaximumClients is 8 or 64 && state.ConnectedClients >= 0 && state.ConnectedClients <= state.MaximumClients &&
         state.ServerUtc > 0 && state.ServerUtc <= DateTimeOffset.MaxValue.ToUnixTimeSeconds() &&
         double.IsFinite(state.UptimeSeconds) && state.UptimeSeconds>=0 && state.UptimeSeconds<=TimeSpan.MaxValue.TotalSeconds &&
         state.Revision>=0 && state.Inventories>=0 && state.Journeys>=0 && state.Jobs>=0 &&
-        (state.Players?.Length??0)<=8 && (state.ConnectedClients==0 || state.Players?.Length==state.ConnectedClients) &&
+        (state.Players?.Length??0)==state.ConnectedClients &&
         (state.Players??[]).All(peer=>peer is not null && !string.IsNullOrWhiteSpace(peer.Name) && peer.Name.Length<=64 &&
             double.IsFinite(peer.PingMs) && peer.PingMs>=-1 && peer.PingMs<=30000) &&
         Math.Abs(now.ToUnixTimeSeconds() - state.ServerUtc) <= 10;
@@ -47,11 +47,77 @@ internal sealed class UniverseServerManager : IDisposable
         if(File.Exists(exe))return exe;
         return null; // Never substitute the arena StarServer executable.
     }
-    private static UniverseStatus? LocalStatus()
+    private string? wslWorld;
+    private bool usingWsl;
+
+    internal static ProcessStartInfo WslStart(params string[] args)
+    {
+        var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"wsl.exe"))
+            {UseShellExecute=false, CreateNoWindow=true, WindowStyle=ProcessWindowStyle.Hidden};
+        foreach (string arg in new[]{"--distribution","Ubuntu","--cd","~","--exec"}.Concat(args))
+            start.ArgumentList.Add(arg);
+        return start;
+    }
+
+    private async Task<string> WslWorldAsync(CancellationToken token)
+    {
+        if (wslWorld is not null) return wslWorld;
+        var start = WslStart("/usr/bin/printenv","HOME");
+        start.RedirectStandardOutput = true;
+        using var proc = Process.Start(start) ?? throw new IOException("Ubuntu WSL is unavailable.");
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(25));
+        string home;
+        try
+        {
+            home = (await proc.StandardOutput.ReadToEndAsync(timeout.Token)).Trim();
+            await proc.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException ex) when (!token.IsCancellationRequested)
+        {
+            throw new IOException("Ubuntu did not respond within 25 seconds.",ex);
+        }
+        if (proc.ExitCode != 0 || !System.Text.RegularExpressions.Regex.IsMatch(home, @"^/home/[a-zA-Z0-9_-]+$"))
+            throw new IOException("FractalVerse needs a non-root Ubuntu user.");
+        return wslWorld = Path.Combine(@"\\wsl.localhost\Ubuntu",home.TrimStart('/').Replace('/','\\'),
+            ".local","state","ssw","fractalverse","world");
+    }
+
+    private async Task<UniverseConnection> RefreshWslAsync(UniverseServerSettings settings,CancellationToken token)
+    {
+        if (LocalStatus() is { } windows && ProcessAlive(windows.ProcessId))
+            return new("SERVER CONFLICT","Stop the Windows FractalVerse instance before starting WSL.");
+        string world = await WslWorldAsync(token);
+        var state = await Task.Run(()=>LocalStatus(world), token);
+        token.ThrowIfCancellationRequested();
+        if (suspended) return new("UPDATING","Waiting for the local update.");
+        usingWsl = true;
+        if (state is not null && IsFresh(state,DateTimeOffset.UtcNow) && state.CheckpointReady)
+        {
+            localSelected=true;
+            instance=state.Instance;
+            return new("ONLINE - WSL","FractalVerse on Ubuntu - 127.0.0.1:"+settings.Port,state,true);
+        }
+        if (started is {HasExited:true})
+            return new("DISCONNECTED","WSL server stopped. Check server.log and link.log in the WSL state directory.",null,true);
+        if (started is null && settings.AutoStartLocal)
+        {
+            if (settings.Port is <1024 or >65535) return new("SERVER CONFIGURATION","Invalid WSL port.");
+            var start=WslStart("/bin/bash",".local/share/ssw/fractalverse/run_wsl.sh",
+                settings.Port.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            started=Process.Start(start) ?? throw new IOException("WSL FractalVerse could not start.");
+            localSelected=true;
+        }
+        return started is null ? new("DISCONNECTED","Local universe auto-start is disabled.") :
+            new("CONNECTING - WSL","Waiting for the Ubuntu checkpoint and private economy link.",null,true);
+    }
+
+    private static UniverseStatus? LocalStatus(string? directory=null)
     {
         try
         {
-            var path=Path.Combine(SaveDirectory,"status.json");
+            var path=Path.Combine(directory??SaveDirectory,"status.json");
             if(new FileInfo(path).Length>65536)return null;
             return JsonSerializer.Deserialize<UniverseStatus>(File.ReadAllText(path),Json);
         }
@@ -79,6 +145,10 @@ internal sealed class UniverseServerManager : IDisposable
         }
         token.ThrowIfCancellationRequested();
         if(suspended)return new("UPDATING", "Universe server is stopped while game files are updated.");
+        if(settings.UseWslUbuntu && settings.PermanentStatusUrl is {Length:>0} && !localSelected)
+            return new("RECONNECTING","Permanent universe unavailable. WSL fallback disabled.");
+        if(usingWsl || (settings.UseWslUbuntu && !localSelected))
+            return await RefreshWslAsync(settings, token);
         var cached=LocalStatus();
         if (cached is not null && IsFresh(cached,DateTimeOffset.UtcNow) && ProcessAlive(cached.ProcessId))
         { localSelected=true;instance=cached.Instance;return new("ONLINE - LOCAL", "Persistent local FractalVerse",cached,true); }
@@ -115,6 +185,22 @@ internal sealed class UniverseServerManager : IDisposable
     public async Task StopForUpdateAsync(CancellationToken token)
     {
         suspended=true;
+        if (usingWsl && wslWorld is not null)
+        {
+            // Ubuntu PIDs are never Windows process identifiers.
+            var active=await Task.Run(()=>LocalStatus(wslWorld),token);
+            if (active is not null && IsFresh(active,DateTimeOffset.UtcNow) && !string.IsNullOrEmpty(active.Instance))
+            {
+                await File.WriteAllTextAsync(Path.Combine(wslWorld,"shutdown.request"),active.Instance,token);
+                for (int n=0;n<80 && File.Exists(Path.Combine(wslWorld,"status.json"));++n)
+                    await Task.Delay(250,token);
+                if (File.Exists(Path.Combine(wslWorld,"status.json"))) throw new IOException("WSL is still saving.");
+            }
+            if (started is {HasExited:false})
+                await started.WaitForExitAsync(token).WaitAsync(TimeSpan.FromSeconds(20),token);
+            started?.Dispose();started=null;localSelected=false;usingWsl=false;
+            return;
+        }
         var status=LocalStatus();
         if(status is null || !ProcessAlive(status.ProcessId) || string.IsNullOrEmpty(status.Instance))return;
         await File.WriteAllTextAsync(Path.Combine(SaveDirectory,"shutdown.request"),status.Instance,token);

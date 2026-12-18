@@ -8,10 +8,41 @@ using StarshatterWarsLauncher;
 
 internal static class Program
 {
+    // Explicit integration test only. Leaves the developer's Ubuntu server running.
+    private static async Task VerifyWslAsync()
+    {
+        using var config = JsonDocument.Parse(File.ReadAllText("Launcher/launcher.localhost.json"));
+        var settings = config.RootElement.GetProperty("universeServer")
+            .Deserialize<UniverseServerSettings>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        if (settings is not { UseWslUbuntu:true, AutoStartLocal:true, PermanentStatusUrl:null })
+            throw new Exception("Expected the WSL development profile");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        UniverseStatus? first = null;
+        for (int pass=0; pass<2; ++pass)
+        {
+            using var manager = new UniverseServerManager();
+            while (true)
+            {
+                var result = await manager.RefreshAsync(settings,null,timeout.Token);
+                Console.WriteLine(result.Label);
+                if (result.Label == "CONNECTING - WSL") { await Task.Delay(2000,timeout.Token); continue; }
+                if (result.Label != "ONLINE - WSL" || !result.Local ||
+                    result.Status is not { CheckpointReady:true, MaximumClients:64, ProcessId:>0, Instance:{ Length:>0 } } state)
+                    throw new Exception(result.Detail);
+                if (first != null && (first.Instance != state.Instance || first.ProcessId != state.ProcessId))
+                    throw new Exception("Launcher did not reuse the existing Ubuntu authority");
+                Console.WriteLine($"PID {state.ProcessId}, {state.ConnectedClients}/{state.MaximumClients} clients, revision {state.Revision}");
+                first = state;
+                break;
+            }
+        }
+    }
+
     [STAThread]
     private static void Main()
     {
         var args=Environment.GetCommandLineArgs().Skip(1).ToArray();
+        if(args is ["--verify-wsl-universe"]) { VerifyWslAsync().GetAwaiter().GetResult(); return; }
         if(args.FirstOrDefault()==WslEconomy.Guard) Environment.Exit(WslEconomy.Run(args));
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         int checks = 0;
@@ -102,7 +133,7 @@ internal static class Program
         if(Environment.GetEnvironmentVariable("SSW_TEST_WSL_DIR") is {Length:>0} package)
         {
             string root=Directory.CreateTempSubdirectory("SSW WSL ").FullName;
-            string state=Path.Combine(root,"World éΔ"),linux=WslEconomy.Root(state);
+            string state=Path.Combine(root,"World Ã©Î”"),linux=WslEconomy.Root(state);
             foreach(var file in Directory.EnumerateFiles(package,"*",SearchOption.AllDirectories))
             {
                 var dest=Path.Combine(linux,Path.GetRelativePath(package,file));
@@ -184,7 +215,7 @@ internal static class Program
                 File.WriteAllText(Path.Combine(nativeDir,"server-manifest.json"),JsonSerializer.Serialize(new{server="FractalEconomy",protocol=1,handoffProtocol=1,standbyAutostartReady=true,liveClientCutoverReady=true,files}));
                 var probe=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);probe.Start();int port=((System.Net.IPEndPoint)probe.LocalEndpoint).Port;probe.Stop();
                 string settings=Path.Combine(liveFixture,"services.json");ServiceEndpoints.Save($"http://127.0.0.1:{port}",true,0,settings);
-                var nativeManager=new EconomyServerManager(settings,Path.Combine(liveFixture,"World éΔ"));manager=nativeManager;
+                var nativeManager=new EconomyServerManager(settings,Path.Combine(liveFixture,"World Ã©Î”"));manager=nativeManager;
                 EconomyConnection? connected=null;
                 async Task AwaitStandby(){for(int attempt=0;attempt<80;attempt++){connected=await nativeManager.RefreshAsync(client,CancellationToken.None);if(connected.Status is not null)return;await Task.Delay(100);}throw new TimeoutException("Native launcher autostart did not become ready");}
                 CompleteUi(AwaitStandby());Check(connected?.Status is {CheckpointReady:true,NpcAuthorityActive:false,EconomySeconds:0},"Real launcher manager starts an idle native service without advancing another world");
@@ -223,8 +254,13 @@ internal static class Program
         Check(UniverseServerManager.IsFresh(serverState,serverNow),"Fresh server heartbeat is online");
         Check(!UniverseServerManager.IsFresh(serverState,serverNow.AddSeconds(11)),"Stale heartbeat is disconnected");
         Check(!UniverseServerManager.IsFresh(serverState with {Protocol=2},serverNow),"Wrong server protocol rejected");
-        Check(!UniverseServerManager.IsFresh(serverState with {ConnectedClients=9},serverNow),"Server client cap is eight");
+        Check(!UniverseServerManager.IsFresh(serverState with {ConnectedClients=9},serverNow),"Older servers keep their eight slot cap");
         Check(!UniverseServerManager.IsFresh(serverState with {UptimeSeconds=double.PositiveInfinity},serverNow),"Invalid telemetry cannot claim online");
+        var full=serverState with {MaximumClients=64,ConnectedClients=64,Players=Enumerable.Repeat(new UniversePeer("Pilot",5),64).ToArray()};
+        Check(UniverseServerManager.IsFresh(full,serverNow),"Linux heartbeat accepts all 64 clients");
+        Check(!UniverseServerManager.IsFresh(full with {MaximumClients=65},serverNow),"Reject unsupported server capacity");
+        Check(!UniverseServerManager.IsFresh(full with {ConnectedClients=65},serverNow),"Reject client count above capacity");
+        Check(!UniverseServerManager.IsFresh(full with {ConnectedClients=0},serverNow),"Reject roster with incorrect count");
         Check(!UniverseServerManager.IsFresh(serverState with {Players=null},serverNow),"Connected count needs a matching roster");
         Check(UniverseServerManager.FindExecutable(null) is null,"No arena server is substituted for missing FractalVerse");
         Check(UniverseServerManager.UnrealArgument("-FractalVerseSaveDir=C:/Test Install/World")=="-FractalVerseSaveDir=\"C:/Test Install/World\"","Unreal save paths retain spaces");

@@ -1,22 +1,62 @@
 #!/usr/bin/env bash
-# Run the packaged universe on loopback with a separate, persistent WSL save.
+# Install beside LinuxServer under ~/.local/share/ssw/fractalverse.
 set -euo pipefail
 umask 077
-root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
-archive=${1:-"$root/Build/FractalVerse"}
-binary=$(realpath -m -- "$archive/LinuxServer/StarshatterWars/Binaries/Linux/FractalVerse")
-if [[ ! -x $binary ]]; then
-    echo "Missing executable: $binary" >&2
-    exit 1
-fi
-if (( EUID == 0 )); then echo 'Run as your normal WSL user.' >&2; exit 1; fi
-state=${XDG_STATE_HOME:-"$HOME/.local/state"}/ssw/fractalverse
+cd -- "$(dirname -- "$0")"
+binary="$PWD/LinuxServer/StarshatterWars/Binaries/Linux/FractalVerse"
+[[ -x "$binary" && $EUID -ne 0 ]] || { echo 'Missing server or invalid user' >&2; exit 1; }
+port=${1:-17880}
+[[ $port =~ ^[1-9][0-9]{3,4}$ ]] && (( port >= 1024 && port <= 65535 )) || exit 2
+state="$HOME/.local/state/ssw/fractalverse"
 mkdir -p "$state/world"
-exec 9>"$state/instance.lock"
+exec 9>>"$state/instance.lock"
 flock -n 9 || { echo 'Local FractalVerse is already running.' >&2; exit 1; }
-printf '%s\n' '{"schema":1,"revision":1,"economy":{"endpoint":"http://127.0.0.1:18981","autoStartLocal":false}}' > "$state/local-only.json"
+
+# WSL NAT has a separate loopback. Run the same pinned TLS client with
+# independent state so it cannot replace the Windows client's bearer.
+source_dir="$(wslpath -u "${2:?Missing Windows LocalAppData path}")/Fractal Dev Games"
+link="$source_dir/SSW/NL"
+LOCALAPPDATA="$state/link"
+adapter="$LOCALAPPDATA/Fractal Dev Games/FractalEconomy/LocalEconomy"
+tls="$LOCALAPPDATA/Fractal Dev Games/SSW/NL"
+mkdir -p "$tls" "$adapter"
+client="$link/economy_link.py"
+[[ $(sha256sum "$client" | cut -d' ' -f1) == 5bb2e2efe8e40f5f92bcf0d2b9cdd271150414c4c384c41b1e270c0cfda1e23c ]] || exit 3
+host=$(python3 -I - "$source_dir" "$state" "$adapter" <<'PY'
+import json,sys
+from pathlib import Path
+from urllib.parse import urlsplit
+source,state,adapter=map(Path,sys.argv[1:])
+def read(p): return p.read_text(encoding='utf-8-sig')
+settings=json.loads(read(source/'SSW/service-endpoints.json'))
+economy=settings['economy']
+url=urlsplit(read(source/'SSW/NL/monitor.url').strip())
+if economy.get('autoStartLocal') is not False or economy['endpoint'].rstrip('/')!='http://127.0.0.1:18981' or url.scheme!='https' or not url.hostname:
+    sys.exit('Netherlands private link configuration required')
+pin=json.loads(read(source/'FractalEconomy/LocalEconomy/client-world.json'))['worldId']
+target=adapter/'client-world.json'
+if target.exists() and json.loads(read(target))['worldId']!=pin:
+    sys.exit('Economy world changed. Check the local binding.')
+if not target.exists(): target.write_text(json.dumps(dict(worldId=pin)))
+(state/'services.json').write_text(json.dumps(settings))
+print(url.hostname)
+PY
+)
+for f in client.crt client.key server.crt; do ln -sfn "$link/$f" "$tls/$f"; done
+if python3 -I -c 'import zstandard' 2>/dev/null; then ln -sfn "$link/base.json" "$tls/base.json"; fi
+ln -sfn "$adapter" "$state/adapter"
+touch "$state/starting"
+LOCALAPPDATA="$LOCALAPPDATA" python3 -I -B "$client" --host "$host" 9>&- >"$state/link.log" 2>&1 &
+helper=$!
+trap 'kill "$helper" 2>/dev/null || true' EXIT
+for _ in {1..160}; do
+    kill -0 "$helper" 2>/dev/null || { echo "Private link unavailable. See $state/link.log" >&2; exit 4; }
+    if [[ "$adapter/authority.key" -nt "$state/starting" ]]; then break; fi
+    sleep .25
+done
+[[ "$adapter/authority.key" -nt "$state/starting" ]] || exit 4
 cd "$(dirname -- "$binary")"
-exec "$binary" '/Game/Maps/Transition?game=/Script/StarshatterWars.FractalVerseGameMode' \
-    -server -SSWFractalVerseServer -MULTIHOME=127.0.0.1 -port=17884 -unattended -nosound -NullRHI \
+"$binary" '/Game/Maps/Transition?game=/Script/StarshatterWars.FractalVerseGameMode' \
+    -server -SSWFractalVerseServer -MULTIHOME=127.0.0.1 "-port=$port" -unattended -nosound -NullRHI \
     -SSWLogging "-abslog=$state/server.log" "-FractalVerseSaveDir=$state/world" \
-    "-SSWServicesConfig=$state/local-only.json" "-SSWEconomyStateDir=$state/adapter"
+    "-SSWServicesConfig=$state/services.json" "-SSWEconomyStateDir=$state/adapter"

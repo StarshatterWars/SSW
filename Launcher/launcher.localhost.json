@@ -11,6 +11,7 @@
     "readyTimeoutSeconds": 12
   },
   "universeServer": {
+    "useWslUbuntu": true,
     "autoStartLocal": true,
     "permanentStatusUrl": null,
     "port": 17880,

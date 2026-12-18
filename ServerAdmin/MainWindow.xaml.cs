@@ -27,7 +27,7 @@ public partial class MainWindow : Window
   ConnectionLabel.Foreground=new SolidColorBrush(live?Color.FromRgb(100,215,160):Color.FromRgb(225,169,100));
   ClockLabel.Text=live?state!.UniverseUtc??"Awaiting clock":"—";
   RevisionLabel.Text=live?$"Revision {state!.Revision:N0} · Protocol {state.Protocol}":"No confirmed state";
-  ClientsLabel.Text=live?$"{state!.ConnectedClients} / {state.MaximumClients}":"— / 8";
+  ClientsLabel.Text=live?$"{state!.ConnectedClients} / {state.MaximumClients}":"— / 64";
   UptimeLabel.Text=live?TimeSpan.FromSeconds(Math.Max(0,state!.UptimeSeconds)).ToString(@"d\.hh\:mm\:ss"):"—";
   CheckpointLabel.Text=live?(state!.CheckpointReady?"Ready":"Unavailable / simulation suspended"):"Unknown";
   CheckpointTimeLabel.Text=live && state!.LastCheckpointUtc>0?DateTimeOffset.FromUnixTimeSeconds(state.LastCheckpointUtc).ToString("yyyy-MM-dd HH:mm:ss 'GMT'"):"—";
