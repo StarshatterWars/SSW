@@ -1,0 +1,40 @@
+# Carrier frames and planet streaming
+
+18 December 2026. Read-only PTU 5.0.204.47090, change 13416434. The executable matches the [PE inventory](OrionDeckComparison.md). REA identified the binary. A separate local reader scanned printable strings in the PE .rdata section and parsed 1,429,625 ZIP64 central directory names in Data.p4k. No game was started. No game code, geometry or archive payload was imported. Offsets below are hexadecimal file offsets. Names can include unused editor features. They establish vocabulary, not runtime ordering or performance.
+
+## Local grids
+
+| Observation | Where to verify |
+|---|---|
+| Parameter names for base, sphere, box, voxel, CGF, visibility area and component grids | 90ee9e8 through 90eed90 |
+| Child parts and manual transition labels | 911e958 and 9465a40 |
+| Local grid primitive, field, bit voxel, portal and containment labels | 99f67c8 through 99f6860 |
+| Local grid creation and destruction on a physical proxy | 9a42a40 and 9a42b18 |
+| 98 archive paths containing physics followed by zero or one separator and grid, case insensitive | 76 CGF, 11 CGFM, 7 CGA, 4 VVG. Examples include the 890 Jump, Fortune, Syulen elevator and deluxe hangar lifts. Counts are files, not active physics worlds. |
+
+## Smallest useful UE test
+
+Preserve the authoritative ship simulation. OrionDeckMotion.h already measures displacement in the supporting component's frame. OrionMoverComponent.cpp also updates the based contact when a belt moves. OrionTowComponent.cpp measures rolling distance in carrier space. A second transform on top of these would risk double motion.
+
+1. Prototype one carrier frame and one child lift. Use a stable frame identifier independent of the floor tile or streamed actor. Keep Chaos collision in the existing world. Use an explicit doorway volume and a short overlap zone for transfer. Do not transfer on every floor component change.
+2. At the same simulation timestamp, transform local position to world via the old frame, then into the destination. For velocity, add the old frame's linear velocity and angular velocity crossed with the offset from its origin, then subtract those terms for the new frame and rotate the result into its axes. Use radians per second and rigid frames without art scale. Let Mover own passenger movement. Apply the conversion once on authority change.
+3. Test standing, crossing both ways, reversing a lift, jumping and losing the base on a rolling carrier. Compare deck-relative slip and 95th percentile frame time to the current implementation. For network tests include the frame and its revision in the same update as the local pose. Reject stale transfers. Keep lift and threshold collision available for an unseen passenger.
+4. For performance, index equipment by deck and compartment. Refresh membership on door or lift events. Only deactivate unoccupied props outside occupied and adjacent cells. A coordinate change alone saves no render work.
+
+## Genesis and terrain
+
+CIG describes Genesis as a suite in [Brave New Worlds](https://www.youtube.com/watch?v=wYvPpQ25XGc). The 24 archive matches for Genesis occur under Objects, Animations or UI and include Starliner content. They are not evidence of a standalone terrain package. The PTU contains more specific BiomeBuilder labels.
+
+| Observation | Offset |
+|---|---|
+| Planet biome cache creation | 90b4cd0 |
+| Invalidation of overlapping scattered objects | 90b4678 |
+| Scattering, slope and decals | 90b4f38, 90b5400, 90b5608 |
+| Spawn cell cleanup and initialization | 90b5868 and 90b6b18 |
+| Physics pre-spawn for bubble positions | 90b5f28 |
+
+The connection between these particular labels and the public Genesis presentation is an inference. No cache size, spawn distance, procedural algorithm or server policy was recovered.
+
+For SSW, use HyperPlanetClimate.cpp's biome weights, slope and elevation as inputs for deterministic ground cells. Key each cell by system, body, integer surface coordinates and generation revision. Keep changing weather and lighting outside the static placement seed. Exclude runways and authored bases before placement. Build candidate transforms on workers from immutable snapshots. Install grouped instances on the game thread with a frame budget. Warm collision along the predicted landing path first, then decorative instances. Evict after leaving a wider radius and discard stale worker results. Verify identical placement on return, no runway collisions, bounded memory during repeated flyovers and no change to space-only missions.
+
+This is a feasibility review. The new lift handoff and planet cell cache have not been implemented or benchmarked.

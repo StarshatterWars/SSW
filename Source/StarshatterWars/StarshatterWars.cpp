@@ -1,5 +1,11 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 #include "StarshatterWars.h"
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#include "RHIGlobals.h"
+#include "RenderingThread.h"
+#include "UObject/GarbageCollection.h"
+#endif
 #include "PerformanceCapture.h"
 #include "Components/ActorComponent.h"
 #include "Engine/World.h"
@@ -20,6 +26,38 @@
 class FStarshatterWarsModule final : public FDefaultGameModuleImpl
 {
     FDelegateHandle PreviewTearDownHandle;
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+    FDelegateHandle TestCleanupHandle;
+    int64 NextCleanupGiB = 144;
+    int64 CleanupStartGiB = 0;
+    uint64 CheckAfterFrame = 0;
+
+    // Each rendered preview world can reserve multiple 2 GiB GPUScene buffers.
+    // Collect retired worlds between unattended tests, never during gameplay.
+    void ReleaseRetiredTestScenes(FAutomationTestBase* Test)
+    {
+        if (!IsInGameThread() || !Test || !Test->GetBeautifiedTestName().StartsWith(TEXT("Starshatter."))) return;
+        auto ReservedGiB = [] { return FPlatformAtomics::AtomicRead(&GRHIGlobals.ReservedResources.VirtualSize) >> 30; };
+        const int64 Current = ReservedGiB();
+        if (CheckAfterFrame && GFrameCounter >= CheckAfterFrame)
+        {
+            UE_LOG(LogTemp, Display, TEXT("SSW test scene cleanup, reserved virtual GiB %lld -> %lld after pool retirement"),
+                CleanupStartGiB, Current);
+            CheckAfterFrame = 0;
+            if (Current < 144) NextCleanupGiB = 144;
+        }
+        if (Current < NextCleanupGiB || IsGarbageCollecting()) return;
+        CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true);
+        FlushRenderingCommands();
+        // UE 5.8's RDG pool can retain unused buffers for 30 frames after teardown.
+        // Avoid collecting on every test if a high reservation belongs to a live scene.
+        CleanupStartGiB = Current;
+        CheckAfterFrame = GFrameCounter + 40;
+        NextCleanupGiB = Current + 32;
+        UE_LOG(LogTemp, Display, TEXT("SSW test scene cleanup after %s at %lld virtual GiB"),
+            *Test->GetBeautifiedTestName(), Current);
+    }
+#endif
 
     static void UnregisterPreviewComponents(UWorld* World)
     {
@@ -44,6 +82,10 @@ public:
     virtual void StartupModule() override
     {
         FDefaultGameModuleImpl::StartupModule();
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+        if (FApp::IsUnattended() && !IsRunningCommandlet())
+            TestCleanupHandle = FAutomationTestFramework::Get().OnTestEndEvent.AddRaw(this, &FStarshatterWarsModule::ReleaseRetiredTestScenes);
+#endif
         SSWPerformanceCapture::Initialize();
         PreviewTearDownHandle = FWorldDelegates::OnWorldBeginTearDown.AddStatic(&UnregisterPreviewComponents);
 #if UE_SERVER && defined(SSW_FRACTALVERSE)
@@ -76,6 +118,10 @@ public:
     {
         FWorldDelegates::OnWorldBeginTearDown.Remove(PreviewTearDownHandle);
         SSWPerformanceCapture::Shutdown();
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+        if (TestCleanupHandle.IsValid())
+            FAutomationTestFramework::Get().OnTestEndEvent.Remove(TestCleanupHandle);
+#endif
         FDefaultGameModuleImpl::ShutdownModule();
     }
 };
