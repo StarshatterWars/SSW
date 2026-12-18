@@ -27,6 +27,8 @@ for node in graph.get_editor_property("nodes"):
 if selectors.keys() != budgets.keys():
     raise ValueError("Review the new graph spawners before baking " + str(selectors))
 output = Path(ue.Paths.project_dir()) / "Source/StarshatterWars/Hyper/HyperForestLayers.inl"
-output.write_text("".join('    {TEXT("%s"),%d.f,%d.f},\n' % (selectors[key], *budget)
-                          for key, budget in budgets.items()), encoding="utf-8")
+generated = "".join('    {TEXT("%s"),%d.f,%d.f},\n' % (selectors[key], *budget)
+                          for key, budget in budgets.items())
+if not output.exists() or output.read_text() != generated:
+    output.write_text(generated, encoding="utf-8")
 ue.log("Baked Hyper PCG mesh selectors " + str(selectors))
