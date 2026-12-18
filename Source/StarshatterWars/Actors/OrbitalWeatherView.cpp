@@ -1,6 +1,7 @@
 #include "SystemSceneBuilder.h"
 #include "OrbitalWeather.h"
 #include "OrbitalBody.h"
+#include "BodyRotation.h"
 #include "StarSystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "WorldScapeRoot.h"
@@ -17,7 +18,8 @@ struct FOrbitalWeatherView
     TWeakObjectPtr<UMaterialInstanceDynamic> Material;
     TWeakObjectPtr<UTexture2D> Texture;
     TFuture<TArray<uint8>> Pending;
-    FString Requested, Displayed;
+    FString Requested, Displayed, SeasonBody;
+    double SeasonTime = 0., Declination = 0.;
     double RequestedAt = 0., DisplayedAt = 0.;
 };
 
@@ -117,10 +119,26 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
     if (!Shell || !Material) return;
     const double Now=StarSystem::GetStardate();
     const double Rate=Target->Rotation()>0. ? UE_DOUBLE_TWO_PI/Target->Rotation() : 0.;
-    const double Phase=bFixed ? 0. : -FMath::Fmod(Now*Rate,UE_DOUBLE_TWO_PI);
-    const auto* Star=Target->GetType()==Orbital::MOON ? Target->Primary()->Primary() : Target->Primary();
+    const auto* Planet=Target->GetType()==Orbital::MOON ? Target->Primary() : Target;
+    const auto* Star=Planet->Primary();
     if (!Star) { HideOrbitalWeather(); return; }
-    const FVector Light=(Star->Location()-Target->Location()).GetSafeNormal();
+    // WorldScape pins surface sites. In that frame the sun must travel
+    // around the globe even though the texture stays fixed to the terrain.
+    const double Spin=BodyRotation::Phase(*Target,Now);
+    const double Phase=bFixed ? 0. : Spin;
+    const FVector Equatorial=BodyRotation::EquatorialSun(Star->Location()-Planet->Location(),
+        FMath::DegreesToRadians(Planet->InclinationDegrees()),Planet->Retrograde() ? -Target->Tilt() : Target->Tilt());
+    if (State.SeasonBody!=Key || FMath::Abs(Now-State.SeasonTime)>=300.)
+    {
+        State.SeasonBody=Key;
+        State.SeasonTime=Now;
+        State.Declination=HyperPlanetClimate::SolarYear(Target,Now).Declination;
+    }
+    const double Declination=State.Declination;
+    const double Longitude=FMath::Atan2(Equatorial.Y,Equatorial.X)-Spin;
+    const FVector BodySun(FMath::Cos(Longitude)*FMath::Cos(Declination),
+        FMath::Sin(Longitude)*FMath::Cos(Declination),FMath::Sin(Declination));
+    const FVector Light=FQuat(FVector::UpVector,Phase).RotateVector(BodySun);
     if (State.Pending.IsValid() && State.Pending.IsReady())
     {
         auto Pixels=State.Pending.Get();
@@ -157,8 +175,7 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
         State.RequestedAt=Now;
         const OrbitalWeather::FInput Input{FCrc::StrCrc32(*Key),Target->Radius(),Now,
             Target->Retrograde() ? -Rate : Rate, Survey.MeanHumidity, Survey.MeanCelsius,
-            HyperPlanetClimate::SolarYear(Target,Now).Declination,
-            FQuat(FVector::UpVector,-Phase).RotateVector(Light),Survey.Classification==EPlanetSurveyClass::H};
+            Declination,BodySun,Survey.Classification==EPlanetSurveyClass::H};
         State.Pending=Async(EAsyncExecution::ThreadPool,[Input,bClouds]()
         {
             if (bClouds) return OrbitalWeather::Raster(Input);

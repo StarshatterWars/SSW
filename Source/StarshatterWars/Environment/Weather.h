@@ -23,6 +23,8 @@
 
 // +--------------------------------------------------------------------+
 
+namespace PlanetFront { struct FSample; struct FSystems; }
+
 class Weather
 {
 public:
@@ -43,6 +45,25 @@ public:
 	virtual void      Update();
     void ApplyState(STATE NewState);
 
+    // Immutable forcing shared by the simulation and orbital raster workers.
+    struct FForcing
+    {
+        uint32 Seed;
+        double Radius, Time, Rate, Humidity, Celsius, Declination;
+        FVector Sun;
+        bool bDust;
+    };
+    static PlanetFront::FSample ForecastAt(const FForcing& Input, FVector Point,
+        double Elevation = 0., const PlanetFront::FSystems* Prepared = nullptr);
+    // Wind components are local north, up, east in metres per second.
+    void ApplyForecast(const PlanetFront::FSample& Sample, bool bDust);
+    double FrontStrength() const { return Strength; }
+    double CloudCover() const { return Cover; }
+    double CirrusCover() const { return Cirrus; }
+    double RelativeHumidity() const { return Moisture; }
+    bool IsDust() const { return Dust; }
+    FVector WindAtHeight(double MetresAboveGround) const;
+
 	// accessors:
 	STATE             State()           const { return state; }
 	Text              Description()     const;
@@ -53,6 +74,12 @@ public:
 
 	void              SetPeriod(double p) { period = p; }
 	void              SetChance(int n, double c);
+
+private:
+    double Strength = -1., Cover = 0., Cirrus = 0., Moisture = 0.;
+    FVector GroundWind = FVector::ZeroVector;
+    FVector UpperWind = FVector::ZeroVector;
+    bool Dust = false;
 
 protected:
 	void              NormalizeChances();

@@ -32,6 +32,26 @@ namespace HyperSurfaceWeather
         }
     }
 
+    // Apply once to a fresh climate sample, after local terrain adjustments.
+    inline void ApplyForecast(FPlanetClimateSample& Climate, const Weather& Conditions)
+    {
+        const double Front = Conditions.FrontStrength();
+        const auto Family = HyperBiomes::Match(Climate.Biome);
+        if (Front < 0. || !Family.HasSurfaceWeather()) return;
+        Climate.WeatherState = Conditions.State();
+        Climate.Humidity = FMath::Lerp(Climate.Humidity, Conditions.RelativeHumidity(), .6);
+        Climate.Fog = FMath::Lerp(Climate.Fog, .70 * Front, .55);
+        Climate.Sunlight *= 1. - .15 * Front - .10 * Conditions.CloudCover() - .05 * Conditions.CirrusCover();
+        const bool bDry = Conditions.IsDust() || Family.Has(HyperBiomes::EFamily::Desert);
+        const bool bSnow = Climate.TemperatureCelsius <= 1.;
+        Climate.Precipitation = ESurfacePrecipitation::None;
+        if (Climate.WeatherState == Weather::STORM)
+            Climate.Precipitation = bDry ? ESurfacePrecipitation::Sand :
+                bSnow ? ESurfacePrecipitation::Snow : ESurfacePrecipitation::HeavyRain;
+        else if (Climate.WeatherState == Weather::OVERCAST && !bDry && Climate.Humidity > .56)
+            Climate.Precipitation = bSnow ? ESurfacePrecipitation::Snow : ESurfacePrecipitation::Rain;
+    }
+
     inline void ApplyLocalClimate(FPlanetClimateSample& Climate, float Warmth, float Moisture)
     {
         if (!FMath::IsFinite(Warmth) || !FMath::IsFinite(Moisture) ||

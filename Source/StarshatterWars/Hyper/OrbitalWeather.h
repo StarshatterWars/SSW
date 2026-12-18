@@ -5,13 +5,7 @@
 namespace OrbitalWeather
 {
     constexpr int32 Width = 512, Height = 256;
-    struct FInput
-    {
-        uint32 Seed;
-        double Radius, Time, Rate, Humidity, Celsius, Declination;
-        FVector Sun;
-        bool bDust;
-    };
+    using FInput = Weather::FForcing;
 
     inline TArray<uint8> Raster(const FInput& Input)
     {
@@ -26,9 +20,7 @@ namespace OrbitalWeather
             {
                 const double L = ((X+.5)/Width-.5)*UE_DOUBLE_TWO_PI;
                 const FVector P(Ring*FMath::Cos(L), Ring*FMath::Sin(L), Z);
-                const auto Sample = PlanetFront::Evaluate(Input.Seed,P,Input.Radius,Input.Time,
-                    Input.Humidity,Input.Celsius,Input.Declination,
-                    FMath::Max(0.,FVector::DotProduct(P,Input.Sun)),0.,Input.bDust,Input.Rate,&Systems);
+                const auto Sample = Weather::ForecastAt(Input,P,0.,&Systems);
                 const auto Texture=[](const FVector& Parcel)
                 {
                     return .32*FMath::PerlinNoise3D(Parcel*13.) + .22*FMath::PerlinNoise3D(Parcel*30.) +

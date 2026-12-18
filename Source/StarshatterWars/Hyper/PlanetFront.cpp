@@ -1,9 +1,19 @@
 #include "PlanetFront.h"
 #include "TerrainRegion.h"
+#include "Terrain.h"
 #include "OrbitalBody.h"
 #include "HyperPlanetClimate.h"
 #include "HyperBiomes.h"
 #include "Misc/Crc.h"
+
+void TerrainRegion::UpdateWeatherObserver(const FVector& Position, const Terrain& Ground)
+{
+    const FVector2D NorthEast(Position.X,Position.Z);
+    if (Position.ContainsNaN() || (WeatherTime.IsSet() &&
+        (WeatherPosition-NorthEast).SizeSquared()<10000. &&
+        FMath::Abs(StarSystem::GetStardate()-WeatherTime.GetValue())<10.)) return;
+    RefreshWeather(NorthEast,Ground.Height(Position.X,Position.Z));
+}
 
 void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
 {
@@ -14,8 +24,6 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
     WeatherTime = Now;
     WeatherPosition = NorthEast;
     WeatherElevation = Elevation;
-    WeatherStrength = -1.;
-    WeatherWind = FVector::ZeroVector;
     if (weather_profile == TEXT("Clear"))
     {
         weather.ApplyState(Weather::CLEAR);
@@ -57,13 +65,21 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
         if (!Along.IsNearlyZero()) Point = Anchor * FMath::Cos(Angle) + Along * FMath::Sin(Angle);
     }
     const uint32 Seed = FCrc::StrCrc32(*(SystemName + TEXT("/") + BodyName));
-    const auto Front = PlanetFront::Evaluate(Seed, Point, RadiusMetres, Now, Climate.Humidity,
-        Climate.TemperatureCelsius, Climate.SolarDeclination, FMath::Clamp(Climate.DirectionToSun.Z,0.,1.),
-        Elevation, weather_profile.Contains(TEXT("Dust")),
-        primary->Rotation()>0. ? (primary->Retrograde() ? -1. : 1.)*UE_DOUBLE_TWO_PI/primary->Rotation() : 0.);
-    WeatherStrength = Front.Strength;
+    const bool Dust=weather_profile.Contains(TEXT("Dust")) || Survey.Classification==EPlanetSurveyClass::H;
+    const double Rate=primary->Rotation()>0. ? (primary->Retrograde() ? -1. : 1.)*UE_DOUBLE_TWO_PI/primary->Rotation() : 0.;
     const FVector North(-Meridian.Z,0.,Meridian.X);
-    WeatherWind = HasSurfaceSite() ? OrbitalVectorToSurface(Front.WindMps)
-        : FVector(FVector::DotProduct(North, Front.WindMps),0.,-Front.WindMps.Y);
-    weather.ApplyState(Front.State);
+    // The authored terrain basis can rotate independently of geographic north.
+    const double Longitude=FMath::Atan2(Anchor.Y,Anchor.X)+(Climate.LocalHour-12.)*UE_DOUBLE_TWO_PI/24.;
+    const double CosDec=FMath::Cos(Climate.SolarDeclination);
+    const FVector Sun(FMath::Cos(Longitude)*CosDec,FMath::Sin(Longitude)*CosDec,FMath::Sin(Climate.SolarDeclination));
+    const Weather::FForcing Input{Seed,RadiusMetres,Now,Rate,Climate.Humidity,Climate.TemperatureCelsius,
+        Climate.SolarDeclination,Sun,Dust};
+    auto Front=Weather::ForecastAt(Input,Point,Elevation);
+    const auto ToSurface=[&](FVector V)
+    {
+        return HasSurfaceSite() ? OrbitalVectorToSurface(V) : FVector(FVector::DotProduct(North,V),0.,-V.Y);
+    };
+    Front.WindMps=ToSurface(Front.WindMps);
+    Front.UpperWindMps=ToSurface(Front.UpperWindMps);
+    weather.ApplyForecast(Front,Dust);
 }

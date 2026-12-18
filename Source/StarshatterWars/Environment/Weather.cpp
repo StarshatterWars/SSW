@@ -17,6 +17,7 @@
 */
 
 #include "Weather.h"
+#include "PlanetFront.h"
 #include "StarSystem.h"
 #include "Game.h"
 
@@ -118,8 +119,48 @@ Weather::Update()
 	ApplyState(state);
 }
 
+PlanetFront::FSample Weather::ForecastAt(const FForcing& Input, FVector Point,
+    double Elevation, const PlanetFront::FSystems* Prepared)
+{
+    if (Point.ContainsNaN() || !Point.Normalize() || !FMath::IsFinite(Input.Radius) ||
+        Input.Radius<=0. || !FMath::IsFinite(Input.Time) || !FMath::IsFinite(Elevation)) return {};
+    auto Front=PlanetFront::Evaluate(Input.Seed,Point,Input.Radius,Input.Time,
+        Input.Humidity,Input.Celsius,Input.Declination,
+        FMath::Clamp(FVector::DotProduct(Point,Input.Sun),0.,1.),Elevation,Input.bDust,Input.Rate,Prepared);
+    if (Input.bDust) Front.Cirrus=0.;
+    if (Front.State==CLEAR && Front.Cirrus>.27) Front.State=HIGH_CLOUDS;
+    return Front;
+}
+
+FVector Weather::WindAtHeight(double Height) const
+{
+    return FMath::Lerp(GroundWind,UpperWind,FMath::SmoothStep(1500.,10000.,Height));
+}
+
+void Weather::ApplyForecast(const PlanetFront::FSample& Sample, bool bDust)
+{
+    ApplyState(Sample.State);
+    Strength=Sample.Strength;
+    Cover=Sample.Cloud;
+    Cirrus=Sample.Cirrus;
+    Moisture=Sample.Humidity;
+    GroundWind=Sample.WindMps;
+    UpperWind=Sample.UpperWindMps;
+    Dust=bDust;
+    if (state==STORM)
+    {
+        visibility=FMath::Lerp(.5,.25,FMath::SmoothStep(.62,1.,Strength));
+        ceiling=FMath::Lerp(7500.,2200.,FMath::SmoothStep(.62,1.,Strength));
+    }
+}
+
 void Weather::ApplyState(STATE NewState)
 {
+    // A scripted transition must not inherit an earlier storm.
+    Strength=-1.;
+    Cover=Cirrus=Moisture=0.;
+    GroundWind=UpperWind=FVector::ZeroVector;
+    Dust=false;
     state = NewState;
     switch (state) {
 	default:

@@ -410,6 +410,15 @@ SimRegion::ExecFrame(double seconds)
     sim_time = Game::GetGameTime();
     if (orbital_region) location = orbital_region->Location();
 
+    // A camera cut to another aircraft must not change the mission weather.
+    if (active && terrain && sim)
+    {
+        auto* Pilot = sim->GetPlayerShip();
+        if (Pilot && Pilot->GetRegion() == this)
+            if (auto* Site = terrain->GetRegion())
+                Site->UpdateWeatherObserver(Pilot->GetLocation(), *terrain);
+    }
+
     // Stars45 updated asteroids in the active region's sky pass.
     if (active) {
         ListIter<Asteroid> Rock = asteroids;

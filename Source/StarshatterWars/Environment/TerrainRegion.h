@@ -42,9 +42,10 @@ public:
 	// operations:
     virtual void Update() override;
     FVector PredictLocation(double DeltaSeconds) const override;
+    void UpdateWeatherObserver(const FVector& Position, const class Terrain& Ground);
     void RefreshWeather(FVector2D NorthEast, double Elevation);
-    double FrontStrength() const { return WeatherStrength; }
-    FVector SurfaceWindMps() const { return WeatherWind; }
+    double FrontStrength() const { return weather.FrontStrength(); }
+    FVector SurfaceWindMps() const { return weather.WindAtHeight(0.); }
     void SetSurfaceSiteOffset(const FVector& Offset);
     const FString& SurfaceMaterial() const { return surface_material; }
     double SurfaceSunIntensity() const { return surface_sun_intensity; }
@@ -98,9 +99,7 @@ public:
 protected:
     TOptional<FVector> SurfaceSiteOffset;
     FVector2D WeatherPosition = FVector2D::ZeroVector;
-    FVector WeatherWind = FVector::ZeroVector;
     double WeatherElevation = 0.;
-    double WeatherStrength = -1.;
     TOptional<double> WeatherTime;
     FString surface_material, biome_profile, weather_profile;
     double surface_sun_intensity = 4.0;

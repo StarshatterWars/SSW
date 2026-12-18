@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #include "OrbitalWeather.h"
+#include "HyperSurfaceWeather.h"
 #include "GameStructs.h"
 #include "Engine/DataTable.h"
 #include "HyperClimateData.h"
@@ -19,6 +20,7 @@
 #include "AssetCompilingManager.h"
 #endif
 #include "TerrainRegion.h"
+#include "Terrain.h"
 #include "OrbitalBody.h"
 #include "Misc/Paths.h"
 #include "Misc/PackageName.h"
@@ -109,6 +111,36 @@ bool FGlobalFrontTest::RunTest(const FString&)
     TestTrue(TEXT("Storm affects simulation visibility"),WeatherModel.Visibility()<1. && WeatherModel.Ceiling()>0.);
     WeatherModel.ApplyState(Weather::CLEAR);
     TestEqual(TEXT("Visibility recovers"),WeatherModel.Visibility(),1.);
+    const Weather::FForcing Forcing{12451,6371000.,12345.,.00007,.7,18.,.21,A,false};
+    const PlanetFront::FSystems Prepared(Forcing.Seed,Forcing.Time,Forcing.Rate);
+    const auto Local = Weather::ForecastAt(Forcing,A);
+    const auto Orbital = Weather::ForecastAt(Forcing,A,0.,&Prepared);
+    TestTrue(TEXT("Raster and observer share the same forecast"), Local.State==Orbital.State &&
+        Local.Cloud==Orbital.Cloud && Local.WindMps.Equals(Orbital.WindMps) && Local.UpperWindMps.Equals(Orbital.UpperWindMps));
+    PlanetFront::FSample Storm;
+    Storm.State=Weather::STORM;
+    Storm.Strength=1.;
+    Storm.Cloud=.8;
+    Storm.Humidity=.9;
+    Storm.WindMps=FVector(2.,0.,3.);
+    Storm.UpperWindMps=FVector(8.,0.,41.);
+    WeatherModel.ApplyForecast(Storm,true);
+    TestTrue(TEXT("Storm visibility and ceiling respond to strength"),WeatherModel.Visibility()==.25 && WeatherModel.Ceiling()==2200.);
+    TestTrue(TEXT("Ground to jet transition"),WeatherModel.WindAtHeight(0.)==Storm.WindMps &&
+        WeatherModel.WindAtHeight(5750.).Equals((Storm.WindMps+Storm.UpperWindMps)*.5) &&
+        WeatherModel.WindAtHeight(11000.)==Storm.UpperWindMps);
+    FPlanetClimateSample Surface;
+    Surface.Biome=TEXT("Grassland");
+    Surface.TemperatureCelsius=20.;
+    HyperSurfaceWeather::ApplyForecast(Surface,WeatherModel);
+    TestTrue(TEXT("Dust front suppresses rain"),Surface.Precipitation==ESurfacePrecipitation::Sand && Surface.Sunlight<1.);
+    WeatherModel.ApplyForecast(Storm,false);
+    Surface.TemperatureCelsius=-5.;
+    HyperSurfaceWeather::ApplyForecast(Surface,WeatherModel);
+    TestTrue(TEXT("Freezing front produces snow"),Surface.Precipitation==ESurfacePrecipitation::Snow);
+    WeatherModel.ApplyState(Weather::CLEAR);
+    TestTrue(TEXT("Scripted state clears forecast"),WeatherModel.FrontStrength()<0. &&
+        WeatherModel.CloudCover()==0. && WeatherModel.WindAtHeight(12000.).IsZero());
     StarSystem System("Janus",FVector::ZeroVector);
     auto* Planet = new OrbitalBody(&System,"Janek",Orbital::PLANET,6.e24,5.4e6,0);
     System.AddBody(Planet);
@@ -121,7 +153,8 @@ bool FGlobalFrontTest::RunTest(const FString&)
     TestTrue(TEXT("Janek receives a finite front and wind"),Strength>=0. && Strength<=1. && !Site->SurfaceWindMps().ContainsNaN());
     Site->RefreshWeather(FVector2D(1.,1.),543.);
     TestEqual(TEXT("Small movement reuses the forecast"),Site->FrontStrength(),Strength);
-    Site->RefreshWeather(FVector2D(200000.,50000.),542.);
+    Terrain Ground(Site);
+    Site->UpdateWeatherObserver(FVector(200000.,3000.,50000.),Ground);
     TestTrue(TEXT("Crossing sectors refreshes the forecast"),Site->FrontStrength()!=Strength);
     return true;
 }
