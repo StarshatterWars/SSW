@@ -8,6 +8,20 @@ binary="$PWD/LinuxServer/StarshatterWars/Binaries/Linux/FractalVerse"
 port=${1:-17880}
 [[ $port =~ ^[1-9][0-9]{3,4}$ ]] && (( port >= 1024 && port <= 65535 )) || exit 2
 state="$HOME/.local/state/ssw/fractalverse"
+extra=()
+if [[ ${3:-} == --flight-test ]]; then
+    # The test server uses a separate checkpoint and a copy of a previously verified fixture.
+    [[ "$port" == 17883 && -d "$HOME/fvcheck/legacy" ]] || exit 2
+    state="$HOME/fvcheck/flight"
+    extra=(-FractalVerseFlightProbe -FractalVerseImportLegacyPilots "-FractalVerseLegacySaveDir=$HOME/fvcheck/legacy" -FractalVerseTestSeconds=1200)
+elif [[ ${3:-} == --practice ]]; then
+    # Separate from both the persistent universe and the automated drone encounter.
+    state="$state/practice"
+    [[ -d "$state/legacy" ]] || { echo 'Missing practice pilot fixture' >&2; exit 2; }
+    extra=(-FractalVerseImportLegacyPilots "-FractalVerseLegacySaveDir=$state/legacy")
+elif [[ $# -gt 2 ]]; then
+    exit 2
+fi
 mkdir -p "$state/world"
 exec 9>>"$state/instance.lock"
 flock -n 9 || { echo 'Local FractalVerse is already running.' >&2; exit 1; }
@@ -57,6 +71,6 @@ done
 [[ "$adapter/authority.key" -nt "$state/starting" ]] || exit 4
 cd "$(dirname -- "$binary")"
 "$binary" '/Game/Maps/Transition?game=/Script/StarshatterWars.FractalVerseGameMode' \
-    -server -SSWFractalVerseServer -MULTIHOME=127.0.0.1 "-port=$port" -unattended -nosound -NullRHI \
+    "${extra[@]}" -server -SSWFractalVerseServer -MULTIHOME=127.0.0.1 "-port=$port" -unattended -nosound -NullRHI \
     -SSWLogging "-abslog=$state/server.log" "-FractalVerseSaveDir=$state/world" \
     "-SSWServicesConfig=$state/services.json" "-SSWEconomyStateDir=$state/adapter"

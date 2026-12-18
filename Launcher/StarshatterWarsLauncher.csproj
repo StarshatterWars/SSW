@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <DefineConstants Condition="'$(SSWPackageProbe)' == 'true'">$(DefineConstants);SSW_PACKAGE_PROBE</DefineConstants>
+    <DefineConstants Condition="'$(SSWLocalFlight)' == 'true'">$(DefineConstants);SSW_LOCAL_FLIGHT</DefineConstants>
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>

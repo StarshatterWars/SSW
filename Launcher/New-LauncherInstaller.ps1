@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory)][string]$Wix,
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.0.24',
     [string]$LauncherConfig,
+    [switch]$LocalFlight,
     [string]$ApacheArchive
 )
 $ErrorActionPreference = 'Stop'
@@ -11,7 +12,7 @@ $output = Join-Path $root 'Build/LauncherInstaller'
 New-Item -ItemType Directory -Path $payload, $output -Force | Out-Null
 if ($ApacheArchive) { & (Join-Path $PSScriptRoot 'New-LocalFeedServerBundle.ps1') -Archive $ApacheArchive }
 else { & (Join-Path $PSScriptRoot 'New-LocalFeedServerBundle.ps1') }
-dotnet publish (Join-Path $PSScriptRoot 'StarshatterWarsLauncher.csproj') -c Release -r win-x64 --self-contained true -p:DebugType=None "-p:Version=$Version" -o $payload
+dotnet publish (Join-Path $PSScriptRoot 'StarshatterWarsLauncher.csproj') -c Release -r win-x64 --self-contained true -p:DebugType=None "-p:Version=$Version" "-p:SSWLocalFlight=$($LocalFlight.IsPresent)" -o $payload
 if ($LASTEXITCODE -ne 0) { throw 'Launcher publish failed' }
 if ($LauncherConfig) {
     Copy-Item -LiteralPath $LauncherConfig -Destination (Join-Path $payload 'launcher.json') -Force

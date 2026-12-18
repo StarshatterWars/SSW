@@ -290,6 +290,7 @@ public:
 
 protected:
     virtual bool CanUseNetworkFlight() const { return true; }
+    void SendFlightControls(const FVector& Rotation, const FVector& Translation, float Throttle, bool Augmenter, bool Primary);
     virtual bool ShouldPollFlightInput() const { return true; }
     virtual bool CanSendNetworkCommand() const { return HasAuthority(); }
     virtual bool UsesVerifiedPilotIdentity() const { return false; }
@@ -334,6 +335,9 @@ private:
     double NextFlightInput = 0.0;
     double FlightThrottle = 0.0;
     FVector PendingTranslation = FVector::ZeroVector;
+    FVector RotationIntegral = FVector::ZeroVector;
+    float RotationSeconds = 0.f;
+    bool PreviousMouseSteering = false;
     UPROPERTY(Transient) TObjectPtr<UEnhancedInputComponent> FlightInputComponent;
     UPROPERTY(Transient) TArray<TObjectPtr<UInputMappingContext>> FlightInputContexts;
     UPROPERTY(Transient) TMap<FName, TObjectPtr<UInputAction>> FlightActions;
@@ -382,6 +386,13 @@ private:
         FString Sector;
         ssw::prediction::Track<FVector> Location;
         FQuat Facing = FQuat::Identity;
+        FVector AngularVelocity = FVector::ZeroVector;
+        FQuat PredictedFacing(double Now) const
+        {
+            // Extrapolate at most one nominal snapshot, then hold through a loss burst.
+            const double Age = FMath::Clamp(Now - Location.Received + Location.Late, 0., .1);
+            return AngularVelocity.IsNearlyZero() ? Facing : FQuat::MakeFromRotationVector(AngularVelocity * Age) * Facing;
+        }
     };
     TMap<int64, FViewTrack> FlightTracks;
     UPROPERTY(Transient) TMap<int64, TObjectPtr<AShipActor>> RemoteFighters;

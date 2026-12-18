@@ -80,7 +80,11 @@ internal sealed class UniverseServerManager : IDisposable
         if (proc.ExitCode != 0 || !System.Text.RegularExpressions.Regex.IsMatch(home, @"^/home/[a-zA-Z0-9_-]+$"))
             throw new IOException("FractalVerse needs a non-root Ubuntu user.");
         return wslWorld = Path.Combine(@"\\wsl.localhost\Ubuntu",home.TrimStart('/').Replace('/','\\'),
-            ".local","state","ssw","fractalverse","world");
+            ".local","state","ssw","fractalverse",
+#if SSW_LOCAL_FLIGHT
+            "practice",
+#endif
+            "world");
     }
 
     private async Task<UniverseConnection> RefreshWslAsync(UniverseServerSettings settings,CancellationToken token)
@@ -103,9 +107,18 @@ internal sealed class UniverseServerManager : IDisposable
         if (started is null && settings.AutoStartLocal)
         {
             if (settings.Port is <1024 or >65535) return new("SERVER CONFIGURATION","Invalid WSL port.");
-            var start=WslStart("/bin/bash",".local/share/ssw/fractalverse/run_wsl.sh",
+            var start=WslStart("/bin/bash",
+#if SSW_LOCAL_FLIGHT
+                ".local/share/ssw/fractalverse/smooth/run_wsl.sh",
+#else
+                ".local/share/ssw/fractalverse/run_wsl.sh",
+#endif
                 settings.Port.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+#if SSW_LOCAL_FLIGHT
+                , "--practice"
+#endif
+                );
             started=Process.Start(start) ?? throw new IOException("WSL FractalVerse could not start.");
             localSelected=true;
         }

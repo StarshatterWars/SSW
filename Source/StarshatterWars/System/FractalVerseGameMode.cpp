@@ -333,7 +333,7 @@ void AFractalVerseController::ServerSelfDestruct_Implementation()
 bool AFractalVerseController::ShouldPollFlightInput() const
 {
 #if !UE_BUILD_SHIPPING
-    if(FParse::Param(FCommandLine::Get(),TEXT("FractalVerseFlightProbe"))) return false;
+    if(!bProbeComplete && FParse::Param(FCommandLine::Get(),TEXT("FractalVerseFlightProbe"))) return false;
 #endif
     return true;
 }
@@ -345,15 +345,34 @@ void AFractalVerseController::TickFlightProbe()
     if(!HasFlightPresentation()) return;
     const double Now=FPlatformTime::Seconds(); if(ProbeStart==0) ProbeStart=Now;
     const double Elapsed=Now-ProbeStart;
+    if (bProbeComplete)
+    {
+        // Inject axis events through the normal Enhanced Input path after returning control.
+        if (!FParse::Param(FCommandLine::Get(),TEXT("FractalVerseMouseProbe")) || MouseTestStart < 0) return;
+        if (MouseTestStart == 0) { MouseTestStart=Now; MouseStartHeading=Fighter->Heading; }
+        const double T=Now-MouseTestStart;
+        if (T >= 2 && MouseYawHeading.IsNearlyZero()) MouseYawHeading=Fighter->Heading;
+        if (T < .6 || (T >= 2 && T < 2.6))
+            InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),
+                T < 2 ? EKeys::MouseX : EKeys::MouseY, 2.f, GetWorld()->GetDeltaSeconds(), 1, FPlatformTime::Cycles64()));
+        if (T >= 4)
+        {
+            const double YawChange=FVector::Distance(MouseStartHeading,MouseYawHeading);
+            const double PitchChange=FVector::Distance(MouseYawHeading,Fighter->Heading);
+            UE_LOG(LogTemp,Display,TEXT("[FractalVerseMouseProbe] horizontal=%.6f vertical=%.6f start=%s yaw=%s final=%s"),
+                YawChange,PitchChange,*MouseStartHeading.ToString(),*MouseYawHeading.ToString(),*Fighter->Heading.ToString());
+            MouseTestStart=-1;
+        }
+        return;
+    }
     const auto* Target=Contacts->FindByPredicate([](const auto& Entry){return Entry.Name==TEXT("FractalVerse probe target");});
     bProbeMovement|=Fighter->Velocity.Size()>1;
     bProbeDamage|=Target && Target->DamageEvents>0 && Target->HullPercent<100;
     if(Now-ProbeLastInput>=.05)
     {
-        ProbeLastInput=Now; FFractalVerseFlightInput Intent; Intent.Sequence=++ProbeSequence;
-        Intent.Throttle=Elapsed<6?30:0; Intent.bPrimary=Elapsed>10 && !bProbeDamage;
-        if(bProbeDamage && Elapsed<18) Intent.Translation=FVector(.4,0,0);
-        ServerPilotInput(Intent);
+        ProbeLastInput=Now;
+        // Use the same RPC and sequence counter as the pilot during handoff.
+        SendFlightControls(FVector::ZeroVector,FVector::ZeroVector,Elapsed<6?30.f:0.f,false,Elapsed>10 && !bProbeDamage);
     }
     if(Now-ProbeLastLog>=1)
     {

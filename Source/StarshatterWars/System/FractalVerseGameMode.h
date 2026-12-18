@@ -34,8 +34,12 @@ private:
     bool ShouldPollFlightInput() const override;
     void TickFlightProbe();
     double ProbeStart=0,ProbeLastInput=0,ProbeLastLog=0;
-    int64 ProbeSequence=0;
     bool bProbeMovement=false,bProbeDamage=false,bProbeComplete=false;
+#if !UE_BUILD_SHIPPING
+    double MouseTestStart = 0;
+    FVector MouseStartHeading = FVector::ZeroVector;
+    FVector MouseYawHeading = FVector::ZeroVector;
+#endif
     bool CanSendNetworkCommand() const override;
     bool UsesVerifiedPilotIdentity() const override { return true; }
     void ServerFlightInput_Implementation(uint64 PackedControls,uint8 Throttle) override;

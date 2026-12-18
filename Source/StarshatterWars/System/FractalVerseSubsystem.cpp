@@ -238,7 +238,12 @@ void UFractalVerseSubsystem::Tick(float DeltaSeconds)
 {
     if (!FMath::IsFinite(DeltaSeconds) || DeltaSeconds<=0) return;
     FlightElapsed+=DeltaSeconds;
-    if (FlightElapsed>=.05) { FlightElapsed=0; AdvanceShipControls(); }
+    // Carry fractional time at 30 Hz instead of silently sampling controls at 15 Hz.
+    if (FlightElapsed>=.05)
+    {
+        FlightElapsed=FMath::Fmod(FlightElapsed,.05);
+        if (!ControlledShips.IsEmpty()) AdvanceShipControls();
+    }
     DiscoveryElapsed+=DeltaSeconds;
     if (DiscoveryElapsed>=2)
     {

@@ -48,6 +48,7 @@
 #include "ShipActor.h"
 #include "FighterActor.h"
 #include "StarshatterInputBindings.h"
+#include "StarshatterControlsSettings.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedPlayerInput.h"
@@ -1294,6 +1295,19 @@ void ASSWSessionLobbyController::BindFlightInputs()
 
     auto* TrackingContext = NewObject<UInputMappingContext>(this);
     StarshatterInputBindings::MapTargetTracking(TrackingContext);
+    auto* MouseToggle = NewObject<UInputAction>(TrackingContext, TEXT("SSW_MouseSteering"), RF_Transient);
+    TrackingContext->MapKey(MouseToggle, FKey(TEXT("#")));
+    // Single-player adds these axes at runtime. The authored fighter context only supplies the actions.
+    auto MapMouse = [TrackingContext](const TCHAR* Path, FKey Key)
+    {
+        auto* Action = LoadObject<UInputAction>(nullptr, Path);
+        if (Action && Action->ValueType == EInputActionValueType::Axis1D)
+            TrackingContext->MapKey(Action, Key);
+    };
+    MapMouse(TEXT("/Game/Input/IA_Pitch.IA_Pitch"), EKeys::MouseY);
+    MapMouse(TEXT("/Game/Input/IA_Yaw.IA_Yaw"), EKeys::MouseX);
+    PreviousMouseSteering = USSWMouseFlightModifier::bMouseSteeringEnabled;
+    if (UsesVerifiedPilotIdentity()) USSWMouseFlightModifier::bMouseSteeringEnabled = true;
     StarshatterInputBindings::RegisterContext(TrackingContext);
     FlightInputContexts.Add(TrackingContext);
     Input->AddMappingContext(TrackingContext, 1000);
@@ -1304,7 +1318,7 @@ void ASSWSessionLobbyController::BindFlightInputs()
         FName(TEXT("IA_ThrottleZero")), FName(TEXT("IA_FirePrimary")), FName(TEXT("IA_FireSecondary")),
         FName(TEXT("IA_NextTarget")), FName(TEXT("IA_PreviousTarget")), FName(TEXT("IA_TargetNearest")),
         FName(TEXT("IA_TargetHostile")), FName(TEXT("IA_DropWeaponTarget")), FName(TEXT("SSW_TargetTracking")),
-        FName(TEXT("IA_RadioMenu")), FName(TEXT("SSW_TargetZoom")), FName(TEXT("IA_MFDLeftCycle")),
+        FName(TEXT("IA_RadioMenu")), FName(TEXT("SSW_TargetZoom")), FName(TEXT("SSW_MouseSteering")), FName(TEXT("IA_MFDLeftCycle")),
         FName(TEXT("IA_MFDRightCycle")), FName(TEXT("IA_SensorMode")), FName(TEXT("IA_SensorGroundMode")),
         FName(TEXT("IA_SensorRangeUp")), FName(TEXT("IA_SensorRangeDown")),
         FName(TEXT("IA_EMCONUp")), FName(TEXT("IA_EMCONDown"))})
@@ -1340,7 +1354,14 @@ bool ASSWSessionLobbyController::InputKey(const FInputKeyEventArgs& Params)
 
 void ASSWSessionLobbyController::OnFlightButton(const FInputActionValue& Value, FName Action)
 {
-    if (Action == TEXT("IA_Throttle"))
+    if (Action == TEXT("SSW_MouseSteering"))
+    {
+        USSWMouseFlightModifier::bMouseSteeringEnabled = !USSWMouseFlightModifier::bMouseSteeringEnabled;
+        RotationIntegral = FVector::ZeroVector;
+        RotationSeconds = 0.f;
+        ClientMessage(USSWMouseFlightModifier::bMouseSteeringEnabled ? TEXT("Mouse steering on") : TEXT("Mouse steering off"));
+    }
+    else if (Action == TEXT("IA_Throttle"))
     {
         const float Axis = Value.Get<float>();
         if (FMath::Abs(Axis) >= 0.1f)
@@ -1447,12 +1468,19 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
     if (LastControlledShipId != MissionShipId)
     {
         LastControlledShipId = MissionShipId;
+        RotationIntegral = FVector::ZeroVector;
+        RotationSeconds = 0.f;
         FlightThrottle = 0.0;
         PendingTranslation = FVector::ZeroVector;
         bPrimaryPressed = false;
     }
     UpdateFlightView(*State, *Fighter, DeltaTime);
-    if (!ShouldPollFlightInput() || MissionChatPanel || ResignDialog) return;
+    if (!ShouldPollFlightInput() || MissionChatPanel || ResignDialog)
+    {
+        RotationIntegral = FVector::ZeroVector;
+        RotationSeconds = 0.f;
+        return;
+    }
     if (Fighter->bDestroyed || Fighter->bRetired) return;
 
     if (const auto* Radio = FlightActions.Find(TEXT("IA_RadioMenu"));
@@ -1477,23 +1505,34 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
         Read(TEXT("SSW_VerticalThrust")).Get<float>());
     for (int32 Axis = 0; Axis < 3; ++Axis)
         if (Translation[Axis] != 0.0) PendingTranslation[Axis] = Translation[Axis];
+    // Retain short mouse movements between 20 Hz network sends.
+    const FVector Sample(Read(TEXT("IA_Pitch")).Get<float>(), Read(TEXT("IA_Yaw")).Get<float>(), Read(TEXT("IA_Roll")).Get<float>());
+    RotationIntegral += Sample * DeltaTime;
+    RotationSeconds += DeltaTime;
     if (Now < NextFlightInput) return;
 
-    NextFlightInput = Now + 0.05;
-    const FVector Rotation(
-        Read(TEXT("IA_Pitch")).Get<float>(), Read(TEXT("IA_Yaw")).Get<float>(), Read(TEXT("IA_Roll")).Get<float>());
+    // Preserve the 20 Hz input cadence across uneven frames without a catch-up burst.
+    NextFlightInput = Now - NextFlightInput >= .05 ? Now + .05 : NextFlightInput + .05;
+    const FVector Rotation = RotationSeconds > 0.f ? RotationIntegral / RotationSeconds : Sample;
+    RotationIntegral = FVector::ZeroVector;
+    RotationSeconds = 0.f;
     const bool bAugmenter = Read(TEXT("IA_Augmenter")).Get<bool>();
     if (bAugmenter) FlightThrottle = 100.0;
-    uint64 PackedControls = (bAugmenter ? AugmenterBit : 0) | (bPrimaryPressed ? PrimaryFireBit : 0);
+    SendFlightControls(Rotation, PendingTranslation, FlightThrottle, bAugmenter, bPrimaryPressed);
+    PendingTranslation = FVector::ZeroVector;
+    bPrimaryPressed = false;
+}
+
+void ASSWSessionLobbyController::SendFlightControls(const FVector& Rotation, const FVector& Translation, float Throttle, bool Augmenter, bool Primary)
+{
+    uint64 PackedControls = (Augmenter ? AugmenterBit : 0) | (Primary ? PrimaryFireBit : 0);
     for (int32 Axis = 0; Axis < 3; ++Axis)
     {
         PackedControls |= EncodeFlightAxis(Rotation[Axis]) << (Axis * FlightAxisBits);
-        PackedControls |= EncodeFlightAxis(PendingTranslation[Axis]) << ((Axis + 3) * FlightAxisBits);
+        PackedControls |= EncodeFlightAxis(Translation[Axis]) << ((Axis + 3) * FlightAxisBits);
     }
-    const float SafeThrottle = FMath::IsFinite(FlightThrottle) ? FMath::Clamp(FlightThrottle, 0.0f, 100.0f) : 0.0f;
+    const float SafeThrottle = FMath::IsFinite(Throttle) ? FMath::Clamp(Throttle, 0.0f, 100.0f) : 0.0f;
     ServerFlightInput(PackedControls, uint8(FMath::RoundToInt(SafeThrottle * (255.0f / 100.0f))));
-    PendingTranslation = FVector::ZeroVector;
-    bPrimaryPressed = false;
 }
 
 void ASSWSessionLobbyController::UpdateFlightView(
@@ -1578,23 +1617,37 @@ void ASSWSessionLobbyController::UpdateFlightView(
             Track = FViewTrack{};
             Track.Sector = Sample.Region;
         }
+        const double LastStamp = Track.Location.Sent;
+        if (Sample.SampleSeconds <= LastStamp) return Track;
+        const double Interval = Sample.SampleSeconds - LastStamp;
+        const bool Continuous = LastStamp >= 0 && Interval >= .01 && Interval <= .3 &&
+            FVector::DistSquared(Track.Location.Read(PresentationTime), Sample.VisualPosition) <= SnapDistanceSquared;
         if (Track.Location.Feed(Sample.SampleSeconds, PresentationTime, Sample.VisualPosition, ToUE(Sample.Velocity),
             [](const FVector& A, const FVector& B) { return FVector::DistSquared(A, B); }))
-            Track.Facing = FRotationMatrix::MakeFromXZ(ToUE(Sample.Heading), ToUE(Sample.Up)).ToQuat();
+        {
+            const FQuat NewFacing = FRotationMatrix::MakeFromXZ(ToUE(Sample.Heading), ToUE(Sample.Up)).ToQuat();
+            FQuat Change = NewFacing * Track.Facing.Inverse();
+            Change.EnforceShortestArcWith(FQuat::Identity);
+            // Never infer angular velocity across a teleport, respawn or abrupt reorientation.
+            Track.AngularVelocity = Continuous && Change.W > .92387953
+                ? (Change.ToRotationVector() / Interval).GetClampedToMaxSize(PI) : FVector::ZeroVector;
+            Track.Facing = NewFacing;
+        }
         return Track;
     };
     const auto& PilotTrack = TrackFor(Fighter);
-    const FVector Forward = PilotTrack.Facing.GetForwardVector();
-    const FVector Up = PilotTrack.Facing.GetUpVector();
+    const FQuat PilotFacing = PilotTrack.PredictedFacing(PresentationTime);
+    const FVector Forward = PilotFacing.GetForwardVector();
+    const FVector Up = PilotFacing.GetUpVector();
     if (ClientSceneBuilder.IsValid() && Fighter.Region == State.ArenaSector)
         ClientSceneBuilder->UpdateMissionSpace(State.ArenaOrbitalOrigin, ToUE(Fighter.Position));
     const FVector Eye = PilotTrack.Location.Read(PresentationTime) - Forward * (130.0 * ChaseZoom) + Up * 32.0;
-    const FRotator View = FRotationMatrix::MakeFromXZ(Forward, Up).Rotator();
+
     const FVector CameraPosition = FlightCamera->GetActorLocation();
     const bool bSnapCamera = FVector::DistSquared(CameraPosition, Eye) > SnapDistanceSquared;
     FlightCamera->SetActorLocationAndRotation(
         bSnapCamera ? Eye : FMath::Lerp(CameraPosition, Eye, Blend),
-        bSnapCamera ? View.Quaternion() : FQuat::Slerp(FlightCamera->GetActorQuat(), View.Quaternion(), Blend));
+        bSnapCamera ? PilotFacing : FQuat::Slerp(FlightCamera->GetActorQuat(), PilotFacing, Blend));
 
     if (HasAuthority()) return;
     TSet<int64> Visible;
@@ -1605,7 +1658,7 @@ void ASSWSessionLobbyController::UpdateFlightView(
         auto& Actor = RemoteFighters.FindOrAdd(ShipState.ObjectId);
         const auto& Track = TrackFor(ShipState);
         const FVector RenderPosition = Track.Location.Read(PresentationTime);
-        const FRotator Rotation = Track.Facing.Rotator();
+        const FQuat Facing = ShipState.ObjectId == Fighter.ObjectId ? PilotFacing : Track.PredictedFacing(PresentationTime);
         if (!Actor)
         {
             const FShipDesign* Row = ShipDesignRegistry::Find(ShipState.Design);
@@ -1614,7 +1667,7 @@ void ASSWSessionLobbyController::UpdateFlightView(
 
             FActorSpawnParameters Spawn;
             Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-            Actor = GetWorld()->SpawnActor<AShipActor>(VisualClass, RenderPosition, Rotation, Spawn);
+            Actor = GetWorld()->SpawnActor<AShipActor>(VisualClass, RenderPosition, Facing.Rotator(), Spawn);
             if (!Actor) continue;
             Actor->SetActorEnableCollision(false);
             if (auto* Visual = Cast<AFighterActor>(Actor.Get())) Visual->UseNetworkChaseView();
@@ -1624,7 +1677,7 @@ void ASSWSessionLobbyController::UpdateFlightView(
         const bool bSnapShip = FVector::DistSquared(CurrentPosition, RenderPosition) > SnapDistanceSquared;
         Actor->SetActorLocationAndRotation(
             bSnapShip ? RenderPosition : FMath::Lerp(CurrentPosition, RenderPosition, Blend),
-            bSnapShip ? Rotation.Quaternion() : FQuat::Slerp(Actor->GetActorQuat(), Rotation.Quaternion(), Blend));
+            bSnapShip ? Facing : FQuat::Slerp(Actor->GetActorQuat(), Facing, Blend));
         Actor->UpdateSnapshotPropulsion(DeltaTime, ShipState.DrivePower, ShipState.Throttle,
             ShipState.ThrusterBurns, ShipState.EnabledNavLights, ShipState.bDriveOnline);
         Actor->UpdateSnapshotStores(ShipState.CarriedStores);
@@ -1717,7 +1770,11 @@ void ASSWSessionLobbyController::EndPlay(const EEndPlayReason::Type EndPlayReaso
 {
     CloseResignDialog();
     CloseMissionChat();
-    if (FlightInputComponent) PopInputComponent(FlightInputComponent);
+    if (FlightInputComponent)
+    {
+        USSWMouseFlightModifier::bMouseSteeringEnabled = PreviousMouseSteering;
+        PopInputComponent(FlightInputComponent);
+    }
     if (auto* LocalPlayer = GetLocalPlayer())
         if (auto* Input = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>())
             for (const auto& Context : FlightInputContexts) Input->RemoveMappingContext(Context);

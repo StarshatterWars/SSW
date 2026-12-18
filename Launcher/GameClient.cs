@@ -8,6 +8,13 @@ namespace StarshatterWarsLauncher;
 
 internal static class GameClient
 {
+    internal static void AddFlightArguments(ProcessStartInfo start,WslFlightLink link)
+    {
+        start.ArgumentList.Add(link.Address);
+        start.ArgumentList.Add("-SSWFractalVerseClient");
+        start.ArgumentList.Add("-FractalVerseSignIn");
+    }
+
     internal static Process? Start(ProcessStartInfo start) => Process.Start(start);
 
 #if SSW_PACKAGE_PROBE

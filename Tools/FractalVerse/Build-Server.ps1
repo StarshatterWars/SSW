@@ -19,13 +19,23 @@ $CookRoot = Join-Path $ProjectRoot "Saved/Cooked/FractalVerse58/$ServerFolder"
 $StageRoot = Join-Path $ProjectRoot 'Saved/StagedBuilds/FractalVerse58'
 $LogPath = Join-Path $ProjectRoot ('Saved/Logs/FractalVersePackage-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
 # Build and cook with the same engine. Keep the Phase 5 cook separate.
+# UE validates client level-visibility messages against the server's cooked packages.
+$Maps = @('/Game/Maps/Transition')
+$Galaxy = Get-Content -LiteralPath (Join-Path $ProjectRoot 'Content/GameData/Galaxy/galaxy.json') -Raw | ConvertFrom-Json
+foreach ($System in $Galaxy.systems) {
+    $Name = $System.name
+    if ($Name -notmatch '^[A-Za-z0-9_]+$' -or !(Test-Path -LiteralPath (Join-Path $ProjectRoot "Content/Maps/$Name.umap"))) {
+        throw "Missing FractalVerse system map for $Name"
+    }
+    $Maps += "/Game/Maps/$Name"
+}
 $Options = @(
     'BuildCookRun', ('-project=' + $ProjectFile), '-target=FractalVerse',
     '-server', '-noclient', "-serverplatform=$ServerPlatform", '-serverconfig=Development',
     '-skipbuild', '-nocompileeditor', '-cook', '-stage', '-pak', '-archive',
     ('-archivedirectory=' + $ArchiveRoot), ('-stagingdirectory=' + $StageRoot),
     ('-CookOutputDir=' + $CookRoot), ('-unrealexe=' + $Cooker),
-    '-map=/Game/Maps/Transition', '-SkipCookingEditorContent', '-nodebuginfo',
+    ("-map=" + ($Maps -join "+")), '-SkipCookingEditorContent', '-nodebuginfo',
     '-nobootstrapexe', '-unattended', '-utf8output', '-nop4',
     '-AdditionalCookerOptions=-NullRHI -DisablePython -CookProcessCount=1 -CustomConfig=FractalVerse -DisablePlugins=Landmass -SkipSoftReferences'
 )

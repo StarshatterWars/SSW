@@ -11,6 +11,8 @@
 #include "HAL/FileManager.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Engine/GameViewportClient.h"
+#include "FractalVerseGameMode.h"
 #include "RenderTimer.h"
 #include "DynamicRHI.h"
 #include "RHIStats.h"
@@ -35,6 +37,7 @@ double GarbageCollectCallbackMs = 0.0;
 FString Scenario;
 bool bEditorWorld=false;
 bool bOrbitalFlightOnly=false;
+bool bFractalFlightOnly=false;
 TArray<TSharedPtr<FJsonValue>> Samples;
 void WriteCapture()
 {
@@ -79,6 +82,13 @@ void SampleFrame()
             WriteCapture();
         return;
     }
+    const auto* Flight = bFractalFlightOnly ? Cast<AFractalVerseController>(World->GetFirstPlayerController()) : nullptr;
+    if (bFractalFlightOnly && (!Flight || !Flight->HasFlightPresentation() || !Flight->GetAssignedShipState()))
+    {
+        if (Samples.IsEmpty()) Started=0;
+        else WriteCapture();
+        return;
+    }
     if(Started<=0)Started=Now;
     const double Elapsed=Now-Started;
     if(Elapsed<Warmup)return;
@@ -86,6 +96,18 @@ void SampleFrame()
     auto Row=MakeShared<FJsonObject>();Row->SetNumberField(TEXT("elapsedSeconds"),Elapsed-Warmup);
     const auto Timing = SSWPerformanceCapture::ReadFrameTimings();
     Row->SetNumberField(TEXT("frameMs"),Timing.FrameMs);
+    if (Flight)
+    {
+        Row->SetBoolField(TEXT("focused"),FApp::HasFocus());
+        if (const auto* View = World->GetGameViewport(); View && View->Viewport)
+        {
+            const auto Size = View->Viewport->GetSizeXY();
+            Row->SetNumberField(TEXT("width"),Size.X);
+            Row->SetNumberField(TEXT("height"),Size.Y);
+        }
+        if (const auto* Contacts = Flight->GetFlightContacts()) Row->SetNumberField(TEXT("contacts"),Contacts->Num());
+        Row->SetNumberField(TEXT("shots"),Flight->GetAssignedShipState()->ShotsFired);
+    }
     Row->SetNumberField(TEXT("gameThreadMs"),Timing.GameMs);
     Row->SetNumberField(TEXT("renderThreadMs"),Timing.RenderMs);
     Row->SetNumberField(TEXT("garbageCollectCallbackMs"), CollectionMs);
@@ -128,6 +150,7 @@ void Initialize()
     FParse::Value(FCommandLine::Get(),TEXT("SSWPerfWarmup="),Warmup);Warmup=FMath::Clamp(Warmup,0.0,300.0);
     FParse::Value(FCommandLine::Get(),TEXT("SSWPerfScenario="),Scenario);
     bEditorWorld=FParse::Param(FCommandLine::Get(),TEXT("SSWPerfEditorWorld"));
+    bFractalFlightOnly=FParse::Param(FCommandLine::Get(),TEXT("SSWPerfFractalFlightOnly"));
     bOrbitalFlightOnly=FParse::Param(FCommandLine::Get(),TEXT("SSWPerfOrbitalFlightOnly"));
     Samples.Reset();EconomyNs=EconomyCount=SimulationNs=SimulationCount=TextureBytes=0;
     Started=0;LastMemory=0;Enabled=true;

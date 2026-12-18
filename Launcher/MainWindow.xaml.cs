@@ -28,10 +28,16 @@ public partial class MainWindow : Window
     private readonly UniverseServerManager universeServer = new();
     private readonly EconomyServerManager economyServer = new();
     private EconomyMonitor? remoteMonitor;
+    private WslFlightLink? flightLink;
+    private int? readyFlightPort;
 
     public MainWindow()
     {
         InitializeComponent();
+#if SSW_LOCAL_FLIGHT
+        JoinFlight.Content="Join practice flight · Epic";
+        JoinFlight.ToolTip="Local development client and a separate WSL pilot copy. Keep the launcher open.";
+#endif
         LoadRoadmap();
         ServerPlayers.ItemsSource=Array.Empty<UniversePeer>();
         ReleaseStage.Text=ReleasePresentation.Stage.ToUpperInvariant();
@@ -74,7 +80,7 @@ public partial class MainWindow : Window
             await PrepareLocalFeedServerAsync();
             if (!closing.IsCancellationRequested) await Task.WhenAll(LoadFeedAsync(), LoadPatchNotesAsync());
         };
-        Closed += (_, _) => { closing.Cancel(); localFeedServer.Dispose(); universeServer.Dispose(); economyServer.Dispose(); remoteMonitor?.Dispose(); music.Close(); NewsView.Dispose(); };
+        Closed += (_, _) => { closing.Cancel(); flightLink?.Dispose(); localFeedServer.Dispose(); universeServer.Dispose(); economyServer.Dispose(); remoteMonitor?.Dispose(); music.Close(); NewsView.Dispose(); };
         Activated += async (_, _) =>
         {
             if (IsLoaded && !busy && !closing.IsCancellationRequested) await LoadPatchNotesAsync();
@@ -120,6 +126,8 @@ public partial class MainWindow : Window
             {
                 var config=JsonSerializer.Deserialize<LauncherSettings>(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"launcher.json"),closing.Token),JsonOptions);
                 var connection=await universeServer.RefreshAsync(config?.UniverseServer??new UniverseServerSettings(),game,closing.Token);
+                readyFlightPort=connection.Label=="ONLINE - WSL" && connection.Status?.CheckpointReady==true ? config?.UniverseServer?.Port : null;
+                JoinFlight.Visibility=readyFlightPort.HasValue ? Visibility.Visible : Visibility.Collapsed;
                 UniverseIndicator.Text="UNIVERSE - "+connection.Label;
                 UniverseIndicator.Foreground=new System.Windows.Media.SolidColorBrush(connection.Status?.Online==true?System.Windows.Media.Color.FromRgb(100,215,160):System.Windows.Media.Color.FromRgb(172,196,213));
                 var state=connection.Status;
@@ -129,7 +137,7 @@ public partial class MainWindow : Window
             catch(OperationCanceledException) when(closing.IsCancellationRequested){break;}
             catch(ObjectDisposedException) when(closing.IsCancellationRequested){break;}
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or System.ComponentModel.Win32Exception)
-            {UniverseIndicator.Text="UNIVERSE - DISCONNECTED";ServerSummary.Text=ex.Message;}
+            {readyFlightPort=null; JoinFlight.Visibility=Visibility.Collapsed; UniverseIndicator.Text="UNIVERSE - DISCONNECTED";ServerSummary.Text=ex.Message;}
             try{await Task.Delay(2000,closing.Token);}catch(OperationCanceledException){break;}
         }
     }
@@ -299,7 +307,13 @@ public partial class MainWindow : Window
     private async void Steam_Click(object sender, RoutedEventArgs e) => await SignInAndLaunchAsync("STEAM");
     private async void PlayOffline_Click(object sender, RoutedEventArgs e) => await SignInAndLaunchAsync("NULL");
 
-    private async Task SignInAndLaunchAsync(string provider)
+    private async void JoinFlight_Click(object sender,RoutedEventArgs e)
+    {
+        if (readyFlightPort is not int port || busy || GameIsRunning(includeServer:false)) return;
+        await SignInAndLaunchAsync("EOS",port);
+    }
+
+    private async Task SignInAndLaunchAsync(string provider,int? flightPort=null)
     {
         if (busy || game is null) return;
         SetBusy(true);
@@ -339,7 +353,7 @@ public partial class MainWindow : Window
             if (provider == "EOS")
             {
                 string artifact = await PlatformSignIn.EpicAsync(game, sourceGame ?? game, timeout.Token);
-                await LaunchAsync(provider, artifact: artifact);
+                await LaunchAsync(provider, artifact: artifact, flightPort: flightPort);
             }
             else
             {
@@ -355,7 +369,7 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException
             or HttpRequestException or InvalidDataException or UnauthorizedAccessException
             or System.Security.Cryptography.CryptographicException or ArgumentException
-            or DllNotFoundException or EntryPointNotFoundException or BadImageFormatException
+            or System.Net.Sockets.SocketException or DllNotFoundException or EntryPointNotFoundException or BadImageFormatException
             or System.ComponentModel.Win32Exception)
         {
             LaunchStatus.Text = ex.Message;
@@ -650,7 +664,7 @@ public partial class MainWindow : Window
         return games.Length > 0;
     }
 
-    private async Task LaunchAsync(string provider, string? artifact = null, uint steamAppId = 0, ulong steamAccount = 0)
+    private async Task LaunchAsync(string provider, string? artifact = null, uint steamAppId = 0, ulong steamAccount = 0, int? flightPort = null)
     {
         if (game is null) return;
         LaunchStatus.Text = "Connecting to the economy service...";
@@ -680,7 +694,27 @@ public partial class MainWindow : Window
                 }
             }
         }
+#if SSW_LOCAL_FLIGHT
+        if (flightPort.HasValue)
+        {
+            directory=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Fractal Dev Games","SSW","FlightClient");
+            executable=Path.Combine(directory,"StarshatterWars","Binaries","Win64","StarshatterWars.exe");
+            if(!File.Exists(executable)) throw new IOException("Local development flight package is missing.");
+        }
+#endif
         var start = new ProcessStartInfo(executable) { WorkingDirectory = directory };
+        if(flightPort is int port)
+        {
+            if(readyFlightPort!=port || GameIsRunning(includeServer:false))
+                throw new InvalidOperationException("Check FractalVerse status and close any running game before joining.");
+            flightLink?.Dispose();
+            flightLink=await WslFlightLink.OpenAsync(port,closing.Token);
+            GameClient.AddFlightArguments(start,flightLink);
+#if SSW_LOCAL_FLIGHT
+            start.ArgumentList.Add("-UserDir="+Path.Combine(AppContext.BaseDirectory,"PracticeUser"));
+            start.ArgumentList.Add("-SSWLogging");
+#endif
+        }
         start.ArgumentList.Add($"-ini:Engine:[OnlineSubsystem]:DefaultPlatformService={provider}");
         if (provider == "NULL")
             start.ArgumentList.Add("-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False");
@@ -708,10 +742,27 @@ public partial class MainWindow : Window
             int? exitCode = process.HasExited ? process.ExitCode : null;
             LaunchStatus.Text = GameLaunchDiagnostics.Describe(provider, exitCode, running);
             if (running) StopMusic();
+            if (flightPort.HasValue && flightLink is {} active)
+                _=ReleaseFlightLinkAsync(active);
         }
         catch (System.ComponentModel.Win32Exception ex)
         {
             LaunchStatus.Text = $"Could not start the game. {ex.Message}";
+        }
+    }
+
+    private async Task ReleaseFlightLinkAsync(WslFlightLink active)
+    {
+        try
+        {
+            while(GameIsRunning(includeServer:false))
+                await Task.Delay(1500,closing.Token);
+        }
+        catch(OperationCanceledException) when(closing.IsCancellationRequested) { }
+        finally
+        {
+            if(ReferenceEquals(active,flightLink)) flightLink=null;
+            active.Dispose();
         }
     }
 

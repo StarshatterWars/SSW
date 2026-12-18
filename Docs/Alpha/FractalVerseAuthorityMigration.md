@@ -107,3 +107,19 @@ Only the local development profile enables `universeServer.useWslUbuntu`. Use th
 5. Check server.log and link.log under `~/.local/state/ssw/fractalverse/` for failures. To shut down gracefully, close the launcher and write the current status.json instance value to shutdown.request in the world directory. Wait for status.json to disappear and the instance lock to release.
 
 The private TLS client uses the provisioned Windows certificates and a WSL-only bearer. It checks the remote world identity and NPC checkpoint before launching Unreal. No local economy process is required. The 64-client limit is a configuration value. These startup checks do not validate load capacity or UDP gameplay from Windows across WSL NAT.
+
+## Local practice flight and load verification, 2026-12-18
+
+The development MSI is built with `Launcher/New-LauncherInstaller.ps1 -LocalFlight -LauncherConfig Launcher/launcher.localhost.json` and the normal WiX and version arguments. Keep this laptop-only build off the release feed. The public build has neither this practice configuration nor package probe commands.
+
+On this laptop the dedicated package and run_wsl.sh live side by side under ~/.local/share/ssw/fractalverse/smooth. The launcher passes --practice and reads ~/.local/state/ssw/fractalverse/practice/world. Pre-stage a copy of the verified legacy fixture in practice/legacy with owner-only access. The service validates Epic identity before importing. Keep certificates, pilot files and worlds outside Git. The Netherlands economy runs externally.
+
+The separate development client is under %LOCALAPPDATA%/Fractal Dev Games/SSW/FlightClient. It uses the release Engine and Binaries layout, the rebuilt Win64 game executable and build stamp, and directory junctions for Paks and Movies from the installed build 20261217-164629Z. This is an incremental client test. The old content lacks eleven Orion tug and gear assets. Re-cook all content before release. The EOS friends overlay reported an error, but pilot login succeeded.
+
+Open Servers and choose Join practice flight with Epic. Keep the launcher running during play. The loopback UDP connection is private to that game session. No mouse events or flight commands are scripted in practice. The standard play buttons retain the installed game. The controller currently assigns a ship after authentication. Ground boarding and on-foot replication remain outstanding.
+
+### Test evidence
+
+- The launcher package probe uses --verify-universe with a mode, output directory and package root. Use manual for practice on UDP 17880. Use flight, mouse or lag against the separate --flight-test server on 17883 with an isolated fixture under ~/fvcheck/legacy. The flight test can change the test ship and target, so use fresh state for comparisons.
+- Focused native 1920x1080, 90 FPS cap, three seconds warmup followed by 18 seconds with a pilot and one target. The local run delivered 1383 frames at 76.84 FPS, 99.64% within 16.67 ms, p95 14.86 ms. With the rebuilt Linux server and built-in relay, UE reported 80–160 ms incoming delay and 5% incoming loss. The second run delivered 1431 frames at 79.50 FPS, 99.51% within budget, p95 13.80 ms, max 67.18 ms. Both verified firing, damage and replicated heading changes. These runs do not measure a full fleet battle.
+- The earlier isolated capacity run used load_server.sh with the Linux package root, loopback.py on Windows, and wsl_capacity.py with the WSL world UNC path and installed Windows game root. Start with a fresh load/world directory (the script refuses to overwrite one). The launcher started 64 headless guest processes. All stayed connected for 60 seconds with 30–31 revision updates each. No authenticated pilot combat or live economy work was simulated. This preceded the final server timer change.
