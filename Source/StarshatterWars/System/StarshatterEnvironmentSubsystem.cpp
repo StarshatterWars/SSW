@@ -18,6 +18,7 @@
 #include "Engine/DataTable.h"
 #include "StarshatterAssetRegistrySubsystem.h"
 #include "FractalVerseSubsystem.h"
+#include "FractalVerseGameMode.h"
 #include "SSWSessionLobbyGameMode.h"
 #include "SSWRuntimeSubsystem.h"
 
@@ -244,6 +245,8 @@ void UStarshatterEnvironmentSubsystem::LoadAll(bool bFull /*= false*/)
 	}
 
 	Galaxy::InitializeFromEnvironment(this);
+    LastOrbitSecond = -1;
+    LastOrbitFocus = nullptr;
 
 	// Initialize the Babylon 5 universe epoch and propagate it to live systems.
 	InitSimulationBaseTime();
@@ -844,10 +847,38 @@ void UStarshatterEnvironmentSubsystem::TickEnvironmentTime(double DeltaSeconds)
     {
         const auto* Service=GetGameInstance()?GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>():nullptr;
         if (!Service) return;
-        const auto Snapshot=Service->Status();
-        if(Snapshot.UniverseBaseUtc<=0) return;
-        const int64 ConfirmedMs=Snapshot.UniverseSeconds*1000LL;
-        if(ConfirmedMs!=SimulationClockMs) SetSimulationClockMs(ConfirmedMs);
+        const int64 Second = Service->OrbitClockSeconds();
+        auto* Model = Galaxy::GetInstance();
+        if (Second < 0 || !Model) return;
+        StarSystem* Focus = nullptr;
+        if (GetWorld() && GetWorld()->GetNetMode() == NM_Client)
+        {
+            const auto* Pilot = Cast<AFractalVerseController>(GetWorld()->GetFirstPlayerController());
+            if (Pilot && !Pilot->FlightSystem().IsEmpty())
+            {
+                const FString& Name = Pilot->FlightSystem();
+                if (Second == LastOrbitSecond && Name == LastClientSystem) return;
+                LastClientSystem = Name;
+                Focus = Model->GetSystem(TCHAR_TO_UTF8(*Name));
+            }
+            else LastClientSystem.Reset();
+        }
+        else if (auto* Simulation = Sim::GetSim())
+        {
+            if (auto* Region = Simulation->GetActiveRegion()) Focus = Region->GetSystem();
+        }
+        if (Second == LastOrbitSecond && Focus == LastOrbitFocus) return;
+        SetSimulationClockMs(Second * 1000LL);
+        StarSystem::SetSimulationTime(GetSimulationClockSeconds());
+        StarSystem::CalcStardate();
+        if (Focus)
+            Model->ExecFrame(Focus);
+        else if (LastOrbitFocus || LastOrbitSecond < 0)
+            for (StarSystem* System : RuntimeStarSystems)
+                if (System) System->SetOnDemandOrbitPositions(true);
+        LastOrbitSecond = Second;
+        LastOrbitFocus = Focus;
+        return;
     }
     else
 	AdvanceSimulationClock(DeltaSeconds);

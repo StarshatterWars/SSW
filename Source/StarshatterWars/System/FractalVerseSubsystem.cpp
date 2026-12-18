@@ -111,13 +111,26 @@ void UFractalVerseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
         *Authority.Read().Universe.ToString(), Authority.Read().Revision);
 }
 
+// Clock sampling must not construct the player roster or copy the status arrays.
+int64 UFractalVerseSubsystem::OrbitClockSeconds() const
+{
+    if (Role == EFractalVerseRole::Server)
+    {
+        const auto& State = Authority.Read();
+        return State.UniverseBaseUtc > 0 ? State.UniverseSeconds : -1;
+    }
+    if (Remote.UniverseBaseUtc <= 0) return -1;
+    const int64 Lead = LastReceived > 0 && Remote.ServerUtc > 0
+        ? FMath::Max<int64>(0, int64(RemoteClock.Read(FPlatformTime::Seconds())) - Remote.ServerUtc) : 0;
+    return Remote.UniverseSeconds + Lead;
+}
+
 FFractalVerseStatus UFractalVerseSubsystem::Status() const
 {
     if (Role!=EFractalVerseRole::Server)
     {
         auto Estimated = Remote;
-        if (LastReceived > 0 && Remote.ServerUtc > 0)
-            Estimated.UniverseSeconds += FMath::Max<int64>(0, int64(RemoteClock.Read(FPlatformTime::Seconds())) - Remote.ServerUtc);
+        if (Remote.UniverseBaseUtc > 0) Estimated.UniverseSeconds = OrbitClockSeconds();
         return Estimated;
     }
     auto State=Authority.Status(bPersistenceReady);

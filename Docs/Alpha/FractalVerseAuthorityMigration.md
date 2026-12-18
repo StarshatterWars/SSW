@@ -130,7 +130,7 @@ Run python Tools/FractalVerse/mission_catalog.py --mission 3001, then repeat wit
 
 The 28 story rows cover 14 systems. From Janus, 1 is local, 15 are one jump away, 5 two jumps, 4 three jumps and 3 four jumps. Design names, assigned player slots, system/region pairs, named instruction targets and carrier references resolve. The source catalog contains 21 systems, 165 stellar/planet/moon records and 166 nested region records. These are source counts, not observed live objects.
 
-### What runs today
+### Before the Phase 7 regional update
 
 - FractalVerseSubsystem.cpp, EnsureFlightWorld and Provisioning path. First use creates an empty Mission named FractalVerse Live Universe. Existing flights check the requested system against that initial mission. Provisioning recreates the saved or selected hull. No story ID, order list, success condition or debrief is supplied through this path. A probe target cannot establish mission completion.
 - CapturePlayerShips saves the current region but leaves the originally provisioned system unchanged. A cross-system transfer could create a mismatched pair on restore. Validate both before switching control and checkpoint the pair together. No live transfer reproduced.
@@ -141,3 +141,13 @@ The 28 story rows cover 14 systems. From Janus, 1 is local, 15 are one jump away
 
 1. Campaign 3, 3001, Janus / Janek. Bind one existing pilot to Vanguard. Resolve the Orion carrier and escorts against the shared order of battle before creating anything. Assert two Falcons, one Orion, one Courageous, one Asher and three Vipers by authored role. Verify defend, intercept and strike orders. Exercise both carrier survival with attackers defeated and carrier destruction. Require one final result and one debrief per participant across reconnect. Ending the sortie must leave unrelated pilots flying.
 2. Campaign 2, 2252, Solus / Solus. Keep another pilot in Janus. Transfer once, checkpoint, reconnect and verify exactly one owned hull at the destination. Resolve two Falcons, a Courier and two Wolves. Check that neither pilot loses their region or contacts when the other finishes. Capture actual per-connection galaxy bytes and server time before introducing interest filtering. Keep StarServer, live career saves and the external economy out of this test.
+
+### Phase 7 regional update
+
+The FractalVerse save path captures the owning system from the same SimRegion as the region name. During handoff the checkpoint retains its last complete location and local motion while still recording damage. This change uses the existing save fields. It does not infer a destination for an already inconsistent offline checkpoint.
+
+The server groups validated pilots by the actual region of their assigned ship. It builds one detailed ship and projectile snapshot per occupied region, using the existing 0.1 second interval and event wakeups. Each player controller replicates its snapshot to its owner. Additional pilots in one region still incur snapshot copies and network serialization. Work to simulate the ships themselves is independent of these subscriptions. Arena matches retain shared game-state replication.
+
+Both ends of a FractalVerse flight need the updated build and a matching galaxy catalog. The client uses the system from its local frame, and the server uses the active simulation region. The environment reads only the synchronized whole-second clock, without assembling the pilot roster. On a changed second or focus, the existing Galaxy cadence updates the current system and staggers background samples. Distant positions can be evaluated analytically between samples. The previous full orbital array is skipped in FractalVerse. This does not implement multi-system mission hosting or change economic authority.
+
+For validation, run the Starshatter.FractalVerse and Starshatter.Universe editor tests. RegionalInterest exercises grouping with 64 synthetic subscribers in two same-named regions, not 64 connections. For a subsequent manual network test compare 64 pilots together against 32 in each of two regions. Check bandwidth per connection, game-thread p95, contact removal on transfer, projectile visibility and orbital agreement at the same timestamp. Confirm no global orbital array is delivered. Verify loss of authentication clears local contacts. Use a matching server and client before measuring.

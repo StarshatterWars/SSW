@@ -6,13 +6,27 @@
 #include "FractalVerseSession.h"
 #include "FractalVerseGameMode.generated.h"
 
-// First transport slice: status and validated cargo requests over UE owned RPCs.
+// The owning pilot sees the authoritative region only. No client-supplied subscription.
+USTRUCT()
+struct FFractalVerseRegionFrame
+{
+    GENERATED_BODY()
+    UPROPERTY() FString System;
+    UPROPERTY() FString Region;
+    UPROPERTY() FVector Origin = FVector::ZeroVector;
+    UPROPERTY() TArray<FSSWReplicatedShipState> Ships;
+    UPROPERTY() TArray<FSSWReplicatedProjectileState> Shots;
+};
 UCLASS()
 class STARSHATTERWARS_API AFractalVerseController : public ASSWSessionLobbyController
 {
     GENERATED_BODY()
 public:
     AFractalVerseController();
+    void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    void PublishRegion(FFractalVerseRegionFrame Frame);
+    bool HasRegionAccess() const { return CanSendNetworkCommand(); }
+    const FString& FlightSystem() const { return LocalFrame.System; }
     void BeginPlay() override;
     void Tick(float DeltaSeconds) override;
     void EndPlay(const EEndPlayReason::Type) override;
@@ -29,6 +43,9 @@ public:
     UFUNCTION(Server, Reliable) void ServerTransfer(const FFractalVerseTransfer& Command);
     UFUNCTION(Client, Reliable) void ClientTransferResult(FGuid Request, bool bAccepted, const FString& Reason);
 private:
+    UPROPERTY(ReplicatedUsing=OnRep_LocalFrame) FFractalVerseRegionFrame LocalFrame;
+    UFUNCTION() void OnRep_LocalFrame();
+    bool bAwaitingGameState = false;
     void RequestStatus();
     bool CanUseNetworkFlight() const override;
     bool ShouldPollFlightInput() const override;

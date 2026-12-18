@@ -15,6 +15,33 @@
 #include "StarSystem.h"
 #include "OrbitalRegion.h"
 #include "HAL/FileManager.h"
+#include "FractalVerseAudience.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFractalVerseRegionalInterestTest,"Starshatter.FractalVerse.Ships.RegionalInterest",
+    EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
+bool FFractalVerseRegionalInterestTest::RunTest(const FString&)
+{
+    StarSystem Janus("Janus",FVector::ZeroVector), Solus("Solus",FVector(1,0,0));
+    OrbitalRegion First(&Janus,"Shared name",0,100000,1), Second(&Solus,"Shared name",0,100000,1);
+    SimRegion A(nullptr,&First), B(nullptr,&Second);
+    TFractalVerseAudience<int32> Groups;
+    TestFalse(TEXT("Mid-transfer pilot has no subscription"),Groups.Subscribe(nullptr,64));
+    TestTrue(TEXT("No empty region snapshots"),Groups.IsEmpty());
+    for (int32 I=0; I<64; ++I) Groups.Subscribe(I<48 ? &A : &B, I);
+    int32 Frames=0, Deliveries=0;
+    Groups.ForEachRegion([&](SimRegion* Region, const TArray<int32>* Recipients)
+    {
+        ++Frames;
+        for (int32 Id : *Recipients)
+        {
+            TestTrue(TEXT("Same name cannot leak contacts across systems"),Region==(Id<48 ? &A : &B));
+            ++Deliveries;
+        }
+    });
+    TestEqual(TEXT("Build once for each occupied region"),Frames,2);
+    TestEqual(TEXT("All pilots served"),Deliveries,64);
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFractalVerseShipPlanTest,"Starshatter.FractalVerse.Ships.AssignedHullAndRestartState",
     EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)

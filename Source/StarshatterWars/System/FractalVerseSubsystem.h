@@ -26,6 +26,7 @@ public:
     UWorld* GetTickableGameObjectWorld() const override { return GetWorld(); }
     TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UFractalVerseSubsystem, STATGROUP_Tickables); }
     FFractalVerseStatus Status() const;
+    int64 OrbitClockSeconds() const;
     bool Submit(const FFractalVerseAccess&, const FFractalVerseTransfer&, FString& Reason);
     bool Save();
     // Trusted native provisioning only; no client assignment RPC exists.

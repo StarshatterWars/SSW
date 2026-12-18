@@ -264,6 +264,9 @@ protected:
     bool bBaseTimeInitialized = false;
     double EnvironmentBaseTime = 0.0;
     int64 SimulationClockMs = 0;
+    int64 LastOrbitSecond = -1;
+    StarSystem* LastOrbitFocus = nullptr;
+    FString LastClientSystem;
 
     TArray<StarSystem*>    RuntimeStarSystems;
     TArray<OrbitalBody*>   RuntimeStars;

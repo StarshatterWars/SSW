@@ -1,4 +1,5 @@
 #include "FractalVerseGameMode.h"
+#include "Net/UnrealNetwork.h"
 #include "MissionUIStyle.h"
 #include "PanelCloseIcon.h"
 #include "EnhancedInputComponent.h"
@@ -236,8 +237,33 @@ void AFractalVerseController::ClientShip_Implementation(const FFractalVerseShipV
 {
     if (auto* Service=GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>()) Service->ReceiveShip(View);
 }
+void AFractalVerseController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME_CONDITION(AFractalVerseController, LocalFrame, COND_OwnerOnly);
+}
+
+void AFractalVerseController::PublishRegion(FFractalVerseRegionFrame Frame)
+{
+    if (!HasAuthority() || (Frame.Region.IsEmpty() && LocalFrame.Region.IsEmpty())) return;
+    LocalFrame = MoveTemp(Frame);
+    ForceNetUpdate();
+}
+
+void AFractalVerseController::OnRep_LocalFrame()
+{
+    auto* State = GetWorld()->GetGameState<ASSWSessionGameState>();
+    bAwaitingGameState = !State;
+    if (!State) return;
+    State->MissionShips = LocalFrame.Ships;
+    State->MissionProjectiles = LocalFrame.Shots;
+    State->ArenaSector = LocalFrame.Region;
+    State->ArenaOrbitalOrigin = LocalFrame.Origin;
+}
+
 void AFractalVerseController::Tick(float DeltaSeconds)
 {
+    if (bAwaitingGameState) OnRep_LocalFrame();
     Super::Tick(DeltaSeconds);
 #if WITH_EDITOR
     // A read-only flight fixture. Never issue a pilot identity, controls or a simulation ship.

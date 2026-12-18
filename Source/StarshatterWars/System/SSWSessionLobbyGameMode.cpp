@@ -1,4 +1,7 @@
 #include "SSWSessionLobbyGameMode.h"
+#include "FractalVerseAudience.h"
+#include "FractalVerseGameMode.h"
+#include "FractalVerseSubsystem.h"
 #include "DriveGlow.h"
 #include "BoltWeaponActor.h"
 #include "MissileActor.h"
@@ -168,6 +171,9 @@ void ASSWSessionGameState::ClearMissionState()
 {
     MissionShips.Reset();
     MissionProjectiles.Reset();
+    if (HasAuthority() && GetWorld())
+        for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+            if (auto* Pilot = Cast<AFractalVerseController>(It->Get())) Pilot->PublishRegion({});
     ArenaSector.Reset();
     ArenaOrbitalOrigin = FVector::ZeroVector;
     ArenaRadius = 0.0;
@@ -202,6 +208,11 @@ void ASSWSessionGameState::ShipTransferred(const Ship& TransferredShip, const Si
 
 void ASSWSessionGameState::ShipRetired(const Ship& RetiredShip, const SimRegion&)
 {
+    if (UFractalVerseSubsystem::ProcessRole() == EFractalVerseRole::Server)
+    {
+        ShipStateChanged(RetiredShip);
+        return;
+    }
     FSSWReplicatedShipState State = MakeShipState(RetiredShip);
     State.bRetired = true;
     RetiredShips.Add(RetiredShip.GetObjID(), MoveTemp(State));
@@ -291,17 +302,32 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
 
     MissionShips.Reset();
     MissionProjectiles.Reset();
+    const bool bRegional = UFractalVerseSubsystem::ProcessRole() == EFractalVerseRole::Server;
     TMap<int64, FString> PilotNames;
+    TFractalVerseAudience<AFractalVerseController*> Observers;
     for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-        if (const auto* Pilot = Cast<ASSWSessionLobbyController>(It->Get()); Pilot && Pilot->GetMissionShipId())
+    {
+        auto* Pilot = Cast<ASSWSessionLobbyController>(It->Get());
+        if (!Pilot) continue;
+        if (bRegional)
+        {
+            auto* OwnerPilot = Cast<AFractalVerseController>(Pilot);
+            if (!OwnerPilot) continue;
+            const Ship* Assigned = OwnerPilot->HasRegionAccess() ? FindMissionShip(Pilot->GetMissionShipId()) : nullptr;
+            SimRegion* Local = Assigned ? Assigned->GetRegion() : nullptr;
+            if (!Observers.Subscribe(Local, OwnerPilot)) { OwnerPilot->PublishRegion({}); continue; }
+        }
+        if (Pilot->GetMissionShipId())
             if (const auto* PlayerState = Pilot->GetPlayerState<APlayerState>())
                 PilotNames.Add(Pilot->GetMissionShipId(), PlayerState->GetPlayerName());
+    }
+    if (bRegional && Observers.IsEmpty()) return;
 
-    ListIter<SimRegion> Regions = Simulation.GetRegions();
-    while (++Regions)
+    auto BuildFrame = [&](SimRegion* Region, const TArray<AFractalVerseController*>* Recipients)
     {
-        SimRegion* Region = Regions.value();
-        if (!Region) continue;
+        FFractalVerseRegionFrame Frame;
+        auto& OutShips = bRegional ? Frame.Ships : MissionShips;
+        auto& OutShots = bRegional ? Frame.Shots : MissionProjectiles;
         ListIter<Ship> Ships = Region->GetShips();
         while (++Ships)
         {
@@ -336,7 +362,7 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
                     NavPoint.Speed = static_cast<float>(Point->GetSpeed());
                 }
             }
-            MissionShips.Add(MoveTemp(State));
+            OutShips.Add(MoveTemp(State));
         }
 
         ListIter<SimShot> Shots = Region->GetShots();
@@ -344,7 +370,7 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
         {
             if (const SimShot* Shot = Shots.value())
             {
-                FSSWReplicatedProjectileState& State = MissionProjectiles.AddDefaulted_GetRef();
+                FSSWReplicatedProjectileState& State = OutShots.AddDefaulted_GetRef();
                 State.ObjectId = Shot->GetObjID();
                 State.Region = UTF8_TO_TCHAR(Region->GetName());
                 if (const Ship* Shooter = Shot->Owner()) State.OwnerId = Shooter->GetObjID();
@@ -368,7 +394,25 @@ void ASSWSessionGameState::PublishSimulation(Sim& Simulation, double Now)
                 }
             }
         }
+        if (Recipients)
+        {
+            Frame.System = UTF8_TO_TCHAR(Region->GetSystem()->GetName());
+            Frame.Region = UTF8_TO_TCHAR(Region->GetName());
+            Frame.Origin = Region->GetLocation();
+            for (int32 Index=0; Index+1 < Recipients->Num(); ++Index)
+                (*Recipients)[Index]->PublishRegion(Frame);
+            Recipients->Last()->PublishRegion(MoveTemp(Frame));
+        }
+    };
+    if (bRegional)
+    {
+        // Complete local snapshots retire omitted contacts without global tombstones.
+        Observers.ForEachRegion(BuildFrame);
+        return;
     }
+    ListIter<SimRegion> Regions = Simulation.GetRegions();
+    while (++Regions)
+        if (SimRegion* Region = Regions.value()) BuildFrame(Region, nullptr);
     for (const auto& Retired : RetiredShips) MissionShips.Add(Retired.Value);
     ForceNetUpdate();
 }
@@ -1827,6 +1871,8 @@ void ASSWSessionGameState::PublishGalaxy(double Now)
     const auto* Environment = GetGameInstance()->GetSubsystem<UStarshatterEnvironmentSubsystem>();
     if (!Environment) return;
 
+    // FractalVerse clients already have the catalog and the confirmed universe clock.
+    if (GetGameInstance()->GetSubsystem<UFractalVerseSubsystem>()) return;
     GalaxyClockMs = Environment->GetSimulationClockMs();
     OrbitalPositions.Reset();
     for (StarSystem* System : Environment->GetRuntimeStarSystems())

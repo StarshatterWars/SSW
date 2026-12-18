@@ -18,6 +18,7 @@
 #include "BodyRotation.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "SSWSessionLobbyGameMode.h"
+#include "FractalVerseSubsystem.h"
 #include "CoreMinimal.h"
 #include "Galaxy.h"
 #include "Sky.h"
@@ -1027,7 +1028,8 @@ void Orbital::Update()
 {
     const auto* Environment = UStarshatterEnvironmentSubsystem::Get();
     const UWorld* World = Environment ? Environment->GetWorld() : nullptr;
-    if (World && World->GetNetMode() == NM_Client)
+    if (World && World->GetNetMode() == NM_Client &&
+        UFractalVerseSubsystem::ProcessRole() != EFractalVerseRole::Client)
     {
         if (const auto* State = World->GetGameState<ASSWSessionGameState>())
         {
