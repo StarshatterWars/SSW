@@ -18,7 +18,7 @@ These names establish vocabulary only. They do not establish an algorithm, map r
 
 ## SSW implementation
 
-PlanetFront::Evaluate samples a spherical field at a body-fixed direction and stardate in seconds. Stable system and body names seed the same fronts across sites. Longitude wraps through a 3D rotation. Front speed is 9 to 17 metres per second with a five-day deformation cycle. The resulting strength, humidity and cloud cover select a local weather state. Dry profiles support dust storms. Wind is tangent to the sphere.
+PlanetFront::Evaluate samples a spherical field at a body-fixed direction and stardate in seconds. Stable system and body names seed the same fronts across sites. Longitude wraps through a 3D rotation. Front speed is 21 to 32 metres per second with a five-day deformation cycle. The resulting strength, humidity and cloud cover select a local weather state. Dry profiles support dust storms. Wind is tangent to the sphere.
 
 TerrainRegion samples at the active observer, caching for up to ten simulated seconds or until a horizontal displacement of 100 metres or vertical change of 50 metres. The region shares one weather state for flight visibility and sky. Explicit Clear sites remain clear. Empty and Scripted profiles and unknown bodies use legacy weather. Unanchored bases use catalog latitude at longitude zero. Janek Station uses the normalized approach anchor for the weather field and retains the authored 38 degree climate latitude for local heating. Barren terrain suppresses surface weather. The native terrain actor blends fog and sunlight and places the precipitation emitter slightly upwind. Existing seasonal climate, time of day and elevation feed weather. Biome placement stays stable.
 
@@ -40,6 +40,12 @@ Run the editor test Starshatter.Terrain.OrbitalWeatherRender with -RenderOffscre
 
 The game catalog uses a 15 degree obliquity for Janek. This is a design choice independent of the orbital inclination. Rotation is 20 hours relative to the stars. Subtracting the mean orbital angular velocity gives a mean solar day of 20.051 Terellian hours.
 
-For the day and night version, run Starshatter.Terrain.OrbitalWeatherRender with -RenderOffscreen -SSWOrbitalWeatherDemo -SSWJanekDayNight. The editor reads the radius, rotation and tilt from DT_Planets. Script/CreateJanekSolarPreview.py generates its editor-only surface material. Script/EncodeJanekLinkedIn.ps1 -DayNight produces Saved/Janek-Two-Days-LinkedIn.mp4.
+For the day and night version, run Starshatter.Terrain.OrbitalWeatherRender with -RenderOffscreen -SSWOrbitalWeatherDemo -SSWJanekDayNight. The editor reads the radius, rotation and tilt from DT_Planets. Script/CreateJanekSolarPreview.py generates its editor-only surface material. Script/EncodeJanekLinkedIn.ps1 -DayNight produces Saved/Janek-Storms-LinkedIn.mp4.
 
 The camera stays above the same equatorial longitude. The clip starts at local noon and northern summer solstice. Its clock divides each mean solar day into 24 local hours. The preview uses mean orbital motion over the two days, with the same sun direction on the terrain and the clouds. Gameplay uses the seasonal orbital solver.
+
+## Storm systems and settlement lights
+
+Four staggered low-pressure tracks grow and decay independently of the daylight cycle. Moisture controls the spiral bands and tangential wind. Each track falls to zero before it resets. A weather map shares precomputed track centers across its pixels. The model is tuned for game readability.
+
+Run Script/BakeJanekLights.py to regenerate the maps in ArtSource/Planets from galaxy.json. Script/CreateOrbitalClouds.py imports them and builds the orbital material. Janek uses a 4096 by 2048 equirectangular grid. The other 19 populated planet maps and two moon maps use 2048 by 1024. Only named surface sites receive lights. Existing third-party artwork remains separate. Moon rows lack a light field, so their masks follow the ssw_<name>_sites convention. The largest qualifying visible body uses the overlay. Dry bodies without atmospheric weather get a transparent cloud layer. The light distribution and enlarged glows are illustrative. The shell projects the mask in the same body frame as the storms, dims it in daylight and attenuates it with cloud opacity. The source is also referenced by Janek's planet table row. The northern summer preview keeps Janek Station in polar daylight.

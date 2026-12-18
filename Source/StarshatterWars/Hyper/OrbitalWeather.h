@@ -15,6 +15,7 @@ namespace OrbitalWeather
 
     inline TArray<uint8> Raster(const FInput& Input)
     {
+        const PlanetFront::FSystems Systems(Input.Seed,Input.Time,Input.Rate);
         TArray<uint8> Pixels;
         Pixels.SetNumUninitialized(Width*Height*4);
         for (int32 Y=0; Y<Height; ++Y)
@@ -27,14 +28,15 @@ namespace OrbitalWeather
                 const FVector P(Ring*FMath::Cos(L), Ring*FMath::Sin(L), Z);
                 const auto Sample = PlanetFront::Evaluate(Input.Seed,P,Input.Radius,Input.Time,
                     Input.Humidity,Input.Celsius,Input.Declination,
-                    FMath::Max(0.,FVector::DotProduct(P,Input.Sun)),0.,Input.bDust,Input.Rate);
+                    FMath::Max(0.,FVector::DotProduct(P,Input.Sun)),0.,Input.bDust,Input.Rate,&Systems);
                 const FVector Parcel = Sample.Parcel;
                 const double Detail = .32*FMath::PerlinNoise3D(Parcel*13.) +
                     .22*FMath::PerlinNoise3D(Parcel*30.) + .14*FMath::PerlinNoise3D(Parcel*69.) +
                     .08*FMath::PerlinNoise3D(Parcel*131.);
-                const double Density = .67*Sample.Cloud + .15*Sample.Strength + Detail;
+                const double Density = .61*Sample.Cloud + .13*Sample.Strength + .44*Sample.Spiral +
+                    Detail*(1.-.65*Sample.Spiral);
                 const double Opacity = FMath::SmoothStep(.32,.88,Density);
-                const uint8 Value = uint8(255.*FMath::Sqrt(Opacity*(Input.bDust ? .39 : .71)));
+                const uint8 Value = uint8(255.*FMath::Sqrt(Opacity*(Input.bDust ? .39 : .86)));
                 uint8* Dest = Pixels.GetData()+4*(Y*Width+X);
                 Dest[0]=Dest[1]=Dest[2]=Value;
                 Dest[3]=255;

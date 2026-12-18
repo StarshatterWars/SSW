@@ -21,6 +21,7 @@
 #include "TerrainRegion.h"
 #include "OrbitalBody.h"
 #include "Misc/Paths.h"
+#include "Misc/PackageName.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGlobalFrontTest, "Starshatter.Terrain.GlobalFront",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -62,6 +63,24 @@ bool FGlobalFrontTest::RunTest(const FString&)
     TestTrue(TEXT("Same date reproduces bounded fields and tangential wind"),bBounded);
     TestTrue(TEXT("A storm and quiet sectors coexist"),Peak>.62 && Minimum<.1);
     TestTrue(TEXT("Weather moves without a frame tick"),Changed>20);
+    // Follow a northern low through birth, peak and dissipation.
+    const auto SpiralPeak = [](double Phase)
+    {
+        const double Seconds=(Phase-.026)*145800.;
+        const PlanetFront::FSystems Systems(12451,Seconds,.00007);
+        const auto& Low=Systems.Lows[0];
+        double PeakRain=0.;
+        for (int32 Index=1;Index<=20;++Index)
+        {
+            const FVector Point=(Low.Centre+Low.East*(Index*.01)).GetSafeNormal();
+            PlanetFront::FSample Cell;
+            PlanetFront::ApplySystems(Cell,Systems,Point,.7);
+            PeakRain=FMath::Max(PeakRain,Cell.Spiral);
+        }
+        return PeakRain;
+    };
+    TestTrue(TEXT("A moist cyclone forms, peaks and dissipates"),
+        SpiralPeak(.23)<.01 && SpiralPeak(.5)>.85 && SpiralPeak(.81)<.01);
     Weather WeatherModel;
     WeatherModel.ApplyState(Weather::STORM);
     TestTrue(TEXT("Storm affects simulation visibility"),WeatherModel.Visibility()<1. && WeatherModel.Ceiling()>0.);
@@ -149,13 +168,29 @@ bool FOrbitalWeatherRenderTest::RunTest(const FString&)
         auto* Entry = Rows.FindByPredicate([](const FPlanet* Row){return Row && Row->Name==TEXT("Janek");});
         if (!Entry || (*Entry)->Rot<=0.) { AddError(TEXT("Missing Janek rotation")); return false; }
         const auto& CatalogJanek=**Entry;
+        for (const auto* World:Rows)
+        {
+            if (World->Locations.IsEmpty()) continue;
+            const auto MaskPath=FString::Printf(TEXT("/Game/GameData/Galaxy/PlanetMaterials/%s.%s"),*World->Lights,*World->Lights);
+            if (!TestTrue(World->Name+TEXT(" has a cooked settlement source"),!World->Lights.IsEmpty() &&
+                FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(MaskPath)))) return false;
+        }
         const double PreviewTilt=CatalogJanek.Tilt;
+        if (!TestEqual(TEXT("Settlement mask in planet row"),CatalogJanek.Lights,FString(TEXT("janek_lights")))) return false;
+        Material->SetScalarParameterValue(TEXT("SettlementLights"),1.f);
         if (bSolarCycle && !TestTrue(TEXT("Janek axial tilt loaded in radians"),
             FMath::IsNearlyEqual(PreviewTilt,FMath::DegreesToRadians(15.),1.e-6))) return false;
+        // Put Janek Port inside the disc, away from the limb.
+        const double Yaw=bSolarCycle ? UE_DOUBLE_TWO_PI*.077 : 0.;
+        Shell->SetWorldRotation(FQuat(FVector::UpVector,Yaw));
+        Material->SetScalarParameterValue(TEXT("Turns"),float(Yaw/UE_DOUBLE_TWO_PI));
+        auto* LightMask=LoadObject<UTexture2D>(nullptr,TEXT("/Game/GameData/Galaxy/PlanetMaterials/janek_lights.janek_lights"));
+        if (!TestNotNull(TEXT("Janek settlement texture"),LightMask)) return false;
+        Material->SetTextureParameterValue(TEXT("LightsTexture"),LightMask);
         auto* Base=NewObject<UStaticMeshComponent>();
         Base->SetStaticMesh(Shell->GetStaticMesh());
         Base->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Scene.AddComponent(Base,FTransform(FQuat::Identity,FVector::ZeroVector,FVector(1./1.003)));
+        Scene.AddComponent(Base,FTransform(FQuat(FVector::UpVector,Yaw),FVector::ZeroVector,FVector(1./1.003)));
         auto* Surface=Base->CreateDynamicMaterialInstance(0,LoadObject<UMaterialInterface>(nullptr,
             bSolarCycle ? TEXT("/Game/Developers/SSW/M_JanekSolarPreview.M_JanekSolarPreview")
                         : TEXT("/Game/GameData/Galaxy/PlanetMaterials/M_Planet.M_Planet")));
@@ -171,16 +206,25 @@ bool FOrbitalWeatherRenderTest::RunTest(const FString&)
         FlushRenderingCommands();
         FAssetCompilingManager::Get().FinishAllCompilation();
         if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+        for (auto* Image : {Albedo,LightMask})
+        {
+            if (!Image) return false;
+            Image->SetForceMipLevelsToBeResident(600.f);
+            Image->WaitForStreaming();
+            AddInfo(FString::Printf(TEXT("Preview %s resident mips %d/%d"),*Image->GetName(),
+                Image->GetNumResidentMips(),Image->GetNumMips()));
+        }
         const bool bLongCapture = bSolarCycle || FParse::Param(FCommandLine::Get(),TEXT("SSWJanekLinkedIn"));
         const int32 FrameCount = bLongCapture ? 864 : 192;
-        const FString Folder=FPaths::ProjectSavedDir()/(bSolarCycle ? TEXT("JanekTwoDays") : bLongCapture ? TEXT("JanekLinkedIn") : TEXT("JanekWeather"));
+        const FString Folder=FPaths::ProjectSavedDir()/(bSolarCycle ? TEXT("JanekStorms") : bLongCapture ? TEXT("JanekLinkedIn") : TEXT("JanekWeather"));
         IFileManager::Get().MakeDirectory(*Folder,true);
         const OrbitalWeather::FInput Janek{FCrc::StrCrc32(TEXT("Janus/Janek")),CatalogJanek.Radius,0.,
             UE_DOUBLE_TWO_PI/(CatalogJanek.Rot*3600.),Climate.MeanHumidity,Climate.MeanCelsius,0.,FVector(-.35,-1.,.1).GetSafeNormal(),false};
         constexpr double MeanMotion = UE_DOUBLE_TWO_PI/28490226.883462224;
         const double SolarDay = UE_DOUBLE_TWO_PI/(Janek.Rate-MeanMotion);
         const double DurationSeconds = bSolarCycle ? 2.*SolarDay : 172800.;
-        for (int32 Frame=0; Frame<FrameCount; ++Frame)
+        const int32 Step=FParse::Param(FCommandLine::Get(),TEXT("SSWWeatherProof")) ? 108 : 1;
+        for (int32 Frame=0; Frame<FrameCount; Frame+=Step)
         {
             auto Snapshot=Janek;
             Snapshot.Time=Frame*(DurationSeconds/FrameCount);
@@ -194,7 +238,7 @@ bool FOrbitalWeatherRenderTest::RunTest(const FString&)
                 const double Equatorial = FMath::Cos(Snapshot.Declination);
                 const FVector Light(-Equatorial*FMath::Cos(HourAngle),-Equatorial*FMath::Sin(HourAngle),
                     FMath::Sin(Snapshot.Declination));
-                Snapshot.Sun = FVector(-Light.Y,Light.X,Light.Z);
+                Snapshot.Sun = FQuat(FVector::UpVector,-Yaw).RotateVector(FVector(-Light.Y,Light.X,Light.Z));
                 Material->SetVectorParameterValue(TEXT("ToStar"),FLinearColor(Light.X,Light.Y,Light.Z,1.f));
                 Surface->SetVectorParameterValue(TEXT("ToStar"),FLinearColor(Light.X,Light.Y,Light.Z,1.f));
             }

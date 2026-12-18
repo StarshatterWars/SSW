@@ -2,6 +2,7 @@
 #include "OrbitalWeather.h"
 #include "OrbitalBody.h"
 #include "StarSystem.h"
+#include "StarshatterEnvironmentSubsystem.h"
 #include "WorldScapeRoot.h"
 #include "HyperPlanetClimate.h"
 #include "Async/Async.h"
@@ -31,14 +32,16 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
     const OrbitalBody* Target = nullptr;
     FPlanetSurvey Survey;
     FVector Center = FVector::ZeroVector;
-    FString Key;
+    FString Key, Lights;
+    bool bClouds = false;
+    const auto* Env=GetEnvironmentSubsystem();
     double Radius = 0., Best = .012;
     bool bFixed = false;
     const FVector View = Forward.GetSafeNormal();
     for (const auto& Pair : RuntimeBodyMap)
     {
         const auto* Body = Pair.Value;
-        if (!Body || Body->GetType()!=Orbital::PLANET || !Body->System() || Body->Radius()<=0.) continue;
+        if (!Body || (Body->GetType()!=Orbital::PLANET && Body->GetType()!=Orbital::MOON) || !Body->System() || Body->Radius()<=0.) continue;
         const auto* Ref = BodyActorMap.Find(Pair.Key);
         AActor* Proxy = Ref ? Ref->Get() : nullptr;
         if (!Proxy) continue;
@@ -61,8 +64,23 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
         const FString Name(UTF8_TO_TCHAR(Body->GetName()));
         const auto Data = UHyperClimateLibrary::GetPlanetSurvey(SystemName,Name);
         using E = EPlanetSurveyClass;
-        if (Data.Classification!=E::M && Data.Classification!=E::L && Data.Classification!=E::H &&
-            Data.Classification!=E::K && !(Data.Classification==E::P && Data.MeanHumidity>.1)) continue;
+        const bool bMoon=Body->GetType()==Orbital::MOON;
+        const bool bWeather=!bMoon && (Data.Classification==E::M || Data.Classification==E::L ||
+            Data.Classification==E::H || Data.Classification==E::K || (Data.Classification==E::P && Data.MeanHumidity>.1));
+        FString Mask;
+        if (Env && bMoon)
+        {
+            const auto* Row=Env->FindMoonMapByName(Name);
+            if (Row && !Row->Locations.IsEmpty())
+                Mask=TEXT("ssw_")+Name.ToLower().Replace(TEXT(" "),TEXT("_"))+TEXT("_sites");
+        }
+        else if (Env)
+        {
+            if (const auto* Row=Env->FindPlanetMapByName(Name)) Mask=Row->Lights;
+        }
+        if (!bWeather && Mask.IsEmpty()) continue;
+        bClouds=bWeather;
+        Lights=MoveTemp(Mask);
         Target=Body;
         Survey=Data;
         Radius=R;
@@ -100,7 +118,9 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
     const double Now=StarSystem::GetStardate();
     const double Rate=Target->Rotation()>0. ? UE_DOUBLE_TWO_PI/Target->Rotation() : 0.;
     const double Phase=bFixed ? 0. : -FMath::Fmod(Now*Rate,UE_DOUBLE_TWO_PI);
-    const FVector Light=(Target->Primary()->Location()-Target->Location()).GetSafeNormal();
+    const auto* Star=Target->GetType()==Orbital::MOON ? Target->Primary()->Primary() : Target->Primary();
+    if (!Star) { HideOrbitalWeather(); return; }
+    const FVector Light=(Star->Location()-Target->Location()).GetSafeNormal();
     if (State.Pending.IsValid() && State.Pending.IsReady())
     {
         auto Pixels=State.Pending.Get();
@@ -118,12 +138,20 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
             if (State.Texture.IsValid())
             {
                 Material->SetTextureParameterValue(TEXT("WeatherMap"),State.Texture.Get());
+                UTexture2D* Mask=nullptr;
+                if (!Lights.IsEmpty())
+                {
+                    const auto Path=FString::Printf(TEXT("/Game/GameData/Galaxy/PlanetMaterials/%s.%s"),*Lights,*Lights);
+                    Mask=LoadObject<UTexture2D>(nullptr,*Path);
+                }
+                Material->SetScalarParameterValue(TEXT("SettlementLights"),Mask ? 1.f : 0.f);
+                if (Mask) Material->SetTextureParameterValue(TEXT("LightsTexture"),Mask);
                 State.Displayed=Key;
                 State.DisplayedAt=State.RequestedAt;
             }
         }
     }
-    if (!State.Pending.IsValid() && (State.Displayed!=Key || FMath::Abs(Now-State.DisplayedAt)>=300.))
+    if (!State.Pending.IsValid() && (State.Displayed!=Key || (bClouds && FMath::Abs(Now-State.DisplayedAt)>=300.)))
     {
         State.Requested=Key;
         State.RequestedAt=Now;
@@ -131,7 +159,13 @@ void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector
             Target->Retrograde() ? -Rate : Rate, Survey.MeanHumidity, Survey.MeanCelsius,
             HyperPlanetClimate::SolarYear(Target,Now).Declination,
             FQuat(FVector::UpVector,-Phase).RotateVector(Light),Survey.Classification==EPlanetSurveyClass::H};
-        State.Pending=Async(EAsyncExecution::ThreadPool,[Input](){return OrbitalWeather::Raster(Input);});
+        State.Pending=Async(EAsyncExecution::ThreadPool,[Input,bClouds]()
+        {
+            if (bClouds) return OrbitalWeather::Raster(Input);
+            TArray<uint8> Clear;
+            Clear.SetNumZeroed(OrbitalWeather::Width*OrbitalWeather::Height*4);
+            return Clear;
+        });
     }
     if (State.Displayed!=Key) { HideOrbitalWeather(); return; }
     Material->SetScalarParameterValue(TEXT("Turns"),float(Phase/UE_DOUBLE_TWO_PI));
