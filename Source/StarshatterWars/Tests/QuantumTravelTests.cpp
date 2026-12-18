@@ -43,7 +43,12 @@ bool FQuantumTravelDestinationsTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("Current region excluded"), QuantumTravel::IsDestination(&Current,&Current));
     TestFalse(TEXT("Unlinked system excluded"), QuantumTravel::IsDestination(&Current,&Foreign));
     Current.GetLinks().append(&Foreign);
-    TestTrue(TEXT("Authored cross-system link reachable"), QuantumTravel::IsDestination(&Current,&Foreign));
+    TestFalse(TEXT("A gate link never unlocks quantum travel"), QuantumTravel::IsDestination(&Current,&Foreign));
+    TestFalse(TEXT("Direct transfer cannot bypass gate"), QuantumTravel::CanTransfer(&Current,&Foreign,nullptr,nullptr));
+    TestTrue(TEXT("Local drive works"), QuantumTravel::CanTransfer(&Current,&Local,nullptr,nullptr));
+    TestTrue(TEXT("Local point jump works"), QuantumTravel::CanTransfer(&Current,&Current,nullptr,nullptr));
+    TestTrue(TEXT("Outbound gate route exists"), QuantumTravel::GateRoute(&Current,&Foreign));
+    TestFalse(TEXT("No implied reverse gate"), QuantumTravel::GateRoute(&Foreign,&Current));
     Current.GetLinks().clear();
     TestFalse(TEXT("Removed link no longer reachable"), QuantumTravel::IsDestination(&Current,&Foreign));
     TestFalse(TEXT("Airspace excluded"), QuantumTravel::IsDestination(&Current,&Air));
@@ -167,6 +172,32 @@ bool FFarcasterEffectsTest::RunTest(const FString& Parameters)
     ShipDesign* Design = ShipDesignRegistry::FindLegacy(DesignName);
     if (!TestNotNull(TEXT("Simulation test design registered"), Design))
         return false;
+
+    {
+        StarSystem LocalSystem("Local", FVector::ZeroVector), RemoteSystem("Remote", FVector(1,0,0));
+        FTravelRegionFixture Origin(&LocalSystem,"Entry"), Target(&RemoteSystem,"Exit");
+        Origin.GetLinks().append(&Target);
+        Design->farcasters.append(new Farcaster(100,10));
+        Ship Entry("Origin gate", "", Design, 0, 0, nullptr, false);
+        Ship Exit("Remote gate", "", Design, 0, 0, nullptr, false);
+        Entry.SimObject::SetRegion(&Origin);
+        Exit.SimObject::SetRegion(&Target);
+        if (!Entry.GetFarcaster() || !Exit.GetFarcaster()) return false;
+        TestFalse(TEXT("Unpaired gate blocked"), QuantumTravel::CanTransfer(&Origin,&Target,&Entry,&Exit));
+        Entry.GetFarcaster()->SetDest(&Exit);
+        Exit.GetFarcaster()->SetDest(&Entry);
+        TestTrue(TEXT("Paired outbound gate accepted"), QuantumTravel::CanTransfer(&Origin,&Target,&Entry,&Exit));
+        TestFalse(TEXT("Reverse requires its own outbound link"), QuantumTravel::CanTransfer(&Target,&Origin,&Exit,&Entry));
+        Target.GetLinks().append(&Origin);
+        TestTrue(TEXT("Paired return gate accepted"), QuantumTravel::CanTransfer(&Target,&Origin,&Exit,&Entry));
+        Entry.GetFarcaster()->SetDest(nullptr);
+        Exit.GetFarcaster()->SetDest(nullptr);
+        Entry.SimObject::SetRegion(nullptr);
+        Exit.SimObject::SetRegion(nullptr);
+        Origin.GetLinks().clear();
+        Target.GetLinks().clear();
+        Design->farcasters.destroy();
+    }
 
     UClass* GateClasses[] = {
         LoadClass<AShipActor>(nullptr, TEXT("/Game/Models/Farcaster/BP_Farcaster.BP_Farcaster_C")),

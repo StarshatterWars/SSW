@@ -160,7 +160,7 @@ Farcaster::ExecFrame(double seconds)
 
     // A disappearing link must release the traveler instead of leaving warp latched.
     if (active_state == QuantumDrive::ACTIVE_PREWARP &&
-        (!dest || !dest->GetRegion() || !dest->GetFarcaster()))
+        (!jumpship || !dest || !QuantumTravel::CanTransfer(jumpship->GetRegion(), dest->GetRegion(), ship, dest)))
     {
         if (jumpship) { jumpship->SetWarp(1); Ignore(jumpship); jumpship = nullptr; }
         if (ship && ship->GetRegion())
@@ -178,7 +178,7 @@ Farcaster::ExecFrame(double seconds)
     }
 
 	if (active_state == QuantumDrive::ACTIVE_READY && IsPowerOn() && GetStatus() == SYSTEM_STATUS::NOMINAL && energy >= capacity &&
-		ship && ship->GetRegion() && dest && dest->GetRegion() && dest->GetFarcaster()) {
+		ship && dest && QuantumTravel::CanTransfer(ship->GetRegion(), dest->GetRegion(), ship, dest)) {
 
 		SimRegion* rgn = ship->GetRegion();
 		ListIter<Ship> s_iter = rgn->GetShips();

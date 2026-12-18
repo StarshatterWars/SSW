@@ -5,35 +5,48 @@
 #include "StarSystem.h"
 #include "QuantumDrive.h"
 #include "Farcaster.h"
-#include "Misc/PackageName.h"
 #include "Game.h"
 
 namespace QuantumTravel
 {
+    bool SameSystem(SimRegion* Current, SimRegion* Destination)
+    {
+        return Current && Destination && Current->GetSystem() && Current->GetSystem() == Destination->GetSystem();
+    }
+
+    bool GateRoute(SimRegion* Current, SimRegion* Destination)
+    {
+        // Local mission gates may connect two points in one region.
+        return SameSystem(Current, Destination) ||
+            (Current && Destination && Current->GetSystem() && Destination->GetSystem() &&
+             Current->GetLinks().contains(Destination));
+    }
+
+    bool CanTransfer(SimRegion* Current, SimRegion* Destination, const Ship* Entry, const Ship* Exit)
+    {
+        if (!Entry && !Exit) return SameSystem(Current, Destination);
+        return Entry && Exit && Entry != Exit && Entry->GetRegion() == Current && Exit->GetRegion() == Destination &&
+            GateRoute(Current, Destination) && Entry->GetFarcaster() && Entry->GetFarcaster()->GetDest() == Exit &&
+            Exit->GetFarcaster() && !Entry->IsDead() && !Entry->IsDying() && !Exit->IsDead() && !Exit->IsDying();
+    }
+
     bool IsDestination(SimRegion* Current, SimRegion* Destination)
     {
-        if (!Current || !Destination || Current == Destination || Destination->IsAirSpace() || !Current->GetSystem() || !Destination->GetSystem()) return false;
-        return Current->GetSystem() == Destination->GetSystem() || Current->GetLinks().contains(Destination);
+        return SameSystem(Current, Destination) && Current != Destination && !Destination->IsAirSpace();
     }
     TArray<SimRegion*> GetRegions(Sim* Simulation, Ship* Pilot)
     {
         TArray<SimRegion*> Result;
         if (!Simulation || !Pilot || !Pilot->GetRegion() || !Simulation->GetRegions().contains(Pilot->GetRegion())) return Result;
         SimRegion* Current = Pilot->GetRegion();
-        // Preserve the legacy ordering: sorted local space regions, then linked systems.
         List<SimRegion> Local;
         for (int Index=0; Index<Simulation->GetRegions().size(); ++Index)
         {
             SimRegion* Candidate = Simulation->GetRegions()[Index];
-            if (IsDestination(Current, Candidate) && Candidate->GetSystem() == Current->GetSystem()) Local.append(Candidate);
+            if (IsDestination(Current, Candidate)) Local.append(Candidate);
         }
         Local.sort();
         for (int Index=0; Index<Local.size(); ++Index) Result.Add(Local[Index]);
-        for (int Index=0; Index<Simulation->GetRegions().size(); ++Index)
-        {
-            SimRegion* Candidate = Simulation->GetRegions()[Index];
-            if (IsDestination(Current, Candidate) && Candidate->GetSystem() != Current->GetSystem()) Result.Add(Candidate);
-        }
         return Result;
     }
     TArray<FDestination> GetDestinations(Sim* Simulation, Ship* Pilot)
@@ -69,11 +82,6 @@ namespace QuantumTravel
         for (SimRegion* Candidate : GetRegions(Simulation, Pilot))
         {
             if (!System.Equals(UTF8_TO_TCHAR(Candidate->GetSystem()->GetName()), ESearchCase::IgnoreCase) || !Region.Equals(UTF8_TO_TCHAR(Candidate->GetName()), ESearchCase::IgnoreCase)) continue;
-            if (Candidate->GetSystem() != Pilot->GetRegion()->GetSystem())
-            {
-                const FString Package = TEXT("/Game/Maps/") + System;
-                if (!FPackageName::DoesPackageExist(Package)) { Message = TEXT("Destination system map is unavailable."); return false; }
-            }
             Pilot->GetQuantumDrive()->SetDestination(Candidate, FVector::ZeroVector);
             if (!Pilot->GetQuantumDrive()->Engage()) { Message = TEXT("Quantum drive rejected the jump."); return false; }
             Message = TEXT("Quantum countdown started.");
@@ -99,7 +107,7 @@ namespace QuantumTravel
             if (Destination && Destination->GetRegion())
                 Row.Destination = FString::Printf(TEXT("%hs / %hs"), Destination->GetRegion()->GetSystem() ? Destination->GetRegion()->GetSystem()->GetName() : "--", Destination->GetRegion()->GetName());
             else Row.Destination = TEXT("Link unavailable");
-            Row.Ready = Drive->HasValidApproach() && Destination && Destination->GetFarcaster() && !Destination->IsDead() && !Destination->IsDying() && Drive->IsPowerOn() && Drive->GetStatus() == SYSTEM_STATUS::NOMINAL && Drive->GetEnergy() >= Drive->GetCapacity() && Drive->ActiveState() == QuantumDrive::ACTIVE_READY;
+            Row.Ready = Drive->HasValidApproach() && Destination && CanTransfer(Current, Destination->GetRegion(), Gate, Destination) && Drive->IsPowerOn() && Drive->GetStatus() == SYSTEM_STATUS::NOMINAL && Drive->GetEnergy() >= Drive->GetCapacity() && Drive->ActiveState() == QuantumDrive::ACTIVE_READY;
             Result.Add(MoveTemp(Row));
         }
         Result.Sort([](const FGate& A, const FGate& B){ return A.RangeKm < B.RangeKm; });

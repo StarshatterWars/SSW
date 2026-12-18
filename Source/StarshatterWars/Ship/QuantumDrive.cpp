@@ -15,6 +15,7 @@
 */
 
 #include "QuantumDrive.h"
+#include "QuantumTravel.h"
 
 #include "Drive.h"
 #include "Random.h"
@@ -115,7 +116,7 @@ QuantumDrive::SetDestination(SimRegion* rgn, const FVector& loc)
 bool
 QuantumDrive::Engage(bool immediate)
 {
-	if (active_state == ACTIVE_READY && ship != 0 && ship->GetRegion() && dst_rgn &&
+	if (active_state == ACTIVE_READY && ship != 0 && QuantumTravel::SameSystem(ship->GetRegion(), dst_rgn) &&
 		IsPowerOn() && GetStatus() == SYSTEM_STATUS::NOMINAL && energy == capacity) {
 
 		active_state = ACTIVE_COUNTDOWN;
@@ -263,6 +264,7 @@ QuantumDrive::Jump()
 	Sim* sim = Sim::GetSim();
 
 	if (ship && sim && dst_rgn) {
+        if (!QuantumTravel::SameSystem(ship->GetRegion(), dst_rgn)) { AbortJump(); return; }
 		const double dist = 150e3 + RandomRangeDouble(0.0, 60e3);
 
         OrbitalRegion* Orbital = dst_rgn->GetOrbitalRegion();

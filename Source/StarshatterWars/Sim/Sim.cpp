@@ -80,6 +80,7 @@
 #include "ProductionAI.h"
 #include "Drive.h"
 #include "QuantumDrive.h"
+#include "QuantumTravel.h"
 #include "Sensor.h"
 #include "NavLight.h"
 #include "Shield.h"
@@ -2640,7 +2641,7 @@ void
 Sim::RequestHyperJump(Ship* obj, SimRegion* rgn, const FVector& loc,
 	int type, Ship* fc1, Ship* fc2, bool bStopOnArrival)
 {
-    if(!obj || !rgn || loc.ContainsNaN()) return;
+    if (!obj || loc.ContainsNaN() || !QuantumTravel::CanTransfer(obj->GetRegion(), rgn, fc1, fc2)) return;
 	bool hyperdrive = false;
 
 	if (obj->GetQuantumDrive() && obj->GetQuantumDrive()->GetSubtype() == QuantumDrive::HYPER)
@@ -3567,8 +3568,7 @@ Sim::ResolveHyperList()
 			if (jumpship) {
 				SimRegion* dest = jump->rgn;
 
-				if (!dest)
-					dest = FindNearestSpaceRegion(jumpship);
+				if (!QuantumTravel::CanTransfer(jumpship->GetRegion(), dest, jump->fc_src, jump->fc_dst)) continue;
 
 				if (dest) {
 					// bring along fighters on deck:
@@ -3779,13 +3779,6 @@ Sim::ResolveHyperList()
 						jumpship->SetHelmHeading(jumpship->GetCompassHeading());
 						jumpship->SetHelmPitch(0);
 					}
-				}
-				else if (regions.size() > 1) {
-					UE_LOG(LogTemp, Warning,
-						TEXT("Warning: Unusual jump request for ship '%s'"),
-						ANSI_TO_TCHAR(jumpship->GetName()));
-
-					regions[1]->TransferObject(jumpship);
 				}
 
 				Sensor* sensor = jumpship->GetSensor();
