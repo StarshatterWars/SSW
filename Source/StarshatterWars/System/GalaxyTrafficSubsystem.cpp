@@ -67,6 +67,36 @@ bool IsRepairHaulOffer(const FGalaxyTrafficJourney& Trip,const FS_PlayerGameInfo
     return Depot && Trip.DestinationInventory==RepairAI::Depot(Fleet,Faction,Depot->System);
 }
 FName NodeKey(FName System,FName Region){return FName(*(System.ToString()+TEXT("/")+Region.ToString()));}
+// Both the scene graph and the headless graph must enter a neighboring
+// system through its actual destination region. Preserve local travel.
+void ConnectTrafficSectors(TMap<FName,FGalaxyTrafficSector>& Sectors, const TMap<FName,StarSystem*>& Systems)
+{
+    TMap<FName,TArray<FName>> Local;
+    TMap<FName,FName> Regions;
+    for (const auto& Pair : Sectors)
+    {
+        const auto& Node = Pair.Value;
+        Local.FindOrAdd(Node.System).Add(Pair.Key);
+        if (Node.bSurface) continue;
+        if (Regions.Contains(Node.Region)) Regions[Node.Region] = NAME_None;
+        else Regions.Add(Node.Region, Pair.Key);
+    }
+    for (auto& Pair : Sectors)
+    {
+        auto& Node = Pair.Value;
+        Node.Neighbors = Local.FindChecked(Node.System);
+        Node.Neighbors.Remove(Pair.Key);
+        StarSystem* System = Systems.FindRef(Node.System);
+        if (!System || Node.bSurface || Regions.FindRef(Node.Region) != Pair.Key) continue;
+        OrbitalRegion* Origin = System->FindRegion(TCHAR_TO_UTF8(*Node.Region.ToString()));
+        if (!Origin) continue;
+        for (ListIter<Text> Link = Origin->GetLinks(); ++Link;)
+        {
+            const FName Target = Regions.FindRef(FName(UTF8_TO_TCHAR(Link.value()->data())));
+            if (!Target.IsNone() && Target != Pair.Key) Node.Neighbors.AddUnique(Target);
+        }
+    }
+}
 bool Observed(Sim& Simulation,const Ship& Craft)
 {
     if(Craft.GetRegion()==Simulation.GetActiveRegion())return true;
@@ -226,11 +256,9 @@ void UGalaxyTrafficSubsystem::BuildGraph(Sim& Simulation)
             for(const auto& Unit:Group.Unit)Node.bSurface|=Unit.UnitDesign.Contains(TEXT("Airbase"),ESearchCase::IgnoreCase);
             Node.Affiliation=Systems.FindRef(FName(*Group.System))->GetAffiliation();Sectors.Add(Id,Node);}
     }
+    ConnectTrafficSectors(Sectors, Systems);
     for(auto& Pair:Sectors)
     {
-        for(const auto& Other:Sectors)
-            if(Pair.Key!=Other.Key && (Pair.Value.System==Other.Value.System ||
-                (Systems.FindRef(Pair.Value.System) && Systems.FindRef(Other.Value.System) && Systems.FindRef(Pair.Value.System)->HasLinkTo(Systems.FindRef(Other.Value.System)))))Pair.Value.Neighbors.AddUnique(Other.Key);
         for(int32 Side=0;Side<2;++Side)
         {
             FGalaxyTrafficEndpoint Endpoint;Endpoint.Sector=Pair.Key;Endpoint.System=Pair.Value.System;Endpoint.Region=Pair.Value.Region;Endpoint.bSurface=Pair.Value.bSurface;
@@ -960,9 +988,7 @@ void UGalaxyTrafficSubsystem::AdvanceServerWorld(FFractalVerseWorld& World, doub
                 Station |= Unit.UnitDesign.Contains(TEXT("Station"),ESearchCase::IgnoreCase) || Unit.UnitDesign.Contains(TEXT("Processing"),ESearchCase::IgnoreCase);
             if (Station) AddEndpoint(FName(*Group.System),FName(*Group.Region),FName(*Group.Name));
         }
-        for (auto& Pair : Sectors) for (const auto& Other : Sectors)
-            if (Pair.Key!=Other.Key && (Pair.Value.System==Other.Value.System ||
-                Systems.FindChecked(Pair.Value.System)->HasLinkTo(Systems.FindChecked(Other.Value.System)))) Pair.Value.Neighbors.AddUnique(Other.Key);
+        ConnectTrafficSectors(Sectors, Systems);
         bAuthorityGraphReady=true;
         UE_LOG(LogTemp,Display,TEXT("[FractalVerse] Native freight graph: %d systems, %d sectors, %d endpoints; no scene ships."),Systems.Num(),Sectors.Num(),Endpoints.Num());
     }
@@ -1498,3 +1524,44 @@ void UGalaxyTrafficSubsystem::ReportExternalTraffic(TFunctionRef<void(FGuid,bool
     for(const auto& J:Players->GetPlayerInfo().Traffic.Journeys)if(!J.bPatrol && !J.IsFinished())if(const auto* Name=LiveShips.Find(J.Id))
     {auto* Craft=Simulation->FindShip(TCHAR_TO_UTF8(**Name));Report(J.Id,!Craft||Craft->IsDead()||Craft->IsDying(),LiveArrivals.Contains(J.Id),J.Phase);}
 }
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrafficGateRouteTest, "Starshatter.Traffic.GateRegions",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FTrafficGateRouteTest::RunTest(const FString&)
+{
+    StarSystem A("Janus", FVector::ZeroVector), B("Solus", FVector(1,0,0));
+    OrbitalRegion Entry(&A,"Navara",0,100000,1), Exit(&B,"Trellis",0,100000,1);
+    Entry.AddLink("Trellis");
+    A.GetAllRegions().append(&Entry);
+    B.GetAllRegions().append(&Exit);
+    TMap<FName,StarSystem*> Systems;
+    Systems.Add(TEXT("Janus"),&A);
+    Systems.Add(TEXT("Solus"),&B);
+    TMap<FName,FGalaxyTrafficSector> Graph;
+    auto Add = [&](FName System, FName Region)
+    {
+        const FName Key = NodeKey(System,Region);
+        auto& Node = Graph.Add(Key);
+        Node.Id = Key;
+        Node.System = System;
+        Node.Region = Region;
+        Node.bSurface = false;
+        return Key;
+    };
+    const FName Home = Add(TEXT("Janus"),TEXT("Janek"));
+    const FName From = Add(TEXT("Janus"),TEXT("Navara"));
+    const FName To = Add(TEXT("Solus"),TEXT("Trellis"));
+    const FName Remote = Add(TEXT("Solus"),TEXT("Kalon"));
+    ConnectTrafficSectors(Graph,Systems);
+    TestTrue(TEXT("Reach local gate"), Graph[Home].Neighbors.Contains(From));
+    TestTrue(TEXT("Use outbound gate"), Graph[From].Neighbors.Contains(To));
+    TestFalse(TEXT("No departure shortcut"), Graph[Home].Neighbors.Contains(To));
+    TestFalse(TEXT("No arrival shortcut"), Graph[From].Neighbors.Contains(Remote));
+    TestFalse(TEXT("No implicit reverse"), Graph[To].Neighbors.Contains(From));
+    A.GetAllRegions().clear();
+    B.GetAllRegions().clear();
+    return true;
+}
+#endif
