@@ -34,7 +34,7 @@ namespace HyperForest
         {
             auto* Mesh=LoadObject<UStaticMesh>(nullptr,Entry.Path);
             if (!Mesh) continue;
-            auto* Layer=NewObject<UWorldScapeFoliagesAsset>(Collection);
+            auto* Layer=NewObject<UWorldScapeFoliagesAsset>(Collection,Mesh->GetFName());
             Layer->StaticMesh=Mesh;
             Layer->bOverrideCollectionConstraint=true;
             Layer->SpawnInWater=EFoliageWaterSpawn::OutsideWater;

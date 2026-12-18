@@ -204,4 +204,49 @@ bool FHyperSurfaceCacheTest::RunTest(const FString&)
     TestFalse(TEXT("No extra patch while parked"),HyperPlanetClimate::PredictContact(FVector::ZeroVector,FVector::ZeroVector,200,0).IsSet());
     return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWSectorBiomes,"Starshatter.Terrain.SectorBiomes",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FSSWSectorBiomes::RunTest(const FString&)
+{
+    FWSClimateTable Table{};
+    auto& R=Table.Rules;
+    R.bForest=R.bMeadow=R.bMarsh=true;
+    R.Seed=17;
+    for (double X:{-4096.,0.,4096.})
+    {
+        const auto A=R.Evaluate(FVector(X-.001,13,77),.7f,.55f,10,0);
+        const auto B=R.Evaluate(FVector(X+.001,13,77),.7f,.55f,10,0);
+        TestTrue(TEXT("Smooth sector boundary"),FMath::Abs(A.Forest-B.Forest)<.001f && FMath::Abs(A.Canopy-B.Canopy)<.001f);
+    }
+    int32 Mixed=0, Trees=0, Clear=0, Changed=0;
+    auto Other=R;
+    ++Other.Seed;
+    for (int32 I=-512;I<512;++I)
+    {
+        const FVector P(I*41.,85.,5400000.);
+        const auto A=R.Evaluate(P,.72f,.55f,10,0);
+        Mixed+=A.Forest>.1f && A.Meadow>.1f;
+        Trees+=A.Canopy>.7f;
+        Clear+=A.Clearing>.7f;
+        Changed+=A.Forest!=Other.Evaluate(P,.72f,.55f,10,0).Forest;
+        if (R.Accept(P,FWSBiomeRules::EKind::Grass,.72f,.55f,10,0)!=R.Accept(P,FWSBiomeRules::EKind::Grass,.72f,.55f,10,0))
+            return false;
+    }
+    TestTrue(TEXT("Mixed sectors and distinct local habitats"),Mixed>10 && Trees>10 && Clear>10 && Changed>10);
+    FWSBiomeRules::FPatch Lot{};
+    Lot.Meadow=1;
+    TestTrue(TEXT("Dry town lot"),Lot.TownSuitability(0,10)>0);
+    TestTrue(TEXT("Water or steep slope excluded"),Lot.TownSuitability(0,1)==0 && Lot.TownSuitability(.12f,10)==0);
+    const FVector Pole(0,0,5400000.);
+    Table.ProtectedSites.Add(Pole);
+    Table.Districts=MakeShared<FWSSettlementMask,ESPMode::ThreadSafe>();
+    const FVector Site=Pole+FVector(-8192.,0.,0.);
+    Table.Districts->Cover(Site,2700.);
+    TestFalse(TEXT("Partial districts hidden from workers"),Table.IsProtected(Site));
+    Table.Districts->Ready.Store(true);
+    TestTrue(TEXT("Polar district edges protected"),Table.IsProtected(Site+FVector(2600.,0.,0.)));
+    TestFalse(TEXT("Open terrain remains available"),Table.IsProtected(Site+FVector(4000.,0.,0.)));
+    return true;
+}
 #endif

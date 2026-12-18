@@ -20,6 +20,7 @@
 #include "HAL/IConsoleManager.h"
 #include "WorldScapeRoot.h"
 #include "WSClimateTable.h"
+#include "PlanetSettlements.h"
 #include "HyperForest.h"
 #include "HyperPlanetClimate.h"
 #include "HeightMapVolume.h"
@@ -1335,6 +1336,10 @@ AActor* ASystemSceneBuilder::SpawnBodyActor(
         if (auto* Globe = Cast<AWorldScapeRoot>(Spawned))
             Globe->SurfaceClimateTable = HyperPlanetClimate::BuildSurfaceTable(LastResolvedName,BodyName);
         SetJanekPresentationRadius(*Spawned, SafeRadius, bMissionSpace);
+        if (auto* Globe=Cast<AWorldScapeRoot>(Spawned))
+            if (const auto* Env=UStarshatterEnvironmentSubsystem::Get())
+                if (const auto* Planet=Env->PlanetMapByName.Find(TEXT("Janek")))
+                    PlanetSettlements::Reserve(*Globe,Planet->Locations,5400000.);
         Spawned->FinishSpawning(FTransform(FRotator::ZeroRotator, WorldLocation));
         if (ParentActor) Spawned->AttachToActor(ParentActor, FAttachmentTransformRules::KeepWorldTransform);
         if (auto* Material = LoadObject<UMaterialInterface>(nullptr, JanekCloudMaterial);
@@ -3005,8 +3010,6 @@ void ASystemSceneBuilder::ResetTemporaryCutsceneBodyScales()
     OriginalCutsceneBodyScales.Empty();
 }
 // Authored X/Y orbital plane -> simulation OtherHand -> Unreal ship frame.
-static FVector MissionOrbitalToUE(const FVector& P) { return FVector(P.Y, -P.X, P.Z); }
-
 AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Observer)
 {
     auto* Globe = Cast<AWorldScapeRoot>(BodyActorMap.FindRef(TEXT("Janek")));
@@ -3034,7 +3037,7 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     });
     if (!Site) return nullptr;
 
-    const FVector SiteOnGlobe = MissionOrbitalToUE(Site->Position);
+    const FVector SiteOnGlobe = PlanetSettlements::ToLocal(Site->Position);
     const FVector Up = SiteOnGlobe.GetSafeNormal();
     const FVector East = FVector::VectorPlaneProject(FVector::ForwardVector, Up).GetSafeNormal();
     const FQuat ToSurface = FRotationMatrix::MakeFromXZ(East, Up).ToQuat().Inverse();
@@ -3051,7 +3054,11 @@ AWorldScapeRoot* ASystemSceneBuilder::ConfigureJanekSurface(const FVector& Obser
     Globe->TerrainCastDynamicShadow = false;
     Globe->TerrainFarShadow = false;
     Globe->bGenerateCollision = true;
-    if (NeedsSurfaceGrade) HyperForest::Install(*Globe);
+    if (NeedsSurfaceGrade)
+    {
+        HyperForest::Install(*Globe);
+        PlanetSettlements::Place(*Globe,Planet->Locations,Globe->PlanetScale,Up*Globe->PlanetScale);
+    }
     Globe->bGenerateFoliages = true;
     Globe->bEnableVolumes = true;
     Globe->SetActorHiddenInGame(false);
@@ -3268,7 +3275,7 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
         const bool bFocused = (FocusBody == static_cast<const Orbital*>(Body));
         const FVector BodyLocal = (bFocused && Body->Rep())
             ? FVector(Body->Rep()->Location().Z, Body->Rep()->Location().X, Body->Rep()->Location().Y)
-            : MissionOrbitalToUE(Body->Location() - SectorOrigin);
+            : PlanetSettlements::ToLocal(Body->Location() - SectorOrigin);
         const FVector Delta = BodyLocal - Observer;
         const double Distance = Delta.Size();
         const double Projection = Distance > BackgroundDistance ? BackgroundDistance / Distance : 1.0;
@@ -3302,7 +3309,7 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
                 UpdateJanekOrbitRendering(*Globe, true);
                 ScaleJanekOceanWaves(*Globe);
             }
-            BodyActor->SetActorLocationAndRotation(GetActorLocation() + MissionOrbitalToUE(Body->Location() - SectorOrigin),
+            BodyActor->SetActorLocationAndRotation(GetActorLocation() + PlanetSettlements::ToLocal(Body->Location() - SectorOrigin),
                 FRotator::ZeroRotator);
             continue;
         }
@@ -3427,7 +3434,7 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
             if (Body && Borova->IsA<APlanetActor>())
             {
                 if (!Proxy)
-                    Center = GetActorLocation() + MissionOrbitalToUE(Body->Location() - *SectorOrigin);
+                    Center = GetActorLocation() + PlanetSettlements::ToLocal(Body->Location() - *SectorOrigin);
                 if (FVector::Distance(Eye, Center) < Body->Radius() * 6.0)
                 {
                     Proxy = Borova;
@@ -3444,7 +3451,7 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
             const auto* Body = Pair.Value;
             auto* Candidate = BodyActorMap.FindRef(Pair.Key).Get();
             if (!Body || !IsValid(Candidate) || !Candidate->IsA<APlanetActor>()) continue;
-            const FVector CandidateCenter = GetActorLocation() + MissionOrbitalToUE(Body->Location() - *SectorOrigin);
+            const FVector CandidateCenter = GetActorLocation() + PlanetSettlements::ToLocal(Body->Location() - *SectorOrigin);
             const double Altitude = FVector::Distance(Eye, CandidateCenter) - Body->Radius();
             if (Altitude <= 0 || Altitude >= Body->Radius() * 0.08 || Altitude >= NearestAltitude) continue;
             NearestAltitude = Altitude;
@@ -3492,15 +3499,7 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
             Globe->SurfaceClimateTable = HyperPlanetClimate::BuildSurfaceTable(LastResolvedName,Name);
             if (Globe->SurfaceClimateTable && (Planet || Moon))
             {
-                const auto& Sites=Planet ? Planet->Locations : Moon->Locations;
-                if (!Sites.IsEmpty())
-                {
-                    auto Local=MakeShared<FWSClimateTable,ESPMode::ThreadSafe>(*Globe->SurfaceClimateTable);
-                    for (const auto& Site: Sites)
-                        if (!Site.Position.IsNearlyZero())
-                            Local->ProtectedSites.Add(MissionOrbitalToUE(Site.Position).GetSafeNormal()*Radius);
-                    Globe->SurfaceClimateTable=Local;
-                }
+                PlanetSettlements::Reserve(*Globe,Planet ? Planet->Locations : Moon->Locations,Radius);
             }
         }
         if (!bCinematic) HyperForest::Install(*Globe);
@@ -3554,23 +3553,7 @@ void ASystemSceneBuilder::UpdateFocusedWorldScape(const Orbital* FocusBody, cons
 
         if (!Planet && !Moon) return;
         const auto& Locations = Planet ? Planet->Locations : Moon->Locations;
-        for (const auto& Site : Locations)
-        {
-            if (Site.Type != ELocationType::City || Site.Position.IsNearlyZero()) continue;
-            auto* Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Models/Buildings/City01/SM_City01.SM_City01"));
-            if (!Mesh) continue;
-            const FVector Radial = MissionOrbitalToUE(Site.Position).GetSafeNormal();
-            const FVector Up = Globe->GetActorQuat().RotateVector(Radial);
-            const double Height = Globe->GetGroundHeight(Center + Up * Radius);
-            const double Ocean = Globe->bOcean ? Globe->GetGroundHeight(Center + Up * Radius, true) : Height;
-            auto* City = NewObject<UStaticMeshComponent>(Globe);
-            City->SetStaticMesh(Mesh);
-            City->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            City->SetupAttachment(Globe->GetRootComponent());
-            City->SetRelativeLocationAndRotation(Radial * (Radius + FMath::Max(Height, Ocean)), FRotationMatrix::MakeFromZ(Radial).Rotator());
-            Globe->AddInstanceComponent(City);
-            City->RegisterComponent();
-        }
+        PlanetSettlements::Place(*Globe,Locations,Radius);
     }
     if (auto* Globe = FocusedWorldScape.Get())
     {
@@ -3642,6 +3625,8 @@ void ASystemSceneBuilder::EndMissionSpace()
         {
             if (auto* Globe = Cast<AWorldScapeRoot>(BodyActor))
                 UpdateJanekOrbitRendering(*Globe, false);
+            for (auto* Component:BodyActor->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SurfaceSettlements")))
+                Component->DestroyComponent();
             SetJanekPresentationRadius(*BodyActor, Entry.VisualRadiusUnits, false);
         }
     MissionBodyRadii.Empty(); MissionHiddenActors.Empty();

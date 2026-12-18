@@ -1,0 +1,147 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "GameStructs.h"
+#include "JanekSurfaceGrade.h"
+#include "WorldScapeRoot.h"
+#include "WSClimateTable.h"
+
+namespace PlanetSettlements
+{
+inline FVector ToLocal(const FVector& P) { return FVector(P.Y, -P.X, P.Z); }
+
+inline void Reserve(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Sites, double Radius)
+{
+    if (!Globe.SurfaceClimateTable || Sites.IsEmpty()) return;
+    auto Local=MakeShared<FWSClimateTable,ESPMode::ThreadSafe>(*Globe.SurfaceClimateTable);
+    for (const auto& Site: Sites)
+        if (!Site.Position.IsNearlyZero())
+        {
+            const FVector Point=ToLocal(Site.Position).GetSafeNormal()*Radius;
+            Local->ProtectedSites.Add(Point);
+            if (Site.Type==ELocationType::City && Site.Name==TEXT("Janek Port"))
+                Local->PortCentre=Point;
+        }
+    // Each live planet owns its published foliage mask.
+    Local->Districts=MakeShared<FWSSettlementMask,ESPMode::ThreadSafe>();
+    Globe.SurfaceClimateTable=Local;
+}
+
+inline int32 CityRings(int64 Population)
+{
+    if (Population<1000000) return 0;
+    return FMath::Clamp(FMath::RoundToInt(FMath::Sqrt(double(Population)/800000.)),1,8);
+}
+
+// One bounded search per populated city when the surface is created. No economy records or ticks.
+inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Sites, double Radius,
+    const FVector& Runway=FVector::ZeroVector)
+{
+    if (Globe.GetNetMode()==NM_DedicatedServer || Sites.IsEmpty()) return;
+    static const FName Tag(TEXT("SurfaceSettlements"));
+    if (!Globe.GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),Tag).IsEmpty()) return;
+    TMap<int32,UInstancedStaticMeshComponent*> Groups;
+    const auto Place=[&](int32 Model,const FVector& Normal,double Height,double Scale,const FVector& Vertical,const FVector& Axis)
+    {
+        auto*& Group=Groups.FindOrAdd(Model);
+        if (!Group)
+        {
+            const FString Path=FString::Printf(TEXT("/Game/Models/Buildings/City0%d/SM_City0%d.SM_City0%d"),Model,Model,Model);
+            auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
+            if (!Mesh) return;
+            Group=NewObject<UInstancedStaticMeshComponent>(&Globe);
+            Group->ComponentTags.Add(Tag);
+            Group->SetStaticMesh(Mesh);
+            Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Group->SetCastShadow(false);
+            Group->SetupAttachment(Globe.GetRootComponent());
+            Globe.AddInstanceComponent(Group);
+            Group->RegisterComponent();
+        }
+        const FQuat Rotation=FRotationMatrix::MakeFromZX(Vertical,Axis).ToQuat();
+        const FVector Origin=Group->GetStaticMesh()->GetBounds().Origin;
+        const FVector Offset=Rotation.RotateVector(FVector(Origin.X,Origin.Y,0))*Scale;
+        Group->AddInstance(FTransform(Rotation,Normal*(Radius+Height)-Offset,FVector(Scale)));
+    };
+    const auto* Climate=Globe.SurfaceClimateTable.Get();
+    auto* Mask=Climate ? Climate->Districts.Get() : nullptr;
+    const bool bPublish=Mask && !Mask->Ready.Load();
+    constexpr double Pitch=FWSBiomeRules::SectorMetres;
+    for (const auto& Site:Sites)
+    {
+        if (Site.Type!=ELocationType::City || Site.Position.IsNearlyZero()) continue;
+        const FVector Normal=ToLocal(Site.Position).GetSafeNormal();
+        const FVector Point=Normal*Radius;
+        const auto Ground=Globe.GetGroundNoise(Point);
+        const double Sea=Globe.bOcean ? Globe.GetGroundNoise(Point,true).Height : Ground.Height;
+        FVector X,Y;
+        Normal.FindBestAxisVectors(X,Y);
+        const bool Large=Site.Population>=1000000;
+        Place(Large ? 2 : 1,Normal,FMath::Max(double(Ground.Height),Sea),Large ? 1.3 : 1.,Normal,X);
+        if (bPublish) Mask->Cover(Point,Large ? 2600. : 1700.);
+        if (!Climate || Site.Population<=0 || Radius<100.*Pitch) continue;
+        const int32 Rings=CityRings(Site.Population);
+        const auto Project=[&](double A,double B){return (Point+X*A+Y*B).GetSafeNormal()*Radius;};
+        // Only the authored core can override unsuitable terrain. Fit a plane
+        // to each new district and reject lots with uneven foundations.
+        const auto Lot=[&](const FVector& P,bool Small)
+        {
+            const double Half=Small ? 460. : 1900.;
+            if (!Runway.IsZero() && FVector::Distance(P,Runway)<1.415*(JanekSurfaceGrade::BaseExclusionHalfWidth+Half)) return false;
+            for (const auto& Other:Climate->ProtectedSites)
+            {
+                if (Point.Equals(Other,1.)) continue;
+                const double Separation=FVector::Distance(P,Other);
+                if (Separation<1500.+Half*1.415 || Separation<FVector::Distance(P,Point)+Half*1.415) return false;
+            }
+            const auto C=Globe.GetGroundNoise(P);
+            if (C.Hole || C.WaterMask>.85) return false;
+            const float Clearance=Globe.bOcean ? C.Height-Globe.GetGroundNoise(P,true).Height : 10000.f;
+            const auto Habitat=Climate->Rules.Evaluate(P,C.Temperature,C.Humidity,C.Height,0);
+            if (Habitat.TownSuitability(0,Clearance)<.012f) return false;
+            const FVector Up=P.GetSafeNormal();
+            const FVector Right=FVector::VectorPlaneProject(X,Up).GetSafeNormal();
+            const FVector Forward=FVector::CrossProduct(Up,Right);
+            double H[9]{};
+            for (int32 I=0; I<9; ++I)
+            {
+                if (I==4) continue;
+                const FVector Edge=(P+(Right*(I%3-1)+Forward*(I/3-1))*Half).GetSafeNormal()*Radius;
+                const auto Sample=Globe.GetGroundNoise(Edge);
+                if (Sample.Hole || Sample.WaterMask>.85 ||
+                    (Globe.bOcean && Sample.Height-Globe.GetGroundNoise(Edge,true).Height<3.)) return false;
+                H[I]=Sample.Height-C.Height;
+            }
+            const double DX=(H[5]-H[3])*.5, DY=(H[7]-H[1])*.5;
+            const float Grade=float(FMath::Sqrt(DX*DX+DY*DY)/Half);
+            if (Habitat.TownSuitability(Grade,Clearance)<.012f) return false;
+            for (int32 I=0; I<9; ++I)
+                if (FMath::Abs(H[I]-DX*(I%3-1)-DY*(I/3-1))>(Small ? 5. : 8.)) return false;
+            const FVector Vertical=(Up-(Right*DX+Forward*DY)/Half).GetSafeNormal();
+            const bool Dense=Habitat.Meadow+Habitat.Forest*Habitat.Clearing>.45f;
+            Place(Small ? 0 : Dense ? 2 : 1,Up,C.Height,Small ? 1. : Dense ? 1.3 : 1.5,Vertical,Right);
+            if (bPublish) Mask->Cover(P,Small ? 660. : 2600.);
+            return true;
+        };
+        for (int32 A=-Rings;A<=Rings;++A)
+        for (int32 B=-Rings;B<=Rings;++B)
+            if ((A || B) && A*A+B*B<=Rings*Rings)
+                Lot(Project(A*Pitch,B*Pitch),false);
+        // Search nearby satellite sectors, then grow around the first usable centre.
+        const double Phase=FWSBiomeRules::Cell(FIntVector::ZeroValue,FCrc::StrCrc32(*Site.Name)^Climate->Rules.Seed)*2.*UE_PI;
+        for (int32 I=0; I<32; ++I)
+        {
+            const double Angle=Phase+I*2.399963;
+            const double Distance=(Rings+2+I%5)*Pitch;
+            const double A=FMath::Cos(Angle)*Distance, B=FMath::Sin(Angle)*Distance;
+            if (!Lot(Project(A,B),true)) continue;
+            for (int32 J=-1;J<=1;++J)
+            for (int32 K=-1;K<=1;++K)
+                if (J || K) Lot(Project(A+J*1000.,B+K*1000.),true);
+            break;
+        }
+    }
+    if (bPublish) Mask->Ready.Store(true);
+}
+}

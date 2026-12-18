@@ -197,6 +197,9 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
 		// TODO add filter by grid zone 
 		UWorldScapeFoliagesCollection* ActiveFoliageCollection = RootRef->Foliages[FoliageCollectionID];
 		UWorldScapeFoliagesInterface* ActiveFoliage = ActiveFoliageCollection->FoliageList[FoliageID];
+        const auto* Climate = RootRef->SurfaceClimateTable.Get();
+        const auto Kind = Climate && ActiveFoliage ? Climate->Rules.Species.FindRef(ActiveFoliage->GetFName())
+            : FWSBiomeRules::EKind::Other;
 		double OceanHeight = RootRef->OceanHeight;
 
 		DVector Tangent, BiTangent;
@@ -424,7 +427,10 @@ void FoliageGenerationThread::GenerateVegetationForSector(FFoliagesSector& Secto
 				{
 					continue;
 				}
-				// Cluster Case
+				if (Climate && !bFlatWorld && !Climate->Rules.Accept(Normal.ToFVector()*PlanetScaleCode,
+                    Kind,NoiseData.Temperature,NoiseData.Humidity,NoiseData.Height,Slope)) continue;
+
+                // Cluster Case
 				if (ActiveFoliage->GetClass() == UWorldScapeFoliagesCluster::StaticClass())
 				{
 					UWorldScapeFoliagesCluster* FoliageCluster = (UWorldScapeFoliagesCluster*)ActiveFoliage;
@@ -1336,7 +1342,7 @@ void FoliageGenerationThread::DoWork()
 			{
 				if ( IsValid(RootRef) )
 				{
-					if ( RootRef->FoliageParallelForCompute )
+					if ( RootRef->FoliageParallelForCompute && !RootRef->SurfaceClimateTable )
 					{
 						GenerateVegetationForSector_Para(FoliageSectorList[j], FCI, FI, FLI);
 					}

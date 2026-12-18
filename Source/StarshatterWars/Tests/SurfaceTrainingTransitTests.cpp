@@ -29,6 +29,7 @@
 #include "HeightMapVolumeData.h"
 #include "JanekSurfaceGrade.h"
 #include "HyperForest.h"
+#include "PlanetSettlements.h"
 #include "HyperPlanetClimate.h"
 #include "SurfaceFlightRoute.h"
 #include "StarshatterGameDataSubsystem.h"
@@ -112,7 +113,7 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  auto* Class=LoadClass<AWorldScapeRoot>(nullptr,TEXT("/Game/Models/Universe/BP_Janek.BP_Janek_C"));
  auto* Globe=Class?World->SpawnActor<AWorldScapeRoot>(Class):nullptr;
  if(!TestNotNull(TEXT("Janek WorldScape instance"),Globe))return false;
- Globe->bGenerateWorldScape=false;Globe->bEnableVolumes=true;Globe->PlanetScale=5400000;Globe->PlanetScaleCode=5400000;
+ Globe->bGenerateWorldScape=false;Globe->bEnableVolumes=true;Globe->PlanetScale=5400000;Globe->PlanetScaleCode=5400000;Globe->OceanHeight=0;
  Globe->SurfaceClimateTable=HyperPlanetClimate::BuildSurfaceTable(TEXT("Janus"),TEXT("Janek"));
  const int32 Before=Globe->Foliages.Num();
  TestTrue(TEXT("All Hyper forest meshes resolve"),HyperForest::Install(*Globe));
@@ -123,6 +124,7 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
      for (auto* Entry:Globe->Foliages.Last()->FoliageList)
      {
          const auto* Layer=Cast<UWorldScapeFoliagesAsset>(Entry);
+         TestTrue(TEXT("Each Hyper layer has a habitat rule"),Layer && Globe->SurfaceClimateTable->Rules.Species.Contains(Layer->GetFName()));
          TestTrue(TEXT("Visual scatter stays off flight collision and underwater terrain"),
              Layer && !Layer->bCollision && !Layer->bGenerateOnServer && Layer->SpawnInWater==EFoliageWaterSpawn::OutsideWater);
      }
@@ -150,6 +152,52 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  // Test T4's authored route against the live planet, not only an analytic hill.
  const auto* Defaults=Class->GetDefaultObject<AWorldScapeRoot>();
  Globe->NoiseIntensity=Defaults->NoiseIntensity * Globe->PlanetScale / Defaults->PlanetScale;
+ // Exercise the actual scene placement on the Janek asset using its authored port and station.
+ FNamedBodyLocation Port;
+ Port.Name=TEXT("Janek Port"); Port.Type=ELocationType::City; Port.Population=13142857;
+ Port.Position=FVector(-4400602.,-2609351.75,1728000.);
+ FNamedBodyLocation Station;
+ Station.Name=TEXT("Janek Station"); Station.Type=ELocationType::Airbase;
+ Station.Position=FVector(93734.4140625,-158240.203125,5397410.);
+ const TArray<FNamedBodyLocation> Sites={Port,Station};
+ const FVector Runway=PlanetSettlements::ToLocal(Station.Position).GetSafeNormal()*5400000.;
+ PlanetSettlements::Reserve(*Globe,Sites,5400000.);
+ const auto& Table=*Globe->SurfaceClimateTable;
+ TestTrue(TEXT("Island anchored to Janek Port"),Table.PortCentre.Equals(PlanetSettlements::ToLocal(Port.Position).GetSafeNormal()*5400000.,1.));
+ const double Land=Globe->GetGroundNoise(Table.PortCentre).Height;
+ const double Sea=Globe->GetGroundNoise(Table.PortCentre,true).Height;
+ AddInfo(FString::Printf(TEXT("Janek Port land %.2f sea %.2f"),Land,Sea));
+ TestTrue(TEXT("Janek Port is on dry land"),Land>Sea+3.);
+ TestTrue(TEXT("Height-only sampling follows port island"),FMath::Abs(Globe->GetGroundNoise_HOnly(DVector(Table.PortCentre)).Height-Land)<.1);
+ TestEqual(TEXT("Island leaves distant terrain unchanged"),Table.PortHeight(Runway,-250.,0.),-250.);
+ TestEqual(TEXT("Janek Port spans four sector rings"),PlanetSettlements::CityRings(Port.Population),4);
+ TestTrue(TEXT("Janek Station protected"),Table.IsProtected(Runway));
+ for (int32 Pass=0;Pass<2;++Pass)
+    PlanetSettlements::Place(*Globe,Sites,5400000.,Runway);
+ int32 CityCount=0,TownCount=0,CoreCount=0;
+ for (auto* Item:Globe->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("SurfaceSettlements")))
+ {
+    auto* Group=CastChecked<UInstancedStaticMeshComponent>(Item);
+    const bool bTown=Group->GetStaticMesh()->GetName()==TEXT("SM_City00");
+    for (int32 Instance=0;Instance<Group->GetInstanceCount();++Instance)
+    {
+        FTransform Pose;
+        Group->GetInstanceTransform(Instance,Pose);
+        const FVector Point=Pose.GetLocation().GetSafeNormal()*5400000.;
+        TestTrue(TEXT("Placement in protected clearing"),Table.IsProtected(Point));
+        TestTrue(TEXT("Placement outside runway perimeter"),FVector::Distance(Point,Runway)>18000.);
+        if (bTown) ++TownCount;
+        else
+        {
+            ++CityCount;
+            CoreCount+=FVector::Distance(Point,PlanetSettlements::ToLocal(Port.Position).GetSafeNormal()*5400000.)<350.;
+        }
+    }
+ }
+ TestEqual(TEXT("One port after repeated setup"),CoreCount,1);
+ TestTrue(TEXT("Janek has outer districts"),CityCount>4);
+ TestTrue(TEXT("Janek has a satellite town"),TownCount>1);
+ AddInfo(FString::Printf(TEXT("Janek preview placed %d city districts and %d town districts"),CityCount,TownCount));
  auto* Catalog=NewObject<UStarshatterGameDataSubsystem>(NewObject<UGameInstance>());
  FS_CampaignMission T4;
  if(!TestTrue(TEXT("T4 JSON loads for live-planet route check"),Catalog->ReadLooseMission(FPaths::ProjectContentDir()/TEXT("GameData/Campaigns/01/Scenes/T4.json"),T4)))return false;

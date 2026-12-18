@@ -380,6 +380,9 @@ FNoiseData AWorldScapeRoot::GetNoise(const DVector& Position,
 	}
 	
 
+    if (SurfaceClimateTable && !Water && !bFlatWorld && !SurfaceClimateTable->PortCentre.IsZero())
+        Data.Height=SurfaceClimateTable->PortHeight(PositionNormal.ToFVector()*PlanetScaleCode,Data.Height,OceanHeight);
+
 	// Apply before authored volumes so local overrides still take priority.
     if (SurfaceClimateTable && !Water && !bFlatWorld)
     {
@@ -775,6 +778,9 @@ FNoiseData AWorldScapeRoot::GetNoise_HOnly(const DVector& Position,
 		break;
 	}
 	
+
+    if (SurfaceClimateTable && !Water && !bFlatWorld && !SurfaceClimateTable->PortCentre.IsZero())
+        Data.Height=SurfaceClimateTable->PortHeight(PositionNormal.ToFVector()*PlanetScaleCode,Data.Height,OceanHeight);
 
 	if (!(TerrainHoleListVar.Num() > 0 || VolumeListVar.Num() > 0 || NoiseVolumeListVar.Num() > 0))
 	{

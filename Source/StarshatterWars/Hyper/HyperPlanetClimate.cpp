@@ -124,6 +124,23 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
     static TMap<FString,TWeakPtr<const FWSClimateTable,ESPMode::ThreadSafe>> Tables;
     if (auto Existing = Tables.FindRef(Key).Pin()) return Existing;
     auto Table = MakeShared<FWSClimateTable,ESPMode::ThreadSafe>();
+    auto& Rules=Table->Rules;
+    Rules.Seed=FCrc::StrCrc32(*Key);
+    const auto& Allowed=Profile->AllowedBiomes;
+    Rules.bForest=Allowed.Contains(TEXT("Forest"));
+    Rules.bMeadow=Allowed.Contains(TEXT("Grassland"));
+    Rules.bMarsh=Allowed.Contains(TEXT("Wetland"));
+    Rules.bUpland=Allowed.Contains(TEXT("Tundra")) || Allowed.Contains(TEXT("Alpine"));
+    Rules.bDry=Allowed.Contains(TEXT("Desert")) || Allowed.Contains(TEXT("Barren"));
+    using EKind=FWSBiomeRules::EKind;
+    Rules.Species={
+        {TEXT("Janek_Grass1"),EKind::Grass}, {TEXT("Janek_Rock1"),EKind::Stone},
+        {TEXT("Janek_Rock3"),EKind::Stone}, {TEXT("SM_wooden_stick"),EKind::Litter},
+        {TEXT("SM_Fern_03"),EKind::Fern}, {TEXT("SM_Mushroom_Cluster"),EKind::Fungi},
+        {TEXT("SM_ScotsPineTall_01"),EKind::Canopy},
+        {TEXT("SM_grass_medium_01_grass_medium_01_large_a_LOD0"),EKind::Grass},
+        {TEXT("wjwwdbj_tier_2"),EKind::Lichen}, {TEXT("wfstchwaw_tier_2"),EKind::Moss},
+        {TEXT("vimrfjsaw_tier_2"),EKind::Moss}};
     Table->bVegetated = Profile->AllowedBiomes.Contains(TEXT("Forest")) ||
         Profile->AllowedBiomes.Contains(TEXT("Grassland")) || Profile->AllowedBiomes.Contains(TEXT("Wetland"));
     constexpr int32 N = FWSClimateTable::N;

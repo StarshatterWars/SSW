@@ -48,3 +48,13 @@ Hyper's basic forest PCG graph supplies five mesh selectors. Run Script/StageHyp
 Janek's vegetation mask and late-instance check extend 150 m beyond the 12 km half-width grading area. Other focused bodies protect a 1.5 km radius around known site directions. These distances are design choices. Verify them during flyovers, especially near large installations.
 
 Remaining validation includes memory growth on repeated approaches, actual frame times, door-to-lift travel in a live session and matching the advanced graph's original Megascans references.
+
+## Planet sectors and settlement sites
+
+The public [Brave New Worlds presentation](https://www.youtube.com/watch?v=wYvPpQ25XGc) inspired the use of layered environmental rules. The following distances, thresholds and formulas are SSW design choices.
+
+SSW samples a planet-fixed 3D grid on the reference sphere. The climate catalog limits which habitats can contribute. Moisture varies over 4,096 m cells. Adjacent cells blend smoothly, including across the poles. Smaller 176 m and 83 m fields select exposed rock, damp hollows, tree cover and clearings. The per-species density test runs after WorldScape's existing eligibility filters. Hyper's graph supplies the mesh list. The small WorldScape streaming sectors remain independent of habitat size.
+
+Mission sites retain their original radial positions. Population sets the district search radius, capped at eight rings. A city of 13.1 million can use 49 sites on a 4,096 m grid. The port stays at the centre. Terrain and the local mixture of meadow and woodland select additional districts. A populated city can also support a satellite town with up to nine full-size City00 districts, spaced 1,000 m apart. Only accepted districts enter the foliage exclusion grid.
+
+The scene builder samples the centre, four corners and four edge midpoints. It requires 3 m of water clearance and tests grade and departure from a fitted foundation plane. The Janek runway has an additional perimeter check. Visual districts do not add collision, economy population or AI simulation. The surface pass keeps authored sites even where the original coordinates are underwater. Janek Port has a dedicated island because the unmodified terrain lies 3.57 km below mission sea level. The full and height-only samplers share its 26–40 m shelf, with the coast starting 23.5–32.5 km from the centre. No other site receives that override. In the Janek editor preview, the port sits 29.25 m above sea level and contains 30 city districts with 8 satellite town districts. This is a placement check. It does not validate the rendered skyline or live frame times.
