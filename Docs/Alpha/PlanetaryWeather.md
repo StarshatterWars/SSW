@@ -22,6 +22,16 @@ PlanetFront::Evaluate samples a spherical field at a body-fixed direction and st
 
 TerrainRegion samples at the active observer, caching for up to ten simulated seconds or until a horizontal displacement of 100 metres or vertical change of 50 metres. The region shares one weather state for flight visibility and sky. Explicit Clear sites remain clear. Empty and Scripted profiles and unknown bodies use legacy weather. Unanchored bases use catalog latitude at longitude zero. Janek Station uses the normalized approach anchor for the weather field and retains the authored 38 degree climate latitude for local heating. Barren terrain suppresses surface weather. The native terrain actor blends fog and sunlight and places the precipitation emitter slightly upwind. Existing seasonal climate, time of day and elevation feed weather. Biome placement stays stable.
 
-This is a procedural forecast. It does not solve fluid dynamics, render a global orbital cloud texture, or model individual aircraft in different parts of the same region. The global field is evaluated on demand without storing or ticking planet-wide grids.
+## Single-layer flow and orbital imagery
+
+Each weather sample traces one parcel upstream over four steps of up to 900 seconds. A synthetic pressure gradient, signed planetary rotation and linear drag steer the tangent wind. Reprojection keeps the trajectory on the sphere. The upstream location feeds the travelling moisture and lift fields. This approximation omits vertical convection, pressure feedback and mass conservation. Aircraft in a single region still share one visibility value.
+
+The largest eligible planet in the mission view receives one translucent, non-colliding orbital shell. The 512 by 256 equirectangular texture uses 512 KiB before driver overhead. One worker generates the opacity field from immutable climate inputs, with a five-minute simulated refresh interval. The game thread reuses the texture and changes the lighting and longitude parameters as the planet turns. The shell is hidden on surface entry and mission exit. WorldScape stays in its fixed approach frame. Weather for an individual site also includes local humidity, elevation and explicit overrides, so the orbital mask approximates local conditions.
+
+The material lives in /Game/Game/M_OrbitalWeather. Regenerate it with Script/CreateOrbitalClouds.py using the Unreal Python commandlet. The only scene capture is in the editor automation test Starshatter.Terrain.OrbitalWeatherRender. It saves the isolated shell to Saved/OrbitalWeather.png.
 
 Run Starshatter.Terrain.GlobalFront for the spherical field and visibility checks.
+
+## Time-lapse
+
+Run the editor test Starshatter.Terrain.OrbitalWeatherRender with -RenderOffscreen and -SSWOrbitalWeatherDemo. Script/EncodeJanekWeather.ps1 accepts an FFmpeg executable via -ff. On Windows with Bahnschrift installed it produces Saved/JanekWeather.mp4. This fixed-lighting material preview uses the Janek surface texture and 192 cloud maps sampled 900 seconds apart. It excludes mission camera movement and day-night rotation.

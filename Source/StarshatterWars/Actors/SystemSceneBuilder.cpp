@@ -3235,6 +3235,7 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
     }
     if (bSurfaceView || bNativeTerrainView)
     {
+        HideOrbitalWeather();
         UpdateFocusedWorldScape(nullptr, FVector::ZeroVector, nullptr);
         if (bSurfaceView)
             ConfigureJanekSurface(Observer);
@@ -3390,6 +3391,7 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
         }
     }
     UpdateFocusedWorldScape(FocusBody, Eye, &SectorOrigin);
+    UpdateOrbitalWeather(Eye, CameraForwardUE);
 }
 
 bool ASystemSceneBuilder::GetFocusedMissionBodyWorldLocation(const Orbital* FocusBody, FVector& OutLocation, FString& OutName, AActor** OutActor) const
@@ -3590,6 +3592,7 @@ void ASystemSceneBuilder::RestoreOrbitalBackdrop()
 void ASystemSceneBuilder::EndMissionSpace()
 {
     RestoreOrbitalBackdrop();
+    HideOrbitalWeather();
     if (!bMissionSpace) return;
     UpdateFocusedWorldScape(nullptr, FVector::ZeroVector, nullptr);
     bMissionSpace = false;

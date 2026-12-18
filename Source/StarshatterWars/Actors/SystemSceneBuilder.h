@@ -491,6 +491,9 @@ private:
     TMap<TWeakObjectPtr<AActor>, bool> MissionHiddenActors;
     TMap<TWeakObjectPtr<AActor>, bool> SurfaceHiddenActors;
     void RestoreOrbitalBackdrop();
+    TSharedPtr<struct FOrbitalWeatherView> WeatherView;
+    void UpdateOrbitalWeather(const FVector& Eye, const FVector& Forward);
+    void HideOrbitalWeather();
     void UpdateFocusedWorldScape(const Orbital* FocusBody, const FVector& Eye, const FVector* SectorOrigin);
     TWeakObjectPtr<class AWorldScapeRoot> FocusedWorldScape;
     TWeakObjectPtr<AActor> FocusedWorldProxy;

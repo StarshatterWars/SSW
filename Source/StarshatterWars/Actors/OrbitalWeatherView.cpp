@@ -1,0 +1,141 @@
+#include "SystemSceneBuilder.h"
+#include "OrbitalWeather.h"
+#include "OrbitalBody.h"
+#include "StarSystem.h"
+#include "WorldScapeRoot.h"
+#include "HyperPlanetClimate.h"
+#include "Async/Async.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/StaticMesh.h"
+#include "Misc/Crc.h"
+
+struct FOrbitalWeatherView
+{
+    TWeakObjectPtr<UStaticMeshComponent> Shell;
+    TWeakObjectPtr<UMaterialInstanceDynamic> Material;
+    TWeakObjectPtr<UTexture2D> Texture;
+    TFuture<TArray<uint8>> Pending;
+    FString Requested, Displayed;
+    double RequestedAt = 0., DisplayedAt = 0.;
+};
+
+void ASystemSceneBuilder::HideOrbitalWeather()
+{
+    if (WeatherView && WeatherView->Shell.IsValid()) WeatherView->Shell->SetVisibility(false);
+}
+
+void ASystemSceneBuilder::UpdateOrbitalWeather(const FVector& Eye, const FVector& Forward)
+{
+    if (GetNetMode()==NM_DedicatedServer || !FApp::CanEverRender()) return;
+    const OrbitalBody* Target = nullptr;
+    FPlanetSurvey Survey;
+    FVector Center = FVector::ZeroVector;
+    FString Key;
+    double Radius = 0., Best = .012;
+    bool bFixed = false;
+    const FVector View = Forward.GetSafeNormal();
+    for (const auto& Pair : RuntimeBodyMap)
+    {
+        const auto* Body = Pair.Value;
+        if (!Body || Body->GetType()!=Orbital::PLANET || !Body->System() || Body->Radius()<=0.) continue;
+        const auto* Ref = BodyActorMap.Find(Pair.Key);
+        AActor* Proxy = Ref ? Ref->Get() : nullptr;
+        if (!Proxy) continue;
+        AActor* Visible = Proxy==FocusedWorldProxy.Get() ? FocusedWorldScape.Get() : Proxy;
+        if (!IsValid(Visible) || Visible->IsHidden()) continue;
+        const auto* Globe = Cast<AWorldScapeRoot>(Visible);
+        double R = 0.;
+        if (Globe) R = Globe->PlanetScale;
+        else if (const double* Base = MissionBodyRadii.Find(Proxy))
+        {
+            const FTransform* Original = MissionBodyTransforms.Find(Proxy);
+            if (!Original || Original->GetScale3D().IsNearlyZero()) continue;
+            R = *Base * Proxy->GetActorScale3D().Size()/Original->GetScale3D().Size();
+        }
+        const FVector Delta = Visible->GetActorLocation()-Eye;
+        const double D = Delta.Size();
+        if (R<=0. || D<=R*1.004 || R/D<=Best || FVector::DotProduct(Delta,View)<-R) continue;
+        FString SystemName(UTF8_TO_TCHAR(Body->System()->GetName()));
+        SystemName.RemoveFromEnd(TEXT(" System"));
+        const FString Name(UTF8_TO_TCHAR(Body->GetName()));
+        const auto Data = UHyperClimateLibrary::GetPlanetSurvey(SystemName,Name);
+        using E = EPlanetSurveyClass;
+        if (Data.Classification!=E::M && Data.Classification!=E::L && Data.Classification!=E::H &&
+            Data.Classification!=E::K && !(Data.Classification==E::P && Data.MeanHumidity>.1)) continue;
+        Target=Body;
+        Survey=Data;
+        Radius=R;
+        Best=R/D;
+        Center=Visible->GetActorLocation();
+        Key=SystemName+TEXT("/")+Name;
+        bFixed=Globe!=nullptr;
+    }
+    if (!Target || !Target->Primary()) { HideOrbitalWeather(); return; }
+    if (!WeatherView) WeatherView=MakeShared<FOrbitalWeatherView>();
+    auto& State=*WeatherView;
+    if (!State.Shell.IsValid())
+    {
+        auto* Sphere=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+        auto* Parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Game/M_OrbitalWeather.M_OrbitalWeather"));
+        if (!Sphere || !Parent) return;
+        auto* Shell=NewObject<UStaticMeshComponent>(this);
+        Shell->SetMobility(EComponentMobility::Movable);
+        Shell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Shell->SetGenerateOverlapEvents(false);
+        Shell->SetCanEverAffectNavigation(false);
+        Shell->SetCastShadow(false);
+        Shell->SetStaticMesh(Sphere);
+        Shell->SetVisibility(false);
+        Shell->SetAbsolute(true,true,true);
+        AddInstanceComponent(Shell);
+        Shell->RegisterComponent();
+        State.Shell=Shell;
+        State.Material=Shell->CreateDynamicMaterialInstance(0,Parent);
+        State.Displayed.Reset();
+    }
+    auto* Shell=State.Shell.Get();
+    auto* Material=State.Material.Get();
+    if (!Shell || !Material) return;
+    const double Now=StarSystem::GetStardate();
+    const double Rate=Target->Rotation()>0. ? UE_DOUBLE_TWO_PI/Target->Rotation() : 0.;
+    const double Phase=bFixed ? 0. : -FMath::Fmod(Now*Rate,UE_DOUBLE_TWO_PI);
+    const FVector Light=(Target->Primary()->Location()-Target->Location()).GetSafeNormal();
+    if (State.Pending.IsValid() && State.Pending.IsReady())
+    {
+        auto Pixels=State.Pending.Get();
+        State.Pending=TFuture<TArray<uint8>>();
+        if (State.Requested==Key && FMath::Abs(Now-State.RequestedAt)<600.)
+        {
+            if (auto* Texture=State.Texture.Get())
+            {
+                auto* Upload=new TArray<uint8>(MoveTemp(Pixels));
+                static const FUpdateTextureRegion2D Whole(0,0,0,0,OrbitalWeather::Width,OrbitalWeather::Height);
+                Texture->UpdateTextureRegions(0,1,&Whole,OrbitalWeather::Width*4,4,Upload->GetData(),
+                    [Upload](uint8*,const FUpdateTextureRegion2D*){delete Upload;});
+            }
+            else State.Texture=OrbitalWeather::MakeTexture(Pixels);
+            if (State.Texture.IsValid())
+            {
+                Material->SetTextureParameterValue(TEXT("WeatherMap"),State.Texture.Get());
+                State.Displayed=Key;
+                State.DisplayedAt=State.RequestedAt;
+            }
+        }
+    }
+    if (!State.Pending.IsValid() && (State.Displayed!=Key || FMath::Abs(Now-State.DisplayedAt)>=300.))
+    {
+        State.Requested=Key;
+        State.RequestedAt=Now;
+        const OrbitalWeather::FInput Input{FCrc::StrCrc32(*Key),Target->Radius(),Now,
+            Target->Retrograde() ? -Rate : Rate, Survey.MeanHumidity, Survey.MeanCelsius,
+            HyperPlanetClimate::SolarYear(Target,Now).Declination,
+            FQuat(FVector::UpVector,-Phase).RotateVector(Light),Survey.Classification==EPlanetSurveyClass::H};
+        State.Pending=Async(EAsyncExecution::ThreadPool,[Input](){return OrbitalWeather::Raster(Input);});
+    }
+    if (State.Displayed!=Key) { HideOrbitalWeather(); return; }
+    Material->SetScalarParameterValue(TEXT("Turns"),float(Phase/UE_DOUBLE_TWO_PI));
+    Material->SetVectorParameterValue(TEXT("ToStar"),FLinearColor(Light.Y,-Light.X,Light.Z,1.));
+    Shell->SetWorldTransform(FTransform(FQuat::Identity,Center,FVector(Radius*1.003/Shell->GetStaticMesh()->GetBounds().BoxExtent.X)));
+    Shell->SetVisibility(true);
+}

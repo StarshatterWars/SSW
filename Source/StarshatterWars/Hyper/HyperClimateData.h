@@ -41,6 +41,8 @@ struct FPlanetSurvey
     UPROPERTY(BlueprintReadOnly, Category="Climate")
     double MeanCelsius=0.;
     UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double MeanHumidity=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
     double RelativeFlux=0.;
 };
 

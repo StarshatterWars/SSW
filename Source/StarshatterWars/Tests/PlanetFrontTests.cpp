@@ -1,6 +1,21 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
-#include "PlanetFront.h"
+#include "OrbitalWeather.h"
+#include "HyperClimateData.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Crc.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "PreviewScene.h"
+#include "ImageUtils.h"
+#include "Misc/FileHelper.h"
+#if WITH_EDITOR
+#include "ShaderCompiler.h"
+#include "AssetCompilingManager.h"
+#endif
 #include "TerrainRegion.h"
 #include "OrbitalBody.h"
 #include "Misc/Paths.h"
@@ -15,6 +30,12 @@ bool FGlobalFrontTest::RunTest(const FString&)
     {
         return PlanetFront::Evaluate(12451, P, 6371000., Time, .7, 18., .21, .5, 100., false);
     };
+    const FVector SamplePoint = FVector(1.,1.,1.).GetSafeNormal();
+    FVector Prograde,Retrograde;
+    const auto Left = PlanetFront::Upstream(SamplePoint,R,.7,.1,12.,.00007,Prograde);
+    const auto Right = PlanetFront::Upstream(SamplePoint,R,.7,.1,12.,-.00007,Retrograde);
+    TestTrue(TEXT("Coriolis bends parcel transport"),!Left.Equals(Right,1.e-5) && !Prograde.Equals(Retrograde,.01));
+    TestTrue(TEXT("Advection remains on the sphere"),FMath::Abs(Left.Size()-1.)<1.e-9 && !Right.ContainsNaN());
     const FVector A = FVector::ForwardVector;
     const FVector B = PlanetFront::SurfacePoint(A, R, FVector2D(UE_DOUBLE_TWO_PI * R, 0.));
     TestTrue(TEXT("Wrap at the date line"), FMath::IsNearlyEqual(At(A,0.).Strength,At(B,0.).Strength,1.e-9));
@@ -60,4 +81,105 @@ bool FGlobalFrontTest::RunTest(const FString&)
     TestTrue(TEXT("Crossing sectors refreshes the forecast"),Site->FrontStrength()!=Strength);
     return true;
 }
+
+#if WITH_EDITOR
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrbitalWeatherRenderTest,"Starshatter.Terrain.OrbitalWeatherRender",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FOrbitalWeatherRenderTest::RunTest(const FString&)
+{
+    const OrbitalWeather::FInput Input{12451,6371000.,12345.,.00007,.7,18.,.21,FVector::ForwardVector,false};
+    const auto Map=OrbitalWeather::Raster(Input);
+    TestEqual(TEXT("Map byte count"),Map.Num(),OrbitalWeather::Width*OrbitalWeather::Height*4);
+    if (!FApp::CanEverRender()) return true;
+    FPreviewScene Scene(FPreviewScene::ConstructionValues().SetEditor(false).SetCreatePhysicsScene(false));
+    auto* Shell=NewObject<UStaticMeshComponent>();
+    Shell->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere")));
+    Shell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Scene.AddComponent(Shell,FTransform::Identity);
+    auto* Material=Shell->CreateDynamicMaterialInstance(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Game/M_OrbitalWeather.M_OrbitalWeather")));
+    if (!TestNotNull(TEXT("Orbital material loads"),Material)) return false;
+    auto* Texture=OrbitalWeather::MakeTexture(Map);
+    Material->SetTextureParameterValue(TEXT("WeatherMap"),Texture);
+    Material->SetVectorParameterValue(TEXT("ToStar"),FLinearColor(-1.f,.35f,.1f,1.));
+    TestTrue(TEXT("Weather texture bound"),Material->K2_GetTextureParameterValue(TEXT("WeatherMap"))==Texture);
+    auto* Capture=NewObject<USceneCaptureComponent2D>();
+    Capture->bCaptureEveryFrame=false;
+    Capture->bCaptureOnMovement=false;
+    Capture->CaptureSource=SCS_FinalColorLDR;
+    Capture->FOVAngle=50.f;
+    Capture->PostProcessSettings.bOverride_AutoExposureBias=true;
+    Capture->PostProcessSettings.AutoExposureBias=-.45f;
+    auto* RT=NewObject<UTextureRenderTarget2D>(Capture);
+    RT->InitCustomFormat(512,512,PF_B8G8R8A8,false);
+    RT->UpdateResourceImmediate(true);
+    Capture->TextureTarget=RT;
+    Scene.AddComponent(Capture,FTransform(FVector(-135.,0.,0.)));
+    Scene.GetWorld()->SendAllEndOfFrameUpdates();
+    Capture->CaptureScene();
+    FlushRenderingCommands();
+    FAssetCompilingManager::Get().FinishAllCompilation();
+    if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+    Capture->CaptureScene();
+    FlushRenderingCommands();
+    TArray<FColor> Pixels;
+    if (!TestTrue(TEXT("Read orbital shell"),RT->GameThread_GetRenderTargetResource()->ReadPixels(Pixels))) return false;
+    int32 Dark=0,Bright=0;
+    for (int32 Y=146;Y<366;++Y)
+        for (int32 X=146;X<366;++X)
+        {
+            auto& Pixel=Pixels[Y*512+X];
+            Dark+=Pixel.R<42;
+            Bright+=Pixel.R>72;
+        }
+    for (auto& Pixel:Pixels) Pixel.A=255;
+    TArray64<uint8> PNG;
+    FImageUtils::PNGCompressImageArray(512,512,Pixels,PNG);
+    FFileHelper::SaveArrayToFile(PNG,*(FPaths::ProjectSavedDir()/TEXT("OrbitalWeather.png")));
+    TestTrue(TEXT("Both open sky and cloud bands rendered"),Dark>150 && Bright>150);
+    if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrbitalWeatherDemo")))
+    {
+        const auto Climate=UHyperClimateLibrary::GetPlanetSurvey(TEXT("Janus"),TEXT("Janek"));
+        auto* Base=NewObject<UStaticMeshComponent>();
+        Base->SetStaticMesh(Shell->GetStaticMesh());
+        Base->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Scene.AddComponent(Base,FTransform(FQuat::Identity,FVector::ZeroVector,FVector(1./1.003)));
+        auto* Surface=Base->CreateDynamicMaterialInstance(0,LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Game/GameData/Galaxy/PlanetMaterials/M_Planet.M_Planet")));
+        if (!TestNotNull(TEXT("Janek preview material"),Surface)) return false;
+        auto* Albedo=LoadObject<UTexture2D>(nullptr,TEXT("/Game/GameData/Galaxy/PlanetMaterials/janek.janek"));
+        for (const TCHAR* Name : {TEXT("PlanetTexture"),TEXT("BaseTexture"),TEXT("AlbedoTexture")})
+            Surface->SetTextureParameterValue(Name,Albedo);
+        Surface->SetVectorParameterValue(TEXT("LightDirection"),FLinearColor(-1.f,.35f,.1f,0.));
+        Surface->SetScalarParameterValue(TEXT("LightsIntensity"),0.f);
+        Capture->TextureTarget->ResizeTarget(960,960);
+        Scene.GetWorld()->SendAllEndOfFrameUpdates();
+        Capture->CaptureScene();
+        FlushRenderingCommands();
+        FAssetCompilingManager::Get().FinishAllCompilation();
+        if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
+        const FString Folder=FPaths::ProjectSavedDir()/TEXT("JanekWeather");
+        IFileManager::Get().MakeDirectory(*Folder,true);
+        const OrbitalWeather::FInput Janek{FCrc::StrCrc32(TEXT("Janus/Janek")),5400000.,0.,
+            UE_DOUBLE_TWO_PI/72000.,Climate.MeanHumidity,Climate.MeanCelsius,0.,FVector(-.35,-1.,.1).GetSafeNormal(),false};
+        for (int32 Frame=0; Frame<192; ++Frame)
+        {
+            auto Snapshot=Janek;
+            Snapshot.Time=Frame*900.;
+            auto FrameData=OrbitalWeather::Raster(Snapshot);
+            const FUpdateTextureRegion2D Region(0,0,0,0,OrbitalWeather::Width,OrbitalWeather::Height);
+            Texture->UpdateTextureRegions(0,1,&Region,OrbitalWeather::Width*4,4,FrameData.GetData());
+            FlushRenderingCommands();
+            Capture->CaptureScene();
+            FlushRenderingCommands();
+            Pixels.Reset();
+            if (!RT->GameThread_GetRenderTargetResource()->ReadPixels(Pixels)) return false;
+            for (auto& Pixel:Pixels) Pixel.A=255;
+            PNG.Reset();
+            FImageUtils::PNGCompressImageArray(960,960,Pixels,PNG);
+            if (!FFileHelper::SaveArrayToFile(PNG,*(Folder/FString::Printf(TEXT("%04d.png"),Frame)))) return false;
+        }
+    }
+    return true;
+}
+#endif
 #endif

@@ -59,7 +59,8 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
     const uint32 Seed = FCrc::StrCrc32(*(SystemName + TEXT("/") + BodyName));
     const auto Front = PlanetFront::Evaluate(Seed, Point, RadiusMetres, Now, Climate.Humidity,
         Climate.TemperatureCelsius, Climate.SolarDeclination, FMath::Clamp(Climate.DirectionToSun.Z,0.,1.),
-        Elevation, weather_profile.Contains(TEXT("Dust")));
+        Elevation, weather_profile.Contains(TEXT("Dust")),
+        primary->Rotation()>0. ? (primary->Retrograde() ? -1. : 1.)*UE_DOUBLE_TWO_PI/primary->Rotation() : 0.);
     WeatherStrength = Front.Strength;
     const FVector North(-Meridian.Z,0.,Meridian.X);
     WeatherWind = HasSurfaceSite() ? OrbitalVectorToSurface(Front.WindMps)

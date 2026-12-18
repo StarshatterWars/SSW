@@ -87,6 +87,7 @@ namespace
                         if (Id!=INDEX_NONE) Climate.Survey.Classification=static_cast<EPlanetSurveyClass>(Id);
                     }
                     Climate.Survey.MeanCelsius=Climate.Temperature;
+                    Climate.Survey.MeanHumidity=Climate.Humidity;
                     Row->TryGetNumberField(TEXT("relativeFlux"),Climate.Survey.RelativeFlux);
                     Row->TryGetNumberField(TEXT("equilibriumK"),Climate.EquilibriumK);
                     Row->TryGetNumberField(TEXT("thermalResponse"),Climate.Response);
