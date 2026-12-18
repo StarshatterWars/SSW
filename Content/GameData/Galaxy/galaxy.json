@@ -2883,7 +2883,7 @@
 							"minrad": 0,
 							"maxrad": 0,
 							"tscale": 1,
-							"tilt": 0,
+							"tilt": 0.2617993877991494,
 							"perihelion": 109431417767.0,
 							"aphelion": 170568582233.0,
 							"eccentricity": 0.21834701595,

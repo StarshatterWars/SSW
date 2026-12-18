@@ -35,3 +35,11 @@ Run Starshatter.Terrain.GlobalFront for the spherical field and visibility check
 ## Time-lapse
 
 Run the editor test Starshatter.Terrain.OrbitalWeatherRender with -RenderOffscreen and -SSWOrbitalWeatherDemo. Script/EncodeJanekWeather.ps1 accepts an FFmpeg executable via -ff. On Windows with Bahnschrift installed it produces Saved/JanekWeather.mp4. This fixed-lighting material preview uses the Janek surface texture and 192 cloud maps sampled 900 seconds apart. It excludes mission camera movement and day-night rotation.
+
+### Two solar days on Janek
+
+The game catalog uses a 15 degree obliquity for Janek. This is a design choice independent of the orbital inclination. Rotation is 20 hours relative to the stars. Subtracting the mean orbital angular velocity gives a mean solar day of 20.051 Terellian hours.
+
+For the day and night version, run Starshatter.Terrain.OrbitalWeatherRender with -RenderOffscreen -SSWOrbitalWeatherDemo -SSWJanekDayNight. The editor reads the radius, rotation and tilt from DT_Planets. Script/CreateJanekSolarPreview.py generates its editor-only surface material. Script/EncodeJanekLinkedIn.ps1 -DayNight produces Saved/Janek-Two-Days-LinkedIn.mp4.
+
+The camera stays above the same equatorial longitude. The clip starts at local noon and northern summer solstice. Its clock divides each mean solar day into 24 local hours. The preview uses mean orbital motion over the two days, with the same sun direction on the terrain and the clouds. Gameplay uses the seasonal orbital solver.

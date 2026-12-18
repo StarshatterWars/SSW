@@ -1,6 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #include "OrbitalWeather.h"
+#include "GameStructs.h"
+#include "Engine/DataTable.h"
 #include "HyperClimateData.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Crc.h"
@@ -139,12 +141,24 @@ bool FOrbitalWeatherRenderTest::RunTest(const FString&)
     if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrbitalWeatherDemo")))
     {
         const auto Climate=UHyperClimateLibrary::GetPlanetSurvey(TEXT("Janus"),TEXT("Janek"));
+        const bool bSolarCycle = FParse::Param(FCommandLine::Get(),TEXT("SSWJanekDayNight"));
+        const auto* Table = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_Planets.DT_Planets"));
+        if (!TestNotNull(TEXT("Planet catalog"),Table)) return false;
+        TArray<FPlanet*> Rows;
+        Table->GetAllRows<FPlanet>(TEXT("Janek time-lapse"),Rows);
+        auto* Entry = Rows.FindByPredicate([](const FPlanet* Row){return Row && Row->Name==TEXT("Janek");});
+        if (!Entry || (*Entry)->Rot<=0.) { AddError(TEXT("Missing Janek rotation")); return false; }
+        const auto& CatalogJanek=**Entry;
+        const double PreviewTilt=CatalogJanek.Tilt;
+        if (bSolarCycle && !TestTrue(TEXT("Janek axial tilt loaded in radians"),
+            FMath::IsNearlyEqual(PreviewTilt,FMath::DegreesToRadians(15.),1.e-6))) return false;
         auto* Base=NewObject<UStaticMeshComponent>();
         Base->SetStaticMesh(Shell->GetStaticMesh());
         Base->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Scene.AddComponent(Base,FTransform(FQuat::Identity,FVector::ZeroVector,FVector(1./1.003)));
         auto* Surface=Base->CreateDynamicMaterialInstance(0,LoadObject<UMaterialInterface>(nullptr,
-            TEXT("/Game/GameData/Galaxy/PlanetMaterials/M_Planet.M_Planet")));
+            bSolarCycle ? TEXT("/Game/Developers/SSW/M_JanekSolarPreview.M_JanekSolarPreview")
+                        : TEXT("/Game/GameData/Galaxy/PlanetMaterials/M_Planet.M_Planet")));
         if (!TestNotNull(TEXT("Janek preview material"),Surface)) return false;
         auto* Albedo=LoadObject<UTexture2D>(nullptr,TEXT("/Game/GameData/Galaxy/PlanetMaterials/janek.janek"));
         for (const TCHAR* Name : {TEXT("PlanetTexture"),TEXT("BaseTexture"),TEXT("AlbedoTexture")})
@@ -157,16 +171,33 @@ bool FOrbitalWeatherRenderTest::RunTest(const FString&)
         FlushRenderingCommands();
         FAssetCompilingManager::Get().FinishAllCompilation();
         if (GShaderCompilingManager) GShaderCompilingManager->FinishAllCompilation();
-        const bool bLongCapture = FParse::Param(FCommandLine::Get(),TEXT("SSWJanekLinkedIn"));
+        const bool bLongCapture = bSolarCycle || FParse::Param(FCommandLine::Get(),TEXT("SSWJanekLinkedIn"));
         const int32 FrameCount = bLongCapture ? 864 : 192;
-        const FString Folder=FPaths::ProjectSavedDir()/(bLongCapture ? TEXT("JanekLinkedIn") : TEXT("JanekWeather"));
+        const FString Folder=FPaths::ProjectSavedDir()/(bSolarCycle ? TEXT("JanekTwoDays") : bLongCapture ? TEXT("JanekLinkedIn") : TEXT("JanekWeather"));
         IFileManager::Get().MakeDirectory(*Folder,true);
-        const OrbitalWeather::FInput Janek{FCrc::StrCrc32(TEXT("Janus/Janek")),5400000.,0.,
-            UE_DOUBLE_TWO_PI/72000.,Climate.MeanHumidity,Climate.MeanCelsius,0.,FVector(-.35,-1.,.1).GetSafeNormal(),false};
+        const OrbitalWeather::FInput Janek{FCrc::StrCrc32(TEXT("Janus/Janek")),CatalogJanek.Radius,0.,
+            UE_DOUBLE_TWO_PI/(CatalogJanek.Rot*3600.),Climate.MeanHumidity,Climate.MeanCelsius,0.,FVector(-.35,-1.,.1).GetSafeNormal(),false};
+        constexpr double MeanMotion = UE_DOUBLE_TWO_PI/28490226.883462224;
+        const double SolarDay = UE_DOUBLE_TWO_PI/(Janek.Rate-MeanMotion);
+        const double DurationSeconds = bSolarCycle ? 2.*SolarDay : 172800.;
         for (int32 Frame=0; Frame<FrameCount; ++Frame)
         {
             auto Snapshot=Janek;
-            Snapshot.Time=Frame*(172800./FrameCount);
+            Snapshot.Time=Frame*(DurationSeconds/FrameCount);
+            if (bSolarCycle)
+            {
+                // Body-fixed camera. Janek spins every 20 hours and orbits Janset in 329.748 days.
+                const double HourAngle = Snapshot.Time*(Snapshot.Rate-MeanMotion);
+                // Start at northern solstice. Project the spin-axis tilt into
+                // solar declination, keeping the camera over the same longitude.
+                Snapshot.Declination = FMath::Asin(FMath::Sin(PreviewTilt)*FMath::Cos(MeanMotion*Snapshot.Time));
+                const double Equatorial = FMath::Cos(Snapshot.Declination);
+                const FVector Light(-Equatorial*FMath::Cos(HourAngle),-Equatorial*FMath::Sin(HourAngle),
+                    FMath::Sin(Snapshot.Declination));
+                Snapshot.Sun = FVector(-Light.Y,Light.X,Light.Z);
+                Material->SetVectorParameterValue(TEXT("ToStar"),FLinearColor(Light.X,Light.Y,Light.Z,1.f));
+                Surface->SetVectorParameterValue(TEXT("ToStar"),FLinearColor(Light.X,Light.Y,Light.Z,1.f));
+            }
             auto FrameData=OrbitalWeather::Raster(Snapshot);
             const FUpdateTextureRegion2D Region(0,0,0,0,OrbitalWeather::Width,OrbitalWeather::Height);
             Texture->UpdateTextureRegions(0,1,&Region,OrbitalWeather::Width*4,4,FrameData.GetData());

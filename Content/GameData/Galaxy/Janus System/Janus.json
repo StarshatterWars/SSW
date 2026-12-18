@@ -111,6 +111,7 @@
         "gloss": "Janus/janek_gloss.jpg",
         "radius": 5400000,
         "rotation": 20,
+        "tilt": 0.2617993877991494,
         "mass": 4.18e+24,
         "atmosphere": [
           100,
