@@ -1,0 +1,137 @@
+"""Exercise the production binary in a disposable loopback world with the UE NPC fixture."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+import math
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+exe, data, fixture = sys.argv[1:]
+catalog = json.loads((Path(data)/"Galaxy/galaxy.json").read_text(encoding="utf-8-sig"))
+route = "/v1/universe"
+
+
+def call(path, key="", body=None, expected=200):
+    req = urllib.request.Request(url+path, data=None if body is None else json.dumps(body).encode(),
+                                 headers={"Content-Type":"application/json","X-SSW-Authority":key})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as response:
+            assert response.status == expected, path
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code != expected:
+            raise
+        error.close()
+
+
+def verify(frame):
+    rows = frame["system"]["bodies"]
+    for i, body in enumerate(rows):
+        p = body["systemPositionM"]
+        assert all(math.isfinite(x) for x in p)
+        if body["parent"] < 0:
+            assert p == [0,0,0]
+            continue
+        assert body["parent"] < i and body["periodSeconds"] > 0
+        origin = rows[body["parent"]]["systemPositionM"]
+        e, a = body["eccentricity"], body["axisM"]
+        assert a*(1-e)-.01 <= math.dist(p,origin) <= a*(1+e)+.01
+        # Independent solution by bisection, with a separate relative coordinate check.
+        mean = math.tau*frame["stardateSeconds"]/body["periodSeconds"]
+        if not body["retrograde"]:
+            mean = -mean
+        mean = math.fmod(mean,math.tau)
+        lo, hi = -math.tau, math.tau
+        for _ in range(60):
+            mid = (lo+hi)/2
+            if mid-e*math.sin(mid) < mean:
+                lo = mid
+            else:
+                hi = mid
+        y = a*math.sqrt(1-e*e)*math.sin(mid)
+        inc = math.radians(body["inclinationDeg"])
+        target = [origin[0]+a*(math.cos(mid)-e), origin[1]+y*math.cos(inc), origin[2]+y*math.sin(inc)]
+        assert math.dist(p,target) < .05, (body["name"],p,target)
+
+
+with tempfile.TemporaryDirectory() as temp:
+    root = Path(temp)
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0))
+        port = sock.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
+    for restart in (False, True):
+        process = subprocess.Popen([exe,"--data",data,"--state",temp,"--port",str(port),"--await-bootstrap"])
+        try:
+            for _ in range(300):
+                assert process.poll() is None, "startup failed"
+                try:
+                    status = call("/status")
+                    break
+                except OSError:
+                    time.sleep(.05)
+            else:
+                raise RuntimeError("startup timeout")
+            key = (root/"authority.key").read_text().strip()
+            assert status["server"]=="FractalEconomy" and status["protocol"]==1
+            assert status["serverUtc"] == status["universe"]["serverUtc"]
+            call(route,expected=403)
+            call(route+"/systems/Janus","invalid",expected=403)
+            if not restart:
+                call(route,key,expected=503)
+                result = call("/v1/commands",key,{"action":"bootstrap_npc","format":"SSW-UE-NPC-1",
+                    "sourceId":"actual-UE-test","handoffId":"cross-process-fixture",
+                    "snapshot":json.loads(Path(fixture).read_text(encoding="utf-8-sig"))})
+                assert result["ok"]
+                world = call(route,key)
+                assert world["baseUtc"]+world["elapsedSeconds"]==world["serverUtc"]+6374505600
+                assert world["systemCount"]==len(catalog["systems"])==len(world["systems"])
+                assert "systems" not in call(route+"?catalogVersion="+world["catalogVersion"],key)
+                call(route+"/systems/UnknownSystem",key,expected=404)
+                systems = [s["name"] for s in catalog["systems"]]
+                assert set(systems)=={s["name"] for s in world["systems"]}
+                owners, exits, routes = {}, {}, {}
+                count = regions = 0
+                for name in systems:
+                    frame=call(route+"/systems/"+name,key)
+                    assert frame["worldId"]==world["worldId"] and frame["system"]["name"]==name
+                    verify(frame)
+                    routes[name] = set(frame["system"]["links"])
+                    for body in frame["system"]["bodies"]:
+                        for r in body["regions"]:
+                            owners[r["name"]] = name
+                            exits[r["name"]] = set(r["gateDestinations"])
+                    count += len(frame["system"]["bodies"])
+                    regions += sum(len(b["regions"]) for b in frame["system"]["bodies"])
+                for name in systems:
+                    assert routes[name] == {owners[d] for r in exits if owners[r] == name
+                                            for d in exits[r] if owners[d] != name}
+                assert "Trellis" in exits["Navara"] and "Trellis" not in exits["Janek"]
+                assert "Nero" in exits["Lornas"] and "Lornas" not in exits["Nero"]
+                assert "Trellis" in exits["Khaital"] and "Khaital" not in exits["Trellis"]
+                assert "Kolchev" not in routes["Kolchev"] and "Korius" in routes["Kolchev"]
+                print(sum(map(len,routes.values())), "directed system routes verified")
+                print(len(systems),"systems",count,"bodies",regions,"regions")
+                with ThreadPoolExecutor(8) as pool:
+                    frames=list(pool.map(lambda i:call(route+"/systems/"+systems[i%len(systems)],key),range(64)))
+                assert all(f["worldId"]==world["worldId"] and f["catalogVersion"]==world["catalogVersion"] for f in frames)
+                first=call(route+"/systems/Janus",key)
+                time.sleep(1.2)
+            else:
+                current=call(route+"/systems/Janus",key)
+                assert current["worldId"]==first["worldId"] and current["catalogVersion"]==first["catalogVersion"]
+                assert current["elapsedSeconds"]>first["elapsedSeconds"]
+                assert current["system"]["bodies"][1]["systemPositionM"]!=first["system"]["bodies"][1]["systemPositionM"]
+                verify(current)
+            call("/shutdown",key,{})
+            assert process.wait(timeout=25)==0
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=25)
+print("Universe readiness, authentication, catalog, orbits, 64 reads and restart passed")

@@ -98,7 +98,36 @@ Catalog Catalog::load(const std::filesystem::path& root){
         result.mines.push_back(std::move(mine));
     }
     const auto galaxy=read_json(root/"Galaxy/galaxy.json");
-    for(const auto& system:galaxy.at("systems"))result.links[system.at("name")]=system.value("link",std::vector<std::string>{});
+    // A freight hop must correspond to an outbound regional jump gate. Keep
+    // authored ordering for existing valid routes and preserve one-way gates.
+    std::map<std::string,std::string> owner;
+    std::vector<std::pair<std::string,std::string>> exits;
+    const auto visit=[&](auto&& self,const json& body,const std::string& system)->void {
+        if(body.contains("region")) for(const auto& region:body.at("region")) {
+            const std::string name=region.at("name");
+            require(owner.emplace(name,system).second,"Ambiguous gate region: "+name);
+            for(const auto& to:region.value("link",std::vector<std::string>{})) exits.emplace_back(system,to);
+        }
+        for(auto field:{"stellar","planet","moon"}) if(body.contains(field))
+            for(const auto& child:body.at(field)) self(self,child,system);
+    };
+    for(const auto& system:galaxy.at("systems")) visit(visit,system,system.at("name").get<std::string>());
+    std::map<std::string,std::vector<std::string>> outbound;
+    for(const auto& [from,region]:exits) {
+        require(owner.contains(region),"Unresolved gate destination: "+region);
+        if(from!=owner.at(region)) outbound[from].push_back(owner.at(region));
+    }
+    for(const auto& system:galaxy.at("systems")) {
+        const std::string name=system.at("name");
+        auto& links=result.links[name];
+        const auto& gates=outbound[name];
+        const auto append=[&](const std::string& dest){
+            if(std::find(links.begin(),links.end(),dest)==links.end()) links.push_back(dest);
+        };
+        for(const auto& dest:system.value("link",std::vector<std::string>{}))
+            if(std::find(gates.begin(),gates.end(),dest)!=gates.end()) append(dest);
+        for(const auto& dest:gates) append(dest);
+    }
     for (const auto& ship : read_json(root/"Ships/ships.json")) {
         const auto design=ship.at("ShipName").get<std::string>();
         const auto price=ship.value("BaseCost",std::int64_t{0});

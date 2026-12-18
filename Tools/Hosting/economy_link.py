@@ -25,6 +25,10 @@ MAX_BODY = 16 << 20
 MAX_REPLY = 128 << 20
 
 
+def universe_read(path):
+    return bool(re.fullmatch(r"/v1/universe(?:[?]catalogVersion=fv1-[0-9]{1,20}|/systems/[A-Za-z0-9_-]{1,96})?", path))
+
+
 
 @lru_cache(maxsize=1)
 def base_hash(path):
@@ -83,7 +87,7 @@ class Link:
                     headers["X-SSW-Base"] = base_hash(base)
             else:
                 conn = http.client.HTTPConnection("127.0.0.1", 17881, timeout=72)
-                if path == COMMAND:
+                if path == COMMAND or universe_read(path):
                     key = Path("/var/lib/ssw-economy/live/authority.key").read_text().strip()
                     headers["Authorization"] = "Bearer " + key
             # No automatic retries. In particular a trade may already have settled.
@@ -97,6 +101,9 @@ class Link:
                 body = restore_patch(self.tls.directory, body, r.getheader("X-SSW-SHA256"))
             elif r.getheader("Content-Encoding") == "gzip":
                 body = gzip.decompress(body)
+            if universe_read(path) and r.status == 200:
+                if json.loads(body).get("worldId") != self.expected:
+                    raise ValueError("Universe world mismatch")
             if path == "/status":
                 status = json.loads(body)
                 if status["worldId"] != self.expected or status["protocol"] != 1 or status["server"] != "FractalEconomy":
@@ -177,6 +184,10 @@ class Local(BaseHTTPRequestHandler):
                     return self.deny(403)
                 if message.get("worldId", self.server.link.expected) != self.server.link.expected:
                     return self.deny(409)
+            elif self.command == "GET" and not size and universe_read(self.path):
+                if not self.server.tls and not hmac.compare_digest(self.headers.get("Authorization", ""), self.server.bearer):
+                    return self.deny(403)
+                data = b""
             elif self.command == "GET" and not size and self.path in READS:
                 data = b""
             else:

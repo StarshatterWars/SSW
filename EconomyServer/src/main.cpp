@@ -1,4 +1,5 @@
 #include "ssw/economy.hpp"
+#include "ssw/universe.hpp"
 #include <httplib.h>
 #include <atomic>
 #include <chrono>
@@ -91,7 +92,7 @@ void respond(httplib::Response& response,const ssw::json& body,int code=200){res
 int run(int argc,char** argv){
     try{
         std::filesystem::path data,state_directory;int port=17881;bool await_bootstrap=false;
-        for(int i=1;i<argc;++i){const std::string arg=argv[i];if((arg=="--data"||arg=="--state"||arg=="--port")&&i+1<argc){const std::string value=argv[++i];if(arg=="--data")data=std::filesystem::path(std::u8string(value.begin(),value.end()));else if(arg=="--state")state_directory=std::filesystem::path(std::u8string(value.begin(),value.end()));else port=std::stoi(value);}else if(arg=="--await-bootstrap"){await_bootstrap=true;}else if(arg=="--version"){std::cout<<"FractalEconomy Alpha 5 protocol 1 (standalone C++20)\n";return 0;}else throw std::runtime_error("Usage: FractalEconomy --data <GameData> --state <save directory> [--port 17881]");}
+        for(int i=1;i<argc;++i){const std::string arg=argv[i];if((arg=="--data"||arg=="--state"||arg=="--port")&&i+1<argc){const std::string value=argv[++i];if(arg=="--data")data=std::filesystem::path(std::u8string(value.begin(),value.end()));else if(arg=="--state")state_directory=std::filesystem::path(std::u8string(value.begin(),value.end()));else port=std::stoi(value);}else if(arg=="--await-bootstrap"){await_bootstrap=true;}else if(arg=="--version"){std::cout<<"FractalEconomy / FractalVerse Universe Service 1.0 (protocol 1)\n";return 0;}else throw std::runtime_error("Usage: FractalEconomy --data <GameData> --state <save directory> [--port 17881]");}
         if(data.empty()||state_directory.empty()||port<1024||port>65535)throw std::runtime_error("A data directory, separate state directory and valid loopback port are required");
         data=std::filesystem::absolute(data);state_directory=std::filesystem::absolute(state_directory);std::filesystem::create_directories(state_directory);
 #ifdef _WIN32
@@ -109,7 +110,9 @@ int run(int argc,char** argv){
         const LocalAuthority authority(state_directory);
 #endif
         const auto checkpoint=state_directory/"economy.json";
-        ssw::World world(ssw::Catalog::load(data));const bool restored=world.load_checkpoint(checkpoint);if(world.state().value("worldId",std::string()).empty()){auto identified=world.state();identified["worldId"]=token();world.restore(identified);world.checkpoint(checkpoint);}if(!restored){if(await_bootstrap){auto standby=world.state();standby["npcAuthorityActive"]=false;world.restore(standby);}world.checkpoint(checkpoint);}
+        ssw::World world(ssw::Catalog::load(data));
+        const ssw::Universe universe(data/"Galaxy/galaxy.json",world.catalog());
+        const bool restored=world.load_checkpoint(checkpoint);if(world.state().value("worldId",std::string()).empty()){auto identified=world.state();identified["worldId"]=token();world.restore(identified);world.checkpoint(checkpoint);}if(!restored){if(await_bootstrap){auto standby=world.state();standby["npcAuthorityActive"]=false;world.restore(standby);}world.checkpoint(checkpoint);}
         #ifdef _WIN32
         HANDLE writer=nullptr;
         const auto claim_writer=[&]{if(writer)return;SetLastError(ERROR_SUCCESS);HANDLE candidate=CreateMutexW(nullptr,FALSE,writer_name);if(!candidate||GetLastError()==ERROR_ALREADY_EXISTS){if(candidate)CloseHandle(candidate);throw std::runtime_error("Another game or service owns NPC advancement; handoff must quiesce it first");}writer=candidate;};
@@ -161,7 +164,49 @@ int run(int argc,char** argv){
             const bool ready=active && checkpoint_ready && status.at("online").get<bool>();
             respond(response,{{"ready",ready},{"checkpointReady",checkpoint_ready},{"active",active}},ready?200:503);
         });
-        http.Get("/status",[&](const httplib::Request&,httplib::Response& response){auto status=read_status();status["handoffProtocol"]=1;status["processId"]=process_id();status["serverUtc"]=utc();status["uptimeSeconds"]=std::chrono::duration<double>(clock_type::now()-began).count();status["authorityScope"]="NPC inventories, production and transport; player assets remain in player records";respond(response,status);});
+        http.Get("/status",[&](const httplib::Request&,httplib::Response& response){
+            auto status=read_status();
+            const auto now=utc();
+            status["handoffProtocol"]=1;
+            status["processId"]=process_id();
+            status["serverUtc"]=now;
+            status["universe"]=universe.clock(now);
+            status["uptimeSeconds"]=std::chrono::duration<double>(clock_type::now()-began).count();
+            status["authorityScope"]="Universe clock and orbits, NPC inventories, production and transport; player assets remain in player records";
+            respond(response,status);
+        });
+        // These reads never acquire the economy writer lock or project player data.
+        const auto universe_read=[&](const httplib::Request& request,httplib::Response& response,const std::string& name){
+            if(!authorized(request,response)) return;
+            if(!name.empty() && !universe.has(name)){
+                respond(response,{{"error","Unknown system"}},404);
+                return;
+            }
+            const auto now=utc();
+            auto result=universe.clock(now);
+            {
+                std::lock_guard guard(heartbeat_mutex);
+                if(stopping.load() || !heartbeat.at("checkpointReady").get<bool>() ||
+                    !heartbeat.at("npcAuthorityActive").get<bool>() || clock_type::now()-published>std::chrono::seconds(60)){
+                    respond(response,{{"error","Universe is not ready"}},503);
+                    return;
+                }
+                result["worldId"]=heartbeat.at("worldId");
+                result["economyRevision"]=heartbeat.at("revision");
+                result["economySeconds"]=heartbeat.at("economySeconds");
+            }
+            if(name.empty()){
+                if(request.get_param_value("catalogVersion")!=result.at("catalogVersion").get<std::string>())
+                    result["systems"]=universe.index();
+            } else result["system"]=universe.sample(name,now);
+            respond(response,result);
+        };
+        http.Get("/v1/universe",[&](const httplib::Request& request,httplib::Response& response){
+            universe_read(request,response,{});
+        });
+        http.Get(R"(/v1/universe/systems/([^/]{1,96}))",[&](const httplib::Request& request,httplib::Response& response){
+            universe_read(request,response,request.matches[1].str());
+        });
         http.Get("/v1/snapshot",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;std::lock_guard lock(mutex);respond(response,world.state());});
         http.Post("/v1/commands",[&](const httplib::Request& request,httplib::Response& response){if(!authorized(request,response))return;try{const auto command=ssw::json::parse(request.body);
             const auto action=command.value("action",std::string());
