@@ -212,7 +212,8 @@ class Local(BaseHTTPRequestHandler):
 
 
 class Listener(ThreadingHTTPServer):
-    allow_reuse_address = False
+    # Linux can restart while closed TLS connections are still in TIME_WAIT.
+    allow_reuse_address = os.name == "posix"
     trace = None
     slots = threading.BoundedSemaphore(16)
 
