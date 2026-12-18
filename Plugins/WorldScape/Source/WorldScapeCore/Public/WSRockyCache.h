@@ -33,16 +33,21 @@ struct FWSRockyCache
     {
         if (Point.IsZero() || Slots.IsEmpty()) return Compute();
         ++Samples;
-        // Two ways per bucket. A hash collision only evicts a sample.
-        const uint32 I=GetTypeHash(Point)&uint32(Slots.Num()-2);
-        FEntry& A=Slots[I];
-        FEntry& B=Slots[I+1];
-        if (Point==A.Point) { ++Hits; return A.Noise; }
-        if (Point==B.Point) { ++Hits; return B.Noise; }
-        B=A;
-        A.Point=Point;
-        A.Noise=Compute();
-        return A.Noise;
+        // Eight neighbours share a bucket. Promote recently reused coordinates
+        // so an incoming row does not evict the rest of the moving patch.
+        constexpr uint32 Ways=8;
+        const uint32 I=GetTypeHash(Point)&uint32(Slots.Num()-Ways);
+        FEntry* Bucket=Slots.GetData()+I;
+        uint32 Index=0;
+        while (Index<Ways && Bucket[Index].Point!=Point) ++Index;
+        if (Index==0) { ++Hits; return Bucket[0].Noise; }
+        FNoiseData Value;
+        if (Index<Ways) { ++Hits; Value=Bucket[Index].Noise; }
+        else { Value=Compute(); Index=Ways-1; }
+        for (;Index>0;--Index) Bucket[Index]=Bucket[Index-1];
+        Bucket[0].Point=Point;
+        Bucket[0].Noise=Value;
+        return Value;
     }
 };
 

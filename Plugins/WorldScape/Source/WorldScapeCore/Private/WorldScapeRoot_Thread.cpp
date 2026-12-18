@@ -728,6 +728,13 @@ bool WSCompareTerrainReuse(AWorldScapeRoot& Root,FString& Result)
     }
     Result=FString::Printf(TEXT("Terrain reuse: 3 moving meshes, %.2f ms uncached, %.2f ms cached, %d/%d hits, %lld bytes"),
         Time[0]*1000.,Time[1]*1000.,Hits,Samples,(long long)Mesh->RockyCache.Slots.GetAllocatedSize());
-    return Match && Samples>0 && Hits>Samples/2;
+    // Changing a generator input must make the next lookup cold.
+    const float Prior=Root.NoiseScale;
+    Root.NoiseScale=Prior+1.f;
+    auto* Changed=BeginTerrainReuse(Root,*Mesh,0,15876);
+    Root.NoiseScale=Prior;
+    const bool Reset=Changed && !Changed->Slots.ContainsByPredicate(
+        [](const FWSRockyCache::FEntry& Entry){ return !Entry.Point.IsZero(); });
+    return Match && Reset && Samples>0 && Hits>Samples/2;
 }
 #endif
