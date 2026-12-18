@@ -98,3 +98,14 @@ The editor checks below are independent of packaged client sign-off. Previous bu
 - [ ] Package after review. Run continuous boarding, elevator transfer, launch, return, recovery and debrief, then repeat timed routes before publishing.
 
 The editor-only launcher probe accepts orion-walk with SSW_PROBE_DECK and optional zero-based SSW_PROBE_LEG. Deck 2 legs 0 and 1 cover aft watch and leg 2 covers the promenade. Deck 3 is visual inspection only. Use Script/CheckOrionWalk.py on each timed log. A single selected leg cannot certify the entire route.
+
+### Deck 13 hitch follow-up, editor 20261218-180917Z
+
+Source checkpoint `111b2409c` passed nine rendered automation tests. Single-leg launcher captures used Deck 13 leg 3, native 1920x1080, full focus, virtual shadows enabled and per-light culling. All four bolt systems compiled on frame zero. The earlier 52.01 ms spike did not recur.
+
+| Start | Within 16.67 ms | p95 | Maximum | Mean normal Sim::ExecFrame |
+|---|---:|---:|---:|---:|
+| Restored Deck 13 position | 246/262 (93.89%) | 16.86 ms | 21.00 ms | 0.289 ms |
+| Fresh isolated profile, clock limits lifted | 287/287 (100%) | 15.45 ms | 16.59 ms | 0.213 ms |
+
+The last run sampled 2220–2325 MHz during movement and peaked at 67 °C on the GPU over the full session. Starting location and clock settings differ, so this is not a controlled clock comparison. The restored position still needs a passing repeat. Keep packaged sign-off open.
