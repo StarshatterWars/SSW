@@ -11,6 +11,10 @@
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
 #include "JsonObjectConverter.h"
+#include "SimRegion.h"
+#include "StarSystem.h"
+#include "OrbitalRegion.h"
+#include "HAL/FileManager.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFractalVerseShipPlanTest,"Starshatter.FractalVerse.Ships.AssignedHullAndRestartState",
     EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
@@ -26,7 +30,22 @@ bool FFractalVerseShipPlanTest::RunTest(const FString&)
     TestTrue(TEXT("Independent spawn positions"),!Other.Position.Equals(Plan.Position));
     FFractalVerseAuthority Server; const FName Account(TEXT("EOS:provision-test")); Server.EnsurePilot(Account,Reason);
     auto World=Server.Read(); Plan.Position=FVector(12,34,56); Plan.Velocity=FVector(10,20,30); Plan.Hull.bHasCondition=true; Plan.Hull.HullCondition=.6f;
-    World.PlayerShips.Add(Account,Plan); TestTrue(TEXT("Native physical state restores"),Server.Restore(World,Reason));
+    TestEqual(TEXT("Start system"),Plan.System,FName(TEXT("Janus")));
+    TestEqual(TEXT("Start region"),Plan.Region,FName(TEXT("Janek")));
+    StarSystem Solus("Solus", FVector::ZeroVector);
+    OrbitalRegion Orbit(&Solus,"Trellis",0,100000,1);
+    SimRegion Destination(nullptr,&Orbit);
+    TestTrue(TEXT("Cross-system arrival captured"),FFractalVerseShipProvisioning::CaptureLocation(Plan,&Destination));
+    TestFalse(TEXT("Unassigned transit preserves arrival"),FFractalVerseShipProvisioning::CaptureLocation(Plan,nullptr));
+    World.PlayerShips.Add(Account,Plan);
+    const FString Directory=FPaths::ProjectSavedDir()/TEXT("Automation/FractalVerseJump-")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    ON_SCOPE_EXIT { IFileManager::Get().DeleteDirectory(*Directory,false,true); };
+    FFractalVerseWorld Loaded;
+    if (!TestTrue(TEXT("Save arrival"),FFractalVerseCheckpointStore::Save(Directory,World,Reason)) ||
+        !TestTrue(TEXT("Read arrival"),FFractalVerseCheckpointStore::Load(Directory,Loaded,Reason)) ||
+        !TestTrue(TEXT("Native physical state restores"),Server.Restore(Loaded,Reason))) return false;
+    TestEqual(TEXT("Restart retains destination system"),Server.Read().PlayerShips[Account].System,FName(TEXT("Solus")));
+    TestEqual(TEXT("Restart retains destination region"),Server.Read().PlayerShips[Account].Region,FName(TEXT("Trellis")));
     TestEqual(TEXT("Restart retains position"),Server.Read().PlayerShips[Account].Position,Plan.Position);
     TestEqual(TEXT("Restart retains velocity"),Server.Read().PlayerShips[Account].Velocity,Plan.Velocity);
     TestEqual(TEXT("Restart does not heal damage"),Server.Read().PlayerShips[Account].Hull.HullCondition,.6f);

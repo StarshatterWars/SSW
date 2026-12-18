@@ -500,9 +500,12 @@ void UFractalVerseSubsystem::CapturePlayerShips()
     {
         auto* Record=Authority.World.PlayerShips.Find(Pair.Key); auto* Vessel=Simulation->FindShipByObjID(Pair.Value);
         if(!Record || !Vessel) continue;
-        Record->Position=Vessel->GetLocation(); Record->Velocity=Vessel->GetVelocity();
-        Record->Heading=Vessel->GetHeading(); Record->Up=Vessel->GetCam().vup();
-        if(auto* Region=Vessel->GetRegion()) Record->Region=FName(UTF8_TO_TCHAR(Region->GetName()));
+        // During transfer keep the last complete region and its local motion together.
+        if (FFractalVerseShipProvisioning::CaptureLocation(*Record, Vessel->GetRegion()))
+        {
+            Record->Position=Vessel->GetLocation(); Record->Velocity=Vessel->GetVelocity();
+            Record->Heading=Vessel->GetHeading(); Record->Up=Vessel->GetCam().vup();
+        }
         FOwnedHullCondition::Capture(*Vessel,Record->Hull); Record->bDestroyed=Vessel->IsDead() || Vessel->IsDying();
         if(Record->bDestroyed) Record->Hull.bLost=true;
     }

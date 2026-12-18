@@ -1,6 +1,20 @@
 #include "FractalVerseShipProvisioning.h"
 #include "GameStructs.h"
 #include "JsonObjectConverter.h"
+#include "SimRegion.h"
+#include "StarSystem.h"
+
+bool FFractalVerseShipProvisioning::CaptureLocation(FFractalVersePlayerShip& Record, const SimRegion* Region)
+{
+    const auto* System = Region ? Region->GetSystem() : nullptr;
+    if (!System) return false;
+    const FName SystemName(UTF8_TO_TCHAR(System->GetName()));
+    const FName RegionName(UTF8_TO_TCHAR(Region->GetName()));
+    if (SystemName.IsNone() || RegionName.IsNone()) return false;
+    Record.System = SystemName;
+    Record.Region = RegionName;
+    return true;
+}
 
 bool FFractalVerseShipProvisioning::Validate(const FFractalVersePlayerShip& Ship)
 {
