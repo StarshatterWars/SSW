@@ -6,6 +6,8 @@
 #include "Particles/ParticleSystemComponent.h"
 #include "Engine/World.h"
 #include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+#include "DynamicRHI.h"
 #include "Components/AudioComponent.h"
 #include "HAL/IConsoleManager.h"
 namespace
@@ -17,6 +19,32 @@ bool UBoltVisualPoolSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
     return !IsRunningDedicatedServer() && Super::ShouldCreateSubsystem(Outer);
 }
+void UBoltVisualPoolSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+    Super::OnWorldBeginPlay(InWorld);
+    if (GUsingNullRHI || !InWorld.IsGameWorld() || InWorld.GetNetMode() == NM_DedicatedServer)
+        return;
+
+    // Carrier free mode can simulate weapons outside the mission loadout.
+    // Retain every core variant across transitions and pool eviction in this world.
+    for (const TCHAR* Variant : {TEXT("Blue"), TEXT("Green"), TEXT("OrangeYellow"), TEXT("Red")})
+    {
+        const FString Path = FString::Printf(TEXT("/Game/Effects/Weapons/NS_SSW_Bolt_%s.NS_SSW_Bolt_%s"), Variant, Variant);
+        if (auto* System = LoadObject<UNiagaraSystem>(nullptr, *Path))
+        {
+            System->EnsureFullyLoaded();
+            BoltSystems.Add(FName(Variant), System);
+        }
+    }
+#if WITH_EDITOR
+    // LoadObject alone leaves editor Niagara scripts pending until the first shot.
+    // Cooked clients already have compiled scripts.
+    for (const auto& Entry : BoltSystems)
+        Entry.Value->WaitForCompilationComplete(false, false);
+#endif
+    UE_LOG(LogTemp, Display, TEXT("Bolt pool preloaded %d core systems"), BoltSystems.Num());
+}
+
 ABoltWeaponActor* UBoltVisualPoolSubsystem::Acquire(TSubclassOf<ABoltWeaponActor> Class,const FVector& Position,const FRotator& Rotation)
 {
     return Cast<ABoltWeaponActor>(AcquireProjectile(Class.Get(), Position, Rotation));
@@ -139,6 +167,7 @@ void UBoltVisualPoolSubsystem::Deinitialize()
 {
     for(auto& Pair:Buckets)
         for(const auto& Pointer:Pair.Value.Idle) if(auto* Actor=Pointer.Get();IsValid(Actor)) Actor->Destroy();
+    BoltSystems.Reset();
     Buckets.Empty();IdleActors.Empty();AuthoredScales.Empty();IdleCount=0;
     Super::Deinitialize();
 }

@@ -87,14 +87,19 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             const bool Moving = Deck==3 ? false : Deck ? (((Deck!=2 || Leg<2) && Phase >= 4 && Phase < Duration + 3) ||
                 (Deck==2 && ReviewTime>=14 && ReviewTime<20)) :
                 ((T>=16 && T<30) || (T>=41 && T<55) || (T>=66 && T<80));
+            SSWPerformanceCapture::bMeasureDeckSim = Moving;
             if (Moving)
             {
+                if (!Previous) SSWPerformanceCapture::DeckSimSeconds = 0.;
                 if (!FApp::HasFocus()) ++Miss;
                 if (Previous>0.)
                 {
                     Samples.Add(1000.*(Now-Previous));
                     const auto Timing = SSWPerformanceCapture::ReadFrameTimings();
                     Work += FVector(Timing.GameMs, Timing.RenderMs, Timing.GpuMs);
+                    if (Samples.Last() >= 25.)
+                        UE_LOG(LogTemp, Display, TEXT("OrionHitch t=%.3f frame=%.2f game=%.2f render=%.2f GPU=%.2f ms"),
+                            Now-Start, Samples.Last(), Timing.GameMs, Timing.RenderMs, Timing.GpuMs);
                 }
                 Previous=Now;
             }
@@ -106,6 +111,8 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 for (double Ms:Samples) { Total+=Ms; Good+=Ms<=1000./60.; }
                 UE_LOG(LogTemp,Display,TEXT("OrionBudget t=%d frames=%d fps=%.2f p95=%.2f max=%.2f good=%d unfocused=%d"),
                     T,Samples.Num(),1000.*Samples.Num()/Total,Samples[FMath::CeilToInt(.95*Samples.Num())-1],Samples.Last(),Good,Miss);
+                UE_LOG(LogTemp,Display,TEXT("OrionSim normal ExecFrame mean=%.3f ms per measured frame"),
+                    1000.*SSWPerformanceCapture::DeckSimSeconds/(Samples.Num()+1));
                 Work /= Samples.Num();
                 UE_LOG(LogTemp,Display,TEXT("OrionWork mean game=%.2f render=%.2f GPU=%.2f ms"),Work.X,Work.Y,Work.Z);
                 Work = FVector::ZeroVector;
@@ -184,7 +191,14 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                         Place(Centers[Leg%3],Side*13090.,-2034.1747,-Side*90.);
                     }
                 }
-                if (Phase==3) Key(EKeys::W,true);
+                if (Phase==3)
+                {
+                    for (const TCHAR* Name : {TEXT("r.Lumen.DiffuseIndirect.Allow"), TEXT("r.Lumen.Reflections.Allow"),
+                        TEXT("r.Shadow.Virtual.Enable"), TEXT("r.Shadow.Virtual.NonNanite.Batch")})
+                        if (const auto* Setting = IConsoleManager::Get().FindConsoleVariable(Name))
+                            UE_LOG(LogTemp, Display, TEXT("OrionWalkSetting %s=%d"), Name, Setting->GetInt());
+                    Key(EKeys::W,true);
+                }
                 if (Phase==Duration+3) Key(EKeys::W,false);
                 if (Phase==Duration+4 && Bays) Look(Deck==14 ? -30. : Leg==0 ? 21. : -21.);
                 if (Phase==Duration+4 && !Bays)

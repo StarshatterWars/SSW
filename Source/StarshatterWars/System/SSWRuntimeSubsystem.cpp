@@ -1,5 +1,6 @@
 
 #include "SSWRuntimeSubsystem.h"
+#include "../Util/PerformanceCapture.h"
 #include "MuzzleFlashExplosionActor.h"
 #include "RuntimeShipVisualLifetime.h"
 #include "AgentCatalogSubsystem.h"
@@ -579,7 +580,14 @@ void USSWRuntimeSubsystem::UpdateWorld()
         {
             if (Timer) Timer->ManualMissionTick(static_cast<float>(Seconds));
             TRACE_CPUPROFILER_EVENT_SCOPE(SSW_AdvanceSimulation);
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+            const double SimStart = SSWPerformanceCapture::bMeasureDeckSim ? FPlatformTime::Seconds() : 0.;
+#endif
             SimInstance->ExecFrame(Seconds);
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+            if (SimStart)
+                SSWPerformanceCapture::DeckSimSeconds += FPlatformTime::Seconds() - SimStart;
+#endif
         }
         if (PreviousRegion != SimInstance->GetActiveRegion() && IsJanekSurface(PreviousRegion))
             PreviousRegion->GetTerrain()->SetLiveSurface(nullptr, FVector::ZeroVector);

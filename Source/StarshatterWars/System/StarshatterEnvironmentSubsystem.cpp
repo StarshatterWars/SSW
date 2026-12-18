@@ -1057,14 +1057,14 @@ const FPlanet* UStarshatterEnvironmentSubsystem::FindPlanetMapByName(const FStri
 {
 	const FString SearchName = Name.TrimStartAndEnd();
 
-	UE_LOG(LogTemp, Warning,
+	UE_LOG(LogTemp, VeryVerbose,
 		TEXT("[Environment] FindPlanetMapByName: searching for '%s' PlanetMapByName.Num=%d"),
 		*SearchName,
 		PlanetMapByName.Num());
 
 	if (const FPlanet* Found = PlanetMapByName.Find(SearchName))
 	{
-		UE_LOG(LogTemp, Warning,
+		UE_LOG(LogTemp, VeryVerbose,
 			TEXT("[Environment] FindPlanetMapByName: FOUND '%s' -> Type=%d"),
 			*SearchName,
 			(int32)Found->PlanetType);

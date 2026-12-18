@@ -3,6 +3,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "BoltVisualPoolSubsystem.generated.h"
 class ABoltWeaponActor;
+class UNiagaraSystem;
 USTRUCT()
 struct FBoltVisualPoolBucket
 {
@@ -16,7 +17,9 @@ class STARSHATTERWARS_API UBoltVisualPoolSubsystem : public UWorldSubsystem
     GENERATED_BODY()
 public:
     virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+    virtual void OnWorldBeginPlay(UWorld& InWorld) override;
     virtual void Deinitialize() override;
+    UNiagaraSystem* FindBoltSystem(FName Variant) const { return BoltSystems.FindRef(Variant).Get(); }
     ABoltWeaponActor* Acquire(TSubclassOf<ABoltWeaponActor> Class,const FVector& Position,const FRotator& Rotation);
     AActor* AcquireProjectile(UClass* Class, const FVector& Position, const FRotator& Rotation);
     void Release(AActor* Actor);
@@ -26,6 +29,7 @@ public:
     uint64 GetSpawnCount() const{return SpawnCount;}
     uint64 GetReuseCount() const{return ReuseCount;}
 private:
+    UPROPERTY(Transient) TMap<FName,TObjectPtr<UNiagaraSystem>> BoltSystems;
     UPROPERTY(Transient) TMap<TObjectPtr<UClass>,FBoltVisualPoolBucket> Buckets;
     UPROPERTY(Transient) TSet<TObjectPtr<AActor>> IdleActors;
     TMap<TWeakObjectPtr<AActor>, FVector> AuthoredScales;

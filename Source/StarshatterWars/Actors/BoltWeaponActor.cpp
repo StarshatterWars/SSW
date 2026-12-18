@@ -29,6 +29,7 @@
 
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "../System/BoltVisualPoolSubsystem.h"
 #include "Engine/World.h"
 #include "Engine/Engine.h"
 #include "Components/StaticMeshComponent.h"
@@ -159,8 +160,14 @@ void ABoltWeaponActor::ApplyPresentationDefaults()
     }
 
     const TCHAR* Variant=BoltColor.G>BoltColor.R*1.2f && BoltColor.G>BoltColor.B*1.2f?TEXT("Green"):(BoltColor.R>BoltColor.B*1.3f?(BoltColor.G>BoltColor.R*.45f?TEXT("OrangeYellow"):TEXT("Red")):TEXT("Blue"));
-    const FString NativePath=FString::Printf(TEXT("/Game/Effects/Weapons/NS_SSW_Bolt_%s.NS_SSW_Bolt_%s"),Variant,Variant);
-    if(auto* Native=LoadObject<UNiagaraSystem>(nullptr,*NativePath,nullptr,LOAD_NoWarn))CoreSystem=Native;
+    const auto* Pool = GetWorld() ? GetWorld()->GetSubsystem<UBoltVisualPoolSubsystem>() : nullptr;
+    auto* Native = Pool ? Pool->FindBoltSystem(FName(Variant)) : nullptr;
+    if (!Native) // Editor previews and construction before world begin play.
+    {
+        const FString NativePath = FString::Printf(TEXT("/Game/Effects/Weapons/NS_SSW_Bolt_%s.NS_SSW_Bolt_%s"), Variant, Variant);
+        Native = LoadObject<UNiagaraSystem>(nullptr, *NativePath, nullptr, LOAD_NoWarn);
+    }
+    if (Native) CoreSystem = Native;
     if (CoreFX) CoreFX->SetAsset(CoreSystem);
     if (TrailFX) TrailFX->SetAsset(BoltSystem);
 }
