@@ -1842,16 +1842,22 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye)
     static int32 ActiveSpines = 0;
     static const FName SpineTag(TEXT("SSWOrionSpine"));
     static auto* Indirect = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
-    if (Indirect && bSpineLighting != (Eye != nullptr))
+    // Reflections alone keep Lumen scene updates alive in direct-lit corridors.
+    static auto* Reflections = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Allow"));
+    if (bSpineLighting != (Eye != nullptr))
     {
-        if (Eye)
+        const bool bTransition = Eye ? ++ActiveSpines == 1 : --ActiveSpines == 0;
+        if (bTransition)
         {
-            if (++ActiveSpines == 1 && Indirect->GetInt() != 0 &&
-                (Indirect->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
-                Indirect->Set(0, ECVF_SetByGameOverride, SpineTag);
+            for (auto* Setting : {Indirect, Reflections})
+            {
+                if (!Setting) continue;
+                if (!Eye)
+                    Setting->Unset(ECVF_SetByGameOverride, SpineTag);
+                else if (Setting->GetInt() != 0 && (Setting->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
+                    Setting->Set(0, ECVF_SetByGameOverride, SpineTag);
+            }
         }
-        else if (--ActiveSpines == 0)
-            Indirect->Unset(ECVF_SetByGameOverride, SpineTag);
     }
     const auto Restore = [](ULocalLightComponent* Light)
     {

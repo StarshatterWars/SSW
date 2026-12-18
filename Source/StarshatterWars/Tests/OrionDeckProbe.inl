@@ -28,7 +28,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
         const bool Bays = Deck == 12 || Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Deck, Bays, WindowsOnly, OnlyLeg, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
+            [Deck, Bays, WindowsOnly, OnlyLeg, Menu=0., WaitStart=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -59,6 +59,21 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                     if (auto* A=Cast<UOrionLaunchBayComponent>(It->GetRootComponent()->GetAttachParent()))
                     { Bay=A; break; }
                 if (!Bay.IsValid()) return true;
+            }
+            // A foreground capture needs time to acquire focus after the loading screen.
+            // Bound the wait on laptops. Never discard a slow or unfocused measured frame.
+            if (!Start && OnlyLeg >= 0 && !FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
+                !FApp::HasFocus())
+            {
+                if (!WaitStart)
+                {
+                    WaitStart = Now;
+                    UE_LOG(LogTemp, Display, TEXT("OrionProbe waiting for foreground focus"));
+                }
+                if (Now - WaitStart < 30.) return true;
+                UE_LOG(LogTemp, Warning, TEXT("OrionProbe timed out before foreground capture"));
+                PC->ConsoleCommand(TEXT("quit"));
+                return false;
             }
             if (!Start) Start=Now;
             const int Elapsed=int(Now-Start);

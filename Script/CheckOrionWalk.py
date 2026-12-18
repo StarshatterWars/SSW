@@ -4,10 +4,18 @@ import re
 from pathlib import Path
 
 
-def check(log):
+def check(log, *, verify_vsm=False):
     def require(condition, reason):
         if not condition:
             raise ValueError(reason)
+
+    if verify_vsm:
+        require('GPU crash detected' not in log and 'DXGI_ERROR_DEVICE_' not in log
+                and 'Log file closed,' in log, 'GPU fault or incomplete capture')
+        for key, expected in [('r.Shadow.Virtual.Enable', '1'),
+                              ('r.Shadow.Virtual.NonNanite.Batch', '0')]:
+            values = re.findall(r'Set CVar \[\[' + re.escape(key) + r':(\d+)\]\]', log)
+            require(values and values[-1] == expected, f'expected {key}={expected}')
 
     decks = set(re.findall(r'-OrionWalkDeck=(\d+)\b', log))
     require(len(decks) == 1 and '-OrionDeckProbe' in log, 'expected one deck probe')
@@ -67,9 +75,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('logs', type=Path, nargs='+')
     failed = False
-    for path in parser.parse_args().logs:
+    parser.add_argument('--verify-vsm', action='store_true',
+                        help='require a completed Windows run with virtual shadows and per-light culling')
+    args = parser.parse_args()
+    for path in args.logs:
         try:
-            print(path.parent.name, *check(path.read_text(encoding='utf8', errors='replace')), sep='\n  ')
+            print(path.parent.name, *check(path.read_text(encoding='utf8', errors='replace'), verify_vsm=args.verify_vsm), sep='\n  ')
         except (ValueError, OSError) as exc:
             print(f'FAIL {path}: {exc}')
             failed = True
