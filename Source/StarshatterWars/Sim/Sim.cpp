@@ -3349,10 +3349,33 @@ Sim::ExecFrame(double DeltaSeconds)
 		if (!ElementIter->IsSquadron())
 			ElementIter->ExecFrame(DeltaSeconds);
 
-	ListIter<SimRegion> RegionIter = regions;
-	while (++RegionIter)
-		if (RegionIter.value() != active_region && RegionIter->GetNumShips() && !rgn_queue.contains(RegionIter.value()))
-			rgn_queue.append(RegionIter.value());
+    // Keep pilot regions at the authoritative simulation rate without changing
+    // the global scene, camera, star system or the first pilot's active region.
+    const bool bSharedFlight = NetworkWorld.IsValid() &&
+        UFractalVerseSubsystem::ProcessRole() == EFractalVerseRole::Server;
+    TArray<SimRegion*, TInlineAllocator<8>> PilotRegions;
+    ListIter<SimRegion> RegionIter = regions;
+    while (++RegionIter)
+    {
+        SimRegion* Candidate = RegionIter.value();
+        if (Candidate == active_region || !Candidate->GetNumShips()) continue;
+        if (bSharedFlight)
+        {
+            bool bOccupied = false;
+            for (ListIter<Ship> Craft = Candidate->GetShips(); ++Craft;)
+                if (Craft->HasNetworkPilot() && !Craft->IsDead() && !Craft->IsDying())
+                {
+                    bOccupied = true;
+                    break;
+                }
+            if (bOccupied)
+            {
+                PilotRegions.Add(Candidate);
+                continue;
+            }
+        }
+        if (!rgn_queue.contains(Candidate)) rgn_queue.append(Candidate);
+    }
 
 	// Execute one current inactive region. Validate ownership before dereferencing
 	// queued raw pointers; entries can become obsolete across mission teardown.
@@ -3361,7 +3384,7 @@ Sim::ExecFrame(double DeltaSeconds)
 		SimRegion* ExecRegion = rgn_queue.removeIndex(0);
 		if (!ExecRegion || !regions.contains(ExecRegion))
 			continue;
-		if (ExecRegion == active_region || ExecRegion->GetNumShips() == 0)
+		if (ExecRegion == active_region || PilotRegions.Contains(ExecRegion) || ExecRegion->GetNumShips() == 0)
 			continue;
         TRACE_CPUPROFILER_EVENT_SCOPE(SSW_InactiveRegionSimulation);
 		ExecRegion->ExecFrame(DeltaSeconds);
@@ -3372,6 +3395,15 @@ Sim::ExecFrame(double DeltaSeconds)
     {
         TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ActiveRegionSimulation);
 		active_region->ExecFrame(DeltaSeconds);
+    }
+
+    for (SimRegion* Occupied : PilotRegions)
+    {
+        if (Occupied == active_region || !regions.contains(Occupied)) continue;
+        TRACE_CPUPROFILER_EVENT_SCOPE(SSW_OccupiedRegionSimulation);
+        // Enable region-local collision and fixed frame stepping for this pass only.
+        TGuardValue<bool> LocalPhysics(Occupied->active, true);
+        Occupied->ExecFrame(DeltaSeconds);
     }
 
     EnsureTrainingSurfaceBase();

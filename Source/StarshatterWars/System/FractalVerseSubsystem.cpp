@@ -37,11 +37,18 @@
 
 namespace
 {
-SimRegion* FindFractalRegion(Sim* Simulation,FName Name)
+SimRegion* FindFractalRegion(Sim* Simulation, FName System, FName Name)
 {
-    if(!Simulation) return nullptr;
-    for(ListIter<SimRegion> Regions=Simulation->GetRegions();++Regions;)
-        if(auto* Region=Regions.value();Region && FString(UTF8_TO_TCHAR(Region->GetName())).Equals(Name.ToString(),ESearchCase::IgnoreCase)) return Region;
+    if (!Simulation || System.IsNone() || Name.IsNone()) return nullptr;
+    const FString RegionName = Name.ToString();
+    for (ListIter<SimRegion> Regions=Simulation->GetRegions(); ++Regions;)
+    {
+        auto* Region = Regions.value();
+        if (!Region || !RegionName.Equals(UTF8_TO_TCHAR(Region->GetName()), ESearchCase::IgnoreCase)) continue;
+        // CreateShip resolves the region by name, so verify the exact destination it will use.
+        if (Region->GetSystem() && System == FName(UTF8_TO_TCHAR(Region->GetSystem()->GetName())) &&
+            Simulation->FindRegion(Region->GetName()) == Region) return Region;
+    }
     return nullptr;
 }
 }
@@ -443,18 +450,24 @@ bool UFractalVerseSubsystem::EnsureFlightWorld(FName System,FName RegionName)
     auto* Runtime=Instance->GetSubsystem<USSWRuntimeSubsystem>();
     auto* Environment=Instance->GetSubsystem<UStarshatterEnvironmentSubsystem>();
     if(!State || !Runtime || !Environment) return false;
-    if(FlightWorld) return FString(FlightWorld->GetSystem()).Equals(System.ToString(),ESearchCase::IgnoreCase);
+    if (FlightWorld)
+    {
+        auto* Existing = Sim::GetSim();
+        return Existing && Existing->GetMission() == FlightWorld.Get() &&
+            FindFractalRegion(Existing, System, RegionName) != nullptr;
+    }
     Runtime->StartRuntime();
     auto* Simulation=Sim::GetSim(); if(!Simulation || Simulation->GetMission()) return false;
     Environment->BuildSimRegionsForSim(Simulation);
-    auto* Region=FindFractalRegion(Simulation,RegionName); if(!Region || !Region->GetSystem() ||
-        !FString(UTF8_TO_TCHAR(Region->GetSystem()->GetName())).Equals(System.ToString(),ESearchCase::IgnoreCase)) return false;
+    auto* Region = FindFractalRegion(Simulation, System, RegionName);
+    if (!Region) return false;
     FlightWorld=MakeShared<Mission>(); FlightWorld->SetName("FractalVerse Live Universe");
     FlightWorld->SetSystem(TCHAR_TO_UTF8(*System.ToString())); FlightWorld->SetRegion(Region->GetName());
     FlightWorld->SetOK(true); Simulation->LoadMission(FlightWorld.Get(),false); Simulation->ActivateRegion(Region);
     Simulation->SetNetworkWorld(World); State->BindSimulation(*Simulation);
-    State->MissionMap=TEXT("/Game/Maps/")+System.ToString(); State->ArenaSector=UTF8_TO_TCHAR(Region->GetName());
-    State->ArenaOrbitalOrigin=Region->GetLocation(); State->ArenaRadius=0;
+    // Each controller receives its own system, sector and origin. The first pilot
+    // must never select the map for later arrivals.
+    State->ArenaRadius=0;
     Simulation->OnShipRetired.AddUObject(this,&UFractalVerseSubsystem::PlayerShipRetired);
     State->bMissionStartReady=true; State->ForceNetUpdate();
     UE_LOG(LogTemp,Display,TEXT("[FractalVerseShips] Native flight world ready: %s / %s"),*System.ToString(),*RegionName.ToString());
@@ -481,7 +494,7 @@ bool UFractalVerseSubsystem::ProvisionShip(FName Principal,FFractalVerseShipView
     if(!Plan.Hull.LoadoutStations.IsEmpty() && Plan.Hull.LoadoutStations.Num()!=Design->hardpoints.size()) return false;
     auto* Simulation=Sim::GetSim();
     const FFractalVerseWorld Before=Authority.Read();
-    auto* NativeRegion=FindFractalRegion(Simulation,Plan.Region); if(!NativeRegion) return false;
+    auto* NativeRegion=FindFractalRegion(Simulation,Plan.System,Plan.Region); if(!NativeRegion) return false;
     Ship* Vessel=Simulation->CreateShip(TCHAR_TO_UTF8(*Plan.Hull.Name),"",Design,NativeRegion->GetName(),
         Plan.Position,Plan.IFF,0,Plan.Hull.LoadoutStations.IsEmpty()?nullptr:Plan.Hull.LoadoutStations.GetData(),Plan.Hull.HullId);
     if(!Vessel) return false;
@@ -533,3 +546,33 @@ void UFractalVerseSubsystem::PlayerShipRetired(const Ship& Vessel,const SimRegio
         {Record->bDestroyed=Vessel.IsDead() || Vessel.IsDying(); if(Record->bDestroyed) Record->Hull.bLost=true;}
     ForgetShipObject(Vessel.GetObjID());
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
+#include "OrbitalRegion.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFractalVerseMultiSystemTest,"Starshatter.FractalVerse.Ships.ConcurrentSystems",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FFractalVerseMultiSystemTest::RunTest(const FString&)
+{
+    TUniquePtr<Sim> Owned;
+    if (!Sim::GetSim()) Owned = MakeUnique<Sim>(nullptr);
+    Sim* Simulation = Sim::GetSim();
+    if (!TestNotNull(TEXT("Simulation available"), Simulation)) return false;
+    auto* Previous = Simulation->GetActiveRegion();
+    StarSystem Janus("Janus", FVector::ZeroVector), Solus("Solus", FVector(1,0,0));
+    OrbitalRegion First(&Janus, "FV-Janek", 0,100000,1), Second(&Solus, "FV-Trellis", 0,100000,1);
+    SimRegion A(Simulation, &First), B(Simulation, &Second);
+    auto& Regions = Simulation->GetRegions();
+    Regions.append(&A);
+    Regions.append(&B);
+    ON_SCOPE_EXIT { Regions.remove(&B); Regions.remove(&A); };
+    TestTrue(TEXT("First pilot in Janus"),FindFractalRegion(Simulation,TEXT("Janus"),TEXT("FV-Janek")) == &A);
+    TestTrue(TEXT("Second pilot in Solus"),FindFractalRegion(Simulation,TEXT("Solus"),TEXT("FV-Trellis")) == &B);
+    TestNull(TEXT("Reject mismatched save fields"),FindFractalRegion(Simulation,TEXT("Janus"),TEXT("FV-Trellis")));
+    TestTrue(TEXT("First region still resident"),FindFractalRegion(Simulation,TEXT("Janus"),TEXT("FV-Janek")) == &A);
+    TestTrue(TEXT("Lookup never switches the shared camera"),Simulation->GetActiveRegion() == Previous);
+    return true;
+}
+#endif

@@ -1475,6 +1475,17 @@ void ASSWSessionLobbyController::PlayerTick(float DeltaTime)
 
     const auto* State = GetWorld()->GetGameState<ASSWSessionGameState>();
     if (!State) return;
+    if (bMissionMapRequested && ClientMissionLevel && !State->MissionMap.IsEmpty() &&
+        IsA<AFractalVerseController>() && !ClientMissionLevel->PackageNameToLoad.IsNone() &&
+        ClientMissionLevel->PackageNameToLoad != FName(*State->MissionMap))
+    {
+        ClientMissionLevel->OnLevelShown.RemoveDynamic(this, &ThisClass::BuildClientMissionScene);
+        ClientMissionLevel->SetShouldBeLoaded(false);
+        ClientMissionLevel->SetIsRequestingUnloadAndRemoval(true);
+        ClientSceneBuilder.Reset();
+        ClientMissionLevel = nullptr;
+        bMissionMapRequested = false;
+    }
     if (GetNetMode() == NM_Client && IsLocalController() && !bMissionMapRequested && !State->MissionMap.IsEmpty())
     {
         bMissionMapRequested = true;

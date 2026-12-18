@@ -257,6 +257,7 @@ void AFractalVerseController::OnRep_LocalFrame()
     if (!State) return;
     State->MissionShips = LocalFrame.Ships;
     State->MissionProjectiles = LocalFrame.Shots;
+    State->MissionMap = LocalFrame.System.IsEmpty() ? FString() : TEXT("/Game/Maps/") + LocalFrame.System;
     State->ArenaSector = LocalFrame.Region;
     State->ArenaOrbitalOrigin = LocalFrame.Origin;
 }

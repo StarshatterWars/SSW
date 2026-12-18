@@ -42,6 +42,19 @@ def inspect(origin='Janus', detail=3001):
     print('Catalog',len(graph),'systems',sum(1 for s in systems for _ in bodies(s)),
           'bodies',sum(regions.values()),'nested regions')
     errors = []
+    # Sim::CreateShip still resolves by region name alone. Never silently select
+    # the first match when an author adds a same-named region to a second system.
+    seen = {}
+    for system, name in regions:
+        key = name.casefold()
+        if not name or key in seen or regions[system, name] != 1:
+            errors.append(('ambiguous region', name, seen.get(key), system))
+        seen[key] = system
+    for system in graph:
+        if not (DATA.parent / 'Maps' / (system + '.umap')).is_file():
+            errors.append(('missing system map', system))
+        if system not in paths:
+            errors.append(('unreachable system from', origin, system))
     ids = set()
     hops = Counter()
     destinations = set()
