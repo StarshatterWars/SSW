@@ -15,6 +15,8 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "Engine/StaticMesh.h"
@@ -60,6 +62,11 @@ void AOrionOfficerQuarters::RebuildFurnishings()
         TArray<FTransform> Transforms;
     };
     TArray<FPropBatch> Batches;
+    const auto IsWatchGlass = [](FName Name)
+    {
+        return Name == TEXT("Fenris_Bridge_Prop_Monitor03_Screen_001") ||
+               Name == TEXT("Fenris_Bridge_Prop_Monitor02_Screen_001");
+    };
     TArray<FVector> MattressCenters;
     for (const FOrionQuarterProp& Prop : Furnishings)
         if (Prop.Mesh && Prop.Mesh->GetFName() == TEXT("SM_Mattress"))
@@ -71,7 +78,9 @@ void AOrionOfficerQuarters::RebuildFurnishings()
         FPropBatch* Batch = nullptr;
         const FName MeshName = Prop.Mesh->GetFName();
         const bool bToilet = IsCabinToilet(MeshName);
-        if (!bToilet && MeshName != TEXT("SM_OrionQuartersBedFrame")
+        // The display material only has a standard static mesh permutation.
+        // Leave the desk, housing and chairs in their usual instance batches.
+        if (!bToilet && !IsWatchGlass(MeshName) && MeshName != TEXT("SM_OrionQuartersBedFrame")
             && MeshName != TEXT("SM_BedFrameV001") && GetWorld() && GetWorld()->IsGameWorld())
         {
             Batch = Batches.FindByPredicate([&Prop](const FPropBatch& Candidate)
@@ -99,6 +108,25 @@ void AOrionOfficerQuarters::RebuildFurnishings()
                 if (Prop.Materials[Index])
                     Component->SetMaterial(Index, Prop.Materials[Index]);
         const FName Name = Prop.Mesh->GetFName();
+        // The donor monitor glass expects a feed. Give unattended watch
+        // stations an Alliance chart without a tick, scene capture or video.
+        if (IsWatchGlass(Name) &&
+            Prop.Materials.IsEmpty() && GetWorld() && GetWorld()->IsGameWorld() &&
+            GetNetMode() != NM_DedicatedServer)
+        {
+            const TSoftObjectPtr<UMaterialInterface> Panel(FSoftObjectPath(TEXT(
+                "/Game/Models/Orion/Quarters/M_OrionBedDisplay.M_OrionBedDisplay")));
+            const TSoftObjectPtr<UTexture2D> Chart(FSoftObjectPath(Name == TEXT("Fenris_Bridge_Prop_Monitor03_Screen_001")
+                ? TEXT("/Game/UI/Campaigns/03/Map.Map") : TEXT("/Game/UI/Campaigns/02/Map_Renser.Map_Renser")));
+            UAssetManager::GetStreamableManager().RequestAsyncLoad(
+                TArray<FSoftObjectPath>{Panel.ToSoftObjectPath(), Chart.ToSoftObjectPath()},
+                FStreamableDelegate::CreateWeakLambda(Component, [Component, Panel, Chart]()
+                {
+                    if (!Panel.IsValid() || !Chart.IsValid()) return;
+                    if (auto* MID = Component->CreateDynamicMaterialInstance(0, Panel.Get()))
+                        MID->SetTextureParameterValue(TEXT("BedDisplay"), Chart.Get());
+                }));
+        }
         if (bRefitBed || Name == TEXT("SM_OrionQuartersBedFrame")
             || Name == TEXT("SM_Mattress") || Name == TEXT("SM_BedroomPillow"))
             Component->SetAffectDistanceFieldLighting(false);

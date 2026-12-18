@@ -1,4 +1,4 @@
-"""Check native 1080p OrionDeckProbe editor walks, one log per run."""
+"""Check native 1080p OrionDeckProbe walks, one log per run."""
 import argparse
 import re
 from pathlib import Path
@@ -15,12 +15,14 @@ def check(log, *, verify_vsm=False):
         for key, expected in [('r.Shadow.Virtual.Enable', '1'),
                               ('r.Shadow.Virtual.NonNanite.Batch', '0')]:
             values = re.findall(r'Set CVar \[\[' + re.escape(key) + r':(\d+)\]\]', log)
-            require(values and values[-1] == expected, f'expected {key}={expected}')
+            live = re.findall(r'OrionWalkSetting ' + re.escape(key) + r'=(\d+)', log)
+            require(values and values[-1] == expected and all(x == expected for x in live),
+                    f'expected {key}={expected}')
 
     decks = set(re.findall(r'-OrionWalkDeck=(\d+)\b', log))
     require(len(decks) == 1 and '-OrionDeckProbe' in log, 'expected one deck probe')
     deck = int(decks.pop())
-    require(deck in (2, 12, 13, 14), 'unsupported probe')
+    require(1 <= deck <= 14, 'unsupported probe')
     require(re.findall(r'OrionResolution X=([.\d]+) Y=([.\d]+)', log) ==
             [('1920.000', '1080.000')], 'expected one 1920x1080 run')
     for key, expected in [('r.ScreenPercentage', 100), ('r.DynamicRes.OperationMode', 0)]:
@@ -32,6 +34,13 @@ def check(log, *, verify_vsm=False):
         legs = [(69, 6, 0, 1)]
         if '-OrionWindowsOnly' not in log:
             legs = [(23, 12, 1, -1), (44, 12, 1, 1)] + legs
+    elif deck == 3:
+        # Four static inspection stops precede the port and starboard walks.
+        legs = [(67, 4, 0, 1), (80, 4, 0, 1)]
+    elif deck == 11:
+        legs = [(15, 4, 0, 1), (28, 4, 1, 1), (41, 4, 0, -1)]
+    elif deck < 12:
+        legs = [(15, 4, 0, 1), (28, 4, 0, -1 if deck in (1, 10) else 1)]
     else:
         signs = {12: [-1, 1], 13: [1, -1], 14: [-1, -1]}[deck]
         if deck == 13 and '-OrionBaysOnly' not in log:
@@ -41,7 +50,7 @@ def check(log, *, verify_vsm=False):
     selection = set(re.findall(r'-OrionSingleLeg=(\d+)\b', log))
     require(len(selection) <= 1, 'multiple leg selectors')
     if selection:
-        index = int(selection.pop())
+        index = int(selection.pop()) - (4 if deck == 3 else 0)
         require(0 <= index < len(legs) and '-OrionWindowsOnly' not in log, 'invalid leg')
         legs = [legs[index]]
         final_sample = legs[0][0] + (2 if deck == 2 and index == 2 else 4)

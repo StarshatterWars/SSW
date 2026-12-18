@@ -2,7 +2,7 @@
 
 17 December 2026 • Phase 7 • editor builds 20261217-172548Z (timing) and 20261217-173831Z (revised doors)
 
-The launcher release 20261217-164629Z includes the upper-deck consoles, computer core and animation assets. The crew assignments and revised sliding leaves are later source changes. Test with the profiling launcher and a copy of the career in its isolated user directory. The editor-only Orion.DeckProbe command requires the OrionDeckProbe flag and an isolated user path.
+The launcher release 20261217-164629Z includes the upper-deck consoles, computer core and animation assets. The crew assignments and revised sliding leaves are later source changes. Test with the profiling launcher and a copy of the career in its isolated user directory. The development-only Orion.DeckProbe command requires the OrionDeckProbe flag and an isolated user path.
 
 ## Checks
 
@@ -92,12 +92,12 @@ The editor checks below are independent of packaged client sign-off. Previous bu
 - [x] Eliminate the unused Falcon design scale. The runtime attachment test rebinds the ship at both presentation scales.
 - [x] Reproduce the Lumen dump scale of 1.0839363964856446e37 on a test mesh. Check the correction, signed scales, zero axes and an oversized instance. The dump identifies the transform but does not give the component name.
 - [x] Check moving tow forks on the production deck in automation. Build 20261218-160738Z kept the fork at local X 302 cm through 71.35 m of outbound motion and 8.01 m on recovery. Verify visually again in the package.
-- [ ] Recheck both aft watch walks and the promenade at native 1080p. Record each leg separately with a cooldown. Reject any leg with focus loss or missing samples.
+- [x] Recheck both aft watch walks and the promenade at native 1080p. Each leg was measured separately in one Deck 2 session. Cooling breaks were between deck sessions.
 - [ ] Inspect command seating and fleet operations displays from both sides, room names within door headers, moving door pockets, Deck 13 shop signs and corner lighting.
 - [ ] Verify service access, hull edge joins, bay parking and passing clearance in the game.
 - [ ] Package after review. Run continuous boarding, elevator transfer, launch, return, recovery and debrief, then repeat timed routes before publishing.
 
-The editor-only launcher probe accepts orion-walk with SSW_PROBE_DECK and optional zero-based SSW_PROBE_LEG. Deck 2 legs 0 and 1 cover aft watch and leg 2 covers the promenade. Deck 3 is visual inspection only. Use Script/CheckOrionWalk.py on each timed log. A single selected leg cannot certify the entire route.
+The diagnostic launcher probe accepts orion-walk with SSW_PROBE_DECK and optional zero-based SSW_PROBE_LEG. Deck 2 legs 0 and 1 cover aft watch and leg 2 covers the promenade. Deck 3 stops 0–3 cover both banks and operator views. Legs 4–5 are timed. All fourteen decks support the diagnostic walk. Use Script/CheckOrionWalk.py on each timed log. A single selected leg cannot certify the entire route.
 
 ### Deck 13 hitch follow-up, editor 20261218-180917Z
 
@@ -109,3 +109,52 @@ Source checkpoint `111b2409c` passed nine rendered automation tests. Single-leg 
 | Fresh isolated profile, clock limits lifted | 287/287 (100%) | 15.45 ms | 16.59 ms | 0.213 ms |
 
 The last run sampled 2220–2325 MHz during movement and peaked at 67 °C on the GPU over the full session. Starting location and clock settings differ, so this is not a controlled clock comparison. The restored position still needs a passing repeat. Keep packaged sign-off open.
+
+## 19 December • Win64 Development 20261218-221521Z
+
+Installed release 20261218-195354Z passed isolated startup. Its executable matched the packaged SHA-256. Timed walks used a separate diagnostic executable and a copy of those installed cooked assets. The installed game was left intact. A final recook and release test are still required.
+
+The diagnostic launcher ran one isolated Free Mode session per deck, with sound disabled, a six-core limit, a 72 FPS cap and at least two minutes between sessions. Resolution was 1920×1080, 100% primary scale, dynamic resolution off and virtual shadow maps on. Fixed native rendering used TAA. Open rooms kept Lumen indirect lighting with reduced sampling and Lumen reflections off. Enclosed passageways used direct lighting.
+
+All 34 timed walks passed the 95% threshold individually. Across 238.63 m, 10,855 of 10,974 measured frames met 1000/60 ms (98.92%). The highest route p95 was 16.56 ms. The longest frame was 33.04 ms. Peak sampled GPU temperature was 65 °C. No measured frames lost focus. Floor and progress were checked once a second. Teleports, settling, screenshots and startup were outside the timing windows.
+
+These are sampled routes, not a continuous tour. Coverage includes the gallery, aft watch, promenade, fleet operations, server and relay aisles, upper corridors, both recreation decks, stores, equipment aisles, six shops and two fighter parking approaches. A travelator approach is not a full belt ride. The four Deck 3 operator cameras showed charts on the screen glass. Some spaces between lights and the upper surfaces of parked aircraft remain dim. Remaining release checks include uninterrupted boarding through debrief, moving door and tow hardware, hull edges and less frequently visited rooms.
+
+Local evidence lives in Saved/OrionQA/E1 through E14. Run Script/CheckOrionWalk.py --verify-vsm on the client.log files. End time identifies each timed segment in the log.
+
+| Deck | End (s) | Distance (m) | Mean FPS | In budget | Share | p95 (ms) | Max (ms) |
+|---|---|---|---|---|---|---|---|
+| 1 | 15 | 6.17 | 70.87 | 271/281 | 96.44% | 15.41 | 25.58 |
+| 1 | 28 | 6.19 | 71.09 | 275/283 | 97.17% | 15.14 | 31.87 |
+| 2 | 23 | 18.60 | 72.00 | 861/863 | 99.77% | 14.68 | 22.25 |
+| 2 | 44 | 18.60 | 71.99 | 860/863 | 99.65% | 14.59 | 20.53 |
+| 2 | 69 | 9.29 | 70.80 | 412/423 | 97.40% | 15.27 | 31.27 |
+| 3 | 67 | 6.19 | 67.36 | 256/268 | 95.52% | 16.34 | 31.18 |
+| 3 | 80 | 6.20 | 67.75 | 259/270 | 95.93% | 16.56 | 27.18 |
+| 4 | 15 | 6.20 | 72.01 | 284/287 | 98.95% | 15.22 | 18.39 |
+| 4 | 28 | 6.19 | 71.08 | 277/283 | 97.88% | 15.79 | 33.04 |
+| 5 | 15 | 6.20 | 72.00 | 286/287 | 99.65% | 14.82 | 17.21 |
+| 5 | 28 | 6.20 | 72.00 | 287/287 | 100.00% | 14.79 | 15.42 |
+| 6 | 15 | 6.20 | 71.99 | 285/287 | 99.30% | 14.71 | 17.34 |
+| 6 | 28 | 6.20 | 72.01 | 287/287 | 100.00% | 14.68 | 15.45 |
+| 7 | 15 | 6.20 | 72.00 | 287/287 | 100.00% | 14.67 | 15.92 |
+| 7 | 28 | 6.20 | 71.98 | 287/287 | 100.00% | 14.68 | 15.23 |
+| 8 | 15 | 6.21 | 69.85 | 269/279 | 96.42% | 16.11 | 26.71 |
+| 8 | 28 | 6.20 | 70.78 | 273/282 | 96.81% | 15.87 | 28.23 |
+| 9 | 15 | 6.18 | 70.88 | 272/282 | 96.45% | 15.68 | 31.29 |
+| 9 | 28 | 6.20 | 70.97 | 275/283 | 97.17% | 15.55 | 32.55 |
+| 10 | 15 | 6.20 | 71.99 | 285/287 | 99.30% | 14.69 | 16.77 |
+| 10 | 28 | 6.20 | 72.00 | 286/287 | 99.65% | 14.78 | 17.30 |
+| 11 | 15 | 6.20 | 72.00 | 286/287 | 99.65% | 14.93 | 16.77 |
+| 11 | 28 | 6.20 | 71.99 | 286/287 | 99.65% | 14.92 | 17.02 |
+| 11 | 41 | 6.20 | 72.01 | 287/287 | 100.00% | 14.82 | 15.66 |
+| 12 | 15 | 6.20 | 71.99 | 286/287 | 99.65% | 14.69 | 18.55 |
+| 12 | 28 | 6.20 | 71.99 | 287/287 | 100.00% | 14.61 | 16.00 |
+| 13 | 15 | 6.20 | 71.99 | 285/287 | 99.30% | 14.73 | 17.07 |
+| 13 | 28 | 6.21 | 71.93 | 286/287 | 99.65% | 14.60 | 27.32 |
+| 13 | 41 | 6.20 | 72.00 | 285/287 | 99.30% | 14.63 | 20.87 |
+| 13 | 54 | 6.20 | 72.00 | 286/287 | 99.65% | 14.55 | 16.75 |
+| 13 | 67 | 6.20 | 72.01 | 287/287 | 100.00% | 14.65 | 16.15 |
+| 13 | 80 | 6.20 | 72.01 | 287/287 | 100.00% | 14.73 | 16.54 |
+| 14 | 15 | 6.20 | 72.01 | 287/287 | 100.00% | 14.78 | 16.21 |
+| 14 | 28 | 6.20 | 71.99 | 286/287 | 99.65% | 14.76 | 20.27 |

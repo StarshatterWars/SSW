@@ -97,8 +97,32 @@ namespace
             Point.Z >= LaunchDeckHeight && FMath::Abs(Point.Y) <= 10200.0;
     }
 
+    // The central passage continues through gaps between travelator modules.
+    // Do not restart the terrain and Lumen at each end of a belt.
+    constexpr bool IsUpperSpine(double X, double Y, double Z)
+    {
+        if (Y < -285. || Y > 285.) return false;
+        if (X >= 23000. && X <= 62500. && Z >= 185.8 && Z <= 575.) return true;
+        if (X < -80000. || X > -33000.) return false;
+        for (double Floor : {7200., 5100., 3800., 2825., 1830.})
+            if (Z >= Floor && Z <= Floor + 390.) return true;
+        return false;
+    }
+    static_assert(IsUpperSpine(-72245., 0., 5290.) && !IsUpperSpine(-72245., 310., 5290.));
+    static_assert(IsUpperSpine(55000., 0., 350.) && !IsUpperSpine(55000., 0., -45.));
+    static_assert(!IsUpperSpine(-72245., 0., 6000.) && !IsUpperSpine(3400., 0., 5290.));
+
     float LaunchFixtureLumens(const FOrionLaunchLight& Fixture, bool bLaunchAlert)
     {
+        const auto& P = Fixture.Position;
+        if (!Fixture.bAlertLight && IsUpperSpine(P.X, P.Y, P.Z) && FMath::Abs(P.Y) < 50.)
+            return FMath::Max(3200.f, Fixture.Intensity);
+        // Lift the passage strips without changing the brighter equipment
+        // alcoves or any of the red standby and alert fixtures.
+        if (!Fixture.bAlertLight && P.X >= 32200. && P.X <= 63500. &&
+            FMath::Abs(P.Y) >= 5900. && FMath::Abs(P.Y) <= 8550. &&
+            P.Z >= -455. && P.Z < -267.)
+            return FMath::Max(3200.f, Fixture.Intensity);
         if (!IsLaunchBayFixture(Fixture) || bLaunchAlert)
             return Fixture.bAlertLight ? FMath::Max(32000.f, Fixture.Intensity) : Fixture.Intensity;
 
@@ -125,15 +149,48 @@ namespace
         static const FName Tag(TEXT("SSWOrionDeck"));
         static IConsoleVariable* Budget = IConsoleManager::Get().FindConsoleVariable(
             TEXT("r.LumenScene.SurfaceCache.CardCapturesPerFrame"));
-        if (!Budget) return;
-        if (bActive)
+        // Keep Lumen active in open compartments. Reduce tracing density only
+        // while aboard, without increasing cost on lower scalability tiers.
+        static IConsoleVariable* Reflections = IConsoleManager::Get().FindConsoleVariable(
+            TEXT("r.Lumen.Reflections.Allow"));
+        static IConsoleVariable* Integration = IConsoleManager::Get().FindConsoleVariable(
+            TEXT("r.Lumen.ScreenProbeGather.IntegrateDownsampleFactor"));
+        static IConsoleVariable* ProbeBudget = IConsoleManager::Get().FindConsoleVariable(
+            TEXT("r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget"));
+        static IConsoleVariable* ProbeStep = IConsoleManager::Get().FindConsoleVariable(
+            TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor"));
+        static IConsoleVariable* AA = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod"));
+        static IConsoleVariable* Resolution = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+        static IConsoleVariable* Dynamic = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DynamicRes.OperationMode"));
+        static IConsoleVariable* FogGrid = IConsoleManager::Get().FindConsoleVariable(
+            TEXT("r.VolumetricFog.GridPixelSize"));
+        if (bActive ? ++Users != 1 : --Users != 0) return;
+        const auto Apply = [bActive](IConsoleVariable* Setting, int32 Value, bool bLimitMaximum)
         {
-            if (++Users == 1 && Budget->GetInt() > 32 &&
-                (Budget->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
-                Budget->Set(32, ECVF_SetByGameOverride, Tag);
-        }
-        else if (--Users == 0)
-            Budget->Unset(ECVF_SetByGameOverride, Tag);
+            if (!Setting) return;
+            if (!bActive)
+            {
+                Setting->Unset(ECVF_SetByGameOverride, Tag);
+                return;
+            }
+            if ((Setting->GetFlags() & ECVF_SetByMask) >= ECVF_SetByGameOverride) return;
+            const int32 Current = Setting->GetInt();
+            if (bLimitMaximum ? Current > Value : Current < Value)
+                Setting->Set(Value, ECVF_SetByGameOverride, Tag);
+        };
+        Apply(Budget, 32, true);
+        // Retain diffuse Lumen in open rooms. Use the engine fallback for
+        // specular reflections while the deck lighting budget is active.
+        Apply(Reflections, 0, true);
+        Apply(ProbeBudget, 64, true);
+        Apply(Integration, 2, false);
+        Apply(ProbeStep, 32, false);
+        // Native TAA avoids running the TSR upscaler at fixed 1:1 resolution.
+        // Keep TSR when scaling, and leave other user-selected AA methods alone.
+        if (!bActive || (AA && AA->GetInt() == 4 && Resolution && Resolution->GetFloat() == 100.f &&
+            Dynamic && Dynamic->GetInt() == 0))
+            Apply(AA, 2, true);
+        Apply(FogGrid, 16, false);
     }
 
     FIntVector DeckCell(const FVector& Point)
@@ -1955,6 +2012,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         FConvexVolume Frustum;
         bool bInsideCarrier = false;
         bool bForwardBridge = false;
+        FBox Compartment = FBox(ForceInit);
         bool bAftWatch = false;
         bool bPerspective = true;
         double LodFactor = 1.0;
@@ -1977,6 +2035,22 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                             View.bPerspective = Projection.IsPerspectiveProjection();
                             View.LodFactor = Controller->LocalPlayerCachedLODDistanceFactor;
                             const FVector LocalEye = Frame.InverseTransformPosition(View.Origin);
+                            // Use ship-local bounds only inside rooms with solid decks.
+                            // Keep a margin around the passage and the full light radius.
+                            if (LocalEye.X >= 1600. && LocalEye.X <= 8100. &&
+                                FMath::Abs(LocalEye.Y) <= 3200. && LocalEye.Z >= 14545. && LocalEye.Z <= 15300.)
+                                View.Compartment = FBox(FVector(1000.,-4700.,14400.), FVector(10500.,4700.,16350.));
+                            else if (LocalEye.X >= -59000. && LocalEye.X <= -31500. &&
+                                FMath::Abs(LocalEye.Y) <= 3900. && LocalEye.Z >= 10900. && LocalEye.Z <= 11600.)
+                                View.Compartment = FBox(FVector(-64000.,-6800.,10800.), FVector(-28000.,6800.,12400.));
+                            else if (LocalEye.X >= 45200. && LocalEye.X <= 62300. &&
+                                FMath::Abs(LocalEye.Y) >= 18000. && FMath::Abs(LocalEye.Y) <= 19600. &&
+                                ((LocalEye.Z >= 2825. && LocalEye.Z <= 3340.) || (LocalEye.Z >= 1830. && LocalEye.Z <= 2340.)))
+                            {
+                                const double Mid = LocalEye.Y > 0. ? 18500. : -18500.;
+                                const double Floor = LocalEye.Z >= 2825. ? 2825. : 1830.;
+                                View.Compartment = FBox(FVector(44000.,Mid-3000.,Floor-100.), FVector(65000.,Mid+3000.,Floor+850.));
+                            }
                             View.bAftWatch = LocalEye.X >= -72500. && LocalEye.X <= -67700. &&
                                 FMath::Abs(LocalEye.Y)<=5500. && LocalEye.Z>=19700. && LocalEye.Z<=20150.;
                             View.bForwardBridge = LocalEye.X >= 1600. && LocalEye.X <= 8000. &&
@@ -2016,7 +2090,9 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
             && Eye.Z >= -5501. && Eye.Z < -3400.;
         const bool bEquipmentPassage = Eye.X >= 32200. && Eye.X <= 63500. && Y >= 5900. && Y <= 8550.
             && Eye.Z >= -655. && Eye.Z < -267.;
-        bSpine = bEquipmentPassage || bApron || bLowerParking || IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
+        const bool bCoreAisle = Eye.X >= -58500. && Eye.X <= -53200. &&
+            Y >= 1350. && Y <= 2650. && Eye.Z >= 10900. && Eye.Z <= 11450.;
+        bSpine = bCoreAisle || IsUpperSpine(Eye.X, Eye.Y, Eye.Z) || bEquipmentPassage || bApron || bLowerParking || IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
             (AftShopCull.GetValueOnGameThread() != 0 && IsEnclosedAftShop(Eye.X, Eye.Y, Eye.Z));
         for (const auto& Entry : DeckBeltCells)
         {
@@ -2109,6 +2185,9 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
             const double DistanceSq = FVector::DistSquared(View.Origin, Center);
             // The gallery and lower bridge see one another. Reject lights whose entire
             // influence is beyond both levels, leaving the window view and GI intact.
+            if (bStream && View.Compartment.IsValid &&
+                View.Compartment.ComputeSquaredDistanceToPoint(P) > FMath::Square(double(AuthoredLightRadii[Index])))
+                return false;
             if (bStream && View.bAftWatch)
             {
                 // Enclosed watch corridors. Preserve fixtures overlapping doors and approaches.

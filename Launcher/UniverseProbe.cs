@@ -11,14 +11,14 @@ internal static class UniverseProbe
         if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-walk")) return 2;
         bool walk=args[1]=="orion-walk";
         var deck=Environment.GetEnvironmentVariable("SSW_PROBE_DECK");
-        if (walk && deck is not ("2" or "3" or "12" or "13" or "14")) return 2;
+        if (walk && (!int.TryParse(deck, out int number) || number is < 1 or > 14 || deck != number.ToString())) return 2;
         var project = Path.GetFullPath("StarshatterWars.uproject");
         string folder = Path.GetFullPath(args[2]);
         string engine = Path.GetFullPath(args[3]);
         Directory.CreateDirectory(folder);
         var binary=Path.Combine(engine,"StarshatterWars","Binaries","Win64","StarshatterWars.exe");
         bool packaged=File.Exists(binary);
-        if (packaged && (walk || args[1] is "cockpit-gates" or "janek-sky")) return 2;
+        if (packaged && (args[1] is "cockpit-gates" or "janek-sky")) return 2;
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);

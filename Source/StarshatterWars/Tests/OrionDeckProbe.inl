@@ -1,4 +1,14 @@
-#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+#include "CoreMinimal.h"
+#include "Camera/CameraActor.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
+#include "../Actors/OrionOfficerQuarters.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/World.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "../StarshatterWarsCharacter.h"
 #include "../Util/PerformanceCapture.h"
 #include "../Hyper/OrionMoverComponent.h"
@@ -15,14 +25,14 @@
 #include "Containers/Ticker.h"
 
 // The profiling launcher supplies an isolated user directory and this flag.
-// Keep this route out of packaged clients, PIE, network sessions and normal saves.
+// Keep this route out of shipping clients, PIE, network sessions and normal saves.
 static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion isolated walkthrough"),
     FConsoleCommandDelegate::CreateLambda([] {
         FString User;
         if (!FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) ||
             !FParse::Value(FCommandLine::Get(), TEXT("UserDir="), User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         int32 Deck = 0;
-        if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && Deck != 2 && Deck != 3 && Deck != 12 && Deck != 13 && Deck != 14) return;
+        if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && (Deck < 1 || Deck > 14)) return;
         int32 OnlyLeg = INDEX_NONE;
         FParse::Value(FCommandLine::Get(), TEXT("OrionSingleLeg="), OnlyLeg);
         const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
@@ -62,7 +72,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             }
             // A foreground capture needs time to acquire focus after the loading screen.
             // Bound the wait on laptops. Never discard a slow or unfocused measured frame.
-            if (!Start && OnlyLeg >= 0 && !FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
+            if (!Start && Deck && !FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
                 !FApp::HasFocus())
             {
                 if (!WaitStart)
@@ -84,13 +94,21 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             const int Leg = (T-7) / SlotLength;
             const int Phase = (T-7) % SlotLength;
             const int ReviewTime = T-7-2*SlotLength;
-            const bool Moving = Deck==3 ? false : Deck ? (((Deck!=2 || Leg<2) && Phase >= 4 && Phase < Duration + 3) ||
-                (Deck==2 && ReviewTime>=14 && ReviewTime<20)) :
+            const bool Survey = Deck==1 || (Deck>=4 && Deck<=11);
+            const int Legs = Deck==11 ? 3 : (Survey || Bays || Deck==2) ? 2 : 6;
+            const bool TimedLeg = Leg < Legs && (Deck!=3 || Leg>=4);
+            const bool Moving = Deck ?
+                ((TimedLeg && Phase >= 4 && Phase < Duration + 3) ||
+                 (Deck==2 && ReviewTime>=14 && ReviewTime<20)) :
                 ((T>=16 && T<30) || (T>=41 && T<55) || (T>=66 && T<80));
+#if WITH_EDITOR
             SSWPerformanceCapture::bMeasureDeckSim = Moving;
+#endif
             if (Moving)
             {
+#if WITH_EDITOR
                 if (!Previous) SSWPerformanceCapture::DeckSimSeconds = 0.;
+#endif
                 if (!FApp::HasFocus()) ++Miss;
                 if (Previous>0.)
                 {
@@ -111,14 +129,16 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 for (double Ms:Samples) { Total+=Ms; Good+=Ms<=1000./60.; }
                 UE_LOG(LogTemp,Display,TEXT("OrionBudget t=%d frames=%d fps=%.2f p95=%.2f max=%.2f good=%d unfocused=%d"),
                     T,Samples.Num(),1000.*Samples.Num()/Total,Samples[FMath::CeilToInt(.95*Samples.Num())-1],Samples.Last(),Good,Miss);
+#if WITH_EDITOR
                 UE_LOG(LogTemp,Display,TEXT("OrionSim normal ExecFrame mean=%.3f ms per measured frame"),
                     1000.*SSWPerformanceCapture::DeckSimSeconds/(Samples.Num()+1));
+#endif
                 Work /= Samples.Num();
                 UE_LOG(LogTemp,Display,TEXT("OrionWork mean game=%.2f render=%.2f GPU=%.2f ms"),Work.X,Work.Y,Work.Z);
                 Work = FVector::ZeroVector;
                 Previous=0.; Miss=0; Samples.Reset();
             }
-            if (OnlyLeg>=0 && Elapsed>=7+SlotLength) { PC->ConsoleCommand(TEXT("quit")); return false; }
+            if (OnlyLeg>=0 && Elapsed>=7+SlotLength+(Deck==2 && OnlyLeg==2 ? 2 : 0)) { PC->ConsoleCommand(TEXT("quit")); return false; }
             if (Last==T) return true;
             Last=T;
             auto B=Bay->GetComponentTransform();
@@ -147,14 +167,57 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             }
             if (Deck && T>=7)
             {
-                if (Deck==3)
+                if (Deck==3 && Leg<4)
                 {
                     // Inspect both faces of the flight coordination and signal banks.
-                    if (Leg>=4) { PC->ConsoleCommand(TEXT("quit")); return false; }
                     const double Side=Leg<2?1.:-1.;
-                    if (Phase==0) Place(3900.,Side*(Leg%2?1150.:135.),14545.,Side*90.);
-                    if (Phase==5) Look(-Side*90.);
-                    if (Phase==4 || Phase==9)
+                    // Stay outside the seat and desk collision at the station anchors.
+                    const double BankX = Leg%2 ? 5600. : 2200.;
+                    if (Phase==0) Place(BankX-490.,Side*135.,14545.,Side*62.);
+                    if (Phase==5) Place(BankX+490.,Side*1900.,14545.,-Side*122.);
+                    // Inspect a real workstation from beside the seated operator.
+                    // Only change view during the untimed bank survey.
+                    static TWeakObjectPtr<ACameraActor> SurveyCamera;
+                    if (Phase==10)
+                    {
+                        for (TActorIterator<AOrionOfficerQuarters> It(W); It; ++It)
+                        {
+                            const FVector Anchor = B.InverseTransformPosition(It->GetActorLocation());
+                            if (!Anchor.Equals(FVector(BankX,Side*1100.,14545.),2.)) continue;
+                            auto Center = [&](FName MeshName, FVector& Out)
+                            {
+                                for (const auto* C : TInlineComponentArray<UStaticMeshComponent*>(*It))
+                                {
+                                    const UStaticMesh* Mesh = C->GetStaticMesh();
+                                    if (!Mesh || Mesh->GetFName()!=MeshName) continue;
+                                    FTransform Transform = C->GetComponentTransform();
+                                    if (const auto* Instances=Cast<UInstancedStaticMeshComponent>(C))
+                                        if (!Instances->GetInstanceTransform(0,Transform,true)) continue;
+                                    Out = Transform.TransformPosition(Mesh->GetBounds().Origin);
+                                    UE_LOG(LogTemp,Display,TEXT("OrionStation %s %s %s"), *MeshName.ToString(),
+                                        *B.InverseTransformPosition(Out).ToString(),*GetNameSafe(C->GetMaterial(0)));
+                                    return true;
+                                }
+                                return false;
+                            };
+                            FVector Seat, Glass;
+                            if (Center(TEXT("Fenris_Bridge_Prop_Seat01_01"),Seat) &&
+                                Center(TEXT("Fenris_Bridge_Prop_Monitor03_Screen_001"),Glass))
+                            {
+                                const FVector Eye=Seat+B.TransformVector(FVector(50.,0.,61.));
+                                SurveyCamera = W->SpawnActor<ACameraActor>(Eye,(Glass-Eye).Rotation());
+                                if (SurveyCamera.IsValid()) PC->SetViewTarget(SurveyCamera.Get());
+                            }
+                            break;
+                        }
+                    }
+                    if (Phase==12 && SurveyCamera.IsValid())
+                    {
+                        PC->SetViewTarget(P);
+                        SurveyCamera->Destroy();
+                        SurveyCamera.Reset();
+                    }
+                    if (Phase==4 || Phase==9 || (Phase==11 && SurveyCamera.IsValid()))
                         FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/FString::Printf(TEXT("Deck3_Bank%d_%d.png"),Leg,Phase)),true,false);
                     return true;
                 }
@@ -164,7 +227,12 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                     if (Review==0) Place(-70430.,5400.,19700.,90.);
                     if (Review==5) Place(3600.,3150.,16560.,90.);
                     if (Review==10) Place(3100.,3200.,16560.,0.);
-                    if (Review==13) Key(EKeys::W,true);
+                    if (Review==13)
+                    {
+                        PC->ConsoleCommand(TEXT("r.Lumen.DiffuseIndirect.Allow"));
+                        PC->ConsoleCommand(TEXT("r.Lumen.Reflections.Allow"));
+                        Key(EKeys::W,true);
+                    }
                     if (Review==20) Key(EKeys::W,false);
                     if (Review==1 || Review==6)
                         PC->SetControlRotation(B.TransformRotation(FRotator(9.,90.,0.).Quaternion()).Rotator());
@@ -173,7 +241,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                     if (Review>=22) { PC->ConsoleCommand(TEXT("quit")); return false; }
                     return true;
                 }
-                if (Leg >= (Bays ? 2 : 6))
+                if (Leg >= Legs)
                 {
                     PC->ConsoleCommand(TEXT("quit"));
                     return false;
@@ -181,7 +249,27 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 const int Side = (Deck==2 ? Leg==0 : Leg<3) ? 1 : -1;
                 if (Phase==0)
                 {
-                    if (Deck==12) Place(57000.,Leg==0 ? 7200. : -8200.,-654.1747,Leg==0 ? -90. : 90.);
+                    // Deck-local centimetres and heading, in directory order.
+                    if (Survey || Deck==3)
+                    {
+                        struct FWalk { double X,Y,Z,Yaw; };
+                        static constexpr FWalk Routes[][2] = {
+                            {{3400,3020,17360,0},{5200,-3020,17360,180}},
+                            {}, // Deck 2 has a dedicated promenade route.
+                            {{2200,135,14545,0},{2200,-135,14545,0}},
+                            {{-56300,2000,10900,0},{-35700,-100,10900,0}},
+                            {{-72700,0,7200,0},{-53500,0,7200,0}},
+                            {{-72700,0,5100,0},{-69100,220,5100,0}},
+                            {{-69100,220,3800,0},{-61400,0,3800,0}},
+                            {{46600,18600,2825,0},{46600,-18600,2825,0}},
+                            {{53000,18600,1830,0},{53000,-18600,1830,0}},
+                            {{55000,0,185.825,0},{60600,0,185.825,180}},
+                            {{-78800,-6700,-234.1747,0},{-70400,3100,-234.1747,90}}
+                        };
+                        const FWalk R = Leg==2 ? FWalk{-65500,6700,-234.1747,180} : Routes[Deck-1][Leg%2];
+                        Place(R.X,R.Y,R.Z,R.Yaw);
+                    }
+                    else if (Deck==12) Place(57000.,Leg==0 ? 7200. : -8200.,-654.1747,Leg==0 ? -90. : 90.);
                     else if (Deck==14) Place(Leg==0 ? -53800. : -49400.,-14950.,-5500.,-90.);
                     else if (Bays) Place(57000.,Leg==0 ? 7540. : -7540.,-2034.1747,Leg==0 ? 90. : -90.);
                     else if (Deck==2) Place(-70100., Side*2640.,19700.,-Side*90.);
@@ -194,7 +282,9 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 if (Phase==3)
                 {
                     for (const TCHAR* Name : {TEXT("r.Lumen.DiffuseIndirect.Allow"), TEXT("r.Lumen.Reflections.Allow"),
-                        TEXT("r.Shadow.Virtual.Enable"), TEXT("r.Shadow.Virtual.NonNanite.Batch")})
+                        TEXT("r.Shadow.Virtual.Enable"), TEXT("r.Shadow.Virtual.NonNanite.Batch"),
+                        TEXT("r.AntiAliasingMethod"), TEXT("r.TSR.History.ScreenPercentage"),
+                        TEXT("r.Lumen.Reflections.DownsampleFactor"), TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor")})
                         if (const auto* Setting = IConsoleManager::Get().FindConsoleVariable(Name))
                             UE_LOG(LogTemp, Display, TEXT("OrionWalkSetting %s=%d"), Name, Setting->GetInt());
                     Key(EKeys::W,true);
@@ -204,7 +294,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 if (Phase==Duration+4 && !Bays)
                 {
                     if (Deck==2 && Leg<2)
-                        PC->SetControlRotation(B.TransformRotation(FRotator(10.,Side*62.,0.).Quaternion()).Rotator());
+                        Place(-70550.,Side*1760.,19700.,Side*130.);
                     else Look(Deck==2 ? 0. : Side*62.);
                 }
                 if (Phase==Duration+3 || Phase==Duration+6)
