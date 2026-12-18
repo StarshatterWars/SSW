@@ -20,6 +20,7 @@ files=(
     Production/facilities.json
     Production/carrier_fighter_sales.json
     Galaxy/galaxy.json
+    Galaxy/farcasters.json
     Ships/ships.json
     Ships/commerce.json
 )

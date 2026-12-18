@@ -61,6 +61,7 @@
 #include "OfflineCutsceneExport.h"
 #include "StarSystem.h"
 #include "StarshatterEnvironmentSubsystem.h"
+#include "CampaignFleetTransit.h"
 #include "Engine/DataTable.h"
 #include "SimContact.h"
 #include "Ship.h"
@@ -881,6 +882,9 @@ Sim::ExecMission()
     // persistent roster's facilities across every loaded star system.
     if (!OfflineCutsceneExport::IsRequested())
     {
+        if (mission->IsFreeFlight())
+            CampaignFleetTransit::EnsureUniverseGates(*this);
+
         // Campaign missions may already include the roster station. Scripted
         // missions use the same placement when they load its orbital region.
         for (ListIter<SimRegion> Regions = regions; ++Regions;)

@@ -197,7 +197,10 @@ int run(int argc,char** argv){
             }
             if(name.empty()){
                 if(request.get_param_value("catalogVersion")!=result.at("catalogVersion").get<std::string>())
+                {
                     result["systems"]=universe.index();
+                    result["farcasters"]=universe.gates();
+                }
             } else result["system"]=universe.sample(name,now);
             respond(response,result);
         };

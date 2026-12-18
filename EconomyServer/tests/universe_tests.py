@@ -91,26 +91,57 @@ with tempfile.TemporaryDirectory() as temp:
                 world = call(route,key)
                 assert world["baseUtc"]+world["elapsedSeconds"]==world["serverUtc"]+6374505600
                 assert world["systemCount"]==len(catalog["systems"])==len(world["systems"])
-                assert "systems" not in call(route+"?catalogVersion="+world["catalogVersion"],key)
+                cached = call(route+"?catalogVersion="+world["catalogVersion"],key)
+                assert "systems" not in cached and "farcasters" not in cached
+                gates = world["farcasters"]
+                assert gates == json.loads((Path(data)/"Galaxy/farcasters.json").read_text(encoding="utf-8-sig"))
+                edges = {(g["region"],g["destination"]) for g in gates}
+                assert len(edges)==len(gates) and all((b,a) in edges for a,b in edges)
+                assert {("Janek","Alystra"),("Navara","Trellis")} <= edges
                 call(route+"/systems/UnknownSystem",key,expected=404)
                 systems = [s["name"] for s in catalog["systems"]]
                 assert set(systems)=={s["name"] for s in world["systems"]}
-                owners, exits, routes = {}, {}, {}
+                owners, exits, routes, guidance = {}, {}, {}, {}
                 count = regions = 0
                 for name in systems:
                     frame=call(route+"/systems/"+name,key)
                     assert frame["worldId"]==world["worldId"] and frame["system"]["name"]==name
                     verify(frame)
+                    assert frame["system"]["farcasters"]==[g for g in gates if g["system"]==name]
                     routes[name] = set(frame["system"]["links"])
                     for body in frame["system"]["bodies"]:
                         for r in body["regions"]:
                             owners[r["name"]] = name
+                            guidance[r["name"]] = (r["hopsToSystemGate"],r["towardSystemGates"])
                             exits[r["name"]] = set(r["gateDestinations"])
                     count += len(frame["system"]["bodies"])
                     regions += sum(len(b["regions"]) for b in frame["system"]["bodies"])
+                assert {(a,b) for a,b in edges if owners[a]!=owners[b]} == {(a,b) for a in exits for b in exits[a]}
                 for name in systems:
                     assert routes[name] == {owners[d] for r in exits if owners[r] == name
                                             for d in exits[r] if owners[d] != name}
+                assert world["gateCount"]==len(edges)
+                graph={r:set() for r in owners}
+                for a,b in edges:
+                    graph[a].add(b)
+                for origin in graph:
+                    assert graph[origin], origin
+                    seen, pending = set(), [origin]
+                    while pending:
+                        here = pending.pop()
+                        if here not in seen:
+                            seen.add(here)
+                            pending.extend(graph[here]-seen)
+                    assert seen==set(owners), (origin,set(owners)-seen)
+                for origin,(distance,steps) in guidance.items():
+                    local = {r for r in graph[origin] if owners[r]==owners[origin]}
+                    if any(owners[r]!=owners[origin] for r in exits[origin]):
+                        assert distance==0 and not steps
+                    else:
+                        assert distance==1+min(guidance[r][0] for r in local)
+                        assert steps and set(steps)=={r for r in local if guidance[r][0]==distance-1}
+                print(len(guidance), "regions reach original gateways locally, maximum hops",max(d for d,_ in guidance.values()))
+                print(len(edges)//2, "paired gates,", len(graph)*(len(graph)-1), "reachable ordered region pairs")
                 assert "Trellis" in exits["Navara"] and "Trellis" not in exits["Janek"]
                 assert "Nero" in exits["Lornas"] and "Lornas" in exits["Nero"]
                 assert "Trellis" in exits["Khaital"] and "Khaital" in exits["Trellis"]

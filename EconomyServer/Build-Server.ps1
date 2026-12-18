@@ -29,10 +29,12 @@ if(!(Test-Path -LiteralPath $WireFixture -PathType Leaf)){throw 'Run the Unreal 
 if($LASTEXITCODE -ne 0){throw 'Unreal/native snapshot regression failed. No package was staged.'}
 & python (Join-Path $PSScriptRoot 'tests/ue_service_tests.py') (Join-Path $build 'Release/FractalEconomyTestService.exe') (Join-Path $root 'Content/GameData') $WireFixture
 if($LASTEXITCODE -ne 0){throw 'Unreal/native HTTP lifecycle regression failed. No package was staged.'}
+& python (Join-Path $PSScriptRoot 'tests/universe_tests.py') (Join-Path $build 'Release/FractalEconomy.exe') (Join-Path $root 'Content/GameData') $WireFixture
+if($LASTEXITCODE -ne 0){throw 'Universe gate validation failed. No package was staged.'}
 $destination=Join-Path $root ('Build/EconomyServerStaging/'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($destination)
 Copy-Item -LiteralPath (Join-Path $build 'Release/FractalEconomy.exe') -Destination $destination
-foreach($relative in @('Campaigns/OOB/Alliance.json','Campaigns/OOB/Hegemony.json','Cargo/cargo.json','Cargo/recipes.json','Cargo/background_mining.json','Cargo/economy.json','Cargo/transaction_fees.json','Production/facilities.json','Production/carrier_fighter_sales.json','Galaxy/galaxy.json','Ships/ships.json','Ships/commerce.json')){
+foreach($relative in @('Campaigns/OOB/Alliance.json','Campaigns/OOB/Hegemony.json','Cargo/cargo.json','Cargo/recipes.json','Cargo/background_mining.json','Cargo/economy.json','Cargo/transaction_fees.json','Production/facilities.json','Production/carrier_fighter_sales.json','Galaxy/galaxy.json','Galaxy/farcasters.json','Ships/ships.json','Ships/commerce.json')){
  $target=Join-Path $destination ('GameData/'+$relative)
  [void][IO.Directory]::CreateDirectory((Split-Path $target))
  Copy-Item -LiteralPath (Join-Path $root ('Content/GameData/'+$relative)) -Destination $target

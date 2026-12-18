@@ -1,5 +1,6 @@
 #include "EconomyServiceSubsystem.h"
 #include "EconomyAuthority.h"
+#include "CampaignFleetTransit.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "FractalVerseSubsystem.h"
 #include "HttpModule.h"
@@ -70,7 +71,7 @@ void UEconomyServiceSubsystem::Deinitialize()
 {
     bStopping=true;FTSTicker::GetCoreTicker().RemoveTicker(PollHandle);PollHandle.Reset();
     for(auto& Request:Requests)if(Request){Request->OnProcessRequestComplete().Unbind();Request->CancelRequest();}
-    Requests.Reset();Super::Deinitialize();
+    Requests.Reset();CampaignFleetTransit::ResetGateCatalog();Super::Deinitialize();
 }
 void UEconomyServiceSubsystem::Disconnected(const FString& Reason)
 {
@@ -114,6 +115,7 @@ void UEconomyServiceSubsystem::Poll()
         Count(Root,TEXT("processId"),Next.ProcessId);
         if(Next.WorldId!=Self->Cached.WorldId || Next.ProcessId!=Self->Cached.ProcessId || Next.UptimeSeconds<Self->Cached.UptimeSeconds)
         {
+            CampaignFleetTransit::ResetGateCatalog();
             Self->ProjectionDocument.Reset();
             Self->ProjectedRevision=-1;
             Self->bProjectionReady=false;
@@ -131,6 +133,42 @@ void UEconomyServiceSubsystem::Poll()
         Self->RecoverFleetRepairDebits();
         if (auto* Traffic=Self->GetGameInstance()->GetSubsystem<UGalaxyTrafficSubsystem>())
             Traffic->ReconcileServiceRepairHaul();
+        const TSharedPtr<FJsonObject>* Universe = nullptr;
+        FString Version;
+        if (Self->Address.bLoopback && Self->Cached.bNpcAuthorityActive &&
+            Root->TryGetObjectField(TEXT("universe"), Universe) && (*Universe)->HasField(TEXT("gateCount")) &&
+            (*Universe)->TryGetStringField(TEXT("catalogVersion"), Version) && !Version.IsEmpty() &&
+            !CampaignFleetTransit::HasGateVersion(Version))
+        {
+            const FString Url = Self->Address.Url+TEXT("/v1/universe");
+            if (!Self->Requests.ContainsByPredicate([&](const FHttpRequestPtr& R){return R && R->GetURL()==Url;}))
+            {
+                auto Gates = FHttpModule::Get().CreateRequest();
+                FString Key;
+                const auto KeyPath = FPaths::Combine(SSWEconomyAuthority::StateDirectory(),TEXT("authority.key"));
+                if (!FFileHelper::LoadFileToString(Key,*KeyPath)) return;
+                Key.TrimStartAndEndInline();
+                if (Key.Len()!=64) return;
+                for (TCHAR C : Key) if (!FChar::IsHexDigit(C)) return;
+                Gates->SetHeader(TEXT("Authorization"),TEXT("Bearer ")+Key);
+                Gates->SetURL(Url);
+                Gates->SetVerb(TEXT("GET"));
+                Gates->SetTimeout(15.f);
+                Gates->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);
+                const FString WorldId = Self->Cached.WorldId;
+                Gates->OnProcessRequestComplete().BindLambda([Weak,Version,WorldId](FHttpRequestPtr Req,FHttpResponsePtr Reply,bool Ok)
+                {
+                    auto* Service = Weak.Get();
+                    if (!Service || Service->bStopping) return;
+                    Service->Requests.Remove(Req);
+                    if (Ok && Reply && Reply->GetResponseCode()==200 && Reply->GetContent().Num()<1024*1024 &&
+                        WorldId==Service->Cached.WorldId)
+                        CampaignFleetTransit::ReadGateCatalog(Reply->GetContentAsString(),Version);
+                });
+                Self->Requests.Add(Gates);
+                if (!Gates->ProcessRequest()) Self->Requests.Remove(Gates);
+            }
+        }
     });
     if(!Request->ProcessRequest()){Requests.Remove(Request);bPolling=false;RetryHeartbeat(TEXT("The economy heartbeat could not start. Retrying automatically."));}
 }

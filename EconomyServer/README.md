@@ -1,5 +1,15 @@
 # FractalEconomy native service
 
+## FractalVerse gate network
+
+Deploy `Galaxy/farcasters.json` alongside `Galaxy/galaxy.json`. Each row names one physical endpoint. Its reverse row identifies the other end. The server verifies all cross-system edges against the authored regional links, checks return routes and rejects a disconnected network. Local connections must lead to an authored system gateway without crossing a system boundary first.
+
+Authenticated `GET /v1/universe` includes the endpoint list when the caller's catalog version differs. A system query returns its local endpoints and each region's shortest local distance in `hopsToSystemGate`. Follow any name in `towardSystemGates` until the distance reaches zero. At that point `gateDestinations` lists the authored intersystem exits. These routes describe infrastructure. Temporary damage or loss of power can still block a crossing in the simulation.
+
+The initial network preserves 37 local roster pairs and 37 intersystem pairs. Another 113 local pairs connect the remaining regions using orbital distance and a preference for less crowded junctions. New positions and placements replacing zero coordinates are design estimates in map metres. The same catalog ships with Free Mode for offline startup. The client caches the authenticated catalog for subsequent setup. The service does not persist individual gate damage or run the flight simulation.
+
+Run `python3 tests/universe_tests.py <FractalEconomy> <GameData> <EconomyWireFixture.json>` from EconomyServer. The test uses disposable state and verifies every ordered regional route, local gateway guidance, authentication, concurrent reads and restart.
+
 Standalone C++20 process; no Unreal Engine, renderer or level required. Build with `pwsh -File EconomyServer/Build-Server.ps1`. CMake requires Visual Studio C++ tools and Python for isolated lifecycle tests. The script builds/tests before staging a uniquely named package under Build/EconomyServerStaging; it does not publish or replace a live game.
 
 Run `FractalEconomy.exe --data <GameData folder> --state <private persistent folder> --port 17881`. HTTP binds loopback only. A Windows session-wide mutex rejects another authority even on a different port or state directory. Commands/snapshots require the process-generated authority.key through X-SSW-Authority or Authorization: Bearer. Never log or publish this key. The process is independent of launcher lifetime; authenticated POST /shutdown checkpoints before exit. Native scheduled work runs on one thread; HTTP work is serialized against it.

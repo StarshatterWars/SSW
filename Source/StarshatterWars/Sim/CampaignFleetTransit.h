@@ -3,8 +3,13 @@
 class Sim;
 class SimRegion;
 class Ship;
+class ShipDesign;
 namespace CampaignFleetTransit
 {
+    void ResetGateCatalog();
+    bool HasGateVersion(const FString& Version);
+    bool ReadGateCatalog(const FString& Document, const FString& Version);
+    void EnsureUniverseGates(Sim& Simulation, ShipDesign* Fixture=nullptr);
     SimRegion* EnsureRegion(Sim& Simulation,const FString& System,const FString& Region);
     TArray<Ship*> Group(Ship& Carrier);
     FText DriveWaitReason(const Ship& Member);

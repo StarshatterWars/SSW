@@ -4,6 +4,7 @@
 #include <cmath>
 #include <fstream>
 #include <numbers>
+#include <set>
 #include <stdexcept>
 
 namespace ssw {
@@ -87,13 +88,79 @@ Universe::Universe(const std::filesystem::path& file,const Catalog& economy) {
     if(systems_.size()!=economy.links.size() || systems_.empty()) throw std::runtime_error("Incomplete universe");
     for(const auto& pair:economy.links) for(const auto& link:pair.second)
         if(!has(link)) throw std::runtime_error("Missing linked system: "+link);
+    // Physical gates are shared by all pilots. Resolve the topology once per catalog version.
+    using Edge = std::pair<std::string,std::string>;
+    std::map<std::string,std::string> owners;
+    std::set<Edge> required, installed;
+    for(auto& [name,system]:systems_) {
+        system["farcasters"]=json::array();
+        for(const auto& body:system.at("bodies")) for(const auto& region:body.at("regions")) {
+            const std::string from=region.at("name");
+            if(!owners.emplace(from,name).second) throw std::runtime_error("Duplicate gate sector: "+from);
+            for(const auto& to:region.at("gateDestinations")) required.emplace(from,to.get<std::string>());
+        }
+    }
+    std::ifstream stream(file.parent_path()/"farcasters.json",std::ios::binary);
+    if(!stream) throw std::runtime_error("Missing Farcaster catalog");
+    gates_=json::parse(stream);
+    if(!gates_.is_array()) throw std::runtime_error("Invalid Farcaster catalog");
+    for(const auto& gate:gates_) {
+        const std::string from=gate.at("region"), to=gate.at("destination"), system=gate.at("system");
+        const auto& location=gate.at("mapM");
+        if(from==to || owners.at(from)!=system || !installed.emplace(from,to).second ||
+           (owners.at(to)!=system && !required.contains({from,to})) ||
+           (gate.at("design")!="Farcaster" && gate.at("design")!="Farcaster2") ||
+           !gate.at("iff").is_number_integer() || !location.is_array() || location.size()!=3 ||
+           !std::all_of(location.begin(),location.end(),[](const json& v){return v.is_number() && std::abs(v.get<double>())<=1.e9;}))
+            throw std::runtime_error("Invalid Farcaster: "+from+" -> "+to);
+        systems_.at(system)["farcasters"].push_back(gate);
+    }
+    for(const auto& [a,b]:installed)
+        if(!installed.contains({b,a})) throw std::runtime_error("Unpaired Farcaster: "+a+" -> "+b);
+    for(const auto& link:required)
+        if(!installed.contains(link)) throw std::runtime_error("Missing Farcaster: "+link.first+" -> "+link.second);
+    // Reciprocal edges make a single traversal sufficient to prove every return path.
+    if(owners.empty()) throw std::runtime_error("No orbital regions");
+    std::set<std::string> visited;
+    std::vector<std::string> todo{owners.begin()->first};
+    while(!todo.empty()) {
+        auto current=todo.back();
+        todo.pop_back();
+        if(!visited.insert(current).second) continue;
+        for(auto it=installed.lower_bound({current,""});it!=installed.end() && it->first==current;++it)
+            todo.push_back(it->second);
+    }
+    for(const auto& [region,owner]:owners)
+        if(!visited.contains(region)) throw std::runtime_error("Unreachable Farcaster region: "+owner+"/"+region);
+    // Walk inward from authored intersystem gateways, following only local edges.
+    std::map<std::string,std::size_t> distance;
+    std::vector<std::string> frontier;
+    for(const auto& [a,b]:required)
+        if(owners.at(a)!=owners.at(b) && distance.emplace(a,0).second) frontier.push_back(a);
+    for(std::size_t i=0;i<frontier.size();++i) {
+        const auto current=frontier[i];
+        for(auto it=installed.lower_bound({current,""});it!=installed.end() && it->first==current;++it) {
+            const auto& next=it->second;
+            if(owners.at(next)==owners.at(current) && distance.emplace(next,distance.at(current)+1).second)
+                frontier.push_back(next);
+        }
+    }
+    for(auto& [system,data]:systems_) for(auto& body:data.at("bodies")) for(auto& region:body.at("regions")) {
+        const std::string name=region.at("name");
+        if(!distance.contains(name)) throw std::runtime_error("No local path to a system gate: "+system+"/"+name);
+        region["hopsToSystemGate"]=distance.at(name);
+        region["towardSystemGates"]=json::array();
+        for(auto it=installed.lower_bound({name,""});it!=installed.end() && it->first==name;++it)
+            if(owners.at(it->second)==system && distance.at(it->second)+1==distance.at(name))
+                region["towardSystemGates"].push_back(it->second);
+    }
     // Stable cache validator over the projected data, not an authentication mechanism.
     std::uint64_t hash=14695981039346656037ULL;
     for(const auto& entry:systems_) for(unsigned char byte:entry.second.dump()) hash=(hash^byte)*1099511628211ULL;
     version_="fv1-"+std::to_string(hash);
 }
 json Universe::clock(std::int64_t utc) const {
-    return {{"protocol",1},{"catalogVersion",version_},{"systemCount",systems_.size()},
+    return {{"protocol",1},{"catalogVersion",version_},{"systemCount",systems_.size()},{"gateCount",gates_.size()},
             {"serverUtc",utc},{"baseUtc",epoch},{"elapsedSeconds",utc+offset-epoch},
             {"stardateSeconds",double(utc+offset)+orbitEpoch}};
 }

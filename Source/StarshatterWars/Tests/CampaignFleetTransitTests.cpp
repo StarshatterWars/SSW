@@ -8,6 +8,7 @@
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "QuantumDrive.h"
+#include "Farcaster.h"
 #include "FlightDeck.h"
 #include "Hangar.h"
 #include "LocalGameStateSave.h"
@@ -34,6 +35,8 @@ bool FCampaignFleetTransitTest::RunTest(const FString&)
 {
  if(Sim::GetSim()){AddError(TEXT("Fleet deployment test requires an idle simulation"));return false;}
 
+ TestFalse(TEXT("Reject an unpaired server catalog"),CampaignFleetTransit::ReadGateCatalog(
+     TEXT(R"({"catalogVersion":"fv1-1","farcasters":[{"region":"Navara","system":"Janus","destination":"Trellis","design":"Farcaster","iff":1,"mapM":[100,0,0]}]})"),TEXT("fv1-1")));
  auto Owned=MakeUnique<FDeploymentSim>();auto& S=*Owned;
  StarSystem Janus("Janus",FVector::ZeroVector),Solus("Solus",FVector(1e12,0,0));
  OrbitalBody Janek(&Janus,"Janek",Orbital::PLANET,6e24,5400000,0),Meridian(&Solus,"Meridian",Orbital::PLANET,6e24,5400000,0);
@@ -96,9 +99,47 @@ bool FCampaignFleetTransitTest::RunTest(const FString&)
  const FVector Offset=Escort->GetLocation()-Orion->GetLocation();
  TestEqual(TEXT("Only Orion and its assigned escort are selected"),CampaignFleetTransit::Group(*Orion).Num(),2);
  FText Reason;
- TestTrue(TEXT("Campaign deployment engages group drives"),CampaignFleetTransit::Start(S,TEXT("Solus"),TEXT("Meridian"),Reason));
+ auto Deploy = [&]() { return CampaignFleetTransit::Start(S,TEXT("Solus"),TEXT("Meridian"),Reason); };
+ TestFalse(TEXT("No direct intersystem jump without a gate route"),Deploy());
+ TestTrue(TEXT("Rejected deployment leaves the whole group ready"),CarrierDrive->ActiveState()==QuantumDrive::ACTIVE_READY &&
+     EscortDrive->ActiveState()==QuantumDrive::ACTIVE_READY && Orion->GetRegion()==Source && PlayerCraft->GetRegion()==Source);
+ OrbitalRegion Navara(&Janus,"Navara",0,1000000,5700000,&Janek),Trellis(&Solus,"Trellis",0,1000000,5700000,&Meridian);
+ Janus.GetAllRegions().append(&Navara);Solus.GetAllRegions().append(&Trellis);
+ ON_SCOPE_EXIT{Janus.GetAllRegions().remove(&Navara);Solus.GetAllRegions().remove(&Trellis);};
+ ShipDesign GateDesign;GateDesign.type=static_cast<int>(CLASSIFICATION::FARCASTER);
+ GateDesign.integrity=1000;GateDesign.radius=200;GateDesign.scale=1;
+ GateDesign.farcasters.append(new Farcaster(100,10));
+ auto* EntrySector=new SimRegion(&S,&Navara);auto* ExitSector=new SimRegion(&S,&Trellis);
+ S.GetRegions().append(EntrySector);S.GetRegions().append(ExitSector);
+ ON_SCOPE_EXIT{S.GetRegions().remove(EntrySector);S.GetRegions().remove(ExitSector);delete EntrySector;delete ExitSector;};
+ Navara.AddLink("Trellis");
+ TestFalse(TEXT("One-way link cannot deploy a carrier group"),Deploy());
+ Trellis.AddLink("Navara");
+ CampaignFleetTransit::EnsureUniverseGates(S,&GateDesign);
+ CampaignFleetTransit::EnsureUniverseGates(S,&GateDesign);
+ if(!TestTrue(TEXT("Exactly one gate installed at each end"),EntrySector->GetShips().size()==1 && ExitSector->GetShips().size()==1))return false;
+ auto* InGate=EntrySector->GetShips()[0];
+ auto* OutGate=ExitSector->GetShips()[0];
+ ON_SCOPE_EXIT{InGate->GetFarcaster()->SetDest(nullptr);OutGate->GetFarcaster()->SetDest(nullptr);};
+ TestTrue(TEXT("Gate hardware paired both ways"),InGate->GetFarcaster()->GetDest()==OutGate && OutGate->GetFarcaster()->GetDest()==InGate);
+ OutGate->GetFarcaster()->SetPowerOff();
+ TestFalse(TEXT("Offline exit holds deployment"),Deploy());
+ OutGate->GetFarcaster()->SetPowerOn();
+ TestTrue(TEXT("Fleet remains at Janek"),Orion->GetRegion()==Source && Escort->GetRegion()==Source && PlayerCraft->GetRegion()==Source);
+ TArray<FString> Route;
+ const auto Handle=S.OnShipTransferred.AddLambda([&](const Ship& Member,const SimRegion&,const SimRegion& To)
+ {
+     if(&Member==Orion) Route.Add(UTF8_TO_TCHAR(To.GetName()));
+ });
+ ON_SCOPE_EXIT{S.OnShipTransferred.Remove(Handle);};
+ if(!TestTrue(TEXT("Campaign deployment engages group drives"),Deploy()))
+ {
+     AddError(Reason.ToString());
+     return false;
+ }
  TestFalse(TEXT("Deployment has a pilot-facing message"),Reason.IsEmpty());
  CarrierDrive->Jump();EscortDrive->Jump();S.ResolveHyperList();
+ TestEqual(TEXT("Fleet uses the paired gate sectors"),FString::Join(Route,TEXT("/")),FString(TEXT("Navara/Trellis/Meridian")));
  TestTrue(TEXT("Orion reaches Meridian"),Orion->GetRegion()==Target);
  TestTrue(TEXT("Assigned escort reaches Meridian"),Escort->GetRegion()==Target);
  TestTrue(TEXT("Docked pilot travels with Orion"),PlayerCraft->GetRegion()==Target && S.GetPlayerShip()==PlayerCraft);
