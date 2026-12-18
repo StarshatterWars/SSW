@@ -73,6 +73,11 @@ def register():
             assert math.isclose(1/abs(rate), 86400, abs_tol=.001)
             assert math.isclose(body["tilt"], math.radians(23.44))
             assert math.isclose(body["eccentricity"], .0167)
+            assert body["radius"] == 6371000 and body["mass"] == 5.9722e24
+            port = next(site for site in body["locations"] if site["name"] == "Valtala Port")
+            assert abs(math.hypot(*port["position"].values()) - body["radius"]) < 1
+        if key == ("Jarnell", "Lanora"):
+            assert locked
         notes = []
         if locked:
             notes.append("synchronized" + (", retrograde" if backward else ""))

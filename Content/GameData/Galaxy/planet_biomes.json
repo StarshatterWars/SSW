@@ -555,14 +555,16 @@
       "system": "Jarnell",
       "body": "Jarnell",
       "bodyType": "planet",
-      "temperatureCelsius": 16,
+      "temperatureCelsius": 15,
       "humidity": 0.69,
       "biomes": [
         "Grassland",
         "Forest",
         "Wetland",
         "Aquatic",
-        "Alpine"
+        "Alpine",
+        "Desert",
+        "Tundra"
       ]
     },
     {

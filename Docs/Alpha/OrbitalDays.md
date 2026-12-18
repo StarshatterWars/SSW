@@ -17,7 +17,7 @@ Tarsus I and II match Tarsus and Theramin by mass, radius and orbit. Source-only
 | Olan | Adonis | 19.000 | 19.106 | 2.06637 | 142.430 |  |
 | Amnia | Adonis | 19.000 | 19.106 | 4.48796 | 142.430 | check density 1.38e+05 kg/m^3 |
 | Jarnell | Valtala | 23.934 | 24.000 | - | 365.242 |  |
-| Lanora | Jarnell | 25.853 | 25.930 | 1.07722 | 365.242 | synchronized |
+| Lanora | Jarnell | 23.639 | 23.703 | 0.98497 | 365.242 | synchronized |
 | Caladan | Valtala | 32.000 | 32.075 | - | 567.263 |  |
 | Malta | Caladan | 22.182 | 22.218 | 0.92426 | 567.263 | synchronized, check density 3.84e+04 kg/m^3 |
 | Dawn | Valtala | 27.300 | 27.318 | - | 1,774.753 |  |
