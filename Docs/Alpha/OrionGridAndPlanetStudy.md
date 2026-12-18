@@ -80,3 +80,19 @@ The Hyper 5.0 donor in D:/Hyper-GameDev-Suite contains Content/Hyper/Core/Weathe
 | GasGiant | No terrain table |
 
 The JSON remains the authority for allowed labels. Weather uses the active family. Ocean geometry remains under the planet's WorldScape profile. The test Starshatter.Terrain.HyperBiomeCatalog checks every body against the loader and rejects unknown names.
+
+## Spawn ownership follow-up, 18 December 2026
+
+REA PE resource record ev_e79f8aa5ab804244d164eb4605f20450982879f57aa93427af9220dc3d0c42db matches the binary digest in [Planetary weather](PlanetaryWeather.md). A separate local scan found x64 RIP-relative LEA candidates in .text resolving into the BiomeBuilder string range. Values below are hexadecimal .pdata range starts (RVAs), not verified function boundaries. A range may be a compiler fragment.
+
+| Range | Referenced labels or diagnostics |
+|---|---|
+| 2c309a4 and 2c30a82 | Mixed cell authority and duplicate spawning warning |
+| 2d0c720 | Physics entity pool size, waiting on the pool and deletion debugging |
+| 2d15cfe | Overlap invalidation and planet cache lock |
+| 2dac990 | Preparing physics for bubble positions |
+| 2d6d4a0 and 2c920a0 | Physics job completion and queued physical entity deletion respectively |
+
+The evidence supports investigating separate ownership, physics preparation and cleanup. It does not establish runtime behavior, a specific partition shape, a cache size or a Genesis release version. No process was started.
+
+WorldScapeRoot_Grid.cpp already checks instance seeds during pending work and has dedicated-server asset filters. Those checks alone do not establish a single owner across network peers. For an SSW landing test, approach the same base with two pilots, overlap their streaming cells, unload one pilot and reconnect. Count unique server IDs for interactive objects, verify client foliage cannot add a second blocker and check that a late job cannot repopulate an invalidated runway. Measure collision readiness separately from visible foliage.
