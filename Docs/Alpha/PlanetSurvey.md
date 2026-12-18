@@ -93,7 +93,7 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Loris | Loris II | moon | D | -29.4 | 0.6636 | Barren | Game |
 | Loris | Thoraine | moon | D | -96.6 | 0.1827 | Barren | Game |
 | Marak | Manarkan | moon | D | 42.6 | 1.871 | Barren | Game |
-| Marak | Marak | planet | K | 58.2 | 1.871 | Desert | Game |
+| Marak | Marak | planet | M | 28.5 | 1.871 | Grassland, Forest, Wetland, Aquatic, Alpine, Tundra | Game |
 | Museum | Mausoleum | planet | D | -26.8 | 0.6932 | Barren | Source only |
 | Nephrys | Nergal | planet | D | -57.1 | 0.4096 | Barren | Game |
 | Ostara | Aram | planet | K | -94.9 | 0.1889 | Barren | Game |
@@ -164,26 +164,29 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 
 ## Settlements to review
 
-These populated worlds may require shelters or revised source data. A global mean cannot determine a settlement's local conditions. No settlement, mass or orbit has been changed by the survey.
+All populated non-M bodies are shown, including H and L. A class alone cannot establish whether a city needs a dome. The recommendations below leave settlement populations, masses and orbits unchanged.
 
-| System | Body | Class | Mean C | Population |
-|---|---|---|---:|---:|
-| Athenar | Athenar | K | -14.7 | 370,000,000 |
-| Borova | Borova | K | 67.8 | 620,000,000 |
-| Garrison | Garrison | D | 7.0 | 570,000,000 |
-| Haiche | Haiche | K | -12.0 | 160,000,000 |
-| Isham | Garden | K | -6.7 | 395,000,000 |
-| Janus | Lanos | D | 7.9 | 26,000 |
-| Kolchev | Kolchev | K | -15.2 | 450,000,000 |
-| Korius | Moneta | D | 64.7 | 310,000,000 |
-| Loris | Loris | K | -33.5 | 195,000,000 |
-| Marak | Marak | K | 58.2 | 1,460,000,000 |
-| Nephrys | Nergal | D | -57.1 | 4,500,000 |
-| Ostara | Aram | K | -94.9 | 106,000,000 |
-| Renser | Renser | N | 502.1 | 640,000,000 |
-| Silessia | Silessia | P | -66.8 | 280,000,000 |
-| Silessia | Vesta I | P | -143.7 | 80,000 |
-| Tarsus | Tarsus | K | -15.5 | 212,000,000 |
+| System / body | Site | Class | Mean C | Population | Review | Evidence or next check |
+|---|---|---|---:|---:|---|---|
+| Athenar / Athenar | Meridian Quay | K | -14.7 | 370,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Borova / Borova | Archon Bay | K | 67.8 | 620,000,000 | Heat | Check reflectivity and local cooling at Archon Bay. The catalog lists marine food production. |
+| Garrison / Garrison | Bastion City | D | 7.0 | 570,000,000 | Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/09-garrison-station.txt) says no planet is habitable. Verify Bastion City's population and whether any residents are in sealed habitats. |
+| Haiche / Haiche | Windward Port | K | -12.0 | 160,000,000 | Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Review the 160 million residents and the tundra palette. |
+| Isham / Garden | Orchard Port | K | -6.7 | 395,000,000 | Story | [Tiger Bay](../../Content/GameData/Campaigns/05/Actions/02-garden.txt) has warm coastal waters and tree-lined streets. Check coastal climate and atmospheric retention. Escape speed is below the model's Class M cutoff. |
+| Janus / Lanos | Lanos Depot | D | 7.9 | 26,000 | Industry | Depot on barren terrain. Check for sealed facilities before changing class. |
+| Kolchev / Kolchev | Ironwater | K | -15.2 | 450,000,000 | Story | [Campaign 4](../../Content/GameData/Campaigns/04/Actions/09-kolchev.txt) identifies the capital as the system's only world supporting a human population. Check lowland conditions separately from the northern mountains. |
+| Korius / Moneta | Moneta Exchange | D | 64.7 | 310,000,000 | Gravity | Check mass and radius before assuming Moneta Exchange is a surface city. |
+| Loris / Loris | Duna Gate | K | -33.5 | 195,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Nephrys / Nergal | Basalt Station | D | -57.1 | 4,500,000 | Gravity | Verify radius units and mass at Basalt Station. The current model omits volcanic heating. |
+| Ostara / Aram | Aram Crossing | K | -94.9 | 106,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Radix / Radix | Canyon Exchange | H | 10.4 | 174,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Renser / Renser | Prefecture City | N | 502.1 | 640,000,000 | Orbit | Verify the 20 million km orbit before tuning the atmosphere. The city of Ulnar is occupied in Campaign 2. |
+| Silessia / Silessia | Freeport | P | -66.8 | 280,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Silessia / Vesta I | Frost Quay | P | -143.7 | 80,000 | Industry | Frost Quay produces water ice and oxygen. A cold surface fits its industry. |
+| Solus / Solus | Concord Port | H | 39.5 | 780,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Tarsus / Tarsus | Foundry Port | K | -15.5 | 212,000,000 | Gravity | Check mass and radius against the Tarsus I source record before designing Foundry Port. |
+| Thralis / Thrale | Hera Reach | L | -4.2 | 230,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Trocanther / Volante | Volante Anchorage | H | 0.6 | 88,000,000 | Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. The estimated temperature disagrees. |
 
 ## How the estimates work
 
@@ -191,7 +194,7 @@ Run python -B Script/BakePlanetClimates.py after changing galaxy or climate inpu
 
 Each planet receives light from its primary. In the absence of luminositySolar, luminosity scales as stellar mass to the power 3.5 relative to Valtala. This main-sequence estimate is uncertain for fictional stars. The renderer light parameter has no documented bolometric units. Moons share the parent orbit. Mean flux scales as luminosity divided by the squared semimajor axis and by sqrt(1 - e^2), normalized to Jarnell. The survey uses authored eccentricity. The live orbital solver can limit it for clearance.
 
-For uniform heat redistribution, the effective temperature in kelvin is 255 times the fourth root of relative flux times (1 - Bond albedo) divided by 0.70, with the entire product inside that root. The estimate adds an assumed greenhouse offset. This is a flux-equivalent baseline, not an integrated climate simulation. Janek assumes a Bond albedo of 0.40 for cloud cover. Seasonal response uses the fourth root of instantaneous over mean flux, damped by the stored thermal response. Static terrain uses only long-term conditions.
+For uniform heat redistribution, the effective temperature in kelvin is 255 times the fourth root of relative flux times (1 - Bond albedo) divided by 0.70, with the entire product inside that root. The estimate adds an assumed greenhouse offset. This is a flux-equivalent baseline, not an integrated climate simulation. Janek assumes a Bond albedo of 0.40 for cloud cover. Marak assumes brighter clouds with a Bond albedo of 0.54 so Imperial Harbor can sit on a temperate coast. These values are design choices. Seasonal response uses the fourth root of instantaneous over mean flux, damped by the stored thermal response. Static terrain uses only long-term conditions.
 
 Albedo, greenhouse effect, moisture availability, escape-speed thresholds, thermal damping and class boundaries are SSW assumptions. The model omits tidal and internal heat, eclipses, detailed circulation and atmospheric chemistry. Class P follows the older Star Charts convention. The class rules are game interpretations.
 

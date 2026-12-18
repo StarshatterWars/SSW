@@ -2122,25 +2122,33 @@
       "system": "Marak",
       "body": "Marak",
       "bodyType": "planet",
-      "temperatureCelsius": 58.23,
-      "humidity": 0.15,
+      "temperatureCelsius": 28.51,
+      "humidity": 0.52,
       "biomes": [
-        "Desert"
+        "Grassland",
+        "Forest",
+        "Wetland",
+        "Aquatic",
+        "Alpine",
+        "Tundra"
       ],
-      "planetClass": "K",
+      "planetClass": "M",
       "relativeFlux": 1.870806884,
-      "equilibriumK": 298.2273,
+      "equilibriumK": 268.5112,
       "thermalResponse": 0.18,
       "climateInputs": {
         "surface": "wet",
-        "bondAlbedo": 0.3,
+        "bondAlbedo": 0.54,
         "greenhouseK": 33.15,
         "thermalResponse": 0.18,
         "moisture": 0.52,
         "potential": [
-          "Tundra",
+          "Grassland",
+          "Forest",
+          "Wetland",
+          "Aquatic",
           "Alpine",
-          "Forest"
+          "Tundra"
         ]
       }
     },

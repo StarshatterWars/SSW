@@ -56,6 +56,23 @@ def classify(kind, c, moisture, potential, escape):
     return "M", moisture, potential
 
 
+# Evidence for named settlements. These notes never change climate or population.
+REVIEW = {
+    ("Renser","Renser"): "Orbit | Verify the 20 million km orbit before tuning the atmosphere. The city of Ulnar is occupied in Campaign 2.",
+    ("Isham","Garden"): "Story | [Tiger Bay](../../Content/GameData/Campaigns/05/Actions/02-garden.txt) has warm coastal waters and tree-lined streets. Check coastal climate and atmospheric retention. Escape speed is below the model's Class M cutoff.",
+    ("Kolchev","Kolchev"): "Story | [Campaign 4](../../Content/GameData/Campaigns/04/Actions/09-kolchev.txt) identifies the capital as the system's only world supporting a human population. Check lowland conditions separately from the northern mountains.",
+    ("Haiche","Haiche"): "Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Review the 160 million residents and the tundra palette.",
+    ("Garrison","Garrison"): "Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/09-garrison-station.txt) says no planet is habitable. Verify Bastion City's population and whether any residents are in sealed habitats.",
+    ("Trocanther","Volante"): "Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. The estimated temperature disagrees.",
+    ("Borova","Borova"): "Heat | Check reflectivity and local cooling at Archon Bay. The catalog lists marine food production.",
+    ("Korius","Moneta"): "Gravity | Check mass and radius before assuming Moneta Exchange is a surface city.",
+    ("Tarsus","Tarsus"): "Gravity | Check mass and radius against the Tarsus I source record before designing Foundry Port.",
+    ("Nephrys","Nergal"): "Gravity | Verify radius units and mass at Basalt Station. The current model omits volcanic heating.",
+    ("Janus","Lanos"): "Industry | Depot on barren terrain. Check for sealed facilities before changing class.",
+    ("Silessia","Vesta I"): "Industry | Frost Quay produces water ice and oxygen. A cold surface fits its industry.",
+}
+
+
 def bake():
     source = {(s,b["name"]):(star,p,b,live) for s,star,p,b,live in rows()}
     data = json.loads(CATALOG.read_text())
@@ -89,19 +106,23 @@ def bake():
             assert code == "M" and row["temperatureCelsius"] == 15
         if body is not planet:
             assert row["bodyType"] == "moon"
-        if live and code in ("K","N","P","D") and body.get("population",0)>0:
-            conflicts.append(f"| {key[0]} | {key[1]} | {code} | {c:.1f} | {body['population']:,} |")
+        if key == ("Marak","Marak"):
+            assert code == "M" and "Aquatic" in palette and "Forest" in palette
+        if live and code != "M" and body.get("population",0)>0:
+            site = ", ".join(x["name"] for x in body.get("locations",[])) or "Unspecified"
+            note = REVIEW.get(key, "Local | Verify local conditions and habitat type before reclassifying.")
+            conflicts.append(f"| {key[0]} / {key[1]} | {site} | {code} | {c:.1f} | {body['population']:,} | {note} |")
         survey.append("| " + " | ".join([*key, row["bodyType"],code,f"{c:.1f}",f"{relative:.4g}",
                                            ", ".join(palette),"Game" if live else "Source only"]) + " |")
     survey += ["", "## Settlements to review", "",
-               "These populated worlds may require shelters or revised source data. A global mean cannot determine a settlement's local conditions. No settlement, mass or orbit has been changed by the survey.", "",
-               "| System | Body | Class | Mean C | Population |", "|---|---|---|---:|---:|", *conflicts,
+               "All populated non-M bodies are shown, including H and L. A class alone cannot establish whether a city needs a dome. The recommendations below leave settlement populations, masses and orbits unchanged.", "",
+               "| System / body | Site | Class | Mean C | Population | Review | Evidence or next check |", "|---|---|---|---:|---:|---|---|", *conflicts,
                "", "## How the estimates work", "",
                "Run python -B Script/BakePlanetClimates.py after changing galaxy or climate inputs. Edit climateInputs for assumptions. The fields outside that block are generated. The same coordinates and system names used by the orbital register identify the survey entries.",
                "",
                "Each planet receives light from its primary. In the absence of luminositySolar, luminosity scales as stellar mass to the power 3.5 relative to Valtala. This main-sequence estimate is uncertain for fictional stars. The renderer light parameter has no documented bolometric units. Moons share the parent orbit. Mean flux scales as luminosity divided by the squared semimajor axis and by sqrt(1 - e^2), normalized to Jarnell. The survey uses authored eccentricity. The live orbital solver can limit it for clearance.",
                "",
-               "For uniform heat redistribution, the effective temperature in kelvin is 255 times the fourth root of relative flux times (1 - Bond albedo) divided by 0.70, with the entire product inside that root. The estimate adds an assumed greenhouse offset. This is a flux-equivalent baseline, not an integrated climate simulation. Janek assumes a Bond albedo of 0.40 for cloud cover. Seasonal response uses the fourth root of instantaneous over mean flux, damped by the stored thermal response. Static terrain uses only long-term conditions.",
+               "For uniform heat redistribution, the effective temperature in kelvin is 255 times the fourth root of relative flux times (1 - Bond albedo) divided by 0.70, with the entire product inside that root. The estimate adds an assumed greenhouse offset. This is a flux-equivalent baseline, not an integrated climate simulation. Janek assumes a Bond albedo of 0.40 for cloud cover. Marak assumes brighter clouds with a Bond albedo of 0.54 so Imperial Harbor can sit on a temperate coast. These values are design choices. Seasonal response uses the fourth root of instantaneous over mean flux, damped by the stored thermal response. Static terrain uses only long-term conditions.",
                "",
                "Albedo, greenhouse effect, moisture availability, escape-speed thresholds, thermal damping and class boundaries are SSW assumptions. The model omits tidal and internal heat, eclipses, detailed circulation and atmospheric chemistry. Class P follows the older Star Charts convention. The class rules are game interpretations.",
                "",
