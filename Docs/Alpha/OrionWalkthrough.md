@@ -84,3 +84,17 @@ The original D14 probe at minus 142 m was outside the hull. The inboard skin at 
 Run python Script/CheckOrionWalk.py with one or more OrionDeckProbe log paths. Each measured leg must independently reach 95% of frames within 1000/60 ms. The check requires native 1080p, fixed resolution, focus, sampled floor contact and forward progress between 50 and 250 cm per second. These movement bounds are test tolerances for this walking route. One-second positions cannot exclude a shorter collision glitch.
 
 Rechecking Dec18Deck2P and Dec18Deck2Q gave 407/424 and 406/425 respectively on the 9.3 m promenade. Dec18Deck12C, Dec18Deck13I and Dec18Deck14C each passed both measured legs. This is historical editor evidence. The other bridge walks and packaged client still need separate coverage.
+
+## Phase 7 release checklist, 18 December 2026
+
+The editor checks below are independent of packaged client sign-off. Previous build results remain historical evidence.
+
+- [x] Eliminate the unused Falcon design scale. The runtime attachment test rebinds the ship at both presentation scales.
+- [x] Reproduce the Lumen dump scale of 1.0839363964856446e37 on a test mesh. Check the correction, signed scales, zero axes and an oversized instance. The dump identifies the transform but does not give the component name.
+- [x] Check moving tow forks on the production deck in automation. Build 20261218-160738Z kept the fork at local X 302 cm through 71.35 m of outbound motion and 8.01 m on recovery. Verify visually again in the package.
+- [ ] Recheck both aft watch walks and the promenade at native 1080p. Record each leg separately with a cooldown. Reject any leg with focus loss or missing samples.
+- [ ] Inspect command seating and fleet operations displays from both sides, room names within door headers, moving door pockets, Deck 13 shop signs and corner lighting.
+- [ ] Verify service access, hull edge joins, bay parking and passing clearance in the game.
+- [ ] Package after review. Run continuous boarding, elevator transfer, launch, return, recovery and debrief, then repeat timed routes before publishing.
+
+The editor-only launcher probe accepts orion-walk with SSW_PROBE_DECK and optional zero-based SSW_PROBE_LEG. Deck 2 legs 0 and 1 cover aft watch and leg 2 covers the promenade. Deck 3 is visual inspection only. Use Script/CheckOrionWalk.py on each timed log. A single selected leg cannot certify the entire route.

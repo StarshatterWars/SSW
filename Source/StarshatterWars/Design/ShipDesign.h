@@ -118,7 +118,6 @@ public:
 
 	// virtual cockpit:
 	SimModel* cockpit_model;
-	float             cockpit_scale;
 
 	// performance:
 	float             vlimit;

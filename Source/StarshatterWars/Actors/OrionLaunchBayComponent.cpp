@@ -501,16 +501,14 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
         if (Closest)
         {
-            // UE reports the full multiline extent. Anchor the top explicitly,
-            // leaving 6% side margins and 12% top/bottom padding.
-            Label->SetVerticalAlignment(EVRTA_TextTop);
+            // Center the full multiline block on the colored face.
+            Label->SetVerticalAlignment(EVRTA_TextCenter);
             const FVector Scale = Sign.Transform.GetScale3D().GetAbs();
             const FVector Size = Label->GetTextLocalSize() * Scale;
             const double Fit = FMath::Min(Closest->Width * .88 / FMath::Max(1., Size.Y),
                                           Closest->Height * .76 / FMath::Max(1., Size.Z));
             Label->SetWorldSize(Sign.Size * FMath::Min(1.35, Fit));
-            const double HalfHeight = Label->GetTextLocalSize().Z * Scale.Z * .5;
-            Label->SetRelativeLocation(Closest->Center + Forward * .8 + FVector::UpVector * HalfHeight);
+            Label->SetRelativeLocation(Closest->Center + Forward * .8);
             ++FittedLabels;
         }
         else if (Tint && Caption.Len() > Original.Len())
@@ -1868,6 +1866,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         FConvexVolume Frustum;
         bool bInsideCarrier = false;
         bool bForwardBridge = false;
+        bool bAftWatch = false;
         bool bPerspective = true;
         double LodFactor = 1.0;
     };
@@ -1889,6 +1888,8 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                             View.bPerspective = Projection.IsPerspectiveProjection();
                             View.LodFactor = Controller->LocalPlayerCachedLODDistanceFactor;
                             const FVector LocalEye = Frame.InverseTransformPosition(View.Origin);
+                            View.bAftWatch = LocalEye.X >= -72500. && LocalEye.X <= -67700. &&
+                                FMath::Abs(LocalEye.Y)<=5500. && LocalEye.Z>=19700. && LocalEye.Z<=20150.;
                             View.bForwardBridge = LocalEye.X >= 1600. && LocalEye.X <= 8000. &&
                                 FMath::Abs(LocalEye.Y) <= 3900. && LocalEye.Z >= 16560. && LocalEye.Z <= 17890.;
                             View.bInsideCarrier = FMath::Abs(LocalEye.X) <= 112000.0 &&
@@ -2019,6 +2020,13 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
             const double DistanceSq = FVector::DistSquared(View.Origin, Center);
             // The gallery and lower bridge see one another. Reject lights whose entire
             // influence is beyond both levels, leaving the window view and GI intact.
+            if (bStream && View.bAftWatch)
+            {
+                // Enclosed watch corridors. Preserve fixtures overlapping doors and approaches.
+                static const FBox Watch(FVector(-74400.,-7100.,19500.),FVector(-65800.,7100.,20400.));
+                if (Watch.ComputeSquaredDistanceToPoint(P)>FMath::Square(double(AuthoredLightRadii[Index])))
+                    return false;
+            }
             if (bStream && View.bForwardBridge)
             {
                 static const FBox CommandSpace(FVector(1300., -4150., 16500.), FVector(8900., 4150., 18000.));

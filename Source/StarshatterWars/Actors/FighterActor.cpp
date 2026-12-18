@@ -188,8 +188,8 @@ void AFighterActor::ConfigureCockpitBlueprint()
         if (UClass* Class = LoadClass<AActor>(nullptr,*FalconPitPath))
             CockpitComponent->SetChildActorClass(Class);
     CockpitComponent->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
-    // Legacy loads hull and cockpit models at independent DEF scales. The
-    // cockpit inherits the hull's scale here, so compensate once at its mount.
+    // FalconPit and its hull share the same resize factor. Apply only the
+    // imported mesh ratio here, independent of world units and launch state.
     const ShipDesign* Design = Runtime ? Runtime->Design() : nullptr;
     if (FighterCockpitRoot && !bUseAuthoredCockpitMount)
     {
@@ -210,13 +210,7 @@ void AFighterActor::ConfigureCockpitBlueprint()
         if(Design && Design->scale>SMALL_NUMBER)FighterCockpitRoot->SetRelativeLocation(FVector(Design->bridge_vec.Y,Design->bridge_vec.X,Design->bridge_vec.Z)/Design->scale);
         CockpitComponent->SetRelativeLocation(FVector::ZeroVector);
     }
-    const float HullScale = Design ? Design->scale : GetActorScale3D().X;
-    const float DefaultCockpitScale = AuthoredCockpitModel.IsEmpty() ? 0.02f : AuthoredCockpitScale;
-    const float CockpitScale = (bUseAuthoredCockpitMount || !Design)
-        ? DefaultCockpitScale : Design->cockpit_scale;
-    if (FMath::IsFinite(HullScale) && FMath::IsFinite(CockpitScale)
-        && HullScale > SMALL_NUMBER && CockpitScale > 0.f)
-        CockpitComponent->SetRelativeScale3D(FVector(CockpitScale / HullScale));
+    CockpitComponent->SetRelativeScale3D(FVector(0.02 / 0.27));
 
 }
 

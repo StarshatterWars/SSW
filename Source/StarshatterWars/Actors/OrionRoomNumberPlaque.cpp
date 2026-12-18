@@ -40,4 +40,7 @@ void AOrionRoomNumberPlaque::OnConstruction(const FTransform& Transform)
     PlaqueMesh->SetMaterial(0, PanelMaterial);
     NumberText->SetText(RoomNumber);
     NumberText->SetTextRenderColor(LetterColor);
+    NumberText->SetWorldSize(PlaqueTextSize);
+    const FVector Extent = NumberText->GetTextLocalSize();
+    NumberText->SetWorldSize(PlaqueTextSize * FMath::Min3(1.,246./FMath::Max(1.,Extent.Y),24./FMath::Max(1.,Extent.Z)));
 }

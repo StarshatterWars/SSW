@@ -139,7 +139,7 @@ void AFarcasterEffectActor::SetPortalScale(float Fraction)
     if (auto* Tunnel=ProceduralTunnel.Get())
     {
         Tunnel->SetActorScale3D(FVector(OpeningFraction,OpeningFraction,1.f));
-        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier * .12f);
+        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier * .035f);
     }
     SetActorTickEnabled(OpeningFraction>0.f);
     if (OpeningFraction>0.f && !bWasOpen)
@@ -154,14 +154,16 @@ void AFarcasterEffectActor::SetPortalScale(float Fraction)
     {
         auto* Layer = PortalLayers[Index].Get();
         Layer->SetHiddenInGame(Fraction <= 0.f);
-        Layer->SetRelativeScale3D(AuthoredScales[Index] * (Fraction > 0.f ? Fraction : 1.f));
+        // Keep the bright core behind the mouth, leaving the spiral visible.
+        const float LayerSize=Index==2 ? .46f : .63f;
+        Layer->SetRelativeScale3D(AuthoredScales[Index] * (Fraction > 0.f ? Fraction*LayerSize : 1.f));
     }
 }
 
 void AFarcasterEffectActor::SetOpening(float Progress)
 {
     GetWorldTimerManager().ClearTimer(CloseTimer);
-    SetPortalScale(FMath::Lerp(0.15f, 1.f, FMath::Clamp(Progress, 0.f, 1.f)));
+    SetPortalScale(FMath::Lerp(.15f,1.f,FMath::SmoothStep(0.f,1.f,Progress)));
 }
 
 void AFarcasterEffectActor::FlashDeparture()
@@ -183,7 +185,7 @@ void AFarcasterEffectActor::SetArrivalAppearance(bool bArrival)
 {
     bArrivalEffect=bArrival;
     if (auto* Tunnel=ProceduralTunnel.Get())
-        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier * .12f);
+        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier * .035f);
     const TCHAR* Blue=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleBlue.MI_WarpEffect_CircleBlue");
     const TCHAR* Green=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleGreen.MI_WarpEffect_CircleGreen");
     const TCHAR* Red=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleRed.MI_WarpEffect_CircleRed");
@@ -207,6 +209,13 @@ void AFarcasterEffectActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     EffectAge+=FMath::Max(0.f,DeltaSeconds);
+    if (auto* Tunnel=ProceduralTunnel.Get())
+    {
+        const float Direction=bArrivalEffect ? -1.f : 1.f;
+        const FQuat Aim=FRotator(-90,0,0).Quaternion();
+        const FQuat Spin(FVector::UpVector,Direction*EffectAge*1.4f);
+        Tunnel->SetActorRelativeRotation(Aim*Spin);
+    }
     // Concentric particles taper through the portal normal into a short funnel.
     for (int32 Index=0;Index<VortexRings.Num();++Index)
     {

@@ -22,11 +22,13 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         if (!FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) ||
             !FParse::Value(FCommandLine::Get(), TEXT("UserDir="), User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         int32 Deck = 0;
-        if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && Deck != 2 && Deck != 12 && Deck != 13 && Deck != 14) return;
+        if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && Deck != 2 && Deck != 3 && Deck != 12 && Deck != 13 && Deck != 14) return;
+        int32 OnlyLeg = INDEX_NONE;
+        FParse::Value(FCommandLine::Get(), TEXT("OrionSingleLeg="), OnlyLeg);
         const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
         const bool Bays = Deck == 12 || Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Deck, Bays, WindowsOnly, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
+            [Deck, Bays, WindowsOnly, OnlyLeg, Menu=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -63,11 +65,11 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             // Leave teleport, room streaming and screenshots outside the walking samples.
             const int Duration = Deck == 2 ? 13 : 5;
             const int SlotLength = Duration + 8;
-            const int T = Elapsed + (WindowsOnly && Elapsed >= 7 ? 2 * SlotLength : 0);
+            const int T = Elapsed + (Elapsed >= 7 ? (WindowsOnly ? 2 : FMath::Max(0,OnlyLeg))*SlotLength : 0);
             const int Leg = (T-7) / SlotLength;
             const int Phase = (T-7) % SlotLength;
             const int ReviewTime = T-7-2*SlotLength;
-            const bool Moving = Deck ? (((Deck!=2 || Leg<2) && Phase >= 4 && Phase < Duration + 3) ||
+            const bool Moving = Deck==3 ? false : Deck ? (((Deck!=2 || Leg<2) && Phase >= 4 && Phase < Duration + 3) ||
                 (Deck==2 && ReviewTime>=14 && ReviewTime<20)) :
                 ((T>=16 && T<30) || (T>=41 && T<55) || (T>=66 && T<80));
             if (Moving)
@@ -94,6 +96,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 Work = FVector::ZeroVector;
                 Previous=0.; Miss=0; Samples.Reset();
             }
+            if (OnlyLeg>=0 && Elapsed>=7+SlotLength) { PC->ConsoleCommand(TEXT("quit")); return false; }
             if (Last==T) return true;
             Last=T;
             auto B=Bay->GetComponentTransform();
@@ -122,6 +125,17 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             }
             if (Deck && T>=7)
             {
+                if (Deck==3)
+                {
+                    // Inspect both faces of the flight coordination and signal banks.
+                    if (Leg>=4) { PC->ConsoleCommand(TEXT("quit")); return false; }
+                    const double Side=Leg<2?1.:-1.;
+                    if (Phase==0) Place(3900.,Side*(Leg%2?1150.:135.),14545.,Side*90.);
+                    if (Phase==5) Look(-Side*90.);
+                    if (Phase==4 || Phase==9)
+                        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/FString::Printf(TEXT("Deck3_Bank%d_%d.png"),Leg,Phase)),true,false);
+                    return true;
+                }
                 if (Deck==2 && Leg>=2)
                 {
                     const int Review = ReviewTime;

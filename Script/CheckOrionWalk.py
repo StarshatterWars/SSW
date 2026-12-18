@@ -30,12 +30,22 @@ def check(log):
             signs = [-1]*3 + [1]*3
         legs = [(15 + 13*i, 4, 1, sign) for i, sign in enumerate(signs)]
 
+    selection = set(re.findall(r'-OrionSingleLeg=(\d+)\b', log))
+    require(len(selection) <= 1, 'multiple leg selectors')
+    if selection:
+        index = int(selection.pop())
+        require(0 <= index < len(legs) and '-OrionWindowsOnly' not in log, 'invalid leg')
+        legs = [legs[index]]
+        final_sample = legs[0][0] + (2 if deck == 2 and index == 2 else 4)
+    else:
+        final_sample = 71 if deck == 2 else legs[-1][0]+5
+
     samples = {}
     for t, x, y, z, floor, focus in re.findall(
             r'OrionProbe t=(\d+) p=X=([-.\d]+) Y=([-.\d]+) Z=([-.\d]+) floor=(\d) focus=(\d)', log):
         require(int(t) not in samples, 'duplicate probe second')
         samples[int(t)] = (float(x), float(y), float(z), floor == focus == '1')
-    require((71 if deck == 2 else legs[-1][0]+5) in samples, 'route ended early')
+    require(final_sample in samples, 'route ended early')
     budgets = re.findall(r'OrionBudget t=(\d+) frames=(\d+) fps=[.\d]+ p95=([.\d]+) max=[.\d]+ good=(\d+) unfocused=(\d+)', log)
     require([int(b[0]) for b in budgets] == [leg[0] for leg in legs], 'unexpected or missing measured leg')
     summary = []

@@ -322,6 +322,22 @@ bool FFighterNativeAttachmentsTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("Actual Falcon gear assemblies were checked"), CheckedAssemblies >= 3);
             LiveFalcon->BindRuntimeShip(nullptr);
             RuntimeShip.SetTestGear(nullptr);
+            ShipDesign FlightDesign;
+            strcpy_s(FlightDesign.name,"Falcon");
+            FlightDesign.type=static_cast<int>(CLASSIFICATION::FIGHTER);
+            FlightDesign.scale=.27f*24.f/95.88f;
+            FlightDesign.bridge_vec=FVector::ZeroVector;
+            FlightDesign.integrity=1000;
+            FlightDesign.radius=12;
+            FGearTestShip Flight(&FlightDesign);
+            for (double Units : {1.,100.,1.})
+            {
+                LiveFalcon->SetPresentationUnitsPerMeter(Units);
+                LiveFalcon->BindRuntimeShip(&Flight);
+                TestTrue(TEXT("Bound Falcon keeps the authored cockpit-to-hull ratio"),
+                    LiveFalcon->CockpitComponent->GetRelativeScale3D().Equals(FVector(.02/.27),1.e-5));
+                LiveFalcon->BindRuntimeShip(nullptr);
+            }
             LiveFalcon->PreviewGearDeployment = 0;
             LiveFalcon->SynchronizeLandingGearMarkers();
             TArray<UStaticMeshComponent*> FalconMeshes;

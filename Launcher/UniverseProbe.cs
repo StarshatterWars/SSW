@@ -8,28 +8,41 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky")) return 2;
+        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-walk")) return 2;
+        bool walk=args[1]=="orion-walk";
+        var deck=Environment.GetEnvironmentVariable("SSW_PROBE_DECK");
+        if (walk && deck is not ("2" or "3" or "12" or "13" or "14")) return 2;
         var project = Path.GetFullPath("StarshatterWars.uproject");
         string folder = Path.GetFullPath(args[2]);
         string engine = Path.GetFullPath(args[3]);
         Directory.CreateDirectory(folder);
         var binary=Path.Combine(engine,"StarshatterWars","Binaries","Win64","StarshatterWars.exe");
         bool packaged=File.Exists(binary);
-        if (packaged && (args[1] is "cockpit-gates" or "janek-sky")) return 2;
+        if (packaged && (walk || args[1] is "cockpit-gates" or "janek-sky")) return 2;
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);
         if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
-        using var link = args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
+        using var link = walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
         else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
-            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython","-corelimit=2","-NoLiveCoding",
-            "-UserDir="+Path.Combine(folder,"User"),"-abslog="+Path.Combine(folder,"client.log")})
+            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",walk ? "-corelimit=6" : "-corelimit=2","-NoLiveCoding",
+            "-UserDir="+Path.Combine(folder,walk ? "IsolatedUser" : "User"),"-abslog="+Path.Combine(folder,"client.log")})
             start.ArgumentList.Add(argument);
-        if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (args[1] is "cockpit-gates" or "janek-sky"))
+        if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (walk || args[1] is "cockpit-gates" or "janek-sky"))
             start.ArgumentList.Add("-RenderOffscreen");
-        if (args[1]=="janek-sky")
+        if (walk)
+        {
+            if (int.TryParse(Environment.GetEnvironmentVariable("SSW_PROBE_LEG"),out int leg) && leg>=0 && leg<6)
+                start.ArgumentList.Add("-OrionSingleLeg="+leg);
+            foreach(var arg in new[]{"-fullscreen","-ResX=1920","-ResY=1080","-ForceRes","-unattended","-NoVSync",
+                "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
+                "-ddc=InstalledNoZenLocalFallback","-OrionWalkDeck="+deck,"-OrionDeckProbe",
+                "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100","-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,Orion.DeckProbe"})
+                start.ArgumentList.Add(arg);
+        }
+        else if (args[1]=="janek-sky")
         {
             foreach(var arg in new[]{"-windowed","-ResX=1280","-ResY=720","-unattended","-NoVSync",
                 "-ddc=InstalledNoZenLocalFallback","-ExecCmds=t.MaxFPS 24,r.VolumetricCloud 1","-SSWJanekCloudQA"})
