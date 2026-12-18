@@ -64,6 +64,6 @@ void TerrainRegion::RefreshWeather(FVector2D NorthEast, double Elevation)
     WeatherStrength = Front.Strength;
     const FVector North(-Meridian.Z,0.,Meridian.X);
     WeatherWind = HasSurfaceSite() ? OrbitalVectorToSurface(Front.WindMps)
-        : FVector(FVector::DotProduct(North, Front.WindMps),0.,Front.WindMps.Y);
+        : FVector(FVector::DotProduct(North, Front.WindMps),0.,-Front.WindMps.Y);
     weather.ApplyState(Front.State);
 }

@@ -1,7 +1,7 @@
 param([string]$ff='ffmpeg', [switch]$DayNight)
 $ErrorActionPreference='Stop'
 $folder=if ($DayNight) {'../Saved/JanekStorms'} else {'../Saved/JanekLinkedIn'}
-$output=if ($DayNight) {'../Janek-Storms-LinkedIn.mp4'} else {'../Janek-LinkedIn.mp4'}
+$output=if ($DayNight) {'../Janek-Jet-Streams-LinkedIn.mp4'} else {'../Janek-LinkedIn.mp4'}
 Push-Location (Join-Path $PSScriptRoot $folder)
 try {
     $music='../../ArtSource/Audio/Music/Intro/SSW_Intro_FirstWatch.wav'
@@ -35,14 +35,14 @@ try {
         $vf[4]=$vf[4].Replace('48 hours on Janek','Two days on Janek').Replace('fontsize=76','fontsize=68')
         $vf[5]="drawtext=fontfile='C\:/Windows/Fonts/consolab.ttf':text='LOCAL  %{eif\:mod(12+floor(n/18)\,24)\:d\:2}\:%{eif\:floor(mod(n\,18)*60/18)\:d\:2}':fontsize=36:x=w-tw-68:y=133:fontcolor=0x63d9ff"
         $lines=@(
-            'Watch a storm break apart'
-            'over the southern hemisphere.'
+            'Southern storms turn clockwise'
+            'as they cross Janek.'
             'After sunset, look for the lights'
             'of Janek Port.'
-            'Sunrise reveals a second storm'
-            'north of the equator.'
-            'Wind draws clouds into spirals'
-            'around the low-pressure center.'
+            'Watch the northern storm turn'
+            'counterclockwise after sunrise.'
+            'High above the surface, jet streams'
+            'carry thin clouds eastward.'
             'Below the clouds, pilots lose'
             'visibility in heavy weather.'
             'Starshatter Wars'

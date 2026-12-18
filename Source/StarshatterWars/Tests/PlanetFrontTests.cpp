@@ -33,6 +33,29 @@ bool FGlobalFrontTest::RunTest(const FString&)
     {
         return PlanetFront::Evaluate(12451, P, 6371000., Time, .7, 18., .21, .5, 100., false);
     };
+    // The preview looks down +X in UE. Planet coordinates (x,y,z)
+    // become (y,-x,z), so -X in the body frame points screen-right.
+    TestTrue(TEXT("East appears right at screen centre"),
+        PlanetFront::EastAt(-FVector::RightVector).Equals(-FVector::ForwardVector,1.e-6));
+    for (double Hemisphere : {-1.,1.})
+    {
+        const auto Band=[&](double Degrees)
+        {
+            return PlanetFront::BandsAt(FMath::DegreesToRadians(Hemisphere*Degrees),0.,0.,.00007);
+        };
+        TestTrue(TEXT("Trades and polar easterlies blow west, westerlies east"),
+            Band(12.).SurfaceEast<0. && Band(45.).SurfaceEast>0. && Band(75.).SurfaceEast<0.);
+        TestTrue(TEXT("Subtropical and polar jets are stronger aloft"),
+            Band(30.).UpperEast>40. && Band(55.).UpperEast>40. && Band(42.).UpperEast<25.);
+        const auto Index=Hemisphere>0. ? 0 : 1;
+        const double Time=Index==0 ? (.50-.026)*145800. : .01*124200.;
+        const PlanetFront::FSystems Tracks(12451,Time,.00007);
+        const auto& Low=Tracks.Lows[Index];
+        PlanetFront::FSample Cell;
+        PlanetFront::ApplySystems(Cell,Tracks,(Low.Centre+.05*Low.East).GetSafeNormal(),.7);
+        TestTrue(TEXT("On the east side, northern lows flow north and southern lows south"),
+            Hemisphere*FVector::DotProduct(Cell.WindMps,Low.North)>0.);
+    }
     const FVector SamplePoint = FVector(1.,1.,1.).GetSafeNormal();
     FVector Prograde,Retrograde;
     const auto Left = PlanetFront::Upstream(SamplePoint,R,.7,.1,12.,.00007,Prograde);

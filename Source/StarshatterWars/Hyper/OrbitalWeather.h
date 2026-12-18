@@ -29,12 +29,16 @@ namespace OrbitalWeather
                 const auto Sample = PlanetFront::Evaluate(Input.Seed,P,Input.Radius,Input.Time,
                     Input.Humidity,Input.Celsius,Input.Declination,
                     FMath::Max(0.,FVector::DotProduct(P,Input.Sun)),0.,Input.bDust,Input.Rate,&Systems);
-                const FVector Parcel = Sample.Parcel;
-                const double Detail = .32*FMath::PerlinNoise3D(Parcel*13.) +
-                    .22*FMath::PerlinNoise3D(Parcel*30.) + .14*FMath::PerlinNoise3D(Parcel*69.) +
-                    .08*FMath::PerlinNoise3D(Parcel*131.);
-                const double Density = .61*Sample.Cloud + .13*Sample.Strength + .44*Sample.Spiral +
-                    Detail*(1.-.65*Sample.Spiral);
+                const auto Texture=[](const FVector& Parcel)
+                {
+                    return .32*FMath::PerlinNoise3D(Parcel*13.) + .22*FMath::PerlinNoise3D(Parcel*30.) +
+                        .14*FMath::PerlinNoise3D(Parcel*69.) + .08*FMath::PerlinNoise3D(Parcel*131.);
+                };
+                const double Weight=Sample.WesterlyWeight;
+                const double Detail=Weight<=0. ? Texture(Sample.Parcel) : Weight>=1. ? Texture(Sample.WesterlyParcel) :
+                    FMath::Lerp(Texture(Sample.Parcel),Texture(Sample.WesterlyParcel),Weight);
+                const double Density = .60*Sample.Cloud + .12*Sample.Strength + .23*Sample.Spiral +
+                    (Input.bDust ? 0. : .24*Sample.Cirrus) + Detail*(1.-.43*Sample.Spiral);
                 const double Opacity = FMath::SmoothStep(.32,.88,Density);
                 const uint8 Value = uint8(255.*FMath::Sqrt(Opacity*(Input.bDust ? .39 : .86)));
                 uint8* Dest = Pixels.GetData()+4*(Y*Width+X);
