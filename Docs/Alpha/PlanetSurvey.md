@@ -12,40 +12,40 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Athenar | Nike | moon | D | -34.6 | 0.6094 | Barren | Game |
 | Athenar | Pallas | planet | P | -87.8 | 0.1271 | Tundra | Game |
 | Black | Blackout | planet | D | -26.8 | 0.6933 | Barren | Source only |
-| Borova | Amina | moon | P | -90.2 | 0.4126 | Barren | Game |
-| Borova | Bolus | moon | D | 52.8 | 2.122 | Barren | Game |
-| Borova | Borova | planet | M | 15.0 | 2.122 | Grassland, Forest, Wetland, Aquatic, Alpine | Game |
-| Borova | Dana I | moon | P | -72.4 | 0.5974 | Barren | Game |
-| Borova | Dana II | moon | P | -72.4 | 0.5974 | Barren | Game |
-| Borova | Danova | planet | J | -62.1 | 0.5974 | GasGiant | Game |
-| Borova | Folla | moon | P | -90.2 | 0.4126 | Barren | Game |
-| Borova | Kalan | moon | D | 52.8 | 2.122 | Barren | Game |
-| Borova | Mara | moon | D | -56.7 | 0.4126 | Barren | Game |
-| Borova | Maraner | planet | D | 227.4 | 11.81 | Barren | Game |
-| Borova | Talistar | planet | D | 418.6 | 43.07 | Barren | Game |
-| Borova | Vanna | moon | D | -56.7 | 0.4126 | Barren | Game |
-| Borova | Zhalisal | planet | J | -80.7 | 0.4126 | GasGiant | Game |
+| Borova | Amina | moon | P | -89.4 | 0.4196 | Barren | Game |
+| Borova | Bolus | moon | D | 54.1 | 2.158 | Barren | Game |
+| Borova | Borova | planet | M | 16.2 | 2.158 | Grassland, Forest, Wetland, Aquatic, Alpine | Game |
+| Borova | Dana I | moon | P | -71.6 | 0.6076 | Barren | Game |
+| Borova | Dana II | moon | P | -71.6 | 0.6076 | Barren | Game |
+| Borova | Danova | planet | J | -61.2 | 0.6076 | GasGiant | Game |
+| Borova | Folla | moon | P | -89.4 | 0.4196 | Barren | Game |
+| Borova | Kalan | moon | D | 54.1 | 2.158 | Barren | Game |
+| Borova | Mara | moon | D | -55.8 | 0.4196 | Barren | Game |
+| Borova | Maraner | planet | D | 229.5 | 12.01 | Barren | Game |
+| Borova | Talistar | planet | D | 421.5 | 43.81 | Barren | Game |
+| Borova | Vanna | moon | D | -55.8 | 0.4196 | Barren | Game |
+| Borova | Zhalisal | planet | J | -79.9 | 0.4196 | GasGiant | Game |
 | Garrison | Garrison | planet | D | 7.0 | 1.159 | Barren | Game |
 | Garrison | Korul | planet | J | -83.1 | 0.3929 | GasGiant | Game |
 | Garrison | Nerasil | planet | D | -111.1 | 0.1298 | Barren | Game |
 | Garrison | Rhofar | planet | D | 68.8 | 2.573 | Barren | Game |
-| Haiche | Aquilae | moon | D | -104.6 | 0.1517 | Barren | Game |
-| Haiche | Benares | moon | D | -133.7 | 0.07108 | Barren | Game |
-| Haiche | Corvus | moon | D | -104.6 | 0.1517 | Barren | Game |
-| Haiche | Cygnus | planet | J | -123.3 | 0.1517 | GasGiant | Game |
-| Haiche | Eiller | moon | D | -6.4 | 0.9526 | Barren | Game |
-| Haiche | Haiche | planet | H | 15.3 | 0.9526 | Desert, Alpine | Game |
-| Haiche | Kala | moon | D | -133.7 | 0.07108 | Barren | Game |
-| Haiche | Tal Amin | planet | J | -149.2 | 0.07108 | GasGiant | Game |
-| Isham | Alin | moon | P | -69.3 | 0.201 | Tundra | Game |
-| Isham | Garden | planet | M | 20.8 | 0.7007 | Aquatic, Forest, Wetland, Grassland, Alpine | Game |
-| Isham | Maia | moon | P | -47.9 | 0.322 | Tundra | Game |
-| Isham | Orpheus | moon | P | -69.3 | 0.201 | Tundra | Game |
-| Isham | Ramek | planet | J | -112.4 | 0.201 | GasGiant | Game |
-| Isham | Relay | planet | K | -110.0 | 0.129 | Barren | Game |
-| Isham | Senesca | planet | J | -92.3 | 0.322 | GasGiant | Game |
-| Isham | Tarawa | moon | P | -47.9 | 0.322 | Tundra | Game |
-| Isham | Tenebrus | moon | P | -120.3 | 0.201 | Barren | Game |
+| Haiche | Aquilae | moon | D | -98.4 | 0.1753 | Barren | Game |
+| Haiche | Benares | moon | D | -128.6 | 0.08215 | Barren | Game |
+| Haiche | Corvus | moon | D | -98.4 | 0.1753 | Barren | Game |
+| Haiche | Cygnus | planet | J | -117.8 | 0.1753 | GasGiant | Game |
+| Haiche | Eiller | moon | D | 3.4 | 1.101 | Barren | Game |
+| Haiche | Haiche | planet | H | 24.7 | 1.101 | Desert, Alpine | Game |
+| Haiche | Kala | moon | D | -128.6 | 0.08215 | Barren | Game |
+| Haiche | Tal Amin | planet | J | -144.6 | 0.08215 | GasGiant | Game |
+| Isham | Alin | moon | P | -62.9 | 0.2328 | Tundra | Game |
+| Isham | Garden | planet | M | 29.7 | 0.8116 | Aquatic, Forest, Wetland, Grassland, Alpine | Game |
+| Isham | Maia | moon | P | -40.7 | 0.3729 | Tundra | Game |
+| Isham | Orpheus | moon | P | -62.9 | 0.2328 | Tundra | Game |
+| Isham | Ramek | planet | J | -106.4 | 0.2328 | GasGiant | Game |
+| Isham | Relay | planet | K | -104.3 | 0.1495 | Barren | Game |
+| Isham | Senesca | planet | J | -85.5 | 0.3729 | GasGiant | Game |
+| Isham | Tarawa | moon | P | -40.7 | 0.3729 | Tundra | Game |
+| Isham | Tenebrus | moon | P | -114.6 | 0.2328 | Barren | Game |
 | Janus | Alystra | planet | J | -98.1 | 0.2823 | GasGiant | Game |
 | Janus | Cassandra | moon | P | -54.1 | 0.2823 | Tundra | Source only |
 | Janus | Dante | planet | N | 103.1 | 4.349 | Barren | Game |
@@ -83,21 +83,21 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Korius | Korius | moon | M | 6.7 | 0.8765 | Grassland, Forest, Wetland, Alpine | Game |
 | Korius | Moneta | planet | D | 64.7 | 2.452 | Barren | Game |
 | Korius | Rhomin | planet | J | -40.9 | 0.8765 | GasGiant | Game |
-| Loris | Ansel | moon | D | 62.6 | 2.389 | Barren | Game |
-| Loris | Casalle | planet | J | -116.2 | 0.1827 | GasGiant | Game |
-| Loris | Demeter | moon | D | -96.6 | 0.1827 | Barren | Game |
-| Loris | Duna | planet | J | 25.3 | 2.389 | GasGiant | Game |
-| Loris | Kaius | moon | D | 62.6 | 2.389 | Barren | Game |
-| Loris | Loris | planet | K | -33.5 | 0.6636 | Barren | Game |
-| Loris | Loris I | moon | D | -29.4 | 0.6636 | Barren | Game |
-| Loris | Loris II | moon | D | -29.4 | 0.6636 | Barren | Game |
-| Loris | Thoraine | moon | D | -96.6 | 0.1827 | Barren | Game |
-| Marak | Manarkan | moon | D | 42.6 | 1.871 | Barren | Game |
-| Marak | Marak | planet | M | 28.5 | 1.871 | Grassland, Forest, Wetland, Aquatic, Alpine, Tundra | Game |
+| Loris | Ansel | moon | D | 81.5 | 2.976 | Barren | Game |
+| Loris | Casalle | planet | J | -107.3 | 0.2276 | GasGiant | Game |
+| Loris | Demeter | moon | D | -86.6 | 0.2276 | Barren | Game |
+| Loris | Duna | planet | J | 42.2 | 2.976 | GasGiant | Game |
+| Loris | Kaius | moon | D | 81.5 | 2.976 | Barren | Game |
+| Loris | Loris | planet | H | -20.7 | 0.8266 | Desert, Alpine | Game |
+| Loris | Loris I | moon | D | -15.7 | 0.8266 | Barren | Game |
+| Loris | Loris II | moon | D | -15.7 | 0.8266 | Barren | Game |
+| Loris | Thoraine | moon | D | -86.6 | 0.2276 | Barren | Game |
+| Marak | Manarkan | moon | D | 44.8 | 1.922 | Barren | Game |
+| Marak | Marak | planet | M | 30.3 | 1.922 | Grassland, Forest, Wetland, Aquatic, Alpine, Tundra | Game |
 | Museum | Mausoleum | planet | D | -26.8 | 0.6932 | Barren | Source only |
-| Nephrys | Nergal | planet | D | -57.1 | 0.4096 | Barren | Game |
-| Ostara | Aram | planet | K | -94.9 | 0.1889 | Barren | Game |
-| Ostara | Ur | moon | D | -95.1 | 0.1889 | Barren | Game |
+| Nephrys | Nergal | planet | D | 86.5 | 3.147 | Barren | Game |
+| Ostara | Aram | planet | K | -123.2 | 0.08956 | Barren | Game |
+| Ostara | Ur | moon | D | -125.4 | 0.08956 | Barren | Game |
 | Paragon | Aklan | moon | D | -121.4 | 0.09968 | Barren | Game |
 | Paragon | Altos | moon | D | 118.9 | 4.443 | Barren | Game |
 | Paragon | Aramis | moon | D | 6.7 | 1.155 | Barren | Game |
@@ -117,50 +117,50 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Radix | Senna | planet | N | 96.2 | 4.031 | Barren | Game |
 | Radix | Titania | moon | P | -42.6 | 0.3593 | Tundra | Game |
 | Radix | Trump | moon | D | 109.4 | 4.031 | Barren | Game |
-| Renser | Asur | moon | D | -92.4 | 0.2007 | Barren | Game |
-| Renser | Florina | moon | P | -69.3 | 0.2007 | Tundra | Game |
-| Renser | Garana | planet | D | 172.5 | 7.423 | Barren | Game |
-| Renser | Khaital | planet | P | -102.4 | 0.08486 | Tundra | Game |
-| Renser | Malinus | moon | D | -92.4 | 0.2007 | Barren | Game |
-| Renser | Marisol | planet | J | -112.5 | 0.2007 | GasGiant | Game |
-| Renser | Renser | planet | M | 14.5 | 0.9929 | Grassland, Forest, Wetland, Alpine | Game |
-| Renser | Rhomindal | planet | D | -169.6 | 0.02161 | Barren | Game |
-| Silessia | Nero | planet | D | -193.8 | 0.007468 | Barren | Game |
-| Silessia | Prosenar | planet | J | -154.6 | 0.05935 | GasGiant | Game |
-| Silessia | Proson I | moon | P | -114.1 | 0.05935 | Tundra | Game |
-| Silessia | Proson II | moon | P | -114.1 | 0.05935 | Tundra | Game |
-| Silessia | Silessia | planet | P | -66.8 | 0.2127 | Tundra | Game |
-| Silessia | Tannis | moon | D | -89.8 | 0.2127 | Barren | Game |
-| Silessia | Vesta | planet | J | -182.5 | 0.02035 | GasGiant | Game |
-| Silessia | Vesta I | moon | P | -143.7 | 0.02035 | Tundra | Game |
-| Silessia | Vesta II | moon | P | -143.7 | 0.02035 | Tundra | Game |
-| Silessia | Vesta III | moon | P | -186.9 | 0.02035 | Barren | Game |
-| Solus | Alar | moon | D | 22.8 | 1.443 | Barren | Game |
-| Solus | Archimedes | moon | D | -92.6 | 0.2 | Barren | Game |
-| Solus | Flor | moon | P | -69.5 | 0.2 | Tundra | Game |
-| Solus | Jalah | planet | J | -92.0 | 0.3241 | GasGiant | Game |
-| Solus | Kalon | moon | D | 22.8 | 1.443 | Barren | Game |
-| Solus | Meridian | planet | N | 136.0 | 6.146 | Barren | Game |
-| Solus | Ovid | moon | D | -92.6 | 0.2 | Barren | Game |
-| Solus | Solus | planet | H | 39.5 | 1.443 | Desert, Alpine | Game |
-| Solus | Trellis | planet | J | -112.6 | 0.2 | GasGiant | Game |
-| Tarsus | Tarsus | planet | K | -15.5 | 0.6005 | Tundra | Game |
-| Tarsus | Tarsus I | planet | K | -40.0 | 0.5907 | Barren | Source only |
-| Tarsus | Tarsus II | planet | D | -99.2 | 0.1724 | Barren | Source only |
-| Tarsus | Theramin | planet | D | -98.2 | 0.1761 | Barren | Game |
-| Thralis | Aenia | moon | P | -86.1 | 0.1328 | Tundra | Game |
-| Thralis | Galad | moon | D | 143.8 | 5.687 | Barren | Game |
-| Thralis | Hera | planet | J | -101.3 | 0.2623 | GasGiant | Game |
-| Thralis | Penelope | moon | D | -110.2 | 0.1328 | Barren | Game |
-| Thralis | Persephone | moon | D | -110.2 | 0.1328 | Barren | Game |
-| Thralis | Pollux | planet | N | 128.4 | 5.687 | Barren | Game |
-| Thralis | Thrale | planet | L | -4.2 | 0.7308 | Tundra, Alpine, Grassland | Game |
-| Thralis | Zeus | planet | J | -128.2 | 0.1328 | GasGiant | Game |
-| Trocanther | Echo | moon | P | -42.5 | 0.3597 | Tundra | Game |
-| Trocanther | Liriope | moon | P | -42.5 | 0.3597 | Tundra | Game |
-| Trocanther | Narcissus | planet | J | -87.2 | 0.3597 | GasGiant | Game |
-| Trocanther | Path | planet | D | -115.0 | 0.1177 | Barren | Game |
-| Trocanther | Volante | planet | N | 463.8 | 1.159 | Barren | Game |
+| Renser | Asur | moon | D | -93.5 | 0.1958 | Barren | Game |
+| Renser | Florina | moon | P | -70.4 | 0.1958 | Tundra | Game |
+| Renser | Garana | planet | D | 169.8 | 7.242 | Barren | Game |
+| Renser | Khaital | planet | P | -103.2 | 0.08279 | Tundra | Game |
+| Renser | Malinus | moon | D | -93.5 | 0.1958 | Barren | Game |
+| Renser | Marisol | planet | J | -113.4 | 0.1958 | GasGiant | Game |
+| Renser | Renser | planet | M | 13.0 | 0.9686 | Grassland, Forest, Wetland, Alpine | Game |
+| Renser | Rhomindal | planet | D | -170.3 | 0.02108 | Barren | Game |
+| Silessia | Nero | planet | D | -155.8 | 0.03567 | Barren | Game |
+| Silessia | Prosenar | planet | J | -98.0 | 0.2835 | GasGiant | Game |
+| Silessia | Proson I | moon | P | -53.9 | 0.2835 | Tundra | Game |
+| Silessia | Proson II | moon | P | -53.9 | 0.2835 | Tundra | Game |
+| Silessia | Silessia | planet | M | 16.0 | 1.016 | Grassland, Forest, Wetland, Aquatic, Alpine | Game |
+| Silessia | Tannis | moon | D | -2.1 | 1.016 | Barren | Game |
+| Silessia | Vesta | planet | J | -139.1 | 0.09721 | GasGiant | Game |
+| Silessia | Vesta I | moon | P | -97.6 | 0.09721 | Tundra | Game |
+| Silessia | Vesta II | moon | P | -97.6 | 0.09721 | Tundra | Game |
+| Silessia | Vesta III | moon | P | -145.7 | 0.09721 | Barren | Game |
+| Solus | Alar | moon | D | 21.0 | 1.408 | Barren | Game |
+| Solus | Archimedes | moon | D | -93.7 | 0.1951 | Barren | Game |
+| Solus | Flor | moon | P | -70.5 | 0.1951 | Tundra | Game |
+| Solus | Jalah | planet | J | -93.1 | 0.3162 | GasGiant | Game |
+| Solus | Kalon | moon | D | 21.0 | 1.408 | Barren | Game |
+| Solus | Meridian | planet | N | 133.5 | 5.996 | Barren | Game |
+| Solus | Ovid | moon | D | -93.7 | 0.1951 | Barren | Game |
+| Solus | Solus | planet | H | 37.8 | 1.408 | Desert, Alpine | Game |
+| Solus | Trellis | planet | J | -113.6 | 0.1951 | GasGiant | Game |
+| Tarsus | Tarsus | planet | L | -7.1 | 0.6955 | Tundra, Alpine, Grassland | Game |
+| Tarsus | Tarsus I | planet | K | -31.8 | 0.6842 | Barren | Source only |
+| Tarsus | Tarsus II | planet | D | -92.7 | 0.1996 | Barren | Source only |
+| Tarsus | Theramin | planet | D | -91.7 | 0.204 | Barren | Game |
+| Thralis | Aenia | moon | P | -80.3 | 0.1538 | Tundra | Game |
+| Thralis | Galad | moon | D | 159.4 | 6.587 | Barren | Game |
+| Thralis | Hera | planet | J | -94.9 | 0.3038 | GasGiant | Game |
+| Thralis | Penelope | moon | D | -104.1 | 0.1538 | Barren | Game |
+| Thralis | Persephone | moon | D | -104.1 | 0.1538 | Barren | Game |
+| Thralis | Pollux | planet | N | 142.9 | 6.587 | Barren | Game |
+| Thralis | Thrale | planet | M | 4.6 | 0.8464 | Tundra, Alpine, Forest | Game |
+| Thralis | Zeus | planet | J | -122.8 | 0.1538 | GasGiant | Game |
+| Trocanther | Echo | moon | P | -35.1 | 0.4167 | Tundra | Game |
+| Trocanther | Liriope | moon | P | -35.1 | 0.4167 | Tundra | Game |
+| Trocanther | Narcissus | planet | J | -80.3 | 0.4167 | GasGiant | Game |
+| Trocanther | Path | planet | D | -109.1 | 0.1364 | Barren | Game |
+| Trocanther | Volante | planet | N | 472.6 | 1.343 | Barren | Game |
 
 ## Campaign settlements
 
@@ -181,25 +181,23 @@ All populated non-M bodies are shown, including H and L. A class alone cannot es
 | System / body | Site | Class | Mean C | Population | Review | Evidence or next check |
 |---|---|---|---:|---:|---|---|
 | Athenar / Athenar | Meridian Quay | K | -14.7 | 370,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Haiche / Haiche | Tantalus Research Outpost | H | 15.3 | 1,200 | Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Tantalus is a research outpost with an estimated 1,200 people. |
+| Haiche / Haiche | Tantalus Research Outpost | H | 24.7 | 1,200 | Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Tantalus is a research outpost with an estimated 1,200 people. |
 | Janus / Lanos | Lanos Depot | D | 7.9 | 26,000 | Industry | Depot on barren terrain. Check for sealed facilities before changing class. |
 | Korius / Moneta | Moneta Exchange | D | 64.7 | 310,000,000 | Gravity | Check mass and radius before assuming Moneta Exchange is a surface city. |
-| Loris / Loris | Duna Gate | K | -33.5 | 195,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Nephrys / Nergal | Basalt Station | D | -57.1 | 4,500,000 | Gravity | Verify radius units and mass at Basalt Station. The current model omits volcanic heating. |
-| Ostara / Aram | Aram Crossing | K | -94.9 | 106,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Loris / Loris | Duna Gate | H | -20.7 | 195,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Nephrys / Nergal | Basalt Station | D | 86.5 | 4,500,000 | Gravity | Verify radius units and mass at Basalt Station. The current model omits volcanic heating. |
+| Ostara / Aram | Aram Crossing | K | -123.2 | 106,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
 | Radix / Radix | Canyon Exchange | H | 10.4 | 174,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Silessia / Silessia | Freeport | P | -66.8 | 280,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Silessia / Vesta I | Frost Quay | P | -143.7 | 80,000 | Industry | Frost Quay produces water ice and oxygen. A cold surface fits its industry. |
-| Solus / Solus | Concord Port | H | 39.5 | 780,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Tarsus / Tarsus | Foundry Port | K | -15.5 | 212,000,000 | Gravity | Check mass and radius against the Tarsus I source record before designing Foundry Port. |
-| Thralis / Thrale | Hera Reach | L | -4.2 | 230,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Trocanther / Volante | Hell's Kitchen Biodomes | N | 463.8 | 96 | Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. An estimated 96 miners live in pressure domes. |
+| Silessia / Vesta I | Frost Quay | P | -97.6 | 80,000 | Industry | Frost Quay produces water ice and oxygen. A cold surface fits its industry. |
+| Solus / Solus | Concord Port | H | 37.8 | 780,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
+| Tarsus / Tarsus | Foundry Port | L | -7.1 | 212,000,000 | Gravity | Check mass and radius against the Tarsus I source record before designing Foundry Port. |
+| Trocanther / Volante | Hell's Kitchen Biodomes | N | 472.6 | 96 | Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. An estimated 96 miners live in pressure domes. |
 
 ## How the estimates work
 
 Run python -B Script/BakePlanetClimates.py after changing galaxy or climate inputs. Edit climateInputs for assumptions. The fields outside that block are generated. The same coordinates and system names used by the orbital register identify the survey entries.
 
-Each planet receives light from its primary. In the absence of luminositySolar, luminosity scales as stellar mass to the power 3.5 relative to Valtala. This main-sequence estimate is uncertain for fictional stars. The renderer light parameter has no documented bolometric units. Moons share the parent orbit. Mean flux scales as luminosity divided by the squared semimajor axis and by sqrt(1 - e^2), normalized to Jarnell. The survey uses authored eccentricity. The live orbital solver can limit it for clearance.
+Each planet receives light from its primary. Luminosity uses the squared stellar radius in solar units times the fourth power of effective temperature relative to 5772 K. See the [stellar register](StellarSurvey.md). The renderer light parameter has no documented bolometric units. Moons share the parent orbit. Mean flux scales as luminosity divided by the squared semimajor axis and by sqrt(1 - e^2), normalized to Jarnell. The survey uses authored eccentricity. The live orbital solver can limit it for clearance.
 
 For uniform heat redistribution, the effective temperature in kelvin is 255 times the fourth root of relative flux times (1 - Bond albedo) divided by 0.70, with the entire product inside that root. The estimate adds an assumed greenhouse offset. This is a flux-equivalent baseline, not an integrated climate simulation. Janek assumes a Bond albedo of 0.40 for cloud cover. Marak assumes brighter clouds with a Bond albedo of 0.54 so Imperial Harbor can sit on a temperate coast. These values are design choices. Seasonal response uses the fourth root of instantaneous over mean flux, damped by the stored thermal response. Static terrain uses only long-term conditions.
 

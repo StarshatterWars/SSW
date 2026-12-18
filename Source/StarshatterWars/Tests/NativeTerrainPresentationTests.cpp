@@ -441,6 +441,16 @@ bool FSSWHyperCatalog::RunTest(const FString&)
         ++Surface;
     }
     AddInfo(FString::Printf(TEXT("Hyper catalog: %d bodies mapped, %d solid surfaces"),Bodies,Surface));
+    for (const auto& Entry:Data->GetArrayField(TEXT("stars")))
+    {
+        const auto& Row=Entry->AsObject();
+        const auto StarSurvey=UHyperClimateLibrary::GetStellarSurvey(Row->GetStringField(TEXT("system")));
+        if (StarSurvey.LuminosityClass==ESurveyLuminosity::Unknown ||
+            StarSurvey.TemperatureK<=0. || StarSurvey.LuminositySolar<=0. ||
+            StarSurvey.Designation!=Row->GetStringField(TEXT("designation"))) return false;
+    }
+    TestTrue(TEXT("Valtala classification"),
+        UHyperClimateLibrary::GetStellarSurvey(TEXT("Jarnell System")).Designation==TEXT("G3 V"));
     const auto Home=UHyperClimateLibrary::GetPlanetSurvey(TEXT("Jarnell System"),TEXT("Jarnell"));
     TestTrue(TEXT("Class M reference world"),Home.Classification==EPlanetSurveyClass::M &&
         Home.MeanCelsius==15. && Home.RelativeFlux==1.);

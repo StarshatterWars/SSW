@@ -1,0 +1,149 @@
+{
+  "Jarnell": {
+    "star": "Valtala",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Borova": {
+    "star": "Talantar",
+    "subclass": 8,
+    "luminosityClass": "IV",
+    "temperatureK": 6180,
+    "radiusSolar": 1.76
+  },
+  "Athenar": {
+    "star": "Talvesta",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Paragon": {
+    "star": "Talpara",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Thralis": {
+    "star": "Apollus",
+    "subclass": 1,
+    "luminosityClass": "IV",
+    "temperatureK": 5170,
+    "radiusSolar": 1.32
+  },
+  "Janus": {
+    "star": "Janset",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Solus": {
+    "star": "Luxor",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.105
+  },
+  "Silessia": {
+    "star": "Siltana",
+    "subclass": 1,
+    "luminosityClass": "V",
+    "temperatureK": 5170,
+    "radiusSolar": 0.797
+  },
+  "Haiche": {
+    "star": "Heron",
+    "subclass": 1,
+    "luminosityClass": "V",
+    "temperatureK": 5170,
+    "radiusSolar": 0.797
+  },
+  "Renser": {
+    "star": "Renset",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.105
+  },
+  "Loris": {
+    "star": "Lorset",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 0.93
+  },
+  "Ostara": {
+    "star": "Ostram",
+    "subclass": 1,
+    "luminosityClass": "V",
+    "temperatureK": 3660,
+    "radiusSolar": 0.501
+  },
+  "Kolchev": {
+    "star": "Kurset",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Korius": {
+    "star": "Koriset",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Tarsus": {
+    "star": "Tarset",
+    "subclass": 1,
+    "luminosityClass": "IV",
+    "temperatureK": 5170,
+    "radiusSolar": 1.32
+  },
+  "Nephrys": {
+    "star": "Nephaas",
+    "subclass": 1,
+    "luminosityClass": "V",
+    "temperatureK": 9300,
+    "radiusSolar": 2.136
+  },
+  "Radix": {
+    "star": "Radset",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Isham": {
+    "star": "Ishtar",
+    "subclass": 1,
+    "luminosityClass": "IV",
+    "temperatureK": 5170,
+    "radiusSolar": 1.32
+  },
+  "Marak": {
+    "star": "Marakanis",
+    "subclass": 8,
+    "luminosityClass": "VI",
+    "temperatureK": 6180,
+    "radiusSolar": 0.87
+  },
+  "Garrison": {
+    "star": "Khaniset",
+    "subclass": 3,
+    "luminosityClass": "V",
+    "temperatureK": 5720,
+    "radiusSolar": 1.002
+  },
+  "Trocanther": {
+    "star": "Trocantex",
+    "subclass": 1,
+    "luminosityClass": "IV",
+    "temperatureK": 5170,
+    "radiusSolar": 1.32
+  }
+}

@@ -35,9 +35,9 @@
         "map": "Moons/rock_map.pcx",
         "high_res": "Moons/rock_hi.pcx",
         "radius": 3000,
-        "mass": 5.6e+26,
+        "mass": 271433605270158,
         "orbit": 180000000000,
-        "yearSeconds": 41529076.44409938,
+        "yearSeconds": 41534890.107873574,
         "tscale": 2,
         "rotation": 16.3,
         "region": {

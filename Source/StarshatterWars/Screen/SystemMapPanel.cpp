@@ -2075,6 +2075,16 @@ int32 USystemMapPanel::NativePaint(
                 ListTop+=20.f;
             }
         }
+        else
+        {
+            const auto StarSurvey=UHyperClimateLibrary::GetStellarSurvey(UTF8_TO_TCHAR(CachedRuntimeSystem->GetName()));
+            if (StarSurvey.LuminosityClass!=ESurveyLuminosity::Unknown)
+            {
+                DrawInfoLine(FString::Printf(TEXT("%s   /   %.0f K"),*StarSurvey.Designation,StarSurvey.TemperatureK),
+                    60.f,11,FLinearColor(.72f,.87f,1.f));
+                ListTop+=20.f;
+            }
+        }
         if (!FocusedMoon)
         {
         DrawInfoLine(ListTitle, ListTop, 11, FLinearColor(0.65f, 0.78f, 0.92f));

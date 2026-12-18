@@ -35,6 +35,7 @@ namespace
     struct FCatalog
     {
         TMap<FString, FClimate> Bodies;
+        TMap<FString, FStellarSurvey> Stars;
         TMap<FString, double> SiteLatitudes;
 
         FCatalog()
@@ -46,6 +47,25 @@ namespace
                 !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Source), Data) || !Data.IsValid())
                 return;
             const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
+            if (Data->TryGetArrayField(TEXT("stars"), Rows))
+            {
+                for (const auto& Value : *Rows)
+                {
+                    const auto& Row=Value->AsObject();
+                    FStellarSurvey Survey;
+                    FString System, Code;
+                    if (!Row || !Row->TryGetStringField(TEXT("system"),System) ||
+                        !Row->TryGetStringField(TEXT("designation"),Survey.Designation) ||
+                        !Row->TryGetStringField(TEXT("luminosityClass"),Code) ||
+                        !Row->TryGetNumberField(TEXT("temperatureK"),Survey.TemperatureK) ||
+                        !Row->TryGetNumberField(TEXT("luminositySolar"),Survey.LuminositySolar)) continue;
+                    if (Code==TEXT("0") || Code==TEXT("Ia+")) Code=TEXT("Hypergiant");
+                    const int64 Id=StaticEnum<ESurveyLuminosity>()->GetValueByNameString(Code);
+                    if (Id==INDEX_NONE) continue;
+                    Survey.LuminosityClass=static_cast<ESurveyLuminosity>(Id);
+                    Stars.Add(System,MoveTemp(Survey));
+                }
+            }
             if (Data->TryGetArrayField(TEXT("bodies"), Rows))
             {
                 for (const auto& Value : *Rows)
@@ -101,6 +121,13 @@ namespace
         static const FCatalog Catalog;
         return Catalog;
     }
+}
+
+FStellarSurvey UHyperClimateLibrary::GetStellarSurvey(const FString& SystemName)
+{
+    FString Key=SystemName;
+    Key.RemoveFromEnd(TEXT(" System"));
+    return GetClimateCatalog().Stars.FindRef(Key);
 }
 
 FPlanetSurvey UHyperClimateLibrary::GetPlanetSurvey(const FString& SystemName,const FString& BodyName)

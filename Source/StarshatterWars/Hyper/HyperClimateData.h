@@ -5,6 +5,27 @@
 #include "HyperClimateData.generated.h"
 
 UENUM(BlueprintType)
+enum class ESurveyLuminosity : uint8
+{
+    Unknown, Hypergiant, Ia, Iab, Ib, II, III, IV, V, VI, VII
+};
+
+USTRUCT(BlueprintType)
+struct FStellarSurvey
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    FString Designation;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    ESurveyLuminosity LuminosityClass=ESurveyLuminosity::Unknown;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double TemperatureK=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double LuminositySolar=0.;
+};
+
+UENUM(BlueprintType)
 enum class EPlanetSurveyClass : uint8
 {
     Unknown, D, H, J, K, L, M, N, P
@@ -86,6 +107,9 @@ class UHyperClimateLibrary : public UBlueprintFunctionLibrary
 {
     GENERATED_BODY()
 public:
+    UFUNCTION(BlueprintPure, Category="Climate")
+    static FStellarSurvey GetStellarSurvey(const FString& SystemName);
+
     UFUNCTION(BlueprintPure, Category="Climate")
     static FPlanetSurvey GetPlanetSurvey(const FString& SystemName,const FString& BodyName);
 

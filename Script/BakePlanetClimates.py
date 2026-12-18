@@ -13,8 +13,7 @@ LABELS = {
 
 
 def flux(star, planet):
-    # Relative main-sequence estimate. The legacy light field is not in watts.
-    luminosity = star.get("luminositySolar", (star["mass"] / 2e30)**3.5)
+    luminosity = star["luminositySolar"]
     e = planet.get("eccentricity", 0.)
     assert luminosity > 0 and planet["orbit"] > 0 and 0 <= e < 1
     return luminosity / planet["orbit"]**2 / math.sqrt(1-e*e)
@@ -71,9 +70,39 @@ REVIEW = {
 }
 
 
+def stellar_data(source):
+    profiles = json.loads((DATA/"stellar_profiles.json").read_text())
+    results = {}
+    for (system,_), (star,planet,body,live) in source.items():
+        if not live:
+            continue
+        spec = profiles[system]
+        sub, group = spec["subclass"], spec["luminosityClass"]
+        assert spec["star"] == star["name"] and isinstance(sub,int) and 0 <= sub <= 9
+        assert group in ("0","Ia+","Ia","Iab","Ib","II","III","IV","V","VI","VII")
+        spectral = star["class"] + str(sub)
+        if star["image"].startswith(star["class"]) and star["image"][1:].isdigit():
+            assert star["image"] == spectral
+        assert star["radius"] == round(spec["radiusSolar"]*695700000)
+        temp = spec["temperatureK"]
+        assert temp > 0 and spec["radiusSolar"]>0
+        light = spec["radiusSolar"]**2 * (temp/5772.)**4
+        star["luminositySolar"] = light
+        results[system] = dict(system=system, **spec, designation=spectral+" "+group,
+                               luminositySolar=round(light,8))
+    assert set(results)==set(profiles)
+    for (system,_), (star,planet,body,live) in source.items():
+        if not live:
+            # Historical aliases share their active system's star. Black and
+            # Museum are isolated G3 reference scenes outside the live map.
+            star["luminositySolar"] = results.get(system,results["Jarnell"])["luminositySolar"]
+    return list(results.values())
+
+
 def bake():
     source = {(s,b["name"]):(star,p,b,live) for s,star,p,b,live in rows()}
     data = json.loads(CATALOG.read_text())
+    data["stars"] = stellar_data(source)
     ref = flux(*source[HOME][:2])
     survey = ["# Planetary survey", "",
               "Class codes follow the classic Trek convention with the Star Charts glaciated P category. SSW thresholds are estimates. No air chemistry is available to certify breathing conditions.", "",
@@ -128,7 +157,7 @@ def bake():
                "", "## How the estimates work", "",
                "Run python -B Script/BakePlanetClimates.py after changing galaxy or climate inputs. Edit climateInputs for assumptions. The fields outside that block are generated. The same coordinates and system names used by the orbital register identify the survey entries.",
                "",
-               "Each planet receives light from its primary. In the absence of luminositySolar, luminosity scales as stellar mass to the power 3.5 relative to Valtala. This main-sequence estimate is uncertain for fictional stars. The renderer light parameter has no documented bolometric units. Moons share the parent orbit. Mean flux scales as luminosity divided by the squared semimajor axis and by sqrt(1 - e^2), normalized to Jarnell. The survey uses authored eccentricity. The live orbital solver can limit it for clearance.",
+               "Each planet receives light from its primary. Luminosity uses the squared stellar radius in solar units times the fourth power of effective temperature relative to 5772 K. See the [stellar register](StellarSurvey.md). The renderer light parameter has no documented bolometric units. Moons share the parent orbit. Mean flux scales as luminosity divided by the squared semimajor axis and by sqrt(1 - e^2), normalized to Jarnell. The survey uses authored eccentricity. The live orbital solver can limit it for clearance.",
                "",
                "For uniform heat redistribution, the effective temperature in kelvin is 255 times the fourth root of relative flux times (1 - Bond albedo) divided by 0.70, with the entire product inside that root. The estimate adds an assumed greenhouse offset. This is a flux-equivalent baseline, not an integrated climate simulation. Janek assumes a Bond albedo of 0.40 for cloud cover. Marak assumes brighter clouds with a Bond albedo of 0.54 so Imperial Harbor can sit on a temperate coast. These values are design choices. Seasonal response uses the fourth root of instantaneous over mean flux, damped by the stored thermal response. Static terrain uses only long-term conditions.",
                "",
@@ -154,6 +183,14 @@ def bake():
         assert body["population"] == sum(x["population"] for x in body["locations"]) == expected, key
     CATALOG.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     (ROOT/"Docs/Alpha/PlanetSurvey.md").write_text("\n".join(survey)+"\n",encoding="utf-8")
+    stars = ["# Stellar register", "",
+             "The spectral letter comes from the legacy galaxy. Temperature subclasses use matching artwork labels. Tarset retains its explicit K class despite G3 artwork and uses the K1 subtype shared by the other K stars. Luminosity classes and photospheric radii are SSW estimates. Black and Museum are reference scenes outside this register.", "",
+             "The designation combines a temperature subclass and luminosity class. A higher digit within the same spectral letter means a cooler star. Class IV is a subgiant, V a main-sequence dwarf and VI a subdwarf. The data format also accepts 0 or Ia+, Ia, Iab, Ib, II, III and VII. No giant or compact remnant was added just to fill the range.", "",
+             "Temperature anchors use the [Pecaut and Mamajek dwarf sequence](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt). These are approximations for evolved stars. Reference Sol is G2 V. The calibration uses 5772 K, one solar radius and one solar luminosity.", "",
+             "| System | Star | Type | K | Solar radii | Solar luminosities |", "|---|---|---|---:|---:|---:|"]
+    for item in data["stars"]:
+        stars.append("| {system} | {star} | {designation} | {temperatureK} | {radiusSolar} | {luminositySolar:.3f} |".format(**item))
+    (ROOT/"Docs/Alpha/StellarSurvey.md").write_text("\n".join(stars)+"\n",encoding="utf-8")
     print(Counter(r["planetClass"] for r in data["bodies"]))
 
 

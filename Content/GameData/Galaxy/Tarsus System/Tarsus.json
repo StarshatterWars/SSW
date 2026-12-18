@@ -49,9 +49,9 @@
           60
         ],
         "radius": 3750000,
-        "mass": 5.6e+26,
+        "mass": 7.26186505e+23,
         "orbit": 195000000000,
-        "yearSeconds": 46826902.64574377,
+        "yearSeconds": 46833449.450820796,
         "rotation": 21.3,
         "region": {
           "name": "Tarsus",
@@ -71,9 +71,9 @@
         "image": "Tarsus/oman_lo.pcx",
         "high_res": "Tarsus/oman_hi.jpg",
         "radius": 2150000,
-        "mass": 3.96e+26,
+        "mass": 1.550500704e+23,
         "orbit": 361000000000,
-        "yearSeconds": 117956565.82536419,
+        "yearSeconds": 117968238.37464614,
         "rotation": 11.1,
         "region": {
           "name": "Theramin",
