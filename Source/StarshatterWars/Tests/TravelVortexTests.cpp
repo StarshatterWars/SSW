@@ -47,6 +47,7 @@ bool FTravelVortexPackTest::RunTest(const FString&)
     const auto Accent=Material->K2_GetVectorParameterValue(TEXT("DefaultColor2"));
     TestTrue(TEXT("Arrival is blue with a green accent"),Arrival.B>Arrival.G&&Accent.G>Accent.B);
     Tunnel->SetEnvelope(true,0);TestTrue(TEXT("Completion hides the presentation"),Tunnel->IsHidden());
+    TestTrue(TEXT("Flight retains the full plasma tunnel"),Tunnel->TunnelMesh->IsMeshSectionVisible(0));
     Tunnel->Destroy();TestTrue(TEXT("Abort destroys transient actor"),Tunnel->IsActorBeingDestroyed());
 
     auto* Gate=World->SpawnActor<AFarcasterEffectActor>();
@@ -58,6 +59,8 @@ bool FTravelVortexPackTest::RunTest(const FString&)
     const auto* Portal=Attached.Num()==1?Cast<ATravelVortexActor>(Attached[0]):nullptr;
     if(!TestNotNull(TEXT("Gate builds the actual portal tunnel"),Portal))return false;
     TestTrue(TEXT("Portal does not inherit the gate scale again"),Portal->GetActorScale3D().Equals(FVector::OneVector));
+    TestFalse(TEXT("Gate has no opaque plasma backdrop"),Portal->TunnelMesh->IsMeshSectionVisible(0));
+    TestTrue(TEXT("Gate retains the additive spiral"),Portal->TunnelMesh->IsMeshSectionVisible(1));
     const auto* PortalMesh=Portal->TunnelMesh->GetProcMeshSection(0);
     TestTrue(TEXT("Unbound gate uses the 1:100 fallback geometry"),PortalMesh&&
         FMath::IsNearlyEqual(PortalMesh->SectionLocalBox.GetSize().Z,40.0,1.0));

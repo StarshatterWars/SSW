@@ -64,6 +64,10 @@ bool ATravelVortexActor::Configure(float Radius,float Length)
     Material=UMaterialInstanceDynamic::Create(PackMaterial,this);TunnelMesh->SetMaterial(0,Material);
     if (GetOwner() && GetOwner()->IsA<AFarcasterEffectActor>())
     {
+        // From outside the gate the closed plasma wall projects as a solid disc.
+        // Let the star field show through the streamers. A traveler inside the
+        // independent flight tunnel still sees its full plasma wall.
+        TunnelMesh->SetMeshSectionVisible(0,false);
         // A single additive section for all the streamers. Each winds along
         // the inside of the funnel, thinning as it recedes from the mouth.
         if (auto* Glow=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Models/Weapons/Bolt/Shared/M_BoltGlow.M_BoltGlow")))
