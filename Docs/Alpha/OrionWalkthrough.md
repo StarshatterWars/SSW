@@ -78,3 +78,9 @@ Final rendered suite passed 521/521, with one reserved virtual graphics memory w
 | D14 port service aisle | 567/572 | 71.94 | 15.02 |
 
 The original D14 probe at minus 142 m was outside the hull. The inboard skin at the test location lies at minus 145.34 m. The corrected route starts at minus 149.5 m and has an inboard barrier. Deck 2 stays below the 95% target on the window promenade. Retest the packaged client and moving tug coupling before public rollout. The launcher editor runs logged experimental toolset startup failures and Epic social overlay errors. No release package created.
+
+## Phase 7 recorded walk checks, 18 December 2026
+
+Run python Script/CheckOrionWalk.py with one or more OrionDeckProbe log paths. Each measured leg must independently reach 95% of frames within 1000/60 ms. The check requires native 1080p, fixed resolution, focus, sampled floor contact and forward progress between 50 and 250 cm per second. These movement bounds are test tolerances for this walking route. One-second positions cannot exclude a shorter collision glitch.
+
+Rechecking Dec18Deck2P and Dec18Deck2Q gave 407/424 and 406/425 respectively on the 9.3 m promenade. Dec18Deck12C, Dec18Deck13I and Dec18Deck14C each passed both measured legs. This is historical editor evidence. The other bridge walks and packaged client still need separate coverage.
