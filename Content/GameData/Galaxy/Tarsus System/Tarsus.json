@@ -51,6 +51,7 @@
         "radius": 3750000,
         "mass": 5.6e+26,
         "orbit": 195000000000,
+        "yearSeconds": 46826902.64574377,
         "rotation": 21.3,
         "region": {
           "name": "Tarsus",
@@ -72,6 +73,7 @@
         "radius": 2150000,
         "mass": 3.96e+26,
         "orbit": 361000000000,
+        "yearSeconds": 117956565.82536419,
         "rotation": 11.1,
         "region": {
           "name": "Theramin",

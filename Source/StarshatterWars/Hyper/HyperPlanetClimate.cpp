@@ -3,6 +3,7 @@
 #include "WSClimateTable.h"
 
 #include "TerrainRegion.h"
+#include "OrbitalBody.h"
 #include "Dom/JsonObject.h"
 #include "Misc/Crc.h"
 #include "Misc/FileHelper.h"
@@ -11,32 +12,14 @@
 
 namespace
 {
-    struct FBiome
-    {
-        const TCHAR* Name;
-        FVector Climate;
-        FLinearColor Tint;
-    };
-
-    // Temperature (scaled by 30 C), humidity, and normalized altitude/slope.
-    const FBiome Biomes[] = {
-        {TEXT("Barren"),    {-.4, .02, .25}, {.79f, .78f, .77f}},
-        {TEXT("GasGiant"),  {-.6, .00, .00}, {1.f, 1.f, 1.f}},
-        {TEXT("Desert"),    {1.0, .13, .12}, {1.08f, .92f, .77f}},
-        {TEXT("Grassland"), {.53, .43, .15}, {.95f, 1.f, .84f}},
-        {TEXT("Forest"),    {.60, .70, .18}, {.83f, .98f, .85f}},
-        {TEXT("Wetland"),   {.63, .85, .02}, {.78f, .91f, .84f}},
-        {TEXT("Aquatic"),   {.54, .99, -.25}, {.80f, .93f, .99f}},
-        {TEXT("Tundra"),    {-.2, .47, .21}, {.86f, .90f, .96f}},
-        {TEXT("Alpine"),    {-.17, .51, .85}, {1.02f, 1.04f, 1.07f}}
-    };
+    using FBiome=HyperBiomes::FDefinition;
 
     struct FClimate
     {
         double Temperature = -42.;
         double Humidity = .02;
         HyperBiomes::FPalette Palette;
-        TArray<FName> AllowedBiomes = {TEXT("Barren")};
+        TArray<const FBiome*,TInlineAllocator<8>> Profiles;
     };
 
     FString ClimateKey(FStringView System, FStringView Body)
@@ -74,14 +57,14 @@ namespace
                         !Row->TryGetNumberField(TEXT("humidity"), Climate.Humidity) ||
                         !Row->TryGetArrayField(TEXT("biomes"), Allowed) || Allowed->IsEmpty())
                         continue;
-                    Climate.AllowedBiomes.Reset();
                     for (const auto& Biome : *Allowed)
                     {
                         const FName Name(*Biome->AsString());
-                        if (Climate.Palette.Add(Name)) Climate.AllowedBiomes.AddUnique(Name);
-                        else UE_LOG(LogTemp,Warning,TEXT("Unknown biome %s on %s/%s"),*Name.ToString(),*System,*Body);
+                        if (!Climate.Palette.Add(Name)) UE_LOG(LogTemp,Warning,TEXT("Unknown biome %s on %s/%s"),*Name.ToString(),*System,*Body);
                     }
-                    if (Climate.AllowedBiomes.IsEmpty()) continue;
+                    for (const auto& Definition:HyperBiomes::Definitions())
+                        if (Climate.Palette.Allows(Definition.Id)) Climate.Profiles.Add(&Definition);
+                    if (Climate.Profiles.IsEmpty()) continue;
                     Bodies.Add(ClimateKey(System, Body), MoveTemp(Climate));
                 }
             }
@@ -127,7 +110,7 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
     check(IsInGameThread());
     const FString Key = ClimateKey(System,Body);
     const FClimate* Profile = GetClimateCatalog().Bodies.Find(Key);
-    if (!Profile || Profile->AllowedBiomes.Contains(TEXT("GasGiant"))) return {};
+    if (!Profile || Profile->Palette.bGasGiant) return {};
     static TMap<FString,TWeakPtr<const FWSClimateTable,ESPMode::ThreadSafe>> Tables;
     if (auto Existing = Tables.FindRef(Key).Pin()) return Existing;
     auto Table = MakeShared<FWSClimateTable,ESPMode::ThreadSafe>();
@@ -136,10 +119,10 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
     const auto& Palette=Profile->Palette;
     using EFamily=HyperBiomes::EFamily;
     Rules.bForest=Palette.Has(EFamily::Forest);
-    Rules.bMeadow=Palette.bMeadow;
-    Rules.bMarsh=Palette.bMarsh;
+    Rules.bMeadow=Palette.Allows(EFamily::Grassland);
+    Rules.bMarsh=Palette.Allows(EFamily::Wetland);
     Rules.bUpland=Palette.Has(EFamily::Tundra);
-    Rules.bDry=Palette.Has(EFamily::Desert) || Profile->AllowedBiomes.Contains(TEXT("Barren"));
+    Rules.bDry=Palette.Has(EFamily::Desert) || Palette.Allows(EFamily::Barren);
     using EKind=FWSBiomeRules::EKind;
     Rules.Species={
         {TEXT("Janek_Grass1"),EKind::Grass}, {TEXT("Janek_Rock1"),EKind::Stone},
@@ -164,9 +147,9 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
         const FVector Input(Temp/30.,Wet,Relief);
         double Total=0.;
         FVector Weighted=FVector::ZeroVector;
-        for (const auto& Biome : Biomes)
+        for (const auto* Definition:Profile->Profiles)
         {
-            if (!Profile->AllowedBiomes.Contains(FName(Biome.Name))) continue;
+            const auto& Biome=*Definition;
             const double Weight=FMath::Exp(-3.5*FVector::DistSquared(Input,Biome.Climate));
             Weighted+=Biome.Climate*Weight;
             Total+=Weight;
@@ -179,9 +162,32 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
     return Table;
 }
 
+HyperPlanetClimate::FSolarYear HyperPlanetClimate::SolarYear(const OrbitalBody* Body, double Stardate)
+{
+    if (!Body || !FMath::IsFinite(Stardate) || !FMath::IsFinite(Body->Tilt())) return {};
+    const Orbital* Planet = Body->GetType()==Orbital::MOON ? Body->Primary() : Body;
+    if (!Planet || Planet->GetType()!=Orbital::PLANET || !Planet->Primary() ||
+        Planet->Primary()->GetType()!=Orbital::STAR) return {};
+    const double Year = Planet->Period();
+    if (!FMath::IsFinite(Year) || Year<=0.) return {};
+
+    // Follow the simulation's two-body period and bounded eccentricity. Measure
+    // longitude along the direction of travel, independent of orbital plane.
+    const double Mean = UE_TWO_PI * (FMath::Fmod(Stardate,Year) / Year);
+    const FVector Position = Planet->SampleOrbit(Mean);
+    if (Position.ContainsNaN() || Position.IsNearlyZero()) return {};
+    const double Inclination = FMath::DegreesToRadians(Planet->InclinationDegrees());
+    const double Along = Position.Y*FMath::Cos(Inclination) + Position.Z*FMath::Sin(Inclination);
+    // No equinox epoch is authored. Use periapsis as the reference crossing.
+    const double TiltSin = FMath::Sin(Body->Tilt());
+    const double Longitude = FMath::Atan2(Along,Position.X) + (TiltSin<0. ? UE_PI : 0.);
+    const double Declination = FMath::Asin(FMath::Clamp(FMath::Abs(TiltSin)*FMath::Sin(Longitude),-1.,1.));
+    return {Longitude,Declination,Year};
+}
+
 FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView Body, FStringView Site,
     const FVector2D& SurfaceMetres, double ElevationMetres, double Slope,
-    double LocalHour, double Stardate, Weather::STATE WeatherState)
+    double LocalHour, double Stardate, Weather::STATE WeatherState, const OrbitalBody* SurfaceBody)
 {
     const FCatalog& Catalog = GetClimateCatalog();
     static const FClimate Barren;
@@ -201,22 +207,30 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
     FPlanetClimateSample Result;
     Result.LocalHour = FMath::Fmod(FMath::Fmod(LocalHour, 24.) + 24., 24.);
     Result.WeatherState = WeatherState;
+    const FSolarYear Year = SolarYear(SurfaceBody,Stardate);
+    if (Year.Seconds>0.)
+        Result.Season = UHyperClimateLibrary::SeasonAt(Year.Longitude,Latitude);
+    Result.SolarDeclination = Year.Declination;
     const double LatitudeRadians = FMath::DegreesToRadians(Latitude);
     const double HourAngle = (Result.LocalHour - 12.) * UE_TWO_PI / 24.;
     const double Meridian = FMath::Cos(HourAngle);
     // Match the surface presentation axes: east, north, up.
-    Result.DirectionToSun = FVector(-FMath::Sin(HourAngle),
-        -FMath::Sin(LatitudeRadians) * Meridian, FMath::Cos(LatitudeRadians) * Meridian);
+    const double CosDec = FMath::Cos(Year.Declination);
+    const double SinDec = FMath::Sin(Year.Declination);
+    const double CosLat = FMath::Cos(LatitudeRadians);
+    const double SinLat = FMath::Sin(LatitudeRadians);
+    Result.DirectionToSun = FVector(-CosDec * FMath::Sin(HourAngle),
+        CosLat * SinDec - SinLat * CosDec * Meridian,
+        SinLat * SinDec + CosLat * CosDec * Meridian);
     const double Daylight = FMath::Clamp((Result.DirectionToSun.Z + .04) / .24, 0., 1.);
     Result.Sunlight = Daylight * Daylight * (3. - 2. * Daylight);
     double Best = -1.;
     double Second = -1.;
-    const FBiome* FirstBiome = &Biomes[0];
+    const FBiome* FirstBiome = &HyperBiomes::Definitions()[0];
     const FBiome* SecondBiome = FirstBiome;
-    for (const FBiome& Biome : Biomes)
+    for (const FBiome* Definition:Profile->Profiles)
     {
-        if (!Profile->AllowedBiomes.Contains(FName(Biome.Name)))
-            continue;
+        const auto& Biome=*Definition;
         const double Score = FMath::Exp(-3.5 * FVector::DistSquared(Input, Biome.Climate));
         if (Score > Best)
         {
@@ -238,7 +252,7 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
 
     // Hyper's biome controllers keep climate, seasons, and active weather
     // distinct. The simulation weather remains authoritative for visibility.
-    const double Season = FMath::Sin(Stardate / (86400. * 365.25) * UE_TWO_PI);
+    const double Season = FMath::Sin(Year.Declination);
     const double Day = FMath::Cos((Result.LocalHour - 14.) / 24. * UE_TWO_PI);
     Result.TemperatureCelsius = LongTermTemp + Day * 4. + Season * Latitude * .11;
     Result.Humidity = LongTermHumidity;
@@ -278,7 +292,10 @@ FPlanetClimateSample HyperPlanetClimate::Sample(const TerrainRegion& Region, con
 {
     const Orbital* Parent = Region.Primary();
     const StarSystem* System = Region.System();
+    // HydratePlanet and HydrateMoon create OrbitalBody instances for terrain.
+    const auto* Body = Parent && (Parent->GetType()==Orbital::PLANET || Parent->GetType()==Orbital::MOON)
+        ? static_cast<const OrbitalBody*>(Parent) : nullptr;
     return Sample(System ? UTF8_TO_TCHAR(System->GetName()) : TEXT(""),
         Parent ? UTF8_TO_TCHAR(Parent->GetName()) : TEXT(""), UTF8_TO_TCHAR(Region.GetName()),
-        SurfaceMetres, ElevationMetres, Slope, Region.DayPhase(), StarSystem::GetStardate(), Region.GetWeather().State());
+        SurfaceMetres, ElevationMetres, Slope, Region.DayPhase(), StarSystem::GetStardate(), Region.GetWeather().State(),Body);
 }

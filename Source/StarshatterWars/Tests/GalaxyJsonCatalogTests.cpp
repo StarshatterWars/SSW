@@ -33,6 +33,14 @@ bool FGalaxyJsonParityTest::RunTest(const FString&)
             FS_Galaxy::StaticStruct()->CompareScriptStruct(&Systems[Index],&Source->GalaxyDataArray[Index],0));
     for(int32 Index=0;Index<LoadedRegions.Num();++Index)
         TestTrue(TEXT("Every region property retained"),FRegion::StaticStruct()->CompareScriptStruct(&LoadedRegions[Index],&Regions[Index],0));
+    FString Saved;
+    if (!FFileHelper::LoadFileToString(Saved,*Path)) return false;
+    TestTrue(TEXT("Lunar periods exported"),Saved.Contains(TEXT("\"lunarPeriodSeconds\"")));
+    const int32 Key=Saved.Find(TEXT("\"yearSeconds\""));
+    if (!TestTrue(TEXT("Derived years exported"),Key!=INDEX_NONE)) return false;
+    const int32 Colon=Saved.Find(TEXT(":"),ESearchCase::CaseSensitive,ESearchDir::FromStart,Key);
+    Saved=Saved.Left(Colon+1)+TEXT("-")+Saved.Mid(Colon+1).TrimStart();
+    TestFalse(TEXT("Inconsistent year rejected"),GalaxyJsonCatalog::Parse(Saved,Systems,LoadedRegions,Error));
     const int32 Count=Systems.Num();
     TestFalse(TEXT("Unsupported schema rejected"),GalaxyJsonCatalog::Parse(TEXT("{\"schemaVersion\":999}"),Systems,LoadedRegions,Error));
     TestEqual(TEXT("Failed import preserves published catalog"),Systems.Num(),Count);

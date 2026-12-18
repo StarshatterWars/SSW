@@ -13,6 +13,7 @@
 #include "TerrainRegion.h"
 #include "StarSystem.h"
 #include "OrbitalBody.h"
+#include "BodyRotation.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
@@ -287,6 +288,108 @@ bool FSSWSlopeBound::RunTest(const FString&)
     return Screened>0;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWKeplerSeasons,"Starshatter.Terrain.KeplerSeasons",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FSSWKeplerSeasons::RunTest(const FString&)
+{
+    using HyperPlanetClimate::SolarYear;
+    StarSystem System("Year fixture",FVector::ZeroVector);
+    OrbitalBody Sun(&System,"Sun",Orbital::STAR,2.e30,7.e8,0.);
+    OrbitalBody Inner(&System,"Inner",Orbital::PLANET,6.e24,6.e6,1.e11,&Sun);
+    OrbitalBody Outer(&System,"Outer",Orbital::PLANET,6.e24,6.e6,4.e11,&Sun);
+    OrbitalBody Moon(&System,"Moon",Orbital::MOON,7.e22,2.e6,4.e8,&Inner);
+    struct FLockedMoon : OrbitalBody
+    {
+        FLockedMoon(StarSystem* Sys, OrbitalBody* Parent)
+            : OrbitalBody(Sys,"Locked",Orbital::MOON,1.e20,1.e6,2.e8,Parent)
+        { rotation=period; retro=true; }
+    } Locked(&System,&Inner);
+    TestTrue(TEXT("Retrograde lock follows orbital motion"),FMath::IsNearlyEqual(
+        BodyRotation::Phase(Locked,Locked.Period()*.25),double(UE_HALF_PI),1.e-6));
+    TestTrue(TEXT("High latitude noon"),FMath::IsNearlyEqual(
+        BodyRotation::SolarHour(FVector(1,0,9),FVector(1,0,4)),12.,1.e-6));
+    TestTrue(TEXT("Midnight opposite star"),FMath::IsNearlyZero(
+        BodyRotation::SolarHour(FVector(-1,0,9),FVector(1,0,4)),1.e-6));
+    const double Tilt=.4;
+    const double Inc=.3;
+    const FVector Solstice=BodyRotation::EquatorialSun(FVector(0.,FMath::Cos(Inc),FMath::Sin(Inc)),Inc,Tilt);
+    TestTrue(TEXT("Solstice elevation follows tilt independently of orbital inclination"),
+        FMath::IsNearlyEqual(Solstice.Z,FMath::Sin(Tilt),1.e-6));
+    const FVector Arctic(FMath::Cos(1.4),0.,FMath::Sin(1.4));
+    TestTrue(TEXT("Midnight sun and winter polar night"),
+        FVector::DotProduct(Arctic,FVector(-Solstice.Y,0.,Solstice.Z))>0. &&
+        FVector::DotProduct(Arctic,FVector(Solstice.Y,0.,-Solstice.Z))<0.);
+    const FVector Oblique=BodyRotation::EquatorialSun(FVector(1.,1.,0.),0.,Tilt);
+    TestTrue(TEXT("Tilt shifts solar hour"),BodyRotation::SolarHour(FVector::ForwardVector,Oblique)<15.);
+    Inner.SetTilt(.4);
+    Moon.SetTilt(.2);
+    const double Year=Inner.Period();
+    if (!TestTrue(TEXT("Valid simulation year"),Year>0.)) return false;
+    TestTrue(TEXT("Four times the radius gives eight times the period"),
+        FMath::IsNearlyEqual(SolarYear(&Outer,0.).Seconds/Year,8.,1.e-6));
+    TestTrue(TEXT("Solstice uses axial tilt"),
+        FMath::IsNearlyEqual(SolarYear(&Inner,Year*.25).Declination,.4,1.e-6));
+    TestTrue(TEXT("Moon uses parent year and local tilt"),
+        FMath::IsNearlyEqual(SolarYear(&Moon,Year*.25).Declination,.2,1.e-6));
+    TestEqual(TEXT("Zero tilt has no seasonal declination"),SolarYear(&Outer,Year).Declination,0.);
+    Inner.SetOrbitShape(.5,71.);
+    const auto Early=SolarYear(&Inner,Year*.125);
+    TestTrue(TEXT("Faster near periapsis"), Early.Longitude>UE_HALF_PI);
+    TestTrue(TEXT("Year repeats"),FMath::IsNearlyEqual(Early.Longitude,
+        SolarYear(&Inner,Year*1.125).Longitude,1.e-6));
+    TestTrue(TEXT("Before epoch"),FMath::IsNearlyEqual(Early.Declination,
+        -SolarYear(&Inner,-Year*.125).Declination,1.e-6));
+    TestEqual(TEXT("No Earth year fallback"),SolarYear(nullptr,Year).Seconds,0.);
+    const auto Local=HyperPlanetClimate::Sample(TEXT("Janus"),TEXT("Janek"),TEXT("Janek Station"),
+        FVector2D::ZeroVector,10.,.02,12.,Year*.125,Weather::CLEAR,&Inner);
+    TestTrue(TEXT("Surface receives orbital declination"),
+        FMath::IsNearlyEqual(Local.SolarDeclination,Early.Declination,1.e-6) &&
+        Local.DirectionToSun.IsNormalized() && Local.Season!=EHyperSeason::Default);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWHyperWeatherData,"Starshatter.Terrain.HyperWeatherData",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FSSWHyperWeatherData::RunTest(const FString&)
+{
+    const auto Rows=FHyperWeatherTransition::Catalog();
+    TestEqual(TEXT("Importer transition count"),Rows.Num(),40);
+    for (auto Biome : {EHyperBiome::Forest,EHyperBiome::Aquatic,EHyperBiome::Desert,EHyperBiome::Tundra})
+    {
+        TSet<FName> Keys;
+        for (const auto& Row : Rows)
+        {
+            if (Row.Biome!=Biome) continue;
+            Keys.Add(Row.Name);
+            TestTrue(TEXT("Valid transition"), !Row.Name.IsNone() && Row.Probability>=0. &&
+                Row.Probability<=1. && !Row.SeasonParam.IsEmpty());
+        }
+        TestEqual(TEXT("Unique rows per table"),Keys.Num(),10);
+    }
+    using State=EHyperWeatherState;
+    const auto Spring=UHyperClimateLibrary::GetWeatherTransitions(EHyperBiome::Forest,State::Clear,EHyperSeason::Spring);
+    TestTrue(TEXT("Original Forest row preserved"),Spring.Num()>0 && Spring[0].Name==FName(TEXT("1")) &&
+        Spring[0].ToState==State::Cloudy && FMath::IsNearlyEqual(Spring[0].Probability,.6) &&
+        Spring[0].SeasonParam.Num()==3);
+    TestTrue(TEXT("No inferred seasons"),UHyperClimateLibrary::GetWeatherTransitions(
+        EHyperBiome::Forest,State::Clear,EHyperSeason::Winter,false).IsEmpty());
+    constexpr EHyperSeason Seasons[] = {
+        EHyperSeason::Spring,EHyperSeason::Summer,EHyperSeason::Autumn,EHyperSeason::Winter
+    };
+    for (int32 Q=-1; Q<=4; ++Q)
+    {
+        const double Longitude=Q*UE_TWO_PI/4.;
+        const auto North=UHyperClimateLibrary::SeasonAt(Longitude,45.);
+        TestTrue(TEXT("Northern cycle"),North==Seasons[(Q+4)%4]);
+        TestTrue(TEXT("Southern cycle"),UHyperClimateLibrary::SeasonAt(Longitude,-45.)==Seasons[(Q+6)%4]);
+        TestEqual(TEXT("Seasonal lookup"),UHyperClimateLibrary::GetWeatherTransitions(
+            EHyperBiome::Forest,State::Clear,North).Num(),Spring.Num());
+    }
+    TestTrue(TEXT("No fabricated Grassland table"),UHyperClimateLibrary::GetWeatherTransitions(
+        EHyperBiome::Grassland,State::Clear,EHyperSeason::Spring).IsEmpty());
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWHyperCatalog,"Starshatter.Terrain.HyperBiomeCatalog",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FSSWHyperCatalog::RunTest(const FString&)
@@ -294,12 +397,17 @@ bool FSSWHyperCatalog::RunTest(const FString&)
     using Family=HyperBiomes::EFamily;
     HyperBiomes::FPalette Shore;
     Shore.Add(TEXT("Grassland")); Shore.Add(TEXT("Aquatic"));
-    TestTrue(TEXT("Open water does not authorize wetlands"),Shore.bOpenWater && Shore.bMeadow && !Shore.bMarsh);
+    TestTrue(TEXT("Open water does not authorize wetlands"),Shore.Allows(Family::Aquatic) && Shore.Allows(Family::Grassland) && !Shore.Allows(Family::Wetland));
     HyperBiomes::FPalette Marsh;
     Marsh.Add(TEXT("Wetland"));
     TestTrue(TEXT("Wetland mixes two families without spawning open water or dry meadow"),
-        Marsh.Has(Family::Aquatic) && Marsh.Has(Family::Grassland) && Marsh.bMarsh && !Marsh.bOpenWater && !Marsh.bMeadow);
+        Marsh.Has(Family::Aquatic) && Marsh.Has(Family::Grassland) && Marsh.Allows(Family::Wetland) && !Marsh.Allows(Family::Aquatic) && !Marsh.Allows(Family::Grassland));
     TestTrue(TEXT("Alpine uses Tundra"),HyperBiomes::Match(TEXT("Alpine")).Has(Family::Tundra));
+    TestTrue(TEXT("Independent native extensions"),
+        HyperBiomes::Match(TEXT("Alpine")).Id==Family::Alpine &&
+        HyperBiomes::Match(TEXT("Wetland")).Id==Family::Wetland &&
+        HyperBiomes::Match(TEXT("Barren")).Id==Family::Barren &&
+        !HyperBiomes::Match(TEXT("Barren")).HasSurfaceWeather());
     TestFalse(TEXT("Unknown biome flagged"),Marsh.Add(TEXT("Unknown")));
     FString Source;
     TSharedPtr<FJsonObject> Data;
@@ -321,7 +429,7 @@ bool FSSWHyperCatalog::RunTest(const FString&)
         ++Bodies;
         const auto Table=HyperPlanetClimate::BuildSurfaceTable(Row->GetStringField(TEXT("system")),Row->GetStringField(TEXT("body")));
         if (Gas) { if (Table) return false; continue; }
-        if (!Table || Table->Rules.bMeadow!=Palette.bMeadow || Table->Rules.bMarsh!=Palette.bMarsh ||
+        if (!Table || Table->Rules.bMeadow!=Palette.Allows(Family::Grassland) || Table->Rules.bMarsh!=Palette.Allows(Family::Wetland) ||
             Table->Rules.bForest!=Palette.Has(Family::Forest) || Table->Rules.bUpland!=Palette.Has(Family::Tundra) ||
             Table->Rules.bDry!=(Barren || Palette.Has(Family::Desert)) || (Barren && Table->bVegetated)) return false;
         ++Surface;

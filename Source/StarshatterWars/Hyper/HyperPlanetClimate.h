@@ -2,14 +2,18 @@
 
 #include "CoreMinimal.h"
 #include "Weather.h"
+#include "HyperClimateData.h"
 
 class TerrainRegion;
+class OrbitalBody;
 struct FWSClimateTable;
 
 enum class ESurfacePrecipitation : uint8 { None, Rain, HeavyRain, Snow, Sand };
 
 struct FPlanetClimateSample
 {
+    EHyperSeason Season = EHyperSeason::Default;
+    double SolarDeclination = 0.;
     FName Biome;
     FName NeighborBiome;
     double NeighborWeight = 0.;
@@ -26,6 +30,14 @@ struct FPlanetClimateSample
 
 namespace HyperPlanetClimate
 {
+    struct FSolarYear
+    {
+        double Longitude = 0.;
+        double Declination = 0.;
+        double Seconds = 0.;
+    };
+    FSolarYear SolarYear(const OrbitalBody* Body, double Stardate);
+
     TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> BuildSurfaceTable(FStringView System, FStringView Body);
     TOptional<FVector> PredictContact(const FVector& Location, const FVector& Velocity, double CellWidth, double Altitude);
 
@@ -33,5 +45,5 @@ namespace HyperPlanetClimate
         double ElevationMetres, double Slope);
     FPlanetClimateSample Sample(FStringView System, FStringView Body, FStringView Site,
         const FVector2D& SurfaceMetres, double ElevationMetres, double Slope,
-        double LocalHour, double Stardate, Weather::STATE WeatherState);
+        double LocalHour, double Stardate, Weather::STATE WeatherState, const OrbitalBody* SurfaceBody=nullptr);
 }

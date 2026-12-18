@@ -1,0 +1,77 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "HyperClimateData.generated.h"
+
+// Persist names, never Blueprint ordinals. The upper three bits are SSW extensions.
+UENUM(BlueprintType, meta=(Bitflags, UseEnumValuesAsMaskValuesInEditor="true"))
+enum class EHyperBiome : uint8
+{
+    None=0, Aquatic=1, Grassland=2, Forest=4, Desert=8, Tundra=16,
+    Wetland=32, Alpine=64, Barren=128
+};
+ENUM_CLASS_FLAGS(EHyperBiome)
+
+USTRUCT(BlueprintType)
+struct FHyperBiomeDefinition
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    FName Name;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    EHyperBiome Id=EHyperBiome::None;
+    UPROPERTY()
+    EHyperBiome Traits=EHyperBiome::None;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    FVector Climate=FVector::ZeroVector;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    FLinearColor Tint=FLinearColor::White;
+};
+
+UENUM(BlueprintType)
+enum class EHyperSeason : uint8 { Spring, Summer, Autumn UMETA(DisplayName="Fall"), Winter, Default };
+
+UENUM(BlueprintType)
+enum class EHyperWeatherState : uint8
+{
+    Clear, Cloudy, PartlyCloudy, Overcast, Rainy, LightRain, Thunderstorm,
+    Windy, Foggy, Snowy, Blizzard, SandStorm, HailStorm
+};
+
+USTRUCT(BlueprintType)
+struct FHyperWeatherTransition
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    EHyperBiome Biome=EHyperBiome::None;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    FName Name;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    EHyperWeatherState FromState=EHyperWeatherState::Clear;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    EHyperWeatherState ToState=EHyperWeatherState::Clear;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    double Probability=0.;
+    UPROPERTY(BlueprintReadOnly, Category="Climate")
+    TArray<EHyperSeason> SeasonParam;
+
+    // Game thread only. Original row probabilities are independent authoring data.
+    static TConstArrayView<FHyperWeatherTransition> Catalog();
+};
+
+UCLASS()
+class UHyperClimateLibrary : public UBlueprintFunctionLibrary
+{
+    GENERATED_BODY()
+public:
+    // Longitude advances from the northward equinox in radians.
+    UFUNCTION(BlueprintPure, Category="Climate")
+    static EHyperSeason SeasonAt(double SolarLongitudeRadians, double LatitudeDegrees);
+
+    UFUNCTION(BlueprintCallable, Category="Climate")
+    static TArray<FHyperWeatherTransition> GetWeatherTransitions(EHyperBiome Biome,
+        EHyperWeatherState FromState, EHyperSeason Season, bool bUseSpringFallback=true);
+};

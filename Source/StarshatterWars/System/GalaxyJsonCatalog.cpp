@@ -7,6 +7,59 @@
 #include "SSWModFiles.h"
 namespace
 {
+double KeplerSeconds(const FJsonObject& Body, double PrimaryMass)
+{
+    const double Axis=Body.GetNumberField(TEXT("orbit"));
+    const double Total=PrimaryMass+FMath::Max(0.,Body.GetNumberField(TEXT("mass")));
+    return Axis>0. && Total>0. ? UE_TWO_PI*Axis/FMath::Sqrt(GRAV*Total/Axis) : 0.;
+}
+
+bool PeriodField(FJsonObject& Body,const TCHAR* Field,double Seconds,bool bWrite,FString& Error)
+{
+    if (!bWrite && !Body.HasField(Field)) return true;
+    double Stored=0.;
+    if (Seconds<=0. || !FMath::IsFinite(Seconds) || (!bWrite &&
+        (!Body.TryGetNumberField(Field,Stored) || !FMath::IsNearlyEqual(Stored,Seconds,Seconds*1.e-7))))
+    {
+        Error=FString::Printf(TEXT("Invalid %s for %s"),Field,*Body.GetStringField(TEXT("name")));
+        return false;
+    }
+    if (bWrite) Body.SetNumberField(Field,Seconds);
+    return true;
+}
+
+// Derived metadata for tools. The simulation continues to use the same
+// two-body law, even for old catalogs without yearSeconds.
+bool PlanetYears(const TArray<TSharedPtr<FJsonValue>>& Systems, bool bWrite, FString& Error)
+{
+    for (const auto& System : Systems)
+    {
+        const TArray<TSharedPtr<FJsonValue>>* Stars=nullptr;
+        if (!System->AsObject()->TryGetArrayField(TEXT("stellar"),Stars)) continue;
+        for (const auto& Star : *Stars)
+        {
+            const TArray<TSharedPtr<FJsonValue>>* Planets=nullptr;
+            if (!Star->AsObject()->TryGetArrayField(TEXT("planet"),Planets)) continue;
+            const double Mass=Star->AsObject()->GetNumberField(TEXT("mass"));
+            for (const auto& Value : *Planets)
+            {
+                const auto& Planet=Value->AsObject();
+                const double Year=KeplerSeconds(*Planet,Mass);
+                if (!PeriodField(*Planet,TEXT("yearSeconds"),Year,bWrite,Error)) return false;
+                const TArray<TSharedPtr<FJsonValue>>* Moons=nullptr;
+                if (!Planet->TryGetArrayField(TEXT("moon"),Moons)) continue;
+                for (const auto& Entry : *Moons)
+                {
+                    const auto& Moon=Entry->AsObject();
+                    const double Month=KeplerSeconds(*Moon,Planet->GetNumberField(TEXT("mass")));
+                    if (!PeriodField(*Moon,TEXT("yearSeconds"),Year,bWrite,Error) ||
+                        !PeriodField(*Moon,TEXT("lunarPeriodSeconds"),Month,bWrite,Error)) return false;
+                }
+            }
+        }
+    }
+    return true;
+}
 template<class T> bool Read(const FJsonObject& Root,const TCHAR* Field,TArray<T>& Out,FString& Error)
 {
     const TArray<TSharedPtr<FJsonValue>>* Rows=nullptr;
@@ -43,6 +96,7 @@ bool GalaxyJsonCatalog::Parse(const FString& Json,TArray<FS_Galaxy>& Systems,TAr
     {Error=TEXT("Invalid galaxy JSON or unsupported schemaVersion");return false;}
     TArray<FS_Galaxy> NewSystems;TArray<FRegion> NewRegions;
     if(!Read(*Root,TEXT("systems"),NewSystems,Error) || !Read(*Root,TEXT("regions"),NewRegions,Error))return false;
+    if (!PlanetYears(Root->GetArrayField(TEXT("systems")),false,Error)) return false;
     TSet<FName> Names;for(const auto& System:NewSystems)Names.Add(FName(*System.Name));
     for(const auto& System:NewSystems)
     {
@@ -65,6 +119,7 @@ bool GalaxyJsonCatalog::Save(const FString& Path,const TArray<FS_Galaxy>& System
     auto Root=MakeShared<FJsonObject>();Root->SetNumberField(TEXT("schemaVersion"),1);
     TArray<TSharedPtr<FJsonValue>> SystemValues,RegionValues;
     if(!Write(Systems,SystemValues) || !Write(Regions,RegionValues)){Error=TEXT("Galaxy serialization failed");return false;}
+    if (!PlanetYears(SystemValues,true,Error)) return false;
     Root->SetArrayField(TEXT("systems"),SystemValues);Root->SetArrayField(TEXT("regions"),RegionValues);
     FString Json;
     if(!FJsonSerializer::Serialize(Root,TJsonWriterFactory<>::Create(&Json))){Error=TEXT("Galaxy JSON encoding failed");return false;}

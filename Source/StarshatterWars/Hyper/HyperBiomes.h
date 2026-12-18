@@ -1,54 +1,65 @@
 #pragma once
 #include "CoreMinimal.h"
 
-// Named families in Hyper 5.0 Core/WeatherManager/Datamodel/Enumerations/E_Biomes.
-// These are local flags, never serialized Blueprint enum numbers.
+#include "HyperClimateData.h"
+
 namespace HyperBiomes
 {
-    enum class EFamily : uint8
+    using EFamily=EHyperBiome;
+    using FDefinition=FHyperBiomeDefinition;
+
+    // The five donor names are from Hyper 5.0 E_Biomes. SSW supplies the
+    // weather centres (degrees C / 30, moisture, relief), tint and extensions.
+    inline TConstArrayView<FDefinition> Definitions()
     {
-        None=0, Aquatic=1, Grassland=2, Forest=4, Desert=8, Tundra=16
-    };
-    ENUM_CLASS_FLAGS(EFamily)
+        using F=EFamily;
+        static const FDefinition Rows[] = {
+            {TEXT("Barren"),    F::Barren,    F::None,                    {-.4, .02, .25}, {.79f, .78f, .77f}},
+            {TEXT("GasGiant"),  F::None,      F::None,                    {-.6, .00, .00}, {1.f, 1.f, 1.f}},
+            {TEXT("Desert"),    F::Desert,    F::None,                    {1.0, .13, .12}, {1.08f, .92f, .77f}},
+            {TEXT("Grassland"), F::Grassland, F::None,                    {.53, .43, .15}, {.95f, 1.f, .84f}},
+            {TEXT("Forest"),    F::Forest,    F::None,                    {.60, .70, .18}, {.83f, .98f, .85f}},
+            {TEXT("Wetland"),   F::Wetland,   F::Aquatic | F::Grassland, {.63, .85, .02}, {.78f, .91f, .84f}},
+            {TEXT("Aquatic"),   F::Aquatic,   F::None,                    {.54, .99, -.25}, {.80f, .93f, .99f}},
+            {TEXT("Tundra"),    F::Tundra,    F::None,                    {-.2, .47, .21}, {.86f, .90f, .96f}},
+            {TEXT("Alpine"),    F::Alpine,    F::Tundra,                  {-.17, .51, .85}, {1.02f, 1.04f, 1.07f}}
+        };
+        return MakeArrayView(Rows);
+    }
 
     struct FMatch
     {
+        EFamily Id=EFamily::None;
         EFamily Families=EFamily::None;
         bool bKnown=false;
         bool Has(EFamily Family) const { return EnumHasAnyFlags(Families,Family); }
-        bool HasSurfaceWeather() const { return Families!=EFamily::None; }
+        bool HasSurfaceWeather() const { return Id!=EFamily::None && Id!=EFamily::Barren; }
     };
 
     inline FMatch Match(FName Name)
     {
-        static const FName Aquatic(TEXT("Aquatic")),Grassland(TEXT("Grassland")),Forest(TEXT("Forest")),
-            Desert(TEXT("Desert")),Tundra(TEXT("Tundra")),Alpine(TEXT("Alpine")),Wetland(TEXT("Wetland")),
-            Barren(TEXT("Barren")),GasGiant(TEXT("GasGiant"));
-        if (Name==Aquatic) return {EFamily::Aquatic,true};
-        if (Name==Grassland) return {EFamily::Grassland,true};
-        if (Name==Forest) return {EFamily::Forest,true};
-        if (Name==Desert) return {EFamily::Desert,true};
-        if (Name==Tundra || Name==Alpine) return {EFamily::Tundra,true};
-        if (Name==Wetland) return {EFamily::Grassland|EFamily::Aquatic,true};
-        if (Name==Barren || Name==GasGiant) return {EFamily::None,true};
+        for (const auto& Row:Definitions())
+            if (Name==Row.Name) return {Row.Id,Row.Id|Row.Traits,true};
         return {};
     }
 
-    // Resolve the palette once while reading the catalog. Keep wetland distinct
-    // from a planet which allows open water and meadows but no marshes.
+    // Keep exact catalog permissions separate from inherited biome traits.
     struct FPalette
     {
-        EFamily Families=EFamily::None;
-        bool bMarsh=false, bOpenWater=false, bMeadow=false;
+        EFamily Allowed=EFamily::None, Families=EFamily::None;
+        bool bGasGiant=false;
         bool Add(FName Name)
         {
             const FMatch M=Match(Name);
             if (!M.bKnown) return false;
+            bGasGiant|=M.Id==EFamily::None;
+            Allowed|=M.Id;
             Families|=M.Families;
-            bMarsh|=M.Has(EFamily::Grassland) && M.Has(EFamily::Aquatic);
-            bOpenWater|=M.Families==EFamily::Aquatic;
-            bMeadow|=M.Families==EFamily::Grassland;
             return true;
+        }
+        bool Allows(EFamily Family) const
+        {
+            return Family==EFamily::None ? bGasGiant : EnumHasAnyFlags(Allowed,Family);
         }
         bool Has(EFamily Family) const { return EnumHasAnyFlags(Families,Family); }
     };

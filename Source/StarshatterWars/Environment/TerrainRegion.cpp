@@ -16,6 +16,7 @@
 */
 
 #include "TerrainRegion.h"
+#include "BodyRotation.h"
 #include "Sky.h"
 #include "TerrainHaze.h"
 #include "TerrainLayer.h"
@@ -101,8 +102,7 @@ FVector TerrainRegion::PredictLocation(double DeltaSeconds) const
     const FVector ParentPosition = primary->PredictLocation(DeltaSeconds);
     if (SurfaceSiteOffset.IsSet())
         return ParentPosition + SurfaceSiteOffset.GetValue();
-    const double Rotation = primary->Rotation();
-    const double Angle = Rotation > 0.0 ? -2 * PI * (StarSystem::GetStardate() + DeltaSeconds) / Rotation : 0.0;
+    const double Angle = BodyRotation::Phase(*primary,StarSystem::GetStardate()+DeltaSeconds);
     return ParentPosition + FVector(orbit * FMath::Cos(Angle), orbit * FMath::Sin(Angle), 0.0);
 }
 
@@ -135,29 +135,22 @@ TerrainRegion::Update()
 
 	// A fixed presentation anchor keeps a ground base and its approach in place.
     // The local clock still follows the body's meridian as it rotates.
-    FVector tvpn = SurfaceSiteOffset.IsSet()
-        ? FQuat(FVector::UpVector, FMath::UnwindRadians(phase)).RotateVector(SurfaceSiteOffset.GetValue())
-        : Location() - primary->Location();
-	FVector tvst = star->Location() - primary->Location();
+    const FVector Site = SurfaceSiteOffset.Get(FVector::ForwardVector);
+    const FVector Meridian = FQuat(FVector::UpVector,phase).RotateVector(Site);
+    const Orbital* Planet=primary->GetType()==Orbital::MOON ? primary->Primary() : primary;
+    FVector ToStar=star->Location()-primary->Location();
+    if (Planet && Planet->GetType()==Orbital::PLANET && Planet->Primary() &&
+        (primary->GetType()==Orbital::MOON || primary->GetType()==Orbital::PLANET))
+    {
+        // The orbital plane is distinct from the axial tilt. A moon uses
+        // the planet's stellar orbit and its own spin axis.
+        const double Tilt=static_cast<const OrbitalBody*>(primary)->Tilt();
+        ToStar=BodyRotation::EquatorialSun(Planet->Primary()->Location()-Planet->Location(),
+            FMath::DegreesToRadians(Planet->InclinationDegrees()),Planet->Retrograde() ? -Tilt : Tilt);
+    }
+    day_phase = BodyRotation::SolarHour(Meridian,ToStar);
 
-	// SafeNormalize avoids NaNs if length is ~0
-	tvpn = tvpn.GetSafeNormal();
-	tvst = tvst.GetSafeNormal();
-
-	// dot product (clamped for acos domain safety)
-	const double dot = FMath::Clamp(static_cast<double>(FVector::DotProduct(tvpn, tvst)), -1.0, 1.0);
-
-	day_phase = FMath::Acos(dot) + PI;
-
-	const FVector meridian = FVector::CrossProduct(tvpn, tvst);
-
-	if (meridian.Z < 0.0) {
-		day_phase = 2.0 * PI - day_phase;
-	}
-
-	day_phase *= 24.0 / (2.0 * PI);
-
-	if (system->ActiveRegion() != this)
+    if (system->ActiveRegion() != this)
 		return;
 
 	weather.Update();
@@ -165,6 +158,7 @@ TerrainRegion::Update()
     // Sky and fog are rendered by the Unreal atmosphere. These colors serve the simulation.
     ambient = system->GetSystemAmbient();
     sun_color = star->GetColor();
+    const double dot=FVector::DotProduct(Meridian.GetSafeNormal(),ToStar.GetSafeNormal());
     const float Daylight = static_cast<float>(FMath::Clamp((dot + 0.15) / 0.65, 0.0, 1.0));
     const bool bCloudDeck = weather.Ceiling() > 0.0;
     const FLinearColor Background = FLinearColor(ambient);

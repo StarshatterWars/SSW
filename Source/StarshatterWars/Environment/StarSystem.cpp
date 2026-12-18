@@ -15,6 +15,7 @@
 */
 
 #include "StarSystem.h"
+#include "BodyRotation.h"
 #include "StarshatterEnvironmentSubsystem.h"
 #include "SSWSessionLobbyGameMode.h"
 #include "CoreMinimal.h"
@@ -1116,12 +1117,9 @@ OrbitalBody::~OrbitalBody()
 
 void OrbitalBody::Update()
 {
-	Orbital::Update();
-
-	theta = 0.0;
-
-	if (rotation > 0.0)
-		theta = -2.0 * PI * StarSystem::GetStardate() / rotation;
+	// Region updates below consume the current meridian.
+    theta = BodyRotation::Phase(*this,StarSystem::GetStardate());
+    Orbital::Update();
 
 	ListIter<OrbitalBody> BodyIter = satellites;
 	while (++BodyIter)
