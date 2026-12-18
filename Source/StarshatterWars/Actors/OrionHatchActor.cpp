@@ -61,9 +61,6 @@ AOrionHatchActor::AOrionHatchActor()
         Sign->SetWorldSize(4.f);
         Sign->SetTextRenderColor(FColor(104, 213, 235));
     }
-    // Blender's FBX Y changes sign on import. Text renders toward local +X.
-    FrontCode->SetRelativeLocationAndRotation(FVector(69, 24.3, 252.6), FRotator(0, 90, 0));
-    RearCode->SetRelativeLocationAndRotation(FVector(-69, -24.3, 252.6), FRotator(0, -90, 0));
 }
 
 AOrionHatchActor* AOrionHatchActor::InstallAtOpening(AActor& Owner, const FTransform& CenterMount,
@@ -149,19 +146,46 @@ void AOrionHatchActor::ApplyHatch()
     HatchFrame->SetCollisionProfileName(TEXT("BlockAllDynamic"));
     HullCollar->SetVisibility(bBulkhead);
     HullCollar->SetCollisionEnabled(bBulkhead ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-    PositionSignBoxes->SetVisibility(bBulkhead);
-    FrontCode->SetVisibility(bBulkhead);
-    RearCode->SetVisibility(bBulkhead);
+    // The old projecting code boxes sat in front of the integral name strip.
+    PositionSignBoxes->SetVisibility(false);
     const FHatchTravel& Motion = HatchTravel[Index];
     ConfigureHatchMotion(RightLeaves[Index], LeftLeaves[Index], Motion.Center, Motion.Travel);
     SetPositionCode(PositionCode);
 }
 
+void AOrionHatchActor::FitInsert(UTextRenderComponent& Text, EOrionHatchType Type, double Side, const FText& Label)
+{
+    // Measured from the three frame FBXs, in centimetres from the sill.
+    struct FInsert { double Width, Face, Height; };
+    constexpr FInsert Inserts[] = {{55.4, 17.2, 221.55}, {89.6, 18.6, 233.75}, {112.4, 21., 253.75}};
+    const auto& Insert = Inserts[static_cast<int32>(Type)];
+    Text.SetRelativeLocationAndRotation(FVector(0, Side * (Insert.Face + .15), Insert.Height),
+        FRotator(0, Side * 90., 0));
+    Text.SetHorizontalAlignment(EHTA_Center);
+    Text.SetVerticalAlignment(EVRTA_TextCenter);
+    Text.SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Text.SetCastShadow(false);
+    Text.SetTextRenderColor(FColor(12, 19, 29));
+    Text.SetText(Label);
+    Text.SetWorldSize(9.f);
+    const FVector Size = Text.GetTextLocalSize();
+    Text.SetWorldSize(9.f * FMath::Min3(1., (Insert.Width - 4.) / FMath::Max(1., Size.Y),
+        8.2 / FMath::Max(1., Size.Z)));
+    Text.SetVisibility(!Label.IsEmpty());
+}
+
+void AOrionHatchActor::SetRoomLabel(const FText& Label)
+{
+    RoomLabel = Label;
+    const FText& Caption = RoomLabel.IsEmpty() ? PositionCode : RoomLabel;
+    FitInsert(*FrontCode, HatchType, 1., Caption);
+    FitInsert(*RearCode, HatchType, -1., Caption);
+}
+
 void AOrionHatchActor::SetPositionCode(const FText& Code)
 {
     PositionCode = Code;
-    FrontCode->SetText(PositionCode);
-    RearCode->SetText(PositionCode);
+    SetRoomLabel(RoomLabel);
     FString DeckText;
     FString Location;
     const int32 Deck = DeckNumber > 0 ? DeckNumber

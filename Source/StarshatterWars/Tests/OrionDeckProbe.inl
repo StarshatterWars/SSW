@@ -172,7 +172,12 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 if (Phase==3) Key(EKeys::W,true);
                 if (Phase==Duration+3) Key(EKeys::W,false);
                 if (Phase==Duration+4 && Bays) Look(Deck==14 ? -30. : Leg==0 ? 21. : -21.);
-                if (Phase==Duration+4 && !Bays) Look(Deck==2 ? 0. : Side*62.);
+                if (Phase==Duration+4 && !Bays)
+                {
+                    if (Deck==2 && Leg<2)
+                        PC->SetControlRotation(B.TransformRotation(FRotator(10.,Side*62.,0.).Quaternion()).Rotator());
+                    else Look(Deck==2 ? 0. : Side*62.);
+                }
                 if (Phase==Duration+3 || Phase==Duration+6)
                     FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/FString::Printf(TEXT("Deck%d_Leg%d_%d.png"),Deck,Leg,Phase)),true,false);
                 return true;

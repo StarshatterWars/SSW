@@ -92,7 +92,11 @@ void AOrionCorridorPanel::ApplyPanelSettings()
 
 void AOrionCorridorPanel::UpdateDoorPlaques()
 {
-    const bool bShowPlaque = (bHasDoor || bHasDoubleDoor) && GetRootComponent();
+    // Native hatches carry their own two-sided labels. Only custom doors need a separate housing.
+    const bool bNative = !DoorType || DoorType.Get() == APersonnelSlidingDoor::StaticClass() ||
+        DoorType.Get() == AOrionHatchActor::StaticClass() ||
+        (bHasDoubleDoor && !DoorType->IsChildOf(APersonnelSlidingDoor::StaticClass()));
+    const bool bShowPlaque = !bNative && (bHasDoor || bHasDoubleDoor) && GetRootComponent();
     if (!bShowPlaque)
     {
         for (UStaticMeshComponent* Mesh : DoorPlaqueMeshes)
@@ -200,8 +204,11 @@ void AOrionCorridorPanel::InstallDoor()
             : WorldMount.GetLocation();
         SpawnedDoor = AOrionHatchActor::InstallAtOpening(
             *this, WorldMount, LocalCenter, Type, bHasDoubleDoor ? 356.0 : 178.0, 218.0, bNormallyOpen);
-        if (SpawnedDoor)
-            SpawnedDoor->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+        if (auto* Hatch = Cast<AOrionHatchActor>(SpawnedDoor))
+        {
+            Hatch->SetRoomLabel(DoorLabel);
+            Hatch->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+        }
         return;
     }
     SpawnedDoor = GetWorld()->SpawnActorDeferred<AActor>(Class, WorldMount, this, nullptr,

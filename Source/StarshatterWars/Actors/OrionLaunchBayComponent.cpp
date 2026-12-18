@@ -253,6 +253,53 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     RoomInteriorAnchor = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
     RoomInteriorAnchor->SetupAttachment(this);
     RoomInteriorAnchor->RegisterComponent();
+    // Resolve legacy room lettering once in ship space. Index by height so labels on
+    // vertically stacked decks and nearby freestanding directions stay independent.
+    TMultiMap<int32, FVector> DoorCenters;
+    auto IndexDoor = [&DoorCenters](const FVector& Center)
+    {
+        DoorCenters.Add(FMath::FloorToInt(Center.Z / 100.), Center);
+    };
+    for (const FTransform& Door : Layout->CrewBulkheadDoors)
+        IndexDoor(Door.GetLocation());
+    for (int Side : {-1, 1})
+        for (int X : {-70300, -69900})
+            for (int Y : {1100, 2400})
+                IndexDoor(FVector(X, Side * Y, 19805.));
+
+    auto DoorKey = [](const FVector& V)
+    {
+        return FIntVector(FMath::RoundToInt32(V.X), FMath::RoundToInt32(V.Y), FMath::RoundToInt32(V.Z));
+    };
+    TMap<FIntVector, FText> HatchNames;
+    TSet<const FOrionInteriorSign*> MountedSigns;
+    TSet<FIntVector> OldBackings;
+    for (const FOrionInteriorSign& Sign : Layout->InteriorSigns)
+    {
+        const FVector Origin = Sign.Transform.GetLocation();
+        const FVector Forward = Sign.Transform.GetUnitAxis(EAxis::X);
+        if (FMath::Abs(Forward.Z) > .01) continue;
+        const int32 First = FMath::FloorToInt((Origin.Z - 205.) / 100.);
+        const int32 Last = FMath::FloorToInt((Origin.Z - 115.) / 100.);
+        for (int32 Bucket = First; Bucket <= Last; ++Bucket)
+        {
+            for (auto It = DoorCenters.CreateConstKeyIterator(Bucket); It; ++It)
+            {
+                const FVector Delta = Origin - It.Value();
+                if (Delta.Z < 115. || Delta.Z > 205. || Delta.SizeSquared2D() > 30.*30. ||
+                    FMath::Abs(Delta.Dot(Forward)) < 8.) continue;
+                HatchNames.Add(DoorKey(It.Value()), Sign.Text);
+                MountedSigns.Add(&Sign);
+                OldBackings.Add(DoorKey(Origin));
+                break;
+            }
+        }
+    }
+    auto ApplyRoomName = [&HatchNames, DoorKey](AOrionHatchActor& Hatch, const FVector& Center)
+    {
+        if (const auto* Name = HatchNames.Find(DoorKey(Center)))
+            Hatch.SetRoomLabel(*Name);
+    };
     TArray<FVector> MattressCenters;
     for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
     {
@@ -329,6 +376,16 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         {
             const FVector Center = Transform.GetLocation();
             const FVector Size = Transform.GetScale3D().GetAbs();
+            // Retire only thin sign backings at a migrated sign, never a structural lintel.
+            if (Group.Mesh && Group.Mesh->GetFName() == TEXT("Cube") &&
+                FMath::Min(Size.X, Size.Y) <= .08 && Size.Z >= .30 && Size.Z <= .45)
+            {
+                bool bRetired = false;
+                for (int Offset = -5; Offset <= 5 && !bRetired; ++Offset)
+                    bRetired = OldBackings.Contains(DoorKey(Center +
+                        (Size.X < Size.Y ? FVector(Offset,0,0) : FVector(0,Offset,0))));
+                if (bRetired) continue;
+            }
             const bool bFrameSize = Size.Equals(FVector(.25, 3.4, 2.25), .01);
             const bool bScreenSize = Size.Equals(FVector(.04, 3.1, 1.68), .01);
             // Previously baked layouts include placeholder panels behind the six Ops terminals.
@@ -460,10 +517,34 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     int32 FittedLabels = 0;
     for (const FOrionInteriorSign& Sign : Layout->InteriorSigns)
     {
+        if (MountedSigns.Contains(&Sign)) continue;
         auto* Label = NewObject<UTextRenderComponent>(GetOwner());
         Label->SetupAttachment(this);
         Label->SetRelativeTransform(Sign.Transform);
         const FString Original = Sign.Text.ToString();
+        if (Original.StartsWith(TEXT("OUTER HATCH")))
+        {
+            // Sealed outer EVA doors use instanced frames with no hatch actor.
+            const FTransform* Frame = nullptr;
+            for (const auto& Group : Layout->MeshGroups)
+            {
+                if (!Group.Mesh || Group.Mesh->GetFName() != TEXT("SM_OrionHatch_Single_Frame")) continue;
+                Frame = Group.Transforms.FindByPredicate([&Sign](const FTransform& T)
+                {
+                    const FVector Offset = T.InverseTransformPosition(Sign.Transform.GetLocation());
+                    return Offset.SizeSquared2D() < 25. && FMath::Abs(Offset.Z - 261.) < 2.;
+                });
+                if (Frame) break;
+            }
+            if (Frame)
+            {
+                const double Side = Frame->GetUnitAxis(EAxis::Y).Dot(Sign.Transform.GetUnitAxis(EAxis::X));
+                AOrionHatchActor::FitInsert(*Label, EOrionHatchType::Single, FMath::Sign(Side), Sign.Text);
+                Label->SetRelativeTransform(Label->GetRelativeTransform() * *Frame);
+                Label->RegisterComponent();
+                continue;
+            }
+        }
         const FName Branch = FOrionDoorRule::SignBranch(Sign.Transform.GetLocation(), Original);
         const FColor* Tint = FOrionDoorRule::BranchTint(Branch);
         FString Caption = Original;
@@ -879,6 +960,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
                 if (auto* Hatch = AOrionHatchActor::InstallAtOpening(*GetOwner(),
                     Mount * GetComponentTransform(), Center, EOrionHatchType::Bulkhead, 300., 240., false))
                 {
+                    ApplyRoomName(*Hatch, Center);
                     Hatch->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
                     CrewDoors.Add(Hatch);
                 }
@@ -890,6 +972,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             EOrionHatchType::Single, 174.0, 210.0, false);
         if (!Door)
             continue;
+        ApplyRoomName(*Door, Placement.GetLocation());
         Door->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
         CrewDoors.Add(Door);
     }

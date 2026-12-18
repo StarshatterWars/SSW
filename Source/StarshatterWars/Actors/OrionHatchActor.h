@@ -28,6 +28,8 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Hatch")
     void SetPositionCode(const FText& Code);
+    void SetRoomLabel(const FText& Label);
+    static void FitInsert(UTextRenderComponent& Text, EOrionHatchType Type, double Side, const FText& Label);
 
     UFUNCTION(BlueprintCallable, Category = "Orion|Hatch")
     void SetHatchAlert(EOrionCorridorAlert Alert);
@@ -45,6 +47,7 @@ public:
 private:
     virtual void BeginPlay() override;
     void ApplyHatch();
+    FText RoomLabel;
 
     UPROPERTY(VisibleAnywhere, Category = "Orion|Hatch")
     TObjectPtr<UStaticMeshComponent> HatchFrame;

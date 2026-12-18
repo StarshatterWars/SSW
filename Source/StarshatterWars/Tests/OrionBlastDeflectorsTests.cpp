@@ -7,6 +7,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Algo/Count.h"
 #include "Components/BoxComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -59,6 +60,36 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("Launch bay presentation"), Bay) ||
         !TestTrue(TEXT("Launch layout loads"), Bay->LoadLayout(*Orion->HullMesh)))
         return false;
+
+    int32 NamedDoors = 0;
+    TSet<int32> LabeledDecks;
+    for (TActorIterator<AOrionHatchActor> Door(World); Door; ++Door)
+    {
+        if (Door->PositionCode.IsEmpty()) continue;
+        auto* Front = FindObjectFast<UTextRenderComponent>(*Door, TEXT("FrontPositionCode"));
+        auto* Rear = FindObjectFast<UTextRenderComponent>(*Door, TEXT("RearPositionCode"));
+        if (!Front || !Rear || !Front->Text.EqualTo(Rear->Text) || Front->Text.IsEmpty())
+        {
+            AddError(TEXT("Missing or inconsistent hatch lettering"));
+            continue;
+        }
+        if (!Front->Text.EqualTo(Door->PositionCode)) ++NamedDoors;
+        LabeledDecks.Add(Door->DeckNumber);
+        constexpr double Width[] = {55.4,89.6,112.4}, Z[] = {221.55,233.75,253.75}, Depth[] = {17.2,18.6,21.};
+        const int32 Kind = int32(Door->HatchType);
+        for (auto* Face : {Front, Rear})
+        {
+            const FVector P = Face->GetRelativeLocation(), Size = Face->GetTextLocalSize();
+            const double Gap = FMath::Abs(P.Y) - Depth[Kind];
+            if (!Face->IsVisible() || Gap < 0. || Gap > .3 || Size.Y <= 0. || Size.Z <= 0. ||
+                2.*FMath::Abs(P.Z-Z[Kind])+Size.Z > 10.4 || 2.*FMath::Abs(P.X)+Size.Y > Width[Kind] ||
+                P.Y * Face->GetRelativeRotation().Vector().Y <= 0.)
+                AddError(FString::Printf(TEXT("Outside hatch insert %s"), *Face->Text.ToString()));
+        }
+    }
+    AddInfo(FString::Printf(TEXT("Named hatches %d across %d labeled decks"), NamedDoors, LabeledDecks.Num()));
+    TestTrue(TEXT("Crew doors and watch rooms use authored names"), NamedDoors >= 508);
+    TestEqual(TEXT("Hatch labels cover the ship"), LabeledDecks.Num(), 14);
 
     // Exercise the same single leaf used at the command offices and D13 shops.
     auto* Probe = AOrionHatchActor::InstallAtOpening(*Orion, FTransform(FVector(0,0,500000)),
