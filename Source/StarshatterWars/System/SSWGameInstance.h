@@ -23,7 +23,7 @@
 // =========================================================================
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
-#include "HAL/PlatformFilemanager.h" // (your original include spelling)
+#include "HAL/PlatformFileManager.h" // (your original include spelling)
 #include "HAL/PlatformFileManager.h" // (you also used this elsewhere; keep if needed)
 
 // =========================================================================
@@ -45,7 +45,7 @@
 // Time
 // =========================================================================
 #include "Misc/DateTime.h"
-#include "Misc/TimeSpan.h"
+#include "Misc/Timespan.h"
 
 // =========================================================================
 // Audio

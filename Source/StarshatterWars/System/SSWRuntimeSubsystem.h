@@ -98,7 +98,7 @@ public:
     void GetPlayerCam(int32 Mode);
 
     int32 GetLoadProgress() const { return LoadProgress; }
-    const char* GetLoadActivity() const { return TCHAR_TO_ANSI(*LoadActivity); }
+    const FString& GetLoadActivity() const { return LoadActivity; }
 
     void SetLoadProgress(int32 NewProgress) { LoadProgress = NewProgress; }
     void SetLoadActivity(const FString& NewActivity) { LoadActivity = NewActivity; }

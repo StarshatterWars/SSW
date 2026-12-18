@@ -128,7 +128,7 @@ SteerAI::Create(SimObject* self, ESteerAIType Type)
         break;
     }
 
-    Ship* S = dynamic_cast<Ship*>(self);
+    Ship* S = SimObject::ToShip(self);
 
     UE_LOG(LogTemp, Log,
         TEXT("[SteerAI::Create] Ship='%s' RequestedType=%d Result=%p ResultType=%d"),
@@ -215,7 +215,7 @@ SteerAI::GetObserverName() const
 #if PLATFORM_WINDOWS
     _snprintf_s(NameBuf, sizeof(NameBuf), _TRUNCATE, "SteerAI(%s)", self ? self->GetName() : "null");
 #else
-    snprintf(NameBuf, sizeof(NameBuf), "SteerAI(%s)", self ? self->Name() : "null");
+    snprintf(NameBuf, sizeof(NameBuf), "SteerAI(%s)", self ? self->GetName() : "null");
 #endif
 
     return NameBuf;

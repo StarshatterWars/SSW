@@ -32,7 +32,7 @@ Token::Token(const Token& rhs)
         strcpy_s(mSymbol, rhs.mSymbol);
     }
     else {
-        mFullSymbol = new(char[mLength + 1]);
+        mFullSymbol = new char[mLength + 1];
         strcpy_s(mFullSymbol, mLength+1, rhs.mFullSymbol);
     }
 }
@@ -104,7 +104,7 @@ Token::operator = (const Token& rhs)
         strcpy_s(mSymbol, rhs.mSymbol);
     }
     else {
-        mFullSymbol = new(char[mLength + 1]);
+        mFullSymbol = new char[mLength + 1];
         strcpy_s(mFullSymbol, mLength+1, rhs.mFullSymbol);
     }
 
@@ -303,7 +303,7 @@ Scanner::Scanner(const Text& s)
     : reader(0), index(0), old_index(0), length(s.length()), line(0),
     old_line(0), lineStart(0)
 {
-    str = new(char[s.length() + 1]);
+    str = new char[s.length() + 1];
     strcpy_s(str, s.length()+1, s.data());
 }
 
@@ -338,7 +338,7 @@ void
 Scanner::Load(const Text& s)
 {
     delete[] str;
-    str = new(char[s.length() + 1]);
+    str = new char[s.length() + 1];
     strcpy_s(str, s.length()+1, s.data());
 
     index = 0;
@@ -465,7 +465,7 @@ Scanner::Get(Need need)
     int col = start - lineStart;
     if (line == 0) col++;
 
-    char* buf = new(char[extent + 1]);
+    char* buf = new char[extent + 1];
     memcpy(buf, str + start, extent);
     buf[extent] = '\0';
 

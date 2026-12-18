@@ -462,8 +462,8 @@ void UMissionSelectDlg::OnCampaignComboChanged(FString SelectedItem, ESelectInfo
 {
     (void)SelectionType;
 
-    const char* SelectedCampaign = TCHAR_TO_ANSI(*SelectedItem);
-    Campaign* C = Campaign::SelectCampaign(SelectedCampaign);
+    const auto SelectedCampaign = StringCast<ANSICHAR>(*SelectedItem);
+    Campaign* C = Campaign::SelectCampaign(SelectedCampaign.Get());
 
     if (C)
     {

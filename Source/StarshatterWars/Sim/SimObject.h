@@ -33,6 +33,11 @@ class SimObject : public Physical
 	friend class SimRegion;
 
 public:
+    // Native simulation types are not UObjects. Match Unreal's no-RTTI modules.
+    virtual class Ship* AsShip() { return nullptr; }
+    virtual class SimShot* AsShot() { return nullptr; }
+    virtual class Asteroid* AsAsteroid() { return nullptr; }
+    static Ship* ToShip(SimObject* Object) { return Object ? Object->AsShip() : nullptr; }
 	static const char* TYPENAME() { return "SimObject"; }
 
 	SimObject() : region(0), objid(0), active(0), notifying(0) {}

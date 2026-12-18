@@ -104,7 +104,7 @@ void ULoadDlg::ExecFrame(double /*DeltaTime*/)
     // Activity:
     if (ActivityText)
     {
-        SetTextBlock(ActivityText, RuntimeSS->GetLoadActivity());
+        if (ActivityText) ActivityText->SetText(FText::FromString(RuntimeSS->GetLoadActivity()));
     }
 
     // Progress:

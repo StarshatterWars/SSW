@@ -119,7 +119,7 @@ GroundAI::GetObserverName() const
 #if PLATFORM_WINDOWS
     _snprintf_s(NameBuf, sizeof(NameBuf), _TRUNCATE, "GroundAI(%s)", ship ? ship->GetName() : "null");
 #else
-    snprintf(NameBuf, sizeof(NameBuf), "GroundAI(%s)", ship ? ship->Name() : "null");
+    snprintf(NameBuf, sizeof(NameBuf), "GroundAI(%s)", ship ? ship->GetName() : "null");
 #endif
 
     return NameBuf;

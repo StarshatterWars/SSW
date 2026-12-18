@@ -20,7 +20,7 @@
 #include "SimObject.h"
 #include "SimSystem.h"
 #include "WeaponDesign.h"
-#include "text.h"
+#include "Text.h"
 
 // Minimal Unreal include for FVector conversion:
 #include "Math/Vector.h"

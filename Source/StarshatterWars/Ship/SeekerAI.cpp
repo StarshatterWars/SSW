@@ -289,7 +289,7 @@ SeekerAI::GetObserverName() const
 #if PLATFORM_WINDOWS
     _snprintf_s(NameBuf, sizeof(NameBuf), _TRUNCATE, "SeekerAI(%s)", self ? self->GetName() : "null");
 #else
-    snprintf(NameBuf, sizeof(NameBuf), "SeekerAI(%s)", self ? self->Name() : "null");
+    snprintf(NameBuf, sizeof(NameBuf), "SeekerAI(%s)", self ? self->GetName() : "null");
 #endif
 
     return NameBuf;

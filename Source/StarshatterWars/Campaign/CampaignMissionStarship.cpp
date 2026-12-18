@@ -92,13 +92,13 @@ CampaignMissionStarship::CreateMission(CampaignMissionRequest* req)
         return;
     UE_LOG(LogTemp, Log, TEXT("-----------------------------------------------"));
 
-    const TCHAR* RoleT = ANSI_TO_TCHAR(Mission::GetRoleName(req->Type()));
+    const FString RoleT = ANSI_TO_TCHAR(Mission::GetRoleName(req->Type()));
 
     if (req->Script().Len() > 0)
     {
         // req->Script() is an FString:
         UE_LOG(LogTemp, Log, TEXT("CMS CreateMission() request: %s '%s'"),
-            RoleT,
+            *RoleT,
             *req->Script());
     }
     else
@@ -109,7 +109,7 @@ CampaignMissionStarship::CreateMission(CampaignMissionRequest* req)
             ObjNameA = req->GetObjective()->GetName().data();
 
         UE_LOG(LogTemp, Log, TEXT("CMS CreateMission() request: %s %s"),
-            RoleT,
+            *RoleT,
             ANSI_TO_TCHAR(ObjNameA));
     }
 

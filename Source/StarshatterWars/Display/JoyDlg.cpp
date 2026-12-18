@@ -401,14 +401,14 @@ void UJoyDlg::HandleAxisClicked(int32 AxisIndex)
     SampleAxis = -1;
 
     RefreshAxisUIFromCurrentBindings();
-    SetAxisLabel(AxisIndex, TEXT("SELECT… THEN MOVE AXIS"));
+    SetAxisLabel(AxisIndex, TEXT("SELECT THEN MOVE AXIS"));
 
     // Reset sampling window:
     for (int32 i = 0; i < 8; ++i)
         Samples[i] = 10000000;
 
     if (MessageText)
-        MessageText->SetText(FText::FromString(TEXT("MOVE THE AXIS YOU WANT TO BIND…")));
+        MessageText->SetText(FText::FromString(TEXT("MOVE THE AXIS YOU WANT TO BIND...")));
 }
 
 void UJoyDlg::OnApplyClicked()

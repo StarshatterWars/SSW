@@ -240,7 +240,7 @@ private:
                     State += FString::Printf(TEXT(";%p:%d:%d:%p:%s"), static_cast<void*>(ContactShip),
                         ContactShip->GetIFF(), int32(ContactShip->IsDead()), static_cast<void*>(ContactShip->GetRegion()),
                         *ContactLabel(C, P));
-            if(auto* T=dynamic_cast<Ship*>(P->GetTarget()))for(int32 J=0;J<T->GetSystems().size();++J)
+            if(auto* T=SimObject::ToShip(P->GetTarget()))for(int32 J=0;J<T->GetSystems().size();++J)
                 if(auto* Sys=T->GetSystems()[J])State+=FString::Printf(TEXT(";%p:%.0f"),static_cast<void*>(Sys),Sys->GetAvailability());
         }
         if(State==ContactState)return;
@@ -278,7 +278,7 @@ private:
              [SNew(STextBlock).Text(Text(ContactLabel(C,P))).Font(FCoreStyle::GetDefaultFontStyle("Regular",14))
                 .ColorAndOpacity(T->GetIFF()<=0 ? FLinearColor::Yellow : (T->GetIFF()==P->GetIFF() ? FLinearColor(0.25f,0.65f,1,1) : FLinearColor::Red))]];
         }
-        auto* Target=dynamic_cast<Ship*>(P->GetTarget());
+        auto* Target=SimObject::ToShip(P->GetTarget());
         if (!Target) {SystemsBox->AddSlot().AutoHeight()[Label(TEXT("Select a ship contact."),14)];return;}
         bool Identified=Target->GetIFF()==P->GetIFF();
         for (int32 I=0;I<Contacts.size();++I) if (auto* C=Contacts[I])
@@ -392,7 +392,8 @@ private:
                 +SHorizontalBox::Slot().FillWidth(1)[SNew(SButton).ButtonStyle(&ModernButtons.Cyan).IsFocusable(false)
                     .OnClicked_Lambda([this,I](){if(Operable())if(auto* G=Group(I)){
                         bool On=false;for(int J=0;J<G->NumWeapons();++J)if(auto* W=G->GetWeapon(J))if(W->IsPowerOn())On=true;
-                        if(On)G->SetPowerOff();else G->SetPowerOn();}return FReply::Handled();})[ButtonLabel(TEXT("POWER"),12)]]
+                        if(On)G->SetPowerOff();else G->SetPowerOn();}
+                    return FReply::Handled();})[ButtonLabel(TEXT("POWER"),12)]]
                 +SHorizontalBox::Slot().FillWidth(1)[SNew(SButton).ButtonStyle(&ModernButtons.Cyan).IsFocusable(false)
                     .OnClicked_Lambda([this,I](){if(Operable())if(auto* G=Group(I))G->SetControlMode(static_cast<WeaponsControl>((int(G->GetControlMode())+1)%3));return FReply::Handled();})
                     [SNew(STextBlock).ColorAndOpacity(FLinearColor::White).Text_Lambda([this,I](){auto* G=Group(I);return Text(!G?TEXT("PATTERN"):G->GetControlMode()==WeaponsControl::SINGLE_FIRE?TEXT("SINGLE"):G->GetControlMode()==WeaponsControl::RIPPLE_FIRE?TEXT("RIPPLE"):TEXT("SALVO"));})]]

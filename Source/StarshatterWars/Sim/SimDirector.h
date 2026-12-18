@@ -29,6 +29,7 @@ class Physical;
 class SimDirector
 {
 public:
+    virtual class ShipAI* AsShipAI() { return nullptr; }
     SimDirector() = default;
     virtual ~SimDirector() = default;
 

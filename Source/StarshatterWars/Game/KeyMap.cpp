@@ -360,7 +360,7 @@ int KeyMap::GetKeyKey(const char* key_str)
 
 	if (*key_str == '=') {
 		int value = 0;
-		sscanf_s(key_str, "=%d", &value);
+		sscanf(key_str, "=%d", &value);
 		return value;
 	}
 
@@ -596,7 +596,7 @@ KeyMap::LoadKeyMap(const char* filename, int max_keys)
 		ZeroMemory(alt_str, sizeof(alt_str));
 		ZeroMemory(joy_str, sizeof(joy_str));
 
-		sscanf_s(line, "%s %s %s %s", act_str, unsigned(sizeof(act_str)), key_str, unsigned(sizeof(key_str)), alt_str, unsigned(sizeof(alt_str)), joy_str, unsigned(sizeof(joy_str)));
+		sscanf(line, "%127s %127s %127s %127s", act_str, key_str, alt_str, joy_str);
 
 		act = GetKeyAction(act_str);
 		key = GetKeyKey(key_str);

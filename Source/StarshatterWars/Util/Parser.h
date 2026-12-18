@@ -10,8 +10,8 @@
 #pragma once
 #include "CoreMinimal.h"
 
-#include "text.h"
-#include "term.h"
+#include "Text.h"
+#include "Term.h"
 
 // +-------------------------------------------------------------------+
 

@@ -10,9 +10,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LinuxLegacy.h"
 // Epic's wrapper shields UE headers from Windows API macro pollution.
+#if PLATFORM_WINDOWS
 #include "Windows/WindowsHWrapper.h"
 #include <windowsx.h>
+#endif
 #include <assert.h>
 #include <math.h>
 #include <limits.h>

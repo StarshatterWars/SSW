@@ -803,8 +803,7 @@ ACampaignSceneActor::LinkRuntimeShipCommanders(
         if (ChildShip->GetDirector())
         {
             ShipAI* ChildAI =
-                dynamic_cast<ShipAI*>(
-                    ChildShip->GetDirector());
+                ChildShip->GetDirector()->AsShipAI();
 
             if (ChildAI)
             {
@@ -981,8 +980,7 @@ ACampaignSceneActor::ApplyRuntimeFormationOffsets(
             if (FollowerShip->GetDirector())
             {
                 ShipAI* AI =
-                    dynamic_cast<ShipAI*>(
-                        FollowerShip->GetDirector());
+                    FollowerShip->GetDirector()->AsShipAI();
 
                 if (AI)
                 {

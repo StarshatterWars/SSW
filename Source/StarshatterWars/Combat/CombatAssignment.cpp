@@ -63,12 +63,12 @@ CombatAssignment::GetDescription() const
 
     // Mission::RoleName(type) in your port should return something convertible to const TCHAR*
     // If it returns const char*, this still works; if it returns FString/TCHAR*, adapt that function.
-    const TCHAR* RoleT = ANSI_TO_TCHAR(Mission::GetRoleName(type));
+    const FString RoleT = ANSI_TO_TCHAR(Mission::GetRoleName(type));
 
-    const TCHAR* ObjNameT =
+    const FString ObjNameT =
         objective ? ANSI_TO_TCHAR(objective->GetName().data()) : TEXT("(null)");
 
-    const TCHAR* ResNameT =
+    const FString ResNameT =
         resource ? ANSI_TO_TCHAR(resource->GetName().data()) : TEXT("");
 
     if (!resource)
@@ -78,8 +78,8 @@ CombatAssignment::GetDescription() const
             Desc,
             UE_ARRAY_COUNT(Desc),
             "%s %s",
-            TCHAR_TO_ANSI(RoleT),
-            TCHAR_TO_ANSI(ObjNameT)
+            TCHAR_TO_ANSI(*RoleT),
+            TCHAR_TO_ANSI(*ObjNameT)
         );
     }
     else
@@ -89,9 +89,9 @@ CombatAssignment::GetDescription() const
             Desc,
             UE_ARRAY_COUNT(Desc),
             "%s %s %s",
-            TCHAR_TO_ANSI(ResNameT),
-            TCHAR_TO_ANSI(RoleT),
-            TCHAR_TO_ANSI(ObjNameT)
+            TCHAR_TO_ANSI(*ResNameT),
+            TCHAR_TO_ANSI(*RoleT),
+            TCHAR_TO_ANSI(*ObjNameT)
         );
     }
 

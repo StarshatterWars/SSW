@@ -88,6 +88,7 @@ class Sim;
 class Ship : public SimObject, public SimObserver
 {
 public:
+    Ship* AsShip() override { return this; }
     static const char* TYPENAME() { return "Ship"; }
 
     enum TRAN_TYPE {

@@ -369,7 +369,7 @@ TerrainApron::Render(Video* video, DWORD flags)
 	}
 
 	double visibility = terrain->GetRegion()->GetWeather().Visibility();
-	FLOAT  fog_density = (FLOAT)(terrain->GetRegion()->FogDensity() * 2.5e-5 * 1 / visibility);
+	float  fog_density = (float)(terrain->GetRegion()->FogDensity() * 2.5e-5 * 1 / visibility);
 
 	video->SetRenderState(Video::LIGHTING_ENABLE, false);
 	video->SetRenderState(Video::SPECULAR_ENABLE, false);

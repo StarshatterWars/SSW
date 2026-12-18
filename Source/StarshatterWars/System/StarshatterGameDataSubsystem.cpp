@@ -34,7 +34,7 @@
 #include "Starshatter.h"
 #include "Campaign.h"
 #include "Game.h"
-#include "Starsystem.h"
+#include "StarSystem.h"
 #include "Galaxy.h"
 #include "CombatGroup.h"
 #include "CombatUnit.h"
@@ -2114,7 +2114,8 @@ void UStarshatterGameDataSubsystem::LoadCutscene(FString Path)
 		const FString FullPath = ScenesDir / LeafName;
 
 		// Keep legacy ParseMission signature:
-		const char* fn = TCHAR_TO_ANSI(*FullPath);
+		const auto EncodedPath = StringCast<ANSICHAR>(*FullPath);
+        const char* fn = EncodedPath.Get();
 
         const int32 Before=MissionArray.Num();
         {
@@ -2161,7 +2162,8 @@ void UStarshatterGameDataSubsystem::LoadTemplateMission(FString Name)
 		const FString FullPath = TemplatesDir / LeafName;
 
 		// Keep legacy ParseMissionTemplate signature:
-		const char* fn = TCHAR_TO_ANSI(*FullPath);
+		const auto EncodedPath = StringCast<ANSICHAR>(*FullPath);
+        const char* fn = EncodedPath.Get();
 		ParseMissionTemplate(fn);
 	}
 }
@@ -2188,7 +2190,8 @@ void UStarshatterGameDataSubsystem::LoadScriptedMission(FString Name)
 		const FString FullPath = ScriptsDir / LeafName;
 
 		// Preserve legacy parser interface
-		const char* fn = TCHAR_TO_ANSI(*FullPath);
+		const auto EncodedPath = StringCast<ANSICHAR>(*FullPath);
+        const char* fn = EncodedPath.Get();
 		ParseScriptedTemplate(fn);
 	}
 }

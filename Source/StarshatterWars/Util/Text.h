@@ -10,7 +10,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LinuxLegacy.h"
+#if PLATFORM_WINDOWS
 #include "Windows/WindowsHWrapper.h"
+#endif
 #ifdef GetObject
 #undef GetObject
 #endif

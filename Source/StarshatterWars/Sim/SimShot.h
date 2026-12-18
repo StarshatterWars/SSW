@@ -40,6 +40,7 @@ class ABeamWeaponActor;
 class SimShot : public SimObject, public SimObserver
 {
 public:
+    SimShot* AsShot() override { return this; }
 	static const char* TYPENAME() { return "SimShot"; }
 
 	SimShot(const FVector& pos, const Camera& cam, WeaponDesign* design, const Ship* ship = 0);

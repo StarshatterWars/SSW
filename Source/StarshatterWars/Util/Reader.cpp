@@ -11,7 +11,7 @@
 
 #include "Reader.h"
 
-#include "reader.h"
+#include "Reader.h"
 #include <stdio.h>
 #include <fstream>
 #include <ctype.h>

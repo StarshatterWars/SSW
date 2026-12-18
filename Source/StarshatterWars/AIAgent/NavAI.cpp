@@ -742,8 +742,8 @@ NavAI::Seek(const FVector& Point)
             Result.pitch = atan(Point.Y / Adjacent);
 
 #if PLATFORM_WINDOWS
-        if (!_finite(Result.yaw))   Result.yaw = 0;
-        if (!_finite(Result.pitch)) Result.pitch = 0;
+        if (!FMath::IsFinite(Result.yaw))   Result.yaw = 0;
+        if (!FMath::IsFinite(Result.pitch)) Result.pitch = 0;
 #else
         if (!isfinite(Result.yaw))   Result.yaw = 0;
         if (!isfinite(Result.pitch)) Result.pitch = 0;

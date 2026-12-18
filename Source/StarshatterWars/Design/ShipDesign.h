@@ -20,7 +20,7 @@
 #include "Types.h"
 #include "List.h"
 #include "Text.h"
-#include "term.h"
+#include "Term.h"
 #include "Bitmap.h"
 #include "ShipExplosion.h"
 #include "ShipDebris.h"

@@ -214,11 +214,11 @@ RadioHandler::ProcessMessageOrders(RadioMessage* msg, Ship* ship)
 			action = RadioMessageAction::WEP_HOLD;
 
 		// target orders => drop current target:
-		if (action >= RadioMessageAction::ATTACK &&
-			action <= RadioMessageAction::COVER_ME ||
+		if ((action >= RadioMessageAction::ATTACK &&
+			action <= RadioMessageAction::COVER_ME) ||
 			action == RadioMessageAction::WEP_HOLD ||
-			action >= RadioMessageAction::DOCK_WITH &&
-			action <= RadioMessageAction::FARCAST_TO) {
+			(action >= RadioMessageAction::DOCK_WITH &&
+			action <= RadioMessageAction::FARCAST_TO)) {
 
 			if (ship != msg->GetSender())
 				ship->DropTarget();

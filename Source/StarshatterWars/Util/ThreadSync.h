@@ -10,27 +10,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Windows/WindowsHWrapper.h"
-#ifdef GetObject
-#undef GetObject
-#endif
+#include "HAL/CriticalSection.h"
 
 class STARSHATTERWARS_API ThreadSync
 {
-#if defined(_MT)
-    CRITICAL_SECTION sync;
+    FCriticalSection sync;
 public:
-    ThreadSync() { ::InitializeCriticalSection(&sync); }
-    ~ThreadSync() { ::DeleteCriticalSection(&sync); }
-    void acquire() { ::EnterCriticalSection(&sync); }
-    void release() { ::LeaveCriticalSection(&sync); }
-#else
-public:
-    ThreadSync() { }
-    ~ThreadSync() { }
-    void acquire() { }
-    void release() { }
-#endif
+    void acquire() { sync.Lock(); }
+    void release() { sync.Unlock(); }
 };
 
 class AutoThreadSync

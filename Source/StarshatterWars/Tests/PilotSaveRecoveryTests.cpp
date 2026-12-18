@@ -31,7 +31,7 @@ bool FPilotSaveRecoveryTest::RunTest(const FString&)
     TestTrue(TEXT("Write manifest"),Write(M.Get(),Manifest));
     TestTrue(TEXT("Write previous manifest"),Write(M.Get(),Manifest+TEXT("_previous")));
     TArray<uint8> Zeros;Zeros.AddZeroed(64);
-    for(const FString Slot:{Account,Profile,Account+TEXT("_Profiles")})FFileHelper::SaveArrayToFile(Zeros,*(Dir/(Slot+TEXT(".sav"))));
+    for(const FString& Slot:{Account,Profile,Account+TEXT("_Profiles")})FFileHelper::SaveArrayToFile(Zeros,*(Dir/(Slot+TEXT(".sav"))));
     FJsonObject List;List.SetStringField(TEXT("action"),TEXT("list"));
     auto Found=PilotSaveRecovery::Execute(List,Dir);
     TestEqual(TEXT("Both generations listed"),Found->GetArrayField(TEXT("checkpoints")).Num(),2);

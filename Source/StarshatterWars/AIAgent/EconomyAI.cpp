@@ -57,7 +57,8 @@ bool EconomyAI::AdvancePlain(FEconomyState& State,const TMap<FName,FS_CargoCatal
     const double Step=State.EconomyStepSeconds;State.EconomyStepSeconds=0;
     static const TMap<FName,double> DemandScales=[](){TMap<FName,double> M;FString Json;TArray<TSharedPtr<FJsonValue>> Rows;
         if(FFileHelper::LoadFileToString(Json,*(FPaths::ProjectContentDir()/TEXT("GameData/Cargo/economy.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json),Rows))
-            for(const auto& V:Rows){const auto O=V->AsObject();FString Name;double Scale=1;if(O && O->TryGetStringField(TEXT("Name"),Name)){O->TryGetNumberField(TEXT("DemandScale"),Scale);M.Add(FName(*Name),FMath::Clamp(Scale,.1,10.0));}}return M;}();
+            for(const auto& V:Rows){const auto O=V->AsObject();FString Name;double Scale=1;if(O && O->TryGetStringField(TEXT("Name"),Name)){O->TryGetNumberField(TEXT("DemandScale"),Scale);M.Add(FName(*Name),FMath::Clamp(Scale,.1,10.0));}}
+        return M;}();
     static const TMap<FName,TSet<FName>> LegalMarkets=[]()
     {
         TMap<FName,TSet<FName>> M;FString Json;TArray<TSharedPtr<FJsonValue>> Rows;

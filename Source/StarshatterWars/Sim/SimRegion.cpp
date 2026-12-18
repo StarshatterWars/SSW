@@ -775,7 +775,8 @@ void SimRegion::InsertObject(SimShot* shot)
         return;
 
     bool bAdded = false;
-    if (Drone* d = dynamic_cast<Drone*>(shot)) {
+    if (shot->IsDrone()) {
+        auto* d = static_cast<Drone*>(shot);
         if (!drones.contains(d)) {
             drones.append(d);
             bAdded = true;

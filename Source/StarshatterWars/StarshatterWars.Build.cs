@@ -9,7 +9,7 @@ public class StarshatterWars : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-        bUseRTTI = true;
+        bUseRTTI = false;
 
         // UAT reads this receipt when staging. Match the headless cook profile
         // without applying the profile to the editor, client or arena server.

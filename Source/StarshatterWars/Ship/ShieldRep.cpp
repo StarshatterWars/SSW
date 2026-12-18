@@ -3,20 +3,6 @@
 	Copyright (c) 2025-2026. All Rights Reserved.
 
 	SUBSYSTEM:    Stars.exe
-	FILE:         ShieldRep.h
-	AUTHOR:       Carlos Bott
-
-	ORIGINAL AUTHOR AND STUDIO:
-	John DiCamillo / Destroyer Studios LLC
-
-	OVERVIEW
-	========
-	ShieldRep Solid class
-/*  Project Starshatter Wars
-	Fractal Dev Studios
-	Copyright (c) 2025-2026. All Rights Reserved.
-
-	SUBSYSTEM:    Stars.exe
 	FILE:         ShieldRep.cpp
 	AUTHOR:       Carlos Bott
 

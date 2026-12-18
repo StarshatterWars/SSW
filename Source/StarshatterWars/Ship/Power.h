@@ -27,6 +27,7 @@
 class PowerSource : public SimSystem
 {
 public:
+    bool IsPowerSource() const override { return true; }
 	enum SUBTYPE { BATTERY, AUX, FUSION };
 
 	PowerSource(EPowerSource s, double max_output, double fuel_ratio = 0);

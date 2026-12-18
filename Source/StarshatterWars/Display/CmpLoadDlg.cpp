@@ -455,10 +455,8 @@ void UCmpLoadDlg::RefreshLoadState()
 
     if (LblActivity)
     {
-        const char* Activity = RuntimeSS->GetLoadActivity();
-        const FString ActivityText = Activity && Activity[0]
-            ? UTF8_TO_TCHAR(Activity)
-            : TEXT("LOADING...");
+        const FString& Activity = RuntimeSS->GetLoadActivity();
+        const FString ActivityText = Activity.IsEmpty() ? TEXT("LOADING...") : Activity;
 
         LblActivity->SetText(FText::FromString(ActivityText));
     }

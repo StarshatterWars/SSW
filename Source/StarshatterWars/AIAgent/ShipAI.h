@@ -36,6 +36,7 @@ class Farcaster;
 class ShipAI : public SteerAI
 {
 public:
+    ShipAI* AsShipAI() override { return this; }
 	ShipAI(SimObject* s);
 	virtual ~ShipAI();
 

@@ -44,8 +44,10 @@ ShipManager::ShipManager(Ship* s, MotionController* ctrl)
 	: ship(s), controller(ctrl), throttle_active(false), launch_latch(false),
 	pickle_latch(false), target_latch(false)
 {
+#if PLATFORM_WINDOWS && !UE_SERVER
 	for (int i = 0; i < 10; i++)
 		GetAsyncKeyState('0' + i);
+#endif
 }
 
 // +--------------------------------------------------------------------+

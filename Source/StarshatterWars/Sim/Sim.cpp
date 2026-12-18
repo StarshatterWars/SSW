@@ -2481,10 +2481,7 @@ Sim::SetTestMode(bool t)
 	Ship* pship = GetPlayerShip();
 
 	if (pship)
-		if (IsTestMode())
-			pship->SetControls(0);
-		else
-			pship->SetControls(ctrl);
+		pship->SetControls(IsTestMode() ? nullptr : ctrl);
 }
 
 // +--------------------------------------------------------------------+
@@ -4435,8 +4432,7 @@ Sim::ResolveInstructionTargets()
 			if (RuntimeShip->GetDirector())
 			{
 				ShipAI* RuntimeAI =
-					dynamic_cast<ShipAI*>(
-						RuntimeShip->GetDirector());
+					RuntimeShip->GetDirector()->AsShipAI();
 
 				if (RuntimeAI)
 				{

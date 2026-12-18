@@ -58,9 +58,6 @@ double   Game::min_frame_length = MIN_FRAME_TIME_NORMAL;
 
 char     Game::panicbuf[256];
 
-static LARGE_INTEGER  perf_freq;
-static LARGE_INTEGER  perf_cnt1;
-static LARGE_INTEGER  perf_cnt2;
 
 FString Game::VersionInfo = "6.0";
 FString Game::AppName = "Starshatter Wars";
@@ -317,13 +314,13 @@ BufferKey(int vkey)
 
 	int shift = 0;
 
-	if (GetAsyncKeyState(VK_SHIFT))
+	if (Keyboard::KeyDown(VK_SHIFT))
 		shift |= 1;
 
-	if (GetAsyncKeyState(VK_CONTROL))
+	if (Keyboard::KeyDown(VK_CONTROL))
 		shift |= 2;
 
-	if (GetAsyncKeyState(VK_MENU))
+	if (Keyboard::KeyDown(VK_MENU))
 		shift |= 4;
 
 	vkbuf[vkins] = vkey;

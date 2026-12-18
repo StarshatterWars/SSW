@@ -1679,10 +1679,10 @@ USSWRuntimeSubsystem::FindRegionActorForRuntimeShip(
 
         if (ActorName.Equals(RegionActorNameA, ESearchCase::IgnoreCase) ||
             ActorLabel.Equals(RegionActorNameA, ESearchCase::IgnoreCase) ||
-            ActorName.Contains(RegionName, ESearchCase::IgnoreCase) &&
-            ActorName.Contains(TEXT("REGION"), ESearchCase::IgnoreCase) ||
-            ActorLabel.Contains(RegionName, ESearchCase::IgnoreCase) &&
-            ActorLabel.Contains(TEXT("REGION"), ESearchCase::IgnoreCase))
+            (ActorName.Contains(RegionName, ESearchCase::IgnoreCase) &&
+            ActorName.Contains(TEXT("REGION"), ESearchCase::IgnoreCase)) ||
+            (ActorLabel.Contains(RegionName, ESearchCase::IgnoreCase) &&
+            ActorLabel.Contains(TEXT("REGION"), ESearchCase::IgnoreCase)))
         {
             UE_LOG(LogSSWRuntime, VeryVerbose,
                 TEXT("[RuntimeVisual] RegionActor Ship='%hs' Region='%s' Actor='%s' Label='%s'"),
@@ -2197,7 +2197,7 @@ void USSWRuntimeSubsystem::UpdateProjectileVisuals(double Seconds, bool bPresent
         // Match the owner's presentation offset. These spheres never collide in UE:
         // simulation shots remain authoritative for movement and damage.
         const FVector Offset=Owner ? GetVisualSpawnLocationForRuntimeShip(Owner)-ConvertLegacyShipLocationToUE(Owner->GetLocation()) : FVector::ZeroVector;
-        Ship* TargetShip=dynamic_cast<Ship*>(Shot->GetTarget());
+        Ship* TargetShip=SimObject::ToShip(Shot->GetTarget());
         if(TargetShip && !Region->GetShips().contains(TargetShip))TargetShip=nullptr;
         auto VisualPoint=[this,Region,Owner,TargetShip,Offset](const FVector& Point){
             if (GetPresentationUnitsPerMeter(Region) != SSWWorldPresentation::LegacyUnitsPerMeter)

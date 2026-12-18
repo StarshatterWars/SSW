@@ -1022,7 +1022,7 @@ void USSWGameInstance::SetupMusicController()
 	UWorld* World = GetWorld();
 	if (!World) return;
 
-	for (TActorIterator<AMusicController> It(World); It; ++It)
+	if (TActorIterator<AMusicController> It(World); It)
 	{
 		return; // already exists
 	}
@@ -1869,7 +1869,7 @@ AMusicController* USSWGameInstance::GetMusicController()
 	// Try to find an existing one in the world
 	if (UWorld* World = GetWorld())
 	{
-		for (TActorIterator<AMusicController> It(World); It; ++It)
+		if (TActorIterator<AMusicController> It(World); It)
 		{
 			MusicController = *It;
 			return MusicController;

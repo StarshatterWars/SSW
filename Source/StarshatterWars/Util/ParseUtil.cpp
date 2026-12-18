@@ -454,9 +454,9 @@ bool GetDefTime(int& dst, TermDef* def, const char* file)
 		strcpy_s(buf, tn->value());
 
 		if (strchr(buf, '/'))
-			sscanf_s(buf, "%d/%d:%d:%d", &d, &h, &m, &s);
+			sscanf(buf, "%d/%d:%d:%d", &d, &h, &m, &s);
 		else
-			sscanf_s(buf, "%d:%d:%d", &h, &m, &s);
+			sscanf(buf, "%d:%d:%d", &h, &m, &s);
 
 		dst = d * 24 * 60 * 60 +
 			h * 60 * 60 +

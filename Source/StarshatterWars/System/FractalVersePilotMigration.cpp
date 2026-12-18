@@ -109,7 +109,7 @@ bool FFractalVersePilotMigration::Read(IPlayerProgressSlotIO& IO,const FString& 
     }
     const FString Manifest=TEXT("State_")+FMD5::HashAnsiString(*Candidate.ProfileSlot)+TEXT("_manifest");
     bool HasManifest=false, Complete=false;
-    for (const FString Slot:{Manifest,Manifest+TEXT("_previous")})
+    for (const FString& Slot:{Manifest,Manifest+TEXT("_previous")})
     {
         if (!IO.Exists(Slot)) continue;
         HasManifest=true;

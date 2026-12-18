@@ -6990,7 +6990,7 @@ void UMissionBriefingDlg::ToggleMissionAutoTrack()
     if (TrackFixedMissionContact(SelectedMissionTarget.Get(), Player, Simulation->GetActiveRegion()) ||
         Player->SetAutoTrack(true)) return;
 
-    const auto* Contact = dynamic_cast<const Ship*>(Player->GetTarget());
+    const auto* Contact = SimObject::ToShip(Player->GetTarget());
     if (Contact && Contact->GetRegion() != Player->GetRegion())
         RadioView::Message("Auto Track unavailable. Target is in another sector.");
     else if (Player->GetSensorMode() == ESensorMode::GM)

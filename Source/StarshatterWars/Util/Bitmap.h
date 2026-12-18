@@ -32,7 +32,7 @@
 #include "UObject/StrongObjectPtr.h"
 #include "Math/IntRect.h"
 
-#include "COlor.h"
+#include "Color.h"
 
 class UTexture2D;
 class UTextureRenderTarget2D;

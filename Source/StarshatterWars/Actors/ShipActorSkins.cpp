@@ -61,8 +61,8 @@ void AShipActor::ApplyHullSkin(const Skin* Selected)
         const FSkinMtlCell* NativeCell=nullptr;const Material* LegacyCell=nullptr;
         if(Definition) for(const auto& Cell:Definition->Cells)
             if((Cell.CellIndex!=INDEX_NONE&&Cell.CellIndex==Index) ||
-               (!Cell.MaterialName.IsEmpty() && (FName(*Cell.MaterialName)==LegacyName ||
-                (Slots.IsValidIndex(Index)&&FName(*Cell.MaterialName)==Slots[Index].ImportedMaterialSlotName)) ||
+               ((!Cell.MaterialName.IsEmpty() && (FName(*Cell.MaterialName)==LegacyName ||
+                (Slots.IsValidIndex(Index)&&FName(*Cell.MaterialName)==Slots[Index].ImportedMaterialSlotName))) ||
                (Cell.MaterialName.Equals(TEXT("Hull"),ESearchCase::IgnoreCase) && LegacyName.ToString().EndsWith(TEXT("Hull"),ESearchCase::IgnoreCase)) ||
                (Cell.MaterialName.Equals(TEXT("Main"),ESearchCase::IgnoreCase) && LegacyName.ToString().StartsWith(TEXT("Main_"),ESearchCase::IgnoreCase))))
                 {NativeCell=&Cell;LegacyName=FName(*Cell.MaterialName);break;}

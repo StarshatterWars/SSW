@@ -117,9 +117,13 @@ bool ManufacturingAI::AdvanceLive(FEconomyState& State, FName Facility, FName In
             *Facility.ToString(), Completed, Recipe.OutputTonnes, *Recipe.CargoItem);
     // Keep a bounded recent completion history without disturbing active jobs.
     if (State.Jobs.Num() > 512)
+    {
         for (int32 Index = 0; Index < State.Jobs.Num() && State.Jobs.Num() > 512;)
+        {
             if (State.Jobs[Index].State == EIndustryJobState::Completed || State.Jobs[Index].State == EIndustryJobState::Cancelled) State.Jobs.RemoveAt(Index);
             else ++Index;
+        }
+    }
     return Completed > 0;
 }
 FSSWProductionStock ManufacturingAI::Describe(const FEconomyState& State, FName Facility, FName Input, FName Output)

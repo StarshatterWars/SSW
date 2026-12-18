@@ -28,6 +28,7 @@ class Asteroid : public Debris
 {
     friend class FLocalWorldStateCodec;
 public:
+    Asteroid* AsAsteroid() override { return this; }
 	Asteroid(int type, const FVector& pos, double mass, TOptional<ESSWAsteroidType> DominantType = {});
 
     int GetMeshVariant() const {return MeshVariant;}

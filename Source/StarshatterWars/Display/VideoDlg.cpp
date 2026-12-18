@@ -530,7 +530,10 @@ void UVideoDlg::BuildListsIfNeeded()
 
     // Terrain textures
     if (TextureCombo)
-        FillOnOff(TextureCombo);   EnsureSelected(TextureCombo, bTerrainTextures ? 1 : 0);
+    {
+        FillOnOff(TextureCombo);
+        EnsureSelected(TextureCombo, bTerrainTextures ? 1 : 0);
+    }
 
     FillOnOff(LensFlareCombo); EnsureSelected(LensFlareCombo, 1);
     FillOnOff(CoronaCombo);    EnsureSelected(CoronaCombo, 1);

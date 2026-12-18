@@ -140,7 +140,7 @@ bool ULocalGameStateSubsystem::ReadCheckpoint(FS_PlayerGameInfo& Player,const FS
 {
     World=nullptr;
     const FString Slot=TEXT("State_")+FMD5::HashAnsiString(*Profile)+TEXT("_manifest");
-    for(const FString Candidate:{Slot,Slot+TEXT("_previous")})
+    for(const FString& Candidate:{Slot,Slot+TEXT("_previous")})
     {
         auto* M=Cast<ULocalStateManifest>(LoadExistingCheckpoint(Candidate,UserIndex));if(!M || M->ProfileSlot!=Profile || M->Slots.Num()!=4)continue;
         TArray<ULocalStateArea*> Areas;for(const auto& S:M->Slots)Areas.Add(Cast<ULocalStateArea>(LoadExistingCheckpoint(S,UserIndex)));

@@ -1411,9 +1411,9 @@ ShipAI::AvoidCollision(bool bTightAsteroidClearance)
 
 	ListIter<SimContact> contact = ship->GetContactList();
 
-    if (bTightAsteroidClearance && dynamic_cast<Asteroid*>(other))
+    if (bTightAsteroidClearance && other && other->AsAsteroid())
     {
-        found = TestAsteroid(static_cast<Asteroid*>(other));
+        found = TestAsteroid(other->AsAsteroid());
     }
 	else if (other)
 	{

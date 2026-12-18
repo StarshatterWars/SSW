@@ -20,7 +20,7 @@ bool FFoundationBufferSafetyTest::RunTest(const FString&)
     Copy[-1]='q'; TestEqual(TEXT("Negative index cannot overwrite text"),Copy[0],'z');
     TestEqual(TEXT("Negative slice is empty"),Original(-1,2).length(),0);
     TestEqual(TEXT("Large slice length cannot overflow"),Original(1,MAX_int32).length(),2);
-    Scanner Reader{Text("alpha beta")}; Reader=Reader;
+    Scanner Reader{Text("alpha beta")}; const Scanner& Alias=Reader; Reader=Alias;
     TestEqual(TEXT("Scanner self assignment retains input"),FString(UTF8_TO_TCHAR(Reader.Get().symbol().data())),FString(TEXT("alpha")));
     Scanner Empty(static_cast<class Reader*>(nullptr)); Scanner EmptyCopy(Empty);
     return true;

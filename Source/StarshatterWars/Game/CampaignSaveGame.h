@@ -19,7 +19,7 @@
 #pragma once
 
 #include "Types.h"
-#include "term.h"
+#include "Term.h"
 #include "List.h"
 #include "Text.h"
 

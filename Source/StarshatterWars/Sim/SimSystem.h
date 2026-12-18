@@ -40,6 +40,7 @@ class SimSystem
 	friend SimComponent;
 
 public:
+    virtual bool IsPowerSource() const { return false; }
 	static const char* TYPENAME() { return "SimSystem"; }
 
 	enum CATEGORY {

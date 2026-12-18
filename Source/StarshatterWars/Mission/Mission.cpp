@@ -177,7 +177,7 @@ FString Mission::GetBriefingCaptionText(bool bIncludeTemplateObjective) const
 #include "FormattingUtils.h"
 #include "ShipDesignRegistry.h"
 
-#include "HAL/PlatformFilemanager.h"
+#include "HAL/PlatformFileManager.h"
 
 // Logging:
 DEFINE_LOG_CATEGORY_STATIC(LogStarshatterMission, Log, All);

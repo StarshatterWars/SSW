@@ -117,6 +117,7 @@ public:
     virtual void      SetShipFilter(uint32 f) { ship_filter = f; }
 
     // Event Target Interface:
+    using View::OnMouseMove;
     virtual bool      OnMouseMove(int32 x, int32 y) override;
     virtual int       OnLButtonDown(int x, int y) override;
     virtual int       OnLButtonUp(int x, int y) override;

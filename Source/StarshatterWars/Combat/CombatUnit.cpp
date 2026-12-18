@@ -21,7 +21,6 @@
 #include "GameStructs.h"
 #include "Game.h"
 
-inline double random() { return (double)rand() / (double)RAND_MAX; }
 
 // +----------------------------------------------------------------------+
 

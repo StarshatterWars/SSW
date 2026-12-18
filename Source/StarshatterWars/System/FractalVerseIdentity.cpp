@@ -56,7 +56,8 @@ bool FFractalVerseIdentity::IsProofWellFormed(const FString& User, const FString
     {
         if (C==TEXT('.')) { if (!SegmentLength) return false; ++Dots; SegmentLength=0; }
         else { if (!((C>=TEXT('A')&&C<=TEXT('Z')) || (C>=TEXT('a')&&C<=TEXT('z')) ||
-                      (C>=TEXT('0')&&C<=TEXT('9')) || C==TEXT('_') || C==TEXT('-'))) return false; ++SegmentLength; }
+                      (C>=TEXT('0')&&C<=TEXT('9')) || C==TEXT('_') || C==TEXT('-'))) return false;
+            ++SegmentLength; }
     }
     return Dots==2 && SegmentLength>0;
 }

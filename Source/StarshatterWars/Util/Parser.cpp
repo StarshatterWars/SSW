@@ -9,9 +9,9 @@
 
 
 #include "Parser.h"
-#include "reader.h"
-#include "token.h"
-#include "parser.h"
+#include "Reader.h"
+#include "Token.h"
+#include "Parser.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -100,7 +100,7 @@ Parser::ParseTermRest(Term* base)
             lexer->PutBack();
             return base;
         }
-        break;
+
     }
 
     return base;
@@ -223,7 +223,7 @@ Parser::ParseTermBase()
                 return 0;
             }
         }
-        break;
+
 
         default:
             lexer->PutBack();
@@ -298,7 +298,7 @@ Parser::ParseTermList(int for_struct)
         }
         else
            term = ParseTerm();
-        /*******************************************/
+        ********************************************/
 
         // NEW WAY: COMMA SEPARATORS OPTIONAL:
         if (t.type() != Token::Comma) {

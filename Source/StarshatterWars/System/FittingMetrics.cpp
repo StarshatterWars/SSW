@@ -36,7 +36,7 @@ FShipFittingMetrics FFittingMetrics::ShipFit(Ship& Craft)
         { Result.ReactorOutput += Reactor->GetRatedOutput(); Result.AvailableOutput += Reactor->GetRatedOutput() * Reactor->GetAvailability() / 100; }
     auto& Systems = Craft.GetSystems();
     for (int32 Index = 0; Index < Systems.size(); ++Index)
-        if (Systems[Index] && !dynamic_cast<PowerSource*>(Systems[Index])) Result.PowerDemand += Systems[Index]->GetRatedDemand();
+        if (Systems[Index] && !Systems[Index]->IsPowerSource()) Result.PowerDemand += Systems[Index]->GetRatedDemand();
     const double PowerFraction = Result.PowerDemand > 0 ? FMath::Clamp(Result.AvailableOutput / Result.PowerDemand, 0.0, 1.0) : 1;
     TSet<const class Weapon*> Seen;
     auto& Groups = Craft.GetWeapons();

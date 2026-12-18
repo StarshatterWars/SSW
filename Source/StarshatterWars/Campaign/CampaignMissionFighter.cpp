@@ -30,7 +30,7 @@
 #include "MissionElement.h"
 #include "MissionTemplate.h"
 #include "OrbitalRegion.h"
-#include "Starsystem.h"
+#include "StarSystem.h"
 #include "CombatZone.h"
 #include "Galaxy.h"
 #include "Ship.h"

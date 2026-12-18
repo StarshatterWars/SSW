@@ -122,7 +122,8 @@ const ShipVisualCatalog::FEntry Definitions[] = {
 FString ClassPath(const FString& Name)
 {
     const bool bGround = [&]() { for (const auto& E : Definitions)
-        if (Name==E.Definition) return FString(E.Kind)==TEXT("building") || FString(E.Kind)==TEXT("sam"); return false; }();
+        if (Name==E.Definition) return FString(E.Kind)==TEXT("building") || FString(E.Kind)==TEXT("sam");
+        return false; }();
     if(bGround) return FString::Printf(TEXT("/Game/Assets/Ground/%s/BP_%s.BP_%s_C"), *Name, *Name, *Name);
     return FString::Printf(TEXT("/Game/Models/%s/BP_%s.BP_%s_C"), *Name, *Name, *Name);
 }
