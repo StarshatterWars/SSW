@@ -261,6 +261,7 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
         Result.Season = UHyperClimateLibrary::SeasonAt(Year.Longitude,Latitude);
     Result.SolarDeclination = Year.Declination;
     const double LatitudeRadians = FMath::DegreesToRadians(Latitude);
+    Result.SiteLatitudeRadians = LatitudeRadians;
     const double HourAngle = (Result.LocalHour - 12.) * UE_TWO_PI / 24.;
     const double Meridian = FMath::Cos(HourAngle);
     // Match the surface presentation axes: east, north, up.

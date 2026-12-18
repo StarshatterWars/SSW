@@ -13,6 +13,7 @@ enum class ESurfacePrecipitation : uint8 { None, Rain, HeavyRain, Snow, Sand };
 struct FPlanetClimateSample
 {
     EHyperSeason Season = EHyperSeason::Default;
+    double SiteLatitudeRadians = 0.;
     double SolarDeclination = 0.;
     FName Biome;
     FName NeighborBiome;

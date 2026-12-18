@@ -41,6 +41,7 @@ public:
 	};
 
 	virtual void      Update();
+    void ApplyState(STATE NewState);
 
 	// accessors:
 	STATE             State()           const { return state; }

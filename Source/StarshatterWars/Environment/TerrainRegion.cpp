@@ -72,6 +72,7 @@ void TerrainRegion::SetSurfaceSiteOffset(const FVector& Offset)
 {
     if (Offset.ContainsNaN() || Offset.IsNearlyZero()) return;
     SurfaceSiteOffset = Offset;
+    WeatherTime.Reset();
     Update();
 }
 
@@ -153,7 +154,7 @@ TerrainRegion::Update()
     if (system->ActiveRegion() != this)
 		return;
 
-	weather.Update();
+	RefreshWeather(WeatherPosition, WeatherElevation);
 
     // Sky and fog are rendered by the Unreal atmosphere. These colors serve the simulation.
     ambient = system->GetSystemAmbient();

@@ -100,12 +100,9 @@ Weather::Update()
 {
 	NormalizeChances();
 
-	// NOTE:
-	// - StarSystem::Stardate() is assumed to be "days" (as in the original codebase),
-	//   and 'period' is in seconds. We preserve the legacy behavior here.
-	// - If you later standardize stardate units, adjust this expression accordingly.
+	// Legacy fallback for scripted regions. Both clocks use seconds.
 	const double stardate = StarSystem::GetStardate();
-	const double omega = 2.0 * PI / period;
+	const double omega = period > 0. ? 2.0 * PI / period : 0.;
 
 	const double w = (FMath::Sin(stardate * omega) + 1.0) * 0.5;
 
@@ -118,7 +115,13 @@ Weather::Update()
 		}
 	}
 
-	switch (state) {
+	ApplyState(state);
+}
+
+void Weather::ApplyState(STATE NewState)
+{
+    state = NewState;
+    switch (state) {
 	default:
 	case CLEAR:
 		ceiling = 0;

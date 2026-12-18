@@ -91,7 +91,7 @@ void ANativeTerrainActor::EndPlay(const EEndPlayReason::Type Reason)
 void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Observer,
     const FVector& RegionOrigin, double Seconds, AWorldScapeRoot* Live)
 {
-    const TerrainRegion* Region = Model ? Model->GetRegion() : nullptr;
+    TerrainRegion* Region = Model ? Model->GetRegion() : nullptr;
     if (!Region)
     {
         ReleaseMissionCloud();
@@ -121,11 +121,22 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         const FVector2D Gradient(
             Model->Height(Observer.X + GradientStep, Observer.Z) - SurfaceElevationMetres,
             Model->Height(Observer.X, Observer.Z + GradientStep) - SurfaceElevationMetres);
+        Region->RefreshWeather(FVector2D(Observer.X, Observer.Z), SurfaceElevationMetres);
         Climate = HyperPlanetClimate::Sample(*Region, FVector2D(Observer.X, Observer.Z),
             SurfaceElevationMetres, Gradient.Size() / GradientStep);
         if (Live && Live->SurfaceClimateTable &&
             Live->PlayerWorldPos.ToFVector().Equals(Live->OverridedPlayerPosition,2000.))
             HyperSurfaceWeather::ApplyLocalClimate(Climate, Live->TemperatureAtPlayerPosition, Live->HumidityAtPlayerPosition);
+
+        // Continuous front envelope between the discrete mission weather states.
+        if (Region->FrontStrength() >= 0.)
+        {
+            const double Front = Region->FrontStrength();
+            Climate.Fog = FMath::Lerp(Climate.Fog, .70 * Front, .55);
+            Climate.Sunlight *= 1. - .15 * Front;
+            if (Climate.WeatherState == Weather::STORM && Region->WeatherProfile().Contains(TEXT("Dust")))
+                Climate.Precipitation = ESurfacePrecipitation::Sand;
+        }
 
         auto* Layer=Live ? Live->FindComponentByClass<UVolumetricCloudComponent>() : nullptr;
         if (Layer!=MissionCloud.Get())
@@ -211,7 +222,11 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         }
     }
     if (Precipitation && Precipitation->IsActive())
-        Precipitation->SetWorldLocation(RegionOrigin + FVector(Observer.Z, Observer.X, Observer.Y));
+    {
+        const FVector Wind = Region->SurfaceWindMps();
+        // Terrain axes are north/up/east. Place the emitter slightly upwind.
+        Precipitation->SetWorldLocation(RegionOrigin + FVector(Observer.Z - .35*Wind.Z, Observer.X - .35*Wind.X, Observer.Y));
+    }
 }
 
 void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,const FVector& RegionOrigin)

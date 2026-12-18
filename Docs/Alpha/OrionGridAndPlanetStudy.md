@@ -41,7 +41,7 @@ For SSW, use HyperPlanetClimate.cpp's biome weights, slope and elevation as inpu
 
 Orion measures foot displacement relative to the tagged ship frame or elevator cab. A support change on the same ship reprojects the previous contact at the current transform. Mover retains ownership of capsule movement and collision.
 
-The shared per-body climate table feeds WorldScape temperature and humidity before authored overrides. Hyper's local weather uses the live surface channels on Janek. The mission still selects the weather state. A bounded predicted position requests collision ahead of the observer while retaining current coverage. The spherical sector cache and instancing belong to WorldScape.
+The shared per-body climate table feeds WorldScape temperature and humidity before authored overrides. Hyper's local weather uses the live surface channels on Janek. [Planetary weather](PlanetaryWeather.md) supplies the active region state, with clear and scripted overrides. A bounded predicted position requests collision ahead of the observer while retaining current coverage. The spherical sector cache and instancing belong to WorldScape.
 
 Hyper's basic forest PCG graph supplies five mesh selectors. Run Script/StageHyperTerrain.py to stage the donor packages through the importer, then Script/BakeHyperForest.py as an SSW Unreal Python commandlet to regenerate the C++ selector list. The SSW sampler replaces the planar Landscape sampler. Sector sizes and candidate limits are SSW settings. New Fab assets always enter the importer project first. Verify their materials, size and package dependencies there before migrating them to SSW.
 

@@ -443,7 +443,7 @@ Terrain::BuildNormals()
 void
 Terrain::Activate(SimScene& scene)
 {
-	region->GetWeather().Update();
+	region->RefreshWeather(FVector2D::ZeroVector, 0.);
 
 	if (!patches)
 		BuildTerrain();
