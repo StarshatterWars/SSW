@@ -9,6 +9,11 @@ import sys
 import time
 import uuid
 
+limit = 64
+# Only start the full set of editor clients on an explicitly sized test host.
+guests = int(os.getenv("SSW_TEST_GUESTS", "8"))
+if not 2 <= guests <= limit:
+    raise ValueError("SSW_TEST_GUESTS must be between 2 and 64")
 root = Path(__file__).resolve().parents[2]
 run = root / "Saved" / "FlightWSL" / ("capacity-" + time.strftime("%Y%m%d-%H%M%S"))
 run.mkdir(parents=True)
@@ -91,7 +96,7 @@ try:
                      "-server", "-SSWFractalVerseServer", "-MULTIHOME=127.0.0.1", "-port=18983",
                      "-FractalVerseInstance=" + instance, "-FractalVerseSaveDir=" + str(world),
                      "-FractalVerseTestSeconds=2400", *common("server")], exe.parent)
-    wait_for("Dedicated server ready", lambda: status().get("checkpointReady") and status().get("maximumClients") == 8)
+    wait_for("Dedicated server ready", lambda: status().get("checkpointReady") and status().get("maximumClients") == limit)
     client("p1", ["-FractalVerseProbeTransfer"])
     wait_for("Guest snapshots and denied transfer", lambda: received("p1") and "accepted=0" in log("p1"))
     client("incompatible", protocol=2)
@@ -99,26 +104,27 @@ try:
     stop("incompatible")
     variants = {2: ["-PktIncomingLagMin=80", "-PktIncomingLagMax=160", "-PktIncomingLoss=5"],
                 3: ["-PktOrder=1"], 4: ["-PktDup=5"], 5: ["-PktLoss=5"]}
-    for number in range(2, 9):
+    for number in range(2, guests + 1):
         name = f"p{number}"
         client(name, variants.get(number, []))
         wait_for(f"{number} simultaneous guests", lambda: status().get("connectedClients") == number and received(name), 300)
-    (run / "eight.json").write_text(json.dumps(status(), indent=2))
-    offset = len(log("server"))
-    client("overflow")
-    def refused():
-        # Only the new login refusal counts. An earlier protocol rejection and
-        # unrelated strings such as "fullscreen" cannot satisfy this check.
-        lines = (log("server")[offset:] + "\n" + log("overflow")).lower().splitlines()
-        return any(("prelogin failure:" in line or "failure received" in line or "failure message" in line)
-                   and ("full" in line or "gamefull" in line) for line in lines)
-    wait_for("Ninth guest refused", refused)
-    stop("overflow")
-    assert status()["connectedClients"] == 8
-    stop("p8")
-    wait_for("Abandoned slot released", lambda: status().get("connectedClients") == 7)
+    (run / f"guests-{guests}.json").write_text(json.dumps(status(), indent=2))
+    if guests == limit:
+        offset = len(log("server"))
+        client("overflow")
+        def refused():
+            # Only the new login refusal counts. An earlier protocol rejection and
+            # unrelated strings such as "fullscreen" cannot satisfy this check.
+            lines = (log("server")[offset:] + "\n" + log("overflow")).lower().splitlines()
+            return any(("prelogin failure:" in line or "failure received" in line or "failure message" in line)
+                       and ("full" in line or "gamefull" in line) for line in lines)
+        wait_for("Guest 65 refused", refused)
+        stop("overflow")
+    assert status()["connectedClients"] == guests
+    stop(f"p{guests}")
+    wait_for("Abandoned slot released", lambda: status().get("connectedClients") == guests - 1)
     client("rejoin")
-    wait_for("Eight guests after reconnect", lambda: status().get("connectedClients") == 8 and received("rejoin"))
+    wait_for(f"{guests} guests after reconnect", lambda: status().get("connectedClients") == guests and received("rejoin"))
     (run / "rejoined.json").write_text(json.dumps(status(), indent=2))
 finally:
     for name in list(processes):

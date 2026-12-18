@@ -211,6 +211,7 @@ void AFractalVerseGameMode::InitGame(const FString& MapName,const FString& Optio
 {
     Super::InitGame(MapName,Options,Error);
     if (GameSession) { GameSession->MaxPlayers=FFractalVerseStatus::ClientLimit; GameSession->MaxSpectators=0; }
+    UE_LOG(LogTemp, Display, TEXT("[FractalVerse] Client limit: %d"), FFractalVerseStatus::ClientLimit);
 }
 void AFractalVerseGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& Error)
 {
@@ -218,7 +219,7 @@ void AFractalVerseGameMode::PreLogin(const FString& Options, const FString& Addr
     if (!Error.IsEmpty()) return;
     if (UGameplayStatics::GetIntOption(Options,TEXT("FractalVerseProtocol"),0)!=1)
     { Error=TEXT("FractalVerse client protocol does not match this server."); return; }
-    if (GetNumPlayers()+GetNumSpectators()>=FFractalVerseStatus::ClientLimit) { Error=TEXT("FractalVerse is full (8 clients)."); return; }
+    if (GetNumPlayers()+GetNumSpectators()>=FFractalVerseStatus::ClientLimit) { Error=FString::Printf(TEXT("FractalVerse is full (%d clients)."),FFractalVerseStatus::ClientLimit); return; }
     // This first phase is local only; no EOS registration, arena lobby or public listener.
     FString Host, Port;
     const bool HasPort = Address.Split(TEXT(":"), &Host, &Port);

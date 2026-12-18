@@ -127,7 +127,7 @@ USTRUCT()
 struct FFractalVerseStatus
 {
     GENERATED_BODY()
-    static constexpr int32 ClientLimit = 8;
+    static constexpr int32 ClientLimit = 64;
     UPROPERTY() int32 Protocol = 1;
     UPROPERTY() FGuid Universe;
     UPROPERTY() int64 Revision = 0;

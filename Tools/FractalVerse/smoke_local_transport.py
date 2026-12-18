@@ -32,7 +32,7 @@ try:
  if 'accepted=0' not in read(clientlog):raise RuntimeError('Unauthorized cargo probe was not rejected')
  print('Separate client received increasing authoritative revisions: '+str(statuses[-2:]),flush=True)
  discovery=json.loads((run/'World/status.json').read_text(encoding='utf-8-sig'))
- if discovery['maximumClients']!=8 or discovery['connectedClients']!=1 or not discovery.get('players'):raise RuntimeError('Server discovery client count/cap mismatch')
+ if discovery['maximumClients']!=64 or discovery['connectedClients']!=1 or not discovery.get('players'):raise RuntimeError('Server discovery client count/cap mismatch')
  (run/'server-discovery.json').write_text(json.dumps(discovery,indent=2))
  client.terminate();client.wait(timeout=20)
  (run/'World/shutdown.request').write_text(discovery['instance'])
