@@ -61,7 +61,10 @@ void ANativeTerrainActor::SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere, floa
     if (SurfaceAtmosphere)
         SurfaceAtmosphere->SetVisibility(bEnabled && bOwnAtmosphere);
     if (SurfaceClouds)
-        SurfaceClouds->SetVisibility(bEnabled && bOwnAtmosphere);
+    {
+        SurfaceClouds->SetVisibility(bEnabled && bOwnAtmosphere && (!ClimateRegion ||
+            HyperBiomes::Match(Climate.Biome).HasSurfaceWeather()) && (!ClimateRegion || Climate.WeatherState != Weather::CLEAR));
+    }
     if (SurfaceSun)
     {
         SurfaceSun->SetWorldRotation((-SurfaceSunDirection).Rotation());
@@ -129,7 +132,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
 
         HyperSurfaceWeather::ApplyForecast(Climate, Region->GetWeather());
 
-        auto* Layer=Live ? Live->FindComponentByClass<UVolumetricCloudComponent>() : nullptr;
+        auto* Layer=Live ? Live->FindComponentByClass<UVolumetricCloudComponent>() : SurfaceClouds.Get();
         if (Layer!=MissionCloud.Get())
         {
             ReleaseMissionCloud();
@@ -139,12 +142,12 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
                 OriginalBase=Layer->LayerBottomAltitude;
                 OriginalDepth=Layer->LayerHeight;
                 OriginalSamples=Layer->ViewSampleCountScale;
-                bOriginalVisible=Layer->IsVisible();
+                bOriginalVisible=Layer==SurfaceClouds.Get() || Layer->IsVisible();
             }
         }
         if (Layer)
         {
-            const auto Sky=HyperSurfaceWeather::CloudLayer(Climate,Region->GetWeather().Ceiling());
+            const auto Sky=HyperSurfaceWeather::SurfaceLayer(Climate,Region->GetWeather(),SurfaceElevationMetres);
             Layer->SetVisibility(bOriginalVisible && Sky.bVisible);
             if (Sky.bVisible)
             {

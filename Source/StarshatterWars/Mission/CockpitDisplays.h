@@ -22,8 +22,12 @@ private:
     TWeakObjectPtr<UWidgetComponent> ControlSurface;
     TSharedPtr<class SCockpitMiniControls> ControlWidget;
     TWeakObjectPtr<UStaticMeshComponent> Mesh;
+    TOptional<FVector> MountedScale;
+    bool bWasAbsoluteScale = false;
     TArray<TWeakObjectPtr<UWidgetComponent>> Panels;
     TStrongObjectPtr<UMaterialInterface> OriginalHUD;
     int32 OriginalHUDSlot = INDEX_NONE;
+    TStrongObjectPtr<UMaterialInterface> OriginalCanopy;
+    int32 CanopySlot = INDEX_NONE;
     TStrongObjectPtr<UTexture2D> Blank;
 };

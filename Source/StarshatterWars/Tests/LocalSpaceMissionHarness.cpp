@@ -123,12 +123,13 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
         {
             Sim* Simulation = Sim::GetSim();
             Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
-            if (Pilot && FParse::Param(FCommandLine::Get(), TEXT("SSWCarrierReview")))
+            const bool bGateReview=FParse::Param(FCommandLine::Get(), TEXT("SSWGateCockpitQA"));
+            if (Pilot && (bGateReview || FParse::Param(FCommandLine::Get(), TEXT("SSWCarrierReview"))))
             {
                 const int32 Phase = int32(Pilot->GetFlightPhase());
                 const bool Transition = Phase != LastPhase;
                 ++Sample;
-                if (Transition || Sample % 6 == 0)
+                if (!bGateReview && (Transition || Sample % 6 == 0))
                 {
                     UE_LOG(LogTemp, Display, TEXT("[CarrierQA] sample=%d phase=%d launch=%d inbound=%d auto=%d location=%s"),
                         Sample,Phase,Simulation->CanRequestPlayerCarrierLaunch(), Pilot->GetInbound()!=nullptr,
@@ -148,7 +149,7 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
                 }
                 if (!FlightStarted && Simulation->CanRequestPlayerCarrierLaunch())
                     Simulation->RequestPlayerCarrierLaunch();
-                if (FlightStarted && Now - FlightStarted > 15. && !bReturning && Pilot->CanRequestAutoLand())
+                if (!bGateReview && FlightStarted && Now - FlightStarted > 15. && !bReturning && Pilot->CanRequestAutoLand())
                 {
                     bReturning = Pilot->SetAutoLand(true);
                     UE_LOG(LogTemp,Display,TEXT("[CarrierQA] requested return accepted=%d"),bReturning);

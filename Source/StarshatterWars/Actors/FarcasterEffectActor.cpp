@@ -121,24 +121,26 @@ void AFarcasterEffectActor::SetPortalScale(float Fraction)
         ProceduralTunnel=GetWorld()->SpawnActor<ATravelVortexActor>(Spawn);
         if (auto* Tunnel=ProceduralTunnel.Get())
         {
-            float Radius=SSWTravelEffects::GateFallbackRadius;
-            if (const auto* Gate=Cast<AShipActor>(GetParentActor()); Gate && Gate->HullMesh)
-            {
-                // Mesh bounds are already in presentation units.
-                const double GateWidth=Gate->HullMesh->Bounds.BoxExtent.Y;
-                if(FMath::IsFinite(GateWidth)&&GateWidth>0)
-                    Radius=FMath::Clamp(float(GateWidth*.65),SSWTravelEffects::GateFallbackRadius,50000.f);
-            }
+            // The warp frame is a rotated child with its own art scale. The
+            // parent ship bounds include the pylons and are not the aperture.
+            const float LocalRadius=AuthoredScales.Num() ? float(FMath::Abs(AuthoredScales[0].Y)*44.) : 0.f;
+            const float Radius=FMath::Max(SSWTravelEffects::GateFallbackRadius,
+                LocalRadius*float(FMath::Abs(GetActorScale3D().Y)));
             Tunnel->Configure(Radius,Radius*4.f);
             Tunnel->AttachToActor(this,FAttachmentTransformRules::KeepWorldTransform);
             Tunnel->GetRootComponent()->SetAbsolute(false,false,true);
-            Tunnel->SetActorRelativeLocation(FVector::ZeroVector);
+            // The generated tube is centred on its origin. Start at the
+            // opening rather than extending halfway out towards the pilot.
+            Tunnel->SetActorRelativeLocation(FVector(LocalRadius*2.f,0,0));
             Tunnel->SetActorRelativeRotation(FRotator(-90,0,0));
             Tunnel->SetActorScale3D(FVector::OneVector);
         }
     }
     if (auto* Tunnel=ProceduralTunnel.Get())
-        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier);
+    {
+        Tunnel->SetActorScale3D(FVector(OpeningFraction,OpeningFraction,1.f));
+        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier * .12f);
+    }
     SetActorTickEnabled(OpeningFraction>0.f);
     if (OpeningFraction>0.f && !bWasOpen)
     {
@@ -181,7 +183,7 @@ void AFarcasterEffectActor::SetArrivalAppearance(bool bArrival)
 {
     bArrivalEffect=bArrival;
     if (auto* Tunnel=ProceduralTunnel.Get())
-        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier);
+        Tunnel->SetEnvelope(bArrivalEffect,OpeningFraction,SSWTravelEffects::GateEmissiveMultiplier * .12f);
     const TCHAR* Blue=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleBlue.MI_WarpEffect_CircleBlue");
     const TCHAR* Green=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleGreen.MI_WarpEffect_CircleGreen");
     const TCHAR* Red=TEXT("/Game/WarpGates/Materials/Effects/MI_WarpEffect_CircleRed.MI_WarpEffect_CircleRed");

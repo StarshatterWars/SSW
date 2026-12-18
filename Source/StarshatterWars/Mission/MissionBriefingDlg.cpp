@@ -5202,6 +5202,11 @@ void UMissionBriefingDlg::UpdateMissionTargetCamera()
     const double Delta=FMath::Clamp(Now-MissionTargetLastUpdate,0.0,0.1);
     MissionTargetLastUpdate=Now;
     if (!MissionCameraRig) MissionCameraRig = MakeShared<FMissionCameraRig>();
+#if WITH_EDITOR && WITH_DEV_AUTOMATION_TESTS
+    static const bool bReviewCockpit = FParse::Param(FCommandLine::Get(),TEXT("SSWGateCockpitQA"));
+    if (bReviewCockpit && PC->GetWorld()->GetNetMode()==NM_Standalone)
+        MissionCameraRig->SetMode(FMissionCameraRig::Cockpit);
+#endif
     MissionCameraRig->Tick(PC, MissionPreviewCamera.Get(), Visual, Player, Region,
         Cast<AShipActor>(SelectedMissionTarget.Get()), Delta, MissionTargetZoomDistance);
 }

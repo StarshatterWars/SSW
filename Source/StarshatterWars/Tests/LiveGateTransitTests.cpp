@@ -120,4 +120,106 @@ bool FLiveGateTransitTest::RunTest(const FString&)
     RoundTrip("Trellis","Khaital");
     return !HasAnyErrors();
 }
+#if WITH_EDITOR
+#include "FighterActor.h"
+#include "Components/ChildActorComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "FarcasterEffectActor.h"
+#include "ShipActor.h"
+#include "Engine/GameViewportClient.h"
+#include "Containers/Ticker.h"
+#include "Misc/CoreDelegates.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
+
+namespace
+{
+    // An isolated presentation test. The separate LiveGate test owns the transfer assertions.
+    static const FDelegateHandle GateReviewStart = FCoreDelegates::GetOnPostEngineInit().AddLambda([]
+    {
+        if (GIsEditor || !FParse::Param(FCommandLine::Get(),TEXT("SSWGateCockpitQA"))) return;
+        FTSTicker::GetCoreTicker().AddTicker(TEXT("GateCockpitReview"),0.f,
+            [Frame=0, Gate=TWeakObjectPtr<AShipActor>(), Portal=TWeakObjectPtr<AFarcasterEffectActor>()](float) mutable
+        {
+            Sim* Simulation = Sim::GetSim();
+            Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+            auto* Hull = Pilot ? Pilot->GetNativePresentation() : nullptr;
+            UWorld* World = Hull ? Hull->GetWorld() : nullptr;
+            auto* PC = World ? World->GetFirstPlayerController() : nullptr;
+            if (!PC || !PC->PlayerCameraManager || World->GetNetMode()!=NM_Standalone ||
+                Pilot->GetFlightPhase()!=EOPSMode::ACTIVE) return true;
+            if (!Cast<AFighterActor>(Hull) || !Cast<AFighterActor>(Hull)->IsCockpitViewActive()) return true;
+            ++Frame;
+            if (Frame==1) UE_LOG(LogTemp,Display,TEXT("[GateQA] Pilot %hs craft=%s"),Pilot->GetName(),*Hull->GetName());
+            if (Frame<150) return true;
+            const int32 Step=(Frame-150)%130;
+            const int32 Pass=(Frame-150)/130;
+            const TCHAR* Routes[]={TEXT("Nero_Lornas"),TEXT("Lornas_Nero"),TEXT("Trellis_Khaital"),TEXT("Khaital_Trellis")};
+            if (Pass>=4) { FPlatformMisc::RequestExit(false); return false; }
+            const FVector Eye=PC->PlayerCameraManager->GetCameraLocation();
+            const FRotator View=PC->PlayerCameraManager->GetCameraRotation();
+            if (Step==0)
+            {
+                const bool bMarakan=Pass%2!=0;
+                UClass* Class=LoadClass<AShipActor>(nullptr,bMarakan ?
+                    TEXT("/Game/Models/Farcaster2/BP_Farcaster2.BP_Farcaster2_C") :
+                    TEXT("/Game/Models/Farcaster/BP_Farcaster.BP_Farcaster_C"));
+                FActorSpawnParameters Params;
+                Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+                Params.ObjectFlags|=RF_Transient;
+                if (Class) Gate=World->SpawnActor<AShipActor>(Class,Eye+View.Vector()*100000.,View,Params);
+                if (Gate.IsValid())
+                {
+                    Gate->SetActorEnableCollision(false);
+                    for (auto* Child : TInlineComponentArray<UChildActorComponent*>(Gate.Get()))
+                        if (auto* FX=Cast<AFarcasterEffectActor>(Child->GetChildActor())) Portal=FX;
+                }
+            }
+            if (!Gate.IsValid() || !Portal.IsValid())
+            {
+                UE_LOG(LogTemp,Error,TEXT("[GateQA] Missing gate presentation"));
+                FPlatformMisc::RequestExitWithStatus(false,3);
+                return false;
+            }
+            const FTransform Mount=Portal->GetActorTransform().GetRelativeTransform(Gate->GetActorTransform());
+            if (Step==0) UE_LOG(LogTemp,Display,TEXT("[GateQA] Mount %s bounds=%s"),*Mount.ToString(),*Gate->GetComponentsBoundingBox(true,true).GetExtent().ToString());
+            const float Radius=FMath::Abs(Portal->GetActorScale3D().Y)*3200.f;
+            const float Distance=Radius*FMath::Lerp(4.f,1.9f,FMath::Clamp(Step/65.f,0.f,1.f));
+            const FQuat Rotation=View.Quaternion()*Mount.GetRotation().Inverse();
+            Gate->SetActorLocationAndRotation(Eye+View.Vector()*Distance-Rotation.RotateVector(
+                Mount.GetLocation()*Gate->GetActorScale3D()),Rotation);
+            if (Step>=36 && Step<59) Portal->SetOpening((Step-35)/23.f);
+            if (Step==59) Portal->FlashDeparture();
+            if (Step==76) Portal->FlashArrival();
+            if (Step>82 && Step<108) Portal->SetOpening((108-Step)/26.f);
+            if (Step==108) Portal->ClosePortal();
+            if (Step==33 || Step==49 || Step==60 || Step==78 || Step==98 || Step==121)
+            {
+                auto* MountComponent=CastChecked<AFighterActor>(Hull)->CockpitComponent.Get();
+                AActor* Cabin=MountComponent ? MountComponent->GetChildActor() : nullptr;
+                UE_LOG(LogTemp,Display,TEXT("[GateQA] cabin=%s hidden=%d visible=%d rendered=%d offset=%.3f near=%.3f"),
+                    *GetNameSafe(Cabin),!Cabin || Cabin->IsHidden(),MountComponent && MountComponent->IsVisible(),
+                    Cabin && Cabin->WasRecentlyRendered(.25f),MountComponent ? FVector::Dist(Eye,MountComponent->GetComponentLocation()) : -1.,
+                    PC->PlayerCameraManager->GetCameraCacheView().PerspectiveNearClipPlane);
+                if(Cabin && Step==33)
+                {
+                    for (auto* Part:TInlineComponentArray<UPrimitiveComponent*>(Cabin))
+                        UE_LOG(LogTemp,Display,TEXT("[CabinQA] %s pos=%s scale=%s rot=%s visible=%d hidden=%d recent=%d masked=%d"),
+                            *Part->GetName(),*View.UnrotateVector(Part->GetComponentLocation()-Eye).ToString(),
+                            *Part->GetComponentScale().ToString(),*(Part->GetComponentRotation()-View).ToString(),
+                            Part->IsVisible(),int(Part->bHiddenInGame),Part->WasRecentlyRendered(.25f),PC->HiddenActors.Contains(Cabin));
+                }
+                FString Name=FString::Printf(TEXT("Cockpit_%d_%s_%03d.png"),Pass,Routes[Pass],Step);
+                UE_LOG(LogTemp,Display,TEXT("[GateQA] %s cockpit=%d arrival=%d scale=%s"),*Name,
+                    Cast<AFighterActor>(Hull) && Cast<AFighterActor>(Hull)->IsCockpitViewActive(),Portal->IsArrivalEffect(),*Gate->GetActorScale3D().ToString());
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/Name),true,false);
+            }
+            if (Step==129) { Gate->Destroy(); Gate.Reset(); Portal.Reset(); }
+            return true;
+        });
+    });
+}
+#endif
 #endif

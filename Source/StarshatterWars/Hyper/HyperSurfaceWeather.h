@@ -32,6 +32,30 @@ namespace HyperSurfaceWeather
         }
     }
 
+    // Forecast bases are local metres AGL. UE measures the shell from the
+    // atmosphere's reference sphere, so convert at the observer, never the aircraft.
+    inline FCloudLayer SurfaceLayer(const FPlanetClimateSample& Climate, const Weather& W, double Ground)
+    {
+        FCloudLayer Layer = CloudLayer(Climate,W.Ceiling());
+        if (!Layer.bVisible) return Layer;
+        if (W.FrontStrength() >= 0.)
+        {
+            const float Moist = float(FMath::Clamp(W.RelativeHumidity(),0.,1.));
+            const float Cover = float(FMath::Clamp(W.CloudCover(),0.,1.));
+            switch (Climate.WeatherState)
+            {
+            case Weather::FOG: Layer.BaseMetres = 250.f; break;
+            case Weather::STORM: Layer.BaseMetres = FMath::Lerp(1500.f,450.f,Moist); break;
+            case Weather::OVERCAST: Layer.BaseMetres = FMath::Lerp(2200.f,750.f,Moist); break;
+            case Weather::MODERATE_CLOUDS: Layer.BaseMetres = FMath::Lerp(4800.f,2400.f,Cover); break;
+            case Weather::HIGH_CLOUDS: Layer.BaseMetres = FMath::Lerp(10500.f,8000.f,float(FMath::Clamp(W.CirrusCover(),0.,1.))); break;
+            default: break;
+            }
+        }
+        Layer.BaseMetres = FMath::Max(1.f, Layer.BaseMetres + float(Ground));
+        return Layer;
+    }
+
     // Apply once to a fresh climate sample, after local terrain adjustments.
     inline void ApplyForecast(FPlanetClimateSample& Climate, const Weather& Conditions)
     {

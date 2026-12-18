@@ -8,24 +8,42 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates")) return 2;
+        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky")) return 2;
         var project = Path.GetFullPath("StarshatterWars.uproject");
         string folder = Path.GetFullPath(args[2]);
         string engine = Path.GetFullPath(args[3]);
         Directory.CreateDirectory(folder);
         var binary=Path.Combine(engine,"StarshatterWars","Binaries","Win64","StarshatterWars.exe");
         bool packaged=File.Exists(binary);
+        if (packaged && (args[1] is "cockpit-gates" or "janek-sky")) return 2;
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);
-        using var link = args[1] is "guest" or "gates" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
+        if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
+        using var link = args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
         else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
             "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython","-corelimit=2","-NoLiveCoding",
             "-UserDir="+Path.Combine(folder,"User"),"-abslog="+Path.Combine(folder,"client.log")})
             start.ArgumentList.Add(argument);
-        if (args[1]=="gates")
+        if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (args[1] is "cockpit-gates" or "janek-sky"))
+            start.ArgumentList.Add("-RenderOffscreen");
+        if (args[1]=="janek-sky")
+        {
+            foreach(var arg in new[]{"-windowed","-ResX=1280","-ResY=720","-unattended","-NoVSync",
+                "-ddc=InstalledNoZenLocalFallback","-ExecCmds=t.MaxFPS 24,r.VolumetricCloud 1","-SSWJanekCloudQA"})
+                start.ArgumentList.Add(arg);
+        }
+        else if (args[1]=="cockpit-gates")
+        {
+            foreach(var arg in new[]{"-windowed","-ResX=1280","-ResY=720","-unattended","-NoVSync",
+                "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
+                "-ddc=InstalledNoZenLocalFallback","-ExecCmds=t.MaxFPS 30","-SSWPerfCapture","-SSWPerfMission=11",
+                "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=8","-SSWPerfSeconds=55","-SSWGateCockpitQA"})
+                start.ArgumentList.Add(arg);
+        }
+        else if (args[1]=="gates")
         {
             foreach(var arg in new[]{"-NullRHI","-unattended","-NoSound","-ExecCmds=Automation RunTests Starshatter.Travel.LiveGate",
                 "-TestExit=Automation Test Queue Empty","-ReportExportPath="+Path.Combine(folder,"report")})

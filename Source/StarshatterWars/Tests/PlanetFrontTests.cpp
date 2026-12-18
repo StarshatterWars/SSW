@@ -141,6 +141,24 @@ bool FGlobalFrontTest::RunTest(const FString&)
     WeatherModel.ApplyState(Weather::CLEAR);
     TestTrue(TEXT("Scripted state clears forecast"),WeatherModel.FrontStrength()<0. &&
         WeatherModel.CloudCover()==0. && WeatherModel.WindAtHeight(12000.).IsZero());
+    FPlanetClimateSample LayerSample;
+    LayerSample.Biome=TEXT("Forest");
+    PlanetFront::FSample Forecast;
+    Forecast.Humidity=.8;
+    Forecast.Strength=.7;
+    float Previous=0;
+    for (Weather::STATE State : {Weather::STORM, Weather::MODERATE_CLOUDS, Weather::HIGH_CLOUDS})
+    {
+        Forecast.State=State;
+        Weather W;
+        W.ApplyForecast(Forecast,false);
+        LayerSample.WeatherState=State;
+        const auto Low=HyperSurfaceWeather::SurfaceLayer(LayerSample,W,0.);
+        const auto High=HyperSurfaceWeather::SurfaceLayer(LayerSample,W,1850.);
+        TestTrue(TEXT("Storm, mid and cirrus bases rise in order"),Low.bVisible && Low.BaseMetres>Previous);
+        TestTrue(TEXT("Same AGL above elevated terrain"),FMath::IsNearlyEqual(High.BaseMetres-Low.BaseMetres,1850.f,.01f));
+        Previous=Low.BaseMetres;
+    }
     StarSystem System("Janus",FVector::ZeroVector);
     auto* Planet = new OrbitalBody(&System,"Janek",Orbital::PLANET,6.e24,5.4e6,0);
     System.AddBody(Planet);
@@ -313,6 +331,101 @@ bool FOrbitalWeatherRenderTest::RunTest(const FString&)
         }
     }
     return true;
+}
+#endif
+#if WITH_EDITOR
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerStart.h"
+#include "GameFramework/PlayerController.h"
+#include "WorldScapeRoot.h"
+#include "Misc/CoreDelegates.h"
+#include "Containers/Ticker.h"
+
+namespace
+{
+    static const FDelegateHandle JanekCloudReview = FCoreDelegates::GetOnPostEngineInit().AddLambda([]
+    {
+        if (GIsEditor || !FParse::Param(FCommandLine::Get(),TEXT("SSWJanekCloudQA"))) return;
+        FTSTicker::GetCoreTicker().AddTicker(TEXT("JanekCloudReview"),0.f,
+            [Frame=0, Eye=TWeakObjectPtr<ACameraActor>(),Ground=0.](float) mutable
+        {
+            if (++Frame>540) { FPlatformMisc::RequestExit(false); return false; }
+            UWorld* World=GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetWorld() : nullptr;
+            if (!World || !World->HasBegunPlay() || World->GetNetMode()!=NM_Standalone ||
+                !World->GetMapName().Contains(TEXT("JanekWorldScapeDemoTest")) || Frame<60) return true;
+            auto* PC=World->GetFirstPlayerController();
+            if (!PC) return true;
+            TActorIterator<APlayerStart> Start(World);
+            if (!Start) return true;
+            const FVector Site=Start->GetActorLocation();
+            AWorldScapeRoot* Planet=nullptr;
+            double Nearest=DBL_MAX;
+            for (TActorIterator<AWorldScapeRoot> It(World); It; ++It)
+            {
+                const double Gap=FMath::Abs(It->GetPawnAltitude(Site));
+                if (Frame==60) UE_LOG(LogTemp,Display,TEXT("[JanekQA] %s gap=%g radius=%g"),*It->GetName(),Gap,It->PlanetScale);
+                if (Gap<Nearest && It->PlanetScale>0.) { Nearest=Gap; Planet=*It; }
+            }
+            if (!Planet) return true;
+            if (!Eye.IsValid())
+            {
+                const FVector Up=Planet->bFlatWorld ? FVector::UpVector : (Site-Planet->GetActorLocation()).GetSafeNormal();
+                const double Units=Planet->PlanetScale/5400000.;
+                const double Height=Planet->GetGroundHeight(Site);
+                Ground=Height/Units;
+                const FVector Base=Nearest<50000. ? Site : Site-Up*(Planet->GetPawnAltitude(Site)+Planet->OceanHeight-Height);
+                FVector Forward=FVector::VectorPlaneProject(Start->GetActorForwardVector(),Up).GetSafeNormal();
+                const FRotator View=FRotationMatrix::MakeFromXZ(Forward+.25*Up,Up).Rotator();
+                Eye=World->SpawnActor<ACameraActor>(Base+Up*2.*Units,View);
+                if (!Eye.IsValid()) return false;
+                Eye->GetCameraComponent()->SetFieldOfView(85.f);
+                UE_LOG(LogTemp,Display,TEXT("[JanekQA] Site %s eye %s ground %.1fm units %.3f"),*Site.ToString(),*Eye->GetActorLocation().ToString(),Ground,Units);
+            }
+            if (PC->GetViewTarget()!=Eye.Get()) PC->SetViewTarget(Eye.Get());
+            const int Pass=(Frame-60)/150, Step=(Frame-60)%150;
+            if (Pass>2) { FPlatformMisc::RequestExit(false); return false; }
+            if (Step==0)
+            {
+                const Weather::STATE Target[]={Weather::MODERATE_CLOUDS,Weather::OVERCAST,Weather::HIGH_CLOUDS};
+                const auto Survey=UHyperClimateLibrary::GetPlanetSurvey(TEXT("Janus"),TEXT("Janek"));
+                const auto* Table=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_Planets.DT_Planets"));
+                if (!Table) return false;
+                TArray<FPlanet*> Rows; Table->GetAllRows<FPlanet>(TEXT("Janek sky"),Rows);
+                auto* Row=Rows.FindByPredicate([](const FPlanet* P){return P && P->Name==TEXT("Janek");});
+                if (!Row || (*Row)->Rot<=0.) return false;
+                Weather::FForcing Input{FCrc::StrCrc32(TEXT("Janus/Janek")),(*Row)->Radius,0.,
+                    UE_DOUBLE_TWO_PI/((*Row)->Rot*3600.),Survey.MeanHumidity,Survey.MeanCelsius,0.,FVector(.4,.1,.9).GetSafeNormal(),false};
+                Weather W;
+                for (int I=0; I<4096;++I)
+                {
+                    Input.Time=I*900.;
+                    W.ApplyForecast(Weather::ForecastAt(Input,FVector(.94,.1,.32),Ground),false);
+                    if (W.State()==Target[Pass]) break;
+                }
+                FPlanetClimateSample Climate; Climate.Biome=TEXT("Forest");
+                HyperSurfaceWeather::ApplyForecast(Climate,W);
+                const auto Sky=HyperSurfaceWeather::SurfaceLayer(Climate,W,Ground);
+                for (TObjectIterator<UVolumetricCloudComponent> It; It; ++It)
+                {
+                    if (It->GetWorld()!=World || !It->IsRegistered()) continue;
+                    const float Scale=Planet->PlanetScale/5400000.f/100000.f;
+                    It->SetLayerBottomAltitude(Sky.BaseMetres*Scale);
+                    It->SetLayerHeight(Sky.DepthMetres*Scale);
+                    It->SetVisibility(Sky.bVisible);
+                    UE_LOG(LogTemp,Display,TEXT("[JanekQA] pass=%d state=%d AGL=%.0f depth=%.0f kmScale=%g time=%.0f"),
+                        Pass,int(W.State()),Sky.BaseMetres-Ground,Sky.DepthMetres,Scale,Input.Time);
+                }
+            }
+            if (Step==120) FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectSavedDir()/FString::Printf(TEXT("JanekSky%d.png"),Pass)),false,false);
+            return true;
+        });
+    });
 }
 #endif
 #endif
