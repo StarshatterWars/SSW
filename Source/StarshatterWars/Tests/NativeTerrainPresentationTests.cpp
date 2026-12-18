@@ -286,4 +286,47 @@ bool FSSWSlopeBound::RunTest(const FString&)
     AddInfo(FString::Printf(TEXT("Habitat slope screening: %d of %d synthetic decisions skip both height queries"),Screened,Compared));
     return Screened>0;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWHyperCatalog,"Starshatter.Terrain.HyperBiomeCatalog",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FSSWHyperCatalog::RunTest(const FString&)
+{
+    using Family=HyperBiomes::EFamily;
+    HyperBiomes::FPalette Shore;
+    Shore.Add(TEXT("Grassland")); Shore.Add(TEXT("Aquatic"));
+    TestTrue(TEXT("Open water does not authorize wetlands"),Shore.bOpenWater && Shore.bMeadow && !Shore.bMarsh);
+    HyperBiomes::FPalette Marsh;
+    Marsh.Add(TEXT("Wetland"));
+    TestTrue(TEXT("Wetland mixes two families without spawning open water or dry meadow"),
+        Marsh.Has(Family::Aquatic) && Marsh.Has(Family::Grassland) && Marsh.bMarsh && !Marsh.bOpenWater && !Marsh.bMeadow);
+    TestTrue(TEXT("Alpine uses Tundra"),HyperBiomes::Match(TEXT("Alpine")).Has(Family::Tundra));
+    TestFalse(TEXT("Unknown biome flagged"),Marsh.Add(TEXT("Unknown")));
+    FString Source;
+    TSharedPtr<FJsonObject> Data;
+    if (!FFileHelper::LoadFileToString(Source,*(FPaths::ProjectContentDir()/TEXT("GameData/Galaxy/planet_biomes.json"))) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Source),Data) || !Data) return false;
+    int32 Bodies=0,Surface=0;
+    for (const auto& Entry:Data->GetArrayField(TEXT("bodies")))
+    {
+        const auto& Row=Entry->AsObject();
+        HyperBiomes::FPalette Palette;
+        bool Gas=false,Barren=false;
+        for (const auto& Item:Row->GetArrayField(TEXT("biomes")))
+        {
+            const FName Name(*Item->AsString());
+            if (!Palette.Add(Name)) return false;
+            Gas|=Name==TEXT("GasGiant");
+            Barren|=Name==TEXT("Barren");
+        }
+        ++Bodies;
+        const auto Table=HyperPlanetClimate::BuildSurfaceTable(Row->GetStringField(TEXT("system")),Row->GetStringField(TEXT("body")));
+        if (Gas) { if (Table) return false; continue; }
+        if (!Table || Table->Rules.bMeadow!=Palette.bMeadow || Table->Rules.bMarsh!=Palette.bMarsh ||
+            Table->Rules.bForest!=Palette.Has(Family::Forest) || Table->Rules.bUpland!=Palette.Has(Family::Tundra) ||
+            Table->Rules.bDry!=(Barren || Palette.Has(Family::Desert)) || (Barren && Table->bVegetated)) return false;
+        ++Surface;
+    }
+    AddInfo(FString::Printf(TEXT("Hyper catalog: %d bodies mapped, %d solid surfaces"),Bodies,Surface));
+    return Bodies>0 && Surface>0;
+}
 #endif

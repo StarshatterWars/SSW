@@ -66,3 +66,17 @@ The source catalog is Content/GameData/Galaxy/planet_biomes.json. The climate lo
 WSFoliageWindow.h gives the active surface region a six-face address in body space. For Janek, level 11 has 2,048 cells per face edge. Janek Port is +Y (326, 1511) and the station is +Z (985, 1001). Addresses do not allocate a planet-sized array or replace the continuous climate lookup. Native scatter layers still use their own spacing, so crossing a small grass cell need not restart an entire forest. Empty results count as completed work. A layer refreshes on cell movement, re-entry into its altitude band or explicit regeneration. Use ForceRegenerateFoliage when changing masks outside the normal terrain refresh path.
 
 The first four RockyWorlds terrain LODs can reuse exact samples before live volumes and climate are applied. Use ws.ReuseTerrain 0 for a control run. The slot arrays are bounded by 2 MiB per cached LOD on this Win64 build. Collision meshes still use their own samples. Timing comparisons in Starshatter.Terrain.JanekGradeWaterClearance cover three warmed terrain noise passes with a 6 m step, not total frame time. Starshatter.Terrain.FoliageWindow checks dispatch counts. Starshatter.Terrain.HabitatSlopeBound checks conservative slope rejection against the full species calculation.
+
+## Hyper biome mapping
+
+The Hyper 5.0 donor in D:/Hyper-GameDev-Suite contains Content/Hyper/Core/WeatherManager/Datamodel/Enumerations/E_Biomes.uasset (SHA-256 33871F343AC090E37DD29F200B4B2F695BCF26D1F1DAA732BB855D822AF29DCA). Its five display names match Aquatic, Grassland, Forest, Desert and Tundra. HyperBiomes.h resolves those names once per catalog entry. C++ controls the local placement and weather rules independently of Blueprint enum ordinals.
+
+| SSW label | Treatment |
+| --- | --- |
+| Aquatic, Grassland, Forest, Desert, Tundra | Direct Hyper families |
+| Wetland | SSW marsh sub-biome combining Grassland and Aquatic traits. It does not create open water or authorize an entire dry meadow. |
+| Alpine | Tundra family with SSW's existing elevation and temperature profile |
+| Barren | Dry mineral terrain without Hyper vegetation or surface precipitation |
+| GasGiant | No terrain table |
+
+The JSON remains the authority for allowed labels. Weather uses the active family. Ocean geometry remains under the planet's WorldScape profile. The test Starshatter.Terrain.HyperBiomeCatalog checks every body against the loader and rejects unknown names.

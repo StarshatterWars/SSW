@@ -1,4 +1,5 @@
 #include "HyperPlanetClimate.h"
+#include "HyperBiomes.h"
 #include "WSClimateTable.h"
 
 #include "TerrainRegion.h"
@@ -34,6 +35,7 @@ namespace
     {
         double Temperature = -42.;
         double Humidity = .02;
+        HyperBiomes::FPalette Palette;
         TArray<FName> AllowedBiomes = {TEXT("Barren")};
     };
 
@@ -74,7 +76,12 @@ namespace
                         continue;
                     Climate.AllowedBiomes.Reset();
                     for (const auto& Biome : *Allowed)
-                        Climate.AllowedBiomes.Add(FName(*Biome->AsString()));
+                    {
+                        const FName Name(*Biome->AsString());
+                        if (Climate.Palette.Add(Name)) Climate.AllowedBiomes.AddUnique(Name);
+                        else UE_LOG(LogTemp,Warning,TEXT("Unknown biome %s on %s/%s"),*Name.ToString(),*System,*Body);
+                    }
+                    if (Climate.AllowedBiomes.IsEmpty()) continue;
                     Bodies.Add(ClimateKey(System, Body), MoveTemp(Climate));
                 }
             }
@@ -126,12 +133,13 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
     auto Table = MakeShared<FWSClimateTable,ESPMode::ThreadSafe>();
     auto& Rules=Table->Rules;
     Rules.Seed=FCrc::StrCrc32(*Key);
-    const auto& Allowed=Profile->AllowedBiomes;
-    Rules.bForest=Allowed.Contains(TEXT("Forest"));
-    Rules.bMeadow=Allowed.Contains(TEXT("Grassland"));
-    Rules.bMarsh=Allowed.Contains(TEXT("Wetland"));
-    Rules.bUpland=Allowed.Contains(TEXT("Tundra")) || Allowed.Contains(TEXT("Alpine"));
-    Rules.bDry=Allowed.Contains(TEXT("Desert")) || Allowed.Contains(TEXT("Barren"));
+    const auto& Palette=Profile->Palette;
+    using EFamily=HyperBiomes::EFamily;
+    Rules.bForest=Palette.Has(EFamily::Forest);
+    Rules.bMeadow=Palette.bMeadow;
+    Rules.bMarsh=Palette.bMarsh;
+    Rules.bUpland=Palette.Has(EFamily::Tundra);
+    Rules.bDry=Palette.Has(EFamily::Desert) || Profile->AllowedBiomes.Contains(TEXT("Barren"));
     using EKind=FWSBiomeRules::EKind;
     Rules.Species={
         {TEXT("Janek_Grass1"),EKind::Grass}, {TEXT("Janek_Rock1"),EKind::Stone},
@@ -142,8 +150,7 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
         {TEXT("SM_grass_medium_01_grass_medium_01_large_a_LOD0"),EKind::Grass},
         {TEXT("wjwwdbj_tier_2"),EKind::Lichen}, {TEXT("wfstchwaw_tier_2"),EKind::Moss},
         {TEXT("vimrfjsaw_tier_2"),EKind::Moss}};
-    Table->bVegetated = Profile->AllowedBiomes.Contains(TEXT("Forest")) ||
-        Profile->AllowedBiomes.Contains(TEXT("Grassland")) || Profile->AllowedBiomes.Contains(TEXT("Wetland"));
+    Table->bVegetated=Rules.bForest || Rules.bMeadow || Rules.bMarsh;
     constexpr int32 N = FWSClimateTable::N;
     // Fold Hyper's allowed climate profiles into a small per-body transfer table.
     // Static terrain deliberately excludes local time, weather and seasonal changes.
@@ -235,12 +242,13 @@ FPlanetClimateSample HyperPlanetClimate::Sample(FStringView System, FStringView 
     const double Day = FMath::Cos((Result.LocalHour - 14.) / 24. * UE_TWO_PI);
     Result.TemperatureCelsius = LongTermTemp + Day * 4. + Season * Latitude * .11;
     Result.Humidity = LongTermHumidity;
-    if (Result.Biome == TEXT("Barren") || Result.Biome == TEXT("GasGiant"))
+    const auto Family=HyperBiomes::Match(Result.Biome);
+    if (!Family.HasSurfaceWeather())
         return Result;
 
     if (WeatherState == Weather::STORM)
     {
-        Result.Precipitation = Result.Biome == TEXT("Desert") ? ESurfacePrecipitation::Sand
+        Result.Precipitation = Family.Has(HyperBiomes::EFamily::Desert) ? ESurfacePrecipitation::Sand
             : Result.TemperatureCelsius <= 1. ? ESurfacePrecipitation::Snow : ESurfacePrecipitation::HeavyRain;
         Result.Fog = .67;
         Result.Sunlight *= .48;
