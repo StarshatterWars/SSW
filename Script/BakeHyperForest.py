@@ -8,7 +8,7 @@ budgets = {
     "StaticMeshSpawner_6": (48, 18),
     "StaticMeshSpawner_8": (100, 115),
     "StaticMeshSpawner_10": (42, 14),
-    "StaticMeshSpawner_12": (380, 210),
+    "StaticMeshSpawner_12": (380, 164),
     "StaticMeshSpawner_20": (75, 185),
 }
 graph = ue.load_asset("/Game/Hyper/Environment_Building/Forest/BasicPCGForest/PCG_Forest_Example")

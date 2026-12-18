@@ -138,6 +138,7 @@ TSharedPtr<const FWSClimateTable, ESPMode::ThreadSafe> HyperPlanetClimate::Build
         {TEXT("Janek_Rock3"),EKind::Stone}, {TEXT("SM_wooden_stick"),EKind::Litter},
         {TEXT("SM_Fern_03"),EKind::Fern}, {TEXT("SM_Mushroom_Cluster"),EKind::Fungi},
         {TEXT("SM_ScotsPineTall_01"),EKind::Canopy},
+        {TEXT("SM_EuropeanHornbeam_Forest_09"),EKind::Canopy},
         {TEXT("SM_grass_medium_01_grass_medium_01_large_a_LOD0"),EKind::Grass},
         {TEXT("wjwwdbj_tier_2"),EKind::Lichen}, {TEXT("wfstchwaw_tier_2"),EKind::Moss},
         {TEXT("vimrfjsaw_tier_2"),EKind::Moss}};

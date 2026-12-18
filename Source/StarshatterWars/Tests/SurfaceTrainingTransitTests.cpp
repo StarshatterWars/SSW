@@ -120,7 +120,7 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  HyperForest::Install(*Globe);
  if (TestEqual(TEXT("One forest collection after reentry"),Globe->Foliages.Num(),Before+1))
  {
-     TestEqual(TEXT("Five Hyper spawners and three independent Fab scans"),Globe->Foliages.Last()->FoliageList.Num(),8);
+     TestEqual(TEXT("Five Hyper spawners, Hornbeam and three independent Fab scans"),Globe->Foliages.Last()->FoliageList.Num(),9);
      for (auto* Entry:Globe->Foliages.Last()->FoliageList)
      {
          const auto* Layer=Cast<UWorldScapeFoliagesAsset>(Entry);

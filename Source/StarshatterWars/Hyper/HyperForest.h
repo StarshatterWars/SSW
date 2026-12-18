@@ -21,6 +21,8 @@ namespace HyperForest
         static const FName Name(TEXT("HyperForest"));
         static constexpr FLayer Layers[]={
 #include "HyperForestLayers.inl"
+            // Share 210 tree candidates per 380 m sector with the baked pine selector.
+            {TEXT("/Game/EuropeanHornbeam/Geometry/SimpleWind/SM_EuropeanHornbeam_Forest_09.SM_EuropeanHornbeam_Forest_09"),380.f,46.f},
             // Independent Fab scans, separate from the advanced graph references.
             {TEXT("/Game/TerrainScans/wjwwdbj/wjwwdbj_tier_2/StaticMeshes/wjwwdbj_tier_2.wjwwdbj_tier_2"),210.f,7.f},
             {TEXT("/Game/TerrainScans/wfstchwaw/wfstchwaw_tier_2/StaticMeshes/wfstchwaw_tier_2.wfstchwaw_tier_2"),210.f,6.f},
