@@ -97,8 +97,8 @@
       "presentation": {
         "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
         "sunIntensityLux": 4.0,
-        "biomeProfile": "EarthLike",
-        "weatherProfile": "Temperate"
+        "biomeProfile": "Desert",
+        "weatherProfile": "Dust"
       }
     },
     {
@@ -148,8 +148,8 @@
       "presentation": {
         "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
         "sunIntensityLux": 4.0,
-        "biomeProfile": "EarthLike",
-        "weatherProfile": "Temperate"
+        "biomeProfile": "Coastal",
+        "weatherProfile": "Tropical"
       }
     },
     {
@@ -248,8 +248,8 @@
       "presentation": {
         "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
         "sunIntensityLux": 4.0,
-        "biomeProfile": "EarthLike",
-        "weatherProfile": "Temperate"
+        "biomeProfile": "Alpine",
+        "weatherProfile": "Cold"
       }
     },
     {
@@ -298,8 +298,8 @@
       "presentation": {
         "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
         "sunIntensityLux": 4.0,
-        "biomeProfile": "EarthLike",
-        "weatherProfile": "Temperate"
+        "biomeProfile": "Desert",
+        "weatherProfile": "ColdDust"
       }
     },
     {
@@ -348,8 +348,8 @@
       "presentation": {
         "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
         "sunIntensityLux": 4.0,
-        "biomeProfile": "EarthLike",
-        "weatherProfile": "Temperate"
+        "biomeProfile": "Desert",
+        "weatherProfile": "Dust"
       }
     },
     {
@@ -446,8 +446,8 @@
       "presentation": {
         "surfaceMaterial": "/Game/Maps/Ground/M_JanekGround.M_JanekGround",
         "sunIntensityLux": 4.0,
-        "biomeProfile": "EarthLike",
-        "weatherProfile": "Temperate"
+        "biomeProfile": "Volcanic",
+        "weatherProfile": "Corrosive"
       }
     },
     {

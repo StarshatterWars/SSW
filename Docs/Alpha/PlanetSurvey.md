@@ -14,7 +14,7 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Black | Blackout | planet | D | -26.8 | 0.6933 | Barren | Source only |
 | Borova | Amina | moon | P | -90.2 | 0.4126 | Barren | Game |
 | Borova | Bolus | moon | D | 52.8 | 2.122 | Barren | Game |
-| Borova | Borova | planet | K | 67.8 | 2.122 | Desert | Game |
+| Borova | Borova | planet | M | 15.0 | 2.122 | Grassland, Forest, Wetland, Aquatic, Alpine | Game |
 | Borova | Dana I | moon | P | -72.4 | 0.5974 | Barren | Game |
 | Borova | Dana II | moon | P | -72.4 | 0.5974 | Barren | Game |
 | Borova | Danova | planet | J | -62.1 | 0.5974 | GasGiant | Game |
@@ -34,11 +34,11 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Haiche | Corvus | moon | D | -104.6 | 0.1517 | Barren | Game |
 | Haiche | Cygnus | planet | J | -123.3 | 0.1517 | GasGiant | Game |
 | Haiche | Eiller | moon | D | -6.4 | 0.9526 | Barren | Game |
-| Haiche | Haiche | planet | K | -12.0 | 0.9526 | Tundra | Game |
+| Haiche | Haiche | planet | H | 15.3 | 0.9526 | Desert, Alpine | Game |
 | Haiche | Kala | moon | D | -133.7 | 0.07108 | Barren | Game |
 | Haiche | Tal Amin | planet | J | -149.2 | 0.07108 | GasGiant | Game |
 | Isham | Alin | moon | P | -69.3 | 0.201 | Tundra | Game |
-| Isham | Garden | planet | K | -6.7 | 0.7007 | Tundra | Game |
+| Isham | Garden | planet | M | 20.8 | 0.7007 | Aquatic, Forest, Wetland, Grassland, Alpine | Game |
 | Isham | Maia | moon | P | -47.9 | 0.322 | Tundra | Game |
 | Isham | Orpheus | moon | P | -69.3 | 0.201 | Tundra | Game |
 | Isham | Ramek | planet | J | -112.4 | 0.201 | GasGiant | Game |
@@ -73,11 +73,11 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Kolchev | Dmitri | moon | P | -78.6 | 0.1604 | Tundra | Game |
 | Kolchev | Dva | moon | D | -35.1 | 0.6044 | Barren | Game |
 | Kolchev | Ilya | planet | D | 53.3 | 2.136 | Barren | Game |
-| Kolchev | Kolchev | planet | K | -15.2 | 0.6044 | Tundra | Game |
+| Kolchev | Kolchev | planet | M | 8.6 | 0.6044 | Tundra, Alpine, Forest, Grassland | Game |
 | Kolchev | Odin | moon | D | -35.1 | 0.6044 | Barren | Game |
 | Kolchev | Vlad | moon | D | -102.3 | 0.1604 | Barren | Game |
 | Kolchev | Volova | planet | J | -121.2 | 0.1604 | GasGiant | Game |
-| Korius | Adantar | moon | K | -17.1 | 0.8765 | Tundra | Game |
+| Korius | Adantar | moon | H | -17.1 | 0.8765 | Desert, Alpine | Game |
 | Korius | Alita | moon | D | -11.9 | 0.8765 | Barren | Source only |
 | Korius | Covana | moon | D | 64.7 | 2.452 | Barren | Game |
 | Korius | Korius | moon | M | 6.7 | 0.8765 | Grassland, Forest, Wetland, Alpine | Game |
@@ -123,7 +123,7 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Renser | Khaital | planet | P | -102.4 | 0.08486 | Tundra | Game |
 | Renser | Malinus | moon | D | -92.4 | 0.2007 | Barren | Game |
 | Renser | Marisol | planet | J | -112.5 | 0.2007 | GasGiant | Game |
-| Renser | Renser | planet | N | 502.1 | 71.73 | Barren | Game |
+| Renser | Renser | planet | M | 14.5 | 0.9929 | Grassland, Forest, Wetland, Alpine | Game |
 | Renser | Rhomindal | planet | D | -169.6 | 0.02161 | Barren | Game |
 | Silessia | Nero | planet | D | -193.8 | 0.007468 | Barren | Game |
 | Silessia | Prosenar | planet | J | -154.6 | 0.05935 | GasGiant | Game |
@@ -160,33 +160,40 @@ Flux is the annual mean relative to Jarnell. Temperatures are model estimates, i
 | Trocanther | Liriope | moon | P | -42.5 | 0.3597 | Tundra | Game |
 | Trocanther | Narcissus | planet | J | -87.2 | 0.3597 | GasGiant | Game |
 | Trocanther | Path | planet | D | -115.0 | 0.1177 | Barren | Game |
-| Trocanther | Volante | planet | H | 0.6 | 1.159 | Desert, Alpine | Game |
+| Trocanther | Volante | planet | N | 463.8 | 1.159 | Barren | Game |
+
+## Campaign settlements
+
+Population estimates are design values for the planetary totals. The named installations are included in those totals.
+
+- [Tantalus](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) on Haiche has an estimated 1,200 residents, researchers and support personnel.
+- [Hell's Kitchen](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) on Volante has an estimated 96 miners. Four habitat domes, three utility domes and three galleries are already assigned in the campaign roster. The extreme greenhouse offset represents the story's corrosive environment.
+- [Garrison](../../Content/GameData/Campaigns/05/Actions/09-garrison-station.txt) has zero surface residents. The military lab is orbital.
+- [Ulnar](../../Content/GameData/Campaigns/02/Actions/08-renser-accusation.txt) is a surface city. Renser now orbits at 170 million km to support a temperate climate.
+- [Tiger Bay](../../Content/GameData/Campaigns/05/Actions/02-garden.txt) has warm coastal waters. The campaign establishes that Garden retains an atmosphere despite the model's low escape speed estimate.
+- [Kolchev](../../Content/GameData/Campaigns/04/Actions/09-kolchev.txt) supports temperate lowlands and cold mountains at Lovo. [Adantar](../../Content/GameData/Campaigns/04/Actions/10-korius.txt) has a cold desert and thin atmosphere.
+- [Vestapol](../../Content/GameData/Campaigns/03/Actions/05-grand-concourse.txt) on Borova uses high cloud reflectivity to allow surface habitation.
 
 ## Settlements to review
 
-All populated non-M bodies are shown, including H and L. A class alone cannot establish whether a city needs a dome. The recommendations below leave settlement populations, masses and orbits unchanged.
+All populated non-M bodies are shown, including H and L. A class alone cannot establish whether a city needs a dome. Industry and story notes identify settlements already consistent with their environment.
 
 | System / body | Site | Class | Mean C | Population | Review | Evidence or next check |
 |---|---|---|---:|---:|---|---|
 | Athenar / Athenar | Meridian Quay | K | -14.7 | 370,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Borova / Borova | Archon Bay | K | 67.8 | 620,000,000 | Heat | Check reflectivity and local cooling at Archon Bay. The catalog lists marine food production. |
-| Garrison / Garrison | Bastion City | D | 7.0 | 570,000,000 | Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/09-garrison-station.txt) says no planet is habitable. Verify Bastion City's population and whether any residents are in sealed habitats. |
-| Haiche / Haiche | Windward Port | K | -12.0 | 160,000,000 | Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Review the 160 million residents and the tundra palette. |
-| Isham / Garden | Orchard Port | K | -6.7 | 395,000,000 | Story | [Tiger Bay](../../Content/GameData/Campaigns/05/Actions/02-garden.txt) has warm coastal waters and tree-lined streets. Check coastal climate and atmospheric retention. Escape speed is below the model's Class M cutoff. |
+| Haiche / Haiche | Tantalus Research Outpost | H | 15.3 | 1,200 | Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Tantalus is a research outpost with an estimated 1,200 people. |
 | Janus / Lanos | Lanos Depot | D | 7.9 | 26,000 | Industry | Depot on barren terrain. Check for sealed facilities before changing class. |
-| Kolchev / Kolchev | Ironwater | K | -15.2 | 450,000,000 | Story | [Campaign 4](../../Content/GameData/Campaigns/04/Actions/09-kolchev.txt) identifies the capital as the system's only world supporting a human population. Check lowland conditions separately from the northern mountains. |
 | Korius / Moneta | Moneta Exchange | D | 64.7 | 310,000,000 | Gravity | Check mass and radius before assuming Moneta Exchange is a surface city. |
 | Loris / Loris | Duna Gate | K | -33.5 | 195,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
 | Nephrys / Nergal | Basalt Station | D | -57.1 | 4,500,000 | Gravity | Verify radius units and mass at Basalt Station. The current model omits volcanic heating. |
 | Ostara / Aram | Aram Crossing | K | -94.9 | 106,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
 | Radix / Radix | Canyon Exchange | H | 10.4 | 174,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Renser / Renser | Prefecture City | N | 502.1 | 640,000,000 | Orbit | Verify the 20 million km orbit before tuning the atmosphere. The city of Ulnar is occupied in Campaign 2. |
 | Silessia / Silessia | Freeport | P | -66.8 | 280,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
 | Silessia / Vesta I | Frost Quay | P | -143.7 | 80,000 | Industry | Frost Quay produces water ice and oxygen. A cold surface fits its industry. |
 | Solus / Solus | Concord Port | H | 39.5 | 780,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
 | Tarsus / Tarsus | Foundry Port | K | -15.5 | 212,000,000 | Gravity | Check mass and radius against the Tarsus I source record before designing Foundry Port. |
 | Thralis / Thrale | Hera Reach | L | -4.2 | 230,000,000 | Local | Verify local conditions and habitat type before reclassifying. |
-| Trocanther / Volante | Volante Anchorage | H | 0.6 | 88,000,000 | Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. The estimated temperature disagrees. |
+| Trocanther / Volante | Hell's Kitchen Biodomes | N | 463.8 | 96 | Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. An estimated 96 miners live in pressure domes. |
 
 ## How the estimates work
 

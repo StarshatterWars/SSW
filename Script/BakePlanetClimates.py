@@ -38,7 +38,7 @@ def initial_inputs(key, row, body):
                 thermalResponse=response, moisture=row["humidity"], potential=palette)
 
 
-def classify(kind, c, moisture, potential, escape):
+def classify(kind, c, moisture, potential, escape, retained=False):
     if kind == "gas":
         return "J", 0., ["GasGiant"]
     if kind in ("rock", "ice") or escape < 2.5:
@@ -47,7 +47,9 @@ def classify(kind, c, moisture, potential, escape):
         return "N", 0., ["Barren"]
     if c < -30:
         return ("P" if kind == "wet" else "K"), .04, ["Tundra"] if kind == "wet" else ["Barren"]
-    if c < -8 or c > 48 or escape < 5:
+    if kind == "dry" and -30 <= c < 48 and escape >= 5:
+        return "H", min(moisture,.19), ["Desert", "Alpine"]
+    if c < -8 or c > 48 or (escape < 5 and not retained):
         return "K", min(.15, moisture), ["Tundra"] if c < 0 else ["Desert"]
     if kind == "dry" or c > 35:
         return "H", min(moisture,.19), ["Desert", "Alpine"]
@@ -58,13 +60,9 @@ def classify(kind, c, moisture, potential, escape):
 
 # Evidence for named settlements. These notes never change climate or population.
 REVIEW = {
-    ("Renser","Renser"): "Orbit | Verify the 20 million km orbit before tuning the atmosphere. The city of Ulnar is occupied in Campaign 2.",
-    ("Isham","Garden"): "Story | [Tiger Bay](../../Content/GameData/Campaigns/05/Actions/02-garden.txt) has warm coastal waters and tree-lined streets. Check coastal climate and atmospheric retention. Escape speed is below the model's Class M cutoff.",
-    ("Kolchev","Kolchev"): "Story | [Campaign 4](../../Content/GameData/Campaigns/04/Actions/09-kolchev.txt) identifies the capital as the system's only world supporting a human population. Check lowland conditions separately from the northern mountains.",
-    ("Haiche","Haiche"): "Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Review the 160 million residents and the tundra palette.",
-    ("Garrison","Garrison"): "Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/09-garrison-station.txt) says no planet is habitable. Verify Bastion City's population and whether any residents are in sealed habitats.",
-    ("Trocanther","Volante"): "Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. The estimated temperature disagrees.",
-    ("Borova","Borova"): "Heat | Check reflectivity and local cooling at Archon Bay. The catalog lists marine food production.",
+
+    ("Haiche","Haiche"): "Story | [Campaign 3](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) describes a sparsely populated desert. Tantalus is a research outpost with an estimated 1,200 people.",
+    ("Trocanther","Volante"): "Story | [Campaign 5](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) specifies pressurized domes and a fiercely hot, corrosive exterior. An estimated 96 miners live in pressure domes.",
     ("Korius","Moneta"): "Gravity | Check mass and radius before assuming Moneta Exchange is a surface city.",
     ("Tarsus","Tarsus"): "Gravity | Check mass and radius against the Tarsus I source record before designing Foundry Port.",
     ("Nephrys","Nergal"): "Gravity | Verify radius units and mass at Basalt Station. The current model omits volcanic heating.",
@@ -97,7 +95,7 @@ def bake():
         eq = 255. * (relative*(1.-a)/.70)**.25
         c = eq + model["greenhouseK"] - 273.15
         escape = math.sqrt(2*6.673e-11*body["mass"]/body["radius"])/1000
-        code, moisture, palette = classify(model["surface"], c, model["moisture"], model["potential"], escape)
+        code, moisture, palette = classify(model["surface"], c, model["moisture"], model["potential"], escape, model.get("retainsAtmosphere",False))
         row.update(temperatureCelsius=round(c,2), humidity=moisture, biomes=palette,
                    planetClass=code, relativeFlux=round(relative,9), equilibriumK=round(eq,4),
                    thermalResponse=model["thermalResponse"], climateInputs=model)
@@ -114,8 +112,18 @@ def bake():
             conflicts.append(f"| {key[0]} / {key[1]} | {site} | {code} | {c:.1f} | {body['population']:,} | {note} |")
         survey.append("| " + " | ".join([*key, row["bodyType"],code,f"{c:.1f}",f"{relative:.4g}",
                                            ", ".join(palette),"Game" if live else "Source only"]) + " |")
-    survey += ["", "## Settlements to review", "",
-               "All populated non-M bodies are shown, including H and L. A class alone cannot establish whether a city needs a dome. The recommendations below leave settlement populations, masses and orbits unchanged.", "",
+    survey += ["", "## Campaign settlements", "",
+               "Population estimates are design values for the planetary totals. The named installations are included in those totals.",
+               "",
+               "- [Tantalus](../../Content/GameData/Campaigns/03/Actions/10-haiche.txt) on Haiche has an estimated 1,200 residents, researchers and support personnel.",
+               "- [Hell's Kitchen](../../Content/GameData/Campaigns/05/Actions/10-trocanther-biodomes.txt) on Volante has an estimated 96 miners. Four habitat domes, three utility domes and three galleries are already assigned in the campaign roster. The extreme greenhouse offset represents the story's corrosive environment.",
+               "- [Garrison](../../Content/GameData/Campaigns/05/Actions/09-garrison-station.txt) has zero surface residents. The military lab is orbital.",
+               "- [Ulnar](../../Content/GameData/Campaigns/02/Actions/08-renser-accusation.txt) is a surface city. Renser now orbits at 170 million km to support a temperate climate.",
+               "- [Tiger Bay](../../Content/GameData/Campaigns/05/Actions/02-garden.txt) has warm coastal waters. The campaign establishes that Garden retains an atmosphere despite the model's low escape speed estimate.",
+               "- [Kolchev](../../Content/GameData/Campaigns/04/Actions/09-kolchev.txt) supports temperate lowlands and cold mountains at Lovo. [Adantar](../../Content/GameData/Campaigns/04/Actions/10-korius.txt) has a cold desert and thin atmosphere.",
+               "- [Vestapol](../../Content/GameData/Campaigns/03/Actions/05-grand-concourse.txt) on Borova uses high cloud reflectivity to allow surface habitation.",
+               "", "## Settlements to review", "",
+               "All populated non-M bodies are shown, including H and L. A class alone cannot establish whether a city needs a dome. Industry and story notes identify settlements already consistent with their environment.", "",
                "| System / body | Site | Class | Mean C | Population | Review | Evidence or next check |", "|---|---|---|---:|---:|---|---|", *conflicts,
                "", "## How the estimates work", "",
                "Run python -B Script/BakePlanetClimates.py after changing galaxy or climate inputs. Edit climateInputs for assumptions. The fields outside that block are generated. The same coordinates and system names used by the orbital register identify the survey entries.",
@@ -128,6 +136,22 @@ def bake():
                "",
                "See the [eccentric orbit study](https://arxiv.org/abs/2203.11723) for averaging caveats and the [planetary class reference](https://memory-alpha.fandom.com/wiki/Planetary_classification) for the terminology."]
     assert seen == set(source)
+    by_key = {(r["system"], r["body"]): r for r in data["bodies"]}
+    for key, expected in {
+        ("Renser", "Renser"): "M", ("Borova", "Borova"): "M",
+        ("Isham", "Garden"): "M", ("Kolchev", "Kolchev"): "M",
+        ("Haiche", "Haiche"): "H", ("Korius", "Adantar"): "H",
+        ("Trocanther", "Volante"): "N", ("Garrison", "Garrison"): "D",
+    }.items():
+        assert by_key[key]["planetClass"] == expected, key
+    assert "Aquatic" in by_key["Isham", "Garden"]["biomes"]
+    assert by_key["Korius", "Adantar"]["temperatureCelsius"] < 0
+    assert by_key["Trocanther", "Volante"]["temperatureCelsius"] > 400
+    assert source["Renser", "Renser"][2]["locations"][0]["name"] == "Ulnar"
+    for key, expected in [(("Haiche", "Haiche"), 1200), (("Trocanther", "Volante"), 96),
+                          (("Garrison", "Garrison"), 0)]:
+        body = source[key][2]
+        assert body["population"] == sum(x["population"] for x in body["locations"]) == expected, key
     CATALOG.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     (ROOT/"Docs/Alpha/PlanetSurvey.md").write_text("\n".join(survey)+"\n",encoding="utf-8")
     print(Counter(r["planetClass"] for r in data["bodies"]))

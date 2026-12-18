@@ -4432,21 +4432,21 @@
 							],
 							"locations": [
 								{
-									"name": "Windward Port",
+									"name": "Tantalus Research Outpost",
 									"position":
 									{
 										"x": -3271214.5,
 										"y": 3159091.5,
 										"z": 1536000
 									},
-									"type": "City",
-									"population": 22857142,
-									"production": "textiles, crops and weather instruments"
+									"type": "Installation",
+									"population": 1200,
+									"production": "mineral research and archaeological surveys"
 								}
 							],
-							"population": 160000000,
-							"production": "textiles, crops and weather instruments",
-							"worldScapeProfile": "Temperate"
+							"population": 1200,
+							"production": "mineral research and archaeological surveys",
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Cygnus",
@@ -4928,8 +4928,8 @@
 							"ring": "",
 							"radius": 6437000,
 							"mass": 5.9800000000000005e+24,
-							"orbit": 20000000000,
-							"yearSeconds": 1490643.834288647,
+							"orbit": 170000000000,
+							"yearSeconds": 36940458.08286061,
 							"orbitAngle": 0,
 							"inclination": 9.9700000000000006,
 							"rot": 17,
@@ -4937,8 +4937,8 @@
 							"maxrad": 0,
 							"tscale": 1,
 							"tilt": 0,
-							"perihelion": 15000000000,
-							"aphelion": 24000000000,
+							"perihelion": 132770000000,
+							"aphelion": 207230000000,
 							"eccentricity": 0.219,
 							"retro": false,
 							"atmos":
@@ -4967,7 +4967,7 @@
 							"moon": [],
 							"locations": [
 								{
-									"name": "Prefecture City",
+									"name": "Ulnar",
 									"position":
 									{
 										"x": -3828826,
@@ -8407,23 +8407,10 @@
 								}
 							],
 							"moon": [],
-							"locations": [
-								{
-									"name": "Bastion City",
-									"position":
-									{
-										"x": -1203204.625,
-										"y": 5555708.5,
-										"z": 1920000
-									},
-									"type": "City",
-									"population": 81428571,
-									"production": "armored hull sections and military stores"
-								}
-							],
-							"population": 570000000,
-							"production": "armored hull sections and military stores",
-							"worldScapeProfile": "Temperate"
+							"locations": [],
+							"population": 0,
+							"production": "",
+							"worldScapeProfile": "Barren"
 						},
 						{
 							"name": "Korul",
@@ -8649,21 +8636,21 @@
 							"moon": [],
 							"locations": [
 								{
-									"name": "Volante Anchorage",
+									"name": "Hell's Kitchen Biodomes",
 									"position":
 									{
 										"x": -5426431,
 										"y": -1693353.25,
 										"z": 1920000
 									},
-									"type": "City",
-									"population": 12571428,
-									"production": "survey instruments, tug components and salvage"
+									"type": "Installation",
+									"population": 96,
+									"production": "rare mineral extraction and ore processing"
 								}
 							],
-							"population": 88000000,
-							"production": "survey instruments, tug components and salvage",
-							"worldScapeProfile": "Temperate"
+							"population": 96,
+							"production": "rare mineral extraction and ore processing",
+							"worldScapeProfile": "Volcanic"
 						},
 						{
 							"name": "Narcissus",

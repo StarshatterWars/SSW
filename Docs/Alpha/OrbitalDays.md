@@ -131,7 +131,7 @@ Tarsus I and II match Tarsus and Theramin by mass, radius and orbit. Source-only
 |---|---|---:|---:|---:|---:|---|
 | Garana | Renset | 13.190 | 13.267 | - | 94.168 |  |
 | Rhomindal | Renset | 29.300 | 29.305 | - | 7,551.952 |  |
-| Renser | Renset | 17.000 | 17.728 | - | 17.253 |  |
+| Renser | Renset | 17.000 | 17.028 | - | 427.552 |  |
 | Marisol | Renset | 39.200 | 39.246 | - | 1,400.618 |  |
 | Asur | Marisol | 100.000 | 100.298 | 1.87162 | 1,400.618 |  |
 | Malinus | Marisol | 19.000 | 19.011 | 3.07859 | 1,400.618 |  |

@@ -100,7 +100,8 @@
           170,
           200
         ],
-        "orbit": 20000000000.0,
+        "orbit": 170000000000.0,
+        "yearSeconds": 36940458.08286061,
         "rotation": 17,
         "region": {
           "name": "Renser",
