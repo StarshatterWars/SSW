@@ -9,9 +9,9 @@ time are review elevations pending the ship-wide lift and stair design.
 # Phase 7a review reservation. Keep the full-height propulsion void open.
 DECK_10_FLOOR_M = 1.858252861
 ENGINEERING_CLEAR_WALK_M = 3.0
-ENGINEERING_GALLERY_M = (-936, -749, 23, 32, DECK_10_FLOOR_M, 4.5)
+ENGINEERING_GALLERY_M = (-939, -823, 23, 27, DECK_10_FLOOR_M, 4.5)
 # Reserve rail and support space beyond the clear walking lane.
-ENGINEERING_CATWALK_M = (-936, -749, 23.5, 23.5 + ENGINEERING_CLEAR_WALK_M, DECK_10_FLOOR_M, 4.5)
+ENGINEERING_CATWALK_M = (-937, -825, 23.5, 23.5 + ENGINEERING_CLEAR_WALK_M, DECK_10_FLOOR_M, 4.5)
 
 ZONES = (
     (1, 'Forward bridge command gallery', (18, 78, -32, 32, 173.6, 4.2), 'command'),

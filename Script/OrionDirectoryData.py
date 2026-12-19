@@ -3,6 +3,14 @@ import json
 from pathlib import Path
 from OrionForwardDeckLayout import ENGINEERING_CATWALK_M
 
+def engineering_route(deck):
+    a,b,c,d,*_=ENGINEERING_CATWALK_M
+    if deck==10:
+        return ['Main Engineering / inspection gallery',-820,0,False], [
+            [-844.5,-7],[-844.5,0],[-820,0],[b,0],[b,25],[a,25],[a,-25],[b,-25]]
+    return ['Engineering service stairs',-848,-47,False], [
+        [-807,-47],[-848,-47],[-848,-7],[-844.5,-7]]
+
 def enrich(directory, rooms, load):
     facilities=load('OrionDutyFacilities')
     aft=load('OrionD11Aft')
@@ -17,7 +25,10 @@ def enrich(directory, rooms, load):
                 'Command-Gallery','Bridge','Fleet-Ops','Navigation','Operations','Launch','Transfer' if deck==13 else ''}:
                 continue
             label=area['name']
-            if deck==14 and area['id']=='Engineering':label='Engineering service access'
+            if deck==14 and area['id']=='Engineering':
+                entry,plan['catwalk']=engineering_route(14)
+                stops.append(entry)
+                continue
             reference(label,area['center_xy_m'])
         for f in facilities:
             if deck==f['deck']:
@@ -26,9 +37,8 @@ def enrich(directory, rooms, load):
             reference('Command offices and briefing rooms (planned)',[-626.5,0])
             reference('Dorsal command passage',[-273.5,0])
         if deck==10:
-            a,b,c,d,*_=ENGINEERING_CATWALK_M
-            reference('Main Engineering / 3 m catwalk (planned)',[b,(c+d)/2])
-            plan['catwalk']=[[a,c],[b,c],[b,d],[a,d],[a,c]]
+            entry,plan['catwalk']=engineering_route(10)
+            stops.append(entry)
         if deck==11:
             for k,r in enumerate(aft['shops'],1):
                 reference(r['type']+f'  F10-{k:02d}',r['center_m'])

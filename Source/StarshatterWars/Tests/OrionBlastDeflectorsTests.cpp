@@ -254,18 +254,34 @@ bool FOrionBlastDeflectorsTest::RunTest(const FString&)
     TestEqual(TEXT("Every active door panel owns one sliding door"), OwnedSlidingDoors, ActivePanelCount);
     const int32 ReadyRoomTerminalCount = Algo::CountIf(Layout->Terminals, [](const FOrionTerminalPlacement& Terminal)
     {
-        return !Terminal.bDisplayOnly;
+        return !Terminal.bDisplayOnly && Terminal.Screen!=EOrionReadyRoomScreen::Wayfinding;
     });
     TestEqual(TEXT("All six ready-room terminals are available"), ReadyRoomTerminalCount, 6);
     for (const FOrionTerminalPlacement& Terminal : Layout->Terminals)
     {
-        if (Terminal.bDisplayOnly)
+        if (Terminal.bDisplayOnly || Terminal.Screen==EOrionReadyRoomScreen::Wayfinding)
             continue;
         const FVector Position = Terminal.Transform.GetLocation();
         TestTrue(TEXT("Terminal is on the left of the lift"), Position.Y < 0.0);
         Walk(TEXT("Orion port aisle"), FVector(70870, 0, -130), FVector(70870, Position.Y, -130));
         Walk(TEXT("Orion terminal approach"), FVector(70870, Position.Y, -130), FVector(Position.X - 180, Position.Y, -130));
     }
+
+    // Directory stations are approached on their own decks. Sweep the gallery
+    // with a standing pilot at each edge of the required 3 m clear lane.
+    constexpr double GalleryZ=185.8252861+104.;
+    Walk(TEXT("D10 engineering entrance"),{-81800,0,GalleryZ},{-84450,0,GalleryZ});
+    Walk(TEXT("D10 stair head"),{-84450,0,GalleryZ},{-84450,-450,GalleryZ});
+    for (double Offset : {-108.,0.,108.})
+    {
+        Walk(TEXT("D10 gallery entry"),{-82500+Offset,0,GalleryZ},{-82500+Offset,2500,GalleryZ});
+        Walk(TEXT("D10 gallery turn"),{-93700+Offset,-2500,GalleryZ},{-93700+Offset,2500,GalleryZ});
+        for (double Y : {-2500.,2500.})
+            Walk(TEXT("D10 engine catwalk"),{-82500,Y+Offset,GalleryZ},{-93700,Y+Offset,GalleryZ});
+    }
+    Walk(TEXT("D14 engineering service passage"),{-83700,-4700,-5396},{-84800,-4700,-5396});
+    Walk(TEXT("D14 service stair approach"),{-84800,-4700,-5396},{-84800,-700,-5396});
+    Walk(TEXT("D14 service landing"),{-84800,-700,-5396},{-84450,-700,-5396});
 
     TActorIterator<AOrionCorridorSectionActor> Corridor(World);
     if (!TestTrue(TEXT("Addressable corridor sections load"), static_cast<bool>(Corridor)))

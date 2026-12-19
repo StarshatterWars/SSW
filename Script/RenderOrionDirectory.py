@@ -104,7 +104,7 @@ def sheet(deck, section=None, wall=None):
         if master:label(x+87,y+pitch//2-2,frame[i],min(size,24),MUTED,True,'lm',123)
         label(x+(218 if master else 83),y+pitch//2-2,name,size,MUTED if flag else TEXT,False,'lm',colwidth-(250 if master else 105))
     label(100,H-80,'Solid marker   /   Guidance available      ·      Outline   /   Reference only      ·      Grey   /   Sealed machinery',28 if master else 23,MUTED)
-    if deck==10 and master:label(W-104,H-80,'PHASE 7A    /    3 m clear catwalk planned',28,(255,187,86),True,'rt')
+    if deck==10 and master:label(W-104,H-80,'MAIN ENGINEERING    /    3 m clear catwalk',28,(255,187,86),True,'rt')
     return image
 
 if __name__=='__main__':

@@ -597,8 +597,22 @@ bool FOrionGuideTest::RunTest(const FString&)
     World->DestroyWorld(false);
     auto* G=NewObject<UOrionDeckGuide>();
     if (!TestTrue(TEXT("Directory loads"),G->ReadPlans())) return false;
+    auto* Layout=LoadObject<UOrionLaunchBayLayout>(nullptr,
+        TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay.DA_OrionLaunchBay"));
+    if (!TestNotNull(TEXT("Orion layout"),Layout)) return false;
+    int32 Boards[14]={};
+    for (const auto& T : Layout->Terminals)
+    {
+        if (T.Screen!=EOrionReadyRoomScreen::Wayfinding || T.bDisplayOnly) continue;
+        // DeckAt takes a floor position, not the centre of the wall screen.
+        const double MountHeight=T.PanelId.ToString().StartsWith(TEXT("DIR-")) ? 146. : 254.;
+        const int32 Deck=G->DeckAt(T.Transform.GetLocation()-FVector(0,0,MountHeight));
+        if (Deck<1 || Deck>14 || T.WayfindingPages.IsEmpty()) return false;
+        ++Boards[Deck-1];
+    }
     for (int32 D=1;D<=14;++D)
     {
+        TestTrue(*FString::Printf(TEXT("D%02d has at least three interactive boards"),D),Boards[D-1]>=3);
         TestEqual(TEXT("Deck altitude"),G->DeckAt(FVector(0.,0.,OrionGuide::Floors[D-1])),D);
         if (!TestFalse(TEXT("Deck destinations"),G->Plans[D-1].Rooms.IsEmpty())) return false;
         G->Goal=G->Plans[D-1].Rooms[0];

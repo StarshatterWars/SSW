@@ -1,4 +1,5 @@
 #include "OrionReadyRoomTerminal.h"
+#include "OrionDeckGuide.h"
 #include "../StarshatterWarsCharacter.h"
 
 #include "Blueprint/WidgetBlueprintLibrary.h"
@@ -238,7 +239,17 @@ void AOrionReadyRoomTerminal::BeginPlay()
         Display->SetManuallyRedraw(true);
     }
     if (Screen == EOrionReadyRoomScreen::Wayfinding)
+    {
         HousingCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if (!bDisplayOnly)
+        {
+            // The wall board is scaled to fit beside a doorway. Keep its
+            // interaction volume in centimetres on the corridor side.
+            InteractionZone->SetAbsolute(false, false, true);
+            InteractionZone->SetRelativeLocation(FVector(-240, 0, -80));
+            InteractionZone->SetBoxExtent(FVector(85, 61, 90));
+        }
+    }
     if (bDisplayOnly || Screen == EOrionReadyRoomScreen::Footage)
         InteractionZone->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if (Screen == EOrionReadyRoomScreen::Footage)
@@ -1001,6 +1012,14 @@ bool AOrionReadyRoomTerminal::Activate(APlayerController& Player, bool bSeatedAt
 {
     if (bDisplayOnly || !Player.GetPawn() || (!bSeatedAtTerminal && !IsInRange(*Player.GetPawn())))
         return false;
+
+    if (Screen == EOrionReadyRoomScreen::Wayfinding)
+    {
+        auto* Guide = Player.GetPawn()->FindComponentByClass<UOrionDeckGuide>();
+        if (!Guide) return false;
+        Guide->Toggle();
+        return true;
+    }
 
     if (bSelectableContent)
     {
