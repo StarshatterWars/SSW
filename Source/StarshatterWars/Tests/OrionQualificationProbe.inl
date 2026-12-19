@@ -103,7 +103,7 @@ static void RunOrionQualification()
         auto* Aircraft=Cast<AFighterActor>(Pilot->GetNativePresentation());
         auto* P=Cast<AStarshatterWarsCharacter>(PC->GetPawn());
         const int Current=int(Pilot->GetFlightPhase());
-        if (Pilot->IsAutoLandEngaged())
+        if (RouteStarted || Pilot->IsAutoLandEngaged())
             UE_LOG(LogTemp,Display,TEXT("OrionControl sec=%d phase=%d speed=%.2f throttle=%.2f demand=%.2f"),
                 Sec,Current,Pilot->GetVelocity().Size(),Pilot->GetThrottle(),Pilot->GetThrottleRequest());
         if (Phase!=Current || Sec%5==0 || Pilot->GetFlightPhase()==EOPSMode::DOCKING)

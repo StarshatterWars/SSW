@@ -1,5 +1,17 @@
 # Orion Phase 7 acceptance record
 
+## Closing build 20261219-094445Z, 19 December 2026
+
+The Win64 Development package passed 536 automated checks without warnings or skips, six native economy tests, the economy projection check and isolated launcher startup. Local evidence is under Saved/OrionQA in ChaseFull, ChaseReady.log, ChaseParity, ChaseStartup and WebsiteFinal1.
+
+The recorded T1 Falcon sortie used the isolated launcher with D3D12 SM6 on the RTX 4090 Laptop GPU at 1280 x 720 output, 50% screen percentage and a 24 FPS cap. Peak GPU temperature was 55 C. Mateo's voice and face tracks started. The new ladder kit ran three loops in an 8.05 second board. The probe starts near the ladder. It selected all five waypoints in sequence and handed Delta 2 to autoland. Starboard touchdown and elevator positions both measured 259.37 m across the ship. The debrief awarded 100 points for safe recovery. The port lane was tested offline.
+
+### Phase 7a follow-up
+
+- The rendered transfer still cuts to a wall after touchdown, despite the carrier chase offset passing the two-lane test. Trace the active camera override during tug transfer.
+- Smooth the remaining turn speed swing. In TurnRun1 the engines stayed powered through the handoff but speed varied from 161 to 324 m/s before settling at 252 m/s.
+- Check other airframes, maintenance hatches, the full walking route and cockpit visuals separately. This capped recording does not measure the 60 FPS target.
+
 ## Prior deck measurements
 
 Latest focused 1920 x 1080 probe per deck in Saved/OrionQA with 100% screen percentage requested. The game logged the output resolution. Each row combines the measured windows in that run, counting frames at or below 1000/60 ms. These short samples predate the shared ladder work and cover selected areas only.
@@ -31,7 +43,7 @@ All 535 distinct editor tests passed across three reports. The NullRHI run had 5
 
 The default hardware rendering and video decoding paths remain unverified on this build. No client, cook or deployment was run.
 
-## T1 packaged flight passed, visual checks remain
+## Earlier T1 packaged flight
 
 Win64 Development 20261219-070613Z passed the isolated launcher sortie on 19 December 2026. With SSW_ORION_REVIEW=sortie and SSW_ORION_COOLED=1 the package probe requested D3D12 SM6 on adapter 0. The client confirmed the RTX 4090 Laptop GPU, SM6, 24 FPS cap and 50% internal resolution at 1280 x 720. The external temperature monitor measured a peak of 55 C. This run measures functionality only.
 

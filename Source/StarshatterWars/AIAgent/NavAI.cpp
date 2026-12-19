@@ -466,9 +466,12 @@ NavAI::HelmControl()
             accumulator.yaw *= 0.25f;
         }
 
-        self->ApplyRoll((float)(accumulator.yaw * -0.4));
+        const bool ReturnTurn = !bTrackingTarget && navpt && navpt->GetAction()==EInstruction::RTB &&
+            !ship->IsAirborne() && !terrain_warning && ship->GetFlightModel()==Ship::FM_ARCADE;
+        const double Gain = ReturnTurn ? FAutoSpeedControl::ReturnTurnScale(accumulator.pitch, accumulator.yaw*.2) : 1.;
+        self->ApplyRoll(accumulator.yaw * -0.4 * Gain);
         const FVector AngularVelocity = self->GetAngularVelocity();
-        const double Yaw = accumulator.yaw * 0.2;
+        const double Yaw = accumulator.yaw * 0.2 * Gain;
         self->ApplyYaw(bFixedTrack ? FMath::Clamp(Yaw - AngularVelocity.Z * 0.4, -0.25, 0.25) : Yaw);
 
         if (!bFixedTrack && fabs(accumulator.yaw) > 0.5 && fabs(accumulator.pitch) < 0.1)
@@ -477,7 +480,7 @@ NavAI::HelmControl()
         // Clear the last leg's pitch demand even when the new command is zero.
         self->ApplyPitch(bFixedTrack && !terrain_warning
             ? FMath::Clamp(accumulator.pitch - AngularVelocity.X * 0.5, -0.25, 0.25)
-            : accumulator.pitch);
+            : accumulator.pitch * Gain);
 
         // if not turning, roll to orient with world coords:
         if (fabs(accumulator.yaw) < 0.1) {
@@ -552,8 +555,14 @@ void NavAI::ThrottleControl()
 
             const double Speed = ship->GetVelocity().Size();
             const double IdleThrottle = ship->IsAirborne() ? 20.0 : 0.0;
-            const auto Control = ship->IsAutoLandEngaged() && !ship->IsAirborne()
-                ? FAutoSpeedControl::ReturnStep(DesiredSpeed, Speed, old_throttle, seconds, 1.)
+            // RTB is still under NavAI until landing clearance. Use the same
+            // spool-limited controller on both sides of the director handoff.
+            const bool bReturn = !ship->IsAirborne() &&
+                (ship->IsAutoLandEngaged() || navpt->GetAction() == EInstruction::RTB);
+            const auto Control = bReturn && Ship::GetFlightModel() == Ship::FM_ARCADE && bFighterRoute
+                ? FAutoSpeedControl::ReturnCruise(DesiredSpeed, Speed, ship->GetThrottleRequest(), seconds)
+                : bReturn
+                ? FAutoSpeedControl::ReturnStep(DesiredSpeed, Speed, ship->GetThrottleRequest(), seconds, .25)
                 : FAutoSpeedControl::Step(DesiredSpeed, Speed, old_throttle, seconds, IdleThrottle, 1.0);
             throttle = Control.Throttle;
             brakes = Control.Brake;

@@ -338,7 +338,19 @@ bool FRecoveryNativeScaleTest::RunTest(const FString& Parameters)
         *Table, FPaths::ProjectContentDir() / TEXT("GameData/Ships/ships.json")))) return false;
     const auto* Row=Table->FindRow<FShipDesign>(TEXT("Orion"),TEXT("Legacy deck coordinates"));
     if(!TestNotNull(TEXT("Real Orion definition parses"),Row) || !TestEqual(TEXT("All four decks parse"),Row->FlightDeck.Num(),4))return false;
-    TestTrue(TEXT("Recovery start is stored at the authored scale"),Row->FlightDeck[2].StartPoint.Equals(FVector(305,0,-1950) * 0.9362768173,0.001));
+    // The cut hull defines lateral position in metres. The longitudinal station
+    // is still authored in legacy units and scaled once at ingestion.
+    for (int32 Lane : {2,3})
+    {
+        const auto& Bay = Row->FlightDeck[Lane];
+        const double Axis = Lane==2 ? 259.374 : -259.374;
+        TestTrue(TEXT("Recovery start matches its hull opening and scaled station"),
+            Bay.StartPoint.Equals(FVector(Axis,0,-1950 * 0.9362768173),.001));
+        TestTrue(TEXT("ILS, touchdown and tug entry remain on one axis"),
+            Bay.EndPoint.Equals(FVector(Axis,-11.235322,-580.),.001) &&
+            !Bay.Slots.IsEmpty() && Bay.Slots[0].Location.Equals(Bay.EndPoint,.001) &&
+            !Bay.ApproachPoints.IsEmpty() && FMath::IsNearlyEqual(double(Bay.ApproachPoints[0].X),Axis,.001));
+    }
     TestTrue(TEXT("Launch spot is stored at the authored scale"),Row->FlightDeck[0].Slots[0].Location.Equals(FVector(45 * 0.9362768173, -20 * 0.9362768173, 780.0), 0.001));
     FRemainingDesigns Designs;
 

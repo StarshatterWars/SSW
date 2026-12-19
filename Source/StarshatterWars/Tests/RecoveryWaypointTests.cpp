@@ -77,8 +77,20 @@ bool FOrionGuidedArrivalTest::RunTest(const FString&)
     FArrivalDeck Deck;
     Deck.SetCarrier(&Carrier);
     Deck.SetRecoveryDeck();
+    Deck.SetStartPoint(FVector(0.0, 12.0, 100.0));
     Deck.SetEndPoint(FVector(0.0, 0.0, 400.0));
     Deck.Orient(&Carrier);
+
+    const FVector Glide = Deck.StartPoint() - Deck.EndPoint();
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        FVector Corners[4];
+        if (!TestTrue(TEXT("ILS gate available"), Deck.GetILSHoopCorners(Index, Corners))) return false;
+        const FVector Center = (Corners[0]+Corners[1]+Corners[2]+Corners[3]) * .25;
+        TestTrue(TEXT("Gate centered on slope"), Center.Equals(Deck.EndPoint()+Glide*((Index+1)*.25), .001));
+        for (const FVector& Corner : Corners)
+            TestTrue(TEXT("Gate normal follows the approach"), FMath::Abs((Corner-Center) | Glide.GetSafeNormal()) < .001);
+    }
 
     InboundSlot Arrival(&Fighter, &Deck, 0, 0);
     Arrival.Clear();

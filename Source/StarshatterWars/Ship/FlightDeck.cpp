@@ -990,17 +990,6 @@ FlightDeck::Orient(const Physical* rep)
 	YAxis = YAxis.GetSafeNormal();
 	ZAxis = ZAxis.GetSafeNormal();
 
-	// Preserve camera UP: right cross forward would invert it.
-
-	// Build world transform from camera frame:
-	const FMatrix CamM(
-		FPlane(XAxis.X, XAxis.Y, XAxis.Z, 0.0f),
-		FPlane(YAxis.X, YAxis.Y, YAxis.Z, 0.0f),
-		FPlane(ZAxis.X, ZAxis.Y, ZAxis.Z, 0.0f),
-		FPlane(RepLoc.X, RepLoc.Y, RepLoc.Z, 1.0f)
-	);
-
-	const FTransform RepXform(CamM);
     // Legacy right/up/forward coordinates, already definition-scaled at ingestion.
     // Unreal actor transforms must never change authoritative simulation points.
     const auto ToWorld = [&](const FVector& Local) {
@@ -1036,24 +1025,18 @@ FlightDeck::Orient(const Physical* rep)
 		}
 
 		const FVector HoopVecRaw = start_point - end_point;
-		const float   HoopLen = HoopVecRaw.Size();
+		const double  HoopLen = HoopVecRaw.Size();
 		const FVector HoopDir =
 			(HoopLen > KINDA_SMALL_NUMBER) ? (HoopVecRaw / HoopLen) : FVector::ZeroVector;
 
-		const float HoopStep =
+		const double HoopStep =
 			(num_hoops > 0) ? (HoopLen / (float)num_hoops) : 0.0f;
 
-		// Base rotation from the deck:
-		const FQuat RepQ = RepXform.GetRotation();
-
-		// Apply azimuth (legacy value is radians) around deck UP axis:
-		const FQuat AzQ(YAxis, (float)azimuth);
-
-		// World-space azimuth:
-		const FQuat HoopQ = AzQ * RepQ;
-
-		// Solid expects FMatrix:
-		const FMatrix HoopM = FQuatRotationMatrix(HoopQ);
+        // Build the aperture normal from the actual glide path, including slope.
+        // A camera right/up/forward basis can be reflected and cannot be
+        // converted to a quaternion without losing an axis.
+        const FMatrix HoopM = HoopDir.IsNearlyZero()
+            ? FMatrix::Identity : FRotationMatrix::MakeFromZY(-HoopDir, YAxis);
 
 		for (int i = 0; i < num_hoops; i++)
 		{

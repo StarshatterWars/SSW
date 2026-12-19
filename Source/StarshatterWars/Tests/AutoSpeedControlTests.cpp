@@ -8,6 +8,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAutoSpeedControlTest, "Starshatter.Flight.Auto
 
 bool FAutoSpeedControlTest::RunTest(const FString&)
 {
+    TestEqual(TEXT("Small course corrections remain unchanged"),FAutoSpeedControl::ReturnTurnScale(.08,.03),1.);
+    TestTrue(TEXT("Large return turns keep steering direction and limit magnitude"),
+        FMath::IsNearlyEqual(FAutoSpeedControl::ReturnTurnScale(.8,.6),.18,.0001));
     const auto First = FAutoSpeedControl::Step(250, 0, 0, 0.5, 0, 1);
     const auto Second = FAutoSpeedControl::Step(250, 0, First.Throttle, 0.5, 0, 1);
     const auto Whole = FAutoSpeedControl::Step(250, 0, 0, 1.0, 0, 1);
@@ -22,8 +25,19 @@ bool FAutoSpeedControlTest::RunTest(const FString&)
     TestEqual(TEXT("Carrier approach caps braking"), Arrest.Brake, 0.25);
     const auto Runway = FAutoSpeedControl::Step(300, 300, 20, 0.016, 20, 0.25);
     TestEqual(TEXT("Runway approach retains airborne minimum throttle"), Runway.Throttle, 20.0);
-    for (double Dt : {1./30., 1./60., 1./120.})
+    for (double Dt : {1./24., 1./30., 1./60., 1./120.})
     {
+        double Power = 95.59;
+        for (int32 I=0; I<int32(20./Dt); ++I)
+        {
+            // Include a one-second speed loss as the fighter turns toward the carrier.
+            const double Measured = .045 * Power * Power - (I*Dt >= 12. && I*Dt < 13. ? 100. : 0.);
+            const auto CruiseCmd = FAutoSpeedControl::ReturnCruise(250., Measured, Power, Dt);
+            if (FMath::Abs(CruiseCmd.Throttle-Power)>6.*Dt+.001 || CruiseCmd.Brake>0. || CruiseCmd.Throttle<70.)
+                return false;
+            Power = CruiseCmd.Throttle;
+        }
+        TestTrue(TEXT("RTB power settles after a transient turn"), FMath::Abs(.045*Power*Power-250.)<4.);
         double Applied = 0., Speed = 0.;
         for (int32 I=0; I<int32(20./Dt); ++I)
         {

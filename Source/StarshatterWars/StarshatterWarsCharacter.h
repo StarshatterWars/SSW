@@ -349,6 +349,11 @@ private:
     TWeakObjectPtr<class AFighterActor> BoardingAircraft;
     TArray<TPair<TWeakObjectPtr<USkeletalMeshComponent>, int32>> BoardingLODs;
     void RestoreBoardingLODs();
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UAnimSequence>> LadderClips;
+    int32 LadderLoops = 0;
+    int32 LadderSegment = INDEX_NONE;
+    FVector LadderAnchorPosition = FVector::ZeroVector;
     float LadderClimbTime = 0.f;
     float LadderClimbDuration = 0.f;
 

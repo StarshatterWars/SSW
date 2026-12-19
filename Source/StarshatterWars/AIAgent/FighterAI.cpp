@@ -330,7 +330,15 @@ void FighterAI::FlyOrionFinalApproach(FlightDeck& Deck, double Seconds)
     const double NextTime = FMath::Min(OrionFinalElapsed + Step, OrionFinalDuration);
     const auto PositionAt = [&](double Elapsed)
     {
-        return FMath::Lerp(OrionFinalStart, End, FMath::SmoothStep(0.0, OrionFinalDuration, Elapsed));
+        const double Progress = FMath::SmoothStep(0.0, OrionFinalDuration, Elapsed);
+        const FVector Start = ToLocal(Deck.StartPoint() - Carrier.GetLocation());
+        const FVector Axis = (End - Start).GetSafeNormal();
+        if (Axis.IsNearlyZero()) return FMath::Lerp(OrionFinalStart, End, Progress);
+        // Capture the glide line early instead of carrying lateral error into the bay.
+        const FVector Along = Axis * ((OrionFinalStart - End) | Axis);
+        const FVector Offset = OrionFinalStart - End - Along;
+        return End + Along * (1.0 - Progress) +
+            Offset * (1.0 - FMath::SmoothStep(0.0, OrionFinalDuration * .4, Elapsed));
     };
     const FVector Current = PositionAt(OrionFinalElapsed);
     const FVector Position = Carrier.GetLocation() + ToWorld(Current);
@@ -926,13 +934,16 @@ FighterAI::HelmControl()
             accumulator.pitch += 0.1f * (2 - ai_level);
         }
 
-        ship->ApplyRoll((float)(accumulator.yaw * -0.7));
-        ship->ApplyYaw((float)(accumulator.yaw * 0.2));
-
         if (FMath::Abs(accumulator.yaw) > 0.5 && FMath::Abs(accumulator.pitch) < 0.1)
             accumulator.pitch -= 0.1f;
 
-        ship->ApplyPitch((float)accumulator.pitch);
+        const bool ReturnTurn = inbound && !inbound->Final() && ship->IsAutoLandEngaged() &&
+            !ship->IsAirborne() && ship->GetFlightModel()==Ship::FM_ARCADE &&
+            !too_close && !terrain_warning && !threat && !threat_missile;
+        const double Gain = ReturnTurn ? FAutoSpeedControl::ReturnTurnScale(accumulator.pitch, accumulator.yaw*.2) : 1.;
+        ship->ApplyRoll(accumulator.yaw * -.7 * Gain);
+        ship->ApplyYaw(accumulator.yaw * .2 * Gain);
+        ship->ApplyPitch(accumulator.pitch * Gain);
     }
 
     else {
@@ -1066,8 +1077,12 @@ FighterAI::ThrottleControl()
         const FVector RelativeVelocity = ship->GetVelocity() -
             (Carrier ? Carrier->GetVelocity() : FVector::ZeroVector);
         const double Closing = RelativeVelocity | ship->GetHeading();
-        const auto Control = !bAirborne && ship->IsAutoLandEngaged()
-            ? FAutoSpeedControl::ReturnStep(desired, Closing, old_throttle, approach_frame_seconds, .25)
+        const bool bAutoReturn = !bAirborne && ship->IsAutoLandEngaged();
+        const auto Control = bAutoReturn && Ship::GetFlightModel() == Ship::FM_ARCADE &&
+            ship->GetClassification() < CLASSIFICATION::LCA && desired >= 250. && !inbound->Final()
+            ? FAutoSpeedControl::ReturnCruise(desired, Closing, ship->GetThrottleRequest(), approach_frame_seconds)
+            : bAutoReturn
+            ? FAutoSpeedControl::ReturnStep(desired, Closing, ship->GetThrottleRequest(), approach_frame_seconds, .25)
             : FAutoSpeedControl::Step(desired, Closing, old_throttle, approach_frame_seconds, bAirborne ? 20.0 : 0.0, 0.25);
         throttle = Control.Throttle;
         brakes = Control.Brake;

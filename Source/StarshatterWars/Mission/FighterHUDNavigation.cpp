@@ -23,8 +23,7 @@ void SFighterHUDDetails::DrawFlightNavigation(Ship& Player, const FGeometry& Geo
     const auto Overlay = ExternalOverlay.Get(EExternalOverlay::None);
     const bool bExternal = ThirdPerson.Get() && Overlay != EExternalOverlay::None &&
         Player.GetFlightPhase() >= EOPSMode::ACTIVE && !Player.GetDock();
-    const bool bRoute = Player.GetFlightPhase()==EOPSMode::ACTIVE && !Player.GetDock() && Player.GetNextNavPoint();
-    if (!bRoute && !bNavigation && !bFlightPath && !JumpReadout.bHasEntryPoint && !bExternal) return;
+    if (!bNavigation && !bFlightPath && !JumpReadout.bHasEntryPoint && !bExternal) return;
 
     const AShipActor* Presentation = Player.GetNativePresentation();
     UWorld* World = IsValid(Presentation) ? Presentation->GetWorld() : nullptr;
@@ -189,63 +188,27 @@ void SFighterHUDDetails::DrawFlightNavigation(Ship& Player, const FGeometry& Geo
         }
     }
 
-    if (!bNavigation && !bRoute) return;
+    // The selected contact popup owns waypoint text. Only draw navigation cues here.
+    if (!bNavigation) return;
     const Instruction* Next = Player.GetNextNavPoint();
-    // Reserve the active cross first, even if several route legs project onto it.
-    TArray<FVector2D,TInlineAllocator<8>> Occupied;
-    const auto PaintLabel=[&](const Instruction* Nav, int32 Number, FVector2D Anchor, FLinearColor Tint)
-    {
-        if (Anchor.X+175.>Size.X) Anchor.X-=192.;
-        Anchor.X=FMath::Clamp(Anchor.X,4.,FMath::Max(4.,Size.X-175.));
-        Anchor.Y=FMath::Clamp(Anchor.Y,4.,FMath::Max(4.,Size.Y-40.));
-        for (const auto& Other : Occupied)
-            if (FMath::Abs(Other.X-Anchor.X)<168. && FMath::Abs(Other.Y-Anchor.Y)<38.) return;
-        Occupied.Add(Anchor);
-        const char* Action=Instruction::ActionName(Nav->GetAction());
-        FString Caption=FString::Printf(TEXT("NAV %02d"),Number);
-        if (Action && *Action) Caption+=TEXT("  ")+FString(UTF8_TO_TCHAR(Action)).Left(14).ToUpper();
-        const FString Range=UFormattingUtils::FormatDistance(FVector::Distance(Player.GetLocation(),OtherHand(Nav->GetLocation())));
-        const auto Font=FCoreStyle::GetDefaultFontStyle("Bold",10);
-        auto Row=[&](const FString& Value, double Y)
-        {
-            for (int32 Pass=0;Pass<2;++Pass)
-            {
-                const FVector2D Pos=Anchor+FVector2D(1-Pass,Y+1-Pass);
-                FSlateDrawElement::MakeText(Elements,Layer+1+Pass,
-                    Geometry.ToPaintGeometry(FVector2f(170,18),FSlateLayoutTransform(FVector2f(Pos))),
-                    Value,Font,ESlateDrawEffect::None,Pass ? Tint : FLinearColor::Black);
-            }
-        };
-        Row(Caption,0.);
-        Row(Range,17.);
-    };
-    if (Next && Next->GetRegion()==Region)
-    {
-        const FVector4 Clip=Project(OtherHand(Next->GetLocation()));
-        if (IsOnScreen(Clip))
-            PaintLabel(Next,Player.GetNavIndex(Next),Center+FVector2D(Clip.X,-Clip.Y)/Clip.W*HalfView+FVector2D(18,-17),ActiveColor);
-    }
     ListIter<Instruction> Route = Player.GetFlightPlan();
-    for (int32 Index = 1; ++Route; ++Index)
+    while (++Route)
     {
         const Instruction* Point = Route.value();
-        if (!Point || Point->GetRegion() != Region || (!bNavigation && Point->GetStatus()>INSTRUCTION_STATUS::ACTIVE)) continue;
+        if (!Point || Point->GetRegion() != Region) continue;
         const bool bNext = Point == Next;
         const FVector4 Clip = Project(OtherHand(Point->GetLocation()));
         const FLinearColor Color = bNext ? ActiveColor : Point->GetStatus() > INSTRUCTION_STATUS::ACTIVE
             ? FLinearColor(.27f,.48f,.44f,.75f) : FLinearColor(.37f,.77f,.73f,.95f);
         const FVector2D Direction(Clip.X, -Clip.Y);
-        FVector2D Label;
         if (IsOnScreen(Clip))
         {
             const FVector2D At = Center + Direction / Clip.W * HalfView;
-            if (!bNext) PaintLabel(Point,Index,At+FVector2D(18,-17),Color);
-            if (!bNavigation) continue;
             DrawLine({At+FVector2D(0,-6), At+FVector2D(6,0), At+FVector2D(0,6),
                 At+FVector2D(-6,0), At+FVector2D(0,-6)}, Color);
             continue;
         }
-        else if (bNext && bNavigation && !Player.IsAutoTrackEngaged() && !Direction.ContainsNaN())
+        else if (bNext && !Player.IsAutoTrackEngaged() && !Direction.ContainsNaN())
         {
             const FVector2D Normal = Direction.IsNearlyZero() ? FVector2D(0,1) : Direction.GetSafeNormal();
             const FVector2D Edge = HalfView - FVector2D(65,36);
@@ -255,12 +218,6 @@ void SFighterHUDDetails::DrawFlightNavigation(Ship& Player, const FGeometry& Geo
             const FVector2D At = Center + Normal * Distance;
             const FVector2D Side(-Normal.Y, Normal.X);
             DrawLine({At-Normal*11+Side*6, At, At-Normal*11-Side*6}, Color);
-            Label = At-Normal*20-FVector2D(23,8);
         }
-        else continue;
-        FSlateDrawElement::MakeText(Elements, Layer+1,
-            Geometry.ToPaintGeometry(FVector2f(100,20), FSlateLayoutTransform(FVector2f(Label))),
-            FString::Printf(TEXT("NAV %02d"), Index), FCoreStyle::GetDefaultFontStyle("Bold", 10),
-            ESlateDrawEffect::None, Color);
     }
 }

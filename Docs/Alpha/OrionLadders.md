@@ -22,6 +22,6 @@ Open the authorized hatch, then press E at either end. The route checks room rea
 
 ## Animation integration and validation
 
-The existing climb is a temporary single take. Descent reverses that take. After the pack arrives in the importer, retarget the enter, loop, idle and exit clips to both Manny and the pilot body. Align contact frames to the actual pitch and verify shoulder and elbow deformation in armor. Check the angled fighter mount independently of vertical shafts.
+The automatic interaction uses Traversal Climb set 1 from the importer. Tools/Art/ImportOrionLadder.py creates twelve sequences under /Game/OrionWardrobe/Animation/Ladder for the mannequin and MetaHuman pilot. Each direction has separate enter, loop and exit takes. The character samples the donor root curves for vertical travel and the step across the lip. The number of loops depends on the rise. Fighter boarding ends with a seat transfer. Shaft traversal rechecks the hatch before moving the capsule. Idle, slide and individual step clips remain in the importer.
 
-Run SSW.Orion.Ladder.Route for route math. Then check approach from both sides, interrupted actions, locked access, an occupied exit, up and down traversal, camera clearance, and the carrier launch handoff in a rendered client when cleared for testing.
+Run SSW.Orion.Ladder.Route for the route checks and SSW.Orion.Ladder.Kit for the sequence timing and curve endpoints. Then check approach from both sides, interrupted actions, locked access, an occupied exit, up and down traversal, camera clearance, and the carrier launch handoff in a rendered client when cleared for testing.

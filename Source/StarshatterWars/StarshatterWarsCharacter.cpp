@@ -634,6 +634,8 @@ void AStarshatterWarsCharacter::RestoreBoardingLODs()
         if (USkeletalMeshComponent* Part = SavedLOD.Key.Get())
             Part->SetForcedLOD(SavedLOD.Value);
     BoardingLODs.Reset();
+    LadderClips.Reset();
+    LadderSegment = INDEX_NONE;
 }
 
 void AStarshatterWarsCharacter::EndPoseAction()
@@ -877,8 +879,6 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     Aim.Roll += OrionLean * 4.;
     const FName Pose = GetActivePoseAction();
     const AFighterActor* Climb = BoardingAircraft.Get();
-    const double Elapsed = LadderClimbDuration > 0.f ? LadderClimbTime / LadderClimbDuration : 0.;
-    const double ClimbPhase = bDescendingLadder ? 1.-Elapsed : Elapsed;
     if (bOrionRearView && Pose.IsNone() && Controller && !Controller->IsLookInputIgnored())
         Aim.Yaw = FRotator::NormalizeAxis(Aim.Yaw + 180.0);
     CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength,
@@ -894,13 +894,11 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     // Follow the ladder while the collision capsule stays on the deck.
     if (Climb)
     {
-        const FVector Base = Climb->GetBoardingLadderAnchor().GetLocation();
-        Pivot.Z += (Climb->GetBoardingPlatformLocation().Z - Base.Z) * FMath::SmoothStep(.04, .68, ClimbPhase);
+        Pivot.Z += LadderAnchorPosition.Z - Climb->GetBoardingLadderAnchor().GetLocation().Z;
     }
     else if (ActiveShaft.IsValid())
     {
-        const auto Path = ActiveShaft->Route();
-        Pivot += Path.Position(ClimbPhase) - (bDescendingLadder ? Path.Landing : ActiveShaft->BottomExit());
+        Pivot += LadderAnchorPosition - (bDescendingLadder ? ActiveShaft->Route().Landing : ActiveShaft->BottomExit());
     }
     // Hyper follows at 18/s. Smooth only horizontal motion, before sweeping
     // the camera, and snap immediately after a teleport or a pose change.
@@ -1165,22 +1163,23 @@ bool AStarshatterWarsCharacter::BeginLadderClimb(AFighterActor* Aircraft, ASSWMa
             return false;
     }
 
-    // Manny drives the pose state. Use the baked pilot take for the visible
-    // body so climbing does not run through the locomotion retargeter.
-    constexpr TCHAR Driver[] = TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop");
-    UAnimSequence* Clip = FPackageName::DoesPackageExist(Driver)
-        ? LoadObject<UAnimSequence>(nullptr,TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop.MM_Orion_ClimbingToTop")) : nullptr;
-    UAnimSequence* NativeClimb = nullptr;
-    if (HasOrionPilotBody() && PilotSleepBody->GetSkeletalMeshAsset())
+    // Each direction has its own entry, repeating steps and exit, on both rigs.
+    TArray<TObjectPtr<UAnimSequence>> Clips;
+    for (const TCHAR* Rig : { TEXT("MM"), TEXT("MH") })
     {
-        NativeClimb = LoadObject<UAnimSequence>(nullptr,
-            TEXT("/Game/OrionWardrobe/Animation/MH_MM_Orion_ClimbingToTop.MH_MM_Orion_ClimbingToTop"));
-        if (NativeClimb && PilotSleepBody->GetSkeletalMeshAsset()->GetSkeleton() != NativeClimb->GetSkeleton())
-            NativeClimb = nullptr;
-        if (NativeClimb && !Clip)
-            Clip = LoadObject<UAnimSequence>(nullptr,
-                TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle"));
+        for (const TCHAR* Part : { TEXT("Enter"), TEXT("Loop"), TEXT("Exit") })
+        {
+            const FString Name = FString::Printf(TEXT("%s_OrionLadder_%s_%s"), Rig,
+                Down ? TEXT("Down") : TEXT("Up"), Part);
+            const FString Asset = TEXT("/Game/OrionWardrobe/Animation/Ladder/") + Name + TEXT(".") + Name;
+            auto* Sequence = LoadObject<UAnimSequence>(nullptr, *Asset);
+            if (!Sequence || Sequence->GetPlayLength() <= 0.f) return false;
+            Clips.Add(Sequence);
+        }
     }
+    UAnimSequence* Clip = Clips[0].Get();
+    UAnimSequence* NativeClimb = HasOrionPilotBody() && PilotSleepBody->GetSkeletalMeshAsset() &&
+        PilotSleepBody->GetSkeletalMeshAsset()->GetSkeleton() == Clips[3]->GetSkeleton() ? Clips[3].Get() : nullptr;
     // The anchor points into the rungs. Preserve the skeletal mesh's local
     // facing offset, just as when the pilot walks straight toward the ladder.
     FTransform Anchor = Path.Foot;
@@ -1212,24 +1211,21 @@ bool AStarshatterWarsCharacter::BeginLadderClimb(AFighterActor* Aircraft, ASSWMa
         PilotSleepBody->PlayAnimation(NativeClimb,false);
         PilotSleepBody->TickAnimation(0.f, false);
         PilotSleepBody->RefreshBoneTransforms();
-        Clip = NativeClimb;
         UE_LOG(LogTemp,Display,TEXT("[Orion] Boarding with native pilot climb"));
     }
     BoardingAircraft = Aircraft;
     ActiveShaft = Shaft;
     bDescendingLadder = Down;
-    if (Down)
-    {
-        for (USkeletalMeshComponent* Part : { GetMesh(), NativeClimb ? PilotSleepBody.Get() : nullptr })
-            if (auto* Player = Part ? Part->GetSingleNodeInstance() : nullptr)
-            {
-                Player->SetPosition(Player->GetLength(),false);
-                Player->SetReverse(true);
-                Player->SetPlaying(true);
-            }
-    }
+    LadderClips = MoveTemp(Clips);
+    LadderSegment = INDEX_NONE;
+    LadderAnchorPosition = Down ? Path.Landing : Path.Foot.GetLocation();
+    const double Rise = Path.Landing.Z - Path.Foot.GetLocation().Z;
+    LadderLoops = FMath::Max(0, FMath::RoundToInt((Rise - (Down ? 170.3 : 166.4)) / (Down ? 65.9 : 61.8)));
     LadderClimbTime = 0.f;
-    LadderClimbDuration = FMath::Max(Clip->GetPlayLength(), .1f);
+    LadderClimbDuration = LadderClips[0]->GetPlayLength() + LadderLoops * LadderClips[1]->GetPlayLength()
+        + LadderClips[2]->GetPlayLength() + (Aircraft ? .65f : 0.f);
+    UE_LOG(LogTemp,Display,TEXT("[Orion] Ladder kit down=%d loops=%d duration=%.2f"), Down,LadderLoops,LadderClimbDuration);
+    UpdateLadderClimb(0.f);
     return true;
 }
 
@@ -1243,23 +1239,65 @@ void AStarshatterWarsCharacter::UpdateLadderClimb(float DeltaTime)
         Aircraft->GetBoardingPlatformLocation(),Aircraft->GetBoardingCockpitSeat(),.9/6.5};
     if (!Path.IsValid() || (Aircraft && !Aircraft->HasReadyLadder())) { EndPoseAction(); return; }
     LadderClimbTime = FMath::Min(LadderClimbTime + DeltaTime, LadderClimbDuration);
-    const double Elapsed = LadderClimbTime / LadderClimbDuration;
-    const double Phase = bDescendingLadder ? 1.-Elapsed : Elapsed;
+    if (LadderClips.Num()!=6) { EndPoseAction(); return; }
+    const double EntrySeconds = LadderClips[0]->GetPlayLength();
+    const double LoopSeconds = LadderClips[1]->GetPlayLength();
+    const double ExitAt = EntrySeconds + LadderLoops * LoopSeconds;
+    const double ExitSeconds = LadderClips[2]->GetPlayLength();
+    const double Time = LadderClimbTime;
+    const int32 Segment = Time < EntrySeconds ? 0 : Time >= ExitAt ? LadderLoops+1 :
+        1 + FMath::FloorToInt((Time - EntrySeconds)/LoopSeconds);
+    const int32 Part = Segment == 0 ? 0 : Segment > LadderLoops ? 2 : 1;
+    const double ClipStart = Part == 0 ? 0. : Part == 2 ? ExitAt : EntrySeconds+(Segment-1)*LoopSeconds;
+    UAnimSequence* Driver = LadderClips[Part];
+    const double LocalTime = FMath::Clamp(Time-ClipStart,0.,double(Driver->GetPlayLength()));
+    const auto Sample = [&](USkeletalMeshComponent* PartMesh, UAnimSequence* Sequence)
+    {
+        if (Segment!=LadderSegment) PartMesh->PlayAnimation(Sequence,false);
+        if (auto* Player = PartMesh->GetSingleNodeInstance())
+        {
+            Player->SetPlaying(false);
+            Player->SetPosition(float(LocalTime),false);
+            PartMesh->TickAnimation(0.f,false);
+            PartMesh->RefreshBoneTransforms();
+        }
+    };
+    Sample(GetMesh(),Driver);
+    if (HasOrionPilotBody() && PilotSleepBody->GetSingleNodeInstance())
+        Sample(PilotSleepBody.Get(),LadderClips[Part+3]);
+    LadderSegment = Segment;
     const FVector Foot = Path.Foot.GetLocation();
     const FVector Platform = Path.Landing;
     const FVector Forward = Path.Foot.GetUnitAxis(EAxis::X);
     const double Rake = Path.Rake;
-    const double Step = FMath::SmoothStep(.65, .82, Phase);
-    FVector ClimbPosition = Path.Position(Phase);
+    const FAnimExtractContext Context(LocalTime);
+    const double RiseAlpha = FMath::Clamp(double(Driver->EvaluateCurveData(TEXT("OrionLadderRise"),Context)),0.,1.);
+    const double Reach = FMath::Clamp(double(Driver->EvaluateCurveData(TEXT("OrionLadderReach"),Context)),0.,1.);
+    const double TopRise = bDescendingLadder ? 149.5 : 145.8;
+    const double BottomRise = bDescendingLadder ? 20.8 : 20.6;
+    const double Pitch = bDescendingLadder ? 65.9 : 61.8;
+    const double Travel = TopRise + BottomRise + LadderLoops*Pitch;
+    const double Before = Part==0 ? 0. : (bDescendingLadder ? TopRise : BottomRise)+(Segment-1)*Pitch;
+    const bool AtTop = Part==(bDescendingLadder ? 0 : 2);
+    const double Distance = Before + RiseAlpha*(Part==1 ? Pitch : AtTop ? TopRise : BottomRise);
+    const double Height = (Platform.Z-Foot.Z)*(bDescendingLadder ? 1.-Distance/Travel : Distance/Travel);
+    const double Step = AtTop ? (bDescendingLadder ? 1.-Reach : Reach) : 0.;
+    const double Seat = Aircraft ? FMath::SmoothStep(ExitAt+ExitSeconds, ExitAt+ExitSeconds+.65, Time) : 0.;
+    const FVector Rail = Foot + Forward * (Height*Rake-36.) + FVector::UpVector*Height;
+    const FVector Lip(Platform.X,Platform.Y,Rail.Z);
+    FVector ClimbPosition = FMath::Lerp(FMath::Lerp(Rail,Lip,Step),Path.Exit,Seat);
+    LadderAnchorPosition = ClimbPosition;
 
-    // The original hips travel 164 cm up and 137 cm forward. Use the
-    // evaluated pose so in-place and retargeted takes travel only once.
-    // Leave side-to-side weight shifts under animation control.
+    // Route curves own travel. Remove the baked pelvis translation once.
+    // Keep a small weight shift without letting lateral root motion cross a rail.
     USkeletalMeshComponent* Body = HasOrionPilotBody() ? PilotSleepBody.Get() : GetMesh();
     static const FName Pelvis(TEXT("pelvis"));
     if (Body->GetBoneIndex(Pelvis) != INDEX_NONE)
     {
         const FVector Hips = Body->GetSocketLocation(Pelvis) - GetMesh()->GetComponentLocation();
+        const FVector Side = Path.Foot.GetUnitAxis(EAxis::Y);
+        const double Lateral = FVector::DotProduct(Hips, Side);
+        ClimbPosition -= Side * (Lateral - FMath::Clamp(Lateral, -3., 3.));
         ClimbPosition -= Forward * FVector::DotProduct(Hips, Forward);
         ClimbPosition.Z -= Hips.Z - 97.;
 
@@ -1281,7 +1319,7 @@ void AStarshatterWarsCharacter::UpdateLadderClimb(float DeltaTime)
                     - Rake * (Joint.Z - Foot.Z) + 8.);
         }
         ClimbPosition -= Forward * PushBack * (1. - Step);
-        ClimbPosition.Z += Lift * FMath::SmoothStep(.56, .65, Phase) * (1. - FMath::SmoothStep(.82, .96, Phase));
+        ClimbPosition.Z += Lift * FMath::SmoothStep(.22, .58, Step) * (1. - Seat);
     }
     GetMesh()->SetWorldLocation(ClimbPosition);
     if (LadderClimbTime < LadderClimbDuration)

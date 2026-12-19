@@ -785,12 +785,14 @@ bool AOrionShipActor::GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& 
 {
     if (!HasRecoveryBay(DeckIndex))
         return false;
-    const double Sign = DeckIndex == 2 ? -1.0 : 1.0;
-    const FTransform Frame = HullMesh->GetComponentTransform();
-    // Hold one bay-relative shot through threshold crossing, arrest and taxi.
-    Eye = Frame.TransformPosition(FVector(Sign * 299.0, -596.0, 6.0));
-    LookAt = Frame.TransformPosition(FVector(Sign * 276.0, -477.0, -10.0));
-    Up = Frame.GetRotation().GetUpVector();
+    // Define the chase offset in the carrier frame. Keep the eye on the
+    // taxi axis so the camera follows the fighter through the open shutter.
+    const FVector Lift = GetRecoveryElevatorStop(DeckIndex);
+    const FVector Aft = (GetRecoveryDoorStop(DeckIndex) - Lift).GetSafeNormal2D();
+    const double Units = GetPresentationUnitsPerMeter();
+    LookAt = GetActorTransform().TransformPositionNoScale(Lift * Units);
+    Eye = LookAt + GetActorQuat().RotateVector((Aft * 24. + FVector::UpVector * 5.) * Units);
+    Up = GetActorUpVector();
     return true;
 }
 

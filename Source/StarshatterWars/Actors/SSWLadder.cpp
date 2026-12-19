@@ -97,6 +97,32 @@ bool ASSWMaintenanceLadder::CanTraverse(const ACharacter& Pawn, bool Down, FText
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+#include "Animation/AnimSequence.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionKitTest,"SSW.Orion.Ladder.Kit",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FOrionKitTest::RunTest(const FString&)
+{
+    for (const TCHAR* Dir : { TEXT("Up"), TEXT("Down") })
+    for (const TCHAR* Phase : { TEXT("Enter"), TEXT("Loop"), TEXT("Exit") })
+    {
+        const auto Load = [=](const TCHAR* Rig) {
+            const FString Name = FString::Printf(TEXT("%s_OrionLadder_%s_%s"),Rig,Dir,Phase);
+            return LoadObject<UAnimSequence>(nullptr,*(TEXT("/Game/OrionWardrobe/Animation/Ladder/")+Name+TEXT(".")+Name));
+        };
+        auto* Driver=Load(TEXT("MM"));
+        auto* Pilot=Load(TEXT("MH"));
+        if (!TestNotNull(TEXT("Driver"),Driver) || !TestNotNull(TEXT("Pilot"),Pilot)) return false;
+        TestTrue(TEXT("Matched timing"),FMath::IsNearlyEqual(Driver->GetPlayLength(),Pilot->GetPlayLength()));
+        for (const FName Curve : {FName(TEXT("OrionLadderRise")),FName(TEXT("OrionLadderReach"))})
+        {
+            if (Curve==TEXT("OrionLadderReach") && FCString::Strcmp(Phase,TEXT("Loop"))==0) continue;
+            TestTrue(TEXT("Curve begins at zero"),FMath::IsNearlyZero(Driver->EvaluateCurveData(Curve,FAnimExtractContext(0.)),.01f));
+            TestTrue(TEXT("Curve ends at one"),FMath::IsNearlyEqual(Driver->EvaluateCurveData(Curve,FAnimExtractContext(double(Driver->GetPlayLength()))),1.f,.01f));
+        }
+    }
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWLadderPathTest,"SSW.Orion.Ladder.Route",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

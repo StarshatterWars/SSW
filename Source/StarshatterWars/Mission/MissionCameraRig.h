@@ -477,7 +477,14 @@ struct FMissionCameraRig
                 FVector RecoveryUp = Up;
                 Eye = Pose.GetLocation() - Forward * (28.0 * Units) + Up * (8.0 * Units);
                 if (const auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr)
-                    Orion->GetRecoveryCamera(ActiveDeck->GetIndex(), Eye, Target, RecoveryUp);
+                {
+                    if (Orion->GetRecoveryCamera(ActiveDeck->GetIndex(), Eye, Target, RecoveryUp))
+                    {
+                        const FVector ChaseOffset = Eye - Target;
+                        Target = Pose.GetLocation();
+                        Eye = Target + ChaseOffset;
+                    }
+                }
                 Rotation = Aim(Target - Eye, RecoveryUp, ShipRotation);
             }
             else

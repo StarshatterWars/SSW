@@ -10,6 +10,9 @@
 #include "Misc/ScopeExit.h"
 #include "ScopedTestWorldContext.h"
 #include "ShipVisualCatalog.h"
+#include "Camera.h"
+#include "StarshatterShipDesignSubsystem.h"
+#include "Engine/DataTable.h"
 #include "GameFramework/Character.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionBulkheadTest, "Starshatter.Presentation.Orion.Bulkhead",
@@ -128,6 +131,12 @@ bool FOrionBulkheadTest::RunTest(const FString&)
     TestTrue(TEXT("Both recovery cameras are available"),
         Orion->GetRecoveryCamera(2, PortEye, PortTarget, PortUp) &&
         Orion->GetRecoveryCamera(3, StarboardEye, StarboardTarget, StarboardUp));
+    for (const FVector Offset : {PortEye - PortTarget, StarboardEye - StarboardTarget})
+    {
+        const FVector Local = Orion->GetActorQuat().UnrotateVector(Offset) / Orion->GetPresentationUnitsPerMeter();
+        TestTrue(TEXT("Recovery chase stays on axis and clears shutter before closure"),
+            Local.Equals(FVector(-24., 0., 5.), .01));
+    }
     TestTrue(TEXT("Room deck blocks walking pawns"), Deck->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block);
     const auto LocalTop = [](const UStaticMeshComponent* Mesh)
     {
@@ -193,6 +202,33 @@ bool FOrionBulkheadTest::RunTest(const FString&)
     if (!TestNotNull(TEXT("Falcon visual actor"), Falcon) || !Falcon->HullMesh->GetStaticMesh())
         return false;
     Falcon->SetPresentationUnitsPerMeter(100.0);
+    const auto* Table = LoadObject<UDataTable>(nullptr, TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
+    if (!TestNotNull(TEXT("Ship table"),Table)) return false;
+    const auto* Hull = Table->FindRow<FShipDesign>(TEXT("Orion"),TEXT("Recovery"));
+    if (!TestTrue(TEXT("Orion recovery lanes exist"), Hull && Hull->FlightDeck.Num()>=4)) return false;
+    Camera CarrierFrame;
+    for (int32 Lane : {2,3})
+    {
+        const auto& RecoveryDeck = Hull->FlightDeck[Lane];
+        const FVector Hold = Orion->GetRecoveryDoorStop(Lane);
+        TestTrue(TEXT("Final on shutter axis"), FMath::IsNearlyEqual(RecoveryDeck.EndPoint.X, Hold.Y, .01));
+        TestTrue(TEXT("Stop before tug hold"), RecoveryDeck.EndPoint.Z < Hold.X - 30.);
+        for (int32 Metres=0; Metres<=450; ++Metres)
+        {
+            const FVector Local = FMath::Lerp(RecoveryDeck.EndPoint, RecoveryDeck.StartPoint,
+                double(Metres)/(RecoveryDeck.EndPoint.Z-RecoveryDeck.StartPoint.Z));
+            Camera Pose;
+            Pose.Clone(CarrierFrame);
+            Pose.MoveTo(CarrierFrame.Pos()+CarrierFrame.vrt()*Local.X+CarrierFrame.vup()*Local.Y+CarrierFrame.vpn()*Local.Z);
+            const int32 RecoveryHit = Orion->QueryNativeHullOverlap(CarrierFrame,*Falcon,Pose);
+            if (RecoveryHit!=0)
+            {
+                AddError(FString::Printf(TEXT("Lane %d overlap query %d at %s"),Lane,RecoveryHit,*Local.ToString()));
+                break;
+            }
+        }
+    }
+
     Falcon->SetActorRotation(HullFrame.TransformVectorNoScale(FVector(0, 1, 0)).Rotation());
 
     const FTransform FalconFrame = Falcon->HullMesh->GetComponentTransform().GetRelativeTransform(HullFrame);
