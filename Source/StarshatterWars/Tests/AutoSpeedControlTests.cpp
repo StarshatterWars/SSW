@@ -43,6 +43,19 @@ bool FAutoSpeedControlTest::RunTest(const FString&)
         State.drag = .2f;
         State.ArcadeStep(Dt);
         TestTrue(TEXT("Return still responds to drag"),State.arcade_velocity.Size()<252.);
+        // Replay the waypoint 5 slowdown with one second of drag response.
+        double ApproachPower = 95.59, ApproachSpeed = 382.22;
+        for (int32 I=0; I<int32(16./Dt); ++I)
+        {
+            const double Settled = 252.*FMath::Pow(ApproachPower / 70.02, 4.) *
+                FMath::Min(1., FMath::Pow(290. / ApproachSpeed, 3.));
+            const auto Next = FAutoSpeedControl::ReturnCruise(250., ApproachSpeed, ApproachPower, Dt, Settled);
+            if (Next.Throttle > ApproachPower + .001 || Next.Brake > 0.) return false;
+            ApproachPower = Next.Throttle;
+            ApproachSpeed += (Settled - ApproachSpeed) * (1. - FMath::Exp(-Dt));
+            if (ApproachSpeed < 249.) return false;
+        }
+        TestTrue(TEXT("Waypoint 5 settles without a rebound"),FMath::Abs(ApproachSpeed-250.)<2.);
         double Power = 95.59;
         for (int32 I=0; I<int32(20./Dt); ++I)
         {

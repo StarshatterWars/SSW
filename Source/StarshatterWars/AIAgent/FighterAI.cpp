@@ -20,6 +20,7 @@
 #include "FighterActor.h"
 #include "NpcPilotActor.h"
 #include "AutoSpeedControl.h"
+#include "ReturnCruise.h"
 #include "LegacyAIParity.h"
 #include "CoreMinimal.h"
 #include "FighterTacticalAI.h"
@@ -1080,7 +1081,9 @@ FighterAI::ThrottleControl()
         const bool bAutoReturn = !bAirborne && ship->IsAutoLandEngaged();
         const auto Control = bAutoReturn && Ship::GetFlightModel() == Ship::FM_ARCADE &&
             ship->GetClassification() < CLASSIFICATION::LCA && desired >= 250. && !inbound->Final()
-            ? FAutoSpeedControl::ReturnCruise(desired, Closing, ship->GetThrottleRequest(), approach_frame_seconds)
+            ? FAutoSpeedControl::ReturnCruise(desired, Closing, ship->GetThrottleRequest(), approach_frame_seconds,
+                SSWReturnCruise::SettledSpeed(*ship, approach_frame_seconds,
+                    Carrier ? (Carrier->GetVelocity() | ship->GetHeading()) : 0.))
             : bAutoReturn
             ? FAutoSpeedControl::ReturnStep(desired, Closing, ship->GetThrottleRequest(), approach_frame_seconds, .25)
             : FAutoSpeedControl::Step(desired, Closing, old_throttle, approach_frame_seconds, bAirborne ? 20.0 : 0.0, 0.25);

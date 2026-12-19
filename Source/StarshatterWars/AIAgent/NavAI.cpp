@@ -17,6 +17,7 @@
 
 #include "NavAI.h"
 #include "AutoSpeedControl.h"
+#include "ReturnCruise.h"
 #include "WaypointArrival.h"
 #include "SurfaceFlightRoute.h"
 #include "Terrain.h"
@@ -560,7 +561,8 @@ void NavAI::ThrottleControl()
             const bool bReturn = !ship->IsAirborne() &&
                 (ship->IsAutoLandEngaged() || navpt->GetAction() == EInstruction::RTB);
             const auto Control = bReturn && Ship::GetFlightModel() == Ship::FM_ARCADE && bFighterRoute
-                ? FAutoSpeedControl::ReturnCruise(DesiredSpeed, Speed, ship->GetThrottleRequest(), seconds)
+                ? FAutoSpeedControl::ReturnCruise(DesiredSpeed, Speed, ship->GetThrottleRequest(), seconds,
+                    SSWReturnCruise::SettledSpeed(*ship, seconds))
                 : bReturn
                 ? FAutoSpeedControl::ReturnStep(DesiredSpeed, Speed, ship->GetThrottleRequest(), seconds, .25)
                 : FAutoSpeedControl::Step(DesiredSpeed, Speed, old_throttle, seconds, IdleThrottle, 1.0);

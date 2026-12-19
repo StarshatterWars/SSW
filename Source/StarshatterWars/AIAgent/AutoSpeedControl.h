@@ -17,10 +17,15 @@ struct FAutoSpeedControl
 
     // Arcade flight loses speed in a turn. Trim the current power setting
     // gradually so a short heading change cannot command a full power cycle.
-    static FAutoSpeedControl ReturnCruise(double Target, double Speed, double Previous, double Seconds)
+    static FAutoSpeedControl ReturnCruise(double Target, double Speed, double Previous, double Seconds,
+        double SettledSpeed = -1.)
     {
         const double Error = Target - Speed;
-        const double Trim = FMath::Abs(Error) <= 2.0 ? 0.0 : FMath::Clamp(Error * .07, -6., 6.);
+        // Stop trimming down once the applied thrust already implies the
+        // target speed. Let the remaining forward momentum decay naturally.
+        const double TrimError = Error < 0. && SettledSpeed >= 0.
+            ? FMath::Clamp(Target - SettledSpeed, Error, 0.) : Error;
+        const double Trim = FMath::Abs(Error) <= 2.0 ? 0.0 : FMath::Clamp(TrimError * .07, -6., 6.);
         const double Request = FMath::Clamp(Previous + Trim * FMath::Clamp(Seconds, 0., .25), 0., 100.);
         return {Request, Request <= .01 ? FMath::Clamp((-Error - 5.) / 75., 0., .25) : 0.};
     }
