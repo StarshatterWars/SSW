@@ -41,8 +41,11 @@ runpy.run_path(str(root/'Script/BuildOrionWayfinding.py'))
 directory=json.loads((root/'Content/GameData/FlightDecks/OrionDirectory.json').read_text())
 for i in (12,13,14):
     for r in packs.PLACEMENTS[str(i)]['rooms']:
-        assert sum(a[0].endswith(r['code']) and a[1:]==r['door'] for a in directory[i-1]['rooms'])==1
+        assert sum(a[0].endswith(r['code']) and a[1:3]==r['door'] for a in directory[i-1]['rooms'])==1
     for wall in ('Port','Starboard'):
         walls.draw_plan(i,wall).save(walls.OUTPUT/f'Orion_D{i:02d}_{wall}Wall.png',optimize=True)
 packs.DECKS=(12,13,14)
 packs.main()
+# Restore numbered masters and wall sheets after generating specialist bay details.
+import subprocess, sys
+subprocess.run([sys.executable,'-B',str(root/'Script/RenderOrionDirectory.py'),'12','13','14'],check=True)

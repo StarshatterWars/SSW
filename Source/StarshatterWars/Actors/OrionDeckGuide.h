@@ -18,8 +18,21 @@ public:
 private:
     friend class SOrionDirectory;
     friend class FOrionGuideTest;
-    struct FStop { FString Label; FVector2D Point; int32 Deck; };
-    struct FPlan { TArray<FStop> Rooms; TArray<TArray<FVector2D>> Hull; };
+    struct FStop { FString Label; FVector2D Point; int32 Deck; bool bGuide = true; };
+    struct FSection
+    {
+        FString Name;
+        FVector2D Min, Max;
+        TArray<int32> Members;
+    };
+    struct FPlan
+    {
+        TArray<FStop> Rooms;
+        TArray<TArray<FVector2D>> Hull, Corridors;
+        TArray<FBox2D> Bounds, Sealed;
+        TArray<FVector2D> Catwalk;
+        TArray<FSection> Sections;
+    };
     TArray<FPlan> Plans;
     TArray<FStop> Access;
     TOptional<FStop> Goal;

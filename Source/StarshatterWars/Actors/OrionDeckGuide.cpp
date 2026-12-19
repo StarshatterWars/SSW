@@ -23,7 +23,7 @@ namespace OrionGuide
 {
 constexpr double Floors[] = {17360,16560,14410,10900,7200,5100,3800,2825,1830,185.825,-234.175,-654.175,-2034.175,-5500};
 constexpr int32 Rows = 16;
-FVector2D Project(FVector2D P) { return FVector2D(501 + P.X*.47, 350 + P.Y*.47); }
+
 }
 
 class SOrionDirectory final : public SLeafWidget
@@ -34,32 +34,104 @@ public:
     void Construct(const FArguments&, UOrionDeckGuide* In)
     {
         Guide = In;
-        Deck = In->DeckAt(In->LocalFeet());
+        SetDeck(In->DeckAt(In->LocalFeet()));
     }
     virtual bool SupportsKeyboardFocus() const override { return true; }
     FVector2D ComputeDesiredSize(float) const override { return FVector2D(1340,720); }
+    using FStop = UOrionDeckGuide::FStop;
+    FVector2D Project(FVector2D P) const
+    {
+        const auto& Sections=Guide->Plans[Deck-1].Sections;
+        if (!Sections.IsValidIndex(Frame)) return FVector2D(502 + P.X*.46, 367 + P.Y*.46);
+        const auto& S=Sections[Frame];
+        const FVector2D Span=S.Max-S.Min;
+        return FVector2D(500,367)+(P-(S.Min+S.Max)*.5)*FMath::Min(892./Span.X,332./Span.Y);
+    }
+    void Refresh()
+    {
+        Results.Reset();
+        First=0;
+        Selected=0;
+        TArray<FString> Tokens;
+        Query.ParseIntoArrayWS(Tokens);
+        if (!Tokens.IsEmpty()) Frame=INDEX_NONE;
+        const auto& Current=Guide->Plans[Deck-1];
+        if (Current.Sections.IsValidIndex(Frame))
+        {
+            for (int32 I:Current.Sections[Frame].Members)
+                if (Current.Rooms.IsValidIndex(I)) Results.Add(&Current.Rooms[I]);
+            Invalidate(EInvalidateWidgetReason::Paint);
+            return;
+        }
+        for (const auto& Plan : Guide->Plans)
+            for (const auto& Room : Plan.Rooms)
+            {
+                if (Tokens.IsEmpty() && Room.Deck!=Deck) continue;
+                const FString Haystack=FString::Printf(TEXT("D%02d Deck %d %s %s"),Room.Deck,Room.Deck,
+                    Room.Point.Y<0 ? TEXT("Port") : Room.Point.Y>0 ? TEXT("Starboard") : TEXT("Center"),*Room.Label);
+                if (!Tokens.ContainsByPredicate([&](const FString& T){return !Haystack.Contains(T);}))
+                    Results.Add(&Room);
+            }
+        if (!Results.IsEmpty()) Deck=Results[0]->Deck;
+        Invalidate(EInvalidateWidgetReason::Paint);
+    }
+    void Choose(int32 Index, bool Activate)
+    {
+        if (!Results.IsValidIndex(Index)) return;
+        Selected=Index;
+        First=FMath::Clamp(First, FMath::Max(0,Index-OrionGuide::Rows+1), Index);
+        const FStop* Stop=Results[Index];
+        Deck=Stop->Deck;
+        Invalidate(EInvalidateWidgetReason::Paint);
+        if (Activate && Stop->bGuide) Guide->Start(*Stop);
+    }
+    FReply OnKeyChar(const FGeometry&, const FCharacterEvent& E) override
+    {
+        const TCHAR Ch=E.GetCharacter();
+        if (Guide.IsValid() && Searching && Ch>=32 && Ch!=127 && Ch!='/' && Query.Len()<36)
+        {
+            Query.AppendChar(Ch);
+            Refresh();
+        }
+        return FReply::Handled();
+    }
     FReply OnKeyDown(const FGeometry&, const FKeyEvent& E) override
     {
         if (!Guide.IsValid()) return FReply::Unhandled();
-        if (E.GetKey()==EKeys::Escape || E.GetKey()==EKeys::M) Guide->CloseMap();
-        else if (E.GetKey()==EKeys::BackSpace) Guide->Cancel();
-        else if (E.GetKey()==EKeys::Left || E.GetKey()==EKeys::Right)
-            SetDeck(Deck+(E.GetKey()==EKeys::Left?-1:1));
+        const auto K=E.GetKey();
+        if (K==EKeys::Escape && Searching) SetDeck(Deck);
+        else if (K==EKeys::Escape || (!Searching && K==EKeys::M)) Guide->CloseMap();
+        else if (K==EKeys::Slash || (K==EKeys::F && E.IsControlDown()))
+        {
+            Searching=true;
+            Invalidate(EInvalidateWidgetReason::Paint);
+        }
+        else if (K==EKeys::BackSpace && Searching)
+        {
+            if (!Query.IsEmpty()) Query.LeftChopInline(1);
+            Refresh();
+        }
+        else if (K==EKeys::BackSpace) Guide->Cancel();
+        else if (K==EKeys::Left || K==EKeys::Right) SetDeck(Deck+(K==EKeys::Left?-1:1));
+        else if (K==EKeys::Up || K==EKeys::Down) Choose(Selected+(K==EKeys::Up?-1:1),false);
+        else if (K==EKeys::Enter) Choose(Selected,true);
         return FReply::Handled();
     }
     void SetDeck(int32 D)
     {
-        Deck = FMath::Clamp(D,1,14);
-        First = 0;
-        Invalidate(EInvalidateWidgetReason::Paint);
+        Frame=INDEX_NONE;
+        Searching=false;
+        Query.Reset();
+        Deck=FMath::Clamp(D,1,14);
+        Refresh();
     }
     FReply OnMouseWheel(const FGeometry&,const FPointerEvent& E) override
     {
         if (Guide.IsValid())
         {
-            const int32 Max = FMath::Max(0, Guide->Plans[Deck-1].Rooms.Num()-OrionGuide::Rows);
+            const int32 Max = FMath::Max(0, Results.Num()-OrionGuide::Rows);
             First=FMath::Clamp(First-FMath::RoundToInt(E.GetWheelDelta()*3.f),0,Max);
-            Invalidate(EInvalidateWidgetReason::Paint);
+            Choose(First,false);
         }
         return FReply::Handled();
     }
@@ -67,9 +139,25 @@ public:
     {
         if (!Guide.IsValid()) return FReply::Unhandled();
         const FVector2D P=(FVector2D(G.AbsoluteToLocal(E.GetScreenSpacePosition()))-Offset)/Scale;
-        const auto& Rooms=Guide->Plans[Deck-1].Rooms;
+        if (P.X>=655 && P.X<1322 && P.Y>=12 && P.Y<=62)
+        {
+            if (P.X>=1260) SetDeck(Deck);
+            else { Searching=true; Invalidate(EInvalidateWidgetReason::Paint); }
+            return FReply::Handled();
+        }
         if (P.Y>=72 && P.Y<120 && P.X>=30 && P.X<1290)
             SetDeck(1+int32((P.X-30)/90));
+        else if (P.X>=30 && P.X<976 && P.Y>=126 && P.Y<164)
+        {
+            const int32 Index=int32((P.X-30)/86)-1;
+            if (Index==INDEX_NONE || Guide->Plans[Deck-1].Sections.IsValidIndex(Index))
+            {
+                Frame=Index;
+                Query.Reset();
+                Searching=false;
+                Refresh();
+            }
+        }
         else if (P.Y>=650 && P.Y<708 && P.X>1010)
             Guide->Cancel();
         else if (P.Y>=650 && P.Y<708 && P.X<235)
@@ -77,18 +165,19 @@ public:
         else if (P.X>=1000 && P.X<1330 && P.Y>=155 && P.Y<635)
         {
             const int32 I=First+int32((P.Y-155)/30);
-            if (Rooms.IsValidIndex(I)) Guide->Start(Rooms[I]);
+            Choose(I,true);
         }
-        else
+        else if (P.X>=22 && P.X<=980 && P.Y>=182 && P.Y<=550)
         {
             double Best=15.;
             int32 Pick=INDEX_NONE;
-            for (int32 I=0;I<Rooms.Num();++I)
+            for (int32 I=0;I<Results.Num();++I)
             {
-                const double Distance=(P-OrionGuide::Project(Rooms[I].Point)).Size();
+                if (Results[I]->Deck!=Deck) continue;
+                const double Distance=(P-Project(Results[I]->Point)).Size();
                 if (Distance<Best) { Best=Distance; Pick=I; }
             }
-            if (Pick!=INDEX_NONE) Guide->Start(Rooms[Pick]);
+            Choose(Pick,true);
         }
         return FReply::Handled();
     }
@@ -120,45 +209,87 @@ public:
             Text(55+(I-1)*90,80,FString::Printf(TEXT("%02d"),I),16,I==Deck?Gold:Ink);
         }
         const auto& Plan=Guide->Plans[Deck-1];
-        for (auto& Line:Plan.Hull)
+        for (int32 I=-1;I<Plan.Sections.Num();++I)
+        {
+            const double X=30+(I+1)*86;
+            Box(X,126,82,38,I==Frame ? FLinearColor(.05f,.28f,.45f) : FLinearColor(.025f,.069f,.12f));
+            Text(X+6,136,I<0 ? TEXT("MASTER") : Plan.Sections[I].Name,10,I==Frame ? Gold : Ink);
+        }
+        Out.PushClip(FSlateClippingZone(At(22,182,958,368)));
+        const auto DrawPath=[&](const TArray<FVector2D>& Line,FLinearColor Tint,float Width)
         {
             TArray<FVector2f> V;
-            for (const auto& P:Line) V.Emplace(OrionGuide::Project(P));
-            if (V.Num()>1) FSlateDrawElement::MakeLines(Out,L+1,At(0,0,1340,720),V,ESlateDrawEffect::None,Ink,true,1.6f);
-        }
-        const FVector Feet=Guide->LocalFeet();
-        Text(32,146,TEXT("AFT"),12,Ink);
-        Text(861,146,TEXT("FORWARD"),12,Ink);
-        Text(450,146,TEXT("PORT"),12,Ink);
-        Text(434,555,TEXT("STARBOARD"),12,Ink);
-        for (int32 I=0;I<Plan.Rooms.Num();++I)
+            V.Reserve(Line.Num());
+            for (const auto& P:Line) V.Emplace(Project(P));
+            if (V.Num()>1) FSlateDrawElement::MakeLines(Out,L+1,At(0,0,1340,720),V,ESlateDrawEffect::None,Tint,true,Width);
+        };
+        for (const auto& Line:Plan.Hull) DrawPath(Line,Ink,1.3f);
+        for (const auto& Line:Plan.Corridors) DrawPath(Line,FLinearColor(.12f,.55f,.61f),1.f);
+        const auto Rectangles=[&](const TArray<FBox2D>& Boxes,FLinearColor Tint)
         {
-            const auto& R=Plan.Rooms[I];
-            const auto P=OrionGuide::Project(R.Point);
-            const bool bChosen=Guide->Goal && Guide->Goal->Deck==Deck && Guide->Goal->Label==R.Label;
-            Box(P.X-3,P.Y-3,6,6,bChosen?Cyan:Gold,2);
-            if (I>=First && I<First+OrionGuide::Rows)
+            for (const auto& B:Boxes)
             {
-                Box(1000,155+(I-First)*30,322,28,FLinearColor(.035f,.07f,.12f));
-                Text(1008,159+(I-First)*30,R.Label.Left(37),11,bChosen?Cyan:Ink);
+                const auto A=Project(B.Min), C=Project(B.Max);
+                if (A.X<980 && C.X>22 && A.Y<550 && C.Y>182)
+                    Box(A.X,A.Y,FMath::Max(1.,C.X-A.X-1.),FMath::Max(1.,C.Y-A.Y-1.),Tint);
+            }
+        };
+        Rectangles(Plan.Bounds,FLinearColor(.065f,.19f,.27f));
+        Rectangles(Plan.Sealed,FLinearColor(.15f,.16f,.18f));
+        DrawPath(Plan.Catwalk,Gold,2.f);
+        const FVector Feet=Guide->LocalFeet();
+        Text(32,184,TEXT("AFT"),11,Ink);
+        Text(861,184,TEXT("FORWARD"),11,Ink);
+        Text(450,184,TEXT("PORT"),11,Ink);
+        Text(434,526,TEXT("STARBOARD"),11,Ink);
+        for (int32 I=0;I<Results.Num();++I)
+        {
+            const auto& R=*Results[I];
+            const bool Chosen=Selected==I;
+            if (R.Deck==Deck)
+            {
+                const auto P=Project(R.Point);
+                const double Radius=Chosen ? 6. : 3.;
+                Box(P.X-Radius,P.Y-Radius,2*Radius,2*Radius,Chosen?Cyan:(R.bGuide?Gold:Ink),Chosen?3:2);
             }
         }
         if (Guide->DeckAt(Feet)==Deck)
         {
-            const auto P=OrionGuide::Project(FVector2D(Feet)/100.);
+            const auto P=Project(FVector2D(Feet)/100.);
             Box(P.X-5,P.Y-5,10,10,Cyan,3);
             Text(P.X+7,P.Y-25,TEXT("YOU"),12,Cyan);
         }
-        Text(1005,125,FString::Printf(TEXT("DESTINATIONS   %d / %d"),First+1,Plan.Rooms.Num()),12,Gold);
-        Text(30,594,TEXT("Select a gold marker or scroll the room list. Follow the illuminated arrows."),14,Ink);
-        Text(30,668,TEXT("ESC   CLOSE"),14,Ink);
-        Text(240,668,Guide->Goal ? FString::Printf(TEXT("D%02d   %s"),Guide->Goal->Deck,*Guide->Goal->Label) : TEXT("M   DECK MAP"),14,Cyan);
-        Text(1020,668,TEXT("BACKSPACE   END ROUTE"),13,Gold);
+        Out.PopClip();
+        for (int32 I=First;I<FMath::Min(First+OrionGuide::Rows,Results.Num());++I)
+        {
+            const auto& R=*Results[I];
+            const int32 Y=155+(I-First)*30;
+            Box(1000,Y,322,28,Selected==I?FLinearColor(.05f,.25f,.32f):FLinearColor(.035f,.07f,.12f));
+            Text(1008,Y+5,FString::Printf(TEXT("%02d"),R.Deck),10,Gold);
+            Text(1040,Y+5,R.Label.Len()>32 ? R.Label.Left(29)+TEXT("...") : R.Label,10,Selected==I?Cyan:Ink);
+        }
+        Text(1005,125,FString::Printf(TEXT("%d RESULTS    %d - %d"),Results.Num(),Results.IsEmpty()?0:First+1,
+            FMath::Min(First+OrionGuide::Rows,Results.Num())),12,Gold);
+        if (Results.IsValidIndex(Selected))
+        {
+            const auto& R=*Results[Selected];
+            Text(30,574,FString::Printf(TEXT("D%02d   %s    %s"),R.Deck,
+                R.Point.Y<0?TEXT("PORT"):R.Point.Y>0?TEXT("STARBOARD"):TEXT("CENTER"),*R.Label.Left(66)),13,Cyan);
+            Text(30,612,R.bGuide?TEXT("Click or press Enter for guidance. Use Up / Down to preview."):
+                TEXT("Plan reference only. Guidance unavailable."),12,Ink);
+        }
+        else Text(30,594,TEXT("No matching rooms. Try a shorter name or room code."),14,Ink);
+        Text(30,668,Searching?TEXT("ESC   CLEAR"):TEXT("ESC   CLOSE"),14,Ink);
+        Text(240,668,Guide->Goal ? FString::Printf(TEXT("D%02d   %s"),Guide->Goal->Deck,*Guide->Goal->Label.Left(52)) : TEXT("M   DECK MAP"),13,Cyan);
+        Text(1020,668,Searching?TEXT("END ROUTE"):TEXT("BACKSPACE   END ROUTE"),13,Gold);
         return L+4;
     }
 private:
     TWeakObjectPtr<UOrionDeckGuide> Guide;
-    int32 Deck=11, First=0;
+    TArray<const FStop*> Results;
+    FString Query;
+    bool Searching=false;
+    int32 Deck=11, First=0, Selected=0, Frame=INDEX_NONE;
     mutable FVector2D Offset=FVector2D::ZeroVector;
     mutable double Scale=1.;
 };
@@ -177,7 +308,7 @@ bool UOrionDeckGuide::ReadPlans()
         for (const auto& V:D->AsObject()->GetArrayField(TEXT("rooms")))
         {
             const auto& A=V->AsArray();
-            Plan.Rooms.Add(FStop{A[0]->AsString(),{A[1]->AsNumber(),A[2]->AsNumber()},Deck});
+            Plan.Rooms.Add(FStop{A[0]->AsString(),{A[1]->AsNumber(),A[2]->AsNumber()},Deck,A.Num()<4 || A[3]->AsBool()});
         }
         for (const auto& V:D->AsObject()->GetArrayField(TEXT("access")))
         {
@@ -187,10 +318,34 @@ bool UOrionDeckGuide::ReadPlans()
             S.Label+=S.Point.Y<0?TEXT("  P"):TEXT("  S");
             Plan.Rooms.Add(S);
         }
-        for (const auto& V:D->AsObject()->GetArrayField(TEXT("outline")))
+        const auto Obj=D->AsObject();
+        auto ReadLine=[](const TArray<TSharedPtr<FJsonValue>>& Points,TArray<FVector2D>& Line)
         {
-            auto& Line=Plan.Hull.AddDefaulted_GetRef();
-            for (const auto& P:V->AsArray()) Line.Emplace(P->AsArray()[0]->AsNumber(),P->AsArray()[1]->AsNumber());
+            for (const auto& P:Points) Line.Emplace(P->AsArray()[0]->AsNumber(),P->AsArray()[1]->AsNumber());
+        };
+        for (const auto& V:Obj->GetArrayField(TEXT("outline")))
+            ReadLine(V->AsArray(),Plan.Hull.AddDefaulted_GetRef());
+        if (!Obj->HasField(TEXT("sections"))) continue;
+        for (const auto& V:Obj->GetArrayField(TEXT("corridors")))
+            ReadLine(V->AsArray(),Plan.Corridors.AddDefaulted_GetRef());
+        if (Obj->HasField(TEXT("catwalk"))) ReadLine(Obj->GetArrayField(TEXT("catwalk")),Plan.Catwalk);
+        for (const bool Closed : {false,true})
+            for (const auto& V:Obj->GetArrayField(Closed?TEXT("sealed"):TEXT("bounds")))
+            {
+                const auto& A=V->AsArray();
+                if (A.Num()!=4) continue;
+                (Closed?Plan.Sealed:Plan.Bounds).Emplace(FVector2D(A[0]->AsNumber(),A[1]->AsNumber()),
+                    FVector2D(A[2]->AsNumber(),A[3]->AsNumber()));
+            }
+        for (const auto& V:Obj->GetArrayField(TEXT("sections")))
+        {
+            const auto& A=V->AsArray();
+            if (A.Num()!=6 || A[3]->AsNumber()<=A[1]->AsNumber() || A[4]->AsNumber()<=A[2]->AsNumber()) continue;
+            auto& S=Plan.Sections.AddDefaulted_GetRef();
+            S.Name=A[0]->AsString();
+            S.Min={A[1]->AsNumber(),A[2]->AsNumber()};
+            S.Max={A[3]->AsNumber(),A[4]->AsNumber()};
+            for (const auto& I:A[5]->AsArray()) S.Members.Add(int32(I->AsNumber()));
         }
     }
     return true;
@@ -312,6 +467,7 @@ UOrionDeckGuide::FStop UOrionDeckGuide::NextStop(int32 Deck,FVector2D Position) 
 
 void UOrionDeckGuide::Start(const FStop& Stop)
 {
+    if (!Stop.bGuide) return;
     Goal=Stop;
     CloseMap();
     if (!Bay.IsValid()) {Cancel();return;}
