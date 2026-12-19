@@ -108,6 +108,8 @@ In FreeVerse, agents offer repeatable contracts for credits in the spirit of Fre
 
 Fit out ground bases between the two carrier phases. Check terrain alignment, hangar access, collision and camera clearance. Verify ground launches and recovery in playable missions.
 
+Source ground facilities and settlement kits from Proxima III, the Metaverse CITY_PACK and compatible donor packs through the importer project. Keep original surface colors and finishes. Replace donor branding on the SSW copies with Terellian or Marakan decals appropriate to the site owner. Keep safety and operational markings legible. Check for logos baked into textures, mirrored lettering and old branding visible at lower LODs.
+
 Use Unreal PCG to place buildings and settlements outside authored mission locations. Preserve authored layouts, approach paths and landing clearances with exclusion zones. Verify placement on slopes and at sector boundaries, repeatability across reloads and the cost of streaming settlements.
 
 ## Alpha 9 â€” Manticore full fit-out
