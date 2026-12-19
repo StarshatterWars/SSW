@@ -27,6 +27,7 @@
 #include "UnrealClient.h"
 #include "Containers/Ticker.h"
 #include "OrionQualificationProbe.inl"
+#include "../Actors/OrionDeckGuide.h"
 
 // The profiling launcher supplies an isolated user directory and this flag.
 // Keep this route out of shipping clients, PIE, network sessions and normal saves.
@@ -94,6 +95,23 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             }
             if (!Start) Start=Now;
             const int Elapsed=int(Now-Start);
+            auto B=Bay->GetComponentTransform();
+            const auto Pos=B.InverseTransformPosition(P->GetActorLocation());
+
+            auto Key=[&](FKey K,bool Down) {
+                PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),K,
+                    Down?IE_Pressed:IE_Released,Down?1.f:0.f,false,FPlatformTime::Cycles64()));
+            };
+            auto Look=[&](double Yaw) { PC->SetControlRotation(B.TransformRotation(FRotator(-6.,Yaw,0.).Quaternion()).Rotator()); };
+            auto Place=[&](double X,double Y,double Z,double Yaw) {
+                auto E=MakeShared<FTeleportEffect>();
+                E->TargetLocation=B.TransformPosition(FVector(X,Y,Z+P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+5.));
+                E->bUseActorRotation=false;
+                E->TargetRotation=B.TransformRotation(FRotator(0.,Yaw,0.).Quaternion()).Rotator();
+                Look(Yaw);
+                M->QueueInstantMovementEffect(E);
+            };
+#include "OrionEngineeringWalk.inl"
             // Leave teleport, room streaming and screenshots outside the walking samples.
             const int Duration = Deck == 2 ? 13 : 5;
             const int SlotLength = Duration + 8;
@@ -148,22 +166,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             if (OnlyLeg>=0 && Elapsed>=7+SlotLength+(Deck==2 && OnlyLeg==2 ? 2 : 0)) { PC->ConsoleCommand(TEXT("quit")); return false; }
             if (Last==T) return true;
             Last=T;
-            auto B=Bay->GetComponentTransform();
-            const auto Pos=B.InverseTransformPosition(P->GetActorLocation());
             UE_LOG(LogTemp,Display,TEXT("OrionProbe t=%d p=%s floor=%d focus=%d"),T,*Pos.ToString(),M->IsOnGround(),FApp::HasFocus());
-            auto Key=[&](FKey K,bool Down) {
-                PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),K,
-                    Down?IE_Pressed:IE_Released,Down?1.f:0.f,false,FPlatformTime::Cycles64()));
-            };
-            auto Look=[&](double Yaw) { PC->SetControlRotation(B.TransformRotation(FRotator(-6.,Yaw,0.).Quaternion()).Rotator()); };
-            auto Place=[&](double X,double Y,double Z,double Yaw) {
-                auto E=MakeShared<FTeleportEffect>();
-                E->TargetLocation=B.TransformPosition(FVector(X,Y,Z+P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+5.));
-                E->bUseActorRotation=false;
-                E->TargetRotation=B.TransformRotation(FRotator(0.,Yaw,0.).Quaternion()).Rotator();
-                Look(Yaw);
-                M->QueueInstantMovementEffect(E);
-            };
             if (FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_ORION_REVIEW"))==TEXT("watch") &&
                 FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) &&
                 FPaths::ProjectSavedDir().Contains(TEXT("IsolatedUser")))

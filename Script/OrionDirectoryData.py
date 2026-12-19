@@ -7,7 +7,7 @@ def engineering_route(deck):
     a,b,c,d,*_=ENGINEERING_CATWALK_M
     if deck==10:
         return ['Main Engineering / inspection gallery',-820,0,False], [
-            [-844.5,-7],[-844.5,0],[-820,0],[b,0],[b,25],[a,25],[a,-25],[b,-25]]
+            [-844.5,-7],[-844.5,0],[-820,0],[b,0],[b,25],[a,25],[a,-25],[b,-25],[b,0]]
     return ['Engineering service stairs',-848,-47,False], [
         [-807,-47],[-848,-47],[-848,-7],[-844.5,-7]]
 

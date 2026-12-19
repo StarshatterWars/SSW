@@ -53,6 +53,7 @@ internal static class UniverseProbe
                 start.ArgumentList.Add("-graphicsadapter=0");
                 start.ArgumentList.Add("-ini:Engine:[SystemSettings]:t.MaxFPS=24");
             }
+            if (review=="engineering") start.ArgumentList.Add("-ini:Engine:[SystemSettings]:t.MaxFPS=15");
             if (review=="rooms") start.ArgumentList.Add("-OrionSurvey");
             if (review=="sortie")
             {
@@ -80,6 +81,7 @@ internal static class UniverseProbe
                 "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
                 "-ddc=InstalledNoZenLocalFallback","-OrionWalkDeck="+deck,"-OrionDeckProbe",
                 cooled ? $"-ini:Engine:[SystemSettings]:r.ScreenPercentage={movieScale}" : review=="sortie" ? "-ini:Engine:[SystemSettings]:r.ScreenPercentage=70" : "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100",
+                review=="engineering" ? "-ExecCmds=t.MaxFPS 15,r.DynamicRes.OperationMode 0,r.ScreenPercentage 58,Orion.DeckProbe" :
                 cooled ? $"-ExecCmds=t.MaxFPS 24,r.SetRes {movieSize},r.DynamicRes.OperationMode 0,r.ScreenPercentage {movieScale},r.Tonemapper.Sharpen 0.5,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.Shadow.Virtual.Enable 0,r.ShadowQuality 1,r.AntiAliasingMethod 2,r.TemporalAA.Upsampling 1,r.BloomQuality 2,r.VolumetricFog 0,r.MotionBlurQuality 0,Orion.DeckProbe" :
                 movie ? "-ExecCmds=t.MaxFPS 30,r.SetRes 1280x720w,r.DynamicRes.OperationMode 0,r.ScreenPercentage 66.67,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.Shadow.Virtual.Enable 0,r.ShadowQuality 1,r.AntiAliasingMethod 2,r.TemporalAA.Upsampling 1,r.BloomQuality 2,r.VolumetricFog 0,r.MotionBlurQuality 0,Orion.DeckProbe" :
                 review=="sortie" ? "-ExecCmds=t.MaxFPS 30,r.DynamicRes.OperationMode 0,r.ScreenPercentage 70,Orion.DeckProbe" :

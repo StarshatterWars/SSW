@@ -1,5 +1,7 @@
 // Model defaults derived from Orion.def.
 #include "OrionShipActor.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "OrionTowComponent.h"
 #include "OrionDutyCrew.h"
 #include "Animation/AnimSequence.h"
@@ -469,6 +471,19 @@ void AOrionShipActor::RefreshDeckTugs()
 
 void AOrionShipActor::UpdateDeckSignals()
 {
+    // All stern marker lenses share one material. Update only on changes.
+    if (auto* Markers = SternMarkers.Get())
+    {
+        const bool bRed = LaunchBayPresentation->GetEffectiveCorridorAlert()==EOrionCorridorAlert::Red;
+        const int32 Signal = NozzleIntensity<=0.f ? 0 : (bRed ? 2 : 1);
+        if (LastSternSignal!=Signal)
+        {
+            Markers->SetVectorParameterValue(TEXT("GlowColor"),bRed
+                ? FLinearColor(1.f,.035f,.01f) : FLinearColor(.68f,.86f,1.f));
+            Markers->SetScalarParameterValue(TEXT("GlowIntensity"),Signal ? 3.f : 0.f);
+            LastSternSignal=Signal;
+        }
+    }
     RefreshDeckTugs();
     const auto* PC = GetWorld()->GetFirstPlayerController();
     const auto* Camera = PC ? PC->PlayerCameraManager.Get() : nullptr;
@@ -665,7 +680,20 @@ void AOrionShipActor::BeginPlay()
     if (GetNetMode() != NM_DedicatedServer && !bUseExperimentalLaunchLift &&
         RecoveryCutHull && HullMesh->GetStaticMesh() == RecoveryCutHull)
         if (LaunchBayPresentation->LoadLayout(*HullMesh))
+        {
             LoadFighterStartPoints(TEXT("Orion.json"), *LaunchBayPresentation);
+            TInlineComponentArray<UInstancedStaticMeshComponent*> Parts(this);
+            for (auto* Part : Parts)
+            {
+                if (!Part->GetStaticMesh() || Part->GetStaticMesh()->GetFName()!=TEXT("OrionHullCommandWindows")) continue;
+                const int32 Slot=Part->GetMaterialIndex(TEXT("PilotLight"));
+                if (Slot!=INDEX_NONE)
+                {
+                    SternMarkers=Part->CreateDynamicMaterialInstance(Slot);
+                    break;
+                }
+            }
+        }
     for (int32 BayIndex = 0; BayIndex < 2; ++BayIndex)
     {
         if (!HasRecoveryBay(BayIndex + 2))

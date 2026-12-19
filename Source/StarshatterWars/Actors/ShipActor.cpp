@@ -2831,6 +2831,10 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
 
     const int32 PortCount = MainDrive->NumPorts();
     const ShipDesign* VisualDesign = RuntimeShip ? RuntimeShip->Design() : SnapshotVisualDesign;
+    // Orion uses a fitted hull in ship-local centimetres. Keep the outer
+    // jet origins separate from the luminous faces inside the six throats.
+    const USceneComponent* OrionFrame = PortCount == 6
+        ? FindComponentByTag<USceneComponent>(TEXT("OrionShipFrame")) : nullptr;
     UStaticMesh* CoreMesh = VisualDesign
         ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")) : nullptr;
     UMaterialInterface* CoreMaterial = CoreMesh
@@ -2908,6 +2912,18 @@ void AShipActor::BuildMainEngineEffects(const Drive* MainDrive)
             {
                 auto* Core = NewObject<UStaticMeshComponent>(this);
                 Core->SetupAttachment(Point);
+                if (OrionFrame)
+                {
+                    const FTransform Frame = OrionFrame->GetComponentTransform();
+                    const FVector Local = Frame.InverseTransformPosition(WorldPort);
+                    const double Y = 8.03 + FMath::Clamp(FMath::RoundToInt((Local.Y-8.03)/7135.7),-1,1)*7135.7;
+                    const FVector Socket(-108145.,Y,Local.Z > 950. ? 2928.51 : -1016.98);
+                    if (FVector::DistSquared(Local,Socket) < FMath::Square(2500.))
+                    {
+                        Core->SetRelativeLocation(Point->GetComponentTransform().InverseTransformPosition(
+                            Frame.TransformPosition(Socket)));
+                    }
+                }
                 Core->SetStaticMesh(CoreMesh);
                 Core->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                 Core->SetGenerateOverlapEvents(false);

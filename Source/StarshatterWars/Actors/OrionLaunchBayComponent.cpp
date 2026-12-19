@@ -1,4 +1,5 @@
 #include "OrionLaunchBayComponent.h"
+#include "Engine/TextureCube.h"
 #include "OrionDuty.h"
 #include "OrionDutyCrew.h"
 #include "NpcPilotCharacter.h"
@@ -316,6 +317,10 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     if (!Layout || Layout->MeshGroups.IsEmpty())
         return false;
 
+    const bool bEngineeringPortal = Layout->Terminals.ContainsByPredicate([](const FOrionTerminalPlacement& T)
+    {
+        return T.PanelId == TEXT("DIR-D10-ENG");
+    });
     WhiteLens = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingWhiteLens.M_RecoveryCeilingWhiteLens"));
     RedLens = LoadObject<UMaterialInterface>(nullptr,
@@ -504,6 +509,17 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         {
             const FVector Center = Transform.GetLocation();
             const FVector Size = Transform.GetScale3D().GetAbs();
+            // The D10 end cap has separate decorative skins and colliders.
+            // Only retire the two skins when the engineering portal is present.
+            if (bEngineeringPortal && !bWalkCollision && Group.Mesh &&
+                Group.Mesh->GetFName() == TEXT("SM_OrionCorridorWall_RecessedStripe"))
+            {
+                const FBox Panel = Group.Mesh->GetBoundingBox().TransformBy(Transform);
+                const FVector Mid = Panel.GetCenter();
+                if (FMath::Abs(Mid.X + 82000.) < 1. && FMath::Abs(FMath::Abs(Mid.Y) - 150.) < 1. &&
+                    FMath::Abs(Mid.Z - 352.825) < 1. && Panel.GetSize().Equals(FVector(16.,300.,334.),1.))
+                    continue;
+            }
             // Retire only thin sign backings at a migrated sign, never a structural lintel.
             if (Group.Mesh && Group.Mesh->GetFName() == TEXT("Cube") &&
                 FMath::Min(Size.X, Size.Y) <= .08 && Size.Z >= .30 && Size.Z <= .45)
@@ -931,7 +947,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     // The review map uses a PostProcessVolume. Live ship layouts spawn inside
     // the mission world, so carry the same look in bounds that move with Orion.
     const auto AddWalkthroughExposure = [this](const FVector& Center, const FVector& HalfExtent,
-                                               float ExposureBias, float Priority, float Blend = 240.f)
+                                               float ExposureBias, float Priority, float Blend = 240.f, float Ambient = 0.f)
     {
         auto* Bounds = NewObject<UBoxComponent>(GetOwner(), NAME_None, RF_Transient);
         Bounds->SetupAttachment(this);
@@ -950,8 +966,28 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Exposure->Settings.bOverride_AutoExposureBias = true;
         Exposure->Settings.AutoExposureBias = ExposureBias;
         SSWColorGrade::ApplyOrionInterior(Exposure->Settings);
+        // A bounded fill for the open engine room, independent of the
+        // corridor GI option. No world skylight or exterior exposure change.
+        if (Ambient > 0.f)
+        {
+            auto& Settings = Exposure->Settings;
+            Settings.AmbientCubemap = LoadObject<UTextureCube>(nullptr,
+                TEXT("/Engine/MapTemplates/Sky/DaylightAmbientCubemap.DaylightAmbientCubemap"));
+            Settings.bOverride_AmbientCubemapIntensity = true;
+            Settings.AmbientCubemapIntensity = Ambient;
+            Settings.bOverride_ColorGammaShadows = true;
+            Settings.ColorGammaShadows = FVector4(1.,1.,1., Ambient > 1.f ? 1.22 : 1.10);
+            Settings.bOverride_AmbientCubemapTint = true;
+            Settings.AmbientCubemapTint = FLinearColor(1.f,.95f,.91f);
+        }
         Exposure->RegisterComponent();
     };
+    if (bEngineeringPortal)
+    {
+        AddWalkthroughExposure(FVector(-88300.,0.,0.), FVector(6300.,3290.,2400.), 0.55f, 52.f, 150.f, 1.65f);
+        AddWalkthroughExposure(FVector(-84050.,-710.,-3950.), FVector(950.,530.,1550.), 0.05f, 52.f, 120.f, .65f);
+        AddWalkthroughExposure(FVector(-84800.,-2880.,-5340.), FVector(200.,2010.,160.), 0.05f, 52.f, 120.f, .65f);
+    }
     AddWalkthroughExposure(FVector(79900., 0., 97.), FVector(13450., 10200., 2130.), -1.35f, 51.f);
     AddWalkthroughExposure(FVector(-5100., 0., -59.), FVector(71650., 10000., 174.), -.85f, 50.f);
     for (const double Side : {-1., 1.})

@@ -16,6 +16,28 @@ boards = list(get(layout, 'terminals'))
 sites = json.loads((root/'ArtSource/Assets/Orion/Wayfinding/DeckPlans/OrionDutyFacilities.json').read_text())
 write = '-FitEngineering' in u.SystemLibrary.get_command_line().split()
 installed = any(str(get(t,'panel_id')).startswith('DIR-') for t in boards)
+refresh = installed and '-RefreshEngineering' in u.SystemLibrary.get_command_line().split()
+if refresh:
+    # Only replace this generator's contiguous batch, preserving other refits.
+    reactor=next(i for i,g in enumerate(groups) if get(g,'mesh') and get(g,'mesh').get_name()=='SM_ReactorEngine')
+    start=reactor
+    while start and get(groups[start-1],'mesh') and get(groups[start-1],'mesh').get_name()=='Cube':
+        start-=1
+    end=start+17
+    assert reactor-start in (4,5), (start,reactor)
+    expected={'SM_ReactorEngine','SM_LIGHT_CELL_2','SM_Big_Pipe_A','SM_Generator_3','SM_Generator_4',
+              'SM_PIPE_1','SM_Pipe_Case_1','SM_GR_LIGHT_CABLE','SM_POWER_CABLE','SM_BATTERY',
+              'SM_CAPACITY','SM_GENERATOR_2','SM_CONTROL_DESK'}
+    names={get(g,'mesh').get_name() for g in groups[reactor:end+1]}
+    assert names==expected,(names,reactor,start,end)
+    assert len(get(groups[reactor],'transforms'))==8
+    del groups[start:end+1]
+    def generated(a):
+        p=get(a,'position')
+        return (-94500<p.x<-82000 and abs(p.y)<5000 and -5500<p.z<1500) or (
+            -82000<=p.x<=-80600 and abs(p.y+4700)<1 and abs(p.z+5260)<1 and get(a,'intensity')==4200)
+    lights=[a for a in lights if not generated(a)]
+    labels=[a for a in labels if str(get(a,'text')) not in ('MAIN ENGINEERING   /   D10','D10   /   COMMAND SPINE','MAIN ENGINEERING  /  SERVICE STAIRS')]
 cube = '/Engine/BasicShapes/Cube'
 steel = '/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel'
 dark = '/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal'
@@ -113,9 +135,9 @@ rail(-83100,-700,-2400,10,1000)
 rail(-83850,-1200,-2400,1500,10)
 rail(-83850,-200,-2400,1500,10)
 box(-83300,-2250,-2418,2600,2100,18)
-# D10 entry and U-shaped inspection gallery. A clear 3 m between rails.
+# D10 entry and closed-loop inspection gallery. A clear 3 m between rails.
 box(-83300,0,D-18,2600,400,18)
-box(-82500,1250,D-18,400,2100,18)
+for s in (-1,1):box(-82500,s*1250,D-18,400,2100,18)
 box(-88100,2500,D-18,11600,400,18)
 box(-93700,0,D-18,400,4600,18)
 box(-88100,-2500,D-18,11600,400,18)
@@ -124,13 +146,12 @@ rail(-93500,0,D,10,4600)
 for s in (-1,1):
     rail(-88100,s*2700,D,11600,10)
     rail(-82300,s*2500,D,10,400)
-rail(-88100,2300,D,10800,10)
-rail(-87900,-2300,D,11200,10)
-rail(-82700,1250,D,10,2100)
-rail(-82300,1250,D,10,2100)
+    rail(-88100,s*2300,D,10800,10)
+    rail(-82700,s*1250,D,10,2100)
+    rail(-82300,s*1250,D,10,2100)
+    rail(-82150,s*200,D,300,10)
 rail(-83650,200,D,1900,10)
-rail(-82150,200,D,300,10)
-rail(-83150,-200,D,2300,10)
+rail(-83500,-200,D,1600,10)
 rail(-84600,0,D,10,400)
 sign('MAIN ENGINEERING   /   D10',-81998,0,D+349,0)
 sign('D10   /   COMMAND SPINE',-82020,0,D+349,180)
@@ -141,14 +162,40 @@ box(-84500,-4700,-5518,1000,400,18)
 box(-84800,-2700,-5518,400,3600,18)
 box(-84800,-550,-5518,400,700,18)
 rail(-85000,-2550,-5500,12,4700)
-rail(-84600,-2700,-5500,12,3600)
+rail(-84600,-2850,-5500,12,3300)
 rail(-84300,-4900,-5500,600,12)
 rail(-84300,-4500,-5500,600,12)
 box(-85000,-4700,-5500,18,400,320)
 rail(-84800,-200,-5500,400,10)
 box(-84800,-2550,-5180,400,4700,18,dark)
+# Enclose only the lower service shaft, leaving the engine hall open.
+# Keep the west exit clear for the full height of the D14 passage.
+box(-83010,-700,-5500,18,1220,3082)
+box(-84610,-700,-5162,18,1220,2744)
+for side in (-1,1):
+    wall_y=-700+side*600
+    box(-83810,wall_y,-5500,1600,18,3082)
+    for x in (-84350,-84050,-83650,-83350):
+        box(x,wall_y-side*24,-5500,24,34,3082,dark,False)
+        box(x,wall_y-side*45,-5500,12,12,3082,steel,False)
+    for h in range(-5400,-2418,310):
+        box(-83810,wall_y-side*40,h,1590,36,16,steel,False)
+        box(-83810,wall_y-side*61,h+4,1570,6,6,lens,False)
+for h in range(-5230,-2418,620):
+    box(-83032,-700,h,28,685,56,dark,False)
+    box(-83049,-700,h+9,8,640,34,lens,False)
+    if h>-5162:
+        box(-84582,-700,h,24,685,56,dark,False)
+        box(-84567,-700,h+9,8,640,34,lens,False)
+box(-85012,-2350,-5500,18,4300,320)
+box(-84588,-2860,-5500,18,3280,320)
+box(-84800,-188,-5500,400,18,320)
 for y in range(-4650,-200,650):
-    light(-84800,y,-5230)
+    box(-84800,y,-5196,245,74,16,dark,False)
+    box(-84800,y,-5201,208,52,6,lens,False)
+    light(-84800,y,-5250,3950,830)
+for x in range(-84100,-80600,650):
+    light(x,-4700,-5260,4200,930)
 sign('MAIN ENGINEERING  /  SERVICE STAIRS',-84988,-4700,-5250,0)
 floors=[-5500+i*310 for i in range(10)]+[-2400+i*(2400+D)/8 for i in range(9)]
 for i,z in enumerate(floors):
@@ -160,8 +207,11 @@ for i,z in enumerate(floors):
     if i!=18:
         rail(x,-205,z,300,10)
     rail(x,-1195,z,300,10)
-    if i%2==0:
-        light(x,-700,z+265,1900,840)
+    # Under-landing lights face down onto the next turn. Keep lights away
+    # from bulkheads and give each tread a narrow nosing visible on descent.
+    light(x,-700,z+248,5900 if i>=10 else 4100,1150 if i>=10 else 970)
+    box(x,-700,z-23,110,400,5,dark,False)
+    box(x,-700,z-25,80,380,2,lens,False)
     if i==18:
         break
     h=floors[i+1]-z
@@ -172,12 +222,14 @@ for i,z in enumerate(floors):
     for j in range(18):
         xx=-84300+25+j*50 if left else -83400-25-j*50
         box(xx,y,z+(j+.5)*h/18-3,48,475,6,dark,False)
+        box(xx+(20 if left else -20),y,z+(j+.5)*h/18+3,4,450,1.5,lens,False)
+    light(-83850,y,z+h/2+230,3200,810)
     for edge in (-245,245):
         put(cube,-83850,y+edge,z+h/2,length,10,105,mat=dark,solid=True,pitch=pitch)
         put(cube,-83850,y+edge,z+h/2+100,length,12,8,mat=steel,pitch=pitch)
 
 # Four vertical drive stacks with service cradles and overhead plasma runs.
-for i,x in enumerate((-92000,-89800,-87600,-85400)):
+for i,x in enumerate((-92000,-89800,-87600,-85850)):
     for side in (-1,1):
         y=side*1350
         box(x,y,-2400,1040,1080,140,dark)
@@ -196,20 +248,91 @@ for i,x in enumerate((-92000,-89800,-87600,-85400)):
         put(plasma+'BATTERY',x-640,side*2950,-2400,390,135,130,solid=True)
         put(plasma+'CAPACITY',x+640,side*2950,-2400,375,330,300,solid=True)
         put(plasma+'GENERATOR_2',x,side*2830,-2400,365,360,380,180 if side>0 else 0,solid=True)
-        light(x,y,840,8500,1880)
-        light(x,y,-1410,9500,1930)
+        light(x,side*1990,840,17200,2100)
+        light(x,side*2070,-1800,16100,1860)
         box(x,side*3040,-2400,96,125,4800,dark)
-    light(x,0,-1840,5200,1400)
+        # Inboard cooling risers, valve cabinets and an illuminated maintenance
+        # band facing the central aisle. Stay behind the pedestal's inner edge.
+        for dx in (-375,375):
+            put(plasma+'PIPE_1',x+dx,side*905,-2220,83,83,2770)
+            for z in (-2160,-1440,-760,-80,440):
+                box(x+dx,side*900,z,112,118,55,steel,False)
+        box(x,side*844,-2110,590,54,114,steel,False)
+        box(x,side*814,-2085,545,12,47,lens,False)
+        put(plasma+'CONTROL_DESK',x,side*915,-2260,450,205,153,180 if side>0 else 0)
+        for z in (-1870,-1020,-145):
+            light(x,side*470,z,15200,1620)
+        for z in (-2275,-1380,-420):
+            box(x,side*2280,z,970,62,55,steel,False)
+            put(plasma+'POWER_CABLE',x,side*2280,z+53,960,54,51)
+    light(x,0,-1740,17800,2280)
+    light(x,0,-610,19400,2300)
+    light(x,0,510,18500,2300)
 for x in range(-93500,-82100,750):
     for s in (-1,1):
         box(x,s*2500,D+365,415,88,16,dark,False)
         box(x,s*2500,D+360,370,60,6,lens,False)
         box(x,s*2920,D+365,35,910,24,steel,False)
-        light(x,s*2500,D+315,4100,1010)
+        # Wall shoes, triangular bracket and outboard feed trunk.
+        # Continuous overhead support rails with visible steel drop rods.
+        box(x,s*2500,D+378,42,42,1816,steel,False)
+        box(x,s*2500,D+517,750,52,45,steel,False)
+        box(x,s*3255,D+276,86,60,156,steel,False)
+        put(cube,x,s*2940,D+291,23,654,24,mat=steel,solid=False)
+        box(x,s*2620,D+315,26,26,55,steel,False)
+        box(x,s*3180,D+310,30,30,58,steel,False)
+        light(x,s*2500,D+290,6500,1120)
 for y in range(-1900,2200,720):
-    light(-93700,y,D+300,3650,930)
-for x,y in [(-82300,0),(-83900,0),(-82400,1200)]:
-    light(x,y,D+290,3200,930)
+    light(-93700,y,D+280,5300,1100)
+    box(-93700,y,D+365,44,44,1820,steel,False)
+    box(-94140,y,D+355,900,38,32,steel,False)
+    box(-93700,y,D+350,95,290,16,dark,False)
+    box(-93700,y,D+347,74,260,4,lens,False)
+for y in (-1740,-960,0,960,1740):
+    box(-82500,y,D+365,44,44,1820,steel,False)
+    box(-82270,y,D+355,530,38,32,steel,False)
+    box(-82500,y,D+350,95,290,16,dark,False)
+    box(-82500,y,D+347,74,260,4,lens,False)
+    light(-82500,y,D+268,5300,1100)
+for x in (-83300,-84150):
+    light(x,0,D+260,5100,960)
+    box(x,0,D+368,40,40,1820,steel,False)
+    box(x,0,D+348,115,330,22,steel,False)
+    box(x,0,D+343,87,308,6,lens,False)
+for s in (-1,1):
+    # Symmetric service trunks, pump skids and control racks. No collision
+    # primitives in the player lane. Retain clearance at the centre stairs.
+    for x in range(-93000,-82300,1200):
+        for z in (745,925,-1020,-1680):
+            put(plasma+'PIPE_1',x,s*3100,z,110,1200,110,90)
+            box(x,s*3190,z-12,65,210,134,steel,False)
+        box(x,s*3190,450,1200,75,85,dark,False)
+        put(plasma+'POWER_CABLE',x,s*3060,450,1200,75,65)
+        put(plasma+'GR_LIGHT_CABLE',x,s*3120,-1370,1200,85,80)
+    for x in (-93300,-90900,-88700,-86760,-84600):
+        put(plasma+'GENERATOR_2',x,s*2900,-2400,435,375,430,180 if s>0 else 0,solid=True)
+        put(plasma+'CONTROL_DESK',x,s*2580,-2400,360,155,200,180 if s>0 else 0,solid=True)
+        light(x,s*2570,-1810,9200,1250)
+    for x in (-92300,-90100,-87900,-85850):
+        box(x,s*3000,D-22,720,510,22,steel,False)
+        put(plasma+'BATTERY',x,s*3040,D,410,180,178,180 if s>0 else 0)
+        put(plasma+'CAPACITY',x+277,s*3050,D,118,210,245)
+        box(x,s*2930,D+133,380,12,7,lens,False)
+    # Columns physically carry the gallery, with straps into each lamp arm.
+    for x in (-93500,-90500,-87500,-84500):
+        box(x,s*2780,-2400,68,68,2960,steel,False)
+        box(x,s*2550,D-60,88,530,42,dark,False)
+for x in (-84400,-86600,-88700,-90900,-93300):
+    # Cross-light the vertical spaces between machinery banks.
+    for z in (-1520,-350,980):
+        light(x,0,z,22400,1960)
+    # Grazing light on both outer bulkheads, out of reach of the centre aisle.
+    for side in (-1,1):
+        for z in (-1560,-310):
+            light(x,side*2680,z,11500,1520)
+light(-84800,0,-2010,7200,1320)
+light(-83900,1500,-2020,6500,1340)
+light(-83900,-1600,-2020,6500,1340)
 for y in (-1600,1600):
     put(plasma+'CONTROL_DESK',-94150,y,-2400,400,178,210,-90,solid=True)
 # Stable board count, including existing wall wayfinders on the long decks.
@@ -229,7 +352,7 @@ for t in boards:
 assert min(counts)>=3,counts
 for (path,mat,solid),ts in batches.items():
     m=asset(path)
-    if installed:
+    if installed and not refresh:
         assert any(get(g,'mesh')==m and len(get(g,'transforms'))==len(ts) and
                    (get(g,'transforms')[0].translation-ts[0].translation).length()<.1
                    for g in groups),(path,mat,len(ts))
@@ -237,7 +360,7 @@ for (path,mat,solid),ts in batches.items():
         g=u.OrionLaunchMeshGroup()
         g.set_editor_properties(dict(mesh=m,materials=[asset(mat)] if mat else [],walk_collision=solid,transforms=ts,chase_row=-1))
         groups.append(g)
-if write and not installed:
+if write and (not installed or refresh):
     layout.set_editor_properties(dict(mesh_groups=groups,lights=lights,interior_signs=labels,terminals=boards))
     assert u.EditorAssetLibrary.save_loaded_asset(layout,False)
 u.log('ORION_ENGINEERING validated boards='+str(counts)+' installed='+str(installed)+' write='+str(write))

@@ -108,6 +108,8 @@ private:
     TObjectPtr<UStaticMesh> TowTractorMesh;
     TMap<TWeakObjectPtr<USceneComponent>, TWeakObjectPtr<UStaticMeshComponent>> ActiveTugs;
     FTimerHandle SignalTimer;
+    TWeakObjectPtr<class UMaterialInstanceDynamic> SternMarkers;
+    int32 LastSternSignal = INDEX_NONE;
     struct FMarshaller
     {
         TWeakObjectPtr<class USkeletalMeshComponent> Driver;
