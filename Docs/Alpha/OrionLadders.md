@@ -24,4 +24,17 @@ Open the authorized hatch, then press E at either end. The route checks room rea
 
 The automatic interaction uses Traversal Climb set 1 from the importer. Tools/Art/ImportOrionLadder.py creates twelve sequences under /Game/OrionWardrobe/Animation/Ladder for the mannequin and MetaHuman pilot. Each direction has separate enter, loop and exit takes. The character samples the donor root curves for vertical travel and the step across the lip. The number of loops depends on the rise. Fighter boarding ends with a seat transfer. Shaft traversal rechecks the hatch before moving the capsule. Idle, slide and individual step clips remain in the importer.
 
+### Rebuilding the ladder clips
+
+1. Immediately after retargeting, run `Tools/Art/SampleOrionLadder.py` in Unreal Python. It requires the original vertical travel in each clip.
+2. Run `python Tools/Art/FitOrionLadder.py` with NumPy. It rotates the elbow around the shoulder-to-hand line, checks hand placement and removes duplicate pelvis travel. The character already moves along the ladder using the donor curves.
+3. Run `Tools/Art/ApplyOrionLadder.py` in Unreal Python to save the fitted tracks. Keep all intermediate JSON under `Saved/OrionQA` and regenerate it on every reimport.
+4. Inspect the helmet at each loop boundary and the armor at maximum elbow flexion. Check both directions and the transition into the cockpit.
+
 Run SSW.Orion.Ladder.Route for the route checks and SSW.Orion.Ladder.Kit for the sequence timing and curve endpoints. Then check approach from both sides, interrupted actions, locked access, an occupied exit, up and down traversal, camera clearance, and the carrier launch handoff in a rendered client when cleared for testing.
+
+### Flight armor inspection
+
+Run `Tools/Art/CheckOrionArmorWeights.py` in Unreal Python to check normalization, influence count and invalid weights on the armor source mesh. The helmet is a static mesh on the face component. Its alignment depends on updating the face after sampling the body.
+
+For the December 19 boarding pass, the Unreal round trip retained 14,465 vertices with at most 12 influences each. The local weight transfer updated 269 vertices. At half-frame samples over the six MetaHuman clips, the largest increase in arm edge length fell from 4.22 cm to 4.02 cm. The number of edges stretching more than 3.2 cm fell from 16 to 12. These measures describe the inspected FBX deformation, not a guarantee about every rendered LOD.

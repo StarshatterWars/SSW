@@ -54,3 +54,9 @@ Saved/OrionQA/BridgeRun1/client.log records Mateo's audio and facial track, nati
 The boarding frame at 50 seconds is nearly black. The next sample at 55 seconds shows the external launch view. Check the transition and cockpit separately. The recovery camera loses sight of the fighter behind the shutter, so verify full clearance from inside the bay. Still images cannot establish lip timing. Keep the website recording on hold pending visual review.
 
 Main Engineering and its Deck 10 catwalk belong to Phase 7a.
+
+## Windows 20261219-134631Z
+
+The staged launcher run in Saved/OrionQA/BoardingMovie used the three-loop climb from Traversal Climb set 1. The helmet stayed aligned through the 96 inspected loop frames at 24 fps. The elbow spikes did not recur in those frames. See OrionLadders.md for the remaining measured shoulder stretch.
+
+Waypoint selections ran from 1 through 5. One-second samples on the initial return showed 382.22 m/s settling to 250.30 m/s at 69.91% throttle. The external camera kept the fighter in view along the recovery centerline. Mission 101 reported safe docking, 5/5 and 100 points. The capture used a 24 fps cap with a peak GPU reading of 55 C. It does not establish 60 fps performance, a continuous walk from the briefing room or coverage of all pilot outfits.

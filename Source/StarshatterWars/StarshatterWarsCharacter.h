@@ -352,7 +352,7 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<UAnimSequence>> LadderClips;
     int32 LadderLoops = 0;
-    int32 LadderSegment = INDEX_NONE;
+    TWeakObjectPtr<USkeletalMeshComponent> LadderFace;
     FVector LadderAnchorPosition = FVector::ZeroVector;
     float LadderClimbTime = 0.f;
     float LadderClimbDuration = 0.f;

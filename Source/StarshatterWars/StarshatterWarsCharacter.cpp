@@ -634,8 +634,8 @@ void AStarshatterWarsCharacter::RestoreBoardingLODs()
         if (USkeletalMeshComponent* Part = SavedLOD.Key.Get())
             Part->SetForcedLOD(SavedLOD.Value);
     BoardingLODs.Reset();
+    LadderFace.Reset();
     LadderClips.Reset();
-    LadderSegment = INDEX_NONE;
 }
 
 void AStarshatterWarsCharacter::EndPoseAction()
@@ -1204,6 +1204,15 @@ bool AStarshatterWarsCharacter::BeginLadderClimb(AFighterActor* Aircraft, ASSWMa
             Part->SetForcedLOD(1);
         };
         KeepFullPose(PilotSleepBody.Get());
+        for (USkeletalMeshComponent* Part : TInlineComponentArray<USkeletalMeshComponent*>(PilotSleepBody->GetOwner()))
+        {
+            if (Part->GetFName() == TEXT("Face") || (Part->GetSkeletalMeshAsset() &&
+                Part->GetSkeletalMeshAsset()->GetName().EndsWith(TEXT("_FaceMesh"))))
+            {
+                LadderFace = Part;
+                break;
+            }
+        }
         for (USceneComponent* Child : PilotSleepBody->GetAttachChildren())
             if (auto* Part = Cast<USkeletalMeshComponent>(Child);
                 Part && Part->LeaderPoseComponent.Get() == PilotSleepBody.Get())
@@ -1217,7 +1226,6 @@ bool AStarshatterWarsCharacter::BeginLadderClimb(AFighterActor* Aircraft, ASSWMa
     ActiveShaft = Shaft;
     bDescendingLadder = Down;
     LadderClips = MoveTemp(Clips);
-    LadderSegment = INDEX_NONE;
     LadderAnchorPosition = Down ? Path.Landing : Path.Foot.GetLocation();
     const double Rise = Path.Landing.Z - Path.Foot.GetLocation().Z;
     LadderLoops = FMath::Max(0, FMath::RoundToInt((Rise - (Down ? 170.3 : 166.4)) / (Down ? 65.9 : 61.8)));
@@ -1253,9 +1261,12 @@ void AStarshatterWarsCharacter::UpdateLadderClimb(float DeltaTime)
     const double LocalTime = FMath::Clamp(Time-ClipStart,0.,double(Driver->GetPlayLength()));
     const auto Sample = [&](USkeletalMeshComponent* PartMesh, UAnimSequence* Sequence)
     {
-        if (Segment!=LadderSegment) PartMesh->PlayAnimation(Sequence,false);
+        // Reuse the instance across repeated rungs. Reinitialising the
+        // animation here briefly publishes a reference pose to followers.
         if (auto* Player = PartMesh->GetSingleNodeInstance())
         {
+            if (Player->GetCurrentAsset() != Sequence)
+                Player->SetAnimationAsset(Sequence, false);
             Player->SetPlaying(false);
             Player->SetPosition(float(LocalTime),false);
             PartMesh->TickAnimation(0.f,false);
@@ -1264,8 +1275,16 @@ void AStarshatterWarsCharacter::UpdateLadderClimb(float DeltaTime)
     };
     Sample(GetMesh(),Driver);
     if (HasOrionPilotBody() && PilotSleepBody->GetSingleNodeInstance())
+    {
         Sample(PilotSleepBody.Get(),LadderClips[Part+3]);
-    LadderSegment = Segment;
+        // CopyPose normally runs on the component tick. Manual sampling
+        // also needs the face and its attached helmet on this exact frame.
+        if (auto* FaceMesh = LadderFace.Get())
+        {
+            FaceMesh->TickAnimation(0.f,false);
+            FaceMesh->RefreshBoneTransforms();
+        }
+    }
     const FVector Foot = Path.Foot.GetLocation();
     const FVector Platform = Path.Landing;
     const FVector Forward = Path.Foot.GetUnitAxis(EAxis::X);
@@ -2202,6 +2221,8 @@ void AStarshatterWarsCharacter::CloseTongitsTable()
 
 void AStarshatterWarsCharacter::UseReadyRoomTerminal()
 {
+    if (GetActivePoseAction() == TEXT("BoardFighter") || GetActivePoseAction() == TEXT("MaintenanceLadder"))
+        return;
     if (WatchPanel.IsValid() && WatchPanel->IsInViewport()) return;
     if (OrionCasinoGame.IsValid() || TongitsPanel.IsValid()) return;
     if (OrionActionMenu.IsValid())
