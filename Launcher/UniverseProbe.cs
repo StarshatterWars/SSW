@@ -46,7 +46,12 @@ internal static class UniverseProbe
         {
             var review=Environment.GetEnvironmentVariable("SSW_ORION_REVIEW");
             if (review=="rooms") start.ArgumentList.Add("-OrionSurvey");
-            if (review=="sortie") start.ArgumentList.Add("-OrionQualification");
+            if (review=="sortie")
+            {
+                // The instructor's facial track is bound to the live voice component.
+                start.ArgumentList.Remove("-nosound");
+                start.ArgumentList.Add("-OrionQualification");
+            }
             if (int.TryParse(Environment.GetEnvironmentVariable("SSW_PROBE_LEG"),out int leg) && leg>=0 && leg<6)
                 start.ArgumentList.Add("-OrionSingleLeg="+leg);
             foreach(var arg in new[]{"-fullscreen","-ResX=1920","-ResY=1080","-ForceRes","-unattended","-NoVSync",

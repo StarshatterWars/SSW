@@ -710,8 +710,8 @@ FlightDeck::ExecFrame(double Seconds)
                     SlotShip->CloneCam(TaxiFrame);
                     SlotShip->MoveTo(Position);
 
-                    const double Opening = FMath::Clamp(FMath::Min(Now - HoldSeconds,
-                        ParkAt + ShutterSeconds - Now) / ShutterSeconds, 0.0, 1.0);
+                    // Never reset a retracted shutter at the start of the tow.
+                    const double Opening = FMath::Clamp((ParkAt + ShutterSeconds - Now) / ShutterSeconds, 0.0, 1.0);
                     RecoveryCarrier->SetRecoveryTransferDoors(index, static_cast<float>(Opening));
                     // Keep the craft visible on the elevator until the shutter is closed.
                     if (Now < ParkAt + ShutterSeconds)
@@ -1432,7 +1432,7 @@ FlightDeck::Dock(Ship* s)
         slots[slotIndex].recovery_heading = FVector(Heading | Frame.vpn(), Heading | Frame.vrt(), 0.0).GetSafeNormal();
     }
     if (slots[slotIndex].recovery_transfer)
-        CastChecked<ACarrierActor>(carrier->GetNativePresentation())->SetRecoveryTransferDoors(index, 0.f);
+        CastChecked<ACarrierActor>(carrier->GetNativePresentation())->SetRecoveryTransferDoors(index, 1.f);
 
 	return true;
 }

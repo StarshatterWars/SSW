@@ -597,7 +597,28 @@ void AOrionShipActor::Tick(float DeltaTime)
     {
         FOrionRecoveryBay& Bay = RecoveryBays[BayIndex];
         const int32 DeckIndex = BayIndex + 2;
-        if (Bay.bTransferDoorClosing)
+        FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex);
+        const bool bActive = HasRecoveryBay(DeckIndex) && Deck && Deck->IsRecoveryDeck() &&
+            Deck->GetRecoveryQueue().size() > 0;
+        // Open on final, before the inbound reaches the arrest point. Keep
+        // the two lanes independent and hand control to the tow at docking.
+        auto* Lead = bActive ? Deck->GetRecoveryQueue().at(0) : nullptr;
+        Ship* Arrival = Lead ? Lead->GetShip() : nullptr;
+        bool bTransferring = false;
+        for (int32 I=0; Deck && I<Deck->NumSlots(); ++I)
+            if (Deck->State(I)==FlightDeck::DOCKING) { bTransferring=true; break; }
+        const bool bOnFinal = !bTransferring && Arrival && !Arrival->IsDead() && !Arrival->IsDying() &&
+            (Lead->Cleared() || Arrival->GetFlightPhase()==EOPSMode::RECOVERY) && Lead->Distance()<=3500.;
+        if (bOnFinal)
+        {
+            if (Bay.DoorOpening<1.f || Bay.bTransferDoorClosing)
+            {
+                SetRecoveryTransferDoors(DeckIndex, Bay.DoorOpening + DeltaTime / OrionTransferShutter::TravelSeconds);
+                if (Bay.DoorOpening>=1.f)
+                    UE_LOG(LogTemp, Display, TEXT("[OrionRecovery] Lane %d shutter clear at %.0f m"), DeckIndex, Lead->Distance());
+            }
+        }
+        else if (!bTransferring && (Bay.bTransferDoorClosing || Bay.DoorOpening>0.f))
         {
             SetRecoveryTransferDoors(DeckIndex, Bay.DoorOpening - DeltaTime / OrionTransferShutter::TravelSeconds);
             Bay.bTransferDoorClosing = Bay.DoorOpening > 0.f;
@@ -616,9 +637,6 @@ void AOrionShipActor::Tick(float DeltaTime)
                 }
             }
         }
-        FlightDeck* Deck = GetCarrierFlightDeck(DeckIndex);
-        const bool bActive = HasRecoveryBay(DeckIndex) && Deck && Deck->IsRecoveryDeck() &&
-            Deck->GetRecoveryQueue().size() > 0;
         if (Bay.bActive == bActive)
             continue;
         Bay.bActive = bActive;
