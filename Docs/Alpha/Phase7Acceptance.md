@@ -1,6 +1,8 @@
 # Orion Phase 7 acceptance record
 
-## Closing build 20261219-094445Z, 19 December 2026
+## Closed on 19 December 2026
+
+Build 20261219-094445Z, source commit 9f1fbee60, was published to the local signed launcher feed. The 131-file manifest version matched Build/Windows.zip.release.json and the receipt client hash matched the recorded flight executable.
 
 The Win64 Development package passed 536 automated checks without warnings or skips, six native economy tests, the economy projection check and isolated launcher startup. Local evidence is under Saved/OrionQA in ChaseFull, ChaseReady.log, ChaseParity, ChaseStartup and WebsiteFinal1.
 
