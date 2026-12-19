@@ -2,12 +2,17 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+#include "NativeFlightPhysics.h"
+#include "ReturnCruise.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAutoSpeedControlTest, "Starshatter.Flight.AutoSpeedControl",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
 bool FAutoSpeedControlTest::RunTest(const FString&)
 {
+    TestEqual(TEXT("Falcon turn leaves steady loads powered"),SSWReturnCruise::JetBudget(65.,40.,100.),25.);
+    TestEqual(TEXT("No spare power during outage"),SSWReturnCruise::JetBudget(12.,20.,100.),0.);
+    TestEqual(TEXT("Jet use never exceeds demand"),SSWReturnCruise::JetBudget(100.,5.,15.),15.);
     TestEqual(TEXT("Small course corrections remain unchanged"),FAutoSpeedControl::ReturnTurnScale(.08,.03),1.);
     TestTrue(TEXT("Large return turns keep steering direction and limit magnitude"),
         FMath::IsNearlyEqual(FAutoSpeedControl::ReturnTurnScale(.8,.6),.18,.0001));
@@ -27,6 +32,17 @@ bool FAutoSpeedControlTest::RunTest(const FString&)
     TestEqual(TEXT("Runway approach retains airborne minimum throttle"), Runway.Throttle, 20.0);
     for (double Dt : {1./24., 1./30., 1./60., 1./120.})
     {
+        FNativeFlightState State;
+        State.arcade_velocity = (State.cam.vpn() + .1 * State.cam.vrt()).GetSafeNormal() * 252.;
+        auto Manual = State;
+        Manual.ArcadeStep(Dt);
+        TestTrue(TEXT("Manual arcade turns still bleed speed"),Manual.arcade_velocity.Size()<250.);
+        State.bReturnCruiseTurn = true;
+        State.ArcadeStep(Dt);
+        TestTrue(TEXT("Return turn preserves cruise speed"),State.arcade_velocity.Equals(State.cam.vpn()*252.,.001));
+        State.drag = .2f;
+        State.ArcadeStep(Dt);
+        TestTrue(TEXT("Return still responds to drag"),State.arcade_velocity.Size()<252.);
         double Power = 95.59;
         for (int32 I=0; I<int32(20./Dt); ++I)
         {

@@ -54,6 +54,7 @@ FNativeFlightState FNativeFlightAdapter::Capture(const Physical& P)
     S.primary_mass=P.primary_mass;
     S.lat_thrust=P.lat_thrust;
     S.straight=P.straight;
+    S.bReturnCruiseTurn=P.bReturnCruiseTurn;
     if(P.GetType()==ESimObject::SHIP)
     {const auto& Vessel=static_cast<const Ship&>(P);S.bAirborneLCADamping=Vessel.IsAirborne() && Vessel.GetClassification()==CLASSIFICATION::LCA;}
     return S;

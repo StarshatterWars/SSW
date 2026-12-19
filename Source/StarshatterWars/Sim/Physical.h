@@ -187,6 +187,7 @@ protected:
     float             stall;      // stall angle of attack (radians)
     bool              lat_thrust; // lateral thrusters enabled in aero mode?
     bool              straight;
+    bool              bReturnCruiseTurn = false;
 
     // vibration:
     float             shake;

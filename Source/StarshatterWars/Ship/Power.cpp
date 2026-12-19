@@ -17,6 +17,8 @@
 
 #include "Power.h"
 #include "Ship.h"
+#include "Thruster.h"
+#include "ReturnCruise.h"
 #include "Game.h"
 #include "GameStructs_System.h"
 
@@ -180,14 +182,23 @@ PowerSource::ExecFrame(double seconds)
 		}
 	}
 
-	ListIter<SimSystem> iter = clients;
-	while (++iter) {
-		SimSystem* sink = iter.value();
+    SimSystem* ReturnJets = nullptr;
+    double JetRequest = 0.;
+    ListIter<SimSystem> iter = clients;
+    while (++iter) {
+        SimSystem* sink = iter.value();
 
 		if (sink->IsPowerOn()) {
 			double joules = sink->GetRequest(seconds);
 
-			if (joules > 0) {
+            if (joules > 0 && ship && sink == ship->GetThruster() && !sink->IsPowerCritical() &&
+                SSWReturnCruise::Active(*ship))
+            {
+                ReturnJets = sink;
+                JetRequest = joules;
+                continue;
+            }
+            if (joules > 0) {
 				if (sink->IsPowerCritical() && (!bRouteCombat || CombatBucket(sink->GetType()) == INDEX_NONE)) {
 
 					if (joules > energy_avail)
@@ -209,14 +220,24 @@ PowerSource::ExecFrame(double seconds)
 		}
 	}
 
-	if (bRouteCombat && energy_avail > 0.0)
+    const double CombatBudget = FMath::Max(0., energy_avail - energy_requested);
+    if (ReturnJets)
     {
-        const double CombatBudget = FMath::Max(0.0, energy_avail - energy_requested);
+        const double Delivery = bRouteCombat
+            ? SSWReturnCruise::JetBudget(CombatBudget * CombatAllocation.X, CombatDemand.X, JetRequest)
+            : SSWReturnCruise::JetBudget(energy_avail, energy_requested, JetRequest);
+        ReturnJets->Distribute(Delivery, seconds);
+        total_distrib += Delivery;
+        energy_avail -= Delivery;
+    }
+
+    if (bRouteCombat && energy_avail > 0.0)
+    {
         iter.reset();
         while (++iter)
         {
             SimSystem* Sink = iter.value();
-            if (!Sink->IsPowerOn()) continue;
+            if (Sink == ReturnJets || !Sink->IsPowerOn()) continue;
             const int32 Bucket = CombatBucket(Sink->GetType());
             if (Bucket == INDEX_NONE || CombatDemand[Bucket] <= 0.0) continue;
             const double Request = Sink->GetRequest(seconds);
@@ -236,7 +257,7 @@ PowerSource::ExecFrame(double seconds)
 			while (++iter) {
 				SimSystem* sink = iter.value();
 
-				if (sink->IsPowerOn() && !sink->IsPowerCritical() &&
+				if (sink != ReturnJets && sink->IsPowerOn() && !sink->IsPowerCritical() &&
                     (!bRouteCombat || CombatBucket(sink->GetType()) == INDEX_NONE)) {
 					double joules = sink->GetRequest(seconds);
 					total_distrib += joules;
@@ -251,7 +272,7 @@ PowerSource::ExecFrame(double seconds)
 			while (++iter) {
 				SimSystem* sink = iter.value();
 
-				if (sink->IsPowerOn() && !sink->IsPowerCritical() &&
+				if (sink != ReturnJets && sink->IsPowerOn() && !sink->IsPowerCritical() &&
                     (!bRouteCombat || CombatBucket(sink->GetType()) == INDEX_NONE)) {
 					double request = sink->GetRequest(seconds);
 					double delivery = 0;

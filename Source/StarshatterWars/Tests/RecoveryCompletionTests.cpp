@@ -71,6 +71,10 @@ bool FRecoveryCameraHoldTest::RunTest(const FString&)
     const FTransform Pose(FRotator(-15,45,3),FVector(100,200,300));Camera->SetActorTransform(Pose);
     const FTransform ParkedPose=Fighter->GetActorTransform();
     Camera->AttachToActor(Fighter,FAttachmentTransformRules::KeepWorldTransform);
+    TestTrue(TEXT("Touchdown selects recovery chase"),FMissionCameraRig::UsesRecoveryChase(EOPSMode::RECOVERY,false));
+    TestTrue(TEXT("Tug transfer retains chase"),FMissionCameraRig::UsesRecoveryChase(EOPSMode::DOCKING,true));
+    TestFalse(TEXT("Hold after tug transfer"),FMissionCameraRig::UsesRecoveryChase(EOPSMode::DOCKING,false));
+    TestFalse(TEXT("Parked craft releases chase"),FMissionCameraRig::UsesRecoveryChase(EOPSMode::DOCKED,true));
     FMissionCameraRig Rig;Rig.PlayerActor=Fighter;Rig.HoldRecoveryView(nullptr,Camera);
     TestNull(TEXT("Recovery camera releases moving hull"),Camera->GetAttachParentActor());
     Fighter->SetActorLocationAndRotation(FVector(8000,-6000,1200),FRotator(30,170,-60));

@@ -60,6 +60,7 @@
 #include "Thruster.h"
 
 #include "FlightDeck.h"
+#include "ReturnCruise.h"
 #include "LandingGear.h"
 #include "Hangar.h"
 #include "Sensor.h"
@@ -4625,6 +4626,7 @@ Ship::ExecPhysics(double seconds)
     }
     else
     {
+        TGuardValue<bool> ReturnScope(bReturnCruiseTurn, SSWReturnCruise::Active(*this));
         Physical::ArcadeFrame(seconds);
     }
 

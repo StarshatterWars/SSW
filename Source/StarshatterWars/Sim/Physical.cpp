@@ -418,7 +418,10 @@ Physical::ArcadeFrame(double s)
 		double Speed = NormalizeAndReturnLength(arcade_velocity);
 		const double Bleed = (double)(arcade_velocity | cam.vpn());
 
-		Speed *= std::pow(Bleed, 30.0);
+        // Automated return keeps the turn from fighting the speed controller.
+        // Thrust, braking and drag still change speed.
+        if (!bReturnCruiseTurn)
+            Speed *= std::pow(Bleed, 30.0);
 		arcade_velocity = cam.vpn() * Speed;
 
 		if (thrust != 0.0f)

@@ -177,6 +177,12 @@ struct FMissionCameraRig
         if (auto* Fighter = Cast<AFighterActor>(PlayerActor.Get())) Fighter->SetCockpitViewActive(false);
     }
 
+    static bool UsesRecoveryChase(EOPSMode Phase, bool bTransfer)
+    {
+        // DOCKED precedes ACTIVE in the enum. Test the actual recovery states.
+        return Phase == EOPSMode::RECOVERY || (Phase == EOPSMode::DOCKING && bTransfer);
+    }
+
     bool bRecoveryViewHeld = false;
     FTransform RecoveryViewPose = FTransform::Identity;
     void HoldRecoveryView(APlayerController* PC, ACameraActor* Camera)
@@ -278,8 +284,8 @@ struct FMissionCameraRig
         // Once caught by a recovery deck, keep the last stable external pose.
         // Neither hull taxi/spotting nor a near-coincident deck look-at can shake it.
         const bool bRecoveryTaxi = Deck && Deck->IsRecoveryTransferring(Player);
-        const bool bOrionRecoveryView = Deck && Phase >= EOPSMode::RECOVERY &&
-            Phase < EOPSMode::DOCKED && Deck->HasRecoveryDoorStop();
+        const bool bOrionRecoveryView = Deck && UsesRecoveryChase(Phase, bRecoveryTaxi) &&
+            Deck->HasRecoveryDoorStop();
         if (bRecoveryViewHeld || (Deck && Deck->IsRecoveryDeck() && Phase >= EOPSMode::DOCKING && !bRecoveryTaxi))
         {
             HoldRecoveryView(PC,CameraActor);

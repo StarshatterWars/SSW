@@ -13,6 +13,7 @@ struct FNativeFlightState
     float roll=0,pitch=0,yaw=0,dr=0,dp=0,dy=0,dr_acc=0,dp_acc=0,dy_acc=0,dr_drg=0,dp_drg=0,dy_drg=0;
     float flight_path_yaw=0,flight_path_pitch=0,g_accel=0,Do=0,CL=0,CD=0,alpha=0,stall=0,shake=0;
     double primary_mass=0;
+    bool bReturnCruiseTurn=false;
     bool lat_thrust=false,straight=false,bAirborneLCADamping=false;
     FVector GetVelocity()const{return velocity+arcade_velocity;}
     double GetDensity()const;

@@ -10,8 +10,8 @@ The recorded T1 Falcon sortie used the isolated launcher with D3D12 SM6 on the R
 
 ### Phase 7a follow-up
 
-- The rendered transfer still cuts to a wall after touchdown, despite the carrier chase offset passing the two-lane test. Trace the active camera override during tug transfer.
-- Smooth the remaining turn speed swing. In TurnRun1 the engines stayed powered through the handoff but speed varied from 161 to 324 m/s before settling at 252 m/s.
+On 19 December, local Win64 client 20261219-124729Z passed 536 automated checks and a launcher flight using the prior test cook. In Saved/OrionQA/RTB9Flight the T1 Falcon held roughly 251.9 m/s at 70.02% throttle through the autoland turn. The earlier waypoint 5 slowdown briefly reached 242 m/s before settling. Recovery frames 542 through 560 show the chase view following the fighter through the shutter. The sortie completed all five waypoints and docked safely for 100 points. These fixes postdate the Phase 7 launcher release.
+
 - Check other airframes, maintenance hatches, the full walking route and cockpit visuals separately. This capped recording does not measure the 60 FPS target.
 
 ## Prior deck measurements
