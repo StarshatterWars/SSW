@@ -7,7 +7,7 @@ import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-from OrionForwardDeckLayout import ZONES
+from OrionForwardDeckLayout import ENGINEERING_CATWALK_M, ENGINEERING_GALLERY_M, ZONES
 
 BASE = '/Game/ThirdPerson/Maps/OrionAccommodationsReview'
 MAP = '/Game/ThirdPerson/Maps/Orion' + (
@@ -64,6 +64,11 @@ def make_zone(number, title, bounds, role):
         for lower_y, upper_y in floor_ranges:
             strip('white-box deck', (x0+x1)/2, (lower_y+upper_y)/2, z-.10,
                   x1-x0, upper_y-lower_y, .20, steel)
+    if bounds == ENGINEERING_GALLERY_M:
+        aft, forward, inner, outer, floor, _ = ENGINEERING_CATWALK_M
+        # Reference rails entirely outside the required clear lane.
+        for y in (inner-.04, outer+.04):
+            strip('Catwalk clear boundary', (aft+forward)/2, y, floor+1.1, forward-aft, .08, .08)
     for level, caption in ((z+.035, 'deck datum'), (z+height, 'ceiling datum')):
         for x in (x0, x1):
             strip(caption, x, (y0+y1)/2, level, .16, y1-y0, .08)

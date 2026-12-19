@@ -224,6 +224,82 @@ void AFighterActor::UseNetworkChaseView()
         HullMesh->SetLightingChannels(true, true, false);
 }
 
+// Optional hull sockets override the portable ladder fit for individual airframes.
+FVector AFighterActor::GetBoardingCockpitSeat() const
+{
+    return HullMesh && HullMesh->DoesSocketExist(TEXT("PilotSeat"))
+        ? HullMesh->GetSocketLocation(TEXT("PilotSeat")) : FighterCockpitRoot->GetComponentLocation();
+}
+
+FVector AFighterActor::GetBoardingPlatformLocation() const
+{
+    return HullMesh && HullMesh->DoesSocketExist(TEXT("LadderTop"))
+        ? HullMesh->GetSocketLocation(TEXT("LadderTop"))
+        : GetBoardingCockpitSeat() - GetActorRightVector()*115. - FVector::UpVector*55.;
+}
+
+FTransform AFighterActor::GetBoardingLadderAnchor() const
+{
+    if (HullMesh && HullMesh->DoesSocketExist(TEXT("LadderFoot")))
+    {
+        const FTransform Mount = HullMesh->GetSocketTransform(TEXT("LadderFoot"));
+        return FTransform(FRotator(0.,Mount.Rotator().Yaw,0.),Mount.GetLocation());
+    }
+    const FVector Top = GetBoardingPlatformLocation();
+    const double Floor = LandingGearActors.Num() && IsValid(LandingGearActors[0]) && GetLandingGearDeployment() >= .99f
+        ? LandingGearActors[0]->GetComponentLocation().Z : GetActorLocation().Z - 160.;
+    const FVector Forward = GetActorRightVector().GetSafeNormal2D();
+    return FTransform(Forward.Rotation(), FVector(Top.X,Top.Y,Floor) - Forward*(40.+(Top.Z-Floor)*.9/6.5));
+}
+
+bool AFighterActor::IsBoardingLadderApproach(const FVector& Feet, const FVector& TravelDirection) const
+{
+    const FVector Delta = GetBoardingLadderAnchor().GetLocation() - Feet;
+    return HasReadyLadder() && Delta.SizeSquared2D() <= FMath::Square(110.) && FMath::Abs(Delta.Z) <= 70. &&
+        FVector::DotProduct(TravelDirection.GetSafeNormal2D(), Delta.GetSafeNormal2D()) >= .85;
+}
+
+bool AFighterActor::HasReadyLadder() const
+{
+    return SupportsBoardingLadder() && (UsesBuiltInLadder() ? GetBoardingCanopyFraction() >= .8f :
+        PortableLadder.IsValid() && PortableLadder->IsVisible());
+}
+
+void AFighterActor::DeployBoardingLadder(bool Deploy)
+{
+    if (UsesBuiltInLadder()) return;
+    if (!Deploy || !SupportsBoardingLadder())
+    {
+        if (PortableLadder.IsValid()) PortableLadder->DestroyComponent();
+        PortableLadder.Reset();
+        return;
+    }
+    const FTransform Base = GetBoardingLadderAnchor();
+    const double Height = GetBoardingPlatformLocation().Z - Base.GetLocation().Z;
+    if (Height < 80. || Height > 900. || !FMath::IsFinite(Height))
+    {
+        DeployBoardingLadder(false);
+        return;
+    }
+    if (!PortableLadder.IsValid())
+    {
+        auto* Mesh = LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Models/Falcon/GroundHardware/SM_FalconBoardingLadder.SM_FalconBoardingLadder"));
+        if (!Mesh) return;
+        auto* Part = NewObject<UStaticMeshComponent>(this);
+        Part->SetupAttachment(GetRootComponent());
+        Part->SetAbsolute(false,false,true);
+        Part->SetCanEverAffectNavigation(false);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetStaticMesh(Mesh);
+        Part->RegisterComponent();
+        PortableLadder = Part;
+    }
+    const double Scale = Height/55.5;
+    const FTransform Fit(Base.GetRotation(),Base.TransformPosition(FVector(5.6*Scale,0.,0.)),FVector(Scale,6.,Scale));
+    if (!PortableLadder->GetComponentTransform().Equals(Fit,.01))
+        PortableLadder->SetWorldTransform(Fit);
+}
+
 bool AFighterActor::HasBoardingCanopy() const
 {
     return BoardingFixedHull && BoardingCanopyMesh && BoardingInteriorMesh && !bNetworkChaseView;

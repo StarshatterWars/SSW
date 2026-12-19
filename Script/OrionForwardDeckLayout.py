@@ -6,6 +6,13 @@ fighter passage and accommodations. Deck elevations marked here for the first
 time are review elevations pending the ship-wide lift and stair design.
 """
 
+# Phase 7a review reservation. Keep the full-height propulsion void open.
+DECK_10_FLOOR_M = 1.858252861
+ENGINEERING_CLEAR_WALK_M = 3.0
+ENGINEERING_GALLERY_M = (-936, -749, 23, 32, DECK_10_FLOOR_M, 4.5)
+# Reserve rail and support space beyond the clear walking lane.
+ENGINEERING_CATWALK_M = (-936, -749, 23.5, 23.5 + ENGINEERING_CLEAR_WALK_M, DECK_10_FLOOR_M, 4.5)
+
 ZONES = (
     (1, 'Forward bridge command gallery', (18, 78, -32, 32, 173.6, 4.2), 'command'),
     (2, 'Forward main bridge', (18, 78, -37, 37, 165.6, 5.0), 'command'),
@@ -38,7 +45,7 @@ ZONES = (
     (9, 'Port crew bar and lounge', (549, 590, -164, -144, 18.30, 4.5), 'rec'),
     (9, 'Starboard crew bar and lounge', (549, 590, 144, 164, 18.30, 4.5), 'rec'),
     (9, 'Crew commons, games and exercise', (38, 449, -39, 39, 18.30, 4.5), 'rec'),
-    (10, 'Crew lounge and quiet rooms', (314, 542, -36, 36, 1.858252861, 3.6), 'crew'),
+    (10, 'Crew lounge and quiet rooms', (314, 542, -36, 36, DECK_10_FLOOR_M, 3.6), 'crew'),
     (11, 'Crew services expansion reserve', (313, 543, -82, -37, -2.341747139, 3.6), 'crew'),
     (12, 'Uniform issue, laundry and storage', (313, 543, 37, 82, -6.541747139, 3.6), 'crew'),
     (12, 'Power distribution and environmental plant', (312, 542, -78, -43, -6.541747139, 3.6), 'support'),
@@ -47,7 +54,7 @@ ZONES = (
     (14, 'Bulk cargo storage and receiving', (717, 838, -43, -10, -55., 16.0), 'support'),
     (14, 'Refrigerated stores and freight marshalling', (717, 838, 10, 43, -55., 16.0), 'support'),
     (None, 'Aft propulsion engineering and damage control', (-946, -737, -33, 33, -24., 48.), 'support'),
-    (None, 'Engineering inspection and service galleries', (-936, -749, 23, 32, 1., 4.5), 'support'),
+    (10, 'Main Engineering inspection and service galleries', ENGINEERING_GALLERY_M, 'support'),
     (None, 'Bridge lift and enclosed stair core', (-676, -664, -5, 5, 159., 44.), 'circulation'),
     (None, 'Midships lift and enclosed stair core', (86, 100, -7, 7, -7., 172.), 'circulation'),
     (None, 'Forward lift and enclosed stair core', (566, 582, -7, 7, -21., 126.), 'circulation'),

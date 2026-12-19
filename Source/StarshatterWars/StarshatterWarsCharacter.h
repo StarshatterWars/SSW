@@ -339,16 +339,18 @@ private:
     TWeakObjectPtr<ULocalPlayer> OrionFrameTimingsPlayer;
     float OrionSeatedCameraWeight = 0.f;
     bool bBoardedOrionFighter = false;
-    bool TryAutoBoardFalcon(const FVector& TravelDirection);
-    bool BeginFalconBoarding(class AFalconShipActor& Falcon);
-    void UpdateFalconBoarding(float DeltaTime);
+    bool TryAutoBoardFighter(const FVector& TravelDirection);
+    bool BeginLadderClimb(class AFighterActor* Fighter, class ASSWMaintenanceLadder* Shaft = nullptr, bool Down = false);
+    TWeakObjectPtr<class ASSWMaintenanceLadder> ActiveShaft;
+    bool bDescendingLadder = false;
+    void UpdateLadderClimb(float DeltaTime);
     void UpdateZodiacSeating();
     TWeakObjectPtr<class AZodiacShipActor> SeatedZodiac;
-    TWeakObjectPtr<class AFalconShipActor> BoardingFalcon;
+    TWeakObjectPtr<class AFighterActor> BoardingAircraft;
     TArray<TPair<TWeakObjectPtr<USkeletalMeshComponent>, int32>> BoardingLODs;
     void RestoreBoardingLODs();
-    float FalconClimbTime = 0.f;
-    float FalconClimbDuration = 0.f;
+    float LadderClimbTime = 0.f;
+    float LadderClimbDuration = 0.f;
 
 public:
     UFUNCTION(BlueprintPure, Category = "Orion|Bed")
@@ -359,7 +361,7 @@ public:
 	
 
 private:
-    enum class EOrionAction : uint8 { Any, EndPose, SelectDeck, Keypad, BedControl, Cabin, BeginPose, CallLift, Board, ZodiacRamp, ZodiacSeat, Watch, Console, RangeRetrieval, RangeRound, Pinball, Tongits, Casino, MWRHandbook };
+    enum class EOrionAction : uint8 { Any, EndPose, SelectDeck, Keypad, BedControl, Cabin, BeginPose, CallLift, Board, Ladder, ZodiacRamp, ZodiacSeat, Watch, Console, RangeRetrieval, RangeRound, Pinball, Tongits, Casino, MWRHandbook };
     struct FOrionAction
     {
         EOrionAction Action;

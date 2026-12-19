@@ -11,7 +11,8 @@
 #include "TimerManager.h"
 #include "OrionCharacterMovement.h"
 #include "OrionLocomotionAnimInstance.h"
-#include "FalconShipActor.h"
+#include "FighterActor.h"
+#include "SSWLadder.h"
 #include "ZodiacShipActor.h"
 #include "Actors/OrionMovingWalkway.h"
 #include "Actors/OrionLaunchBayComponent.h"
@@ -639,7 +640,10 @@ void AStarshatterWarsCharacter::EndPoseAction()
 {
     RestoreBoardingLODs();
     const bool bSleeping = IsSleeping();
-    const bool bBoarding = GetActivePoseAction() == TEXT("BoardFalcon");
+    const bool bBoarding = GetActivePoseAction() == TEXT("BoardFighter") || GetActivePoseAction() == TEXT("MaintenanceLadder");
+    BoardingAircraft.Reset();
+    ActiveShaft.Reset();
+    bDescendingLadder = false;
     HideOrionInteraction();
     Super::EndPoseAction();
     if (bSleeping)
@@ -872,12 +876,13 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     FRotator Aim = CameraBoom->GetTargetRotation() + FreeLookOffset;
     Aim.Roll += OrionLean * 4.;
     const FName Pose = GetActivePoseAction();
-    const AFalconShipActor* Climb = BoardingFalcon.Get();
-    const double ClimbPhase = Climb && FalconClimbDuration > 0.f ? FalconClimbTime / FalconClimbDuration : 0.;
+    const AFighterActor* Climb = BoardingAircraft.Get();
+    const double Elapsed = LadderClimbDuration > 0.f ? LadderClimbTime / LadderClimbDuration : 0.;
+    const double ClimbPhase = bDescendingLadder ? 1.-Elapsed : Elapsed;
     if (bOrionRearView && Pose.IsNone() && Controller && !Controller->IsLookInputIgnored())
         Aim.Yaw = FRotator::NormalizeAxis(Aim.Yaw + 180.0);
     CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength,
-        Pose.IsNone() ? OrionZoomDistance : (Climb ? 310.f : 200.f), DeltaTime, 18.f);
+        Pose.IsNone() ? OrionZoomDistance : ((Climb || ActiveShaft.IsValid()) ? 310.f : 200.f), DeltaTime, 18.f);
     const float TargetWeight = Pose == TEXT("Sit") || Pose == TEXT("SquadronBriefing") ? 1.f : 0.f;
     CameraBoom->SocketOffset.Y = FMath::FInterpTo(CameraBoom->SocketOffset.Y,
         Pose.IsNone() ? double(OrionShoulder) : 0., double(DeltaTime), 18.);
@@ -891,6 +896,11 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     {
         const FVector Base = Climb->GetBoardingLadderAnchor().GetLocation();
         Pivot.Z += (Climb->GetBoardingPlatformLocation().Z - Base.Z) * FMath::SmoothStep(.04, .68, ClimbPhase);
+    }
+    else if (ActiveShaft.IsValid())
+    {
+        const auto Path = ActiveShaft->Route();
+        Pivot += Path.Position(ClimbPhase) - (bDescendingLadder ? Path.Landing : ActiveShaft->BottomExit());
     }
     // Hyper follows at 18/s. Smooth only horizontal motion, before sweeping
     // the camera, and snap immediately after a teleport or a pose change.
@@ -1094,14 +1104,14 @@ void AStarshatterWarsCharacter::Tick(float DeltaTime)
             ScheduleOrionCollection();
         UpdateGroundView(DeltaTime);
         UpdateOrionTraversal(DeltaTime);
-        UpdateFalconBoarding(DeltaTime);
+        UpdateLadderClimb(DeltaTime);
         UpdateZodiacSeating();
         UpdateOrionGait(DeltaTime);
         UpdateOrionInteraction();
     }
 }
 
-bool AStarshatterWarsCharacter::TryAutoBoardFalcon(const FVector& TravelDirection)
+bool AStarshatterWarsCharacter::TryAutoBoardFighter(const FVector& TravelDirection)
 {
     if (!bUseOrionWalkCamera || !IsLocallyControlled() || IsMoveInputIgnored()
         || OrionActionMenu.IsValid() || !GetActivePoseAction().IsNone()
@@ -1110,13 +1120,13 @@ bool AStarshatterWarsCharacter::TryAutoBoardFalcon(const FVector& TravelDirectio
 
     Sim* Simulation = Sim::GetSim();
     Ship* Fighter = Simulation ? Simulation->GetPlayerShip() : nullptr;
-    auto* Falcon = Fighter ? Cast<AFalconShipActor>(Fighter->GetNativePresentation()) : nullptr;
-    if (!Falcon)
+    auto* Aircraft = Fighter ? Cast<AFighterActor>(Fighter->GetNativePresentation()) : nullptr;
+    if (!Aircraft || !Aircraft->HasReadyLadder())
         return false;
 
-    const FVector LadderFoot = Falcon->GetBoardingLadderAnchor().GetLocation();
+    const FVector LadderFoot = Aircraft->GetBoardingLadderAnchor().GetLocation();
     const FVector CapsuleFeet = GetActorLocation() - GetActorUpVector() * GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-    if (!Falcon->IsBoardingLadderApproach(CapsuleFeet, TravelDirection))
+    if (!Aircraft->IsBoardingLadderApproach(CapsuleFeet, TravelDirection))
         return false;
 
     Ship* Carrier = Fighter->GetCarrier();
@@ -1128,20 +1138,32 @@ bool AStarshatterWarsCharacter::TryAutoBoardFalcon(const FVector& TravelDirectio
     FHitResult Hit;
     const FVector Contact = LadderFoot + GetActorUpVector() * 70.0;
     if (GetWorld()->LineTraceSingleByChannel(Hit, GetActorLocation(), Contact, ECC_Pawn, Query)
-        && Hit.GetActor() != Falcon)
+        && Hit.GetActor() != Aircraft)
         return false;
 
-    if (!BeginFalconBoarding(*Falcon))
+    if (!BeginLadderClimb(Aircraft))
         return false;
 
     HideOrionInteraction();
     return true;
 }
 
-bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
+bool AStarshatterWarsCharacter::BeginLadderClimb(AFighterActor* Aircraft, ASSWMaintenanceLadder* Shaft, bool Down)
 {
-    if (BoardingFalcon.IsValid())
-        return false;
+    if (BoardingAircraft.IsValid() || ActiveShaft.IsValid() || (!!Aircraft == !!Shaft)) return false;
+    if (Aircraft && !Aircraft->HasReadyLadder()) return false;
+    const FSSWLadderRoute Path = Shaft ? Shaft->Route() : FSSWLadderRoute{Aircraft->GetBoardingLadderAnchor(),
+        Aircraft->GetBoardingPlatformLocation(),Aircraft->GetBoardingCockpitSeat(),.9/6.5};
+    if (!Path.IsValid()) return false;
+    if (Aircraft)
+    {
+        const FVector Delta = Path.Foot.GetLocation()-GetActorLocation();
+        FHitResult Hit;
+        if (Delta.SizeSquared2D()>FMath::Square(155.) || FVector::DotProduct(Delta,Path.Foot.GetUnitAxis(EAxis::X)) < -5. ||
+            (GetWorld()->LineTraceSingleByChannel(Hit,GetActorLocation(),Path.Foot.GetLocation()+FVector::UpVector*70.,
+                ECC_Pawn,FCollisionQueryParams(SCENE_QUERY_STAT(LadderMount),false,this)) && Hit.GetActor()!=Aircraft))
+            return false;
+    }
 
     // Manny drives the pose state. Use the baked pilot take for the visible
     // body so climbing does not run through the locomotion retargeter.
@@ -1159,18 +1181,19 @@ bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
             Clip = LoadObject<UAnimSequence>(nullptr,
                 TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle"));
     }
-    // The ladder points along actor X. Preserve the skeletal mesh's local
+    // The anchor points into the rungs. Preserve the skeletal mesh's local
     // facing offset, just as when the pilot walks straight toward the ladder.
-    FTransform Anchor = Falcon.GetBoardingLadderAnchor();
+    FTransform Anchor = Path.Foot;
+    if (Down) Anchor.SetLocation(Path.Landing);
     Anchor.SetRotation(Anchor.GetRotation() * GetMesh()->GetRelativeRotation().Quaternion());
-    if (!Clip || !BeginPoseAction(TEXT("BoardFalcon"), Clip, Anchor, false, 0.f))
+    if (!Clip || !BeginPoseAction(Shaft ? TEXT("MaintenanceLadder") : TEXT("BoardFighter"), Clip, Anchor, false, 0.f))
         return false;
 
-    if (OrionCarryItem && !bOrionCarryItemHolstered)
+    if (Aircraft && OrionCarryItem && !bOrionCarryItemHolstered)
         SetOrionCarryItemHolstered(true);
 
     // Gear may have changed since the briefing.
-    if (PilotWardrobe && PilotWardrobe->GetHelmetState() != EOrionPilotHelmetState::Worn)
+    if (Aircraft && PilotWardrobe && PilotWardrobe->GetHelmetState() != EOrionPilotHelmetState::Worn)
         SetOrionWardrobeHelmet(true);
 
     if (NativeClimb)
@@ -1192,45 +1215,42 @@ bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
         Clip = NativeClimb;
         UE_LOG(LogTemp,Display,TEXT("[Orion] Boarding with native pilot climb"));
     }
-    BoardingFalcon = &Falcon;
-    FalconClimbTime = 0.f;
-    FalconClimbDuration = FMath::Max(Clip->GetPlayLength(), .1f);
+    BoardingAircraft = Aircraft;
+    ActiveShaft = Shaft;
+    bDescendingLadder = Down;
+    if (Down)
+    {
+        for (USkeletalMeshComponent* Part : { GetMesh(), NativeClimb ? PilotSleepBody.Get() : nullptr })
+            if (auto* Player = Part ? Part->GetSingleNodeInstance() : nullptr)
+            {
+                Player->SetPosition(Player->GetLength(),false);
+                Player->SetReverse(true);
+                Player->SetPlaying(true);
+            }
+    }
+    LadderClimbTime = 0.f;
+    LadderClimbDuration = FMath::Max(Clip->GetPlayLength(), .1f);
     return true;
 }
 
-void AStarshatterWarsCharacter::UpdateFalconBoarding(float DeltaTime)
+void AStarshatterWarsCharacter::UpdateLadderClimb(float DeltaTime)
 {
-    if (GetActivePoseAction() != TEXT("BoardFalcon"))
-    {
-        RestoreBoardingLODs();
-        BoardingFalcon.Reset();
-        return;
-    }
-
-    AFalconShipActor* Falcon = BoardingFalcon.Get();
-    if (!Falcon)
-    {
-        EndPoseAction();
-        return;
-    }
-
-    FalconClimbTime = FMath::Min(FalconClimbTime + DeltaTime, FalconClimbDuration);
-    const double Phase = FalconClimbTime / FalconClimbDuration;
-    const FTransform Ladder = Falcon->GetBoardingLadderAnchor();
-    const FVector Foot = Ladder.GetLocation();
-    const FVector Platform = Falcon->GetBoardingPlatformLocation();
-    const FVector Top(Foot.X, Foot.Y, Platform.Z);
-    // Falcon ladder FBX rung centres rise 6.5 units per 0.9 forward.
-    // Foot is the bottom rung plane, not the centre of the climber.
-    const FVector Forward = Ladder.GetUnitAxis(EAxis::X);
-    constexpr double Rake = .9 / 6.5;
-    const double Rise = FMath::SmoothStep(.07, .65, Phase);
+    if (GetActivePoseAction() != TEXT("BoardFighter") && GetActivePoseAction() != TEXT("MaintenanceLadder")) return;
+    AFighterActor* Aircraft = BoardingAircraft.Get();
+    ASSWMaintenanceLadder* Shaft = ActiveShaft.Get();
+    if (!Aircraft && !Shaft) { EndPoseAction(); return; }
+    const FSSWLadderRoute Path = Shaft ? Shaft->Route() : FSSWLadderRoute{Aircraft->GetBoardingLadderAnchor(),
+        Aircraft->GetBoardingPlatformLocation(),Aircraft->GetBoardingCockpitSeat(),.9/6.5};
+    if (!Path.IsValid() || (Aircraft && !Aircraft->HasReadyLadder())) { EndPoseAction(); return; }
+    LadderClimbTime = FMath::Min(LadderClimbTime + DeltaTime, LadderClimbDuration);
+    const double Elapsed = LadderClimbTime / LadderClimbDuration;
+    const double Phase = bDescendingLadder ? 1.-Elapsed : Elapsed;
+    const FVector Foot = Path.Foot.GetLocation();
+    const FVector Platform = Path.Landing;
+    const FVector Forward = Path.Foot.GetUnitAxis(EAxis::X);
+    const double Rake = Path.Rake;
     const double Step = FMath::SmoothStep(.65, .82, Phase);
-    FVector ClimbPosition = FMath::Lerp(Foot, Top, Rise);
-    ClimbPosition += Forward * ((ClimbPosition.Z - Foot.Z) * Rake - 36.);
-    ClimbPosition = FMath::Lerp(ClimbPosition, Platform, Step);
-    ClimbPosition = FMath::Lerp(ClimbPosition, Falcon->GetBoardingCockpitSeat(),
-        FMath::SmoothStep(.80, 1., Phase));
+    FVector ClimbPosition = Path.Position(Phase);
 
     // The original hips travel 164 cm up and 137 cm forward. Use the
     // evaluated pose so in-place and retargeted takes travel only once.
@@ -1264,15 +1284,26 @@ void AStarshatterWarsCharacter::UpdateFalconBoarding(float DeltaTime)
         ClimbPosition.Z += Lift * FMath::SmoothStep(.56, .65, Phase) * (1. - FMath::SmoothStep(.82, .96, Phase));
     }
     GetMesh()->SetWorldLocation(ClimbPosition);
-    if (FalconClimbTime < FalconClimbDuration)
+    if (LadderClimbTime < LadderClimbDuration)
         return;
 
-    Ship* Fighter = Falcon->GetRuntimeShip();
+    if (Shaft)
+    {
+        FText Reason;
+        const bool Clear = Shaft->CanTraverse(*this,bDescendingLadder,Reason);
+        const FVector End = (bDescendingLadder ? Shaft->BottomExit() : Platform) +
+            FVector::UpVector * (GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+2.);
+        EndPoseAction();
+        if (Clear) SetActorLocation(End,false,nullptr,ETeleportType::TeleportPhysics);
+        else ShowOrionInteraction(Reason);
+        return;
+    }
+    Ship* Fighter = Aircraft->GetRuntimeShip();
     Ship* Carrier = Fighter ? Fighter->GetCarrier() : nullptr;
     auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
     RestoreBoardingLODs();
     const bool bCompleted = Orion && Orion->TryBoardFighter(*Fighter, GetActorLocation());
-    BoardingFalcon.Reset();
+    BoardingAircraft.Reset();
     if (bCompleted)
         bBoardedOrionFighter = true;
     else
@@ -1919,7 +1950,7 @@ void AStarshatterWarsCharacter::Move(const FInputActionValue& Value)
 		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
         if (MovementVector.Y > 0.6f && !bOrionSprintHeld && !bSprintLatch
-            && TryAutoBoardFalcon((ForwardDirection * MovementVector.Y + RightDirection * MovementVector.X).GetSafeNormal2D()))
+            && TryAutoBoardFighter((ForwardDirection * MovementVector.Y + RightDirection * MovementVector.X).GetSafeNormal2D()))
             return;
 
 		// add movement 
@@ -2149,14 +2180,14 @@ void AStarshatterWarsCharacter::UseReadyRoomTerminal()
         ResolveOrionInteraction(true, nullptr, Choices[0].Action);
     else if (auto* Simulation = Sim::GetSim())
         if (auto* Fighter = Simulation->GetPlayerShip())
-            if (auto* Falcon = Cast<AFalconShipActor>(Fighter->GetNativePresentation()))
-                if (FVector::DistSquared(GetActorLocation(), Falcon->GetBoardingLadderAnchor().GetLocation()) <= FMath::Square(1200.0))
+            if (auto* Aircraft = Cast<AFighterActor>(Fighter->GetNativePresentation()); Aircraft && Aircraft->SupportsBoardingLadder())
+                if (FVector::DistSquared(GetActorLocation(), Aircraft->GetBoardingLadderAnchor().GetLocation()) <= FMath::Square(1200.0))
                 {
                     auto* Carrier = Fighter->GetCarrier();
                     auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
                     ShowOrionInteraction(Orion && Orion->IsAwaitingFighterBoarding(*Fighter)
-                        ? INVTEXT("Move closer to the Falcon boarding ladder")
-                        : INVTEXT("The Falcon is not ready for boarding"));
+                        ? INVTEXT("Move closer to the boarding ladder")
+                        : INVTEXT("The fighter is not ready for boarding"));
                 }
 }
 
@@ -2333,7 +2364,7 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
         return Choices == nullptr;
     };
 
-    if (GetActivePoseAction() == TEXT("BoardFalcon"))
+    if (GetActivePoseAction() == TEXT("BoardFighter") || GetActivePoseAction() == TEXT("MaintenanceLadder"))
         return {};
 
     if (Matches(EOrionAction::EndPose) && !GetActivePoseAction().IsNone())
@@ -2510,9 +2541,9 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
                 {
                     if (bExecute)
                     {
-                        if (auto* Falcon = Cast<AFalconShipActor>(Fighter->GetNativePresentation()))
+                        if (auto* Aircraft = Cast<AFighterActor>(Fighter->GetNativePresentation()))
                         {
-                            if (!BeginFalconBoarding(*Falcon))
+                            if (!BeginLadderClimb(Aircraft))
                                 ShowOrionInteraction(INVTEXT("Unable to start the boarding animation"));
                             else
                                 HideOrionInteraction();
@@ -2524,6 +2555,36 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
                     Offer(EOrionAction::Board, Label);
                     return Label;
                 }
+
+    if (Matches(EOrionAction::Ladder) && GetActivePoseAction().IsNone())
+    {
+        ASSWMaintenanceLadder* Best = nullptr;
+        bool Down = false;
+        double Nearest = TNumericLimits<double>::Max();
+        for (TActorIterator<ASSWMaintenanceLadder> It(GetWorld()); It; ++It)
+        {
+            bool FromTop;
+            double Distance;
+            if (It->NearEnd(*this,FromTop,Distance) && Distance < Nearest)
+            {
+                Best = *It;
+                Down = FromTop;
+                Nearest = Distance;
+            }
+        }
+        if (Best)
+        {
+            const FText Label = Down ? INVTEXT("[E] Climb down") : INVTEXT("[E] Climb up");
+            Offer(EOrionAction::Ladder,Label);
+            if (bExecute)
+            {
+                FText Reason;
+                if (!Best->CanTraverse(*this,Down,Reason)) ShowOrionInteraction(Reason);
+                else if (!BeginLadderClimb(nullptr,Best,Down)) ShowOrionInteraction(INVTEXT("Unable to climb"));
+            }
+            return Label;
+        }
+    }
 
     if (Matches(EOrionAction::RangeRetrieval))
     {

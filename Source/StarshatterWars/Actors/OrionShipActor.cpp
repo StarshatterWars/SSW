@@ -250,7 +250,7 @@ bool AOrionShipActor::IsAwaitingFighterBoarding(Ship& Fighter) const
     const Mission* CurrentMission = Simulation ? Simulation->GetMission() : nullptr;
     const auto* Visual = Cast<AFighterActor>(Fighter.GetNativePresentation());
     const auto* Zodiac = Cast<AZodiacShipActor>(Visual);
-    const bool bCanBoard = Visual && (Visual->HasBoardingCanopy() || (Zodiac && Zodiac->HasRearBoarding()));
+    const bool bCanBoard = Visual && (Visual->SupportsBoardingLadder() || (Zodiac && Zodiac->HasRearBoarding()));
     FVector Start;
     FTransform Spawn;
     return CurrentMission && !CurrentMission->IsFreeFlight() &&
@@ -282,9 +282,8 @@ bool AOrionShipActor::TryBoardFighter(Ship& Fighter, const FVector& WalkerPositi
         bPilotBoarded = true;
         return true;
     }
-    const auto* Falcon = Cast<AFalconShipActor>(Visual);
-    const FVector BoardingPoint = Falcon ? Falcon->GetBoardingLadderAnchor().GetLocation()
-        : Visual->FighterCockpitRoot->GetComponentLocation();
+    if (!Visual->HasReadyLadder()) return false;
+    const FVector BoardingPoint = Visual->GetBoardingLadderAnchor().GetLocation();
     const FVector ToBoardingPoint = WalkerPosition - BoardingPoint;
     if (ToBoardingPoint.SizeSquared2D() > FMath::Square(550.0) || FMath::Abs(ToBoardingPoint.Z) > 450.0)
         return false;
@@ -340,7 +339,7 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
                 if (!Deck) continue;
                 for (int32 Slot = 0; Slot < Deck->NumSlots(); ++Slot)
                     if (Ship* Fighter = Deck->GetShip(Slot); Fighter && ResolveFighterStart(*Fighter, Start))
-                        if (auto* Visual = Cast<AFighterActor>(Fighter->GetNativePresentation()); Visual && Visual->HasBoardingCanopy())
+                        if (auto* Visual = Cast<AFighterActor>(Fighter->GetNativePresentation()); Visual && (Visual->HasBoardingCanopy() || (Fighter == Pilot && Visual->SupportsBoardingLadder())))
                             BoardingFighters.AddUnique(Visual);
             }
         }
@@ -349,6 +348,7 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
         for (auto& Fighter : BoardingFighters)
             if (Fighter.IsValid())
             {
+                Fighter->DeployBoardingLadder(bAwaitingBoarding && Fighter->GetRuntimeShip() == Pilot);
                 const float BoardingDelay = Fighter->GetRuntimeShip() == Pilot ? 0.f : .65f;
                 Fighter->SetBoardingCanopy(1.f - FMath::Clamp(BoardingCloseElapsed - BoardingDelay, 0.f, 1.f));
             }
@@ -356,7 +356,7 @@ void AOrionShipActor::UpdateFighterTransfer(float DeltaTime)
         return;
     }
     for (auto& Fighter : BoardingFighters)
-        if (Fighter.IsValid()) Fighter->SetBoardingCanopy(0.f);
+        if (Fighter.IsValid()) { Fighter->DeployBoardingLadder(false); Fighter->SetBoardingCanopy(0.f); }
     BoardingFighters.Reset();
     if (bStaging)
     {

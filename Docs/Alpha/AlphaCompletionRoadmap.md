@@ -96,6 +96,8 @@ Local evidence is in `Saved/QA/Combat093131/CombatResults.json` and `Saved/QA/Co
 
 ## Alpha 7a â€” Orion polish and dynamic missions
 
+Fit out the reserved aft propulsion and damage-control volume beside the engines. Make Deck 10 aft the primary Main Engineering entrance via the inspection gallery. Keep the bay cavernous and open across its 48 m height. Provide a continuous Deck 10 catwalk overlooking the machinery with at least 3 m clear between handrails, including turns and hatch approaches. Keep supports, parked equipment, door swings and pipe runs outside that width. Align the gallery with Deck 10 to eliminate the old 86 cm step. Retain Deck 14 as secondary service access, extending the machinery lift and stairs across the 31 m gap below the reserved shaft. Verify access, lighting, signs and maintenance ladder clearance in both directions.
+
 Refine crew interactions, pilot animation, signs, lighting and flight displays after the Orion acceptance flight. Recheck frame pacing and resolve remaining visual defects. Animate maintenance bots welding and servicing parked fighters. Keep them out of active tug paths and stop work before a fighter moves.
 
 Extend the legacy mission pool with new dynamic mission types for each story campaign (2 through 5). Match objectives, factions, available forces and locations to each campaign. Verify generation, briefing, waypoint progression, recovery and debrief for each new type.

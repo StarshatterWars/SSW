@@ -11,10 +11,11 @@ class STARSHATTERWARS_API AFalconShipActor : public AFighterActor
     GENERATED_BODY()
 public:
     AFalconShipActor();
-    FTransform GetBoardingLadderAnchor() const;
-    bool IsBoardingLadderApproach(const FVector& Feet, const FVector& TravelDirection) const;
-    FVector GetBoardingCockpitSeat() const;
-    FVector GetBoardingPlatformLocation() const;
+    virtual bool UsesBuiltInLadder() const override { return true; }
+    FTransform GetBoardingLadderAnchor() const override;
+    bool IsBoardingLadderApproach(const FVector& Feet, const FVector& TravelDirection) const override;
+    FVector GetBoardingCockpitSeat() const override;
+    FVector GetBoardingPlatformLocation() const override;
     virtual void Tick(float DeltaTime) override;
     virtual void OnConstruction(const FTransform& Transform) override;
 protected:

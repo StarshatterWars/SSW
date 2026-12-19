@@ -157,7 +157,7 @@ static FAutoConsoleCommandWithWorld OrionGaitReview(TEXT("Orion.GaitReview"),
                 auto* Clip = LoadObject<UAnimSequence>(nullptr, bSit
                     ? TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_SittingTalking.MM_Orion_SittingTalking")
                     : TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop.MM_Orion_ClimbingToTop"));
-                const bool bStarted = Pawn->BeginPoseAction(bSit ? TEXT("Sit") : TEXT("BoardFalcon"),
+                const bool bStarted = Pawn->BeginPoseAction(bSit ? TEXT("Sit") : TEXT("BoardFighter"),
                     Clip, Pawn->GetMesh()->GetComponentTransform(), bSit, 0.f);
                 UE_LOG(LogTemp, Display, TEXT("GaitReview pose=%d started=%d moverSuspended=%d"), Next,
                     bStarted, !Pawn->FindComponentByClass<UOrionMoverComponent>());

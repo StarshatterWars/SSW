@@ -40,6 +40,15 @@ public:
     bool IsCockpitViewActive() const { return bCockpitViewActive; }
     void UseNetworkChaseView();
     bool HasBoardingCanopy() const;
+    virtual FTransform GetBoardingLadderAnchor() const;
+    virtual FVector GetBoardingPlatformLocation() const;
+    virtual FVector GetBoardingCockpitSeat() const;
+    virtual bool IsBoardingLadderApproach(const FVector& Feet, const FVector& TravelDirection) const;
+    virtual bool UsesBuiltInLadder() const { return false; }
+    virtual bool SupportsBoardingLadder() const { return !bNetworkChaseView; }
+    void DeployBoardingLadder(bool Deploy);
+    bool HasReadyLadder() const;
+    TWeakObjectPtr<UStaticMeshComponent> PortableLadder;
     float GetBoardingCanopyFraction() const { return BoardingCanopyFraction; }
     virtual float GetVisualGearDeployment(float Deployment) const { return Deployment; }
     void SetBoardingCanopy(float OpenFraction);

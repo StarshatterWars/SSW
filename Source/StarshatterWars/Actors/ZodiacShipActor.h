@@ -25,6 +25,7 @@ class STARSHATTERWARS_API AZodiacShipActor : public AFighterActor
     GENERATED_BODY()
 public:
     AZodiacShipActor();
+    virtual bool SupportsBoardingLadder() const override { return false; }
     void OnConstruction(const FTransform& Transform) override;
     void Tick(float DeltaTime) override;
     void Destroyed() override;

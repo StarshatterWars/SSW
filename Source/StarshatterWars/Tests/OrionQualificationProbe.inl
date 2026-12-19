@@ -7,7 +7,7 @@
 #include "SSWRuntimeSubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "OrionShipActor.h"
-#include "FalconShipActor.h"
+#include "FighterActor.h"
 #include "Ship.h"
 #include "Sim.h"
 
@@ -100,7 +100,7 @@ static void RunOrionQualification()
         Ship* Pilot=S ? S->GetPlayerShip() : nullptr;
         if (!Pilot) return true;
         auto* Orion=Pilot->GetCarrier() ? Cast<AOrionShipActor>(Pilot->GetCarrier()->GetNativePresentation()) : nullptr;
-        auto* Falcon=Cast<AFalconShipActor>(Pilot->GetNativePresentation());
+        auto* Aircraft=Cast<AFighterActor>(Pilot->GetNativePresentation());
         auto* P=Cast<AStarshatterWarsCharacter>(PC->GetPawn());
         const int Current=int(Pilot->GetFlightPhase());
         if (Pilot->IsAutoLandEngaged())
@@ -114,9 +114,9 @@ static void RunOrionQualification()
             Shot(*FString::Printf(TEXT("Phase%d"),Current));
             Phase=Current;
         }
-        if (!Boarded && P && Orion && Falcon && Orion->IsAwaitingFighterBoarding(*Pilot) && Now-Committed>36. && PC->GetViewTarget()==P && !PC->IsMoveInputIgnored())
+        if (!Boarded && P && Orion && Aircraft && Aircraft->HasReadyLadder() && Orion->IsAwaitingFighterBoarding(*Pilot) && Now-Committed>36. && PC->GetViewTarget()==P && !PC->IsMoveInputIgnored())
         {
-            const FTransform Ladder=Falcon->GetBoardingLadderAnchor();
+            const FTransform Ladder=Aircraft->GetBoardingLadderAnchor();
             if (!Approach)
             {
                 auto* M=P->FindComponentByClass<UOrionMoverComponent>();
@@ -142,7 +142,7 @@ static void RunOrionQualification()
                 PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::E,IE_Pressed,1.f,false,FPlatformTime::Cycles64()));
                 PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::E,IE_Released,0.f,false,FPlatformTime::Cycles64()));
             }
-            if (P->GetActivePoseAction()==TEXT("BoardFalcon")) Shot(TEXT("Climb"));
+            if (P->GetActivePoseAction()==TEXT("BoardFighter")) Shot(TEXT("Climb"));
             UE_LOG(LogTemp,Display,TEXT("OrionSortie ladder delta=%s"),*(P->GetActorLocation()-Ladder.GetLocation()).ToCompactString());
         }
         if (Walking && (Now-Approach>4. || !P || P->HasBoardedOrionFighter()))
