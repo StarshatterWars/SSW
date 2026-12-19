@@ -94,9 +94,19 @@ Local evidence is in `Saved/QA/Combat093131/CombatResults.json` and `Saved/QA/Co
 
 **Current.** Complete all Orion decks, launch and recovery bays, flight elevators and connecting spaces. Use industrial blue-grey Alliance finishes. Verify walking, boarding, elevator alignment, door frames, collision and camera clearance throughout.
 
+## Alpha 7a â€” Orion polish and dynamic missions
+
+Refine crew interactions, pilot animation, signs, lighting and flight displays after the Orion acceptance flight. Recheck frame pacing and resolve remaining visual defects. Animate maintenance bots welding and servicing parked fighters. Keep them out of active tug paths and stop work before a fighter moves.
+
+Extend the legacy mission pool with new dynamic mission types for each story campaign (2 through 5). Match objectives, factions, available forces and locations to each campaign. Verify generation, briefing, waypoint progression, recovery and debrief for each new type.
+
+In FreeVerse, agents offer repeatable contracts for credits in the spirit of Freelancer and Privateer. Show the route, objectives, risk and payout before acceptance. Credit the pilot wallet once per completed contract, including after reloads. Candidate jobs include freight, escort, patrol, salvage and bounty hunting.
+
 ## Alpha 8 â€” ground base build-out
 
 Fit out ground bases between the two carrier phases. Check terrain alignment, hangar access, collision and camera clearance. Verify ground launches and recovery in playable missions.
+
+Use Unreal PCG to place buildings and settlements outside authored mission locations. Preserve authored layouts, approach paths and landing clearances with exclusion zones. Verify placement on slopes and at sector boundaries, repeatability across reloads and the cost of streaming settlements.
 
 ## Alpha 9 â€” Manticore full fit-out
 
