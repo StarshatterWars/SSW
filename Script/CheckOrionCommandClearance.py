@@ -5,8 +5,50 @@ get=lambda a,k:a.get_editor_property(k)
 V=u.Vector
 l=u.load_asset('/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay')
 out=[]
+panes=json.loads((root/'ArtSource/Assets/Orion/Windows/command_windows.json').read_text())
+bridge_floor=16563
+min_check_z=min(bridge_floor,min(r["low"]*100-1 for r in panes))
+welds=[]
+
+def intersects(triangle,limits):
+    # Clip the triangle to the six faces of the test volume.
+    polygon=triangle
+    for axis,(lo,hi) in enumerate(limits):
+        for boundary,sign in ((lo,1),(hi,-1)):
+            if not polygon:return False
+            clipped=[]
+            a=polygon[-1]
+            for b in polygon:
+                da=sign*(a[axis]-boundary)
+                db=sign*(b[axis]-boundary)
+                if (da>0)!=(db>0):
+                    ratio=da/(da-db)
+                    clipped.append(tuple(x+ratio*(y-x) for x,y in zip(a,b)))
+                if db>0:clipped.append(b)
+                a=b
+            polygon=clipped
+    return bool(polygon)
+
 def inspect(m,t,parent=None):
  if not m:return
+ if m.get_name()=='SM_OrionDeckEdgeWelds':
+    # A single asset joins all decks. Its aggregate box spans the entire bridge.
+    count=0
+    for section in range(m.get_num_sections(0)):
+        vertices,indices,*_=u.ProceduralMeshLibrary.get_section_from_static_mesh(m,0,section)
+        assert len(indices)%3==0
+        world=[t.transform_location(v) for v in vertices]
+        if parent:world=[parent.transform_location(v) for v in world]
+        pts=[v.to_tuple() for v in world]
+        for i in range(0,len(indices),3):
+            tri=[pts[indices[j]] for j in range(i,i+3)]
+            count+=1
+            ranges=[(min(a),max(a)) for a in zip(*tri)]
+            if ranges[2][1]>=min_check_z:
+                welds.append((ranges,tri))
+    assert count>0,'No weld triangles available'
+    u.log(f'HEAD_CHECK weld faces {count} upper {len(welds)}')
+    return
  b=m.get_bounds()
  c=t.transform_location(b.origin)
  if parent:c=parent.transform_location(c)
@@ -29,17 +71,20 @@ for t in get(l,'crew_bulkhead_doors'):
  out.append(['door',*t.translation.to_tuple(),230,230,120])
 
 # All dimensions in carrier-local centimetres. Hull cuts are separately ray-tested.
-panes=json.loads((root/'ArtSource/Assets/Orion/Windows/command_windows.json').read_text())
 def hits(x0,x1,y0,y1,z0,z1):
+    limits=((x0,x1),(y0,y1),(z0,z1))
+    for ranges,tri in welds:
+        if all(b>lo and a<hi for (a,b),(lo,hi) in zip(ranges,limits)) and intersects(tri,limits):
+            yield ('SM_OrionDeckEdgeWelds',*tri[0],0,0,0)
     for n,x,y,z,w,d,h in out:
         if 'HullSpanReview' in n or 'DorsalWindows' in n or n=='OrionHullCommandWindows':continue
         if x+w>x0 and x-w<x1 and y+d>y0 and y-d<y1 and z+h>z0 and z-h<z1:
             yield (n,x,y,z,w,d,h)
 aisle=[]
 for side in (-1,1):
-    aisle.extend(hits(1600,8120,3200*side-150,3200*side+150,16563,16800))
+    aisle.extend(hits(1600,8120,3200*side-150,3200*side+150,bridge_floor,16800))
 for x in (1750,7970):
-    aisle.extend(hits(x-150,x+150,-3050,3050,16563,16800))
+    aisle.extend(hits(x-150,x+150,-3050,3050,bridge_floor,16800))
 u.log('HEAD_CHECK bridge lane '+str(aisle[:6]))
 blocked=[]
 for r in panes:

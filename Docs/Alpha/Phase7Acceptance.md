@@ -21,6 +21,16 @@ Latest focused 1920 x 1080 probe per deck in Saved/OrionQA with 100% screen perc
 | 13 | E13 | 6 | 1722 | 99.65 | 14.73 |
 | 14 | Trim14 | 2 | 574 | 100.0 | 14.81 |
 
+## Offline verification on 19 December 2026
+
+Win64 Development Editor build `20261219-070613Z` succeeded with compiler warnings. The 28 wall textures were reimported and reopened. All 3840 x 2160 sources matched the saved import paths and source hashes. The assets use the World group with streaming allowed. Directory validation covered 181 images, 467 rooms, 600 locations and 111 sections. The earlier 34 timed walk windows passed the walk checker.
+
+The bridge clearance check tested the individual triangles of the multi-deck weld where they could intersect the bridge or its windows. The lane and 28 window checks found no obstructions. Material inspection covered 353 interfaces and 297 parents with no empty slots or outstanding usage changes. Isolated editor traces passed 437 of 437 floor samples on Deck 12 and 363 of 363 on Deck 13, including separate checks for required openings.
+
+All 535 distinct editor tests passed across three reports. The NullRHI run had 521 clean passes, five warnings and nine failures. The 14 exceptions ran again on D3D12 WARP with SM5, with 13 clean passes. The Intel replay test then passed with Electra CPU output enabled for that process. Earlier attempts hit an editor analytics crash and an SM6 WARP driver crash. The successful runs used the release script's analytics privacy switch and software rendering. No game runtime settings changed. Report paths under `Saved/OrionQA/Offline7` are `Tests/index.json`, `Warp2/index.json`, `ReplayCPU/index.json`, `Reload2.log` and `WalkAudit.txt`.
+
+The default hardware rendering and video decoding paths remain unverified on this build. No client, cook or deployment was run.
+
 ## Flight acceptance still open
 
 CatFlight1 recorded boarding, launch and automatic selection of the first two waypoints before the unexpected Windows shutdown. Qual1 reached automatic landing with no confirmed docking in its final logged sample. Neither run confirms a completed debrief.

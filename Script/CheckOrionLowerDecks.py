@@ -13,8 +13,9 @@ for deck in (12,13):
     editor=u.get_editor_subsystem(u.StaticMeshEditorSubsystem)
     for i in range(mesh.get_num_sections(0)):
         v,idx,*_=u.ProceduralMeshLibrary.get_section_from_static_mesh(mesh,0,i)
-        u.log('HEAD_CHECK section '+str((i,len(idx),v[0].to_tuple(),editor.is_section_collision_enabled(mesh,0,i))))
-    actor=actors.spawn_actor_from_object(mesh,offset,transient=True)
+        u.log('HEAD_CHECK section '+str((i,len(idx),v[0].to_tuple(),editor.is_section_collision_enabled(mesh,0,i) if editor else 'trace verification')))
+    actor=actors.spawn_actor_from_class(u.StaticMeshActor,offset,transient=True)
+    assert actor, "No isolated editor world for deck traces"
     try:
         part=actor.static_mesh_component
         part.set_static_mesh(mesh)
@@ -26,9 +27,13 @@ for deck in (12,13):
             start=offset+V(x,y,z+50)
             return bool(u.SystemLibrary.line_trace_single(world,start,start-V(0,0,70),u.TraceTypeQuery.ECC_VISIBILITY,False,[],u.DrawDebugTrace.NONE,True))
         u.log('HEAD_CHECK bounds '+str(actor.get_actor_bounds(True)))
-        control=actors.spawn_actor_from_object(u.load_asset('/Engine/BasicShapes/Cube'),offset,transient=True)
-        assert hit(0,0,50),'control cube missed'
-        actors.destroy_actor(control)
+        control=actors.spawn_actor_from_class(u.StaticMeshActor,offset,transient=True)
+        assert control
+        try:
+            control.static_mesh_component.set_static_mesh(u.load_asset('/Engine/BasicShapes/Cube'))
+            control.static_mesh_component.set_collision_profile_name('BlockAll')
+            assert hit(0,0,50),'control cube missed'
+        finally:actors.destroy_actor(control)
         fails=[]
         for a,b,c in tris:
             pt=[sum(q)/3 for q in zip(a,b,c)]
