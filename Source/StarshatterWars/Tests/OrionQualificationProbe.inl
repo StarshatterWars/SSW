@@ -89,7 +89,7 @@ static void RunOrionQualification()
         auto* Falcon=Cast<AFalconShipActor>(Pilot->GetNativePresentation());
         auto* P=Cast<AStarshatterWarsCharacter>(PC->GetPawn());
         const int Current=int(Pilot->GetFlightPhase());
-        if (Phase!=Current || Sec%5==0)
+        if (Phase!=Current || Sec%5==0 || Pilot->GetFlightPhase()==EOPSMode::DOCKING)
         {
             UE_LOG(LogTemp,Display,TEXT("OrionSortie t=%d phase=%d walker=%d await=%d ready=%d inbound=%d auto=%d docked=%d loc=%s"),
                 Sec,Current,!!P,Orion && Orion->IsAwaitingFighterBoarding(*Pilot),S->CanRequestPlayerCarrierLaunch(),
@@ -125,6 +125,7 @@ static void RunOrionQualification()
                 PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::E,IE_Pressed,1.f,false,FPlatformTime::Cycles64()));
                 PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::E,IE_Released,0.f,false,FPlatformTime::Cycles64()));
             }
+            if (P->GetActivePoseAction()==TEXT("BoardFalcon")) Shot(TEXT("Climb"));
             UE_LOG(LogTemp,Display,TEXT("OrionSortie ladder delta=%s"),*(P->GetActorLocation()-Ladder.GetLocation()).ToCompactString());
         }
         if (Walking && (Now-Approach>4. || !P || P->HasBoardedOrionFighter()))

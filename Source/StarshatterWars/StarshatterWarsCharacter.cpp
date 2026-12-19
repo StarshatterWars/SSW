@@ -1139,7 +1139,11 @@ bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
         Clip = LoadObject<UAnimSequence>(nullptr,
             TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle"));
     }
-    if (!Clip || !BeginPoseAction(TEXT("BoardFalcon"), Clip, Falcon.GetBoardingLadderAnchor(), false, 0.f))
+    // The ladder points along actor X. Preserve the skeletal mesh's local
+    // facing offset, just as when the pilot walks straight toward the ladder.
+    FTransform Anchor = Falcon.GetBoardingLadderAnchor();
+    Anchor.SetRotation(Anchor.GetRotation() * GetMesh()->GetRelativeRotation().Quaternion());
+    if (!Clip || !BeginPoseAction(TEXT("BoardFalcon"), Clip, Anchor, false, 0.f))
         return false;
 
     if (OrionCarryItem && !bOrionCarryItemHolstered)
