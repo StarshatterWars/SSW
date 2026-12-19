@@ -22,6 +22,19 @@ bool FAutoSpeedControlTest::RunTest(const FString&)
     TestEqual(TEXT("Carrier approach caps braking"), Arrest.Brake, 0.25);
     const auto Runway = FAutoSpeedControl::Step(300, 300, 20, 0.016, 20, 0.25);
     TestEqual(TEXT("Runway approach retains airborne minimum throttle"), Runway.Throttle, 20.0);
+    for (double Dt : {1./30., 1./60., 1./120.})
+    {
+        double Applied = 0., Speed = 0.;
+        for (int32 I=0; I<int32(20./Dt); ++I)
+        {
+            const auto Cmd = FAutoSpeedControl::ReturnStep(250., Speed, Applied, Dt, .25);
+            if (FMath::Abs(Cmd.Throttle-Applied)>25.*Dt+.001 || (Applied>.01 && Cmd.Brake>0.))
+                return false;
+            Applied = Cmd.Throttle;
+            Speed += (200.*FMath::Square(Applied*.01)-.2*Speed)*Dt;
+        }
+        TestTrue(TEXT("Return accelerates from rest and settles in cruise"), Speed>215. && Speed<250.);
+    }
     return true;
 }
 #endif

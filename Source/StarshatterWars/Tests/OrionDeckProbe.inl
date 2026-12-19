@@ -203,7 +203,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                         {TEXT("Spine11"),-52100,187,-234.175,0},
                         {TEXT("Spine05"),-52100,0,7200,0},
                         {TEXT("Spine06"),-52100,0,5100,0},
-                        {TEXT("Spine08"),-52100,0,2825,0},
+                        {TEXT("ReadyZodiac"),64000,8070,-2034.175,30},
                         {TEXT("Spine10"),-52100,0,185.825,0},
                         {TEXT("Fighter"),-53800,-15500,-5500,-90},
                         {TEXT("Gallery"),3400,3020,17360,0}

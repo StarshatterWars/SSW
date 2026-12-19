@@ -1,5 +1,6 @@
 #include "NpcPilotCharacter.h"
 #include "OrionDuty.h"
+#include "../Util/OrionPilotAppearance.h"
 #include "../OrionLocomotionAnimInstance.h"
 #include "../OrionPilotRetargetAnimInstance.h"
 #include "Retargeter/IKRetargeter.h"
@@ -43,6 +44,19 @@ void ANpcPilotCharacter::BeginPlay()
     });
     if (bFullFlightSuit)
     {
+        // Mateo's NPC outfit includes the helmet. NPC briefing actors bypass
+        // the player wardrobe, so suppress the scalp groom here as well.
+        TInlineComponentArray<USceneComponent*> Parts;
+        GetComponents(Parts, true);
+        for (USceneComponent* Part : Parts)
+        {
+            if (OrionPilotAppearance::IsScalpHair(*Part))
+            {
+                Part->SetHiddenInGame(true);
+                Part->SetVisibility(false);
+                UE_LOG(LogTemp, Display, TEXT("Orion helmet hid Mateo scalp %s"), *Part->GetName());
+            }
+        }
         // Harbor's suit includes the gloves and boots. Keep the underlying
         // body driving the costume and separate face without drawing its skin.
         Body.VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;

@@ -1,6 +1,6 @@
 /*  Project Starshatter Wars
     Fractal Dev Studios
-    Copyright (c) 2025�2026.
+    Copyright (c) 2025Ã¯Â¿Â½2026.
 
     DIALOG:      FirstTimeDlg
     FILE:        FirstTimeDlg.cpp
@@ -23,6 +23,13 @@
 #include "OrionPilotAppearance.h"
 #include "Components/Slider.h"
 #include "Components/Viewport.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/StaticMesh.h"
+#include "Widgets/SNullWidget.h"
 #include "FactionInsignia.h"
 #include "PlayerCharacter.h"
 #include "Campaign.h"
@@ -574,7 +581,7 @@ void UFirstTimeDlg::BuildModernDialog()
     PilotPreview->SetVisibility(ESlateVisibility::HitTestInvisible);
     auto* PreviewInput = WidgetTree->ConstructWidget<UNativeWidgetHost>();
     const TWeakObjectPtr<UFirstTimeDlg> Dialog(this);
-    PreviewInput->SetContent(UPilotAppearanceDlg::WrapPreview(PilotPreview->TakeWidget(),
+    PreviewInput->SetContent(UPilotAppearanceDlg::WrapPreview(SNullWidget::NullWidget,
         [Dialog]()
         {
             const auto* Self = Dialog.Get();
@@ -613,7 +620,15 @@ void UFirstTimeDlg::BuildModernDialog()
                 Self->SetPilotPreviewFraming();
             }
         }));
-    PreviewSpace->SetContent(PreviewInput);
+    // Keep the viewport in UMG's tree so it survives a menu rebuild.
+    auto* PreviewLayers = WidgetTree->ConstructWidget<UOverlay>();
+    for (UWidget* Layer : {static_cast<UWidget*>(PilotPreview.Get()), static_cast<UWidget*>(PreviewInput)})
+    {
+        auto* SlotInPreview = PreviewLayers->AddChildToOverlay(Layer);
+        SlotInPreview->SetHorizontalAlignment(HAlign_Fill);
+        SlotInPreview->SetVerticalAlignment(VAlign_Fill);
+    }
+    PreviewSpace->SetContent(PreviewLayers);
 
     auto* BodyControls = WidgetTree->ConstructWidget<UHorizontalBox>();
     CharacterPanel->AddChildToVerticalBox(BodyControls);
@@ -869,6 +884,74 @@ void UFirstTimeDlg::CloseAppearanceEditor()
     OpenAppearanceButton->SetKeyboardFocus();
 }
 
+namespace
+{
+    // A small dressing bay in the portrait world only. One batch per finish.
+    void BuildPilotBay(UViewport& View)
+    {
+        auto* Cube = LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+        auto* Material = LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+        if (!Cube || !Material) return;
+        AActor* Bay = View.Spawn(AActor::StaticClass());
+        if (!Bay) return;
+        const FLinearColor Finish[] = {{.018f,.033f,.059f},{.074f,.132f,.192f},{.16f,.23f,.31f},{.42f,1.4f,2.6f}};
+        UInstancedStaticMeshComponent* Panels[4]{};
+        for (int32 Index=0; Index<4; ++Index)
+        {
+            auto* Batch=NewObject<UInstancedStaticMeshComponent>(Bay);
+            Bay->AddInstanceComponent(Batch);
+            if (!Index) Bay->SetRootComponent(Batch);
+            else Batch->SetupAttachment(Bay->GetRootComponent());
+            Batch->SetStaticMesh(Cube);
+            Batch->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Batch->SetCanEverAffectNavigation(false);
+            Batch->SetCastShadow(false);
+            auto* Tint=UMaterialInstanceDynamic::Create(Material,Batch);
+            Tint->SetVectorParameterValue(TEXT("Color"),Finish[Index]);
+            Batch->SetMaterial(0,Tint);
+            Batch->RegisterComponent();
+            Panels[Index]=Batch;
+        }
+        auto Panel=[&](int32 Index, FVector Center, FVector Size)
+        {
+            Panels[Index]->AddInstance(FTransform(FQuat::Identity,Center,Size*.01));
+        };
+        Panel(0,{-140,0,155},{8,1600,660});
+        Panel(0,{0,0,-4},{800,1600,6});
+        for (int32 I=-5; I<=5; ++I)
+        {
+            const double Y=116.*I;
+            Panel(1,{-132,Y,220},{6,114,438});
+            Panel(2,{-128,Y,32},{3,114,3});
+            Panel(0,{0,Y,-1},{258,115,2});
+        }
+        for (double Sign : {-1.,1.})
+        {
+            Panel(0,{-121,Sign*126,220},{14,17,440});
+            Panel(3,{-113,Sign*126,140},{2,3,214});
+            Panel(2,{-124,Sign*210,220},{9,6,440});
+            Panel(3,{0,Sign*86,.15},{238,1,.25});
+        }
+        auto* Key=NewObject<UPointLightComponent>(Bay);
+        Bay->AddInstanceComponent(Key);
+        Key->SetupAttachment(Bay->GetRootComponent());
+        Key->SetRelativeLocation(FVector(125,-80,205));
+        Key->SetCastShadows(false);
+        Key->SetIntensity(850.f);
+        Key->SetAttenuationRadius(680.f);
+        Key->RegisterComponent();
+        auto* Rim=NewObject<UPointLightComponent>(Bay);
+        Bay->AddInstanceComponent(Rim);
+        Rim->SetupAttachment(Bay->GetRootComponent());
+        Rim->SetRelativeLocation(FVector(-40,120,190));
+        Rim->SetLightColor(FLinearColor(.44f,.69f,1.f));
+        Rim->SetCastShadows(false);
+        Rim->SetIntensity(360.f);
+        Rim->SetAttenuationRadius(480.f);
+        Rim->RegisterComponent();
+    }
+}
+
 void UFirstTimeDlg::RefreshPilotPreview()
 {
     const bool bFemale = FemaleChoice && FemaleChoice->IsChecked();
@@ -892,18 +975,23 @@ void UFirstTimeDlg::RefreshPilotPreview()
             PilotPreset.IsNone() ? INVTEXT("Original Orion pilot") : FText::FromName(PilotPreset),
             FText::AsNumber(PilotPresetIndex + 1), FText::AsNumber(Count)));
 
-    if (!PilotPreview || !GetOwningPlayer() || !FApp::CanEverRender() || !PilotPreview->GetViewportWorld())
+    if (!PilotPreview || !FApp::CanEverRender() || !PilotPreview->GetViewportWorld())
         return;
     auto* PreviewClass = OrionPilotAppearance::BaseBodyClass(PilotPreset).TryLoadClass<AActor>();
     if (!PreviewClass)
         return;
-    if (AActor* Previous = PilotPreviewActor.Get())
-        Previous->Destroy();
-    PilotPreviewActor = PilotPreview->Spawn(PreviewClass);
+    AActor* Previous = PilotPreviewActor.Get();
+    AActor* NextPilot = PilotPreview->Spawn(PreviewClass);
+    if (!NextPilot) return;
+    if (!Previous || Previous->GetWorld()!=NextPilot->GetWorld())
+        BuildPilotBay(*PilotPreview);
+    else Previous->Destroy();
+    PilotPreviewActor = NextPilot;
+    UE_LOG(LogFirstTimeDlg, Display, TEXT("Pilot preview spawned %s"), *NextPilot->GetName());
     if (AActor* Actor = PilotPreviewActor.Get())
     {
         Actor->SetActorEnableCollision(false);
-        PilotPreview->SetLightIntensity(3.f);
+        PilotPreview->SetLightIntensity(1.2f);
         PilotPreview->SetSkyIntensity(1.f);
         SetPilotPreviewFraming();
         UpdatePilotPreviewTransform();
@@ -915,7 +1003,7 @@ void UFirstTimeDlg::UpdatePilotPreviewTransform()
     if (AActor* Actor = PilotPreviewActor.Get())
     {
         Actor->SetActorScale3D(OrionPilotAppearance::Scale(PilotHeightSlider->GetValue(), PilotBuildSlider->GetValue()));
-        Actor->SetActorRotation(FRotator(0, PilotRotationSlider->GetValue(), 0));
+        Actor->SetActorRotation(FRotator(0, PilotRotationSlider->GetValue() - 90.f, 0));
         OrionPilotAppearance::ApplyFaceHair(*Actor, FaceHair);
         SetPilotPreviewFraming();
     }

@@ -8,7 +8,7 @@
 
     ORIGINAL AUTHOR AND STUDIO:
     John DiCamillo / Destroyer Studios LLC
-    Copyright © 1997-2007. All Rights Reserved.
+    Copyright Â© 1997-2007. All Rights Reserved.
 
     OVERVIEW
     ========
@@ -552,8 +552,9 @@ void NavAI::ThrottleControl()
 
             const double Speed = ship->GetVelocity().Size();
             const double IdleThrottle = ship->IsAirborne() ? 20.0 : 0.0;
-            const auto Control = FAutoSpeedControl::Step(DesiredSpeed, Speed, old_throttle,
-                seconds, IdleThrottle, 1.0);
+            const auto Control = ship->IsAutoLandEngaged() && !ship->IsAirborne()
+                ? FAutoSpeedControl::ReturnStep(DesiredSpeed, Speed, old_throttle, seconds, 1.)
+                : FAutoSpeedControl::Step(DesiredSpeed, Speed, old_throttle, seconds, IdleThrottle, 1.0);
             throttle = Control.Throttle;
             brakes = Control.Brake;
 

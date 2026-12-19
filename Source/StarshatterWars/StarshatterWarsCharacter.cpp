@@ -861,10 +861,12 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     FRotator Aim = CameraBoom->GetTargetRotation() + FreeLookOffset;
     Aim.Roll += OrionLean * 4.;
     const FName Pose = GetActivePoseAction();
+    const AFalconShipActor* Climb = BoardingFalcon.Get();
+    const double ClimbPhase = Climb && FalconClimbDuration > 0.f ? FalconClimbTime / FalconClimbDuration : 0.;
     if (bOrionRearView && Pose.IsNone() && Controller && !Controller->IsLookInputIgnored())
         Aim.Yaw = FRotator::NormalizeAxis(Aim.Yaw + 180.0);
     CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength,
-        Pose.IsNone() ? OrionZoomDistance : 200.f, DeltaTime, 18.f);
+        Pose.IsNone() ? OrionZoomDistance : (Climb ? 310.f : 200.f), DeltaTime, 18.f);
     const float TargetWeight = Pose == TEXT("Sit") || Pose == TEXT("SquadronBriefing") ? 1.f : 0.f;
     CameraBoom->SocketOffset.Y = FMath::FInterpTo(CameraBoom->SocketOffset.Y,
         Pose.IsNone() ? double(OrionShoulder) : 0., double(DeltaTime), 18.);
@@ -873,6 +875,12 @@ void AStarshatterWarsCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& Ou
     const bool bLow = OrionMover ? OrionMover->IsCrouching() : GetCharacterMovement()->IsCrouching();
     FVector Pivot = CameraBoom->GetComponentLocation() + CameraBoom->TargetOffset
         - FVector::UpVector * (26.0 * Seated + (bOrionProne ? 65. : bLow ? 30.0 : 0.0)) + GetActorRightVector() * (OrionLean * 15.);
+    // Follow the ladder while the collision capsule stays on the deck.
+    if (Climb)
+    {
+        const FVector Base = Climb->GetBoardingLadderAnchor().GetLocation();
+        Pivot.Z += (Climb->GetBoardingPlatformLocation().Z - Base.Z) * FMath::SmoothStep(.04, .68, ClimbPhase);
+    }
     // Hyper follows at 18/s. Smooth only horizontal motion, before sweeping
     // the camera, and snap immediately after a teleport or a pose change.
     if (OrionFollowPivot.IsSet() && Pose.IsNone() && DeltaTime > 0.f &&
@@ -1149,6 +1157,10 @@ bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
     if (OrionCarryItem && !bOrionCarryItemHolstered)
         SetOrionCarryItemHolstered(true);
 
+    // Gear may have changed since the briefing.
+    if (PilotWardrobe && PilotWardrobe->GetHelmetState() != EOrionPilotHelmetState::Worn)
+        SetOrionWardrobeHelmet(true);
+
     if (NativeClimb)
     {
         PilotSleepBody->PlayAnimation(NativeClimb,false);
@@ -1177,18 +1189,30 @@ void AStarshatterWarsCharacter::UpdateFalconBoarding(float DeltaTime)
     }
 
     FalconClimbTime = FMath::Min(FalconClimbTime + DeltaTime, FalconClimbDuration);
-    const double Alpha = FMath::SmoothStep(0., 1., static_cast<double>(FalconClimbTime / FalconClimbDuration));
-    const FTransform Foot = Falcon->GetBoardingLadderAnchor();
-    const FVector Seat = Falcon->GetBoardingCockpitSeat();
+    const double Phase = FalconClimbTime / FalconClimbDuration;
+    const FTransform Ladder = Falcon->GetBoardingLadderAnchor();
+    const FVector Foot = Ladder.GetLocation();
     const FVector Platform = Falcon->GetBoardingPlatformLocation();
-    const FVector Top(Foot.GetLocation().X, Foot.GetLocation().Y, Platform.Z);
-    FVector ClimbPosition;
-    if (Alpha < .65)
-        ClimbPosition = FMath::Lerp(Foot.GetLocation(), Top, Alpha / .65);
-    else if (Alpha < .82)
-        ClimbPosition = FMath::Lerp(Top, Platform, (Alpha - .65) / .17);
-    else
-        ClimbPosition = FMath::Lerp(Platform, Seat, (Alpha - .82) / .18);
+    const FVector Top(Foot.X, Foot.Y, Platform.Z);
+    // Climbing To Top (30 Hz): first handhold to frame 13, step over at
+    // frame 61, both feet planted by frame 97. Overlap the rise and step.
+    FVector ClimbPosition = FMath::Lerp(Foot, Top, FMath::SmoothStep(.07, .65, Phase))
+        + (Platform - Top) * FMath::SmoothStep(.38, .80, Phase);
+    ClimbPosition = FMath::Lerp(ClimbPosition, Falcon->GetBoardingCockpitSeat(),
+        FMath::SmoothStep(.80, 1., Phase));
+
+    // The original hips travel 164 cm up and 137 cm forward. Use the
+    // evaluated pose so in-place and retargeted takes travel only once.
+    // Leave side-to-side weight shifts under animation control.
+    USkeletalMeshComponent* Body = HasOrionPilotBody() ? PilotSleepBody.Get() : GetMesh();
+    static const FName Pelvis(TEXT("pelvis"));
+    if (Body->GetBoneIndex(Pelvis) != INDEX_NONE)
+    {
+        const FVector Hips = Body->GetSocketLocation(Pelvis) - GetMesh()->GetComponentLocation();
+        const FVector Forward = Ladder.GetUnitAxis(EAxis::X);
+        ClimbPosition -= Forward * FVector::DotProduct(Hips, Forward);
+        ClimbPosition.Z -= Hips.Z - 97.;
+    }
     GetMesh()->SetWorldLocation(ClimbPosition);
     if (FalconClimbTime < FalconClimbDuration)
         return;
@@ -1412,7 +1436,7 @@ void AStarshatterWarsCharacter::UpdateOrionInteraction()
         {
             if (Hatch->DebugEntry(*this))
             {
-                ShowOrionInteraction(INVTEXT("Command override • single passage"));
+                ShowOrionInteraction(INVTEXT("Command override â€¢ single passage"));
                 return;
             }
         }

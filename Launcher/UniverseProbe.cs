@@ -51,13 +51,23 @@ internal static class UniverseProbe
                 // The instructor's facial track is bound to the live voice component.
                 start.ArgumentList.Remove("-nosound");
                 start.ArgumentList.Add("-OrionQualification");
+                if (Environment.GetEnvironmentVariable("SSW_ORION_MOVIE")=="1")
+                {
+                    start.ArgumentList.Add("-OrionMovie");
+                    start.ArgumentList.Add("-NoBorder");
+                }
             }
             if (int.TryParse(Environment.GetEnvironmentVariable("SSW_PROBE_LEG"),out int leg) && leg>=0 && leg<6)
                 start.ArgumentList.Add("-OrionSingleLeg="+leg);
-            foreach(var arg in new[]{"-fullscreen","-ResX=1920","-ResY=1080","-ForceRes","-unattended","-NoVSync",
+            bool movie = start.ArgumentList.Contains("-OrionMovie");
+            foreach(var arg in new[]{movie ? "-windowed" : "-fullscreen",
+                movie ? "-ResX=1280" : "-ResX=1920",movie ? "-ResY=720" : "-ResY=1080","-ForceRes","-unattended","-NoVSync",
                 "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
                 "-ddc=InstalledNoZenLocalFallback","-OrionWalkDeck="+deck,"-OrionDeckProbe",
-                "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100",review is "rooms" or "sortie" ? "-ExecCmds=t.MaxFPS 36,r.DynamicRes.OperationMode 0,Orion.DeckProbe" : "-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,Orion.DeckProbe"})
+                review=="sortie" ? "-ini:Engine:[SystemSettings]:r.ScreenPercentage=70" : "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100",
+                movie ? "-ExecCmds=t.MaxFPS 30,r.SetRes 1280x720w,r.DynamicRes.OperationMode 0,r.ScreenPercentage 80,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.Shadow.Virtual.Enable 0,r.ShadowQuality 2,r.TSR.History.ScreenPercentage 100,r.MotionBlurQuality 0,Orion.DeckProbe" :
+                review=="sortie" ? "-ExecCmds=t.MaxFPS 30,r.DynamicRes.OperationMode 0,r.ScreenPercentage 70,Orion.DeckProbe" :
+                review=="rooms" ? "-ExecCmds=t.MaxFPS 36,r.DynamicRes.OperationMode 0,Orion.DeckProbe" : "-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,Orion.DeckProbe"})
                 start.ArgumentList.Add(arg);
         }
         else if (args[1]=="janek-sky")

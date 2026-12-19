@@ -52,7 +52,6 @@
 #include "ShipDesign.h"
 #include "ShipActor.h"
 #include "Sim.h"
-#include "Mission.h"
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 #include "Engine/GameInstance.h"
@@ -1189,12 +1188,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 
     SourceHull.SetVisibility(false);
     bInstalled = true;
-    // The optional walk-in display overlaps the fighter transfer sweep.
-    // Keep it in Free Mode. Live sorties use only the manifest berths.
-    Sim* Simulation=Sim::GetSim();
-    const Mission* CurrentMission=Simulation ? Simulation->GetMission() : nullptr;
-    if ((CurrentMission && CurrentMission->IsFreeFlight()) || !GetWorld()->IsGameWorld())
-        InstallInspectionZodiac();
+    InstallInspectionZodiac();
     if (!Layout->AircraftBerths.IsEmpty() && GetWorld()->GetNetMode() != NM_DedicatedServer)
     {
         RefreshAircraftBerths();
@@ -1216,8 +1210,8 @@ void UOrionLaunchBayComponent::InstallInspectionZodiac()
     if (InspectionZodiac.IsValid() || GetWorld()->GetNetMode() == NM_DedicatedServer)
         return;
 
-    // Starboard service apron beside the ready-room wall. The ramp points aft,
-    // away from the launch lanes and clear of the door at frame X=71550.
+    // Deck 13 starboard ready apron terminates at X=66490. Keep the ramp
+    // aft of the nose and clear of the stand at 62500 and the launch tunnel.
     const FVector Up = GetUpVector();
     const double UnitScale = GetComponentScale().Z;
     const auto FindFloor = [&](const FVector& Local, FHitResult& Floor)
@@ -1227,8 +1221,8 @@ void UOrionLaunchBayComponent::InstallInspectionZodiac()
             Center - Up * (260. * UnitScale), ECC_Pawn) && FVector::DotProduct(Floor.ImpactNormal, Up) >= .9;
     };
     TOptional<FVector> ParkedFloor;
-    for (const FVector LocalBerth : {FVector(73750., 7680., LaunchDeckHeight),
-             FVector(74800., 7680., LaunchDeckHeight), FVector(72750., 7680., LaunchDeckHeight)})
+    for (const FVector LocalBerth : {FVector(65400., 8850., LaunchDeckHeight),
+             FVector(65400., 9200., LaunchDeckHeight), FVector(65400., 8450., LaunchDeckHeight)})
     {
         FHitResult HullFloor, RampFloor;
         if (FindFloor(LocalBerth, HullFloor) && FindFloor(LocalBerth - FVector(800., 0., 0.), RampFloor) &&
@@ -1273,6 +1267,8 @@ void UOrionLaunchBayComponent::InstallInspectionZodiac()
     }
     Zodiac->AttachToComponent(this, FAttachmentTransformRules::KeepWorldTransform);
     InspectionZodiac = Zodiac;
+    UE_LOG(LogTemp,Display,TEXT("[Orion] Ready deck Zodiac ramp down at %s"),
+        *GetComponentTransform().InverseTransformPosition(*ParkedFloor).ToCompactString());
 }
 
 static void RemoveParkedAirframe(UStaticMeshComponent* Aircraft)

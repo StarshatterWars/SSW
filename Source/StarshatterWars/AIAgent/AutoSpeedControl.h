@@ -7,6 +7,21 @@ struct FAutoSpeedControl
     double Throttle;
     double Brake;
 
+    // Use measured closing speed. Rated drive thrust is not delivered
+    // acceleration. Match the ship's spool and damp small course corrections.
+    static FAutoSpeedControl ReturnStep(double Target, double Speed, double Previous,
+        double Seconds, double MaxBrake)
+    {
+        const double Dt = FMath::Clamp(Seconds, 0., .25);
+        const double Current = FMath::Clamp(Previous, 0., 100.);
+        const double Error = Target - Speed;
+        const double Demand = FMath::Clamp(2. * (Error - 5.), 0., 100.);
+        const double Change = (Demand - Current) * (1. - FMath::Exp(-5. * Dt));
+        const double Requested = Current + FMath::Clamp(Change, -25. * Dt, 25. * Dt);
+        const double Brake = Requested <= .01 ? FMath::Clamp((-Error - 5.) / 75., 0., MaxBrake) : 0.;
+        return {Requested, Brake};
+    }
+
     static FAutoSpeedControl Step(double Target, double Speed, double PreviousThrottle,
         double Seconds, double IdleThrottle, double MaxBrake)
     {

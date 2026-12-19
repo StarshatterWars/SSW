@@ -1,3 +1,4 @@
+#include "AudioMixerBlueprintLibrary.h"
 #include "AgentCatalogSubsystem.h"
 #include "MenuScreen.h"
 #include "MissionBriefingDlg.h"
@@ -15,7 +16,7 @@ static void RunOrionQualification()
 {
     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
         [Start=FPlatformTime::Seconds(), Committed=0., Active=0., Approach=0., Last=-1, Phase=-1,
-         Launched=false, Returning=false, Debrief=0., Boarded=false, Walking=false, WalkDone=false, Interacted=false](float) mutable
+         Movie=FParse::Param(FCommandLine::Get(),TEXT("OrionMovie")), Exported=0., Launched=false, Returning=false, Debrief=0., Boarded=false, Walking=false, WalkDone=false, Interacted=false](float) mutable
     {
         UWorld* W=GWorld;
         if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
@@ -24,8 +25,9 @@ static void RunOrionQualification()
         auto* Game=Cast<USSWGameInstance>(W->GetGameInstance());
         if (!PC || !Game) return true;
         const int Sec=int(Now-Start);
-        auto Shot=[Sec](const TCHAR* Name)
+        auto Shot=[Sec,Movie](const TCHAR* Name)
         {
+            if (Movie) return;
             FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
                 FPaths::ProjectLogDir()/FString::Printf(TEXT("Sortie_%03d_%s.png"),Sec,Name)),true,false);
         };
@@ -58,6 +60,11 @@ static void RunOrionQualification()
                 {
                     Committed=Now;
                     UE_LOG(LogTemp,Display,TEXT("OrionSortie T1 committed"));
+                    if (Movie)
+                    {
+                        UAudioMixerBlueprintLibrary::StartRecordingOutput(W,480);
+                        UE_LOG(LogTemp,Display,TEXT("OrionMovie audio ticks=%lld"),FDateTime::UtcNow().GetTicks());
+                    }
                     Brief->OnCommit();
                 }
                 break;
@@ -75,6 +82,13 @@ static void RunOrionQualification()
                     if (Now-Debrief>0.8) Shot(TEXT("Debrief"));
                     if (Now-Debrief>2.8 && Boarded && Launched && Returning)
                     {
+                        if (Movie && !Exported)
+                        {
+                            UAudioMixerBlueprintLibrary::StopRecordingOutput(W,EAudioRecordingExportType::WavFile,
+                                TEXT("audio"),FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()));
+                            Exported=Now;
+                        }
+                        if (Movie && Now-Exported<6.) return true;
                         UE_LOG(LogTemp,Display,TEXT("OrionSortie debrief visible"));
                         PC->ConsoleCommand(TEXT("quit"));
                         return false;
@@ -89,6 +103,9 @@ static void RunOrionQualification()
         auto* Falcon=Cast<AFalconShipActor>(Pilot->GetNativePresentation());
         auto* P=Cast<AStarshatterWarsCharacter>(PC->GetPawn());
         const int Current=int(Pilot->GetFlightPhase());
+        if (Pilot->IsAutoLandEngaged())
+            UE_LOG(LogTemp,Display,TEXT("OrionControl sec=%d phase=%d speed=%.2f throttle=%.2f demand=%.2f"),
+                Sec,Current,Pilot->GetVelocity().Size(),Pilot->GetThrottle(),Pilot->GetThrottleRequest());
         if (Phase!=Current || Sec%5==0 || Pilot->GetFlightPhase()==EOPSMode::DOCKING)
         {
             UE_LOG(LogTemp,Display,TEXT("OrionSortie t=%d phase=%d walker=%d await=%d ready=%d inbound=%d auto=%d docked=%d loc=%s"),

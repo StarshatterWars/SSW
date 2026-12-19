@@ -4748,6 +4748,13 @@ bool UMissionBriefingDlg::UpdateOrionReadyingRoom(APlayerController& PC, Ship& P
     }
 
     Character->RestoreOrionCarryItem();
+    // Leave free-mode wardrobe choices and the saved profile alone.
+    if (Orion && !bStartInBed && MissionPtr && !MissionPtr->IsFreeFlight() &&
+        Orion->IsAwaitingFighterBoarding(Player))
+    {
+        if (Character->SetOrionWardrobeHelmet(true))
+            UE_LOG(LogTemp, Display, TEXT("Orion sortie pilot helmet worn"));
+    }
     if (Orion)
         Orion->SpawnReadyingCrew(*CharacterClass, OrionReadyingCrew);
     if (bRestoredWalkPosition)

@@ -8,7 +8,7 @@
 
     ORIGINAL AUTHOR AND STUDIO:
     John DiCamillo / Destroyer Studios LLC
-    Copyright � 1997-2004. All Rights Reserved.
+    Copyright ï¿½ 1997-2004. All Rights Reserved.
 
     OVERVIEW
     ========
@@ -1065,8 +1065,10 @@ FighterAI::ThrottleControl()
 
         const FVector RelativeVelocity = ship->GetVelocity() -
             (Carrier ? Carrier->GetVelocity() : FVector::ZeroVector);
-        const auto Control = FAutoSpeedControl::Step(desired, RelativeVelocity | ship->GetHeading(),
-            old_throttle, approach_frame_seconds, bAirborne ? 20.0 : 0.0, 0.25);
+        const double Closing = RelativeVelocity | ship->GetHeading();
+        const auto Control = !bAirborne && ship->IsAutoLandEngaged()
+            ? FAutoSpeedControl::ReturnStep(desired, Closing, old_throttle, approach_frame_seconds, .25)
+            : FAutoSpeedControl::Step(desired, Closing, old_throttle, approach_frame_seconds, bAirborne ? 20.0 : 0.0, 0.25);
         throttle = Control.Throttle;
         brakes = Control.Brake;
     }
