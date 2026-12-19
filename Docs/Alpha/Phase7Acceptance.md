@@ -60,3 +60,18 @@ Main Engineering and its Deck 10 catwalk belong to Phase 7a.
 The staged launcher run in Saved/OrionQA/BoardingMovie used the three-loop climb from Traversal Climb set 1. The helmet stayed aligned through the 96 inspected loop frames at 24 fps. The elbow spikes did not recur in those frames. See OrionLadders.md for the remaining measured shoulder stretch.
 
 Waypoint selections ran from 1 through 5. One-second samples on the initial return showed 382.22 m/s settling to 250.30 m/s at 69.91% throttle. The external camera kept the fighter in view along the recovery centerline. Mission 101 reported safe docking, 5/5 and 100 points. The capture used a 24 fps cap with a peak GPU reading of 55 C. It does not establish 60 fps performance, a continuous walk from the briefing room or coverage of all pilot outfits.
+
+### Main Engineering installed walkthrough, 20 December 2026
+
+All 131 files in C:/SSW matched signed launcher release 20261219-194235Z. Four separate launcher QA runs reached their final checkpoints. The isolated SM6 client used the RTX 4090 Laptop GPU with one run at a time, at least 120 seconds of cooling, start at or below 49 C and stop at 59 C.
+
+| Saved/OrionQA run | Route | FPS | p95 ms | Frames within 16.67 ms | Peak GPU C |
+|---|---|---:|---:|---:|---:|
+| EngInstalled01 | Upper | 69.54 | 16.72 | 207/218 | 55 |
+| EngInstalled02 | Lower | 58.77 | 19.07 | 79/184 | 56 |
+| EngInstalled03 | Upper | 70.93 | 15.80 | 216/222 | 55 |
+| EngInstalled04 | Lower | 52.32 | 24.63 | 16/164 | 58 |
+
+The two routes together cover Deck 10 through Deck 14. Each sampled a single 3.5-second movement at 1920 x 1080 and 100% screen percentage capped at 72 FPS, excluding the first 0.35 seconds. No unfocused samples were reported. The remainder ran at 15 FPS and 58% scale for inspection. Sustained and individual deck performance remain unverified.
+
+Both samples on the lower stair approach missed the 95% target. Five generator-room materials fell back to default in the packaged client. Their instancing flags were repaired in 9f9fc6ac3 after packaging. Profile the lower approach on a new package before attributing the slowdown to materials.
