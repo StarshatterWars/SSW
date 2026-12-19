@@ -31,10 +31,12 @@ All 535 distinct editor tests passed across three reports. The NullRHI run had 5
 
 The default hardware rendering and video decoding paths remain unverified on this build. No client, cook or deployment was run.
 
-## Flight acceptance still open
+## T1 packaged flight passed, visual checks remain
 
-CatFlight1 recorded boarding, launch and automatic selection of the first two waypoints before the unexpected Windows shutdown. Qual1 reached automatic landing with no confirmed docking in its final logged sample. Neither run confirms a completed debrief.
+Win64 Development 20261219-070613Z passed the isolated launcher sortie on 19 December 2026. With SSW_ORION_REVIEW=sortie and SSW_ORION_COOLED=1 the package probe requested D3D12 SM6 on adapter 0. The client confirmed the RTX 4090 Laptop GPU, SM6, 24 FPS cap and 50% internal resolution at 1280 x 720. The external temperature monitor measured a peak of 55 C. This run measures functionality only.
 
-After offline-only testing is lifted, use the launcher to verify the updated pilot elbows, leg clearance, cockpit handoff and ladder removal. Complete the authored route, check the recovery shutter and tug clearance, and confirm the final message and debrief. Test one run at a time with cooling breaks. Keep the website recording on hold until the sequence passes.
+Saved/OrionQA/BridgeRun1/client.log records Mateo's audio and facial track, native climb, boarding, launch, ordered waypoint selections 1 through 5, automatic landing handoff, safe docking and a visible SUCCESS debrief for 100 points. Screenshots under IsolatedUser/Saved/Logs show the pilot on the ladder, the tug and the closing shutter. No obvious elbow spikes appear in the four climb frames. The probe positions the pilot near the ladder and does not test the walk from the briefing room.
+
+The boarding frame at 50 seconds is nearly black. The next sample at 55 seconds shows the external launch view. Check the transition and cockpit separately. The recovery camera loses sight of the fighter behind the shutter, so verify full clearance from inside the bay. Still images cannot establish lip timing. Keep the website recording on hold pending visual review.
 
 Main Engineering and its Deck 10 catwalk belong to Phase 7a.

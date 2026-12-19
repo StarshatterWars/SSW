@@ -45,6 +45,14 @@ internal static class UniverseProbe
         if (walk)
         {
             var review=Environment.GetEnvironmentVariable("SSW_ORION_REVIEW");
+            bool cooled=review=="sortie" && Environment.GetEnvironmentVariable("SSW_ORION_COOLED")=="1";
+            if (cooled)
+            {
+                start.ArgumentList.Add("-d3d12");
+                start.ArgumentList.Add("-sm6");
+                start.ArgumentList.Add("-graphicsadapter=0");
+                start.ArgumentList.Add("-ini:Engine:[SystemSettings]:t.MaxFPS=24");
+            }
             if (review=="rooms") start.ArgumentList.Add("-OrionSurvey");
             if (review=="sortie")
             {
@@ -59,12 +67,13 @@ internal static class UniverseProbe
             }
             if (int.TryParse(Environment.GetEnvironmentVariable("SSW_PROBE_LEG"),out int leg) && leg>=0 && leg<6)
                 start.ArgumentList.Add("-OrionSingleLeg="+leg);
-            bool movie = review=="watch" || start.ArgumentList.Contains("-OrionMovie");
+            bool movie = cooled || review=="watch" || start.ArgumentList.Contains("-OrionMovie");
             foreach(var arg in new[]{movie ? "-windowed" : "-fullscreen",
                 movie ? "-ResX=1280" : "-ResX=1920",movie ? "-ResY=720" : "-ResY=1080","-ForceRes","-unattended","-NoVSync",
                 "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
                 "-ddc=InstalledNoZenLocalFallback","-OrionWalkDeck="+deck,"-OrionDeckProbe",
                 review=="sortie" ? "-ini:Engine:[SystemSettings]:r.ScreenPercentage=70" : "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100",
+                cooled ? "-ExecCmds=t.MaxFPS 24,r.SetRes 1280x720w,r.DynamicRes.OperationMode 0,r.ScreenPercentage 50,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.Shadow.Virtual.Enable 0,r.ShadowQuality 1,r.AntiAliasingMethod 2,r.TemporalAA.Upsampling 1,r.BloomQuality 2,r.VolumetricFog 0,r.MotionBlurQuality 0,Orion.DeckProbe" :
                 movie ? "-ExecCmds=t.MaxFPS 30,r.SetRes 1280x720w,r.DynamicRes.OperationMode 0,r.ScreenPercentage 66.67,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.Shadow.Virtual.Enable 0,r.ShadowQuality 1,r.AntiAliasingMethod 2,r.TemporalAA.Upsampling 1,r.BloomQuality 2,r.VolumetricFog 0,r.MotionBlurQuality 0,Orion.DeckProbe" :
                 review=="sortie" ? "-ExecCmds=t.MaxFPS 30,r.DynamicRes.OperationMode 0,r.ScreenPercentage 70,Orion.DeckProbe" :
                 review=="rooms" ? "-ExecCmds=t.MaxFPS 36,r.DynamicRes.OperationMode 0,Orion.DeckProbe" : "-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,Orion.DeckProbe"})
