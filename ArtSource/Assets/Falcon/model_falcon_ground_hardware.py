@@ -87,8 +87,15 @@ rails = []
 for y in (-.045,.045):
     rails.append(bar("Ladder tubular rail",(-.056,y,0),(.018,y,.55),.007,metal))
     rails.append(bar("Ladder hook",(.018,y,.55),(.063,y,.55),.007,metal))
-for i in range(8):
-    z = .032+i*.065
+# Boot contacts in cm above the Falcon deck. The climb has three two-step
+# loops, then a distinct platform transfer. Place the tread surface, not
+# the cylinder centre, under each boot. Keep the original rails and hooks.
+falcon_scale = 0.27 * 24.0 / 95.88 * 100
+loop_rise = 55.5 * falcon_scale * 61.8 / (20.6 + 3 * 61.8 + 145.8)
+rung_tops = [step + cycle * loop_rise for cycle in range(4) for step in (36., 65.)]
+rung_tops.extend((301., 331.))
+for top in rung_tops:
+    z = top / (100 * falcon_scale) - .006
     x = -.056+.074*z/.55
     rails.append(bar("Ladder grip rung",(x,-.048,z),(x,.048,z),.006,dark))
 bpy.ops.object.select_all(action="DESELECT")
