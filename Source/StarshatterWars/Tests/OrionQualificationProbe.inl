@@ -1,4 +1,5 @@
 #include "AudioMixerBlueprintLibrary.h"
+#include "Drive.h"
 #include "AgentCatalogSubsystem.h"
 #include "MenuScreen.h"
 #include "MissionBriefingDlg.h"
@@ -104,8 +105,9 @@ static void RunOrionQualification()
         auto* P=Cast<AStarshatterWarsCharacter>(PC->GetPawn());
         const int Current=int(Pilot->GetFlightPhase());
         if (RouteStarted || Pilot->IsAutoLandEngaged())
-            UE_LOG(LogTemp,Display,TEXT("OrionControl sec=%d phase=%d speed=%.2f throttle=%.2f demand=%.2f"),
-                Sec,Current,Pilot->GetVelocity().Size(),Pilot->GetThrottle(),Pilot->GetThrottleRequest());
+            UE_LOG(LogTemp,Display,TEXT("OrionControl sec=%d phase=%d speed=%.2f throttle=%.2f demand=%.2f boost=%d spooled=%d force=%.2f mass=%.2f drag=%.4f"),
+                Sec,Current,Pilot->GetVelocity().Size(),Pilot->GetThrottle(),Pilot->GetThrottleRequest(),
+                Pilot->GetAugmenter(),Pilot->GetMainDrive() && Pilot->GetMainDrive()->IsAugmenterOn(),Pilot->Physical::GetThrust(),Pilot->GetMass(),Pilot->GetDrag());
         if (Phase!=Current || Sec%5==0 || Pilot->GetFlightPhase()==EOPSMode::DOCKING)
         {
             UE_LOG(LogTemp,Display,TEXT("OrionSortie t=%d phase=%d walker=%d await=%d ready=%d inbound=%d auto=%d docked=%d loc=%s"),

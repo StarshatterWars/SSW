@@ -489,6 +489,8 @@ struct FMissionCameraRig
                         const FVector ChaseOffset = Eye - Target;
                         Target = Pose.GetLocation();
                         Eye = Target + ChaseOffset;
+                        if (bRecoveryTaxi)
+                            Orion->GetTowCamera(ActiveDeck->GetIndex(), Visual, Eye, Target);
                     }
                 }
                 Rotation = Aim(Target - Eye, RecoveryUp, ShipRotation);

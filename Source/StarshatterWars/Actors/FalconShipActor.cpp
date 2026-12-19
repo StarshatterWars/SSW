@@ -227,9 +227,9 @@ void AFalconShipActor::UpdateGroundHardware()
         Door->SetRelativeRotation(FQuat(FVector::YAxisVector, FMath::DegreesToRadians(Sign * 95.f * OpenFraction)));
     }
 
-    const Ship* Runtime = GetRuntimeShip();
-    const bool bParked = Runtime && Runtime->GetDock() && Runtime->GetFlightPhase() < EOPSMode::LAUNCH;
-    const bool bLadderVisible = GetBoardingCanopyFraction() >= .8f || (Deployment >= .95f && bParked);
+    // Gear stays down during the tow. Only an open boarding canopy
+    // authorizes the ladder, platform and their collision volumes.
+    const bool bLadderVisible = HasReadyLadder();
     if (BoardingLadder->IsVisible() != bLadderVisible)
         BoardingLadder->SetVisibility(bLadderVisible);
 

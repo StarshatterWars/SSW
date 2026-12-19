@@ -275,8 +275,15 @@ FVector ACarrierActor::ConvertDeckFighterToUE(Ship* Fighter)
         {
             const auto Up = GetActorUpVector();
             const auto Floor = GetRecoveryDoorStop(Deck->GetIndex()).Z * GetPresentationUnitsPerMeter();
-            const auto Patch = Visual->LandingGearActors[0]->GetComponentLocation()-Visual->GetActorLocation();
-            Position += Up * (Floor-FVector::DotProduct(Position-GetActorLocation()+Patch,Up));
+            // All three wheel stations are contact patches. A nose-only snap
+            // can put the main wheels below the deck during pitch settling.
+            double Lowest = TNumericLimits<double>::Max();
+            for (const auto& Station : Visual->LandingGearActors)
+                if (Station && Station->IsRegistered())
+                    Lowest = FMath::Min(Lowest, FVector::DotProduct(
+                        Station->GetComponentLocation() - Visual->GetActorLocation(), Up));
+            if (Lowest < TNumericLimits<double>::Max())
+                Position += Up * (Floor - Lowest - FVector::DotProduct(Position - GetActorLocation(), Up));
         }
         return Position;
     }

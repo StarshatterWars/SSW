@@ -713,8 +713,11 @@ FlightDeck::ExecFrame(double Seconds)
                     // Never reset a retracted shutter at the start of the tow.
                     const double Opening = FMath::Clamp((ParkAt + ShutterSeconds - Now) / ShutterSeconds, 0.0, 1.0);
                     RecoveryCarrier->SetRecoveryTransferDoors(index, static_cast<float>(Opening));
-                    // Keep the craft visible on the elevator until the shutter is closed.
-                    if (Now < ParkAt + ShutterSeconds)
+                    // Keep the bay-relative shot alive through closure and a
+                    // short parked beat. Once the slot clears the hull moves
+                    // past a frozen camera, so never delay after releasing it.
+                    const double ParkedView = Sim::GetSim() && SlotShip == Sim::GetSim()->GetPlayerShip() ? 2.0 : 0.0;
+                    if (Now < ParkAt + ShutterSeconds + ParkedView)
                         break;
                 }
             }

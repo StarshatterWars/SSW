@@ -3,6 +3,7 @@
 #include "Engine/DataTable.h"
 #include "GameStructs_System.h"
 #include "Power.h"
+#include "SpaceBoost.h"
 #include "Drive.h"
 #include "Ship.h"
 #include "ShipDesignRegistry.h"
@@ -90,6 +91,7 @@ bool FFalconPropulsionTest::RunTest(const FString& Parameters)
     {
     public:
         explicit FArcadeBoostProbe(ShipDesign* Design) : Ship("Boost fixture", "", Design, 1, 0, nullptr, false) {}
+        void LoadQualificationStores() { mass = 18.94f; }
         void SetSpeedComponents(double Linear, double Arcade)
         {
             velocity = GetHeading() * Linear;
@@ -110,7 +112,20 @@ bool FFalconPropulsionTest::RunTest(const FString& Parameters)
     BoostDrive->SetThrottle(100.0, true, 2.0);
     TestTrue(TEXT("Arcade fixture starts with an active augmenter"), BoostDrive->IsAugmenterOn());
 
-    const double Limit = Boosted.GetVLimit() * 1.5;
+    const double Limit = SSWBoost::Limit(Boosted);
+    TestEqual(TEXT("Falcon boost ceiling matches the original qualification route"), Limit, 500.);
+    Boosted.LoadQualificationStores();
+    Boosted.SetSpeedComponents(0., 0.);
+    for (int32 i=0; i<60*24; ++i)
+    {
+        for (int32 j=0; j<Boosted.GetReactors().size(); ++j)
+            Boosted.GetReactors()[j]->ExecFrame(1./24.);
+        Boosted.ExecPhysics(1./24.);
+    }
+    AddInfo(FString::Printf(TEXT("Falcon boost trial speed %.2f force %.3f mass %.3f drag %.4f"),
+        Boosted.GetVelocity().Size(),Boosted.Physical::GetThrust(),Boosted.GetMass(),Boosted.GetDrag()));
+    TestTrue(TEXT("Powered Falcon reaches the route speed from rest"),
+        FMath::IsNearlyEqual(Boosted.GetVelocity().Size(), Limit, .5));
     Boosted.SetSpeedComponents(Limit * 0.7, Limit * 0.6);
     Boosted.ExecPhysics(0.001);
     TestTrue(TEXT("Augmenter caps combined arcade and linear velocity"), FMath::IsNearlyEqual(Boosted.GetVelocity().Size(), Limit, 0.01));

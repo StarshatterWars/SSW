@@ -87,6 +87,7 @@ public:
     bool HasRecoveryBay(int32 DeckIndex) const override;
     FVector GetRecoveryDoorStop(int32 DeckIndex) const override;
     FVector GetRecoveryElevatorStop(int32 DeckIndex) const override;
+    bool GetTowCamera(int32 Lane, const AShipActor* Fighter, FVector& Eye, FVector& Target) const;
     bool GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& LookAt, FVector& Up) const;
     void SetRecoveryTransferDoors(int32 DeckIndex, float Fraction) override;
     void CloseRecoveryTransferDoor(int32 DeckIndex) override;

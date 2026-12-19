@@ -15,6 +15,7 @@
 	Starship class
 */
 #include "Ship.h"
+#include "SpaceBoost.h"
 #include "EconomyAuthority.h"
 #include "ShipEquipment.h"
 #include "CampaignFleet.h"
@@ -4421,7 +4422,7 @@ Ship::ExecPhysics(double seconds)
         // boost cap preserves heading and does not add arcade velocity twice.
         if (!IsDying() && vlimit > 0.0 && main_drive && main_drive->IsAugmenterOn())
         {
-            const double Limit = vlimit * 1.5;
+            const double Limit = SSWBoost::Limit(*this);
             const double SpeedSquared = GetVelocity().SizeSquared();
             if (SpeedSquared > FMath::Square(Limit))
             {
@@ -6204,7 +6205,7 @@ Ship::GetThrust(double seconds) const
 			vlimit,
 			bAugOn ? 1 : 0);
 
-        const double Vmax = vlimit * (bAugOn ? 1.5 : 1.0);
+        const double Vmax = bAugOn ? SSWBoost::Limit(*this) : vlimit;
 		if (vmag > Vmax && Vfwd > 0.0) {
 
 			const double VfwdOrig = Vfwd;

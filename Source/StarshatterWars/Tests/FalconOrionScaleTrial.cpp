@@ -35,6 +35,7 @@
 #include "ScopedTestWorldContext.h"
 #include "ShaderCompiler.h"
 #include "Ship.h"
+#include "SpaceBoost.h"
 #include "ShipActor.h"
 #include "ShipDesignRegistry.h"
 #include "ShipVisualCatalog.h"
@@ -107,6 +108,9 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
         !TestNotNull(TEXT("Native Orion design"), NativeCarrier)) return false;
     Ship Fighter("Falcon", "", Design, 1, 0, nullptr, false);
     Ship Carrier("Orion", "", NativeCarrier, 1, 0, nullptr, false);
+    TestEqual(TEXT("Falcon retains its dry limit"), Fighter.GetVLimit(), 290.);
+    TestEqual(TEXT("Renamed trial hull keeps standard boost"), SSWBoost::Limit(Fighter), Fighter.GetVLimit()*1.5);
+    TestEqual(TEXT("Carrier retains its original boost envelope"), SSWBoost::Limit(Carrier), Carrier.GetVLimit()*1.5);
 
     UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
     FScopedSSWTestWorldContext Context(World);
@@ -265,7 +269,15 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
             auto* Tug = TugCarrier->ActiveTugs.CreateConstIterator().Value().Get();
             if (!TestNotNull(TEXT("Tug presentation"), Tug)) return;
             auto* Motion = CastChecked<UOrionTowComponent>(Tug);
+            FVector TowEye, TowTarget;
+            const bool Recovering = Fighter.GetDock() && Fighter.GetDock()->IsRecoveryTransferring(&Fighter);
+            if (!Motion->IsCoupled()) TestFalse(TEXT("No camera cut during tug approach"),
+                TugCarrier->GetTowCamera(2, Falcon, TowEye, TowTarget));
             Motion->Advance(1.f);
+            if (Recovering)
+                TestTrue(TEXT("Coupled recovery tug has a bay shot"),
+                    TugCarrier->GetTowCamera(2, Falcon, TowEye, TowTarget) &&
+                    FVector::Dist(TowEye, TowTarget) > 10. * TugCarrier->GetPresentationUnitsPerMeter());
             auto* Nose = Airframe->LandingGearActors[0].Get();
             TestTrue(TEXT("Tractor is coupled to the deployed nose assembly"), Tug->GetAttachParent() == Nose);
             TestTrue(TEXT("Tug is visible"), Tug->IsVisible() && !Tug->bHiddenInGame);

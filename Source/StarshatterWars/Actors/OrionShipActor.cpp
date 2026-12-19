@@ -454,6 +454,9 @@ void AOrionShipActor::RefreshDeckTugs()
                 Axle + Ahead * (302. * Scale), FVector(Scale)));
             Tug->Couple(LaunchBayPresentation, Gear);
             ActiveTugs.Add(Key, Tug);
+            if (Deck->IsRecoveryTransferring(Fighter))
+                UE_LOG(LogTemp, Display, TEXT("[OrionRecovery] Tug on lane %d fighter=%s gear=%.2f"),
+                    Lane, *Visual->GetName(), Visual->GetLandingGearDeployment());
         }
     }
     for (auto It = ActiveTugs.CreateIterator(); It; ++It)
@@ -793,6 +796,31 @@ bool AOrionShipActor::GetRecoveryCamera(int32 DeckIndex, FVector& Eye, FVector& 
     LookAt = GetActorTransform().TransformPositionNoScale(Lift * Units);
     Eye = LookAt + GetActorQuat().RotateVector((Aft * 24. + FVector::UpVector * 5.) * Units);
     Up = GetActorUpVector();
+    return true;
+}
+
+bool AOrionShipActor::GetTowCamera(int32 Lane, const AShipActor* Fighter, FVector& Eye, FVector& Target) const
+{
+    const auto* Airframe = Cast<AFighterActor>(Fighter);
+    if (!HasRecoveryBay(Lane) || !Airframe || Airframe->LandingGearActors.IsEmpty()) return false;
+    const auto* Tug = Cast<UOrionTowComponent>(ActiveTugs.FindRef(
+        TWeakObjectPtr<USceneComponent>(Airframe->LandingGearActors[0].Get())).Get());
+    if (!Tug || !Tug->IsCoupled()) return false;
+
+    // Two fixed mounts, one on either side of the shutter. Cut inside
+    // before the tractor passes through so the closing leaf cannot mask it.
+    const double Units = GetPresentationUnitsPerMeter();
+    const FVector Hold = GetRecoveryDoorStop(Lane);
+    const FVector Lift = GetRecoveryElevatorStop(Lane);
+    const FVector Forward = (Lift - Hold).GetSafeNormal();
+    const FVector Side = FVector::CrossProduct(FVector::UpVector, Forward) * (Lane == 2 ? -1. : 1.);
+    const FTransform Frame = GetActorTransform();
+    const FVector Local = Frame.InverseTransformPositionNoScale(Fighter->GetActorLocation()) / Units;
+    const bool Inside = FVector::DotProduct(Local - Hold, Forward) > 26.;
+    const FVector Mount = (Inside ? Lift + 8. * Forward : Hold + 12. * Forward)
+        + Side * 24. + FVector::UpVector * 5.;
+    Eye = Frame.TransformPositionNoScale(Mount * Units);
+    Target = FMath::Lerp(Fighter->GetActorLocation(), Tug->GetComponentLocation(), .38);
     return true;
 }
 

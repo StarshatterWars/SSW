@@ -11,6 +11,7 @@ class UOrionTowComponent final : public UStaticMeshComponent
 public:
     UOrionTowComponent();
     void Couple(USceneComponent* Deck, const TArray<UStaticMeshComponent*>& Gear);
+    bool IsCoupled() const { return !bLeaving && Age >= 1.f; }
     void Release();
     void Advance(float Seconds);
     virtual void TickComponent(float Seconds, ELevelTick Type, FActorComponentTickFunction* Tick) override;

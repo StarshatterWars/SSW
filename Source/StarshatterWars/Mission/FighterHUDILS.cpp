@@ -15,7 +15,9 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "Blueprint/WidgetLayoutLibrary.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/GameViewportClient.h"
+#include "SceneView.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Rendering/SlateRenderer.h"
@@ -50,14 +52,26 @@ void SFighterHUDDetails::DrawILS(const FGeometry& Geometry, FSlateWindowElementL
     }
     if (!Controller || !Runtime || Controller->GetPawn<AStarshatterWarsCharacter>()) return;
 
-    const FGeometry ScreenGeometry = UWidgetLayoutLibrary::GetPlayerScreenWidgetGeometry(Controller);
+    // Match the navigation overlay. UMG widget coordinates double-apply
+    // viewport scaling when the HUD is painted directly into Slate.
+    const auto* LocalPlayer = Controller->GetLocalPlayer();
+    FSceneViewProjectionData Projection;
+    int32 Width = 0, Height = 0;
+    Controller->GetViewportSize(Width, Height);
+    if (Width <= 0 || Height <= 0 || !LocalPlayer || !LocalPlayer->ViewportClient ||
+        !LocalPlayer->ViewportClient->Viewport ||
+        !LocalPlayer->GetProjectionData(LocalPlayer->ViewportClient->Viewport, Projection)) return;
+    const FMatrix Matrix = Projection.ComputeViewProjectionMatrix();
+    const FIntRect Rect = Projection.GetConstrainedViewRect();
+    const FVector2D Size = Geometry.GetLocalSize();
+    const FVector2D Scale(Size.X / Width, Size.Y / Height);
     auto Project = [&](Ship* Carrier, const FVector& SimulationPoint, FVector2D& Local) -> bool
     {
         FVector World;
-        FVector2D Screen;
+        FVector2D Pixel;
         if (!Runtime->GetCarrierVisualPoint(Carrier, SimulationPoint, World) ||
-            !UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, World, Screen, true)) return false;
-        Local = Geometry.AbsoluteToLocal(ScreenGeometry.LocalToAbsolute(Screen));
+            !FSceneView::ProjectWorldToScreen(World, Rect, Matrix, Pixel)) return false;
+        Local = Pixel * Scale;
         return !Local.ContainsNaN();
     };
 

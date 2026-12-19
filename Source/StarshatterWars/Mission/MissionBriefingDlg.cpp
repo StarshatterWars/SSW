@@ -4447,6 +4447,11 @@ void UMissionBriefingDlg::ApplyMissionAugmenter(bool Enabled)
     if (!Player || !Region || !Region->GetShips().contains(Player)) return;
     if (!CanUseFighterHUD() || !GetWorld() || GetWorld()->IsPaused())
     { Player->ClearManualRotationInput(); return; }
+    // Polling an unpressed key every frame must not cancel NavAI's
+    // boost request between the steering and drive integration steps.
+    // A positive pilot command still takes over via SetManualAugmenter.
+    if (!Enabled && (Player->IsAutoNavEngaged() || Player->IsAutoLandEngaged() || Player->IsAutoTrackEngaged()))
+        return;
     const bool WasEnabled=Player->GetAugmenter();
     Player->SetManualAugmenter(Enabled);
     if(WasEnabled!=Player->GetAugmenter())

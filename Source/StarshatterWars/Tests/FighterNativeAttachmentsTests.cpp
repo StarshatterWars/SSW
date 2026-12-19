@@ -251,6 +251,11 @@ bool FFighterNativeAttachmentsTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("The rear hinge lifts the exterior canopy"), bCanopyLifted);
             TestTrue(TEXT("The boarding view exposes the cockpit interior"), bInteriorExposed);
             LiveFalcon->SetBoardingCanopy(0.f);
+            LiveFalcon->Tick(0.f);
+            TestFalse(TEXT("Closed canopy releases the ladder even with gear down"), LiveFalcon->HasReadyLadder());
+            for (auto* Part : TInlineComponentArray<UStaticMeshComponent*>(LiveFalcon))
+                if (Part->GetStaticMesh() && Part->GetStaticMesh()->GetName().StartsWith(TEXT("SM_FalconBoarding")))
+                    TestFalse(TEXT("Ladder and platform clear before taxi"), Part->IsVisible());
             TestEqual(TEXT("Closing restores the original flight hull"), LiveFalcon->HullMesh->GetStaticMesh(), ClosedFalcon);
 
             TestTrue(TEXT("Falcon cockpit mount converts DEF bridge forward and height"),

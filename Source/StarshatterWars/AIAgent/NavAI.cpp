@@ -28,6 +28,7 @@
 #include "NavSystem.h"
 #include "QuantumDrive.h"
 #include "Ship.h"
+#include "SpaceBoost.h"
 #include "ShipDesign.h"
 #include "ShipManager.h"
 #include "Drive.h"
@@ -552,7 +553,7 @@ void NavAI::ThrottleControl()
             // Keep the cruise band above the existing 250 m/s stall override.
             if (bFighterRoute && ship->IsAirborne()) DesiredSpeed = FMath::Max(265.0, DesiredSpeed);
             if (Limit > 0.0)
-                DesiredSpeed = FMath::Min(DesiredSpeed, Limit * (bCanBoost ? 1.5 : 1.0));
+                DesiredSpeed = FMath::Min(DesiredSpeed, bCanBoost ? SSWBoost::Limit(*ship) : Limit);
 
             const double Speed = ship->GetVelocity().Size();
             const double IdleThrottle = ship->IsAirborne() ? 20.0 : 0.0;
@@ -569,9 +570,20 @@ void NavAI::ThrottleControl()
             throttle = Control.Throttle;
             brakes = Control.Brake;
 
-            // Keep the boosted speed limit active through the cruise band.
-            bAugmenter = bCanBoost && Limit > 0.0 && DesiredSpeed > Limit &&
-                (ship->GetAugmenter() ? Speed <= DesiredSpeed + 20.0 : DesiredSpeed - Speed > 15.0);
+            // A proportional coast command cuts the augmenter before
+            // reaching the rated ceiling. Keep it spooled on full-speed legs.
+            const bool bRatedBoost = !bReturn && bFighterRoute && bCanBoost &&
+                SSWBoost::IsSpaceFalcon(*ship) && DesiredSpeed >= SSWBoost::Limit(*ship);
+            if (bRatedBoost)
+            {
+                throttle = FMath::FInterpConstantTo(old_throttle, 100.0, seconds, 80.0);
+                brakes = 0.;
+            }
+
+            // Steering can run on a substep before the frame speed clamp.
+            // Do not cycle the drive off on a transient overspeed at its ceiling.
+            bAugmenter = bRatedBoost || (bCanBoost && Limit > 0.0 && DesiredSpeed > Limit &&
+                (ship->GetAugmenter() ? Speed <= DesiredSpeed + 20.0 : DesiredSpeed - Speed > 15.0));
         }
         else if (Ship::GetFlightModel() > 0) {
             // Smooth throttle adjustments:
