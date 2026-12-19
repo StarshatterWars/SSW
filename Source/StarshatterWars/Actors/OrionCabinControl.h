@@ -34,6 +34,7 @@ public:
     bool IsLightSwitch() const { return Fixture == EOrionCabinControl::Lights; }
     bool AreLightsOn() const { return bLightsOn; }
     bool IsWaterRunning() const { return bWaterRunning; }
+    bool IsSink() const { return Fixture == EOrionCabinControl::Sink; }
     bool IsShower() const { return Fixture == EOrionCabinControl::Shower; }
     bool CanUse(const ACharacter& Character, double& DistanceSquared) const;
     void Use();

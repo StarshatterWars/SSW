@@ -3752,10 +3752,10 @@ Ship::RangeToNavPoint(
 void
 Ship::SetNavptStatus(Instruction* navpt, INSTRUCTION_STATUS status)
 {
-    // Echo 1 can lead the launch and fly the current leg, but the trainee
-    // owns progression of the shared Target Practice route.
+    // Wingmates share the plan, but only the trainee earns route credit.
     const Mission* MissionDef = sim ? sim->GetMission() : nullptr;
-    if (navpt && element && MissionDef && MissionDef->GetIdentity() == 102 &&
+    if (navpt && element && MissionDef &&
+        (MissionDef->GetIdentity() == 101 || MissionDef->GetIdentity() == 102) &&
         MissionDef->GetMissionType() == int(EMissionType::TRAINING) &&
         (status == INSTRUCTION_STATUS::COMPLETE || status == INSTRUCTION_STATUS::SKIPPED))
     {

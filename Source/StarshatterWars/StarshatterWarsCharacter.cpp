@@ -43,6 +43,7 @@
 #include "OrionArmorVariants.h"
 #include "StarshatterPlayerSubsystem.h"
 #include "OrionAnimationMenu.h"
+#include "Actors/OrionWatch.h"
 #include "Hyper/OrionMoverComponent.h"
 #include "Retargeter/IKRetargeter.h"
 #include "OrionShipActor.h"
@@ -245,6 +246,7 @@ void AStarshatterWarsCharacter::ToggleOrionEquipmentMenu()
 
 void AStarshatterWarsCharacter::ToggleOrionRadialMenu(bool bEquipment)
 {
+    if (WatchPanel.IsValid() && WatchPanel->IsInViewport()) return;
     APlayerController* PC = Cast<APlayerController>(GetController());
     if (!PC || !PC->IsLocalController())
         return;
@@ -625,8 +627,17 @@ bool AStarshatterWarsCharacter::BeginPoseAction(FName Action, UAnimSequence* Ani
     return true;
 }
 
+void AStarshatterWarsCharacter::RestoreBoardingLODs()
+{
+    for (const auto& SavedLOD : BoardingLODs)
+        if (USkeletalMeshComponent* Part = SavedLOD.Key.Get())
+            Part->SetForcedLOD(SavedLOD.Value);
+    BoardingLODs.Reset();
+}
+
 void AStarshatterWarsCharacter::EndPoseAction()
 {
+    RestoreBoardingLODs();
     const bool bSleeping = IsSleeping();
     const bool bBoarding = GetActivePoseAction() == TEXT("BoardFalcon");
     HideOrionInteraction();
@@ -1132,20 +1143,21 @@ bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
     if (BoardingFalcon.IsValid())
         return false;
 
-    // Earlier clients shipped the native pilot take without the Manny driver.
-    // Keep the normal pose state machine and move the pilot on the same path.
+    // Manny drives the pose state. Use the baked pilot take for the visible
+    // body so climbing does not run through the locomotion retargeter.
     constexpr TCHAR Driver[] = TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop");
     UAnimSequence* Clip = FPackageName::DoesPackageExist(Driver)
         ? LoadObject<UAnimSequence>(nullptr,TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop.MM_Orion_ClimbingToTop")) : nullptr;
     UAnimSequence* NativeClimb = nullptr;
-    if (!Clip && HasOrionPilotBody() && PilotSleepBody->GetSkeletalMeshAsset())
+    if (HasOrionPilotBody() && PilotSleepBody->GetSkeletalMeshAsset())
     {
         NativeClimb = LoadObject<UAnimSequence>(nullptr,
             TEXT("/Game/OrionWardrobe/Animation/MH_MM_Orion_ClimbingToTop.MH_MM_Orion_ClimbingToTop"));
-        if (!NativeClimb || PilotSleepBody->GetSkeletalMeshAsset()->GetSkeleton()!=NativeClimb->GetSkeleton())
-            return false;
-        Clip = LoadObject<UAnimSequence>(nullptr,
-            TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle"));
+        if (NativeClimb && PilotSleepBody->GetSkeletalMeshAsset()->GetSkeleton() != NativeClimb->GetSkeleton())
+            NativeClimb = nullptr;
+        if (NativeClimb && !Clip)
+            Clip = LoadObject<UAnimSequence>(nullptr,
+                TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle"));
     }
     // The ladder points along actor X. Preserve the skeletal mesh's local
     // facing offset, just as when the pilot walks straight toward the ladder.
@@ -1163,7 +1175,20 @@ bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
 
     if (NativeClimb)
     {
+        // Keep corrective bones available to the armour during the close-up.
+        auto KeepFullPose = [this](USkeletalMeshComponent* Part)
+        {
+            BoardingLODs.Emplace(Part, Part->GetForcedLOD());
+            Part->SetForcedLOD(1);
+        };
+        KeepFullPose(PilotSleepBody.Get());
+        for (USceneComponent* Child : PilotSleepBody->GetAttachChildren())
+            if (auto* Part = Cast<USkeletalMeshComponent>(Child);
+                Part && Part->LeaderPoseComponent.Get() == PilotSleepBody.Get())
+                KeepFullPose(Part);
         PilotSleepBody->PlayAnimation(NativeClimb,false);
+        PilotSleepBody->TickAnimation(0.f, false);
+        PilotSleepBody->RefreshBoneTransforms();
         Clip = NativeClimb;
         UE_LOG(LogTemp,Display,TEXT("[Orion] Boarding with native pilot climb"));
     }
@@ -1177,6 +1202,7 @@ void AStarshatterWarsCharacter::UpdateFalconBoarding(float DeltaTime)
 {
     if (GetActivePoseAction() != TEXT("BoardFalcon"))
     {
+        RestoreBoardingLODs();
         BoardingFalcon.Reset();
         return;
     }
@@ -1194,10 +1220,15 @@ void AStarshatterWarsCharacter::UpdateFalconBoarding(float DeltaTime)
     const FVector Foot = Ladder.GetLocation();
     const FVector Platform = Falcon->GetBoardingPlatformLocation();
     const FVector Top(Foot.X, Foot.Y, Platform.Z);
-    // Climbing To Top (30 Hz): first handhold to frame 13, step over at
-    // frame 61, both feet planted by frame 97. Overlap the rise and step.
-    FVector ClimbPosition = FMath::Lerp(Foot, Top, FMath::SmoothStep(.07, .65, Phase))
-        + (Platform - Top) * FMath::SmoothStep(.38, .80, Phase);
+    // Falcon ladder FBX rung centres rise 6.5 units per 0.9 forward.
+    // Foot is the bottom rung plane, not the centre of the climber.
+    const FVector Forward = Ladder.GetUnitAxis(EAxis::X);
+    constexpr double Rake = .9 / 6.5;
+    const double Rise = FMath::SmoothStep(.07, .65, Phase);
+    const double Step = FMath::SmoothStep(.65, .82, Phase);
+    FVector ClimbPosition = FMath::Lerp(Foot, Top, Rise);
+    ClimbPosition += Forward * ((ClimbPosition.Z - Foot.Z) * Rake - 36.);
+    ClimbPosition = FMath::Lerp(ClimbPosition, Platform, Step);
     ClimbPosition = FMath::Lerp(ClimbPosition, Falcon->GetBoardingCockpitSeat(),
         FMath::SmoothStep(.80, 1., Phase));
 
@@ -1209,9 +1240,28 @@ void AStarshatterWarsCharacter::UpdateFalconBoarding(float DeltaTime)
     if (Body->GetBoneIndex(Pelvis) != INDEX_NONE)
     {
         const FVector Hips = Body->GetSocketLocation(Pelvis) - GetMesh()->GetComponentLocation();
-        const FVector Forward = Ladder.GetUnitAxis(EAxis::X);
         ClimbPosition -= Forward * FVector::DotProduct(Hips, Forward);
         ClimbPosition.Z -= Hips.Z - 97.;
+
+        // Protect both knees and the toe boxes until they clear the lip.
+        // Move the complete pose, keeping the authored knee and elbow bends.
+        static const FName Legs[] = { TEXT("calf_l"), TEXT("calf_r"), TEXT("foot_l"),
+            TEXT("foot_r"), TEXT("ball_l"), TEXT("ball_r") };
+        double PushBack = 0.;
+        double Lift = 0.;
+        for (const FName& Bone : Legs)
+        {
+            if (Body->GetBoneIndex(Bone) == INDEX_NONE)
+                continue;
+            const FVector Joint = ClimbPosition + (Body->GetSocketLocation(Bone) - GetMesh()->GetComponentLocation());
+            const double Clearance = Platform.Z + 7. - Joint.Z;
+            Lift = FMath::Max(Lift, Clearance);
+            if (Clearance > 0.)
+                PushBack = FMath::Max(PushBack, FVector::DotProduct(Joint - Foot, Forward)
+                    - Rake * (Joint.Z - Foot.Z) + 8.);
+        }
+        ClimbPosition -= Forward * PushBack * (1. - Step);
+        ClimbPosition.Z += Lift * FMath::SmoothStep(.56, .65, Phase) * (1. - FMath::SmoothStep(.82, .96, Phase));
     }
     GetMesh()->SetWorldLocation(ClimbPosition);
     if (FalconClimbTime < FalconClimbDuration)
@@ -1220,6 +1270,7 @@ void AStarshatterWarsCharacter::UpdateFalconBoarding(float DeltaTime)
     Ship* Fighter = Falcon->GetRuntimeShip();
     Ship* Carrier = Fighter ? Fighter->GetCarrier() : nullptr;
     auto* Orion = Carrier ? Cast<AOrionShipActor>(Carrier->GetNativePresentation()) : nullptr;
+    RestoreBoardingLODs();
     const bool bCompleted = Orion && Orion->TryBoardFighter(*Fighter, GetActorLocation());
     BoardingFalcon.Reset();
     if (bCompleted)
@@ -1426,6 +1477,7 @@ AActor* AStarshatterWarsCharacter::ResolveOrionCabinInteraction() const
 
 void AStarshatterWarsCharacter::UpdateOrionInteraction()
 {
+    if (WatchPanel.IsValid() && WatchPanel->IsInViewport()) return;
 #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
     const auto* PC = Cast<APlayerController>(GetController());
     if (PC && PC->WasInputKeyJustPressed(EKeys::X) &&
@@ -1562,6 +1614,7 @@ void AStarshatterWarsCharacter::HideOrionInteraction()
 
 void AStarshatterWarsCharacter::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (WatchPanel.IsValid()) WatchPanel->RemoveFromParent();
     if (OrionAnimationMenu)
         OrionAnimationMenu->Close();
     GetWorldTimerManager().ClearTimer(OrionVitalsTimer);
@@ -1946,7 +1999,7 @@ bool AStarshatterWarsCharacter::PlayOrionPanelReachAt(FVector Point)
     if (!HasOrionPilotBody() || !PilotSleepBody->DoesSocketExist(TEXT("index_03_r")) ||
         FVector::DistSquared(PilotSleepBody->GetSocketLocation(TEXT("upperarm_r")), Point) > FMath::Square(78.0))
         return false;
-    return StartOrionPanelReach(Point);
+    return StartOrionPanelReach(Point, EPanelGesture::Keypad);
 }
 
 bool AStarshatterWarsCharacter::HasOrionPanelContact(FVector Point) const
@@ -1955,7 +2008,7 @@ bool AStarshatterWarsCharacter::HasOrionPanelContact(FVector Point) const
         FVector::DistSquared(PilotSleepBody->GetSocketLocation(TEXT("index_03_r")), Point) <= FMath::Square(5.0);
 }
 
-bool AStarshatterWarsCharacter::StartOrionPanelReach(TOptional<FVector> Point)
+bool AStarshatterWarsCharacter::StartOrionPanelReach(TOptional<FVector> Point, EPanelGesture Gesture)
 {
     if (!bUseOrionWalkCamera || !PilotSleepBody || !GetActivePoseAction().IsNone())
         return false;
@@ -1964,6 +2017,19 @@ bool AStarshatterWarsCharacter::StartOrionPanelReach(TOptional<FVector> Point)
     if (!Anim)
         return false;
 
+    // Retargeted MetaHuman clips use the same right-arm layer and contact IK
+    // as the original button press. Keep the press as a compatibility fallback.
+    const TCHAR* Asset = nullptr;
+    switch (Gesture)
+    {
+    case EPanelGesture::Keypad: Asset = TEXT("/Game/OrionWardrobe/Animation/MH_Orion_Keypad_Clicks.MH_Orion_Keypad_Clicks"); break;
+    case EPanelGesture::On: Asset = TEXT("/Game/OrionWardrobe/Animation/MH_Orion_Toggle_Switch_on.MH_Orion_Toggle_Switch_on"); break;
+    case EPanelGesture::Off: Asset = TEXT("/Game/OrionWardrobe/Animation/MH_Orion_Toggle_Switch_off.MH_Orion_Toggle_Switch_off"); break;
+    case EPanelGesture::Rotate: Asset = TEXT("/Game/OrionWardrobe/Animation/MH_Orion_Knob_Rotate.MH_Orion_Knob_Rotate"); break;
+    default: break;
+    }
+    if (Asset && Anim->StartPanelReach(LoadObject<UAnimSequence>(nullptr, Asset), Point))
+        return true;
     static const TSoftObjectPtr<UAnimSequence> ReachClip(FSoftObjectPath(
         TEXT("/Game/OrionWardrobe/Animation/MH_MM_Orion_ButtonPushing.MH_MM_Orion_ButtonPushing")));
     return Anim->StartPanelReach(ReachClip.LoadSynchronous(), Point);
@@ -2067,6 +2133,7 @@ void AStarshatterWarsCharacter::CloseTongitsTable()
 
 void AStarshatterWarsCharacter::UseReadyRoomTerminal()
 {
+    if (WatchPanel.IsValid() && WatchPanel->IsInViewport()) return;
     if (OrionCasinoGame.IsValid() || TongitsPanel.IsValid()) return;
     if (OrionActionMenu.IsValid())
     {
@@ -2286,6 +2353,28 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
         return Label;
     }
 
+    if (Matches(EOrionAction::Watch))
+    {
+        int32 Circuit = INDEX_NONE;
+        if (auto* Bay = UOrionWatch::Locate(*this, Circuit))
+        {
+            const FText Label = Circuit==2 ? INVTEXT("[E] Flight deck cameras") : Circuit ? INVTEXT("[E] Bridge watch cameras") : INVTEXT("[E] GROPOS security cameras");
+            if (bExecute)
+            {
+                if (!UOrionWatch::Authorized(*this, Circuit))
+                    ShowOrionInteraction(Circuit ? INVTEXT("Requires Command duty and rank 2 or above")
+                        : INVTEXT("Requires Security duty and rank 2 or above"), 3.);
+                else
+                {
+                    HideOrionInteraction();
+                    WatchPanel = CreateWidget<UOrionWatch>(PC);
+                    if (WatchPanel.IsValid()) WatchPanel->Open(*Bay,Circuit);
+                }
+            }
+            if (Offer(EOrionAction::Watch,Label)) return Label;
+        }
+    }
+
     if (Matches(EOrionAction::MWRHandbook) && FindRecGameProp(TEXT("SM_OrionMWRHandbook")))
     {
         const FText Label=INVTEXT("[E] View How to Play");
@@ -2495,8 +2584,6 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
     for (TActorIterator<AOrionDoorIdentificationPanel> It(GetWorld()); It; ++It)
         if (It->TryPressAimedKey(*this, *PC, bExecute))
         {
-            if (bExecute)
-                PlayOrionPanelReach();
             const FText Label = INVTEXT("[E] Press key");
             if (Offer(EOrionAction::Keypad, Label))
                 return Label;
@@ -2525,6 +2612,10 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
                 Prompt = Fixture->AreLightsOn() ? INVTEXT("[E] Turn lights off") : INVTEXT("[E] Turn lights on");
             if (bExecute)
             {
+                if (Fixture->IsLightSwitch())
+                    StartOrionPanelReach({}, Fixture->AreLightsOn() ? EPanelGesture::Off : EPanelGesture::On);
+                else if (Fixture->IsShower() || Fixture->IsSink())
+                    StartOrionPanelReach({}, EPanelGesture::Rotate);
                 Fixture->Use();
                 if (Fixture->IsShower() && Fixture->IsWaterRunning())
                     OrionWetness = 1.f;
@@ -2572,7 +2663,10 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
                 if (bExecute)
                 {
                     if (SlidingDoor)
+                    {
+                        StartOrionPanelReach({}, EPanelGesture::Keypad);
                         SlidingDoor->ToggleDoor();
+                    }
                     else if (HingedDoor)
                         HingedDoor->ToggleDoor();
                     ShowOrionInteraction(bOpen ? INVTEXT("Closing door") : INVTEXT("Opening door"));
@@ -2599,6 +2693,7 @@ FText AStarshatterWarsCharacter::ResolveOrionInteraction(bool bExecute, TArray<F
     for (TActorIterator<AOrionIslandElevator> It(GetWorld()); It; ++It)
         if (It->CallFromLanding(*this, bExecute))
         {
+            if (bExecute) StartOrionPanelReach({}, EPanelGesture::Keypad);
             const FText Label = INVTEXT("[E] Call lift");
             if (Offer(EOrionAction::CallLift, Label))
                 return Label;

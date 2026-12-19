@@ -363,6 +363,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Orion|Corridor")
     bool SetCorridorSectionAlert(FName SectionId, EOrionCorridorAlert Alert);
     void SetTransferDoorOpening(float Opening);
+    TOptional<FVector> WatchEye;
     void RefreshLightScale();
     void AlignBlastDeflector(int32 DeckIndex, const FVector& LaunchPoint, const UStaticMeshComponent* FighterHull = nullptr);
     bool GetLaunchPointCamera(const FVector& LaunchPoint, FVector& Eye, FVector& LookAt, double Turn = 0.0) const;
@@ -545,6 +546,20 @@ private:
     TArray<TObjectPtr<UStaticMeshComponent>> BlastDeflectorScissorLinks;
 
     TArray<float> BlastDeflectorProgress;
+    struct FGraviticRail
+    {
+        TWeakObjectPtr<USceneComponent> Bed, Perimeter;
+        TWeakObjectPtr<UStaticMeshComponent> Track, Shuttle, Bar;
+        TWeakObjectPtr<UInstancedStaticMeshComponent> Approach;
+        double Start = 0.;
+        TWeakObjectPtr<UInstancedStaticMeshComponent> Runners;
+        double HookX = 0.;
+        double Release = 0.;
+        TWeakObjectPtr<const UStaticMeshComponent> LockedHull;
+        double Stroke = 0.;
+        bool bReturning = false;
+    };
+    FGraviticRail Catapults[2];
 
     UPROPERTY(Transient)
     TObjectPtr<const UOrionLaunchBayLayout> ActiveLayout;

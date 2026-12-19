@@ -16,7 +16,7 @@ static void RunOrionQualification()
 {
     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
         [Start=FPlatformTime::Seconds(), Committed=0., Active=0., Approach=0., Last=-1, Phase=-1,
-         Movie=FParse::Param(FCommandLine::Get(),TEXT("OrionMovie")), Exported=0., Launched=false, Returning=false, Debrief=0., Boarded=false, Walking=false, WalkDone=false, Interacted=false](float) mutable
+         Movie=FParse::Param(FCommandLine::Get(),TEXT("OrionMovie")), Exported=0., Launched=false, RouteStarted=false, Returning=false, Debrief=0., Boarded=false, Walking=false, WalkDone=false, Interacted=false](float) mutable
     {
         UWorld* W=GWorld;
         if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
@@ -164,11 +164,32 @@ static void RunOrionQualification()
             UE_LOG(LogTemp,Display,TEXT("OrionSortie launch accepted=%d"),Launched);
         }
         if (!Active && Pilot->GetFlightPhase()==EOPSMode::ACTIVE && Pilot->GetRegion()) Active=Now;
-        if (Active && Now-Active>15. && !Returning && Pilot->CanRequestAutoLand())
+        // A website capture ends after clearing the catapult. Keep this
+        // separate from the full qualification test and its debrief check.
+        if (Movie && Boarded && Launched && Active && Now-Active>6. &&
+            FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_ORION_LAUNCH_ONLY")) == TEXT("1"))
         {
-            Returning=Pilot->SetAutoLand(true);
-            UE_LOG(LogTemp,Display,TEXT("OrionSortie RTB accepted=%d"),Returning);
+            if (!Exported)
+            {
+                UAudioMixerBlueprintLibrary::StopRecordingOutput(W,EAudioRecordingExportType::WavFile,
+                    TEXT("audio"),FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()));
+                Exported=Now;
+            }
+            if (Now-Exported<6.) return true;
+            UE_LOG(LogTemp,Display,TEXT("OrionSortie launch capture complete"));
+            PC->ConsoleCommand(TEXT("quit"));
+            return false;
         }
+        // Fly the authored route. An immediate autoland request intentionally
+        // bypasses vector legs, so let NavSystem hand off at the RTB marker.
+        if (Active && Now-Active>3. && !RouteStarted && Pilot->GetNextNavPoint())
+        {
+            Pilot->SetAutoNav(true);
+            RouteStarted=Pilot->IsAutoNavEngaged();
+            UE_LOG(LogTemp,Display,TEXT("OrionSortie AutoNav=%d first=%d"),RouteStarted,
+                Pilot->GetNavIndex(Pilot->GetNextNavPoint()));
+        }
+        if (RouteStarted && Pilot->IsAutoLandEngaged()) Returning=true;
         return true;
     }),.1f);
 }

@@ -16,6 +16,8 @@
 #include "OrionLiftActor.h"
 #include "OrionCorridorPanel.h"
 #include "ZodiacShipActor.h"
+#include "FighterActor.h"
+#include "FighterLandingGearComponent.h"
 #include "ShipActor.h"
 
 #include "Components/BoxComponent.h"
@@ -759,6 +761,29 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
     }
 
+    // Four flight elevators. These fixtures sit on the fixed side of the yellow
+    // perimeter, never on a moving lift. The five-lens housing is shared with parking.
+    if (auto* Lens = LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Models/Orion/LaunchBay/SM_OrionDeckLens.SM_OrionDeckLens")))
+    {
+        auto* Yellow=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorGuideYellow.M_OrionCorridorGuideYellow"));
+        const int32 LensSlot=Lens->GetMaterialIndex(TEXT("Lens"));
+        if (Yellow && LensSlot!=INDEX_NONE)
+        {
+            auto* Line=NewObject<UInstancedStaticMeshComponent>(GetOwner());
+            Line->SetupAttachment(this);
+            Line->SetMobility(EComponentMobility::Movable);
+            Line->SetStaticMesh(Lens);
+            Line->SetMaterial(LensSlot,Yellow);
+            Line->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Line->SetCanEverAffectNavigation(false);
+            Line->SetCastShadow(false);
+            for (double Lane : {-6366.682357,-3183.341179,3183.341179,6366.682357})
+                for (double X : {67525.,70575.})
+                    for (int I=-5; I<=5; ++I)
+                        Line->AddInstance(FTransform(FRotator(0.,90.,0.),FVector(X,Lane+I*260.,LaunchDeckHeight+.5)));
+            Line->RegisterComponent();
+        }
+    }
     auto* DeflectorMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* DeflectorMaterial = LoadObject<UMaterialInterface>(nullptr,
         TEXT("/Game/Models/Orion/LaunchBay/M_OrionBlastDeflector.M_OrionBlastDeflector"));
@@ -769,6 +794,101 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         // Bay coordinates are the authored centimeters used by the launch layout.
         for (const double TubeCenter : {6000.0, -6000.0})
         {
+            auto Mount = [&](const TCHAR* Path, USceneComponent* Parent) -> UStaticMeshComponent*
+            {
+                auto* Mesh = LoadObject<UStaticMesh>(nullptr,Path);
+                if (!Mesh || !Parent) return nullptr;
+                auto* Part = NewObject<UStaticMeshComponent>(GetOwner());
+                Part->SetupAttachment(Parent);
+                Part->SetMobility(EComponentMobility::Movable);
+                Part->SetStaticMesh(Mesh);
+                Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Part->SetGenerateOverlapEvents(false);
+                Part->SetCanEverAffectNavigation(false);
+                Part->SetCastShadow(false);
+                Part->RegisterComponent();
+                return Part;
+            };
+            if (BlastDeflectors.Num()>=2) break;
+            auto& Cat = Catapults[BlastDeflectors.Num()];
+            auto* Frame=NewObject<USceneComponent>(GetOwner());
+            Frame->SetupAttachment(this);
+            Frame->SetMobility(EComponentMobility::Movable);
+            Frame->RegisterComponent();
+            Cat.Bed=Frame;
+            Cat.Track = Mount(TEXT("/Game/Models/Orion/LaunchBay/SM_OrionCatapult.SM_OrionCatapult"),Frame);
+            if (Cat.Track.IsValid())
+            {
+                Cat.Bed->SetRelativeLocation(FVector(84083.53,TubeCenter>0 ? 5617.66 : -5617.66,LaunchDeckHeight));
+                Cat.Shuttle = Mount(TEXT("/Game/Models/Orion/LaunchBay/SM_OrionGreyhound.SM_OrionGreyhound"),Cat.Bed.Get());
+                Cat.Bar = Mount(TEXT("/Game/Models/Orion/LaunchBay/SM_OrionLaunchBar.SM_OrionLaunchBar"),Cat.Bed.Get());
+                if (Cat.Bar.IsValid()) Cat.Bar->SetVisibility(false);
+                auto* Pair = NewObject<UInstancedStaticMeshComponent>(GetOwner());
+                Pair->SetupAttachment(Cat.Bed.Get());
+                Pair->SetMobility(EComponentMobility::Movable);
+                Pair->SetStaticMesh(DeflectorMesh);
+                Pair->SetMaterial(0,PulseMarker);
+                Pair->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Pair->SetCanEverAffectNavigation(false);
+                Pair->SetCastShadow(false);
+                for (double Y : {-31.,31.})
+                    Pair->AddInstance(FTransform(FQuat::Identity,FVector(0.,Y,2.35),FVector(.95,.045,.004)));
+                Pair->RegisterComponent();
+                Cat.Runners=Pair;
+                if (auto* Lens=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Models/Orion/LaunchBay/SM_OrionDeckLens.SM_OrionDeckLens")))
+                {
+                    auto* Guide=NewObject<UInstancedStaticMeshComponent>(GetOwner());
+                    Guide->SetupAttachment(Frame);
+                    Guide->SetMobility(EComponentMobility::Movable);
+                    Guide->SetStaticMesh(Lens);
+                    Guide->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    Guide->SetCanEverAffectNavigation(false);
+                    Guide->SetCastShadow(false);
+                    Guide->RegisterComponent();
+                    Cat.Approach=Guide;
+                    // Fixed surround for the 28 x 6 m blast plate. Leave the
+                    // rail throat open and keep all housings outside its sweep.
+                    auto* Yellow=LoadObject<UMaterialInterface>(nullptr,
+                        TEXT("/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorGuideYellow.M_OrionCorridorGuideYellow"));
+                    const int32 Slot=Lens->GetMaterialIndex(TEXT("Lens"));
+                    if (Yellow && Slot!=INDEX_NONE)
+                    {
+                        auto* Rim=NewObject<USceneComponent>(GetOwner());
+                        Rim->SetupAttachment(Frame);
+                        Rim->SetMobility(EComponentMobility::Movable);
+                        Rim->RegisterComponent();
+                        Cat.Perimeter=Rim;
+                        auto Ring=[&](UStaticMesh* Mesh, int32 MaterialIndex, UMaterialInterface* Finish)
+                        {
+                            auto* Unit=NewObject<UInstancedStaticMeshComponent>(GetOwner());
+                            Unit->SetupAttachment(Rim);
+                            Unit->SetMobility(EComponentMobility::Movable);
+                            Unit->SetStaticMesh(Mesh);
+                            Unit->SetMaterial(MaterialIndex,Finish);
+                            Unit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                            Unit->SetGenerateOverlapEvents(false);
+                            Unit->SetCanEverAffectNavigation(false);
+                            Unit->SetCastShadow(false);
+                            Unit->RegisterComponent();
+                            return Unit;
+                        };
+                        auto* Border=Ring(DeflectorMesh,0,Yellow);
+                        auto* Lamps=Ring(Lens,Slot,Yellow);
+                        for (double Side : {-1.,1.})
+                        {
+                            Border->AddInstance(FTransform(FQuat::Identity,FVector(-300.,Side*1418.,1.),FVector(6.5,.14,.012)));
+                            for (double X : {-618.,18.})
+                            {
+                                Border->AddInstance(FTransform(FQuat::Identity,FVector(X,Side*730.,1.),FVector(.14,13.6,.012)));
+                                for (int J=0; J<6; ++J)
+                                    Lamps->AddInstance(FTransform(FRotator(0.,90.,0.),FVector(X,Side*(135.+245.*J),1.6)));
+                            }
+                            for (double X : {-520.,-300.,-80.})
+                                Lamps->AddInstance(FTransform(FQuat::Identity,FVector(X,Side*1418.,1.6)));
+                        }
+                    }
+                }
+            }
             auto* Hinge = NewObject<USceneComponent>(GetOwner());
             Hinge->SetupAttachment(this);
             Hinge->SetMobility(EComponentMobility::Movable);
@@ -1554,6 +1674,40 @@ void UOrionLaunchBayComponent::AlignBlastDeflector(int32 DeckIndex, const FVecto
 
     const FTransform BayTransform = GetComponentTransform();
     const FVector Rail = BayTransform.InverseTransformPosition(LaunchPoint);
+    if (DeckIndex < 2)
+    {
+        auto& Cat = Catapults[DeckIndex];
+        const FVector Foot(Rail.X,Rail.Y,LaunchDeckHeight);
+        if (Cat.Bed.IsValid() && !Cat.Bed->GetRelativeLocation().Equals(Foot,.5))
+            Cat.Bed->SetRelativeLocation(Foot);
+        if (FighterHull && Cat.Shuttle.IsValid())
+        {
+            if (Cat.LockedHull.Get()!=FighterHull)
+            {
+                Cat.HookX = 0.;
+                Cat.Stroke = Cat.Release = 0.;
+                if (const auto* Fighter=Cast<AFighterActor>(FighterHull->GetOwner());
+                    Fighter && Fighter->LandingGearActors.IsValidIndex(0) && Fighter->LandingGearActors[0] &&
+                    Fighter->GetLandingGearDeployment()>.95f)
+                {
+                    const FVector Tire = Cat.Bed->GetComponentTransform().InverseTransformPosition(
+                        Fighter->LandingGearActors[0]->GetComponentLocation());
+                    if (FMath::Abs(Tire.Y)<45. && Tire.X>0. && Tire.X<1800.)
+                    {
+                        Cat.HookX=Tire.X+80.;
+                        if (Cat.Bar.IsValid())
+                        {
+                            Cat.Bar->SetRelativeLocationAndRotation(FVector(Tire.X,0.,60.),FRotator(-29.36,0.,0.));
+                            Cat.Bar->SetVisibility(true);
+                        }
+                    }
+                }
+                UE_LOG(LogTemp,Display,TEXT("Orion catapult lane=%d hook=%.1f cm"),DeckIndex,Cat.HookX);
+            }
+            Cat.LockedHull = FighterHull;
+            Cat.bReturning = false;
+        }
+    }
     constexpr double DefaultSetback = 1350.0;
     constexpr double ClearanceBehindFighter = 500.0;
     USceneComponent* Hinge = BlastDeflectors[DeckIndex];
@@ -1586,6 +1740,53 @@ void UOrionLaunchBayComponent::AlignBlastDeflector(int32 DeckIndex, const FVecto
         HingeX = Hinge->GetRelativeLocation().X;
     }
 
+    if (DeckIndex<2)
+    {
+        auto& Cat=Catapults[DeckIndex];
+        const double Start=HingeX-Rail.X;
+        if (Cat.Track.IsValid() && !FMath::IsNearlyEqual(Cat.Start,Start,.5))
+        {
+            // Stretch only the fixed rails. Preserve the bar and shuttle dimensions.
+            Cat.Start=Start;
+            if (Cat.Perimeter.IsValid()) Cat.Perimeter->SetRelativeLocation(FVector(Start,0.,0.));
+            const double ScaleX=(8600.-Start)/8840.;
+            Cat.Track->SetRelativeScale3D(FVector(ScaleX,1.,1.));
+            Cat.Track->SetRelativeLocation(FVector(Start+240.*ScaleX,0.,0.));
+            if (Cat.Approach.IsValid())
+            {
+                Cat.Approach->ClearInstances();
+                TArray<FTransform> Lamps;
+                // Both elevator lanes converge forward of the transfer doors,
+                // with room to turn. End just outside the fixed caution strip.
+                constexpr double ApproachEnd = 75850.;
+                constexpr double FirstLamp = 70650.;
+                const double Sign = Rail.Y<0. ? -1. : 1.;
+                for (double LiftY : {3183.341179,6366.682357})
+                {
+                    const double Lateral = Sign*LiftY-Rail.Y;
+                    const double Run = ApproachEnd-FirstLamp;
+                    for (double X=FirstLamp; X<ApproachEnd; X+=260.)
+                    {
+                        const double T = (X-FirstLamp)/Run;
+                        const double Y = Lateral*(1.-T*T*(3.-2.*T));
+                        const FQuat Heading = FVector(1.,-6.*T*(1.-T)*Lateral/Run,0.).Rotation().Quaternion();
+                        for (double Side : {-31.,31.})
+                        {
+                            const FVector Point = FVector(X-Rail.X,Y,.5)+Heading.RotateVector(FVector(0.,Side,0.));
+                            if (LiftY>5000. && Lamps.ContainsByPredicate([&](const FTransform& Other)
+                                { return FVector::DistSquared2D(Other.GetLocation(),Point)<FMath::Square(38.); })) continue;
+                            Lamps.Emplace(Heading,Point);
+                        }
+                    }
+                }
+                // The lowered deflector spans six metres aft of the hinge.
+                for (double X=ApproachEnd; X+40.<HingeX-645.; X+=260.)
+                    for (double Y : {-31.,31.})
+                        Lamps.Emplace(FQuat::Identity,FVector(X-Rail.X,Y,.5));
+                Cat.Approach->AddInstances(Lamps,false,false,false);
+            }
+        }
+    }
     const FVector HingePosition(HingeX, Rail.Y, LaunchDeckHeight + 3.0);
     if (!Hinge->GetRelativeLocation().Equals(HingePosition, 0.1))
     {
@@ -1655,6 +1856,48 @@ void UOrionLaunchBayComponent::UpdateBlastDeflectors(uint8 PoweredLanes, float D
 {
     for (int32 Index = 0; Index < BlastDeflectors.Num(); ++Index)
     {
+        // Follow the nose bar along the actual fighter stroke. No independent launch timer.
+        if (Index < 2)
+        {
+            auto& Cat = Catapults[Index];
+            if (Cat.Shuttle.IsValid() && Cat.Bed.IsValid() && (Cat.LockedHull.IsValid() || Cat.Stroke>0.))
+            {
+                const double StrokeLimit = 8500.-Cat.HookX;
+                if (Cat.Bar.IsValid() && Cat.Bar->IsVisible())
+                {
+                    if (Cat.bReturning || !Cat.LockedHull.IsValid())
+                        Cat.Bar->SetVisibility(false);
+                    else if (!(PoweredLanes & (1<<Index)))
+                    {
+                        const double Along = Cat.Bed->GetComponentTransform().InverseTransformPosition(
+                            Cat.LockedHull->GetComponentLocation()).X;
+                        if (Along>StrokeLimit-1200.) Cat.Release=FMath::Min(1.,Cat.Release+DeltaSeconds*10.);
+                        Cat.Bar->SetRelativeLocationAndRotation(FVector(Cat.HookX-80.+Along,0.,60.),
+                            FRotator(-29.36+105.*Cat.Release,0.,0.));
+                        if (Cat.Release>=1. || Along< -200.) Cat.Bar->SetVisibility(false);
+                    }
+                }
+                if (!Cat.LockedHull.IsValid()) Cat.bReturning = true;
+                if (!Cat.bReturning && !(PoweredLanes & (1<<Index)))
+                {
+                    const FVector Offset = Cat.Bed->GetComponentTransform().InverseTransformPosition(Cat.LockedHull->GetComponentLocation());
+                    if (Offset.X < -200. || FMath::Abs(Offset.Y)>200.) Cat.bReturning = true;
+                    else
+                    {
+                        Cat.Stroke = FMath::Clamp(Offset.X,0.,StrokeLimit);
+                        Cat.bReturning = Cat.Stroke >= StrokeLimit;
+                    }
+                }
+                if (Cat.bReturning)
+                {
+                    Cat.LockedHull.Reset();
+                    Cat.Stroke = FMath::Max(0.,Cat.Stroke-2400.*DeltaSeconds);
+                }
+                const FVector Tow(Cat.HookX+Cat.Stroke,0.,0.);
+                if (!Cat.Shuttle->GetRelativeLocation().Equals(Tow,.1))
+                    Cat.Shuttle->SetRelativeLocation(Tow);
+            }
+        }
         constexpr float TravelSeconds = 2.f;
         const float Target = (PoweredLanes & (1 << Index)) ? 1.f : 0.f;
         float& Progress = BlastDeflectorProgress[Index];
@@ -1873,10 +2116,20 @@ void UOrionLaunchBayComponent::RefreshCorridorAlerts()
 
 void UOrionLaunchBayComponent::AdvanceChase()
 {
-    if (ChaseRows.IsValidIndex(ActiveRow) && ChaseRows[ActiveRow])
+    // Retain the authored timing, replacing the old centre markers when both rails exist.
+    const bool Rails = Catapults[0].Runners.IsValid() && Catapults[1].Runners.IsValid();
+    if (Rails)
+    {
+        if (ActiveRow<0 || ActiveRow==0)
+            for (const auto& Row : ChaseRows) if (Row) Row->SetVisibility(false);
+    }
+    else if (ChaseRows.IsValidIndex(ActiveRow) && ChaseRows[ActiveRow])
         ChaseRows[ActiveRow]->SetMaterial(0, IdleMarker);
-    ActiveRow = (ActiveRow + 1) % ChaseRows.Num();
-    if (ChaseRows[ActiveRow])
+    ActiveRow = (ActiveRow + 1) % (Rails ? 34 : ChaseRows.Num());
+    for (auto& Cat : Catapults)
+        if (Cat.Runners.IsValid())
+            Cat.Runners->SetRelativeLocation(FVector(Cat.Start+(62.+260.*ActiveRow)*(8600.-Cat.Start)/8840.,0.,0.));
+    if (!Rails && ChaseRows[ActiveRow])
         ChaseRows[ActiveRow]->SetMaterial(0, PulseMarker);
 }
 
@@ -2290,12 +2543,26 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                     Band->SetFadeScreenSize(.002f);
                     Band->RegisterComponent();
                 }
+                if (auto* Lamp = LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Models/Orion/LaunchBay/SM_OrionDeckLens.SM_OrionDeckLens")))
+                {
+                    auto* Lens = NewObject<UStaticMeshComponent>(GetOwner());
+                    Lens->SetupAttachment(Kit);
+                    Lens->SetMobility(EComponentMobility::Movable);
+                    Lens->SetStaticMesh(Lamp);
+                    Lens->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                    Lens->SetGenerateOverlapEvents(false);
+                    Lens->SetCanEverAffectNavigation(false);
+                    Lens->SetCastShadow(false);
+                    Lens->SetRelativeLocation(FVector(Side*630.,38.,0.));
+                    Lens->RegisterComponent();
+                }
                 auto* Up=NewObject<USpotLightComponent>(GetOwner());
                 Up->SetupAttachment(Kit);
                 Up->SetMobility(EComponentMobility::Movable);
                 Up->SetRelativeLocationAndRotation(FVector(Side*630.,38.,6.),FVector(-Side*420.,1080.,300.).Rotation());
                 Up->SetIntensityUnits(ELightUnits::Lumens);
-                Up->SetIntensity(12000.f);
+                Up->SetLightColor(FLinearColor(.16f,.52f,1.f),false);
+                Up->SetIntensity(8500.f);
                 Up->SetInnerConeAngle(13.f);
                 Up->SetOuterConeAngle(29.f);
                 Up->SetSourceRadius(12.f);
@@ -2537,16 +2804,8 @@ void UOrionLaunchBayComponent::UpdateInteriorRooms()
     bool bNearGropos = false;
     TSet<int32> Needed;
     TSet<FIntVector> NeededSections;
-    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    const auto RequestRooms = [&](const FVector& Point)
     {
-        const APlayerController* Controller = It->Get();
-        const ACharacter* Walker = Controller && Controller->IsLocalController()
-            ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
-        if (!Walker)
-            continue;
-
-        const FVector Point = GetComponentTransform().InverseTransformPosition(Walker->GetActorLocation());
-        if (bWalkCollisionEnabled) LocalWalkers.Add(Point);
         bNearGropos |= FMath::Abs(Point.X + 72700.0) < 8500.0
             && FMath::Abs(Point.Y) < 6500.0 && FMath::Abs(Point.Z - 3800.0) < 420.0;
         const FIntPoint Cell = InteriorCell(Point);
@@ -2581,7 +2840,19 @@ void UOrionLaunchBayComponent::UpdateInteriorRooms()
                 }
             }
         }
+    };
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        const APlayerController* Controller = It->Get();
+        const ACharacter* Walker = Controller && Controller->IsLocalController()
+            ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
+        if (!Walker) continue;
+        const FVector Point = GetComponentTransform().InverseTransformPosition(Walker->GetActorLocation());
+        if (bWalkCollisionEnabled) LocalWalkers.Add(Point);
+        RequestRooms(Point);
     }
+    // Remote observation must never move crew, enable walkways or request collision as a walker.
+    if (WatchEye.IsSet()) RequestRooms(WatchEye.GetValue());
 
     OrionDutyCrew::UpdatePosts(WatchPosts, LocalWalkers, GetWorld()->GetTimeSeconds());
     AOrionMovingWalkway::RefreshSpines(*this, LocalWalkers, SpineWalkways);

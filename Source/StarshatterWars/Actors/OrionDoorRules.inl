@@ -117,7 +117,7 @@
 {{52700,300,5100}, {52700,400,5100}, {0,1,0}, 0, TEXT(""), TEXT("Logistics")}, // D06-S-56 Service stores
 {{57300,-300,5100}, {57300,-400,5100}, {0,-1,0}, 1, TEXT("Research"), TEXT("Research")}, // D06-P-57 Research lab
 {{57300,300,5100}, {57300,400,5100}, {0,1,0}, 1, TEXT("Research"), TEXT("Research")}, // D06-S-58 Research lab
-{{-69100,-300,3800}, {-69100,-400,3800}, {0,-1,0}, 2, TEXT("Command"), TEXT("Command")}, // D07-P-03 Duty offices
+{{-69100,-300,3800}, {-69100,-400,3800}, {0,-1,0}, 2, TEXT("Security"), TEXT("Security")}, // D07-P-03 Duty offices
 {{-69100,300,3800}, {-69100,400,3800}, {0,1,0}, 2, TEXT("Command"), TEXT("Command")}, // D07-S-04 Duty offices
 {{-61400,-300,3800}, {-61400,-400,3800}, {0,-1,0}, 0, TEXT(""), TEXT("Logistics")}, // D07-P-05 Supply stores
 {{-61400,300,3800}, {-61400,400,3800}, {0,1,0}, 0, TEXT(""), TEXT("Logistics")}, // D07-S-06 Supply stores

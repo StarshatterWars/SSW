@@ -13,6 +13,9 @@
 #include "../Util/PerformanceCapture.h"
 #include "../Hyper/OrionMoverComponent.h"
 #include "../Actors/OrionMovingWalkway.h"
+#include "../Actors/OrionWatch.h"
+#include "../Player/PlayerCharacter.h"
+#include "../System/StarshatterPlayerSubsystem.h"
 #include "../Actors/OrionLaunchBayComponent.h"
 #include "../Display/MenuDlg.h"
 #include "PersonnelSlidingDoor.h"
@@ -161,6 +164,64 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 Look(Yaw);
                 M->QueueInstantMovementEffect(E);
             };
+            if (FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_ORION_REVIEW"))==TEXT("watch") &&
+                FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) &&
+                FPaths::ProjectSavedDir().Contains(TEXT("IsolatedUser")))
+            {
+                // Only the launcher's disposable standalone profile may change postings.
+                auto* Career = W->GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+                auto* Pilot = PlayerCharacter::GetCurrentPlayer();
+                auto Shot = [&](const TCHAR* Name) {
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                        FPaths::ProjectLogDir()/FString::Printf(TEXT("%s%d.png"),Name,T)),true,false);
+                };
+                if (T==2)
+                {
+                    PC->bShowMouseCursor=false;
+                    P->ToggleOrionRadialMenu(false);
+                }
+                if (T==3 || T==5) Shot(TEXT("Wheel"));
+                if (T==4 || T==6) P->ToggleOrionRadialMenu(true);
+                if (T<7) return true;
+                const int Station = (T-7)/22;
+                const int Step = (T-7)%22;
+                if (Station>=3)
+                {
+                    if (Station>=4) { PC->ConsoleCommand(TEXT("quit")); return false; }
+                    if (!Step) Place(70850.,5800.,-2034.1747,148.);
+                    if (Step==7) Place(82350.,5480.,-2034.1747,9.);
+                    if (Step==14) Place(83850.,5260.,-2034.1747,16.);
+                    if (Step%7==2)
+                        PC->SetControlRotation(B.TransformRotation(FRotator(-23., Step<7 ? 148. : Step<14 ? 9. : 16.,0.).Quaternion()).Rotator());
+                    if (Step%7==5) Shot(TEXT("LaunchDeck"));
+                    return true;
+                }
+                if (!Step)
+                {
+                    if (Station==0) Place(-68850,-800,3800,90);
+                    if (Station==1) Place(4900,380,16560,90);
+                    if (Station==2) Place(-69145,2040,19700,90);
+                }
+                if (Step==3 && Career && Pilot)
+                {
+                    int32 Post=INDEX_NONE;
+                    auto* Ship=UOrionWatch::Locate(*P,Post);
+                    auto& Profile=Career->GetMutablePlayerInfo();
+                    Pilot->SetRank(3);
+                    Profile.OrionDutyDepartment=TEXT("Flight");
+                    const bool Denied=!UOrionWatch::Authorized(*P,Station);
+                    Profile.OrionDutyDepartment=Station ? TEXT("Command") : TEXT("Security");
+                    UE_LOG(LogTemp,Display,TEXT("OrionRoom watch=%d located=%d deny=%d grant=%d"),
+                        Station,Post,Denied,UOrionWatch::Authorized(*P,Station));
+                    if (Ship && Post==Station)
+                        if (auto* Panel=CreateWidget<UOrionWatch>(PC)) Panel->Open(*Ship,Post);
+                }
+                if (Step==10 || Step==18) Shot(TEXT("Watch"));
+                if (Step==19 && Career) Career->GetMutablePlayerInfo().OrionDutyDepartment=TEXT("Flight");
+                if (Step==21) UE_LOG(LogTemp,Display,TEXT("OrionRoom watch exit move=%d look=%d camera=%d"),
+                    !PC->IsMoveInputIgnored(),!PC->IsLookInputIgnored(),Bay->WatchEye.IsSet());
+                return true;
+            }
             if (T==6)
             {
                 FVector2D Size;

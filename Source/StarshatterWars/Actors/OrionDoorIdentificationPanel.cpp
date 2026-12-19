@@ -260,6 +260,9 @@ bool AOrionDoorIdentificationPanel::TryPressAimedKey(APawn& Pawn, const APlayerC
             return false;
         if (!bExecute)
             return true;
+        // Berth doors and the sidearm safe share this physical keypad.
+        if (auto* Pilot = Cast<AStarshatterWarsCharacter>(&Pawn))
+            Pilot->PlayOrionPanelReachAt(Panel.TransformPosition(Contact));
         EnterDigit(Digit, &Pawn);
         return true;
     }

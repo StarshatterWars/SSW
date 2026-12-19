@@ -243,7 +243,9 @@ void AFighterActor::SetBoardingCanopy(float OpenFraction)
             ClosedHull = nullptr;
         }
         if (MovingCanopy) MovingCanopy->SetHiddenInGame(true);
-        if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(true);
+        // Only the pilot camera needs the instrumented pit. Keep the glass-free
+        // cabin visible through the closed exterior canopy in chase view.
+        if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(PresentedCockpitVisibility.Get(false) || bNetworkChaseView);
         return;
     }
 
@@ -283,7 +285,7 @@ void AFighterActor::SetBoardingCanopy(float OpenFraction)
     MovingCanopy->SetRelativeLocationAndRotation(BoardingCanopyPivot - Rotation.RotateVector(BoardingCanopyPivot) +
         BoardingCanopySlide * OpenFraction, Rotation);
     MovingCanopy->SetHiddenInGame(false);
-    if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(false);
+    if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(PresentedCockpitVisibility.Get(false));
 }
 
 const ANpcPilotActor* AFighterActor::GetAssignedNpcPilot() const
@@ -348,6 +350,7 @@ void AFighterActor::UpdateCockpitPresentation()
         Sim::GetSim() && Runtime == Sim::GetSim()->GetPlayerShip() && bCockpitViewActive));
     if (PresentedCockpitVisibility.IsSet() && PresentedCockpitVisibility.GetValue() == Visible) return;
     PresentedCockpitVisibility = Visible;
+    if (ExteriorInterior) ExteriorInterior->SetHiddenInGame(Visible || bNetworkChaseView);
     for (USceneComponent* Mount : {FighterCockpitRoot.Get(), FighterLandingGearRoot.Get(), FighterLaunchRoot.Get()})
     {
         if (Mount->GetAttachParent() != PointRoot)

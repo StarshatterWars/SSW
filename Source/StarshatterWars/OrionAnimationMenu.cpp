@@ -230,7 +230,14 @@ FReply UOrionAnimationMenu::NativeOnPreviewKeyDown(const FGeometry& Geometry, co
 {
     if (Event.GetKey() == EKeys::Escape || Event.GetKey() == EKeys::Q || Event.GetKey() == EKeys::L || Event.GetKey() == EKeys::G)
     {
-        Close();
+        if (Event.IsRepeat()) return FReply::Handled();
+        const bool bOtherWheel = (Event.GetKey() == EKeys::G && !bEquipmentWheel) ||
+            (Event.GetKey() == EKeys::L && bEquipmentWheel);
+        auto* Pilot = Cast<AStarshatterWarsCharacter>(GetOwningPlayerPawn());
+        if (bOtherWheel && Pilot)
+            Pilot->ToggleOrionRadialMenu(!bEquipmentWheel);
+        else
+            Close();
         return FReply::Handled();
     }
     return Super::NativeOnPreviewKeyDown(Geometry, Event);

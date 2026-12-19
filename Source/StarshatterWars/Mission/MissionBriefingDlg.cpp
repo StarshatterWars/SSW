@@ -7073,8 +7073,8 @@ void UMissionBriefingDlg::SyncMissionNavigationTarget()
     Instruction* RoutePoint = Pilot->GetNextNavPoint();
     const bool Engaged = Pilot->IsAutoNavEngaged();
     const bool AutoChanged = Engaged && (!bAutoNavSelectionActive || AutoNavSelectedRoutePoint != RoutePoint);
-    if (!Engaged) { bAutoNavSelectionActive = false; AutoNavSelectedRoutePoint = nullptr; }
-    if (!RoutePoint) return;
+    if (!Engaged) bAutoNavSelectionActive = false;
+    if (!RoutePoint) { AutoNavSelectedRoutePoint = nullptr; return; }
     const int32 RouteIndex = Pilot->GetNavIndex(RoutePoint);
     AWaypointActor* SelectedWaypoint = Cast<AWaypointActor>(SelectedMissionTarget.Get());
     const bool OwnWaypoint = SelectedWaypoint && SelectedWaypoint->ElementIdentity == Pilot->GetElement()->GetIdentity();
@@ -7089,10 +7089,12 @@ void UMissionBriefingDlg::SyncMissionNavigationTarget()
     }
     // A completed selected waypoint follows the route even in manual flight.
     // Updating target display never engages autonav or modifies the route.
-    if (!AutoChanged && !CompletedSelection) return;
+    const bool InitialSelection = !SelectedMissionTarget.IsValid() && AutoNavSelectedRoutePoint != RoutePoint &&
+        Pilot->GetFlightPhase() == EOPSMode::ACTIVE && RouteIndex > 0;
+    if (!AutoChanged && !CompletedSelection && !InitialSelection) return;
     const TArray<AActor*> Candidates = GetSelectableMissionContacts();
     AActor* Destination = nullptr;
-    if (!OwnWaypoint) {
+    if (!OwnWaypoint && RoutePoint->GetAction()!=EInstruction::Vector && RoutePoint->GetAction()!=EInstruction::RTB) {
         if (SimObject* Object = RoutePoint->GetTarget()) {
             for (TActorIterator<AShipActor> It(GetWorld()); It; ++It)
                 if (It->GetRuntimeShip() == Object && Candidates.Contains(*It)) { Destination = *It; break; }

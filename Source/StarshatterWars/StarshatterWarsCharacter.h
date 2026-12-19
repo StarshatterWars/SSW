@@ -345,6 +345,8 @@ private:
     void UpdateZodiacSeating();
     TWeakObjectPtr<class AZodiacShipActor> SeatedZodiac;
     TWeakObjectPtr<class AFalconShipActor> BoardingFalcon;
+    TArray<TPair<TWeakObjectPtr<USkeletalMeshComponent>, int32>> BoardingLODs;
+    void RestoreBoardingLODs();
     float FalconClimbTime = 0.f;
     float FalconClimbDuration = 0.f;
 
@@ -357,7 +359,7 @@ public:
 	
 
 private:
-    enum class EOrionAction : uint8 { Any, EndPose, SelectDeck, Keypad, BedControl, Cabin, BeginPose, CallLift, Board, ZodiacRamp, ZodiacSeat, Console, RangeRetrieval, RangeRound, Pinball, Tongits, Casino, MWRHandbook };
+    enum class EOrionAction : uint8 { Any, EndPose, SelectDeck, Keypad, BedControl, Cabin, BeginPose, CallLift, Board, ZodiacRamp, ZodiacSeat, Watch, Console, RangeRetrieval, RangeRound, Pinball, Tongits, Casino, MWRHandbook };
     struct FOrionAction
     {
         EOrionAction Action;
@@ -394,6 +396,7 @@ private:
 
     double NextOrionGroundShot = 0.0;
     TOptional<float> OrionAimOriginalFov;
+    TWeakObjectPtr<class UOrionWatch> WatchPanel;
     void UpdateOrionInteraction();
     void ShowOrionInteraction(const FText& Text, double Duration = 1.4);
     void HideOrionInteraction();
@@ -402,7 +405,8 @@ private:
     FText OrionInteractionText;
     double OrionInteractionExpiry = 0.0;
     double NextOrionFocusCheck = 0.0;
-    bool StartOrionPanelReach(TOptional<FVector> Point);
+    enum class EPanelGesture : uint8 { Press, Keypad, On, Off, Rotate };
+    bool StartOrionPanelReach(TOptional<FVector> Point, EPanelGesture Gesture = EPanelGesture::Press);
 
 protected:
     UFUNCTION(BlueprintImplementableEvent, Category = "Orion|Equipment")

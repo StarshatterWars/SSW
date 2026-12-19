@@ -37,7 +37,7 @@ internal static class UniverseProbe
         if(link!=null) GameClient.AddFlightArguments(start,link);
         else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
-            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",walk ? "-corelimit=6" : "-corelimit=2","-NoLiveCoding",
+            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",walk ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
             "-UserDir="+Path.Combine(folder,walk ? "IsolatedUser" : "User"),"-abslog="+Path.Combine(folder,"client.log")})
             start.ArgumentList.Add(argument);
         if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (walk || args[1] is "cockpit-gates" or "janek-sky"))
@@ -59,13 +59,13 @@ internal static class UniverseProbe
             }
             if (int.TryParse(Environment.GetEnvironmentVariable("SSW_PROBE_LEG"),out int leg) && leg>=0 && leg<6)
                 start.ArgumentList.Add("-OrionSingleLeg="+leg);
-            bool movie = start.ArgumentList.Contains("-OrionMovie");
+            bool movie = review=="watch" || start.ArgumentList.Contains("-OrionMovie");
             foreach(var arg in new[]{movie ? "-windowed" : "-fullscreen",
                 movie ? "-ResX=1280" : "-ResX=1920",movie ? "-ResY=720" : "-ResY=1080","-ForceRes","-unattended","-NoVSync",
                 "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
                 "-ddc=InstalledNoZenLocalFallback","-OrionWalkDeck="+deck,"-OrionDeckProbe",
                 review=="sortie" ? "-ini:Engine:[SystemSettings]:r.ScreenPercentage=70" : "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100",
-                movie ? "-ExecCmds=t.MaxFPS 30,r.SetRes 1280x720w,r.DynamicRes.OperationMode 0,r.ScreenPercentage 80,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.Shadow.Virtual.Enable 0,r.ShadowQuality 2,r.TSR.History.ScreenPercentage 100,r.MotionBlurQuality 0,Orion.DeckProbe" :
+                movie ? "-ExecCmds=t.MaxFPS 30,r.SetRes 1280x720w,r.DynamicRes.OperationMode 0,r.ScreenPercentage 66.67,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.Shadow.Virtual.Enable 0,r.ShadowQuality 1,r.AntiAliasingMethod 2,r.TemporalAA.Upsampling 1,r.BloomQuality 2,r.VolumetricFog 0,r.MotionBlurQuality 0,Orion.DeckProbe" :
                 review=="sortie" ? "-ExecCmds=t.MaxFPS 30,r.DynamicRes.OperationMode 0,r.ScreenPercentage 70,Orion.DeckProbe" :
                 review=="rooms" ? "-ExecCmds=t.MaxFPS 36,r.DynamicRes.OperationMode 0,Orion.DeckProbe" : "-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,Orion.DeckProbe"})
                 start.ArgumentList.Add(arg);
