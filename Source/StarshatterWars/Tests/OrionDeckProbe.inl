@@ -23,6 +23,7 @@
 #include "InputKeyEventArgs.h"
 #include "UnrealClient.h"
 #include "Containers/Ticker.h"
+#include "OrionQualificationProbe.inl"
 
 // The profiling launcher supplies an isolated user directory and this flag.
 // Keep this route out of shipping clients, PIE, network sessions and normal saves.
@@ -31,14 +32,17 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         FString User;
         if (!FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) ||
             !FParse::Value(FCommandLine::Get(), TEXT("UserDir="), User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
+        if (FParse::Param(FCommandLine::Get(),TEXT("OrionQualification"))) { RunOrionQualification(); return; }
         int32 Deck = 0;
         if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && (Deck < 1 || Deck > 14)) return;
+        const bool SurveyRooms=FParse::Param(FCommandLine::Get(),TEXT("OrionSurvey"));
+        if (SurveyRooms && (Deck<1 || Deck>4)) return;
         int32 OnlyLeg = INDEX_NONE;
         FParse::Value(FCommandLine::Get(), TEXT("OrionSingleLeg="), OnlyLeg);
         const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
         const bool Bays = Deck == 12 || Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Deck, Bays, WindowsOnly, OnlyLeg, Menu=0., WaitStart=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
+            [Deck, SurveyRooms, Bays, WindowsOnly, OnlyLeg, Menu=0., WaitStart=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -97,7 +101,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             const bool Survey = Deck==1 || (Deck>=4 && Deck<=11);
             const int Legs = Deck==11 ? 3 : (Survey || Bays || Deck==2) ? 2 : 6;
             const bool TimedLeg = Leg < Legs && (Deck!=3 || Leg>=4);
-            const bool Moving = Deck ?
+            const bool Moving = SurveyRooms ? false : Deck ?
                 ((TimedLeg && Phase >= 4 && Phase < Duration + 3) ||
                  (Deck==2 && ReviewTime>=14 && ReviewTime<20)) :
                 ((T>=16 && T<30) || (T>=41 && T<55) || (T>=66 && T<80));
@@ -164,6 +168,81 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 UE_LOG(LogTemp,Display,TEXT("OrionResolution %s"),*Size.ToString());
                 PC->ConsoleCommand(TEXT("r.ScreenPercentage"));
                 PC->ConsoleCommand(TEXT("r.DynamicRes.OperationMode"));
+            }
+            if (SurveyRooms && T>=7)
+            {
+                // Ship-local centimetres. Keep the observer just inside the
+                // threshold, looking into the room before checking both corners.
+                struct FRoomStop { const TCHAR* Name; double X,Y,Z,Yaw; };
+                static constexpr FRoomStop Rooms[][7] = {
+                    {
+                        {TEXT("Airlock"),-59000,-4120,10900,-90},
+                        {TEXT("Duty"),-52100,-475,7200,-90},
+                        {TEXT("Heads"),-39900,-475,7200,-90},
+                        {TEXT("Triage"),-72450,-620,5100,-115},
+                        {TEXT("Research"),-61400,-475,5100,-90},
+                        {TEXT("Services"),-57700,-475,3800,-90},
+                        {TEXT("AftWatch"),-70450,1920,19700,142}
+                    },{
+                        {TEXT("Lounge"),-72700,-475,2825,-90},
+                        {TEXT("Medbay"),-52100,-475,2825,-90},
+                        {TEXT("CrewMess"),-52100,-475,1830,-90},
+                        {TEXT("OfficersMess"),38300,-475,185.825,-90},
+                        {TEXT("CrewServices"),9700,-475,185.825,-90},
+                        {TEXT("Medical"),26000,-475,-234.175,-90},
+                        {TEXT("DutyOffice"),6184,-1040,-234.175,-90}
+                    },{
+                        {TEXT("Power"),34800,-6670,-654.175,-90},
+                        {TEXT("Environmental"),44000,-6670,-654.175,-90},
+                        {TEXT("LowerMess"),60700,-12360,-2034.175,-90},
+                        {TEXT("Engineering"),-77300,-5070,-5500,-90},
+                        {TEXT("DamageControl"),-73300,-5070,-5500,-90},
+                        {TEXT("CargoInspection"),75900,-5070,-5500,-90},
+                        {TEXT("FlightLine"),-53800,-15500,-5500,-90}
+                    },{
+                        {TEXT("Spine11"),-52100,187,-234.175,0},
+                        {TEXT("Spine05"),-52100,0,7200,0},
+                        {TEXT("Spine06"),-52100,0,5100,0},
+                        {TEXT("Spine08"),-52100,0,2825,0},
+                        {TEXT("Spine10"),-52100,0,185.825,0},
+                        {TEXT("Fighter"),-53800,-15500,-5500,-90},
+                        {TEXT("Gallery"),3400,3020,17360,0}
+                    }
+                };
+                const int Index=(T-7)/9, Step=(T-7)%9;
+                if (Index==7 && (Deck<=2 || Deck==4))
+                {
+                    if (!Step) Place(3400.,3020.,Deck!=2 ? 17360. : 16560.,0.);
+                    if (Step==2 || Step==5)
+                    {
+                        const FRotator View=Step==2 ? FRotator(40.,Deck!=2 ? -22. : -50.,0.) : FRotator(-40.,12.,0.);
+                        PC->SetControlRotation(B.TransformRotation(View.Quaternion()).Rotator());
+                    }
+                    if (Step==4 || Step==7)
+                        FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                            FString::Printf(TEXT("Bridge%d_%d.png"),Deck,Step)),true,false);
+                    return true;
+                }
+                if (Index>=7) { PC->ConsoleCommand(TEXT("quit")); return false; }
+                const FRoomStop& R=Rooms[Deck-1][Index];
+                const double Offset=FVector::Dist(Pos,FVector(R.X,R.Y,R.Z+92.));
+                if (!Step || (Step==1 && Offset>150.)) Place(R.X,R.Y,R.Z,R.Yaw);
+                if (Step==3 && Offset>150.)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("OrionSurvey unreachable %s offset=%.1f"),R.Name,Offset);
+                    PC->ConsoleCommand(TEXT("quit"));
+                    return false;
+                }
+                if (Step==5) Look(R.Yaw+46.);
+                if (Step==7) Look(R.Yaw-46.);
+                if (Step==4 || Step==6 || Step==8)
+                {
+                    UE_LOG(LogTemp,Display,TEXT("OrionRoom %s step=%d floor=%d offset=%.1f focused=%d"),
+                        R.Name,Step,M->IsOnGround(),Offset,FApp::HasFocus());
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                        FString::Printf(TEXT("Room%d_%s_%d.png"),Index,R.Name,Step)),true,false);
+                }
+                return true;
             }
             if (Deck && T>=7)
             {

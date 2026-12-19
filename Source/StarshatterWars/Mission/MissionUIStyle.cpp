@@ -332,7 +332,9 @@ namespace MissionUIStyle
 
     FSlateFontInfo GetCaptionFont(int32 Size)
     {
-        return GetLimerickFont(Size);
+        FSlateFontInfo Font = GetLimerickFont(Size);
+        Font.LetterSpacing = 24;
+        return Font;
     }
 
     FSlateFontInfo GetHeaderFont(int32 Size)

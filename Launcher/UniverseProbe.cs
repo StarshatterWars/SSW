@@ -44,12 +44,15 @@ internal static class UniverseProbe
             start.ArgumentList.Add("-RenderOffscreen");
         if (walk)
         {
+            var review=Environment.GetEnvironmentVariable("SSW_ORION_REVIEW");
+            if (review=="rooms") start.ArgumentList.Add("-OrionSurvey");
+            if (review=="sortie") start.ArgumentList.Add("-OrionQualification");
             if (int.TryParse(Environment.GetEnvironmentVariable("SSW_PROBE_LEG"),out int leg) && leg>=0 && leg<6)
                 start.ArgumentList.Add("-OrionSingleLeg="+leg);
             foreach(var arg in new[]{"-fullscreen","-ResX=1920","-ResY=1080","-ForceRes","-unattended","-NoVSync",
                 "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
                 "-ddc=InstalledNoZenLocalFallback","-OrionWalkDeck="+deck,"-OrionDeckProbe",
-                "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100","-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,Orion.DeckProbe"})
+                "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100",review is "rooms" or "sortie" ? "-ExecCmds=t.MaxFPS 36,r.DynamicRes.OperationMode 0,Orion.DeckProbe" : "-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,Orion.DeckProbe"})
                 start.ArgumentList.Add(arg);
         }
         else if (args[1]=="janek-sky")

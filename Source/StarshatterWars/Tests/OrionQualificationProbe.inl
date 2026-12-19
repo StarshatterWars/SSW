@@ -1,0 +1,156 @@
+#include "AgentCatalogSubsystem.h"
+#include "MenuScreen.h"
+#include "MissionBriefingDlg.h"
+#include "MissionDebriefDlg.h"
+#include "SSWGameInstance.h"
+#include "SSWRuntimeSubsystem.h"
+#include "StarshatterPlayerSubsystem.h"
+#include "OrionShipActor.h"
+#include "FalconShipActor.h"
+#include "Ship.h"
+#include "Sim.h"
+
+// Called only after the isolated-user and development probe checks.
+static void RunOrionQualification()
+{
+    FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
+        [Start=FPlatformTime::Seconds(), Committed=0., Active=0., Approach=0., Last=-1, Phase=-1,
+         Launched=false, Returning=false, Debrief=0., Boarded=false, Walking=false, WalkDone=false, Interacted=false](float) mutable
+    {
+        UWorld* W=GWorld;
+        if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
+        const double Now=FPlatformTime::Seconds();
+        auto* PC=W->GetFirstPlayerController();
+        auto* Game=Cast<USSWGameInstance>(W->GetGameInstance());
+        if (!PC || !Game) return true;
+        const int Sec=int(Now-Start);
+        auto Shot=[Sec](const TCHAR* Name)
+        {
+            FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                FPaths::ProjectLogDir()/FString::Printf(TEXT("Sortie_%03d_%s.png"),Sec,Name)),true,false);
+        };
+        if (Sec>780 || (!Committed && Sec>90) || (Committed && !Active && Now-Committed>240.))
+        {
+            UE_LOG(LogTemp,Warning,TEXT("OrionSortie timed out at phase %d"),Phase);
+            PC->ConsoleCommand(TEXT("quit"));
+            return false;
+        }
+        if (!Committed)
+        {
+            if (Last==Sec) return true;
+            Last=Sec;
+            auto* Players=Game->GetSubsystem<UStarshatterPlayerSubsystem>();
+            if (Sec<6 || !Players || !Players->HasLoaded()) return true;
+            for (TObjectIterator<UMenuScreen> It; It; ++It)
+            {
+                if (It->GetWorld()!=W || !It->IsVisible()) continue;
+                auto* Catalog=Game->GetSubsystem<UAgentCatalogSubsystem>();
+                auto* Runtime=Game->GetSubsystem<USSWRuntimeSubsystem>();
+                if (!Catalog || !Runtime) return true;
+                Game->BeginTrainingTest();
+                auto* Scenario=Catalog->GetMission(101);
+                auto* Repo=Catalog->GetRepository(101);
+                if (!Scenario || !Repo) return true;
+                Runtime->SetGameMode(EGameMode::PREP);
+                TGuardValue<bool> Skip(It->bSkipMissionPreparation,true);
+                It->ShowStandaloneMissionDlg(Scenario,Repo);
+                if (auto* Brief=Cast<UMissionBriefingDlg>(It->GetCurrentDialog()))
+                {
+                    Committed=Now;
+                    UE_LOG(LogTemp,Display,TEXT("OrionSortie T1 committed"));
+                    Brief->OnCommit();
+                }
+                break;
+            }
+            return true;
+        }
+        if (Last==Sec) return true;
+        Last=Sec;
+        if (Active)
+        {
+            for (TObjectIterator<UMissionDebriefDlg> It; It; ++It)
+                if (It->GetWorld()==W && It->IsVisible() && It->GetCachedGeometry().GetLocalSize().X>0)
+                {
+                    if (!Debrief) Debrief=Now;
+                    if (Now-Debrief>0.8) Shot(TEXT("Debrief"));
+                    if (Now-Debrief>2.8 && Boarded && Launched && Returning)
+                    {
+                        UE_LOG(LogTemp,Display,TEXT("OrionSortie debrief visible"));
+                        PC->ConsoleCommand(TEXT("quit"));
+                        return false;
+                    }
+                    return true;
+                }
+        }
+        Sim* S=Sim::GetSim();
+        Ship* Pilot=S ? S->GetPlayerShip() : nullptr;
+        if (!Pilot) return true;
+        auto* Orion=Pilot->GetCarrier() ? Cast<AOrionShipActor>(Pilot->GetCarrier()->GetNativePresentation()) : nullptr;
+        auto* Falcon=Cast<AFalconShipActor>(Pilot->GetNativePresentation());
+        auto* P=Cast<AStarshatterWarsCharacter>(PC->GetPawn());
+        const int Current=int(Pilot->GetFlightPhase());
+        if (Phase!=Current || Sec%5==0)
+        {
+            UE_LOG(LogTemp,Display,TEXT("OrionSortie t=%d phase=%d walker=%d await=%d ready=%d inbound=%d auto=%d docked=%d loc=%s"),
+                Sec,Current,!!P,Orion && Orion->IsAwaitingFighterBoarding(*Pilot),S->CanRequestPlayerCarrierLaunch(),
+                Pilot->GetInbound()!=nullptr,Pilot->IsAutoLandEngaged(),S->HasPlayerDocked(),*Pilot->GetLocation().ToCompactString());
+            Shot(*FString::Printf(TEXT("Phase%d"),Current));
+            Phase=Current;
+        }
+        if (!Boarded && P && Orion && Falcon && Orion->IsAwaitingFighterBoarding(*Pilot) && Now-Committed>36. && PC->GetViewTarget()==P && !PC->IsMoveInputIgnored())
+        {
+            const FTransform Ladder=Falcon->GetBoardingLadderAnchor();
+            if (!Approach)
+            {
+                auto* M=P->FindComponentByClass<UOrionMoverComponent>();
+                if (!M) return true;
+                auto E=MakeShared<FTeleportEffect>();
+                E->TargetLocation=Ladder.GetLocation()-Ladder.GetUnitAxis(EAxis::X)*185.+
+                    FVector::UpVector*(P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+5.);
+                E->bUseActorRotation=false;
+                E->TargetRotation=Ladder.Rotator();
+                M->QueueInstantMovementEffect(E);
+                PC->SetControlRotation(Ladder.Rotator());
+                Approach=Now;
+            }
+            if (Now-Approach>=2. && !Walking && !WalkDone)
+            {
+                PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::W,IE_Pressed,1.f,false,FPlatformTime::Cycles64()));
+                Walking=true;
+                Shot(TEXT("Ladder"));
+            }
+            if (Now-Approach>5. && !Interacted)
+            {
+                Interacted=true;
+                PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::E,IE_Pressed,1.f,false,FPlatformTime::Cycles64()));
+                PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::E,IE_Released,0.f,false,FPlatformTime::Cycles64()));
+            }
+            UE_LOG(LogTemp,Display,TEXT("OrionSortie ladder delta=%s"),*(P->GetActorLocation()-Ladder.GetLocation()).ToCompactString());
+        }
+        if (Walking && (Now-Approach>4. || !P || P->HasBoardedOrionFighter()))
+        {
+            WalkDone=true;
+            Walking=false;
+            PC->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::W,IE_Released,0.f,false,FPlatformTime::Cycles64()));
+        }
+        if (!Boarded && Approach && Orion && !Orion->IsAwaitingFighterBoarding(*Pilot))
+        {
+            Boarded=true;
+            Walking=false;
+            UE_LOG(LogTemp,Display,TEXT("OrionSortie boarding complete"));
+            Shot(TEXT("Boarded"));
+        }
+        if (Boarded && !Launched && S->CanRequestPlayerCarrierLaunch())
+        {
+            Launched=S->RequestPlayerCarrierLaunch();
+            UE_LOG(LogTemp,Display,TEXT("OrionSortie launch accepted=%d"),Launched);
+        }
+        if (!Active && Pilot->GetFlightPhase()==EOPSMode::ACTIVE && Pilot->GetRegion()) Active=Now;
+        if (Active && Now-Active>15. && !Returning && Pilot->CanRequestAutoLand())
+        {
+            Returning=Pilot->SetAutoLand(true);
+            UE_LOG(LogTemp,Display,TEXT("OrionSortie RTB accepted=%d"),Returning);
+        }
+        return true;
+    }),.1f);
+}

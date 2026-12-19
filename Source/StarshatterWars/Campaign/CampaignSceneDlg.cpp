@@ -402,6 +402,7 @@ void UCampaignSceneDlg::BuildRuntimeWidgets()
         CaptionTextBottom->SetJustification(ETextJustify::Center);
         CaptionTextBottom->SetMinDesiredWidth(WrapWidth);
         CaptionTextBottom->SetFont(CaptionFont);
+        CaptionTextBottom->SetLineHeightPercentage(1.22f);
         CaptionTextBottom->SetShadowOffset(FVector2D(1.0f, 1.0f));
         CaptionTextBottom->SetShadowColorAndOpacity(FLinearColor(0.0f, 0.0f, 0.0f, 0.75f));
 

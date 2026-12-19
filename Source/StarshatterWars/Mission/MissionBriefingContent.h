@@ -76,12 +76,17 @@ namespace MissionBriefingContent
     inline TArray<FString> CaptionPages(const FString& Script)
     {
         TArray<FString> Words;
-        Script.ParseIntoArrayWS(Words);
+        FString Clean = Script;
+        Clean.ReplaceInline(TEXT("\uFEFF"),TEXT(""));
+        Clean.ReplaceInline(TEXT("\u200B"),TEXT(""));
+        Clean.ReplaceInline(TEXT("\u00A0"),TEXT(" "));
+        Clean.ParseIntoArrayWS(Words);
         TArray<FString> Pages;
         FString Page;
         for (const FString& Word : Words)
         {
-            if (!Page.IsEmpty() && Page.Len() + Word.Len() + 1 > 115)
+            if (!Page.IsEmpty() && (Page.Len() + Word.Len() + 1 > 76 ||
+                (Page.Len() >= 40 && (Page.EndsWith(TEXT(".")) || Page.EndsWith(TEXT("?")) || Page.EndsWith(TEXT("!"))))))
             {
                 Pages.Add(MoveTemp(Page));
                 Page.Reset();

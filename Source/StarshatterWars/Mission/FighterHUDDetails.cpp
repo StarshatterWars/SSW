@@ -1860,8 +1860,8 @@ void SFighterHUDDetails::UpdateInformationMessages()
     {
 
         InformationCaptions.Add(Line.Caption);InformationExpiry.Add(Line.ExpiresAt);
-        InformationRows->AddSlot().AutoHeight().Padding(0,0,0,3)
-        [ SNew(STextBlock).Text(FText::FromString(Line.Caption)).AutoWrapText(true)
+        InformationRows->AddSlot().AutoHeight().Padding(0,0,0,6)
+        [ SNew(STextBlock).Text(FText::FromString(Line.Caption.TrimStartAndEnd())).AutoWrapText(true).LineHeightPercentage(1.16f)
             .Font(MissionUIStyle::GetCaptionFont(12))
             .ColorAndOpacity_Lambda([Expiry=Line.ExpiresAt,Source=Line.Source]{FLinearColor Color=Source==1?FLinearColor(0.35f,1.f,0.55f):Source==2?FLinearColor(1.f,0.78f,0.3f):HUDBlue;Color.A=FMath::Clamp(Expiry-FPlatformTime::Seconds(),0.0,1.0);return FSlateColor(Color);})
         ];

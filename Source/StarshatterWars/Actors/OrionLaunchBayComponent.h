@@ -514,6 +514,10 @@ private:
     int32 LastAnnouncement = INDEX_NONE;
 
     TArray<float> AuthoredLightRadii;
+    TArray<FVector> ParkingThresholds;
+    TArray<TWeakObjectPtr<USceneComponent>> ParkingKit;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> ParkingCaution;
     double LastLightScale = 0.0;
 
     UPROPERTY(Transient)

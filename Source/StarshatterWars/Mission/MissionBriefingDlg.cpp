@@ -4987,7 +4987,8 @@ void UMissionBriefingDlg::ShowOrionBriefingCaptions(const FString& SpeakerPreset
                 .Padding(FMargin(20, 12))
                 [
                     SAssignNew(OrionBriefingCaption, STextBlock)
-                    .Font(MissionUIStyle::GetCaptionFont())
+                    .Font(MissionUIStyle::GetCaptionFont(16))
+                    .LineHeightPercentage(1.22f)
                     .ColorAndOpacity(FLinearColor::White)
                     .AutoWrapText(true)
                     .Justification(ETextJustify::Center)

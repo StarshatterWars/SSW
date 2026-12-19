@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "StarshatterWarsCharacter.h"
+#include "Misc/PackageName.h"
 #include "HyperDamageComponent.h"
 #include "Engine/Engine.h"
 #include "HAL/PlatformMemoryHelpers.h"
@@ -627,13 +628,14 @@ bool AStarshatterWarsCharacter::BeginPoseAction(FName Action, UAnimSequence* Ani
 void AStarshatterWarsCharacter::EndPoseAction()
 {
     const bool bSleeping = IsSleeping();
+    const bool bBoarding = GetActivePoseAction() == TEXT("BoardFalcon");
     HideOrionInteraction();
     Super::EndPoseAction();
     if (bSleeping)
     {
         RestoreOrionStandingView(GetControlRotation());
     }
-    if (bSleeping && PilotSleepBody && PilotSleepBody->GetSingleNodeInstance())
+    if ((bSleeping || bBoarding) && PilotSleepBody && PilotSleepBody->GetSingleNodeInstance())
     {
         PilotSleepBody->SetAnimInstanceClass(UOrionPilotRetargetAnimInstance::StaticClass());
         if (auto* Anim = Cast<UOrionPilotRetargetAnimInstance>(PilotSleepBody->GetAnimInstance()))
@@ -1122,14 +1124,33 @@ bool AStarshatterWarsCharacter::BeginFalconBoarding(AFalconShipActor& Falcon)
     if (BoardingFalcon.IsValid())
         return false;
 
-    UAnimSequence* Clip = LoadObject<UAnimSequence>(nullptr,
-        TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop.MM_Orion_ClimbingToTop"));
+    // Earlier clients shipped the native pilot take without the Manny driver.
+    // Keep the normal pose state machine and move the pilot on the same path.
+    constexpr TCHAR Driver[] = TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop");
+    UAnimSequence* Clip = FPackageName::DoesPackageExist(Driver)
+        ? LoadObject<UAnimSequence>(nullptr,TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_ClimbingToTop.MM_Orion_ClimbingToTop")) : nullptr;
+    UAnimSequence* NativeClimb = nullptr;
+    if (!Clip && HasOrionPilotBody() && PilotSleepBody->GetSkeletalMeshAsset())
+    {
+        NativeClimb = LoadObject<UAnimSequence>(nullptr,
+            TEXT("/Game/OrionWardrobe/Animation/MH_MM_Orion_ClimbingToTop.MH_MM_Orion_ClimbingToTop"));
+        if (!NativeClimb || PilotSleepBody->GetSkeletalMeshAsset()->GetSkeleton()!=NativeClimb->GetSkeleton())
+            return false;
+        Clip = LoadObject<UAnimSequence>(nullptr,
+            TEXT("/Game/Characters/Mannequins/Animations/Manny/MM_Idle.MM_Idle"));
+    }
     if (!Clip || !BeginPoseAction(TEXT("BoardFalcon"), Clip, Falcon.GetBoardingLadderAnchor(), false, 0.f))
         return false;
 
     if (OrionCarryItem && !bOrionCarryItemHolstered)
         SetOrionCarryItemHolstered(true);
 
+    if (NativeClimb)
+    {
+        PilotSleepBody->PlayAnimation(NativeClimb,false);
+        Clip = NativeClimb;
+        UE_LOG(LogTemp,Display,TEXT("[Orion] Boarding with native pilot climb"));
+    }
     BoardingFalcon = &Falcon;
     FalconClimbTime = 0.f;
     FalconClimbDuration = FMath::Max(Clip->GetPlayLength(), .1f);

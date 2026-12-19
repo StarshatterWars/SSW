@@ -52,6 +52,7 @@
 #include "ShipDesign.h"
 #include "ShipActor.h"
 #include "Sim.h"
+#include "Mission.h"
 #include "Materials/MaterialInterface.h"
 #include "TimerManager.h"
 #include "Engine/GameInstance.h"
@@ -112,11 +113,62 @@ namespace
     static_assert(IsUpperSpine(55000., 0., 350.) && !IsUpperSpine(55000., 0., -45.));
     static_assert(!IsUpperSpine(-72245., 0., 6000.) && !IsUpperSpine(3400., 0., 5290.));
 
+    // Match the paired and triple overhead families authored by BalanceOrionLights.
+    // Keep alarm, dining, stage, theatre and flight fixtures on their own profiles.
+    bool IsRoomOverhead(const FOrionLaunchLight& F)
+    {
+        if (F.bAlertLight || F.Radius < 650.f || F.Radius > 800.f) return false;
+        if (F.Intensity == 11200.f || F.Intensity == 10500.f || F.Intensity == 13500.f) return true;
+        return (F.Intensity == 5900.f || F.Intensity == 8200.f) &&
+            (F.Radius == 792.f || F.Radius == 704.f);
+    }
+
+    // Deck 11 has 4200 lm every ~8 m plus 679 lm every 3 m. Reuse
+    // existing emitters and distribute that flux along the wider fixture pitch.
+    float SpinePitchCm(const FOrionLaunchLight& F)
+    {
+        const auto& P=F.Position;
+        if (F.bAlertLight || F.Radius!=1000.f || FMath::Abs(P.Y)>5.) return 0.f;
+        if (F.Intensity==1140.f)
+            for (double Floor : {7200.,5100.,3800.,2825.,1830.})
+                if (FMath::Abs(P.Z-Floor-303.)<1.) return 1400.f;
+        if (FMath::Abs(P.Z-496.)<1. && F.Intensity==780.f) return 800.f;
+        if (FMath::Abs(P.Z-492.)<1. && F.Intensity==1600.f) return 1800.f;
+        return 0.f;
+    }
+
+    bool IsSpineMain(const FOrionLaunchLight& F)
+    {
+        return SpinePitchCm(F)>0.f || (!F.bAlertLight && FMath::Abs(F.Position.Y)<5. &&
+            FMath::Abs(F.Position.Z+6.175)<1. && F.Intensity==4200.f);
+    }
+
+    bool IsFighterRowLamp(const FOrionLaunchLight& F)
+    {
+        const auto& P=F.Position;
+        return !F.bAlertLight && P.X>=-60500. && P.X<=-34000. &&
+            FMath::Abs(P.Y)>=13500. && FMath::Abs(P.Y)<=33500. &&
+            P.Z>-5200. && P.Z<-4450. && F.Intensity==18000.f && F.Radius==1650.f;
+    }
+
+    float InteriorFixtureRadius(const FOrionLaunchLight& Fixture)
+    {
+        if (Fixture.bAlertLight) return FMath::Max(7200.f, Fixture.Radius);
+        if (const float Pitch=SpinePitchCm(Fixture)) return FMath::Max(1000.f,Pitch*.88f);
+        return IsRoomOverhead(Fixture) ? FMath::Min(1080.f, Fixture.Radius * 1.36f) : Fixture.Radius;
+    }
+
+#include "OrionBridgeFinish.inl"
+
     float LaunchFixtureLumens(const FOrionLaunchLight& Fixture, bool bLaunchAlert)
     {
         const auto& P = Fixture.Position;
-        if (!Fixture.bAlertLight && IsUpperSpine(P.X, P.Y, P.Z) && FMath::Abs(P.Y) < 50.)
-            return FMath::Max(3200.f, Fixture.Intensity);
+        if (const float Pitch=SpinePitchCm(Fixture)) return 7.5f * Pitch;
+        // Local overhead fill along the fighter rows and aft watch desks.
+        if (IsFighterRowLamp(Fixture)) return 30000.f;
+        if (!Fixture.bAlertLight && P.X >= -71900. && P.X <= -68300. &&
+            FMath::Abs(P.Y) <= 3000. && P.Z >= 19950. && P.Z <= 20100.)
+            return FMath::Max(2200.f, Fixture.Intensity);
         // Lift the passage strips without changing the brighter equipment
         // alcoves or any of the red standby and alert fixtures.
         if (!Fixture.bAlertLight && P.X >= 32200. && P.X <= 63500. &&
@@ -307,6 +359,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     WalkInteriorAnchor = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
     WalkInteriorAnchor->SetupAttachment(this);
     WalkInteriorAnchor->RegisterComponent();
+    InstallCommandAndSpineFinish(*WalkInteriorAnchor, Layout->MeshGroups, Layout->Lights);
     RoomInteriorAnchor = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
     RoomInteriorAnchor->SetupAttachment(this);
     RoomInteriorAnchor->RegisterComponent();
@@ -367,6 +420,23 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 
     for (const FOrionLaunchMeshGroup& Group : Layout->MeshGroups)
     {
+        // OrionReadyBays emits ten dash transforms per plate. Replace just
+        // that group. Keep other yellow guides and overhead markings intact.
+        if (Group.Mesh && Group.Mesh->GetFName()==TEXT("Cube") && Group.Materials.Num() &&
+            Group.Materials[0] && Group.Materials[0]->GetFName()==TEXT("M_OrionCorridorGuideYellow") &&
+            Group.Transforms.Num() && Group.Transforms.Num()%10==0 &&
+            Group.Transforms[0].GetScale3D().Equals(FVector(2.4,.15,.006),.001) &&
+            Group.Transforms[4].GetScale3D().Equals(FVector(.15,2.4,.006),.001))
+        {
+            ParkingCaution=LoadObject<UMaterialInterface>(nullptr,
+                TEXT("/Game/Models/Orion/LaunchBay/Markings/M_ProximaCautionBand.M_ProximaCautionBand"));
+            if (ParkingCaution)
+            {
+                for (int32 I=0;I<Group.Transforms.Num();I+=10)
+                    ParkingThresholds.Add((Group.Transforms[I].GetLocation()+Group.Transforms[I+3].GetLocation())*.5);
+                continue;
+            }
+        }
         // The recovery bays mount these on the same hull component as their moving leaves.
         if (Group.Mesh && Group.Mesh->GetFName() == TEXT("SM_OrionRecoveryShutterBulkhead"))
             continue;
@@ -546,7 +616,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     BayLights.SetNum(Layout->Lights.Num());
     FixtureKeepUntil.SetNumZeroed(Layout->Lights.Num());
     for (const FOrionLaunchLight& Fixture : Layout->Lights)
-        AuthoredLightRadii.Add(Fixture.bAlertLight ? FMath::Max(7200.f, Fixture.Radius) : Fixture.Radius);
+        AuthoredLightRadii.Add(InteriorFixtureRadius(Fixture));
     // Index the actual placard faces once in ship space. Only match thin panels
     // immediately behind a label. Keep free-standing wayfinding text unchanged.
     struct FPlateFace { FVector Center; FVector Normal; double Width, Height; };
@@ -1119,7 +1189,12 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
 
     SourceHull.SetVisibility(false);
     bInstalled = true;
-    InstallInspectionZodiac();
+    // The optional walk-in display overlaps the fighter transfer sweep.
+    // Keep it in Free Mode. Live sorties use only the manifest berths.
+    Sim* Simulation=Sim::GetSim();
+    const Mission* CurrentMission=Simulation ? Simulation->GetMission() : nullptr;
+    if ((CurrentMission && CurrentMission->IsFreeFlight()) || !GetWorld()->IsGameWorld())
+        InstallInspectionZodiac();
     if (!Layout->AircraftBerths.IsEmpty() && GetWorld()->GetNetMode() != NM_DedicatedServer)
     {
         RefreshAircraftBerths();
@@ -1877,7 +1952,24 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
     auto* Light = NewObject<UPointLightComponent>(GetOwner());
     Light->SetupAttachment(this);
     Light->SetMobility(EComponentMobility::Movable);
-    Light->SetRelativeLocation(Fixture.Position);
+    const float Pitch=SpinePitchCm(Fixture);
+    // Keep light off the ceiling and put its centre nearer the Deck 11 emitters.
+    Light->SetRelativeLocation(Fixture.Position-FVector(0.,0.,Pitch ? 37. : 0.));
+    if (IsSpineMain(Fixture)) Light->ComponentTags.AddUnique(TEXT("OrionAxialLight"));
+    // Spread the same flux across the depth of the room, along ship Y.
+    // UE point light source length follows the component's local Z axis.
+    if (Pitch || IsFighterRowLamp(Fixture))
+    {
+        Light->SetRelativeRotation(FRotator(90.,0.,0.));
+        Light->SetSourceLength(Pitch ? Pitch*.91f : 780.f);
+        Light->SetSourceRadius(16.f);
+    }
+    else if (IsRoomOverhead(Fixture))
+    {
+        Light->SetRelativeRotation(FRotator(0.,0.,90.));
+        Light->SetSourceLength(Fixture.Radius * .68f);
+        Light->SetSourceRadius(14.f);
+    }
     Light->SetIntensityUnits(ELightUnits::Lumens);
     Light->SetIntensity(LaunchFixtureLumens(Fixture, bAlert) *
         (Fixture.bAlertLight || bFlightDeck ? 1.f : FixtureDutyScale));
@@ -1962,7 +2054,8 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye)
         SpineLightCache.Reset();
         for (TActorIterator<AShipActor> It(GetWorld()); It; ++It)
             for (auto* Light : TInlineComponentArray<ULocalLightComponent*>(*It))
-                if (Light && Light->IsRegistered()) SpineLightCache.Add(Light);
+                if (Light && Light->IsRegistered() && !Light->ComponentHasTag(TEXT("OrionAxialLight")))
+                    SpineLightCache.Add(Light);
     }
     for (auto It = SuppressedLights.CreateIterator(); It; ++It)
     {
@@ -2169,6 +2262,61 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     for (USpotLightComponent* Light : ReadyRoomBeaconSpots) CullSpotlight(Light);
     if (!bWalkCollisionEnabled) return;
 
+    // Reuse a small number of lights and projections as the camera moves.
+    // Each threshold owns two inward-facing recessed lights and a split band.
+    int32 Used=0;
+    for (const FVector& Threshold : ParkingThresholds)
+    {
+        if (!Views.ContainsByPredicate([&](const FFixtureView& View)
+            {
+                const FVector D=Frame.InverseTransformPosition(View.Origin)-Threshold;
+                return FMath::Abs(D.Z)<1150. && D.SizeSquared2D()<FMath::Square(4800.);
+            })) continue;
+        if (!ParkingKit.IsValidIndex(Used)) ParkingKit.AddDefaulted();
+        USceneComponent* Kit=ParkingKit[Used].Get();
+        if (!Kit)
+        {
+            Kit=NewObject<USceneComponent>(GetOwner());
+            Kit->SetupAttachment(WalkInteriorAnchor);
+            Kit->SetMobility(EComponentMobility::Movable);
+            Kit->RegisterComponent();
+            ParkingKit[Used]=Kit;
+            for (double Side : {-1.,1.})
+            {
+                for (bool Edge : {false,true})
+                {
+                    auto* Band=NewObject<UDecalComponent>(GetOwner());
+                    Band->SetupAttachment(Kit);
+                    Band->SetRelativeLocationAndRotation(Edge ? FVector(Side*1400.,710.,0.) : FVector(Side*918.,0.,0.),
+                        FRotator(-90.,Edge ? 0. : 90.,0.));
+                    Band->DecalSize=FVector(4.,Edge ? 590. : 465.,24.);
+                    Band->SetDecalMaterial(ParkingCaution);
+                    Band->SetFadeScreenSize(.002f);
+                    Band->RegisterComponent();
+                }
+                auto* Up=NewObject<USpotLightComponent>(GetOwner());
+                Up->SetupAttachment(Kit);
+                Up->SetMobility(EComponentMobility::Movable);
+                Up->SetRelativeLocationAndRotation(FVector(Side*630.,38.,6.),FVector(-Side*420.,1080.,300.).Rotation());
+                Up->SetIntensityUnits(ELightUnits::Lumens);
+                Up->SetIntensity(12000.f);
+                Up->SetInnerConeAngle(13.f);
+                Up->SetOuterConeAngle(29.f);
+                Up->SetSourceRadius(12.f);
+                Up->SetSpecularScale(.12f);
+                Up->SetAttenuationRadius(2000.f*Scale);
+                Up->SetCastShadows(false);
+                Up->SetIndirectLightingIntensity(0.f);
+                Up->RegisterComponent();
+            }
+        }
+        Kit->SetRelativeLocationAndRotation(Threshold,FRotator(0.,Threshold.Y<0. ? 180. : 0.,0.));
+        if (!Kit->IsVisible()) Kit->SetVisibility(true,true);
+        ++Used;
+    }
+    for (int32 I=Used;I<ParkingKit.Num();++I)
+        if (auto* Kit=ParkingKit[I].Get(); Kit && Kit->IsVisible()) Kit->SetVisibility(false,true);
+
     const double Now = World->GetTimeSeconds();
     int32 ActiveCount = 0;
     for (int32 Index = 0; Index < BayLights.Num(); ++Index)
@@ -2201,7 +2349,13 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                 if (CommandSpace.ComputeSquaredDistanceToPoint(P) > FMath::Square(double(AuthoredLightRadii[Index])))
                     return false;
             }
-            if (bSpine && DistanceSq > FMath::Square(Radius + 2800.)) return false;
+            if (bSpine && DistanceSq > FMath::Square(Radius + 2800.))
+            {
+                // Keep the visible run ahead lit, without waking neighbouring rooms.
+                if (DistanceSq>FMath::Square(12000.*Scale) || !IsSpineMain(Fixture)) return false;
+                const FVector LocalEye=Frame.InverseTransformPosition(View.Origin);
+                if (FMath::Abs(LocalEye.Y)>300. || FMath::Abs(LocalEye.Z-P.Z)>220.) return false;
+            }
             if (DistanceSq <= FMath::Square(Radius + 1600.0))
                 return true;
             if (bStream && ((!View.bInsideCarrier && !bOpenBay) ||
