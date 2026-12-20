@@ -363,6 +363,14 @@ void Weapon::ExecFrame(double seconds)
     if (orders == WeaponsOrders::POINT_DEFENSE && enabled && !DefenseCooling)
         SelectTarget();
 
+    // Simulated seconds. New tracks preempt the hold, including during return.
+    if (orders != WeaponsOrders::POINT_DEFENSE)
+        DefenseHoldRemaining = 0.f;
+    else if (target)
+        DefenseHoldRemaining = 3.f;
+    else if (seconds > 0 && !Game::Paused())
+        DefenseHoldRemaining = FMath::Max(0.f, DefenseHoldRemaining - float(seconds));
+
     // Destroyed or disabled weapons drop any live beams immediately.
     if (beams && (!enabled || availability <= crit_level))
     {
@@ -558,6 +566,19 @@ void Weapon::SetTarget(SimObject* targ, SimSystem* sub)
 
 // +--------------------------------------------------------------------+
 
+static FVector InterceptPoint(const SimObject& Incoming, const FVector& Muzzle,
+    const FVector& BaseVelocity, double Speed)
+{
+    const FVector Position = Incoming.GetLocation();
+    const FVector R = Position - Muzzle;
+    const FVector V = Incoming.GetVelocity() - BaseVelocity;
+    const double Closing = -FVector::DotProduct(R, V);
+    const double D = Closing*Closing + (Speed*Speed - V.SizeSquared()) * R.SizeSquared();
+    if (D < 0.) return Position;
+    const double Denominator = Closing + FMath::Sqrt(D);
+    return Denominator > UE_SMALL_NUMBER ? Position + V * (R.SizeSquared() / Denominator) : Position;
+}
+
 void Weapon::SelectTarget()
 {
     bool        select_locked = false;
@@ -572,27 +593,35 @@ void Weapon::SelectTarget()
         ListIter<SimContact> contact = ship->GetContactList();
         const bool CloseIn = (design->name == "Phalanx Cannon") != 0;
 
-        // lock onto any threatening shots first (if we can):
+        double BestCost = 1.e30;
         if (design->target_type & (int)CLASSIFICATION::DRONE) {
             while (++contact) {
                 SimShot* c_shot = contact->GetShot();
 
                 if (c_shot && c_shot->GetLife() > 0 && !c_shot->HasDefenseCover(ship->GetIFF()) &&
                     contact->Threat(ship)) {
-                    // distance from self to target:
-                    double distance = FVector(c_shot->GetLocation() - muzzle_pts[0]).Length();
+                    const double Distance = FVector::Dist(c_shot->GetLocation(), muzzle_pts[0]);
+                    if (Distance < design->min_range || Distance > design->max_range) continue;
+                    const bool Defense = orders == WeaponsOrders::POINT_DEFENSE;
+                    const FVector Point = Defense && design->primary && !design->beam && shot_speed > 0
+                        ? InterceptPoint(*c_shot, muzzle_pts[0], ship->GetVelocity(), shot_speed)
+                        : c_shot->GetLocation();
+                    if (!CanLockPoint(Point, az, el)) continue;
 
-                    if (distance >= design->min_range &&
-                        distance <= design->max_range &&
-                        distance < dist)
+                    // Both axes slew concurrently. Charge the distance the threat can
+                    // travel during traverse, retaining a small margin for a track in hand.
+                    double Cost = Distance;
+                    if (Defense && design->slew_rate > 0)
                     {
-                        // check aim basket:
-                        select_locked = CanLockPoint(c_shot->GetLocation(), az, el);
-
-                        if (select_locked) {
-                            targ = c_shot;
-                            dist = distance;
-                        }
+                        const double Turn = FMath::Max(fabs(az-old_azimuth), fabs(el+old_elevation));
+                        const double Speed = (c_shot->GetVelocity()-ship->GetVelocity()).Size();
+                        Cost += Speed * (Turn/design->slew_rate - (target == c_shot ? .06 : 0.));
+                    }
+                    if (Cost < BestCost)
+                    {
+                        BestCost = Cost;
+                        targ = c_shot;
+                        dist = Distance;
                     }
                 }
             }
@@ -810,19 +839,6 @@ SimShot* Weapon::NetFireSecondary(SimObject* tgt, SimSystem* sub, DWORD objid)
 
 // Solve in the firing ship's velocity frame. The rendered barrel may be
 // displaced from the logical mount used for preliminary tracking.
-static FVector InterceptPoint(const SimObject& Incoming, const FVector& Muzzle,
-    const FVector& BaseVelocity, double Speed)
-{
-    const FVector Position = Incoming.GetLocation();
-    const FVector R = Position - Muzzle;
-    const FVector V = Incoming.GetVelocity() - BaseVelocity;
-    const double Closing = -FVector::DotProduct(R, V);
-    const double D = Closing*Closing + (Speed*Speed - V.SizeSquared()) * R.SizeSquared();
-    if (D < 0.) return Position;
-    const double Denominator = Closing + FMath::Sqrt(D);
-    return Denominator > UE_SMALL_NUMBER ? Position + V * (R.SizeSquared() / Denominator) : Position;
-}
-
 // Orion hardpoints and turret offsets are authored in the unscaled hull frame.
 // The dedicated server needs the same dimensions without a presentation actor.
 static bool UsesOrionMount(const Ship* Hull, const WeaponDesign* Gun)
@@ -900,7 +916,7 @@ SimShot* Weapon::FireBarrel(int n)
         shot = CreateShot(shotpos, aim_cam, design, ship);
 
         if (shot) {
-            if (CloseIn && Defending)
+            if (Defending && (CloseIn || (orders == WeaponsOrders::POINT_DEFENSE && design->name == "Vanguard")))
             {
                 const FVector AimPoint = (InterceptPoint(*target, shotpos, base_vel, shot_speed) - shotpos).GetSafeNormal();
                 if (FVector::DotProduct(AimPoint, aim_cam.vpn()) > .99985)
@@ -949,9 +965,13 @@ SimShot* Weapon::FireBarrel(int n)
         if (CloseIn) APhalanxCannonTurretActor::NotifyRelease(*ship,*this,n);
 #if WITH_EDITOR
         if (Defending && FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
-            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.4f range=%.0f"),
+            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.4f range=%.0f railDot=%.6f leadDot=%.6f elevation=%.2f station=%s"),
                 ANSI_TO_TCHAR(ship->GetName()), ANSI_TO_TCHAR(design->name.data()), int(HasNativeMuzzle),
-                FVector::Distance(FlashPosition,muzzle_pts[n]), FVector::Distance(shotpos,target->GetLocation()));
+                FVector::Distance(FlashPosition,muzzle_pts[n]), FVector::Distance(shotpos,target->GetLocation()),
+                HasNativeMuzzle ? FVector::DotProduct(NativeRail.vpn(),aim_cam.vpn()) : 0.,
+                FVector::DotProduct(aim_cam.vpn(),(obj_w-shotpos).GetSafeNormal()),
+                FMath::RadiansToDegrees(FMath::Asin(FVector::DotProduct(NativeRail.vpn(),ship->GetCam().vup()))),
+                *mount_rel.ToString());
 #endif
         if (target && target->GetType()==ESimObject::SHOT)
         {
@@ -1273,8 +1293,8 @@ void Weapon::Aim()
         }
 
         if (locked) {
-            FVector tloc = target->GetLocation();
-            tloc = Transform(tloc);
+            const bool Defense = orders == WeaponsOrders::POINT_DEFENSE && target->GetType() == ESimObject::SHOT;
+            FVector tloc = Transform(Defense ? obj_w : target->GetLocation());
 
             if (tloc.Z > 1) {
                 az = atan2(fabs(tloc.X), tloc.Z);
@@ -1285,13 +1305,20 @@ void Weapon::Aim()
                 if (orders == WeaponsOrders::MANUAL)
                     firing_cone = 30 * DEGREES;
 
-                if (az < firing_cone && el < firing_cone)
+                if (Defense && (design->name == "Phalanx Cannon" || design->name == "Vanguard"))
+                    centered = tloc.GetSafeNormal().Z > .99985;
+                else if (az < firing_cone && el < firing_cone)
                     centered = true;
             }
         }
     }
     else {
-        AimTurret(aim_az_rest, -aim_el_rest);
+        // A reserved missile drops out of selection while the bolt travels.
+        // Hold the last bearing across gaps instead of slewing home between shots.
+        if (orders == WeaponsOrders::POINT_DEFENSE && DefenseHoldRemaining > 0.f && design->turret.length())
+            AimTurret(old_azimuth, old_elevation);
+        else
+            AimTurret(aim_az_rest, -aim_el_rest);
     }
 }
 

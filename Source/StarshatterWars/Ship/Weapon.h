@@ -176,6 +176,7 @@ protected:
 
     float             refire;
     float DefenseHeat = 0.f;
+    float DefenseHoldRemaining = 0.f;
     bool DefenseCooling = false;
     int               ammo;
     int               ripple_count;

@@ -71,7 +71,11 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
    const bool bQuantum = State.Type == EExplosionType::QUANTUM_FLASH;
    Actor->SetActorScale3D(Actor->GetActorScale3D()*GetPresentationUnitsPerMeter(Region)*(bQuantum ? State.ExplosionScale : 1.f));
    const float DisplayScale=(bQuantum ? 1.f : State.ExplosionScale)*(State.bMuzzleFlash?AMuzzleFlashExplosionActor::PresentationSize:1.f);
-   if(auto* M=Cast<AMuzzleFlashExplosionActor>(Actor))M->SetFlashAppearance(State.FlashId,DisplayScale);
+   if(auto* M=Cast<AMuzzleFlashExplosionActor>(Actor))
+   {
+    // Billboard extents are world units; they do not inherit the actor scale.
+    M->SetFlashAppearance(State.FlashId,DisplayScale * GetPresentationUnitsPerMeter(Region));
+   }
    if (auto* Blast = Cast<AShotBlastExplosionActor>(Actor))
        Blast->StartFlash(DisplayScale, GetPresentationUnitsPerMeter(Region), State.ContactSurface);
    ExplosionVisuals.Add(P.Key,Actor);Actor->PlayExplosion(DisplayScale,State.ParticleScale,State.Lifetime);

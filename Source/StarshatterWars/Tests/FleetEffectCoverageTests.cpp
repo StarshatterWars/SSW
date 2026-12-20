@@ -254,6 +254,49 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
                 }
                 TestEqual(Label+TEXT(" both independent slides"),Sides,3);
             }
+            if (FCString::Stricmp(Entry.Definition,TEXT("Orion"))==0)
+            {
+                const auto* Hull = Actor->HullMesh;
+                const auto* Mesh = Hull ? Hull->GetStaticMesh().Get() : nullptr;
+                const auto* Render = Mesh ? Mesh->GetRenderData() : nullptr;
+                if (!TestTrue(TEXT("Orion hull geometry available"),Render && Render->LODResources.Num()>0)) continue;
+                const auto& LOD = Render->LODResources[0];
+                const FVector Pivot = Mount->GetComponentLocation();
+                const auto Vertex = [&](int32 Corner)
+                {
+                    const uint32 V = LOD.IndexBuffer.GetIndex(Corner);
+                    return Hull->GetComponentTransform().TransformPosition(FVector(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(V)));
+                };
+                double Gap = MAX_dbl;
+                FVector Seat = FVector::ZeroVector;
+                for (int32 I=0; I+2<LOD.IndexBuffer.GetNumIndices(); I+=3)
+                {
+                    const FVector Point = FMath::ClosestPointOnTriangleToPoint(Pivot,Vertex(I),Vertex(I+1),Vertex(I+2));
+                    const double Distance = FVector::Distance(Pivot,Point);
+                    if (Distance<Gap) { Gap=Distance; Seat=Point; }
+                }
+                const double Units = Actor->GetPresentationUnitsPerMeter();
+                AddInfo(FString::Printf(TEXT("Orion seat %d %s pivot=%s surface=%s gap=%.3f units=%.2f gun=%s"),
+                    Index,*Label,*Pivot.ToString(),*Seat.ToString(),Gap,Units,*Gun->GunMesh->Bounds.BoxExtent.ToString()));
+                TestTrue(Label+TEXT(" turret root coincides with station"),Gun->GetActorLocation().Equals(Pivot,.01));
+                if (WeaponDef->name=="Vanguard")
+                {
+                    const auto* GunData = Gun->GunMesh->GetStaticMesh() ? Gun->GunMesh->GetStaticMesh()->GetRenderData() : nullptr;
+                    if (!TestTrue(TEXT("Vanguard geometry present"),GunData && GunData->LODResources.Num())) continue;
+                    const auto& Verts = GunData->LODResources[0].VertexBuffers.PositionVertexBuffer;
+                    FBox Box(ForceInit);
+                    for (uint32 V=0; V<Verts.GetNumVertices(); ++V)
+                    {
+                        const FVector WorldPoint = Gun->GunMesh->GetComponentTransform().TransformPosition(FVector(Verts.VertexPosition(V)));
+                        Box += Gun->GunPivot->GetComponentTransform().InverseTransformPosition(WorldPoint);
+                    }
+                    if (!TestTrue(TEXT("Vanguard muzzle available"),!Gun->LegacyMuzzles.IsEmpty())) continue;
+                    TestTrue(TEXT("Vanguard barrel faces forward to muzzle"),
+                        Box.Max.X > -Box.Min.X && FMath::Abs(Box.Max.X-Gun->LegacyMuzzles[0].Z)<.05);
+                    AddInfo(FString::Printf(TEXT("Vanguard axis %d X range %.3f to %.3f muzzle %.3f"),
+                        Index,Box.Min.X,Box.Max.X,Gun->LegacyMuzzles[0].Z));
+                }
+            }
             ++MountedTurrets;
             if (!WeaponDef->turret_base.length()) continue;
 

@@ -2977,8 +2977,11 @@ Ship::HitBy(SimShot* Shot, FVector& Impact)
                     Explosion::QueueMissileContact(Impact, region, Shield);
 #if WITH_EDITOR
                 if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")))
-                    UE_LOG(LogTemp,Display,TEXT("[SalvoImpact] ship=%hs missile=%hs id=%d surface=%s hullLoss=%.2f"),
-                        GetName(),Shot->GetDesignName(),Shot->GetIdentity(), Shield ? TEXT("shield") : TEXT("hull"), Loss);
+                    UE_LOG(LogTemp,Display,TEXT("[SalvoImpact] ship=%hs missile=%hs id=%d surface=%s hullLoss=%.2f forward=%.2f lateral=%.2f vertical=%.2f"),
+                        GetName(),Shot->GetDesignName(),Shot->GetIdentity(), Shield ? TEXT("shield") : TEXT("hull"), Loss,
+                        FVector::DotProduct(Impact-GetLocation(),GetCam().vpn()),
+                        FVector::DotProduct(Impact-GetLocation(),GetCam().vrt()),
+                        FVector::DotProduct(Impact-GetLocation(),GetCam().vup()));
 #endif
             }
 		}
@@ -3097,7 +3100,7 @@ Ship::CheckShotIntersection(SimShot* shot, FVector& ipt, FVector& hpt, Weapon** 
 		hit_type = hit_type | HIT_HULL;
         if(NativeWeapon) hit_type |= HIT_TURRET;
 		hpt = hull_impact;
-        if (bSweptBolt && (hit_type & HIT_SHIELD) == 0)
+        if ((bSweptBolt || shot->IsMissile()) && (hit_type & HIT_SHIELD) == 0)
             ipt = hull_impact;
 
 		d1 = (hull_impact - shot_org).Length();

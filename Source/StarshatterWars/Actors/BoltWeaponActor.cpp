@@ -129,6 +129,14 @@ ABoltWeaponActor* ABoltWeaponActor::SpawnBolt(UObject* WorldContextObject,
 
 void ABoltWeaponActor::ApplyPresentationDefaults()
 {
+    // Resolve while prewarming the pool rather than synchronously on first fire.
+    if ((WeaponDefinitionName == TEXT("Phalanx Cannon") || WeaponDefinitionName == TEXT("Vanguard")) &&
+        (!BoltMaterial || !BoltMaterial->IsA<UMaterialInstanceDynamic>() || BoltMaterial->GetOuter()!=this))
+    {
+        auto* Material = LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive"));
+        if (Material) BoltMaterial = UMaterialInstanceDynamic::Create(Material,this);
+    }
     if (ProjectileMesh && BoltMaterial) ProjectileMesh->SetMaterial(0, BoltMaterial);
     if (PhotonGlow && PhotonGlowMaterial)
     {
@@ -226,8 +234,40 @@ void ABoltWeaponActor::BeginSimulationFlight(bool bDeltaBolt, double UnitsPerMet
             BoltColor = FLinearColor(0.8f, 0.9f, 1.0f);
         }
     }
+    const bool Phalanx = WeaponDefinitionName == TEXT("Phalanx Cannon");
+    const bool Defense = Phalanx || WeaponDefinitionName == TEXT("Vanguard");
+    if (Defense)
+    {
+        BoltColor = Phalanx ? FLinearColor(.52f,.27f,1.f) : FLinearColor(.15f,1.f,.35f);
+        GlowWorldRadius = Phalanx ? 28.f : 34.f;
+    }
     ApplyPresentationDefaults();
     ActivateVisuals();
+    if (Defense && ProjectileMesh)
+    {
+        // At 30 Hz these bolts travel 500-667 m between frames. A short luminous
+        // streak behind the simulated tip remains visible between Niagara samples.
+        if (PhotonGlow) PhotonGlow->SetHiddenInGame(false);
+        auto* Glow = Cast<UMaterialInstanceDynamic>(BoltMaterial.Get());
+        if (Glow && ProjectileMesh->GetStaticMesh())
+        {
+            Glow->SetVectorParameterValue(TEXT("GlowColor"),BoltColor);
+            Glow->SetScalarParameterValue(TEXT("GlowIntensity"),14.f);
+            ProjectileMesh->SetMaterial(0,Glow);
+            const FVector Size = ProjectileMesh->GetStaticMesh()->GetBoundingBox().GetSize();
+            const double Length = Phalanx ? 185. : 145.;
+            if (Size.GetMin() > UE_SMALL_NUMBER)
+            {
+                ProjectileMesh->SetRelativeScale3D(FVector(Length,6.,6.) / Size);
+                ProjectileMesh->SetRelativeLocation(FVector(-Length*.5,0.,0.));
+                ProjectileMesh->SetHiddenInGame(false);
+#if WITH_EDITOR
+                if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")))
+                    UE_LOG(LogTemp,Display,TEXT("[SalvoBolt] %s length=%.1f units=%.2f"),*WeaponDefinitionName,Length,UnitsPerMeter);
+#endif
+            }
+        }
+    }
 }
 
 void ABoltWeaponActor::ActivateVisuals()

@@ -805,6 +805,18 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         };
         Test.TestFalse(TEXT("Phalanx holds distant missiles for outer defences"),Acquires(5100));
         Test.TestTrue(TEXT("Phalanx acquires within five kilometres"),Acquires(4800));
+        Missile->MoveTo(Carrier->GetCam().vpn()*3500. + Carrier->GetCam().vrt()*1800.);
+        Track->UpdateTrack();
+        TestMount.ExecFrame(.05);
+        const float Bearing = TestMount.GetTurretAzimuthOffset();
+        Test.TestTrue(TEXT("Slew toward an off-axis threat"), FMath::Abs(Bearing)>.05f);
+        Test.TestFalse(TEXT("Track leaves range"),Acquires(7000));
+        for (int Step=0; Step<29; ++Step) TestMount.ExecFrame(.1);
+        Test.TestTrue(TEXT("Hold bearing through a short track gap"),
+            FMath::IsNearlyEqual(Bearing,TestMount.GetTurretAzimuthOffset(),.001f));
+        TestMount.ExecFrame(.2);
+        Test.TestTrue(TEXT("Resume return after three seconds"),
+            FMath::Abs(TestMount.GetTurretAzimuthOffset())<FMath::Abs(Bearing));
         TestMount.Mount(FVector(0.,0.,900.),1.,1.);
         TestMount.Orient(Carrier);
         Test.TestTrue(TEXT("Forward turret measures from its mount without a legacy mesh"),Acquires(5600));
@@ -838,6 +850,14 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         Test.TestEqual(TEXT("No phantom replenishment"),Armory.LoadPhalanxBelt(*B),0);
         Test.TestEqual(TEXT("Spent magazine"),Armory.GetPhalanxReserve(),0);
     }
+    auto FleetBelts=[&]()
+    {
+        int Rounds=0;
+        for (const auto& Pair:Batteries)
+            if (Pair.Value->Design()==Cannon) Rounds+=Pair.Value->Ammo();
+        return Rounds;
+    };
+    const int InitialBelts=FleetBelts();
     int Mk7Start=0;
     for (const auto& Pair:Batteries)
         if (Pair.Value->Design()->name=="Mk7 Interceptor") Mk7Start+=Pair.Value->Ammo();
@@ -902,6 +922,11 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
     Test.TestTrue(TEXT("Interceptor reservations recorded"),CoveredFrames>0);
     Test.TestTrue(TEXT("Fleet fires"),Releases>0);
     Test.TestTrue(TEXT("Phalanx intercepts inside the screen"),Phalanx>0);
+    // At 60 Hz the last wave can still be closing at the ten-second cutoff.
+    // Count confirmed kills only, leaving margin for spread and update order.
+    if (MultiBearing)
+        Test.TestTrue(TEXT("Defend at least three quarters of the multi-bearing salvo"),
+            Intercepts * 4 >= 3 * Waves * OrionExercise::PerWave);
     if (Waves>1 && !MultiBearing) Test.TestTrue(TEXT("Sustained fire triggers thermal shutdown"),CoolingFrames>0);
     int Live=0, ReadyAfter=0;
     for (auto* Shot : Area.GetProjectiles())
@@ -910,7 +935,9 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         for (ListIter<Weapon> Gun=Groups->GetWeapons(); ++Gun;)
             if (Gun->Design()==Cannon) ReadyAfter+=Gun->Ammo();
     Test.AddInfo(FString::Printf(TEXT("Tracking: %d live inbound rounds at cutoff. Orion fired %d Phalanx rounds."),Live,Ready-ReadyAfter));
-    Test.TestTrue(TEXT("Orion spent ready ammunition"), ReadyAfter<Ready);
+    // Escorts can clear a single wave before the carrier needs its own belts.
+    Test.TestTrue(TEXT("Fleet spent at least one round per Phalanx kill"),InitialBelts-FleetBelts()>=Phalanx);
+    if (Waves>1) Test.TestTrue(TEXT("Orion spent ready ammunition"), ReadyAfter<Ready);
     Test.TestEqual(TEXT("Account for every round"),Intercepts+Penetrations+Live,Waves*OrionExercise::PerWave);
     bool TestedFeed=false;
     for (ListIter<WeaponGroup> Groups=Carrier->GetWeapons(); ++Groups && !TestedFeed;)

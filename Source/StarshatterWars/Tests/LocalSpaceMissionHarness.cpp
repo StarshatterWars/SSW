@@ -29,6 +29,8 @@
 #include "FalconShipActor.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "OrionDefenseExercise.h"
+#include "SceneViewExtension.h"
+#include "GameFramework/PlayerController.h"
 #include "WeaponGroup.h"
 #include "Weapon.h"
 #include "SimContact.h"
@@ -38,8 +40,27 @@
 
 namespace
 {
+// The normal flight camera can reclaim the player view target during manoeuvres.
+// Override only the local rendered viewpoint for the duration of the film ticker.
+struct FSalvoView final : FSceneViewExtensionBase
+{
+    explicit FSalvoView(const FAutoRegister& Token) : FSceneViewExtensionBase(Token) {}
+    TWeakObjectPtr<AShipActor> Carrier;
+    void SetupViewPoint(APlayerController* Player, FMinimalViewInfo& View) override
+    {
+        const auto* Hull = Carrier.Get();
+        if (!Hull || !Player || Player->GetWorld()!=Hull->GetWorld()) return;
+        const FVector Center = Hull->GetActorLocation();
+        const FVector Offset = Hull->GetActorQuat().RotateVector(FVector(1500.,-4400.,1500.));
+        View.Location = Center + Offset * Hull->GetPresentationUnitsPerMeter();
+        View.Rotation = (-Offset).Rotation();
+        View.FOV = 52.f;
+    }
+};
+
 struct FOrionSalvoReview
 {
+    TSharedPtr<FSalvoView, ESPMode::ThreadSafe> ReviewCamera;
     int Wave = 0;
     uint64 Sequence = 0;
     int Intercepts = 0;
@@ -103,6 +124,15 @@ struct FOrionSalvoReview
         auto* Attacker=Area->FindShip("Exercise Raider");
         auto* Round=WeaponDesignRegistry::FindLegacy("Hammer");
         if (!Carrier || !Attacker || !Round || Carrier->IsDead()) return false;
+        if (FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")))
+        {
+            if (auto* Hull = Carrier->GetNativePresentation(); IsValid(Hull))
+            {
+                if (!ReviewCamera)
+                    ReviewCamera = FSceneViewExtensions::NewExtension<FSalvoView>();
+                ReviewCamera->Carrier = Hull;
+            }
+        }
         const auto Last=Area->LastCombatSequence();
         while (Sequence<Last)
             if (const auto* Event=Area->CombatRecord(++Sequence))
