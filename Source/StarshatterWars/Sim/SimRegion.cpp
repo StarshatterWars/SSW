@@ -1282,7 +1282,7 @@ SimRegion::UpdateTracking(double seconds)
             const bool bLost = ContactShip
                 ? (ContactShip->GetRegion() != this || IsDeadShip(ContactShip))
                 : (!ContactShot || ContactShot->GetLife() <= 0);
-            if (Contact->Age() < 0 || bLost) delete Tracks.removeItem();
+            if (Contact->Age() <= 0 || bLost) delete Tracks.removeItem();
             else Contact->Reset();
         }
     }

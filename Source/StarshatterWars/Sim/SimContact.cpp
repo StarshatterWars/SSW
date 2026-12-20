@@ -139,21 +139,15 @@ SimContact::GetObserverName() const
 
 // +----------------------------------------------------------------------+
 
-double
-SimContact::Age() const
+double SimContact::Freshness(uint32 Now, uint32 Observed, double Lifetime)
 {
-	double age = 0;
+    if (Lifetime <= 0.) return 0.;
+    return FMath::Max(0., 1. - static_cast<uint32>(Now - Observed) / (1000. * Lifetime));
+}
 
-	if (!ship && !shot)
-		return age;
-
-	const double seconds = (Game::GetGameTime() - time) / 1000.0;
-	age = 1.0 - seconds / Game::DefaultTrackAge;
-
-	if (age < 0)
-		age = 0;
-
-	return age;
+double SimContact::Age() const
+{
+    return (ship || shot) && sampled ? Freshness(Game::GetGameTime(), time, Game::DefaultTrackAge) : 0.;
 }
 
 int
@@ -350,18 +344,18 @@ SimContact::Reset()
 		d_act -= step_down;
 }
 
-void
-SimContact::Merge(SimContact* c)
+void SimContact::Merge(SimContact* c)
 {
-	if (!c) return;
-
-	if (c->GetShip() == ship && c->GetShot() == shot) {
-		if (c->d_pas > d_pas)
-			d_pas = c->d_pas;
-
-		if (c->d_act > d_act)
-			d_act = c->d_act;
-	}
+    if (!c || !c->sampled || c->ship != ship || c->shot != shot) return;
+    if (sampled && static_cast<int32>(c->time - time) < 0) return;
+    const bool simultaneous = sampled && time == c->time;
+    time = c->time;
+    sampled = true;
+    loc = c->loc;
+    probe = (simultaneous && probe) || c->probe;
+    d_pas = simultaneous ? FMath::Max(d_pas, c->d_pas) : c->d_pas;
+    d_act = simultaneous ? FMath::Max(d_act, c->d_act) : c->d_act;
+    AppendHistory();
 }
 
 void
@@ -376,8 +370,13 @@ void
 SimContact::UpdateTrack()
 {
 	time = Game::GetGameTime();
+    sampled = pending = true;
+    AppendHistory();
+}
 
-	if (shot || (ship && ship->IsGroundUnit()))
+void SimContact::AppendHistory()
+{
+    if (shot || (ship && ship->IsGroundUnit()))
 		return;
 
 	if (!track) {

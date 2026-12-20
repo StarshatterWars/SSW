@@ -303,37 +303,17 @@ void Sensor::ExecFrame(double seconds)
                 c_life = 0;
             }
 
-            if (contact->Age() < 0 || c_life == 0) {
+            if (contact->Age() <= 0 || c_life == 0) {
                 delete c_iter.removeItem();
             }
-            else if (ship && ship->GetIFF() >= 0 && ship->GetIFF() < 5) {
-                // update shared track database:
-                SimContact* t = track_list.find(contact);
-
-                if (c_ship) {
-                    if (!t) {
-                        SimContact* track = new SimContact(c_ship, contact->d_pas, contact->d_act);
-                        track->loc = c_ship->GetLocation();
-                        track_list.append(track);
-                    }
-                    else {
-                        t->loc = c_ship->GetLocation();
-                        t->Merge(contact);
-                        t->UpdateTrack();
-                    }
+            else if (contact->ConsumeObservation() && ship->GetIFF() >= 0 && ship->GetIFF() < 5) {
+                // Publish only actual sensor samples, never the live transform of an aging contact.
+                SimContact* Shared = track_list.find(contact);
+                if (!Shared) {
+                    Shared = c_ship ? new SimContact(c_ship, 0.f, 0.f) : new SimContact(c_shot, 0.f, 0.f);
+                    track_list.append(Shared);
                 }
-                else if (c_shot) {
-                    if (!t) {
-                        SimContact* track = new SimContact(c_shot, contact->d_pas, contact->d_act);
-                        track->loc = c_shot->GetLocation();
-                        track_list.append(track);
-                    }
-                    else {
-                        t->loc = c_shot->GetLocation();
-                        t->Merge(contact);
-                        t->UpdateTrack();
-                    }
-                }
+                Shared->Merge(contact);
             }
         }
 

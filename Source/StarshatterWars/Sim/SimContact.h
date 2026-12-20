@@ -66,6 +66,8 @@ public:
 	void     Merge(SimContact* c);
 	void     ClearTrack();
 	void     UpdateTrack();
+    static double Freshness(uint32 Now, uint32 Observed, double Lifetime);
+    bool ConsumeObservation() { const bool Result = pending; pending = false; return Result; }
 	int      TrackLength() const { return ntrack; }
 	FVector  TrackPoint(int i) const;
 
@@ -79,6 +81,10 @@ private:
 
 	DWORD    acquire_time = 0;
 	DWORD    time = 0;
+    bool pending = false;
+    bool sampled = false;
+    void AppendHistory();
+    friend class FSSWOpsTracking;
 
 	FVector* track = nullptr;
 	int      ntrack = 0;
