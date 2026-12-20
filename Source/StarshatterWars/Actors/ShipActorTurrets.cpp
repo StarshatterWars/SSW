@@ -220,7 +220,11 @@ void AShipActor::ConfigureRuntimeTurretBases()
             FShipPointDef Def;Def.PointName=Base->GetFName();Def.LocalOffset=Base->GetRelativeLocation();Def.LocalRotation=Base->GetRelativeRotation();
             TurretBasePointDefs.Add(Def);
         }
-        if(Base)Base->Configure(Type);
+        if (Base)
+        {
+            Base->Configure(Type);
+            Base->SetWorldLocation(Mount->GetComponentLocation());
+        }
     }
     NativeTurretMounts=AuthoredTurretPointComponents;
     SyncShipAttachmentCounts();

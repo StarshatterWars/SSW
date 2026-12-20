@@ -27,6 +27,7 @@
 #include "Sensor.h"
 #include "Ship.h"
 #include "ShipDesign.h"
+#include "MountedWeaponGeometry.h"
 #include "TurretDeckArc.h"
 #include "Sim.h"
 #include "SimEvent.h"
@@ -262,6 +263,16 @@ SimShot* Weapon::GetBeam(int i)
 void Weapon::SetOwner(Ship* s)
 {
     ship = s;
+    if (s && s->Design() && design->turret.length())
+    {
+        const double Fit=MountedWeaponGeometry::Fit(*s->Design(),*design);
+        const double GunScale=design->scale>SMALL_NUMBER ? design->scale : 1.;
+        for (int B=0; B<nbarrels; ++B)
+        {
+            const FVector Tip=MountedWeaponGeometry::ModelTip(*design,B,rel_pts[B]/GunScale);
+            rel_pts[B]=Tip*(GunScale*Fit);
+        }
+    }
 
     if (design->turret_model) {
         Solid* t = new Solid;
@@ -583,6 +594,23 @@ static FVector InterceptPoint(const SimObject& Incoming, const FVector& Muzzle,
 void Weapon::SelectTarget()
 {
     bool        select_locked = false;
+    // Editor salvo diagnostics record only the furthest eligibility step per missile.
+    const auto TraceGate = [](SimObject* Candidate, uint8 Stage)
+    {
+#if WITH_EDITOR
+        static const bool Enabled = FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo"));
+        if (Enabled && Candidate)
+        {
+            static TMap<int32,uint8> Progress;
+            uint8& Best = Progress.FindOrAdd(Candidate->GetIdentity());
+            if (Stage > Best)
+            {
+                Best = Stage;
+                UE_LOG(LogTemp, Display, TEXT("[SalvoGate] id=%d stage=%d"), Candidate->GetIdentity(), int32(Stage));
+            }
+        }
+#endif
+    };
     SimObject* targ = 0;
     double      dist = 1e9;
     double      az = 0;
@@ -598,16 +626,24 @@ void Weapon::SelectTarget()
         if (design->target_type & (int)CLASSIFICATION::DRONE) {
             while (++contact) {
                 SimShot* c_shot = contact->GetShot();
+                TraceGate(c_shot,1);
 
                 if (c_shot && c_shot->GetLife() > 0 && !c_shot->HasDefenseCover(ship->GetIFF()) &&
                     contact->Threat(ship)) {
+                    TraceGate(c_shot,2);
                     const double Distance = FVector::Dist(c_shot->GetLocation(), muzzle_pts[0]);
                     if (Distance < design->min_range || Distance > design->max_range) continue;
+                    TraceGate(c_shot,3);
                     const bool Defense = orders == WeaponsOrders::POINT_DEFENSE;
                     const FVector Point = Defense && design->primary && !design->beam && shot_speed > 0
                         ? InterceptPoint(*c_shot, muzzle_pts[0], ship->GetVelocity(), shot_speed)
                         : c_shot->GetLocation();
+#if WITH_EDITOR
+                    if (InsideDeckArc(ship,design,mount_rel.Y,(Point-aim_cam.Pos()).GetSafeNormal()))
+                        TraceGate(c_shot,4);
+#endif
                     if (!CanLockPoint(Point, az, el)) continue;
+                    TraceGate(c_shot,5);
 
                     // Both axes slew concurrently. Charge the distance the threat can
                     // travel during traverse, retaining a small margin for a track in hand.
@@ -660,6 +696,7 @@ void Weapon::SelectTarget()
         locked = false;
     }
     else {
+        TraceGate(targ,6);
         SetTarget(targ, 0);
     }
 }
@@ -840,22 +877,6 @@ SimShot* Weapon::NetFireSecondary(SimObject* tgt, SimSystem* sub, DWORD objid)
 
 // Solve in the firing ship's velocity frame. The rendered barrel may be
 // displaced from the logical mount used for preliminary tracking.
-// Orion hardpoints and turret offsets are authored in the unscaled hull frame.
-// The dedicated server needs the same dimensions without a presentation actor.
-static bool UsesOrionMount(const Ship* Hull, const WeaponDesign* Gun)
-{
-    return Hull && Hull->Design() && Gun && Gun->turret.length() &&
-        FCStringAnsi::Stricmp(Hull->DesignFileName(),"Orion")==0;
-}
-
-static FVector OrionMuzzle(const Ship& Hull, const Camera& Aim, const FVector& Mount, const FVector& Barrel)
-{
-    const auto& Frame = Hull.GetCam();
-    return Hull.GetLocation() + Hull.Design()->scale * (
-        Frame.vrt()*Mount.X + Frame.vup()*Mount.Y + Frame.vpn()*Mount.Z +
-        Aim.vrt()*Barrel.X + Aim.vup()*Barrel.Y + Aim.vpn()*Barrel.Z);
-}
-
 SimShot* Weapon::FireBarrel(int n)
 {
     if (!ship || !design || n < 0 || n >= nbarrels || (ammo == 0 && design->name == "Phalanx Cannon"))
@@ -886,13 +907,12 @@ SimShot* Weapon::FireBarrel(int n)
     rail_cam.Clone(aim_cam);
 
     // Aim can change between Orient and this individual barrel release.
-    if (UsesOrionMount(ship,design))
-        muzzle_pts[n] = OrionMuzzle(*ship,aim_cam,mount_rel,rel_pts[n]);
+    if (design->turret.length())
+        muzzle_pts[n] = MountedWeaponGeometry::Muzzle(*ship,aim_cam,mount_rel,rel_pts[n]);
     FVector shotpos = muzzle_pts[n];
     Camera NativeRail;
     const bool HasNativeMuzzle=ship->GetNativeWeaponMuzzle(this,n,shotpos,NativeRail);
-    // A rendered socket may be on a differently scaled hull. Keep the flash
-    // there, but use the same defensive trajectory as a headless server.
+    // Keep defensive trajectories deterministic even when a presentation actor exists.
     const FVector FlashPosition=HasNativeMuzzle ? shotpos : muzzle_pts[n];
     if (Defending) shotpos = muzzle_pts[n];
     else if (HasNativeMuzzle) rail_cam.Clone(NativeRail);
@@ -973,13 +993,13 @@ SimShot* Weapon::FireBarrel(int n)
         if (CloseIn) APhalanxCannonTurretActor::NotifyRelease(*ship,*this,n);
 #if WITH_EDITOR
         if (Defending && FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
-            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.4f range=%.0f railDot=%.6f leadDot=%.6f elevation=%.2f station=%s"),
+            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.4f range=%.0f railDot=%.6f leadDot=%.6f elevation=%.2f station=%s round=%d barrel=%d"),
                 ANSI_TO_TCHAR(ship->GetName()), ANSI_TO_TCHAR(design->name.data()), int(HasNativeMuzzle),
                 FVector::Distance(FlashPosition,muzzle_pts[n]), FVector::Distance(shotpos,target->GetLocation()),
                 HasNativeMuzzle ? FVector::DotProduct(NativeRail.vpn(),aim_cam.vpn()) : 0.,
                 FVector::DotProduct(aim_cam.vpn(),(obj_w-shotpos).GetSafeNormal()),
                 FMath::RadiansToDegrees(FMath::Asin(FVector::DotProduct(NativeRail.vpn(),ship->GetCam().vup()))),
-                *mount_rel.ToString());
+                *mount_rel.ToString(), shot->GetIdentity(), n+1);
 #endif
         if (target && target->GetType()==ESimObject::SHOT)
         {
@@ -1164,8 +1184,8 @@ void Weapon::Orient(const Physical* rep)
         for (int i = 0; i < nbarrels; i++)
         {
             // muzzle_pts = mount_loc + (AimRot * rel_pt)
-            muzzle_pts[i] = UsesOrionMount(ship,design)
-                ? OrionMuzzle(*ship,aim_cam,mount_rel,rel_pts[i])
+            muzzle_pts[i] = design->turret.length()
+                ? MountedWeaponGeometry::Muzzle(*ship,aim_cam,mount_rel,rel_pts[i])
                 : mount_loc + AimRotM.TransformVector(rel_pts[i]);
 
             if (visible_stores[i])

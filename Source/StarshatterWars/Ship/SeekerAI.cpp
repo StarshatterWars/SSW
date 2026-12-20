@@ -21,6 +21,7 @@
 #include "SalvoPolicy.h"
 
 #include "Ship.h"
+#include "MountedWeaponGeometry.h"
 #include "ShipDesign.h"
 #include "SimShot.h"
 #include "SimSystem.h"
@@ -99,10 +100,8 @@ FVector MountedAimPoint(const Ship& Hull, const SimSystem& Part)
 {
     const Camera& Basis = Hull.GetCam();
     FVector Local = Part.GetMountRelativeLocation();
-    // Orion weapon hardpoints use the same source frame as Weapon::OrionMuzzle.
-    if (Part.GetType()==SYSTEM_CATEGORY::WEAPON && Hull.Design() &&
-        FCStringAnsi::Stricmp(Hull.DesignFileName(),"Orion")==0)
-        Local *= Hull.Design()->scale;
+    if (Part.GetType()==SYSTEM_CATEGORY::WEAPON)
+        return MountedWeaponGeometry::Station(Hull,Local);
     return Hull.GetLocation()+Basis.vrt()*Local.X+Basis.vup()*Local.Y+Basis.vpn()*Local.Z;
 }
 

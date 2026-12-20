@@ -309,9 +309,9 @@ bool SimShot::TryIntercept()
             EExplosionType::SHOT_BLAST, 20.f, 1.f, GetRegion());
 #if WITH_EDITOR
     if (FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
-        UE_LOG(LogTemp, Display, TEXT("[SalvoHit] %s gun=%s target=%s"),
+        UE_LOG(LogTemp, Display, TEXT("[SalvoHit] %s gun=%s target=%s incoming=%d round=%d"),
             owner ? ANSI_TO_TCHAR(owner->GetName()) : TEXT("unknown"),
-            ANSI_TO_TCHAR(design->name.data()), ANSI_TO_TCHAR(Incoming->GetDesignName()));
+            ANSI_TO_TCHAR(design->name.data()), ANSI_TO_TCHAR(Incoming->GetDesignName()), Incoming->GetIdentity(), GetIdentity());
 #endif
     Incoming->SeekTarget(nullptr);
     Incoming->SetLife(0);

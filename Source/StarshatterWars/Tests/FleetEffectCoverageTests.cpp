@@ -20,6 +20,7 @@
 #include "StarshatterWeaponDesignSubsystem.h"
 #include "ShipActor.h"
 #include "Ship.h"
+#include "MountedWeaponGeometry.h"
 #include "TurretDeckArc.h"
 #include "Drive.h"
 #include "EnginePlumeTuning.h"
@@ -85,14 +86,31 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         TestTrue(TEXT("Complete the two-degree turn without a full revolution"),
             FMath::Abs(FMath::FindDeltaAngleRadians(TurretYawStep(From,-From,.1),-From))<.000001);
     }
+    int32 CheckedBarrels=0;
     int32 MountedTurrets=0;
     int32 Dorsal=0,Ventral=0,Equator=0;
     TArray<FString> UnverifiedHulls;
-    for(const auto& Entry:ShipVisualCatalog::Entries())
+    TArray<ShipVisualCatalog::FEntry> Fixtures;
+    Fixtures.Append(ShipVisualCatalog::Entries().GetData(),ShipVisualCatalog::Entries().Num());
+    Fixtures.Add({TEXT("Aegis"), TEXT("Aegis"), TEXT("Spectre"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("BaikalMedical"), TEXT("BaikalMedical"), TEXT("Baikal"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("BerentsMedical"), TEXT("BerentsMedical"), TEXT("Berents"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("Blockade Mine"), TEXT("Blockade Mine"), TEXT("Mine"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("CourageousM"), TEXT("CourageousM"), TEXT("Courageous"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("ImperialM"), TEXT("ImperialM"), TEXT("Imperial"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("Ironwatch"), TEXT("Ironwatch"), TEXT("Wolf"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("Praesidium"), TEXT("Praesidium"), TEXT("Broadsword"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("SpectreEW"), TEXT("SpectreEW"), TEXT("Spectre"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("VendettaM"), TEXT("VendettaM"), TEXT("Vendetta"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("VolnarisEW"), TEXT("VolnarisEW"), TEXT("Volnaris"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("ZodiacAmbulance"), TEXT("ZodiacAmbulance"), TEXT("Zodiac"), TEXT(""), TEXT("variant")});
+    Fixtures.Add({TEXT("ZodiacSWACS"), TEXT("ZodiacSWACS"), TEXT("Zodiac"), TEXT(""), TEXT("variant")});
+    for(const auto& Entry:Fixtures)
     {
         const FString Kind(Entry.Kind);
         if (Kind == TEXT("building")) continue;
-        auto* Class=ShipVisualCatalog::Resolve(Entry.Definition,Entry.Model);
+        const bool Variant = Kind==TEXT("variant");
+        auto* Class=ShipVisualCatalog::Resolve(Variant ? (FString(Entry.Model)==TEXT("Mine") ? TEXT("Mine1") : Entry.Model) : Entry.Definition,Entry.Model);
         auto* Defaults=Class?Cast<AShipActor>(Class->GetDefaultObject()):nullptr;
         if(!Defaults || !Defaults->HullMesh || !Defaults->HullMesh->GetStaticMesh())
         {
@@ -271,6 +289,25 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
             const auto* Gun = Mount->GetTurretVisualActor();
             if (!TestNotNull(Label + TEXT(" turret actor"), Gun)) continue;
             TestNotNull(Label + TEXT(" gun mesh"), Gun->GunMesh->GetStaticMesh().Get());
+            const FVector Station = LiveGun->GetMountRelativeLocation();
+            const FVector Local=MountedWeaponGeometry::Local(Runtime,Station);
+            const FVector PivotExpected=Actor->GetActorLocation()+Actor->GetActorQuat().RotateVector(FVector(Local.Z,Local.X,Local.Y));
+            const double PivotError = FVector::Distance(PivotExpected,Mount->GetComponentLocation());
+            TestTrue(Label+TEXT(" gun seated at station"),Gun->GetActorLocation().Equals(Mount->GetComponentLocation(),.01));
+            TestTrue(Label+TEXT(" has active barrels"), LiveGun->GetTurretBarrelCount()>0);
+            for (int32 B=0; B<LiveGun->GetTurretBarrelCount(); ++B)
+            {
+                FVector Actual;
+                Camera Rail;
+                if (!TestTrue(Label+TEXT(" resolves barrel tip"),Actor->GetSimulationWeaponMuzzle(Basis,LiveGun,B,Actual,Rail))) continue;
+                const auto& Aim = LiveGun->GetTurretAimCamera();
+                const FVector Expected = MountedWeaponGeometry::Muzzle(Runtime,Aim,Station,LiveGun->GetTurretBarrelOffset(B));
+                const double Gap = FVector::Distance(Actual,Expected);
+                const double Dot = FVector::DotProduct(Aim.vpn(),Rail.vpn());
+                UE_LOG(LogTemp,Display,TEXT("[FleetSeat] %s i=%d b=%d pivot=%.4f tip=%.4f dot=%.6f scale=%.4f actor=%.4f"),*Label,Index,B,PivotError,Gap,Dot, double(Design->scale),Actor->GetActorScale3D().X);
+                TestTrue(Label+TEXT(" station and barrel agree with simulation"),PivotError<.01 && Gap<.01 && Dot>.99999);
+                ++CheckedBarrels;
+            }
             if (WeaponDef->name=="Phalanx Cannon")
             {
                 TestEqual(Label+TEXT(" revised housing"),GetNameSafe(Gun->GunMesh->GetStaticMesh().Get()),FString(TEXT("SM_PhalanxHousing")));
@@ -293,12 +330,11 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
                 }
                 TestEqual(Label+TEXT(" both independent slides"),Sides,3);
             }
-            if (FCString::Stricmp(Entry.Definition,TEXT("Orion"))==0)
             {
                 const auto* Hull = Actor->HullMesh;
                 const auto* Mesh = Hull ? Hull->GetStaticMesh().Get() : nullptr;
                 const auto* Render = Mesh ? Mesh->GetRenderData() : nullptr;
-                if (!TestTrue(TEXT("Orion hull geometry available"),Render && Render->LODResources.Num()>0)) continue;
+                if (!TestTrue(Label+TEXT(" hull geometry available"),Render && Render->LODResources.Num()>0)) continue;
                 const auto& LOD = Render->LODResources[0];
                 const FVector Pivot = Mount->GetComponentLocation();
                 const auto Vertex = [&](int32 Corner)
@@ -315,10 +351,45 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
                     if (Distance<Gap) { Gap=Distance; Seat=Point; }
                 }
                 const double Units = Actor->GetPresentationUnitsPerMeter();
-                AddInfo(FString::Printf(TEXT("Orion seat %d %s pivot=%s surface=%s gap=%.3f units=%.2f gun=%s"),
-                    Index,*Label,*Pivot.ToString(),*Seat.ToString(),Gap,Units,*Gun->GunMesh->Bounds.BoxExtent.ToString()));
+                const auto ToGun=Gun->GunMesh->GetComponentTransform().GetRelativeTransform(Gun->GunPivot->GetComponentTransform());
+                const FBox GunBox=Gun->GunMesh->GetStaticMesh()->GetBoundingBox().TransformBy(ToGun);
+                const auto& GV=Gun->GunMesh->GetStaticMesh()->GetRenderData()->LODResources[0].VertexBuffers.PositionVertexBuffer;
+                FBox Nose(ForceInit);
+                for (uint32 V=0;V<GV.GetNumVertices();++V)
+                {
+                    const FVector P=ToGun.TransformPosition(FVector(GV.VertexPosition(V)));
+                    if (P.X>GunBox.Max.X-.05) Nose+=P;
+                }
+                UStaticMeshComponent* Foot=Gun->BaseMesh;
+                for (const auto& Component:Actor->AuthoredTurretPointComponents)
+                    if (auto* BP=Cast<UTurretBaseComponent>(Component.Get()); BP && BP->SourceWeaponIndex==Index)
+                        if (auto* BA=Cast<ATurretBaseActor>(BP->GetChildActor())) Foot=BA->BaseMesh;
+                if (!Foot || !Foot->GetStaticMesh()) Foot=Gun->GunMesh;
+                TestTrue(Label+TEXT(" base bounds reach nearest hull triangle"),
+                    Foot->Bounds.GetBox().ExpandBy(.01).IsInsideOrOn(Seat));
+                UE_LOG(LogTemp,Display,TEXT("[HullSeat] %hs|%hs|%d|%.10f|%s|%s|%s|%.4f"),
+                    Runtime.DesignFileName(),WeaponDef->name.data(),Index,Gun->GetMountedVisualScale(),
+                    *Station.ToString(),*Pivot.ToString(),*Seat.ToString(),Gap/Units);
+                if (WeaponDef->name!="Phalanx Cannon")
+                {
+                    TArray<FVector> Tips;
+                    for (int32 B=0;B<LiveGun->GetTurretBarrelCount();++B)
+                    {
+                        FTransform Transform;
+                        if (!TestTrue(Label+TEXT(" live socket"),Gun->GetMuzzleTransform(B,Transform))) continue;
+                        const FVector Tip=Gun->GunPivot->GetComponentTransform().InverseTransformPosition(Transform.GetLocation());
+                        const bool OnSurface=WeaponDef->name=="SAM-1"
+                            ? GunBox.IsInsideOrOn(Tip) && Tip.X>GunBox.GetCenter().X &&
+                              FMath::Abs(FVector2D(Tip.X-GunBox.GetCenter().X,Tip.Z-GunBox.GetCenter().Z).Size()-GunBox.GetExtent().X)<.01
+                            : Nose.ExpandBy(.1).IsInsideOrOn(Tip);
+                        if (!TestTrue(Label+TEXT(" tip falls on the front rim"),OnSurface))
+                            AddInfo(Label+TEXT(" ")+Tip.ToString()+TEXT(" rim ")+Nose.ToString());
+                        TestFalse(Label+TEXT(" unique barrel"),Tips.ContainsByPredicate([&](FVector V){return V.Equals(Tip,.01);}));
+                        Tips.Add(Tip);
+                    }
+                }
                 TestTrue(Label+TEXT(" turret root coincides with station"),Gun->GetActorLocation().Equals(Pivot,.01));
-                if (WeaponDef->name=="Vanguard")
+                if (Key==TEXT("Orion") && WeaponDef->name=="Vanguard")
                 {
                     const auto* GunData = Gun->GunMesh->GetStaticMesh() ? Gun->GunMesh->GetStaticMesh()->GetRenderData() : nullptr;
                     if (!TestTrue(TEXT("Vanguard geometry present"),GunData && GunData->LODResources.Num())) continue;
@@ -359,6 +430,7 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
 
         TestEqual(FString(Entry.Definition)+TEXT(" every authored turret has a live gun"),
             MountedTurrets-StartTurrets,ExpectedTurrets);
+        if (Variant) continue;
         if (Row->ShipEmpire == EShipEmpire::Zolon && bZolonFleet)
         {
             const FString Label(Entry.Definition);
@@ -599,6 +671,8 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         }
         AddInfo(FString::Printf(TEXT("%s: main=%d rcsFX=%d nav=%d"),Entry.Definition,Engines,Thrusters,Lights));
     }
+    TestTrue(TEXT("All known turret mounts exercised"),MountedTurrets>=231);
+    AddInfo(FString::Printf(TEXT("Fleet barrels checked %d"),CheckedBarrels));
     AddInfo(FString::Printf(TEXT("Fleet mounts checked on %d hulls, %d mounted turrets"), MountShips, MountedTurrets));
     AddInfo(FString::Printf(TEXT("Turret sides: dorsal %d ventral %d equatorial %d"),Dorsal,Ventral,Equator));
     AddInfo(FString::Printf(TEXT("Fleet effects verified on %d imported hulls"),Checked));

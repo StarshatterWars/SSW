@@ -1,4 +1,5 @@
 #include "TurretActor.h"
+#include "MountedWeaponGeometry.h"
 #include "PhalanxCannonTurretActor.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -59,7 +60,11 @@ void ATurretActor::SyncFromWeaponFrame(const Weapon& InWeapon, const Camera& Sim
     bHasRuntimeMuzzles=true;
     RuntimeMuzzles.SetNum(InWeapon.GetTurretBarrelCount());
     const double ModelScale=InWeapon.Design() && FMath::Abs(InWeapon.Design()->scale)>SMALL_NUMBER ? InWeapon.Design()->scale : 1.0;
-    for(int32 I=0;I<RuntimeMuzzles.Num();++I) RuntimeMuzzles[I]=InWeapon.GetTurretBarrelOffset(I)/ModelScale;
+    for(int32 I=0;I<RuntimeMuzzles.Num();++I)
+    {
+        const FVector Raw = InWeapon.GetTurretBarrelOffset(I)/ModelScale;
+        RuntimeMuzzles[I]=InWeapon.Design() ? MountedWeaponGeometry::ModelTip(*InWeapon.Design(),I,Raw) : Raw;
+    }
     // The mount may already carry the aim pose or sit under a reflected hull.
     GunPivot->SetWorldRotation(
         WeaponPresentationFrame::Display(InWeapon.GetTurretAimCamera(), SimShip, DisplayShip));

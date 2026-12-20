@@ -3,6 +3,7 @@
 #include "ShipDesignRegistry.h"
 #include "OrionShipActor.h"
 #include "TurretActor.h"
+#include "MountedWeaponGeometry.h"
 #include "Ship.h"
 #include "ShipWeaponMountComponent.h"
 #include "Weapon.h"
@@ -205,6 +206,11 @@ void AShipActor::BindRuntimeWeaponsToMounts()
 
         if (Match)
         {
+            if (WD && WD->turret.length() && !Match->bLoadoutHardpoint)
+            {
+                const FVector P=MountedWeaponGeometry::Local(*RuntimeShip,W->GetMountRelativeLocation());
+                Match->SetWorldLocation(GetActorLocation()+GetActorQuat().RotateVector(FVector(P.Z,P.X,P.Y)*GetPresentationUnitsPerMeter()));
+            }
             Match->BindRuntimeWeapon(W,WeaponName,WeaponType);
             UE_LOG(LogTemp,Verbose,TEXT("[ShipActorWeaponBinding] Ship='%hs' Weapon='%s' Type='%s' -> Station='%s'"),
                 RuntimeShip->GetName(),*WeaponName.ToString(),*WeaponType.ToString(),*Match->StationName.ToString());
@@ -225,9 +231,8 @@ bool AShipActor::GetRuntimeWeaponMuzzleTransform(const Weapon* InWeapon,int32 Mu
         const UShipWeaponMountComponent* Mount=Cast<UShipWeaponMountComponent>(Base.Get());
         if (Mount && Mount->IsBoundTo(InWeapon))
         {
-            // Orion's static barrel markers predate the replacement dual guns.
-            // Use the pivot, model scale and actual barrel of the animated turret.
-            if (IsA<AOrionShipActor>() && !Mount->bLoadoutHardpoint)
+            // Static markers cannot follow an articulated gun's yaw and pitch.
+            if (!Mount->bLoadoutHardpoint)
                 if (auto* Gun=Mount->GetTurretVisualActor(); Gun && Gun->GetMuzzleTransform(MuzzleIndex,OutTransform))
                     return true;
             OutTransform=Mount->GetMuzzleWorldTransform(MuzzleIndex);
