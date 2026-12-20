@@ -46,6 +46,19 @@ bool FTurretGunAttachmentTest::RunTest(const FString&)
    TestTrue(TEXT("Gun has authored muzzle points"),R->NBarrels>0);
    TestEqual(TEXT("Every barrel represented in actor"),Gun->LegacyMuzzles.Num(),R->NBarrels);
    for(int B=0;B<R->NBarrels;++B){FTransform M;TestTrue(TEXT("Each individual muzzle resolves"),Gun->GetMuzzleTransform(B,M));const FVector P=R->MuzzlePoints[B];
+    if (Type == TEXT("Phalanx Cannon"))
+    {
+        // The replacement gun has independent +X slides. Its housing no longer
+        // carries the barrel rotation used by the single-mesh turrets.
+        const FName SlideName(B ? TEXT("PortSlide") : TEXT("StarboardSlide"));
+        auto* Slide=Cast<UStaticMeshComponent>(Gun->GetDefaultSubobjectByName(SlideName));
+        if (TestTrue(TEXT("Phalanx barrel fitted"), Slide && Slide->GetStaticMesh() && Slide->IsVisible()))
+        {
+            const FVector Tip=Slide->GetComponentTransform().TransformPosition(FVector(128.009,0,0));
+            TestTrue(TEXT("Phalanx muzzle matches the extended barrel tip"),M.GetLocation().Equals(Tip,.001));
+        }
+        continue;
+    }
     const bool bGroundMesh = Type == TEXT("AAA Cannon") || Type == TEXT("Quad AAA");
     const FVector MeshPoint = bGroundMesh ? FVector(P.X,-P.Z,P.Y) : FVector(-P.X,P.Z,P.Y);
     const FVector MeshTip=Gun->GunMesh->GetComponentTransform().TransformPosition(MeshPoint);TestTrue(TEXT("Authored muzzle matches corrected mesh frame"),M.GetLocation().Equals(MeshTip,.001));}

@@ -12,6 +12,7 @@
 #include "ShipVisualCatalog.h"
 #include "SimRegion.h"
 #include "SimShot.h"
+#include "SimContact.h"
 #include "StarshatterWeaponDesignSubsystem.h"
 #include "StarSystem.h"
 #include "GalaxyJsonCatalog.h"
@@ -117,12 +118,26 @@ bool FJanekGroundDefenseTest::RunTest(const FString&)
                     Muzzles.Add(Position);
                 }
             }
+            // AUTO guidance requires an actual sensor fix. Exercise each rail
+            // as a separate engagement, retaining the shots to inspect origins.
+            SimContact Fix(&Target,0.f,1.f);
+            Fix.UpdateTrack();
+            auto& Picture=Unit.GetContactList();
+            Picture.append(&Fix);
+            ON_SCOPE_EXIT { Picture.remove(&Fix); };
+            TestTrue(Key + TEXT(" airborne target has a confirmed fix"), Unit.FindContact(&Target)==&Fix && Fix.HasFix());
             Gun->SetFiringOrders(WeaponsOrders::AUTO);
             const int32 InitialAmmo = Gun->Ammo();
             for (int32 Index = 0; Index < Defense.Barrels; ++Index)
             {
                 Gun->Distribute(100, 1);
                 Gun->ExecFrame(Gun->Design()->refire_delay + Gun->Design()->salvo_delay + 0.1);
+                if (Gun->Design()->guided && Region.GetShots().size()==Index+1)
+                {
+                    SimShot* Guided = Region.GetShots()[Index];
+                    TestTrue(Key + TEXT(" missile acquired the confirmed target"), Guided->HasSeekerAssignment(&Target));
+                    Guided->SeekTarget(nullptr);
+                }
             }
             TestEqual(Key + TEXT(" automatic fire uses every barrel"), Region.GetShots().size(), Defense.Barrels);
             TSet<int32> FiredMuzzles;
