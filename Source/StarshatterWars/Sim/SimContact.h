@@ -43,10 +43,16 @@ public:
 
 	Ship*    GetShip()   const { return ship; }
 	SimShot* GetShot()   const { return shot; }
-	FVector  Location()  const { return loc; }
+	FVector Location() const;
+    FVector EstimatedVelocity() const { return velocity; }
+    double Uncertainty() const;
+    bool HasFix() const;
+    static FVector BearingEstimate(FVector Origin, FVector Point);
+    static double MaskReturn(double Return, double Range, int Decoys);
+    static double ErrorRadius(double Initial, double Seconds);
 
-	double   PasReturn() const { return d_pas; }
-	double   ActReturn() const { return d_act; }
+	double   PasReturn() const { return ChannelReturn(d_pas, passiveTime); }
+	double   ActReturn() const { return ChannelReturn(d_act, activeTime); }
 	bool     PasLock()   const;
 	bool     ActLock()   const;
 	double   Age()       const;
@@ -63,7 +69,7 @@ public:
 	bool     Visible(const Ship* observer) const;
 
 	void     Reset();
-	void     Merge(SimContact* c);
+    void     Merge(SimContact* c);
 	void     ClearTrack();
 	void     UpdateTrack();
     static double Freshness(uint32 Now, uint32 Observed, double Lifetime);
@@ -81,10 +87,15 @@ private:
 
 	DWORD    acquire_time = 0;
 	DWORD    time = 0;
+    FVector velocity = FVector::ZeroVector;
+    double error = 0.;
+    uint32 activeTime = 0, passiveTime = 0;
+    double ChannelReturn(float Strength, uint32 Stamp) const;
     bool pending = false;
     bool sampled = false;
     void AppendHistory();
     friend class FSSWOpsTracking;
+    friend class FSSWOpsUncertainty;
 
 	FVector* track = nullptr;
 	int      ntrack = 0;

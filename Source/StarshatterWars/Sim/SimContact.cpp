@@ -139,6 +139,50 @@ SimContact::GetObserverName() const
 
 // +----------------------------------------------------------------------+
 
+// A passive report is a bearing with the existing 25 km range bins.
+// Retain the bin centre only. Never recover range from a live target.
+FVector SimContact::BearingEstimate(FVector Origin, FVector Point)
+{
+    const FVector Delta = Point - Origin;
+    const double Bin = FMath::FloorToDouble(Delta.Size() / 25000.);
+    return Origin + Delta.GetSafeNormal() * ((Bin + .5) * 25000.);
+}
+
+double SimContact::MaskReturn(double Return, double Range, int Decoys)
+{
+    // Close-range burn-through. Only deployed countermeasures contribute.
+    const double Loss = FMath::Clamp((Range - 2000.) / 18000., 0., 1.);
+    return Return / (1. + Loss * FMath::Clamp(Decoys, 0, 3));
+}
+
+double SimContact::ChannelReturn(float Strength, uint32 Stamp) const
+{
+    if (!sampled) return Strength;
+    if (Strength <= 0.f) return 0.;
+    return Strength * Freshness(Game::GetGameTime(), Stamp, 2.);
+}
+
+double SimContact::ErrorRadius(double Initial, double Seconds)
+{
+    return Initial + 25. * Seconds * Seconds;
+}
+
+double SimContact::Uncertainty() const
+{
+    return ErrorRadius(error, uint32(Game::GetGameTime() - time) * .001);
+}
+
+bool SimContact::HasFix() const
+{
+    return sampled && error == 0. && uint32(Game::GetGameTime() - time) <= 1000;
+}
+
+FVector SimContact::Location() const
+{
+    const double Elapsed = FMath::Min(Game::DefaultTrackAge, uint32(Game::GetGameTime() - time) * .001);
+    return loc + velocity * Elapsed;
+}
+
 double SimContact::Freshness(uint32 Now, uint32 Observed, double Lifetime)
 {
     if (Lifetime <= 0.) return 0.;
@@ -162,7 +206,7 @@ SimContact::GetIFF(const Ship* observer) const
 		// we know whose side he's on.
 		// Otherwise:
 		if (i != observer->GetIFF() && !Threat(observer)) {
-			if (d_pas < 2 * Game::SensorThreshold && d_act < Game::SensorThreshold && !Visible(observer))
+			if (PasReturn() < 2 * Game::SensorThreshold && ActReturn() < Game::SensorThreshold && !Visible(observer))
 				i = -1000;   // indeterminate iff reading
 		}
 	}
@@ -177,13 +221,13 @@ SimContact::GetIFF(const Ship* observer) const
 bool
 SimContact::ActLock() const
 {
-	return d_act >= Game::SensorThreshold;
+	return HasFix() && ActReturn() >= Game::SensorThreshold;
 }
 
 bool
 SimContact::PasLock() const
 {
-	return d_pas >= Game::SensorThreshold;
+	return PasReturn() >= Game::SensorThreshold;
 }
 
 // +----------------------------------------------------------------------+
@@ -192,7 +236,7 @@ void
 SimContact::GetBearing(const Ship* observer, double& az, double& el, double& rng) const
 {
 	// translate:
-	const FVector TargPt = loc - observer->GetLocation();
+	const FVector TargPt = Location() - observer->GetLocation();
 
 	// rotate:
 	const Camera* cam = &observer->GetCam();
@@ -218,7 +262,7 @@ SimContact::GetBearing(const Ship* observer, double& az, double& el, double& rng
 double
 SimContact::Range(const Ship* observer, double limit) const
 {
-	double r = FVector(loc - observer->GetLocation()).Length();
+	double r = FVector(Location() - observer->GetLocation()).Length();
 
 	// if passive only, return approximate range:
 	if (!ActLock()) {
@@ -244,7 +288,7 @@ SimContact::Range(const Ship* observer, double limit) const
 bool SimContact::InFront(const Ship* observer) const
 {
 	// translate:
-	const FVector targ_pt = loc - observer->GetLocation();
+	const FVector targ_pt = Location() - observer->GetLocation();
 
 	// rotate:
 	const Camera* cam = &observer->GetCam();
@@ -296,7 +340,7 @@ SimContact::Threat(const Ship* observer) const
 				shot->GetIFF() != observer->GetIFF())
 			{
 				const FVector probe_pt =
-					shot->GetLocation() - observer->GetLocation();
+					Location() - observer->GetLocation();
 
 				const double prng =
 					probe_pt.Length();
@@ -313,8 +357,8 @@ SimContact::Threat(const Ship* observer) const
 bool
 SimContact::Visible(const Ship* observer) const
 {
-	// translate:
-	const FVector targ_pt = loc - observer->GetLocation();
+	if (!HasFix()) return false;
+	const FVector targ_pt = Location() - observer->GetLocation();
 	double radius = 0;
 
 	if (ship)
@@ -330,18 +374,14 @@ SimContact::Visible(const Ship* observer) const
 
 // +----------------------------------------------------------------------+
 
-void
-SimContact::Reset()
+void SimContact::Reset()
 {
-	if (Game::Paused()) return;
-
-	const float step_down = (float)(Game::FrameTime() / 10);
-
-	if (d_pas > 0)
-		d_pas -= step_down;
-
-	if (d_act > 0)
-		d_act -= step_down;
+    // Raw returns can also be advanced manually. Timestamped measurements
+    // already decay on the simulation clock and must not decay twice.
+    if (sampled || Game::Paused()) return;
+    const float Step = static_cast<float>(Game::FrameTime() / Game::DefaultTrackAge);
+    d_pas = FMath::Max(0.f, d_pas - Step);
+    d_act = FMath::Max(0.f, d_act - Step);
 }
 
 void SimContact::Merge(SimContact* c)
@@ -351,10 +391,22 @@ void SimContact::Merge(SimContact* c)
     const bool simultaneous = sampled && time == c->time;
     time = c->time;
     sampled = true;
-    loc = c->loc;
+    if (!simultaneous || c->error < error || (c->error == error &&
+        (c->loc.X < loc.X || (c->loc.X == loc.X && (c->loc.Y < loc.Y ||
+        (c->loc.Y == loc.Y && c->loc.Z < loc.Z)))))) {
+        loc = c->loc;
+        velocity = c->velocity;
+        error = c->error;
+    }
     probe = (simultaneous && probe) || c->probe;
-    d_pas = simultaneous ? FMath::Max(d_pas, c->d_pas) : c->d_pas;
-    d_act = simultaneous ? FMath::Max(d_act, c->d_act) : c->d_act;
+    if (c->d_pas > 0.f) {
+        d_pas = passiveTime == time ? FMath::Max(d_pas, c->d_pas) : c->d_pas;
+        passiveTime = time;
+    }
+    if (c->d_act > 0.f) {
+        d_act = activeTime == time ? FMath::Max(d_act, c->d_act) : c->d_act;
+        activeTime = time;
+    }
     AppendHistory();
 }
 
@@ -370,6 +422,8 @@ void
 SimContact::UpdateTrack()
 {
 	time = Game::GetGameTime();
+    if (d_pas > 0.f) passiveTime = time;
+    if (d_act > 0.f) activeTime = time;
     sampled = pending = true;
     AppendHistory();
 }

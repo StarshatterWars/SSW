@@ -125,6 +125,16 @@ void SFighterHUDDetails::DrawSensorTracks(Ship& Player, const FGeometry& Geometr
             FMath::Abs(Clip.X) > Clip.W || FMath::Abs(Clip.Y) > Clip.W) continue;
         const FVector2D Center = ToWidget(Clip);
         if (Center.ContainsNaN()) continue;
+        if (!Contact->HasFix())
+        {
+            // A hollow diamond replaces exact damage data on uncertain tracks.
+            const double R = FMath::Clamp(7. + Contact->Uncertainty() / 1000., 7., 24.);
+            TArray<FVector2D> Points { Center + FVector2D(0,-R), Center + FVector2D(R,0),
+                Center + FVector2D(0,R), Center + FVector2D(-R,0), Center + FVector2D(0,-R) };
+            FSlateDrawElement::MakeLines(Elements, Layer+1, Geometry.ToPaintGeometry(), Points,
+                ESlateDrawEffect::None, Color, true, 1.5f);
+            continue;
+        }
         const FVector2f Position(Center.X - 19.0, Center.Y - 23.0);
         const auto* Brush = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
         const auto Box = [&](int32 DrawLayer, float BarWidth, FLinearColor Tint)

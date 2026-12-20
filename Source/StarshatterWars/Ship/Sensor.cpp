@@ -262,6 +262,7 @@ void Sensor::ExecFrame(double seconds)
                 // update track:
                 if (c) {
                     c->loc = c_ship->GetLocation();
+                    c->velocity = c_ship->GetVelocity();
                     c->d_pas = 2.0f;
                     c->d_act = bHomeAirbase ? 0.0f : 2.0f;
 
@@ -306,7 +307,7 @@ void Sensor::ExecFrame(double seconds)
             if (contact->Age() <= 0 || c_life == 0) {
                 delete c_iter.removeItem();
             }
-            else if (contact->ConsumeObservation() && ship->GetIFF() >= 0 && ship->GetIFF() < 5) {
+            else if (contact->ConsumeObservation() && SharesPicture(ship->GetEMCON()) && ship->GetIFF() >= 0 && ship->GetIFF() < 5) {
                 // Publish only actual sensor samples, never the live transform of an aging contact.
                 SimContact* Shared = track_list.find(contact);
                 if (!Shared) {
@@ -599,6 +600,9 @@ Sensor::ProcessContact(Ship* c_ship, double az1, double az2)
             d_act,
             SENSOR_THRESHOLD);
 
+        const bool Friendly = ship->GetIFF() == c_ship->GetIFF();
+        if (!Friendly && !probescan && d_act > 0.)
+            d_act = SimContact::MaskReturn(d_act, min_range, c_ship->GetActiveDecoys().size());
         if (threat ||
             vis ||
             d_pas > SENSOR_THRESHOLD ||
@@ -622,7 +626,11 @@ Sensor::ProcessContact(Ship* c_ship, double az1, double az2)
 
             if (c)
             {
-                c->loc = c_ship->GetLocation();
+                const bool Precise = Friendly || vis || d_act > SENSOR_THRESHOLD;
+                c->loc = Precise ? c_ship->GetLocation() :
+                    SimContact::BearingEstimate(ship->GetLocation(), c_ship->GetLocation());
+                c->error = Precise ? 0. : 12500.;
+                c->velocity = Precise ? c_ship->GetVelocity() : FVector::ZeroVector;
                 c->d_pas = (float)d_pas;
                 c->d_act = (float)d_act;
                 c->probe = probescan;
@@ -1038,38 +1046,17 @@ SimObject* Sensor::AcquireActiveTargetForMissile()
 
 void Sensor::DoEMCON(int index)
 {
-    int e = GetEMCONPower(index);
-
-    if (power_level * 100 > e || emcon != index) {
-        if (e == 0) {
-            SetPowerOff();
-        }
-        else if (emcon != index) {
-            SetPowerOn();
-
-            if (power_level * 100 > e) {
-                SetPowerLevel(e);
-            }
-
-            if (emcon == 3) {
-                if (GetMode() < ESensorMode::PST)
-                    SetMode(ESensorMode::STD);
-                else
-                    SetMode(ESensorMode::CST);
-            }
-            else {
-                ESensorMode m = GetMode();
-                if (m < ESensorMode::PST && m > ESensorMode::PAS)
-                    SetMode(ESensorMode::PAS);
-                else if (m == ESensorMode::CST)
-                    SetMode(ESensorMode::PST);
-            }
-        }
-    }
-
-    emcon = index;
+    if (index < 1 || index > 3) return;
+    const bool Changed = emcon != index;
+    SimSystem::DoEMCON(index);
+    // Use the requested level, not the outgoing one. A steady level 3
+    // still allows the pilot to choose passive, ground map or ACM.
+    const bool Tracking = GetMode() == ESensorMode::CST || GetMode() == ESensorMode::PST;
+    if (index < 3)
+        SetMode(Tracking ? ESensorMode::PST : ESensorMode::PAS);
+    else if (Changed && IsPowerOn())
+        SetMode(Tracking ? ESensorMode::CST : ESensorMode::STD);
 }
-
 
 ESensorMode Sensor::GetNextSensorMode(ESensorMode Mode)
 {

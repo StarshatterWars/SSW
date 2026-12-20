@@ -2390,6 +2390,11 @@ Ship::GetNumContacts() const
 List<SimContact>&
 Ship::GetContactList()
 {
+    if (!Sensor::SharesPicture(GetEMCON())) {
+        if (sensor) return sensor->LocalPicture();
+        static List<SimContact> NoSensor;
+        return NoSensor;
+    }
 	if (region)
 		return region->GetTrackList(GetIFF());
 
@@ -2416,27 +2421,9 @@ Ship::FindContact(SimObject* s) const
 		return 0;
 	}
 
-	List<SimContact>* SearchList =
-		nullptr;
-
-	if (s->GetType() == ESimObject::SHIP)
-	{
-		Ship* TargetShip =
-			(Ship*)s;
-
-		if (region)
-		{
-			SearchList =
-				&region->GetTrackList(
-					TargetShip->GetIFF());
-		}
-	}
-
-	if (!SearchList)
-	{
-		SearchList =
-			&((Ship*)this)->GetContactList();
-	}
+    // Use the observer's picture. Looking up the target's own faction
+    // would reveal its self-report even without any friendly detections.
+    List<SimContact>* SearchList = &const_cast<Ship*>(this)->GetContactList();
 
 	ListIter<SimContact> c_iter =
 		*SearchList;

@@ -23,3 +23,103 @@ bool FSSWOpsTracking::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "SimRegion.h"
+#include "Sensor.h"
+#include "Ship.h"
+#include "ShipDesign.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsUncertainty,"Starshatter.Operations.Uncertainty",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsUncertainty::RunTest(const FString&)
+{
+    const FVector Origin(100,100,100);
+    const auto A = SimContact::BearingEstimate(Origin,Origin+FVector(27000,0,0));
+    const auto B = SimContact::BearingEstimate(Origin,Origin+FVector(47000,0,0));
+    TestTrue(TEXT("Same bin reveals no exact range"), A.Equals(B));
+    TestTrue(TEXT("Bearing retained"), (A-Origin).GetSafeNormal().Equals(FVector::ForwardVector));
+    TestEqual(TEXT("No decoys"),SimContact::MaskReturn(.4,24000.,0),.4);
+    TestEqual(TEXT("Burn through"),SimContact::MaskReturn(.4,1000.,2),.4);
+    TestTrue(TEXT("Countermeasure breaks weak lock"),SimContact::MaskReturn(.4,24000.,1)<.25);
+    TestTrue(TEXT("Uncertainty grows"),SimContact::ErrorRadius(0.,5.)>SimContact::ErrorRadius(0.,1.));
+    SimContact Radar,Passive,First,Second;
+    Radar.sampled=Passive.sampled=true;
+    Radar.time=Passive.time=100;
+    Radar.loc=FVector(27000,0,0);
+    Radar.d_act=.8f;
+    Passive.loc=A;
+    Passive.error=12500.;
+    Passive.d_pas=.9f;
+    First.Merge(&Radar); First.Merge(&Passive);
+    Second.Merge(&Passive); Second.Merge(&Radar);
+    TestTrue(TEXT("Precision wins either order"), First.loc.Equals(Radar.loc) && Second.loc.Equals(Radar.loc));
+    Passive.time=200;
+    First.Merge(&Passive);
+    TestEqual(TEXT("No radar refresh from passive"),First.activeTime,100u);
+    TestEqual(TEXT("Passive updated"),First.passiveTime,200u);
+    ShipDesign Hull;
+    Hull.type=static_cast<int>(CLASSIFICATION::FIGHTER);
+    Hull.radius=10.;
+    Ship Blue("Observer","",&Hull,1,0,nullptr,false);
+    Ship Red("Contact","",&Hull,2,0,nullptr,false);
+    struct FObservedRegion : SimRegion {
+        using SimRegion::SimRegion;
+        using SimRegion::UpdateTracking;
+    };
+    FObservedRegion Region(nullptr,"Observation test",SimRegion::REAL_SPACE);
+    Blue.SetRegion(&Region);
+    Red.SetRegion(&Region);
+    auto* SelfReport = new SimContact(&Red,2.f,2.f);
+    SelfReport->UpdateTrack();
+    Region.GetTrackList(2).append(SelfReport);
+    TestNull(TEXT("Enemy self-report invisible to observer"),Blue.FindContact(&Red));
+    auto* LocalReport = new SimContact(&Red,0.f,1.f);
+    LocalReport->UpdateTrack();
+    Region.GetTrackList(1).append(LocalReport);
+    TestTrue(TEXT("Own picture accessible"),Blue.FindContact(&Red)==LocalReport);
+    Blue.SetEMCON(1);
+    TestFalse(TEXT("Silent ship does not share reports"), Sensor::SharesPicture(Blue.GetEMCON()));
+    TestNull(TEXT("Shared track unavailable in radio silence"),Blue.FindContact(&Red));
+    Blue.SetEMCON(2);
+    TestTrue(TEXT("Network picture restored"),Blue.FindContact(&Red)==LocalReport);
+    LocalReport->time -= 11000;
+    Region.UpdateTracking(.1);
+    TestNull(TEXT("Region removes expired target"),Blue.FindContact(&Red));
+    Region.GetTrackList(1).destroy();
+    Region.GetTrackList(2).destroy();
+    Blue.SetRegion(nullptr);
+    Red.SetRegion(nullptr);
+    return true;
+}
+#endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsEmissionControl,"Starshatter.Operations.EmissionControl",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsEmissionControl::RunTest(const FString&)
+{
+    Sensor Radar;
+    Radar.SetEMCONPower(1,0);
+    Radar.SetEMCONPower(2,50);
+    Radar.SetEMCONPower(3,100);
+    Radar.DoEMCON(1);
+    TestFalse(TEXT("Authored silence powers down"),Radar.IsPowerOn());
+    Radar.DoEMCON(2);
+    TestTrue(TEXT("EMCON2 passive"),Radar.IsPowerOn() && Radar.GetMode()==ESensorMode::PAS);
+    TestTrue(TEXT("Half power"),FMath::IsNearlyEqual(Radar.GetPowerLevel(),50.));
+    Radar.DoEMCON(3);
+    TestTrue(TEXT("EMCON3 restores search"),Radar.GetMode()==ESensorMode::STD && Sensor::SharesPicture(3));
+    TestTrue(TEXT("Full power restored"),FMath::IsNearlyEqual(Radar.GetPowerLevel(),100.));
+    Radar.SetMode(ESensorMode::ACM);
+    Radar.DoEMCON(3);
+    TestTrue(TEXT("Manual mode persists"),Radar.GetMode()==ESensorMode::ACM);
+    Radar.SetMode(ESensorMode::CST);
+    Radar.DoEMCON(2);
+    TestTrue(TEXT("Silent track"),Radar.GetMode()==ESensorMode::PST);
+    Radar.DoEMCON(3);
+    TestTrue(TEXT("Combat scan restored"),Radar.GetMode()==ESensorMode::CST);
+    Radar.DoEMCON(1);
+    Radar.DoEMCON(3);
+    TestTrue(TEXT("Direct 1 to 3 restores power and tracking"),Radar.IsPowerOn() && Radar.GetMode()==ESensorMode::CST);
+    return true;
+}
+#endif

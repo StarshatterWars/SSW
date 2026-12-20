@@ -23,6 +23,7 @@
 #include "Sim.h"
 #include "Ship.h"
 #include "Sensor.h"
+#include "SimContact.h"
 #include "SimRegion.h"
 #include "SimElement.h"
 #include "Instruction.h"
@@ -3104,6 +3105,13 @@ void UMissionNavDlg::RefreshLiveNavigation()
         SyncSubPanels();
     }
     LiveContacts.Reset();
+    TMap<Ship*,SimContact*> Picture;
+    ListIter<SimContact> Reports = Player->GetContactList();
+    while (++Reports) {
+        SimContact* Report = Reports.value();
+        if (Report && Report->GetShip() && Report->Age() > 0.)
+            Picture.Add(Report->GetShip(),Report);
+    }
     ListIter<SimRegion> Regions = S->GetRegions();
     while (++Regions)
     {
@@ -3116,15 +3124,13 @@ void UMissionNavDlg::RefreshLiveNavigation()
         {
             Ship* Vessel = Ships.value();
             if (!Vessel || Vessel->IsDead()) continue;
-            // Friendly/neutral always. Hostiles if in the player's region (visible in 3D),
-            // on the sensor track list, or with element intel above KNOWN.
             const bool bFriendly = Vessel == Player || Vessel->GetIFF() == 0 || Vessel->GetIFF() == Player->GetIFF();
-            const bool bLocal = Region == PlayerRegion;
-            bool bTracked = false;
-            if (!bFriendly && Player->GetSensor())
-                bTracked = Player->GetSensor()->FindContact(Vessel) != nullptr;
-            const bool bIntel = Vessel->GetElement() && Vessel->GetElement()->GetIntelLevel() > EIntel::KNOWN;
-            if (!bFriendly && !bLocal && !bTracked && !bIntel) continue;
+            SimContact* Report = bFriendly ? nullptr : Picture.FindRef(Vessel);
+            const bool bCharted = Vessel->IsStatic() && Vessel->GetElement() &&
+                Vessel->GetElement()->GetIntelLevel() > EIntel::KNOWN;
+            if (!bFriendly && !Report && !bCharted) continue;
+            const FVector Position = Report ? Report->Location() : Vessel->GetLocation();
+            const bool bUnknown = Report && Report->GetIFF(Player) < 0;
             auto& Contact = LiveContacts.AddDefaulted_GetRef();
             Contact.Id = static_cast<uint32>(Vessel->GetIdentity());
             Contact.Name = ANSI_TO_TCHAR(Vessel->GetName());
@@ -3132,14 +3138,20 @@ void UMissionNavDlg::RefreshLiveNavigation()
             Contact.DesignName = Vessel->Design() ? ANSI_TO_TCHAR(Vessel->Design()->name) : Contact.ClassName;
             Contact.System = ANSI_TO_TCHAR(Region->GetSystem()->GetName());
             Contact.Sector = ANSI_TO_TCHAR(Region->GetName());
-            Contact.Location = OtherHand(Vessel->GetLocation());
+            if (bUnknown) {
+                Contact.Name = TEXT("Unidentified contact");
+                Contact.ClassName = TEXT("Unknown");
+                Contact.DesignName.Reset();
+            }
+            if (Report && !Report->HasFix()) Contact.Name += TEXT(" (estimated)");
+            Contact.Location = OtherHand(Position);
             Contact.bLocal = Region == PlayerRegion;
             Contact.bPlayer = Vessel == Player;
-            Contact.Distance = Contact.bLocal ? FVector::Distance(Player->GetLocation(), Vessel->GetLocation()) : 0;
+            Contact.Distance = Contact.bLocal ? FVector::Distance(Player->GetLocation(), Position) : 0;
             Contact.Type = Vessel->IsStatic() ? EMissionNavObjectType::Station
                 : Vessel->IsStarship() ? EMissionNavObjectType::Starship
                 : Vessel->IsDropship() ? EMissionNavObjectType::Fighter : EMissionNavObjectType::None;
-            Contact.Color = SFighterHUDDetails::IdentificationColor(Vessel->GetIFF(), Player->GetIFF());
+            Contact.Color = SFighterHUDDetails::IdentificationColor(bUnknown ? -1000 : Vessel->GetIFF(), Player->GetIFF());
         }
     }
     // Stable order keeps rows and scroll position steady while ships move.

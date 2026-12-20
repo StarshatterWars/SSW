@@ -53,6 +53,8 @@ public:
 	virtual void       DoEMCON(int emcon);
 
 	virtual void       ClearAllContacts();
+    List<SimContact>& LocalPicture() { return contacts; }
+    static bool SharesPicture(int Level) { return Level >= 2; }
 
 	virtual ESensorMode  GetMode() const { return mode; }
 	virtual void       SetMode(ESensorMode m);

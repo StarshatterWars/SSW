@@ -1271,8 +1271,8 @@ SimRegion::UpdateTracking(double seconds)
 
     (void)seconds;
 
-    // Legacy UpdateTracks: expire owned shared sensor records, then reset
-    // their per-frame detection state before sensors contribute new readings.
+    // Channel confidence decays from measurement time. Expire old tracks
+    // before sensors contribute new readings.
     for (int IFF = 0; IFF < 5; ++IFF) {
         ListIter<SimContact> Tracks = track_database[IFF];
         while (++Tracks) {
@@ -1283,56 +1283,12 @@ SimRegion::UpdateTracking(double seconds)
                 ? (ContactShip->GetRegion() != this || IsDeadShip(ContactShip))
                 : (!ContactShot || ContactShot->GetLife() <= 0);
             if (Contact->Age() <= 0 || bLost) delete Tracks.removeItem();
-            else Contact->Reset();
+
         }
     }
 
-    for (int i = 0; i < ships.size(); ++i)
-    {
-        Ship* observer = ships[i];
-
-        if (!observer || IsDeadShip(observer))
-        {
-            continue;
-        }
-
-        Sensor* sensor = observer->GetSensor();
-
-        if (!sensor)
-        {
-            continue;
-        }
-
-        for (int j = 0; j < ships.size(); ++j)
-        {
-            Ship* target = ships[j];
-
-            if (!target || target == observer)
-            {
-                continue;
-            }
-
-            if (IsDeadShip(target))
-            {
-                continue;
-            }
-
-            UE_LOG(LogTemp, VeryVerbose,
-                TEXT("[SimRegion::UpdateTracking] PAIR] Region='%hs' Observer='%hs' Target='%hs' ObserverIFF=%d TargetIFF=%d"),
-                GetName(),
-                observer ? observer->GetName() : "NULL",
-                target ? target->GetName() : "NULL",
-                observer ? observer->GetIFF() : -1,
-                target ? target->GetIFF() : -1);
-
-            observer->FindContact(target);
-
-            UE_LOG(LogTemp, VeryVerbose,
-                TEXT("[SimRegion::UpdateTracking] CONTACTS Observer='%hs' Contacts=%d"),
-                observer->GetName(),
-                observer->GetContactList().size());
-        }
-    }
+    // Sensor::ExecFrame publishes observations. A discarded FindContact
+    // for every observer/target pair cannot change the shared picture.
 }
 
 // +--------------------------------------------------------------------+
