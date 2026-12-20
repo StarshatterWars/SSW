@@ -86,6 +86,7 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         TestTrue(TEXT("Complete the two-degree turn without a full revolution"),
             FMath::Abs(FMath::FindDeltaAngleRadians(TurretYawStep(From,-From,.1),-From))<.000001);
     }
+    int32 FixedRails=0;
     int32 CheckedBarrels=0;
     int32 MountedTurrets=0;
     int32 Dorsal=0,Ventral=0,Equator=0;
@@ -262,6 +263,19 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
             const auto* Mount = Cast<UShipWeaponMountComponent>(Actor->NativeWeaponHardpoints[Index].Get());
             if (!Mount || !Mount->RuntimeWeapon || !Mount->RuntimeWeapon->Design()) continue;
             const auto* WeaponDef = Mount->RuntimeWeapon->Design();
+            if (WeaponDef->name=="Mk7 Interceptor")
+            {
+                const auto* Launcher=Mount->RuntimeWeapon;
+                for (int B=0;B<Launcher->GetTurretBarrelCount();++B)
+                {
+                    FVector Point;
+                    Camera Rail;
+                    const FVector Expected=MountedWeaponGeometry::Station(Runtime,Launcher->GetTurretBarrelOffset(B));
+                    if (TestTrue(TEXT("Mk7 rail resolves"),Actor->GetSimulationWeaponMuzzle(Runtime.GetCam(),Launcher,B,Point,Rail)))
+                        TestTrue(FString(Entry.Definition)+TEXT(" Mk7 rail aligns"),Point.Equals(Expected,.01));
+                    ++FixedRails;
+                }
+            }
             if (!WeaponDef->turret.length()) continue;
 
             const FString Label = FString(Entry.Definition) + TEXT(" ") + ANSI_TO_TCHAR(WeaponDef->name.data());
@@ -671,6 +685,7 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         }
         AddInfo(FString::Printf(TEXT("%s: main=%d rcsFX=%d nav=%d"),Entry.Definition,Engines,Thrusters,Lights));
     }
+    TestEqual(TEXT("Fixed Mk7 rail count"),FixedRails,35);
     TestTrue(TEXT("All known turret mounts exercised"),MountedTurrets>=231);
     AddInfo(FString::Printf(TEXT("Fleet barrels checked %d"),CheckedBarrels));
     AddInfo(FString::Printf(TEXT("Fleet mounts checked on %d hulls, %d mounted turrets"), MountShips, MountedTurrets));

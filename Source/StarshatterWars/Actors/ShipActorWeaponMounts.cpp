@@ -231,6 +231,15 @@ bool AShipActor::GetRuntimeWeaponMuzzleTransform(const Weapon* InWeapon,int32 Mu
         const UShipWeaponMountComponent* Mount=Cast<UShipWeaponMountComponent>(Base.Get());
         if (Mount && Mount->IsBoundTo(InWeapon))
         {
+            // Fixed interceptor rails are ship-space points, independent of steering.
+            if (RuntimeShip && InWeapon->Design() && InWeapon->Design()->name=="Mk7 Interceptor" &&
+                Mount->LegacyMuzzles.IsValidIndex(MuzzleIndex))
+            {
+                const FVector P=MountedWeaponGeometry::Local(*RuntimeShip,Mount->LegacyMuzzles[MuzzleIndex]);
+                OutTransform=Mount->GetComponentTransform();
+                OutTransform.SetLocation(GetActorLocation()+GetActorQuat().RotateVector(FVector(P.Z,P.X,P.Y)*GetPresentationUnitsPerMeter()));
+                return true;
+            }
             // Static markers cannot follow an articulated gun's yaw and pitch.
             if (!Mount->bLoadoutHardpoint)
                 if (auto* Gun=Mount->GetTurretVisualActor(); Gun && Gun->GetMuzzleTransform(MuzzleIndex,OutTransform))

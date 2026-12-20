@@ -909,6 +909,8 @@ SimShot* Weapon::FireBarrel(int n)
     // Aim can change between Orient and this individual barrel release.
     if (design->turret.length())
         muzzle_pts[n] = MountedWeaponGeometry::Muzzle(*ship,aim_cam,mount_rel,rel_pts[n]);
+    else if (design->name=="Mk7 Interceptor")
+        muzzle_pts[n] = MountedWeaponGeometry::Station(*ship,rel_pts[n]);
     FVector shotpos = muzzle_pts[n];
     Camera NativeRail;
     const bool HasNativeMuzzle=ship->GetNativeWeaponMuzzle(this,n,shotpos,NativeRail);
@@ -1200,7 +1202,9 @@ void Weapon::Orient(const Physical* rep)
         for (int i = 0; i < nbarrels; i++)
         {
             // muzzle_pts = ShipLoc + (ShipRot * rel_pt)
-            muzzle_pts[i] = ShipLoc + ShipRotM.TransformVector(rel_pts[i]);
+            muzzle_pts[i] = ship && design->name=="Mk7 Interceptor"
+                ? MountedWeaponGeometry::Station(*ship,rel_pts[i])
+                : ShipLoc + ShipRotM.TransformVector(rel_pts[i]);
 
             if (visible_stores[i])
             {

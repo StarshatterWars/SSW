@@ -368,7 +368,10 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
                 break;
             }
         }
-        if (Now - Started > FMath::Max(180.0, ExpectedFlightSeconds + 120.0))
+        // An isolated film run can spend several minutes building its first asset registry.
+        // Keep that startup allowance separate from the measured flight duration.
+        const double StartupLimit = FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")) ? 420.0 : 180.0;
+        if (Now - Started > FMath::Max(StartupLimit, ExpectedFlightSeconds + 120.0))
         {
             UE_LOG(LogTemp, Error, TEXT("[SpaceMissionQA] Standalone mission %d did not complete the measurement."),
                 MissionId);
