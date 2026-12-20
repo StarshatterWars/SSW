@@ -22,7 +22,7 @@ Local PTU change 13416434. The [earlier inventory](OrionGridAndPlanetStudy.md) a
 
 ## 2. Kerbal Space Program
 
-Steam build 03190. REA managed metadata summary for Assembly-CSharp.dll, independently checked with a .NET PEReader scan of method bodies. Only selected type and field references were followed. The complete REA response exceeded its transport limit. The local scan read metadata tokens without loading game code. [Physics.cfg](<C:/Program Files (x86)/Steam/steamapps/common/Kerbal Space Program/Physics.cfg#L334>) defines distinct values for loading a vessel and changing its physics state.
+Steam version 1.12.5, build 03190. REA managed metadata summary for Assembly-CSharp.dll, independently checked with a .NET PEReader scan of method bodies. Only selected type and field references were followed. The complete REA response exceeded its transport limit. The local scan read metadata tokens without loading game code. [Physics.cfg](<C:/Program Files (x86)/Steam/steamapps/common/Kerbal Space Program/Physics.cfg#L334>) defines distinct values for loading a vessel and changing its physics state.
 
 | Situation | Load | Unload | Unpack | Pack |
 |---|---:|---:|---:|---:|
@@ -34,6 +34,7 @@ These are raw config values. In flight, the configured pack distance exceeds the
 
 | Managed method RVAs | References observed |
 |---|---|
+| 11A18C | OrbitPhysicsManager.LateUpdate references GetSituationRanges, pack, unpack, GoOnRails and GoOffRails. This ties the configuration to a physics transition path. |
 | 246ED0, 244CD8, 244E20 | Vessel.Update uses situation-specific load and unload values. GoOnRails references Pack. GoOffRails references Unpack and frame velocity changes. |
 | 118A04, 118FA8, 119378 | OrbitDriver tracks state vectors, evaluates them at universal time and handles sphere-of-influence transitions. |
 | 25866C, 258138 | VesselPrecalculate references next orbital position, velocity and post-integration velocity correction. |
