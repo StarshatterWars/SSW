@@ -332,7 +332,6 @@ bool FSSWOpsRetarget::RunTest(const FString&)
         Contact.SetRegion(&Region);
         Contact.MoveTo(Smart.GetLocation()+Smart.GetCam().vpn()*Range);
         auto* Track=new SimContact(&Contact,0.f,1.f);
-        Track->loc=Contact.GetLocation();
         Track->UpdateTrack();
         Region.GetTrackList(1).append(Track);
     };
@@ -342,6 +341,14 @@ bool FSSWOpsRetarget::RunTest(const FString&)
     TestTrue(TEXT("Existing seeker assignment"),Smart.HasSeekerAssignment(&Red));
     TestTrue(TEXT("Contact eligible"),SSWSalvo::AuthorizeAISalvo(&Launcher,&Red2,&Round,true));
     TestTrue(TEXT("Visible hostile"),Launcher.FindContact(&Red2) && Launcher.FindContact(&Red2)->GetIFF(&Launcher)==2);
+    TestTrue(TEXT("Ship measurement is at target"),Launcher.FindContact(&Red2) &&
+        Launcher.FindContact(&Red2)->Location().Equals(Red2.GetLocation(),.01));
+    SimContact Bearing(&Red2,1.f,0.f);
+    Bearing.error=12500.;
+    Bearing.loc=SimContact::BearingEstimate(Launcher.GetLocation(),Red2.GetLocation());
+    const FVector Bin=Bearing.loc;
+    Bearing.UpdateTrack();
+    TestTrue(TEXT("Passive track stays in range bin"),Bearing.Location().Equals(Bin) && !Bearing.HasFix());
     Red.DestroyForTest();
     static_cast<SeekerAI*>(Smart.GetDirector())->FindObjective();
     static_cast<SeekerAI*>(Simple.GetDirector())->FindObjective();
@@ -350,6 +357,31 @@ bool FSSWOpsRetarget::RunTest(const FString&)
     TestTrue(TEXT("Threat list updated"),Red2.GetThreatList().contains(&Smart));
     Smart.SeekTarget(nullptr); Simple.SeekTarget(nullptr);
     Region.GetTrackList(1).destroy();
+    return true;
+}
+#endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsMovingReport,"Starshatter.Operations.MovingReport",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsMovingReport::RunTest(const FString&)
+{
+    WeaponDesign Design;
+    Design.name="Moving test"; Design.life=30.f; Design.speed=5000.f;
+    SimShot Missile(FVector(500,700,900),Camera(),&Design,nullptr);
+    Missile.SetVelocity(FVector(4500,25,0));
+    SimContact Local(&Missile,0.f,1.f), Shared(&Missile,0.f,0.f);
+    Local.UpdateTrack();
+    Shared.Merge(&Local);
+    TestTrue(TEXT("Position captured at scan"),Shared.Location().Equals(Missile.GetLocation(),.1));
+    TestTrue(TEXT("Velocity sent to shared picture"),Shared.EstimatedVelocity().Equals(Missile.GetVelocity()));
+    Missile.MoveTo(FVector(99999,0,0));
+    Missile.SetVelocity(FVector(0,0,-1000));
+    TestFalse(TEXT("Unobserved turn stays hidden"),Shared.EstimatedVelocity().Equals(Missile.GetVelocity()));
+    TestFalse(TEXT("No live position leak"),Shared.Location().Equals(Missile.GetLocation(),.1));
+    Local.UpdateTrack();
+    TestTrue(TEXT("Next scan corrects position"),Local.Location().Equals(Missile.GetLocation(),.1));
+    TestTrue(TEXT("Next scan corrects velocity"),Local.EstimatedVelocity().Equals(Missile.GetVelocity()));
     return true;
 }
 #endif

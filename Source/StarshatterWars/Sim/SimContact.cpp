@@ -421,7 +421,15 @@ SimContact::ClearTrack()
 void
 SimContact::UpdateTrack()
 {
-	time = Game::GetGameTime();
+    // Capture both components of a precise measurement at the same scan.
+    // Bearing-only contacts retain the range bin supplied by the sensor.
+    if (!ship && !shot) return;
+    if (error == 0.) {
+        loc = ship ? ship->GetLocation() : shot->GetLocation();
+        velocity = ship ? ship->GetVelocity() : shot->GetVelocity();
+    }
+    else velocity = FVector::ZeroVector;
+    time = Game::GetGameTime();
     if (d_pas > 0.f) passiveTime = time;
     if (d_act > 0.f) activeTime = time;
     sampled = pending = true;

@@ -261,8 +261,8 @@ void Sensor::ExecFrame(double seconds)
 
                 // update track:
                 if (c) {
-                    c->loc = c_ship->GetLocation();
-                    c->velocity = c_ship->GetVelocity();
+                    c->error = 0.;
+                    c->probe = false;
                     c->d_pas = 2.0f;
                     c->d_act = bHomeAirbase ? 0.0f : 2.0f;
 
@@ -627,10 +627,9 @@ Sensor::ProcessContact(Ship* c_ship, double az1, double az2)
             if (c)
             {
                 const bool Precise = Friendly || vis || d_act > SENSOR_THRESHOLD;
-                c->loc = Precise ? c_ship->GetLocation() :
-                    SimContact::BearingEstimate(ship->GetLocation(), c_ship->GetLocation());
+                if (!Precise)
+                    c->loc = SimContact::BearingEstimate(ship->GetLocation(), c_ship->GetLocation());
                 c->error = Precise ? 0. : 12500.;
-                c->velocity = Precise ? c_ship->GetVelocity() : FVector::ZeroVector;
                 c->d_pas = (float)d_pas;
                 c->d_act = (float)d_act;
                 c->probe = probescan;
@@ -735,7 +734,7 @@ void Sensor::ProcessContact(SimShot* c_shot, double az1, double az2)
 
             // update track:
             if (c) {
-                c->loc = c_shot->GetLocation();
+                c->error = 0.;
                 c->d_pas = (float)d_pas;
                 c->d_act = (float)d_act;
 
