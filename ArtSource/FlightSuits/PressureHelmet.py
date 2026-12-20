@@ -16,7 +16,7 @@ def make(size):
     b.context.view_layer.update()
     skin=BVHTree.FromPolygons([(face.matrix_world@v.co)*100 for v in face.data.vertices],[p.vertices[:] for p in face.data.polygons])
     b.context.scene.unit_settings.scale_length=.01
-    mats=[b.data.materials.new(n) for n in ['PressureShell','Faceplate','Seal','Branch','Titanium','Indicator']]
+    mats=[b.data.materials.new(n) for n in ['PressureShell','Faceplate','Seal','Branch','Titanium','Indicator','Callsign','Squadron','Carrier']]
     pieces=[]
     def surface(name,verts,faces,slots):
         m=b.data.meshes.new(name);m.from_pydata(verts,[],faces);m.update()
@@ -34,7 +34,13 @@ def make(size):
     rings=[(-14,8.7,11,7.7),(-13.65,9,11.6,8),(-13,9.1,12.8,8.4),(-12.8,9.3,13.1,8.6),(-11,10.2,15.4,9.1),(-10,10.5,16.4,9.5),(-9.65,10.7,16.7,9.6),(-9.3,10.8,16.9,9.7),(-8,11.1,17.4,10.1),(-6,11.4,17.8,10.6),(-3,11.7,18,10.9),(0,11.8,17.8,11),(3,11.75,17.2,10.8),(5,11.6,16.6,10.4),(7.3,11.1,15.6,9.6),(7.7,11.1,15.5,9.5),(8.1,11.2,15.8,9.5),(8.5,11.1,15.7,9.4),(9,10.8,15,9),(9.45,10.7,14.75,8.75),(10.5,10,13.5,8),(11.7,8.9,12,7),(12.8,7.6,10.6,5.9),(13.8,5.7,8.5,4.1),(14.5,3.6,6.3,2.1),(14.9,1.5,3.9,-.4),(15,.15,2.3,-1.9)]
     def pt(r,a,off=0):
         z,w,f,g=r
-        return ((w+off)*sin(a)*(.966 if zuri else 1),(g-f)/2-((f+g)/2+off)*cos(a),z+z0+(4.3*min(1,max(0,(-z-7)/7))*min(1,max(0,1.4-1.55*cos(a))) if zuri else 0))
+        # The head rotates inside the pressure collar. Flare the nape over the
+        # collar, tapering into the crown without moving the clear faceplate.
+        rear=max(0.,min(1.,.72-.77*cos(a)))
+        flare=max(0.,min(1.,(-z+1.)/11.))
+        g+=rear*flare*5.1
+        w+=rear*flare*(1.8 if zuri else 3.1)
+        return ((w+off)*sin(a)*(.966 if zuri else 1),(g-f)/2-((f+g)/2+off)*cos(a),z+z0+((4.3 if zuri else 3.9)*min(1,max(0,(-z-7)/7))*min(1,max(0,1.4-1.55*cos(a)))))
     v=[];fs=[];ids=[]
     n=96
     for j,r in enumerate(rings):
@@ -46,6 +52,10 @@ def make(size):
             t=min(i,n-1-i)
             visor=8<=j<=14 and t<17
             k=1 if visor else 2 if ((7<=j<=15 and t<18) or j in [1,2,6,16]) else 3 if j in [3,19] or (8<=t<=9 and j>19) else 0
+            # Flush, curved paint areas. Rear name and side roundels clear
+            # the faceplate and the raised headset hardware.
+            if 11<=j<=12 and 39<=i<57:k=6
+            if 11<=j<=13 and 30<=t<38:k=7 if i<48 else 8
             ids.append(k)
     fs.append(tuple(range(len(v)-n,len(v))));ids.append(0)
     surface('Shell',v,fs,ids)
@@ -69,9 +79,9 @@ def make(size):
             part((x+s*1.38,-2+2.96*sin(t),-1.25+2.96*cos(t)),(.34,.34,.15),4,.035,(0,pi/2,0),True)
         for j in range(-2,3):
             part((x+s*1.68,-2,-1.25+j*.53),(.17,2.65-.24*abs(j),.22),2,.05)
-        part((x*.90,-2,-6.55),(1.25,4.5,4.1),0,.32,(.28,0,0))
-        part((x*.95,-2.4,-6.4),(.43,3.4,1.72),2,.14,(.28,0,0))
-        part((x*.98,-2.4,-6.4),(.18,2.15,.32),5,.045,(.28,0,0))
+        part((x*(.90 if zuri else 1.06),-2,-6.55),(1.25,4.5,4.1),0,.32,(.28,0,0))
+        part((x*(.95 if zuri else 1.11),-2.4,-6.4),(.43,3.4,1.72),2,.14,(.28,0,0))
+        part((x*(.98 if zuri else 1.14),-2.4,-6.4),(.18,2.15,.32),5,.045,(.28,0,0))
         part((x*.85,-8,-9),(1.8,4,2.3),0,.36,(.15,0,-s*.26))
     part((0,-15.5,-11.25),(8.2,2.5,3.05),0,.49,(-.33,0,0))
     part((0,-16.6,-11.22),(6.9,.58,1.96),2,.16,(-.33,0,0))
@@ -88,7 +98,12 @@ def make(size):
         axis=max(range(3),key=lambda i:abs(p.normal[i]))
         for i in p.loop_indices:
             v=m.data.vertices[m.data.loops[i].vertex_index].co-V((0,0,z0))
-            uv.data[i].uv=(.5+v[(axis+1)%3]/46,.5+v[(axis+2)%3]/46)
+            if p.material_index>=6:
+                row,col=divmod(m.data.loops[i].vertex_index,n)
+                left,width,height={6:(39,18,6),7:(30,8,8),8:(58,8,8)}[p.material_index]
+                assert left<=col<=left+width and 10<=row<=13
+                uv.data[i].uv=((col-left)/width,(v.z+3)/height)
+            else:uv.data[i].uv=(.5+v[(axis+1)%3]/46,.5+v[(axis+2)%3]/46)
     m.name='SM_'+size+'_PressureHelmet'
     hits=skin.overlap(BVHTree.FromPolygons([v.co for v in m.data.vertices],[p.vertices[:] for p in m.data.polygons]))
     print('DATA',size,len(hits),len(m.data.vertices),flush=True)

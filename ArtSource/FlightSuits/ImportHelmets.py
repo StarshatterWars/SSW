@@ -65,13 +65,67 @@ for path in sorted((base/'Rig').glob('SM_*PressureHelmet.fbx')):
     slots=helmet.get_editor_property('static_materials')
     names=[str(s.get_editor_property('material_slot_name')) for s in slots]
     u.log('RIG_IMPORT slots '+str(names))
-    expected=['PressureShell','Faceplate','Seal','Branch','Titanium','Indicator']
+    expected=['PressureShell','Faceplate','Seal','Branch','Titanium','Indicator','Callsign','Squadron','Carrier']
     assert set(expected)==set(names)
-    for i,n in enumerate(names):helmet.set_material(i,mats[expected.index(n)])
+    for i,n in enumerate(names):helmet.set_material(i,mats[expected.index(n) if expected.index(n)<6 else 0])
     save(helmet)
     name=path.stem.replace('SM_','SM_Marakan_')
     other=run(path,name,opt)
-    for i,n in enumerate(names):other.set_material(i,mats[expected.index(n)])
+    for i,n in enumerate(names):other.set_material(i,mats[expected.index(n) if expected.index(n)<6 else 0])
     other.set_material(names.index('Branch'),red)
     other.set_material(names.index('Indicator'),brass)
     save(other)
+
+def carrier_paint(name,path):
+    tex=run(path,'T_Carrier_'+name)
+    save(tex)
+    instance=make('MI_Carrier_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew)
+    mat.set_material_instance_parent(instance,u.load_asset(dest+'/M_SSWUniform'))
+    for param,value in [('Fabric',tex),('Stitch',u.load_asset(dest+'/T_Squadron_N')),('Finish',u.load_asset(dest+'/T_Squadron_ORM'))]:
+        assert value
+        mat.set_material_instance_texture_parameter_value(instance,param,value)
+    mat.update_material_instance(instance)
+    save(instance)
+carrier_paint('Orion',base.parent/'SquadronIcons/CV6-Orion-Patch.png')
+carrier_paint('Archon',base/'Insignia/Ships/Alliance_Archon_71.png')
+carrier_paint('Manticore',base/'Insignia/Ships/Marakan_Manticore_7A4.png')
+
+def helmet_paint():
+    # Paint directly on an intact shell. Keep the shell's metal, colour and
+    # roughness outside the design, including transparent pixels inside it.
+    m=make('M_HelmetPaint',u.Material,u.MaterialFactoryNew)
+    mat.delete_all_material_expressions(m)
+    def node(kind,x,y,**props):
+        e=mat.create_material_expression(m,getattr(u,'MaterialExpression'+kind),x,y)
+        e.set_editor_properties(props)
+        return e
+    def link(a,b,inp,out=''):
+        assert mat.connect_material_expressions(a,out,b,inp),(a,b,inp)
+    def output(e,prop):
+        assert mat.connect_material_property(e,'',getattr(u.MaterialProperty,'MP_'+prop))
+    tex=node('TextureSampleParameter2D',-950,-300,parameter_name='Fabric',texture=u.load_asset(dest+'/T_Carrier_Archon'))
+    uv=node('TextureCoordinate',-1250,100)
+    centre=node('Constant2Vector',-1250,280,r=.5,g=.5)
+    disc=node('SphereMask',-930,120,attenuation_radius=.488,hardness_percent=99.)
+    link(uv,disc,'A')
+    link(centre,disc,'B')
+    # The embroidered squadron atlas is RGB. Carrier artwork has native alpha.
+    choice=node('LinearInterpolate',-610,60)
+    link(tex,choice,'A','A')
+    link(disc,choice,'B')
+    link(node('ScalarParameter',-920,390,parameter_name='Roundel',default_value=0.),choice,'Alpha')
+    paint=node('LinearInterpolate',-260,-190)
+    link(node('Constant3Vector',-590,-450,constant=u.LinearColor(.033,.044,.053,1)),paint,'A')
+    link(tex,paint,'B','RGB')
+    # Callsigns use a white-on-black text mask from the pilot's canvas.
+    mask=node('LinearInterpolate',-420,570)
+    link(choice,mask,'A')
+    link(tex,mask,'B','R')
+    link(node('ScalarParameter',-800,680,parameter_name='Lettering',default_value=0.),mask,'Alpha')
+    link(mask,paint,'Alpha')
+    output(paint,'BASE_COLOR')
+    output(node('Constant',-230,150,r=.45),'ROUGHNESS')
+    output(node('Constant',-230,300,r=.33),'METALLIC')
+    mat.recompile_material(m)
+    save(m)
+helmet_paint()

@@ -45,8 +45,17 @@ def alliance_patch(arm,x,z,X,H):
     axial=(X-305)*.6-(H-1325)*.8
     radial=(X-305)*.8+(H-1325)*.6
     u=((z+16)*.88-radial*.475)/112
-    v=(axial+13)/118
+    v=(axial+127)/118
     return arm&(x>0)&(radial*.88+(z+16)*.475>25)&(u*u+v*v<.25)
+
+def blue_back(image,x,H,z,key):
+    # Carry the blue back up to the sewn panel boundary instead of painting
+    # a height band across creased cloth. Extend into empty UV padding only.
+    back=(key>0)&(key<=590)&(H>=1555)&(abs(x)<155)&(z<0)
+    mask=back|((key==0)&(cv2.dilate(back.astype('uint8'),np.ones((4,4),np.uint8))>0))
+    grey=image[mask].astype('f').mean(axis=1,keepdims=True)
+    image[mask]=np.clip(grey*np.array([1.29,.81,.51]),0,255)
+    return mask
 
 def finish(auxiliary=None):
     from Uniforms import coords,prepare
@@ -77,8 +86,9 @@ def finish(auxiliary=None):
             if faction=='Alliance':
                 axial=(X-305)*.6-(H-1325)*.8
                 radial=(X-305)*.8+(H-1325)*.6
+                blue_back(image,x,H,z,key)
                 side=arm&(x<0)&(radial*.88+(z+16)*.475>25)
-                mount(image,root,'CV6-Orion',side,.5+((z+16)*.88-radial*.475)/112,.5+(axial+13)/118)
+                mount(image,root,'CV6-Orion',side,.5+((z+16)*.88-radial*.475)/112,.5+(axial+127)/118)
             cv2.imwrite(str(path),image.astype('uint8'))
 
 if __name__=="__main__":finish()

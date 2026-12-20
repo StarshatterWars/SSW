@@ -25,6 +25,7 @@ TArray<FString> ReadOrionRosterSquadrons();
 TSoftClassPtr<class ANpcPilotCharacter> ResolveOrionNpcPilotCharacter(FName Callsign);
 FName ResolveOrionNpcPilotCallsignForPresenter(const FString& Presenter);
 FText ResolveOrionNpcPilotName(FName Callsign);
+FName ResolveOrionNpcSquadron(FName Callsign);
 FName ResolveOrionNpcPilotCallsign(const Ship& Fighter, UGameInstance* Instance);
 
 void FillOrionRosterTable(SVerticalBox& Table, TConstArrayView<FSortieRow> Rows, bool bPopup = false);

@@ -1,4 +1,7 @@
 #include "MissionBriefingDlg.h"
+#include "Materials/MaterialInterface.h"
+#include "MaterialShared.h"
+#include "Engine/Texture.h"
 #include "Rendering/DrawElements.h"
 #include "Widgets/SLeafWidget.h"
 #include "OrionSortieBoard.h"
@@ -1989,10 +1992,12 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
     if (MissionSceneFadeSince >= 0.0)
     {
         const float Fade = FMath::Clamp(static_cast<float>((Now - MissionSceneFadeSince) / .45), 0.f, 1.f);
-        if (MissionSceneCover.IsValid()) MissionSceneCover->SetRenderOpacity(1.f - Fade);
+        if (MissionSceneCover.IsValid())
+            MissionSceneCover->SetRenderOpacity(1.f - FMath::SmoothStep(0.f, 1.f, Fade));
         if (Fade < 1.f) return;
     }
-    else if (!IsMissionCameraReady(GetOwningPlayer(), Now))
+    else if (!IsMissionCameraReady(GetOwningPlayer(), Now) ||
+        (bBriefingWaitingForSceneReveal && !BriefingMaterialsReady(FPlatformTime::Seconds())))
     {
         return;
     }
@@ -2002,7 +2007,26 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
         if (MissionSceneCover.IsValid())
         {
             MissionLoadProgress = 1.f;
+            if (bBriefingWaitingForSceneReveal)
+                if (auto* Owner = GetOwningPlayer(); Owner && Owner->PlayerCameraManager)
+                    Owner->PlayerCameraManager->SetManualCameraFade(1.f, FLinearColor::Black, false);
             MissionSceneFadeSince = Now;
+            // Let groom LOD and streaming settle at the actual close-up distance.
+            // Evaluate a stationary cut under cover, without playing dialogue.
+            if (bBriefingWaitingForSceneReveal && !bGroundBriefingRoom)
+            {
+                auto* Sequence = OrionBriefingSequence.Get();
+                if (auto* Player = Sequence ? Sequence->GetSequencePlayer() : nullptr)
+                {
+                    auto* Origin = NewObject<UDefaultLevelSequenceInstanceData>(Sequence);
+                    Origin->TransformOrigin = OrionBriefingOrigin;
+                    Sequence->DefaultInstanceData = Origin;
+                    Sequence->bOverrideInstanceData = true;
+                    Player->SetPlaybackPosition(FMovieSceneSequencePlaybackParams(
+                        Player->GetStartTime().Time, EUpdatePositionMethod::Jump));
+                    MissionSceneFadeSince += 1.25;
+                }
+            }
             return;
         }
     }
@@ -2048,6 +2072,12 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
     if (bBriefingWaitingForSceneReveal)
     {
         bBriefingWaitingForSceneReveal = false;
+        if (auto* Owner = GetOwningPlayer())
+        {
+            Owner->SetIgnoreMoveInput(false);
+            if (Owner->PlayerCameraManager)
+                Owner->PlayerCameraManager->StartCameraFade(1.f, 0.f, .55f, FLinearColor::Black, false, false);
+        }
         if (auto* PC = GetOwningPlayer())
             if (auto* Walker = Cast<AStarshatterWarsCharacter>(OrionReadyingPawn.Get()); Walker && PC->GetPawn() == Walker)
                 StartOrionBriefing(*PC, *Walker);
@@ -2090,6 +2120,69 @@ void UMissionBriefingDlg::CheckStoryFlightEnding()
                 LiveSim && LiveSim->GetMission() == MissionPtr && !LiveSim->IsComplete())
                 MissionPtr->EndFromScript(Outcome);
         }), 8.0f, false);
+}
+
+bool UMissionBriefingDlg::BriefingMaterialsReady(double Now)
+{
+    // Bound failed imports without revealing placeholder materials.
+    if (Now - BriefingWarmupStart > 90.)
+    {
+        UE_LOG(LogTemp, Error, TEXT("[OrionBriefing] Timed out awaiting %d materials and %d textures"),
+            BriefingMaterials.Num(), BriefingTextures.Num());
+        FailMissionStartup();
+        return false;
+    }
+    TArray<UTexture*> Textures;
+    for (auto It = BriefingMaterials.CreateIterator(); It; ++It)
+    {
+        if (UMaterialInterface* Material = It->Get())
+        {
+            // A usable active shader map can coexist with unfinished editor
+            // permutations. Never synchronously compile those during a fade.
+            if (FApp::CanEverRender())
+            {
+                const FMaterialResource* Resource = Material->GetMaterialResource(GMaxRHIShaderPlatform);
+                const FMaterialShaderMap* Map = Resource ? Resource->GetGameThreadShaderMap() : nullptr;
+                if (Resource && (!Map || !Map->IsValidForRendering())) continue;
+                if (!Resource && Material->IsCompiling()) continue;
+            }
+            Textures.Reset();
+            Material->GetUsedTextures(Textures);
+            for (UTexture* Texture : Textures)
+            {
+                // Runtime render targets and live media are produced on demand.
+                if (!IsValid(Texture) || !Texture->IsAsset() || !Texture->IsA<UTexture2D>() || BriefingTextures.Contains(Texture)) continue;
+                // Do not pin every high-resolution mip on a memory-limited GPU.
+                // Streaming can refine the texture after its initial resource is live.
+                BriefingTextures.Add(Texture);
+            }
+        }
+        It.RemoveCurrent();
+    }
+    for (auto It = BriefingTextures.CreateIterator(); It; ++It)
+    {
+        UTexture* Texture = It->Get();
+        if (!Texture || (!Texture->IsCompiling() && Texture->GetResource() && !Texture->HasPendingRenderResourceInitialization()))
+            It.RemoveCurrent();
+    }
+    if (BriefingMaterials.Num() || BriefingTextures.Num())
+    {
+        if (Now - BriefingWarmupStart > 4. && Now + BriefingReadySince > 5.)
+        {
+            UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Waiting for %d materials (%s), %d textures (%s)"),
+                BriefingMaterials.Num(), BriefingMaterials.Num() ? *GetNameSafe(BriefingMaterials.CreateConstIterator()->Get()) : TEXT("-"),
+                BriefingTextures.Num(), BriefingTextures.Num() ? *GetNameSafe(BriefingTextures.CreateConstIterator()->Get()) : TEXT("-"));
+            BriefingReadySince = -Now;
+        }
+        return false;
+    }
+    for (const auto& Weak : BriefingPrimitives)
+        if (auto* Part = Weak.Get(); Part && Part->IsPSOPrecaching()) return false;
+    if (BriefingReadySince < BriefingWarmupStart) BriefingReadySince = Now;
+    if (Now - BriefingReadySince < 2.35) return false;
+    UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Scene materials ready in %.2fs"), Now - BriefingWarmupStart);
+    BriefingPrimitives.Reset();
+    return true;
 }
 
 bool UMissionBriefingDlg::IsMissionCameraReady(APlayerController* PC, double Now)
@@ -3846,6 +3939,16 @@ void UMissionBriefingDlg::OnCommit()
             Artwork.SetImageSize(FVector2D(1920, 1080));
             Artwork.SetUVRegion(FBox2f(FVector2f(SideInset, TitleBand), FVector2f(1.f - SideInset, 1.f)));
         }
+        else if (Package.StartsWith(TEXT("/Game/UI/MissionCards/")))
+        {
+            // Fleet artwork is authored at 16:9 even when stored in square textures.
+            Artwork.SetImageSize(FVector2D(1920, 1080));
+            if (Package.EndsWith(TEXT("/C01_Fleet")))
+            {
+                // Exclude the clipped ship label baked into the upper left.
+                Artwork.SetUVRegion(FBox2f(FVector2f(0.f, .04f), FVector2f(.96f, 1.f)));
+            }
+        }
         else if (Package == TEXT("/Game/UI/Splash/Loading_Terellian") ||
                  Package == TEXT("/Game/UI/Splash/Loading_Marakan"))
         {
@@ -3882,8 +3985,8 @@ void UMissionBriefingDlg::OnCommit()
             .VAlign(VAlign_Center)
             [
                 SNew(SBox)
-                .WidthOverride(bFactionCard ? FOptionalSize(1920.f) : FOptionalSize())
-                .HeightOverride(bFactionCard ? FOptionalSize(1080.f) : FOptionalSize())
+                .WidthOverride((CampaignId == 1 || bFactionCard) ? FOptionalSize(1920.f) : FOptionalSize())
+                .HeightOverride((CampaignId == 1 || bFactionCard) ? FOptionalSize(1080.f) : FOptionalSize())
                 [
                 SNew(SImage).Image_Lambda([Brushes = MoveTemp(ArtworkBrushes), StartedAt, WeakBriefing]
                 {
@@ -4933,12 +5036,8 @@ void UMissionBriefingDlg::StartOrionBriefing(APlayerController& PC, AStarshatter
     auto* SequencePlayer = Briefing ? Briefing->GetSequencePlayer() : nullptr;
     if (bOrionBriefingStarted || !SequencePlayer || !Seat)
         return;
-    // A cinematic camera cut would interrupt the camera warmup used to dismiss the cover.
-    if (MissionSceneCover.IsValid())
-    {
-        bBriefingWaitingForSceneReveal = true;
+    if (MissionSceneCover.IsValid() && bBriefingWaitingForSceneReveal)
         return;
-    }
     if (!Character.IsOrionPilotDressed() && !Character.RestoreOrionPilotOutfit())
         return;
 
@@ -4951,18 +5050,60 @@ void UMissionBriefingDlg::StartOrionBriefing(APlayerController& PC, AStarshatter
     SimElement* Flight = PlayerShip ? PlayerShip->GetElement() : nullptr;
     const bool bTraining = CampaignPtr && CampaignPtr->IsTraining();
     const bool bPlayerLeads = !bTraining && Flight && Flight->GetNumShips() > 0 && Flight->GetShip(0) == PlayerShip;
-    ANpcPilotCharacter* Presenter = nullptr;
-    FString SpeakerPreset = PlayerShip && MissionPtr && Briefing->GetLevel()
-        ? PopulateOrionMissionBriefing(*Briefing->GetLevel(), *PlayerShip, Character, *MissionPtr, bTraining, Presenter)
-        : FString();
-    if (SpeakerPreset.IsEmpty() && !Presenter && MissionPtr)
-        SpeakerPreset = MissionPtr->GetRadioBriefingSpeaker();
+    ANpcPilotCharacter* Presenter = PreparedPresenter.Get();
+    FString SpeakerPreset = PreparedSpeaker;
+    if (BriefingWarmupStart < 0.)
+    {
+        if (PlayerShip && MissionPtr && Briefing->GetLevel())
+            SpeakerPreset = PopulateOrionMissionBriefing(*Briefing->GetLevel(), *PlayerShip, Character, *MissionPtr, bTraining, Presenter);
+        if (SpeakerPreset.IsEmpty() && !Presenter && MissionPtr)
+            SpeakerPreset = MissionPtr->GetRadioBriefingSpeaker();
+    }
+    // Spawn the actual cast before collecting materials. Keep camera cuts,
+    // audio, captions and facial animation together after the cover fades.
+    if (MissionSceneCover.IsValid())
+    {
+        PC.SetIgnoreMoveInput(true);
+        PreparedPresenter = Presenter;
+        PreparedSpeaker = SpeakerPreset;
+        bBriefingWaitingForSceneReveal = true;
+        BriefingWarmupStart = FPlatformTime::Seconds();
+        const auto Collect = [this](AActor* Actor)
+        {
+            if (!IsValid(Actor) || Actor->IsHidden()) return;
+            TInlineComponentArray<UPrimitiveComponent*> Parts;
+            Actor->GetComponents(Parts, true);
+            TArray<UMaterialInterface*> Materials;
+            for (auto* Part : Parts)
+            {
+                if (!Part->IsVisible() || Part->bHiddenInGame) continue;
+                Materials.Reset();
+                Part->GetUsedMaterials(Materials);
+                if (Materials.IsEmpty()) continue;
+                Part->PrecachePSOs();
+                if (Actor->IsA<APawn>())
+                    if (auto* Mesh = Cast<UMeshComponent>(Part))
+                        Mesh->PrestreamTextures(8.f, true);
+                BriefingPrimitives.Add(Part);
+                for (auto* Material : Materials)
+                    if (Material) BriefingMaterials.Add(Material);
+            }
+        };
+        if (ULevel* Room = Briefing->GetLevel())
+            for (AActor* Actor : Room->Actors) Collect(Actor);
+        Collect(&Character);
+        UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Preparing %d materials before reveal"), BriefingMaterials.Num());
+        return;
+    }
     if (!bPlayerLeads)
         Character.BeginPoseAction(TEXT("SquadronBriefing"), SeatAnimation.LoadSynchronous(), MeshSeat, false);
-    auto* Data = NewObject<UDefaultLevelSequenceInstanceData>(Briefing);
-    Data->TransformOrigin = OrionBriefingOrigin;
-    Briefing->DefaultInstanceData = Data;
-    Briefing->bOverrideInstanceData = true;
+    if (BriefingWarmupStart < 0. || bGroundBriefingRoom || !Briefing->bOverrideInstanceData)
+    {
+        auto* Data = NewObject<UDefaultLevelSequenceInstanceData>(Briefing);
+        Data->TransformOrigin = OrionBriefingOrigin;
+        Briefing->DefaultInstanceData = Data;
+        Briefing->bOverrideInstanceData = true;
+    }
     OrionBriefingPlayer = SequencePlayer;
     bOrionBriefingStarted = true;
     bOrionBriefingPlaying = true;
@@ -5117,6 +5258,18 @@ void UMissionBriefingDlg::CloseOrionReadyingRoom()
     bOrionBriefingPlaying = false;
     bAttemptedOrionBriefing = false;
     bOrionBriefingStarted = false;
+    if (bBriefingWaitingForSceneReveal)
+        if (auto* Owner = GetOwningPlayer())
+        {
+            Owner->SetIgnoreMoveInput(false);
+            if (Owner->PlayerCameraManager) Owner->PlayerCameraManager->StopCameraFade();
+        }
+    PreparedPresenter.Reset();
+    PreparedSpeaker.Reset();
+    BriefingPrimitives.Reset();
+    BriefingMaterials.Reset();
+    BriefingTextures.Reset();
+    BriefingWarmupStart = BriefingReadySince = -1.;
     bBriefingWaitingForSceneReveal = false;
     OrionBriefingSeat.Reset();
     OrionBriefingSequence.Reset();

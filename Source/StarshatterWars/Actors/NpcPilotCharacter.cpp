@@ -1,6 +1,7 @@
 #include "NpcPilotCharacter.h"
 #include "OrionDuty.h"
 #include "OrionArmorVariants.h"
+#include "OrionNameTape.h"
 #include "OrionDutyCrew.h"
 #include "../Util/OrionPilotAppearance.h"
 #include "../OrionLocomotionAnimInstance.h"
@@ -43,6 +44,28 @@ namespace
             Part->SetLeaderPoseComponent(&Body);
             Part->RegisterComponent();
         }
+        const auto FitInsignia = [&](const TCHAR* Asset, UMaterialInterface* Material)
+        {
+            auto* Cloth = FlightAsset<USkeletalMesh>(Asset);
+            if (!Cloth || !Material || Cloth->GetSkeleton()!=Body.GetSkeletalMeshAsset()->GetSkeleton()) return false;
+            auto* Part = NewObject<USkeletalMeshComponent>(&Pilot);
+            Pilot.AddInstanceComponent(Part);
+            Part->SetupAttachment(&Body);
+            Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Part->SetSkeletalMeshAsset(Cloth);
+            Part->SetMaterial(0,Material);
+            Part->SetLeaderPoseComponent(&Body);
+            Part->RegisterComponent();
+            return true;
+        };
+        const FString Label = ResolveOrionNpcPilotName(Pilot.Callsign).ToString();
+        auto* Tape = FlightAsset<UMaterialInterface>(TEXT("MI_NameTape"));
+        const bool Named = FitInsignia(Red ? TEXT("SKM_Pilot_NameTape") : TEXT("SKM_Alliance_Pilot_NameTape"),
+            PrintOrionNameTape(&Pilot,Tape,Label));
+        const FString Badge = SquadronMaterial(ResolveOrionNpcSquadron(Pilot.Callsign),Empire);
+        const bool Patched = !Badge.IsEmpty() && FitInsignia(Red ? TEXT("SKM_Pilot_Squadron") : TEXT("SKM_Alliance_Pilot_Squadron"),
+            FlightAsset<UMaterialInterface>(Badge));
+        UE_LOG(LogTemp,Display,TEXT("Podium insignia %s tape=%d patch=%d"),*Pilot.Callsign.ToString(),Named,Patched);
         Body.VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
         Body.SetVisibility(false);
         return true;
@@ -160,6 +183,8 @@ void ANpcPilotCharacter::BeginPlay()
         }
     }
 
+    // A world-space text label slides across the chest in the briefing camera.
+    if (ActorHasTag(TEXT("Briefing.Presenter"))) return;
     const FText Name = ResolveOrionNpcPilotName(Callsign);
     static const FName ChestBone(TEXT("spine_05"));
     if (Name.IsEmpty() || Body.GetBoneIndex(ChestBone) == INDEX_NONE)

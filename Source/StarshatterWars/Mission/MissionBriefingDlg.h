@@ -460,6 +460,14 @@ protected:
     bool bOrionBriefingPlaying = false;
     bool bOrionBriefingStarted = false;
     bool bBriefingWaitingForSceneReveal = false;
+    bool BriefingMaterialsReady(double Now);
+    TWeakObjectPtr<class ANpcPilotCharacter> PreparedPresenter;
+    FString PreparedSpeaker;
+    TArray<TWeakObjectPtr<class UPrimitiveComponent>> BriefingPrimitives;
+    TSet<TWeakObjectPtr<class UMaterialInterface>> BriefingMaterials;
+    TSet<TWeakObjectPtr<class UTexture>> BriefingTextures;
+    double BriefingWarmupStart = -1.;
+    double BriefingReadySince = -1.;
     TWeakObjectPtr<class ALevelSequenceActor> OrionBriefingSequence;
     TWeakObjectPtr<AActor> OrionBriefingSeat;
     TWeakObjectPtr<APawn> PreviousReadyingPawn;

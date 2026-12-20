@@ -8,6 +8,7 @@
 #include "Components/TextRenderComponent.h"
 #include "NpcPilotActor.h"
 #include "OrionSortieBoard.h"
+#include "OrionNameTape.h"
 #include "PlayerCharacter.h"
 #include "Sim.h"
 #include "Ship.h"
@@ -38,8 +39,8 @@ AFalconShipActor::AFalconShipActor()
     {
         const float Side = Marking == PortPilotMarking.Get() ? -1.f : 1.f;
         Marking->SetupAttachment(HullMesh);
-        Marking->SetRelativeLocation(FVector(Side * 16.f, -66.f, 9.8f));
-        Marking->SetRelativeRotation(FRotator(42.f, Side < 0.f ? 180.f : 0.f, 0.f));
+        Marking->SetRelativeLocation(FVector(Side * 16.40f, -66.f, 8.79f));
+        Marking->SetRelativeRotation(FRotator(41.62f, Side < 0.f ? -178.05f : -1.95f, 0.f));
         Marking->SetHorizontalAlignment(EHTA_Center);
         Marking->SetVerticalAlignment(EVRTA_TextCenter);
         Marking->SetWorldSize(1.65f);
@@ -59,7 +60,8 @@ AFalconShipActor::AFalconShipActor()
         {TEXT("SM_FalconNoseGearDoorStarboard"), FVector(10.6, -110., -5.088)},
         {TEXT("SM_FalconMainGearDoorStarboard"), FVector(36.5, 67., -6.213)},
         {TEXT("SM_FalconBoardingLadder"), FalconLadderMount},
-        {TEXT("SM_FalconExternalStoreRails"), FVector::ZeroVector}
+        {TEXT("SM_FalconExternalStoreRails"), FVector::ZeroVector},
+        {TEXT("SM_FalconCallsignPanels"), FVector::ZeroVector}
     };
     for (int32 Index = 0; Index < UE_ARRAY_COUNT(Hardware); ++Index)
     {
@@ -156,6 +158,13 @@ void AFalconShipActor::UpdatePilotMarkings()
             PilotName = Player->GetName();
             Callsign = Player->GetCallsign();
         }
+#if !UE_BUILD_SHIPPING
+        if (!OrionMovieCallsign().IsEmpty())
+        {
+            PilotName.Reset();
+            Callsign = OrionMovieCallsign();
+        }
+#endif
     }
 
     PilotName.TrimStartAndEndInline();
@@ -170,6 +179,17 @@ void AFalconShipActor::UpdatePilotMarkings()
         const FText Caption = FText::FromString(Marking);
         PortPilotMarking->SetText(Caption);
         StarboardPilotMarking->SetText(Caption);
+        for (auto* Mark : {PortPilotMarking.Get(), StarboardPilotMarking.Get()})
+        {
+            Mark->SetWorldSize(Marking.Contains(TEXT("\n")) ? 1.48f : 2.26f);
+            Mark->SetXScale(1.f);
+            const float Width = Mark->GetTextLocalSize().Y;
+            if (Width > 17.5f) Mark->SetXScale(17.5f / Width);
+        }
+#if !UE_BUILD_SHIPPING
+        if (!Callsign.IsEmpty() && Callsign == OrionMovieCallsign())
+            UE_LOG(LogTemp, Display, TEXT("[Falcon] Movie callsign fitted to port and starboard panels"));
+#endif
     }
 }
 

@@ -214,6 +214,7 @@ private:
     bool bWearingOrionDutyJumpsuit = false;
     FName AppliedOrionClothing;
     FName AppliedSex;
+    FName AppliedBodyPreset;
     int32 AppliedEmpire = INDEX_NONE;
     int32 AppliedGrade = INDEX_NONE;
     FText OrionInsigniaName;

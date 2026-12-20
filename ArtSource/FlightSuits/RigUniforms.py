@@ -126,6 +126,34 @@ def finish_flight_rim(mesh,m,size):
     uv=mesh.loops.layers.uv.active
     weights=mesh.verts.layers.deform.active
     neck=m.vertex_groups['neck_01'].index
+    # Ease the lower neck into the back panel. The cropped reference body
+    # otherwise transfers the head turn onto the shoulders and bunches the seam.
+    spine=m.vertex_groups['spine_04'].index
+    def smooth(t):
+        t=max(0.,min(1.,t))
+        return t*t*(3.-2.*t)
+    seam=top-6.6
+    area={}
+    for v in mesh.verts:
+        x,y,z=v.co
+        if z<seam-10 or abs(x)>20:continue
+        neck_share=v[weights].get(neck,0.)
+        keep=smooth((z-seam+2.8)/7.)*(1-smooth((abs(x)-9.)/6.))
+        shift=neck_share*(1.-keep)*smooth((z-seam+10.)/5.)
+        if shift>0:
+            skin=dict(v[weights].items())
+            skin[neck]-=shift
+            skin[spine]=skin.get(spine,0.)+shift
+            skin=sorted(((k,w) for k,w in skin.items() if w>1e-6),key=lambda a:-a[1])[:8]
+            total=sum(w for k,w in skin)
+            v[weights].clear()
+            for k,w in skin:v[weights][k]=w/total
+        influence=smooth((y-1.)/6.)*smooth((z-seam+6.)/4.)*smooth((top-z-1.)/3.)*smooth((17.-abs(x))/6.)
+        if influence>0:area[v]=influence
+    for _ in range(10):
+        change={v:(sum((e.other_vert(v).co for e in v.link_edges),V())/len(v.link_edges)-v.co)*(.5*influence)
+                for v,influence in area.items()}
+        for v,d in change.items():v.co+=d
     previous=ring
     # Narrow double turn in the flight webbing swatch. No separate floating shell.
     for k,(inset,rise) in enumerate(((.09,.12),(.28,.12),(.38,0.),(.40,-.82))):
@@ -139,7 +167,143 @@ def finish_flight_rim(mesh,m,size):
                 loop[uv].uv=((492+102*u/len(row))/1536,1-(28-3*t)/1536)
         previous=row
 
-def shoulder_boards(m,size,flight=False):
+def tailor_flight_suit(m,rig,tree,tri,positions,weights,names):
+    mesh=bmesh.new()
+    mesh.from_mesh(m.data)
+    skin=mesh.verts.layers.deform.active
+    hip=rig.data.bones['pelvis'].head_local.z
+    def smooth(t):
+        t=max(0.,min(1.,t))
+        return t*t*(3.-2.*t)
+    # Locate each trouser leg by connectivity. The inner seams can cross
+    # the centre plane, so choosing the nearest leg by X swaps influences.
+    split=hip-19.
+    def trouser_sides():
+        remaining={v for v in mesh.verts if v.co.z<split}
+        sides={}
+        while remaining:
+            stack=[remaining.pop()]
+            leg=set(stack)
+            while stack:
+                vtx=stack.pop()
+                for edge in vtx.link_edges:
+                    n=edge.other_vert(vtx)
+                    if n in remaining:
+                        remaining.remove(n)
+                        stack.append(n)
+                        leg.add(n)
+            sign=1 if sum(v.co.x for v in leg)>0 else -1
+            sides.update(dict.fromkeys(leg,sign))
+        assert set(sides.values())=={-1,1}
+        return sides
+    sides=trouser_sides()
+    # Fit to the body surface with 6 mm of ease. Sample the body skinning
+    # at the same location so the crotch folds with the thighs on high steps.
+    area={}
+    group={g.name:g.index for g in m.vertex_groups}
+    for v in mesh.verts:
+        x,y,z=v.co
+        t=smooth((z-hip+40)/11)*smooth((hip+6-z)/9)*smooth((27-abs(x))/5)
+        if t<=0:continue
+        sign=sides.get(v)
+        p=v.co*.01
+        if sign:p.x=sign*max(.013,abs(p.x))
+        point,normal,index,_=tree.find_nearest(p)
+        target=point*100+normal*.6
+        if sign:target.x=sign*max(.45,sign*target.x)
+        v.co=v.co.lerp(target,t)
+        area[v]=t
+        a,c,e=tri[index][:3]
+        bary=geometry.barycentric_transform(point,positions[a],positions[c],positions[e],
+            V((1,0,0)),V((0,1,0)),V((0,0,1)))
+        w=weights[[a,c,e]].T@np.maximum(np.array(bary),0)
+        for i,value in list(v[skin].items()):v[skin][i]=value*(1-t)
+        for j in np.flatnonzero(w>.0001):
+            if names[j] in group:
+                i=group[names[j]]
+                v[skin][i]=v[skin].get(i,0.)+float(w[j])*t
+    # Relax the surface and weights along cloth edges, including the gusset.
+    for _ in range(8):
+        updates={}
+        for v,t in area.items():
+            near=[e.other_vert(v) for e in v.link_edges]
+            mix=.52*t
+            vals=defaultdict(float)
+            for n in near:
+                for i,w in n[skin].items():vals[i]+=w*mix/len(near)
+            for i,w in v[skin].items():vals[i]+=w*(1.-mix)
+            updates[v]=(v.co.lerp(sum((n.co for n in near),V())/len(near),mix),vals)
+        for v,(pos,vals) in updates.items():
+            v.co=pos
+            sign=sides.get(v)
+            if sign:
+                wrong='_r' if sign>0 else '_l'
+                for i,w in list(vals.items()):
+                    name=m.vertex_groups[i].name
+                    if name.startswith('thigh') and name.endswith(wrong):
+                        vals[group[name[:-1]+('l' if sign>0 else 'r')]]+=vals.pop(i)
+            ranked=sorted(vals.items(),key=lambda p:-p[1])[:8]
+            total=sum(w for _,w in ranked)
+            assert total>0
+            v[skin].clear()
+            for i,w in ranked:
+                if w>0:v[skin][i]=w/total
+    # Recheck vertices moved across the split plane by relaxation.
+    for v,sign in trouser_sides().items():
+        wrong='_r' if sign>0 else '_l'
+        for i,w in list(v[skin].items()):
+            name=m.vertex_groups[i].name
+            if name.startswith('thigh') and name.endswith(wrong):
+                target=group[name[:-1]+('l' if sign>0 else 'r')]
+                v[skin][target]=v[skin].get(target,0.)+w
+                del v[skin][i]
+    # Centre both sleeve hems on the wrist axis and cover the open glove edge.
+    for side,suffix in ((1,'l'),(-1,'r')):
+        wrist=rig.data.bones['hand_'+suffix].head_local.copy()
+        axis=(wrist-rig.data.bones['lowerarm_'+suffix].head_local).normalized()
+        rim=[v for v in mesh.verts if v.is_boundary and v.co.x*side>33 and (v.co-wrist).length<15]
+        assert len(rim)>=20
+        center=sum((v.co for v in rim),V())/len(rim)
+        dest=wrist-axis*1.65
+        shift=dest-center
+        for v in mesh.verts:
+            if v.co.x*side<30:continue
+            diff=v.co-center
+            along=diff.dot(axis)
+            if along< -14 or diff.length>18:continue
+            radius=diff-axis*along
+            t=smooth((along+14)/12)
+            v.co+=t*(shift+radius.normalized()*(5.65-radius.length)*smooth((along+7)/6))
+    mesh.normal_update()
+    mesh.to_mesh(m.data)
+    mesh.free()
+    m.data.update()
+
+def tuck_gauntlets(m,rig):
+    for side,suffix in ((1,'l'),(-1,'r')):
+        wrist=rig.data.bones['hand_'+suffix].head_local.copy()
+        axis=(wrist-rig.data.bones['lowerarm_'+suffix].head_local).normalized()
+        for v in m.data.vertices:
+            if v.co.x*side<0:continue
+            delta=v.co-wrist
+            along=delta.dot(axis)
+            if along>=1:continue
+            radius=delta-axis*along
+            blend=min(1.,(1.-along)/5.)
+            v.co-=radius.normalized()*max(0.,radius.length-4.15)*blend*blend*(3.-2.*blend)
+    m.data.update()
+
+def flight_neckline(m,size):
+    mesh=bmesh.new()
+    mesh.from_mesh(m.data)
+    finish_flight_rim(mesh,m,size)
+    bmesh.ops.triangulate(mesh,faces=list(mesh.faces))
+    mesh.normal_update()
+    mesh.to_mesh(m.data)
+    mesh.free()
+    m.data.update()
+
+def shoulder_boards(m,size):
     # Conform each piped shoulder board to the fabric. Interpolate the underlying
     # triangle's weights so it follows the cloth throughout the seated motion.
     mesh=bmesh.new()
@@ -155,10 +319,10 @@ def shoulder_boards(m,size,flight=False):
         for i in range(13):
             row=[]
             for j in range(5):
-                x=side*(9.6+i*((1.29 if size=="Pilot" else 1.13) if flight else .94)+(.48 if i==0 and j in (0,4) else 0))
-                y=1.6+(j-2)*((2.8 if size=="Pilot" else 2.35) if flight else 1.28)
+                x=side*(9.6+i*.94+(.48 if i==0 and j in (0,4) else 0))
+                y=1.6+(j-2)*1.28
                 hit,_,index,_=tree.ray_cast(V((x,y,183)),V((0,0,-1)))
-                assert hit is not None and hit.z>(129 if flight else 143)
+                assert hit is not None and hit.z>143
                 tri=triangles[index].verts
                 bary=geometry.barycentric_transform(hit,*(v.co for v in tri),V((1,0,0)),V((0,1,0)),V((0,0,1)))
                 weights=defaultdict(float)
@@ -167,7 +331,7 @@ def shoulder_boards(m,size,flight=False):
                 top=sorted(weights.items(),key=lambda t:-t[1])[:8]
                 total=sum(w for _,w in top)
                 lift=.55 if i in (0,12) or j in (0,4) else .88
-                vertex=mesh.verts.new(hit+V((0,0,lift+(.095*i if flight else 0))))
+                vertex=mesh.verts.new(hit+V((0,0,lift)))
                 for g,w in top:
                     if w:vertex[skin][g]=w/total
                 row.append(vertex)
@@ -179,15 +343,6 @@ def shoulder_boards(m,size,flight=False):
                 face=mesh.faces.new([rows[a][b_] for a,b_ in corners])
                 for loop,(a,b_) in zip(face.loops,corners):
                     loop[uv].uv=((490+9*a)/1536,1-(10+8*b_)/1536)
-    # Alliance flight drapes already carry the sewn pressure collar from FlightImport.
-    # The separate dress stand would intersect it when the head turns.
-    if flight:
-        finish_flight_rim(mesh,m,size)
-        mesh.normal_update()
-        mesh.to_mesh(m.data)
-        mesh.free()
-        m.data.update()
-        return
     # Double-sided stand collar with a rolled top and a split below the jaw.
     from math import pi,cos,sin
     neck=m.vertex_groups['neck_01'].index
@@ -408,7 +563,8 @@ def build(size):
             import runpy
             runpy.run_path(str(out.parent/'CommandPins.py'))['pins'](m,size,export)
         else:
-            if faction=='Alliance':shoulder_boards(m,size,True)
+            tailor_flight_suit(m,rig,tree,tri,positions,weights,names)
+            if faction=='Alliance':flight_neckline(m,size)
             export(m,'SKM_'+stem,'T_'+stem)
             if faction=='Alliance':
                 export(flight_patch(m,size),'SKM_'+size+'_Squadron','Squadron')
@@ -447,6 +603,7 @@ def build(size):
                 p.y-=.024*max(0,min(1,(p.z-.155)/.083))*max(0,min(1,(p.y-.03)/.055))
             v.co=p*100
         assign(part,tidy(W))
+        if kind=='Gloves':tuck_gauntlets(part,rig)
         if kind=='DutyBoots':finish_duty_boot(part,size)
         b.context.scene.unit_settings.scale_length=.01
         export(part,'SKM_'+size+'_'+kind,'FlightGear')

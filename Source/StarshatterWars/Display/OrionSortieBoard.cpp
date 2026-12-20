@@ -110,12 +110,23 @@ FName ResolveOrionNpcPilotCallsignForPresenter(const FString& Presenter)
     return NAME_None;
 }
 
-FText ResolveOrionNpcPilotName(FName Callsign)
+static const FSortieRow* FindOrionNpcPilot(FName Callsign)
 {
-    const FSortieRow* Row = AuthoredOrionRoster().Pilots.FindByPredicate([Callsign](const FSortieRow& Entry)
+    return AuthoredOrionRoster().Pilots.FindByPredicate([Callsign](const FSortieRow& Entry)
     {
         return FName(*Entry.Callsign) == Callsign;
     });
+}
+
+FName ResolveOrionNpcSquadron(FName Callsign)
+{
+    const auto* Row = FindOrionNpcPilot(Callsign);
+    return Row ? FName(*Row->Squadron) : NAME_None;
+}
+
+FText ResolveOrionNpcPilotName(FName Callsign)
+{
+    const auto* Row = FindOrionNpcPilot(Callsign);
     return Row ? FText::FromString(Row->Pilot) : FText::GetEmpty();
 }
 

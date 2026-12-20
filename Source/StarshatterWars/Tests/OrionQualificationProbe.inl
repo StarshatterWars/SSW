@@ -16,7 +16,7 @@
 static void RunOrionQualification()
 {
     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-        [Start=FPlatformTime::Seconds(), Committed=0., Active=0., Approach=0., Last=-1, Phase=-1,
+        [Start=FPlatformTime::Seconds(), Committed=0., Active=0., BoardingReady=0., Approach=0., Last=-1, Phase=-1,
          Movie=FParse::Param(FCommandLine::Get(),TEXT("OrionMovie")), Exported=0., Launched=false, RouteStarted=false, Returning=false, Debrief=0., Boarded=false, Walking=false, WalkDone=false, Interacted=false](float) mutable
     {
         UWorld* W=GWorld;
@@ -118,6 +118,13 @@ static void RunOrionQualification()
         }
         if (!Boarded && P && Orion && Aircraft && Aircraft->HasReadyLadder() && Orion->IsAwaitingFighterBoarding(*Pilot) && Now-Committed>36. && PC->GetViewTarget()==P && !PC->IsMoveInputIgnored())
         {
+            // Capture enough continuous ready-room footage for the original
+            // briefing soundtrack, regardless of time spent warming assets.
+            if (Movie && FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_ORION_MOVIE_ROOM_HOLD")) == TEXT("1"))
+            {
+                if (!BoardingReady) BoardingReady = Now;
+                if (Now - BoardingReady < 13.) return true;
+            }
             const FTransform Ladder=Aircraft->GetBoardingLadderAnchor();
             if (!Approach)
             {

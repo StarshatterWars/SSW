@@ -213,7 +213,8 @@ def bake(v,uv,faces,size,factions=FACTIONS):
             # Map the patch to the outboard face of the left deltoid.
             radial=(X-305)*.8+(H-1325)*.6
             u=.5-((z+16)*.88-radial*.475)/112
-            w=.5+(axial+13)/118
+            # Seat the Alliance badge above the slate-to-blue shoulder seam.
+            w=.5+(axial+(127 if faction=='Alliance' else 13))/118
             patch=arm&(x>0)&(radial*.88+(z+16)*.475>25)&((u-.5)**2+(w-.5)**2<.25)
             logo=emblem[(w[patch]*emblem.shape[0]).astype(int),(u[patch]*emblem.shape[1]).astype(int)]
             alpha=logo[:,3:]/255.
