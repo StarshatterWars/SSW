@@ -159,7 +159,9 @@ void UOrionCrewPatrolComponent::TickComponent(float DeltaTime, ELevelTick TickTy
                 FString Activity;
                 auto* GI = GetWorld()->GetGameInstance();
                 const auto* Service = GI ? GI->GetSubsystem<UEconomyServiceSubsystem>() : nullptr;
-                if (!Service || !Service->ReadCrewDuty(TEXT("Alliance/69"), Post, Activity, DutySeconds))
+                // A remote universe still on the previous OOB may publish the old registry.
+                if (!Service || (!Service->ReadCrewDuty(TEXT("Alliance/6"), Post, Activity, DutySeconds) &&
+                                 !Service->ReadCrewDuty(TEXT("Alliance/69"), Post, Activity, DutySeconds)))
                 {
                     for (int32 Relief = 0; Relief < 3; ++Relief)
                     {

@@ -39,8 +39,10 @@ int main(int argc,char** argv){try{
         check(last.at("journeys").size()==3&&last.at("cursor")==0,"Archive continuation");
     }
     check(world.state().at("revision")==projection.at("revision"),"Lookups do not change the economy");
-    for (const auto* ship : {"Alliance/69", "Hegemony/7A4"}) {
-        const auto& posts = projection.at("crewRoutines").at(ship);
+    check(catalog.watch_hulls.at("Orion")=="Alliance/6","Orion CV-6 registry");
+    check(catalog.watch_hulls.at("Manticore")=="Hegemony/15","Manticore FC-15 registry");
+    for (const auto* name : {"Orion", "Manticore"}) {
+        const auto& posts = projection.at("crewRoutines").at(catalog.watch_hulls.at(name));
         check(posts.size()==6,"Paired watch posts");
         for (const auto& row : posts)
             check(row.at("reliefs").size()==3 && row.at("dwell")>0 && row.at("active")<3,"Active watch and reliefs");
