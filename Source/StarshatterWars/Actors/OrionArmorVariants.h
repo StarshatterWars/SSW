@@ -10,6 +10,40 @@ namespace OrionArmorVariants
 {
     inline const FName FlightSuit(TEXT("Clothing/FlightSuit"));
 
+    inline const FName CommandDress(TEXT("Clothing/CommandDress"));
+
+    inline bool HasBridgeKit(const FS_PlayerGameInfo& Info)
+    {
+        const auto Empire = static_cast<EEMPIRE_NAME>(Info.Empire);
+        return Empire == EEMPIRE_NAME::Terellian || Empire == EEMPIRE_NAME::Marakan;
+    }
+
+    inline bool IssueUniforms(FS_PlayerGameInfo& Info)
+    {
+        const bool FirstIssue = !Info.OwnedClothing.Contains(FlightSuit);
+        const bool AddDress = HasBridgeKit(Info) && !Info.OwnedClothing.Contains(CommandDress);
+        if (FirstIssue) Info.OwnedClothing.Add(FlightSuit);
+        if (AddDress) Info.OwnedClothing.Add(CommandDress);
+        // Preserve purchased outfits and later explicit armor selections.
+        if (Info.bOrionDutyJumpsuit || Info.EquippedArmorVariant == CommandDress ||
+            (FirstIssue && Info.EquippedArmorVariant.IsNone()))
+        {
+            Info.bOrionDutyJumpsuit = false;
+            Info.EquippedArmorVariant = FlightSuit;
+            return true;
+        }
+        return FirstIssue || AddDress;
+    }
+
+    inline FName ActiveUniform(const FS_PlayerGameInfo& Info)
+    {
+        if (Info.OrionDutyDepartment == TEXT("Bridge") && HasBridgeKit(Info)) return CommandDress;
+        const FName Choice = Info.EquippedArmorVariant;
+        if (Info.bOrionDutyJumpsuit || Choice == CommandDress || Choice == FlightSuit) return FlightSuit;
+        if (Info.OwnedClothing.Contains(Choice)) return Choice;
+        return Info.OwnedClothing.Contains(FlightSuit) ? NAME_None : FlightSuit;
+    }
+
     inline FString FlightMaterial(EEMPIRE_NAME Empire, bool Female)
     {
         return FString(Empire==EEMPIRE_NAME::Pirate ? TEXT("MI_Pirate_") :

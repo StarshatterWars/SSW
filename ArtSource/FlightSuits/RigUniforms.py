@@ -350,6 +350,8 @@ def build(size):
             tailor_trousers(m,size)
             shoulder_boards(m,size)
             export(m,'SKM_'+size+'_Duty','Duty')
+            import runpy
+            runpy.run_path(str(out.parent/'CommandPins.py'))['pins'](m,size,export)
         else:
             if faction=='Alliance':shoulder_boards(m,size,True)
             export(m,'SKM_'+stem,'T_'+stem)
@@ -394,10 +396,10 @@ def build(size):
         b.context.scene.unit_settings.scale_length=.01
         export(part,'SKM_'+size+'_'+kind,'FlightGear')
     for o in list(b.data.objects):
-        if o!=rig and not o.name.endswith(('_Squadron','_NameTape')) and not o.name.startswith(('SKM_Alliance_'+size+'_Flight','SKM_Marakan_'+size+'_Flight','SKM_'+size+'_Gloves','SKM_'+size+'_Boots','SKM_'+size+'_Duty')):
+        if o!=rig and '_NamePlate' not in o.name and '_Rank' not in o.name and not o.name.endswith(('_Squadron','_NameTape')) and not o.name.startswith(('SKM_Alliance_'+size+'_Flight','SKM_Marakan_'+size+'_Flight','SKM_'+size+'_Gloves','SKM_'+size+'_Boots','SKM_'+size+'_Duty')):
             b.data.objects.remove(o,do_unlink=True)
     for o in b.context.scene.objects:
-        if o.name.startswith('SKM_Marakan_') or '_Duty' in o.name:
+        if o.name.startswith('SKM_Marakan_') or '_Duty' in o.name or '_Rank' in o.name:
             o.hide_set(True);o.hide_render=True
     rig.matrix_world=Matrix.Identity(4)
     b.context.view_layer.update()

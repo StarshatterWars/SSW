@@ -11,10 +11,12 @@ Use the Terellian Alliance five-star emblem on Alliance uniforms. Keep the round
 | GROPOS | Olive green work uniform | Preserve clearance for equipment and crouching. |
 | Flight crew | Dedicated one-piece pilot flight suit | Use articulated knees, gusseted shoulders, accessible thigh pockets, helmet neck seal, gloves, boots and a separate low-profile harness. Check ladder, cockpit restraint and egress poses. |
 
-The purchased utility jumpsuit stays in the duty wardrobe. The flight suit is a new garment to author and fit. Retain the separate flight-deck role colors for marshallers.
+Issue the fitted faction flight suit by default. Preserve explicit armor choices after issue. Alliance and Marakan pilots also receive command dress. A Bridge posting equips it automatically and restores the underlying outfit when the watch ends. Command department membership alone does not qualify. Retain the separate flight-deck role colors for marshallers.
 
 ## Insignia and fitting
 
 - Mount the [Alliance patch](../../ArtSource/SquadronIcons/Terellian-Alliance-Patch.png) on the left upper arm using the existing TerellianPatchAnchor and /Game/OrionWardrobe/Insignia/M_Terellian_Alliance_Patch.
-- Keep the assigned squadron on the right upper arm, with CV6 Orion as the fallback. Keep the chest name and rank readable above the harness.
+- Line up the squadron patch and fabric name tape on the flight suit chest.
+- On bridge duty, use a separate engraved chest plate and a matched pair of skinned shoulder pins. Read the grade and abbreviation from the same faction. Alliance plates use gold and Marakan plates use black with double tips. The fifth Marakan grade, Void Prefect, has four chevrons below a gold diamond.
+- Run RigUniforms.py for Pilot and Zuri, then ImportUniforms.py in Unreal. Check the rank meshes and plates with VerifyUniforms.py. The metal is modeled and the engraving is a one-time text render on the plate material.
 - Test shoulder deformation, helmet clearance and cockpit seating on the actual pilot bodies. Keep crew garments skinned for background NPCs.

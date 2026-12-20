@@ -12,7 +12,7 @@ public:
     bool Step(UOrionLaunchBayComponent& Bay, APlayerController& PC, int Second, const FString& Faction)
     {
         using namespace OrionDutyCrew;
-        if (Second>=100 || FrameIndex>=(Faction==TEXT("Marakan") ? 89 : 53))
+        if (Second>=140 || FrameIndex>=(Faction==TEXT("Marakan") ? 113 : 77))
         {
             PC.ConsoleCommand(TEXT("quit"));
             return false;
@@ -21,6 +21,8 @@ public:
         {
             PC.SetViewTarget(PC.GetPawn());
             ++FrameIndex;
+            if (FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_DRESS_ONLY"))==TEXT("1"))
+                FrameIndex+=12*(Faction==TEXT("Marakan") ? 5 : 2);
             return true;
         }
         if (FrameIndex>=29)
@@ -28,8 +30,9 @@ public:
             const int Phase=(FrameIndex-29)%12;
             const int Outfit=(FrameIndex-29)/12;
             const bool Female=Outfit%2==0;
-            const FString Side=Outfit==4 ? TEXT("Alliance") : Outfit==2 ? TEXT("Dantari") : Outfit==3 ? TEXT("Pirate") : Faction;
-            const bool Red=Side==TEXT("Marakan");
+            const bool Dress=Outfit>=(Faction==TEXT("Marakan") ? 5 : 2);
+            const FString Side=Dress ? TEXT("Dress") : Outfit==4 ? TEXT("Alliance") : Outfit==2 ? TEXT("Dantari") : Outfit==3 ? TEXT("Pirate") : Faction;
+            const bool Red=Dress ? Faction==TEXT("Marakan") : Side==TEXT("Marakan");
             ++FrameIndex;
             auto* P=Cast<AStarshatterWarsCharacter>(PC.GetPawn());
             auto* Players=PC.GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
@@ -41,7 +44,9 @@ public:
                 const auto Original=Profile;
                 Profile.bOrionDutyJumpsuit=true;
                 P->RestoreOrionPilotOutfit();
-                Profile.Empire=static_cast<int32>(Outfit==2 ? EEMPIRE_NAME::Dantari : Outfit==3 ? EEMPIRE_NAME::Pirate : Red ? EEMPIRE_NAME::Marakan : EEMPIRE_NAME::Terellian);
+                Profile.OrionDutyDepartment=Dress ? TEXT("Bridge") : TEXT("Flight");
+                Profile.Rank=Female ? 4 : 8;
+                Profile.Empire=static_cast<int32>(Dress ? (Red ? EEMPIRE_NAME::Marakan : EEMPIRE_NAME::Terellian) : Outfit==2 ? EEMPIRE_NAME::Dantari : Outfit==3 ? EEMPIRE_NAME::Pirate : Red ? EEMPIRE_NAME::Marakan : EEMPIRE_NAME::Terellian);
                 Profile.bOrionDutyJumpsuit=false;
                 Profile.PilotSex=Female ? TEXT("F") : TEXT("M");
                 Profile.EquippedArmorVariant=OrionArmorVariants::FlightSuit;
@@ -65,7 +70,7 @@ public:
                                 *(Part->Bounds.Origin-P->GetActorLocation()).ToString(),*GetNameSafe(Part->GetMaterial(0)));
                     }
                 }
-                const FVector Eyes[]={{180,0,5},{102,0,44},{14,112,38},{16,-112,38},{-171,0,10}};
+                const FVector Eyes[]={{180,0,5},{Dress ? 47. : 102.,0,44},{14,112,38},{16,-112,38},{-171,0,10}};
                 const FVector From=Frame.TransformPosition(Eyes[Shot]);
                 const FVector To=Frame.TransformPosition(FVector(0,0,Shot==0 || Shot==4 ? 0 : 38));
                 auto* View=PC.GetWorld()->SpawnActor<ACameraActor>(From,(To-From).Rotation());

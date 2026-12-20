@@ -1,5 +1,7 @@
 #include "NpcPilotCharacter.h"
 #include "OrionDuty.h"
+#include "OrionArmorVariants.h"
+#include "OrionDutyCrew.h"
 #include "../Util/OrionPilotAppearance.h"
 #include "../OrionLocomotionAnimInstance.h"
 #include "../OrionPilotRetargetAnimInstance.h"
@@ -11,6 +13,41 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "OrionSortieBoard.h"
+
+namespace
+{
+    // Mateo's assembled flight outfit includes a fixed helmet. Keep the original
+    // body and face drivers and replace only the outfit for his podium appearance.
+    bool FitPodiumSuit(ANpcPilotCharacter& Pilot, USkeletalMeshComponent& Body)
+    {
+        const bool Red = Pilot.ActorHasTag(TEXT("Briefing.Marakan"));
+        const auto Empire = Red ? EEMPIRE_NAME::Marakan : EEMPIRE_NAME::Terellian;
+        using namespace OrionArmorVariants;
+        USkeletalMesh* Pieces[] = {
+            FlightAsset<USkeletalMesh>(Red ? TEXT("SKM_Marakan_Pilot_Flight") : TEXT("SKM_Alliance_Pilot_Flight")),
+            FlightAsset<USkeletalMesh>(TEXT("SKM_Pilot_Boots")),
+            FlightAsset<USkeletalMesh>(TEXT("SKM_Pilot_Gloves"))
+        };
+        auto* Finish = FlightAsset<UMaterialInterface>(FlightMaterial(Empire,false));
+        if (!Finish) return false;
+        for (const auto* Piece : Pieces)
+            if (!Piece || Piece->GetSkeleton()!=Body.GetSkeletalMeshAsset()->GetSkeleton()) return false;
+        for (auto* Piece : Pieces)
+        {
+            auto* Part = NewObject<USkeletalMeshComponent>(&Pilot);
+            Pilot.AddInstanceComponent(Part);
+            Part->SetupAttachment(&Body);
+            Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Part->SetSkeletalMeshAsset(Piece);
+            if (Piece==Pieces[0]) Part->SetMaterial(0,Finish);
+            Part->SetLeaderPoseComponent(&Body);
+            Part->RegisterComponent();
+        }
+        Body.VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        Body.SetVisibility(false);
+        return true;
+    }
+}
 
 ANpcPilotCharacter::ANpcPilotCharacter()
 {
@@ -42,10 +79,38 @@ void ANpcPilotCharacter::BeginPlay()
         return Mesh && Mesh->GetFName() == TEXT("MH_OrionPilot_Mateo_Outfits") &&
             Part->IsVisible() && !Part->bHiddenInGame;
     });
-    if (bFullFlightSuit)
+    if (ActorHasTag(TEXT("Briefing.Presenter")))
     {
-        // Mateo's NPC outfit includes the helmet. NPC briefing actors bypass
-        // the player wardrobe, so suppress the scalp groom here as well.
+        if (bFullFlightSuit)
+        {
+            for (auto* Part : Meshes)
+                if (Part->GetSkeletalMeshAsset() && Part->GetSkeletalMeshAsset()->GetFName()==TEXT("MH_OrionPilot_Mateo_Outfits"))
+                {
+                    Part->SetVisibility(false);
+                    Part->SetHiddenInGame(true);
+                }
+            if (!FitPodiumSuit(*this,Body)) OrionDutyCrew::Dress(*this,false);
+        }
+        TInlineComponentArray<USceneComponent*> Parts;
+        GetComponents(Parts,true);
+        for (auto* Part : Parts)
+        {
+            if (Part->GetName().Contains(TEXT("Helmet")))
+            {
+                Part->SetHiddenInGame(true);
+                Part->SetVisibility(false);
+            }
+            else if (bFullFlightSuit && OrionPilotAppearance::IsScalpHair(*Part))
+            {
+                Part->SetHiddenInGame(false);
+                Part->SetVisibility(true);
+            }
+        }
+        UE_LOG(LogTemp,Display,TEXT("Orion podium presenter %s helmet off, replaced combined outfit=%d"), *Callsign.ToString(), bFullFlightSuit);
+    }
+    else if (bFullFlightSuit)
+    {
+        // The assembled flight helmet hides the scalp outside briefings.
         TInlineComponentArray<USceneComponent*> Parts;
         GetComponents(Parts, true);
         for (USceneComponent* Part : Parts)

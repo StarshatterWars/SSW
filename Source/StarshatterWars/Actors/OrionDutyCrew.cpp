@@ -11,20 +11,43 @@
 #include "Engine/Texture2D.h"
 #include "Misc/PackageName.h"
 
-OrionDutyCrew::FCommandOutfit::FCommandOutfit(EBridgeKit Kit, bool bFemale)
+OrionDutyCrew::FCommandOutfit::FCommandOutfit(EBridgeKit Kit, bool bFemale, int32 Rank)
 {
+    Grade = Rank;
+    bMarakan = Kit == EBridgeKit::Marakan;
     const FString Body = bFemale ? TEXT("Zuri") : TEXT("Pilot");
     const FString Faction = Kit == EBridgeKit::Marakan ? TEXT("Marakan") : TEXT("Alliance");
     const auto Path = [](const FString& Name)
     {
         return FSoftObjectPath(TEXT("/Game/OrionWardrobe/FlightSuits/") + Name + TEXT(".") + Name);
     };
+    const FString Prefix = FString(bMarakan ? TEXT("SKM_Marakan_") : TEXT("SKM_")) + Body;
+    Plate = Path(Prefix + TEXT("_NamePlate"));
+    if (Rank >= 0 && Rank <= 10)
+        Pins = Path(Prefix + FString::Printf(TEXT("_Rank%X"), static_cast<uint32>(Rank)));
     Suit = Path(TEXT("SKM_") + Body + TEXT("_Duty"));
     Boots = Path(TEXT("SKM_") + Body + TEXT("_DutyBoots"));
     Material = Path(TEXT("MI_") + Faction + TEXT("_") + Body + TEXT("_Command"));
 }
 
-static USkeletalMeshComponent* DressStationCrew(AActor& Actor, bool bGreen, const OrionDutyCrew::FCommandOutfit* Command)
+void OrionDutyCrew::ApplyDutySkin(USkeletalMeshComponent* Body)
+{
+    // The Fab body mask leaves only exposed skin. Use the wearer's own baked textures.
+    const FString SkinPath = FPackageName::GetLongPackagePath(Body->GetSkeletalMeshAsset()->GetOutermost()->GetName())
+        + TEXT("/Baked/T_Body_");
+    auto* Skin = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/OrionWardrobe/Equipment/M_OrionDutySkin"));
+    auto* Albedo = LoadObject<UTexture2D>(nullptr, *(SkinPath + TEXT("BC")));
+    auto* Normal = LoadObject<UTexture2D>(nullptr, *(SkinPath + TEXT("N")));
+    if (Skin && Albedo && Normal)
+    {
+        auto* Instance = Body->CreateDynamicMaterialInstance(0, Skin);
+        Instance->SetTextureParameterValue(TEXT("DutyBC"), Albedo);
+        Instance->SetTextureParameterValue(TEXT("DutyN"), Normal);
+    }
+    Body->SetVisibility(true);
+}
+
+static USkeletalMeshComponent* DressStationCrew(AActor& Actor, bool bGreen, const OrionDutyCrew::FCommandOutfit* Command, const TCHAR* CrewName = nullptr)
 {
     TInlineComponentArray<USkeletalMeshComponent*> Parts(&Actor);
     auto** Found = Parts.FindByPredicate([](const USkeletalMeshComponent* Part)
@@ -36,12 +59,22 @@ static USkeletalMeshComponent* DressStationCrew(AActor& Actor, bool bGreen, cons
     const TCHAR* Colour = bGreen ? TEXT("Green") : TEXT("Blue");
     const FString Equipment = TEXT("/Game/OrionWardrobe/Equipment/");
 
-    const TCHAR* Names[] = {Command ? TEXT("Command") : TEXT("Shirt_Combat"), TEXT("Pants_Cargo"), TEXT("OrionDutyBoots")};
-    USkeletalMesh* Meshes[3] = {};
-    UMaterialInterface* Materials[3] = {};
+    const TCHAR* Names[] = {Command ? TEXT("Command") : TEXT("Shirt_Combat"), Command ? TEXT("CommandRank") : TEXT("Pants_Cargo"), TEXT("OrionDutyBoots"), TEXT("NamePlate")};
+    USkeletalMesh* Meshes[4] = {};
+    UMaterialInterface* Materials[4] = {};
     if (Command)
     {
         Meshes[0] = Cast<USkeletalMesh>(Command->Suit.ResolveObject());
+        if (Command->Pins.IsValid())
+        {
+            Meshes[1] = Cast<USkeletalMesh>(Command->Pins.ResolveObject());
+            if (!Meshes[1] || Meshes[1]->GetSkeleton()!=Body->GetSkeletalMeshAsset()->GetSkeleton()) return nullptr;
+        }
+        if (Command->Plate.IsValid())
+        {
+            Meshes[3] = Cast<USkeletalMesh>(Command->Plate.ResolveObject());
+            if (!Meshes[3] || Meshes[3]->GetSkeleton()!=Body->GetSkeletalMeshAsset()->GetSkeleton()) return nullptr;
+        }
         Meshes[2] = Cast<USkeletalMesh>(Command->Boots.ResolveObject());
         Materials[0] = Cast<UMaterialInterface>(Command->Material.ResolveObject());
         if (!Meshes[0] || !Meshes[2] || !Materials[0] ||
@@ -63,22 +96,10 @@ static USkeletalMeshComponent* DressStationCrew(AActor& Actor, bool bGreen, cons
     for (auto* Part : Parts)
         if (Part->GetSkeletalMeshAsset() && Part->GetSkeletalMeshAsset()->GetName().EndsWith(TEXT("_Outfits")))
             Part->SetVisibility(false);
-    // The Fab body mask leaves only exposed skin. Use the wearer's own baked textures.
-    const FString SkinPath = FPackageName::GetLongPackagePath(Body->GetSkeletalMeshAsset()->GetOutermost()->GetName())
-        + TEXT("/Baked/T_Body_");
-    auto* Skin = LoadObject<UMaterialInterface>(nullptr, *(Equipment + TEXT("M_OrionDutySkin")));
-    auto* Albedo = LoadObject<UTexture2D>(nullptr, *(SkinPath + TEXT("BC")));
-    auto* Normal = LoadObject<UTexture2D>(nullptr, *(SkinPath + TEXT("N")));
-    if (Skin && Albedo && Normal)
-    {
-        auto* Instance = Body->CreateDynamicMaterialInstance(0, Skin);
-        Instance->SetTextureParameterValue(TEXT("DutyBC"), Albedo);
-        Instance->SetTextureParameterValue(TEXT("DutyN"), Normal);
-    }
-    Body->SetVisibility(true);
+    OrionDutyCrew::ApplyDutySkin(Body);
     if (auto* Tape = FindObjectFast<USceneComponent>(&Actor, TEXT("PilotNameTape")))
         Tape->SetVisibility(false);
-    for (int32 I = 0; I < 3; ++I)
+    for (int32 I = 0; I < 4; ++I)
     {
         if (!Meshes[I]) continue;
         const FName Label(*(FString(TEXT("Crew_")) + Names[I]));
@@ -93,6 +114,7 @@ static USkeletalMeshComponent* DressStationCrew(AActor& Actor, bool bGreen, cons
             Garment->SetLeaderPoseComponent(Body);
             Garment->RegisterComponent();
         }
+        if (I == 3 && CrewName) Materials[I] = OrionDutyCrew::Engrave(&Actor, Garment->GetMaterial(0), Command->Grade, CrewName, Command->bMarakan);
         if (Materials[I]) Garment->SetMaterial(0, Materials[I]);
     }
     return Body;
@@ -166,7 +188,7 @@ USkeletalMeshComponent* OrionDutyCrew::Staff(USceneComponent& Frame, const FTran
     Person->AttachToComponent(&Frame, FAttachmentTransformRules::KeepWorldTransform);
     Person->SetActorRelativeTransform(Local, false, nullptr, ETeleportType::TeleportPhysics);
     auto* Driver = FindObjectFast<USkeletalMeshComponent>(Person, TEXT("OrionLocomotionDriver"));
-    auto* Body = Driver ? (Job ? DressForBay(*Person, Job.GetValue()) : DressStationCrew(*Person, false, Command)) : nullptr;
+    auto* Body = Driver ? (Job ? DressForBay(*Person, Job.GetValue()) : DressStationCrew(*Person, false, Command, Name)) : nullptr;
     if (Body)
     {
         // Authored station marks are feet, +X forward. Manny's clips face +Y.

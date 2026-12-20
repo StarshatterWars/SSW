@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "../System/SSWPilotAppearanceState.h"
+#include "../Actors/OrionArmorVariants.h"
 #include "../System/SSWSessionLobbyGameMode.h"
 #include "../Util/GameStructs.h"
 #include "../Util/OrionPilotAppearance.h"
@@ -15,6 +16,23 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWPilotAppearanceStateTest, "Starshatter.Mult
 
 bool FSSWPilotAppearanceStateTest::RunTest(const FString&)
 {
+    for (auto Empire : {EEMPIRE_NAME::Terellian, EEMPIRE_NAME::Marakan})
+    {
+        using namespace OrionArmorVariants;
+        FS_PlayerGameInfo Pilot;
+        Pilot.Empire = static_cast<int32>(Empire);
+        Pilot.bOrionDutyJumpsuit = true;
+        TestTrue(TEXT("Issue both sets"), IssueUniforms(Pilot) && Pilot.OwnedClothing.Contains(CommandDress) && Pilot.OwnedClothing.Contains(FlightSuit));
+        TestFalse(TEXT("Issue is idempotent"), IssueUniforms(Pilot));
+        Pilot.OrionDutyDepartment = TEXT("Command");
+        TestEqual(TEXT("Command department alone does not qualify"), ActiveUniform(Pilot), FlightSuit);
+        Pilot.OrionDutyDepartment = TEXT("Bridge");
+        TestEqual(TEXT("Bridge watch"), ActiveUniform(Pilot), CommandDress);
+        Pilot.OrionDutyDepartment = TEXT("Flight");
+        TestEqual(TEXT("End of watch"), ActiveUniform(Pilot), FlightSuit);
+        Pilot.EquippedArmorVariant=NAME_None;
+        TestFalse(TEXT("Preserve deliberate gray armor"), IssueUniforms(Pilot));
+    }
     FS_PlayerGameInfo Profile;
     Profile.PilotBodyPreset = TEXT("Asha");
     Profile.PilotSex = TEXT("F");

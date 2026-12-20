@@ -82,8 +82,8 @@ TSharedRef<SWidget> UPlayerWardrobeDlg::BuildCatalog(const TFunction<bool(bool)>
     };
 
     AddCategory(INVTEXT("Uniforms"));
-    AddItem(INVTEXT("Orion Jumpsuit"), INVTEXT("One-piece shipboard uniform with duty boots."));
-    AddEquip(ChangeOutfit, true, INVTEXT("Wear jumpsuit"));
+    if (OwnedClothing.Contains(OrionArmorVariants::CommandDress))
+        AddItem(INVTEXT("Command dress"), INVTEXT("Issued for bridge duty. Equipped automatically on posting."));
     if (ChangeBaseLayer)
     {
         AddItem(INVTEXT("Base layer"), INVTEXT("Cabin wear. Put on a uniform or armor before leaving."));
@@ -204,7 +204,7 @@ bool FWardrobeDragDropTest::RunTest(const FString&)
     int32 Changes = 0;
     const auto Catalog = UPlayerWardrobeDlg::BuildCatalog([&Changes](bool bJumpsuit)
     {
-        Changes += bJumpsuit ? 1 : 100;
+        Changes += bJumpsuit ? 100 : 1;
         return true;
     });
     const auto FindButton = [](auto&& Self, const TSharedRef<SWidget>& Widget, const TCHAR* Label) -> TSharedPtr<SWidget>
@@ -221,7 +221,7 @@ bool FWardrobeDragDropTest::RunTest(const FString&)
         }
         return nullptr;
     };
-    const auto Item = FindButton(FindButton, Catalog, TEXT("Wear jumpsuit"));
+    const auto Item = FindButton(FindButton, Catalog, TEXT("Wear flight armor"));
     const auto Target = FindButton(FindButton, Catalog, TEXT("Drop here to equip"));
     if (!TestTrue(TEXT("The wardrobe has a draggable uniform and an equip target"), Item.IsValid() && Target.IsValid()))
         return false;

@@ -1,4 +1,6 @@
 #include "OrionDuty.h"
+#include "../StarshatterWarsCharacter.h"
+#include "GameFramework/PlayerController.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/Pawn.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -65,10 +67,19 @@ FName FOrionDoorRule::SignBranch(const FVector& Position, const FString& Label)
 
 bool UOrionDuty::PostPlayer(UStarshatterPlayerSubsystem& Players, FName Posting)
 {
-    static const TSet<FName> Departments = {TEXT("Flight"), TEXT("Command"), TEXT("Security"),
+    static const TSet<FName> Departments = {TEXT("Bridge"), TEXT("Flight"), TEXT("Command"), TEXT("Security"),
         TEXT("Engineering"), TEXT("Medical"), TEXT("Research"), TEXT("Logistics")};
     if (!Players.HasLoaded() || !Departments.Contains(Posting)) return false;
-    Players.GetMutablePlayerInfo().OrionDutyDepartment = Posting;
+    auto& Info=Players.GetMutablePlayerInfo();
+    const FName Previous=Info.OrionDutyDepartment;
+    Info.OrionDutyDepartment=Posting;
+    if ((Previous==TEXT("Bridge")) != (Posting==TEXT("Bridge")))
+        if (auto* PC=Players.GetGameInstance()->GetFirstLocalPlayerController())
+            if (auto* Pilot=Cast<AStarshatterWarsCharacter>(PC->GetPawn()); Pilot && Pilot->HasOrionPilotBody() && !Pilot->RestoreOrionPilotOutfit())
+            {
+                Info.OrionDutyDepartment=Previous;
+                return false;
+            }
     Players.MarkDirty();
     return true;
 }
@@ -87,7 +98,7 @@ void FOrionDoorRule::Credentials(const APawn& Pawn, int32& Rank, FName& Posting)
         const auto& Info = Players->GetPlayerInfo();
         const auto* Pilot = PlayerCharacter::GetCurrentPlayer();
         Rank = Pilot ? Pilot->GetRank() : Info.Rank;
-        Posting = Info.OrionDutyDepartment;
+        Posting = Info.OrionDutyDepartment==TEXT("Bridge") ? FName(TEXT("Command")) : Info.OrionDutyDepartment;
         return;
     }
     const auto* Duty = Pawn.FindComponentByClass<UOrionDuty>();

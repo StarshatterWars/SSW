@@ -1,4 +1,5 @@
 #include "StarshatterPlayerSubsystem.h"
+#include "../Actors/OrionArmorVariants.h"
 #include "GuildCareerProgression.h"
 #include "StarterCraftOwnership.h"
 #include "LocalGameStateSubsystem.h"
@@ -92,6 +93,7 @@ void UStarshatterPlayerSubsystem::Initialize(FSubsystemCollectionBase& Collectio
     bHadExistingSave = false;
 
     PlayerInfo = FS_PlayerGameInfo();
+    OrionArmorVariants::IssueUniforms(PlayerInfo);
     FillDefaultChatMacros(PlayerInfo);
 
     UE_LOG(LogStarshatterPlayerSubsystem, Log, TEXT("[PlayerSubsystem] Initialize. Slot=%s UserIndex=%d"),
@@ -128,6 +130,7 @@ bool UStarshatterPlayerSubsystem::DoesSaveExistNow() const
 void UStarshatterPlayerSubsystem::ResetToDefaults()
 {
     PlayerInfo = FS_PlayerGameInfo();
+    OrionArmorVariants::IssueUniforms(PlayerInfo);
     // Only explicit creation/reset of a new career receives the starting allowance.
     // Loading a profile and migrating an old insurance balance never top up funds.
     auto& Economy=PlayerInfo.Economy;
@@ -234,6 +237,7 @@ bool UStarshatterPlayerSubsystem::LoadPlayer()
 
         if(auto* State=GetGameInstance()->GetSubsystem<ULocalGameStateSubsystem>())State->RestoreAccount(PlayerInfo,GetActiveSavedPlayerSlot().IsEmpty()?GetSlotName():GetActiveSavedPlayerSlot());
         if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
+    if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
         if (auto* Game = Cast<USSWGameInstance>(GetGameInstance())) Game->GetPersistentTrainingAgent().RestoreJournal(PlayerInfo.AgentJournalJson);
         PlayerCharacter::Initialize();
         PlayerCharacter::SetWorldContext(GetGameInstance());
@@ -262,6 +266,7 @@ bool UStarshatterPlayerSubsystem::SavePlayer(bool bForce)
 {
     if (!RecoverPlayerProgress()) return false;
     if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
+    if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance())) PlayerInfo.AgentJournalJson = Game->GetPersistentTrainingAgent().SaveJournal();
     if (!bForce && !bDirty)
         return true;
@@ -305,6 +310,7 @@ bool UStarshatterPlayerSubsystem::SaveActivePlayerProgress()
 {
     if (!RecoverPlayerProgress()) return false;
     if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
+    if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
     FOwnedHullCondition::CaptureActive(PlayerInfo);
     CaptureOrionWalkPosition(GetGameInstance(), PlayerInfo);
     // Preserve ownership: autosave only the active mutable profile, never SV_ snapshots.
@@ -543,6 +549,7 @@ bool UStarshatterPlayerSubsystem::LoadSavedPlayer(const FString& SavedSlot)
     PlayerInfo=MoveTemp(Loaded);bLoaded=true;bDirty=false;bHadExistingSave=true;
     if(PlayerProgressSaveTransaction::IsMutableProfile(SlotName,SavedSlot))if(auto* State=GetGameInstance()->GetSubsystem<ULocalGameStateSubsystem>())State->RestoreAccount(PlayerInfo,SavedSlot);
     if(StarterCraftOwnership::Normalize(PlayerInfo))bDirty=true;
+    if(OrionArmorVariants::IssueUniforms(PlayerInfo))bDirty=true;
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance())) Game->GetPersistentTrainingAgent().RestoreJournal(PlayerInfo.AgentJournalJson);
     Index->ActiveSlot=SavedSlot;
     if(!WritePlayerIndex(Index)) UE_LOG(LogStarshatterPlayerSubsystem,Warning,TEXT("Player loaded, but active-save selection could not be recorded."));

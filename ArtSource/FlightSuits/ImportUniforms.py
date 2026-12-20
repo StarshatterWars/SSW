@@ -82,6 +82,29 @@ def insignia():
         slots[0].set_editor_property('material_interface',tape)
         obj.set_editor_property('materials',slots)
         save(obj)
+    for prefix in ('','Marakan'):
+        metal=make('MI_'+prefix+'RankMetal',u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew)
+        mat.set_material_instance_parent(metal,master)
+        metal_params=[]
+        for token,suffix in [('Fabric',''),('Stitch','_N'),('Finish','_ORM')]:
+            tex=run(base/'Insignia'/(prefix+'RankMetal'+suffix+'.png'),'T_'+prefix+'RankMetal'+suffix)
+            tex.set_editor_properties(dict(srgb=not suffix,compression_settings=u.TextureCompressionSettings.TC_NORMALMAP if suffix=='_N' else u.TextureCompressionSettings.TC_MASKS if suffix else u.TextureCompressionSettings.TC_DEFAULT))
+            save(tex)
+            info=u.MaterialParameterInfo()
+            info.set_editor_property("name",token)
+            entry=u.TextureParameterValue()
+            entry.set_editor_properties(dict(parameter_info=info,parameter_value=tex))
+            metal_params.append(entry)
+        metal.set_editor_property("texture_parameter_values",metal_params)
+        mat.update_material_instance(metal)
+        save(metal)
+        for path in sorted([*(base/'Rig').glob('SKM_*_Rank?.fbx'),*(base/'Rig').glob('SKM_*_NamePlate.fbx')]):
+            if ('Marakan' in path.stem)!=bool(prefix):continue
+            obj=meshfile(path)
+            slots=list(obj.get_editor_property('materials'))
+            slots[0].set_editor_property('material_interface',metal)
+            obj.set_editor_property('materials',slots)
+            save(obj)
     for path in sorted((base/'Rig').glob('SKM_*_Squadron.fbx')):
         obj=meshfile(path)
         slots=list(obj.get_editor_property('materials'))
@@ -135,7 +158,7 @@ def bake():
         save(mi)
         materials[name]=mi
     for f in sorted((base/'Rig').glob('SKM*.fbx')):
-        if f.stem.endswith(('_Squadron','_NameTape')):continue
+        if '_Rank' in f.stem or f.stem.endswith(('_Squadron','_NameTape','_NamePlate')):continue
         obj=meshfile(f)
         key=f.stem[4:]
         if key.endswith('_Duty'):key='Alliance_'+key+'Blue'

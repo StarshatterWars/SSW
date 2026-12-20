@@ -4849,7 +4849,7 @@ namespace
             TEXT("/Game/OrionWardrobe/Animation/MH_MM_Idle.MH_MM_Idle")));
         UWorld* World = Room.GetWorld();
         const FString RecordedPresenter = BriefingMission.GetRadioBriefingSpeaker();
-        const auto SpawnPresenter = [World, &Room, &SpeakerPreset, &Presenter, &BriefingMission, &RecordedPresenter](
+        const auto SpawnPresenter = [World, &Room, &SpeakerPreset, &Presenter, &BriefingMission, &RecordedPresenter, &PlayerShip](
                 AActor* Anchor, FName Callsign, bool bAtPodium)
         {
             auto CharacterClass = ResolveOrionNpcPilotCharacter(Callsign);
@@ -4878,6 +4878,12 @@ namespace
             if (!Pilot)
                 return false;
             Pilot->Callsign = Callsign;
+            // Set before FinishSpawning so BeginPlay can choose helmet-free clothing.
+            if (bAtPodium)
+            {
+                Pilot->Tags.AddUnique(TEXT("Briefing.Presenter"));
+                if (PlayerShip.GetIFF()==2) Pilot->Tags.AddUnique(TEXT("Briefing.Marakan"));
+            }
             Pilot->PresentationAnimation = (bAtPodium ? Standing : Seated).LoadSynchronous();
             Pilot->AutoPossessAI = EAutoPossessAI::Disabled;
             Pilot->SetActorEnableCollision(false);

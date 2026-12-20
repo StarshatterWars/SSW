@@ -232,7 +232,21 @@ def auxiliary():
         cloth(size,FlightImport.AUXILIARY)
     FinishFlight.finish(FlightImport.AUXILIARY)
 
+def rank_metal():
+    for suffix,values in [('',[(43,161,232),(30,27,26),(30,21,81),(64,39,24),(18,69,167),(22,16,151),(61,77,43),(68,140,162)]),
+                          ('_N',[(255,128,128)]*8),
+                          ('_ORM',[(232,68,255)]+[(36,78,255)]*7)]:
+        tex=np.repeat(np.array(values,dtype=np.uint8),64,axis=0)
+        assert cv2.imwrite(str(ROOT/'Insignia'/('MarakanRankMetal'+suffix+'.png')),np.tile(tex[None,:,:],(64,1,1)))
+    # Three swatches for solid gold, silver and blue enamel on the sculpted pins.
+    for suffix,values in [('',[(45,169,236),(207,194,180),(93,28,9)]),
+                          ('_N',[(255,128,128)]*3),
+                          ('_ORM',[(236,74,255),(244,67,255),(12,61,255)])]:
+        tex=np.repeat(np.array(values,dtype=np.uint8),64,axis=0)
+        assert cv2.imwrite(str(ROOT/'Insignia'/('RankMetal'+suffix+'.png')),np.tile(tex[None,:,:],(64,1,1)))
+
 if __name__=='__main__':
+    rank_metal()
     fabric()
     for size in ('Pilot','Zuri'):cloth(size)
     for name in ('Gloves','Boots','DutyBoots'):gear(name)

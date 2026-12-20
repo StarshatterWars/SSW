@@ -26,6 +26,21 @@ def verify():
         n='MH_OrionPilot'+('_Zuri' if size=='Zuri' else '')
         source=u.load_asset('/Game/OrionWardrobe/Assembled/'+n+'/Body/SKM_'+n+'_BodyMesh')
         reference=ref(source)
+        for faction in ('','Marakan'):
+            prefix='SKM_'+(faction+'_' if faction else '')+size+'_'
+            metal=fetch('MI_'+faction+'RankMetal')
+            for part in ['NamePlate']+[f'Rank{i:X}' for i in range(11)]:
+                name=prefix+part
+                assert (base/'Rig'/(name+'.fbx')).is_file(),name
+                pin=fetch(name)
+                assert pin.get_editor_property('materials')[0].get_editor_property('material_interface')==metal,name
+                bounds=pin.get_bounds()
+                if part!='NamePlate':
+                    assert abs(bounds.origin.x)<1 and 14<bounds.box_extent.x<21,(name,bounds)
+                else:
+                    assert 5<bounds.origin.x<12 and 3<bounds.box_extent.x<6,(name,bounds)
+                    scale=1.033 if size=='Zuri' else 1
+                    assert (bounds.origin.z-bounds.box_extent.z)*scale>(145 if faction else 142),(name,bounds)
         helmet=fetch('SM_'+size+'_FlightHelmet')
         assert all(helmet.get_material(i) for i in range(2))
         assert 167<helmet.get_bounds().origin.z<178

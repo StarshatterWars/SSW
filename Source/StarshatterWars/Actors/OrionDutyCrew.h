@@ -4,6 +4,7 @@
 #include "OrionDeckRoles.h"
 
 class USceneComponent;
+class UMaterialInterface;
 class AShipActor;
 class USkeletalMeshComponent;
 class AOrionOfficerQuarters;
@@ -15,9 +16,14 @@ namespace OrionDutyCrew
     enum class EBridgeKit : uint8 { None, Alliance, Marakan };
     struct FCommandOutfit
     {
-        FSoftObjectPath Suit, Boots, Material;
-        FCommandOutfit(EBridgeKit Kit, bool bFemale);
+        FSoftObjectPath Suit, Boots, Material, Pins, Plate;
+        int32 Grade;
+        bool bMarakan;
+        static constexpr int32 WatchRank = 2;
+        FCommandOutfit(EBridgeKit Kit, bool bFemale, int32 Rank = WatchRank);
     };
+    UMaterialInterface* Engrave(UObject* Owner, UMaterialInterface* Metal, int32 Grade, const FString& Name, bool bMarakan);
+    void ApplyDutySkin(USkeletalMeshComponent* Body);
     EBridgeKit BridgeKitFor(const AShipActor* Carrier);
     struct FPost
     {

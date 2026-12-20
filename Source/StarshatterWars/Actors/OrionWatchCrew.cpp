@@ -243,6 +243,8 @@ namespace OrionDutyCrew
                     Paths.Add(Command->Suit);
                     Paths.Add(Command->Boots);
                     Paths.Add(Command->Material);
+                    if (Command->Pins.IsValid()) Paths.Add(Command->Pins);
+                    if (Command->Plate.IsValid()) Paths.Add(Command->Plate);
                 }
                 Post.Assets = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
                 if (!Post.Assets) Post.RetryAt=Now+30.;
@@ -263,7 +265,7 @@ namespace OrionDutyCrew
             if (auto* Duty=Mesh->GetOwner()->FindComponentByClass<UOrionDuty>())
             {
                 Duty->Department=Dining ? TEXT("Crew") : Post.Activity==EActivity::Inspect ? TEXT("Engineering") : TEXT("Command");
-                Duty->Rank=2;
+                Duty->Rank=FCommandOutfit::WatchRank;
             }
             Post.bAlternate=false;
             Play(Post,*Clip,Now);

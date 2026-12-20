@@ -72,7 +72,7 @@ def bake(size):
         for role,base in (service|deck).items():
             onDeck=role in deck
             command=role=='Command'
-            if red:base=dict(Command='632821',DutyBlue='563438',Service='725853',Engineering='4a3b36',Security='36252a').get(role,base)
+            if red:base=dict(Command='380b20',DutyBlue='563438',Service='725853',Engineering='4a3b36',Security='36252a').get(role,base)
             dark,trim=('221d24','dba268') if red else ('152332','bbd1de')
             accent=dict(Medical='b92f34',Security='b64d39',Engineering='ffa139',GROPOS='a4ae79',Command='f4cf86').get(role,colors[3])
             pal=np.array(list(map(rgb,[base,dark,trim,accent,'593c32' if not red else '291e23','15171c',colors[2]])),np.uint8)
@@ -112,7 +112,6 @@ def bake(size):
                 pal[4]=rgb('482e29')
                 pal[6]=rgb('812536')
                 breast=trunk&(z>0)&(abs(S-92)<40)
-                C[breast&(abs(H-1341)<6)]=3
                 buckle=trunk&(z>0)&(X<47)&(abs(H-994)<20)
                 C[buckle]=3
                 C[buckle&(X<41)&(abs(H-994)<15)]=5
@@ -122,7 +121,7 @@ def bake(size):
                 C[trunk|arm]=0
                 C[leg|band|cuff]=1
                 C[facing]=4
-                pal[4]=rgb('401d20')
+                pal[4]=rgb('210917')
                 C[edging|braid]=2
                 C[stud]=3
             outside,offset=trouser_seam(x,h,z,key,size)
