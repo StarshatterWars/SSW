@@ -4,6 +4,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "DynamicMissionAI.h"
+#include "PatrolRoute.h"
 #include "EscortTactics.h"
 #include "Instruction.h"
 #include "AgentAI.h"
@@ -203,6 +204,22 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
    }
    for(auto* Enemy:Enemies)S.DestroyShip(Enemy);
    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+   if (Kind==TEXT("Patrol"))
+   {
+    const SSWPatrol::FRoute Route(1234);
+    TestFalse(TEXT("Raiders alone cannot complete CAP"),Journal.IsCompleted(Pilot,Id));
+    Craft->MoveTo(Route.Offset[3]);
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+    TestFalse(TEXT("Out of order point ignored"),P.DynamicAssignmentsJson.Contains(TEXT("patrolFix")));
+    for (int32 I=0; I<4; ++I)
+    {
+     Craft->MoveTo(Route.Offset[I]);
+     DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+     TestFalse(TEXT("No payment before RTB"),Journal.IsCompleted(Pilot,Id));
+    }
+    Craft->MoveTo(Route.Offset[4]);
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+   }
   }
   TestTrue(FString(Key)+TEXT(" completes through simulation objective handler"),Journal.IsCompleted(Pilot,Id));const int64 Paid=TransactionAI::Balance(P.Economy);TestTrue(TEXT("Completion credits paid and bond refunded"),Paid>1000000);TestEqual(TEXT("Promotion points awarded"),P.PlayerPoints,25);
   if (Rescue)

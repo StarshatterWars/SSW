@@ -1,4 +1,6 @@
 #include "DynamicMissionAI.h"
+#include "PatrolRoute.h"
+#include "Camera.h"
 #include "AgentAI.h"
 #include "ShipyardAI.h"
 #include "ShipDesignRegistry.h"
@@ -97,6 +99,7 @@ bool HasWarrantKill(const Ship& PilotShip, const FString& Target)
 
 FString ContractRoute(const FString& Kind)
 {
+ if(Kind==TEXT("Patrol"))return TEXT("Fly CAP points 1-4 in order within 2.5 km. Defeat the raiders and return at WP5 to the launch dock or airborne departure fix.");
  if(Kind==TEXT("RelayCalibration"))return TEXT("Three relay holds, then recover at the launch dock or return to the departure fix if already airborne.");
  if(Kind==TEXT("SignalTrace"))return TEXT("Two bearings, transmitter, then recover at the launch dock or return to the departure fix if already airborne.");
  if(Kind==TEXT("Bounty"))return TEXT("Intercept the marked outlaw. Confirm a personal gun or missile kill, then return to the launch dock or departure fix.");
@@ -191,7 +194,7 @@ bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMi
      RequiresLocalRoute(Kind) || Kind==TEXT("Rescue") ? TEXT("Moderate (close approach)") : TEXT("Routine");
  Out.Objective=FString::Printf(TEXT("%s / %s / %s\n%s\nRisk %s. Time limit %d min.\n%lld cr base, +%d cr within %d min, +%d cr if docked at completion."),
      *J->GetStringField(TEXT("system")),*J->GetStringField(TEXT("region")),*J->GetStringField(TEXT("station")),
-     *ContractRoute(Kind),Risk,Policy->GetIntegerField(TEXT("TimeLimitSeconds"))/60,Reward(P,Id),
+     *(Kind==TEXT("Patrol") && J->GetIntegerField(TEXT("state"))==1 && !J->HasField(TEXT("patrolVersion")) ? FString(TEXT("Defeat the raiders.")) : ContractRoute(Kind)),Risk,Policy->GetIntegerField(TEXT("TimeLimitSeconds"))/60,Reward(P,Id),
      Policy->GetIntegerField(TEXT("TimeBonusCredits")),Policy->GetIntegerField(TEXT("TimeBonusSeconds"))/60,
      Policy->GetIntegerField(TEXT("RecoveryBonusCredits")));
  FString Brief,Status;
@@ -212,10 +215,11 @@ bool DynamicMissionAI::Start(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName 
  const FString Kind=J->GetStringField(TEXT("kind"));
  if((Kind==TEXT("Courier") || Kind==TEXT("Freight")) && DockName(Craft).IsEmpty())
  {Reason=INVTEXT("Dock at the issuing station before starting a cargo pickup.");return false;}
- if(RequiresLocalRoute(Kind) && J->GetStringField(TEXT("region"))!=UTF8_TO_TCHAR(Craft->GetRegion()->GetName()))
+ if((RequiresLocalRoute(Kind) || Kind==TEXT("Patrol")) && J->GetStringField(TEXT("region"))!=UTF8_TO_TCHAR(Craft->GetRegion()->GetName()))
  {Reason=INVTEXT("Travel to the issuing region before starting the route.");return false;}
  if(!Journal.Start(Pilot,Id))return false;
- if(RequiresLocalRoute(Kind))
+ if(Kind==TEXT("Patrol")) J->SetNumberField(TEXT("patrolVersion"),1);
+ if(RequiresLocalRoute(Kind) || Kind==TEXT("Patrol"))
  {
   const FVector Start=Craft->GetLocation();
   J->SetNumberField(TEXT("x"),Start.X);
@@ -263,6 +267,13 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    J->SetStringField(TEXT("destination"),Destination);
   }
   const FVector Origin(J->GetNumberField(TEXT("x")),J->GetNumberField(TEXT("y")),J->GetNumberField(TEXT("z")));
+  const bool GeneratedPatrol=Kind==TEXT("Patrol") && J->HasField(TEXT("patrolVersion"));
+  if (GeneratedPatrol && (J->GetStringField(TEXT("region"))!=UTF8_TO_TCHAR(Region->GetName()) ||
+      !Region->GetSystem() || J->GetStringField(TEXT("system"))!=UTF8_TO_TCHAR(Region->GetSystem()->GetName())))
+  {
+   J->SetStringField(TEXT("status"),TEXT("Return to the issuing region to resume patrol."));
+   continue;
+  }
   if(Combat)
   {
    if(Stage==0 && Craft->GetFlightPhase()>EOPSMode::ALERT)
@@ -312,6 +323,56 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     auto* Ward=S.FindShip(TCHAR_TO_UTF8(*(Prefix+TEXT("Ward"))));
     if((Kind==TEXT("Escort") || Kind==TEXT("Defend")) && (!Ward || Ward->IsDead() || Ward->IsDying())){Release();Journal.Resolve(Pilot,Id,false);J->SetNumberField(TEXT("state"),3);Critical=true;continue;}
     Complete = Alive == 0;
+    if (GeneratedPatrol)
+    {
+     const FString Home = J->GetStringField(TEXT("startDock"));
+     Ship* Anchor = Home.IsEmpty() ? nullptr : S.FindShip(TCHAR_TO_UTF8(*Home));
+     if (Anchor && Anchor->GetRegion()!=Region) Anchor=nullptr;
+     const FVector Centre = Anchor ? Anchor->GetLocation() : Origin;
+     const SSWPatrol::FRoute Route(J->GetIntegerField(TEXT("seed")));
+     int32 Fix=0;
+     J->TryGetNumberField(TEXT("patrolFix"),Fix);
+     Fix=FMath::Clamp(Fix,0,4);
+     const bool Flying=Craft->GetFlightPhase()>EOPSMode::ALERT;
+     const bool AtFix=Route.Reached(Fix,Here-Centre);
+     if (Flying && Fix<4 && AtFix)
+     {
+      ++Fix;
+      J->SetNumberField(TEXT("patrolFix"),Fix);
+      Critical=true;
+     }
+     Complete &= Fix==4 && (Home.IsEmpty() ? Route.Reached(4,Here-Centre) : DockName(Craft)==Home);
+     if (Flying && !Complete && Craft->GetElementIndex()==1)
+     {
+      auto& Points=Craft->GetFlightPlan();
+      const FString Tag=Prefix+TEXT("CAP");
+      if (Points.size()!=5 || !Points.at(0) || !Points.at(0)->GetTargetDesc() ||
+          Tag!=UTF8_TO_TCHAR(Points.at(0)->GetTargetDesc()))
+      {
+       Craft->SetAutoNav(false);
+       Craft->ClearFlightPlan();
+       for (int32 Index=0; Index<=4; ++Index)
+       {
+        const bool Return=Index==4;
+        const FVector Offset=Return && Anchor && !Anchor->IsGroundUnit() ?
+            -Anchor->GetCam().vpn()*15000. + Anchor->GetCam().vup()*1500. : Route.Offset[Index];
+        auto* Nav=new Instruction(Region,OtherHand(Centre+Offset),
+            Return ? (Anchor ? EInstruction::RTB : EInstruction::Vector) : EInstruction::Patrol);
+        if (Anchor) Nav->FollowContact(Anchor,OtherHand(Offset));
+        Nav->SetSpeed(Return ? 250 : 350);
+        Nav->SetWeaponsFree(1);
+        if (Return) Nav->SetTargetDesc("RTB"); else Nav->SetTargetDesc(TCHAR_TO_UTF8(*Tag));
+        Craft->AddNavPoint(Nav);
+       }
+      }
+      for (int32 Index=0; Index<Fix && Index<Points.size(); ++Index)
+       Points.at(Index)->SetStatus(INSTRUCTION_STATUS::COMPLETE);
+     }
+     J->SetStringField(TEXT("status"),Fix<4 ?
+         FString::Printf(TEXT("CAP %d/4. Raiders remaining %d."),Fix+1,Alive) :
+         Alive ? FString(TEXT("Destroy remaining raiders before recovery.")) :
+         Home.IsEmpty() ? FString(TEXT("WP5 RTB to departure fix.")) : TEXT("WP5 RTB to ")+Home);
+    }
     if (Kind == TEXT("Escort"))
     {
      bool Arrived = false;
