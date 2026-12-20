@@ -6,6 +6,7 @@
 #include "SimShot.h"
 #include "WeaponDesign.h"
 #include "SeekerAI.h"
+#include "SimSystem.h"
 
 namespace OrionExercise
 {
@@ -32,7 +33,17 @@ namespace OrionExercise
             Shot->SetCharge(Round.charge);
             Region.InsertObject(Shot);
             Shot->SeekTarget(&Carrier);
-            if (auto* Seeker = static_cast<SeekerAI*>(Shot->GetDirector())) Seeker->SetDelay(0.);
+            if (auto* Seeker = static_cast<SeekerAI*>(Shot->GetDirector()))
+            {
+                Seeker->SetDelay(0.);
+                if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")))
+                {
+                    auto* Part=Seeker->GetSubTarget();
+                    UE_LOG(LogTemp,Display,TEXT("[SalvoAim] id=%d bearing=%.1f elevation=%.1f station=%hs point=%s"),
+                        Shot->GetIdentity(),FMath::RadiansToDegrees(Bearing),FMath::RadiansToDegrees(Elevation),
+                        Part ? Part->GetName() : "center",Part ? *Part->GetMountRelativeLocation().ToString() : TEXT("none"));
+                }
+            }
         }
     }
 }

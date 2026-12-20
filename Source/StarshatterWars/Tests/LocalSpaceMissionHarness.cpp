@@ -138,7 +138,12 @@ struct FOrionSalvoReview
             if (const auto* Event=Area->CombatRecord(++Sequence))
             {
                 if (Event->Kind==SimRegion::ECombatKind::Intercept) ++Intercepts;
-                if (Event->Kind==SimRegion::ECombatKind::Release) ++Released;
+                if (Event->Kind==SimRegion::ECombatKind::Release)
+                {
+                    ++Released;
+                    UE_LOG(LogTemp,Display,TEXT("[SalvoDefense] incoming=%d source=%d round=%d"),
+                        Event->TargetId,Event->SourceId,Event->ProjectileId);
+                }
             }
         if (!Measuring && Elapsed>=4.)
         {

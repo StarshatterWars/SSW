@@ -27,6 +27,7 @@
 #include "Sensor.h"
 #include "Ship.h"
 #include "ShipDesign.h"
+#include "TurretDeckArc.h"
 #include "Sim.h"
 #include "SimEvent.h"
 #include "GameStructs.h"
@@ -613,7 +614,7 @@ void Weapon::SelectTarget()
                     double Cost = Distance;
                     if (Defense && design->slew_rate > 0)
                     {
-                        const double Turn = FMath::Max(fabs(az-old_azimuth), fabs(el+old_elevation));
+                        const double Turn = FMath::Max(fabs(FMath::FindDeltaAngleRadians(double(old_azimuth),az)), fabs(el+old_elevation));
                         const double Speed = (c_shot->GetVelocity()-ship->GetVelocity()).Size();
                         Cost += Speed * (Turn/design->slew_rate - (target == c_shot ? .06 : 0.));
                     }
@@ -911,6 +912,13 @@ SimShot* Weapon::FireBarrel(int n)
     if (!bRackRelease && !CloseIn && !design->beam && design->length > 0)
         shotpos = shotpos + ((HasNativeMuzzle && !design->primary && !design->self_aiming)?rail_cam.vpn():aim_cam.vpn()) * design->length;
 
+    // Recheck the physical launch axis after slew, spread and socket resolution.
+    const FVector Axis = (design->primary || (turret && design->self_aiming)) ? aim_cam.vpn() : rail_cam.vpn();
+    if (!InsideDeckArc(ship,design,mount_rel.Y,Axis)) return nullptr;
+    // A short traverse may cross a blind sector, but cannot release there.
+    if (design->turret.length() && design->self_aiming &&
+        (old_azimuth < aim_az_min-1.e-5 || old_azimuth > aim_az_max+1.e-5)) return nullptr;
+
     // guns may be slewed towards target:
     if (design->primary) {
         shot = CreateShot(shotpos, aim_cam, design, ship);
@@ -919,7 +927,7 @@ SimShot* Weapon::FireBarrel(int n)
             if (Defending && (CloseIn || (orders == WeaponsOrders::POINT_DEFENSE && design->name == "Vanguard")))
             {
                 const FVector AimPoint = (InterceptPoint(*target, shotpos, base_vel, shot_speed) - shotpos).GetSafeNormal();
-                if (FVector::DotProduct(AimPoint, aim_cam.vpn()) > .99985)
+                if (FVector::DotProduct(AimPoint, aim_cam.vpn()) > .99985 && InsideDeckArc(ship,design,mount_rel.Y,AimPoint))
                     shot->SetVelocity(AimPoint * shot_speed);
             }
             shot->SetVelocity(shot->GetVelocity() + base_vel);
@@ -1426,7 +1434,7 @@ bool Weapon::CanLockPoint(const FVector& test, double& az, double& el, FVector* 
             bLocked = true;
     }
 
-    return bLocked;
+    return bLocked && InsideDeckArc(ship,design,mount_rel.Y,(test-aim_cam.Pos()).GetSafeNormal());
 }
 
 // +--------------------------------------------------------------------+
@@ -1438,12 +1446,7 @@ void Weapon::AimTurret(double az, double el)
     // don't let the weapon turn faster than turret slew rate:
     double max_turn = design->slew_rate * seconds;
 
-    if (fabs(az - old_azimuth) > max_turn) {
-        if (az > old_azimuth)
-            az = old_azimuth + max_turn;
-        else
-            az = old_azimuth - max_turn;
-    }
+    az = TurretYawStep(old_azimuth, az, FMath::Max(0.,max_turn));
 
     if (fabs(el - old_elevation) > max_turn) {
         if (el > old_elevation)
@@ -1452,6 +1455,14 @@ void Weapon::AimTurret(double az, double el)
             el = old_elevation - max_turn;
     }
 
+    // On level mounts positive camera pitch points down. Clip after slew so a
+    // target outside the basket cannot pull the displayed gun through the deck.
+    if (design->turret.length() && !ship->IsGroundUnit() && FMath::Abs(FMath::Sin(aim_elevation))<1.e-6f)
+    {
+        const double Side=mount_rel.Y*FMath::Cos(aim_elevation);
+        if (Side > 0.) el = FMath::Min(el,0.);
+        if (Side < 0.) el = FMath::Max(el,0.);
+    }
     aim_cam.Yaw(az);
     aim_cam.Pitch(el);
 

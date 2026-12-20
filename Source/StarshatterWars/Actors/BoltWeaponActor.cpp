@@ -129,14 +129,6 @@ ABoltWeaponActor* ABoltWeaponActor::SpawnBolt(UObject* WorldContextObject,
 
 void ABoltWeaponActor::ApplyPresentationDefaults()
 {
-    // Resolve while prewarming the pool rather than synchronously on first fire.
-    if ((WeaponDefinitionName == TEXT("Phalanx Cannon") || WeaponDefinitionName == TEXT("Vanguard")) &&
-        (!BoltMaterial || !BoltMaterial->IsA<UMaterialInstanceDynamic>() || BoltMaterial->GetOuter()!=this))
-    {
-        auto* Material = LoadObject<UMaterialInterface>(nullptr,
-            TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive"));
-        if (Material) BoltMaterial = UMaterialInstanceDynamic::Create(Material,this);
-    }
     if (ProjectileMesh && BoltMaterial) ProjectileMesh->SetMaterial(0, BoltMaterial);
     if (PhotonGlow && PhotonGlowMaterial)
     {
@@ -190,6 +182,14 @@ void ABoltWeaponActor::BeginPlay()
 {
     Super::BeginPlay();
     ApplyPresentationDefaults();
+    // Resolve while prewarming the pool rather than synchronously on first fire.
+    if ((WeaponDefinitionName == TEXT("Phalanx Cannon") || WeaponDefinitionName == TEXT("Vanguard")) &&
+        (!BoltMaterial || !BoltMaterial->IsA<UMaterialInstanceDynamic>() || BoltMaterial->GetOuter()!=this))
+    {
+        auto* Material = LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Game/Materials/M_NavlightEmissive.M_NavlightEmissive"));
+        if (Material) BoltMaterial = UMaterialInstanceDynamic::Create(Material,this);
+    }
     // Blueprint authoring previews can show the bolt. A game-world bolt only
     // becomes luminous once Launch/BeginSimulationFlight starts a real shot.
     if (!bFlightVisualsActive) SetActorHiddenInGame(true);
@@ -239,7 +239,7 @@ void ABoltWeaponActor::BeginSimulationFlight(bool bDeltaBolt, double UnitsPerMet
     if (Defense)
     {
         BoltColor = Phalanx ? FLinearColor(.52f,.27f,1.f) : FLinearColor(.15f,1.f,.35f);
-        GlowWorldRadius = Phalanx ? 28.f : 34.f;
+        GlowWorldRadius = Phalanx ? 20.f : 21.f;
     }
     ApplyPresentationDefaults();
     ActivateVisuals();
@@ -252,13 +252,13 @@ void ABoltWeaponActor::BeginSimulationFlight(bool bDeltaBolt, double UnitsPerMet
         if (Glow && ProjectileMesh->GetStaticMesh())
         {
             Glow->SetVectorParameterValue(TEXT("GlowColor"),BoltColor);
-            Glow->SetScalarParameterValue(TEXT("GlowIntensity"),14.f);
+            Glow->SetScalarParameterValue(TEXT("GlowIntensity"),17.f);
             ProjectileMesh->SetMaterial(0,Glow);
             const FVector Size = ProjectileMesh->GetStaticMesh()->GetBoundingBox().GetSize();
             const double Length = Phalanx ? 185. : 145.;
             if (Size.GetMin() > UE_SMALL_NUMBER)
             {
-                ProjectileMesh->SetRelativeScale3D(FVector(Length,6.,6.) / Size);
+                ProjectileMesh->SetRelativeScale3D(FVector(Length,7.5,7.5) / Size);
                 ProjectileMesh->SetRelativeLocation(FVector(-Length*.5,0.,0.));
                 ProjectileMesh->SetHiddenInGame(false);
 #if WITH_EDITOR

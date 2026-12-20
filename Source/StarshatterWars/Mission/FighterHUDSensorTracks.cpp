@@ -53,6 +53,10 @@ bool ClipTrackSegment(FVector4& Start, FVector4& End)
 void SFighterHUDDetails::DrawSensorTracks(Ship& Player, const FGeometry& Geometry,
     FSlateWindowElementList& Elements, int32 Layer) const
 {
+#if WITH_EDITOR && !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm"))) return;
+#endif
     const auto* Presentation = Player.GetNativePresentation();
     UWorld* World = IsValid(Presentation) ? Presentation->GetWorld() : nullptr;
     const APlayerController* Controller = World ? World->GetFirstPlayerController() : nullptr;

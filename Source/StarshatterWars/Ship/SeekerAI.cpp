@@ -21,6 +21,7 @@
 #include "SalvoPolicy.h"
 
 #include "Ship.h"
+#include "ShipDesign.h"
 #include "SimShot.h"
 #include "SimSystem.h"
 #include "WeaponDesign.h"
@@ -92,6 +93,59 @@ SeekerAI::Navigator()
     }
 }
 
+namespace
+{
+FVector MountedAimPoint(const Ship& Hull, const SimSystem& Part)
+{
+    const Camera& Basis = Hull.GetCam();
+    FVector Local = Part.GetMountRelativeLocation();
+    // Orion weapon hardpoints use the same source frame as Weapon::OrionMuzzle.
+    if (Part.GetType()==SYSTEM_CATEGORY::WEAPON && Hull.Design() &&
+        FCStringAnsi::Stricmp(Hull.DesignFileName(),"Orion")==0)
+        Local *= Hull.Design()->scale;
+    return Hull.GetLocation()+Basis.vrt()*Local.X+Basis.vup()*Local.Y+Basis.vpn()*Local.Z;
+}
+
+SimSystem* SelectStrikeStation(Ship& Hull, const SimShot& Round)
+{
+    if (!Hull.IsStarship() || !Round.IsMissile() || !Round.GetDesign() ||
+        !Round.GetDesign()->guided || Round.GetDesign()->probe || Round.GetDesign()->drone ||
+        Round.GetDesign()->damage<=0 || !Round.Owner() || Round.Owner()->GetIFF()==Hull.GetIFF()) return nullptr;
+    TArray<SimSystem*,TInlineAllocator<32>> Choices;
+    for (ListIter<SimSystem> It=Hull.GetSystems(); ++It;)
+    {
+        const auto Kind = It->GetType();
+        if (Kind!=SYSTEM_CATEGORY::WEAPON && Kind!=SYSTEM_CATEGORY::DRIVE &&
+            Kind!=SYSTEM_CATEGORY::FLIGHT_DECK && Kind!=SYSTEM_CATEGORY::POWER_SOURCE &&
+            Kind!=SYSTEM_CATEGORY::SHIELD) continue;
+        if (It->GetStatus()==SYSTEM_STATUS::DESTROYED) continue;
+        const FVector Offset = MountedAimPoint(Hull,*It.value())-Hull.GetLocation();
+        if (Offset.ContainsNaN() || Offset.IsNearlyZero() || Offset.SizeSquared()>FMath::Square(Hull.GetRadius())) continue;
+        Choices.Add(It.value());
+    }
+    if (Choices.IsEmpty()) return nullptr;
+    // Allocate on acquisition only. Prefer unassigned stations on the incoming
+    // side of the hull. Never retask the player's explicit subsystem selection.
+    TMap<const SimSystem*,int32> Assigned;
+    for (ListIter<SimShot> It=Hull.GetThreatList(); ++It;)
+    {
+        if (It.value()==&Round || !It->HasSeekerAssignment(&Hull) || It->GetLife()<=0) continue;
+        const auto* Seeker = static_cast<SeekerAI*>(It->GetDirector());
+        if (auto* Existing = Seeker->GetSubTarget()) ++Assigned.FindOrAdd(Existing);
+    }
+    const FVector Approach = (Round.GetLocation()-Hull.GetLocation()).GetSafeNormal();
+    SimSystem* Best=nullptr;
+    double Score=-MAX_dbl;
+    for (auto* Part:Choices)
+    {
+        const FVector Arm = MountedAimPoint(Hull,*Part)-Hull.GetLocation();
+        const double Candidate=FVector::DotProduct(Approach,Arm.GetSafeNormal())-2.1*Assigned.FindRef(Part);
+        if (Candidate>Score) { Best=Part; Score=Candidate; }
+    }
+    return Best;
+}
+}
+
 void
 SeekerAI::SetTarget(SimObject* targ, SimSystem* sub)
 {
@@ -100,6 +154,13 @@ SeekerAI::SetTarget(SimObject* targ, SimSystem* sub)
         Observe(orig_target);
     }
 
+    if (!sub && shot && targ && targ->GetType()==ESimObject::SHIP)
+    {
+        if (targ==target && subtarget && subtarget->GetStatus()!=SYSTEM_STATUS::DESTROYED)
+            sub=subtarget;
+        else
+            sub=SelectStrikeStation(*static_cast<Ship*>(targ),*shot);
+    }
     SteerAI::SetTarget(targ, sub);
 
     if (!target) {
@@ -163,7 +224,15 @@ SeekerAI::FindObjective()
         return;
     }
 
-    FVector TLoc = target->GetLocation();
+    if (subtarget && subtarget->GetStatus()==SYSTEM_STATUS::DESTROYED)
+        SetTarget(target,nullptr);
+    auto Destination = [&]() -> FVector
+    {
+        if (subtarget && target->GetType()==ESimObject::SHIP)
+            return MountedAimPoint(*static_cast<Ship*>(target),*subtarget);
+        return target->GetLocation();
+    };
+    FVector TLoc = Destination();
     TLoc = Transform(TLoc);
 
     // seeker head limit of 45 degrees:
@@ -174,17 +243,19 @@ SeekerAI::FindObjective()
     }
 
     // distance from self to target:
-    distance = FVector(target->GetLocation() - self->GetLocation()).Length();
+    distance = FVector::Distance(Destination(), self->GetLocation());
 
     // are we being spoofed?
     CheckDecoys(distance);
+    if (!target) return;
+    const FVector AimPoint = Destination();
 
     FVector Cv = ClosingVelocity();
 
     const double CvLen = Cv.Length();
     if (CvLen < 1e-3) {
         // Avoid divide-by-zero; treat as immediate intercept:
-        obj_w = target->GetLocation();
+        obj_w = AimPoint;
         objective = Transform(obj_w);
         objective.Normalize();
         shot->SetEta(0);
@@ -215,8 +286,7 @@ SeekerAI::FindObjective()
 
     // subsystem offset:
     if (subtarget) {
-        FVector Offset = target->GetLocation() - subtarget->GetMountLocation();
-        obj_w -= Offset;
+        obj_w += AimPoint - target->GetLocation();
     }
     else if (target->GetType() == ESimObject::SHIP) {
         Ship* tgt_ship = (Ship*)target;

@@ -782,6 +782,7 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         double(Cannon->speed)*Cannon->life,5000.,.01));
     int Intercepts=0, Pulses=0, Releases=0, CoolingFrames=0, Penetrations=0, Phalanx=0, Mk7=0;
     int CoveredFrames=0;
+    TArray<FVector> StrikePoints;
     Test.TestTrue(TEXT("Fast traverse"), FMath::IsNearlyEqual(double(Cannon->slew_rate),FMath::DegreesToRadians(240.),.001));
     {
         FVector Mount=FVector::ZeroVector;
@@ -874,6 +875,9 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
             for (auto* Shot:Area.GetProjectiles())
             {
                 if (Shot->Owner()!=&Attacker || Shot->GetLife()<=0 || Carrier->FindContact(Shot)) continue;
+                if (const auto* Seeker=static_cast<SeekerAI*>(Shot->GetDirector()))
+                    if (const auto* Part=Seeker->GetSubTarget())
+                        StrikePoints.AddUnique(Part->GetMountRelativeLocation());
                 auto* Fix=new SimContact(Shot,0.f,1.f);
                 Fix->UpdateTrack();
                 Area.GetTrackList(1).append(Fix);
@@ -921,13 +925,15 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         Waves*OrionExercise::PerWave,Batteries.Num(),Releases,Intercepts,Pulses,Penetrations,CoolingFrames,Ms[569],Ms.Last()));
     Test.TestTrue(TEXT("Interceptor reservations recorded"),CoveredFrames>0);
     Test.TestTrue(TEXT("Fleet fires"),Releases>0);
+    Test.AddInfo(FString::Printf(TEXT("Distinct strike stations: %d"),StrikePoints.Num()));
+    Test.TestTrue(TEXT("Spread inbound guided rounds across real stations"),StrikePoints.Num()>=4);
     Test.TestTrue(TEXT("Phalanx intercepts inside the screen"),Phalanx>0);
     // At 60 Hz the last wave can still be closing at the ten-second cutoff.
     // Count confirmed kills only, leaving margin for spread and update order.
     if (MultiBearing)
         Test.TestTrue(TEXT("Defend at least three quarters of the multi-bearing salvo"),
             Intercepts * 4 >= 3 * Waves * OrionExercise::PerWave);
-    if (Waves>1 && !MultiBearing) Test.TestTrue(TEXT("Sustained fire triggers thermal shutdown"),CoolingFrames>0);
+
     int Live=0, ReadyAfter=0;
     for (auto* Shot : Area.GetProjectiles())
         if (Shot->GetLife()>0 && Shot->Owner()==&Attacker) ++Live;
@@ -964,6 +970,35 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         }
     }
     Test.TestTrue(TEXT("Exercised a carrier mount"),TestedFeed);
+    if (Waves>1 && !MultiBearing)
+    {
+        // A distributed strike may never saturate one battery. Drive one real
+        // mount to its thermal limit with fresh tracks, then verify recovery.
+        struct FHeatBattery : Weapon { using Weapon::Weapon; using Weapon::FireBarrel; };
+        FVector Origin=FVector::ZeroVector;
+        FHeatBattery Battery(Cannon,1,&Origin);
+        Battery.SetOwner(Carrier);
+        Battery.SetPowerOn();
+        Battery.SetAmmo(40);
+        Battery.SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+        Battery.Orient(Carrier);
+        for (int I=0; I<15; ++I)
+        {
+            auto* Threat=new SimShot(Carrier->GetLocation()+Carrier->GetCam().vpn()*4000.,Carrier->GetCam(),Round,&Attacker);
+            Area.InsertObject(Threat);
+            Threat->SetVelocity(FVector::ZeroVector);
+            Battery.SetTarget(Threat,nullptr);
+            auto* Bolt=Battery.FireBarrel(0);
+            if (I<14) Test.TestNotNull(TEXT("Release before thermal limit"),Bolt);
+            else Test.TestNull(TEXT("Overheated battery holds fire"),Bolt);
+            if (Bolt) { Bolt->SetSourceWeapon(nullptr); Bolt->SetLife(0); }
+            Threat->SetLife(0);
+            Battery.SetTarget(nullptr,nullptr);
+        }
+        Test.TestTrue(TEXT("Sustained fire triggers thermal shutdown"),Battery.IsDefenseCooling());
+        Battery.ExecFrame(3.);
+        Test.TestFalse(TEXT("Mount cools after ceasing fire"),Battery.IsDefenseCooling());
+    }
     return true;
 }
 #endif

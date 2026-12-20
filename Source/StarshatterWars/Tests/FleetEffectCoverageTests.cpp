@@ -20,6 +20,7 @@
 #include "StarshatterWeaponDesignSubsystem.h"
 #include "ShipActor.h"
 #include "Ship.h"
+#include "TurretDeckArc.h"
 #include "Drive.h"
 #include "EnginePlumeTuning.h"
 #include "Thruster.h"
@@ -75,7 +76,17 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         return false;
     int32 Checked=0;
     int32 MountShips=0;
+    for (double Sign : {-1.,1.})
+    {
+        const double From=FMath::DegreesToRadians(Sign*179.);
+        const double Next=TurretYawStep(From,-From,FMath::DegreesToRadians(.5));
+        TestTrue(TEXT("Shortest traverse crosses stern seam at slew rate"),
+            FMath::IsNearlyEqual(FMath::RadiansToDegrees(Next),Sign*179.5,.0001));
+        TestTrue(TEXT("Complete the two-degree turn without a full revolution"),
+            FMath::Abs(FMath::FindDeltaAngleRadians(TurretYawStep(From,-From,.1),-From))<.000001);
+    }
     int32 MountedTurrets=0;
+    int32 Dorsal=0,Ventral=0,Equator=0;
     TArray<FString> UnverifiedHulls;
     for(const auto& Entry:ShipVisualCatalog::Entries())
     {
@@ -220,6 +231,13 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
             }
         }
         ON_SCOPE_EXIT {Actor->BindRuntimeShip(nullptr);Actor->Destroy();};
+        int32 ExpectedTurrets=0;
+        for (int32 Slot=0; Slot<Design->weapons.size(); ++Slot)
+        {
+            const auto* W=Design->weapons[Slot];
+            if (W && W->Design() && W->Design()->turret.length()) ++ExpectedTurrets;
+        }
+        const int32 StartTurrets=MountedTurrets;
         ++MountShips;
         for (int32 Index = 0; Index < Actor->NativeWeaponHardpoints.Num(); ++Index)
         {
@@ -229,6 +247,27 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
             if (!WeaponDef->turret.length()) continue;
 
             const FString Label = FString(Entry.Definition) + TEXT(" ") + ANSI_TO_TCHAR(WeaponDef->name.data());
+            const auto* LiveGun=Mount->RuntimeWeapon;
+            TestTrue(Label+TEXT(" orientation in radians"),
+                FMath::Abs(LiveGun->GetAzimuth())<=2.*UE_PI && FMath::Abs(LiveGun->GetElevation())<=UE_PI+.001);
+            TestTrue(Label+TEXT(" ordered azimuth limits in radians"),
+                LiveGun->GetAzimuthMin()<=LiveGun->GetAzimuthMax() &&
+                LiveGun->GetAzimuthMin()>=-2.*UE_PI && LiveGun->GetAzimuthMax()<=2.*UE_PI);
+            TestTrue(Label+TEXT(" ordered elevation limits in radians"),
+                LiveGun->GetElevationMin()<=LiveGun->GetElevationMax() &&
+                LiveGun->GetElevationMin()>=-UE_PI-.001 && LiveGun->GetElevationMax()<=UE_PI+.001);
+            if (Key==TEXT("Orion") && Index==0)
+                TestTrue(TEXT("Orion forward starboard faces sixty degrees"),FMath::IsNearlyEqual(LiveGun->GetAzimuth(),UE_PI/3.,.001));
+            const double Height = Mount->RuntimeWeapon->GetMountRelativeLocation().Y;
+            const auto& Basis=Runtime.GetCam();
+            const auto Permitted=[&](const FVector& Axis) { return InsideDeckArc(&Runtime,WeaponDef,Height,Axis); };
+            TestTrue(Label+TEXT(" horizon permitted by deck"),Permitted(Basis.vpn()));
+            if (!Runtime.IsGroundUnit())
+            {
+                TestEqual(Label+TEXT(" dorsal arc"),Permitted(Basis.vup()),Height>=0.);
+                TestEqual(Label+TEXT(" ventral arc"),Permitted(-Basis.vup()),Height<=0.);
+                if (Height>0.) ++Dorsal; else if (Height<0.) ++Ventral; else ++Equator;
+            }
             const auto* Gun = Mount->GetTurretVisualActor();
             if (!TestNotNull(Label + TEXT(" turret actor"), Gun)) continue;
             TestNotNull(Label + TEXT(" gun mesh"), Gun->GunMesh->GetStaticMesh().Get());
@@ -318,6 +357,8 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
                 Base->GetComponentLocation().Equals(Mount->GetComponentLocation(), 0.01));
         }
 
+        TestEqual(FString(Entry.Definition)+TEXT(" every authored turret has a live gun"),
+            MountedTurrets-StartTurrets,ExpectedTurrets);
         if (Row->ShipEmpire == EShipEmpire::Zolon && bZolonFleet)
         {
             const FString Label(Entry.Definition);
@@ -559,6 +600,7 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
         AddInfo(FString::Printf(TEXT("%s: main=%d rcsFX=%d nav=%d"),Entry.Definition,Engines,Thrusters,Lights));
     }
     AddInfo(FString::Printf(TEXT("Fleet mounts checked on %d hulls, %d mounted turrets"), MountShips, MountedTurrets));
+    AddInfo(FString::Printf(TEXT("Turret sides: dorsal %d ventral %d equatorial %d"),Dorsal,Ventral,Equator));
     AddInfo(FString::Printf(TEXT("Fleet effects verified on %d imported hulls"),Checked));
     if (!UnverifiedHulls.IsEmpty())
         AddInfo(TEXT("Fleet entries outside fixture coverage: ") + FString::Join(UnverifiedHulls, TEXT(", ")));

@@ -73,7 +73,34 @@ void ShipDesignRegistry::RegisterDesign(const FName& RowName, const FShipDesign&
         return;
     }
 
-    DesignsByName.Add(RowName, Row);
+    FShipDesign& Registered=DesignsByName.Add(RowName, Row);
+    for (auto& Mount:Registered.Weapon)
+    {
+        // Some imported mounts mix degree-valued orientations with radians
+        // on the same hull. Normalize each axis independently, once.
+        auto* Gun=WeaponDesignRegistry::FindLegacy(Mount.WeaponType);
+        if (!Gun || !Gun->turret.length()) continue;
+        auto Normalize=[](float Value)
+        {
+            return FMath::Abs(Value)>2.f*UE_PI ? FMath::DegreesToRadians(Value) : Value;
+        };
+        Mount.AzimuthRadians=Normalize(Mount.AzimuthRadians);
+        Mount.ElevationRadians=Normalize(Mount.ElevationRadians);
+        auto& Limits=Mount.Aim;
+        // Limits share units within each authored axis, including one-degree stops.
+        auto NormalizeAxis=[](bool HasMin,float& Low,bool HasMax,float& High,bool HasRest,float& Rest)
+        {
+            if ((HasMin && FMath::Abs(Low)>2.f*UE_PI) || (HasMax && FMath::Abs(High)>2.f*UE_PI))
+            {
+                if (HasMin) Low=FMath::DegreesToRadians(Low);
+                if (HasMax) High=FMath::DegreesToRadians(High);
+            }
+            if (HasRest && FMath::Abs(Rest)>2.f*UE_PI) Rest=FMath::DegreesToRadians(Rest);
+            if (HasMin && HasMax && Low>High) Swap(Low,High);
+        };
+        NormalizeAxis(Limits.bHasAzMin,Limits.AzMin,Limits.bHasAzMax,Limits.AzMax,Limits.bHasAzRest,Limits.AzRest);
+        NormalizeAxis(Limits.bHasElMin,Limits.ElMin,Limits.bHasElMax,Limits.ElMax,Limits.bHasElRest,Limits.ElRest);
+    }
 
     // Rebuild legacy version
     if (ShipDesign* Existing = LegacyDesignsByName.FindRef(RowName))
@@ -82,7 +109,7 @@ void ShipDesignRegistry::RegisterDesign(const FName& RowName, const FShipDesign&
         LegacyDesignsByName.Remove(RowName);
     }
 
-    ShipDesign* Legacy = ConvertToLegacyDesign(RowName, Row);
+    ShipDesign* Legacy = ConvertToLegacyDesign(RowName, Registered);
 
     if (Legacy)
     {
