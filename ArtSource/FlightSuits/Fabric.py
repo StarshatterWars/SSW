@@ -104,18 +104,20 @@ def cloth(size):
             zipX=abs(x-(62 if tall else 0))
             tape=zipper&(zipX<10)&(H>1010)
             teeth=tape&(zipX<3.7)&((H+2*(x>0))%6<4)
-            cargo=leg&(X>105)&(H>625)&(H<853)
+            outside,offset=trouser_seam(x,h,z,key,size)
+            stripe=outside&(abs(offset)<14)
+            cargo=leg&(X>105)&(H>625)&(H<853)&(offset>28)
             flap=cargo&(H>803)
             chest=zipper&(abs(X-100)<61)&(abs(H-1190)<72)
-            reinf=leg&(abs(H-521)<86)
-            for mask in [chest,cargo,reinf,flap,tape]:
+            reinf=leg&(((H-521)/87)**2+((X-128)/68)**2<1)&(offset>24)
+            for mask in [chest,cargo,reinf,flap,tape,stripe]:
                 height[mask]+=.69
                 tint[mask]*=.90
                 rough[mask]-=.085
             height[teeth]+=.95;metal[teeth]=.87;rough[teeth]=.33
             seams=[(trunk,yoke,x),(trunk,H-1025,x),(arm,axial+50,z),(arm,axial-182,z),
-                (zipper,zipX-10,H),(leg,abs(H-521)-86,X),(cargo,H-806,z),
-                (leg&(X>106),abs(H-740)-109,z),(leg&(abs(H-740)<109),X-109,H),
+                (zipper,zipX-10,H),(outside,abs(offset)-14,H),(cargo,H-806,z),
+                (cargo,abs(H-740)-109,z),(cargo,X-109,H),(cargo,offset-30,H),
                 (zipper,np.maximum(abs(X-100)-61,abs(H-1190)-72),X+H),
                 (zipper&(abs(X-100)<61),H-1226,X)]
             for reg,dist,along in seams:

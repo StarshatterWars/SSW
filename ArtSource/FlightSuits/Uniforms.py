@@ -1,6 +1,6 @@
 """Bake service, command and flight deck insignia on the fitted MD UV layouts."""
 import cv2, numpy as np,json
-from FlightImport import ROOT,prepare,FACTIONS
+from FlightImport import ROOT,prepare,FACTIONS,trouser_seam
 cv2.setNumThreads(2)
 N=1536
 out=ROOT/'Uniforms'
@@ -65,7 +65,6 @@ def bake(size):
             C[trunk&(z>0)&(abs(S+94)<31)&(abs(H-1295)<4)]=2
             if command:
                 C[leg]=1
-                C[leg&(X>196)]=2
                 C[trunk&(z>0)&(abs(S-98)<32)&(abs(H-1332)<13)&(S%16<10)]=3
             elif onDeck:
                 C[leg]=1
@@ -74,10 +73,11 @@ def bake(size):
                 C[trunk&(abs(X-114)<14)&(H>1110)]=2
                 C[trunk&(abs(X-114)<6)&(H>1110)]=5
             else:
-                C[leg&(abs(H-510)<68)]=6 if role=='Security' else 1
-                C[leg&(abs(H-756)<12)&(X>135)]=1
                 C[arm&(x<0)&(abs(axial)<18)]=3
                 if role=='Medical':C[trunk&(z>0)&(abs(S-93)<37)&(abs(H-1305)<37)&((abs(S-93)<11)|(abs(H-1305)<11))]=3
+            outside,offset=trouser_seam(x,h,z,key,size)
+            C[outside&(abs(offset)<14)]=5
+            C[outside&(abs(offset)<9)]=2 if command else 0 if onDeck else 3
             pix=pal[C]
             pix[patch]=logo[:,:3]*alpha+pal[2]*(1-alpha)
             image=np.zeros((N,N,3),np.uint8)

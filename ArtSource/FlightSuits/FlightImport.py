@@ -108,6 +108,12 @@ def prepare(size):
     assert len(islands.geoms)==15 and abs(sum(p.area for p in pieces)-islands.area)<1e-7
     return v,uv,f
 
+def trouser_seam(x,h,z,key,size):
+    # Measured outboard seam centres on the two millimetre shell patterns.
+    line=.036*h+(1 if size=='Pilot' else -2)
+    outside=(abs(x)>155)&(key>0)&(h>135)&(h<(962 if size=='Pilot' else 931))
+    return outside,z-line
+
 def bake(v,uv,faces,size):
     # Rasterize object positions on the garment's UVs for continuous markings.
     xyz=np.zeros((N,N,4),np.float32)
@@ -167,10 +173,6 @@ def bake(v,uv,faces,size):
             paint(arm&(x<0)&(abs(axial)<32)&((axial+32)%21<8),4)
             paint(arm&(abs(axial-117)<39),1)
             paint(arm&(abs(axial-117)<39)&(axial%17<5),2)
-            paint(leg&(abs(h-500)<87),1)
-            paint(leg&(abs(h-500)<80)&(h%24<8),2)
-            paint(leg&(abs(h-735)<20),2)
-            paint(leg&(abs(h-735)<4),3)
             # The four cuffs use the actual sloped wrist and ankle planes.
             cuff=np.full(len(x),999.,np.float32)
             for start in (593,1001,1289,1697):
@@ -189,6 +191,9 @@ def bake(v,uv,faces,size):
             paint(abs(h-top+14)<6,5)
             paint(abs(h-top+29)<4,4)
             paint(collar&(z>0)&(a<12),2)
+            outside,offset=trouser_seam(x,h,z,key,size)
+            paint(outside&(abs(offset)<14),1)
+            paint(outside&(abs(offset)<9),3)
             pix=palette[color]
             # Map the patch to the outboard face of the left deltoid.
             radial=(X-305)*.8+(H-1325)*.6
