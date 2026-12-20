@@ -1,0 +1,4 @@
+newmtl Marakan_Pilot_Flight
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+map_Kd Marakan_Pilot_Flight.png

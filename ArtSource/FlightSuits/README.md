@@ -1,4 +1,12 @@
-# Orion and Manticore flight suit studies
+# Orion and Manticore flight suits
+
+Open the four *_Flight.zprj files in Marvelous Designer for the simulated Alliance and Marakan outfits. The *_View.png images show the fitted garments. The plain *_Flight.png images are the 3072 × 3072 fabric maps.
+
+Each garment uses 11 body panels plus four curved collar panels. The pressure bindings use shaped wrist and ankle rims with contrasting bands. The logos, harnesses, reinforced knees, belt and braid are surface artwork. The fitting forms have a temporary neck extension because the body export ends at the shoulders. Test the actual MetaHuman head and helmet, gloves, boots, seated pose and ladder reach before rigging for Unreal.
+
+To regenerate, run FlightImport.py with NumPy, OpenCV and Shapely after the neutral shell step below. This builds the OBJ, MTL, fabric map and local fitting forms. FitGarments.py runs in the Marvelous Designer Python Editor from a blank project and checks the output names before starting. Select only missing jobs in that script. It uses a separate drape per garment and refuses to overwrite existing projects.
+
+## Original Blender studies
 
 These are original static garment prototypes for fitting and design review. Each Blender file includes its left sleeve insignia. Pilot uses the default MH_OrionPilot reference pose. Zuri uses MH_OrionPilot_Zuri. The body geometry is separate from the garments.
 
@@ -25,4 +33,4 @@ Static checks cover the starting pose. Cloth simulation, animation, texture fitt
 
 Pilot_Fitting.zprj contains the neutral fabric and body in Marvelous Designer 2026.2. The first drape hung too low. The current fitting uses 92% simulation shrinkage on both axes for the legs. The seven upper pieces use 79% across and 88% along the main cut, with the axes swapped for rotated pieces. These are fitting adjustments in the project, not baked into the OBJ files. The static avatar ends at the shoulders. Check the neck seal on a complete character before finishing the collar.
 
-DraftShells.py balances the seam edges on both sizes before export. Only Pilot has been draped in Marvelous Designer so far.
+DraftShells.py balances the seam edges on both sizes before export. The neutral Pilot project is preserved for comparison.

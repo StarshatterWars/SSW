@@ -1,0 +1,4 @@
+newmtl Alliance_Pilot_Flight
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+map_Kd Alliance_Pilot_Flight.png
