@@ -2,6 +2,11 @@
 
 #include "StarshatterWarsCharacter.h"
 #include "Misc/PackageName.h"
+#include "Engine/Canvas.h"
+#include "CanvasItem.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Kismet/KismetRenderingLibrary.h"
+#include "Mission/MissionUIStyle.h"
 #include "HyperDamageComponent.h"
 #include "Engine/Engine.h"
 #include "HAL/PlatformMemoryHelpers.h"
@@ -126,6 +131,49 @@ namespace
     }
 }
 
+static UMaterialInterface* PrintOrionNameTape(UObject* Owner, UMaterialInterface* Material, const FString& Label)
+{
+    if (Material && !Label.IsEmpty() && !IsRunningDedicatedServer())
+    {
+        // One texture per equipped tape. The skinned UVs carry the ink with the cloth.
+        auto* Target = UKismetRenderingLibrary::CreateRenderTarget2D(Owner, 512, 168,
+            ETextureRenderTargetFormat::RTF_RGBA8, FLinearColor(.005f,.006f,.008f), false);
+        if (!Target) return Material;
+        Target->UpdateResourceImmediate(true);
+        UCanvas* Canvas = nullptr;
+        FVector2D Size;
+        FDrawToRenderTargetContext Context;
+        UKismetRenderingLibrary::BeginDrawCanvasToRenderTarget(Owner, Target, Canvas, Size, Context);
+        if (Canvas)
+        {
+            const FLinearColor Thread(.14f,.14f,.13f);
+            for (float X=14; X<496; X+=14)
+                for (float Y : {11.f,157.f})
+                    Canvas->K2_DrawLine({X,Y},{X+8,Y},2,Thread);
+            for (float Y=17; Y<153; Y+=14)
+                for (float X : {11.f,501.f})
+                    Canvas->K2_DrawLine({X,Y},{X,Y+8},2,Thread);
+            struct FOrionTapePrint : FCanvasTextItem
+            {
+                using FCanvasTextItem::FCanvasTextItem;
+                FVector2D Extent() const { return GetTextSize(1.f); }
+            };
+            FOrionTapePrint Ink(FVector2D::ZeroVector, FText::FromString(Label.ToUpper()),
+                MissionUIStyle::GetSerpentineFont(64), FLinearColor(.81f,.79f,.68f));
+            const FVector2D Bounds = Ink.Extent();
+            const double Fit = FMath::Min(450. / FMath::Max(1.,Bounds.X),110. / FMath::Max(1.,Bounds.Y));
+            Ink.Scale = FVector2D(Fit,Fit);
+            Ink.Position = (Size - Bounds*Fit)*.5;
+            Canvas->DrawItem(Ink);
+        }
+        UKismetRenderingLibrary::EndDrawCanvasToRenderTarget(Owner, Context);
+        auto* Printed = UMaterialInstanceDynamic::Create(Material,Owner);
+        Printed->SetTextureParameterValue(TEXT("Fabric"),Target);
+        Material = Printed;
+    }
+    return Material;
+}
+
 bool AStarshatterWarsCharacter::SetOrionPilotInsignia(const FText& PilotName, const FText& Rank, FName Squadron)
 {
     OrionInsigniaName = PilotName;
@@ -137,10 +185,20 @@ bool AStarshatterWarsCharacter::SetOrionPilotInsignia(const FText& PilotName, co
     {
         const bool Female = Roster && Roster->GetPlayerInfo().PilotSex==TEXT("F");
         const FName Unit = Squadron.IsNone() && Roster ? FName(*Roster->GetPlayerInfo().Squadron) : Squadron;
-        const FString PatchName=OrionArmorVariants::SquadronMaterial(Unit, Roster ? static_cast<EEMPIRE_NAME>(Roster->GetPlayerInfo().Empire) : EEMPIRE_NAME::Terellian);
+        const auto Empire = Roster ? static_cast<EEMPIRE_NAME>(Roster->GetPlayerInfo().Empire) : EEMPIRE_NAME::Terellian;
+        const FString PatchName = OrionArmorVariants::SquadronMaterial(Unit, Empire);
+        const FString Prefix = Empire == EEMPIRE_NAME::Terellian ? TEXT("SKM_Alliance_") : TEXT("SKM_");
+        auto* Tape = OrionArmorVariants::FlightAsset<USkeletalMesh>(Prefix + (Female ? TEXT("Zuri_NameTape") : TEXT("Pilot_NameTape")));
+        if (!Tape || !PilotWardrobe->SetGarment(EOrionPilotGarment::NameTape, Tape)) return false;
+        FString Label = PilotName.ToString().TrimStartAndEnd();
+        if (Label.IsEmpty() && Roster) Label = Roster->GetPlayerInfo().Name.TrimStartAndEnd();
+        auto* Cloth = OrionArmorVariants::FlightAsset<UMaterialInterface>(TEXT("MI_NameTape"));
+        if (!Cloth) return false;
+        PilotWardrobe->SetGarmentMaterial(EOrionPilotGarment::NameTape, PrintOrionNameTape(this, Cloth, Label));
         if (PatchName.IsEmpty())
             return PilotWardrobe->SetGarment(EOrionPilotGarment::SquadronPatch,nullptr);
-        auto* Disc=OrionArmorVariants::FlightAsset<USkeletalMesh>(Female ? TEXT("SKM_Zuri_Squadron") : TEXT("SKM_Pilot_Squadron"));
+
+        auto* Disc=OrionArmorVariants::FlightAsset<USkeletalMesh>(Prefix + (Female ? TEXT("Zuri_Squadron") : TEXT("Pilot_Squadron")));
         auto* Patch=OrionArmorVariants::FlightAsset<UMaterialInterface>(PatchName);
         if (!Disc || !Patch || !PilotWardrobe->SetGarment(EOrionPilotGarment::SquadronPatch,Disc)) return false;
         PilotWardrobe->SetGarmentMaterial(EOrionPilotGarment::SquadronPatch,Patch);
@@ -507,6 +565,9 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
     if (Pilot)
     {
         Pilot->SetActorEnableCollision(false);
+        if (Flight)
+            if (auto* OldTape = FindObjectFast<USceneComponent>(Pilot, TEXT("PilotNameTape")))
+                OldTape->SetVisibility(false);
         // Some assembled MetaHumans are Characters. The owning pawn alone drives motion.
         if (ACharacter* Model = Cast<ACharacter>(Pilot))
         {

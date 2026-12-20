@@ -26,6 +26,16 @@ def patches(root):
     assert cv2.imwrite(str(out/'Squadron_N.png'),np.clip(127.5*(1+normal),0,255).astype('uint8'))
     orm=np.stack([np.zeros_like(x),189+14*twill,250-18*rim],2)
     assert cv2.imwrite(str(out/'Squadron_ORM.png'),orm.astype('uint8'))
+    # UV-mapped black hook-and-loop tape, with separate twill normal and matte finish.
+    ty,tx=np.mgrid[:168,:512].astype('f')
+    weave=np.sin(1.67*tx+.91*ty)*np.cos(1.13*ty-.85*tx)
+    nh=.24*weave
+    n=np.stack([np.ones_like(tx),-np.gradient(nh,axis=0),-np.gradient(nh,axis=1)],2)
+    n/=np.linalg.norm(n,axis=2,keepdims=True)
+    maps={'':np.stack((21+weave,18+weave,17+weave),2),'_N':127.5*(1+n),
+          '_ORM':np.stack((tx*0,208+weave*12,tx*0+248),2)}
+    for suffix,tex in maps.items():
+        assert cv2.imwrite(str(out/('NameTape'+suffix+'.png')),tex.clip(0,255).astype('uint8'))
     from FleetEmbroidery import bake
     bake(out,twill,cord,rim)
 

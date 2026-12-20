@@ -12,7 +12,7 @@ class UStaticMeshComponent;
 UENUM(BlueprintType)
 enum class EOrionPilotGarment : uint8
 {
-    Helmet, Gloves, Trousers, Boots, Backpack, Jacket, Jumpsuit, FlightArmor, SquadronPatch
+    Helmet, Gloves, Trousers, Boots, Backpack, Jacket, Jumpsuit, FlightArmor, SquadronPatch, NameTape
 };
 
 UENUM(BlueprintType)

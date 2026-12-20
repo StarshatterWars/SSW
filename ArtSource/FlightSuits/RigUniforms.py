@@ -161,7 +161,7 @@ def shoulder_boards(m,size,flight=False):
     m.data.update()
 
 
-def flight_patch(garment,size):
+def flight_patch(garment,size,raise_cm=0,tape=False):
     # Independent 90 mm embroidered disc. Sample the jacket, not the naked torso.
     from math import pi,sin,cos
     g=garment.data
@@ -174,7 +174,13 @@ def flight_patch(garment,size):
         for n in range(count if ring else 1):
             dx=r*cos(n*2*pi/count)
             dz=r*sin(n*2*pi/count)
-            start=V(((-9.25 if size=='Pilot' else -8.5)+dx,-40,(141 if size=='Pilot' else 136)+dz))
+            cx=9.25 if size=='Pilot' else 8.5
+            if tape and r:
+                # Map the circular rings to rectangular rows, keeping rim stitches on the perimeter.
+                s=(r/4.52)/max(abs(dx),abs(dz))
+                dx*=s*4.63
+                dz*=s*1.52
+            start=V(((cx if tape else -cx)+dx,-40,(141 if size=='Pilot' else 136)+raise_cm+dz))
             hit,_,idx,_=tree.ray_cast(start,V((0,1,0)))
             assert hit is not None and hit.y<0
             vs=[g.vertices[k] for k in tris[idx]]
@@ -186,8 +192,9 @@ def flight_patch(garment,size):
             total=sum(val for _,val in selected)
             weights.append([(k,val/total) for k,val in selected if val>0])
             lift=.32 if r<4 else .44 if r<4.5 else .26 if r==4.5 else .035
+            if tape:lift=.23 if r<4 else .30 if r<4.5 else .16 if r==4.5 else .035
             points.append(hit+V((0,-lift,0)))
-            uv.append((.5+dx/9.2,.5+dz/9.2))
+            uv.append((.5+dx/9.26,.5+dz/3.04) if tape else (.5+dx/9.2,.5+dz/9.2))
             if ring:
                 a=1+(ring-1)*count+n
                 c=1+(ring-1)*count+(n+1)%count
@@ -346,7 +353,12 @@ def build(size):
         else:
             if faction=='Alliance':shoulder_boards(m,size,True)
             export(m,'SKM_'+stem,'T_'+stem)
-            if faction=='Alliance':export(flight_patch(m,size),'SKM_'+size+'_Squadron','Squadron')
+            if faction=='Alliance':
+                export(flight_patch(m,size),'SKM_'+size+'_Squadron','Squadron')
+                export(flight_patch(m,size,6),'SKM_Alliance_'+size+'_Squadron','Squadron')
+                export(flight_patch(m,size,6,True),'SKM_Alliance_'+size+'_NameTape','NameTape')
+            else:
+                export(flight_patch(m,size,0,True),'SKM_'+size+'_NameTape','NameTape')
     for kind,src in [('Gloves','ArmorBody'),('Boots','Boots'),('DutyBoots','DutyBoots')]:
         b.context.scene.unit_settings.scale_length=1
         ref,part=read(d/('SKM_Orion'+('' if kind=='DutyBoots' else 'Flight')+src+'.fbx'))
@@ -382,7 +394,7 @@ def build(size):
         b.context.scene.unit_settings.scale_length=.01
         export(part,'SKM_'+size+'_'+kind,'FlightGear')
     for o in list(b.data.objects):
-        if o!=rig and not o.name.endswith('_Squadron') and not o.name.startswith(('SKM_Alliance_'+size+'_Flight','SKM_Marakan_'+size+'_Flight','SKM_'+size+'_Gloves','SKM_'+size+'_Boots','SKM_'+size+'_Duty')):
+        if o!=rig and not o.name.endswith(('_Squadron','_NameTape')) and not o.name.startswith(('SKM_Alliance_'+size+'_Flight','SKM_Marakan_'+size+'_Flight','SKM_'+size+'_Gloves','SKM_'+size+'_Boots','SKM_'+size+'_Duty')):
             b.data.objects.remove(o,do_unlink=True)
     for o in b.context.scene.objects:
         if o.name.startswith('SKM_Marakan_') or '_Duty' in o.name:

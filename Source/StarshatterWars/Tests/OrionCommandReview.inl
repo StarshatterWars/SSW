@@ -46,7 +46,7 @@ public:
                 Profile.PilotSex=Female ? TEXT("F") : TEXT("M");
                 Profile.EquippedArmorVariant=OrionArmorVariants::FlightSuit;
                 const bool Changed=P->RestoreOrionPilotOutfit() &&
-                    P->SetOrionPilotInsignia(FText::GetEmpty(),FText::GetEmpty(),Outfit==2 ? TEXT("Blood Hawks") : Outfit==3 ? TEXT("25th DESRON [Marauders]") : Red ? TEXT("Sharks") : TEXT("Stallions"));
+                    P->SetOrionPilotInsignia(FText::FromString(Female ? TEXT("ZURI") : TEXT("MATEO")),FText::GetEmpty(),Outfit==2 ? TEXT("Blood Hawks") : Outfit==3 ? TEXT("25th DESRON [Marauders]") : Red ? TEXT("Sharks") : TEXT("Stallions"));
                 Profile=Original;
                 UE_LOG(LogTemp,Display,TEXT("FlightReview %s female=%d dressed=%d"),*Side,Female,Changed);
             }

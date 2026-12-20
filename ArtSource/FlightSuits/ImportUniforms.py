@@ -61,8 +61,29 @@ def insignia():
         mat.update_material_instance(mi)
         save(mi)
         u.log('Squadron fabric '+name)
-    for size in ('Pilot','Zuri'):
-        obj=meshfile(base/'Rig'/('SKM_'+size+'_Squadron.fbx'))
+    tape=make('MI_NameTape',u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew)
+    mat.set_material_instance_parent(tape,master)
+    tape_params=[]
+    for token,suffix in [('Fabric',''),('Stitch','_N'),('Finish','_ORM')]:
+        tex=run(base/'Insignia'/('NameTape'+suffix+'.png'),'T_NameTape'+suffix)
+        tex.set_editor_properties(dict(srgb=not suffix,compression_settings=u.TextureCompressionSettings.TC_NORMALMAP if suffix=='_N' else u.TextureCompressionSettings.TC_MASKS if suffix else u.TextureCompressionSettings.TC_DEFAULT))
+        save(tex)
+        info=u.MaterialParameterInfo()
+        info.set_editor_property("name",token)
+        entry=u.TextureParameterValue()
+        entry.set_editor_properties(dict(parameter_info=info,parameter_value=tex))
+        tape_params.append(entry)
+    tape.set_editor_property("texture_parameter_values",tape_params)
+    mat.update_material_instance(tape)
+    save(tape)
+    for path in sorted((base/'Rig').glob('SKM_*_NameTape.fbx')):
+        obj=meshfile(path)
+        slots=list(obj.get_editor_property('materials'))
+        slots[0].set_editor_property('material_interface',tape)
+        obj.set_editor_property('materials',slots)
+        save(obj)
+    for path in sorted((base/'Rig').glob('SKM_*_Squadron.fbx')):
+        obj=meshfile(path)
         slots=list(obj.get_editor_property('materials'))
         assert len(slots)==1
         slots[0].set_editor_property('material_interface',assets.load_asset(dest+'/MI_Squadron_Stallions'))
@@ -114,7 +135,7 @@ def bake():
         save(mi)
         materials[name]=mi
     for f in sorted((base/'Rig').glob('SKM*.fbx')):
-        if f.stem.endswith('_Squadron'):continue
+        if f.stem.endswith(('_Squadron','_NameTape')):continue
         obj=meshfile(f)
         key=f.stem[4:]
         if key.endswith('_Duty'):key='Alliance_'+key+'Blue'

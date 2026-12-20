@@ -210,10 +210,6 @@ def bake(v,uv,faces,size,factions=FACTIONS):
                 paint(trunk&(z>0)&(X<33)&(abs(H-992)<24),1)
                 paint(trunk&(z>0)&(X<23)&(abs(H-992)<15),5)
             pix=palette[color]
-            # Match the center of the skinned patch in RigUniforms.flight_patch (cm to mm).
-            cx,cy=(92.5,1410) if size=='Pilot' else (85,1360)
-            label=trunk&(z>0)&(abs(x-cx)<44)&(abs(h-cy)<13)
-            pix[label]=[22,20,18]
             # Map the patch to the outboard face of the left deltoid.
             radial=(X-305)*.8+(H-1325)*.6
             u=.5-((z+16)*.88-radial*.475)/112
