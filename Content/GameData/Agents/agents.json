@@ -1225,7 +1225,8 @@
     ],
     "DynamicPools": [
       "DantariSecurity",
-      "DantariExploration"
+      "DantariExploration",
+      "DantariWatch2"
     ],
     "IntroductionId": "None"
   },
@@ -1255,7 +1256,8 @@
     ],
     "DynamicPools": [
       "DantariCivil",
-      "DantariExploration"
+      "DantariExploration",
+      "DantariWatch2"
     ],
     "IntroductionId": "None"
   },
@@ -1286,7 +1288,8 @@
     ],
     "DynamicPools": [
       "DantariSecurity",
-      "DantariExploration"
+      "DantariExploration",
+      "DantariWatch2"
     ],
     "IntroductionId": "None"
   },
@@ -1517,7 +1520,8 @@
     ],
     "DynamicPools": [
       "Security",
-      "Exploration"
+      "Exploration",
+      "AllianceWatch2"
     ],
     "IntroductionId": "None"
   },
@@ -1550,7 +1554,8 @@
     ],
     "DynamicPools": [
       "Security",
-      "Exploration"
+      "Exploration",
+      "AllianceWatch3"
     ],
     "IntroductionId": "None"
   },
@@ -1584,7 +1589,9 @@
     ],
     "DynamicPools": [
       "Security",
-      "Exploration"
+      "Exploration",
+      "AllianceWatch4",
+      "AllianceWatch5"
     ],
     "IntroductionId": "None"
   },

@@ -43,6 +43,94 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
 
     TUniquePtr<Sim> Owned;
  if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
+ // Exercise both types through each Alliance chapter's real agent pool.
+ struct FChapter { int32 Chapter; const char* System; const char* Region; };
+ for (const auto& Case : TArray<FChapter>{{2,"Solus","Meridian"},{3,"Borova","Borova"},
+                                           {4,"Jarnell","Adonis"},{5,"Jarnell","Adonis"}})
+ {
+  auto& Universe=*Sim::GetSim();
+  auto* PriorMission=Universe.mission;
+  auto* PriorRegion=Universe.active_region;
+  auto* PriorSystem=Universe.star_system;
+  Mission Scenario(Mission::FreeFlightId);
+  Scenario.SetName("Watch route");
+  StarSystem LocalSystem(Case.System,FVector::ZeroVector);
+  OrbitalRegion Sector(&LocalSystem,Case.Region,0,1,1);
+  auto* Local=new SimRegion(&Universe,&Sector);
+  Universe.regions.append(Local);
+  Universe.mission=&Scenario;
+  Universe.active_region=Local;
+  Universe.star_system=&LocalSystem;
+  ON_SCOPE_EXIT{Universe.regions.remove(Local); Universe.mission=PriorMission;
+      Universe.active_region=PriorRegion; Universe.star_system=PriorSystem; delete Local;};
+  auto* Fighter=Universe.CreateShip("Watch pilot","",ShipDesignRegistry::FindLegacy(FName(TEXT("Falcon"))),
+      Case.Region,FVector::ZeroVector,1);
+  if(!TestNotNull(TEXT("Watch fighter"),Fighter))return false;
+  Local->SetPlayerShip(Fighter);
+  Fighter->SetFlightPhase(EOPSMode::ACTIVE);
+  TSet<FString> Seen;
+  for(int32 Trial=0; Trial<40 && Seen.Num()<2; ++Trial)
+  {
+   auto* State=NewObject<ULocalPilotState>();
+   auto& PilotInfo=State->Pilot;
+   PilotInfo.Empire=int32(EEMPIRE_NAME::Terellian);
+   PilotInfo.Rank=1;
+   auto& Hull=PilotInfo.HangarShips.AddDefaulted_GetRef();
+   Hull.HullId=FGuid::NewGuid();
+   Hull.Design=TEXT("Falcon");
+   PilotInfo.SelectedHangarHull=Hull.HullId;
+   PilotInfo.Economy.Wallets.Add(FEconomyLedger::Pilot(),50000);
+   FDynamicAgentContext Desk;
+   Desk.Id=FName(*FString::Printf(TEXT("Watch%d"),Trial));
+   Desk.Empire=EEMPIRE_NAME::Terellian;
+   Desk.System=UTF8_TO_TCHAR(Case.System);
+   Desk.Region=UTF8_TO_TCHAR(Case.Region);
+   Desk.Station=TEXT("Fleet command");
+   Desk.Level=1;
+   Desk.Pools={FName(*FString::Printf(TEXT("AllianceWatch%d"),Case.Chapter))};
+   FText Why;
+   const int64 Now=FDateTime::UtcNow().ToUnixTimestamp();
+   if(!TestTrue(TEXT("Chapter offer"),DynamicMissionAI::Generate(PilotInfo,Desk,Now,Why)))return false;
+   const auto ListOfJobs=DynamicMissionAI::Offers(PilotInfo,Desk.Id,Now);
+   if(!TestEqual(TEXT("One offer"),ListOfJobs.Num(),1))return false;
+   FS_CampaignMission Brief;
+   const int32 Job=ListOfJobs[0];
+   if(!TestTrue(TEXT("Route briefing"),DynamicMissionAI::Preview(PilotInfo,Job,Brief)))return false;
+   if(Seen.Contains(Brief.MissionName))continue;
+   Seen.Add(Brief.MissionName);
+   TestTrue(TEXT("Risk and payout disclosed"),Brief.Objective.Contains(TEXT("Risk")) && Brief.Objective.Contains(TEXT("cr base")));
+   TestEqual(TEXT("Chapter"),int32(Brief.NarrativeCampaignId),Case.Chapter);
+   const FName Key(TEXT("Watch pilot"));
+   AgentAI Logbook;
+   Logbook.Request(Key,ListOfJobs,Desk.Id);
+   Logbook.Accept(Key,Job);
+   Fighter->MoveTo(FVector::ZeroVector);
+   if(!TestTrue(TEXT("Begin route"),DynamicMissionAI::Start(Universe,PilotInfo,Logbook,Key,Job,Why)))return false;
+   const FVector Fixes[]={FVector(18000,2000,0),FVector(-9000,2750,15588),FVector(-9000,3500,-15588)};
+   for(const auto& Fix:Fixes)
+   {
+    Fighter->MoveTo(Fix);
+    for(int32 Tick=0;Tick<5;++Tick)DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+   }
+   TestEqual(TEXT("No pay until return"),TransactionAI::Balance(PilotInfo.Economy),int64(50000));
+   Fighter->MoveTo(FVector::ZeroVector);
+   DynamicMissionAI::Advance(Universe,PilotInfo,Logbook,Key,1.);
+   TestTrue(TEXT("Recovered"),Logbook.IsCompleted(Key,Job));
+   const int64 Final=TransactionAI::Balance(PilotInfo.Economy);
+   TestTrue(TEXT("Paid"),Final>50000);
+   State->Pilot.AgentJournalJson=Logbook.SaveJournal();
+   TArray<uint8> Data;
+   UGameplayStatics::SaveGameToMemory(State,Data);
+   auto* Restored=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Data));
+   if(!TestNotNull(TEXT("Reload completed contract"),Restored))return false;
+   AgentAI RestoredLog;
+   TestTrue(TEXT("Restored journal"),RestoredLog.RestoreJournal(Restored->Pilot.AgentJournalJson));
+   DynamicMissionAI::Advance(Universe,Restored->Pilot,RestoredLog,Key,1.);
+   TestEqual(TEXT("No duplicate payout"),TransactionAI::Balance(Restored->Pilot.Economy),Final);
+   TestTrue(TEXT("Debrief"),DynamicMissionAI::Preview(Restored->Pilot,Job,Brief) && Brief.Objective.Contains(TEXT("Completed.")));
+  }
+  TestEqual(TEXT("Both signals and relays"),Seen.Num(),2);
+ }
  auto& S=*Sim::GetSim();auto* Previous=S.mission;auto* OldRegion=S.active_region;auto* OldSystem=S.star_system;
  Mission Free(Mission::FreeFlightId);Free.SetName("Independent fixture");StarSystem System("Independent Janus",FVector::ZeroVector);OrbitalRegion Orbit(&System,"Independent Janek",0,1,1);auto* Region=new SimRegion(&S,&Orbit);S.regions.append(Region);S.mission=&Free;S.active_region=Region;S.star_system=&System;
  ON_SCOPE_EXIT{S.regions.remove(Region);S.mission=Previous;S.active_region=OldRegion;S.star_system=OldSystem;delete Region;};
