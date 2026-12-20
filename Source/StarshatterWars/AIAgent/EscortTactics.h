@@ -8,6 +8,18 @@ namespace SSWEscort
 {
     SimSystem* SelectFighterAimPoint(Ship* Victim, Ship* Ward);
 
+    // Prefer imminent threats to the carrier over a more distant strike.
+    // All kinematics are observations relative to the defended ship.
+    inline double DispatchPriority(FVector Offset,FVector RelativeVelocity,bool Attacking,bool Objective)
+    {
+        const double Range=Offset.Size();
+        const double Closing=-FVector::DotProduct(Offset.GetSafeNormal(),RelativeVelocity);
+        const bool Imminent=Closing>0. && Range<Closing*60. &&
+            (Offset+RelativeVelocity*(Range/Closing)).Size()<5000.;
+        return (Attacking ? 8. : 0.) + (Imminent ? 4. : 0.) +
+            (Objective ? 2. : 0.) + 1./(1.+Range/10000.);
+    }
+
     // Slots are recomputed from surviving, active aircraft. One pair probes;
     // with only two left, one always remains on station.
     inline bool MayInvestigate(int32 Slot, int32 Available)

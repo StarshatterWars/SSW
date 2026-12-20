@@ -385,3 +385,20 @@ bool FSSWOpsMovingReport::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsCarrierPriority,"Starshatter.Operations.CarrierPriority",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsCarrierPriority::RunTest(const FString&)
+{
+    using SSWEscort::DispatchPriority;
+    const FVector Range(20000,0,0), Inbound(-500,0,0), Still=FVector::ZeroVector;
+    const double Closing=DispatchPriority(Range,Inbound,false,false);
+    const double Strike=DispatchPriority(Range,Still,false,true);
+    TestTrue(TEXT("Defend carrier before distant strike"),Closing>Strike);
+    TestTrue(TEXT("Confirmed attacker first"),DispatchPriority(Range,Still,true,false)>Closing);
+    TestTrue(TEXT("Passing aircraft is lower priority"),DispatchPriority(Range,FVector(-500,500,0),false,false)<Strike);
+    TestTrue(TEXT("Receding aircraft is lower priority"),DispatchPriority(Range,-Inbound,false,false)<Strike);
+    return true;
+}
+#endif

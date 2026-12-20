@@ -16,6 +16,7 @@
 */
 
 #include "CarrierAI.h"
+#include "EscortTactics.h"
 
 #include "ShipAI.h"
 #include "Ship.h"
@@ -169,7 +170,16 @@ CarrierAI::CheckPatrolCoverage()
 bool
 CarrierAI::CheckHostileElements()
 {
-	List<SimElement>     assigned;
+    if (!sim || !ship || !hangar || ship->CheckFire() || !sim->HasSimulationAuthority()) return false;
+    TSet<SimElement*> Covered;
+    ListIter<SimElement> Flights=sim->GetElements();
+    while (++Flights) {
+        if (Flights->GetCarrier()==ship && !Flights->IsSquadron() &&
+            Flights->GetAssignment() && !Flights->IsFinished())
+            Covered.Add(Flights->GetAssignment());
+    }
+    struct FDispatch { SimElement* Group; double Score; };
+    TArray<FDispatch,TInlineAllocator<16>> Candidates;
 	ListIter<SimElement> iter = sim->GetElements();
 	while (++iter) {
 		SimElement* elem = iter.value();
@@ -193,26 +203,21 @@ CarrierAI::CheckHostileElements()
 			}
 		}
 
-		if (hostile) {
-			sim->GetAssignedElements(elem, assigned);
-
-			// is one of our fighter elements already assigned to this target?
-			bool found = false;
-			ListIter<SimElement> a_iter = assigned;
-			while (++a_iter && !found) {
-				SimElement* a = a_iter.value();
-
-				if (a->GetCarrier() == ship)
-					found = true;
-			}
-
-			// nobody is assigned yet, create an attack package
-			if (!found && CreateStrike(elem)) {
-				hold_time = (int)Game::GetGameTime() + 30000;
-				return true;
-			}
-		}
-	}
+        if (!hostile || Covered.Contains(elem) || elem->IsFinished()) continue;
+        Ship* Lead=elem->GetShip(1);
+        if (!Lead || Lead->IsGroundUnit() || Lead->IsDead() || Lead->IsDying()) continue;
+        auto* Report=ship->FindContact(Lead);
+        if (!Report || !Report->HasFix() || Report->GetIFF(ship)<=0 || !ship->IsHostileTo(Lead)) continue;
+        const double Score=SSWEscort::DispatchPriority(Report->Location()-ship->GetLocation(),
+            Report->EstimatedVelocity()-ship->GetVelocity(),Report->Threat(ship),elem->IsObjectiveTargetOf(ship));
+        Candidates.Add(FDispatch{elem,Score});
+    }
+    Candidates.StableSort([](const FDispatch& A,const FDispatch& B){return A.Score>B.Score;});
+    for (const auto& Request:Candidates) {
+        if (!CreateStrike(Request.Group)) continue;
+        hold_time = (int)Game::GetGameTime() + 30000;
+        return true;
+    }
 
 	return false;
 }
@@ -225,12 +230,12 @@ CarrierAI::CreateStrike(SimElement* elem)
 
 	if (target && !target->IsGroundUnit()) {
 		SimContact* contact = ship->FindContact(target);
-		if (contact && contact->GetIFF(ship) > 0) {
+		if (contact && contact->HasFix() && contact->GetIFF(ship) > 0 && ship->IsHostileTo(target)) {
 
 			// fighter intercept
 			if (target->IsDropship()) {
 				int squadron = 0;
-				if (hangar->NumShipsReady(1) >= hangar->NumShipsReady(0))
+				if (hangar->NumSquadrons()>1 && hangar->NumShipsReady(1) >= hangar->NumShipsReady(0))
 					squadron = 1;
 
 				int count = 2;
