@@ -66,7 +66,7 @@
 		"Unit": [
 			{
 				"UnitName": "Dragon",
-				"UnitRegnum": "7A1",
+				"UnitRegnum": "11",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -84,7 +84,7 @@
 			},
 			{
 				"UnitName": "Alin Volnaris",
-				"UnitRegnum": "4D01",
+				"UnitRegnum": "420",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -102,7 +102,7 @@
 			},
 			{
 				"UnitName": "Pav Enke",
-				"UnitRegnum": "4D05",
+				"UnitRegnum": "421",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -120,7 +120,7 @@
 			},
 			{
 				"UnitName": "Tiger Bay",
-				"UnitRegnum": "2E01",
+				"UnitRegnum": "700",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -138,7 +138,7 @@
 			},
 			{
 				"UnitName": "Falkridge",
-				"UnitRegnum": "2E08",
+				"UnitRegnum": "701",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -156,7 +156,7 @@
 			},
 			{
 				"UnitName": "Praesidium",
-				"UnitRegnum": "5A01",
+				"UnitRegnum": "500",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -383,7 +383,7 @@
 		"Unit": [
 			{
 				"UnitName": "Vendetta",
-				"UnitRegnum": "5D15",
+				"UnitRegnum": "240",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -401,7 +401,7 @@
 			},
 			{
 				"UnitName": "Risk",
-				"UnitRegnum": "5D22",
+				"UnitRegnum": "241",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -419,7 +419,7 @@
 			},
 			{
 				"UnitName": "Scepter",
-				"UnitRegnum": "3C49",
+				"UnitRegnum": "465",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -437,7 +437,7 @@
 			},
 			{
 				"UnitName": "Hellas Point",
-				"UnitRegnum": "2E15",
+				"UnitRegnum": "702",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -455,7 +455,7 @@
 			},
 			{
 				"UnitName": "Orlan Veyr",
-				"UnitRegnum": "5A02",
+				"UnitRegnum": "501",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -496,7 +496,7 @@
 		"Unit": [
 			{
 				"UnitName": "Assailant",
-				"UnitRegnum": "5D29",
+				"UnitRegnum": "242",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -514,7 +514,7 @@
 			},
 			{
 				"UnitName": "Silencer",
-				"UnitRegnum": "5D36",
+				"UnitRegnum": "243",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -532,7 +532,7 @@
 			},
 			{
 				"UnitName": "Pol Basilus",
-				"UnitRegnum": "4D09",
+				"UnitRegnum": "422",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -550,7 +550,7 @@
 			},
 			{
 				"UnitName": "Shadow Canyon",
-				"UnitRegnum": "2E22",
+				"UnitRegnum": "703",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -568,7 +568,7 @@
 			},
 			{
 				"UnitName": "Taren Solvar",
-				"UnitRegnum": "5A03",
+				"UnitRegnum": "502",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -609,7 +609,7 @@
 		"Unit": [
 			{
 				"UnitName": "Hal Rifa",
-				"UnitRegnum": "4D13",
+				"UnitRegnum": "423",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -627,7 +627,7 @@
 			},
 			{
 				"UnitName": "Kalas Gannet",
-				"UnitRegnum": "4D17",
+				"UnitRegnum": "424",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -645,7 +645,7 @@
 			},
 			{
 				"UnitName": "Mount Teras",
-				"UnitRegnum": "2E29",
+				"UnitRegnum": "704",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -663,7 +663,7 @@
 			},
 			{
 				"UnitName": "Black River",
-				"UnitRegnum": "2E36",
+				"UnitRegnum": "705",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -704,7 +704,7 @@
 		"Unit": [
 			{
 				"UnitName": "Broadsword",
-				"UnitRegnum": "3C21",
+				"UnitRegnum": "466",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -722,7 +722,7 @@
 			},
 			{
 				"UnitName": "Truncheon",
-				"UnitRegnum": "3C28",
+				"UnitRegnum": "467",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -740,7 +740,7 @@
 			},
 			{
 				"UnitName": "Guard Hills",
-				"UnitRegnum": "2E43",
+				"UnitRegnum": "706",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -758,7 +758,7 @@
 			},
 			{
 				"UnitName": "Gulf of Kirt",
-				"UnitRegnum": "2E50",
+				"UnitRegnum": "707",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -799,7 +799,7 @@
 		"Unit": [
 			{
 				"UnitName": "Warsign",
-				"UnitRegnum": "3C35",
+				"UnitRegnum": "468",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -817,7 +817,7 @@
 			},
 			{
 				"UnitName": "Quickbolt",
-				"UnitRegnum": "3C42",
+				"UnitRegnum": "469",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -835,7 +835,7 @@
 			},
 			{
 				"UnitName": "Star Island",
-				"UnitRegnum": "2E57",
+				"UnitRegnum": "708",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -853,7 +853,7 @@
 			},
 			{
 				"UnitName": "Radix Station",
-				"UnitRegnum": "2E64",
+				"UnitRegnum": "709",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -916,7 +916,7 @@
 		"Unit": [
 			{
 				"UnitName": "Serpent",
-				"UnitRegnum": "7A2",
+				"UnitRegnum": "12",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -934,7 +934,7 @@
 			},
 			{
 				"UnitName": "Senn Alon",
-				"UnitRegnum": "4D21",
+				"UnitRegnum": "425",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -952,7 +952,7 @@
 			},
 			{
 				"UnitName": "Jan Boma",
-				"UnitRegnum": "4D25",
+				"UnitRegnum": "426",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -970,7 +970,7 @@
 			},
 			{
 				"UnitName": "Tarsus Pride",
-				"UnitRegnum": "2E02",
+				"UnitRegnum": "710",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -988,7 +988,7 @@
 			},
 			{
 				"UnitName": "Eternal City",
-				"UnitRegnum": "2E09",
+				"UnitRegnum": "711",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1006,7 +1006,7 @@
 			},
 			{
 				"UnitName": "Valen Karro",
-				"UnitRegnum": "5A04",
+				"UnitRegnum": "503",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -1233,7 +1233,7 @@
 		"Unit": [
 			{
 				"UnitName": "Malice",
-				"UnitRegnum": "5D16",
+				"UnitRegnum": "244",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -1251,7 +1251,7 @@
 			},
 			{
 				"UnitName": "Hazard",
-				"UnitRegnum": "5D23",
+				"UnitRegnum": "245",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -1269,7 +1269,7 @@
 			},
 			{
 				"UnitName": "Icefang",
-				"UnitRegnum": "4D50",
+				"UnitRegnum": "470",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -1287,7 +1287,7 @@
 			},
 			{
 				"UnitName": "Kala Docks",
-				"UnitRegnum": "2E16",
+				"UnitRegnum": "712",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1305,7 +1305,7 @@
 			},
 			{
 				"UnitName": "Ardan Voss",
-				"UnitRegnum": "5A05",
+				"UnitRegnum": "504",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -1346,7 +1346,7 @@
 		"Unit": [
 			{
 				"UnitName": "Coronation",
-				"UnitRegnum": "5C60",
+				"UnitRegnum": "200",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -1364,7 +1364,7 @@
 			},
 			{
 				"UnitName": "Bennet",
-				"UnitRegnum": "5C77",
+				"UnitRegnum": "201",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -1382,7 +1382,7 @@
 			},
 			{
 				"UnitName": "Tremel Isa",
-				"UnitRegnum": "4D29",
+				"UnitRegnum": "427",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -1400,7 +1400,7 @@
 			},
 			{
 				"UnitName": "Outer Rim",
-				"UnitRegnum": "2E23",
+				"UnitRegnum": "713",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1418,7 +1418,7 @@
 			},
 			{
 				"UnitName": "Saren Thal",
-				"UnitRegnum": "5A06",
+				"UnitRegnum": "505",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -1459,7 +1459,7 @@
 		"Unit": [
 			{
 				"UnitName": "Starknight",
-				"UnitRegnum": "3C22",
+				"UnitRegnum": "471",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -1477,7 +1477,7 @@
 			},
 			{
 				"UnitName": "Poleaxe",
-				"UnitRegnum": "3C29",
+				"UnitRegnum": "472",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -1495,7 +1495,7 @@
 			},
 			{
 				"UnitName": "Kolchev",
-				"UnitRegnum": "2E30",
+				"UnitRegnum": "714",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1513,7 +1513,7 @@
 			},
 			{
 				"UnitName": "Rock Ridge",
-				"UnitRegnum": "2E37",
+				"UnitRegnum": "715",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1554,7 +1554,7 @@
 		"Unit": [
 			{
 				"UnitName": "Warhammer",
-				"UnitRegnum": "3C36",
+				"UnitRegnum": "473",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -1572,7 +1572,7 @@
 			},
 			{
 				"UnitName": "Kindjal",
-				"UnitRegnum": "3C43",
+				"UnitRegnum": "474",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -1590,7 +1590,7 @@
 			},
 			{
 				"UnitName": "Aenia",
-				"UnitRegnum": "2E44",
+				"UnitRegnum": "716",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1608,7 +1608,7 @@
 			},
 			{
 				"UnitName": "Boma Beach",
-				"UnitRegnum": "2E51",
+				"UnitRegnum": "717",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1649,7 +1649,7 @@
 		"Unit": [
 			{
 				"UnitName": "Joran Kas",
-				"UnitRegnum": "4D33",
+				"UnitRegnum": "428",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -1667,7 +1667,7 @@
 			},
 			{
 				"UnitName": "Ambassador Ston",
-				"UnitRegnum": "4D37",
+				"UnitRegnum": "429",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -1685,7 +1685,7 @@
 			},
 			{
 				"UnitName": "Arcrest",
-				"UnitRegnum": "2E58",
+				"UnitRegnum": "718",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1703,7 +1703,7 @@
 			},
 			{
 				"UnitName": "Angel Shore",
-				"UnitRegnum": "2E65",
+				"UnitRegnum": "719",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1766,7 +1766,7 @@
 		"Unit": [
 			{
 				"UnitName": "Blackwing",
-				"UnitRegnum": "7A9",
+				"UnitRegnum": "13",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -1784,7 +1784,7 @@
 			},
 			{
 				"UnitName": "Variak",
-				"UnitRegnum": "4D51",
+				"UnitRegnum": "430",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -1802,7 +1802,7 @@
 			},
 			{
 				"UnitName": "Talus",
-				"UnitRegnum": "4D53",
+				"UnitRegnum": "431",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -1820,7 +1820,7 @@
 			},
 			{
 				"UnitName": "Ramek",
-				"UnitRegnum": "2E80",
+				"UnitRegnum": "720",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1838,7 +1838,7 @@
 			},
 			{
 				"UnitName": "Senna",
-				"UnitRegnum": "2E83",
+				"UnitRegnum": "721",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -1856,7 +1856,7 @@
 			},
 			{
 				"UnitName": "Mirra Talven",
-				"UnitRegnum": "5A07",
+				"UnitRegnum": "506",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -2083,7 +2083,7 @@
 		"Unit": [
 			{
 				"UnitName": "Marak IV",
-				"UnitRegnum": "5C83",
+				"UnitRegnum": "202",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -2101,7 +2101,7 @@
 			},
 			{
 				"UnitName": "Glorius",
-				"UnitRegnum": "5C72",
+				"UnitRegnum": "203",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -2119,7 +2119,7 @@
 			},
 			{
 				"UnitName": "Firebolt",
-				"UnitRegnum": "3C56",
+				"UnitRegnum": "475",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -2137,7 +2137,7 @@
 			},
 			{
 				"UnitName": "Radelix",
-				"UnitRegnum": "2E83",
+				"UnitRegnum": "722",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2155,7 +2155,7 @@
 			},
 			{
 				"UnitName": "House Kavor",
-				"UnitRegnum": "5A08",
+				"UnitRegnum": "507",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -2196,7 +2196,7 @@
 		"Unit": [
 			{
 				"UnitName": "Omega",
-				"UnitRegnum": "5D45",
+				"UnitRegnum": "246",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -2214,7 +2214,7 @@
 			},
 			{
 				"UnitName": "Hephaestus",
-				"UnitRegnum": "5D56",
+				"UnitRegnum": "247",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -2232,7 +2232,7 @@
 			},
 			{
 				"UnitName": "Mindalante",
-				"UnitRegnum": "4D59",
+				"UnitRegnum": "432",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -2250,7 +2250,7 @@
 			},
 			{
 				"UnitName": "Arcturus",
-				"UnitRegnum": "2E72",
+				"UnitRegnum": "723",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2268,7 +2268,7 @@
 			},
 			{
 				"UnitName": "Valiant Crown",
-				"UnitRegnum": "5A09",
+				"UnitRegnum": "508",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -2309,7 +2309,7 @@
 		"Unit": [
 			{
 				"UnitName": "Velan",
-				"UnitRegnum": "4D63",
+				"UnitRegnum": "433",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -2327,7 +2327,7 @@
 			},
 			{
 				"UnitName": "Manarkan",
-				"UnitRegnum": "4D67",
+				"UnitRegnum": "434",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -2345,7 +2345,7 @@
 			},
 			{
 				"UnitName": "Pelius",
-				"UnitRegnum": "2E69",
+				"UnitRegnum": "724",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2363,7 +2363,7 @@
 			},
 			{
 				"UnitName": "Matrix",
-				"UnitRegnum": "2E76",
+				"UnitRegnum": "725",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2404,7 +2404,7 @@
 		"Unit": [
 			{
 				"UnitName": "Attack",
-				"UnitRegnum": "3C71",
+				"UnitRegnum": "476",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -2422,7 +2422,7 @@
 			},
 			{
 				"UnitName": "Shortsword",
-				"UnitRegnum": "3C78",
+				"UnitRegnum": "477",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -2440,7 +2440,7 @@
 			},
 			{
 				"UnitName": "Nerdan",
-				"UnitRegnum": "2E83",
+				"UnitRegnum": "726",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2458,7 +2458,7 @@
 			},
 			{
 				"UnitName": "Clavius",
-				"UnitRegnum": "2E90",
+				"UnitRegnum": "727",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2869,7 +2869,7 @@
 		"Unit": [
 			{
 				"UnitName": "Gryphon",
-				"UnitRegnum": "7A3",
+				"UnitRegnum": "14",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -2887,7 +2887,7 @@
 			},
 			{
 				"UnitName": "Tol Branta",
-				"UnitRegnum": "4D02",
+				"UnitRegnum": "435",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -2905,7 +2905,7 @@
 			},
 			{
 				"UnitName": "Gol Duvain",
-				"UnitRegnum": "4D06",
+				"UnitRegnum": "436",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -2923,7 +2923,7 @@
 			},
 			{
 				"UnitName": "Valley of Flame",
-				"UnitRegnum": "2E03",
+				"UnitRegnum": "728",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2941,7 +2941,7 @@
 			},
 			{
 				"UnitName": "Port Renas",
-				"UnitRegnum": "2E10",
+				"UnitRegnum": "729",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -2959,7 +2959,7 @@
 			},
 			{
 				"UnitName": "The Iron Oath",
-				"UnitRegnum": "5A10",
+				"UnitRegnum": "509",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -3164,7 +3164,7 @@
 		"Unit": [
 			{
 				"UnitName": "Wrath",
-				"UnitRegnum": "5D17",
+				"UnitRegnum": "248",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -3182,7 +3182,7 @@
 			},
 			{
 				"UnitName": "Peril",
-				"UnitRegnum": "5D24",
+				"UnitRegnum": "249",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -3200,7 +3200,7 @@
 			},
 			{
 				"UnitName": "Jiri Sutton",
-				"UnitRegnum": "4D10",
+				"UnitRegnum": "437",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -3218,7 +3218,7 @@
 			},
 			{
 				"UnitName": "Kalis Basin",
-				"UnitRegnum": "2E17",
+				"UnitRegnum": "730",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3236,7 +3236,7 @@
 			},
 			{
 				"UnitName": "Korren Vahl",
-				"UnitRegnum": "5A11",
+				"UnitRegnum": "510",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -3277,7 +3277,7 @@
 		"Unit": [
 			{
 				"UnitName": "Clavius",
-				"UnitRegnum": "5C91",
+				"UnitRegnum": "204",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -3295,7 +3295,7 @@
 			},
 			{
 				"UnitName": "Overlord",
-				"UnitRegnum": "5C98",
+				"UnitRegnum": "250",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -3313,7 +3313,7 @@
 			},
 			{
 				"UnitName": "Famis Tett",
-				"UnitRegnum": "4D14",
+				"UnitRegnum": "438",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -3331,7 +3331,7 @@
 			},
 			{
 				"UnitName": "Cape Nor",
-				"UnitRegnum": "2E24",
+				"UnitRegnum": "731",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3349,7 +3349,7 @@
 			},
 			{
 				"UnitName": "Sovereign Hand",
-				"UnitRegnum": "5A12",
+				"UnitRegnum": "511",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -3390,7 +3390,7 @@
 		"Unit": [
 			{
 				"UnitName": "Battleaxe",
-				"UnitRegnum": "3C23",
+				"UnitRegnum": "478",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -3408,7 +3408,7 @@
 			},
 			{
 				"UnitName": "Clovis",
-				"UnitRegnum": "3C30",
+				"UnitRegnum": "479",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -3426,7 +3426,7 @@
 			},
 			{
 				"UnitName": "Black Forest",
-				"UnitRegnum": "2E31",
+				"UnitRegnum": "732",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3444,7 +3444,7 @@
 			},
 			{
 				"UnitName": "Landfall",
-				"UnitRegnum": "2E38",
+				"UnitRegnum": "733",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3485,7 +3485,7 @@
 		"Unit": [
 			{
 				"UnitName": "Longbow",
-				"UnitRegnum": "3C37",
+				"UnitRegnum": "480",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -3503,7 +3503,7 @@
 			},
 			{
 				"UnitName": "Siege",
-				"UnitRegnum": "3C44",
+				"UnitRegnum": "481",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -3521,7 +3521,7 @@
 			},
 			{
 				"UnitName": "Lake Orsan",
-				"UnitRegnum": "2E45",
+				"UnitRegnum": "734",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3539,7 +3539,7 @@
 			},
 			{
 				"UnitName": "Wind River",
-				"UnitRegnum": "2E52",
+				"UnitRegnum": "735",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3580,7 +3580,7 @@
 		"Unit": [
 			{
 				"UnitName": "Hett Galinas",
-				"UnitRegnum": "4D18",
+				"UnitRegnum": "439",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -3598,7 +3598,7 @@
 			},
 			{
 				"UnitName": "Nova Sem",
-				"UnitRegnum": "4D22",
+				"UnitRegnum": "440",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -3616,7 +3616,7 @@
 			},
 			{
 				"UnitName": "Tolan Locks",
-				"UnitRegnum": "2E59",
+				"UnitRegnum": "736",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3634,7 +3634,7 @@
 			},
 			{
 				"UnitName": "Mount Zoare",
-				"UnitRegnum": "2E66",
+				"UnitRegnum": "737",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3697,7 +3697,7 @@
 		"Unit": [
 			{
 				"UnitName": "Manticore",
-				"UnitRegnum": "7A4",
+				"UnitRegnum": "15",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -3715,7 +3715,7 @@
 			},
 			{
 				"UnitName": "Rapier",
-				"UnitRegnum": "3C52",
+				"UnitRegnum": "482",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -3733,7 +3733,7 @@
 			},
 			{
 				"UnitName": "Silas Cave",
-				"UnitRegnum": "2E04",
+				"UnitRegnum": "738",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3751,7 +3751,7 @@
 			},
 			{
 				"UnitName": "River Ceres",
-				"UnitRegnum": "2E11",
+				"UnitRegnum": "739",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -3769,7 +3769,7 @@
 			},
 			{
 				"UnitName": "Vael Torris",
-				"UnitRegnum": "5A13",
+				"UnitRegnum": "512",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -3974,7 +3974,7 @@
 		"Unit": [
 			{
 				"UnitName": "Claymore",
-				"UnitRegnum": "3C24",
+				"UnitRegnum": "483",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -3992,7 +3992,7 @@
 			},
 			{
 				"UnitName": "Gladius",
-				"UnitRegnum": "3C31",
+				"UnitRegnum": "484",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -4010,7 +4010,7 @@
 			},
 			{
 				"UnitName": "Elkhorn Pass",
-				"UnitRegnum": "2E18",
+				"UnitRegnum": "740",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4028,7 +4028,7 @@
 			},
 			{
 				"UnitName": "Port Hanson",
-				"UnitRegnum": "2E25",
+				"UnitRegnum": "741",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4069,7 +4069,7 @@
 		"Unit": [
 			{
 				"UnitName": "Ironhelm",
-				"UnitRegnum": "3C38",
+				"UnitRegnum": "485",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -4087,7 +4087,7 @@
 			},
 			{
 				"UnitName": "Mattock",
-				"UnitRegnum": "3C45",
+				"UnitRegnum": "486",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -4105,7 +4105,7 @@
 			},
 			{
 				"UnitName": "Oak Hall",
-				"UnitRegnum": "2E32",
+				"UnitRegnum": "742",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4123,7 +4123,7 @@
 			},
 			{
 				"UnitName": "North Point",
-				"UnitRegnum": "2E39",
+				"UnitRegnum": "743",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4186,7 +4186,7 @@
 		"Unit": [
 			{
 				"UnitName": "Baldread",
-				"UnitRegnum": "7A5",
+				"UnitRegnum": "16",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -4204,7 +4204,7 @@
 			},
 			{
 				"UnitName": "Mos Antares",
-				"UnitRegnum": "4D11",
+				"UnitRegnum": "441",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -4222,7 +4222,7 @@
 			},
 			{
 				"UnitName": "Vin Silas",
-				"UnitRegnum": "4D15",
+				"UnitRegnum": "442",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -4240,7 +4240,7 @@
 			},
 			{
 				"UnitName": "Khaital",
-				"UnitRegnum": "2E05",
+				"UnitRegnum": "744",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4258,7 +4258,7 @@
 			},
 			{
 				"UnitName": "Ash Hills",
-				"UnitRegnum": "2E12",
+				"UnitRegnum": "745",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4276,7 +4276,7 @@
 			},
 			{
 				"UnitName": "Karan Veth",
-				"UnitRegnum": "5A14",
+				"UnitRegnum": "513",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -4481,7 +4481,7 @@
 		"Unit": [
 			{
 				"UnitName": "Fury",
-				"UnitRegnum": "5D19",
+				"UnitRegnum": "251",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -4499,7 +4499,7 @@
 			},
 			{
 				"UnitName": "Exigency",
-				"UnitRegnum": "5D26",
+				"UnitRegnum": "252",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -4517,7 +4517,7 @@
 			},
 			{
 				"UnitName": "Lieut. Bolis",
-				"UnitRegnum": "4D19",
+				"UnitRegnum": "443",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -4535,7 +4535,7 @@
 			},
 			{
 				"UnitName": "Albus Gulf",
-				"UnitRegnum": "2E19",
+				"UnitRegnum": "746",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4553,7 +4553,7 @@
 			},
 			{
 				"UnitName": "Draven Ors",
-				"UnitRegnum": "5A15",
+				"UnitRegnum": "514",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -4594,7 +4594,7 @@
 		"Unit": [
 			{
 				"UnitName": "Imperial",
-				"UnitRegnum": "5C44",
+				"UnitRegnum": "205",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -4612,7 +4612,7 @@
 			},
 			{
 				"UnitName": "Excellence",
-				"UnitRegnum": "5C51",
+				"UnitRegnum": "206",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -4630,7 +4630,7 @@
 			},
 			{
 				"UnitName": "Telen Setana",
-				"UnitRegnum": "4D23",
+				"UnitRegnum": "444",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -4648,7 +4648,7 @@
 			},
 			{
 				"UnitName": "Siren Island",
-				"UnitRegnum": "2E26",
+				"UnitRegnum": "747",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4666,7 +4666,7 @@
 			},
 			{
 				"UnitName": "Meral Daan",
-				"UnitRegnum": "5A16",
+				"UnitRegnum": "515",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -4707,7 +4707,7 @@
 		"Unit": [
 			{
 				"UnitName": "Scimitar",
-				"UnitRegnum": "3C25",
+				"UnitRegnum": "487",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -4725,7 +4725,7 @@
 			},
 			{
 				"UnitName": "Trident",
-				"UnitRegnum": "3C32",
+				"UnitRegnum": "488",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -4743,7 +4743,7 @@
 			},
 			{
 				"UnitName": "Neptune Station",
-				"UnitRegnum": "2E33",
+				"UnitRegnum": "748",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4761,7 +4761,7 @@
 			},
 			{
 				"UnitName": "Trocanther",
-				"UnitRegnum": "2E40",
+				"UnitRegnum": "749",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4802,7 +4802,7 @@
 		"Unit": [
 			{
 				"UnitName": "Boneclaw",
-				"UnitRegnum": "3C39",
+				"UnitRegnum": "489",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -4820,7 +4820,7 @@
 			},
 			{
 				"UnitName": "Runesword",
-				"UnitRegnum": "3C46",
+				"UnitRegnum": "490",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -4838,7 +4838,7 @@
 			},
 			{
 				"UnitName": "Night City",
-				"UnitRegnum": "2E47",
+				"UnitRegnum": "750",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4856,7 +4856,7 @@
 			},
 			{
 				"UnitName": "Joran Docks",
-				"UnitRegnum": "2E54",
+				"UnitRegnum": "751",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4897,7 +4897,7 @@
 		"Unit": [
 			{
 				"UnitName": "Galen Teras",
-				"UnitRegnum": "4D27",
+				"UnitRegnum": "445",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -4915,7 +4915,7 @@
 			},
 			{
 				"UnitName": "Ro Hollis",
-				"UnitRegnum": "4D31",
+				"UnitRegnum": "446",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -4933,7 +4933,7 @@
 			},
 			{
 				"UnitName": "Hunter Coast",
-				"UnitRegnum": "2E61",
+				"UnitRegnum": "752",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -4951,7 +4951,7 @@
 			},
 			{
 				"UnitName": "Nephrys",
-				"UnitRegnum": "2E68",
+				"UnitRegnum": "753",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5014,7 +5014,7 @@
 		"Unit": [
 			{
 				"UnitName": "Cyclops",
-				"UnitRegnum": "7A6",
+				"UnitRegnum": "17",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -5032,7 +5032,7 @@
 			},
 			{
 				"UnitName": "Tor Palver",
-				"UnitRegnum": "4D35",
+				"UnitRegnum": "447",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5050,7 +5050,7 @@
 			},
 			{
 				"UnitName": "Rath Karalan",
-				"UnitRegnum": "4D39",
+				"UnitRegnum": "448",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5068,7 +5068,7 @@
 			},
 			{
 				"UnitName": "Storm Island",
-				"UnitRegnum": "2E06",
+				"UnitRegnum": "754",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5086,7 +5086,7 @@
 			},
 			{
 				"UnitName": "Orinoco",
-				"UnitRegnum": "2E13",
+				"UnitRegnum": "755",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5104,7 +5104,7 @@
 			},
 			{
 				"UnitName": "Varek Tann",
-				"UnitRegnum": "5A17",
+				"UnitRegnum": "516",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -5309,7 +5309,7 @@
 		"Unit": [
 			{
 				"UnitName": "Ascendance",
-				"UnitRegnum": "5C47",
+				"UnitRegnum": "207",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -5327,7 +5327,7 @@
 			},
 			{
 				"UnitName": "Throne",
-				"UnitRegnum": "5C54",
+				"UnitRegnum": "208",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -5345,7 +5345,7 @@
 			},
 			{
 				"UnitName": "Nels Berens",
-				"UnitRegnum": "4D04",
+				"UnitRegnum": "449",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5363,7 +5363,7 @@
 			},
 			{
 				"UnitName": "Sirocco",
-				"UnitRegnum": "2E20",
+				"UnitRegnum": "756",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5381,7 +5381,7 @@
 			},
 			{
 				"UnitName": "Hadran Vos",
-				"UnitRegnum": "5A18",
+				"UnitRegnum": "517",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -5422,7 +5422,7 @@
 		"Unit": [
 			{
 				"UnitName": "Eminence",
-				"UnitRegnum": "5C64",
+				"UnitRegnum": "209",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -5440,7 +5440,7 @@
 			},
 			{
 				"UnitName": "Viceroy",
-				"UnitRegnum": "5C71",
+				"UnitRegnum": "210",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -5458,7 +5458,7 @@
 			},
 			{
 				"UnitName": "Masil Korius",
-				"UnitRegnum": "4D08",
+				"UnitRegnum": "450",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5476,7 +5476,7 @@
 			},
 			{
 				"UnitName": "Knife Ridge",
-				"UnitRegnum": "2E27",
+				"UnitRegnum": "757",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5494,7 +5494,7 @@
 			},
 			{
 				"UnitName": "Argent Throne",
-				"UnitRegnum": "5A19",
+				"UnitRegnum": "518",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -5535,7 +5535,7 @@
 		"Unit": [
 			{
 				"UnitName": "Sabre",
-				"UnitRegnum": "3C26",
+				"UnitRegnum": "491",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -5553,7 +5553,7 @@
 			},
 			{
 				"UnitName": "Lance",
-				"UnitRegnum": "3C33",
+				"UnitRegnum": "492",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -5571,7 +5571,7 @@
 			},
 			{
 				"UnitName": "Secret Shore",
-				"UnitRegnum": "2E34",
+				"UnitRegnum": "758",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5589,7 +5589,7 @@
 			},
 			{
 				"UnitName": "Crown of Fire",
-				"UnitRegnum": "2E41",
+				"UnitRegnum": "759",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5630,7 +5630,7 @@
 		"Unit": [
 			{
 				"UnitName": "Shield",
-				"UnitRegnum": "3C40",
+				"UnitRegnum": "493",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -5648,7 +5648,7 @@
 			},
 			{
 				"UnitName": "Blacknife",
-				"UnitRegnum": "3C47",
+				"UnitRegnum": "494",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -5666,7 +5666,7 @@
 			},
 			{
 				"UnitName": "Hilger Coast",
-				"UnitRegnum": "2E48",
+				"UnitRegnum": "760",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5684,7 +5684,7 @@
 			},
 			{
 				"UnitName": "Sword Cliffs",
-				"UnitRegnum": "2E55",
+				"UnitRegnum": "761",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5725,7 +5725,7 @@
 		"Unit": [
 			{
 				"UnitName": "Toran Elos",
-				"UnitRegnum": "4D12",
+				"UnitRegnum": "451",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5743,7 +5743,7 @@
 			},
 			{
 				"UnitName": "Thule Arven",
-				"UnitRegnum": "4D16",
+				"UnitRegnum": "452",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5761,7 +5761,7 @@
 			},
 			{
 				"UnitName": "Capetown",
-				"UnitRegnum": "2E62",
+				"UnitRegnum": "762",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5779,7 +5779,7 @@
 			},
 			{
 				"UnitName": "Beacon Bay",
-				"UnitRegnum": "2E69",
+				"UnitRegnum": "763",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5842,7 +5842,7 @@
 		"Unit": [
 			{
 				"UnitName": "Argus",
-				"UnitRegnum": "7A7",
+				"UnitRegnum": "18",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Dragon",
@@ -5860,7 +5860,7 @@
 			},
 			{
 				"UnitName": "Jes Kirta",
-				"UnitRegnum": "4D20",
+				"UnitRegnum": "453",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5878,7 +5878,7 @@
 			},
 			{
 				"UnitName": "Loma Alta",
-				"UnitRegnum": "4D24",
+				"UnitRegnum": "454",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -5896,7 +5896,7 @@
 			},
 			{
 				"UnitName": "Blackrock",
-				"UnitRegnum": "2E07",
+				"UnitRegnum": "764",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5914,7 +5914,7 @@
 			},
 			{
 				"UnitName": "Sutton Lake",
-				"UnitRegnum": "2E14",
+				"UnitRegnum": "765",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -5932,7 +5932,7 @@
 			},
 			{
 				"UnitName": "Castellan",
-				"UnitRegnum": "5A20",
+				"UnitRegnum": "519",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -6137,7 +6137,7 @@
 		"Unit": [
 			{
 				"UnitName": "Intruder",
-				"UnitRegnum": "5D21",
+				"UnitRegnum": "253",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -6155,7 +6155,7 @@
 			},
 			{
 				"UnitName": "Avalanche",
-				"UnitRegnum": "5D28",
+				"UnitRegnum": "254",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Vendetta",
@@ -6173,7 +6173,7 @@
 			},
 			{
 				"UnitName": "Merin Asgar",
-				"UnitRegnum": "4D28",
+				"UnitRegnum": "455",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -6191,7 +6191,7 @@
 			},
 			{
 				"UnitName": "Fourth Sector",
-				"UnitRegnum": "2E21",
+				"UnitRegnum": "766",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -6209,7 +6209,7 @@
 			},
 			{
 				"UnitName": "Red Mantle",
-				"UnitRegnum": "5A21",
+				"UnitRegnum": "520",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -6250,7 +6250,7 @@
 		"Unit": [
 			{
 				"UnitName": "Imperator",
-				"UnitRegnum": "5C55",
+				"UnitRegnum": "211",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -6268,7 +6268,7 @@
 			},
 			{
 				"UnitName": "Cleon I",
-				"UnitRegnum": "5C72",
+				"UnitRegnum": "212",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Imperial",
@@ -6286,7 +6286,7 @@
 			},
 			{
 				"UnitName": "Dian Soma",
-				"UnitRegnum": "4D32",
+				"UnitRegnum": "456",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -6304,7 +6304,7 @@
 			},
 			{
 				"UnitName": "Kans Ferry",
-				"UnitRegnum": "2E28",
+				"UnitRegnum": "767",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -6322,7 +6322,7 @@
 			},
 			{
 				"UnitName": "Vigil of Marak",
-				"UnitRegnum": "5A22",
+				"UnitRegnum": "521",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Praesidium",
@@ -6363,7 +6363,7 @@
 		"Unit": [
 			{
 				"UnitName": "Morningstar",
-				"UnitRegnum": "3C27",
+				"UnitRegnum": "495",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -6381,7 +6381,7 @@
 			},
 			{
 				"UnitName": "Crossbow",
-				"UnitRegnum": "3C34",
+				"UnitRegnum": "496",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -6399,7 +6399,7 @@
 			},
 			{
 				"UnitName": "Tol Harbor",
-				"UnitRegnum": "2E35",
+				"UnitRegnum": "768",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -6417,7 +6417,7 @@
 			},
 			{
 				"UnitName": "Gunston",
-				"UnitRegnum": "2E42",
+				"UnitRegnum": "769",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -6458,7 +6458,7 @@
 		"Unit": [
 			{
 				"UnitName": "Longsword",
-				"UnitRegnum": "3C41",
+				"UnitRegnum": "497",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -6476,7 +6476,7 @@
 			},
 			{
 				"UnitName": "Pike",
-				"UnitRegnum": "3C48",
+				"UnitRegnum": "498",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Broadsword",
@@ -6494,7 +6494,7 @@
 			},
 			{
 				"UnitName": "Fort Hollis",
-				"UnitRegnum": "2E49",
+				"UnitRegnum": "770",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -6512,7 +6512,7 @@
 			},
 			{
 				"UnitName": "Firenze",
-				"UnitRegnum": "2E56",
+				"UnitRegnum": "771",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -6553,7 +6553,7 @@
 		"Unit": [
 			{
 				"UnitName": "Commander Sumas",
-				"UnitRegnum": "4D36",
+				"UnitRegnum": "457",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -6571,7 +6571,7 @@
 			},
 			{
 				"UnitName": "Bail Ennis",
-				"UnitRegnum": "4D40",
+				"UnitRegnum": "458",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -6589,7 +6589,7 @@
 			},
 			{
 				"UnitName": "Corinth",
-				"UnitRegnum": "2E63",
+				"UnitRegnum": "772",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -6607,7 +6607,7 @@
 			},
 			{
 				"UnitName": "Tannis",
-				"UnitRegnum": "2E70",
+				"UnitRegnum": "773",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -7120,7 +7120,7 @@
 		"Unit": [
 			{
 				"UnitName": "Rik Eranes",
-				"UnitRegnum": "4D45",
+				"UnitRegnum": "459",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -7138,7 +7138,7 @@
 			},
 			{
 				"UnitName": "Senator Hasla",
-				"UnitRegnum": "4D49",
+				"UnitRegnum": "460",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -7156,7 +7156,7 @@
 			},
 			{
 				"UnitName": "Loris Dunes",
-				"UnitRegnum": "2E46",
+				"UnitRegnum": "774",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -7174,7 +7174,7 @@
 			},
 			{
 				"UnitName": "Port Barron",
-				"UnitRegnum": "2E53",
+				"UnitRegnum": "775",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
@@ -14402,7 +14402,7 @@
 		"Unit": [
 			{
 				"UnitName": "Varek Sorn Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3501",
+				"UnitRegnum": "920",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14441,7 +14441,7 @@
 		"Unit": [
 			{
 				"UnitName": "Ilyan Dar Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3502",
+				"UnitRegnum": "921",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14480,7 +14480,7 @@
 		"Unit": [
 			{
 				"UnitName": "Kessa Varn Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3503",
+				"UnitRegnum": "922",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14519,7 +14519,7 @@
 		"Unit": [
 			{
 				"UnitName": "Davor Kesh Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3504",
+				"UnitRegnum": "923",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14558,7 +14558,7 @@
 		"Unit": [
 			{
 				"UnitName": "Mira Reth Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3505",
+				"UnitRegnum": "924",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14597,7 +14597,7 @@
 		"Unit": [
 			{
 				"UnitName": "Tovan Korr Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3506",
+				"UnitRegnum": "925",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14636,7 +14636,7 @@
 		"Unit": [
 			{
 				"UnitName": "Sena Drax Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3507",
+				"UnitRegnum": "926",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14675,7 +14675,7 @@
 		"Unit": [
 			{
 				"UnitName": "Vela Sareth Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3509",
+				"UnitRegnum": "927",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14714,7 +14714,7 @@
 		"Unit": [
 			{
 				"UnitName": "Neral Vok Medical Frigate",
-				"UnitRegnum": "MAR-MFH-3510",
+				"UnitRegnum": "928",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BaikalMedical",
@@ -14753,7 +14753,7 @@
 		"Unit": [
 			{
 				"UnitName": "Dragon EW Escort",
-				"UnitRegnum": "MAR-DDEW-3701",
+				"UnitRegnum": "580",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -14792,7 +14792,7 @@
 		"Unit": [
 			{
 				"UnitName": "Serpent EW Escort",
-				"UnitRegnum": "MAR-DDEW-3702",
+				"UnitRegnum": "581",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -14831,7 +14831,7 @@
 		"Unit": [
 			{
 				"UnitName": "Black EW Escort",
-				"UnitRegnum": "MAR-DDEW-3709",
+				"UnitRegnum": "582",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -14870,7 +14870,7 @@
 		"Unit": [
 			{
 				"UnitName": "Ghost EW Escort",
-				"UnitRegnum": "MAR-DDEW-3710",
+				"UnitRegnum": "583",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -14909,7 +14909,7 @@
 		"Unit": [
 			{
 				"UnitName": "Gryphon EW Escort",
-				"UnitRegnum": "MAR-DDEW-3703",
+				"UnitRegnum": "584",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -14948,7 +14948,7 @@
 		"Unit": [
 			{
 				"UnitName": "Manticore EW Escort",
-				"UnitRegnum": "MAR-DDEW-3704",
+				"UnitRegnum": "585",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -14987,7 +14987,7 @@
 		"Unit": [
 			{
 				"UnitName": "Baldread EW Escort",
-				"UnitRegnum": "MAR-DDEW-3705",
+				"UnitRegnum": "586",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -15026,7 +15026,7 @@
 		"Unit": [
 			{
 				"UnitName": "Cyclops EW Escort",
-				"UnitRegnum": "MAR-DDEW-3706",
+				"UnitRegnum": "587",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",
@@ -15065,7 +15065,7 @@
 		"Unit": [
 			{
 				"UnitName": "Argus EW Escort",
-				"UnitRegnum": "MAR-DDEW-3707",
+				"UnitRegnum": "588",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "VolnarisEW",

@@ -15,6 +15,8 @@
 #include "FormattingUtils.h"
 #include "GameStructs_System.h"
 #include "ShipDesign.h"
+#include "ShipDesignRegistry.h"
+#include "NavalPennant.h"
 
 #include "UObject/UnrealType.h" // UEnum
 #include "Logging/LogMacros.h"
@@ -665,7 +667,21 @@ FString UFormattingUtils::GetUnitDesignIndicator(CombatUnit* Unit)
         return TEXT("UN");
     }
 
-    switch ((CLASSIFICATION)Unit->GetType())
+    const auto Type = static_cast<CLASSIFICATION>(Unit->GetType());
+    if (Type == CLASSIFICATION::CARRIER || Type == CLASSIFICATION::CRUISER ||
+        Type == CLASSIFICATION::DESTROYER || Type == CLASSIFICATION::FRIGATE)
+    {
+        if (const auto* Hull = ShipDesignRegistry::Find(Unit->GetDesignName().data()))
+        {
+            if (!Hull->Abrv.IsEmpty())
+            {
+                const auto Code = StringCast<ANSICHAR>(*Hull->Abrv);
+                return ANSI_TO_TCHAR(SSWNaval::TransferredCode(Unit, Code.Get()));
+            }
+        }
+    }
+
+    switch (Type)
     {
         // --- SMALL / FLIGHT ---
     case CLASSIFICATION::DRONE:      return TEXT("DR");
@@ -733,6 +749,10 @@ FString UFormattingUtils::GetMissionElementIndicator(MissionElement* Elem)
 
     if (Elem->IsStarship())
     {
+        if (Design && !Design->Abrv.IsEmpty() &&
+            (Design->ShipClass == TEXT("Carrier") || Design->ShipClass == TEXT("Cruiser") ||
+             Design->ShipClass == TEXT("Destroyer") || Design->ShipClass == TEXT("Frigate")))
+            return Design->Abrv;
         if (DesignName.Contains(TEXT("CORVETTE")))    return TEXT("CVT");
         if (DesignName.Contains(TEXT("FRIGATE")))     return TEXT("FF");
         if (DesignName.Contains(TEXT("DESTROYER")))   return TEXT("DD");

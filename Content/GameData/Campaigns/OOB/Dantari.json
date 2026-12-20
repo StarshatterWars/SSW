@@ -66,7 +66,7 @@
 		"Unit": [
 			{
 				"UnitName": "Goliath",
-				"UnitRegnum": "67",
+				"UnitRegnum": "21",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Goliath",
@@ -84,7 +84,7 @@
 			},
 			{
 				"UnitName": "Lanner",
-				"UnitRegnum": "321",
+				"UnitRegnum": "525",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -102,7 +102,7 @@
 			},
 			{
 				"UnitName": "Connel",
-				"UnitRegnum": "326",
+				"UnitRegnum": "526",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -120,7 +120,7 @@
 			},
 			{
 				"UnitName": "Ganat",
-				"UnitRegnum": "112",
+				"UnitRegnum": "800",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -138,7 +138,7 @@
 			},
 			{
 				"UnitName": "Olan",
-				"UnitRegnum": "113",
+				"UnitRegnum": "801",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -156,7 +156,7 @@
 			},
 			{
 				"UnitName": "Ironwatch",
-				"UnitRegnum": "391",
+				"UnitRegnum": "545",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Ironwatch",
@@ -301,7 +301,7 @@
 		"Unit": [
 			{
 				"UnitName": "Wolf",
-				"UnitRegnum": "305",
+				"UnitRegnum": "527",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -319,7 +319,7 @@
 			},
 			{
 				"UnitName": "Halas",
-				"UnitRegnum": "306",
+				"UnitRegnum": "528",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -337,7 +337,7 @@
 			},
 			{
 				"UnitName": "Baikal",
-				"UnitRegnum": "101",
+				"UnitRegnum": "802",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -355,7 +355,7 @@
 			},
 			{
 				"UnitName": "Kyren",
-				"UnitRegnum": "102",
+				"UnitRegnum": "803",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -396,7 +396,7 @@
 		"Unit": [
 			{
 				"UnitName": "Kitts",
-				"UnitRegnum": "307",
+				"UnitRegnum": "529",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -414,7 +414,7 @@
 			},
 			{
 				"UnitName": "Tomal",
-				"UnitRegnum": "308",
+				"UnitRegnum": "530",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -432,7 +432,7 @@
 			},
 			{
 				"UnitName": "Lovo",
-				"UnitRegnum": "103",
+				"UnitRegnum": "804",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -450,7 +450,7 @@
 			},
 			{
 				"UnitName": "Udel",
-				"UnitRegnum": "104",
+				"UnitRegnum": "805",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -491,7 +491,7 @@
 		"Unit": [
 			{
 				"UnitName": "Kendra",
-				"UnitRegnum": "307",
+				"UnitRegnum": "531",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -509,7 +509,7 @@
 			},
 			{
 				"UnitName": "Sayal",
-				"UnitRegnum": "308",
+				"UnitRegnum": "532",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -527,7 +527,7 @@
 			},
 			{
 				"UnitName": "Baionne",
-				"UnitRegnum": "103",
+				"UnitRegnum": "806",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -545,7 +545,7 @@
 			},
 			{
 				"UnitName": "Pelorat",
-				"UnitRegnum": "104",
+				"UnitRegnum": "807",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -813,7 +813,7 @@
 		"Unit": [
 			{
 				"UnitName": "Leviathan",
-				"UnitRegnum": "68",
+				"UnitRegnum": "22",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Goliath",
@@ -831,7 +831,7 @@
 			},
 			{
 				"UnitName": "Vance",
-				"UnitRegnum": "351",
+				"UnitRegnum": "533",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -849,7 +849,7 @@
 			},
 			{
 				"UnitName": "Shannon",
-				"UnitRegnum": "355",
+				"UnitRegnum": "534",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -867,7 +867,7 @@
 			},
 			{
 				"UnitName": "Oronis",
-				"UnitRegnum": "120",
+				"UnitRegnum": "808",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -885,7 +885,7 @@
 			},
 			{
 				"UnitName": "Ashala",
-				"UnitRegnum": "122",
+				"UnitRegnum": "809",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -903,7 +903,7 @@
 			},
 			{
 				"UnitName": "Freehold",
-				"UnitRegnum": "392",
+				"UnitRegnum": "546",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Ironwatch",
@@ -1048,7 +1048,7 @@
 		"Unit": [
 			{
 				"UnitName": "Tarkis",
-				"UnitRegnum": "312",
+				"UnitRegnum": "535",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -1066,7 +1066,7 @@
 			},
 			{
 				"UnitName": "Kinch",
-				"UnitRegnum": "315",
+				"UnitRegnum": "536",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -1084,7 +1084,7 @@
 			},
 			{
 				"UnitName": "Kolos",
-				"UnitRegnum": "110",
+				"UnitRegnum": "810",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -1102,7 +1102,7 @@
 			},
 			{
 				"UnitName": "Merin",
-				"UnitRegnum": "118",
+				"UnitRegnum": "811",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -1143,7 +1143,7 @@
 		"Unit": [
 			{
 				"UnitName": "Salver",
-				"UnitRegnum": "321",
+				"UnitRegnum": "537",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Wolf",
@@ -1161,7 +1161,7 @@
 			},
 			{
 				"UnitName": "Regent",
-				"UnitRegnum": "324",
+				"UnitRegnum": "540",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Volnaris",
@@ -1179,7 +1179,7 @@
 			},
 			{
 				"UnitName": "Rhotan",
-				"UnitRegnum": "114",
+				"UnitRegnum": "812",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
@@ -1197,7 +1197,7 @@
 			},
 			{
 				"UnitName": "Palan",
-				"UnitRegnum": "134",
+				"UnitRegnum": "813",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",

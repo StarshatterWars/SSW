@@ -1,0 +1,458 @@
+Navy,Formation,Ship,Role,Design,Previous,Number,Pennant
+Alliance,4th CVBG [Orion],Orion,Carrier,Orion,69,6,CV-6
+Alliance,4th CVBG [Orion],Courageous,Cruiser,Courageous,521,100,CA-100
+Alliance,4th CVBG [Orion],Asher,Destroyer,Asher,708,300,DD-300
+Alliance,4th CVBG [Orion],Shaw,Destroyer,Asher,713,301,DD-301
+Alliance,4th CVBG [Orion],Wardstone,Destroyer,Aegis,810,390,DD-390
+Alliance,5th BG [Devastator],Devastator,Cruiser,Devastator,400,150,CA-150
+Alliance,5th BG [Devastator],Steadfast,Cruiser,Courageous,526,101,CA-101
+Alliance,5th BG [Devastator],Dauntless,Cruiser,Courageous,531,102,CA-102
+Alliance,5th BG [Devastator],Vance,Destroyer,Asher,718,302,DD-302
+Alliance,5th BG [Devastator],Rampart,Destroyer,Aegis,811,391,DD-391
+Alliance,6th BG [Havoc],Havoc,Cruiser,Devastator,415,151,CA-151
+Alliance,6th BG [Havoc],Braveheart,Cruiser,Courageous,536,103,CA-103
+Alliance,6th BG [Havoc],Integrity,Cruiser,Courageous,541,104,CA-104
+Alliance,6th BG [Havoc],Douglas,Destroyer,Asher,723,303,DD-303
+Alliance,6th BG [Havoc],Bastion,Destroyer,Aegis,812,392,DD-392
+Alliance,50th DESRON [Spectre],Spectre,Destroyer,Spectre,350,350,DD-350
+Alliance,50th DESRON [Spectre],Charon,Destroyer,Spectre,355,351,DD-351
+Alliance,50th DESRON [Spectre],Berents,Frigate,Berents,922,600,FF-600
+Alliance,50th DESRON [Spectre],Clarkeston,Frigate,Berents,927,601,FF-601
+Alliance,53rd DESRON [Morlock],Morlock,Destroyer,Spectre,360,352,DD-352
+Alliance,53rd DESRON [Morlock],Phantasm,Destroyer,Spectre,365,353,DD-353
+Alliance,53rd DESRON [Morlock],Darvon,Frigate,Berents,932,602,FF-602
+Alliance,53rd DESRON [Morlock],Avalon,Frigate,Berents,937,603,FF-603
+Alliance,68th DESRON [Robinson],Robinson,Destroyer,Asher,728,304,DD-304
+Alliance,68th DESRON [Robinson],Keller,Destroyer,Asher,733,305,DD-305
+Alliance,68th DESRON [Robinson],Malory,Frigate,Berents,942,604,FF-604
+Alliance,68th DESRON [Robinson],Sorrel,Frigate,Berents,947,605,FF-605
+Alliance,5th CVBG [Antares],Antares,Carrier,Orion,70,1,CV-1
+Alliance,5th CVBG [Antares],Fearless,Cruiser,Courageous,522,105,CA-105
+Alliance,5th CVBG [Antares],Ryan,Destroyer,Asher,709,306,DD-306
+Alliance,5th CVBG [Antares],Card,Destroyer,Asher,714,307,DD-307
+Alliance,5th CVBG [Antares],Sentinel,Destroyer,Aegis,813,394,DD-394
+Alliance,7th BG [Annihilator],Annihilator,Cruiser,Devastator,401,152,CA-152
+Alliance,7th BG [Annihilator],Assurance,Cruiser,Courageous,527,106,CA-106
+Alliance,7th BG [Annihilator],Vanguard,Cruiser,Courageous,532,107,CA-107
+Alliance,7th BG [Annihilator],Gibson,Destroyer,Asher,719,308,DD-308
+Alliance,7th BG [Annihilator],Watchtower,Destroyer,Aegis,814,395,DD-395
+Alliance,8th BG [Vortex],Vortex,Cruiser,Devastator,411,153,CA-153
+Alliance,8th BG [Vortex],Defiant,Cruiser,Courageous,537,108,CA-108
+Alliance,8th BG [Vortex],Capable,Cruiser,Courageous,542,109,CA-109
+Alliance,8th BG [Vortex],Mahan,Destroyer,Asher,724,309,DD-309
+Alliance,8th BG [Vortex],Resolute,Destroyer,Aegis,815,396,DD-396
+Alliance,40th DESRON [Wraith],Wraith,Destroyer,Spectre,351,354,DD-354
+Alliance,40th DESRON [Wraith],Nemesis,Destroyer,Spectre,356,355,DD-355
+Alliance,40th DESRON [Wraith],Bosporus,Frigate,Berents,923,606,FF-606
+Alliance,40th DESRON [Wraith],Carlisle,Frigate,Berents,928,607,FF-607
+Alliance,41st DESRON [Demon],Demon,Destroyer,Spectre,361,356,DD-356
+Alliance,41st DESRON [Demon],Revenant,Destroyer,Spectre,366,357,DD-357
+Alliance,41st DESRON [Demon],Leyte,Frigate,Berents,933,608,FF-608
+Alliance,41st DESRON [Demon],Argiles,Frigate,Berents,938,609,FF-609
+Alliance,59th DESRON [Clarke],Clarke,Destroyer,Asher,729,310,DD-310
+Alliance,59th DESRON [Clarke],Jackson,Destroyer,Asher,734,311,DD-311
+Alliance,59th DESRON [Clarke],Parker,Frigate,Berents,943,610,FF-610
+Alliance,59th DESRON [Clarke],Suffolk,Frigate,Berents,948,611,FF-611
+Alliance,6th CVBG [Archon],Archon,Carrier,Orion,71,2,CV-2
+Alliance,6th CVBG [Archon],Stalwart,Cruiser,Courageous,524,110,CA-110
+Alliance,6th CVBG [Archon],Gerson,Destroyer,Asher,682,312,DD-312
+Alliance,6th CVBG [Archon],Simmons,Destroyer,Asher,687,313,DD-313
+Alliance,6th CVBG [Archon],Vigilant,Destroyer,Aegis,816,397,DD-397
+Alliance,9th BG [Onslaught],Onslaught,Cruiser,Devastator,402,154,CA-154
+Alliance,9th BG [Onslaught],Protector,Cruiser,Courageous,528,111,CA-111
+Alliance,9th BG [Onslaught],Redstone,Cruiser,Courageous,533,112,CA-112
+Alliance,9th BG [Onslaught],Raven,Destroyer,Asher,720,314,DD-314
+Alliance,9th BG [Onslaught],Bulwark,Destroyer,Aegis,817,398,DD-398
+Alliance,10th BG [Predator],Predator,Cruiser,Devastator,412,155,CA-155
+Alliance,10th BG [Predator],Audacious,Cruiser,Courageous,538,113,CA-113
+Alliance,10th BG [Predator],Fortitude,Cruiser,Courageous,543,114,CA-114
+Alliance,10th BG [Predator],Brunner,Destroyer,Asher,725,315,DD-315
+Alliance,10th BG [Predator],Shieldwall,Destroyer,Aegis,818,399,DD-399
+Alliance,43rd DESRON [Shadow],Shadow,Destroyer,Spectre,352,358,DD-358
+Alliance,43rd DESRON [Shadow],Necromancer,Destroyer,Spectre,357,359,DD-359
+Alliance,43rd DESRON [Shadow],Belfast,Frigate,Berents,924,612,FF-612
+Alliance,43rd DESRON [Shadow],Canton,Frigate,Berents,929,613,FF-613
+Alliance,44th DESRON [Hydra],Hydra,Destroyer,Spectre,362,360,DD-360
+Alliance,44th DESRON [Hydra],Banshee,Destroyer,Spectre,367,361,DD-361
+Alliance,44th DESRON [Hydra],Hemmet,Frigate,Berents,934,614,FF-614
+Alliance,44th DESRON [Hydra],Essex,Frigate,Berents,939,615,FF-615
+Alliance,60th DESRON [Gerrond],Gerrond,Destroyer,Asher,730,316,DD-316
+Alliance,60th DESRON [Gerrond],Radix,Destroyer,Asher,735,317,DD-317
+Alliance,60th DESRON [Gerrond],Rainier,Frigate,Berents,944,616,FF-616
+Alliance,60th DESRON [Gerrond],Tanner,Frigate,Berents,949,617,FF-617
+Alliance,7th CVBG [Titan],Titan,Carrier,Orion,72,3,CV-3
+Alliance,7th CVBG [Titan],Defender,Cruiser,Courageous,524,115,CA-115
+Alliance,7th CVBG [Titan],Reynolds,Destroyer,Asher,711,318,DD-318
+Alliance,7th CVBG [Titan],Hawker,Destroyer,Asher,716,319,DD-319
+Alliance,7th CVBG [Titan],Safeguard,Destroyer,Aegis,819,400,DD-400
+Alliance,12th CVBG [Chronos],Chronos,Carrier,Orion,77,5,CV-5
+Alliance,12th CVBG [Chronos],Impervious,Cruiser,Courageous,524,116,CA-116
+Alliance,12th CVBG [Chronos],Galland,Destroyer,Asher,711,320,DD-320
+Alliance,12th CVBG [Chronos],Pascal,Destroyer,Asher,716,321,DD-321
+Alliance,12th CVBG [Chronos],Sentry,Destroyer,Aegis,820,401,DD-401
+Alliance,14th BG [Relentless],Relentless,Cruiser,Devastator,403,156,CA-156
+Alliance,14th BG [Relentless],Heroic,Cruiser,Courageous,529,117,CA-117
+Alliance,14th BG [Relentless],Victorious,Cruiser,Courageous,534,118,CA-118
+Alliance,14th BG [Relentless],Hale,Destroyer,Asher,721,322,DD-322
+Alliance,14th BG [Relentless],Reliant,Destroyer,Aegis,821,402,DD-402
+Alliance,15th BG [Huntress],Huntress,Cruiser,Devastator,417,157,CA-157
+Alliance,15th BG [Huntress],Valorous,Cruiser,Courageous,539,119,CA-119
+Alliance,15th BG [Huntress],Intrepid,Cruiser,Courageous,544,120,CA-120
+Alliance,15th BG [Huntress],Weber,Destroyer,Asher,726,323,DD-323
+Alliance,15th BG [Huntress],Palisade,Destroyer,Aegis,822,403,DD-403
+Alliance,45th DESRON [Warlock],Warlock,Destroyer,Spectre,353,362,DD-362
+Alliance,45th DESRON [Warlock],Merlin,Destroyer,Spectre,358,363,DD-363
+Alliance,45th DESRON [Warlock],Bering,Frigate,Berents,925,618,FF-618
+Alliance,45th DESRON [Warlock],Davis,Frigate,Berents,930,619,FF-619
+Alliance,46th DESRON [Typhon],Typhon,Destroyer,Spectre,363,364,DD-364
+Alliance,46th DESRON [Typhon],Chimaera,Destroyer,Spectre,368,365,DD-365
+Alliance,46th DESRON [Typhon],Messina,Frigate,Berents,935,620,FF-620
+Alliance,46th DESRON [Typhon],Nalu,Frigate,Berents,940,621,FF-621
+Alliance,61st DESRON [Gamma],Gamma,Destroyer,Asher,731,324,DD-324
+Alliance,61st DESRON [Gamma],Lawrence,Destroyer,Asher,736,325,DD-325
+Alliance,61st DESRON [Gamma],Kelvin,Frigate,Berents,945,622,FF-622
+Alliance,61st DESRON [Gamma],Trieste,Frigate,Berents,950,623,FF-623
+Alliance,8th CVBG [Hyperion],Hyperion,Carrier,Orion,73,7,CV-7
+Alliance,8th CVBG [Hyperion],Guardian,Cruiser,Courageous,525,121,CA-121
+Alliance,8th CVBG [Hyperion],Nordic,Destroyer,Asher,712,326,DD-326
+Alliance,8th CVBG [Hyperion],Hughes,Destroyer,Asher,717,327,DD-327
+Alliance,8th CVBG [Hyperion],Paragon,Destroyer,Aegis,823,404,DD-404
+Alliance,17th BG [Furious],Furious,Cruiser,Devastator,404,158,CA-158
+Alliance,17th BG [Furious],Valiant,Cruiser,Courageous,530,122,CA-122
+Alliance,17th BG [Furious],Honorable,Cruiser,Courageous,535,123,CA-123
+Alliance,17th BG [Furious],Salas,Destroyer,Asher,722,328,DD-328
+Alliance,17th BG [Furious],Aegir,Destroyer,Aegis,824,405,DD-405
+Alliance,47th DESRON [Phantom],Phantom,Destroyer,Spectre,354,366,DD-366
+Alliance,47th DESRON [Phantom],Nightshade,Destroyer,Spectre,359,367,DD-367
+Alliance,47th DESRON [Phantom],Dalton,Frigate,Berents,926,624,FF-624
+Alliance,47th DESRON [Phantom],Delmar,Frigate,Berents,931,625,FF-625
+Alliance,48th DESRON [Enigma],Enigma,Destroyer,Spectre,364,368,DD-368
+Alliance,48th DESRON [Enigma],Gorgon,Destroyer,Spectre,369,369,DD-369
+Alliance,48th DESRON [Enigma],Morgan,Frigate,Berents,936,626,FF-626
+Alliance,48th DESRON [Enigma],Normandy,Frigate,Berents,941,627,FF-627
+Alliance,9th CVBG [Atlas],Atlas,Carrier,Orion,74,8,CV-8
+Alliance,9th CVBG [Atlas],Loyalty,Cruiser,Courageous,546,124,CA-124
+Alliance,9th CVBG [Atlas],Vernor,Destroyer,Asher,739,329,DD-329
+Alliance,9th CVBG [Atlas],Nichols,Destroyer,Asher,741,330,DD-330
+Alliance,9th CVBG [Atlas],Bastille,Destroyer,Aegis,825,406,DD-406
+Alliance,14th BG [Stormwind],Stormwind,Cruiser,Devastator,420,159,CA-159
+Alliance,14th BG [Stormwind],Justice,Cruiser,Courageous,548,125,CA-125
+Alliance,14th BG [Stormwind],Truth,Cruiser,Courageous,550,126,CA-126
+Alliance,14th BG [Stormwind],Hoffman,Destroyer,Asher,742,331,DD-331
+Alliance,14th BG [Stormwind],Proteus,Destroyer,Aegis,826,407,DD-407
+Alliance,15th BG [Typhoon],Typhoon,Cruiser,Devastator,422,160,CA-160
+Alliance,15th BG [Typhoon],Response,Cruiser,Courageous,552,127,CA-127
+Alliance,15th BG [Typhoon],Daring,Cruiser,Courageous,554,128,CA-128
+Alliance,15th BG [Typhoon],Deforest,Destroyer,Asher,744,332,DD-332
+Alliance,15th BG [Typhoon],Perimeter,Destroyer,Aegis,827,408,DD-408
+Alliance,45th DESRON [Nightmare],Nightmare,Destroyer,Spectre,370,370,DD-370
+Alliance,45th DESRON [Nightmare],Ghola,Destroyer,Spectre,375,371,DD-371
+Alliance,45th DESRON [Nightmare],Surrey,Frigate,Berents,952,628,FF-628
+Alliance,45th DESRON [Nightmare],Kent,Frigate,Berents,954,629,FF-629
+Alliance,46th DESRON [Orknies],Orknies,Destroyer,Spectre,383,372,DD-372
+Alliance,46th DESRON [Orknies],Secret Fire,Destroyer,Spectre,379,373,DD-373
+Alliance,46th DESRON [Orknies],Durham,Frigate,Berents,956,630,FF-630
+Alliance,46th DESRON [Orknies],Kingston,Frigate,Berents,958,631,FF-631
+Alliance,61st DESRON [Bear],Bear,Destroyer,Asher,746,333,DD-333
+Alliance,61st DESRON [Bear],Chance,Destroyer,Asher,748,334,DD-334
+Alliance,61st DESRON [Bear],Gamma,Frigate,Berents,960,632,FF-632
+Alliance,61st DESRON [Bear],Lawrence,Frigate,Berents,962,633,FF-633
+Alliance,11th CVBG [Heracles],Heracles,Carrier,Orion,77,4,CV-4
+Alliance,11th CVBG [Heracles],FOrionhright,Cruiser,Courageous,547,129,CA-129
+Alliance,11th CVBG [Heracles],Arthur,Destroyer,Asher,739,335,DD-335
+Alliance,11th CVBG [Heracles],Smith,Destroyer,Asher,741,336,DD-336
+Alliance,11th CVBG [Heracles],Aegis,Destroyer,Aegis,393,393,DD-393
+Alliance,19th BG [Demolisher],Demolisher,Cruiser,Devastator,421,161,CA-161
+Alliance,19th BG [Demolisher],Honesty,Cruiser,Courageous,549,130,CA-130
+Alliance,19th BG [Demolisher],Gallantry,Cruiser,Courageous,551,131,CA-131
+Alliance,19th BG [Demolisher],Parks,Destroyer,Asher,753,337,DD-337
+Alliance,19th BG [Demolisher],Watchman,Destroyer,Aegis,828,409,DD-409
+Alliance,20th BG [Shrike],Shrike,Cruiser,Devastator,423,162,CA-162
+Alliance,20th BG [Shrike],Resolve,Cruiser,Courageous,553,132,CA-132
+Alliance,20th BG [Shrike],Bold,Cruiser,Courageous,555,133,CA-133
+Alliance,20th BG [Shrike],Standish,Destroyer,Asher,755,338,DD-338
+Alliance,20th BG [Shrike],Northwind,Destroyer,Aegis,829,410,DD-410
+Alliance,52nd DESRON [Mysterious],Mysterious,Destroyer,Spectre,388,374,DD-374
+Alliance,52nd DESRON [Mysterious],Halston,Frigate,Berents,953,634,FF-634
+Alliance,52nd DESRON [Mysterious],Portsmouth,Frigate,Berents,955,635,FF-635
+Alliance,54th DESRON [Ogre],Ogre,Destroyer,Spectre,372,375,DD-375
+Alliance,54th DESRON [Ogre],Chaos,Destroyer,Spectre,373,376,DD-376
+Alliance,54th DESRON [Ogre],Bristol,Frigate,Berents,957,636,FF-636
+Alliance,54th DESRON [Ogre],Oxford,Frigate,Berents,959,637,FF-637
+Alliance,69th DESRON [Drayton],Drayton,Destroyer,Asher,747,339,DD-339
+Alliance,69th DESRON [Drayton],Cavanaugh,Destroyer,Asher,749,340,DD-340
+Alliance,69th DESRON [Drayton],Columbia,Frigate,Berents,961,638,FF-638
+Alliance,69th DESRON [Drayton],Orleans,Frigate,Berents,963,639,FF-639
+Alliance,3090th Freight [Orion Fleet Support],Sera Tavren Medical Frigate,Frigate,BerentsMedical,TFH-3094,900,FF-900
+Alliance,3402th Freight [Antares Fleet Medical],Alina Vey Medical Frigate,Frigate,BerentsMedical,TFH-3402,901,FF-901
+Alliance,3403th Freight [Archon Fleet Medical],Maren Cale Medical Frigate,Frigate,BerentsMedical,TFH-3403,902,FF-902
+Alliance,3404th Freight [Titan Fleet Medical],Iona Serrat Medical Frigate,Frigate,BerentsMedical,TFH-3404,903,FF-903
+Alliance,3405th Freight [Hyperion Fleet Medical],Daren Edris Medical Frigate,Frigate,BerentsMedical,TFH-3405,904,FF-904
+Alliance,3406th Freight [Atlas Fleet Medical],Selene Voss Medical Frigate,Frigate,BerentsMedical,TFH-3406,905,FF-905
+Alliance,3407th Freight [Heracles Fleet Medical],Tarin Evek Medical Frigate,Frigate,BerentsMedical,TFH-3407,906,FF-906
+Alliance,3601th Squadron [Orion EW Escort],Orion EW Escort,Destroyer,SpectreEW,DDEW-3601,560,DD-560
+Alliance,3602th Squadron [Antares EW Escort],Antares EW Escort,Destroyer,SpectreEW,DDEW-3602,561,DD-561
+Alliance,3603th Squadron [Archon EW Escort],Archon EW Escort,Destroyer,SpectreEW,DDEW-3603,562,DD-562
+Alliance,3604th Squadron [Titan EW Escort],Titan EW Escort,Destroyer,SpectreEW,DDEW-3604,563,DD-563
+Alliance,3605th Squadron [Hyperion EW Escort],Hyperion EW Escort,Destroyer,SpectreEW,DDEW-3605,564,DD-564
+Alliance,3606th Squadron [Atlas EW Escort],Atlas EW Escort,Destroyer,SpectreEW,DDEW-3606,565,DD-565
+Alliance,3607th Squadron [Heracles EW Escort],Heracles EW Escort,Destroyer,SpectreEW,DDEW-3607,566,DD-566
+Marakan,1st CVBG [Dragon],Dragon,Carrier,Dragon,7A1,11,FC-11
+Marakan,1st CVBG [Dragon],Alin Volnaris,Destroyer,Volnaris,4D01,420,WC-420
+Marakan,1st CVBG [Dragon],Pav Enke,Destroyer,Volnaris,4D05,421,WC-421
+Marakan,1st CVBG [Dragon],Tiger Bay,Frigate,Tiger,2E01,700,ES-700
+Marakan,1st CVBG [Dragon],Falkridge,Frigate,Tiger,2E08,701,ES-701
+Marakan,1st CVBG [Dragon],Praesidium,Destroyer,Praesidium,5A01,500,WC-500
+Marakan,4th BG [Vendetta],Vendetta,Cruiser,Vendetta,5D15,240,BC-240
+Marakan,4th BG [Vendetta],Risk,Cruiser,Vendetta,5D22,241,BC-241
+Marakan,4th BG [Vendetta],Scepter,Destroyer,Broadsword,3C49,465,WC-465
+Marakan,4th BG [Vendetta],Hellas Point,Frigate,Tiger,2E15,702,ES-702
+Marakan,4th BG [Vendetta],Orlan Veyr,Destroyer,Praesidium,5A02,501,WC-501
+Marakan,5th BG [Assailant],Assailant,Cruiser,Vendetta,5D29,242,BC-242
+Marakan,5th BG [Assailant],Silencer,Cruiser,Vendetta,5D36,243,BC-243
+Marakan,5th BG [Assailant],Pol Basilus,Destroyer,Volnaris,4D09,422,WC-422
+Marakan,5th BG [Assailant],Shadow Canyon,Frigate,Tiger,2E22,703,ES-703
+Marakan,5th BG [Assailant],Taren Solvar,Destroyer,Praesidium,5A03,502,WC-502
+Marakan,28th DESRON [Hal Rifa],Hal Rifa,Destroyer,Volnaris,4D13,423,WC-423
+Marakan,28th DESRON [Hal Rifa],Kalas Gannet,Destroyer,Volnaris,4D17,424,WC-424
+Marakan,28th DESRON [Hal Rifa],Mount Teras,Frigate,Tiger,2E29,704,ES-704
+Marakan,28th DESRON [Hal Rifa],Black River,Frigate,Tiger,2E36,705,ES-705
+Marakan,30th DESRON [Broadsword],Broadsword,Destroyer,Broadsword,3C21,466,WC-466
+Marakan,30th DESRON [Broadsword],Truncheon,Destroyer,Broadsword,3C28,467,WC-467
+Marakan,30th DESRON [Broadsword],Guard Hills,Frigate,Tiger,2E43,706,ES-706
+Marakan,30th DESRON [Broadsword],Gulf of Kirt,Frigate,Tiger,2E50,707,ES-707
+Marakan,49th DESRON [Warsign],Warsign,Destroyer,Broadsword,3C35,468,WC-468
+Marakan,49th DESRON [Warsign],Quickbolt,Destroyer,Broadsword,3C42,469,WC-469
+Marakan,49th DESRON [Warsign],Star Island,Frigate,Tiger,2E57,708,ES-708
+Marakan,49th DESRON [Warsign],Radix Station,Frigate,Tiger,2E64,709,ES-709
+Marakan,2nd CVBG [Serpent],Serpent,Carrier,Dragon,7A2,12,FC-12
+Marakan,2nd CVBG [Serpent],Senn Alon,Destroyer,Volnaris,4D21,425,WC-425
+Marakan,2nd CVBG [Serpent],Jan Boma,Destroyer,Volnaris,4D25,426,WC-426
+Marakan,2nd CVBG [Serpent],Tarsus Pride,Frigate,Tiger,2E02,710,ES-710
+Marakan,2nd CVBG [Serpent],Eternal City,Frigate,Tiger,2E09,711,ES-711
+Marakan,2nd CVBG [Serpent],Valen Karro,Destroyer,Praesidium,5A04,503,WC-503
+Marakan,7th BG [Malice],Malice,Cruiser,Vendetta,5D16,244,BC-244
+Marakan,7th BG [Malice],Hazard,Cruiser,Vendetta,5D23,245,BC-245
+Marakan,7th BG [Malice],Icefang,Destroyer,Broadsword,4D50,470,WC-470
+Marakan,7th BG [Malice],Kala Docks,Frigate,Tiger,2E16,712,ES-712
+Marakan,7th BG [Malice],Ardan Voss,Destroyer,Praesidium,5A05,504,WC-504
+Marakan,8th BG [Coronation],Coronation,Cruiser,Imperial,5C60,200,BC-200
+Marakan,8th BG [Coronation],Bennet,Cruiser,Imperial,5C77,201,BC-201
+Marakan,8th BG [Coronation],Tremel Isa,Destroyer,Volnaris,4D29,427,WC-427
+Marakan,8th BG [Coronation],Outer Rim,Frigate,Tiger,2E23,713,ES-713
+Marakan,8th BG [Coronation],Saren Thal,Destroyer,Praesidium,5A06,505,WC-505
+Marakan,15th DESRON [Starknight],Starknight,Destroyer,Broadsword,3C22,471,WC-471
+Marakan,15th DESRON [Starknight],Poleaxe,Destroyer,Broadsword,3C29,472,WC-472
+Marakan,15th DESRON [Starknight],Kolchev,Frigate,Tiger,2E30,714,ES-714
+Marakan,15th DESRON [Starknight],Rock Ridge,Frigate,Tiger,2E37,715,ES-715
+Marakan,16th DESRON [Warhammer],Warhammer,Destroyer,Broadsword,3C36,473,WC-473
+Marakan,16th DESRON [Warhammer],Kindjal,Destroyer,Broadsword,3C43,474,WC-474
+Marakan,16th DESRON [Warhammer],Aenia,Frigate,Tiger,2E44,716,ES-716
+Marakan,16th DESRON [Warhammer],Boma Beach,Frigate,Tiger,2E51,717,ES-717
+Marakan,51st DESRON [Joran Kas],Joran Kas,Destroyer,Volnaris,4D33,428,WC-428
+Marakan,51st DESRON [Joran Kas],Ambassador Ston,Destroyer,Volnaris,4D37,429,WC-429
+Marakan,51st DESRON [Joran Kas],Arcrest,Frigate,Tiger,2E58,718,ES-718
+Marakan,51st DESRON [Joran Kas],Angel Shore,Frigate,Tiger,2E65,719,ES-719
+Marakan,9th CVBG [Blackwing],Blackwing,Carrier,Dragon,7A9,13,FC-13
+Marakan,9th CVBG [Blackwing],Variak,Destroyer,Volnaris,4D51,430,WC-430
+Marakan,9th CVBG [Blackwing],Talus,Destroyer,Volnaris,4D53,431,WC-431
+Marakan,9th CVBG [Blackwing],Ramek,Frigate,Tiger,2E80,720,ES-720
+Marakan,9th CVBG [Blackwing],Senna,Frigate,Tiger,2E83,721,ES-721
+Marakan,9th CVBG [Blackwing],Mirra Talven,Destroyer,Praesidium,5A07,506,WC-506
+Marakan,14th BG [Marak IV],Marak IV,Cruiser,Imperial,5C83,202,BC-202
+Marakan,14th BG [Marak IV],Glorius,Cruiser,Imperial,5C72,203,BC-203
+Marakan,14th BG [Marak IV],Firebolt,Destroyer,Broadsword,3C56,475,WC-475
+Marakan,14th BG [Marak IV],Radelix,Frigate,Tiger,2E83,722,ES-722
+Marakan,14th BG [Marak IV],House Kavor,Destroyer,Praesidium,5A08,507,WC-507
+Marakan,15th BG [Omega],Omega,Cruiser,Vendetta,5D45,246,BC-246
+Marakan,15th BG [Omega],Hephaestus,Cruiser,Vendetta,5D56,247,BC-247
+Marakan,15th BG [Omega],Mindalante,Destroyer,Volnaris,4D59,432,WC-432
+Marakan,15th BG [Omega],Arcturus,Frigate,Tiger,2E72,723,ES-723
+Marakan,15th BG [Omega],Valiant Crown,Destroyer,Praesidium,5A09,508,WC-508
+Marakan,58th DESRON [Velan],Velan,Destroyer,Volnaris,4D63,433,WC-433
+Marakan,58th DESRON [Velan],Manarkan,Destroyer,Volnaris,4D67,434,WC-434
+Marakan,58th DESRON [Velan],Pelius,Frigate,Tiger,2E69,724,ES-724
+Marakan,58th DESRON [Velan],Matrix,Frigate,Tiger,2E76,725,ES-725
+Marakan,56th DESRON [Attack],Attack,Destroyer,Broadsword,3C71,476,WC-476
+Marakan,56th DESRON [Attack],Shortsword,Destroyer,Broadsword,3C78,477,WC-477
+Marakan,56th DESRON [Attack],Nerdan,Frigate,Tiger,2E83,726,ES-726
+Marakan,56th DESRON [Attack],Clavius,Frigate,Tiger,2E90,727,ES-727
+Marakan,3rd CVBG [Gryphon],Gryphon,Carrier,Dragon,7A3,14,FC-14
+Marakan,3rd CVBG [Gryphon],Tol Branta,Destroyer,Volnaris,4D02,435,WC-435
+Marakan,3rd CVBG [Gryphon],Gol Duvain,Destroyer,Volnaris,4D06,436,WC-436
+Marakan,3rd CVBG [Gryphon],Valley of Flame,Frigate,Tiger,2E03,728,ES-728
+Marakan,3rd CVBG [Gryphon],Port Renas,Frigate,Tiger,2E10,729,ES-729
+Marakan,3rd CVBG [Gryphon],The Iron Oath,Destroyer,Praesidium,5A10,509,WC-509
+Marakan,9th BG [Wrath],Wrath,Cruiser,Vendetta,5D17,248,BC-248
+Marakan,9th BG [Wrath],Peril,Cruiser,Vendetta,5D24,249,BC-249
+Marakan,9th BG [Wrath],Jiri Sutton,Destroyer,Volnaris,4D10,437,WC-437
+Marakan,9th BG [Wrath],Kalis Basin,Frigate,Tiger,2E17,730,ES-730
+Marakan,9th BG [Wrath],Korren Vahl,Destroyer,Praesidium,5A11,510,WC-510
+Marakan,10th BG [Clavius],Clavius,Cruiser,Imperial,5C91,204,BC-204
+Marakan,10th BG [Clavius],Overlord,Cruiser,Vendetta,5C98,250,BC-250
+Marakan,10th BG [Clavius],Famis Tett,Destroyer,Volnaris,4D14,438,WC-438
+Marakan,10th BG [Clavius],Cape Nor,Frigate,Tiger,2E24,731,ES-731
+Marakan,10th BG [Clavius],Sovereign Hand,Destroyer,Praesidium,5A12,511,WC-511
+Marakan,18th DESRON [Battleaxe],Battleaxe,Destroyer,Broadsword,3C23,478,WC-478
+Marakan,18th DESRON [Battleaxe],Clovis,Destroyer,Broadsword,3C30,479,WC-479
+Marakan,18th DESRON [Battleaxe],Black Forest,Frigate,Tiger,2E31,732,ES-732
+Marakan,18th DESRON [Battleaxe],Landfall,Frigate,Tiger,2E38,733,ES-733
+Marakan,19th DESRON [Longbow],Longbow,Destroyer,Broadsword,3C37,480,WC-480
+Marakan,19th DESRON [Longbow],Siege,Destroyer,Broadsword,3C44,481,WC-481
+Marakan,19th DESRON [Longbow],Lake Orsan,Frigate,Tiger,2E45,734,ES-734
+Marakan,19th DESRON [Longbow],Wind River,Frigate,Tiger,2E52,735,ES-735
+Marakan,52nd DESRON [Galinas],Hett Galinas,Destroyer,Volnaris,4D18,439,WC-439
+Marakan,52nd DESRON [Galinas],Nova Sem,Destroyer,Volnaris,4D22,440,WC-440
+Marakan,52nd DESRON [Galinas],Tolan Locks,Frigate,Tiger,2E59,736,ES-736
+Marakan,52nd DESRON [Galinas],Mount Zoare,Frigate,Tiger,2E66,737,ES-737
+Marakan,4th CVBG [Manticore],Manticore,Carrier,Dragon,7A4,15,FC-15
+Marakan,4th CVBG [Manticore],Rapier,Destroyer,Broadsword,3C52,482,WC-482
+Marakan,4th CVBG [Manticore],Silas Cave,Frigate,Tiger,2E04,738,ES-738
+Marakan,4th CVBG [Manticore],River Ceres,Frigate,Tiger,2E11,739,ES-739
+Marakan,4th CVBG [Manticore],Vael Torris,Destroyer,Praesidium,5A13,512,WC-512
+Marakan,25th DESRON [Claymore],Claymore,Destroyer,Broadsword,3C24,483,WC-483
+Marakan,25th DESRON [Claymore],Gladius,Destroyer,Broadsword,3C31,484,WC-484
+Marakan,25th DESRON [Claymore],Elkhorn Pass,Frigate,Tiger,2E18,740,ES-740
+Marakan,25th DESRON [Claymore],Port Hanson,Frigate,Tiger,2E25,741,ES-741
+Marakan,26th DESRON [Ironhelm],Ironhelm,Destroyer,Broadsword,3C38,485,WC-485
+Marakan,26th DESRON [Ironhelm],Mattock,Destroyer,Broadsword,3C45,486,WC-486
+Marakan,26th DESRON [Ironhelm],Oak Hall,Frigate,Tiger,2E32,742,ES-742
+Marakan,26th DESRON [Ironhelm],North Point,Frigate,Tiger,2E39,743,ES-743
+Marakan,5th CVBG [Baldread],Baldread,Carrier,Dragon,7A5,16,FC-16
+Marakan,5th CVBG [Baldread],Mos Antares,Destroyer,Volnaris,4D11,441,WC-441
+Marakan,5th CVBG [Baldread],Vin Silas,Destroyer,Volnaris,4D15,442,WC-442
+Marakan,5th CVBG [Baldread],Khaital,Frigate,Tiger,2E05,744,ES-744
+Marakan,5th CVBG [Baldread],Ash Hills,Frigate,Tiger,2E12,745,ES-745
+Marakan,5th CVBG [Baldread],Karan Veth,Destroyer,Praesidium,5A14,513,WC-513
+Marakan,15th BG [Fury],Fury,Cruiser,Vendetta,5D19,251,BC-251
+Marakan,15th BG [Fury],Exigency,Cruiser,Vendetta,5D26,252,BC-252
+Marakan,15th BG [Fury],Lieut. Bolis,Destroyer,Volnaris,4D19,443,WC-443
+Marakan,15th BG [Fury],Albus Gulf,Frigate,Tiger,2E19,746,ES-746
+Marakan,15th BG [Fury],Draven Ors,Destroyer,Praesidium,5A15,514,WC-514
+Marakan,16th BG [Imperial],Imperial,Cruiser,Imperial,5C44,205,BC-205
+Marakan,16th BG [Imperial],Excellence,Cruiser,Imperial,5C51,206,BC-206
+Marakan,16th BG [Imperial],Telen Setana,Destroyer,Volnaris,4D23,444,WC-444
+Marakan,16th BG [Imperial],Siren Island,Frigate,Tiger,2E26,747,ES-747
+Marakan,16th BG [Imperial],Meral Daan,Destroyer,Praesidium,5A16,515,WC-515
+Marakan,32nd DESRON [Scimitar],Scimitar,Destroyer,Broadsword,3C25,487,WC-487
+Marakan,32nd DESRON [Scimitar],Trident,Destroyer,Broadsword,3C32,488,WC-488
+Marakan,32nd DESRON [Scimitar],Neptune Station,Frigate,Tiger,2E33,748,ES-748
+Marakan,32nd DESRON [Scimitar],Trocanther,Frigate,Tiger,2E40,749,ES-749
+Marakan,33rd DESRON [Boneclaw],Boneclaw,Destroyer,Broadsword,3C39,489,WC-489
+Marakan,33rd DESRON [Boneclaw],Runesword,Destroyer,Broadsword,3C46,490,WC-490
+Marakan,33rd DESRON [Boneclaw],Night City,Frigate,Tiger,2E47,750,ES-750
+Marakan,33rd DESRON [Boneclaw],Joran Docks,Frigate,Tiger,2E54,751,ES-751
+Marakan,55th DESRON [Galen Teras],Galen Teras,Destroyer,Volnaris,4D27,445,WC-445
+Marakan,55th DESRON [Galen Teras],Ro Hollis,Destroyer,Volnaris,4D31,446,WC-446
+Marakan,55th DESRON [Galen Teras],Hunter Coast,Frigate,Tiger,2E61,752,ES-752
+Marakan,55th DESRON [Galen Teras],Nephrys,Frigate,Tiger,2E68,753,ES-753
+Marakan,6th CVBG [Cyclops],Cyclops,Carrier,Dragon,7A6,17,FC-17
+Marakan,6th CVBG [Cyclops],Tor Palver,Destroyer,Volnaris,4D35,447,WC-447
+Marakan,6th CVBG [Cyclops],Rath Karalan,Destroyer,Volnaris,4D39,448,WC-448
+Marakan,6th CVBG [Cyclops],Storm Island,Frigate,Tiger,2E06,754,ES-754
+Marakan,6th CVBG [Cyclops],Orinoco,Frigate,Tiger,2E13,755,ES-755
+Marakan,6th CVBG [Cyclops],Varek Tann,Destroyer,Praesidium,5A17,516,WC-516
+Marakan,19th BG [Ascendance],Ascendance,Cruiser,Imperial,5C47,207,BC-207
+Marakan,19th BG [Ascendance],Throne,Cruiser,Imperial,5C54,208,BC-208
+Marakan,19th BG [Ascendance],Nels Berens,Destroyer,Volnaris,4D04,449,WC-449
+Marakan,19th BG [Ascendance],Sirocco,Frigate,Tiger,2E20,756,ES-756
+Marakan,19th BG [Ascendance],Hadran Vos,Destroyer,Praesidium,5A18,517,WC-517
+Marakan,20th BG [Eminence],Eminence,Cruiser,Imperial,5C64,209,BC-209
+Marakan,20th BG [Eminence],Viceroy,Cruiser,Imperial,5C71,210,BC-210
+Marakan,20th BG [Eminence],Masil Korius,Destroyer,Volnaris,4D08,450,WC-450
+Marakan,20th BG [Eminence],Knife Ridge,Frigate,Tiger,2E27,757,ES-757
+Marakan,20th BG [Eminence],Argent Throne,Destroyer,Praesidium,5A19,518,WC-518
+Marakan,35th DESRON [Sabre],Sabre,Destroyer,Broadsword,3C26,491,WC-491
+Marakan,35th DESRON [Sabre],Lance,Destroyer,Broadsword,3C33,492,WC-492
+Marakan,35th DESRON [Sabre],Secret Shore,Frigate,Tiger,2E34,758,ES-758
+Marakan,35th DESRON [Sabre],Crown of Fire,Frigate,Tiger,2E41,759,ES-759
+Marakan,37th DESRON [Shield],Shield,Destroyer,Broadsword,3C40,493,WC-493
+Marakan,37th DESRON [Shield],Blacknife,Destroyer,Broadsword,3C47,494,WC-494
+Marakan,37th DESRON [Shield],Hilger Coast,Frigate,Tiger,2E48,760,ES-760
+Marakan,37th DESRON [Shield],Sword Cliffs,Frigate,Tiger,2E55,761,ES-761
+Marakan,62nd DESRON [Elos],Toran Elos,Destroyer,Volnaris,4D12,451,WC-451
+Marakan,62nd DESRON [Elos],Thule Arven,Destroyer,Volnaris,4D16,452,WC-452
+Marakan,62nd DESRON [Elos],Capetown,Frigate,Tiger,2E62,762,ES-762
+Marakan,62nd DESRON [Elos],Beacon Bay,Frigate,Tiger,2E69,763,ES-763
+Marakan,7th CVBG [Argus],Argus,Carrier,Dragon,7A7,18,FC-18
+Marakan,7th CVBG [Argus],Jes Kirta,Destroyer,Volnaris,4D20,453,WC-453
+Marakan,7th CVBG [Argus],Loma Alta,Destroyer,Volnaris,4D24,454,WC-454
+Marakan,7th CVBG [Argus],Blackrock,Frigate,Tiger,2E07,764,ES-764
+Marakan,7th CVBG [Argus],Sutton Lake,Frigate,Tiger,2E14,765,ES-765
+Marakan,7th CVBG [Argus],Castellan,Destroyer,Praesidium,5A20,519,WC-519
+Marakan,17th BG [Intruder],Intruder,Cruiser,Vendetta,5D21,253,BC-253
+Marakan,17th BG [Intruder],Avalanche,Cruiser,Vendetta,5D28,254,BC-254
+Marakan,17th BG [Intruder],Merin Asgar,Destroyer,Volnaris,4D28,455,WC-455
+Marakan,17th BG [Intruder],Fourth Sector,Frigate,Tiger,2E21,766,ES-766
+Marakan,17th BG [Intruder],Red Mantle,Destroyer,Praesidium,5A21,520,WC-520
+Marakan,18th BG [Imperator],Imperator,Cruiser,Imperial,5C55,211,BC-211
+Marakan,18th BG [Imperator],Cleon I,Cruiser,Imperial,5C72,212,BC-212
+Marakan,18th BG [Imperator],Dian Soma,Destroyer,Volnaris,4D32,456,WC-456
+Marakan,18th BG [Imperator],Kans Ferry,Frigate,Tiger,2E28,767,ES-767
+Marakan,18th BG [Imperator],Vigil of Marak,Destroyer,Praesidium,5A22,521,WC-521
+Marakan,24th DESRON [Morningstar],Morningstar,Destroyer,Broadsword,3C27,495,WC-495
+Marakan,24th DESRON [Morningstar],Crossbow,Destroyer,Broadsword,3C34,496,WC-496
+Marakan,24th DESRON [Morningstar],Tol Harbor,Frigate,Tiger,2E35,768,ES-768
+Marakan,24th DESRON [Morningstar],Gunston,Frigate,Tiger,2E42,769,ES-769
+Marakan,25th DESRON [Longsword],Longsword,Destroyer,Broadsword,3C41,497,WC-497
+Marakan,25th DESRON [Longsword],Pike,Destroyer,Broadsword,3C48,498,WC-498
+Marakan,25th DESRON [Longsword],Fort Hollis,Frigate,Tiger,2E49,770,ES-770
+Marakan,25th DESRON [Longsword],Firenze,Frigate,Tiger,2E56,771,ES-771
+Marakan,63rd DESRON [Commander Sumas],Commander Sumas,Destroyer,Volnaris,4D36,457,WC-457
+Marakan,63rd DESRON [Commander Sumas],Bail Ennis,Destroyer,Volnaris,4D40,458,WC-458
+Marakan,63rd DESRON [Commander Sumas],Corinth,Frigate,Tiger,2E63,772,ES-772
+Marakan,63rd DESRON [Commander Sumas],Tannis,Frigate,Tiger,2E70,773,ES-773
+Marakan,65th DESRON [Eranes],Rik Eranes,Destroyer,Volnaris,4D45,459,WC-459
+Marakan,65th DESRON [Eranes],Senator Hasla,Destroyer,Volnaris,4D49,460,WC-460
+Marakan,65th DESRON [Eranes],Loris Dunes,Frigate,Tiger,2E46,774,ES-774
+Marakan,65th DESRON [Eranes],Port Barron,Frigate,Tiger,2E53,775,ES-775
+Marakan,3501th Freight [Dragon Fleet Medical],Varek Sorn Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3501,920,ES-920
+Marakan,3502th Freight [Serpent Fleet Medical],Ilyan Dar Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3502,921,ES-921
+Marakan,3503th Freight [Gryphon Fleet Medical],Kessa Varn Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3503,922,ES-922
+Marakan,3504th Freight [Manticore Fleet Medical],Davor Kesh Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3504,923,ES-923
+Marakan,3505th Freight [Baldread Fleet Medical],Mira Reth Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3505,924,ES-924
+Marakan,3506th Freight [Cyclops Fleet Medical],Tovan Korr Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3506,925,ES-925
+Marakan,3507th Freight [Argus Fleet Medical],Sena Drax Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3507,926,ES-926
+Marakan,3509th Freight [Black Fleet Medical],Vela Sareth Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3509,927,ES-927
+Marakan,3510th Freight [Ghost Fleet Medical],Neral Vok Medical Frigate,Frigate,BaikalMedical,MAR-MFH-3510,928,ES-928
+Marakan,3701th Squadron [Dragon EW Escort],Dragon EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3701,580,WC-580
+Marakan,3702th Squadron [Serpent EW Escort],Serpent EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3702,581,WC-581
+Marakan,3709th Squadron [Black EW Escort],Black EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3709,582,WC-582
+Marakan,3710th Squadron [Ghost EW Escort],Ghost EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3710,583,WC-583
+Marakan,3703th Squadron [Gryphon EW Escort],Gryphon EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3703,584,WC-584
+Marakan,3704th Squadron [Manticore EW Escort],Manticore EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3704,585,WC-585
+Marakan,3705th Squadron [Baldread EW Escort],Baldread EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3705,586,WC-586
+Marakan,3706th Squadron [Cyclops EW Escort],Cyclops EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3706,587,WC-587
+Marakan,3707th Squadron [Argus EW Escort],Argus EW Escort,Destroyer,VolnarisEW,MAR-DDEW-3707,588,WC-588
+Dantari,5th CVBG [Goliath],Goliath,Carrier,Goliath,67,21,CV-21
+Dantari,5th CVBG [Goliath],Lanner,Destroyer,Wolf,321,525,DD-525
+Dantari,5th CVBG [Goliath],Connel,Destroyer,Wolf,326,526,DD-526
+Dantari,5th CVBG [Goliath],Ganat,Frigate,Baikal,112,800,FF-800
+Dantari,5th CVBG [Goliath],Olan,Frigate,Baikal,113,801,FF-801
+Dantari,5th CVBG [Goliath],Ironwatch,Destroyer,Ironwatch,391,545,DD-545
+Dantari,5th DESRON [Wolf],Wolf,Destroyer,Wolf,305,527,DD-527
+Dantari,5th DESRON [Wolf],Halas,Destroyer,Wolf,306,528,DD-528
+Dantari,5th DESRON [Wolf],Baikal,Frigate,Baikal,101,802,FF-802
+Dantari,5th DESRON [Wolf],Kyren,Frigate,Baikal,102,803,FF-803
+Dantari,6th DESRON [Kitts],Kitts,Destroyer,Wolf,307,529,DD-529
+Dantari,6th DESRON [Kitts],Tomal,Destroyer,Wolf,308,530,DD-530
+Dantari,6th DESRON [Kitts],Lovo,Frigate,Baikal,103,804,FF-804
+Dantari,6th DESRON [Kitts],Udel,Frigate,Baikal,104,805,FF-805
+Dantari,7th DESRON [Kendra],Kendra,Destroyer,Wolf,307,531,DD-531
+Dantari,7th DESRON [Kendra],Sayal,Destroyer,Wolf,308,532,DD-532
+Dantari,7th DESRON [Kendra],Baionne,Frigate,Baikal,103,806,FF-806
+Dantari,7th DESRON [Kendra],Pelorat,Frigate,Baikal,104,807,FF-807
+Dantari,7th CVBG [Leviathan],Leviathan,Carrier,Goliath,68,22,CV-22
+Dantari,7th CVBG [Leviathan],Vance,Destroyer,Wolf,351,533,DD-533
+Dantari,7th CVBG [Leviathan],Shannon,Destroyer,Wolf,355,534,DD-534
+Dantari,7th CVBG [Leviathan],Oronis,Frigate,Baikal,120,808,FF-808
+Dantari,7th CVBG [Leviathan],Ashala,Frigate,Baikal,122,809,FF-809
+Dantari,7th CVBG [Leviathan],Freehold,Destroyer,Ironwatch,392,546,DD-546
+Dantari,9th DESRON [Tarkis],Tarkis,Destroyer,Wolf,312,535,DD-535
+Dantari,9th DESRON [Tarkis],Kinch,Destroyer,Wolf,315,536,DD-536
+Dantari,9th DESRON [Tarkis],Kolos,Frigate,Baikal,110,810,FF-810
+Dantari,9th DESRON [Tarkis],Merin,Frigate,Baikal,118,811,FF-811
+Dantari,10th DESRON [Salver],Salver,Destroyer,Wolf,321,537,DD-537
+Dantari,10th DESRON [Salver],Regent,Destroyer,Volnaris,324,540,DD-540
+Dantari,10th DESRON [Salver],Rhotan,Frigate,Baikal,114,812,FF-812
+Dantari,10th DESRON [Salver],Palan,Frigate,Baikal,134,813,FF-813

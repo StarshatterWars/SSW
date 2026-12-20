@@ -26,6 +26,10 @@ r=np.hypot(x,y)
 rim=(r>224)&(r<=251)
 thread=(1+.075*np.sin(x*1.41+y*.85)*np.cos(y*1.31-x*.76))
 thread[rim]=.9+.19*np.cos(np.arctan2(y,x)[rim]*177)
+MARAKAN={'Carrier':'FC','Cruiser':'BC','Destroyer':'WC','Frigate':'ES'}
+def pennant(side,role):
+    return MARAKAN.get(role,CLASS[role]) if side=='Marakan' else CLASS[role]
+
 def badge(side,upper,lower,role,key):
     bg,accent=COLORS[side]
     cream='#fce2ac'
@@ -125,7 +129,7 @@ def badge(side,upper,lower,role,key):
             else:
                 letters=re.sub('[^A-Za-z0-9]','',upper.split()[-1]).upper()[:2]
                 d.text((256,246),letters,font=font(70),anchor='mm',fill=cream,stroke_width=3,stroke_fill=bg)
-                d.text((256,297),CLASS[role],font=font(23),anchor='mm',fill=cream)
+                d.text((256,297),pennant(side,role),font=font(23),anchor='mm',fill=cream)
             registry=key.split('_')[-1][:10]
             d.text((256,385),registry,font=font(22),anchor='mm',fill=cream,stroke_width=2,stroke_fill=bg)
 
@@ -200,7 +204,7 @@ def main():
                 if side=='Alliance' and name=='Orion':
                     path=BASE.parent/'SquadronIcons/CV6-Orion-Patch.png'
                     file='../../../SquadronIcons/'+path.name
-                    ident='CV6'
+                    assert ident=='6', 'Orion carrier patch requires CV-6'
                 else:
                     file=key+'.png'
                     path=ROOT/sub/file

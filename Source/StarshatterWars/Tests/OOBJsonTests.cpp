@@ -17,6 +17,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
  auto* Expected=NewObject<UDataTable>();Expected->RowStruct=FS_CombatGroup::StaticStruct();
  TMap<FName,FS_CombatGroup> AddedSupport;
  const FString Base=FPaths::ProjectContentDir()/TEXT("GameData/Campaigns");
+ TSet<int32> Pennants; // Active naval hulls share one number space across the three navies.
  for(const TCHAR* Faction:{TEXT("Alliance"),TEXT("Dantari"),TEXT("Haiche"),TEXT("Hegemony"),TEXT("Pirates"),TEXT("Silessia"),TEXT("Solus"),TEXT("Zolons")})
  {
   auto* Json=NewObject<UDataTable>();
@@ -53,6 +54,28 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   }
   const bool bAlliance = FCString::Strcmp(Faction, TEXT("Alliance")) == 0;
   const bool bHegemony = FCString::Strcmp(Faction, TEXT("Hegemony")) == 0;
+  if (bAlliance || bHegemony || FCString::Strcmp(Faction, TEXT("Dantari")) == 0)
+  {
+   for (const auto& Pair : Json->GetRowMap())
+   {
+    const auto& Group = *reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
+    for (const auto& Hull : Group.Unit)
+    {
+     if (Hull.UnitDesign.StartsWith(TEXT("Hulk-"))) continue;
+     const FString& Role = Hull.UnitClass;
+     const int32 Number = FCString::Atoi(*Hull.UnitRegnum);
+     bool bInRange = false;
+     if (Role == TEXT("Carrier")) bInRange = Number >= 1 && Number <= 99;
+     else if (Role == TEXT("Cruiser")) bInRange = Number >= 100 && Number <= 299;
+     else if (Role == TEXT("Destroyer")) bInRange = Number >= 300 && Number <= 599;
+     else if (Role == TEXT("Frigate")) bInRange = Number >= 600 && Number <= 999;
+     else continue;
+     TestTrue(*Hull.UnitName, bInRange && FString::FromInt(Number) == Hull.UnitRegnum && !Pennants.Contains(Number));
+     Pennants.Add(Number);
+     if (bAlliance && Hull.UnitName == TEXT("Orion")) TestEqual(TEXT("Orion CV-6"), Number, 6);
+    }
+   }
+  }
   if (bAlliance || bHegemony)
   {
    const int32 MedicalBase = bAlliance ? 3400 : 3500;
@@ -71,7 +94,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
       const auto* Orion = AddedSupport.Find(TEXT("3090th Freight [Orion Fleet Support]"));
       TestTrue(TEXT("Orion retains Sera Tavren as its medical frigate"), Orion &&
        Orion->Unit.ContainsByPredicate([](const FS_CombatGroupUnit& Unit) {
-        return Unit.UnitRegnum == TEXT("TFH-3094") && Unit.UnitDesign == TEXT("BerentsMedical");
+        return Unit.UnitRegnum == TEXT("900") && Unit.UnitDesign == TEXT("BerentsMedical");
        }));
       continue;
      }
@@ -103,7 +126,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
  for (const auto& Support : AddedSupport) Expected->AddRow(Support.Key,Support.Value);
  if(!TestTrue(TEXT("All factions merge through the standard DataTable bridge"),OOBJsonCatalog::ImportDirectory(*Combined,Base/TEXT("OOB"),Error))){AddError(Error);return false;}
  TestTrue(TEXT("Merged JSON matches all faction groups"),DesignTableJson::Compare(*Expected,*Combined));
- TSet<FString> EscortNames, EscortPennants;
+ TSet<FString> EscortNames;
  for (const auto& Pair : Combined->GetRowMap())
  {
   const auto& Group=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
@@ -114,9 +137,8 @@ bool FOOBJsonParityTest::RunTest(const FString&)
    if (Unit.UnitDesign!=TEXT("Aegis") && Unit.UnitDesign!=TEXT("Praesidium") && Unit.UnitDesign!=TEXT("Ironwatch")) continue;
    ++Count;
    TestTrue(TEXT("Unique named fleet escort"), !Unit.UnitName.IsEmpty() && !EscortNames.Contains(Unit.UnitName));
-   TestTrue(TEXT("Unique hull number"), !Unit.UnitRegnum.IsEmpty() && !EscortPennants.Contains(Unit.UnitRegnum));
+   TestTrue(TEXT("Numeric escort pennant"), !Unit.UnitRegnum.IsEmpty() && Unit.UnitRegnum.IsNumeric());
    EscortNames.Add(Unit.UnitName);
-   EscortPennants.Add(Unit.UnitRegnum);
   }
   TestEqual(*Pair.Key.ToString(),Count,1);
  }

@@ -66,7 +66,7 @@
 		"Unit": [
 			{
 				"UnitName": "Orion",
-				"UnitRegnum": "69",
+				"UnitRegnum": "6",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -84,7 +84,7 @@
 			},
 			{
 				"UnitName": "Courageous",
-				"UnitRegnum": "521",
+				"UnitRegnum": "100",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -102,7 +102,7 @@
 			},
 			{
 				"UnitName": "Asher",
-				"UnitRegnum": "708",
+				"UnitRegnum": "300",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -120,7 +120,7 @@
 			},
 			{
 				"UnitName": "Shaw",
-				"UnitRegnum": "713",
+				"UnitRegnum": "301",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -138,7 +138,7 @@
 			},
 			{
 				"UnitName": "Wardstone",
-				"UnitRegnum": "810",
+				"UnitRegnum": "390",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -406,7 +406,7 @@
 		"Unit": [
 			{
 				"UnitName": "Devastator",
-				"UnitRegnum": "400",
+				"UnitRegnum": "150",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -424,7 +424,7 @@
 			},
 			{
 				"UnitName": "Steadfast",
-				"UnitRegnum": "526",
+				"UnitRegnum": "101",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -442,7 +442,7 @@
 			},
 			{
 				"UnitName": "Dauntless",
-				"UnitRegnum": "531",
+				"UnitRegnum": "102",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -460,7 +460,7 @@
 			},
 			{
 				"UnitName": "Vance",
-				"UnitRegnum": "718",
+				"UnitRegnum": "302",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -478,7 +478,7 @@
 			},
 			{
 				"UnitName": "Rampart",
-				"UnitRegnum": "811",
+				"UnitRegnum": "391",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -519,7 +519,7 @@
 		"Unit": [
 			{
 				"UnitName": "Havoc",
-				"UnitRegnum": "415",
+				"UnitRegnum": "151",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -537,7 +537,7 @@
 			},
 			{
 				"UnitName": "Braveheart",
-				"UnitRegnum": "536",
+				"UnitRegnum": "103",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -555,7 +555,7 @@
 			},
 			{
 				"UnitName": "Integrity",
-				"UnitRegnum": "541",
+				"UnitRegnum": "104",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -573,7 +573,7 @@
 			},
 			{
 				"UnitName": "Douglas",
-				"UnitRegnum": "723",
+				"UnitRegnum": "303",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -591,7 +591,7 @@
 			},
 			{
 				"UnitName": "Bastion",
-				"UnitRegnum": "812",
+				"UnitRegnum": "392",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -650,7 +650,7 @@
 			},
 			{
 				"UnitName": "Charon",
-				"UnitRegnum": "355",
+				"UnitRegnum": "351",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -668,7 +668,7 @@
 			},
 			{
 				"UnitName": "Berents",
-				"UnitRegnum": "922",
+				"UnitRegnum": "600",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -686,7 +686,7 @@
 			},
 			{
 				"UnitName": "Clarkeston",
-				"UnitRegnum": "927",
+				"UnitRegnum": "601",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -727,7 +727,7 @@
 		"Unit": [
 			{
 				"UnitName": "Morlock",
-				"UnitRegnum": "360",
+				"UnitRegnum": "352",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -745,7 +745,7 @@
 			},
 			{
 				"UnitName": "Phantasm",
-				"UnitRegnum": "365",
+				"UnitRegnum": "353",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -763,7 +763,7 @@
 			},
 			{
 				"UnitName": "Darvon",
-				"UnitRegnum": "932",
+				"UnitRegnum": "602",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -781,7 +781,7 @@
 			},
 			{
 				"UnitName": "Avalon",
-				"UnitRegnum": "937",
+				"UnitRegnum": "603",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -822,7 +822,7 @@
 		"Unit": [
 			{
 				"UnitName": "Robinson",
-				"UnitRegnum": "728",
+				"UnitRegnum": "304",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -840,7 +840,7 @@
 			},
 			{
 				"UnitName": "Keller",
-				"UnitRegnum": "733",
+				"UnitRegnum": "305",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -858,7 +858,7 @@
 			},
 			{
 				"UnitName": "Malory",
-				"UnitRegnum": "942",
+				"UnitRegnum": "604",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -876,7 +876,7 @@
 			},
 			{
 				"UnitName": "Sorrel",
-				"UnitRegnum": "947",
+				"UnitRegnum": "605",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -939,7 +939,7 @@
 		"Unit": [
 			{
 				"UnitName": "Antares",
-				"UnitRegnum": "70",
+				"UnitRegnum": "1",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -957,7 +957,7 @@
 			},
 			{
 				"UnitName": "Fearless",
-				"UnitRegnum": "522",
+				"UnitRegnum": "105",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -975,7 +975,7 @@
 			},
 			{
 				"UnitName": "Ryan",
-				"UnitRegnum": "709",
+				"UnitRegnum": "306",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -993,7 +993,7 @@
 			},
 			{
 				"UnitName": "Card",
-				"UnitRegnum": "714",
+				"UnitRegnum": "307",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -1011,7 +1011,7 @@
 			},
 			{
 				"UnitName": "Sentinel",
-				"UnitRegnum": "813",
+				"UnitRegnum": "394",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -1279,7 +1279,7 @@
 		"Unit": [
 			{
 				"UnitName": "Annihilator",
-				"UnitRegnum": "401",
+				"UnitRegnum": "152",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -1297,7 +1297,7 @@
 			},
 			{
 				"UnitName": "Assurance",
-				"UnitRegnum": "527",
+				"UnitRegnum": "106",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -1315,7 +1315,7 @@
 			},
 			{
 				"UnitName": "Vanguard",
-				"UnitRegnum": "532",
+				"UnitRegnum": "107",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -1333,7 +1333,7 @@
 			},
 			{
 				"UnitName": "Gibson",
-				"UnitRegnum": "719",
+				"UnitRegnum": "308",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -1351,7 +1351,7 @@
 			},
 			{
 				"UnitName": "Watchtower",
-				"UnitRegnum": "814",
+				"UnitRegnum": "395",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -1392,7 +1392,7 @@
 		"Unit": [
 			{
 				"UnitName": "Vortex",
-				"UnitRegnum": "411",
+				"UnitRegnum": "153",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -1410,7 +1410,7 @@
 			},
 			{
 				"UnitName": "Defiant",
-				"UnitRegnum": "537",
+				"UnitRegnum": "108",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -1428,7 +1428,7 @@
 			},
 			{
 				"UnitName": "Capable",
-				"UnitRegnum": "542",
+				"UnitRegnum": "109",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -1446,7 +1446,7 @@
 			},
 			{
 				"UnitName": "Mahan",
-				"UnitRegnum": "724",
+				"UnitRegnum": "309",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -1464,7 +1464,7 @@
 			},
 			{
 				"UnitName": "Resolute",
-				"UnitRegnum": "815",
+				"UnitRegnum": "396",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -1505,7 +1505,7 @@
 		"Unit": [
 			{
 				"UnitName": "Wraith",
-				"UnitRegnum": "351",
+				"UnitRegnum": "354",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -1523,7 +1523,7 @@
 			},
 			{
 				"UnitName": "Nemesis",
-				"UnitRegnum": "356",
+				"UnitRegnum": "355",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -1541,7 +1541,7 @@
 			},
 			{
 				"UnitName": "Bosporus",
-				"UnitRegnum": "923",
+				"UnitRegnum": "606",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -1559,7 +1559,7 @@
 			},
 			{
 				"UnitName": "Carlisle",
-				"UnitRegnum": "928",
+				"UnitRegnum": "607",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -1600,7 +1600,7 @@
 		"Unit": [
 			{
 				"UnitName": "Demon",
-				"UnitRegnum": "361",
+				"UnitRegnum": "356",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -1618,7 +1618,7 @@
 			},
 			{
 				"UnitName": "Revenant",
-				"UnitRegnum": "366",
+				"UnitRegnum": "357",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -1636,7 +1636,7 @@
 			},
 			{
 				"UnitName": "Leyte",
-				"UnitRegnum": "933",
+				"UnitRegnum": "608",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -1654,7 +1654,7 @@
 			},
 			{
 				"UnitName": "Argiles",
-				"UnitRegnum": "938",
+				"UnitRegnum": "609",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -1695,7 +1695,7 @@
 		"Unit": [
 			{
 				"UnitName": "Clarke",
-				"UnitRegnum": "729",
+				"UnitRegnum": "310",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -1713,7 +1713,7 @@
 			},
 			{
 				"UnitName": "Jackson",
-				"UnitRegnum": "734",
+				"UnitRegnum": "311",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -1731,7 +1731,7 @@
 			},
 			{
 				"UnitName": "Parker",
-				"UnitRegnum": "943",
+				"UnitRegnum": "610",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -1749,7 +1749,7 @@
 			},
 			{
 				"UnitName": "Suffolk",
-				"UnitRegnum": "948",
+				"UnitRegnum": "611",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -1812,7 +1812,7 @@
 		"Unit": [
 			{
 				"UnitName": "Archon",
-				"UnitRegnum": "71",
+				"UnitRegnum": "2",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -1830,7 +1830,7 @@
 			},
 			{
 				"UnitName": "Stalwart",
-				"UnitRegnum": "524",
+				"UnitRegnum": "110",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -1848,7 +1848,7 @@
 			},
 			{
 				"UnitName": "Gerson",
-				"UnitRegnum": "682",
+				"UnitRegnum": "312",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -1866,7 +1866,7 @@
 			},
 			{
 				"UnitName": "Simmons",
-				"UnitRegnum": "687",
+				"UnitRegnum": "313",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -1884,7 +1884,7 @@
 			},
 			{
 				"UnitName": "Vigilant",
-				"UnitRegnum": "816",
+				"UnitRegnum": "397",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -2152,7 +2152,7 @@
 		"Unit": [
 			{
 				"UnitName": "Onslaught",
-				"UnitRegnum": "402",
+				"UnitRegnum": "154",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -2170,7 +2170,7 @@
 			},
 			{
 				"UnitName": "Protector",
-				"UnitRegnum": "528",
+				"UnitRegnum": "111",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -2188,7 +2188,7 @@
 			},
 			{
 				"UnitName": "Redstone",
-				"UnitRegnum": "533",
+				"UnitRegnum": "112",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -2206,7 +2206,7 @@
 			},
 			{
 				"UnitName": "Raven",
-				"UnitRegnum": "720",
+				"UnitRegnum": "314",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -2224,7 +2224,7 @@
 			},
 			{
 				"UnitName": "Bulwark",
-				"UnitRegnum": "817",
+				"UnitRegnum": "398",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -2265,7 +2265,7 @@
 		"Unit": [
 			{
 				"UnitName": "Predator",
-				"UnitRegnum": "412",
+				"UnitRegnum": "155",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -2283,7 +2283,7 @@
 			},
 			{
 				"UnitName": "Audacious",
-				"UnitRegnum": "538",
+				"UnitRegnum": "113",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -2301,7 +2301,7 @@
 			},
 			{
 				"UnitName": "Fortitude",
-				"UnitRegnum": "543",
+				"UnitRegnum": "114",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -2319,7 +2319,7 @@
 			},
 			{
 				"UnitName": "Brunner",
-				"UnitRegnum": "725",
+				"UnitRegnum": "315",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -2337,7 +2337,7 @@
 			},
 			{
 				"UnitName": "Shieldwall",
-				"UnitRegnum": "818",
+				"UnitRegnum": "399",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -2378,7 +2378,7 @@
 		"Unit": [
 			{
 				"UnitName": "Shadow",
-				"UnitRegnum": "352",
+				"UnitRegnum": "358",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -2396,7 +2396,7 @@
 			},
 			{
 				"UnitName": "Necromancer",
-				"UnitRegnum": "357",
+				"UnitRegnum": "359",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -2414,7 +2414,7 @@
 			},
 			{
 				"UnitName": "Belfast",
-				"UnitRegnum": "924",
+				"UnitRegnum": "612",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -2432,7 +2432,7 @@
 			},
 			{
 				"UnitName": "Canton",
-				"UnitRegnum": "929",
+				"UnitRegnum": "613",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -2473,7 +2473,7 @@
 		"Unit": [
 			{
 				"UnitName": "Hydra",
-				"UnitRegnum": "362",
+				"UnitRegnum": "360",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -2491,7 +2491,7 @@
 			},
 			{
 				"UnitName": "Banshee",
-				"UnitRegnum": "367",
+				"UnitRegnum": "361",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -2509,7 +2509,7 @@
 			},
 			{
 				"UnitName": "Hemmet",
-				"UnitRegnum": "934",
+				"UnitRegnum": "614",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -2527,7 +2527,7 @@
 			},
 			{
 				"UnitName": "Essex",
-				"UnitRegnum": "939",
+				"UnitRegnum": "615",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -2568,7 +2568,7 @@
 		"Unit": [
 			{
 				"UnitName": "Gerrond",
-				"UnitRegnum": "730",
+				"UnitRegnum": "316",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -2586,7 +2586,7 @@
 			},
 			{
 				"UnitName": "Radix",
-				"UnitRegnum": "735",
+				"UnitRegnum": "317",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -2604,7 +2604,7 @@
 			},
 			{
 				"UnitName": "Rainier",
-				"UnitRegnum": "944",
+				"UnitRegnum": "616",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -2622,7 +2622,7 @@
 			},
 			{
 				"UnitName": "Tanner",
-				"UnitRegnum": "949",
+				"UnitRegnum": "617",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -2685,7 +2685,7 @@
 		"Unit": [
 			{
 				"UnitName": "Titan",
-				"UnitRegnum": "72",
+				"UnitRegnum": "3",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -2703,7 +2703,7 @@
 			},
 			{
 				"UnitName": "Defender",
-				"UnitRegnum": "524",
+				"UnitRegnum": "115",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -2721,7 +2721,7 @@
 			},
 			{
 				"UnitName": "Reynolds",
-				"UnitRegnum": "711",
+				"UnitRegnum": "318",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -2739,7 +2739,7 @@
 			},
 			{
 				"UnitName": "Hawker",
-				"UnitRegnum": "716",
+				"UnitRegnum": "319",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -2757,7 +2757,7 @@
 			},
 			{
 				"UnitName": "Safeguard",
-				"UnitRegnum": "819",
+				"UnitRegnum": "400",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -3025,7 +3025,7 @@
 		"Unit": [
 			{
 				"UnitName": "Chronos",
-				"UnitRegnum": "77",
+				"UnitRegnum": "5",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -3043,7 +3043,7 @@
 			},
 			{
 				"UnitName": "Impervious",
-				"UnitRegnum": "524",
+				"UnitRegnum": "116",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -3061,7 +3061,7 @@
 			},
 			{
 				"UnitName": "Galland",
-				"UnitRegnum": "711",
+				"UnitRegnum": "320",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3079,7 +3079,7 @@
 			},
 			{
 				"UnitName": "Pascal",
-				"UnitRegnum": "716",
+				"UnitRegnum": "321",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3097,7 +3097,7 @@
 			},
 			{
 				"UnitName": "Sentry",
-				"UnitRegnum": "820",
+				"UnitRegnum": "401",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -3324,7 +3324,7 @@
 		"Unit": [
 			{
 				"UnitName": "Relentless",
-				"UnitRegnum": "403",
+				"UnitRegnum": "156",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -3342,7 +3342,7 @@
 			},
 			{
 				"UnitName": "Heroic",
-				"UnitRegnum": "529",
+				"UnitRegnum": "117",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -3360,7 +3360,7 @@
 			},
 			{
 				"UnitName": "Victorious",
-				"UnitRegnum": "534",
+				"UnitRegnum": "118",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -3378,7 +3378,7 @@
 			},
 			{
 				"UnitName": "Hale",
-				"UnitRegnum": "721",
+				"UnitRegnum": "322",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3396,7 +3396,7 @@
 			},
 			{
 				"UnitName": "Reliant",
-				"UnitRegnum": "821",
+				"UnitRegnum": "402",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -3437,7 +3437,7 @@
 		"Unit": [
 			{
 				"UnitName": "Huntress",
-				"UnitRegnum": "417",
+				"UnitRegnum": "157",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -3455,7 +3455,7 @@
 			},
 			{
 				"UnitName": "Valorous",
-				"UnitRegnum": "539",
+				"UnitRegnum": "119",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -3473,7 +3473,7 @@
 			},
 			{
 				"UnitName": "Intrepid",
-				"UnitRegnum": "544",
+				"UnitRegnum": "120",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -3491,7 +3491,7 @@
 			},
 			{
 				"UnitName": "Weber",
-				"UnitRegnum": "726",
+				"UnitRegnum": "323",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3509,7 +3509,7 @@
 			},
 			{
 				"UnitName": "Palisade",
-				"UnitRegnum": "822",
+				"UnitRegnum": "403",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -3550,7 +3550,7 @@
 		"Unit": [
 			{
 				"UnitName": "Warlock",
-				"UnitRegnum": "353",
+				"UnitRegnum": "362",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -3568,7 +3568,7 @@
 			},
 			{
 				"UnitName": "Merlin",
-				"UnitRegnum": "358",
+				"UnitRegnum": "363",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -3586,7 +3586,7 @@
 			},
 			{
 				"UnitName": "Bering",
-				"UnitRegnum": "925",
+				"UnitRegnum": "618",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -3604,7 +3604,7 @@
 			},
 			{
 				"UnitName": "Davis",
-				"UnitRegnum": "930",
+				"UnitRegnum": "619",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -3645,7 +3645,7 @@
 		"Unit": [
 			{
 				"UnitName": "Typhon",
-				"UnitRegnum": "363",
+				"UnitRegnum": "364",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -3663,7 +3663,7 @@
 			},
 			{
 				"UnitName": "Chimaera",
-				"UnitRegnum": "368",
+				"UnitRegnum": "365",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -3681,7 +3681,7 @@
 			},
 			{
 				"UnitName": "Messina",
-				"UnitRegnum": "935",
+				"UnitRegnum": "620",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -3699,7 +3699,7 @@
 			},
 			{
 				"UnitName": "Nalu",
-				"UnitRegnum": "940",
+				"UnitRegnum": "621",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -3740,7 +3740,7 @@
 		"Unit": [
 			{
 				"UnitName": "Gamma",
-				"UnitRegnum": "731",
+				"UnitRegnum": "324",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3758,7 +3758,7 @@
 			},
 			{
 				"UnitName": "Lawrence",
-				"UnitRegnum": "736",
+				"UnitRegnum": "325",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3776,7 +3776,7 @@
 			},
 			{
 				"UnitName": "Kelvin",
-				"UnitRegnum": "945",
+				"UnitRegnum": "622",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -3794,7 +3794,7 @@
 			},
 			{
 				"UnitName": "Trieste",
-				"UnitRegnum": "950",
+				"UnitRegnum": "623",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -3857,7 +3857,7 @@
 		"Unit": [
 			{
 				"UnitName": "Hyperion",
-				"UnitRegnum": "73",
+				"UnitRegnum": "7",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -3875,7 +3875,7 @@
 			},
 			{
 				"UnitName": "Guardian",
-				"UnitRegnum": "525",
+				"UnitRegnum": "121",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -3893,7 +3893,7 @@
 			},
 			{
 				"UnitName": "Nordic",
-				"UnitRegnum": "712",
+				"UnitRegnum": "326",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3911,7 +3911,7 @@
 			},
 			{
 				"UnitName": "Hughes",
-				"UnitRegnum": "717",
+				"UnitRegnum": "327",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -3929,7 +3929,7 @@
 			},
 			{
 				"UnitName": "Paragon",
-				"UnitRegnum": "823",
+				"UnitRegnum": "404",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -4156,7 +4156,7 @@
 		"Unit": [
 			{
 				"UnitName": "Furious",
-				"UnitRegnum": "404",
+				"UnitRegnum": "158",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -4174,7 +4174,7 @@
 			},
 			{
 				"UnitName": "Valiant",
-				"UnitRegnum": "530",
+				"UnitRegnum": "122",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -4192,7 +4192,7 @@
 			},
 			{
 				"UnitName": "Honorable",
-				"UnitRegnum": "535",
+				"UnitRegnum": "123",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -4210,7 +4210,7 @@
 			},
 			{
 				"UnitName": "Salas",
-				"UnitRegnum": "722",
+				"UnitRegnum": "328",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -4228,7 +4228,7 @@
 			},
 			{
 				"UnitName": "Aegir",
-				"UnitRegnum": "824",
+				"UnitRegnum": "405",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -4269,7 +4269,7 @@
 		"Unit": [
 			{
 				"UnitName": "Phantom",
-				"UnitRegnum": "354",
+				"UnitRegnum": "366",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -4287,7 +4287,7 @@
 			},
 			{
 				"UnitName": "Nightshade",
-				"UnitRegnum": "359",
+				"UnitRegnum": "367",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -4305,7 +4305,7 @@
 			},
 			{
 				"UnitName": "Dalton",
-				"UnitRegnum": "926",
+				"UnitRegnum": "624",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -4323,7 +4323,7 @@
 			},
 			{
 				"UnitName": "Delmar",
-				"UnitRegnum": "931",
+				"UnitRegnum": "625",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -4364,7 +4364,7 @@
 		"Unit": [
 			{
 				"UnitName": "Enigma",
-				"UnitRegnum": "364",
+				"UnitRegnum": "368",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -4400,7 +4400,7 @@
 			},
 			{
 				"UnitName": "Morgan",
-				"UnitRegnum": "936",
+				"UnitRegnum": "626",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -4418,7 +4418,7 @@
 			},
 			{
 				"UnitName": "Normandy",
-				"UnitRegnum": "941",
+				"UnitRegnum": "627",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -4767,7 +4767,7 @@
 		"Unit": [
 			{
 				"UnitName": "Atlas",
-				"UnitRegnum": "74",
+				"UnitRegnum": "8",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -4785,7 +4785,7 @@
 			},
 			{
 				"UnitName": "Loyalty",
-				"UnitRegnum": "546",
+				"UnitRegnum": "124",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -4803,7 +4803,7 @@
 			},
 			{
 				"UnitName": "Vernor",
-				"UnitRegnum": "739",
+				"UnitRegnum": "329",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -4821,7 +4821,7 @@
 			},
 			{
 				"UnitName": "Nichols",
-				"UnitRegnum": "741",
+				"UnitRegnum": "330",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -4839,7 +4839,7 @@
 			},
 			{
 				"UnitName": "Bastille",
-				"UnitRegnum": "825",
+				"UnitRegnum": "406",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -5107,7 +5107,7 @@
 		"Unit": [
 			{
 				"UnitName": "Stormwind",
-				"UnitRegnum": "420",
+				"UnitRegnum": "159",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -5125,7 +5125,7 @@
 			},
 			{
 				"UnitName": "Justice",
-				"UnitRegnum": "548",
+				"UnitRegnum": "125",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -5143,7 +5143,7 @@
 			},
 			{
 				"UnitName": "Truth",
-				"UnitRegnum": "550",
+				"UnitRegnum": "126",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -5161,7 +5161,7 @@
 			},
 			{
 				"UnitName": "Hoffman",
-				"UnitRegnum": "742",
+				"UnitRegnum": "331",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -5179,7 +5179,7 @@
 			},
 			{
 				"UnitName": "Proteus",
-				"UnitRegnum": "826",
+				"UnitRegnum": "407",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -5220,7 +5220,7 @@
 		"Unit": [
 			{
 				"UnitName": "Typhoon",
-				"UnitRegnum": "422",
+				"UnitRegnum": "160",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -5238,7 +5238,7 @@
 			},
 			{
 				"UnitName": "Response",
-				"UnitRegnum": "552",
+				"UnitRegnum": "127",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -5256,7 +5256,7 @@
 			},
 			{
 				"UnitName": "Daring",
-				"UnitRegnum": "554",
+				"UnitRegnum": "128",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -5274,7 +5274,7 @@
 			},
 			{
 				"UnitName": "Deforest",
-				"UnitRegnum": "744",
+				"UnitRegnum": "332",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -5292,7 +5292,7 @@
 			},
 			{
 				"UnitName": "Perimeter",
-				"UnitRegnum": "827",
+				"UnitRegnum": "408",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -5351,7 +5351,7 @@
 			},
 			{
 				"UnitName": "Ghola",
-				"UnitRegnum": "375",
+				"UnitRegnum": "371",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -5369,7 +5369,7 @@
 			},
 			{
 				"UnitName": "Surrey",
-				"UnitRegnum": "952",
+				"UnitRegnum": "628",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -5387,7 +5387,7 @@
 			},
 			{
 				"UnitName": "Kent",
-				"UnitRegnum": "954",
+				"UnitRegnum": "629",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -5428,7 +5428,7 @@
 		"Unit": [
 			{
 				"UnitName": "Orknies",
-				"UnitRegnum": "383",
+				"UnitRegnum": "372",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -5446,7 +5446,7 @@
 			},
 			{
 				"UnitName": "Secret Fire",
-				"UnitRegnum": "379",
+				"UnitRegnum": "373",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -5464,7 +5464,7 @@
 			},
 			{
 				"UnitName": "Durham",
-				"UnitRegnum": "956",
+				"UnitRegnum": "630",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -5482,7 +5482,7 @@
 			},
 			{
 				"UnitName": "Kingston",
-				"UnitRegnum": "958",
+				"UnitRegnum": "631",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -5523,7 +5523,7 @@
 		"Unit": [
 			{
 				"UnitName": "Bear",
-				"UnitRegnum": "746",
+				"UnitRegnum": "333",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -5541,7 +5541,7 @@
 			},
 			{
 				"UnitName": "Chance",
-				"UnitRegnum": "748",
+				"UnitRegnum": "334",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -5559,7 +5559,7 @@
 			},
 			{
 				"UnitName": "Gamma",
-				"UnitRegnum": "960",
+				"UnitRegnum": "632",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -5577,7 +5577,7 @@
 			},
 			{
 				"UnitName": "Lawrence",
-				"UnitRegnum": "962",
+				"UnitRegnum": "633",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -5640,7 +5640,7 @@
 		"Unit": [
 			{
 				"UnitName": "Heracles",
-				"UnitRegnum": "77",
+				"UnitRegnum": "4",
 				"UnitRegion": "",
 				"UnitClass": "Carrier",
 				"UnitDesign": "Orion",
@@ -5658,7 +5658,7 @@
 			},
 			{
 				"UnitName": "FOrionhright",
-				"UnitRegnum": "547",
+				"UnitRegnum": "129",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -5676,7 +5676,7 @@
 			},
 			{
 				"UnitName": "Arthur",
-				"UnitRegnum": "739",
+				"UnitRegnum": "335",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -5694,7 +5694,7 @@
 			},
 			{
 				"UnitName": "Smith",
-				"UnitRegnum": "741",
+				"UnitRegnum": "336",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -5980,7 +5980,7 @@
 		"Unit": [
 			{
 				"UnitName": "Demolisher",
-				"UnitRegnum": "421",
+				"UnitRegnum": "161",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -5998,7 +5998,7 @@
 			},
 			{
 				"UnitName": "Honesty",
-				"UnitRegnum": "549",
+				"UnitRegnum": "130",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -6016,7 +6016,7 @@
 			},
 			{
 				"UnitName": "Gallantry",
-				"UnitRegnum": "551",
+				"UnitRegnum": "131",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -6034,7 +6034,7 @@
 			},
 			{
 				"UnitName": "Parks",
-				"UnitRegnum": "753",
+				"UnitRegnum": "337",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -6052,7 +6052,7 @@
 			},
 			{
 				"UnitName": "Watchman",
-				"UnitRegnum": "828",
+				"UnitRegnum": "409",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -6093,7 +6093,7 @@
 		"Unit": [
 			{
 				"UnitName": "Shrike",
-				"UnitRegnum": "423",
+				"UnitRegnum": "162",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Devastator",
@@ -6111,7 +6111,7 @@
 			},
 			{
 				"UnitName": "Resolve",
-				"UnitRegnum": "553",
+				"UnitRegnum": "132",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -6129,7 +6129,7 @@
 			},
 			{
 				"UnitName": "Bold",
-				"UnitRegnum": "555",
+				"UnitRegnum": "133",
 				"UnitRegion": "",
 				"UnitClass": "Cruiser",
 				"UnitDesign": "Courageous",
@@ -6147,7 +6147,7 @@
 			},
 			{
 				"UnitName": "Standish",
-				"UnitRegnum": "755",
+				"UnitRegnum": "338",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -6165,7 +6165,7 @@
 			},
 			{
 				"UnitName": "Northwind",
-				"UnitRegnum": "829",
+				"UnitRegnum": "410",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Aegis",
@@ -6206,7 +6206,7 @@
 		"Unit": [
 			{
 				"UnitName": "Mysterious",
-				"UnitRegnum": "388",
+				"UnitRegnum": "374",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -6224,7 +6224,7 @@
 			},
 			{
 				"UnitName": "Halston",
-				"UnitRegnum": "953",
+				"UnitRegnum": "634",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -6242,7 +6242,7 @@
 			},
 			{
 				"UnitName": "Portsmouth",
-				"UnitRegnum": "955",
+				"UnitRegnum": "635",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -6283,7 +6283,7 @@
 		"Unit": [
 			{
 				"UnitName": "Ogre",
-				"UnitRegnum": "372",
+				"UnitRegnum": "375",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -6301,7 +6301,7 @@
 			},
 			{
 				"UnitName": "Chaos",
-				"UnitRegnum": "373",
+				"UnitRegnum": "376",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",
@@ -6319,7 +6319,7 @@
 			},
 			{
 				"UnitName": "Bristol",
-				"UnitRegnum": "957",
+				"UnitRegnum": "636",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -6337,7 +6337,7 @@
 			},
 			{
 				"UnitName": "Oxford",
-				"UnitRegnum": "959",
+				"UnitRegnum": "637",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -6378,7 +6378,7 @@
 		"Unit": [
 			{
 				"UnitName": "Drayton",
-				"UnitRegnum": "747",
+				"UnitRegnum": "339",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -6396,7 +6396,7 @@
 			},
 			{
 				"UnitName": "Cavanaugh",
-				"UnitRegnum": "749",
+				"UnitRegnum": "340",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
@@ -6414,7 +6414,7 @@
 			},
 			{
 				"UnitName": "Columbia",
-				"UnitRegnum": "961",
+				"UnitRegnum": "638",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -6432,7 +6432,7 @@
 			},
 			{
 				"UnitName": "Orleans",
-				"UnitRegnum": "963",
+				"UnitRegnum": "639",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Berents",
@@ -9668,7 +9668,7 @@
 			},
 			{
 				"UnitName": "Sera Tavren Medical Frigate",
-				"UnitRegnum": "TFH-3094",
+				"UnitRegnum": "900",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BerentsMedical",
@@ -9853,7 +9853,7 @@
 		"Unit": [
 			{
 				"UnitName": "Alina Vey Medical Frigate",
-				"UnitRegnum": "TFH-3402",
+				"UnitRegnum": "901",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BerentsMedical",
@@ -9892,7 +9892,7 @@
 		"Unit": [
 			{
 				"UnitName": "Maren Cale Medical Frigate",
-				"UnitRegnum": "TFH-3403",
+				"UnitRegnum": "902",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BerentsMedical",
@@ -9931,7 +9931,7 @@
 		"Unit": [
 			{
 				"UnitName": "Iona Serrat Medical Frigate",
-				"UnitRegnum": "TFH-3404",
+				"UnitRegnum": "903",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BerentsMedical",
@@ -9970,7 +9970,7 @@
 		"Unit": [
 			{
 				"UnitName": "Daren Edris Medical Frigate",
-				"UnitRegnum": "TFH-3405",
+				"UnitRegnum": "904",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BerentsMedical",
@@ -10009,7 +10009,7 @@
 		"Unit": [
 			{
 				"UnitName": "Selene Voss Medical Frigate",
-				"UnitRegnum": "TFH-3406",
+				"UnitRegnum": "905",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BerentsMedical",
@@ -10048,7 +10048,7 @@
 		"Unit": [
 			{
 				"UnitName": "Tarin Evek Medical Frigate",
-				"UnitRegnum": "TFH-3407",
+				"UnitRegnum": "906",
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "BerentsMedical",
@@ -10087,7 +10087,7 @@
 		"Unit": [
 			{
 				"UnitName": "Orion EW Escort",
-				"UnitRegnum": "DDEW-3601",
+				"UnitRegnum": "560",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "SpectreEW",
@@ -10126,7 +10126,7 @@
 		"Unit": [
 			{
 				"UnitName": "Antares EW Escort",
-				"UnitRegnum": "DDEW-3602",
+				"UnitRegnum": "561",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "SpectreEW",
@@ -10165,7 +10165,7 @@
 		"Unit": [
 			{
 				"UnitName": "Archon EW Escort",
-				"UnitRegnum": "DDEW-3603",
+				"UnitRegnum": "562",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "SpectreEW",
@@ -10204,7 +10204,7 @@
 		"Unit": [
 			{
 				"UnitName": "Titan EW Escort",
-				"UnitRegnum": "DDEW-3604",
+				"UnitRegnum": "563",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "SpectreEW",
@@ -10243,7 +10243,7 @@
 		"Unit": [
 			{
 				"UnitName": "Hyperion EW Escort",
-				"UnitRegnum": "DDEW-3605",
+				"UnitRegnum": "564",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "SpectreEW",
@@ -10282,7 +10282,7 @@
 		"Unit": [
 			{
 				"UnitName": "Atlas EW Escort",
-				"UnitRegnum": "DDEW-3606",
+				"UnitRegnum": "565",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "SpectreEW",
@@ -10321,7 +10321,7 @@
 		"Unit": [
 			{
 				"UnitName": "Heracles EW Escort",
-				"UnitRegnum": "DDEW-3607",
+				"UnitRegnum": "566",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "SpectreEW",

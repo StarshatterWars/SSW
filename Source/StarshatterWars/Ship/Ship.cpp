@@ -67,6 +67,7 @@
 #include "Sensor.h"
 #include "SimContact.h"
 #include "CombatUnit.h"
+#include "NavalPennant.h"
 #include "SimElement.h"
 #include "Mission.h"
 #include "Instruction.h"
@@ -2170,7 +2171,8 @@ Ship::TrackPoint(int i) const
 const char*
 Ship::Abbreviation() const
 {
-	return FCStringAnsi::Stricmp(design->name, "Prospector") == 0 ? "MSC" : design->abrv;
+    if (FCStringAnsi::Stricmp(design->name, "Prospector") == 0) return "MSC";
+    return SSWNaval::TransferredCode(combat_unit, design->abrv);
 }
 
 FString Ship::GetContactLabel() const
