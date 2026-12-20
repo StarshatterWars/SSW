@@ -39,6 +39,15 @@ def patches(root):
     from FleetEmbroidery import bake
     bake(out,twill,cord,rim)
 
+def alliance_patch(arm,x,z,X,H):
+    # Match the outboard insignia in FlightImport.bake. The previous axial
+    # strip also protected the entire underside of the sleeve from dyeing.
+    axial=(X-305)*.6-(H-1325)*.8
+    radial=(X-305)*.8+(H-1325)*.6
+    u=((z+16)*.88-radial*.475)/112
+    v=(axial+13)/118
+    return arm&(x>0)&(radial*.88+(z+16)*.475>25)&(u*u+v*v<.25)
+
 def finish(auxiliary=None):
     from Uniforms import coords,prepare
     root=Path(__file__).resolve().parent
@@ -49,8 +58,9 @@ def finish(auxiliary=None):
         arm=((key>1001)&(key<=1289))|((key>1697)&(key<=1985))
         X=abs(x)*(1 if size=='Pilot' else 1.082)
         H=h*(1 if size=='Pilot' else 1.033)
-        patch=arm&(x>0)&(abs((X-305)*.6-(H-1325)*.8+13)<69)
+        original_patch=arm&(x>0)&(abs((X-305)*.6-(H-1325)*.8+13)<69)
         for faction in auxiliary or ['Alliance','Marakan']:
+            patch=alliance_patch(arm,x,z,X,H) if faction=='Alliance' else original_patch
             name=f'{faction}_{size}_Flight'
             path=root/'PBR'/(name+'.png')
             src=cv2.imread(str(root/(name+'.png')))

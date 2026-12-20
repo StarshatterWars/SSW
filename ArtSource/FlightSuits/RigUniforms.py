@@ -93,6 +93,52 @@ def fit_neck(p,size):
     p.y=(p.y-.016)*(1+collar*.24)+.016
     p.z+=rise*fall*((.061 if male else .035)+.013*smooth((p.y+.026)/.082))+.013*collar
 
+def finish_flight_rim(mesh,m,size):
+    # Work from the sewn boundary in centimetres. Follow the outside face winding
+    # so the turned hem shares the neckline rather than intersecting the shell.
+    from math import pi,cos,sin
+    pilot=size=='Pilot'
+    top=167.3 if pilot else 160.1
+    rx,ry=(8.85,8.75) if pilot else (8.15,8.3)
+    edges=[e for e in mesh.edges if e.is_boundary and min(v.co.z for v in e.verts)>top-2.5]
+    start=max((v for e in edges for v in e.verts),key=lambda v:v.co.y)
+    following={e.link_loops[0].vert:e.link_loops[0].link_loop_next.vert for e in edges}
+    ring=[start]
+    while following[ring[-1]]!=start:
+        assert len(ring)<len(edges)
+        ring.append(following[ring[-1]])
+    assert 55<len(ring)<100
+    sign=1 if ring[1].co.x>start.co.x else -1
+    phase=np.arctan2(start.co.x/rx,(start.co.y-2.)/ry)
+    angles=[phase+sign*i*2*pi/len(ring) for i in range(len(ring))]
+    def point(a,inset=0,rise=0):
+        return V(((rx-inset)*sin(a),2.+(ry-inset)*cos(a),top-1.45*max(0.,-cos(a))**3+rise))
+    # Ease the adjustment into the existing folds over the next seven edge loops.
+    offsets={v:point(a)-v.co for v,a in zip(ring,angles)}
+    front=set(ring)
+    for step in range(1,8):
+        front={e.other_vert(v) for v in front for e in v.link_edges if e.other_vert(v) not in offsets}
+        for v in sorted(front,key=lambda x:x.index):
+            near=[offsets[e.other_vert(v)] for e in v.link_edges if e.other_vert(v) in offsets and e.other_vert(v) not in front]
+            offsets[v]=sum(near,V())*((8-step)/(9-step)/len(near))
+    for v,shift in offsets.items():
+        v.co+=shift
+    uv=mesh.loops.layers.uv.active
+    weights=mesh.verts.layers.deform.active
+    neck=m.vertex_groups['neck_01'].index
+    previous=ring
+    # Narrow double turn in the flight webbing swatch. No separate floating shell.
+    for k,(inset,rise) in enumerate(((.09,.12),(.28,.12),(.38,0.),(.40,-.82))):
+        row=[mesh.verts.new(point(a,inset,rise)) for a in angles]
+        for v in row:v[weights][neck]=1.
+        for i in range(len(row)):
+            j=(i+1)%len(row)
+            face=mesh.faces.new((previous[j],previous[i],row[i],row[j]))
+            face.smooth=True
+            for loop,(u,t) in zip(face.loops,((i+1,k),(i,k),(i,k+1),(i+1,k+1))):
+                loop[uv].uv=((492+102*u/len(row))/1536,1-(28-3*t)/1536)
+        previous=row
+
 def shoulder_boards(m,size,flight=False):
     # Conform each piped shoulder board to the fabric. Interpolate the underlying
     # triangle's weights so it follows the cloth throughout the seated motion.
@@ -136,6 +182,7 @@ def shoulder_boards(m,size,flight=False):
     # Alliance flight drapes already carry the sewn pressure collar from FlightImport.
     # The separate dress stand would intersect it when the head turns.
     if flight:
+        finish_flight_rim(mesh,m,size)
         mesh.normal_update()
         mesh.to_mesh(m.data)
         mesh.free()
