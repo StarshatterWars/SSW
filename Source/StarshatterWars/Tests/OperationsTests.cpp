@@ -220,3 +220,59 @@ bool FSSWOpsMissileAllocation::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "PackageTiming.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsPackageTiming,"Starshatter.Operations.PackageTiming",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsPackageTiming::RunTest(const FString&)
+{
+    using namespace SSWPackage;
+    FShipDesign Design;
+    Design.ShipName=TEXT("Falcon"); Design.Vlimit=290.; Design.ShipType=static_cast<int32>(CLASSIFICATION::FIGHTER);
+    Mission Assignment(Mission::FreeFlightId);
+    Assignment.SetSource(EMissionSource::Template);
+    auto Add=[&](const char* Name,int32 Side,double Range) {
+        auto* E=new MissionElement();
+        E->SetName(Name); E->SetIFF(Side); E->SetCount(2); E->SetShipDesign(&Design);
+        E->SetLocation(FVector::ZeroVector);
+        auto* Strike=new Instruction("Janek",FVector(Range,0,0),EInstruction::Strike);
+        Strike->SetSpeed(500); Strike->SetTarget("Relay");
+        E->NavList().append(Strike);
+        Assignment.GetElements().append(E);
+        return E;
+    };
+    auto* Lead=Add("Lead",1,50000.);
+    auto* Wing=Add("Wing",1,35000.);
+    Add("Hostile",2,40000.);
+    auto* Guard=Add("Guard",1,5000.);
+    Guard->NavList().at(0)->SetAction(EInstruction::Escort);
+    Guard->NavList().at(0)->SetTarget("Lead");
+    auto Plan=Build(Assignment,*Lead,30);
+    if (!TestEqual(TEXT("Friendly package"),Plan.Flights.Num(),3)) return false;
+    TestEqual(TEXT("Arrival deadline"),Plan.TimeOnTarget,130.);
+    TestTrue(TEXT("Augmenter required"),Plan.Flights[0].Boost);
+    TestEqual(TEXT("Short flight held"),Plan.Flights[1].Delay,60);
+    TestEqual(TEXT("Escort departs with lead"),Plan.Flights[2].Delay,30);
+    TestTrue(TEXT("Apply package"),Apply(Assignment,Plan));
+    TestEqual(TEXT("Lead hold"),Lead->HoldTime(),30);
+    TestEqual(TEXT("Wing hold"),Wing->HoldTime(),60);
+    TestFalse(TEXT("Stale plan rejected"),Apply(Assignment,Plan));
+    Wing->SetMaintCount(2);
+    TestFalse(TEXT("Maintenance blocks dispatch"),Build(Assignment,*Lead,0).Ready);
+    Wing->SetMaintCount(0);
+    Plan=Build(Assignment,*Lead,0);
+    for (auto& F:Plan.Flights) F.Hulls.Add(TEXT("CV6-001"));
+    Plan.Schedule();
+    TestFalse(TEXT("Duplicate allocation blocked"),Plan.Ready);
+    Plan=Build(Assignment,*Lead,0);
+    Plan.Flights[0].Hours=.04;
+    Plan.Schedule(30);
+    TestFalse(TEXT("Low return reserve"),Plan.Ready);
+    Wing->NavList().at(0)->SetSpeed(750);
+    TestFalse(TEXT("Infeasible speed"),Build(Assignment,*Lead,0).Ready);
+    Wing->NavList().at(0)->SetSpeed(500);
+    Assignment.SetStoryMission(10);
+    TestFalse(TEXT("Story mission protected"),CanApply(Assignment,Build(Assignment,*Lead,0)));
+    return true;
+}
+#endif
