@@ -94,3 +94,13 @@ EngColour02 ran through the launcher in offscreen editor game mode with SSW_ENGI
 Regenerate OrionSurfaceFinish.py before refreshing OrionMainEngineering.py with -FitEngineering -RefreshEngineering. The finish script restores original pipeline and Fenris tread material slots, keeps deck stripes and supplies the lit enamel for structural guards. Never overwrite the deck-band materials to change the enamel.
 
 EngColour03 completed the lower walk through Deck 14. The surface audit covered 19,379 corridor panels with deck stripes retained. After the walk, the reactor tank and glass tube materials were rebuilt for instancing. Six empty slots on four plant meshes received Orion overrides. A fresh UE commandlet reload of 23 engineering batches found 24 distinct finishes, no empty or grid slots and no missing instancing flags. Packaged visuals and sustained FPS across all decks remain unverified.
+
+## Phase 7a checkpoint, 20 December 2026
+
+The launcher published Win64 20261220-115402Z from bdb6b258a. The 131-file manifest, release receipt and packaged executable agree. The release included clear visors and blue deck-handler tug drivers. All 536 automation tests passed without warnings, along with six native tests, economy projection and isolated startup. The staging marker was missing after publication. The pipeline preserved the folder and returned a cleanup error. Commit 82948b865 separates cleanup warnings from publication failure.
+
+The first launcher Deck 1 run waited for foreground focus and reached the 59°C guard before collecting any timed samples. It contributes no FPS result. See Saved/OrionQA/Release7a-20261220-115402Z-1. Require 95% of focused walking frames at or below 1000/60 ms per deck at native 1920 × 1080. Keep the engineering stairs, gallery, live maintenance hatch, boarding, copilot audio and seated crew transitions on the visual checklist.
+
+Editor 20261220-120102Z, committed as 5880893a9, passed all 22 focused NullRHI checks without warnings. See Saved/OrionQA/TestContract7a01. The checks cover the ladder kit and route, fighter attachments, T3 Stormhawk boarding, chapter routes for the Alliance (2–5), Marakan (3–5) and Dantari (2), plus salvage and bounty returns for all three. Test fixtures move the craft and simulate combat events. They do not validate flight controls, recordings, physical docking or UI layout. The contract changes need a later package.
+
+See [flight, terrain and contract findings](PlanetAndContractReview.md) for the related comparisons.
