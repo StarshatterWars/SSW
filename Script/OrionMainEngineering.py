@@ -23,8 +23,8 @@ if refresh:
     start=reactor
     while start and get(groups[start-1],'mesh') and get(groups[start-1],'mesh').get_name()=='Cube':
         start-=1
-    end=start+17
-    assert reactor-start in (4,5), (start,reactor)
+    end=reactor+12
+    assert reactor-start in (4,5,10), (start,reactor)
     expected={'SM_ReactorEngine','SM_LIGHT_CELL_2','SM_Big_Pipe_A','SM_Generator_3','SM_Generator_4',
               'SM_PIPE_1','SM_Pipe_Case_1','SM_GR_LIGHT_CABLE','SM_POWER_CABLE','SM_BATTERY',
               'SM_CAPACITY','SM_GENERATOR_2','SM_CONTROL_DESK'}
@@ -42,6 +42,9 @@ cube = '/Engine/BasicShapes/Cube'
 steel = '/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel'
 dark = '/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal'
 lens = '/Game/ThirdPerson/OrionRecoveryCeiling/M_RecoveryCeilingWhiteLens'
+band = '/Game/ThirdPerson/OrionWayfinding/Circulation/M_OrionDeckBand'
+navy = '/Game/Models/Orion/Engineering/M_OrionServiceEnamel'
+amber, caution = band+'Orange', band+'Yellow'
 plant = '/Game/SciFiResearchCenter/SciFiRefinery/Meshes/SM_'
 generator = '/Game/SciFiMegaBundle/UndergroundQuarry/Meshes/Props/SM_Generator_'
 plasma = '/Game/CITY_PACK/INTERIORS/GENERATOR_ROOM/MESHES/SM_'
@@ -73,8 +76,8 @@ def sign(text,x,y,z,yaw):
 
 def rail(x,y,z,w,d):
     # Continuous collision within the balustrade, with open sightlines above it.
-    box(x,y,z,w,d,62,dark)
-    box(x,y,z+103,w,d,7)
+    box(x,y,z,w,d,62,navy)
+    box(x,y,z+103,w,d,7,caution)
     n=math.ceil(max(w,d)/220)
     for i in range(n):
         k=(i+.5)/n-.5
@@ -176,10 +179,10 @@ for side in (-1,1):
     wall_y=-700+side*600
     box(-83810,wall_y,-5500,1600,18,3082)
     for x in (-84350,-84050,-83650,-83350):
-        box(x,wall_y-side*24,-5500,24,34,3082,dark,False)
+        box(x,wall_y-side*24,-5500,24,34,3082,navy,False)
         box(x,wall_y-side*45,-5500,12,12,3082,steel,False)
     for h in range(-5400,-2418,310):
-        box(-83810,wall_y-side*40,h,1590,36,16,steel,False)
+        box(-83810,wall_y-side*40,h,1590,36,16,navy,False)
         box(-83810,wall_y-side*61,h+4,1570,6,6,lens,False)
 for h in range(-5230,-2418,620):
     box(-83032,-700,h,28,685,56,dark,False)
@@ -225,8 +228,8 @@ for i,z in enumerate(floors):
         box(xx+(20 if left else -20),y,z+(j+.5)*h/18+3,4,450,1.5,lens,False)
     light(-83850,y,z+h/2+230,3200,810)
     for edge in (-245,245):
-        put(cube,-83850,y+edge,z+h/2,length,10,105,mat=dark,solid=True,pitch=pitch)
-        put(cube,-83850,y+edge,z+h/2+100,length,12,8,mat=steel,pitch=pitch)
+        put(cube,-83850,y+edge,z+h/2,length,10,105,mat=navy,solid=True,pitch=pitch)
+        put(cube,-83850,y+edge,z+h/2+100,length,12,8,mat=caution,pitch=pitch)
 
 # Four vertical drive stacks with service cradles and overhead plasma runs.
 for i,x in enumerate((-92000,-89800,-87600,-85850)):
@@ -239,7 +242,7 @@ for i,x in enumerate((-92000,-89800,-87600,-85850)):
         put(plant+'Big_Pipe_A',x,0,1720,230,3300,230)
         put(generator+str(3+i%2),x,side*2140,-2400,510,330,355,180 if side<0 else 0,solid=True)
         for z in (-2040,-800,600,1530):
-            box(x,y,z,965,965,62,steel,False)
+            box(x,y,z,965,965,62,navy,False)
             box(x,side*1834,z+18,800,5,14,lens,False)
         put(plasma+'PIPE_1',x,side*3020,1290,115,2200,115,90)
         put(plant+'Pipe_Case_1',x,side*3020,1210,270,42,270,90)
@@ -256,7 +259,7 @@ for i,x in enumerate((-92000,-89800,-87600,-85850)):
         for dx in (-375,375):
             put(plasma+'PIPE_1',x+dx,side*905,-2220,83,83,2770)
             for z in (-2160,-1440,-760,-80,440):
-                box(x+dx,side*900,z,112,118,55,steel,False)
+                box(x+dx,side*900,z,112,118,55,amber if dx<0 else navy,False)
         box(x,side*844,-2110,590,54,114,steel,False)
         box(x,side*814,-2085,545,12,47,lens,False)
         put(plasma+'CONTROL_DESK',x,side*915,-2260,450,205,153,180 if side>0 else 0)
@@ -350,7 +353,8 @@ for t in boards:
         continue
     counts[deck-1]+=1
 assert min(counts)>=3,counts
-for (path,mat,solid),ts in batches.items():
+# Keep the thirteen plant meshes contiguous after the structural batches.
+for (path,mat,solid),ts in sorted(batches.items(),key=lambda item:item[0][0]!=cube):
     m=asset(path)
     if installed and not refresh:
         assert any(get(g,'mesh')==m and len(get(g,'transforms'))==len(ts) and
@@ -358,7 +362,18 @@ for (path,mat,solid),ts in batches.items():
                    for g in groups),(path,mat,len(ts))
     else:
         g=u.OrionLaunchMeshGroup()
-        g.set_editor_properties(dict(mesh=m,materials=[asset(mat)] if mat else [],walk_collision=solid,transforms=ts,chase_row=-1))
+        finishes=[asset(mat)] if mat else []
+        # Complete only blank donor slots on Orion. Preserve the cell's emissive face.
+        fallback={
+            plasma+'LIGHT_CELL_2': (None,steel,dark,navy),
+            plant+'Big_Pipe_A': (steel,),
+            plasma+'PIPE_1': (navy,),
+            plant+'Pipe_Case_1': (dark,),
+        }.get(path)
+        if fallback and not mat:
+            assert len(fallback)==len(get(m,'static_materials')),path
+            finishes=[m.get_material(i) or asset(fill) for i,fill in enumerate(fallback)]
+        g.set_editor_properties(dict(mesh=m,materials=finishes,walk_collision=solid,transforms=ts,chase_row=-1))
         groups.append(g)
 if write and (not installed or refresh):
     layout.set_editor_properties(dict(mesh_groups=groups,lights=lights,interior_signs=labels,terminals=boards))

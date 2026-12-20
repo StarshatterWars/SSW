@@ -144,7 +144,7 @@ namespace
                     BlendArm(LeftReachBones);
             }
 
-            if (PlantWeight > 0.f || !FMath::IsNearlyZero(Lean) || CarryWeight > UE_SMALL_NUMBER || ReachTarget.IsSet())
+            if (PlantDt > 0.f || !FMath::IsNearlyZero(Lean) || CarryWeight > UE_SMALL_NUMBER || ReachTarget.IsSet())
             {
                 FCSPose<FCompactPose> ComponentPose;
                 ComponentPose.InitPose(Output.Pose);
@@ -165,82 +165,147 @@ namespace
             return true;
         }
 
-        // Hyper Walk_F uses left support on departure. Hold the last idle contact
-        // through the capsule turn, then blend out before the foot swings.
+        // Capture UObject state on the game thread. The animation worker only
+        // reads the value copy and solves in the same deck/lift frame as Mover.
         void UpdateFootPlant(const AStarshatterWarsCharacter* Pilot, float Dt)
         {
-            PlantWeight = 0.f;
+            PlantDt = 0.f;
+#if WITH_DEV_AUTOMATION_TESTS
+            static const bool bMeasure = FParse::Param(FCommandLine::Get(),TEXT("OrionDeckProbe"));
+            bMeasurePlants=bMeasure;
+#endif
             const auto* Body = GetSkelMeshComponent();
             const auto* Mover = Pilot && Pilot->IsLocallyControlled() ?
                 Pilot->FindComponentByClass<UOrionMoverComponent>() : nullptr;
             if (!Body || !Mover || !Mover->IsOnGround() || Mover->IsCrouching() ||
-                Pilot->IsOrionProne() || Dt > .1f)
+                Pilot->IsOrionProne() || Dt <= UE_SMALL_NUMBER || Dt > .1f)
             {
-                bAtRest = false;
-                PlantTime = 1.f;
+                Ground.bReady = false;
+                bHavePose = false;
+                Support = INDEX_NONE;
                 return;
             }
-            const FVector Velocity = Pilot->GetVelocity();
-            const double Speed = Velocity.Size2D();
-            if (Speed <= 1.)
+            const auto OldBase = Ground.Base;
+            const bool bWasReady = Ground.bReady;
+            const FTransform& BodyWorld = Body->GetComponentTransform();
+            const FVector Origin = BodyWorld.GetLocation() - Pilot->GetOrionBeltOffset();
+            Ground.Sample(*Pilot, Origin, Dt);
+            FQuat Frame = FQuat::Identity;
+            if (const auto* Base = Cast<USceneComponent>(Ground.Base.Get()))
+                Frame = Base->GetComponentQuat();
+            if (!Ground.Bone.IsNone() || !bWasReady || OldBase != Ground.Base ||
+                FVector::DistSquared(Ground.Last, BodyDeck.GetTranslation()) > FMath::Square(100.))
             {
-                Anchor = Body->GetSocketLocation(TEXT("foot_l"));
-                bAtRest = true;
-                PlantTime = 1.f;
-                return;
+                bHavePose = false;
+                Support = INDEX_NONE;
             }
-            if (bAtRest)
-            {
-                bAtRest = false;
-                const FVector Forward = FRotator(0., Pilot->GetControlRotation().Yaw, 0.).Vector();
-                // Straight starts already match the idle stance. Only constrain
-                // the leg when the turn displaced its contact along the new path.
-                const FVector Travel = Velocity.GetSafeNormal2D();
-                const double Lead = FVector::DotProduct(Anchor - Pilot->GetActorLocation(), Travel);
-                if (FVector::DotProduct(Travel, Forward) > .9 && Lead < 17. && Lead > -12.)
-                    PlantTime = 0.f;
-            }
-            if (PlantTime >= .42f) return;
-            PlantTime += Dt;
-            if (Speed > 200. || FVector::DistSquared2D(Anchor, Pilot->GetActorLocation()) > FMath::Square(80.))
-            {
-                PlantTime = 1.f;
-                return;
-            }
-            PlantTarget = Body->GetComponentTransform().InverseTransformPosition(Anchor);
-            PlantWeight = (1.f - FMath::SmoothStep(.20f, .42f, PlantTime)) *
-                (1.f - FMath::SmoothStep(155.f, 200.f, float(Speed)));
+            if (!Ground.Bone.IsNone()) return;
+            BodyDeck = FTransform(Frame.Inverse()*BodyWorld.GetRotation(),Ground.Last,BodyWorld.GetScale3D());
+            GroundSpeed = Pilot->GetVelocity().Size2D();
+            PlantDt = Dt;
         }
 
-        void ApplyFootPlant(FCSPose<FCompactPose>& Pose, const FBoneContainer& Bones) const
+        void ApplyFootPlant(FCSPose<FCompactPose>& Pose, const FBoneContainer& Bones)
         {
-            if (PlantWeight <= 0.f) return;
+            if (PlantDt <= 0.f) return;
             for (const auto& Bone : SupportLeg)
-                if (!Bone.IsValidToEvaluate(Bones)) return;
-            const auto Hip = SupportLeg[0].GetCompactPoseIndex(Bones);
-            const auto Knee = SupportLeg[1].GetCompactPoseIndex(Bones);
-            const auto Ankle = SupportLeg[2].GetCompactPoseIndex(Bones);
+                if (!Bone.IsValidToEvaluate(Bones)) { bHavePose=false; Support=INDEX_NONE; return; }
+            FVector Raw[2];
+            double Drift[2];
+            for (int32 Side=0; Side<2; ++Side)
+            {
+                const auto Index = SupportLeg[3*Side+2].GetCompactPoseIndex(Bones);
+                Raw[Side] = BodyDeck.TransformPosition(Pose.GetComponentSpaceTransform(Index).GetTranslation());
+                Drift[Side] = FVector::Dist2D(Raw[Side],Previous[Side]);
+            }
+            const double Low = FMath::Min(Raw[0].Z,Raw[1].Z);
+            const bool bTurning = bHavePose && BodyDeck.GetRotation().AngularDistance(PreviousRotation) > PlantDt*.12;
+            const bool bMoving = GroundSpeed > 1. || bTurning;
+            Quiet = bMoving ? 0. : Quiet+PlantDt;
+            // Use uncorrected contacts to detect swing, so the IK result
+            // cannot keep a foot pinned after it should have lifted.
+            const double Limit = (40. + .48*GroundSpeed)*PlantDt;
+            if (Support != INDEX_NONE)
+            {
+                Hold += PlantDt;
+                if (Raw[Support].Z-Low > 5. || Drift[Support] > Limit*1.65 ||
+                    Hold > .48 || Quiet > .18 ||
+                    FVector::DistSquared2D(Anchor,Raw[Support]) > 18.*18.)
+                    Support=INDEX_NONE;
+            }
+            if (Support==INDEX_NONE && bHavePose && bMoving)
+            {
+                const int32 Side = Drift[0]+(Raw[0].Z-Low)*.8 <= Drift[1]+(Raw[1].Z-Low)*.8 ? 0 : 1;
+                if (Raw[Side].Z-Low < 2.5 && Drift[Side] <= Limit)
+                {
+                    Anchor=Previous[Side];
+                    Support=Side;
+                    Hold=PlantDt;
+                }
+            }
+            Previous[0]=Raw[0];
+            Previous[1]=Raw[1];
+            PreviousRotation=BodyDeck.GetRotation();
+            bHavePose=true;
+            if (Support==INDEX_NONE) return;
+
+            const int32 Start=Support*3;
+            const auto Hip = SupportLeg[Start].GetCompactPoseIndex(Bones);
+            const auto Knee = SupportLeg[Start+1].GetCompactPoseIndex(Bones);
+            const auto Ankle = SupportLeg[Start+2].GetCompactPoseIndex(Bones);
             FTransform Upper = Pose.GetComponentSpaceTransform(Hip);
             FTransform Lower = Pose.GetComponentSpaceTransform(Knee);
             FTransform Foot = Pose.GetComponentSpaceTransform(Ankle);
-            FVector Correction = PlantTarget - Foot.GetTranslation();
-            Correction.Z = 0.;
-            const FVector Goal = Foot.GetTranslation() + Correction.GetClampedToMaxSize(32.) * PlantWeight;
+            FVector Correction=Anchor-Raw[Support];
+            Correction.Z=0.;
+            const double Weight=(1.-FMath::SmoothStep(1.5,5.,Raw[Support].Z-Low)) *
+                (1.-FMath::SmoothStep(.32,.48,Hold)) * (1.-FMath::SmoothStep(.05,.18,Quiet)) *
+                (1.-FMath::SmoothStep(10.,18.,Correction.Size())) *
+                (1.-FMath::SmoothStep(Limit,Limit*1.65,Drift[Support]));
+            if (Weight<.001 || Correction.IsNearlyZero(.01)) return;
+            const FVector Goal=Foot.GetTranslation()+BodyDeck.InverseTransformVector(Correction*Weight);
             const FVector Pole = Lower.GetTranslation() * 2. - (Upper.GetTranslation() + Foot.GetTranslation()) * .5;
             const FQuat Rotation = Foot.GetRotation();
             AnimationCore::SolveTwoBoneIK(Upper, Lower, Foot, Pole, Goal, false, 1., 1.);
             Foot.SetRotation(Rotation);
             const FBoneTransform Leg[] = {{Hip, Upper}, {Knee, Lower}, {Ankle, Foot}};
             Pose.LocalBlendCSBoneTransforms(Leg, 1.f);
+#if WITH_DEV_AUTOMATION_TESTS
+            if (bMeasurePlants && Weight>.9)
+            {
+                ++Measured[Support];
+                if (bTurning)
+                {
+                    ++Turns;
+                    TurnRaw+=Correction.Size2D();
+                    TurnSolved+=FVector::Dist2D(Anchor,BodyDeck.TransformPosition(Foot.GetTranslation()));
+                }
+                RawError+=Correction.Size2D();
+                SolvedError+=FVector::Dist2D(Anchor, BodyDeck.TransformPosition(Foot.GetTranslation()));
+                if ((Measured[0]+Measured[1])%64==0)
+                    UE_LOG(LogTemp,Display,TEXT("OrionPlant L=%d R=%d turns=%d raw_cm=%.1f solved_cm=%.1f turn_raw_cm=%.1f turn_solved_cm=%.1f"),
+                        Measured[0],Measured[1],Turns,RawError,SolvedError,TurnRaw,TurnSolved);
+            }
+#endif
         }
 
-        FBoneReference SupportLeg[3] = { FBoneReference(TEXT("thigh_l")),
-            FBoneReference(TEXT("calf_l")), FBoneReference(TEXT("foot_l")) };
+        FBoneReference SupportLeg[6] = { FBoneReference(TEXT("thigh_l")),
+            FBoneReference(TEXT("calf_l")), FBoneReference(TEXT("foot_l")),
+            FBoneReference(TEXT("thigh_r")), FBoneReference(TEXT("calf_r")), FBoneReference(TEXT("foot_r")) };
+#if WITH_DEV_AUTOMATION_TESTS
+        bool bMeasurePlants=false;
+        int32 Measured[2]={}, Turns=0;
+        double RawError=0., SolvedError=0., TurnRaw=0., TurnSolved=0.;
+#endif
+        FOrionDeckMotion Ground;
+        FTransform BodyDeck = FTransform::Identity;
+        FQuat PreviousRotation = FQuat::Identity;
+        FVector Previous[2] = {FVector::ZeroVector,FVector::ZeroVector};
         FVector Anchor = FVector::ZeroVector;
-        FVector PlantTarget = FVector::ZeroVector;
-        float PlantTime = 1.f;
-        float PlantWeight = 0.f;
-        bool bAtRest = false;
+        int32 Support = INDEX_NONE;
+        float PlantDt = 0.f;
+        double Hold = 0., Quiet = 1., GroundSpeed = 0.;
+        bool bHavePose = false;
 
         void ApplyPanelContact(FCSPose<FCompactPose>& Pose, const FBoneContainer& Bones) const
         {

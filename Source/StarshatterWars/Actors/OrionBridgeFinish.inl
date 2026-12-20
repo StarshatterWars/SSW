@@ -3,8 +3,8 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
     const TArray<FOrionLaunchLight>& Lights)
 {
     if (Parent.GetOwner()->GetNetMode()==NM_DedicatedServer) return;
-    enum EFinish { Graphite, Steel, Blue, Pipe, Count };
-    const FName Materials[] = {TEXT("M_OrionGraphite"),TEXT("M_OrionCeilingPipe_BrushedSteel"),TEXT("M_OrionDeckBandBlue")};
+    enum EFinish { Graphite, Steel, Blue, Orange, Pipe, SupplyRing, ReturnRing, Count };
+    const FName Materials[] = {TEXT("M_OrionGraphite"),TEXT("M_OrionCeilingPipe_BrushedSteel"),TEXT("M_OrionDeckBandBlue"),TEXT("M_OrionDeckBandOrange")};
     const FOrionLaunchMeshGroup* Sources[Count]={};
     bool bBridge=false;
     for (const auto& G : Groups)
@@ -25,6 +25,8 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
     };
     UStaticMesh* Cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     Sources[Pipe]=Sources[Steel];
+    Sources[SupplyRing]=Sources[Orange];
+    Sources[ReturnRing]=Sources[Blue];
     const FQuat AlongShip(FVector::YAxisVector,UE_HALF_PI);
     auto ServiceRun=[&](double X,double Y,double Z,double Length,double Side)
     {
@@ -37,7 +39,7 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
             const double D=N ? 8. : 14.;
             const double Offset=Y+Side*N*19.;
             Parts[Pipe].Emplace(AlongShip,FVector(X,Offset,Z),FVector(D,D,Length)*.01);
-            Parts[Pipe].Emplace(AlongShip,FVector(X-Length*.5+8.,Offset,Z),FVector(D+4.,D+4.,8.)*.01);
+            Parts[N ? ReturnRing : SupplyRing].Emplace(AlongShip,FVector(X-Length*.5+8.,Offset,Z),FVector(D+4.,D+4.,8.)*.01);
         }
         Box(Graphite,X,Y+Side*9.,Z-9.,9,48,4);
         Box(Blue,X,Y+Side*19.,Z-11.5,9,12,1);
@@ -133,11 +135,11 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
     }
     for (int32 I=0;I<Count;++I)
     {
-        if (!Sources[I] || (I==Pipe && !Cylinder)) continue;
+        if (!Sources[I] || (I>=Pipe && !Cylinder)) continue;
         auto* Batch=NewObject<UInstancedStaticMeshComponent>(Parent.GetOwner());
         Batch->SetMobility(EComponentMobility::Movable);
         Batch->SetupAttachment(&Parent);
-        Batch->SetStaticMesh(I==Pipe ? Cylinder : Sources[I]->Mesh.Get());
+        Batch->SetStaticMesh(I>=Pipe ? Cylinder : Sources[I]->Mesh.Get());
         Batch->SetMaterial(0,Sources[I]->Materials[0]);
         Batch->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Batch->SetGenerateOverlapEvents(false);

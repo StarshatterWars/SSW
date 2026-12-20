@@ -153,9 +153,26 @@ namespace
             P.Z>-5200. && P.Z<-4450. && F.Intensity==18000.f && F.Radius==1650.f;
     }
 
+    // Centimetres in the layout frame. The D10 gallery and the eight
+    // upper flights share the open hall. The lower ten flights are enclosed.
+    const FBox EngineHall(FVector(-94600.,-3300.,-2400.),FVector(-82000.,3300.,2400.));
+    const FBox ServiceShaft(FVector(-84620.,-1310.,-5510.),FVector(-83000.,-90.,-2400.));
+    const FBox ServiceExit(FVector(-85030.,-4910.,-5510.),FVector(-84580.,-180.,-5170.));
+
+    const FBox ServiceCrossPassage(FVector(-85100.,-5000.,-5510.),FVector(-80500.,-4500.,-5150.));
+
+    bool IsEngineeringWorkLight(const FVector& P)
+    {
+        return EngineHall.IsInsideOrOn(P) || ServiceShaft.IsInsideOrOn(P) ||
+               ServiceExit.IsInsideOrOn(P) || ServiceCrossPassage.IsInsideOrOn(P);
+    }
+
     float InteriorFixtureRadius(const FOrionLaunchLight& Fixture)
     {
         if (Fixture.bAlertLight) return FMath::Max(7200.f, Fixture.Radius);
+        // A landing is 3.1 m above the next. Avoid shading six floors
+        // with each unshadowed point light through the steel decks.
+        if (ServiceShaft.IsInsideOrOn(Fixture.Position)) return FMath::Min(560.f, Fixture.Radius);
         if (const float Pitch=SpinePitchCm(Fixture)) return FMath::Max(1000.f,Pitch*.88f);
         return IsRoomOverhead(Fixture) ? FMath::Min(1080.f, Fixture.Radius * 1.36f) : Fixture.Radius;
     }
@@ -165,6 +182,8 @@ namespace
     float LaunchFixtureLumens(const FOrionLaunchLight& Fixture, bool bLaunchAlert)
     {
         const auto& P = Fixture.Position;
+        if (!Fixture.bAlertLight && ServiceShaft.IsInsideOrOn(P))
+            return Fixture.Intensity * 1.45f;
         if (const float Pitch=SpinePitchCm(Fixture)) return 7.5f * Pitch;
         // Local overhead fill along the fighter rows and aft watch desks.
         if (IsFighterRowLamp(Fixture)) return 30000.f;
@@ -976,7 +995,12 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
             Settings.bOverride_AmbientCubemapIntensity = true;
             Settings.AmbientCubemapIntensity = Ambient;
             Settings.bOverride_ColorGammaShadows = true;
-            Settings.ColorGammaShadows = FVector4(1.,1.,1., Ambient > 1.f ? 1.22 : 1.10);
+            Settings.ColorGammaShadows = FVector4(1.,1.,1., Ambient > 1.f ? 1.40 : 1.24);
+            Settings.bOverride_ColorGamma = true;
+            Settings.ColorGamma = FVector4(1.,1.,1.,1.12);
+            // Lift the darkest metal without pushing the lit decks into clipping.
+            Settings.bOverride_ColorOffsetShadows = true;
+            Settings.ColorOffsetShadows = FVector4(.006,.007,.009,0.);
             Settings.bOverride_AmbientCubemapTint = true;
             Settings.AmbientCubemapTint = FLinearColor(1.f,.95f,.91f);
         }
@@ -984,8 +1008,9 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     };
     if (bEngineeringPortal)
     {
-        AddWalkthroughExposure(FVector(-88300.,0.,0.), FVector(6300.,3290.,2400.), 0.55f, 52.f, 150.f, 1.65f);
-        AddWalkthroughExposure(FVector(-84050.,-710.,-3950.), FVector(950.,530.,1550.), 0.05f, 52.f, 120.f, .65f);
+        ComponentTags.AddUnique(TEXT("OrionMainEngineering"));
+        AddWalkthroughExposure(FVector(-88300.,0.,0.), FVector(6300.,3290.,2400.), 0.85f, 52.f, 150.f, 3.2f);
+        AddWalkthroughExposure(FVector(-84050.,-710.,-3950.), FVector(950.,600.,1550.), 0.38f, 52.f, 120.f, .95f);
         AddWalkthroughExposure(FVector(-84800.,-2880.,-5340.), FVector(200.,2010.,160.), 0.05f, 52.f, 120.f, .65f);
     }
     AddWalkthroughExposure(FVector(79900., 0., 97.), FVector(13450., 10200., 2130.), -1.35f, 51.f);
@@ -2243,7 +2268,16 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
     if (IsSpineMain(Fixture)) Light->ComponentTags.AddUnique(TEXT("OrionAxialLight"));
     // Spread the same flux across the depth of the room, along ship Y.
     // UE point light source length follows the component's local Z axis.
-    if (Pitch || IsFighterRowLamp(Fixture))
+    if (!Fixture.bAlertLight && ServiceShaft.IsInsideOrOn(Fixture.Position))
+    {
+        // Spread landing lights between handrails and flight lights along
+        // the treads. Keep the centre clear of the opposing bulkheads.
+        const bool bLanding = FMath::Abs(Fixture.Position.Y + 700.) < 1.;
+        Light->SetRelativeRotation(bLanding ? FRotator(0.,0.,90.) : FRotator(90.,0.,0.));
+        Light->SetSourceLength(bLanding ? 480.f : 530.f);
+        Light->SetSourceRadius(20.f);
+    }
+    else if (Pitch || IsFighterRowLamp(Fixture))
     {
         Light->SetRelativeRotation(FRotator(90.,0.,0.));
         Light->SetSourceLength(Pitch ? Pitch*.91f : 780.f);
@@ -2257,7 +2291,7 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
     }
     Light->SetIntensityUnits(ELightUnits::Lumens);
     Light->SetIntensity(LaunchFixtureLumens(Fixture, bAlert) *
-        (Fixture.bAlertLight || bFlightDeck ? 1.f : FixtureDutyScale));
+        (Fixture.bAlertLight || bFlightDeck || IsEngineeringWorkLight(Fixture.Position) ? 1.f : FixtureDutyScale));
     if (Fixture.bAlertLight && bAlert)
         Light->SetLightColor(FLinearColor(1.f, .03f, .02f));
     if (!Fixture.bAlertLight)
@@ -2456,10 +2490,26 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     static TAutoConsoleVariable<int32> AftShopCull(TEXT("ssw.Orion.AftShopLightCulling"), 1,
         TEXT("Use enclosed-corridor lighting inside the Deck 11 machine shop aisles."));
     bool bSpine = false;
+    bool bInEngineering = false;
     if (bStream && Views.Num() == 1 && Views[0].bInsideCarrier && bWalkCollisionEnabled &&
         SpineCull.GetValueOnGameThread() != 0)
     {
         const FVector Eye = Frame.InverseTransformPosition(Views[0].Origin);
+        if (ComponentHasTag(TEXT("OrionMainEngineering")))
+        {
+            const bool bHall = EngineHall.IsInsideOrOn(Eye);
+            const bool bShaft = ServiceShaft.IsInsideOrOn(Eye);
+            const bool bExit = ServiceExit.IsInsideOrOn(Eye) || ServiceCrossPassage.IsInsideOrOn(Eye);
+            bInEngineering = bHall || bShaft || bExit;
+            if (bInEngineering)
+            {
+                // Keep the level above visible at the throat, and include
+                // the perpendicular passage before reaching the last turn.
+                FBox& Area = Views[0].Compartment;
+                Area = bHall || Eye.Z > -2780. ? EngineHall + ServiceShaft : ServiceShaft;
+                if (Eye.Z < -4750.) Area += ServiceExit + ServiceCrossPassage;
+            }
+        }
         // Enclosed parking aisles use the same direct lighting as the adjoining shops.
         const double Y = FMath::Abs(Eye.Y);
         const bool bApron = Eye.X >= 54700. && Eye.X <= 66500. && Y >= 7000. && Y <= 10700.
@@ -2484,7 +2534,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
             }
         }
     }
-    RefreshSpineLighting(bSpine ? &Views[0].Origin : nullptr);
+    RefreshSpineLighting((bSpine || bInEngineering) ? &Views[0].Origin : nullptr);
 
     // Lumen scene membership is independent of the main view. Limit it to
     // on-screen interior geometry without touching visibility or collision.
@@ -2621,6 +2671,12 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     for (int32 Index = 0; Index < BayLights.Num(); ++Index)
     {
         const FOrionLaunchLight& Fixture = ActiveLayout->Lights[Index];
+        // Reject unallocated lights in ship space before transforming into
+        // the galaxy frame. Live lights still pass through expiry below.
+        if (bInEngineering && !BayLights[Index] &&
+            Views[0].Compartment.ComputeSquaredDistanceToPoint(Fixture.Position) >
+                FMath::Square(double(AuthoredLightRadii[Index])))
+            continue;
         const FVector Center = Frame.TransformPosition(Fixture.Position);
         const double Radius = AuthoredLightRadii[Index] * Scale;
         const FVector& P = Fixture.Position;
@@ -2648,7 +2704,9 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                 if (CommandSpace.ComputeSquaredDistanceToPoint(P) > FMath::Square(double(AuthoredLightRadii[Index])))
                     return false;
             }
-            if (bSpine && DistanceSq > FMath::Square(Radius + 2800.))
+            // The bay has long sight lines unlike the axial spine. Preserve
+            // visible lights along the far bulkhead and near the stair exit.
+            if (bSpine && !bInEngineering && DistanceSq > FMath::Square(Radius + 2800.))
             {
                 // Keep the visible run ahead lit, without waking neighbouring rooms.
                 if (DistanceSq>FMath::Square(12000.*Scale) || !IsSpineMain(Fixture)) return false;
@@ -3174,7 +3232,7 @@ void UOrionLaunchBayComponent::UpdateDutyLighting(uint64)
     {
         const FOrionLaunchLight& Fixture = ActiveLayout->Lights[Index];
         const bool bFlightDeck = IsLaunchBayFixture(Fixture) && Fixture.Position.Z < LaunchDeckHeight + 1800.0;
-        if (IsValid(BayLights[Index]) && !Fixture.bAlertLight && !bFlightDeck)
+        if (IsValid(BayLights[Index]) && !Fixture.bAlertLight && !bFlightDeck && !IsEngineeringWorkLight(Fixture.Position))
             BayLights[Index]->SetIntensity(LaunchFixtureLumens(Fixture, false) * FixtureDutyScale);
     }
 }

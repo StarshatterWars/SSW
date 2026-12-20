@@ -141,7 +141,12 @@ if (Deck==10 && OnlyLeg>=0 && OnlyLeg<=2 &&
                         Hit.Item,*B.InverseTransformPosition(Hit.ImpactPoint).ToString());
                 }
             }
-            Look(Delta.Rotation().Yaw);
+            // Steer through the open machinery aisle on the optional
+            // turning pass. Return to the centre before the far landing.
+            static const bool bCurves = FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_ENGINEERING_TURNS"))==TEXT("1");
+            const double Bend = bCurves && OnlyLeg==1 && Index==22 && Delta.Size()>650.
+                ? 24.*FMath::Sin(Dt*1.35) : 0.;
+            Look(Delta.Rotation().Yaw+Bend);
             if (!Held) { Key(EKeys::W,true); Held=true; }
             if (Last!=Elapsed)
             {

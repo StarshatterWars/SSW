@@ -75,3 +75,22 @@ All 131 files in C:/SSW matched signed launcher release 20261219-194235Z. Four s
 The two routes together cover Deck 10 through Deck 14. Each sampled a single 3.5-second movement at 1920 x 1080 and 100% screen percentage capped at 72 FPS, excluding the first 0.35 seconds. No unfocused samples were reported. The remainder ran at 15 FPS and 58% scale for inspection. Sustained and individual deck performance remain unverified.
 
 Both samples on the lower stair approach missed the 95% target. Five generator-room materials fell back to default in the packaged client. Their instancing flags were repaired in 9f9fc6ac3 after packaging. Profile the lower approach on a new package before attributing the slowdown to materials.
+
+### Main Engineering optimization, 20 December 2026
+
+The launcher ran isolated development executables against the published 20261219-194235Z content. The 1080p, 72 FPS limit, 3.5-second sample window and thermal rules above were unchanged. Each walk finished with zero unfocused samples. No game installation was replaced.
+
+| Saved/OrionQA | Change tested | FPS | p95 ms | Within budget | GPU peak |
+|---|---|---:|---:|---:|---:|
+| EngPerf01 | Lower, enclosed lighting and local fixture bounds | 71.71 | 14.86 | 224/225 | 54 C |
+| EngPerf02 | Lower, full duty and wider landing sources | 71.94 | 14.94 | 223/226 | 53 C |
+| EngPerf03 | Upper, same full-duty build | 72.21 | 14.85 | 225/226 | 54 C |
+| EngPerf04 | Upper, early fixture rejection and bilateral pilot foot IK | 72.15 | 14.71 | 226/227 | 55 C |
+
+These short samples cleared 95%. They predate the final material pass. The installed build remains the baseline until repackaged. The existing corridor path also suppresses distant lights and pauses eligible background terrain generation. The measurements establish the combined effect, not each contribution.
+
+EngColour02 ran through the launcher in offscreen editor game mode with SSW_ENGINEERING_TURNS=1. This steers a gentle curve between the machinery banks. Over 140 turning contacts with weight above .9 and a nontrivial correction, accumulated horizontal ankle-to-anchor distance was 772.4 cm before IK and 2.7 cm after IK. This measures a selected subset of animation poses and does not measure toe slip or prove the look of every gait.
+
+Regenerate OrionSurfaceFinish.py before refreshing OrionMainEngineering.py with -FitEngineering -RefreshEngineering. The finish script restores original pipeline and Fenris tread material slots, keeps deck stripes and supplies the lit enamel for structural guards. Never overwrite the deck-band materials to change the enamel.
+
+EngColour03 completed the lower walk through Deck 14. The surface audit covered 19,379 corridor panels with deck stripes retained. After the walk, the reactor tank and glass tube materials were rebuilt for instancing. Six empty slots on four plant meshes received Orion overrides. A fresh UE commandlet reload of 23 engineering batches found 24 distinct finishes, no empty or grid slots and no missing instancing flags. Packaged visuals and sustained FPS across all decks remain unverified.
