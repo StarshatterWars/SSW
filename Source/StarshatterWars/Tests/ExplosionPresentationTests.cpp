@@ -43,6 +43,13 @@ bool FExplosionPresentationTest::RunTest(const FString&)
   TestEqual(TEXT("Legacy particle scale retained"),Events[0].ParticleScale,2.f);
  }
  TestEqual(TEXT("Events consumed once"),Explosion::ConsumePresentationEvents().Num(),0);
+ Explosion::QueueMissileContact(FVector(1,2,3),nullptr,true);
+ Explosion::QueueMissileContact(FVector(4,5,6),nullptr,false);
+ const auto Contacts=Explosion::ConsumePresentationEvents();
+ TestTrue(TEXT("Missile contacts distinguish shield and hull from free-space bursts"),
+    Contacts.Num()==2 && Contacts[0].ContactSurface==EExplosionType::SHIELD_FLASH &&
+    Contacts[1].ContactSurface==EExplosionType::HULL_FLASH &&
+    FExplosionPresentation{}.ContactSurface==EExplosionType::NONE);
  Explosion::QueueMuzzleFlash(FVector(4,5,6),FVector(0,0,1),.5f,nullptr,nullptr);
  auto MuzzleEvents=Explosion::ConsumePresentationEvents();TestEqual(TEXT("One flash per successful fire event"),MuzzleEvents.Num(),1);
  if(MuzzleEvents.Num()){

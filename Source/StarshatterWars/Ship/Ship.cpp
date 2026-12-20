@@ -2836,7 +2836,6 @@ Ship::HitBy(SimShot* Shot, FVector& Impact)
 						Flash = EExplosionType::SHIELD_FLASH;
 
 					sim->CreateExplosion(Impact, GetVelocity(), Flash, 0.30f * Scale, Scale, region);
-					sim->CreateExplosion(Impact, FVector::ZeroVector, EExplosionType::SHOT_BLAST, 2.0f, Scale, region);
 				}
 			}
 		}
@@ -2863,7 +2862,6 @@ Ship::HitBy(SimShot* Shot, FVector& Impact)
 								shieldRep->Hit(Impact, Shot, Shot->Damage() * DamageScale);
 
 							sim->CreateExplosion(Impact, GetVelocity(), EExplosionType::SHIELD_FLASH, 0.20f * Scale, Scale, region);
-							sim->CreateExplosion(Impact, FVector::ZeroVector, EExplosionType::SHOT_BLAST, 20.0f * Scale, Scale, region);
 						}
 
 						HitType = HIT_BOTH;
@@ -2873,7 +2871,6 @@ Ship::HitBy(SimShot* Shot, FVector& Impact)
 
 						if (Shot->Damage() > 0) {
 							sim->CreateExplosion(Impact, GetVelocity(), EExplosionType::HULL_FLASH, 0.30f * Scale, Scale, region);
-							sim->CreateExplosion(Impact, FVector::ZeroVector, EExplosionType::SHOT_BLAST, 20.0f * Scale, Scale, region);
 						}
 
 						HitType = HIT_HULL;
@@ -2970,7 +2967,20 @@ Ship::HitBy(SimShot* Shot, FVector& Impact)
 			if (!Shot->IsBeam() && Shot->GetDesign()->damage_type == WeaponDesign::DMG_NORMAL)
 				ApplyTorque(Shot->GetVelocity() * (float)EffectiveDamage * 1e-6f);
 
-			InflictDamage(EffectiveDamage, Shot, HitType, HullImpact);
+            const double IntegrityBefore = GetIntegrity();
+            InflictDamage(EffectiveDamage, Shot, HitType, HullImpact);
+            if (Shot->IsMissile() && !Shot->HitTarget())
+            {
+                const double Loss = FMath::Max(0., IntegrityBefore - GetIntegrity());
+                const bool Shield = (HitType & HIT_SHIELD) && Loss <= 0.;
+                if (sim && region && sim->GetActiveRegion()==region)
+                    Explosion::QueueMissileContact(Impact, region, Shield);
+#if WITH_EDITOR
+                if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")))
+                    UE_LOG(LogTemp,Display,TEXT("[SalvoImpact] ship=%hs missile=%hs id=%d surface=%s hullLoss=%.2f"),
+                        GetName(),Shot->GetDesignName(),Shot->GetIdentity(), Shield ? TEXT("shield") : TEXT("hull"), Loss);
+#endif
+            }
 		}
 	}
 

@@ -26,6 +26,7 @@
 #include "SimContact.h"
 #include "Sensor.h"
 #include "Ship.h"
+#include "ShipDesign.h"
 #include "Sim.h"
 #include "SimEvent.h"
 #include "GameStructs.h"
@@ -822,6 +823,22 @@ static FVector InterceptPoint(const SimObject& Incoming, const FVector& Muzzle,
     return Denominator > UE_SMALL_NUMBER ? Position + V * (R.SizeSquared() / Denominator) : Position;
 }
 
+// Orion hardpoints and turret offsets are authored in the unscaled hull frame.
+// The dedicated server needs the same dimensions without a presentation actor.
+static bool UsesOrionMount(const Ship* Hull, const WeaponDesign* Gun)
+{
+    return Hull && Hull->Design() && Gun && Gun->turret.length() &&
+        FCStringAnsi::Stricmp(Hull->DesignFileName(),"Orion")==0;
+}
+
+static FVector OrionMuzzle(const Ship& Hull, const Camera& Aim, const FVector& Mount, const FVector& Barrel)
+{
+    const auto& Frame = Hull.GetCam();
+    return Hull.GetLocation() + Hull.Design()->scale * (
+        Frame.vrt()*Mount.X + Frame.vup()*Mount.Y + Frame.vpn()*Mount.Z +
+        Aim.vrt()*Barrel.X + Aim.vup()*Barrel.Y + Aim.vpn()*Barrel.Z);
+}
+
 SimShot* Weapon::FireBarrel(int n)
 {
     if (!ship || !design || n < 0 || n >= nbarrels || (ammo == 0 && design->name == "Phalanx Cannon"))
@@ -851,6 +868,9 @@ SimShot* Weapon::FireBarrel(int n)
     Camera rail_cam;
     rail_cam.Clone(aim_cam);
 
+    // Aim can change between Orient and this individual barrel release.
+    if (UsesOrionMount(ship,design))
+        muzzle_pts[n] = OrionMuzzle(*ship,aim_cam,mount_rel,rel_pts[n]);
     FVector shotpos = muzzle_pts[n];
     Camera NativeRail;
     const bool HasNativeMuzzle=ship->GetNativeWeaponMuzzle(this,n,shotpos,NativeRail);
@@ -929,7 +949,7 @@ SimShot* Weapon::FireBarrel(int n)
         if (CloseIn) APhalanxCannonTurretActor::NotifyRelease(*ship,*this,n);
 #if WITH_EDITOR
         if (Defending && FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
-            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.1f range=%.0f"),
+            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.4f range=%.0f"),
                 ANSI_TO_TCHAR(ship->GetName()), ANSI_TO_TCHAR(design->name.data()), int(HasNativeMuzzle),
                 FVector::Distance(FlashPosition,muzzle_pts[n]), FVector::Distance(shotpos,target->GetLocation()));
 #endif
@@ -1116,7 +1136,9 @@ void Weapon::Orient(const Physical* rep)
         for (int i = 0; i < nbarrels; i++)
         {
             // muzzle_pts = mount_loc + (AimRot * rel_pt)
-            muzzle_pts[i] = mount_loc + AimRotM.TransformVector(rel_pts[i]);
+            muzzle_pts[i] = UsesOrionMount(ship,design)
+                ? OrionMuzzle(*ship,aim_cam,mount_rel,rel_pts[i])
+                : mount_loc + AimRotM.TransformVector(rel_pts[i]);
 
             if (visible_stores[i])
             {

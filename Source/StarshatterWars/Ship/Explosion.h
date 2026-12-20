@@ -32,6 +32,7 @@ class Ship;
 
 struct FExplosionPresentation
 {
+ EExplosionType ContactSurface=EExplosionType::NONE;
  uint64 Serial=0;EExplosionType Type=EExplosionType::NONE;
  FVector Location=FVector::ZeroVector;
  float ExplosionScale=1,ParticleScale=1,Lifetime=0;
@@ -61,6 +62,7 @@ public:
     static TArray<FExplosionPresentation> ConsumePresentationEvents();
     static void ClearPresentationEvents();
     void QueuePresentationEvent() const;
+    static void QueueMissileContact(const FVector& Position, SimRegion* Region, bool Shield);
     static void QueueMuzzleFlash(const FVector& Position,const FVector& Direction,float FlashScale,SimRegion* Region,const Ship* Shooter,const FString& FlashId=FString());
 
     // SimObserver interface:

@@ -1,6 +1,8 @@
 #include "ShipActor.h"
 
 #include "ShipDesignRegistry.h"
+#include "OrionShipActor.h"
+#include "TurretActor.h"
 #include "Ship.h"
 #include "ShipWeaponMountComponent.h"
 #include "Weapon.h"
@@ -223,6 +225,11 @@ bool AShipActor::GetRuntimeWeaponMuzzleTransform(const Weapon* InWeapon,int32 Mu
         const UShipWeaponMountComponent* Mount=Cast<UShipWeaponMountComponent>(Base.Get());
         if (Mount && Mount->IsBoundTo(InWeapon))
         {
+            // Orion's static barrel markers predate the replacement dual guns.
+            // Use the pivot, model scale and actual barrel of the animated turret.
+            if (IsA<AOrionShipActor>() && !Mount->bLoadoutHardpoint)
+                if (auto* Gun=Mount->GetTurretVisualActor(); Gun && Gun->GetMuzzleTransform(MuzzleIndex,OutTransform))
+                    return true;
             OutTransform=Mount->GetMuzzleWorldTransform(MuzzleIndex);
             return true;
         }

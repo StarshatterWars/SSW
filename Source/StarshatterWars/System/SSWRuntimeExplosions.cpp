@@ -73,7 +73,7 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
    const float DisplayScale=(bQuantum ? 1.f : State.ExplosionScale)*(State.bMuzzleFlash?AMuzzleFlashExplosionActor::PresentationSize:1.f);
    if(auto* M=Cast<AMuzzleFlashExplosionActor>(Actor))M->SetFlashAppearance(State.FlashId,DisplayScale);
    if (auto* Blast = Cast<AShotBlastExplosionActor>(Actor))
-       Blast->StartFlash(DisplayScale, GetPresentationUnitsPerMeter(Region));
+       Blast->StartFlash(DisplayScale, GetPresentationUnitsPerMeter(Region), State.ContactSurface);
    ExplosionVisuals.Add(P.Key,Actor);Actor->PlayExplosion(DisplayScale,State.ParticleScale,State.Lifetime);
   }
   if(Live.Contains(P.Key))Actor->SyncSimulationLifetime(State.Lifetime);

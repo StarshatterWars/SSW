@@ -21,7 +21,7 @@ AShotBlastExplosionActor::AShotBlastExplosionActor()
     GlowMaterial = Material.Object;
 }
 
-void AShotBlastExplosionActor::StartFlash(float Scale, float UnitsPerMeter)
+void AShotBlastExplosionActor::StartFlash(float Scale, float UnitsPerMeter, EExplosionType Surface)
 {
     Glow->SetVisibility(false);
     FlashTime = 0.f;
@@ -30,8 +30,11 @@ void AShotBlastExplosionActor::StartFlash(float Scale, float UnitsPerMeter)
     if (!GlowMID)
     {
         GlowMID = UMaterialInstanceDynamic::Create(GlowMaterial, this);
-        GlowMID->SetVectorParameterValue(TEXT("BoltColor"), FLinearColor(1.f,.32f,.05f));
     }
+    // Reset on reuse. Airbursts are amber, shield contacts blue and hull hits red.
+    const FLinearColor Color = Surface == EExplosionType::SHIELD_FLASH ? FLinearColor(.08f,.42f,1.f) :
+        Surface == EExplosionType::HULL_FLASH ? FLinearColor(1.f,.035f,.01f) : FLinearColor(1.f,.32f,.05f);
+    GlowMID->SetVectorParameterValue(TEXT("BoltColor"), Color);
     // Material billboard half extents are world units, independent of actor scale.
     FMaterialSpriteElement Sprite;
     Sprite.Material = GlowMID;

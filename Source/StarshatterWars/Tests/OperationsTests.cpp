@@ -666,7 +666,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionMissileScreen, "Starshatter.Operations.Co
 #include "PhalanxCannonTurretActor.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionSingleWave, "Starshatter.Operations.Combat.OrionSingleWave",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
-static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves);
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionMultiBearing, "Starshatter.Operations.Combat.OrionMultiBearing",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearing=false);
+bool FOrionMultiBearing::RunTest(const FString&)
+{
+    return RunOrionSalvo(*this,OrionExercise::Waves,true);
+}
 bool FOrionMissileScreen::RunTest(const FString&)
 {
     return RunOrionSalvo(*this,OrionExercise::Waves);
@@ -676,7 +682,7 @@ bool FOrionSingleWave::RunTest(const FString&)
     return RunOrionSalvo(*this,1);
 }
 
-static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves)
+static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearing)
 {
     Test.TestEqual(TEXT("Slide at rest"),APhalanxCannonTurretActor::Stroke(0.),0.);
     Test.TestEqual(TEXT("Slide recoils"),APhalanxCannonTurretActor::Stroke(.033),12.);
@@ -844,7 +850,7 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves)
         const auto First=Area.LastCombatSequence();
         if (Frame%45==0 && Frame/45<Waves)
         {
-            OrionExercise::Launch(Area,Attacker,*Carrier,*Round,Frame/45);
+            OrionExercise::Launch(Area,Attacker,*Carrier,*Round,Frame/45,MultiBearing);
             for (auto* Shot:Area.GetProjectiles())
             {
                 if (Shot->Owner()!=&Attacker || Shot->GetLife()<=0 || Carrier->FindContact(Shot)) continue;
@@ -896,7 +902,7 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves)
     Test.TestTrue(TEXT("Interceptor reservations recorded"),CoveredFrames>0);
     Test.TestTrue(TEXT("Fleet fires"),Releases>0);
     Test.TestTrue(TEXT("Phalanx intercepts inside the screen"),Phalanx>0);
-    if (Waves>1) Test.TestTrue(TEXT("Sustained fire triggers thermal shutdown"),CoolingFrames>0);
+    if (Waves>1 && !MultiBearing) Test.TestTrue(TEXT("Sustained fire triggers thermal shutdown"),CoolingFrames>0);
     int Live=0, ReadyAfter=0;
     for (auto* Shot : Area.GetProjectiles())
         if (Shot->GetLife()>0 && Shot->Owner()==&Attacker) ++Live;

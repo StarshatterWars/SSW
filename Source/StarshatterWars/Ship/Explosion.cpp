@@ -67,6 +67,17 @@ void Explosion::QueueMuzzleFlash(const FVector& Position,const FVector& Directio
  P.ExplosionScale=P.ParticleScale=FlashScale;P.Region=Region;P.bMuzzleFlash=true;P.Shooter=Shooter;P.FlashId=FlashId;
  ExplosionPresentationEvents.Add(P);
 }
+void Explosion::QueueMissileContact(const FVector& Position, SimRegion* Region, bool Shield)
+{
+    FExplosionPresentation P;
+    P.Serial=++NextExplosionPresentationSerial;
+    P.Type=EExplosionType::SHOT_BLAST;
+    P.ContactSurface=Shield ? EExplosionType::SHIELD_FLASH : EExplosionType::HULL_FLASH;
+    P.Location=Position;
+    P.Region=Region;
+    P.ExplosionScale=20.f;
+    ExplosionPresentationEvents.Add(P);
+}
 void Explosion::QueuePresentationEvent() const{ExplosionPresentationEvents.Add(GetPresentation());}
 void Explosion::ClearPresentationEvents(){ExplosionPresentationEvents.Reset();}
 
