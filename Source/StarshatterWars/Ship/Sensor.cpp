@@ -89,6 +89,7 @@ Sensor::~Sensor()
 
 void Sensor::ClearAllContacts()
 {
+    bSwept = false;
     contacts.destroy();
 }
 
@@ -169,6 +170,7 @@ void Sensor::AddRange(double r)
 void Sensor::SetMode(ESensorMode m)
 {
     if (mode != m) {
+        bSwept = false;
         // dump the contact list when changing in/out of GM:
         if (mode == ESensorMode::GM || m == ESensorMode::GM)
             ClearAllContacts();
@@ -203,6 +205,21 @@ const char* Sensor::GetObserverName() const
 }
 
 // +--------------------------------------------------------------------+
+
+bool Sensor::PublishReport(SimContact& Local, List<SimContact>& Shared, int Level)
+{
+    // A disconnected observer keeps only its latest sample. Merge retains
+    // the original measurement time, including when the link comes back.
+    if (!SharesPicture(Level) || Local.Age()<=0. || !Local.ConsumeObservation()) return false;
+    SimContact* Report = Shared.find(&Local);
+    if (!Report) {
+        Report = Local.GetShip() ? new SimContact(Local.GetShip(),0.f,0.f)
+                                 : new SimContact(Local.GetShot(),0.f,0.f);
+        Shared.append(Report);
+    }
+    Report->Merge(&Local);
+    return true;
+}
 
 void Sensor::ExecFrame(double seconds)
 {
@@ -241,32 +258,37 @@ void Sensor::ExecFrame(double seconds)
             az2 = 175 * DEGREES;
         }
 
-        const Ship* Home = ship->IsPlayer() ? ship->GetCarrier() : nullptr;
-        ListIter<Ship> ship_iter(ship->GetRegion()->GetShips());
-        while (++ship_iter) {
-            Ship* c_ship = ship_iter.value();
+        // Keep player and close combat updates responsive. Inbound threats
+        // and drones use the independent pass below even between ship sweeps.
+        if (SweepDue(Game::GetGameTime(), ship->GetIdentity(),
+                     ship->IsPlayer() || mode==ESensorMode::ACM)) {
+            const Ship* Home = ship->IsPlayer() ? ship->GetCarrier() : nullptr;
+            ListIter<Ship> ship_iter(ship->GetRegion()->GetShips());
+            while (++ship_iter) {
+                Ship* c_ship = ship_iter.value();
 
-            const bool bHomeAirbase = c_ship == Home && c_ship->IsGroundUnit() &&
-                !c_ship->IsDead() && c_ship->GetIFF() == ship->GetIFF();
-            if (c_ship != ship && !bHomeAirbase) {
-                ProcessContact(c_ship, az1, az2);
-            }
-            else {
-                SimContact* c = FindContact(c_ship);
-
-                if (!c) {
-                    c = new SimContact(c_ship, 0.0f, 0.0f);
-                    contacts.append(c);
+                const bool bHomeAirbase = c_ship == Home && c_ship->IsGroundUnit() &&
+                    !c_ship->IsDead() && c_ship->GetIFF() == ship->GetIFF();
+                if (c_ship != ship && !bHomeAirbase) {
+                    ProcessContact(c_ship, az1, az2);
                 }
+                else {
+                    SimContact* c = FindContact(c_ship);
 
-                // update track:
-                if (c) {
-                    c->error = 0.;
-                    c->probe = false;
-                    c->d_pas = 2.0f;
-                    c->d_act = bHomeAirbase ? 0.0f : 2.0f;
+                    if (!c) {
+                        c = new SimContact(c_ship, 0.0f, 0.0f);
+                        contacts.append(c);
+                    }
 
-                    c->UpdateTrack();
+                    // update track:
+                    if (c) {
+                        c->error = 0.;
+                        c->probe = false;
+                        c->d_pas = 2.0f;
+                        c->d_act = bHomeAirbase ? 0.0f : 2.0f;
+
+                        c->UpdateTrack();
+                    }
                 }
             }
         }
@@ -307,15 +329,8 @@ void Sensor::ExecFrame(double seconds)
             if (contact->Age() <= 0 || c_life == 0) {
                 delete c_iter.removeItem();
             }
-            else if (contact->ConsumeObservation() && SharesPicture(ship->GetEMCON()) && ship->GetIFF() >= 0 && ship->GetIFF() < 5) {
-                // Publish only actual sensor samples, never the live transform of an aging contact.
-                SimContact* Shared = track_list.find(contact);
-                if (!Shared) {
-                    Shared = c_ship ? new SimContact(c_ship, 0.f, 0.f) : new SimContact(c_shot, 0.f, 0.f);
-                    track_list.append(Shared);
-                }
-                Shared->Merge(contact);
-            }
+            else if (ship->GetIFF() >= 0 && ship->GetIFF() < 5)
+                PublishReport(*contact,track_list,ship->GetEMCON());
         }
 
         if (mode == ESensorMode::ACM) {

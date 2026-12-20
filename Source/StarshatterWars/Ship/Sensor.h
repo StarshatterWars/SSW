@@ -55,6 +55,16 @@ public:
 	virtual void       ClearAllContacts();
     List<SimContact>& LocalPicture() { return contacts; }
     static bool SharesPicture(int Level) { return Level >= 2; }
+    static bool PublishReport(SimContact& Local, List<SimContact>& Shared, int Level);
+    // One broad sweep per 100 ms bucket, phase offset by ship identity.
+    bool SweepDue(uint32 Now, uint32 Identity, bool Immediate)
+    {
+        const uint32 Bucket = (Now + (Identity * 37u) % 100u) / 100u;
+        if (!Immediate && bSwept && Bucket == LastSweep) return false;
+        bSwept = true;
+        LastSweep = Bucket;
+        return true;
+    }
 
 	virtual ESensorMode  GetMode() const { return mode; }
 	virtual void       SetMode(ESensorMode m);
@@ -74,7 +84,7 @@ public:
 
 	static ESensorMode GetNextSensorMode(ESensorMode Mode);
 
-	void SetShip(Ship* s) { ship = s; }
+	void SetShip(Ship* s) { if (ship != s) { ClearAllContacts(); ship = s; } }
 	Ship* GetShip() const { return ship; }
 
 	// SimObserver:
@@ -82,6 +92,8 @@ public:
 	virtual const char* GetObserverName() const;
 
 protected:
+    uint32 LastSweep = 0;
+    bool bSwept = false;
 	void              ProcessContact(Ship* contact, double az1, double az2);
 	void              ProcessContact(SimShot* contact, double az1, double az2);
 

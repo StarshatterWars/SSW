@@ -68,6 +68,22 @@ bool FSSWOpsUncertainty::RunTest(const FString&)
     FObservedRegion Region(nullptr,"Observation test",SimRegion::REAL_SPACE);
     Blue.SetRegion(&Region);
     Red.SetRegion(&Region);
+    SimContact Disconnected(&Red,0.f,1.f);
+    Disconnected.UpdateTrack();
+    Disconnected.time -= 2000;
+    List<SimContact> Network;
+    TestFalse(TEXT("Do not publish in silence"),Sensor::PublishReport(Disconnected,Network,1));
+    TestEqual(TEXT("No remote sighting"),int(Network.size()),0);
+    TestTrue(TEXT("Reconnect delivers pending report"),Sensor::PublishReport(Disconnected,Network,2));
+    if (Network.size()!=1) return false;
+    TestFalse(TEXT("Reconnect cannot grant a firing fix"),Network.at(0)->HasFix());
+    TestEqual(TEXT("Observation timestamp preserved"),Network.at(0)->time,Disconnected.time);
+    TestFalse(TEXT("No duplicate delivery"),Sensor::PublishReport(Disconnected,Network,3));
+    Disconnected.UpdateTrack();
+    TestTrue(TEXT("New scan updates original track"),Sensor::PublishReport(Disconnected,Network,3));
+    TestEqual(TEXT("Only one network track"),int(Network.size()),1);
+    TestTrue(TEXT("New scan restores firing fix"),Network.at(0)->HasFix());
+    Network.destroy();
     auto* SelfReport = new SimContact(&Red,2.f,2.f);
     SelfReport->UpdateTrack();
     Region.GetTrackList(2).append(SelfReport);
@@ -399,6 +415,26 @@ bool FSSWOpsCarrierPriority::RunTest(const FString&)
     TestTrue(TEXT("Confirmed attacker first"),DispatchPriority(Range,Still,true,false)>Closing);
     TestTrue(TEXT("Passing aircraft is lower priority"),DispatchPriority(Range,FVector(-500,500,0),false,false)<Strike);
     TestTrue(TEXT("Receding aircraft is lower priority"),DispatchPriority(Range,-Inbound,false,false)<Strike);
+    return true;
+}
+#endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsSensorScheduling,"Starshatter.Operations.SensorScheduling",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsSensorScheduling::RunTest(const FString&)
+{
+    Sensor A,B;
+    TestTrue(TEXT("Initial scan"),A.SweepDue(0,0,false));
+    TestTrue(TEXT("Initial wing scan"),B.SweepDue(0,1,false));
+    TestFalse(TEXT("Skip repeat scan"),A.SweepDue(70,0,false));
+    TestTrue(TEXT("Stagger wingman"),B.SweepDue(70,1,false));
+    TestTrue(TEXT("Next window"),A.SweepDue(100,0,false));
+    TestFalse(TEXT("Wingman already scanned"),B.SweepDue(100,1,false));
+    TestTrue(TEXT("Immediate combat scan"),B.SweepDue(101,1,true));
+    TestTrue(TEXT("Time acceleration"),A.SweepDue(10000,0,false));
+    TestTrue(TEXT("Before rollover"),A.SweepDue(MAX_uint32,0,false));
+    TestTrue(TEXT("Clock rollover"),A.SweepDue(0,0,false));
     return true;
 }
 #endif
