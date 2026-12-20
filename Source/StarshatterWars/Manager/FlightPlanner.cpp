@@ -59,6 +59,35 @@ FlightPlanner::~FlightPlanner()
 void
 FlightPlanner::CreatePatrolRoute(SimElement* elem, int index)
 {
+    if (!ship || !elem || !ship->GetRegion()) return;
+    if (elem->GetCarrier() == ship && !ship->IsAirborne() && !ship->IsGroundUnit() &&
+        elem->GetMissionType() == static_cast<int>(EMissionType::PATROL)) {
+        // Generated CAP only. Keep a horizontal racetrack in each launch
+        // sector with vertically separated crossings. Follow carrier translation.
+        const int Sector = (index % 4 + 4) % 4;
+        const FVector Forward = ship->GetCam().vpn();
+        const FVector Right = ship->GetCam().vrt();
+        const FVector Up = ship->GetCam().vup();
+        const FVector Axis = Sector == 0 ? Forward : Sector == 1 ? Right : Sector == 2 ? -Forward : -Right;
+        const FVector Across = Sector == 0 ? Right : Sector == 1 ? -Forward : Sector == 2 ? -Right : Forward;
+        const auto Add = [&](FVector Offset, EInstruction Action) {
+            auto* Point = new Instruction(ship->GetRegion(),OtherHand(ship->GetLocation() + Offset),Action);
+            Point->FollowContact(ship,OtherHand(Offset));
+            Point->SetSpeed(350);
+            if (Action == EInstruction::Patrol) Point->SetTargetDesc("Carrier CAP");
+            elem->AddNavPoint(Point);
+        };
+        FRandomStream Pattern(elem->GetIdentity() ^ (Sector * 7919));
+        const double Near = Pattern.FRandRange(14000.f,18000.f);
+        const double Far = Pattern.FRandRange(26000.f,32000.f);
+        const double Width = Pattern.FRandRange(5000.f,8500.f);
+        for (int Leg = 0; Leg < 4; ++Leg) {
+            const double Out = (Leg==1 || Leg==2) ? Far : Near;
+            Add(Axis * Out + Across * (Leg<2 ? -Width : Width) + Up * (1800. + Sector*500.), EInstruction::Patrol);
+        }
+        Add(-Forward * 15000. + Up * 1500., EInstruction::RTB);
+        return;
+    }
 	RLoc           rloc;
 	FVector        dummy = FVector::ZeroVector;
 	FVector        loc = ship->GetLocation();

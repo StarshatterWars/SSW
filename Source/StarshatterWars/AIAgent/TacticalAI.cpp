@@ -612,7 +612,9 @@ TacticalAI::SelectTarget()
 		{
 			CheckTarget();
 
-			if (!(roe == DEFENSIVE && ship->GetWard() && !ship->IsStarship() && !ship->IsPlayer() && !ship->HasNetworkPilot()) &&
+			if (!(navpt && navpt->GetAction()==EInstruction::Patrol && navpt->GetRouteAnchor() &&
+                    ship->GetElement() && navpt->GetRouteAnchor()==ship->GetElement()->GetCarrier()) &&
+                !(roe == DEFENSIVE && ship->GetWard() && !ship->IsStarship() && !ship->IsPlayer() && !ship->HasNetworkPilot()) &&
                 ship->GetClassification() != CLASSIFICATION::CORVETTE &&
                 ship->GetClassification() != CLASSIFICATION::FRIGATE)
 			{

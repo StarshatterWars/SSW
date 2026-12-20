@@ -288,10 +288,31 @@ void FighterTacticalAI::SelectTargetOpportunity()
     const bool Screening = Ward && roe == DEFENSIVE && !ship->IsPlayer() && !ship->HasNetworkPilot();
     double BestThreat = 0.;
     if (ship_ai) ship_ai->SetScreenInvestigation(FVector::ZeroVector);
+    SimElement* Patrol = ship->GetElement();
+    Ship* Home = Patrol ? Patrol->GetCarrier() : nullptr;
+    const bool bCarrierPatrol = Home && navpt && navpt->GetAction() == EInstruction::Patrol &&
+        navpt->GetRouteAnchor() == Home && Home->GetRegion() == ship->GetRegion() && !Home->IsDead();
+    TArray<TPair<SimElement*, FVector>, TInlineAllocator<4>> Stations;
+    if (bCarrierPatrol && Sim::GetSim()) {
+        // Both members see the same assignment. Compare patrol stations,
+        // not pursuing aircraft, so an intercept cannot drag the next pair off station.
+        ListIter<SimElement> Flights = Sim::GetSim()->GetElements();
+        while (++Flights) {
+            auto* Other = Flights.value();
+            if (!Other || Other->GetCarrier()!=Home || Other->IsFinished() || !Other->IsActive()) continue;
+            auto* Point = Other->GetNextNavPoint();
+            if (Point && Point->GetAction()==EInstruction::Patrol && Point->GetRouteAnchor()==Home)
+                Stations.Emplace(Other,OtherHand(Point->GetLocation()));
+        }
+    }
     bool Scout = false;
     double InvestigationRange = 0.;
     FVector Investigation = FVector::ZeroVector;
-    if (!Screening) bRejoiningScreen = false;
+    if (bCarrierPatrol) {
+        const double Range = FVector::Dist(ship->GetLocation(),Home->GetLocation());
+        bRejoiningScreen = !SSWEscort::MayPursue(true,bRejoiningScreen,Range,60000.,false);
+    }
+    else if (!Screening) bRejoiningScreen = false;
     else if (SimElement* Flight = ship->GetElement()) {
         int32 Slot = -1, Count = 0;
         for (int32 I = 1; I <= Flight->GetNumShips(); ++I) {
@@ -355,6 +376,21 @@ void FighterTacticalAI::SelectTargetOpportunity()
 
 			if (!ContactShip->GetLife() || ContactShip->IsDying() || ContactShip->IsDead())
                 continue;
+            if (bCarrierPatrol) {
+                const FVector Pos = Contact->Location();
+                const bool Immediate = Contact->Threat(ship) ||
+                    (Contact->Threat(Home) && FVector::DistSquared(Pos,Home->GetLocation()) < 36.e6);
+                if (!Immediate) {
+                    if (bRejoiningScreen || FVector::DistSquared(Pos,Home->GetLocation()) > 2500.e6) continue;
+                    double Nearest = TNumericLimits<double>::Max();
+                    SimElement* Assigned = Patrol;
+                    for (const auto& Station : Stations) {
+                        const double D = FVector::DistSquared(Station.Value,Pos);
+                        if (D < Nearest) { Assigned = Station.Key; Nearest = D; }
+                    }
+                    if (Assigned != Patrol) continue;
+                }
+            }
             if (Screening)
             {
                 const FVector Offset = Contact->Location() - Ward->GetLocation();
@@ -435,7 +471,7 @@ void FighterTacticalAI::SelectTargetOpportunity()
 		else {
 			if (Screening && !PotentialTarget && Scout)
                 ship_ai->SetScreenInvestigation(Investigation);
-            if (Screening && !PotentialTarget && (ship_ai->GetTarget() || ship->GetTarget()))
+            if ((Screening || bCarrierPatrol) && !PotentialTarget && (ship_ai->GetTarget() || ship->GetTarget()))
                 ship_ai->DropTarget(0.);
             else if (ship_ai->GetTarget() != PotentialTarget)
                 ship_ai->SetTarget(PotentialTarget);

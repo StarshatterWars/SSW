@@ -142,3 +142,38 @@ bool FSSWOpsEscortPairs::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "SimElement.h"
+#include "Instruction.h"
+#include "FlightPlanner.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsCarrierPatrol,"Starshatter.Operations.CarrierPatrol",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsCarrierPatrol::RunTest(const FString&)
+{
+    ShipDesign Hull;
+    Hull.type=static_cast<int>(CLASSIFICATION::CARRIER); Hull.radius=200.; Hull.integrity=1000.;
+    SimRegion Region(nullptr,"Carrier patrol",SimRegion::REAL_SPACE);
+    Ship Home("Carrier","",&Hull,1,0,nullptr,false);
+    Home.SetRegion(&Region);
+    FlightPlanner Planner(&Home);
+    FVector Stations[4];
+    for (int32 Index=0;Index<4;++Index) {
+        SimElement Flight("CAP",1,static_cast<int>(EMissionType::PATROL));
+        Flight.SetCarrier(&Home);
+        Planner.CreatePatrolRoute(&Flight,Index);
+        auto& Route=Flight.GetFlightPlan();
+        if (!TestEqual(TEXT("Four patrol points then recovery"),int32(Route.size()),5)) return false;
+        auto* Point=Route.at(0);
+        TestTrue(TEXT("Carrier anchor"),Point->GetRouteAnchor()==&Home);
+        TestTrue(TEXT("Recovery leg"),Route.at(4)->GetAction()==EInstruction::RTB);
+        Stations[Index]=Point->GetLocation();
+        Home.MoveTo(FVector(3333,0,0));
+        TestTrue(TEXT("Patrol moves with carrier"),FMath::IsNearlyEqual(FVector::Distance(Stations[Index],Point->GetLocation()),3333.,1.));
+        Home.MoveTo(FVector::ZeroVector);
+        for (int32 Prev=0;Prev<Index;++Prev)
+            TestTrue(TEXT("Different sectors"),FVector::Distance(Stations[Index],Stations[Prev])>10000.);
+    }
+    Home.SetRegion(nullptr);
+    return true;
+}
+#endif
