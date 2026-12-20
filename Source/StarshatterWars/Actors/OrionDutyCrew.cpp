@@ -133,7 +133,7 @@ static USkeletalMeshComponent* DressForBay(AActor& Person, OrionDeckRoles::EJob 
     const FString Path = TEXT("/Game/OrionWardrobe/Equipment/");
     auto* Suit = LoadObject<USkeletalMesh>(nullptr, *(Path + TEXT("SKM_OrionFlightArmorBody")));
     auto* Boots = LoadObject<USkeletalMesh>(nullptr, *(Path + TEXT("SKM_OrionFlightBoots")));
-    auto* Helmet = LoadObject<UStaticMesh>(nullptr, *(Path + TEXT("SM_OrionFlightHelmet")));
+    auto* Helmet = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/OrionWardrobe/FlightSuits/SM_Pilot_PressureHelmet.SM_Pilot_PressureHelmet"));
     auto* Material = LoadObject<UMaterialInterface>(nullptr,
         *(Path + TEXT("M_OrionFlightArmor") + OrionDeckRoles::For(Job).Colour));
     auto* Liner = LoadObject<UMaterialInterface>(nullptr, *(Path + TEXT("M_OrionFlightArmorBlack")));

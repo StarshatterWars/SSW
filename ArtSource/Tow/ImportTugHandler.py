@@ -14,17 +14,24 @@ task.options=options
 task.factory=u.FbxFactory()
 u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
 mesh=next(x for x in task.get_objects() if isinstance(x,u.StaticMesh))
-materials={'T_Alliance_Pilot_Flight':'MI_Alliance_Pilot_Handler','FlightGear_001':'MI_GearBoots','FlightGear':'MI_GearGloves','PressureShell':'M_PressureGraphite','Faceplate':'M_TitaniumRim','Seal':'M_BlackSeal','Branch':'M_AllianceHelmetBand','Titanium':'M_TitaniumRim','Indicator':'M_AllianceHelmetMarker'}
+materials={'PressureShell':'M_PressureGraphite','Faceplate':'M_ClearVisor','Seal':'M_BlackSeal','Branch':'M_AllianceHelmetBand','Titanium':'M_TitaniumRim','Indicator':'M_AllianceHelmetMarker'}
 slots=mesh.get_editor_property('static_materials')
 u.log('TUG slots '+str([str(s.material_slot_name) for s in slots]))
 for i,s in enumerate(slots):
     key=str(s.material_slot_name).replace('.','_')
-    mat=u.load_asset('/Game/OrionWardrobe/FlightSuits/'+materials[key])
+    faces={'DriverSkin':'MI_Face_Skin_Baked_LOD3','DriverTeeth':'MI_Teeth_Baked','DriverEyeL':'MI_EyeL_Baked','DriverEyeR':'MI_EyeR_Baked'}
+    if key in ('DeckHandler','BlackLiner','HandlerBoots'):
+        colour='Blue' if key=='DeckHandler' else 'Black'
+        mat=u.load_asset('/Game/OrionWardrobe/Equipment/M_OrionFlightArmor'+colour)
+    elif key in faces:
+        mat=u.load_asset('/Game/OrionWardrobe/Assembled/MH_OrionPilot/Face/Materials/'+faces[key])
+    else:
+        mat=u.load_asset('/Game/OrionWardrobe/FlightSuits/'+materials[key])
     assert mat
     mesh.set_material(i,mat)
 box=mesh.get_bounds()
 u.log('TUG bounds '+str(box.origin)+' '+str(box.box_extent))
 assert -290<box.origin.x<-235 and 60<abs(box.origin.y)<90 and 120<box.origin.z<145
-assert len(slots)==9 and all(mesh.get_material(i) for i in range(9))
+assert len(slots)==13 and all(mesh.get_material(i) for i in range(13))
 assert assets.save_loaded_asset(mesh,False)
 u.log('TUG HANDLER PASS')

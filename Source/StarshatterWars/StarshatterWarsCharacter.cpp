@@ -484,8 +484,11 @@ bool AStarshatterWarsCharacter::SetOrionWardrobeHelmet(bool bWear)
         return true;
     }
 
-    auto* Helmet = LoadObject<UStaticMesh>(nullptr,
-        TEXT("/Game/OrionWardrobe/Equipment/SM_OrionFlightHelmet.SM_OrionFlightHelmet"));
+    const bool Red = Players && Players->GetPlayerInfo().Empire==static_cast<int32>(EEMPIRE_NAME::Marakan);
+    const bool Female = Players && Players->GetPlayerInfo().PilotSex==TEXT("F");
+    auto* Helmet = OrionArmorVariants::FlightAsset<UStaticMesh>(
+        FString(Red ? TEXT("SM_Marakan_") : TEXT("SM_")) +
+        (Female ? TEXT("Zuri_PressureHelmet") : TEXT("Pilot_PressureHelmet")));
     if (!Helmet || !Appearance)
         return false;
 

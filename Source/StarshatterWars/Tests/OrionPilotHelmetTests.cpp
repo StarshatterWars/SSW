@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "OrionPilotAppearance.h"
+#include "Materials/MaterialInterface.h"
 #include "OrionPilotWardrobeComponent.h"
 #include "ScopedTestWorldContext.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -18,14 +19,23 @@ bool FOrionPilotHelmetTest::RunTest(const FString&)
     UWorld* World = UWorld::CreateWorld(EWorldType::EditorPreview, false);
     FScopedSSWTestWorldContext Context(World);
     ON_SCOPE_EXIT { World->DestroyWorld(false); };
-    auto* Helmet = LoadObject<UStaticMesh>(nullptr,
-        TEXT("/Game/OrionWardrobe/Equipment/SM_OrionFlightHelmet.SM_OrionFlightHelmet"));
-    if (!TestNotNull(TEXT("Flight helmet asset"), Helmet))
-        return false;
+    auto* Visor=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/OrionWardrobe/FlightSuits/M_ClearVisor.M_ClearVisor"));
+    if (!TestNotNull(TEXT("Shared flight visor"),Visor)) return false;
+    TestTrue(TEXT("Visor transmits light"),Visor->GetBlendMode()==BLEND_Translucent);
 
     int32 TestedScalpParts = 0;
     for (bool bFemale : {false, true})
     {
+        UStaticMesh* Helmet=nullptr;
+        for (bool Red : {true,false})
+        {
+            const FString Name=FString(Red ? TEXT("SM_Marakan_") : TEXT("SM_"))+
+                (bFemale ? TEXT("Zuri_PressureHelmet") : TEXT("Pilot_PressureHelmet"));
+            Helmet=LoadObject<UStaticMesh>(nullptr,*FString::Printf(TEXT("/Game/OrionWardrobe/FlightSuits/%s.%s"),*Name,*Name));
+            if (!TestNotNull(Name, Helmet)) return false;
+            TestTrue(Name+TEXT(" uses clear faceplate"),Helmet->GetStaticMaterials().ContainsByPredicate(
+                [Visor](const FStaticMaterial& Slot){return Slot.MaterialInterface==Visor;}));
+        }
         for (const FName Preset : OrionPilotAppearance::BodyPresets(bFemale))
         {
             const FString Label = OrionPilotAppearance::BaseBodyName(Preset);

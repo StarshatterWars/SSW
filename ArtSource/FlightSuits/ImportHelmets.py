@@ -54,7 +54,7 @@ def solid(name,c,metal,rough,opacity=None):
     mat.recompile_material(m)
     save(m)
     return m
-mats=[solid('PressureGraphite',(.033,.044,.053),.33,.45),solid('ClearVisor',(.21,.27,.31),.03,.125,.16),solid('BlackSeal',(.009,.012,.015),0.,.84),solid('AllianceHelmetBand',(.075,.153,.246),.38,.42),solid('TitaniumRim',(.26,.28,.295),.78,.32),solid('AllianceHelmetMarker',(.19,.46,.6),.25,.28)]
+mats=[solid('PressureGraphite',(.033,.044,.053),.33,.45),solid('ClearVisor',(.21,.27,.31),0.,.125,.10),solid('BlackSeal',(.009,.012,.015),0.,.84),solid('AllianceHelmetBand',(.075,.153,.246),.38,.42),solid('TitaniumRim',(.26,.28,.295),.78,.32),solid('AllianceHelmetMarker',(.19,.46,.6),.25,.28)]
 red=solid('MarakanHelmetBand',(.325,.057,.024),.46,.41)
 brass=solid('MarakanHelmetMarker',(.53,.235,.063),.62,.32)
 for path in sorted((base/'Rig').glob('SM_*PressureHelmet.fbx')):

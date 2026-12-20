@@ -20,6 +20,7 @@
 #include "Templates/UnrealTemplate.h"
 #include "OrionShipActor.h"
 #include "OrionTowComponent.h"
+#include "OrionDeckRoles.h"
 #include "OrionLaunchBayComponent.h"
 #include "FighterActor.h"
 #include "FighterLandingGearComponent.h"
@@ -299,6 +300,13 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
                         if (GetNameSafe(Part->GetStaticMesh())==TEXT("TugHandler"))
                         {
                             ++Drivers;
+                            const int32 UniformSlot=Part->GetMaterialIndex(TEXT("DeckHandler"));
+                            const FString HandlerColour=OrionDeckRoles::For(OrionDeckRoles::EJob::Handler).Colour;
+                            TestTrue(TEXT("Tug operator wears the deck handler duty colour"),
+                                UniformSlot!=INDEX_NONE && GetNameSafe(Part->GetMaterial(UniformSlot))==TEXT("M_OrionFlightArmor")+HandlerColour);
+                            const int32 GlassSlot=Part->GetMaterialIndex(TEXT("Faceplate"));
+                            TestTrue(TEXT("Tug operator has a clear faceplate"),
+                                GlassSlot!=INDEX_NONE && GetNameSafe(Part->GetMaterial(GlassSlot))==TEXT("M_ClearVisor"));
                             TestTrue(TEXT("Driver rides in the cab without collision or tick"),
                                 Part->GetAttachParent()==Tug && Part->GetRelativeTransform().Equals(FTransform::Identity)
                                 && Part->GetCollisionEnabled()==ECollisionEnabled::NoCollision
@@ -344,6 +352,9 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
                 const FVector Seat=Cab.TransformPosition(FVector(-231.,-74.,142.));
                 const FVector Side=Cab.TransformPosition(FVector(-279.,-253.,190.));
                 TestTrue(TEXT("Driver cab view rendered"), SaveView(TEXT("DriverCab.png"),Side,(Seat-Side).Rotation()));
+                const FVector EyePoint=Cab.TransformPosition(FVector(-243.,-75.,188.));
+                const FVector Front=Cab.TransformPosition(FVector(-302.,-101.,189.));
+                TestTrue(TEXT("Driver visor view rendered"), SaveView(TEXT("DriverVisor.png"),Front,(EyePoint-Front).Rotation()));
             }
             Capture->RemoveShowOnlyComponent(Tug);
             for (auto* Wheel:Rolling) Capture->RemoveShowOnlyComponent(Wheel);
