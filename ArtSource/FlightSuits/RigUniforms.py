@@ -133,6 +133,14 @@ def shoulder_boards(m,size,flight=False):
                 face=mesh.faces.new([rows[a][b_] for a,b_ in corners])
                 for loop,(a,b_) in zip(face.loops,corners):
                     loop[uv].uv=((490+9*a)/1536,1-(10+8*b_)/1536)
+    # Alliance flight drapes already carry the sewn pressure collar from FlightImport.
+    # The separate dress stand would intersect it when the head turns.
+    if flight:
+        mesh.normal_update()
+        mesh.to_mesh(m.data)
+        mesh.free()
+        m.data.update()
+        return
     # Double-sided stand collar with a rolled top and a split below the jaw.
     from math import pi,cos,sin
     neck=m.vertex_groups['neck_01'].index
