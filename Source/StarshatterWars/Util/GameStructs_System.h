@@ -181,7 +181,8 @@ enum class EComputerType : uint8
 	UNKNOWN = 0		UMETA(DisplayName = "Unknown"),
 	AVIONICS = 1	UMETA(DisplayName = "Avionics"),
 	FLIGHT = 2		UMETA(DisplayName = "Flight Control"),
-	TACTICAL = 3	UMETA(DisplayName = "Tactical")
+	TACTICAL = 3	UMETA(DisplayName = "Tactical"),
+	COMMUNICATIONS = 4 UMETA(DisplayName = "Communications")
 };
 
 UENUM(BlueprintType)

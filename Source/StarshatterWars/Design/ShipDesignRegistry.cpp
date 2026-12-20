@@ -329,7 +329,8 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
             if (Name == TEXT("Grav") || Name == TEXT("Hyper") ||
                 Name == TEXT("Deflector") || Name == TEXT("Deflector Shield"))
                 Design = SystemDesign::Find("Grav Shield");
-            else if (Name == TEXT("Avionics") || Name == TEXT("Flight"))
+            else if (Name == TEXT("Avionics") || Name == TEXT("Flight") ||
+                     Name == TEXT("Tactical") || Name == TEXT("Communications"))
                 Design = SystemDesign::Find("Computer");
             else if (Name == TEXT("Fusion Drive"))
                 Design = SystemDesign::Find("Plasma Drive");
@@ -671,12 +672,18 @@ ShipDesignRegistry::ConvertToLegacyDesign(const FName& RowName, const FShipDesig
         // Core properties
         //---------------------------------------------------------
         NewComputer->SetSourceIndex(Src.SourceIndex);
-        NewComputer->SetHullFactor(Src.HullFactor);
+        if (Src.Type==EComputerType::TACTICAL || Src.Type==EComputerType::COMMUNICATIONS)
+            NewComputer->Mount(Src.Location, Src.Size, Src.HullFactor);
+        else
+            NewComputer->SetHullFactor(Src.HullFactor);
 
         //---------------------------------------------------------
         // Register into legacy design
         //---------------------------------------------------------
-        ApplyComponentDesign(*NewComputer, Src.DesignName);
+        if (Src.DesignName.IsEmpty() && Src.Type == EComputerType::COMMUNICATIONS)
+            ApplyComponentDesign(*NewComputer, TEXT("Communications"));
+        else
+            ApplyComponentDesign(*NewComputer, Src.DesignName);
         Legacy->computers.append(NewComputer);
 
         //---------------------------------------------------------

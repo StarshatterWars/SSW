@@ -36,9 +36,12 @@ bool FContactImageCoverage::RunTest(const FString&)
         // In editor GetSizeX/Y return placeholder dimensions during async compilation.
         UTexture* Pending[] = {Texture};
         FTextureCompilingManager::Get().FinishCompilation(Pending);
-        if (Texture->GetSizeX()!=256 || Texture->GetSizeY()!=256 || Texture->LODGroup!=TEXTUREGROUP_UI)
+        // NullRHI has no resident texture resource. Check imported dimensions there.
+        const int32 Width=GUsingNullRHI ? int32(Texture->Source.GetSizeX()) : Texture->GetSizeX();
+        const int32 Height=GUsingNullRHI ? int32(Texture->Source.GetSizeY()) : Texture->GetSizeY();
+        if (Width!=256 || Height!=256 || Texture->LODGroup!=TEXTUREGROUP_UI)
             AddError(FString::Printf(TEXT("%s invalid contact texture %s (%dx%d, group %d)"),
-                *Name,*Path,Texture->GetSizeX(),Texture->GetSizeY(),int32(Texture->LODGroup)));
+                *Name,*Path,Width,Height,int32(Texture->LODGroup)));
         else Verified.Add(Path);
     };
     int32 Designs=0, Sites=0;

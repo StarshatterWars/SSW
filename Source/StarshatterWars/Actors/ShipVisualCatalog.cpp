@@ -1,4 +1,5 @@
 #include "ShipVisualCatalog.h"
+#include "FleetDefense.h"
 #include "ProductionActor.h"
 #include "ShipyardActor.h"
 #include "ShipActor.h"
@@ -132,6 +133,7 @@ TConstArrayView<ShipVisualCatalog::FEntry> ShipVisualCatalog::Entries() { return
 FString ShipVisualCatalog::DefinitionName(const FString& DesignName, const FString& ModelName)
 {
     if(DesignName.Equals(TEXT("Marakan Farcaster"),ESearchCase::IgnoreCase))return TEXT("Farcaster2");
+    if (const TCHAR* Hull=SSWFleetDefense::Hull(DesignName)) return Hull;
     for (const auto& Entry : Definitions)
         if (DesignName.Equals(Entry.Definition, ESearchCase::IgnoreCase)) return Entry.Definition;
     const FEntry* Match = nullptr;
@@ -182,6 +184,7 @@ FString ShipVisualCatalog::IconFolder(const FString& DesignName)
     if (DesignName.Equals(TEXT("Rockhopper"))) return TEXT("CargoA");
     if (DesignName.Equals(TEXT("BerentsMedical"))) return TEXT("Berents");
     if (DesignName.Equals(TEXT("BaikalMedical"))) return TEXT("Baikal");
+    if (const TCHAR* Hull=SSWFleetDefense::Hull(DesignName)) return Hull;
     if (DesignName.Equals(TEXT("SpectreEW"))) return TEXT("Spectre");
     if (DesignName.Equals(TEXT("VolnarisEW"))) return TEXT("Volnaris");
     if (DesignName.Equals(TEXT("ZodiacSWACS")) || DesignName.Equals(TEXT("ZodiacAmbulance"))) return TEXT("Zodiac");

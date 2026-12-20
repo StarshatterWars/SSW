@@ -2393,9 +2393,10 @@ Ship::GetNumContacts() const
 bool Ship::CanShareTracks() const
 {
     if (!Sensor::SharesPicture(GetEMCON())) return false;
-    // Tactical computers carry the link. Hulls without one use avionics.
-    // Redundant computers preserve service until the last one fails.
-    bool HasTactical=false, HasAvionics=false, AvionicsOnline=false;
+    // An installed link cannot be bypassed by a lower-priority computer.
+    // Older hulls use tactical computers, then avionics, then EMCON alone.
+    bool HasComms=false, HasTactical=false, TacticalOnline=false;
+    bool HasAvionics=false, AvionicsOnline=false;
     for (int i=0; i<computers.size(); ++i) {
         const Computer* Unit=computers[i];
         if (!Unit) continue;
@@ -2403,15 +2404,19 @@ bool Ship::CanShareTracks() const
         const auto State=Unit->GetStatus();
         const bool Online=Unit->IsPowerOn() && Unit->GetOperatingAvailability()>0 &&
             (State==SYSTEM_STATUS::NOMINAL || State==SYSTEM_STATUS::DEGRADED);
-        if (Kind==EComputerType::TACTICAL) {
-            HasTactical=true;
+        if (Kind==EComputerType::COMMUNICATIONS) {
+            HasComms=true;
             if (Online) return true;
+        } else if (Kind==EComputerType::TACTICAL) {
+            HasTactical=true;
+            TacticalOnline |= Online;
         } else if (Kind==EComputerType::AVIONICS) {
             HasAvionics=true;
             AvionicsOnline |= Online;
         }
     }
-    return !HasTactical && (!HasAvionics || AvionicsOnline);
+    if (HasComms) return false;
+    return HasTactical ? TacticalOnline : (!HasAvionics || AvionicsOnline);
 }
 
 List<SimContact>&

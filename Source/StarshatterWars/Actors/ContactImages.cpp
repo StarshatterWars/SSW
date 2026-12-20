@@ -1,4 +1,5 @@
 #include "ContactImages.h"
+#include "FleetDefense.h"
 #include "Engine/Texture2D.h"
 #include "GameStructs_System.h"
 #include "ProductionCatalog.h"
@@ -47,6 +48,7 @@ FString ContactImages::ShipPath(const FShipDesign* Design, const FString& Runtim
     Name.ReplaceInline(TEXT(" "), TEXT(""));
     Name.ReplaceInline(TEXT("-"), TEXT(""));
     if (Name == TEXT("Manticore")) Name = TEXT("Dragon");
+    if (const TCHAR* Hull=SSWFleetDefense::Hull(Name)) Name=Hull;
     if (Name == TEXT("Farcaster2") || Name == TEXT("MarakanFarcaster")) Name = TEXT("Marakan");
     if (Name.IsEmpty()) return TEXT("/Game/UI/HUD/hud_icon.hud_icon");
     return ContactAsset(Name);

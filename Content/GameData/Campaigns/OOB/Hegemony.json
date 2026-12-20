@@ -153,6 +153,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Praesidium",
+				"UnitRegnum": "5A01",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -434,6 +452,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Orlan Veyr",
+				"UnitRegnum": "5A02",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -518,6 +554,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Taren Solvar",
+				"UnitRegnum": "5A03",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -949,6 +1003,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Valen Karro",
+				"UnitRegnum": "5A04",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -1230,6 +1302,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ardan Voss",
+				"UnitRegnum": "5A05",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -1314,6 +1404,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Saren Thal",
+				"UnitRegnum": "5A06",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -1745,6 +1853,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Mirra Talven",
+				"UnitRegnum": "5A07",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -2026,6 +2152,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "House Kavor",
+				"UnitRegnum": "5A08",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -2110,6 +2254,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Valiant Crown",
+				"UnitRegnum": "5A09",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -2794,6 +2956,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "The Iron Oath",
+				"UnitRegnum": "5A10",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -3053,6 +3233,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Korren Vahl",
+				"UnitRegnum": "5A11",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -3137,6 +3335,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Sovereign Hand",
+				"UnitRegnum": "5A12",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -3539,6 +3755,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Vael Torris",
+				"UnitRegnum": "5A13",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -4039,6 +4273,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Karan Veth",
+				"UnitRegnum": "5A14",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -4298,6 +4550,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Draven Ors",
+				"UnitRegnum": "5A15",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -4382,6 +4652,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Meral Daan",
+				"UnitRegnum": "5A16",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -4813,6 +5101,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Varek Tann",
+				"UnitRegnum": "5A17",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -5072,6 +5378,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Hadran Vos",
+				"UnitRegnum": "5A18",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -5156,6 +5480,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Argent Throne",
+				"UnitRegnum": "5A19",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -5587,6 +5929,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Castellan",
+				"UnitRegnum": "5A20",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -5846,6 +6206,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Red Mantle",
+				"UnitRegnum": "5A21",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -5930,6 +6308,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Tiger",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Vigil of Marak",
+				"UnitRegnum": "5A22",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Praesidium",
 				"UnitSkin": "",
 				"UnitLoc":
 				{

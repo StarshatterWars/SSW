@@ -70,7 +70,7 @@ def badge(side,upper,lower,role,key):
             elif role=='Carrier':pair([(60,-88),(93,-54),(93,67),(59,83)],cream)
             else:pair([(14,-31),(32,-15),(89,62),(44,48)],cream)
         poly([(0,-84),(10,-35),(10,60),(-10,60),(-10,-35)],bg)
-        d.text((256,373),CLASS.get(role,role.upper()),font=font(21),anchor='mm',fill=cream)
+        if role not in CLASS: d.text((256,373),role.upper(),font=font(21),anchor='mm',fill=cream)
         # Each hull has its own embroidered field and registry monogram.
         if role in CLASS:
             circle(111,bg,accent,5)
@@ -126,7 +126,8 @@ def badge(side,upper,lower,role,key):
                 letters=re.sub('[^A-Za-z0-9]','',upper.split()[-1]).upper()[:2]
                 d.text((256,246),letters,font=font(70),anchor='mm',fill=cream,stroke_width=3,stroke_fill=bg)
                 d.text((256,297),CLASS[role],font=font(23),anchor='mm',fill=cream)
-            d.text((256,385),key.split('_')[-1][:10],font=font(22),anchor='mm',fill=cream)
+            registry=key.split('_')[-1][:10]
+            d.text((256,385),registry,font=font(22),anchor='mm',fill=cream,stroke_width=2,stroke_fill=bg)
 
     elif role=='Pilot':
         pair([(0,97),(140,-55),(34,-11),(0,-91)],cream);mark(5,37,15,-1.57,accent)

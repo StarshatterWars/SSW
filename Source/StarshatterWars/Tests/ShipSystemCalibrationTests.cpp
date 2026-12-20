@@ -56,7 +56,12 @@ bool FShipSystemCalibrationTest::RunTest(const FString&)
             }
         }
     }
-    TestEqual(TEXT("Every authored component survives ingestion"), Components, 72);
+    TestEqual(TEXT("Every authored component survives ingestion"), Components, 78);
+    for (const FName Key : {FName(TEXT("Communications")), FName(TEXT("Tactical"))})
+    {
+        const auto* Row=Systems->FindRow<FSystemDesign>(Key,TEXT("Combat computers"),false);
+        TestTrue(TEXT("Dedicated repair template with three components"),Row && Row->Components.Num()==3);
+    }
     return true;
 }
 #endif

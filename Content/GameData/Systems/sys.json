@@ -749,6 +749,154 @@
       ]
     },
     {
+      "Name": "Tactical",
+      "Components": [
+        {
+          "Name": "Tactical Processor",
+          "Abbrev": "TCPU",
+          "RepairTime": 600.0,
+          "ReplaceTime": 30.0,
+          "Spares": 2,
+          "Affects": 1,
+          "BaseCost": 120,
+          "Subcomponents": [
+            {
+              "Id": "processor",
+              "Quantity": 2
+            },
+            {
+              "Id": "memory",
+              "Quantity": 1
+            },
+            {
+              "Id": "power-module",
+              "Quantity": 1
+            }
+          ]
+        },
+        {
+          "Name": "Track Memory",
+          "Abbrev": "Track RAM",
+          "RepairTime": 300.0,
+          "ReplaceTime": 30.0,
+          "Spares": 2,
+          "Affects": 1,
+          "BaseCost": 110,
+          "Subcomponents": [
+            {
+              "Id": "memory",
+              "Quantity": 2
+            },
+            {
+              "Id": "storage",
+              "Quantity": 1
+            },
+            {
+              "Id": "bus",
+              "Quantity": 1
+            }
+          ]
+        },
+        {
+          "Name": "Fire Control Interface",
+          "Abbrev": "FC I/F",
+          "RepairTime": 90.0,
+          "ReplaceTime": 30.0,
+          "Spares": 2,
+          "Affects": 1,
+          "BaseCost": 80,
+          "Subcomponents": [
+            {
+              "Id": "controller",
+              "Quantity": 1
+            },
+            {
+              "Id": "bus",
+              "Quantity": 1
+            },
+            {
+              "Id": "cable",
+              "Quantity": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Communications",
+      "Components": [
+        {
+          "Name": "Datalink Processor",
+          "Abbrev": "DLP",
+          "RepairTime": 600.0,
+          "ReplaceTime": 30.0,
+          "Spares": 2,
+          "Affects": 1,
+          "BaseCost": 100,
+          "Subcomponents": [
+            {
+              "Id": "processor",
+              "Quantity": 1
+            },
+            {
+              "Id": "memory",
+              "Quantity": 1
+            },
+            {
+              "Id": "power-module",
+              "Quantity": 1
+            }
+          ]
+        },
+        {
+          "Name": "Radio Transceiver",
+          "Abbrev": "TRX",
+          "RepairTime": 300.0,
+          "ReplaceTime": 30.0,
+          "Spares": 2,
+          "Affects": 1,
+          "BaseCost": 110,
+          "Subcomponents": [
+            {
+              "Id": "receiver",
+              "Quantity": 1
+            },
+            {
+              "Id": "emitter",
+              "Quantity": 1
+            },
+            {
+              "Id": "frequency-lock",
+              "Quantity": 1
+            }
+          ]
+        },
+        {
+          "Name": "Antenna Interface",
+          "Abbrev": "ANT I/F",
+          "RepairTime": 90.0,
+          "ReplaceTime": 30.0,
+          "Spares": 2,
+          "Affects": 1,
+          "BaseCost": 80,
+          "Subcomponents": [
+            {
+              "Id": "waveguide",
+              "Quantity": 1
+            },
+            {
+              "Id": "cable",
+              "Quantity": 1
+            },
+            {
+              "Id": "controller",
+              "Quantity": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Name": "Beam Weapon",
       "Components": [
         {

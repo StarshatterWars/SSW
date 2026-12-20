@@ -3196,6 +3196,13 @@ void UStarshatterShipDesignSubsystem::ParseComputer(TermStruct* Val, const char*
 					NewComp.Name = TEXT("Flight Computer");
 					NewComp.Abbrev = TEXT("Flight");
 				}
+				else if (DesignStr.Equals(TEXT("Communications"), ESearchCase::IgnoreCase))
+				{
+					NewComp.DesignName = TEXT("Communications");
+					NewComp.Type = EComputerType::COMMUNICATIONS;
+					NewComp.Name = TEXT("Communications Computer");
+					NewComp.Abbrev = TEXT("Comm");
+				}
 				else if (DesignStr.Equals(TEXT("Tactical"), ESearchCase::IgnoreCase))
 				{
 					NewComp.Type = EComputerType::TACTICAL;

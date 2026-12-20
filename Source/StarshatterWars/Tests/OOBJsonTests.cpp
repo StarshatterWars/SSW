@@ -103,6 +103,24 @@ bool FOOBJsonParityTest::RunTest(const FString&)
  for (const auto& Support : AddedSupport) Expected->AddRow(Support.Key,Support.Value);
  if(!TestTrue(TEXT("All factions merge through the standard DataTable bridge"),OOBJsonCatalog::ImportDirectory(*Combined,Base/TEXT("OOB"),Error))){AddError(Error);return false;}
  TestTrue(TEXT("Merged JSON matches all faction groups"),DesignTableJson::Compare(*Expected,*Combined));
+ TSet<FString> EscortNames, EscortPennants;
+ for (const auto& Pair : Combined->GetRowMap())
+ {
+  const auto& Group=*reinterpret_cast<const FS_CombatGroup*>(Pair.Value);
+  if (Group.Type!=ECOMBATGROUP_TYPE::BATTLE_GROUP && Group.Type!=ECOMBATGROUP_TYPE::CARRIER_GROUP) continue;
+  int32 Count=0;
+  for (const auto& Unit : Group.Unit)
+  {
+   if (Unit.UnitDesign!=TEXT("Aegis") && Unit.UnitDesign!=TEXT("Praesidium") && Unit.UnitDesign!=TEXT("Ironwatch")) continue;
+   ++Count;
+   TestTrue(TEXT("Unique named fleet escort"), !Unit.UnitName.IsEmpty() && !EscortNames.Contains(Unit.UnitName));
+   TestTrue(TEXT("Unique hull number"), !Unit.UnitRegnum.IsEmpty() && !EscortPennants.Contains(Unit.UnitRegnum));
+   EscortNames.Add(Unit.UnitName);
+   EscortPennants.Add(Unit.UnitRegnum);
+  }
+  TestEqual(*Pair.Key.ToString(),Count,1);
+ }
+ TestEqual(TEXT("Every current carrier and battle group covered"),EscortNames.Num(),45);
  auto* Saved=LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_CombatGroup.DT_CombatGroup"));
  if(TestNotNull(TEXT("Same saved combat-group table"),Saved))
  {
@@ -124,7 +142,7 @@ bool FOOBJsonParityTest::RunTest(const FString&)
   const auto* Original=Expected->FindRow<FS_CombatGroup>(Pair.Key,TEXT("Native parity"),false);
   TestTrue(TEXT("Every native nested OOB field matches the former table"),Original && FS_CombatGroup::StaticStruct()->CompareScriptStruct(Original,&Pair.Value,0));Units+=Pair.Value.Unit.Num();
  }
- TestEqual(TEXT("Historical roster plus Thrale and Lornas yards"),Units,1012+2);
+ TestEqual(TEXT("Historical roster plus two yards and 44 new escorts (DD-393 transferred)"),Units,1012+2+44);
  for (const auto& Yard : {TPair<FName,FString>(TEXT("8907th Station [Organon Motives Repair Yard]"),TEXT("Thrale")),
                           TPair<FName,FString>(TEXT("8908th Station [Lornas Fleet Yards]"),TEXT("Lornas"))})
  {

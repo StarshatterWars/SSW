@@ -135,6 +135,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Wardstone",
+				"UnitRegnum": "810",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -457,6 +475,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Rampart",
+				"UnitRegnum": "811",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -541,6 +577,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Bastion",
+				"UnitRegnum": "812",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -954,6 +1008,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Sentinel",
+				"UnitRegnum": "813",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -1276,6 +1348,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Watchtower",
+				"UnitRegnum": "814",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -1360,6 +1450,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Resolute",
+				"UnitRegnum": "815",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -1773,6 +1881,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Vigilant",
+				"UnitRegnum": "816",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -2095,6 +2221,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Bulwark",
+				"UnitRegnum": "817",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -2179,6 +2323,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Shieldwall",
+				"UnitRegnum": "818",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -2592,6 +2754,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Safeguard",
+				"UnitRegnum": "819",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -2914,6 +3094,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Sentry",
+				"UnitRegnum": "820",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -3195,6 +3393,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Reliant",
+				"UnitRegnum": "821",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -3279,6 +3495,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Palisade",
+				"UnitRegnum": "822",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -3692,6 +3926,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Paragon",
+				"UnitRegnum": "823",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -3962,6 +4214,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Aegir",
+				"UnitRegnum": "824",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -4566,6 +4836,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Bastille",
+				"UnitRegnum": "825",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -4888,6 +5176,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Proteus",
+				"UnitRegnum": "826",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -4972,6 +5278,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Asher",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Perimeter",
+				"UnitRegnum": "827",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
@@ -5385,6 +5709,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Aegis",
+				"UnitRegnum": "393",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -5707,6 +6049,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Watchman",
+				"UnitRegnum": "828",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -5802,6 +6162,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Northwind",
+				"UnitRegnum": "829",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Aegis",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -5829,24 +6207,6 @@
 			{
 				"UnitName": "Mysterious",
 				"UnitRegnum": "388",
-				"UnitRegion": "",
-				"UnitClass": "Destroyer",
-				"UnitDesign": "Spectre",
-				"UnitSkin": "",
-				"UnitLoc":
-				{
-					"X": 1000000000,
-					"Y": 0,
-					"Z": 0
-				},
-				"UnitCount": 1,
-				"UnitDamage": 0,
-				"UnitDead": 0,
-				"UnitHeading": 0
-			},
-			{
-				"UnitName": "Aegis",
-				"UnitRegnum": "393",
 				"UnitRegion": "",
 				"UnitClass": "Destroyer",
 				"UnitDesign": "Spectre",

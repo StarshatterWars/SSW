@@ -26,6 +26,40 @@ bool FDesignJsonTablesTest::RunTest(const FString&)
 
     TestTrue(TEXT("Persisted ship table exactly matches JSON"), DesignTableJson::Compare(*SavedShips, *Ships));
     TestTrue(TEXT("Persisted weapon table exactly matches JSON"), DesignTableJson::Compare(*SavedWeapons, *Weapons));
+    const auto CheckComputers=[this, Ships](FName Key, int32 Expected)
+    {
+        const auto* Row=Ships->FindRow<FShipDesign>(Key,TEXT("Computer fit"),false);
+        if (!TestNotNull(*Key.ToString(),Row)) return;
+        int32 Tactical=0, Communications=0;
+        for (const auto& Unit : Row->Computer) {
+            if (Unit.Type==EComputerType::TACTICAL) ++Tactical;
+            else if (Unit.Type==EComputerType::COMMUNICATIONS) ++Communications;
+            else continue;
+            TestTrue(TEXT("Computer has valid power feed and mount"),Row->Power.IsValidIndex(Unit.SourceIndex) && Unit.Size>0);
+            TestEqual(TEXT("Computer template"),Unit.DesignName,
+                FString(Unit.Type==EComputerType::TACTICAL?TEXT("Tactical"):TEXT("Communications")));
+        }
+        TestEqual(*FString::Printf(TEXT("%s tactical fit"),*Key.ToString()),Tactical,Expected);
+        TestEqual(*FString::Printf(TEXT("%s communications fit"),*Key.ToString()),Communications,Expected);
+    };
+    CheckComputers(TEXT("Falcon"),1);
+    CheckComputers(TEXT("IM3500"),1);
+    CheckComputers(TEXT("Spectre"),2);
+    CheckComputers(TEXT("Aegis"),2);
+    CheckComputers(TEXT("Praesidium"),2);
+    CheckComputers(TEXT("Ironwatch"),2);
+    for (const TCHAR* Key : {TEXT("Aegis"),TEXT("Praesidium"),TEXT("Ironwatch"),
+                             TEXT("CourageousM"),TEXT("ImperialM"),TEXT("VendettaM")}) {
+        const auto* ShipRow=Ships->FindRow<FShipDesign>(FName(Key),TEXT("Missile refits"),false);
+        TestTrue(Key,ShipRow && ShipRow->Weapon.ContainsByPredicate([](const auto& Mount) {
+            return Mount.WeaponType==TEXT("Mk7 Interceptor") && Mount.DesignName==TEXT("Missile Weapon") &&
+                !Mount.Muzzles.IsEmpty();
+        }));
+    }
+    CheckComputers(TEXT("VolnarisEW"),2);
+    CheckComputers(TEXT("Orion"),3);
+    CheckComputers(TEXT("JanekStation"),4);
+    CheckComputers(TEXT("Observatory"),0);
     TestNotNull(TEXT("A key containing a space survives import"),
         Ships->FindRow<FShipDesign>(TEXT("Mining Station"), TEXT("JSON parity"), false));
     return true;

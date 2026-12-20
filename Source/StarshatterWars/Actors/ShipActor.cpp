@@ -595,6 +595,12 @@ namespace
         FVector4 RolePaint(0., 0., 0., 0.);
         if (Name == TEXT("BerentsMedical") || Name == TEXT("BaikalMedical"))
             RolePaint = FVector4(.42, .014, .025, 1.);
+        else if (Name == TEXT("Praesidium"))
+            RolePaint = FVector4(.36, .045, .018, 1.);
+        else if (Name == TEXT("Ironwatch"))
+            RolePaint = FVector4(.18, .21, .09, 1.);
+        else if (Name == TEXT("Aegis"))
+            RolePaint = FVector4(.04, .15, .42, 1.);
         else if (Name == TEXT("SpectreEW") || Name == TEXT("VolnarisEW"))
             RolePaint = FVector4(.011, .21, .205, 1.);
         else if (Pennant.StartsWith(TEXT("AR-")))

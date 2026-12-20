@@ -190,7 +190,7 @@ bool FFleetShuttleBayTest::RunTest(const FString&)
         }
         ++Counter;
     }
-    TestEqual(TEXT("All active noncarrier fleet designs and the Q-ship are checked"),Counter,28);
+    TestEqual(TEXT("All active noncarrier fleet designs and the Q-ship are checked"),Counter,28+3+3);
     return true;
 }
 #endif

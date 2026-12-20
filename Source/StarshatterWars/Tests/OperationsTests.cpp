@@ -549,6 +549,22 @@ bool FSSWPointDefense::RunTest(const FString&)
     Guard->AssignInterceptor(Incoming);
     Turret.SetTarget(Guard,nullptr);
     TestTrue(TEXT("No lock on friendly bolt"),Turret.GetTarget()==Incoming);
+    ShipDesign EscortHull;
+    EscortHull.type=int(CLASSIFICATION::DESTROYER);
+    EscortHull.radius=20.; EscortHull.integrity=100.;
+    FCStringAnsi::Strcpy(EscortHull.name,"Aegis");
+    Ship Escort("Guard","",&EscortHull,1,0,nullptr,false);
+    Escort.SetRegion(&Area);
+    Escort.SetEMCON(3);
+    static_cast<SeekerAI*>(Incoming->GetDirector())->SetDelay(0.);
+    SimContact Inbound(Incoming,0.f,1.f);
+    Inbound.UpdateTrack();
+    TestTrue(TEXT("Aegis recognizes threat to another friendly ship"),Inbound.Threat(&Escort));
+    Escort.SetEMCON(1);
+    TestFalse(TEXT("Radio silence blocks cooperative engagement"),Inbound.Threat(&Escort));
+    Escort.SetEMCON(3);
+    SimContact Unconfirmed(Incoming,0.f,0.f);
+    TestFalse(TEXT("No cooperative engagement without a fix"),Unconfirmed.Threat(&Escort));
     TestFalse(TEXT("Separated projectiles miss"),Guard->TryIntercept());
     Guard->MoveTo(FVector(100,0,0));
     Area.DamageShips();
@@ -596,6 +612,25 @@ bool FSSWLinkDamage::RunTest(const FString&)
     TestTrue(TEXT("Repair reconnects"),&Blue.GetContactList()==&Area.GetTrackList(1));
     Spare.SetPowerOff();
     TestFalse(TEXT("Power cut"),Blue.CanShareTracks());
+    FLink Radio(EComputerType::COMMUNICATIONS), Backup(EComputerType::COMMUNICATIONS);
+    Blue.GetComputers().append(&Radio);
+    TestTrue(TEXT("Dedicated link survives tactical outage"),Blue.CanShareTracks());
+    Spare.SetPowerOn();
+    Radio.SetState(SYSTEM_STATUS::DESTROYED);
+    TestTrue(TEXT("Tactical and avionics cannot bypass destroyed radio"),
+        !Blue.CanShareTracks() && &Blue.GetContactList()==&Radar.LocalPicture());
+    Blue.GetComputers().append(&Backup);
+    TestTrue(TEXT("Backup radio carries fleet reports"),Blue.CanShareTracks());
+    Backup.SetPowerOff();
+    TestFalse(TEXT("All radios offline"),Blue.CanShareTracks());
+    Radio.SetState(SYSTEM_STATUS::DEGRADED);
+    TestTrue(TEXT("Repair restores fleet picture"),&Blue.GetContactList()==&Area.GetTrackList(1));
+    Blue.SetEMCON(1);
+    TestFalse(TEXT("Dedicated radio respects silence"),Blue.CanShareTracks());
+    Blue.SetEMCON(3);
+    TestTrue(TEXT("Radio resumes after silence"),Blue.CanShareTracks());
+    TestEqual(TEXT("Reflected type available to ship data"),
+        StaticEnum<EComputerType>()->GetValueByNameString(TEXT("COMMUNICATIONS")),int64(4));
     Blue.GetComputers().clear();
     Blue.Use(nullptr);
     Blue.SetRegion(nullptr);

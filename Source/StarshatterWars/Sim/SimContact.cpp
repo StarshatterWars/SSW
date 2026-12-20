@@ -15,10 +15,12 @@
 */
 
 #include "SimContact.h"
+#include "FleetDefense.h"
 
 #include "Drone.h"
 #include "Sensor.h"
 #include "Ship.h"
+#include "ShipDesign.h"
 #include "Sim.h"
 #include "WeaponDesign.h"
 #include "Game.h"
@@ -336,6 +338,19 @@ SimContact::Threat(const Ship* observer) const
 		else if (shot)
 		{
 			threat = shot->IsTracking((Ship*)observer);
+
+            // Fleet defense destroyers can cover a friendly hull from a fresh shared track.
+            // Individual batteries still enforce their own range and arc.
+            if (!threat && shot->GetLife()>0 && shot->GetRegion()==observer->GetRegion() &&
+                observer->Design() && SSWFleetDefense::CoversFleet(observer->Design()->name) &&
+                HasFix() && observer->CanShareTracks() && observer->IsHostileTo(shot)) {
+                const SimObject* Aim=shot->GetTarget();
+                if (Aim && Aim->GetType()==ESimObject::SHIP) {
+                    const auto* Protected=static_cast<const Ship*>(Aim);
+                    threat=Protected->GetRegion()==observer->GetRegion() &&
+                        Protected->GetIFF()==observer->GetIFF() && !Protected->IsDead() && !Protected->IsDying();
+                }
+            }
 
 			if (!threat &&
 				shot->GetDesign()->probe &&

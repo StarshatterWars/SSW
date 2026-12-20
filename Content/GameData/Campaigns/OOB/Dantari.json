@@ -153,6 +153,24 @@
 				"UnitDamage": 0,
 				"UnitDead": 0,
 				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Ironwatch",
+				"UnitRegnum": "391",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Ironwatch",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
 			}
 		]
 	},
@@ -871,6 +889,24 @@
 				"UnitRegion": "",
 				"UnitClass": "Frigate",
 				"UnitDesign": "Baikal",
+				"UnitSkin": "",
+				"UnitLoc":
+				{
+					"X": 1000000000,
+					"Y": 0,
+					"Z": 0
+				},
+				"UnitCount": 1,
+				"UnitDamage": 0,
+				"UnitDead": 0,
+				"UnitHeading": 0
+			},
+			{
+				"UnitName": "Freehold",
+				"UnitRegnum": "392",
+				"UnitRegion": "",
+				"UnitClass": "Destroyer",
+				"UnitDesign": "Ironwatch",
 				"UnitSkin": "",
 				"UnitLoc":
 				{
