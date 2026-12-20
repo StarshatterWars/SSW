@@ -253,10 +253,20 @@ try {
         Write-Host "Launcher application: $launcherUpdate"
         $summary=@{launcherInstaller=$launcherInstaller.Path;launcherVersion=$launcherInstaller.Version;launcherUpdate=$launcherUpdate;version=$validated.Version;sourceCommit=$sourceCommit;buildCommit=(& git -C $projectPath rev-parse HEAD).Trim();testsPassed=$tests.succeeded;package=$package;previousPackage=$(if($hadPackage){$previous}else{$null});feed=[IO.Path]::GetFullPath($FeedRoot);completedUtc=[DateTime]::UtcNow.ToString('o')}
         [IO.File]::WriteAllText((Join-Path $logRoot 'build-summary.json'),($summary|ConvertTo-Json -Depth 5))
-        if(!$KeepStaging -and (Test-Path -LiteralPath $runRoot)) {
-            $cleanup=Assert-BuildChild $runRoot
-            if([IO.File]::ReadAllText((Join-Path $cleanup '.pipeline-run')) -cne $runId){throw 'Staging ownership marker changed; automatic cleanup stopped.'}
-            Remove-Item -LiteralPath $cleanup -Recurse -Force
+        if(!$KeepStaging) {
+            try {
+                $cleanup=Assert-BuildChild $runRoot
+                if(Test-Path -LiteralPath $cleanup -PathType Container -ErrorAction Stop) {
+                    $marker=Join-Path $cleanup '.pipeline-run'
+                    if(!(Test-Path -LiteralPath $marker -PathType Leaf -ErrorAction Stop) -or
+                       [IO.File]::ReadAllText($marker) -cne $runId) {
+                        throw 'Staging ownership marker missing or changed. Directory preserved.'
+                    }
+                    Remove-Item -LiteralPath $cleanup -Recurse -Force -ErrorAction Stop
+                }
+            } catch {
+                Write-Warning "Build $($validated.Version) was published. Staging cleanup stopped at $runRoot. $($_.Exception.Message)"
+            }
         }
         Write-Host "`nCOMPLETE: $($validated.Version) is available in the launcher. Choose Check for Updates."
         Write-Host "Logs and build record: $logRoot"
