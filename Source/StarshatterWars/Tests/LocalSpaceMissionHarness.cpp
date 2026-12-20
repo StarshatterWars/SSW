@@ -86,7 +86,7 @@ struct FOrionSalvoReview
         {
             Measuring=true;
             if (auto* Limit=IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
-                Limit->Set(90.f,ECVF_SetByConsole);
+                Limit->Set(FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")) ? 30.f : 90.f,ECVF_SetByConsole);
         }
         if (Wave<OrionExercise::Waves && Elapsed>=6.+.75*Wave)
         {

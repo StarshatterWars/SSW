@@ -16,6 +16,7 @@
 
 #include "Weapon.h"
 #include "WeaponGroup.h"
+#include "PhalanxCannonTurretActor.h"
 #include "SalvoPolicy.h"
 
 // Starshatter / SSW core:
@@ -907,6 +908,7 @@ SimShot* Weapon::FireBarrel(int n)
 
     if (shot) {
         shot->SetSourceWeapon(this);
+        if (CloseIn) APhalanxCannonTurretActor::NotifyRelease(*ship,*this,n);
         if (target && target->GetType()==ESimObject::SHOT)
         {
             shot->AssignInterceptor(static_cast<SimShot*>(target));

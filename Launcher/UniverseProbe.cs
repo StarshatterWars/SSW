@@ -100,7 +100,7 @@ internal static class UniverseProbe
                 "-d3d12","-sm6","-graphicsadapter=0","-ddc=InstalledNoZenLocalFallback",
                 "-ExecCmds=t.MaxFPS 20,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0",
                 "-SSWPerfCapture","-SSWPerfMission=11","-SSWPerfScenario=OrionSalvo",
-                "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=6","-SSWPerfSeconds=12","-SSWOrionSalvo"})
+                "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=6","-SSWPerfSeconds=12","-SSWOrionSalvo","-SSWSalvoFilm"})
                 start.ArgumentList.Add(arg);
         }
         else if (args[1]=="cockpit-gates")

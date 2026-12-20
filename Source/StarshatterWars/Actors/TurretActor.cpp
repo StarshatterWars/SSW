@@ -1,4 +1,5 @@
 #include "TurretActor.h"
+#include "PhalanxCannonTurretActor.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Weapon.h"
@@ -54,6 +55,7 @@ void ATurretActor::SyncFromWeapon(const Weapon& InWeapon,const Ship& InShip)
 
 void ATurretActor::SyncFromWeaponFrame(const Weapon& InWeapon, const Camera& SimShip, const FQuat& DisplayShip)
 {
+    if (auto* Gun=Cast<APhalanxCannonTurretActor>(this)) Gun->UpdateSlides();
     bHasRuntimeMuzzles=true;
     RuntimeMuzzles.SetNum(InWeapon.GetTurretBarrelCount());
     const double ModelScale=InWeapon.Design() && FMath::Abs(InWeapon.Design()->scale)>SMALL_NUMBER ? InWeapon.Design()->scale : 1.0;
