@@ -22,6 +22,39 @@ namespace QuantumTravel
              Current->GetLinks().contains(Destination));
     }
 
+    static Farcaster* PendingGate(Ship* Pilot)
+    {
+        SimRegion* Region = Pilot ? Pilot->GetRegion() : nullptr;
+        if (!Region || Pilot->GetWarpFactor() <= 1.) return nullptr;
+        for (ListIter<Ship> Ships = Region->GetShips(); ++Ships;)
+            if (Farcaster* Gate = Ships->GetFarcaster(); Gate && Gate->CanCancel(Pilot))
+                return Gate;
+        return nullptr;
+    }
+
+    static QuantumDrive* PendingDrive(Ship* Pilot)
+    {
+        QuantumDrive* Drive = Pilot ? Pilot->GetQuantumDrive() : nullptr;
+        return Drive && (Drive->ActiveState() == QuantumDrive::ACTIVE_COUNTDOWN ||
+                         Drive->ActiveState() == QuantumDrive::ACTIVE_PREWARP) ? Drive : nullptr;
+    }
+
+    bool CanAbort(Ship* Pilot)
+    {
+        return PendingDrive(Pilot) || PendingGate(Pilot);
+    }
+
+    bool Abort(Ship* Pilot)
+    {
+        if (Farcaster* Gate = PendingGate(Pilot)) return Gate->CancelJump(Pilot);
+        if (QuantumDrive* Drive = PendingDrive(Pilot))
+        {
+            Drive->CancelJump();
+            return true;
+        }
+        return false;
+    }
+
     bool CanTransfer(SimRegion* Current, SimRegion* Destination, const Ship* Entry, const Ship* Exit)
     {
         if (!Entry && !Exit) return SameSystem(Current, Destination);

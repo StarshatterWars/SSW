@@ -10,6 +10,8 @@ namespace QuantumTravel
     struct FGate { FString Name; FString Destination; double RangeKm = 0; bool Ready = false; };
     bool SameSystem(SimRegion* Current, SimRegion* Destination);
     bool GateRoute(SimRegion* Current, SimRegion* Destination);
+    bool CanAbort(Ship* Pilot);
+    bool Abort(Ship* Pilot);
     bool CanTransfer(SimRegion* Current, SimRegion* Destination, const Ship* Entry, const Ship* Exit);
     bool IsDestination(SimRegion* Current, SimRegion* Destination);
     TArray<SimRegion*> GetRegions(Sim* Simulation, Ship* Pilot);

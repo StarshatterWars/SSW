@@ -273,14 +273,37 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     if(EnemyIFF==Craft->GetIFF() || EnemyIFF<1 || EnemyIFF>3)continue;
     auto* Enemy=ShipDesignRegistry::FindLegacy(FName(*EnemyDesign));if(!Enemy)continue;
     FRandomStream Random(J->GetIntegerField(TEXT("seed")));const int32 Count=2+Random.RandRange(0,2);int32 Spawned=0;
-    for(int32 I=0;I<Count;++I){const FString Name=Prefix+FString::FromInt(I);auto* NPC=S.CreateShip(TCHAR_TO_UTF8(*Name),"",Enemy,Region->GetName(),OtherHand(Origin+FVector(18000+I*1500,2000+I*750,10000)),EnemyIFF);if(!NPC)continue;auto* Attack=new Instruction(EInstruction::Intercept,Craft->GetName());Attack->SetWeaponsFree(1);NPC->AddNavPoint(Attack);++Spawned;}
-    if(!Spawned)continue;J->SetNumberField(TEXT("enemyCount"),Spawned);
-    if(Kind==TEXT("Escort") || Kind==TEXT("Defend"))
+    Ship* ProtectedShip = nullptr;
+    if (Kind == TEXT("Escort") || Kind == TEXT("Defend"))
     {
-     auto* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("Courier")));if(!Design){Release();continue;}const FString Name=Prefix+TEXT("Ward");
-     auto* Ward=Design?S.CreateShip(TCHAR_TO_UTF8(*Name),"",Design,Region->GetName(),OtherHand(Origin+FVector(8000,0,2000)),Craft->GetIFF()):nullptr;
-     if(!Ward){Release();continue;}auto* Route=new Instruction(Region,OtherHand(Origin+FVector(25000,1000,7000)));Route->SetSpeed(150);Route->SetWeaponsFree(0);Ward->AddNavPoint(Route);Ward->SetAutoNav(true);
+     auto* Transport = ShipDesignRegistry::FindLegacy(FName(TEXT("Courier")));
+     if (!Transport) continue;
+     const FString Name = Prefix + TEXT("Ward");
+     ProtectedShip = S.CreateShip(TCHAR_TO_UTF8(*Name),"",Transport,Region->GetName(),OtherHand(Origin+FVector(8000,0,2000)),Craft->GetIFF());
+     if (!ProtectedShip) continue;
+     if (Kind == TEXT("Escort"))
+     {
+      auto* Route = new Instruction(Region,OtherHand(Origin+FVector(25000,1000,7000)));
+      Route->SetSpeed(150);
+      Route->SetWeaponsFree(0);
+      ProtectedShip->AddNavPoint(Route);
+      ProtectedShip->SetAutoNav(true);
+     }
     }
+    for (int32 I=0; I<Count; ++I)
+    {
+     const FString Name = Prefix + FString::FromInt(Spawned);
+     auto* NPC = S.CreateShip(TCHAR_TO_UTF8(*Name),"",Enemy,Region->GetName(),OtherHand(Origin+FVector(18000+I*1500,2000+I*750,10000)),EnemyIFF);
+     if (!NPC) continue;
+     Ship* Target = ProtectedShip && Spawned % 2 == 0 ? ProtectedShip : Craft;
+     auto* Attack = new Instruction(EInstruction::Intercept,Target->GetName());
+     Attack->SetTarget(Target);
+     Attack->SetWeaponsFree(1);
+     NPC->AddNavPoint(Attack);
+     ++Spawned;
+    }
+    if (!Spawned) { Release(); continue; }
+    J->SetNumberField(TEXT("enemyCount"),Spawned);
     J->SetNumberField(TEXT("stage"),1);J->SetStringField(TEXT("status"),TEXT("Defeat the raiders and protect any assigned transport."));
    }
    else if(Stage==1)
@@ -288,7 +311,18 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     int32 Alive=0;for(int32 I=0;I<J->GetIntegerField(TEXT("enemyCount"));++I)if(auto* NPC=S.FindShip(TCHAR_TO_UTF8(*(Prefix+FString::FromInt(I))));NPC && !NPC->IsDead() && !NPC->IsDying())++Alive;
     auto* Ward=S.FindShip(TCHAR_TO_UTF8(*(Prefix+TEXT("Ward"))));
     if((Kind==TEXT("Escort") || Kind==TEXT("Defend")) && (!Ward || Ward->IsDead() || Ward->IsDying())){Release();Journal.Resolve(Pilot,Id,false);J->SetNumberField(TEXT("state"),3);Critical=true;continue;}
-    Complete=Alive==0;if(Complete && Kind==TEXT("Escort"))Complete=FVector::DistSquared(Ward->GetLocation(),Origin+FVector(25000,1000,7000))<FMath::Square(2500.0);
+    Complete = Alive == 0;
+    if (Kind == TEXT("Escort"))
+    {
+     bool Arrived = false;
+     J->TryGetBoolField(TEXT("wardArrived"), Arrived);
+     if (!Arrived && FVector::DistSquared(Ward->GetLocation(),Origin+FVector(25000,1000,7000)) < FMath::Square(2500.0))
+     {
+      Arrived = true;
+      J->SetBoolField(TEXT("wardArrived"),true);
+     }
+     Complete &= Arrived;
+    }
    }
   }
   else if(RequiresLocalRoute(Kind))

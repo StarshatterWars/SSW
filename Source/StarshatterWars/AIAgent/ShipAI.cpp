@@ -16,6 +16,7 @@
 */
 
 #include "ShipAI.h"
+#include "EscortTactics.h"
 #include "Geometry.h"
 
 // Unreal (minimal, for FVector and UE_LOG)
@@ -154,28 +155,9 @@ ShipAI::SetWard(Ship* s)
 
 	ship->SetWard(s);
 
-	FVector form = RandomDirection();
-
-	const float OldY = form.Y;
-	form.Y = form.Z;
-	form.Z = OldY;
-
-	if (FMath::Abs((double)form.X) < 0.5)
-	{
-		form.X = form.X < 0 ? -0.5f : 0.5f;
-	}
-
-	if (ship->IsStarship())
-	{
-		form *= 30e3f;
-	}
-	else
-	{
-		form *= 15e3f;
-		form.Y = 500.0f;
-	}
-
-	SetFormationDelta(form);
+	const FVector form = s ? SSWEscort::Station(ship->GetElementIndex(),
+        s->GetNavigationHullRadius() + ship->GetNavigationHullRadius()) : FVector::ZeroVector;
+    SetFormationDelta(form);
 
 	UE_LOG(LogTemp, VeryVerbose,
 		TEXT("[ShipAI::SetWard] Ship='%hs' Ward='%hs' FormationDelta=%s"),
@@ -1011,7 +993,12 @@ ShipAI::FindObjectiveFormation()
     SimElement* elem = ship->GetElement();
     Ship* lead = elem ? elem->GetShip(1) : nullptr;
     Ship* ward = ship->GetWard();
-    if (!lead || lead == ship)
+    const auto* Radio = ship->GetRadioOrders();
+    const bool Screen = ward && ward != ship && ward->GetRegion() == ship->GetRegion() &&
+        (!Radio || Radio->GetFormation() < INSTRUCTION_FORMATION::DIAMOND);
+    if (Screen)
+        lead = ward;
+    else if (!lead || lead == ship)
     {
         lead = ward;
         if (!lead || lead == ship) { obj_w = ship->GetLocation(); distance = 0.0; return; }
@@ -1031,7 +1018,8 @@ ShipAI::FindObjectiveFormation()
     const auto* Orders = ship->GetRadioOrders();
     const bool bGroupFlight = Orders && Orders->GetFormation() >= INSTRUCTION_FORMATION::DIAMOND &&
         ship->GetFlightPhase() == EOPSMode::ACTIVE && lead->GetFlightPhase() == EOPSMode::ACTIVE;
-    const FVector f = formation_delta * (bGroupFlight ? Orders->GetIntervalScale() : 1.);
+    const FVector f = Screen ? SSWEscort::Station(ship->GetElementIndex(),
+        lead->GetNavigationHullRadius() + ship->GetNavigationHullRadius()) : formation_delta * (bGroupFlight ? Orders->GetIntervalScale() : 1.);
     obj_w += FVector(m(0,0)*f.X + m(1,0)*f.Y + m(2,0)*f.Z,
                      m(0,1)*f.X + m(1,1)*f.Y + m(2,1)*f.Z,
                      m(0,2)*f.X + m(1,2)*f.Y + m(2,2)*f.Z);

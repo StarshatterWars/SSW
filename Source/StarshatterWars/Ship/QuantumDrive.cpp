@@ -196,6 +196,14 @@ QuantumDrive::ExecFrame(double seconds)
 {
 	SimSystem::ExecFrame(seconds);
 
+    if ((active_state == ACTIVE_COUNTDOWN || active_state == ACTIVE_PREWARP) &&
+        (!ship || ship->IsDying() || ship->IsDead() || !IsPowerOn() ||
+         GetStatus() != SYSTEM_STATUS::NOMINAL || !QuantumTravel::SameSystem(ship->GetRegion(), dst_rgn)))
+    {
+        AbortJump();
+        return;
+    }
+
 	if (active_state == ACTIVE_READY)
 		return;
 

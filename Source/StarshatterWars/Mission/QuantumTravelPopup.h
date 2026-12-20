@@ -49,9 +49,13 @@ public:
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Refresh)]]
               +SHorizontalBox::Slot().AutoWidth()
               [SNew(SButton).ButtonStyle(&Red).HAlign(HAlign_Center).VAlign(VAlign_Center)
-                .ContentPadding(FMargin(14,6)).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Abort jump countdown")))
-                .IsEnabled_Lambda([this](){Ship* P=Player();auto* D=P?P->GetQuantumDrive():nullptr;return Operate() && D && (D->ActiveState()==QuantumDrive::ACTIVE_COUNTDOWN || D->ActiveState()==QuantumDrive::ACTIVE_PREWARP);})
-                .OnClicked_Lambda([this](){Ship* P=Player();if(Operate() && P && P->GetQuantumDrive())P->GetQuantumDrive()->CancelJump();Message=TEXT("Quantum countdown aborted; drive discharged.");return FReply::Handled();})
+                .ContentPadding(FMargin(14,6)).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Abort jump before transfer")))
+                .IsEnabled_Lambda([this](){return Operate() && QuantumTravel::CanAbort(Player());})
+                .OnClicked_Lambda([this](){
+                    if (Operate() && QuantumTravel::Abort(Player()))
+                        Message=TEXT("Jump aborted.");
+                    return FReply::Handled();
+                })
                 [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Abort)]]];
         ChildSlot[SNew(SBorder).BorderImage(&FlightPanelStyle::Glass()).Padding(12)[Content]];
     }

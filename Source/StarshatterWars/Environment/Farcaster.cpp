@@ -100,7 +100,7 @@ FVector Farcaster::GetApproachTarget(const FVector& Position) const
 
 bool Farcaster::CanEnter(const Ship& Traveler) const
 {
-    return CanEnterAt(Traveler.GetLocation(), Traveler.GetHeading(), Traveler.GetVelocity());
+    return !AwaitingClearance.Contains(&Traveler) && CanEnterAt(Traveler.GetLocation(), Traveler.GetHeading(), Traveler.GetVelocity());
 }
 
 bool Farcaster::HasValidApproach() const
@@ -158,26 +158,26 @@ Farcaster::ExecFrame(double seconds)
 	if (no_dest)
 		energy = 0.0f;
 
-    // A disappearing link must release the traveler instead of leaving warp latched.
-    if (active_state == QuantumDrive::ACTIVE_PREWARP &&
-        (!jumpship || !dest || !QuantumTravel::CanTransfer(jumpship->GetRegion(), dest->GetRegion(), ship, dest)))
+    for (auto It = AwaitingClearance.CreateIterator(); It; ++It)
     {
-        if (jumpship) { jumpship->SetWarp(1); Ignore(jumpship); jumpship = nullptr; }
-        if (ship && ship->GetRegion())
-            for (int Index=0; Index<ship->GetRegion()->GetShips().size(); ++Index)
-            {
-                Ship* Neighbor = ship->GetRegion()->GetShips()[Index];
-                if (Neighbor && Neighbor->IsDropship() && FVector::Distance(Neighbor->GetLocation(),ship->GetLocation())<5e3)
-                    Neighbor->SetWarp(1);
-            }
-        active_state = QuantumDrive::ACTIVE_READY;
-        warp_fov = 1;
-        if (auto* Effect = AFarcasterEffectActor::FindFor(ship))
-            Effect->ClosePortal();
+        Ship* Traveler = *It;
+        if (!ship || Traveler->GetRegion() != ship->GetRegion() ||
+            FVector::DistSquared(Traveler->GetLocation(), StartPoint()) >= FMath::Square(EntryRange))
+        {
+            Ignore(Traveler);
+            It.RemoveCurrent();
+        }
+    }
+    if (active_state == QuantumDrive::ACTIVE_PREWARP &&
+        (!jumpship || jumpship->IsDead() || jumpship->IsDying() || !IsPowerOn() ||
+         GetStatus() != SYSTEM_STATUS::NOMINAL || !dest ||
+         !QuantumTravel::CanTransfer(jumpship->GetRegion(), dest->GetRegion(), ship, dest)))
+    {
+        ResetEntry();
         return;
     }
 
-	if (active_state == QuantumDrive::ACTIVE_READY && IsPowerOn() && GetStatus() == SYSTEM_STATUS::NOMINAL && energy >= capacity &&
+    if (active_state == QuantumDrive::ACTIVE_READY && IsPowerOn() && GetStatus() == SYSTEM_STATUS::NOMINAL && energy >= capacity &&
 		ship && dest && QuantumTravel::CanTransfer(ship->GetRegion(), dest->GetRegion(), ship, dest)) {
 
 		SimRegion* rgn = ship->GetRegion();
@@ -309,9 +309,44 @@ Farcaster::Arrive(Ship* s)
 
 // +----------------------------------------------------------------------+
 
+bool Farcaster::CanCancel(const Ship* Traveler) const
+{
+    return Traveler && jumpship == Traveler && active_state == QuantumDrive::ACTIVE_PREWARP;
+}
+
+bool Farcaster::CancelJump(Ship* Traveler)
+{
+    if (!CanCancel(Traveler)) return false;
+    ResetEntry();
+    return true;
+}
+
+void Farcaster::ResetEntry()
+{
+    if (jumpship)
+    {
+        jumpship->SetWarp(1);
+        // Retain the observer until this craft leaves the aperture.
+        AwaitingClearance.Add(jumpship);
+        jumpship = nullptr;
+    }
+    if (ship && ship->GetRegion())
+        for (int Index=0; Index<ship->GetRegion()->GetShips().size(); ++Index)
+        {
+            Ship* Neighbor = ship->GetRegion()->GetShips()[Index];
+            if (Neighbor && Neighbor->IsDropship() && FVector::Distance(Neighbor->GetLocation(),ship->GetLocation())<5e3)
+                Neighbor->SetWarp(1);
+        }
+    active_state = QuantumDrive::ACTIVE_READY;
+    warp_fov = 1;
+    if (auto* Effect = AFarcasterEffectActor::FindFor(ship))
+        Effect->ClosePortal();
+}
+
 void Farcaster::SetDest(Ship* Destination)
 {
     if (dest == Destination) return;
+    if (active_state == QuantumDrive::ACTIVE_PREWARP) ResetEntry();
     if (dest) Ignore(dest);
     dest = Destination;
     no_dest = dest == nullptr;
@@ -377,7 +412,9 @@ Farcaster::Orient(const Physical* rep)
 bool
 Farcaster::Update(SimObject* obj)
 {
-	if (obj == dest) { dest = nullptr; no_dest = true; }
+	if (obj && obj->GetType() == ESimObject::SHIP)
+        AwaitingClearance.Remove(static_cast<Ship*>(obj));
+    if (obj == dest) { dest = nullptr; no_dest = true; }
 	if (obj == jumpship) {
         if (auto* Effect = AFarcasterEffectActor::FindFor(ship))
             Effect->ClosePortal();

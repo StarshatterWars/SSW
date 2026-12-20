@@ -27,6 +27,9 @@
 #include "SimContact.h"
 #include "WeaponGroup.h"
 #include "Drive.h"
+#include "Weapon.h"
+#include "QuantumDrive.h"
+#include "EscortTactics.h"
 #include "Sim.h"
 #include "StarSystem.h"
 #include "GameStructs.h"
@@ -80,6 +83,12 @@ FighterTacticalAI::CheckFlightPlan()
 
 	if (navpt) {
 		order = navpt->GetAction();
+        SimObject* Protected = (order == EInstruction::Escort || order == EInstruction::Defend)
+            ? navpt->GetTarget() : nullptr;
+        Ship* Ward = Protected && Protected->GetType() == ESimObject::SHIP ? static_cast<Ship*>(Protected) : nullptr;
+        if (ship_ai)
+            ship_ai->SetWard(Ward && Ward != ship && Ward->GetIFF() == ship->GetIFF() &&
+                Ward->GetRegion() == ship->GetRegion() && !Ward->IsDead() && !Ward->IsDying() ? Ward : nullptr);
 
 		switch (order) {
 		case EInstruction::Launch:
@@ -163,6 +172,43 @@ FighterTacticalAI::CheckFlightPlan()
 
 // +--------------------------------------------------------------------+
 
+namespace SSWEscort
+{
+    SimSystem* SelectFighterAimPoint(Ship* Victim, Ship* Ward)
+    {
+        if (!Victim) return nullptr;
+        // QuantumDrive has a distinct owner field. Resolve ownership on the concrete type.
+        auto Usable = [Victim](auto* Part)
+        {
+            return Part && Part->GetShip() == Victim && Part->IsPowerOn() &&
+                (Part->GetStatus() == SYSTEM_STATUS::NOMINAL || Part->GetStatus() == SYSTEM_STATUS::DEGRADED) &&
+                !Part->GetMountLocation().ContainsNaN() &&
+                FVector::DistSquared(Part->GetMountLocation(), Victim->GetLocation()) <=
+                    FMath::Square(2. * Victim->GetNavigationHullRadius());
+        };
+        QuantumDrive* Jump = Victim->GetQuantumDrive();
+        if (Usable(Jump) && (Jump->ActiveState() == QuantumDrive::ACTIVE_COUNTDOWN ||
+                             Jump->ActiveState() == QuantumDrive::ACTIVE_PREWARP))
+            return Jump;
+        ListIter<WeaponGroup> Groups = Victim->GetWeapons();
+        SimSystem* Gun = nullptr;
+        while (++Groups)
+        {
+            ListIter<Weapon> Weapons = Groups->GetWeapons();
+            while (++Weapons)
+            {
+                if (!Usable(Weapons.value())) continue;
+                if (Ward && Weapons->GetTarget() == Ward) return Weapons.value();
+                if (!Gun) Gun = Weapons.value();
+            }
+        }
+        ListIter<Drive> Engines = Victim->GetDrives();
+        while (++Engines)
+            if (Usable(Engines.value())) return Engines.value();
+        return Gun;
+    }
+}
+
 void
 FighterTacticalAI::SelectTarget()
 {
@@ -172,7 +218,16 @@ FighterTacticalAI::SelectTarget()
 
 	if (target && (target->GetType() == ESimObject::SHIP) &&
 		(Game::GetGameTime() - secondary_selection_time) > THREAT_REACTION_TIME) {
-		SelectSecondaryForTarget((Ship*)target);
+		Ship* Victim = static_cast<Ship*>(target);
+        if (!ship->IsPlayer() && !ship->HasNetworkPilot() && Victim->IsStarship() && ship->GetTarget() == Victim &&
+            Victim->GetIFF() != ship->GetIFF() && !Victim->IsDying() && !Victim->IsDead())
+        {
+            SimSystem* Aim = SSWEscort::SelectFighterAimPoint(Victim, ship->GetWard());
+            ship_ai->SetTarget(Victim, Aim);
+            if (ship->GetSubTarget() != Aim)
+                ship->SetTarget(Victim, Aim);
+        }
+        SelectSecondaryForTarget(Victim);
 		secondary_selection_time = Game::GetGameTime();
 	}
 }
@@ -229,8 +284,10 @@ void FighterTacticalAI::SelectTargetOpportunity()
 	const double MinDist = 5.0e3; // kept for parity (not used in original selection logic)
 
 	// FIGHTERS are primarily anti-air platforms, but may also attack smaller starships:
-	Ship* Ward = nullptr;
-	if (element_index > 1)
+	Ship* Ward = ship->GetWard();
+    const bool Screening = Ward && roe == DEFENSIVE && !ship->IsPlayer() && !ship->HasNetworkPilot();
+    double BestThreat = 0.;
+    if (!Ward && element_index > 1)
 		Ward = ship->GetLeader();
 
 	// commit range for patrol/sweep is 80 Km
@@ -265,15 +322,31 @@ void FighterTacticalAI::SelectTargetOpportunity()
 		// reasonable target?
 		if (ContactShip && (int) ContactShip->GetClassification() <= ClassLimit && !ContactShip->InTransition()) {
 
-			if (!bRogue) {
-				SimObject* TheirTarget = ContactShip->GetTarget();
+			if (!ContactShip->GetLife() || ContactShip->IsDying() || ContactShip->IsDead())
+                continue;
+            if (Screening)
+            {
+                const FVector Offset = ContactShip->GetLocation() - Ward->GetLocation();
+                const bool Closing = FVector::DotProduct(Offset, ContactShip->GetVelocity() - Ward->GetVelocity()) < 0.;
+                const double Score = SSWEscort::Threat(FVector::Dist(ship->GetLocation(), ContactShip->GetLocation()),
+                    Offset.Size(), .5 * ship->Design()->commit_range, ContactShip->GetTarget() == Ward,
+                    ContactShip->GetTarget() == ship || bRogue, Closing, ContactShip == ship_ai->GetTarget());
+                if (Score > BestThreat)
+                {
+                    BestThreat = Score;
+                    PotentialTarget = ContactShip;
+                }
+                continue;
+            }
+            if (!bRogue) {
+                SimObject* TheirTarget = ContactShip->GetTarget();
 
 				// if we are self-defensive, is this contact engaging us?
 				if (roe == SELF_DEFENSIVE && TheirTarget != ship)
 					continue;
 
 				// if we are defending, is this contact engaging us or our ward?
-				if (roe == DEFENSIVE && TheirTarget != ship && TheirTarget != Ward)
+				if (roe == DEFENSIVE && TheirTarget != ship && (!Ward || TheirTarget != Ward))
 					continue;
 			}
 
@@ -324,8 +397,11 @@ void FighterTacticalAI::SelectTargetOpportunity()
 			ship_ai->SetTarget(CurrentShotTarget);
 		}
 		else {
-			ship_ai->SetTarget(PotentialTarget);
-			SelectSecondaryForTarget(PotentialTarget);
+			if (Screening && !PotentialTarget && (ship_ai->GetTarget() || ship->GetTarget()))
+                ship_ai->DropTarget(0.);
+            else if (ship_ai->GetTarget() != PotentialTarget)
+                ship_ai->SetTarget(PotentialTarget);
+            SelectSecondaryForTarget(PotentialTarget);
 		}
 	}
 }

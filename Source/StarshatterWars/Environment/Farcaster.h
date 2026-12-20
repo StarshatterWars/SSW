@@ -22,6 +22,7 @@
 
 // Minimal Unreal include for FVector:
 #include "Math/Vector.h"
+#include "Containers/Set.h"
 
 // +----------------------------------------------------------------------+
 
@@ -49,6 +50,8 @@ public:
 	FVector        EndPoint()           const { return end_point; }
 	FVector        GetApproachTarget(const FVector& Position) const;
 	bool           CanEnter(const Ship& Traveler) const;
+    bool CanCancel(const Ship* Traveler) const;
+    bool CancelJump(Ship* Traveler);
     bool           HasValidApproach() const;
     bool           CanEnterAt(const FVector& Position, const FVector& Heading, const FVector& Velocity) const;
 
@@ -77,6 +80,8 @@ protected:
 	Ship* ship;
 	Ship* dest;
 	Ship* jumpship;
+    TSet<Ship*> AwaitingClearance;
+    void ResetEntry();
 
 	FVector           start_rel = FVector::ZeroVector;
 	FVector           end_rel = FVector::ZeroVector;

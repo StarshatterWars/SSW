@@ -5,6 +5,7 @@
 #include "NiagaraComponent.h"
 #include "QuantumEffectsActor.h"
 #include "QuantumDrive.h"
+#include "EscortTactics.h"
 #include "QuantumTravelPopup.h"
 #include "TravelTransition.h"
 #include "StarSystem.h"
@@ -83,6 +84,7 @@ bool FTravelOwnershipTest::RunTest(const FString& Parameters)
     ShipDesign* Design=ShipDesignRegistry::FindLegacy(FName(TEXT("TravelFixture")));
     StarSystem System("Solus", FVector::ZeroVector);
     FTravelRegionFixture Source(&System,"Source"), Destination(&System,"Destination");
+    Design->quantum_drives.append(new QuantumDrive(QuantumDrive::QUANTUM,100,10));
     Ship* Pilot = new Ship("Travel fixture","",Design,0,0,nullptr,false);
     Source.InsertObject(Pilot); Source.SetPlayerShip(Pilot); Source.AddSelection(Pilot);
     const FVector Location(200,300,400); Pilot->MoveTo(Location);
@@ -109,6 +111,53 @@ bool FTravelOwnershipTest::RunTest(const FString& Parameters)
     Drive.CancelJump();
     TestEqual(TEXT("Cancel resets traveler warp"), Pilot->GetWarpFactor(),1.0);
     TestEqual(TEXT("Cancel discharges drive"), Drive.GetEnergy(),0.0);
+
+    {
+        struct FEntryFixture : Farcaster
+        {
+            FEntryFixture() : Farcaster(100,10) {}
+            void Begin(Ship* Traveler)
+            {
+                jumpship=Traveler;
+                Observe(Traveler);
+                active_state=QuantumDrive::ACTIVE_PREWARP;
+                Traveler->SetWarp(2.);
+            }
+            bool Blocked(Ship* Traveler) const { return AwaitingClearance.Contains(Traveler); }
+        } Gate;
+        Gate.SetShip(Neighbor);
+        Gate.Begin(Pilot);
+        TestFalse(TEXT("Another ship cannot abort entry"),Gate.CancelJump(Neighbor));
+        TestTrue(TEXT("Traveler can abort prewarp"),Gate.CancelJump(Pilot));
+        TestTrue(TEXT("No immediate retrigger in aperture"),Gate.Blocked(Pilot));
+        TestEqual(TEXT("Gate abort restores normal flight"),Pilot->GetWarpFactor(),1.);
+        TestFalse(TEXT("Abort is consumed"),Gate.CancelJump(Pilot));
+        Pilot->MoveTo(Location+FVector(20000,0,0));
+        Gate.ExecFrame(.1);
+        TestFalse(TEXT("Leaving aperture releases lockout"),Gate.Blocked(Pilot));
+        Pilot->MoveTo(Location);
+        Gate.Begin(Pilot);
+        Gate.ExecFrame(.1);
+        TestEqual(TEXT("Missing exit interrupts transit"),Pilot->GetWarpFactor(),1.);
+    }
+    QuantumDrive* Mounted = Pilot->GetQuantumDrive();
+    if (!TestNotNull(TEXT("Installed quantum drive"),Mounted)) return false;
+    Pilot->MoveTo(FVector::ZeroVector);
+    Mounted->SetDestination(&Destination,FVector::ZeroVector);
+    TestTrue(TEXT("Installed drive starts countdown"),Mounted->Engage());
+    TestTrue(TEXT("Charging drive is an aim point"),SSWEscort::SelectFighterAimPoint(Pilot,Neighbor)==Mounted);
+    TestTrue(TEXT("Travel UI permits cancellation"),QuantumTravel::CanAbort(Pilot));
+    TestTrue(TEXT("Travel UI cancels countdown"),QuantumTravel::Abort(Pilot));
+    TestFalse(TEXT("Idle drive no longer targeted"),SSWEscort::SelectFighterAimPoint(Pilot,Neighbor)==Mounted);
+    TestFalse(TEXT("Idle cancellation rejected"),QuantumTravel::Abort(Pilot));
+    Pilot->MoveTo(Location);
+    QuantumDrive Damaged(QuantumDrive::QUANTUM,100,10);
+    Damaged.SetShip(Pilot);
+    Damaged.SetDestination(&Destination,FVector::ZeroVector);
+    TestTrue(TEXT("Second countdown starts"),Damaged.Engage());
+    Damaged.SetDestination(nullptr,FVector::ZeroVector);
+    Damaged.ExecFrame(.1);
+    TestEqual(TEXT("Lost destination discharges countdown"),Damaged.GetEnergy(),0.0);
 
     Source.SetPlayerShip(Pilot);
     Pilot->SetIFF(1);

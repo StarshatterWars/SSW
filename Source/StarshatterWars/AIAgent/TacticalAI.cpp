@@ -612,8 +612,9 @@ TacticalAI::SelectTarget()
 		{
 			CheckTarget();
 
-			if (ship->GetClassification() != CLASSIFICATION::CORVETTE &&
-				ship->GetClassification() != CLASSIFICATION::FRIGATE)
+			if (!(roe == DEFENSIVE && ship->GetWard() && !ship->IsStarship() && !ship->IsPlayer() && !ship->HasNetworkPilot()) &&
+                ship->GetClassification() != CLASSIFICATION::CORVETTE &&
+                ship->GetClassification() != CLASSIFICATION::FRIGATE)
 			{
 				UE_LOG(LogTemp, VeryVerbose,
 					TEXT("[TacticalAI::SelectTarget] KEEP existing target Ship='%hs' Target='%hs'"),

@@ -4,6 +4,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "DynamicMissionAI.h"
+#include "EscortTactics.h"
+#include "Instruction.h"
 #include "AgentAI.h"
 #include "ShipyardAI.h"
 #include "ShipDesignRegistry.h"
@@ -19,6 +21,27 @@
 #include "EconomyRuntime.h"
 #include "TransactionAI.h"
 #include "Serialization/JsonSerializer.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScreenTacticsTest,"Starshatter.Agents.ScreenTactics",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FScreenTacticsTest::RunTest(const FString&)
+{
+    using namespace SSWEscort;
+    for (int32 I=1; I<=12; ++I)
+    {
+        const FVector Slot=Station(I,3000.);
+        TestTrue(TEXT("Screen clears hull"),Slot.Size()>3000.);
+        for(int32 K=1; K<I; ++K)
+            TestTrue(TEXT("Stations separated"), FVector::Dist(Slot,Station(K,3000.))>800.);
+    }
+    TestTrue(TEXT("Ward attacker outranks nearby dogfight"), Threat(12000,11000,20000,true,false,false,false)>
+        Threat(100,100,20000,false,true,true,true));
+    TestTrue(TEXT("Closing threat intercepted"), Threat(5000,4500,20000,false,false,true,false)>0);
+    TestEqual(TEXT("Passing contact ignored"), Threat(5000,4500,20000,false,false,false,false),0.);
+    TestEqual(TEXT("Avoid chase away from ward"), Threat(5000,21000,20000,true,false,true,false),0.);
+    TestTrue(TEXT("Keep similar current target"), Threat(5000,4500,20000,true,false,true,true)>
+        Threat(4900,4400,20000,true,false,true,false));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDynamicFactionGateTest,"Starshatter.Agents.DynamicFactionIsolation",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FDynamicFactionGateTest::RunTest(const FString&)
 {
@@ -159,8 +182,27 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
    Craft->SetFlightPhase(EOPSMode::ACTIVE);DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
    const FString Prefix=FString::Printf(TEXT("Job%d-"),Id);TArray<Ship*> Enemies;Ship* Ward=nullptr;
    for(ListIter<Ship> Ships=Region->GetShips();++Ships;)if(FString(UTF8_TO_TCHAR(Ships->GetName())).StartsWith(Prefix)){if(Ships->GetIFF()!=Craft->GetIFF())Enemies.Add(Ships.value());else Ward=Ships.value();}
-   TestTrue(TEXT("Combat objectives create actual hostiles"),Enemies.Num()>=2);for(auto* Enemy:Enemies)S.DestroyShip(Enemy);
-   if(Ward && Kind==TEXT("Escort"))Ward->MoveTo(FVector(25000,1000,7000));DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+   TestTrue(TEXT("Combat objectives create actual hostiles"),Enemies.Num()>=2);
+   if (Kind==TEXT("Escort") || Kind==TEXT("Defend"))
+   {
+    TestNotNull(TEXT("Transport spawned before raiders"),Ward);
+    bool ThreatensWard=false, ThreatensPilot=false;
+    for (Ship* Enemy:Enemies)
+    {
+     Instruction* Order=Enemy->GetNextNavPoint();
+     ThreatensWard |= Order && Ward && Order->GetTarget()==Ward;
+     ThreatensPilot |= Order && Order->GetTarget()==Craft;
+    }
+    TestTrue(TEXT("Raid splits between transport and pilot"), ThreatensWard && ThreatensPilot);
+    if (Ward && Kind==TEXT("Escort"))
+    {
+     Ward->MoveTo(FVector(25000,1000,7000));
+     DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+     Ward->MoveTo(FVector(32000,1000,7000));
+    }
+   }
+   for(auto* Enemy:Enemies)S.DestroyShip(Enemy);
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
   }
   TestTrue(FString(Key)+TEXT(" completes through simulation objective handler"),Journal.IsCompleted(Pilot,Id));const int64 Paid=TransactionAI::Balance(P.Economy);TestTrue(TEXT("Completion credits paid and bond refunded"),Paid>1000000);TestEqual(TEXT("Promotion points awarded"),P.PlayerPoints,25);
   if (Rescue)
