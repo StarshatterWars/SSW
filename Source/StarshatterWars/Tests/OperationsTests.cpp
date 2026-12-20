@@ -547,6 +547,10 @@ bool FSSWPointDefense::RunTest(const FString&)
     Turret.SetTarget(Incoming,nullptr);
     TestTrue(TEXT("Point defense can actually designate missile"),Turret.GetTarget()==Incoming);
     Guard->AssignInterceptor(Incoming);
+    TestTrue(TEXT("Another mount on the same side sees covering fire"),Incoming->HasDefenseCover(1));
+    TestFalse(TEXT("Enemy does not inherit the reservation"),Incoming->HasDefenseCover(2));
+    Incoming->ExecFrame(.3);
+    TestFalse(TEXT("A stale defensive assignment expires"),Incoming->HasDefenseCover(1));
     Turret.SetTarget(Guard,nullptr);
     TestTrue(TEXT("No lock on friendly bolt"),Turret.GetTarget()==Incoming);
     ShipDesign EscortHull;
@@ -634,6 +638,277 @@ bool FSSWLinkDamage::RunTest(const FString&)
     Blue.GetComputers().clear();
     Blue.Use(nullptr);
     Blue.SetRegion(nullptr);
+    return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR && !UE_BUILD_SHIPPING
+#include "OrionDefenseExercise.h"
+#include "Engine/DataTable.h"
+#include "Game.h"
+#include "GameStructs.h"
+#include "GameStructs_System.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
+#include "ShipDesignRegistry.h"
+#include "ShipDesign.h"
+#include "WeaponDesignRegistry.h"
+#include "WeaponGroup.h"
+#include "Weapon.h"
+#include "SimContact.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionMissileScreen, "Starshatter.Operations.Combat.OrionSalvo",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionMissileScreen::RunTest(const FString&)
+{
+    const auto* Hulls = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_ShipDesign.DT_ShipDesign"));
+    const auto* Arms = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_WeaponDesign.DT_WeaponDesign"));
+    const auto* OOB = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_CombatGroup.DT_CombatGroup"));
+    if (!Hulls || !Arms || !OOB) return false;
+    const auto* Group=OOB->FindRow<FS_CombatGroup>(TEXT("4th CVBG [Orion]"),TEXT("Salvo"));
+    if (!Group || !TestEqual(TEXT("Orion and four escorts"),Group->Unit.Num(),5)) return false;
+    const auto Previous = ShipDesignRegistry::GetAll();
+    const auto PreviousArms = WeaponDesignRegistry::GetAll();
+    ON_SCOPE_EXIT {
+        ShipDesignRegistry::Clear();
+        WeaponDesignRegistry::Clear();
+        for (const auto& Pair : PreviousArms) WeaponDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);
+        for (const auto& Pair : Previous) ShipDesignRegistry::RegisterDesign(Pair.Key,Pair.Value);
+    };
+    for (const auto& Pair:Arms->GetRowMap())
+        WeaponDesignRegistry::RegisterDesign(Pair.Key,*reinterpret_cast<const FWeaponDesign*>(Pair.Value));
+    auto* Round = WeaponDesignRegistry::FindLegacy("Hammer");
+    if (!TestNotNull(TEXT("Inbound Hammer"),Round)) return false;
+    ShipDesign Hostile; Hostile.type=int(CLASSIFICATION::DESTROYER); Hostile.radius=50.; Hostile.integrity=500.;
+    Ship Attacker("Raid","",&Hostile,2,0,nullptr,false);
+    struct FRange : SimRegion { using SimRegion::SimRegion; using SimRegion::UpdateShots; };
+    FRange Area(nullptr,"Orion range",SimRegion::REAL_SPACE);
+    Attacker.SetRegion(&Area);
+    Attacker.MoveTo(FVector(0.,0.,30000.));
+    Ship* Carrier=nullptr;
+    TArray<TPair<Ship*,Weapon*>> Batteries;
+    const FVector Offsets[]={{0,0,0},{3000,0,0},{-3000,0,0},{0,0,-3500},{0,0,3500}};
+    for (int I=0; I<Group->Unit.Num(); ++I)
+    {
+        const auto& Unit=Group->Unit[I];
+        const FName Key(*Unit.UnitDesign);
+        const auto* Row=Hulls->FindRow<FShipDesign>(Key,TEXT("Orion exercise"));
+        if (!Row) return false;
+        ShipDesignRegistry::RegisterDesign(Key,*Row);
+        auto* Hull=ShipDesignRegistry::FindLegacy(Key);
+        if (!Hull) return false;
+        auto* Vessel=new Ship(TCHAR_TO_UTF8(*Unit.UnitName),TCHAR_TO_UTF8(*Unit.UnitRegnum),Hull,1,0,nullptr,false);
+        Area.InsertObject(Vessel);
+        Vessel->MoveTo(Offsets[I]);
+        Vessel->SetEMCON(3);
+        if (Unit.UnitName==TEXT("Orion")) Carrier=Vessel;
+        ListIter<WeaponGroup> Groups=Vessel->GetWeapons();
+        while (++Groups)
+        {
+            ListIter<Weapon> Guns=Groups->GetWeapons();
+            while (++Guns)
+            {
+                Weapon* Gun=Guns.value();
+                if (!Gun->CanTarget(uint32(CLASSIFICATION::DRONE))) continue;
+                Gun->SetPowerOn();
+                Gun->SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+                Batteries.Emplace(Vessel,Gun);
+            }
+        }
+    }
+    if (!TestNotNull(TEXT("Orion"), Carrier)) return false;
+    auto* Cannon=WeaponDesignRegistry::FindLegacy("Phalanx Cannon");
+    if (!TestNotNull(TEXT("Phalanx design"),Cannon)) return false;
+    {
+        struct FTestBattery : Weapon
+        {
+            using Weapon::Weapon;
+            using Weapon::CanLockPoint;
+            using Weapon::ZeroAim;
+            using Weapon::FireBarrel;
+        };
+        FVector Port=FVector::ZeroVector;
+        FTestBattery Battery(Cannon,1,&Port);
+        Battery.SetOwner(Carrier);
+        Battery.SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+        Battery.Orient(Carrier);
+        Battery.ZeroAim();
+        double Az=0., El=0.;
+        const FVector Forward=Carrier->GetCam().vpn()*4000.;
+        TestTrue(TEXT("Forward vector in arc"),Battery.CanLockPoint(Forward,Az,El));
+        TestFalse(TEXT("Stern vector out of arc"),Battery.CanLockPoint(-Forward,Az,El));
+        TestFalse(TEXT("Broadside seam out of arc"),Battery.CanLockPoint(Carrier->GetCam().vrt()*4000.,Az,El));
+        SimShot Threat(Forward,Carrier->GetCam(),Round,&Attacker);
+        Threat.SetRegion(&Area);
+        Battery.SetTarget(&Threat,nullptr);
+        Battery.Track(&Threat,nullptr);
+        Battery.SetPowerOff();
+        TestNull(TEXT("Unpowered Phalanx cannot fire"),Battery.FireBarrel(0));
+        TestEqual(TEXT("Suppressed fire creates no heat"),Battery.GetDefenseHeat(),0.f);
+        Battery.SetPowerOn();
+        Battery.SetTarget(&Attacker,nullptr);
+        Attacker.MoveTo(Forward);
+        TestNull(TEXT("Point defence saves belts for ordnance"),Battery.FireBarrel(0));
+        Attacker.MoveTo(FVector(0.,0.,30000.));
+        Battery.SetTarget(nullptr,nullptr);
+    }
+    TestTrue(TEXT("Phalanx effective flight distance"),FMath::IsNearlyEqual(
+        double(Cannon->speed)*Cannon->life,5000.,.01));
+    int Intercepts=0, Pulses=0, Releases=0, CoolingFrames=0, Penetrations=0, Phalanx=0, Mk7=0;
+    int CoveredFrames=0;
+    TestTrue(TEXT("Fast traverse"), FMath::IsNearlyEqual(double(Cannon->slew_rate),FMath::DegreesToRadians(240.),.001));
+    {
+        FVector Mount=FVector::ZeroVector;
+        Weapon TestMount(Cannon,1,&Mount);
+        TestMount.SetOwner(Carrier);
+        TestMount.Orient(Carrier);
+        TestMount.SetPowerOn();
+        TestMount.SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+        auto* Missile=new SimShot(FVector::ZeroVector,Carrier->GetCam(),Round,&Attacker);
+        Area.InsertObject(Missile);
+        Missile->SeekTarget(Carrier);
+        static_cast<SeekerAI*>(Missile->GetDirector())->SetDelay(0.);
+        auto* Track=new SimContact(Missile,0.f,1.f);
+        Area.GetTrackList(1).append(Track);
+        auto Acquires=[&](double Meters)
+        {
+            Missile->MoveTo(Carrier->GetCam().vpn()*Meters);
+            Track->UpdateTrack();
+            TestMount.SelectTarget();
+            return TestMount.GetTarget()==Missile;
+        };
+        TestFalse(TEXT("Phalanx holds distant missiles for outer defences"),Acquires(5100));
+        TestTrue(TEXT("Phalanx acquires within five kilometres"),Acquires(4800));
+        TestFalse(TEXT("Phalanx observes muzzle safety margin"),Acquires(100));
+        Missile->SetLife(0);
+        Area.UpdateShots(.01);
+    }
+    int Ready=0,Reserve=0;
+    for (ListIter<WeaponGroup> Groups=Carrier->GetWeapons(); ++Groups;)
+    {
+        Reserve+=Groups->GetPhalanxReserve();
+        for (ListIter<Weapon> Gun=Groups->GetWeapons(); ++Gun;)
+            if (Gun->Design()==Cannon) Ready+=Gun->Ammo();
+    }
+    TestEqual(TEXT("Orion ready rounds"),Ready,1200);
+    TestEqual(TEXT("Orion armory rounds"),Reserve,10800);
+    {
+        WeaponGroup Armory("Phalanx test");
+        auto* A=new Weapon(Cannon,0,nullptr);
+        auto* B=new Weapon(Cannon,0,nullptr);
+        Armory.AddWeapon(A);
+        Armory.AddWeapon(B);
+        TestEqual(TEXT("Two mounts pool eighteen spare belts"),Armory.GetPhalanxReserve(),5400);
+        TestEqual(TEXT("Cannot overfill a ready belt"),Armory.LoadPhalanxBelt(*A),0);
+        for (int Belt=0; Belt<18; ++Belt)
+        {
+            A->SetAmmo(0);
+            TestEqual(TEXT("Hot sector can draw from shared pool"),Armory.LoadPhalanxBelt(*A),300);
+        }
+        B->SetAmmo(0);
+        TestEqual(TEXT("No phantom replenishment"),Armory.LoadPhalanxBelt(*B),0);
+        TestEqual(TEXT("Spent magazine"),Armory.GetPhalanxReserve(),0);
+    }
+    int Mk7Start=0;
+    for (const auto& Pair:Batteries)
+        if (Pair.Value->Design()->name=="Mk7 Interceptor") Mk7Start+=Pair.Value->Ammo();
+    TestEqual(TEXT("Six full Mk7 rails"),Mk7Start,120);
+    constexpr double Step=1./60.;
+    TArray<double> Ms;
+    for (int Frame=0; Frame<600; ++Frame)
+    {
+        const double Start=FPlatformTime::Seconds();
+        const auto First=Area.LastCombatSequence();
+        if (Frame%45==0 && Frame/45<OrionExercise::Waves)
+        {
+            OrionExercise::Launch(Area,Attacker,*Carrier,*Round,Frame/45);
+            for (auto* Shot:Area.GetProjectiles())
+            {
+                if (Shot->Owner()!=&Attacker || Shot->GetLife()<=0 || Carrier->FindContact(Shot)) continue;
+                auto* Fix=new SimContact(Shot,0.f,1.f);
+                Fix->UpdateTrack();
+                Area.GetTrackList(1).append(Fix);
+            }
+        }
+        for (const auto& Pair:Batteries)
+        {
+            auto* Gun=Pair.Value;
+            Gun->Orient(Pair.Key);
+            Gun->Distribute(Gun->Design()->recharge_rate*Step,Step);
+            Gun->ExecFrame(Step);
+            if (Gun->IsDefenseCooling()) ++CoolingFrames;
+        }
+        Area.UpdateShots(Step);
+        for (auto* Shot:Area.GetProjectiles())
+        {
+            if (Shot->GetLife()<=0) continue;
+            if (Shot->Owner()==&Attacker)
+            {
+                if (Shot->HasDefenseCover(1)) ++CoveredFrames;
+                if (FVector::DistSquared(Shot->GetLocation(),Carrier->GetLocation()) < 1100.*1100.)
+                {
+                    ++Penetrations;
+                    Shot->SetLife(0);
+                }
+            }
+            else if (Shot->TryIntercept())
+            {
+                ++Intercepts;
+                if (Shot->IsBeam()) ++Pulses;
+                if (Shot->GetDesign()->name=="Phalanx Cannon") ++Phalanx;
+                if (Shot->GetDesign()->name=="Mk7 Interceptor") ++Mk7;
+            }
+        }
+        for (uint64 N=First+1; N<=Area.LastCombatSequence(); ++N)
+            if (const auto* Event=Area.CombatRecord(N); Event && Event->Kind==SimRegion::ECombatKind::Release) ++Releases;
+        Ms.Add((FPlatformTime::Seconds()-Start)*1000.);
+    }
+    int Mk7End=0;
+    for (const auto& Pair:Batteries)
+        if (Pair.Value->Design()->name=="Mk7 Interceptor") Mk7End+=Pair.Value->Ammo();
+    AddInfo(FString::Printf(TEXT("Defensive kills Phalanx=%d Mk7=%d (%d launched)"),Phalanx,Mk7,Mk7Start-Mk7End));
+    Ms.Sort();
+    AddInfo(FString::Printf(TEXT("Orion screen: 128 inbound, %d batteries, %d releases, %d intercepted (%d laser), %d crossed 1100 m, %d cooling battery frames, simulation CPU p95 %.3f ms max %.3f ms"),
+        Batteries.Num(),Releases,Intercepts,Pulses,Penetrations,CoolingFrames,Ms[569],Ms.Last()));
+    TestTrue(TEXT("Interceptor reservations recorded"),CoveredFrames>0);
+    TestTrue(TEXT("Fleet fires"),Releases>0);
+    TestTrue(TEXT("Phalanx intercepts inside the screen"),Phalanx>0);
+    TestTrue(TEXT("Sustained fire triggers thermal shutdown"),CoolingFrames>0);
+    int Live=0, ReadyAfter=0;
+    for (auto* Shot : Area.GetProjectiles())
+        if (Shot->GetLife()>0 && Shot->Owner()==&Attacker) ++Live;
+    for (ListIter<WeaponGroup> Groups=Carrier->GetWeapons(); ++Groups;)
+        for (ListIter<Weapon> Gun=Groups->GetWeapons(); ++Gun;)
+            if (Gun->Design()==Cannon) ReadyAfter+=Gun->Ammo();
+    AddInfo(FString::Printf(TEXT("Tracking: %d live inbound rounds at cutoff. Orion fired %d Phalanx rounds."),Live,Ready-ReadyAfter));
+    TestTrue(TEXT("Orion spent ready ammunition"), ReadyAfter<Ready);
+    TestEqual(TEXT("Account for every round"),Intercepts+Penetrations+Live,OrionExercise::Waves*OrionExercise::PerWave);
+    bool TestedFeed=false;
+    for (ListIter<WeaponGroup> Groups=Carrier->GetWeapons(); ++Groups && !TestedFeed;)
+    {
+        for (ListIter<Weapon> Gun=Groups->GetWeapons(); ++Gun;)
+        {
+            if (Gun->Design()!=Cannon) continue;
+            Gun->SetTarget(nullptr,nullptr);
+            Gun->SetFiringOrders(WeaponsOrders::MANUAL);
+            Gun->SetAmmo(1);
+            const int Before=Groups->GetPhalanxReserve();
+            Gun->ExecFrame(5.);
+            TestNotNull(TEXT("Release final belt round"),Gun->NetFirePrimary(nullptr,nullptr,2));
+            TestEqual(TEXT("Batched fire stops at belt change"),Gun->Ammo(),300);
+            TestEqual(TEXT("Debit one belt"),Groups->GetPhalanxReserve(),Before-300);
+            TestNull(TEXT("Feeding blocks another release"),Gun->NetFirePrimary(nullptr,nullptr,1));
+            Gun->ExecFrame(3.9);
+            TestNull(TEXT("Still feeding before four seconds"),Gun->NetFirePrimary(nullptr,nullptr,1));
+            Gun->ExecFrame(.11);
+            TestNotNull(TEXT("Release resumes after feed"),Gun->NetFirePrimary(nullptr,nullptr,1));
+            TestEqual(TEXT("Resumed release costs one round"),Gun->Ammo(),299);
+            TestedFeed=true;
+            break;
+        }
+    }
+    TestTrue(TEXT("Exercised a carrier mount"),TestedFeed);
     return true;
 }
 #endif

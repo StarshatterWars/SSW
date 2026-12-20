@@ -57,6 +57,7 @@ public:
     const Weapon* GetSourceWeapon() const { return source_weapon; }
     void AssignInterceptor(SimShot* Incoming);
     bool TryIntercept();
+    bool HasDefenseCover(int Iff) const { return DefenseIFF == Iff && DefenseHold > 0.f; }
     void SetBoltAssistTarget(Ship* Target);
     void BeginRackRelease(const FVector& CarrierVelocity, const FVector& CarrierUp);
     bool IsReleasingFromRack() const { return RackReleaseRemaining > 0.0; }
@@ -128,6 +129,9 @@ protected:
     bool bMiningContact = false;
     double RackReleaseRemaining = 0.0;
     SimShot* InterceptTarget=nullptr;
+    // Simulation seconds until an in-flight defensive round should have arrived.
+    float DefenseHold = 0.f;
+    int DefenseIFF = -1;
     Ship* BoltAssistTarget = nullptr;
     void SteerAssistedBolt(double Seconds);
 

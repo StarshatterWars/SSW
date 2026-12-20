@@ -273,6 +273,14 @@ void SimShot::AssignInterceptor(SimShot* Incoming)
         Incoming->IsDecoy() || !Incoming->GetDesign() || !Incoming->GetDesign()->guided ||
         Incoming->GetDesign()->probe || Incoming->GetDesign()->decoy_type || Incoming->GetDesign()->damage<=0 ||
         !(design->target_type & static_cast<uint32>(CLASSIFICATION::DRONE))) return;
+    if (GetIFF() != Incoming->GetIFF())
+    {
+        const double Flight = beam ? 0.0 : FVector::Distance(GetLocation(), Incoming->GetLocation()) /
+            FMath::Max(1.0, double(design->speed));
+        // A miss must not suppress close-in backup all the way to impact.
+        Incoming->DefenseIFF = GetIFF();
+        Incoming->DefenseHold = FMath::Clamp(float(Flight + .04), .04f, primary ? .25f : .65f);
+    }
     InterceptTarget=Incoming;
     Observe(Incoming);
 }
@@ -283,12 +291,22 @@ bool SimShot::TryIntercept()
     if (!Incoming || !GetRegion() || Incoming->GetRegion()!=GetRegion() || Incoming->GetLife()<=0 ||
         life<=0 || !IsArmed() || GetIFF()==Incoming->GetIFF() || Damage()<=0 ||
         (Sim::GetSim() && !Sim::GetSim()->HasSimulationAuthority())) return false;
-    // Relative swept motion for bolts, instantaneous ray for a beam. Only
-    // test the assigned contact, never all missile/projectile pairs.
-    const FVector Start=origin-(beam?Incoming->GetLocation():Incoming->GetOrigin());
-    const FVector End=GetLocation()-Incoming->GetLocation();
-    if (FMath::PointDistToSegmentSquared(FVector::ZeroVector,Start,End)>FMath::Square(Incoming->GetRadius()))
+    // A pulse persists across the incoming round's frame of motion. A bolt
+    // instead needs simultaneous overlap, computed in relative coordinates.
+    const double RadiusSq = FMath::Square(Incoming->GetRadius());
+    if (beam)
+    {
+        FVector OnBeam, OnRound;
+        FMath::SegmentDistToSegmentSafe(origin, GetLocation(), Incoming->GetOrigin(),
+            Incoming->GetLocation(), OnBeam, OnRound);
+        if (FVector::DistSquared(OnBeam, OnRound) > RadiusSq) return false;
+    }
+    else if (FMath::PointDistToSegmentSquared(FVector::ZeroVector,
+        origin-Incoming->GetOrigin(), GetLocation()-Incoming->GetLocation()) > RadiusSq)
         return false;
+    if (auto* WorldSim = Sim::GetSim())
+        WorldSim->CreateExplosion(Incoming->GetLocation(), Incoming->GetVelocity(),
+            EExplosionType::SHOT_BLAST, 1.f, 1.f, GetRegion());
     Incoming->SeekTarget(nullptr);
     Incoming->SetLife(0);
     GetRegion()->RecordCombat(SimRegion::ECombatKind::Intercept,owner?owner->GetIdentity():0,
@@ -342,6 +360,7 @@ SimShot::ExecFrame(double seconds)
     BeamDamageSeconds=Game::Paused()?0.0:FMath::Max(0.0,seconds);
 	altitude_agl = -1.0e6f;
 
+    if (DefenseHold > 0.f) DefenseHold -= float(BeamDamageSeconds);
     // Flicker is presentation-owned; it must not allocate sprites or consume the simulation RNG.
 	if (Game::Paused())
 		return;

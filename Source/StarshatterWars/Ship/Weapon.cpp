@@ -15,6 +15,7 @@
 */
 
 #include "Weapon.h"
+#include "WeaponGroup.h"
 #include "SalvoPolicy.h"
 
 // Starshatter / SSW core:
@@ -127,6 +128,7 @@ Weapon::Weapon(WeaponDesign* d, int nmuz, FVector* muzzles, double az, double el
     aim_el_max = design->aim_el_max;
     aim_el_min = design->aim_el_min;
     aim_el_rest = design->aim_el_rest;
+    if (design->beam && nbarrels > 0) beams = new SimShot*[nbarrels]();
 }
 
 // +----------------------------------------------------------------------+
@@ -341,6 +343,11 @@ void Weapon::SetAmmo(int a)
 void Weapon::ExecFrame(double seconds)
 {
     SimSystem::ExecFrame(seconds);
+    if (DefenseHeat > 0.f && seconds > 0 && !Game::Paused())
+    {
+        DefenseHeat = FMath::Max(0.f, DefenseHeat - float(seconds) * .24f);
+        if (DefenseHeat <= .35f) DefenseCooling = false;
+    }
 
     if (refire > 0)
         refire -= (float)seconds;
@@ -351,7 +358,7 @@ void Weapon::ExecFrame(double seconds)
     if (!ship)
         return;
 
-    if (orders == WeaponsOrders::POINT_DEFENSE && enabled)
+    if (orders == WeaponsOrders::POINT_DEFENSE && enabled && !DefenseCooling)
         SelectTarget();
 
     // Destroyed or disabled weapons drop any live beams immediately.
@@ -373,6 +380,9 @@ void Weapon::ExecFrame(double seconds)
     }
 
     if (design->self_aiming) {
+        // Point defence advances with the authoritative simulation, even without a UI clock.
+        if (orders == WeaponsOrders::POINT_DEFENSE)
+            aim_time = Game::GetGameTime() - uint32(FMath::Clamp(seconds * 1000., 0., 1000.));
         Track(target, subtarget);
     }
     else if (turret) {
@@ -558,18 +568,20 @@ void Weapon::SelectTarget()
         ZeroAim();
 
         ListIter<SimContact> contact = ship->GetContactList();
+        const bool CloseIn = (design->name == "Phalanx Cannon") != 0;
 
         // lock onto any threatening shots first (if we can):
         if (design->target_type & (int)CLASSIFICATION::DRONE) {
             while (++contact) {
                 SimShot* c_shot = contact->GetShot();
 
-                if (c_shot && contact->Threat(ship)) {
+                if (c_shot && c_shot->GetLife() > 0 && !c_shot->HasDefenseCover(ship->GetIFF()) &&
+                    contact->Threat(ship)) {
                     // distance from self to target:
                     double distance = FVector(c_shot->GetLocation() - muzzle_pts[0]).Length();
 
-                    if (distance > design->min_range &&
-                        distance < design->max_range &&
+                    if (distance >= design->min_range &&
+                        distance <= design->max_range &&
                         distance < dist)
                     {
                         // check aim basket:
@@ -584,10 +596,10 @@ void Weapon::SelectTarget()
             }
         }
 
-        // lock onto a threatening ship only if it is (much) closer:
+        // Reserve close-in belts for incoming ordnance during point defence.
         dist *= 0.2;
         contact.reset();
-        while (++contact) {
+        while (!(CloseIn && orders == WeaponsOrders::POINT_DEFENSE) && ++contact) {
             Ship* c_ship = contact->GetShip();
             if (!c_ship) continue;
 
@@ -699,11 +711,15 @@ SimShot* Weapon::Fire()
 
         // The authoritative simulation creates gun and missile shots.
         if (active_barrel < 0) {
-            for (int i = 0; i < nbarrels; i++)
+            for (int i = 0; i < nbarrels; i++) {
+                const bool LastRound = ammo == 1 && design->name == "Phalanx Cannon";
                 shot = FireBarrel(i);
+                if (LastRound && shot) break;
+            }
         }
         else {
-            shot = FireBarrel(active_barrel++);
+            shot = FireBarrel(active_barrel);
+            ++active_barrel;
 
             if (active_barrel >= nbarrels) {
                 active_barrel = 0;
@@ -730,6 +746,12 @@ SimShot* Weapon::NetFirePrimary(SimObject* tgt, SimSystem* sub, int count)
     if (!ship || !design || nbarrels <= 0 || count <= 0 || !IsPrimary() || Game::Paused())
         return shot;
 
+    // A batched release may not spill into the next belt during the feed delay.
+    if (design->name == "Phalanx Cannon")
+    {
+        if (ammo <= 0 || refire > 0) return nullptr;
+        count = FMath::Min(count, ammo);
+    }
     if (active_barrel < 0 || active_barrel >= nbarrels)
         active_barrel = 0;
 
@@ -786,7 +808,7 @@ SimShot* Weapon::NetFireSecondary(SimObject* tgt, SimSystem* sub, DWORD objid)
 
 SimShot* Weapon::FireBarrel(int n)
 {
-    if (!ship || !design || n < 0 || n >= nbarrels)
+    if (!ship || !design || n < 0 || n >= nbarrels || (ammo == 0 && design->name == "Phalanx Cannon"))
         return nullptr;
 
     const FVector& base_vel = ship->GetVelocity();
@@ -797,6 +819,13 @@ SimShot* Weapon::FireBarrel(int n)
     if (!region || Game::Paused() || (Simulation && !Simulation->HasSimulationAuthority()))
         return nullptr;
 
+    const bool Defending = target && target->GetType() == ESimObject::SHOT;
+    if (Defending)
+    {
+        const auto* Incoming = static_cast<const SimShot*>(target);
+        if (DefenseCooling || Incoming->GetLife() <= 0 || Incoming->HasDefenseCover(ship->GetIFF()))
+            return nullptr;
+    }
     // Check each barrel as earlier barrels in a ripple may have filled the allocation.
     if (target && target->GetType() == ESimObject::SHIP && orders != WeaponsOrders::POINT_DEFENSE &&
         !SSWSalvo::AuthorizeAISalvo(ship, static_cast<Ship*>(target), design)) return nullptr;
@@ -812,7 +841,19 @@ SimShot* Weapon::FireBarrel(int n)
     if(HasNativeMuzzle) rail_cam.Clone(NativeRail);
     const FVector FlashPosition=shotpos;
     const bool bRackRelease = !design->primary && guided && !turret && ship->IsDropship();
-    if (!bRackRelease && design->length > 0)
+    const bool CloseIn = (design->name == "Phalanx Cannon") != 0;
+    if (CloseIn)
+    {
+        if (orders == WeaponsOrders::POINT_DEFENSE && !Defending) return nullptr;
+        if (Defending && (!IsPowerOn() || !locked || !centered)) return nullptr;
+        if (target)
+        {
+            const double RangeSq = FVector::DistSquared(shotpos, target->GetLocation());
+            if (RangeSq < FMath::Square(double(design->min_range)) ||
+                RangeSq > FMath::Square(double(design->max_range))) return nullptr;
+        }
+    }
+    if (!bRackRelease && !CloseIn && !design->beam && design->length > 0)
         shotpos = shotpos + ((HasNativeMuzzle && !design->primary && !design->self_aiming)?rail_cam.vpn():aim_cam.vpn()) * design->length;
 
     // guns may be slewed towards target:
@@ -820,6 +861,12 @@ SimShot* Weapon::FireBarrel(int n)
         shot = CreateShot(shotpos, aim_cam, design, ship);
 
         if (shot) {
+            if (CloseIn && Defending)
+            {
+                const FVector AimPoint = (obj_w - shotpos).GetSafeNormal();
+                if (FVector::DotProduct(AimPoint, aim_cam.vpn()) > .99985)
+                    shot->SetVelocity(AimPoint * shot_speed);
+            }
             shot->SetVelocity(shot->GetVelocity() + base_vel);
         }
     }
@@ -861,7 +908,11 @@ SimShot* Weapon::FireBarrel(int n)
     if (shot) {
         shot->SetSourceWeapon(this);
         if (target && target->GetType()==ESimObject::SHOT)
+        {
             shot->AssignInterceptor(static_cast<SimShot*>(target));
+            DefenseHeat = FMath::Min(1.f, DefenseHeat + .075f);
+            DefenseCooling = DefenseHeat >= 1.f;
+        }
         if (!shot->IsBeam() && design->graphic_type == Graphic::BOLT &&
             target && target->GetType() == ESimObject::SHIP &&
             ship->GetSensor() && ship->GetSensor()->IsTracking(target))
@@ -876,6 +927,16 @@ SimShot* Weapon::FireBarrel(int n)
         if (ammo > 0)
         {
             --ammo;
+            if (!ammo && design->name == "Phalanx Cannon")
+            {
+                // Only an empty belt touches the armory. Keep the mount unavailable during transfer.
+                for (ListIter<WeaponGroup> Groups=ship->GetWeapons(); ++Groups;)
+                    if (Groups->LoadPhalanxBelt(*this)>0)
+                    {
+                        refire = FMath::Max(refire, 4.f);
+                        break;
+                    }
+            }
             OnStoresChanged.Broadcast();
         }
 
@@ -1202,7 +1263,18 @@ void Weapon::FindObjective()
             obj_w += FVector(0, 150, 0);
     }
 
-    if (!design->beam && shot_speed > 0) {
+    if (target->GetType() == ESimObject::SHOT && design->primary && !design->beam && shot_speed > 0)
+    {
+        // Solve |R + Vt| = speed*t in the firing ship's local velocity frame.
+        const int Barrel = active_barrel >= 0 && active_barrel < nbarrels ? active_barrel : 0;
+        const FVector R = obj_w - muzzle_pts[Barrel];
+        const FVector V = target->GetVelocity() - ship->GetVelocity();
+        const double Closing = -FVector::DotProduct(R, V);
+        const double D = Closing*Closing + (shot_speed*shot_speed - V.SizeSquared()) * R.SizeSquared();
+        if (D >= 0. && Closing + FMath::Sqrt(D) > UE_SMALL_NUMBER)
+            obj_w += V * (R.SizeSquared() / (Closing + FMath::Sqrt(D)));
+    }
+    else if (!design->beam && shot_speed > 0) {
         // distance from self to target:
         double distance = FVector(obj_w - muzzle_pts[0]).Length();
 
@@ -1275,7 +1347,7 @@ bool Weapon::CanLockPoint(const FVector& test, double& az, double& el, FVector* 
         if (orders == WeaponsOrders::MANUAL)
             firing_cone = 20 * DEGREES;
 
-        if (az < firing_cone && el < firing_cone)
+        if (orders != WeaponsOrders::POINT_DEFENSE && fabs(az) < firing_cone && fabs(el) < firing_cone)
             bLocked = true;
     }
 
@@ -1298,7 +1370,7 @@ void Weapon::AimTurret(double az, double el)
             az = old_azimuth - max_turn;
     }
 
-    if (fabs(el - old_elevation) > PI / 2 * seconds) {
+    if (fabs(el - old_elevation) > max_turn) {
         if (el > old_elevation)
             el = old_elevation + max_turn;
         else

@@ -981,6 +981,8 @@ void SimRegion::DamageShips()
         if (Projectile && !IsDeadShot(Projectile)) Projectile->TryIntercept();
     for (SimShot* Shot : Projectiles) {
         if (!Shot || IsDeadShot(Shot) || !Shot->GetDesign()) continue;
+        // Dedicated defensive pulses resolve only against their designated projectile.
+        if (Shot->IsBeam() && Shot->GetDesign()->target_type == uint32(CLASSIFICATION::DRONE)) continue;
         if (Shot->GetDesign()->IsMiningLaser())
         {
             Shot->SetMiningContact(false);

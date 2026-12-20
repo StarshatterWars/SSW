@@ -72,6 +72,8 @@ public:
 	float             Mass()                     const { EnsureStores(); return mass; }
 	float             Resistance()               const { EnsureStores(); return resist; }
 	void              CheckAmmo();
+    int32 GetPhalanxReserve() const { return PhalanxReserve; }
+    int32 LoadPhalanxBelt(Weapon& Mount);
 
 	void              SetTarget(SimObject* t, SimSystem* sub = 0);
 	SimObject*		  GetTarget()                const;
@@ -98,6 +100,7 @@ private:
     void InvalidateStores(){bStoresDirty=true;}
     void EnsureStores() const {if(bStoresDirty)const_cast<WeaponGroup*>(this)->CheckAmmo();}
     bool bStoresDirty=true;
+    int32 PhalanxReserve = 0;
 #if WITH_DEV_AUTOMATION_TESTS
     uint32 StoresRebuildCount=0;
 #endif

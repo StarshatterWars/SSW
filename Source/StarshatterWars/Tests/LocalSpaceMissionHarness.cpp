@@ -27,9 +27,80 @@
 #include "OrionShipActor.h"
 #include "FalconShipActor.h"
 #include "StarshatterGameDataSubsystem.h"
+#include "OrionDefenseExercise.h"
+#include "ShipDesignRegistry.h"
+#include "WeaponDesignRegistry.h"
+#include "SimRegion.h"
 
 namespace
 {
+struct FOrionSalvoReview
+{
+    int Wave = 0;
+    uint64 Sequence = 0;
+    int Intercepts = 0;
+    bool Ready = false;
+    bool Measuring = false;
+    bool Run(Sim& Simulation, Ship& Pilot, double Elapsed)
+    {
+        auto* Area = Pilot.GetRegion();
+        if (!Area || !Simulation.HasSimulationAuthority()) return false;
+        if (!Ready)
+        {
+            const auto* Table = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_CombatGroup.DT_CombatGroup"));
+            const auto* Group = Table ? Table->FindRow<FS_CombatGroup>(TEXT("4th CVBG [Orion]"),TEXT("Salvo")) : nullptr;
+            if (!Group || Group->Unit.Num()!=5) return false;
+            const auto& Cam = Pilot.GetCam();
+            const FVector Center = Pilot.GetLocation() + Cam.vpn()*8500.;
+            const FVector Offsets[] = {FVector::ZeroVector,Cam.vrt()*3000.,Cam.vrt()*-3000.,Cam.vpn()*-3500.,Cam.vpn()*3500.};
+            int Index=0;
+            for (const auto& Unit : Group->Unit)
+            {
+                auto* Hull = ShipDesignRegistry::FindLegacy(FName(*Unit.UnitDesign));
+                if (!Hull) return false;
+                const auto Position = Center + Offsets[Index++];
+                auto* Vessel = Area->FindShip(TCHAR_TO_UTF8(*Unit.UnitName));
+                if (!Vessel) Vessel = Simulation.CreateShip(TCHAR_TO_UTF8(*Unit.UnitName),TCHAR_TO_UTF8(*Unit.UnitRegnum),
+                    Hull, Area->GetName(),Position,Pilot.GetIFF());
+                if (!Vessel || Vessel==&Pilot || Vessel->GetIFF()!=Pilot.GetIFF()) return false;
+                Vessel->CloneCam(Cam);
+                Vessel->MoveTo(Position);
+                Vessel->SetVelocity(Pilot.GetVelocity());
+                Vessel->SetEMCON(3);
+            }
+            auto* Raider = ShipDesignRegistry::FindLegacy("Broadsword");
+            if (!Raider || !Simulation.CreateShip("Exercise Raider","",Raider,Area->GetName(),
+                Center+Cam.vrt()*40000.,2)) return false;
+            Ready=true;
+            Sequence=Area->LastCombatSequence();
+        }
+        auto* Carrier=Area->FindShip("Orion");
+        auto* Attacker=Area->FindShip("Exercise Raider");
+        auto* Round=WeaponDesignRegistry::FindLegacy("Hammer");
+        if (!Carrier || !Attacker || !Round || Carrier->IsDead()) return false;
+        const auto Last=Area->LastCombatSequence();
+        while (Sequence<Last)
+            if (const auto* Event=Area->CombatRecord(++Sequence); Event && Event->Kind==SimRegion::ECombatKind::Intercept)
+                ++Intercepts;
+        if (!Measuring && Elapsed>=4.)
+        {
+            Measuring=true;
+            if (auto* Limit=IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
+                Limit->Set(90.f,ECVF_SetByConsole);
+        }
+        if (Wave<OrionExercise::Waves && Elapsed>=6.+.75*Wave)
+        {
+            OrionExercise::Launch(*Area,*Attacker,*Carrier,*Round,Wave++);
+            if (Wave==4 || Wave==7)
+                FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
+                    FPaths::ProjectSavedDir()/FString::Printf(TEXT("OrionSalvo-%d.png"),Wave)),true,false);
+            UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] wave=%d incoming=%d"),Wave,Wave*OrionExercise::PerWave);
+        }
+        if (Elapsed>=17.) UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] waves=%d region intercepts=%d"),Wave,Intercepts);
+        return true;
+    }
+};
+
 void StartLocalSpaceMission(const TArray<FString>& Args, UWorld* World)
 {
     int32 PerfMission = 0;
@@ -116,7 +187,7 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
         FMath::Clamp(WarmupSeconds, 0.0, 300.0) + 2.0;
     const double Started = FPlatformTime::Seconds();
     FTSTicker::GetCoreTicker().AddTicker(TEXT("SSWStandaloneBenchmark"), 0.5f,
-        [MissionId, ExpectedFlightSeconds, Started, FlightStarted = 0.0, bLaunched = false, LastPhase = -1, Sample = 0, bReturning = false](float) mutable
+        [MissionId, ExpectedFlightSeconds, Started, FlightStarted = 0.0, bLaunched = false, LastPhase = -1, Sample = 0, bReturning = false, Review = FOrionSalvoReview{}](float) mutable
     {
         const double Now = FPlatformTime::Seconds();
         if (bLaunched)
@@ -157,6 +228,13 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
             }
             if (FlightStarted == 0.0 && Pilot && Pilot->GetFlightPhase() == EOPSMode::ACTIVE && Pilot->GetRegion())
                 FlightStarted = Now;
+            if (FlightStarted && FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")) &&
+                (!Pilot || !Review.Run(*Simulation,*Pilot,Now-FlightStarted)))
+            {
+                UE_LOG(LogTemp,Error,TEXT("[OrionSalvo] Formation unavailable or destroyed"));
+                FPlatformMisc::RequestExitWithStatus(false,3);
+                return false;
+            }
             if (FlightStarted > 0.0 && Now - FlightStarted >= ExpectedFlightSeconds)
             {
                 FPlatformMisc::RequestExit(false);

@@ -96,7 +96,6 @@ void SampleFrame()
     auto Row=MakeShared<FJsonObject>();Row->SetNumberField(TEXT("elapsedSeconds"),Elapsed-Warmup);
     const auto Timing = SSWPerformanceCapture::ReadFrameTimings();
     Row->SetNumberField(TEXT("frameMs"),Timing.FrameMs);
-    if (Flight)
     {
         Row->SetBoolField(TEXT("focused"),FApp::HasFocus());
         if (const auto* View = World->GetGameViewport(); View && View->Viewport)
@@ -105,6 +104,9 @@ void SampleFrame()
             Row->SetNumberField(TEXT("width"),Size.X);
             Row->SetNumberField(TEXT("height"),Size.Y);
         }
+    }
+    if (Flight)
+    {
         if (const auto* Contacts = Flight->GetFlightContacts()) Row->SetNumberField(TEXT("contacts"),Contacts->Num());
         Row->SetNumberField(TEXT("shots"),Flight->GetAssignedShipState()->ShotsFired);
     }

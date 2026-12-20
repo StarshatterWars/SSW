@@ -3533,7 +3533,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": -90,
+        "AzimuthRadians": -1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -3573,7 +3573,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 90,
+        "AzimuthRadians": 1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -3613,7 +3613,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -21443,7 +21443,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": -90,
+        "AzimuthRadians": -1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -21483,7 +21483,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 90,
+        "AzimuthRadians": 1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -21523,7 +21523,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": -90,
+        "AzimuthRadians": -1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -21563,7 +21563,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 90,
+        "AzimuthRadians": 1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -57383,7 +57383,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -57423,7 +57423,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -68977,7 +68977,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -69017,7 +69017,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -112954,7 +112954,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -112994,7 +112994,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -123786,7 +123786,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -123826,7 +123826,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 180,
+        "AzimuthRadians": 3.141592653589793,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -130383,7 +130383,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": -90,
+        "AzimuthRadians": -1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -130423,7 +130423,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 90,
+        "AzimuthRadians": 1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -130463,7 +130463,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": -90,
+        "AzimuthRadians": -1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,
@@ -130503,7 +130503,7 @@
         },
         "Size": 32,
         "HullFactor": 0.20000000298023224,
-        "AzimuthRadians": 90,
+        "AzimuthRadians": 1.5707963267948966,
         "ElevationRadians": 0,
         "Aim": {
           "bHasAzMax": false,

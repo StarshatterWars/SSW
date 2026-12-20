@@ -15,6 +15,7 @@
 */
 
 #include "WeaponGroup.h"
+#include "WeaponDesign.h"
 #include "Ship.h"
 #include "CoreMinimal.h"
 #include "GameStructs.h"
@@ -111,9 +112,23 @@ void WeaponGroup::AddWeapon(Weapon* w)
     if(w && !weapons.contains(w))
     {
         weapons.append(w);
+        // Nine spare belts per installation, pooled across this ship's Phalanx mounts.
+        if (w->Design() && w->Design()->name == "Phalanx Cannon")
+            PhalanxReserve += 9 * FMath::Max(0, int32(w->Design()->ammo)) * w->GetTurretBarrelCount();
         w->OnStoresChanged.AddRaw(this,&WeaponGroup::InvalidateStores);
         InvalidateStores();
     }
+}
+
+int32 WeaponGroup::LoadPhalanxBelt(Weapon& Mount)
+{
+    if (PhalanxReserve <= 0 || Mount.Ammo()!=0 || !Contains(&Mount) ||
+        !Mount.Design() || Mount.Design()->name != "Phalanx Cannon") return 0;
+    const int32 Count = FMath::Min(PhalanxReserve, int32(Mount.Design()->ammo) * Mount.GetTurretBarrelCount());
+    if (Count<=0) return 0;
+    PhalanxReserve -= Count;
+    Mount.SetAmmo(Count);
+    return Count;
 }
 
 int WeaponGroup::NumWeapons() const

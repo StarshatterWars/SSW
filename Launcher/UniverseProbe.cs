@@ -8,7 +8,7 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-walk")) return 2;
+        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk")) return 2;
         bool walk=args[1]=="orion-walk";
         var deck=Environment.GetEnvironmentVariable("SSW_PROBE_DECK");
         if (walk && (!int.TryParse(deck, out int number) || number is < 1 or > 14 || deck != number.ToString())) return 2;
@@ -18,7 +18,7 @@ internal static class UniverseProbe
         Directory.CreateDirectory(folder);
         var binary=Path.Combine(engine,"StarshatterWars","Binaries","Win64","StarshatterWars.exe");
         bool packaged=File.Exists(binary);
-        if (packaged && (args[1] is "cockpit-gates" or "janek-sky")) return 2;
+        if (packaged && (args[1] is "cockpit-gates" or "janek-sky" or "orion-salvo")) return 2;
         var start = new ProcessStartInfo(packaged ? binary : Path.Combine(engine,"Engine","Binaries","Win64","UnrealEditor-Cmd.exe"))
             { WorkingDirectory=packaged ? engine : Path.GetDirectoryName(project)!, UseShellExecute=false, CreateNoWindow=true };
         if (!packaged) start.ArgumentList.Add(project);
@@ -33,11 +33,11 @@ internal static class UniverseProbe
             start.ArgumentList.Add("-SSWLiveGateAudit");
         }
         if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
-        using var link = walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
+        using var link = walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
         else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
-            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",walk ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
+            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",args[1]=="orion-salvo" ? "-corelimit=6" : walk ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
             "-UserDir="+Path.Combine(folder,walk ? "IsolatedUser" : "User"),"-abslog="+Path.Combine(folder,"client.log")})
             start.ArgumentList.Add(argument);
         if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (walk || args[1] is "cockpit-gates" or "janek-sky"))
@@ -92,6 +92,15 @@ internal static class UniverseProbe
         {
             foreach(var arg in new[]{"-windowed","-ResX=1280","-ResY=720","-unattended","-NoVSync",
                 "-ddc=InstalledNoZenLocalFallback","-ExecCmds=t.MaxFPS 24,r.VolumetricCloud 1","-SSWJanekCloudQA"})
+                start.ArgumentList.Add(arg);
+        }
+        else if (args[1]=="orion-salvo")
+        {
+            foreach(var arg in new[]{"-windowed","-ResX=1920","-ResY=1080","-unattended","-NoVSync",
+                "-d3d12","-sm6","-graphicsadapter=0","-ddc=InstalledNoZenLocalFallback",
+                "-ExecCmds=t.MaxFPS 20,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0",
+                "-SSWPerfCapture","-SSWPerfMission=11","-SSWPerfScenario=OrionSalvo",
+                "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=6","-SSWPerfSeconds=12","-SSWOrionSalvo"})
                 start.ArgumentList.Add(arg);
         }
         else if (args[1]=="cockpit-gates")
