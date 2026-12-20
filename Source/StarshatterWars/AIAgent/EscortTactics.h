@@ -8,6 +8,19 @@ namespace SSWEscort
 {
     SimSystem* SelectFighterAimPoint(Ship* Victim, Ship* Ward);
 
+    // Slots are recomputed from surviving, active aircraft. One pair probes;
+    // with only two left, one always remains on station.
+    inline bool MayInvestigate(int32 Slot, int32 Available)
+    {
+        return Slot >= 0 && Slot < FMath::Min(2, Available - 1);
+    }
+
+    inline bool MayPursue(bool Scout, bool Rejoining, double Separation, double Radius, bool Immediate)
+    {
+        if (Immediate) return true;
+        return Scout && Radius > 0. && Separation <= Radius * (Rejoining ? .35 : .85);
+    }
+
     // Simulation axes: lateral, vertical, longitudinal. Spread successive pairs around the hull.
     inline FVector Station(int32 Index, double HullRadius)
     {

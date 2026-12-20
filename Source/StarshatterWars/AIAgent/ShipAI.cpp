@@ -148,6 +148,7 @@ ShipAI::SetWard(Ship* s)
 		ship ? ship->GetElement() : nullptr,
 		ship ? ship->GetElementIndex() : -1);
 
+	if (s != ship->GetWard()) ScreenInvestigation = FVector::ZeroVector;
 	if (s == ship->GetWard())
 	{
 		return;
@@ -1018,6 +1019,7 @@ ShipAI::FindObjectiveFormation()
     const auto* Orders = ship->GetRadioOrders();
     const bool bGroupFlight = Orders && Orders->GetFormation() >= INSTRUCTION_FORMATION::DIAMOND &&
         ship->GetFlightPhase() == EOPSMode::ACTIVE && lead->GetFlightPhase() == EOPSMode::ACTIVE;
+    if (Screen && !ship->IsAirborne()) obj_w += ScreenInvestigation;
     const FVector f = Screen ? SSWEscort::Station(ship->GetElementIndex(),
         lead->GetNavigationHullRadius() + ship->GetNavigationHullRadius()) : formation_delta * (bGroupFlight ? Orders->GetIntervalScale() : 1.);
     obj_w += FVector(m(0,0)*f.X + m(1,0)*f.Y + m(2,0)*f.Z,

@@ -35,7 +35,10 @@ class Farcaster;
 
 class ShipAI : public SteerAI
 {
+    FVector ScreenInvestigation = FVector::ZeroVector;
 public:
+    void SetScreenInvestigation(const FVector& Offset) { ScreenInvestigation = Offset; }
+
     ShipAI* AsShipAI() override { return this; }
 	ShipAI(SimObject* s);
 	virtual ~ShipAI();

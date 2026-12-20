@@ -287,6 +287,27 @@ void FighterTacticalAI::SelectTargetOpportunity()
 	Ship* Ward = ship->GetWard();
     const bool Screening = Ward && roe == DEFENSIVE && !ship->IsPlayer() && !ship->HasNetworkPilot();
     double BestThreat = 0.;
+    if (ship_ai) ship_ai->SetScreenInvestigation(FVector::ZeroVector);
+    bool Scout = false;
+    double InvestigationRange = 0.;
+    FVector Investigation = FVector::ZeroVector;
+    if (!Screening) bRejoiningScreen = false;
+    else if (SimElement* Flight = ship->GetElement()) {
+        int32 Slot = -1, Count = 0;
+        for (int32 I = 1; I <= Flight->GetNumShips(); ++I) {
+            Ship* Member = Flight->GetShip(I);
+            if (!Member || Member->IsDead() || Member->IsDying() || Member->IsPlayer() ||
+                Member->HasNetworkPilot() || Member->GetRegion() != Ward->GetRegion() ||
+                Member->GetWard() != Ward || Member->GetFlightPhase() != EOPSMode::ACTIVE) continue;
+            if (Member == ship) Slot = Count;
+            ++Count;
+        }
+        const double Radius = FMath::Min(24000., .5 * ship->Design()->commit_range);
+        const double Separation = FVector::Dist(ship->GetLocation(), Ward->GetLocation());
+        bRejoiningScreen = !SSWEscort::MayPursue(true, bRejoiningScreen, Separation, Radius, false);
+        Scout = SSWEscort::MayInvestigate(Slot, Count) && !bRejoiningScreen;
+        InvestigationRange = Radius;
+    }
     if (!Ward && element_index > 1)
 		Ward = ship->GetLeader();
 
@@ -316,6 +337,16 @@ void FighterTacticalAI::SelectTargetOpportunity()
 		if (ContactShip)
 			bRogue = ContactShip->IsRogue();
 
+        if (ContactShip && ContactShip != Ward && ContactShip != ship && !ContactShip->IsDead() &&
+            (ContactIFF < 0 || !Contact->HasFix()) && Screening && Scout &&
+            ContactIFF != ship->GetIFF() && ContactIFF != 0 && ContactIFF != 1000) {
+            const FVector Offset = Contact->Location() - Ward->GetLocation();
+            if (Offset.Size() < InvestigationRange) {
+                InvestigationRange = Offset.Size();
+                Investigation = Offset * .65;
+            }
+        }
+        if (ContactShip && !Contact->HasFix()) continue;
 		if (!bRogue && (ContactIFF <= 0 || ContactIFF == ship->GetIFF() || ContactIFF == 1000))
 			continue;
 
@@ -326,11 +357,16 @@ void FighterTacticalAI::SelectTargetOpportunity()
                 continue;
             if (Screening)
             {
-                const FVector Offset = ContactShip->GetLocation() - Ward->GetLocation();
-                const bool Closing = FVector::DotProduct(Offset, ContactShip->GetVelocity() - Ward->GetVelocity()) < 0.;
-                const double Score = SSWEscort::Threat(FVector::Dist(ship->GetLocation(), ContactShip->GetLocation()),
-                    Offset.Size(), .5 * ship->Design()->commit_range, ContactShip->GetTarget() == Ward,
-                    ContactShip->GetTarget() == ship || bRogue, Closing, ContactShip == ship_ai->GetTarget());
+                const FVector Offset = Contact->Location() - Ward->GetLocation();
+                const double Separation = Offset.Size();
+                const bool Closing = FVector::DotProduct(Offset, Contact->EstimatedVelocity() - Ward->GetVelocity()) < 0.;
+                const bool OnWard = Contact->Threat(Ward);
+                const bool OnSelf = Contact->Threat(ship);
+                const double Limit = .5 * ship->Design()->commit_range;
+                const bool Immediate = Separation <= FMath::Min(6000., Limit) && (OnWard || OnSelf || Closing);
+                if (!SSWEscort::MayPursue(Scout, false, Separation, Limit, Immediate)) continue;
+                const double Score = SSWEscort::Threat(FVector::Dist(ship->GetLocation(), Contact->Location()),
+                    Separation, Limit, OnWard, OnSelf || bRogue, Closing, ContactShip == ship_ai->GetTarget());
                 if (Score > BestThreat)
                 {
                     BestThreat = Score;
@@ -351,14 +387,14 @@ void FighterTacticalAI::SelectTargetOpportunity()
 			}
 
 			// found an enemy, check distance:
-			const double Dist = (ship->GetLocation() - ContactShip->GetLocation()).Length();
+			const double Dist = (ship->GetLocation() - Contact->Location()).Length();
 
 			if (Dist < 0.75 * TargetDist) {
 
 				// if on patrol, check target distance from navpoint:
 				if (roe == FLEXIBLE && navpt) {
 					// Convert authored patrol point into the contact simulation frame.
-					const double NDist = (OtherHand(navpt->GetLocation()) - ContactShip->GetLocation()).Length();
+					const double NDist = (OtherHand(navpt->GetLocation()) - Contact->Location()).Length();
 					if (NDist > 80e3)
 						continue;
 				}
@@ -397,7 +433,9 @@ void FighterTacticalAI::SelectTargetOpportunity()
 			ship_ai->SetTarget(CurrentShotTarget);
 		}
 		else {
-			if (Screening && !PotentialTarget && (ship_ai->GetTarget() || ship->GetTarget()))
+			if (Screening && !PotentialTarget && Scout)
+                ship_ai->SetScreenInvestigation(Investigation);
+            if (Screening && !PotentialTarget && (ship_ai->GetTarget() || ship->GetTarget()))
                 ship_ai->DropTarget(0.);
             else if (ship_ai->GetTarget() != PotentialTarget)
                 ship_ai->SetTarget(PotentialTarget);

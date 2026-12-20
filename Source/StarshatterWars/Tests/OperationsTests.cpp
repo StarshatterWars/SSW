@@ -123,3 +123,22 @@ bool FSSWOpsEmissionControl::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "EscortTactics.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsEscortPairs,"Starshatter.Operations.EscortPairs",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsEscortPairs::RunTest(const FString&)
+{
+    using namespace SSWEscort;
+    TestFalse(TEXT("Single survivor screens"), MayInvestigate(0,1));
+    TestTrue(TEXT("First fighter investigates"), MayInvestigate(0,2));
+    TestFalse(TEXT("Second fighter screens"), MayInvestigate(1,2));
+    TestTrue(TEXT("Pair investigates in four ship"), MayInvestigate(1,4));
+    TestFalse(TEXT("Second pair stays"), MayInvestigate(2,4));
+    TestFalse(TEXT("Abort pursuit"), MayPursue(true,false,9000,10000,false));
+    TestFalse(TEXT("Avoid boundary oscillation"), MayPursue(true,true,6500,10000,false));
+    TestTrue(TEXT("Rejoined"), MayPursue(true,true,3000,10000,false));
+    TestTrue(TEXT("Close defence override"), MayPursue(false,true,2000,10000,true));
+    return true;
+}
+#endif

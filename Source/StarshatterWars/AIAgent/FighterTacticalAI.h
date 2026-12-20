@@ -51,6 +51,7 @@ protected:
 	virtual int       ListSecondariesForTarget(Ship* tgt, List<WeaponGroup>& weps);
 
 	bool              winchester[4];
+    bool bRejoiningScreen = false;
 
 	// UE-compatible timing types (replace legacy DWORD):
 	uint32            THREAT_REACTION_TIME;
