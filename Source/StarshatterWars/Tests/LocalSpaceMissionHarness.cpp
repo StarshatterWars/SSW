@@ -44,12 +44,27 @@ struct FOrionSalvoReview
     uint64 Sequence = 0;
     int Intercepts = 0;
     int Released = 0;
+    FVector ObserverStart = FVector::ZeroVector;
+    double MaxDrift = 0.;
     bool Ready = false;
     bool Measuring = false;
     bool Run(Sim& Simulation, Ship& Pilot, double Elapsed)
     {
         auto* Area = Pilot.GetRegion();
         if (!Area || !Simulation.HasSimulationAuthority()) return false;
+        if (FParse::Param(FCommandLine::Get(), TEXT("SSWSalvoFilm")))
+        {
+            if (!Ready)
+            {
+                ObserverStart = Pilot.GetLocation();
+                Pilot.SetAutoNav(false);
+                Pilot.SetManualThrottle(0.);
+            }
+            MaxDrift = FMath::Max(MaxDrift, FVector::Distance(Pilot.GetLocation(),ObserverStart));
+            Pilot.SetThrottle(0.);
+            Pilot.SetVelocity(FVector::ZeroVector);
+            Pilot.SetAngularVelocity(FVector::ZeroVector);
+        }
         if (!Ready)
         {
             const auto* Table = LoadObject<UDataTable>(nullptr,TEXT("/Game/Game/DT_CombatGroup.DT_CombatGroup"));
@@ -129,7 +144,7 @@ struct FOrionSalvoReview
                     FPaths::ProjectSavedDir()/FString::Printf(TEXT("OrionSalvo-%d.png"),Wave)),true,false);
             UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] wave=%d incoming=%d"),Wave,Wave*OrionExercise::PerWave);
         }
-        if (Elapsed>=17.) UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] waves=%d region intercepts=%d releases=%d"),Wave,Intercepts,Released);
+        if (Elapsed>=17.) UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] waves=%d region intercepts=%d releases=%d observerDrift=%.3fm"),Wave,Intercepts,Released,MaxDrift);
         return true;
     }
 };

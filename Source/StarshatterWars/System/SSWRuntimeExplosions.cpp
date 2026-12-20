@@ -1,5 +1,6 @@
 #include "SSWRuntimeSubsystem.h"
 #include "ExplosionActor.h"
+#include "ShotBlastExplosionActor.h"
 #include "MuzzleFlashExplosionActor.h"
 #include "BoltVisualPoolSubsystem.h"
 #include "ShipActor.h"
@@ -71,6 +72,8 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
    Actor->SetActorScale3D(Actor->GetActorScale3D()*GetPresentationUnitsPerMeter(Region)*(bQuantum ? State.ExplosionScale : 1.f));
    const float DisplayScale=(bQuantum ? 1.f : State.ExplosionScale)*(State.bMuzzleFlash?AMuzzleFlashExplosionActor::PresentationSize:1.f);
    if(auto* M=Cast<AMuzzleFlashExplosionActor>(Actor))M->SetFlashAppearance(State.FlashId,DisplayScale);
+   if (auto* Blast = Cast<AShotBlastExplosionActor>(Actor))
+       Blast->StartFlash(DisplayScale, GetPresentationUnitsPerMeter(Region));
    ExplosionVisuals.Add(P.Key,Actor);Actor->PlayExplosion(DisplayScale,State.ParticleScale,State.Lifetime);
   }
   if(Live.Contains(P.Key))Actor->SyncSimulationLifetime(State.Lifetime);
@@ -92,6 +95,8 @@ void USSWRuntimeSubsystem::UpdateExplosionVisuals(double Seconds, bool bPresenta
  for(auto It=ExplosionVisuals.CreateIterator();It;++It){
   auto* A=It.Value().Get();
   if(!A){It.RemoveCurrent();continue;}
+  if (!bPresentationPaused && !Current.Contains(It.Key()))
+   if (auto* Blast = Cast<AShotBlastExplosionActor>(A)) Blast->FadeFlash(Seconds);
   const bool bEnded = A->IsPersistentPresentation() && !Live.Contains(It.Key());
   if (bEnded || (!Current.Contains(It.Key()) && A->AdvancePresentation(Seconds, false)))
   {

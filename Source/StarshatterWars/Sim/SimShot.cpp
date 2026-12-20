@@ -306,7 +306,13 @@ bool SimShot::TryIntercept()
         return false;
     if (auto* WorldSim = Sim::GetSim())
         WorldSim->CreateExplosion(Incoming->GetLocation(), Incoming->GetVelocity(),
-            EExplosionType::SHOT_BLAST, 1.f, 1.f, GetRegion());
+            EExplosionType::SHOT_BLAST, 20.f, 1.f, GetRegion());
+#if WITH_EDITOR
+    if (FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
+        UE_LOG(LogTemp, Display, TEXT("[SalvoHit] %s gun=%s target=%s"),
+            owner ? ANSI_TO_TCHAR(owner->GetName()) : TEXT("unknown"),
+            ANSI_TO_TCHAR(design->name.data()), ANSI_TO_TCHAR(Incoming->GetDesignName()));
+#endif
     Incoming->SeekTarget(nullptr);
     Incoming->SetLife(0);
     GetRegion()->RecordCombat(SimRegion::ECombatKind::Intercept,owner?owner->GetIdentity():0,
@@ -398,7 +404,9 @@ SimShot::ExecFrame(double seconds)
 	else {
 		origin = GetLocation();
 
-		if (!first_frame) {
+        // Defence bolts are aimed at the incoming round's pre-step position.
+        // Advance both over the same interval, including the firing frame.
+        if (!first_frame || (primary && InterceptTarget)) {
             SteerAssistedBolt(seconds);
             // Legacy bolts can be massless and still move at their defined velocity.
             // Physical's port safety guard rejects zero mass before updating life.

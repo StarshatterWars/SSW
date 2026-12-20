@@ -807,6 +807,21 @@ SimShot* Weapon::NetFireSecondary(SimObject* tgt, SimSystem* sub, DWORD objid)
 
 // +--------------------------------------------------------------------+
 
+// Solve in the firing ship's velocity frame. The rendered barrel may be
+// displaced from the logical mount used for preliminary tracking.
+static FVector InterceptPoint(const SimObject& Incoming, const FVector& Muzzle,
+    const FVector& BaseVelocity, double Speed)
+{
+    const FVector Position = Incoming.GetLocation();
+    const FVector R = Position - Muzzle;
+    const FVector V = Incoming.GetVelocity() - BaseVelocity;
+    const double Closing = -FVector::DotProduct(R, V);
+    const double D = Closing*Closing + (Speed*Speed - V.SizeSquared()) * R.SizeSquared();
+    if (D < 0.) return Position;
+    const double Denominator = Closing + FMath::Sqrt(D);
+    return Denominator > UE_SMALL_NUMBER ? Position + V * (R.SizeSquared() / Denominator) : Position;
+}
+
 SimShot* Weapon::FireBarrel(int n)
 {
     if (!ship || !design || n < 0 || n >= nbarrels || (ammo == 0 && design->name == "Phalanx Cannon"))
@@ -839,8 +854,11 @@ SimShot* Weapon::FireBarrel(int n)
     FVector shotpos = muzzle_pts[n];
     Camera NativeRail;
     const bool HasNativeMuzzle=ship->GetNativeWeaponMuzzle(this,n,shotpos,NativeRail);
-    if(HasNativeMuzzle) rail_cam.Clone(NativeRail);
-    const FVector FlashPosition=shotpos;
+    // A rendered socket may be on a differently scaled hull. Keep the flash
+    // there, but use the same defensive trajectory as a headless server.
+    const FVector FlashPosition=HasNativeMuzzle ? shotpos : muzzle_pts[n];
+    if (Defending) shotpos = muzzle_pts[n];
+    else if (HasNativeMuzzle) rail_cam.Clone(NativeRail);
     const bool bRackRelease = !design->primary && guided && !turret && ship->IsDropship();
     const bool CloseIn = (design->name == "Phalanx Cannon") != 0;
     if (CloseIn)
@@ -864,7 +882,7 @@ SimShot* Weapon::FireBarrel(int n)
         if (shot) {
             if (CloseIn && Defending)
             {
-                const FVector AimPoint = (obj_w - shotpos).GetSafeNormal();
+                const FVector AimPoint = (InterceptPoint(*target, shotpos, base_vel, shot_speed) - shotpos).GetSafeNormal();
                 if (FVector::DotProduct(AimPoint, aim_cam.vpn()) > .99985)
                     shot->SetVelocity(AimPoint * shot_speed);
             }
@@ -897,7 +915,7 @@ SimShot* Weapon::FireBarrel(int n)
                 if (bRackRelease)
                     shot->BeginRackRelease(base_vel, ship->GetCam().vup());
                 else
-                    shot->SetVelocity(base_vel + (HasNativeMuzzle?NativeEject:eject));
+                    shot->SetVelocity(base_vel + (HasNativeMuzzle && !Defending ? NativeEject : eject));
             }
         }
 
@@ -909,6 +927,12 @@ SimShot* Weapon::FireBarrel(int n)
     if (shot) {
         shot->SetSourceWeapon(this);
         if (CloseIn) APhalanxCannonTurretActor::NotifyRelease(*ship,*this,n);
+#if WITH_EDITOR
+        if (Defending && FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
+            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.1f range=%.0f"),
+                ANSI_TO_TCHAR(ship->GetName()), ANSI_TO_TCHAR(design->name.data()), int(HasNativeMuzzle),
+                FVector::Distance(FlashPosition,muzzle_pts[n]), FVector::Distance(shotpos,target->GetLocation()));
+#endif
         if (target && target->GetType()==ESimObject::SHOT)
         {
             shot->AssignInterceptor(static_cast<SimShot*>(target));
@@ -1032,8 +1056,9 @@ void Weapon::Orient(const Physical* rep)
         FPlane(0.0f, 0.0f, 0.0f, 1.0f)
     );
 
-    // Align graphics with camera:
-    if (turret)
+    // UE turrets retain their authored local barrels without a legacy Solid.
+    // A missing render mesh must never move the battery to the hull origin.
+    if (turret || design->turret.length() > 0)
     {
         if (!design->self_aiming)
             ZeroAim();
@@ -1058,8 +1083,11 @@ void Weapon::Orient(const Physical* rep)
         );
 
         // Turret itself uses aim orientation:
-        turret->MoveTo(mount_loc);
-        turret->SetOrientation(AimRotM);
+        if (turret)
+        {
+            turret->MoveTo(mount_loc);
+            turret->SetOrientation(AimRotM);
+        }
 
         // Turret base uses ship orientation with one-axis adjustment:
         if (turret_base)
@@ -1121,7 +1149,8 @@ void Weapon::SetBeamPoints(bool aim)
         if (beams && beams[i]) {
             FVector from = muzzle_pts[i];
             Camera NativeMuzzleFrame;
-            if(ship)ship->GetNativeWeaponMuzzle(this,i,from,NativeMuzzleFrame);
+            if (ship && (!target || target->GetType()!=ESimObject::SHOT))
+                ship->GetNativeWeaponMuzzle(this,i,from,NativeMuzzleFrame);
             FVector to;
             double  len = design->length;
 
@@ -1269,12 +1298,7 @@ void Weapon::FindObjective()
     {
         // Solve |R + Vt| = speed*t in the firing ship's local velocity frame.
         const int Barrel = active_barrel >= 0 && active_barrel < nbarrels ? active_barrel : 0;
-        const FVector R = obj_w - muzzle_pts[Barrel];
-        const FVector V = target->GetVelocity() - ship->GetVelocity();
-        const double Closing = -FVector::DotProduct(R, V);
-        const double D = Closing*Closing + (shot_speed*shot_speed - V.SizeSquared()) * R.SizeSquared();
-        if (D >= 0. && Closing + FMath::Sqrt(D) > UE_SMALL_NUMBER)
-            obj_w += V * (R.SizeSquared() / (Closing + FMath::Sqrt(D)));
+        obj_w = InterceptPoint(*target, muzzle_pts[Barrel], ship->GetVelocity(), shot_speed);
     }
     else if (!design->beam && shot_speed > 0) {
         // distance from self to target:

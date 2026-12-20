@@ -570,7 +570,10 @@ bool FSSWPointDefense::RunTest(const FString&)
     SimContact Unconfirmed(Incoming,0.f,0.f);
     TestFalse(TEXT("No cooperative engagement without a fix"),Unconfirmed.Threat(&Escort));
     TestFalse(TEXT("Separated projectiles miss"),Guard->TryIntercept());
-    Guard->MoveTo(FVector(100,0,0));
+    PD.graphic_type=Graphic::BOLT;
+    Guard->SetVelocity(FVector(6000,0,0));
+    Guard->ExecFrame(1./30.);
+    TestTrue(TEXT("Defensive bolt advances in the firing frame at 30 FPS"),Guard->GetLocation().X>90.);
     Area.DamageShips();
     TestTrue(TEXT("Swept intercept terminates both"),Incoming->GetLife()==0 && Guard->GetLife()==0);
     TestFalse(TEXT("Reservation released"),Blue.GetThreatList().contains(Incoming));
@@ -796,6 +799,9 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves)
         };
         Test.TestFalse(TEXT("Phalanx holds distant missiles for outer defences"),Acquires(5100));
         Test.TestTrue(TEXT("Phalanx acquires within five kilometres"),Acquires(4800));
+        TestMount.Mount(FVector(0.,0.,900.),1.,1.);
+        TestMount.Orient(Carrier);
+        Test.TestTrue(TEXT("Forward turret measures from its mount without a legacy mesh"),Acquires(5600));
         Test.TestFalse(TEXT("Phalanx observes muzzle safety margin"),Acquires(100));
         Missile->SetLife(0);
         Area.UpdateShots(.01);
