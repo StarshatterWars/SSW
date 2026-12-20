@@ -16,6 +16,9 @@
 */
 
 #include "SeekerAI.h"
+#include "Sim.h"
+#include "SimContact.h"
+#include "SalvoPolicy.h"
 
 #include "Ship.h"
 #include "SimShot.h"
@@ -107,18 +110,55 @@ SeekerAI::SetTarget(SimObject* targ, SimSystem* sub)
     }
 }
 
+void SeekerAI::RetargetAfterLoss()
+{
+    pendingRetarget=false;
+    if (!shot || target || overshot || shot->GetLife()<=0 || !shot->GetRegion()) return;
+    const auto* Round=shot->GetDesign();
+    Ship* Launcher=const_cast<Ship*>(shot->Owner());
+    if (!Round || Round->guided!=2 || Round->primary || Round->drone || Round->probe ||
+        !Launcher || Launcher->GetLife()==0 || Launcher->GetRegion()!=shot->GetRegion() ||
+        Launcher->GetIFF()!=shot->GetIFF() || Launcher->CheckFire()) return;
+    if (const Sim* World=Sim::GetSim(); World && !World->HasSimulationAuthority()) return;
+
+    double Best=FMath::Square(shot->GetLife()*Round->GetSpeed());
+    Ship* Choice=nullptr;
+    ListIter<SimContact> Tracks=Launcher->GetContactList();
+    while (++Tracks) {
+        Ship* Candidate=Tracks->GetShip();
+        if (!Candidate || Candidate==Launcher || Candidate->GetRegion()!=shot->GetRegion() ||
+            Candidate->GetLife()==0 || Candidate->IsDead() || Candidate->IsDying() ||
+            !Tracks->HasFix() || Candidate->GetIFF()==Launcher->GetIFF() ||
+            Tracks->GetIFF(Launcher)<=0 || !Launcher->IsHostileTo(Candidate)) continue;
+        const FVector Local=Transform(Tracks->Location());
+        const double D2=Local.SizeSquared();
+        if (Local.Z<=0. || 2.*Local.Z*Local.Z<D2 || D2>=Best ||
+            !SSWSalvo::AuthorizeAISalvo(Launcher,Candidate,Round,true)) continue;
+        Best=D2;
+        Choice=Candidate;
+    }
+    if (Choice) {
+        SetTarget(Choice,nullptr);
+        Choice->AddThreat(shot);
+    }
+}
+
 void
 SeekerAI::FindObjective()
 {
+    if (pendingRetarget) RetargetAfterLoss();
     if (!shot || !target)
         return;
 
     if (target->GetLife() == 0) {
         if (target != orig_target)
             SetTarget(orig_target, 0);
-        else
-            SetTarget(0, 0);
-
+        else {
+            if (orig_target) orig_target->DropThreat(shot);
+            orig_target=nullptr;
+            SetTarget(nullptr);
+            RetargetAfterLoss();
+        }
         return;
     }
 
@@ -275,8 +315,11 @@ SeekerAI::Update(SimObject* obj)
             target = orig_target;
     }
 
-    if (obj == orig_target)
-        orig_target = 0;
+    if (obj == orig_target) {
+        // Never scan contacts from inside the destruction notification.
+        pendingRetarget = obj == target && obj->GetLife() == 0;
+        orig_target = nullptr;
+    }
 
     return SteerAI::Update(obj);
 }

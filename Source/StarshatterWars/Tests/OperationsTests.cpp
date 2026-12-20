@@ -301,3 +301,55 @@ bool FSSWOpsTimingUI::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "SeekerAI.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsRetarget,"Starshatter.Operations.Retarget",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsRetarget::RunTest(const FString&)
+{
+    struct FTestShip : Ship {
+        using Ship::Ship;
+        void DestroyForTest() { life=0.; Notify(); }
+    };
+    ShipDesign Hull;
+    Hull.type=static_cast<int>(CLASSIFICATION::FIGHTER); Hull.radius=10.; Hull.integrity=100.;
+    SimRegion Region(nullptr,"Retarget",SimRegion::REAL_SPACE);
+    FTestShip Launcher("Blue","",&Hull,1,0,nullptr,false);
+    FTestShip Red("Red","",&Hull,2,0,nullptr,false);
+    FTestShip Red2("Second","",&Hull,2,0,nullptr,false);
+    FTestShip Friend("Friend","",&Hull,1,0,nullptr,false);
+    FTestShip Behind("Behind","",&Hull,2,0,nullptr,false);
+    Launcher.SetRegion(&Region);
+    Red.SetRegion(&Region);
+    WeaponDesign Round;
+    Round.name="Smart"; Round.life=30.f; Round.damage=10000.f; Round.speed=5000.f;
+    Round.guided=2; Round.primary=false; Round.probe=false; Round.drone=false;
+    SimShot Smart(FVector::ZeroVector,Camera(),&Round,&Launcher);
+    WeaponDesign Dumb;
+    Dumb.name="Simple"; Dumb.life=30.f; Dumb.guided=1; Dumb.primary=false;
+    SimShot Simple(FVector::ZeroVector,Camera(),&Dumb,&Launcher);
+    auto Mark=[&](Ship& Contact,double Range) {
+        Contact.SetRegion(&Region);
+        Contact.MoveTo(Smart.GetLocation()+Smart.GetCam().vpn()*Range);
+        auto* Track=new SimContact(&Contact,0.f,1.f);
+        Track->loc=Contact.GetLocation();
+        Track->UpdateTrack();
+        Region.GetTrackList(1).append(Track);
+    };
+    Mark(Friend,500.); Mark(Behind,-650.); Mark(Red2,2000.);
+    Smart.SetRegion(&Region); Simple.SetRegion(&Region);
+    Smart.SeekTarget(&Red); Simple.SeekTarget(&Red);
+    TestTrue(TEXT("Existing seeker assignment"),Smart.HasSeekerAssignment(&Red));
+    TestTrue(TEXT("Contact eligible"),SSWSalvo::AuthorizeAISalvo(&Launcher,&Red2,&Round,true));
+    TestTrue(TEXT("Visible hostile"),Launcher.FindContact(&Red2) && Launcher.FindContact(&Red2)->GetIFF(&Launcher)==2);
+    Red.DestroyForTest();
+    static_cast<SeekerAI*>(Smart.GetDirector())->FindObjective();
+    static_cast<SeekerAI*>(Simple.GetDirector())->FindObjective();
+    TestTrue(TEXT("Replacement ahead, hostile and identified"),Smart.HasSeekerAssignment(&Red2));
+    TestFalse(TEXT("Simple pursuit cannot switch"),Simple.HasSeekerAssignment(&Red2));
+    TestTrue(TEXT("Threat list updated"),Red2.GetThreatList().contains(&Smart));
+    Smart.SeekTarget(nullptr); Simple.SeekTarget(nullptr);
+    Region.GetTrackList(1).destroy();
+    return true;
+}
+#endif

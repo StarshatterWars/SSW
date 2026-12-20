@@ -639,10 +639,10 @@ bool SSWSalvo::HasSalvoCapacity(double Integrity, double Committed, int32 Count,
     return Count < (Capital ? 8 : 2) && Committed < Integrity;
 }
 
-bool SSWSalvo::AuthorizeAISalvo(Ship* Shooter, Ship* Victim, const WeaponDesign* Round)
+bool SSWSalvo::AuthorizeAISalvo(Ship* Shooter, Ship* Victim, const WeaponDesign* Round, bool Reassign)
 {
     if (!Shooter || !Victim || !Round || Round->primary || !Round->guided ||
-        Shooter->IsPlayer() || Shooter->HasNetworkPilot() || Round->probe) return true;
+        (!Reassign && (Shooter->IsPlayer() || Shooter->HasNetworkPilot())) || Round->probe) return true;
     SimContact* Track = Shooter->FindContact(Victim);
     if (!Track || !Track->HasFix()) return false;
     double Committed = 0.;

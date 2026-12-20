@@ -96,6 +96,7 @@ private:
     void AppendHistory();
     friend class FSSWOpsTracking;
     friend class FSSWOpsUncertainty;
+    friend class FSSWOpsRetarget;
 
 	FVector* track = nullptr;
 	int      ntrack = 0;
