@@ -15,6 +15,7 @@
 */
 
 #include "Weapon.h"
+#include "SalvoPolicy.h"
 
 // Starshatter / SSW core:
 #include "SimShot.h"
@@ -630,6 +631,37 @@ int Weapon::Track(SimObject* targ, SimSystem* sub)
 
 // +--------------------------------------------------------------------+
 
+bool SSWSalvo::HasSalvoCapacity(double Integrity, double Committed, int32 Count, bool Capital, bool Urgent)
+{
+    if (Integrity <= 0.) return false;
+    // Permit one follow-up for a close threat even when a kill is predicted.
+    if (Urgent && Count < 2) return true;
+    return Count < (Capital ? 8 : 2) && Committed < Integrity;
+}
+
+bool SSWSalvo::AuthorizeAISalvo(Ship* Shooter, Ship* Victim, const WeaponDesign* Round)
+{
+    if (!Shooter || !Victim || !Round || Round->primary || !Round->guided ||
+        Shooter->IsPlayer() || Shooter->HasNetworkPilot() || Round->probe) return true;
+    SimContact* Track = Shooter->FindContact(Victim);
+    if (!Track || !Track->HasFix()) return false;
+    double Committed = 0.;
+    int32 Count = 0;
+    ListIter<SimShot> It = Victim->GetThreatList();
+    while (++It) {
+        SimShot* Inbound = It.value();
+        if (!Inbound || !Inbound->GetLife() || Inbound->GetIFF() != Shooter->GetIFF() ||
+            !Inbound->HasSeekerAssignment(Victim) || !Inbound->GetDesign() ||
+            Inbound->GetDesign()->damage_type != Round->damage_type) continue;
+        ++Count;
+        Committed += FMath::Max(0.f, Inbound->GetDesign()->GetDamage());
+    }
+    const Ship* Ward = Shooter->GetWard();
+    const bool Urgent = (Track->Threat(Shooter) && FVector::DistSquared(Track->Location(), Shooter->GetLocation()) < 25.e6) ||
+        (Ward && Track->Threat(Ward) && FVector::DistSquared(Track->Location(), Ward->GetLocation()) < 25.e6);
+    return HasSalvoCapacity(Victim->GetIntegrity(), Committed, Count, Victim->IsStarship(), Urgent);
+}
+
 SimShot* Weapon::Fire()
 {
     const Sim* Simulation = Sim::GetSim();
@@ -641,6 +673,9 @@ SimShot* Weapon::Fire()
 
     if (ship->CheckFire())
         return 0;
+
+    if (target && target->GetType() == ESimObject::SHIP && orders != WeaponsOrders::POINT_DEFENSE &&
+        !SSWSalvo::AuthorizeAISalvo(ship, static_cast<Ship*>(target), design)) return nullptr;
 
     if (ship->IsStarship() && target && !centered)
         return 0;
@@ -756,6 +791,9 @@ SimShot* Weapon::FireBarrel(int n)
     if (!region || Game::Paused() || (Simulation && !Simulation->HasSimulationAuthority()))
         return nullptr;
 
+    // Check each barrel as earlier barrels in a ripple may have filled the allocation.
+    if (target && target->GetType() == ESimObject::SHIP && orders != WeaponsOrders::POINT_DEFENSE &&
+        !SSWSalvo::AuthorizeAISalvo(ship, static_cast<Ship*>(target), design)) return nullptr;
     firing = 1;
     Aim();
 

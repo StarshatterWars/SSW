@@ -206,6 +206,12 @@ SimShot::SeekTarget(SimObject* target, SimSystem* sub)
 	}
 }
 
+// Salvo reservations begin at launch, before guidance activates.
+bool SimShot::HasSeekerAssignment(const Ship* Target) const
+{
+    return Target && dir && !primary && static_cast<SeekerAI*>(dir)->GetTarget() == Target;
+}
+
 bool
 SimShot::IsTracking(Ship* tgt) const
 {

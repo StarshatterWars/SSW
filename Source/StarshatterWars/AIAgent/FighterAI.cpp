@@ -31,6 +31,7 @@
 #include "ShipDesign.h"
 #include "Instruction.h"
 #include "Weapon.h"
+#include "SalvoPolicy.h"
 #include "WeaponGroup.h"
 #include "Drive.h"
 #include "QuantumDrive.h"
@@ -2020,7 +2021,7 @@ FighterAI::FireControl()
                     const double dy = FMath::Abs(tgt.Y);
 
                     if (dx < s_basket && dy < s_basket && tgt.Z > 0.0) {
-                        if (ship->FireSecondary()) {
+                        if (SSWSalvo::AuthorizeAISalvo(ship, tgt_ship, dsgn_secondary) && ship->FireSecondary()) {
                             missile_time = secondary->Design()->salvo_delay + extra_time;
 
                             if (Game::GetGameTime() - last_call_time > 6000) {

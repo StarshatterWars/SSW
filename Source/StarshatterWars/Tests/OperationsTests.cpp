@@ -177,3 +177,46 @@ bool FSSWOpsCarrierPatrol::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "SalvoPolicy.h"
+#include "SimShot.h"
+#include "WeaponDesign.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsMissileAllocation,"Starshatter.Operations.MissileAllocation",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsMissileAllocation::RunTest(const FString&)
+{
+    using namespace SSWSalvo;
+    TestTrue(TEXT("Uncovered target"), HasSalvoCapacity(100,0,0,false,false));
+    TestFalse(TEXT("Existing killing shot"), HasSalvoCapacity(100,100,1,false,false));
+    TestTrue(TEXT("Emergency followup"), HasSalvoCapacity(100,100,1,false,true));
+    TestFalse(TEXT("Hard limit on fighter"), HasSalvoCapacity(100,20,2,false,true));
+    TestTrue(TEXT("Capital salvo"), HasSalvoCapacity(1000,200,2,true,false));
+    TestFalse(TEXT("Stop capital salvo"), HasSalvoCapacity(1000,900,8,true,false));
+    TestFalse(TEXT("Dead target"), HasSalvoCapacity(0,0,0,true,true));
+    ShipDesign Hull;
+    Hull.type=static_cast<int>(CLASSIFICATION::FIGHTER); Hull.radius=10.;
+    Hull.integrity=100.;
+    Ship Shooter("Blue","",&Hull,1,0,nullptr,false);
+    Ship Target("Red","",&Hull,2,0,nullptr,false);
+    SimRegion Region(nullptr,"Salvo test",SimRegion::REAL_SPACE);
+    Shooter.SetRegion(&Region);
+    Target.SetRegion(&Region);
+    WeaponDesign Round;
+    Round.name="Salvo test missile"; Round.life=30.f; Round.damage=10000.f;
+    Round.guided=1; Round.primary=false; Round.probe=false;
+    TestFalse(TEXT("No blind launch"),AuthorizeAISalvo(&Shooter,&Target,&Round));
+    auto* Track = new SimContact(&Target,0.f,1.f);
+    Track->UpdateTrack();
+    Region.GetTrackList(1).append(Track);
+    TestTrue(TEXT("Initial shot cleared"),AuthorizeAISalvo(&Shooter,&Target,&Round));
+    SimShot Shot(FVector::ZeroVector,Camera(),&Round,&Shooter);
+    Shot.SeekTarget(&Target);
+    TestFalse(TEXT("Inbound covers target"),AuthorizeAISalvo(&Shooter,&Target,&Round));
+    Shot.SeekTarget(nullptr);
+    TestTrue(TEXT("Retarget frees allocation"),AuthorizeAISalvo(&Shooter,&Target,&Round));
+    Region.GetTrackList(1).destroy();
+    Shooter.SetRegion(nullptr);
+    Target.SetRegion(nullptr);
+    return true;
+}
+#endif
