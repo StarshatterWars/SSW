@@ -16,7 +16,7 @@
 #include "GameStructs_System.h"
 #include "ShipDesign.h"
 #include "ShipDesignRegistry.h"
-#include "NavalPennant.h"
+#include "CombatUnit.h"
 
 #include "UObject/UnrealType.h" // UEnum
 #include "Logging/LogMacros.h"
@@ -673,11 +673,7 @@ FString UFormattingUtils::GetUnitDesignIndicator(CombatUnit* Unit)
     {
         if (const auto* Hull = ShipDesignRegistry::Find(Unit->GetDesignName().data()))
         {
-            if (!Hull->Abrv.IsEmpty())
-            {
-                const auto Code = StringCast<ANSICHAR>(*Hull->Abrv);
-                return ANSI_TO_TCHAR(SSWNaval::TransferredCode(Unit, Code.Get()));
-            }
+            if (!Hull->Abrv.IsEmpty()) return Hull->Abrv;
         }
     }
 

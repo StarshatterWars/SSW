@@ -28,7 +28,7 @@ thread=(1+.075*np.sin(x*1.41+y*.85)*np.cos(y*1.31-x*.76))
 thread[rim]=.9+.19*np.cos(np.arctan2(y,x)[rim]*177)
 MARAKAN={'Carrier':'FC','Cruiser':'BC','Destroyer':'WC','Frigate':'ES'}
 def pennant(side,role):
-    return MARAKAN.get(role,CLASS[role]) if side=='Marakan' else CLASS[role]
+    return MARAKAN.get(role,CLASS[role]) if side in ('Marakan','Dantari') else CLASS[role]
 
 def badge(side,upper,lower,role,key):
     bg,accent=COLORS[side]

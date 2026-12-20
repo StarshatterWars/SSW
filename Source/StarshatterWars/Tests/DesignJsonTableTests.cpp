@@ -48,6 +48,18 @@ bool FDesignJsonTablesTest::RunTest(const FString&)
     CheckComputers(TEXT("Aegis"),2);
     CheckComputers(TEXT("Praesidium"),2);
     CheckComputers(TEXT("Ironwatch"),2);
+    const auto CheckPennant = [&](const TCHAR* Key, const TCHAR* Code)
+    {
+        const auto* Hull = Ships->FindRow<FShipDesign>(FName(Key), TEXT("Naval pennants"), false);
+        if (TestNotNull(Key, Hull)) TestEqual(Key, Hull->Abrv, FString(Code));
+    };
+    CheckPennant(TEXT("Goliath"), TEXT("FC"));
+    CheckPennant(TEXT("VendettaM"), TEXT("BC"));
+    for (const TCHAR* Key : {TEXT("Wolf"), TEXT("Volnaris"), TEXT("Ironwatch")})
+        CheckPennant(Key, TEXT("WC"));
+    CheckPennant(TEXT("Baikal"), TEXT("ES"));
+    CheckPennant(TEXT("Orion"), TEXT("CV"));
+    CheckPennant(TEXT("Aegis"), TEXT("DD"));
     for (const TCHAR* Key : {TEXT("Aegis"),TEXT("Praesidium"),TEXT("Ironwatch"),
                              TEXT("CourageousM"),TEXT("ImperialM"),TEXT("VendettaM")}) {
         const auto* ShipRow=Ships->FindRow<FShipDesign>(FName(Key),TEXT("Missile refits"),false);
