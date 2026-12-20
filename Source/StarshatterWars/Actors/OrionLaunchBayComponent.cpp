@@ -336,6 +336,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     if (!Layout || Layout->MeshGroups.IsEmpty())
         return false;
 
+    if (!Layout->AircraftBerths.IsEmpty() && GetNetMode()!=NM_DedicatedServer)
+        LoadWeldingTools();
     const bool bEngineeringPortal = Layout->Terminals.ContainsByPredicate([](const FOrionTerminalPlacement& T)
     {
         return T.PanelId == TEXT("DIR-D10-ENG");
@@ -1468,6 +1470,8 @@ void UOrionLaunchBayComponent::RefreshAircraftBerths()
     for (int32 Index = 0; Inventory && Index < Inventory->NumSquadrons(); ++Index)
         Squadrons.Add(FName(UTF8_TO_TCHAR(Inventory->SquadronName(Index).data())), Index);
 
+    UStaticMeshComponent* Candidate = nullptr;
+    double Best = FMath::Square(3400.);
     for (const FOrionAircraftBerth& Berth : ActiveLayout->AircraftBerths)
     {
         const int32* Index = Squadrons.Find(Berth.Squadron);
@@ -1524,8 +1528,19 @@ void UOrionLaunchBayComponent::RefreshAircraftBerths()
             RemoveParkedAirframe(Aircraft);
             ParkedAircraft.Remove(Berth.BerthId);
         }
+        if (!bOccupied || Inventory->GetState(Slot)==Hangar::PREP) continue;
+        for (const FVector& Eye : WeldingObservers)
+        {
+            const FVector Delta = Eye - Aircraft->GetRelativeLocation();
+            if (FMath::Abs(Delta.Z)>390.) continue;
+            const double Score = Delta.SizeSquared() * (WeldingTarget.Get()==Aircraft ? .8 : 1.);
+            if (Score < Best) { Best=Score; Candidate=Aircraft; }
+        }
     }
+    UpdateWelder(Candidate);
 }
+
+#include "OrionWelder.inl"
 
 void UOrionLaunchBayComponent::RefreshTerminalDisplays()
 {
@@ -2266,7 +2281,9 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
     Light->SetMobility(EComponentMobility::Movable);
     const float Pitch=SpinePitchCm(Fixture);
     // Keep light off the ceiling and put its centre nearer the Deck 11 emitters.
-    Light->SetRelativeLocation(Fixture.Position-FVector(0.,0.,Pitch ? 37. : 0.));
+    const bool bRoomFixture = IsRoomOverhead(Fixture) ||
+        (!Fixture.bAlertLight && Fixture.Intensity==5500.f && Fixture.Radius<=770.f);
+    Light->SetRelativeLocation(Fixture.Position-FVector(0.,0.,Pitch ? 37. : (bRoomFixture ? 22. : 0.)));
     if (IsSpineMain(Fixture)) Light->ComponentTags.AddUnique(TEXT("OrionAxialLight"));
     // Spread the same flux across the depth of the room, along ship Y.
     // UE point light source length follows the component's local Z axis.
@@ -2285,11 +2302,11 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
         Light->SetSourceLength(Pitch ? Pitch*.91f : 780.f);
         Light->SetSourceRadius(16.f);
     }
-    else if (IsRoomOverhead(Fixture))
+    else if (bRoomFixture)
     {
         Light->SetRelativeRotation(FRotator(0.,0.,90.));
         Light->SetSourceLength(Fixture.Radius * .68f);
-        Light->SetSourceRadius(14.f);
+        Light->SetSourceRadius(24.f);
     }
     Light->SetIntensityUnits(ELightUnits::Lumens);
     Light->SetIntensity(LaunchFixtureLumens(Fixture, bAlert) *
@@ -2297,7 +2314,7 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
     if (Fixture.bAlertLight && bAlert)
         Light->SetLightColor(FLinearColor(1.f, .03f, .02f));
     if (!Fixture.bAlertLight)
-        Light->SetSpecularScale(.35f);
+        Light->SetSpecularScale(bRoomFixture ? .16f : .35f);
     Light->SetAttenuationRadius(AuthoredLightRadii[Index] * GetComponentScale().GetAbsMax());
     Light->SetCastShadows(false);
     Light->RegisterComponent();
@@ -2838,6 +2855,7 @@ void UOrionLaunchBayComponent::RefreshWalkCollision()
         }
         SuspendedRoomActors.Reset();
     }
+    if (!bEnable) { WeldingObservers.Reset(); UpdateWelder(nullptr); }
     FTimerManager& Timers = World->GetTimerManager();
     for (const FTimerHandle Handle : {ChaseTimer, TerminalTimer, ReadyRoomBeaconTimer, AnnouncementTimer, AircraftBerthTimer})
     {
@@ -2950,6 +2968,7 @@ void UOrionLaunchBayComponent::UpdateInteriorRooms()
     // Remote observation must never move crew, enable walkways or request collision as a walker.
     if (WatchEye.IsSet()) RequestRooms(WatchEye.GetValue());
 
+    WeldingObservers = LocalWalkers;
     OrionDutyCrew::UpdatePosts(WatchPosts, LocalWalkers, GetWorld()->GetTimeSeconds());
     AOrionMovingWalkway::RefreshSpines(*this, LocalWalkers, SpineWalkways);
     UpdateDeck07Gropos(bNearGropos);
@@ -3251,6 +3270,7 @@ void UOrionLaunchBayComponent::EndPlay(const EEndPlayReason::Type Reason)
     }
     InteriorLumenMeshes.Reset();
     DeckBeltCells.Reset();
+    UpdateWelder(nullptr);
     GetWorld()->GetTimerManager().ClearTimer(AircraftBerthTimer);
     for (const auto& Entry : ParkedAircraft)
         if (IsValid(Entry.Value))

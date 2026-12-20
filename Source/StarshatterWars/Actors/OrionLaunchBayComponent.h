@@ -376,6 +376,26 @@ protected:
 private:
     void RefreshAircraftBerths();
     FTimerHandle AircraftBerthTimer;
+    friend class FOrionWeldTest;
+    void LoadWeldingTools();
+    void UpdateWelder(UStaticMeshComponent* Candidate);
+    void AnimateWelder();
+    FTimerHandle WeldingTimer;
+    TArray<FVector> WeldingObservers;
+    TWeakObjectPtr<UStaticMeshComponent> WeldingTarget;
+    TArray<TWeakObjectPtr<UStaticMeshComponent>> WeldingParts;
+    FVector WeldContact = FVector::ZeroVector;
+    double WeldStarted = 0.;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> ServiceBot;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMesh> ToolStock;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> ArcFinish;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> SparkFinish;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> ToolFinish;
 
     UPROPERTY(Transient)
     TMap<FName, TObjectPtr<UStaticMeshComponent>> ParkedAircraft;

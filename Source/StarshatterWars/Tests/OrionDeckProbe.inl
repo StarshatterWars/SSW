@@ -40,7 +40,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         int32 Deck = 0;
         if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && (Deck < 1 || Deck > 14)) return;
         const bool SurveyRooms=FParse::Param(FCommandLine::Get(),TEXT("OrionSurvey"));
-        if (SurveyRooms && (Deck<1 || Deck>4)) return;
+        if (SurveyRooms && (Deck<1 || Deck>5)) return;
         int32 OnlyLeg = INDEX_NONE;
         FParse::Value(FCommandLine::Get(), TEXT("OrionSingleLeg="), OnlyLeg);
         const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
@@ -271,6 +271,14 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                         {TEXT("Spine10"),-52100,0,185.825,0},
                         {TEXT("Fighter"),-53800,-15500,-5500,-90},
                         {TEXT("Gallery"),3400,3020,17360,0}
+                    },{
+                        {TEXT("GalleryAccess"),-82500,1250,185.825,180},
+                        {TEXT("CrewRest"),-82840,1250,185.825,180},
+                        {TEXT("CrewCoffee"),-83000,1250,185.825,0},
+                        {TEXT("BlueLounge"),-72700,-650,2825,-90},
+                        {TEXT("SeatBanks"),-52100,-620,1830,-90},
+                        {TEXT("OfficerBanks"),38300,-620,185.825,-90},
+                        {TEXT("Welder"),-47850,-16900,-5500,-175}
                     }
                 };
                 const int Index=(T-7)/9, Step=(T-7)%9;

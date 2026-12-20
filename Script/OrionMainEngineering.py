@@ -31,13 +31,30 @@ if refresh:
     names={get(g,'mesh').get_name() for g in groups[reactor:end+1]}
     assert names==expected,(names,reactor,start,end)
     assert len(get(groups[reactor],'transforms'))==8
+    # The same three meshes are reused with separate collision policies.
+    # Retire only previous gallery batches within our own machinery volume.
+    tail=('SM_CONTROL_DESK','SM_BATTERY','SM_CAPACITY')
+    def gallery_tail(index):
+        return index+3<=len(groups) and all(
+            get(groups[index+j],'mesh') and get(groups[index+j],'mesh').get_name()==name
+            and all(-94500<t.translation.x<-82000 for t in get(groups[index+j],'transforms'))
+            for j,name in enumerate(tail))
+    if gallery_tail(end+1):end+=3
+    # The rest-room equipment follows the last plant mesh on refreshed layouts.
+    if any(str(get(a,'text'))=='ENGINEERING  /  CREW REST' for a in labels):
+        for name in ('SM_Sofa_LoveSeat_V008','SM_OrionTableMount','SM_OrionEnlistedTable',
+                     'SM_OrionVendingDrinks','SM_OrionVendingRations','SM_OrionCoffeeStation','SM_OrionWasteBin'):
+            end+=1
+            assert get(groups[end],'mesh').get_name()==name,name
     del groups[start:end+1]
+    for index in reversed(range(len(groups)-2)):
+        if gallery_tail(index):del groups[index:index+3]
     def generated(a):
         p=get(a,'position')
         return (-94500<p.x<-82000 and abs(p.y)<5000 and -5500<p.z<1500) or (
             -82000<=p.x<=-80600 and abs(p.y+4700)<1 and abs(p.z+5260)<1 and get(a,'intensity')==4200)
     lights=[a for a in lights if not generated(a)]
-    labels=[a for a in labels if str(get(a,'text')) not in ('MAIN ENGINEERING   /   D10','D10   /   COMMAND SPINE','MAIN ENGINEERING  /  SERVICE STAIRS')]
+    labels=[a for a in labels if str(get(a,'text')) not in ('ENGINEERING  /  CREW REST','MAIN ENGINEERING   /   D10','D10   /   COMMAND SPINE','MAIN ENGINEERING  /  SERVICE STAIRS')]
 cube = '/Engine/BasicShapes/Cube'
 steel = '/Game/ThirdPerson/OrionWayfinding/M_OrionWayfindingRecCorridorSteel'
 dark = '/Game/ThirdPerson/OrionWayfinding/M_OrionCorridorCeilingCharcoal'
@@ -150,7 +167,10 @@ for s in (-1,1):
     rail(-88100,s*2700,D,11600,10)
     rail(-82300,s*2500,D,10,400)
     rail(-88100,s*2300,D,10800,10)
-    rail(-82700,s*1250,D,10,2100)
+    if s<0:
+        rail(-82700,-1250,D,10,2100)
+    else:
+        for y in (500,2000):rail(-82700,y,D,10,600)
     rail(-82300,s*1250,D,10,2100)
     rail(-82150,s*200,D,300,10)
 rail(-83650,200,D,1900,10)
@@ -338,6 +358,47 @@ light(-83900,1500,-2020,6500,1340)
 light(-83900,-1600,-2020,6500,1340)
 for y in (-1600,1600):
     put(plasma+'CONTROL_DESK',-94150,y,-2400,400,178,210,-90,solid=True)
+# D10 watch relief room. A 2 m entrance off the 4 m gallery, clear of the
+# return stair on the opposite side. Carry the extension on two deep girders.
+for y in (845,1655):
+    box(-83090,y,D-68,780,46,50,navy,False)
+box(-83090,1250,D-18,780,900,18)
+box(-83090,1250,D+300,780,900,18,dark)
+for y in (809,1691):box(-83090,y,D,780,18,300)
+box(-83471,1250,D,18,864,300)
+for y in (984,1516):box(-82709,y,D,18,332,300)
+box(-82709,1250,D+226,18,200,74)
+box(-82698,1250,D+236,4,284,52,navy,False)
+sign('ENGINEERING  /  CREW REST',-82695,1250,D+262,0)
+for x in (-83280,-82900):
+    box(x,1250,D+296,48,390,4,navy,False)
+    box(x,1250,D+294,36,374,2,lens,False)
+    light(x,1250,D+264,1850,610)
+common='/Game/Models/Orion/CommonRooms/SM_Orion'
+sofa='/Game/SciFiOrionMarsLivingQuarters/Meshes/FurnitureMeshes/SM_Sofa_LoveSeat_V008'
+# Opposing pairs, bolted runners and short tables. Keep the central aisle clear.
+for x in (-83325,-83110):
+    for y,angle in ((882,0),(1618,180)):
+        put(sofa,x,y,D,185,86,91,angle,solid=True)
+        for dx in (-74,74):
+            box(x+dx,y,D,12,52,2,steel,False)
+            box(x+dx,y,D+2,8,34,9,navy,False)
+            for dy in (-22,22):box(x+dx,y+dy,D+2,3,3,2,steel,False)
+    for y in (1045,1455):
+        put(common+'TableMount',x,y,D,55,50,5,solid=True)
+        put(common+'EnlistedTable',x,y,D+5,154,66,66,solid=True)
+# The display faces local +Y. With +90 yaw it faces aft, into the room.
+# The rear of the 72 cm cabinet sits 2 cm off the inside face of the wall.
+wall_face=-82718
+for kind,y in (('Drinks',934),('Rations',1034)):
+    put(common+'Vending'+kind,wall_face-36-2,y,D,92,72,192,90,solid=True)
+    m=asset(common+'Vending'+kind)
+    t=batches[(common+'Vending'+kind,'',True)][-1]
+    center=t.transform_location(m.get_bounds().origin)
+    back=t.transform_location(m.get_bounds().origin-V(0,m.get_bounds().box_extent.y,0))
+    assert abs(wall_face-back.x-2)<.05 and back.x>center.x and center.y+46<1150
+put(common+'CoffeeStation',-82860,1620,D,69,98,176,90,solid=True)
+put(common+'WasteBin',-82770,1620,D,52,52,82,solid=True)
 # Stable board count, including existing wall wayfinders on the long decks.
 counts=[0]*14
 for t in boards:
@@ -363,6 +424,22 @@ for (path,mat,solid),ts in sorted(batches.items(),key=lambda item:item[0][0]!=cu
     else:
         g=u.OrionLaunchMeshGroup()
         finishes=[asset(mat)] if mat else []
+        if path==sofa:
+            dest='/Game/Models/Orion/Engineering'
+            name='MI_OrionRestLeather'
+            parent=m.get_material(1)
+            assert parent and 'Sofa' in parent.get_name()
+            if u.EditorAssetLibrary.does_asset_exist(dest+'/'+name):
+                leather=asset(dest+'/'+name)
+            else:
+                assert write
+                leather=u.AssetToolsHelpers.get_asset_tools().duplicate_asset(name,dest,parent)
+            u.MaterialEditingLibrary.set_material_instance_vector_parameter_value(leather,'Color',u.LinearColor(.088,.167,.245,1))
+            u.MaterialEditingLibrary.update_material_instance(leather)
+            color=u.MaterialEditingLibrary.get_material_instance_vector_parameter_value(leather,'Color')
+            assert abs(color.r-.088)<.001 and abs(color.b-.245)<.001,color
+            assert u.EditorAssetLibrary.save_loaded_asset(leather,False)
+            finishes=[m.get_material(0),leather]
         # Complete only blank donor slots on Orion. Preserve the cell's emissive face.
         fallback={
             plasma+'LIGHT_CELL_2': (None,steel,dark,navy),

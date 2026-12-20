@@ -37,6 +37,7 @@ def enrich(directory, rooms, load):
             reference('Command offices and briefing rooms (planned)',[-626.5,0])
             reference('Dorsal command passage',[-273.5,0])
         if deck==10:
+            reference('Main Engineering / crew rest and coffee',[-827,12.5])
             entry,plan['catwalk']=engineering_route(10)
             stops.append(entry)
         if deck==11:

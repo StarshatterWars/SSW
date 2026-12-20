@@ -4,6 +4,7 @@
 #include "Engine/StreamableManager.h"
 #include "ScopedTestWorldContext.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -103,6 +104,21 @@ bool FOrionGalleyTest::RunTest(const FString&)
                 Preview->DestroyWorld(false);
             }
             Room->FinishSpawning(Mount);
+            int32 Rails = 0, Feet = 0;
+            for (auto* Batch : TInlineComponentArray<UInstancedStaticMeshComponent*>(Room))
+            {
+                if (!Batch->ComponentHasTag(TEXT("OrionSeatMounts"))) continue;
+                TestFalse(TEXT("Mounts leave aisles clear"), Batch->IsCollisionEnabled());
+                for (int32 Part = 0; Part < Batch->GetInstanceCount(); ++Part)
+                {
+                    FTransform Pose;
+                    Batch->GetInstanceTransform(Part, Pose);
+                    if (Pose.GetScale3D().X > .8) ++Rails;
+                    if (FMath::IsNearlyEqual(Pose.GetLocation().Z,1.,.01)) ++Feet;
+                }
+            }
+            TestEqual(TEXT("Continuous banks on both sides"), Rails, 2*Tops.Num());
+            TestEqual(TEXT("Floor plate per chair"), Feet, Chairs.Num());
             if (!Room->HasActorBegunPlay()) Room->DispatchBeginPlay();
             TArray<AActor*> Children;
             Room->GetAttachedActors(Children);
@@ -175,6 +191,61 @@ bool FOrionAccessTest::RunTest(const FString&)
     TestEqual(TEXT("Seal sides"),Seals,2);
     TestTrue(TEXT("Exterior hatches"),Outer>=104);
     TestEqual(TEXT("EVA entry hatches"),Entries,14);
+    World->DestroyWorld(false);
+    return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionWeldTest, "Starshatter.Orion.ParkedMaintenance",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FOrionWeldTest::RunTest(const FString&)
+{
+    auto* Layout = LoadObject<UOrionLaunchBayLayout>(nullptr,TEXT("/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay"));
+    if (!TestNotNull(TEXT("Orion layout"),Layout)) return false;
+    const auto* Berth = Layout->AircraftBerths.FindByPredicate([](const FOrionAircraftBerth& B)
+        {return B.Mesh && B.Design==TEXT("Falcon");});
+    if (!TestNotNull(TEXT("Actual parked Falcon"),Berth)) return false;
+    auto* World = UWorld::CreateWorld(EWorldType::Game,false);
+    auto* Owner = World->SpawnActor<AActor>();
+    auto* Bay = NewObject<UOrionLaunchBayComponent>(Owner);
+    Owner->SetRootComponent(Bay);
+    Bay->RegisterComponent();
+    Bay->LoadWeldingTools();
+    auto* Hull = NewObject<UStaticMeshComponent>(Owner);
+    Hull->SetupAttachment(Bay);
+    Hull->SetStaticMesh(Berth->Mesh);
+    Hull->SetRelativeTransform(Berth->Transform);
+    Hull->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    Hull->RegisterComponent();
+    Bay->UpdateWelder(Hull);
+    if (TestEqual(TEXT("Tool contacts Falcon"),Bay->WeldingParts.Num(),8))
+    {
+        const FVector Initial=Bay->WeldingParts[0]->GetRelativeLocation();
+        Bay->WeldStarted-=2.;
+        Bay->AnimateWelder();
+        TestTrue(TEXT("Torch active"),Bay->WeldingParts[2]->IsVisible());
+        TestFalse(TEXT("Service bot moves"),Initial.Equals(Bay->WeldingParts[0]->GetRelativeLocation()));
+        Bay->UpdateWelder(Hull);
+        TestEqual(TEXT("Service is singleton"),Bay->WeldingParts.Num(),8);
+        for (const auto& Part : Bay->WeldingParts)
+            TestFalse(TEXT("No physical obstruction"),Part->IsCollisionEnabled());
+    }
+    Bay->UpdateWelder(nullptr);
+    TestTrue(TEXT("Tools removed before taxi"),Bay->WeldingParts.IsEmpty());
+    TestFalse(TEXT("Timer stopped"),Bay->WeldingTimer.IsValid());
+    int32 Sofas=0;
+    for (const auto& G : Layout->MeshGroups)
+        if (G.Mesh && G.Mesh->GetFName()==TEXT("SM_Sofa_LoveSeat_V008"))
+            for (const auto& T : G.Transforms)
+                if (T.GetLocation().X < -82700. && T.GetLocation().X > -83500.)
+                {
+                    ++Sofas;
+                    TestTrue(TEXT("Rest room upholstery"),G.Materials.IsValidIndex(1) && G.Materials[1] &&
+                        G.Materials[1]->GetFName()==TEXT("MI_OrionRestLeather"));
+                }
+    TestEqual(TEXT("Engineering rest room"),Sofas,4);
     World->DestroyWorld(false);
     return true;
 }

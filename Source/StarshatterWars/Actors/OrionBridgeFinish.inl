@@ -3,8 +3,8 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
     const TArray<FOrionLaunchLight>& Lights)
 {
     if (Parent.GetOwner()->GetNetMode()==NM_DedicatedServer) return;
-    enum EFinish { Graphite, Steel, Blue, Orange, Pipe, SupplyRing, ReturnRing, Count };
-    const FName Materials[] = {TEXT("M_OrionGraphite"),TEXT("M_OrionCeilingPipe_BrushedSteel"),TEXT("M_OrionDeckBandBlue"),TEXT("M_OrionDeckBandOrange")};
+    enum EFinish { Graphite, Steel, Blue, Orange, Diffuser, Pipe, SupplyRing, ReturnRing, Count };
+    const FName Materials[] = {TEXT("M_OrionGraphite"),TEXT("M_OrionCeilingPipe_BrushedSteel"),TEXT("M_OrionDeckBandBlue"),TEXT("M_OrionDeckBandOrange"),TEXT("M_OrionCorridorGuideNormal")};
     const FOrionLaunchMeshGroup* Sources[Count]={};
     bool bBridge=false;
     for (const auto& G : Groups)
@@ -53,6 +53,55 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
         Box(Graphite,X,Tray,Z+(Rise+5.)*.5,9,10,Rise-5.);
         Parts[Pipe].Emplace(AlongShip,FVector(X,Tray,Z-5.),FVector(5.,5.,Length)*.01);
     };
+    // Match the actual underside of a room slab. Skip open voids, alert
+    // fixtures and mezzanines with different overheads. All geometry shares
+    // the existing finish batches and none of it needs a new light or tick.
+    TMap<int32,TArray<FBox>> Roofs;
+    for (const auto& G : Groups)
+    {
+        if (!G.Mesh || G.Mesh->GetFName()!=TEXT("Cube") || G.Materials.IsEmpty() ||
+            !G.Materials[0] || G.Materials[0]->GetFName()!=TEXT("M_OrionCorridorCeilingCharcoal")) continue;
+        for (const FTransform& T : G.Transforms)
+        {
+            const FBox Slab = G.Mesh->GetBoundingBox().TransformBy(T);
+            if (Slab.GetSize().Z < 21. && Slab.GetSize().X > 250. && Slab.GetSize().Y > 250.)
+                Roofs.FindOrAdd(FMath::RoundToInt(Slab.Min.Z)).Add(Slab);
+        }
+    }
+    const FQuat Across(FVector::XAxisVector,UE_HALF_PI);
+    for (const auto& Light : Lights)
+    {
+        const bool Mess = !Light.bAlertLight && Light.Intensity==5500.f && Light.Radius==770.f;
+        const bool Rest = !Light.bAlertLight && Light.Intensity==1850.f && Light.Radius==610.f &&
+            Light.Position.X < -82700. && Light.Position.X > -83500.;
+        if (!IsRoomOverhead(Light) && !Mess && !Rest) continue;
+        FVector P = Light.Position;
+        if (Mess) P.Y+=FMath::Sign(P.Y)*120.;
+        const auto* Level = Roofs.Find(FMath::RoundToInt(P.Z+(Rest ? 36. : Mess ? 56. : 58.)));
+        if (!Level) continue;
+        const auto* Slab = Level->FindByPredicate([&](const FBox& B)
+        {
+            return P.X-116.>B.Min.X && P.X+116.<B.Max.X && P.Y-245.>B.Min.Y && P.Y+245.<B.Max.Y;
+        });
+        if (!Slab) continue;
+        const double X=P.X,Y=P.Y,Z=Slab->Min.Z;
+        if (!Rest) Box(Graphite,X,Y,Z-5.,76,390,10);
+        for (double Side : {-1.,1.})
+        {
+            Box(Steel,X+Side*36.,Y,Z-9.,4,390,6);
+            if (!Rest) Box(Diffuser,X+Side*15.,Y,Z-10.6,20,367,1.4);
+            Box(Graphite,X,Y+Side*89.,Z-12.,69,5,2);
+            Box(Steel,X,Y+Side*185.,Z-5.,226,6,10);
+            Box(Steel,X-90.+Side*17.,Y,Z-7.,3,480,14);
+        }
+        Box(Graphite,X-90.,Y,Z-6.,32,480,10);
+        for (int32 N=0;N<2;++N)
+        {
+            const double D=N ? 7. : 11.;
+            Parts[Pipe].Emplace(Across,FVector(X+79.+20.*N,Y,Z-15.),FVector(D,D,480)*.01);
+            Parts[ReturnRing].Emplace(Across,FVector(X+79.+20.*N,Y-185.,Z-15.),FVector(D+3.,D+3.,9)*.01);
+        }
+    }
     // Follow the continuous Deck 11 ceiling kit, in ship-local centimetres.
     constexpr int32 Modules=180;
     constexpr double Step=(69743.+73700.)/Modules;

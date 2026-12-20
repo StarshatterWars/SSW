@@ -101,6 +101,15 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Quarters|Bedding")
     TObjectPtr<UStaticMesh> QuartersBedFrame;
 
+private:
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> SeatMountStock;
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> SeatMountFinish;
+    void BuildSeatMounts();
+
+public:
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     bool bJunior = false;
 

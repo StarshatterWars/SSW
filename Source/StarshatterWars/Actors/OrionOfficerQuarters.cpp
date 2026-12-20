@@ -31,6 +31,10 @@ AOrionOfficerQuarters::AOrionOfficerQuarters()
     static const ConstructorHelpers::FObjectFinder<UStaticMesh> BedFrame(
         TEXT("/Game/Models/Orion/Quarters/SM_OrionQuartersBedFrame.SM_OrionQuartersBedFrame"));
     QuartersBedFrame = BedFrame.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Stock(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Finish(TEXT("/Game/Models/Orion/Corridors/M_OrionCeilingPipe_BrushedSteel.M_OrionCeilingPipe_BrushedSteel"));
+    SeatMountStock = Stock.Object;
+    SeatMountFinish = Finish.Object;
 }
 
 void AOrionOfficerQuarters::OnConstruction(const FTransform& Transform)
@@ -108,6 +112,14 @@ void AOrionOfficerQuarters::RebuildFurnishings()
                 if (Prop.Materials[Index])
                     Component->SetMaterial(Index, Prop.Materials[Index]);
         const FName Name = Prop.Mesh->GetFName();
+        if (Name == TEXT("SM_Sofa_LoveSeat_V008"))
+        {
+            // The donor uses a separate chrome frame. Tint the leather once per room batch.
+            const int32 Leather = Component->GetMaterialIndex(TEXT("MM_Master_Material_Sofa_Inst"));
+            if (Leather != INDEX_NONE)
+                if (auto* Upholstery = Component->CreateDynamicMaterialInstance(Leather))
+                    Upholstery->SetVectorParameterValue(TEXT("Color"), FLinearColor(.088f,.167f,.245f,1.f));
+        }
         // The donor monitor glass expects a feed. Give unattended watch
         // stations an Alliance chart without a tick, scene capture or video.
         if (IsWatchGlass(Name) &&
@@ -150,6 +162,83 @@ void AOrionOfficerQuarters::RebuildFurnishings()
         Component->RegisterComponent();
         FurnishingComponents.Add(Component);
     }
+    BuildSeatMounts();
+}
+
+// The seat meshes retain collision and interaction. Fabricate one nonblocking
+// rail per table side and two floor runners per sofa in a single room batch.
+void AOrionOfficerQuarters::BuildSeatMounts()
+{
+    if (!SeatMountStock || !SeatMountFinish || GetNetMode() == NM_DedicatedServer) return;
+    TArray<FTransform> Parts;
+    TArray<FVector> Seats;
+    TArray<FBoxSphereBounds> Tables;
+    auto Bar = [&](FVector Center, FVector Size, FQuat Rotation = FQuat::Identity)
+    {
+        Parts.Emplace(Rotation, Center, Size / 100.);
+    };
+    auto Foot = [&](FVector P, FQuat Rotation)
+    {
+        Bar(P + FVector(0,0,1), FVector(12,44,2), Rotation);
+        for (double End : {-18.,18.})
+            Bar(P + Rotation.RotateVector(FVector(0,End,2.8)), FVector(3,3,1.6), Rotation);
+    };
+    for (const auto& Prop : Furnishings)
+    {
+        if (!Prop.Mesh) continue;
+        const FName Name = Prop.Mesh->GetFName();
+        if (Name == TEXT("SM_OrionMessSeat"))
+            Seats.Add(Prop.Transform.TransformPosition(Prop.Mesh->GetBounds().Origin));
+        else if (Name == TEXT("SM_OrionMessTable") || Name == TEXT("SM_OrionEnlistedTable"))
+            Tables.Add(Prop.Mesh->GetBounds().TransformBy(Prop.Transform));
+        else if (Name == TEXT("SM_Sofa_LoveSeat_V008"))
+        {
+            const auto Bounds = Prop.Mesh->GetBounds();
+            FVector Center = Prop.Transform.TransformPosition(Bounds.Origin);
+            Center.Z = 0.;
+            const auto Rotation = Prop.Transform.GetRotation();
+            const double Span = Bounds.BoxExtent.X * FMath::Abs(Prop.Transform.GetScale3D().X) * .8;
+            for (double X : {-Span,Span})
+            {
+                const FVector P = Center + Rotation.RotateVector(FVector(X,0,0));
+                Foot(P, Rotation);
+                Bar(P + FVector(0,0,6), FVector(8,30,8), Rotation);
+            }
+            Bar(Center + FVector(0,0,9), FVector(Span*2,6,5), Rotation);
+        }
+    }
+    for (const auto& Table : Tables)
+        for (double Side : {-86.,86.})
+        {
+            const double Y = Table.Origin.Y + Side;
+            double First = BIG_NUMBER, Last = -BIG_NUMBER;
+            for (const FVector& Seat : Seats)
+            {
+                if (FMath::Abs(Seat.X - Table.Origin.X) > Table.BoxExtent.X || FMath::Abs(Seat.Y - Y) > .5) continue;
+                First = FMath::Min(First, Seat.X);
+                Last = FMath::Max(Last, Seat.X);
+                Foot(FVector(Seat.X,Y,0), FQuat::Identity);
+                Bar(FVector(Seat.X,Y,19), FVector(7,7,34));
+            }
+            if (Last >= First)
+                Bar(FVector((First+Last)*.5,Y,14), FVector(Last-First+10,8,7));
+        }
+    if (Parts.IsEmpty()) return;
+    auto* Mounts = NewObject<UInstancedStaticMeshComponent>(this);
+    Mounts->CreationMethod = EComponentCreationMethod::UserConstructionScript;
+    Mounts->SetupAttachment(GetRootComponent());
+    Mounts->ComponentTags.Add(TEXT("OrionSeatMounts"));
+    Mounts->SetMobility(EComponentMobility::Movable);
+    Mounts->SetStaticMesh(SeatMountStock);
+    Mounts->SetMaterial(0, SeatMountFinish);
+    Mounts->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Mounts->SetCanEverAffectNavigation(false);
+    Mounts->SetCastShadow(false);
+    Mounts->SetAffectDistanceFieldLighting(false);
+    Mounts->SetCullDistances(0, 2500);
+    Mounts->AddInstances(Parts, false, false, false);
+    Mounts->RegisterComponent();
+    FurnishingComponents.Add(Mounts);
 }
 
 bool AOrionOfficerQuarters::HasPlacedFurnishings() const
@@ -161,6 +250,7 @@ bool AOrionOfficerQuarters::HasPlacedFurnishings() const
             || !Part->GetStaticMesh()->HasValidRenderData())
             return false;
         const auto* Instances = Cast<UInstancedStaticMeshComponent>(Part);
+        if (Part->ComponentHasTag(TEXT("OrionSeatMounts"))) continue;
         Count += Instances ? Instances->GetInstanceCount() : 1;
     }
     return Count == Furnishings.Num();
