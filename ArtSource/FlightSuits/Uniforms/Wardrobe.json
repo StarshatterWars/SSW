@@ -1,0 +1,602 @@
+[
+  {
+    "name": "Alliance_Pilot_Command",
+    "role": "Command",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": true,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_DutyBlue",
+    "role": "DutyBlue",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_DutyOlive",
+    "role": "DutyOlive",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_GROPOS",
+    "role": "GROPOS",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_Medical",
+    "role": "Medical",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_Engineering",
+    "role": "Engineering",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_Security",
+    "role": "Security",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_Service",
+    "role": "Service",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Pilot_Director",
+    "role": "Director",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Alliance_Pilot_Handler",
+    "role": "Handler",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Alliance_Pilot_Maintenance",
+    "role": "Maintenance",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Alliance_Pilot_Fuel",
+    "role": "Fuel",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Alliance_Pilot_Safety",
+    "role": "Safety",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Alliance_Pilot_PlaneCaptain",
+    "role": "PlaneCaptain",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Alliance_Pilot_Ordnance",
+    "role": "Ordnance",
+    "faction": "Alliance",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Marakan_Pilot_Command",
+    "role": "Command",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": true,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_DutyBlue",
+    "role": "DutyBlue",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_DutyOlive",
+    "role": "DutyOlive",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_GROPOS",
+    "role": "GROPOS",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_Medical",
+    "role": "Medical",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_Engineering",
+    "role": "Engineering",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_Security",
+    "role": "Security",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_Service",
+    "role": "Service",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Pilot_Duty",
+    "boots": "SKM_Pilot_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Pilot_Director",
+    "role": "Director",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Marakan_Pilot_Handler",
+    "role": "Handler",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Marakan_Pilot_Maintenance",
+    "role": "Maintenance",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Marakan_Pilot_Fuel",
+    "role": "Fuel",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Marakan_Pilot_Safety",
+    "role": "Safety",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Marakan_Pilot_PlaneCaptain",
+    "role": "PlaneCaptain",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Marakan_Pilot_Ordnance",
+    "role": "Ordnance",
+    "faction": "Marakan",
+    "body": "Pilot",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Pilot_Flight",
+    "boots": "SKM_Pilot_Boots",
+    "gloves": "SKM_Pilot_Gloves"
+  },
+  {
+    "name": "Alliance_Zuri_Command",
+    "role": "Command",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": true,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_DutyBlue",
+    "role": "DutyBlue",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_DutyOlive",
+    "role": "DutyOlive",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_GROPOS",
+    "role": "GROPOS",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_Medical",
+    "role": "Medical",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_Engineering",
+    "role": "Engineering",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_Security",
+    "role": "Security",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_Service",
+    "role": "Service",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Alliance_Zuri_Director",
+    "role": "Director",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Alliance_Zuri_Handler",
+    "role": "Handler",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Alliance_Zuri_Maintenance",
+    "role": "Maintenance",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Alliance_Zuri_Fuel",
+    "role": "Fuel",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Alliance_Zuri_Safety",
+    "role": "Safety",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Alliance_Zuri_PlaneCaptain",
+    "role": "PlaneCaptain",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Alliance_Zuri_Ordnance",
+    "role": "Ordnance",
+    "faction": "Alliance",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Alliance_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Marakan_Zuri_Command",
+    "role": "Command",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": true,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_DutyBlue",
+    "role": "DutyBlue",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_DutyOlive",
+    "role": "DutyOlive",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_GROPOS",
+    "role": "GROPOS",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_Medical",
+    "role": "Medical",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_Engineering",
+    "role": "Engineering",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_Security",
+    "role": "Security",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_Service",
+    "role": "Service",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Zuri_Duty",
+    "boots": "SKM_Zuri_DutyBoots",
+    "gloves": ""
+  },
+  {
+    "name": "Marakan_Zuri_Director",
+    "role": "Director",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Marakan_Zuri_Handler",
+    "role": "Handler",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Marakan_Zuri_Maintenance",
+    "role": "Maintenance",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Marakan_Zuri_Fuel",
+    "role": "Fuel",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Marakan_Zuri_Safety",
+    "role": "Safety",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Marakan_Zuri_PlaneCaptain",
+    "role": "PlaneCaptain",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  },
+  {
+    "name": "Marakan_Zuri_Ordnance",
+    "role": "Ordnance",
+    "faction": "Marakan",
+    "body": "Zuri",
+    "bridgeOnly": false,
+    "mesh": "SKM_Marakan_Zuri_Flight",
+    "boots": "SKM_Zuri_Boots",
+    "gloves": "SKM_Zuri_Gloves"
+  }
+]
