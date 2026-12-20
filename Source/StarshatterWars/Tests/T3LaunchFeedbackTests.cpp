@@ -13,6 +13,7 @@
 #include "Ship.h"
 #include "ShipDesignRegistry.h"
 #include "Hangar.h"
+#include "CarrierAI.h"
 #include "FlightDeck.h"
 #include "GameStructs.h"
 #include "PlayerCharacter.h"
@@ -171,6 +172,17 @@ bool FT3OwnedStormhawkBoardingTest::RunTest(const FString&)
     auto* Deck = new FlightDeck(); Deck->SetCarrier(Base); Deck->SetLaunchDeck();
     Deck->AddSlot(FVector::ZeroVector, uint32(CLASSIFICATION::FIGHTER));
     Deck->AddSlot(FVector(100, 0, 0), uint32(CLASSIFICATION::FIGHTER)); Base->GetFlightDecks().append(Deck);
+    struct FTestBoss : CarrierAI {
+        using CarrierAI::CarrierAI;
+        using CarrierAI::CreatePackage;
+    };
+    FTestBoss Boss(Base,1);
+    const int Patrol=int(EMissionType::PATROL);
+    TestNull(TEXT("No partial pair"),Boss.CreatePackage(0,2,Patrol));
+    TestNotNull(TEXT("First flight reserves hull"),Boss.CreatePackage(0,1,Patrol));
+    TestNull(TEXT("Second package cannot claim same hull"),Boss.CreatePackage(0,1,Patrol));
+    TestTrue(TEXT("Cancel preparation"),Inventory->StandDown(0,0));
+    TestEqual(TEXT("Hull available after cancellation"),Inventory->NumShipsReady(0),1);
     auto* Element = Simulation->CreateElement("Pilot", 1, int32(CLASSIFICATION::FIGHTER));
     Element->SetCarrier(Base); Element->SetPlayer(1);
     if (!TestTrue(TEXT("Falcon staged"), Inventory->GotoAlert(0, 0, Deck, Element, nullptr, false, true))) return false;

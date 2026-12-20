@@ -294,7 +294,7 @@ CarrierAI::CreateStrike(SimElement* elem)
 SimElement*
 CarrierAI::CreatePackage(int SquadronIndex, int PackageSize, int MissionCode, const char* Target, const char* LoadoutName)
 {
-	if (SquadronIndex < 0 ||
+	if (!ship || !hangar || SquadronIndex < 0 || SquadronIndex >= hangar->NumSquadrons() ||
 		PackageSize < 1 ||
 		MissionCode < (int)EMissionType::PATROL ||
 		hangar->NumShipsReady(SquadronIndex) < PackageSize)
@@ -302,14 +302,30 @@ CarrierAI::CreatePackage(int SquadronIndex, int PackageSize, int MissionCode, co
 		return nullptr;
 	}
 
-	// Fix C4458: avoid shadowing CarrierAI::sim (class member) by using a different local name.
-	Sim* SimContext = Sim::GetSim();
+    Sim* SimContext = Sim::GetSim();
+    if (!SimContext || !SimContext->HasSimulationAuthority()) return nullptr;
 
-	const char* Callsign = SimContext->FindAvailCallsign(ship->GetIFF());
-	SimElement* Element = SimContext->CreateElement(Callsign, ship->GetIFF(), MissionCode);
-
-	FlightDeck* SelectedDeck = nullptr;
-	int QueueScore = 1000;
+    // Select the complete flight before creating a mission element. The hangar
+    // owns both the airframe and its loadout from PREP through recovery.
+    TArray<int, TInlineAllocator<4>> Slots;
+    for (int I=0; I<hangar->SquadronSize(SquadronIndex) && Slots.Num()<PackageSize; ++I) {
+        const auto* Slot=hangar->GetSlot(SquadronIndex,I);
+        if (Slot && hangar->GetState(Slot)==Hangar::STORAGE && hangar->GetDesign(Slot) &&
+            !hangar->GetPackageElement(Slot)) Slots.Add(I);
+    }
+    if (Slots.Num()!=PackageSize) return nullptr;
+    TArray<FlightDeck*, TInlineAllocator<4>> Decks;
+    for (int I=0; I<ship->NumFlightDecks(); ++I) {
+        auto* Deck=ship->GetFlightDeck(I);
+        if (Deck && Deck->GetCarrier()==ship && Deck->IsLaunchDeck() && Deck->NumSlots()>0 &&
+            (Deck->GetStatus()==SYSTEM_STATUS::NOMINAL || Deck->GetStatus()==SYSTEM_STATUS::DEGRADED))
+            Decks.Add(Deck);
+    }
+    if (Decks.IsEmpty()) return nullptr;
+    const char* Callsign = SimContext->FindAvailCallsign(ship->GetIFF());
+    if (!Callsign || !*Callsign) return nullptr;
+    SimElement* Element = SimContext->CreateElement(Callsign, ship->GetIFF(), MissionCode);
+    if (!Element) return nullptr;
 
 	int LoadoutStorage[16] = {};
 	int* Loadout = nullptr;
@@ -377,42 +393,22 @@ CarrierAI::CreatePackage(int SquadronIndex, int PackageSize, int MissionCode, co
 		}
 	}
 
-	for (int DeckIndex = 0; DeckIndex < ship->NumFlightDecks(); DeckIndex++) {
-		FlightDeck* Deck = ship->GetFlightDeck(DeckIndex);
-
-		if (Deck && Deck->IsLaunchDeck()) {
-			const int DeckQueue = hangar->PreflightQueue(Deck);
-
-			if (DeckQueue < QueueScore) {
-				QueueScore = DeckQueue;
-				SelectedDeck = Deck;
-			}
-		}
-	}
-
-	int NumInPackage = 0;
-	int Slots[4];
-
-	for (int i = 0; i < 4; i++) {
-		Slots[i] = -1;
-	}
-
-	for (int SlotIndex = 0; SlotIndex < hangar->SquadronSize(SquadronIndex); SlotIndex++) {
-		const HangarSlot* Slot = hangar->GetSlot(SquadronIndex, SlotIndex);
-
-		if (hangar->GetState(Slot) == Hangar::STORAGE) {
-			if (NumInPackage < 4) {
-				Slots[NumInPackage] = SlotIndex;
-			}
-
-			hangar->GotoAlert(SquadronIndex, SlotIndex, SelectedDeck, Element, Loadout, MissionCode > (int)EMissionType::SWEEP);
-			NumInPackage++;
-
-			if (NumInPackage >= PackageSize) {
-				break;
-			}
-		}
-	}
+    // Balance pending aircraft per catapult. Re-read after every reservation.
+    for (int I=0; I<Slots.Num(); ++I) {
+        FlightDeck* Selected = Decks[0];
+        double Best = TNumericLimits<double>::Max();
+        for (FlightDeck* Deck : Decks) {
+            const double Score = double(hangar->PreflightQueue(Deck)+1)/Deck->NumSlots();
+            if (Score<Best) { Best=Score; Selected=Deck; }
+        }
+        if (!hangar->GotoAlert(SquadronIndex,Slots[I],Selected,Element,Loadout,
+                               MissionCode > (int)EMissionType::SWEEP)) {
+            // StandDown destroys the element on release of the final PREP slot.
+            if (!I) SimContext->DestroyElement(Element);
+            for (int J=I-1; J>=0; --J) hangar->StandDown(SquadronIndex,Slots[J]);
+            return nullptr;
+        }
+    }
 
 	return Element;
 }
@@ -434,9 +430,7 @@ CarrierAI::LaunchElement(SimElement* elem)
 			if (hangar->GetState(s) == Hangar::ALERT &&
 				hangar->GetPackageElement(s) == elem) {
 
-				hangar->Launch(squadron, slot);
-
-				result = true;
+				result |= hangar->Launch(squadron, slot);
 			}
 		}
 	}
