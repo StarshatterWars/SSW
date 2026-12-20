@@ -11,7 +11,20 @@
 #include "Engine/Texture2D.h"
 #include "Misc/PackageName.h"
 
-USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
+OrionDutyCrew::FCommandOutfit::FCommandOutfit(EBridgeKit Kit, bool bFemale)
+{
+    const FString Body = bFemale ? TEXT("Zuri") : TEXT("Pilot");
+    const FString Faction = Kit == EBridgeKit::Marakan ? TEXT("Marakan") : TEXT("Alliance");
+    const auto Path = [](const FString& Name)
+    {
+        return FSoftObjectPath(TEXT("/Game/OrionWardrobe/FlightSuits/") + Name + TEXT(".") + Name);
+    };
+    Suit = Path(TEXT("SKM_") + Body + TEXT("_Duty"));
+    Boots = Path(TEXT("SKM_") + Body + TEXT("_DutyBoots"));
+    Material = Path(TEXT("MI_") + Faction + TEXT("_") + Body + TEXT("_Command"));
+}
+
+static USkeletalMeshComponent* DressStationCrew(AActor& Actor, bool bGreen, const OrionDutyCrew::FCommandOutfit* Command)
 {
     TInlineComponentArray<USkeletalMeshComponent*> Parts(&Actor);
     auto** Found = Parts.FindByPredicate([](const USkeletalMeshComponent* Part)
@@ -23,10 +36,20 @@ USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
     const TCHAR* Colour = bGreen ? TEXT("Green") : TEXT("Blue");
     const FString Equipment = TEXT("/Game/OrionWardrobe/Equipment/");
 
-    const TCHAR* Names[] = {TEXT("Shirt_Combat"), TEXT("Pants_Cargo"), TEXT("OrionDutyBoots")};
-    USkeletalMesh* Meshes[3];
+    const TCHAR* Names[] = {Command ? TEXT("Command") : TEXT("Shirt_Combat"), TEXT("Pants_Cargo"), TEXT("OrionDutyBoots")};
+    USkeletalMesh* Meshes[3] = {};
     UMaterialInterface* Materials[3] = {};
-    for (int32 I = 0; I < 3; ++I)
+    if (Command)
+    {
+        Meshes[0] = Cast<USkeletalMesh>(Command->Suit.ResolveObject());
+        Meshes[2] = Cast<USkeletalMesh>(Command->Boots.ResolveObject());
+        Materials[0] = Cast<UMaterialInterface>(Command->Material.ResolveObject());
+        if (!Meshes[0] || !Meshes[2] || !Materials[0] ||
+            Meshes[0]->GetSkeleton() != Body->GetSkeletalMeshAsset()->GetSkeleton() ||
+            Meshes[2]->GetSkeleton() != Body->GetSkeletalMeshAsset()->GetSkeleton())
+            return nullptr;
+    }
+    else for (int32 I = 0; I < 3; ++I)
     {
         const FString Path = I == 0 ? Equipment + TEXT("SKM_OrionCrewShirt") :
             I == 1 ? Equipment + TEXT("SKM_OrionCrewPants") : Equipment + TEXT("SKM_OrionDutyBoots");
@@ -57,6 +80,7 @@ USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
         Tape->SetVisibility(false);
     for (int32 I = 0; I < 3; ++I)
     {
+        if (!Meshes[I]) continue;
         const FName Label(*(FString(TEXT("Crew_")) + Names[I]));
         auto* Garment = FindObjectFast<USkeletalMeshComponent>(&Actor, Label);
         if (!Garment)
@@ -72,6 +96,11 @@ USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
         if (Materials[I]) Garment->SetMaterial(0, Materials[I]);
     }
     return Body;
+}
+
+USkeletalMeshComponent* OrionDutyCrew::Dress(AActor& Actor, bool bGreen)
+{
+    return DressStationCrew(Actor, bGreen, nullptr);
 }
 
 static USkeletalMeshComponent* DressForBay(AActor& Person, OrionDeckRoles::EJob Job)
@@ -109,7 +138,7 @@ static USkeletalMeshComponent* DressForBay(AActor& Person, OrionDeckRoles::EJob 
 }
 
 USkeletalMeshComponent* OrionDutyCrew::Staff(USceneComponent& Frame, const FTransform& Local,
-    const TCHAR* Name, const TCHAR* Pack, TOptional<OrionDeckRoles::EJob> Job)
+    const TCHAR* Name, const TCHAR* Pack, TOptional<OrionDeckRoles::EJob> Job, const FCommandOutfit* Command)
 {
     auto* Type = LoadClass<ANpcPilotCharacter>(nullptr, *FString::Printf(
         TEXT("/Game/OrionWardrobe/Assembled/MH_OrionPilot_%s/BP_MH_OrionPilot_%s.BP_MH_OrionPilot_%s_C"), Name, Name, Name));
@@ -137,7 +166,7 @@ USkeletalMeshComponent* OrionDutyCrew::Staff(USceneComponent& Frame, const FTran
     Person->AttachToComponent(&Frame, FAttachmentTransformRules::KeepWorldTransform);
     Person->SetActorRelativeTransform(Local, false, nullptr, ETeleportType::TeleportPhysics);
     auto* Driver = FindObjectFast<USkeletalMeshComponent>(Person, TEXT("OrionLocomotionDriver"));
-    auto* Body = Driver ? (Job ? DressForBay(*Person, Job.GetValue()) : Dress(*Person, false)) : nullptr;
+    auto* Body = Driver ? (Job ? DressForBay(*Person, Job.GetValue()) : DressStationCrew(*Person, false, Command)) : nullptr;
     if (Body)
     {
         // Authored station marks are feet, +X forward. Manny's clips face +Y.

@@ -1,5 +1,9 @@
 #include "OrionDutyCrew.h"
 #include "OrionDuty.h"
+#include "DragonShipActor.h"
+#include "Ship.h"
+#include "SimElement.h"
+#include "CombatGroup.h"
 #include "OrionOfficerQuarters.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -112,7 +116,17 @@ namespace OrionDutyCrew
         Post.ChangeAt=(Turn+1.)*Duration;
     }
 
-    void RegisterPost(AOrionOfficerQuarters& Room, const FVector& Anchor, TArray<FPost>& Posts)
+    EBridgeKit BridgeKitFor(const AShipActor* Carrier)
+    {
+        // Use the station's ship, even when a visiting player belongs to a different empire.
+        const auto* ShipData = Carrier ? Carrier->GetRuntimeShip() : nullptr;
+        if (ShipData && ShipData->GetElement())
+            if (const auto* Group = ShipData->GetElement()->GetCombatGroup())
+                return Group->GetEmpire() == EEMPIRE_NAME::Marakan ? EBridgeKit::Marakan : EBridgeKit::Alliance;
+        return Carrier && Carrier->IsA<ADragonShipActor>() ? EBridgeKit::Marakan : EBridgeKit::Alliance;
+    }
+
+    void RegisterPost(AOrionOfficerQuarters& Room, const FVector& Anchor, TArray<FPost>& Posts, const AShipActor* Carrier)
     {
         // Only the streamed command decks. Never infer a job from an ordinary cabin chair.
         if (Anchor.Z < 10899. || Anchor.Z > 19701.) return;
@@ -146,6 +160,7 @@ namespace OrionDutyCrew
             const FVector Centre = Seat->Transform.TransformPosition(Seat->Mesh->GetBounds().Origin);
             // The controls are 89 cm ahead of the seat pivot. Seated hands reach 44-48 cm.
             Post.Pose = FTransform(Forward.Rotation(), FVector(Centre.X,Centre.Y,0) + Forward*41.);
+            Post.BridgeKit = BridgeKitFor(Carrier);
             Post.Activity = Anchor.Z > 19000. ? EActivity::Type :
                 (Side > 0. ? EActivity::Read : EActivity::Track);
         }
@@ -210,6 +225,9 @@ namespace OrionDutyCrew
                 TEXT("Zuri"),TEXT("Mateo"),TEXT("Asha"),TEXT("Lani")};
             const TCHAR* Name = Dining ? Diners[Post.SeatIndex+(Post.Anchor.Y>0 ? 4 : 0)] : Post.Activity==EActivity::Inspect ? TEXT("Omari") :
                 (Post.Anchor.Y>0 ? TEXT("Aera") : TEXT("Isaiah"));
+            TOptional<FCommandOutfit> Command;
+            if (Post.BridgeKit != EBridgeKit::None)
+                Command.Emplace(Post.BridgeKit, FCString::Strcmp(Name, TEXT("Aera")) == 0);
             if (!Post.Assets)
             {
                 const FString BP = FString::Printf(TEXT("/Game/OrionWardrobe/Assembled/MH_OrionPilot_%s/BP_MH_OrionPilot_%s"),Name,Name);
@@ -220,13 +238,19 @@ namespace OrionDutyCrew
                     FSoftObjectPath(TEXT("/Game/Space_Crew_Animation/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"))
                 };
                 Paths.AddUnique(Motion(Post.Activity,true));
+                if (Command)
+                {
+                    Paths.Add(Command->Suit);
+                    Paths.Add(Command->Boots);
+                    Paths.Add(Command->Material);
+                }
                 Post.Assets = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
                 if (!Post.Assets) Post.RetryAt=Now+30.;
                 continue;
             }
             if (bSpawned || Distance>FMath::Square(1450.) || !Post.Assets->HasLoadCompleted()) continue;
             auto* Clip = Cast<UAnimSequence>(Motion(Post.Activity,false).ResolveObject());
-            auto* Mesh = Clip && Clip->GetPlayLength()>0.f ? Staff(*Room->GetRootComponent(),Post.Pose,Name,Dining ? nullptr : TEXT("Space_Crew_Animation")) : nullptr;
+            auto* Mesh = Clip && Clip->GetPlayLength()>0.f ? Staff(*Room->GetRootComponent(),Post.Pose,Name,Dining ? nullptr : TEXT("Space_Crew_Animation"), {}, Command ? &Command.GetValue() : nullptr) : nullptr;
             bSpawned=true;
             if (!Mesh || !Mesh->GetSkeletalMeshAsset() || Clip->GetSkeleton()!=Mesh->GetSkeletalMeshAsset()->GetSkeleton())
             {

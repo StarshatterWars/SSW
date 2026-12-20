@@ -2258,7 +2258,7 @@ AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrio
     Room->AttachToComponent(RoomInteriorAnchor.Get(), FAttachmentTransformRules::KeepWorldTransform);
     if (GetNetMode() != NM_DedicatedServer && !Placement.bUnfurnished &&
         Room->GetClass() == AOrionOfficerQuarters::StaticClass())
-        OrionDutyCrew::RegisterPost(*Room, Placement.Transform.GetLocation(), WatchPosts);
+        OrionDutyCrew::RegisterPost(*Room, Placement.Transform.GetLocation(), WatchPosts, Cast<AShipActor>(GetOwner()));
     if (RoomType == TEXT("BP_OrionDeck10OfficersClub_C") && Placement.Transform.GetLocation().Y > 0.
         && !Placement.bUnfurnished && GetNetMode() != NM_DedicatedServer)
         Room->InstallClubBand();

@@ -21,6 +21,45 @@ def read(f):
 def common(m):
     return [m.matrix_world@v.co for v in m.data.vertices]
 
+def finish_duty_boot(part,size):
+    # Extend the two open boot rims into padded, turned-in collars. Preserve donor foot weights.
+    bm=bmesh.new()
+    bm.from_mesh(part.data)
+    bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.002)
+    uv=bm.loops.layers.uv.active
+    for side in (-1,1):
+        top=max((v for v in bm.verts if side*v.co.x>0),key=lambda v:v.co.z)
+        pending=[top];rim=set()
+        while pending:
+            v=pending.pop()
+            if v in rim:continue
+            rim.add(v)
+            pending.extend(e.other_vert(v) for e in v.link_edges if e.is_boundary)
+        assert len(rim)==20 and min(v.co.z for v in rim)>12
+        center=V((side*(14.1 if size=='Pilot' else 13.6),1.7,0))
+        ring={v:v for v in rim}
+        deform=bm.verts.layers.deform.active
+        for ratio,zshift in [(1.02,.33),(.96,.64),(.77,.62),(.56,.22),(.41,-.9)]:
+            nxt={}
+            for v in rim:
+                p=center+(v.co-center)*ratio
+                p.z=v.co.z+zshift
+                new=bm.verts.new(p)
+                for index,value in v[deform].items():new[deform][index]=value
+                nxt[v]=new
+            edges=[e for e in bm.edges if e.is_boundary and all(v in rim for v in e.verts)] if ring[top]==top else None
+            if edges:
+                pairs=[(e.link_loops[0].link_loop_next.vert,e.link_loops[0].vert) for e in edges]
+                assert len(pairs)==20
+            for a,c in pairs:
+                face=bm.faces.new((ring[a],ring[c],nxt[c],nxt[a]))
+                face.smooth=True
+                for loop,offset in zip(face.loops,((0,0),(.005,0),(.005,.003),(0,.003))):
+                    loop[uv].uv=(.011+offset[0],.011+offset[1])
+            ring=nxt
+    bm.normal_update()
+    bm.to_mesh(part.data);bm.free()
+
 def build(size):
     b.ops.wm.read_factory_settings(use_empty=True)
     b.context.preferences.filepaths.save_version=0
@@ -103,8 +142,14 @@ def build(size):
             p=vert.co.copy()
             if duty:
                 if p.z<.45:
-                    p.z-=.105*min(1,(.45-p.z)/.27)
-                    p.z=max(.074,p.z)
+                    # Keep the rim inside the duty boot shaft, clear of the instep.
+                    p.z-=.071*min(1,(.45-p.z)/.27)
+                    side=1 if p.x>0 else -1
+                    t=min(1,max(0,(.295-p.z)/.14))
+                    t=t*t*(3-2*t)
+                    pilot=size=='Pilot'
+                    p.x+=(side*(.141 if pilot else .136)+.55*(p.x-side*(.155 if pilot else .144))-p.x)*t
+                    p.y+=(.017+.59*(p.y+.011)-p.y)*t
                 if p.z>1.48:
                     p.z=1.48+(p.z-1.48)*.84
             elif p.z<.72:
@@ -179,6 +224,7 @@ def build(size):
                 p.y-=.024*max(0,min(1,(p.z-.155)/.083))*max(0,min(1,(p.y-.03)/.055))
             v.co=p*100
         assign(part,tidy(W))
+        if kind=='DutyBoots':finish_duty_boot(part,size)
         b.context.scene.unit_settings.scale_length=.01
         export(part,'SKM_'+size+'_'+kind,'FlightGear')
     for o in list(b.data.objects):
@@ -187,6 +233,8 @@ def build(size):
     for o in b.context.scene.objects:
         if o.name.startswith('SKM_Marakan_') or '_Duty' in o.name:
             o.hide_set(True);o.hide_render=True
+    rig.matrix_world=Matrix.Identity(4)
+    b.context.view_layer.update()
     b.data.orphans_purge(do_recursive=True)
     b.ops.wm.save_as_mainfile(filepath=str(out/(size+'_Rig.blend')),compress=True)
 for size in sys.argv[sys.argv.index('--')+1:] or ['Pilot','Zuri']:build(size)
