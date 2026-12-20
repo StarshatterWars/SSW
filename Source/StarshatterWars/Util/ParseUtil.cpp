@@ -16,6 +16,7 @@
 */
 
 #include "ParseUtil.h"
+#include "ConfigNumbers.h"
 
 #include "CoreMinimal.h"
 #include "Math/UnrealMathUtility.h"
@@ -448,22 +449,9 @@ bool GetDefTime(int& dst, TermDef* def, const char* file)
 
 	TermText* tn = def->term()->isText();
 	if (tn) {
-		int d = 0, h = 0, m = 0, s = 0;
-
-		char buf[64];
-		strcpy_s(buf, tn->value());
-
-		if (strchr(buf, '/'))
-			sscanf(buf, "%d/%d:%d:%d", &d, &h, &m, &s);
-		else
-			sscanf(buf, "%d:%d:%d", &h, &m, &s);
-
-		dst = d * 24 * 60 * 60 +
-			h * 60 * 60 +
-			m * 60 +
-			s;
-
-		return true;
+		const Text Value = tn->value();
+		if (SSW::ConfigNumbers::MissionSeconds(Value.data(), dst))
+			return true;
 	}
 
 	UE_LOG(LogTemp, Warning,

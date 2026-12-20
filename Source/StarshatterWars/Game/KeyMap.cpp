@@ -15,6 +15,9 @@
 */
 
 #include "KeyMap.h"
+#include "ConfigNumbers.h"
+#include <fstream>
+#include <sstream>
 
 #include "Keyboard.h"
 #include "Game.h"
@@ -360,7 +363,7 @@ int KeyMap::GetKeyKey(const char* key_str)
 
 	if (*key_str == '=') {
 		int value = 0;
-		sscanf(key_str, "=%d", &value);
+		SSW::ConfigNumbers::Decimal(key_str + 1, value);
 		return value;
 	}
 
@@ -572,36 +575,26 @@ KeyMap::Bind(int a, int k, int s)
 int
 KeyMap::LoadKeyMap(const char* filename, int max_keys)
 {
-	FILE* f = nullptr;
-	fopen_s(&f, filename, "r");
+	if (!filename || max_keys <= 0) return nkeys;
+	max_keys = FMath::Min(max_keys, static_cast<int>(UE_ARRAY_COUNT(map)));
+	std::ifstream File(filename);
+	std::string Line;
+	while (std::getline(File, Line)) {
+		std::istringstream Fields(Line);
+		std::string Action, Primary, Alternate, Joystick;
+		if (!(Fields >> Action >> Primary)) continue;
+		Fields >> Alternate >> Joystick;
 
-	if (!f)
-		return nkeys;
-
-	char line[256];
-
-	while (fgets(line, sizeof(line), f)) {
-		int  act = -1;
-		int  key = -1;
-		int  alt = 0;
-		int  joy = -1;
-
-		char act_str[128];
-		char key_str[128];
-		char alt_str[128];
-		char joy_str[128];
-
-		ZeroMemory(act_str, sizeof(act_str));
-		ZeroMemory(key_str, sizeof(key_str));
-		ZeroMemory(alt_str, sizeof(alt_str));
-		ZeroMemory(joy_str, sizeof(joy_str));
-
-		sscanf(line, "%127s %127s %127s %127s", act_str, key_str, alt_str, joy_str);
-
-		act = GetKeyAction(act_str);
-		key = GetKeyKey(key_str);
-		alt = GetKeyKey(alt_str);
-		joy = GetKeyKey(joy_str);
+		const int act = GetKeyAction(Action.c_str());
+		int key = 0, alt = 0, joy = 0;
+		const auto ReadKey = [](const std::string& Token, int& Out)
+		{
+			if (!Token.empty() && Token.front() == '=')
+				return SSW::ConfigNumbers::Decimal(std::string_view(Token).substr(1), Out);
+			Out = GetKeyKey(Token.c_str());
+			return true;
+		};
+		if (!ReadKey(Primary, key) || !ReadKey(Alternate, alt) || !ReadKey(Joystick, joy)) continue;
 
 		if (act != -1 && key != -1) {
 			if (act == KEY_CONTROL_MODEL)
@@ -609,10 +602,10 @@ KeyMap::LoadKeyMap(const char* filename, int max_keys)
 
 			bool mapped = false;
 
-			for (int i = 0; i < max_keys && !mapped; i++) {
+			for (int i = 0; i < nkeys && i < max_keys && !mapped; i++) {
 				if (map[i].act == act) {
 					UE_LOG(LogTemp, Log, TEXT("Remapping: '%hs' => %hs(%d) %hs(%d) %hs(%d)"),
-						act_str, key_str, key, alt_str, alt, joy_str, joy);
+						Action.c_str(), Primary.c_str(), key, Alternate.c_str(), alt, Joystick.c_str(), joy);
 
 					map[i] = KeyMapEntry(act, key, alt, joy);
 					mapped = true;
@@ -620,8 +613,9 @@ KeyMap::LoadKeyMap(const char* filename, int max_keys)
 			}
 
 			if (!mapped) {
+				if (nkeys >= max_keys) break;
 				UE_LOG(LogTemp, Log, TEXT("Mapping: '%hs' => %hs(%d) %hs(%d) %hs(%d)"),
-					act_str, key_str, key, alt_str, alt, joy_str, joy);
+					Action.c_str(), Primary.c_str(), key, Alternate.c_str(), alt, Joystick.c_str(), joy);
 
 				map[nkeys++] = KeyMapEntry(act, key, alt, joy);
 			}
@@ -633,7 +627,6 @@ KeyMap::LoadKeyMap(const char* filename, int max_keys)
 		}
 	}
 
-	fclose(f);
 	return nkeys;
 }
 
