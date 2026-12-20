@@ -8,6 +8,9 @@
 #include "ShipyardAI.h"
 #include "ShipDesignRegistry.h"
 #include "Sim.h"
+#include "SimEvent.h"
+#include "Kismet/GameplayStatics.h"
+#include "LocalGameStateSave.h"
 #include "Ship.h"
 #include "SimRegion.h"
 #include "StarSystem.h"
@@ -52,14 +55,19 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
  if(!TestNotNull(TEXT("Pickup base"),Pickup) || !TestNotNull(TEXT("Delivery base"),Drop))return false;
  FString Text;FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("GameData/Agents/dynamic_jobs.json")));TSharedPtr<FJsonObject> Rules;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Rules);
  int32 Sequence=1000;
- for(const TCHAR* Key:{TEXT("LocalPatrol"),TEXT("RouteSweep"),TEXT("RaiderIntercept"),TEXT("ConvoyEscort"),TEXT("MiningCover"),TEXT("StrikeLeader"),TEXT("DispatchCourier"),TEXT("PassengerRecovery"),TEXT("OreSupply"),TEXT("ConcentrateRun")})
+ for(const TCHAR* Key:{TEXT("LocalPatrol"),TEXT("RouteSweep"),TEXT("RaiderIntercept"),TEXT("ConvoyEscort"),TEXT("MiningCover"),TEXT("StrikeLeader"),TEXT("DispatchCourier"),TEXT("PassengerRecovery"),TEXT("OreSupply"),TEXT("ConcentrateRun"),
+    TEXT("Bounty"),TEXT("Salvage"),TEXT("MarakanBounty"),TEXT("MarakanSalvage"),
+    TEXT("DantariBounty"),TEXT("DantariSalvage")})
  {
   const auto* V=Rules->GetArrayField(TEXT("Jobs")).FindByPredicate([&](const auto& Value){return Value->AsObject()->GetStringField(TEXT("Id"))==Key;});if(!V)return false;auto R=(*V)->AsObject();const FString Kind=R->GetStringField(TEXT("Kind"));
   const bool Freight=Kind==TEXT("Freight"),Ore=Kind==TEXT("OreDelivery"),Courier=Kind==TEXT("Courier"),Rescue=Kind==TEXT("Rescue");
-  const FName Design=Courier?FName(TEXT("Courier")):Ore?FName(TEXT("Prospector")):(Freight || Rescue)?FName(TEXT("Zodiac")):FName(TEXT("Falcon"));
-  auto* Craft=S.CreateShip("Objective pilot","",ShipDesignRegistry::FindLegacy(Design),"Objective Janek",FVector::ZeroVector,1);if(!Craft)return false;Region->SetPlayerShip(Craft);
+  const bool Salvage=Kind==TEXT("Salvage"),Bounty=Kind==TEXT("Bounty");
+  const bool Marakan=FString(Key).StartsWith(TEXT("Marakan"));
+  const bool Dantari=FString(Key).StartsWith(TEXT("Dantari"));
+  const FName Design=Courier?FName(TEXT("Courier")):Ore?FName(TEXT("Prospector")):(Freight || Rescue || Salvage)?FName(TEXT("Zodiac")):FName(TEXT("Falcon"));
+  auto* Craft=S.CreateShip("Objective pilot","",ShipDesignRegistry::FindLegacy(Design),"Objective Janek",FVector::ZeroVector,Marakan?2:Dantari?3:1);if(!Craft)return false;Region->SetPlayerShip(Craft);
   ON_SCOPE_EXIT{Craft->SetCarrier(nullptr,nullptr);Region->SetPlayerShip(nullptr);S.DestroyShip(Craft);};
-  FS_PlayerGameInfo P;P.Rank=1;P.Empire=int32(EEMPIRE_NAME::Terellian);P.Economy.Wallets.Add(FEconomyLedger::Pilot(),1000000);auto& H=P.HangarShips.AddDefaulted_GetRef();H.HullId=FGuid::NewGuid();H.Design=Design;P.SelectedHangarHull=H.HullId;
+  FS_PlayerGameInfo P;P.Rank=1;P.Empire=int32(Marakan?EEMPIRE_NAME::Marakan:Dantari?EEMPIRE_NAME::Dantari:EEMPIRE_NAME::Terellian);P.Economy.Wallets.Add(FEconomyLedger::Pilot(),1000000);auto& H=P.HangarShips.AddDefaulted_GetRef();H.HullId=FGuid::NewGuid();H.Design=Design;P.SelectedHangarHull=H.HullId;
   const int32 Id=950000+(++Sequence);auto J=MakeShared<FJsonObject>();
   J->SetNumberField(TEXT("id"),Id);J->SetNumberField(TEXT("empire"),P.Empire);J->SetStringField(TEXT("agent"),TEXT("Objective officer"));J->SetStringField(TEXT("rule"),Key);J->SetStringField(TEXT("kind"),Kind);J->SetStringField(TEXT("title"),Key);J->SetStringField(TEXT("system"),TEXT("Objective Janus"));J->SetStringField(TEXT("region"),TEXT("Objective Janek"));J->SetStringField(TEXT("station"),TEXT("Drop"));
   for(const auto& N:TArray<TPair<FString,double>>{{TEXT("state"),0},{TEXT("elapsed"),0},{TEXT("stage"),0},{TEXT("credits"),5000},{TEXT("score"),25},{TEXT("seed"),1234},{TEXT("expires"),double(FDateTime::UtcNow().ToUnixTimestamp()+7200)}})J->SetNumberField(N.Key,N.Value);
@@ -68,7 +76,63 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
   FText Why;Craft->SetFlightPhase(EOPSMode::ACTIVE);Craft->SetCarrier(nullptr,nullptr);
   if(Courier || Freight){TestFalse(TEXT("Cargo cannot start from an empty in-flight pickup"),DynamicMissionAI::Start(S,P,Journal,Pilot,Id,Why));Craft->SetCarrier(Pickup,nullptr);Craft->SetFlightPhase(EOPSMode::DOCKED);}
   if(!TestTrue(FString(Key)+TEXT(" starts through real journal"),DynamicMissionAI::Start(S,P,Journal,Pilot,Id,Why))){AddError(Why.ToString());continue;}
-  if(Freight || Ore)
+  if(Salvage || Bounty)
+  {
+   FS_CampaignMission Brief;
+   TestTrue(TEXT("Contract route, risk and reward"),DynamicMissionAI::Preview(P,Id,Brief) &&
+      Brief.Objective.Contains(TEXT("Risk")) && Brief.Objective.Contains(TEXT("5000 cr base")));
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+   if(Salvage)
+   {
+    const FVector Wreck(18000,2000,0);
+    const FName Box(*FString::Printf(TEXT("Dynamic courier %d"),Id));
+    Craft->MoveTo(Wreck);
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,4);
+    Craft->MoveTo(FVector::ZeroVector);
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+    Craft->MoveTo(Wreck);
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+    TestFalse(TEXT("Interrupted pickup resets"),Craft->HasCourierPackage(Box));
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,4);
+    TestTrue(TEXT("Recovered recorder in hold"),Craft->HasCourierPackage(Box));
+   }
+   else
+   {
+    const FString Name=FString::Printf(TEXT("Job%d-Outlaw-%08X"),Id,1234u);
+    auto* Outlaw=S.FindShip(TCHAR_TO_UTF8(*Name));
+    if(!TestNotNull(TEXT("Named warrant target"),Outlaw))return false;
+    TestTrue(TEXT("Opponent IFF"),Outlaw->GetIFF()!=Craft->GetIFF());
+    S.DestroyShip(Outlaw);
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+    TestFalse(TEXT("Despawn cannot pay"),Journal.IsCompleted(Pilot,Id));
+    Craft->MoveTo(FVector(18000,2000,10000));
+    auto* Stats=ShipStats::Find(Craft->GetName());
+    Stats->AddEvent(ESimEvent::GUNS_KILL,"Different ship");
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+    TestFalse(TEXT("Wrong target does not confirm"),P.DynamicAssignmentsJson.Contains(TEXT("Kill confirmed")));
+    Stats->AddEvent(ESimEvent::MISSILE_KILL,TCHAR_TO_UTF8(*Name));
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+    TestTrue(TEXT("Correct target confirmed"),P.DynamicAssignmentsJson.Contains(TEXT("Kill confirmed")));
+   }
+   TestEqual(TEXT("No pay before return"),TransactionAI::Balance(P.Economy),int64(1000000));
+   auto* State=NewObject<ULocalPilotState>();
+   State->Pilot=P;
+   State->Pilot.AgentJournalJson=Journal.SaveJournal();
+   TArray<uint8> Bytes;
+   if(!TestTrue(TEXT("Save before return"),UGameplayStatics::SaveGameToMemory(State,Bytes)))return false;
+   auto* Reload=Cast<ULocalPilotState>(UGameplayStatics::LoadGameFromMemory(Bytes));
+   if(!TestNotNull(TEXT("Reload before return"),Reload))return false;
+   P=Reload->Pilot;
+   if(!TestTrue(TEXT("Restore contract"),Journal.RestoreJournal(P.AgentJournalJson)))return false;
+   Craft->ApplyCargoInventoryToManifest(P.Economy);
+   Craft->MoveTo(FVector::ZeroVector);
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+   TestEqual(TEXT("Base and time bonus only"),TransactionAI::Balance(P.Economy),
+       int64(1005000)+R->GetIntegerField(TEXT("TimeBonusCredits")));
+   TestTrue(TEXT("Return debrief"),DynamicMissionAI::Preview(P,Id,Brief) && Brief.Objective.Contains(TEXT("Completed.")));
+   TestFalse(TEXT("Recorder removed"),Craft->HasCourierPackage(FName(*FString::Printf(TEXT("Dynamic courier %d"),Id))));
+  }
+  else if(Freight || Ore)
   {
    const FName Item=DataTableUtils::MakeValidName(Ore?TEXT("magnetite"):TEXT("industrial concentrate"));const FName Source(TEXT("Objective Janus/Pickup/Output")),Dest(TEXT("Objective Janus/Drop/Input"));
    auto* I=FEconomyLedger::CreateInventory(P.Economy,Source,FEconomyRuntime::IndustryOwner(),TEXT("Objective Janus"),1000);I->AskPrices.Add(Item,10);

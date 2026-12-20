@@ -27,6 +27,7 @@ bool FDynamicMissionOfferTest::RunTest(const FString&)
 }
 
 #include "AgentAI.h"
+#include "Campaign.h"
 #include "Sim.h"
 #include "Ship.h"
 #include "SimRegion.h"
@@ -43,10 +44,14 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
 
     TUniquePtr<Sim> Owned;
  if(!Sim::GetSim()){Owned=MakeUnique<Sim>(nullptr);}
- // Exercise both types through each Alliance chapter's real agent pool.
- struct FChapter { int32 Chapter; const char* System; const char* Region; };
+ // Check the chapter pools and their faction-specific unlocks.
+ struct FChapter { int32 Chapter; const char* System; const char* Region; EEMPIRE_NAME Faction=EEMPIRE_NAME::Terellian; int32 Unlock=0; };
  for (const auto& Case : TArray<FChapter>{{2,"Solus","Meridian"},{3,"Borova","Borova"},
-                                           {4,"Jarnell","Adonis"},{5,"Jarnell","Adonis"}})
+                                           {4,"Jarnell","Adonis"},{5,"Jarnell","Adonis"},
+    {2,"Solus","Jalah",EEMPIRE_NAME::Dantari},
+    {3,"Borova","Borova",EEMPIRE_NAME::Marakan,910210},
+    {4,"Loris","Loris",EEMPIRE_NAME::Marakan,910218},
+    {5,"Garrison","Garrison",EEMPIRE_NAME::Marakan,910223}})
  {
   auto& Universe=*Sim::GetSim();
   auto* PriorMission=Universe.mission;
@@ -64,16 +69,17 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
   ON_SCOPE_EXIT{Universe.regions.remove(Local); Universe.mission=PriorMission;
       Universe.active_region=PriorRegion; Universe.star_system=PriorSystem; delete Local;};
   auto* Fighter=Universe.CreateShip("Watch pilot","",ShipDesignRegistry::FindLegacy(FName(TEXT("Falcon"))),
-      Case.Region,FVector::ZeroVector,1);
+      Case.Region,FVector::ZeroVector,Case.Unlock ? 2 : 1);
   if(!TestNotNull(TEXT("Watch fighter"),Fighter))return false;
   Local->SetPlayerShip(Fighter);
   Fighter->SetFlightPhase(EOPSMode::ACTIVE);
   TSet<FString> Seen;
-  for(int32 Trial=0; Trial<40 && Seen.Num()<2; ++Trial)
+  for(int32 Trial=0; Trial<256 && Seen.Num()<2; ++Trial)
   {
    auto* State=NewObject<ULocalPilotState>();
    auto& PilotInfo=State->Pilot;
-   PilotInfo.Empire=int32(EEMPIRE_NAME::Terellian);
+   PilotInfo.Empire=int32(Case.Faction);
+   if(Case.Unlock)PilotInfo.MarkMissionCompleted(Campaign::SINGLE_MISSIONS,Case.Unlock);
    PilotInfo.Rank=1;
    auto& Hull=PilotInfo.HangarShips.AddDefaulted_GetRef();
    Hull.HullId=FGuid::NewGuid();
@@ -82,20 +88,23 @@ bool FIndependentSurveyFlowTest::RunTest(const FString&)
    PilotInfo.Economy.Wallets.Add(FEconomyLedger::Pilot(),50000);
    FDynamicAgentContext Desk;
    Desk.Id=FName(*FString::Printf(TEXT("Watch%d"),Trial));
-   Desk.Empire=EEMPIRE_NAME::Terellian;
+   Desk.Empire=Case.Faction;
    Desk.System=UTF8_TO_TCHAR(Case.System);
    Desk.Region=UTF8_TO_TCHAR(Case.Region);
    Desk.Station=TEXT("Fleet command");
    Desk.Level=1;
-   Desk.Pools={FName(*FString::Printf(TEXT("AllianceWatch%d"),Case.Chapter))};
+   const TCHAR* Prefix=Case.Unlock ? TEXT("MarakanCampaign") :
+       Case.Faction==EEMPIRE_NAME::Dantari ? TEXT("DantariWatch") : TEXT("AllianceWatch");
+   Desk.Pools={FName(*FString::Printf(TEXT("%s%d"),Prefix,Case.Chapter))};
    FText Why;
-   const int64 Now=FDateTime::UtcNow().ToUnixTimestamp();
+   const int64 Now=1800000000LL+Trial*300LL;
    if(!TestTrue(TEXT("Chapter offer"),DynamicMissionAI::Generate(PilotInfo,Desk,Now,Why)))return false;
    const auto ListOfJobs=DynamicMissionAI::Offers(PilotInfo,Desk.Id,Now);
    if(!TestEqual(TEXT("One offer"),ListOfJobs.Num(),1))return false;
    FS_CampaignMission Brief;
    const int32 Job=ListOfJobs[0];
    if(!TestTrue(TEXT("Route briefing"),DynamicMissionAI::Preview(PilotInfo,Job,Brief)))return false;
+   if(!Brief.Objective.Contains(TEXT("Three relay holds")) && !Brief.Objective.Contains(TEXT("Two bearings")))continue;
    if(Seen.Contains(Brief.MissionName))continue;
    Seen.Add(Brief.MissionName);
    TestTrue(TEXT("Risk and payout disclosed"),Brief.Objective.Contains(TEXT("Risk")) && Brief.Objective.Contains(TEXT("cr base")));

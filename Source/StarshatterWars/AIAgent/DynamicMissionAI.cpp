@@ -5,6 +5,7 @@
 #include "CombatGroupRegistry.h"
 #include "TransactionAI.h"
 #include "Sim.h"
+#include "SimEvent.h"
 #include "Ship.h"
 #include "ShipDesign.h"
 #include "EconomyRuntime.h"
@@ -74,10 +75,32 @@ bool IsWatchRoute(const FString& Kind)
  return Kind==TEXT("RelayCalibration") || Kind==TEXT("SignalTrace");
 }
 
+bool RequiresLocalRoute(const FString& Kind)
+{
+ return IsWatchRoute(Kind) || Kind==TEXT("Salvage") || Kind==TEXT("Bounty");
+}
+
+bool HasWarrantKill(const Ship& PilotShip, const FString& Target)
+{
+ const auto Name=StringCast<ANSICHAR>(*Target);
+ if(auto* Stats=ShipStats::Find(PilotShip.GetName()))
+ {
+  for(ListIter<SimEvent> Event=Stats->GetEvents(); ++Event;)
+  {
+   const auto Type=Event->GetEvent();
+   if((Type==ESimEvent::GUNS_KILL || Type==ESimEvent::MISSILE_KILL) &&
+      Event->GetTarget() && FCStringAnsi::Strcmp(Event->GetTarget(),Name.Get())==0)return true;
+  }
+ }
+ return false;
+}
+
 FString ContractRoute(const FString& Kind)
 {
  if(Kind==TEXT("RelayCalibration"))return TEXT("Three relay holds, then recover at the launch dock or return to the departure fix if already airborne.");
  if(Kind==TEXT("SignalTrace"))return TEXT("Two bearings, transmitter, then recover at the launch dock or return to the departure fix if already airborne.");
+ if(Kind==TEXT("Bounty"))return TEXT("Intercept the marked outlaw. Confirm a personal gun or missile kill, then return to the launch dock or departure fix.");
+ if(Kind==TEXT("Salvage"))return TEXT("Bring a shuttle with 0.05 t free. Hold within 500 m of the wreck for 5 seconds. Return the recorder to the launch dock or departure fix.");
  if(Kind==TEXT("Recon"))return TEXT("Visit four marked reconnaissance points in order.");
  if(Kind==TEXT("Survey"))return TEXT("Visit three marked survey points in order.");
  if(Kind==TEXT("Rescue"))return TEXT("Recover the survivors and deliver them to a friendly dock.");
@@ -163,9 +186,9 @@ bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMi
  if(Policy->TryGetNumberField(TEXT("NarrativeCampaignId"),Context) && Context>0)Out.NarrativeCampaignId=Context;
  const bool Combat=Kind==TEXT("Patrol") || Kind==TEXT("Sweep") || Kind==TEXT("Intercept") ||
      Kind==TEXT("Defend") || Kind==TEXT("Escort") || Kind==TEXT("Strike");
- const TCHAR* Risk=Combat ? TEXT("High (hostile flight)") :
+ const TCHAR* Risk=(Combat || Kind==TEXT("Bounty")) ? TEXT("High (hostile flight)") :
      Kind==TEXT("Freight") ? TEXT("Financial (cargo bond)") :
-     IsWatchRoute(Kind) || Kind==TEXT("Rescue") ? TEXT("Moderate (close approach)") : TEXT("Routine");
+     RequiresLocalRoute(Kind) || Kind==TEXT("Rescue") ? TEXT("Moderate (close approach)") : TEXT("Routine");
  Out.Objective=FString::Printf(TEXT("%s / %s / %s\n%s\nRisk %s. Time limit %d min.\n%lld cr base, +%d cr within %d min, +%d cr if docked at completion."),
      *J->GetStringField(TEXT("system")),*J->GetStringField(TEXT("region")),*J->GetStringField(TEXT("station")),
      *ContractRoute(Kind),Risk,Policy->GetIntegerField(TEXT("TimeLimitSeconds"))/60,Reward(P,Id),
@@ -174,7 +197,7 @@ bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMi
  FString Brief,Status;
  if(J->TryGetStringField(TEXT("status"),Status) && !Status.IsEmpty())Out.Objective+=TEXT("\n\n")+Status;
  Out.Sitrep=Policy->TryGetStringField(TEXT("Briefing"),Brief) ? Brief+TEXT("\n\n")+Out.Objective : Out.Objective;
- Out.MissionType=IsWatchRoute(Kind) || Kind==TEXT("Recon")?EMissionType::RECON:Kind==TEXT("Survey")?EMissionType::SCOUT:Kind==TEXT("Intercept")?EMissionType::INTERCEPT:Kind==TEXT("Escort")?EMissionType::ESCORT_FREIGHT:Kind==TEXT("Defend")?EMissionType::DEFEND:Kind==TEXT("Strike")?EMissionType::ASSAULT:Kind==TEXT("Sweep")?EMissionType::SWEEP:(Kind==TEXT("Freight") || Kind==TEXT("OreDelivery"))?EMissionType::CARGO:(Kind==TEXT("Courier") || Kind==TEXT("Rescue"))?EMissionType::TRANSPORT:EMissionType::PATROL;
+ Out.MissionType=Kind==TEXT("Salvage")?EMissionType::TRANSPORT:Kind==TEXT("Bounty")?EMissionType::INTERCEPT:IsWatchRoute(Kind) || Kind==TEXT("Recon")?EMissionType::RECON:Kind==TEXT("Survey")?EMissionType::SCOUT:Kind==TEXT("Intercept")?EMissionType::INTERCEPT:Kind==TEXT("Escort")?EMissionType::ESCORT_FREIGHT:Kind==TEXT("Defend")?EMissionType::DEFEND:Kind==TEXT("Strike")?EMissionType::ASSAULT:Kind==TEXT("Sweep")?EMissionType::SWEEP:(Kind==TEXT("Freight") || Kind==TEXT("OreDelivery"))?EMissionType::CARGO:(Kind==TEXT("Courier") || Kind==TEXT("Rescue"))?EMissionType::TRANSPORT:EMissionType::PATROL;
  return true;
 }
 bool DynamicMissionAI::Start(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName Pilot,int32 Id,FText& Reason)
@@ -189,10 +212,10 @@ bool DynamicMissionAI::Start(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName 
  const FString Kind=J->GetStringField(TEXT("kind"));
  if((Kind==TEXT("Courier") || Kind==TEXT("Freight")) && DockName(Craft).IsEmpty())
  {Reason=INVTEXT("Dock at the issuing station before starting a cargo pickup.");return false;}
- if(IsWatchRoute(Kind) && J->GetStringField(TEXT("region"))!=UTF8_TO_TCHAR(Craft->GetRegion()->GetName()))
+ if(RequiresLocalRoute(Kind) && J->GetStringField(TEXT("region"))!=UTF8_TO_TCHAR(Craft->GetRegion()->GetName()))
  {Reason=INVTEXT("Travel to the issuing region before starting the route.");return false;}
  if(!Journal.Start(Pilot,Id))return false;
- if(IsWatchRoute(Kind))
+ if(RequiresLocalRoute(Kind))
  {
   const FVector Start=Craft->GetLocation();
   J->SetNumberField(TEXT("x"),Start.X);
@@ -268,11 +291,26 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     Complete=Alive==0;if(Complete && Kind==TEXT("Escort"))Complete=FVector::DistSquared(Ward->GetLocation(),Origin+FVector(25000,1000,7000))<FMath::Square(2500.0);
    }
   }
-  else if(IsWatchRoute(Kind))
+  else if(RequiresLocalRoute(Kind))
   {
    const bool Local=Region->GetSystem() && J->GetStringField(TEXT("system"))==UTF8_TO_TCHAR(Region->GetSystem()->GetName())
         && J->GetStringField(TEXT("region"))==UTF8_TO_TCHAR(Region->GetName());
    const bool Relay=Kind==TEXT("RelayCalibration");
+   const bool Salvage=Kind==TEXT("Salvage");
+   const bool Bounty=Kind==TEXT("Bounty");
+   const auto FailContract=[&](const TCHAR* Message)
+   {
+    Release();
+    Journal.Resolve(Pilot,Id,false);
+    J->SetStringField(TEXT("status"),Message);
+    J->SetNumberField(TEXT("state"),3);
+    Critical=true;
+   };
+   if(Salvage && Stage==3 && !Craft->HasCourierPackage(Package(Id)))
+   {
+    FailContract(TEXT("Recorder missing from cargo hold."));
+    continue;
+   }
    const FString Home=J->GetStringField(TEXT("startDock"));
    if(!Local)
    {
@@ -280,9 +318,47 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     J->SetNumberField(TEXT("navStage"),-1);
     J->SetStringField(TEXT("status"),TEXT("Return to the issuing region to resume."));
    }
+   else if(Bounty && Stage!=3)
+   {
+    // A missing actor after a reload is never proof of a kill.
+    const FString Target=Prefix+FString::Printf(TEXT("Outlaw-%08X"),uint32(J->GetIntegerField(TEXT("seed"))));
+    Ship* Outlaw=S.FindShip(TCHAR_TO_UTF8(*Target));
+    if(Stage==1 && HasWarrantKill(*Craft,Target))
+    {
+     J->SetNumberField(TEXT("stage"),3);
+     J->SetStringField(TEXT("status"),TEXT("Kill confirmed. Return to claim the warrant."));
+    }
+    else if(Outlaw && (Outlaw->IsDead() || Outlaw->IsDying()))
+    {
+     FailContract(TEXT("Warrant lost. No personal kill confirmed."));
+    }
+    else if(Craft->GetFlightPhase()>EOPSMode::ALERT)
+    {
+     if(!Outlaw)
+     {
+      const FName DesignName(*R->GetStringField(TEXT("OpponentDesign")));
+      const int32 IFF=R->GetIntegerField(TEXT("OpponentIFF"));
+      auto* Design=ShipDesignRegistry::FindLegacy(DesignName);
+      if(!Design || IFF==Craft->GetIFF() || IFF<1 || IFF>3)
+      {
+       FailContract(TEXT("Warrant withdrawn. No valid hostile target."));
+       continue;
+      }
+      Outlaw=S.CreateShip(TCHAR_TO_UTF8(*Target),"",Design,Region->GetName(),
+          OtherHand(Origin+FVector(18000,2000,10000)),IFF);
+      if(!Outlaw)continue;
+      auto* Attack=new Instruction(EInstruction::Intercept,Craft->GetName());
+      Attack->SetWeaponsFree(1);
+      Outlaw->AddNavPoint(Attack);
+      J->SetNumberField(TEXT("stage"),1);
+     }
+     J->SetStringField(TEXT("status"),FString::Printf(TEXT("Warrant target %s, %.2f km. Personal kill required."),
+         *Target,FVector::Distance(Here,Outlaw->GetLocation())/1000.));
+    }
+   }
    else if(Stage==3 && !Home.IsEmpty())
    {
-    J->SetStringField(TEXT("status"),TEXT("Recover aboard ")+Home+TEXT(" to deliver the log."));
+    J->SetStringField(TEXT("status"),TEXT("Recover aboard ")+Home+TEXT(" to complete the assignment."));
     Complete=DockName(Craft)==Home;
    }
    else
@@ -302,15 +378,36 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
      J->SetNumberField(TEXT("navStage"),Stage);
     }
     const double Range=FVector::Distance(Here,Point);
-    const double Radius=(!Relay && Stage==2) ? 500. : 1000.;
+    const double Radius=(Salvage && Stage==0) || (!Relay && Stage==2) ? 500. : 1000.;
     double Hold=0.;
     J->TryGetNumberField(TEXT("hold"),Hold);
     const bool Inside=Range<=Radius && Craft->GetFlightPhase()>EOPSMode::ALERT;
     Hold=Inside ? Hold+Seconds : 0.;
     J->SetNumberField(TEXT("hold"),Hold);
+    if(Salvage && Stage==0)
+    {
+     J->SetStringField(TEXT("status"),FString::Printf(TEXT("Recorder %.2f km. Salvage %.1f/5 s."),Range/1000.,Hold));
+     if(Hold>=5.)
+     {
+      if(!Craft->LoadCourierPackage(Package(Id),R->GetNumberField(TEXT("CargoTonnes"))))
+      {
+       J->SetStringField(TEXT("status"),TEXT("Clear space for the sealed recorder and retry."));
+       continue;
+      }
+      Craft->SyncCargoInventory(P.Economy);
+      Craft->SetAutoNav(false);
+      Craft->ClearFlightPlan();
+      J->SetNumberField(TEXT("stage"),3);
+      J->SetNumberField(TEXT("hold"),0.);
+      J->SetStringField(TEXT("status"),TEXT("Recorder secured. Return for analysis."));
+      Critical=true;
+     }
+     continue;
+    }
     const TCHAR* Label=Stage==3 ? TEXT("Departure fix") : Relay ? TEXT("Relay") :
         Stage==2 ? TEXT("Transmitter") : TEXT("Bearing");
     FString Progress=FString::Printf(TEXT("%s %d/4, %.2f km"),Label,Stage+1,Range/1000.);
+    if((Bounty || Salvage) && Stage==3)Progress=FString::Printf(TEXT("Departure fix, %.2f km"),Range/1000.);
     if(Relay && Stage<3)Progress+=FString::Printf(TEXT("  Hold %.1f/5 s"),Hold);
     J->SetStringField(TEXT("status"),Progress);
     if(Inside && (Stage==3 || !Relay || Hold>=5.))
