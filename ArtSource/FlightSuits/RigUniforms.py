@@ -21,6 +21,43 @@ def read(f):
 def common(m):
     return [m.matrix_world@v.co for v in m.data.vertices]
 
+def blouse_trousers(m,size):
+    # In centimetres. The hidden hem remains tucked inside the padded boot.
+    # Ease the fabric out over the rim, then blend back to the draped calf.
+    from math import atan2, sin, cos, exp
+    def ease(x):
+        t=max(0.,min(1.,x))
+        return t*t*(3.-2.*t)
+    pilot=size=='Pilot'
+    for v in m.data.vertices:
+        p=v.co
+        z=p.z
+        if z<=13 or z>=34:continue
+        side=1 if p.x>0 else -1
+        front=ease((2.-p.y)/6)
+        rim=14.3+1.25*front-(0 if pilot else .34)
+        h=z-rim
+        t=ease((h+1.25)/4.6)*(1-ease((z-21)/13))
+        if not t:continue
+        # Follow the ankle axis while allowing the cloth to fall over the heel.
+        u=ease((z-15.5)/14)
+        cx=(14.15 if pilot else 13.65)+.4*u
+        cy=1.65-2.8*u
+        dx=abs(p.x)-cx
+        dy=p.y-cy
+        theta=atan2(dy*.78,dx)
+        r=max(.2,(dx*dx+dy*dy*.61)**.5)
+        phase=side*.75+theta*3+.15*h
+        fold=h-4.9+.85*cos(theta+side)+.38*sin(phase)
+        cloth=(.28*sin(phase)+.14*sin(5*theta-.31*h))*exp(-.012*h*h)
+        radius=6.23+.035*(z-18)+cloth+.37*exp(-((fold+1.55)/1.75)**2)-.26*exp(-(fold/1.12)**2)
+        # Preserve some of the directional detail of the simulated fabric.
+        scale=1+t*.90*(radius/r-1)
+        p.x=side*(cx+dx*scale)
+        p.y=cy+dy*scale
+        p.z-=.64*t*exp(-((h-3.1)/2.4)**2)
+    m.data.update()
+
 def finish_duty_boot(part,size):
     # Extend the two open boot rims into padded, turned-in collars. Preserve donor foot weights.
     bm=bmesh.new()
@@ -191,7 +228,9 @@ def build(size):
             W=.52*W+.48*avg
         assign(m,tidy(W))
         for p in m.data.polygons:p.use_smooth=True
-        if duty: export(m,'SKM_'+size+'_Duty','Duty')
+        if duty:
+            blouse_trousers(m,size)
+            export(m,'SKM_'+size+'_Duty','Duty')
         else: export(m,'SKM_'+stem,'T_'+stem)
     for kind,src in [('Gloves','ArmorBody'),('Boots','Boots'),('DutyBoots','DutyBoots')]:
         b.context.scene.unit_settings.scale_length=1
