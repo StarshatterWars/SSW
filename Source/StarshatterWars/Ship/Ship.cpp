@@ -2334,8 +2334,9 @@ Ship::IsHostileTo(const SimObject* o) const
 		if (o->GetType() == ESimObject::SHIP) {
 			Ship* s = (Ship*)o;
 
-			if (s->IsRogue())
-				return true;
+			if (s->IsRogue() || (region && region==s->GetRegion() &&
+                region->IsKnownAggressor(GetIFF(),s->GetIdentity())))
+                return true;
 
 			if (GetIFF() == 0) {
 				if (s->GetIFF() > 1)
@@ -2349,6 +2350,8 @@ Ship::IsHostileTo(const SimObject* o) const
 
 		else if (o->GetType() == ESimObject::SHOT || o->GetType() == ESimObject::DRONE) {
 			SimShot* s = (SimShot*)o;
+            if (s->Owner() && region && s->GetRegion()==region &&
+                region->IsKnownAggressor(GetIFF(),s->Owner()->GetIdentity())) return true;
 
 			if (GetIFF() == 0) {
 				if (s->GetIFF() > 1)
@@ -2387,10 +2390,34 @@ Ship::GetNumContacts() const
 	return ((Ship*)this)->GetContactList().size();
 }
 
+bool Ship::CanShareTracks() const
+{
+    if (!Sensor::SharesPicture(GetEMCON())) return false;
+    // Tactical computers carry the link. Hulls without one use avionics.
+    // Redundant computers preserve service until the last one fails.
+    bool HasTactical=false, HasAvionics=false, AvionicsOnline=false;
+    for (int i=0; i<computers.size(); ++i) {
+        const Computer* Unit=computers[i];
+        if (!Unit) continue;
+        const auto Kind=Unit->GetComputerType();
+        const auto State=Unit->GetStatus();
+        const bool Online=Unit->IsPowerOn() && Unit->GetOperatingAvailability()>0 &&
+            (State==SYSTEM_STATUS::NOMINAL || State==SYSTEM_STATUS::DEGRADED);
+        if (Kind==EComputerType::TACTICAL) {
+            HasTactical=true;
+            if (Online) return true;
+        } else if (Kind==EComputerType::AVIONICS) {
+            HasAvionics=true;
+            AvionicsOnline |= Online;
+        }
+    }
+    return !HasTactical && (!HasAvionics || AvionicsOnline);
+}
+
 List<SimContact>&
 Ship::GetContactList()
 {
-    if (!Sensor::SharesPicture(GetEMCON())) {
+    if (!CanShareTracks()) {
         if (sensor) return sensor->LocalPicture();
         static List<SimContact> NoSensor;
         return NoSensor;

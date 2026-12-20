@@ -372,6 +372,7 @@ public:
     virtual double    PCS() const;
     virtual double    ACS() const;
     int               GetNumContacts() const;   // actual sensor contacts
+    bool CanShareTracks() const;
     List<SimContact>& GetContactList();
 
     virtual ESensorMode GetSensorMode() const;

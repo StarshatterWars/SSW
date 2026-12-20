@@ -322,6 +322,8 @@ RadioHandler::ProcessMessageOrders(RadioMessage* msg, Ship* ship)
 					if (msg_tgt && msg_tgt->GetType() == ESimObject::SHIP) {
 						SimElement* tgt = ((Ship*)msg_tgt)->GetElement();
 						elem->SetAssignment(tgt);
+                        if (SimRegion* Area=ship->GetRegion())
+                            Area->RecordCombat(SimRegion::ECombatKind::Order,ship->GetIdentity(),msg_tgt->GetIdentity());
 
 						if (msg->TargetList().size() > 1 && tgt)
 							instruction->SetTarget(tgt->GetName().data());

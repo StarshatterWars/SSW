@@ -265,6 +265,7 @@ public:
 	}
 
 	Text        owner_name;
+    int SourceId=0, ProjectileId=0;
 	FVector     loc;
 	double      damage;
 	double      range;
@@ -2324,6 +2325,7 @@ Sim::CreateSplashDamage(Ship* ship)
 				ship->Design()->splash_radius);
 
 		splash->owner_name = ship->GetName();
+        splash->SourceId=ship->GetIdentity();
 		splashlist.append(splash);
 	}
 }
@@ -2348,6 +2350,8 @@ Sim::CreateSplashDamage(SimShot* shot)
 			splash->owner_name = shot->Owner()->GetName();
 
 		splash->missile = shot->IsMissile();
+        splash->SourceId=shot->Owner()?shot->Owner()->GetIdentity():0;
+        splash->ProjectileId=shot->GetIdentity();
 
 		splashlist.append(splash);
 		CreateExplosion(OtherHand(shot->GetLocation()), FVector::ZeroVector, EExplosionType::SHOT_BLAST, 20.0f, 1.0f, shot->GetRegion());
@@ -3840,7 +3844,11 @@ Sim::ResolveSplashList()
                     UE_LOG(LogTemp,Display,TEXT("[NativeSplash][Victim] Owner='%hs' Victim='%hs' Distance=%.17g Damage=%.17g Integrity=%.17g->%.17g Position=%s"),
                         static_cast<const char*>(splash->owner_name),ship->GetName(),distance,damage,BeforeIntegrity,ship->GetIntegrity(),*ship->GetLocation().ToString());
 
-					const int ship_destroyed = (!ship->InTransition() && ship->GetIntegrity() < 1.0f);
+					const bool ship_destroyed = BeforeIntegrity>=1 && !ship->InTransition() && ship->GetIntegrity()<1;
+                    if (BeforeIntegrity>ship->GetIntegrity())
+                        splash->rgn->RecordCombat(SimRegion::ECombatKind::Impact,splash->SourceId,ship->GetIdentity(),splash->ProjectileId);
+                    if (ship_destroyed)
+                        splash->rgn->RecordCombat(SimRegion::ECombatKind::Kill,splash->SourceId,ship->GetIdentity(),splash->ProjectileId);
 
 					// then delete the ship:
 					if (ship_destroyed) {

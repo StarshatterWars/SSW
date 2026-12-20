@@ -55,6 +55,8 @@ public:
 
     void SetSourceWeapon(const Weapon* InWeapon) { source_weapon = InWeapon; }
     const Weapon* GetSourceWeapon() const { return source_weapon; }
+    void AssignInterceptor(SimShot* Incoming);
+    bool TryIntercept();
     void SetBoltAssistTarget(Ship* Target);
     void BeginRackRelease(const FVector& CarrierVelocity, const FVector& CarrierUp);
     bool IsReleasingFromRack() const { return RackReleaseRemaining > 0.0; }
@@ -125,6 +127,7 @@ protected:
     FName MiningCrystal, MiningContactMineral;
     bool bMiningContact = false;
     double RackReleaseRemaining = 0.0;
+    SimShot* InterceptTarget=nullptr;
     Ship* BoltAssistTarget = nullptr;
     void SteerAssistedBolt(double Seconds);
 

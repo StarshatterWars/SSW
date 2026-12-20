@@ -438,3 +438,167 @@ bool FSSWOpsSensorScheduling::RunTest(const FString&)
     return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Computer.h"
+#include "Weapon.h"
+using EOpsCombatKind=SimRegion::ECombatKind;
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWCombatEvents,"Starshatter.Operations.Combat.Events",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWCombatEvents::RunTest(const FString&)
+{
+    ShipDesign Hull; Hull.type=int(CLASSIFICATION::FIGHTER); Hull.radius=10.; Hull.integrity=100.;
+    Ship Shooter("Shooter","",&Hull,1,0,nullptr,false);
+    WeaponDesign Bolt; Bolt.name="Test gun"; Bolt.life=2; Bolt.primary=true; Bolt.damage=5;
+    Bolt.charge=1; Bolt.capacity=10; Bolt.ammo=10; Bolt.speed=100;
+    SimRegion Area(nullptr,"Events",SimRegion::REAL_SPACE);
+    struct FTestGun : Weapon { using Weapon::Weapon; using Weapon::FireBarrel; };
+    FVector Muzzle=FVector::ZeroVector;
+    FTestGun Gun(&Bolt,1,&Muzzle);
+    Gun.SetOwner(&Shooter);
+    TestNull(TEXT("Cannot launch outside region"),Gun.FireBarrel(0));
+    TestEqual(TEXT("No false release"),Area.LastCombatSequence(),uint64(0));
+    Shooter.SetRegion(&Area);
+    Area.RecordCombat(EOpsCombatKind::Order,1,2);
+    TestEqual(TEXT("Intent alone is one record"),Area.LastCombatSequence(),uint64(1));
+    Area.RecordCombat(EOpsCombatKind::Release,1,3,42);
+    Area.RecordCombat(EOpsCombatKind::Impact,1,4,42);
+    const auto* Order=Area.CombatRecord(1);
+    const auto* Release=Area.CombatRecord(2);
+    const auto* Hit=Area.CombatRecord(3);
+    TestTrue(TEXT("Targets are independent but round identity survives diversion"),
+        Order && Release && Hit && Order->TargetId==2 && Release->TargetId==3 &&
+        Hit->TargetId==4 && Hit->ProjectileId==Release->ProjectileId && !Order->ProjectileId);
+    SimShot* Fired=Gun.FireBarrel(0);
+    const auto* Actual=Area.CombatRecord(4);
+    TestTrue(TEXT("Real barrel release records the inserted shot"),Fired && Area.ContainsProjectile(Fired) &&
+        Actual && Actual->Kind==EOpsCombatKind::Release && Actual->SourceId==Shooter.GetIdentity() &&
+        Actual->ProjectileId==Fired->GetIdentity());
+    for (int i=0;i<1024;++i) Area.RecordCombat(EOpsCombatKind::Release,1,2,i);
+    TestNull(TEXT("Evicted handle never resolves to a different record"),Area.CombatRecord(1));
+    TestTrue(TEXT("Latest preserved"),Area.CombatRecord(Area.LastCombatSequence()) && Area.CombatRecord(Area.LastCombatSequence())->ProjectileId==1023);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWObserveAttack,"Starshatter.Operations.Combat.ObservedAggression",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWObserveAttack::RunTest(const FString&)
+{
+    ShipDesign Hull; Hull.type=int(CLASSIFICATION::FIGHTER); Hull.radius=10.; Hull.integrity=100.;
+    SimRegion Area(nullptr,"Posture",SimRegion::REAL_SPACE);
+    Ship Blue("Blue","",&Hull,1,0,nullptr,false), Wing("Wing","",&Hull,1,0,nullptr,false);
+    Ship Unknown("Aggressor","",&Hull,0,0,nullptr,false), Other("Bystander","",&Hull,0,0,nullptr,false);
+    for (Ship* S : {&Blue,&Wing,&Unknown,&Other}) S->SetRegion(&Area);
+    WeaponDesign Round; Round.name="Inbound"; Round.life=30; Round.guided=2; Round.damage=20; Round.primary=false;
+    SimShot Missile(FVector::ZeroVector,Camera(),&Round,&Unknown);
+    Missile.SetRegion(&Area);
+    Missile.SeekTarget(&Blue);
+    TestFalse(TEXT("No omniscient escalation"),Area.ObserveAttack(Blue,Missile));
+    auto* Track=new SimContact(&Unknown,0.f,1.f);
+    Track->UpdateTrack();
+    Area.GetTrackList(1).append(Track);
+    TestFalse(TEXT("Not aimed at observer"),Area.ObserveAttack(Wing,Missile));
+    TestTrue(TEXT("Identified attack"),Area.ObserveAttack(Blue,Missile));
+    TestFalse(TEXT("Repeated observation does not repeat event"),Area.ObserveAttack(Blue,Missile));
+    TestTrue(TEXT("Wing recognizes aggressor"),Wing.IsHostileTo(&Unknown));
+    TestFalse(TEXT("Neutral bystander protected"),Wing.IsHostileTo(&Other));
+    TestFalse(TEXT("Other sides independent"),Area.IsKnownAggressor(2,Unknown.GetIdentity()));
+    Missile.SeekTarget(nullptr);
+    Area.GetTrackList(1).destroy();
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWTrackLoss,"Starshatter.Operations.Combat.TrackLoss",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWTrackLoss::RunTest(const FString&)
+{
+    struct FArea : SimRegion { using SimRegion::SimRegion; using SimRegion::UpdateTracking; };
+    FArea Area(nullptr,"Loss",SimRegion::REAL_SPACE);
+    ShipDesign Hull; Hull.type=int(CLASSIFICATION::FIGHTER); Hull.radius=10.; Hull.integrity=100.;
+    Ship Moving("Transfer","",&Hull,2,0,nullptr,false);
+    Moving.SetRegion(&Area);
+    auto* Track=new SimContact(&Moving,0.f,1.f);
+    Track->UpdateTrack();
+    Area.GetTrackList(1).append(Track);
+    Moving.SetRegion(nullptr);
+    Area.UpdateTracking(.1);
+    Area.UpdateTracking(.1);
+    const auto* Lost=Area.CombatRecord(1);
+    TestTrue(TEXT("Transfer produces one loss and no kill"),Lost && Lost->Kind==EOpsCombatKind::LostTrack &&
+        Lost->ObserverIFF==1 && Lost->TargetId==Moving.GetIdentity() && Area.LastCombatSequence()==1);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWPointDefense,"Starshatter.Operations.Combat.Intercept",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWPointDefense::RunTest(const FString&)
+{
+    ShipDesign Hull; Hull.type=int(CLASSIFICATION::FIGHTER); Hull.radius=10.; Hull.integrity=100.;
+    Ship Blue("Blue","",&Hull,1,0,nullptr,false), Red("Red","",&Hull,2,0,nullptr,false);
+    WeaponDesign Round; Round.name="Inbound"; Round.life=30; Round.guided=2; Round.damage=20; Round.primary=false;
+    WeaponDesign PD; PD.name="Defense"; PD.primary=true; PD.damage=5; PD.life=2; PD.target_type=uint32(CLASSIFICATION::DRONE);
+    SimRegion Area(nullptr,"Point defense",SimRegion::REAL_SPACE);
+    Blue.SetRegion(&Area); Red.SetRegion(&Area);
+    auto* Incoming=new SimShot(FVector::ZeroVector,Camera(),&Round,&Red);
+    Area.InsertObject(Incoming);
+    Incoming->SeekTarget(&Blue);
+    auto* Guard=new SimShot(FVector(-100,0,0),Camera(),&PD,&Blue);
+    Area.InsertObject(Guard);
+    FVector Muzzle=FVector::ZeroVector;
+    Weapon Turret(&PD,1,&Muzzle);
+    Turret.SetOwner(&Blue);
+    Turret.SetTarget(Incoming,nullptr);
+    TestTrue(TEXT("Point defense can actually designate missile"),Turret.GetTarget()==Incoming);
+    Guard->AssignInterceptor(Incoming);
+    Turret.SetTarget(Guard,nullptr);
+    TestTrue(TEXT("No lock on friendly bolt"),Turret.GetTarget()==Incoming);
+    TestFalse(TEXT("Separated projectiles miss"),Guard->TryIntercept());
+    Guard->MoveTo(FVector(100,0,0));
+    Area.DamageShips();
+    TestTrue(TEXT("Swept intercept terminates both"),Incoming->GetLife()==0 && Guard->GetLife()==0);
+    TestFalse(TEXT("Reservation released"),Blue.GetThreatList().contains(Incoming));
+    Incoming->SeekTarget(&Blue);
+    TestFalse(TEXT("Terminal missile cannot reacquire"),Incoming->HasSeekerAssignment(&Blue));
+    Area.DamageShips();
+    TestTrue(TEXT("Single terminal event"),Area.LastCombatSequence()==1 && Area.CombatRecord(1) &&
+        Area.CombatRecord(1)->Kind==EOpsCombatKind::Intercept);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWLinkDamage,"Starshatter.Operations.Combat.Communications",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWLinkDamage::RunTest(const FString&)
+{
+    struct FLink : Computer {
+        explicit FLink(EComputerType Kind=EComputerType::TACTICAL):Computer(Kind,"Test link") {}
+        void SetState(SYSTEM_STATUS S) { Status=S; }
+    };
+    struct FObserver : Ship { using Ship::Ship; void Use(Sensor* Radar) { sensor=Radar; } };
+    ShipDesign Hull; Hull.type=int(CLASSIFICATION::FIGHTER); Hull.radius=10.; Hull.integrity=100.;
+    FObserver Blue("Blue","",&Hull,1,0,nullptr,false);
+    Sensor Radar;
+    FLink MainLink, Spare, Avionics(EComputerType::AVIONICS), Flight(EComputerType::FLIGHT);
+    SimRegion Area(nullptr,"Comms",SimRegion::REAL_SPACE);
+    Blue.SetRegion(&Area);
+    Blue.SetEMCON(3);
+    Blue.Use(&Radar);
+    Blue.GetComputers().append(&Avionics);
+    Blue.GetComputers().append(&Flight);
+    Flight.SetState(SYSTEM_STATUS::DESTROYED);
+    TestTrue(TEXT("Flight control damage leaves avionics online"),Blue.CanShareTracks());
+    Avionics.SetState(SYSTEM_STATUS::CRITICAL);
+    TestFalse(TEXT("Falcon and Orion lose shared tracks on critical avionics damage"),Blue.CanShareTracks());
+    Avionics.SetState(SYSTEM_STATUS::NOMINAL);
+    TestTrue(TEXT("Avionics restoration"),Blue.CanShareTracks());
+    Blue.GetComputers().append(&MainLink);
+    Blue.GetComputers().append(&Spare);
+    MainLink.SetState(SYSTEM_STATUS::DESTROYED);
+    TestTrue(TEXT("Redundant computer"),Blue.CanShareTracks());
+    Spare.SetState(SYSTEM_STATUS::CRITICAL);
+    TestTrue(TEXT("Isolated sensor still local"),!Blue.CanShareTracks() && &Blue.GetContactList()==&Radar.LocalPicture());
+    Spare.SetState(SYSTEM_STATUS::DEGRADED);
+    TestTrue(TEXT("Repair reconnects"),&Blue.GetContactList()==&Area.GetTrackList(1));
+    Spare.SetPowerOff();
+    TestFalse(TEXT("Power cut"),Blue.CanShareTracks());
+    Blue.GetComputers().clear();
+    Blue.Use(nullptr);
+    Blue.SetRegion(nullptr);
+    return true;
+}
+#endif

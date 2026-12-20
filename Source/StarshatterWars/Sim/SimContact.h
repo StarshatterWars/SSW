@@ -41,7 +41,8 @@ public:
 
 	int operator == (const SimContact& c) const;
 
-	Ship*    GetShip()   const { return ship; }
+	int ObservedId = 0; // Survives destruction notification for loss reporting.
+    Ship*    GetShip()   const { return ship; }
 	SimShot* GetShot()   const { return shot; }
 	FVector Location() const;
     FVector EstimatedVelocity() const { return velocity; }

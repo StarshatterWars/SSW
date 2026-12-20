@@ -868,6 +868,46 @@ void SimRegion::AddSelection(Ship* s)
 // Tracking
 // +--------------------------------------------------------------------+
 
+bool SimRegion::IsKnownAggressor(int Side, int ShipId) const
+{
+    return Side>=0 && Side<5 && Aggressors[Side].Contains(ShipId);
+}
+
+bool SimRegion::ObserveAttack(Ship& Observer, SimShot& Weapon)
+{
+    const Ship* Source=Weapon.Owner();
+    const int Side=Observer.GetIFF();
+    if ((sim && !sim->HasSimulationAuthority()) || Side<0 || Side>=5 ||
+        Observer.GetRegion()!=this || Weapon.GetRegion()!=this || !Source || Source->GetRegion()!=this ||
+        Source->GetIFF()==Side || Weapon.GetLife()<=0 || Weapon.IsDecoy() || !Weapon.GetDesign() ||
+        Weapon.GetDesign()->damage<=0 || Weapon.GetDesign()->probe || Weapon.GetDesign()->decoy_type || !Weapon.HasSeekerAssignment(&Observer) ||
+        IsKnownAggressor(Side,Source->GetIdentity())) return false;
+
+    // Missile ownership alone cannot identify an unseen launcher.
+    SimContact* Track=Observer.FindContact(const_cast<Ship*>(Source));
+    if (!Track || !Track->HasFix() || Track->GetIFF(&Observer)<0 || !Observer.CanShareTracks()) return false;
+    Aggressors[Side].Add(Source->GetIdentity());
+    RecordCombat(ECombatKind::Aggression,Source->GetIdentity(),Observer.GetIdentity(),Weapon.GetIdentity(),Side);
+    return true;
+}
+
+void SimRegion::RecordCombat(ECombatKind Kind, int Source, int Target, int Projectile, int Observer)
+{
+    if (sim && !sim->HasSimulationAuthority()) return;
+    const int Index = int(CombatSequence % CombatCapacity);
+    const FCombatRecord Entry{++CombatSequence, uint32(Game::GetGameTime()), Kind, Source, Target, Projectile, Observer};
+    if (CombatHistory.Num()<CombatCapacity) CombatHistory.Add(Entry);
+    else CombatHistory[Index]=Entry;
+    UE_LOG(LogTemp, VeryVerbose, TEXT("[Combat] Seq=%llu Kind=%d Source=%d Target=%d Shot=%d Observer=%d"),
+        Entry.Sequence, int(Kind), Source, Target, Projectile, Observer);
+}
+
+const SimRegion::FCombatRecord* SimRegion::CombatRecord(uint64 Sequence) const
+{
+    if (!Sequence || Sequence>CombatSequence || CombatSequence-Sequence>=CombatCapacity) return nullptr;
+    return &CombatHistory[(Sequence-1)%CombatCapacity];
+}
+
 List<SimContact>& SimRegion::GetTrackList(int iff)
 {
     return track_database[ClampIFF(iff)];
@@ -935,7 +975,11 @@ void SimRegion::DamageShips()
             else
                 HullSnapshot[Index] = {};
     };
-    for (SimShot* Shot : GetProjectiles()) {
+    const auto Projectiles=GetProjectiles();
+    // Resolve point defence before ship hits regardless of launch order.
+    for (SimShot* Projectile : Projectiles)
+        if (Projectile && !IsDeadShot(Projectile)) Projectile->TryIntercept();
+    for (SimShot* Shot : Projectiles) {
         if (!Shot || IsDeadShot(Shot) || !Shot->GetDesign()) continue;
         if (Shot->GetDesign()->IsMiningLaser())
         {
@@ -1030,6 +1074,9 @@ void SimRegion::DamageShips()
                 if (auto* Stats = ShipStats::Find(Shot->Owner()->GetName()))
                     Stats->AddEvent(ESimEvent::SCAN_TARGET, Victim->GetName());
             }
+            if (!Shot->HitTarget() && Shot->Damage()>0)
+                RecordCombat(ECombatKind::Impact,Shot->Owner()?Shot->Owner()->GetIdentity():0,
+                    Victim->GetIdentity(),Shot->GetIdentity());
             if (!Shot->HitTarget() && Shot->Owner()) {
                 ShipStats* Stats=ShipStats::Find(Shot->Owner()->GetName());
                 if (Stats) {if(Shot->IsPrimary())Stats->AddGunHit();else if(Shot->Damage()>0)Stats->AddMissileHit();}
@@ -1037,6 +1084,7 @@ void SimRegion::DamageShips()
             Shot->SetHitTarget(true);
             if (Shot->Damage() > 0 && Victim->GetIntegrity() < 1 && !Victim->InTransition()) {
                 const Ship* Owner = Shot->Owner();
+                RecordCombat(ECombatKind::Kill,Owner?Owner->GetIdentity():0,Victim->GetIdentity(),Shot->GetIdentity());
                 const char* KillerName = Owner ? Owner->GetName() : "[KIA]";
                 if (auto* VictimStats = ShipStats::Find(Victim->GetName()))
                     VictimStats->AddEvent(ESimEvent::DESTROYED, KillerName);
@@ -1282,7 +1330,10 @@ SimRegion::UpdateTracking(double seconds)
             const bool bLost = ContactShip
                 ? (ContactShip->GetRegion() != this || IsDeadShip(ContactShip))
                 : (!ContactShot || ContactShot->GetLife() <= 0);
-            if (Contact->Age() <= 0 || bLost) delete Tracks.removeItem();
+            if (Contact->Age() <= 0 || bLost) {
+                RecordCombat(ECombatKind::LostTrack,0,Contact->ObservedId,0,IFF);
+                delete Tracks.removeItem();
+            }
 
         }
     }
@@ -1348,6 +1399,9 @@ SimRegion::DestroyShip(Ship* ship)
 
 void SimRegion::CommitMission()
 {
+    for (auto& Side : Aggressors) Side.Reset();
+    CombatHistory.Reset();
+    CombatSequence=0;
     // Region is being finalized at mission end.
     // Purpose: detach volatile runtime state that should not persist past mission end.
 

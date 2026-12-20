@@ -60,7 +60,8 @@ SimContact::SimContact(Ship* s, float p, float a)
 	probe(false)
 {
 	acquire_time = Game::GetGameTime();
-	Observe(ship);
+	ObservedId = s ? s->GetIdentity() : 0;
+    Observe(ship);
 }
 
 SimContact::SimContact(SimShot* s, float p, float a)
@@ -77,7 +78,8 @@ SimContact::SimContact(SimShot* s, float p, float a)
 	probe(false)
 {
 	acquire_time = Game::GetGameTime();
-	Observe(shot);
+	ObservedId = s ? s->GetIdentity() : 0;
+    Observe(shot);
 }
 
 // +----------------------------------------------------------------------+

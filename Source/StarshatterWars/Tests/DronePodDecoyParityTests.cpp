@@ -87,6 +87,10 @@ bool FDroneCollisionParity::RunTest(const FString&){
  TestEqual(TEXT("Drone has one owner list"),Region.GetShots().size(),0);
  TestEqual(TEXT("Drone included in runtime/collision view"),Region.GetProjectiles().Num(),1);
  Region.DamageShips();TestTrue(TEXT("Combat drone damages Unreal hull without legacy rep"),Target->GetIntegrity()<Before);
+ const auto* ImpactEvent=Region.CombatRecord(Region.LastCombatSequence());
+ TestTrue(TEXT("Collision records actual victim and projectile"),ImpactEvent &&
+     ImpactEvent->Kind==SimRegion::ECombatKind::Impact && ImpactEvent->TargetId==Target->GetIdentity() &&
+     ImpactEvent->ProjectileId==CombatDrone->GetIdentity());
  Region.UpdateShots(0);TestEqual(TEXT("Consumed drone removed once"),Region.GetDrones().size(),0);
  Drone* Victim=new Drone(FVector(20000,0,0),Camera(),&D,nullptr);Region.InsertObject(Victim);
  WeaponDesign Bolt;Bolt.name="Parity interceptor";Bolt.primary=1;Bolt.damage=200;Bolt.charge=1;Bolt.life=2;Bolt.mass=1;Bolt.target_type=static_cast<uint32>(CLASSIFICATION::DRONE);

@@ -136,6 +136,20 @@ public:
     void           ClearSelection();
     void           AddSelection(Ship* s);
 
+    // Bounded authority-only history. Copy identities, never live object pointers.
+    enum class ECombatKind : uint8 { Order, Release, Impact, Aggression, LostTrack, Kill, Intercept };
+    struct FCombatRecord {
+        uint64 Sequence;
+        uint32 TimeMs;
+        ECombatKind Kind;
+        int SourceId, TargetId, ProjectileId, ObserverIFF;
+    };
+    void RecordCombat(ECombatKind Kind, int Source, int Target, int Projectile=0, int Observer=-1);
+    const FCombatRecord* CombatRecord(uint64 Sequence) const;
+    uint64 LastCombatSequence() const { return CombatSequence; }
+    bool ObserveAttack(Ship& Observer, SimShot& Weapon);
+    bool IsKnownAggressor(int ObserverIFF, int ShipId) const;
+
     // Tracking:
     List<SimContact>& GetTrackList(int iff);
 
@@ -152,6 +166,10 @@ protected:
     void UpdateTracking(double seconds);
 
 protected:
+    static constexpr int CombatCapacity=1024;
+    TArray<FCombatRecord> CombatHistory;
+    uint64 CombatSequence=0;
+    TSet<int> Aggressors[5];
     Sim* sim = nullptr;
     Text            name;
     int             type = REAL_SPACE;

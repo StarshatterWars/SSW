@@ -15,6 +15,7 @@
 */
 
 #include "SimShot.h"
+#include "SimRegion.h"
 
 // Unreal logging:
 #include "Logging/LogMacros.h"
@@ -191,7 +192,7 @@ SimShot::SeekTarget(SimObject* target, SimSystem* sub)
 	delete dir;
 	dir = 0;
 
-	if (target) {
+	if (target && life>0) {
 		SeekerAI* seeker = new SeekerAI(this);
 		seeker->SetTarget(target, sub);
 		seeker->SetPursuit(design->guided);
@@ -265,6 +266,37 @@ SimShot::IsHostileTo(const SimObject* o) const
 }
 
 // +--------------------------------------------------------------------+
+
+void SimShot::AssignInterceptor(SimShot* Incoming)
+{
+    if (!Incoming || Incoming==this || Incoming->IsDrone() || Incoming->IsPrimary() ||
+        Incoming->IsDecoy() || !Incoming->GetDesign() || !Incoming->GetDesign()->guided ||
+        Incoming->GetDesign()->probe || Incoming->GetDesign()->decoy_type || Incoming->GetDesign()->damage<=0 ||
+        !(design->target_type & static_cast<uint32>(CLASSIFICATION::DRONE))) return;
+    InterceptTarget=Incoming;
+    Observe(Incoming);
+}
+
+bool SimShot::TryIntercept()
+{
+    SimShot* Incoming=InterceptTarget;
+    if (!Incoming || !GetRegion() || Incoming->GetRegion()!=GetRegion() || Incoming->GetLife()<=0 ||
+        life<=0 || !IsArmed() || GetIFF()==Incoming->GetIFF() || Damage()<=0 ||
+        (Sim::GetSim() && !Sim::GetSim()->HasSimulationAuthority())) return false;
+    // Relative swept motion for bolts, instantaneous ray for a beam. Only
+    // test the assigned contact, never all missile/projectile pairs.
+    const FVector Start=origin-(beam?Incoming->GetLocation():Incoming->GetOrigin());
+    const FVector End=GetLocation()-Incoming->GetLocation();
+    if (FMath::PointDistToSegmentSquared(FVector::ZeroVector,Start,End)>FMath::Square(Incoming->GetRadius()))
+        return false;
+    Incoming->SeekTarget(nullptr);
+    Incoming->SetLife(0);
+    GetRegion()->RecordCombat(SimRegion::ECombatKind::Intercept,owner?owner->GetIdentity():0,
+        Incoming->GetIdentity(),GetIdentity());
+    InterceptTarget=nullptr;
+    if (!beam) life=0;
+    return true;
+}
 
 void SimShot::SetBoltAssistTarget(Ship* Target)
 {
@@ -616,6 +648,7 @@ SimShot::Update(SimObject* obj)
 {
 	if (obj == (SimObject*)owner)
 		owner = 0;
+    if (obj == InterceptTarget) InterceptTarget=nullptr;
     if (obj == BoltAssistTarget)
         BoltAssistTarget = nullptr;
 

@@ -303,6 +303,7 @@ void Sensor::ExecFrame(double seconds)
             ProcessContact(drone_iter.value(), az1, az2);
         }
 
+        const bool LinkOnline=ship->CanShareTracks();
         List<SimContact>& track_list = ship->GetRegion()->GetTrackList(ship->GetIFF());
         ListIter<SimContact> c_iter(contacts);
 
@@ -329,7 +330,7 @@ void Sensor::ExecFrame(double seconds)
             if (contact->Age() <= 0 || c_life == 0) {
                 delete c_iter.removeItem();
             }
-            else if (ship->GetIFF() >= 0 && ship->GetIFF() < 5)
+            else if (LinkOnline && ship->GetIFF() >= 0 && ship->GetIFF() < 5)
                 PublishReport(*contact,track_list,ship->GetEMCON());
         }
 
@@ -740,6 +741,8 @@ void Sensor::ProcessContact(SimShot* c_shot, double az1, double az2)
 
         // yes, update or add new contact:
         if (threat || vis || d_pas > SENSOR_THRESHOLD || d_act > SENSOR_THRESHOLD) {
+            if (threat && ship->GetRegion() && (vis || d_pas>SENSOR_THRESHOLD || d_act>SENSOR_THRESHOLD))
+                ship->GetRegion()->ObserveAttack(*ship,*c_shot);
             SimContact* c = FindContact(c_shot);
 
             if (!c) {
@@ -877,7 +880,7 @@ SimObject* Sensor::LockTarget(ESimObject obj_type, bool closest, bool hostile, S
             continue;
 
         if (closest) {
-            if (hostile && (contact->GetIFF(ship) == 0 || contact->GetIFF(ship) == ship->GetIFF()))
+            if (hostile && ((contact->GetIFF(ship)==0 && !ship->IsHostileTo(test)) || contact->GetIFF(ship)==ship->GetIFF()))
                 continue;
 
             targets.append(new TargetOffset(test, tgt_range));

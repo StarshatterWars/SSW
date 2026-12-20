@@ -129,7 +129,7 @@ void SeekerAI::RetargetAfterLoss()
         if (!Candidate || Candidate==Launcher || Candidate->GetRegion()!=shot->GetRegion() ||
             Candidate->GetLife()==0 || Candidate->IsDead() || Candidate->IsDying() ||
             !Tracks->HasFix() || Candidate->GetIFF()==Launcher->GetIFF() ||
-            Tracks->GetIFF(Launcher)<=0 || !Launcher->IsHostileTo(Candidate)) continue;
+            Tracks->GetIFF(Launcher)<0 || !Launcher->IsHostileTo(Candidate)) continue;
         const FVector Local=Transform(Tracks->Location());
         const double D2=Local.SizeSquared();
         if (Local.Z<=0. || 2.*Local.Z*Local.Z<D2 || D2>=Best ||
@@ -146,6 +146,7 @@ void SeekerAI::RetargetAfterLoss()
 void
 SeekerAI::FindObjective()
 {
+    if (!shot || shot->GetLife()<=0) return;
     if (pendingRetarget) RetargetAfterLoss();
     if (!shot || !target)
         return;

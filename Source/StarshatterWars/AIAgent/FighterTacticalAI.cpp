@@ -356,7 +356,7 @@ void FighterTacticalAI::SelectTargetOpportunity()
 
 		bool bRogue = false;
 		if (ContactShip)
-			bRogue = ContactShip->IsRogue();
+			bRogue = ContactShip->IsRogue() || (ContactIFF==0 && ship->IsHostileTo(ContactShip));
 
         if (ContactShip && ContactShip != Ward && ContactShip != ship && !ContactShip->IsDead() &&
             (ContactIFF < 0 || !Contact->HasFix()) && Screening && Scout &&

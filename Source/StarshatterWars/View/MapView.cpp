@@ -2009,8 +2009,9 @@ MapView::DrawRegion()
 		if (sim && rgn)
 			simrgn = sim->FindRegion(rgn->GetName());
 
-		if (simrgn) {
-			ListIter<SimContact> cIter = simrgn->GetTrackList(ship->GetIFF());
+		if (simrgn && (simrgn==ship->GetRegion() || ship->CanShareTracks())) {
+            ListIter<SimContact> cIter = simrgn==ship->GetRegion()
+                ? ship->GetContactList() : simrgn->GetTrackList(ship->GetIFF());
 			while (++cIter) {
 				SimContact* contact = cIter.value();
 				Ship* s = contact->GetShip();

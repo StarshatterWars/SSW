@@ -513,8 +513,14 @@ void Weapon::SetTarget(SimObject* targ, SimSystem* sub)
                 return;
         } break;
 
-        case ESimObject::SHOT:
-            return;
+        case ESimObject::SHOT: {
+            const auto* Incoming=static_cast<const SimShot*>(targ);
+            if (!CanTarget(uint32(CLASSIFICATION::DRONE)) || !ship ||
+                Incoming->GetIFF()==ship->GetIFF() || Incoming->GetLife()<=0 ||
+                Incoming->IsPrimary() || Incoming->IsDecoy() || !Incoming->GetDesign() ||
+                !Incoming->GetDesign()->guided || Incoming->GetDesign()->probe ||
+                Incoming->GetDesign()->decoy_type || Incoming->GetDesign()->damage<=0) return;
+        } break;
 
         case ESimObject::DRONE: {
             if ((design->target_type & (int)CLASSIFICATION::DRONE) == 0)
@@ -586,7 +592,7 @@ void Weapon::SelectTarget()
             if (!c_ship) continue;
 
             // can we lock onto this target?
-            if ((c_ship->IsRogue() || (c_ship->GetIFF() > 0 && c_ship->GetIFF() != ship->GetIFF())) &&
+            if (ship->IsHostileTo(c_ship) &&
                 ((int)c_ship->GetClassification() & design->target_type) &&
                 c_ship->GetWeapons().size() > 0)
             {
@@ -854,6 +860,8 @@ SimShot* Weapon::FireBarrel(int n)
 
     if (shot) {
         shot->SetSourceWeapon(this);
+        if (target && target->GetType()==ESimObject::SHOT)
+            shot->AssignInterceptor(static_cast<SimShot*>(target));
         if (!shot->IsBeam() && design->graphic_type == Graphic::BOLT &&
             target && target->GetType() == ESimObject::SHIP &&
             ship->GetSensor() && ship->GetSensor()->IsTracking(target))
@@ -893,6 +901,9 @@ SimShot* Weapon::FireBarrel(int n)
         }
 
         region->InsertObject(shot);
+        if (design->damage>0)
+            region->RecordCombat(SimRegion::ECombatKind::Release,ship->GetIdentity(),
+                target ? target->GetIdentity() : 0,shot->GetIdentity());
 
         if (beams) {
             beams[n] = shot;
