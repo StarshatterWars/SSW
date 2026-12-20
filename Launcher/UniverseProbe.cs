@@ -1,5 +1,6 @@
 #if SSW_PACKAGE_PROBE
 using System.Diagnostics;
+using System.Windows.Threading;
 using System.IO;
 
 namespace StarshatterWarsLauncher;
@@ -96,9 +97,36 @@ internal static class UniverseProbe
         }
         else if (args[1]=="orion-salvo")
         {
+            // Authenticate before starting the GPU workload. Use the editor engine's EOS
+            // DLL and the same desktop artifact and persistent handoff as normal play.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+            var frame = new DispatcherFrame();
+            string game = Path.Combine(engine, "StarshatterWars.exe");
+            var login = Dispatcher.CurrentDispatcher.InvokeAsync(() =>
+                PlatformSignIn.EpicAsync(game, Path.Combine(Path.GetDirectoryName(project)!,
+                    "Binaries","Win64","StarshatterWars.exe"), timeout.Token)).Task.Unwrap();
+            _ = login.ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);
+            Dispatcher.PushFrame(frame);
+            try
+            {
+                string artifact = login.GetAwaiter().GetResult();
+                start.ArgumentList.Add("-ini:Engine:[OnlineSubsystem]:DefaultPlatformService=EOS");
+                start.ArgumentList.Add("-SSWLauncherProvider=EOS");
+                start.ArgumentList.Add("-EOSArtifactNameOverride=" + artifact);
+                File.WriteAllText(Path.Combine(folder,"signin.txt"),"Epic authenticated");
+            }
+            catch (OperationCanceledException) { return 6; }
+            catch (InvalidOperationException error)
+            {
+                File.WriteAllText(Path.Combine(folder,"signin.txt"), error.Message);
+                return 5;
+            }
             foreach(var arg in new[]{"-windowed","-ResX=1920","-ResY=1080","-unattended","-NoVSync",
                 "-d3d12","-sm6","-graphicsadapter=0","-ddc=InstalledNoZenLocalFallback",
-                "-ExecCmds=t.MaxFPS 20,r.ScreenPercentage 100,r.DynamicRes.OperationMode 0",
+                // Keep the presentation at 1080p while limiting GPU work on the filming laptop.
+                "-ExecCmds=t.MaxFPS 15,r.DynamicRes.OperationMode 0,r.ScreenPercentage 60," +
+                "r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 0,r.ShadowQuality 0," +
+                "r.VolumetricFog 0,r.MotionBlurQuality 0,r.AntiAliasingMethod 2",
                 "-SSWPerfCapture","-SSWPerfMission=11","-SSWPerfScenario=OrionSalvo",
                 "-SSWPerfOrbitalFlightOnly","-SSWPerfWarmup=6","-SSWPerfSeconds=12","-SSWOrionSalvo","-SSWSalvoFilm"})
                 start.ArgumentList.Add(arg);

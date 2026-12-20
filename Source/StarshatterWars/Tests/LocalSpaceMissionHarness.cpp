@@ -17,6 +17,7 @@
 #include "Mission.h"
 #include "MissionBriefingDlg.h"
 #include "MissionElement.h"
+#include "PlayerCharacter.h"
 #include "MissionEvent.h"
 #include "RadioView.h"
 #include "SSWGameInstance.h"
@@ -28,6 +29,9 @@
 #include "FalconShipActor.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "OrionDefenseExercise.h"
+#include "WeaponGroup.h"
+#include "Weapon.h"
+#include "SimContact.h"
 #include "ShipDesignRegistry.h"
 #include "WeaponDesignRegistry.h"
 #include "SimRegion.h"
@@ -39,6 +43,7 @@ struct FOrionSalvoReview
     int Wave = 0;
     uint64 Sequence = 0;
     int Intercepts = 0;
+    int Released = 0;
     bool Ready = false;
     bool Measuring = false;
     bool Run(Sim& Simulation, Ship& Pilot, double Elapsed)
@@ -51,26 +56,42 @@ struct FOrionSalvoReview
             const auto* Group = Table ? Table->FindRow<FS_CombatGroup>(TEXT("4th CVBG [Orion]"),TEXT("Salvo")) : nullptr;
             if (!Group || Group->Unit.Num()!=5) return false;
             const auto& Cam = Pilot.GetCam();
-            const FVector Center = Pilot.GetLocation() + Cam.vpn()*8500.;
+            // Present the incoming streams across the frame rather than along the lens.
+            Camera Formation;
+            Formation.Clone(Cam);
+            Formation.Yaw(PI * .38);
+            const FVector Center = Pilot.GetLocation() + Cam.vpn()*13200.;
             const FVector Offsets[] = {FVector::ZeroVector,Cam.vrt()*3000.,Cam.vrt()*-3000.,Cam.vpn()*-3500.,Cam.vpn()*3500.};
             int Index=0;
             for (const auto& Unit : Group->Unit)
             {
                 auto* Hull = ShipDesignRegistry::FindLegacy(FName(*Unit.UnitDesign));
-                if (!Hull) return false;
+                if (!Hull)
+                {
+                    UE_LOG(LogTemp,Warning,TEXT("[OrionSalvo] missing design %s"), *Unit.UnitDesign);
+                    return false;
+                }
                 const auto Position = Center + Offsets[Index++];
                 auto* Vessel = Area->FindShip(TCHAR_TO_UTF8(*Unit.UnitName));
                 if (!Vessel) Vessel = Simulation.CreateShip(TCHAR_TO_UTF8(*Unit.UnitName),TCHAR_TO_UTF8(*Unit.UnitRegnum),
                     Hull, Area->GetName(),Position,Pilot.GetIFF());
                 if (!Vessel || Vessel==&Pilot || Vessel->GetIFF()!=Pilot.GetIFF()) return false;
-                Vessel->CloneCam(Cam);
+                Vessel->CloneCam(Formation);
                 Vessel->MoveTo(Position);
                 Vessel->SetVelocity(Pilot.GetVelocity());
                 Vessel->SetEMCON(3);
+                for (ListIter<WeaponGroup> Groups=Vessel->GetWeapons(); ++Groups;)
+                    for (ListIter<Weapon> Gun=Groups->GetWeapons(); ++Gun;)
+                        if (Gun->CanTarget(uint32(CLASSIFICATION::DRONE)))
+                        {
+                            Gun->SetPowerOn();
+                            Gun->SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+                        }
             }
             auto* Raider = ShipDesignRegistry::FindLegacy("Broadsword");
             if (!Raider || !Simulation.CreateShip("Exercise Raider","",Raider,Area->GetName(),
                 Center+Cam.vrt()*40000.,2)) return false;
+            UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] Formation staged"));
             Ready=true;
             Sequence=Area->LastCombatSequence();
         }
@@ -80,8 +101,11 @@ struct FOrionSalvoReview
         if (!Carrier || !Attacker || !Round || Carrier->IsDead()) return false;
         const auto Last=Area->LastCombatSequence();
         while (Sequence<Last)
-            if (const auto* Event=Area->CombatRecord(++Sequence); Event && Event->Kind==SimRegion::ECombatKind::Intercept)
-                ++Intercepts;
+            if (const auto* Event=Area->CombatRecord(++Sequence))
+            {
+                if (Event->Kind==SimRegion::ECombatKind::Intercept) ++Intercepts;
+                if (Event->Kind==SimRegion::ECombatKind::Release) ++Released;
+            }
         if (!Measuring && Elapsed>=4.)
         {
             Measuring=true;
@@ -91,12 +115,21 @@ struct FOrionSalvoReview
         if (Wave<OrionExercise::Waves && Elapsed>=6.+.75*Wave)
         {
             OrionExercise::Launch(*Area,*Attacker,*Carrier,*Round,Wave++);
-            if (Wave==4 || Wave==7)
+            // Provide the same verified inbound tracks as the headless exercise.
+            for (auto* Shot:Area->GetProjectiles())
+            {
+                if (Shot->Owner()!=Attacker || Shot->GetDesign()!=Round || Shot->GetLife()<=0 ||
+                    Carrier->FindContact(Shot)) continue;
+                auto* Fix=new SimContact(Shot,0.f,1.f);
+                Fix->UpdateTrack();
+                Carrier->GetContactList().append(Fix);
+            }
+            if (!FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")) && (Wave==4 || Wave==7))
                 FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(
                     FPaths::ProjectSavedDir()/FString::Printf(TEXT("OrionSalvo-%d.png"),Wave)),true,false);
             UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] wave=%d incoming=%d"),Wave,Wave*OrionExercise::PerWave);
         }
-        if (Elapsed>=17.) UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] waves=%d region intercepts=%d"),Wave,Intercepts);
+        if (Elapsed>=17.) UE_LOG(LogTemp,Display,TEXT("[OrionSalvo] waves=%d region intercepts=%d releases=%d"),Wave,Intercepts,Released);
         return true;
     }
 };
@@ -158,6 +191,24 @@ void StartLocalSpaceMission(const TArray<FString>& Args, UWorld* World)
         return;
     }
 
+    // Film only the attack. This isolated editor exercise uses a fresh user directory.
+    if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("SSWSalvoFilm")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("SSWPerfOrbitalFlightOnly")))
+    {
+        // Keep the authored mission on disk untouched. Only the isolated film
+        // instance removes the fighter raid and its unrelated victory events.
+        Scenario->GetEvents().destroy();
+        auto& Elements=Scenario->GetElements();
+        for (int I=Elements.size()-1; I>=0; --I)
+            if (Elements[I]->GetIFF()==2) delete Elements.removeIndex(I);
+        if (auto* Flight=Scenario->GetPlayer())
+        {
+            Flight->SetAlert(false);
+            Flight->SetCount(1);
+        }
+        if (auto* Profile=PlayerCharacter::GetCurrentPlayer()) Profile->SetFlyingStart(1);
+    }
     Runtime->SetGameMode(EGameMode::PREP);
     Menu->ShowStandaloneMissionDlg(Scenario, Repository);
     if (auto* Briefing = Cast<UMissionBriefingDlg>(Menu->GetCurrentDialog()))
