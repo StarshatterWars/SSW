@@ -232,6 +232,28 @@ bool FFleetEffectCoverageTest::RunTest(const FString&)
             const auto* Gun = Mount->GetTurretVisualActor();
             if (!TestNotNull(Label + TEXT(" turret actor"), Gun)) continue;
             TestNotNull(Label + TEXT(" gun mesh"), Gun->GunMesh->GetStaticMesh().Get());
+            if (WeaponDef->name=="Phalanx Cannon")
+            {
+                TestEqual(Label+TEXT(" revised housing"),GetNameSafe(Gun->GunMesh->GetStaticMesh().Get()),FString(TEXT("SM_PhalanxHousing")));
+                TInlineComponentArray<UStaticMeshComponent*> Parts;
+                Gun->GetComponents(Parts);
+                int32 Sides=0;
+                for (const auto* Part:Parts)
+                {
+                    const auto* Mesh=Part->GetStaticMesh().Get();
+                    if (!Mesh || Mesh->GetFName()!=FName(TEXT("SM_PhalanxSlide"))) continue;
+                    TestTrue(Label+TEXT(" follows aim pivot"),Part->GetAttachParent()==Gun->GunPivot.Get());
+                    const FVector Tip=Part->GetRelativeLocation()+FVector(Mesh->GetBoundingBox().Max.X,0,0);
+                    const int32 Side=Tip.Y>0 ? 0 : 1;
+                    Sides|=1<<Side;
+                    if (TestTrue(Label+TEXT(" authored muzzle"),Gun->LegacyMuzzles.IsValidIndex(Side)))
+                    {
+                        const FVector P=Gun->LegacyMuzzles[Side];
+                        TestTrue(Label+TEXT(" slide at muzzle"),Tip.Equals(FVector(P.Z,P.X,P.Y),.05));
+                    }
+                }
+                TestEqual(Label+TEXT(" both independent slides"),Sides,3);
+            }
             ++MountedTurrets;
             if (!WeaponDef->turret_base.length()) continue;
 
