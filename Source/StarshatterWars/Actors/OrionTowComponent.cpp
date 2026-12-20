@@ -19,7 +19,7 @@ UOrionTowComponent::UOrionTowComponent()
     {
         for (const TCHAR* Label : {TEXT("TugWheel1"),TEXT("TugWheel2"),TEXT("TugWheel3"),TEXT("TugWheel4"),
             TEXT("NoseGearFrame"),TEXT("NoseGearWheel1"),TEXT("LeftGearFrame"),TEXT("LeftGearWheel1"),
-            TEXT("RightGearFrame"),TEXT("RightGearWheel1")})
+            TEXT("RightGearFrame"),TEXT("RightGearWheel1"),TEXT("TugHandler")})
         {
             ConstructorHelpers::FObjectFinder<UStaticMesh> Part(*FString::Printf(TEXT("/Game/Models/Orion/Tow/%s.%s"),Label,Label));
             Parts.Add(Part.Object);
@@ -29,10 +29,22 @@ UOrionTowComponent::UOrionTowComponent()
 
 void UOrionTowComponent::Couple(USceneComponent* Deck, const TArray<UStaticMeshComponent*>& Gear)
 {
-    if (Parts.Num()!=10 || Parts.Contains(nullptr))
+    if (Parts.Num()!=11 || MakeArrayView(Parts.GetData(),10).Contains(nullptr))
     {
         DestroyComponent();
         return;
+    }
+    // Baked pose in TugFrame coordinates. Ride with the cab through withdrawal.
+    if (Parts[10] && !Handler.IsValid() && GetNetMode()!=NM_DedicatedServer)
+    {
+        auto* Driver = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+        Driver->SetMobility(EComponentMobility::Movable);
+        Driver->SetStaticMesh(Parts[10]);
+        Driver->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Driver->SetCanEverAffectNavigation(false);
+        Driver->SetupAttachment(this);
+        Driver->RegisterComponent();
+        Handler = Driver;
     }
     CarrierFrame = Deck;
     Base = GetRelativeLocation();
@@ -133,5 +145,7 @@ void UOrionTowComponent::OnComponentDestroyed(bool bHierarchy)
     for (auto& W:Wheels)
         if (auto* Mesh=W.Mesh.Get()) Mesh->DestroyComponent();
     Wheels.Reset();
+    if (auto* Driver=Handler.Get()) Driver->DestroyComponent();
+    Handler.Reset();
     Super::OnComponentDestroyed(bHierarchy);
 }

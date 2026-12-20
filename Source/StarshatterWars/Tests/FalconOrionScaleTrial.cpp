@@ -285,6 +285,7 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
             const FVector LocalAxle = Tug->GetComponentTransform().InverseTransformPosition(Nose->GetComponentLocation());
             AddInfo(FString::Printf(TEXT("%s fork %s world %s"), Stage, *LocalAxle.ToString(), *Tug->GetComponentLocation().ToString()));
             TestTrue(TEXT("Nose remains centered between fork arms"), FMath::Abs(LocalAxle.X-302.)<1. && FMath::Abs(LocalAxle.Y)<1. && FMath::Abs(LocalAxle.Z)<.1);
+            int32 Drivers=0;
             TArray<UStaticMeshComponent*> Rolling;
             TArray<FQuat> Initial;
             const FVector Up=TugCarrier->LaunchBayPresentation->GetUpVector();
@@ -295,10 +296,21 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
                 for (auto* Part : TInlineComponentArray<UStaticMeshComponent*>(Parent))
                     if (Part->IsAttachedTo(Tug) || (Parent!=Orion && GetNameSafe(Part->GetStaticMesh()).Contains(TEXT("GearWheel"))))
                     {
+                        if (GetNameSafe(Part->GetStaticMesh())==TEXT("TugHandler"))
+                        {
+                            ++Drivers;
+                            TestTrue(TEXT("Driver rides in the cab without collision or tick"),
+                                Part->GetAttachParent()==Tug && Part->GetRelativeTransform().Equals(FTransform::Identity)
+                                && Part->GetCollisionEnabled()==ECollisionEnabled::NoCollision
+                                && Part->IsVisible() && !Part->IsComponentTickEnabled());
+                            Capture->ShowOnlyComponent(Part);
+                            continue;
+                        }
                         Rolling.Add(Part);
                         Initial.Add(Part->GetRelativeRotation().Quaternion());
                         Capture->ShowOnlyComponent(Part);
                     }
+            TestEqual(TEXT("One driver per active tug"), Drivers, 1);
             TestEqual(TEXT("Four tractor wheels and three gear wheels"),Rolling.Num(),7);
             const FVector Origin=Falcon->GetActorLocation();
             const FVector CarrierOrigin=Orion->GetActorLocation();
@@ -326,6 +338,13 @@ bool FFalconOrionScaleTrial::RunTest(const FString&)
             const FVector Focus = Nose->GetComponentLocation();
             const FVector Eye = Focus + FVector(460., -1250., 245.);
             TestTrue(TEXT("Transfer view rendered"), SaveView(Stage,Eye,(Focus-Eye).Rotation()));
+            if (Recovering)
+            {
+                const FTransform Cab=Tug->GetComponentTransform();
+                const FVector Seat=Cab.TransformPosition(FVector(-231.,-74.,142.));
+                const FVector Side=Cab.TransformPosition(FVector(-279.,-253.,190.));
+                TestTrue(TEXT("Driver cab view rendered"), SaveView(TEXT("DriverCab.png"),Side,(Seat-Side).Rotation()));
+            }
             Capture->RemoveShowOnlyComponent(Tug);
             for (auto* Wheel:Rolling) Capture->RemoveShowOnlyComponent(Wheel);
         };

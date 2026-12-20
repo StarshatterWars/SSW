@@ -25,6 +25,7 @@ private:
         bool bAircraft;
     };
     TArray<FWheel> Wheels;
+    TWeakObjectPtr<UStaticMeshComponent> Handler;
     UPROPERTY() TArray<TObjectPtr<UStaticMesh>> Parts;
     UPROPERTY() TArray<TObjectPtr<UStaticMesh>> Originals;
     TArray<TWeakObjectPtr<UStaticMeshComponent>> Struts;
