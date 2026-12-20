@@ -25,6 +25,7 @@
 #include "Sim.h"
 #include "SimElement.h"
 #include "Ship.h"
+#include "Shield.h"
 #include "OrionShipActor.h"
 #include "FalconShipActor.h"
 #include "StarshatterGameDataSubsystem.h"
@@ -105,12 +106,19 @@ struct FOrionSalvoReview
                 Vessel->MoveTo(Position);
                 Vessel->SetVelocity(Pilot.GetVelocity());
                 Vessel->SetEMCON(3);
+                if (auto* Screen=Vessel->GetShield())
+                {
+                    Screen->SetPowerOn();
+                    Screen->SetPowerLevel(100);
+                }
                 for (ListIter<WeaponGroup> Groups=Vessel->GetWeapons(); ++Groups;)
                     for (ListIter<Weapon> Gun=Groups->GetWeapons(); ++Gun;)
                         if (Gun->CanTarget(uint32(CLASSIFICATION::DRONE)))
                         {
                             Gun->SetPowerOn();
                             Gun->SetFiringOrders(WeaponsOrders::POINT_DEFENSE);
+                            UE_LOG(LogTemp, Display, TEXT("[SalvoStock] ship=%hs slot=%d gun=%hs ammo=%d"),
+                                Vessel->GetName(),Gun->GetIndex(),Gun->Design()->name.data(),Gun->Ammo());
                         }
             }
             auto* Raider = ShipDesignRegistry::FindLegacy("Broadsword");

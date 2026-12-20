@@ -2972,13 +2972,14 @@ Ship::HitBy(SimShot* Shot, FVector& Impact)
             if (Shot->IsMissile() && !Shot->HitTarget())
             {
                 const double Loss = FMath::Max(0., IntegrityBefore - GetIntegrity());
-                const bool Shield = (HitType & HIT_SHIELD) && Loss <= 0.;
+                // Shield contact and damage leaking through it are separate facts.
+                const bool Shield = (HitType & HIT_SHIELD) != 0;
                 if (sim && region && sim->GetActiveRegion()==region)
                     Explosion::QueueMissileContact(Impact, region, Shield);
 #if WITH_EDITOR
                 if (FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")))
                     UE_LOG(LogTemp,Display,TEXT("[SalvoImpact] ship=%hs missile=%hs id=%d surface=%s hullLoss=%.2f forward=%.2f lateral=%.2f vertical=%.2f"),
-                        GetName(),Shot->GetDesignName(),Shot->GetIdentity(), Shield ? TEXT("shield") : TEXT("hull"), Loss,
+                        GetName(),Shot->GetDesignName(),Shot->GetIdentity(), Shield ? (Loss>0. ? TEXT("both") : TEXT("shield")) : TEXT("hull"), Loss,
                         FVector::DotProduct(Impact-GetLocation(),GetCam().vpn()),
                         FVector::DotProduct(Impact-GetLocation(),GetCam().vrt()),
                         FVector::DotProduct(Impact-GetLocation(),GetCam().vup()));
@@ -3100,7 +3101,7 @@ Ship::CheckShotIntersection(SimShot* shot, FVector& ipt, FVector& hpt, Weapon** 
 		hit_type = hit_type | HIT_HULL;
         if(NativeWeapon) hit_type |= HIT_TURRET;
 		hpt = hull_impact;
-        if ((bSweptBolt || shot->IsMissile()) && (hit_type & HIT_SHIELD) == 0)
+        if ((bSweptBolt || shot->IsMissile()) && (!shieldRep || (hit_type & HIT_SHIELD) == 0))
             ipt = hull_impact;
 
 		d1 = (hull_impact - shot_org).Length();
@@ -6858,6 +6859,11 @@ Ship::InflictDamage(double damage, SimShot* shot, int hit_type, FVector impact)
 
 	if (hit_shield && GetShieldStrength() > 0) {
         hull_damage = shield->DeflectDamage(shot, damage);
+#if WITH_EDITOR
+        if (shot && shot->IsMissile() && FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")))
+            UE_LOG(LogTemp,Display,TEXT("[SalvoShield] ship=%hs id=%d strength=%d input=%.2f absorbed=%.2f leak=%.2f"),
+                GetName(),shot->GetIdentity(),GetShieldStrength(),damage,damage-hull_damage,hull_damage);
+#endif
         if (shot && hull_damage < damage)
             if (auto* Visual = Cast<ACapitalShipActor>(GetNativePresentation()))
                 Visual->ShowShieldImpact(*this, impact);

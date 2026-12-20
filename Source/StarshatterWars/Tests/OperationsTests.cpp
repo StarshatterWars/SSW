@@ -585,6 +585,40 @@ bool FSSWPointDefense::RunTest(const FString&)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWMk7Fuse,"Starshatter.Operations.Combat.Mk7Fuse",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWMk7Fuse::RunTest(const FString&)
+{
+    ShipDesign Hull; Hull.type=int(CLASSIFICATION::DESTROYER); Hull.radius=10.; Hull.integrity=100.;
+    Ship Blue("Blue","",&Hull,1,0,nullptr,false), Red("Red","",&Hull,2,0,nullptr,false);
+    WeaponDesign Round; Round.name="Inbound"; Round.life=30; Round.guided=2; Round.damage=20; Round.primary=false;
+    WeaponDesign Mk; Mk.name="Mk7 Interceptor"; Mk.life=10; Mk.guided=2; Mk.primary=false;
+    Mk.damage=10; Mk.mass=.5; Mk.lethal_radius=500; Mk.target_type=uint32(CLASSIFICATION::DRONE);
+    SimRegion Area(nullptr,"Interceptor fuse",SimRegion::REAL_SPACE);
+    Blue.SetRegion(&Area); Red.SetRegion(&Area);
+    for (int Range : {550,75})
+    {
+        auto* Inbound=new SimShot(Camera().vpn()*double(Range),Camera(),&Round,&Red);
+        auto* Interceptor=new SimShot(FVector::ZeroVector,Camera(),&Mk,&Blue);
+        Area.InsertObject(Inbound);
+        Area.InsertObject(Interceptor);
+        Interceptor->AssignInterceptor(Inbound);
+        Interceptor->SeekTarget(Inbound);
+        TestFalse(TEXT("No detonation during launch delay"),Interceptor->TryIntercept());
+        static_cast<SeekerAI*>(Interceptor->GetDirector())->SetDelay(0.);
+        Interceptor->ExecFrame(.001);
+        TestTrue(TEXT("Fuse armed"),Interceptor->IsArmed());
+        TestEqual(TEXT("Proximity kill only inside configured radius"),Interceptor->TryIntercept(),Range<500);
+        TestFalse(TEXT("No duplicate credit"),Interceptor->TryIntercept());
+        if (Range == 550) {
+            Inbound->SetLife(0);
+            Interceptor->Update(Inbound);
+            TestFalse(TEXT("Lost target leaves no armed Mk7"),Interceptor->IsArmed());
+            TestTrue(TEXT("Redundant Mk7 expires before crossing the formation"),Interceptor->GetLife() <= 0);
+        }
+    }
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWLinkDamage,"Starshatter.Operations.Combat.Communications",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FSSWLinkDamage::RunTest(const FString&)
 {
@@ -928,6 +962,8 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
     Test.AddInfo(FString::Printf(TEXT("Distinct strike stations: %d"),StrikePoints.Num()));
     Test.TestTrue(TEXT("Spread inbound guided rounds across real stations"),StrikePoints.Num()>=4);
     Test.TestTrue(TEXT("Phalanx intercepts inside the screen"),Phalanx>0);
+    if (MultiBearing)
+        Test.TestTrue(TEXT("Mk7 scores a confirmed interception against crossing tracks"),Mk7>0 && Mk7<=Mk7Start-Mk7End);
     // At 60 Hz the last wave can still be closing at the ten-second cutoff.
     // Count confirmed kills only, leaving margin for spread and update order.
     if (MultiBearing)

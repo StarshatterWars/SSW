@@ -293,7 +293,12 @@ bool SimShot::TryIntercept()
         (Sim::GetSim() && !Sim::GetSim()->HasSimulationAuthority())) return false;
     // A pulse persists across the incoming round's frame of motion. A bolt
     // instead needs simultaneous overlap, computed in relative coordinates.
-    const double RadiusSq = FMath::Square(Incoming->GetRadius());
+    // Only an armed Mk7 has a proximity warhead here. Bolts and beams
+    // still have to touch the incoming round. Test the swept relative path.
+    const bool Proximity = !primary && design->guided && design->name=="Mk7 Interceptor";
+    const double RadiusSq = FMath::Square(Proximity
+        ? FMath::Max(double(Incoming->GetRadius()),double(design->lethal_radius))
+        : double(Incoming->GetRadius()));
     if (beam)
     {
         FVector OnBeam, OnRound;
@@ -675,7 +680,15 @@ SimShot::Update(SimObject* obj)
 {
 	if (obj == (SimObject*)owner)
 		owner = 0;
-    if (obj == InterceptTarget) InterceptTarget=nullptr;
+    if (InterceptTarget && obj == InterceptTarget) {
+        InterceptTarget = nullptr;
+        // Another station can destroy the threat during the interceptor's flight.
+        // Leave observer teardown to normal shot disposal during notification.
+        if (!primary && design && design->guided && design->name == "Mk7 Interceptor") {
+            armed = false;
+            life = 0;
+        }
+    }
     if (obj == BoltAssistTarget)
         BoltAssistTarget = nullptr;
 

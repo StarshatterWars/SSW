@@ -995,13 +995,13 @@ SimShot* Weapon::FireBarrel(int n)
         if (CloseIn) APhalanxCannonTurretActor::NotifyRelease(*ship,*this,n);
 #if WITH_EDITOR
         if (Defending && FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo")))
-            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.4f range=%.0f railDot=%.6f leadDot=%.6f elevation=%.2f station=%s round=%d barrel=%d"),
+            UE_LOG(LogTemp, Display, TEXT("[SalvoFire] %s gun=%s native=%d offset=%.4f range=%.0f railDot=%.6f leadDot=%.6f elevation=%.2f station=%s round=%d barrel=%d slot=%d ammoBefore=%d"),
                 ANSI_TO_TCHAR(ship->GetName()), ANSI_TO_TCHAR(design->name.data()), int(HasNativeMuzzle),
                 FVector::Distance(FlashPosition,muzzle_pts[n]), FVector::Distance(shotpos,target->GetLocation()),
                 HasNativeMuzzle ? FVector::DotProduct(NativeRail.vpn(),aim_cam.vpn()) : 0.,
                 FVector::DotProduct(aim_cam.vpn(),(obj_w-shotpos).GetSafeNormal()),
                 FMath::RadiansToDegrees(FMath::Asin(FVector::DotProduct(NativeRail.vpn(),ship->GetCam().vup()))),
-                *mount_rel.ToString(), shot->GetIdentity(), n+1);
+                *mount_rel.ToString(), shot->GetIdentity(), n+1, GetIndex(), ammo);
 #endif
         if (target && target->GetType()==ESimObject::SHOT)
         {

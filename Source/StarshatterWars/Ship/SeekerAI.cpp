@@ -72,6 +72,41 @@ SeekerAI::ExecFrame(double seconds)
 {
     step_seconds=FMath::Max(0.0,seconds);
 
+    // Rail-launched point defence can steer from the assigned track during
+    // boost. The normal safety delay still controls warhead arming.
+    if (shot && target && target->GetType()==ESimObject::SHOT && target->GetLife()>0 &&
+        shot->GetDesign() && shot->GetDesign()->name=="Mk7 Interceptor" && !overshot)
+    {
+        delay=FMath::Max(0.,delay-step_seconds);
+        const FVector R=target->GetLocation()-shot->GetLocation();
+        const FVector LOS=R.GetSafeNormal();
+        const FVector Forward=shot->GetCam().vpn();
+        const double AngleCos=FVector::DotProduct(Forward,LOS);
+        if (AngleCos>0.7071067811865476)
+        {
+            // Cancel cross-track velocity before closest approach. The motor
+            // still supplies all acceleration through the physical integrator.
+            const auto& Motor=*shot->GetDesign();
+            const FVector V=target->GetVelocity()-shot->GetVelocity();
+            const double Along=FVector::DotProduct(V,LOS);
+            const FVector Cross=V-Along*LOS;
+            const double Closing=FMath::Max(-Along,double(Motor.speed)*.5);
+            const double Time=FMath::Max(.05,R.Size()/Closing);
+            const double Accel=FMath::Max(1.,double(Motor.thrust)/FMath::Max(.001,double(Motor.mass)));
+            const FVector Lateral=(Cross*(3./(Time*Accel))).GetClampedToMaxSize(.65);
+            const FVector Desired=LOS*FMath::Sqrt(1.-Lateral.SizeSquared())+Lateral;
+            const double Turn=FMath::Acos(FMath::Clamp(FVector::DotProduct(Forward,Desired),-1.,1.));
+            const double Limit=FMath::Min(Motor.pitch_rate,Motor.yaw_rate)*step_seconds;
+            if (Turn>UE_SMALL_NUMBER && Limit>0.)
+            {
+                const FQuat Rotation=FQuat::Slerp(FQuat::Identity,FQuat::FindBetweenNormals(Forward,Desired),FMath::Min(1.,Limit/Turn));
+                shot->LookAt(shot->GetLocation()+Rotation.RotateVector(Forward)*1000.);
+            }
+            shot->SetEta(int(Time));
+            return;
+        }
+    }
+
     // setup:
     FindObjective();
 
