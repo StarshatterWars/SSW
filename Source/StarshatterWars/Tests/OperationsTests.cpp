@@ -276,3 +276,28 @@ bool FSSWOpsPackageTiming::RunTest(const FString&)
     return true;
 }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsTimingUI,"Starshatter.Operations.TimingUI",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWOpsTimingUI::RunTest(const FString&)
+{
+    using namespace SSWPackage;
+    TestEqual(TEXT("Clock rollover"),Clock(3599.6),FString(TEXT("T+01:00:00")));
+    TestEqual(TEXT("Unavailable ETA"),Clock(-1.),FString(TEXT("--")));
+    FPlan Plan;
+    FFlight Lead;
+    Lead.Name=TEXT("Alpha"); Lead.Attack=90; Lead.Ready=2; Lead.Arrival.Add(90.);
+    Plan.Flights.Add(Lead);
+    Plan.Schedule(30);
+    const FString Preview=DescribePlan(Plan,false,false);
+    TestTrue(TEXT("Preview includes rank restriction"),Preview.Contains(TEXT("qualified flight lead")));
+    TestTrue(TEXT("Timed ETA includes hold"),Preview.Contains(TEXT("T+00:02:00")));
+    TestTrue(TEXT("Preview pending"),DescribePlan(Plan,true,true).Contains(TEXT("SYNC")));
+    TestTrue(TEXT("Read only"),DescribePlan(Plan,true,false).Contains(TEXT("locked")));
+    Plan.Flights[0].Ready=0;
+    Plan.Schedule();
+    TestTrue(TEXT("Blocking reason shown"),DescribePlan(Plan,true,false).Contains(TEXT("Insufficient ready")));
+    return true;
+}
+#endif

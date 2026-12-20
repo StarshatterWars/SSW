@@ -70,6 +70,15 @@ private:
     MissionElement* ResolveSelectedPackageElement() const;
 
     void DrawPackages();
+    void UpdateTiming(bool bApply = false);
+    UFUNCTION() void PreviewEarlier();
+    UFUNCTION() void PreviewLater();
+    UFUNCTION() void CommitTiming();
+    UPROPERTY(Transient) TObjectPtr<UTextBlock> TimingText;
+    UPROPERTY(Transient) TObjectPtr<class UButton> EarlierButton;
+    UPROPERTY(Transient) TObjectPtr<class UButton> LaterButton;
+    UPROPERTY(Transient) TObjectPtr<class UButton> ApplyTimingButton;
+    int32 ExtraSeconds = 0;
     void DrawNavPlan();
     void DrawThreats();
 

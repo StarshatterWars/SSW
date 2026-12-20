@@ -190,3 +190,47 @@ namespace SSWPackage
         return true;
     }
 }
+
+namespace SSWPackage
+{
+    inline FString Clock(double Seconds)
+    {
+        if (!FMath::IsFinite(Seconds) || Seconds < 0. || Seconds > 604800.) return TEXT("--");
+        const int32 T = FMath::RoundToInt(Seconds);
+        return FString::Printf(TEXT("T+%02d:%02d:%02d"),T/3600,(T/60)%60,T%60);
+    }
+
+    inline FString DescribePlan(const FPlan& Plan, bool Authorized, bool Editable)
+    {
+        if (Plan.Flights.IsEmpty()) return TEXT("No scheduled flights");
+        const auto& Lead = Plan.Flights[0];
+        const bool Timed = Lead.Attack >= 0.;
+        FString Note;
+        if (!Plan.Problem.IsEmpty()) Note = TEXT("CHECK   ") + Plan.Problem;
+        else if (!Timed) Note = TEXT("Route preview only");
+        else if (!Authorized) Note = TEXT("Preview only. A qualified flight lead on the host can synchronise.");
+        else if (!Editable) Note = TEXT("Authored or active schedule locked");
+        else Note = TEXT("SYNC sets departure holds for the listed flights.");
+        FString Report = Note + TEXT("\n");
+        if (Timed && Plan.Ready) Report += TEXT("On target   ") + Clock(Plan.TimeOnTarget) + TEXT("\n");
+        if (!Lead.Objective.IsEmpty()) Report += TEXT("Objective   ") + Lead.Objective + TEXT("\n");
+        for (const auto& F : Plan.Flights) {
+            Report += FString::Printf(TEXT("\n%s    %d ready\n"),*F.Name,F.Ready);
+            if (!F.EscortOf.IsEmpty()) Report += TEXT("Escort   ") + F.EscortOf + TEXT("\n");
+            if (!F.Problem.IsEmpty()) { Report += F.Problem + TEXT("\n"); continue; }
+            if (F.Arrival.IsEmpty()) { Report += TEXT("No waypoints\n"); continue; }
+            Report += FString::Printf(TEXT("Depart %s    %.1f km%s\n"),*Clock(F.Hold+F.Delay),
+                F.Distance*.001,F.Boost ? TEXT("    AUG") : TEXT(""));
+            Report += F.Hours > 0. ? FString::Printf(TEXT("Est. fuel after route   %.0f%%\n"),F.Reserve()) :
+                FString(TEXT("Fuel estimate unavailable\n"));
+        }
+        if (!Lead.Arrival.IsEmpty()) {
+            Report += TEXT("\nSELECTED FLIGHT   /   ETA\n");
+            for (int32 I=0; I<Lead.Arrival.Num(); ++I) {
+                const double ETA = Lead.Arrival[I];
+                Report += FString::Printf(TEXT("%02d    %s\n"), I+1, *Clock(ETA < 0. ? -1. : Lead.Hold+Lead.Delay+ETA));
+            }
+        }
+        return Report + TEXT("\nEstimates use planned speeds and full-power endurance. Deck queues and combat may change arrival.");
+    }
+}

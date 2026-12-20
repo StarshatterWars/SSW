@@ -5,6 +5,9 @@
 */
 
 #include "MissionPackageDlg.h"
+#include "PackageTiming.h"
+#include "FlightEditAccess.h"
+#include "Components/Button.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/HorizontalBox.h"
@@ -128,6 +131,33 @@ void UMissionPackageDlg::BuildPackageLayout()
 
     UVerticalBox* Summary = WidgetTree->ConstructWidget<UVerticalBox>();
     Row->AddChildToHorizontalBox(Summary)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    Summary->AddChildToVerticalBox(Heading(INVTEXT("PACKAGE TIMING")));
+    auto* TimingScroll = WidgetTree->ConstructWidget<UScrollBox>();
+    Summary->AddChildToVerticalBox(TimingScroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    TimingText = WidgetTree->ConstructWidget<UTextBlock>();
+    TimingText->SetFont(MissionUIStyle::GetRowFont(13));
+    TimingText->SetAutoWrapText(true);
+    TimingText->SetColorAndOpacity(FSlateColor(FLinearColor(.8f,.9f,1.f)));
+    TimingScroll->AddChild(TimingText);
+    auto* Controls = WidgetTree->ConstructWidget<UHorizontalBox>();
+    Summary->AddChildToVerticalBox(Controls)->SetPadding(FMargin(0.f,4.f,0.f,10.f));
+    const auto MakeButton = [this,Controls](const FText& Caption)
+    {
+        auto* B = WidgetTree->ConstructWidget<UButton>();
+        MissionUIStyle::ApplyActionButtonStyle(B,TEXT("Blue"));
+        auto* L = WidgetTree->ConstructWidget<UTextBlock>();
+        L->SetFont(MissionUIStyle::GetRowFont(12));
+        L->SetText(Caption);
+        B->SetContent(L);
+        Controls->AddChildToHorizontalBox(B)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+        return B;
+    };
+    EarlierButton = MakeButton(INVTEXT("-30 s"));
+    LaterButton = MakeButton(INVTEXT("+30 s"));
+    ApplyTimingButton = MakeButton(INVTEXT("SYNC"));
+    EarlierButton->OnClicked.AddDynamic(this,&UMissionPackageDlg::PreviewEarlier);
+    LaterButton->OnClicked.AddDynamic(this,&UMissionPackageDlg::PreviewLater);
+    ApplyTimingButton->OnClicked.AddDynamic(this,&UMissionPackageDlg::CommitTiming);
     Summary->AddChildToVerticalBox(Heading(NSLOCTEXT("MissionBriefing", "PackageThreats", "KNOWN THREATS")));
     UScrollBox* ThreatScroll = WidgetTree->ConstructWidget<UScrollBox>();
     ThreatScroll->SetConsumeMouseWheel(EConsumeMouseWheel::WhenScrollingPossible);
@@ -201,7 +231,10 @@ void UMissionPackageDlg::RefreshFromMission()
     Mission* CurrentMission = ResolveMission();
     const int32 CurrentId = CurrentMission ? CurrentMission->GetIdentity() : INDEX_NONE;
     if (CurrentMission != LastPackageMission || CurrentId != LastPackageMissionId)
+    {
         PackageIndex = INDEX_NONE;
+        ExtraSeconds = 0;
+    }
     LastPackageMission = CurrentMission;
     LastPackageMissionId = CurrentId;
 
@@ -324,6 +357,7 @@ void UMissionPackageDlg::DrawPackages()
 
 void UMissionPackageDlg::DrawNavPlan()
 {
+    UpdateTiming();
     Mission* MissionPtr = ResolveMission();
 
     NavItems.Empty();
@@ -692,9 +726,61 @@ void UMissionPackageDlg::OnPackageSelectionChanged(UObject* Item)
         return;
     }
 
+    if (PackageIndex != PackageItem->GetIndex()) ExtraSeconds = 0;
     PackageIndex = PackageItem->GetIndex();
     DrawNavPlan();
 
     // Nav rows may affect visible nav width after refresh.
     bHeadersBuiltFromGeometry = false;
+}
+void UMissionPackageDlg::PreviewEarlier()
+{
+    ExtraSeconds = FMath::Max(0, ExtraSeconds - 30);
+    UpdateTiming();
+}
+
+void UMissionPackageDlg::PreviewLater()
+{
+    ExtraSeconds = FMath::Min(3600, ExtraSeconds + 30);
+    UpdateTiming();
+}
+
+void UMissionPackageDlg::CommitTiming()
+{
+    UpdateTiming(true);
+}
+
+void UMissionPackageDlg::UpdateTiming(bool bApply)
+{
+    if (!TimingText || !ApplyTimingButton || !EarlierButton || !LaterButton) return;
+    EarlierButton->SetIsEnabled(false);
+    LaterButton->SetIsEnabled(false);
+    ApplyTimingButton->SetIsEnabled(false);
+    Mission* Assignment = ResolveMission();
+    MissionElement* Selected = ResolveSelectedPackageElement();
+    if (!Assignment || !Selected) {
+        TimingText->SetText(INVTEXT("Select a flight to review its route."));
+        return;
+    }
+    auto Plan = SSWPackage::Build(*Assignment,*Selected,ExtraSeconds);
+    const auto* PilotFlight = Assignment->GetPlayer();
+    const bool Lead = PilotFlight && PilotFlight->GetPlayerIndex() == 1 &&
+        PilotFlight->GetIFF() == Selected->GetIFF();
+    const bool Authorized = Lead && GetWorld() && GetWorld()->GetNetMode()!=NM_Client &&
+        !Plan.Flights.ContainsByPredicate([](const SSWPackage::FFlight& Flight){
+            return !Flight.Element || !FlightEditAccess::Allowed(Flight.Element->GetShipDesign(),true);
+        });
+    const bool Editable = Authorized && SSWPackage::CanApply(*Assignment,Plan);
+    if (bApply && Editable && SSWPackage::Apply(*Assignment,Plan)) {
+        ExtraSeconds = 0;
+        UpdateTiming();
+        TimingText->SetText(FText::Format(INVTEXT("Departure holds updated.\n{0}"),TimingText->GetText()));
+        return;
+    }
+    const bool Timed = Plan.Flights.Num() && Plan.Flights[0].Attack >= 0.;
+    EarlierButton->SetIsEnabled(Timed && ExtraSeconds>0);
+    LaterButton->SetIsEnabled(Timed && ExtraSeconds<3600);
+    ApplyTimingButton->SetIsEnabled(Editable && Plan.Flights.ContainsByPredicate(
+        [](const SSWPackage::FFlight& Flight){return Flight.Delay>0;}));
+    TimingText->SetText(FText::FromString(SSWPackage::DescribePlan(Plan,Authorized,Editable)));
 }
