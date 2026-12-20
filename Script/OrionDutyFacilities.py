@@ -7,6 +7,7 @@ sites=json.loads((plans/'OrionDutyFacilities.json').read_text())
 layout=u.load_asset('/Game/Models/Orion/LaunchBay/DA_OrionLaunchBay')
 get=lambda o,k:o.get_editor_property(k)
 V=u.Vector
+vending_only='-FitVendingOnly' in u.SystemLibrary.get_command_line().split()
 write='-FitDutyFacilities' in u.SystemLibrary.get_command_line().split()
 groups=list(get(layout,'mesh_groups'))
 doors=list(get(layout,'crew_bulkhead_doors'))
@@ -78,7 +79,7 @@ for r in sites:
         put(eq+'GalleyRange',-57,472,0,140,78,94)
         put(common+'CoffeeStation',82,472,0,69,98,176,90)
         put(common+'WasteBin',191,472,0,52,52,82)
-        for y,kind in ((116,'Drinks'),(232,'Rations')):
+        for y,kind in ((116,'Drinks'),(232,'Rations'),(348,'Drinks')):
             put(common+'Vending'+kind,233,y,0,92,72,192,-90)
         for y in (105,343):
             put(eq+'TransitBench',-173,y,0,64,160,86,90 if y<200 else -90)
@@ -92,10 +93,23 @@ for s in (-1,1):
 def equal(a,b):
     return (a.translation-b.translation).length()<.2 and (a.scale3d-b.scale3d).length()<.01 and (a.rotation.rotator().get_forward_vector()-b.rotation.rotator().get_forward_vector()).length()<.01
 for (path,mat,solid),ts in batches.items():
+    if vending_only and path!=common+'VendingDrinks':continue
     m=asset(path)
     found=[g for g in groups if get(g,'mesh')==m and get(g,'transforms') and equal(get(g,'transforms')[0],ts[0])]
     assert len(found)<=1
-    if write:
+    if vending_only:
+        # Extend the existing ISM in place, retaining newer walls, lighting and signs.
+        assert len(found)==1 and solid and get(found[0],'walk_collision')
+        current=get(found[0],'transforms')
+        assert len(ts)==64 and len(current) in (32,64)
+        expected=ts[::2] if len(current)==32 else ts
+        assert all(equal(a,b) for a,b in zip(current,expected))
+        if len(current)==32:
+            found[0].set_editor_property('transforms',ts)
+            layout.set_editor_property('mesh_groups',groups)
+            assert u.EditorAssetLibrary.save_loaded_asset(layout,False)
+        u.log('VENDING checked '+str(len(ts))+' drinks units across 14 decks')
+    elif write:
         if found:groups.remove(found[0])
         g=u.OrionLaunchMeshGroup()
         g.set_editor_properties(dict(mesh=m,materials=[asset(mat)] if mat else [],walk_collision=solid,transforms=ts,chase_row=-1))
@@ -104,6 +118,7 @@ for (path,mat,solid),ts in batches.items():
         actual=get(found[0],'transforms')
         assert len(actual)==len(ts) and all(equal(a,b) for a,b in zip(actual,ts)) and get(found[0],'walk_collision')==solid
 for dst,src,key in ((doors,mounts,None),(signs,labels,'transform'),(lights,fixtures,'position')):
+    if vending_only:break
     def address(o):
         v=get(o,key) if key else o
         return tuple(round(x,1) for x in (v if key=='position' else v.translation).to_tuple())

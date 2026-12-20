@@ -2,6 +2,7 @@
 #include "OrionLaunchBayComponent.h"
 #include "OrionDutyCrew.h"
 #include "Engine/StreamableManager.h"
+#include "ScopedTestWorldContext.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Engine/StaticMesh.h"
@@ -80,6 +81,15 @@ bool FOrionGalleyTest::RunTest(const FString&)
             }
             if (Rooms==1 && Diners.Num()==4)
             {
+                // Use the watch-crew preview world so the MetaHuman receives BeginPlay
+                // and installs the same animation driver as a running game.
+                UWorld* Preview=UWorld::CreateWorld(EWorldType::EditorPreview,false);
+                FScopedSSWTestWorldContext Context(Preview);
+                auto* Mess=Preview->SpawnActor<AOrionOfficerQuarters>();
+                Mess->Furnishings=Placement.Furnishings;
+                Diners.Reset();
+                OrionDutyCrew::RegisterMess(*Mess,Mount,Diners);
+                TestEqual(TEXT("Crew in the preview"),Diners.Num(),4);
                 const TArray<FVector> Near={Mount.GetLocation()+FVector(0,0,96)};
                 OrionDutyCrew::UpdatePosts(Diners,Near,1.);
                 for (auto& D : Diners)
@@ -90,6 +100,7 @@ bool FOrionGalleyTest::RunTest(const FString&)
                 OrionDutyCrew::UpdatePosts(Diners,{},6.);
                 for (auto& D : Diners)
                     TestFalse(TEXT("Dining post released"),D.Driver.IsValid() || D.Assets.IsValid());
+                Preview->DestroyWorld(false);
             }
             Room->FinishSpawning(Mount);
             if (!Room->HasActorBegunPlay()) Room->DispatchBeginPlay();
