@@ -20,3 +20,9 @@ Both factions use the same underlying fabric cut per body. The detailed insignia
 Run Blender 4.1 in background mode from the repository root with --python-exit-code 1 -P ArtSource/FlightSuits/DraftShells.py to rebuild both shells and matching local avatars. This requires the local MH_OrionPilot_cm.obj and MH_OrionPilot_Zuri_cm.obj references in Saved/OrionQA/FlightSuits. The old cm guide meshes are for visual reference only.
 
 Static checks cover the starting pose. Cloth simulation, animation, texture fitting, weights and LODs still need validation.
+
+## Pilot fitting pass
+
+Pilot_Fitting.zprj contains the neutral fabric and body in Marvelous Designer 2026.2. The first drape hung too low. The current fitting uses 92% simulation shrinkage on both axes for the legs. The seven upper pieces use 79% across and 88% along the main cut, with the axes swapped for rotated pieces. These are fitting adjustments in the project, not baked into the OBJ files. The static avatar ends at the shoulders. Check the neck seal on a complete character before finishing the collar.
+
+DraftShells.py balances the seam edges on both sizes before export. Only Pilot has been draped in Marvelous Designer so far.

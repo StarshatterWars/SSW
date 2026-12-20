@@ -5,6 +5,60 @@ from mathutils.bvhtree import BVHTree
 from pathlib import Path
 root=Path.cwd()/'ArtSource/FlightSuits'
 qa=Path.cwd()/'Saved/OrionQA/FlightSuits'
+def balance_seams(mesh):
+    """Match paired edge lengths while preserving the interior of each panel."""
+    import numpy as np
+    from collections import defaultdict
+    uv=mesh.uv_layers.active.data
+    ids={}
+    corners=[]
+    for loop in mesh.loops:
+        key=(loop.vertex_index,tuple(uv[loop.index].uv))
+        corners.append(ids.setdefault(key,len(ids)))
+    start=np.array([v for _,v in ids])
+    points=start.copy()
+    pairs=defaultdict(list)
+    for face in mesh.polygons:
+        indices=list(face.loop_indices)
+        for i,j in zip(indices,indices[1:]+indices[:1]):
+            pairs[mesh.loops[i].edge_index].append((corners[i],corners[j]))
+    rows=[row for row in pairs.values() if len(row)==2 and set(row[0])!=set(row[1])]
+    a,b,c,d=np.array(rows).reshape(-1,4).T
+    u,v=np.array([e for row in pairs.values() for e in row]).T
+    degree=np.bincount(u)[:,None]
+    mesh.calc_loop_triangles()
+    tri=np.array([[corners[i] for i in t.loops] for t in mesh.loop_triangles])
+    def area():
+        p,q,r=points[tri].transpose(1,0,2)
+        x,y=q-p,r-p
+        return x[:,0]*y[:,1]-x[:,1]*y[:,0]
+    minimum=area()*.4
+    for step in range(350):
+        left,right=points[b]-points[a],points[d]-points[c]
+        l=np.linalg.norm(left,axis=1,keepdims=True)
+        r=np.linalg.norm(right,axis=1,keepdims=True)
+        offset=(l-r)*.2
+        for i,j,move in [(a,b,left/l*offset),(c,d,-right/r*offset)]:
+            np.add.at(points,i,move)
+            np.add.at(points,j,-move)
+        delta=points-start
+        avg=np.zeros_like(delta)
+        np.add.at(avg,u,delta[v])
+        points+=.16*(1-step/350)**2*(avg/degree-delta)-.001*delta
+        short=minimum-area()
+        bad=short>0
+        if bad.any():
+            ix=tri[bad]
+            edges=points[ix[:,[1,2,0]]]-points[ix[:,[2,0,1]]]
+            grad=edges[:,:,::-1]*[1,-1]
+            scale=short[bad]/np.sum(grad**2,axis=(1,2))
+            np.add.at(points,ix,grad*scale[:,None,None])
+    worst=np.max(np.abs(l-r)/np.minimum(l,r))
+    print('Maximum paired seam mismatch',worst)
+    assert worst<.02
+    for i,k in enumerate(corners):
+        uv[i].uv=points[k]
+
 def draft(size):
     bpy.ops.wm.open_mainfile(filepath=str(root/f'Alliance_{size}.blend'))
     verts=[]; faces=[]; seams=set()
@@ -129,6 +183,7 @@ def draft(size):
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(margin=.012,rotate=True)
     bpy.ops.object.mode_set(mode='OBJECT')
+    balance_seams(mesh)
     mesh.calc_loop_triangles()
     uv=mesh.uv_layers.active.data
     flipped=0
@@ -141,7 +196,7 @@ def draft(size):
 
     hit=set(i for i,j in tree.overlap(body))
     from bpy_extras.mesh_utils import mesh_linked_uv_islands
-    assert not hit and len(mesh_linked_uv_islands(mesh))==11
+    assert not flipped and not overlaps and not hit and len(mesh_linked_uv_islands(mesh))==11
     bpy.ops.wm.obj_export(filepath=str(root/f'{size}_Shell_mm.obj'),export_selected_objects=True,export_materials=False,export_normals=False,forward_axis='NEGATIVE_Z',up_axis='Y',global_scale=1000)
 for size in ['Pilot','Zuri']:
     draft(size)
