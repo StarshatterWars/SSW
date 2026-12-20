@@ -131,6 +131,21 @@ bool AStarshatterWarsCharacter::SetOrionPilotInsignia(const FText& PilotName, co
     OrionInsigniaName = PilotName;
     OrionInsigniaRank = Rank;
     OrionInsigniaSquadron = Squadron;
+    const auto* Roster = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
+    const bool Marakan = Roster && Roster->GetPlayerInfo().Empire==static_cast<int32>(EEMPIRE_NAME::Marakan);
+    if (AppliedOrionClothing==OrionArmorVariants::FlightSuit && PilotWardrobe)
+    {
+        const bool Female = Roster && Roster->GetPlayerInfo().PilotSex==TEXT("F");
+        const FName Unit = Squadron.IsNone() && Roster ? FName(*Roster->GetPlayerInfo().Squadron) : Squadron;
+        const FString PatchName=OrionArmorVariants::SquadronMaterial(Unit, Roster ? static_cast<EEMPIRE_NAME>(Roster->GetPlayerInfo().Empire) : EEMPIRE_NAME::Terellian);
+        if (PatchName.IsEmpty())
+            return PilotWardrobe->SetGarment(EOrionPilotGarment::SquadronPatch,nullptr);
+        auto* Disc=OrionArmorVariants::FlightAsset<USkeletalMesh>(Female ? TEXT("SKM_Zuri_Squadron") : TEXT("SKM_Pilot_Squadron"));
+        auto* Patch=OrionArmorVariants::FlightAsset<UMaterialInterface>(PatchName);
+        if (!Disc || !Patch || !PilotWardrobe->SetGarment(EOrionPilotGarment::SquadronPatch,Disc)) return false;
+        PilotWardrobe->SetGarmentMaterial(EOrionPilotGarment::SquadronPatch,Patch);
+        return true;
+    }
     UpdateOrionDutyJumpsuitTint();
     const auto* Appearance = OrionPilotAppearance.Get();
     AActor* Pilot = Appearance ? Appearance->GetChildActor() : nullptr;
@@ -222,6 +237,7 @@ bool AStarshatterWarsCharacter::SetOrionPilotInsignia(const FText& PilotName, co
         TEXT("PilotNameTape"), PilotName);
     const bool bRank = AddText(PrepareAnchor(TEXT("RankAnchor"), TEXT("spine_05"), FVector(9, 17, -3), FRotator(0, 90, 0)),
         TEXT("PilotRank"), Rank);
+    if (Marakan) return bName && bRank;
     const bool bAlliance = AddPatch(PrepareAnchor(TEXT("TerellianPatchAnchor"), TEXT("upperarm_l"),
         FVector(10, 3, -8), FRotator(-90, 0, 0)), TEXT("PilotAlliancePatch"), TEXT("Terellian_Alliance"));
     const TMap<FName, const TCHAR*> SquadronPatches = {
@@ -343,6 +359,13 @@ bool AStarshatterWarsCharacter::SetOrionWardrobeBoots(bool bWear)
     if (!bWear)
         return CanRemoveOrionWardrobeBoots() && PilotWardrobe->SetGarment(EOrionPilotGarment::Boots, nullptr);
 
+    if (AppliedOrionClothing==OrionArmorVariants::FlightSuit)
+    {
+        const auto* Roster=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        auto* Shoes=OrionArmorVariants::FlightAsset<USkeletalMesh>(
+            Roster && Roster->GetPlayerInfo().PilotSex==TEXT("F") ? TEXT("SKM_Zuri_Boots") : TEXT("SKM_Pilot_Boots"));
+        return Shoes && PilotWardrobe->SetGarment(EOrionPilotGarment::Boots,Shoes);
+    }
     auto* Boots = LoadOrionEquipment(bWearingOrionDutyJumpsuit
         ? TEXT("SKM_OrionDutyBoots") : TEXT("SKM_OrionFlightBoots"));
     return Boots && PilotWardrobe->SetGarment(EOrionPilotGarment::Boots, Boots);
@@ -390,7 +413,7 @@ bool AStarshatterWarsCharacter::EquipOrionArmorVariant(FName Variant)
         return false;
 
     auto& Profile = Players->GetMutablePlayerInfo();
-    if (!Variant.IsNone() && (!Profile.OwnedClothing.Contains(Variant) || !OrionArmorVariants::IsAvailable(Variant)))
+    if (!Variant.IsNone() && Variant!=OrionArmorVariants::FlightSuit && (!Profile.OwnedClothing.Contains(Variant) || !OrionArmorVariants::IsAvailable(Variant)))
         return false;
 
     const FName Previous = Profile.EquippedArmorVariant;
@@ -419,7 +442,7 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
     if (!bDutyJumpsuit && !bBaseLayer && Players)
     {
         const auto& Profile = Players->GetPlayerInfo();
-        if (Profile.OwnedClothing.Contains(Profile.EquippedArmorVariant))
+        if (Profile.EquippedArmorVariant==OrionArmorVariants::FlightSuit || Profile.OwnedClothing.Contains(Profile.EquippedArmorVariant))
             Clothing = Profile.EquippedArmorVariant;
     }
 
@@ -435,6 +458,25 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
     static const TSoftObjectPtr<UIKRetargeter> RetargeterAsset(FSoftObjectPath(
         TEXT("/Game/OrionWardrobe/Animation/RTG_OrionMannyToPilot.RTG_OrionMannyToPilot")));
     const FS_PlayerGameInfo* Profile = Players ? &Players->GetPlayerInfo() : nullptr;
+    const bool Flight=Clothing==OrionArmorVariants::FlightSuit;
+    const bool FemaleFlight=Flight && Profile && Profile->PilotSex==TEXT("F");
+    USkeletalMesh* Suit=nullptr;
+    USkeletalMesh* Shoes=nullptr;
+    USkeletalMesh* Gloves=nullptr;
+    UMaterialInterface* Finish=nullptr;
+    if (Flight)
+    {
+        const auto FlightEmpire=Profile ? static_cast<EEMPIRE_NAME>(Profile->Empire) : EEMPIRE_NAME::Terellian;
+        const bool Marakan=FlightEmpire==EEMPIRE_NAME::Marakan || FlightEmpire==EEMPIRE_NAME::Dantari || FlightEmpire==EEMPIRE_NAME::Pirate;
+        const FString Size=FemaleFlight ? TEXT("Zuri") : TEXT("Pilot");
+        const FString Prefix=Marakan ? TEXT("SKM_Marakan_") : TEXT("SKM_Alliance_");
+        Suit=OrionArmorVariants::FlightAsset<USkeletalMesh>(Prefix+Size+TEXT("_Flight"));
+        Shoes=OrionArmorVariants::FlightAsset<USkeletalMesh>(TEXT("SKM_")+Size+TEXT("_Boots"));
+        Gloves=OrionArmorVariants::FlightAsset<USkeletalMesh>(TEXT("SKM_")+Size+TEXT("_Gloves"));
+        Finish=OrionArmorVariants::FlightAsset<UMaterialInterface>(
+            OrionArmorVariants::FlightMaterial(FlightEmpire,FemaleFlight));
+        if (!Suit || !Shoes || !Gloves || !Finish) return false;
+    }
     FName BasePreset = Profile ? Profile->PilotBodyPreset : NAME_None;
     UClass* BaseAppearance = bBaseLayer ? OrionPilotAppearance::BaseBodyClass(BasePreset).TryLoadClass<AActor>() : nullptr;
     if (bBaseLayer && !BaseAppearance && !BasePreset.IsNone())
@@ -442,9 +484,10 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
         BasePreset = NAME_None;
         BaseAppearance = OrionPilotAppearance::BaseBodyClass(BasePreset).TryLoadClass<AActor>();
     }
-    UClass* AppearanceClass = bBaseLayer ? BaseAppearance : ClothingPack ? OrionArmorVariants::LoadPackAppearance(*ClothingPack)
+    UClass* AppearanceClass = FemaleFlight ? LoadClass<AActor>(nullptr,TEXT("/Game/OrionWardrobe/Assembled/MH_OrionPilot_Zuri/BP_MH_OrionPilot_Zuri.BP_MH_OrionPilot_Zuri_C"))
+        : bBaseLayer ? BaseAppearance : ClothingPack ? OrionArmorVariants::LoadPackAppearance(*ClothingPack)
         : (bDutyJumpsuit ? DutyClass : PilotClass).LoadSynchronous();
-    const FName BodyName = bBaseLayer ? FName(*FString::Printf(TEXT("SKM_%s_BodyMesh"), *OrionPilotAppearance::BaseBodyName(BasePreset)))
+    const FName BodyName = FemaleFlight ? FName(TEXT("SKM_MH_OrionPilot_Zuri_BodyMesh")) : bBaseLayer ? FName(*FString::Printf(TEXT("SKM_%s_BodyMesh"), *OrionPilotAppearance::BaseBodyName(BasePreset)))
         : ClothingPack ? FName(*FString::Printf(TEXT("SKM_%s_BodyMesh"), ClothingPack->PilotName))
         : FName(bDutyJumpsuit ? TEXT("SKM_MH_OrionPilotUtility_BodyMesh") : TEXT("SKM_MH_OrionPilot_BodyMesh"));
     UIKRetargeter* Retargeter = RetargeterAsset.LoadSynchronous();
@@ -464,6 +507,16 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
     if (Pilot)
     {
         Pilot->SetActorEnableCollision(false);
+        // Some assembled MetaHumans are Characters. The owning pawn alone drives motion.
+        if (ACharacter* Model = Cast<ACharacter>(Pilot))
+        {
+            if (auto* Movement = Model->GetCharacterMovement())
+            {
+                Movement->DisableMovement();
+                Movement->Deactivate();
+            }
+            Model->SetActorRelativeTransform(FTransform::Identity);
+        }
         if (Profile)
             OrionPilotAppearance::ApplyFaceHair(*Pilot, Profile->PilotFaceHair);
         TInlineComponentArray<USkeletalMeshComponent*> Parts(Pilot);
@@ -480,6 +533,15 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
 
     if (PilotBody)
     {
+        if (Flight)
+        {
+            const auto* FittingSkeleton=PilotBody->GetSkeletalMeshAsset()->GetSkeleton();
+            if (Suit->GetSkeleton()!=FittingSkeleton || Shoes->GetSkeleton()!=FittingSkeleton || Gloves->GetSkeleton()!=FittingSkeleton)
+            {
+                Appearance->DestroyComponent();
+                return false;
+            }
+        }
         PilotBody->AddTickPrerequisiteComponent(SourceMesh);
         // The face copies neck and head bones from the retargeted body.
         // Keep both on the same frame even when only the armor is visible.
@@ -528,7 +590,7 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
             AppliedOrionClothing = Clothing;
             if (bDutyJumpsuit)
                 SetOrionWardrobeBoots(true);
-            else if (auto* Armor = LoadOrionEquipment(TEXT("SKM_OrionFlightArmorBody"));
+            else if (auto* Armor = Flight ? Suit : LoadOrionEquipment(TEXT("SKM_OrionFlightArmorBody"));
                 !bBaseLayer && !ClothingPack && Armor && PilotWardrobe->SetGarment(EOrionPilotGarment::FlightArmor, Armor))
             {
                 // The modular armor replaces the original combined outfit.
@@ -537,17 +599,23 @@ bool AStarshatterWarsCharacter::ApplyOrionPilotOutfit(bool bDutyJumpsuit, bool b
                 {
                     const auto* SkeletalPart = Cast<USkeletalMeshComponent>(Part);
                     const auto* OriginalMesh = SkeletalPart ? SkeletalPart->GetSkeletalMeshAsset() : nullptr;
-                    const bool bOriginalArmor = OriginalMesh && OriginalMesh->GetFName() == TEXT("MH_OrionPilot_Outfits");
-                    if (bOriginalArmor || Part->GetClass()->GetFName() == TEXT("ChaosClothComponent"))
+                    const bool bOriginalArmor = OriginalMesh && (OriginalMesh->GetFName() == TEXT("MH_OrionPilot_Outfits") || (Flight && OriginalMesh->GetName().EndsWith(TEXT("_Outfits"))));
+                    if ((FemaleFlight && SkeletalPart && Part->GetFName()!=TEXT("Face") && OriginalMesh && !OriginalMesh->GetName().EndsWith(TEXT("_FaceMesh"))) ||
+                        bOriginalArmor || Part->GetClass()->GetFName() == TEXT("ChaosClothComponent"))
                         Part->SetVisibility(false);
                 }
                 SetOrionWardrobeBoots(true);
-                if (!Clothing.IsNone())
+                if (Flight)
+                {
+                    PilotWardrobe->SetGarment(EOrionPilotGarment::Gloves,Gloves);
+                    PilotWardrobe->SetGarmentMaterial(EOrionPilotGarment::FlightArmor,Finish);
+                }
+                else if (!Clothing.IsNone())
                     PilotWardrobe->SetGarmentMaterial(EOrionPilotGarment::FlightArmor, OrionArmorVariants::LoadMaterial(Clothing));
             }
             if (OrionInsigniaName.IsEmpty())
                 UpdateOrionDutyJumpsuitTint();
-            if (!OrionInsigniaName.IsEmpty())
+            if (Flight || !OrionInsigniaName.IsEmpty())
                 SetOrionPilotInsignia(OrionInsigniaName, OrionInsigniaRank, OrionInsigniaSquadron);
             return true;
         }

@@ -23,6 +23,32 @@ def coords(v,uv,faces):
             xyz[y:Y,x:X,:3][inside]=np.stack([1-u-w,u,w],-1)[inside]@pos[tri]
             xyz[y:Y,x:X,3][inside]=face[0,0]+1
     return xyz
+def alliance_jacket(S,H,z,key,axial):
+    # Positive X is the left sleeve. Only the front gets a leather placket.
+    body=(key>0)&(key<=590)
+    sleeve=((key>1001)&(key<=1289))|((key>1697)&(key<=1985))
+    front=body&(z>0)&(H>1010)
+    band=body&(H>955)&(H<1033)
+    collar=(key>1985)&(H>1490)
+    cuff=sleeve&(axial>266)
+    tab=front&(S>=-115)&(S<1)
+    trim=(front&(abs(S+115)<2.6)) | (band&(abs(abs(H-994)-35)<3)) | (cuff&(abs(axial-270)<2.4))
+    return tab|band|collar|cuff,trim
+
+def marakan_coat(X,H,z,key,axial):
+    body=(key>0)&(key<=590)
+    sleeve=((key>1001)&(key<=1289))|((key>1697)&(key<=1985))
+    front=body&(z>0)&(H>1026)
+    edge=X-92-.105*(H-1040)
+    facing=front&(edge<0)
+    band=body&(abs(H-994)<34)
+    cuff=sleeve&(axial>224)
+    trim=(front&(abs(edge)<3)) | (band&(abs(abs(H-994)-29)<3))
+    trim|=cuff&((abs(axial-231)<3)|(abs(axial-245)<2))
+    braid=cuff&(abs(axial-263-6*np.cos(z*.16))<2.8)
+    stud=facing&(abs(H-1260)<205)&((edge+22)**2+((H-1035)%90-45)**2<102)
+    return facing,band,cuff,trim,braid,stud
+
 def bake(size):
     data=coords(*prepare(size))
     valid=data[:,:,3]>0
@@ -56,6 +82,7 @@ def bake(size):
             C[trunk&(H<1000)&(H>970)&(X<42)&(z>0)]=2
             C[trunk&(z>0)&(abs(S-(62 if command else 0))<5)]=1
             yoke=H-(1370 if command else 1430)-(S*.45 if command else X*(-.36 if red else .17))
+            if command and not red:yoke=H-1370
             C[trunk&(yoke>0)]=4 if command else 1
             C[trunk&(abs(yoke)<5)]=2 if command else 3
             C[arm&(axial< -62)]=1
@@ -75,11 +102,40 @@ def bake(size):
             else:
                 C[arm&(x<0)&(abs(axial)<18)]=3
                 if role=='Medical':C[trunk&(z>0)&(abs(S-93)<37)&(abs(H-1305)<37)&((abs(S-93)<11)|(abs(H-1305)<11))]=3
+            if command and not red:
+                hide,trim=alliance_jacket(S,H,z,key,axial)
+                pal[0]=rgb('254857')
+                C[trunk|leg]=0
+                C[arm]=0
+                C[hide]=4
+                C[trim]=6
+                pal[4]=rgb('482e29')
+                pal[6]=rgb('812536')
+                breast=trunk&(z>0)&(abs(S-92)<40)
+                C[breast&(abs(H-1341)<6)]=3
+                buckle=trunk&(z>0)&(X<47)&(abs(H-994)<20)
+                C[buckle]=3
+                C[buckle&(X<41)&(abs(H-994)<15)]=5
+                C[buckle&(abs(H-994)+X*.55<11)]=3
+            if command and red:
+                facing,band,cuff,edging,braid,stud=marakan_coat(X,H,z,key,axial)
+                C[trunk|arm]=0
+                C[leg|band|cuff]=1
+                C[facing]=4
+                pal[4]=rgb('401d20')
+                C[edging|braid]=2
+                C[stud]=3
             outside,offset=trouser_seam(x,h,z,key,size)
             C[outside&(abs(offset)<14)]=5
             C[outside&(abs(offset)<9)]=2 if command else 0 if onDeck else 3
             pix=pal[C]
             pix[patch]=logo[:,:3]*alpha+pal[2]*(1-alpha)
+            if command and not red:
+                pin=breast&((S-92)**2+(H-1385)**2<33**2)
+                mark=emblem[np.clip(((1418-H[pin])/66*emblem.shape[0]).astype(int),0,emblem.shape[0]-1),
+                            np.clip(((S[pin]-59)/66*emblem.shape[1]).astype(int),0,emblem.shape[1]-1)]
+                a=mark[:,3:]/255.
+                pix[pin]=mark[:,:3]*a+pix[pin]*(1-a)
             image=np.zeros((N,N,3),np.uint8)
             image[valid]=pix
             for _ in range(5):

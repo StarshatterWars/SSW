@@ -89,9 +89,10 @@ TSharedRef<SWidget> UPlayerWardrobeDlg::BuildCatalog(const TFunction<bool(bool)>
         AddItem(INVTEXT("Base layer"), INVTEXT("Cabin wear. Put on a uniform or armor before leaving."));
         AddEquip(ChangeBaseLayer, true, INVTEXT("Change to base layer"));
     }
-    AddItem(INVTEXT("Orion Flight Suit"), INVTEXT("The pilot's flight armor set."));
+    AddItem(INVTEXT("Flight gear"), INVTEXT("Faction flight suit or modular armor."));
     if (ChangeArmor)
     {
+        AddEquip([ChangeArmor](bool){ return ChangeArmor(OrionArmorVariants::FlightSuit); }, true, INVTEXT("Wear flight suit"));
         AddEquip([ChangeArmor](bool){ return ChangeArmor(NAME_None); }, true, INVTEXT("Wear gray armor"));
         for (const TCHAR* Color : OrionArmorVariants::Colors)
         {

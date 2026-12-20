@@ -21,41 +21,23 @@ def read(f):
 def common(m):
     return [m.matrix_world@v.co for v in m.data.vertices]
 
-def blouse_trousers(m,size):
-    # In centimetres. The hidden hem remains tucked inside the padded boot.
-    # Ease the fabric out over the rim, then blend back to the draped calf.
-    from math import atan2, sin, cos, exp
-    def ease(x):
-        t=max(0.,min(1.,x))
-        return t*t*(3.-2.*t)
-    pilot=size=='Pilot'
+def tailor_trousers(m,size):
+    # Fall outside the duty boot, with a shallow break over the instep (cm).
     for v in m.data.vertices:
         p=v.co
-        z=p.z
-        if z<=13 or z>=34:continue
+        if p.z>=46:continue
         side=1 if p.x>0 else -1
-        front=ease((2.-p.y)/6)
-        rim=14.3+1.25*front-(0 if pilot else .34)
-        h=z-rim
-        t=ease((h+1.25)/4.6)*(1-ease((z-21)/13))
-        if not t:continue
-        # Follow the ankle axis while allowing the cloth to fall over the heel.
-        u=ease((z-15.5)/14)
-        cx=(14.15 if pilot else 13.65)+.4*u
-        cy=1.65-2.8*u
-        dx=abs(p.x)-cx
-        dy=p.y-cy
-        theta=atan2(dy*.78,dx)
-        r=max(.2,(dx*dx+dy*dy*.61)**.5)
-        phase=side*.75+theta*3+.15*h
-        fold=h-4.9+.85*cos(theta+side)+.38*sin(phase)
-        cloth=(.28*sin(phase)+.14*sin(5*theta-.31*h))*exp(-.012*h*h)
-        radius=6.23+.035*(z-18)+cloth+.37*exp(-((fold+1.55)/1.75)**2)-.26*exp(-(fold/1.12)**2)
-        # Preserve some of the directional detail of the simulated fabric.
-        scale=1+t*.90*(radius/r-1)
-        p.x=side*(cx+dx*scale)
-        p.y=cy+dy*scale
-        p.z-=.64*t*exp(-((h-3.1)/2.4)**2)
+        t=min(1.,max(0.,(46-p.z)/22))
+        t=t*t*(3.-2.*t)
+        axis=(14.1 if size=='Pilot' else 13.6)+.034*(p.z-12.)
+        dx=abs(p.x)-axis
+        dy=p.y-(1.7-.093*(p.z-12.))
+        r=max(.01,(dx*dx+.75*dy*dy)**.5)
+        radius=(8.25 if size=='Pilot' else 7.95)+.006*(p.z-12.)
+        scale=1+t*.94*(radius/r-1.)
+        p.x+=side*dx*(scale-1.)
+        p.y+=dy*(scale-1.)
+        p.z+=min(1.,max(0.,(18.-p.z)/9.))*max(-.6,min(1.,-dy/8.))
     m.data.update()
 
 def finish_duty_boot(part,size):
@@ -96,6 +78,132 @@ def finish_duty_boot(part,size):
             ring=nxt
     bm.normal_update()
     bm.to_mesh(part.data);bm.free()
+
+def fit_neck(p,size):
+    # Fit against the lower edge of the separate MetaHuman face mesh in metres.
+    if p.z<1.32 or abs(p.x)>.275:return
+    def smooth(x):
+        t=min(1,max(0,x))
+        return t*t*(3-2*t)
+    male=size=='Pilot'
+    rise=smooth((p.z-(1.405 if male else 1.369))/.123)
+    fall=1-smooth((abs(p.x)-.10)/.166)
+    collar=smooth((p.z-(1.538 if male else 1.504))/.022)*(1-smooth((abs(p.x)-.068)/.036))
+    p.x*=1+collar*(.26 if male else .16)
+    p.y=(p.y-.016)*(1+collar*.24)+.016
+    p.z+=rise*fall*((.061 if male else .035)+.013*smooth((p.y+.026)/.082))+.013*collar
+
+def shoulder_boards(m,size,flight=False):
+    # Conform each piped shoulder board to the fabric. Interpolate the underlying
+    # triangle's weights so it follows the cloth throughout the seated motion.
+    mesh=bmesh.new()
+    mesh.from_mesh(m.data)
+    bmesh.ops.triangulate(mesh,faces=list(mesh.faces))
+    mesh.faces.ensure_lookup_table()
+    triangles=list(mesh.faces)
+    tree=BVHTree.FromBMesh(mesh)
+    skin=mesh.verts.layers.deform.active
+    uv=mesh.loops.layers.uv.active
+    for side in (-1,1):
+        rows=[]
+        for i in range(13):
+            row=[]
+            for j in range(5):
+                x=side*(9.6+i*((1.29 if size=="Pilot" else 1.13) if flight else .94)+(.48 if i==0 and j in (0,4) else 0))
+                y=1.6+(j-2)*((2.8 if size=="Pilot" else 2.35) if flight else 1.28)
+                hit,_,index,_=tree.ray_cast(V((x,y,183)),V((0,0,-1)))
+                assert hit is not None and hit.z>(129 if flight else 143)
+                tri=triangles[index].verts
+                bary=geometry.barycentric_transform(hit,*(v.co for v in tri),V((1,0,0)),V((0,1,0)),V((0,0,1)))
+                weights=defaultdict(float)
+                for k,v in enumerate(tri):
+                    for g,w in v[skin].items():weights[g]+=max(0,bary[k])*w
+                top=sorted(weights.items(),key=lambda t:-t[1])[:8]
+                total=sum(w for _,w in top)
+                lift=.55 if i in (0,12) or j in (0,4) else .88
+                vertex=mesh.verts.new(hit+V((0,0,lift+(.095*i if flight else 0))))
+                for g,w in top:
+                    if w:vertex[skin][g]=w/total
+                row.append(vertex)
+            rows.append(row)
+        for i in range(12):
+            for j in range(4):
+                corners=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]
+                if side<0:corners.reverse()
+                face=mesh.faces.new([rows[a][b_] for a,b_ in corners])
+                for loop,(a,b_) in zip(face.loops,corners):
+                    loop[uv].uv=((490+9*a)/1536,1-(10+8*b_)/1536)
+    # Double-sided stand collar with a rolled top and a split below the jaw.
+    from math import pi,cos,sin
+    neck=m.vertex_groups['neck_01'].index
+    pilot=size=='Pilot'
+    rows=[]
+    for i in range(49):
+        t=.045+(2*pi-.09)*i/48
+        row=[]
+        for level,(radius,z) in enumerate(((1.14,-7),(1.,0),(.97,.37),(.91,.3),(.89,-5.8))):
+            front=max(0,cos(t))
+            v=mesh.verts.new(V(((8.9 if pilot else 8.1)*radius*sin(t),
+                1.25-(9.5 if pilot else 8.7)*radius*cos(t),
+                (166.8 if pilot else 160.6)+z-2.4*front**3)))
+            v[skin][neck]=1.
+            row.append(v)
+        rows.append(row)
+    for i in range(48):
+        for j in range(4):
+            indices=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]
+            f=mesh.faces.new([rows[a][k] for a,k in indices])
+            for loop,(a,k) in zip(f.loops,indices):
+                loop[uv].uv=((490+108*a/48)/1536,1-(38,14,10,15,32)[k]/1536)
+    mesh.normal_update()
+    mesh.to_mesh(m.data)
+    mesh.free()
+    m.data.update()
+
+
+def flight_patch(garment,size):
+    # Independent 90 mm embroidered disc. Sample the jacket, not the naked torso.
+    from math import pi,sin,cos
+    g=garment.data
+    g.calc_loop_triangles()
+    tris=[list(t.vertices) for t in g.loop_triangles]
+    tree=BVHTree.FromPolygons([v.co for v in g.vertices],tris,all_triangles=True)
+    points=[];uv=[];weights=[];faces=[]
+    count=48
+    for ring,r in enumerate([0,.75,1.5,2.25,3.,3.65,4.,4.22,4.38,4.5,4.52]):
+        for n in range(count if ring else 1):
+            dx=r*cos(n*2*pi/count)
+            dz=r*sin(n*2*pi/count)
+            start=V(((-9.25 if size=='Pilot' else -8.5)+dx,-40,(141 if size=='Pilot' else 136)+dz))
+            hit,_,idx,_=tree.ray_cast(start,V((0,1,0)))
+            assert hit is not None and hit.y<0
+            vs=[g.vertices[k] for k in tris[idx]]
+            coeff=geometry.barycentric_transform(hit,*(v.co for v in vs),V((1,0,0)),V((0,1,0)),V((0,0,1)))
+            w=defaultdict(float)
+            for j,v in enumerate(vs):
+                for group in v.groups:w[group.group]+=max(0,coeff[j])*group.weight
+            selected=sorted(w.items(),key=lambda p:-p[1])[:8]
+            total=sum(val for _,val in selected)
+            weights.append([(k,val/total) for k,val in selected if val>0])
+            lift=.32 if r<4 else .44 if r<4.5 else .26 if r==4.5 else .035
+            points.append(hit+V((0,-lift,0)))
+            uv.append((.5+dx/9.2,.5+dz/9.2))
+            if ring:
+                a=1+(ring-1)*count+n
+                c=1+(ring-1)*count+(n+1)%count
+                faces.append((0,a,c) if ring==1 else (a-count,a,c,c-count))
+    data=b.data.meshes.new('Squadron')
+    data.from_pydata(points,[],faces)
+    layer=data.uv_layers.new()
+    for l in data.loops:layer.data[l.index].uv=uv[l.vertex_index]
+    for face in data.polygons:face.use_smooth=True
+    obj=b.data.objects.new('Squadron',data)
+    b.context.collection.objects.link(obj)
+    groups=[obj.vertex_groups.new(name=vg.name) for vg in garment.vertex_groups]
+    for i,row in enumerate(weights):
+        for k,val in row:groups[k].add([i],val,'REPLACE')
+    data.update()
+    return obj
 
 def build(size):
     b.ops.wm.read_factory_settings(use_empty=True)
@@ -179,8 +287,8 @@ def build(size):
             p=vert.co.copy()
             if duty:
                 if p.z<.45:
-                    # Keep the rim inside the duty boot shaft, clear of the instep.
-                    p.z-=.071*min(1,(.45-p.z)/.27)
+                    # Centre the drape on each boot before fitting the straight hem.
+                    p.z-=.064*min(1,(.45-p.z)/.27)
                     side=1 if p.x>0 else -1
                     t=min(1,max(0,(.295-p.z)/.14))
                     t=t*t*(3-2*t)
@@ -189,6 +297,7 @@ def build(size):
                     p.y+=(.017+.59*(p.y+.011)-p.y)*t
                 if p.z>1.48:
                     p.z=1.48+(p.z-1.48)*.84
+                fit_neck(p,size)
             elif p.z<.72:
                 side=1 if p.x>0 else -1
                 p.z-=.052*min(1,max(0,(.4-p.z)/.22))
@@ -199,7 +308,9 @@ def build(size):
                 p.y+=.030*tuck
                 if p.y>0:p.y*=1-.24*knee
                 if p.z<.4:p.x+=side*.004*tuck
-            if not duty:
+            if not duty and faction=='Alliance':
+                fit_neck(p,size)
+            elif not duty:
                 collar=1.48 if size=='Zuri' else 1.53
                 if p.z>collar and abs(p.x)<.115:
                     p.z-=.41*(p.z-collar)*max(0,min(1,(.115-abs(p.x))/.06))*max(0,min(1,-p.y/.035))
@@ -229,9 +340,13 @@ def build(size):
         assign(m,tidy(W))
         for p in m.data.polygons:p.use_smooth=True
         if duty:
-            blouse_trousers(m,size)
+            tailor_trousers(m,size)
+            shoulder_boards(m,size)
             export(m,'SKM_'+size+'_Duty','Duty')
-        else: export(m,'SKM_'+stem,'T_'+stem)
+        else:
+            if faction=='Alliance':shoulder_boards(m,size,True)
+            export(m,'SKM_'+stem,'T_'+stem)
+            if faction=='Alliance':export(flight_patch(m,size),'SKM_'+size+'_Squadron','Squadron')
     for kind,src in [('Gloves','ArmorBody'),('Boots','Boots'),('DutyBoots','DutyBoots')]:
         b.context.scene.unit_settings.scale_length=1
         ref,part=read(d/('SKM_Orion'+('' if kind=='DutyBoots' else 'Flight')+src+'.fbx'))
@@ -267,7 +382,7 @@ def build(size):
         b.context.scene.unit_settings.scale_length=.01
         export(part,'SKM_'+size+'_'+kind,'FlightGear')
     for o in list(b.data.objects):
-        if o!=rig and not o.name.startswith(('SKM_Alliance_'+size+'_Flight','SKM_Marakan_'+size+'_Flight','SKM_'+size+'_Gloves','SKM_'+size+'_Boots','SKM_'+size+'_Duty')):
+        if o!=rig and not o.name.endswith('_Squadron') and not o.name.startswith(('SKM_Alliance_'+size+'_Flight','SKM_Marakan_'+size+'_Flight','SKM_'+size+'_Gloves','SKM_'+size+'_Boots','SKM_'+size+'_Duty')):
             b.data.objects.remove(o,do_unlink=True)
     for o in b.context.scene.objects:
         if o.name.startswith('SKM_Marakan_') or '_Duty' in o.name:

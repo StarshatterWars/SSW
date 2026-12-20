@@ -36,9 +36,42 @@ def save(obj):
 def make(name,cls,factory):
     if assets.does_asset_exist(dest+'/'+name):return u.load_asset(dest+'/'+name)
     return tools.create_asset(name,dest,cls,factory())
+def insignia():
+    master=assets.load_asset(dest+'/M_SSWUniform')
+    def patch_tex(suffix):
+        tex=run(base/'Insignia'/('Squadron_'+suffix+'.png'),'T_Squadron_'+suffix)
+        tex.set_editor_properties(dict(srgb=suffix not in ('N','ORM'),compression_settings=u.TextureCompressionSettings.TC_NORMALMAP if suffix=='N' else u.TextureCompressionSettings.TC_MASKS if suffix=='ORM' else u.TextureCompressionSettings.TC_DEFAULT))
+        save(tex)
+        return tex
+    normal,orm=patch_tex('N'),patch_tex('ORM')
+    import runpy
+    roll=runpy.run_path(str(base/'SquadronRoll.py'))['roll']
+    for _,_,_,unit,_,_ in roll():
+        name='Squadron_'+unit
+        mi=make('MI_'+name,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew)
+        mat.set_material_instance_parent(mi,master)
+        params=[]
+        for param,value in [('Fabric',patch_tex(unit)),('Stitch',normal),('Finish',orm)]:
+            info=u.MaterialParameterInfo()
+            info.set_editor_property('name',param)
+            entry=u.TextureParameterValue()
+            entry.set_editor_properties(dict(parameter_info=info,parameter_value=value))
+            params.append(entry)
+        mi.set_editor_property('texture_parameter_values',params)
+        mat.update_material_instance(mi)
+        save(mi)
+        u.log('Squadron fabric '+name)
+    for size in ('Pilot','Zuri'):
+        obj=meshfile(base/'Rig'/('SKM_'+size+'_Squadron.fbx'))
+        slots=list(obj.get_editor_property('materials'))
+        assert len(slots)==1
+        slots[0].set_editor_property('material_interface',assets.load_asset(dest+'/MI_Squadron_Stallions'))
+        obj.set_editor_property('materials',slots)
+        save(obj)
+
 def bake():
     paths=sorted((base/'PBR').glob('*.png'))
-    assert len(paths)==105,len(paths)
+    assert len(paths)==117,len(paths)
     textures={}
     for p in paths:
         tex=run(p,'T_'+p.stem)
@@ -81,6 +114,7 @@ def bake():
         save(mi)
         materials[name]=mi
     for f in sorted((base/'Rig').glob('SKM*.fbx')):
+        if f.stem.endswith('_Squadron'):continue
         obj=meshfile(f)
         key=f.stem[4:]
         if key.endswith('_Duty'):key='Alliance_'+key+'Blue'
@@ -115,3 +149,4 @@ def helmets():
 helmets()
 for clip in sorted((base/'Rig').glob('A_*.fbx')):seat(clip.stem)
 bake()
+insignia()

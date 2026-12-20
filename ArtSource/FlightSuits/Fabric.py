@@ -74,7 +74,7 @@ def gear(kind):
         H+=.14*np.sin(x*12)*np.cos(y*11)
     write('Gear'+kind,pad(np.clip(c+(grain*3+noise(n,60)*2)[:,:,None],0,255).astype('uint8'),valid))
     maps('Gear'+kind,H,R,M,valid)
-def cloth(size):
+def cloth(size,factions=FACTIONS):
     data=coords(*prepare(size))
     valid=data[:,:,3]>0
     x,h,z,key=data.transpose(2,0,1)
@@ -88,20 +88,49 @@ def cloth(size):
     weave=np.tile((weave-weave.mean())/weave.std(),(3,3))
     grain=noise(N,N)
     mottling=noise(N,39)*.019+noise(N,120)*.013+weave*.012+grain*.025
-    for faction in FACTIONS:
+    for faction in factions:
         for group,roles in [('Flight',['Flight']),('Dress',['Command']),('Work',[r for r in service if r!='Command']),('Deck',deck)]:
+            if faction in ('Pirate','Dantari') and group!='Flight':continue
             label=f'{faction}_{size}_{group}'
             print(label,flush=True)
             tall=group=='Dress'
             yoke=H-(1370 if tall else 1390 if group=='Flight' else 1430)-(x*.45 if tall else X*(-.34 if faction=='Marakan' else .2))
+            leather=tall and faction=='Alliance'
+            if leather:
+                S=x*(1 if size=='Pilot' else 1.082)
+                yoke=H-1370.
+            flight=group=='Flight' and faction=='Alliance'
+            if flight:yoke=H-1270-.52*X
             height=weave*.095+grain*.11
             rough=.74+grain*.032+weave*.021
             metal=np.zeros_like(h)
             tint=1+mottling
             panel=trunk&(yoke>0)
             rough[panel]=.41 if tall else .58
+            if flight:
+                panel=trunk&(z>0)&(yoke>0)
+                rib=np.cos(.64*X)
+                rib[panel]=np.cos(.97*yoke[panel])
+                height+=.082*rib
+                tint*=1+.043*rib
+                rough[:]=.69+.019*grain
+                rough[panel]=.54
+            if leather:
+                # Suppress the woven thread pattern under the hide. Independent
+                # seeded noise keeps all other garments bit-for-bit reproducible.
+                panel,_=alliance_jacket(S,H,z,key,axial)
+                rough[~panel]=.74+grain[~panel]*.032+weave[~panel]*.021
+                hide=np.random.default_rng(911)
+                def pores(n):
+                    return cv2.resize(hide.standard_normal((n,n),dtype='f'),(N,N),interpolation=cv2.INTER_CUBIC)[panel]
+                pebble=pores(590)
+                dye=pores(46)
+                height[panel]=.11*pebble+.038*grain[panel]+.048*dye
+                rough[panel]=.45+.04*pebble+.023*dye
+                tint[panel]=1+.027*pebble+.026*dye+.011*grain[panel]
             zipper=trunk&(z>0)
             zipX=abs(x-(62 if tall else 0))
+            if leather:zipX=abs(S+115.)
             tape=zipper&(zipX<10)&(H>1010)
             teeth=tape&(zipX<3.7)&((H+2*(x>0))%6<4)
             outside,offset=trouser_seam(x,h,z,key,size)
@@ -110,6 +139,36 @@ def cloth(size):
             flap=cargo&(H>803)
             chest=zipper&(abs(X-100)<61)&(abs(H-1190)<72)
             reinf=leg&(((H-521)/87)**2+((X-128)/68)**2<1)&(offset>24)
+            if leather:
+                chest[:]=False
+                tape[:]=False
+                teeth[:]=False
+                height[panel]+=.55
+                cargo[:]=False
+                flap[:]=False
+                reinf[:]=False
+            if flight:
+                chest[:]=False
+                reinf[:]=False
+            if tall and not leather:
+                facing,band,cuff,edging,braid,stud=marakan_coat(X,H,z,key,axial)
+                for mask in (chest,cargo,flap,reinf,tape,teeth):mask[:]=False
+                trim=edging|braid|stud
+                rough[:]=.68+.023*grain
+                rough[facing]=.55
+                rough[trim]=.32
+                metal[trim]=.78
+                height[facing|band|cuff]+=.61
+                height[trim]+=.72
+                height[stud]+=1.46
+                tint[facing]*=1+.045*np.sin(H[facing]*.48+np.sin(X[facing]*.19)*2)
+            if flight or leather:
+                belt=trunk&(abs(H-994)<39)
+                buckle=belt&(z>0)&(X<(47 if leather else 26))&(abs(H-994)<20)
+                height[belt]+=1.2
+                height[buckle]+=1.35
+                rough[buckle]=.28
+                metal[buckle]=.83
             for mask in [chest,cargo,reinf,flap,tape,stripe]:
                 height[mask]+=.69
                 tint[mask]*=.90
@@ -120,12 +179,34 @@ def cloth(size):
                 (cargo,abs(H-740)-109,z),(cargo,X-109,H),(cargo,offset-30,H),
                 (zipper,np.maximum(abs(X-100)-61,abs(H-1190)-72),X+H),
                 (zipper&(abs(X-100)<61),H-1226,X)]
+            if leather:
+                seams[0]=(trunk&~panel,yoke,x)
+                seams[4]=(zipper&(H>1024),S+111,H)
+                seams=seams[:5]+[(zipper&(H>1024),S,H),(outside,abs(offset)-14,H),(trunk,H-955,x)]
+            if flight:
+                chest[:]=False
+                reinf[:]=False
+            if flight:seams=[(zipper,yoke,x),(belt,H-1029,x),(zipper,zipX-10,H),(zipper&(X>63)&(X<165),H-1230-.5*X,X)]
+            if tall and not leather:seams=[(trunk,H-1028,x),(outside,abs(offset)-14,H)]
             for reg,dist,along in seams:
                 line=reg&(abs(dist)<2.4)
                 thread=reg&(abs(abs(dist)-4.6)<1.4)&(along%7<4.4)
                 height[line]-=.67;tint[line]*=.76
                 height[thread]+=.55;tint[thread]*=1.24
-            maps(label,height,rough,metal,valid)
+            # Reserved UV island shared by the duty collar and shoulder tabs.
+            duty=group in ('Dress','Work') or flight
+            if duty:
+                uv=np.s_[3:50,482:607]
+                assert not valid[uv].any()
+                yy,xx=np.mgrid[3:50,482:607]
+                edge=np.minimum(np.minimum(xx-490,598-xx),np.minimum(yy-10,42-yy))
+                piping=edge<2
+                height[uv]=.13*grain[uv]+.2*(edge<4)+.35*piping
+                rough[uv]=.415+.032*grain[uv]
+                metal[uv]=0
+                mapped=valid.copy()
+                mapped[uv]=True
+            maps(label,height,rough,metal,mapped if duty else valid)
             for role in roles:
                 name=f'{faction}_{size}_{role}'
                 img=cv2.imread(str((ROOT if role=='Flight' else out)/(name+'.png')))
@@ -136,7 +217,21 @@ def cloth(size):
                 pix[tape]=rgb('262c31')
                 pix[teeth]=rgb('89877c')
                 pix*=tint[:,:,None]
-                write(name,pad(np.clip(pix,0,255).astype('uint8'),valid))
+                if duty:
+                    pix[uv]=rgb(('492f29' if leather else '281e22') if tall else '222c37')
+                    pix[uv][piping]=rgb(('94253a' if leather else 'bf7741') if tall else '343f47')
+                    if flight:
+                        pix[uv]=rgb('788486')
+                        pix[uv][piping]=rgb('44515a')
+                    pix[uv]*=1+.036*grain[uv][:,:,None]
+                write(name,pad(np.clip(pix,0,255).astype('uint8'),mapped if duty else valid))
+def auxiliary():
+    import FlightImport, FinishFlight
+    for size in ('Pilot','Zuri'):
+        FlightImport.bake(*prepare(size),size,FlightImport.AUXILIARY)
+        cloth(size,FlightImport.AUXILIARY)
+    FinishFlight.finish(FlightImport.AUXILIARY)
+
 if __name__=='__main__':
     fabric()
     for size in ('Pilot','Zuri'):cloth(size)
@@ -144,3 +239,4 @@ if __name__=='__main__':
 
     import FinishFlight
     FinishFlight.finish()
+    auxiliary()

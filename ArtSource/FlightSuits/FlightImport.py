@@ -114,7 +114,10 @@ def trouser_seam(x,h,z,key,size):
     outside=(abs(x)>155)&(key>0)&(h>135)&(h<(962 if size=='Pilot' else 931))
     return outside,z-line
 
-def bake(v,uv,faces,size):
+AUXILIARY={'Dantari':('UI/Factions/T_DantariLogo.png',['5f5142','211a14','826032','ac782c','eec052','ffe2ac']),
+           'Pirate':('FlightSuits/Insignia/Brotherhood.png',['373e47','12151a','5b3b31','692925','bc5036','afada2'])}
+
+def bake(v,uv,faces,size,factions=FACTIONS):
     # Rasterize object positions on the garment's UVs for continuous markings.
     xyz=np.zeros((N,N,4),np.float32)
     for face in faces:
@@ -129,7 +132,7 @@ def bake(v,uv,faces,size):
             inside=(u>=0)&(w>=0)&(u+w<=1)
             xyz[y:Y,x:X,:3][inside]=np.stack([1-u-w,u,w],-1)[inside]@pos[tri]
             xyz[y:Y,x:X,3][inside]=face[0,0]+1
-    for faction,(badge,colors) in FACTIONS.items():
+    for faction,(badge,colors) in factions.items():
         image=np.zeros((N,N,3),np.uint8)
         emblem=cv2.imread(str(ROOT.parent/badge),cv2.IMREAD_UNCHANGED)
         palette=np.array([list(bytes.fromhex(c))[::-1] for c in colors],np.uint8)
@@ -194,7 +197,23 @@ def bake(v,uv,faces,size):
             outside,offset=trouser_seam(x,h,z,key,size)
             paint(outside&(abs(offset)<14),1)
             paint(outside&(abs(offset)<9),3)
+            if faction=='Alliance':
+                # Dark pressure suit with a continuous slate yoke and clasp.
+                palette[0]=[117,65,32]
+                palette[3]=[151,139,133]
+                color.fill(0)
+                paint(trunk&(z>0)&((H>1270+.52*X)|((X<39)&(z>0)&(H>990))),3)
+                paint(collar|(arm&((axial< -61)|(cuff<64))),3)
+                paint(trunk&(z>0)&(X<8),1)
+                paint(trunk&(z>0)&(X>63)&(X<165)&(abs(H-1230-.5*X)<5),1)
+                paint(trunk&(abs(H-992)<39),3)
+                paint(trunk&(z>0)&(X<33)&(abs(H-992)<24),1)
+                paint(trunk&(z>0)&(X<23)&(abs(H-992)<15),5)
             pix=palette[color]
+            # Match the center of the skinned patch in RigUniforms.flight_patch (cm to mm).
+            cx,cy=(92.5,1410) if size=='Pilot' else (85,1360)
+            label=trunk&(z>0)&(abs(x-cx)<44)&(abs(h-cy)<13)
+            pix[label]=[22,20,18]
             # Map the patch to the outboard face of the left deltoid.
             radial=(X-305)*.8+(H-1325)*.6
             u=.5-((z+16)*.88-radial*.475)/112
@@ -210,6 +229,7 @@ def bake(v,uv,faces,size):
             image[blank]=cv2.dilate(image,np.ones((3,3),np.uint8))[blank]
         name=f'{faction}_{size}_Flight'
         assert cv2.imwrite(str(ROOT/(name+'.png')),image)
+        if faction in AUXILIARY:continue
         (ROOT/(name+'.mtl')).write_text(f'newmtl {name}\nKd 1 1 1\nKs 0.08 0.08 0.08\nmap_Kd {name}.png\n')
         with (ROOT/(name+'.obj')).open('w') as dst:
             print(f'mtllib {name}.mtl\no {name}',file=dst)

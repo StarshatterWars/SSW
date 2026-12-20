@@ -458,6 +458,7 @@ private:
     FTimerHandle InteriorRoomTimer;
     TArray<OrionDutyCrew::FPost> WatchPosts;
     void SetPlayerBerth(int32 Rank, const FText& Name, const FText& Callsign);
+    friend class FOrionCommandReview;
     friend class FOrionPlayerBerthTest;
 
     UPROPERTY(Transient)

@@ -158,8 +158,8 @@ namespace OrionDutyCrew
             const auto* Seat = Find(TEXT("Fenris_Bridge_Prop_Seat01_01"));
             const FVector Forward = Seat->Transform.GetUnitAxis(EAxis::Y);
             const FVector Centre = Seat->Transform.TransformPosition(Seat->Mesh->GetBounds().Origin);
-            // The controls are 89 cm ahead of the seat pivot. Seated hands reach 44-48 cm.
-            Post.Pose = FTransform(Forward.Rotation(), FVector(Centre.X,Centre.Y,0) + Forward*41.);
+            // Keep the hips on the cushion. Controls are 58 cm forward of the seat centre.
+            Post.Pose = FTransform(Forward.Rotation(), FVector(Centre.X,Centre.Y,0) + Forward*12.);
             Post.BridgeKit = BridgeKitFor(Carrier);
             Post.Activity = Anchor.Z > 19000. ? EActivity::Type :
                 (Side > 0. ? EActivity::Read : EActivity::Track);

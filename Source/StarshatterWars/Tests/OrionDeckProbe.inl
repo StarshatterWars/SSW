@@ -27,6 +27,7 @@
 #include "UnrealClient.h"
 #include "Containers/Ticker.h"
 #include "OrionQualificationProbe.inl"
+#include "OrionCommandReview.inl"
 #include "../Actors/OrionDeckGuide.h"
 
 // The profiling launcher supplies an isolated user directory and this flag.
@@ -46,7 +47,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
         const bool Bays = Deck == 12 || Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Deck, SurveyRooms, Bays, WindowsOnly, OnlyLeg, Menu=0., WaitStart=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
+            [Deck, SurveyRooms, Bays, WindowsOnly, OnlyLeg, CommandCamera=FOrionCommandReview{}, Menu=0., WaitStart=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -166,6 +167,16 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
             if (OnlyLeg>=0 && Elapsed>=7+SlotLength+(Deck==2 && OnlyLeg==2 ? 2 : 0)) { PC->ConsoleCommand(TEXT("quit")); return false; }
             if (Last==T) return true;
             Last=T;
+            if (Deck==3 && OnlyLeg==INDEX_NONE)
+            {
+                static const FString Review=FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_COMMAND_REVIEW"));
+                if (Review==TEXT("Alliance") || Review==TEXT("Marakan"))
+                {
+                    if (Elapsed>=5 && (Pos-FVector(1710.,135.,14640.)).Size2D()>500.) Place(1710.,135.,14545.,62.);
+                    if (Elapsed>=7) return CommandCamera.Step(*Bay.Get(),*PC,Elapsed-7,Review);
+                    return true;
+                }
+            }
             UE_LOG(LogTemp,Display,TEXT("OrionProbe t=%d p=%s floor=%d focus=%d"),T,*Pos.ToString(),M->IsOnGround(),FApp::HasFocus());
             if (FPlatformMisc::GetEnvironmentVariable(TEXT("SSW_ORION_REVIEW"))==TEXT("watch") &&
                 FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")) &&

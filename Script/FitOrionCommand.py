@@ -203,12 +203,12 @@ for section_data in units:
         gaze=-90*side
         for sign in (-1,1):
             dx=sign*155
-            fit('foot',dx,0,0,172,82,5)
-            fit('desk',dx,0,5,196,94,85,gaze-90)
-            fit('pilot',dx,112*side,0,70,100,136,gaze)
-            screen(dx,-18*side,90,gaze,True)
+            fit('foot',dx,-15*side,0,172,48,5)
+            fit('desk',dx,0,5,196,94,74,gaze-90)
+            fit('pilot',dx,91*side,0,70,100,136,gaze)
+            screen(dx,-18*side,79,gaze,True)
             for offset in (-39,0,39):
-                fit('controls',dx+offset,23*side,90,36,16,6,gaze-90)
+                fit('controls',dx+offset,33*side,79,36,16,4,gaze-90)
     elif kind in ('plot','wing'):
         # Low, paired Fenris displays with deck plates and a shared central panel.
         gaze=-90*side if kind=='plot' else 90*side
@@ -275,7 +275,7 @@ for section_data in units:
         fit('ops',end*935,0,0,71,200,111,180 if end>0 else 0)
         if kind=='signals':
             for shift in (-155,155):
-                fit('input',shift,-28*side,90,18,15,1.6,180 if side<0 else 0)
+                fit('input',shift,-28*side,79,18,15,1.6,180 if side<0 else 0)
     assert items,kind
     for item in items:
         m=item.get_editor_property('mesh')

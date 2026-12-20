@@ -1,17 +1,46 @@
 """Finish flight fabric and remove bright printed borders on load-bearing webbing."""
 from pathlib import Path
 import cv2,numpy as np
-def finish():
+def mount(image,root,name,mask,u,v):
+    emblem=cv2.imread(str(root.parent/'SquadronIcons'/(name+'-Patch.png')),cv2.IMREAD_UNCHANGED)
+    assert emblem.shape[2]==4
+    mask=mask&(u>=0)&(u<1)&(v>=0)&(v<1)
+    assert mask.sum()>500
+    mark=emblem[(v[mask]*emblem.shape[0]).astype(int),(u[mask]*emblem.shape[1]).astype(int)]
+    alpha=mark[:,3:]/255.
+    image[mask]=mark[:,:3]*alpha+image[mask]*(1-alpha)
+
+def patches(root):
+    # Separate fabric disc with a corded border, radial edge stitches and twill.
+    out=root/'Insignia'
+    out.mkdir(exist_ok=True)
+    y,x=np.mgrid[-256:256,-256:256].astype('f')
+    r=np.hypot(x,y)
+    cord=np.sin(144*np.arctan2(y,x))
+    twill=np.sin(1.45*x+.93*y)*np.cos(1.05*y-.84*x)
+    rim=(r>225)&(r<248)
+    h=.16*twill
+    h[rim]=.48*cord[rim]+2.1*np.sin((r[rim]-225)*np.pi/23)
+    normal=np.stack([np.ones_like(x),-np.gradient(h,axis=0),-np.gradient(h,axis=1)],2)
+    normal/=np.linalg.norm(normal,axis=2,keepdims=True)
+    assert cv2.imwrite(str(out/'Squadron_N.png'),np.clip(127.5*(1+normal),0,255).astype('uint8'))
+    orm=np.stack([np.zeros_like(x),189+14*twill,250-18*rim],2)
+    assert cv2.imwrite(str(out/'Squadron_ORM.png'),orm.astype('uint8'))
+    from FleetEmbroidery import bake
+    bake(out,twill,cord,rim)
+
+def finish(auxiliary=None):
     from Uniforms import coords,prepare
     root=Path(__file__).resolve().parent
     cv2.setNumThreads(2)
+    if not auxiliary:patches(root)
     for size in ('Pilot','Zuri'):
         x,h,z,key=coords(*prepare(size)).transpose(2,0,1)
         arm=((key>1001)&(key<=1289))|((key>1697)&(key<=1985))
         X=abs(x)*(1 if size=='Pilot' else 1.082)
         H=h*(1 if size=='Pilot' else 1.033)
         patch=arm&(x>0)&(abs((X-305)*.6-(H-1325)*.8+13)<69)
-        for faction in ['Alliance','Marakan']:
+        for faction in auxiliary or ['Alliance','Marakan']:
             name=f'{faction}_{size}_Flight'
             path=root/'PBR'/(name+'.png')
             src=cv2.imread(str(root/(name+'.png')))
@@ -25,6 +54,11 @@ def finish():
             image[dark]*=.85
             image[web]*=.83
             np.clip(image,0,255,out=image)
+            if faction=='Alliance':
+                axial=(X-305)*.6-(H-1325)*.8
+                radial=(X-305)*.8+(H-1325)*.6
+                side=arm&(x<0)&(radial*.88+(z+16)*.475>25)
+                mount(image,root,'CV6-Orion',side,.5+((z+16)*.88-radial*.475)/112,.5+(axial+13)/118)
             cv2.imwrite(str(path),image.astype('uint8'))
 
 if __name__=="__main__":finish()

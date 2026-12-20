@@ -25,7 +25,7 @@ bool IsSupportedPilotBody(FName Preset, FName Sex)
 
 bool IsSupportedPilotOutfit(FName Outfit)
 {
-    if (Outfit.IsNone() || OrionArmorVariants::FindPack(Outfit))
+    if (Outfit.IsNone() || Outfit==OrionArmorVariants::FlightSuit || OrionArmorVariants::FindPack(Outfit))
         return true;
     for (const TCHAR* Color : OrionArmorVariants::Colors)
         if (Outfit == OrionArmorVariants::IdForColor(Color))
@@ -48,7 +48,7 @@ FSSWPilotAppearanceState FSSWPilotAppearanceState::FromProfile(const FS_PlayerGa
     Result.HairRedness = Profile.PilotFaceHair.HairRedness;
     Result.bShaved = Profile.PilotFaceHair.bShaved;
     Result.bDutyUniform = Profile.bOrionDutyJumpsuit;
-    if (!Result.bDutyUniform && Profile.OwnedClothing.Contains(Profile.EquippedArmorVariant))
+    if (!Result.bDutyUniform && (Profile.EquippedArmorVariant==OrionArmorVariants::FlightSuit || Profile.OwnedClothing.Contains(Profile.EquippedArmorVariant)))
         Result.Outfit = Profile.EquippedArmorVariant;
     return Result;
 }
