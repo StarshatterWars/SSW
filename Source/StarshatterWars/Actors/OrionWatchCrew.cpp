@@ -31,6 +31,10 @@ namespace OrionDutyCrew
 
     static FSoftObjectPath Motion(EActivity Task, bool Alternate)
     {
+        if (Task==EActivity::Eat)
+            return FSoftObjectPath(TEXT("/Game/ThirdPerson/Animations/Orion/Mess/AS_EatingOnparty3.AS_EatingOnparty3"));
+        if (Task==EActivity::Socialize)
+            return FSoftObjectPath(TEXT("/Game/ThirdPerson/Animations/Orion/Pilots/MM_Orion_SittingTalking.MM_Orion_SittingTalking"));
         const FString Path = FString(TEXT("/Game/Space_Crew_Animation/Animations/")) + ClipName(Task,Alternate);
         return FSoftObjectPath(Path+TEXT(".")+FPackageName::GetShortName(Path));
     }
@@ -56,6 +60,56 @@ namespace OrionDutyCrew
         Driver.Reset();
         Assets.Reset();
         bAlternate=false;
+    }
+
+    // Hyper leisure sit/socialize: claim paired seats for this streamed room,
+    // stagger conversation turns, then release the presentation on stream-out.
+    void RegisterMess(AOrionOfficerQuarters& Room, const FTransform& Mount, TArray<FPost>& Posts)
+    {
+        if (!Room.DutySeats.IsEmpty() || Room.GetNetMode()==NM_DedicatedServer) return;
+        TArray<FVector> Chairs;
+        for (const auto& Prop : Room.Furnishings)
+            if (Prop.Mesh && Prop.Mesh->GetFName()==TEXT("SM_OrionMessSeat"))
+                Chairs.Add(Prop.Transform.TransformPosition(Prop.Mesh->GetBounds().Origin));
+        Chairs.Sort([](const FVector& A, const FVector& B)
+            { return A.X==B.X ? A.Y<B.Y : A.X<B.X; });
+        for (int32 Side : {-1,1})
+        {
+            for (const FVector& A : Chairs)
+            {
+                if (A.X*Side<50.) continue;
+                const auto* Other=Chairs.FindByPredicate([&](const FVector& B)
+                    { return FMath::Abs(A.X-B.X)<1. && FMath::Abs(B.Y-A.Y-172.)<1.; });
+                if (!Other) continue;
+                for (int32 Index=0; Index<2; ++Index)
+                {
+                    const FVector Seat=Index ? *Other : A;
+                    FPost& Post=Posts.AddDefaulted_GetRef();
+                    Post.Room=&Room;
+                    Post.Anchor=Mount.GetLocation();
+                    const bool Eating=(Side<0)==(Index==0);
+                    Post.Activity=Eating ? EActivity::Eat : EActivity::Socialize;
+                    Post.SeatIndex=Room.DutySeats.Num();
+                    // Measured Manny pelvis offset in the seated meal clip (-7,-18,53).
+                    const double Facing=Index ? -1. : 1.;
+                    const FVector Local=Eating ? FVector(Seat.X+7.*Facing,Seat.Y+18.*Facing,1.)
+                        : FVector(Seat.X,Seat.Y,-7.);
+                    Post.Pose=FTransform(FRotator(0,Index ? -90 : 90,0),Local);
+                    Post.ShipOffset=Mount.TransformVector(Local);
+                    Room.DutySeats.Add(Seat);
+                }
+                break;
+            }
+        }
+    }
+
+    static void Conversation(FPost& Post, double Now)
+    {
+        const double Duration=Post.SeatIndex<2 ? 9. : 13.;
+        const double Turn=FMath::FloorToDouble(Now/Duration);
+        Post.bAlternate=(int64(Turn)+Post.SeatIndex)%2!=0;
+        Post.Driver->SetPlayRate(Post.bAlternate ? (Post.Activity==EActivity::Eat ? .68f : .35f) : 1.f);
+        Post.ChangeAt=(Turn+1.)*Duration;
     }
 
     void RegisterPost(AOrionOfficerQuarters& Room, const FVector& Anchor, TArray<FPost>& Posts)
@@ -121,7 +175,8 @@ namespace OrionDutyCrew
                 continue;
             }
             double Distance = MAX_dbl;
-            const FVector Feet = Post.Anchor + Post.Pose.GetLocation();
+            const bool Dining=Post.SeatIndex!=INDEX_NONE;
+            const FVector Feet = Post.Anchor + (Dining ? Post.ShipOffset : Post.Pose.GetLocation());
             for (const FVector& Walker : Walkers)
                 if (FMath::Abs(Walker.Z-Feet.Z) < 320.)
                     Distance = FMath::Min(Distance,FVector::DistSquared2D(Walker,Feet));
@@ -134,7 +189,11 @@ namespace OrionDutyCrew
             {
                 const bool bVisible = Driver->GetOwner()->WasRecentlyRendered(.8f);
                 if (Driver->IsComponentTickEnabled()!=bVisible) Driver->SetComponentTickEnabled(bVisible);
-                if (bVisible && Now>=Post.ChangeAt && Post.Activity!=EActivity::Type && Post.Activity!=EActivity::Read)
+                if (Dining)
+                {
+                    if (bVisible && Now>=Post.ChangeAt) Conversation(Post,Now);
+                }
+                else if (bVisible && Now>=Post.ChangeAt && Post.Activity!=EActivity::Type && Post.Activity!=EActivity::Read)
                 {
                     auto* Next=Cast<UAnimSequence>(Motion(Post.Activity,!Post.bAlternate).ResolveObject());
                     if (Next && Next->GetPlayLength()>0.f && Next->GetSkeleton()==Driver->GetSkeletalMeshAsset()->GetSkeleton())
@@ -147,7 +206,9 @@ namespace OrionDutyCrew
                 continue;
             }
             if (Now < Post.RetryAt) continue;
-            const TCHAR* Name = Post.Activity==EActivity::Inspect ? TEXT("Omari") :
+            static const TCHAR* const Diners[]={TEXT("Isaiah"),TEXT("Aera"),TEXT("Omari"),TEXT("Jelena"),
+                TEXT("Zuri"),TEXT("Mateo"),TEXT("Asha"),TEXT("Lani")};
+            const TCHAR* Name = Dining ? Diners[Post.SeatIndex+(Post.Anchor.Y>0 ? 4 : 0)] : Post.Activity==EActivity::Inspect ? TEXT("Omari") :
                 (Post.Anchor.Y>0 ? TEXT("Aera") : TEXT("Isaiah"));
             if (!Post.Assets)
             {
@@ -155,6 +216,7 @@ namespace OrionDutyCrew
                 TArray<FSoftObjectPath> Paths = {
                     Motion(Post.Activity,false),
                     FSoftObjectPath(BP+TEXT(".")+FPackageName::GetShortName(BP)+TEXT("_C")),
+                    Dining ? FSoftObjectPath(TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple")) :
                     FSoftObjectPath(TEXT("/Game/Space_Crew_Animation/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"))
                 };
                 Paths.AddUnique(Motion(Post.Activity,true));
@@ -164,7 +226,7 @@ namespace OrionDutyCrew
             }
             if (bSpawned || Distance>FMath::Square(1450.) || !Post.Assets->HasLoadCompleted()) continue;
             auto* Clip = Cast<UAnimSequence>(Motion(Post.Activity,false).ResolveObject());
-            auto* Mesh = Clip && Clip->GetPlayLength()>0.f ? Staff(*Room->GetRootComponent(),Post.Pose,Name,TEXT("Space_Crew_Animation")) : nullptr;
+            auto* Mesh = Clip && Clip->GetPlayLength()>0.f ? Staff(*Room->GetRootComponent(),Post.Pose,Name,Dining ? nullptr : TEXT("Space_Crew_Animation")) : nullptr;
             bSpawned=true;
             if (!Mesh || !Mesh->GetSkeletalMeshAsset() || Clip->GetSkeleton()!=Mesh->GetSkeletalMeshAsset()->GetSkeleton())
             {
@@ -176,11 +238,16 @@ namespace OrionDutyCrew
             Post.Driver=Mesh;
             if (auto* Duty=Mesh->GetOwner()->FindComponentByClass<UOrionDuty>())
             {
-                Duty->Department=Post.Activity==EActivity::Inspect ? TEXT("Engineering") : TEXT("Command");
+                Duty->Department=Dining ? TEXT("Crew") : Post.Activity==EActivity::Inspect ? TEXT("Engineering") : TEXT("Command");
                 Duty->Rank=2;
             }
             Post.bAlternate=false;
             Play(Post,*Clip,Now);
+            if (Dining)
+            {
+                Mesh->SetPosition(Clip->GetPlayLength()*(.1f+.21f*Post.SeatIndex),false);
+                Conversation(Post,Now);
+            }
         }
     }
 }

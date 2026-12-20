@@ -248,6 +248,8 @@ void AOrionOfficerQuarters::BeginPlay()
 
     const auto SpawnPose = [this](UClass* Class, const FTransform& Anchor)
     {
+        if (Class == AChairActor::StaticClass() && DutySeats.ContainsByPredicate([&](const FVector& Seat)
+            { return FVector::DistSquared2D(Anchor.GetLocation(),Seat) < FMath::Square(40.); })) return;
         FActorSpawnParameters Params;
         Params.Owner = this;
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;

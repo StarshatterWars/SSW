@@ -115,6 +115,7 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Quarters")
     TArray<FTransform> SeatAnchors;
+    TArray<FVector> DutySeats;
 
     UFUNCTION(BlueprintCallable, Category = "Quarters")
     void RebuildFurnishings();

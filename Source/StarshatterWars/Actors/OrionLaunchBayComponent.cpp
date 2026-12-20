@@ -2237,6 +2237,8 @@ AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrio
             }
         }
     }
+    if (!Placement.bUnfurnished && RoomType == TEXT("BP_OrionDeck11MessSection_C"))
+        OrionDutyCrew::RegisterMess(*Room, Placement.Transform, WatchPosts);
     Room->FinishSpawning(WorldRoom);
     Room->AttachToComponent(RoomInteriorAnchor.Get(), FAttachmentTransformRules::KeepWorldTransform);
     if (GetNetMode() != NM_DedicatedServer && !Placement.bUnfurnished &&

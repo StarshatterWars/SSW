@@ -1,5 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "OrionLaunchBayComponent.h"
+#include "OrionDutyCrew.h"
+#include "Engine/StreamableManager.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "OrionReadyRoomTerminal.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -62,6 +65,32 @@ bool FOrionGalleyTest::RunTest(const FString&)
                 nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
             if (!TestNotNull(TEXT("Mess spawn"), Room)) continue;
             Room->Furnishings = Placement.Furnishings;
+            TArray<OrionDutyCrew::FPost> Diners;
+            OrionDutyCrew::RegisterMess(*Room,Mount,Diners);
+            OrionDutyCrew::RegisterMess(*Room,Mount,Diners);
+            if (TestEqual(TEXT("Two pairs, no duplicate claims"),Diners.Num(),4))
+            {
+                for (int32 I=0; I<4; ++I)
+                {
+                    const FVector Delta=Room->DutySeats[I^1]-Room->DutySeats[I];
+                    TestTrue(TEXT("Diners face each other"),Delta.Equals(Diners[I].Pose.GetUnitAxis(EAxis::X)*172.,1.));
+                    TestTrue(TEXT("Room rotation accounted for"),(Diners[I].Anchor+Diners[I].ShipOffset).Equals(
+                        Mount.TransformPosition(Diners[I].Pose.GetLocation()),.1));
+                }
+            }
+            if (Rooms==1 && Diners.Num()==4)
+            {
+                const TArray<FVector> Near={Mount.GetLocation()+FVector(0,0,96)};
+                OrionDutyCrew::UpdatePosts(Diners,Near,1.);
+                for (auto& D : Diners)
+                    if (TestTrue(TEXT("Dining assets queued"),D.Assets.IsValid())) D.Assets->WaitUntilComplete();
+                for (int32 Step=0; Step<4; ++Step) OrionDutyCrew::UpdatePosts(Diners,Near,2.+Step);
+                for (auto& D : Diners)
+                    TestTrue(TEXT("Compatible seated driver"),D.Driver.IsValid());
+                OrionDutyCrew::UpdatePosts(Diners,{},6.);
+                for (auto& D : Diners)
+                    TestFalse(TEXT("Dining post released"),D.Driver.IsValid() || D.Assets.IsValid());
+            }
             Room->FinishSpawning(Mount);
             if (!Room->HasActorBegunPlay()) Room->DispatchBeginPlay();
             TArray<AActor*> Children;

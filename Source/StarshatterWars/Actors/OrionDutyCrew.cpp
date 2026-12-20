@@ -113,7 +113,8 @@ USkeletalMeshComponent* OrionDutyCrew::Staff(USceneComponent& Frame, const FTran
 {
     auto* Type = LoadClass<ANpcPilotCharacter>(nullptr, *FString::Printf(
         TEXT("/Game/OrionWardrobe/Assembled/MH_OrionPilot_%s/BP_MH_OrionPilot_%s.BP_MH_OrionPilot_%s_C"), Name, Name, Name));
-    auto* Source = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(
+    auto* Source = !Pack ? LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple")) :
+        LoadObject<USkeletalMesh>(nullptr, *FString::Printf(
         TEXT("/Game/%s/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple"), Pack));
     if (!Type || !Source) return nullptr;
 
