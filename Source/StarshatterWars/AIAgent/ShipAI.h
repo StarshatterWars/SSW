@@ -44,6 +44,7 @@ public:
     void SetScreenInvestigation(const FVector& Offset) { ScreenInvestigation = Offset; }
 
     ShipAI* AsShipAI() override { return this; }
+    const TacticalAI* GetTacticalController() const { return tactical; }
 	ShipAI(SimObject* s);
 	virtual ~ShipAI();
 

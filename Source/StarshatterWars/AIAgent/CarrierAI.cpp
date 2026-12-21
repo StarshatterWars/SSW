@@ -272,21 +272,28 @@ CarrierAI::CreateStrike(SimElement* elem)
 					strike = CreatePackage(squadron, count, (int)EMissionType::ASSAULT, elem->GetName(), "Ship Strike");
 				}
 
-				if (strike) {
-					strike->SetAssignment(elem);
-
-					if (flight_planner)
-						flight_planner->CreateStrikeRoute(strike, elem);
-
-					// strike escort if target has fighter protection:
-					if (target->GetHangar()) {
-						if (squadron > 1) squadron--;
-						SimElement* escort = CreatePackage(squadron, 2, (int)EMissionType::ESCORT_STRIKE, strike->GetName(), "ACM Short Range");
-
-						if (escort && flight_planner)
-							flight_planner->CreateEscortRoute(escort, strike);
-					}
-				}
+                SimElement* Cover = nullptr;
+                const int CoverSquadron = squadron > 1 ? squadron - 1 : squadron;
+                const auto ReservePair = [&]() {
+                    return CreatePackage(CoverSquadron, 2, (int)EMissionType::ESCORT_STRIKE,
+                                         strike->GetName(), "ACM Short Range");
+                };
+                const auto Cancel = [&](SimElement* Held) {
+                    // All freshly allocated slots are PREP. The final StandDown destroys Held.
+                    TArray<int,TInlineAllocator<4>> Pending;
+                    for (int I=0; I<hangar->SquadronSize(squadron); ++I) {
+                        const auto* Slot = hangar->GetSlot(squadron,I);
+                        if (Slot && hangar->GetPackageElement(Slot)==Held) Pending.Add(I);
+                    }
+                    for (int I : Pending) hangar->StandDown(squadron,I);
+                };
+                if (!SSWEscort::CompletePackage(strike, target->GetHangar()!=nullptr, Cover, ReservePair, Cancel))
+                    return false;
+                strike->SetAssignment(elem);
+                if (flight_planner) {
+                    flight_planner->CreateStrikeRoute(strike,elem);
+                    if (Cover) flight_planner->CreateEscortRoute(Cover,strike);
+                }
 			}
 		}
 	}

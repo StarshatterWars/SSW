@@ -45,6 +45,8 @@ public:
     Ship*    GetShip()   const { return ship; }
 	SimShot* GetShot()   const { return shot; }
 	FVector Location() const;
+    uint32 ObservationTime() const { return time; }
+    FVector LastMeasurement() const { return loc; }
     FVector EstimatedVelocity() const { return velocity; }
     double Uncertainty() const;
     bool HasFix() const;

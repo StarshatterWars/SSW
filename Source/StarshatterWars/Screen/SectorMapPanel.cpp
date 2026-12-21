@@ -451,7 +451,7 @@ FReply USectorMapPanel::NativeOnMouseButtonDown(
             double Best = 14.0 * 14.0;
             for (const auto& Contact : LiveContacts)
             {
-                if (Contact.System != ViewedSystemName || Contact.Sector != ViewedSectorName) continue;
+                if (Contact.bLastKnown || Contact.System != ViewedSystemName || Contact.Sector != ViewedSectorName) continue;
                 const FVector2D Position = Center + ProjectMapOffset(FVector2D(Contact.Location.X, Contact.Location.Y)) * Scale;
                 const double Distance = (Position - LocalPoint).SizeSquared();
                 if (Distance < Best) { Best = Distance; Hit = &Contact; }
@@ -2555,6 +2555,13 @@ void USectorMapPanel::DrawLiveNavigation(FSlateWindowElementList& Elements,
         const FVector2D Position = Project(Contact.Location);
         if (Position.X < 0 || Position.Y < 0 || Position.X > Size.X || Position.Y > Size.Y) continue;
 
+        if (Contact.bLastKnown)
+        {
+            Line({Position + FVector2D(-5,-5),Position + FVector2D(5,5)},Contact.Color);
+            Line({Position + FVector2D(-5,5),Position + FVector2D(5,-5)},Contact.Color);
+            Label(Position + FVector2D(9,-9),Contact.Name,Contact.Color);
+            continue;
+        }
         bool bDrewSprite = false;
         const FString& DesignKey = !Contact.DesignName.IsEmpty() ? Contact.DesignName : Contact.ClassName;
         if (bUseSprites && !DesignKey.IsEmpty())

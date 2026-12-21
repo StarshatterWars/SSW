@@ -18,6 +18,8 @@
 #include "WeaponGroup.h"
 #include "PhalanxCannonTurretActor.h"
 #include "SalvoPolicy.h"
+#include "ShipAI.h"
+#include "TacticalAI.h"
 
 // Starshatter / SSW core:
 #include "SimShot.h"
@@ -758,8 +760,15 @@ bool SSWSalvo::HasSalvoCapacity(double Integrity, double Committed, int32 Count,
 
 bool SSWSalvo::AuthorizeAISalvo(Ship* Shooter, Ship* Victim, const WeaponDesign* Round, bool Reassign)
 {
-    if (!Shooter || !Victim || !Round || Round->primary || !Round->guided ||
-        (!Reassign && (Shooter->IsPlayer() || Shooter->HasNetworkPilot())) || Round->probe) return true;
+    if (!Shooter || !Victim || !Round || Round->probe ||
+        (!Reassign && (Shooter->IsPlayer() || Shooter->HasNetworkPilot()))) return true;
+    if (Reassign && Shooter->CheckFire()) return false;
+    auto* Director = Shooter->GetDirector();
+    auto* PilotAI = Director ? Director->AsShipAI() : nullptr;
+    const auto* Controller = PilotAI ? PilotAI->GetTacticalController() : nullptr;
+    const bool CountSalvo = !Round->primary && Round->guided;
+    if (Controller && !Controller->PermitsShipEngagement(Victim,nullptr)) return false;
+    if (!CountSalvo) return true;
     SimContact* Track = Shooter->FindContact(Victim);
     if (!Track || !Track->HasFix()) return false;
     double Committed = 0.;

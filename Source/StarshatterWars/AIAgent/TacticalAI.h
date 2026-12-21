@@ -27,6 +27,7 @@ class Ship;
 class ShipAI;
 class Instruction;
 class CarrierAI;
+class SimContact;
 
 // +--------------------------------------------------------------------+
 
@@ -47,6 +48,7 @@ public:
 
 	virtual void      ExecFrame(double seconds);
 
+    virtual bool PermitsShipEngagement(Ship*, SimContact*) const { return true; }
 	virtual ROE       RulesOfEngagement()  const { return roe; }
 	virtual double    ThreatLevel()        const { return threat_level; }
 	virtual double    SupportLevel()       const { return support_level; }

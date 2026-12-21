@@ -81,7 +81,7 @@ public:
 
     virtual void      DrawGrid();
     virtual void      DrawOrbital(Orbital& orbital, int index);
-    virtual void      DrawShip(Ship& ship, bool current = false, int rep = 3);
+    virtual void      DrawShip(Ship& ship, bool current = false, int rep = 3, const class SimContact* Report = nullptr);
     virtual void      DrawElem(MissionElement& elem, bool current = false, int rep = 3);
 
     virtual void      DrawNavRoute(OrbitalRegion* rgn,

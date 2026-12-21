@@ -36,6 +36,7 @@ class FighterTacticalAI : public TacticalAI
 public:
 	FighterTacticalAI(ShipAI* ai);
 	virtual ~FighterTacticalAI();
+    bool PermitsShipEngagement(Ship* Candidate, SimContact* Report) const override;
 
 protected:
 	virtual bool      CheckFlightPlan();

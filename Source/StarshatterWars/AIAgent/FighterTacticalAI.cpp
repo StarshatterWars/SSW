@@ -270,7 +270,31 @@ FighterTacticalAI::SelectTargetDirected(Ship* tgt)
 
 // +--------------------------------------------------------------------+
 
-void FighterTacticalAI::SelectTargetOpportunity()
+bool FighterTacticalAI::PermitsShipEngagement(Ship* Candidate, SimContact* Report) const
+{
+    auto* Point = ship ? ship->GetNextNavPoint() : nullptr;
+    auto* Flight = ship ? ship->GetElement() : nullptr;
+    auto* Home = Flight ? Flight->GetCarrier() : nullptr;
+    if (!Point || Point->GetAction()!=EInstruction::Patrol || !Home || Point->GetRouteAnchor()!=Home)
+        return true;
+    if (!Report && Candidate) Report=ship->FindContact(Candidate);
+    if (!Candidate || !Report || Report->GetShip()!=Candidate || !Report->HasFix() ||
+        Report->GetIFF(ship)<0 || ship->CheckFire() || Home->IsDead() || Home->GetRegion()!=ship->GetRegion() ||
+        Candidate->GetRegion()!=ship->GetRegion() || Candidate->IsDead() || Candidate->IsDying() ||
+        Candidate->InTransition() || Candidate==Home || Candidate==ship) return false;
+    const double D2 = FVector::DistSquared(Report->Location(),Home->GetLocation());
+    const bool Self = Report->Threat(ship);
+    const bool OnCarrier = Report->Threat(Home);
+    const bool Immediate = Self || (OnCarrier && D2 < 36.e6);
+    const bool Authorized = roe==FLEXIBLE || roe==AGRESSIVE ||
+        (roe==SELF_DEFENSIVE && Self) || (roe==DEFENSIVE && (Self || OnCarrier)) ||
+        (roe==DIRECTED && ship->GetTarget()==Candidate);
+    return SSWEscort::PatrolDecision(true,Candidate->IsRogue() || ship->IsHostileTo(Candidate),
+        D2,Immediate,bRejoiningScreen,Authorized)==SSWEscort::EPatrolDecision::Engage;
+}
+
+void
+FighterTacticalAI::SelectTargetOpportunity()
 {
 	// NON-COMBATANTS do not pick targets of opportunity:
 	if (!ship || ship->GetIFF() == 0)
@@ -378,14 +402,9 @@ void FighterTacticalAI::SelectTargetOpportunity()
                 continue;
             if (bCarrierPatrol) {
                 const FVector Pos = Contact->Location();
+                if (!PermitsShipEngagement(ContactShip,Contact)) continue;
                 const bool Immediate = Contact->Threat(ship) ||
                     (Contact->Threat(Home) && FVector::DistSquared(Pos,Home->GetLocation()) < 36.e6);
-                const bool Authorized = roe == FLEXIBLE || roe == AGRESSIVE ||
-                    (roe == SELF_DEFENSIVE && Contact->Threat(ship)) ||
-                    (roe == DEFENSIVE && (Immediate || Contact->Threat(Home)));
-                if (SSWEscort::PatrolDecision(Contact->HasFix(), bRogue || ship->IsHostileTo(ContactShip),
-                    FVector::DistSquared(Pos,Home->GetLocation()), Immediate, bRejoiningScreen, Authorized)
-                        != SSWEscort::EPatrolDecision::Engage) continue;
                 if (!Immediate) {
                     double Nearest = TNumericLimits<double>::Max();
                     SimElement* Assigned = Patrol;

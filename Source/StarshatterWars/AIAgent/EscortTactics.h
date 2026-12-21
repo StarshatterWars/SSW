@@ -6,6 +6,21 @@ class SimSystem;
 
 namespace SSWEscort
 {
+    // Acquire the required escort in the same simulation turn as the strike.
+    // Rollback must return every held airframe before trying the next request.
+    template<class Flight, class Acquire, class Release>
+    bool CompletePackage(Flight*& Strike, bool NeedsCover, Flight*& Cover, Acquire ReservePair, Release Cancel)
+    {
+        Cover = nullptr;
+        if (!Strike) return false;
+        if (!NeedsCover) return true;
+        Cover = ReservePair();
+        if (Cover) return true;
+        Cancel(Strike);
+        Strike = nullptr;
+        return false;
+    }
+
     enum class EPatrolDecision : uint8 { Monitor, HostileHold, Engage };
 
     // A patrol boundary limits pursuit. It never turns a neutral into an enemy.

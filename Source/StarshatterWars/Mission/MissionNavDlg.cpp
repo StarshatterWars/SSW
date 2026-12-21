@@ -3037,6 +3037,7 @@ TSharedRef<SWidget> UMissionNavDlg::RebuildWidget()
 void UMissionNavDlg::ClearLiveNavigation()
 {
     LiveContacts.Reset();
+    ChartMemory = {};
     MissionPtr = nullptr;
     SourceElement = nullptr;
     SelectedObjectItem = nullptr;
@@ -3086,6 +3087,8 @@ void UMissionNavDlg::RefreshLiveNavigation()
         if (Ship* Carrier = Player->GetCarrier(); Carrier && !Carrier->IsDead() && Carrier->GetRegion())
             Player = Carrier;
     if (!Player || Player->IsDead() || !Player->GetRegion()) { ClearLiveNavigation(); return; }
+    if (MissionPtr!=S->GetMission()) ChartMemory = {};
+    ChartMemory.Begin(Player->GetIdentity());
     MissionPtr = S->GetMission();
     SimRegion* PlayerRegion = Player->GetRegion();
     const FString PlayerSector = ANSI_TO_TCHAR(PlayerRegion->GetName());
@@ -3152,6 +3155,10 @@ void UMissionNavDlg::RefreshLiveNavigation()
                 : Vessel->IsStarship() ? EMissionNavObjectType::Starship
                 : Vessel->IsDropship() ? EMissionNavObjectType::Fighter : EMissionNavObjectType::None;
             Contact.Color = SFighterHUDDetails::IdentificationColor(bUnknown ? -1000 : Vessel->GetIFF(), Player->GetIFF());
+            if (Report) {
+                auto Measurement=Report->LastMeasurement();
+                ChartMemory.Observe(Contact,Report->ObservationTime(),OtherHand(Measurement),bUnknown);
+            }
         }
     }
     // Stable order keeps rows and scroll position steady while ships move.
@@ -3175,7 +3182,11 @@ void UMissionNavDlg::RefreshLiveNavigation()
         Waypoint.bNext = Point == Player->GetNextNavPoint();
     }
     if (SectorMapPanel) SectorMapPanel->bRouteEditable = CanEditFlightPlan();
-    if (SectorMapPanel) SectorMapPanel->SetLiveNavigationData(LiveContacts, Waypoints);
+    if (SectorMapPanel) {
+        auto Chart=LiveContacts;
+        ChartMemory.Append(Game::GetGameTime(),Chart);
+        SectorMapPanel->SetLiveNavigationData(Chart, Waypoints);
+    }
     if (GetCurrentObjectType() >= EMissionNavObjectType::Station) BuildLiveObjects(GetCurrentObjectType());
 }
 

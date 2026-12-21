@@ -130,6 +130,7 @@ protected:
     FString LiveViewedSector, LastPlayerSector;
     TOptional<FNavigationDestination> ChartSelection;
     TArray<FLiveNavigationContact> LiveContacts;
+    FSSWChartMemory ChartMemory;
     FDelegateHandle MissionUnloadHandle;
     virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 

@@ -195,6 +195,22 @@ bool FSixShieldFaces::RunTest(const FString&)
     }
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStrikeContention,"Starshatter.Operations.StrikeContention",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FStrikeContention::RunTest(const FString&)
+{
+    int First=1, Second=2, Pair=3, Returned=0;
+    int *A=&First, *B=&Second, *Free=&Pair, *CoverA=nullptr, *CoverB=nullptr;
+    auto Take=[&]() { auto* Result=Free; Free=nullptr; return Result; };
+    auto Cancel=[&](int* Held) { Returned=*Held; };
+    TestTrue(TEXT("First gets last pair"),SSWEscort::CompletePackage(A,true,CoverA,Take,Cancel) && CoverA==&Pair);
+    TestFalse(TEXT("Second cannot double book"),SSWEscort::CompletePackage(B,true,CoverB,Take,Cancel));
+    TestTrue(TEXT("Only second released"),A && !B && !CoverB && Returned==2);
+    Free=CoverA; CoverA=nullptr; B=&Second;
+    TestTrue(TEXT("Retry after cancellation"),SSWEscort::CompletePackage(B,true,CoverB,Take,Cancel) && CoverB==&Pair);
+    TestTrue(TEXT("Optional cover does not block"),SSWEscort::CompletePackage(A,false,CoverA,Take,Cancel) && !CoverA);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScreenSectors,"Starshatter.Operations.ScreenSectors",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FScreenSectors::RunTest(const FString&)
 {
@@ -244,6 +260,33 @@ bool FSSWOpsEscortPairs::RunTest(const FString&)
 #include "SimElement.h"
 #include "Instruction.h"
 #include "FlightPlanner.h"
+#include "ShipAI.h"
+#include "FighterTacticalAI.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPatrolRelease,"Starshatter.Operations.PatrolRelease",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FPatrolRelease::RunTest(const FString&)
+{
+    ShipDesign Hull;
+    Hull.type=static_cast<int>(CLASSIFICATION::FIGHTER); Hull.radius=10.; Hull.integrity=100.;
+    SimRegion Area(nullptr,"CAP release",SimRegion::REAL_SPACE);
+    Ship Home("Home","",&Hull,1,0,nullptr,false), Pilot("Pilot","",&Hull,1,0,nullptr,false), Bandit("Bandit","",&Hull,2,0,nullptr,false);
+    Home.SetRegion(&Area); Pilot.SetRegion(&Area); Bandit.SetRegion(&Area);
+    SimElement Flight("CAP",1,static_cast<int>(EMissionType::PATROL));
+    Flight.SetCarrier(&Home);
+    FlightPlanner Planner(&Home);
+    Planner.CreatePatrolRoute(&Flight,0);
+    Pilot.SetElement(&Flight);
+    ShipAI Brain(&Pilot);
+    FighterTacticalAI Controller(&Brain);
+    SimContact Plot(&Bandit,1.e9f,1.e9f);
+    Bandit.MoveTo(FVector(1000,0,0)); Plot.UpdateTrack();
+    TestTrue(TEXT("Confirmed hostile inside patrol"),Controller.PermitsShipEngagement(&Bandit,&Plot));
+    Bandit.MoveTo(FVector(60000,0,0)); Plot.UpdateTrack();
+    TestFalse(TEXT("Crossing boundary before release cancels attack"),Controller.PermitsShipEngagement(&Bandit,&Plot));
+    Pilot.SetElement(nullptr);
+    Pilot.SetRegion(nullptr); Bandit.SetRegion(nullptr); Home.SetRegion(nullptr);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsCarrierPatrol,"Starshatter.Operations.CarrierPatrol",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FSSWOpsCarrierPatrol::RunTest(const FString&)
 {
@@ -306,6 +349,10 @@ bool FSSWOpsMissileAllocation::RunTest(const FString&)
     Track->UpdateTrack();
     Region.GetTrackList(1).append(Track);
     TestTrue(TEXT("Initial shot cleared"),AuthorizeAISalvo(&Shooter,&Target,&Round));
+    Shooter.CheckFire(true);
+    TestFalse(TEXT("Hold fire blocks seeker reassignment"),AuthorizeAISalvo(&Shooter,&Target,&Round,true));
+    Shooter.CheckFire(false);
+    TestTrue(TEXT("Release restored after hold"),AuthorizeAISalvo(&Shooter,&Target,&Round,true));
     SimShot Shot(FVector::ZeroVector,Camera(),&Round,&Shooter);
     Shot.SeekTarget(&Target);
     TestFalse(TEXT("Inbound covers target"),AuthorizeAISalvo(&Shooter,&Target,&Round));
@@ -585,6 +632,32 @@ bool FSSWObserveAttack::RunTest(const FString&)
     TestFalse(TEXT("Other sides independent"),Area.IsKnownAggressor(2,Unknown.GetIdentity()));
     Missile.SeekTarget(nullptr);
     Area.GetTrackList(1).destroy();
+    return true;
+}
+
+#include "LiveNavigationData.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChartHistory,"Starshatter.Operations.ChartHistory",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FChartHistory::RunTest(const FString&)
+{
+    FSSWChartMemory Memory;
+    Memory.Begin(42);
+    FLiveNavigationContact Row;
+    Row.Id=8;
+    Row.Type=EMissionNavObjectType::Fighter;
+    Memory.Observe(Row,1000,FVector(100,0,0));
+    Memory.Observe(Row,1000,FVector(200,0,0));
+    TArray<FLiveNavigationContact> Chart{Row};
+    Memory.Append(12000,Chart);
+    TestEqual(TEXT("Live suppresses ghost"),Chart.Num(),1);
+    Chart.Reset();
+    Memory.Append(12000,Chart);
+    TestTrue(TEXT("Frozen observation"),Chart.Num()==1 && Chart[0].bLastKnown && Chart[0].Location.X==100);
+    Chart.Reset();
+    Memory.Append(31000,Chart);
+    TestTrue(TEXT("Exact expiry"),Chart.IsEmpty() && Memory.History.IsEmpty());
+    Memory.Observe(Row,31000,FVector::ZeroVector);
+    Memory.Begin(43);
+    TestTrue(TEXT("Observer change clears plots"),Memory.History.IsEmpty());
     return true;
 }
 

@@ -1150,7 +1150,13 @@ MapView::SetupScroll(Orbital* s)
 		}
 		else if (current_ship) {
 			// NOTE: legacy uses OtherHand() (handedness swap) for ship locations.
-			FVector sloc = ToOtherHand(current_ship->GetLocation());
+			auto* Report = ship && current_ship!=ship ? ship->FindContact(current_ship) : nullptr;
+            if (ship && current_ship!=ship && current_ship->GetIFF()!=ship->GetIFF() &&
+                current_ship->GetIFF()!=0 && (!Report || Report->Age()<=0. || !Report->HasFix())) {
+                scrolling=0;
+                break;
+            }
+            FVector sloc = ToOtherHand(Report ? Report->Location() : current_ship->GetLocation());
 
 			if (!IsVisible(sloc)) {
 				scroll_x = (offset_x + sloc.X) / 5.0;
@@ -1495,8 +1501,12 @@ MapView::SelectAt(int x, int y)
 				while (++shipIter) {
 					Ship* sh = shipIter.value();
 
-					if (!IsClutter(*sh)) {
-						FVector sloc = ToOtherHand(current_ship->GetLocation());
+					if (sh && ship && !IsClutter(*sh)) {
+                        auto* Report = sh==ship ? nullptr : ship->FindContact(sh);
+                        const bool Charted=sh==ship || (sh->IsStatic() &&
+                            (sh->GetIFF()==0 || sh->GetIFF()==ship->GetIFF()));
+                        if (!Charted && (!Report || !Report->HasFix() || Report->GetIFF(ship)<0)) continue;
+                        FVector sloc = ToOtherHand(Report ? Report->Location() : sh->GetLocation());
 						double dx = sloc.X - test_x;
 						double dy = sloc.Y - test_y;
 						double d = sqrt(dx * dx + dy * dy);
@@ -2016,8 +2026,8 @@ MapView::DrawRegion()
 				SimContact* contact = cIter.value();
 				Ship* s = contact->GetShip();
 
-				if (s && ((int)s->GetClassification() & ship_filter) && !IsClutter(*s) && s != ship)
-					DrawShip(*s, (s == current_ship), rep);
+				if (s && contact->Age()>0. && ((int)s->GetClassification() & ship_filter) && !IsClutter(*s) && s != ship)
+                    DrawShip(*s, (s == current_ship), rep, contact);
 			}
 
 			ListIter<Ship> s_iter = simrgn->GetShips();
@@ -2026,8 +2036,8 @@ MapView::DrawRegion()
 				if (!s || IsClutter(*s) || s == ship) continue;
 
 				const bool bFriendly = (s->GetIFF() == 0 || s->GetIFF() == ship->GetIFF());
-				// Static friendlies/neutrals always; hostiles always (nav map visibility).
-				if (bFriendly ? s->IsStatic() : true)
+				// Only friendly infrastructure is drawn without a report.
+                if (bFriendly && s->IsStatic())
 					DrawShip(*s, (s == current_ship), rep);
 			}
 
@@ -2280,7 +2290,7 @@ static FVector shipshape3[] = {
 
 // +--------------------------------------------------------------------+
 
-void MapView::DrawShip(Ship& s, bool current, int rep)
+void MapView::DrawShip(Ship& s, bool current, int rep, const SimContact* Report)
 {
 	OrbitalRegion* rgn = (OrbitalRegion*)regions[current_region];
 	if (!rgn)
@@ -2291,7 +2301,7 @@ void MapView::DrawShip(Ship& s, bool current, int rep)
 	FVector shiploc(0, 0, 0);
 
 	// Legacy handedness fix:
-	FVector sloc = ToOtherHand(FVector(s.GetLocation()));
+	FVector sloc = ToOtherHand(Report ? Report->Location() : FVector(s.GetLocation()));
 
 	double cx = rect.w * 0.5;
 	double cy = rect.h * 0.5;
@@ -2328,6 +2338,12 @@ void MapView::DrawShip(Ship& s, bool current, int rep)
 			shiploc.Y >= 0 && shiploc.Y < rect.h;
 
 		if (ship_visible) {
+            if (Report && ship && (Report->GetIFF(ship)<0 || !Report->HasFix())) {
+                const int X=int(shiploc.X), Y=int(shiploc.Y);
+                DrawRect(X-3,Y-3,X+3,Y+3,FColor::Silver);
+                Print(X+6,Y,Report->GetIFF(ship)<0 ? "Unknown" : "Estimated");
+                return;
+            }
 			// ------------------------------------------------
 			// Low-detail marker
 			// ------------------------------------------------
