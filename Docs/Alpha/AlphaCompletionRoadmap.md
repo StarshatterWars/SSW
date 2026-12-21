@@ -96,6 +96,10 @@ Local evidence is in `Saved/QA/Combat093131/CombatResults.json` and `Saved/QA/Co
 
 ## Alpha 7a â€” Orion polish and dynamic missions
 
+**Closed 2026-12-21.** Launcher 1.0.39 serves Windows build `20261221-121354Z` (source `7356c01f4`, release `e8d6cf255`). All 564 Unreal tests passed without warnings or skips. The native economy and projection checks, cook, isolated startup, signed manifest and packaged client hash passed. The galley test checked 13 sink placements and sampled 16 poses at one station. The final launcher walkthrough on Deck 11 confirmed the raised sink, fruit, two galley staff and four meal trays. This was a visual check with a frame cap.
+
+### Phase scope
+
 Fit out the reserved aft propulsion and damage-control volume beside the engines. Make Deck 10 aft the primary Main Engineering entrance via the inspection gallery. Keep the bay cavernous and open across its 48 m height. Provide a continuous Deck 10 catwalk overlooking the machinery with at least 3 m clear between handrails, including turns and hatch approaches. Keep supports, parked equipment, door swings and pipe runs outside that width. Align the gallery with Deck 10 to eliminate the old 86 cm step. Retain Deck 14 as secondary service access, extending the machinery lift and stairs across the 31 m gap below the reserved shaft. Verify access, lighting, signs and maintenance ladder clearance in both directions.
 
 Refine crew interactions, pilot animation, signs, lighting and flight displays after the Orion acceptance flight. Recheck frame pacing and resolve remaining visual defects. Animate maintenance bots welding and servicing parked fighters. Keep them out of active tug paths and stop work before a fighter moves.
