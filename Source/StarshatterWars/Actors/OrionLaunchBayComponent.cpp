@@ -74,7 +74,7 @@ namespace
     {
 #if PLATFORM_WINDOWS
         static TAutoConsoleVariable<int32> PreferFast(TEXT("ssw.Orion.RecPerformanceCores"), 1,
-            TEXT("Use performance cores for enclosed recreation areas on hybrid Windows CPUs."));
+            TEXT("Use performance cores for dense Orion interiors on hybrid Windows CPUs."));
         static DWORD_PTR Applied = 0, Previous = 0;
         HANDLE Process = ::GetCurrentProcess();
         DWORD_PTR Allowed = 0, SystemMask = 0;
@@ -126,7 +126,7 @@ namespace
         {
             Previous = Allowed;
             Applied = Selected;
-            UE_LOG(LogTemp, Display, TEXT("Orion recreation using %d performance cores"), Physical.Num());
+            UE_LOG(LogTemp, Display, TEXT("Orion interior using %d performance cores"), Physical.Num());
         }
 #endif
     }
@@ -2457,16 +2457,19 @@ UPointLightComponent* UOrionLaunchBayComponent::AcquireFixtureLight(int32 Index)
     return Light;
 }
 
-void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRecRoom)
+void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRecRoom, bool bDenseInterior)
 {
-    // Dense recreation rooms benefit from binning unshadowed lights. UE 5.8
+    // Dense interiors benefit from binning unshadowed lights. UE 5.8
     // still provides this optional SM6 path. Fall back when it is unavailable.
     static TAutoConsoleVariable<int32> RecGrid(TEXT("ssw.Orion.RecLightGrid"), 1,
         TEXT("Batch compatible recreation room lights using the UE light grid."));
     static int32 ActiveRecRooms = 0;
     static const FName RecTag(TEXT("SSWOrionRec"));
     static auto* Grid = IConsoleManager::Get().FindConsoleVariable(TEXT("r.UseClusteredDeferredShading_ToBeRemoved"));
-    const bool bUseGrid = bRecRoom && RecGrid.GetValueOnGameThread() != 0;
+    static TAutoConsoleVariable<int32> InteriorGrid(TEXT("ssw.Orion.InteriorLightGrid"), 1,
+        TEXT("Batch compatible lights in the bridge, operations, computer core and engineering approach."));
+    const bool bUseGrid = (bRecRoom && RecGrid.GetValueOnGameThread() != 0) ||
+        (bDenseInterior && InteriorGrid.GetValueOnGameThread() != 0);
     const bool bGridChanged = bRecLighting != bUseGrid;
     if (bGridChanged)
     {
@@ -2499,7 +2502,7 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
     }
     // Deck 8/9 windows run along the outboard side. Restore planetary
     // passes before the player turns towards the glass or exits the room.
-    const bool bInteriorView = bUseGrid && GetWorld()->GetFirstPlayerController() && [&]()
+    const bool bInteriorView = bRecRoom && bUseGrid && GetWorld()->GetFirstPlayerController() && [&]()
     {
         FVector Camera;
         FRotator Rotation;
@@ -2628,6 +2631,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         FConvexVolume Frustum;
         bool bInsideCarrier = false;
         bool bForwardBridge = false;
+        bool bDenseInterior = false;
         FBox Compartment = FBox(ForceInit);
         bool bAftWatch = false;
         bool bInsideRecRoom = false;
@@ -2656,10 +2660,16 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                             // Keep a margin around the passage and the full light radius.
                             if (LocalEye.X >= 1600. && LocalEye.X <= 8100. &&
                                 FMath::Abs(LocalEye.Y) <= 3200. && LocalEye.Z >= 14545. && LocalEye.Z <= 15300.)
-                                View.Compartment = FBox(FVector(1000.,-4700.,14400.), FVector(10500.,4700.,16350.));
+                            {
+                                    View.Compartment = FBox(FVector(1000.,-4700.,14400.), FVector(10500.,4700.,16350.));
+                                View.bDenseInterior = true;
+                            }
                             else if (LocalEye.X >= -59000. && LocalEye.X <= -31500. &&
                                 FMath::Abs(LocalEye.Y) <= 3900. && LocalEye.Z >= 10900. && LocalEye.Z <= 11600.)
-                                View.Compartment = FBox(FVector(-64000.,-6800.,10800.), FVector(-28000.,6800.,12400.));
+                            {
+                                    View.Compartment = FBox(FVector(-64000.,-6800.,10800.), FVector(-28000.,6800.,12400.));
+                                View.bDenseInterior = true;
+                            }
                             else if (LocalEye.X >= 45200. && LocalEye.X <= 62300. &&
                                 FMath::Abs(LocalEye.Y) >= 18000. && FMath::Abs(LocalEye.Y) <= 19600. &&
                                 ((LocalEye.Z >= 2825. && LocalEye.Z <= 3340.) || (LocalEye.Z >= 1830. && LocalEye.Z <= 2340.)))
@@ -2685,6 +2695,10 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                                 FMath::Abs(LocalEye.Y)<=5500. && LocalEye.Z>=19700. && LocalEye.Z<=20150.;
                             View.bForwardBridge = LocalEye.X >= 1600. && LocalEye.X <= 8000. &&
                                 FMath::Abs(LocalEye.Y) <= 3900. && LocalEye.Z >= 16560. && LocalEye.Z <= 17890.;
+                            // The forward bridge shares its footprint with Deck 1. Keep the
+                            // observation deck and the sky outside the recreation-only overrides.
+                            View.bDenseInterior |= View.bAftWatch || (View.bForwardBridge && LocalEye.Z < 17360.) ||
+                                (LocalEye.Z <= 575. && IsUpperSpine(LocalEye.X, LocalEye.Y, LocalEye.Z));
                             View.bInsideCarrier = FMath::Abs(LocalEye.X) <= 112000.0 &&
                                 FMath::Abs(LocalEye.Y) <= 38500.0 && LocalEye.Z >= -14200.0 && LocalEye.Z <= 28900.0;
                             GetViewFrustumBounds(View.Frustum, Projection.ComputeViewProjectionMatrix(), true);
@@ -2754,7 +2768,11 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     }
     const bool bRecRoom = bStream && Views.Num() == 1 && Views[0].bInsideRecRoom &&
         bWalkCollisionEnabled && !WatchEye.IsSet();
-    RefreshSpineLighting((bSpine || bInEngineering || bRecRoom) ? &Views[0].Origin : nullptr, bRecRoom);
+    // Light batching is independent of the corridor-only Lumen override.
+    const bool bDenseInterior = bStream && Views.Num() == 1 && Views[0].bDenseInterior &&
+        bWalkCollisionEnabled && !WatchEye.IsSet();
+    RefreshSpineLighting((bSpine || bInEngineering || bRecRoom) ? &Views[0].Origin : nullptr,
+        bRecRoom, bDenseInterior);
 
     // Lumen scene membership is independent of the main view. Limit it to
     // on-screen interior geometry without touching visibility or collision.
