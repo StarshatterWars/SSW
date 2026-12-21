@@ -601,6 +601,10 @@ bool FSSWMk7Fuse::RunTest(const FString&)
         auto* Interceptor=new SimShot(FVector::ZeroVector,Camera(),&Mk,&Blue);
         Area.InsertObject(Inbound);
         Area.InsertObject(Interceptor);
+        Inbound->NoteScreen(1,4);
+        Inbound->NoteScreen(1,2);
+        TestEqual(TEXT("Debrief keeps furthest stage"),FString(Inbound->ScreenOutcome(1)),FString("Outside arc"));
+        TestEqual(TEXT("Separate side history"),FString(Inbound->ScreenOutcome(2)),FString("No defensive track"));
         Inbound->TrackForDefense(1,10,3);
         TestTrue(TEXT("Different station sees pending traverse"),Inbound->OtherStationTracking(1,10,4));
         TestFalse(TEXT("Own track stays preferred"),Inbound->OtherStationTracking(1,10,3));

@@ -57,6 +57,12 @@ public:
     const Weapon* GetSourceWeapon() const { return source_weapon; }
     void AssignInterceptor(SimShot* Incoming);
     bool TryIntercept();
+    void NoteScreen(int Side, uint8 Stage)
+    {
+        if (Side > 0 && Side < int(UE_ARRAY_COUNT(ScreenStage)) && Stage > ScreenStage[Side]) ScreenStage[Side] = Stage;
+    }
+    const char* ScreenOutcome(int Side) const;
+    void ReportScreenImpact(Ship* Victim) const;
     bool HasDefenseCover(int Iff) const { return DefenseIFF == Iff && DefenseHold > 0.f; }
     // A pending traverse is a preference, never a reservation of the kill.
     bool OtherStationTracking(int Iff, int Hull, int Slot) const
@@ -143,6 +149,7 @@ protected:
     double RackReleaseRemaining = 0.0;
     SimShot* InterceptTarget=nullptr;
     // Simulation seconds until an in-flight defensive round should have arrived.
+    uint8 ScreenStage[5]{};
     float DefenseHold = 0.f;
     float TrackSeconds = 0.f;
     int TrackIFF = 0, TrackHull = 0, TrackSlot = 0;

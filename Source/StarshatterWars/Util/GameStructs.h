@@ -759,7 +759,8 @@ enum class ESimEvent : uint8
 	MISSILE_KILL	UMETA(DisplayName = "Missile Kill"),
 
 	LAUNCH_PROBE	UMETA(DisplayName = "Launch Probe"),
-	SCAN_TARGET	UMETA(DisplayName = "Scan Target")
+	SCAN_TARGET	UMETA(DisplayName = "Scan Target"),
+    POINT_DEFENCE UMETA(DisplayName = "Point defence")
 };
 
 UENUM(BlueprintType)

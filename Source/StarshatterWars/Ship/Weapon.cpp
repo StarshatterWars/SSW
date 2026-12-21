@@ -595,8 +595,10 @@ void Weapon::SelectTarget()
 {
     bool        select_locked = false;
     // Editor salvo diagnostics record only the furthest eligibility step per missile.
-    const auto TraceGate = [](SimObject* Candidate, uint8 Stage)
+    const auto TraceGate = [this](SimObject* Candidate, uint8 Stage)
     {
+        if (Candidate && orders == WeaponsOrders::POINT_DEFENSE && Candidate->GetType() == ESimObject::SHOT)
+            static_cast<SimShot*>(Candidate)->NoteScreen(ship->GetIFF(),Stage);
 #if WITH_EDITOR
         static const bool Enabled = FParse::Param(FCommandLine::Get(), TEXT("SSWOrionSalvo"));
         if (Enabled && Candidate)
@@ -656,11 +658,11 @@ void Weapon::SelectTarget()
                     const FVector Point = Defense && design->primary && !design->beam && shot_speed > 0
                         ? InterceptPoint(*c_shot, muzzle_pts[0], ship->GetVelocity(), shot_speed)
                         : c_shot->GetLocation();
-#if WITH_EDITOR
-                    if (InsideDeckArc(ship,design,mount_rel.Y,(Point-aim_cam.Pos()).GetSafeNormal()))
-                        TraceGate(c_shot,4);
-#endif
-                    if (!CanLockPoint(Point, az, el)) continue;
+                    if (!CanLockPoint(Point, az, el)) {
+                        if (InsideDeckArc(ship,design,mount_rel.Y,(Point-aim_cam.Pos()).GetSafeNormal()))
+                            TraceGate(c_shot,4);
+                        continue;
+                    }
                     TraceGate(c_shot,5);
 
                     // Both axes slew concurrently. Charge the distance the threat can

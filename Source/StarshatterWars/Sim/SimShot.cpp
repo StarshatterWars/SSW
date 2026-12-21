@@ -28,6 +28,7 @@
 #include "SeekerAI.h"
 #include "Sim.h"
 #include "Ship.h"
+#include "SimEvent.h"
 #include "ShipActor.h"
 #include "WorldPresentationScale.h"
 #include "AudioConfig.h"
@@ -267,6 +268,26 @@ SimShot::IsHostileTo(const SimObject* o) const
 
 // +--------------------------------------------------------------------+
 
+const char* SimShot::ScreenOutcome(int Side) const
+{
+    static const char* const Reason[] = {
+        "No defensive track", "No eligible threat", "Outside range",
+        "Deck blocked", "Outside arc", "Passed over", "Tracked, no release", "Engaged, got through"
+    };
+    const int Stage = Side > 0 && Side < int(UE_ARRAY_COUNT(ScreenStage)) ? ScreenStage[Side] : 0;
+    return Reason[FMath::Min(Stage,7)];
+}
+
+void SimShot::ReportScreenImpact(Ship* Victim) const
+{
+    if (!Victim || primary || !design || !design->guided || design->probe || design->decoy_type ||
+        design->damage <= 0 || Victim->GetIFF()==GetIFF()) return;
+    if (auto* Stats=ShipStats::Find(Victim->GetName())) {
+        const FString Detail = FString::Printf(TEXT("#%d  %hs"),GetIdentity(),ScreenOutcome(Victim->GetIFF()));
+        Stats->AddEvent(ESimEvent::POINT_DEFENCE,TCHAR_TO_UTF8(*Detail));
+    }
+}
+
 void SimShot::AssignInterceptor(SimShot* Incoming)
 {
     if (!Incoming || Incoming==this || Incoming->IsDrone() || Incoming->IsPrimary() ||
@@ -278,6 +299,13 @@ void SimShot::AssignInterceptor(SimShot* Incoming)
         const double Flight = beam ? 0.0 : FVector::Distance(GetLocation(), Incoming->GetLocation()) /
             FMath::Max(1.0, double(design->speed));
         // A miss must not suppress close-in backup all the way to impact.
+        Incoming->NoteScreen(GetIFF(),7);
+        if (owner) {
+            if (auto* Stats=ShipStats::Find(owner->GetName())) {
+                const FString Detail=FString::Printf(TEXT("#%d  %hs  fired %d"),Incoming->GetIdentity(),design->name.data(),GetIdentity());
+                Stats->AddEvent(ESimEvent::POINT_DEFENCE,TCHAR_TO_UTF8(*Detail));
+            }
+        }
         Incoming->DefenseIFF = GetIFF();
         Incoming->DefenseHold = FMath::Clamp(float(Flight + .04), .04f, primary ? .25f : .65f);
     }
@@ -318,6 +346,12 @@ bool SimShot::TryIntercept()
             owner ? ANSI_TO_TCHAR(owner->GetName()) : TEXT("unknown"),
             ANSI_TO_TCHAR(design->name.data()), ANSI_TO_TCHAR(Incoming->GetDesignName()), Incoming->GetIdentity(), GetIdentity());
 #endif
+    if (owner) {
+        if (auto* Stats=ShipStats::Find(owner->GetName())) {
+            const FString Detail=FString::Printf(TEXT("#%d  intercepted by %d"),Incoming->GetIdentity(),GetIdentity());
+            Stats->AddEvent(ESimEvent::POINT_DEFENCE,TCHAR_TO_UTF8(*Detail));
+        }
+    }
     Incoming->SeekTarget(nullptr);
     Incoming->SetLife(0);
     GetRegion()->RecordCombat(SimRegion::ECombatKind::Intercept,owner?owner->GetIdentity():0,

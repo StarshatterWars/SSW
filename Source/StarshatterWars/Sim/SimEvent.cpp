@@ -97,6 +97,7 @@ SimEvent::GetEventDesc() const
 	case ESimEvent::MISSILE_KILL:   return "Missile Kill";
 	case ESimEvent::LAUNCH_PROBE:   return "Launch Probe";
 	case ESimEvent::SCAN_TARGET:    return "Scan Target";
+    case ESimEvent::POINT_DEFENCE:  return "Point defence";
 	default:             return "No Event";
 	}
 }

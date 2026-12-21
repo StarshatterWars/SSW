@@ -1076,6 +1076,7 @@ void SimRegion::DamageShips()
                 if (auto* Stats = ShipStats::Find(Shot->Owner()->GetName()))
                     Stats->AddEvent(ESimEvent::SCAN_TARGET, Victim->GetName());
             }
+            if (!Shot->HitTarget()) Shot->ReportScreenImpact(Victim);
             if (!Shot->HitTarget() && Shot->Damage()>0)
                 RecordCombat(ECombatKind::Impact,Shot->Owner()?Shot->Owner()->GetIdentity():0,
                     Victim->GetIdentity(),Shot->GetIdentity());
