@@ -262,7 +262,12 @@ double Shield::DeflectDamage(SimShot* Shot,double Damage,EShieldFacing Face)
     const double Pool=capacity/6.;
     if (Pool<=0.) return Damage;
     const double Cost=FMath::Max(0.,double(deflection_cost));
-    const double Absorbed=Cost>0. ? FMath::Min(Predicted,V*Pool/Cost) : Predicted;
+    // A direct generator is rated in watts, not a fixed packet of damage.
+    // A fresh emitter retains its original filter. A depleted emitter can
+    // only block its recovered fraction. Capacitor stores are finite joules.
+    const double Absorbed=shield_capacitor
+        ? (Cost>0. ? FMath::Min(Predicted,V*Pool/Cost) : Predicted)
+        : FMath::Min(Predicted,Damage*double(V));
     V=float(FMath::Max(0.,V-Absorbed*Cost/Pool));
     if (shield_capacitor) energy=FMath::Max(0.f,energy-float(Absorbed*Cost));
     RefreshLevel();

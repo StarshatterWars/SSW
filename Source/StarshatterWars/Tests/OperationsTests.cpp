@@ -167,7 +167,8 @@ bool FSixShieldFaces::RunTest(const FString&)
         Screen.SetShieldCapacitor(Capacitor);
         Screen.SetNetShieldLevel(100);
         const double Leak=Screen.DeflectDamage(nullptr,12000.,Face::Bow);
-        TestTrue(TEXT("Only one sixth can absorb"),FMath::IsNearlyEqual(12000.-Leak,Screen.GetCapacity()/6.,.01));
+        const double Expected=Capacitor ? Screen.GetCapacity()/6. : 12000.*(1.-5.*Screen.GetShieldFactor());
+        TestTrue(TEXT("Fresh emitter versus finite capacitor"),FMath::IsNearlyEqual(12000.-Leak,Expected,.01));
         TestEqual(TEXT("Breach passes damage"),Screen.DeflectDamage(nullptr,100.,Face::Bow),100.);
         TestTrue(TEXT("Turn protects bow"),Screen.DeflectDamage(nullptr,100.,Face::Stern)<100.);
         TestEqual(TEXT("Side remains at full level"),Screen.FacingLevel(Face::Port),100.);
