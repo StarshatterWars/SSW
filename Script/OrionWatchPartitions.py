@@ -19,6 +19,7 @@ get = lambda o, name: o.get_editor_property(name)
 groups = list(get(layout,'mesh_groups'))
 lights = list(get(layout,'lights'))
 panels, rails, caps, records = [], [], [], []
+watch_bands = []
 def panel(deck, room, x,y,z,length,h,along_x=False):
     records.append(dict(deck=deck,room=room,center_cm=[x,y,z+h/2],size_cm=[length,18,h] if along_x else [18,length,h]))
     def box(dst,dx,dy,dz,w,l,height):
@@ -26,7 +27,9 @@ def panel(deck, room, x,y,z,length,h,along_x=False):
         dst.append(u.Transform(location=V(x+dx,y+dy,z+dz),scale=V(w/100,l/100,height/100)))
     box(panels,0,0,h/2,18,length,h)
     for dz,height in ((10,20),(112,10),(h-7,14)):
-        box(rails,0,0,min(dz,h-5),19,length-8,height)
+        # Keep kick plates, lintels and overhead trim dark. No extra light actors.
+        dest=watch_bands if deck==2 and h>=112+height/2 and dz==112 else rails
+        box(dest,0,0,min(dz,h-5),19,length-8,height)
     for side in (-1,1):
         box(caps,0,side*(length/2-2),h/2,20,4,h)
 # Open cross-passage to both stair approaches, between the two banks.
@@ -80,13 +83,40 @@ for side in (-1,1):
         for y in (1200,2200):overhead(x,side*y,20428,340)
     for x in (-71700,-70100,-68500):overhead(x,side*2380,20428,360)
     for x in (57500,60700,64000):overhead(x,side*12020,shops['floor']+334,0)
-specs=((steel,panels,True),(trim,rails,False),(edge,caps,False),
+assert len(watch_bands)==28 and len(rails)==116
+band_name='M_OrionWatchBandViolet'
+band_path=folder+'/'+band_name
+band=assets.load_asset(band_path) if assets.does_asset_exist(band_path) else None
+if not band and save:
+    band=u.AssetToolsHelpers.get_asset_tools().create_asset(band_name,folder,u.Material,u.MaterialFactoryNew())
+    band.set_editor_property('used_with_instanced_static_meshes',True)
+    # Lit enamel with 10% of the Deck 1/2 wayfinding emission in linear space.
+    color=tuple(.075*(v/255.)**2.2 for v in (170,133,218))
+    lib=u.MaterialEditingLibrary
+    prop=u.MaterialProperty
+    for i,(out,value) in enumerate(((prop.MP_BASE_COLOR,(.029,.023,.047)),
+                                    (prop.MP_ROUGHNESS,.55),(prop.MP_EMISSIVE_COLOR,color))):
+        rgb=isinstance(value,tuple)
+        node=lib.create_material_expression(band,u.MaterialExpressionConstant3Vector if rgb else u.MaterialExpressionConstant,-300,i*180)
+        if rgb:node.set_editor_property('constant',u.LinearColor(*value,1.))
+        else:node.set_editor_property('r',value)
+        assert lib.connect_material_property(node,'',out)
+    lib.recompile_material(band)
+    assert assets.save_loaded_asset(band,False)
+if check or save:
+    assert band and get(band,'used_with_instanced_static_meshes')
+    node=u.MaterialEditingLibrary.get_material_property_input_node(band,u.MaterialProperty.MP_EMISSIVE_COLOR)
+    c=get(node,'constant')
+    assert 0<c.g<c.r<c.b<.06
+specs=((steel,panels,True),(trim,rails,False),(edge,caps,False),(band,watch_bands,False),
        (trim,cases,False),(lens,lenses,False),(edge,mounts,False))
 for material,ts,solid in specs:
     # Old layouts started with the short screen at the port watch desk.
     counts={len(ts)}
     if not check and (ts is panels or ts is rails or ts is caps):
-        counts.update(n * len(ts) // len(panels) for n in (18,38))
+        stride=3 if ts is rails else len(ts)//len(panels)
+        counts.update(n*stride for n in (18,38))
+        if ts is rails:counts.add(len(panels)*3)  # Earlier layout grouped all trim together.
     matches=[]
     for g in groups:
         if get(g,'mesh')!=cube or list(get(g,'materials')) not in ([[material],[old_lens]] if material==lens and not check else [[material]]):continue
@@ -144,6 +174,7 @@ for rooms in batches:
 u.log('PARTITIONS hits='+str(len(hits))+' '+str(hits[:5]))
 assert not hits and rooms_checked==6,rooms_checked
 for mat,ts,solid in specs:
+    if not mat:continue
     group=u.OrionLaunchMeshGroup()
     group.set_editor_properties(dict(mesh=cube,materials=[mat],transforms=ts,walk_collision=solid))
     groups.append(group)
