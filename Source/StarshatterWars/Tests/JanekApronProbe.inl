@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
 #include "../Actors/JanekStationShipActor.h"
 #include "../Display/MenuDlg.h"
+#include "../System/SSWRuntimeSubsystem.h"
 #include "../System/StarshatterPlayerSubsystem.h"
 #include "Camera/CameraActor.h"
 #include "Camera/PlayerCameraManager.h"
@@ -63,6 +64,9 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             }
             if (!Camera.IsValid())
             {
+                auto* Runtime=W->GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>();
+                if (!Runtime) return true;
+                Runtime->SetPaused(false);
                 Camera=W->SpawnActor<ACameraActor>();
                 if (!Camera.IsValid()) return true;
                 Camera->GetCameraComponent()->SetFieldOfView(78.f);

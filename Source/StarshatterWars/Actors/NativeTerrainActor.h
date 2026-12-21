@@ -36,6 +36,14 @@ private:
     FPlanetClimateSample Climate;
     ESurfacePrecipitation ActivePrecipitation = ESurfacePrecipitation::None;
     TWeakObjectPtr<UVolumetricCloudComponent> MissionCloud;
+    TWeakObjectPtr<USkyAtmosphereComponent> GroundSky;
+    struct FSkyProfile
+    {
+        float Rayleigh, AirDepth, Mie, Absorption, AerosolDepth;
+        void Apply(USkyAtmosphereComponent& Sky) const;
+    };
+    FSkyProfile OriginalSky{};
+    void BindGroundSky(USkyAtmosphereComponent* Sky);
     float OriginalBase = 0, OriginalDepth = 0, OriginalSamples = 1;
     bool bOriginalVisible = false;
     void ReleaseMissionCloud();

@@ -518,33 +518,66 @@ void USSWRuntimeSubsystem::UpdateWorld()
         CampaignInstance->ExecFrame();
     }
 
+    const auto ConfigureLiveJanek = [this](SimRegion* Region) -> AWorldScapeRoot*
+    {
+        auto* Builder = MissionPresentationBuilder.Get();
+        if (!Builder || !IsJanekSurface(Region))
+            return nullptr;
+
+        const Ship* Pilot = SimInstance->GetPlayerShip();
+        const FVector Observer = Pilot ? ConvertLegacyShipLocationToUE(Pilot->GetLocation()) : FVector::ZeroVector;
+        auto* Surface = Builder->ConfigureJanekSurface(Observer);
+        Region->GetTerrain()->SetLiveSurface(Surface, GetVisualLocationForRegion(Region, FVector::ZeroVector));
+        if (Surface)
+        {
+            const FVector PilotWorld = Builder->GetActorLocation() + Observer;
+            Surface->PredictedContact = Pilot ? HyperPlanetClimate::PredictContact(PilotWorld,
+                ConvertLegacyShipLocationToUE(Pilot->GetVelocity()),
+                double(Surface->CollisionResolution)*Surface->CollisionTriangleSize,
+                FVector::Dist(PilotWorld,Surface->GetActorLocation())-Surface->PlanetScale) : TOptional<FVector>();
+        }
+        if (!bPaused && Surface && !bSurfaceFlightPlanPrepared)
+            PrepareSurfaceFlightPlan(Region);
+        return Surface;
+    };
+    const auto PresentSurface = [&](SimRegion* Region, AWorldScapeRoot* LiveJanek, double ClimateSeconds)
+    {
+        Terrain* LocalTerrain = LiveJanek && IsJanekSurface(Region) ? nullptr : Region->GetTerrain();
+        if((LocalTerrain || Region->GetTerrain()) && !NativeTerrain.IsValid() && GetWorld())NativeTerrain=GetWorld()->SpawnActor<ANativeTerrainActor>();
+        if (auto* Surface = NativeTerrain.Get())
+        {
+            const Ship* ObserverShip = CamDir && CamDir->GetViewObject()
+                && CamDir->GetViewObject()->GetRegion() == Region
+                ? CamDir->GetViewObject() : SimInstance->GetPlayerShip();
+            const FVector Observer = ObserverShip ? ObserverShip->GetLocation() : FVector::ZeroVector;
+            const FVector RegionOrigin = GetVisualLocationForRegion(Region, FVector::ZeroVector);
+            Surface->UpdateSurfaceClimate(Region->GetTerrain(), Observer, RegionOrigin, ClimateSeconds, LiveJanek);
+            const TerrainRegion* TerrainDefinition = Region->GetTerrain() ? Region->GetTerrain()->GetRegion() : nullptr;
+            Surface->SetSurfaceSky(TerrainDefinition != nullptr, !LiveJanek,
+                TerrainDefinition ? static_cast<float>(TerrainDefinition->SurfaceSunIntensity()) : 4.f);
+            Surface->UpdateTerrain(LocalTerrain, Observer, RegionOrigin);
+        }
+    };
+
+    // The initial ground view can be paused for mission UI. Seed the sky
+    // once, without advancing simulation, forecasts or flight instructions.
+    if (SimInstance && SimInstance->GetMission() && bPaused)
+    {
+        SimRegion* Region=SimInstance->GetActiveRegion();
+        Terrain* TerrainModel=Region ? Region->GetTerrain() : nullptr;
+        if (TerrainModel && TerrainModel->GetRegion() &&
+            (!NativeTerrain.IsValid() || !NativeTerrain->GetSurfaceClimate(TerrainModel->GetRegion())))
+        {
+            auto* Live=ConfigureLiveJanek(Region);
+            if (Live || !IsJanekSurface(Region)) PresentSurface(Region,Live,0.);
+        }
+    }
+
     if (SimInstance && SimInstance->GetMission() && !bPaused)
     {
         const uint32 BeforeTime =
             Game::GetGameTime();
 
-        const auto ConfigureLiveJanek = [this](SimRegion* Region) -> AWorldScapeRoot*
-        {
-            auto* Builder = MissionPresentationBuilder.Get();
-            if (!Builder || !IsJanekSurface(Region))
-                return nullptr;
-
-            const Ship* Pilot = SimInstance->GetPlayerShip();
-            const FVector Observer = Pilot ? ConvertLegacyShipLocationToUE(Pilot->GetLocation()) : FVector::ZeroVector;
-            auto* Surface = Builder->ConfigureJanekSurface(Observer);
-            Region->GetTerrain()->SetLiveSurface(Surface, GetVisualLocationForRegion(Region, FVector::ZeroVector));
-            if (Surface)
-            {
-                const FVector PilotWorld = Builder->GetActorLocation() + Observer;
-                Surface->PredictedContact = Pilot ? HyperPlanetClimate::PredictContact(PilotWorld,
-                    ConvertLegacyShipLocationToUE(Pilot->GetVelocity()),
-                    double(Surface->CollisionResolution)*Surface->CollisionTriangleSize,
-                    FVector::Dist(PilotWorld,Surface->GetActorLocation())-Surface->PlanetScale) : TOptional<FVector>();
-            }
-            if (Surface && !bSurfaceFlightPlanPrepared)
-                PrepareSurfaceFlightPlan(Region);
-            return Surface;
-        };
         SimRegion* PreviousRegion = SimInstance->GetActiveRegion();
         AWorldScapeRoot* LiveJanek = ConfigureLiveJanek(PreviousRegion);
 
@@ -600,21 +633,7 @@ void USSWRuntimeSubsystem::UpdateWorld()
             // renders, so native and WorldScape atmospheres never overlap.
             if (Region != PreviousRegion)
                 LiveJanek = ConfigureLiveJanek(Region);
-            Terrain* LocalTerrain = LiveJanek && IsJanekSurface(Region) ? nullptr : Region->GetTerrain();
-            if((LocalTerrain || Region->GetTerrain()) && !NativeTerrain.IsValid() && GetWorld())NativeTerrain=GetWorld()->SpawnActor<ANativeTerrainActor>();
-            if (auto* Surface = NativeTerrain.Get())
-            {
-                const Ship* ObserverShip = CamDir && CamDir->GetViewObject()
-                    && CamDir->GetViewObject()->GetRegion() == Region
-                    ? CamDir->GetViewObject() : SimInstance->GetPlayerShip();
-                const FVector Observer = ObserverShip ? ObserverShip->GetLocation() : FVector::ZeroVector;
-                const FVector RegionOrigin = GetVisualLocationForRegion(Region, FVector::ZeroVector);
-                Surface->UpdateSurfaceClimate(Region->GetTerrain(), Observer, RegionOrigin, Seconds, LiveJanek);
-                const TerrainRegion* TerrainDefinition = Region->GetTerrain() ? Region->GetTerrain()->GetRegion() : nullptr;
-                Surface->SetSurfaceSky(TerrainDefinition != nullptr, !LiveJanek,
-                    TerrainDefinition ? static_cast<float>(TerrainDefinition->SurfaceSunIntensity()) : 4.f);
-                Surface->UpdateTerrain(LocalTerrain, Observer, RegionOrigin);
-            }
+            PresentSurface(Region,LiveJanek,Seconds);
         }
         WaypointRefreshSeconds += Seconds;
         if (WaypointRefreshSeconds >= 0.25) { WaypointRefreshSeconds = 0; UpdateMissionWaypoints(); }

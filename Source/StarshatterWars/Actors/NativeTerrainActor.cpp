@@ -73,6 +73,36 @@ void ANativeTerrainActor::SetSurfaceSky(bool bEnabled, bool bOwnAtmosphere, floa
     }
 }
 
+void ANativeTerrainActor::FSkyProfile::Apply(USkyAtmosphereComponent& Sky) const
+{
+    Sky.SetRayleighScatteringScale(Rayleigh);
+    Sky.SetRayleighExponentialDistribution(AirDepth);
+    Sky.SetMieScatteringScale(Mie);
+    Sky.SetMieAbsorptionScale(Absorption);
+    Sky.SetMieExponentialDistribution(AerosolDepth);
+}
+
+void ANativeTerrainActor::BindGroundSky(USkyAtmosphereComponent* Sky)
+{
+    if (GroundSky.Get()==Sky) return;
+    if (auto* Previous=GroundSky.Get()) OriginalSky.Apply(*Previous);
+    GroundSky=Sky;
+    if (!Sky) return;
+    OriginalSky={Sky->RayleighScatteringScale,Sky->RayleighExponentialDistribution,
+        Sky->MieScatteringScale,Sky->MieAbsorptionScale,Sky->MieExponentialDistribution};
+    // Surface missions render one metre as one UE unit. Preserve optical
+    // thickness by scaling extinction inversely to the density scale heights.
+    const auto* Defaults=GetDefault<USkyAtmosphereComponent>();
+    constexpr float Compression=100.f;
+    const FSkyProfile Ground{Defaults->RayleighScatteringScale*Compression,
+        Defaults->RayleighExponentialDistribution/Compression,Defaults->MieScatteringScale*Compression,
+        Defaults->MieAbsorptionScale*Compression,Defaults->MieExponentialDistribution/Compression};
+    Ground.Apply(*Sky);
+    UE_LOG(LogTemp,Display,TEXT("[HyperSurface] sky=%s radius=%.3f km sunZ=%.3f sunlight=%.3f weather=%d fog=%.3f"),
+        *GetNameSafe(Sky->GetOwner()),Sky->BottomRadius,Climate.DirectionToSun.Z,Climate.Sunlight,
+        int32(Climate.WeatherState),Climate.Fog);
+}
+
 void ANativeTerrainActor::ReleaseMissionCloud()
 {
     if (auto* Layer=MissionCloud.Get())
@@ -87,6 +117,7 @@ void ANativeTerrainActor::ReleaseMissionCloud()
 
 void ANativeTerrainActor::EndPlay(const EEndPlayReason::Type Reason)
 {
+    BindGroundSky(nullptr);
     ReleaseMissionCloud();
     Super::EndPlay(Reason);
 }
@@ -98,6 +129,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     if (!Region)
     {
         ReleaseMissionCloud();
+        BindGroundSky(nullptr);
         ClimateRegion = nullptr;
         ClimateRefresh = 0.;
         Climate = FPlanetClimateSample();
@@ -131,6 +163,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             HyperSurfaceWeather::ApplyLocalClimate(Climate, Live->TemperatureAtPlayerPosition, Live->HumidityAtPlayerPosition);
 
         HyperSurfaceWeather::ApplyForecast(Climate, Region->GetWeather());
+        BindGroundSky(Live ? Live->FindComponentByClass<USkyAtmosphereComponent>() : SurfaceAtmosphere.Get());
 
         auto* Layer=Live ? Live->FindComponentByClass<UVolumetricCloudComponent>() : SurfaceClouds.Get();
         if (Layer!=MissionCloud.Get())
