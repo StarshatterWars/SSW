@@ -142,6 +142,7 @@ bool FSSWOpsEmissionControl::RunTest(const FString&)
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "EscortTactics.h"
+#include "GunneryReport.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScreenSectors,"Starshatter.Operations.ScreenSectors",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FScreenSectors::RunTest(const FString&)
 {
@@ -990,6 +991,10 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
             if (const auto* Event=Area.CombatRecord(N); Event && Event->Kind==SimRegion::ECombatKind::Release) ++Releases;
         Ms.Add((FPlatformTime::Seconds()-Start)*1000.);
     }
+    int32 Credits=0;
+    for (const auto& Pair:Batteries) Credits+=Pair.Value->GetInterceptCount();
+    Test.TestEqual(TEXT("Gunnery mount credits match confirmed interceptions"),Credits,Intercepts);
+    Test.TestTrue(TEXT("Ordnance screen shows Phalanx reserve"),SSWGunnery::Vessel(*Carrier).Contains(TEXT("Phalanx reserve")));
     int Mk7End=0;
     for (const auto& Pair:Batteries)
         if (Pair.Value->Design()->name=="Mk7 Interceptor") Mk7End+=Pair.Value->Ammo();

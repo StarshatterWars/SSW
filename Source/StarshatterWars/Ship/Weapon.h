@@ -57,6 +57,8 @@ public:
     SimShot* NetFireSecondary(SimObject* targ, SimSystem* sub, DWORD objid);
     void               SetTarget(SimObject* t, SimSystem* sub);
     void               SelectTarget();
+    int32 GetInterceptCount() const { return InterceptCount; }
+    void CreditIntercept() { ++InterceptCount; }
     bool IsDefenseCooling() const { return DefenseCooling; }
     float GetDefenseHeat() const { return DefenseHeat; }
     bool               CanTarget(uint32 classification) const;
@@ -176,6 +178,7 @@ protected:
 
     float             refire;
     float DefenseHeat = 0.f;
+    int32 InterceptCount = 0;
     float DefenseHoldRemaining = 0.f;
     bool DefenseCooling = false;
     int               ammo;

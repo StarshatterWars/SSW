@@ -29,6 +29,7 @@
 #include "Sim.h"
 #include "Ship.h"
 #include "SimEvent.h"
+#include "WeaponGroup.h"
 #include "ShipActor.h"
 #include "WorldPresentationScale.h"
 #include "AudioConfig.h"
@@ -347,8 +348,25 @@ bool SimShot::TryIntercept()
             ANSI_TO_TCHAR(design->name.data()), ANSI_TO_TCHAR(Incoming->GetDesignName()), Incoming->GetIdentity(), GetIdentity());
 #endif
     if (owner) {
+        // Compare identities against live mounts. A released shot can outlast its launcher.
+        int32 Station=INDEX_NONE;
+        Ship* LiveOwner=nullptr;
+        if (source_weapon) {
+            for (ListIter<Ship> Ships=GetRegion()->GetShips(); ++Ships;)
+                if (Ships.value()==owner) { LiveOwner=Ships.value(); break; }
+        }
+        if (LiveOwner) {
+            for (ListIter<WeaponGroup> Groups=LiveOwner->GetWeapons(); ++Groups && Station==INDEX_NONE;)
+                for (ListIter<Weapon> Guns=Groups->GetWeapons(); ++Guns;)
+                    if (Guns.value()==source_weapon) {
+                        Guns->CreditIntercept();
+                        Station=Guns->GetIndex();
+                        break;
+                    }
+        }
         if (auto* Stats=ShipStats::Find(owner->GetName())) {
-            const FString Detail=FString::Printf(TEXT("#%d  intercepted by %d"),Incoming->GetIdentity(),GetIdentity());
+            FString Detail=FString::Printf(TEXT("#%d  intercepted by %d"),Incoming->GetIdentity(),GetIdentity());
+            if (Station!=INDEX_NONE) Detail+=FString::Printf(TEXT("  mount %d"),Station);
             Stats->AddEvent(ESimEvent::POINT_DEFENCE,TCHAR_TO_UTF8(*Detail));
         }
     }

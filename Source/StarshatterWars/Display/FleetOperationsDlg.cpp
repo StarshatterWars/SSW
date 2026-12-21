@@ -42,6 +42,8 @@
 #include "TaskforceDlg.h"
 #include "TimerSubsystem.h"
 #include "WeaponGroup.h"
+#include "GunneryReport.h"
+#include "Widgets/Layout/SExpandableArea.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -289,7 +291,19 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
         + SVerticalBox::Slot().AutoHeight().Padding(5)[Broadcasts]
         + SVerticalBox::Slot().FillHeight(1)
         [
-            SNew(SScrollBox) + SScrollBox::Slot().Padding(8)
+            SNew(SScrollBox)
+            + SScrollBox::Slot().Padding(8)
+            [SNew(SExpandableArea).InitiallyCollapsed(true).HeaderContent()
+                [SNew(STextBlock).Text(INVTEXT("Gunnery & Ordnance"))]
+                .BodyContent()[SNew(SOrdnanceReport).Read([]() -> FString {
+                    auto* Player=FleetPlayer();
+                    if (!Player) return TEXT("No active command.");
+                    TArray<FString> Reports;
+                    for (auto* Member : CommandedGroup(*Player))
+                        if (Member && !Member->IsDead()) Reports.Add(SSWGunnery::Vessel(*Member));
+                    return Reports.Num()?FString::Join(Reports,TEXT("\n\n")):FString(TEXT("No assigned vessels."));
+                })]]
+            + SScrollBox::Slot().Padding(8)
             [SNew(STextBlock).Text_UObject(this, &UFleetOperationsDlg::DescribeWatchlist)]
         ]
     ];

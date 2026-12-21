@@ -21,6 +21,7 @@
 #include "InputCoreTypes.h"
 #include "Ship.h"
 #include "WeaponGroup.h"
+#include "GunneryReport.h"
 #include "Weapon.h"
 #include "Shield.h"
 #include "SimContact.h"
@@ -143,6 +144,7 @@ private:
     TMap<int32,FText> CachedReadouts;
     FText CapitalReadout;
     double NextStructureCheck=0,NextReadoutRefresh=0;
+    bool OrdnanceOpen=false;
     int32 Page=0;
     int32 HeldGroup=INDEX_NONE;
 
@@ -305,6 +307,21 @@ private:
         Root->AddSlot().AutoHeight().Padding(8)[SNew(STextBlock).ColorAndOpacity(Blue()).Text_Lambda([this](){
             auto* P=Player();auto* S=P?P->GetSensor():nullptr;
             return Text(S?FString::Printf(TEXT("SENSOR %d   RANGE %.0f KM   EMCON %d"),int(S->GetMode()),S->GetBeamRange()/1000.0,P->GetEMCON()):TEXT("NO SENSOR"));})];
+        if(OrdnanceOpen && !ContactsOnly) {
+            Root->AddSlot().FillHeight(1)[SNew(SScrollBox)+SScrollBox::Slot().Padding(8)
+                [SNew(SOrdnanceReport).Read([this]() -> FString {
+                    auto* Craft=Player();
+                    return Craft ? SSWGunnery::Vessel(*Craft) : FString(TEXT("No active ship."));
+                })]];
+            auto Back=SNew(SHorizontalBox)
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ButtonStyle(&ModernButtons.Cyan).OnClicked_Lambda([this](){
+                    OrdnanceOpen=false;Rebuild();return FReply::Handled();})[ButtonLabel(TEXT("Weapons"))]]
+                +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ButtonStyle(&ModernButtons.Cyan).OnClicked_Lambda([this](){
+                    Close.ExecuteIfBound();return FReply::Handled();})[ButtonLabel(TEXT("Close"))]];
+            if(FooterHost.IsValid()) FooterHost->SetContent(Back);
+            else Root->AddSlot().AutoHeight()[Frame(Back)];
+            return;
+        }
         if(!ContactsOnly && Player() && Player()->IsStarship())
             Root->AddSlot().AutoHeight().Padding(8,0,8,8)
             [SNew(SHorizontalBox)
@@ -402,6 +419,11 @@ private:
                     [SNew(STextBlock).ColorAndOpacity(FLinearColor::White).Text_Lambda([this,I](){auto* G=Group(I);return Text(!G?TEXT("SWEEP"):G->GetSweep()==WeaponsSweep::SWEEP_NONE?TEXT("NONE"):G->GetSweep()==WeaponsSweep::SWEEP_TIGHT?TEXT("TIGHT"):TEXT("WIDE"));})]]];
         }
         auto Footer=SNew(SHorizontalBox)
+          +SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[SNew(SButton)
+            .Visibility(ContactsOnly?EVisibility::Collapsed:EVisibility::Visible)
+            .ButtonStyle(&ModernButtons.Cyan).ContentPadding(FMargin(12,10))
+            .OnClicked_Lambda([this](){StopFire();OrdnanceOpen=true;Rebuild();return FReply::Handled();})
+            [ButtonLabel(TEXT("Ordnance"))]]
           +SHorizontalBox::Slot().AutoWidth()[SNew(SButton).ButtonStyle(&ModernButtons.Cyan).ContentPadding(FMargin(24,10)).IsEnabled(!ContactsOnly && Page>0).OnClicked_Lambda([this](){StopFire();--Page;Rebuild();return FReply::Handled();})[ButtonLabel(TEXT("Previous"))]]
           +SHorizontalBox::Slot().FillWidth(1).HAlign(HAlign_Center)[Label(FString::Printf(TEXT("%d / %d"),Page+1,FMath::Max(1,(Count+3)/4)))]
           +SHorizontalBox::Slot().AutoWidth().Padding(8,0)[SNew(SButton).ButtonStyle(&ModernButtons.Cyan).ContentPadding(FMargin(24,10)).IsEnabled(!ContactsOnly && (Page+1)*4<Count).OnClicked_Lambda([this](){StopFire();++Page;Rebuild();return FReply::Handled();})[ButtonLabel(TEXT("Next"))]]
