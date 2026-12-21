@@ -44,6 +44,7 @@ public:
     static EShieldFacing Incoming(Ship& Hull, SimShot* Shot, const FVector& Impact);
     double FacingLevel(EShieldFacing Face) const;
     FString FacingReport() const;
+    double ReservePercent() const { return 50.*Reserve; }
     void RestoreFacings(const TArray<float>& Values);
     TArray<float> SaveFacings() const;
     void RefreshLevel();
@@ -84,6 +85,9 @@ protected:
     // Fractions of six equal portions of the original capacity.
     float Charge[6]{};
     float Supply = 0.f;
+    // One unit is one full face. Two of eight units are held centrally.
+    float Reserve = 2.f;
+    void Reinforce(double Seconds);
 	bool           shield_capacitor;
 	bool           shield_bubble;
 	float          shield_factor;

@@ -107,6 +107,7 @@ Shield::Shield(const Shield& s)
 	, requested_power_level(0.0f)
 	, deflection_cost(s.deflection_cost)
 {
+    Reserve=shield_capacitor ? 0.f : 2.f;
     if (!shield_capacitor) for (float& V:Charge) V=1.f;
 	power_flags = s.power_flags;
 	energy = 0.0f;
@@ -125,8 +126,10 @@ Shield::~Shield()
 void
 Shield::SetShieldCapacitor(bool c)
 {
-	if (shield_capacitor != c)
+    if (shield_capacitor != c) {
+        Reserve=c ? 0.f : 2.f;
         for (float& V:Charge) V=c ? 0.f : 1.f;
+    }
     shield_capacitor = c;
 
 	if (shield_capacitor) {
@@ -206,47 +209,91 @@ void Shield::RefreshLevel()
 
 FString Shield::FacingReport() const
 {
-    return FString::Printf(TEXT("Shield %%    Bow %.0f    Stern %.0f    Port %.0f    Starboard %.0f    Dorsal %.0f    Ventral %.0f"),
+    return FString::Printf(TEXT("Shield %%    Bow %.0f    Stern %.0f    Port %.0f    Starboard %.0f    Dorsal %.0f    Ventral %.0f    Reserve %.0f"),
         FacingLevel(EShieldFacing::Bow),FacingLevel(EShieldFacing::Stern),FacingLevel(EShieldFacing::Port),
-        FacingLevel(EShieldFacing::Starboard),FacingLevel(EShieldFacing::Dorsal),FacingLevel(EShieldFacing::Ventral));
+        FacingLevel(EShieldFacing::Starboard),FacingLevel(EShieldFacing::Dorsal),FacingLevel(EShieldFacing::Ventral),ReservePercent());
 }
 
 TArray<float> Shield::SaveFacings() const
 {
-    return TArray<float>(Charge,6);
+    TArray<float> Result(Charge,6);
+    Result.Add(.5f*Reserve);
+    return Result;
 }
 
 void Shield::RestoreFacings(const TArray<float>& Values)
 {
-    if (Values.Num()!=6) return;
+    if (Values.Num()!=6 && Values.Num()!=7) return;
     for (float V:Values) if (!FMath::IsFinite(V) || V<0.f || V>1.f) return;
     double Sum=0.;
     for (int I=0;I<6;++I) {Charge[I]=Values[I]; Sum+=Values[I];}
-    if (shield_capacitor) energy=float(capacity*Sum/6.);
+    Reserve=Values.Num()==7 ? 2.f*Values[6] : float(Sum/3.);
+    if (shield_capacitor) energy=float(capacity*(Sum+Reserve)/8.);
     RefreshLevel();
+}
+
+void Shield::Reinforce(double Seconds)
+{
+    // Transfer up to one face per second across all breaches. Split simultaneous
+    // requests proportionally rather than always reinforcing the bow first.
+    float Need[6]{};
+    float Total=0.f;
+    for (int I=0;I<6;++I) {
+        Need[I]=FMath::Max(0.f,1.f-Charge[I]);
+        Total+=Need[I];
+    }
+    if (Total<=UE_SMALL_NUMBER || Seconds<=0.) return;
+    const float Budget=FMath::Min(Total,float(Seconds));
+    const float Shared=FMath::Min(Reserve,Budget);
+    Reserve-=Shared;
+    float Requests[6]{};
+    float Demand[6][6]{};
+    for (int I=0;I<6;++I) {
+        const float Weight=Need[I]/Total;
+        Charge[I]=FMath::Min(1.f,Charge[I]+Shared*Weight);
+        if (Budget<=Shared || Charge[I]>=.75f) continue;
+        const float Want=FMath::Min(.75f-Charge[I],(Budget-Shared)*Weight);
+        float Available=0.f;
+        for (int J=0;J<6;++J)
+            if (I/2!=J/2) Available+=FMath::Max(0.f,Charge[J]-.75f);
+        if (Available<=0.f) continue;
+        for (int J=0;J<6;++J) {
+            if (I/2==J/2) continue; // neither self nor opposite
+            Demand[I][J]=FMath::Max(0.f,Charge[J]-.75f)*FMath::Min(1.f,Want/Available);
+            Requests[J]+=Demand[I][J];
+        }
+    }
+    for (int J=0;J<6;++J) {
+        if (Requests[J]<=0.f) continue;
+        const float Give=FMath::Min(Requests[J],FMath::Max(0.f,Charge[J]-.75f));
+        Charge[J]-=Give;
+        for (int I=0;I<6;++I) Charge[I]+=Give*(Demand[I][J]/Requests[J]);
+    }
 }
 
 void Shield::Distribute(double Delivered,double Seconds)
 {
     if (Game::Paused()) return;
     SimSystem::Distribute(Delivered,Seconds);
-    if (shield_capacitor) {
-        double Total=0.;
-        for (float V:Charge) Total+=V;
-        const double Goal=capacity>0 ? FMath::Clamp(6.*energy/capacity,0.,6.) : 0.;
-        // Distribute only the energy change. Unstruck sectors retain their charge.
-        if (Goal>Total && Total<6.) {
-            const double Gain=(Goal-Total)/(6.-Total);
-            for (float& V:Charge) V+=float((1.-V)*Gain);
-        } else if (Goal<Total) {
-            for (float& V:Charge) V*=float(Goal/Total);
-        }
-    } else {
+    double Total=Reserve;
+    for (float V:Charge) Total+=V;
+    if (!shield_capacitor) {
         Supply=sink_rate>0 ? FMath::Clamp(energy/sink_rate,0.f,1.f) : 0.f;
         energy=0.f;
-        // Direct-powered shields restore a breached face over the normal ten-second ramp.
-        for (float& V:Charge) V=FMath::Min(1.f,V+float(FMath::Max(0.,Seconds)*Supply*.1));
     }
+    const double Goal=shield_capacitor
+        ? (capacity>0 ? FMath::Clamp(8.*energy/capacity,0.,8.) : 0.)
+        : FMath::Min(8.,Total+FMath::Max(0.,Seconds)*Supply*.8);
+    if (Goal>Total && Total<8.) {
+        const double Gain=(Goal-Total)/(8.-Total);
+        for (float& V:Charge) V+=float((1.-V)*Gain);
+        Reserve+=float((2.-Reserve)*Gain);
+    } else if (Goal<Total) {
+        const float Scale=float(Goal/Total);
+        for (float& V:Charge) V*=Scale;
+        Reserve*=Scale;
+    }
+    if (Goal<8. && Goal>0.) Reinforce(Seconds*(shield_capacitor ? power_level : Supply));
     RefreshLevel();
 }
 
@@ -259,7 +306,7 @@ double Shield::DeflectDamage(SimShot* Shot,double Damage,EShieldFacing Face)
     const double Filter=FMath::Clamp(1.-GetShieldFactor()*Pen,0.,1.);
     const double Predicted=Damage*FMath::Pow(Strength,double(shield_curve))*Filter*FMath::Clamp(GetOperatingAvailability(),0.,1.);
     float& V=Charge[static_cast<uint8>(Face)];
-    const double Pool=capacity/6.;
+    const double Pool=capacity/8.;
     if (Pool<=0.) return Damage;
     const double Cost=FMath::Max(0.,double(deflection_cost));
     // A direct generator is rated in watts, not a fixed packet of damage.
@@ -304,6 +351,7 @@ Shield::SetNetShieldLevel(int level)
 	requested_power_level = (float)(level / 100.0);
     power_level = requested_power_level;
     Supply = power_level;
+    Reserve = shield_capacitor ? 2.f*power_level : 2.f;
     for (float& V:Charge) V=shield_capacitor ? power_level : 1.f;
     if (shield_capacitor) energy=capacity*power_level;
     RefreshLevel();

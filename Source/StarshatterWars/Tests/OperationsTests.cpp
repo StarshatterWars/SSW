@@ -162,12 +162,25 @@ bool FSixShieldFaces::RunTest(const FString&)
     const FVector Directions[]={{0,0,1},{0,0,-1},{-1,0,0},{1,0,0},{0,1,0},{0,-1,0}};
     for (int I=0;I<6;++I)
         TestTrue(TEXT("Local facing"),Shield::Facing(Directions[I])==Face(I));
+    Shield ReserveTest(EShieldType::GRAV_SHIELD);
+    ReserveTest.SetShieldCapacitor(true);
+    ReserveTest.SetNetShieldLevel(100);
+    for (int I=0;I<3;++I) {
+        ReserveTest.DeflectDamage(nullptr,5000.,Face::Bow);
+        const double Before=ReserveTest.GetEnergy();
+        ReserveTest.Distribute(0.,1.);
+        TestTrue(TEXT("Transfer conserves power"),FMath::IsNearlyEqual(Before,double(ReserveTest.GetEnergy()),.01));
+        TestTrue(TEXT("Breach reinforced"),ReserveTest.FacingLevel(Face::Bow)>=74.99);
+        TestTrue(TEXT("Opposite charge protected"),ReserveTest.FacingLevel(Face::Stern)>99.99);
+    }
+    TestTrue(TEXT("Reserve exhausted before drawing from sides"),ReserveTest.ReservePercent()<.01);
+    TestTrue(TEXT("Adjacent donor has a protected floor"),ReserveTest.FacingLevel(Face::Port)>=74.99 && ReserveTest.FacingLevel(Face::Port)<99.);
     for (bool Capacitor : {false,true}) {
         Shield Screen(EShieldType::GRAV_SHIELD);
         Screen.SetShieldCapacitor(Capacitor);
         Screen.SetNetShieldLevel(100);
         const double Leak=Screen.DeflectDamage(nullptr,12000.,Face::Bow);
-        const double Expected=Capacitor ? Screen.GetCapacity()/6. : 12000.*(1.-5.*Screen.GetShieldFactor());
+        const double Expected=Capacitor ? Screen.GetCapacity()/8. : 12000.*(1.-5.*Screen.GetShieldFactor());
         TestTrue(TEXT("Fresh emitter versus finite capacitor"),FMath::IsNearlyEqual(12000.-Leak,Expected,.01));
         TestEqual(TEXT("Breach passes damage"),Screen.DeflectDamage(nullptr,100.,Face::Bow),100.);
         TestTrue(TEXT("Turn protects bow"),Screen.DeflectDamage(nullptr,100.,Face::Stern)<100.);
