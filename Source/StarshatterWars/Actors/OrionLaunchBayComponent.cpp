@@ -61,8 +61,76 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 
+#if PLATFORM_WINDOWS
+#include "Windows/WindowsHWrapper.h"
+#endif
+
 namespace
 {
+    // Windows can move the render thread between unlike cores. Respect any
+    // existing process restrictions, never change other processes, and only
+    // restore our mask if nobody replaced it during the walk.
+    void SetRecreationCorePreference(bool bEnter)
+    {
+#if PLATFORM_WINDOWS
+        static TAutoConsoleVariable<int32> PreferFast(TEXT("ssw.Orion.RecPerformanceCores"), 1,
+            TEXT("Use performance cores for enclosed recreation areas on hybrid Windows CPUs."));
+        static DWORD_PTR Applied = 0, Previous = 0;
+        HANDLE Process = ::GetCurrentProcess();
+        DWORD_PTR Allowed = 0, SystemMask = 0;
+        if (!::GetProcessAffinityMask(Process, &Allowed, &SystemMask)) return;
+        if (!bEnter)
+        {
+            if (Applied && Applied == Allowed && !::SetProcessAffinityMask(Process, Previous))
+                UE_LOG(LogTemp, Warning, TEXT("Orion could not restore the game CPU mask"));
+            Applied = 0;
+            return;
+        }
+        if (GIsEditor || Allowed != SystemMask || !PreferFast.GetValueOnGameThread() ||
+            ::GetActiveProcessorGroupCount() != 1) return;
+        ULONG Count = 0;
+        if (!::GetProcessDefaultCpuSets(Process, nullptr, 0, &Count) || Count) return;
+        ULONG Bytes = 0;
+        ::GetSystemCpuSetInformation(nullptr, 0, &Bytes, Process, 0);
+        if (!Bytes || Bytes > 65536) return;
+        TArray<uint8> Data;
+        Data.SetNumUninitialized(Bytes);
+        if (!::GetSystemCpuSetInformation(reinterpret_cast<PSYSTEM_CPU_SET_INFORMATION>(Data.GetData()),
+            Bytes, &Bytes, Process, 0)) return;
+        int32 Best = -1;
+        DWORD_PTR Selected = 0;
+        TSet<int32> Physical;
+        for (ULONG Pos = 0; Pos < Bytes; )
+        {
+            if (Bytes - Pos < sizeof(SYSTEM_CPU_SET_INFORMATION)) return;
+            const auto* Info = reinterpret_cast<const SYSTEM_CPU_SET_INFORMATION*>(Data.GetData() + Pos);
+            if (Info->Size < sizeof(*Info) || Info->Size > Bytes - Pos) return;
+            Pos += Info->Size;
+            if (Info->Type != CpuSetInformation) continue;
+            const auto& Cpu = Info->CpuSet;
+            if (Cpu.Group || Cpu.Allocated || Cpu.LogicalProcessorIndex >= sizeof(DWORD_PTR)*8) return;
+            if (Cpu.EfficiencyClass > Best)
+            {
+                Best = Cpu.EfficiencyClass;
+                Selected = 0;
+                Physical.Reset();
+            }
+            if (Cpu.EfficiencyClass == Best)
+            {
+                Physical.Add(Cpu.CoreIndex);
+                Selected |= DWORD_PTR(1) << Cpu.LogicalProcessorIndex;
+            }
+        }
+        if (Physical.Num() >= 6 && Selected != Allowed && (Selected & Allowed) == Selected &&
+            ::SetProcessAffinityMask(Process, Selected))
+        {
+            Previous = Allowed;
+            Applied = Selected;
+            UE_LOG(LogTemp, Display, TEXT("Orion recreation using %d performance cores"), Physical.Num());
+        }
+#endif
+    }
+
     constexpr double LaunchDeckHeight = -2034.1747;
     TAutoConsoleVariable<int32> StreamFixtures(TEXT("ssw.Orion.StreamFixtures"), 1,
         TEXT("Create carrier layout lights as local cameras enter the areas they illuminate."));
@@ -653,6 +721,18 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         }
         if (RecDividers && FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")))
             UE_LOG(LogTemp, Display, TEXT("OrionRecDividers %s count=%d"), *Finish.ToString(), RecDividers);
+        // Shared interior batches can span the whole ship. Cull small
+        // individual props, never structural, exterior or flight hardware.
+        if (Group.Mesh && !bBayHardware && !Group.bHidden &&
+            Part->GetAttachParent() == WalkInteriorAnchor.Get() && !CollidableTransforms.IsEmpty())
+        {
+            const FVector Extents = Group.Mesh->GetBounds().BoxExtent;
+            const bool bSmall = !CollidableTransforms.ContainsByPredicate([Extents](const FTransform& T)
+            {
+                return (Extents * T.GetScale3D()).GetAbsMax() > 45.;
+            });
+            if (bSmall) Part->SetCullDistances(0, 12000);
+        }
         Part->AddInstances(CollidableTransforms, false, false, false);
         if (Part->GetAttachParent() == WalkInteriorAnchor.Get() && Part->bAffectDynamicIndirectLighting &&
             !Part->bAffectIndirectLightingWhileHidden && GetNetMode() != NM_DedicatedServer)
@@ -813,6 +893,11 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         Label->SetTextRenderColor(Tint ? *Tint : FColor(144, 221, 255));
         Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Label->SetCastShadow(false);
+        // Tiny interior lettering is sub-pixel at ship-scale distances. Keep
+        // large bay titles visible along the full length of their bays.
+        const double LetterHeight = Label->WorldSize * Label->GetRelativeScale3D().GetAbsMax();
+        if (LetterHeight <= 30.)
+            Label->SetCullDistance(FMath::Max(6000., LetterHeight * 650.));
         Label->RegisterComponent();
     }
     UE_LOG(LogTemp, Verbose, TEXT("Fitted %d interior placards"), FittedLabels);
@@ -2381,18 +2466,61 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
     static int32 ActiveRecRooms = 0;
     static const FName RecTag(TEXT("SSWOrionRec"));
     static auto* Grid = IConsoleManager::Get().FindConsoleVariable(TEXT("r.UseClusteredDeferredShading_ToBeRemoved"));
-    const bool bUseGrid = bRecRoom && Grid && RecGrid.GetValueOnGameThread() != 0;
+    const bool bUseGrid = bRecRoom && RecGrid.GetValueOnGameThread() != 0;
     const bool bGridChanged = bRecLighting != bUseGrid;
     if (bGridChanged)
     {
         bRecLighting = bUseGrid;
-        if (!bUseGrid)
+        const bool bTransition = bUseGrid ? ++ActiveRecRooms == 1 : --ActiveRecRooms == 0;
+        if (bTransition)
         {
-            if (--ActiveRecRooms == 0)
-                Grid->Unset(ECVF_SetByGameOverride, RecTag);
+            SetRecreationCorePreference(bUseGrid);
+            // Opaque fittings and emissive screens need no glass refraction
+            // or cinematic effects. Keep the native resolution and virtual shadows.
+            const auto Apply = [bUseGrid](IConsoleVariable* Setting, int32 Value)
+            {
+                if (!Setting) return;
+                if (!bUseGrid)
+                    Setting->Unset(ECVF_SetByGameOverride, RecTag);
+                else if (Setting->GetInt() != Value && (Setting->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
+                    Setting->Set(Value, ECVF_SetByGameOverride, RecTag);
+            };
+            Apply(Grid, 1);
+            auto& Console = IConsoleManager::Get();
+            for (const TCHAR* Key : {TEXT("r.VolumetricFog"), TEXT("r.TranslucencyLightingVolume"),
+                TEXT("r.SSR.Quality"), TEXT("r.DistanceFieldShadowing"), TEXT("r.DistanceFieldAO"),
+                TEXT("r.LightShaftQuality"), TEXT("r.LensFlareQuality"), TEXT("r.MotionBlurQuality"),
+                TEXT("r.DepthOfFieldQuality"), TEXT("r.RefractionQuality")})
+                Apply(Console.FindConsoleVariable(Key), 0);
+            auto* Bloom = Console.FindConsoleVariable(TEXT("r.BloomQuality"));
+            if (!bUseGrid || (Bloom && Bloom->GetInt() > 3)) Apply(Bloom, 3);
+            Apply(Console.FindConsoleVariable(TEXT("r.SSS.HalfRes")), 1);
         }
-        else if (++ActiveRecRooms == 1 && (Grid->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
-            Grid->Set(1, ECVF_SetByGameOverride, RecTag);
+    }
+    // Deck 8/9 windows run along the outboard side. Restore planetary
+    // passes before the player turns towards the glass or exits the room.
+    const bool bInteriorView = bUseGrid && GetWorld()->GetFirstPlayerController() && [&]()
+    {
+        FVector Camera;
+        FRotator Rotation;
+        GetWorld()->GetFirstPlayerController()->GetPlayerViewPoint(Camera, Rotation);
+        const auto& ShipFrame = GetComponentTransform();
+        const double Side = ShipFrame.InverseTransformPosition(Camera).Y;
+        const double Facing = ShipFrame.InverseTransformVectorNoScale(Rotation.Vector()).Y;
+        return FMath::Abs(Side) < 19100. && Facing * FMath::Sign(Side) < .15;
+    }();
+    if (bInteriorView != bRecInteriorView)
+    {
+        bRecInteriorView = bInteriorView;
+        static const FName SkyTag(TEXT("SSWOrionRecSky"));
+        for (const TCHAR* Key : {TEXT("r.VolumetricCloud"), TEXT("r.SkyAtmosphere"), TEXT("r.Water.SingleLayer")})
+        {
+            auto* Setting = IConsoleManager::Get().FindConsoleVariable(Key);
+            if (!Setting) continue;
+            if (!bInteriorView) Setting->Unset(ECVF_SetByGameOverride, SkyTag);
+            else if (Setting->GetInt() && (Setting->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
+                Setting->Set(0, ECVF_SetByGameOverride, SkyTag);
+        }
     }
     const bool bDirectOnly = Eye != nullptr;
     // Single-camera enclosed spaces use direct light. Keep the

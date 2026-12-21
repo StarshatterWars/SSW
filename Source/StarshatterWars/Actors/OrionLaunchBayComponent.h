@@ -420,6 +420,7 @@ private:
     void RefreshFixtureVisibility();
     void RefreshSpineLighting(const FVector* Eye, bool bRecRoom = false);
     bool bRecLighting = false;
+    bool bRecInteriorView = false;
     TArray<TWeakObjectPtr<class ULocalLightComponent>> SpineLightCache;
     TSet<TWeakObjectPtr<class ULocalLightComponent>> SuppressedLights;
     double NextLightDiscovery = 0.;

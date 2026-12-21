@@ -34,6 +34,8 @@ AOrionHatchActor::AOrionHatchActor()
         Part->SetGenerateOverlapEvents(false);
     }
     PositionSignBoxes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PositionSignBoxes->SetCastShadow(false);
+    PositionSignBoxes->SetCullDistance(7000.f);
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SingleFrame(TEXT("/Game/Models/Orion/Hatches/SM_OrionHatch_Single_Frame"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> DoubleFrame(TEXT("/Game/Models/Orion/Hatches/SM_OrionHatch_Double_Frame"));
@@ -59,6 +61,7 @@ AOrionHatchActor::AOrionHatchActor()
         Sign->SetHorizontalAlignment(EHTA_Center);
         Sign->SetVerticalAlignment(EVRTA_TextCenter);
         Sign->SetWorldSize(4.f);
+        Sign->SetCastShadow(false);
         Sign->SetCullDistance(5000.f);
         Sign->SetTextRenderColor(FColor(104, 213, 235));
     }
