@@ -59,6 +59,7 @@ AOrionHatchActor::AOrionHatchActor()
         Sign->SetHorizontalAlignment(EHTA_Center);
         Sign->SetVerticalAlignment(EVRTA_TextCenter);
         Sign->SetWorldSize(4.f);
+        Sign->SetCullDistance(5000.f);
         Sign->SetTextRenderColor(FColor(104, 213, 235));
     }
 }

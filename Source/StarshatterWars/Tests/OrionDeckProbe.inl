@@ -3,6 +3,7 @@
 #include "Camera/CameraActor.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Components/LocalLightComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "../Actors/OrionOfficerQuarters.h"
 #include "GameFramework/PlayerController.h"
@@ -163,6 +164,36 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 UE_LOG(LogTemp,Display,TEXT("OrionWork mean game=%.2f render=%.2f GPU=%.2f ms"),Work.X,Work.Y,Work.Z);
                 Work = FVector::ZeroVector;
                 Previous=0.; Miss=0; Samples.Reset();
+                // Snapshot after timing, never inside the sample interval.
+                if (FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")))
+                {
+                    FVector Eye;
+                    FRotator Facing;
+                    PC->GetPlayerViewPoint(Eye, Facing);
+                    TMap<FName, FIntVector> Inventory;
+                    for (TActorIterator<AActor> Actor(W); Actor; ++Actor)
+                    {
+                        if (Actor->IsHidden()) continue;
+                        auto& Counts = Inventory.FindOrAdd(Actor->GetClass()->GetFName(), FIntVector::ZeroValue);
+                        for (auto* Part : TInlineComponentArray<USceneComponent*>(*Actor))
+                        {
+                            if (!Part->IsRegistered() || Part->bHiddenInGame || !Part->IsVisible()) continue;
+                            if (auto* Lamp = Cast<ULocalLightComponent>(Part))
+                            {
+                                if (Lamp->Intensity > 0.) ++Counts.X;
+                            }
+                            else if (auto* Mesh = Cast<UPrimitiveComponent>(Part))
+                            {
+                                if (Mesh->Bounds.GetBox().ComputeSquaredDistanceToPoint(Eye) < 12000.*12000.) ++Counts.Y;
+                                if (W->GetTimeSeconds()-Mesh->GetLastRenderTimeOnScreen() < .2) ++Counts.Z;
+                            }
+                        }
+                    }
+                    for (const auto& Pair : Inventory)
+                        if (Pair.Value.X || Pair.Value.Y > 30 || Pair.Value.Z > 8)
+                            UE_LOG(LogTemp, Display, TEXT("OrionDraw %s lights=%d near=%d recent=%d"),
+                                *Pair.Key.ToString(), Pair.Value.X, Pair.Value.Y, Pair.Value.Z);
+                }
             }
             if (OnlyLeg>=0 && Elapsed>=7+SlotLength+(Deck==2 && OnlyLeg==2 ? 2 : 0)) { PC->ConsoleCommand(TEXT("quit")); return false; }
             if (Last==T) return true;

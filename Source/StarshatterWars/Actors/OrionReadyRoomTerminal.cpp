@@ -225,6 +225,11 @@ TSharedRef<SWidget> AOrionReadyRoomTerminal::FrameWallDisplay(TSharedRef<SWidget
 void AOrionReadyRoomTerminal::BeginPlay()
 {
     Super::BeginPlay();
+    // Keep the housing and collision in place. Skip distant text and widget
+    // primitives beyond the display's own active range plus approach margin.
+    const float DetailRange = FMath::Max(6000.f, DisplayRange + 500.f);
+    Display->SetCullDistance(DetailRange);
+    FrameTitle->SetCullDistance(DetailRange);
     if (Screen >= EOrionReadyRoomScreen::BridgeRadar && Screen <= EOrionReadyRoomScreen::BridgeSensors)
     {
         bDisplayOnly = true;
@@ -589,6 +594,18 @@ void AOrionReadyRoomTerminal::UpdateLiveDisplay(Ship* Pilot)
     constexpr float ChartRange = 3000.f;
     const bool bChart = Screen == EOrionReadyRoomScreen::System ||
         Screen == EOrionReadyRoomScreen::Region || Screen == EOrionReadyRoomScreen::SectorOOB;
+    // Initial construction still fills the board. Skip later background
+    // rebuilds of distant ship-owned displays, including fleet radar queries.
+    // Explicitly ranged charts must keep receiving their deactivation update.
+    if (!bChart && DisplayRange <= 0.f && HasActorBegunPlay() && GetOwner() &&
+        GetNetMode() == NM_Standalone && GetWorld()->GetNumPlayerControllers() == 1)
+    {
+        const auto* LocalPC = GetWorld()->GetFirstPlayerController();
+        if (LocalPC && LocalPC->PlayerCameraManager &&
+            FVector::DistSquared(LocalPC->PlayerCameraManager->GetCameraLocation(), GetActorLocation()) >
+                FMath::Square(7000.))
+            return;
+    }
     const float ActiveRange = DisplayRange > 0.f ? DisplayRange : (bChart ? ChartRange : 0.f);
     const APlayerController* Controller = ActiveRange > 0.f ? GetWorld()->GetFirstPlayerController() : nullptr;
     const APlayerCameraManager* Camera = Controller ? Controller->PlayerCameraManager : nullptr;

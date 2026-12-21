@@ -418,7 +418,8 @@ private:
     void RefreshPlayerBerth();
     void UpdateInteriorRooms();
     void RefreshFixtureVisibility();
-    void RefreshSpineLighting(const FVector* Eye);
+    void RefreshSpineLighting(const FVector* Eye, bool bRecRoom = false);
+    bool bRecLighting = false;
     TArray<TWeakObjectPtr<class ULocalLightComponent>> SpineLightCache;
     TSet<TWeakObjectPtr<class ULocalLightComponent>> SuppressedLights;
     double NextLightDiscovery = 0.;
