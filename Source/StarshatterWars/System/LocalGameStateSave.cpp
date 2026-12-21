@@ -47,7 +47,11 @@ void FLocalWorldStateCodec::Capture(Sim& Simulation,ULocalUniverseState& Out)
             Row.Position=Vessel->GetLocation();Row.Velocity=Vessel->GetVelocity();Row.Forward=Vessel->GetHeading();Row.Up=Vessel->GetLiftLine();Row.Right=Vessel->GetBeamLine();Row.Throttle=Vessel->GetThrottle();
             Row.FlightPhase=static_cast<int32>(Vessel->GetFlightPhase());if(auto* Carrier=Vessel->GetCarrier()){Row.Carrier=UTF8_TO_TCHAR(Carrier->GetName());for(int32 I=0;I<Carrier->NumFlightDecks();++I)if(Carrier->GetFlightDeck(I)==Vessel->GetDock())Row.Deck=I;}
             FGuid::ParseExact(Vessel->GetCargoInventoryKey().ToString().Right(32),EGuidFormats::Digits,Row.CargoId);
-            FOwnedHullCondition::Capture(*Vessel,Row.Condition);if(Vessel->GetShield())Row.Shield=FMath::RoundToInt(Vessel->GetShield()->GetShieldLevel());
+            FOwnedHullCondition::Capture(*Vessel,Row.Condition);if(auto* Screen=Vessel->GetShield()) {
+                Row.Shield=FMath::RoundToInt(Screen->GetShieldLevel());
+                Row.ShieldPower=FMath::RoundToInt(Screen->GetPowerLevel());
+                Row.ShieldFacings=Screen->SaveFacings();
+            }
             for(ListIter<WeaponGroup> Groups=Vessel->GetWeapons();++Groups;)for(ListIter<Weapon> Weapons=Groups->GetWeapons();++Weapons;)Row.Ammo.Add(Weapons->Ammo());
             for(ListIter<PowerSource> Reactors=Vessel->GetReactors();++Reactors;)Row.Fuel.Add(Reactors->GetCapacity());
             Row.bHasFlightPlan=true;
@@ -105,7 +109,10 @@ bool FLocalWorldStateCodec::Restore(Sim& Simulation,const ULocalUniverseState& I
         Vessel->SetMagazineIssue(Row.bMagazineIssue);
         int32 Index=0;for(ListIter<WeaponGroup> Groups=Vessel->GetWeapons();++Groups;)for(ListIter<Weapon> Weapons=Groups->GetWeapons();++Weapons;)if(Row.Ammo.IsValidIndex(Index))Weapons->SetAmmo(FMath::Max(0,Row.Ammo[Index++]));
         Index=0;for(ListIter<PowerSource> Reactors=Vessel->GetReactors();++Reactors;)if(Row.Fuel.IsValidIndex(Index))Reactors->SetCapacity(FMath::Clamp(Row.Fuel[Index++],0.0,100.0));
-        if(Vessel->GetShield())Vessel->GetShield()->SetNetShieldLevel(FMath::Clamp(Row.Shield,0,100));
+        if(auto* Screen=Vessel->GetShield()) {
+            Screen->SetNetShieldLevel(Row.ShieldPower>=0 ? Row.ShieldPower : Row.Shield);
+            Screen->RestoreFacings(Row.ShieldFacings);
+        }
         if(Row.bHasFlightPlan)
         {
             MissionElement* AuthoredElement=nullptr;

@@ -20,7 +20,8 @@
 #include "SimSystem.h"
 #include "GameStructs_System.h"
 
-// No FVector/Geometry usage required in this header; keep Unreal includes out.
+class Ship;
+enum class EShieldFacing : uint8 { Bow, Stern, Port, Starboard, Dorsal, Ventral };
 
 // +--------------------------------------------------------------------+
 
@@ -38,7 +39,14 @@ public:
 	virtual ~Shield();
 
 	virtual void   ExecFrame(double seconds);
-	double         DeflectDamage(SimShot* shot, double shot_damage);
+	double         DeflectDamage(SimShot* shot, double shot_damage, EShieldFacing Face=EShieldFacing::Bow);
+    static EShieldFacing Facing(const FVector& Local);
+    static EShieldFacing Incoming(Ship& Hull, SimShot* Shot, const FVector& Impact);
+    double FacingLevel(EShieldFacing Face) const;
+    FString FacingReport() const;
+    void RestoreFacings(const TArray<float>& Values);
+    TArray<float> SaveFacings() const;
+    void RefreshLevel();
 
 	double         GetShieldLevel()              const { return shield_level * 100; }
 	double         GetShieldFactor()             const { return shield_factor; }
@@ -73,6 +81,9 @@ public:
 	virtual void   DoEMCON(int emcon);
 
 protected:
+    // Fractions of six equal portions of the original capacity.
+    float Charge[6]{};
+    float Supply = 0.f;
 	bool           shield_capacitor;
 	bool           shield_bubble;
 	float          shield_factor;

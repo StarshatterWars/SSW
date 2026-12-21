@@ -20,6 +20,7 @@
 #include "Logging/LogMacros.h"
 
 #include "SimShot.h"
+#include "Ship.h"
 #include "WeaponDesign.h"
 #include "Game.h"
 #include "GameStructs_System.h"
@@ -49,6 +50,7 @@ Shield::Shield(EShieldType shield_type)
 	, requested_power_level(0.0f)
 	, deflection_cost(1.0f)
 {
+    for (float& V:Charge) V=1.f;
 	const int32 ShieldIndex = static_cast<int32>(shield_type);
 
 	if (name.length() == 0)
@@ -105,6 +107,7 @@ Shield::Shield(const Shield& s)
 	, requested_power_level(0.0f)
 	, deflection_cost(s.deflection_cost)
 {
+    if (!shield_capacitor) for (float& V:Charge) V=1.f;
 	power_flags = s.power_flags;
 	energy = 0.0f;
 	power_level = 0.0f;
@@ -122,7 +125,9 @@ Shield::~Shield()
 void
 Shield::SetShieldCapacitor(bool c)
 {
-	shield_capacitor = c;
+	if (shield_capacitor != c)
+        for (float& V:Charge) V=c ? 0.f : 1.f;
+    shield_capacitor = c;
 
 	if (shield_capacitor) {
 		power_flags = POWER_CRITICAL;
@@ -156,76 +161,113 @@ Shield::ExecFrame(double seconds)
 
 	if (power_level < 0.01f && !shield_capacitor) {
 		shield_level = 0.0f;
+        Supply = 0.f;
 		energy = 0.0f;
 	}
 }
 
 // +----------------------------------------------------------------------+
 
-void
-Shield::Distribute(double delivered_energy, double seconds)
+EShieldFacing Shield::Facing(const FVector& Local)
 {
-	SimSystem::Distribute(delivered_energy, seconds);
-
-	if (shield_capacitor) {
-		if (shield_cutoff > 0 && shield_cutoff < 0.999f) {
-			float cutoff = shield_cutoff * capacity;
-
-			if (energy > cutoff)
-				shield_level = (energy - cutoff) / (capacity - cutoff);
-			else
-				shield_level = 0.0f;
-		}
-		else {
-			shield_level = energy / capacity;
-		}
-	}
-	else {
-		shield_level = energy / sink_rate;
-		energy = 0.0f;
-	}
-
-	if (shield_level < 0)
-		shield_level = 0;
+    const FVector Size=Local.GetAbs();
+    if (Size.Z>=Size.X && Size.Z>=Size.Y) return Local.Z>=0 ? EShieldFacing::Bow : EShieldFacing::Stern;
+    if (Size.X>=Size.Y) return Local.X>=0 ? EShieldFacing::Starboard : EShieldFacing::Port;
+    return Local.Y>=0 ? EShieldFacing::Dorsal : EShieldFacing::Ventral;
 }
 
-// +--------------------------------------------------------------------+
-
-double
-Shield::DeflectDamage(SimShot* shot, double damage)
+EShieldFacing Shield::Incoming(Ship& Hull,SimShot* Shot,const FVector& Impact)
 {
-	double filter = 1.0;
-	double penetration = 5.0;
-	double leak = 0.0;
-
-	if (shot)
-		penetration = shot->GetDesign()->GetPenetration();
-
-	filter = 1.0 - GetShieldFactor() * penetration;
-
-	if (filter < 0.0)      filter = 0.0;
-	else if (filter > 1.0) filter = 1.0;
-
-	if (shield_capacitor) {
-		if (shield_cutoff > 0 && shield_level < 1e-6f) {
-			leak = damage;
-			energy -= (float)(damage * deflection_cost);
-		}
-		else {
-			leak = damage * (1.0 - FMath::Pow((double)shield_level, (double)shield_curve) * filter * FMath::Clamp(GetOperatingAvailability(), 0.0, 1.0));
-
-			const double deflected = damage - leak;
-			energy -= (float)(deflected * deflection_cost);
-		}
-	}
-	else {
-		leak = damage * (1.0 - FMath::Pow((double)shield_level, (double)shield_curve) * filter * FMath::Clamp(GetOperatingAvailability(), 0.0, 1.0));
-	}
-
-	return leak;
+    FVector Approach=Impact-Hull.GetLocation();
+    if (Shot) {
+        const FVector From=Shot->IsBeam() ? Shot->GetOrigin()-Shot->GetLocation() :
+            Hull.GetVelocity()-Shot->GetVelocity();
+        if (!From.IsNearlyZero()) Approach=From;
+    }
+    const auto& Frame=Hull.GetCam();
+    return Facing(FVector(FVector::DotProduct(Approach,Frame.vrt()),FVector::DotProduct(Approach,Frame.vup()),
+        FVector::DotProduct(Approach,Frame.vpn())));
 }
 
-// +--------------------------------------------------------------------+
+double Shield::FacingLevel(EShieldFacing Face) const
+{
+    const float Raw=Charge[static_cast<uint8>(Face)];
+    if (!shield_capacitor) return 100.*FMath::Min(Supply,Raw);
+    const double Cut=shield_cutoff>0 && shield_cutoff<.999f ? shield_cutoff : 0.;
+    return 100.*FMath::Max(0.,(Raw-Cut)/(1.-Cut));
+}
+
+void Shield::RefreshLevel()
+{
+    double Sum=0.;
+    for (int I=0;I<6;++I) Sum+=FacingLevel(EShieldFacing(I));
+    shield_level=float(Sum/600.);
+}
+
+FString Shield::FacingReport() const
+{
+    return FString::Printf(TEXT("Shield %%    Bow %.0f    Stern %.0f    Port %.0f    Starboard %.0f    Dorsal %.0f    Ventral %.0f"),
+        FacingLevel(EShieldFacing::Bow),FacingLevel(EShieldFacing::Stern),FacingLevel(EShieldFacing::Port),
+        FacingLevel(EShieldFacing::Starboard),FacingLevel(EShieldFacing::Dorsal),FacingLevel(EShieldFacing::Ventral));
+}
+
+TArray<float> Shield::SaveFacings() const
+{
+    return TArray<float>(Charge,6);
+}
+
+void Shield::RestoreFacings(const TArray<float>& Values)
+{
+    if (Values.Num()!=6) return;
+    for (float V:Values) if (!FMath::IsFinite(V) || V<0.f || V>1.f) return;
+    double Sum=0.;
+    for (int I=0;I<6;++I) {Charge[I]=Values[I]; Sum+=Values[I];}
+    if (shield_capacitor) energy=float(capacity*Sum/6.);
+    RefreshLevel();
+}
+
+void Shield::Distribute(double Delivered,double Seconds)
+{
+    if (Game::Paused()) return;
+    SimSystem::Distribute(Delivered,Seconds);
+    if (shield_capacitor) {
+        double Total=0.;
+        for (float V:Charge) Total+=V;
+        const double Goal=capacity>0 ? FMath::Clamp(6.*energy/capacity,0.,6.) : 0.;
+        // Distribute only the energy change. Unstruck sectors retain their charge.
+        if (Goal>Total && Total<6.) {
+            const double Gain=(Goal-Total)/(6.-Total);
+            for (float& V:Charge) V+=float((1.-V)*Gain);
+        } else if (Goal<Total) {
+            for (float& V:Charge) V*=float(Goal/Total);
+        }
+    } else {
+        Supply=sink_rate>0 ? FMath::Clamp(energy/sink_rate,0.f,1.f) : 0.f;
+        energy=0.f;
+        // Direct-powered shields restore a breached face over the normal ten-second ramp.
+        for (float& V:Charge) V=FMath::Min(1.f,V+float(FMath::Max(0.,Seconds)*Supply*.1));
+    }
+    RefreshLevel();
+}
+
+double Shield::DeflectDamage(SimShot* Shot,double Damage,EShieldFacing Face)
+{
+    if (Damage<=0.) return Damage;
+    const double Strength=FacingLevel(Face)*.01;
+    if (Strength<=0.) return Damage;
+    const double Pen=Shot && Shot->GetDesign() ? Shot->GetDesign()->GetPenetration() : 5.;
+    const double Filter=FMath::Clamp(1.-GetShieldFactor()*Pen,0.,1.);
+    const double Predicted=Damage*FMath::Pow(Strength,double(shield_curve))*Filter*FMath::Clamp(GetOperatingAvailability(),0.,1.);
+    float& V=Charge[static_cast<uint8>(Face)];
+    const double Pool=capacity/6.;
+    if (Pool<=0.) return Damage;
+    const double Cost=FMath::Max(0.,double(deflection_cost));
+    const double Absorbed=Cost>0. ? FMath::Min(Predicted,V*Pool/Cost) : Predicted;
+    V=float(FMath::Max(0.,V-Absorbed*Cost/Pool));
+    if (shield_capacitor) energy=FMath::Max(0.f,energy-float(Absorbed*Cost));
+    RefreshLevel();
+    return Damage-Absorbed;
+}
 
 void
 Shield::SetPowerLevel(double level)
@@ -255,7 +297,11 @@ Shield::SetNetShieldLevel(int level)
 	else if (level < 0)   level = 0;
 
 	requested_power_level = (float)(level / 100.0);
-	power_level = requested_power_level;
+    power_level = requested_power_level;
+    Supply = power_level;
+    for (float& V:Charge) V=shield_capacitor ? power_level : 1.f;
+    if (shield_capacitor) energy=capacity*power_level;
+    RefreshLevel();
 }
 
 void

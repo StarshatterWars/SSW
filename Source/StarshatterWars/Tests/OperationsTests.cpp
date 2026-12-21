@@ -143,6 +143,44 @@ bool FSSWOpsEmissionControl::RunTest(const FString&)
 #include "Misc/AutomationTest.h"
 #include "EscortTactics.h"
 #include "GunneryReport.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSixShieldFaces,"Starshatter.Operations.ShieldFacings",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSixShieldFaces::RunTest(const FString&)
+{
+    using Face=EShieldFacing;
+    ShipDesign Hull;
+    Hull.type=static_cast<int>(CLASSIFICATION::FIGHTER);
+    Hull.radius=10.;
+    Ship Vessel("Turning ship","",&Hull,1,0,nullptr,false);
+    Camera Frame;
+    Vessel.CloneCam(Frame);
+    const FVector FixedSource=Vessel.GetLocation()+Frame.vpn()*1000.;
+    TestTrue(TEXT("Threat initially faces bow"),Shield::Incoming(Vessel,nullptr,FixedSource)==Face::Bow);
+    Frame.Yaw(PI);
+    Vessel.CloneCam(Frame);
+    TestTrue(TEXT("Half turn brings stern to same threat"),Shield::Incoming(Vessel,nullptr,FixedSource)==Face::Stern);
+    const FVector Directions[]={{0,0,1},{0,0,-1},{-1,0,0},{1,0,0},{0,1,0},{0,-1,0}};
+    for (int I=0;I<6;++I)
+        TestTrue(TEXT("Local facing"),Shield::Facing(Directions[I])==Face(I));
+    for (bool Capacitor : {false,true}) {
+        Shield Screen(EShieldType::GRAV_SHIELD);
+        Screen.SetShieldCapacitor(Capacitor);
+        Screen.SetNetShieldLevel(100);
+        const double Leak=Screen.DeflectDamage(nullptr,12000.,Face::Bow);
+        TestTrue(TEXT("Only one sixth can absorb"),FMath::IsNearlyEqual(12000.-Leak,Screen.GetCapacity()/6.,.01));
+        TestEqual(TEXT("Breach passes damage"),Screen.DeflectDamage(nullptr,100.,Face::Bow),100.);
+        TestTrue(TEXT("Turn protects bow"),Screen.DeflectDamage(nullptr,100.,Face::Stern)<100.);
+        TestEqual(TEXT("Side remains at full level"),Screen.FacingLevel(Face::Port),100.);
+        Shield Restored(EShieldType::GRAV_SHIELD);
+        Restored.SetShieldCapacitor(Capacitor);
+        Restored.SetNetShieldLevel(100);
+        Restored.RestoreFacings(Screen.SaveFacings());
+        TestTrue(TEXT("All six faces round trip"),Restored.SaveFacings()==Screen.SaveFacings());
+        Restored.RestoreFacings({.5f});
+        TestTrue(TEXT("Ignore malformed save"),Restored.SaveFacings()==Screen.SaveFacings());
+    }
+    return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScreenSectors,"Starshatter.Operations.ScreenSectors",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FScreenSectors::RunTest(const FString&)
 {

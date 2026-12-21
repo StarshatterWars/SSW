@@ -43,6 +43,8 @@ struct FLocalShipState
     UPROPERTY(SaveGame) FVector Forward=FVector::ForwardVector;
     UPROPERTY(SaveGame) double Throttle=0;
     UPROPERTY(SaveGame) int32 Shield=0;
+    UPROPERTY(SaveGame) TArray<float> ShieldFacings;
+    UPROPERTY(SaveGame) int32 ShieldPower=-1;
     UPROPERTY(SaveGame) FPlayerHangarShip Condition;
     UPROPERTY(SaveGame) TArray<int32> Ammo;
     UPROPERTY(SaveGame) bool bMagazineIssue = false;

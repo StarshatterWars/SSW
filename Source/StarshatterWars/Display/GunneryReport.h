@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Ship.h"
+#include "Shield.h"
 #include "Weapon.h"
 #include "WeaponDesign.h"
 #include "WeaponGroup.h"
@@ -36,8 +37,9 @@ namespace SSWGunnery
                 Rows.Add(Mount(*Gun.value()));
             }
         }
+        if (auto* Screen=Hull.GetShield()) Rows.Insert(Screen->FacingReport(),0);
         return FString::Printf(TEXT("%hs     /     %d mounts     /     %d intercepts     /     Phalanx reserve %d\n%s"),
-            Hull.GetName(),Rows.Num(),Hits,Reserve,Rows.IsEmpty()?TEXT("No weapons fitted"):*FString::Join(Rows,TEXT("\n")));
+            Hull.GetName(),Rows.Num()-(Hull.GetShield()?1:0),Hits,Reserve,Rows.IsEmpty()?TEXT("No weapons fitted"):*FString::Join(Rows,TEXT("\n")));
     }
 }
 

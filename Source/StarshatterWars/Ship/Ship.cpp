@@ -2854,7 +2854,7 @@ Ship::HitBy(SimShot* Shot, FVector& Impact)
 					if (DamageScale < 0.0)
 						DamageScale = 0.0;
 
-					if (GetShieldStrength() > 5) {
+					if (shield && shield->FacingLevel(Shield::Incoming(*this,Shot,ShotLoc)) > 5.) {
 						HullImpact = Impact = ShotLoc;
 
 						if (Shot->Damage() > 0) {
@@ -3061,7 +3061,8 @@ Ship::CheckShotIntersection(SimShot* shot, FVector& ipt, FVector& hpt, Weapon** 
 		easy = shipAI->GetAILevel() < 2;
 	}
 
-	if (shieldRep && GetShieldStrength() > 5) {
+	const bool Covered = shield && shield->FacingLevel(Shield::Incoming(*this,shot,shot_loc)) > 5.;
+    if (shieldRep && Covered) {
 		if (shieldRep->CheckRayIntersection(shot_org, shot_vpn, shot_len, shield_impact)) {
 			hit_type = HIT_SHIELD;
 			closest = shield_impact;
@@ -3095,7 +3096,7 @@ Ship::CheckShotIntersection(SimShot* shot, FVector& ipt, FVector& hpt, Weapon** 
         hit_hull=MeshCollision::RaySphere(shot_org,shot_vpn,shot_len,GetLocation(),GetRadius(),hull_impact);
     }
 	if (hit_hull) {
-		if (GetShieldStrength() > 5 && !shieldRep)
+		if (Covered && !shieldRep)
 			hit_type = HIT_SHIELD;
 
 		hit_type = hit_type | HIT_HULL;
@@ -6857,12 +6858,14 @@ Ship::InflictDamage(double damage, SimShot* shot, int hit_type, FVector impact)
 	if (impact == FVector::ZeroVector)
 		impact = GetLocation();
 
-	if (hit_shield && GetShieldStrength() > 0) {
-        hull_damage = shield->DeflectDamage(shot, damage);
+	if (hit_shield && shield) {
+        const auto Facing = Shield::Incoming(*this,shot,impact);
+        hull_damage = shield->DeflectDamage(shot, damage, Facing);
 #if WITH_EDITOR
         if (shot && shot->IsMissile() && FParse::Param(FCommandLine::Get(),TEXT("SSWOrionSalvo")))
-            UE_LOG(LogTemp,Display,TEXT("[SalvoShield] ship=%hs id=%d strength=%d input=%.2f absorbed=%.2f leak=%.2f"),
-                GetName(),shot->GetIdentity(),GetShieldStrength(),damage,damage-hull_damage,hull_damage);
+            UE_LOG(LogTemp,Display,TEXT("[SalvoShield] ship=%hs id=%d strength=%d input=%.2f absorbed=%.2f leak=%.2f sector=%d remaining=%.2f"),
+                GetName(),shot->GetIdentity(),GetShieldStrength(),damage,damage-hull_damage,hull_damage,
+                int32(Facing),shield->FacingLevel(Facing));
 #endif
         if (shot && hull_damage < damage)
             if (auto* Visual = Cast<ACapitalShipActor>(GetNativePresentation()))
