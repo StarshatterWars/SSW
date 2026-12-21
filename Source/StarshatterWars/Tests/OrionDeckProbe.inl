@@ -1,6 +1,9 @@
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
 #include "CoreMinimal.h"
 #include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Animation/AnimSingleNodeInstance.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Components/LocalLightComponent.h"
@@ -42,13 +45,13 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
         int32 Deck = 0;
         if (FParse::Value(FCommandLine::Get(), TEXT("OrionWalkDeck="), Deck) && (Deck < 1 || Deck > 14)) return;
         const bool SurveyRooms=FParse::Param(FCommandLine::Get(),TEXT("OrionSurvey"));
-        if (SurveyRooms && (Deck<1 || Deck>5)) return;
+        if (SurveyRooms && (Deck<1 || (Deck>5 && (Deck<9 || Deck>11)))) return;
         int32 OnlyLeg = INDEX_NONE;
         FParse::Value(FCommandLine::Get(), TEXT("OrionSingleLeg="), OnlyLeg);
         const bool WindowsOnly = Deck == 2 && FParse::Param(FCommandLine::Get(), TEXT("OrionWindowsOnly"));
         const bool Bays = Deck == 12 || Deck == 14 || (Deck == 13 && FParse::Param(FCommandLine::Get(), TEXT("OrionBaysOnly")));
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Deck, SurveyRooms, Bays, WindowsOnly, OnlyLeg, CommandCamera=FOrionCommandReview{}, Menu=0., WaitStart=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
+            [Deck, SurveyRooms, Bays, WindowsOnly, OnlyLeg, MessCamera=TWeakObjectPtr<ACameraActor>{}, CommandCamera=FOrionCommandReview{}, Menu=0., WaitStart=0., Start=0., Last=-1, Previous=0., Miss=0, Work=FVector::ZeroVector, Samples=TArray<double>()](float) mutable {
             UWorld* W = GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
             const double Now = FPlatformTime::Seconds();
@@ -114,6 +117,73 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                 M->QueueInstantMovementEffect(E);
             };
 #include "OrionEngineeringWalk.inl"
+            // Isolated launcher survey only. Inspect the actual streamed room,
+            // its runtime animation clocks and the meshes owned by each diner.
+            if (SurveyRooms && Deck>=9 && Deck<=11)
+            {
+                if (Elapsed==Last) return true;
+                Last=Elapsed;
+                if (Elapsed<6) return true;
+                const FVector Stop = Deck==9 ? FVector(-52100,-525,1830) :
+                    Deck==10 ? FVector(38300,-525,185.825) : FVector(-44500,1330,-234.175);
+                if (Elapsed==6 || (Elapsed==7 && FVector::Dist2D(Pos,Stop)>160.))
+                    Place(Stop.X,Stop.Y,Stop.Z,Deck==11 ? 180. : -90.);
+                if (Elapsed>=24)
+                {
+                    UE_LOG(LogTemp,Display,TEXT("OrionMess end deck=%d"),Deck);
+                    PC->ConsoleCommand(TEXT("quit"));
+                    return false;
+                }
+                if (Elapsed<10) return true;
+                AOrionOfficerQuarters* Mess=nullptr;
+                double Nearest=2000.;
+                for (TActorIterator<AOrionOfficerQuarters> It(W);It;++It)
+                {
+                    if (It->IsHidden() || It->DutySeats.Num()<4) continue;
+                    const double Dist=FVector::Dist(It->GetActorLocation(),P->GetActorLocation());
+                    if (Dist<Nearest) { Nearest=Dist; Mess=*It; }
+                }
+                if (!Mess) { UE_LOG(LogTemp,Display,TEXT("OrionMess waiting %s"),*Pos.ToString()); return true; }
+                TArray<AActor*> Staff;
+                Mess->GetAttachedActors(Staff);
+                int32 Trays=0,Food=0;
+                for (auto* Person : Staff)
+                {
+                    auto* Driver=FindObjectFast<USkeletalMeshComponent>(Person,TEXT("OrionLocomotionDriver"));
+                    if (!Driver || Driver->GetAnimationMode()!=EAnimationMode::AnimationSingleNode) continue;
+                    auto* Node=Driver->GetSingleNodeInstance();
+                    if (Node && Node->GetCurrentAsset())
+                        UE_LOG(LogTemp,Display,TEXT("OrionMess t=%d actor=%s clip=%s time=%.3f"),
+                            Elapsed,*Person->GetName(),*Node->GetCurrentAsset()->GetName(),Node->GetCurrentTime());
+                    for (auto* Item : TInlineComponentArray<UStaticMeshComponent*>(Person))
+                    {
+                        if (!Item->IsRegistered() || !Item->IsVisible() || !Item->GetStaticMesh()) continue;
+                        const FName Model=Item->GetStaticMesh()->GetFName();
+                        if (Model==TEXT("SM_FoodTray")) ++Trays;
+                        if (Model==TEXT("SM_Meat_Steak_Grilled") || Model==TEXT("SM_Bread") ||
+                            Model==TEXT("SM_Apple") || Model==TEXT("SM_Orange")) ++Food;
+                    }
+                }
+                UE_LOG(LogTemp,Display,TEXT("OrionMess deck=%d t=%d trays=%d food=%d room=%s"),
+                    Deck,Elapsed,Trays,Food,*Mess->GetName());
+                if (!MessCamera.IsValid()) MessCamera=W->SpawnActor<ACameraActor>();
+                if (!MessCamera.IsValid()) return true;
+                const bool Kitchen=Elapsed<18;
+                const double Back=Deck==9 ? 1090. : Deck==10 ? 1040. : 945.;
+                const FVector Seat=Mess->DutySeats[0];
+                const FVector Aim=Kitchen ? FVector(-134.,Back-145.,118.) : FVector(Seat.X,Seat.Y+86.,90.);
+                const FVector From=Kitchen ? FVector(Elapsed<15 ? 87. : -332.,Back-252.,181.) :
+                    Aim+FVector(Elapsed<21 ? -152. : 120.,20.,89.);
+                const auto& Mount=Mess->GetActorTransform();
+                MessCamera->SetActorLocationAndRotation(Mount.TransformPosition(From),
+                    Mount.TransformVectorNoScale(Aim-From).Rotation());
+                MessCamera->GetCameraComponent()->SetFieldOfView(76.f);
+                PC->SetViewTarget(MessCamera.Get());
+                if (Elapsed!=10 && Elapsed!=15 && Elapsed!=18 && Elapsed!=21)
+                    FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
+                        FString::Printf(TEXT("Mess%d_%02d.png"),Deck,Elapsed)),true,false);
+                return true;
+            }
             // Leave teleport, room streaming and screenshots outside the walking samples.
             const int Duration = Deck == 2 ? 13 : 5;
             const int SlotLength = Duration + 8;
