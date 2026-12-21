@@ -112,6 +112,18 @@ Source ground facilities and settlement kits from Proxima III, the Metaverse CIT
 
 Use Unreal PCG to place buildings and settlements outside authored mission locations. Preserve authored layouts, approach paths and landing clearances with exclusion zones. Verify placement on slopes and at sector boundaries, repeatability across reloads and the cost of streaming settlements.
 
+### Ground operations and campaign objectives
+
+Start at Janek with the authored airbase. Keep its runway, taxiways, approach paths and mission buildings clear of procedural lots. Use the existing settlement and foliage masks so terrain dressing respects the same boundaries. Compare a second seed and reload the original save to check repeatability.
+
+Use the following three scenarios to test the interaction between ground facilities and flight missions. These are SSW designs informed by the campaign briefings in Red Tide and Northern Inferno.
+
+- **Replace lost sensor coverage.** When a relay goes down, mark its reports as stale. Ask the nearest available patrol with suitable sensors and working communications to cover the gap. Restore coverage from actual detections. Release the patrol when the relay returns or a relief flight takes over. Verify that silent or disconnected units cannot supply a live picture.
+- **Escort supplies.** Give each consignment an identity and record the amount unloaded at the destination. Score the escort by cargo delivered before the deadline, including partial deliveries. Debrief losses and diversions separately. Test a save and reload during unloading so neither stock nor mission credit is awarded twice.
+- **Capture and repair an airfield.** Preserve damage when ownership changes. Engineers can restore the runway, power, fuel and magazines separately. Permit operations only as their required facilities return to service. Verify that capturing a damaged field cannot instantly launch a fully armed sortie and that repairs survive a reload.
+
+Keep the scenario data separate from permanent hull and base definitions. Show the reason for any launch restriction in operations and the relevant success criteria in the briefing. Test all three scenarios from both sides before marking them complete.
+
 ## Alpha 9 â€” Manticore full fit-out
 
 Complete the Marakan carrier decks and flight operations spaces. Connect the angled recovery deck to the flight elevator. Apply the Orion fit-out checks to the Manticore layout with red, orange and black industrial finishes.
