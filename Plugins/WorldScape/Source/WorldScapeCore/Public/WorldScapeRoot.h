@@ -1353,6 +1353,11 @@ public:
 	//Freeze the Planet Generation without destroying the planet
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Default", meta = (DisplayName = "Freeze Generation"))
 	bool bFreezeGeneration;
+
+	// Runtime opt-in for distant orbital presentation. Independent of manual
+	// freezes, with a separate anchor for each globe and game world.
+	bool bCacheOrbitalMesh = false;
+	FVector OrbitalMeshAnchor = FVector::ZeroVector;
 	//Generate The Ocean (and river/pond if noise is set for)
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Default", meta = (DisplayName = "Generate Ocean"))
 	bool bOcean;

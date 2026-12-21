@@ -444,6 +444,31 @@ void AWorldScapeRoot::Tick(float DeltaTime) {
 			if (FVector::DotProduct(Normal, LastGenerationNormal) < 0.95f) InnerFreeze = false;
 		}
 	}
+	// A planet's orbital LOD rings depend on the observer relative to the
+	// globe. Walking on a carrier doesn't justify regenerating those rings.
+	// Never block the async completion path or pin a surface/collision mesh.
+	const bool bOrbit = bCacheOrbitalMesh && bOverridePlayerPosition && !bFlatWorld &&
+		bGenerateWorldScape && !bGenerateCollision && !bGenerateFoliages && PlanetScale > 0.;
+	if (!bOrbit)
+		OrbitalMeshAnchor = FVector::ZeroVector;
+	if (bOrbit && !bFreezeGeneration)
+	{
+		const FVector Observer = WorldToECEF(OverridedPlayerPosition).ToFVector();
+		const double Height = Observer.Size() - PlanetScale;
+		const double Tolerance = FMath::Min(PlanetScale * .05, Height * .1);
+		const bool bReuse = Tolerance > 0. && !OrbitalMeshAnchor.IsZero() &&
+			FVector::DistSquared(Observer, OrbitalMeshAnchor) < FMath::Square(Tolerance) &&
+			!ForceRegenerate && !HMIForceUpdate && Prev_PlanetScale == PlanetScale &&
+			Prev_Ocean == bOcean && Prev_TriangleSize == TriangleSize &&
+			!WorldScapeLod.IsEmpty() && (!bOcean || !WorldScapeLodOcean.IsEmpty());
+		InnerFreeze = bReuse && WorldScapeLodInGeneration.IsEmpty() && LodGenerationThreadPool.IsEmpty();
+		if (!bReuse && WorldScapeLodInGeneration.IsEmpty())
+		{
+			OrbitalMeshAnchor = Observer;
+			UE_LOG(LogWorldScapeCore, Verbose, TEXT("Orbital LOD anchor %s height %.0f tolerance %.0f"),
+				*GetName(), Height, Tolerance);
+		}
+	}
 	if (bGenerateWorldScape)
 	{
 		if (!(bFreezeGeneration || InnerFreeze))

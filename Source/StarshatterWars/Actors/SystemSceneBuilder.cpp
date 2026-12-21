@@ -1168,6 +1168,11 @@ void ScaleJanekOceanWaves(AWorldScapeRoot& Globe)
 
 void UpdateJanekOrbitRendering(AWorldScapeRoot& Globe, bool bOrbit)
 {
+    if (Globe.bCacheOrbitalMesh != bOrbit)
+    {
+        Globe.OrbitalMeshAnchor = FVector::ZeroVector;
+        Globe.bCacheOrbitalMesh = bOrbit;
+    }
     const auto* Defaults = Globe.GetClass()->GetDefaultObject<AWorldScapeRoot>();
     static TAutoConsoleVariable<int32> FullWorldScape(TEXT("ssw.Janek.FullWorldScape"),1,
         TEXT("Use Janek's full WorldScape demo terrain material in orbit as well as on the ground."));

@@ -24,7 +24,6 @@
 #include "Components/BoxComponent.h"
 #include "Components/DecalComponent.h"
 #include "Components/LocalLightComponent.h"
-#include "WorldScapeRoot.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PostProcessComponent.h"
@@ -2383,7 +2382,8 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
     static const FName RecTag(TEXT("SSWOrionRec"));
     static auto* Grid = IConsoleManager::Get().FindConsoleVariable(TEXT("r.UseClusteredDeferredShading_ToBeRemoved"));
     const bool bUseGrid = bRecRoom && Grid && RecGrid.GetValueOnGameThread() != 0;
-    if (bRecLighting != bUseGrid)
+    const bool bGridChanged = bRecLighting != bUseGrid;
+    if (bGridChanged)
     {
         bRecLighting = bUseGrid;
         if (!bUseGrid)
@@ -2394,8 +2394,8 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
         else if (++ActiveRecRooms == 1 && (Grid->GetFlags() & ECVF_SetByMask) < ECVF_SetByGameOverride)
             Grid->Set(1, ECVF_SetByGameOverride, RecTag);
     }
-    const bool bDirectOnly = Eye && !bRecRoom;
-    // Only the single local corridor view acquires this override. Keep the
+    const bool bDirectOnly = Eye != nullptr;
+    // Single-camera enclosed spaces use direct light. Keep the
     // previous scalability setting and respect higher-priority console edits.
     static int32 ActiveSpines = 0;
     static const FName SpineTag(TEXT("SSWOrionSpine"));
@@ -2424,16 +2424,10 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
         Light->ComponentTags.Remove(TEXT("OrionSpineHidden"));
         Light->SetHiddenInGame(false);
     };
-    if ((!Eye || bDirectChanged) && NextLightDiscovery > 0.)
+    if ((!Eye || bDirectChanged || bGridChanged) && NextLightDiscovery > 0.)
     {
         for (const auto& Weak : SuppressedLights)
             if (auto* Light = Weak.Get()) Restore(Light);
-        if (auto* Terrain = CachedOrbitTerrain.Get())
-        {
-            Terrain->bFreezeGeneration = false;
-            UE_LOG(LogTemp, Display, TEXT("[Orion] Resumed orbital terrain generation"));
-        }
-        CachedOrbitTerrain.Reset();
         SuppressedLights.Reset();
         SpineLightCache.Reset();
         NextLightDiscovery = 0.;
@@ -2446,19 +2440,6 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
         // Keep a weak list across movement samples. Newly streamed fixtures
         // and new arrivals are discovered without a per-frame world scan.
         NextLightDiscovery = Now + 2.;
-        // Keep the last orbital mesh while the local camera is enclosed.
-        // Leave multiplayer, ongoing generation and existing freezes alone.
-        if (bDirectOnly && !CachedOrbitTerrain.IsValid() && GetNetMode() == NM_Standalone)
-            for (TActorIterator<AWorldScapeRoot> It(GetWorld()); It; ++It)
-                if (It->ActorHasTag(TEXT("JanekWorldScape")) && It->bOverridePlayerPosition &&
-                    !It->bFreezeGeneration && It->WorldScapeLodInGeneration.IsEmpty() &&
-                    !It->WorldScapeLod.IsEmpty())
-                {
-                    CachedOrbitTerrain = *It;
-                    It->bFreezeGeneration = true;
-                    UE_LOG(LogTemp, Display, TEXT("[Orion] Cached orbital terrain for enclosed corridor"));
-                    break;
-                }
         SpineLightCache.Reset();
         for (TActorIterator<AShipActor> It(GetWorld()); It; ++It)
             for (auto* Light : TInlineComponentArray<ULocalLightComponent*>(*It))
@@ -2653,7 +2634,13 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         TEXT("Limit interior indirect lighting to recently visible meshes aboard Orion."));
     const bool bCull = VisibleInterior.GetValueOnGameThread() != 0 && World->IsGameWorld() &&
         Views.ContainsByPredicate([](const FFixtureView& View) { return View.bInsideCarrier; });
-    if (bCull || bCullingInteriorLumen)
+    // While direct lighting is active, keep the existing Lumen membership
+    // stable. Resume normal visibility updates on exit, including restoration.
+    static const auto* DiffuseGI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
+    static const auto* ReflectedGI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Allow"));
+    const bool bIdleLumen = bRecRoom && bCull && bCullingInteriorLumen && DiffuseGI && ReflectedGI &&
+        !DiffuseGI->GetInt() && !ReflectedGI->GetInt();
+    if (!bIdleLumen && (bCull || bCullingInteriorLumen))
     {
         TRACE_CPUPROFILER_EVENT_SCOPE(SSW_OrionVisibleLumen);
         int32 Contributors = 0;
