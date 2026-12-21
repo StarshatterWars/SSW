@@ -8,6 +8,7 @@
 #include "JanekRunwayClearanceComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "Async/TaskGraphInterfaces.h"
 #include "ProceduralMeshComponent.h"
 #include "Terrain.h"
@@ -395,6 +396,10 @@ bool FSSWHyperAreas::RunTest(const FString&)
     TestFalse(TEXT("Above roof"),At({0.,0.,4.1}).bSheltered);
     auto Exit=Outside;
     At({4.1,0.,2.}).Apply(Exit);
+    TestEqual(TEXT("Shelter stops new rain on the player"), Inside.RainExposure(),0.f);
+    TestEqual(TEXT("Heavy rain wets an exposed player"), Exit.RainExposure(),1.f);
+    TestNotNull(TEXT("Surface streak material"),LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Hyper/ResourcePack/Environments/Weather/Materials/M_SSW_SurfaceRain.M_SSW_SurfaceRain")));
     TestTrue(TEXT("Exterior resumes on exit"),Exit.Fog==Outside.Fog &&
         Exit.Precipitation==ESurfacePrecipitation::HeavyRain && Exit.TemperatureCelsius==3.);
     TestTrue(TEXT("Outside section defaults to global"),At({12.,0.,2.}).Biome.IsNone());

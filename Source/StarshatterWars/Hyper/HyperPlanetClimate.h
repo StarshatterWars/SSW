@@ -27,6 +27,11 @@ struct FPlanetClimateSample
     double Sunlight = 1.;
     FLinearColor GroundTint = FLinearColor::White;
     ESurfacePrecipitation Precipitation = ESurfacePrecipitation::None;
+    float RainExposure() const
+    {
+        return Precipitation==ESurfacePrecipitation::HeavyRain ? 1.f :
+            Precipitation==ESurfacePrecipitation::Rain ? .45f : 0.f;
+    }
 };
 
 namespace HyperPlanetClimate

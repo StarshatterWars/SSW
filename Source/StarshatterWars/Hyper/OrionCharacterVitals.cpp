@@ -1,5 +1,7 @@
 #include "../StarshatterWarsCharacter.h"
 #include "../OrionCharacterMovement.h"
+#include "../System/SSWRuntimeSubsystem.h"
+#include "HyperPlanetClimate.h"
 
 #include "Engine/GameInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -18,15 +20,22 @@
 
 void AStarshatterWarsCharacter::UpdateOrionVitals()
 {
-    if (!IsPlayerControlled() || !IsLocallyControlled() || !Tags.Contains(TEXT("OrionReadyingPawn")))
+    if (!IsPlayerControlled() || !IsLocallyControlled())
         return;
     auto* Players = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>() : nullptr;
     if (!Players)
         return;
 
+    const auto* Runtime = GetGameInstance()->GetSubsystem<USSWRuntimeSubsystem>();
+    const auto* Ground = Runtime ? Runtime->GetActiveGroundClimate() : nullptr;
+    if (!Ground && !Tags.Contains(TEXT("OrionReadyingPawn")))
+    {
+        HideHyperConditionOverlay();
+        return;
+    }
     FS_PlayerGameInfo& Profile = Players->GetMutablePlayerInfo();
-    OrionResolvedAmbientCelsius = OrionAmbientCelsius;
-    float RoomWetness = 0.f;
+    OrionResolvedAmbientCelsius = Ground ? float(Ground->TemperatureCelsius) : OrionAmbientCelsius;
+    float RoomWetness = Ground ? Ground->RainExposure() : 0.f;
     bool bByTreatmentBed = false;
     const FVector Position = GetActorLocation();
     double NearestClimate = TNumericLimits<double>::Max();

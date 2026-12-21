@@ -42,6 +42,11 @@ private:
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> WeatherClouds;
     UPROPERTY(Transient) TObjectPtr<class UAudioComponent> RainSound;
     UPROPERTY(Transient) TObjectPtr<class UPostProcessComponent> WeatherLens;
+    UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> RainMesh;
+    TArray<FVector> DropSeeds, RainVertices;
+    TArray<FColor> RainColors;
+    FVector RainTravel = FVector::ZeroVector;
+    void UpdateRain(const FVector& Eye, const FVector& Wind, double Seconds);
     void StopLocalEffects();
     void UpdateLocalEffects(const FVector& Eye, const FVector& Wind, ESurfacePrecipitation Desired);
     ESurfacePrecipitation ActivePrecipitation = ESurfacePrecipitation::None;

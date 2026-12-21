@@ -2101,6 +2101,8 @@ void AStarshatterWarsCharacter::BeginPlay()
 
 void AStarshatterWarsCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
+    if (!GetWorldTimerManager().IsTimerActive(OrionVitalsTimer))
+        GetWorldTimerManager().SetTimer(OrionVitalsTimer, this, &AStarshatterWarsCharacter::UpdateOrionVitals, 1.f, true);
     auto* Guide = FindComponentByClass<UOrionDeckGuide>();
     if (!Guide)
     {

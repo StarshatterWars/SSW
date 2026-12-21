@@ -1,5 +1,6 @@
 #include "NativeTerrainActor.h"
 #include "WeatherController.h"
+#include "../StarshatterWarsCharacter.h"
 #include "StarshatterAudioSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -175,12 +176,14 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     }
 
     auto* Controller=GetWorld()->GetSubsystem<UWeatherController>();
-    const FVector Player=RegionOrigin+FVector(Observer.Z,Observer.X,Observer.Y);
+    FVector Player=RegionOrigin+FVector(Observer.Z,Observer.X,Observer.Y);
     FVector Eye=Player;
     if (auto* PC=GetWorld()->GetFirstPlayerController())
     {
         FRotator Rotation;
         PC->GetPlayerViewPoint(Eye,Rotation);
+        if (auto* Walker=Cast<AStarshatterWarsCharacter>(PC->GetPawn()))
+            Player=Walker->GetActorLocation();
     }
 #if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
     if (Controller && Controller->ProbeEye.IsSet()) Eye=Controller->ProbeEye.GetValue();
@@ -293,11 +296,76 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     const double AboveGround=Eye.Z-RegionOrigin.Z-SurfaceElevationMetres;
     const ESurfacePrecipitation Desired=!bInside && AboveGround<1200. ? Climate.Precipitation : ESurfacePrecipitation::None;
     if (GetNetMode()!=NM_DedicatedServer)
-        UpdateLocalEffects(Eye,Region->GetWeather().WindAtHeight(AboveGround),Desired);
+    {
+        const FVector Wind=Region->GetWeather().WindAtHeight(AboveGround);
+        UpdateLocalEffects(Eye,Wind,Desired);
+        if (Desired==ESurfacePrecipitation::Rain || Desired==ESurfacePrecipitation::HeavyRain)
+            UpdateRain(Eye,Wind,Seconds);
+    }
     if (Changed)
         UE_LOG(LogTemp,Display,TEXT("[HyperWeather] shelter=%d fog=%d particles=%d lens=%d audio=%d eye=%s"),
-            bInside,WeatherFog && WeatherFog->IsVisible(),Precipitation && Precipitation->IsActive(),
+            bInside,WeatherFog && WeatherFog->IsVisible(),
+            (RainMesh && RainMesh->IsVisible()) || (Precipitation && Precipitation->IsActive()),
             WeatherLens && WeatherLens->bEnabled,RainSound && RainSound->IsPlaying(),*Eye.ToString());
+}
+
+// World-anchored rain in metres. Wrap the field around the eye without
+// moving individual drops with the camera. Keep one section and one draw.
+void ANativeTerrainActor::UpdateRain(const FVector& Eye,const FVector& Wind,double Seconds)
+{
+    constexpr int32 Count=640;
+    constexpr double Span=18.;
+    if (!RainMesh)
+    {
+        auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Hyper/ResourcePack/Environments/Weather/Materials/M_SSW_SurfaceRain.M_SSW_SurfaceRain"));
+        if (!Material) return;
+        RainMesh=NewObject<UProceduralMeshComponent>(this);
+        RainMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        RainMesh->SetGenerateOverlapEvents(false);
+        RainMesh->SetCanEverAffectNavigation(false);
+        RainMesh->SetCastShadow(false);
+        RainMesh->SetMaterial(0,Material);
+        RainMesh->RegisterComponent();
+        FRandomStream Stream(31017);
+        DropSeeds.Reserve(Count);
+        for (int32 I=0; I<Count; ++I)
+            DropSeeds.Add(FVector(Stream.FRand(),Stream.FRand(),Stream.FRand())*Span);
+        RainVertices.SetNumUninitialized(Count*4);
+        RainColors.SetNumUninitialized(Count*4);
+    }
+    RainMesh->SetWorldLocation(Eye);
+    const FVector Velocity=FVector(Wind.Z,Wind.X,0.).GetClampedToMaxSize(6.) + FVector(0.,0.,-8.);
+    RainTravel+=Velocity*Seconds;
+    const bool Heavy=ActivePrecipitation==ESurfacePrecipitation::HeavyRain;
+    const FVector Tail=Velocity.GetSafeNormal()*(Heavy ? .105 : .072);
+    for (int32 I=0; I<Count; ++I)
+    {
+        FVector P=DropSeeds[I]+RainTravel-Eye;
+        for (int32 Axis=0; Axis<3; ++Axis)
+            P[Axis]-=Span*FMath::FloorToDouble(P[Axis]/Span+.5);
+        const double D=P.Size();
+        const double Fade=FMath::SmoothStep(1.5,3.,D)*(1.-FMath::SmoothStep(7.,9.,D));
+        const FVector Side=FVector::CrossProduct(P,Tail).GetSafeNormal()*(.0012*D);
+        const int32 N=4*I;
+        RainVertices[N]=P-Side;
+        RainVertices[N+1]=P+Side;
+        RainVertices[N+2]=P+Tail+Side*.25;
+        RainVertices[N+3]=P+Tail-Side*.25;
+        const uint8 Opacity=uint8(Fade*Exposure*(Heavy ? 83. : I%3==0 ? 59. : 0.));
+        RainColors[N]=RainColors[N+1]=FColor(139,162,180,Opacity);
+        RainColors[N+2]=RainColors[N+3]=FColor(139,162,180,0);
+    }
+    if (!RainMesh->GetNumSections())
+    {
+        TArray<int32> Indices;
+        Indices.Reserve(Count*6);
+        for (int32 N=0; N<Count*4; N+=4)
+            Indices.Append({N,N+1,N+2,N,N+2,N+3});
+        RainMesh->CreateMeshSection(0,RainVertices,Indices,{},{},RainColors,{},false);
+    }
+    else
+        RainMesh->UpdateMeshSection(0,RainVertices,{},{},RainColors,{});
+    RainMesh->SetVisibility(true);
 }
 
 void ANativeTerrainActor::StopLocalEffects()
@@ -305,6 +373,7 @@ void ANativeTerrainActor::StopLocalEffects()
     if (Precipitation && Precipitation->IsActive()) Precipitation->DeactivateImmediate();
     if (RainSound) RainSound->Stop();
     if (WeatherLens) WeatherLens->bEnabled=false;
+    if (RainMesh) RainMesh->SetVisibility(false);
     ActivePrecipitation=ESurfacePrecipitation::None;
     bInside=false;
     Exposure=1.f;
@@ -318,6 +387,7 @@ void ANativeTerrainActor::UpdateLocalEffects(const FVector& Eye,const FVector& W
             Precipitation->DeactivateImmediate();
         if (RainSound) RainSound->Stop();
         if (WeatherLens) WeatherLens->bEnabled=false;
+        if (RainMesh) RainMesh->SetVisibility(false);
         ActivePrecipitation = Desired;
         const bool Rain=Desired==ESurfacePrecipitation::Rain || Desired==ESurfacePrecipitation::HeavyRain;
         if (Rain)
@@ -358,11 +428,9 @@ void ANativeTerrainActor::UpdateLocalEffects(const FVector& Eye,const FVector& W
                 WeatherLens->bEnabled=true;
             }
         }
-        if (Desired != ESurfacePrecipitation::None)
+        if (Desired==ESurfacePrecipitation::Snow || Desired==ESurfacePrecipitation::Sand)
         {
-            static const TCHAR* Names[] = {TEXT(""), TEXT("NS_Rain_Light"), TEXT("NS_Rain_Heavy"),
-                TEXT("NS_SnowImproved"), TEXT("NS_Sandstorm")};
-            const TCHAR* Name = Names[static_cast<int32>(Desired)];
+            const TCHAR* Name = Desired==ESurfacePrecipitation::Snow ? TEXT("NS_SnowImproved") : TEXT("NS_Sandstorm");
             const FString Path = FString::Printf(TEXT("/Game/Hyper/ResourcePack/Effects/Weather/System/%s.%s"), Name, Name);
             if (auto* System = LoadObject<UNiagaraSystem>(nullptr, *Path))
             {
@@ -374,15 +442,6 @@ void ANativeTerrainActor::UpdateLocalEffects(const FVector& Eye,const FVector& W
                     Precipitation->RegisterComponent();
                 }
                 Precipitation->SetAsset(System);
-                if (Rain)
-                {
-                    // Use the authored parameter, keeping the asset shared and immutable.
-                    const FNiagaraVariable Rate(FNiagaraTypeDefinition::GetFloatDef(),TEXT("User.SpawnRate"));
-                    const float Original=System->GetExposedParameters().GetParameterValueOrDefault<float>(Rate,0.f);
-                    UE_LOG(LogTemp,Display,TEXT("[HyperWeather] rain rate %.1f"),Original);
-                    if (Original>0.f)
-                        Precipitation->SetVariableFloat(Rate.GetName(),Original*.015f);
-                }
                 Precipitation->SetWorldLocation(Eye);
                 Precipitation->Activate(true);
             }
