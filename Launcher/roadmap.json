@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-21",
   "notice": "Development roadmap - scope and order may change. Planned features are not available until implemented and verified.",
   "phases": [
     {
@@ -34,13 +34,13 @@
     },
     {
       "title": "Alpha Phase 7 - Orion full fit-out",
-      "status": "CURRENT - IN DEVELOPMENT",
-      "description": "Complete the Orion decks, launch and recovery bays, flight elevators and connecting spaces in Alliance blue-grey. Verify walking, boarding, collision and camera clearance."
+      "status": "CLOSED",
+      "description": "Orion deck fit-out, flight elevators, boarding, launch and recovery. Phase 7a added crew routines, equipment and performance improvements."
     },
     {
       "title": "Alpha Phase 8 - Ground base build-out",
-      "status": "PLANNED",
-      "description": "Fit out ground bases and verify terrain alignment, hangars, access routes, ground launches and recovery."
+      "status": "CURRENT - IN DEVELOPMENT",
+      "description": "Use Janek Station as the template for ground bases. Verify weather, shelters, hangars, access routes, launches and recovery. Add procedural settlements outside authored mission locations."
     },
     {
       "title": "Alpha Phase 9 - Manticore full fit-out",

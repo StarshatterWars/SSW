@@ -282,9 +282,9 @@ internal static class Program
         Check(rejectedArgument,"Injected Unreal options rejected");
         using(var release=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"release-info.json"))))
         {
-            Check(ReleasePresentation.Stage=="Alpha Phase 7","Launcher shows Alpha Phase 7");
+            Check(ReleasePresentation.Stage=="Alpha Phase 8","Launcher shows Alpha Phase 8");
             Check(ReleasePresentation.Warning==release.RootElement.GetProperty("warning").GetString(),"Launcher warning matches canonical game warning");
-            Check(ReleasePresentation.Version("20261120-testZ")=="Alpha Phase 7 | Build 20261120-testZ","Launcher game version uses the same format as the main menu");
+            Check(ReleasePresentation.Version("20261120-testZ")=="Alpha Phase 8 | Build 20261120-testZ","Launcher game version uses the same format as the main menu");
         }
         Check(StoreNavigation.Website(null) is null,"Store is inactive until configured");
         Check(StoreNavigation.Website("https://store.example.com/ssw")?.Host=="store.example.com","Configured HTTPS store is accepted");
@@ -340,7 +340,7 @@ internal static class Program
         Check(roadmapPhases.GetArrayLength()>0 && cards.Children.Count==roadmapPhases.GetArrayLength(),
             "Bundled roadmap loads offline with all planned phases");
         var currentPhase=roadmapPhases.EnumerateArray().Single(p=>p.GetProperty("status").GetString()=="CURRENT - IN DEVELOPMENT");
-        Check(currentPhase.GetProperty("title").GetString()==ReleasePresentation.Stage+" - Orion full fit-out","Current roadmap milestone matches the game and launcher");
+        Check(currentPhase.GetProperty("title").GetString()==ReleasePresentation.Stage+" - Ground base build-out","Current roadmap milestone matches the game and launcher");
         Check(roadmapJson.Contains("Alpha Phase 11 - Player-owned stations and organizations"),"Ownership and organizations appear in roadmap");
         Check(roadmapJson.Contains("Alpha Phase 8 - Ground base build-out") && roadmapJson.Contains("Alpha Phase 9 - Manticore full fit-out"),"Ground bases and Manticore follow Orion");
         Check(roadmapJson.Contains("Walkable station spaces") && roadmapJson.Contains("Walkable hangars"),"Walkable spaces remain in the roadmap");
