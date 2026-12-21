@@ -197,6 +197,17 @@ bool FJanekWaterClearanceTest::RunTest(const FString&)
  Station.Position=FVector(93734.4140625,-158240.203125,5397410.);
  const TArray<FNamedBodyLocation> Sites={Port,Station};
  const FVector Runway=PlanetSettlements::ToLocal(Station.Position).GetSafeNormal()*5400000.;
+ const PlanetSettlements::FAirfieldClearance CatalogAirfields(Sites,5400000.,FVector::ZeroVector);
+ TestFalse(TEXT("Inactive airbase blocks satellite lots"),CatalogAirfields.Allows(Runway,460.));
+ TestTrue(TEXT("City core does not reserve an airfield"),CatalogAirfields.Allows(PlanetSettlements::ToLocal(Port.Position).GetSafeNormal()*5400000.,460.));
+ FVector Along,Across;
+ Runway.GetSafeNormal().FindBestAxisVectors(Along,Across);
+ const FVector Edge=(Runway+Along*18500.).GetSafeNormal()*5400000.;
+ TestFalse(TEXT("District corner would overlap airfield"),CatalogAirfields.Allows(Edge,1900.));
+ TestTrue(TEXT("Small lot clears the same airfield"),CatalogAirfields.Allows(Edge,460.));
+ const PlanetSettlements::FAirfieldClearance WithActive(Sites,5400000.,-Runway);
+ TestFalse(TEXT("Explicit runway also protected"),WithActive.Allows(-Runway,460.));
+ TestFalse(TEXT("Active runway retains other bases"),WithActive.Allows(Runway,460.));
  PlanetSettlements::Reserve(*Globe,Sites,5400000.);
  const auto& Table=*Globe->SurfaceClimateTable;
  TestTrue(TEXT("Island anchored to Janek Port"),Table.PortCentre.Equals(PlanetSettlements::ToLocal(Port.Position).GetSafeNormal()*5400000.,1.));

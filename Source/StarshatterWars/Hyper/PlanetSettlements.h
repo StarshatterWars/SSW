@@ -34,6 +34,30 @@ inline int32 CityRings(int64 Population)
     return FMath::Clamp(FMath::RoundToInt(FMath::Sqrt(double(Population)/800000.)),1,8);
 }
 
+// General planet and moon scenes have no active runway argument. Reserve every
+// catalogued airbase in globe-local metres before considering generated lots.
+struct FAirfieldClearance
+{
+    TArray<FVector,TInlineAllocator<4>> Centres;
+
+    FAirfieldClearance(const TArray<FNamedBodyLocation>& Sites,double Radius,const FVector& Runway)
+    {
+        if (!Runway.IsZero()) Centres.Add(Runway);
+        for (const auto& Site:Sites)
+            if (Site.Type==ELocationType::Airbase && !Site.Position.IsNearlyZero())
+                Centres.AddUnique(ToLocal(Site.Position).GetSafeNormal()*Radius);
+    }
+
+    bool Allows(const FVector& Point,double LotHalfWidth) const
+    {
+        // Circumscribed radii protect the corners regardless of surface orientation.
+        const double LimitSq=FMath::Square(1.415*(JanekSurfaceGrade::BaseExclusionHalfWidth+LotHalfWidth));
+        for (const FVector& Centre:Centres)
+            if (FVector::DistSquared(Point,Centre)<=LimitSq) return false;
+        return true;
+    }
+};
+
 // One bounded search per populated city when the surface is created. No economy records or ticks.
 inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Sites, double Radius,
     const FVector& Runway=FVector::ZeroVector)
@@ -41,6 +65,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
     if (Globe.GetNetMode()==NM_DedicatedServer || Sites.IsEmpty()) return;
     static const FName Tag(TEXT("SurfaceSettlements"));
     if (!Globe.GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),Tag).IsEmpty()) return;
+    const FAirfieldClearance Airfields(Sites,Radius,Runway);
     TMap<int32,UInstancedStaticMeshComponent*> Groups;
     const auto Place=[&](int32 Model,const FVector& Normal,double Height,double Scale,const FVector& Vertical,const FVector& Axis)
     {
@@ -49,7 +74,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         {
             const FString Path=FString::Printf(TEXT("/Game/Models/Buildings/City0%d/SM_City0%d.SM_City0%d"),Model,Model,Model);
             auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
-            if (!Mesh) return;
+            if (!Mesh) return false;
             Group=NewObject<UInstancedStaticMeshComponent>(&Globe);
             Group->ComponentTags.Add(Tag);
             Group->SetStaticMesh(Mesh);
@@ -62,7 +87,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         const FQuat Rotation=FRotationMatrix::MakeFromZX(Vertical,Axis).ToQuat();
         const FVector Origin=Group->GetStaticMesh()->GetBounds().Origin;
         const FVector Offset=Rotation.RotateVector(FVector(Origin.X,Origin.Y,0))*Scale;
-        Group->AddInstance(FTransform(Rotation,Normal*(Radius+Height)-Offset,FVector(Scale)));
+        return Group->AddInstance(FTransform(Rotation,Normal*(Radius+Height)-Offset,FVector(Scale)))!=INDEX_NONE;
     };
     const auto* Climate=Globe.SurfaceClimateTable.Get();
     auto* Mask=Climate ? Climate->Districts.Get() : nullptr;
@@ -78,7 +103,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         FVector X,Y;
         Normal.FindBestAxisVectors(X,Y);
         const bool Large=Site.Population>=1000000;
-        Place(Large ? 2 : 1,Normal,FMath::Max(double(Ground.Height),Sea),Large ? 1.3 : 1.,Normal,X);
+        if (!Place(Large ? 2 : 1,Normal,FMath::Max(double(Ground.Height),Sea),Large ? 1.3 : 1.,Normal,X)) continue;
         if (bPublish) Mask->Cover(Point,Large ? 2600. : 1700.);
         if (!Climate || Site.Population<=0 || Radius<100.*Pitch) continue;
         const int32 Rings=CityRings(Site.Population);
@@ -88,7 +113,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
         const auto Lot=[&](const FVector& P,bool Small)
         {
             const double Half=Small ? 460. : 1900.;
-            if (!Runway.IsZero() && FVector::Distance(P,Runway)<1.415*(JanekSurfaceGrade::BaseExclusionHalfWidth+Half)) return false;
+            if (!Airfields.Allows(P,Half)) return false;
             for (const auto& Other:Climate->ProtectedSites)
             {
                 if (Point.Equals(Other,1.)) continue;
@@ -120,7 +145,7 @@ inline void Place(AWorldScapeRoot& Globe, const TArray<FNamedBodyLocation>& Site
                 if (FMath::Abs(H[I]-DX*(I%3-1)-DY*(I/3-1))>(Small ? 5. : 8.)) return false;
             const FVector Vertical=(Up-(Right*DX+Forward*DY)/Half).GetSafeNormal();
             const bool Dense=Habitat.Meadow+Habitat.Forest*Habitat.Clearing>.45f;
-            Place(Small ? 0 : Dense ? 2 : 1,Up,C.Height,Small ? 1. : Dense ? 1.3 : 1.5,Vertical,Right);
+            if (!Place(Small ? 0 : Dense ? 2 : 1,Up,C.Height,Small ? 1. : Dense ? 1.3 : 1.5,Vertical,Right)) return false;
             if (bPublish) Mask->Cover(P,Small ? 660. : 2600.);
             return true;
         };
