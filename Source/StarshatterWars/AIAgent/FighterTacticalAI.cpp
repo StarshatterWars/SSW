@@ -380,8 +380,13 @@ void FighterTacticalAI::SelectTargetOpportunity()
                 const FVector Pos = Contact->Location();
                 const bool Immediate = Contact->Threat(ship) ||
                     (Contact->Threat(Home) && FVector::DistSquared(Pos,Home->GetLocation()) < 36.e6);
+                const bool Authorized = roe == FLEXIBLE || roe == AGRESSIVE ||
+                    (roe == SELF_DEFENSIVE && Contact->Threat(ship)) ||
+                    (roe == DEFENSIVE && (Immediate || Contact->Threat(Home)));
+                if (SSWEscort::PatrolDecision(Contact->HasFix(), bRogue || ship->IsHostileTo(ContactShip),
+                    FVector::DistSquared(Pos,Home->GetLocation()), Immediate, bRejoiningScreen, Authorized)
+                        != SSWEscort::EPatrolDecision::Engage) continue;
                 if (!Immediate) {
-                    if (bRejoiningScreen || FVector::DistSquared(Pos,Home->GetLocation()) > 2500.e6) continue;
                     double Nearest = TNumericLimits<double>::Max();
                     SimElement* Assigned = Patrol;
                     for (const auto& Station : Stations) {
@@ -410,7 +415,7 @@ void FighterTacticalAI::SelectTargetOpportunity()
                 }
                 continue;
             }
-            if (!bRogue) {
+            if (!bRogue && !bCarrierPatrol) {
                 SimObject* TheirTarget = ContactShip->GetTarget();
 
 				// if we are self-defensive, is this contact engaging us?

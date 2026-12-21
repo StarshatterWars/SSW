@@ -142,6 +142,20 @@ bool FSSWOpsEmissionControl::RunTest(const FString&)
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "EscortTactics.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPatrolLimits,"Starshatter.Operations.PatrolLimits",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FPatrolLimits::RunTest(const FString&)
+{
+    using namespace SSWEscort;
+    TestTrue(TEXT("Neutral crossing"), PatrolDecision(true,false,100.,false,false,true)==EPatrolDecision::Monitor);
+    TestTrue(TEXT("Stale track"), PatrolDecision(false,true,100.,true,false,true)==EPatrolDecision::HostileHold);
+    TestTrue(TEXT("Outside patrol"), PatrolDecision(true,true,2600.e6,false,false,true)==EPatrolDecision::HostileHold);
+    TestTrue(TEXT("Hold fire"), PatrolDecision(true,true,100.,true,false,false)==EPatrolDecision::HostileHold);
+    TestTrue(TEXT("Boundary"), PatrolDecision(true,true,2500.e6,false,false,true)==EPatrolDecision::Engage);
+    TestTrue(TEXT("Return to patrol"), PatrolDecision(true,true,100.,false,true,true)==EPatrolDecision::HostileHold);
+    TestTrue(TEXT("Immediate defence"), PatrolDecision(true,true,2600.e6,true,true,true)==EPatrolDecision::Engage);
+    return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsEscortPairs,"Starshatter.Operations.EscortPairs",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FSSWOpsEscortPairs::RunTest(const FString&)
 {

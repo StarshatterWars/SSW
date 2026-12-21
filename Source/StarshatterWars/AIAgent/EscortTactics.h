@@ -6,6 +6,18 @@ class SimSystem;
 
 namespace SSWEscort
 {
+    enum class EPatrolDecision : uint8 { Monitor, HostileHold, Engage };
+
+    // A patrol boundary limits pursuit. It never turns a neutral into an enemy.
+    inline EPatrolDecision PatrolDecision(bool Fresh, bool Hostile, double DistanceSq,
+        bool Immediate, bool Returning, bool Authorized)
+    {
+        if (!Hostile) return EPatrolDecision::Monitor;
+        if (!Fresh || !Authorized || (!Immediate && (Returning || DistanceSq > 50000. * 50000.)))
+            return EPatrolDecision::HostileHold;
+        return EPatrolDecision::Engage;
+    }
+
     SimSystem* SelectFighterAimPoint(Ship* Victim, Ship* Ward);
 
     // Prefer imminent threats to the carrier over a more distant strike.
