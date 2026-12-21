@@ -30,6 +30,9 @@
 #include "JanekSurfaceGrade.h"
 #include "HyperForest.h"
 #include "PlanetSettlements.h"
+#include "JanekStationShipActor.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "StaticMeshResources.h"
 #include "HyperPlanetClimate.h"
 #include "SurfaceFlightRoute.h"
 #include "StarshatterGameDataSubsystem.h"
@@ -92,6 +95,62 @@ bool FOrionNavLightsTest::RunTest(const FString&)
   AddInfo(FString::Printf(TEXT("Orion %s beacon local=%s radius=%.1f"),R?TEXT("RED"):TEXT("GREEN"),*Def.LocalOffset.ToString(),Lamp->AttenuationRadius));
  }
  TestEqual(TEXT("One red port lamp"),Red,1);TestEqual(TEXT("One green starboard lamp"),Green,1);return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJanekApronTest,"Starshatter.Terrain.JanekApron",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FJanekApronTest::RunTest(const FString&)
+{
+    const auto Options=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false)
+        .CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false);
+    auto* World=UWorld::CreateWorld(EWorldType::EditorPreview,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);
+    FScopedSSWTestWorldContext Context(World);
+    ON_SCOPE_EXIT { World->DestroyWorld(false); };
+    auto* Base=World->SpawnActor<AJanekStationShipActor>();
+    if (!TestNotNull(TEXT("Janek station"),Base) || !TestTrue(TEXT("Install apron"),Base->InstallGroundAirbase())) return false;
+    Base->InstallGroundAirbase();
+    TMap<FName,int32> Counts;
+    TArray<FBox> Equipment;
+    for (auto* Component:Base->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("JanekAirbaseBuildings")))
+    {
+        auto* Batch=CastChecked<UInstancedStaticMeshComponent>(Component);
+        UStaticMesh* Mesh=Batch->GetStaticMesh();
+        if (!TestNotNull(TEXT("Loaded apron mesh"),Mesh)) continue;
+        const FName Name=Mesh->GetFName();
+        Counts.FindOrAdd(Name)+=Batch->GetInstanceCount();
+        for (int32 Slot=0;Slot<Batch->GetNumMaterials();++Slot)
+            TestNotNull(TEXT("Assigned surface"),Batch->GetMaterial(Slot));
+        if (Name==TEXT("SM_JanekAllianceMark"))
+        {
+            if (!TestTrue(TEXT("Seal has render geometry"),Mesh->GetRenderData() &&
+                !Mesh->GetRenderData()->LODResources.IsEmpty() && Mesh->GetRenderData()->LODResources[0].GetNumVertices()>0)) continue;
+            const auto& LOD=Mesh->GetRenderData()->LODResources[0];
+            const auto Normal=LOD.VertexBuffers.StaticMeshVertexBuffer.VertexTangentZ(0);
+            TestTrue(TEXT("Seal faces out along footing slope"),Normal.Y<-.96 && Normal.Z>.22 && Normal.Z<.26);
+        }
+        if (Name==TEXT("SM_JanekGenerator"))
+            TestEqual(TEXT("Local Alliance livery"),Batch->GetMaterial(0)->GetFName(),FName(TEXT("M_JanekGenerator")));
+        for (int32 I=0;I<Batch->GetInstanceCount();++I)
+        {
+            FTransform Transform;
+            Batch->GetInstanceTransform(I,Transform);
+            const FBox Box=Mesh->GetBoundingBox().TransformBy(Transform);
+            // Base1 apron extends from -488 m to +80 m along local X.
+            TestTrue(TEXT("Apron boundaries"),Box.Min.X>=-48800. && Box.Max.X<=8000. &&
+                     Box.Min.Y>=-37900. && Box.Max.Y<=40000.);
+            if (Name!=TEXT("SM_CONTROL_DESK") && Name!=TEXT("SM_BATTERY") &&
+                Name!=TEXT("SM_CAPACITY") && Name!=TEXT("SM_JanekGenerator")) continue;
+            if (Name==TEXT("SM_CONTROL_DESK"))
+                TestTrue(TEXT("Guard screens face aisle"),Transform.GetUnitAxis(EAxis::Y).X>.99);
+            TestTrue(TEXT("Equipment feet at pavement or pad"),FMath::Abs(Box.Min.Z-(Box.Min.Y<0.?0.:10.))<.1);
+            TestTrue(TEXT("Service aisle remains clear"),Box.Min.X>5600. || Box.Max.Y<=750. || Box.Min.Y>=1250.);
+            for (const FBox& Other:Equipment) TestFalse(TEXT("Equipment footprints separate"),Other.Intersect(Box));
+            Equipment.Add(Box);
+        }
+    }
+    TestEqual(TEXT("One Proxima tower"),Counts.FindRef(TEXT("SM_GrandTower1")),1);
+    TestEqual(TEXT("Four Alliance markings"),Counts.FindRef(TEXT("SM_JanekAllianceMark")),4);
+    TestEqual(TEXT("Two four-generator banks"),Counts.FindRef(TEXT("SM_JanekGenerator")),8);
+    TestEqual(TEXT("Complete plant and control stations"),Equipment.Num(),17);
+    return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJanekFullMaterialTest,"Starshatter.Planets.JanekFullWorldScapeMaterial",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FJanekFullMaterialTest::RunTest(const FString&)
