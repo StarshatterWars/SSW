@@ -587,3 +587,4 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
 }
 #endif
 #include "OrionDeckProbe.inl"
+#include "JanekApronProbe.inl"

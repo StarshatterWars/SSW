@@ -9,7 +9,8 @@ internal static class UniverseProbe
 {
     public static int Run(string[] args)
     {
-        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk")) return 2;
+        if (args.Length != 4 || args[1] is not ("ground" or "flight" or "mouse" or "manual" or "lag" or "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" or "orion-walk" or "janek-walk")) return 2;
+        bool janek=args[1]=="janek-walk";
         bool walk=args[1]=="orion-walk";
         var deck=Environment.GetEnvironmentVariable("SSW_PROBE_DECK");
         if (walk && (!int.TryParse(deck, out int number) || number is < 1 or > 14 || deck != number.ToString())) return 2;
@@ -34,16 +35,25 @@ internal static class UniverseProbe
             start.ArgumentList.Add("-SSWLiveGateAudit");
         }
         if (args[1]=="janek-sky") start.ArgumentList.Add("/Game/Maps/JanekWorldScapeDemoTest");
-        using var link = walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
+        using var link = janek || walk || args[1] is "guest" or "gates" or "cockpit-gates" or "janek-sky" or "orion-salvo" ? null : Task.Run(()=>WslFlightLink.OpenAsync(args[1]=="manual" ? 17880 : 17883,CancellationToken.None)).GetAwaiter().GetResult();
         if(link!=null) GameClient.AddFlightArguments(start,link);
         else if (args[1]=="guest") { start.ArgumentList.Add("127.0.0.1:17883?FractalVerseProtocol=1"); start.ArgumentList.Add("-SSWFractalVerseClient"); }
         foreach (var argument in new[]{"-game",
-            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",args[1]=="orion-salvo" ? "-corelimit=6" : walk ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
-            "-UserDir="+Path.Combine(folder,walk ? "IsolatedUser" : "User"),"-abslog="+Path.Combine(folder,"client.log")})
+            "-nosplash","-nosound","-nop4","-SSWLogging","-DisablePython",args[1]=="orion-salvo" ? "-corelimit=6" : (walk || janek) ? (Environment.GetEnvironmentVariable("SSW_ORION_REVIEW")=="sortie" ? "-corelimit=4" : "-corelimit=6") : "-corelimit=2","-NoLiveCoding",
+            "-UserDir="+Path.Combine(folder,(walk || janek) ? "IsolatedUser" : "User"),"-abslog="+Path.Combine(folder,"client.log")})
             start.ArgumentList.Add(argument);
-        if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (walk || args[1] is "cockpit-gates" or "janek-sky"))
+        if (Environment.GetEnvironmentVariable("SSW_PROBE_OFFSCREEN")=="1" && (janek || walk || args[1] is "cockpit-gates" or "janek-sky"))
             start.ArgumentList.Add("-RenderOffscreen");
-        if (walk)
+        if (janek)
+        {
+            foreach (var option in new[]{"-windowed","-ResX=1920","-ResY=1080","-ForceRes","-unattended",
+                "-NoVSync","-d3d12","-sm6","-preferNvidia","-JanekApronProbe",
+                "-ini:Game:[/Script/StarshatterWars.SSWDiagnosticsSettings]:bRequirePlatformSignIn=False",
+                "-ini:Engine:[SystemSettings]:r.ScreenPercentage=100",
+                "-ExecCmds=t.MaxFPS 72,r.DynamicRes.OperationMode 0,r.ScreenPercentage 100,Janek.ApronWalk"})
+                start.ArgumentList.Add(option);
+        }
+        else if (walk)
         {
             var review=Environment.GetEnvironmentVariable("SSW_ORION_REVIEW");
             bool cooled=review=="sortie" && Environment.GetEnvironmentVariable("SSW_ORION_COOLED")=="1";
