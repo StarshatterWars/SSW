@@ -526,10 +526,58 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
         for (int32 Slot = 0; Slot < Group.Materials.Num(); ++Slot)
             Part->SetMaterial(Slot, Group.Materials[Slot]);
         TArray<FTransform> CollidableTransforms;
+        // FitOrionWallStations bakes three layers per sight screen. Reuse their
+        // instance batches for deployed accordion leaves and the overhead rail.
+        const FName Finish = Group.Mesh && Group.Mesh->GetFName() == TEXT("Cube") &&
+            Group.Materials.Num() == 1 && Group.Materials[0] ? Group.Materials[0]->GetFName() : NAME_None;
+        const bool bScreen = bWalkCollision && Finish == TEXT("M_OrionWayfindingRecCorridorSteel");
+        const bool bStripe = !bWalkCollision && Finish == TEXT("M_OrionVendingNavy");
+        const bool bTrack = !bWalkCollision && Finish == TEXT("M_OrionVendingGunmetal");
+        int32 RecDividers = 0;
         for (const FTransform& Transform : Group.Transforms)
         {
             const FVector Center = Transform.GetLocation();
             const FVector Size = Transform.GetScale3D().GetAbs();
+            // The arcade actor pivot is 82.811 cm above the deck. Use the
+            // actual floor for all three layers, including future rebakes.
+            constexpr double RecFloor = 2825.;
+            const double LayerHeight = bScreen ? 120. : bStripe ? 111. : 7.;
+            const double Base = Center.Z - LayerHeight;
+            if ((bScreen || bStripe || bTrack) && Center.X >= 46400. && Center.X <= 62400. &&
+                FMath::Abs(Center.Y) >= 17900. && FMath::Abs(Center.Y) <= 19500. &&
+                (FMath::IsNearlyEqual(Base, RecFloor, .1) ||
+                 (Center.X < 49600. && FMath::IsNearlyEqual(Base, 2907.811, .1))) &&
+                Size.X >= 2.19 && Size.X <= 4.01 &&
+                ((bScreen && Size.Equals(FVector(Size.X,.18,2.4),.001)) ||
+                 (bStripe && Size.Equals(FVector(Size.X,.186,.12),.001)) ||
+                 (bTrack && Size.Equals(FVector(Size.X,.2,.14),.001))))
+            {
+                ++RecDividers;
+                const FVector Mount(Center.X, Center.Y, RecFloor + LayerHeight);
+                const FQuat Rotation = Transform.GetRotation();
+                if (bTrack)
+                {
+                    CollidableTransforms.Emplace(Rotation, Mount, Size);
+                    CollidableTransforms.Emplace(Rotation, Mount + FVector(0,0,229), FVector(Size.X,.20,.10));
+                    continue;
+                }
+                // Even pairs meet at alternating hinges. Keep the entire assembly
+                // within the original 20 cm guide, including both faces of the trim.
+                const double Width = 100. * Size.X;
+                const int32 Leaves = 2 * FMath::RoundToInt(Width / 100.);
+                const double Pitch = Width / Leaves;
+                const double Angle = FMath::Atan2(12., Pitch);
+                const double Length = FMath::Sqrt(Pitch * Pitch + 144.);
+                for (int32 Leaf = 0; Leaf < Leaves; ++Leaf)
+                {
+                    const double X = (Leaf + .5) * Pitch - Width * .5;
+                    const FQuat Hinge(FVector::UpVector, Leaf % 2 ? -Angle : Angle);
+                    CollidableTransforms.Emplace(Rotation * Hinge,
+                        Mount + Rotation.RotateVector(FVector(X,0,0)),
+                        FVector(Length / 100., bScreen ? .05 : .056, Size.Z));
+                }
+                continue;
+            }
             // The D10 end cap has separate decorative skins and colliders.
             // Only retire the two skins when the engineering portal is present.
             if (bEngineeringPortal && !bWalkCollision && Group.Mesh &&
@@ -604,6 +652,8 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
                 CollidableTransforms.Add(Fitted);
             }
         }
+        if (RecDividers && FParse::Param(FCommandLine::Get(), TEXT("OrionDeckProbe")))
+            UE_LOG(LogTemp, Display, TEXT("OrionRecDividers %s count=%d"), *Finish.ToString(), RecDividers);
         Part->AddInstances(CollidableTransforms, false, false, false);
         if (Part->GetAttachParent() == WalkInteriorAnchor.Get() && Part->bAffectDynamicIndirectLighting &&
             !Part->bAffectIndirectLightingWhileHidden && GetNetMode() != NM_DedicatedServer)
@@ -2480,7 +2530,19 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                             {
                                 const double Mid = LocalEye.Y > 0. ? 18500. : -18500.;
                                 const double Floor = LocalEye.Z >= 2825. ? 2825. : 1830.;
-                                View.Compartment = FBox(FVector(44000.,Mid-3000.,Floor-100.), FVector(65000.,Mid+3000.,Floor+850.));
+                                // D08/D09 have five solid 32 x 16 m rooms on each side.
+                                // Keep the doorway and corridor lit. At the threshold retain
+                                // the full passage view until the camera is back inside.
+                                const double Y=FMath::Abs(LocalEye.Y);
+                                if (LocalEye.X>=46400. && LocalEye.X<62400. && Y>18200. && Y<19500.)
+                                {
+                                    const double Left=46400.+3200.*FMath::FloorToDouble((LocalEye.X-46400.)/3200.);
+                                    const double Side=LocalEye.Y>0. ? 1. : -1.;
+                                    View.Compartment=FBox(FVector(Left-80.,Side*18500.-1100.,Floor-50.),
+                                                          FVector(Left+3280.,Side*18500.+1100.,Floor+770.));
+                                }
+                                else
+                                    View.Compartment = FBox(FVector(44000.,Mid-3000.,Floor-100.), FVector(65000.,Mid+3000.,Floor+850.));
                             }
                             View.bAftWatch = LocalEye.X >= -72500. && LocalEye.X <= -67700. &&
                                 FMath::Abs(LocalEye.Y)<=5500. && LocalEye.Z>=19700. && LocalEye.Z<=20150.;
@@ -2692,7 +2754,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         const FOrionLaunchLight& Fixture = ActiveLayout->Lights[Index];
         // Reject unallocated lights in ship space before transforming into
         // the galaxy frame. Live lights still pass through expiry below.
-        if (bInEngineering && !BayLights[Index] &&
+        if (bStream && Views.Num()==1 && Views[0].Compartment.IsValid && !BayLights[Index] &&
             Views[0].Compartment.ComputeSquaredDistanceToPoint(Fixture.Position) >
                 FMath::Square(double(AuthoredLightRadii[Index])))
             continue;
