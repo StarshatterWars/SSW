@@ -45,6 +45,30 @@ namespace SSWEscort
         return Scout && Radius > 0. && Separation <= Radius * (Rejoining ? .35 : .85);
     }
 
+    // Eight bearings per hemisphere. Stable tie breaks keep escorts on station.
+    inline FVector Sector(int32 I)
+    {
+        const double Angle = (I % 8) * UE_PI / 4.;
+        const double Pitch = (I < 8 ? -1. : 1.) * UE_PI / 9.;
+        return FVector(FMath::Sin(Angle)*FMath::Cos(Pitch),FMath::Sin(Pitch),FMath::Cos(Angle)*FMath::Cos(Pitch));
+    }
+
+    inline int32 GapForSlot(uint16 Covered, int32 Slot)
+    {
+        // Distribute adjacent slots across opposite sides before adjacent bearings.
+        for (int I : {2,6,0,4,10,14,8,12,1,5,3,7,9,13,11,15})
+            if (!(Covered & (1u << I)) && Slot-- == 0) return I;
+        return -1;
+    }
+
+    inline bool SectorInArc(FVector Local, double Height, double Left, double Right, double Bottom, double Top)
+    {
+        if (Height*Local.Y < 0.) return false;
+        const double Az=FMath::Atan2(Local.X,Local.Z);
+        const double El=FMath::Asin(FMath::Clamp(Local.Y,-1.,1.));
+        return Az >= Left && Az <= Right && El >= Bottom && El <= Top;
+    }
+
     // Simulation axes: lateral, vertical, longitudinal. Spread successive pairs around the hull.
     inline FVector Station(int32 Index, double HullRadius)
     {

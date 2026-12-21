@@ -17,6 +17,10 @@
 
 #include "ShipAI.h"
 #include "EscortTactics.h"
+#include "HAL/IConsoleManager.h"
+#include "SimRegion.h"
+#include "Weapon.h"
+#include "WeaponDesign.h"
 #include "Geometry.h"
 
 // Unreal (minimal, for FVector and UE_LOG)
@@ -148,7 +152,11 @@ ShipAI::SetWard(Ship* s)
 		ship ? ship->GetElement() : nullptr,
 		ship ? ship->GetElementIndex() : -1);
 
-	if (s != ship->GetWard()) ScreenInvestigation = FVector::ZeroVector;
+	if (s != ship->GetWard()) {
+        ScreenInvestigation = FVector::ZeroVector;
+        ScreenReviewed = false;
+        AssignedSector = -1;
+    }
 	if (s == ship->GetWard())
 	{
 		return;
@@ -986,6 +994,49 @@ ShipAI::SetFormationDelta(const FVector& point)
 }
 
 void
+ShipAI::ReviewScreen(Ship* Lead)
+{
+    ScreenReviewed = true;
+    LastScreenReview = Game::GetGameTime();
+    AssignedSector = -1;
+    if (!Lead || !Lead->GetRegion() || !Lead->CanShareTracks() || !ship->CanShareTracks()) return;
+    int32 Slot = 0;
+    for (ListIter<Ship> It=Lead->GetRegion()->GetShips(); ++It;) {
+        Ship* Other=It.value();
+        if (Other && Other!=ship && Other->GetWard()==Lead && Other->IsStarship() &&
+            Other->GetIFF()==ship->GetIFF() && Other->GetIdentity()<ship->GetIdentity() &&
+            !Other->IsDead() && !Other->IsDying() && !Other->IsPlayer() && !Other->HasNetworkPilot())
+            ++Slot;
+    }
+    uint16 Covered=0;
+    bool HasScreen=false;
+    for (ListIter<WeaponGroup> Groups=Lead->GetWeapons(); ++Groups;) {
+        for (ListIter<Weapon> Guns=Groups->GetWeapons(); ++Guns;) {
+            const auto* Spec=Guns->Design();
+            if (!Spec || !Spec->turret.length() || Guns->GetFiringOrders()!=WeaponsOrders::POINT_DEFENSE ||
+                !Guns->CanTarget(uint32(CLASSIFICATION::DRONE))) continue;
+            HasScreen=true;
+            if (!Guns->Enabled() || !Guns->IsPowerOn() || !Guns->Ammo() || Guns->GetOperatingAvailability()<=0.) continue;
+            Camera Frame;
+            Frame.Yaw(Guns->GetAzimuth());
+            Frame.Pitch(Guns->GetElevation());
+            for (int I=0; I<16; ++I) {
+                if (Covered & (1u<<I)) continue;
+                const auto V=SSWEscort::Sector(I);
+                const FVector Local(FVector::DotProduct(V,Frame.vrt()),FVector::DotProduct(V,Frame.vup()),FVector::DotProduct(V,Frame.vpn()));
+                if (SSWEscort::SectorInArc(Local,0.,Guns->GetAzimuthMin(),Guns->GetAzimuthMax(),
+                    Guns->GetElevationMin(),Guns->GetElevationMax()) && Guns->GetMountRelativeLocation().Y*V.Y>=0.)
+                    Covered |= uint16(1u<<I);
+            }
+        }
+    }
+    if (HasScreen) AssignedSector=SSWEscort::GapForSlot(Covered,Slot);
+}
+
+static TAutoConsoleVariable<int32> CVarAdaptiveScreen(TEXT("ssw.AI.AdaptiveScreen"),1,
+    TEXT("Assign AI escorts to uncovered carrier sectors. Set to 0 for fixed stations."));
+
+void
 ShipAI::FindObjectiveFormation()
 {
     // Port of legacy ShipAI::FindObjectiveFormation; retain null guards.
@@ -1020,8 +1071,20 @@ ShipAI::FindObjectiveFormation()
     const bool bGroupFlight = Orders && Orders->GetFormation() >= INSTRUCTION_FORMATION::DIAMOND &&
         ship->GetFlightPhase() == EOPSMode::ACTIVE && lead->GetFlightPhase() == EOPSMode::ACTIVE;
     if (Screen && !ship->IsAirborne()) obj_w += ScreenInvestigation;
-    const FVector f = Screen ? SSWEscort::Station(ship->GetElementIndex(),
+    FVector f = Screen ? SSWEscort::Station(ship->GetElementIndex(),
         lead->GetNavigationHullRadius() + ship->GetNavigationHullRadius()) : formation_delta * (bGroupFlight ? Orders->GetIntervalScale() : 1.);
+    if (Screen && ship->IsStarship() && lead->IsStarship() && !ship->IsAirborne() &&
+        !ship->IsPlayer() && !ship->HasNetworkPilot() && ship->GetIFF()==lead->GetIFF() &&
+        ScreenInvestigation.IsNearlyZero() && CVarAdaptiveScreen.GetValueOnAnyThread()!=0) {
+        if (!ScreenReviewed || uint32(Game::GetGameTime()-LastScreenReview)>=5000u)
+            ReviewScreen(lead);
+        if (AssignedSector>=0) {
+            const auto D=SSWEscort::Sector(AssignedSector);
+            const auto& Basis=lead->GetCam();
+            obj_w += (Basis.vrt()*D.X + Basis.vup()*D.Y + Basis.vpn()*D.Z)*f.Size();
+            f=FVector::ZeroVector;
+        }
+    }
     obj_w += FVector(m(0,0)*f.X + m(1,0)*f.Y + m(2,0)*f.Z,
                      m(0,1)*f.X + m(1,1)*f.Y + m(2,1)*f.Z,
                      m(0,2)*f.X + m(1,2)*f.Y + m(2,2)*f.Z);

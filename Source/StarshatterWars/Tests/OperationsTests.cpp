@@ -142,6 +142,20 @@ bool FSSWOpsEmissionControl::RunTest(const FString&)
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "EscortTactics.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScreenSectors,"Starshatter.Operations.ScreenSectors",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FScreenSectors::RunTest(const FString&)
+{
+    using namespace SSWEscort;
+    TestEqual(TEXT("Covered screen holds formation"),GapForSlot(0xffff,0),-1);
+    const uint16 Mask=uint16(0xffffu ^ (1u<<2) ^ (1u<<6));
+    TestEqual(TEXT("Starboard opening"),GapForSlot(Mask,0),2);
+    TestEqual(TEXT("Port opening"),GapForSlot(Mask,1),6);
+    TestEqual(TEXT("No duplicate assignment"),GapForSlot(Mask,2),-1);
+    TestTrue(TEXT("Ventral bow"),SectorInArc(Sector(0),-10.,-1.,1.,-.5,.5));
+    TestFalse(TEXT("Opposite deck"),SectorInArc(Sector(0),10.,-1.,1.,-.5,.5));
+    TestFalse(TEXT("Broadside gap"),SectorInArc(Sector(2),-10.,-1.,1.,-.5,.5));
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPatrolLimits,"Starshatter.Operations.PatrolLimits",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FPatrolLimits::RunTest(const FString&)

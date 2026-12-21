@@ -36,6 +36,10 @@ class Farcaster;
 class ShipAI : public SteerAI
 {
     FVector ScreenInvestigation = FVector::ZeroVector;
+    uint32 LastScreenReview = 0;
+    int32 AssignedSector = -1;
+    bool ScreenReviewed = false;
+    void ReviewScreen(Ship* Lead);
 public:
     void SetScreenInvestigation(const FVector& Offset) { ScreenInvestigation = Offset; }
 
