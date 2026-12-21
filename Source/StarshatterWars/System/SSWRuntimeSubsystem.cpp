@@ -546,9 +546,11 @@ void USSWRuntimeSubsystem::UpdateWorld()
         if((LocalTerrain || Region->GetTerrain()) && !NativeTerrain.IsValid() && GetWorld())NativeTerrain=GetWorld()->SpawnActor<ANativeTerrainActor>();
         if (auto* Surface = NativeTerrain.Get())
         {
-            const Ship* ObserverShip = CamDir && CamDir->GetViewObject()
-                && CamDir->GetViewObject()->GetRegion() == Region
-                ? CamDir->GetViewObject() : SimInstance->GetPlayerShip();
+            // Keep the pilot's environment independent of external camera cuts.
+            const Ship* ObserverShip=SimInstance->GetPlayerShip();
+            if ((!ObserverShip || ObserverShip->GetRegion()!=Region) && CamDir &&
+                CamDir->GetViewObject() && CamDir->GetViewObject()->GetRegion()==Region)
+                ObserverShip=CamDir->GetViewObject();
             const FVector Observer = ObserverShip ? ObserverShip->GetLocation() : FVector::ZeroVector;
             const FVector RegionOrigin = GetVisualLocationForRegion(Region, FVector::ZeroVector);
             Surface->UpdateSurfaceClimate(Region->GetTerrain(), Observer, RegionOrigin, ClimateSeconds, LiveJanek);

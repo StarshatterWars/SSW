@@ -4,6 +4,7 @@
 #include "NativeTerrainActor.h"
 #include "WSClimateTable.h"
 #include "HyperSurfaceWeather.h"
+#include "WeatherController.h"
 #include "JanekRunwayClearanceComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -347,6 +348,63 @@ bool FSSWKeplerSeasons::RunTest(const FString&)
     TestTrue(TEXT("Surface receives orbital declination"),
         FMath::IsNearlyEqual(Local.SolarDeclination,Early.Declination,1.e-6) &&
         Local.DirectionToSun.IsNormalized() && Local.Season!=EHyperSeason::Default);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWHyperAreas,"Starshatter.Terrain.HyperAreas",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FSSWHyperAreas::RunTest(const FString&)
+{
+    TArray<FWeatherArea> Areas;
+    FWeatherArea Section;
+    Section.Biome=TEXT("Forest");
+    Section.Extent.Z=10.;
+    Section.Outline={{-10,-10},{10,-10},{10,10},{-10,10}};
+    Areas.Add(Section);
+    FWeatherArea Room;
+    Room.Name=TEXT("Hangar");
+    Room.Centre.Z=2.;
+    Room.Extent=FVector(4.,6.,2.);
+    Room.bShelter=true;
+    Areas.Add(Room);
+    FWeatherArea Thermal;
+    Thermal.Name=TEXT("Cabin");
+    Thermal.Centre.Z=2.;
+    Thermal.Radius=1.;
+    Thermal.Priority=1;
+    Thermal.TemperatureC=20.;
+    Areas.Add(Thermal);
+    const auto At=[&](FVector Position)
+    {
+        FWeatherExposure Sample;
+        int32 B=MIN_int32,T=MIN_int32;
+        Sample.Resolve(Areas,Position,B,T);
+        return Sample;
+    };
+    FPlanetClimateSample Outside;
+    Outside.Biome=TEXT("Desert");
+    Outside.Fog=.8;
+    Outside.TemperatureCelsius=3.;
+    UWeatherController::ApplyState(EHyperWeatherState::ThunderstormHeavyRain,Outside);
+    auto Inside=Outside;
+    At({0.,0.,2.}).Apply(Inside);
+    TestTrue(TEXT("Overlapping controls keep shelter"),Inside.TemperatureCelsius==20. &&
+        Inside.Fog==0. && Inside.Precipitation==ESurfacePrecipitation::None &&
+        Inside.Biome==TEXT("Forest") && Inside.WeatherState==Weather::CLEAR);
+    TestTrue(TEXT("At doorway"),At({4.,0.,2.}).bSheltered);
+    TestFalse(TEXT("Above roof"),At({0.,0.,4.1}).bSheltered);
+    auto Exit=Outside;
+    At({4.1,0.,2.}).Apply(Exit);
+    TestTrue(TEXT("Exterior resumes on exit"),Exit.Fog==Outside.Fog &&
+        Exit.Precipitation==ESurfacePrecipitation::HeavyRain && Exit.TemperatureCelsius==3.);
+    TestTrue(TEXT("Outside section defaults to global"),At({12.,0.,2.}).Biome.IsNone());
+    using S=EHyperWeatherState;
+    TestTrue(TEXT("Donor transition"),UWeatherController::Transition(EHyperBiome::Forest,
+        EHyperSeason::Spring,S::Cloudy,.1)==S::Foggy);
+    TestTrue(TEXT("Unassigned probability holds state"),UWeatherController::Transition(
+        EHyperBiome::Forest,EHyperSeason::Spring,S::Cloudy,.95)==S::Cloudy);
+    TestTrue(TEXT("No table retains forecast"),UWeatherController::Transition(
+        EHyperBiome::Grassland,EHyperSeason::Summer,S::Cloudy,.1)==S::Cloudy);
     return true;
 }
 

@@ -1,4 +1,6 @@
 #include "JanekStationShipActor.h"
+#include "WeatherController.h"
+#include "Engine/World.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
@@ -105,6 +107,26 @@ bool AJanekStationShipActor::InstallGroundAirbase()
         Building->ComponentTags.Add(TEXT("JanekAirbaseBuildings"));
         Building->AddInstances(Group.Instances, false, false, false);
         Building->RegisterComponent();
+        // The roof modules already describe the covered footprint. Leave gaps
+        // over the apron uncovered, even inside a building group's bounds.
+        if (Group.Mesh->GetName()==TEXT("SM_Roof_A_4x4m"))
+        {
+            if (auto* Controller=GetWorld()->GetSubsystem<UWeatherController>())
+            {
+                TArray<FWeatherArea> Rooms;
+                for (const FTransform& Tile:Group.Instances)
+                {
+                    const FVector Top=Tile.GetLocation()/100.;
+                    if (Top.Z<=0.) continue;
+                    auto& Room=Rooms.AddDefaulted_GetRef();
+                    Room.Name=TEXT("JanekRoof");
+                    Room.bShelter=true;
+                    Room.Centre=FVector(Top.X,Top.Y,Top.Z*.5);
+                    Room.Extent=FVector(2.001,2.001,Top.Z*.5);
+                }
+                Controller->RegisterSite(Building,100.,MoveTemp(Rooms));
+            }
+        }
     }
 
     bGroundAirbaseInstalled = true;

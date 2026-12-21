@@ -22,7 +22,7 @@ public:
     void UpdateSurfaceClimate(Terrain* Model, const FVector& Observer, const FVector& RegionOrigin, double Seconds, class AWorldScapeRoot* Live = nullptr);
     const FPlanetClimateSample* GetSurfaceClimate(const TerrainRegion* Region) const
     {
-        return Region && ClimateRegion == Region ? &Climate : nullptr;
+        return Region && ClimateRegion == Region ? &PlayerClimate : nullptr;
     }
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Terrain") TObjectPtr<UProceduralMeshComponent> Mesh;
 private:
@@ -33,7 +33,17 @@ private:
     UPROPERTY(Transient) TObjectPtr<UNiagaraComponent> Precipitation;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GroundMaterial;
     const TerrainRegion* ClimateRegion = nullptr;
-    FPlanetClimateSample Climate;
+    FPlanetClimateSample Climate, PlayerClimate;
+    Weather::STATE LastForecast=Weather::CLEAR;
+    FName LastSection;
+    bool bInside=false;
+    float Exposure=1.f;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> PreviousCloudMaterial;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> WeatherClouds;
+    UPROPERTY(Transient) TObjectPtr<class UAudioComponent> RainSound;
+    UPROPERTY(Transient) TObjectPtr<class UPostProcessComponent> WeatherLens;
+    void StopLocalEffects();
+    void UpdateLocalEffects(const FVector& Eye, const FVector& Wind, ESurfacePrecipitation Desired);
     ESurfacePrecipitation ActivePrecipitation = ESurfacePrecipitation::None;
     TWeakObjectPtr<UVolumetricCloudComponent> MissionCloud;
     TWeakObjectPtr<USkyAtmosphereComponent> GroundSky;

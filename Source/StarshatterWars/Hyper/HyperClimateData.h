@@ -79,7 +79,7 @@ UENUM(BlueprintType)
 enum class EHyperWeatherState : uint8
 {
     Clear, Cloudy, PartlyCloudy, Overcast, Rainy, LightRain, Thunderstorm,
-    Windy, Foggy, Snowy, Blizzard, SandStorm, HailStorm
+    Windy, Foggy, Snowy, Blizzard, SandStorm, HailStorm, ThunderstormHeavyRain
 };
 
 USTRUCT(BlueprintType)

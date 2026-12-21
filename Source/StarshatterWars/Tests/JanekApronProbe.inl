@@ -3,6 +3,7 @@
 #include "../Display/MenuDlg.h"
 #include "../System/SSWRuntimeSubsystem.h"
 #include "../System/StarshatterPlayerSubsystem.h"
+#include "WeatherController.h"
 #include "Camera/CameraActor.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Camera/CameraComponent.h"
@@ -86,7 +87,8 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             static const FStop Stops[]={
                 {TEXT("Tower"),{-4,34,1.72},{6,34,1.72},{3,66,11}},
                 {TEXT("Generators"),{28,10,1.72},{39,10,1.72},{40,6,1.45}},
-                {TEXT("Control"),{49,10,1.72},{59,10,1.72},{65,10,1.35}},
+                {TEXT("Control"),{51,10,1.72},{62,10,1.72},{65,10,1.35}},
+                {TEXT("Exit"),{62,10,1.72},{51,10,1.72},{36,10,1.6}},
                 {TEXT("Freight"),{38,-83,1.72},{38,-71,1.72},{44,-72,1.2}},
                 {TEXT("Apron"),{18,29,1.72},{28,29,1.72},{40,10,2}}
             };
@@ -114,6 +116,8 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             const auto& Basis=Frame->GetComponentTransform();
             Camera->SetActorLocationAndRotation(Basis.TransformPosition(Eye*100.),FRotationMatrix::MakeFromXZ(
                 Basis.TransformVectorNoScale(Stop.Look-Eye),Basis.GetUnitAxis(EAxis::Z)).Rotator());
+            if (auto* WeatherSystem=W->GetSubsystem<UWeatherController>())
+                WeatherSystem->ProbeEye=Camera->GetActorLocation();
             if (T>=0. && !Shot)
             {
                 if (Previous) Samples+=FString::Printf(TEXT("%s,%.5f\n"),Stop.Name,(Now-Previous)*1000.);

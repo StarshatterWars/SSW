@@ -1,4 +1,12 @@
 #include "NativeTerrainActor.h"
+#include "WeatherController.h"
+#include "StarshatterAudioSubsystem.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Components/AudioComponent.h"
+#include "Components/PostProcessComponent.h"
+#include "Sound/SoundBase.h"
+#include "StarSystem.h"
 #include "ProceduralMeshComponent.h"
 #include "Terrain.h"
 #include "WorldScapeRoot.h"
@@ -103,20 +111,42 @@ void ANativeTerrainActor::BindGroundSky(USkyAtmosphereComponent* Sky)
         int32(Climate.WeatherState),Climate.Fog);
 }
 
+namespace
+{
+    // Scale the ray integration distance along with the cloud shell. Leaving
+    // the engine default at 15 render km gives thin ground layers one sample.
+    void SetGroundCloudSampling(const UObject* Owner,bool Active)
+    {
+        static auto* Distance=IConsoleManager::Get().FindConsoleVariable(
+            TEXT("r.VolumetricCloud.DistanceToSampleMaxCount"));
+        if (!Distance || IsRunningDedicatedServer()) return;
+        const FName Tag(*FString::Printf(TEXT("SSWGroundCloud_%u"),Owner->GetUniqueID()));
+        if (!Active) Distance->Unset(ECVF_SetByGameOverride,Tag);
+        else if ((Distance->GetFlags() & ECVF_SetByMask)<ECVF_SetByGameOverride)
+            Distance->Set(.15f,ECVF_SetByGameOverride,Tag);
+    }
+}
+
 void ANativeTerrainActor::ReleaseMissionCloud()
 {
+    if (WeatherClouds) SetGroundCloudSampling(this,false);
     if (auto* Layer=MissionCloud.Get())
     {
+        if (WeatherClouds && Layer->GetMaterial()==WeatherClouds)
+            Layer->SetMaterial(PreviousCloudMaterial);
         Layer->SetLayerBottomAltitude(OriginalBase);
         Layer->SetLayerHeight(OriginalDepth);
         Layer->SetViewSampleCountScale(OriginalSamples);
         Layer->SetVisibility(bOriginalVisible);
     }
     MissionCloud.Reset();
+    PreviousCloudMaterial=nullptr;
+    WeatherClouds=nullptr;
 }
 
 void ANativeTerrainActor::EndPlay(const EEndPlayReason::Type Reason)
 {
+    StopLocalEffects();
     BindGroundSky(nullptr);
     ReleaseMissionCloud();
     Super::EndPlay(Reason);
@@ -130,6 +160,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     {
         ReleaseMissionCloud();
         BindGroundSky(nullptr);
+        StopLocalEffects();
         ClimateRegion = nullptr;
         ClimateRefresh = 0.;
         Climate = FPlanetClimateSample();
@@ -139,15 +170,26 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         FogDensity = 0.f;
         if (WeatherFog)
             WeatherFog->SetVisibility(false);
-        if (Precipitation && Precipitation->IsActive())
-            Precipitation->DeactivateImmediate();
-        ActivePrecipitation = ESurfacePrecipitation::None;
+        PlayerClimate=Climate;
         return;
     }
 
+    auto* Controller=GetWorld()->GetSubsystem<UWeatherController>();
+    const FVector Player=RegionOrigin+FVector(Observer.Z,Observer.X,Observer.Y);
+    FVector Eye=Player;
+    if (auto* PC=GetWorld()->GetFirstPlayerController())
+    {
+        FRotator Rotation;
+        PC->GetPlayerViewPoint(Eye,Rotation);
+    }
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+    if (Controller && Controller->ProbeEye.IsSet()) Eye=Controller->ProbeEye.GetValue();
+#endif
+    const auto PilotArea=Controller ? Controller->At(Player) : FWeatherExposure{};
+    const auto ViewArea=Controller ? Controller->At(Eye) : FWeatherExposure{};
     const bool bNewRegion = ClimateRegion != Region;
     ClimateRefresh -= Seconds;
-    if (bNewRegion || ClimateRefresh <= 0.0 || Region->GetWeather().State()!=Climate.WeatherState)
+    if (bNewRegion || ClimateRefresh <= 0.0 || Region->GetWeather().State()!=LastForecast || LastSection!=PilotArea.Biome)
     {
         ClimateRefresh = .5;
         ClimateRegion = Region;
@@ -162,7 +204,13 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             Live->PlayerWorldPos.ToFVector().Equals(Live->OverridedPlayerPosition,2000.))
             HyperSurfaceWeather::ApplyLocalClimate(Climate, Live->TemperatureAtPlayerPosition, Live->HumidityAtPlayerPosition);
 
+        LastSection=PilotArea.Biome;
+        if (!LastSection.IsNone()) Climate.Biome=LastSection;
+        LastForecast=Region->GetWeather().State();
         HyperSurfaceWeather::ApplyForecast(Climate, Region->GetWeather());
+        const auto Local=UWeatherController::LocalState(Climate,Region->GetWeather(),
+            StarSystem::GetStardate(),FCrc::StrCrc32(UTF8_TO_TCHAR(Region->GetName())));
+        UWeatherController::ApplyState(Local,Climate);
         BindGroundSky(Live ? Live->FindComponentByClass<USkyAtmosphereComponent>() : SurfaceAtmosphere.Get());
 
         auto* Layer=Live ? Live->FindComponentByClass<UVolumetricCloudComponent>() : SurfaceClouds.Get();
@@ -172,6 +220,16 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             if (Layer)
             {
                 MissionCloud=Layer;
+                PreviousCloudMaterial=Layer->GetMaterial();
+                auto* Cloud=LoadObject<UMaterialInterface>(nullptr,
+                    TEXT("/Game/Hyper/DayNightCycle/SimpleClouds/MI_SimpleVolumetricClouds.MI_SimpleVolumetricClouds"));
+                if (Cloud && Cloud->GetMaterial() && Cloud->GetMaterial()->MaterialDomain==MD_Volume)
+                {
+                    WeatherClouds=UMaterialInstanceDynamic::Create(Cloud,this);
+                    Layer->SetMaterial(WeatherClouds);
+                    SetGroundCloudSampling(this,true);
+                }
+                UE_LOG(LogTemp,Display,TEXT("[HyperWeather] cloud=%s"),*GetNameSafe(Layer->GetMaterial()));
                 OriginalBase=Layer->LayerBottomAltitude;
                 OriginalDepth=Layer->LayerHeight;
                 OriginalSamples=Layer->ViewSampleCountScale;
@@ -184,6 +242,13 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             Layer->SetVisibility(bOriginalVisible && Sky.bVisible);
             if (Sky.bVisible)
             {
+                if (WeatherClouds)
+                {
+                    const bool Storm=Climate.WeatherState==Weather::STORM;
+                    const float Cover=Storm ? .98f : FMath::Clamp(float(Region->GetWeather().CloudCover()),.25f,.95f);
+                    WeatherClouds->SetScalarParameterValue(TEXT("Cloud_GlobalCoverage"),Cover);
+                    WeatherClouds->SetScalarParameterValue(TEXT("Cloud_GlobalDensity"),Storm ? 1.f : .5f);
+                }
                 const float KmPerMetre=Layer->PlanetRadius / 5400000.f;
                 Layer->SetLayerBottomAltitude(Sky.BaseMetres*KmPerMetre);
                 Layer->SetLayerHeight(Sky.DepthMetres*KmPerMetre);
@@ -195,6 +260,11 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
     }
 
     const double Alpha = bNewRegion ? 1.0 : 1.0 - FMath::Exp(-FMath::Clamp(Seconds, 0.0, .5) / 2.0);
+    PlayerClimate=Climate;
+    PilotArea.Apply(PlayerClimate);
+    const bool Changed=bInside!=ViewArea.bSheltered || bNewRegion;
+    bInside=ViewArea.bSheltered;
+    Exposure=bInside ? 0.f : (bNewRegion ? 1.f : FMath::FInterpConstantTo(Exposure,1.f,float(Seconds),1.f));
     SurfaceSunDirection = FMath::Lerp(SurfaceSunDirection, Climate.DirectionToSun, Alpha).GetSafeNormal();
     SunlightMultiplier = FMath::Lerp(SunlightMultiplier, static_cast<float>(Climate.Sunlight), static_cast<float>(Alpha));
     FogDensity = FMath::Lerp(FogDensity, static_cast<float>(Climate.Fog * .032), static_cast<float>(Alpha));
@@ -214,19 +284,80 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         // the aircraft re-registers the fog and shifts the whole horizon.
         if (!WeatherFog->GetComponentLocation().Equals(RegionOrigin, .1))
             WeatherFog->SetWorldLocation(RegionOrigin);
-        WeatherFog->SetFogDensity(FogDensity);
-        WeatherFog->SetVisibility(FogDensity > .0001f);
+        WeatherFog->SetVisibility(!bInside && FogDensity > .0001f);
+        WeatherFog->SetFogDensity(FogDensity*Exposure);
     }
 
     // The donor emitters are authored in centimetres. Ground simulation
     // and its weather volume use one Unreal unit per metre.
-    const double AboveGround = Observer.Y - SurfaceElevationMetres;
-    const ESurfacePrecipitation Desired = AboveGround < 1200. ? Climate.Precipitation : ESurfacePrecipitation::None;
+    const double AboveGround=Eye.Z-RegionOrigin.Z-SurfaceElevationMetres;
+    const ESurfacePrecipitation Desired=!bInside && AboveGround<1200. ? Climate.Precipitation : ESurfacePrecipitation::None;
+    if (GetNetMode()!=NM_DedicatedServer)
+        UpdateLocalEffects(Eye,Region->GetWeather().WindAtHeight(AboveGround),Desired);
+    if (Changed)
+        UE_LOG(LogTemp,Display,TEXT("[HyperWeather] shelter=%d fog=%d particles=%d lens=%d audio=%d eye=%s"),
+            bInside,WeatherFog && WeatherFog->IsVisible(),Precipitation && Precipitation->IsActive(),
+            WeatherLens && WeatherLens->bEnabled,RainSound && RainSound->IsPlaying(),*Eye.ToString());
+}
+
+void ANativeTerrainActor::StopLocalEffects()
+{
+    if (Precipitation && Precipitation->IsActive()) Precipitation->DeactivateImmediate();
+    if (RainSound) RainSound->Stop();
+    if (WeatherLens) WeatherLens->bEnabled=false;
+    ActivePrecipitation=ESurfacePrecipitation::None;
+    bInside=false;
+    Exposure=1.f;
+}
+
+void ANativeTerrainActor::UpdateLocalEffects(const FVector& Eye,const FVector& Wind,ESurfacePrecipitation Desired)
+{
     if (Desired != ActivePrecipitation)
     {
         if (Precipitation && Precipitation->IsActive())
             Precipitation->DeactivateImmediate();
+        if (RainSound) RainSound->Stop();
+        if (WeatherLens) WeatherLens->bEnabled=false;
         ActivePrecipitation = Desired;
+        const bool Rain=Desired==ESurfacePrecipitation::Rain || Desired==ESurfacePrecipitation::HeavyRain;
+        if (Rain)
+        {
+            if (!RainSound)
+            {
+                RainSound=NewObject<UAudioComponent>(this);
+                RainSound->bAutoActivate=false;
+                RainSound->bAllowSpatialization=false;
+                RainSound->RegisterComponent();
+            }
+            auto* Sound=LoadObject<USoundBase>(nullptr,Desired==ESurfacePrecipitation::Rain ?
+                TEXT("/Game/Hyper/ResourcePack/Sounds/Weather/Light_Rain.Light_Rain") :
+                TEXT("/Game/Hyper/ResourcePack/Sounds/Weather/Heavy_Rain.Heavy_Rain"));
+            if (Sound)
+            {
+                RainSound->SetSound(Sound);
+                if (auto* Audio=UStarshatterAudioSubsystem::Get(RainSound))
+                    Audio->RouteAudioComponent(RainSound,EStarshatterAudioChannel::Effects);
+                RainSound->FadeIn(.65f,.28f);
+            }
+        }
+        if (Rain || Desired==ESurfacePrecipitation::Snow)
+        {
+            auto* Lens=LoadObject<UMaterialInterface>(nullptr,Rain ?
+                TEXT("/Game/Hyper/ResourcePack/Environments/Weather/Materials/MI_RainDrop.MI_RainDrop") :
+                TEXT("/Game/Hyper/ResourcePack/Environments/Weather/Materials/MI_FreezeScreen.MI_FreezeScreen"));
+            if (Lens && Lens->GetMaterial() && Lens->GetMaterial()->MaterialDomain==MD_PostProcess)
+            {
+                if (!WeatherLens)
+                {
+                    WeatherLens=NewObject<UPostProcessComponent>(this);
+                    WeatherLens->bUnbound=true;
+                    WeatherLens->RegisterComponent();
+                }
+                WeatherLens->Settings.WeightedBlendables.Array.Reset();
+                WeatherLens->Settings.AddBlendable(Lens,1.f);
+                WeatherLens->bEnabled=true;
+            }
+        }
         if (Desired != ESurfacePrecipitation::None)
         {
             static const TCHAR* Names[] = {TEXT(""), TEXT("NS_Rain_Light"), TEXT("NS_Rain_Heavy"),
@@ -243,16 +374,25 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
                     Precipitation->RegisterComponent();
                 }
                 Precipitation->SetAsset(System);
-                Precipitation->SetWorldLocation(RegionOrigin + FVector(Observer.Z, Observer.X, Observer.Y));
+                if (Rain)
+                {
+                    // Use the authored parameter, keeping the asset shared and immutable.
+                    const FNiagaraVariable Rate(FNiagaraTypeDefinition::GetFloatDef(),TEXT("User.SpawnRate"));
+                    const float Original=System->GetExposedParameters().GetParameterValueOrDefault<float>(Rate,0.f);
+                    UE_LOG(LogTemp,Display,TEXT("[HyperWeather] rain rate %.1f"),Original);
+                    if (Original>0.f)
+                        Precipitation->SetVariableFloat(Rate.GetName(),Original*.015f);
+                }
+                Precipitation->SetWorldLocation(Eye);
                 Precipitation->Activate(true);
             }
         }
     }
+    if (WeatherLens) WeatherLens->BlendWeight=.18f*Exposure;
     if (Precipitation && Precipitation->IsActive())
     {
-        const FVector Wind = Region->GetWeather().WindAtHeight(Observer.Y - SurfaceElevationMetres);
         // Terrain axes are north/up/east. Place the emitter slightly upwind.
-        Precipitation->SetWorldLocation(RegionOrigin + FVector(Observer.Z - .35*Wind.Z, Observer.X - .35*Wind.X, Observer.Y));
+        Precipitation->SetWorldLocation(Eye - FVector(.35*Wind.Z,.35*Wind.X,0.));
     }
 }
 
