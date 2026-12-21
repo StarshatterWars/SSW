@@ -95,7 +95,32 @@ void AOrionOfficerQuarters::RebuildFurnishings()
         }
         if (!Batch)
             Batch = &Batches.Add_GetRef({&Prop, {}});
-        Batch->Transforms.Add(AOrionBedActor::FitBedding(*Prop.Mesh, Prop.Transform, MattressCenters, false));
+        FTransform Fit=AOrionBedActor::FitBedding(*Prop.Mesh, Prop.Transform, MattressCenters, false);
+        if (MeshName==TEXT("SM_OrionGalleySink") && SeatMountStock && SeatMountFinish)
+        {
+            // The authored sink is a countertop unit. Its tap sets the top bound,
+            // with the rim at 45/94 of that height. Leave toe room under the lip.
+            const auto Bounds=Prop.Mesh->GetBounds().TransformBy(Fit);
+            const double Base=Bounds.Origin.Z-Bounds.BoxExtent.Z;
+            const double Lift=104.-Base-2.*Bounds.BoxExtent.Z*(45./94.);
+            if (Lift>0.)
+            {
+                Fit.AddToTranslation(FVector(0.,0.,Lift));
+                auto* Cabinet=NewObject<UStaticMeshComponent>(this);
+                Cabinet->CreationMethod=EComponentCreationMethod::UserConstructionScript;
+                Cabinet->SetupAttachment(GetRootComponent());
+                Cabinet->SetMobility(EComponentMobility::Movable);
+                Cabinet->SetStaticMesh(SeatMountStock);
+                Cabinet->SetMaterial(0,SeatMountFinish);
+                Cabinet->SetRelativeLocation(FVector(Bounds.Origin.X,Bounds.Origin.Y,Base+Lift*.5));
+                Cabinet->SetRelativeScale3D(FVector(Bounds.BoxExtent.X*1.94,Bounds.BoxExtent.Y*1.68,Lift)/100.);
+                Cabinet->SetCollisionProfileName(Prop.bCollision ? TEXT("BlockAllDynamic") : TEXT("NoCollision"));
+                Cabinet->SetCullDistance(12000.f);
+                Cabinet->RegisterComponent();
+                FurnishingComponents.Add(Cabinet);
+            }
+        }
+        Batch->Transforms.Add(Fit);
     }
     for (const FPropBatch& Batch : Batches)
     {

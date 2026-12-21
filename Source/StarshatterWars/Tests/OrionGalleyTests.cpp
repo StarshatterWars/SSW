@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "OrionLaunchBayComponent.h"
 #include "OrionDutyCrew.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "Engine/StreamableManager.h"
 #include "ScopedTestWorldContext.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -104,6 +105,43 @@ bool FOrionGalleyTest::RunTest(const FString&)
                     if (D.Activity==OrionDutyCrew::EActivity::Cook) ++CookCount;
                     if (D.Activity==OrionDutyCrew::EActivity::Wash) ++WashCount;
                     if (!D.Driver.IsValid()) continue;
+                    if (D.Activity==OrionDutyCrew::EActivity::Wash)
+                    {
+                        auto* Driver=D.Driver.Get();
+                        if (!TestNotNull(TEXT("Wash playback"),Driver->GetSingleNodeInstance())) continue;
+                        for (const auto& Item : Mess->Furnishings)
+                        {
+                            if (!Item.Mesh || Item.Mesh->GetFName()!=TEXT("SM_OrionGalleySink")) continue;
+                            const auto Bounds=Item.Mesh->GetBounds().TransformBy(Item.Transform);
+                            const FVector Rim(Bounds.Origin.X+Bounds.BoxExtent.X*.367,Bounds.Origin.Y+Bounds.BoxExtent.Y*.21,104.);
+                            UStaticMeshComponent* Fruit=nullptr;
+                            for (auto* Part:TInlineComponentArray<UStaticMeshComponent*>(Driver->GetOwner()))
+                                if (Part->GetStaticMesh() && Part->GetStaticMesh()->GetFName()==TEXT("SM_Apple"))
+                                    Fruit=Part;
+                            if (!TestNotNull(TEXT("Apple for washing"),Fruit)) continue;
+                            TestTrue(TEXT("Apple follows the right hand"),Fruit->GetAttachParent()==Driver &&
+                                Fruit->GetAttachSocketName()==TEXT("hand_r") && Fruit->IsVisible());
+                            const auto Relative=[&](FName Bone)
+                            {
+                                return Mess->GetActorTransform().InverseTransformPosition(Driver->GetSocketLocation(Bone))-Rim;
+                            };
+                            for (int32 Sample=0; Sample<16; ++Sample)
+                            {
+                                Driver->SetPosition(Driver->GetSingleNodeInstance()->GetLength()*Sample/16.f,false);
+                                Driver->TickAnimation(0.f,false);
+                                Driver->RefreshBoneTransforms();
+                                const auto Left=Relative(TEXT("middle_01_l"));
+                                const auto Right=Relative(TEXT("middle_01_r"));
+                                const FVector Grip=(Left+Right)*.5;
+                                const auto Apple=Mess->GetActorTransform().InverseTransformPosition(
+                                    Fruit->GetComponentTransform().TransformPosition(Fruit->GetStaticMesh()->GetBounds().Origin))-Rim;
+                                TestTrue(TEXT("Grip under tap"),Grip.Size2D()<3.);
+                                TestTrue(TEXT("Hands close above rim"),Right.Z>2. && Right.Z<8. && Left.Z>9. && Left.Z<16.);
+                                TestTrue(TEXT("Fruit remains between hands"),(Apple-Grip).Size()<1.5);
+                                TestTrue(TEXT("Boot at deck level"),FMath::Abs(Relative(TEXT("ball_l")).Z+Rim.Z)<2.);
+                            }
+                        }
+                    }
                     for (const auto* Item : TInlineComponentArray<UStaticMeshComponent*>(D.Driver->GetOwner()))
                         if (Item->GetStaticMesh())
                         {
@@ -122,6 +160,16 @@ bool FOrionGalleyTest::RunTest(const FString&)
                 Preview->DestroyWorld(false);
             }
             Room->FinishSpawning(Mount);
+            int32 Sinks=0;
+            for (auto* Part:TInlineComponentArray<UStaticMeshComponent*>(Room))
+                if (Part->GetStaticMesh() && Part->GetStaticMesh()->GetFName()==TEXT("SM_OrionGalleySink"))
+                {
+                    ++Sinks;
+                    const auto Bounds=Part->GetStaticMesh()->GetBounds().TransformBy(Part->GetRelativeTransform());
+                    TestTrue(TEXT("Raised sink rim at working height"),FMath::IsNearlyEqual(
+                        Bounds.Origin.Z-Bounds.BoxExtent.Z+2.*Bounds.BoxExtent.Z*(45./94.),104.,.1));
+                }
+            TestEqual(TEXT("One sink per galley"),Sinks,1);
             int32 Rails = 0, Feet = 0;
             for (auto* Batch : TInlineComponentArray<UInstancedStaticMeshComponent*>(Room))
             {

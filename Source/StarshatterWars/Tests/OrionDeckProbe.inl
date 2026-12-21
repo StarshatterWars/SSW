@@ -159,6 +159,7 @@ static FAutoConsoleCommand OrionDeckProbe(TEXT("Orion.DeckProbe"), TEXT("Orion i
                     {
                         if (!Item->IsRegistered() || !Item->IsVisible() || !Item->GetStaticMesh()) continue;
                         const FName Model=Item->GetStaticMesh()->GetFName();
+                        if (Item->GetAttachSocketName()==TEXT("hand_r")) continue; // Prep fruit is not a plated meal.
                         if (Model==TEXT("SM_FoodTray")) ++Trays;
                         if (Model==TEXT("SM_Meat_Steak_Grilled") || Model==TEXT("SM_Bread") ||
                             Model==TEXT("SM_Apple") || Model==TEXT("SM_Orange")) ++Food;

@@ -121,7 +121,13 @@ namespace OrionDutyCrew
             const bool Cook = Model==TEXT("SM_OrionGalleyRange");
             if (!Cook && Model!=TEXT("SM_OrionGalleySink")) continue;
             const auto Bounds = Prop.Mesh->GetBounds().TransformBy(Prop.Transform);
-            const FVector Feet(Bounds.Origin.X, Bounds.Origin.Y-Bounds.BoxExtent.Y-37., 0.);
+            FVector Feet(Bounds.Origin.X, Bounds.Origin.Y-Bounds.BoxExtent.Y-37., 0.);
+            if (!Cook)
+            {
+                // Spout sits off-centre. The wash loop grips 62 cm ahead and 2 cm left.
+                Feet.X+=Bounds.BoxExtent.X*.367+2.;
+                Feet.Y=Bounds.Origin.Y+Bounds.BoxExtent.Y*.21-62.;
+            }
             FPost& Post = Posts.AddDefaulted_GetRef();
             Post.Room=&Room;
             Post.Anchor=Mount.GetLocation();
@@ -141,6 +147,27 @@ namespace OrionDutyCrew
         FSoftObjectPath(TEXT("/Game/Hyper/ResourcePack/Food/Apple_Food/Mesh/SM_Apple.SM_Apple")),
         FSoftObjectPath(TEXT("/Game/Hyper/ResourcePack/Food/Orange/Mesh/SM_Orange.SM_Orange"))
     };
+
+    static void AttachWashFruit(USkeletalMeshComponent& Driver)
+    {
+        auto* Apple=Cast<UStaticMesh>(MealItems[4].ResolveObject());
+        if (!Apple || Driver.GetBoneIndex(TEXT("hand_r"))==INDEX_NONE) return;
+        const auto Bounds=Apple->GetBounds();
+        if (Bounds.BoxExtent.GetMax()<.001) return;
+        const double Scale=4.75/Bounds.BoxExtent.GetMax();
+        // Midpoint of both grips in right hand space, sampled over the wash loop.
+        const FVector Grip(-11.3,5.95,.77);
+        auto* Fruit=NewObject<UStaticMeshComponent>(Driver.GetOwner());
+        Fruit->SetupAttachment(&Driver,TEXT("hand_r"));
+        Fruit->SetStaticMesh(Apple);
+        Fruit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Fruit->SetGenerateOverlapEvents(false);
+        Fruit->SetCanEverAffectNavigation(false);
+        Fruit->SetCastShadow(false);
+        Fruit->SetRelativeScale3D(FVector(Scale));
+        Fruit->SetRelativeLocation(Grip-Bounds.Origin*Scale);
+        Fruit->RegisterComponent();
+    }
 
     static void Serve(FPost& Post, AOrionOfficerQuarters& Room, AActor& Person)
     {
@@ -320,6 +347,7 @@ namespace OrionDutyCrew
                     FSoftObjectPath(TEXT("/Game/Space_Crew_Animation/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"))
                 };
                 Paths.AddUnique(Motion(Post.Activity,true));
+                if (Post.Activity==EActivity::Wash) Paths.Add(MealItems[4]);
                 if (Dining)
                 {
                     for (int32 Item=0;Item<4;++Item) Paths.Add(MealItems[Item]);
@@ -356,6 +384,7 @@ namespace OrionDutyCrew
             }
             Post.bAlternate=false;
             Play(Post,*Clip,Now);
+            if (Post.Activity==EActivity::Wash) AttachWashFruit(*Mesh);
             if (Dining)
             {
                 Serve(Post,*Room,*Mesh->GetOwner());
