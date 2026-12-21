@@ -601,6 +601,12 @@ bool FSSWMk7Fuse::RunTest(const FString&)
         auto* Interceptor=new SimShot(FVector::ZeroVector,Camera(),&Mk,&Blue);
         Area.InsertObject(Inbound);
         Area.InsertObject(Interceptor);
+        Inbound->TrackForDefense(1,10,3);
+        TestTrue(TEXT("Different station sees pending traverse"),Inbound->OtherStationTracking(1,10,4));
+        TestFalse(TEXT("Own track stays preferred"),Inbound->OtherStationTracking(1,10,3));
+        TestFalse(TEXT("Tracking alone never blocks fire"),Inbound->HasDefenseCover(1));
+        Inbound->ExecFrame(.11);
+        TestFalse(TEXT("Dropped track expires"),Inbound->OtherStationTracking(1,10,4));
         Interceptor->AssignInterceptor(Inbound);
         Interceptor->SeekTarget(Inbound);
         TestFalse(TEXT("No detonation during launch delay"),Interceptor->TryIntercept());
@@ -816,6 +822,7 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         double(Cannon->speed)*Cannon->life,5000.,.01));
     int Intercepts=0, Pulses=0, Releases=0, CoolingFrames=0, Penetrations=0, Phalanx=0, Mk7=0;
     int CoveredFrames=0;
+    TMap<FString,int32> ScreenKills;
     TArray<FVector> StrikePoints;
     Test.TestTrue(TEXT("Fast traverse"), FMath::IsNearlyEqual(double(Cannon->slew_rate),FMath::DegreesToRadians(240.),.001));
     {
@@ -941,6 +948,7 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
             else if (Shot->TryIntercept())
             {
                 ++Intercepts;
+                if (Shot->Owner()) ++ScreenKills.FindOrAdd(ANSI_TO_TCHAR(Shot->Owner()->GetName()));
                 if (Shot->IsBeam()) ++Pulses;
                 if (Shot->GetDesign()->name=="Phalanx Cannon") ++Phalanx;
                 if (Shot->GetDesign()->name=="Mk7 Interceptor") ++Mk7;
@@ -954,6 +962,12 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
     for (const auto& Pair:Batteries)
         if (Pair.Value->Design()->name=="Mk7 Interceptor") Mk7End+=Pair.Value->Ammo();
     Test.AddInfo(FString::Printf(TEXT("Defensive kills Phalanx=%d Mk7=%d (%d launched)"),Phalanx,Mk7,Mk7Start-Mk7End));
+    for (const auto& Credit : ScreenKills)
+        Test.AddInfo(FString::Printf(TEXT("Screen credit %s %d"),*Credit.Key,Credit.Value));
+    if (MultiBearing)
+        Test.TestTrue(TEXT("An ordinary escort assists on shared tracks"),
+            ScreenKills.Contains(TEXT("Asher")) || ScreenKills.Contains(TEXT("Shaw")) ||
+            ScreenKills.Contains(TEXT("Courageous")));
     Ms.Sort();
     Test.AddInfo(FString::Printf(TEXT("Orion screen: %d inbound, %d batteries, %d releases, %d intercepted (%d laser), %d crossed 1100 m, %d cooling battery frames, simulation CPU p95 %.3f ms max %.3f ms"),
         Waves*OrionExercise::PerWave,Batteries.Num(),Releases,Intercepts,Pulses,Penetrations,CoolingFrames,Ms[569],Ms.Last()));

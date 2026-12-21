@@ -623,18 +623,36 @@ void Weapon::SelectTarget()
         const bool CloseIn = (design->name == "Phalanx Cannon") != 0;
 
         double BestCost = 1.e30;
+        bool BestDirect = false;
+        // Shared contacts can support another ship only under point-defence
+        // orders. Do not broaden general AI threat or warning queries.
+        const bool Defense = orders == WeaponsOrders::POINT_DEFENSE;
+        const bool Assist = Defense && ship->IsStarship() && ship->GetIFF() > 0 &&
+            ship->CanShareTracks();
         if (design->target_type & (int)CLASSIFICATION::DRONE) {
             while (++contact) {
                 SimShot* c_shot = contact->GetShot();
                 TraceGate(c_shot,1);
 
-                if (c_shot && c_shot->GetLife() > 0 && !c_shot->HasDefenseCover(ship->GetIFF()) &&
-                    contact->Threat(ship)) {
+                if (c_shot && c_shot->GetLife() > 0 && !c_shot->HasDefenseCover(ship->GetIFF())) {
+                    const bool Direct = c_shot->IsTracking(ship);
+                    if (!Direct && !contact->Threat(ship)) {
+                        if (!Assist || !contact->HasFix() || !ship->IsHostileTo(c_shot) ||
+                            c_shot->GetRegion() != ship->GetRegion() || c_shot->IsPrimary() ||
+                            c_shot->IsDecoy() || !c_shot->GetDesign() || !c_shot->GetDesign()->guided ||
+                            c_shot->GetDesign()->probe || c_shot->GetDesign()->decoy_type ||
+                            c_shot->GetDesign()->damage <= 0) continue;
+                        const auto* Aim = c_shot->GetTarget();
+                        if (!Aim || Aim->GetType() != ESimObject::SHIP) continue;
+                        const auto* Ally = static_cast<const Ship*>(Aim);
+                        if (Ally->GetRegion() != ship->GetRegion() || Ally->GetIFF() != ship->GetIFF() ||
+                            Ally->IsDead() || Ally->IsDying()) continue;
+                    }
+                    if (Defense && BestDirect && !Direct) continue;
                     TraceGate(c_shot,2);
                     const double Distance = FVector::Dist(c_shot->GetLocation(), muzzle_pts[0]);
                     if (Distance < design->min_range || Distance > design->max_range) continue;
                     TraceGate(c_shot,3);
-                    const bool Defense = orders == WeaponsOrders::POINT_DEFENSE;
                     const FVector Point = Defense && design->primary && !design->beam && shot_speed > 0
                         ? InterceptPoint(*c_shot, muzzle_pts[0], ship->GetVelocity(), shot_speed)
                         : c_shot->GetLocation();
@@ -654,8 +672,11 @@ void Weapon::SelectTarget()
                         const double Speed = (c_shot->GetVelocity()-ship->GetVelocity()).Size();
                         Cost += Speed * (Turn/design->slew_rate - (target == c_shot ? .06 : 0.));
                     }
-                    if (Cost < BestCost)
+                    if (Defense && !CloseIn && !guided && c_shot->OtherStationTracking(ship->GetIFF(),ship->GetIdentity(),index))
+                        Cost += .30 * (c_shot->GetVelocity()-ship->GetVelocity()).Size();
+                    if ((Defense && Direct && !BestDirect) || Cost < BestCost)
                     {
+                        BestDirect = Direct;
                         BestCost = Cost;
                         targ = c_shot;
                         dist = Distance;
@@ -667,7 +688,9 @@ void Weapon::SelectTarget()
         // Reserve close-in belts for incoming ordnance during point defence.
         dist *= 0.2;
         contact.reset();
-        while (!(CloseIn && orders == WeaponsOrders::POINT_DEFENSE) && ++contact) {
+        // A nearby ship cannot preempt an eligible missile on a defensive mount.
+        const bool MissilePriority = orders == WeaponsOrders::POINT_DEFENSE && (CloseIn || targ);
+        while (!MissilePriority && ++contact) {
             Ship* c_ship = contact->GetShip();
             if (!c_ship) continue;
 
@@ -696,8 +719,13 @@ void Weapon::SelectTarget()
         locked = false;
     }
     else {
-        TraceGate(targ,6);
         SetTarget(targ, 0);
+        if (targ && target == targ && targ->GetType() == ESimObject::SHOT) {
+            TraceGate(targ,6);
+            if (!guided && design->name != "Phalanx Cannon" && orders == WeaponsOrders::POINT_DEFENSE && refire <= .1f && energy > design->min_charge &&
+                IsPowerOn() && !blocked)
+                static_cast<SimShot*>(targ)->TrackForDefense(ship->GetIFF(),ship->GetIdentity(),index);
+        }
     }
 }
 
@@ -776,13 +804,16 @@ SimShot* Weapon::Fire()
         (refire <= 0) && (energy > design->min_charge) &&
         (availability > crit_level))
     {
+        const bool DefensiveRelease = orders == WeaponsOrders::POINT_DEFENSE && target &&
+            target->GetType() == ESimObject::SHOT;
         refire = design->refire_delay;
 
         // The authoritative simulation creates gun and missile shots.
         if (active_barrel < 0) {
             for (int i = 0; i < nbarrels; i++) {
                 const bool LastRound = ammo == 1 && design->name == "Phalanx Cannon";
-                shot = FireBarrel(i);
+                SimShot* Released = FireBarrel(i);
+                if (Released || !DefensiveRelease) shot = Released;
                 if (LastRound && shot) break;
             }
         }
@@ -796,6 +827,12 @@ SimShot* Weapon::Fire()
             }
         }
 
+        if (DefensiveRelease && !shot) {
+            // A rejected release used no ammunition. Allow the next barrel to
+            // try at the next simulation step without charging a reload.
+            refire = 0.f;
+            return nullptr;
+        }
         if (design->ripple_count > 0 && ripple_count <= 0)
             ripple_count = design->ripple_count - 1;
 

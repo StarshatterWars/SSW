@@ -372,6 +372,7 @@ SimShot::ExecFrame(double seconds)
 	altitude_agl = -1.0e6f;
 
     if (DefenseHold > 0.f) DefenseHold -= float(BeamDamageSeconds);
+    if (TrackSeconds > 0.f) TrackSeconds -= float(BeamDamageSeconds);
     // Flicker is presentation-owned; it must not allocate sprites or consume the simulation RNG.
 	if (Game::Paused())
 		return;

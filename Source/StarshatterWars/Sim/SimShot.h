@@ -58,6 +58,19 @@ public:
     void AssignInterceptor(SimShot* Incoming);
     bool TryIntercept();
     bool HasDefenseCover(int Iff) const { return DefenseIFF == Iff && DefenseHold > 0.f; }
+    // A pending traverse is a preference, never a reservation of the kill.
+    bool OtherStationTracking(int Iff, int Hull, int Slot) const
+    {
+        return TrackSeconds > 0.f && TrackIFF == Iff && (TrackHull != Hull || TrackSlot != Slot);
+    }
+    void TrackForDefense(int Iff, int Hull, int Slot)
+    {
+        if (OtherStationTracking(Iff,Hull,Slot)) return;
+        TrackSeconds = .10f;
+        TrackIFF = Iff;
+        TrackHull = Hull;
+        TrackSlot = Slot;
+    }
     void SetBoltAssistTarget(Ship* Target);
     void BeginRackRelease(const FVector& CarrierVelocity, const FVector& CarrierUp);
     bool IsReleasingFromRack() const { return RackReleaseRemaining > 0.0; }
@@ -131,6 +144,8 @@ protected:
     SimShot* InterceptTarget=nullptr;
     // Simulation seconds until an in-flight defensive round should have arrived.
     float DefenseHold = 0.f;
+    float TrackSeconds = 0.f;
+    int TrackIFF = 0, TrackHull = 0, TrackSlot = 0;
     int DefenseIFF = -1;
     Ship* BoltAssistTarget = nullptr;
     void SteerAssistedBolt(double Seconds);
