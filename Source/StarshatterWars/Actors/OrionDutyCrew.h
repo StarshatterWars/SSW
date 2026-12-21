@@ -12,7 +12,7 @@ struct FStreamableHandle;
 
 namespace OrionDutyCrew
 {
-    enum class EActivity : uint8 { Type, Read, Track, Inspect, Monitor, Socialize, Eat };
+    enum class EActivity : uint8 { Type, Read, Track, Inspect, Monitor, Socialize, Eat, Cook, Wash };
     enum class EBridgeKit : uint8 { None, Alliance, Marakan };
     struct FCommandOutfit
     {

@@ -7,6 +7,7 @@
 #include "OrionOfficerQuarters.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
@@ -35,6 +36,11 @@ namespace OrionDutyCrew
 
     static FSoftObjectPath Motion(EActivity Task, bool Alternate)
     {
+        if (Task==EActivity::Cook)
+            return Alternate ? FSoftObjectPath(TEXT("/Game/Cooking_Animation/Animations/Stove/AS_Cooking_Adjust_Stove_Heat.AS_Cooking_Adjust_Stove_Heat")) :
+                FSoftObjectPath(TEXT("/Game/Cooking_Animation/Animations/Stove/AS_Cooking_Check_Flame_Loop.AS_Cooking_Check_Flame_Loop"));
+        if (Task==EActivity::Wash)
+            return FSoftObjectPath(TEXT("/Game/Cooking_Animation/Animations/Washing/AS_Wash_Vegetables_Loop.AS_Wash_Vegetables_Loop"));
         if (Task==EActivity::Eat)
             return FSoftObjectPath(TEXT("/Game/ThirdPerson/Animations/Orion/Mess/AS_EatingOnparty3.AS_EatingOnparty3"));
         if (Task==EActivity::Socialize)
@@ -45,7 +51,8 @@ namespace OrionDutyCrew
 
     static void Play(FPost& Post, UAnimSequence& Clip, double Now)
     {
-        const bool Single = Post.Activity==EActivity::Inspect && !Post.bAlternate;
+        const bool Single = (Post.Activity==EActivity::Inspect && !Post.bAlternate) ||
+            (Post.Activity==EActivity::Cook && Post.bAlternate);
         Post.Driver->PlayAnimation(&Clip,!Single);
         if (Single)
             Post.ChangeAt=Now+Clip.GetPlayLength();
@@ -104,6 +111,79 @@ namespace OrionDutyCrew
                 }
                 break;
             }
+        }
+        // FitOrionInteriors places both galley stations along the +Y wall.
+        // Use transformed bounds so the mesh pivot never sets the working distance.
+        for (const auto& Prop : Room.Furnishings)
+        {
+            if (!Prop.Mesh) continue;
+            const FName Model = Prop.Mesh->GetFName();
+            const bool Cook = Model==TEXT("SM_OrionGalleyRange");
+            if (!Cook && Model!=TEXT("SM_OrionGalleySink")) continue;
+            const auto Bounds = Prop.Mesh->GetBounds().TransformBy(Prop.Transform);
+            const FVector Feet(Bounds.Origin.X, Bounds.Origin.Y-Bounds.BoxExtent.Y-37., 0.);
+            FPost& Post = Posts.AddDefaulted_GetRef();
+            Post.Room=&Room;
+            Post.Anchor=Mount.GetLocation();
+            Post.Activity=Cook ? EActivity::Cook : EActivity::Wash;
+            Post.Pose=FTransform(FRotator(0.,90.,0.),Feet);
+            Post.ShipOffset=Mount.TransformVector(Feet);
+        }
+    }
+
+    // Stream only the setting used by this diner. Components are owned by
+    // the presentation actor for cleanup but mounted in the table frame.
+    static const FSoftObjectPath MealItems[] = {
+        FSoftObjectPath(TEXT("/Game/SciFiOrionMarsLivingQuarters/Meshes/KitchenMeshes/SM_FoodTray.SM_FoodTray")),
+        FSoftObjectPath(TEXT("/Game/SciFiOrionMarsLivingQuarters/Meshes/KitchenMeshes/SM_Fork.SM_Fork")),
+        FSoftObjectPath(TEXT("/Game/Hyper/ResourcePack/Food/Bread/Mesh/SM_Bread.SM_Bread")),
+        FSoftObjectPath(TEXT("/Game/Hyper/ResourcePack/Food/Meat/Mesh/SM_Meat_Steak_Grilled.SM_Meat_Steak_Grilled")),
+        FSoftObjectPath(TEXT("/Game/Hyper/ResourcePack/Food/Apple_Food/Mesh/SM_Apple.SM_Apple")),
+        FSoftObjectPath(TEXT("/Game/Hyper/ResourcePack/Food/Orange/Mesh/SM_Orange.SM_Orange"))
+    };
+
+    static void Serve(FPost& Post, AOrionOfficerQuarters& Room, AActor& Person)
+    {
+        if (!Room.DutySeats.IsValidIndex(Post.SeatIndex)) return;
+        const FVector Seat=Room.DutySeats[Post.SeatIndex];
+        const double Side=Post.Pose.GetUnitAxis(EAxis::X).Y;
+        FVector Place(Seat.X,Seat.Y+Side*66.,0.);
+        for (const auto& Prop : Room.Furnishings)
+        {
+            if (!Prop.Mesh) continue;
+            const FName Model=Prop.Mesh->GetFName();
+            if (Model!=TEXT("SM_OrionMessTable") && Model!=TEXT("SM_OrionEnlistedTable")) continue;
+            const auto Top=Prop.Mesh->GetBoundingBox().TransformBy(Prop.Transform);
+            if (!Top.IsInsideXY(Place)) continue;
+            Place.Z=Top.Max.Z+.15;
+            const auto SetItem=[&](int32 Item, FVector Offset, double Width, double Depth, double Height)
+            {
+                auto* ModelAsset=Cast<UStaticMesh>(MealItems[Item].ResolveObject());
+                if (!ModelAsset) return false;
+                const FBox B=ModelAsset->GetBoundingBox();
+                const FVector Size=B.GetSize();
+                if (Size.GetMin()<.001) return false;
+                const bool Turn=(Width>Depth)!=(Size.X>Size.Y);
+                const FVector Scale=FVector(Turn ? Depth : Width,Turn ? Width : Depth,Height)/Size;
+                const FRotator Rotation(0.,(Turn ? 90. : 0.)+(Side<0. ? 180. : 0.),0.);
+                const FVector Base(B.GetCenter().X,B.GetCenter().Y,B.Min.Z);
+                auto* Part=NewObject<UStaticMeshComponent>(&Person);
+                Part->SetupAttachment(Room.GetRootComponent());
+                Part->SetStaticMesh(ModelAsset);
+                Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                Part->SetGenerateOverlapEvents(false);
+                Part->SetCanEverAffectNavigation(false);
+                Part->SetCastShadow(false);
+                Part->SetRelativeTransform(FTransform(Rotation,Place+Offset-Rotation.RotateVector(Scale*Base),Scale));
+                Part->RegisterComponent();
+                return true;
+            };
+            if (!SetItem(0,FVector::ZeroVector,43.,29.,1.5)) return;
+            SetItem(1,FVector(-17.*Side,0.,1.5),2.5,19.,.9);
+            SetItem(2,FVector(10.*Side,5.*Side,1.5),11.,7.,5.);
+            SetItem(3,FVector(-5.*Side,0.,1.5),15.,11.,2.);
+            SetItem(4+Post.SeatIndex%2,FVector(10.*Side,-6.*Side,1.5),7.,7.,7.);
+            return;
         }
     }
 
@@ -191,7 +271,8 @@ namespace OrionDutyCrew
             }
             double Distance = MAX_dbl;
             const bool Dining=Post.SeatIndex!=INDEX_NONE;
-            const FVector Feet = Post.Anchor + (Dining ? Post.ShipOffset : Post.Pose.GetLocation());
+            const bool Galley=Post.Activity==EActivity::Cook || Post.Activity==EActivity::Wash;
+            const FVector Feet = Post.Anchor + (Dining || Galley ? Post.ShipOffset : Post.Pose.GetLocation());
             for (const FVector& Walker : Walkers)
                 if (FMath::Abs(Walker.Z-Feet.Z) < 320.)
                     Distance = FMath::Min(Distance,FVector::DistSquared2D(Walker,Feet));
@@ -208,7 +289,7 @@ namespace OrionDutyCrew
                 {
                     if (bVisible && Now>=Post.ChangeAt) Conversation(Post,Now);
                 }
-                else if (bVisible && Now>=Post.ChangeAt && Post.Activity!=EActivity::Type && Post.Activity!=EActivity::Read)
+                else if (bVisible && Now>=Post.ChangeAt && Post.Activity!=EActivity::Type && Post.Activity!=EActivity::Read && Post.Activity!=EActivity::Wash)
                 {
                     auto* Next=Cast<UAnimSequence>(Motion(Post.Activity,!Post.bAlternate).ResolveObject());
                     if (Next && Next->GetPlayLength()>0.f && Next->GetSkeleton()==Driver->GetSkeletalMeshAsset()->GetSkeleton())
@@ -223,7 +304,7 @@ namespace OrionDutyCrew
             if (Now < Post.RetryAt) continue;
             static const TCHAR* const Diners[]={TEXT("Isaiah"),TEXT("Aera"),TEXT("Omari"),TEXT("Jelena"),
                 TEXT("Zuri"),TEXT("Mateo"),TEXT("Asha"),TEXT("Lani")};
-            const TCHAR* Name = Dining ? Diners[Post.SeatIndex+(Post.Anchor.Y>0 ? 4 : 0)] : Post.Activity==EActivity::Inspect ? TEXT("Omari") :
+            const TCHAR* Name = Galley ? (Post.Activity==EActivity::Cook ? TEXT("Lani") : TEXT("Mateo")) : Dining ? Diners[Post.SeatIndex+(Post.Anchor.Y>0 ? 4 : 0)] : Post.Activity==EActivity::Inspect ? TEXT("Omari") :
                 (Post.Anchor.Y>0 ? TEXT("Aera") : TEXT("Isaiah"));
             TOptional<FCommandOutfit> Command;
             if (Post.BridgeKit != EBridgeKit::None)
@@ -234,10 +315,16 @@ namespace OrionDutyCrew
                 TArray<FSoftObjectPath> Paths = {
                     Motion(Post.Activity,false),
                     FSoftObjectPath(BP+TEXT(".")+FPackageName::GetShortName(BP)+TEXT("_C")),
+                    Galley ? FSoftObjectPath(TEXT("/Game/Cooking_Animation/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple")) :
                     Dining ? FSoftObjectPath(TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple")) :
                     FSoftObjectPath(TEXT("/Game/Space_Crew_Animation/Demo/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"))
                 };
                 Paths.AddUnique(Motion(Post.Activity,true));
+                if (Dining)
+                {
+                    for (int32 Item=0;Item<4;++Item) Paths.Add(MealItems[Item]);
+                    Paths.Add(MealItems[4+Post.SeatIndex%2]);
+                }
                 if (Command)
                 {
                     Paths.Add(Command->Suit);
@@ -252,7 +339,7 @@ namespace OrionDutyCrew
             }
             if (bSpawned || Distance>FMath::Square(1450.) || !Post.Assets->HasLoadCompleted()) continue;
             auto* Clip = Cast<UAnimSequence>(Motion(Post.Activity,false).ResolveObject());
-            auto* Mesh = Clip && Clip->GetPlayLength()>0.f ? Staff(*Room->GetRootComponent(),Post.Pose,Name,Dining ? nullptr : TEXT("Space_Crew_Animation"), {}, Command ? &Command.GetValue() : nullptr) : nullptr;
+            auto* Mesh = Clip && Clip->GetPlayLength()>0.f ? Staff(*Room->GetRootComponent(),Post.Pose,Name,Galley ? TEXT("Cooking_Animation") : Dining ? nullptr : TEXT("Space_Crew_Animation"), {}, Command ? &Command.GetValue() : nullptr) : nullptr;
             bSpawned=true;
             if (!Mesh || !Mesh->GetSkeletalMeshAsset() || Clip->GetSkeleton()!=Mesh->GetSkeletalMeshAsset()->GetSkeleton())
             {
@@ -264,13 +351,14 @@ namespace OrionDutyCrew
             Post.Driver=Mesh;
             if (auto* Duty=Mesh->GetOwner()->FindComponentByClass<UOrionDuty>())
             {
-                Duty->Department=Dining ? TEXT("Crew") : Post.Activity==EActivity::Inspect ? TEXT("Engineering") : TEXT("Command");
+                Duty->Department=Galley ? TEXT("Service") : Dining ? TEXT("Crew") : Post.Activity==EActivity::Inspect ? TEXT("Engineering") : TEXT("Command");
                 Duty->Rank=FCommandOutfit::WatchRank;
             }
             Post.bAlternate=false;
             Play(Post,*Clip,Now);
             if (Dining)
             {
+                Serve(Post,*Room,*Mesh->GetOwner());
                 Mesh->SetPosition(Clip->GetPlayLength()*(.1f+.21f*Post.SeatIndex),false);
                 Conversation(Post,Now);
             }

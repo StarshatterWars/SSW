@@ -167,13 +167,18 @@ namespace
             Point.Z >= LaunchDeckHeight && FMath::Abs(Point.Y) <= 10200.0;
     }
 
-    // Deck 4 Operations is 145 x 47 m. Include a doorway margin around
+    // Deck 4 Operations spans frames -466 m to -214 m (OrionForwardDeckLayout). Include a doorway margin around
     // its perimeter and test the influence sphere, not just the lamp origin.
-    const FBox OperationsLightBounds(FVector(-42000., -2700., 10800.), FVector(-26800., 2700., 12400.));
+    const FBox OperationsLightBounds(FVector(-46950., -2700., 10800.), FVector(-21050., 2700., 11500.));
+    bool IsCoreAisle(const FVector& P)
+    {
+        return P.X >= -58500. && P.X <= -53200. && FMath::Abs(P.Y) >= 1350. &&
+            FMath::Abs(P.Y) <= 2650. && P.Z >= 10900. && P.Z <= 11450.;
+    }
     bool IsInsideOperations(const FVector& P)
     {
-        return P.X >= -41650. && P.X <= -27150. && P.Y >= -2350. && P.Y <= 2350. &&
-            P.Z >= 10900. && P.Z <= 11600.;
+        return P.X >= -46600. && P.X <= -21400. && P.Y >= -1400. && P.Y <= 1400. &&
+            P.Z >= 10900. && P.Z < 11340.;
     }
 
     // The central passage continues through gaps between travelator modules.
@@ -462,7 +467,7 @@ bool UOrionLaunchBayComponent::LoadLayout(UStaticMeshComponent& SourceHull)
     WalkInteriorAnchor = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
     WalkInteriorAnchor->SetupAttachment(this);
     WalkInteriorAnchor->RegisterComponent();
-    InstallCommandAndSpineFinish(*WalkInteriorAnchor, Layout->MeshGroups, Layout->Lights);
+    InstallCommandAndSpineFinish(*WalkInteriorAnchor, Layout->MeshGroups, Layout->Lights, WalkCollisionParts);
     RoomInteriorAnchor = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
     RoomInteriorAnchor->SetupAttachment(this);
     RoomInteriorAnchor->RegisterComponent();
@@ -2396,7 +2401,8 @@ AOrionOfficerQuarters* UOrionLaunchBayComponent::InstallInteriorRoom(const FOrio
             }
         }
     }
-    if (!Placement.bUnfurnished && RoomType == TEXT("BP_OrionDeck11MessSection_C"))
+    if (!Placement.bUnfurnished && Room->Furnishings.ContainsByPredicate([](const FOrionQuarterProp& Prop)
+        { return Prop.Mesh && Prop.Mesh->GetFName()==TEXT("SM_OrionGalleyRange"); }))
         OrionDutyCrew::RegisterMess(*Room, Placement.Transform, WatchPosts);
     Room->FinishSpawning(WorldRoom);
     Room->AttachToComponent(RoomInteriorAnchor.Get(), FAttachmentTransformRules::KeepWorldTransform);
@@ -2511,16 +2517,20 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
     }
     // Deck 8/9 windows run along the outboard side. Restore planetary
     // passes before the player turns towards the glass or exits the room.
-    const bool bInteriorView = bRecRoom && bUseGrid && GetWorld()->GetFirstPlayerController() && [&]()
+    const auto& ShipFrame = GetComponentTransform();
+    const bool bOperations = bDenseInterior && Eye && IsInsideOperations(ShipFrame.InverseTransformPosition(*Eye));
+    // Operations has no exterior view. Keep planetary passes on for the
+    // bridge and all outboard observation areas.
+    const bool bCore = bDenseInterior && Eye && IsCoreAisle(ShipFrame.InverseTransformPosition(*Eye));
+    const bool bInteriorView = bUseGrid && (bOperations || bCore || (bRecRoom && GetWorld()->GetFirstPlayerController() && [&]()
     {
         FVector Camera;
         FRotator Rotation;
         GetWorld()->GetFirstPlayerController()->GetPlayerViewPoint(Camera, Rotation);
-        const auto& ShipFrame = GetComponentTransform();
         const double Side = ShipFrame.InverseTransformPosition(Camera).Y;
         const double Facing = ShipFrame.InverseTransformVectorNoScale(Rotation.Vector()).Y;
         return FMath::Abs(Side) < 19100. && Facing * FMath::Sign(Side) < .15;
-    }();
+    }()));
     if (bInteriorView != bRecInteriorView)
     {
         bRecInteriorView = bInteriorView;
@@ -2534,8 +2544,6 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
                 Setting->Set(0, ECVF_SetByGameOverride, SkyTag);
         }
     }
-    const auto& ShipFrame = GetComponentTransform();
-    const bool bOperations = bDenseInterior && Eye && IsInsideOperations(ShipFrame.InverseTransformPosition(*Eye));
     const bool bDirectOnly = Eye != nullptr;
     // Single-camera enclosed spaces use direct light. Keep the
     // previous scalability setting and respect higher-priority console edits.
@@ -2775,9 +2783,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
             && Eye.Z >= -5501. && Eye.Z < -3400.;
         const bool bEquipmentPassage = Eye.X >= 32200. && Eye.X <= 63500. && Y >= 5900. && Y <= 8550.
             && Eye.Z >= -655. && Eye.Z < -267.;
-        const bool bCoreAisle = Eye.X >= -58500. && Eye.X <= -53200. &&
-            Y >= 1350. && Y <= 2650. && Eye.Z >= 10900. && Eye.Z <= 11450.;
-        bSpine = bCoreAisle || IsUpperSpine(Eye.X, Eye.Y, Eye.Z) || bEquipmentPassage || bApron || bLowerParking || IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
+        bSpine = IsCoreAisle(Eye) || IsUpperSpine(Eye.X, Eye.Y, Eye.Z) || bEquipmentPassage || bApron || bLowerParking || IsWatchOrShop(Eye.X, Eye.Y, Eye.Z) ||
             (AftShopCull.GetValueOnGameThread() != 0 && IsEnclosedAftShop(Eye.X, Eye.Y, Eye.Z));
         for (const auto& Entry : DeckBeltCells)
         {
@@ -2810,7 +2816,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     // stable. Resume normal visibility updates on exit, including restoration.
     static const auto* DiffuseGI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
     static const auto* ReflectedGI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Allow"));
-    const bool bIdleLumen = (bRecRoom || bOperations) && bCull && bCullingInteriorLumen && DiffuseGI && ReflectedGI &&
+    const bool bIdleLumen = (bRecRoom || (bUseDirect && bDenseInterior)) && bCull && bCullingInteriorLumen && DiffuseGI && ReflectedGI &&
         !DiffuseGI->GetInt() && !ReflectedGI->GetInt();
     if (!bIdleLumen && (bCull || bCullingInteriorLumen))
     {

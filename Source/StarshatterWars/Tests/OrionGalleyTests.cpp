@@ -70,7 +70,7 @@ bool FOrionGalleyTest::RunTest(const FString&)
             TArray<OrionDutyCrew::FPost> Diners;
             OrionDutyCrew::RegisterMess(*Room,Mount,Diners);
             OrionDutyCrew::RegisterMess(*Room,Mount,Diners);
-            if (TestEqual(TEXT("Two pairs, no duplicate claims"),Diners.Num(),4))
+            if (TestEqual(TEXT("Two pairs, stove and sink, no duplicate claims"),Diners.Num(),6))
             {
                 for (int32 I=0; I<4; ++I)
                 {
@@ -80,7 +80,7 @@ bool FOrionGalleyTest::RunTest(const FString&)
                         Mount.TransformPosition(Diners[I].Pose.GetLocation()),.1));
                 }
             }
-            if (Rooms==1 && Diners.Num()==4)
+            if (Rooms==1 && Diners.Num()==6)
             {
                 // Use the watch-crew preview world so the MetaHuman receives BeginPlay
                 // and installs the same animation driver as a running game.
@@ -90,15 +90,33 @@ bool FOrionGalleyTest::RunTest(const FString&)
                 Mess->Furnishings=Placement.Furnishings;
                 Diners.Reset();
                 OrionDutyCrew::RegisterMess(*Mess,Mount,Diners);
-                TestEqual(TEXT("Crew in the preview"),Diners.Num(),4);
+                TestEqual(TEXT("Crew in the preview"),Diners.Num(),6);
                 const TArray<FVector> Near={Mount.GetLocation()+FVector(0,0,96)};
                 OrionDutyCrew::UpdatePosts(Diners,Near,1.);
                 for (auto& D : Diners)
                     if (TestTrue(TEXT("Dining assets queued"),D.Assets.IsValid())) D.Assets->WaitUntilComplete();
-                for (int32 Step=0; Step<4; ++Step) OrionDutyCrew::UpdatePosts(Diners,Near,2.+Step);
+                for (int32 Step=0; Step<6; ++Step) OrionDutyCrew::UpdatePosts(Diners,Near,2.+Step);
                 for (auto& D : Diners)
-                    TestTrue(TEXT("Compatible seated driver"),D.Driver.IsValid());
-                OrionDutyCrew::UpdatePosts(Diners,{},6.);
+                    TestTrue(TEXT("Compatible dining or cooking driver"),D.Driver.IsValid());
+                int32 Trays=0, Meals=0, CookCount=0, WashCount=0;
+                for (const auto& D : Diners)
+                {
+                    if (D.Activity==OrionDutyCrew::EActivity::Cook) ++CookCount;
+                    if (D.Activity==OrionDutyCrew::EActivity::Wash) ++WashCount;
+                    if (!D.Driver.IsValid()) continue;
+                    for (const auto* Item : TInlineComponentArray<UStaticMeshComponent*>(D.Driver->GetOwner()))
+                        if (Item->GetStaticMesh())
+                        {
+                            const FName Name=Item->GetStaticMesh()->GetFName();
+                            if (Name==TEXT("SM_FoodTray")) ++Trays;
+                            if (Name==TEXT("SM_Meat_Steak_Grilled")) ++Meals;
+                        }
+                }
+                TestEqual(TEXT("Stove staffed"),CookCount,1);
+                TestEqual(TEXT("Sink staffed"),WashCount,1);
+                TestEqual(TEXT("Place settings"),Trays,4);
+                TestEqual(TEXT("Meals on trays"),Meals,4);
+                OrionDutyCrew::UpdatePosts(Diners,{},9.);
                 for (auto& D : Diners)
                     TestFalse(TEXT("Dining post released"),D.Driver.IsValid() || D.Assets.IsValid());
                 Preview->DestroyWorld(false);

@@ -1,8 +1,7 @@
 // Orion bridge, ship-local cm. The gallery has an open centre above the plot.
 static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<FOrionLaunchMeshGroup>& Groups,
-    const TArray<FOrionLaunchLight>& Lights)
+    const TArray<FOrionLaunchLight>& Lights, TArray<TObjectPtr<UInstancedStaticMeshComponent>>& WalkParts)
 {
-    if (Parent.GetOwner()->GetNetMode()==NM_DedicatedServer) return;
     enum EFinish { Graphite, Steel, Blue, Orange, Diffuser, Pipe, SupplyRing, ReturnRing, Count };
     const FName Materials[] = {TEXT("M_OrionGraphite"),TEXT("M_OrionCeilingPipe_BrushedSteel"),TEXT("M_OrionDeckBandBlue"),TEXT("M_OrionDeckBandOrange"),TEXT("M_OrionCorridorGuideNormal")};
     const FOrionLaunchMeshGroup* Sources[Count]={};
@@ -23,6 +22,39 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
     {
         Parts[Finish].Emplace(FQuat::Identity,FVector(X,Y,Z),FVector(L,W,H)*.01);
     };
+    // Watch plots are 16 m apart, with 3.6 m half-width. Place low
+    // partitions at their midpoints and keep the transverse routes open
+    // around each end. Collision follows the walk anchor on clients and server.
+    if (Sources[Steel])
+    {
+        TArray<FTransform> Screens;
+        for (int32 X=-38400; X<=-30400; X+=1600)
+            for (const double Side : {-1.,1.})
+            {
+                const double Y=Side*550.;
+                Screens.Emplace(FQuat::Identity,FVector(X,Y,11006.),FVector(.18,4.8,2.12));
+                Box(Graphite,X,Y,10909.,20.,480.,18.);
+                Box(Blue,X,Y,11077.,20.,480.,12.);
+                Box(Graphite,X,Y,11160.,21.,482.,5.);
+                Box(Graphite,X,Side*315.,11006.,21.,10.,212.);
+            }
+        auto* Walls=NewObject<UInstancedStaticMeshComponent>(Parent.GetOwner());
+        Walls->SetupAttachment(&Parent);
+        Walls->SetMobility(EComponentMobility::Movable);
+        Walls->SetStaticMesh(Sources[Steel]->Mesh.Get());
+        Walls->SetMaterial(0,Sources[Steel]->Materials[0]);
+        Walls->SetGenerateOverlapEvents(false);
+        Walls->SetCanEverAffectNavigation(false);
+        Walls->SetCastShadow(false);
+        Walls->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Walls->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
+        Walls->SetCollisionResponseToChannel(ECC_GameTraceChannel1,ECR_Block);
+        Walls->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        Walls->AddInstances(Screens,false,false,false);
+        Walls->RegisterComponent();
+        WalkParts.Add(Walls);
+    }
+    if (Parent.GetOwner()->GetNetMode()==NM_DedicatedServer) return;
     UStaticMesh* Cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     Sources[Pipe]=Sources[Steel];
     Sources[SupplyRing]=Sources[Orange];
@@ -68,6 +100,61 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
                 Roofs.FindOrAdd(FMath::RoundToInt(Slab.Min.Z)).Add(Slab);
         }
     }
+    // Deck 4 Operations. Align the overhead modules with the 16 m desk
+    // spacing in FitOrionCommand. Use the actual soffit where a slab crosses
+    // the aisle, otherwise the 4.4 m headroom in OrionForwardDeckLayout.
+    int32 Soffit = 11340;
+    for (const auto& Level : Roofs)
+        if (Level.Key > 11200 && Level.Key < Soffit &&
+            Level.Value.ContainsByPredicate([](const FBox& Slab)
+                { return Slab.IsInsideXY(FVector(-35200.,0.,0.)); }))
+            Soffit = Level.Key;
+    const double OperationsRoof = Soffit;
+    for (int32 Bay = 0; Bay < 31; ++Bay)
+    {
+        const double X = -46000. + 800.*Bay;
+        // Narrow reveals around the centre panels, with a recessed strip
+        // in a graphite fixture between two steel cable rails.
+        Box(Graphite,X-400.,0.,OperationsRoof-3.,6.,2780.,7.);
+        Box(Graphite,X,0.,OperationsRoof-7.,382.,52.,16.);
+        Box(Steel,X,0.,OperationsRoof-15.,354.,36.,3.);
+        Box(Diffuser,X,0.,OperationsRoof-17.,332.,18.,2.);
+        for (const double Side : {-1.,1.})
+        {
+            const double Y = 194.*Side;
+            Box(Graphite,X,Y,OperationsRoof-4.,800.,54.,10.);
+            Parts[Pipe].Emplace(AlongShip,FVector(X,Y,OperationsRoof-16.),FVector(.14,.14,8.));
+            Parts[Side>0. ? SupplyRing : ReturnRing].Emplace(AlongShip,
+                FVector(X-392.,Y,OperationsRoof-16.),FVector(.19,.19,.12));
+            Box(Steel,X,Y,OperationsRoof-16.,9.,44.,26.);
+            Box(Steel,X,Side*1020.,OperationsRoof-4.,800.,9.,10.);
+            if (Bay%2 == 1)
+            {
+                // Suspended acoustic baffles leave a full 5 m through lane.
+                Box(Graphite,X,Side*820.,OperationsRoof-39.,26.,1140.,80.);
+                Box(Blue,X,Side*820.,OperationsRoof-77.,29.,1140.,9.);
+                Box(Steel,X,Side*820.,OperationsRoof-84.,32.,1140.,6.);
+            }
+        }
+    }
+    // The separate computer core has a narrow service aisle between racks.
+    // Keep the cable trays above the racks and the light over the walkway.
+    for (int32 Bay=0; Bay<8; ++Bay)
+    {
+        const double X=-57000.+Bay*320.;
+        constexpr double Z=11340.;
+        Box(Graphite,X,2000.,Z-5.,320.,46.,11.);
+        Box(Diffuser,X,2000.,Z-11.,238.,13.,2.);
+        for (double Side : {-1.,1.})
+        {
+            const double Y=2000.+Side*88.;
+            Box(Graphite,X,Y,Z-4.,320.,38.,10.);
+            Box(Steel,X,Y,Z-11.,320.,16.,5.);
+            Box(Blue,X,Y,Z-14.,12.,36.,3.);
+            Box(Steel,X-155.,2000.+Side*55.,Z-6.,6.,110.,13.);
+        }
+    }
+    TSet<const FBox*> FittedSlabs;
     const FQuat Across(FVector::XAxisVector,UE_HALF_PI);
     for (const auto& Light : Lights)
     {
@@ -84,6 +171,7 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
             return P.X-116.>B.Min.X && P.X+116.<B.Max.X && P.Y-245.>B.Min.Y && P.Y+245.<B.Max.Y;
         });
         if (!Slab) continue;
+        FittedSlabs.Add(Slab);
         const double X=P.X,Y=P.Y,Z=Slab->Min.Z;
         if (!Rest) Box(Graphite,X,Y,Z-5.,76,390,10);
         for (double Side : {-1.,1.})
@@ -102,6 +190,42 @@ static void InstallCommandAndSpineFinish(USceneComponent& Parent, const TArray<F
             Parts[ReturnRing].Emplace(Across,FVector(X+79.+20.*N,Y-185.,Z-15.),FVector(D+3.,D+3.,9)*.01);
         }
     }
+    // Detail only broad unbroken ceiling panels. No implicit roof over a
+    // stairwell or lift. The rails share the existing two instance buffers
+    // and project at most 6 cm below the soffit, with no lights or collision.
+    int32 Detailed=0;
+    for (const auto& Level : Roofs)
+    {
+        for (const FBox& Slab : Level.Value)
+        {
+            const FVector Size=Slab.GetSize();
+            if (Size.X<600. || Size.Y<600. || Size.X*Size.Y<800000. || FittedSlabs.Contains(&Slab)) continue;
+            const double Z=Slab.Min.Z;
+            if (Z>16500. || (Z>11200. && Z<=11400. && Slab.Min.X<-21400. &&
+                Slab.Max.X>-46600. && Slab.Min.Y<1400. && Slab.Max.Y>-1400.)) continue;
+            // Retain uninterrupted centreline clearance in the launch and
+            // recovery bays, including the upper edge of each shutter.
+            if (Z<0. && Slab.Min.Y<10800. && Slab.Max.Y>-10800.) continue;
+            const FVector Mid=Slab.GetCenter();
+            const int32 Bays=FMath::Clamp(FMath::CeilToInt(Size.X/780.),2,32);
+            const int32 Runs=FMath::Clamp(FMath::CeilToInt(Size.Y/850.),2,16);
+            for (int32 I=1; I<Bays; ++I)
+            {
+                const double X=Slab.Min.X+I*Size.X/Bays;
+                Box(Graphite,X,Mid.Y,Z-1.5,12.,Size.Y-18.,4.);
+                Box(Steel,X,Mid.Y,Z-4.,3.,Size.Y-18.,2.);
+            }
+            for (int32 I=1; I<Runs; ++I)
+            {
+                const double Y=Slab.Min.Y+I*Size.Y/Runs;
+                Box(Graphite,Mid.X,Y,Z-2.,Size.X-18.,26.,5.);
+                for (double Side : {-1.,1.})
+                    Box(Steel,Mid.X,Y+Side*9.,Z-5.,Size.X-18.,3.,2.);
+            }
+            ++Detailed;
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("Orion overhead trim: %d additional ceiling slabs"),Detailed);
     // Follow the continuous Deck 11 ceiling kit, in ship-local centimetres.
     constexpr int32 Modules=180;
     constexpr double Step=(69743.+73700.)/Modules;
