@@ -167,6 +167,15 @@ namespace
             Point.Z >= LaunchDeckHeight && FMath::Abs(Point.Y) <= 10200.0;
     }
 
+    // Deck 4 Operations is 145 x 47 m. Include a doorway margin around
+    // its perimeter and test the influence sphere, not just the lamp origin.
+    const FBox OperationsLightBounds(FVector(-42000., -2700., 10800.), FVector(-26800., 2700., 12400.));
+    bool IsInsideOperations(const FVector& P)
+    {
+        return P.X >= -41650. && P.X <= -27150. && P.Y >= -2350. && P.Y <= 2350. &&
+            P.Z >= 10900. && P.Z <= 11600.;
+    }
+
     // The central passage continues through gaps between travelator modules.
     // Do not restart the terrain and Lumen at each end of a belt.
     constexpr bool IsUpperSpine(double X, double Y, double Z)
@@ -2525,6 +2534,8 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
                 Setting->Set(0, ECVF_SetByGameOverride, SkyTag);
         }
     }
+    const auto& ShipFrame = GetComponentTransform();
+    const bool bOperations = bDenseInterior && Eye && IsInsideOperations(ShipFrame.InverseTransformPosition(*Eye));
     const bool bDirectOnly = Eye != nullptr;
     // Single-camera enclosed spaces use direct light. Keep the
     // previous scalability setting and respect higher-priority console edits.
@@ -2576,19 +2587,27 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
             for (auto* Light : TInlineComponentArray<ULocalLightComponent*>(*It))
                 if (Light && Light->IsRegistered() && !Light->ComponentHasTag(TEXT("OrionAxialLight")))
                     SpineLightCache.Add(Light);
-        if (bRecRoom)
+        if (bRecRoom || bOperations)
             for (TActorIterator<AOrionOfficerQuarters> It(GetWorld()); It; ++It)
                 for (auto* Light : TInlineComponentArray<ULocalLightComponent*>(*It))
                     if (Light && Light->IsRegistered()) SpineLightCache.Add(Light);
     }
     // Keep the far corner and doorway lit, even from the opposite end.
     const double Reach = bRecRoom ? 4200. : 2500.;
+    const auto Outside = [&](const ULocalLightComponent& Light, double Margin)
+    {
+        const FVector Center = Light.GetComponentLocation();
+        const double Radius = Margin + Light.AttenuationRadius;
+        if (bOperations)
+            return OperationsLightBounds.ComputeSquaredDistanceToPoint(ShipFrame.InverseTransformPosition(Center)) >
+                FMath::Square(Radius / FMath::Max(1.e-6, ShipFrame.GetScale3D().GetAbsMin()));
+        return FVector::DistSquared(Center, *Eye) > FMath::Square(Reach + Radius);
+    };
     for (auto It = SuppressedLights.CreateIterator(); It; ++It)
     {
         auto* Light = It->Get();
         if (!Light) { It.RemoveCurrent(); continue; }
-        if (FVector::DistSquared(Light->GetComponentLocation(), *Eye) <
-            FMath::Square(Reach + Light->AttenuationRadius))
+        if (!Outside(*Light, 0.))
         {
             Restore(Light);
             It.RemoveCurrent();
@@ -2598,8 +2617,7 @@ void UOrionLaunchBayComponent::RefreshSpineLighting(const FVector* Eye, bool bRe
     {
         auto* Light = Weak.Get();
         if (!Light || !Light->IsVisible() || Light->bHiddenInGame || Light->Intensity <= 0.f) continue;
-        if (FVector::DistSquared(Light->GetComponentLocation(), *Eye) >
-            FMath::Square(Reach + 300. + Light->AttenuationRadius))
+        if (Outside(*Light, 300.))
         {
             Light->ComponentTags.AddUnique(TEXT("OrionSpineHidden"));
             Light->SetHiddenInGame(true);
@@ -2632,6 +2650,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         bool bInsideCarrier = false;
         bool bForwardBridge = false;
         bool bDenseInterior = false;
+        bool bOperations = false;
         FBox Compartment = FBox(ForceInit);
         bool bAftWatch = false;
         bool bInsideRecRoom = false;
@@ -2662,6 +2681,12 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
                                 FMath::Abs(LocalEye.Y) <= 3200. && LocalEye.Z >= 14545. && LocalEye.Z <= 15300.)
                             {
                                     View.Compartment = FBox(FVector(1000.,-4700.,14400.), FVector(10500.,4700.,16350.));
+                                View.bDenseInterior = true;
+                            }
+                            else if (IsInsideOperations(LocalEye))
+                            {
+                                View.Compartment = OperationsLightBounds;
+                                View.bOperations = true;
                                 View.bDenseInterior = true;
                             }
                             else if (LocalEye.X >= -59000. && LocalEye.X <= -31500. &&
@@ -2768,11 +2793,12 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     }
     const bool bRecRoom = bStream && Views.Num() == 1 && Views[0].bInsideRecRoom &&
         bWalkCollisionEnabled && !WatchEye.IsSet();
-    // Light batching is independent of the corridor-only Lumen override.
+    // Batch dense rooms independently of the direct light policy.
     const bool bDenseInterior = bStream && Views.Num() == 1 && Views[0].bDenseInterior &&
         bWalkCollisionEnabled && !WatchEye.IsSet();
-    RefreshSpineLighting((bSpine || bInEngineering || bRecRoom) ? &Views[0].Origin : nullptr,
-        bRecRoom, bDenseInterior);
+    const bool bOperations = bDenseInterior && Views[0].bOperations;
+    const bool bUseDirect = bSpine || bInEngineering || bRecRoom || bOperations;
+    RefreshSpineLighting(bUseDirect ? &Views[0].Origin : nullptr, bRecRoom, bDenseInterior);
 
     // Lumen scene membership is independent of the main view. Limit it to
     // on-screen interior geometry without touching visibility or collision.
@@ -2784,7 +2810,7 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
     // stable. Resume normal visibility updates on exit, including restoration.
     static const auto* DiffuseGI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
     static const auto* ReflectedGI = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.Allow"));
-    const bool bIdleLumen = bRecRoom && bCull && bCullingInteriorLumen && DiffuseGI && ReflectedGI &&
+    const bool bIdleLumen = (bRecRoom || bOperations) && bCull && bCullingInteriorLumen && DiffuseGI && ReflectedGI &&
         !DiffuseGI->GetInt() && !ReflectedGI->GetInt();
     if (!bIdleLumen && (bCull || bCullingInteriorLumen))
     {
@@ -2930,6 +2956,8 @@ void UOrionLaunchBayComponent::RefreshFixtureVisibility()
         const bool bInView = Views.IsEmpty() || Views.ContainsByPredicate([&](const FFixtureView& View)
         {
             const double DistanceSq = FVector::DistSquared(View.Origin, Center);
+            if (bStream && View.bOperations && OperationsLightBounds.ComputeSquaredDistanceToPoint(P) >
+                FMath::Square(double(AuthoredLightRadii[Index]))) return false;
             // The gallery and lower bridge see one another. Reject lights whose entire
             // influence is beyond both levels, leaving the window view and GI intact.
             if (bStream && View.Compartment.IsValid &&
