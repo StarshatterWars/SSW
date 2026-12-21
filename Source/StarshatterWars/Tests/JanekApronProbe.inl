@@ -3,6 +3,7 @@
 #include "../Display/MenuDlg.h"
 #include "../System/StarshatterPlayerSubsystem.h"
 #include "Camera/CameraActor.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Containers/Ticker.h"
@@ -65,7 +66,17 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 Camera=W->SpawnActor<ACameraActor>();
                 if (!Camera.IsValid()) return true;
                 Camera->GetCameraComponent()->SetFieldOfView(78.f);
-                PC->bAutoManageActiveCameraTarget=false;
+                // Mission flight updates its own view target during actor tick.
+                W->GetGameViewport()->OnBeginDraw().AddWeakLambda(Camera.Get(),[View=Camera]()
+                {
+                    if (!View.IsValid() || !View->GetWorld()) return;
+                    auto* Controller=View->GetWorld()->GetFirstPlayerController();
+                    if (!Controller || !Controller->PlayerCameraManager) return;
+                    FMinimalViewInfo POV;
+                    View->GetCameraComponent()->GetCameraView(0.f,POV);
+                    POV.PerspectiveNearClipPlane=.05f;
+                    Controller->PlayerCameraManager->SetCameraCachePOV(POV);
+                });
             }
             struct FStop {const TCHAR* Name; FVector From,To,Look;};
             static const FStop Stops[]={
@@ -75,30 +86,49 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 {TEXT("Freight"),{38,-83,1.72},{38,-71,1.72},{44,-72,1.2}},
                 {TEXT("Apron"),{18,29,1.72},{28,29,1.72},{40,10,2}}
             };
-            if (!Start) Start=Now;
+            // Short high-rate sample at one stop for thermally constrained runs.
+            static const int32 SingleStop=[]()
+            {
+                int32 Index=-1;
+                FParse::Value(FCommandLine::Get(),TEXT("JanekStop="),Index);
+                return Index>=0 && Index<int32(UE_ARRAY_COUNT(Stops)) ? Index : -1;
+            }();
+            if (!Start)
+            {
+                if (SingleStop>=0) Leg=SingleStop;
+                Start=Now;
+            }
             const auto& Stop=Stops[Leg];
-            const double T=Now-Start-(Leg==0 ? 12. : 4.);
+            const double T=Now-Start-(Leg==0 || SingleStop>=0 ? 6. : 2.);
+            if (SingleStop>=0 && T>=0. && !Previous)
+            {
+                PC->ConsoleCommand(TEXT("t.MaxFPS 72"));
+                Previous=Now;
+                return true;
+            }
             const FVector Eye=FMath::Lerp(Stop.From,Stop.To,FMath::Clamp(T/7.,0.,1.));
             const auto& Basis=Frame->GetComponentTransform();
-            Camera->SetActorLocationAndRotation(Basis.TransformPosition(Eye*100.),Basis.TransformVectorNoScale(Stop.Look-Eye).Rotation());
-            PC->SetViewTarget(Camera.Get());
+            Camera->SetActorLocationAndRotation(Basis.TransformPosition(Eye*100.),FRotationMatrix::MakeFromXZ(
+                Basis.TransformVectorNoScale(Stop.Look-Eye),Basis.GetUnitAxis(EAxis::Z)).Rotator());
             if (T>=0. && !Shot)
             {
                 if (Previous) Samples+=FString::Printf(TEXT("%s,%.5f\n"),Stop.Name,(Now-Previous)*1000.);
                 Previous=Now;
-                if (T>=7.)
+                if (T>=(SingleStop>=0 ? 2.5 : 7.))
                 {
                     Shot=true;
+                    if (SingleStop>=0) PC->ConsoleCommand(TEXT("t.MaxFPS 15"));
+                    FFileHelper::SaveStringToFile(Samples,*(FPaths::ProjectLogDir()/TEXT("JanekWalk.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
                     UE_LOG(LogTemp,Display,TEXT("JanekWalk measured %s at %s"),Stop.Name,*Camera->GetActorLocation().ToString());
                     FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectLogDir()/
                         FString::Printf(TEXT("Janek_%s.png"),Stop.Name)),false,false);
                 }
             }
-            if (T>=8. && Shot && !FScreenshotRequest::IsScreenshotRequested())
+            if (T>=(SingleStop>=0 ? 3.5 : 8.) && Shot && !FScreenshotRequest::IsScreenshotRequested())
             {
                 Shot=false;
                 Previous=Start=0.;
-                if (++Leg==UE_ARRAY_COUNT(Stops))
+                if (SingleStop>=0 || ++Leg==UE_ARRAY_COUNT(Stops))
                 {
                     if (FFileHelper::SaveStringToFile(Samples,*(FPaths::ProjectLogDir()/TEXT("JanekWalk.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
                         UE_LOG(LogTemp,Display,TEXT("JanekWalk complete"));
