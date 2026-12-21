@@ -868,6 +868,13 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
         }
     }
     if (!Test.TestNotNull(TEXT("Orion"), Carrier)) return false;
+    Area.SetPlayerShip(Carrier);
+    for (const FVector Share : {FVector(1,0,0), FVector(0,1,0), FVector(0,0,1)}) {
+        Carrier->SetCombatAllocation(Share);
+        Test.TestTrue(TEXT("Exclusive combat allocation"),Carrier->GetCombatAllocation().Equals(Share));
+    }
+    Area.SetPlayerShip(nullptr);
+    Test.TestFalse(TEXT("Handing over command restores auto"),Carrier->HasManualCombatAllocation());
     auto* Cannon=WeaponDesignRegistry::FindLegacy("Phalanx Cannon");
     if (!Test.TestNotNull(TEXT("Phalanx design"),Cannon)) return false;
     {

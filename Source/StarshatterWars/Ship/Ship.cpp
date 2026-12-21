@@ -3989,6 +3989,8 @@ void
 Ship::ExecFrame(double seconds)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_ShipFrame);
+    if (HasManualCombatAllocation() && region && region->GetPlayerShip()!=this && !HasNetworkPilot())
+        ResetCombatAllocation();
 	UE_LOG(LogTemp, VeryVerbose,
 		TEXT("[Ship::ExecFrame] ENTER Ship='%s' "
 			"Throttle=%.2f Request=%.2f "

@@ -829,6 +829,8 @@ void SimRegion::InsertObject(Asteroid* a)
 
 void SimRegion::SetPlayerShip(Ship* s)
 {
+    if (player_ship && player_ship!=s && player_ship->HasManualCombatAllocation())
+        player_ship->ResetCombatAllocation();
     player_ship = s;
 }
 

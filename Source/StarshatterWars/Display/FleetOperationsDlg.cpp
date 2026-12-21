@@ -1112,12 +1112,7 @@ TSharedRef<SWidget> UFleetOperationsDlg::BuildDamageControlView()
 Ship* UFleetOperationsDlg::ResolvePowerShip() const
 {
     Ship* Player = FleetPlayer();
-    if (!Player)
-        return nullptr;
-    for (Ship* Member : CommandedGroup(*Player))
-        if (Member == Player->GetTarget() && !Member->IsDead() && !Member->IsDying())
-            return Member;
-    return Player->GetTarget() ? nullptr : Player;
+    return FlightOpsAccessRules::CanCommand(Player,Player) ? Player : nullptr;
 }
 
 FReply UFleetOperationsDlg::SetFleetPower(FVector Shares)
@@ -1136,12 +1131,16 @@ FReply UFleetOperationsDlg::SetFleetPower(FVector Shares)
 TSharedRef<SWidget> UFleetOperationsDlg::BuildFleetPowerView()
 {
     const TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
-    const auto AddPreset = [this, &Buttons](const FText& Label, FVector Allocation)
+    const TSharedRef<SHorizontalBox> Full = SNew(SHorizontalBox);
+    const auto AddPreset = [this, &Buttons, &Full](const FText& Label, FVector Allocation, bool Exclusive=false)
     {
-        Buttons->AddSlot().AutoWidth().Padding(3)
+        (Exclusive ? Full : Buttons)->AddSlot().AutoWidth().Padding(3)
         [
             SNew(SButton).Text(Label)
-            .IsEnabled_Lambda([this]() { return CanIssueOrders() && ResolvePowerShip(); })
+            .IsEnabled_Lambda([this,Allocation]() {
+                auto* Hull=ResolvePowerShip();
+                return CanIssueOrders() && Hull && (Allocation.Z==0. || Allocation.X>0. || Hull->GetShield());
+            })
             .OnClicked_UObject(this, &UFleetOperationsDlg::SetFleetPower, Allocation)
         ];
     };
@@ -1150,6 +1149,9 @@ TSharedRef<SWidget> UFleetOperationsDlg::BuildFleetPowerView()
     AddPreset(INVTEXT("Engines"), FVector(6, 2, 2));
     AddPreset(INVTEXT("Weapons"), FVector(2, 6, 2));
     AddPreset(INVTEXT("Shields"), FVector(2, 2, 6));
+    AddPreset(INVTEXT("All Engines"),FVector(1,0,0),true);
+    AddPreset(INVTEXT("All Weapons"),FVector(0,1,0),true);
+    AddPreset(INVTEXT("All Shields"),FVector(0,0,1),true);
 
     return SNew(SVerticalBox)
         + SVerticalBox::Slot().AutoHeight().Padding(8)
@@ -1158,13 +1160,15 @@ TSharedRef<SWidget> UFleetOperationsDlg::BuildFleetPowerView()
             {
                 Ship* Member = ResolvePowerShip();
                 if (!Member)
-                    return INVTEXT("Target a ship under your command to change its power mode.");
+                    return INVTEXT("Automatic power management. Manual routing requires direct command.");
 
                 const FVector Allocation = Member->GetCombatAllocation() * 100.0;
                 FString Status = Member->HasManualCombatAllocation()
                     ? FString::Printf(TEXT("Manual  |  Engines %.0f%%  |  Weapons %.0f%%  |  Shields %.0f%%"),
                         Allocation.X, Allocation.Y, Allocation.Z)
                     : FString(TEXT("Auto  |  Reactor supplies subsystem demand"));
+                if (auto* Screen=Member->GetShield())
+                    Status+=TEXT("\n")+Screen->FacingReport();
                 int32 Online = 0;
                 for (ListIter<PowerSource> Reactor = Member->GetReactors(); ++Reactor;)
                     if (Reactor->IsPowerOn() && Reactor->GetRatedOutput() > 0.0)
@@ -1182,5 +1186,8 @@ TSharedRef<SWidget> UFleetOperationsDlg::BuildFleetPowerView()
             })
         ]
         + SVerticalBox::Slot().AutoHeight().Padding(8)
-        [ Buttons ];
+        [ Buttons ]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)[Full]
+        + SVerticalBox::Slot().AutoHeight().Padding(8)
+        [SNew(STextBlock).AutoWrapText(true).Text(INVTEXT("All assigns the entire combat budget to one system. Other combat systems receive no new power. Auto restores demand-based routing."))];
 }

@@ -231,7 +231,8 @@ PowerSource::ExecFrame(double seconds)
         energy_avail -= Delivery;
     }
 
-    if (bRouteCombat && energy_avail > 0.0)
+    // Deliver zero as well so a watt-based sink cannot retain last frame's power.
+    if (bRouteCombat)
     {
         iter.reset();
         while (++iter)
