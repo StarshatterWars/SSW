@@ -168,7 +168,7 @@ UMaterialInterface* PrintOrionNameTape(UObject* Owner, UMaterialInterface* Mater
             FOrionTapePrint Ink(FVector2D::ZeroVector, FText::FromString(Plate ? Label : Label.ToUpper()),
                 MissionUIStyle::GetSerpentineFont(64), Vinyl ? FLinearColor::White : Plate ? FLinearColor(.031f,.016f,.004f) : FLinearColor(.81f,.79f,.68f));
             const FVector2D Bounds = Ink.Extent();
-            const double Fit = FMath::Min((Plate ? 408. : 450.) / FMath::Max(1.,Bounds.X),(Plate ? 88. : 110.) / FMath::Max(1.,Bounds.Y));
+            const double Fit = FMath::Min((Plate ? 408. : 450.) / FMath::Max(1.,Bounds.X),(Plate ? 88. : Vinyl ? 96. : 110.) / FMath::Max(1.,Bounds.Y));
             Ink.Scale = FVector2D(Fit,Fit);
             if (Plate)
             {
@@ -182,6 +182,14 @@ UMaterialInterface* PrintOrionNameTape(UObject* Owner, UMaterialInterface* Mater
                 Canvas->DrawItem(Ink);
                 Ink.SetColor(Black ? FLinearColor(.91f,.64f,.35f) : FLinearColor(.031f,.016f,.004f));
                 Ink.Position=Center;
+            }
+            else if (Vinyl)
+            {
+                // Rear helmet UVs span 6 cm vertically. Two pale cat eyes share
+                // the callsign mask, leaving the lower 120 pixels for the name.
+                for (double CenterX : {Size.X * .35, Size.X * .65})
+                    Canvas->K2_DrawLine({CenterX - 36., 24.}, {CenterX + 36., 24.}, 22.f, FLinearColor::White);
+                Ink.Position = (Size - Bounds*Fit)*.5 + FVector2D(0.,24.);
             }
             else Ink.Position = (Size - Bounds*Fit)*.5;
             Canvas->DrawItem(Ink);
