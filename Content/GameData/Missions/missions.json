@@ -1205,7 +1205,7 @@
       "description": "Two captains on the Telmera blockade have stopped answering orders. Escort a hospital freighter through their line before the pickets close ranks.",
       "sitrep": "The last shuttle out of Telmera brought forty empty stretchers. The wounded are still waiting below. Lantern carries the surgical teams who volunteered to go back. Vigil has agreed to hold fire. Breakwater has yet to answer. Orion will take the freighter down the final leg.",
       "system": "Solus",
-      "region": "Telmera",
+      "region": "Solus",
       "objective": "Escort Lantern to within 12 km of Orion. Engage hostile fighters only. Keep Vigil intact and below 5% hull damage.",
       "start": "06/17:04:00",
       "script": "61-OpenPassage.json",
