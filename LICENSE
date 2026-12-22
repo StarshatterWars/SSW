@@ -13,3 +13,41 @@ Public availability of the source code does not constitute permission to distrib
 Third-party components, including original Starshatter code and Unreal Engine components, remain subject to their respective licenses.
 
 Nothing in this notice limits permissions granted under applicable third-party licenses or permissions that have already been granted under earlier licenses.
+
+Legacy Starshatter software
+
+The source-available restrictions above apply to original Starshatter Wars
+work. Portions of Starshatter covered by the BSD 3-Clause license retain
+the permissions and conditions reproduced below. Preserve the copyright
+notice, conditions and disclaimer with redistributions as required below.
+This notice does not relicense separately licensed artwork, ship models,
+music, voice recordings or other media.
+
+The original license and project notices are in
+ArtSource/Models/Alliance_Fighters/COPYING and
+ArtSource/Models/Alliance_Fighters/NOTICE.
+
+Starshatter: The Open Source Project
+Copyright (c) 2021-2022, Starshatter: The Open Source Project Contributors
+Copyright (c) 2011-2012, Starshatter OpenSource Distribution Contributors
+Copyright (c) 1997-2006, Destroyer Studios LLC.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+  disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following
+  disclaimer in the documentation and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products
+  derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
