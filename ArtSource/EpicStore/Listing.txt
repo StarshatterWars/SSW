@@ -1,0 +1,24 @@
+Starshatter Wars
+Coming Soon
+
+Short description
+
+Launch from the carrier Orion, fly escort for a convoy or command the ships defending it. Starshatter Wars puts you in the cockpit and on the bridge of a fleet fighting for control of interstellar supply routes.
+
+About
+
+A convoy is under attack. Do you chase the bombers or stay close enough to intercept the missiles they’ve already fired? In Starshatter Wars, you can face that decision as a fighter pilot or as the officer responsible for the entire formation.
+
+Fly from the Orion
+
+Take your briefing aboard the carrier, cross the flight deck and climb into a Falcon. Launch on patrol, form up with your wing and fly the approach back to a moving flight deck. The ship you see through the canopy is the one you walked through before launch.
+
+Command the defence
+
+Position escorts to cover gaps in your firing arcs. Track incoming threats and choose where to send your fighters. When a shield facing fails, turn fresh armour toward the attack and give your crews time to recover.
+
+Fight for the next mission
+
+Follow the campaign across star systems linked by jump gates. Break a blockade to reopen a supply route, then defend the ships that have to make the crossing.
+
+Starshatter Wars brings the 2004 space combat simulator Starshatter to Unreal Engine. The PC version is in active development.

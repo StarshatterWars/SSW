@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Starshatter Wars • Store preview</title>
+<style>
+*{box-sizing:border-box}body{margin:5vw auto;padding:0 4vw;max-width:1350px;background:#0d1119;color:#eef3fb;font:17px/1.55 system-ui}header,small{color:#96c9ed;letter-spacing:.14em;font-size:12px;text-transform:uppercase}h1{font-size:clamp(32px,4vw,58px);letter-spacing:-.045em;margin:10px 0 24px}main{display:grid;grid-template-columns:2.6fr 1fr;gap:4vw}img{display:block;width:100%;border-radius:5px}nav{display:flex;gap:1%;margin:12px 0 24px}button{width:16%;padding:0;border:2px solid transparent;border-radius:6px;background:none;cursor:pointer}button[aria-pressed=true],button:hover{border-color:#8fd5ff}p{color:#cbd5e3}h2{font-size:22px;margin:1.4em 0 0}aside strong{display:block;padding:12px;text-align:center;background:#93dafa;color:#101925;border-radius:5px}aside div{padding:14px 0;border-bottom:1px solid #344255;font-size:15px}aside span{float:right} @media(max-width:750px){main{display:flex;flex-direction:column}aside img{display:none}}
+</style><header>Fractal Dev Games &nbsp; / &nbsp; Local Epic store draft</header><h1>Starshatter Wars</h1>
+<main><section><img id="hero" src="05-Patrol.jpg" alt="Falcon on patrol"><nav><button aria-label='Falcon on patrol'><img src='05-Patrol.jpg' alt='Falcon on patrol'></button>
+<button aria-label='Orion under fire'><img src='01-Orion.jpg' alt='Orion under fire'></button>
+<button aria-label='Mission briefing'><img src='03-Briefing.jpg' alt='Mission briefing'></button>
+<button aria-label='Boarding the Falcon'><img src='02-Falcon.jpg' alt='Boarding the Falcon'></button>
+<button aria-label='Flight deck'><img src='04-Launch-deck.jpg' alt='Flight deck'></button>
+<button aria-label='Carrier recovery'><img src='06-Recovery.jpg' alt='Carrier recovery'></button></nav><small>About the game</small><p>A convoy is under attack. Do you chase the bombers or stay close enough to intercept the missiles they’ve already fired? In Starshatter Wars, you can face that decision as a fighter pilot or as the officer responsible for the entire formation.</p>
+<h2>Fly from the Orion</h2>
+<p>Take your briefing aboard the carrier, cross the flight deck and climb into a Falcon. Launch on patrol, form up with your wing and fly the approach back to a moving flight deck. The ship you see through the canopy is the one you walked through before launch.</p>
+<h2>Command the defence</h2>
+<p>Position escorts to cover gaps in your firing arcs. Track incoming threats and choose where to send your fighters. When a shield facing fails, turn fresh armour toward the attack and give your crews time to recover.</p>
+<h2>Fight for the next mission</h2>
+<p>Follow the campaign across star systems linked by jump gates. Break a blockade to reopen a supply route, then defend the ships that have to make the crossing.</p>
+<p>Starshatter Wars brings the 2004 space combat simulator Starshatter to Unreal Engine. The PC version is in active development.</p></section>
+<aside><img src="SSW-ProductLogo-960x540.png" alt="Starshatter Wars"><p>Launch from the carrier Orion, fly escort for a convoy or command the ships defending it. Starshatter Wars puts you in the cockpit and on the bridge of a fleet fighting for control of interstellar supply routes.</p><strong>Coming Soon</strong><div>Publisher<span>Fractal Dev Games</span></div><div>Platform<span>Windows PC</span></div><div>Genre<span>Simulation · Strategy</span></div></aside></main>
+<script>const hero=document.querySelector('#hero'),tabs=document.querySelectorAll('button');tabs.forEach(b=>b.onclick=()=>{hero.src=b.firstChild.src;hero.alt=b.firstChild.alt;tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===b)))});tabs[0].click()</script></html>
