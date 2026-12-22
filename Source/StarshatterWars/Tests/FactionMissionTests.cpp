@@ -96,12 +96,56 @@ bool FFactionStoryMissionTest::RunTest(const FString&)
 {
  TArray<FS_CampaignMissionList> Lists;TArray<FS_CampaignMission> Rows;FString Error;
  if(!TestTrue(TEXT("All standalone missions load directly from JSON"),StandaloneMissionCatalog::Load(FPaths::ProjectContentDir()/TEXT("GameData/Missions"),Lists,Rows,Error))){AddError(Error);return false;}
- TestEqual(TEXT("Existing forty plus forty-five distinct faction stories"),Rows.Num(),85);
+ TestEqual(TEXT("Standalone catalog including Open Passage"),Rows.Num(),86);
+ const auto* Passage = Rows.FindByPredicate([](const auto& Row){ return Row.Id == 61; });
+ if (!TestNotNull(TEXT("Open Passage loads"), Passage)) return false;
+ TestTrue(TEXT("Selectable escort"), Passage->DisplayType == EMissionDisplayType::PlayerMission &&
+     Passage->MissionType == EMissionType::ESCORT_FREIGHT);
+ TestTrue(TEXT("Pilot flies a Falcon"), Passage->Element.ContainsByPredicate([](const auto& E){
+     return E.Player == 1 && E.Design == TEXT("Falcon") && E.IFFCode == 1;
+ }));
+ for (const FString& Name : {FString(TEXT("Vigil")), FString(TEXT("Breakwater"))})
+ {
+     TestTrue(TEXT("Both captains start neutral"), Passage->Element.ContainsByPredicate([&](const auto& E){
+         return E.Name == Name && E.IFFCode == 0;
+     }));
+ }
+ TestTrue(TEXT("Breakwater joins the escort"), Passage->Event.ContainsByPredicate([](const auto& E){
+     return E.EventShip == TEXT("Breakwater") && E.EventType == MISSIONEVENT_TYPE::IFF &&
+         E.EventNParams == 1 && E.EventParam.IsValidIndex(0) && E.EventParam[0] == 1;
+ }));
+ TestTrue(TEXT("Freighter must enter the carrier screen"), Passage->Event.ContainsByPredicate([](const auto& E){
+     return E.EventId == 20 && E.EventTrigger == MISSIONEVENT_TRIGGER::TRIGGER_RANGE &&
+         E.TriggerShip == TEXT("Lantern") && E.TriggerTarget == TEXT("Orion") &&
+         E.TriggerNParams == 1 && E.TriggerParam.IsValidIndex(0) && E.TriggerParam[0] == 12000;
+ }));
+ const auto HasDependencies = [Passage](int32 Id, MISSIONEVENT_TYPE Type, MISSIONEVENT_TRIGGER Trigger,
+     const TArray<int32>& Required, int32 Result)
+ {
+     return Passage->Event.ContainsByPredicate([&](const auto& E){
+         if (E.EventId != Id || E.EventType != Type || E.EventTrigger != Trigger ||
+             E.TriggerNParams != Required.Num() || E.TriggerParam.Num() < Required.Num()) return false;
+         for (int32 Index = 0; Index < Required.Num(); ++Index)
+             if (E.TriggerParam[Index] != Required[Index]) return false;
+         if (Type == MISSIONEVENT_TYPE::MESSAGE) return E.EventDelay == 4;
+         return E.EventNParams == 1 && E.EventParam.IsValidIndex(0) && E.EventParam[0] == Result;
+     });
+ };
+ TestTrue(TEXT("Handoff waits for arrival"), HasDependencies(22, MISSIONEVENT_TYPE::MESSAGE,
+     MISSIONEVENT_TRIGGER::TRIGGER_EVENT_ALL, {20,-10,-11,-12,-13}, 0));
+ TestTrue(TEXT("Handoff cannot override a loss"), HasDependencies(21, MISSIONEVENT_TYPE::END_MISSION,
+     MISSIONEVENT_TRIGGER::TRIGGER_EVENT_ALL, {22,-10,-11,-12,-13}, 1));
+ TestTrue(TEXT("Any breach ends the mission"), HasDependencies(14, MISSIONEVENT_TYPE::END_MISSION,
+     MISSIONEVENT_TRIGGER::TRIGGER_EVENT_ANY, {10,11,12,13}, -1));
  auto* Agents=NewObject<UAgentCatalogSubsystem>(NewObject<UGameInstance>());Agents->LoadCatalog();
  const bool OwnShips=ShipDesignRegistry::GetAll().IsEmpty(),OwnWeapons=WeaponDesignRegistry::GetAll().IsEmpty();
  ON_SCOPE_EXIT{if(OwnShips)ShipDesignRegistry::Clear();if(OwnWeapons)WeaponDesignRegistry::Clear();};
  if(OwnWeapons)NewObject<UStarshatterWeaponDesignSubsystem>(NewObject<UGameInstance>())->LoadWeaponDesigns();
  if(OwnShips)NewObject<UStarshatterShipDesignSubsystem>(NewObject<UGameInstance>())->LoadAll(false);
+ Mission PassageModel(Passage->Id);
+ if (!TestTrue(TEXT("Open Passage provisions through the briefing loader"), PassageModel.LoadFromCampaignMissionData(*Passage))) return false;
+ TestNotNull(TEXT("Open Passage has a flyable player"), PassageModel.GetPlayer());
+ TestTrue(TEXT("All scripted events survive provisioning"), PassageModel.GetEvents().size() == Passage->Event.Num());
  int32 Factions=0,Dantari=0;TSet<int32> MarakanCampaigns;
  for(const auto& Row:Rows)
  {

@@ -1,0 +1,1509 @@
+{
+  "storyCampaignId": 0,
+  "requiredEmpire": "Neutral",
+  "narrativeCampaignId": 0,
+  "counterpartMissionId": 0,
+  "storyUnlockScene": "",
+  "storyPoints": 0,
+  "rowName": "None",
+  "id": 61,
+  "briefingVoiceOverAssets": {
+    "Zuri": "/Game/Audio/Mission/Zuri/VO_R12_AgentSortie.VO_R12_AgentSortie"
+  },
+  "briefingVoiceOver": "A loaded transport is crossing Telmera while raiders are still active in the area. Meet the freighter, hold close enough to cover it, and defeat the attackers. Return to base once the transport is clear.",
+  "missionName": "61. Open Passage",
+  "maxPlayers": 0,
+  "missionRegion": "Telmera",
+  "missionSystem": "Solus",
+  "scene": "",
+  "subtitles": "",
+  "desc": "Two captains on the Telmera blockade have stopped answering orders. Escort a hospital freighter through their line before the pickets close ranks.",
+  "targetName": "",
+  "wardName": "Lantern",
+  "objective": "Escort Lantern to within 12 km of Orion. Engage hostile fighters only. Keep Vigil intact and below 5% hull damage.",
+  "sitrep": "The last shuttle out of Telmera brought forty empty stretchers. The wounded are still waiting below. Lantern carries the surgical teams who volunteered to go back. Vigil has agreed to hold fire. Breakwater has yet to answer. Orion will take the freighter down the final leg.",
+  "startTime": "06/17:04:00",
+  "startAfter": "",
+  "group": "NONE",
+  "missionType": "ESCORT_FREIGHT",
+  "source": "Scripted",
+  "displayType": "PlayerMission",
+  "team": 1,
+  "stardate": 0,
+  "degrees": true,
+  "once": false,
+  "element": [
+    {
+      "name": "Courageous",
+      "commander": "Orion",
+      "design": "Courageous",
+      "roleName": "ESCORT",
+      "regionName": "Telmera",
+      "iFFCode": 1,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 23000,
+        "y": -13000,
+        "z": 2400
+      }
+    },
+    {
+      "name": "Asher",
+      "commander": "Orion",
+      "design": "Asher",
+      "roleName": "ESCORT",
+      "regionName": "Telmera",
+      "iFFCode": 1,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 23000,
+        "y": 15000,
+        "z": -2400
+      }
+    },
+    {
+      "name": "Orion",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Orion",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Telmera",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": 30000,
+        "y": 0,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 1,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 0,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Player",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Falcon",
+      "skinName": "",
+      "roleName": "ESCORT_FREIGHT",
+      "regionName": "Telmera",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": -25000,
+        "y": 2000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 2,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 1,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [
+        {
+          "ship": -1,
+          "loadoutName": "ACM Medium Range",
+          "stations": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "instruction": [
+        {
+          "formation": 0,
+          "speed": 0,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "defend",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "Lantern",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Defend",
+          "objectiveLocation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 120,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": -18000,
+            "y": 4000,
+            "z": 0
+          },
+          "arrivalRadius": 3000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 120,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": 0,
+            "y": 4000,
+            "z": 0
+          },
+          "arrivalRadius": 3000,
+          "rLoc": []
+        },
+        {
+          "formation": 0,
+          "speed": 120,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": 24000,
+            "y": 4000,
+            "z": 0
+          },
+          "arrivalRadius": 3000,
+          "rLoc": []
+        }
+      ],
+      "ship": []
+    },
+    {
+      "name": "Lantern",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "IM1912",
+      "skinName": "",
+      "roleName": "PATROL",
+      "regionName": "Telmera",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": -22000,
+        "y": 4000,
+        "z": 0
+      },
+      "deck": 1,
+      "iFFCode": 1,
+      "count": 1,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [],
+      "instruction": [],
+      "navpoint": [
+        {
+          "formation": 0,
+          "speed": 120,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "vector",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Vector",
+          "objectiveLocation": {
+            "x": 30000,
+            "y": 4000,
+            "z": 0
+          },
+          "arrivalRadius": 2000,
+          "rLoc": []
+        }
+      ],
+      "ship": []
+    },
+    {
+      "name": "Vigil",
+      "commander": "",
+      "design": "Asher",
+      "roleName": "PATROL",
+      "regionName": "Telmera",
+      "iFFCode": 0,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 0,
+        "y": 14500,
+        "z": 0
+      },
+      "intel": "KNOWN"
+    },
+    {
+      "name": "Breakwater",
+      "commander": "",
+      "design": "Asher",
+      "roleName": "PATROL",
+      "regionName": "Telmera",
+      "iFFCode": 0,
+      "count": 1,
+      "heading": 0,
+      "commandAI": 0,
+      "player": 0,
+      "alert": false,
+      "location": {
+        "x": 3000,
+        "y": -13000,
+        "z": 0
+      },
+      "intel": "KNOWN"
+    },
+    {
+      "name": "Raiders",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Razor",
+      "skinName": "",
+      "roleName": "ASSAULT",
+      "regionName": "Telmera",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": 5000,
+        "y": -6000,
+        "z": 1500
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 2,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [
+        {
+          "ship": -1,
+          "loadoutName": "ACM Medium Range",
+          "stations": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "instruction": [
+        {
+          "formation": 0,
+          "speed": 0,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "assault",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "Lantern",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Assault",
+          "objectiveLocation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "navpoint": [],
+      "ship": []
+    },
+    {
+      "name": "Pickets",
+      "carrier": "",
+      "commander": "",
+      "squadron": "",
+      "text": "",
+      "path": "",
+      "design": "Razor",
+      "skinName": "",
+      "roleName": "ASSAULT",
+      "regionName": "Telmera",
+      "instr": "",
+      "intel": "KNOWN",
+      "location": {
+        "x": 32000,
+        "y": 22000,
+        "z": -3000
+      },
+      "deck": 1,
+      "iFFCode": 2,
+      "count": 2,
+      "maintCount": 0,
+      "deadCount": 0,
+      "player": 0,
+      "commandAI": 1,
+      "respawns": 0,
+      "holdTime": 0,
+      "zoneLock": 0,
+      "heading": 0,
+      "alert": false,
+      "playable": false,
+      "rogue": false,
+      "invulnerable": false,
+      "rLoc": [],
+      "loadout": [
+        {
+          "ship": -1,
+          "loadoutName": "ACM Medium Range",
+          "stations": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "instruction": [
+        {
+          "formation": 0,
+          "speed": 0,
+          "priority": 1,
+          "eMCON": 0,
+          "orderName": "assault",
+          "statusName": "",
+          "orderRegionName": "",
+          "objectiveName": "Lantern",
+          "objectiveDesc": "",
+          "objectiveInfo": "",
+          "objectiveType": "",
+          "action": "Assault",
+          "objectiveLocation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "arrivalRadius": 5000,
+          "rLoc": []
+        }
+      ],
+      "navpoint": [],
+      "ship": []
+    }
+  ],
+  "event": [
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_TIME",
+      "eventShip": "",
+      "eventSource": "Orion",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Stay with Lantern. Vigil has stood down. Hold fire on both frigates.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 1,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 2,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_TIME",
+      "eventShip": "",
+      "eventSource": "Vigil",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Our gunners are off station. Give the surgeons a clear run.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 2,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 10,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_TIME",
+      "eventShip": "",
+      "eventSource": "Lantern",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Raiders inbound. We have patients on the comm net listening to this. Keep it short.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 3,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 21,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "IFF",
+      "eventTrigger": "TRIGGER_TIME",
+      "eventShip": "Breakwater",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 4,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 45,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 1,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "Breakwater",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "We just heard the hospital channel. Switching codes. We will cover your flank.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 5,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_RANGE",
+      "eventShip": "",
+      "eventSource": "Orion",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Second flight coming across the far end of the lane. Stay close.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Lantern",
+      "triggerTarget": "Orion",
+      "eventId": 6,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        32000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "Orion",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Lantern is gone. Call off the crossing.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Lantern",
+      "triggerTarget": "",
+      "eventId": 10,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DAMAGE",
+      "eventShip": "",
+      "eventSource": "Orion",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Vigil reports hull breaches. The ceasefire is off. Disengage.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Vigil",
+      "triggerTarget": "",
+      "eventId": 11,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "Orion",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Vigil destroyed. The corridor is closed.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Vigil",
+      "triggerTarget": "",
+      "eventId": 12,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_DESTROYED",
+      "eventShip": "",
+      "eventSource": "Lantern",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "We lost Orion. There is no cover for the descent.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Orion",
+      "triggerTarget": "",
+      "eventId": 13,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 0
+    },
+    {
+      "eventType": "END_MISSION",
+      "eventTrigger": "TRIGGER_EVENT_ANY",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 14,
+      "eventChance": 100,
+      "eventDelay": 4,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        10,
+        11,
+        12,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 1,
+      "triggerNParams": 4
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_RANGE",
+      "eventShip": "",
+      "eventSource": "Orion",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "Lantern is crossing into our screen. Hold fire on the frigates until handoff.",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "Lantern",
+      "triggerTarget": "Orion",
+      "eventId": 20,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        12000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 1
+    },
+    {
+      "eventType": "MESSAGE",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 22,
+      "eventChance": 100,
+      "eventDelay": 4,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        20,
+        -10,
+        -11,
+        -12,
+        -13,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 0,
+      "triggerNParams": 5
+    },
+    {
+      "eventType": "END_MISSION",
+      "eventTrigger": "TRIGGER_EVENT_ALL",
+      "eventShip": "",
+      "eventSource": "",
+      "eventTarget": "",
+      "eventImage": "",
+      "eventMessage": "",
+      "eventCaption": "",
+      "eventFade": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventSound": "",
+      "triggerShip": "",
+      "triggerTarget": "",
+      "eventId": 21,
+      "eventChance": 100,
+      "eventDelay": 0,
+      "eventScale": 1,
+      "eventRotator": {
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0
+      },
+      "eventOffset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventTime": 0,
+      "eventPoint": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eventRect": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      },
+      "eventParam": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "triggerParam": [
+        22,
+        -10,
+        -11,
+        -12,
+        -13,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eventNParams": 1,
+      "triggerNParams": 5
+    }
+  ]
+}

@@ -1200,6 +1200,27 @@
       "minRank": 1
     },
     {
+      "id": 61,
+      "name": "61. Open Passage",
+      "description": "Two captains on the Telmera blockade have stopped answering orders. Escort a hospital freighter through their line before the pickets close ranks.",
+      "sitrep": "The last shuttle out of Telmera brought forty empty stretchers. The wounded are still waiting below. Lantern carries the surgical teams who volunteered to go back. Vigil has agreed to hold fire. Breakwater has yet to answer. Orion will take the freighter down the final leg.",
+      "system": "Solus",
+      "region": "Telmera",
+      "objective": "Escort Lantern to within 12 km of Orion. Engage hostile fighters only. Keep Vigil intact and below 5% hull damage.",
+      "start": "06/17:04:00",
+      "script": "61-OpenPassage.json",
+      "typeName": "ESCORT_FREIGHT",
+      "missionImage": "",
+      "missionAudio": "",
+      "type": 10,
+      "status": "Available",
+      "available": true,
+      "source": "Scripted",
+      "displayType": "PlayerMission",
+      "complete": false,
+      "minRank": 0
+    },
+    {
       "id": 201,
       "name": "Solus: Seal the Dispatch",
       "description": "A Directorate courier is trying to carry emergency orders through our allied patrol. Escort Separatist Pursuit into position and break Vanguard's escort screen. Preserve the liaison ships; do not chase the courier into civilian traffic.",

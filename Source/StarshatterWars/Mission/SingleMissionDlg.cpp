@@ -534,9 +534,21 @@ void USingleMissionDlg::RefreshMissionRoster()
         return A.Id < B.Id;
     });
 
+    if (!bStoryView)
+    {
+        // Keep the original ten table missions. The native catalog also holds
+        // agent jobs and faction stories, so opt in standalone sorties by ID.
+        SortedRows.SetNum(FMath::Min(10, SortedRows.Num()));
+        for (const auto& Mission : GameData->GetSingleMissionScenarios())
+        {
+            if (Mission.Id == 61 && Mission.DisplayType == EMissionDisplayType::PlayerMission &&
+                !SortedRows.ContainsByPredicate([&](const auto* Existing){ return Existing->Id == Mission.Id; }))
+                SortedRows.Add(&Mission);
+        }
+    }
     for (const FS_CampaignMission* Scenario : SortedRows)
     {
-        if (!Scenario || (!IsStoryMissionView() && MissionIds.Num() >= 10)) continue;
+        if (!Scenario) continue;
         const int32 DisplayIndex = MissionIds.Num();
         const FString MissionLabel = Scenario->MissionName.IsEmpty()
             ? FString::Printf(TEXT("%02d  /  UNNAMED OPERATION"), Scenario->Id)
@@ -546,7 +558,7 @@ void USingleMissionDlg::RefreshMissionRoster()
         if (!StoryLock.IsEmpty()) MissionUIStyle::SetToolTip(RowButton, FText::FromString(StoryLock));
         const int32 RequiredRank=MissionRankRules::Required(*Scenario);
         if (!MissionRankRules::Unlocked(RequiredRank)) MissionUIStyle::SetToolTip(RowButton, FText::FromString(MissionRankRules::Requirement(RequiredRank)));
-        if (IsStoryMissionView())
+        if (bStoryView || DisplayIndex >= 10)
         {
             auto* Proxy = NewObject<USingleMissionRowProxy>(this);
             Proxy->Owner = this;
