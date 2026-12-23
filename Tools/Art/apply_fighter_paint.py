@@ -83,6 +83,7 @@ return lerp(Stock, tint * clamp(.52 + 1.8 * shade,.52,1.0), saturate(ActivePaint
     u.log("FIGHTER_FINISH applied "+path)
 for ship,key in [("Falcon","Finish/M_FalconLayeredGunmetal"),("Falcon","Finish/M_FalconLayeredHull"),("Falcon","Finish/M_FalconLayeredCondition"),("Eagle","Eagle_D"),("Stormhawk","Hull"),("Thunderbolt","M_Thunderbolt"),("Zodiac","Main"),("Viper","M_Viper"),("Cobra","M_Cobra")]:
     apply(f"/Game/Models/{ship}/{key}",ship)
-for faction in ("Terellian","Marakan","Dantari"):
-    apply(f"/Game/Models/FleetFinish/Insignia/M_Fleet{faction}Insignia")
+# Badges retain faction colours even on custom trim.
+import runpy
+runpy.run_path(str(root/"Tools/Art/refresh_fleet_badges.py"))
 u.log("FIGHTER_FINISH complete")
