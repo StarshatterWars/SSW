@@ -466,6 +466,7 @@ protected:
     TArray<TWeakObjectPtr<class UPrimitiveComponent>> BriefingPrimitives;
     TSet<TWeakObjectPtr<class UMaterialInterface>> BriefingMaterials;
     TSet<TWeakObjectPtr<class UTexture>> BriefingTextures;
+    TSet<TWeakObjectPtr<class UTexture>> BriefingResourceRetries;
     double BriefingWarmupStart = -1.;
     double BriefingReadySince = -1.;
     TWeakObjectPtr<class ALevelSequenceActor> OrionBriefingSequence;

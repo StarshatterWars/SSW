@@ -185,6 +185,9 @@
 #include "HUDSounds.h"
 #include "HUDView.h"
 #include "Engine/Texture2D.h"
+#if WITH_EDITOR
+#include "TextureCompiler.h"
+#endif
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "SimRegion.h"
 #include "MissionTargetOverlay.h"
@@ -2139,15 +2142,23 @@ bool UMissionBriefingDlg::BriefingMaterialsReady(double Now)
         {
             // A usable active shader map can coexist with unfinished editor
             // permutations. Never synchronously compile those during a fade.
-            if (FApp::CanEverRender())
+            if (!FApp::CanEverRender())
             {
-                const FMaterialResource* Resource = Material->GetMaterialResource(GMaxRHIShaderPlatform);
+                It.RemoveCurrent();
+                continue;
+            }
+            const FMaterialResource* Resource = Material->GetMaterialResource(GMaxRHIShaderPlatform);
+            {
                 const FMaterialShaderMap* Map = Resource ? Resource->GetGameThreadShaderMap() : nullptr;
                 if (Resource && (!Map || !Map->IsValidForRendering())) continue;
                 if (!Resource && Material->IsCompiling()) continue;
             }
             Textures.Reset();
-            Material->GetUsedTextures(Textures);
+            // Only wait on bindings used by the active shader, including instance overrides.
+            if (Resource)
+                Material->GetTextureExpressionValues(Resource, Textures, nullptr, true, true);
+            else
+                Material->GetUsedTextures(Textures, {}, GMaxRHIShaderPlatform);
             for (UTexture* Texture : Textures)
             {
                 // Runtime render targets and live media are produced on demand.
@@ -2163,7 +2174,31 @@ bool UMissionBriefingDlg::BriefingMaterialsReady(double Now)
     {
         UTexture* Texture = It->Get();
         if (!Texture || (!Texture->IsCompiling() && Texture->GetResource() && !Texture->HasPendingRenderResourceInitialization()))
+        {
             It.RemoveCurrent();
+            continue;
+        }
+        if (Now - BriefingWarmupStart < 5.) continue;
+#if WITH_EDITOR
+        // Finalize completed texture jobs behind the cover, never wait on unfinished builds.
+        if (Texture->IsCompiling())
+        {
+            if (Texture->IsAsyncCacheComplete() && !BriefingResourceRetries.Contains(Texture))
+            {
+                BriefingResourceRetries.Add(Texture);
+                FTextureCompilingManager::Get().FinishCompilation({Texture});
+            }
+            continue;
+        }
+#endif
+        // A loaded asset may have no GPU resource. Request it once and recheck next tick.
+        if (!Texture->GetResource() && !BriefingResourceRetries.Contains(Texture) &&
+            !Texture->HasAnyFlags(RF_NeedLoad | RF_NeedPostLoad))
+        {
+            BriefingResourceRetries.Add(Texture);
+            UE_LOG(LogTemp, Display, TEXT("[OrionBriefing] Restoring resource %s"), *Texture->GetPathName());
+            Texture->UpdateResource();
+        }
     }
     if (BriefingMaterials.Num() || BriefingTextures.Num())
     {
@@ -5269,6 +5304,7 @@ void UMissionBriefingDlg::CloseOrionReadyingRoom()
     BriefingPrimitives.Reset();
     BriefingMaterials.Reset();
     BriefingTextures.Reset();
+    BriefingResourceRetries.Reset();
     BriefingWarmupStart = BriefingReadySince = -1.;
     bBriefingWaitingForSceneReveal = false;
     OrionBriefingSeat.Reset();

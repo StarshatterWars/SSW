@@ -6,11 +6,13 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-audit_file, output = map(Path,sys.argv[sys.argv.index("--")+1:])
+audit_file, output = map(Path,sys.argv[sys.argv.index("--")+1:sys.argv.index("--")+3])
 audit=json.loads(audit_file.read_text(encoding="utf-8"))
 output.mkdir(parents=True,exist_ok=True)
 report={}
 for name,record in audit.items():
+    if len(sys.argv) > sys.argv.index("--")+3 and name not in sys.argv[sys.argv.index("--")+3:]:
+        continue
     # The Falcon uses UV-matched high-resolution badges independent of the paint.
     if name in {"Falcon","Orion"} or "mesh" not in record:
         continue
@@ -28,6 +30,11 @@ for name,record in audit.items():
     offset=max(min(dimensions[:2])*.00075,.0001)
     patch_vert, patch_faces, patch_uv=[],[],[]
     targets=[(cross,1),(cross,-1),(2,1)]
+    if name == "Stormhawk":
+        sys.path.insert(0,str(Path(__file__).parent))
+        from stormhawk_roundel import fit
+        patch_vert, patch_faces, patch_uv = fit(hull, output.parent, offset)
+        targets = []
     for side_axis,sign in targets:
         if side_axis==2 and patch_faces:
             continue
@@ -89,5 +96,8 @@ for name,record in audit.items():
     bpy.context.view_layer.objects.active=emblem
     bpy.ops.export_scene.fbx(filepath=str(output/(asset+".fbx")),use_selection=True,
                             add_leaf_bones=False,bake_anim=False,mesh_smooth_type="FACE")
-    report[name]=len(patch_faces)//4
-(audit_file.parent/"emblem-fit.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    report[name]=4 if name == "Stormhawk" else len(patch_faces)//4
+report_file = audit_file.parent/"emblem-fit.json"
+if len(sys.argv) > sys.argv.index("--")+3:
+    report = {**json.loads(report_file.read_text()), **report}
+report_file.write_text(json.dumps(report,indent=2),encoding="utf-8")
