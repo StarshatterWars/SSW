@@ -704,6 +704,85 @@ namespace
     }
 }
 
+#include "Misc/ConfigCacheIni.h"
+
+namespace FighterPaint
+{
+    constexpr const TCHAR* Section = TEXT("Starshatter.FighterPaint");
+    constexpr int32 HullSlot = 16;
+    constexpr int32 MarkingSlot = 20;
+
+    FString Family(const AShipActor& Actor)
+    {
+        const auto* Mesh = Actor.HullMesh ? Actor.HullMesh->GetStaticMesh().Get() : nullptr;
+        if (!Mesh) return {};
+        const FString Package = Mesh->GetOutermost()->GetName();
+        for (const TCHAR* Name : {TEXT("Falcon"), TEXT("Eagle"), TEXT("Stormhawk"), TEXT("Thunderbolt"),
+                                  TEXT("Zodiac"), TEXT("Viper"), TEXT("Cobra")})
+            if (Package.StartsWith(FString::Printf(TEXT("/Game/Models/%s/"), Name)))
+                return Name;
+        return {};
+    }
+
+    bool Decode(const FString& Hex, FLinearColor& Out)
+    {
+        if (Hex.Len()!=6) return false;
+        for (TCHAR C : Hex)
+            if (!FChar::IsHexDigit(C)) return false;
+        Out=FLinearColor::FromSRGBColor(FColor::FromHex(Hex));
+        return true;
+    }
+
+    void Apply(AShipActor& Actor, bool Enabled, const FLinearColor& Body, const FLinearColor& Trim)
+    {
+        auto Set=[&](UStaticMeshComponent* Surface)
+        {
+            if (!Surface) return;
+            Surface->SetCustomPrimitiveDataVector4(HullSlot,FVector4(Body.R,Body.G,Body.B,Enabled?1.:0.));
+            Surface->SetCustomPrimitiveDataVector4(MarkingSlot,FVector4(Trim.R,Trim.G,Trim.B,Enabled?1.:0.));
+        };
+        Set(Actor.HullMesh);
+        Set(Actor.FindComponentByTag<UStaticMeshComponent>(TEXT("FleetFactionInsignia")));
+    }
+
+    void Restore(AShipActor& Actor, bool Player)
+    {
+        const FString Name=Family(Actor);
+        if (Name.IsEmpty()) return;
+        FLinearColor Body=FLinearColor::Black,Trim=FLinearColor::Black;
+        FString Value,A,B;
+        const bool Valid=Player && GConfig && GConfig->GetString(Section,*Name,Value,GGameUserSettingsIni)
+            && Value.Split(TEXT(" "),&A,&B) && Decode(A,Body) && Decode(B,Trim);
+        Apply(Actor,Valid,Body,Trim);
+    }
+
+    void Command(const TArray<FString>& Args)
+    {
+        Sim* Live=Sim::GetSim();
+        Ship* Pilot=Live ? Live->GetPlayerShip() : nullptr;
+        auto* Actor=Pilot ? Pilot->GetNativePresentation() : nullptr;
+        if (!Actor || !GConfig) return;
+        const FString Name=Family(*Actor);
+        if (Name.IsEmpty()) return;
+        FLinearColor A,B;
+        if (Args.Num()==1 && Args[0].Equals(TEXT("factory"),ESearchCase::IgnoreCase))
+            GConfig->RemoveKey(Section,*Name,GGameUserSettingsIni);
+        else if (Args.Num()==2 && Decode(Args[0],A) && Decode(Args[1],B))
+            GConfig->SetString(Section,*Name,*(Args[0]+TEXT(" ")+Args[1]),GGameUserSettingsIni);
+        else
+        {
+            UE_LOG(LogTemp,Warning,TEXT("Use SSW.FighterPaint RRGGBB RRGGBB or SSW.FighterPaint factory"));
+            return;
+        }
+        GConfig->Flush(false,GGameUserSettingsIni);
+        Restore(*Actor,true);
+    }
+
+    static FAutoConsoleCommand SetFinish(TEXT("SSW.FighterPaint"),
+        TEXT("Save primary hull and secondary panels for this fighter class. Use two sRGB hex triplets or factory."),
+        FConsoleCommandWithArgsDelegate::CreateStatic(&Command));
+}
+
 void AShipActor::FitFleetShuttleBayDoor(UStaticMeshComponent& Facilities, UStaticMeshComponent& Panel, double OpeningHeight)
 {
     const FName Exit(TEXT("DeckExit")), Surface(TEXT("DeckSurface")), WidthMarker(TEXT("DeckWidth"));
@@ -905,6 +984,11 @@ AShipActor::Tick(float DeltaTime)
         // authoritative flight model or carrier deck transforms on a camera.
         auto* LiveSim = Sim::GetSim();
         Ship* Pilot = LiveSim ? LiveSim->GetPlayerShip() : nullptr;
+        if (bFinishForPlayer != (Pilot == RuntimeShip))
+        {
+            bFinishForPlayer = Pilot == RuntimeShip;
+            FighterPaint::Restore(*this,bFinishForPlayer);
+        }
         const bool bUnseen = Pilot && Pilot != RuntimeShip && HullMesh && HullMesh->GetStaticMesh() &&
             bRuntimeVisualInitialized && !bRecoveryPresentationHeld && !RuntimeShip->IsDying() &&
             RuntimeShip->GetFlightPhase() == EOPSMode::ACTIVE && !RuntimeShip->NumFlightDecks() &&
@@ -2214,6 +2298,11 @@ void AShipActor::BindRuntimeShip(Ship* InShip)
         ApplyFleetRoleMarkings(*HullMesh, InShip ? InShip->Design() : nullptr, InShip ? InShip->Registry() : nullptr);
     }
     if (GIsEditor) NativeGeometry.Reset();
+    if (bFinishForPlayer)
+    {
+        FighterPaint::Restore(*this,false);
+        bFinishForPlayer=false;
+    }
     if(InShip) InShip->BindNativePresentation(this);
     const bool bUsePreparedVisual = PreparedHull && HullMesh && HullMesh->GetStaticMesh().Get() == PreparedHull;
     if (!bUsePreparedVisual) RefreshFuelPort();
@@ -3634,3 +3723,19 @@ void AShipActor::SyncSurfaceDamage()
     HullMesh->SetCustomPrimitiveDataFloat(0,Damage);
 }
 
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFighterFinishTest, "Starshatter.Fighter.TwoTonePaint",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FFighterFinishTest::RunTest(const FString&)
+{
+    FLinearColor Pink, Gold;
+    TestTrue(TEXT("Chew Toy primary"),FighterPaint::Decode(TEXT("FF5599"),Pink));
+    TestTrue(TEXT("Chew Toy secondary"),FighterPaint::Decode(TEXT("FFED77"),Gold));
+    TestFalse(TEXT("Reject truncated paint"),FighterPaint::Decode(TEXT("FF55"),Pink));
+    TestFalse(TEXT("Reject invalid paint"),FighterPaint::Decode(TEXT("XY5599"),Pink));
+    TestTrue(TEXT("Decode to linear space"),Pink.Equals(FLinearColor(1.f,.09084f,.31855f),.0001f));
+    TestTrue(TEXT("Trim independent from hull"),Gold.Equals(FLinearColor(1.f,.84687f,.18447f),.0001f));
+    return true;
+}
+#endif

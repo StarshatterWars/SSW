@@ -124,6 +124,7 @@ public:
     bool GetFuelPort(EShipFuelService Service, const Camera& Frame, FVector& Connection, FVector& Outward) const;
     static FName FuelPortCargoItem(EShipFuelService Service);
 private:
+    bool bFinishForPlayer = false;
     double PresentationUnitsPerMeter = 1.0;
     TSharedPtr<FNativeShipGeometry> NativeGeometry;
 public:
