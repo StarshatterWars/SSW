@@ -31,6 +31,7 @@
 #include "StarshatterGameDataSubsystem.h"
 #include "OrionDefenseExercise.h"
 #include "SceneViewExtension.h"
+#include "Components/StaticMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "WeaponGroup.h"
 #include "Weapon.h"
@@ -56,6 +57,27 @@ struct FSalvoView final : FSceneViewExtensionBase
         View.Location = Center + Offset * Hull->GetPresentationUnitsPerMeter();
         View.Rotation = (-Offset).Rotation();
         View.FOV = 52.f;
+    }
+};
+
+// Editor-only paint inspection. Follow the rendered bounds so imported pivots
+// and fighter-specific scales cannot put the subject outside the frame.
+struct FFighterPaintView final : FSceneViewExtensionBase
+{
+    explicit FFighterPaintView(const FAutoRegister& Token) : FSceneViewExtensionBase(Token) {}
+    TWeakObjectPtr<AShipActor> Fighter;
+    int32 Angle = 0;
+    void SetupViewPoint(APlayerController* Player, FMinimalViewInfo& View) override
+    {
+        const auto* ShipActor = Fighter.Get();
+        if (!ShipActor || !Player || Player->GetWorld()!=ShipActor->GetWorld() || !ShipActor->HullMesh) return;
+        const auto& Bounds = ShipActor->HullMesh->Bounds;
+        if (Bounds.SphereRadius <= 0.) return;
+        static const FVector Views[] = { {0.,-1.,1.5}, {.6,1.,.45}, {0.,1.,2.}, {-.6,-1.,.4}, {0.,-1.,-1.5} };
+        const FVector Direction = ShipActor->GetActorQuat().RotateVector(Views[Angle % UE_ARRAY_COUNT(Views)].GetSafeNormal());
+        View.Location = Bounds.Origin + Direction * Bounds.SphereRadius * 3.3;
+        View.Rotation = (-Direction).Rotation();
+        View.FOV = 48.f;
     }
 };
 
@@ -291,13 +313,19 @@ static const FDelegateHandle StandaloneBenchmarkStartup = FCoreDelegates::GetOnP
         FMath::Clamp(WarmupSeconds, 0.0, 300.0) + 2.0;
     const double Started = FPlatformTime::Seconds();
     FTSTicker::GetCoreTicker().AddTicker(TEXT("SSWStandaloneBenchmark"), 0.5f,
-        [MissionId, ExpectedFlightSeconds, Started, FlightStarted = 0.0, bLaunched = false, LastPhase = -1, Sample = 0, bReturning = false, Review = FOrionSalvoReview{}](float) mutable
+        [MissionId, ExpectedFlightSeconds, Started, FlightStarted = 0.0, bLaunched = false, LastPhase = -1, Sample = 0, bReturning = false, Review = FOrionSalvoReview{}, PaintCamera = TSharedPtr<FFighterPaintView, ESPMode::ThreadSafe>{}](float) mutable
     {
         const double Now = FPlatformTime::Seconds();
         if (bLaunched)
         {
             Sim* Simulation = Sim::GetSim();
             Ship* Pilot = Simulation ? Simulation->GetPlayerShip() : nullptr;
+            if (Pilot && FParse::Param(FCommandLine::Get(), TEXT("SSWFighterPaintReview")))
+            {
+                if (!PaintCamera) PaintCamera = FSceneViewExtensions::NewExtension<FFighterPaintView>();
+                PaintCamera->Fighter = Pilot->GetNativePresentation();
+                PaintCamera->Angle = Sample / 6;
+            }
             const bool bGateReview=FParse::Param(FCommandLine::Get(), TEXT("SSWGateCockpitQA"));
             if (Pilot && (bGateReview || FParse::Param(FCommandLine::Get(), TEXT("SSWCarrierReview"))))
             {
