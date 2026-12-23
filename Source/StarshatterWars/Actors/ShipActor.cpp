@@ -706,6 +706,13 @@ namespace
 
 #include "Misc/ConfigCacheIni.h"
 
+#include "FighterPaint.h"
+#include "Framework/MultiBox/MultiBoxBuilder.h"
+#include "Widgets/Colors/SColorBlock.h"
+#include "Widgets/Input/SComboButton.h"
+#include "Widgets/Text/STextBlock.h"
+#include "Widgets/SBoxPanel.h"
+
 namespace FighterPaint
 {
     constexpr const TCHAR* Section = TEXT("Starshatter.FighterPaint");
@@ -745,15 +752,98 @@ namespace FighterPaint
         Set(Actor.FindComponentByTag<UStaticMeshComponent>(TEXT("FleetFactionInsignia")));
     }
 
+    struct FFinish { const TCHAR* Label; FLinearColor Body, Trim; int32 Credits; };
+    struct FCollection { const TCHAR* Label; int32 First, Last, Suggested; };
+    #include "FighterFinishes.inl"
+
+    bool Supported(const FString& FamilyName)
+    {
+        return FamilyName == TEXT("Falcon") || FamilyName == TEXT("Viper") ||
+            FamilyName == TEXT("Eagle") || FamilyName == TEXT("Zodiac") ||
+            FamilyName == TEXT("Cobra") || FamilyName == TEXT("Stormhawk") ||
+            FamilyName == TEXT("Thunderbolt");
+    }
+
+    const FFinish* FindFinish(const FString& Label)
+    {
+        for (const auto& Finish : Finishes)
+            if (Label.Equals(Finish.Label, ESearchCase::IgnoreCase)) return &Finish;
+        return nullptr;
+    }
+
     void Restore(AShipActor& Actor, bool Player)
     {
         const FString Name=Family(Actor);
         if (Name.IsEmpty()) return;
         FLinearColor Body=FLinearColor::Black,Trim=FLinearColor::Black;
         FString Value,A,B;
-        const bool Valid=Player && GConfig && GConfig->GetString(Section,*Name,Value,GGameUserSettingsIni)
-            && Value.Split(TEXT(" "),&A,&B) && Decode(A,Body) && Decode(B,Trim);
+        bool Valid=false;
+        if (Player && GConfig && GConfig->GetString(Section,*Name,Value,GGameUserSettingsIni))
+        {
+            if (const auto* Finish=FindFinish(Value))
+            {
+                Body=Finish->Body;
+                Trim=Finish->Trim;
+                Valid=true;
+            }
+            else Valid=Value.Split(TEXT(" "),&A,&B) && Decode(A,Body) && Decode(B,Trim);
+        }
         Apply(Actor,Valid,Body,Trim);
+        if (Player)
+        {
+            const auto* Mark=Actor.FindComponentByTag<UStaticMeshComponent>(TEXT("FleetFactionInsignia"));
+            UE_LOG(LogTemp,Display,TEXT("[FighterPaint] %s finish=%s marking=%s"), *Name,
+                Valid ? *Value : TEXT("Factory"), Mark && Mark->IsVisible() ? *GetNameSafe(Mark->GetMaterial(0)) : TEXT("Hull"));
+        }
+    }
+
+    void Save(const FString& Name, const FString& Value)
+    {
+        if (Value.IsEmpty()) GConfig->RemoveKey(Section,*Name,GGameUserSettingsIni);
+        else GConfig->SetString(Section,*Name,*Value,GGameUserSettingsIni);
+        GConfig->Flush(false,GGameUserSettingsIni);
+        Sim* Live=Sim::GetSim();
+        Ship* Pilot=Live ? Live->GetPlayerShip() : nullptr;
+        auto* Actor=Pilot ? Pilot->GetNativePresentation() : nullptr;
+        if (Actor && Family(*Actor)==Name) Restore(*Actor,true);
+    }
+
+    TSharedRef<SWidget> Picker(const FString& Name, TFunction<bool()> Docked, TSharedRef<FText> Feedback)
+    {
+        return SNew(SComboButton).IsEnabled_Lambda([Docked](){ return Docked(); })
+            .ToolTipText(INVTEXT("Paint this fighter class. Suggested pack prices are for reference. No credits are charged."))
+            .ButtonContent()[SNew(STextBlock).Text(FText::FromString(Name.ToUpper()))]
+            .OnGetMenuContent_Lambda([Name,Docked,Feedback]() -> TSharedRef<SWidget>
+            {
+                FMenuBuilder Menu(true,nullptr);
+                const auto Equip=[Name,Docked,Feedback](const FString& Label)
+                {
+                    if (!GConfig || !Docked()) return;
+                    Save(Name,Label);
+                    *Feedback=FText::FromString(Name+TEXT("  /  ")+(Label.IsEmpty()?FString(TEXT("Factory")):Label));
+                };
+                Menu.AddMenuEntry(INVTEXT("Factory finish"),FText::GetEmpty(),FSlateIcon(),
+                    FUIAction(FExecuteAction::CreateLambda([Equip](){Equip(FString());})));
+                for (const auto& Pack : Packs)
+                {
+                    const FString Title=FString::Printf(TEXT("%s    %d CR"),Pack.Label,Pack.Suggested);
+                    Menu.AddSubMenu(FText::FromString(Title),INVTEXT("Suggested pack price. Preview and equip for free."),
+                        FNewMenuDelegate::CreateLambda([Pack,Equip](FMenuBuilder& Items)
+                    {
+                        for (int32 Id=Pack.First;Id<=Pack.Last;++Id)
+                        {
+                            const auto& Paint=Finishes[Id-1];
+                            const FString Label(Paint.Label);
+                            auto Row=SNew(SHorizontalBox);
+                            for (const FLinearColor& Tint : {Paint.Body,Paint.Trim})
+                                Row->AddSlot().AutoWidth().Padding(1)[SNew(SColorBlock).Color(Tint).Size(FVector2D(23,15))];
+                            Row->AddSlot().AutoWidth().Padding(8,0)[SNew(STextBlock).Text(FText::FromString(Label))];
+                            Items.AddMenuEntry(FUIAction(FExecuteAction::CreateLambda([Label,Equip](){Equip(Label);})),Row);
+                        }
+                    }));
+                }
+                return Menu.MakeWidget();
+            });
     }
 
     void Command(const TArray<FString>& Args)
@@ -765,21 +855,14 @@ namespace FighterPaint
         const FString Name=Family(*Actor);
         if (Name.IsEmpty()) return;
         FLinearColor A,B;
-        if (Args.Num()==1 && Args[0].Equals(TEXT("factory"),ESearchCase::IgnoreCase))
-            GConfig->RemoveKey(Section,*Name,GGameUserSettingsIni);
-        else if (Args.Num()==2 && Decode(Args[0],A) && Decode(Args[1],B))
-            GConfig->SetString(Section,*Name,*(Args[0]+TEXT(" ")+Args[1]),GGameUserSettingsIni);
-        else
-        {
-            UE_LOG(LogTemp,Warning,TEXT("Use SSW.FighterPaint RRGGBB RRGGBB or SSW.FighterPaint factory"));
-            return;
-        }
-        GConfig->Flush(false,GGameUserSettingsIni);
-        Restore(*Actor,true);
+        const FString Value=FString::Join(Args,TEXT(" "));
+        if (Value.Equals(TEXT("factory"),ESearchCase::IgnoreCase)) Save(Name,FString());
+        else if (FindFinish(Value) || (Args.Num()==2 && Decode(Args[0],A) && Decode(Args[1],B))) Save(Name,Value);
+        else UE_LOG(LogTemp,Warning,TEXT("Use SSW.FighterPaint <finish name>, RRGGBB RRGGBB or factory"));
     }
 
     static FAutoConsoleCommand SetFinish(TEXT("SSW.FighterPaint"),
-        TEXT("Save primary hull and secondary panels for this fighter class. Use two sRGB hex triplets or factory."),
+        TEXT("Save primary hull and secondary panels for this fighter class. Use a finish name, two sRGB hex triplets or factory."),
         FConsoleCommandWithArgsDelegate::CreateStatic(&Command));
 }
 
@@ -3729,6 +3812,21 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFighterFinishTest, "Starshatter.Fighter.TwoTon
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FFighterFinishTest::RunTest(const FString&)
 {
+    int32 Next=1;
+    for (const auto& Pack : FighterPaint::Packs)
+    {
+        TestEqual(TEXT("Consecutive paint pack"), Pack.First, Next);
+        int32 Total=0;
+        for (;Next<=Pack.Last;++Next)
+        {
+            if (!TestTrue(TEXT("Valid paint ID"),Next<=int32(UE_ARRAY_COUNT(FighterPaint::Finishes)))) return false;
+            const auto& Paint=FighterPaint::Finishes[Next-1];
+            TestTrue(TEXT("Distinct saved finish"), FighterPaint::FindFinish(Paint.Label)==&Paint);
+            Total+=Paint.Credits;
+        }
+        TestEqual(TEXT("Suggested bundle credit price"),Pack.Suggested,25*FMath::RoundToInt32(Total*.8/25));
+    }
+    TestEqual(TEXT("All 108 Fighter Attack paints"),Next,109);
     FLinearColor Pink, Gold;
     TestTrue(TEXT("Chew Toy primary"),FighterPaint::Decode(TEXT("FF5599"),Pink));
     TestTrue(TEXT("Chew Toy secondary"),FighterPaint::Decode(TEXT("FFED77"),Gold));

@@ -1,4 +1,5 @@
 #include "HangarDlg.h"
+#include "FighterPaint.h"
 #include "OwnedCommandAI.h"
 #include "StarterCraftOwnership.h"
 #include "StationServices.h"
@@ -29,7 +30,7 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
     const auto Feedback = MakeShared<FText>();
     const auto Confirm = MakeShared<FGuid>();
     const auto Header = SNew(SHorizontalBox);
-    for (const TCHAR* Label : {TEXT("SHIP / FIGHTER"), TEXT("DESIGN"), TEXT("HULL ID"), TEXT("LOCATION"), TEXT("COVERAGE"), TEXT("HULL"), TEXT("STATUS")})
+    for (const TCHAR* Label : {TEXT("SHIP / FIGHTER"), TEXT("DESIGN / PAINT"), TEXT("HULL ID"), TEXT("LOCATION"), TEXT("COVERAGE"), TEXT("HULL"), TEXT("STATUS")})
         Header->AddSlot().FillWidth(1).Padding(8, 5)
             [SNew(STextBlock).Text(FText::FromString(Label)).Font(MissionUIStyle::GetRowFont(12))];
     Header->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(220)];
@@ -39,11 +40,26 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
         const auto* Players=Instance->GetSubsystem<UStarshatterPlayerSubsystem>();
         if(!Players || !StarterCraftOwnership::VisibleInHangar(Hull,Players->GetPlayerInfo().AssignedHangarHull))continue;
         const auto Line = SNew(SHorizontalBox);
-        for (const FString& Label : {Hull.Name, Hull.Design.ToString()})
-            Line->AddSlot().FillWidth(1).Padding(8, 6)
+        const auto* Design = ShipDesignRegistry::Find(Hull.Design);
+        const bool bFighter = Design && Design->Category == EShipCategory::Fighter;
+        const auto Weak = TWeakObjectPtr<UShipInsuranceSubsystem>(Insurance);
+        const auto Docked = [Weak, Id = Hull.HullId]()
+        {
+            const auto* Service = Weak.Get();
+            const auto* Entry = Service ? Service->FindShip(Id) : nullptr;
+            return Entry && !Entry->bLost && Service->CanModifyHull(Id);
+        };
+        const auto AddLabel=[&Line](const FString& Label)
+        {
+            Line->AddSlot().FillWidth(1).Padding(8,6)
                 [SNew(STextBlock).Text(FText::FromString(Label).ToUpper())
                     .Font(MissionUIStyle::GetRowFont(12)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
                     .ToolTip(MissionUIStyle::MakeToolTip(FText::FromString(Label)))];
+        };
+        AddLabel(Hull.Name);
+        if (bFighter && FighterPaint::Supported(Design->Model))
+            Line->AddSlot().FillWidth(1).Padding(8,4)[FighterPaint::Picker(Design->Model,Docked,Feedback)];
+        else AddLabel(Hull.Design.ToString());
         Line->AddSlot().FillWidth(1).Padding(8,6)
             [SNew(STextBlock).Font(MissionUIStyle::GetRowFont(11))
                 .Text(FText::FromString(Hull.HullId.ToString(EGuidFormats::DigitsWithHyphens).ToUpper()))
@@ -90,15 +106,6 @@ TSharedRef<SWidget> UHangarDlg::RebuildWidget()
                     return INVTEXT("STORED");
                 })
                 .ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Active: craft currently assigned to you. Selected: saved choice for your next Free Verse entry. Stored: available in your hangar.")))];
-        const auto* Design = ShipDesignRegistry::Find(Hull.Design);
-        const bool bFighter = Design && Design->Category == EShipCategory::Fighter;
-        const auto Weak = TWeakObjectPtr<UShipInsuranceSubsystem>(Insurance);
-        const auto Docked = [Weak, Id = Hull.HullId]()
-        {
-            const auto* Service = Weak.Get();
-            const auto* Entry = Service ? Service->FindShip(Id) : nullptr;
-            return Entry && !Entry->bLost && Service->CanModifyHull(Id);
-        };
         const auto Actions=SNew(SHorizontalBox);
         Line->AddSlot().AutoWidth()[SNew(SBox).WidthOverride(220)[Actions]];
         Actions->AddSlot().AutoWidth().Padding(4)
