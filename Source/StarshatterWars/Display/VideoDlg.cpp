@@ -614,7 +614,7 @@ void UVideoDlg::BuildVideoRows()
     FrameLimitCombo->AddOption(TEXT("CUSTOM"));
 
     AntiAliasingMethodCombo=AddCombo(TEXT("ANTI-ALIASING METHOD"));
-    for(const TCHAR* Method:{TEXT("OFF"),TEXT("FXAA — FAST"),TEXT("TAA — LIGHT"),TEXT("TSR — QUALITY")})AntiAliasingMethodCombo->AddOption(Method);
+    for(const TCHAR* Method:{TEXT("OFF"),TEXT("FXAA - FAST"),TEXT("TAA - LIGHT"),TEXT("TSR - QUALITY")})AntiAliasingMethodCombo->AddOption(Method);
     MissionUIStyle::SetToolTip(AntiAliasingMethodCombo, INVTEXT("TAA is the lighter temporal reconstruction path. TSR favors image stability at a higher GPU cost. UI stays at native resolution."));
     for (const auto& Quality : QualityControls)
     {

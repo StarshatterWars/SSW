@@ -176,7 +176,7 @@ void UMultiplayerDlg::BuildSessionScreen()
         SessionName->SetText(INVTEXT("GROPOS"));
         auto* Row = WidgetTree->ConstructWidget<USSWSessionRowButton>();
         Row->Configure(this, INDEX_NONE, true);
-        Row->AddChild(Label(TEXT("JANEK  /  Relay Siege   ·   LAN   ·   2 to 10 players"), 16));
+        Row->AddChild(Label(TEXT("JANEK  /  Relay Siege   /   LAN   /   2 to 10 players"), 16));
         StyleSessionRow(*Row);
         Catalog->AddChild(Row);
         MissionButtons.Add(Row);
@@ -277,7 +277,7 @@ void UMultiplayerDlg::RefreshState(){
   ButtonSlot->SetVerticalAlignment(VAlign_Fill);
   ButtonSlot->SetPadding(FMargin(SessionRowInset, 0));
 
-  auto* Name = Label(Entry.Mission.IsEmpty() ? Entry.Name : FString::Printf(TEXT("%s  Â·  %s"),
+  auto* Name = Label(Entry.Mission.IsEmpty() ? Entry.Name : FString::Printf(TEXT("%s  /  %s"),
       *Entry.Name, *MultiplayerMissionLabel(Entry.Mission)), 14);
   Name->SetAutoWrapText(false);
   Name->SetClipping(EWidgetClipping::ClipToBounds);
@@ -385,7 +385,7 @@ void UMultiplayerDlg::RefreshRoster()
             auto* NameSlot = Row->AddChildToHorizontalBox(PilotName);
             NameSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
             NameSlot->SetPadding(FMargin(0, 0, 8, 0));
-            auto* Status = Label(Player->bReady ? TEXT("\u2713 Ready") : TEXT("Waiting"), 13);
+            auto* Status = Label(Player->bReady ? TEXT("Ready") : TEXT("Waiting"), 13);
             if (Player->bReady) Status->SetColorAndOpacity(FSlateColor(FLinearColor(0.53f, 1.0f, 0.75f)));
             Row->AddChildToHorizontalBox(Status);
             LobbyRoster->AddChild(Row);
@@ -395,7 +395,7 @@ void UMultiplayerDlg::RefreshRoster()
     const auto* Local = Controller ? Controller->GetPlayerState<ASSWSessionPlayerState>() : nullptr;
     if (ReadyLabel)
         ReadyLabel->SetText(FText::FromString(Local && Local->bReady
-            ? TEXT("\u2715  CANCEL READY") : TEXT("\u2713  SET READY")));
+            ? TEXT("CANCEL READY") : TEXT("SET READY")));
 }
 
 void UMultiplayerDlg::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -484,7 +484,7 @@ void UMultiplayerDlg::BuildLobbyScreen(UVerticalBox* Main, UOverlay* PlayField)
     auto* ActionSlot = Columns->AddChildToHorizontalBox(ActionSize);
     ActionSlot->SetVerticalAlignment(VAlign_Center);
     ActionSlot->SetPadding(FMargin(0, 0, 12, 0));
-    auto* Ready = Button(TEXT("\u2713  SET READY"), Actions);
+    auto* Ready = Button(TEXT("SET READY"), Actions);
     MissionUIStyle::SetToolTip(Ready, FText::GetEmpty());
     Ready->SetClickMethod(EButtonClickMethod::MouseDown);
     ReadyLabel = Cast<UTextBlock>(Ready->GetChildAt(0));
