@@ -18,5 +18,6 @@ public:
  static int32 Points(const FS_PlayerGameInfo&,int32 Id);
  static int64 Reward(const FS_PlayerGameInfo&,int32 Id);
  static bool Start(Sim&,FS_PlayerGameInfo&,AgentAI&,FName Pilot,int32 Id,FText& Reason);
+ static bool RecordLoss(FS_PlayerGameInfo&, const FString& Name);
  static bool Advance(Sim&,FS_PlayerGameInfo&,AgentAI&,FName Pilot,double Seconds);
 };

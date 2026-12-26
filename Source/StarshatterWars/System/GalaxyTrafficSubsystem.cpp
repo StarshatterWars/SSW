@@ -1015,8 +1015,15 @@ void UGalaxyTrafficSubsystem::AdvanceServerWorld(FFractalVerseWorld& World, doub
 void UGalaxyTrafficSubsystem::GroundBuildingRetired(const Ship& Building,const SimRegion& Ground)
 {
     auto* Simulation=Sim::GetSim();
-    if(!Simulation || !Simulation->HasSimulationAuthority() || Simulation->IsNetworked() || !Building.IsDead() || !Building.GetRegion() || !Building.GetRegion()->GetSystem() || !Building.Design())return;
+    if(!Simulation || !Simulation->HasSimulationAuthority() || Simulation->IsNetworked() || !Building.IsDead())return;
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();if(!Players || !Players->HasLoaded())return;
+    if (FCStringAnsi::Strncmp(Building.GetName(), "Job", 3) == 0 &&
+        DynamicMissionAI::RecordLoss(Players->GetMutablePlayerInfo(), UTF8_TO_TCHAR(Building.GetName())))
+    {
+        bEconomyChanged = true;
+        return;
+    }
+    if (!Building.GetRegion() || !Building.GetRegion()->GetSystem() || !Building.Design()) return;
     FGroundFactorySite Site;Site.BuildingDesign=FName(UTF8_TO_TCHAR(Building.Design()->name));
     Site.Facility=UTF8_TO_TCHAR(Building.GetName());Site.System=UTF8_TO_TCHAR(Building.GetRegion()->GetSystem()->GetName());Site.Region=UTF8_TO_TCHAR(Ground.GetName());Site.Planet=Site.Region;
     auto& Economy=Players->GetEconomy();

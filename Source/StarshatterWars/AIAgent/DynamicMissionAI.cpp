@@ -228,6 +228,54 @@ bool DynamicMissionAI::Start(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName 
  }
  J->SetNumberField(TEXT("state"),1);J->SetStringField(TEXT("hull"),Required->HullId.ToString(EGuidFormats::Digits));J->SetStringField(TEXT("startDock"),DockName(Craft));J->SetNumberField(TEXT("started"),double(FDateTime::UtcNow().ToUnixTimestamp()));Write(P,Root);Reason=FText::GetEmpty();return true;
 }
+// Runtime actors can vanish during region restoration. Only a death notification
+// or a dying participant establishes a loss. Save those facts with the contract.
+enum class EParticipantState : uint8 { Waiting, Rebuild, Active, Cleared, Failed };
+
+static EParticipantState ParticipantState(bool WardLost, bool Missing, int32 Alive, double Wait)
+{
+ if (WardLost) return EParticipantState::Failed;
+ if (Missing) return Wait >= 5. ? EParticipantState::Rebuild : EParticipantState::Waiting;
+ return Alive ? EParticipantState::Active : EParticipantState::Cleared;
+}
+
+static bool MarkJobLoss(FJsonObject& Job, const FString& Suffix)
+{
+ if (Suffix == TEXT("Ward"))
+ {
+  Job.SetBoolField(TEXT("wardLost"), true);
+  return true;
+ }
+ int32 Count = 0;
+ Job.TryGetNumberField(TEXT("enemyCount"), Count);
+ for (int32 Slot=0; Slot<FMath::Min(Count,4); ++Slot)
+ {
+  if (Suffix != FString::FromInt(Slot)) continue;
+  int32 Mask=0;
+  Job.TryGetNumberField(TEXT("lostRaiders"),Mask);
+  Job.SetNumberField(TEXT("lostRaiders"),Mask | (1 << Slot));
+  return true;
+ }
+ return false;
+}
+
+bool DynamicMissionAI::RecordLoss(FS_PlayerGameInfo& P, const FString& Name)
+{
+ if (P.DynamicAssignmentsJson.IsEmpty()) return false;
+ auto Root=Read(P);
+ if (!Root) return false;
+ for (const auto& Value : Root->GetArrayField(TEXT("jobs")))
+ {
+  auto Job=Value->AsObject();
+  if (!Job || Job->GetIntegerField(TEXT("state"))!=1 || Job->GetIntegerField(TEXT("stage"))!=1) continue;
+  const FString Prefix=FString::Printf(TEXT("Job%d-"), Job->GetIntegerField(TEXT("id")));
+  if (!Name.StartsWith(Prefix) || !MarkJobLoss(*Job,Name.Mid(Prefix.Len()))) continue;
+  Write(P,Root);
+  return true;
+ }
+ return false;
+}
+
 bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FName Pilot,double Seconds)
 {
  if(!FMath::IsFinite(Seconds) || Seconds<=0 || !S.GetMission() || !S.GetMission()->IsFreeFlight() || S.IsNetworked())return false;
@@ -276,7 +324,61 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
   }
   if(Combat)
   {
-   if(Stage==0 && Craft->GetFlightPhase()>EOPSMode::ALERT)
+   const bool Protected=Kind==TEXT("Escort") || Kind==TEXT("Defend");
+   bool WardLost=false;
+   int32 Mask=0;
+   J->TryGetBoolField(TEXT("wardLost"),WardLost);
+   J->TryGetNumberField(TEXT("lostRaiders"),Mask);
+   const int32 Expected=Stage==1 ? J->GetIntegerField(TEXT("enemyCount")) : 0;
+   Ship* Ward=Protected ? S.FindShip(TCHAR_TO_UTF8(*(Prefix+TEXT("Ward")))) : nullptr;
+   if (Protected && (WardLost || (Ward && (Ward->IsDead() || Ward->IsDying()))))
+   {
+    Release();Journal.Resolve(Pilot,Id,false);J->SetNumberField(TEXT("state"),3);Critical=true;continue;
+   }
+   int32 Alive=0;
+   bool Missing=Protected && !Ward;
+   if (Stage==1)
+   {
+    if (Expected<1 || Expected>4) continue;
+    for(int32 I=0; I<Expected; ++I)
+    {
+     if (Mask & (1<<I)) continue;
+     Ship* NPC=S.FindShip(TCHAR_TO_UTF8(*(Prefix+FString::FromInt(I))));
+     if (!NPC) Missing=true;
+     else if (NPC->IsDead() || NPC->IsDying())
+     {
+      Mask |= 1<<I;
+      J->SetNumberField(TEXT("lostRaiders"),Mask);
+      Critical=true;
+     }
+     else ++Alive;
+    }
+    double Wait=0.;
+    J->TryGetNumberField(TEXT("restoreWait"),Wait);
+    if (Missing)
+    {
+     // The issuing region owns the encounter even if the player crossed a gate.
+     J->SetNumberField(TEXT("restoreWait"),FMath::Min(5.,Wait+Seconds));
+     J->SetStringField(TEXT("status"),TEXT("Restoring mission participants."));
+     if (ParticipantState(false,true,Alive,Wait)==EParticipantState::Waiting || Craft->GetFlightPhase()<=EOPSMode::ALERT) continue;
+     FString Sector;
+     if (!J->TryGetStringField(TEXT("combatRegion"),Sector)) Sector=J->GetStringField(TEXT("region"));
+     FString SystemName;
+     if (!J->TryGetStringField(TEXT("combatSystem"),SystemName)) SystemName=J->GetStringField(TEXT("system"));
+     if (Sector!=UTF8_TO_TCHAR(Region->GetName()) || !Region->GetSystem() ||
+         SystemName!=UTF8_TO_TCHAR(Region->GetSystem()->GetName()))
+     {
+      J->SetStringField(TEXT("status"),FString::Printf(TEXT("Return to %s to resume the encounter."),*Sector));
+      continue;
+     }
+    }
+    else if (J->HasField(TEXT("restoreWait")))
+    {
+     J->RemoveField(TEXT("restoreWait"));
+     J->SetStringField(TEXT("status"),TEXT("Defeat the raiders and protect any assigned transport."));
+    }
+   }
+   if((Stage==0 && Craft->GetFlightPhase()>EOPSMode::ALERT) || (Stage==1 && Missing))
    {
     FString EnemyDesign;R->TryGetStringField(TEXT("OpponentDesign"),EnemyDesign);
     if(EnemyDesign.IsEmpty())EnemyDesign=Craft->GetIFF()==2?TEXT("Falcon"):TEXT("Cutlass");
@@ -284,8 +386,8 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     if(EnemyIFF==Craft->GetIFF() || EnemyIFF<1 || EnemyIFF>3)continue;
     auto* Enemy=ShipDesignRegistry::FindLegacy(FName(*EnemyDesign));if(!Enemy)continue;
     FRandomStream Random(J->GetIntegerField(TEXT("seed")));const int32 Count=2+Random.RandRange(0,2);int32 Spawned=0;
-    Ship* ProtectedShip = nullptr;
-    if (Kind == TEXT("Escort") || Kind == TEXT("Defend"))
+    Ship* ProtectedShip = Ward;
+    if (Protected && !Ward)
     {
      auto* Transport = ShipDesignRegistry::FindLegacy(FName(TEXT("Courier")));
      if (!Transport) continue;
@@ -301,28 +403,30 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
       ProtectedShip->SetAutoNav(true);
      }
     }
-    for (int32 I=0; I<Count; ++I)
+    for (int32 I=0; I<(Stage==1 ? Expected : Count); ++I)
     {
-     const FString Name = Prefix + FString::FromInt(Spawned);
+     const int32 Slot=Stage==1 ? I : Spawned;
+     const FString Name = Prefix + FString::FromInt(Slot);
+     if ((Mask & (1<<Slot)) || S.FindShip(TCHAR_TO_UTF8(*Name))) continue;
      auto* NPC = S.CreateShip(TCHAR_TO_UTF8(*Name),"",Enemy,Region->GetName(),OtherHand(Origin+FVector(18000+I*1500,2000+I*750,10000)),EnemyIFF);
      if (!NPC) continue;
-     Ship* Target = ProtectedShip && Spawned % 2 == 0 ? ProtectedShip : Craft;
+     Ship* Target = ProtectedShip && Slot % 2 == 0 ? ProtectedShip : Craft;
      auto* Attack = new Instruction(EInstruction::Intercept,Target->GetName());
      Attack->SetTarget(Target);
      Attack->SetWeaponsFree(1);
      NPC->AddNavPoint(Attack);
      ++Spawned;
     }
+    if (Stage==1) { J->SetNumberField(TEXT("restoreWait"),0.); continue; }
     if (!Spawned) { Release(); continue; }
+    J->SetStringField(TEXT("combatRegion"),UTF8_TO_TCHAR(Region->GetName()));
+    if (Region->GetSystem()) J->SetStringField(TEXT("combatSystem"),UTF8_TO_TCHAR(Region->GetSystem()->GetName()));
     J->SetNumberField(TEXT("enemyCount"),Spawned);
     J->SetNumberField(TEXT("stage"),1);J->SetStringField(TEXT("status"),TEXT("Defeat the raiders and protect any assigned transport."));
    }
    else if(Stage==1)
    {
-    int32 Alive=0;for(int32 I=0;I<J->GetIntegerField(TEXT("enemyCount"));++I)if(auto* NPC=S.FindShip(TCHAR_TO_UTF8(*(Prefix+FString::FromInt(I))));NPC && !NPC->IsDead() && !NPC->IsDying())++Alive;
-    auto* Ward=S.FindShip(TCHAR_TO_UTF8(*(Prefix+TEXT("Ward"))));
-    if((Kind==TEXT("Escort") || Kind==TEXT("Defend")) && (!Ward || Ward->IsDead() || Ward->IsDying())){Release();Journal.Resolve(Pilot,Id,false);J->SetNumberField(TEXT("state"),3);Critical=true;continue;}
-    Complete = Alive == 0;
+    Complete = ParticipantState(WardLost,Missing,Alive,0.)==EParticipantState::Cleared;
     if (GeneratedPatrol)
     {
      const FString Home = J->GetStringField(TEXT("startDock"));
@@ -596,3 +700,27 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
  }
  if(Changed)Write(P,Root);return Critical;
 }
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWRestoreEncounter,"Starshatter.Operations.RestoreEncounter",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWRestoreEncounter::RunTest(const FString&)
+{
+ auto Profile=MakeUnique<FS_PlayerGameInfo>();
+ Profile->DynamicAssignmentsJson=TEXT(R"json({"jobs":[{"id":950001,"state":1,"stage":1,"enemyCount":3}]})json");
+ TestTrue(TEXT("Missing participants cannot award or fail"),ParticipantState(false,true,0,1.)==EParticipantState::Waiting);
+ TestTrue(TEXT("Late roster resumes"),ParticipantState(false,false,2,1.)==EParticipantState::Active);
+ TestTrue(TEXT("Restore after grace"),ParticipantState(false,true,0,5.)==EParticipantState::Rebuild);
+ TestFalse(TEXT("Foreign assignment ignored"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950002-0")));
+ TestFalse(TEXT("Unknown participant ignored"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-3")));
+ TestTrue(TEXT("Kill"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-1")));
+ TestTrue(TEXT("Duplicate callback"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-1")));
+ TestTrue(TEXT("Protectee death"),DynamicMissionAI::RecordLoss(*Profile,TEXT("Job950001-Ward")));
+ const auto Reloaded=Find(Read(*Profile),950001);
+ if (!Reloaded) return false;
+ TestEqual(TEXT("Persistent slot mask"),Reloaded->GetIntegerField(TEXT("lostRaiders")),2);
+ TestTrue(TEXT("Death wins over simultaneous last kill"),ParticipantState(Reloaded->GetBoolField(TEXT("wardLost")),false,0,0.)==EParticipantState::Failed);
+ TestTrue(TEXT("All losses accounted for"),ParticipantState(false,false,0,0.)==EParticipantState::Cleared);
+ return true;
+}
+#endif

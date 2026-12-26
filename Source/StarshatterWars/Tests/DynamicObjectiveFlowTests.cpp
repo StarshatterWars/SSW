@@ -202,7 +202,25 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
      Ward->MoveTo(FVector(32000,1000,7000));
     }
    }
-   for(auto* Enemy:Enemies)S.DestroyShip(Enemy);
+   // A streaming gap is not a kill. This fixture runs without the world subsystem,
+   // so replay its verified death notification explicitly before retiring the hull.
+   if (Ward && Kind==TEXT("Escort"))
+   {
+    Region->GetShips().remove(Ward);
+    DynamicMissionAI::Advance(S,P,Journal,Pilot,1.);
+    TestTrue(TEXT("Unloaded escort waits"),P.DynamicAssignmentsJson.Contains(TEXT("restoreWait")));
+    Region->GetShips().append(Ward);
+   }
+   for(auto* Enemy:Enemies) Region->GetShips().remove(Enemy);
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,1.);
+   TestFalse(TEXT("Missing raiders are not kills"),Journal.IsCompleted(Pilot,Id));
+   TestTrue(TEXT("Pending roster stays in the journal"),P.DynamicAssignmentsJson.Contains(TEXT("restoreWait")));
+   for(auto* Enemy:Enemies)
+   {
+    Region->GetShips().append(Enemy);
+    TestTrue(TEXT("Confirmed death persisted"),DynamicMissionAI::RecordLoss(P,UTF8_TO_TCHAR(Enemy->GetName())));
+    S.DestroyShip(Enemy);
+   }
    DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
    if (Kind==TEXT("Patrol"))
    {
