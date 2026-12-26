@@ -15,6 +15,14 @@
 */
 
 #include "MissionEvent.h"
+#include "SimContact.h"
+
+// Age() is remaining confidence, with zero at expiry. Detect permits bearings.
+bool MissionEvent::MatchesDetection(const SimContact* Report, int Trigger)
+{
+    return Report && Report->Age() > 0. &&
+        (Trigger == MissionEvent::TRIGGER_DETECT || Report->HasFix());
+}
 #include "MissionText.h"
 
 // NOTE: This file is legacy Starshatter core code being ported.
@@ -228,12 +236,13 @@ MissionEvent::CheckTrigger()
 	}
 					   break;
 
+	case TRIGGER_CONFIRMED_FIX:
 	case TRIGGER_DETECT: {
 		Ship* ship = sim->FindShip(trigger_ship);
 		Ship* tgt = sim->FindShip(trigger_target);
 
 		if (ship && tgt) {
-			if (ship->FindContact(tgt))
+			if (MatchesDetection(ship->FindContact(tgt), trigger))
 				Activate();
 		}
 		else {
@@ -866,7 +875,8 @@ static const char* trigger_names[] = {
 	"Detect",
 	"Range",
 	"Event (ALL)",
-	"Event (ANY)"
+	"Event (ANY)",
+	"Confirmed Fix"
 };
 
 const char*
@@ -912,3 +922,17 @@ MissionEvent::TriggerForName(const char* n)
 
 	return 0;
 }
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWDetectionRule,"Starshatter.Operations.DetectionRule",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWDetectionRule::RunTest(const FString&)
+{
+    TestEqual(TEXT("Legacy index"), MissionEvent::TriggerForName("Detect"), 11);
+    TestEqual(TEXT("Fix roundtrip"), MissionEvent::TriggerForName("Confirmed Fix"), int(MissionEvent::TRIGGER_CONFIRMED_FIX));
+    TestFalse(TEXT("Absent contact"), MissionEvent::MatchesDetection(nullptr, MissionEvent::TRIGGER_DETECT));
+    SimContact Empty;
+    TestFalse(TEXT("Unsampled"), MissionEvent::MatchesDetection(&Empty, MissionEvent::TRIGGER_DETECT));
+    return true;
+}
+#endif

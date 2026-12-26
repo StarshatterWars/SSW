@@ -94,7 +94,7 @@ public:
         TRIGGER_JUMP, TRIGGER_LAUNCH, TRIGGER_DOCK,
         TRIGGER_NAVPT, TRIGGER_EVENT, TRIGGER_SKIPPED,
         TRIGGER_TARGET, TRIGGER_SHIPS_LEFT, TRIGGER_DETECT,
-        TRIGGER_RANGE, TRIGGER_EVENT_ALL, TRIGGER_EVENT_ANY,
+        TRIGGER_RANGE, TRIGGER_EVENT_ALL, TRIGGER_EVENT_ANY, TRIGGER_CONFIRMED_FIX,
         NUM_TRIGGERS
     };
 
@@ -105,6 +105,7 @@ public:
     void                 ExecFrame(double seconds);
     void                 Activate();
 
+    static bool MatchesDetection(const class SimContact* Report, int Trigger);
     virtual bool         CheckTrigger();
     virtual void         Execute(bool silent = false);
     virtual void         Skip();

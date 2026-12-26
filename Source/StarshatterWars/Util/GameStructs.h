@@ -499,6 +499,7 @@ enum class MISSIONEVENT_TRIGGER : uint8
 	TRIGGER_RANGE		UMETA(DisplayName = "Trigger Range"),
 	TRIGGER_EVENT_ALL	UMETA(DisplayName = "Trigger Event All"),
 	TRIGGER_EVENT_ANY	UMETA(DisplayName = "Trigger Event Any"),
+	TRIGGER_CONFIRMED_FIX UMETA(DisplayName = "Trigger Confirmed Fix"),
 	NUM_TRIGGERS
 };
 

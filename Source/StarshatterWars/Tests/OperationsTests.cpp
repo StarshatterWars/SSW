@@ -1,3 +1,4 @@
+#include "Game.h"
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
 #include "SimContact.h"
@@ -25,6 +26,7 @@ bool FSSWOpsTracking::RunTest(const FString&)
 #endif
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
+#include "MissionEvent.h"
 #include "SimRegion.h"
 #include "Sensor.h"
 #include "Ship.h"
@@ -83,6 +85,17 @@ bool FSSWOpsUncertainty::RunTest(const FString&)
     TestTrue(TEXT("New scan updates original track"),Sensor::PublishReport(Disconnected,Network,3));
     TestEqual(TEXT("Only one network track"),int(Network.size()),1);
     TestTrue(TEXT("New scan restores firing fix"),Network.at(0)->HasFix());
+    SimContact* Report=Network.at(0);
+    Report->time=Game::GetGameTime()-1000u;
+    TestTrue(TEXT("Fix boundary"),MissionEvent::MatchesDetection(Report,MissionEvent::TRIGGER_CONFIRMED_FIX));
+    --Report->time;
+    TestFalse(TEXT("Old fix"),MissionEvent::MatchesDetection(Report,MissionEvent::TRIGGER_CONFIRMED_FIX));
+    Report->time=Game::GetGameTime();
+    Report->error=12500.;
+    TestTrue(TEXT("Bearing warning"),MissionEvent::MatchesDetection(Report,MissionEvent::TRIGGER_DETECT));
+    TestFalse(TEXT("Bearing cannot confirm"),MissionEvent::MatchesDetection(Report,MissionEvent::TRIGGER_CONFIRMED_FIX));
+    Report->time-=600000u;
+    TestFalse(TEXT("Expired warning"),MissionEvent::MatchesDetection(Report,MissionEvent::TRIGGER_DETECT));
     Network.destroy();
     auto* SelfReport = new SimContact(&Red,2.f,2.f);
     SelfReport->UpdateTrack();
