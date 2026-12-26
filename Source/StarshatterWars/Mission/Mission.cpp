@@ -352,7 +352,8 @@ bool Mission::LoadMissionCommon(
 		Elem->SetRogue(
 			SrcElem.Rogue);
 
-		Elem->SetCommandAI(
+		Elem->Doctrine = SrcElem.Doctrine;
+        Elem->SetCommandAI(
 			SrcElem.CommandAI);
 
 		Elem->SetRespawnCount(

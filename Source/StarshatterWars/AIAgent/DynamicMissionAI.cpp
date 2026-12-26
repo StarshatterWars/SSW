@@ -110,6 +110,7 @@ FString ContractRoute(const FString& Kind)
  if(Kind==TEXT("Courier"))return TEXT("Collect the sealed package at a dock and deliver it to the assigned destination.");
  if(Kind==TEXT("OreDelivery"))return TEXT("Supply a dock with the requested ore from your hold.");
  if(Kind==TEXT("Freight"))return TEXT("Load at a supplier and deliver to another facility with demand. Refundable cargo bond required.");
+ if(Kind==TEXT("ConvoyWatch"))return TEXT("Screen three transports for three minutes in the issuing region. Each survivor earns one third of the base reward.");
  if(Kind==TEXT("Escort"))return TEXT("Protect the transport all the way to the rendezvous and eliminate the raiders.");
  return TEXT("Engage the raiders in the assignment region and eliminate the hostile flight.");
 }
@@ -188,7 +189,7 @@ bool DynamicMissionAI::Preview(const FS_PlayerGameInfo& P,int32 Id,FS_CampaignMi
  int32 Context=0;
  if(Policy->TryGetNumberField(TEXT("NarrativeCampaignId"),Context) && Context>0)Out.NarrativeCampaignId=Context;
  const bool Combat=Kind==TEXT("Patrol") || Kind==TEXT("Sweep") || Kind==TEXT("Intercept") ||
-     Kind==TEXT("Defend") || Kind==TEXT("Escort") || Kind==TEXT("Strike");
+     Kind==TEXT("ConvoyWatch") || Kind==TEXT("Defend") || Kind==TEXT("Escort") || Kind==TEXT("Strike");
  const TCHAR* Risk=(Combat || Kind==TEXT("Bounty")) ? TEXT("High (hostile flight)") :
      Kind==TEXT("Freight") ? TEXT("Financial (cargo bond)") :
      RequiresLocalRoute(Kind) || Kind==TEXT("Rescue") ? TEXT("Moderate (close approach)") : TEXT("Routine");
@@ -241,6 +242,13 @@ static EParticipantState ParticipantState(bool WardLost, bool Missing, int32 Ali
 
 static bool MarkJobLoss(FJsonObject& Job, const FString& Suffix)
 {
+ if (Suffix==TEXT("Transport0") || Suffix==TEXT("Transport1") || Suffix==TEXT("Transport2"))
+ {
+  int32 Lost=0;
+  Job.TryGetNumberField(TEXT("lostTransports"),Lost);
+  Job.SetNumberField(TEXT("lostTransports"), Lost | (1 << (Suffix[9]-'0')));
+  return true;
+ }
  if (Suffix == TEXT("Ward"))
  {
   Job.SetBoolField(TEXT("wardLost"), true);
@@ -285,7 +293,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
   auto J=Value->AsObject();if(!J || J->GetIntegerField(TEXT("state"))!=1)continue;
   const int32 Id=J->GetIntegerField(TEXT("id"));const AgentAI::FAssignment* Assignment=Journal.Find(Pilot);auto R=Rule(J->GetStringField(TEXT("rule")));if(!R)continue;
   const FString Prefix=FString::Printf(TEXT("Job%d-"),Id),Kind=J->GetStringField(TEXT("kind"));
-  const bool Combat=Kind==TEXT("Patrol") || Kind==TEXT("Sweep") || Kind==TEXT("Intercept") || Kind==TEXT("Defend") || Kind==TEXT("Escort") || Kind==TEXT("Strike");
+  const bool Combat=Kind==TEXT("Patrol") || Kind==TEXT("Sweep") || Kind==TEXT("Intercept") || Kind==TEXT("ConvoyWatch") || Kind==TEXT("Defend") || Kind==TEXT("Escort") || Kind==TEXT("Strike");
   const bool Survey=Kind==TEXT("Survey") || Kind==TEXT("Recon");const bool Sealed=Kind==TEXT("Courier") || Kind==TEXT("Rescue");
   const bool Freight=Kind==TEXT("Freight") || Kind==TEXT("OreDelivery");
   const FName Bond(*(TEXT("Dynamic cargo bond/")+FString::FromInt(Id)));
@@ -316,10 +324,12 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
   }
   const FVector Origin(J->GetNumberField(TEXT("x")),J->GetNumberField(TEXT("y")),J->GetNumberField(TEXT("z")));
   const bool GeneratedPatrol=Kind==TEXT("Patrol") && J->HasField(TEXT("patrolVersion"));
-  if (GeneratedPatrol && (J->GetStringField(TEXT("region"))!=UTF8_TO_TCHAR(Region->GetName()) ||
+  const bool Watch=Kind==TEXT("ConvoyWatch");
+  int32 Survivors=3;
+  if ((GeneratedPatrol || Watch) && (J->GetStringField(TEXT("region"))!=UTF8_TO_TCHAR(Region->GetName()) ||
       !Region->GetSystem() || J->GetStringField(TEXT("system"))!=UTF8_TO_TCHAR(Region->GetSystem()->GetName())))
   {
-   J->SetStringField(TEXT("status"),TEXT("Return to the issuing region to resume patrol."));
+   J->SetStringField(TEXT("status"),TEXT("Return to the issuing region to resume."));
    continue;
   }
   if(Combat)
@@ -337,6 +347,29 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    }
    int32 Alive=0;
    bool Missing=Protected && !Ward;
+   Ship* Convoy[3]={};
+   int32 Lost=0;
+   if (Watch)
+   {
+    J->TryGetNumberField(TEXT("lostTransports"),Lost);
+    for (int32 Slot=0;Slot<3;++Slot)
+    {
+     if (!(Lost & (1<<Slot)))
+     {
+      auto* Unit=S.FindShip(TCHAR_TO_UTF8(*(Prefix+FString::Printf(TEXT("Transport%d"),Slot))));
+      if (!Unit) Missing=true;
+      else if (Unit->IsDead() || Unit->IsDying()) {Lost|=1<<Slot;Critical=true;}
+      else Convoy[Slot]=Unit;
+     }
+     if (Lost & (1<<Slot)) --Survivors;
+    }
+    J->SetNumberField(TEXT("lostTransports"),Lost);
+    if (!Survivors)
+    {
+     Release();Journal.Resolve(Pilot,Id,false);J->SetNumberField(TEXT("state"),3);
+     J->SetStringField(TEXT("status"),TEXT("All three transports lost."));Critical=true;continue;
+    }
+   }
    if (Stage==1)
    {
     if (Expected<1 || Expected>4) continue;
@@ -386,6 +419,21 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
     if(EnemyIFF==Craft->GetIFF() || EnemyIFF<1 || EnemyIFF>3)continue;
     auto* Enemy=ShipDesignRegistry::FindLegacy(FName(*EnemyDesign));if(!Enemy)continue;
     FRandomStream Random(J->GetIntegerField(TEXT("seed")));const int32 Count=2+Random.RandRange(0,2);int32 Spawned=0;
+    if (Watch)
+    {
+     auto* Transport=ShipDesignRegistry::FindLegacy(FName(TEXT("Courier")));
+     if (!Transport) continue;
+     bool Ready=true;
+     for (int32 Slot=0;Slot<3;++Slot)
+     {
+      if (Convoy[Slot] || (Lost & (1<<Slot))) continue;
+      const FString Name=Prefix+FString::Printf(TEXT("Transport%d"),Slot);
+      Convoy[Slot]=S.CreateShip(TCHAR_TO_UTF8(*Name),"",Transport,Region->GetName(),
+          OtherHand(Origin+FVector(8000,(Slot-1)*2000,2000)),Craft->GetIFF());
+      if (!Convoy[Slot]) Ready=false;
+     }
+     if (!Ready) continue;
+    }
     Ship* ProtectedShip = Ward;
     if (Protected && !Ward)
     {
@@ -411,6 +459,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
      auto* NPC = S.CreateShip(TCHAR_TO_UTF8(*Name),"",Enemy,Region->GetName(),OtherHand(Origin+FVector(18000+I*1500,2000+I*750,10000)),EnemyIFF);
      if (!NPC) continue;
      Ship* Target = ProtectedShip && Slot % 2 == 0 ? ProtectedShip : Craft;
+     if (Watch && Convoy[Slot%3]) Target=Convoy[Slot%3];
      auto* Attack = new Instruction(EInstruction::Intercept,Target->GetName());
      Attack->SetTarget(Target);
      Attack->SetWeaponsFree(1);
@@ -427,6 +476,16 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    else if(Stage==1)
    {
     Complete = ParticipantState(WardLost,Missing,Alive,0.)==EParticipantState::Cleared;
+    if (Watch)
+    {
+     double Held=0.;
+     J->TryGetNumberField(TEXT("heldSeconds"),Held);
+     if (Craft->GetFlightPhase()>EOPSMode::ALERT) Held+=Seconds;
+     J->SetNumberField(TEXT("heldSeconds"),Held);
+     Complete=Held>=180.;
+     J->SetStringField(TEXT("status"),FString::Printf(TEXT("%d/3 transports remaining. Hold for %d seconds."),
+        Survivors,FMath::Max(0,FMath::CeilToInt(180.-Held))));
+    }
     if (GeneratedPatrol)
     {
      const FString Home = J->GetStringField(TEXT("startDock"));
@@ -683,7 +742,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
   }
   if(Complete)
   {
-   const int64 Base=int64(J->GetNumberField(TEXT("credits"))),Bonus=Elapsed<=R->GetNumberField(TEXT("TimeBonusSeconds"))?int64(R->GetNumberField(TEXT("TimeBonusCredits"))):0;
+   const int64 Base=Watch ? int64(J->GetNumberField(TEXT("credits")))*Survivors/3 : int64(J->GetNumberField(TEXT("credits"))),Bonus=Elapsed<=R->GetNumberField(TEXT("TimeBonusSeconds"))?int64(R->GetNumberField(TEXT("TimeBonusCredits"))):0;
    const int64 Return=DockName(Craft).IsEmpty()?0:int64(R->GetNumberField(TEXT("RecoveryBonusCredits")));auto Candidate=Delivery?*Delivery:P.Economy;double BondValue=0;J->TryGetNumberField(TEXT("bond"),BondValue);
    if(BondValue>0 && !FEconomyLedger::Pay(Candidate,Bond,FEconomyLedger::Pilot(),int64(BondValue),FGuid::NewGuid(),TEXT("Independent freight cargo bond refund")))continue;
    const int64 Balance=TransactionAI::Balance(Candidate);if(Balance>MAX_int64-Base-Bonus-Return)continue;
@@ -691,7 +750,7 @@ bool DynamicMissionAI::Advance(Sim& S,FS_PlayerGameInfo& P,AgentAI& Journal,FNam
    if(!Journal.Resolve(Pilot,Id,true))continue;P.Economy=MoveTemp(Candidate);Craft->ApplyCargoInventoryToManifest(P.Economy);J->SetNumberField(TEXT("state"),2);P.MarkMissionCompleted(Campaign::SINGLE_MISSIONS,Id);
    if(auto* Character=PlayerCharacter::GetCurrentPlayer();Character && AgentAI::PilotKey(*Character)==Pilot){Character->AddPoints(J->GetIntegerField(TEXT("score")));P.PlayerPoints=Character->GetPoints();P.Rank=Character->GetRank();}else P.PlayerPoints=int32(FMath::Clamp(int64(P.PlayerPoints)+J->GetIntegerField(TEXT("score")),0LL,int64(MAX_int32)));
    Release();
-   const FString Completion = Kind == TEXT("Rescue")
+   const FString Completion = Watch ? FString::Printf(TEXT("%d/3 transports saved. %lld credits awarded."),Survivors,Base) : Kind == TEXT("Rescue")
        ? FString::Printf(TEXT("Rescue delivered to %s. Headcount unknown. Credits and score recorded."), *J->GetStringField(TEXT("destination")))
        : FString(TEXT("Completed. Credits and score recorded."));
    J->SetStringField(TEXT("status"),Completion);Critical=true;

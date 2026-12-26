@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "SSWElementDoctrine.h"
 #include "Types.h"
 #include "RLoc.h"
 #include "List.h"
@@ -106,6 +107,7 @@ public:
     // ------------------------------------------------------------
     // AI / mission behavior (proper Get/Set)
     // ------------------------------------------------------------
+    FSSWElementDoctrine Doctrine;
     int  GetCommandAI()   const { return command_ai; }
     void SetCommandAI(int a) { command_ai = a; }
 

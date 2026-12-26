@@ -16,6 +16,8 @@
 
 #include "MissionEvent.h"
 #include "SimContact.h"
+#include "Shield.h"
+#include "SimSystem.h"
 
 // Age() is remaining confidence, with zero at expiry. Detect permits bearings.
 bool MissionEvent::MatchesDetection(const SimContact* Report, int Trigger)
@@ -206,6 +208,15 @@ MissionEvent::Skip()
 
 // +--------------------------------------------------------------------+
 
+// A pending event needs a healthy sample before loss. Activate is one-shot.
+static bool LossEdge(bool& Healthy, bool Operational, bool Lost)
+{
+    if (Operational) Healthy = true;
+    if (!Healthy || !Lost) return false;
+    Healthy = false;
+    return true;
+}
+
 bool
 MissionEvent::CheckTrigger()
 {
@@ -251,7 +262,30 @@ MissionEvent::CheckTrigger()
 	}
 					   break;
 
-	case TRIGGER_RANGE: {
+	case TRIGGER_FACING_DOWN:
+    case TRIGGER_SYSTEM_DISABLED:
+    {
+        Ship* Hull=sim->FindShip(trigger_ship);
+        if (!Hull || !trigger_nparams || trigger_param[0]<1) { Skip(); break; }
+        if (trigger==TRIGGER_FACING_DOWN)
+        {
+            Shield* Screen=Hull->GetShield();
+            if (!Screen || trigger_param[0]>6) { Skip(); break; }
+            const double Level=Screen->FacingLevel(static_cast<EShieldFacing>(trigger_param[0]-1));
+            if (LossEdge(bObservedHealthy,Level>=5.,Level<=0.)) Activate();
+        }
+        else
+        {
+            SimSystem* Part=Hull->GetSystem(trigger_param[0]-1);
+            if (!Part || Part->GetID()!=trigger_param[0]-1) { Skip(); break; }
+            const auto State=Part->GetStatus();
+            if (LossEdge(bObservedHealthy,State==SYSTEM_STATUS::NOMINAL || State==SYSTEM_STATUS::DEGRADED,
+                         State==SYSTEM_STATUS::DESTROYED || State==SYSTEM_STATUS::CRITICAL)) Activate();
+        }
+        break;
+    }
+
+    case TRIGGER_RANGE: {
 		Ship* ship = sim->FindShip(trigger_ship);
 		Ship* tgt = sim->FindShip(trigger_target);
 
@@ -876,7 +910,9 @@ static const char* trigger_names[] = {
 	"Range",
 	"Event (ALL)",
 	"Event (ANY)",
-	"Confirmed Fix"
+	"Confirmed Fix",
+	"Facing Down",
+	"System Disabled"
 };
 
 const char*
@@ -933,6 +969,22 @@ bool FSSWDetectionRule::RunTest(const FString&)
     TestFalse(TEXT("Absent contact"), MissionEvent::MatchesDetection(nullptr, MissionEvent::TRIGGER_DETECT));
     SimContact Empty;
     TestFalse(TEXT("Unsampled"), MissionEvent::MatchesDetection(&Empty, MissionEvent::TRIGGER_DETECT));
+    return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWSectorTrigger,"Starshatter.Operations.SectorTrigger",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWSectorTrigger::RunTest(const FString&)
+{
+    bool Ready=false;
+    TestFalse(TEXT("No false loss at spawn"),LossEdge(Ready,false,true));
+    TestFalse(TEXT("Arm"),LossEdge(Ready,true,false));
+    TestTrue(TEXT("Collapse"),LossEdge(Ready,false,true));
+    TestFalse(TEXT("Ignore fluctuations"),LossEdge(Ready,false,false));
+    TestFalse(TEXT("No duplicate"),LossEdge(Ready,false,true));
+    TestEqual(TEXT("Facing schema"),MissionEvent::TriggerForName("Facing Down"),int(MISSIONEVENT_TRIGGER::TRIGGER_FACING_DOWN));
+    TestEqual(TEXT("System schema"),MissionEvent::TriggerForName("System Disabled"),int(MISSIONEVENT_TRIGGER::TRIGGER_SYSTEM_DISABLED));
     return true;
 }
 #endif

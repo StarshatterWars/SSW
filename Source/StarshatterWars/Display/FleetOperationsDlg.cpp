@@ -29,6 +29,8 @@
 #include "Widgets/Layout/SScaleBox.h"
 #include "Sim.h"
 #include "SimElement.h"
+#include "Game.h"
+#include "SimContact.h"
 #include "SimRegion.h"
 #include "SimSystem.h"
 #include "SimComponent.h"
@@ -285,7 +287,40 @@ TSharedRef<SWidget> UFleetOperationsDlg::RebuildWidget()
             return FReply::Handled();
         })];
     AddOrder(*Broadcasts, INVTEXT("Rally"), RadioMessageAction::MOVE_PATROL);
-    AddOrder(*Broadcasts, INVTEXT("Request cover"), RadioMessageAction::COVER_ME);
+    AddOrder(*Broadcasts, INVTEXT("Order cover"), RadioMessageAction::COVER_ME);
+    Broadcasts->AddSlot().AutoWidth().Padding(3)
+    [
+        SNew(SButton).Text(INVTEXT("Request support"))
+        .ToolTipText(INVTEXT("Flag the selected hostile to local flights for 15 seconds. Current orders stay in force."))
+        .IsEnabled_UObject(this,&UFleetOperationsDlg::CanIssueOrders)
+        .OnClicked_Lambda([this]()
+        {
+            Ship* Sender=FleetPlayer();
+            if (!Sender || !CanIssueOrders()) return FReply::Handled();
+            auto* SelectedContact=Sender->GetTarget();
+            Ship* Enemy=SelectedContact && SelectedContact->GetType()==ESimObject::SHIP ? static_cast<Ship*>(SelectedContact) : nullptr;
+            const auto* Report=Enemy ? Sender->FindContact(Enemy) : nullptr;
+            int32 Count=0;
+            const uint32 Now=Game::GetGameTime();
+            if (Enemy && Enemy->GetRegion()==Sender->GetRegion() && Report && Report->HasFix() &&
+                Sender->CanShareTracks() && Sender->IsHostileTo(Enemy) && !Enemy->IsDead() && !Enemy->IsDying())
+            {
+                for (Ship* Receiver : CommandedGroup(*Sender))
+                {
+                    if (Receiver==Sender || Receiver->GetClassification()!=CLASSIFICATION::FIGHTER || Receiver->GetIFF()!=Sender->GetIFF() ||
+                        Receiver->GetRegion()!=Sender->GetRegion() || !Receiver->CanShareTracks() ||
+                        Receiver->IsDead() || Receiver->IsDying()) continue;
+                    if (auto* Flight=Receiver->GetElement())
+                        Count+=Flight->CoverRequests.Add(Sender->GetIdentity(),Enemy->GetIdentity(),Now) ? 1 : 0;
+                }
+                OrderHistory.Insert(FString::Printf(TEXT("Support for %hs against %hs | %d new local flight notices"),
+                    Sender->GetName(),Enemy->GetName(),Count),0);
+            }
+            else OrderHistory.Insert(TEXT("Support requires communications and a confirmed local hostile."),0);
+            if (OrderHistory.Num()>32) OrderHistory.Pop();
+            return FReply::Handled();
+        })
+    ];
     AddOrder(*Broadcasts, INVTEXT("Attack priority target"), RadioMessageAction::ATTACK);
     Views->AddSlot()
     [
@@ -1219,6 +1254,23 @@ bool FSSWFleetReceiptTest::RunTest(const FString&)
     const uint32 Prev = Order.GetOrderRevision();
     Order.SetFormation(INSTRUCTION_FORMATION::BOX);
     TestTrue(TEXT("Formation independently confirmed"), ReflectsOrder(&Order, RadioMessageAction::GO_BOX, nullptr, Prev));
+    return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWAdvisoryTest,"Starshatter.Operations.SupportNotice",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWAdvisoryTest::RunTest(const FString&)
+{
+    FSSWCoverRequests Flight, Other;
+    uint32 Start=0xfffffff0u;
+    TestTrue(TEXT("First"),Flight.Add(1,2,Start));
+    TestFalse(TEXT("Deduplicate"),Flight.Add(1,2,Start+1));
+    TestTrue(TEXT("Independent target"),Flight.Add(1,3,Start+2));
+    TestFalse(TEXT("Different group"),Other.Requests(2,Start+3));
+    TestTrue(TEXT("Clock wrap"),Flight.Requests(2,Start+14999));
+    TestFalse(TEXT("Expired"),Flight.Requests(2,Start+15000));
+    TestTrue(TEXT("Second still visible"),Flight.Requests(3,Start+15000));
     return true;
 }
 #endif

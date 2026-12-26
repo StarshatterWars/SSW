@@ -95,6 +95,7 @@ public:
         TRIGGER_NAVPT, TRIGGER_EVENT, TRIGGER_SKIPPED,
         TRIGGER_TARGET, TRIGGER_SHIPS_LEFT, TRIGGER_DETECT,
         TRIGGER_RANGE, TRIGGER_EVENT_ALL, TRIGGER_EVENT_ANY, TRIGGER_CONFIRMED_FIX,
+        TRIGGER_FACING_DOWN, TRIGGER_SYSTEM_DISABLED,
         NUM_TRIGGERS
     };
 
@@ -237,6 +238,7 @@ protected:
     Text                 trigger_target;
     int                  trigger_param[10] = { 0 };
     int                  trigger_nparams = 0;
+    bool bObservedHealthy = false;
 
     // Starshatter core rendering assets (UNCHANGED)
     TWeakObjectPtr<UAudioComponent> SoundPlayback;

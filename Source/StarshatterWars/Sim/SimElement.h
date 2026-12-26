@@ -13,6 +13,7 @@
 */
 
 #pragma once
+#include "SSWElementDoctrine.h"
 #include "Types.h"
 #include "SimObject.h"
 #include "List.h"
@@ -25,6 +26,30 @@
 // Forward declarations (keep header light)
 
 class UTexture2D;
+
+// Local, advisory, bounded. Recipients still acquire and classify their own contacts.
+struct FSSWCoverRequests
+{
+    struct FNotice { int Sender; int Target; uint32 Sent; };
+    TArray<FNotice,TInlineAllocator<4>> Notices;
+    static constexpr uint32 LifetimeMs=15000;
+
+    bool Add(int Sender,int Target,uint32 Now)
+    {
+        Notices.RemoveAll([Now](const FNotice& N){return Now-N.Sent>=LifetimeMs;});
+        for (const auto& N: Notices)
+            if (N.Sender==Sender && N.Target==Target) return false;
+        if (Notices.Num()>=4) Notices.RemoveAt(0);
+        Notices.Add(FNotice{Sender,Target,Now});
+        return true;
+    }
+    bool Requests(int Target,uint32 Now) const
+    {
+        for (const auto& N: Notices)
+            if (N.Target==Target && Now-N.Sent<LifetimeMs) return true;
+        return false;
+    }
+};
 
 class Ship;
 class Instruction;
@@ -121,6 +146,8 @@ public:
 	bool                 CanCommand(SimElement* e);
 	Ship* GetCarrier()               const { return carrier; }
 	void                 SetCarrier(Ship* c) { carrier = c; }
+    FSSWElementDoctrine Doctrine;
+    FSSWCoverRequests CoverRequests;
 	int                  GetCommandAILevel()        const { return command_ai; }
 	void                 SetCommandAILevel(int n) { command_ai = n; }
 	const Text& GetSquadron()              const { return squadron; }

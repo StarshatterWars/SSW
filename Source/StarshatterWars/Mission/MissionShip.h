@@ -90,9 +90,19 @@ public:
     void SetAmmo(const int* a);
     void SetFuel(const int* f);
 
+    static constexpr int MAX_AMMO = 16;
+    static constexpr int MAX_FUEL = 4;
+
+    template<typename AmmoFn, typename FuelFn>
+    void ForEachStoreOverride(AmmoFn ApplyAmmo, FuelFn ApplyFuel) const
+    {
+        for (int Slot=0; Slot<MAX_AMMO; ++Slot)
+            if (ammo[Slot]>=0) ApplyAmmo(Slot+1,ammo[Slot]);
+        for (int Slot=0; Slot<MAX_FUEL; ++Slot)
+            if (fuel[Slot]>=0) ApplyFuel(Slot,fuel[Slot]);
+    }
+
 private:
-    static const int MAX_AMMO = 16;
-    static const int MAX_FUEL = 4;
 
     Text name;
     Text regnum;

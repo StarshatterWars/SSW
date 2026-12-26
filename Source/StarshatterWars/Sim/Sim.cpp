@@ -1327,6 +1327,7 @@ Sim::CreateElements(const char* SpawnName)
 			Element->SetCombatGroup(MissionElem->GetCombatGroup());
 			Element->SetCombatUnit(MissionElem->GetCombatUnit());
 			Element->SetCommandAILevel(MissionElem->GetCommandAI());
+            Element->Doctrine = MissionElem->Doctrine;
 			Element->SetHoldTime(MissionElem->HoldTime());
 			Element->SetZoneLock(MissionElem->GetZoneLock() ? true : false);
 			Element->SetRogue(MissionElem->IsRogue());
@@ -1824,33 +1825,28 @@ Sim::CreateElements(const char* SpawnName)
 
 						if (MissionShipPtr) {
 							// Legacy saved mission velocity is map-authored and converted here.
-							NewShip->SetVelocity(OtherHand(MissionShipPtr->GetVelocity()));
-							NewShip->SetIntegrity((float)MissionShipPtr->GetIntegrity());
-							NewShip->SetRespawnCount(MissionShipPtr->GetRespawns());
+							const auto& Velocity = MissionShipPtr->GetVelocity();
+                            if (!Velocity.ContainsNaN() && Velocity.GetAbsMax()<1.e9)
+                                NewShip->SetVelocity(OtherHand(Velocity));
+                            if (MissionShipPtr->GetIntegrity()>=0)
+                                NewShip->SetIntegrity((float)MissionShipPtr->GetIntegrity());
+                            if (MissionShipPtr->GetRespawns()>=0)
+                                NewShip->SetRespawnCount(MissionShipPtr->GetRespawns());
 
-							if (MissionShipPtr->GetAmmo()[0] > -10) {
-								for (int32 AmmoIndex = 0; AmmoIndex < 64; AmmoIndex++) {
-									Weapon* WeaponPtr = NewShip->GetWeaponByIndex(AmmoIndex + 1);
+                            MissionShipPtr->ForEachStoreOverride(
+                                [NewShip](int Index,int Amount)
+                                {
+                                    if (auto* Mount=NewShip->GetWeaponByIndex(Index))
+                                        Mount->SetAmmo(Amount);
+                                },
+                                [NewShip](int Index,int Amount)
+                                {
+                                    if (Index<NewShip->GetReactors().size())
+                                        if (auto* Reactor=NewShip->GetReactors()[Index])
+                                            Reactor->SetCapacity(Amount);
+                                });
 
-									if (WeaponPtr)
-										WeaponPtr->SetAmmo(MissionShipPtr->GetAmmo()[AmmoIndex]);
-									else
-										break;
-								}
-							}
-
-							if (MissionShipPtr->GetFuel()[0] > -10) {
-								for (int32 ReactorIndex = 0; ReactorIndex < 4; ReactorIndex++) {
-									if (NewShip->GetReactors().size() > ReactorIndex) {
-										PowerSource* PowerSourcePtr = NewShip->GetReactors()[ReactorIndex];
-
-										if (PowerSourcePtr)
-											PowerSourcePtr->SetCapacity(MissionShipPtr->GetFuel()[ReactorIndex]);
-									}
-								}
-							}
-
-							if (MissionShipPtr->GetDecoys() > -10) {
+                            if (MissionShipPtr->GetDecoys() > -10) {
 								Weapon* DecoyWeapon = NewShip->GetDecoy();
 
 								if (DecoyWeapon)
@@ -1866,6 +1862,8 @@ Sim::CreateElements(const char* SpawnName)
 						}
 
                         if(FleetBound)FCampaignFleet::Apply(*FleetCampaign,*NewShip);
+                        if (Element->Doctrine.InitialEMCON>=1 && Element->Doctrine.InitialEMCON<=3)
+                            NewShip->SetEMCON(Element->Doctrine.InitialEMCON);
 						Shield* ShieldPtr = NewShip->GetShield();
 
 						if (ShieldPtr)

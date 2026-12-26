@@ -217,7 +217,8 @@ FighterTacticalAI::SelectTarget()
 	SimObject* target = ship_ai->GetTarget();
 
 	if (target && (target->GetType() == ESimObject::SHIP) &&
-		(Game::GetGameTime() - secondary_selection_time) > THREAT_REACTION_TIME) {
+		(Game::GetGameTime() - secondary_selection_time) > FSSWElementDoctrine::Delay(
+            ship->GetElement() ? ship->GetElement()->Doctrine.TargetingMs : -1, THREAT_REACTION_TIME)) {
 		Ship* Victim = static_cast<Ship*>(target);
         if (!ship->IsPlayer() && !ship->HasNetworkPilot() && Victim->IsStarship() && ship->GetTarget() == Victim &&
             Victim->GetIFF() != ship->GetIFF() && !Victim->IsDying() && !Victim->IsDead())
@@ -392,6 +393,13 @@ FighterTacticalAI::SelectTargetOpportunity()
             }
         }
         if (ContactShip && !Contact->HasFix()) continue;
+        if (ContactShip && ship->GetElement())
+        {
+            const auto& Policy = ship->GetElement()->Doctrine;
+            const uint32 AgeMs = Game::GetGameTime() - Contact->AcquisitionTime();
+            if (AgeMs < FSSWElementDoctrine::Delay(Policy.DetectionMs,0) +
+                        FSSWElementDoctrine::Delay(Policy.TargetingMs,0)) continue;
+        }
 		if (!bRogue && (ContactIFF <= 0 || ContactIFF == ship->GetIFF() || ContactIFF == 1000))
 			continue;
 
@@ -415,6 +423,8 @@ FighterTacticalAI::SelectTargetOpportunity()
                     if (Assigned != Patrol) continue;
                 }
             }
+            const bool Support=Patrol && Patrol->CoverRequests.Notices.Num() && ship->CanShareTracks() &&
+                Patrol->CoverRequests.Requests(ContactShip->GetIdentity(),Game::GetGameTime());
             if (Screening)
             {
                 const FVector Offset = Contact->Location() - Ward->GetLocation();
@@ -425,7 +435,7 @@ FighterTacticalAI::SelectTargetOpportunity()
                 const double Limit = .5 * ship->Design()->commit_range;
                 const bool Immediate = Separation <= FMath::Min(6000., Limit) && (OnWard || OnSelf || Closing);
                 if (!SSWEscort::MayPursue(Scout, false, Separation, Limit, Immediate)) continue;
-                const double Score = SSWEscort::Threat(FVector::Dist(ship->GetLocation(), Contact->Location()),
+                const double Score = (Support ? 1.2 : 1.) * SSWEscort::Threat(FVector::Dist(ship->GetLocation(), Contact->Location()),
                     Separation, Limit, OnWard, OnSelf || bRogue, Closing, ContactShip == ship_ai->GetTarget());
                 if (Score > BestThreat)
                 {
@@ -447,7 +457,7 @@ FighterTacticalAI::SelectTargetOpportunity()
 			}
 
 			// found an enemy, check distance:
-			const double Dist = (ship->GetLocation() - Contact->Location()).Length();
+			const double Dist = (ship->GetLocation() - Contact->Location()).Length() * (Support ? .8 : 1.);
 
 			if (Dist < 0.75 * TargetDist) {
 
@@ -667,7 +677,9 @@ FighterTacticalAI::FindThreat()
 		SimContact* contact = c_iter.value();
 
 		if (contact->Threat(ship) &&
-			(Game::GetGameTime() - contact->AcquisitionTime()) > THREAT_REACTION_TIME) {
+			(Game::GetGameTime() - contact->AcquisitionTime()) > FSSWElementDoctrine::Delay(
+                ship->GetElement() ? (contact->GetShot() ? ship->GetElement()->Doctrine.EvasionMs :
+                    ship->GetElement()->Doctrine.DetectionMs) : -1, THREAT_REACTION_TIME)) {
 
 			double rng = contact->Range(ship);
 

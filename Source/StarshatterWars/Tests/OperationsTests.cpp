@@ -1234,3 +1234,48 @@ static bool RunOrionSalvo(FAutomationTestBase& Test, int Waves, bool MultiBearin
     return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "MissionShip.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWStoresTest,"Starshatter.Operations.Stores",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWStoresTest::RunTest(const FString&)
+{
+    MissionShip First,Second;
+    int Ammo[MissionShip::MAX_AMMO], Fuel[MissionShip::MAX_FUEL];
+    for (auto& N:Ammo) N=-10;
+    for (auto& N:Fuel) N=-10;
+    Ammo[15]=0;
+    Fuel[3]=25;
+    First.SetAmmo(Ammo);
+    First.SetFuel(Fuel);
+    int Seen=0;
+    auto A=[&](int Index,int N){++Seen; TestEqual(TEXT("Last mount"),Index,16); TestEqual(TEXT("Empty"),N,0);};
+    auto F=[&](int Index,int N){++Seen; TestEqual(TEXT("Last reactor"),Index,3); TestEqual(TEXT("Partial fuel"),N,25);};
+    First.ForEachStoreOverride(A,F);
+    Second.ForEachStoreOverride(A,F);
+    TestEqual(TEXT("Sparse overrides do not affect a second vessel"),Seen,2);
+    return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "SSWElementDoctrine.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWElementPolicyTest,"Starshatter.Operations.Doctrine",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWElementPolicyTest::RunTest(const FString&)
+{
+    FSSWElementDoctrine D;
+    TestEqual(TEXT("Inherit difficulty"),D.Delay(D.DetectionMs,3000),3000u);
+    D.EvasionMs=50;
+    TestEqual(TEXT("Independent evasion"),D.Delay(D.EvasionMs,3000),50u);
+    TestEqual(TEXT("Preserve selection"),D.Delay(D.TargetingMs,3000),3000u);
+    D.FighterReleasePercent=50;
+    TestTrue(TEXT("Release boundary"),D.AllowsRelease(false,2500.,100.));
+    TestFalse(TEXT("Outside"),D.AllowsRelease(false,2501.,100.));
+    TestTrue(TEXT("Different category"),D.AllowsRelease(true,2501.,100.));
+    D.CapitalReleasePercent=0;
+    TestFalse(TEXT("Hold"),D.AllowsRelease(true,0.,100.));
+    D.CapitalReleasePercent=200;
+    TestFalse(TEXT("Cannot extend design range"),D.AllowsRelease(true,10001.,100.));
+    return true;
+}
+#endif

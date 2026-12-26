@@ -28,6 +28,7 @@
 #include "SimContact.h"
 #include "Sensor.h"
 #include "Ship.h"
+#include "SimElement.h"
 #include "ShipDesign.h"
 #include "MountedWeaponGeometry.h"
 #include "TurretDeckArc.h"
@@ -771,6 +772,15 @@ bool SSWSalvo::AuthorizeAISalvo(Ship* Shooter, Ship* Victim, const WeaponDesign*
     if (!CountSalvo) return true;
     SimContact* Track = Shooter->FindContact(Victim);
     if (!Track || !Track->HasFix()) return false;
+    if (const SimElement* Flight=Shooter->GetElement())
+    {
+        if (!Flight->Doctrine.AllowsRelease(Victim->IsStarship(),
+            FVector::DistSquared(Track->Location(),Shooter->GetLocation()),Round->max_range))
+        {
+            UE_LOG(LogTemp,VeryVerbose,TEXT("[Salvo] mission range hold shooter=%d target=%d"),Shooter->GetIdentity(),Victim->GetIdentity());
+            return false;
+        }
+    }
     double Committed = 0.;
     int32 Count = 0;
     ListIter<SimShot> It = Victim->GetThreatList();

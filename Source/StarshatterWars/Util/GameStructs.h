@@ -26,6 +26,7 @@
 #include "GameStructs_skills.h"
 #include "GameStructs_guilds.h"
 #include "GameStructs_traffic.h"
+#include "SSWElementDoctrine.h"
 #include "GameStructs.generated.h"
 UENUM(BlueprintType)
 enum class ECargoType : uint8
@@ -500,6 +501,8 @@ enum class MISSIONEVENT_TRIGGER : uint8
 	TRIGGER_EVENT_ALL	UMETA(DisplayName = "Trigger Event All"),
 	TRIGGER_EVENT_ANY	UMETA(DisplayName = "Trigger Event Any"),
 	TRIGGER_CONFIRMED_FIX UMETA(DisplayName = "Trigger Confirmed Fix"),
+	TRIGGER_FACING_DOWN UMETA(DisplayName = "Trigger Facing Down"),
+	TRIGGER_SYSTEM_DISABLED UMETA(DisplayName = "Trigger System Disabled"),
 	NUM_TRIGGERS
 };
 
@@ -2883,6 +2886,8 @@ USTRUCT(BlueprintType)
 struct FS_MissionElement : public FTableRowBase {
 
 	GENERATED_BODY()
+    UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
+    FSSWElementDoctrine Doctrine;
 
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	FString Name;

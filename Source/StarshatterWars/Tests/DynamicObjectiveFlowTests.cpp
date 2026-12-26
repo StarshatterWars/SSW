@@ -79,7 +79,7 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
  if(!TestNotNull(TEXT("Pickup base"),Pickup) || !TestNotNull(TEXT("Delivery base"),Drop))return false;
  FString Text;FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("GameData/Agents/dynamic_jobs.json")));TSharedPtr<FJsonObject> Rules;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Rules);
  int32 Sequence=1000;
- for(const TCHAR* Key:{TEXT("LocalPatrol"),TEXT("RouteSweep"),TEXT("RaiderIntercept"),TEXT("ConvoyEscort"),TEXT("MiningCover"),TEXT("StrikeLeader"),TEXT("DispatchCourier"),TEXT("PassengerRecovery"),TEXT("OreSupply"),TEXT("ConcentrateRun"),
+ for(const TCHAR* Key:{TEXT("LocalPatrol"),TEXT("RouteSweep"),TEXT("RaiderIntercept"),TEXT("ConvoyEscort"),TEXT("MiningCover"),TEXT("ConvoyScreen"),TEXT("StrikeLeader"),TEXT("DispatchCourier"),TEXT("PassengerRecovery"),TEXT("OreSupply"),TEXT("ConcentrateRun"),
     TEXT("Bounty"),TEXT("Salvage"),TEXT("MarakanBounty"),TEXT("MarakanSalvage"),
     TEXT("DantariBounty"),TEXT("DantariSalvage")})
  {
@@ -100,7 +100,23 @@ bool FIndependentObjectiveFlowTest::RunTest(const FString&)
   FText Why;Craft->SetFlightPhase(EOPSMode::ACTIVE);Craft->SetCarrier(nullptr,nullptr);
   if(Courier || Freight){TestFalse(TEXT("Cargo cannot start from an empty in-flight pickup"),DynamicMissionAI::Start(S,P,Journal,Pilot,Id,Why));Craft->SetCarrier(Pickup,nullptr);Craft->SetFlightPhase(EOPSMode::DOCKED);}
   if(!TestTrue(FString(Key)+TEXT(" starts through real journal"),DynamicMissionAI::Start(S,P,Journal,Pilot,Id,Why))){AddError(Why.ToString());continue;}
-  if(Salvage || Bounty)
+  if (Kind==TEXT("ConvoyWatch"))
+  {
+   Craft->SetFlightPhase(EOPSMode::ACTIVE);
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,1);
+   const FString Name=FString::Printf(TEXT("Job%d-Transport0"),Id);
+   auto* LostShip=S.FindShip(TCHAR_TO_UTF8(*Name));
+   if (!TestNotNull(TEXT("Convoy present"),LostShip)) return false;
+   DynamicMissionAI::RecordLoss(P,Name);
+   S.DestroyShip(LostShip);
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,179.);
+   TestFalse(TEXT("Window still open"),Journal.IsCompleted(Pilot,Id));
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,1.);
+   TestEqual(TEXT("Two survivors paid"),int64(TransactionAI::Balance(P.Economy)),int64(1003333));
+   DynamicMissionAI::Advance(S,P,Journal,Pilot,1.);
+   TestEqual(TEXT("No second payout"),int64(TransactionAI::Balance(P.Economy)),int64(1003333));
+  }
+  else if(Salvage || Bounty)
   {
    FS_CampaignMission Brief;
    TestTrue(TEXT("Contract route, risk and reward"),DynamicMissionAI::Preview(P,Id,Brief) &&
