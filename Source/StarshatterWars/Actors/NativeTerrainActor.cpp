@@ -153,6 +153,16 @@ void ANativeTerrainActor::EndPlay(const EEndPlayReason::Type Reason)
     Super::EndPlay(Reason);
 }
 
+// A moving observer can repeatedly cross the 50/50 line. Keep the current
+// effect family in the narrow overlap. Leave the physical climate unchanged.
+static FName StableWeatherBiome(const FPlanetClimateSample& Next, FName Previous, FName Override)
+{
+    if (!Override.IsNone()) return Override;
+    if (!Previous.IsNone() && Previous==Next.NeighborBiome && Next.NeighborWeight>=.45)
+        return Previous;
+    return Next.Biome;
+}
+
 void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Observer,
     const FVector& RegionOrigin, double Seconds, AWorldScapeRoot* Live)
 {
@@ -201,6 +211,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         const FVector2D Gradient(
             Model->Height(Observer.X + GradientStep, Observer.Z) - SurfaceElevationMetres,
             Model->Height(Observer.X, Observer.Z + GradientStep) - SurfaceElevationMetres);
+        const FName Previous=bNewRegion || !LastSection.IsNone() ? NAME_None : Climate.Biome;
         Climate = HyperPlanetClimate::Sample(*Region, FVector2D(Observer.X, Observer.Z),
             SurfaceElevationMetres, Gradient.Size() / GradientStep);
         if (Live && Live->SurfaceClimateTable &&
@@ -208,7 +219,7 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
             HyperSurfaceWeather::ApplyLocalClimate(Climate, Live->TemperatureAtPlayerPosition, Live->HumidityAtPlayerPosition);
 
         LastSection=PilotArea.Biome;
-        if (!LastSection.IsNone()) Climate.Biome=LastSection;
+        Climate.Biome=StableWeatherBiome(Climate,Previous,LastSection);
         LastForecast=Region->GetWeather().State();
         HyperSurfaceWeather::ApplyForecast(Climate, Region->GetWeather());
         const auto Local=UWeatherController::LocalState(Climate,Region->GetWeather(),
@@ -516,3 +527,19 @@ void ANativeTerrainActor::UpdateTerrain(Terrain* Model,const FVector& Observer,c
     }
     Mesh->CreateMeshSection(0,V,Tri,Normals,UV,TArray<FColor>(),Tangents,true);
 }
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWWeatherBoundaryTest,"Starshatter.Operations.WeatherBoundary",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWWeatherBoundaryTest::RunTest(const FString&)
+{
+    FPlanetClimateSample C;
+    C.Biome=TEXT("Forest"); C.NeighborBiome=TEXT("Desert"); C.NeighborWeight=.49;
+    TestEqual(TEXT("Avoid flicker"),StableWeatherBiome(C,C.NeighborBiome,NAME_None),C.NeighborBiome);
+    TestEqual(TEXT("New site"),StableWeatherBiome(C,NAME_None,NAME_None),C.Biome);
+    TestEqual(TEXT("Explicit area wins"),StableWeatherBiome(C,C.NeighborBiome,TEXT("Marsh")),FName(TEXT("Marsh")));
+    C.NeighborWeight=.44;
+    TestEqual(TEXT("Crossed"),StableWeatherBiome(C,C.NeighborBiome,NAME_None),C.Biome);
+    return true;
+}
+#endif

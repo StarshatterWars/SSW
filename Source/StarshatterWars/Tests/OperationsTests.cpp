@@ -1,5 +1,6 @@
 #include "Game.h"
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "TrafficThreat.h"
 #include "Misc/AutomationTest.h"
 #include "SimContact.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWOpsTracking,"Starshatter.Operations.Tracking",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
@@ -512,7 +513,11 @@ bool FSSWOpsRetarget::RunTest(const FString&)
     TestTrue(TEXT("Replacement ahead, hostile and identified"),Smart.HasSeekerAssignment(&Red2));
     TestFalse(TEXT("Simple pursuit cannot switch"),Simple.HasSeekerAssignment(&Red2));
     TestTrue(TEXT("Threat list updated"),Red2.GetThreatList().contains(&Smart));
+    TestTrue(TEXT("Region keeps collision steps"),SSWTrafficThreat::ActiveSeeker(Smart,&Region));
+    TestTrue(TEXT("Retargeted transport stays simulated"),SSWTrafficThreat::NeedsSimulation(Red2));
     Smart.SeekTarget(nullptr); Simple.SeekTarget(nullptr);
+    TestFalse(TEXT("Region may return to scheduled simulation"),SSWTrafficThreat::ActiveSeeker(Smart,&Region));
+    TestFalse(TEXT("Cleared transport may return to scheduled travel"),SSWTrafficThreat::NeedsSimulation(Red2));
     Region.GetTrackList(1).destroy();
     return true;
 }
@@ -1264,6 +1269,12 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWElementPolicyTest,"Starshatter.Operations.D
 bool FSSWElementPolicyTest::RunTest(const FString&)
 {
     FSSWElementDoctrine D;
+    TestFalse(TEXT("Empty manifest"),D.AllowsCargoAmount(0,12,12));
+    D.CargoTonnes=12;
+    TestTrue(TEXT("At capacity"),D.AllowsCargoAmount(1,12,12));
+    TestFalse(TEXT("Over capacity"),D.AllowsCargoAmount(1,12,11));
+    TestFalse(TEXT("Above item limit"),D.AllowsCargoAmount(1,11,12));
+    TestFalse(TEXT("Below minimum load"),D.AllowsCargoAmount(13,20,20));
     TestEqual(TEXT("Inherit difficulty"),D.Delay(D.DetectionMs,3000),3000u);
     D.EvasionMs=50;
     TestEqual(TEXT("Independent evasion"),D.Delay(D.EvasionMs,3000),50u);

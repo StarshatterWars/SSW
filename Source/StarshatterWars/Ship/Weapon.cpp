@@ -763,22 +763,27 @@ bool SSWSalvo::AuthorizeAISalvo(Ship* Shooter, Ship* Victim, const WeaponDesign*
 {
     if (!Shooter || !Victim || !Round || Round->probe ||
         (!Reassign && (Shooter->IsPlayer() || Shooter->HasNetworkPilot()))) return true;
-    if (Reassign && Shooter->CheckFire()) return false;
+    const auto Deny=[&](const TCHAR* Reason)
+    {
+        UE_LOG(LogTemp,VeryVerbose,TEXT("[Salvo] shooter=%d target=%d reassign=%d reason=%s"),
+            Shooter->GetIdentity(),Victim->GetIdentity(),int32(Reassign),Reason);
+        return false;
+    };
+    if (Reassign && Shooter->CheckFire()) return Deny(TEXT("ship-check-fire"));
     auto* Director = Shooter->GetDirector();
     auto* PilotAI = Director ? Director->AsShipAI() : nullptr;
     const auto* Controller = PilotAI ? PilotAI->GetTacticalController() : nullptr;
     const bool CountSalvo = !Round->primary && Round->guided;
-    if (Controller && !Controller->PermitsShipEngagement(Victim,nullptr)) return false;
+    if (Controller && !Controller->PermitsShipEngagement(Victim,nullptr)) return Deny(TEXT("tactical-controller"));
     if (!CountSalvo) return true;
     SimContact* Track = Shooter->FindContact(Victim);
-    if (!Track || !Track->HasFix()) return false;
+    if (!Track || !Track->HasFix()) return Deny(TEXT("sensor-fix"));
     if (const SimElement* Flight=Shooter->GetElement())
     {
         if (!Flight->Doctrine.AllowsRelease(Victim->IsStarship(),
             FVector::DistSquared(Track->Location(),Shooter->GetLocation()),Round->max_range))
         {
-            UE_LOG(LogTemp,VeryVerbose,TEXT("[Salvo] mission range hold shooter=%d target=%d"),Shooter->GetIdentity(),Victim->GetIdentity());
-            return false;
+            return Deny(TEXT("mission-release-policy"));
         }
     }
     double Committed = 0.;
@@ -795,7 +800,7 @@ bool SSWSalvo::AuthorizeAISalvo(Ship* Shooter, Ship* Victim, const WeaponDesign*
     const Ship* Ward = Shooter->GetWard();
     const bool Urgent = (Track->Threat(Shooter) && FVector::DistSquared(Track->Location(), Shooter->GetLocation()) < 25.e6) ||
         (Ward && Track->Threat(Ward) && FVector::DistSquared(Track->Location(), Ward->GetLocation()) < 25.e6);
-    return HasSalvoCapacity(Victim->GetIntegrity(), Committed, Count, Victim->IsStarship(), Urgent);
+    return HasSalvoCapacity(Victim->GetIntegrity(), Committed, Count, Victim->IsStarship(), Urgent) || Deny(TEXT("salvo-capacity"));
 }
 
 SimShot* Weapon::Fire()

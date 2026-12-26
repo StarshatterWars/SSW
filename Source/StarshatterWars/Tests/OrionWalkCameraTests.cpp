@@ -296,6 +296,21 @@ bool FOrionWalkCameraCollisionTest::RunTest(const FString&)
             TestEqual(TEXT("Exit preserves stride"),Sample(Tile,105,50),5.);
             TestEqual(TEXT("Airborne transition resets contact"),Sample(nullptr,109,55),0.);
             TestEqual(TEXT("Landing resets contact"),Sample(Tile,112,50),0.);
+            // Lift and carrier move together between successive observations.
+            FOrionDeckMotion Rider;
+            const FVector Planted(5,3,0);
+            const auto Ride=[&]()
+            {
+                return Rider.SampleContact(LiftRoot,LiftRoot->GetComponentTransform().TransformPositionNoScale(Planted),
+                    FVector::RightVector,.05);
+            };
+            Ride();
+            ShipRoot->SetWorldRotation(FRotator(0,25,0));
+            LiftRoot->SetRelativeLocation(FVector(105,0,75));
+            TestTrue(TEXT("Simultaneous lift travel and yaw"),Ride()<.001);
+            const FVector StepOff=LiftRoot->GetComponentTransform().TransformPositionNoScale(Planted+FVector(4,0,0));
+            TestTrue(TEXT("Exit adds only one stride"),FMath::IsNearlyEqual(
+                Rider.SampleContact(Tile,StepOff,FVector::RightVector,.05),4.,.001));
         }
         const FVector Local(200,40,0);
         const FTransform Moved(FRotator(0,30,0), FVector(12,8,25));

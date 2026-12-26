@@ -210,9 +210,15 @@ SimShot::SeekTarget(SimObject* target, SimSystem* sub)
 }
 
 // Salvo reservations begin at launch, before guidance activates.
+SimObject* SimShot::SeekerAssignment() const
+{
+    // A launch-delay assignment also needs uninterrupted collision steps.
+    return dir && !primary ? static_cast<SeekerAI*>(dir)->GetTarget() : nullptr;
+}
+
 bool SimShot::HasSeekerAssignment(const Ship* Target) const
 {
-    return Target && dir && !primary && static_cast<SeekerAI*>(dir)->GetTarget() == Target;
+    return Target && SeekerAssignment() == Target;
 }
 
 bool

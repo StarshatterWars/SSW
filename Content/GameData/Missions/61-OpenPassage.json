@@ -441,6 +441,13 @@
     },
     {
       "name": "Pickets",
+      "doctrine": {
+        "detectionMs": 1800,
+        "targetingMs": 1200,
+        "evasionMs": 1500,
+        "fighterReleasePercent": 85,
+        "capitalReleasePercent": 90
+      },
       "carrier": "",
       "commander": "",
       "squadron": "",

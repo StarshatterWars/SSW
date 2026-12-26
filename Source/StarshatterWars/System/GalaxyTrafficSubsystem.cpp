@@ -1,4 +1,5 @@
 #include "GalaxyTrafficSubsystem.h"
+#include "TrafficThreat.h"
 #include "EconomyAuthority.h"
 #include "EconomyOwnership.h"
 #include "EconomyServiceSubsystem.h"
@@ -97,9 +98,12 @@ void ConnectTrafficSectors(TMap<FName,FGalaxyTrafficSector>& Sectors, const TMap
         }
     }
 }
-bool Observed(Sim& Simulation,const Ship& Craft)
+bool Observed(Sim& Simulation,Ship& Craft)
 {
     if(Craft.GetRegion()==Simulation.GetActiveRegion())return true;
+    // Keep an active interception simulated even after the observer jumps.
+    // Never use camera visibility to settle a journey or remove a live target.
+    if (SSWTrafficThreat::NeedsSimulation(Craft)) return true;
     if(auto* Region=Craft.GetRegion())for(ListIter<Ship> Ships=Region->GetShips();++Ships;)
         if(Ships->HasNetworkPilot() || Ships.value()==Simulation.GetPlayerShip())return true;
     return false;

@@ -145,6 +145,14 @@ bool FFactionStoryMissionTest::RunTest(const FString&)
  Mission PassageModel(Passage->Id);
  if (!TestTrue(TEXT("Open Passage provisions through the briefing loader"), PassageModel.LoadFromCampaignMissionData(*Passage))) return false;
  TestNotNull(TEXT("Open Passage has a flyable player"), PassageModel.GetPlayer());
+ const auto* Screen=PassageModel.FindElement("Pickets");
+ const auto* Raid=PassageModel.FindElement("Raiders");
+ if (!Screen || !Raid) return false;
+ TestTrue(TEXT("Picket profile reaches mission loader"),Screen->Doctrine.DetectionMs==1800 &&
+    Screen->Doctrine.TargetingMs==1200 && Screen->Doctrine.EvasionMs==1500 &&
+    Screen->Doctrine.FighterReleasePercent==85 && Screen->Doctrine.CapitalReleasePercent==90);
+ TestTrue(TEXT("Same design in a different flight inherits defaults"),Raid->Doctrine.FighterReleasePercent==-1 &&
+    Raid->Doctrine.DetectionMs==-1 && Raid->Doctrine.InitialEMCON==0);
  TestTrue(TEXT("All scripted events survive provisioning"), PassageModel.GetEvents().size() == Passage->Event.Num());
  int32 Factions=0,Dantari=0;TSet<int32> MarakanCampaigns;
  for(const auto& Row:Rows)

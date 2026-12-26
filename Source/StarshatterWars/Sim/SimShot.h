@@ -90,6 +90,7 @@ public:
 	double             Damage()       const;
 	int                ShotType()     const { return type; }
 	virtual SimObject* GetTarget()    const;
+    SimObject* SeekerAssignment() const;
     bool HasSeekerAssignment(const Ship* Target) const;
 
 	virtual bool       IsPrimary()    const { return primary; }

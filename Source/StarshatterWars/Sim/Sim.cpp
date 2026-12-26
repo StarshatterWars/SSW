@@ -13,6 +13,7 @@
 */
 
 #include "Sim.h"
+#include "TrafficThreat.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "NativeSimulationWorker.h"
 #include "GalaxyTrafficSubsystem.h"
@@ -1769,7 +1770,28 @@ Sim::CreateElements(const char* SpawnName)
 					if (NewShip) {
 						const bool CanCarrySupplies = !LegacyDesign->CargoManifest.IsEmpty() ||
 							FCStringAnsi::Stricmp(LegacyDesign->name, "Zodiac") == 0;
-						if (CanCarrySupplies && IsMilitaryCargoObjective(*mission, *MissionElem, ShipName))
+						const auto& Policy=Element->Doctrine;
+                        if (!Policy.CargoItem.IsEmpty() && !mission->IsFreeFlight() && !FleetBound &&
+                            MissionElem->GetPlayerIndex()!=i+1 && !IsNetworked())
+                        {
+                            // No synthesis of arbitrary items, new inventory IDs or campaign stock.
+                            const auto* Option=LegacyDesign->CargoManifest.FindByPredicate([&](const FSSWCargoOption& Row)
+                            {
+                                return !Row.bPassengers && Row.Unit==TEXT("t") && Row.Item.Equals(Policy.CargoItem,ESearchCase::IgnoreCase);
+                            });
+                            if (Option && Policy.AllowsCargoAmount(Option->Minimum,Option->Maximum,LegacyDesign->CargoCapacity.Tonnes))
+                            {
+                                SSWFreightManifest::FLoad Cargo;
+                                Cargo.Item=Option->Item;
+                                Cargo.FinishedItem=Option->FinishedItem;
+                                Cargo.Unit=Option->Unit;
+                                Cargo.Quantity=Policy.CargoTonnes;
+                                if (auto* Origin=NewShip->GetRegion()) Cargo.CaptureOrigin(*Origin,NewShip->GetLocation());
+                                NewShip->SetSimulatedCargo(MoveTemp(Cargo));
+                            }
+                            else UE_LOG(LogTemp,Warning,TEXT("[Mission] Rejected cargo override for %hs"),NewShip->GetName());
+                        }
+                        else if (CanCarrySupplies && IsMilitaryCargoObjective(*mission, *MissionElem, ShipName))
 							NewShip->AssignMilitaryCargo();
 
 						double Heading = MissionElem->GetHeading();
@@ -3381,7 +3403,17 @@ Sim::ExecFrame(double DeltaSeconds)
                 continue;
             }
         }
-        if (!rgn_queue.contains(Candidate)) rgn_queue.append(Candidate);
+        // Finish a live seeker engagement at collision cadence after a gate transfer.
+        // A spent projectile or abandoned lock does not keep the region awake.
+        bool bEngaged=false;
+        for (ListIter<SimShot> Shot=Candidate->GetShots(); ++Shot;)
+            if (Shot.value() && SSWTrafficThreat::ActiveSeeker(*Shot.value(),Candidate))
+            {
+                bEngaged=true;
+                break;
+            }
+        if (bEngaged) PilotRegions.Add(Candidate);
+        else if (!rgn_queue.contains(Candidate)) rgn_queue.append(Candidate);
     }
 
 	// Execute one current inactive region. Validate ownership before dereferencing

@@ -21,6 +21,17 @@ struct FSSWElementDoctrine
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     int32 CapitalReleasePercent = -1;
 
+    // Optional selection from this hull's own manifest, restricted to AI scenario ships.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    FString CargoItem;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    int32 CargoTonnes = 0;
+
+    bool AllowsCargoAmount(int32 Lower, int32 Upper, double Capacity) const
+    {
+        return CargoTonnes>0 && CargoTonnes>=Lower && CargoTonnes<=Upper && CargoTonnes<=Capacity;
+    }
+
     static uint32 Delay(int32 Setting, uint32 DefaultMs)
     {
         return Setting < 0 ? DefaultMs : uint32(FMath::Min(Setting,60000));
