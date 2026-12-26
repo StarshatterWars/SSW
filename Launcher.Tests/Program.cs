@@ -324,11 +324,15 @@ internal static class Program
         Directory.CreateDirectory(Path.GetDirectoryName(screenshot)!);
         using (var file = File.Create(screenshot)) encoder.Save(file);
         var launcher=new MainWindow();
-        var destinations=(System.Windows.Controls.ComboBox)launcher.FindName("Destination");
+        var destinations=(System.Windows.Controls.ListBox)launcher.FindName("Destination");
         Check((string)destinations.SelectedValue=="Game","Launch mode defaults to Play Game");
         foreach(string target in new[]{"StrikeWing","GROPOS","ModEditor","Game"})
         {
             destinations.SelectedValue=target;
+            var tile=(System.Windows.Controls.ListBoxItem)destinations.SelectedItem;
+            Check(tile.Content is System.Windows.Shapes.Path icon && icon.Data.Bounds.Width>0 &&
+                  !string.IsNullOrWhiteSpace(System.Windows.Automation.AutomationProperties.GetName(tile)) &&
+                  tile.ToolTip is string, "Named mode icon: "+target);
             Check((string)destinations.SelectedValue==target, "Launcher mode selectable: "+target);
         }
         var store=(System.Windows.Controls.Button)launcher.FindName("StoreTabButton");
