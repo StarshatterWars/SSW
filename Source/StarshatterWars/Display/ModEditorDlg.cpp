@@ -196,6 +196,6 @@ TSharedRef<SWidget> UModEditorDlg::RebuildWidget()
                         [SNew(STextBlock).Font(MissionUIStyle::GetHeaderFont(22)).Text(INVTEXT("MOD EDITOR"))]
                         + SHorizontalBox::Slot().AutoWidth().Padding(10)
                         [SNew(SButton).ToolTip(MissionUIStyle::MakeToolTip(INVTEXT("Return to main menu"))).OnClicked_Lambda([this](){HandleCancel();return FReply::Handled();})
-                            [SNew(STextBlock).Text(INVTEXT("\u2630")).Font(FCoreStyle::GetDefaultFontStyle("Regular",22))]]]
+                            [SNew(SShipSystemIcon).Icon(EShipSystemIcon::Back)]]]
                     + SVerticalBox::Slot().FillHeight(1)[Body]]]];
 }
