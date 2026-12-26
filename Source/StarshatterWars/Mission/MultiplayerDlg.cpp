@@ -176,7 +176,7 @@ void UMultiplayerDlg::BuildSessionScreen()
         SessionName->SetText(INVTEXT("GROPOS"));
         auto* Row = WidgetTree->ConstructWidget<USSWSessionRowButton>();
         Row->Configure(this, INDEX_NONE, true);
-        Row->AddChild(Label(TEXT("JANEK  /  Relay Siege   ·   LAN   ·   2–10 players"), 16));
+        Row->AddChild(Label(TEXT("JANEK  /  Relay Siege   ·   LAN   ·   2 to 10 players"), 16));
         StyleSessionRow(*Row);
         Catalog->AddChild(Row);
         MissionButtons.Add(Row);
