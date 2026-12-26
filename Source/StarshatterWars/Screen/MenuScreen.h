@@ -332,6 +332,7 @@ protected:
     TObjectPtr<UBaseScreen> CurrentDialog;
 
     int32 ZCounter = 0;
+    bool bLaunchDestinationHandled = false;
     bool  bIsShown = false;
 
     double TimeTilChange = 0.0;

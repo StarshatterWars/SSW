@@ -153,11 +153,11 @@ void UMenuDlg::BuildModernMenu()
     Panel(1240,222,2,312,FLinearColor(.13f,.45f,.6f,.55f));
     Label(TEXT("OPERATIONS"),22,White,1272,244,440,36,true);
     auto NewButton=[this](const TCHAR* Name){return WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(),Name);};
-    BtnStart=Start?Start:NewButton(TEXT("BtnStart"));BtnCampaign=nullptr;BtnMission=NewButton(TEXT("BtnMission"));
+    BtnStart=Start?Start:NewButton(TEXT("BtnStart"));BtnCampaign=nullptr;BtnMission=nullptr;
     if (BtnPlayer) BtnPlayer->SetVisibility(ESlateVisibility::Collapsed);
-    BtnPlayer=nullptr;BtnMulti=NewButton(TEXT("BtnMulti"));BtnOptions=nullptr;
+    BtnPlayer=nullptr;BtnMulti=nullptr;BtnOptions=nullptr;
     if (Tactical) Tactical->SetVisibility(ESlateVisibility::Collapsed);
-    BtnTac=nullptr;BtnQuit=Exit?Exit:NewButton(TEXT("BtnQuit"));
+    BtnTac=nullptr;BtnQuit=nullptr;
     BtnFreeMode = nullptr;
     BtnTestMission = nullptr;
     const auto PlaceAction=[this,&Place](UButton* Button,const TCHAR* Icon,const FText& Tooltip,float X,float Y,float Width)
@@ -181,10 +181,8 @@ void UMenuDlg::BuildModernMenu()
             Slot->SetVerticalAlignment(VAlign_Center);
         }
     };
-    PlaceAction(BtnStart,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Play_256x256.T_Play_256x256"),INVTEXT("Play"),1332,280,320);
-    PlaceAction(BtnMulti,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Friends_256x256.T_Friends_256x256"),INVTEXT("Multiplayer"),1272,422,136);
-    PlaceAction(BtnMission,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Gear_256x256.T_Gear_256x256"),INVTEXT("Mods"),1424,422,136);
-    PlaceAction(BtnQuit,TEXT("/Game/SciFiUIComponents/Textures/Icons4/T_Icon_Exit1.T_Icon_Exit1"),INVTEXT("Exit to Windows"),1576,422,136);
+    PlaceAction(BtnStart,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Play_256x256.T_Play_256x256"),INVTEXT("Play Game"),1332,284,320);
+    Label(TEXT("PLAY GAME"),18,White,1332,429,320,36,true)->SetJustification(ETextJustify::Center);
     Label(TEXT("ACTIVE CAMPAIGN"),12,Cyan,1272,562,440,22);
     CampaignIdentityText=Label(TEXT("NO ACTIVE CAMPAIGN"),19,White,1272,587,440,28);
     CampaignTimeText=Label(TEXT("Day 01 00:00:00"),12,Muted,1272,616,440,22);
@@ -439,19 +437,6 @@ void UMenuDlg::NativeConstruct()
         UE_LOG(LogMenuDlg, Warning, TEXT("VersionText is not bound (BindWidgetOptional)."));
     }
 
-    // Widget bindings can become available after NativeOnInitialized on some
-    // Blueprint-derived menu instances. Rebind idempotently at construction.
-    if (BtnMulti)
-    {
-        BtnMulti->OnClicked.RemoveDynamic(this, &UMenuDlg::OnMultiplayer);
-        BtnMulti->OnClicked.AddDynamic(this, &UMenuDlg::OnMultiplayer);
-        UE_LOG(LogMenuDlg, Log, TEXT("[MultiplayerNav] Construct: BtnMulti bound, enabled=%d"), BtnMulti->GetIsEnabled() ? 1 : 0);
-    }
-    else
-    {
-        UE_LOG(LogMenuDlg, Error, TEXT("[MultiplayerNav] Construct: BtnMulti missing. Check WBP_MenuDlg BindWidget variable name."));
-    }
-
     RefreshFromPlayerState();
     RefreshIdentityLabels();
     BindMenuClock();
@@ -549,8 +534,7 @@ void UMenuDlg::Show()
     RefreshIdentityLabels();
     BindMenuClock();
     ApplyMenuGating();
-    // Multiplayer mission selection is available independently of the legacy filesystem mode.
-    if (BtnMulti) BtnMulti->SetIsEnabled(false);
+
     StartAttractVideo();
 
     ClearDescription();
@@ -797,33 +781,7 @@ void UMenuDlg::EnableMenuButtons(bool bEnable)
    -------------------------------------------------------------------- */
 void UMenuDlg::ApplyMenuGating()
 {
-    // Default: enable everything (except multiplayer rule inside EnableMenuButtons)
-    EnableMenuButtons(true);
-
-    if(BtnMulti){BtnMulti->SetIsEnabled(false);MissionUIStyle::SetToolTip(BtnMulti, INVTEXT("Multiplayer temporarily disabled during universe integration"));}
-    // New pilots can enter Janek before accepting a campaign from an agent.
-    if (!bHasCampaignSelected)
-    {
-        EnableMenuButtons(false);
-
-        SetButtonEnabled(BtnStart, true);
-        SetButtonEnabled(BtnPlayer, true);
-        SetButtonEnabled(BtnMission, true);
-        SetButtonEnabled(BtnFreeMode, true);
-        SetButtonEnabled(BtnTestMission, true);
-
-        SetButtonEnabled(BtnOptions, true);
-
-        SetButtonEnabled(BtnTac, true);
-        SetButtonEnabled(BtnQuit, true);
-
-        // Multiplayer missions do not depend on an existing campaign selection.
-        SetButtonEnabled(BtnMulti, false);
-    }
-    if(BtnMission)
-    {
-        BtnMission->SetIsEnabled(false);
-        MissionUIStyle::SetToolTip(BtnMission, INVTEXT("Mod Editor temporarily disabled during universe integration"));
-    }
+    // The launcher owns the other modes. Escape still opens the quit prompt.
+    SetButtonEnabled(BtnStart, true);
 
 }

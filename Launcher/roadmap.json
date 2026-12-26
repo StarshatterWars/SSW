@@ -40,7 +40,7 @@
     {
       "title": "Alpha Phase 8 - Ground base build-out",
       "status": "CURRENT - IN DEVELOPMENT",
-      "description": "Use Janek Station as the template for ground bases. Verify weather, shelters, hangars, access routes, launches and recovery. Add procedural settlements outside authored mission locations."
+      "description": "Use Janek Station as the template for ground bases. Verify weather, shelters, hangars, access routes, launches and recovery. Add procedural settlements outside authored mission locations. Move Strike Wing fighter multiplayer, GROPOS ground multiplayer and the Modding Editor to the launcher. Keep Play Game as the only main menu action."
     },
     {
       "title": "Alpha Phase 9 - Manticore full fit-out",

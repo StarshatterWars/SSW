@@ -138,6 +138,14 @@
         </Border>
         <DockPanel Grid.Row="4" Margin="0,18,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox x:Name="Destination" SelectedIndex="0" SelectedValuePath="Tag" Width="164"
+                          Margin="0,0,10,0" Padding="9,7" VerticalAlignment="Center"
+                          AutomationProperties.Name="Launch mode" ToolTip="Choose a mode, then select Offline, Steam or Epic">
+                    <ComboBoxItem Tag="Game" Content="Play Game"/>
+                    <ComboBoxItem Tag="StrikeWing" Content="Strike Wing" ToolTip="Fighter multiplayer"/>
+                    <ComboBoxItem Tag="GROPOS" Content="GROPOS" ToolTip="Ground multiplayer · LAN prototype"/>
+                    <ComboBoxItem Tag="ModEditor" Content="Modding Editor"/>
+                </ComboBox>
                 <Button x:Name="OfflineButton" Content="Play Offline" Click="PlayOffline_Click"/>
                 <Button x:Name="SteamButton" Style="{StaticResource LauncherIconButton}" Click="Steam_Click"
                         AutomationProperties.Name="Play with Steam" ToolTip="Play with Steam">

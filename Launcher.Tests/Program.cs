@@ -47,6 +47,13 @@ internal static class Program
         if(args.FirstOrDefault()==WslEconomy.Guard) Environment.Exit(WslEconomy.Run(args));
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         int checks = 0;
+        foreach (string mode in new[] { "StrikeWing", "GROPOS", "ModEditor" })
+        {
+            Check(LaunchDestination.Argument(mode, false) == "-SSWMode=" + mode, mode + " routes to its own screen");
+            Check(LaunchDestination.Argument(mode, true) is null, "FractalVerse ignores " + mode);
+        }
+        Check(LaunchDestination.Argument("Game", false) is null && LaunchDestination.Argument("Other", false) is null,
+            "Normal play and unknown selections use standard startup");
         foreach(string endpoint in new[]{"http://127.0.0.1:17881","http://localhost:17881","https://economy.example.com/ssw","https://[::1]:17881"})
         {if(!ServiceEndpoints.TryNormalize(endpoint,out _,out _))throw new Exception("Valid economy endpoint rejected: "+endpoint);checks++;}
         foreach(string endpoint in new[]{"http://economy.example.com:17881","https://name:password@example.com","https://example.com?key=secret","https://example.com/#fragment","file:///C:/SSW","http://127.0.0.1:99999"})
@@ -317,6 +324,13 @@ internal static class Program
         Directory.CreateDirectory(Path.GetDirectoryName(screenshot)!);
         using (var file = File.Create(screenshot)) encoder.Save(file);
         var launcher=new MainWindow();
+        var destinations=(System.Windows.Controls.ComboBox)launcher.FindName("Destination");
+        Check((string)destinations.SelectedValue=="Game","Launch mode defaults to Play Game");
+        foreach(string target in new[]{"StrikeWing","GROPOS","ModEditor","Game"})
+        {
+            destinations.SelectedValue=target;
+            Check((string)destinations.SelectedValue==target, "Launcher mode selectable: "+target);
+        }
         var store=(System.Windows.Controls.Button)launcher.FindName("StoreTabButton");
         store.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         CompleteUi(launcher.StoreRefresh);

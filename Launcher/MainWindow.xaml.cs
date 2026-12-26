@@ -393,6 +393,7 @@ public partial class MainWindow : Window
     private void SetBusy(bool value)
     {
         busy = value;
+        Destination.IsEnabled = !value;
         if(!value){universeServer.ResumeAutoStart();economyServer.ResumeAutoStart();}
         RepairButton.IsEnabled = !value && game is not null;
         InstallButton.IsEnabled = !value;
@@ -713,6 +714,8 @@ public partial class MainWindow : Window
         }
 #endif
         var start = new ProcessStartInfo(executable) { WorkingDirectory = directory };
+        if (LaunchDestination.Argument(Destination.SelectedValue as string, flightPort.HasValue) is string mode)
+            start.ArgumentList.Add(mode);
         if(flightPort is int port)
         {
             if(readyFlightPort!=port || GameIsRunning(includeServer:false))

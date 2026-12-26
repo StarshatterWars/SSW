@@ -1,4 +1,6 @@
 #include "SSWSessionSubsystem.h"
+#include "RuntimeFeaturePolicy.h"
+#include "GroposArena.h"
 #include "StarshatterGameDataSubsystem.h"
 #include "OnlineSubsystem.h"
 #include "Interfaces/OnlineIdentityInterface.h"
@@ -64,6 +66,7 @@ bool USSWSessionSubsystem::CreateSession(const FString& Name,int32 Players,bool 
 }
 
 bool USSWSessionSubsystem::CreateMissionSession(const FString& Name,int32 Players,bool bLAN,int32 MissionIndex){
+ if(FSSWFeaturePolicy::Gropos() && !bLAN)return false;
  if(!Acquire(bLAN))return false;
  if(Name.TrimStartAndEnd().IsEmpty()){Change(ESSWSessionState::Failed,TEXT("Enter a session name."));return false;}
  if(!FPackageName::IsValidLongPackageName(LobbyMap)||!FPackageName::DoesPackageExist(LobbyMap)){Change(ESSWSessionState::Failed,TEXT("The lobby map is unavailable."));return false;}
@@ -73,20 +76,21 @@ bool USSWSessionSubsystem::CreateMissionSession(const FString& Name,int32 Player
  const auto* Data = GetGameInstance()->GetSubsystem<UStarshatterGameDataSubsystem>();
  const auto* Scenario = Data && Data->GetMultiplayerMissionScenarios().IsValidIndex(MissionIndex)
      ? &Data->GetMultiplayerMissionScenarios()[MissionIndex] : nullptr;
- if (MissionIndex != INDEX_NONE && !Scenario)
+ const bool bGround = FSSWFeaturePolicy::Gropos();
+ if (MissionIndex != INDEX_NONE && (!Scenario || bGround))
  {
      Sessions->ClearOnCreateSessionCompleteDelegate_Handle(CreateHandle);
      CreateHandle.Reset();
      Change(ESSWSessionState::Failed, TEXT("The selected mission is unavailable."));
      return false;
  }
- if (!Scenario && Data)
+ if (!bGround && !Scenario && Data)
      Scenario = Data->GetMultiplayerMissionScenarios().FindByPredicate([](const FS_CampaignMission& Row)
      {
          return Row.MissionName.Equals(TEXT("Hawk Match"), ESearchCase::IgnoreCase);
      });
  HostingMissionIndex = MissionIndex;
- HostingCapacity = FMath::Clamp(Players, 1, Scenario ? Scenario->GetMultiplayerCapacity() : FS_CampaignMission::MultiplayerConnectionLimit);
+ HostingCapacity = bGround ? FMath::Clamp(Players, 2, 10) : FMath::Clamp(Players, 1, Scenario ? Scenario->GetMultiplayerCapacity() : FS_CampaignMission::MultiplayerConnectionLimit);
  if (!bLAN)
  {
      Sessions->ClearOnCreateSessionCompleteDelegate_Handle(CreateHandle);
@@ -94,7 +98,8 @@ bool USSWSessionSubsystem::CreateMissionSession(const FString& Name,int32 Player
      return StartStarServer(Name, HostingCapacity, MissionIndex);
  }
  auto Settings = MakeSettings(Name, HostingCapacity, true);
- Settings.Set(SSWMissionKey, Scenario ? Scenario->MissionName : FString(TEXT("Hawk Match")),
+ if (bGround) Settings.Set(SSWProjectKey, FString(TEXT("SSW_GROPOS_1")), EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
+ Settings.Set(SSWMissionKey, bGround ? FString(TEXT("Relay Siege")) : Scenario ? Scenario->MissionName : FString(TEXT("Hawk Match")),
      EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
  if(!Sessions->CreateSession(0,NAME_GameSession,Settings)){Sessions->ClearOnCreateSessionCompleteDelegate_Handle(CreateHandle);CreateHandle.Reset();Change(ESSWSessionState::Failed,TEXT("Session creation could not start."));return false;}return true;
 }
@@ -102,10 +107,13 @@ void USSWSessionSubsystem::Created(FName Name,bool bOK){
  Sessions->ClearOnCreateSessionCompleteDelegate_Handle(CreateHandle);CreateHandle.Reset();
  if(!bOK){Change(ESSWSessionState::Failed,TEXT("Could not create the session."));return;}
  Sessions->StartSession(Name);Change(ESSWSessionState::Hosting,TEXT("Hosting session."));
- const FString Options = FString::Printf(TEXT("listen?game=/Script/StarshatterWars.SSWSessionLobbyGameMode?SSWMission=%d?SSWPlayers=%d"), HostingMissionIndex, HostingCapacity);
+ const FString Options = FSSWFeaturePolicy::Gropos()
+     ? FString(TEXT("listen?game=/Script/StarshatterWars.GroposArena"))
+     : FString::Printf(TEXT("listen?game=/Script/StarshatterWars.SSWSessionLobbyGameMode?SSWMission=%d?SSWPlayers=%d"), HostingMissionIndex, HostingCapacity);
  UGameplayStatics::OpenLevel(this,FName(*LobbyMap),true,Options);
 }
 bool USSWSessionSubsystem::FindSessions(bool bLAN){
+ if(FSSWFeaturePolicy::Gropos() && !bLAN)return false;
  if(!Acquire(bLAN))return false;
  if(Sessions->GetNamedSession(NAME_GameSession)){Change(ESSWSessionState::Failed,TEXT("Leave the current session before searching."));return false;}
  Results.Reset();SearchResults.Reset();bSearchCancelled=false;
@@ -120,7 +128,7 @@ void USSWSessionSubsystem::Found(bool bOK){
  Results.Reset();SearchResults.Reset();
  if(bOK && Search)for(const auto& Match:Search->SearchResults){
   FString Project;Match.Session.SessionSettings.Get(SSWProjectKey,Project);
-  if(Project!=TEXT("StarshatterWars") || !Match.IsValid() || Match.Session.SessionSettings.BuildUniqueId!=GetBuildUniqueId())continue;
+  if(Project!=(FSSWFeaturePolicy::Gropos() ? TEXT("SSW_GROPOS_1") : TEXT("StarshatterWars")) || !Match.IsValid() || Match.Session.SessionSettings.BuildUniqueId!=GetBuildUniqueId())continue;
   FSSWSessionEntry Row;Match.Session.SessionSettings.Get(SSWMissionKey,Row.Mission);Match.Session.SessionSettings.Get(SSWTitleKey,Row.Name);if(Row.Name.IsEmpty())Row.Name=Match.Session.OwningUserName;
   FOnlineSessionSearchResult Result = Match;
   FOnlineSession& Session = Result.Session;
@@ -167,7 +175,7 @@ bool USSWSessionSubsystem::LeaveSession(){
  if(!Sessions.IsValid()){IOnlineSubsystem* OSS=GetWorld()?Online::GetSubsystem(GetWorld()):nullptr;if(OSS)Sessions=OSS->GetSessionInterface();}
  if (!Sessions.IsValid() || !Sessions->GetNamedSession(NAME_GameSession))
  {
-     if (GetWorld() && GetWorld()->GetFirstPlayerController<ASSWSessionLobbyController>())
+     if (GetWorld() && (GetWorld()->GetFirstPlayerController<ASSWSessionLobbyController>() || GetWorld()->GetFirstPlayerController<AGroposController>()))
      {
          bReturningToMenu = true;
          UGameplayStatics::OpenLevel(this, FName(*MenuMap));

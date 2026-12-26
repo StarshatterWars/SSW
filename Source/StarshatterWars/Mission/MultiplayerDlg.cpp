@@ -1,4 +1,5 @@
 #include "MultiplayerDlg.h"
+#include "RuntimeFeaturePolicy.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "SSWSessionLobbyGameMode.h"
@@ -111,7 +112,8 @@ void UMultiplayerDlg::BuildSessionScreen()
     }
 
     auto* Header=WidgetTree->ConstructWidget<UVerticalBox>();Main->AddChildToVerticalBox(Header)->SetPadding(FMargin(0,0,0,18));
-    auto* ScreenTitle = Label(TEXT("MULTIPLAYER"), 30);
+    const bool bGround = FSSWFeaturePolicy::Gropos();
+    auto* ScreenTitle = Label(bGround ? TEXT("GROPOS   /   Ground combat") : TEXT("STRIKE WING   /   Fighter combat"), 30);
     ScreenTitle->SetFont(MissionUIStyle::GetHeaderFont(38));
     Header->AddChildToVerticalBox(ScreenTitle);
     auto* Modes = WidgetTree->ConstructWidget<UHorizontalBox>();
@@ -167,7 +169,20 @@ void UMultiplayerDlg::BuildSessionScreen()
     auto* Catalog = WidgetTree->ConstructWidget<UScrollBox>();
     Catalog->SetClipping(EWidgetClipping::ClipToBounds);
     Form->AddChildToVerticalBox(Catalog)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-    if (const auto* Data = GetGameInstance()->GetSubsystem<UStarshatterGameDataSubsystem>())
+    if (bGround)
+    {
+        Capacity->SetMaxValue(10);
+        Capacity->SetMaxSliderValue(10);
+        SessionName->SetText(INVTEXT("GROPOS"));
+        auto* Row = WidgetTree->ConstructWidget<USSWSessionRowButton>();
+        Row->Configure(this, INDEX_NONE, true);
+        Row->AddChild(Label(TEXT("JANEK  /  Relay Siege   ·   LAN   ·   2–10 players"), 16));
+        StyleSessionRow(*Row);
+        Catalog->AddChild(Row);
+        MissionButtons.Add(Row);
+        Catalog->AddChild(Label(TEXT("Escort drones down three lanes. Break a relay to expose the enemy core."), 14));
+    }
+    else if (const auto* Data = GetGameInstance()->GetSubsystem<UStarshatterGameDataSubsystem>())
     {
         const auto& Missions = Data->GetMultiplayerMissionScenarios();
         for (int32 Index = 0; Index < Missions.Num(); ++Index)
@@ -240,7 +255,7 @@ void UMultiplayerDlg::Show(){Super::Show();BuildSessionScreen();RefreshState();}
 void UMultiplayerDlg::RefreshState(){
  if(!HostPanel||!JoinPanel)return;auto* S=Service();const bool Busy=S&&S->IsBusy();const bool Active=S&&S->HasSession();
  HostPanel->SetVisibility(bModeSelected&&bHostMode?ESlateVisibility::Visible:ESlateVisibility::Collapsed);JoinPanel->SetVisibility(bModeSelected&&!bHostMode?ESlateVisibility::Visible:ESlateVisibility::Collapsed);
- for (UButton* MissionButton : MissionButtons) MissionButton->SetIsEnabled(S&&!Busy&&!Active);SearchButton->SetIsEnabled(S&&!Busy&&!Active);LAN->SetIsEnabled(!Busy&&!Active);SessionName->SetIsEnabled(!Busy&&!Active);Capacity->SetIsEnabled(!Busy&&!Active);
+ for (UButton* MissionButton : MissionButtons) MissionButton->SetIsEnabled(S&&!Busy&&!Active);SearchButton->SetIsEnabled(S&&!Busy&&!Active);LAN->SetIsEnabled(!FSSWFeaturePolicy::Gropos()&&!Busy&&!Active);SessionName->SetIsEnabled(!Busy&&!Active);Capacity->SetIsEnabled(!Busy&&!Active);
  if(S && !S->Results.IsValidIndex(Selected))Selected=INDEX_NONE;
  JoinButton->SetIsEnabled(S&&!Busy&&!Active&&S->Results.IsValidIndex(Selected)&&S->Results[Selected].Players<S->Results[Selected].Capacity);
  LeaveButton->SetIsEnabled(!Busy);LeaveButton->SetVisibility(Active?ESlateVisibility::Visible:ESlateVisibility::Collapsed);CancelSearchButton->SetVisibility(S&&S->State==ESSWSessionState::Searching?ESlateVisibility::Visible:ESlateVisibility::Collapsed);

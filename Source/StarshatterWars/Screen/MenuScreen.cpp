@@ -430,6 +430,7 @@ void UMenuScreen::Show()
         }
     }
 
+    bIsShown = true;
     if (bHasSaveNow)
     {
         ShowMenuDlg();
@@ -439,7 +440,6 @@ void UMenuScreen::Show()
         ShowFirstTimeDlg();
     }
 
-    bIsShown = true;
 }
 
 void UMenuScreen::Hide()
@@ -495,6 +495,20 @@ void UMenuScreen::ShowMenuDlg()
     if(!CanOpenMainMenu())
     {UE_LOG(LogTemp,Display,TEXT("[MenuAccess] Main menu requires docking; multiplayer pilots must resign first."));return;}
     if(bModMissionToolsActive){bModMissionToolsActive=false;ShowModEditorDlg();return;}
+    // Setup also calls ShowMenuDlg before boot has resolved first-run setup.
+    if (bIsShown && !bLaunchDestinationHandled && GetOwningPlayer())
+    {
+        bLaunchDestinationHandled = true;
+        const auto Mode = FSSWFeaturePolicy::LaunchMode();
+        if (Mode == ESSWLaunchMode::ModEditor) ShowModEditorDlg();
+        else if (Mode == ESSWLaunchMode::StrikeWing || Mode == ESSWLaunchMode::Gropos)
+            ShowMultiplayerMissionDlg();
+        if (Mode != ESSWLaunchMode::Game && CurrentDialog && CurrentDialog != MenuDlg)
+        {
+            UE_LOG(LogTemp, Display, TEXT("[LauncherMode] Opened %s"), *GetNameSafe(CurrentDialog.Get()));
+            return;
+        }
+    }
     bReturnToFreeFlight = false;
     if (auto* Game = Cast<USSWGameInstance>(GetGameInstance())) Game->EndTrainingTest();
     HideAll();
