@@ -100,10 +100,9 @@ Ship* TargetedConvoy(Ship& Commander, UGameInstance* Instance)
     return Freighter->GetIFF() == 0 && RepairFreight(Commander, *Freighter, Instance) ? Freighter : nullptr;
 }
 
-bool ReflectsOrder(const Ship& Member, RadioMessageAction Action, const Ship* Target)
+bool ReflectsOrder(Instruction* Current, RadioMessageAction Action, const Ship* Target, uint32 Before)
 {
-    Instruction* Current = Member.GetRadioOrders();
-    if (!Current)
+    if (!Current || Current->GetOrderRevision() == Before)
         return false;
 
     switch (Action)
@@ -113,7 +112,10 @@ bool ReflectsOrder(const Ship& Member, RadioMessageAction Action, const Ship* Ta
     case RadioMessageAction::GO_BOX: return Current->GetFormation() == INSTRUCTION_FORMATION::BOX;
     case RadioMessageAction::GO_TRAIL: return Current->GetFormation() == INSTRUCTION_FORMATION::TRAIL;
     case RadioMessageAction::RESUME_MISSION: return Current->GetRadioAction() == RadioMessageAction::NONE;
-    case RadioMessageAction::ESCORT: return Current->GetRadioAction() == Action && Current->GetTarget() == Target;
+    case RadioMessageAction::ATTACK:
+    case RadioMessageAction::COVER_ME:
+    case RadioMessageAction::ESCORT:
+        return Target && Current->GetRadioAction() == Action && Current->GetTarget() == Target;
     default: return Current->GetRadioAction() == Action;
     }
 }
@@ -354,8 +356,8 @@ FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortCo
         const uint32 Before = Member->GetRadioOrders() ? Member->GetRadioOrders()->GetOrderRevision() : 0;
         RadioTraffic::Transmit(Message);
         ++Count;
-        const bool bConfirmed = ReflectsOrder(*Member, Action, EscortTarget);
         auto* Active = Member->GetRadioOrders();
+        const bool bConfirmed = ReflectsOrder(Active, Action, AttackTarget ? AttackTarget : EscortTarget, Before);
         const bool bShape = Action == RadioMessageAction::GO_BOX || Action == RadioMessageAction::GO_DIAMOND ||
             Action == RadioMessageAction::GO_TRAIL || Action == RadioMessageAction::GO_SPREAD;
         if (bShape && bConfirmed && Active) Active->SetIntervalScale(FormationInterval);
@@ -1191,3 +1193,32 @@ TSharedRef<SWidget> UFleetOperationsDlg::BuildFleetPowerView()
         + SVerticalBox::Slot().AutoHeight().Padding(8)
         [SNew(STextBlock).AutoWrapText(true).Text(INVTEXT("All assigns the entire combat budget to one system. Other combat systems receive no new power. Auto restores demand-based routing."))];
 }
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+#include "ShipDesign.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSSWFleetReceiptTest,"Starshatter.Operations.FleetReceipt",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSSWFleetReceiptTest::RunTest(const FString&)
+{
+    ShipDesign Hull;
+    Hull.type = static_cast<int>(CLASSIFICATION::FIGHTER);
+    Hull.radius = 10.;
+    Ship A("Alpha","",&Hull,2,0,nullptr,false);
+    Ship B("Bravo","",&Hull,2,0,nullptr,false);
+    Instruction Order("Test", FVector::ZeroVector);
+    constexpr auto Attack = RadioMessageAction::ATTACK;
+    Order.SetTarget(&A);
+    Order.SetRadioAction(Attack);
+    const uint32 Before = Order.GetOrderRevision();
+    TestFalse(TEXT("Dropped repeat"), ReflectsOrder(&Order, Attack, &A, Before));
+    Order.SetRadioAction(Attack);
+    TestFalse(TEXT("Wrong target even on new revision"), ReflectsOrder(&Order, Attack, &B, Before));
+    Order.ClearTarget();
+    Order.SetTarget(&B);
+    TestTrue(TEXT("Delivered B"), ReflectsOrder(&Order, Attack, &B, Before));
+    const uint32 Prev = Order.GetOrderRevision();
+    Order.SetFormation(INSTRUCTION_FORMATION::BOX);
+    TestTrue(TEXT("Formation independently confirmed"), ReflectsOrder(&Order, RadioMessageAction::GO_BOX, nullptr, Prev));
+    return true;
+}
+#endif
