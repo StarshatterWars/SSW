@@ -490,7 +490,7 @@ TSharedRef<SWidget> MakeEconomyStockPanel(UGameInstance* Instance, bool bMining)
                     if (!Remaining) State = INVTEXT("INITIAL PLAN");
                     else if (Output && !Output->bOperational) State = INVTEXT("OFFLINE");
                     else if (Reserve <= UE_SMALL_NUMBER) State = INVTEXT("DEPLETED");
-                    else if (Output && FEconomyLedger::Used(*Output) + Output->ReservedOutputTonnes >= Output->CapacityTonnes - UE_SMALL_NUMBER)
+                    else if (Output && FEconomyLedger::Used(*Output) >= Output->CapacityTonnes - UE_SMALL_NUMBER)
                         State = INVTEXT("OUTPUT FULL");
                     FFreightCell SiteCell{FreightPlaceName(Site.ToString())};
                     if (!Mine.SurfaceRegion.IsNone())

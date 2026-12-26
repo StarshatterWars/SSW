@@ -3233,7 +3233,7 @@ bool UMissionBriefingDlg::EnableMissionMenuInput()
     auto* MissionExit = NewObject<UInputAction>(MissionTargetContext.Get(), TEXT("MissionExit"), RF_Transient);
     MissionExit->ValueType = EInputActionValueType::Boolean;
     MissionTargetContext->MapKey(MissionExit, EKeys::Escape);
-    MissionMenuInput->BindAction(MissionExit, ETriggerEvent::Started, this, &UMissionBriefingDlg::ToggleMissionMenu);
+    MissionMenuInput->BindAction(MissionExit, ETriggerEvent::Started, this, &UMissionBriefingDlg::HandleMissionEscape);
     Input->AddMappingContext(MissionTargetContext.Get(), 1001);
     UE_LOG(LogTemp, Log, TEXT("[MissionZoom] MouseWheelAxis bound in mission context (priority 1001)."));
 
@@ -3719,6 +3719,7 @@ void UMissionBriefingDlg::ToggleMissionMenu()
             if (auto* Screen = Cast<UGameScreen>(Widget))
                 if (Screen->IsShown() && Screen->CloseTopmost()) return;
         MissionQuitMenu->ShowMenu();
+        UE_LOG(LogTemp, Display, TEXT("[MissionMenu] shown=%d walking=%d"), MissionQuitMenu->IsMenuShown(), OrionReadyingPawn.IsValid());
     }
 }
 void UMissionBriefingDlg::HandleMissionMenuAction(uintptr_t Action)
@@ -6431,17 +6432,30 @@ void UMissionBriefingDlg::OpenNavigationPanel(TOptional<bool> RegionView)
         FSimpleDelegate::CreateUObject(this, &UMissionBriefingDlg::CloseNavigationPopup), RegionView.IsSet());
 }
 
+void UMissionBriefingDlg::HandleMissionEscape()
+{
+    if (auto* PC = GetOwningPlayer(); PC && OrionReadyingPawn.IsValid() && PC->GetPawn() == OrionReadyingPawn.Get())
+    {
+        HandleOrionWalkthroughEscape(*PC);
+        return;
+    }
+    ToggleMissionMenu();
+}
+
 bool UMissionBriefingDlg::HandleOrionWalkthroughEscape(APlayerController& Player)
 {
     if (&Player != GetOwningPlayer())
         return false;
+    if (!OrionReadyingPawn.IsValid() || Player.GetPawn() != OrionReadyingPawn.Get())
+        return false;
+    // Enhanced mission input and the possessed character can receive the same press.
+    if (LastWalkEscapeFrame == GFrameCounter) return true;
+    LastWalkEscapeFrame = GFrameCounter;
     if (OrionInformationPopup)
     {
         CloseOrionInformation();
         return true;
     }
-    if (!OrionReadyingPawn.IsValid() || Player.GetPawn() != OrionReadyingPawn.Get())
-        return false;
     if (CabinLibraryPopup)
         CloseOrionCabinLibrary();
     else

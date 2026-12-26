@@ -21,6 +21,81 @@ internal static class PlatformSignIn
 
     public static async Task<string> EpicAsync(string game, string sourceGame, CancellationToken cancellation, bool allowPortal = true)
     {
+        using var session = await OpenEpicAsync(game, sourceGame, cancellation, allowPortal, null);
+        return session.Artifact;
+    }
+
+    internal static string? StoreCode(string[] args)
+    {
+        var types = args.Where(a => a.StartsWith("-AUTH_TYPE=", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var codes = args.Where(a => a.StartsWith("-AUTH_PASSWORD=", StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (types.Length == 0 && codes.Length == 0) return null;
+        if (types.Length != 1 || !types[0].Equals("-AUTH_TYPE=exchangecode", StringComparison.OrdinalIgnoreCase)
+            || codes.Length != 1 || string.IsNullOrWhiteSpace(codes[0]["-AUTH_PASSWORD=".Length..]))
+            throw new InvalidOperationException("Incomplete Epic launch. Restart from the Epic Games Launcher.");
+        return codes[0]["-AUTH_PASSWORD=".Length..];
+    }
+
+    internal sealed class EpicSession : IDisposable
+    {
+        public string Artifact { get; }
+        private nint platform;
+        private readonly nint auth, user;
+        private readonly System.Windows.Threading.DispatcherTimer? timer;
+        internal EpicSession(string artifact, nint platform, nint auth, nint user, bool store)
+        {
+            Artifact = artifact;
+            this.platform = platform;
+            this.auth = auth;
+            this.user = user;
+            if (store)
+            {
+                timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+                timer.Tick += (_, _) => { if (this.platform != 0) EOS_Platform_Tick(this.platform); };
+                timer.Start();
+            }
+        }
+        public void Attach(System.Diagnostics.ProcessStartInfo start)
+        {
+            if (platform == 0 || timer == null || user == 0) throw new InvalidOperationException("Epic session unavailable.");
+            EOS_Platform_Tick(platform);
+            int version = 1;
+            int result = EOS_Auth_CopyUserAuthToken(auth, ref version, user, out nint token);
+            if (result != 0 || token == 0) throw new InvalidOperationException($"Epic session expired ({result}). Restart from Epic.");
+            try
+            {
+                var value = Marshal.PtrToStringUTF8(Marshal.PtrToStructure<AuthToken>(token).RefreshToken);
+                AttachStoreToken(start, value);
+            }
+            finally { EOS_Auth_Token_Release(token); }
+        }
+        public void Dispose()
+        {
+            timer?.Stop();
+            if (platform != 0) EOS_Platform_Release(platform);
+            platform = 0;
+        }
+    }
+    internal static void AttachStoreToken(System.Diagnostics.ProcessStartInfo start, string? value)
+    {
+        if (string.IsNullOrEmpty(value)) throw new InvalidOperationException("Epic did not issue a refresh token.");
+        start.UseShellExecute = false;
+        start.Environment[RefreshVariable] = value;
+        start.ArgumentList.Add("-SSWEpicStore");
+    }
+
+    internal const string RefreshVariable = "SSW_EOS_REFRESH_TOKEN";
+    internal static async Task<EpicSession?> StartStoreAsync(string[] args, string? game, string? source, CancellationToken cancellation)
+    {
+        var code = StoreCode(args);
+        if (code == null) return null;
+        if (game == null) throw new InvalidOperationException("Epic game installation missing.");
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        timeout.CancelAfter(TimeSpan.FromSeconds(60));
+        return await OpenEpicAsync(game, source ?? game, timeout.Token, false, code);
+    }
+    private static async Task<EpicSession> OpenEpicAsync(string game, string sourceGame, CancellationToken cancellation, bool allowPortal, string? code)
+    {
         string install = Path.GetDirectoryName(game)!;
         string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "StarshatterWars", "LauncherEOS.ini");
@@ -62,26 +137,44 @@ internal static class PlatformSignIn
         {
             nint auth = EOS_Platform_GetAuthInterface(platform);
             if (auth == 0) throw new InvalidOperationException("Epic authentication is unavailable.");
-            int result = await Login(auth, platform, PersistentAuth, cancellation);
-            if (result != 0 && allowPortal) result = await Login(auth, platform, AccountPortal, cancellation);
-            if (result != 0) throw new InvalidOperationException($"Epic sign-in did not complete ({result}).");
-            return artifact;
+            var login = await Login(auth, platform, code == null ? PersistentAuth : 1, cancellation, code);
+            if (login.Result != 0 && allowPortal && code == null)
+                login = await Login(auth, platform, AccountPortal, cancellation, null);
+            if (login.Result != 0 || login.User == 0)
+                throw new InvalidOperationException($"Epic sign-in did not complete ({login.Result}).");
+            return new EpicSession(artifact, platform, auth, login.User, code != null);
         }
-        finally { EOS_Platform_Release(platform); }
+        catch { EOS_Platform_Release(platform); throw; }
     }
 
-    private static async Task<int> Login(nint auth, nint platform, int type, CancellationToken cancellation)
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LoginInfo { public int Result; public nint ClientData, User; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AuthToken
     {
-        int? result = null;
-        LoginCallback callback = data => result = Marshal.ReadInt32(data);
+        public int Version;
+        public nint App, ClientId, AccountId, AccessToken;
+        public double ExpiresIn;
+        public nint ExpiresAt;
+        public int AuthType;
+        public nint RefreshToken;
+    }
+    [DllImport(EosLibrary)] private static extern int EOS_Auth_CopyUserAuthToken(nint auth, ref int version, nint user, out nint token);
+    [DllImport(EosLibrary)] private static extern void EOS_Auth_Token_Release(nint token);
+
+    private static async Task<LoginInfo> Login(nint auth, nint platform, int type, CancellationToken cancellation, string? code)
+    {
+        LoginInfo? result = null;
+        LoginCallback callback = data => result = Marshal.PtrToStructure<LoginInfo>(data);
+        nint input = code == null ? 0 : Marshal.StringToCoTaskMemUTF8(code);
         nint credentials = Marshal.AllocHGlobal(Marshal.SizeOf<EosCredentials>());
         try
         {
-            Marshal.StructureToPtr(new EosCredentials { Version = 4, Type = type }, credentials, false);
+            Marshal.StructureToPtr(new EosCredentials { Version = 4, Type = type, Token = input }, credentials, false);
             var options = new EosLoginOptions { Version = 3, Credentials = credentials, Scope = 1 };
             EOS_Auth_Login(auth, ref options, 0, callback);
         }
-        finally { Marshal.FreeHGlobal(credentials); }
+        finally { Marshal.FreeHGlobal(credentials); if (input != 0) Marshal.ZeroFreeCoTaskMemUTF8(input); }
 
         try
         {

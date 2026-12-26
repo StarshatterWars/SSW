@@ -94,8 +94,15 @@ bool Decode(const TSharedPtr<FJsonObject>& Reply,FEconomyState& Economy,FGalaxyT
     if(!FMath::IsFinite(Decoded.EconomyClockSeconds)||Decoded.EconomyClockSeconds<0){Reason=TEXT("Invalid server economy clock.");return false;}
     for(const auto& P:Decoded.Inventories)
     {
-        const auto& I=P.Value;if(I.Owner!=FEconomyRuntime::IndustryOwner()||!FMath::IsFinite(I.CapacityTonnes)||I.CapacityTonnes<0||!FMath::IsFinite(I.ReservedOutputTonnes)||I.ReservedOutputTonnes<0||FEconomyLedger::Used(I)+I.ReservedOutputTonnes>I.CapacityTonnes+1.e-5)
-        {Reason=TEXT("Invalid NPC inventory ownership or capacity.");return false;}
+        const auto& I=P.Value;
+        // Used includes output reserved for running production jobs.
+        const double Used=FEconomyLedger::Used(I);
+        if(I.Owner!=FEconomyRuntime::IndustryOwner()||!FMath::IsFinite(I.CapacityTonnes)||I.CapacityTonnes<0||!FMath::IsFinite(I.ReservedOutputTonnes)||I.ReservedOutputTonnes<0||!FMath::IsFinite(Used)||Used>I.CapacityTonnes+1.e-5)
+        {
+            Reason=FString::Printf(TEXT("Invalid NPC inventory %.64s: ownerValid=%d used=%.9g reserved=%.9g capacity=%.9g"),
+                *P.Key.ToString(),I.Owner==FEconomyRuntime::IndustryOwner(),Used,I.ReservedOutputTonnes,I.CapacityTonnes);
+            return false;
+        }
         for(const auto& Item:I.Items)if(!Item.Id.IsValid()||Item.Type.IsNone()||!FMath::IsFinite(Item.Quantity)||Item.Quantity<0||!FMath::IsFinite(Item.UnitTonnes)||Item.UnitTonnes<0){Reason=TEXT("Invalid NPC item record.");return false;}
     }
     TMap<FGuid,FString> Ids;const TArray<TSharedPtr<FJsonValue>>* Rows=nullptr;

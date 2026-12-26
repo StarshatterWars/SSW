@@ -44,7 +44,7 @@ bool Stage(FEconomyState& State,const FNpcTradeReceipt& Trade,TFunctionRef<bool(
         auto* Hold=Work.Inventories.Find(Trade.Inventory);const double Mass=Trade.Quantity*Trade.UnitTonnes;const FName Pending=Escrow(Trade.Id);
         if(!Hold||Hold->Owner!=Trade.Owner||!Hold->bOperational||Work.Inventories.Contains(Pending)||Work.Wallets.Contains(Pending))return Fail(Reason,TEXT("The player's selected inventory is unavailable."));
         if(Trade.bBuying){
-            if(FEconomyLedger::Used(*Hold)+Hold->ReservedOutputTonnes+Mass>Hold->CapacityTonnes+UE_SMALL_NUMBER||Work.Wallets.FindRef(Trade.Owner)<Trade.TotalCredits)
+            if(FEconomyLedger::Used(*Hold)+Mass>Hold->CapacityTonnes+UE_SMALL_NUMBER||Work.Wallets.FindRef(Trade.Owner)<Trade.TotalCredits)
                 return Fail(Reason,TEXT("Insufficient player credits or cargo space."));
             if(Trade.TotalCredits>0&&!FEconomyLedger::Pay(Work,Trade.Owner,Pending,Trade.TotalCredits,FGuid::NewGuid(),TEXT("Pending NPC purchase escrow")))return false;
             Describe(Work,Trade);Hold->ReservedOutputTonnes+=Mass;
@@ -220,7 +220,7 @@ bool StageIndustry(FEconomyState& State,const FIndustryJob& Job,FName System,dou
         double Mass=0;
         for(const auto& Product:Job.Products)Mass+=Product.Quantity*Product.UnitTonnes;
         if(!Output||Output->Owner!=Job.Owner||!Output->bOperational||!FMath::IsFinite(Mass)||Mass<0||
-            FEconomyLedger::Used(*Output)+Output->ReservedOutputTonnes+Mass>Output->CapacityTonnes+UE_SMALL_NUMBER)
+            FEconomyLedger::Used(*Output)+Mass>Output->CapacityTonnes+UE_SMALL_NUMBER)
             return Fail(Reason,TEXT("The industry output store has insufficient space."));
         if(Job.AuthorityCredits>0&&!FEconomyLedger::Pay(Work,Job.Owner,Escrow(Job.Id),Job.AuthorityCredits,FGuid::NewGuid(),TEXT("Pending industry installation")))
             return Fail(Reason,TEXT("Insufficient credits for materials and installation."));

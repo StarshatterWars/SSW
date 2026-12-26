@@ -57,6 +57,16 @@ bool FEconomyProjectionTest::RunTest(const FString&)
         auto Economy=MakeShared<FJsonObject>(),Wallets=MakeShared<FJsonObject>(),Inventories=MakeShared<FJsonObject>(),Inv=MakeShared<FJsonObject>(),Trip=MakeShared<FJsonObject>();
         Wallets->SetStringField(TEXT("NPC/Fixture"),TEXT("9007199254740993"));Inv->SetStringField(TEXT("id"),FGuid(1,2,3,4).ToString());Inv->SetStringField(TEXT("owner"),TEXT("Civilian industry"));Inv->SetNumberField(TEXT("capacityTonnes"),100);Inv->SetStringField(TEXT("tradingOwner"),TEXT("NPC/Fixture"));Inventories->SetObjectField(TEXT("Janus/Fixture/Stock"),Inv);
         Economy->SetObjectField(TEXT("wallets"),Wallets);Economy->SetObjectField(TEXT("inventories"),Inventories);Economy->SetNumberField(TEXT("economyClockSeconds"),100);Trip->SetArrayField(TEXT("journeys"),{});Reply=MakeShared<FJsonObject>();Reply->SetObjectField(TEXT("economy"),Economy);Reply->SetObjectField(TEXT("traffic"),Trip);
+        FEconomyState Probe; FGalaxyTrafficState TrafficProbe; TMap<FGuid,FString> ProbeIds;
+        auto DecodeProbe=[&](){FString Why;return SSWEconomySnapshot::Decode(Reply,Probe,TrafficProbe,ProbeIds,Why);};
+        Inv->SetNumberField(TEXT("reservedOutputTonnes"),100);
+        TestTrue(TEXT("Reserved output exactly fills capacity once"),DecodeProbe());
+        Inv->SetNumberField(TEXT("reservedOutputTonnes"),101);
+        TestFalse(TEXT("Real output overflow rejected"),DecodeProbe());
+        Inv->SetNumberField(TEXT("reservedOutputTonnes"),0);
+        Inv->SetStringField(TEXT("owner"),TEXT("Pilot"));
+        TestFalse(TEXT("Foreign inventory rejected"),DecodeProbe());
+        Inv->SetStringField(TEXT("owner"),TEXT("Civilian industry"));
     }
     FEconomyState Remote;FGalaxyTrafficState Trips;TMap<FGuid,FString> Ids;
     if(!TestTrue(TEXT("Decode server view"),SSWEconomySnapshot::Decode(Reply,Remote,Trips,Ids,Reason))){AddError(Reason);return false;}

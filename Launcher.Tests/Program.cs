@@ -47,6 +47,23 @@ internal static class Program
         if(args.FirstOrDefault()==WslEconomy.Guard) Environment.Exit(WslEconomy.Run(args));
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         int checks = 0;
+        Check(PlatformSignIn.StoreCode(Array.Empty<string>()) == null, "Standalone launch preserves persistent auth");
+        Check(PlatformSignIn.StoreCode(new[] { "-auth_password=sample=code", "-AUTH_TYPE=exchangecode" }) == "sample=code", "Epic code remains intact");
+        foreach (var invalid in new[] { new[]{"-AUTH_TYPE=exchangecode"}, new[]{"-AUTH_PASSWORD=sample"},
+            new[]{"-AUTH_TYPE=exchangecode","-AUTH_PASSWORD=a","-AUTH_PASSWORD=b"}, new[]{"-AUTH_TYPE=password","-AUTH_PASSWORD=a"} })
+        {
+            bool rejected = false;
+            try { PlatformSignIn.StoreCode(invalid); }
+            catch (InvalidOperationException) { rejected = true; }
+            Check(rejected, "Reject ambiguous Epic credentials");
+        }
+        var child = new System.Diagnostics.ProcessStartInfo("test.exe");
+        PlatformSignIn.AttachStoreToken(child,"synthetic-for-test");
+        Check(child.Environment[PlatformSignIn.RefreshVariable]=="synthetic-for-test" && !child.UseShellExecute,
+            "Epic token scoped to child environment");
+        Check(child.ArgumentList.SequenceEqual(new[]{"-SSWEpicStore"}) && child.Arguments.Length==0,
+            "Epic credentials never enter the child command line");
+        if (args is ["--verify-epic-handoff"]) return;
         foreach (string mode in new[] { "StrikeWing", "GROPOS", "ModEditor" })
         {
             Check(LaunchDestination.Argument(mode, false) == "-SSWMode=" + mode, mode + " routes to its own screen");

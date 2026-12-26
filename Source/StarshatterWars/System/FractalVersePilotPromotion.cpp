@@ -89,7 +89,7 @@ bool FFractalVersePilotPromotion::Build(const FFractalVerseWorld& Current,FName 
         if (Key.IsNone() || Ledger.Inventories.Contains(Key)) { Reason=TEXT("Owned inventory identity collision.");return false; }
         const auto& Original=Pair.Value;
         if (!FVImportAmount(Original.CapacityTonnes) || !FVImportAmount(Original.ReservedOutputTonnes) ||
-            !FMath::IsFinite(FEconomyLedger::Used(Original)) || FEconomyLedger::Used(Original)+Original.ReservedOutputTonnes>Original.CapacityTonnes+UE_SMALL_NUMBER)
+            !FMath::IsFinite(FEconomyLedger::Used(Original)) || FEconomyLedger::Used(Original)>Original.CapacityTonnes+UE_SMALL_NUMBER)
         { Reason=TEXT("Invalid saved cargo capacity or reserved output.");return false; }
         auto Copy=Original; Copy.Owner=Principal; Copy.TradingOwner=Owner(Copy.TradingOwner); Copy.Id=Id(Copy.Id);
         TSet<FName> Types;

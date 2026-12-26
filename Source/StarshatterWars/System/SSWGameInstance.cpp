@@ -404,6 +404,12 @@ TSharedRef<SWidget> USSWGameInstance::BuildPlatformSignInContent()
         ];
 }
 
+namespace
+{
+    // One store launch per process. Consume the inherited value before starting any game services.
+    FString PendingEpicStoreToken;
+}
+
 void USSWGameInstance::BeginPlatformSignIn(FName Provider)
 {
     if (PendingPlatformIdentity) return;
@@ -411,9 +417,12 @@ void USSWGameInstance::BeginPlatformSignIn(FName Provider)
     FParse::Value(FCommandLine::Get(), TEXT("SSWLauncherProvider="), LauncherProvider);
     const bool bLauncherAttempt = !PlatformSignInView && LauncherProvider == Provider.ToString();
     if (!PlatformSignInStatus && !bLauncherAttempt) return;
+    const bool bStore = bLauncherAttempt && Provider == TEXT("EOS") && FParse::Param(FCommandLine::Get(), TEXT("SSWEpicStore"));
+    FString StoreToken;
+    if (bStore) StoreToken = MoveTemp(PendingEpicStoreToken);
     IOnlineSubsystem* Online = IOnlineSubsystem::Get(Provider);
     PendingPlatformIdentity = Online ? Online->GetIdentityInterface() : nullptr;
-    if (!PendingPlatformIdentity)
+    if (!PendingPlatformIdentity || (bStore && StoreToken.IsEmpty()))
     {
         FinishPlatformSignIn(Provider, false, FString());
         return;
@@ -436,7 +445,8 @@ void USSWGameInstance::BeginPlatformSignIn(FName Provider)
                 FinishPlatformSignIn(Provider, bSuccess && Id.IsValid(), bSuccess ? Id.ToString() : FString());
             }));
     const FOnlineAccountCredentials Credentials(
-        Provider == TEXT("EOS") ? (bLauncherAttempt ? TEXT("persistentauth") : TEXT("accountportal")) : TEXT(""), TEXT(""), TEXT(""));
+        bStore ? TEXT("refreshtoken") :
+        Provider == TEXT("EOS") ? (bLauncherAttempt ? TEXT("persistentauth") : TEXT("accountportal")) : TEXT(""), TEXT(""), StoreToken);
     if (!Identity->Login(0, Credentials) && PendingPlatformIdentity)
         FinishPlatformSignIn(Provider, false, FString());
 }
@@ -741,6 +751,16 @@ void USSWGameInstance::LoadTransitionScreen()
 
 void USSWGameInstance::Init()
 {
+#if PLATFORM_WINDOWS
+    constexpr const TCHAR* TokenKey = TEXT("SSW_EOS_REFRESH_TOKEN");
+    FString InheritedToken = FPlatformMisc::GetEnvironmentVariable(TokenKey);
+    if (!InheritedToken.IsEmpty())
+    {
+        FPlatformMisc::SetEnvironmentVar(TokenKey, TEXT(""));
+        if (FParse::Param(FCommandLine::Get(), TEXT("SSWEpicStore")))
+            PendingEpicStoreToken = MoveTemp(InheritedToken);
+    }
+#endif
     if(PilotSaveRecovery::IsRequested()){PilotSaveRecovery::RunRequested();return;}
 	Super::Init();
     // Game HUD messages use their own panels; Unreal diagnostics stay in the log.

@@ -154,6 +154,8 @@ protected:
     bool EnableMissionMenuInput();
     void DisableMissionMenuInput();
     void ToggleMissionMenu();
+    void HandleMissionEscape();
+    uint64 LastWalkEscapeFrame = MAX_uint64;
     bool bPreviousTargetHeld = false;
     void ReleasePreviousMissionTarget();
     UPROPERTY(Transient) TObjectPtr<UInputAction> EngineeringAction;

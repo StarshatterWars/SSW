@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private WslFlightLink? flightLink;
     private int? readyFlightPort;
 
+    private readonly Task<PlatformSignIn.EpicSession?> storeLogin;
     public MainWindow()
     {
         InitializeComponent();
@@ -57,6 +58,8 @@ public partial class MainWindow : Window
             }
         }
         catch (IOException) { }
+        // Start redeeming the short-lived Epic code before feed checks or player selection.
+        storeLogin = PlatformSignIn.StartStoreAsync(Environment.GetCommandLineArgs().Skip(1).ToArray(), game, sourceGame, closing.Token);
         InstallButton.IsEnabled = true;
         PlayButton.IsEnabled = SteamButton.IsEnabled = OfflineButton.IsEnabled = game is not null;
         InstalledVersion.Text = game is null ? "Game not installed" : DescribeBuild(game);
@@ -80,7 +83,7 @@ public partial class MainWindow : Window
             await PrepareLocalFeedServerAsync();
             if (!closing.IsCancellationRequested) await Task.WhenAll(LoadFeedAsync(), LoadPatchNotesAsync());
         };
-        Closed += (_, _) => { closing.Cancel(); flightLink?.Dispose(); localFeedServer.Dispose(); universeServer.Dispose(); economyServer.Dispose(); remoteMonitor?.Dispose(); music.Close(); NewsView.Dispose(); };
+        Closed += (_, _) => { closing.Cancel(); if (storeLogin.IsCompletedSuccessfully) storeLogin.Result?.Dispose(); flightLink?.Dispose(); localFeedServer.Dispose(); universeServer.Dispose(); economyServer.Dispose(); remoteMonitor?.Dispose(); music.Close(); NewsView.Dispose(); };
         Activated += async (_, _) =>
         {
             if (IsLoaded && !busy && !closing.IsCancellationRequested) await LoadPatchNotesAsync();
@@ -362,7 +365,8 @@ public partial class MainWindow : Window
             LaunchStatus.Text = provider == "EOS" ? "Signing in with Epic..." : "Checking the Steam session...";
             if (provider == "EOS")
             {
-                string artifact = await PlatformSignIn.EpicAsync(game, sourceGame ?? game, timeout.Token);
+                var store = await storeLogin;
+                string artifact = store?.Artifact ?? await PlatformSignIn.EpicAsync(game, sourceGame ?? game, timeout.Token);
                 await LaunchAsync(provider, artifact: artifact, flightPort: flightPort);
             }
             else
@@ -675,6 +679,17 @@ public partial class MainWindow : Window
         return games.Length > 0;
     }
 
+    private static Process? StartWithEpicSession(ProcessStartInfo start, PlatformSignIn.EpicSession? session)
+    {
+        start.Environment.Remove(PlatformSignIn.RefreshVariable);
+        try
+        {
+            session?.Attach(start);
+            return GameClient.Start(start);
+        }
+        finally { start.Environment.Remove(PlatformSignIn.RefreshVariable); }
+    }
+
     private async Task LaunchAsync(string provider, string? artifact = null, uint steamAppId = 0, ulong steamAccount = 0, int? flightPort = null)
     {
         if (game is null) return;
@@ -746,7 +761,7 @@ public partial class MainWindow : Window
 
         try
         {
-            using Process? process = GameClient.Start(start);
+            using Process? process = StartWithEpicSession(start, provider == "EOS" ? await storeLogin : null);
             if (process is null) { LaunchStatus.Text = "Could not start the game."; return; }
             LaunchStatus.Text = "Starting game...";
             await Task.WhenAny(process.WaitForExitAsync(closing.Token), Task.Delay(TimeSpan.FromSeconds(6), closing.Token));

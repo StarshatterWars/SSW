@@ -97,7 +97,13 @@ void UQuitMissionMenu::BuildGeneratedContent()
     MakeButton(AcceptBtn, TEXT("AcceptBtn"), TEXT("ACCEPT MISSION RESULTS"));
     MakeButton(AbortBtn, TEXT("AbortBtn"), TEXT("ABORT MISSION"));
     MakeButton(ResumeBtn, TEXT("ResumeBtn"), bOnFoot ? TEXT("RESUME ON FOOT") : TEXT("RESUME MISSION"));
-    if (ControlsBtn) ControlsBtn->SetVisibility(ESlateVisibility::Collapsed);
+    if (bOnFoot)
+    {
+        MakeButton(ControlsBtn, TEXT("ControlsBtn"), TEXT("OPTIONS"));
+        ControlsBtn->SetVisibility(ESlateVisibility::Visible);
+        ControlsBtn->OnClicked.AddUniqueDynamic(this, &UQuitMissionMenu::OpenControls);
+    }
+    else if (ControlsBtn) ControlsBtn->SetVisibility(ESlateVisibility::Collapsed);
     else if (UWidget* Controls = WidgetTree->FindWidget(TEXT("ControlsBtn")))
         Controls->SetVisibility(ESlateVisibility::Collapsed);
     UHorizontalBox* Footer = Cast<UHorizontalBox>(WidgetTree->FindWidget(TEXT("QuitFooter")));
