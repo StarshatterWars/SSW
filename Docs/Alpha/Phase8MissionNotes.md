@@ -40,3 +40,7 @@ Convoy Screen is a repeatable Security job. Protect three transports for 180 air
 A live missile with a ship assignment keeps the relevant region on the collision step and prevents local traffic abstraction of the targeted ship. This includes launch delay. Losing the assignment removes this exception. Universe service outcomes remain authoritative.
 
 Terrain foliage already uses a stable body-space climate table. The visible weather family can stay in the neighboring biome inside the 45–55% overlap to avoid rapid switching. Explicit areas and indoor suppression take precedence. Lift motion uses the existing ship-relative support frame.
+
+Offline patrols may coast on their stored velocity for up to five seconds and five kilometres on a same-sector wake. The cache holds 256 local journey timestamps and is discarded at session boundaries. Obstacles along the segment veto prediction. Normal safe-spawn checks still apply. Cargo, support flights and service-owned journeys do not receive patrol prediction. The PatrolWake test measures the position calculation against 128 fixed obstacles, excluding actor creation, rendering and full simulation cost.
+
+A repeated active order without a new revision is shown as already active. It does not earn a second acknowledgement or completion record.

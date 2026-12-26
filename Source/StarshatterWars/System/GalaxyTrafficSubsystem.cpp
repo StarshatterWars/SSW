@@ -98,6 +98,20 @@ void ConnectTrafficSectors(TMap<FName,FGalaxyTrafficSector>& Sectors, const TMap
         }
     }
 }
+// Only a short, uninterrupted ballistic handoff. Never advance through an obstacle.
+FVector PatrolWakePoint(const FVector& Start,const FVector& Velocity,uint32 ElapsedMs,
+    double Radius,const TArray<TPair<FVector,double>>& Obstacles)
+{
+    if (!ElapsedMs || ElapsedMs>5000 || Start.ContainsNaN() || Velocity.ContainsNaN()) return Start;
+    const FVector End=Start+Velocity*(ElapsedMs*.001);
+    if (End.ContainsNaN() || FVector::DistSquared(End,Start)>25.e6) return Start;
+    for (const auto& Obstacle:Obstacles)
+        if (Obstacle.Key.ContainsNaN() || !FMath::IsFinite(Obstacle.Value) || Obstacle.Value<0. ||
+            FMath::PointDistToSegmentSquared(Obstacle.Key,Start,End)<FMath::Square(Radius+Obstacle.Value+500.))
+            return Start;
+    return End;
+}
+
 bool Observed(Sim& Simulation,Ship& Craft)
 {
     if(Craft.GetRegion()==Simulation.GetActiveRegion())return true;
@@ -220,7 +234,7 @@ void UGalaxyTrafficSubsystem::Deinitialize()
     EconomyWorker.Reset();
     if(GetWorld())GetWorld()->GetTimerManager().ClearTimer(ManagementTimer);
     FSimDataEvents::Changed().Remove(ProductionChangeHandle);
-    LiveShips.Reset();LiveGoals.Reset();Sectors.Reset();Endpoints.Reset();Super::Deinitialize();
+    LiveShips.Reset();LiveGoals.Reset();PatrolSleep.Reset();Sectors.Reset();Endpoints.Reset();Super::Deinitialize();
 }
 FName UGalaxyTrafficSubsystem::SectorKey(SimRegion* Region)const
 {return Region && Region->GetSystem()?NodeKey(FName(UTF8_TO_TCHAR(Region->GetSystem()->GetName())),FName(UTF8_TO_TCHAR(Region->GetName()))):NAME_None;}
@@ -228,7 +242,7 @@ void UGalaxyTrafficSubsystem::DetachLive()
 {
     ++EconomySessionEpoch;bWorkerInitialized=false;bEconomyChanged=true;
     if(auto* Simulation=Sim::GetSim()){TArray<FGuid> Ids;LiveShips.GetKeys(Ids);for(FGuid Id:Ids)Despawn(*Simulation,Id);}
-    LiveGoals.Reset();LastMission=nullptr;
+    LiveGoals.Reset();PatrolSleep.Reset();LastMission=nullptr;
 }
 void UGalaxyTrafficSubsystem::BuildGraph(Sim& Simulation)
 {
@@ -451,7 +465,7 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     if(auto* Restored=ExistingHull)
     {
         if(Restored!=Simulation.GetPlayerShip() && !Restored->HasNetworkPilot() && Restored->Design()==Design && Restored->GetRegion()==Region && !Restored->IsDead() && !Restored->IsDying())
-        {Job.HullId=Restored->GetHullId();Restored->SetName(TCHAR_TO_UTF8(*Name));LiveShips.Add(Job.Id,Name);}
+        {Job.HullId=Restored->GetHullId();Restored->SetName(TCHAR_TO_UTF8(*Name));PatrolSleep.Remove(Job.Id);LiveShips.Add(Job.Id,Name);}
         return; // A checkpoint-owned ship is never duplicated or reset to spawn condition.
     }
     const auto* From=Endpoints.Find(Job.Origin);if(!From)return;
@@ -462,7 +476,16 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     for(ListIter<Ship> Ships=Region->GetShips();++Ships;)if(Ships.value())Obstacles.Emplace(Ships->GetLocation(),Ships->GetNavigationHullRadius());
     for(ListIter<Asteroid> Rocks=Region->GetRoids();++Rocks;)if(Rocks.value())Obstacles.Emplace(Rocks->GetLocation(),Rocks->GetRadius());
     FVector Point;bool Safe=false;
-    if(Job.bPatrol && Job.bHasPatrolPosition && TrafficAI::SafeAnchor(Job.PatrolPosition,FMath::Max(1000.0,double(Design->radius)),Obstacles)){Point=Job.PatrolPosition;Safe=true;}
+    if (Job.bPatrol && Job.bHasPatrolPosition)
+    {
+        const double Radius=FMath::Max(1000.0,double(Design->radius));
+        const auto* Sleep=PatrolSleep.Find(Job.Id);
+        const bool Local=Sleep && Sleep->Key==Job.CurrentSector && !SSWEconomyAuthority::RequiresService() &&
+            SSWEconomyAuthority::MayAdvanceLocally() && Job.SupportMission==EGalaxySupportMission::None;
+        Point=Local ? PatrolWakePoint(Job.PatrolPosition,Job.PatrolVelocity,
+            uint32(Game::GetGameTime()-Sleep->Value),Radius,Obstacles) : Job.PatrolPosition;
+        Safe=TrafficAI::SafeAnchor(Point,Radius,Obstacles);
+    }
     for(int32 Attempt=0;Attempt<12 && !Safe;++Attempt)
     {
         const double Angle=(Attempt+Job.Id.A%12)*PI/6;
@@ -482,7 +505,7 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     if(SSWEconomyAuthority::RequiresService())
     {
         SSWFreightManifest::FLoad Load;Load.Item=Job.Item.ToString();Load.Unit=Job.UnitTonnes==1?TEXT("t"):TEXT("units");
-        Craft->SetNpcCargoProjection(Job.Hold,MoveTemp(Load));LiveShips.Add(Job.Id,Name);return;
+        Craft->SetNpcCargoProjection(Job.Hold,MoveTemp(Load));PatrolSleep.Remove(Job.Id);LiveShips.Add(Job.Id,Name);return;
     }
     // Constructor defaults may describe random civilian freight; ambient jobs
     // start empty and only load stock reserved by TrafficAI.
@@ -502,7 +525,7 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
             Economy.Inventories.Remove(Job.Hold);Job.Hold=NativeHold;Craft->ApplyCargoInventoryToManifest();
         }
     }
-    LiveShips.Add(Job.Id,Name);UE_LOG(LogTemp,Display,TEXT("[GalaxyTraffic] Realized %s in %s (%s)."),*Name,*Job.CurrentSector.ToString(),Job.IsCargo()?TEXT("reserved cargo"):TEXT("local transit"));
+    PatrolSleep.Remove(Job.Id);LiveShips.Add(Job.Id,Name);UE_LOG(LogTemp,Display,TEXT("[GalaxyTraffic] Realized %s in %s (%s)."),*Name,*Job.CurrentSector.ToString(),Job.IsCargo()?TEXT("reserved cargo"):TEXT("local transit"));
 }
 void UGalaxyTrafficSubsystem::UpdateLive(Sim& Simulation,FGalaxyTrafficState& Traffic,FEconomyState& Economy,double Seconds)
 {
@@ -515,6 +538,16 @@ void UGalaxyTrafficSubsystem::UpdateLive(Sim& Simulation,FGalaxyTrafficState& Tr
 
         if(!Observed(Simulation,*Craft))
         {
+            if (Job.bPatrol && !Job.IsFinished() && SSWEconomyAuthority::MayAdvanceLocally() &&
+                !SSWEconomyAuthority::RequiresService() && Job.SupportMission==EGalaxySupportMission::None)
+            {
+                if (PatrolSleep.Num()>=256)
+                {
+                    for (auto It=PatrolSleep.CreateIterator();It;++It)
+                        if (uint32(Game::GetGameTime()-It.Value().Value)>5000) It.RemoveCurrent();
+                }
+                if (PatrolSleep.Num()<256) PatrolSleep.Add(Job.Id,TPair<FName,uint32>(Job.CurrentSector,Game::GetGameTime()));
+            }
             if(Job.bPatrol || SSWEconomyAuthority::MayAdvanceLocally())Despawn(Simulation,Job.Id);
             else{Craft->SetAutoNav(false);Craft->StopScriptedMotion();}
             continue;
@@ -589,14 +622,14 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
         {Craft->SetAutoNav(false);Craft->StopScriptedMotion();}
         PersistenceRetry+=DeltaSeconds;if(PersistenceRetry<2)return;PersistenceRetry=0;
         if(!Players->SaveActivePlayerProgress())return;
-        bPersistenceBlocked=false;LiveGoals.Reset();CheckpointElapsed=0;
+        bPersistenceBlocked=false;LiveGoals.Reset();PatrolSleep.Reset();CheckpointElapsed=0;
     }
     TickEconomy(Economy,Seconds,FDateTime::UtcNow().ToUnixTimestamp());
     if(Sectors.IsEmpty())return;
     if(auto* Player=Simulation?Simulation->GetPlayerShip():nullptr;Player && Player->Design() && FCStringAnsi::Stricmp(Player->Design()->name,"CameraPod")==0)return;
 
     if(Simulation && LastMission!=Simulation->GetMission())
-    {TArray<FGuid> Old;LiveShips.GetKeys(Old);for(FGuid Id:Old)Despawn(*Simulation,Id);LiveShips.Reset();LiveGoals.Reset();LastMission=Simulation->GetMission();BuildGraph(*Simulation);}
+    {TArray<FGuid> Old;LiveShips.GetKeys(Old);for(FGuid Id:Old)Despawn(*Simulation,Id);LiveShips.Reset();LiveGoals.Reset();PatrolSleep.Reset();LastMission=Simulation->GetMission();BuildGraph(*Simulation);}
     ScheduleElapsed+=Seconds;const double Step=Seconds;Traffic.Clock+=Step;CheckpointElapsed+=Step;
     const bool InventoryChanged=bEconomyChanged;bEconomyChanged=false;
     bool RecoveryDue=false;
@@ -662,7 +695,7 @@ void UGalaxyTrafficSubsystem::AdvanceManagement(float DeltaSeconds)
     if(Changed || CheckpointElapsed>=300)
     {
         if(!Players->SaveActivePlayerProgress())
-        {bPersistenceBlocked=true;PersistenceRetry=0;LiveGoals.Reset();UE_LOG(LogTemp,Error,TEXT("[GalaxyTraffic] Checkpoint failed; traffic suspended pending atomic save retry."));}
+        {bPersistenceBlocked=true;PersistenceRetry=0;LiveGoals.Reset();PatrolSleep.Reset();UE_LOG(LogTemp,Error,TEXT("[GalaxyTraffic] Checkpoint failed; traffic suspended pending atomic save retry."));}
         else CheckpointElapsed=0;
     }
 }
@@ -1574,5 +1607,37 @@ bool FTrafficGateRouteTest::RunTest(const FString&)
     A.GetAllRegions().clear();
     B.GetAllRegions().clear();
     return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPatrolWakeTest,"Starshatter.Traffic.PatrolWake",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FPatrolWakeTest::RunTest(const FString&)
+{
+    const FVector Start(70000.,5000.,2000.), Velocity(900.,0.,0.);
+    TArray<TPair<FVector,double>> Obstacles;
+    FVector Reference=Start;
+    for (int32 Frame=0;Frame<300;++Frame) Reference+=Velocity/60.;
+    TestTrue(TEXT("Five second coast"),PatrolWakePoint(Start,Velocity,5000,1000.,Obstacles).Equals(Reference,.001));
+    TestTrue(TEXT("No stale prediction"),PatrolWakePoint(Start,Velocity,5001,1000.,Obstacles)==Start);
+    Obstacles.Emplace(Start+Velocity*2.5,100.);
+    TestTrue(TEXT("Crossing blocked despite clear endpoints"),PatrolWakePoint(Start,Velocity,5000,1000.,Obstacles)==Start);
+    Obstacles.Reset();
+    for (int32 I=0;I<128;++I) Obstacles.Emplace(Start+FVector(I*300.,8000.,0.),100.);
+    TArray<double> Samples;
+    Samples.Reserve(256);
+    double WorstError=0.;
+    for (int32 I=1;I<=256;++I)
+    {
+        const double Begin=FPlatformTime::Seconds();
+        const FVector P=PatrolWakePoint(Start,Velocity,I*10,1000.,Obstacles);
+        Samples.Add((FPlatformTime::Seconds()-Begin)*1.e6);
+        WorstError=FMath::Max(WorstError,FVector::Dist(P,Start+Velocity*(I*.01)));
+    }
+    Samples.Sort();
+    AddInfo(FString::Printf(TEXT("Patrol wake 128 obstacles p95 %.3f us worst %.3f us max error %.6f m"),Samples[243],Samples.Last(),WorstError));
+    return TestTrue(TEXT("Clear wake path"),WorstError<.001);
 }
 #endif

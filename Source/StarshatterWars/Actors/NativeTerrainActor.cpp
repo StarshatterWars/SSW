@@ -163,6 +163,21 @@ static FName StableWeatherBiome(const FPlanetClimateSample& Next, FName Previous
     return Next.Biome;
 }
 
+static void ApplyWeatherBiome(FPlanetClimateSample& Sample, FName Previous, FName Override)
+{
+    const FName Selected=StableWeatherBiome(Sample,Previous,Override);
+    if (Selected==Sample.Biome) return;
+    Sample.Biome=Selected;
+    // Reclassify scripted storms too, even without a live front or PCG sample.
+    if (Sample.WeatherState==Weather::STORM)
+    {
+        const auto Family=HyperBiomes::Match(Selected);
+        Sample.Precipitation=!Family.HasSurfaceWeather() ? ESurfacePrecipitation::None :
+            Family.Has(HyperBiomes::EFamily::Desert) ? ESurfacePrecipitation::Sand :
+            Sample.TemperatureCelsius<=1. ? ESurfacePrecipitation::Snow : ESurfacePrecipitation::HeavyRain;
+    }
+}
+
 void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Observer,
     const FVector& RegionOrigin, double Seconds, AWorldScapeRoot* Live)
 {
@@ -214,12 +229,12 @@ void ANativeTerrainActor::UpdateSurfaceClimate(Terrain* Model, const FVector& Ob
         const FName Previous=bNewRegion || !LastSection.IsNone() ? NAME_None : Climate.Biome;
         Climate = HyperPlanetClimate::Sample(*Region, FVector2D(Observer.X, Observer.Z),
             SurfaceElevationMetres, Gradient.Size() / GradientStep);
+        LastSection=PilotArea.Biome;
+        ApplyWeatherBiome(Climate,Previous,LastSection);
         if (Live && Live->SurfaceClimateTable &&
             Live->PlayerWorldPos.ToFVector().Equals(Live->OverridedPlayerPosition,2000.))
             HyperSurfaceWeather::ApplyLocalClimate(Climate, Live->TemperatureAtPlayerPosition, Live->HumidityAtPlayerPosition);
 
-        LastSection=PilotArea.Biome;
-        Climate.Biome=StableWeatherBiome(Climate,Previous,LastSection);
         LastForecast=Region->GetWeather().State();
         HyperSurfaceWeather::ApplyForecast(Climate, Region->GetWeather());
         const auto Local=UWeatherController::LocalState(Climate,Region->GetWeather(),
@@ -538,6 +553,10 @@ bool FSSWWeatherBoundaryTest::RunTest(const FString&)
     TestEqual(TEXT("Avoid flicker"),StableWeatherBiome(C,C.NeighborBiome,NAME_None),C.NeighborBiome);
     TestEqual(TEXT("New site"),StableWeatherBiome(C,NAME_None,NAME_None),C.Biome);
     TestEqual(TEXT("Explicit area wins"),StableWeatherBiome(C,C.NeighborBiome,TEXT("Marsh")),FName(TEXT("Marsh")));
+    auto Storm=C;
+    Storm.WeatherState=Weather::STORM;
+    ApplyWeatherBiome(Storm,C.NeighborBiome,NAME_None);
+    TestTrue(TEXT("Desert storm persists at boundary"),Storm.Precipitation==ESurfacePrecipitation::Sand);
     C.NeighborWeight=.44;
     TestEqual(TEXT("Crossed"),StableWeatherBiome(C,C.NeighborBiome,NAME_None),C.Biome);
     return true;

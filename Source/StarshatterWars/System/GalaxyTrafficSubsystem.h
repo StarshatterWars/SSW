@@ -130,6 +130,8 @@ private:
     TMap<FName,FGalaxyTrafficEndpoint> Endpoints;
     TMap<FGuid,FString> LiveShips;
     TMap<FGuid,FVector> LiveGoals;
+    // Local simulation clock, never serialized or transferred to the universe service.
+    TMap<FGuid,TPair<FName,uint32>> PatrolSleep;
     const Mission* LastMission=nullptr;
     double Accumulator=0,ScheduleElapsed=0;
     double CheckpointElapsed=0,PersistenceRetry=0;

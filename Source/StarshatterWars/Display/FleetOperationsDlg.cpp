@@ -102,9 +102,9 @@ Ship* TargetedConvoy(Ship& Commander, UGameInstance* Instance)
     return Freighter->GetIFF() == 0 && RepairFreight(Commander, *Freighter, Instance) ? Freighter : nullptr;
 }
 
-bool ReflectsOrder(Instruction* Current, RadioMessageAction Action, const Ship* Target, uint32 Before)
+bool MatchesOrder(Instruction* Current, RadioMessageAction Action, const Ship* Target)
 {
-    if (!Current || Current->GetOrderRevision() == Before)
+    if (!Current)
         return false;
 
     switch (Action)
@@ -120,6 +120,11 @@ bool ReflectsOrder(Instruction* Current, RadioMessageAction Action, const Ship* 
         return Target && Current->GetRadioAction() == Action && Current->GetTarget() == Target;
     default: return Current->GetRadioAction() == Action;
     }
+}
+
+bool ReflectsOrder(Instruction* Current, RadioMessageAction Action, const Ship* Target, uint32 Before)
+{
+    return Current && Current->GetOrderRevision()!=Before && MatchesOrder(Current,Action,Target);
 }
 }
 
@@ -395,17 +400,20 @@ FReply UFleetOperationsDlg::IssueOrder(RadioMessageAction Action, bool bEscortCo
         const bool bConfirmed = ReflectsOrder(Active, Action, AttackTarget ? AttackTarget : EscortTarget, Before);
         const bool bShape = Action == RadioMessageAction::GO_BOX || Action == RadioMessageAction::GO_DIAMOND ||
             Action == RadioMessageAction::GO_TRAIL || Action == RadioMessageAction::GO_SPREAD;
+        const bool bRepeat = !bConfirmed && !bShape && Active && Active->GetOrderRevision()==Before &&
+            Action!=RadioMessageAction::RESUME_MISSION && Active->GetStatus()<=INSTRUCTION_STATUS::ACTIVE &&
+            MatchesOrder(Active,Action,AttackTarget ? AttackTarget : EscortTarget);
         if (bShape && bConfirmed && Active) Active->SetIntervalScale(FormationInterval);
         const bool bTrack = !bShape && bConfirmed && Active && Active->GetRadioAction() == Action &&
             Active->GetOrderRevision() != Before && Active->GetStatus() <= INSTRUCTION_STATUS::ACTIVE;
         Issued.Insert(FIssuedOrder{Member->GetHullId(), Member->GetIdentity(), Active ? Active->GetOrderRevision() : 0, Action,
             FString::Printf(TEXT("%s UTC  %hs  %hs  %s"), *FDateTime::UtcNow().ToString(TEXT("%H:%M:%S")),
-                Member->GetName(), RadioMessage::ActionName(Action), bConfirmed ? TEXT("acknowledged") : TEXT("sent")),
+                Member->GetName(), RadioMessage::ActionName(Action), bConfirmed ? TEXT("acknowledged") : bRepeat ? TEXT("already active") : TEXT("sent")),
             bTrack ? FString() : FString(TEXT("no completion report"))}, 0);
         if (Issued.Num() > 64) Issued.Pop();
         Acknowledged += bConfirmed ? 1 : 0;
         LatestShipOrders.Add(Member->GetIdentity(), FString::Printf(TEXT("%hs (%s)"), RadioMessage::ActionName(Action),
-            bConfirmed ? TEXT("acknowledged") : TEXT("awaiting confirmation")));
+            bConfirmed ? TEXT("acknowledged") : bRepeat ? TEXT("already active") : TEXT("awaiting confirmation")));
     }
     const FString OrderName = bEscortConvoy ? FString::Printf(TEXT("Escort %hs"), EscortTarget->GetName())
         : FString(UTF8_TO_TCHAR(RadioMessage::ActionName(Action)));
@@ -1245,6 +1253,8 @@ bool FSSWFleetReceiptTest::RunTest(const FString&)
     Order.SetTarget(&A);
     Order.SetRadioAction(Attack);
     const uint32 Before = Order.GetOrderRevision();
+    TestTrue(TEXT("Already active on A"), MatchesOrder(&Order, Attack, &A));
+    TestFalse(TEXT("Different target cannot be a repeat"), MatchesOrder(&Order, Attack, &B));
     TestFalse(TEXT("Dropped repeat"), ReflectsOrder(&Order, Attack, &A, Before));
     Order.SetRadioAction(Attack);
     TestFalse(TEXT("Wrong target even on new revision"), ReflectsOrder(&Order, Attack, &B, Before));
