@@ -60,6 +60,7 @@
 #include "Brushes/SlateColorBrush.h"
 #include "MissionUIStyle.h"
 #include "Components/NativeWidgetHost.h"
+#include "Widgets/Notifications/SProgressBar.h"
 #include "Styling/CoreStyle.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInterface.h"
@@ -157,7 +158,7 @@ void UMenuDlg::BuildModernMenu()
     if (BtnPlayer) BtnPlayer->SetVisibility(ESlateVisibility::Collapsed);
     BtnPlayer=nullptr;BtnMulti=nullptr;BtnOptions=nullptr;
     if (Tactical) Tactical->SetVisibility(ESlateVisibility::Collapsed);
-    BtnTac=nullptr;BtnQuit=nullptr;
+    BtnTac=nullptr;BtnQuit=Exit?Exit:NewButton(TEXT("BtnQuit"));
     BtnFreeMode = nullptr;
     BtnTestMission = nullptr;
     const auto PlaceAction=[this,&Place](UButton* Button,const TCHAR* Icon,const FText& Tooltip,float X,float Y,float Width)
@@ -173,16 +174,34 @@ void UMenuDlg::BuildModernMenu()
         Size->SetHeightOverride(IconSize);
         Size->SetContent(Image);
         Size->SetVisibility(ESlateVisibility::HitTestInvisible);
-        Button->SetContent(Size);
-        if(auto* Slot=Cast<UButtonSlot>(Size->Slot))
+        const bool bPlay = Button == BtnStart;
+        UWidget* Content = Size;
+        if (bPlay)
+        {
+            auto* Layers = WidgetTree->ConstructWidget<UOverlay>();
+            Layers->SetVisibility(ESlateVisibility::HitTestInvisible);
+            auto* Fill = WidgetTree->ConstructWidget<UNativeWidgetHost>(UNativeWidgetHost::StaticClass(), TEXT("SSWMenu_PlayFill"));
+            Fill->SetVisibility(ESlateVisibility::HitTestInvisible);
+            Fill->ForceVolatile(true);
+            auto* Track = Layers->AddChildToOverlay(Fill);
+            Track->SetHorizontalAlignment(HAlign_Fill);
+            Track->SetVerticalAlignment(VAlign_Fill);
+            Track->SetPadding(FMargin(19.f, 20.f));
+            auto* Symbol = Layers->AddChildToOverlay(Size);
+            Symbol->SetHorizontalAlignment(HAlign_Center);
+            Symbol->SetVerticalAlignment(VAlign_Center);
+            Content = Layers;
+        }
+        Button->SetContent(Content);
+        if(auto* Slot=Cast<UButtonSlot>(Content->Slot))
         {
             Slot->SetPadding(FMargin(0));
-            Slot->SetHorizontalAlignment(HAlign_Center);
-            Slot->SetVerticalAlignment(VAlign_Center);
+            Slot->SetHorizontalAlignment(bPlay ? HAlign_Fill : HAlign_Center);
+            Slot->SetVerticalAlignment(bPlay ? VAlign_Fill : VAlign_Center);
         }
     };
     PlaceAction(BtnStart,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_Play_256x256.T_Play_256x256"),INVTEXT("Play Game"),1332,284,320);
-    Label(TEXT("PLAY GAME"),18,White,1332,429,320,36,true)->SetJustification(ETextJustify::Center);
+    PlaceAction(BtnQuit,TEXT("/Game/ProIconPack/Textures/Generic_Icons/256x256/T_OnOff_256x256.T_OnOff_256x256"),INVTEXT("Exit Game"),1412,433,160);
     Label(TEXT("ACTIVE CAMPAIGN"),12,Cyan,1272,562,440,22);
     CampaignIdentityText=Label(TEXT("NO ACTIVE CAMPAIGN"),19,White,1272,587,440,28);
     CampaignTimeText=Label(TEXT("Day 01 00:00:00"),12,Muted,1272,616,440,22);
@@ -397,6 +416,21 @@ void UMenuDlg::NativeConstruct()
     Super::NativeConstruct();
 
     BuildModernMenu();
+    // Native widget hosts release their Slate content when the menu leaves the viewport.
+    if (auto* Fill = Cast<UNativeWidgetHost>(WidgetTree->FindWidget(TEXT("SSWMenu_PlayFill"))))
+    {
+        const double StartTime = FPlatformTime::Seconds();
+        Fill->SetContent(SNew(SProgressBar)
+            .BackgroundImage(FCoreStyle::Get().GetBrush("NoBrush"))
+            .FillImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+            .FillColorAndOpacity(FSlateColor(FLinearColor(.04f, .93f, .42f, .34f)))
+            .BarFillType(EProgressBarFillType::LeftToRight)
+            .BorderPadding(FVector2D::ZeroVector)
+            .Percent_Lambda([StartTime]() -> TOptional<float>
+            {
+                return static_cast<float>(FMath::Fmod(FPlatformTime::Seconds() - StartTime, 2.4) / 2.4);
+            }));
+    }
     BindUMGDelegates();
     ApplyModernActionStyles();
     // Cache legacy singletons (fine to do here)
@@ -781,7 +815,8 @@ void UMenuDlg::EnableMenuButtons(bool bEnable)
    -------------------------------------------------------------------- */
 void UMenuDlg::ApplyMenuGating()
 {
-    // The launcher owns the other modes. Escape still opens the quit prompt.
+    // The launcher owns the other modes. Both Exit and Escape open the quit prompt.
     SetButtonEnabled(BtnStart, true);
+    SetButtonEnabled(BtnQuit, true);
 
 }

@@ -16,6 +16,8 @@
 #include "Components/HorizontalBox.h"
 #include "Components/VerticalBox.h"
 #include "Components/TextBlock.h"
+#include "Components/Overlay.h"
+#include "Components/NativeWidgetHost.h"
 #include "Components/EditableTextBox.h"
 #include "Components/ComboBoxString.h"
 #include "Components/Image.h"
@@ -186,13 +188,30 @@ bool FFirstRunPresentationTest::RunTest(const FString& Parameters)
     Menu->WidgetTree->GetAllWidgets(MenuWidgets);
     int32 VisibleActions = 0;
     for (const UWidget* Widget : MenuWidgets)
-        if (Widget && Widget->IsA<UButton>() && Widget->IsVisible()) ++VisibleActions;
-    TestEqual(TEXT("Only Play Game appears on the main menu"), VisibleActions, 1);
     {
-        auto* Button = Cast<UButton>(Menu->WidgetTree->FindWidget(TEXT("BtnStart")));
-        if (!TestNotNull(TEXT("Play Game exists"), Button)) return false;
-        TestTrue(TEXT("Play Game is visible and enabled"), Button->IsVisible() && Button->GetIsEnabled());
-        const auto* IconBox=Cast<USizeBox>(Button->GetContent());
+        if (Widget && Widget->IsA<UButton>() && Widget->IsVisible()) ++VisibleActions;
+        if (const auto* Text = Cast<UTextBlock>(Widget))
+            TestFalse(TEXT("No permanent Play caption"), Text->GetText().ToString().Equals(TEXT("PLAY GAME"), ESearchCase::IgnoreCase));
+    }
+    TestEqual(TEXT("Only Play and Exit appear on the main menu"), VisibleActions, 2);
+    double PlayBottom = 0.;
+    for (const TCHAR* Name : {TEXT("BtnStart"), TEXT("BtnQuit")})
+    {
+        auto* Button = Cast<UButton>(Menu->WidgetTree->FindWidget(Name));
+        if (!TestNotNull(Name, Button)) return false;
+        TestTrue(TEXT("Action is visible and enabled"), Button->IsVisible() && Button->GetIsEnabled());
+        UWidget* Content = Button->GetContent();
+        const bool bPlay = Button->GetFName() == FName(TEXT("BtnStart"));
+        if (bPlay)
+        {
+            auto* Layers = Cast<UOverlay>(Content);
+            if (!TestNotNull(TEXT("Play has a layered background"), Layers)) return false;
+            auto* Fill = Cast<UNativeWidgetHost>(Layers->GetChildAt(0));
+            TestTrue(TEXT("Animated fill is behind the icon and does not take input"),
+                Fill && Fill->GetVisibility() == ESlateVisibility::HitTestInvisible);
+            Content = Layers->GetChildAt(1);
+        }
+        const auto* IconBox=Cast<USizeBox>(Content);
         const auto* Icon=IconBox?Cast<UImage>(IconBox->GetContent()):nullptr;
         TestTrue(TEXT("Menu actions contain a packaged image resource"),Icon&&Icon->GetBrush().GetResourceObject());
         const auto* Background=Button->GetStyle().Normal.GetResourceObject();
@@ -202,9 +221,10 @@ bool FFirstRunPresentationTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("Icon action keeps its existing click route"),Button->OnClicked.IsBound());
         const auto* Slot=Cast<UCanvasPanelSlot>(Button->Slot);
         if(!TestNotNull(TEXT("Icon action has a menu layout slot"),Slot))return false;
-        TestTrue(TEXT("Play is centered in the operations column"),
+        TestTrue(TEXT("Action is centered in the operations column"),
             FMath::IsNearlyEqual(Slot->GetPosition().X + Slot->GetSize().X * .5, 1492.0));
-        TestTrue(TEXT("Play leaves space for its caption"), Slot->GetPosition().Y + Slot->GetSize().Y < 429.);
+        if (bPlay) PlayBottom = Slot->GetPosition().Y + Slot->GetSize().Y;
+        else TestTrue(TEXT("Exit is below Play with a separate hit area"), PlayBottom > 0. && Slot->GetPosition().Y > PlayBottom);
     }
     if (GUsingNullRHI) {
         auto VerifyAsset=[&](UButton* Button,const TCHAR* Path){
