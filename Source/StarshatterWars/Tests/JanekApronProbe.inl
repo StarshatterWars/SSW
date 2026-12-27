@@ -92,7 +92,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 {TEXT("Freight"),{38,-83,1.72},{38,-71,1.72},{44,-72,1.2}},
                 {TEXT("Apron"),{18,29,1.72},{28,29,1.72},{40,10,2}}
             };
-            // Short high-rate sample at one stop for thermally constrained runs.
+            // Keep the full walking distance at a single stop, including shelter transitions.
             static const int32 SingleStop=[]()
             {
                 int32 Index=-1;
@@ -112,7 +112,8 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 Previous=Now;
                 return true;
             }
-            const FVector Eye=FMath::Lerp(Stop.From,Stop.To,FMath::Clamp(T/7.,0.,1.));
+            constexpr double WalkSeconds=7.;
+            const FVector Eye=FMath::Lerp(Stop.From,Stop.To,FMath::Clamp(T/WalkSeconds,0.,1.));
             const auto& Basis=Frame->GetComponentTransform();
             Camera->SetActorLocationAndRotation(Basis.TransformPosition(Eye*100.),FRotationMatrix::MakeFromXZ(
                 Basis.TransformVectorNoScale(Stop.Look-Eye),Basis.GetUnitAxis(EAxis::Z)).Rotator());
@@ -122,7 +123,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             {
                 if (Previous) Samples+=FString::Printf(TEXT("%s,%.5f\n"),Stop.Name,(Now-Previous)*1000.);
                 Previous=Now;
-                if (T>=(SingleStop>=0 ? 2.5 : 7.))
+                if (T>=WalkSeconds)
                 {
                     Shot=true;
                     if (SingleStop>=0) PC->ConsoleCommand(TEXT("t.MaxFPS 15"));
@@ -132,7 +133,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                         FString::Printf(TEXT("Janek_%s.png"),Stop.Name)),false,false);
                 }
             }
-            if (T>=(SingleStop>=0 ? 3.5 : 8.) && Shot && !FScreenshotRequest::IsScreenshotRequested())
+            if (T>=WalkSeconds+1. && Shot && !FScreenshotRequest::IsScreenshotRequested())
             {
                 Shot=false;
                 Previous=Start=0.;
