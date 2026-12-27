@@ -54,9 +54,31 @@ Isolated launcher, 1920x1080 SM6, 100% resolution, 72 FPS cap. Each walk runs fo
 
 Captures under Saved/Automation/REA8-play/janek-20261228- with the suffix above. Run 003037 stopped at the 63 C guard before completion and is excluded. Six headless checks passed. Packaged verification remains separate.
 
+## Packaged Janek verification 20261227-194218Z
+
+Windows Development package from 77154a96f, isolated QA launcher. Offscreen 1080p SM6, virtual shadows enabled, 72 FPS cap. Each moving camera route ran for seven seconds with at least two minutes between runs. Combined includes the stationary cap transition. Capture folders use Saved/Automation/REA8-play/janek-20261228- followed by the suffix.
+
+| Route | Frames | Frame p95 ms | Render p95 ms | Within budget | Combined | Peak C | Capture |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| GroundCrew | 504 | 15.32 | 11.22 | 98.61% | 98.38% | 59 | 010454 |
+| LargeShelter | 504 | 14.60 | 8.66 | 99.40% | 99.46% | 59 | 010656 |
+| GroundCrew | 504 | 14.22 | 8.46 | 99.60% | 98.18% | 60 | 010928 |
+| Tower | 504 | 14.81 | 11.07 | 99.01% | 96.70% | 57 | 011215 |
+| Control | 504 | 14.77 | 10.64 | 99.80% | 99.64% | 61 | 011444 |
+| Exit | 504 | 14.56 | 8.74 | 99.21% | 98.00% | 58 | 011722 |
+| Freight | 504 | 14.68 | 8.59 | 99.21% | 97.83% | 58 | 012000 |
+| Apron | 502 | 14.81 | 9.08 | 98.41% | 96.15% | 58 | 012238 |
+| HeavyHangar | 504 | 14.44 | 7.86 | 99.40% | 98.00% | 61 | 012516 |
+| LightHangar | 504 | 14.68 | 8.77 | 99.21% | 98.19% | 59 | 012754 |
+| ReadyRoom | 503 | 15.06 | 10.95 | 98.81% | 97.29% | 60 | 013032 |
+| RepairBay | 504 | 14.77 | 9.76 | 99.80% | 98.19% | 60 | 013310 |
+| Generators | 504 | 14.60 | 7.68 | 99.60% | 97.45% | 59 | 013550 |
+
+Initial packaged walks passed on default buffers. One additional ground crew launch (010126) failed before measurement with DXGI_ERROR_DEVICE_HUNG. The NVIDIA dump identified a read page fault with CullPerPageDrawCommandsCs active. The table uses ordinary GPU Scene buffers via isolated Engine.ini, matching the new Windows setting. Direct NVML sensor polling replaced repeated nvidia-smi calls. No fault recurred in these runs. Causality remains unconfirmed. Confirm the setting in the next clean package without the profile override. These camera checks do not verify surface collision or the player departure sequence.
+
 ## Remaining checks in order
 
-- [ ] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
+- [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
 - [ ] Verify the sheltered ground departure sequence with each Alliance fighter, attack craft and LCA. Tow the uncrewed aircraft to the apron, uncouple, board, taxi under pilot control, then use the existing runway launch.
 - [ ] Validate both sides of relay loss and replacement, timed supply escort with partial unloading, and airfield capture and repair. Check operations messages, briefing criteria, save and reload, and debrief outcomes in gameplay.
 - [ ] Verify rain, heat, cold and illness overlays under the appropriate player conditions.
