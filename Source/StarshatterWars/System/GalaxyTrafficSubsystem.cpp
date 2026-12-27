@@ -24,6 +24,8 @@
 #include "Sim.h"
 #include "Ship.h"
 #include "ShipDesign.h"
+#include "Terrain.h"
+#include "../../../EconomyServer/include/ssw/freight_identity.hpp"
 #include "ShipDesignRegistry.h"
 #include "SimRegion.h"
 #include "StarSystem.h"
@@ -68,6 +70,43 @@ bool IsRepairHaulOffer(const FGalaxyTrafficJourney& Trip,const FS_PlayerGameInfo
     return Depot && Trip.DestinationInventory==RepairAI::Depot(Fleet,Faction,Depot->System);
 }
 FName NodeKey(FName System,FName Region){return FName(*(System.ToString()+TEXT("/")+Region.ToString()));}
+bool LocalFreightLeg(const FGalaxyTrafficJourney& Job)
+{
+    return !Job.bPatrol && Job.IsCargo() && Job.ServerRoute.Num()==2 &&
+        Job.ServerRoute[0].ToString().Contains(TEXT("/")) && Job.ServerRoute[1].ToString().Contains(TEXT("/"));
+}
+
+void ApplyFreightIdentity(FGalaxyTrafficJourney& Job)
+{
+    if (!Job.Id.IsValid() || Job.bPatrol || !Job.IsCargo()) return;
+    if (Job.HullId.IsValid() && !Job.ShipName.IsEmpty()) return;
+    const auto Identity=ssw::freight::for_journey(TCHAR_TO_UTF8(*Job.Id.ToString(EGuidFormats::Digits)));
+    FGuid::ParseExact(UTF8_TO_TCHAR(Identity.hull.c_str()),EGuidFormats::Digits,Job.HullId);
+    Job.ShipName=UTF8_TO_TCHAR(Identity.name.c_str());
+}
+
+// Map the two local mining legs to their physical sectors. Warehouse names
+// denote a planet's orbital region, not an additional jump-gate destination.
+bool BindLocalFreight(FGalaxyTrafficJourney& Job,const TMap<FName,FGalaxyTrafficSector>& Graph)
+{
+    if (!LocalFreightLeg(Job)) return false;
+    FString A=Job.ServerRoute[0].ToString(),B=Job.ServerRoute[1].ToString();
+    const bool Warehouse=B.RemoveFromEnd(TEXT(" Orbital Warehouse"));
+    const auto* From=Graph.Find(FName(*A));
+    const auto* To=Graph.Find(FName(*B));
+    // A virtual warehouse without its own orbit (Rhomin) stays at the
+    // transfer terminal. Never synthesize a sector or cross a system link.
+    if (!To && From && Warehouse && !From->bSurface && B.StartsWith(From->System.ToString()+TEXT("/"))) To=From;
+    if (!From || !To || From->System!=To->System || To->bSurface) return false;
+    Job.Route={From->Id,To->Id};
+    // The universe service uses 120 seconds for surface lift and 180 for transfer.
+    Job.RouteIndex=Job.Phase==EGalaxyTrafficPhase::Traveling && Job.Remaining<=(From->bSurface?60.:90.) ? 1 : 0;
+    Job.CurrentSector=Job.Route[Job.RouteIndex];
+    Job.Origin=FName(*(Job.CurrentSector.ToString()+TEXT("/TransitA")));
+    Job.Destination=FName(*(Job.CurrentSector.ToString()+TEXT("/TransitB")));
+    return true;
+}
+
 // Both the scene graph and the headless graph must enter a neighboring
 // system through its actual destination region. Preserve local travel.
 void ConnectTrafficSectors(TMap<FName,FGalaxyTrafficSector>& Sectors, const TMap<FName,StarSystem*>& Systems)
@@ -261,7 +300,7 @@ void UGalaxyTrafficSubsystem::BuildGraph(Sim& Simulation)
         }
     }
     // Include instantiated regions too: authored surface/mission sectors may not
-    // appear in the all-orbits table. They remain abstract if atmospheric.
+    // appear in the all-orbits table. Only registered lift routes use airspace.
     for(ListIter<SimRegion> Iter=Simulation.GetRegions();++Iter;)
         if(auto* Region=Iter.value();Region && Region->GetSystem())
         {FGalaxyTrafficSector Node;Node.Id=SectorKey(Region);Node.System=FName(UTF8_TO_TCHAR(Region->GetSystem()->GetName()));Node.Region=FName(UTF8_TO_TCHAR(Region->GetName()));Node.bSurface=Region->IsAirSpace();Node.Affiliation=Region->GetSystem()->GetAffiliation();Sectors.FindOrAdd(Node.Id)=Node;}
@@ -415,13 +454,12 @@ void UGalaxyTrafficSubsystem::Despawn(Sim& Simulation,FGuid Id)
         }
         Simulation.DestroyShip(Craft);
     }
-    LiveShips.Remove(Id);LiveGoals.Remove(Id);
+    LiveShips.Remove(Id);LiveGoals.Remove(Id);LiveArrivals.Remove(Id);
 }
 void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job,FEconomyState& Economy)
 {
-    // Server sector routes can include ground pickup and virtual warehouse endpoints.
-    // Only ordinary orbital freight currently has a live flight path.
-    if (!Job.ServerRoute.IsEmpty() && Job.ServerRoute[0].ToString().Contains(TEXT("/"))) return;
+    const bool LocalLeg=LocalFreightLeg(Job);
+    if (LocalLeg && (!Simulation.HasSimulationAuthority() || !Job.HullId.IsValid() || Job.ShipName.IsEmpty())) return;
     auto* Players=GetGameInstance()?GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>():nullptr;if(!Players)return;
     const auto& Haul=Players->GetPlayerInfo().RepairHaul;
     if (Haul.IsActive() && Haul.JourneyId==Job.Id && (Haul.ServiceJourney.IsEmpty() || Haul.bPickupConfirmed))
@@ -429,8 +467,8 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     int32 Existing=0;for(const auto& Pair:LiveShips)for(const auto& Row:Players->GetPlayerInfo().Traffic.Journeys)if(Row.Id==Pair.Key && Row.bPatrol==Job.bPatrol)++Existing;
     if(Existing>=(Job.bPatrol?PatrolBudget:ActiveBudget) || LiveShips.Contains(Job.Id) || Job.IsFinished())return;
     if(Job.bPatrol && (!Simulation.GetMission() || !TrafficAI::PatrolAllowed(Simulation.GetMission()->IsFreeFlight(),Cast<USSWGameInstance>(GetGameInstance())->IsTrainingTestSession(),Simulation.IsNetworked(),false)))return;
-    const auto* Node=Sectors.Find(Job.CurrentSector);if(!Node || Node->bSurface)return;
-    auto* Region=Simulation.FindRegion(Node->Region.ToString());if(!Region || Region->IsAirSpace() || SectorKey(Region)!=Node->Id)return;
+    const auto* Node=Sectors.Find(Job.CurrentSector);if(!Node || (Node->bSurface && !LocalLeg))return;
+    auto* Region=Simulation.FindRegion(Node->Region.ToString());if(!Region || Region->IsAirSpace()!=Node->bSurface || SectorKey(Region)!=Node->Id)return;
     bool Visible=Region==Simulation.GetActiveRegion();
     for(ListIter<Ship> Ships=Region->GetShips();++Ships;)Visible|=Ships->HasNetworkPilot();
     if(!Visible)return;
@@ -443,11 +481,12 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
         else if (Source && Destination && Source->System == Destination->System && Job.Quantity * Job.UnitTonnes <= 48.0)
             DesignId = TEXT("ZodiacCargo");
     }
+    if (LocalLeg) DesignId=TEXT("ZodiacCargo");
     ShipDesign* Design = ShipDesignRegistry::FindLegacy(DesignId);
     if (!Design) return;
     const FString LegacyName=(Job.bPatrol?TEXT("Patrol ")+Job.PilotName+TEXT(" "):FString(TEXT("Traffic ")))+Job.Id.ToString(EGuidFormats::Digits).Left(12);
     if(!Job.HullId.IsValid())Job.HullId=FHullRegistry::Allocate();
-    if(!GeneratedNames)
+    if(Job.ShipName.IsEmpty() && !GeneratedNames)
     {
         GeneratedNames=MakeUnique<FGeneratedShipNames>();FString Error;
         if(!GeneratedNames->Load(FPaths::ProjectContentDir()/TEXT("GameData/Ships/generated_ship_names.json"),Error))
@@ -460,8 +499,10 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     }
     const FString Name=Job.ShipName;
     auto* ExistingHull=Simulation.FindShipByHullId(Job.HullId);
-    if(!ExistingHull)ExistingHull=Simulation.FindShip(TCHAR_TO_UTF8(*LegacyName));
+    const bool Shared=SSWEconomyAuthority::RequiresService() && Job.IsCargo() && !Job.bPatrol;
+    if(!ExistingHull && !Shared)ExistingHull=Simulation.FindShip(TCHAR_TO_UTF8(*LegacyName));
     if(!ExistingHull)ExistingHull=Simulation.FindShip(TCHAR_TO_UTF8(*Name));
+    if(Shared && ExistingHull && ExistingHull->GetHullId()!=Job.HullId)return;
     if(auto* Restored=ExistingHull)
     {
         if(Restored!=Simulation.GetPlayerShip() && !Restored->HasNetworkPilot() && Restored->Design()==Design && Restored->GetRegion()==Region && !Restored->IsDead() && !Restored->IsDying())
@@ -472,6 +513,7 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     const auto* VisibleGoal=Endpoints.Find(Job.Phase==EGalaxyTrafficPhase::Waiting || Job.Phase==EGalaxyTrafficPhase::Loading?Job.Origin:Job.Destination);
     if(!VisibleGoal || (VisibleGoal->bPhysical && !StationAt(Simulation,*VisibleGoal)))return;
     FVector Center=Job.CurrentSector==From->Sector?From->Location:FVector(30000,8000,0);
+    if(LocalLeg) Center=FVector::ZeroVector;
     TArray<TPair<FVector,double>> Obstacles;
     for(ListIter<Ship> Ships=Region->GetShips();++Ships;)if(Ships.value())Obstacles.Emplace(Ships->GetLocation(),Ships->GetNavigationHullRadius());
     for(ListIter<Asteroid> Rocks=Region->GetRoids();++Rocks;)if(Rocks.value())Obstacles.Emplace(Rocks->GetLocation(),Rocks->GetRadius());
@@ -490,6 +532,14 @@ void UGalaxyTrafficSubsystem::Realize(Sim& Simulation,FGalaxyTrafficJourney& Job
     {
         const double Angle=(Attempt+Job.Id.A%12)*PI/6;
         Point=Center+FVector(FMath::Cos(Angle)*18000,5000,FMath::Sin(Angle)*18000);
+        if (Node->bSurface)
+        {
+            auto* Ground=Region->GetTerrain();
+            if (!Ground) return;
+            const double Floor=Ground->Height(Point.X,Point.Z);
+            if (!FMath::IsFinite(Floor)) continue;
+            Point.Y=Floor+5000.;
+        }
         if(TrafficAI::SafeAnchor(Point,FMath::Max(1000.0,double(Design->radius)),Obstacles) &&
             (!Simulation.GetPlayerShip() || FVector::DistSquared(Point,Simulation.GetPlayerShip()->GetLocation())>FMath::Square(12000.0))) {Safe=true;break;}
     }
@@ -548,7 +598,7 @@ void UGalaxyTrafficSubsystem::UpdateLive(Sim& Simulation,FGalaxyTrafficState& Tr
                 }
                 if (PatrolSleep.Num()<256) PatrolSleep.Add(Job.Id,TPair<FName,uint32>(Job.CurrentSector,Game::GetGameTime()));
             }
-            if(Job.bPatrol || SSWEconomyAuthority::MayAdvanceLocally())Despawn(Simulation,Job.Id);
+            if(Job.bPatrol || LocalFreightLeg(Job) || SSWEconomyAuthority::MayAdvanceLocally())Despawn(Simulation,Job.Id);
             else{Craft->SetAutoNav(false);Craft->StopScriptedMotion();}
             continue;
         }
@@ -561,6 +611,18 @@ void UGalaxyTrafficSubsystem::UpdateLive(Sim& Simulation,FGalaxyTrafficState& Tr
         {Craft->SetAutoNav(false);TransportAI::FlyToRegion(*Craft,*Region,Seconds);continue;}
         const bool bMedical = Job.SupportMission == EGalaxySupportMission::MedicalEvacuation;
         FVector Destination = Goal(Simulation, *Endpoint, *Craft);
+        if (LocalFreightLeg(Job))
+        {
+            // Keep the surface shuttle clear of the installation. Hand off to
+            // the orbital segment on the next server snapshot, never by warp.
+            Destination=FVector(2500.,Pickup?2500.:12000.,-2500.);
+            if (auto* Ground=Region->GetTerrain())
+            {
+                const double Floor=Ground->Height(Destination.X,Destination.Z);
+                if (!FMath::IsFinite(Floor)) continue;
+                Destination.Y+=Floor;
+            }
+        }
         if (bMedical)
         {
             const FGuid TargetId = Job.bSupportPickupReached ? Job.SupportRecoveryHull : Job.SupportPickupHull;
@@ -1154,7 +1216,19 @@ void UGalaxyTrafficSubsystem::RunManagement()
 }
 void UGalaxyTrafficSubsystem::Tick(float DeltaSeconds)
 {
-    if(UFractalVerseSubsystem::ProcessRole()!=EFractalVerseRole::Disabled || IsRunningCommandlet() || !GetWorld())return;
+    if(IsRunningCommandlet() || !GetWorld())return;
+    const auto Role=UFractalVerseSubsystem::ProcessRole();
+    if (Role!=EFractalVerseRole::Disabled)
+    {
+        // Only the authoritative simulation moves projected hulls. Never start
+        // the local economy scheduler or run traffic on replicated clients.
+        if (Role!=EFractalVerseRole::Server || LiveShips.IsEmpty() || GetWorld()->IsPaused()) return;
+        auto* ServerSim=Sim::GetSim();
+        auto* Pilot=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
+        if (ServerSim && ServerSim->HasSimulationAuthority() && ServerSim->GetMission() && Pilot && Pilot->HasLoaded())
+            UpdateLive(*ServerSim,Pilot->GetMutablePlayerInfo().Traffic,Pilot->GetEconomy(),DeltaSeconds);
+        return;
+    }
     if(!GetWorld()->GetTimerManager().IsTimerActive(ManagementTimer) && !bManagementRunning)ScheduleManagement();
     auto* Simulation=Sim::GetSim();const auto* Director=Starshatter::GetInstance();
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();
@@ -1531,11 +1605,40 @@ void UGalaxyTrafficSubsystem::ApplyExternalTraffic(FGalaxyTrafficState&& Incomin
         Previous.Add(Current.Journeys[Row].Id,Row);
     for(auto& J:Incoming.Journeys)
     {
+        ApplyFreightIdentity(J);
+        const bool LocalLeg=LocalFreightLeg(J);
+        if (LocalLeg && !BindLocalFreight(J,Sectors))
+        {
+            J.CurrentSector=NAME_None;
+            J.Origin=J.Destination=NAME_None;
+        }
         if(const auto* Row=Previous.Find(J.Id))
         {
-            const auto* Old=&Current.Journeys[*Row];
-            J.HullId=Old->HullId;J.ShipName=Old->ShipName;J.CurrentSector=Old->CurrentSector;J.RouteIndex=Old->RouteIndex;J.Route=Old->Route;J.Origin=Old->Origin;J.Destination=Old->Destination;}
-        if (!J.ServerRoute.IsEmpty() && J.ServerRoute[0].ToString().Contains(TEXT("/"))) continue;
+            const auto& Old=Current.Journeys[*Row];
+            if (J.Phase!=Old.Phase) LiveArrivals.Remove(J.Id);
+            if (!LocalLeg)
+            {
+                J.CurrentSector=Old.CurrentSector;
+                J.RouteIndex=Old.RouteIndex;
+                J.Route=Old.Route;
+                J.Origin=Old.Origin;
+                J.Destination=Old.Destination;
+            }
+            if (Simulation && LiveShips.Contains(J.Id) &&
+                (J.HullId!=Old.HullId || J.ShipName!=Old.ShipName || J.CurrentSector!=Old.CurrentSector))
+            {
+                auto* Craft=Simulation->FindShip(TCHAR_TO_UTF8(*LiveShips.FindChecked(J.Id)));
+                if (Craft && SSWTrafficThreat::NeedsSimulation(*Craft))
+                {
+                    J.CurrentSector=Old.CurrentSector;
+                    J.RouteIndex=Old.RouteIndex;
+                    J.Origin=Old.Origin;
+                    J.Destination=Old.Destination;
+                }
+                else Despawn(*Simulation,J.Id);
+            }
+        }
+        if (LocalLeg) continue;
         if(const auto* From=Endpoint(J.SourceInventory))if(const auto* To=Endpoint(J.DestinationInventory))
         {J.Origin=From->Id;J.Destination=To->Id;if(J.Route.IsEmpty())J.Route=TrafficAI::Route(Sectors,From->Sector,To->Sector);if(J.CurrentSector.IsNone())J.CurrentSector=From->Sector;}
     }
@@ -1566,11 +1669,64 @@ void UGalaxyTrafficSubsystem::ReportExternalTraffic(TFunctionRef<void(FGuid,bool
 {
     auto* Players=GetGameInstance()->GetSubsystem<UStarshatterPlayerSubsystem>();auto* Simulation=Sim::GetSim();if(!Players||!Simulation)return;
     for(const auto& J:Players->GetPlayerInfo().Traffic.Journeys)if(!J.bPatrol && !J.IsFinished())if(const auto* Name=LiveShips.Find(J.Id))
-    {auto* Craft=Simulation->FindShip(TCHAR_TO_UTF8(**Name));Report(J.Id,!Craft||Craft->IsDead()||Craft->IsDying(),LiveArrivals.Contains(J.Id),J.Phase);}
+    {
+        auto* Craft=Simulation->FindShip(TCHAR_TO_UTF8(**Name));
+        // A local waypoint is only a visual leg, never proof of delivery.
+        // Let the service clock own pickup, transfer and final settlement.
+        if (LocalFreightLeg(J) && (!Craft || (!Craft->IsDead() && !Craft->IsDying()))) continue;
+        Report(J.Id,!Craft||Craft->IsDead()||Craft->IsDying(),LiveArrivals.Contains(J.Id),J.Phase);
+    }
 }
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSharedFreightTest,"Starshatter.Traffic.SharedFreight",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FSharedFreightTest::RunTest(const FString&)
+{
+    FGalaxyTrafficJourney A;
+    A.Id=FGuid(100,200,300,400);
+    A.Item=TEXT("Ore");
+    A.ServerRoute={FName(TEXT("Jarnell/Synad Mining Site")),FName(TEXT("Jarnell/Synad Mining Transfer Station"))};
+    auto B=A;
+    ApplyFreightIdentity(A);
+    ApplyFreightIdentity(B);
+    TestTrue(TEXT("Legacy server yields same hull on two clients"),A.HullId.IsValid() && A.HullId==B.HullId && A.HullId!=A.Id);
+    TestTrue(TEXT("Stable freighter name"),!A.ShipName.IsEmpty() && A.ShipName==B.ShipName);
+    B.HullId=FGuid(1,2,3,4);
+    B.ShipName=TEXT("Server ship");
+    ApplyFreightIdentity(B);
+    TestTrue(TEXT("Explicit service identity wins"),B.HullId==FGuid(1,2,3,4) && B.ShipName==TEXT("Server ship"));
+    TMap<FName,FGalaxyTrafficSector> Graph;
+    const FName Planet(TEXT("Jarnell/Adonis"));
+    for (const auto Id:{A.ServerRoute[0],A.ServerRoute[1],Planet})
+    {
+        auto& Sector=Graph.Add(Id);
+        Sector.Id=Id;
+        Sector.System=TEXT("Jarnell");
+        Sector.bSurface=Id==A.ServerRoute[0];
+    }
+    A.Phase=EGalaxyTrafficPhase::Loading;
+    TestTrue(TEXT("Pickup in surface region"),BindLocalFreight(A,Graph) && A.CurrentSector==A.ServerRoute[0]);
+    A.Phase=EGalaxyTrafficPhase::Traveling;
+    A.Remaining=61;
+    TestTrue(TEXT("Ascending shuttle stays at surface"),BindLocalFreight(A,Graph) && A.RouteIndex==0);
+    A.Remaining=60;
+    TestTrue(TEXT("Lift enters transfer orbit"),BindLocalFreight(A,Graph) && A.CurrentSector==A.ServerRoute[1]);
+    A.ServerRoute[0]=A.ServerRoute[1];
+    A.ServerRoute[1]=TEXT("Jarnell/Adonis Orbital Warehouse");
+    A.Remaining=91;
+    TestTrue(TEXT("Warehouse leg starts at transfer station"),BindLocalFreight(A,Graph) && A.RouteIndex==0);
+    A.Remaining=90;
+    TestTrue(TEXT("Warehouse maps to planet orbit"),BindLocalFreight(A,Graph) && A.CurrentSector==Planet);
+    TestTrue(TEXT("No surface waypoint retained"),A.Destination==FName(TEXT("Jarnell/Adonis/TransitB")));
+    Graph.Remove(Planet);
+    TestTrue(TEXT("Virtual warehouse retains real transfer terminal"),BindLocalFreight(A,Graph) && A.CurrentSector==A.ServerRoute[0]);
+    A.ServerRoute[1]=TEXT("Korius/Rhomin Orbital Warehouse");
+    TestFalse(TEXT("A local leg cannot cross a system boundary"),BindLocalFreight(A,Graph));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTrafficGateRouteTest, "Starshatter.Traffic.GateRegions",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FTrafficGateRouteTest::RunTest(const FString&)
@@ -1617,6 +1773,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPatrolWakeTest,"Starshatter.Traffic.PatrolWake
 bool FPatrolWakeTest::RunTest(const FString&)
 {
     const FVector Start(70000.,5000.,2000.), Velocity(900.,0.,0.);
+
     TArray<TPair<FVector,double>> Obstacles;
     FVector Reference=Start;
     for (int32 Frame=0;Frame<300;++Frame) Reference+=Velocity/60.;

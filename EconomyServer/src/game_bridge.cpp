@@ -1,6 +1,7 @@
 #include <set>
 #include "ssw/game_bridge.hpp"
 #include "ssw/crew_routines.hpp"
+#include "ssw/freight_identity.hpp"
 #include "ssw/external_trade.hpp"
 #include <algorithm>
 #include <cctype>
@@ -105,6 +106,11 @@ std::string projected_hull_id(const json& state, const json& hull)
 static json freight_row(const Catalog& c,const json& s,const json& trip){
     const double clock=s.at("clock").get<double>();
         auto row=trip.value("ue",json::object());const auto state=trip.at("status").get<std::string>();put(row,"id",field(row,"id",uid(s,trip.at("id"))));put(row,"nativeId",trip.at("id"));put(row,"serverRoute",trip.at("route"));put(row,"phase",state=="Pickup"?"Loading":state=="Transit"?"Traveling":state=="Stranded"?"Blocked":state=="Delivered"||state=="Returned"?"Completed":"Lost");put(row,"sourceInventory",trip.at("source"));put(row,"destinationInventory",trip.at("destination"));put(row,"hold",trip.value("hold",std::string()));put(row,"item",trip.at("item"));put(row,"quantity",trip.at("quantity"));put(row,"unitTonnes",c.goods.at(trip.at("item").get<std::string>()).tonnes);put(row,"remaining",std::max(0.0,trip.at("due").get<double>()-clock));put(row,"tradeCredits",trip.at("credits"));put(row,"bTradeSettled",state=="Delivered");
+    const auto identity=freight::for_journey(text(row,"id"));
+    if (!identity.hull.empty()) {
+        put(row,"hullId",identity.hull);
+        put(row,"shipName",identity.name);
+    }
     put(row,"lastTransitionAt",trip.value("finishedAt",0.0));
     return row;
 }

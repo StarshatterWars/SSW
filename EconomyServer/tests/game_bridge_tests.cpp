@@ -14,6 +14,20 @@ int main(int argc,char** argv){try{
     const auto request=ssw::json{{"action","bootstrap_npc"},{"format","SSW-UE-NPC-1"},{"sourceId","isolated-UE-fixture"},{"handoffId","actual-UE-wire"},{"snapshot",fixture}};
     auto accepted=world.execute(request);check(accepted.at("ok"),"Actual UE snapshot accepted");auto projection=world.execute({{"action","npc_projection"},{"worldId","ue-integration-world"}});
     const auto query=[&](const char* window){return world.execute({{"action","freight_lookup"},{"window",window},{"worldId","ue-integration-world"}});};
+    const auto clientA=projection.at("traffic").at("journeys").at(0);
+    const auto clientB=query("active").at("journeys").at(0);
+    check(clientA.at("hullId")==clientB.at("hullId") && clientA.at("shipName")==clientB.at("shipName"),
+          "Snapshot and scoped lookup agree on freighter identity");
+    check(clientA.at("hullId")!="00000000000000000000000000000000" && clientA.at("hullId")!=clientA.at("id") &&
+          !clientA.at("shipName").get<std::string>().empty(),"Freighter has its own hull and callsign");
+    auto other=world.state();
+    auto next=other["journeys"].at(0);
+    next.erase("ue");
+    next["id"]="Freight/independent";
+    other["journeys"].push_back(next);
+    const auto distinct=ssw::project_game(catalog,other).at("traffic").at("journeys");
+    check(distinct.size()==2 && distinct[0]["hullId"]!=distinct[1]["hullId"] && distinct[0]["shipName"]!=distinct[1]["shipName"],
+          "Two simultaneous deliveries have independent freighters");
     check(query("active").at("journeys").size()==1,"Active freight lookup");
     check(query("day").at("journeys").empty()&&query("week").at("journeys").empty()&&query("archive").at("journeys").empty(),"Open freight excluded from history");
     check(world.execute({{"action","freight_lookup"},{"window","active"},{"systems",{"MissingSystem"}}}).at("journeys").empty(),"Freight scope");
