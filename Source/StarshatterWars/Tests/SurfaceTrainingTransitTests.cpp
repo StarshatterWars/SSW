@@ -31,6 +31,7 @@
 #include "HyperForest.h"
 #include "PlanetSettlements.h"
 #include "JanekStationShipActor.h"
+#include "Components/SpotLightComponent.h"
 #include "WeatherController.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "StaticMeshResources.h"
@@ -211,6 +212,15 @@ bool FJanekApronTest::RunTest(const FString&)
     Base->SetActorLocationAndRotation(FVector(9000,18000,350),FRotator(0,73,0));
     auto* Weather=World->GetSubsystem<UWeatherController>();
     if (!TestNotNull(TEXT("Station weather subsystem"),Weather)) return false;
+    const auto Lights=Base->GetComponentsByTag(USpotLightComponent::StaticClass(),TEXT("JanekWorkLight"));
+    TestEqual(TEXT("Single set of control and bay lights after repeat installation"),Lights.Num(),15);
+    for (auto* Component:Lights)
+    {
+        auto* Light=CastChecked<USpotLightComponent>(Component);
+        TestTrue(TEXT("Light mounted inside a roof"),Weather->At(Light->GetComponentLocation()).bSheltered);
+        TestTrue(TEXT("Work lights face deck"),Light->GetForwardVector().Z<-.99);
+        TestTrue(TEXT("Local unshadowed work lights"),!Light->CastShadows && Light->MaxDrawDistance>0.f);
+    }
     int RoofCount=0;
     for (auto* Part:Base->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("JanekAirbaseBuildings")))
     {

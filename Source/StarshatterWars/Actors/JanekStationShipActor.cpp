@@ -1,4 +1,5 @@
 #include "JanekStationShipActor.h"
+#include "Components/SpotLightComponent.h"
 #include "WeatherController.h"
 #include "Engine/World.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -111,6 +112,41 @@ bool AJanekStationShipActor::InstallGroundAirbase()
         // over the apron uncovered, even inside a building group's bounds.
         if (Group.Mesh->GetName()==TEXT("SM_Roof_A_4x4m"))
         {
+            // Layout offsets use donor centimetres. Light radii use world units.
+            if (GetNetMode()!=NM_DedicatedServer)
+            {
+                const float Units=GetPresentationUnitsPerMeter();
+                auto Downlight=[&](FVector Position,float Radius)
+                {
+                    auto* Light=NewObject<USpotLightComponent>(this);
+                    AddInstanceComponent(Light);
+                    Light->SetupAttachment(Building);
+                    Light->SetMobility(EComponentMobility::Movable);
+                    Light->SetRelativeLocationAndRotation(Position*100.,FRotator(-90.,0.,0.));
+                    Light->SetUseInverseSquaredFalloff(false);
+                    Light->SetAttenuationRadius(Radius*Units);
+                    Light->SetLightFalloffExponent(2.f);
+                    Light->SetInnerConeAngle(45.f);
+                    Light->SetOuterConeAngle(72.f);
+                    Light->SetLightColor(FLinearColor(.89f,.95f,1.f));
+                    Light->SetIntensity(3.f);
+                    Light->SetCastShadows(false);
+                    Light->SetVolumetricScatteringIntensity(0.f);
+                    Light->MaxDrawDistance=95.f*Units;
+                    Light->MaxDistanceFadeRange=20.f*Units;
+                    Light->ComponentTags.Add(TEXT("JanekWorkLight"));
+                    Light->RegisterComponent();
+                };
+                for (double Y : {6.5,10.,13.5})
+                    Downlight({63.,Y,3.65},5.8f);
+                for (double X : {-1.,1.})
+                    for (double Y : {-1.,1.})
+                    {
+                        Downlight({-22.+7.*X,-75.+6.*Y,11.4},18.f);
+                        Downlight({-20.+6.*X,-22.+5.*Y,7.4},14.f);
+                        Downlight({-18.+6.*X,35.+5.*Y,7.4},14.f);
+                    }
+            }
             if (auto* Controller=GetWorld()->GetSubsystem<UWeatherController>())
             {
                 TArray<FWeatherArea> Rooms;
