@@ -91,12 +91,9 @@ bool BindLocalFreight(FGalaxyTrafficJourney& Job,const TMap<FName,FGalaxyTraffic
 {
     if (!LocalFreightLeg(Job)) return false;
     FString A=Job.ServerRoute[0].ToString(),B=Job.ServerRoute[1].ToString();
-    const bool Warehouse=B.RemoveFromEnd(TEXT(" Orbital Warehouse"));
+    B.RemoveFromEnd(TEXT(" Orbital Warehouse"));
     const auto* From=Graph.Find(FName(*A));
     const auto* To=Graph.Find(FName(*B));
-    // A virtual warehouse without its own orbit (Rhomin) stays at the
-    // transfer terminal. Never synthesize a sector or cross a system link.
-    if (!To && From && Warehouse && !From->bSurface && B.StartsWith(From->System.ToString()+TEXT("/"))) To=From;
     if (!From || !To || From->System!=To->System || To->bSurface) return false;
     Job.Route={From->Id,To->Id};
     // The universe service uses 120 seconds for surface lift and 180 for transfer.
@@ -1721,7 +1718,7 @@ bool FSharedFreightTest::RunTest(const FString&)
     TestTrue(TEXT("Warehouse maps to planet orbit"),BindLocalFreight(A,Graph) && A.CurrentSector==Planet);
     TestTrue(TEXT("No surface waypoint retained"),A.Destination==FName(TEXT("Jarnell/Adonis/TransitB")));
     Graph.Remove(Planet);
-    TestTrue(TEXT("Virtual warehouse retains real transfer terminal"),BindLocalFreight(A,Graph) && A.CurrentSector==A.ServerRoute[0]);
+    TestFalse(TEXT("Missing orbital region cannot silently redirect freight"),BindLocalFreight(A,Graph));
     A.ServerRoute[1]=TEXT("Korius/Rhomin Orbital Warehouse");
     TestFalse(TEXT("A local leg cannot cross a system boundary"),BindLocalFreight(A,Graph));
     return true;

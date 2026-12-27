@@ -175,6 +175,8 @@
   {"region": "Covana", "system": "Korius", "destination": "Moneta", "design": "Farcaster2", "iff": 0, "mapM": [30400, 0, 0]},
   {"region": "Korius", "system": "Korius", "destination": "Adantar", "design": "Farcaster2", "iff": 0, "mapM": [80000, -120000, 7000]},
   {"region": "Korius", "system": "Korius", "destination": "Moneta", "design": "Farcaster2", "iff": 0, "mapM": [-50000, 110000, 0]},
+  {"region": "Korius", "system": "Korius", "destination": "Rhomin", "design": "Farcaster2", "iff": 0, "mapM": [-30400, 0, 0]},
+  {"region": "Rhomin", "system": "Korius", "destination": "Korius", "design": "Farcaster2", "iff": 0, "mapM": [30400, 0, 0]},
   {"region": "Korius", "system": "Korius", "destination": "Solnas", "design": "Farcaster2", "iff": 0, "mapM": [220000, 0, 0]},
   {"region": "Moneta", "system": "Korius", "destination": "Covana", "design": "Farcaster2", "iff": 0, "mapM": [-168516, -69801, 0]},
   {"region": "Moneta", "system": "Korius", "destination": "Korius", "design": "Farcaster2", "iff": 0, "mapM": [220000, 0, 0]},

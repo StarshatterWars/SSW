@@ -110,6 +110,7 @@ with tempfile.TemporaryDirectory() as temp:
                     assert frame["system"]["farcasters"]==[g for g in gates if g["system"]==name]
                     routes[name] = set(frame["system"]["links"])
                     for body in frame["system"]["bodies"]:
+                        assert body["regions"], (name, body.get("name"), "missing orbital region")
                         for r in body["regions"]:
                             owners[r["name"]] = name
                             guidance[r["name"]] = (r["hopsToSystemGate"],r["towardSystemGates"])
@@ -121,6 +122,26 @@ with tempfile.TemporaryDirectory() as temp:
                     assert routes[name] == {owners[d] for r in exits if owners[r] == name
                                             for d in exits[r] if owners[d] != name}
                 assert world["gateCount"]==len(edges)
+                index = [r["name"] for r in catalog["regions"]]
+                assert len(index)==len(owners) and set(index)==set(owners), "Incomplete or duplicated orbital region index"
+                assert ("Rhomin", "Korius") in edges and ("Korius", "Rhomin") in edges
+                ground = json.loads((Path(data)/"Galaxy/terrain_regions.json").read_text(encoding="utf-8-sig"))["regions"]
+                sites = {(r["system"],r["name"]):r for r in ground}
+                assert len(sites)==len(ground)
+                for system in catalog["systems"]:
+                    for star in system["stellar"]:
+                        for planet in star.get("planet", []):
+                            for body in [planet, *planet.get("moon", [])]:
+                                for place in body.get("locations", []):
+                                    if place["type"]=="Airbase":
+                                        assert sites[system["name"],place["name"]]["parent"]==body["name"]
+                mines = json.loads((Path(data)/"Cargo/background_mining.json").read_text(encoding="utf-8-sig"))
+                for mine in mines:
+                    if not mine.get("SurfaceRegion"):
+                        continue
+                    site=sites[mine["System"],mine["SurfaceRegion"]]
+                    assert site["mining"]["transferStation"]==mine["Region"]
+                    assert owners[mine["PlanetWarehouse"].removesuffix(" Orbital Warehouse")]==mine["System"]
                 graph={r:set() for r in owners}
                 for a,b in edges:
                     graph[a].add(b)

@@ -18,7 +18,7 @@ bool FGalaxyJsonParityTest::RunTest(const FString&)
     if(!TestNotNull(TEXT("Parsed region index"),Source->GetRegionsTable()))return false;
     for(const FName Key:Source->GetRegionsTable()->GetRowNames())
         Regions.Add(*Source->GetRegionsTable()->FindRow<FRegion>(Key,TEXT("Galaxy parity")));
-    TestEqual(TEXT("All 93 JSON regions populate the table"), Regions.Num(), 93);
+    TestEqual(TEXT("Every authored orbit, including moons, populates the table"), Regions.Num(), 167);
     const FString Directory=FPaths::ProjectSavedDir()/TEXT("Automation/GalaxyJson");IFileManager::Get().MakeDirectory(*Directory,true);
     const FString Path=Directory/TEXT("galaxy.json");FString Error;
     if(!TestTrue(TEXT("JSON catalog round trips through compatibility tables"),GalaxyJsonCatalog::Save(Path,Source->GalaxyDataArray,Regions,Error)))
