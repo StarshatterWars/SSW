@@ -4,6 +4,7 @@
 #include "../System/SSWRuntimeSubsystem.h"
 #include "../System/StarshatterPlayerSubsystem.h"
 #include "WeatherController.h"
+#include "../Util/PerformanceCapture.h"
 #include "Camera/CameraActor.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Camera/CameraComponent.h"
@@ -24,7 +25,7 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             !FParse::Value(FCommandLine::Get(),TEXT("UserDir="),User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
             [Menu=0., Start=0., Previous=0., Leg=0, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
-             Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms\n"))](float) mutable
+             Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms\n"))](float) mutable
         {
             UWorld* W=GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
@@ -123,7 +124,12 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 WeatherSystem->ProbeEye=Camera->GetActorLocation();
             if (T>=0. && !Shot)
             {
-                if (Previous) Samples+=FString::Printf(TEXT("%s,%.5f\n"),Stop.Name,(Now-Previous)*1000.);
+                if (Previous)
+                {
+                    const auto Timings=SSWPerformanceCapture::ReadFrameTimings();
+                    Samples+=FString::Printf(TEXT("%s,%.5f,%.4f,%.4f,%.4f\n"),Stop.Name,(Now-Previous)*1000.,
+                        Timings.GameMs,Timings.RenderMs,Timings.GpuMs);
+                }
                 Previous=Now;
                 if (T>=WalkSeconds)
                 {
