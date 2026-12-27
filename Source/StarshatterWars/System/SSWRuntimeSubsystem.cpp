@@ -2,6 +2,8 @@
 #include "SSWRuntimeSubsystem.h"
 #include "../Util/PerformanceCapture.h"
 #include "MuzzleFlashExplosionActor.h"
+#include "DebrisActor.h"
+#include "NiagaraSystem.h"
 #include "RuntimeShipVisualLifetime.h"
 #include "AgentCatalogSubsystem.h"
 #include "SurfaceFlightRoute.h"
@@ -1764,10 +1766,12 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
     TRACE_CPUPROFILER_EVENT_SCOPE(SSW_PreloadMissionWeaponPresentation);
     if (UClass* MuzzleClass = AMuzzleFlashExplosionActor::MuzzleClass().Get())
         MissionWeaponPresentationAssets.Add(MuzzleClass);
-    for (EExplosionType Type : {EExplosionType::SHIELD_FLASH, EExplosionType::HULL_FLASH,
-                                EExplosionType::BEAM_FLASH, EExplosionType::SHOT_BLAST})
-        if (UClass* ImpactClass = AExplosionActor::VisualClass(Type).Get())
-            MissionWeaponPresentationAssets.Add(ImpactClass);
+    // Keep the classes resident until EndMissionPresentation. ShipKiller can
+    // request these during the first destruction, well after weapon pool setup.
+    TSet<EExplosionType> Effects{EExplosionType::SHIELD_FLASH, EExplosionType::HULL_FLASH,
+        EExplosionType::BEAM_FLASH, EExplosionType::SHOT_BLAST, EExplosionType::HULL_BURST,
+        EExplosionType::LARGE_EXPLOSION, EExplosionType::LARGE_BURST};
+    TSet<FName> Fragments;
     TSet<FString> Requested;
     TSet<const FWeaponDesign*> Weapons;
     const auto AddWeapon = [&Requested, &Weapons](const FString& Name)
@@ -1802,6 +1806,17 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
         if (!Design || SeenShips.Contains(Design))
             continue;
         SeenShips.Add(Design);
+        if (const ShipDesign* Runtime = ShipDesignRegistry::FindLegacy(Design->ShipName))
+        {
+            for (const auto& Blast : Runtime->explosion)
+                if (Blast.GetType()!=EExplosionType::NONE) Effects.Add(Blast.GetType());
+            for (const auto& Piece : Runtime->debris)
+            {
+                if (Piece.GetCount()<=0) continue;
+                if (!Piece.VisualModel.IsNone()) Fragments.Add(Piece.VisualModel);
+                if (Piece.GetFireType()>0) Effects.Add(static_cast<EExplosionType>(Piece.GetFireType()));
+            }
+        }
         // Reserve the authored squadron's Blueprint for later launches. Holding
         // the class also keeps its Blueprint and hard asset references resident.
         if (Element->IsSquadron() && !Design->ShipName.IsEmpty())
@@ -1826,6 +1841,38 @@ void USSWRuntimeSubsystem::PreloadMissionWeaponPresentation(Mission& Scenario)
                 MissionWeaponPresentationAssets.Add(Asset);
     }
 
+    // Thruster variants can first activate mid-fight, including after a retarget.
+    // Retain all four since drive colours can differ from the owning empire.
+    for (const TCHAR* Variant : {TEXT("Blue"), TEXT("Green"), TEXT("OrangeYellow"), TEXT("Red")})
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Effects/Engines/NS_SSW_Nozzle_%s.NS_SSW_Nozzle_%s"),Variant,Variant);
+        if (auto* Nozzle=LoadObject<UNiagaraSystem>(nullptr,*Path))
+        {
+            Nozzle->EnsureFullyLoaded();
+            MissionWeaponPresentationAssets.Add(Nozzle);
+        }
+    }
+    for (FName Model : Fragments)
+        if (UClass* Fragment = ADebrisActor::ResolveVisualClass(Model).Get())
+            MissionWeaponPresentationAssets.Add(Fragment);
+    for (EExplosionType Type : Effects)
+        if (UClass* Effect = AExplosionActor::VisualClass(Type).Get())
+        {
+            MissionWeaponPresentationAssets.Add(Effect);
+            if (UNiagaraSystem* FX = Effect->GetDefaultObject<AExplosionActor>()->NiagaraSystem.Get())
+            {
+                FX->EnsureFullyLoaded();
+                MissionWeaponPresentationAssets.AddUnique(FX);
+            }
+        }
+#if WITH_EDITOR
+    // Queue all loads before waiting. Cooked clients already have compiled scripts.
+    for (UObject* Asset : MissionWeaponPresentationAssets)
+        if (auto* FX=Cast<UNiagaraSystem>(Asset))
+            FX->WaitForCompilationComplete(false, false);
+#endif
+    UE_LOG(LogTemp,Display,TEXT("[MissionFX] Preloaded %d effect types and %d debris models before flight"),
+        Effects.Num(),Fragments.Num());
     if (auto* Pool = GetWorld()->GetSubsystem<UBoltVisualPoolSubsystem>())
     {
         TSet<UClass*> Classes;

@@ -5,6 +5,7 @@
 #include "NiagaraEmitter.h"
 #include "NiagaraEmitterHandle.h"
 #include "NiagaraEffectType.h"
+#include "NiagaraLightRendererProperties.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "UObject/SavePackage.h"
 #include "Misc/PackageName.h"
@@ -17,6 +18,52 @@ USSWExhaustTuningCommandlet::USSWExhaustTuningCommandlet(){IsClient=true;IsServe
 int32 USSWExhaustTuningCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
+    if (FParse::Param(*Params,TEXT("CombatLights")))
+    {
+        // These effects already have emissive sprites and ship-mounted engine lights.
+        // A light for every exhaust particle can exhaust the entire clustered grid.
+        const bool VerifyOnly=FParse::Param(*Params,TEXT("VerifyOnly"));
+        for (const TCHAR* Prefix : {TEXT("/Game/Effects/Engines/NS_SSW_Nozzle_"),TEXT("/Game/Effects/Weapons/NS_SSW_Bolt_")})
+        for (const TCHAR* Variant : {TEXT("Blue"),TEXT("Green"),TEXT("OrangeYellow"),TEXT("Red")})
+        {
+            const FString PackageName=FString(Prefix)+Variant;
+            const FString ObjectName=PackageName+TEXT(".")+FPackageName::GetShortName(PackageName);
+            auto* FX=LoadObject<UNiagaraSystem>(nullptr,*ObjectName);
+            if (!FX) return 41;
+            FX->EnsureFullyLoaded();
+            FX->WaitForCompilationComplete(false,false);
+            int32 Changed=0, Visible=0;
+            for (auto& Handle : FX->GetEmitterHandles())
+            {
+                const auto* Data=Handle.GetEmitterData();
+                if (!Data) continue;
+                for (auto* Renderer : Data->GetRenderers())
+                {
+                    if (!Renderer || !Renderer->GetIsEnabled()) continue;
+                    if (!Renderer->IsA<UNiagaraLightRendererProperties>())
+                    {
+                        if (Handle.GetIsEnabled()) ++Visible;
+                        continue;
+                    }
+                    if (VerifyOnly || Renderer->GetOutermost()!=FX->GetOutermost()) return 42;
+                    Renderer->Modify();
+                    Renderer->SetIsEnabled(false);
+                    ++Changed;
+                }
+            }
+            UE_LOG(LogTemp,Display,TEXT("CombatLights %s lights disabled=%d visible renderers=%d"),*PackageName,Changed,Visible);
+            if (!Visible) return 43;
+            if (!Changed) continue;
+            FX->PostEditChange();
+            FX->RequestCompile(true);
+            FX->WaitForCompilationComplete(false,false);
+            FSavePackageArgs Save;
+            Save.TopLevelFlags=RF_Public|RF_Standalone;
+            const FString File=FPackageName::LongPackageNameToFilename(PackageName,FPackageName::GetAssetPackageExtension());
+            if (!UPackage::SavePackage(FX->GetOutermost(),FX,*File,Save)) return 44;
+        }
+        return 0;
+    }
     if(FParse::Param(*Params,TEXT("Bolts")))
     {
         for(const TCHAR* Variant:{TEXT("Blue"),TEXT("OrangeYellow"),TEXT("Green"),TEXT("Red")})
