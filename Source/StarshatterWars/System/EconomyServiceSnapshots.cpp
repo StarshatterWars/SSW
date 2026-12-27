@@ -4,6 +4,8 @@
 #include "EconomySnapshot.h"
 #include "EconomyOwnership.h"
 #include "EconomyRuntime.h"
+#include "Sim.h"
+#include "Mission.h"
 #include "GalaxyTrafficSubsystem.h"
 #include "FleetRepairSubsystem.h"
 #include "StarshatterPlayerSubsystem.h"
@@ -24,6 +26,21 @@
 #endif
 namespace
 {
+// First binding commits a full pilot save synchronously. Leave it to the next
+// status poll outside a solo sortie. Linked pilots still receive live deltas.
+bool ShouldDelayInitialLink(bool Unbound, bool ActiveSortie, bool FreeFlight, bool Networked)
+{
+    return Unbound && ActiveSortie && !FreeFlight && !Networked;
+}
+
+bool DelayInitialNpcLink(const FEconomyState& State)
+{
+    if (!State.NpcAuthorityWorldId.IsEmpty()) return false;
+    auto* Simulation = Sim::GetSim();
+    auto* Sortie = Simulation ? Simulation->GetMission() : nullptr;
+    return Sortie && ShouldDelayInitialLink(true, !Sortie->IsComplete(), Sortie->IsFreeFlight(), Simulation->IsNetworked());
+}
+
 FString SnapshotProfileKey(UStarshatterPlayerSubsystem* P){return P->GetSlotName()+TEXT("/")+P->GetActiveSavedPlayerSlot()+FString::Printf(TEXT("/%d/%lld"),P->GetUserIndex(),P->GetPlayerInfo().CreateTime);}
 TSharedPtr<FJsonObject> MergeProjection(const TSharedPtr<FJsonObject>& Base,const FJsonObject& Patch)
 {
@@ -239,6 +256,18 @@ bool FEconomyDisplayDeltaTest::RunTest(const FString&)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEconomySortieLinkTest,"Starshatter.Economy.Service.SortieLink",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FEconomySortieLinkTest::RunTest(const FString&)
+{
+    TestTrue(TEXT("New link waits during solo sortie"), ShouldDelayInitialLink(true,true,false,false));
+    TestFalse(TEXT("Debrief can persist the link"), ShouldDelayInitialLink(true,false,false,false));
+    TestFalse(TEXT("Existing links update"), ShouldDelayInitialLink(false,true,false,false));
+    TestFalse(TEXT("Free flight can trade"), ShouldDelayInitialLink(true,true,true,false));
+    TestFalse(TEXT("Network authority is immediate"), ShouldDelayInitialLink(true,true,false,true));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEconomyWorldLinkTest,"Starshatter.Economy.Service.WorldLinkPersistence",
     EAutomationTestFlags_ApplicationContextMask|EAutomationTestFlags::EngineFilter)
 bool FEconomyWorldLinkTest::RunTest(const FString&)
@@ -302,6 +331,7 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
         if(!Command(Request.ToSharedRef(),[Weak](bool Ok,TSharedPtr<FJsonObject>,const FString& Error){if(auto* Self=Weak.Get()){Self->bSyncPending=false;if(!Ok)Self->Cached.Error=Error;Self->Poll();}},Reason)){bSyncPending=false;Cached.Error=Reason;}
         return;
     }
+    if(DelayInitialNpcLink(State))return;
     if(bProjectionReady&&ProjectionProfile==Bound&&SiteSignature!=SSWEconomySnapshot::SitesSignature(State))
     {
         FString Why;auto Sites=SSWEconomySnapshot::Sites(State,Why);if(!Sites){Cached.Error=Why;return;}
@@ -405,6 +435,12 @@ void UEconomyServiceSubsystem::SynchronizeNpc()
                     Owner->ProjectionDocument.Reset();
                     Owner->bProjectionReady=false;
                     Owner->RetryProjection(Why);
+                    return;
+                }
+                // A request started in the menu can finish after takeoff.
+                if(DelayInitialNpcLink(Player->GetEconomy()))
+                {
+                    Traffic->QueueNpcProjection([Deferred=MoveTemp(Document),Unused=MoveTemp(Npc)]() mutable {Deferred.Reset();Unused=FEconomyState{};});
                     return;
                 }
                 if(!PinWorld(LinkPath,World)){Owner->RetryProjection(TEXT("Could not persist the economy world link."));return;}
