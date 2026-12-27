@@ -43,6 +43,17 @@ Launcher probe in offscreen game mode, 1920×1080, seven seconds per segment. Se
 
 Capture paths start with Saved/Automation/REA8-play/janek-20261227-. The first generator run missed the target. Its passing repeat does not establish consistent performance. Client versions 20261227-072800Z and 20261227-080857Z predate the enlarged heavy hangar entrance.
 
+## Janek render checks, editor game build 20261227-192430Z
+
+Isolated launcher, 1920x1080 SM6, 100% resolution, 72 FPS cap. Each walk runs for seven seconds. The last 0.75 seconds of stationary warmup include the 15 to 72 FPS cap change, recorded separately in JanekRamp.csv. Combined percentages include this transition. Earlier tests changed the cap at the start of the walk, so the difference cannot be attributed solely to shadow caching.
+
+| Route | Frames | Mean FPS | Frame p95 ms | Render p95 ms | Within budget | Combined | Peak C | Capture |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Ground crew | 503 | 71.94 | 15.22 | 13.03 | 97.61% | 97.83% | 62 | 002621 |
+| Large shelter | 504 | 72.00 | 14.74 | 9.26 | 99.80% | 98.01% | 61 | 003432 |
+
+Captures under Saved/Automation/REA8-play/janek-20261228- with the suffix above. Run 003037 stopped at the 63 C guard before completion and is excluded. Six headless checks passed. Packaged verification remains separate.
+
 ## Remaining checks in order
 
 - [ ] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
