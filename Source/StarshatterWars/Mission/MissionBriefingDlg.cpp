@@ -1,6 +1,10 @@
 #include "MissionBriefingDlg.h"
 #include "Materials/MaterialInterface.h"
 #include "MaterialShared.h"
+#include "ShaderCore.h"
+#if WITH_EDITOR
+#include "ShaderCompiler.h"
+#endif
 #include "Engine/Texture.h"
 #include "Rendering/DrawElements.h"
 #include "Widgets/SLeafWidget.h"
@@ -234,6 +238,7 @@
 #include "FormatUtil.h"
 #include "Instruction.h"
 #include "WaypointActor.h"
+#include "ProceduralMeshComponent.h"
 #include "SimElement.h"
 #include "MissionElement.h"
 #include "CombatGroup.h"
@@ -2006,7 +2011,13 @@ void UMissionBriefingDlg::RevealMissionSunWhenCameraReady()
     }
     else
     {
+        const bool bCoveredFlight = MissionSceneCover.IsValid() && bLiveMissionStarted &&
+            !bGroundBriefingRoom && World->GetNetMode() == NM_Standalone;
+        const bool bCollectAfterLoading = bCoveredFlight && bOwnsMissionLoadingGCPause;
         ResumeMissionLoadingGC();
+        // Service the loading allocation burst while the cover is still opaque.
+        // Use the normal end-of-frame collection, never a blocking full purge.
+        if (bCollectAfterLoading && GEngine) GEngine->ForceGarbageCollection(false);
         if (MissionSceneCover.IsValid())
         {
             MissionLoadProgress = 1.f;
@@ -2244,6 +2255,12 @@ bool UMissionBriefingDlg::IsMissionCameraReady(APlayerController* PC, double Now
     if (MissionCameraStableSince < 0.0) MissionCameraStableSince = Now;
     const double StableFor = Now - MissionCameraStableSince;
     if (MissionCameraReadyChecks < 2 || StableFor < 1.5) return false;
+#if WITH_EDITOR
+    // Keep the loading UI responsive while entry shaders drain. A busy editor
+    // or unrelated shader jobs must never hold the mission indefinitely.
+    if (bLiveMissionStarted && StableFor < 18.0 && GShaderCompilingManager &&
+        GShaderCompilingManager->GetNumRemainingJobs() > 0) return false;
+#endif
     if (bLiveMissionStarted && !MissionPlayerCameraActor.IsValid() && !bReadyingViewReady)
     {
         if (StableFor < 5.0) return false;
@@ -3866,6 +3883,30 @@ bool UMissionBriefingDlg::StartLiveMission()
         return false;
     }
     bGroundBriefingReleased = false;
+#if WITH_EDITOR
+    // The first turn can reveal the rest of the formation all at once.
+    // Queue uncooked mesh shader work during the existing camera warmup.
+    if (!GUsingNullRHI && !FPlatformProperties::RequiresCookedData() && GetWorld())
+    {
+        TSet<FMaterialResource*> Requested;
+        auto Prepare = [&Requested](UMeshComponent* Mesh)
+        {
+            if (!IsValid(Mesh) || !Mesh->IsVisible() || Mesh->bHiddenInGame) return;
+            for (int32 Slot=0; Slot<Mesh->GetNumMaterials(); ++Slot)
+            {
+                auto* Material = Mesh->GetMaterial(Slot);
+                auto* Resource = Material ? Material->GetMaterialResource(GMaxRHIShaderPlatform) : nullptr;
+                if (!Resource || Requested.Contains(Resource)) continue;
+                Requested.Add(Resource);
+                Resource->SubmitCompileJobs_GameThread(EShaderCompileJobPriority::Normal);
+            }
+        };
+        for (TActorIterator<AShipActor> It(GetWorld()); It; ++It)
+            if (It->HasRuntimeShip() && !It->IsHidden()) Prepare(It->HullMesh);
+        for (TActorIterator<AWaypointActor> It(GetWorld()); It; ++It) Prepare(It->WaypointMarker);
+        UE_LOG(LogTemp,Display,TEXT("[MissionBriefing] Prepared %d flight materials"),Requested.Num());
+    }
+#endif
     Runtime->QueueFighterVisualWarmup(*MissionPtr);
     bLiveMissionStarted = true;
     if (!MissionPtr->IsFreeFlight() && CampaignPtr && (!bStandaloneMission || MissionPtr->IsStoryMission() || CampaignPtr->IsTraining()))

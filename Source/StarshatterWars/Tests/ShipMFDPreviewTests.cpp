@@ -13,6 +13,7 @@
 #include "Sim.h"
 #include "Engine/World.h"
 #include "Engine/SceneCapture2D.h"
+#include "Components/SceneCaptureComponent2D.h"
 #include "FighterHUDDetails.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -91,6 +92,10 @@ bool FPlayerMFDRenderTest::RunTest(const FString& Parameters)
     auto* Waypoint=Cast<AWaypointActor>(Nav.Visual.Get());
     if(TestNotNull(TEXT("MFD uses the native waypoint actor"),Waypoint))
     {
+        const auto* PreviewCamera = Nav.Capture->GetCaptureComponent2D();
+        TestFalse(TEXT("Waypoint preview skips scene lighting and Nanite"),
+            PreviewCamera->ShowFlags.DynamicShadows || PreviewCamera->ShowFlags.LumenGlobalIllumination ||
+            PreviewCamera->ShowFlags.LumenReflections || PreviewCamera->ShowFlags.NaniteMeshes);
         TestTrue(TEXT("MFD starts at the mission waypoint angle"),
             Waypoint->WaypointMarker->GetRelativeRotation().Equals(InitialWaypointRotation));
         const FRotator AdvancedWaypointRotation(0, 35, 0);

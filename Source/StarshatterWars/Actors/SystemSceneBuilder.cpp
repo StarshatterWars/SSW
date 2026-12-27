@@ -15,6 +15,11 @@
 */
 
 #include "SystemSceneBuilder.h"
+#include "Engine/ScopedMovementUpdate.h"
+#if WITH_EDITOR
+#include "MaterialShared.h"
+#include "ShaderCore.h"
+#endif
 #include "JanekSurfaceGrade.h"
 #include "JanekRunwayClearanceComponent.h"
 #include "HAL/IConsoleManager.h"
@@ -3213,6 +3218,11 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
         }
         for (const auto& Pair : MissionBodyTransforms)
             if (AActor* BodyActor = Pair.Key.Get()) BodyActor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+#if WITH_EDITOR
+        // In uncooked play a turn can expose an entire star's worth of
+        // unrequested mesh shaders. Submit shared resources once at entry.
+        TSet<FMaterialResource*> OrbitalMaterials;
+#endif
         for (const auto& Pair : MissionBodyTransforms)
         {
             AActor* BodyActor = Pair.Key.Get();
@@ -3223,6 +3233,19 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
             for (UStaticMeshComponent* Mesh : Meshes)
             {
                 if (!Mesh || !Mesh->GetStaticMesh() || !Mesh->IsVisible() || Mesh->bHiddenInGame) continue;
+#if WITH_EDITOR
+                if (!GUsingNullRHI && !FPlatformProperties::RequiresCookedData())
+                {
+                    for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
+                    {
+                        UMaterialInterface* Material = Mesh->GetMaterial(Slot);
+                        auto* Resource = Material ? Material->GetMaterialResource(GMaxRHIShaderPlatform) : nullptr;
+                        if (!Resource || OrbitalMaterials.Contains(Resource)) continue;
+                        OrbitalMaterials.Add(Resource);
+                        Resource->SubmitCompileJobs_GameThread(EShaderCompileJobPriority::Normal);
+                    }
+                }
+#endif
                 // Minimum extent excludes thin ring planes. Measure actual BP
                 // geometry rather than treating an actor scale as a radius.
                 const FVector Extent = Mesh->GetStaticMesh()->GetBounds().BoxExtent * Mesh->GetComponentScale().GetAbs();
@@ -3319,7 +3342,7 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
                 FRotator::ZeroRotator);
             continue;
         }
-        BodyActor->SetActorLocation(Eye + Delta * Projection);
+        const FVector ProjectedLocation = Eye + Delta * Projection;
         const double* MeasuredRadius = MissionBodyRadii.Find(BodyActor);
         const FTransform* Original = MissionBodyTransforms.Find(BodyActor);
         if (MeasuredRadius && Original && *MeasuredRadius > UE_DOUBLE_SMALL_NUMBER)
@@ -3331,7 +3354,13 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
             const double MaximumRadius = Distance * Projection * 0.28;
             const double NominalRadius = Body->Radius() * Projection;
             const double DesiredRadius = FMath::Min(NominalRadius, MaximumRadius);
-            BodyActor->SetActorScale3D(Original->GetScale3D() * (DesiredRadius / *MeasuredRadius));
+            {
+                // Propagate one final transform to the flare and surface children.
+                // End the scope before reading their updated world bounds below.
+                FScopedMovementUpdate Batch(BodyActor->GetRootComponent());
+                BodyActor->SetActorLocation(ProjectedLocation);
+                BodyActor->SetActorScale3D(Original->GetScale3D() * (DesiredRadius / *MeasuredRadius));
+            }
 
             // Imported planet Blueprints can scale their mesh components
             // independently of the root. Measure the rendered sphere after
@@ -3361,6 +3390,11 @@ void ASystemSceneBuilder::UpdateMissionSpace(const FVector& SectorOrigin, const 
                         ActualSphereRadius, MaximumRadius, Correction);
                 }
             }
+        }
+
+        else
+        {
+            BodyActor->SetActorLocation(ProjectedLocation);
         }
 
         if (bFocused)

@@ -188,6 +188,17 @@ bool FShipMFDPreview::BeginCapture(const FString& NextKey, const FBox& Bounds, b
     USceneCaptureComponent2D* Component=Capture->GetCaptureComponent2D();
     Component->TextureTarget=Target.Get();Component->FOVAngle=40.f;
     Component->CaptureSource=SCS_SceneColorHDR;
+    if (Visual->IsA<AWaypointActor>())
+    {
+        // The isolated preview contains only the emissive procedural cross.
+        // Keep its live rotation, pulse and alpha, without world lighting passes.
+        Component->ShowFlags.SetDynamicShadows(false);
+        Component->ShowFlags.SetLumenGlobalIllumination(false);
+        Component->ShowFlags.SetLumenReflections(false);
+        Component->ShowFlags.SetAtmosphere(false);
+        Component->ShowFlags.SetVolumetricFog(false);
+        Component->ShowFlags.SetNaniteMeshes(false);
+    }
     if (bPlayerPanel)
     {
         // Fit the projected hull bounds to the entire 2:1 player image area.
