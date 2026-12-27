@@ -505,7 +505,7 @@
 									"inclination": 0.25,
 									"asteroids": 0,
 									"asteroidType": "",
-									"parent": "Caladan",
+									"parent": "Dawn",
 									"type": "PLANET"
 								}
 							],
@@ -4725,7 +4725,7 @@
 											"inclination": 0.20000000000000001,
 											"asteroids": 0,
 											"asteroidType": "",
-											"parent": "",
+											"parent": "Kala",
 											"type": "NOTHING"
 										}
 									],
@@ -6047,7 +6047,7 @@
 									"inclination": 0.5,
 									"asteroids": 0,
 									"asteroidType": "",
-									"parent": "Caladan",
+									"parent": "Ilya",
 									"type": "PLANET"
 								}
 							],
@@ -8949,7 +8949,7 @@
 			"inclination": 0.25,
 			"asteroids": 0,
 			"asteroidType": "",
-			"parent": "Caladan",
+			"parent": "Dawn",
 			"type": "PLANET"
 		},
 		{
@@ -9500,7 +9500,7 @@
 			"inclination": 0.20000000000000001,
 			"asteroids": 0,
 			"asteroidType": "",
-			"parent": "",
+			"parent": "Kala",
 			"type": "NOTHING"
 		},
 		{
@@ -9685,7 +9685,7 @@
 			"inclination": 0.5,
 			"asteroids": 0,
 			"asteroidType": "",
-			"parent": "Caladan",
+			"parent": "Ilya",
 			"type": "PLANET"
 		},
 		{

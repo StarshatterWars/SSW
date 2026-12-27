@@ -126,12 +126,16 @@ with tempfile.TemporaryDirectory() as temp:
                 assert len(index)==len(owners) and set(index)==set(owners), "Incomplete or duplicated orbital region index"
                 assert ("Rhomin", "Korius") in edges and ("Korius", "Rhomin") in edges
                 ground = json.loads((Path(data)/"Galaxy/terrain_regions.json").read_text(encoding="utf-8-sig"))["regions"]
+                flat = {r["name"]: r for r in catalog["regions"]}
                 sites = {(r["system"],r["name"]):r for r in ground}
                 assert len(sites)==len(ground)
                 for system in catalog["systems"]:
                     for star in system["stellar"]:
                         for planet in star.get("planet", []):
                             for body in [planet, *planet.get("moon", [])]:
+                                for region in body["region"]:
+                                    assert region["parent"] == body["name"], (system["name"], body["name"], region)
+                                    assert flat[region["name"]]["parent"] == body["name"], region["name"]
                                 for place in body.get("locations", []):
                                     if place["type"]=="Airbase":
                                         assert sites[system["name"],place["name"]]["parent"]==body["name"]
