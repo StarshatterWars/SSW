@@ -203,6 +203,14 @@ bool AJanekStationShipActor::InstallGroundAirbase()
         Building->SetupAttachment(HullMesh);
         Building->SetMobility(EComponentMobility::Movable);
         Building->SetStaticMesh(Group.Mesh);
+        // These panels are rigid even when the station reference frame moves.
+        // Transform changes still invalidate cached virtual shadow pages.
+        const FName Panel=Group.Mesh->GetFName();
+        if (Panel==TEXT("SM_Roof_A_4x4m") || Panel==TEXT("SM_Floor_A_4x4m") || Panel==TEXT("SM_Wall_A_4x4m"))
+        {
+            Building->SetEvaluateWorldPositionOffset(false);
+            Building->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
+        }
         Building->SetRelativeLocation(ApronOrigin);
         Building->SetRelativeScale3D(FVector(MeshToSite));
         Building->SetCollisionEnabled(ECollisionEnabled::NoCollision);

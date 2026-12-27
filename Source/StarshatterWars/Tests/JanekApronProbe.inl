@@ -14,6 +14,7 @@
 #include "EngineUtils.h"
 #include "Misc/FileHelper.h"
 #include "UnrealClient.h"
+#include "RenderTimer.h"
 
 // Isolated launcher QA. Follow the live station coordinate frame even if the
 // terrain origin shifts. Keep captures and travel between stops out of timing.
@@ -24,8 +25,8 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
         if (!FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")) ||
             !FParse::Value(FCommandLine::Get(),TEXT("UserDir="),User) || !User.EndsWith(TEXT("IsolatedUser"))) return;
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
-            [Menu=0., Start=0., Previous=0., Leg=0, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
-             Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms\n"))](float) mutable
+            [Menu=0., Start=0., Previous=0., Ramp=0., Transition=FString(TEXT("ms\n")), Leg=0, Shot=false, Frame=TWeakObjectPtr<UInstancedStaticMeshComponent>{},
+             Camera=TWeakObjectPtr<ACameraActor>{}, Samples=FString(TEXT("stop,ms,game_ms,render_ms,gpu_ms,render_wait_ms,rhi_ms,present_ms\n"))](float) mutable
         {
             UWorld* W=GWorld;
             if (!W || W->WorldType!=EWorldType::Game || W->GetNetMode()!=NM_Standalone) return true;
@@ -113,9 +114,16 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
             }
             const auto& Stop=Stops[Leg];
             const double T=Now-Start-(Leg==0 || SingleStop>=0 ? 6. : 2.);
+            // Bring the limiter up during the stationary pre-roll. Keep the
+            // transition for diagnosis without changing the timed walk.
+            if (SingleStop>=0 && T>=-.75 && !Previous)
+            {
+                if (!Ramp) PC->ConsoleCommand(TEXT("t.MaxFPS 72"));
+                else Transition+=FString::Printf(TEXT("%.5f\n"),(Now-Ramp)*1000.);
+                Ramp=Now;
+            }
             if (SingleStop>=0 && T>=0. && !Previous)
             {
-                PC->ConsoleCommand(TEXT("t.MaxFPS 72"));
                 Previous=Now;
                 return true;
             }
@@ -131,13 +139,17 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 if (Previous)
                 {
                     const auto Timings=SSWPerformanceCapture::ReadFrameTimings();
-                    Samples+=FString::Printf(TEXT("%s,%.5f,%.4f,%.4f,%.4f\n"),Stop.Name,(Now-Previous)*1000.,
-                        Timings.GameMs,Timings.RenderMs,Timings.GpuMs);
+                    Samples+=FString::Printf(TEXT("%s,%.5f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n"),Stop.Name,(Now-Previous)*1000.,
+                        Timings.GameMs,Timings.RenderMs,Timings.GpuMs,
+                        FPlatformTime::ToMilliseconds(GRenderThreadWaitTime),FPlatformTime::ToMilliseconds(GRHIThreadTime),
+                        FPlatformTime::ToMilliseconds(GSwapBufferTime));
                 }
                 Previous=Now;
                 if (T>=WalkSeconds)
                 {
                     Shot=true;
+                    if (SingleStop>=0)
+                        FFileHelper::SaveStringToFile(Transition,*(FPaths::ProjectLogDir()/TEXT("JanekRamp.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
                     if (SingleStop>=0) PC->ConsoleCommand(TEXT("t.MaxFPS 15"));
                     FFileHelper::SaveStringToFile(Samples,*(FPaths::ProjectLogDir()/TEXT("JanekWalk.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
                     UE_LOG(LogTemp,Display,TEXT("JanekWalk measured %s at %s"),Stop.Name,*Camera->GetActorLocation().ToString());
