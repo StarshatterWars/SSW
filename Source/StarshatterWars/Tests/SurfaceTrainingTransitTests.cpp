@@ -31,6 +31,7 @@
 #include "HyperForest.h"
 #include "PlanetSettlements.h"
 #include "JanekStationShipActor.h"
+#include "WeatherController.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "StaticMeshResources.h"
 #include "HyperPlanetClimate.h"
@@ -78,6 +79,66 @@ bool FSurfaceTrainingTransitTest::RunTest(const FString&)
  FText Why;TestFalse(TEXT("Unaccepted ground travel cannot bypass clearance"),S.BeginSurfaceTrainingTransit(103,Why));
  return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJanekRunwayCycleTest,"Starshatter.Travel.JanekRunwayCycle",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FJanekRunwayCycleTest::RunTest(const FString&)
+{
+    if (Sim::GetSim()) return false;
+    const auto Saved=ShipDesignRegistry::GetAll();
+    ON_SCOPE_EXIT { ShipDesignRegistry::Clear(); for (const auto& P:Saved) ShipDesignRegistry::RegisterDesign(P.Key,P.Value); };
+    auto* Table=NewObject<UDataTable>();
+    if (!UStarshatterShipDesignSubsystem::ImportJsonCatalog(*Table,FPaths::ProjectContentDir()/TEXT("GameData/Ships/ships.json"))) return false;
+    auto* Row=Table->FindRow<FShipDesign>(TEXT("JanekStation"),TEXT("Runway cycle"),false);
+    if (!Row) return false;
+    FShipDesign Site=*Row;
+    Site.Weapon.Reset();
+    Site.Hardpoint.Reset();
+    ShipDesignRegistry::RegisterDesign(FName(TEXT("JanekStation")),Site);
+    FShipDesign D;
+    D.ShipName=TEXT("Surface Test"); D.ShipType=2; D.Category=EShipCategory::Fighter;
+    D.Integrity=100; D.Mass=20; D.Scale=1;
+    ShipDesignRegistry::RegisterDesign(FName(TEXT("Surface Test")),D);
+    FTransitFixture S;
+    StarSystem System("Janus",FVector::ZeroVector);
+    auto* Planet=new OrbitalBody(&System,"Janek",Orbital::PLANET,6e24,6e6,0);
+    System.AddBody(Planet);
+    auto* Surface=System.LoadTerrainRegion(FPaths::ProjectContentDir()/TEXT("GameData/Galaxy/terrain_regions.json"),"Janek Station",Planet);
+    if (!TestNotNull(TEXT("Authored Janek terrain"),Surface)) return false;
+    auto* Region=new SimRegion(&S,Surface);
+    Mission Free(Mission::FreeFlightId);
+    auto* OldMission=S.mission;
+    auto* OldSystem=S.star_system;
+    auto* OldRegion=S.active_region;
+    S.regions.append(Region); S.active_region=Region; S.star_system=&System; S.mission=&Free;
+    ON_SCOPE_EXIT { S.regions.remove(Region); S.active_region=OldRegion; S.star_system=OldSystem; S.mission=OldMission; delete Region; };
+    const FVector Origin=TerrainRegion::JanekStationLocalPosition();
+    auto* Base=S.CreateShip("Janek Station","",ShipDesignRegistry::FindLegacy(FName(TEXT("JanekStation"))),"Janek Station",Origin,1);
+    auto* Jet=S.CreateShip("Test One","",ShipDesignRegistry::FindLegacy(FName(TEXT("Surface Test"))),"Janek Station",Origin+FVector(0,500,0),1);
+    if (!Base || !Jet || !TestTrue(TEXT("Ground facility"),Base->IsGroundUnit())) return false;
+    auto* Out=Base->GetFlightDeck(0);
+    auto* In=Base->GetFlightDeck(1);
+    if (!Out || !In || !Out->IsLaunchDeck() || !In->IsRecoveryDeck()) return false;
+    int Slot=-1;
+    if (!TestTrue(TEXT("Runway 27 accepts fighter"),Out->Spot(Jet,Slot)) ||
+        !TestTrue(TEXT("Runway 27 queues departure"),Out->Launch(Slot))) return false;
+    for (int I=0; I<2400 && Out->GetShip(Slot); ++I) Out->ExecFrame(.05);
+    if (!TestNull(TEXT("Runway 27 clears after departure"),Out->GetShip(Slot))) return false;
+    TestTrue(TEXT("Launch enters flight"),Jet->GetFlightPhase()==EOPSMode::TAKEOFF || Jet->GetFlightPhase()==EOPSMode::LAUNCH);
+    // The fixture supplies the return leg and touchdown. Exercise actual clearance and slot turnover.
+    In->Orient(Base);
+    Jet->MoveTo(In->EndPoint());
+    Jet->SetVelocity(FVector::ZeroVector);
+    Jet->SetFlightPhase(EOPSMode::ACTIVE);
+    TestFalse(TEXT("Runway 31 rejects unassigned arrivals"),In->Dock(Jet));
+    auto* Clearance=new InboundSlot(Jet,In,0,0);
+    In->Inbound(Clearance);
+    Clearance->Clear();
+    if (!TestTrue(TEXT("Runway 31 accepts cleared arrival"),In->Dock(Jet))) return false;
+    for (int I=0; I<2400 && Jet->GetFlightPhase()==EOPSMode::DOCKING; ++I) In->ExecFrame(.05);
+    TestTrue(TEXT("Recovered fighter stowed"),Jet->GetFlightPhase()==EOPSMode::DOCKED);
+    TestNull(TEXT("Runway 31 available for next arrival"),In->GetShip(0));
+    return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOrionNavLightsTest,"Starshatter.Ships.OrionExteriorNavLights",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FOrionNavLightsTest::RunTest(const FString&)
 {
@@ -101,7 +162,7 @@ bool FJanekApronTest::RunTest(const FString&)
 {
     const auto Options=UWorld::InitializationValues().AllowAudioPlayback(false).CreatePhysicsScene(false)
         .CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false);
-    auto* World=UWorld::CreateWorld(EWorldType::EditorPreview,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);
+    auto* World=UWorld::CreateWorld(EWorldType::Game,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Options);
     FScopedSSWTestWorldContext Context(World);
     ON_SCOPE_EXIT { World->DestroyWorld(false); };
     auto* Base=World->SpawnActor<AJanekStationShipActor>();
@@ -146,6 +207,33 @@ bool FJanekApronTest::RunTest(const FString&)
             Equipment.Add(Box);
         }
     }
+    Base->SetActorHiddenInGame(false);
+    Base->SetActorLocationAndRotation(FVector(9000,18000,350),FRotator(0,73,0));
+    auto* Weather=World->GetSubsystem<UWeatherController>();
+    if (!TestNotNull(TEXT("Station weather subsystem"),Weather)) return false;
+    int RoofCount=0;
+    for (auto* Part:Base->GetComponentsByTag(UInstancedStaticMeshComponent::StaticClass(),TEXT("JanekAirbaseBuildings")))
+    {
+        auto* Batch=CastChecked<UInstancedStaticMeshComponent>(Part);
+        if (Batch->GetStaticMesh()->GetFName()!=TEXT("SM_Roof_A_4x4m")) continue;
+        const auto Sheltered=[&](FVector P){return Weather->At(Batch->GetComponentTransform().TransformPosition(P*100.)).bSheltered;};
+        for (int I=0; I<Batch->GetInstanceCount(); ++I)
+        {
+            FTransform Tile;
+            Batch->GetInstanceTransform(I,Tile);
+            auto P=Tile.GetLocation()/100.;
+            P.Z=1.72;
+            TestTrue(TEXT("Occupied height sheltered below every roof"),Sheltered(P));
+            ++RoofCount;
+        }
+        for (double X=51; X<=62; X+=.25)
+            TestEqual(TEXT("Control aisle crosses weather boundary at doorway"),Sheltered({X,10,1.72}),X>=60.);
+        TestTrue(TEXT("Heavy hangar sheltered at tile seam"),Sheltered({-24,-75,1.72}));
+        TestTrue(TEXT("Light hangar sheltered"),Sheltered({-20,-22,1.72}));
+        TestFalse(TEXT("Apron remains exposed"),Sheltered({18,29,1.72}));
+        TestFalse(TEXT("Above hangar remains exposed"),Sheltered({-24,-75,14}));
+    }
+    TestEqual(TEXT("One weather footprint per roof tile"),RoofCount,108);
     TestEqual(TEXT("One Proxima tower"),Counts.FindRef(TEXT("SM_GrandTower1")),1);
     TestEqual(TEXT("Four Alliance markings"),Counts.FindRef(TEXT("SM_JanekAllianceMark")),4);
     TestEqual(TEXT("Two four-generator banks"),Counts.FindRef(TEXT("SM_JanekGenerator")),8);
