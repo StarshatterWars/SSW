@@ -9,6 +9,34 @@
 // Never write capture, damage or deliveries back to permanent ship designs.
 namespace JanekOperations
 {
+// Apron-local metres. Use the measured, fully configured aircraft envelope,
+// including any projecting stores and lowered landing gear supplied by the caller.
+struct FDepartureRoute
+{
+    FVector Stand;
+    FVector Boarding;
+    double LaneWidth;
+    double Height;
+    double TurnRadius;
+
+    static TOptional<FDepartureRoute> Select(const FVector& Size)
+    {
+        if (Size.ContainsNaN() || Size.GetMin()<=0.) return {};
+        const double Radius=.5*FMath::Sqrt(Size.X*Size.X+Size.Y*Size.Y);
+        if (Size.X<=24.2 && Size.Y<=19. && Size.Z<=7. && Radius<=15.5)
+            return FDepartureRoute{{-20.75,-75.,0.},{12.,-75.,0.},22.,8.,15.5};
+        if (Size.X<=112. && Size.Y<=84. && Size.Z<=22. && Radius<=70.)
+            return FDepartureRoute{{-236.,-212.,0.},{-85.,-212.,0.},96.,24.,70.};
+        return {};
+    }
+
+    FVector TowPosition(double Progress) const
+    {
+        const double T=FMath::Clamp(Progress,0.,1.);
+        return FMath::Lerp(Stand,Boarding,T*T*(3.-2.*T));
+    }
+};
+
 struct FPatrol
 {
     int32 Id;

@@ -186,7 +186,15 @@ bool FJanekTowSurvey::RunTest(const FString&)
             .TransformBy(Visual->GetSimulationPartTransform(*Visual->HullMesh)).GetSize();
         Visual->BindRuntimeShip(nullptr);
         TestTrue(Design,!Dimensions.ContainsNaN() && Dimensions.GetMin()>0.);
-        AddInfo(FString::Printf(TEXT("Janek hull %s %s"),Design,*Dimensions.ToString()));
+        const auto Route=JanekOperations::FDepartureRoute::Select(Dimensions);
+        if (TestTrue(Design,Route.IsSet()))
+        {
+            TestTrue(TEXT("Door width clears span"),Route->LaneWidth>Dimensions.Y);
+            TestTrue(TEXT("Roof clears bare hull"),Route->Height>Dimensions.Z);
+            TestTrue(TEXT("Starts in shelter"),Route->TowPosition(0.).Equals(Route->Stand));
+            TestTrue(TEXT("Stops on tarmac"),Route->TowPosition(1.).Equals(Route->Boarding));
+            AddInfo(FString::Printf(TEXT("Janek hull %s %s lane %.0f"),Design,*Dimensions.ToString(),Route->LaneWidth));
+        }
         Visual->Destroy();
     }
     return true;

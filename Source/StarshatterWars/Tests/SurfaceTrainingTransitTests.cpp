@@ -210,6 +210,10 @@ bool FJanekApronTest::RunTest(const FString&)
             // The uncrewed tow remains straight. Reserve a separate turning circle on the apron.
             if (Name!=TEXT("SM_Floor_A_4x4m"))
             {
+                const FBox WideTow(FVector(-29300,-25400,10),FVector(-2500,-17000,2200));
+                const FBox WideTurn(FVector(-15500,-28200,10),FVector(-1500,-14200,2200));
+                TestFalse(FString::Printf(TEXT("%s clears large aircraft path"),*Name.ToString()),
+                    Box.Intersect(WideTow) || Box.Intersect(WideTurn));
                 const FBox TowEnvelope(FVector(-3300,-8450,10),FVector(2500,-6550,700));
                 const FBox TurnEnvelope(FVector(-350,-9050,10),FVector(2750,-5950,700));
                 TestFalse(FString::Printf(TEXT("%s clears heavy hangar tow lane"),*Name.ToString()),Box.Intersect(TowEnvelope));
@@ -247,7 +251,7 @@ bool FJanekApronTest::RunTest(const FString&)
     auto* Weather=World->GetSubsystem<UWeatherController>();
     if (!TestNotNull(TEXT("Station weather subsystem"),Weather)) return false;
     const auto Lights=Base->GetComponentsByTag(USpotLightComponent::StaticClass(),TEXT("JanekWorkLight"));
-    TestEqual(TEXT("Single set of control and bay lights after repeat installation"),Lights.Num(),15);
+    TestEqual(TEXT("Single set of control and bay lights after repeat installation"),Lights.Num(),27);
     for (auto* Component:Lights)
     {
         auto* Light=CastChecked<USpotLightComponent>(Component);
@@ -274,10 +278,12 @@ bool FJanekApronTest::RunTest(const FString&)
             TestEqual(TEXT("Control aisle crosses weather boundary at doorway"),Sheltered({X,10,1.72}),X>=60.);
         TestTrue(TEXT("Heavy hangar sheltered at tile seam"),Sheltered({-24,-75,1.72}));
         TestTrue(TEXT("Light hangar sheltered"),Sheltered({-20,-22,1.72}));
+        TestTrue(TEXT("Large aircraft covered at tail height"),Sheltered({-236,-212,21.}));
+        TestFalse(TEXT("Large aircraft boarding apron exposed"),Sheltered({-85,-212,1.72}));
         TestFalse(TEXT("Apron remains exposed"),Sheltered({18,29,1.72}));
         TestFalse(TEXT("Above hangar remains exposed"),Sheltered({-24,-75,14}));
     }
-    TestEqual(TEXT("One weather footprint per roof tile"),RoofCount,108);
+    TestEqual(TEXT("Every roof tile tested including large shelter"),RoofCount,108+768);
     TestEqual(TEXT("One Proxima tower"),Counts.FindRef(TEXT("SM_GrandTower1")),1);
     TestEqual(TEXT("Four Alliance markings"),Counts.FindRef(TEXT("SM_JanekAllianceMark")),4);
     TestEqual(TEXT("Two four-generator banks"),Counts.FindRef(TEXT("SM_JanekGenerator")),8);

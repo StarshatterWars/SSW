@@ -62,6 +62,29 @@ namespace
                 Building.Instances.Emplace(FRotator(0., Data[3], 0.),
                     FVector(Data[0], Data[1], Data[2]) * 100., Scale);
             }
+            // Large aircraft shelter on the unused southwest apron. Reuse existing
+            // material batches and full-size modules. The east face stays open.
+            const FName MeshName=Building.Mesh->GetFName();
+            if (MeshName==TEXT("SM_Roof_A_4x4m") || MeshName==TEXT("SM_Floor_A_4x4m"))
+            {
+                const double Z=MeshName==TEXT("SM_Roof_A_4x4m") ? 24. : -.52;
+                for (int X=-298; X<-172; X+=4)
+                    for (int Y=-258; Y<-164; Y+=4)
+                        Building.Instances.Emplace(FVector(X,Y,Z)*100.);
+            }
+            if (MeshName==TEXT("SM_Wall_A_4x4m"))
+            {
+                for (int Z=0; Z<24; Z+=4)
+                {
+                    for (int X=-298; X<-172; X+=4)
+                    {
+                        Building.Instances.Emplace(FRotator::ZeroRotator,FVector(X,-260,Z)*100.);
+                        Building.Instances.Emplace(FRotator(0.,180.,0.),FVector(X,-164,Z)*100.);
+                    }
+                    for (int Y=-258; Y<-164; Y+=4)
+                        Building.Instances.Emplace(FRotator(0.,-90.,0.),FVector(-300,Y,Z)*100.);
+                }
+            }
         }
         return true;
     }
@@ -137,6 +160,9 @@ bool AJanekStationShipActor::InstallGroundAirbase()
                     Light->ComponentTags.Add(TEXT("JanekWorkLight"));
                     Light->RegisterComponent();
                 };
+                for (int X=-284; X<-172; X+=32)
+                    for (int Y=-244; Y<-164; Y+=32)
+                        Downlight(FVector(X,Y,23.),38.f);
                 for (double Y : {6.5,10.,13.5})
                     Downlight({63.,Y,3.65},5.8f);
                 for (double X : {-1.,1.})
@@ -150,10 +176,16 @@ bool AJanekStationShipActor::InstallGroundAirbase()
             if (auto* Controller=GetWorld()->GetSubsystem<UWeatherController>())
             {
                 TArray<FWeatherArea> Rooms;
+                // One contiguous volume avoids 768 extra per-view roof tests.
+                auto& LargeBay=Rooms.AddDefaulted_GetRef();
+                LargeBay.Name=TEXT("JanekLargeAircraftShelter");
+                LargeBay.bShelter=true;
+                LargeBay.Centre=FVector(-236.,-212.,12.);
+                LargeBay.Extent=FVector(64.,48.,12.);
                 for (const FTransform& Tile:Group.Instances)
                 {
                     const FVector Top=Tile.GetLocation()/100.;
-                    if (Top.Z<=0.) continue;
+                    if (Top.Z<=0. || Top.Z==24.) continue;
                     auto& Room=Rooms.AddDefaulted_GetRef();
                     Room.Name=TEXT("JanekRoof");
                     Room.bShelter=true;
