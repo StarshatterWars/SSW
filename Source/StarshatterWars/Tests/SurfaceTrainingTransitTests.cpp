@@ -210,6 +210,15 @@ bool FJanekApronTest::RunTest(const FString&)
             // The uncrewed tow remains straight. Reserve a separate turning circle on the apron.
             if (Name!=TEXT("SM_Floor_A_4x4m"))
             {
+                const FBox ReadyEntry(FVector(-19500,-16700,10),FVector(-19300,-15680,280));
+                const FBox BayEntry(FVector(-20900,-15900,10),FVector(-19300,-15700,280));
+                TestFalse(FString::Printf(TEXT("%s clears ready room access"),*Name.ToString()),
+                    Box.Intersect(ReadyEntry) || Box.Intersect(BayEntry));
+                for (double X:{-264.,-224.})
+                {
+                    const FBox Lane(FVector(X-12.,-170.,.1)*100.,FVector(X+12.,-130.,7.)*100.);
+                    TestFalse(FString::Printf(TEXT("%s clears repair bay"),*Name.ToString()),Box.Intersect(Lane));
+                }
                 const FBox WideTow(FVector(-29300,-25400,10),FVector(-2500,-17000,2200));
                 const FBox WideTurn(FVector(-15500,-28200,10),FVector(-1500,-14200,2200));
                 TestFalse(FString::Printf(TEXT("%s clears large aircraft path"),*Name.ToString()),
@@ -251,7 +260,7 @@ bool FJanekApronTest::RunTest(const FString&)
     auto* Weather=World->GetSubsystem<UWeatherController>();
     if (!TestNotNull(TEXT("Station weather subsystem"),Weather)) return false;
     const auto Lights=Base->GetComponentsByTag(USpotLightComponent::StaticClass(),TEXT("JanekWorkLight"));
-    TestEqual(TEXT("Single set of control and bay lights after repeat installation"),Lights.Num(),27);
+    TestEqual(TEXT("Single set of control and bay lights after repeat installation"),Lights.Num(),41);
     for (auto* Component:Lights)
     {
         auto* Light=CastChecked<USpotLightComponent>(Component);
@@ -283,7 +292,11 @@ bool FJanekApronTest::RunTest(const FString&)
         TestFalse(TEXT("Apron remains exposed"),Sheltered({18,29,1.72}));
         TestFalse(TEXT("Above hangar remains exposed"),Sheltered({-24,-75,14}));
     }
-    TestEqual(TEXT("Every roof tile tested including large shelter"),RoofCount,108+768);
+    TestEqual(TEXT("Every roof tile tested including large shelter"),RoofCount,108+768+212);
+    TestEqual(TEXT("Ready room seats"),Counts.FindRef(TEXT("SM_OrionTransitBench")),16);
+    TestEqual(TEXT("Two repair stations"),Counts.FindRef(TEXT("SM_OrionFlightMaintenanceBench")),18);
+    TestNotNull(TEXT("Ground director standby animation"),LoadObject<UObject>(nullptr,
+        TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_StandBy_Loop")));
     TestEqual(TEXT("One Proxima tower"),Counts.FindRef(TEXT("SM_GrandTower1")),1);
     TestEqual(TEXT("Four Alliance markings"),Counts.FindRef(TEXT("SM_JanekAllianceMark")),4);
     TestEqual(TEXT("Two four-generator banks"),Counts.FindRef(TEXT("SM_JanekGenerator")),8);

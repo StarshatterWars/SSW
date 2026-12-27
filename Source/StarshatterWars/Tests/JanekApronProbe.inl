@@ -94,7 +94,10 @@ static FAutoConsoleCommand JanekWalkCommand(TEXT("Janek.ApronWalk"),TEXT("Janek 
                 {TEXT("Apron"),{18,29,1.72},{28,29,1.72},{40,10,2}},
                 {TEXT("HeavyHangar"),{-4,-73,1.72},{-16,-73,1.72},{-31,-75,3}},
                 {TEXT("LightHangar"),{-4,-22,1.72},{-16,-22,1.72},{-28,-22,3}},
-                {TEXT("LargeShelter"),{-166,-212,1.72},{-182,-212,1.72},{-250,-212,9}}
+                {TEXT("LargeShelter"),{-166,-212,1.72},{-182,-212,1.72},{-250,-212,9}},
+                {TEXT("ReadyRoom"),{-194,-168,1.72},{-194,-159,1.72},{-197,-153,1.35}},
+                {TEXT("RepairBay"),{-224,-170,1.72},{-224,-155,1.72},{-224,-125,2.5}},
+                {TEXT("GroundCrew"),{-177,-176,1.72},{-171,-170,1.72},{-167,-166,1.25}}
             };
             // Keep the full walking distance at a single stop, including shelter transitions.
             static const int32 SingleStop=[]()

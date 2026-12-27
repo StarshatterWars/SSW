@@ -1,6 +1,12 @@
 #include "JanekStationShipActor.h"
 #include "Components/SpotLightComponent.h"
 #include "WeatherController.h"
+#include "OrionDutyCrew.h"
+#include "Animation/AnimSequence.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
+#include "TimerManager.h"
 #include "Engine/World.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -16,6 +22,55 @@ namespace
         UStaticMesh* Mesh = nullptr;
         TArray<FTransform> Instances;
     };
+
+    // Two 40 m service bays share the large shelter's north wall. Keep a
+    // 32 m opening into each and a separate pedestrian route to pilot seating.
+    bool IsJanekPassage(int X,int Z)
+    {
+        return (Z<8 && (FMath::Abs(X+264)<16 || FMath::Abs(X+224)<16)) ||
+               (Z==0 && X==-194);
+    }
+
+    bool FitJanekAnnex(TArray<FJanekBuildingGroup>& Groups)
+    {
+        auto Equipment=[&](const TCHAR* Asset, TArray<FVector> Marks)
+        {
+            UStaticMesh* Mesh=LoadObject<UStaticMesh>(nullptr,Asset);
+            if (!Mesh) return false;
+            const FBox Bounds=Mesh->GetBoundingBox();
+            const FVector Foot(Bounds.GetCenter().X,Bounds.GetCenter().Y,Bounds.Min.Z);
+            auto& Group=Groups.AddDefaulted_GetRef();
+            Group.Mesh=Mesh;
+            for (const auto& Mark:Marks)
+            {
+                const FRotator Rotation(0.,Mark.Z,0.);
+                Group.Instances.Emplace(Rotation,FVector(Mark.X*100.,Mark.Y*100.,.5)-Rotation.RotateVector(Foot));
+            }
+            return true;
+        };
+        TArray<FVector> Seats,Desks,Benches,Racks,Rotors,Tools;
+        for (double X:{-201.,-199.,-192.,-190.})
+            for (double Y:{-162.5,-161.,-155.5,-154.5}) Seats.Emplace(X,Y,0.);
+        for (double X:{-201.,-197.,-193.}) Desks.Emplace(X,-153.5,90.);
+        for (double X:{-264.,-224.})
+        {
+            for (int I=-4; I<=4; ++I)
+                Benches.Emplace(X+I*2.,-125.5,0.);
+            for (double Side:{-1.,1.})
+            {
+                for (int I=0; I<5; ++I)
+                    Racks.Emplace(X+Side*18.,-130.-2.5*I,Side>0 ? -90. : 90.);
+                Rotors.Emplace(X+Side*15.,-128.,0.);
+                Tools.Emplace(X+Side*17.,-149.,Side>0 ? -90. : 90.);
+            }
+        }
+        return Equipment(TEXT("/Game/Models/Orion/RoomEquipment/SM_OrionTransitBench"),MoveTemp(Seats)) &&
+            Equipment(TEXT("/Game/Models/Orion/RoomEquipment/SM_OrionStraightConsole"),MoveTemp(Desks)) &&
+            Equipment(TEXT("/Game/Models/Orion/RoomEquipment/SM_OrionFlightMaintenanceBench"),MoveTemp(Benches)) &&
+            Equipment(TEXT("/Game/Models/Orion/RoomEquipment/SM_OrionServiceRack"),MoveTemp(Racks)) &&
+            Equipment(TEXT("/Game/Models/Orion/Equipment/MachineShop/SM_OrionRotorStand"),MoveTemp(Rotors)) &&
+            Equipment(TEXT("/Game/Models/Orion/Equipment/MachineShop/SM_OrionFabricationCabinet"),MoveTemp(Tools));
+    }
 
     bool ReadJanekBuildingGroups(TArray<FJanekBuildingGroup>& Groups)
     {
@@ -72,21 +127,42 @@ namespace
                     for (int Y=-258; Y<-164; Y+=4)
                         Building.Instances.Emplace(FVector(X,Y,Z)*100.);
             }
+            if (MeshName==TEXT("SM_Roof_A_4x4m") || MeshName==TEXT("SM_Floor_A_4x4m"))
+            {
+                const bool Roof=MeshName==TEXT("SM_Roof_A_4x4m");
+                for (int X=-282; X<-188; X+=4)
+                    for (int Y=-162; Y<(X<-204 ? -124 : -152); Y+=4)
+                        Building.Instances.Emplace(FVector(X,Y,Roof ? (X<-204 ? 12. : 4.) : -.52)*100.);
+            }
             if (MeshName==TEXT("SM_Wall_A_4x4m"))
             {
+                for (int Z=0; Z<12; Z+=4)
+                {
+                    for (int X=-282; X<-204; X+=4)
+                        Building.Instances.Emplace(FRotator(0.,180.,0.),FVector(X,-124,Z)*100.);
+                    for (int Y=-162; Y<-124; Y+=4)
+                        for (int X:{-284,-244,-204})
+                            if (!(X==-204 && Y==-158 && Z==0))
+                                Building.Instances.Emplace(FRotator(0.,90.,0.),FVector(X,Y,Z)*100.);
+                }
+                for (int X=-202; X<-188; X+=4)
+                    Building.Instances.Emplace(FRotator(0.,180.,0.),FVector(X,-152,0)*100.);
+                for (int Y=-162; Y<-152; Y+=4)
+                    Building.Instances.Emplace(FRotator(0.,90.,0.),FVector(-188,Y,0)*100.);
                 for (int Z=0; Z<24; Z+=4)
                 {
                     for (int X=-298; X<-172; X+=4)
                     {
                         Building.Instances.Emplace(FRotator::ZeroRotator,FVector(X,-260,Z)*100.);
-                        Building.Instances.Emplace(FRotator(0.,180.,0.),FVector(X,-164,Z)*100.);
+                        if (!IsJanekPassage(X,Z))
+                            Building.Instances.Emplace(FRotator(0.,180.,0.),FVector(X,-164,Z)*100.);
                     }
                     for (int Y=-258; Y<-164; Y+=4)
                         Building.Instances.Emplace(FRotator(0.,-90.,0.),FVector(-300,Y,Z)*100.);
                 }
             }
         }
-        return true;
+        return FitJanekAnnex(Groups);
     }
 }
 
@@ -138,6 +214,12 @@ bool AJanekStationShipActor::InstallGroundAirbase()
             // Layout offsets use donor centimetres. Light radii use world units.
             if (GetNetMode()!=NM_DedicatedServer)
             {
+                if (GetWorld()->IsGameWorld())
+                {
+                    ApronFrame=Building;
+                    GetWorld()->GetTimerManager().SetTimer(GroundCrewTimer,this,
+                        &AJanekStationShipActor::RefreshGroundCrew,.5f,true);
+                }
                 const float Units=GetPresentationUnitsPerMeter();
                 auto Downlight=[&](FVector Position,float Radius)
                 {
@@ -160,6 +242,12 @@ bool AJanekStationShipActor::InstallGroundAirbase()
                     Light->ComponentTags.Add(TEXT("JanekWorkLight"));
                     Light->RegisterComponent();
                 };
+                for (int X=-274; X<-204; X+=20)
+                    for (int Y : {-154,-134})
+                        Downlight(FVector(X,Y,11.5),22.f);
+                for (int X : {-201,-196,-191})
+                    for (int Y : {-161,-155})
+                        Downlight(FVector(X,Y,3.6),6.f);
                 for (int X=-284; X<-172; X+=32)
                     for (int Y=-244; Y<-164; Y+=32)
                         Downlight(FVector(X,Y,23.),38.f);
@@ -176,16 +264,22 @@ bool AJanekStationShipActor::InstallGroundAirbase()
             if (auto* Controller=GetWorld()->GetSubsystem<UWeatherController>())
             {
                 TArray<FWeatherArea> Rooms;
-                // One contiguous volume avoids 768 extra per-view roof tests.
-                auto& LargeBay=Rooms.AddDefaulted_GetRef();
-                LargeBay.Name=TEXT("JanekLargeAircraftShelter");
-                LargeBay.bShelter=true;
-                LargeBay.Centre=FVector(-236.,-212.,12.);
-                LargeBay.Extent=FVector(64.,48.,12.);
+                // All three adjoining roofs are contiguous within their own footprint.
+                auto AddCover=[&](FName Name,FVector Centre,FVector Extent)
+                {
+                    auto& Area=Rooms.AddDefaulted_GetRef();
+                    Area.Name=Name;
+                    Area.bShelter=true;
+                    Area.Centre=Centre;
+                    Area.Extent=Extent;
+                };
+                AddCover(TEXT("JanekRepairs"),{-244.,-144.,6.},{40.,20.,6.});
+                AddCover(TEXT("JanekReadyRoom"),{-196.,-158.,2.},{8.,6.,2.});
+                AddCover(TEXT("JanekLargeAircraftShelter"),{-236.,-212.,12.},{64.,48.,12.});
                 for (const FTransform& Tile:Group.Instances)
                 {
                     const FVector Top=Tile.GetLocation()/100.;
-                    if (Top.Z<=0. || Top.Z==24.) continue;
+                    if (Top.Z<=0. || Top.X < -170.) continue;
                     auto& Room=Rooms.AddDefaulted_GetRef();
                     Room.Name=TEXT("JanekRoof");
                     Room.bShelter=true;
@@ -200,4 +294,46 @@ bool AJanekStationShipActor::InstallGroundAirbase()
     bGroundAirbaseInstalled = true;
     UE_LOG(LogTemp, Display, TEXT("[JanekAirbase] Proxima III airfield buildings and extended apron installed"));
     return true;
+}
+
+void AJanekStationShipActor::RefreshGroundCrew()
+{
+    auto* Frame=ApronFrame.Get();
+    const auto* PC=GetWorld()->GetFirstPlayerController();
+    const auto* Camera=PC ? PC->PlayerCameraManager.Get() : nullptr;
+    FVector Eye=Camera ? Camera->GetCameraLocation() : FVector::ZeroVector;
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+    if (const auto* Weather=GetWorld()->GetSubsystem<UWeatherController>(); Weather && Weather->ProbeEye.IsSet())
+        Eye=Weather->ProbeEye.GetValue();
+#endif
+    const FVector Local=Frame ? Frame->GetComponentTransform().InverseTransformPosition(Eye)/100. : FVector::ZeroVector;
+    static const FVector Posts[]={{-167.,-166.,.005},{-167.,-258.,.005},{-207.,-160.,.005}};
+    for (int32 Index=0; Index<UE_ARRAY_COUNT(Posts); ++Index)
+    {
+        auto& Driver=Directors[Index];
+        const FVector Spot=Posts[Index];
+        if (!Frame || !Camera || IsHidden() || FVector::DistSquared(Local,Spot)>FMath::Square(Driver.IsValid() ? 65. : 50.))
+        {
+            if (Driver.IsValid()) Driver->GetOwner()->Destroy();
+            Driver.Reset();
+            continue;
+        }
+        if (Driver.IsValid()) continue;
+        auto* Standby=LoadObject<UAnimSequence>(nullptr,
+            TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_StandBy_Loop"));
+        if (!Standby) continue;
+        const FVector Approach=Index==2 ? FVector(-224.,-171.,0.) : FVector(-200.,-212.,0.);
+        const FTransform Pose(FRotator(0.,(Approach-Spot).Rotation().Yaw,0.),Spot*100.);
+        Driver=OrionDutyCrew::Staff(*Frame,Pose,Index==1 ? TEXT("Isaiah") : TEXT("Omari"),
+            TEXT("Aircraft_Marshalling_Animation"),OrionDeckRoles::EJob::Director);
+        if (Driver.IsValid()) Driver->PlayAnimation(Standby,true);
+    }
+}
+
+void AJanekStationShipActor::EndPlay(const EEndPlayReason::Type Reason)
+{
+    GetWorld()->GetTimerManager().ClearTimer(GroundCrewTimer);
+    for (auto& Driver:Directors)
+        if (Driver.IsValid()) Driver->GetOwner()->Destroy();
+    Super::EndPlay(Reason);
 }
