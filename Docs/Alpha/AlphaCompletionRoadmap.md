@@ -1,6 +1,6 @@
 # Starshatter Wars â€” Alpha completion roadmap
 
-Phase order updated 2026-12-13. This records the requested scope; unchecked work is not declared complete. Preserve legacy simulation coordinates, AI, damage, energy, mission progression and dialogue unless an explicit requirement changes them. Do not modify Starshatter.cpp/.h. Deliver complete replacement files and assets in stage ZIPs.
+Phase order updated 2026-12-27. This records the requested scope; unchecked work is not declared complete. Preserve legacy simulation coordinates, AI, damage, energy, mission progression and dialogue unless an explicit requirement changes them. Do not modify Starshatter.cpp/.h. Deliver complete replacement files and assets in stage ZIPs.
 
 ## Alpha Phase 1 â€” completion stages
 
@@ -9,7 +9,7 @@ Phase order updated 2026-12-13. This records the requested scope; unchecked work
 | A1.1 Fleet coverage and turrets | Inventory all remaining space ships/fighters and their source models; import missing visuals; native/BP class, hull, cockpit, gear, propulsion, weapons/hardpoints, turret bases and guns. Ground structures tracked for Phase 2. | Every space design resolves to the correct visible actor at legacy scale/orientation; all authored mounts present; every barrel fires from its muzzle; aim/range/timing/damage verified. No placeholders counted as completed models. |
 | A1.2 Campaign cinematics and moving briefings | Verify every Campaign 1â€“5 cutscene; legacy entry flow and loading gate; dialogue/VO, camera tracks, captions, environments, model scale; animated 3D mission briefing staging. | Every scene parses, required assets resolve, playback starts after readiness and ends/skips into the correct mission/hub; 3D briefings depict the selected mission and clean up actors/captures. |
 | A1.3 System/sector map and travel | Improve sector view with a spatial system-map presentation inspired by Star Citizen: hierarchy, readable orbit/route geometry, pan/zoom/focus and selection. EVE-inspired Farcaster activation/transit effects; integrate installed Procedural Vortex Generator for quantum tunnel. | Correct legacy positions, active campaign selection rules and route destinations; effects begin/end at simulation transitions, survive interruption and do not change travel timing or coordinates; scalable quality settings. |
-| A1.4 Multiplayer foundation | Native session and lobby work carried forward into Alpha 12. | See Alpha 12 for multiplayer acceptance. |
+| A1.4 Multiplayer foundation | Native session and lobby work carried forward into Alpha 9. | See Alpha 9 for multiplayer acceptance. |
 | A1.5 UI and integrated acceptance | Empty Mods screen using modern options shell. Campaign 1 missions 2 and 3 full playthroughs. Regress T1 launch/ILS/docking, IFF, weapons and debrief persistence. | T2/T3 objectives, drones, combat, success, debrief, save/reload and T3 Ensign promotion verified. No blocking regressions or unverified critical assets. |
 
 The earlier unresolved physical-waypoint render capture remains an open regression item. Green geometry and concise NAV labels exist; live-flight visibility is not yet verified.
@@ -73,7 +73,7 @@ Distribute patches from a signed release manifest over HTTPS. Download only chan
 
 ## Alpha 5 â€” FractalVerse foundations
 
-**Closed.** The native economy adapters and initial simulation collision worker form the foundation for the local dedicated server in Phase 10. Full server integration remains open.
+**Closed.** The native economy adapters and initial simulation collision worker form the foundation for the local dedicated server in Phase 11. Full server integration remains open.
 
 ## Alpha 6 â€” scale and optimization
 
@@ -128,13 +128,29 @@ Use the following three scenarios to test the interaction between ground facilit
 
 Keep the scenario data separate from permanent hull and base definitions. Show the reason for any launch restriction in operations and the relevant success criteria in the briefing. Test all three scenarios from both sides before marking them complete.
 
-## Alpha 9 â€” Manticore full fit-out
+## Alpha 9 â€” GROPOS and Strike Wing arena battles
+
+Start with GROPOS. Adapt the Hyper Frontline foundation through the importer project. Retain its working multiplayer flow where compatible. Replace donor branding, uniforms and interfaces with SSW equivalents. Verify launcher entry, team assignment, spawning, combat, scoring and return to the lobby on two clients.
+
+Then verify Strike Wing fighter battles.
+
+StarServer hosts arena matches separately from the persistent FractalVerse server.
+
+Integrate Unreal Engine multiplayer across gameplay, building on the native session and lobby work. Use the legacy simulation on the authoritative host or server, with UE handling player ownership, input, and replication. Cover the galaxy and orbital state, flight controls, ships, weapons, damage, AI, objectives, mission flow, HUD, debrief, chat, and results. Verify standalone play as each system moves to the multiplayer architecture.
+
+Hawk Match has launched in the Borova sector with two local LAN processes. Both players received fighters, steered, applied throttle, and saw live speed on their mini-HUDs. Matching hit counts and hull damage after a landed shot are still unverified. The propulsion and cockpit presentation fixes passed build and attachment checks and await a live rerun.
+
+StarServer built as a Windows dedicated server on the UE 5.7.4 source engine. SSW launched it, registered a four-slot Hawk Match session in EOS Dev, and connected one pilot to the Borova lobby. The dedicated two-pilot run is deferred until a second Epic account is available.
+
+Remaining arena multiplayer verification includes a supported match with matching combat state and results on both clients, EOS and Steam create/join, reconnects, mission travel, and match-end server and EOS session cleanup.
+
+## Alpha 10 â€” Manticore full fit-out
 
 Complete the Marakan carrier decks and flight operations spaces. Connect the angled recovery deck to the flight elevator. Apply the Orion fit-out checks to the Manticore layout with red, orange and black industrial finishes.
 
-## Alpha 10 â€” local dedicated server
+## Alpha 11 â€” local dedicated server
 
-FractalVerse runs the persistent universe locally. StarServer handles arena sessions separately in Phase 12.
+FractalVerse runs the persistent universe locally. StarServer handles arena sessions separately in Phase 9.
 
 - Native system records exist independently of UE levels: systems, stars, planets, moons, fixed stations, deposits, NPC craft and routes. Nearby presentation uses those records; unloading presentation must not reset state or destroy cargo.
 - Mining, manufacturing, transport, NPC market budgets, supply/demand, price history and shipyard output continue in unloaded systems. T1 is a temporary test fixture and must not be required by the universe.
@@ -146,23 +162,11 @@ FractalVerse runs the persistent universe locally. StarServer handles arena sess
 
 Acceptance requires local FractalVerse/client operation, rejection of client-side state changes, unloaded-system mining-to-manufacturing-to-delivery, ship purchase fulfillment, failure/retry and restart recovery, and passing compilation and automated regression checks. Initial native model tests alone do not complete this phase.
 
-## Alpha 11 â€” player-owned stations and organizations
+## Alpha 12 â€” player-owned stations and organizations
 
 Player-owned stations and production facilities need acquisition, persistent ownership, upkeep, inventories, docking and service permissions, and logistics endpoints. Player organizations need membership, roles, shared wallets, hangars and station assets, transaction history and access controls. Organizations are separate from career guilds. All mutations must be server-authoritative. Expand docked production and market management here.
 
 Acceptance includes permission rejection, ownership and inventory persistence, shared-account audit trails, production and freight at owned facilities, and restart recovery without duplicated stock or credits.
-
-## Alpha 12 â€” session-based arena battles
-
-StarServer hosts arena matches separately from the persistent FractalVerse server.
-
-Integrate Unreal Engine multiplayer across gameplay, building on the native session and lobby work. Use the legacy simulation on the authoritative host or server, with UE handling player ownership, input, and replication. Cover the galaxy and orbital state, flight controls, ships, weapons, damage, AI, objectives, mission flow, HUD, debrief, chat, and results. Verify standalone play as each system moves to the multiplayer architecture.
-
-Hawk Match has launched in the Borova sector with two local LAN processes. Both players received fighters, steered, applied throttle, and saw live speed on their mini-HUDs. Matching hit counts and hull damage after a landed shot are still unverified. The propulsion and cockpit presentation fixes passed build and attachment checks and await a live rerun.
-
-StarServer built as a Windows dedicated server on the UE 5.7.4 source engine. SSW launched it, registered a four-slot Hawk Match session in EOS Dev, and connected one pilot to the Borova lobby. The dedicated two-pilot run is deferred until a second Epic account is available.
-
-Remaining arena multiplayer verification includes a supported match with matching combat state and results on both clients, EOS and Steam create/join, reconnects, mission travel, and match-end server and EOS session cleanup.
 
 ## Alpha 13 â€” modding
 

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-27",
   "notice": "Development roadmap - scope and order may change. Planned features are not available until implemented and verified.",
   "phases": [
     {
@@ -10,7 +10,7 @@
     {
       "title": "Alpha 5 - FractalVerse foundations",
       "status": "CLOSED",
-      "description": "Direct JSON ingestion, native economy transaction adapters and an initial collision worker. Wider gameplay authority and local dedicated server verification continue in Phase 10. Flight and AI threading and custom pilot avatars remain open."
+      "description": "Direct JSON ingestion, native economy transaction adapters and an initial collision worker. Wider gameplay authority and local dedicated server verification continue in Phase 11. Flight and AI threading and custom pilot avatars remain open."
     },
     {
       "title": "Alpha 5J - Terrelian Space Command Manual",
@@ -43,24 +43,24 @@
       "description": "Use Janek Station as the template for ground bases. Verify weather, shelters, hangars, access routes, launches and recovery. Add procedural settlements outside authored mission locations. Move Strike Wing fighter multiplayer, GROPOS ground multiplayer and the Modding Editor to the launcher. Keep Play Game as the only main menu action."
     },
     {
-      "title": "Alpha Phase 9 - Manticore full fit-out",
+      "title": "Alpha Phase 9 - GROPOS and Strike Wing",
+      "status": "PLANNED",
+      "description": "Start with GROPOS using the Hyper Frontline foundation and SSW factions, uniforms, maps and interface. Follow with Strike Wing fighter battles. Verify StarServer sessions, combat replication, reconnects, cleanup and matching results independently of FractalVerse."
+    },
+    {
+      "title": "Alpha Phase 10 - Manticore full fit-out",
       "status": "PLANNED",
       "description": "Complete the Marakan carrier decks, including the angled recovery deck and access to the flight elevator. Verify transit and flight operations with the red, orange and black industrial finish."
     },
     {
-      "title": "Alpha Phase 10 - Local dedicated server",
+      "title": "Alpha Phase 11 - Local dedicated server",
       "status": "PLANNED",
       "description": "Verify FractalVerse authority over the persistent universe, including unloaded systems, economy transactions, ship ownership, saves and restart recovery."
     },
     {
-      "title": "Alpha Phase 11 - Player-owned stations and organizations",
+      "title": "Alpha Phase 12 - Player-owned stations and organizations",
       "status": "PLANNED",
       "description": "Player-owned stations and production facilities; acquisition, permissions, upkeep, storage and supply routes. Player organizations with membership, roles, shared wallets, hangars and assets, audit history and controlled access. Existing career guilds remain distinct. Expand docked production, market and logistics management."
-    },
-    {
-      "title": "Alpha Phase 12 - Session-based arena battles",
-      "status": "PLANNED",
-      "description": "StarServer matches, sessions, player ownership, movement and combat replication, reconnects, cleanup and matching results. Kept separate from the persistent FractalVerse server."
     },
     {
       "title": "Alpha Phase 13 - Modding",
