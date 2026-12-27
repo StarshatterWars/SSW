@@ -28,6 +28,7 @@
 #include "HeightMapVolume.h"
 #include "HeightMapVolumeData.h"
 #include "JanekSurfaceGrade.h"
+#include "../Mission/JanekOperations.h"
 #include "HyperForest.h"
 #include "PlanetSettlements.h"
 #include "JanekStationShipActor.h"
@@ -120,8 +121,18 @@ bool FJanekRunwayCycleTest::RunTest(const FString&)
     auto* In=Base->GetFlightDeck(1);
     if (!Out || !In || !Out->IsLaunchDeck() || !In->IsRecoveryDeck()) return false;
     int Slot=-1;
-    if (!TestTrue(TEXT("Runway 27 accepts fighter"),Out->Spot(Jet,Slot)) ||
-        !TestTrue(TEXT("Runway 27 queues departure"),Out->Launch(Slot))) return false;
+    if (!TestTrue(TEXT("Runway 27 accepts fighter"),Out->Spot(Jet,Slot))) return false;
+    using namespace JanekOperations;
+    FJanekAirfield Field{2};
+    Field.Disable(EFacility::Magazine);
+    Field.Capture(Base->GetIFF());
+    FString Denial;
+    auto Queue=[&]{ return Field.QueueSortie(*Out,Slot,true,true,Denial); };
+    TestFalse(TEXT("Capture cannot launch a sortie needing ammunition"),Queue());
+    TestEqual(TEXT("Specific repair reason"),Denial,FString(TEXT("Magazine unavailable")));
+    TestTrue(TEXT("Refusal leaves slot ready"),Out->State(Slot)==FlightDeck::READY);
+    Field.Repair(Base->GetIFF(),EFacility::Magazine);
+    if (!TestTrue(TEXT("Repaired runway queues departure"),Queue())) return false;
     for (int I=0; I<2400 && Out->GetShip(Slot); ++I) Out->ExecFrame(.05);
     if (!TestNull(TEXT("Runway 27 clears after departure"),Out->GetShip(Slot))) return false;
     TestTrue(TEXT("Launch enters flight"),Jet->GetFlightPhase()==EOPSMode::TAKEOFF || Jet->GetFlightPhase()==EOPSMode::LAUNCH);
@@ -195,6 +206,15 @@ bool FJanekApronTest::RunTest(const FString&)
             FTransform Transform;
             Batch->GetInstanceTransform(I,Transform);
             const FBox Box=Mesh->GetBoundingBox().TransformBy(Transform);
+            // Full-size Falcon (24 x 18 x 4.5 m), with room for gear and clearance.
+            // The uncrewed tow remains straight. Reserve a separate turning circle on the apron.
+            if (Name!=TEXT("SM_Floor_A_4x4m"))
+            {
+                const FBox TowEnvelope(FVector(-3300,-8450,10),FVector(2500,-6550,700));
+                const FBox TurnEnvelope(FVector(-350,-9050,10),FVector(2750,-5950,700));
+                TestFalse(FString::Printf(TEXT("%s clears heavy hangar tow lane"),*Name.ToString()),Box.Intersect(TowEnvelope));
+                TestFalse(FString::Printf(TEXT("%s clears taxi turn"),*Name.ToString()),Box.Intersect(TurnEnvelope));
+            }
             // Base1 apron extends from -488 m to +80 m along local X.
             TestTrue(TEXT("Apron boundaries"),Box.Min.X>=-48800. && Box.Max.X<=8000. &&
                      Box.Min.Y>=-37900. && Box.Max.Y<=40000.);
