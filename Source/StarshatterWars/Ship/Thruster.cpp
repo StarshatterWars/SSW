@@ -503,11 +503,6 @@ void Thruster::ExecTrans(double x, double y, double z)
     }
     else
     {
-        UE_LOG(LogTemp, Warning,
-            TEXT("[Thruster::ExecTrans AIRBORNE DECAY] Ship='%hs' Class=%d"),
-            ship->GetName(),
-            (int32)ship->GetClassification());
-
         for (int32 DirIndex = 0;
             DirIndex < NumThrusterDirections;
             ++DirIndex)

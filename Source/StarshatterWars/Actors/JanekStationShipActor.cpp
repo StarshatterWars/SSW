@@ -245,8 +245,9 @@ bool AJanekStationShipActor::InstallGroundAirbase()
                     Light->SetCastShadows(false);
                     Light->SetAffectTranslucentLighting(false);
                     Light->SetVolumetricScatteringIntensity(0.f);
-                    Light->MaxDrawDistance=95.f*Units;
-                    Light->MaxDistanceFadeRange=20.f*Units;
+                    // Keep the open shelter visible across the apron. Cull small room lights sooner.
+                    Light->MaxDrawDistance=FMath::Clamp(Radius*2.5f,32.f,95.f)*Units;
+                    Light->MaxDistanceFadeRange=FMath::Min(20.f*Units,Light->MaxDrawDistance*.25f);
                     Light->ComponentTags.Add(TEXT("JanekWorkLight"));
                     Light->RegisterComponent();
                 };
