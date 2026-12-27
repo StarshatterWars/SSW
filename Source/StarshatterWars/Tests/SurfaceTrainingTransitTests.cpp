@@ -292,7 +292,7 @@ bool FJanekApronTest::RunTest(const FString&)
         TestFalse(TEXT("Apron remains exposed"),Sheltered({18,29,1.72}));
         TestFalse(TEXT("Above hangar remains exposed"),Sheltered({-24,-75,14}));
     }
-    TestEqual(TEXT("Every roof tile tested including large shelter"),RoofCount,108+768+212);
+    TestEqual(TEXT("Every roof tile tested including large shelter"),RoofCount,108+192+212);
     TestEqual(TEXT("Ready room seats"),Counts.FindRef(TEXT("SM_OrionTransitBench")),16);
     TestEqual(TEXT("Two repair stations"),Counts.FindRef(TEXT("SM_OrionFlightMaintenanceBench")),18);
     TestNotNull(TEXT("Ground director standby animation"),LoadObject<UObject>(nullptr,

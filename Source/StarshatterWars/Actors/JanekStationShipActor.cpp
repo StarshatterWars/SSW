@@ -3,6 +3,7 @@
 #include "WeatherController.h"
 #include "OrionDutyCrew.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -118,14 +119,14 @@ namespace
                     FVector(Data[0], Data[1], Data[2]) * 100., Scale);
             }
             // Large aircraft shelter on the unused southwest apron. Reuse existing
-            // material batches and full-size modules. The east face stays open.
+            // material batches with 8 m panels on uninterrupted spans. The east face stays open.
             const FName MeshName=Building.Mesh->GetFName();
             if (MeshName==TEXT("SM_Roof_A_4x4m") || MeshName==TEXT("SM_Floor_A_4x4m"))
             {
                 const double Z=MeshName==TEXT("SM_Roof_A_4x4m") ? 24. : -.52;
-                for (int X=-298; X<-172; X+=4)
-                    for (int Y=-258; Y<-164; Y+=4)
-                        Building.Instances.Emplace(FVector(X,Y,Z)*100.);
+                for (int X=-296; X<-172; X+=8)
+                    for (int Y=-256; Y<-164; Y+=8)
+                        Building.Instances.Emplace(FRotator::ZeroRotator,FVector(X,Y,Z)*100.,FVector(2.,2.,1.));
             }
             if (MeshName==TEXT("SM_Roof_A_4x4m") || MeshName==TEXT("SM_Floor_A_4x4m"))
             {
@@ -153,12 +154,14 @@ namespace
                 {
                     for (int X=-298; X<-172; X+=4)
                     {
-                        Building.Instances.Emplace(FRotator::ZeroRotator,FVector(X,-260,Z)*100.);
+                        if ((X+298)%8==0 && Z%8==0)
+                            Building.Instances.Emplace(FRotator::ZeroRotator,FVector(X+2,-260,Z)*100.,FVector(2.,1.,2.));
                         if (!IsJanekPassage(X,Z))
                             Building.Instances.Emplace(FRotator(0.,180.,0.),FVector(X,-164,Z)*100.);
                     }
-                    for (int Y=-258; Y<-164; Y+=4)
-                        Building.Instances.Emplace(FRotator(0.,-90.,0.),FVector(-300,Y,Z)*100.);
+                    if (Z%8==0)
+                        for (int Y=-256; Y<-164; Y+=8)
+                            Building.Instances.Emplace(FRotator(0.,-90.,0.),FVector(-300,Y,Z)*100.,FVector(2.,1.,2.));
                 }
             }
         }
@@ -217,6 +220,9 @@ bool AJanekStationShipActor::InstallGroundAirbase()
                 if (GetWorld()->IsGameWorld())
                 {
                     ApronFrame=Building;
+                    // Build the three retarget graphs once while loading this site.
+                    // The timer only changes visibility and pose evaluation.
+                    RefreshGroundCrew();
                     GetWorld()->GetTimerManager().SetTimer(GroundCrewTimer,this,
                         &AJanekStationShipActor::RefreshGroundCrew,.5f,true);
                 }
@@ -235,7 +241,9 @@ bool AJanekStationShipActor::InstallGroundAirbase()
                     Light->SetOuterConeAngle(72.f);
                     Light->SetLightColor(FLinearColor(.89f,.95f,1.f));
                     Light->SetIntensity(3.f);
+                    Light->SetIndirectLightingIntensity(.35f);
                     Light->SetCastShadows(false);
+                    Light->SetAffectTranslucentLighting(false);
                     Light->SetVolumetricScatteringIntensity(0.f);
                     Light->MaxDrawDistance=95.f*Units;
                     Light->MaxDistanceFadeRange=20.f*Units;
@@ -308,25 +316,57 @@ void AJanekStationShipActor::RefreshGroundCrew()
 #endif
     const FVector Local=Frame ? Frame->GetComponentTransform().InverseTransformPosition(Eye)/100. : FVector::ZeroVector;
     static const FVector Posts[]={{-167.,-166.,.005},{-167.,-258.,.005},{-207.,-160.,.005}};
+    if (!Frame) return;
     for (int32 Index=0; Index<UE_ARRAY_COUNT(Posts); ++Index)
     {
         auto& Driver=Directors[Index];
         const FVector Spot=Posts[Index];
-        if (!Frame || !Camera || IsHidden() || FVector::DistSquared(Local,Spot)>FMath::Square(Driver.IsValid() ? 65. : 50.))
+        if (!bGroundAirbaseInstalled)
         {
-            if (Driver.IsValid()) Driver->GetOwner()->Destroy();
-            Driver.Reset();
-            continue;
+            const TCHAR* Name=Index==1 ? TEXT("Isaiah") : TEXT("Omari");
+            auto* Standby=LoadObject<UAnimSequence>(nullptr,
+                TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_StandBy_Loop"));
+            if (!Standby) continue;
+            const FVector Approach=Index==2 ? FVector(-224.,-171.,0.) : FVector(-200.,-212.,0.);
+            const FTransform Pose(FRotator(0.,(Approach-Spot).Rotation().Yaw,0.),Spot*100.);
+            Driver=OrionDutyCrew::Staff(*Frame,Pose,Name,
+                TEXT("Aircraft_Marshalling_Animation"),OrionDeckRoles::EJob::Director);
+            if (Driver.IsValid())
+            {
+                Driver->PlayAnimation(Standby,true);
+                for (auto* Part:TInlineComponentArray<USkeletalMeshComponent*>(Driver->GetOwner()))
+                    if (Part->IsComponentTickEnabled()) Part->ComponentTags.AddUnique(TEXT("JanekPose"));
+            }
         }
-        if (Driver.IsValid()) continue;
-        auto* Standby=LoadObject<UAnimSequence>(nullptr,
-            TEXT("/Game/Aircraft_Marshalling_Animation/Animations/AS_MarshallAircraft_StandBy_Loop"));
-        if (!Standby) continue;
-        const FVector Approach=Index==2 ? FVector(-224.,-171.,0.) : FVector(-200.,-212.,0.);
-        const FTransform Pose(FRotator(0.,(Approach-Spot).Rotation().Yaw,0.),Spot*100.);
-        Driver=OrionDutyCrew::Staff(*Frame,Pose,Index==1 ? TEXT("Isaiah") : TEXT("Omari"),
-            TEXT("Aircraft_Marshalling_Animation"),OrionDeckRoles::EJob::Director);
-        if (Driver.IsValid()) Driver->PlayAnimation(Standby,true);
+        if (!Driver.IsValid()) continue;
+        auto* Person=Driver->GetOwner();
+        const double DistanceSq=FVector::DistSquared(Local,Spot);
+        const bool Near=Camera && !IsHidden() && DistanceSq<=FMath::Square(Person->IsHidden() ? 42. : 50.);
+        if (Person->IsHidden()==Near) Person->SetActorHiddenInGame(!Near);
+        // The hidden driver cannot use its own render time. Check the visible wardrobe instead.
+        if (!Near && Person->ActorHasTag(TEXT("JanekDormant"))) continue;
+        if (Near) Person->Tags.Remove(TEXT("JanekDormant"));
+        else Person->Tags.AddUnique(TEXT("JanekDormant"));
+        const auto Parts=TInlineComponentArray<USkeletalMeshComponent*>(Person);
+        const double Now=GetWorld()->GetTimeSeconds();
+        bool Visible=Near && DistanceSq<FMath::Square(12.);
+        for (const auto* Part:Parts)
+            if (Near && Part!=Driver.Get() && Part->IsVisible() && Now-Part->GetLastRenderTimeOnScreen()<.8)
+                Visible=true;
+        for (auto* Part:Parts)
+            if (Part->IsComponentTickEnabled()!=Visible && Part->ComponentHasTag(TEXT("JanekPose")))
+                Part->SetComponentTickEnabled(Visible);
+#if WITH_DEV_AUTOMATION_TESTS && (WITH_EDITOR || UE_BUILD_DEVELOPMENT)
+            if (Near && FParse::Param(FCommandLine::Get(),TEXT("JanekApronProbe")))
+            {
+                auto* Node=Driver->GetSingleNodeInstance();
+                auto* Body=FindObjectFast<USkeletalMeshComponent>(Driver->GetOwner(),TEXT("Body"));
+                if (Body && Node && Node->GetCurrentAsset())
+                    UE_LOG(LogTemp,Display,TEXT("JanekDirector post=%d active=%d clip=%s time=%.3f hand=%s"),
+                        Index,Visible,*Node->GetCurrentAsset()->GetName(),Node->GetCurrentTime(),
+                        *Body->GetSocketTransform(TEXT("hand_r"),RTS_Component).GetLocation().ToString());
+            }
+#endif
     }
 }
 
