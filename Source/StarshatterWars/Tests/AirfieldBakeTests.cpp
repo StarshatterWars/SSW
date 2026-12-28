@@ -45,6 +45,17 @@ bool FAirfieldBakeTest::RunTest(const FString&)
         if (!TestTrue(Site.Name,Source.HasHeightfield())) return false;
         const double Datum=Source.Height(Site.X,Site.Z);
         Source.RegisterRunway(FVector(Site.X,Datum,Site.Z));
+        if (FString(Site.Name)==TEXT("Tiger") || FString(Site.Name)==TEXT("Radix"))
+        {
+            bool Clear=true;
+            for (int32 J=-23000;J<=23000;J+=250)
+            for (int32 I=-23000;I<=23000;I+=250)
+            {
+                const int32 D=FMath::Max(FMath::Abs(I),FMath::Abs(J));
+                Clear &= Source.Height(Site.X+I,Site.Z+J)<=Datum+.085*FMath::Max(0,D-8400)+.01;
+            }
+            TestTrue(TEXT("Scaled mountain approach envelope"),Clear);
+        }
         TArray<uint8> Data;
         TSet<FName> Biomes;
         int32 Active=0;

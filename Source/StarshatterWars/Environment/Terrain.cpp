@@ -391,7 +391,7 @@ Terrain::BuildNormals()
 	const int h = terrain_patch.Height();
 
 	// UE COLOR TYPE:
-	// This requires Bitmap::HiPixels() to return FColor* (or be typedef’d accordingly).
+	// This requires Bitmap::HiPixels() to return FColor* (or be typedefâ€™d accordingly).
 	FColor* Pix = terrain_patch.HiPixels();
 
 	BYTE* Alt = new BYTE[h * w];
@@ -732,6 +732,18 @@ Terrain::Height(double x, double y) const
     {
         const double Datum=Field->Y-JanekSurfaceGrade::SoilHeight;
         h=Datum+JanekSurfaceGrade::Apply(h-Datum,x-Field->X,y-Field->Z);
+    }
+    // Tiger and Radix have ridges above the four scaled approach fixes.
+    // Preserve valleys, cap rising ground over the holding circuit, and
+    // feather back into the unmodified mountains beyond the outer turn.
+    for (const FVector& Datum:RunwayDatums)
+    {
+        const double D=FMath::Max(FMath::Abs(x-Datum.X),FMath::Abs(y-Datum.Z));
+        if (D<8400. || D>=30000. || !region || h<=Datum.Y) continue;
+        if (FCStringAnsi::Stricmp(region->GetName(),"Tiger Bay") &&
+            FCStringAnsi::Stricmp(region->GetName(),"Shadow Canyon")) continue;
+        const double Ceiling=Datum.Y+.085*(D-8400.);
+        h=FMath::Lerp(FMath::Min(h,Ceiling),h,FMath::SmoothStep(23500.,30000.,D));
     }
     return Rim ? FMath::Lerp(h,Rim->Interpolate(x,y),RimWeight) : h;
 }
