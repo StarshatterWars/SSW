@@ -215,6 +215,8 @@ bool FJanekTowSurvey::RunTest(const FString&)
         auto* Visual=World->SpawnActor<AShipActor>(Class);
         if (!TestTrue(Design,Visual && Visual->HullMesh && Visual->HullMesh->GetStaticMesh())) continue;
         Ship Craft("Tow survey","",RuntimeDesign,1,0,nullptr,false);
+        // Match the runtime presentation path, including variant catalog scale.
+        Visual->SetActorScale3D(FVector(Row->Scale));
         Visual->BindRuntimeShip(&Craft);
         const FVector Dimensions=Visual->HullMesh->GetStaticMesh()->GetBoundingBox()
             .TransformBy(Visual->GetSimulationPartTransform(*Visual->HullMesh)).GetSize();

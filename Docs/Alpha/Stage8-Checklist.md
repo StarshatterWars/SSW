@@ -76,6 +76,12 @@ Windows Development package from 77154a96f, isolated QA launcher. Offscreen 1080
 
 Initial packaged walks passed on default buffers. One additional ground crew launch (010126) failed before measurement with DXGI_ERROR_DEVICE_HUNG. The NVIDIA dump identified a read page fault with CullPerPageDrawCommandsCs active. The table uses ordinary GPU Scene buffers via isolated Engine.ini, matching the new Windows setting. Direct NVML sensor polling replaced repeated nvidia-smi calls. No fault recurred in these runs. Causality remains unconfirmed. Confirm the setting in the next clean package without the profile override. These camera checks do not verify surface collision or the player departure sequence.
 
+## Ground operations checks through 20261228-051625Z
+
+- Win64 Editor passed all six Janek tests. Aircraft survey uses runtime hull scales. Prospector and Crew Shuttle now share the Zodiac scale. All eight Eagle rails were checked against the gear sweep with four store meshes, including size consistency on release and restoration for reuse.
+- Across successive launcher Editor runs at Janek, Falcon, Eagle, Zodiac, Stormhawk, Thunderbolt, medical, Prospector, cargo, SWACS and crew variants reached launch and verified parking after a staged return. The harness advances to the runway exit after takeoff. This leaves continuous touchdown, manual controls and packaged performance open.
+- Shared runway geometry checked for six design rows. Apron automation checked markings for Janek Station, Foothill, Tanis, Lovo, Tiger, Radix and civilian Telmera Starport. Verify each on its own terrain with live assignments and check runway grading and clearance. IFF does not identify a navy.
+
 ## Remaining checks in order
 
 - [x] Package corrected region parents, full walk probe, lighting, rotated desks and hangar changes. Repeat the route checks on the packaged build, especially the generator bank.
